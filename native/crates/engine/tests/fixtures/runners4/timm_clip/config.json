@@ -1,0 +1,36 @@
+{
+ "architecture": "vit_base_patch16_clip_224",
+ "num_classes": 0,
+ "global_pool": "token",
+ "model_args": {
+  "num_heads": 4,
+  "act_layer": "quick_gelu"
+ },
+ "pretrained_cfg": {
+  "architecture": "vit_base_patch16_clip_224",
+  "custom_load": false,
+  "input_size": [
+   3,
+   32,
+   32
+  ],
+  "fixed_input_size": true,
+  "interpolation": "bicubic",
+  "crop_pct": 0.95,
+  "crop_mode": "center",
+  "mean": [
+   0.48145466,
+   0.4578275,
+   0.40821073
+  ],
+  "std": [
+   0.26862954,
+   0.26130258,
+   0.27577711
+  ],
+  "num_classes": 1000,
+  "pool_size": null,
+  "first_conv": "patch_embed.proj",
+  "classifier": "head"
+ }
+}

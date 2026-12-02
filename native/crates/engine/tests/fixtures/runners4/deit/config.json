@@ -1,0 +1,38 @@
+{
+  "architectures": [
+    "DeiTForImageClassificationWithTeacher"
+  ],
+  "attention_probs_dropout_prob": 0.0,
+  "dtype": "float32",
+  "encoder_stride": 16,
+  "hidden_act": "gelu",
+  "hidden_dropout_prob": 0.0,
+  "hidden_size": 32,
+  "id2label": {
+    "0": "cat",
+    "1": "dog",
+    "2": "bird",
+    "3": "fish",
+    "4": "frog"
+  },
+  "image_size": 32,
+  "initializer_range": 0.02,
+  "intermediate_size": 64,
+  "label2id": {
+    "bird": 2,
+    "cat": 0,
+    "dog": 1,
+    "fish": 3,
+    "frog": 4
+  },
+  "layer_norm_eps": 1e-12,
+  "model_type": "deit",
+  "num_attention_heads": 4,
+  "num_channels": 3,
+  "num_hidden_layers": 2,
+  "patch_size": 8,
+  "pooler_act": "tanh",
+  "pooler_output_size": 32,
+  "qkv_bias": true,
+  "transformers_version": "5.19.0"
+}

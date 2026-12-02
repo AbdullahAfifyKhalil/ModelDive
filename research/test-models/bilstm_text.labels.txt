@@ -1,0 +1,4 @@
+vowelish
+consonantal
+x-heavy
+spacey

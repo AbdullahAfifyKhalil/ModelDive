@@ -1,0 +1,4 @@
+sine
+square
+saw
+noise

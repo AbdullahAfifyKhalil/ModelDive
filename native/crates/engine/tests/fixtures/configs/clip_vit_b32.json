@@ -1,0 +1,12 @@
+{
+ "expect": "clip",
+ "config": {
+  "architectures": [
+   "CLIPModel"
+  ],
+  "model_type": "clip",
+  "text_config": {},
+  "vision_config": {}
+ },
+ "pipeline_tag": "zero-shot-image-classification"
+}

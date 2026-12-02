@@ -1,0 +1,11 @@
+{
+ "expect": "encoder",
+ "config": {
+  "architectures": [
+   "BertForMaskedLM"
+  ],
+  "model_type": "bert",
+  "hidden_size": 768
+ },
+ "pipeline_tag": "fill-mask"
+}

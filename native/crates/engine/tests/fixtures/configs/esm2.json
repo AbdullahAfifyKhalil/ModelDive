@@ -1,0 +1,9 @@
+{
+ "expect": "bio",
+ "config": {
+  "architectures": [
+   "EsmForMaskedLM"
+  ],
+  "model_type": "esm"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "expect": "text2text",
+ "config": {
+  "architectures": [
+   "T5ForConditionalGeneration"
+  ],
+  "model_type": "t5",
+  "is_encoder_decoder": true
+ },
+ "pipeline_tag": "translation"
+}

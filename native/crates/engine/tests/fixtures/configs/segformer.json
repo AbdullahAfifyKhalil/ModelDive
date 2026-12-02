@@ -1,0 +1,9 @@
+{
+ "expect": "segmentation",
+ "config": {
+  "architectures": [
+   "SegformerForSemanticSegmentation"
+  ],
+  "model_type": "segformer"
+ }
+}

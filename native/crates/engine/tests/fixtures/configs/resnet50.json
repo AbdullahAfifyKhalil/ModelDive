@@ -1,0 +1,9 @@
+{
+ "expect": "cnn-vision",
+ "config": {
+  "architectures": [
+   "ResNetForImageClassification"
+  ],
+  "model_type": "resnet"
+ }
+}

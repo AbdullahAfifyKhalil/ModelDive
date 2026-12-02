@@ -1,0 +1,7 @@
+{
+ "expect": "mamba",
+ "tensors": [
+  "backbone.layers.0.mixer.A_log",
+  "backbone.layers.0.mixer.in_proj.weight"
+ ]
+}

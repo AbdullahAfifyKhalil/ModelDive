@@ -1,0 +1,11 @@
+{
+ "expect": "cnn-vision",
+ "config": {
+  "architecture": "resnet50",
+  "num_classes": 1000,
+  "pretrained_cfg": {
+   "tag": "a1_in1k"
+  }
+ },
+ "library": "timm"
+}

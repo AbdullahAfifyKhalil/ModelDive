@@ -1,0 +1,13 @@
+{
+ "expect": "clip",
+ "config": {
+  "model_cfg": {
+   "embed_dim": 512,
+   "vision_cfg": {
+    "layers": 12
+   },
+   "text_cfg": {}
+  }
+ },
+ "library": "open_clip"
+}

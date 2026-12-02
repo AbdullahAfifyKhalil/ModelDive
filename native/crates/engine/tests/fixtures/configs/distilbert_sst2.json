@@ -1,0 +1,10 @@
+{
+ "expect": "encoder",
+ "config": {
+  "architectures": [
+   "DistilBertForSequenceClassification"
+  ],
+  "model_type": "distilbert"
+ },
+ "pipeline_tag": "text-classification"
+}

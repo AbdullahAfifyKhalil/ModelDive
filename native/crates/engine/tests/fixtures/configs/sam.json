@@ -1,0 +1,10 @@
+{
+ "expect": "segmentation",
+ "config": {
+  "architectures": [
+   "SamModel"
+  ],
+  "model_type": "sam"
+ },
+ "pipeline_tag": "mask-generation"
+}

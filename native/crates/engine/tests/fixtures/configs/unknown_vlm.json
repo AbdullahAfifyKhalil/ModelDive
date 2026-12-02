@@ -1,0 +1,8 @@
+{
+ "expect": "vlm",
+ "config": {
+  "model_type": "brand_new_vlm",
+  "vision_config": {},
+  "text_config": {}
+ }
+}

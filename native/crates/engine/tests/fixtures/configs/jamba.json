@@ -1,0 +1,10 @@
+{
+ "expect": "hybrid-ssm",
+ "config": {
+  "architectures": [
+   "JambaForCausalLM"
+  ],
+  "model_type": "jamba",
+  "num_experts": 16
+ }
+}

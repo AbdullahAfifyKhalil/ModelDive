@@ -1,0 +1,7 @@
+{
+ "expect": "diffusion-other",
+ "model_index": {
+  "_class_name": "KandinskyV22Pipeline"
+ },
+ "library": "diffusers"
+}

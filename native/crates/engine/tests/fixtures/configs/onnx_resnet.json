@@ -1,0 +1,25 @@
+{
+ "expect": "cnn-vision",
+ "onnx_ops": [
+  [
+   "Conv",
+   53
+  ],
+  [
+   "Relu",
+   49
+  ],
+  [
+   "Add",
+   16
+  ],
+  [
+   "GlobalAveragePool",
+   1
+  ],
+  [
+   "Gemm",
+   1
+  ]
+ ]
+}

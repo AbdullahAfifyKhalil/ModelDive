@@ -1,0 +1,7 @@
+{
+ "expect": "causal-lm",
+ "gguf": {
+  "general.architecture": "qwen3",
+  "qwen3.block_count": 36
+ }
+}

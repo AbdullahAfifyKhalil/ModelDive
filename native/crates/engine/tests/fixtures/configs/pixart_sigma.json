@@ -1,0 +1,7 @@
+{
+ "expect": "dit-image",
+ "model_index": {
+  "_class_name": "PixArtSigmaPipeline"
+ },
+ "library": "diffusers"
+}

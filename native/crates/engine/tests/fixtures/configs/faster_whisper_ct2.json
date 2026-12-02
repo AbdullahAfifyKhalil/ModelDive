@@ -1,0 +1,1 @@
+{"expect":"asr","ct2_spec":"WhisperSpec","config":{"alignment_heads":[[13,15]],"lang_ids":[50259]},"tensors":["encoder.conv1.weight","decoder.layer_0.self_attention.linear_0.weight"]}

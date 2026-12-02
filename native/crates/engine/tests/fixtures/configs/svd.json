@@ -1,0 +1,7 @@
+{
+ "expect": "video-diffusion",
+ "model_index": {
+  "_class_name": "StableVideoDiffusionPipeline"
+ },
+ "pipeline_tag": "image-to-video"
+}

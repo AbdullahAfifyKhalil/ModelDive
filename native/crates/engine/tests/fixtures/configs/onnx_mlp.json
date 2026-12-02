@@ -1,0 +1,13 @@
+{
+ "expect": "mlp",
+ "onnx_ops": [
+  [
+   "Gemm",
+   3
+  ],
+  [
+   "Relu",
+   2
+  ]
+ ]
+}

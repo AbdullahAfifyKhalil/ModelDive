@@ -1,0 +1,9 @@
+{
+ "expect": "mamba",
+ "config": {
+  "architectures": [
+   "MambaForCausalLM"
+  ],
+  "model_type": "mamba"
+ }
+}

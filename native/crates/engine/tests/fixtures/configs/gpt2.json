@@ -1,0 +1,11 @@
+{
+ "expect": "causal-lm",
+ "config": {
+  "architectures": [
+   "GPT2LMHeadModel"
+  ],
+  "model_type": "gpt2",
+  "n_layer": 12,
+  "n_embd": 768
+ }
+}

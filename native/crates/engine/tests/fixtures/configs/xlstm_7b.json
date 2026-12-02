@@ -1,0 +1,9 @@
+{
+ "expect": "xlstm",
+ "config": {
+  "architectures": [
+   "xLSTMForCausalLM"
+  ],
+  "model_type": "xlstm"
+ }
+}

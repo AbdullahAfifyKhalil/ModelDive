@@ -1,0 +1,51 @@
+{
+ "expect": "clip",
+ "source": "real Hub files, fetched 2026-11-11",
+ "pipeline_tag": "zero-shot-image-classification",
+ "library": "transformers",
+ "tags": [
+  "transformers",
+  "pytorch",
+  "safetensors",
+  "siglip",
+  "zero-shot-image-classification",
+  "vision",
+  "arxiv:2303.15343",
+  "arxiv:2209.06794",
+  "license:apache-2.0",
+  "endpoints_compatible",
+  "region:us"
+ ],
+ "files": [
+  ".gitattributes",
+  "README.md",
+  "config.json",
+  "model.safetensors",
+  "preprocessor_config.json",
+  "pytorch_model.bin",
+  "special_tokens_map.json",
+  "spiece.model",
+  "tokenizer.json",
+  "tokenizer_config.json"
+ ],
+ "config": {
+  "architectures": [
+   "SiglipModel"
+  ],
+  "initializer_factor": 1.0,
+  "model_type": "siglip",
+  "text_config": {
+   "hidden_size": 768,
+   "intermediate_size": 3072,
+   "model_type": "siglip_text_model",
+   "num_attention_heads": 12,
+   "vocab_size": 32000
+  },
+  "torch_dtype": "float32",
+  "transformers_version": "4.37.0.dev0",
+  "vision_config": {
+   "model_type": "siglip_vision_model",
+   "patch_size": 16
+  }
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "expect": "vae",
+ "config": {
+  "_class_name": "AutoencoderKL",
+  "latent_channels": 4
+ }
+}

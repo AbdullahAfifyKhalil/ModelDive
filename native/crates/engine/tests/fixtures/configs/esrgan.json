@@ -1,0 +1,7 @@
+{
+ "expect": "gan",
+ "tensors": [
+  "model.1.sub.0.RDB1.conv1.0.weight",
+  "RRDB_trunk.0.RDB1.conv1.weight"
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "expect": "encoder",
+ "onnx_ops": [
+  [
+   "MatMul",
+   96
+  ],
+  [
+   "Softmax",
+   12
+  ],
+  [
+   "LayerNormalization",
+   25
+  ],
+  [
+   "Add",
+   100
+  ]
+ ]
+}

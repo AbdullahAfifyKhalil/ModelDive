@@ -1,0 +1,6 @@
+{
+ "expect": "embedding",
+ "gguf": {
+  "general.architecture": "nomic-bert"
+ }
+}

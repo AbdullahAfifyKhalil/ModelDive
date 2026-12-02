@@ -1,0 +1,10 @@
+{
+ "expect": "moe-lm",
+ "config": {
+  "architectures": [
+   "GptOssForCausalLM"
+  ],
+  "model_type": "gpt_oss",
+  "num_local_experts": 32
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "expect": "text2text",
+ "config": {
+  "architectures": [
+   "BartForConditionalGeneration"
+  ],
+  "model_type": "bart",
+  "is_encoder_decoder": true
+ },
+ "pipeline_tag": "summarization"
+}

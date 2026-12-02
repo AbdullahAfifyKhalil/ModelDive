@@ -1,0 +1,13 @@
+{
+ "expect": "sd1",
+ "model_index": {
+  "_class_name": "StableDiffusionPipeline",
+  "_diffusers_version": "0.6.0",
+  "unet": [
+   "diffusers",
+   "UNet2DConditionModel"
+  ]
+ },
+ "library": "diffusers",
+ "pipeline_tag": "text-to-image"
+}

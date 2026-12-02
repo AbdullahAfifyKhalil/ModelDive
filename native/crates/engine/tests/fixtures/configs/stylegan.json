@@ -1,0 +1,7 @@
+{
+ "expect": "gan",
+ "tensors": [
+  "mapping.fc0.weight",
+  "synthesis.b4.conv1.weight"
+ ]
+}

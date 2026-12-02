@@ -1,0 +1,9 @@
+{
+ "expect": "rl-policy",
+ "library": "stable-baselines3",
+ "tags": [
+  "reinforcement-learning",
+  "deep-reinforcement-learning"
+ ],
+ "pipeline_tag": "reinforcement-learning"
+}

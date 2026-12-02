@@ -1,0 +1,21 @@
+[package]
+name = "modeldive-cli"
+description = "ModelDive from the command line."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "modeldive"
+path = "src/main.rs"
+
+[dependencies]
+modeldive-core = { path = "../core" }
+modeldive-analysis = { path = "../analysis" }
+modeldive-engine = { path = "../engine" }
+modeldive-ui = { path = "../ui" }
+modeldive-studio = { path = "../studio" }
+
+[lints]
+workspace = true

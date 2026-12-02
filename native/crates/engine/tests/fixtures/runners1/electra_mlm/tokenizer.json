@@ -1,0 +1,330 @@
+{
+  "version": "1.0",
+  "truncation": null,
+  "padding": null,
+  "added_tokens": [
+    {
+      "id": 0,
+      "content": "[PAD]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 1,
+      "content": "[UNK]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 2,
+      "content": "[CLS]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 3,
+      "content": "[SEP]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 4,
+      "content": "[MASK]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    }
+  ],
+  "normalizer": {
+    "type": "BertNormalizer",
+    "clean_text": true,
+    "handle_chinese_chars": true,
+    "strip_accents": null,
+    "lowercase": true
+  },
+  "pre_tokenizer": {
+    "type": "BertPreTokenizer"
+  },
+  "post_processor": {
+    "type": "TemplateProcessing",
+    "single": [
+      {
+        "SpecialToken": {
+          "id": "[CLS]",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      },
+      {
+        "SpecialToken": {
+          "id": "[SEP]",
+          "type_id": 0
+        }
+      }
+    ],
+    "pair": [
+      {
+        "SpecialToken": {
+          "id": "[CLS]",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      },
+      {
+        "SpecialToken": {
+          "id": "[SEP]",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "B",
+          "type_id": 1
+        }
+      },
+      {
+        "SpecialToken": {
+          "id": "[SEP]",
+          "type_id": 1
+        }
+      }
+    ],
+    "special_tokens": {
+      "[CLS]": {
+        "id": "[CLS]",
+        "ids": [
+          2
+        ],
+        "tokens": [
+          "[CLS]"
+        ]
+      },
+      "[SEP]": {
+        "id": "[SEP]",
+        "ids": [
+          3
+        ],
+        "tokens": [
+          "[SEP]"
+        ]
+      }
+    }
+  },
+  "decoder": {
+    "type": "WordPiece",
+    "prefix": "##",
+    "cleanup": true
+  },
+  "model": {
+    "type": "WordPiece",
+    "unk_token": "[UNK]",
+    "continuing_subword_prefix": "##",
+    "max_input_chars_per_word": 100,
+    "vocab": {
+      "[PAD]": 0,
+      "[UNK]": 1,
+      "[CLS]": 2,
+      "[SEP]": 3,
+      "[MASK]": 4,
+      "!": 5,
+      ",": 6,
+      ".": 7,
+      "?": 8,
+      "a": 9,
+      "b": 10,
+      "c": 11,
+      "d": 12,
+      "e": 13,
+      "f": 14,
+      "g": 15,
+      "h": 16,
+      "i": 17,
+      "j": 18,
+      "k": 19,
+      "l": 20,
+      "m": 21,
+      "n": 22,
+      "o": 23,
+      "p": 24,
+      "q": 25,
+      "r": 26,
+      "s": 27,
+      "t": 28,
+      "u": 29,
+      "v": 30,
+      "w": 31,
+      "x": 32,
+      "y": 33,
+      "z": 34,
+      "##o": 35,
+      "##d": 36,
+      "##e": 37,
+      "##l": 38,
+      "##s": 39,
+      "##h": 40,
+      "##n": 41,
+      "##a": 42,
+      "##t": 43,
+      "##v": 44,
+      "##r": 45,
+      "##k": 46,
+      "##f": 47,
+      "##x": 48,
+      "##u": 49,
+      "##m": 50,
+      "##p": 51,
+      "##i": 52,
+      "##w": 53,
+      "##c": 54,
+      "##z": 55,
+      "##y": 56,
+      "##g": 57,
+      "##b": 58,
+      "th": 59,
+      "the": 60,
+      "##at": 61,
+      "is": 62,
+      "##er": 63,
+      "##ar": 64,
+      "##on": 65,
+      "##og": 66,
+      "##is": 67,
+      "##in": 68,
+      "ca": 69,
+      "dog": 70,
+      "in": 71,
+      "it": 72,
+      "mo": 73,
+      "par": 74,
+      "re": 75,
+      "##or": 76,
+      "##ear": 77,
+      "##le": 78,
+      "##an": 79,
+      "##ve": 80,
+      "##ver": 81,
+      "##um": 82,
+      "##it": 83,
+      "this": 84,
+      "##ing": 85,
+      "an": 86,
+      "at": 87,
+      "br": 88,
+      "bor": 89,
+      "cat": 90,
+      "fo": 91,
+      "fr": 92,
+      "fi": 93,
+      "go": 94,
+      "gr": 95,
+      "jo": 96,
+      "jum": 97,
+      "lo": 98,
+      "la": 99,
+      "lon": 100,
+      "lear": 101,
+      "ma": 102,
+      "mat": 103,
+      "na": 104,
+      "near": 105,
+      "on": 106,
+      "of": 107,
+      "over": 108,
+      "qu": 109,
+      "ri": 110,
+      "ran": 111,
+      "st": 112,
+      "sm": 113,
+      "sat": 114,
+      "te": 115,
+      "ter": 116,
+      "wh": 117,
+      "wa": 118,
+      "wor": 119,
+      "##ow": 120,
+      "##de": 121,
+      "##don": 122,
+      "##eat": 123,
+      "##ls": 124,
+      "##lm": 125,
+      "##sum": 126,
+      "##hn": 127,
+      "##hin": 128,
+      "##ning": 129,
+      "##ad": 130,
+      "##al": 131,
+      "##vi": 132,
+      "##ri": 133,
+      "##ks": 134,
+      "##fe": 135,
+      "##xt": 136,
+      "##ps": 137,
+      "##pit": 138,
+      "##ic": 139,
+      "##ion": 140,
+      "##ive": 141,
+      "##ce": 142,
+      "##chin": 143,
+      "##zy": 144,
+      "##ble": 145,
+      "##ation": 146,
+      "##ere": 147,
+      "##ogle": 148,
+      "cafe": 149,
+      "capit": 150,
+      "mode": 151,
+      "movi": 152,
+      "park": 153,
+      "paris": 154,
+      "resum": 155,
+      "read": 156,
+      "##ance": 157,
+      "##ith": 158,
+      "and": 159,
+      "brow": 160,
+      "boring": 161,
+      "fox": 162,
+      "france": 163,
+      "film": 164,
+      "google": 165,
+      "great": 166,
+      "john": 167,
+      "jumps": 168,
+      "love": 169,
+      "lazy": 170,
+      "london": 171,
+      "learning": 172,
+      "machin": 173,
+      "naive": 174,
+      "quic": 175,
+      "river": 176,
+      "station": 177,
+      "smith": 178,
+      "text": 179
+    }
+  }
+}

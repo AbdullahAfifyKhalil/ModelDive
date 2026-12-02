@@ -1,0 +1,18 @@
+7767517
+16 17
+Input                data       0 1 data 0=10 1=10 2=3
+Convolution          conv1      1 1 data c1 0=8 1=3 4=1 5=1 6=216 9=1
+Pooling              pool1      1 1 c1 p1 0=0 1=3 2=2
+ConvolutionDepthWise dw         1 1 p1 dw 0=8 1=3 4=1 5=1 6=72 7=8
+BatchNorm            bn         1 1 dw bn 0=8 1=0.001
+HardSwish            hs         1 1 bn hs 0=0.2 1=0.5
+Split                sp         1 2 hs s1 s2
+Convolution          conv2      1 1 s1 c2 0=8 1=1 5=1 6=64 9=2 -23310=1,0.1
+BinaryOp             add        2 1 c2 s2 ad 0=0
+Sigmoid              sig        1 1 ad sg
+Deconvolution        de         1 1 sg de 0=4 1=2 3=2 5=1 6=128
+Interp               up         1 1 de up 0=1 1=0.5 2=0.5
+Pooling              gp         1 1 up g 0=1 1=2 2=2 5=1
+Flatten              fl         1 1 g fl
+InnerProduct         fc         1 1 fl fc 0=4 1=1 2=64
+Softmax              prob       1 1 fc prob 0=0

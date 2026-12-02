@@ -1,0 +1,1 @@
+{"outputs": [[0.2172866016626358, 0.243501678109169, 0.19549362361431122, 0.3437180817127228]], "library": "MNN 3.6.2 (MNNConvert from ONNX, Interpreter)", "model": "mnn_cnn.mnn"}

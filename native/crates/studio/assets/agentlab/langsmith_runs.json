@@ -1,0 +1,131 @@
+{
+ "runs": [
+  {
+   "id": "r1",
+   "name": "AgentExecutor",
+   "run_type": "chain",
+   "start_time": "2026-11-18T11:06:40.000Z",
+   "end_time": "2026-11-18T11:06:46.200Z",
+   "inputs": {
+    "input": "What is the weather in Cairo and should I bring a jacket?"
+   },
+   "outputs": {
+    "output": "24 \u00b0C and clear: no jacket needed."
+   },
+   "tags": [
+    "agent"
+   ]
+  },
+  {
+   "id": "r2",
+   "parent_run_id": "r1",
+   "name": "ChatPromptTemplate",
+   "run_type": "prompt",
+   "start_time": "2026-11-18T11:06:40.050Z",
+   "end_time": "2026-11-18T11:06:40.060Z",
+   "inputs": {
+    "input": "What is the weather in Cairo..."
+   },
+   "outputs": {
+    "messages": [
+     "system: You are a helpful assistant",
+     "human: What is the weather in Cairo..."
+    ]
+   }
+  },
+  {
+   "id": "r3",
+   "parent_run_id": "r1",
+   "name": "ChatOpenAI",
+   "run_type": "llm",
+   "start_time": "2026-11-18T11:06:40.100Z",
+   "end_time": "2026-11-18T11:06:41.400Z",
+   "inputs": {
+    "messages": [
+     "..."
+    ]
+   },
+   "outputs": {
+    "generations": [
+     {
+      "text": "",
+      "tool_calls": [
+       "get_weather"
+      ]
+     }
+    ]
+   },
+   "prompt_tokens": 412,
+   "completion_tokens": 38,
+   "extra": {
+    "metadata": {
+     "ls_model_name": "gpt-4o-mini"
+    }
+   }
+  },
+  {
+   "id": "r4",
+   "parent_run_id": "r1",
+   "name": "get_weather",
+   "run_type": "tool",
+   "start_time": "2026-11-18T11:06:41.500Z",
+   "end_time": "2026-11-18T11:06:42.900Z",
+   "inputs": {
+    "city": "Cairo"
+   },
+   "outputs": {
+    "output": "24 \u00b0C, clear"
+   }
+  },
+  {
+   "id": "r5",
+   "parent_run_id": "r1",
+   "name": "ChatOpenAI",
+   "run_type": "llm",
+   "start_time": "2026-11-18T11:06:43.000Z",
+   "end_time": "2026-11-18T11:06:44.100Z",
+   "inputs": {
+    "messages": [
+     "..."
+    ]
+   },
+   "outputs": {
+    "generations": [
+     {
+      "text": "24 \u00b0C and clear: no jacket needed."
+     }
+    ]
+   },
+   "prompt_tokens": 470,
+   "completion_tokens": 22,
+   "extra": {
+    "metadata": {
+     "ls_model_name": "gpt-4o-mini"
+    },
+    "usage_metadata": {
+     "input_token_details": {
+      "cache_read": 384
+     }
+    }
+   }
+  },
+  {
+   "id": "r6",
+   "parent_run_id": "r1",
+   "name": "judge_helpfulness",
+   "run_type": "chain",
+   "start_time": "2026-11-18T11:06:44.200Z",
+   "end_time": "2026-11-18T11:06:46.100Z",
+   "inputs": {
+    "answer": "24 \u00b0C and clear..."
+   },
+   "outputs": {
+    "score": 0.9
+   },
+   "tags": [
+    "eval",
+    "passes"
+   ]
+  }
+ ]
+}

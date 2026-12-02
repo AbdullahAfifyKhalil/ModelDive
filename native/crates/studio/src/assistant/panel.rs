@@ -1,0 +1,611 @@
+//! The assistant's side panel: header (provider and model, quick switch, new chat, close), the
+//! setup card when no provider can answer yet, the welcome and suggested questions, the
+//! conversation with each tool call as a step, the attachment chip and the input. Its edge can
+//! be dragged; the width is remembered.
+
+
+use modeldive_ui::canvas::Rect;
+use modeldive_ui::{id, ButtonKind, Cursor, Font, Key, Ui};
+
+use super::{markdown, steps, suggest, Assistant, Snapshot, Turn, ATTACHED};
+use crate::lang::{mark, tr, tr_dyn, trf};
+use crate::settings::{ApiKind, Settings, HF_PROVIDER};
+
+/// What the shell tells the panel about the app.
+pub struct Info {
+    pub here: suggest::Here,
+    /// The open model can answer (a chat-capable model with its engine loaded or loadable).
+    pub local_chat: bool,
+}
+
+/// What the panel asks the shell to do.
+#[derive(Debug, Clone, PartialEq)]
+pub enum PanelAction {
+    /// Settings → Assistant, on the key field.
+    AddKey,
+    /// Go to a view (a step's "Open" link).
+    Go(String),
+    Close,
+}
+
+/// The rows the panel lays out, for tests and scripted flows (name, rect).
+pub fn rects() -> Vec<(&'static str, Rect)> {
+    RECTS.with(|r| r.borrow().clone())
+}
+
+thread_local! {
+    static RECTS: std::cell::RefCell<Vec<(&'static str, Rect)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn note(name: &'static str, r: Rect) {
+    RECTS.with(|v| {
+        let mut v = v.borrow_mut();
+        v.retain(|(n, _)| *n != name);
+        v.push((name, r));
+    });
+}
+
+/// Split a sent question into what the user typed and the attachment's label.
+fn split_attached(text: &str) -> (&str, Option<&str>) {
+    match text.split_once(ATTACHED) {
+        Some((q, rest)) => (q, Some(rest.split_once(']').map(|x| x.0).unwrap_or(rest))),
+        None => (text, None),
+    }
+}
+
+impl Assistant {
+    /// Draw the panel. Tool calls go to the app through the capability catalog.
+    pub fn draw(&mut self, ui: &mut Ui, r: Rect, settings: &mut Settings, info: &Info, snap: &dyn Fn() -> Snapshot) -> Vec<PanelAction> {
+        let mut actions = Vec::new();
+        self.maybe_load_env_image();
+        let calls = self.pump();
+        if !calls.is_empty() {
+            self.take_calls(calls, snap);
+        }
+        let t = ui.theme.clone();
+        let rtl = ui.state.rtl;
+        ui.canvas.fill_rect(r, t.surface);
+        // The edge that faces the views: a thin line, and a handle to drag the width.
+        let edge_x = if rtl { r.right() - 1.0 } else { r.x };
+        let handle = Rect::new(edge_x - 3.0, r.y, 7.0, r.h);
+        note("resize", Rect::new(handle.x, r.y + r.h * 0.4, handle.w, 40.0));
+        let hot = ui.hover(handle) || self.resizing;
+        ui.canvas.fill_rect(Rect::new(edge_x - if hot { 1.0 } else { 0.0 }, r.y, if hot { 3.0 } else { 1.0 }, r.h), if hot { t.series } else { t.border });
+        if hot {
+            ui.set_cursor(Cursor::ResizeH);
+        }
+        if ui.input.pressed && ui.hover(handle) {
+            self.resizing = true;
+        }
+        if self.resizing {
+            if ui.input.down {
+                let (cw, _) = ui.canvas.size();
+                let w = if rtl { ui.input.mouse.0 } else { cw - ui.input.mouse.0 };
+                settings.assistant_width = (w.round() as usize).clamp(320, 760);
+            } else {
+                self.resizing = false;
+            }
+            ui.state.animating = true;
+        }
+        let inner = r.pad(14.0, 12.0, 14.0, 12.0);
+
+        // Header: title, new chat, close; then the provider (quick switch) and its model.
+        let new_chat = tr("New chat");
+        let nw = ui.button_width(&new_chat).max(74.0);
+        ui.label(ui.at(inner, 0.0, inner.w - nw - 44.0, inner.y, 24.0), &format!("✦ {}", tr("Assistant")), 15.0, Font::Bold, t.series_strong);
+        if ui.button(ui.at(inner, inner.w - nw - 36.0, nw, inner.y, 26.0), &new_chat, ButtonKind::Ghost) {
+            self.clear();
+        }
+        let close = ui.at(inner, inner.w - 28.0, 28.0, inner.y, 26.0);
+        if ui.button(close, "✕", ButtonKind::Ghost) {
+            actions.push(PanelAction::Close);
+        }
+        ui.tooltip(close, tr("Hide the assistant (⌘J)"));
+        let names: Vec<String> = settings.providers.iter().map(|p| tr_dyn(&p.name)).collect();
+        let pr = Rect::new(inner.x, inner.y + 32.0, inner.w, 30.0);
+        if let Some(i) = ui.dropdown(id("assistant-provider"), pr, &names, settings.provider) {
+            settings.provider = i;
+            self.key_draft.clear();
+            self.setup = None;
+        }
+        let provider = settings.provider().clone();
+        let (needs_setup, has_hf) = self.needs_setup(settings, ui.input.time, info.local_chat);
+        let mut y = pr.bottom() + 8.0;
+        if provider.kind != ApiKind::Local {
+            let mut model = provider.model.clone();
+            let label = tr("model");
+            let lw = ui.text_width(&label, 12.0, Font::Regular) + 12.0;
+            ui.label(ui.at(inner, 0.0, lw, y, 28.0), &label, 12.0, Font::Regular, t.muted);
+            if ui.text_field(id("assistant-model"), ui.at(inner, lw, inner.w - lw, y, 28.0), &mut model, &tr("model name, e.g. from the provider's list")) || model != provider.model {
+                settings.providers[settings.provider].model = model;
+            }
+            y += 34.0;
+            if needs_setup {
+                ui.label(Rect::new(inner.x, y, inner.w, 18.0), &trf("Your {} API key", &[&provider.name]), 12.0, Font::Medium, t.ink2);
+                y += 20.0;
+                let save = tr("Save");
+                let sw = ui.button_width(&save).max(64.0);
+                let field = ui.at(inner, 0.0, inner.w - sw - 6.0, y, 28.0);
+                let entered = ui.secret_field(id("assistant-key"), field, &mut self.key_draft, &tr("paste the key"));
+                if (ui.button(ui.at(inner, inner.w - sw, sw, y, 28.0), &save, ButtonKind::Primary) || entered) && !self.key_draft.trim().is_empty() {
+                    if provider.set_key(settings, self.key_draft.trim()) {
+                        self.key_draft.clear();
+                        self.error = None;
+                        self.setup = None;
+                    } else {
+                        self.error = Some(tr("The Keychain refused to store the key. You can keep keys in a private file instead (Settings → Assistant)."));
+                    }
+                }
+                y += 34.0;
+            }
+        } else {
+            ui.label(Rect::new(inner.x, y, inner.w, 18.0), &tr("Answers come from the open model, on this computer."), 12.0, Font::Regular, t.muted);
+            y += 24.0;
+        }
+        ui.divider_h(r.x, r.right(), y);
+
+        // Suggestions follow the model and the view.
+        if self.suggested.as_ref().is_none_or(|(h, _)| *h != info.here) {
+            self.suggested = Some((info.here.clone(), suggest::suggestions(&info.here)));
+        }
+        let suggestions = self.suggested.as_ref().map(|s| s.1.clone()).unwrap_or_default();
+
+        // Conversation.
+        let attach_chip_h = if self.attached.is_some() { 28.0 } else { 0.0 };
+        let img_chip_h = (self.images.len().min(3) as f32) * 34.0;
+        let bottom_h = 110.0 + attach_chip_h + img_chip_h;
+        let (input_r, conv) = Rect::new(inner.x, y + 6.0, inner.w, inner.bottom() - y - 6.0).take_bottom(bottom_h);
+        let wid = id("assistant-conv");
+        if self.follow && (self.worker.is_some() || !self.partial.is_empty()) {
+            ui.scroll_to_bottom(wid);
+        }
+        // Held for the user's yes: no spinner (nothing runs until they answer).
+        let working = self.worker.is_some() && self.confirming.is_none();
+        let empty = self.history.is_empty() && self.partial.is_empty() && !working;
+        let mut picked: Option<String> = None;
+        let mut toggle: Option<String> = None;
+        let mut go: Option<String> = None;
+        let mut copy: Option<String> = None;
+        let mut retry = false;
+        let mut confirm_pick: Option<&'static str> = None;
+        let mut setup_pick: Option<usize> = None;
+        let mut add_key = false;
+        let mut dismiss_notice = false;
+        let local_index = settings.providers.iter().position(|p| p.kind == ApiKind::Local);
+        let hf_index = settings.providers.iter().position(|p| p.name == HF_PROVIDER);
+        let me = &*self;
+        ui.scroll(wid, conv, |ui, area| {
+            let mut y = area.y + 4.0;
+            let w = area.w - 8.0;
+            let x = area.x;
+            if needs_setup {
+                // The panel never looks dead: say what it needs, with a way to each choice.
+                let card_y = y;
+                let text_h = ui.paragraph_height(w - 24.0, &tr("Add an API key (OpenAI-compatible or Anthropic), or let the open model answer on this computer."), 12.5, Font::Regular);
+                let mut buttons: Vec<(String, u8)> = vec![(tr("Add a key"), 0)];
+                if info.local_chat {
+                    buttons.push((tr("Use the open model"), 1));
+                }
+                if has_hf {
+                    buttons.push((tr("Use a hosted Hugging Face model"), 2));
+                }
+                let card = Rect::new(x, card_y, w, 40.0 + text_h + buttons.len() as f32 * 36.0 + 6.0);
+                ui.canvas.fill_round_rect(card, 10.0, t.warning.with_alpha(0.1));
+                ui.canvas.stroke_round_rect(card, 10.0, 1.0, t.warning.with_alpha(0.5));
+                note("setup", card);
+                ui.label(ui.at(card, 12.0, card.w - 24.0, card.y + 10.0, 20.0), &tr("The assistant needs a provider"), 13.5, Font::Bold, t.ink);
+                ui.paragraph(Rect::new(card.x + 12.0, card.y + 34.0, card.w - 24.0, text_h + 4.0), &tr("Add an API key (OpenAI-compatible or Anthropic), or let the open model answer on this computer."), 12.5, Font::Regular, t.ink2);
+                let mut by = card.y + 40.0 + text_h;
+                for (k, (label, what)) in buttons.iter().enumerate() {
+                    let bw = (ui.button_width(label) + 8.0).min(card.w - 24.0);
+                    let b = ui.at(card, 12.0, bw, by, 30.0);
+                    note(["setup_key", "setup_local", "setup_hf"][*what as usize], b);
+                    if ui.button(b, label, if k == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
+                        match what {
+                            0 => add_key = true,
+                            1 => setup_pick = local_index,
+                            _ => setup_pick = hf_index,
+                        }
+                    }
+                    by += 36.0;
+                }
+                y = card.bottom() + 12.0;
+            }
+            if empty {
+                if me.welcome {
+                    ui.label(Rect::new(x, y, w, 22.0), &tr("Hello! I can work this app for you."), 15.0, Font::Bold, t.ink);
+                    y += 28.0;
+                }
+                y += ui.paragraph(Rect::new(x, y, w, 200.0), &tr("Ask about the open model or anything on screen. The assistant can open views, run the model and read its insides to explain what you see."), 13.0, Font::Regular, t.ink2) + 8.0;
+                for s in [mark("Explain the current screen"), mark("Open views and run them for you"), mark("Compare models and results"), mark("Run benchmarks and read the answers")] {
+                    ui.label(ui.at(Rect::new(x, y, w, 19.0), 2.0, 12.0, y, 19.0), "•", 13.0, Font::Regular, t.series_strong);
+                    let s = tr(s);
+                    ui.label(ui.at(Rect::new(x, y, w, 19.0), 16.0, w - 16.0, y, 19.0), &s, 12.5, Font::Regular, t.ink2);
+                    y += 21.0;
+                }
+                y += 10.0;
+                ui.label(Rect::new(x, y, w, 16.0), &tr("Try asking").to_uppercase(), 10.5, Font::Bold, t.muted);
+                y += 22.0;
+                for (k, s) in suggestions.iter().enumerate() {
+                    let h = ui.paragraph_height(w - 22.0, s, 12.5, Font::Regular).max(16.0) + 16.0;
+                    let row = Rect::new(x, y, w, h);
+                    let hover = ui.hover(row);
+                    ui.canvas.fill_round_rect(row, 8.0, if hover { t.wash.mix(t.series, 0.12) } else { t.wash });
+                    ui.paragraph(Rect::new(row.x + 11.0, row.y + 8.0, row.w - 22.0, h), s, 12.5, Font::Regular, t.ink);
+                    note(["suggest0", "suggest1", "suggest2", "suggest3"][k.min(3)], row);
+                    if hover {
+                        ui.set_cursor(Cursor::Hand);
+                    }
+                    if ui.clicked(row) {
+                        picked = Some(s.clone());
+                    }
+                    y += h + 6.0;
+                }
+            }
+            let last_reply = me.history.iter().rposition(|t| matches!(t, Turn::Assistant { text, .. } if !text.trim().is_empty()));
+            for (i, turn) in me.history.iter().enumerate() {
+                match turn {
+                    Turn::User { text, images } => {
+                        let (q, label) = split_attached(text);
+                        let lines = if q.is_empty() { Vec::new() } else { ui.text.wrap(q, w - 40.0, 13.0, Font::Regular, ui.canvas.scale) };
+                        let img_row_h = if images.is_empty() { 0.0 } else { 52.0 };
+                        let extra = if label.is_some() { 20.0 } else { 0.0 };
+                        let h = lines.len() as f32 * 19.0 + 14.0 + img_row_h + extra;
+                        let min_w = if !images.is_empty() {
+                            let img_w = images.iter().map(|img| (46.0 + ui.text_width(&img.name, 10.5, Font::Regular) + 12.0).min(w - 22.0)).sum::<f32>();
+                            img_w.min(w - 22.0)
+                        } else if label.is_some() {
+                            120.0
+                        } else {
+                            0.0
+                        };
+                        let tw = lines.iter().map(|l| ui.text_width(l, 13.0, Font::Regular)).fold(min_w, f32::max) + 22.0;
+                        let tw = tw.min(w);
+                        let bubble = Rect::new(if rtl { x } else { x + w - tw }, y, tw, h);
+                        ui.canvas.fill_round_rect(bubble, 12.0, t.series.with_alpha(if t.dark { 0.3 } else { 0.14 }));
+                        let mut by = bubble.y + 7.0;
+                        if !images.is_empty() {
+                            let mut ix = 11.0;
+                            for img in images {
+                                let avail = (bubble.w - 11.0 - ix).max(0.0);
+                                if avail < 52.0 {
+                                    break;
+                                }
+                                let want_w = if img.thumb.is_some() { 48.0 + ui.text_width(&img.name, 10.5, Font::Regular) + 12.0 } else { ui.text_width(&img.name, 10.5, Font::Regular) + 16.0 };
+                                let tile_w = want_w.clamp(68.0, avail);
+                                let tile = ui.at(bubble, ix, tile_w, by, 44.0);
+                                ui.canvas.fill_round_rect(tile, 6.0, t.wash);
+                                if let Some((iw, ih, px)) = &img.thumb {
+                                    let thumb_r = ui.at(tile, 2.0, 40.0, tile.y + 2.0, 40.0);
+                                    ui.canvas.draw_image(px, *iw, *ih, thumb_r, true);
+                                    let text_w = (tile.w - 48.0).max(16.0);
+                                    let cap = ui.text.fit(&img.name, text_w, 10.5, Font::Regular, ui.canvas.scale);
+                                    ui.label(ui.at(tile, 46.0, text_w, tile.y + 13.0, 18.0), &cap, 10.5, Font::Regular, t.ink2);
+                                } else {
+                                    let cap = ui.text.fit(&img.name, tile.w - 8.0, 10.5, Font::Regular, ui.canvas.scale);
+                                    ui.label_center(tile, &cap, 10.5, Font::Regular, t.ink2);
+                                }
+                                ui.tooltip(tile, img.chip_label());
+                                ix += tile_w + 6.0;
+                            }
+                            by += img_row_h;
+                        }
+                        for (k, l) in lines.iter().enumerate() {
+                            ui.label(Rect::new(bubble.x + 11.0, by + k as f32 * 19.0, bubble.w - 22.0, 19.0), l, 13.0, Font::Regular, t.ink);
+                        }
+                        if let Some(label) = label {
+                            let lr = Rect::new(bubble.x + 11.0, bubble.bottom() - 26.0, bubble.w - 22.0, 18.0);
+                            let s = ui.text.fit(&format!("⧉ {label}"), lr.w, 11.0, Font::Regular, ui.canvas.scale);
+                            ui.label(lr, &s, 11.0, Font::Regular, t.ink2);
+                        }
+                        y += h + 10.0;
+                    }
+                    Turn::Assistant { text, calls } => {
+                        if !text.trim().is_empty() {
+                            y += markdown(ui, Rect::new(x, y, w, 0.0), text) + 4.0;
+                        }
+                        for c in calls {
+                            let result = me.history[i + 1..].iter().find_map(|t| match t {
+                                Turn::Tool { id, content } if *id == c.id => Some(content.as_str()),
+                                _ => None,
+                            });
+                            let (h, act) = step(ui, Rect::new(x, y, w, 0.0), c, &me.names, result, me.open_steps.contains(&c.id), false);
+                            match act {
+                                Some(StepAct::Toggle) => toggle = Some(c.id.clone()),
+                                Some(StepAct::Go(v)) => go = Some(v),
+                                None => {}
+                            }
+                            y += h + 4.0;
+                        }
+                        if Some(i) == last_reply && !working {
+                            let row = Rect::new(x, y, w, 20.0);
+                            let (cl, rl, tl) = (tr("Copy"), tr("Retry"), tr("Open as a trace"));
+                            let cw = ui.text_width(&cl, 11.5, Font::Medium) + 14.0;
+                            let rw = ui.text_width(&rl, 11.5, Font::Medium) + 14.0;
+                            let tw = ui.text_width(&tl, 11.5, Font::Medium) + 14.0;
+                            let cr = ui.at(row, 0.0, cw, y, 20.0);
+                            let rr = ui.at(row, cw + 6.0, rw, y, 20.0);
+                            let trr = ui.at(row, cw + rw + 12.0, tw, y, 20.0);
+                            if link(ui, cr, &cl) {
+                                copy = Some(text.clone());
+                            }
+                            if link(ui, rr, &rl) {
+                                retry = true;
+                            }
+                            // The question's run (requests, prompt parts, tool calls) in Agent lab.
+                            if link(ui, trr, &tl) {
+                                crate::agentlab::request_open("live");
+                                go = Some("Agent lab".to_string());
+                            }
+                            ui.tooltip(trr, tr("See this answer's requests, prompt parts and tool calls as a graph in Agent lab"));
+                            note("retry", rr);
+                            note("trace", trr);
+                            y += 26.0;
+                        }
+                        y += 4.0;
+                    }
+                    Turn::Tool { .. } => {}
+                }
+            }
+            if !me.partial.is_empty() {
+                y += markdown(ui, Rect::new(x, y, w, 0.0), &me.partial) + 8.0;
+            }
+            for c in &me.pending {
+                let (h, act) = step(ui, Rect::new(x, y, w, 0.0), c, &me.names, None, false, true);
+                if let Some(StepAct::Go(v)) = act {
+                    go = Some(v);
+                }
+                y += h + 4.0;
+            }
+            // Calls that write files, use the network or change settings wait for a yes.
+            let held: Vec<String> = me.to_confirm().iter().map(|c| steps::line(c, &me.names).0).collect();
+            if !held.is_empty() {
+                let h = 30.0 + held.len() as f32 * 18.0 + 36.0;
+                let card = Rect::new(x, y, w, h);
+                ui.canvas.fill_round_rect(card, 8.0, t.warning.with_alpha(0.1));
+                ui.canvas.stroke_round_rect(card, 8.0, 1.0, t.warning.with_alpha(0.6));
+                ui.label(ui.at(card, 10.0, w - 20.0, y + 6.0, 18.0), &tr("The assistant wants to:"), 12.5, Font::Medium, t.ink);
+                let mut yy = y + 26.0;
+                for l in &held {
+                    ui.label(ui.at(card, 14.0, w - 28.0, yy, 18.0), &format!("• {l}"), 12.0, Font::Regular, t.ink);
+                    yy += 18.0;
+                }
+                let labels = [(tr("Allow once"), "allow"), (tr("Always in this chat"), "always"), (tr("Deny"), "deny")];
+                let mut bx = 10.0;
+                for (k, (label, what)) in labels.iter().enumerate() {
+                    let bw = ui.text_width(label, 12.0, Font::Medium) + 22.0;
+                    let b = ui.at(card, bx, bw, yy + 4.0, 26.0);
+                    note(["confirm_allow", "confirm_always", "confirm_deny"][k], b);
+                    if ui.button(b, label, if k == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
+                        confirm_pick = Some(*what);
+                    }
+                    bx += bw + 6.0;
+                }
+                y += h + 8.0;
+            }
+            if working {
+                ui.spinner(if rtl { x + w - 8.0 } else { x + 8.0 }, y + 10.0, 6.0);
+                ui.label(ui.at(Rect::new(x, y, w, 20.0), 22.0, w - 22.0, y, 20.0), &tr("thinking…"), 12.0, Font::Regular, t.muted);
+                y += 28.0;
+            }
+            if let Some(e) = &me.error {
+                let (fill, ink) = t.notice(modeldive_ui::NoticeKind::Error);
+                let text = format!("⚠ {e}");
+                let eh = ui.paragraph_height(w - 20.0, &text, 12.0, Font::Regular) + 14.0;
+                let er = Rect::new(x, y, w, eh);
+                ui.canvas.fill_round_rect(er, 8.0, fill);
+                ui.paragraph(Rect::new(er.x + 10.0, er.y + 7.0, er.w - 20.0, eh), &text, 12.0, Font::Regular, ink);
+                y += eh + 8.0;
+            } else if let Some((kind, msg, _)) = &me.notice {
+                let (fill, ink) = t.notice(*kind);
+                let nh = ui.paragraph_height(w - 20.0, msg, 11.5, Font::Regular) + 12.0;
+                let nr = Rect::new(x, y, w, nh);
+                ui.canvas.fill_round_rect(nr, 8.0, fill);
+                ui.paragraph(Rect::new(nr.x + 10.0, nr.y + 6.0, nr.w - 20.0, nh), msg, 11.5, Font::Regular, ink);
+                if ui.clicked(nr) {
+                    dismiss_notice = true;
+                }
+                y += nh + 6.0;
+            }
+            // What this conversation used with a hosted provider (tokens, estimated cost).
+            if me.usage.requests > 0 && !working {
+                y += ui.paragraph(Rect::new(x, y, w, 40.0), &me.usage.line_estimated(&me.usage_model, me.usage_estimated), 11.0, Font::Regular, t.muted) + 6.0;
+            }
+            y - area.y + 8.0
+        });
+        if let Some((kind, msg, since)) = self.notice.clone() {
+            let since = if since == 0.0 { ui.input.time } else { since };
+            if dismiss_notice || ui.input.time - since > 4.0 {
+                self.notice = None;
+            } else {
+                self.notice = Some((kind, msg, since));
+            }
+        }
+        if let Some(i) = setup_pick {
+            settings.provider = i;
+            self.setup = None;
+        }
+        if add_key {
+            actions.push(PanelAction::AddKey);
+        }
+        if let Some(id) = toggle {
+            if !self.open_steps.remove(&id) {
+                self.open_steps.insert(id);
+            }
+        }
+        if let Some(v) = go {
+            actions.push(PanelAction::Go(v));
+        }
+        if let Some(c) = copy {
+            ui.state.clipboard_out = Some(c);
+            self.notify(modeldive_ui::NoticeKind::Success, tr("Copied"));
+        }
+        if let Some(a) = confirm_pick {
+            self.confirm(a, snap());
+        }
+        if retry {
+            if let Some(k) = self.history.iter().rposition(|t| matches!(t, Turn::User { .. })) {
+                if let Some(Turn::User { text: q, images }) = self.history.get(k).cloned() {
+                    self.history.truncate(k);
+                    self.input = q;
+                    self.images = images;
+                    self.send(settings, snap());
+                }
+            }
+        }
+        if let Some(s) = picked {
+            self.input = s;
+            self.send(settings, snap());
+        }
+
+        // Context and image attachment chips, then the input and its action bar.
+        let mut field_top = input_r.y + 6.0;
+        if let Some((label, _)) = self.attached.clone() {
+            let chip = Rect::new(input_r.x, field_top, input_r.w, 24.0);
+            ui.canvas.fill_round_rect(chip, 6.0, t.wash);
+            let x_r = ui.at(chip, chip.w - 24.0, 24.0, chip.y, 24.0);
+            let s = ui.text.fit(&trf("Attached: {}", &[&label]), chip.w - 40.0, 11.5, Font::Regular, ui.canvas.scale);
+            ui.label(ui.at(chip, 8.0, chip.w - 36.0, chip.y, 24.0), &s, 11.5, Font::Regular, t.ink2);
+            note("attached", chip);
+            if link(ui, x_r, "✕") {
+                self.attached = None;
+            }
+            field_top += 28.0;
+        }
+        let mut remove_img: Option<usize> = None;
+        for (idx, img) in self.images.iter().take(3).enumerate() {
+            let chip = Rect::new(input_r.x, field_top, input_r.w, 30.0);
+            ui.canvas.fill_round_rect(chip, 6.0, t.wash);
+            ui.canvas.stroke_round_rect(chip, 6.0, 1.0, t.border);
+            let mut text_off = 8.0;
+            if let Some((iw, ih, px)) = &img.thumb {
+                let tr_rect = ui.at(chip, 4.0, 22.0, chip.y + 4.0, 22.0);
+                ui.canvas.draw_image(px, *iw, *ih, tr_rect, true);
+                text_off = 32.0;
+            }
+            let x_r = ui.at(chip, chip.w - 26.0, 24.0, chip.y + 3.0, 24.0);
+            let s = ui.text.fit(&trf("Attached: {}", &[&img.chip_label()]), (chip.w - text_off - 32.0).max(20.0), 11.5, Font::Regular, ui.canvas.scale);
+            ui.label(ui.at(chip, text_off, (chip.w - text_off - 30.0).max(20.0), chip.y, 30.0), &s, 11.5, Font::Regular, t.ink2);
+            if idx == 0 {
+                note("attached_image", chip);
+                note("clear_image", x_r);
+            }
+            if link(ui, x_r, "✕") {
+                remove_img = Some(idx);
+            }
+            field_top += 34.0;
+        }
+        if let Some(idx) = remove_img {
+            self.remove_image(idx);
+        }
+        let bar_h = 32.0;
+        let field_h = (input_r.bottom() - field_top - bar_h - 4.0).max(48.0);
+        let field = Rect::new(input_r.x, field_top, input_r.w, field_h);
+        note("input", field);
+        let submitted = ui.text_area(id("assistant-input"), field, &mut self.input, &tr("Ask about the model…  (Enter sends, Shift-Enter for a new line)"));
+        let enter = ui.state.focus == Some(id("assistant-input")) && ui.input.key(Key::Enter) && !ui.input.shift;
+        if enter {
+            while self.input.ends_with('\n') {
+                self.input.pop();
+            }
+        }
+        let bar = Rect::new(input_r.x, field.bottom() + 6.0, input_r.w, 26.0);
+        let bw = ui.button_width(&tr("Send")).max(ui.button_width(&tr("Stop"))).max(58.0);
+        let attach_l = tr("Attach a picture");
+        let clear_l = tr("Clear");
+        let clear_w = if self.images.is_empty() { 0.0 } else { ui.button_width(&clear_l).max(50.0) + 6.0 };
+        let attach_w = ui.button_width(&attach_l).min((bar.w - bw - clear_w - 10.0).max(60.0));
+        let attach_r = ui.at(bar, 0.0, attach_w, bar.y, 26.0);
+        note("attach_image", attach_r);
+        if ui.button_enabled(attach_r, &attach_l, ButtonKind::Ghost, self.worker.is_none() && self.image_picker.is_none()) {
+            self.image_picker = Some(super::image::pick_file_async());
+        }
+        ui.tooltip(attach_r, tr("Attach a picture"));
+        if !self.images.is_empty() {
+            let clear_r = ui.at(bar, attach_w + 6.0, clear_w - 6.0, bar.y, 26.0);
+            note("clear_images", clear_r);
+            if ui.button(clear_r, &clear_l, ButtonKind::Ghost) {
+                self.clear_images();
+            }
+        }
+        let br = ui.at(bar, bar.w - bw, bw, bar.y, 26.0);
+        note("send", br);
+        if self.worker.is_some() {
+            if ui.button(br, &tr("Stop"), ButtonKind::Normal) {
+                self.stop();
+            }
+        } else if ui.button(br, &tr("Send"), ButtonKind::Primary) || submitted || enter {
+            self.send(settings, snap());
+        }
+        if self.worker.is_some() || self.image_picker.is_some() {
+            ui.state.animating = true;
+        }
+        actions
+    }
+}
+
+enum StepAct {
+    Toggle,
+    Go(String),
+}
+
+/// A small text button.
+fn link(ui: &mut Ui, r: Rect, s: &str) -> bool {
+    let t = ui.theme.clone();
+    let hover = ui.hover(r);
+    if hover {
+        ui.canvas.fill_round_rect(r, 5.0, t.wash);
+        ui.set_cursor(Cursor::Hand);
+    }
+    ui.label_center(r, s, 11.5, Font::Medium, t.series_strong);
+    ui.clicked(r)
+}
+
+/// One tool call as a compact step: "⚙ Opened Attention · layer 12", folded; open, its
+/// arguments and result. Returns its height and what was clicked.
+fn step(ui: &mut Ui, r: Rect, c: &super::Call, names: &std::collections::HashMap<String, (String, Option<&'static str>)>, result: Option<&str>, open: bool, running: bool) -> (f32, Option<StepAct>) {
+    let t = ui.theme.clone();
+    let (text, view) = steps::line(c, names);
+    let open_l = tr("Open");
+    let ow = if view.is_some() { ui.text_width(&open_l, 11.5, Font::Medium) + 14.0 } else { 0.0 };
+    let row = Rect::new(r.x, r.y, r.w, 24.0);
+    let head = Rect::new(row.x, row.y, row.w - ow - 4.0, row.h);
+    let hover = ui.hover(head);
+    ui.canvas.fill_round_rect(row, 6.0, if hover { t.wash.mix(t.ink, 0.05) } else { t.wash });
+    let mark = if running { "…" } else if open { "▾" } else { "▸" };
+    let s = ui.text.fit(&format!("{mark} ⚙ {text}"), head.w - 12.0, 11.5, Font::Regular, ui.canvas.scale);
+    ui.label(ui.at(row, 8.0, head.w - 10.0, row.y, row.h), &s, 11.5, Font::Regular, t.ink2);
+    note("step", row);
+    let mut act = None;
+    if hover {
+        ui.set_cursor(Cursor::Hand);
+    }
+    if ui.clicked(head) {
+        act = Some(StepAct::Toggle);
+    }
+    if let Some(v) = view {
+        if link(ui, ui.at(row, row.w - ow, ow, row.y + 2.0, 20.0), &open_l) {
+            act = Some(StepAct::Go(v));
+        }
+    }
+    let mut h = row.h;
+    if open {
+        let body = format!("{}\n→ {}", c.args.to_compact(), result.unwrap_or("").chars().take(600).collect::<String>());
+        let bh = ui.paragraph_height(r.w - 16.0, &body, 11.0, Font::Regular);
+        ui.paragraph(Rect::new(r.x + 8.0, r.y + h + 4.0, r.w - 16.0, bh + 2.0), &body, 11.0, Font::Regular, t.muted);
+        h += bh + 8.0;
+    }
+    (h, act)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::split_attached;
+
+    #[test]
+    fn attachments_split_from_questions() {
+        let q = format!("Why?{}tensor x]\ndata", super::ATTACHED);
+        assert_eq!(split_attached(&q), ("Why?", Some("tensor x")));
+        assert_eq!(split_attached("plain"), ("plain", None));
+    }
+}

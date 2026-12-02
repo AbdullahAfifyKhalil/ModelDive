@@ -1,0 +1,314 @@
+//! The local server: the OpenAI-compatible routes (`openai`), the capability API (`api`, under
+//! `/v1`, with `/openapi.json`) and MCP over Streamable HTTP (`mcp_http`, `/mcp`), on one port.
+//!
+//! It listens on 127.0.0.1 only. Every route but `/health` needs a client token
+//! (`Authorization: Bearer …`; `catalog::clients`), checked against the capability's scopes
+//! (`catalog::scopes`) and, in the window, confirmed by the user (`catalog::confirm`). The
+//! OpenAI-compatible routes need the `run` scope, unless the "allow model routes without a key
+//! on this computer" switch (`Access::open_model_routes`, off by default) is on. Requests
+//! with an `Origin` header that is not this computer are refused (DNS rebinding); no CORS
+//! headers are sent unless `MODELDIVE_API_CORS` names an origin. Each connection has read and
+//! write timeouts and size limits (`http::LIMITS`); at most `MAX_CONNECTIONS` at once.
+
+pub mod api;
+pub mod http;
+pub mod mcp_http;
+pub mod mcp_modern;
+pub mod openai;
+
+use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use crate::catalog::clients::Clients;
+use crate::catalog::confirm::{Confirmer, Gate};
+use crate::catalog::owner::Handle;
+use crate::catalog::scopes::Scope;
+use crate::lang::trf;
+use crate::mcp::Mcp;
+use crate::Engine;
+
+pub use openai::LogLine;
+
+pub const MAX_CONNECTIONS: usize = 32;
+
+/// The engine the OpenAI routes use (set when the open model's engine is ready).
+pub type EngineSlot = Arc<Mutex<Option<(Arc<Engine>, String)>>>;
+/// The vision-language model the chat route answers with (set when the open VLM is ready).
+pub type VlmSlot = Arc<Mutex<Option<(Arc<modeldive_engine::vlm::Vlm>, String)>>>;
+
+pub struct Server {
+    pub port: u16,
+    stop: Arc<AtomicBool>,
+    /// OpenAI-compatible requests.
+    pub log: Arc<Mutex<Vec<LogLine>>>,
+    pub served: Arc<AtomicU64>,
+    pub engine: EngineSlot,
+    pub vlm: VlmSlot,
+    pub mcp: Arc<Mcp>,
+    pub open_model_routes: bool,
+}
+
+/// Who may call: the client tokens, the window's confirmer, and the keyless-model-routes switch.
+#[derive(Clone)]
+pub struct Access {
+    pub clients: Arc<Clients>,
+    pub confirm: Option<Arc<Confirmer>>,
+    pub open_model_routes: bool,
+    /// `--allow`: the most any token may do here (None: whatever its scopes say).
+    pub ceiling: Option<Vec<Scope>>,
+}
+
+impl Access {
+    /// Only the app's own token (tests, simple embedding).
+    pub fn token(token: &str) -> Access {
+        Access { clients: Arc::new(Clients::memory(token)), confirm: None, open_model_routes: false, ceiling: None }
+    }
+    pub fn gate(&self) -> Gate {
+        Gate { clients: Some(self.clients.clone()), confirm: self.confirm.clone() }
+    }
+}
+
+struct Shared {
+    access: Access,
+    gate: Gate,
+    handle: Handle,
+    mcp: Arc<Mcp>,
+    engine: EngineSlot,
+    vlm: VlmSlot,
+    log: Arc<Mutex<Vec<LogLine>>>,
+    served: Arc<AtomicU64>,
+    busy: Mutex<()>,
+    stop: Arc<AtomicBool>,
+    open: AtomicUsize,
+    port: u16,
+    cors: Option<String>,
+}
+
+impl Server {
+    pub fn start(handle: Handle, token: String, port: u16, engine: EngineSlot) -> Result<Server, String> {
+        Server::start_with(handle, Access::token(&token), port, engine)
+    }
+
+    pub fn start_with(handle: Handle, access: Access, port: u16, engine: EngineSlot) -> Result<Server, String> {
+        Server::start_slots(handle, access, port, engine, Default::default())
+    }
+
+    /// As `start_with`, with the slot the vision-language chat route reads.
+    pub fn start_slots(handle: Handle, access: Access, port: u16, engine: EngineSlot, vlm: VlmSlot) -> Result<Server, String> {
+        let listener = TcpListener::bind(("127.0.0.1", port)).map_err(|e| trf("Could not listen on port {}: {}", &[&port, &e]))?;
+        let port = listener.local_addr().map(|a| a.port()).unwrap_or(port);
+        listener.set_nonblocking(true).map_err(|e| e.to_string())?;
+        let stop = Arc::new(AtomicBool::new(false));
+        let gate = access.gate();
+        let open_model_routes = access.open_model_routes;
+        let mcp = Mcp::with_gate(handle.clone(), gate.clone());
+        let shared = Arc::new(Shared {
+            access,
+            gate,
+            handle,
+            mcp: mcp.clone(),
+            engine,
+            vlm,
+            log: Arc::new(Mutex::new(Vec::new())),
+            served: Arc::new(AtomicU64::new(0)),
+            busy: Mutex::new(()),
+            stop: stop.clone(),
+            open: AtomicUsize::new(0),
+            port,
+            cors: std::env::var("MODELDIVE_API_CORS").ok().filter(|o| !o.is_empty()),
+        });
+        let server = Server { port, stop: stop.clone(), log: shared.log.clone(), served: shared.served.clone(), engine: shared.engine.clone(), vlm: shared.vlm.clone(), mcp, open_model_routes };
+        std::thread::Builder::new()
+            .name("modeldive-server".into())
+            .spawn(move || {
+                while !shared.stop.load(Ordering::Relaxed) {
+                    match listener.accept() {
+                        Ok((stream, _)) => {
+                            let s = shared.clone();
+                            if s.open.fetch_add(1, Ordering::SeqCst) >= MAX_CONNECTIONS {
+                                s.open.fetch_sub(1, Ordering::SeqCst);
+                                let mut stream = stream;
+                                let _ = stream.set_nonblocking(false);
+                                http::error(&mut stream, 503, "busy", "too many connections");
+                                continue;
+                            }
+                            let _ = std::thread::Builder::new().name("modeldive-conn".into()).spawn(move || {
+                                modeldive_engine::pool::below_interface();
+                                connection(stream, &s);
+                                s.open.fetch_sub(1, Ordering::SeqCst);
+                            });
+                        }
+                        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(20)),
+                        Err(_) => std::thread::sleep(Duration::from_millis(100)),
+                    }
+                }
+            })
+            .map_err(|e| e.to_string())?;
+        Ok(server)
+    }
+
+    pub fn url(&self) -> String {
+        format!("http://127.0.0.1:{}/v1", self.port)
+    }
+
+    pub fn base(&self) -> String {
+        format!("http://127.0.0.1:{}", self.port)
+    }
+
+    pub fn set_engine(&self, e: Option<(Arc<Engine>, String)>) {
+        if let Ok(mut s) = self.engine.lock() {
+            *s = e;
+        }
+    }
+
+    pub fn has_engine(&self) -> bool {
+        self.engine.lock().map(|e| e.is_some()).unwrap_or(false) || self.vlm.lock().map(|e| e.is_some()).unwrap_or(false)
+    }
+
+    pub fn stop(&self) {
+        self.stop.store(true, Ordering::Relaxed);
+        if let Ok(s) = self.mcp.sessions.lock() {
+            for v in s.values() {
+                v.close();
+            }
+        }
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+/// Is an `Origin` header this computer?
+fn local_origin(o: &str) -> bool {
+    let host = o.trim_start_matches("http://").trim_start_matches("https://");
+    let host = host.split('/').next().unwrap_or("");
+    let name = if host.starts_with('[') { host.split(']').next().map(|h| format!("{h}]")).unwrap_or_default() } else { host.split(':').next().unwrap_or("").to_string() };
+    matches!(name.as_str(), "127.0.0.1" | "localhost" | "[::1]")
+}
+
+fn connection(mut stream: TcpStream, s: &Shared) {
+    let _ = stream.set_nonblocking(false);
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(60)));
+    let req = match http::read_request(&mut stream, http::LIMITS) {
+        Ok(r) => r,
+        Err(http::ParseError::Closed) => return,
+        Err(e) => {
+            http::error(&mut stream, e.status(), "bad_request", e.message());
+            return;
+        }
+    };
+    let cors: Vec<(&str, String)> = match (&s.cors, req.header("origin")) {
+        (Some(allowed), Some(o)) if o == allowed => vec![("Access-Control-Allow-Origin", o.to_string()), ("Vary", "Origin".into())],
+        _ => Vec::new(),
+    };
+    if let Some(o) = req.header("origin") {
+        if !local_origin(o) && s.cors.as_deref() != Some(o) {
+            http::error(&mut stream, 403, "forbidden_origin", "requests from web pages on other sites are refused");
+            return;
+        }
+    }
+    let path = req.path.clone();
+    if req.method == "OPTIONS" {
+        let mut extra = cors.clone();
+        if !cors.is_empty() {
+            extra.push(("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID".into()));
+            extra.push(("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS".into()));
+        }
+        http::respond(&mut stream, 204, "", &extra, b"");
+        return;
+    }
+    if req.method == "GET" && path == "/health" {
+        http::respond(&mut stream, 200, "application/json", &cors, br#"{"status":"ok"}"#);
+        return;
+    }
+    let ours = path == "/mcp" || path == "/openapi.json" || path.starts_with("/v1/");
+    let model_route = openai::is_route(&req.method, path.trim_end_matches('/'));
+    if !ours && !model_route {
+        http::error(&mut stream, 404, "not_found", &format!("no route for {} {path}", req.method));
+        return;
+    }
+    let caller = if model_route && s.access.open_model_routes {
+        None
+    } else {
+        match s.access.clients.authenticate(req.bearer()) {
+            Ok(mut c) => {
+                if let Some(max) = &s.access.ceiling {
+                    c.scopes.retain(|x| max.contains(x));
+                }
+                Some(c)
+            }
+            Err(e) => {
+                let mut h = cors.clone();
+                if e.status() == 401 {
+                    h.push(("WWW-Authenticate", "Bearer realm=\"modeldive\"".into()));
+                }
+                http::json(&mut stream, e.status(), &modeldive_core::obj! { "error" => modeldive_core::obj! { "code" => e.code(), "message" => e.message(), "type" => if e.status() == 401 { "invalid_request_error" } else { "rate_limit_error" } } }, &h);
+                return;
+            }
+        }
+    };
+    if model_route {
+        if let Some(c) = caller.as_ref().filter(|c| !c.scopes.contains(&Scope::Run)) {
+            http::error(&mut stream, 403, "forbidden", &format!("client \"{}\" lacks the run scope needed for the model routes", c.name));
+            return;
+        }
+        let vlm = s.vlm.lock().ok().and_then(|e| e.clone());
+        if let Some((vlm, name)) = vlm {
+            // Local picture paths need the files scope (the app's own token has every scope).
+            let files = caller.as_ref().is_some_and(|c| c.scopes.contains(&Scope::Files));
+            let line = openai::handle_vlm(&mut stream, &req, &vlm, &name, &s.busy, &s.stop, files);
+            let n = s.served.fetch_add(1, Ordering::Relaxed);
+            crate::recordings::serve_request(&name, n as usize, &line);
+            if let Ok(mut l) = s.log.lock() {
+                l.push(line);
+                let n = l.len();
+                if n > 200 {
+                    l.drain(..n - 200);
+                }
+            }
+            return;
+        }
+        let engine = s.engine.lock().ok().and_then(|e| e.clone());
+        match engine {
+            Some((engine, name)) => {
+                let line = openai::handle(&mut stream, &req, &engine, &name, &s.busy, &s.stop);
+                let n = s.served.fetch_add(1, Ordering::Relaxed);
+                crate::recordings::serve_request(&name, n as usize, &line);
+                if let Ok(mut l) = s.log.lock() {
+                    l.push(line);
+                    let n = l.len();
+                    if n > 200 {
+                        l.drain(..n - 200);
+                    }
+                }
+            }
+            None => {
+                http::error(&mut stream, 503, "unavailable", "the open model has no text-generation engine loaded (open a language model; the engine loads on first use)");
+            }
+        }
+        return;
+    }
+    if path == "/mcp" {
+        mcp_http::handle(&mut stream, &req, &s.mcp, &s.stop, caller);
+    } else {
+        api::handle(&mut stream, &req, &s.handle, s.port, &cors, &api::Who { caller, gate: &s.gate });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn origins_and_tokens() {
+        assert!(super::local_origin("http://localhost:8765"));
+        assert!(super::local_origin("http://127.0.0.1"));
+        assert!(super::local_origin("http://[::1]:9"));
+        assert!(!super::local_origin("https://evil.example"));
+        assert!(!super::local_origin("http://localhost.evil.example"));
+    }
+}

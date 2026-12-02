@@ -1,0 +1,16 @@
+[package]
+name = "modeldive-studio"
+description = "The ModelDive app: every view of a model in one window."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+modeldive-core = { path = "../core" }
+modeldive-analysis = { path = "../analysis" }
+modeldive-engine = { path = "../engine" }
+modeldive-ui = { path = "../ui" }
+
+[lints]
+workspace = true

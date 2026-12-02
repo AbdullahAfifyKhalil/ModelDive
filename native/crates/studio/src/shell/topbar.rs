@@ -1,0 +1,148 @@
+//! The bar along the top: the app's name, the open model and its engine, Open….
+use crate::lang;
+
+use modeldive_core::Json;
+use modeldive_ui::canvas::Rect;
+use modeldive_ui::{ButtonKind, Font, Ui};
+
+use crate::{util, EngineState, Studio};
+
+impl Studio {
+    pub(crate) fn topbar(&mut self, ui: &mut Ui, r: Rect) {
+        let t = ui.theme.clone();
+        ui.canvas.fill_rect(r, t.surface);
+        ui.canvas.fill_rect(Rect::new(r.x, r.bottom() - 1.0, r.w, 1.0), t.border);
+        // Room for the window's traffic lights.
+        let inner = r.pad(84.0, 0.0, 14.0, 0.0);
+        let (left, rest) = ui.lead(inner, 150.0);
+        ui.label(left, "ModelDive", 15.0, Font::Bold, t.ink);
+        let open_label = lang::tr("Open…");
+        let open_w = (ui.text_width(&open_label, 13.0, Font::Medium) + 28.0).max(96.0);
+        let (open_r, rest) = ui.trail(rest, open_w);
+        if ui.button(Rect::new(open_r.x, r.y + (r.h - 30.0) / 2.0, open_w, 30.0), &open_label, ButtonKind::Primary) || ui.input.command_key('o') {
+            modeldive_ui::request_open(true);
+        }
+        // "Ask AI" beside Open, showing the assistant's state.
+        let look = self.assistant_look(ui.input.time);
+        let ask = lang::tr("Ask AI");
+        let ask_w = ui.text_width(&format!("✦ {ask}"), 13.0, Font::Medium) + 30.0;
+        let (ask_r, rest) = ui.trail(rest, ask_w + 8.0);
+        let ask_r = Rect::new(if ui.state.rtl { ask_r.x + 8.0 } else { ask_r.x }, r.y + (r.h - 30.0) / 2.0, ask_w, 30.0);
+        TOPBAR_ASK.with(|c| c.set(Some(ask_r)));
+        if super::ask::ask_button(ui, ask_r, look, &ask, &super::ask::ask_tip(look)) {
+            self.toggle_assistant();
+        }
+        let mid = rest.pad(0.0, 0.0, 12.0, 0.0);
+        if let Some(job) = self.ctx.opening.as_mut() {
+            let (k, m) = job.progress.get();
+            ui.spinner(mid.x + 10.0, mid.y + mid.h / 2.0, 7.0);
+            ui.label(Rect::new(mid.x + 26.0, mid.y, mid.w - 26.0, mid.h), &format!("{m}…"), 13.0, Font::Regular, t.ink2);
+            let _ = k;
+        } else if let Some(m) = self.ctx.model.as_mut() {
+            let name = m.name();
+            let w = ui.text_width(&name, 14.0, Font::Medium);
+            ui.label(Rect::new(mid.x, mid.y, mid.w, mid.h), &name, 14.0, Font::Medium, t.ink);
+            let rtl = ui.state.rtl;
+            let mut x = if rtl { mid.right() - w - 12.0 } else { mid.x + w + 12.0 };
+            let params = m.summary.get("params").and_then(Json::as_f64).unwrap_or(0.0);
+            let fmt = m.summary.get("format").and_then(Json::as_str).unwrap_or("").to_string();
+            let label = chip_label(m.kind, m.summary.at(&["kind", "label"]).and_then(Json::as_str).unwrap_or(""), m.family.family).to_string();
+            // Screen readers: the model name and its chips as read-only text in a group.
+            let group = modeldive_ui::id("topbar.model");
+            let mut gn = modeldive_ui::a11y::Node::new(group, modeldive_ui::a11y::Role::Group, &crate::lang::tr("Open model"), mid);
+            gn.value = Some(name.clone());
+            ui.a11y_node(gn);
+            let text_node = |ui: &mut Ui, r: Rect, s: &str, k: u64| {
+                let mut n = modeldive_ui::a11y::Node::new(group ^ (k + 1).rotate_left(17), modeldive_ui::a11y::Role::StaticText, s, r);
+                n.parent = Some(group);
+                ui.a11y_node(n);
+            };
+            text_node(ui, Rect::new(if rtl { mid.right() - w } else { mid.x }, mid.y, w, mid.h), &name, 0);
+            for (k, (s, c)) in [(util::count(params), t.series_strong), (lang::tr_dyn(&fmt.to_uppercase()), t.ink2), (lang::tr_dyn(&label), t.ink2)].into_iter().enumerate() {
+                if s.is_empty() {
+                    continue;
+                }
+                let by = mid.y + (mid.h - 20.0) / 2.0;
+                if rtl {
+                    let bw = ui.text_width(&s, 11.5, Font::Medium) + 14.0;
+                    if x - bw > mid.x + 60.0 {
+                        ui.badge(x - bw, by, &s, c);
+                        text_node(ui, Rect::new(x - bw, by, bw, 20.0), &s, k as u64 + 1);
+                        x -= bw + 6.0;
+                    }
+                } else if x < mid.right() - 60.0 {
+                    let bw = ui.badge(x, by, &s, c);
+                    text_node(ui, Rect::new(x, by, bw, 20.0), &s, k as u64 + 1);
+                    x += bw + 6.0;
+                }
+            }
+            match m.engine_state() {
+                EngineState::Loading(k, msg) if (rtl && x > mid.x + 200.0) || (!rtl && x < mid.right() - 200.0) => {
+                    let pr = ui.at(mid, mid.w - 180.0, 120.0, mid.y + mid.h / 2.0 - 2.0, 4.0);
+                    ui.progress(pr, k);
+                    ui.label_right(ui.at(mid, mid.w - 340.0, 154.0, mid.y, mid.h), &msg, 12.0, Font::Regular, t.muted);
+                    ui.state.animating = true;
+                }
+                EngineState::Ready => {
+                    ui.label_right(ui.at(mid, mid.w - 220.0, 220.0, mid.y, mid.h), &lang::tr("● Engine ready"), 12.0, Font::Regular, t.good);
+                }
+                _ => {}
+            }
+        }
+    }
+
+}
+
+thread_local! {
+    static TOPBAR_ASK: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
+}
+
+/// Where the top bar drew "Ask AI" last (scripted flows).
+pub fn ask_rect() -> Option<Rect> {
+    TOPBAR_ASK.with(|c| c.get())
+}
+
+/// The model-kind chip: the registry family when it is known (it names every kind, text-to-text,
+/// vision, CLIP…), else the modality guess, else the runner kind.
+pub fn chip_label<'a>(kind: crate::ModelKind, guess: &'a str, family: &'static modeldive_engine::family::Family) -> &'a str {
+    if family.id != "unknown" {
+        family.name
+    } else if !guess.is_empty() && !guess.starts_with("Unknown") {
+        guess
+    } else if kind != crate::ModelKind::Unknown {
+        kind.title()
+    } else {
+        guess
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::chip_label;
+    use crate::ModelKind;
+    use modeldive_engine::family::{self, FAMILIES};
+
+    const KINDS: &[ModelKind] = &[ModelKind::TextGeneration, ModelKind::Translation, ModelKind::SpeechToText, ModelKind::Encoder, ModelKind::VisionEncoder, ModelKind::Unknown];
+
+    #[test]
+    fn every_family_shows_its_own_name_for_every_kind() {
+        for f in FAMILIES.iter().filter(|f| f.id != "unknown") {
+            for &k in KINDS {
+                for guess in ["", "Language model", "Vision model", "Unknown model type"] {
+                    assert_eq!(chip_label(k, guess, f), f.name, "{} / {k:?} / {guess}", f.id);
+                }
+            }
+        }
+        assert_eq!(chip_label(ModelKind::TextGeneration, "Language model", family::by_id("text2text")), family::by_id("text2text").name);
+    }
+
+    #[test]
+    fn unknown_family_falls_back_to_guess_then_kind() {
+        let u = family::unknown();
+        for &k in KINDS.iter().filter(|k| **k != ModelKind::Unknown) {
+            assert_eq!(chip_label(k, "", u), k.title());
+            assert_eq!(chip_label(k, "Unknown model type", u), k.title());
+            assert_eq!(chip_label(k, "Vision model", u), "Vision model");
+        }
+    }
+}

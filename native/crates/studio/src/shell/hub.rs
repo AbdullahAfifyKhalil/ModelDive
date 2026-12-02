@@ -1,0 +1,391 @@
+//! "Open from Hugging Face…": search the Hub, paste a repository id or URL, look at a
+//! repository (card summary, licence, tags, files with sizes, revisions), and open it — the
+//! weights stay on the server; only headers and the bytes views ask for are fetched.
+
+use modeldive_core::remote::hub::{self, Hit, RepoInfo};
+use modeldive_ui::canvas::Rect;
+use modeldive_ui::{id, ButtonKind, Font, Key, Ui};
+
+use crate::components::table::{Column, Table, Value};
+use crate::components::{error, header_actions, pairs, segmented, working};
+use crate::jobs::Job;
+use crate::lang::{tr, trf};
+use crate::{util, Ctx};
+
+const SORTS: [&str; 3] = ["Downloads", "Likes", "Trending"];
+const SORT_KEYS: [&str; 3] = ["downloads", "likes", "trendingScore"];
+const TASKS: [&str; 7] = ["All tasks", "Text generation", "Embeddings", "Speech", "Vision", "Images", "Translation"];
+const TASK_KEYS: [&str; 7] = ["", "text-generation", "feature-extraction", "automatic-speech-recognition", "image-classification", "text-to-image", "translation"];
+const LIBS: [&str; 7] = ["Any library", "transformers", "GGUF", "ONNX", "diffusers", "sentence-transformers", "timm"];
+const LIB_KEYS: [&str; 7] = ["", "transformers", "gguf", "onnx", "diffusers", "sentence-transformers", "timm"];
+
+/// What the browser asks the shell to do.
+pub enum Action {
+    Open(Box<RepoInfo>, Vec<String>),
+}
+
+struct Page {
+    repo: String,
+    revision: String,
+    job: Job<(RepoInfo, Vec<(String, String)>, String, Vec<String>)>,
+    files: Table,
+    chosen: Vec<String>,
+    /// The GGUF variant (index into `gguf_variants`).
+    variant: Option<usize>,
+}
+
+#[derive(Default)]
+pub struct HubBrowser {
+    pub open: bool,
+    query: String,
+    sort: usize,
+    task: usize,
+    library: usize,
+    search: Option<Job<Vec<Hit>>>,
+    hits: Vec<Hit>,
+    searched: bool,
+    table: Table,
+    page: Option<Page>,
+    token: String,
+    token_note: Option<String>,
+}
+
+fn load_page(repo: String, revision: String) -> Job<(RepoInfo, Vec<(String, String)>, String, Vec<String>)> {
+    Job::spawn(move |p| {
+        p.set(0.1, tr("Reading the repository"));
+        let info = hub::repo_info(&repo, &revision).map_err(|e| crate::remote::explain(&e))?;
+        p.set(0.5, tr("Reading the model card"));
+        let readme = hub::readme(&info).unwrap_or_default();
+        let (fields, summary) = hub::card_summary(&readme);
+        let refs = hub::refs(&repo).unwrap_or_default();
+        Ok((info, fields, summary, refs))
+    })
+    .named(&tr("Hugging Face"))
+}
+
+impl HubBrowser {
+    /// Open the browser, optionally on a repository page or with a search.
+    pub fn show(&mut self, what: &str) {
+        self.open = true;
+        if let Some(spec) = hub::parse(what) {
+            self.go_repo(&spec.repo, &spec.revision);
+        } else if !what.is_empty() {
+            self.query = what.to_string();
+            self.start_search();
+        }
+    }
+
+    fn go_repo(&mut self, repo: &str, revision: &str) {
+        self.page = Some(Page { repo: repo.into(), revision: revision.into(), job: load_page(repo.into(), revision.into()), files: Table::default(), chosen: Vec::new(), variant: None });
+    }
+
+    fn start_search(&mut self) {
+        let (q, task, lib, sort) = (self.query.trim().to_string(), TASK_KEYS[self.task], LIB_KEYS[self.library], SORT_KEYS[self.sort]);
+        self.searched = true;
+        self.search = Some(Job::spawn(move |_| hub::search(&q, Some(task), Some(lib), sort, 50).map_err(|e| crate::remote::explain(&e))).named(&tr("Searching Hugging Face")));
+    }
+
+    pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> Option<Action> {
+        let t = ui.theme.clone();
+        if ui.input.key(Key::Escape) && ui.state.focus.is_none() {
+            if self.page.is_some() { self.page = None } else { self.open = false }
+            return None;
+        }
+        let close = tr("Close");
+        let back = tr("Back to search");
+        let mut actions = vec![close];
+        if self.page.is_some() {
+            actions.insert(0, back);
+        }
+        let (body, clicked) = header_actions(ui, r, &tr("Open from Hugging Face"), &tr("Search the Hub or paste a repository id (owner/name) or a huggingface.co link. The weights stay on Hugging Face: only headers and the parts a view needs are fetched, and kept in a cache."), &actions);
+        match (clicked, self.page.is_some()) {
+            (Some(0), true) => self.page = None,
+            (Some(_), _) => {
+                self.open = false;
+                return None;
+            }
+            _ => {}
+        }
+        if self.page.is_some() {
+            return self.draw_page(ui, ctx, body);
+        }
+        // The search row.
+        let mut y = body.y;
+        let go = tr("Search");
+        let gw = ui.button_width(&go) + 6.0;
+        let field = ui.at(body, 0.0, body.w - gw - 10.0, y, 32.0);
+        let enter = ui.text_field(id("hub-query"), field, &mut self.query, &tr("Search models, or paste owner/name or a link"));
+        let clicked_go = ui.button(ui.at(body, body.w - gw, gw, y, 32.0), &go, ButtonKind::Primary);
+        if enter || clicked_go {
+            match hub::parse(&self.query) {
+                Some(spec) if self.query.contains('/') => self.go_repo(&spec.repo, &spec.revision),
+                _ => self.start_search(),
+            }
+        }
+        y += 44.0;
+        let mut again = false;
+        if let Some(i) = segmented(ui, ui.at(body, 0.0, body.w, y, 28.0), &SORTS, self.sort) {
+            self.sort = i;
+            again = true;
+        }
+        y += 36.0;
+        if let Some(i) = segmented(ui, ui.at(body, 0.0, body.w, y, 28.0), &TASKS, self.task) {
+            self.task = i;
+            again = true;
+        }
+        y += 36.0;
+        if let Some(i) = segmented(ui, ui.at(body, 0.0, body.w, y, 28.0), &LIBS, self.library) {
+            self.library = i;
+            again = true;
+        }
+        y += 40.0;
+        if again && self.searched {
+            self.start_search();
+        }
+        let list = Rect::new(body.x, y, body.w, body.bottom() - y - 44.0);
+        self.token_row(ui, ctx, Rect::new(body.x, body.bottom() - 34.0, body.w, 32.0));
+        if let Some(job) = self.search.as_mut() {
+            match job.done() {
+                None => {
+                    working(ui, list, &tr("Searching Hugging Face"), job.progress.get().0);
+                    ui.state.animating = true;
+                    return None;
+                }
+                Some(Ok(h)) => {
+                    self.hits = h.clone();
+                    self.search = None;
+                }
+                Some(Err(e)) => {
+                    error(ui, list, &e.clone());
+                    return None;
+                }
+            }
+        }
+        if !self.searched {
+            return self.draw_saved(ui, ctx, list);
+        }
+        if self.hits.is_empty() {
+            crate::components::empty(ui, list, &tr("No models found"), &tr("Try other words, or fewer filters."));
+            return None;
+        }
+        let cols = [Column::new("Repository", 4.0), Column::new("Task", 2.0), Column::new("Library", 1.6), Column::new("Downloads", 1.2), Column::new("Likes", 0.9)];
+        let hits = &self.hits;
+        let ev = self.table.draw(ui, ctx, "hub-hits", list, &cols, hits.len(), 28.0, &|row, col| {
+            let h = &hits[row];
+            match col {
+                0 => Value::Text(if h.gated { format!("{} 🔒", h.id) } else { h.id.clone() }),
+                1 => Value::Text(h.pipeline_tag.clone().unwrap_or_default()),
+                2 => Value::Text(h.library.clone().unwrap_or_default()),
+                3 => Value::Num(h.downloads as f64, util::count(h.downloads as f64)),
+                _ => Value::Num(h.likes as f64, util::count(h.likes as f64)),
+            }
+        }, None);
+        if let Some(row) = ev.activated.or(ev.clicked) {
+            if let Some(h) = self.hits.get(row) {
+                let id = h.id.clone();
+                self.go_repo(&id, "main");
+            }
+        }
+        let _ = t;
+        None
+    }
+
+    /// Recent and starred repositories, before anything is searched.
+    fn draw_saved(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> Option<Action> {
+        let t = ui.theme.clone();
+        let mut y = r.y;
+        for (title, list) in [(tr("Starred"), ctx.settings.hub_favourites.clone()), (tr("Recent"), ctx.settings.hub_recent.clone())] {
+            if list.is_empty() {
+                continue;
+            }
+            ui.label(ui.at(r, 0.0, r.w, y, 18.0), &title.to_uppercase(), 10.5, Font::Bold, t.muted);
+            y += 24.0;
+            for repo in list.iter().take(8) {
+                let row = ui.at(r, 0.0, r.w.min(560.0), y, 28.0);
+                if ui.hover(row) {
+                    ui.canvas.fill_round_rect(row, 6.0, t.wash);
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                }
+                ui.label(row.pad(8.0, 0.0, 8.0, 0.0), repo, 13.0, Font::Medium, t.ink);
+                if ui.clicked(row) {
+                    self.go_repo(repo, "main");
+                }
+                y += 30.0;
+                if y > r.bottom() - 30.0 {
+                    return None;
+                }
+            }
+            y += 12.0;
+        }
+        if y == r.y {
+            crate::components::empty(ui, r, &tr("Nothing opened from Hugging Face yet"), &tr("Search above, or paste a repository id such as Qwen/Qwen2.5-0.5B-Instruct."));
+        }
+        None
+    }
+
+    /// The token: where it comes from now, and a field to store one in the Keychain.
+    fn token_row(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let t = ui.theme.clone();
+        let source = match modeldive_core::remote::token_source() {
+            Some("app") => tr("Token: stored in ModelDive"),
+            Some("HF_TOKEN") => tr("Token: from HF_TOKEN (read only)"),
+            Some(_) => tr("Token: from the huggingface_hub token file (read only)"),
+            None => tr("No token: public repositories only"),
+        };
+        let lw = (ui.text_width(&source, 12.0, Font::Regular) + 12.0).min(r.w * 0.4);
+        ui.label(ui.at(r, 0.0, lw, r.y, r.h), &source, 12.0, Font::Regular, t.ink2);
+        let save = tr("Save token");
+        let sw = ui.button_width(&save);
+        let fw = (r.w - lw - sw - 20.0).clamp(80.0, 320.0);
+        let mut masked = "•".repeat(self.token.chars().count());
+        let before = masked.clone();
+        let enter = ui.text_field(id("hub-token"), ui.at(r, lw, fw, r.y, r.h), &mut masked, &tr("hf_… (kept in the Keychain)"));
+        // Typing into the masked field: new characters are appended, deletions remove.
+        if masked != before {
+            let typed: String = masked.chars().filter(|c| *c != '•').collect();
+            let kept = masked.chars().filter(|c| *c == '•').count().min(self.token.chars().count());
+            self.token = self.token.chars().take(kept).collect::<String>() + &typed;
+        }
+        if (ui.button(ui.at(r, lw + fw + 10.0, sw, r.y, r.h), &save, ButtonKind::Normal) || enter) && !self.token.trim().is_empty() {
+            let ok = ctx.settings.set_hf_token(self.token.trim());
+            self.token.clear();
+            self.token_note = Some(if ok { tr("Saved") } else { tr("Could not save the token") });
+        }
+        if let Some(n) = &self.token_note {
+            ui.label(ui.at(r, lw + fw + sw + 20.0, 120.0, r.y, r.h), n, 12.0, Font::Regular, t.muted);
+        }
+    }
+
+    fn draw_page(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> Option<Action> {
+        let t = ui.theme.clone();
+        let mut retry = false;
+        let page = self.page.as_mut()?;
+        let data = match page.job.done() {
+            None => {
+                working(ui, r, &trf("Reading {} from Hugging Face", &[&page.repo]), page.job.progress.get().0);
+                ui.state.animating = true;
+                return None;
+            }
+            Some(Err(e)) => {
+                let e = e.clone();
+                if crate::components::error_retry(ui, Rect::new(r.x, r.y, r.w, 140.0), &e) {
+                    retry = true;
+                }
+                self.token_row(ui, ctx, Rect::new(r.x, r.y + 160.0, r.w, 32.0));
+                if retry {
+                    let (repo, rev) = (self.page.as_ref()?.repo.clone(), self.page.as_ref()?.revision.clone());
+                    self.go_repo(&repo, &rev);
+                }
+                return None;
+            }
+            Some(Ok(d)) => d.clone(),
+        };
+        let (info, fields, summary, refs) = data;
+        let variants = hub::gguf_variants(&info);
+        if page.chosen.is_empty() {
+            page.variant = hub::default_variant(&variants);
+            page.chosen = hub::choose_files(&info, page.variant);
+        }
+        let mut y = r.y;
+        // Title row with the star.
+        let starred = ctx.settings.hub_favourites.contains(&info.id);
+        let pw = crate::components::ask::width(ui);
+        ui.label(ui.at(r, 0.0, r.w - 150.0 - pw, y, 26.0), &info.id, 18.0, Font::Bold, t.ink);
+        let about = format!("Hugging Face repo {}\nsummary: {summary}\nfiles chosen to open: {:?}", info.id, page.chosen.iter().take(20).collect::<Vec<_>>());
+        crate::components::ask::pill(ui, ui.at(r, r.w - 140.0 - pw, pw, y + 3.0, 22.0), &tr("What is this model, and can it run well on my computer?"), &info.id, &about);
+        let star = if starred { tr("★ Starred") } else { tr("☆ Star") };
+        if ui.button(ui.at(r, r.w - 130.0, 130.0, y, 28.0), &star, ButtonKind::Normal) {
+            let f = &mut ctx.settings.hub_favourites;
+            if starred { f.retain(|x| x != &info.id) } else { f.insert(0, info.id.clone()) }
+        }
+        y += 36.0;
+        if !summary.is_empty() {
+            y += ui.paragraph(ui.at(r, 0.0, r.w.min(900.0), y, 60.0), &summary, 13.0, Font::Regular, t.ink2) + 10.0;
+        }
+        let mut kv = vec![
+            (tr("Task"), info.pipeline_tag.clone().unwrap_or_else(|| "—".into())),
+            (tr("Library"), info.library.clone().unwrap_or_else(|| "—".into())),
+            (tr("Licence"), info.license.clone().or_else(|| fields.iter().find(|f| f.0 == "license").map(|f| f.1.clone())).unwrap_or_else(|| "—".into())),
+            (tr("Downloads"), util::count(info.downloads as f64)),
+            (tr("Likes"), util::count(info.likes as f64)),
+            (tr("Commit"), info.sha.chars().take(10).collect()),
+            (tr("Size"), util::bytes(info.total_size() as f64)),
+        ];
+        if info.gated {
+            kv.push((tr("Access"), tr("Gated: accept the conditions on huggingface.co first")));
+        }
+        if info.from_cache {
+            kv.push((tr("Offline"), tr("Shown from the cache")));
+        }
+        let left = ui.at(r, 0.0, (r.w * 0.45).min(420.0), y, 0.0);
+        let h = pairs(ui, Rect::new(left.x, y, left.w, 200.0), &kv);
+        let tags: Vec<(String, String)> = info.tags.iter().filter(|t| !t.starts_with("license:") && !t.starts_with("region:")).take(14).map(|t| (String::new(), t.clone())).collect();
+        let right = ui.at(r, left.w + 24.0, r.w - left.w - 24.0, y, 0.0);
+        crate::components::chips(ui, Rect::new(right.x, y, right.w, 60.0), &tags);
+        y += h + 12.0;
+        // Revisions.
+        let page = self.page.as_mut()?;
+        if refs.len() > 1 {
+            ui.label(ui.at(r, 0.0, 120.0, y + 4.0, 20.0), &tr("Revision"), 12.0, Font::Medium, t.ink2);
+            let names: Vec<&str> = refs.iter().take(6).map(String::as_str).collect();
+            let at = names.iter().position(|n| *n == page.revision).unwrap_or(0);
+            if let Some(i) = ui.segmented(ui.at(r, 120.0, r.w - 120.0, y, 28.0), &names, at) {
+                let (repo, rev) = (page.repo.clone(), names[i].to_string());
+                self.go_repo(&repo, &rev);
+                return None;
+            }
+            y += 38.0;
+        }
+        // The quantisation variant of a GGUF repository.
+        if variants.len() > 1 {
+            ui.label(ui.at(r, 0.0, 120.0, y + 4.0, 20.0), &tr("Variant"), 12.0, Font::Medium, t.ink2);
+            // Labels only (sizes would not fit ten options in a row); the chosen one's size below.
+            let names: Vec<&str> = variants.iter().take(10).map(|v| v.0.as_str()).collect();
+            let at = page.variant.unwrap_or(0).min(names.len().saturating_sub(1));
+            if let Some(i) = ui.segmented(ui.at(r, 120.0, r.w - 120.0, y, 28.0), &names, at) {
+                page.variant = Some(i);
+                page.chosen = hub::choose_files(&info, Some(i));
+            }
+            if let Some(v) = variants.get(page.variant.unwrap_or(0)) {
+                ui.label(ui.at(r, 120.0, r.w - 120.0, y + 30.0, 18.0), &format!("{} · {}", v.0, util::bytes(v.2 as f64)), 11.5, Font::Regular, t.muted);
+            }
+            y += 54.0;
+        }
+        // Files: ticked ones are opened.
+        let foot = 44.0;
+        let list = Rect::new(r.x, y, r.w, (r.bottom() - y - foot).max(80.0));
+        let cols = [Column::new("Open", 0.5), Column::new("File", 5.0), Column::new("Size", 1.2)];
+        let chosen = page.chosen.clone();
+        let files = &info.files;
+        let ev = page.files.draw(ui, ctx, "hub-files", list, &cols, files.len(), 26.0, &|row, col| {
+            let f = &files[row];
+            match col {
+                0 => Value::Check(chosen.contains(&f.path)),
+                1 => Value::Text(f.path.clone()),
+                _ => Value::Num(f.size as f64, util::bytes(f.size as f64)),
+            }
+        }, None);
+        if let Some((row, _)) = ev.toggled.or(ev.activated.map(|r| (r, 0))) {
+            if let Some(f) = files.get(row) {
+                if let Some(i) = page.chosen.iter().position(|p| *p == f.path) {
+                    page.chosen.remove(i);
+                } else {
+                    page.chosen.push(f.path.clone());
+                }
+            }
+        }
+        // Open.
+        let weights: u64 = info.files.iter().filter(|f| page.chosen.contains(&f.path) && hub::is_weights(&f.path)).map(|f| f.size).sum();
+        let label = tr("Open — weights stay on Hugging Face");
+        let lw = ui.button_width(&label) + 10.0;
+        let by = r.bottom() - 34.0;
+        let mut action = None;
+        if ui.button_enabled(ui.at(r, 0.0, lw, by, 32.0), &label, ButtonKind::Primary, !page.chosen.is_empty()) {
+            action = Some(Action::Open(Box::new(info.clone()), page.chosen.clone()));
+            self.open = false;
+        }
+        let note = trf("{} files chosen · weights {} (read on demand)", &[&page.chosen.len(), &util::bytes(weights as f64)]);
+        ui.label(ui.at(r, lw + 12.0, r.w - lw - 12.0, by, 32.0), &note, 12.0, Font::Regular, t.muted);
+        action
+    }
+}

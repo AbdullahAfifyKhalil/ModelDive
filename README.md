@@ -4,15 +4,18 @@
 
 **One native, zero-dependency Rust app to open, inspect, run, visualise in 3-D/VR, edit, quantise, benchmark, and teach every AI model family, algorithm, and bioinformatics format locally.**
 
+**[afify.co/modeldive](https://afify.co/modeldive)** — interactive Live simulator (LLM Galaxy, CellGemma, 3-D/VR, AlphaFold DB), full capture gallery, 6-crate explorer, and the story behind ModelDive.
+
+[![Afify](https://img.shields.io/badge/afify.co-ModelDive-17191c)](https://afify.co/modeldive)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero External Crates](https://img.shields.io/badge/Rust-Zero%20External%20Crates-orange.svg)](native/Cargo.lock)
 [![Platforms](https://img.shields.io/badge/Platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey.svg)](#quick-start)
 [![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
 [![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--1m-catalogue)
 [![Tests](https://img.shields.io/badge/Tests-830%2B%20Passing-brightgreen.svg)](scripts/check_all.sh)
-[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil)
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)
 
-[Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support-modeldive--upcoming-open-source)
+[Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support-modeldive--upcoming-open-source)
 
 </div>
 
@@ -242,7 +245,11 @@ The repository also retains the earlier Python package and static weight-only an
 
 ModelDive is built by **[Afify Enterprises](https://afify.co)** (*software · hardware · media*), led by **Abdullah Afify** ([@AbdullahAfifyKhalil](https://github.com/AbdullahAfifyKhalil)).
 
-We build independent, high-craft, local-first tools for AI interpretability, scientific computing, and transparent engineering—free of telemetry, lock-in, or bloated dependency trees. Learn more at **[afify.co](https://afify.co)**.
+In our pursuit to build our own models under **[The Afify LLM Project](https://afify.co/afify-llm)**, we needed a real microscope to open existing models, read their architectures, and help us design and verify our own without black boxes. Once we forged ModelDive, we decided to give it to the entire world under the MIT License.
+
+- **ModelDive Product Page**: [**afify.co/modeldive**](https://afify.co/modeldive) — interactive Live simulator, full gallery, architecture explorer, and origin story
+- **The Afify LLM Project**: [**afify.co/afify-llm**](https://afify.co/afify-llm) — the multimedia model research initiative that gave birth to ModelDive
+- **Website**: [**afify.co**](https://afify.co) · **Other Open Source**: [**Egy-Names**](https://afify.co/egy-names)
 
 ---
 

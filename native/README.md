@@ -1,5 +1,7 @@
 # ModelDive (Native App)
 
+**[afify.co/modeldive](https://afify.co/modeldive)** — interactive Live simulator, gallery, architecture explorer, and origin story from **[Afify Enterprises](https://afify.co)** (born from **[The Afify LLM Project](https://afify.co/afify-llm)**).
+
 Look inside any machine-learning model: open it, inspect its structure and weight distributions,
 run it, step through its live equations and 3-D internals, evaluate it, quantise or merge it,
 fine-tune it, explore 1,041+ interactive algorithms and bioinformatics files, and drive every

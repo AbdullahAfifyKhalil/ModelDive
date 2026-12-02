@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>ModelDive headset</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<style>
+  :root { --bg: #0d1117; --panel: rgba(22, 27, 34, 0.92); --ink: #e6edf3; --muted: #8b949e; --accent: #ffb040; --good: #3fb950; --bad: #f85149; --line: #30363d; }
+  :root[data-theme="light"] { --bg: #eef1f5; --panel: rgba(255, 255, 255, 0.94); --ink: #1f2328; --muted: #59636e; --accent: #c96a00; --line: #d0d7de; }
+  :root[data-theme="light"] #code, :root[data-theme="light"] #menu .wide { background: #ffffff; }
+  :root[data-theme="light"] button.primary { color: #fff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  .bar { position: fixed; top: 12px; inset-inline: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+  .chip .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-inline-end: 6px; vertical-align: 1px; }
+  .chip.ok .dot { background: var(--good); } .chip.bad .dot { background: var(--bad); }
+  button, select, .btn { font: inherit; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; min-height: 48px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+  button[hidden], .btn[hidden], [hidden] { display: none !important; }
+  .grow { flex: 1; }
+  .panel { position: fixed; inset-inline: 12px; bottom: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; max-width: 560px; }
+  #pairing { top: 50%; bottom: auto; transform: translateY(-50%); margin-inline: auto; inset-inline: 16px; }
+  #pairing h1 { font-size: 22px; margin: 0 0 6px; }
+  #pairing p { color: var(--muted); margin: 6px 0 12px; }
+  #code { font: 600 32px/1 ui-monospace, monospace; letter-spacing: 0.4em; width: 8em; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #010409; color: var(--ink); text-align: center; }
+  #info .title { font-weight: 600; }
+  #info .muted, .muted { color: var(--muted); font-size: 14px; }
+  #toast { position: fixed; bottom: 96px; inset-inline: 0; margin: auto; width: fit-content; max-width: 90%; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #info { white-space: pre-line; max-height: 45vh; overflow: auto; }
+  #info canvas { width: 100%; height: 140px; margin-top: 8px; border-radius: 8px; }
+  #menu { position: fixed; top: 72px; inset-inline-end: 12px; width: min(380px, calc(100% - 24px)); max-height: calc(100% - 96px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px; }
+  @media (max-width: 640px) { #menu { top: 128px; max-height: calc(100% - 140px); } }
+  #menu .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  #menu .tabs button { flex: 1; padding: 8px; min-height: 40px; font-size: 14px; }
+  #menu .tabs button.on { background: var(--accent); color: #111; }
+  #menu .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #menu .list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+  #menu button.small { padding: 8px 10px; min-height: 40px; font-size: 14px; justify-content: flex-start; text-align: start; }
+  #menu button:disabled { opacity: 0.4; cursor: default; }
+  #menu .wide { width: 100%; font: inherit; background: #010409; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin: 4px 0; }
+  #menu .muted { margin: 8px 0 4px; }
+  #menu .chk { font-size: 14px; }
+  #menu .result { font-size: 13px; padding: 4px 6px; border-inline-start: 3px solid var(--good); margin: 3px 0; word-break: break-word; }
+  #menu .result.bad { border-color: var(--bad); }
+  #dock { position: fixed; inset-inline: 0; bottom: 0; height: 226px; display: grid; grid-template-rows: 30px 1fr; grid-template-columns: 1.5fr 0.8fr 1.5fr 190px; gap: 1px; background: var(--line); border-top: 1px solid var(--line); font-size: 13px; }
+  #dk-path { grid-column: 1 / -1; background: var(--panel); display: flex; align-items: center; gap: 4px; padding: 0 10px; overflow: hidden; }
+  #dk-path button { min-height: 22px; padding: 1px 9px; font-size: 12px; border-radius: 11px; white-space: nowrap; } #dk-path i { color: var(--muted); font-style: normal; }
+  #dk-find { width: 130px; font: 12px ui-monospace, Menlo, monospace; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; }
+  #dock section { background: var(--panel); padding: 8px 12px; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+  #dock h2 { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dock h2 .muted { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 11px; }
+  #dk-text { flex: 1; overflow: auto; line-height: 1.75; font: 13px/1.75 ui-monospace, SFMono-Regular, Menlo, monospace; unicode-bidi: plaintext; }
+  #dk-text .tk { display: inline-block; padding: 0 3px; margin: 0 1px 2px 0; border-radius: 4px; cursor: pointer; line-height: 1.45; }
+  #dk-text .tk.pr { color: var(--muted); }
+  #dk-text .tk.on { outline: 2px solid var(--accent); }
+  #dk-text .tk:hover { outline: 1px solid var(--ink); }
+  #dk-diff { max-height: 64px; overflow: auto; font-size: 12px; border-inline-start: 3px solid var(--accent); padding-inline-start: 8px; margin: 4px 0; }
+  #dk-diff .ba { font-weight: 600; } #dk-diff .iv { color: var(--muted); } #dk-diff button { min-height: 26px; padding: 2px 8px; font-size: 12px; margin-top: 2px; }
+  #dk-form { flex-wrap: nowrap; margin-top: 4px; } #dk-form .wide { flex: 1; min-width: 60px; font: inherit; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+  #dk-form button { min-height: 30px; padding: 4px 12px; font-size: 13px; } #dk-scrub { width: 120px; accent-color: var(--accent); }
+  #dk-topk .kb { display: grid; grid-template-columns: minmax(0, 1fr) 70px 42px; gap: 6px; align-items: center; height: 20px; font: 12px ui-monospace, Menlo, monospace; }
+  #dk-topk .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #dk-topk .pc { text-align: end; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #dk-topk .trk { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; } #dk-topk .trk i { display: block; height: 100%; background: var(--accent); }
+  #dk-lensrow { flex: 1; overflow: auto; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; font: 11px ui-monospace, Menlo, monospace; }
+  #dk-lensrow .ln { padding: 1px 5px; border-radius: 4px; cursor: pointer; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; border: 1px solid transparent; }
+  #dk-lensrow .ln b { font-weight: 600; color: var(--muted); } #dk-lensrow .ln small { opacity: 0.75; }
+  #dk-lensrow .ln.hit { border-color: var(--good); } #dk-lensrow .ln.on { border-color: var(--accent); }
+  #dk-map { width: 100%; flex: 1; min-height: 0; border-radius: 4px; cursor: crosshair; image-rendering: pixelated; background: rgba(127,127,127,0.08); }
+  .docked canvas#gl, .docked #lasso { height: calc(100% - 227px); }
+  @media (max-width: 900px) { .docked canvas#gl, .docked #lasso { height: calc(100% - 261px); } }
+  .docked #info { bottom: 238px; max-width: 420px; max-height: 34vh; font-size: 13px; } .docked #toast { bottom: 246px; }
+  #info-actions { margin-top: 8px; gap: 6px; } #info-actions button { min-height: 30px; padding: 4px 10px; font-size: 12px; }
+  @media (max-width: 900px) { #dock { grid-template-columns: 1fr 1fr; height: 260px; } #dk-top, #dk-heads { display: none; } }
+  #rdock { position: fixed; inset-inline: 0; bottom: 0; height: 226px; display: grid; grid-template-rows: 34px 1fr; grid-template-columns: auto minmax(0, 1fr) minmax(300px, 0.9fr); gap: 1px; background: var(--line); border-top: 1px solid var(--line); font-size: 13px; }
+  #rd-bar { grid-column: 1 / -1; background: var(--panel); display: flex; align-items: center; gap: 8px; padding: 0 10px; overflow: hidden; }
+  #rd-bar b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 34%; } #rd-bar button { min-height: 24px; padding: 1px 10px; font-size: 12px; border-radius: 12px; white-space: nowrap; }
+  #rd-stages { flex: 1; display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; } #rd-stages button { min-height: 22px; padding: 0 7px; font: 11px ui-monospace, Menlo, monospace; border-radius: 6px; }
+  #rd-stages button.on, #rd-map button.on { background: var(--accent); color: #111; border-color: var(--accent); }
+  #rdock section { background: var(--panel); padding: 8px 12px; min-width: 0; overflow: auto; }
+  #rdock h2 { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  #rd-now { display: flex; gap: 10px; max-width: 46vw; } #rd-pic { height: 100%; max-height: 172px; width: auto; border-radius: 4px; cursor: crosshair; } #rd-answer { min-width: 210px; flex: 1; }
+  #rd-answer .heard { font: 13px/1.5 ui-monospace, Menlo, monospace; max-height: 76px; overflow: auto; margin-bottom: 6px; unicode-bidi: plaintext; }
+  #rdock .kb { display: grid; grid-template-columns: minmax(0, 1fr) 70px 46px; gap: 6px; align-items: center; height: 20px; font: 12px ui-monospace, Menlo, monospace; }
+  #rdock .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #rdock .pc { text-align: end; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #rdock .trk { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; } #rdock .trk i { display: block; height: 100%; background: var(--accent); }
+  #rd-cards { display: flex; gap: 8px; overflow-x: auto; align-items: stretch; } #rd-cards canvas { height: 100%; max-height: 172px; width: auto; border-radius: 6px; cursor: pointer; flex: none; }
+  #rd-ctl { display: flex; flex-direction: column; gap: 6px; } #rd-ctl .act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
+  #rd-ctl button { min-height: 28px; padding: 3px 10px; font-size: 12px; border-radius: 8px; } #rd-ctl .lab { display: inline-flex; gap: 4px; align-items: center; font-size: 11px; color: var(--muted); } #rd-ctl .lab.grow { flex: 1; min-width: 120px; }
+  #rd-ctl input[type=text], #rd-ctl input[type=number], #rd-ctl select { font: 13px system-ui, sans-serif; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; min-height: 28px; min-width: 0; flex: 1; width: 100%; unicode-bidi: plaintext; }
+  #rd-ctl input[type=number] { width: 70px; flex: none; } #rd-ctl input[type=range] { width: 96px; accent-color: var(--accent); } #rd-ctl output { font: 11px ui-monospace, monospace; min-width: 30px; color: var(--ink); }
+  #rd-scrub { width: 140px; accent-color: var(--accent); }
+  @media (max-width: 900px) { #rdock { grid-template-columns: 1fr 1fr; height: 260px; } #rd-cards { display: none; } }
+  #wmap { top: 76px; bottom: auto; inset-inline: 0; margin-inline: auto; width: min(760px, calc(100% - 24px)); max-width: none; max-height: calc(100% - 330px); overflow: auto; z-index: 20; }
+  #wmap h2 { margin: 10px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  #wmap .wing { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } #wmap .wing i { color: var(--muted); font-style: normal; }
+  #wmap button { min-height: 34px; padding: 4px 12px; font-size: 13px; border-radius: 10px; } #wmap button.on { background: var(--accent); color: #111; border-color: var(--accent); }
+  #tk-live { position: fixed; inset-inline: 0; bottom: 227px; max-height: 132px; overflow: auto; background: var(--panel); border-top: 1px solid var(--line); padding: 6px 12px; font-size: 12px; z-index: 5; }
+  #tk-live .row { gap: 10px; flex-wrap: nowrap; } #tk-live button { min-height: 24px; padding: 1px 10px; font-size: 12px; border-radius: 12px; } #tk-live button.on { background: var(--accent); color: #111; }
+  #tk-live .toks { font: 13px/1.9 ui-monospace, Menlo, monospace; unicode-bidi: plaintext; } #tk-live .tk { display: inline-block; padding: 0 4px; margin: 0 1px; border-radius: 4px; background: rgba(255, 176, 64, 0.22); line-height: 1.5; }
+  #tk-live .tk.alt { background: rgba(88, 166, 255, 0.24); } #tk-live .tk.other { background: rgba(127, 127, 127, 0.2); } #tk-live .tk sub { font-size: 9px; color: var(--muted); margin-inline-start: 3px; }
+  #tk-steps { font: 12px ui-monospace, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
+  #lasso { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+  #emb { top: 72px; bottom: auto; inset-inline: 12px auto; width: 420px; max-width: calc(100% - 24px); max-height: calc(100% - 320px); overflow: auto; padding: 10px 12px; font-size: 13px; z-index: 6; }
+  #emb .row { flex-wrap: nowrap; margin-bottom: 6px; gap: 6px; } #emb i { color: var(--muted); font-style: normal; }
+  #emb input:not([type=range]) { font: 13px system-ui, sans-serif; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; min-height: 28px; min-width: 0; flex: 1; width: 100%; unicode-bidi: plaintext; }
+  #emb input[type=number] { width: 58px; flex: none; } #emb input[type=range] { flex: 1; accent-color: var(--accent); } #emb label { display: inline-flex; gap: 4px; align-items: center; color: var(--muted); font-size: 12px; }
+  #emb button { min-height: 28px; padding: 3px 10px; font-size: 12px; border-radius: 8px; white-space: nowrap; } #emb button.on { background: var(--accent); color: #111; border-color: var(--accent); }
+  #emb-out div { margin: 3px 0; font: 12px/1.45 ui-monospace, Menlo, monospace; word-break: break-word; unicode-bidi: plaintext; }
+  #here { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; font-weight: 600; }
+  #legend { top: 76px; bottom: auto; inset-inline: auto 12px; width: min(440px, calc(100% - 24px)); max-height: calc(100% - 330px); overflow: auto; font-size: 13px; z-index: 12; }
+  #legend .lg { display: flex; gap: 8px; align-items: baseline; margin: 6px 0; line-height: 1.4; } #legend .lg i { flex: none; width: 12px; height: 12px; border-radius: 3px; display: inline-block; transform: translateY(1px); }
+  #legend button { min-height: 28px; padding: 2px 10px; }
+  #cmd { top: 76px; bottom: auto; inset-inline: 0; margin-inline: auto; width: min(560px, calc(100% - 24px)); display: flex; gap: 8px; z-index: 25; padding: 10px; }
+  #cmd[hidden] { display: none; } #cmd input { flex: 1; font: 16px system-ui, sans-serif; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; unicode-bidi: plaintext; } #cmd button { min-height: 38px; padding: 4px 16px; }
+  #focus { top: 76px; bottom: auto; inset-inline: auto 12px; width: min(460px, calc(100% - 24px)); max-height: calc(100% - 330px); overflow: auto; font-size: 13px; z-index: 11; padding: 10px 12px; }
+  #focus .row { gap: 6px; margin-bottom: 6px; } #focus .wrap { flex-wrap: wrap; } #focus .crumbs i { color: var(--muted); font-style: normal; } #focus canvas { width: 100%; height: 110px; border-radius: 6px; margin: 4px 0; }
+  #focus button { min-height: 28px; padding: 2px 10px; font-size: 12px; border-radius: 8px; } #focus .diff { border-inline-start: 3px solid var(--accent); padding-inline-start: 8px; margin: 6px 0; font-weight: 600; } #focus > div { margin: 4px 0; unicode-bidi: plaintext; }
+  .radial { position: fixed; width: 0; height: 0; z-index: 30; }
+  .radial button { position: absolute; left: 0; top: 0; min-width: 76px; padding: 8px 10px; border-radius: 20px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); font: 600 13px system-ui, sans-serif; cursor: pointer; }
+  .radial button:hover, .radial button:focus { background: var(--accent); color: #111; outline: none; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="bar">
+  <span id="status" class="chip"><span class="dot"></span><span id="status-text" data-t="Connecting…">Connecting…</span></span>
+  <span id="link" class="chip" hidden></span>
+  <span id="perf" class="chip" hidden></span>
+  <span id="here" class="chip" hidden></span>
+  <span class="grow"></span>
+  <button id="cmd-btn" data-t="Find a part">Find a part</button>
+  <button id="legend-btn" aria-label="?">?</button>
+  <button id="labels-btn" class="small" aria-label="Labels">Labels</button>
+  <button id="world-btn" data-t="World map">World map</button>
+  <select id="world" aria-label="Room" hidden></select>
+  <select id="views" aria-label="View" hidden></select>
+  <button id="menu-toggle" data-t="Menu">Menu</button>
+  <button id="enter-vr" class="primary" hidden data-t="Enter VR">Enter VR</button>
+  <button id="enter-ar" hidden data-t="Enter passthrough AR">Enter passthrough AR</button>
+  <a id="quicklook" class="btn" rel="ar" href="#" hidden><img alt="" src="/icon.svg" width="1" height="1"><span data-t="View in your room">View in your room</span></a>
+</div>
+<div id="pairing" class="panel" hidden>
+  <h1 data-t="Pair this headset">Pair this headset</h1>
+  <p data-t="Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.">Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.</p>
+  <div class="row">
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" aria-label="Code">
+    <button id="pair" class="primary" data-t="Pair">Pair</button>
+  </div>
+  <p id="pair-error" class="muted" hidden></p>
+</div>
+<div id="info" class="panel" hidden>
+  <div id="info-title" class="title"></div>
+  <div id="info-text" class="muted"></div>
+  <canvas id="info-chart" width="520" height="140" hidden></canvas>
+  <div id="info-compare" class="muted" hidden></div>
+  <div id="info-actions" class="row"></div>
+</div>
+<div id="menu" hidden>
+  <div class="tabs">
+    <button data-tab="tools" data-t="Tools">Tools</button>
+    <button data-tab="find" data-t="Find">Find</button>
+    <button data-tab="actions" data-t="Actions">Actions</button>
+    <button data-tab="control" data-t="Control">Control</button>
+    <button data-tab="models" data-t="Models">Models</button>
+    <button data-tab="saved" data-t="Saved">Saved</button>
+  </div>
+  <div id="menu-body"></div>
+</div>
+<div id="dock" hidden>
+  <nav id="dk-path"><button data-go="tokens" data-t="Tokenization">Tokenization</button><i>→</i><button data-go="embedding" data-t="Embedding space">Embedding space</button><button data-go="space" title="3">◎</button><i>→</i><button data-go="first">L0</button><i>…</i><button data-go="model" data-t="Overview">Overview</button><i>…</i><button data-go="last">L<sub>n</sub></button><i>→</i><button data-go="output" data-t="Output">Output</button><span class="grow"></span><button id="emb-toggle" data-t="Embedding tools">Embedding tools</button><button id="dk-mapb">◎</button><input id="dk-find" data-ph="token" aria-label="token"></nav>
+  <section id="dk-out">
+    <h2><span data-t="Output">Output</span> <span id="dk-meta" class="muted"></span></h2>
+    <div id="dk-text"></div>
+    <div id="dk-diff" hidden></div>
+    <form id="dk-form" class="row"><input id="dk-prompt" class="wide" data-ph="Prompt" aria-label="Prompt"><button class="small primary" data-t="Run">Run</button><input id="dk-scrub" type="range" min="0" max="0" value="0" aria-label="token" hidden></form>
+  </section>
+  <section id="dk-top"><h2 data-t="Top-k next tokens">Top-k next tokens</h2><div id="dk-topk"></div></section>
+  <section id="dk-lens"><h2 data-t="Logit lens">Logit lens</h2><div id="dk-lensrow"></div></section>
+  <section id="dk-heads"><h2><span id="dk-htitle" data-t="Heads">Heads</span> <span id="dk-hinfo" class="muted"></span></h2><canvas id="dk-map" width="288" height="224"></canvas></section>
+</div>
+<div id="rdock" hidden>
+  <nav id="rd-bar"><b id="rd-title"></b><span id="rd-meta" class="muted"></span><div id="rd-stages"></div><input id="rd-scrub" type="range" min="0" max="0" value="0" aria-label="step" hidden><button id="rd-walk" data-t="Walk in">Walk in</button><button id="rd-mapb">◎</button></nav>
+  <section id="rd-now"><canvas id="rd-pic" width="256" height="256" hidden></canvas><div id="rd-answer"></div></section>
+  <section id="rd-cards"></section>
+  <section id="rd-ctl"></section>
+</div>
+<canvas id="lasso"></canvas>
+<div id="emb" class="panel" hidden>
+  <form id="emb-find" class="row"><input id="emb-word" data-ph="word" aria-label="word"><button class="small primary" data-t="Neighbours">Neighbours</button></form>
+  <form id="emb-ana" class="row"><input id="emb-a" placeholder="king" aria-label="a"><i>−</i><input id="emb-b" placeholder="man" aria-label="b"><i>+</i><input id="emb-c" placeholder="woman" aria-label="c"><button class="small" data-t="Analogy">Analogy</button></form>
+  <form id="emb-dir" class="row"><input id="emb-from" placeholder="cold" aria-label="from"><i>→</i><input id="emb-to" placeholder="hot" aria-label="to"><button class="small" data-t="Direction">Direction</button></form>
+  <div class="row"><label><span data-t="layer">layer</span> <input id="emb-layer" type="number" min="0" max="64"></label><input id="emb-scale" type="range" min="-16" max="16" step="0.5" value="0" aria-label="strength"><output id="emb-scale-v">0.0</output><button id="emb-apply" class="small primary" data-t="Steer (re-run)">Steer (re-run)</button></div>
+  <div class="row"><button id="emb-lasso" class="small" data-t="Lasso">Lasso</button><button class="small on" data-proj="pca">PCA</button><button class="small" data-proj="umap">UMAP</button><button id="emb-cmp" class="small" data-t="Compare models">Compare models</button><button id="emb-align" class="small" data-t="Two clouds">Two clouds</button><button id="emb-clear" class="small" data-t="Clear">Clear</button></div>
+  <div id="emb-out" class="muted"></div>
+</div>
+<form id="cmd" class="panel" hidden><input id="cmd-in" data-ph="layer 14 head 3 · neuron 4480 · MLP 20 · token text" aria-label="Find a part"><button class="small primary" data-t="Focus">Focus</button></form>
+<div id="focus" class="panel" hidden></div>
+<div id="legend" class="panel" hidden></div>
+<div id="tk-live" hidden></div>
+<div id="wmap" class="panel" hidden></div>
+<div id="toast" hidden></div>
+<script src="/xr.js"></script>
+</body>
+</html>

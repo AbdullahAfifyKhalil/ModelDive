@@ -1,0 +1,9 @@
+{
+  "common_base": "both checkpoints were fine-tuned from the same released base (user-asserted)",
+  "vocabulary_mapping": "identical",
+  "known_permutations": [],
+  "allow_raw_difference": true,
+  "claims": [
+    {"claim": "variant was trained from base without re-initialising any layer", "verified": false}
+  ]
+}

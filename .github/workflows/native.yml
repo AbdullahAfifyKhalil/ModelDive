@@ -1,0 +1,97 @@
+# CI for the zero-dependency native Rust workspace in native/.
+name: native
+
+on:
+  push:
+    branches: [main]
+    paths: ["native/**", ".github/workflows/native.yml", "scripts/check_all.sh", "scripts/gen_readme_tables.py"]
+  pull_request:
+    paths: ["native/**", ".github/workflows/native.yml", "scripts/check_all.sh", "scripts/gen_readme_tables.py"]
+  workflow_dispatch:
+    inputs:
+      parity:
+        description: "Also run the parity suites (Python reference libraries, slow)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  MODELDIVE_SETTINGS_DIR: ${{ github.workspace }}/native/.work/ci-settings
+
+jobs:
+  readme-tables:
+    name: check README tables
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify native/README.md tables match code
+        run: python3 -I scripts/gen_readme_tables.py --check
+
+  build-test:
+    name: build + test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: native
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - name: Linux system libraries (X11 headers)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev
+      - uses: actions/cache@v4
+        with:
+          path: native/target
+          key: target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock') }}-
+      - name: Build (release, no warnings)
+        run: RUSTFLAGS="-D warnings" cargo build --release --workspace
+      - name: Tests
+        run: RUSTFLAGS="-D warnings" cargo test --release --workspace
+      - name: Clippy
+        run: cargo clippy --release --workspace --all-targets -- -D warnings
+
+  cross-check:
+    name: cross-check from macOS
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: rustup target add x86_64-pc-windows-msvc x86_64-unknown-linux-gnu
+      - run: cargo check --release --workspace --target x86_64-pc-windows-msvc
+      - run: cargo check --release --workspace --target x86_64-unknown-linux-gnu
+
+  parity:
+    name: parity suites (optional)
+    if: github.event_name == 'workflow_dispatch' && inputs.parity
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: sudo apt-get update && sudo apt-get install -y libx11-dev
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reference libraries
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch
+          .venv/bin/pip install transformers numpy safetensors sentencepiece gguf
+      - run: scripts/check_all.sh --no-cross --parity

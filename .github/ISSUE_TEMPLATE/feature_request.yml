@@ -1,0 +1,24 @@
+name: Feature Request
+description: Propose a new view, analysis tool, algorithm, bioinformatics capability, or workflow
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the workflow, analysis, or visualisation you want ModelDive to support.
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Why does it matter?
+      description: Which models, datasets, research questions, or developer workflows benefit?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed design & references (optional)
+      description: Links to papers, file format specifications, or mockups. Note that ModelDive maintains a zero-external-crate Rust workspace.

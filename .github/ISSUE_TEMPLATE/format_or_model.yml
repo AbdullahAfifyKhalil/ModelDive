@@ -1,0 +1,45 @@
+name: Format or Model Architecture Request
+description: Request native reader or inference support for a new file format, model family, or operator
+title: "[Format/Model]: "
+labels: ["enhancement", "formats-and-models"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Category
+      options:
+        - Model file format (reader)
+        - Model architecture / family (runner)
+        - ONNX / graph operator
+        - Quantisation format
+        - Bioinformatics / scientific format
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Format, architecture, or operator name
+      placeholder: e.g. DeepSeek-V3, Gemma 3, ONNX RotaryEmbedding, etc.
+    validations:
+      required: true
+  - type: input
+    id: example
+    attributes:
+      label: Public example or specification link
+      description: Link to a public Hugging Face checkpoint, format spec, or paper.
+      placeholder: https://huggingface.co/...
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Needed support level
+      options:
+        - label: Inspect weights, metadata, and architecture
+        - label: Run inference / live internals
+        - label: Quantise, merge, or fine-tune
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional notes
+      description: Tensor naming conventions, config keys, or reference behaviour.

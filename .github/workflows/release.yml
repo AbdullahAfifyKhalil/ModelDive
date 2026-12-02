@@ -1,0 +1,92 @@
+# Automated tagged releases for macOS (.dmg), Windows (.zip), and Linux (.deb).
+name: release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  macos:
+    name: macOS (.dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Build macOS .app and .dmg
+        env:
+          MODELDIVE_BUILD: ${{ github.ref_name }}
+        run: native/packaging/macos/build_app.sh native/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: native/dist/*.dmg
+
+  windows:
+    name: Windows (.zip)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add x86_64-pc-windows-msvc
+      - name: Build Windows .zip
+        shell: pwsh
+        env:
+          MODELDIVE_BUILD: ${{ github.ref_name }}
+        run: native/packaging/windows/build_zip.ps1 -Out native/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: native/dist/*.zip
+
+  linux:
+    name: Linux (.deb)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain & X11 headers
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          sudo apt-get update && sudo apt-get install -y libx11-dev dpkg-dev
+      - name: Build Linux .deb
+        env:
+          MODELDIVE_BUILD: ${{ github.ref_name }}
+        run: native/packaging/linux/build_linux.sh deb native/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: native/dist/*.deb
+
+  publish:
+    name: Publish GitHub Release
+    needs: [macos, windows, linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generate SHA-256 checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "ModelDive ${GITHUB_REF_NAME}" \
+            --generate-notes

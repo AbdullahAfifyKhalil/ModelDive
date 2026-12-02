@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to ModelDive are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-11-27
+
+Initial public open-source release of ModelDive under the **MIT License**.
+
+### Highlights
+
+- **Zero-Dependency Native Application (`native/`)**: Single Rust workspace with zero external
+  crates (`core`, `analysis`, `engine`, `ui`, `studio`, `cli`), binding directly to native OS
+  frameworks on macOS, Windows, and Linux. Works 100% offline with zero telemetry.
+- **36 Model Formats & 100% Upstream Registry Coverage (2,029 / 2,029)**: Native memory-mapped
+  readers for Safetensors (all 22 dtypes), GGUF (little- & big-endian, all 36 tensor types, 180
+  architectures, 101 pre-tokenizers), legacy GGML, ONNX (`.onnx`, `.onnxtxt`, `.textproto`, all 211
+  operators, opset 29 / ML 5), ONNX Runtime (`.ort`), restricted non-executing PyTorch checkpoints
+  (including legacy pre-0.4 `.tar`), TensorFlow SavedModel/GraphDef/checkpoints, TFLite (all 23
+  types & 209 ops), Core ML (`.mlmodel` / `.mlpackage`), OpenVINO IR, ExecuTorch (`.pte` +
+  XNNPACK/CoreML/Vulkan delegates), Keras 3, HDF5 (v4 `EASB`/Zstd/Blosc/SZIP), Flax/JAX, Equinox,
+  Orbax (OCDBT B-tree + Zarr v2/v3), CTranslate2, XGBoost, LightGBM, CatBoost (`.cbm`/JSON incl.
+  categorical/CTR/text/embedding), scikit-learn, Caffe, Darknet, NCNN, MXNet, PaddlePaddle, MNN,
+  MATLAB `.mat`, NumPy `.npy`/`.npz`, TorchServe `.mar`, and `.zip`/`.tar.*` archives.
+- **13 Runnable Model Kinds**: Decoder LLMs (Llama, Qwen, Gemma, Mistral, DeepSeek, Mixtral MoE,
+  Mamba/Mamba-2, RWKV, and more), encoder-decoder translation, Whisper & wav2vec 2.0 speech,
+  text encoders/embedders/rerankers, vision encoders & VLMs, VITS/MMS-TTS, Stable Diffusion latent
+  diffusion, RL policies, time-series forecasters, PyTorch Geometric GNNs, GANs & normalising
+  flows, and recommenders.
+- **3-D Walk-Inside World, Model MRI & WebXR**: Interactive first-person 3-D model explorer with
+  live sampling controls, 3-D weight MRI flights, and local WebXR VR/AR streaming.
+- **Mechanistic Interpretability & Typeset LaTeX Math**: Live token galaxy with telemetry panels,
+  Logit Lens, Attention & Head views, Attribution, Activation Patching, Concept Steering, Circuits,
+  Sparse Features, Experts routing, Probes, Neuron Biographies, Thought Timeline, and live typeset
+  LaTeX equations checked numerically against the engine.
+- **1,033+ Interactive Algorithms & 1M+ Catalogue**: Step-by-step animated algorithm traces, live
+  operation counters, algorithm races, empirical complexity curve fitting, 3-D visualisations, and
+  a searchable bulk catalogue.
+- **Bioinformatics Suite**: Clean-room readers for FASTA, FASTQ, SAM, BAM, CRAM v3.0 & v3.1
+  (rANS Nx16, Adaptive Arithmetic, FQZcomp v5, `tok3`, `.crai` slice-level streaming), VCF, BCF,
+  GFF/GTF, BED, CSIv1 (`.csi` for >512 Mb chromosomes), PDB, mmCIF, Newick, AnnData (`.h5ad`), and
+  mzML; interactive 3-D protein structure viewer (ribbon, sticks, surface, contacts) with Contact
+  Maps, sequence alignment, phylogenetic trees, genome browser, protein language models, and Turner
+  2004 RNA secondary-structure folding.
+- **Training, Fine-Tuning, Quantisation & Merging**: From-scratch model designer & pipeline canvas,
+  LoRA / QLoRA / DPO / SimPO / ORPO fine-tuning, GGUF K- & I-quants with `imatrix`, GPTQ, AWQ, HQQ,
+  EXL2, clean-room QuIP# E8P (with pure algebraic Paley/Williamson/Cooper–Wallis Hadamard matrices),
+  QuaRot offline Hadamard rotation, MLX export, and Linear / SLERP / Task Arithmetic / TIES / DARE
+  merging.
+- **Unified Automation (540+ Capabilities)**: Local `127.0.0.1` HTTP API (`/v1`, OpenAPI 3.1),
+  OpenAI-compatible inference routes, MCP server (stdio and Streamable HTTP) with scoped bearer
+  tokens, CLI (`modeldive call`), and an in-app assistant.
+- **25 Interface Languages, Native RTL & Packaging**: Built-in translations including full Arabic,
+  Hebrew, Persian, and Urdu RTL mirroring; WCAG AA light and dark themes; macOS `.app`/`.dmg`,
+  Windows `.zip`/`.msi`, and Linux `.deb`/AppImage packaging recipes; Finder file-association
+  opening; structured crash reports and versioned settings; deterministic reader fuzz suite.
+- **100% Pure MIT Licensing**: Clean-room QuIP#, algebraic Hadamard constructions, published-paper
+  model merging, pure-mathematical formant-synthesised `sample_speech.wav`, and audited embedded
+  data assets (`native/THIRD_PARTY_NOTICES.md`).

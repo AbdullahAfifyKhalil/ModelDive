@@ -1,0 +1,29 @@
+name: Translation
+description: Add a new interface language or improve an existing translation in ModelDive
+title: "[Translation]: "
+labels: ["i18n"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language & ISO code
+      placeholder: e.g. Arabic (ar), Japanese (ja), Swahili (sw)
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Contribution type
+      options:
+        - Fix or improve existing translation
+        - Add a new language
+        - Right-to-Left (RTL) layout or typography issue
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: List the key(s) in `native/crates/studio/assets/lang/<code>.tsv`, suggested wording, or screenshot of any layout clipping. Keep placeholders like `{0}` intact.
+    validations:
+      required: true

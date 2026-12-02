@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-safetensors"><comment>Safetensors model</comment><glob pattern="*.safetensors"/></mime-type>
+  <mime-type type="application/x-gguf"><comment>GGUF model</comment><magic><match type="string" offset="0" value="GGUF"/></magic><glob pattern="*.gguf"/></mime-type>
+  <mime-type type="application/x-onnx"><comment>ONNX model</comment><glob pattern="*.onnx"/></mime-type>
+  <mime-type type="application/x-tflite"><comment>TensorFlow Lite model</comment><glob pattern="*.tflite"/></mime-type>
+</mime-info>

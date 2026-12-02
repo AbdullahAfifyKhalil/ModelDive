@@ -1,0 +1,25 @@
+# Streaming statistics and singular spectra of the attention projections, under an 8 GiB working-set budget.
+# Run:  llm-diving plan experiments/structural.yaml   then   llm-diving experiments run experiments/structural.yaml
+schema_version: '1.0'
+model_path: /path/to/native-model
+mode: static_only
+adapter: auto
+resources:
+  memory_budget_gib: 8      # a setting for this run, not a claim about the machine
+  scratch_budget_gib: 20
+  max_disk_passes: 4        # per tensor; a hard cap, results turn partial when it is reached
+  workers: 1
+numerics:
+  compute_dtype: float32
+  accumulation_dtype: float64
+  seed: 42
+  spectral_rank: 64
+  oversampling: 16
+  power_iterations: 1
+selection:
+  # Single quotes: YAML passes the backslash through, so the pattern has one backslash before the literal dot.
+  tensor_regex: '.*(q_proj|k_proj|v_proj|o_proj)\.weight$'
+analyses:
+  - streaming_statistics
+  - spectral_summary
+output_dir: runs/structural

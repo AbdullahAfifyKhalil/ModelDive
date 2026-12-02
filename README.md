@@ -1,0 +1,216 @@
+<div align="center">
+
+# ModelDive
+
+**One native, zero-dependency Rust app to open, inspect, run, visualise in 3-D/VR, edit, quantise, benchmark, and teach every AI model family, algorithm, and bioinformatics format locally.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Zero External Crates](https://img.shields.io/badge/Rust-Zero%20External%20Crates-orange.svg)](native/Cargo.lock)
+[![Platforms](https://img.shields.io/badge/Platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey.svg)](#quick-start)
+[![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
+[![Algorithms](https://img.shields.io/badge/Algorithms-1%2C033%20Interactive-purple.svg)](#1033-interactive-algorithms--1m-catalogue)
+[![Tests](https://img.shields.io/badge/Tests-830%2B%20Passing-brightgreen.svg)](scripts/check_all.sh)
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil)
+
+[Quick Start](#quick-start) · [Screenshots](#screenshots) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Sponsor](#support-modeldive)
+
+</div>
+
+---
+
+ModelDive opens machine-learning weights, graphs, datasets, and bioinformatics files directly on your machine—**100% offline, with zero telemetry and zero external Rust dependencies**. Every format reader, numerical kernel, neural runtime, 2-D/3-D renderer, LaTeX math typesetter, HTTP/OpenAI server, and MCP server lives in a single self-contained Rust workspace (`native/`), talking only to the operating system's own frameworks at run time.
+
+## Screenshots
+
+*Captured natively on **Qwen2.5-1.5B-Instruct**, the built-in **Algorithms** lab, and a **60-residue alpha-beta protein domain**.*
+
+| Overview (Dark) | Overview (Light) |
+| :---: | :---: |
+| ![Overview dark](docs/screenshots/overview_dark.jpg) | ![Overview light](docs/screenshots/overview_light.jpg) |
+| **Live Generation Galaxy & Telemetry (Dark)** | **Logit Lens Layer Predictions (Light)** |
+| ![Live dark](docs/screenshots/live_dark.jpg) | ![Inside light](docs/screenshots/inside_light.jpg) |
+| **3-D Walk-Inside World (Dark)** | **Typeset LaTeX Math & Tensor Inspector (Dark)** |
+| ![3-D World dark](docs/screenshots/world3d_dark.jpg) | ![Math dark](docs/screenshots/math_dark.jpg) |
+| **1,033+ Interactive Algorithms & Complexity Fit (Light)** | **3-D Protein Structure & Contact Map (Dark)** |
+| ![Algorithms light](docs/screenshots/algorithms_light.jpg) | ![Bioinformatics 3-D dark](docs/screenshots/bio_3d_dark.jpg) |
+
+<details>
+<summary><strong>Native Right-to-Left (Arabic RTL) Interface</strong></summary>
+
+![Overview in Arabic RTL](docs/screenshots/overview_ar_light.jpg)
+
+</details>
+
+---
+
+## Features
+
+### Zero-Dependency Native Engine
+- **Single Rust workspace (`native/`) with zero third-party crates**: [`native/Cargo.lock`](native/Cargo.lock) contains only ModelDive's own six crates.
+- **Direct OS framework bindings via FFI**: AppKit, Metal, CoreText, AVFoundation, and Accelerate on macOS; Win32, DirectWrite, GDI, and Media Foundation on Windows; native Wayland & X11, HarfBuzz/FreeType/fontconfig, and PulseAudio/ALSA on Linux.
+- **Memory-mapped, offline-first, privacy-first**: opens multi-gigabyte checkpoints instantaneously with flat memory use, zero analytics, and restricted PyTorch pickle scanning that never executes embedded code.
+
+### 3-D Walk-Inside World & WebXR VR/AR
+- **3-D World**: step inside a live prompt's journey through Tokenization, Embeddings, the Layer Tower, Logit Space, the Sampler Landscape, Weight Rooms, Training Wing, Datasets Cloud, Algorithms, and Agent-Lab Networks—with first-person WASD navigation and live Temperature / Top-k / Top-p reshaping.
+- **Model MRI**: fly through weight matrices slice by slice in 3-D and record flights.
+- **Headset (WebXR) mode**: stream interactive 3-D scenes locally to VR/AR headsets over the built-in server.
+
+### Every Format & Model Family
+- **36 native model formats** read directly in place without Python: Safetensors (all 22 dtypes), GGUF (little- & big-endian, all 36 tensor types), legacy GGML, ONNX (`.onnx`, `.onnxtxt`, `.textproto`, all 211 ops, opset 29 / ML 5), ONNX Runtime (`.ort`), PyTorch checkpoints (`.pt`/`.pth`/`.ckpt`/`.bin` + legacy pre-0.4 `.tar`), TensorFlow SavedModel / GraphDef / Checkpoints, TFLite (all 23 types & 209 ops), Core ML (`.mlmodel` / `.mlpackage`), OpenVINO IR, ExecuTorch (`.pte` + XNNPACK/CoreML/Vulkan delegates), Keras 3 & HDF5 (v4 `EASB`/Zstd/Blosc/SZIP), Flax/JAX, Equinox, Orbax (OCDBT B-tree + Zarr v2/v3), CTranslate2, XGBoost, LightGBM, CatBoost (`.cbm`/JSON incl. categorical/CTR/text/embedding), scikit-learn, Caffe, Darknet, NCNN, MXNet, PaddlePaddle, MNN, MATLAB `.mat`, NumPy `.npy`/`.npz`, TorchServe `.mar`, and `.zip`/`.tar.*` archives. See the full generated format table in [`native/README.md`](native/README.md#supported-formats).
+- **13 runnable model kinds** and **100% upstream registry coverage (2,029 / 2,029 across 12 categories: 813 `transformers`, 180 GGUF archs, 101 GGUF pre-tokenizers, 124 `mlx-lm`, 295 `diffusers` pipelines, 211 ONNX ops, 209 TFLite ops)**: decoder LLMs (Llama, Qwen, Gemma, Mistral, DeepSeek, Mixtral MoE, Phi, Mamba/Mamba-2, RWKV, and more), encoder-decoder translation, Whisper & wav2vec 2.0 speech, BERT/embedder/reranker encoders, ViT/DeiT/CLIP/VLMs, VITS/MMS-TTS speech synthesis, Stable Diffusion latent diffusion, RL policies, time-series forecasters, PyTorch Geometric GNNs, GANs & normalising flows, and recommenders.
+- **Deep mechanistic interpretability**: Live generation with real-time galaxy & telemetry, Logit Lens, Attention & Head analysis, Attribution, Activation Patching, Concept Steering, Circuits, Sparse Features, Experts routing, Linear Probes, Neuron Biographies, Thought Timeline, and live typeset LaTeX **Math** equations verified numerically against the engine.
+
+### 1,033+ Interactive Algorithms & 1M+ Catalogue
+- **1,033 natively implemented algorithms** across sorting, searching, graphs, dynamic programming, geometry, string matching, cryptography, numerical methods, machine learning, and scientific computing.
+- Step-by-step animated traces, live operation counters (`comparisons`, `swaps`, `reads`, `writes`), head-to-head **Algorithm Races**, empirical complexity curve fitting ($R^2$ vs. theoretical $O(\cdot)$), 3-D visualisations, and a searchable 1M+ algorithm catalogue.
+
+### Bioinformatics Suite
+- Clean-room native readers for **FASTA, FASTQ, SAM, BAM, CRAM v3.0 & v3.1 (rANS Nx16, Arithmetic, FQZcomp, `tok3`, `.crai` slice streaming), VCF, BCF, GFF/GTF, BED, CSIv1 (`.csi` for >512 Mb chromosomes), PDB, mmCIF, Newick, AnnData (`.h5ad`), and mzML**.
+- Interactive **3-D protein structure viewer** (ribbon, sticks, surface, contacts, attention, mutations) paired with a live Contact Map, sequence alignment & brushing, phylogenetic trees, genome browser, protein language model runner, and **Turner 2004** nearest-neighbour RNA secondary-structure folding.
+
+### Data Prep & 3-D Datasets
+- Native **JSONL, CSV/TSV, Parquet, Arrow, Hugging Face Hub, and Kaggle** browser with data profiling, cleaning pipelines, transforms, charts, contamination checks, and interactive **Datasets 3-D** point-cloud exploration.
+
+### Training, Fine-Tuning, Editing & Quantisation
+- **Design & Canvas**: assemble models from 100+ architecture blocks and templates with live parameter/FLOP/activation/KV-cache accounting, or build end-to-end visual pipelines.
+- **Train & Fine-Tune**: native training for MLPs, CNNs, LSTMs, GRUs, and decoders plus **LoRA, QLoRA, DPO, SimPO, and ORPO** fine-tuning with loss landscapes, checkpoint drift time-machines, and TensorBoard/W&B/MLflow run viewers.
+- **Convert, Quantise & Merge**: GGUF K-quants & I-quants with importance matrices (`imatrix`), GPTQ, AWQ, HQQ, EXL2, clean-room **QuIP# E8P** (2-bit lattice quantisation with algebraic Hadamard transforms), QuaRot offline Hadamard rotation, MLX export, **Linear / SLERP / Task Arithmetic / TIES / DARE** model merging, and layer-slicing franken-models.
+
+### Local AI Assistant, OpenAI API, MCP & CLI
+- **One unified capability catalog (540+ typed capabilities)** exposed simultaneously through:
+  - The built-in **Ask AI** assistant (works with local or user-configured hosted models).
+  - A local `127.0.0.1` **HTTP API** (`/v1/call/*`, OpenAPI 3.1 at `/openapi.json`) and **OpenAI-compatible routes** (`/v1/chat/completions`, `/v1/completions`, `/v1/models`, `/tokenize`).
+  - A native **Model Context Protocol (MCP)** server over `stdio` (`modeldive mcp`) and Streamable HTTP (`/mcp`) with scoped bearer tokens and per-action confirmation sheets.
+  - A full-featured **CLI** (`modeldive summary`, `tensors`, `health`, `diff`, `trust`, `eval`, `parity`, `quantize`, `merge`, `finetune`, `call`, and more).
+
+### Internationalisation & Accessibility
+- **25 interface languages** built in, including native **Right-to-Left (RTL)** layout mirroring for Arabic (`ar`), Hebrew (`he`), Persian (`fa`), and Urdu (`ur`).
+- Carefully tuned **Light and Dark themes** verified for WCAG AA text contrast ($\ge 4.5:1$), full keyboard navigation, and offline self-contained HTML replay exports.
+
+---
+
+## Quick Start
+
+All you need is a stable **Rust toolchain** ([rustup.rs](https://rustup.rs))—no external crates, no Python runtime, and no network downloads required to compile.
+
+### Build from source
+
+```bash
+git clone https://github.com/AbdullahAfifyKhalil/ModelDive.git
+cd ModelDive/native
+cargo build --release
+```
+
+> **Platform prerequisites:**
+> - **macOS (Apple Silicon & Intel):** None — uses AppKit, CoreText, Accelerate, and Keychain.
+> - **Windows (x86_64, MSVC):** None — uses Win32, DirectWrite, GDI, and Media Foundation.
+> - **Linux (x86_64):** Install the X11 development headers (`sudo apt-get install libx11-dev` on Debian/Ubuntu or `sudo dnf install libX11-devel` on Fedora).
+
+### Launch & CLI examples
+
+```bash
+# Open the desktop GUI
+./target/release/modeldive
+
+# Open any local model file, folder, or Hugging Face repo
+./target/release/modeldive path/to/model.gguf
+./target/release/modeldive path/to/Qwen2.5-1.5B-Instruct
+
+# Terminal inspection (JSON)
+./target/release/modeldive summary path/to/model
+./target/release/modeldive health path/to/model
+./target/release/modeldive diff model_a model_b
+./target/release/modeldive trust path/to/model report report.html
+
+# Start local OpenAI-compatible API + /v1 capability API + /mcp on 127.0.0.1
+./target/release/modeldive serve path/to/model 8765
+
+# Start MCP server over stdio (for MCP-compatible clients)
+./target/release/modeldive mcp --model path/to/model
+
+# Call any of the 540+ capabilities directly from the shell
+./target/release/modeldive capabilities
+./target/release/modeldive call view.logit_lens.run --model path/to/model --json '{"prompt":"The capital of France is"}'
+```
+
+### Run checks & tests
+
+```bash
+# Release build (warnings as errors), 830+ workspace tests, clippy, and cross-target checks
+scripts/check_all.sh
+
+# Include Python reference parity suites (requires .venv with torch/transformers)
+scripts/check_all.sh --parity
+```
+
+---
+
+## Architecture
+
+ModelDive's native workspace is structured into six clean, zero-dependency crates:
+
+```text
+ModelDive/
+├── native/
+│   ├── crates/
+│   │   ├── core/       # 36 model format readers, bioinformatics (SAM/BAM/CRAM/PDB/VCF/Turner 2004),
+│   │   │               # dataset containers (Parquet/Arrow), codecs, algebraic Hadamard & E8P, JSON/HTTP
+│   │   ├── analysis/   # Streaming stats, spectral/SVD analysis, linear algebra, PCA/t-SNE/UMAP, metrics
+│   │   ├── engine/     # Inference runners (13 model kinds), tokenizers, training/LoRA/DPO,
+│   │   │               # quantisation (GGUF/GPTQ/AWQ/HQQ/EXL2/QuIP#), merging, interpretability hooks
+│   │   ├── ui/         # Zero-dependency 2-D/3-D renderer, LaTeX math typesetter, OS window/font FFI,
+│   │   │               # light/dark themes, native RTL layout engine
+│   │   ├── studio/     # 92 views, 1,033+ algorithms, 3-D world, WebXR headset server, MCP/HTTP server,
+│   │   │               # unified capability catalog, 25 language tables
+│   │   └── cli/        # Single `modeldive` binary (GUI launcher + headless server + MCP + CLI)
+│   ├── packaging/      # macOS .app/.dmg, Windows .zip/.msi, Linux .deb/AppImage recipes
+│   └── ARCHITECTURE.md # Detailed contributor crate map and extension guides
+├── docs/               # Documentation index, production notes, weight-only lab guide, screenshots
+├── scripts/            # Local CI runner (check_all.sh), README table generator, link checker
+└── src/modeldive/      # Earlier Python prototype & weight-only analysis lab (`llm-diving`)
+```
+
+---
+
+## Contribute & Good First Issues
+
+Contributions are warmly welcome! ModelDive is designed to be hacked on easily without wrangling dependency trees.
+
+Great ways to get involved:
+- **New model formats & architectures** — add a reader in `native/crates/core/src/readers/` or a family spec in `native/crates/engine/src/family/`.
+- **New ONNX / graph operators & kernels** — extend `native/crates/engine/src/graph/` with parity tests.
+- **Interactive algorithms** — add visual step-by-step traces to the Algorithms lab.
+- **Translations** — add or refine a tab-separated language file in `native/crates/studio/assets/lang/` (keeping `{0}` placeholders intact).
+- **Linux & Windows hands-on testing** — report platform quirks, packaging feedback, or Wayland support improvements.
+
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`native/ARCHITECTURE.md`](native/ARCHITECTURE.md) before opening a pull request, and check open items in [`native/ROADMAP.md`](native/ROADMAP.md).
+
+---
+
+## Support ModelDive
+
+ModelDive is independently built and maintained as **100% free, MIT-licensed, offline-first** software with zero telemetry and zero paywalls.
+
+If ModelDive saves you time or helps your research, lab, or team, please consider sponsoring development on **[GitHub Sponsors](https://github.com/sponsors/AbdullahAfifyKhalil)**:
+
+- **Signed & notarised installers** (macOS Developer ID & Windows code-signing certificates).
+- **Dedicated cross-platform & XR test hardware** (Linux/Wayland, Windows/GPU, standalone VR/AR headsets).
+- **Fast tracking of new model architectures, formats, and scientific tools** as the ecosystem evolves.
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-%E2%9D%A4-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil)
+
+See [`SPONSORS.md`](SPONSORS.md) for sponsorship tiers and community recognition.
+
+---
+
+## Earlier Python Prototype (`llm-diving`)
+
+The repository also retains the earlier Python package and static weight-only analysis laboratory (`src/modeldive`, CLI `llm-diving`) documented in [`docs/lab.md`](docs/lab.md). Active development focuses on the zero-dependency native Rust application in [`native/`](native/README.md).
+
+---
+
+## Licence
+
+ModelDive is 100% open-source software licensed under the **MIT License** — see [`LICENSE`](LICENSE) and [`native/THIRD_PARTY_NOTICES.md`](native/THIRD_PARTY_NOTICES.md).
+
+Created and maintained by **Abdullah Afify** ([@AbdullahAfifyKhalil](https://github.com/AbdullahAfifyKhalil)).

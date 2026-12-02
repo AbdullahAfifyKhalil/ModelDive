@@ -1,0 +1,29 @@
+<!-- WiX v4 recipe for an unsigned per-machine MSI. Built by build_zip.ps1 -Msi (not run here).
+     File associations use ProgIds with the "Open with" verb only, so ModelDive never takes over
+     generic extensions (.bin, .pkl, .xml). -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="ModelDive" Manufacturer="Afify" Version="$(Version)" UpgradeCode="6f1c7d1e-5b52-4bd3-9b7a-2a0f6c3e9d41" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer ModelDive is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="ModelDive">
+        <Component Id="App" Guid="*">
+          <File Id="Exe" Source="$(Stage)\modeldive.exe" KeyPath="yes">
+            <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="ModelDive" Advertise="yes" />
+          </File>
+          <File Source="$(Stage)\THIRD_PARTY_NOTICES.md" />
+          <File Source="$(Stage)\LICENSE.txt" />
+          <ProgId Id="ModelDive.Model" Description="Machine-learning model">
+            <Extension Id="safetensors"><Verb Id="open" Command="Open with ModelDive" TargetFile="Exe" Argument="&quot;%1&quot;" /></Extension>
+            <Extension Id="gguf"><Verb Id="open" Command="Open with ModelDive" TargetFile="Exe" Argument="&quot;%1&quot;" /></Extension>
+            <Extension Id="onnx"><Verb Id="open" Command="Open with ModelDive" TargetFile="Exe" Argument="&quot;%1&quot;" /></Extension>
+            <Extension Id="tflite"><Verb Id="open" Command="Open with ModelDive" TargetFile="Exe" Argument="&quot;%1&quot;" /></Extension>
+            <Extension Id="npz"><Verb Id="open" Command="Open with ModelDive" TargetFile="Exe" Argument="&quot;%1&quot;" /></Extension>
+            <Extension Id="mlmodel"><Verb Id="open" Command="Open with ModelDive" TargetFile="Exe" Argument="&quot;%1&quot;" /></Extension>
+          </ProgId>
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Main"><ComponentRef Id="App" /></Feature>
+  </Package>
+</Wix>

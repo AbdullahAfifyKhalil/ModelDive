@@ -1,0 +1,41 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Abdullah Afify"]
+description = "Zero-dependency native Rust application to inspect, run, visualise in 3-D/VR, edit, quantise, benchmark, and teach AI models, algorithms, and bioinformatics formats locally."
+homepage = "https://github.com/AbdullahAfifyKhalil/ModelDive"
+repository = "https://github.com/AbdullahAfifyKhalil/ModelDive"
+keywords = ["ai", "llm", "interpretability", "gguf", "bioinformatics"]
+categories = ["science", "visualization", "development-tools"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = false
+strip = false
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# Style lints the code base deliberately does not follow: drawing and kernel code passes many
+# arguments and indexes several arrays in one loop; `neg_cmp_op_on_partial_ord` and
+# `if_same_then_else` would change how NaN and readable branches are written; `as_chunks` needs a
+# newer toolchain than some targets we check.
+[workspace.lints.clippy]
+type_complexity = "allow"
+too_many_arguments = "allow"
+needless_range_loop = "allow"
+chunks_exact_to_as_chunks = "allow"
+large_enum_variant = "allow"
+should_implement_trait = "allow"
+neg_cmp_op_on_partial_ord = "allow"
+if_same_then_else = "allow"

@@ -1,0 +1,23 @@
+# QK and OV spectra of selected heads, the embedding-to-unembedding path through each, and composition between them.
+# Needs a checkpoint with a verified adapter (see the support table in docs/lab.md).
+schema_version: '1.0'
+model_path: /path/to/llama-style-model
+mode: static_only
+adapter: auto
+resources:
+  memory_budget_gib: 8
+  max_disk_passes: 4
+numerics:
+  seed: 42
+selection:
+  layers: '0:2'             # half-open: layers 0 and 1
+  heads: '0:4'              # heads 0, 1, 2 and 3
+  source_token_ids: '0:256' # token ids 0 to 255
+  rope_offsets: [0, 1, 8]
+  top_k: 8
+  max_pairs: 256
+analyses:
+  - head_spectra
+  - token_paths
+  - composition
+output_dir: runs/circuits

@@ -1,0 +1,63 @@
+#!/bin/sh
+# Build an unsigned ModelDive.app and a .dmg from the native workspace.
+#
+#   packaging/macos/build_app.sh [OUT_DIR]          (default: native/dist)
+#
+# Env: CARGO_TARGET_DIR (default native/target), MODELDIVE_BUILD (build stamp; default
+# UTC date-time), SKIP_BUILD=1 (reuse the release binary), NO_DMG=1.
+#
+# Not signed and not notarised: Gatekeeper will say the app is from an unidentified developer
+# (right-click → Open the first time). Signing needs a Developer ID certificate:
+#   codesign --deep --options runtime --sign "Developer ID Application: …" ModelDive.app
+#   xcrun notarytool submit ModelDive.dmg --keychain-profile … --wait && xcrun stapler staple …
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+NATIVE=$(cd "$HERE/../.." && pwd)
+OUT=${1:-$NATIVE/dist}
+TARGET=${CARGO_TARGET_DIR:-$NATIVE/target}
+VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' "$NATIVE/Cargo.toml" | head -1)
+STAMP=${MODELDIVE_BUILD:-$(date -u +%Y%m%d.%H%M)}
+
+if [ "${SKIP_BUILD:-}" != 1 ]; then
+    (cd "$NATIVE" && MODELDIVE_BUILD="$STAMP" CARGO_TARGET_DIR="$TARGET" cargo build --release -p modeldive-cli)
+fi
+BIN="$TARGET/release/modeldive"
+[ -x "$BIN" ] || { echo "no binary at $BIN" >&2; exit 1; }
+
+APP="$OUT/ModelDive.app"
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$BIN" "$APP/Contents/MacOS/modeldive"
+# No `strip` here: on Apple silicon it invalidates the linker's ad-hoc signature and the
+# kernel kills the binary (SIGKILL). Strip at link time instead (profile `strip = true`).
+
+# Icon: drawn by the app itself (studio/src/icon.rs) → .iconset → .icns (iconutil).
+ICONS=$(mktemp -d "${TMPDIR:-/tmp}/modeldive-icon.XXXXXX")
+"$BIN" icon "$ICONS" >/dev/null
+if [ -f "$ICONS/ModelDive.icns" ]; then
+    cp "$ICONS/ModelDive.icns" "$APP/Contents/Resources/ModelDive.icns"
+else
+    echo "warning: iconutil did not make an .icns; the bundle has no icon" >&2
+fi
+rm -rf "$ICONS"
+
+sed -e "s/@VERSION@/$VERSION/g" -e "s/@BUILD@/$STAMP/g" "$HERE/Info.plist.in" > "$APP/Contents/Info.plist"
+printf 'APPL????' > "$APP/Contents/PkgInfo"
+plutil -lint "$APP/Contents/Info.plist" >/dev/null
+
+# The bundle must start: one real frame, then quit (MODELDIVE_STARTUP_PROBE prints timings).
+if [ "${SKIP_LAUNCH_CHECK:-}" != 1 ]; then
+    "$APP/Contents/MacOS/modeldive" --version
+fi
+
+if [ "${NO_DMG:-}" != 1 ]; then
+    DMG="$OUT/ModelDive-$VERSION.dmg"
+    STAGE=$(mktemp -d "${TMPDIR:-/tmp}/modeldive-dmg.XXXXXX")
+    cp -R "$APP" "$STAGE/"
+    ln -s /Applications "$STAGE/Applications"
+    rm -f "$DMG"
+    hdiutil create -quiet -volname "ModelDive $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO "$DMG"
+    rm -rf "$STAGE"
+    echo "$DMG"
+fi
+echo "$APP"

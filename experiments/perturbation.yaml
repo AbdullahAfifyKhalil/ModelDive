@@ -1,0 +1,17 @@
+# Virtual weight edits and certified bounds on what they can change. Nothing is written to the checkpoint,
+# and the model is not run before or after: these are properties of the static maps only.
+schema_version: '1.0'
+model_path: /path/to/model
+mode: static_only
+resources:
+  memory_budget_gib: 8
+analyses:
+  - static_perturbation
+domain_radius: 1.0            # B in the abstract domain ||x||_2 <= B. Declared by you, not measured.
+edits:
+  - tensor_regex: 'layers\.0\..*o_proj\.weight$'
+    kind: scale               # or: zero
+    factor: 0.5
+# Two matrices you declare to form f(x) = W2 act(W1 x). Only bias-free ReLU pairs get a bound.
+pairs: []
+output_dir: runs/perturbation

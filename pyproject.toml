@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "modeldive"
+version = "0.1.0"
+description = "Open-source model investigation tool: inspect, analyse, run, and visualise the weights of AI models locally."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Abdullah Afify" }]
+requires-python = ">=3.10"
+keywords = ["interpretability", "llm", "weights", "safetensors", "gguf", "onnx", "visualization", "bioinformatics"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.24",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "onnx>=1.15",
+]
+
+[project.optional-dependencies]
+# Dequantises GGUF tensors (Q4_K, Q8_0, ...) so their statistics can be computed.
+gguf = ["gguf>=0.10"]
+# Embeds the Netron graph viewer.
+netron = ["netron>=7"]
+# A second graph viewer with no file-size limit (Google's Model Explorer).
+explorer = ["ai-edge-model-explorer>=0.1.20"]
+# Native engines for the Live tab. MLX runs MLX models as stored on Apple silicon; llama.cpp runs GGUF
+# files as stored on whatever GPU it is built for (it compiles on install, so it is not part of "all").
+mlx = ["mlx-lm>=0.20; sys_platform == 'darwin' and platform_machine == 'arm64'"]
+llamacpp = ["llama-cpp-python>=0.3"]
+# UMAP as a second way to lay out the embedding space (PCA is built in).
+embed = ["umap-learn>=0.5"]
+# Running a model: the Probe and Live tabs. accelerate and gguf let transformers load GGUF files;
+# onnxruntime runs ONNX models.
+runtime = ["torch>=2.2", "transformers>=4.45", "accelerate>=0.30", "gguf>=0.10", "onnxruntime>=1.17"]
+# The weight-only analysis laboratory (the llm-diving command).
+lab = ["safetensors>=0.4", "typer>=0.12", "pydantic>=2.5", "pyyaml>=6", "psutil>=5.9"]
+# Running image and video generators.
+generate = ["torch>=2.2", "torchvision>=0.17", "transformers>=4.45", "diffusers>=0.35", "pillow>=10"]
+all = ["modeldive[gguf,netron,explorer,embed,runtime,generate,lab,mlx]"]
+dev = ["modeldive[gguf,netron,explorer]", "pytest>=8", "httpx>=0.27", "safetensors>=0.4", "ruff>=0.5"]
+
+[project.scripts]
+modeldive = "modeldive.cli:main"
+llm-diving = "modeldive.lab.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/AbdullahAfifyKhalil/ModelDive"
+Repository = "https://github.com/AbdullahAfifyKhalil/ModelDive"
+Issues = "https://github.com/AbdullahAfifyKhalil/ModelDive/issues"
+Funding = "https://github.com/sponsors/AbdullahAfifyKhalil"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/modeldive"]
+artifacts = ["src/modeldive/server/static/**"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE"]
+artifacts = ["src/modeldive/server/static/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E501",  # the formatter owns line length; what it leaves long is a table or a string
+    "B905",  # zip() over sequences that are equal-length by construction
+    "B027",  # optional hooks on base classes are deliberately empty, not abstract
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer declares options as call expressions in argument defaults, and reads Optional[...] annotations.
+"src/modeldive/lab/cli.py" = ["B008", "UP045", "UP007"]

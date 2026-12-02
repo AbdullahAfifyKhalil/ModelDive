@@ -1,0 +1,492 @@
+//! The app's own pages: Settings and About.
+
+use crate::lang::{mark, tr, trf};
+use modeldive_core::Json;
+use modeldive_ui::canvas::Rect;
+use modeldive_ui::vector::Shape;
+use modeldive_ui::{id, ButtonKind, Font, Ui};
+
+use super::View;
+use crate::jobs::Job;
+use crate::settings::{self, ApiKind, Provider};
+use crate::Ctx;
+
+// ---------------------------------------------------------------------------------------------
+// Settings
+
+#[derive(Default)]
+pub struct Settings {
+    section: usize,
+    key_draft: String,
+    models: Option<Job<Vec<String>>>,
+    model_list: Vec<String>,
+    message: Option<(String, bool)>,
+    test: Option<Job<String>>,
+    choosing_folder: bool,
+    tokens: crate::components::client_tokens::Form,
+}
+
+
+const SECTION_NAMES: [&str; 6] = ["general", "engine", "live", "assistant", "clients", "privacy"];
+const SECTIONS: [&str; 6] = [mark("General"), mark("Engine"), mark("Live & recording"), mark("Assistant"), mark("API clients"), mark("Privacy & data")];
+
+/// A row: a label on the left, the control on the right; returns the control's rectangle.
+fn row(ui: &mut Ui, y: &mut f32, r: Rect, label: &str, note: &str, h: f32) -> Rect {
+    let t = ui.theme.clone();
+    ui.label(ui.at(r, 0.0, 230.0, *y, 22.0), label, 13.5, Font::Medium, t.ink);
+    if !note.is_empty() {
+        ui.paragraph(ui.at(r, 0.0, 230.0, *y + 22.0, 60.0), note, 11.5, Font::Regular, t.muted);
+    }
+    let control = ui.at(r, 250.0, (r.w - 250.0).min(460.0), *y, h);
+    let used = if note.is_empty() { h.max(24.0) } else { h.max(22.0 + ui.paragraph_height(230.0, note, 11.5, Font::Regular)) };
+    *y += used + 18.0;
+    control
+}
+
+impl View for Settings {
+    fn name(&self) -> &'static str {
+        mark("Settings")
+    }
+    fn group(&self) -> &'static str {
+        mark("App")
+    }
+    fn hint(&self) -> &'static str {
+        mark("Appearance, the engine, live view and recording, the assistant's providers and keys")
+    }
+    fn wants_path(&self) -> bool {
+        self.choosing_folder
+    }
+    fn path_chosen(&mut self, ctx: &mut Ctx, path: &str) {
+        self.choosing_folder = false;
+        ctx.settings.record_folder = path.to_string();
+    }
+    fn context(&self, ctx: &Ctx) -> String {
+        format!("Settings page, section {}. Current settings: {}", SECTIONS[self.section], ctx.settings.to_json().to_compact())
+    }
+    fn actions(&self) -> Vec<super::ActionSpec> {
+        use super::ActionSpec as A;
+        vec![
+            A::new("section", mark("Show a settings section"), "Show one section of Settings: general, engine, live, assistant, clients (API client tokens) or privacy.").choice("section", "The section.", &SECTION_NAMES).req(),
+            A::new("keyless", mark("Model routes without a key"), "Allow (or stop allowing) the OpenAI-compatible model routes to answer from this computer without a client token. Off by default.").bool("on", "Allow without a key.").req(),
+            A::new("server", mark("Turn the local API on or off"), "Turn the local API and MCP server on or off (as Settings → Privacy & data does).").bool("on", "On or off.").req(),
+            A::new("reset", mark("Reset settings"), "Put every setting back to its default (keys, tokens and client tokens are not touched)."),
+            A::new("read", mark("Read the settings"), "Every setting shown (not keys or tokens), as data.").read_only().returns("data", crate::catalog::spec::t("object", "The settings object, as settings.get returns it.")),
+        ]
+    }
+    fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+        match action {
+            "section" => {
+                let k = args.get("section").and_then(Json::as_str)?;
+                self.section = SECTION_NAMES.iter().position(|x| *x == k)?;
+                self.message = None;
+                Some(format!("showing {k}"))
+            }
+            "keyless" => {
+                ctx.settings.api_open_model_routes = args.get("on").and_then(Json::as_bool)?;
+                Some(format!("model routes without a key: {}", ctx.settings.api_open_model_routes))
+            }
+            "server" => {
+                ctx.settings.api_enabled = args.get("on").and_then(Json::as_bool)?;
+                Some(format!("server {}", if ctx.settings.api_enabled { "on" } else { "off" }))
+            }
+            "reset" => {
+                ctx.settings = settings::Settings::default();
+                self.message = Some((tr("Settings reset."), false));
+                Some("settings reset".into())
+            }
+            "read" => Some("read".into()),
+            _ => None,
+        }
+    }
+    fn data(&self, ctx: &Ctx) -> Json {
+        let mut j = ctx.settings.to_json();
+        if let Json::Object(f) = &mut j {
+            f.retain(|(k, _)| k != "providers");
+        }
+        j
+    }
+
+    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let t = ui.theme.clone();
+        let r = super::header(ui, r, &tr("Settings"), &tr("Saved on this computer as you change them."));
+        if let Some(i) = super::segmented(ui, ui.at(r, 0.0, (r.w).min(640.0), r.y, 30.0), &SECTIONS, self.section) {
+            self.section = i;
+            self.message = None;
+        }
+        let body = r.pad(0.0, 50.0, 0.0, 0.0);
+        let s = &mut ctx.settings;
+        let mut y = body.y;
+        match self.section {
+            0 => {
+                let c = row(ui, &mut y, body, &tr("Language"), &tr("The interface's language. Right-to-left languages mirror the layout."), 30.0);
+                let names: Vec<String> = crate::lang::LANGUAGES.iter().map(|l| l.native.to_string()).collect();
+                let cur = crate::lang::LANGUAGES.iter().position(|l| l.code == crate::lang::code()).unwrap_or(0);
+                if let Some(i) = ui.dropdown(id("set-lang"), ui.at(c, 0.0, 260.0, c.y, 30.0), &names, cur) {
+                    s.language = crate::lang::LANGUAGES[i].code.to_string();
+                    crate::lang::set(&s.language);
+                }
+                let c = row(ui, &mut y, body, &tr("Western digits"), &tr("Show numbers with 0–9 even in languages whose locale writes its own digits (Arabic, Persian, Bangla)."), 24.0);
+                if ui.checkbox(ui.at(c, 0.0, 300.0, c.y, 24.0), &tr("Use 0–9"), &mut s.western_digits) {
+                    crate::lang::set_western_digits(s.western_digits);
+                }
+                let c = row(ui, &mut y, body, &tr("Appearance"), &tr("Follow the system, or always light or dark."), 30.0);
+                if let Some(i) = super::segmented(ui, ui.at(c, 0.0, 300.0, c.y, 30.0), &[mark("System"), mark("Light"), mark("Dark")], s.appearance) {
+                    s.appearance = i;
+                }
+                let c = row(ui, &mut y, body, &tr("Recent models"), &tr("How many recently opened models the start page lists."), 24.0);
+                let mut v = s.recent_limit as f32;
+                ui.slider(id("set-recent"), ui.at(c, 0.0, 220.0, c.y, 24.0), &mut v, 1.0, 30.0);
+                s.recent_limit = v.round() as usize;
+                ui.label(ui.at(c, 236.0, 80.0, c.y, 24.0), &s.recent_limit.to_string(), 13.0, Font::Mono, t.ink2);
+                let c = row(ui, &mut y, body, &tr("Keyboard"), "", 24.0);
+                ui.paragraph(ui.at(c, 0.0, c.w, c.y + 3.0, 120.0), &tr("⌘O open a model · ⌘1–9 jump to a view · ⌘J show or hide the assistant · in Live: space play/pause, ← → step, 1–4 switch views"), 12.5, Font::Regular, t.ink2);
+            }
+            1 => {
+                let cores = std::thread::available_parallelism().map_or(8, |n| n.get());
+                let c = row(ui, &mut y, body, &tr("Threads"), &tr("How many cores the engine uses. Fewer leaves the computer more responsive. Applies the next time ModelDive starts."), 24.0);
+                let mut v = if s.threads == 0 { cores as f32 } else { s.threads as f32 };
+                ui.slider(id("set-threads"), ui.at(c, 0.0, 220.0, c.y, 24.0), &mut v, 1.0, cores as f32);
+                let n = v.round() as usize;
+                s.threads = if n >= cores { 0 } else { n };
+                ui.label(ui.at(c, 236.0, 200.0, c.y, 24.0), &if s.threads == 0 { trf("all {}", &[&cores]) } else { s.threads.to_string() }, 13.0, Font::Mono, t.ink2);
+                let c = row(ui, &mut y, body, &tr("Temperature"), &tr("Default randomness for writing (0 always picks the likeliest token)."), 24.0);
+                ui.slider(id("set-temp"), ui.at(c, 0.0, 220.0, c.y, 24.0), &mut s.temperature, 0.0, 1.5);
+                ui.label(ui.at(c, 236.0, 80.0, c.y, 24.0), &format!("{:.2}", s.temperature), 13.0, Font::Mono, t.ink2);
+                let c = row(ui, &mut y, body, &tr("Longest answer"), &tr("The most tokens a single answer may run to."), 24.0);
+                let mut v = s.max_tokens as f32;
+                ui.slider(id("set-max"), ui.at(c, 0.0, 220.0, c.y, 24.0), &mut v, 16.0, 4096.0);
+                s.max_tokens = (v / 16.0).round() as usize * 16;
+                ui.label(ui.at(c, 236.0, 80.0, c.y, 24.0), &s.max_tokens.to_string(), 13.0, Font::Mono, t.ink2);
+            }
+            2 => {
+                let c = row(ui, &mut y, body, &tr("Default speed"), &tr("How fast Live plays tokens when it starts."), 30.0);
+                let paces = [mark("live"), "16/s", "8/s", "4/s", "2/s", "1/s", "½/s"];
+                if let Some(i) = super::segmented(ui, ui.at(c, 0.0, c.w, c.y, 30.0), &paces, s.live_pace.min(6)) {
+                    s.live_pace = i;
+                }
+                let c = row(ui, &mut y, body, &tr("Layer guesses"), &tr("How many layers the logit lens reads at each step. More is slower."), 30.0);
+                if let Some(i) = super::segmented(ui, ui.at(c, 0.0, 300.0, c.y, 30.0), &[mark("off"), mark("some"), mark("every layer")], s.live_guesses) {
+                    s.live_guesses = i;
+                }
+                let c = row(ui, &mut y, body, &tr("Recording frame rate"), &tr("Frames per second of Live recordings."), 30.0);
+                let fps = [24usize, 30, 60];
+                let chosen = fps.iter().position(|&f| f == s.record_fps).unwrap_or(1);
+                if let Some(i) = super::segmented(ui, ui.at(c, 0.0, 240.0, c.y, 30.0), &["24", "30", "60"], chosen) {
+                    s.record_fps = fps[i];
+                }
+                let c = row(ui, &mut y, body, &tr("Recording size"), &tr("Full keeps every pixel of a Retina screen; half makes smaller files."), 30.0);
+                if let Some(i) = super::segmented(ui, ui.at(c, 0.0, 240.0, c.y, 30.0), &[mark("Full"), mark("Half")], s.record_scale) {
+                    s.record_scale = i;
+                }
+                let c = row(ui, &mut y, body, &tr("Save recordings to"), "", 30.0);
+                ui.label(ui.at(c, 0.0, c.w - 180.0, c.y, 30.0), &s.record_folder, 12.5, Font::Mono, t.ink2);
+                if ui.button(ui.at(c, c.w - 170.0, 84.0, c.y, 30.0), &tr("Choose…"), ButtonKind::Normal) {
+                    self.choosing_folder = true;
+                    modeldive_ui::request_open(true);
+                }
+                if ui.button(ui.at(c, c.w - 80.0, 80.0, c.y, 30.0), &tr("Show"), ButtonKind::Ghost) {
+                    let _ = std::fs::create_dir_all(&s.record_folder);
+                    modeldive_ui::sys::reveal(&s.record_folder);
+                }
+            }
+            3 => self.assistant(ui, body, s),
+            4 => {
+                let c = row(ui, &mut y, body, &tr("Model routes without a key"), &tr("The OpenAI-compatible routes answer any program on this computer without a token. Off is safer."), 24.0);
+                ui.checkbox(ui.at(c, 0.0, 420.0, c.y, 24.0), &tr("allow without a key on this computer"), &mut s.api_open_model_routes);
+                y += 8.0;
+                let rest = Rect::new(body.x, y, body.w, (body.bottom() - y - 40.0).max(60.0));
+                crate::components::client_tokens::manage(ui, ctx, rest, &mut self.tokens, "settings");
+            }
+            _ => {
+                let c = row(ui, &mut y, body, &tr("Where keys are kept"), &tr("The Keychain is the safe choice. A private file (readable only by you) avoids Keychain prompts when ModelDive is rebuilt."), 30.0);
+                let chosen = if s.keys_in_keychain { 0 } else { 1 };
+                if let Some(i) = super::segmented(ui, ui.at(c, 0.0, 300.0, c.y, 30.0), &[mark("Keychain"), mark("Private file")], chosen) {
+                    s.keys_in_keychain = i == 0;
+                    self.message = Some((tr("Keys already saved stay where they were; enter them again to move them."), false));
+                }
+                let c = row(ui, &mut y, body, &tr("Assistant sees the screen"), &tr("Send a description of the current view along with your question."), 24.0);
+                ui.checkbox(ui.at(c, 0.0, 300.0, c.y, 24.0), &tr("include what is on screen"), &mut s.assistant_sees_view);
+                let c = row(ui, &mut y, body, &tr("Assistant uses tools"), &tr("Let the assistant open views and run the open model to answer."), 24.0);
+                ui.checkbox(ui.at(c, 0.0, 300.0, c.y, 24.0), &tr("allow tools"), &mut s.assistant_tools);
+                let c = row(ui, &mut y, body, &tr("Local API and MCP"), &tr("Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients)."), 30.0);
+                let on = s.api_enabled;
+                let bw = ui.button_width(&tr("Turn off")).max(ui.button_width(&tr("Turn on"))).max(90.0);
+                if ui.button(ui.at(c, 0.0, bw, c.y, 30.0), &if on { tr("Turn off") } else { tr("Turn on") }, if on { ButtonKind::Normal } else { ButtonKind::Primary }) {
+                    s.api_enabled = !on;
+                }
+                let port = format!("{} {}", tr("Port"), s.api_port);
+                let pw = ui.text_width(&port, 12.5, Font::Regular) + 16.0;
+                ui.label(ui.at(c, bw + 10.0, pw, c.y, 30.0), &port, 12.5, Font::Regular, t.ink2);
+                let copy = format!("{} · {}", tr("App token"), tr("Copy"));
+                let cw = ui.button_width(&copy).max(90.0);
+                if ui.button(ui.at(c, bw + pw + 14.0, cw, c.y, 30.0), &copy, ButtonKind::Ghost) {
+                    ui.state.clipboard_out = Some(s.api_token());
+                    self.message = Some((tr("Copied"), false));
+                }
+                let c = row(ui, &mut y, body, &tr("Settings folder"), "", 30.0);
+                let dir = settings::dir().display().to_string();
+                ui.label(ui.at(c, 0.0, c.w - 90.0, c.y, 30.0), &dir, 12.5, Font::Mono, t.ink2);
+                if ui.button(ui.at(c, c.w - 80.0, 80.0, c.y, 30.0), &tr("Show"), ButtonKind::Ghost) {
+                    let _ = std::fs::create_dir_all(&dir);
+                    modeldive_ui::sys::reveal(&dir);
+                }
+                let c = row(ui, &mut y, body, &tr("Start over"), &tr("Put every setting back to its default (keys are not touched)."), 30.0);
+                if ui.button(ui.at(c, 0.0, 160.0, c.y, 30.0), &tr("Reset settings"), ButtonKind::Normal) {
+                    *s = settings::Settings::default();
+                    self.message = Some((tr("Settings reset."), false));
+                }
+                ui.paragraph(Rect::new(body.x, y, body.w.min(700.0), 80.0), &tr("ModelDive sends nothing anywhere on its own. The assistant talks only to the provider you pick, and only when you ask it something."), 12.5, Font::Regular, t.muted);
+            }
+        }
+        if let Some((m, bad)) = &self.message {
+            ui.paragraph(Rect::new(body.x, body.bottom() - 40.0, body.w, 40.0), m, 12.5, Font::Regular, if *bad { t.critical } else { t.good });
+        }
+    }
+}
+
+impl Settings {
+    fn assistant(&mut self, ui: &mut Ui, body: Rect, s: &mut settings::Settings) {
+        let t = ui.theme.clone();
+        // Provider list on the left, details on the right.
+        let (list, detail) = ui.lead(body, 260.0);
+        let list = if ui.state.rtl { list.pad(16.0, 0.0, 0.0, 0.0) } else { list.pad(0.0, 0.0, 16.0, 0.0) };
+        let mut y = list.y;
+        let mut chosen = None;
+        for (i, p) in s.providers.iter().enumerate() {
+            let rr = Rect::new(list.x, y, list.w, 30.0);
+            let on = i == s.provider;
+            if on {
+                ui.canvas.fill_round_rect(rr, 6.0, t.series.with_alpha(0.16));
+            } else if ui.hover(rr) {
+                ui.canvas.fill_round_rect(rr, 6.0, t.wash);
+            }
+            ui.label(rr.pad(10.0, 0.0, 8.0, 0.0), &crate::lang::tr_dyn(&p.name), 13.0, if on { Font::Medium } else { Font::Regular }, t.ink);
+            if p.needs_key && !p.key(s).is_empty() {
+                ui.label_right(rr.pad(0.0, 0.0, 10.0, 0.0), &tr("key ✓"), 11.0, Font::Regular, t.good);
+            }
+            if ui.clicked(rr) {
+                chosen = Some(i);
+            }
+            y += 32.0;
+            if y > list.bottom() - 40.0 {
+                break;
+            }
+        }
+        if let Some(i) = chosen {
+            s.provider = i;
+            self.key_draft.clear();
+            self.model_list.clear();
+            self.message = None;
+        }
+        if ui.button(Rect::new(list.x, y + 6.0, list.w, 30.0), &tr("+ Add an endpoint"), ButtonKind::Normal) {
+            let n = s.providers.iter().filter(|p| p.name.starts_with("Custom")).count() + 1;
+            s.providers.push(Provider { name: format!("Custom {n}"), kind: ApiKind::OpenAi, base_url: "http://localhost:8000/v1".into(), model: String::new(), needs_key: false });
+            s.provider = s.providers.len() - 1;
+        }
+
+        let d = if ui.state.rtl { detail.pad(0.0, 0.0, 16.0, 0.0) } else { detail.pad(16.0, 0.0, 0.0, 0.0) };
+        let mut y = d.y;
+        let idx = s.provider;
+        let p = s.providers[idx].clone();
+        let field = |ui: &mut Ui, y: &mut f32, label: &str| -> Rect {
+            ui.label(ui.at(d, 0.0, 142.0, *y, 30.0), label, 13.0, Font::Medium, t.ink);
+            let r = ui.at(d, 150.0, (d.w - 150.0).min(440.0), *y, 30.0);
+            *y += 40.0;
+            r
+        };
+        let custom = p.name.starts_with("Custom");
+        let mut name = p.name.clone();
+        let rr = field(ui, &mut y, &tr("Name"));
+        if custom {
+            ui.text_field(id("prov-name"), rr, &mut name, &tr("a name"));
+        } else {
+            ui.label(rr, &name, 13.0, Font::Regular, t.ink2);
+        }
+        let rr = field(ui, &mut y, &tr("Speaks"));
+        let kinds = [mark("OpenAI-compatible"), "Anthropic", mark("The open model")];
+        let k = match p.kind {
+            ApiKind::OpenAi => 0,
+            ApiKind::Anthropic => 1,
+            ApiKind::Local => 2,
+        };
+        let mut kind = p.kind;
+        if let Some(i) = super::segmented(ui, ui.at(rr, 0.0, rr.w, rr.y, 30.0), &kinds, k) {
+            kind = [ApiKind::OpenAi, ApiKind::Anthropic, ApiKind::Local][i];
+        }
+        let mut base = p.base_url.clone();
+        let mut model = p.model.clone();
+        let mut needs_key = p.needs_key;
+        if kind != ApiKind::Local {
+            let rr = field(ui, &mut y, &tr("Address"));
+            ui.text_field(id("prov-url"), rr, &mut base, "https://…/v1");
+            let rr = field(ui, &mut y, &tr("Model"));
+            ui.text_field(id("prov-model"), ui.at(rr, 0.0, rr.w - 110.0, rr.y, 30.0), &mut model, &tr("model name"));
+            let fetching = self.models.as_mut().is_some_and(|j| j.running());
+            if ui.button_enabled(ui.at(rr, rr.w - 102.0, 102.0, rr.y, 30.0), &if fetching { tr("Asking…") } else { tr("List models") }, ButtonKind::Normal, !fetching) {
+                let prov = Provider { kind, base_url: base.clone(), ..p.clone() };
+                let key = p.key(s);
+                self.models = Some(Job::spawn(move |_| crate::assistant::list_models(&prov, &key)).named(&tr("Listing models")));
+            }
+            if let Some(job) = self.models.as_mut() {
+                match job.done() {
+                    Some(Ok(list)) => {
+                        self.model_list = list.clone();
+                        self.models = None;
+                        if self.model_list.is_empty() {
+                            self.message = Some((tr("The provider listed no models."), true));
+                        }
+                    }
+                    Some(Err(e)) => {
+                        self.message = Some((e.clone(), true));
+                        self.models = None;
+                    }
+                    None => {}
+                }
+            }
+            if !self.model_list.is_empty() {
+                let rr = field(ui, &mut y, &tr("Available"));
+                let current = self.model_list.iter().position(|m| *m == model).unwrap_or(0);
+                if let Some(i) = ui.dropdown(id("prov-models"), rr, &self.model_list, current) {
+                    model = self.model_list[i].clone();
+                } else if !self.model_list.contains(&model) && model.is_empty() {
+                    model = self.model_list[0].clone();
+                }
+            }
+            let rr = field(ui, &mut y, &tr("Needs a key"));
+            ui.checkbox(ui.at(rr, 0.0, 260.0, rr.y + 3.0, 24.0), &tr("this service needs an API key"), &mut needs_key);
+            if needs_key {
+                let rr = field(ui, &mut y, &tr("API key"));
+                let has = !p.key(s).is_empty();
+                let entered = ui.secret_field(id("prov-key"), ui.at(rr, 0.0, rr.w - 170.0, rr.y, 30.0), &mut self.key_draft, &if has { tr("saved — type to replace") } else { tr("paste your key") });
+                if (ui.button(ui.at(rr, rr.w - 162.0, 76.0, rr.y, 30.0), &tr("Save"), ButtonKind::Primary) || entered) && !self.key_draft.trim().is_empty() {
+                    let ok = p.set_key(s, self.key_draft.trim());
+                    self.key_draft.clear();
+                    self.message = Some((if ok { tr("Key saved.") } else { tr("Could not store the key.") }, !ok));
+                }
+                if has && ui.button(ui.at(rr, rr.w - 80.0, 80.0, rr.y, 30.0), &tr("Forget"), ButtonKind::Ghost) {
+                    p.set_key(s, "");
+                    self.message = Some((tr("Key removed."), false));
+                }
+            }
+            let rr = field(ui, &mut y, "");
+            let testing = self.test.as_mut().is_some_and(|j| j.running());
+            if ui.button_enabled(ui.at(rr, 0.0, 150.0, rr.y, 30.0), &if testing { tr("Testing…") } else { tr("Test connection") }, ButtonKind::Normal, !testing) {
+                let prov = Provider { kind, base_url: base.clone(), model: model.clone(), ..p.clone() };
+                let key = p.key(s);
+                self.test = Some(
+                    Job::spawn(move |_| {
+                        let list = crate::assistant::list_models(&prov, &key)?;
+                        Ok(if prov.model.is_empty() || list.contains(&prov.model) { trf("Connected. {} models available.", &[&list.len()]) } else { trf("Connected ({} models), but “{}” is not among them.", &[&list.len(), &prov.model]) })
+                    })
+                    .named(&tr("Testing the connection")),
+                );
+            }
+            if let Some(job) = self.test.as_mut() {
+                match job.done() {
+                    Some(Ok(m)) => {
+                        self.message = Some((m.clone(), false));
+                        self.test = None;
+                    }
+                    Some(Err(e)) => {
+                        self.message = Some((e.clone(), true));
+                        self.test = None;
+                    }
+                    None => {}
+                }
+            }
+            if custom && ui.button(ui.at(rr, 160.0, 100.0, rr.y, 30.0), &tr("Remove"), ButtonKind::Ghost) {
+                s.providers.remove(idx);
+                s.provider = 0;
+                return;
+            }
+        } else {
+            ui.paragraph(Rect::new(d.x, y, d.w.min(560.0), 80.0), &tr("The assistant runs on the model you have open, on this computer: private and free, but small models know less and cannot use the app's tools."), 12.5, Font::Regular, t.ink2);
+        }
+        let np = &mut s.providers[idx];
+        np.name = name;
+        np.kind = kind;
+        np.base_url = base;
+        np.model = model;
+        np.needs_key = needs_key;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// About
+
+pub struct About {
+    logo: Shape,
+    icon: Option<(Vec<u32>, usize)>,
+}
+
+impl Default for About {
+    fn default() -> Self {
+        About { logo: Shape::from_svg(include_str!("../../assets/afify_company.svg")), icon: None }
+    }
+}
+
+impl View for About {
+    fn name(&self) -> &'static str {
+        mark("About")
+    }
+    fn group(&self) -> &'static str {
+        mark("App")
+    }
+    fn hint(&self) -> &'static str {
+        mark("What ModelDive is, its version, and who makes it")
+    }
+    fn context(&self, _ctx: &Ctx) -> String {
+        format!("About page: ModelDive {} by Afify (software · hardware · media).", env!("CARGO_PKG_VERSION"))
+    }
+    fn actions(&self) -> Vec<super::ActionSpec> {
+        vec![super::ActionSpec::new("read", mark("About the app"), "The app's name, version and maker, as the About page shows them.").read_only().returns("data", crate::catalog::spec::t("object", "app, version, maker."))]
+    }
+    fn act(&mut self, _ctx: &mut Ctx, action: &str, _args: &Json) -> Option<String> {
+        match action {
+            "read" => Some("read".into()),
+            _ => None,
+        }
+    }
+    fn data(&self, _ctx: &Ctx) -> Json {
+        modeldive_core::obj! { "app" => "ModelDive", "version" => env!("CARGO_PKG_VERSION"), "maker" => "Afify" }
+    }
+
+    fn draw(&mut self, ui: &mut Ui, _ctx: &mut Ctx, r: Rect) {
+        let t = ui.theme.clone();
+        crate::components::header::ask_chip(ui, Rect::new(r.x, r.y, r.w, 28.0));
+        let w = r.w.min(620.0);
+        let x = r.x + (r.w - w) / 2.0;
+        let mut y = r.y + 30.0;
+        // The icon.
+        let size = 128.0;
+        let px = (size * ui.canvas.scale) as usize;
+        if self.icon.as_ref().map(|i| i.1) != Some(px) {
+            self.icon = Some((crate::icon::render(px).px, px));
+        }
+        if let Some((img, n)) = &self.icon {
+            ui.canvas.draw_image(img, *n, *n, Rect::new(x + (w - size) / 2.0, y, size, size), true);
+        }
+        y += size + 14.0;
+        ui.label_center(Rect::new(x, y, w, 34.0), "ModelDive", 28.0, Font::Bold, t.ink);
+        y += 38.0;
+        ui.label_center(Rect::new(x, y, w, 20.0), &trf("Version {}", &[&env!("CARGO_PKG_VERSION")]), 13.0, Font::Regular, t.muted);
+        y += 32.0;
+        let text = &tr("Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.");
+        let h = ui.paragraph_height(w, text, 13.5, Font::Regular);
+        ui.paragraph(Rect::new(x, y, w, h + 10.0), text, 13.5, Font::Regular, t.ink2);
+        y += h + 26.0;
+        ui.divider_h(x + w * 0.2, x + w * 0.8, y);
+        y += 26.0;
+        ui.label_center(Rect::new(x, y, w, 18.0), &trf("Made by Afify · {}", &[&2026]), 11.0, Font::Medium, t.muted);
+        y += 26.0;
+        // The company's mark, drawn from its vector logo in the ink colour.
+        let logo_h = 70.0;
+        let logo_w = logo_h * self.logo.aspect();
+        let ink = t.ink;
+        self.logo.draw(ui.canvas, Rect::new(x + (w - logo_w) / 2.0, y, logo_w, logo_h), ink);
+        y += logo_h + 24.0;
+        ui.label_center(Rect::new(x, y, w, 18.0), &tr("Built in Rust, with no third-party code: its own engine, file readers, chat templates and interface."), 11.5, Font::Regular, t.muted);
+        y += 22.0;
+        ui.label_center(Rect::new(x, y, w, 18.0), &tr("Open source · Apache License 2.0"), 11.5, Font::Regular, t.muted);
+    }
+}

@@ -1,0 +1,54 @@
+{
+ "input": [
+  3,
+  8,
+  8
+ ],
+ "layers": [
+  {
+   "type": "conv2d",
+   "in": 3,
+   "out": 4,
+   "k": 3,
+   "pad": 1
+  },
+  {
+   "type": "relu"
+  },
+  {
+   "type": "conv2d",
+   "in": 4,
+   "out": 4,
+   "k": 3,
+   "pad": 1,
+   "groups": 4
+  },
+  {
+   "type": "silu"
+  },
+  {
+   "type": "conv2d",
+   "in": 4,
+   "out": 6,
+   "k": 3,
+   "pad": 1,
+   "stride": 2,
+   "groups": 2
+  },
+  {
+   "type": "gelu_tanh"
+  },
+  {
+   "type": "maxpool",
+   "k": 2
+  },
+  {
+   "type": "flatten"
+  },
+  {
+   "type": "linear",
+   "in": 24,
+   "out": 3
+  }
+ ]
+}

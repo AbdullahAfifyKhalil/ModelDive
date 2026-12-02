@@ -1,0 +1,27 @@
+{
+ "input": [
+  3,
+  10
+ ],
+ "layers": [
+  {
+   "type": "conv1d",
+   "in": 3,
+   "out": 4,
+   "k": 3,
+   "pad": 1,
+   "stride": 2
+  },
+  {
+   "type": "tanh"
+  },
+  {
+   "type": "flatten"
+  },
+  {
+   "type": "linear",
+   "in": 20,
+   "out": 2
+  }
+ ]
+}

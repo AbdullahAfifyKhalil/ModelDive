@@ -1,0 +1,314 @@
+{
+  "version": "1.0",
+  "truncation": null,
+  "padding": null,
+  "added_tokens": [
+    {
+      "id": 0,
+      "content": "[PAD]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 1,
+      "content": "[UNK]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 2,
+      "content": "[CLS]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 3,
+      "content": "[SEP]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 4,
+      "content": "[MASK]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    }
+  ],
+  "normalizer": {
+    "type": "BertNormalizer",
+    "clean_text": true,
+    "handle_chinese_chars": true,
+    "strip_accents": null,
+    "lowercase": true
+  },
+  "pre_tokenizer": {
+    "type": "BertPreTokenizer"
+  },
+  "post_processor": {
+    "type": "TemplateProcessing",
+    "single": [
+      {
+        "SpecialToken": {
+          "id": "[CLS]",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      },
+      {
+        "SpecialToken": {
+          "id": "[SEP]",
+          "type_id": 0
+        }
+      }
+    ],
+    "pair": [
+      {
+        "SpecialToken": {
+          "id": "[CLS]",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      },
+      {
+        "SpecialToken": {
+          "id": "[SEP]",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "B",
+          "type_id": 1
+        }
+      },
+      {
+        "SpecialToken": {
+          "id": "[SEP]",
+          "type_id": 1
+        }
+      }
+    ],
+    "special_tokens": {
+      "[CLS]": {
+        "id": "[CLS]",
+        "ids": [
+          2
+        ],
+        "tokens": [
+          "[CLS]"
+        ]
+      },
+      "[SEP]": {
+        "id": "[SEP]",
+        "ids": [
+          3
+        ],
+        "tokens": [
+          "[SEP]"
+        ]
+      }
+    }
+  },
+  "decoder": null,
+  "model": {
+    "type": "WordPiece",
+    "unk_token": "[UNK]",
+    "continuing_subword_prefix": "##",
+    "max_input_chars_per_word": 100,
+    "vocab": {
+      "[PAD]": 0,
+      "[UNK]": 1,
+      "[CLS]": 2,
+      "[SEP]": 3,
+      "[MASK]": 4,
+      "!": 5,
+      ",": 6,
+      ".": 7,
+      "a": 8,
+      "b": 9,
+      "c": 10,
+      "d": 11,
+      "e": 12,
+      "f": 13,
+      "g": 14,
+      "h": 15,
+      "i": 16,
+      "j": 17,
+      "k": 18,
+      "l": 19,
+      "m": 20,
+      "n": 21,
+      "o": 22,
+      "p": 23,
+      "q": 24,
+      "r": 25,
+      "s": 26,
+      "t": 27,
+      "u": 28,
+      "v": 29,
+      "w": 30,
+      "x": 31,
+      "y": 32,
+      "z": 33,
+      "##a": 34,
+      "##c": 35,
+      "##h": 36,
+      "##i": 37,
+      "##n": 38,
+      "##e": 39,
+      "##s": 40,
+      "##u": 41,
+      "##m": 42,
+      "##r": 43,
+      "##k": 44,
+      "##o": 45,
+      "##g": 46,
+      "##w": 47,
+      "##x": 48,
+      "##t": 49,
+      "##b": 50,
+      "##f": 51,
+      "##v": 52,
+      "##p": 53,
+      "##l": 54,
+      "##d": 55,
+      "##z": 56,
+      "##y": 57,
+      "##j": 58,
+      "th": 59,
+      "the": 60,
+      "##at": 61,
+      "##ar": 62,
+      "##in": 63,
+      "##ve": 64,
+      "do": 65,
+      "is": 66,
+      "mo": 67,
+      "par": 68,
+      "##an": 69,
+      "##is": 70,
+      "dog": 71,
+      "##ac": 72,
+      "##xt": 73,
+      "##ine": 74,
+      "ca": 75,
+      "re": 76,
+      "##um": 77,
+      "br": 78,
+      "cat": 79,
+      "fr": 80,
+      "fo": 81,
+      "gr": 82,
+      "in": 83,
+      "it": 84,
+      "jum": 85,
+      "la": 86,
+      "le": 87,
+      "lo": 88,
+      "mat": 89,
+      "mac": 90,
+      "on": 91,
+      "of": 92,
+      "ove": 93,
+      "qu": 94,
+      "ran": 95,
+      "sat": 96,
+      "te": 97,
+      "##al": 98,
+      "##ad": 99,
+      "##ce": 100,
+      "##ck": 101,
+      "##hine": 102,
+      "##ie": 103,
+      "##it": 104,
+      "##ick": 105,
+      "##nin": 106,
+      "##el": 107,
+      "##eat": 108,
+      "##ow": 109,
+      "##vie": 110,
+      "##ps": 111,
+      "##pit": 112,
+      "##del": 113,
+      "##zy": 114,
+      "this": 115,
+      "##arnin": 116,
+      "movie": 117,
+      "model": 118,
+      "park": 119,
+      "paris": 120,
+      "##ance": 121,
+      "capit": 122,
+      "read": 123,
+      "brow": 124,
+      "france": 125,
+      "fox": 126,
+      "great": 127,
+      "jumps": 128,
+      "lazy": 129,
+      "learnin": 130,
+      "love": 131,
+      "machine": 132,
+      "over": 133,
+      "quick": 134,
+      "text": 135,
+      "models": 136,
+      "capital": 137,
+      "brown": 138,
+      "learning": 139,
+      "an": 140,
+      "ext": 141,
+      "line": 142,
+      "ne": 143,
+      "sp": 144,
+      "ta": 145,
+      "##es": 146,
+      "##ra": 147,
+      "##bs": 148,
+      "##aces": 149,
+      "and": 150,
+      "extra": 151,
+      "lines": 152,
+      "new": 153,
+      "spaces": 154,
+      "tabs": 155,
+      "na": 156,
+      "##ive": 157,
+      "##fe": 158,
+      "cafe": 159,
+      "naive": 160,
+      "de": 161,
+      "vu": 162,
+      "##sum": 163,
+      "##ja": 164,
+      "resum": 165,
+      "deja": 166,
+      "resume": 167
+    }
+  }
+}

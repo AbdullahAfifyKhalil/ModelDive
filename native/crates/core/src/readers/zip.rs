@@ -1,0 +1,169 @@
+//! Zip archives (PyTorch checkpoints and NumPy .npz files are both zips).
+
+use crate::blob::{Blob, Cursor};
+use crate::{bail, Result};
+
+#[derive(Debug, Clone)]
+pub struct Entry {
+    pub name: String,
+    /// 0 = stored, 8 = deflated.
+    pub method: u16,
+    pub compressed: u64,
+    pub size: u64,
+    header_offset: u64,
+}
+
+pub struct Zip {
+    pub entries: Vec<Entry>,
+}
+
+const END: u32 = 0x0605_4b50;
+const END64_LOCATOR: u32 = 0x0706_4b50;
+const END64: u32 = 0x0606_4b50;
+const CENTRAL: u32 = 0x0201_4b50;
+const LOCAL: u32 = 0x0403_4b50;
+
+pub fn is_zip(blob: &Blob) -> bool {
+    blob.len() >= 22 && blob.read(0, 4).map(|m| u32::from_le_bytes(m.try_into().unwrap()) == LOCAL).unwrap_or(false)
+}
+
+impl Zip {
+    pub fn open(blob: &Blob) -> Result<Zip> {
+        let name = blob.name();
+        // The end record sits in the last 64 KB + 22 bytes (it may be followed by a comment).
+        let tail_len = blob.len().min(65_557) as usize;
+        let tail_start = blob.len() - tail_len as u64;
+        let tail = blob.read(tail_start, tail_len)?;
+        let Some(at) = (0..tail.len().saturating_sub(21))
+            .rev()
+            .find(|&i| u32::from_le_bytes(tail[i..i + 4].try_into().unwrap()) == END)
+        else {
+            bail!("{name} is not a valid zip archive");
+        };
+        let mut c = Cursor::new(&tail[at + 4..]);
+        c.take(6)?;
+        let mut count = c.u16()? as u64;
+        let mut dir_size = c.u32()? as u64;
+        let mut dir_offset = c.u32()? as u64;
+        // Archives over 4 GB keep the real values in a ZIP64 record just before.
+        if at >= 20 && u32::from_le_bytes(tail[at - 20..at - 16].try_into().unwrap()) == END64_LOCATOR {
+            let mut l = Cursor::new(&tail[at - 16..at]);
+            l.take(4)?;
+            let record = l.u64()?;
+            let raw = blob.read(record, 56)?;
+            let mut r = Cursor::new(&raw);
+            if r.u32()? != END64 {
+                bail!("{name} has a damaged ZIP64 directory");
+            }
+            r.take(20)?;
+            r.u64()?;
+            count = r.u64()?;
+            dir_size = r.u64()?;
+            dir_offset = r.u64()?;
+        }
+        if dir_offset + dir_size > blob.len() || dir_size > 1 << 31 {
+            bail!("{name} has a damaged zip directory");
+        }
+        let dir = blob.read(dir_offset, dir_size as usize)?;
+        let mut c = Cursor::new(&dir);
+        let mut entries = Vec::with_capacity(count.min(1 << 20) as usize);
+        for _ in 0..count {
+            if c.u32()? != CENTRAL {
+                bail!("{name} has a damaged zip directory");
+            }
+            c.take(6)?;
+            let method = c.u16()?;
+            c.take(8)?;
+            let mut compressed = c.u32()? as u64;
+            let mut size = c.u32()? as u64;
+            let name_len = c.u16()? as usize;
+            let extra_len = c.u16()? as usize;
+            let comment_len = c.u16()? as usize;
+            c.take(8)?;
+            let mut header_offset = c.u32()? as u64;
+            let entry_name = String::from_utf8_lossy(c.take(name_len)?).into_owned();
+            let extra = c.take(extra_len)?;
+            c.take(comment_len)?;
+            // ZIP64 extra field: 64-bit values for whichever fields were saturated.
+            let mut e = Cursor::new(extra);
+            while e.remaining() >= 4 {
+                let id = e.u16()?;
+                let len = e.u16()? as usize;
+                let body = e.take(len.min(e.remaining()))?;
+                if id == 1 {
+                    let mut b = Cursor::new(body);
+                    if size == u32::MAX as u64 {
+                        size = b.u64()?;
+                    }
+                    if compressed == u32::MAX as u64 {
+                        compressed = b.u64()?;
+                    }
+                    if header_offset == u32::MAX as u64 {
+                        header_offset = b.u64()?;
+                    }
+                }
+            }
+            entries.push(Entry { name: entry_name, method, compressed, size, header_offset });
+        }
+        Ok(Zip { entries })
+    }
+
+    pub fn find(&self, name: &str) -> Option<&Entry> {
+        self.entries.iter().find(|e| e.name == name)
+    }
+}
+
+impl Entry {
+    /// Where the entry's local header begins in the archive.
+    pub fn header_offset(&self) -> u64 {
+        self.header_offset
+    }
+
+    /// Where the entry's bytes begin in the archive.
+    pub fn data_offset(&self, blob: &Blob) -> Result<u64> {
+        let header = blob.read(self.header_offset, 30)?;
+        let mut c = Cursor::new(&header);
+        if c.u32()? != LOCAL {
+            bail!("Corrupt zip entry {} in {}", self.name, blob.name());
+        }
+        c.take(22)?;
+        let name_len = c.u16()? as u64;
+        let extra_len = c.u16()? as u64;
+        Ok(self.header_offset + 30 + name_len + extra_len)
+    }
+
+    /// The whole entry, decompressed.
+    pub fn read_all(&self, blob: &Blob) -> Result<Vec<u8>> {
+        if self.size > 2 << 30 {
+            bail!("{} in {} is too large to decompress in memory", self.name, blob.name());
+        }
+        let start = self.data_offset(blob)?;
+        let raw = blob.read(start, self.compressed as usize)?;
+        match self.method {
+            0 => Ok(raw),
+            8 => super::inflate::inflate(&raw, self.size as usize),
+            other => bail!("{} in {} uses zip compression method {other}, which is not supported", self.name, blob.name()),
+        }
+    }
+}
+
+/// The CRC-32 used by zip, gzip and xz (reflected, polynomial 0xEDB88320).
+pub fn crc32(data: &[u8]) -> u32 {
+    static T: std::sync::OnceLock<[u32; 256]> = std::sync::OnceLock::new();
+    let t = T.get_or_init(|| {
+        let mut t = [0u32; 256];
+        for (i, e) in t.iter_mut().enumerate() {
+            let mut c = i as u32;
+            for _ in 0..8 {
+                c = if c & 1 != 0 { 0xedb8_8320 ^ (c >> 1) } else { c >> 1 };
+            }
+            *e = c;
+        }
+        t
+    });
+    let mut c = 0xffff_ffffu32;
+    for &b in data {
+        c = t[((c ^ b as u32) & 0xff) as usize] ^ (c >> 8);
+    }
+    !c
+}

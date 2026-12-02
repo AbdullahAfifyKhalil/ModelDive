@@ -1,0 +1,111 @@
+{
+"model_types": {
+"llama": "architecture.llama",
+"mistral": "architecture.mistral",
+"mixtral": "architecture.mixtral",
+"gemma": "architecture.gemma",
+"gemma2": "architecture.gemma",
+"gemma3": "architecture.gemma",
+"gemma3_text": "architecture.gemma",
+"qwen2": "architecture.qwen2",
+"qwen3": "architecture.qwen2",
+"phi": "architecture.phi3",
+"phi3": "architecture.phi3",
+"gpt2": "architecture.gpt2",
+"bert": "architecture.bert",
+"roberta": "architecture.roberta",
+"xlm-roberta": "architecture.roberta",
+"distilbert": "architecture.distilbert",
+"deberta": "architecture.deberta",
+"deberta-v2": "architecture.deberta",
+"modernbert": "architecture.modernbert",
+"t5": "architecture.t5",
+"mt5": "architecture.t5",
+"umt5": "architecture.t5",
+"bart": "architecture.bart",
+"mbart": "architecture.bart",
+"vit": "architecture.vit",
+"deit": "architecture.vit",
+"dinov2": "architecture.dinov2",
+"clip": "architecture.clip",
+"siglip": "architecture.siglip",
+"llava": "architecture.llava",
+"llava_next": "architecture.llava",
+"whisper": "architecture.whisper",
+"wav2vec2": "architecture.wav2vec2",
+"hubert": "architecture.wav2vec2",
+"resnet": "architecture.resnet",
+"convnext": "architecture.convnext",
+"convnextv2": "architecture.convnext",
+"swin": "architecture.swin",
+"swinv2": "architecture.swin",
+"mamba": "architecture.mamba"
+},
+"typical": {
+"architecture.llama": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.mistral": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.mixtral": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.gemma": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.qwen2": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.phi3": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.gpt2": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.modernbert": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.vit": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.dinov2": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.whisper": [
+"technique.pre_norm",
+"technique.residual",
+"technique.sinusoidal_positions"
+],
+"architecture.bert": [
+"technique.residual"
+],
+"architecture.roberta": [
+"technique.residual"
+],
+"architecture.distilbert": [
+"technique.residual"
+],
+"architecture.t5": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.resnet": [
+"technique.residual"
+],
+"architecture.stable_diffusion": [
+"technique.groupnorm",
+"technique.residual"
+]
+}
+}

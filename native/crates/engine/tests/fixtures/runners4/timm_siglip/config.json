@@ -1,0 +1,36 @@
+{
+ "architecture": "vit_base_patch16_siglip_224",
+ "num_classes": 0,
+ "global_pool": "map",
+ "model_args": {
+  "num_heads": 4,
+  "global_pool": "map"
+ },
+ "pretrained_cfg": {
+  "architecture": "vit_base_patch16_siglip_224",
+  "custom_load": false,
+  "input_size": [
+   3,
+   32,
+   32
+  ],
+  "fixed_input_size": true,
+  "interpolation": "bicubic",
+  "crop_pct": 0.9,
+  "crop_mode": "center",
+  "mean": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "std": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "num_classes": 0,
+  "pool_size": null,
+  "first_conv": "patch_embed.proj",
+  "classifier": "head"
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "architecture": "vit_tiny_patch16_224",
+ "num_classes": 5,
+ "num_features": 32,
+ "global_pool": "token",
+ "model_args": {
+  "num_heads": 4
+ },
+ "pretrained_cfg": {
+  "architecture": "vit_tiny_patch16_224",
+  "custom_load": true,
+  "input_size": [
+   3,
+   32,
+   32
+  ],
+  "fixed_input_size": true,
+  "interpolation": "bicubic",
+  "crop_pct": 0.8,
+  "crop_mode": "center",
+  "mean": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "std": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "num_classes": 1000,
+  "pool_size": null,
+  "first_conv": "patch_embed.proj",
+  "classifier": "head"
+ },
+ "label_names": [
+  "cat",
+  "dog",
+  "bird",
+  "fish",
+  "frog"
+ ]
+}

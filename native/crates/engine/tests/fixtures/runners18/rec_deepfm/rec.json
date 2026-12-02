@@ -1,0 +1,32 @@
+{
+ "arch": "deepfm",
+ "first_item": 1,
+ "data": "data.json",
+ "fields": [
+  {
+   "name": "user",
+   "size": 13
+  },
+  {
+   "name": "item",
+   "size": 31
+  },
+  {
+   "name": "gender",
+   "size": 2
+  },
+  {
+   "name": "age",
+   "size": 7
+  },
+  {
+   "name": "occupation",
+   "size": 3
+  },
+  {
+   "name": "genre",
+   "size": 5,
+   "bag": "mean"
+  }
+ ]
+}

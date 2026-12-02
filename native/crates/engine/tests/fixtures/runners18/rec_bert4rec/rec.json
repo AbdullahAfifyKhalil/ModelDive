@@ -1,0 +1,7 @@
+{
+ "arch": "bert4rec",
+ "first_item": 1,
+ "data": "data.json",
+ "heads": 2,
+ "max_len": 6
+}

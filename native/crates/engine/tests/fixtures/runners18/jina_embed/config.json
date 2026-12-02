@@ -1,0 +1,18 @@
+{
+ "model_type": "bert",
+ "vocab_size": 168,
+ "hidden_size": 16,
+ "num_attention_heads": 4,
+ "num_hidden_layers": 2,
+ "intermediate_size": 24,
+ "layer_norm_eps": 1e-12,
+ "position_embedding_type": "alibi",
+ "feed_forward_type": "geglu",
+ "hidden_act": "gelu",
+ "type_vocab_size": 2,
+ "max_position_embeddings": 8192,
+ "architectures": [
+  "JinaBertForMaskedLM"
+ ],
+ "emb_pooler": "mean"
+}

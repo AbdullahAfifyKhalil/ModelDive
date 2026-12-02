@@ -1,0 +1,22 @@
+{
+  "backend": "tokenizers",
+  "bos_token": "<s>",
+  "cls_token": "<s>",
+  "eos_token": "</s>",
+  "extra_special_tokens": [
+    "<pad>",
+    "<s>",
+    "</s>"
+  ],
+  "is_local": true,
+  "legacy_behaviour": false,
+  "local_files_only": false,
+  "mask_token": "<mask>",
+  "model_max_length": 1000000000000000019884624838656,
+  "pad_token": "<pad>",
+  "sep_token": "</s>",
+  "src_lang": "eng_Latn",
+  "tgt_lang": "arb_Arab",
+  "tokenizer_class": "NllbTokenizer",
+  "unk_token": "<unk>"
+}

@@ -5,6 +5,7 @@
 
 pub mod bio;
 pub mod bio_bin;
+pub mod bio_db;
 pub mod bio_h5ad;
 pub mod bio_index;
 pub mod bio_mzml;

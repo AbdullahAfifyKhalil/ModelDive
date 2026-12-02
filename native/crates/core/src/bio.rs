@@ -732,6 +732,19 @@ pub struct Structure {
     pub ss: Vec<(String, i32, i32, char)>,
 }
 
+/// Backbone atoms (N, CA, C, O) and B-factor / pLDDT for one residue.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BackboneRes {
+    pub chain: String,
+    pub res_seq: i32,
+    pub res_name: String,
+    pub n: Option<[f64; 3]>,
+    pub ca: [f64; 3],
+    pub c: Option<[f64; 3]>,
+    pub o: Option<[f64; 3]>,
+    pub plddt: f64,
+}
+
 /// PDB (fixed columns; first model only).
 pub fn read_pdb(data: &[u8]) -> Result<Structure, String> {
     let t = text(data)?;
@@ -838,8 +851,65 @@ pub fn read_mmcif(data: &[u8]) -> Result<Structure, String> {
             }
             continue;
         }
+        if lines[i].trim() == "loop_" && lines.get(i + 1).is_some_and(|l| l.trim_start().starts_with("_struct_conf.")) {
+            let mut cols = Vec::new();
+            i += 1;
+            while i < lines.len() && lines[i].trim_start().starts_with("_struct_conf.") {
+                cols.push(lines[i].trim().trim_start_matches("_struct_conf.").to_string());
+                i += 1;
+            }
+            let ix = |k: &str| cols.iter().position(|c| c == k);
+            while i < lines.len() {
+                let l = lines[i].trim();
+                if l.is_empty() || l.starts_with('#') || l.starts_with('_') || l == "loop_" {
+                    break;
+                }
+                let tok = cif_tokens(l);
+                i += 1;
+                if tok.len() < cols.len() {
+                    continue;
+                }
+                let g = |k: &str| ix(k).map(|j| tok[j].as_str()).unwrap_or("");
+                let pick = |a: &str, b: &str| if g(a).is_empty() || g(a) == "?" || g(a) == "." { g(b) } else { g(a) };
+                let kind = g("conf_type_id");
+                if kind.starts_with("HELX") {
+                    let ch = pick("beg_auth_asym_id", "beg_label_asym_id").to_string();
+                    if let (Ok(a), Ok(b)) = (pick("beg_auth_seq_id", "beg_label_seq_id").parse::<i32>(), pick("end_auth_seq_id", "end_label_seq_id").parse::<i32>()) {
+                        s.ss.push((ch, a, b, 'H'));
+                    }
+                }
+            }
+            continue;
+        }
+        if lines[i].trim() == "loop_" && lines.get(i + 1).is_some_and(|l| l.trim_start().starts_with("_struct_sheet_range.")) {
+            let mut cols = Vec::new();
+            i += 1;
+            while i < lines.len() && lines[i].trim_start().starts_with("_struct_sheet_range.") {
+                cols.push(lines[i].trim().trim_start_matches("_struct_sheet_range.").to_string());
+                i += 1;
+            }
+            let ix = |k: &str| cols.iter().position(|c| c == k);
+            while i < lines.len() {
+                let l = lines[i].trim();
+                if l.is_empty() || l.starts_with('#') || l.starts_with('_') || l == "loop_" {
+                    break;
+                }
+                let tok = cif_tokens(l);
+                i += 1;
+                if tok.len() < cols.len() {
+                    continue;
+                }
+                let g = |k: &str| ix(k).map(|j| tok[j].as_str()).unwrap_or("");
+                let pick = |a: &str, b: &str| if g(a).is_empty() || g(a) == "?" || g(a) == "." { g(b) } else { g(a) };
+                let ch = pick("beg_auth_asym_id", "beg_label_asym_id").to_string();
+                if let (Ok(a), Ok(b)) = (pick("beg_auth_seq_id", "beg_label_seq_id").parse::<i32>(), pick("end_auth_seq_id", "end_label_seq_id").parse::<i32>()) {
+                    s.ss.push((ch, a, b, 'E'));
+                }
+            }
+            continue;
+        }
         if let Some(r) = lines[i].strip_prefix("_struct.title") {
-            s.title = r.trim().trim_matches('\'').into();
+            s.title = r.trim().trim_matches('\'').trim_matches('"').into();
         }
         i += 1;
     }
@@ -880,6 +950,64 @@ impl Structure {
     /// C-alpha trace: (chain, residue number, residue name, xyz).
     pub fn ca(&self) -> Vec<(&str, i32, &str, [f64; 3])> {
         self.atoms.iter().filter(|a| a.name == "CA" && !a.hetero).map(|a| (a.chain.as_str(), a.res_seq, a.res_name.as_str(), a.xyz)).collect()
+    }
+    /// Per-residue B-factor / AlphaFold pLDDT on each C-alpha atom (same order as [`Self::ca`]).
+    pub fn ca_plddt(&self) -> Vec<f64> {
+        self.atoms.iter().filter(|a| a.name == "CA" && !a.hetero).map(|a| a.b).collect()
+    }
+    /// Heuristic check: true when the title names AlphaFold or C-alpha B-factors look like 0–100 pLDDT scores.
+    pub fn looks_like_alphafold(&self) -> bool {
+        if self.title.to_ascii_lowercase().contains("alphafold") {
+            return true;
+        }
+        let p = self.ca_plddt();
+        if p.len() < 10 {
+            return false;
+        }
+        let all_in_range = p.iter().all(|&v| (0.0..=100.0).contains(&v));
+        let high_share = p.iter().filter(|&&v| v >= 50.0).count() * 2 >= p.len();
+        let min_v = p.iter().copied().fold(f64::INFINITY, f64::min);
+        let max_v = p.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        all_in_range && high_share && (max_v - min_v > 1.0 || max_v >= 70.0)
+    }
+    /// Ordered backbone residues (N, CA, C, O + B-factor/pLDDT) along the C-alpha trace.
+    pub fn backbone(&self) -> Vec<BackboneRes> {
+        use std::collections::HashMap;
+        let mut out = Vec::new();
+        let mut idx: HashMap<(&str, i32), usize> = HashMap::new();
+        for a in &self.atoms {
+            if a.hetero {
+                continue;
+            }
+            if a.name == "CA" {
+                let k = out.len();
+                idx.insert((a.chain.as_str(), a.res_seq), k);
+                out.push(BackboneRes {
+                    chain: a.chain.clone(),
+                    res_seq: a.res_seq,
+                    res_name: a.res_name.clone(),
+                    n: None,
+                    ca: a.xyz,
+                    c: None,
+                    o: None,
+                    plddt: a.b,
+                });
+            }
+        }
+        for a in &self.atoms {
+            if a.hetero {
+                continue;
+            }
+            if let Some(&k) = idx.get(&(a.chain.as_str(), a.res_seq)) {
+                match a.name.as_str() {
+                    "N" => out[k].n = Some(a.xyz),
+                    "C" => out[k].c = Some(a.xyz),
+                    "O" => out[k].o = Some(a.xyz),
+                    _ => {}
+                }
+            }
+        }
+        out
     }
     /// One-letter sequence of the C-alpha trace.
     pub fn sequence(&self) -> String {

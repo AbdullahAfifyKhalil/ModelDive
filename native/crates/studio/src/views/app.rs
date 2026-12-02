@@ -436,7 +436,7 @@ impl View for About {
         mark("What ModelDive is, its version, and who makes it")
     }
     fn context(&self, _ctx: &Ctx) -> String {
-        format!("About page: ModelDive {} by Afify (software · hardware · media).", env!("CARGO_PKG_VERSION"))
+        format!("About page: ModelDive {} by Afify Enterprises (software · hardware · media).", env!("CARGO_PKG_VERSION"))
     }
     fn actions(&self) -> Vec<super::ActionSpec> {
         vec![super::ActionSpec::new("read", mark("About the app"), "The app's name, version and maker, as the About page shows them.").read_only().returns("data", crate::catalog::spec::t("object", "app, version, maker."))]
@@ -448,7 +448,7 @@ impl View for About {
         }
     }
     fn data(&self, _ctx: &Ctx) -> Json {
-        modeldive_core::obj! { "app" => "ModelDive", "version" => env!("CARGO_PKG_VERSION"), "maker" => "Afify" }
+        modeldive_core::obj! { "app" => "ModelDive", "version" => env!("CARGO_PKG_VERSION"), "maker" => "Afify Enterprises" }
     }
 
     fn draw(&mut self, ui: &mut Ui, _ctx: &mut Ctx, r: Rect) {
@@ -477,7 +477,7 @@ impl View for About {
         y += h + 26.0;
         ui.divider_h(x + w * 0.2, x + w * 0.8, y);
         y += 26.0;
-        ui.label_center(Rect::new(x, y, w, 18.0), &trf("Made by Afify · {}", &[&2026]), 11.0, Font::Medium, t.muted);
+        ui.label_center(Rect::new(x, y, w, 18.0), &trf("Made by Afify Enterprises · {}", &[&2026]), 11.0, Font::Medium, t.muted);
         y += 26.0;
         // The company's mark, drawn from its vector logo in the ink colour.
         let logo_h = 70.0;
@@ -487,6 +487,6 @@ impl View for About {
         y += logo_h + 24.0;
         ui.label_center(Rect::new(x, y, w, 18.0), &tr("Built in Rust, with no third-party code: its own engine, file readers, chat templates and interface."), 11.5, Font::Regular, t.muted);
         y += 22.0;
-        ui.label_center(Rect::new(x, y, w, 18.0), &tr("Open source · Apache License 2.0"), 11.5, Font::Regular, t.muted);
+        ui.label_center(Rect::new(x, y, w, 18.0), &tr("Open source · MIT License"), 11.5, Font::Regular, t.muted);
     }
 }

@@ -3,9 +3,4 @@
 # https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository
 
 github: AbdullahAfifyKhalil
-# Optional additional funding platforms (uncomment if enabled):
-# open_collective:
-# ko_fi:
-# buy_me_a_coffee:
-# patreon:
-# custom: ['https://...']
+custom: ['https://afify.co']

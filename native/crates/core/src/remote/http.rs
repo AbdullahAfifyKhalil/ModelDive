@@ -211,7 +211,7 @@ fn once(get: &Get) -> Result<Response, RemoteError> {
     config.push_str(&format!("url = {}\n", quote(&get.url)));
     config.push_str(&format!("output = {}\n", quote(&body_path.display().to_string())));
     config.push_str(&format!("dump-header = {}\n", quote(&head_path.display().to_string())));
-    config.push_str("header = \"User-Agent: ModelDive\"\n");
+    config.push_str("header = \"User-Agent: ModelDive/0.1 (https://github.com/AbdullahAfifyKhalil/ModelDive)\"\n");
     config.push_str("write-out = \"%{url_effective}\"\n");
     if get.accept_json {
         config.push_str("header = \"Accept: application/json\"\n");

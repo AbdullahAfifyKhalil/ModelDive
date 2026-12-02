@@ -214,7 +214,7 @@ Look inside	Зазирнути всередину
 Look inside a model	Зазирніть усередину моделі
 Looking up…	Пошук…
 MATH	МАТЕМАТИКА
-Made by Afify · {}	Зроблено в Afify · {}
+Made by Afify Enterprises · {}	Зроблено в Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	Словник перетворюється на галактику
 Mean	Середнє
 Mean size	Середня величина
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	Відкрийте модель, щоб побачити, що їй потрібно.
 Open a model…	Відкрити модель…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Відкрийте будь-яку ШІ-модель і зазирніть усередину: її файли, архітектура й ваги, токенізатор та ембединги, а також те, що відбувається всередині під час роботи, — увага, логіт-лінза, атрибуція, експерти, патчинг, стиринг і живий перегляд кожного кроку. Один нативний застосунок із власним рушієм, який читає моделі на місці, не завантажуючи їх цілком у пам’ять.
-Open source · Apache License 2.0	Відкритий код · Ліцензія Apache 2.0
+Open source · MIT License	Відкритий код · Ліцензія MIT
 OpenAI-compatible	Сумісний з OpenAI
 Opening	Відкриття
 Open…	Відкрити…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	Не вдалося прочитати зобра
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	Непідтримуваний формат зображення (використовуйте PNG, JPEG, GIF, BMP або WebP).
 The picture is too large (limit 5 MB).	Зображення завелике (ліміт 5 МБ).
 CRAM v3.1 decoded with embedded slice reference	CRAM v3.1 декодовано з вбудованим референсом слайсу
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · сер. pLDDT {} · {} IDR
+Analysing pLDDT confidence and PAE domains	Аналіз впевненості pLDDT та доменів PAE
+CELLULAR CONTEXT	КЛІТИННИЙ КОНТЕКСТ
+Cancer lines	Ракові лінії
+Cell	Клітина
+Cell Lines	Клітинні лінії
+Cell Response − Mean =	Відповідь клітини − Середнє =
+Chain	Ланцюг
+Chemical	Хімічне
+Clinical	Клінічне
+Clinical TME	Клінічне TME
+Compare PDB	Порівняти PDB
+Contact map	Карта контактів
+Cytokines	Цитокіни
+Decoder: Stage 1 only	Декодер: лише Етап 1
+Decoder: {}	Декодер: {}
+Diff. Expression	Диф. експресія
+Domains	Домени
+Drug, cytokine or gene	Препарат, цитокін або ген
+Enter a 4-character PDB ID (for example 1TUP)	Введіть 4-символьний PDB ID (наприклад, 1TUP)
+Enter a UniProt accession (for example P04637)	Введіть ідентифікатор UniProt (наприклад, P04637)
+Enter a gene, protein name or UniProt ID	Введіть ген, назву білка або UniProt ID
+Fetch from DeepMind AlphaFold DB	Завантажити з DeepMind AlphaFold DB
+Fetch or compare RCSB PDB structure	Завантажити або порівняти структуру RCSB PDB
+Fetching AlphaFold DB structure {}	Завантаження структури AlphaFold DB {}
+Fetching InterPro domains	Завантаження доменів InterPro
+Fetching RCSB PDB structure {}	Завантаження структури RCSB PDB {}
+Genetic	Генетичне
+Human primary	Первинні клітини людини
+Loading…	Завантаження…
+Obs. vs. Pred.	Спост. vs. Прогн.
+PAE domains: {} (mean {} Å)	Домени PAE: {} (сер. {} Å)
+PAE matrix	Матриця PAE
+PERTURBATION TYPE	ТИП ЗБУРЕННЯ
+Patient tumors	Пухлини пацієнтів
+Perturbation Effects	Ефекти збурення
+Predict	Прогнозувати
+Primary Cells	Первинні клітини
+RCSB PDB	RCSB PDB
+Residual Response	Залишкова відповідь
+Run CellGemma single-cell perturbation live	Запустити одноклітинне збурення CellGemma наживо
+Search UniProtKB	Пошук у UniProtKB
+Searching UniProtKB for {}	Пошук {} у UniProtKB
+UniProt ID, gene or PDB ID	UniProt ID, ген або PDB ID
+UniProt search	Пошук UniProt
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT сер. {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	оберіть клітинний контекст і збурення · Прогнозувати транслює залишкові зсуви CellGemma наживо
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

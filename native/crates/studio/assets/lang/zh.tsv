@@ -214,7 +214,7 @@ Look inside	深入内部
 Look inside a model	看看模型内部
 Looking up…	正在查询…
 MATH	数学
-Made by Afify · {}	由 Afify 出品 · {}
+Made by Afify Enterprises · {}	由 Afify Enterprises 出品 · {}
 Mapping the vocabulary into a galaxy	正在把词表绘制成星系
 Mean	均值
 Mean size	平均大小
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	打开一个模型，查看它的需求。
 Open a model…	打开模型…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	打开任意 AI 模型，一探究竟：它的文件、架构和权重，分词器和嵌入，以及运行时内部发生的一切——注意力、logit lens、归因、专家、修补、引导，以及每一步的实时视图。一款自带引擎的原生应用，原地读取模型，无需全部载入内存。
-Open source · Apache License 2.0	开源 · Apache License 2.0
+Open source · MIT License	开源 · MIT License
 OpenAI-compatible	兼容 OpenAI
 Opening	正在打开
 Open…	打开…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	无法读取图片:{}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	不支持的图片格式(请使用 PNG、JPEG、GIF、BMP 或 WebP)。
 The picture is too large (limit 5 MB).	图片过大(上限 5 MB)。
 CRAM v3.1 decoded with embedded slice reference	已使用嵌入式切片参考序列解码 CRAM v3.1
+AlphaFold DB	AlphaFold 数据库
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · 平均 pLDDT {} · {} 个 IDR
+Analysing pLDDT confidence and PAE domains	正在分析 pLDDT 置信度与 PAE 结构域
+CELLULAR CONTEXT	细胞环境
+Cancer lines	癌细胞系
+Cell	细胞
+Cell Lines	细胞系
+Cell Response − Mean =	细胞响应 − 均值 =
+Chain	肽链
+Chemical	化学小分子
+Clinical	临床治疗
+Clinical TME	临床肿瘤微环境
+Compare PDB	对比 PDB
+Contact map	接触图
+Cytokines	细胞因子
+Decoder: Stage 1 only	解码器：仅阶段 1
+Decoder: {}	解码器：{}
+Diff. Expression	差异表达
+Domains	结构域
+Drug, cytokine or gene	药物、细胞因子或基因
+Enter a 4-character PDB ID (for example 1TUP)	请输入 4 位 PDB 编号（例如 1TUP）
+Enter a UniProt accession (for example P04637)	请输入 UniProt 编号（例如 P04637）
+Enter a gene, protein name or UniProt ID	请输入基因名、蛋白质名或 UniProt 编号
+Fetch from DeepMind AlphaFold DB	从 DeepMind AlphaFold 数据库获取
+Fetch or compare RCSB PDB structure	获取或对比 RCSB PDB 结构
+Fetching AlphaFold DB structure {}	正在获取 AlphaFold 数据库结构 {}
+Fetching InterPro domains	正在获取 InterPro 结构域
+Fetching RCSB PDB structure {}	正在获取 RCSB PDB 结构 {}
+Genetic	基因编辑
+Human primary	人源原代细胞
+Loading…	正在加载…
+Obs. vs. Pred.	观测 vs. 预测
+PAE domains: {} (mean {} Å)	PAE 结构域：{}（均值 {} Å）
+PAE matrix	PAE 矩阵
+PERTURBATION TYPE	扰动类型
+Patient tumors	患者肿瘤
+Perturbation Effects	扰动效应
+Predict	预测
+Primary Cells	原代细胞
+RCSB PDB	RCSB PDB
+Residual Response	残差响应
+Run CellGemma single-cell perturbation live	实时运行 CellGemma 单细胞扰动
+Search UniProtKB	搜索 UniProtKB
+Searching UniProtKB for {}	正在 UniProtKB 中搜索 {}
+UniProt ID, gene or PDB ID	UniProt 编号、基因或 PDB 编号
+UniProt search	UniProt 搜索
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT 均值 {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	选择细胞环境与扰动 · 点击预测实时流式输出 CellGemma 残差变化
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	对比 PDB {}：TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

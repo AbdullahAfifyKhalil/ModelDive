@@ -149,7 +149,9 @@ fn loopback_kaggle_with_fake_credentials() {
     let spec = kaggle::parse("kaggle://datasets/t/d").unwrap();
     let got = kaggle::fetch_for_datasets(&spec, 3, &info.files, false, &|_, _| {}).expect("fetch");
     assert_eq!(std::fs::read(&got).unwrap(), csv);
-    assert!(got.starts_with(dir.join("root")), "{got:?}");
+    let root_canon = std::fs::canonicalize(dir.join("root")).unwrap_or_else(|_| dir.join("root"));
+    let got_canon = std::fs::canonicalize(&got).unwrap_or_else(|_| got.clone());
+    assert!(got_canon.starts_with(&root_canon), "{got:?} not in {root_canon:?}");
     let ds = crate::datasets::open(&got, 100).expect("Datasets tab reads it");
     assert_eq!(ds.rows.len(), 6);
     // Resume: a partial download continues from where it stopped.

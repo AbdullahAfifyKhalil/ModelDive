@@ -35,15 +35,22 @@ Initial public open-source release of ModelDive under the **MIT License**.
   Logit Lens, Attention & Head views, Attribution, Activation Patching, Concept Steering, Circuits,
   Sparse Features, Experts routing, Probes, Neuron Biographies, Thought Timeline, and live typeset
   LaTeX equations checked numerically against the engine.
-- **1,033+ Interactive Algorithms & 1M+ Catalogue**: Step-by-step animated algorithm traces, live
+- **1,041+ Interactive Algorithms & 1M+ Catalogue**: Step-by-step animated algorithm traces, live
   operation counters, algorithm races, empirical complexity curve fitting, 3-D visualisations, and
   a searchable bulk catalogue.
-- **Bioinformatics Suite**: Clean-room readers for FASTA, FASTQ, SAM, BAM, CRAM v3.0 & v3.1
-  (rANS Nx16, Adaptive Arithmetic, FQZcomp v5, `tok3`, `.crai` slice-level streaming), VCF, BCF,
-  GFF/GTF, BED, CSIv1 (`.csi` for >512 Mb chromosomes), PDB, mmCIF, Newick, AnnData (`.h5ad`), and
-  mzML; interactive 3-D protein structure viewer (ribbon, sticks, surface, contacts) with Contact
-  Maps, sequence alignment, phylogenetic trees, genome browser, protein language models, and Turner
-  2004 RNA secondary-structure folding.
+- **Bioinformatics, DeepMind AlphaFold DB & CellGemma Suite**: Native zero-crate connectors (with
+  offline disk cache) for **DeepMind AlphaFold DB** (predicted mmCIF structures + PAE matrices +
+  pLDDT confidence/IDR profiling + PAE rigid domain segmentation), **UniProtKB** search/entries,
+  experimental **RCSB PDB** structures (with **TM-score / GDT-TS / RMSD / lDDT** superposition),
+  and **InterPro** domain annotations; native **Google DeepMind CellGemma (`google/cellgemma-e4b`)**
+  checkpoint detection, Stage 2 `ExpressionDecoder` MLP inference, AnnData `.h5ad` cell queries,
+  CLI (`modeldive bio cellgemma`), and a dedicated **Live CellGemma** real-time perturbation mode
+  (`Cell Response − Mean = Residual Response`, Diff. Expression, Perturbation Effects, Obs. vs.
+  Pred., and 3-D WebXR constellation); plus 33 traced biology algorithms (DSSP/Ramachandran,
+  Relative Contact Order, 3Di structural alphabet, Kyte–Doolittle/$pI$, Turner 2004 RNA folding)
+  and clean-room readers for FASTA, FASTQ, SAM, BAM, CRAM v3.0 & v3.1 (rANS Nx16, Adaptive
+  Arithmetic, FQZcomp v5, `tok3`, `.crai` slice-level streaming), VCF, BCF, GFF/GTF, BED, CSIv1
+  (`.csi` for >512 Mb chromosomes), PDB, mmCIF, Newick, AnnData (`.h5ad`), and mzML.
 - **Training, Fine-Tuning, Quantisation & Merging**: From-scratch model designer & pipeline canvas,
   LoRA / QLoRA / DPO / SimPO / ORPO fine-tuning, GGUF K- & I-quants with `imatrix`, GPTQ, AWQ, HQQ,
   EXL2, clean-room QuIP# E8P (with pure algebraic Paley/Williamson/Cooper–Wallis Hadamard matrices),

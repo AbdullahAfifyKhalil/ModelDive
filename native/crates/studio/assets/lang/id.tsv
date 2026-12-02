@@ -214,7 +214,7 @@ Look inside	Lihat ke dalam
 Look inside a model	Lihat ke dalam model
 Looking up…	Mencari…
 MATH	MATEMATIKA
-Made by Afify · {}	Dibuat oleh Afify · {}
+Made by Afify Enterprises · {}	Dibuat oleh Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	Memetakan kosakata menjadi galaksi
 Mean	Rata-rata
 Mean size	Ukuran rata-rata
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	Buka model untuk melihat kebutuhannya.
 Open a model…	Buka model…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Buka model AI apa pun dan lihat isinya: file, arsitektur, dan bobotnya, tokenizer dan embedding, serta apa yang terjadi di dalamnya saat berjalan — attention, logit lens, atribusi, expert, patching, steering, dan tampilan langsung setiap langkah. Satu aplikasi native dengan mesinnya sendiri, yang membaca model di tempat tanpa memuat semuanya ke memori.
-Open source · Apache License 2.0	Sumber terbuka · Apache License 2.0
+Open source · MIT License	Sumber terbuka · MIT License
 OpenAI-compatible	Kompatibel dengan OpenAI
 Opening	Membuka
 Open…	Buka…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	Tidak dapat membaca gambar: {}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	Format gambar tidak didukung (gunakan PNG, JPEG, GIF, BMP, atau WebP).
 The picture is too large (limit 5 MB).	Gambar terlalu besar (batas 5 MB).
 CRAM v3.1 decoded with embedded slice reference	CRAM v3.1 didekodekan dengan referensi irisan tertanam
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · rerata pLDDT {} · {} IDR
+Analysing pLDDT confidence and PAE domains	Menganalisis kepercayaan pLDDT dan domain PAE
+CELLULAR CONTEXT	KONTEKS SELULER
+Cancer lines	Lini sel kanker
+Cell	Sel
+Cell Lines	Lini sel
+Cell Response − Mean =	Respons Sel − Rerata =
+Chain	Rantai
+Chemical	Kimia
+Clinical	Klinis
+Clinical TME	TME Klinis
+Compare PDB	Bandingkan PDB
+Contact map	Peta kontak
+Cytokines	Sitokin
+Decoder: Stage 1 only	Dekoder: Tahap 1 saja
+Decoder: {}	Dekoder: {}
+Diff. Expression	Ekspresi Dif.
+Domains	Domain
+Drug, cytokine or gene	Obat, sitokin atau gen
+Enter a 4-character PDB ID (for example 1TUP)	Masukkan ID PDB 4 karakter (misalnya 1TUP)
+Enter a UniProt accession (for example P04637)	Masukkan aksesi UniProt (misalnya P04637)
+Enter a gene, protein name or UniProt ID	Masukkan gen, nama protein atau ID UniProt
+Fetch from DeepMind AlphaFold DB	Ambil dari DeepMind AlphaFold DB
+Fetch or compare RCSB PDB structure	Ambil atau bandingkan struktur RCSB PDB
+Fetching AlphaFold DB structure {}	Mengambil struktur AlphaFold DB {}
+Fetching InterPro domains	Mengambil domain InterPro
+Fetching RCSB PDB structure {}	Mengambil struktur RCSB PDB {}
+Genetic	Genetik
+Human primary	Primer manusia
+Loading…	Memuat…
+Obs. vs. Pred.	Obs. vs. Pred.
+PAE domains: {} (mean {} Å)	Domain PAE: {} (rerata {} Å)
+PAE matrix	Matriks PAE
+PERTURBATION TYPE	JENIS PERTURBASI
+Patient tumors	Tumor pasien
+Perturbation Effects	Efek Perturbasi
+Predict	Prediksi
+Primary Cells	Sel Primer
+RCSB PDB	RCSB PDB
+Residual Response	Respons Residual
+Run CellGemma single-cell perturbation live	Jalankan perturbasi sel tunggal CellGemma secara langsung
+Search UniProtKB	Cari di UniProtKB
+Searching UniProtKB for {}	Mencari {} di UniProtKB
+UniProt ID, gene or PDB ID	ID UniProt, gen atau ID PDB
+UniProt search	Cari UniProt
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	Rerata pLDDT {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	pilih konteks seluler & perturbasi · Prediksi mengalirkan pergeseran residual CellGemma langsung
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

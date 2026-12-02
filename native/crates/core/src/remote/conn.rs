@@ -249,7 +249,7 @@ pub fn request(url: &str, extra: &[(String, String)], limit: usize, deadline: In
     let key: Key = (https, host.clone(), port);
     let def = if https { 443 } else { 80 };
     let host_header = if port == def { host.clone() } else { format!("{host}:{port}") };
-    let mut req = format!("GET {path} HTTP/1.1\r\nHost: {host_header}\r\nUser-Agent: ModelDive\r\nAccept-Encoding: identity\r\nConnection: keep-alive\r\n");
+    let mut req = format!("GET {path} HTTP/1.1\r\nHost: {host_header}\r\nUser-Agent: ModelDive/0.1 (https://github.com/AbdullahAfifyKhalil/ModelDive)\r\nAccept-Encoding: identity\r\nConnection: keep-alive\r\n");
     for (k, v) in extra {
         if k.bytes().chain(v.bytes()).any(|b| b == b'\r' || b == b'\n') {
             continue;

@@ -1530,6 +1530,7 @@ pub fn entries() -> Vec<Entry> {
     ];
     v.extend(crate::bio2::entries());
     v.extend(crate::bio3::entries());
+    v.extend(crate::bio4::entries());
     v
 }
 
@@ -1722,6 +1723,6 @@ mod tests {
         }
         let mut reg = Registry { entries: vec![], errors: vec![] };
         register(&mut reg);
-        assert_eq!(reg.entries.len(), 25);
+        assert_eq!(reg.entries.len(), 33);
     }
 }

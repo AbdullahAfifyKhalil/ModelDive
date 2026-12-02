@@ -176,13 +176,18 @@ fn bio_actions_over_mcp() {
     tx.send(b"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n".to_vec()).unwrap();
     let tools = rpc(&tx, &orx, 2, "tools/list", Json::object());
     let names: Vec<String> = tools.at(&["result", "tools"]).and_then(Json::as_array).unwrap().iter().filter_map(|t| t.get("name").and_then(Json::as_str).map(String::from)).collect();
-    for n in ["view_bioinformatics_structure", "view_bioinformatics_brush", "view_bioinformatics_replay", "view_bioinformatics_algorithm"] {
+    for n in ["view_bioinformatics_structure", "view_bioinformatics_brush", "view_bioinformatics_replay", "view_bioinformatics_algorithm", "view_bioinformatics_alphafold", "view_bioinformatics_uniprot", "view_bioinformatics_pdb", "view_live_cell"] {
         assert!(names.iter().any(|x| x == n), "{n} missing");
     }
-    let r = rpc(&tx, &orx, 3, "tools/call", obj! { "name" => "view_bioinformatics_algorithm", "arguments" => obj! { "id" => "bio.blast" } });
+    let r = rpc(&tx, &orx, 3, "tools/call", obj! { "name" => "view_bioinformatics_algorithm", "arguments" => obj! { "id" => "bio.plddt_confidence" } });
     assert_eq!(r.at(&["result", "isError"]).and_then(Json::as_bool), Some(false), "{}", r.to_compact());
-    let r = rpc(&tx, &orx, 4, "tools/call", obj! { "name" => "view_bioinformatics_structure", "arguments" => obj! { "zoom" => "x" } });
+    let r = rpc(&tx, &orx, 4, "tools/call", obj! { "name" => "view_bioinformatics_algorithm", "arguments" => obj! { "id" => "bio.blast" } });
+    assert_eq!(r.at(&["result", "isError"]).and_then(Json::as_bool), Some(false), "{}", r.to_compact());
+    let r = rpc(&tx, &orx, 5, "tools/call", obj! { "name" => "view_bioinformatics_structure", "arguments" => obj! { "zoom" => "x" } });
     assert_eq!(r.at(&["result", "isError"]).and_then(Json::as_bool), Some(true), "guard must refuse: {}", r.to_compact());
-    let r = rpc(&tx, &orx, 5, "tools/call", obj! { "name" => "view_bioinformatics_read", "arguments" => Json::object() });
+    let r = rpc(&tx, &orx, 6, "tools/call", obj! { "name" => "view_bioinformatics_read", "arguments" => Json::object() });
     assert!(r.to_compact().contains("bio.blast"), "{}", r.to_compact());
+    let r = rpc(&tx, &orx, 7, "tools/call", obj! { "name" => "view_live_cell", "arguments" => obj! { "context" => "clinical_tme", "kind" => "clinical", "perturbation" => "Anti-PD-1 therapy", "run" => false } });
+    assert_eq!(r.at(&["result", "isError"]).and_then(Json::as_bool), Some(false), "{}", r.to_compact());
+    assert!(r.to_compact().contains("clinical_tme"), "{}", r.to_compact());
 }

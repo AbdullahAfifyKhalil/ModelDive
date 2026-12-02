@@ -67,9 +67,11 @@ enum Mode {
     Neurons,
     /// The real-data scene (the headset's) drawn on the desktop: shaded, walkable, editable.
     Scene,
+    /// Google DeepMind CellGemma single-cell perturbation mode (Context + Perturbation → Residual Response).
+    Cell,
 }
 
-const MODES: [(&str, Mode); 6] = [(mark("Galaxy"), Mode::Galaxy), ("3D", Mode::Space), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers), (mark("Neurons"), Mode::Neurons), (mark("Scene"), Mode::Scene)];
+const MODES: [(&str, Mode); 7] = [(mark("Galaxy"), Mode::Galaxy), ("3D", Mode::Space), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers), (mark("Neurons"), Mode::Neurons), (mark("Scene"), Mode::Scene), (mark("Cell"), Mode::Cell)];
 /// The styles for attention-free models (no look-back to draw).
 const RECUR_MODES: [(&str, Mode); 3] = [(mark("Conveyor"), Mode::Conveyor), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers)];
 /// What the headset scene colours its parts by (`options colour=`).
@@ -423,6 +425,8 @@ pub struct LiveView {
     pub(crate) quant: Option<Job<Arc<Vec<(f32, String)>>>>,
     /// The desktop 3-D scene (Scene style).
     pub(crate) scene3d: super::live_scene3d::Scene3d,
+    /// Google DeepMind CellGemma live single-cell perturbation stage (`Mode::Cell`).
+    cell: super::live_cell::LiveCell,
 }
 
 impl Default for LiveView {
@@ -434,6 +438,7 @@ impl Default for LiveView {
             Ok("conveyor") => Mode::Conveyor,
             Ok("neurons") => Mode::Neurons,
             Ok("scene") => Mode::Scene,
+            Ok("cell") | Ok("cellgemma") => Mode::Cell,
             _ => Mode::Galaxy,
         };
         LiveView {
@@ -515,6 +520,7 @@ impl Default for LiveView {
             grad: None,
             quant: None,
             scene3d: Default::default(),
+            cell: Default::default(),
         }
     }
 }
@@ -760,6 +766,7 @@ impl LiveView {
             || (self.text_scroll - self.text_target).abs() > 0.5
             || self.dragging.is_some()
             || (self.mode == Mode::Space && self.spinning())
+            || self.mode == Mode::Cell
     }
 
     /// The 3D view turns on its own while there is something to watch.
@@ -932,6 +939,18 @@ impl View for LiveView {
                 t.clear();
             }
         }
+        if let Some(m) = ctx.model.as_ref() {
+            let folder = m.source.folder();
+            let decoders = m.cellgemma.as_ref().map(|c| c.decoders.as_slice()).unwrap_or(&[]);
+            self.cell.sync_model(&folder, decoders);
+            if m.cellgemma.is_some() && !self.cell.auto_activated && std::env::var_os("MODELDIVE_LIVE_MODE").is_none() {
+                self.cell.auto_activated = true;
+                self.mode = Mode::Cell;
+                if self.tokens.is_empty() && std::env::var_os("MODELDIVE_LIVE_PROMPT").is_none() {
+                    self.prompt = self.cell.query.format_prompt();
+                }
+            }
+        }
         let recurrent = engine.model.blocks.iter().all(|b| b.attention_free()) && engine.model.blocks.iter().any(|b| b.recur.is_some() || b.mamba.is_some());
         if recurrent != self.recurrent {
             self.recurrent = recurrent;
@@ -1078,6 +1097,22 @@ impl View for LiveView {
             Mode::Conveyor => self.draw_conveyor(ui, stage),
             Mode::Neurons => self.draw_neurons(ui, ctx, stage),
             Mode::Scene => self.draw_scene3d(ui, ctx, stage, &controls, now),
+            Mode::Cell => {
+                let answer_slice = &self.tokens[self.prompt_len.min(self.tokens.len())..];
+                let generated: Vec<(String, f32)> = answer_slice.iter().map(|t| (t.text.clone(), t.p)).collect();
+                let norm = self
+                    .head()
+                    .and_then(|h| self.tokens.get(h))
+                    .and_then(|t| t.look.as_ref())
+                    .and_then(|l| l.norms.last().copied())
+                    .unwrap_or(0.0);
+                let label = format!("{} · {}L", engine.model.model_type, engine.model.layers());
+                if let super::live_cell::CellAction::RunPrompt(p) = self.cell.draw(ui, stage, self.t, &label, self.stream.is_some(), norm, &generated, self.shown) {
+                    self.prompt = p;
+                    self.sync.push(&mut ctx.ws, &self.prompt);
+                    self.start(engine.clone(), galaxy.clone());
+                }
+            }
         }
         lap("stage");
         if matches!(self.mode, Mode::Galaxy | Mode::Space) {
@@ -1136,6 +1171,10 @@ impl View for LiveView {
             return self.speak.context();
         }
         let mut s = format!("Live view, {:?} mode. Prompt: \"{}\". ", self.mode, self.prompt);
+        if self.mode == Mode::Cell {
+            s.push_str(&self.cell.context_text());
+            s.push(' ');
+        }
         if self.tokens.is_empty() {
             s.push_str("Nothing has run yet.");
             return s;
@@ -1175,6 +1214,7 @@ impl View for LiveView {
             A::new("quant", mark("Measure quantisation error"), "Language models in Live: the simulated 4-bit (blocks of 32) round-trip error of every layer's weights, per layer and per weight block (colour-by quant in the headset).").kinds(&["text-generation"]),
             A::new("scene", mark("Edit the 3-D scene"), "Live's Scene style (the real-data 3-D scene, also the headset's): op=select (rule like `kind=head layer>=3 layer<=5 label~attn`, or id; add=true extends), isolate, hide, show_all, pin, colour (by=scene|kind|value|layer), undo, redo, walk (first person; id or x,y,z), orbit (yaw, pitch, dist, id), reset, ablate / steer (scale) / patch (source) on the selection — these re-run the model and the scene morphs — and stats (measured frame time, parts drawn, click-to-feedback latency).").choice("op", "What to do.", &["select", "isolate", "hide", "show_all", "pin", "colour", "undo", "redo", "walk", "orbit", "reset", "ablate", "steer", "patch", "stats"]).req().str("rule", "Rule-based selection (all terms hold): kind=, layer>=, head=, token<, unit=, value>, label~text, id=.").str("id", "One part's id.").bool("add", "select: add to the selection.").str("by", "colour: scene, kind, value or layer.").num("scale", "steer: amount added to the neuron (default 4).").str("source", "patch: the other run's prompt.").num("yaw", "orbit.").num("pitch", "orbit.").num("dist", "orbit distance.").num("x", "walk.").num("y", "walk.").num("z", "walk."),
             A::new("episode", mark("Run an episode"), "RL policies: run one seeded episode in a built-in environment (CartPole-v1, MountainCar-v0, Pendulum-v1, Acrobot-v1, GridWorld-5x5) and replay it.").str("env", "Environment id; default: the one the policy fits.").int("seed", "Reset seed (Gymnasium-exact)."),
+            A::new("cell", mark("Run CellGemma single-cell perturbation live"), "Switch Live into CellGemma mode (Context + Perturbation → Residual Response → Diff. Expression / Perturbation Effects / Obs. vs. Pred.), optionally set context, perturbation kind/name/SMILES and Stage 2 ExpressionDecoder, and run live generation.").choice("context", "Cellular context.", &["clinical_tme", "primary_cells", "cell_lines"]).choice("kind", "Perturbation modality.", &["chemical", "cytokines", "clinical", "genetic"]).str("perturbation", "Drug, cytokine, therapy or CRISPR target name.").str("smiles", "Optional SMILES or target descriptor.").str("decoder", "Optional Stage 2 ExpressionDecoder dataset name (or 'none').").bool("run", "Start live generation immediately (default true).").kinds(&["text-generation"]),
         ]
     }
     fn apply(&mut self, ctx: &mut Ctx, target: &crate::workspace::Target) {
@@ -1385,6 +1425,32 @@ impl View for LiveView {
             }
             self.autorun = true;
             return Some(format!("{said}; running again"));
+        }
+        if action == "cell" {
+            use modeldive_core::Json;
+            use modeldive_engine::bio_cellgemma::{CellContext, PerturbKind};
+            self.mode = Mode::Cell;
+            let ctx_k = args.get("context").and_then(Json::as_str).and_then(CellContext::parse).unwrap_or(self.cell.query.context);
+            let pk = args.get("kind").and_then(Json::as_str).and_then(PerturbKind::parse).unwrap_or(self.cell.query.perturb_kind);
+            if args.get("context").is_some() || args.get("kind").is_some() {
+                self.cell.select_preset(ctx_k, pk);
+            }
+            if let Some(p) = args.get("perturbation").and_then(Json::as_str) {
+                self.cell.query.perturbation = p.to_string();
+            }
+            if let Some(s) = args.get("smiles").and_then(Json::as_str) {
+                self.cell.query.smiles_or_target = s.to_string();
+            }
+            if let Some(dec) = args.get("decoder").and_then(Json::as_str) {
+                if let Err(e) = self.cell.select_decoder_by_name(Some(dec)) {
+                    return Some(format!("⚠ {e}"));
+                }
+            }
+            self.prompt = self.cell.query.format_prompt();
+            if args.get("run").and_then(Json::as_bool).unwrap_or(true) {
+                self.autorun = true;
+            }
+            return Some(self.cell.data().to_compact());
         }
         if action == "stop" {
             if let Some(s) = &self.stream {
@@ -1737,7 +1803,7 @@ impl LiveView {
         let names: &[&'static str] = match self.mode {
             Mode::Galaxy | Mode::Space => &[mark("stars"), mark("trail"), mark("links"), mark("labels"), mark("follow"), mark("panels")],
             Mode::Text => &[mark("links"), mark("follow"), mark("panels")],
-            Mode::Layers | Mode::Conveyor => &[mark("panels")],
+            Mode::Layers | Mode::Conveyor | Mode::Cell => &[mark("panels")],
             Mode::Neurons | Mode::Scene => &[],
         };
         let mut x = r.right() - 10.0;
@@ -1787,6 +1853,7 @@ impl LiveView {
             Mode::Conveyor => mark("each layer keeps a fixed-size state; earlier tokens fade by its half-life"),
             Mode::Neurons => mark("scrub the timeline to change the token · interventions re-run the model"),
             Mode::Scene => mark("Tab to the scene · WASD walk · F inside · I isolate · H hide · P pin · 0 show all"),
+            Mode::Cell => mark("pick cellular context & perturbation · Predict streams live CellGemma residual shifts"),
         };
         ui.label_right(Rect::new(r.x, r.bottom() - 20.0, r.w - 12.0, 14.0), &tr(hint), 9.5, Font::Mono, c(MUTED).with_alpha(0.7));
     }
@@ -2806,6 +2873,9 @@ impl LiveView {
         }
         if m.kind != crate::ModelKind::TextGeneration {
             return None;
+        }
+        if self.mode == Mode::Cell {
+            return Some(self.cell.xr_scene(&m.name()));
         }
         let cfg = m.source.config();
         let num = |keys: &[&str]| keys.iter().find_map(|k| cfg.get(k).or_else(|| cfg.at(&["text_config", k])).and_then(modeldive_core::Json::as_i64)).filter(|v| *v > 0).map(|v| v as usize);

@@ -214,7 +214,7 @@ Look inside	اندر دیکھیں
 Look inside a model	ماڈل کے اندر دیکھیں
 Looking up…	تلاش ہو رہی ہے…
 MATH	ریاضی
-Made by Afify · {}	Afify کی تخلیق · {}
+Made by Afify Enterprises · {}	Afify Enterprises کی تخلیق · {}
 Mapping the vocabulary into a galaxy	ذخیرۂ الفاظ کو ایک کہکشاں میں بچھایا جا رہا ہے
 Mean	اوسط
 Mean size	اوسط سائز
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	ماڈل کو کیا درکار ہے، یہ دیکھنے کے لیے ایک ماڈل کھولیں۔
 Open a model…	ماڈل کھولیں…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	کوئی بھی AI ماڈل کھولیں اور اس کے اندر دیکھیں: اس کی فائلیں، آرکیٹیکچر اور ویٹس، tokenizer اور embeddings، اور چلتے وقت اندر کیا ہوتا ہے — attention، logit lens، attribution، experts، patching، steering اور ہر مرحلے کا لائیو منظر۔ اپنے انجن والی ایک نیٹو ایپ، جو ماڈل کو پورا میموری میں لوڈ کیے بغیر وہیں پڑھتی ہے۔
-Open source · Apache License 2.0	اوپن سورس · Apache License 2.0
+Open source · MIT License	اوپن سورس · MIT License
 OpenAI-compatible	OpenAI سے مطابقت رکھنے والا
 Opening	کھل رہا ہے
 Open…	کھولیں…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	تصویر پڑھی نہیں جا سکی: {}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	تصویر کا فارمیٹ معاونت یافتہ نہیں ہے (PNG، JPEG، GIF، BMP یا WebP استعمال کریں)۔
 The picture is too large (limit 5 MB).	تصویر بہت بڑی ہے (حد 5 ایم بی)۔
 CRAM v3.1 decoded with embedded slice reference	CRAM v3.1 کو ایمبیڈڈ سلائس ریفرنس کے ساتھ ڈی کوڈ کیا گیا
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · اوسط pLDDT {} · {} IDR
+Analysing pLDDT confidence and PAE domains	pLDDT اعتماد اور PAE ڈومینز کا تجزیہ کیا جا رہا ہے
+CELLULAR CONTEXT	خلیاتی سیاق
+Cancer lines	کینسر سیل لائنز
+Cell	خلیہ
+Cell Lines	سیل لائنز
+Cell Response − Mean =	خلیے کا ردعمل − اوسط =
+Chain	سلسلہ
+Chemical	کیمیائی
+Clinical	طبی
+Clinical TME	کلینیکل TME
+Compare PDB	PDB سے موازنہ
+Contact map	رابطہ نقشہ
+Cytokines	سائٹوکائنز
+Decoder: Stage 1 only	ڈیکوڈر: صرف مرحلہ 1
+Decoder: {}	ڈیکوڈر: {}
+Diff. Expression	تفریقی اظہار
+Domains	ڈومینز
+Drug, cytokine or gene	دوا، سائٹوکائن یا جین
+Enter a 4-character PDB ID (for example 1TUP)	4 حروف کا PDB ID درج کریں (مثلاً 1TUP)
+Enter a UniProt accession (for example P04637)	UniProt ایکسیشن درج کریں (مثلاً P04637)
+Enter a gene, protein name or UniProt ID	جین، پروٹین کا نام یا UniProt ID درج کریں
+Fetch from DeepMind AlphaFold DB	DeepMind AlphaFold DB سے حاصل کریں
+Fetch or compare RCSB PDB structure	RCSB PDB ساخت حاصل یا موازنہ کریں
+Fetching AlphaFold DB structure {}	AlphaFold DB ساخت {} حاصل کی جا رہی ہے
+Fetching InterPro domains	InterPro ڈومینز حاصل کیے جا رہے ہیں
+Fetching RCSB PDB structure {}	RCSB PDB ساخت {} حاصل کی جا رہی ہے
+Genetic	جینیاتی
+Human primary	انسانی بنیادی خلیات
+Loading…	لوڈ ہو رہا ہے…
+Obs. vs. Pred.	مشاہدہ بمقابلہ پیشگوئی
+PAE domains: {} (mean {} Å)	PAE ڈومینز: {} (اوسط {} Å)
+PAE matrix	PAE میٹرکس
+PERTURBATION TYPE	مداخلت کی قسم
+Patient tumors	مریضوں کے ٹیومر
+Perturbation Effects	مداخلت کے اثرات
+Predict	پیشگوئی کریں
+Primary Cells	بنیادی خلیات
+RCSB PDB	RCSB PDB
+Residual Response	بقیہ ردعمل
+Run CellGemma single-cell perturbation live	CellGemma سنگل سیل مداخلت براہِ راست چلائیں
+Search UniProtKB	UniProtKB میں تلاش کریں
+Searching UniProtKB for {}	UniProtKB میں {} تلاش کیا جا رہا ہے
+UniProt ID, gene or PDB ID	UniProt ID، جین یا PDB ID
+UniProt search	UniProt تلاش
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT اوسط {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	خلیاتی سیاق اور مداخلت منتخب کریں · پیشگوئی لائیو CellGemma بقیہ تبدیلیاں دکھاتی ہے
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	بمقابلہ PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

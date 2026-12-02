@@ -214,7 +214,7 @@ Look inside	भीतर देखें
 Look inside a model	मॉडल के भीतर देखें
 Looking up…	खोज रहा है…
 MATH	गणित
-Made by Afify · {}	Afify द्वारा निर्मित · {}
+Made by Afify Enterprises · {}	Afify Enterprises द्वारा निर्मित · {}
 Mapping the vocabulary into a galaxy	शब्दावली को एक आकाशगंगा में बिछाया जा रहा है
 Mean	औसत
 Mean size	औसत आकार
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	मॉडल को क्या चाहिए, यह देखने के लिए एक मॉडल खोलें।
 Open a model…	मॉडल खोलें…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	कोई भी AI मॉडल खोलें और उसके भीतर देखें: उसकी फ़ाइलें, आर्किटेक्चर और वेट, tokenizer और embeddings, और चलते समय भीतर क्या होता है — attention, logit lens, attribution, experts, patching, steering और हर चरण का लाइव व्यू। अपने इंजन वाला एक नेटिव ऐप, जो मॉडल को पूरा मेमोरी में लोड किए बिना वहीं पढ़ता है।
-Open source · Apache License 2.0	ओपन सोर्स · Apache License 2.0
+Open source · MIT License	ओपन सोर्स · MIT License
 OpenAI-compatible	OpenAI-संगत
 Opening	खुल रहा है
 Open…	खोलें…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	चित्र पढ़ा नहीं जा 
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	असमर्थित चित्र प्रारूप (PNG, JPEG, GIF, BMP या WebP उपयोग करें)।
 The picture is too large (limit 5 MB).	चित्र बहुत बड़ा है (सीमा 5 MB)।
 CRAM v3.1 decoded with embedded slice reference	एम्बेडेड स्लाइस संदर्भ के साथ CRAM v3.1 डिकोड किया गया
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · औसत pLDDT {} · {} IDR
+Analysing pLDDT confidence and PAE domains	pLDDT विश्वास और PAE डोमेन का विश्लेषण हो रहा है
+CELLULAR CONTEXT	कोशिकीय संदर्भ
+Cancer lines	कैंसर सेल लाइंस
+Cell	कोशिका
+Cell Lines	सेल लाइंस
+Cell Response − Mean =	कोशिका प्रतिक्रिया − माध्य =
+Chain	श्रृंखला
+Chemical	रासायनिक
+Clinical	नैदानिक
+Clinical TME	क्लिनिकल TME
+Compare PDB	PDB से तुलना करें
+Contact map	संपर्क मानचित्र
+Cytokines	साइटोकाइंस
+Decoder: Stage 1 only	डिकोडर: केवल चरण 1
+Decoder: {}	डिकोडर: {}
+Diff. Expression	अंतर अभिव्यक्ति
+Domains	डोमेन
+Drug, cytokine or gene	दवा, साइटोकाइन या जीन
+Enter a 4-character PDB ID (for example 1TUP)	4-अक्षर का PDB ID दर्ज करें (जैसे 1TUP)
+Enter a UniProt accession (for example P04637)	UniProt एक्सेशन दर्ज करें (जैसे P04637)
+Enter a gene, protein name or UniProt ID	जीन, प्रोटीन का नाम या UniProt ID दर्ज करें
+Fetch from DeepMind AlphaFold DB	DeepMind AlphaFold DB से लाएँ
+Fetch or compare RCSB PDB structure	RCSB PDB संरचना लाएँ या तुलना करें
+Fetching AlphaFold DB structure {}	AlphaFold DB संरचना {} लाई जा रही है
+Fetching InterPro domains	InterPro डोमेन लाए जा रहे हैं
+Fetching RCSB PDB structure {}	RCSB PDB संरचना {} लाई जा रही है
+Genetic	आनुवंशिक
+Human primary	मानव प्राथमिक
+Loading…	लोड हो रहा है…
+Obs. vs. Pred.	प्रेक्षित बनाम अनुमानित
+PAE domains: {} (mean {} Å)	PAE डोमेन: {} (औसत {} Å)
+PAE matrix	PAE मैट्रिक्स
+PERTURBATION TYPE	व्यवधान प्रकार
+Patient tumors	रोगी ट्यूमर
+Perturbation Effects	व्यवधान प्रभाव
+Predict	अनुमान लगाएँ
+Primary Cells	प्राथमिक कोशिकाएँ
+RCSB PDB	RCSB PDB
+Residual Response	अवशिष्ट प्रतिक्रिया
+Run CellGemma single-cell perturbation live	CellGemma सिंगल-सेल व्यवधान लाइव चलाएँ
+Search UniProtKB	UniProtKB खोजें
+Searching UniProtKB for {}	UniProtKB में {} खोजा जा रहा है
+UniProt ID, gene or PDB ID	UniProt ID, जीन या PDB ID
+UniProt search	UniProt खोज
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT औसत {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	कोशिकीय संदर्भ और व्यवधान चुनें · Predict लाइव CellGemma अवशिष्ट बदलाव स्ट्रीम करता है
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	PDB {} की तुलना में: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

@@ -123,6 +123,8 @@ Usage:
   modeldive clip PATH [--image FILE] [--pixels FILE.f32 H W] [--text TEXT] [--ids 1,2]
                                   CLIP / SigLIP: image and text embeddings, pair scores
   modeldive data profile|apply|stream|python|chart|ops …   Data toolkit: profile, clean, transform, chart (see `modeldive data`)
+  modeldive bio open|algo|esm|alphafold|uniprot|pdb|cellgemma …
+                                  Bioinformatics: AlphaFold DB, UniProtKB, RCSB PDB, 33 bio algorithms, ESM-2, DeepMind CellGemma
   modeldive train mlp|cnn|lstm|gru|decoder|MODEL_FOLDER DATASET ['{recipe}'] [out=DIR] [log=FILE] [dump] [estimate]
   modeldive finetune MODEL DATASET ['{recipe: method lora/qlora/dpo/simpo/orpo, lora: {r, lora_alpha, target_modules}, ..}'] [out=DIR] [log=FILE] [estimate] [tokens] [prompts=a|b] [resume=DIR]
   modeldive finetune MODEL logits ADAPTER|none ids=1,2,3     Logits of every position with a PEFT adapter applied

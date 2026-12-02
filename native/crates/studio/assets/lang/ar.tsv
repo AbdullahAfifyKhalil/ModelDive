@@ -2379,7 +2379,7 @@ Mac, 16 GB unified	Mac، 16 GB ذاكرة موحدة
 Mac, 192 GB unified (Ultra)	Mac، 192 GB ذاكرة موحدة (Ultra)
 Mac, 64 GB unified (Max)	Mac، 64 GB ذاكرة موحدة (Max)
 Machine	الجهاز
-Made by Afify · {}	من صنع Afify · {}
+Made by Afify Enterprises · {}	من صنع Afify Enterprises · {}
 Made by ModelDive from the files on this computer. Licence summaries are a guide, not legal advice: read the licence text.	أنشأه ModelDive من الملفات الموجودة على هذا الحاسوب. ملخصات التراخيص للاسترشاد وليست استشارة قانونية: اقرأ نص الترخيص.
 Made with ModelDive. This file works offline; the data is inside it.	صُنع باستخدام ModelDive. يعمل هذا الملف دون اتصال؛ البيانات بداخله.
 Magnitude	المقدار
@@ -2952,7 +2952,7 @@ Open in…	افتح في…
 Open it in the Graph view with an edge list.	افتحه في عرض «رسم بياني» مع قائمة حواف.
 Open lesson	افتح الدرس
 Open model	النموذج المفتوح
-Open source · Apache License 2.0	مفتوح المصدر · رخصة Apache 2.0
+Open source · MIT License	مفتوح المصدر · رخصة MIT
 Open the cells in Datasets 3-D	افتح الخلايا في مجموعات البيانات ثلاثية الأبعاد
 Open the chosen layer in Architecture	فتح الطبقة المختارة في البنية
 Open the chosen tensor in Tensors	فتح الموتر المختار في الموترات
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	تعذّرت قراءة الصورة: {}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	صيغة الصورة غير مدعومة (استخدم PNG أو JPEG أو GIF أو BMP أو WebP).
 The picture is too large (limit 5 MB).	الصورة كبيرة جدًا (الحد الأقصى 5 ميغابايت).
 CRAM v3.1 decoded with embedded slice reference	تم فك ترميز CRAM v3.1 باستخدام مرجع الشريحة المضمن
+AlphaFold DB	قاعدة بيانات AlphaFold
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · متوسط pLDDT {} · {} IDR
+Analysing pLDDT confidence and PAE domains	جاري تحليل ثقة pLDDT ونطاقات PAE
+CELLULAR CONTEXT	السياق الخلوي
+Cancer lines	خطوط خلايا سرطانية
+Cell	خلية
+Cell Lines	خطوط الخلايا
+Cell Response − Mean =	استجابة الخلية − المتوسط =
+Chain	سلسلة
+Chemical	كيميائي
+Clinical	سريري
+Clinical TME	البيئة الورمية السريرية
+Compare PDB	مقارنة PDB
+Contact map	خريطة التلامس
+Cytokines	سيتوكينات
+Decoder: Stage 1 only	المفكك: المرحلة 1 فقط
+Decoder: {}	المفكك: {}
+Diff. Expression	التعبير التفاضلي
+Domains	النطاقات
+Drug, cytokine or gene	دواء أو سيتوكين أو جين
+Enter a 4-character PDB ID (for example 1TUP)	أدخل معرّف PDB من 4 أحرف (مثل 1TUP)
+Enter a UniProt accession (for example P04637)	أدخل رقم UniProt (مثل P04637)
+Enter a gene, protein name or UniProt ID	أدخل اسماً لجين أو بروتين أو معرّف UniProt
+Fetch from DeepMind AlphaFold DB	جلب من قاعدة بيانات DeepMind AlphaFold
+Fetch or compare RCSB PDB structure	جلب أو مقارنة بنية RCSB PDB
+Fetching AlphaFold DB structure {}	جاري جلب بنية AlphaFold DB {}
+Fetching InterPro domains	جاري جلب نطاقات InterPro
+Fetching RCSB PDB structure {}	جاري جلب بنية RCSB PDB {}
+Genetic	جيني
+Human primary	خلايا بشرية أولية
+Loading…	جاري التحميل…
+Obs. vs. Pred.	المرصود مقابل المتوقع
+PAE domains: {} (mean {} Å)	نطاقات PAE: {} (المتوسط {} Å)
+PAE matrix	مصفوفة PAE
+PERTURBATION TYPE	نوع الاضطراب
+Patient tumors	أورام المرضى
+Perturbation Effects	تأثيرات الاضطراب
+Predict	تنبؤ
+Primary Cells	خلايا أولية
+RCSB PDB	RCSB PDB
+Residual Response	الاستجابة المتبقية
+Run CellGemma single-cell perturbation live	تشغيل اضطراب الخلية المفردة CellGemma مباشرة
+Search UniProtKB	بحث في UniProtKB
+Searching UniProtKB for {}	جاري البحث في UniProtKB عن {}
+UniProt ID, gene or PDB ID	معرّف UniProt أو جين أو PDB
+UniProt search	بحث UniProt
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	متوسط pLDDT {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	اختر السياق الخلوي والاضطراب · زر تنبؤ يبث تغيّرات CellGemma المتبقية مباشرة
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	مقابل PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

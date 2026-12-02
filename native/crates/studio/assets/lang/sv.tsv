@@ -214,7 +214,7 @@ Look inside	Titta inuti
 Look inside a model	Titta in i en modell
 Looking up…	Slår upp…
 MATH	MATEMATIK
-Made by Afify · {}	Skapad av Afify · {}
+Made by Afify Enterprises · {}	Skapad av Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	Placerar vokabulären i en galax
 Mean	Medel
 Mean size	Medelstorlek
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	Öppna en modell för att se vad den behöver.
 Open a model…	Öppna en modell…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Öppna valfri AI-modell och titta in i den: filerna, arkitekturen och vikterna, tokenizern och embeddings, och vad som händer inuti medan den körs — attention, logit lens, attribution, experter, patching, steering och en livevy av varje steg. En inbyggd app med egen motor, som läser modeller på plats utan att ladda allt i minnet.
-Open source · Apache License 2.0	Öppen källkod · Apache License 2.0
+Open source · MIT License	Öppen källkod · MIT License
 OpenAI-compatible	OpenAI-kompatibel
 Opening	Öppnar
 Open…	Öppna…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	Det gick inte att läsa bilden: {}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	Bildformatet stöds inte (använd PNG, JPEG, GIF, BMP eller WebP).
 The picture is too large (limit 5 MB).	Bilden är för stor (gräns 5 MB).
 CRAM v3.1 decoded with embedded slice reference	CRAM v3.1 avkodad med inbäddad skivreferens
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · medel-pLDDT {} · {} IDR
+Analysing pLDDT confidence and PAE domains	Analyserar pLDDT-konfidens och PAE-domäner
+CELLULAR CONTEXT	CELLULÄR KONTEXT
+Cancer lines	Cancercellinjer
+Cell	Cell
+Cell Lines	Cellinjer
+Cell Response − Mean =	Cellsvar − Medel =
+Chain	Kedja
+Chemical	Kemisk
+Clinical	Klinisk
+Clinical TME	Klinisk TME
+Compare PDB	Jämför PDB
+Contact map	Kontaktkarta
+Cytokines	Cytokiner
+Decoder: Stage 1 only	Avkodare: endast Steg 1
+Decoder: {}	Avkodare: {}
+Diff. Expression	Diff. uttryck
+Domains	Domäner
+Drug, cytokine or gene	Läkemedel, cytokin eller gen
+Enter a 4-character PDB ID (for example 1TUP)	Ange ett 4-teckens PDB-ID (t.ex. 1TUP)
+Enter a UniProt accession (for example P04637)	Ange ett UniProt-ID (t.ex. P04637)
+Enter a gene, protein name or UniProt ID	Ange gen, proteinnamn eller UniProt-ID
+Fetch from DeepMind AlphaFold DB	Hämta från DeepMind AlphaFold DB
+Fetch or compare RCSB PDB structure	Hämta eller jämför RCSB PDB-struktur
+Fetching AlphaFold DB structure {}	Hämtar AlphaFold DB-struktur {}
+Fetching InterPro domains	Hämtar InterPro-domäner
+Fetching RCSB PDB structure {}	Hämtar RCSB PDB-struktur {}
+Genetic	Genetisk
+Human primary	Humana primärceller
+Loading…	Laddar…
+Obs. vs. Pred.	Obs. vs. Pred.
+PAE domains: {} (mean {} Å)	PAE-domäner: {} (medel {} Å)
+PAE matrix	PAE-matris
+PERTURBATION TYPE	PERTURBATIONSTYP
+Patient tumors	Patienttumörer
+Perturbation Effects	Perturbationseffekter
+Predict	Förutsäg
+Primary Cells	Primärceller
+RCSB PDB	RCSB PDB
+Residual Response	Residuellt svar
+Run CellGemma single-cell perturbation live	Kör CellGemma encellsperturbation live
+Search UniProtKB	Sök i UniProtKB
+Searching UniProtKB for {}	Söker i UniProtKB efter {}
+UniProt ID, gene or PDB ID	UniProt-ID, gen eller PDB-ID
+UniProt search	UniProt-sök
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT medel {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	välj cellkontext och perturbation · Förutsäg strömmar live-residualer från CellGemma
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

@@ -5,6 +5,7 @@ pub mod anatomy;
 pub mod bio;
 pub mod bio2;
 pub mod bio3;
+pub mod bio4;
 pub mod ann;
 pub mod codegen;
 pub mod cost;

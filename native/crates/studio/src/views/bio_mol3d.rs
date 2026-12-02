@@ -5,7 +5,8 @@
 //! file has none, from C-alpha geometry), sticks (all heavy atoms, bonds by covalent distance),
 //! a van-der-Waals sphere "surface" (translucent), residue contacts, per-residue attention halos
 //! from the protein model and a mutation-sensitivity column per residue (mean |Δ log p| of the
-//! scan). Residue nodes carry labels (`K12`) for the stage's label system and find/focus.
+//! scan). Residues and ribbons can be coloured by chain/secondary structure, DeepMind AlphaFold
+//! pLDDT confidence bands (`#0053D6` / `#65CBF3` / `#FFDB13` / `#FF7D45`), or PAE rigid domains.
 
 use modeldive_core::bio::{self, Structure};
 
@@ -15,6 +16,67 @@ use crate::xr::scene::{Edge, Node, Pick, Scene};
 pub const SCALE: f64 = 0.04;
 /// Where the structure's centre sits in the room.
 pub const CENTRE: [f32; 3] = [0.0, 1.4, -0.6];
+
+/// Colouring scheme for residues and cartoon ribbons.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum ColorMode {
+    #[default]
+    Chain,
+    /// DeepMind AlphaFold DB pLDDT confidence bands (≥90 dark blue, 70–90 cyan, 50–70 yellow, <50 orange).
+    Plddt,
+    /// PAE rigid domain segmentation (distinct domain hues; flexible linkers in muted grey).
+    Domains,
+}
+
+impl ColorMode {
+    pub const KEYS: [&str; 3] = ["chain", "plddt", "domains"];
+    pub fn key(self) -> &'static str {
+        match self {
+            ColorMode::Chain => "chain",
+            ColorMode::Plddt => "plddt",
+            ColorMode::Domains => "domains",
+        }
+    }
+    pub fn parse(s: &str) -> Result<ColorMode, String> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "chain" | "ss" | "secondary" => Ok(ColorMode::Chain),
+            "plddt" | "confidence" | "alphafold" => Ok(ColorMode::Plddt),
+            "domains" | "domain" | "pae" => Ok(ColorMode::Domains),
+            _ => Err(format!("unknown color mode {s:?}: chain, plddt, domains")),
+        }
+    }
+}
+
+/// Official DeepMind AlphaFold DB pLDDT confidence palette.
+pub fn plddt_rgb(score: f64) -> [u8; 3] {
+    if score >= 90.0 {
+        [0, 83, 214] // Very high (#0053D6)
+    } else if score >= 70.0 {
+        [101, 203, 243] // Confident (#65CBF3)
+    } else if score >= 50.0 {
+        [255, 219, 19] // Low (#FFDB13)
+    } else {
+        [255, 125, 69] // Very low / IDR (#FF7D45)
+    }
+}
+
+/// Distinct RGB palette for PAE rigid structural domains (None = linker/disordered).
+pub fn domain_rgb(domain: Option<usize>) -> [u8; 3] {
+    const PAL: [[u8; 3]; 8] = [
+        [56, 152, 236],
+        [45, 206, 152],
+        [236, 118, 72],
+        [176, 108, 240],
+        [240, 192, 60],
+        [228, 86, 146],
+        [72, 204, 218],
+        [152, 208, 84],
+    ];
+    match domain {
+        Some(d) => PAL[d % PAL.len()],
+        None => [145, 152, 166],
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MolStyle {
@@ -119,6 +181,12 @@ pub struct Overlays<'a> {
     /// Mutation scan: residue × amino acid Δ log p, or empty.
     pub scan: &'a [Vec<f32>],
     pub pick: Option<usize>,
+    /// Residue/ribbon colour scheme (Chain / AlphaFold pLDDT / PAE Domains).
+    pub color_mode: ColorMode,
+    /// Optional per-residue pLDDT values (0–100), same length as C-alpha trace.
+    pub plddt: &'a [f64],
+    /// Optional per-residue PAE domain assignment, same length as C-alpha trace.
+    pub domains: &'a [Option<usize>],
 }
 
 /// The structure scene (nodes `ca{i}` are the residues; other ids: `rib*`, `at*`, `vdw*`,
@@ -132,18 +200,48 @@ pub fn structure_scene(s: &Structure, st: MolStyle, ov: &Overlays, source: &str)
     let mut nodes = Vec::new();
     let mut edges = Vec::new();
     let res_pick = |i: usize| Pick { token: Some(i), ..Default::default() };
+
+    let res_color = |i: usize, kind: char, ribbon: bool| -> [u8; 3] {
+        match ov.color_mode {
+            ColorMode::Plddt => ov.plddt.get(i).map(|&v| plddt_rgb(v)).unwrap_or([150, 160, 175]),
+            ColorMode::Domains => domain_rgb(ov.domains.get(i).copied().flatten()),
+            ColorMode::Chain => {
+                if ribbon {
+                    match kind {
+                        'H' => [214, 70, 160],
+                        'E' => [240, 170, 40],
+                        _ => [150, 160, 175],
+                    }
+                } else {
+                    let f = i as f32 / n as f32;
+                    [(60.0 + 180.0 * f) as u8, 110, (230.0 - 150.0 * f) as u8]
+                }
+            }
+        }
+    };
+
+    let res_info = |i: usize, chain: &str, seq: i32, res: &str, ssn: &str| -> String {
+        let mut s = format!("chain {chain} residue {seq} {res} · {ssn}");
+        if let Some(&p) = ov.plddt.get(i) {
+            s.push_str(&format!(" · pLDDT {p:.1}"));
+        }
+        if let Some(Some(d)) = ov.domains.get(i) {
+            s.push_str(&format!(" · domain {}", d + 1));
+        }
+        s
+    };
+
     // Residues: always present (small when another representation draws the chain), labelled.
     for (i, a) in ca.iter().enumerate() {
-        let f = i as f32 / n as f32;
         let on = ov.pick == Some(i);
         let rad = if on { 0.03 } else if st.ribbon || st.sticks { 0.009 } else { 0.022 };
-        let col = if on { [250, 210, 40] } else { [(60.0 + 180.0 * f) as u8, 110, (230.0 - 150.0 * f) as u8] };
+        let col = if on { [250, 210, 40] } else { res_color(i, ss[i], false) };
         let ssn = match ss[i] {
             'H' => "helix",
             'E' => "strand",
             _ => "coil",
         };
-        nodes.push(Node::sphere(format!("ca{i}"), "residue", place(a.3), rad, col).label(format!("{}{}", bio::three_to_one(a.2), a.1)).pick(res_pick(i)).info(format!("chain {} residue {} {} · {ssn}", a.0, a.1, a.2)));
+        nodes.push(Node::sphere(format!("ca{i}"), "residue", place(a.3), rad, col).label(format!("{}{}", bio::three_to_one(a.2), a.1)).pick(res_pick(i)).info(res_info(i, a.0, a.1, a.2, ssn)));
         if i > 0 && !st.ribbon && ca[i - 1].0 == a.0 {
             edges.push(Edge::new(format!("bb{i}"), format!("ca{}", i - 1), format!("ca{i}"), 0.8, [120, 130, 150]));
         }
@@ -162,11 +260,13 @@ pub fn structure_scene(s: &Structure, st: MolStyle, ov: &Overlays, source: &str)
             let (p0, p1, p2, p3) = (g(i as isize - 1), g(i as isize), g(i as isize + 1), g(i as isize + 2));
             for t in 0..SUB {
                 let q = catmull(p0, p1, p2, p3, t as f64 / SUB as f64);
-                let kind = if t * 2 < SUB { ss[i] } else { ss[i + 1] };
-                let (col, w): ([u8; 3], f32) = match kind {
-                    'H' => ([214, 70, 160], 3.2),
-                    'E' => ([240, 170, 40], 2.6),
-                    _ => ([150, 160, 175], 1.0),
+                let idx = if t * 2 < SUB { i } else { i + 1 };
+                let kind = ss[idx];
+                let col = res_color(idx, kind, true);
+                let w: f32 = match kind {
+                    'H' => 3.2,
+                    'E' => 2.6,
+                    _ => 1.0,
                 };
                 let ssn = match kind {
                     'H' => "helix",
@@ -175,7 +275,7 @@ pub fn structure_scene(s: &Structure, st: MolStyle, ov: &Overlays, source: &str)
                 };
                 let id = format!("rib{k}");
                 let node = if kind == 'E' { Node::cube(id.clone(), "ribbon", place(q), [0.016, 0.005, 0.016], col) } else { Node::sphere(id.clone(), "ribbon", place(q), if kind == 'H' { 0.016 } else { 0.007 }, col) };
-                nodes.push(node.pick(res_pick(i)).info(format!("chain {} residue {} {} · {ssn}", ca[i].0, ca[i].1, ca[i].2)));
+                nodes.push(node.pick(res_pick(idx)).info(res_info(idx, ca[idx].0, ca[idx].1, ca[idx].2, ssn)));
                 if let Some(p) = &prev {
                     edges.push(Edge::new(format!("rb{k}"), p.clone(), id.clone(), w, col));
                 }
@@ -184,8 +284,10 @@ pub fn structure_scene(s: &Structure, st: MolStyle, ov: &Overlays, source: &str)
             }
         }
         if let (Some(p), Some(l)) = (prev, ca.last()) {
-            nodes.push(Node::sphere(format!("rib{k}"), "ribbon", place(l.3), 0.007, [150, 160, 175]));
-            edges.push(Edge::new(format!("rb{k}"), p, format!("rib{k}"), 1.0, [150, 160, 175]));
+            let last_idx = ca.len() - 1;
+            let col = res_color(last_idx, ss[last_idx], true);
+            nodes.push(Node::sphere(format!("rib{k}"), "ribbon", place(l.3), 0.007, col));
+            edges.push(Edge::new(format!("rb{k}"), p, format!("rib{k}"), 1.0, col));
         }
     }
     // Atoms for sticks and the sphere surface (heavy atoms, capped for very large files).
@@ -254,7 +356,7 @@ pub fn structure_scene(s: &Structure, st: MolStyle, ov: &Overlays, source: &str)
         }
     }
     let top_y = ca.iter().map(|a| place(a.3)[1]).fold(CENTRE[1], f32::max);
-    nodes.push(Node::sphere("title", "label", [CENTRE[0], top_y + 0.14, CENTRE[2]], 0.004, [130, 140, 155]).label(format!("{} · {} residues", s.title, ca.len())).info(st.key()));
+    nodes.push(Node::sphere("title", "label", [CENTRE[0], top_y + 0.14, CENTRE[2]], 0.004, [130, 140, 155]).label(format!("{} · {} residues", s.title, ca.len())).info(format!("{} · color={}", st.key(), ov.color_mode.key())));
     Scene { source: source.into(), style: "world".into(), title: s.title.clone(), family: "dataset".into(), nodes, edges, timeline: None }
 }
 
@@ -269,7 +371,7 @@ mod tests {
             let a = (i as f64) * 100f64.to_radians();
             let p = [2.3 * a.cos(), 2.3 * a.sin(), 1.5 * i as f64];
             for (name, el, off) in [("N", "N", [-0.9, 0.6, -0.5]), ("CA", "C", [0.0; 3]), ("C", "C", [1.0, 0.8, 0.4]), ("O", "O", [1.6, 1.8, 0.4])] {
-                s.atoms.push(bio::Atom { serial: s.atoms.len() as u32 + 1, name: name.into(), res_name: "ALA".into(), chain: "A".into(), res_seq: i as i32 + 1, xyz: [p[0] + off[0], p[1] + off[1], p[2] + off[2]], b: 0.0, element: el.into(), hetero: false });
+                s.atoms.push(bio::Atom { serial: s.atoms.len() as u32 + 1, name: name.into(), res_name: "ALA".into(), chain: "A".into(), res_seq: i as i32 + 1, xyz: [p[0] + off[0], p[1] + off[1], p[2] + off[2]], b: 95.0 - i as f64 * 5.0, element: el.into(), hetero: false });
             }
         }
         s
@@ -280,7 +382,9 @@ mod tests {
         let s = helix(12);
         assert!(secondary(&s).iter().filter(|c| **c == 'H').count() >= 10, "{:?}", secondary(&s));
         let scan = vec![vec![-1.0; 20]; 12];
-        let ov = Overlays { contacts: &[(0, 4, 0.5)], attention: &[0.5; 12], scan: &scan, pick: Some(3) };
+        let plddt = s.ca_plddt();
+        let domains: Vec<Option<usize>> = (0..12).map(|i| if i < 6 { Some(0) } else { None }).collect();
+        let ov = Overlays { contacts: &[(0, 4, 0.5)], attention: &[0.5; 12], scan: &scan, pick: Some(3), color_mode: ColorMode::Chain, plddt: &plddt, domains: &domains };
         let all = MolStyle { ribbon: true, sticks: true, surface: true, contacts: true, attention: true, mutations: true };
         let sc = structure_scene(&s, all, &ov, "t");
         let kinds = |k: &str| sc.nodes.iter().filter(|n| n.kind == k).count();
@@ -296,6 +400,22 @@ mod tests {
         assert!(sc.nodes.iter().any(|n| n.id == "title" && n.kind == "label"));
         assert_eq!(MolStyle::parse("ribbon,sticks").unwrap().key(), "ribbon,sticks");
         assert!(MolStyle::parse("cartoonish").is_err());
+
+        // AlphaFold pLDDT colouring applies DeepMind confidence colours to residues and ribbons.
+        let ov_plddt = Overlays { color_mode: ColorMode::Plddt, ..ov };
+        let sc_p = structure_scene(&s, all, &ov_plddt, "af");
+        let ca0 = sc_p.nodes.iter().find(|n| n.id == "ca0").unwrap();
+        assert_eq!(ca0.color, [0, 83, 214]); // 95.0 -> Very High (#0053D6)
+        assert!(ca0.info.contains("pLDDT 95.0"));
+        let ca11 = sc_p.nodes.iter().find(|n| n.id == "ca11").unwrap();
+        assert_eq!(ca11.color, [255, 125, 69]); // 40.0 -> Very Low (#FF7D45)
+
+        // PAE domain colouring distinguishes domains vs linkers.
+        let ov_dom = Overlays { color_mode: ColorMode::Domains, ..ov };
+        let sc_d = structure_scene(&s, all, &ov_dom, "dom");
+        assert_eq!(sc_d.nodes.iter().find(|n| n.id == "ca0").unwrap().color, domain_rgb(Some(0)));
+        assert_eq!(sc_d.nodes.iter().find(|n| n.id == "ca10").unwrap().color, domain_rgb(None));
+
         // Strand detection both from PDB SHEET records and from extended C-alpha geometry.
         let mut sheet = Structure { title: "strand".into(), ..Default::default() };
         for i in 0..8 {

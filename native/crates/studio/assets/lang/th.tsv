@@ -214,7 +214,7 @@ Look inside	ดูข้างใน
 Look inside a model	ดูข้างในโมเดล
 Looking up…	กำลังค้นหา…
 MATH	คณิตศาสตร์
-Made by Afify · {}	สร้างโดย Afify · {}
+Made by Afify Enterprises · {}	สร้างโดย Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	กำลังจัดวางคำศัพท์เป็นกาแล็กซี
 Mean	ค่าเฉลี่ย
 Mean size	ขนาดเฉลี่ย
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	เปิดโมเดลเพื่อดูว่าต้องใช้อะไรบ้าง
 Open a model…	เปิดโมเดล…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	เปิดโมเดล AI ใดก็ได้แล้วดูข้างใน: ไฟล์ สถาปัตยกรรมและน้ำหนัก tokenizer และ embeddings และสิ่งที่เกิดขึ้นข้างในขณะรัน — attention, logit lens, attribution, expert, patching, steering และมุมมองสดของทุกขั้น เป็นแอปเนทีฟที่มีเอนจินของตัวเอง อ่านโมเดลจากที่เดิมโดยไม่ต้องโหลดทั้งหมดเข้าหน่วยความจำ
-Open source · Apache License 2.0	โอเพนซอร์ส · Apache License 2.0
+Open source · MIT License	โอเพนซอร์ส · MIT License
 OpenAI-compatible	เข้ากันได้กับ OpenAI
 Opening	กำลังเปิด
 Open…	เปิด…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	ไม่สามารถอ่านรูป�
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	รูปแบบรูปภาพไม่รองรับ (ใช้ PNG, JPEG, GIF, BMP หรือ WebP)
 The picture is too large (limit 5 MB).	รูปภาพมีขนาดใหญ่เกินไป (จำกัด 5 MB)
 CRAM v3.1 decoded with embedded slice reference	ถอดรหัส CRAM v3.1 ด้วยข้อมูลอ้างอิงสไลซ์ที่ฝังไว้แล้ว
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · pLDDT เฉลี่ย {} · {} IDR
+Analysing pLDDT confidence and PAE domains	กำลังวิเคราะห์ความเชื่อมั่น pLDDT และโดเมน PAE
+CELLULAR CONTEXT	บริบทของเซลล์
+Cancer lines	สายพันธุ์เซลล์มะเร็ง
+Cell	เซลล์
+Cell Lines	สายพันธุ์เซลล์
+Cell Response − Mean =	การตอบสนองของเซลล์ − ค่าเฉลี่ย =
+Chain	สายโซ่
+Chemical	สารเคมี
+Clinical	ทางคลินิก
+Clinical TME	TME ทางคลินิก
+Compare PDB	เทียบ PDB
+Contact map	แผนที่การสัมผัส
+Cytokines	ไซโตไคน์
+Decoder: Stage 1 only	ตัวถอดรหัส: ขั้น 1 เท่านั้น
+Decoder: {}	ตัวถอดรหัส: {}
+Diff. Expression	การแสดงออกต่างกัน
+Domains	โดเมน
+Drug, cytokine or gene	ยา ไซโตไคน์ หรือยีน
+Enter a 4-character PDB ID (for example 1TUP)	ป้อนรหัส PDB 4 ตัวอักษร (เช่น 1TUP)
+Enter a UniProt accession (for example P04637)	ป้อนรหัส UniProt (เช่น P04637)
+Enter a gene, protein name or UniProt ID	ป้อนชื่อยีน ชื่อโปรตีน หรือรหัส UniProt
+Fetch from DeepMind AlphaFold DB	ดึงจาก DeepMind AlphaFold DB
+Fetch or compare RCSB PDB structure	ดึงหรือเปรียบเทียบโครงสร้าง RCSB PDB
+Fetching AlphaFold DB structure {}	กำลังดึงโครงสร้าง AlphaFold DB {}
+Fetching InterPro domains	กำลังดึงโดเมน InterPro
+Fetching RCSB PDB structure {}	กำลังดึงโครงสร้าง RCSB PDB {}
+Genetic	พันธุกรรม
+Human primary	เซลล์ปฐมภูมิมนุษย์
+Loading…	กำลังโหลด…
+Obs. vs. Pred.	สังเกต เทียบ ทำนาย
+PAE domains: {} (mean {} Å)	โดเมน PAE: {} (เฉลี่ย {} Å)
+PAE matrix	เมทริกซ์ PAE
+PERTURBATION TYPE	ประเภทการรบกวน
+Patient tumors	เนื้องอกผู้ป่วย
+Perturbation Effects	ผลของการรบกวน
+Predict	ทำนาย
+Primary Cells	เซลล์ปฐมภูมิ
+RCSB PDB	RCSB PDB
+Residual Response	การตอบสนองส่วนเหลือ
+Run CellGemma single-cell perturbation live	รันการรบกวนเซลล์เดี่ยว CellGemma แบบสด
+Search UniProtKB	ค้นหา UniProtKB
+Searching UniProtKB for {}	กำลังค้นหา {} ใน UniProtKB
+UniProt ID, gene or PDB ID	รหัส UniProt ยีน หรือรหัส PDB
+UniProt search	ค้นหา UniProt
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT เฉลี่ย {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	เลือกบริบทเซลล์และการรบกวน · ทำนายจะสตรีมการเปลี่ยนแปลงส่วนเหลือของ CellGemma สด
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	เทียบ PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

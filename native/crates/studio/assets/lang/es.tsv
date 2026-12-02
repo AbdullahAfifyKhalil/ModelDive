@@ -214,7 +214,7 @@ Look inside	Mirar dentro
 Look inside a model	Mira dentro de un modelo
 Looking up…	Buscando…
 MATH	MATEMÁTICAS
-Made by Afify · {}	Hecho por Afify · {}
+Made by Afify Enterprises · {}	Hecho por Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	Trazando el vocabulario como una galaxia
 Mean	Media
 Mean size	Tamaño medio
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	Abre un modelo para ver qué necesita.
 Open a model…	Abrir un modelo…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Abre cualquier modelo de IA y mira dentro: sus archivos, arquitectura y pesos, el tokenizador y los embeddings, y lo que ocurre en su interior mientras se ejecuta: atención, lente de logits, atribución, expertos, parcheo, direccionamiento y una vista en vivo de cada paso. Una sola aplicación nativa con motor propio, que lee los modelos donde están sin cargarlos enteros en memoria.
-Open source · Apache License 2.0	Código abierto · Licencia Apache 2.0
+Open source · MIT License	Código abierto · Licencia MIT
 OpenAI-compatible	Compatible con OpenAI
 Opening	Abriendo
 Open…	Abrir…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	No se pudo leer la imagen: {}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	Formato de imagen no compatible (usa PNG, JPEG, GIF, BMP o WebP).
 The picture is too large (limit 5 MB).	La imagen es demasiado grande (límite de 5 MB).
 CRAM v3.1 decoded with embedded slice reference	CRAM v3.1 decodificado con referencia de segmento incrustada
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · pLDDT medio {} · {} IDR
+Analysing pLDDT confidence and PAE domains	Analizando confianza pLDDT y dominios PAE
+CELLULAR CONTEXT	CONTEXTO CELULAR
+Cancer lines	Líneas tumorales
+Cell	Célula
+Cell Lines	Líneas celulares
+Cell Response − Mean =	Respuesta celular − Media =
+Chain	Cadena
+Chemical	Químico
+Clinical	Clínico
+Clinical TME	TME clínico
+Compare PDB	Comparar PDB
+Contact map	Mapa de contactos
+Cytokines	Citocinas
+Decoder: Stage 1 only	Decodificador: solo Etapa 1
+Decoder: {}	Decodificador: {}
+Diff. Expression	Expresión dif.
+Domains	Dominios
+Drug, cytokine or gene	Fármaco, citocina o gen
+Enter a 4-character PDB ID (for example 1TUP)	Introduce un ID de PDB de 4 caracteres (p. ej., 1TUP)
+Enter a UniProt accession (for example P04637)	Introduce un acceso de UniProt (p. ej., P04637)
+Enter a gene, protein name or UniProt ID	Introduce un gen, nombre de proteína o ID de UniProt
+Fetch from DeepMind AlphaFold DB	Obtener de DeepMind AlphaFold DB
+Fetch or compare RCSB PDB structure	Obtener o comparar estructura de RCSB PDB
+Fetching AlphaFold DB structure {}	Obteniendo estructura de AlphaFold DB {}
+Fetching InterPro domains	Obteniendo dominios InterPro
+Fetching RCSB PDB structure {}	Obteniendo estructura de RCSB PDB {}
+Genetic	Genético
+Human primary	Primarias humanas
+Loading…	Cargando…
+Obs. vs. Pred.	Obs. vs. Pred.
+PAE domains: {} (mean {} Å)	Dominios PAE: {} (media {} Å)
+PAE matrix	Matriz PAE
+PERTURBATION TYPE	TIPO DE PERTURBACIÓN
+Patient tumors	Tumores de pacientes
+Perturbation Effects	Efectos de perturbación
+Predict	Predecir
+Primary Cells	Células primarias
+RCSB PDB	RCSB PDB
+Residual Response	Respuesta residual
+Run CellGemma single-cell perturbation live	Ejecutar perturbación unicelular CellGemma en vivo
+Search UniProtKB	Buscar en UniProtKB
+Searching UniProtKB for {}	Buscando {} en UniProtKB
+UniProt ID, gene or PDB ID	ID UniProt, gen o ID PDB
+UniProt search	Buscar UniProt
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT media {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	elige contexto celular y perturbación · Predecir transmite cambios residuales de CellGemma en vivo
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	vs. PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

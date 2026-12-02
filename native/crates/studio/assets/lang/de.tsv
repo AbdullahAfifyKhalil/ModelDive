@@ -214,7 +214,7 @@ Look inside	Ins Innere
 Look inside a model	Schau in ein Modell hinein
 Looking up…	Suche …
 MATH	MATHEMATIK
-Made by Afify · {}	Von Afify · {}
+Made by Afify Enterprises · {}	Von Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	Das Vokabular wird als Galaxie kartiert
 Mean	Mittelwert
 Mean size	Mittlere Größe
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	Öffne ein Modell, um zu sehen, was es braucht.
 Open a model…	Modell öffnen …
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Öffne ein beliebiges KI-Modell und schau hinein: seine Dateien, Architektur und Gewichte, Tokenizer und Embeddings und was im Inneren passiert, während es läuft – Attention, Logit-Lens, Attribution, Experten, Patching, Steering und eine Live-Ansicht jedes Schritts. Eine native App mit eigener Engine, die Modelle an Ort und Stelle liest, ohne sie ganz in den Speicher zu laden.
-Open source · Apache License 2.0	Open Source · Apache-Lizenz 2.0
+Open source · MIT License	Open Source · Apache-Lizenz 2.0
 OpenAI-compatible	OpenAI-kompatibel
 Opening	Öffne
 Open…	Öffnen …
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	Das Bild konnte nicht gelesen werden: {}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	Nicht unterstütztes Bildformat (PNG, JPEG, GIF, BMP oder WebP verwenden).
 The picture is too large (limit 5 MB).	Das Bild ist zu groß (Limit 5 MB).
 CRAM v3.1 decoded with embedded slice reference	CRAM v3.1 mit eingebetteter Slice-Referenz dekodiert
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · Ø pLDDT {} · {} IDR
+Analysing pLDDT confidence and PAE domains	Analysiere pLDDT-Konfidenz und PAE-Domänen
+CELLULAR CONTEXT	ZELLULÄRER KONTEXT
+Cancer lines	Krebszelllinien
+Cell	Zelle
+Cell Lines	Zelllinien
+Cell Response − Mean =	Zellantwort − Mittelwert =
+Chain	Kette
+Chemical	Chemisch
+Clinical	Klinisch
+Clinical TME	Klinisches TME
+Compare PDB	PDB vergleichen
+Contact map	Kontaktkarte
+Cytokines	Zytokine
+Decoder: Stage 1 only	Decoder: nur Stufe 1
+Decoder: {}	Decoder: {}
+Diff. Expression	Diff. Expression
+Domains	Domänen
+Drug, cytokine or gene	Wirkstoff, Zytokin oder Gen
+Enter a 4-character PDB ID (for example 1TUP)	4-stellige PDB-ID eingeben (z. B. 1TUP)
+Enter a UniProt accession (for example P04637)	UniProt-Accession eingeben (z. B. P04637)
+Enter a gene, protein name or UniProt ID	Gen, Proteinname oder UniProt-ID eingeben
+Fetch from DeepMind AlphaFold DB	Aus DeepMind AlphaFold DB laden
+Fetch or compare RCSB PDB structure	RCSB-PDB-Struktur laden oder vergleichen
+Fetching AlphaFold DB structure {}	Lade AlphaFold-DB-Struktur {}
+Fetching InterPro domains	Lade InterPro-Domänen
+Fetching RCSB PDB structure {}	Lade RCSB-PDB-Struktur {}
+Genetic	Genetisch
+Human primary	Humane Primärzellen
+Loading…	Wird geladen…
+Obs. vs. Pred.	Beob. vs. Vorher.
+PAE domains: {} (mean {} Å)	PAE-Domänen: {} (Ø {} Å)
+PAE matrix	PAE-Matrix
+PERTURBATION TYPE	PERTURBATIONSTYP
+Patient tumors	Patiententumoren
+Perturbation Effects	Perturbationseffekte
+Predict	Vorhersagen
+Primary Cells	Primärzellen
+RCSB PDB	RCSB PDB
+Residual Response	Residuum-Antwort
+Run CellGemma single-cell perturbation live	CellGemma Einzelzell-Perturbation live ausführen
+Search UniProtKB	UniProtKB durchsuchen
+Searching UniProtKB for {}	Suche in UniProtKB nach {}
+UniProt ID, gene or PDB ID	UniProt-ID, Gen oder PDB-ID
+UniProt search	UniProt-Suche
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT Ø {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	Zellkontext & Perturbation wählen · Vorhersagen streamt Live-Residuen von CellGemma
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	vs. PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

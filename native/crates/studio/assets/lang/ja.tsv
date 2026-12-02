@@ -214,7 +214,7 @@ Look inside	内部を見る
 Look inside a model	モデルの中をのぞく
 Looking up…	検索中…
 MATH	数学
-Made by Afify · {}	制作 Afify · {}
+Made by Afify Enterprises · {}	制作 Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	語彙を銀河にマッピング中
 Mean	平均
 Mean size	平均の大きさ
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	モデルを開くと、必要なものが表示されます。
 Open a model…	モデルを開く…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	あらゆるAIモデルを開いて中をのぞけます。ファイル、アーキテクチャ、重み、トークナイザーと埋め込み、そして実行中に内部で起きていること — アテンション、ロジットレンズ、アトリビューション、エキスパート、パッチング、ステアリング、各ステップのライブ表示。独自エンジンを備えた1つのネイティブアプリで、モデル全体をメモリに読み込まずにその場で読みます。
-Open source · Apache License 2.0	オープンソース · Apache License 2.0
+Open source · MIT License	オープンソース · MIT License
 OpenAI-compatible	OpenAI互換
 Opening	開いています
 Open…	開く…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	画像を読み込めませんでした: {}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	未対応の画像形式です(PNG、JPEG、GIF、BMP、または WebP を使用してください)。
 The picture is too large (limit 5 MB).	画像が大きすぎます(上限 5 MB)。
 CRAM v3.1 decoded with embedded slice reference	埋め込みスライスリファレンスを使用して CRAM v3.1 をデコードしました
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · 平均 pLDDT {} · {} IDR
+Analysing pLDDT confidence and PAE domains	pLDDT 信頼度と PAE ドメインを解析中
+CELLULAR CONTEXT	細胞コンテキスト
+Cancer lines	がん細胞株
+Cell	細胞
+Cell Lines	細胞株
+Cell Response − Mean =	細胞応答 − 平均 =
+Chain	鎖
+Chemical	化合物
+Clinical	臨床
+Clinical TME	臨床 TME
+Compare PDB	PDB と比較
+Contact map	コンタクトマップ
+Cytokines	サイトカイン
+Decoder: Stage 1 only	デコーダー: Stage 1 のみ
+Decoder: {}	デコーダー: {}
+Diff. Expression	発現変動
+Domains	ドメイン
+Drug, cytokine or gene	薬剤・サイトカイン・遺伝子
+Enter a 4-character PDB ID (for example 1TUP)	4 文字の PDB ID を入力してください（例: 1TUP）
+Enter a UniProt accession (for example P04637)	UniProt アクセッションを入力してください（例: P04637）
+Enter a gene, protein name or UniProt ID	遺伝子名・タンパク質名・UniProt ID を入力してください
+Fetch from DeepMind AlphaFold DB	DeepMind AlphaFold DB から取得
+Fetch or compare RCSB PDB structure	RCSB PDB 構造を取得または比較
+Fetching AlphaFold DB structure {}	AlphaFold DB 構造 {} を取得中
+Fetching InterPro domains	InterPro ドメインを取得中
+Fetching RCSB PDB structure {}	RCSB PDB 構造 {} を取得中
+Genetic	遺伝的
+Human primary	ヒト初代細胞
+Loading…	読み込み中…
+Obs. vs. Pred.	実測 vs. 予測
+PAE domains: {} (mean {} Å)	PAE ドメイン: {}（平均 {} Å）
+PAE matrix	PAE 行列
+PERTURBATION TYPE	摂動タイプ
+Patient tumors	患者腫瘍
+Perturbation Effects	摂動効果
+Predict	予測
+Primary Cells	初代細胞
+RCSB PDB	RCSB PDB
+Residual Response	残差応答
+Run CellGemma single-cell perturbation live	CellGemma 単一細胞摂動をライブ実行
+Search UniProtKB	UniProtKB を検索
+Searching UniProtKB for {}	UniProtKB で {} を検索中
+UniProt ID, gene or PDB ID	UniProt ID・遺伝子・PDB ID
+UniProt search	UniProt 検索
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT 平均 {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	細胞コンテキストと摂動を選択 · 予測で CellGemma の残差変化をライブ表示
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	PDB {} と比較: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

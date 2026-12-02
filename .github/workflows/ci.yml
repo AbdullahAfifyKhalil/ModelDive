@@ -42,7 +42,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,lab]"
       - run: ruff check src tests
       - run: ruff format --check src tests
       - run: pytest -q

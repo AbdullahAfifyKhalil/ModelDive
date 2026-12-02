@@ -50,6 +50,7 @@ api-token
 *.bin
 *.mlmodel
 !native/crates/**/tests/fixtures/**
+!native/crates/**/tests/codec_data/**
 
 # ---------------------------------------------------------------------------
 # Python prototype & local caches

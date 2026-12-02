@@ -80,6 +80,7 @@ pub mod tutorial_sound;
 pub mod live_gnn;
 pub mod live_rec;
 pub mod live_clip;
+pub mod live_cell;
 pub mod live_vlm;
 pub mod live_audio;
 pub mod live_speak;

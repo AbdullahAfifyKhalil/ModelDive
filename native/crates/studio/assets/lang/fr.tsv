@@ -214,7 +214,7 @@ Look inside	Regarder à l’intérieur
 Look inside a model	Regardez à l’intérieur d’un modèle
 Looking up…	Recherche…
 MATH	MATHS
-Made by Afify · {}	Conçu par Afify · {}
+Made by Afify Enterprises · {}	Conçu par Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	Cartographie du vocabulaire en galaxie
 Mean	Moyenne
 Mean size	Taille moyenne
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	Ouvrez un modèle pour voir ce dont il a besoin.
 Open a model…	Ouvrir un modèle…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Ouvrez n’importe quel modèle d’IA et regardez à l’intérieur : ses fichiers, son architecture et ses poids, le tokenizer et les embeddings, et ce qui s’y passe pendant qu’il tourne — attention, lentille de logits, attribution, experts, patching, pilotage et une vue en direct de chaque étape. Une seule application native dotée de son propre moteur, qui lit les modèles sur place sans les charger entièrement en mémoire.
-Open source · Apache License 2.0	Open source · Licence Apache 2.0
+Open source · MIT License	Open source · Licence MIT
 OpenAI-compatible	Compatible OpenAI
 Opening	Ouverture
 Open…	Ouvrir…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	Impossible de lire l’image : {}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	Format d’image non pris en charge (utilisez PNG, JPEG, GIF, BMP ou WebP).
 The picture is too large (limit 5 MB).	L’image est trop volumineuse (limite de 5 Mo).
 CRAM v3.1 decoded with embedded slice reference	CRAM v3.1 décodé avec la référence de tranche intégrée
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · pLDDT moyen {} · {} IDR
+Analysing pLDDT confidence and PAE domains	Analyse de la confiance pLDDT et des domaines PAE
+CELLULAR CONTEXT	CONTEXTE CELLULAIRE
+Cancer lines	Lignées cancéreuses
+Cell	Cellule
+Cell Lines	Lignées cellulaires
+Cell Response − Mean =	Réponse cellulaire − Moyenne =
+Chain	Chaîne
+Chemical	Chimique
+Clinical	Clinique
+Clinical TME	TME clinique
+Compare PDB	Comparer PDB
+Contact map	Carte de contacts
+Cytokines	Cytokines
+Decoder: Stage 1 only	Décodeur : Étape 1 seule
+Decoder: {}	Décodeur : {}
+Diff. Expression	Expression diff.
+Domains	Domaines
+Drug, cytokine or gene	Médicament, cytokine ou gène
+Enter a 4-character PDB ID (for example 1TUP)	Saisissez un identifiant PDB à 4 caractères (par ex. 1TUP)
+Enter a UniProt accession (for example P04637)	Saisissez un numéro d'accès UniProt (par ex. P04637)
+Enter a gene, protein name or UniProt ID	Saisissez un gène, un nom de protéine ou un ID UniProt
+Fetch from DeepMind AlphaFold DB	Télécharger depuis DeepMind AlphaFold DB
+Fetch or compare RCSB PDB structure	Télécharger ou comparer une structure RCSB PDB
+Fetching AlphaFold DB structure {}	Téléchargement de la structure AlphaFold DB {}
+Fetching InterPro domains	Téléchargement des domaines InterPro
+Fetching RCSB PDB structure {}	Téléchargement de la structure RCSB PDB {}
+Genetic	Génétique
+Human primary	Primaires humaines
+Loading…	Chargement…
+Obs. vs. Pred.	Obs. vs. Préd.
+PAE domains: {} (mean {} Å)	Domaines PAE : {} (moyenne {} Å)
+PAE matrix	Matrice PAE
+PERTURBATION TYPE	TYPE DE PERTURBATION
+Patient tumors	Tumeurs de patients
+Perturbation Effects	Effets de perturbation
+Predict	Prédire
+Primary Cells	Cellules primaires
+RCSB PDB	RCSB PDB
+Residual Response	Réponse résiduelle
+Run CellGemma single-cell perturbation live	Exécuter une perturbation unicellulaire CellGemma en direct
+Search UniProtKB	Rechercher dans UniProtKB
+Searching UniProtKB for {}	Recherche de {} dans UniProtKB
+UniProt ID, gene or PDB ID	ID UniProt, gène ou ID PDB
+UniProt search	Recherche UniProt
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT moy. {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	choisissez le contexte cellulaire et la perturbation · Prédire diffuse les résidus CellGemma en direct
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	vs PDB {} : TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

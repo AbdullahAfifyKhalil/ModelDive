@@ -296,6 +296,10 @@ fn detect_kind(path: &Path) -> Detected {
     }
     let generates = architectures.iter().any(|a| a.ends_with("ForCausalLM") || a.ends_with("LMHeadModel") || a.ends_with("ForConditionalGeneration"));
     if generates || config.get("num_hidden_layers").is_some() {
+        if let Some(cg) = crate::bio_cellgemma::detect(path, &config) {
+            let dec = if cg.decoders.is_empty() { String::new() } else { format!(", {} expression decoders", cg.decoders.len()) };
+            return detected(ModelKind::TextGeneration, format!("CellGemma single-cell perturbation model (Gemma 4 E4B, {} layers{dec})", cg.layers));
+        }
         let name = architectures.first().cloned().unwrap_or_else(|| model_type.clone());
         return detected(ModelKind::TextGeneration, format!("Language model ({name})"));
     }

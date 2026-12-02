@@ -125,6 +125,8 @@ pub struct Opened {
     /// A vision-language model (SmolVLM, LLaVA, Qwen2-VL, PaliGemma): Chat takes pictures, See has Look.
     pub vlm_model: bool,
     pub vlm: Option<Job<Arc<modeldive_engine::vlm::Vlm>>>,
+    /// Detected Google DeepMind CellGemma single-cell perturbation model (Gemma 4 E4B + decoders/).
+    pub cellgemma: Option<modeldive_engine::bio_cellgemma::CellGemmaInfo>,
 }
 
 /// A model runner of some kind, loading in the background.
@@ -690,7 +692,8 @@ fn open_now(path: PathBuf, p: &jobs::Progress) -> Result<Opened, String> {
         let contrastive = detected.kind == ModelKind::VisionEncoder && modeldive_engine::clip::supports(&source.folder(), &source.config());
         let vlm_model = detected.kind == ModelKind::VisionEncoder && modeldive_engine::vlm::supports(&source.config());
         let image_classifier = !vlm_model && !contrastive && detected.kind == ModelKind::VisionEncoder && modeldive_engine::vit::supports(&source.config());
-        Ok(Opened { path, source, runnable, summary, tokens, engine: None, kind: detected.kind, kind_description: detected.description, memory_warning: None, translator: None, listener: None, audio: None, policy: None, forecaster: None, gnn: None, rec: None, generative: None, vision: None, vit: None, image_classifier, contrastive, clip: None, diffusion: None, encoder: None, network: None, remote, family, vlm_model, vlm: None })
+        let cellgemma = modeldive_engine::bio_cellgemma::detect(&path, &source.config());
+        Ok(Opened { path, source, runnable, summary, tokens, engine: None, kind: detected.kind, kind_description: detected.description, memory_warning: None, translator: None, listener: None, audio: None, policy: None, forecaster: None, gnn: None, rec: None, generative: None, vision: None, vit: None, image_classifier, contrastive, clip: None, diffusion: None, encoder: None, network: None, remote, family, vlm_model, vlm: None, cellgemma })
     }
 }
 

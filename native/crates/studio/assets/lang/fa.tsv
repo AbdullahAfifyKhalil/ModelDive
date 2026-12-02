@@ -214,7 +214,7 @@ Look inside	نگاهی به درون
 Look inside a model	نگاهی به درون یک مدل
 Looking up…	در حال جستجو…
 MATH	ریاضی
-Made by Afify · {}	ساخته Afify · {}
+Made by Afify Enterprises · {}	ساخته Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	در حال چیدن واژگان در یک کهکشان
 Mean	میانگین
 Mean size	میانگین اندازه
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	یک مدل باز کنید تا ببینید به چه نیاز دارد.
 Open a model…	باز کردن مدل…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	هر مدل هوش مصنوعی را باز کنید و درونش را ببینید: فایل‌ها، معماری و وزن‌ها، tokenizer و embeddingها، و آنچه هنگام اجرا درونش رخ می‌دهد — attention، logit lens، attribution، expertها، patching، steering و نمای زنده هر گام. یک برنامه بومی با موتور خودش که مدل‌ها را درجا و بدون بارگذاری کامل در حافظه می‌خواند.
-Open source · Apache License 2.0	متن‌باز · Apache License 2.0
+Open source · MIT License	متن‌باز · MIT License
 OpenAI-compatible	سازگار با OpenAI
 Opening	در حال باز کردن
 Open…	باز کردن…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	خواندن تصویر ممکن نشد: {}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	قالب تصویر پشتیبانی نمی‌شود (از PNG، JPEG، GIF، BMP یا WebP استفاده کنید).
 The picture is too large (limit 5 MB).	حجم تصویر بیش از حد زیاد است (حداکثر ۵ مگابایت).
 CRAM v3.1 decoded with embedded slice reference	CRAM v3.1 با مرجع برش تعبیه‌شده رمزگشایی شد
+AlphaFold DB	پایگاه AlphaFold
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · میانگین pLDDT {} · {} IDR
+Analysing pLDDT confidence and PAE domains	در حال تحلیل اطمینان pLDDT و دامنه‌های PAE
+CELLULAR CONTEXT	بافت سلولی
+Cancer lines	رده‌های سرطانی
+Cell	سلول
+Cell Lines	رده‌های سلولی
+Cell Response − Mean =	پاسخ سلول − میانگین =
+Chain	زنجیره
+Chemical	شیمیایی
+Clinical	بالینی
+Clinical TME	ریزمحیط تومور بالینی
+Compare PDB	مقایسه با PDB
+Contact map	نقشه تماس
+Cytokines	سایتوکاین‌ها
+Decoder: Stage 1 only	دکدر: فقط مرحله ۱
+Decoder: {}	دکدر: {}
+Diff. Expression	بیان افتراقی
+Domains	دامنه‌ها
+Drug, cytokine or gene	دارو، سایتوکاین یا ژن
+Enter a 4-character PDB ID (for example 1TUP)	یک شناسه ۴ کاراکتری PDB وارد کنید (مثلاً 1TUP)
+Enter a UniProt accession (for example P04637)	شناسه UniProt را وارد کنید (مثلاً P04637)
+Enter a gene, protein name or UniProt ID	نام ژن، پروتئین یا شناسه UniProt را وارد کنید
+Fetch from DeepMind AlphaFold DB	دریافت از DeepMind AlphaFold DB
+Fetch or compare RCSB PDB structure	دریافت یا مقایسه ساختار RCSB PDB
+Fetching AlphaFold DB structure {}	در حال دریافت ساختار AlphaFold DB {}
+Fetching InterPro domains	در حال دریافت دامنه‌های InterPro
+Fetching RCSB PDB structure {}	در حال دریافت ساختار RCSB PDB {}
+Genetic	ژنتیکی
+Human primary	سلول‌های اولیه انسانی
+Loading…	در حال بارگذاری…
+Obs. vs. Pred.	مشاهده در برابر پیش‌بینی
+PAE domains: {} (mean {} Å)	دامنه‌های PAE: {} (میانگین {} Å)
+PAE matrix	ماتریس PAE
+PERTURBATION TYPE	نوع اختلال
+Patient tumors	تومورهای بیماران
+Perturbation Effects	اثرات اختلال
+Predict	پیش‌بینی
+Primary Cells	سلول‌های اولیه
+RCSB PDB	RCSB PDB
+Residual Response	پاسخ باقیمانده
+Run CellGemma single-cell perturbation live	اجرای زنده اختلال تک‌سلولی CellGemma
+Search UniProtKB	جستجو در UniProtKB
+Searching UniProtKB for {}	در حال جستجوی {} در UniProtKB
+UniProt ID, gene or PDB ID	شناسه UniProt، ژن یا PDB
+UniProt search	جستجوی UniProt
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	میانگین pLDDT {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	بافت سلولی و اختلال را انتخاب کنید · پیش‌بینی تغییرات باقیمانده CellGemma را زنده نمایش می‌دهد
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	در برابر PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

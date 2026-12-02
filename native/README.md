@@ -2,7 +2,7 @@
 
 Look inside any machine-learning model: open it, inspect its structure and weight distributions,
 run it, step through its live equations and 3-D internals, evaluate it, quantise or merge it,
-fine-tune it, explore 1,033+ interactive algorithms and bioinformatics files, and drive every
+fine-tune it, explore 1,041+ interactive algorithms and bioinformatics files, and drive every
 feature from an HTTP API, an MCP client, or the command line.
 
 ModelDive is a single native program written in Rust with **no external crates**: the model
@@ -20,12 +20,20 @@ Windows, and Linux, works fully offline, and sends nothing anywhere unless you e
 |---|---|
 | ![Overview, dark](../docs/screenshots/overview_dark.jpg) | ![Overview, light](../docs/screenshots/overview_light.jpg) |
 | ![Live, dark](../docs/screenshots/live_dark.jpg) | ![Logit lens, light](../docs/screenshots/inside_light.jpg) |
+| ![Live CellGemma, dark](../docs/screenshots/live_cell_dark.jpg) | ![DeepMind AlphaFold DB p53, dark](../docs/screenshots/bio_alphafold_dark.jpg) |
 | ![3-D world, dark](../docs/screenshots/world3d_dark.jpg) | ![Math formulas, dark](../docs/screenshots/math_dark.jpg) |
 | ![Algorithms, light](../docs/screenshots/algorithms_light.jpg) | ![Bioinformatics 3-D, dark](../docs/screenshots/bio_3d_dark.jpg) |
 | ![Overview in Arabic (right-to-left)](../docs/screenshots/overview_ar_light.jpg) | |
 
 ## Features
 
+- **Live Everywhere**: real-time Live LLM galaxy & 6-panel telemetry, **Live CellGemma** single-cell
+  perturbation mode (`Cell Response − Mean = Residual Response`, live Diff. Expression /
+  Perturbation Effects / Obs. vs. Pred. + Stage 2 `ExpressionDecoder`), dedicated live runners for
+  diffusion/rectified-flow, VLMs, speech/MusicGen, Mamba/RWKV, CNNs/trees/SVMs, GNNs, RL policies,
+  time-series, GANs/flows, and recommenders; live 3-D walk-inside world & WebXR VR/AR; live LaTeX
+  Math & AdamW/LoRA lab; live streaming 3-D Datasets, Training loss landscapes, and Agent Lab;
+  shared `Workspace::clock`, scrubbing, MP4 & offline HTML recordings.
 - **Inspect**: overview, tensors, architecture and byte-level architecture map, 3-D Model MRI,
   live typeset LaTeX **Math** equations verified against the engine, weight health, trust & safety
   scans, model cards, deployment estimator, embeddings, tokenizer.
@@ -37,10 +45,13 @@ Windows, and Linux, works fully offline, and sends nothing anywhere unless you e
   biographies, concept search.
 - **Evaluate**: benchmarks for every model kind, calibration, failure clustering, Arena Elo
   battles, profiler, red-team bench, memorisation & privacy, agent / trace lab, comparisons.
-- **Learn & Science**: 1,033+ interactive algorithms with live traces, races, complexity curve
-  fitting, and a 1M+ catalogue; full **Bioinformatics** suite (FASTA/FASTQ, SAM/BAM/CRAM v3.0 &
-  v3.1 + `.crai`, VCF/BCF, GFF/GTF, BED, `.csi` >512 Mb indexing, PDB/mmCIF 3-D structures &
-  contact maps, Newick, AnnData `.h5ad`, mzML, Turner 2004 RNA folding, genome browser).
+- **Learn & Science**: 1,041+ interactive algorithms with live traces, races, complexity curve
+  fitting, and a 1M+ catalogue; full **Bioinformatics & DeepMind AlphaFold DB** suite (native
+  AlphaFold DB predicted structures + PAE domain segmentation + pLDDT confidence & IDR profiling,
+  UniProtKB search, experimental RCSB PDB fetch & TM-score/GDT-TS/lDDT comparison, InterPro domain
+  annotations, FASTA/FASTQ, SAM/BAM/CRAM v3.0 & v3.1 + `.crai`, VCF/BCF, GFF/GTF, BED, `.csi`
+  >512 Mb indexing, PDB/mmCIF 3-D structures & contact maps, Newick, AnnData `.h5ad`, mzML,
+  DSSP/Ramachandran, 3Di structural alphabet, Turner 2004 RNA folding, genome browser).
 - **Data**: datasets (JSONL / CSV / Parquet / Arrow / Hub / Kaggle), data-prep toolkit, interactive
   3-D datasets.
 - **Build & Train**: design a model from scratch, pipeline canvas, training, fine-tuning

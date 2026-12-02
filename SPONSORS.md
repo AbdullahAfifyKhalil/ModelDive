@@ -1,66 +1,83 @@
-# Sponsor ModelDive
+<div align="center">
 
-ModelDive is **100% open-source (MIT)**, **offline-first**, **zero-telemetry**, and engineered from
-scratch in pure Rust with **zero external crates**.
+# Support ModelDive & Afify Enterprises Open Source
 
-If ModelDive helps you inspect models, debug architectures, teach ML, explore algorithms, or
-analyse bioinformatics data, sponsoring its development directly helps keep it independent,
-maintained, and free for everyone.
+**Independent, zero-dependency AI interpretability, 3-D/VR model exploration, structural & single-cell biology, and upcoming open-source software — built by [Afify Enterprises](https://afify.co).**
 
-<p align="center">
-  <a href="https://github.com/sponsors/AbdullahAfifyKhalil">
-    <img src="https://img.shields.io/badge/Sponsor%20on%20GitHub-%E2%9D%A4-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor Abdullah Afify on GitHub" />
-  </a>
-</p>
+[![One-Time Support](https://img.shields.io/badge/One--Time%20Support-%E2%9D%A4%20No%20Subscription-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)
+[![Monthly Sponsor](https://img.shields.io/badge/Monthly%20Sponsor-GitHub%20Sponsors-db2777?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil)
+[![Afify Enterprises](https://img.shields.io/badge/Afify%20Enterprises-afify.co-111827?style=for-the-badge&logo=globe&logoColor=white)](https://afify.co)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2563eb?style=for-the-badge)](LICENSE)
+
+</div>
 
 ---
 
-## What Sponsorship Funds
+## Quick One-Time Support — Zero Subscription Needed
 
-Every contribution goes directly toward real engineering and infrastructure costs:
+Prefer to support our work without a recurring subscription? **[Send a quick one-time contribution on GitHub Sponsors](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)** — choose **$5, $15, $50, $250, $1,000**, or any custom one-time amount.
 
-1. **Signed & Notarised Desktop Installers** — Apple Developer Program membership (macOS
-   notarisation) and Windows code-signing certificates so every release installs cleanly with zero
-   OS security warnings.
-2. **Cross-Platform, GPU & XR Test Hardware** — Dedicated Linux (Wayland/X11), Windows
-   (Win32/Direct2D/CUDA/DirectML), and standalone VR/AR headset testing for every release.
-3. **Zero-Lag Upstream Format & Architecture Coverage** — Keeping all 12 upstream registries
-   (GGUF, Safetensors, Transformers, Diffusers, MLX, ONNX, TFLite, Core ML, ExecuTorch,
-   bioinformatics codecs) up to date as new model families ship.
-4. **Full-Time Independent Maintenance** — Issue triage, PR reviews, performance engineering,
-   security hardening, and new interpretability / scientific tools.
+Every contribution fuels **both [ModelDive](https://github.com/AbdullahAfifyKhalil/ModelDive) and all upcoming MIT open-source releases from [Afify Enterprises](https://afify.co)**.
 
 ---
 
-## Sponsorship Tiers
+## What Your Support Fuels
 
-Available as **monthly** or **one-time** support via
-[GitHub Sponsors](https://github.com/sponsors/AbdullahAfifyKhalil):
+**Afify Enterprises** ([afify.co](https://afify.co) · *software · hardware · media*), led by **Abdullah Afify** ([@AbdullahAfifyKhalil](https://github.com/AbdullahAfifyKhalil)), builds independent, local-first, zero-telemetry tools across AI engineering, scientific computing, and developer systems:
 
-| Tier | Amount | Recognition & Impact |
-| --- | --- | --- |
-| **Coffee / One-Time Backer** | Any one-time amount | Helps fuel ongoing development and releases |
-| **Community Supporter** | $5 / month | GitHub Sponsor badge + listed in Community Backers below |
-| **Builder** | $15 / month | Listed in Supporters below + vote on roadmap priorities |
-| **Pro Backer** | $50 / month | Highlighted individual/lab link in `SPONSORS.md` + priority bug triage |
-| **Silver Sponsor (Team / Lab)** | $250 / month | Team logo & link in `README.md` and `SPONSORS.md` + priority format/architecture requests |
-| **Gold Sponsor (Organization)** | $1,000 / month | Featured banner logo & link at the top of `README.md` and `SPONSORS.md` + direct roadmap input |
+- **ModelDive (Flagship)** — 36 native model formats (2,029 / 2,029 upstream registry coverage), Live Everywhere runners (LLM galaxy, **Live CellGemma**, diffusion, VLMs, speech, Mamba/RWKV, GNNs, RL, time-series, GANs, recommenders), 3-D Walk-Inside World & WebXR VR/AR, DeepMind AlphaFold DB / UniProtKB / RCSB PDB / InterPro, 1,041+ interactive algorithms, and 25 languages including native RTL.
+- **Upcoming Open-Source Releases** — New zero-dependency native tools for AI engineering, scientific visualization, and high-performance local systems — always MIT-licensed and offline-first.
 
-*Note: ModelDive remains 100% MIT-licensed and open to everyone regardless of sponsorship status.*
+| Focus Area | Concrete Deliverables |
+| --- | --- |
+| **Upcoming Open-Source Releases** | Engineering and releasing the next wave of MIT open-source tools from [Afify Enterprises](https://afify.co). |
+| **Signed & Notarised Installers** | Apple Developer ID notarisation (macOS) and code-signing certificates (Windows) for warning-free downloads. |
+| **Hardware, GPU & XR Lab** | Dedicated Linux (Wayland/X11), Windows (Direct2D/CUDA/DirectML), and standalone VR/AR headset verification. |
+| **Frontier Architecture & Science Tracking** | Day-one support for new model families (Gemma, Llama, Qwen, DeepSeek, Flux, CellGemma, AlphaFold) and zero-gap registries. |
+
+---
+
+## One-Time Support Tiers (Recommended — No Subscription)
+
+[Sponsor Once on GitHub](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time):
+
+| Tier | One-Time | Recognition & Impact |
+| --- | :---: | --- |
+| **Coffee & Appreciation** | **$5** | GitHub Sponsor badge + fuels independent MIT releases at [Afify Enterprises](https://afify.co). |
+| **Feature Fuel** | **$15** | Listed in **Community Backers** below + vote on roadmap priorities & upcoming open-source releases. |
+| **Release Patron** | **$50** | Credit in the next GitHub Release notes + highlighted link in `SPONSORS.md` + priority issue/format review. |
+| **Lab & Team Backer** | **$250** | Team or lab logo & link in `README.md` and `SPONSORS.md` + priority architecture/format request. |
+| **Institutional & Enterprise Grant** | **$1,000** | Featured organization logo & link in `README.md` and `SPONSORS.md` + direct roadmap input with [Afify Enterprises](https://afify.co). |
+
+## Monthly Sponsorship Tiers
+
+For ongoing backers, labs, and organizations ([Sponsor Monthly on GitHub](https://github.com/sponsors/AbdullahAfifyKhalil)):
+
+| Tier | Monthly | Recognition & Impact |
+| --- | :---: | --- |
+| **Community Supporter** | **$5 / mo** | GitHub Sponsor badge + listed in **Community Backers** below. |
+| **Open-Source Builder** | **$15 / mo** | Listed in **Builders** below + vote on ModelDive & upcoming open-source priorities. |
+| **Pro Researcher & Lab** | **$50 / mo** | Highlighted individual or lab link in `SPONSORS.md` + priority issue triage across our open-source repos. |
+| **Silver Sponsor** | **$250 / mo** | Organization logo & link in `README.md` and `SPONSORS.md` + priority format, architecture, and feature requests. |
+
+*All ModelDive and Afify Enterprises open-source projects remain 100% MIT-licensed and free for everyone regardless of sponsorship status.*
 
 ---
 
 ## Our Sponsors
 
-### Gold Sponsors
+### Enterprise & Silver Sponsors
 
-*Become ModelDive's first Gold Sponsor — [sponsor on GitHub](https://github.com/sponsors/AbdullahAfifyKhalil).*
+*Become our first featured sponsor — [sponsor once](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time) or [monthly on GitHub](https://github.com/sponsors/AbdullahAfifyKhalil).*
 
-### Silver Sponsors
+### Release Patrons, Builders & Community Backers
 
-*Become ModelDive's first Silver Sponsor — [sponsor on GitHub](https://github.com/sponsors/AbdullahAfifyKhalil).*
+*Thank you to everyone who stars, shares, reports bugs, contributes code or translations, and backs open-source engineering at [Afify Enterprises](https://afify.co)!*
 
-### Community Backers & Supporters
+---
 
-*Thank you to everyone who stars, shares, reports bugs, contributes code or translations, and
-sponsors ModelDive!*
+<div align="center">
+
+Built with craft by **[Afify Enterprises](https://afify.co)** · [github.com/AbdullahAfifyKhalil/ModelDive](https://github.com/AbdullahAfifyKhalil/ModelDive)
+
+</div>

@@ -214,7 +214,7 @@ Look inside	İçine bak
 Look inside a model	Bir modelin içine bakın
 Looking up…	Aranıyor…
 MATH	MATEMATİK
-Made by Afify · {}	Afify tarafından yapıldı · {}
+Made by Afify Enterprises · {}	Afify Enterprises tarafından yapıldı · {}
 Mapping the vocabulary into a galaxy	Söz varlığı bir galaksiye yerleştiriliyor
 Mean	Ortalama
 Mean size	Ortalama boyut
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	Neye ihtiyaç duyduğunu görmek için bir model açın.
 Open a model…	Model aç…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Herhangi bir yapay zekâ modelini açın ve içine bakın: dosyaları, mimarisi ve ağırlıkları, tokenizer'ı ve embedding'leri, çalışırken içinde olanlar — attention, logit lens, atıf, uzmanlar, patching, steering ve her adımın canlı görünümü. Kendi motoruna sahip, modelleri tamamını belleğe yüklemeden yerinde okuyan tek bir yerel uygulama.
-Open source · Apache License 2.0	Açık kaynak · Apache License 2.0
+Open source · MIT License	Açık kaynak · MIT License
 OpenAI-compatible	OpenAI uyumlu
 Opening	Açılıyor
 Open…	Aç…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	Resim okunamadı: {}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	Desteklenmeyen resim biçimi (PNG, JPEG, GIF, BMP veya WebP kullanın).
 The picture is too large (limit 5 MB).	Resim çok büyük (sınır 5 MB).
 CRAM v3.1 decoded with embedded slice reference	CRAM v3.1 gömülü dilim referansı ile çözüldü
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · ort. pLDDT {} · {} IDR
+Analysing pLDDT confidence and PAE domains	pLDDT güveni ve PAE alanları analiz ediliyor
+CELLULAR CONTEXT	HÜCRESEL BAĞLAM
+Cancer lines	Kanser hatları
+Cell	Hücre
+Cell Lines	Hücre hatları
+Cell Response − Mean =	Hücre Yanıtı − Ortalama =
+Chain	Zincir
+Chemical	Kimyasal
+Clinical	Klinik
+Clinical TME	Klinik TME
+Compare PDB	PDB karşılaştır
+Contact map	Temas haritası
+Cytokines	Sitokinler
+Decoder: Stage 1 only	Kod çözücü: yalnız Aşama 1
+Decoder: {}	Kod çözücü: {}
+Diff. Expression	Farklı İfade
+Domains	Alanlar
+Drug, cytokine or gene	İlaç, sitokin veya gen
+Enter a 4-character PDB ID (for example 1TUP)	4 karakterli bir PDB kimliği girin (örneğin 1TUP)
+Enter a UniProt accession (for example P04637)	Bir UniProt erişim numarası girin (örneğin P04637)
+Enter a gene, protein name or UniProt ID	Bir gen, protein adı veya UniProt kimliği girin
+Fetch from DeepMind AlphaFold DB	DeepMind AlphaFold DB'den getir
+Fetch or compare RCSB PDB structure	RCSB PDB yapısını getir veya karşılaştır
+Fetching AlphaFold DB structure {}	AlphaFold DB yapısı {} getiriliyor
+Fetching InterPro domains	InterPro alanları getiriliyor
+Fetching RCSB PDB structure {}	RCSB PDB yapısı {} getiriliyor
+Genetic	Genetik
+Human primary	İnsan primer
+Loading…	Yükleniyor…
+Obs. vs. Pred.	Göz. vs. Tah.
+PAE domains: {} (mean {} Å)	PAE alanları: {} (ort. {} Å)
+PAE matrix	PAE matrisi
+PERTURBATION TYPE	PERTÜRBASYON TÜRÜ
+Patient tumors	Hasta tümörleri
+Perturbation Effects	Pertürbasyon Etkileri
+Predict	Tahmin et
+Primary Cells	Primer Hücreler
+RCSB PDB	RCSB PDB
+Residual Response	Artık Yanıt
+Run CellGemma single-cell perturbation live	CellGemma tek hücreli pertürbasyonu canlı çalıştır
+Search UniProtKB	UniProtKB'de ara
+Searching UniProtKB for {}	UniProtKB'de {} aranıyor
+UniProt ID, gene or PDB ID	UniProt ID, gen veya PDB ID
+UniProt search	UniProt ara
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT ort. {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	hücresel bağlam ve pertürbasyon seçin · Tahmin et canlı CellGemma artık değişimlerini akıtır
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	PDB {} ile: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

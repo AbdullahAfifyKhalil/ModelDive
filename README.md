@@ -8,11 +8,11 @@
 [![Zero External Crates](https://img.shields.io/badge/Rust-Zero%20External%20Crates-orange.svg)](native/Cargo.lock)
 [![Platforms](https://img.shields.io/badge/Platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey.svg)](#quick-start)
 [![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
-[![Algorithms](https://img.shields.io/badge/Algorithms-1%2C033%20Interactive-purple.svg)](#1033-interactive-algorithms--1m-catalogue)
+[![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--1m-catalogue)
 [![Tests](https://img.shields.io/badge/Tests-830%2B%20Passing-brightgreen.svg)](scripts/check_all.sh)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil)
 
-[Quick Start](#quick-start) · [Screenshots](#screenshots) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Sponsor](#support-modeldive)
+[Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support-modeldive--upcoming-open-source)
 
 </div>
 
@@ -22,16 +22,18 @@ ModelDive opens machine-learning weights, graphs, datasets, and bioinformatics f
 
 ## Screenshots
 
-*Captured natively on **Qwen2.5-1.5B-Instruct**, the built-in **Algorithms** lab, and a **60-residue alpha-beta protein domain**.*
+*Captured natively on **Qwen2.5-1.5B-Instruct**, the built-in **Algorithms** lab, **Live CellGemma**, and **DeepMind AlphaFold v6 Human p53 (`P04637`)**.*
 
 | Overview (Dark) | Overview (Light) |
 | :---: | :---: |
 | ![Overview dark](docs/screenshots/overview_dark.jpg) | ![Overview light](docs/screenshots/overview_light.jpg) |
 | **Live Generation Galaxy & Telemetry (Dark)** | **Logit Lens Layer Predictions (Light)** |
 | ![Live dark](docs/screenshots/live_dark.jpg) | ![Inside light](docs/screenshots/inside_light.jpg) |
+| **Live CellGemma Perturbation Pipeline (Dark)** | **DeepMind AlphaFold DB (`P04637`) pLDDT 3-D & Contact Map (Dark)** |
+| ![Live CellGemma dark](docs/screenshots/live_cell_dark.jpg) | ![AlphaFold p53 3-D dark](docs/screenshots/bio_alphafold_dark.jpg) |
 | **3-D Walk-Inside World (Dark)** | **Typeset LaTeX Math & Tensor Inspector (Dark)** |
 | ![3-D World dark](docs/screenshots/world3d_dark.jpg) | ![Math dark](docs/screenshots/math_dark.jpg) |
-| **1,033+ Interactive Algorithms & Complexity Fit (Light)** | **3-D Protein Structure & Contact Map (Dark)** |
+| **1,041+ Interactive Algorithms & Complexity Fit (Light)** | **3-D Protein Structure & Contact Map (Dark)** |
 | ![Algorithms light](docs/screenshots/algorithms_light.jpg) | ![Bioinformatics 3-D dark](docs/screenshots/bio_3d_dark.jpg) |
 
 <details>
@@ -40,6 +42,23 @@ ModelDive opens machine-learning weights, graphs, datasets, and bioinformatics f
 ![Overview in Arabic RTL](docs/screenshots/overview_ar_light.jpg)
 
 </details>
+
+---
+
+## Live Everywhere
+
+ModelDive isn't a static weight viewer—**every major workflow runs live, streams as it computes, stays synchronised on one shared clock, and can be scrubbed, replayed, or recorded.**
+
+| Live Mode | What You Watch & Control in Real Time |
+| --- | --- |
+| **Live LLM Galaxy & 6-Panel Telemetry** | Watch tokens emerge across a live 3-D probability galaxy alongside real-time entropy, top-k bars, layer-by-layer logit lens, attention arcs, residual-stream norms, and KV-cache growth. |
+| **Live Multimodal & Per-Family Runners** | Dedicated live visualisers for **Diffusion & Rectified-Flow** (SD 1.x/2.x/XL/SD3/Flux step-by-step latents, TAESD previews & cross-attention), **VLMs** (image tiles → connector → answer look-back arcs), **Speech & MusicGen** (CTC strips, delay staircases & live decoded audio), **Mamba / RWKV** (O(1) state conveyor), **CNNs / Trees / SVMs** (activation maps & live decision-tree paths), **GNNs** (message passing), **RL Policies** (live Gymnasium episodes), **Time-Series** (quantile fans), **GANs/Flows** (latent morphing), and **Recommenders**. |
+| **Live 3-D Walk-Inside World & WebXR VR/AR** | Step inside a running model in first person (desktop Metal 3-D or local Quest WebXR VR/AR). Drag **Temperature / Top-k / Top-p** to reshape the sampler landscape at 60–120 fps, grab **3-D steering vectors** to intervene and re-run live, or walk through multi-model halls and saved AR rooms. |
+| **Live Typeset LaTeX Math & Physics Lab** | Watch real tensor numbers flow through typeset equations on every token and training step, scrub AdamW gradient descent with morphing heatmaps, tweak individual weights or LoRA deltas live, and inspect live PDE residuals in physics models. |
+| **Live 3-D Datasets, Training & Agent Lab** | Stream rows into interactive GPU-instanced **3-D UMAP/t-SNE point clouds**, track live **3-D loss landscapes** during training/LoRA/DPO fine-tuning, and watch animated **Agent Lab** node wires light up with live token usage, cache hits, and cost curves. |
+| **Live CellGemma (Single-Cell Perturbation)** | Dedicated live visualiser for **Google DeepMind CellGemma (`google/cellgemma-e4b`)**: pick Cellular Context (`Clinical TME` / `Primary Cells` / `Cell Lines`) and Perturbation (`Chemical` / `Cytokines` / `Clinical` / `Genetic`), watch animated fibers pulse through the **CellGemma** orb (`Cell Response − Mean = Residual Response`) as Gemma 4 E4B streams `+GENE` / `−GENE` tokens, and inspect live **Diff. Expression**, **Perturbation Effects** heatmaps, **Obs. vs. Pred.** ($r / R^2$), Stage 2 `ExpressionDecoder` MLPs, and 3-D WebXR gene constellations. |
+| **Live Algorithms & Structural Biology** | Step through **1,041 animated algorithms** with live operation counters, head-to-head races, and $R^2$ complexity fits; brush live sequence alignments and explore **3-D DeepMind AlphaFold & PDB protein structures** with pLDDT confidence, PAE domain maps, and ESM contact/mutation overlays. |
+| **One Shared Clock & Recordings** | Scrub a token or training step once and every view follows via [`Workspace::clock`](native/crates/studio/src/workspace.rs); record flights and sessions to **H.264 MP4** or self-contained offline **HTML replays**. |
 
 ---
 
@@ -60,13 +79,15 @@ ModelDive opens machine-learning weights, graphs, datasets, and bioinformatics f
 - **13 runnable model kinds** and **100% upstream registry coverage (2,029 / 2,029 across 12 categories: 813 `transformers`, 180 GGUF archs, 101 GGUF pre-tokenizers, 124 `mlx-lm`, 295 `diffusers` pipelines, 211 ONNX ops, 209 TFLite ops)**: decoder LLMs (Llama, Qwen, Gemma, Mistral, DeepSeek, Mixtral MoE, Phi, Mamba/Mamba-2, RWKV, and more), encoder-decoder translation, Whisper & wav2vec 2.0 speech, BERT/embedder/reranker encoders, ViT/DeiT/CLIP/VLMs, VITS/MMS-TTS speech synthesis, Stable Diffusion latent diffusion, RL policies, time-series forecasters, PyTorch Geometric GNNs, GANs & normalising flows, and recommenders.
 - **Deep mechanistic interpretability**: Live generation with real-time galaxy & telemetry, Logit Lens, Attention & Head analysis, Attribution, Activation Patching, Concept Steering, Circuits, Sparse Features, Experts routing, Linear Probes, Neuron Biographies, Thought Timeline, and live typeset LaTeX **Math** equations verified numerically against the engine.
 
-### 1,033+ Interactive Algorithms & 1M+ Catalogue
-- **1,033 natively implemented algorithms** across sorting, searching, graphs, dynamic programming, geometry, string matching, cryptography, numerical methods, machine learning, and scientific computing.
+### 1,041+ Interactive Algorithms & 1M+ Catalogue
+- **1,041 natively implemented algorithms** across sorting, searching, graphs, dynamic programming, geometry, string matching, cryptography, compression, numerical methods, machine learning, and structural/computational biology.
 - Step-by-step animated traces, live operation counters (`comparisons`, `swaps`, `reads`, `writes`), head-to-head **Algorithm Races**, empirical complexity curve fitting ($R^2$ vs. theoretical $O(\cdot)$), 3-D visualisations, and a searchable 1M+ algorithm catalogue.
 
-### Bioinformatics Suite
-- Clean-room native readers for **FASTA, FASTQ, SAM, BAM, CRAM v3.0 & v3.1 (rANS Nx16, Arithmetic, FQZcomp, `tok3`, `.crai` slice streaming), VCF, BCF, GFF/GTF, BED, CSIv1 (`.csi` for >512 Mb chromosomes), PDB, mmCIF, Newick, AnnData (`.h5ad`), and mzML**.
-- Interactive **3-D protein structure viewer** (ribbon, sticks, surface, contacts, attention, mutations) paired with a live Contact Map, sequence alignment & brushing, phylogenetic trees, genome browser, protein language model runner, and **Turner 2004** nearest-neighbour RNA secondary-structure folding.
+### Bioinformatics, DeepMind AlphaFold DB & CellGemma Suite
+- **Native DeepMind AlphaFold DB, UniProtKB, RCSB PDB & InterPro integration**: search proteins by gene or name on UniProt, fetch **DeepMind AlphaFold predicted 3-D structures (mmCIF) + PAE matrices** and **experimental RCSB PDB structures** natively (zero crates, local disk cache, respects offline mode), and overlay **InterPro** domain annotations.
+- **Native DeepMind CellGemma (`google/cellgemma-e4b`) & Live Cell Mode**: auto-detects CellGemma checkpoints (Gemma 4 E4B backbone + extended HGNC gene vocabulary + Stage 2 `decoders/<dataset>/` `ExpressionDecoder` MLPs), builds structured single-cell prompts from presets or AnnData (`.h5ad`) cells, streams live `+GENE` / `−GENE` residual shifts (`Cell Response − Mean = Residual Response`), and renders live **Diff. Expression**, **Perturbation Effects**, **Obs. vs. Pred.**, and 3-D WebXR constellations.
+- **AlphaFold structural analysis & 33 traced biology algorithms**: interactive 3-D **pLDDT confidence colouring** (Very High / Confident / Low / Very Low + IDR disorder warnings), **PAE rigid domain segmentation & heatmap**, **TM-score / GDT-TS / RMSD / lDDT** predicted-vs-experimental structural superposition, **DSSP backbone secondary structure & Ramachandran $(\phi,\psi)$**, **Relative Contact Order**, **3Di-style structural alphabet alignment**, **Kyte–Doolittle hydropathy & isoelectric point**, plus **Turner 2004** nearest-neighbour RNA folding.
+- Clean-room native file readers for **FASTA, FASTQ, SAM, BAM, CRAM v3.0 & v3.1 (rANS Nx16, Arithmetic, FQZcomp, `tok3`, `.crai` slice streaming), VCF, BCF, GFF/GTF, BED, CSIv1 (`.csi` for >512 Mb chromosomes), PDB, mmCIF, Newick, AnnData (`.h5ad`), and mzML**, paired with a genome browser, Contact Map, phylogenetic tree viewer, and ESM-2 protein language model runner.
 
 ### Data Prep & 3-D Datasets
 - Native **JSONL, CSV/TSV, Parquet, Arrow, Hugging Face Hub, and Kaggle** browser with data profiling, cleaning pipelines, transforms, charts, contamination checks, and interactive **Datasets 3-D** point-cloud exploration.
@@ -128,6 +149,12 @@ cargo build --release
 # Start MCP server over stdio (for MCP-compatible clients)
 ./target/release/modeldive mcp --model path/to/model
 
+# Explore DeepMind AlphaFold structures, UniProt, experimental PDBs, and CellGemma natively
+./target/release/modeldive bio uniprot TP53
+./target/release/modeldive bio alphafold P04637 compare=1TUP
+./target/release/modeldive bio pdb 1UBQ
+./target/release/modeldive bio cellgemma path/to/cellgemma-e4b context=cell_lines kind=chemical perturbation=Imatinib
+
 # Call any of the 540+ capabilities directly from the shell
 ./target/release/modeldive capabilities
 ./target/release/modeldive call view.logit_lens.run --model path/to/model --json '{"prompt":"The capital of France is"}'
@@ -160,7 +187,7 @@ ModelDive/
 │   │   │               # quantisation (GGUF/GPTQ/AWQ/HQQ/EXL2/QuIP#), merging, interpretability hooks
 │   │   ├── ui/         # Zero-dependency 2-D/3-D renderer, LaTeX math typesetter, OS window/font FFI,
 │   │   │               # light/dark themes, native RTL layout engine
-│   │   ├── studio/     # 92 views, 1,033+ algorithms, 3-D world, WebXR headset server, MCP/HTTP server,
+│   │   ├── studio/     # 92 views, 1,041+ algorithms, 3-D world, WebXR headset server, MCP/HTTP server,
 │   │   │               # unified capability catalog, 25 language tables
 │   │   └── cli/        # Single `modeldive` binary (GUI launcher + headless server + MCP + CLI)
 │   ├── packaging/      # macOS .app/.dmg, Windows .zip/.msi, Linux .deb/AppImage recipes
@@ -187,19 +214,21 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`native/ARCHITECTURE.md`](native/
 
 ---
 
-## Support ModelDive
+## Support ModelDive & Upcoming Open Source
 
-ModelDive is independently built and maintained as **100% free, MIT-licensed, offline-first** software with zero telemetry and zero paywalls.
+ModelDive is built by **[Afify Enterprises](https://afify.co)** as **100% free, MIT-licensed, offline-first** software with zero telemetry and zero paywalls.
 
-If ModelDive saves you time or helps your research, lab, or team, please consider sponsoring development on **[GitHub Sponsors](https://github.com/sponsors/AbdullahAfifyKhalil)**:
+If ModelDive helps your engineering, research, or lab—and you want to fuel **both ModelDive and upcoming open-source releases from [Afify Enterprises](https://afify.co)**—you can make a quick **[one-time contribution (no subscription needed)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)** or become a **[monthly sponsor](https://github.com/sponsors/AbdullahAfifyKhalil)**:
 
+- **Upcoming open-source tools** from [Afify Enterprises](https://afify.co) in AI interpretability, systems, and science.
 - **Signed & notarised installers** (macOS Developer ID & Windows code-signing certificates).
 - **Dedicated cross-platform & XR test hardware** (Linux/Wayland, Windows/GPU, standalone VR/AR headsets).
 - **Fast tracking of new model architectures, formats, and scientific tools** as the ecosystem evolves.
 
-[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor%20on%20GitHub-%E2%9D%A4-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil)
+[![One-Time Support](https://img.shields.io/badge/One--Time%20Support-%E2%9D%A4%20No%20Subscription-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)
+[![Monthly Sponsor](https://img.shields.io/badge/Monthly%20Sponsor-GitHub%20Sponsors-db2777?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil)
 
-See [`SPONSORS.md`](SPONSORS.md) for sponsorship tiers and community recognition.
+See [`SPONSORS.md`](SPONSORS.md) for one-time & monthly tiers and community recognition.
 
 ---
 
@@ -209,8 +238,16 @@ The repository also retains the earlier Python package and static weight-only an
 
 ---
 
+## About Us
+
+ModelDive is built by **[Afify Enterprises](https://afify.co)** (*software · hardware · media*), led by **Abdullah Afify** ([@AbdullahAfifyKhalil](https://github.com/AbdullahAfifyKhalil)).
+
+We build independent, high-craft, local-first tools for AI interpretability, scientific computing, and transparent engineering—free of telemetry, lock-in, or bloated dependency trees. Learn more at **[afify.co](https://afify.co)**.
+
+---
+
 ## Licence
 
 ModelDive is 100% open-source software licensed under the **MIT License** — see [`LICENSE`](LICENSE) and [`native/THIRD_PARTY_NOTICES.md`](native/THIRD_PARTY_NOTICES.md).
 
-Created and maintained by **Abdullah Afify** ([@AbdullahAfifyKhalil](https://github.com/AbdullahAfifyKhalil)).
+Created and maintained by **[Afify Enterprises](https://afify.co)** / **Abdullah Afify** ([@AbdullahAfifyKhalil](https://github.com/AbdullahAfifyKhalil)).

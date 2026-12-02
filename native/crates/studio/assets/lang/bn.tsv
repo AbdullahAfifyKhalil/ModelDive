@@ -214,7 +214,7 @@ Look inside	ভেতরে দেখুন
 Look inside a model	একটি মডেলের ভেতরে দেখুন
 Looking up…	খোঁজা হচ্ছে…
 MATH	গণিত
-Made by Afify · {}	Afify-এর তৈরি · {}
+Made by Afify Enterprises · {}	Afify Enterprises-এর তৈরি · {}
 Mapping the vocabulary into a galaxy	শব্দভান্ডারকে একটি গ্যালাক্সিতে সাজানো হচ্ছে
 Mean	গড়
 Mean size	গড় আকার
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	মডেলটির কী দরকার দেখতে একটি মডেল খুলুন।
 Open a model…	মডেল খুলুন…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	যেকোনো AI মডেল খুলুন এবং এর ভেতরে দেখুন: এর ফাইল, আর্কিটেকচার ও ওয়েট, tokenizer ও embeddings, এবং চলার সময় ভেতরে কী ঘটে — attention, logit lens, attribution, expert, patching, steering এবং প্রতিটি ধাপের লাইভ ভিউ। নিজস্ব ইঞ্জিনসহ একটি নেটিভ অ্যাপ, যা মডেল পুরোটা মেমরিতে লোড না করেই জায়গায় বসে পড়ে।
-Open source · Apache License 2.0	ওপেন সোর্স · Apache License 2.0
+Open source · MIT License	ওপেন সোর্স · MIT License
 OpenAI-compatible	OpenAI-সামঞ্জস্যপূর্ণ
 Opening	খোলা হচ্ছে
 Open…	খুলুন…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	ছবিটি পড়া যায়নি: 
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	অসমর্থিত ছবির ফরম্যাট (PNG, JPEG, GIF, BMP বা WebP ব্যবহার করুন)।
 The picture is too large (limit 5 MB).	ছবিটি অনেক বড় (সীমা 5 MB)।
 CRAM v3.1 decoded with embedded slice reference	এমবেডেড স্লাইস রেফারেন্স দিয়ে CRAM v3.1 ডিকোড করা হয়েছে
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · গড় pLDDT {} · {} IDR
+Analysing pLDDT confidence and PAE domains	pLDDT আস্থা এবং PAE ডোমেইন বিশ্লেষণ করা হচ্ছে
+CELLULAR CONTEXT	কোষীয় প্রেক্ষাপট
+Cancer lines	ক্যান্সার সেল লাইন
+Cell	কোষ
+Cell Lines	সেল লাইন
+Cell Response − Mean =	কোষের প্রতিক্রিয়া − গড় =
+Chain	চেইন
+Chemical	রাসায়নিক
+Clinical	ক্লিনিক্যাল
+Clinical TME	ক্লিনিক্যাল TME
+Compare PDB	PDB তুলনা করুন
+Contact map	কন্ট্যাক্ট ম্যাপ
+Cytokines	সাইটোকাইন
+Decoder: Stage 1 only	ডিকোডার: কেবল ধাপ ১
+Decoder: {}	ডিকোডার: {}
+Diff. Expression	ডিফ. এক্সপ্রেশন
+Domains	ডোমেইন
+Drug, cytokine or gene	ওষুধ, সাইটোকাইন বা জিন
+Enter a 4-character PDB ID (for example 1TUP)	৪-অক্ষরের PDB ID লিখুন (যেমন 1TUP)
+Enter a UniProt accession (for example P04637)	একটি UniProt অ্যাক্সেশন লিখুন (যেমন P04637)
+Enter a gene, protein name or UniProt ID	জিন, প্রোটিনের নাম বা UniProt ID লিখুন
+Fetch from DeepMind AlphaFold DB	DeepMind AlphaFold DB থেকে আনুন
+Fetch or compare RCSB PDB structure	RCSB PDB কাঠামো আনুন বা তুলনা করুন
+Fetching AlphaFold DB structure {}	AlphaFold DB কাঠামো {} আনা হচ্ছে
+Fetching InterPro domains	InterPro ডোমেইন আনা হচ্ছে
+Fetching RCSB PDB structure {}	RCSB PDB কাঠামো {} আনা হচ্ছে
+Genetic	জিনগত
+Human primary	মানব প্রাথমিক
+Loading…	লোড হচ্ছে…
+Obs. vs. Pred.	পর্যবেক্ষিত বনাম অনুমিত
+PAE domains: {} (mean {} Å)	PAE ডোমেইন: {} (গড় {} Å)
+PAE matrix	PAE ম্যাট্রিক্স
+PERTURBATION TYPE	বিঘ্নের ধরন
+Patient tumors	রোগীর টিউমার
+Perturbation Effects	বিঘ্নের প্রভাব
+Predict	পূর্বাভাস
+Primary Cells	প্রাথমিক কোষ
+RCSB PDB	RCSB PDB
+Residual Response	অবশিষ্ট প্রতিক্রিয়া
+Run CellGemma single-cell perturbation live	CellGemma সিঙ্গল-সেল বিঘ্ন লাইভ চালান
+Search UniProtKB	UniProtKB অনুসন্ধান করুন
+Searching UniProtKB for {}	UniProtKB-এ {} খোঁজা হচ্ছে
+UniProt ID, gene or PDB ID	UniProt ID, জিন বা PDB ID
+UniProt search	UniProt অনুসন্ধান
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT গড় {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	কোষীয় প্রেক্ষাপট ও বিঘ্ন বাছুন · পূর্বাভাস লাইভ CellGemma অবশিষ্ট পরিবর্তন স্ট্রিম করে
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	PDB {} বনাম: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

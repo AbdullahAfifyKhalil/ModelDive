@@ -7,6 +7,7 @@ pub mod ast;
 pub mod audio;
 pub mod audio_model;
 pub mod bb;
+pub mod bio_cellgemma;
 pub mod bio_esm;
 pub mod bb_conv;
 pub mod bb_swin;

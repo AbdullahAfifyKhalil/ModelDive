@@ -214,7 +214,7 @@ Look inside	Nhìn vào bên trong
 Look inside a model	Nhìn vào bên trong một mô hình
 Looking up…	Đang tra cứu…
 MATH	TOÁN
-Made by Afify · {}	Tạo bởi Afify · {}
+Made by Afify Enterprises · {}	Tạo bởi Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	Đang sắp xếp từ vựng thành một thiên hà
 Mean	Trung bình
 Mean size	Độ lớn trung bình
@@ -266,7 +266,7 @@ Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. Mod
 Open a model to see what it needs.	Mở một mô hình để xem nó cần gì.
 Open a model…	Mở mô hình…
 Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Mở bất kỳ mô hình AI nào và nhìn vào bên trong: các tệp, kiến trúc và trọng số, tokenizer và embedding, và những gì diễn ra bên trong khi nó chạy — attention, logit lens, phân bổ đóng góp, expert, patching, steering và chế độ xem trực tiếp từng bước. Một ứng dụng native với engine riêng, đọc mô hình tại chỗ mà không nạp toàn bộ vào bộ nhớ.
-Open source · Apache License 2.0	Mã nguồn mở · Apache License 2.0
+Open source · MIT License	Mã nguồn mở · MIT License
 OpenAI-compatible	Tương thích OpenAI
 Opening	Đang mở
 Open…	Mở…
@@ -9368,3 +9368,54 @@ Could not read the picture: {}	Không thể đọc hình ảnh: {}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	Định dạng hình ảnh không được hỗ trợ (hãy dùng PNG, JPEG, GIF, BMP hoặc WebP).
 The picture is too large (limit 5 MB).	Hình ảnh quá lớn (giới hạn 5 MB).
 CRAM v3.1 decoded with embedded slice reference	Đã giải mã CRAM v3.1 bằng tham chiếu lát cắt nhúng
+AlphaFold DB	AlphaFold DB
+AlphaFold {} ({}) · mean pLDDT {} · {} IDR	AlphaFold {} ({}) · pLDDT TB {} · {} IDR
+Analysing pLDDT confidence and PAE domains	Đang phân tích độ tin cậy pLDDT và miền PAE
+CELLULAR CONTEXT	BỐI CẢNH TẾ BÀO
+Cancer lines	Dòng tế bào ung thư
+Cell	Tế bào
+Cell Lines	Dòng tế bào
+Cell Response − Mean =	Đáp ứng tế bào − Trung bình =
+Chain	Chuỗi
+Chemical	Hóa chất
+Clinical	Lâm sàng
+Clinical TME	TME lâm sàng
+Compare PDB	So sánh PDB
+Contact map	Bản đồ tiếp xúc
+Cytokines	Cytokine
+Decoder: Stage 1 only	Bộ giải mã: chỉ Giai đoạn 1
+Decoder: {}	Bộ giải mã: {}
+Diff. Expression	Biểu hiện khác biệt
+Domains	Miền
+Drug, cytokine or gene	Thuốc, cytokine hoặc gen
+Enter a 4-character PDB ID (for example 1TUP)	Nhập mã PDB 4 ký tự (ví dụ 1TUP)
+Enter a UniProt accession (for example P04637)	Nhập mã truy cập UniProt (ví dụ P04637)
+Enter a gene, protein name or UniProt ID	Nhập tên gen, protein hoặc mã UniProt
+Fetch from DeepMind AlphaFold DB	Tải từ DeepMind AlphaFold DB
+Fetch or compare RCSB PDB structure	Tải hoặc so sánh cấu trúc RCSB PDB
+Fetching AlphaFold DB structure {}	Đang tải cấu trúc AlphaFold DB {}
+Fetching InterPro domains	Đang tải miền InterPro
+Fetching RCSB PDB structure {}	Đang tải cấu trúc RCSB PDB {}
+Genetic	Di truyền
+Human primary	Tế bào sơ cấp người
+Loading…	Đang tải…
+Obs. vs. Pred.	Quan sát vs. Dự đoán
+PAE domains: {} (mean {} Å)	Miền PAE: {} (TB {} Å)
+PAE matrix	Ma trận PAE
+PERTURBATION TYPE	LOẠI NHIỄU ĐỘNG
+Patient tumors	Khối u bệnh nhân
+Perturbation Effects	Tác động nhiễu động
+Predict	Dự đoán
+Primary Cells	Tế bào sơ cấp
+RCSB PDB	RCSB PDB
+Residual Response	Đáp ứng phần dư
+Run CellGemma single-cell perturbation live	Chạy nhiễu động đơn bào CellGemma trực tiếp
+Search UniProtKB	Tìm kiếm UniProtKB
+Searching UniProtKB for {}	Đang tìm {} trong UniProtKB
+UniProt ID, gene or PDB ID	ID UniProt, gen hoặc ID PDB
+UniProt search	Tìm UniProt
+UniProtKB	UniProtKB
+pLDDT	pLDDT
+pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT TB {} · ≥90 {}% · <50 {}%
+pick cellular context & perturbation · Predict streams live CellGemma residual shifts	chọn bối cảnh tế bào & nhiễu động · Dự đoán phát trực tiếp độ lệch phần dư CellGemma
+vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	so với PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}

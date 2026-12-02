@@ -6,9 +6,9 @@ All code is ours: no external crates; operating-system frameworks are reached th
 
 | Crate | What it holds |
 |---|---|
-| `core` | Reading model files in place (safetensors, GGUF, PyTorch, ONNX, NumPy, MLX), JSON, datasets (JSONL/CSV/Parquet/Arrow), summaries. |
-| `analysis` | Per-tensor statistics, pictures, spectra, projections. |
-| `engine` | Running models: transformer LLMs (`model`, `inspect`: probes, logit lens, attribution, patching, steering), seq2seq, Whisper, ViT, and general networks (`graph`). |
+| `core` | Reading model files in place (36 formats: safetensors, GGUF, PyTorch, ONNX, TFLite, Core ML, NumPy, MLX…), bioinformatics readers + DeepMind AlphaFold DB / UniProtKB / RCSB PDB / InterPro (`bio_db`), JSON, datasets (JSONL/CSV/Parquet/Arrow), summaries. |
+| `analysis` | Per-tensor statistics, pictures, spectra, projections, 1,041+ interactive algorithms (including 33 bioinformatics & AlphaFold structural algorithms in `bio`, `bio2`, `bio3`, `bio4`). |
+| `engine` | Running models: transformer LLMs (`model`, `inspect`: probes, logit lens, attribution, patching, steering), Google DeepMind CellGemma (`bio_cellgemma`: Stage 1 Gemma 4 E4B + Stage 2 `ExpressionDecoder` MLPs), ESM-2 (`bio_esm`), seq2seq, Whisper, ViT, and general networks (`graph`). |
 | `ui` | The immediate-mode UI: canvas, text (CoreText / DirectWrite / FreeType), widgets, charts, the window on macOS / Windows / Linux, off-screen rendering. |
 | `studio` | The app: every view of a model, kept in step. |
 | `cli` | `modeldive` commands: summaries, `bench`, `serve`, `snapshot` (off-screen views, `MODELDIVE_STEPS` flows). |

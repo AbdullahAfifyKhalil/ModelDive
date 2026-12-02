@@ -1,0 +1,707 @@
+# ModelDive upstream manifest (ROADMAP 6n). One section per category: when it was checked,
+# the upstream reference, the upstream list as reviewed, and the part of it ModelDive supports.
+# Regenerate: modeldive upstream regen --write   (the test upstream_manifest keeps `ours` honest)
+
+[gguf_types]
+checked 2026-11-24
+ref llama.cpp gguf-py constants.py (GGMLQuantizationType) (default branch)
+upstream F32:0 F16:1 Q4_0:2 Q4_1:3 Q5_0:6 Q5_1:7 Q8_0:8 Q8_1:9 Q2_K:10 Q3_K:11 Q4_K:12 Q5_K:13 Q6_K:14
+upstream Q8_K:15 IQ2_XXS:16 IQ2_XS:17 IQ3_XXS:18 IQ1_S:19 IQ4_NL:20 IQ3_S:21 IQ2_S:22 IQ4_XS:23 I8:24
+upstream I16:25 I32:26 I64:27 F64:28 IQ1_M:29 BF16:30 TQ1_0:34 TQ2_0:35 MXFP4:39 NVFP4:40 Q1_0:41 Q2_0:42
+upstream F8_E4M3:43
+ours F32:0 F16:1 Q4_0:2 Q4_1:3 Q5_0:6 Q5_1:7 Q8_0:8 Q8_1:9 Q2_K:10 Q3_K:11 Q4_K:12 Q5_K:13 Q6_K:14
+ours Q8_K:15 IQ2_XXS:16 IQ2_XS:17 IQ3_XXS:18 IQ1_S:19 IQ4_NL:20 IQ3_S:21 IQ2_S:22 IQ4_XS:23 I8:24
+ours I16:25 I32:26 I64:27 F64:28 IQ1_M:29 BF16:30 TQ1_0:34 TQ2_0:35 MXFP4:39 NVFP4:40 Q1_0:41 Q2_0:42
+ours F8_E4M3:43
+
+[gguf_value_types]
+checked 2026-11-24
+ref llama.cpp gguf-py constants.py (GGUFValueType) (default branch)
+upstream UINT8:0 INT8:1 UINT16:2 INT16:3 UINT32:4 INT32:5 FLOAT32:6 BOOL:7 STRING:8 ARRAY:9 UINT64:10
+upstream INT64:11 FLOAT64:12
+ours UINT8:0 INT8:1 UINT16:2 INT16:3 UINT32:4 INT32:5 FLOAT32:6 BOOL:7 STRING:8 ARRAY:9 UINT64:10
+ours INT64:11 FLOAT64:12
+
+[gguf_archs]
+checked 2026-11-24
+ref llama.cpp gguf-py constants.py (MODEL_ARCH_NAMES) (default branch)
+upstream clip llama llama4 deci falcon baichuan grok gpt2 gptj gptneox mpt starcoder refact bert
+upstream modern-bert nomic-bert nomic-bert-moe neo-bert jina-bert-v2 jina-bert-v3 eurobert bloom stablelm
+upstream qwen qwen2 qwen2moe qwen2vl sensenova_u1 qwen3 flint qwen3moe qwen3next hrm_text beam qwen3vl
+upstream qwen3vlmoe qwen35 qwen35moe clef vllm-decision2 clover_moe qwen4exp phi2 phi3 phimoe plamo plamo2
+upstream plamo3 codeshell orion internlm2 minicpm minicpm3 gemma gemma2 gemma3 gemma3n gemma4
+upstream gemma4-assistant gemma-embedding gemma-embedding2 starcoder2 rwkv6 rwkv6qwen2 rwkv7 arwkv7 mamba
+upstream mamba2 maple jamba xverse command-r cohere2 cohere2moe dbrx olmo olmo2 olmoe muse-glimmer
+upstream muse-spark openelm arctic deepseek deepseek2 deepseek2-ocr deepseek32 deepseek4 xing4_0
+upstream deepseek41 chatglm glm4 glm4moe glm-dsa glm5-next bitnet t5 t5encoder jais jais2 nemotron
+upstream nemotron_h nemotron_h_moe metis16 exaone exaone4 exaone-moe granite granitemoe granitehybrid
+upstream graniteswitch granite_swa chameleon wavtokenizer-dec plm bailingmoe bailingmoe2 bailingmoe3 dots1
+upstream dots3note arcee afmoe laguna ricursive ernie4_5 ernie4_5-moe falcon-h1 hunyuan-moe hunyuan-dense
+upstream hunyuan_vl hy_v3 hy_v4 smollm3 gpt-oss lfm2 lfm2moe lfm3 zaya1 dream smallthinker llada llada-moe
+upstream seed_oss grovemoe apertus minimax-01 minimax-m2 minimax-m3 cogvlm rnd1 pangu-embedded mistral3
+upstream eagle3 dflash mistral4 mistral-large4 paddleocr mimo2 step35 spark2_5 llama-embed maincoder
+upstream maion-coder kimi-linear kimi-k3 kimi-k31 talkie mellum nanbeige qwen3tts pockettts moshi zonos3
+upstream kokoro tiny-voca k2-horizon kolibri1 limite inkling2 inkling2_loop domynedge
+ours clip llama llama4 deci falcon baichuan grok gpt2 gptj gptneox mpt starcoder refact bert
+ours modern-bert nomic-bert nomic-bert-moe neo-bert jina-bert-v2 jina-bert-v3 eurobert bloom stablelm
+ours qwen qwen2 qwen2moe qwen2vl sensenova_u1 qwen3 flint qwen3moe qwen3next hrm_text beam qwen3vl
+ours qwen3vlmoe qwen35 qwen35moe clef vllm-decision2 clover_moe qwen4exp phi2 phi3 phimoe plamo plamo2
+ours plamo3 codeshell orion internlm2 minicpm minicpm3 gemma gemma2 gemma3 gemma3n gemma4
+ours gemma4-assistant gemma-embedding gemma-embedding2 starcoder2 rwkv6 rwkv6qwen2 rwkv7 arwkv7 mamba
+ours mamba2 maple jamba xverse command-r cohere2 cohere2moe dbrx olmo olmo2 olmoe muse-glimmer
+ours muse-spark openelm arctic deepseek deepseek2 deepseek2-ocr deepseek32 deepseek4 xing4_0
+ours deepseek41 chatglm glm4 glm4moe glm-dsa glm5-next bitnet t5 t5encoder jais jais2 nemotron
+ours nemotron_h nemotron_h_moe metis16 exaone exaone4 exaone-moe granite granitemoe granitehybrid
+ours graniteswitch granite_swa chameleon wavtokenizer-dec plm bailingmoe bailingmoe2 bailingmoe3 dots1
+ours dots3note arcee afmoe laguna ricursive ernie4_5 ernie4_5-moe falcon-h1 hunyuan-moe hunyuan-dense
+ours hunyuan_vl hy_v3 hy_v4 smollm3 gpt-oss lfm2 lfm2moe lfm3 zaya1 dream smallthinker llada llada-moe
+ours seed_oss grovemoe apertus minimax-01 minimax-m2 minimax-m3 cogvlm rnd1 pangu-embedded mistral3
+ours eagle3 dflash mistral4 mistral-large4 paddleocr mimo2 step35 spark2_5 llama-embed maincoder
+ours maion-coder kimi-linear kimi-k3 kimi-k31 talkie mellum nanbeige qwen3tts pockettts moshi zonos3
+ours kokoro tiny-voca k2-horizon kolibri1 limite inkling2 inkling2_loop domynedge
+
+[gguf_pre_tokenizers]
+checked 2026-11-24
+ref llama.cpp src/llama-vocab.cpp (tokenizer_pre) (default branch)
+upstream kimi-k2 flint default minicpm5 llama3 llama-v3 llama-bpe falcon3 falcon-h1 midm-2.0 jina-v5-nano
+upstream lfm2 deepseek-llm deepseek-coder deepseek-v3 spark2_5 youtu falcon mpt starcoder gpt-2 phi-2
+upstream jina-es jina-de gigachat jina-v2-es jina-v2-de a.x-4.0 mellum modern-bert jais-2 gemma4
+upstream granite-embed-multi-311m mmbert sarvam-moe jina-v1-en jina-v2-code roberta-bpe whitespace refact
+upstream command-r qwen2 deepseek-r1-qwen kormo f2llmv2 domyn-edge qwen35 stablelm2 olmo dbrx smaug-bpe
+upstream poro-chat chatglm-bpe glm4 glm5 viking jais tekken pixtral tekken-num3 smollm codeshell bloom
+upstream gpt3-finnish exaone exaone4 exaone-moe chameleon minerva-7b domyn-small megrez gpt-4o llama4
+upstream kanana2 talkie inkling2 granite-embed-multi-97m tiny_aya cohere2moe superbpe trillion
+upstream granite-docling bailingmoe bailingmoe2 llada-moe seed-coder hunyuan hunyuan-dense hy_v4 joyai-llm
+upstream ufakzeka grok-2 afmoe laguna minimax-m2 solar-open mellum2 k2-horizon nemotron-3.5-embed soprano
+upstream zonos3
+ours kimi-k2 flint default minicpm5 llama3 llama-v3 llama-bpe falcon3 falcon-h1 midm-2.0 jina-v5-nano
+ours lfm2 deepseek-llm deepseek-coder deepseek-v3 spark2_5 youtu falcon mpt starcoder gpt-2 phi-2
+ours jina-es jina-de gigachat jina-v2-es jina-v2-de a.x-4.0 mellum modern-bert jais-2 gemma4
+ours granite-embed-multi-311m mmbert sarvam-moe jina-v1-en jina-v2-code roberta-bpe whitespace refact
+ours command-r qwen2 deepseek-r1-qwen kormo f2llmv2 domyn-edge qwen35 stablelm2 olmo dbrx smaug-bpe
+ours poro-chat chatglm-bpe glm4 glm5 viking jais tekken pixtral tekken-num3 smollm codeshell bloom
+ours gpt3-finnish exaone exaone4 exaone-moe chameleon minerva-7b domyn-small megrez gpt-4o llama4
+ours kanana2 talkie inkling2 granite-embed-multi-97m tiny_aya cohere2moe superbpe trillion
+ours granite-docling bailingmoe bailingmoe2 llada-moe seed-coder hunyuan hunyuan-dense hy_v4 joyai-llm
+ours ufakzeka grok-2 afmoe laguna minimax-m2 solar-open mellum2 k2-horizon nemotron-3.5-embed soprano
+ours zonos3
+
+[safetensors_dtypes]
+checked 2026-11-24
+ref safetensors src/tensor.rs (Dtype) (default branch)
+upstream BOOL F4 F6_E2M3 F6_E3M2 U8 I8 F8_E5M2 F8_E4M3 F8_E8M0 F8_E4M3FNUZ F8_E5M2FNUZ I16 U16 F16 BF16
+upstream I32 U32 F32 C64 F64 I64 U64
+ours BOOL F4 F6_E2M3 F6_E3M2 U8 I8 F8_E5M2 F8_E4M3 F8_E8M0 F8_E4M3FNUZ F8_E5M2FNUZ I16 U16 F16 BF16
+ours I32 U32 F32 C64 F64 I64 U64
+
+[transformers_model_types]
+checked 2026-11-24
+ref transformers models/auto/auto_mappings.py (CONFIG_MAPPING_NAMES) (default branch)
+upstream afmoe aimv2 aimv2_text_model aimv2_vision_model albert align align_text_model align_vision_model
+upstream altclip altclip_text_model altclip_vision_model apertus apertus1p5 apertus1p5_text
+upstream apertus1p5_vision_tokenizer arcee aria aria_text audio-spectrogram-transformer audioflamingo3
+upstream audioflamingo3_encoder autoformer axk1 axk2 aya_vision bailing_hybrid bamba bark bart beam beit
+upstream bert bert-generation big_bird bigbird_pegasus biogpt bit bitnet blenderbot blenderbot-small blip
+upstream blip-2 blip_2_qformer blip_2_vision_model blip_text_model blip_vision_model bloom blt
+upstream blt_global_transformer blt_local_decoder blt_local_encoder blt_patcher bridgetower
+upstream bridgetower_text_model bridgetower_vision_model bros camembert canary canary_decoder canine
+upstream chameleon chameleon_vqgan chinese_clip chinese_clip_text_model chinese_clip_vision_model chmv2
+upstream clap clap_audio_model clap_text_model clip clip_text_model clip_vision_model clipseg
+upstream clipseg_text_model clipseg_vision_model clvp clvp_decoder clvp_encoder codegen cohere cohere2
+upstream cohere2_moe cohere2_vision cohere_asr cohere_compass cohere_compass_text cohere_compass_vision
+upstream colmodernvbert colpali colqwen2 conditional_detr convbert convnext convnextv2 cosmos3_edge
+upstream cosmos3_edge_text cosmos3_edge_vision cosmos3_omni cpmant csm csm_depth_decoder_model ctrl cvt
+upstream cwm d_fine dab-detr dac data2vec-audio data2vec-text data2vec-vision dbrx deberta deberta-v2
+upstream decision_transformer deepseek_ocr2 deepseek_ocr2_encoder deepseek_ocr2_sam_vision_model
+upstream deepseek_ocr2_text deepseek_ocr2_vision deepseek_v2 deepseek_v3 deepseek_v32 deepseek_v4
+upstream deepseek_vl deepseek_vl_hybrid deformable_detr deimv2 deit depth_anything depth_pro detr dia
+upstream dia_decoder dia_encoder diffllama diffusion_gemma diffusion_gemma_text dinat dinov2
+upstream dinov2_with_registers dinov3_convnext dinov3_vit distilbert doge donut-swin dory dots1 dots3_note
+upstream dots3_note_audio_encoder dots3_note_text dots3_note_vision_encoder dpr dpt edgetam
+upstream edgetam_mask_decoder edgetam_prompt_encoder edgetam_video edgetam_video_mask_decoder
+upstream edgetam_video_prompt_encoder edgetam_vision_model efficientloftr efficientnet electra
+upstream embedding_gemma2 embedding_gemma2_text emu3 emu3_text_model emu3_vqgan encodec encoder-decoder
+upstream eomt eomt_dinov3 ernie ernie4_5 ernie4_5_moe ernie4_5_vl_moe ernie4_5_vl_moe_text
+upstream ernie4_5_vl_moe_vision esm esmc esmfold2 eurobert evolla exaone exaone4 exaone4_5
+upstream exaone4_5_vision exaone_moe falcon falcon_h1 falcon_mamba fast_vlm fastspeech2_conformer
+upstream fastspeech2_conformer_hifigan fastspeech2_conformer_with_hifigan flaubert flava
+upstream flava_image_codebook flava_image_model flava_multimodal_model flava_text_model flex_olmo flint
+upstream florence2 florence_vision fnet focalnet fsmt fun_asr_nano fun_asr_nano_encoder funnel fuyu gemma
+upstream gemma2 gemma3 gemma3_text gemma3n gemma3n_audio gemma3n_text gemma3n_vision gemma4
+upstream gemma4_assistant gemma4_audio gemma4_text gemma4_unified gemma4_unified_assistant
+upstream gemma4_unified_audio gemma4_unified_text gemma4_unified_vision gemma4_vision git git_vision_model
+upstream glm glm4 glm46v glm4_moe glm4_moe_lite glm4v glm4v_moe glm4v_moe_text glm4v_moe_vision glm4v_text
+upstream glm4v_vision glm5_next glm5_next_text glm5_next_vision glm_image glm_image_text glm_image_vision
+upstream glm_image_vqmodel glm_moe_dsa glm_ocr glm_ocr_text glm_ocr_vision glmasr glmasr_encoder glmga
+upstream glpn got_ocr2 got_ocr2_vision gpt2 gpt_bigcode gpt_neo gpt_neox gpt_neox_japanese gpt_oss gptj
+upstream gradium_phonon_tts granite granite4_vision granite4_vision_text granite_docling
+upstream granite_docling_text granite_docling_vision granite_speech granite_speech5_ctc
+upstream granite_speech5_encoder granite_speech_encoder granite_speech_plus granite_speech_plus_encoder
+upstream granite_swa granitemoe granitemoe_swa granitemoehybrid granitemoeshared grounding-dino groupvit
+upstream groupvit_text_model groupvit_vision_model gte helium hgnet_v2 hiera higgs_audio_v2
+upstream higgs_audio_v2_tokenizer hrm_text hubert hunyuan_v1_dense hunyuan_v1_moe hunyuan_vl
+upstream hunyuan_vl_text hunyuan_vl_vision hy_v3 hy_v4 hy_v4_vl hy_v4_vl_text hy_v4_vl_vision hyperclovax
+upstream hyperclovax_vision_v2 ibert idefics idefics2 idefics2_perceiver idefics2_vision idefics3
+upstream idefics3_vision idefics_perciever idefics_vision ijepa imagegpt informer inkling2 inkling2_loop
+upstream inkling2_loop_text inkling2_text inkling2_vision inkling_audio inkling_mm_model inkling_text
+upstream inkling_vision instructblip instructblip_qformer instructblip_vision_model instructblipvideo
+upstream instructblipvideo_qformer instructblipvideo_vision_model internlm3 internvl internvl_vision
+upstream iquestcoder jais2 jamba janus janus_vision_model janus_vqgan jetmoe jev jina_embeddings_v3
+upstream kimi_k25 kimi_k25_vision kimi_linear kolibri1 kolibri1_1 kosmos-2 kosmos-2.5
+upstream kosmos_2_5_text_model kosmos_2_5_vision_model kosmos_2_text_model kosmos_2_vision_model
+upstream kyutai_speech_to_text laguna lara_mini lasr_ctc lasr_encoder layoutlm layoutlmv2 layoutlmv3
+upstream layoutxlm led levit lfm2 lfm2_moe lfm2_vl lfm3 lfm3_vl lfm3_vl_vision lightglue lighton_ocr lilt
+upstream llama llama4 llama4_text llama4_vision_model llava llava_next llava_next_video llava_onevision
+upstream longcat_flash longformer longt5 luke lw_detr lw_detr_vit lxmert m2m_100 mamba mamba2 marian
+upstream markuplm mask2former maskformer maskformer-swin mbart megatron-bert mellum metaclip_2
+upstream metaclip_2_text_model metaclip_2_vision_model mgp-str mimi mimo_v2_flash minicpm3 minicpm_ocr
+upstream minicpm_ocr_vision minicpmv4_6 minicpmv4_6_vision minicpmv4_7 minicpmv4_7_vision minimax
+upstream minimax_m2 minimax_m3_vl minimax_m3_vl_text minimax_m3_vl_vision ministral ministral3 mistral
+upstream mistral3 mistral4 mistral_large4 mistral_large4_text mixtral mlcd_vision_model mllama
+upstream mllama_text_model mllama_vision_model mm-grounding-dino mobilebert mobilenet_v1 mobilenet_v2
+upstream mobilevit mobilevitv2 modernbert modernbert-decoder modernvbert molmo2 molmo2_adapter molmo2_text
+upstream molmo2_vision moonshine moonshine_streaming moonshine_streaming_encoder moshi moshi_depth
+upstream moss_transcribe_diarize moss_transcribe_diarize_audio mpnet mpt mra mt5 muse_glimmer
+upstream muse_glimmer_assistant muse_glimmer_text muse_glimmer_vision muse_spark muse_spark_audio
+upstream muse_spark_text muse_spark_vision musicflamingo musicgen musicgen_decoder musicgen_melody
+upstream musicgen_melody_decoder mvp nanochat nemo_speechlm nemotron nemotron3_5_asr
+upstream nemotron3_5_transcribe_asr_audio nemotron3_5_transcribe_audio
+upstream nemotron3_5_transcribe_word_timestamp nemotron3_diarization nemotron3_diarization_audio
+upstream nemotron_asr_streaming nemotron_asr_streaming_encoder nemotron_h nemotron_h_omni neomme neucodec
+upstream nllb-moe nomic_bert nougat nystromformer olmo olmo2 olmo3 olmo_hybrid olmoe omdet-turbo omniasr
+upstream omniasr_audio omniasr_ctc oneformer openai-gpt openai_privacy_filter opt ovis2 ovis2_vision owlv2
+upstream owlv2_text_model owlv2_vision_model owlvit owlvit_text_model owlvit_vision_model paddleocr_vl
+upstream paddleocr_vl_text paddleocr_vl_vision paligemma parakeet_ctc parakeet_encoder parakeet_rnnt
+upstream patchtsmixer patchtst pe_audio pe_audio_encoder pe_audio_video pe_audio_video_encoder pe_video
+upstream pe_video_encoder pegasus pegasus_x perceiver perception_lm persimmon phi phi3 phi4_multimodal
+upstream phi4_multimodal_audio phi4_multimodal_vision phimoe pi0 pi05 pix2struct pix2struct_text_model
+upstream pix2struct_vision_model pixio pixtral plbart pocket_tts pocket_tts_audio_tokenizer poolformer
+upstream pop2piano pp_chart2table pp_chart2table_vision pp_doclayout_v2 pp_doclayout_v3 pp_doclayout_v4
+upstream pp_formulanet pp_formulanet_text pp_formulanet_vision pp_lcnet pp_lcnet_v3 pp_lcnet_v4
+upstream pp_ocrv5_mobile_det pp_ocrv5_mobile_rec pp_ocrv5_server_det pp_ocrv5_server_rec
+upstream pp_ocrv6_medium_det pp_ocrv6_small_det pp_ocrv6_small_rec pp_ocrv6_tiny_rec prompt_depth_anything
+upstream prophetnet pvt pvt_v2 qianfan_ocr qianfan_ocr_vision qwen2 qwen2_5_omni
+upstream qwen2_5_omni_audio_encoder qwen2_5_omni_bigvgan qwen2_5_omni_dit qwen2_5_omni_talker
+upstream qwen2_5_omni_text qwen2_5_omni_thinker qwen2_5_omni_token2wav qwen2_5_omni_vision_encoder
+upstream qwen2_5_vl qwen2_5_vl_text qwen2_5_vl_vision qwen2_audio qwen2_audio_encoder qwen2_moe qwen2_vl
+upstream qwen2_vl_text qwen2_vl_vision qwen3 qwen3_5 qwen3_5_moe qwen3_5_moe_text qwen3_5_moe_vision
+upstream qwen3_5_text qwen3_5_vision qwen3_asr qwen3_asr_encoder qwen3_moe qwen3_next qwen3_omni_moe
+upstream qwen3_omni_moe_audio_encoder qwen3_omni_moe_talker_code_predictor qwen3_omni_moe_talker_text
+upstream qwen3_omni_moe_text qwen3_omni_moe_thinker qwen3_omni_moe_vision_encoder qwen3_vl qwen3_vl_moe
+upstream qwen3_vl_moe_text qwen3_vl_moe_vision qwen3_vl_text qwen3_vl_vision qwen4_exp qwen4_exp_text
+upstream qwen4_exp_vision radio rag recurrent_gemma reformer regnet rembert resnet rf_detr rf_detr_dinov2
+upstream roberta roberta-prelayernorm roc_bert roformer rt_detr rt_detr_resnet rt_detr_v2 rwkv sam sam2
+upstream sam2_hiera_det_model sam2_mask_decoder sam2_prompt_encoder sam2_video sam2_video_mask_decoder
+upstream sam2_video_prompt_encoder sam2_vision_model sam3 sam3_detr_decoder sam3_detr_encoder
+upstream sam3_geometry_encoder sam3_lite_text sam3_lite_text_detr_decoder sam3_lite_text_detr_encoder
+upstream sam3_lite_text_geometry_encoder sam3_lite_text_mask_decoder sam3_lite_text_text_model
+upstream sam3_mask_decoder sam3_tracker sam3_tracker_mask_decoder sam3_tracker_prompt_encoder
+upstream sam3_tracker_video sam3_tracker_video_mask_decoder sam3_tracker_video_prompt_encoder sam3_video
+upstream sam3_vision_model sam3_vit_model sam_hq sam_hq_mask_decoder sam_hq_prompt_encoder
+upstream sam_hq_vision_model sam_mask_decoder sam_prompt_encoder sam_vision_model sapiens2 sapiens2_head
+upstream sarvam_mla sarvam_moe seamless_m4t seamless_m4t_v2 seed_oss segformer seggpt sew sew-d
+upstream shieldgemma2 siglip siglip2 siglip2_text_model siglip2_vision_model siglip_text_model
+upstream siglip_vision_model slanet slanext slanext_vision smollm3 smolvlm smolvlm_vision solar_open
+upstream speech-encoder-decoder speech_to_text speecht5 speecht5_hifigan splinter squeezebert stablelm
+upstream starcoder2 step3p5 step3p5_vision step3p7 superglue superpoint swiftformer swin swin2sr swinv2
+upstream switch_transformers t5 t5_gemma_module t5gemma t5gemma2 t5gemma2_decoder t5gemma2_encoder
+upstream t5gemma2_text table-transformer tapas textnet time_series_transformer timesfm timesfm2_5
+upstream timesformer timm_backbone timm_wrapper tipsv2 tipsv2_dpt tipsv2_text_model tipsv2_vision_model
+upstream trocr tvp udop ultrabert ultravbert umt5 unispeech unispeech-sat univnet unlimited_ocr
+upstream unlimited_ocr_sam_vision_model unlimited_ocr_text unlimited_ocr_vision
+upstream unlimited_ocr_vision_encoder upernet uvdoc uvdoc_backbone vaultgemma vibevoice
+upstream vibevoice_acoustic_tokenizer vibevoice_asr vibevoice_diffusion video_llama_3 video_llama_3_vision
+upstream video_llava videomae videomt videoprism videoprism_text_model videoprism_vision_model vilt
+upstream vipllava vision-encoder-decoder vision-text-dual-encoder visual_bert vit vit_mae vit_msn vitdet
+upstream vitmatte vitpose vitpose_backbone vits vivit vjepa2 voxtral voxtral_encoder voxtral_realtime
+upstream voxtral_realtime_encoder voxtral_realtime_text wav2vec2 wav2vec2-bert wav2vec2-conformer wavlm
+upstream wavtokenizer whisper xclip xclip_text_model xclip_vision_model xcodec xcodec2 xglm xlm
+upstream xlm-roberta xlm-roberta-xl xlnet xlstm xmod yolos yoso youtu zamba zamba2 zaya zoedepth
+ours afmoe aimv2 aimv2_text_model aimv2_vision_model albert align align_text_model align_vision_model
+ours altclip altclip_text_model altclip_vision_model apertus apertus1p5 apertus1p5_text
+ours apertus1p5_vision_tokenizer arcee aria aria_text audio-spectrogram-transformer audioflamingo3
+ours audioflamingo3_encoder autoformer axk1 axk2 aya_vision bailing_hybrid bamba bark bart beam beit
+ours bert bert-generation big_bird bigbird_pegasus biogpt bit bitnet blenderbot blenderbot-small blip
+ours blip-2 blip_2_qformer blip_2_vision_model blip_text_model blip_vision_model bloom blt
+ours blt_global_transformer blt_local_decoder blt_local_encoder blt_patcher bridgetower
+ours bridgetower_text_model bridgetower_vision_model bros camembert canary canary_decoder canine
+ours chameleon chameleon_vqgan chinese_clip chinese_clip_text_model chinese_clip_vision_model chmv2
+ours clap clap_audio_model clap_text_model clip clip_text_model clip_vision_model clipseg
+ours clipseg_text_model clipseg_vision_model clvp clvp_decoder clvp_encoder codegen cohere cohere2
+ours cohere2_moe cohere2_vision cohere_asr cohere_compass cohere_compass_text cohere_compass_vision
+ours colmodernvbert colpali colqwen2 conditional_detr convbert convnext convnextv2 cosmos3_edge
+ours cosmos3_edge_text cosmos3_edge_vision cosmos3_omni cpmant csm csm_depth_decoder_model ctrl cvt
+ours cwm d_fine dab-detr dac data2vec-audio data2vec-text data2vec-vision dbrx deberta deberta-v2
+ours decision_transformer deepseek_ocr2 deepseek_ocr2_encoder deepseek_ocr2_sam_vision_model
+ours deepseek_ocr2_text deepseek_ocr2_vision deepseek_v2 deepseek_v3 deepseek_v32 deepseek_v4
+ours deepseek_vl deepseek_vl_hybrid deformable_detr deimv2 deit depth_anything depth_pro detr dia
+ours dia_decoder dia_encoder diffllama diffusion_gemma diffusion_gemma_text dinat dinov2
+ours dinov2_with_registers dinov3_convnext dinov3_vit distilbert doge donut-swin dory dots1 dots3_note
+ours dots3_note_audio_encoder dots3_note_text dots3_note_vision_encoder dpr dpt edgetam
+ours edgetam_mask_decoder edgetam_prompt_encoder edgetam_video edgetam_video_mask_decoder
+ours edgetam_video_prompt_encoder edgetam_vision_model efficientloftr efficientnet electra
+ours embedding_gemma2 embedding_gemma2_text emu3 emu3_text_model emu3_vqgan encodec encoder-decoder
+ours eomt eomt_dinov3 ernie ernie4_5 ernie4_5_moe ernie4_5_vl_moe ernie4_5_vl_moe_text
+ours ernie4_5_vl_moe_vision esm esmc esmfold2 eurobert evolla exaone exaone4 exaone4_5
+ours exaone4_5_vision exaone_moe falcon falcon_h1 falcon_mamba fast_vlm fastspeech2_conformer
+ours fastspeech2_conformer_hifigan fastspeech2_conformer_with_hifigan flaubert flava
+ours flava_image_codebook flava_image_model flava_multimodal_model flava_text_model flex_olmo flint
+ours florence2 florence_vision fnet focalnet fsmt fun_asr_nano fun_asr_nano_encoder funnel fuyu gemma
+ours gemma2 gemma3 gemma3_text gemma3n gemma3n_audio gemma3n_text gemma3n_vision gemma4
+ours gemma4_assistant gemma4_audio gemma4_text gemma4_unified gemma4_unified_assistant
+ours gemma4_unified_audio gemma4_unified_text gemma4_unified_vision gemma4_vision git git_vision_model
+ours glm glm4 glm46v glm4_moe glm4_moe_lite glm4v glm4v_moe glm4v_moe_text glm4v_moe_vision glm4v_text
+ours glm4v_vision glm5_next glm5_next_text glm5_next_vision glm_image glm_image_text glm_image_vision
+ours glm_image_vqmodel glm_moe_dsa glm_ocr glm_ocr_text glm_ocr_vision glmasr glmasr_encoder glmga
+ours glpn got_ocr2 got_ocr2_vision gpt2 gpt_bigcode gpt_neo gpt_neox gpt_neox_japanese gpt_oss gptj
+ours gradium_phonon_tts granite granite4_vision granite4_vision_text granite_docling
+ours granite_docling_text granite_docling_vision granite_speech granite_speech5_ctc
+ours granite_speech5_encoder granite_speech_encoder granite_speech_plus granite_speech_plus_encoder
+ours granite_swa granitemoe granitemoe_swa granitemoehybrid granitemoeshared grounding-dino groupvit
+ours groupvit_text_model groupvit_vision_model gte helium hgnet_v2 hiera higgs_audio_v2
+ours higgs_audio_v2_tokenizer hrm_text hubert hunyuan_v1_dense hunyuan_v1_moe hunyuan_vl
+ours hunyuan_vl_text hunyuan_vl_vision hy_v3 hy_v4 hy_v4_vl hy_v4_vl_text hy_v4_vl_vision hyperclovax
+ours hyperclovax_vision_v2 ibert idefics idefics2 idefics2_perceiver idefics2_vision idefics3
+ours idefics3_vision idefics_perciever idefics_vision ijepa imagegpt informer inkling2 inkling2_loop
+ours inkling2_loop_text inkling2_text inkling2_vision inkling_audio inkling_mm_model inkling_text
+ours inkling_vision instructblip instructblip_qformer instructblip_vision_model instructblipvideo
+ours instructblipvideo_qformer instructblipvideo_vision_model internlm3 internvl internvl_vision
+ours iquestcoder jais2 jamba janus janus_vision_model janus_vqgan jetmoe jev jina_embeddings_v3
+ours kimi_k25 kimi_k25_vision kimi_linear kolibri1 kolibri1_1 kosmos-2 kosmos-2.5
+ours kosmos_2_5_text_model kosmos_2_5_vision_model kosmos_2_text_model kosmos_2_vision_model
+ours kyutai_speech_to_text laguna lara_mini lasr_ctc lasr_encoder layoutlm layoutlmv2 layoutlmv3
+ours layoutxlm led levit lfm2 lfm2_moe lfm2_vl lfm3 lfm3_vl lfm3_vl_vision lightglue lighton_ocr lilt
+ours llama llama4 llama4_text llama4_vision_model llava llava_next llava_next_video llava_onevision
+ours longcat_flash longformer longt5 luke lw_detr lw_detr_vit lxmert m2m_100 mamba mamba2 marian
+ours markuplm mask2former maskformer maskformer-swin mbart megatron-bert mellum metaclip_2
+ours metaclip_2_text_model metaclip_2_vision_model mgp-str mimi mimo_v2_flash minicpm3 minicpm_ocr
+ours minicpm_ocr_vision minicpmv4_6 minicpmv4_6_vision minicpmv4_7 minicpmv4_7_vision minimax
+ours minimax_m2 minimax_m3_vl minimax_m3_vl_text minimax_m3_vl_vision ministral ministral3 mistral
+ours mistral3 mistral4 mistral_large4 mistral_large4_text mixtral mlcd_vision_model mllama
+ours mllama_text_model mllama_vision_model mm-grounding-dino mobilebert mobilenet_v1 mobilenet_v2
+ours mobilevit mobilevitv2 modernbert modernbert-decoder modernvbert molmo2 molmo2_adapter molmo2_text
+ours molmo2_vision moonshine moonshine_streaming moonshine_streaming_encoder moshi moshi_depth
+ours moss_transcribe_diarize moss_transcribe_diarize_audio mpnet mpt mra mt5 muse_glimmer
+ours muse_glimmer_assistant muse_glimmer_text muse_glimmer_vision muse_spark muse_spark_audio
+ours muse_spark_text muse_spark_vision musicflamingo musicgen musicgen_decoder musicgen_melody
+ours musicgen_melody_decoder mvp nanochat nemo_speechlm nemotron nemotron3_5_asr
+ours nemotron3_5_transcribe_asr_audio nemotron3_5_transcribe_audio
+ours nemotron3_5_transcribe_word_timestamp nemotron3_diarization nemotron3_diarization_audio
+ours nemotron_asr_streaming nemotron_asr_streaming_encoder nemotron_h nemotron_h_omni neomme neucodec
+ours nllb-moe nomic_bert nougat nystromformer olmo olmo2 olmo3 olmo_hybrid olmoe omdet-turbo omniasr
+ours omniasr_audio omniasr_ctc oneformer openai-gpt openai_privacy_filter opt ovis2 ovis2_vision owlv2
+ours owlv2_text_model owlv2_vision_model owlvit owlvit_text_model owlvit_vision_model paddleocr_vl
+ours paddleocr_vl_text paddleocr_vl_vision paligemma parakeet_ctc parakeet_encoder parakeet_rnnt
+ours patchtsmixer patchtst pe_audio pe_audio_encoder pe_audio_video pe_audio_video_encoder pe_video
+ours pe_video_encoder pegasus pegasus_x perceiver perception_lm persimmon phi phi3 phi4_multimodal
+ours phi4_multimodal_audio phi4_multimodal_vision phimoe pi0 pi05 pix2struct pix2struct_text_model
+ours pix2struct_vision_model pixio pixtral plbart pocket_tts pocket_tts_audio_tokenizer poolformer
+ours pop2piano pp_chart2table pp_chart2table_vision pp_doclayout_v2 pp_doclayout_v3 pp_doclayout_v4
+ours pp_formulanet pp_formulanet_text pp_formulanet_vision pp_lcnet pp_lcnet_v3 pp_lcnet_v4
+ours pp_ocrv5_mobile_det pp_ocrv5_mobile_rec pp_ocrv5_server_det pp_ocrv5_server_rec
+ours pp_ocrv6_medium_det pp_ocrv6_small_det pp_ocrv6_small_rec pp_ocrv6_tiny_rec prompt_depth_anything
+ours prophetnet pvt pvt_v2 qianfan_ocr qianfan_ocr_vision qwen2 qwen2_5_omni
+ours qwen2_5_omni_audio_encoder qwen2_5_omni_bigvgan qwen2_5_omni_dit qwen2_5_omni_talker
+ours qwen2_5_omni_text qwen2_5_omni_thinker qwen2_5_omni_token2wav qwen2_5_omni_vision_encoder
+ours qwen2_5_vl qwen2_5_vl_text qwen2_5_vl_vision qwen2_audio qwen2_audio_encoder qwen2_moe qwen2_vl
+ours qwen2_vl_text qwen2_vl_vision qwen3 qwen3_5 qwen3_5_moe qwen3_5_moe_text qwen3_5_moe_vision
+ours qwen3_5_text qwen3_5_vision qwen3_asr qwen3_asr_encoder qwen3_moe qwen3_next qwen3_omni_moe
+ours qwen3_omni_moe_audio_encoder qwen3_omni_moe_talker_code_predictor qwen3_omni_moe_talker_text
+ours qwen3_omni_moe_text qwen3_omni_moe_thinker qwen3_omni_moe_vision_encoder qwen3_vl qwen3_vl_moe
+ours qwen3_vl_moe_text qwen3_vl_moe_vision qwen3_vl_text qwen3_vl_vision qwen4_exp qwen4_exp_text
+ours qwen4_exp_vision radio rag recurrent_gemma reformer regnet rembert resnet rf_detr rf_detr_dinov2
+ours roberta roberta-prelayernorm roc_bert roformer rt_detr rt_detr_resnet rt_detr_v2 rwkv sam sam2
+ours sam2_hiera_det_model sam2_mask_decoder sam2_prompt_encoder sam2_video sam2_video_mask_decoder
+ours sam2_video_prompt_encoder sam2_vision_model sam3 sam3_detr_decoder sam3_detr_encoder
+ours sam3_geometry_encoder sam3_lite_text sam3_lite_text_detr_decoder sam3_lite_text_detr_encoder
+ours sam3_lite_text_geometry_encoder sam3_lite_text_mask_decoder sam3_lite_text_text_model
+ours sam3_mask_decoder sam3_tracker sam3_tracker_mask_decoder sam3_tracker_prompt_encoder
+ours sam3_tracker_video sam3_tracker_video_mask_decoder sam3_tracker_video_prompt_encoder sam3_video
+ours sam3_vision_model sam3_vit_model sam_hq sam_hq_mask_decoder sam_hq_prompt_encoder
+ours sam_hq_vision_model sam_mask_decoder sam_prompt_encoder sam_vision_model sapiens2 sapiens2_head
+ours sarvam_mla sarvam_moe seamless_m4t seamless_m4t_v2 seed_oss segformer seggpt sew sew-d
+ours shieldgemma2 siglip siglip2 siglip2_text_model siglip2_vision_model siglip_text_model
+ours siglip_vision_model slanet slanext slanext_vision smollm3 smolvlm smolvlm_vision solar_open
+ours speech-encoder-decoder speech_to_text speecht5 speecht5_hifigan splinter squeezebert stablelm
+ours starcoder2 step3p5 step3p5_vision step3p7 superglue superpoint swiftformer swin swin2sr swinv2
+ours switch_transformers t5 t5_gemma_module t5gemma t5gemma2 t5gemma2_decoder t5gemma2_encoder
+ours t5gemma2_text table-transformer tapas textnet time_series_transformer timesfm timesfm2_5
+ours timesformer timm_backbone timm_wrapper tipsv2 tipsv2_dpt tipsv2_text_model tipsv2_vision_model
+ours trocr tvp udop ultrabert ultravbert umt5 unispeech unispeech-sat univnet unlimited_ocr
+ours unlimited_ocr_sam_vision_model unlimited_ocr_text unlimited_ocr_vision
+ours unlimited_ocr_vision_encoder upernet uvdoc uvdoc_backbone vaultgemma vibevoice
+ours vibevoice_acoustic_tokenizer vibevoice_asr vibevoice_diffusion video_llama_3 video_llama_3_vision
+ours video_llava videomae videomt videoprism videoprism_text_model videoprism_vision_model vilt
+ours vipllava vision-encoder-decoder vision-text-dual-encoder visual_bert vit vit_mae vit_msn vitdet
+ours vitmatte vitpose vitpose_backbone vits vivit vjepa2 voxtral voxtral_encoder voxtral_realtime
+ours voxtral_realtime_encoder voxtral_realtime_text wav2vec2 wav2vec2-bert wav2vec2-conformer wavlm
+ours wavtokenizer whisper xclip xclip_text_model xclip_vision_model xcodec xcodec2 xglm xlm
+ours xlm-roberta xlm-roberta-xl xlnet xlstm xmod yolos yoso youtu zamba zamba2 zaya zoedepth
+
+[mlx_lm_models]
+checked 2026-11-24
+ref mlx-lm mlx_lm/models (directory listing) (default branch)
+upstream afm7 afmoe apertus baichuan_m1 bailing_hybrid bailing_moe bailing_moe_linear bailing_moe_v3
+upstream bitnet cohere cohere2 dbrx deepseek deepseek_v2 deepseek_v3 deepseek_v32 deepseek_v41 dots1
+upstream ernie4_5 ernie4_5_moe exaone exaone4 exaone_moe falcon_h1 flint gear gemma gemma2 gemma3
+upstream gemma3_text gemma3n gemma4 gemma4_text glm glm4 glm4_moe glm4_moe_lite glm_moe_dsa gpt2
+upstream gpt_bigcode gpt_neox gpt_oss gptj granite granitemoe granitemoehybrid helium hunyuan
+upstream hunyuan_v1_dense internlm2 internlm3 iquestloopcoder jamba kimi_k25 kimi_k3 kimi_linear kimi_vl
+upstream klear laguna lfm2 lfm2_moe lfm2_vl lille_130m llama llama4 llama4_text longcat_flash
+upstream longcat_flash_ngram mamba mamba2 mellum mimo mimo_v2_flash minicpm minicpm3 minimax minimax_m3_vl
+upstream ministral3 mistral3 mistral4 mixtral muse_glimmer muse_spark nanbeige nanochat nemotron
+upstream nemotron_h nemotron_nas olmo olmo2 olmo3 olmo_hybrid olmoe openelm phi phi3 phi3small phimoe
+upstream phixtral plamo plamo2 plamo3 prism_hadamard_qwen35 qwen qwen2 qwen2_moe qwen2_vl qwen3 qwen3_5
+upstream qwen3_moe qwen3_next qwen3_vl qwen4_exp recurrent_gemma rwkv7 seed_oss smollm3 spark2_5 stablelm
+upstream starcoder2 step3p5 talkie telechat3 youtu_llm
+ours afm7 afmoe apertus baichuan_m1 bailing_hybrid bailing_moe bailing_moe_linear bailing_moe_v3
+ours bitnet cohere cohere2 dbrx deepseek deepseek_v2 deepseek_v3 deepseek_v32 deepseek_v41 dots1
+ours ernie4_5 ernie4_5_moe exaone exaone4 exaone_moe falcon_h1 flint gear gemma gemma2 gemma3
+ours gemma3_text gemma3n gemma4 gemma4_text glm glm4 glm4_moe glm4_moe_lite glm_moe_dsa gpt2
+ours gpt_bigcode gpt_neox gpt_oss gptj granite granitemoe granitemoehybrid helium hunyuan
+ours hunyuan_v1_dense internlm2 internlm3 iquestloopcoder jamba kimi_k25 kimi_k3 kimi_linear kimi_vl
+ours klear laguna lfm2 lfm2_moe lfm2_vl lille_130m llama llama4 llama4_text longcat_flash
+ours longcat_flash_ngram mamba mamba2 mellum mimo mimo_v2_flash minicpm minicpm3 minimax minimax_m3_vl
+ours ministral3 mistral3 mistral4 mixtral muse_glimmer muse_spark nanbeige nanochat nemotron
+ours nemotron_h nemotron_nas olmo olmo2 olmo3 olmo_hybrid olmoe openelm phi phi3 phi3small phimoe
+ours phixtral plamo plamo2 plamo3 prism_hadamard_qwen35 qwen qwen2 qwen2_moe qwen2_vl qwen3 qwen3_5
+ours qwen3_moe qwen3_next qwen3_vl qwen4_exp recurrent_gemma rwkv7 seed_oss smollm3 spark2_5 stablelm
+ours starcoder2 step3p5 talkie telechat3 youtu_llm
+
+[diffusers_pipelines]
+checked 2026-11-24
+ref diffusers pipelines/__init__.py (default branch)
+upstream AceStepPipeline AllegroPipeline AltDiffusionImg2ImgPipeline AltDiffusionPipeline
+upstream AmusedImg2ImgPipeline AmusedInpaintPipeline AmusedPipeline AnimateDiffControlNetPipeline
+upstream AnimateDiffPAGPipeline AnimateDiffPipeline AnimateDiffSDXLPipeline
+upstream AnimateDiffSparseControlNetPipeline AnimateDiffVideoToVideoControlNetPipeline
+upstream AnimateDiffVideoToVideoPipeline AnyFlowFARPipeline AnyFlowPipeline AudioDiffusionPipeline
+upstream AudioLDM2Pipeline AudioLDMPipeline AuraFlowPipeline BlipDiffusionControlNetPipeline
+upstream BlipDiffusionPipeline BriaFibo2Pipeline BriaFiboEditPipeline BriaFiboPipeline BriaPipeline
+upstream ChromaImg2ImgPipeline ChromaInpaintPipeline ChromaPipeline ChronoEditPipeline
+upstream CogVideoXFunControlPipeline CogVideoXImageToVideoPipeline CogVideoXPipeline
+upstream CogVideoXVideoToVideoPipeline CogView3PlusPipeline CogView4ControlPipeline CogView4Pipeline
+upstream ConsisIDPipeline ConsistencyModelPipeline Cosmos2TextToImagePipeline Cosmos2VideoToWorldPipeline
+upstream Cosmos2_5_PredictBasePipeline Cosmos2_5_TransferPipeline Cosmos3OmniPipeline
+upstream CosmosTextToWorldPipeline CosmosVideoToWorldPipeline CycleDiffusionPipeline DDIMPipeline
+upstream DDPMPipeline DanceDiffusionPipeline DiTPipeline DiffusionGemmaPipeline DreamLiteMobilePipeline
+upstream DreamLitePipeline EasyAnimateControlPipeline EasyAnimateInpaintPipeline EasyAnimatePipeline
+upstream ErnieImagePipeline Flux2KleinInpaintPipeline Flux2KleinKVPipeline Flux2KleinPipeline
+upstream Flux2Pipeline FluxControlImg2ImgPipeline FluxControlInpaintPipeline FluxControlNetImg2ImgPipeline
+upstream FluxControlNetInpaintPipeline FluxControlNetPipeline FluxControlPipeline FluxFillPipeline
+upstream FluxImg2ImgPipeline FluxInpaintPipeline FluxKontextInpaintPipeline FluxKontextPipeline
+upstream FluxPipeline FluxPriorReduxPipeline GlmImagePipeline HeliosPipeline HeliosPyramidPipeline
+upstream HiDreamImagePipeline HunyuanDiTControlNetPipeline HunyuanDiTPAGPipeline HunyuanDiTPipeline
+upstream HunyuanImagePipeline HunyuanImageRefinerPipeline HunyuanSkyreelsImageToVideoPipeline
+upstream HunyuanVideo15ImageToVideoPipeline HunyuanVideo15Pipeline HunyuanVideoFramepackPipeline
+upstream HunyuanVideoImageToVideoPipeline HunyuanVideoPipeline I2VGenXLPipeline IFImg2ImgPipeline
+upstream IFImg2ImgSuperResolutionPipeline IFInpaintingPipeline IFInpaintingSuperResolutionPipeline
+upstream IFPipeline IFSuperResolutionPipeline Ideogram4Pipeline JoyImageEditPipeline
+upstream JoyImageEditPlusPipeline Kandinsky3Img2ImgPipeline Kandinsky3Pipeline Kandinsky5I2IPipeline
+upstream Kandinsky5I2VPipeline Kandinsky5T2IPipeline Kandinsky5T2VPipeline Kandinsky6SRPipeline
+upstream Kandinsky6TI2VAPipeline KandinskyCombinedPipeline KandinskyImg2ImgCombinedPipeline
+upstream KandinskyImg2ImgPipeline KandinskyInpaintCombinedPipeline KandinskyInpaintPipeline
+upstream KandinskyPipeline KandinskyPriorPipeline KandinskyV22CombinedPipeline
+upstream KandinskyV22ControlnetImg2ImgPipeline KandinskyV22ControlnetPipeline
+upstream KandinskyV22Img2ImgCombinedPipeline KandinskyV22Img2ImgPipeline
+upstream KandinskyV22InpaintCombinedPipeline KandinskyV22InpaintPipeline KandinskyV22Pipeline
+upstream KandinskyV22PriorEmb2EmbPipeline KandinskyV22PriorPipeline KarrasVePipeline KolorsImg2ImgPipeline
+upstream KolorsPAGPipeline KolorsPipeline Krea2Pipeline LDMPipeline LDMSuperResolutionPipeline
+upstream LDMTextToImagePipeline LLaDA2Pipeline LTX2ConditionPipeline LTX2DFRPipeline
+upstream LTX2DFRTemporalRefinePipeline LTX2HDRPipeline LTX2ImageToVideoPipeline LTX2InContextPipeline
+upstream LTX2LatentUpsamplePipeline LTX2Pipeline LTX2VideoDiffusionDecodePipeline LTXConditionPipeline
+upstream LTXI2VLongMultiPromptPipeline LTXImageToVideoPipeline LTXLatentUpsamplePipeline LTXPipeline
+upstream LatentConsistencyModelImg2ImgPipeline LatentConsistencyModelPipeline LattePipeline
+upstream LongCatAudioDiTPipeline LongCatImageEditPipeline LongCatImagePipeline LucyEditPipeline
+upstream Lumina2Pipeline LuminaPipeline MarigoldDepthPipeline MarigoldIntrinsicsPipeline
+upstream MarigoldNormalsPipeline MochiPipeline MotifVideoImage2VideoPipeline MotifVideoPipeline
+upstream MusicLDMPipeline NucleusMoEImagePipeline OmniGenPipeline OvisImagePipeline PIAPipeline
+upstream PNDMPipeline PRXPipeline PRXPixelPipeline PaintByExamplePipeline PixArtAlphaPipeline
+upstream PixArtSigmaPAGPipeline PixArtSigmaPipeline QwenImage21Pipeline QwenImageControlNetInpaintPipeline
+upstream QwenImageControlNetPipeline QwenImageEditInpaintPipeline QwenImageEditPipeline
+upstream QwenImageEditPlusPipeline QwenImageImg2ImgPipeline QwenImageInpaintPipeline
+upstream QwenImageLayeredPipeline QwenImagePipeline RFD4ProteinaPipeline RePaintPipeline
+upstream SanaControlNetPipeline SanaImageToVideoPipeline SanaPAGPipeline SanaPipeline
+upstream SanaSprintImg2ImgPipeline SanaSprintPipeline SanaVideoPipeline SanaWMPipeline ScoreSdeVePipeline
+upstream SemanticStableDiffusionPipeline ShapEImg2ImgPipeline ShapEPipeline
+upstream SkyReelsV2DiffusionForcingImageToVideoPipeline SkyReelsV2DiffusionForcingPipeline
+upstream SkyReelsV2DiffusionForcingVideoToVideoPipeline SkyReelsV2ImageToVideoPipeline SkyReelsV2Pipeline
+upstream SpectrogramDiffusionPipeline StableAudio3AudioToAudioPipeline StableAudio3InpaintPipeline
+upstream StableAudio3Pipeline StableAudioPipeline StableCascadeCombinedPipeline
+upstream StableCascadeDecoderPipeline StableCascadePriorPipeline
+upstream StableDiffusion3ControlNetInpaintingPipeline StableDiffusion3ControlNetPipeline
+upstream StableDiffusion3Img2ImgPipeline StableDiffusion3InpaintPipeline
+upstream StableDiffusion3PAGImg2ImgPipeline StableDiffusion3PAGPipeline StableDiffusion3Pipeline
+upstream StableDiffusionAdapterPipeline StableDiffusionAttendAndExcitePipeline
+upstream StableDiffusionControlNetImg2ImgPipeline StableDiffusionControlNetInpaintPipeline
+upstream StableDiffusionControlNetPAGInpaintPipeline StableDiffusionControlNetPAGPipeline
+upstream StableDiffusionControlNetPipeline StableDiffusionControlNetXSPipeline
+upstream StableDiffusionDepth2ImgPipeline StableDiffusionDiffEditPipeline StableDiffusionGLIGENPipeline
+upstream StableDiffusionGLIGENTextImagePipeline StableDiffusionImageVariationPipeline
+upstream StableDiffusionImg2ImgPipeline StableDiffusionInpaintPipeline
+upstream StableDiffusionInstructPix2PixPipeline StableDiffusionLDM3DPipeline
+upstream StableDiffusionLatentUpscalePipeline StableDiffusionModelEditingPipeline
+upstream StableDiffusionPAGImg2ImgPipeline StableDiffusionPAGInpaintPipeline StableDiffusionPAGPipeline
+upstream StableDiffusionPanoramaPipeline StableDiffusionParadigmsPipeline StableDiffusionPipeline
+upstream StableDiffusionPix2PixZeroPipeline StableDiffusionSAGPipeline StableDiffusionUpscalePipeline
+upstream StableDiffusionXLAdapterPipeline StableDiffusionXLControlNetImg2ImgPipeline
+upstream StableDiffusionXLControlNetInpaintPipeline StableDiffusionXLControlNetPAGImg2ImgPipeline
+upstream StableDiffusionXLControlNetPAGPipeline StableDiffusionXLControlNetPipeline
+upstream StableDiffusionXLControlNetUnionImg2ImgPipeline StableDiffusionXLControlNetUnionInpaintPipeline
+upstream StableDiffusionXLControlNetUnionPipeline StableDiffusionXLControlNetXSPipeline
+upstream StableDiffusionXLImg2ImgPipeline StableDiffusionXLInpaintPipeline
+upstream StableDiffusionXLInstructPix2PixPipeline StableDiffusionXLPAGImg2ImgPipeline
+upstream StableDiffusionXLPAGInpaintPipeline StableDiffusionXLPAGPipeline StableDiffusionXLPipeline
+upstream StableUnCLIPImg2ImgPipeline StableUnCLIPPipeline StableVideoDiffusionPipeline
+upstream TextToVideoSDPipeline TextToVideoZeroPipeline TextToVideoZeroSDXLPipeline
+upstream UnCLIPImageVariationPipeline UnCLIPPipeline UniDiffuserPipeline VQDiffusionPipeline
+upstream VersatileDiffusionDualGuidedPipeline VersatileDiffusionImageVariationPipeline
+upstream VersatileDiffusionPipeline VersatileDiffusionTextToImagePipeline VideoToVideoSDPipeline
+upstream VisualClozeGenerationPipeline VisualClozePipeline WanAnimatePipeline WanImageToVideoPipeline
+upstream WanPipeline WanVACEPipeline WanVideoToVideoPipeline WuerstchenCombinedPipeline
+upstream WuerstchenDecoderPipeline WuerstchenPriorPipeline ZImageControlNetInpaintPipeline
+upstream ZImageControlNetPipeline ZImageImg2ImgPipeline ZImageInpaintPipeline ZImageOmniPipeline
+upstream ZImagePipeline
+ours AceStepPipeline AllegroPipeline AltDiffusionImg2ImgPipeline AltDiffusionPipeline
+ours AmusedImg2ImgPipeline AmusedInpaintPipeline AmusedPipeline AnimateDiffControlNetPipeline
+ours AnimateDiffPAGPipeline AnimateDiffPipeline AnimateDiffSDXLPipeline
+ours AnimateDiffSparseControlNetPipeline AnimateDiffVideoToVideoControlNetPipeline
+ours AnimateDiffVideoToVideoPipeline AnyFlowFARPipeline AnyFlowPipeline AudioDiffusionPipeline
+ours AudioLDM2Pipeline AudioLDMPipeline AuraFlowPipeline BlipDiffusionControlNetPipeline
+ours BlipDiffusionPipeline BriaFibo2Pipeline BriaFiboEditPipeline BriaFiboPipeline BriaPipeline
+ours ChromaImg2ImgPipeline ChromaInpaintPipeline ChromaPipeline ChronoEditPipeline
+ours CogVideoXFunControlPipeline CogVideoXImageToVideoPipeline CogVideoXPipeline
+ours CogVideoXVideoToVideoPipeline CogView3PlusPipeline CogView4ControlPipeline CogView4Pipeline
+ours ConsisIDPipeline ConsistencyModelPipeline Cosmos2TextToImagePipeline Cosmos2VideoToWorldPipeline
+ours Cosmos2_5_PredictBasePipeline Cosmos2_5_TransferPipeline Cosmos3OmniPipeline
+ours CosmosTextToWorldPipeline CosmosVideoToWorldPipeline CycleDiffusionPipeline DDIMPipeline
+ours DDPMPipeline DanceDiffusionPipeline DiTPipeline DiffusionGemmaPipeline DreamLiteMobilePipeline
+ours DreamLitePipeline EasyAnimateControlPipeline EasyAnimateInpaintPipeline EasyAnimatePipeline
+ours ErnieImagePipeline Flux2KleinInpaintPipeline Flux2KleinKVPipeline Flux2KleinPipeline
+ours Flux2Pipeline FluxControlImg2ImgPipeline FluxControlInpaintPipeline FluxControlNetImg2ImgPipeline
+ours FluxControlNetInpaintPipeline FluxControlNetPipeline FluxControlPipeline FluxFillPipeline
+ours FluxImg2ImgPipeline FluxInpaintPipeline FluxKontextInpaintPipeline FluxKontextPipeline
+ours FluxPipeline FluxPriorReduxPipeline GlmImagePipeline HeliosPipeline HeliosPyramidPipeline
+ours HiDreamImagePipeline HunyuanDiTControlNetPipeline HunyuanDiTPAGPipeline HunyuanDiTPipeline
+ours HunyuanImagePipeline HunyuanImageRefinerPipeline HunyuanSkyreelsImageToVideoPipeline
+ours HunyuanVideo15ImageToVideoPipeline HunyuanVideo15Pipeline HunyuanVideoFramepackPipeline
+ours HunyuanVideoImageToVideoPipeline HunyuanVideoPipeline I2VGenXLPipeline IFImg2ImgPipeline
+ours IFImg2ImgSuperResolutionPipeline IFInpaintingPipeline IFInpaintingSuperResolutionPipeline
+ours IFPipeline IFSuperResolutionPipeline Ideogram4Pipeline JoyImageEditPipeline
+ours JoyImageEditPlusPipeline Kandinsky3Img2ImgPipeline Kandinsky3Pipeline Kandinsky5I2IPipeline
+ours Kandinsky5I2VPipeline Kandinsky5T2IPipeline Kandinsky5T2VPipeline Kandinsky6SRPipeline
+ours Kandinsky6TI2VAPipeline KandinskyCombinedPipeline KandinskyImg2ImgCombinedPipeline
+ours KandinskyImg2ImgPipeline KandinskyInpaintCombinedPipeline KandinskyInpaintPipeline
+ours KandinskyPipeline KandinskyPriorPipeline KandinskyV22CombinedPipeline
+ours KandinskyV22ControlnetImg2ImgPipeline KandinskyV22ControlnetPipeline
+ours KandinskyV22Img2ImgCombinedPipeline KandinskyV22Img2ImgPipeline
+ours KandinskyV22InpaintCombinedPipeline KandinskyV22InpaintPipeline KandinskyV22Pipeline
+ours KandinskyV22PriorEmb2EmbPipeline KandinskyV22PriorPipeline KarrasVePipeline KolorsImg2ImgPipeline
+ours KolorsPAGPipeline KolorsPipeline Krea2Pipeline LDMPipeline LDMSuperResolutionPipeline
+ours LDMTextToImagePipeline LLaDA2Pipeline LTX2ConditionPipeline LTX2DFRPipeline
+ours LTX2DFRTemporalRefinePipeline LTX2HDRPipeline LTX2ImageToVideoPipeline LTX2InContextPipeline
+ours LTX2LatentUpsamplePipeline LTX2Pipeline LTX2VideoDiffusionDecodePipeline LTXConditionPipeline
+ours LTXI2VLongMultiPromptPipeline LTXImageToVideoPipeline LTXLatentUpsamplePipeline LTXPipeline
+ours LatentConsistencyModelImg2ImgPipeline LatentConsistencyModelPipeline LattePipeline
+ours LongCatAudioDiTPipeline LongCatImageEditPipeline LongCatImagePipeline LucyEditPipeline
+ours Lumina2Pipeline LuminaPipeline MarigoldDepthPipeline MarigoldIntrinsicsPipeline
+ours MarigoldNormalsPipeline MochiPipeline MotifVideoImage2VideoPipeline MotifVideoPipeline
+ours MusicLDMPipeline NucleusMoEImagePipeline OmniGenPipeline OvisImagePipeline PIAPipeline
+ours PNDMPipeline PRXPipeline PRXPixelPipeline PaintByExamplePipeline PixArtAlphaPipeline
+ours PixArtSigmaPAGPipeline PixArtSigmaPipeline QwenImage21Pipeline QwenImageControlNetInpaintPipeline
+ours QwenImageControlNetPipeline QwenImageEditInpaintPipeline QwenImageEditPipeline
+ours QwenImageEditPlusPipeline QwenImageImg2ImgPipeline QwenImageInpaintPipeline
+ours QwenImageLayeredPipeline QwenImagePipeline RFD4ProteinaPipeline RePaintPipeline
+ours SanaControlNetPipeline SanaImageToVideoPipeline SanaPAGPipeline SanaPipeline
+ours SanaSprintImg2ImgPipeline SanaSprintPipeline SanaVideoPipeline SanaWMPipeline ScoreSdeVePipeline
+ours SemanticStableDiffusionPipeline ShapEImg2ImgPipeline ShapEPipeline
+ours SkyReelsV2DiffusionForcingImageToVideoPipeline SkyReelsV2DiffusionForcingPipeline
+ours SkyReelsV2DiffusionForcingVideoToVideoPipeline SkyReelsV2ImageToVideoPipeline SkyReelsV2Pipeline
+ours SpectrogramDiffusionPipeline StableAudio3AudioToAudioPipeline StableAudio3InpaintPipeline
+ours StableAudio3Pipeline StableAudioPipeline StableCascadeCombinedPipeline
+ours StableCascadeDecoderPipeline StableCascadePriorPipeline
+ours StableDiffusion3ControlNetInpaintingPipeline StableDiffusion3ControlNetPipeline
+ours StableDiffusion3Img2ImgPipeline StableDiffusion3InpaintPipeline
+ours StableDiffusion3PAGImg2ImgPipeline StableDiffusion3PAGPipeline StableDiffusion3Pipeline
+ours StableDiffusionAdapterPipeline StableDiffusionAttendAndExcitePipeline
+ours StableDiffusionControlNetImg2ImgPipeline StableDiffusionControlNetInpaintPipeline
+ours StableDiffusionControlNetPAGInpaintPipeline StableDiffusionControlNetPAGPipeline
+ours StableDiffusionControlNetPipeline StableDiffusionControlNetXSPipeline
+ours StableDiffusionDepth2ImgPipeline StableDiffusionDiffEditPipeline StableDiffusionGLIGENPipeline
+ours StableDiffusionGLIGENTextImagePipeline StableDiffusionImageVariationPipeline
+ours StableDiffusionImg2ImgPipeline StableDiffusionInpaintPipeline
+ours StableDiffusionInstructPix2PixPipeline StableDiffusionLDM3DPipeline
+ours StableDiffusionLatentUpscalePipeline StableDiffusionModelEditingPipeline
+ours StableDiffusionPAGImg2ImgPipeline StableDiffusionPAGInpaintPipeline StableDiffusionPAGPipeline
+ours StableDiffusionPanoramaPipeline StableDiffusionParadigmsPipeline StableDiffusionPipeline
+ours StableDiffusionPix2PixZeroPipeline StableDiffusionSAGPipeline StableDiffusionUpscalePipeline
+ours StableDiffusionXLAdapterPipeline StableDiffusionXLControlNetImg2ImgPipeline
+ours StableDiffusionXLControlNetInpaintPipeline StableDiffusionXLControlNetPAGImg2ImgPipeline
+ours StableDiffusionXLControlNetPAGPipeline StableDiffusionXLControlNetPipeline
+ours StableDiffusionXLControlNetUnionImg2ImgPipeline StableDiffusionXLControlNetUnionInpaintPipeline
+ours StableDiffusionXLControlNetUnionPipeline StableDiffusionXLControlNetXSPipeline
+ours StableDiffusionXLImg2ImgPipeline StableDiffusionXLInpaintPipeline
+ours StableDiffusionXLInstructPix2PixPipeline StableDiffusionXLPAGImg2ImgPipeline
+ours StableDiffusionXLPAGInpaintPipeline StableDiffusionXLPAGPipeline StableDiffusionXLPipeline
+ours StableUnCLIPImg2ImgPipeline StableUnCLIPPipeline StableVideoDiffusionPipeline
+ours TextToVideoSDPipeline TextToVideoZeroPipeline TextToVideoZeroSDXLPipeline
+ours UnCLIPImageVariationPipeline UnCLIPPipeline UniDiffuserPipeline VQDiffusionPipeline
+ours VersatileDiffusionDualGuidedPipeline VersatileDiffusionImageVariationPipeline
+ours VersatileDiffusionPipeline VersatileDiffusionTextToImagePipeline VideoToVideoSDPipeline
+ours VisualClozeGenerationPipeline VisualClozePipeline WanAnimatePipeline WanImageToVideoPipeline
+ours WanPipeline WanVACEPipeline WanVideoToVideoPipeline WuerstchenCombinedPipeline
+ours WuerstchenDecoderPipeline WuerstchenPriorPipeline ZImageControlNetInpaintPipeline
+ours ZImageControlNetPipeline ZImageImg2ImgPipeline ZImageInpaintPipeline ZImageOmniPipeline
+ours ZImagePipeline
+
+[onnx_ops]
+checked 2026-11-24
+ref onnx docs/Operators.md (default branch)
+upstream Abs Acos Acosh Add And ArgMax ArgMin Asin Asinh Atan Atanh AveragePool BatchNormalization BitCast
+upstream BitShift BitwiseAnd BitwiseNot BitwiseOr BitwiseXor Cast Ceil Col2Im Compress Concat
+upstream ConcatFromSequence Constant ConstantOfShape Conv ConvInteger ConvTranspose Cos Cosh CumProd
+upstream CumSum DFT DeformConv DequantizeLinear DequantizePacked Det Div Dropout Einsum Equal Erf Exp
+upstream Expand Expm1 EyeLike Flatten Floor GRU Gather GatherElements GatherND GlobalAveragePool
+upstream GlobalLpPool GlobalMaxPool Greater GridSample Hardmax Identity If ImageDecoder
+upstream InstanceNormalization IsInf IsNaN LRN LSTM Less Log Log1p Loop LpNormalization LpPool MatMul
+upstream MatMulInteger Max MaxPool MaxRoiPool MaxUnpool Mean MelWeightMatrix Min Mod Mul Multinomial Neg
+upstream NonMaxSuppression NonZero Not OneHot Optional OptionalGetElement OptionalHasElement Or Pad Pow
+upstream QLinearConv QLinearMatMul QuantizeLinear RNN RandomNormal RandomNormalLike RandomUniform
+upstream RandomUniformLike Reciprocal ReduceMax ReduceMean ReduceMin ReduceProd ReduceSum RegexFullMatch
+upstream Reshape Resize ReverseSequence RoiAlign Round STFT Scan Scatter ScatterElements ScatterND
+upstream SequenceAt SequenceConstruct SequenceEmpty SequenceErase SequenceInsert SequenceLength Shape
+upstream Sigmoid Sign Sin Sinh Size Slice Split SplitToSequence Sqrt Squeeze StringConcat StringNormalizer
+upstream StringSplit Sub Sum Tan Tanh TensorScatter TfIdfVectorizer Tile TopK Transpose Trilu Unique
+upstream Unsqueeze Upsample Where Xor AffineGrid Attention Bernoulli BlackmanWindow CastLike
+upstream CausalConvWithState Celu CenterCropPad Clip DepthToSpace DynamicQuantizeLinear Elu GeGLU Gelu
+upstream Gemm GreaterOrEqual GroupNormalization GroupedMatMul HammingWindow HannWindow HardSigmoid
+upstream HardSwish LayerNormalization LeakyRelu LessOrEqual LinearAttention LogCumSumExp LogSoftmax
+upstream MeanVarianceNormalization Mish NegativeLogLikelihoodLoss PRelu Pack RMSNormalization Range
+upstream ReduceL1 ReduceL2 ReduceLogSum ReduceLogSumExp ReduceSumSquare Relu RotaryEmbedding Selu
+upstream SequenceMap Shrink Softmax SoftmaxCrossEntropyLoss Softplus Softsign SpaceToDepth SwiGLU Swish
+upstream ThresholdedRelu Unpack
+ours Abs Acos Acosh Add And ArgMax ArgMin Asin Asinh Atan Atanh AveragePool BatchNormalization BitCast
+ours BitShift BitwiseAnd BitwiseNot BitwiseOr BitwiseXor Cast Ceil Col2Im Compress Concat
+ours ConcatFromSequence Constant ConstantOfShape Conv ConvInteger ConvTranspose Cos Cosh CumProd
+ours CumSum DFT DeformConv DequantizeLinear DequantizePacked Det Div Dropout Einsum Equal Erf Exp
+ours Expand Expm1 EyeLike Flatten Floor GRU Gather GatherElements GatherND GlobalAveragePool
+ours GlobalLpPool GlobalMaxPool Greater GridSample Hardmax Identity If ImageDecoder
+ours InstanceNormalization IsInf IsNaN LRN LSTM Less Log Log1p Loop LpNormalization LpPool MatMul
+ours MatMulInteger Max MaxPool MaxRoiPool MaxUnpool Mean MelWeightMatrix Min Mod Mul Multinomial Neg
+ours NonMaxSuppression NonZero Not OneHot Optional OptionalGetElement OptionalHasElement Or Pad Pow
+ours QLinearConv QLinearMatMul QuantizeLinear RNN RandomNormal RandomNormalLike RandomUniform
+ours RandomUniformLike Reciprocal ReduceMax ReduceMean ReduceMin ReduceProd ReduceSum RegexFullMatch
+ours Reshape Resize ReverseSequence RoiAlign Round STFT Scan Scatter ScatterElements ScatterND
+ours SequenceAt SequenceConstruct SequenceEmpty SequenceErase SequenceInsert SequenceLength Shape
+ours Sigmoid Sign Sin Sinh Size Slice Split SplitToSequence Sqrt Squeeze StringConcat StringNormalizer
+ours StringSplit Sub Sum Tan Tanh TensorScatter TfIdfVectorizer Tile TopK Transpose Trilu Unique
+ours Unsqueeze Upsample Where Xor AffineGrid Attention Bernoulli BlackmanWindow CastLike
+ours CausalConvWithState Celu CenterCropPad Clip DepthToSpace DynamicQuantizeLinear Elu GeGLU Gelu
+ours Gemm GreaterOrEqual GroupNormalization GroupedMatMul HammingWindow HannWindow HardSigmoid
+ours HardSwish LayerNormalization LeakyRelu LessOrEqual LinearAttention LogCumSumExp LogSoftmax
+ours MeanVarianceNormalization Mish NegativeLogLikelihoodLoss PRelu Pack RMSNormalization Range
+ours ReduceL1 ReduceL2 ReduceLogSum ReduceLogSumExp ReduceSumSquare Relu RotaryEmbedding Selu
+ours SequenceMap Shrink Softmax SoftmaxCrossEntropyLoss Softplus Softsign SpaceToDepth SwiGLU Swish
+ours ThresholdedRelu Unpack
+
+[onnx_opset]
+checked 2026-11-24
+ref onnx onnx/defs/schema.h (DomainToVersionRange) (default branch)
+upstream ai.onnx:29 ai.onnx.ml:5
+ours ai.onnx:29 ai.onnx.ml:5
+
+[tflite_ops]
+checked 2026-11-24
+ref tensorflow lite schema.fbs (BuiltinOperator) (default branch)
+upstream ADD:0 AVERAGE_POOL_2D:1 CONCATENATION:2 CONV_2D:3 DEPTHWISE_CONV_2D:4 DEPTH_TO_SPACE:5
+upstream DEQUANTIZE:6 EMBEDDING_LOOKUP:7 FLOOR:8 FULLY_CONNECTED:9 HASHTABLE_LOOKUP:10 L2_NORMALIZATION:11
+upstream L2_POOL_2D:12 LOCAL_RESPONSE_NORMALIZATION:13 LOGISTIC:14 LSH_PROJECTION:15 LSTM:16
+upstream MAX_POOL_2D:17 MUL:18 RELU:19 RELU_N1_TO_1:20 RELU6:21 RESHAPE:22 RESIZE_BILINEAR:23 RNN:24
+upstream SOFTMAX:25 SPACE_TO_DEPTH:26 SVDF:27 TANH:28 CONCAT_EMBEDDINGS:29 SKIP_GRAM:30 CALL:31 CUSTOM:32
+upstream EMBEDDING_LOOKUP_SPARSE:33 PAD:34 UNIDIRECTIONAL_SEQUENCE_RNN:35 GATHER:36 BATCH_TO_SPACE_ND:37
+upstream SPACE_TO_BATCH_ND:38 TRANSPOSE:39 MEAN:40 SUB:41 DIV:42 SQUEEZE:43
+upstream UNIDIRECTIONAL_SEQUENCE_LSTM:44 STRIDED_SLICE:45 BIDIRECTIONAL_SEQUENCE_RNN:46 EXP:47 TOPK_V2:48
+upstream SPLIT:49 LOG_SOFTMAX:50 DELEGATE:51 BIDIRECTIONAL_SEQUENCE_LSTM:52 CAST:53 PRELU:54 MAXIMUM:55
+upstream ARG_MAX:56 MINIMUM:57 LESS:58 NEG:59 PADV2:60 GREATER:61 GREATER_EQUAL:62 LESS_EQUAL:63 SELECT:64
+upstream SLICE:65 SIN:66 TRANSPOSE_CONV:67 SPARSE_TO_DENSE:68 TILE:69 EXPAND_DIMS:70 EQUAL:71 NOT_EQUAL:72
+upstream LOG:73 SUM:74 SQRT:75 RSQRT:76 SHAPE:77 POW:78 ARG_MIN:79 FAKE_QUANT:80 REDUCE_PROD:81
+upstream REDUCE_MAX:82 PACK:83 LOGICAL_OR:84 ONE_HOT:85 LOGICAL_AND:86 LOGICAL_NOT:87 UNPACK:88
+upstream REDUCE_MIN:89 FLOOR_DIV:90 REDUCE_ANY:91 SQUARE:92 ZEROS_LIKE:93 FILL:94 FLOOR_MOD:95 RANGE:96
+upstream RESIZE_NEAREST_NEIGHBOR:97 LEAKY_RELU:98 SQUARED_DIFFERENCE:99 MIRROR_PAD:100 ABS:101 SPLIT_V:102
+upstream UNIQUE:103 CEIL:104 REVERSE_V2:105 ADD_N:106 GATHER_ND:107 COS:108 WHERE:109 RANK:110 ELU:111
+upstream REVERSE_SEQUENCE:112 MATRIX_DIAG:113 QUANTIZE:114 MATRIX_SET_DIAG:115 ROUND:116 HARD_SWISH:117
+upstream IF:118 WHILE:119 NON_MAX_SUPPRESSION_V4:120 NON_MAX_SUPPRESSION_V5:121 SCATTER_ND:122
+upstream SELECT_V2:123 DENSIFY:124 SEGMENT_SUM:125 BATCH_MATMUL:126 PLACEHOLDER_FOR_GREATER_OP_CODES:127
+upstream CUMSUM:128 CALL_ONCE:129 BROADCAST_TO:130 RFFT2D:131 CONV_3D:132 IMAG:133 REAL:134
+upstream COMPLEX_ABS:135 HASHTABLE:136 HASHTABLE_FIND:137 HASHTABLE_IMPORT:138 HASHTABLE_SIZE:139
+upstream REDUCE_ALL:140 CONV_3D_TRANSPOSE:141 VAR_HANDLE:142 READ_VARIABLE:143 ASSIGN_VARIABLE:144
+upstream BROADCAST_ARGS:145 RANDOM_STANDARD_NORMAL:146 BUCKETIZE:147 RANDOM_UNIFORM:148 MULTINOMIAL:149
+upstream GELU:150 DYNAMIC_UPDATE_SLICE:151 RELU_0_TO_1:152 UNSORTED_SEGMENT_PROD:153
+upstream UNSORTED_SEGMENT_MAX:154 UNSORTED_SEGMENT_SUM:155 ATAN2:156 UNSORTED_SEGMENT_MIN:157 SIGN:158
+upstream BITCAST:159 BITWISE_XOR:160 RIGHT_SHIFT:161 STABLEHLO_LOGISTIC:162 STABLEHLO_ADD:163
+upstream STABLEHLO_DIVIDE:164 STABLEHLO_MULTIPLY:165 STABLEHLO_MAXIMUM:166 STABLEHLO_RESHAPE:167
+upstream STABLEHLO_CLAMP:168 STABLEHLO_CONCATENATE:169 STABLEHLO_BROADCAST_IN_DIM:170
+upstream STABLEHLO_CONVOLUTION:171 STABLEHLO_SLICE:172 STABLEHLO_CUSTOM_CALL:173 STABLEHLO_REDUCE:174
+upstream STABLEHLO_ABS:175 STABLEHLO_AND:176 STABLEHLO_COSINE:177 STABLEHLO_EXPONENTIAL:178
+upstream STABLEHLO_FLOOR:179 STABLEHLO_LOG:180 STABLEHLO_MINIMUM:181 STABLEHLO_NEGATE:182 STABLEHLO_OR:183
+upstream STABLEHLO_POWER:184 STABLEHLO_REMAINDER:185 STABLEHLO_RSQRT:186 STABLEHLO_SELECT:187
+upstream STABLEHLO_SUBTRACT:188 STABLEHLO_TANH:189 STABLEHLO_SCATTER:190 STABLEHLO_COMPARE:191
+upstream STABLEHLO_CONVERT:192 STABLEHLO_DYNAMIC_SLICE:193 STABLEHLO_DYNAMIC_UPDATE_SLICE:194
+upstream STABLEHLO_PAD:195 STABLEHLO_IOTA:196 STABLEHLO_DOT_GENERAL:197 STABLEHLO_REDUCE_WINDOW:198
+upstream STABLEHLO_SORT:199 STABLEHLO_WHILE:200 STABLEHLO_GATHER:201 STABLEHLO_TRANSPOSE:202 DILATE:203
+upstream STABLEHLO_RNG_BIT_GENERATOR:204 STABLEHLO_COMPOSITE:206 STABLEHLO_SHIFT_LEFT:207
+upstream STABLEHLO_CBRT:208 STABLEHLO_CASE:209
+ours ADD:0 AVERAGE_POOL_2D:1 CONCATENATION:2 CONV_2D:3 DEPTHWISE_CONV_2D:4 DEPTH_TO_SPACE:5
+ours DEQUANTIZE:6 EMBEDDING_LOOKUP:7 FLOOR:8 FULLY_CONNECTED:9 HASHTABLE_LOOKUP:10 L2_NORMALIZATION:11
+ours L2_POOL_2D:12 LOCAL_RESPONSE_NORMALIZATION:13 LOGISTIC:14 LSH_PROJECTION:15 LSTM:16
+ours MAX_POOL_2D:17 MUL:18 RELU:19 RELU_N1_TO_1:20 RELU6:21 RESHAPE:22 RESIZE_BILINEAR:23 RNN:24
+ours SOFTMAX:25 SPACE_TO_DEPTH:26 SVDF:27 TANH:28 CONCAT_EMBEDDINGS:29 SKIP_GRAM:30 CALL:31 CUSTOM:32
+ours EMBEDDING_LOOKUP_SPARSE:33 PAD:34 UNIDIRECTIONAL_SEQUENCE_RNN:35 GATHER:36 BATCH_TO_SPACE_ND:37
+ours SPACE_TO_BATCH_ND:38 TRANSPOSE:39 MEAN:40 SUB:41 DIV:42 SQUEEZE:43
+ours UNIDIRECTIONAL_SEQUENCE_LSTM:44 STRIDED_SLICE:45 BIDIRECTIONAL_SEQUENCE_RNN:46 EXP:47 TOPK_V2:48
+ours SPLIT:49 LOG_SOFTMAX:50 DELEGATE:51 BIDIRECTIONAL_SEQUENCE_LSTM:52 CAST:53 PRELU:54 MAXIMUM:55
+ours ARG_MAX:56 MINIMUM:57 LESS:58 NEG:59 PADV2:60 GREATER:61 GREATER_EQUAL:62 LESS_EQUAL:63 SELECT:64
+ours SLICE:65 SIN:66 TRANSPOSE_CONV:67 SPARSE_TO_DENSE:68 TILE:69 EXPAND_DIMS:70 EQUAL:71 NOT_EQUAL:72
+ours LOG:73 SUM:74 SQRT:75 RSQRT:76 SHAPE:77 POW:78 ARG_MIN:79 FAKE_QUANT:80 REDUCE_PROD:81
+ours REDUCE_MAX:82 PACK:83 LOGICAL_OR:84 ONE_HOT:85 LOGICAL_AND:86 LOGICAL_NOT:87 UNPACK:88
+ours REDUCE_MIN:89 FLOOR_DIV:90 REDUCE_ANY:91 SQUARE:92 ZEROS_LIKE:93 FILL:94 FLOOR_MOD:95 RANGE:96
+ours RESIZE_NEAREST_NEIGHBOR:97 LEAKY_RELU:98 SQUARED_DIFFERENCE:99 MIRROR_PAD:100 ABS:101 SPLIT_V:102
+ours UNIQUE:103 CEIL:104 REVERSE_V2:105 ADD_N:106 GATHER_ND:107 COS:108 WHERE:109 RANK:110 ELU:111
+ours REVERSE_SEQUENCE:112 MATRIX_DIAG:113 QUANTIZE:114 MATRIX_SET_DIAG:115 ROUND:116 HARD_SWISH:117
+ours IF:118 WHILE:119 NON_MAX_SUPPRESSION_V4:120 NON_MAX_SUPPRESSION_V5:121 SCATTER_ND:122
+ours SELECT_V2:123 DENSIFY:124 SEGMENT_SUM:125 BATCH_MATMUL:126 PLACEHOLDER_FOR_GREATER_OP_CODES:127
+ours CUMSUM:128 CALL_ONCE:129 BROADCAST_TO:130 RFFT2D:131 CONV_3D:132 IMAG:133 REAL:134
+ours COMPLEX_ABS:135 HASHTABLE:136 HASHTABLE_FIND:137 HASHTABLE_IMPORT:138 HASHTABLE_SIZE:139
+ours REDUCE_ALL:140 CONV_3D_TRANSPOSE:141 VAR_HANDLE:142 READ_VARIABLE:143 ASSIGN_VARIABLE:144
+ours BROADCAST_ARGS:145 RANDOM_STANDARD_NORMAL:146 BUCKETIZE:147 RANDOM_UNIFORM:148 MULTINOMIAL:149
+ours GELU:150 DYNAMIC_UPDATE_SLICE:151 RELU_0_TO_1:152 UNSORTED_SEGMENT_PROD:153
+ours UNSORTED_SEGMENT_MAX:154 UNSORTED_SEGMENT_SUM:155 ATAN2:156 UNSORTED_SEGMENT_MIN:157 SIGN:158
+ours BITCAST:159 BITWISE_XOR:160 RIGHT_SHIFT:161 STABLEHLO_LOGISTIC:162 STABLEHLO_ADD:163
+ours STABLEHLO_DIVIDE:164 STABLEHLO_MULTIPLY:165 STABLEHLO_MAXIMUM:166 STABLEHLO_RESHAPE:167
+ours STABLEHLO_CLAMP:168 STABLEHLO_CONCATENATE:169 STABLEHLO_BROADCAST_IN_DIM:170
+ours STABLEHLO_CONVOLUTION:171 STABLEHLO_SLICE:172 STABLEHLO_CUSTOM_CALL:173 STABLEHLO_REDUCE:174
+ours STABLEHLO_ABS:175 STABLEHLO_AND:176 STABLEHLO_COSINE:177 STABLEHLO_EXPONENTIAL:178
+ours STABLEHLO_FLOOR:179 STABLEHLO_LOG:180 STABLEHLO_MINIMUM:181 STABLEHLO_NEGATE:182 STABLEHLO_OR:183
+ours STABLEHLO_POWER:184 STABLEHLO_REMAINDER:185 STABLEHLO_RSQRT:186 STABLEHLO_SELECT:187
+ours STABLEHLO_SUBTRACT:188 STABLEHLO_TANH:189 STABLEHLO_SCATTER:190 STABLEHLO_COMPARE:191
+ours STABLEHLO_CONVERT:192 STABLEHLO_DYNAMIC_SLICE:193 STABLEHLO_DYNAMIC_UPDATE_SLICE:194
+ours STABLEHLO_PAD:195 STABLEHLO_IOTA:196 STABLEHLO_DOT_GENERAL:197 STABLEHLO_REDUCE_WINDOW:198
+ours STABLEHLO_SORT:199 STABLEHLO_WHILE:200 STABLEHLO_GATHER:201 STABLEHLO_TRANSPOSE:202 DILATE:203
+ours STABLEHLO_RNG_BIT_GENERATOR:204 STABLEHLO_COMPOSITE:206 STABLEHLO_SHIFT_LEFT:207
+ours STABLEHLO_CBRT:208 STABLEHLO_CASE:209
+
+[tflite_types]
+checked 2026-11-24
+ref tensorflow lite schema.fbs (TensorType) (default branch)
+upstream FLOAT32:0 FLOAT16:1 INT32:2 UINT8:3 INT64:4 STRING:5 BOOL:6 INT16:7 COMPLEX64:8 INT8:9 FLOAT64:10
+upstream COMPLEX128:11 UINT64:12 RESOURCE:13 VARIANT:14 UINT32:15 UINT16:16 INT4:17 BFLOAT16:18 INT2:19
+upstream UINT4:20 FLOAT8_E4M3FN:21 FLOAT8_E5M2:22
+ours FLOAT32:0 FLOAT16:1 INT32:2 UINT8:3 INT64:4 STRING:5 BOOL:6 INT16:7 COMPLEX64:8 INT8:9 FLOAT64:10
+ours COMPLEX128:11 UINT64:12 RESOURCE:13 VARIANT:14 UINT32:15 UINT16:16 INT4:17 BFLOAT16:18 INT2:19
+ours UINT4:20 FLOAT8_E4M3FN:21 FLOAT8_E5M2:22
+
+[releases]
+checked 2026-11-24
+ref PyPI + GitHub releases
+upstream transformers:5.24.0 diffusers:0.43.0 mlx:0.32.4 mlx-lm:0.32.2 gguf:0.19.0 safetensors:0.8.0
+upstream onnx:1.23.2 onnxruntime:1.32.0 coremltools:9.0 openvino:2026.4.1 tensorflow:2.21.0 torch:2.15.0

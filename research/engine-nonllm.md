@@ -24,7 +24,7 @@ products); nothing is widened to f32 whole except Marian's own f32 checkpoint.
 
 ## 1. Marian translation (opus-mt-en-ar)
 
-Model: `/Volumes/MAC/Development/Personal/Elgeyzawy translation taste/4. System & deployment/model`
+Model: local `opus-mt-en-ar` checkpoint
 (MarianMTModel, 6 + 6 layers, d_model 512, f32 safetensors, 62,802-token shared vocabulary).
 
 ### SentencePiece

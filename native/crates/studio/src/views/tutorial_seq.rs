@@ -547,10 +547,10 @@ mod tests {
         p.exists().then_some(p)
     }
 
-    /// Runs on the local Marian model when it is present.
+    /// Runs on a local Marian model when `MODELDIVE_TEST_MARIAN` is set and present.
     #[test]
     fn measures_a_translation() {
-        let Some(path) = local("/Volumes/MAC/Development/Personal/Elgeyzawy translation taste/4. System & deployment/model") else { return };
+        let Some(path) = std::env::var("MODELDIVE_TEST_MARIAN").ok().and_then(|p| local(&p)) else { return };
         let s = modeldive_engine::seq2seq::open(&path).expect("open");
         let m = measure_translation(&s, &Progress::default()).expect("measure");
         let seq = m.seq.as_ref().expect("seq");

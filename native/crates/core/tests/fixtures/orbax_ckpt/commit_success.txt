@@ -1,1 +1,1 @@
-Checkpoint commit was successful to /Volumes/MAC/Development/Afify.corp/Open Source/ModelDive/native/.work/formats6/orbax_ckpt
+Checkpoint commit was successful to ./orbax_ckpt

@@ -21,7 +21,7 @@
 [![Tests](https://img.shields.io/badge/Tests-830%2B%20Passing-brightgreen.svg)](scripts/check_all.sh)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)
 
-[Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support-modeldive--upcoming-open-source)
+[Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support)
 
 </div>
 
@@ -223,21 +223,16 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`native/ARCHITECTURE.md`](native/
 
 ---
 
-## Support ModelDive & Upcoming Open Source
+## Support
 
 ModelDive is built by **[Afify Enterprises](https://afify.co)** as **100% free, MIT-licensed, offline-first** software with zero telemetry and zero paywalls.
 
-If ModelDive helps your engineering, research, or lab—and you want to fuel **both ModelDive and upcoming open-source releases from [Afify Enterprises](https://afify.co)**—you can make a quick **[one-time contribution (no subscription needed)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)** or become a **[monthly sponsor](https://github.com/sponsors/AbdullahAfifyKhalil)**:
-
-- **Upcoming open-source tools** from [Afify Enterprises](https://afify.co) in AI interpretability, systems, and science.
-- **Signed & notarised installers** (macOS Developer ID & Windows code-signing certificates).
-- **Dedicated cross-platform & XR test hardware** (Linux/Wayland, Windows/GPU, standalone VR/AR headsets).
-- **Fast tracking of new model architectures, formats, and scientific tools** as the ecosystem evolves.
+If ModelDive has been useful to you and you would like to say thank you, optional **[one-time](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)** or **[monthly](https://github.com/sponsors/AbdullahAfifyKhalil)** sponsorship is open on GitHub Sponsors — completely voluntary, with no perks, obligations, or promises attached.
 
 [![One-Time Support](https://img.shields.io/badge/One--Time%20Support-%E2%9D%A4%20No%20Subscription-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)
 [![Monthly Sponsor](https://img.shields.io/badge/Monthly%20Sponsor-GitHub%20Sponsors-db2777?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil)
 
-See [`SPONSORS.md`](SPONSORS.md) for one-time & monthly tiers and community recognition.
+See [`SPONSORS.md`](SPONSORS.md) for details.
 
 ---
 

@@ -1,5 +1,11 @@
 <div align="center">
 
+<img src="assets/banner.jpg" alt="ModelDive — Zero-Dependency AI & Biology Studio" width="100%" />
+
+<br />
+
+<img src="assets/logo.png" alt="ModelDive Logo" width="132" />
+
 # ModelDive
 
 **One native, zero-dependency Rust app to open, inspect, run, visualise in 3-D/VR, edit, quantise, benchmark, and teach every AI model family, algorithm, and bioinformatics format locally.**

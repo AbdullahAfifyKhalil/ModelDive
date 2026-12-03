@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="../assets/logo.png" alt="ModelDive Logo" width="96" />
+</div>
+
 # ModelDive (Native App)
 
 **[afify.co/modeldive](https://afify.co/modeldive)** — interactive Live simulator, gallery, architecture explorer, and origin story from **[Afify Enterprises](https://afify.co)** (born from **[The Afify LLM Project](https://afify.co/afify-llm)**).

@@ -40,20 +40,23 @@ impl<'a> Message<'a> {
             let field = match key & 7 {
                 0 => Field::Varint(varint(b, &mut pos)?),
                 1 => {
-                    let raw = b.get(pos..pos + 8).ok_or_else(truncated)?;
-                    pos += 8;
+                    let end = pos.checked_add(8).ok_or_else(truncated)?;
+                    let raw = b.get(pos..end).ok_or_else(truncated)?;
+                    pos = end;
                     Field::Fixed64(u64::from_le_bytes(raw.try_into().unwrap()))
                 }
                 5 => {
-                    let raw = b.get(pos..pos + 4).ok_or_else(truncated)?;
-                    pos += 4;
+                    let end = pos.checked_add(4).ok_or_else(truncated)?;
+                    let raw = b.get(pos..end).ok_or_else(truncated)?;
+                    pos = end;
                     Field::Fixed32(u32::from_le_bytes(raw.try_into().unwrap()))
                 }
                 2 => {
-                    let len = varint(b, &mut pos)? as usize;
-                    let raw = b.get(pos..pos + len).ok_or_else(truncated)?;
-                    let at = self.base + pos;
-                    pos += len;
+                    let len = usize::try_from(varint(b, &mut pos)?).map_err(|_| truncated())?;
+                    let end = pos.checked_add(len).ok_or_else(truncated)?;
+                    let raw = b.get(pos..end).ok_or_else(truncated)?;
+                    let at = self.base.checked_add(pos).ok_or_else(truncated)?;
+                    pos = end;
                     Field::Bytes(raw, at)
                 }
                 other => bail!("The ONNX file uses protobuf wire type {other}, which is not supported"),
@@ -220,7 +223,10 @@ fn value_info(field: Field) -> Result<(String, Json)> {
     Ok((name, Json::Array(dims_of(&m)?)))
 }
 
-fn attribute(field: Field) -> Result<(String, Json)> {
+fn attribute(field: Field, depth: usize) -> Result<(String, Json)> {
+    if depth > 32 {
+        bail!("The ONNX file has nested subgraphs deeper than 32 levels");
+    }
     let m = sub(field).ok_or_else(truncated)?;
     let fields = m.fields()?;
     let mut name = String::new();
@@ -250,10 +256,10 @@ fn attribute(field: Field) -> Result<(String, Json)> {
         },
         // Subgraphs (If branches, Loop and Scan bodies) are kept whole, so they can be run.
         5 => match first(6) {
-            Some(f) => subgraph(f)?,
+            Some(f) => subgraph(f, depth + 1)?,
             None => Json::Null,
         },
-        10 => Json::Array(fields.iter().filter(|(n, _)| *n == 11).map(|(_, f)| subgraph(*f)).collect::<Result<_>>()?),
+        10 => Json::Array(fields.iter().filter(|(n, _)| *n == 11).map(|(_, f)| subgraph(*f, depth + 1)).collect::<Result<_>>()?),
         6 => {
             let mut values = Vec::new();
             for (n, f) in &fields {
@@ -280,7 +286,10 @@ fn tensor_json(t: &Message, limit: i64) -> Result<Json> {
     let dims = ints(&f, 1)?;
     let data_type = f.iter().find_map(|(n, v)| match (n, v) { (2, Field::Varint(d)) => Some(*d as i64), _ => None }).unwrap_or(1);
     let name = f.iter().find(|(n, _)| *n == 8).map(|(_, v)| text(*v)).unwrap_or_default();
-    let numel: i64 = dims.iter().product::<i64>().max(0);
+    let numel = dims
+        .iter()
+        .try_fold(1i64, |acc, &d| if d < 0 { None } else { acc.checked_mul(d) })
+        .unwrap_or(limit.saturating_add(1));
     let mut values = Vec::new();
     if numel <= limit {
         if let Some(raw) = f.iter().find_map(|(n, v)| match (n, v) { (9, Field::Bytes(r, _)) => Some(*r), _ => None }) {
@@ -305,7 +314,10 @@ fn tensor_json(t: &Message, limit: i64) -> Result<Json> {
 }
 
 /// A NodeProto as JSON: name, op, domain, inputs, outputs and attributes.
-fn node_json(field: Field) -> Result<Json> {
+fn node_json(field: Field, depth: usize) -> Result<Json> {
+    if depth > 32 {
+        bail!("The ONNX file has nested subgraphs deeper than 32 levels");
+    }
     let node = sub(field).ok_or_else(truncated)?;
     let mut entry = obj! { "name" => "", "op" => "", "inputs" => Json::Array(vec![]), "outputs" => Json::Array(vec![]) };
     let (mut ins, mut outs, mut attrs) = (Vec::new(), Vec::new(), Json::object());
@@ -317,7 +329,7 @@ fn node_json(field: Field) -> Result<Json> {
             4 => entry.insert("op", text(f)),
             7 => entry.insert("domain", text(f)),
             5 => {
-                let (k, v) = attribute(f)?;
+                let (k, v) = attribute(f, depth)?;
                 attrs.insert(k, v);
             }
             _ => {}
@@ -330,12 +342,15 @@ fn node_json(field: Field) -> Result<Json> {
 }
 
 /// A GraphProto held in an attribute: its nodes, inputs, outputs and initializers (with values).
-fn subgraph(field: Field) -> Result<Json> {
+fn subgraph(field: Field, depth: usize) -> Result<Json> {
+    if depth > 32 {
+        bail!("The ONNX file has nested subgraphs deeper than 32 levels");
+    }
     let g = sub(field).ok_or_else(truncated)?;
     let (mut nodes, mut inputs, mut outputs, mut inits) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     for (n, f) in g.fields()? {
         match n {
-            1 => nodes.push(node_json(f)?),
+            1 => nodes.push(node_json(f, depth)?),
             5 => inits.push(tensor_json(&sub(f).ok_or_else(truncated)?, 1 << 26)?),
             11 | 12 => {
                 let (name, dims) = value_info(f)?;
@@ -472,7 +487,7 @@ impl OnnxSource {
         let folder = path.parent().map(Path::to_path_buf).unwrap_or_default();
         for (n, f) in graph.fields()? {
             match n {
-                1 => nodes.push(node_json(f)?),
+                1 => nodes.push(node_json(f, 0)?),
                 2 => graph_name = text(f),
                 5 => {
                     let t = sub(f).ok_or_else(truncated)?;
@@ -498,17 +513,18 @@ impl OnnxSource {
                             _ => {}
                         }
                     }
-                    let numel: u64 = dims.iter().product();
+                    let numel: u64 = dims.iter().try_fold(1u64, |acc, &d| acc.checked_mul(d)).ok_or_else(|| Error::new(format!("{name}: initializer {tensor_name} shape {dims:?} overflows")))?;
                     match storage(data_type) {
                         Some(s) => {
+                            let need = numel.checked_mul(s.size() as u64).ok_or_else(|| Error::new(format!("{name}: initializer {tensor_name} size overflows")))?;
                             let place = if external {
                                 let file = folder.join(ext.get("location").cloned().unwrap_or_default());
                                 let inside = file.canonicalize().ok().zip(folder.canonicalize().ok()).is_some_and(|(f, d)| f.starts_with(d));
                                 let length = ext.get("length").and_then(|o| o.parse::<u64>().ok());
                                 let offset = ext.get("offset").and_then(|o| o.parse::<u64>().ok()).unwrap_or(0);
-                                let fits = std::fs::metadata(&file).map(|m| m.len()).ok().or_else(|| crate::remote::lookup(&file).map(|r| r.size)).is_some_and(|n| offset + numel * s.size() as u64 <= n);
-                                if length.is_some_and(|l| l != numel * s.size() as u64) {
-                                    bail!("{name}: initializer {tensor_name} says its external data is {} bytes, but shape {dims:?} needs {}", length.unwrap_or(0), numel * s.size() as u64);
+                                let fits = std::fs::metadata(&file).map(|m| m.len()).ok().or_else(|| crate::remote::lookup(&file).map(|r| r.size)).is_some_and(|n| offset.checked_add(need).is_some_and(|end| end <= n));
+                                if length.is_some_and(|l| l != need) {
+                                    bail!("{name}: initializer {tensor_name} says its external data is {} bytes, but shape {dims:?} needs {need}", length.unwrap_or(0));
                                 }
                                 if inside && file.is_file() && (fits || crate::remote::lookup(&file).is_some()) {
                                     Data::External { file, offset: ext.get("offset").and_then(|o| o.parse().ok()).unwrap_or(0) }
@@ -516,7 +532,7 @@ impl OnnxSource {
                                     Data::Missing
                                 }
                             } else if let Some((at, len)) = raw {
-                                if len as u64 != numel * s.size() as u64 {
+                                if len as u64 != need {
                                     bail!("{name}: initializer {tensor_name} has {len} bytes for shape {dims:?}");
                                 }
                                 if from_text {
@@ -527,7 +543,7 @@ impl OnnxSource {
                             } else {
                                 Data::Decoded(typed_values(&fields, data_type)?)
                             };
-                            let mut info = TensorInfo::new(&tensor_name, dims, data_type_name(data_type), numel * s.size() as u64);
+                            let mut info = TensorInfo::new(&tensor_name, dims, data_type_name(data_type), need);
                             if matches!(place, Data::Missing) {
                                 info = info.unreadable(format!("External data for {tensor_name} not found next to {name}"));
                             }

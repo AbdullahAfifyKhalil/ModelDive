@@ -851,7 +851,7 @@ impl Scene3d {
         let dt = dt.clamp(0.0, 0.1);
         // Keyboard: WASD / arrows walk or orbit, Q/E down/up, F first person, Esc back to orbit,
         // U/R undo/redo, I isolate, H hide, P pin, 0 show all. Only while nothing has focus.
-        if ui.state.focus.is_none() {
+        if ui.state.focus.is_none() && !ui.input.command {
             let text = ui.input.text.clone();
             let speed = if ui.input.shift { 1.6 } else { 0.6 } * dt * 4.0;
             let mut mv = [0.0f32; 3];

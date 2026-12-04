@@ -142,25 +142,40 @@ pub fn transport(ui: &mut Ui, r: Rect, wid: u64, t: &Transport) -> (Vec<Event>, 
         x += w + 4.0;
     }
     x += 8.0;
+    let count_w = (ui.text_width(&t.count, 11.0, Font::Mono) + 12.0).max(56.0);
+    let extra_space = t.extra_w + if t.extra_w > 0.0 { 14.0 } else { 0.0 };
     if !t.speeds.is_empty() {
         let word = tr("speed");
         let ww = ui.text_width(&word, 9.5, Font::Mono) + 8.0;
-        ui.label(ui.at(r, x, ww, r.y, r.h), &word, 9.5, Font::Mono, t.ink.with_alpha(0.6));
-        x += ww;
-        for (k, name) in t.speeds.iter().enumerate() {
-            let w = ui.text_width(name, 10.0, Font::Mono) + 14.0;
-            if chip(ui, ui.at(r, x, w, y + 3.0, b - 6.0), name, t.speed == k, t.ink, t.accent) {
-                out.push(Event::Speed(k));
+        let full_speeds_w: f32 = ww + t.speeds.iter().map(|n| ui.text_width(n, 10.0, Font::Mono) + 17.0).sum::<f32>() + 10.0;
+        if x + full_speeds_w + extra_space + count_w + 60.0 <= r.w {
+            ui.label(ui.at(r, x, ww, r.y, r.h), &word, 9.5, Font::Mono, t.ink.with_alpha(0.6));
+            x += ww;
+            for (k, name) in t.speeds.iter().enumerate() {
+                let w = ui.text_width(name, 10.0, Font::Mono) + 14.0;
+                if chip(ui, ui.at(r, x, w, y + 3.0, b - 6.0), name, t.speed == k, t.ink, t.accent) {
+                    out.push(Event::Speed(k));
+                }
+                x += w + 3.0;
             }
-            x += w + 3.0;
+            x += 10.0;
+        } else {
+            // Narrow layout: collapse speed chips into one cycling chip so REC, rail and count never overflow.
+            let cur = t.speeds.get(t.speed).or_else(|| t.speeds.first()).map(String::as_str).unwrap_or("");
+            let lbl = format!("{cur} ▾");
+            let w = (ui.text_width(&lbl, 10.0, Font::Mono) + 14.0).min((r.w - x - extra_space - count_w - 40.0).max(40.0));
+            let cr = ui.at(r, x, w, y + 3.0, b - 6.0);
+            ui.tooltip(cr, t.speeds.join(" · "));
+            if chip(ui, cr, &lbl, true, t.ink, t.accent) {
+                out.push(Event::Speed((t.speed + 1) % t.speeds.len()));
+            }
+            x += w + 8.0;
         }
-        x += 10.0;
     }
-    let extra = ui.at(r, x, t.extra_w, r.y, r.h);
-    x += t.extra_w + if t.extra_w > 0.0 { 14.0 } else { 0.0 };
+    let extra = ui.at(r, x, t.extra_w.min((r.w - x - count_w).max(0.0)), r.y, r.h);
+    x += extra.w + if extra.w > 0.0 { 10.0 } else { 0.0 };
     // The rail.
-    let count_w = (ui.text_width(&t.count, 11.0, Font::Mono) + 12.0).max(60.0);
-    let rail_w = (r.w - x - count_w).max(40.0);
+    let rail_w = (r.w - x - count_w).max(24.0);
     let rail = ui.at(r, x, rail_w, r.y + 6.0, r.h - 12.0);
     ui.canvas.fill_round_rect(rail, 4.0, t.ink.with_alpha(0.04));
     let len = t.len.max(1);

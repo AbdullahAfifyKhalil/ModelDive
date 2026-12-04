@@ -51,6 +51,9 @@ impl View for Compare {
     fn wants_path(&self) -> bool {
         self.waiting
     }
+    fn cancel_path(&mut self) {
+        self.waiting = false;
+    }
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
         let data = crate::catalog::spec::t("object", "other, changed, identical, only_in_a, only_in_b, sampled, filter, tensors [{name, relative_change, cosine, max_abs_diff}] (filtered, largest change first, at most 500).");

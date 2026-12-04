@@ -198,6 +198,9 @@ pub fn parse(text: &str) -> Option<Spec> {
             parts[0] = "competitions";
         }
         if parts.first() == Some(&"datasets") && parts.len() >= 5 && parts[3] == "versions" {
+            if !ok_part(parts[1]) || !ok_part(parts[2]) {
+                return None;
+            }
             return Some(Spec { kind: Kind::Dataset, handle: format!("{}/{}", parts[1], parts[2]), framework: String::new(), variation: String::new(), version: parts[4].parse().ok(), path: None });
         }
         let keep = match parts.first() {

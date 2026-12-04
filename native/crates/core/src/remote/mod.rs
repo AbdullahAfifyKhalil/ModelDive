@@ -350,7 +350,7 @@ impl RemoteFile {
 
     /// `read_at` with the typed error.
     pub fn try_read_at(&self, offset: u64, buf: &mut [u8]) -> Result<(), RemoteError> {
-        let end = offset.checked_add(buf.len() as u64).filter(|&e| e <= self.size).ok_or_else(|| RemoteError::Corrupt(format!("{} is truncated: wanted bytes {offset}..{} of {}", self.name, offset + buf.len() as u64, self.size)))?;
+        let end = offset.checked_add(buf.len() as u64).filter(|&e| e <= self.size).ok_or_else(|| RemoteError::Corrupt(format!("{} is truncated: wanted bytes {offset}..{} of {}", self.name, offset.saturating_add(buf.len() as u64), self.size)))?;
         if buf.is_empty() {
             return Ok(());
         }

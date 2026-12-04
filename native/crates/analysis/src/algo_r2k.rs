@@ -1619,8 +1619,8 @@ fn hilbert_xy2d(n: u32, mut x: u32, mut y: u32) -> u32 {
         d += s * s * ((3 * rx) ^ ry);
         if ry == 0 {
             if rx == 1 {
-                x = s - 1 - x;
-                y = s - 1 - y;
+                x = n - 1 - x;
+                y = n - 1 - y;
             }
             std::mem::swap(&mut x, &mut y);
         }

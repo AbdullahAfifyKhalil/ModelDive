@@ -441,18 +441,18 @@ impl Train {
         let can = !self.dataset.trim().is_empty() && !self.running();
         if act::button_enabled(ui, "estimate", Rect::new(inner.x, y, 130.0, 34.0), &tr("Estimate"), ButtonKind::Normal, can) {
             if let Err(e) = self.start_estimate(ctx) {
-                ctx.notice = Some((e, 4.0));
+                ctx.notify(modeldive_ui::NoticeKind::Error, e);
             }
         }
         if act::button_enabled(ui, "start", Rect::new(inner.x + 142.0, y, 130.0, 34.0), &tr("Start"), ButtonKind::Primary, can) {
             if let Err(e) = self.start(ctx) {
-                ctx.notice = Some((e, 4.0));
+                ctx.notify(modeldive_ui::NoticeKind::Error, e);
             }
         }
         // The estimate.
         let inner = ui.panel(right, &tr("Before the run"));
         let Some(job) = self.estimate.as_mut() else {
-            ui.label(Rect::new(inner.x, inner.y, inner.w, 40.0), &tr("Estimate probes one training step: memory for weights, gradients, optimiser state and activations, and the time per step."), 12.5, Font::Regular, t.ink2);
+            ui.paragraph(Rect::new(inner.x, inner.y, inner.w, 80.0), &tr("Estimate probes one training step: memory for weights, gradients, optimiser state and activations, and the time per step."), 12.5, Font::Regular, t.ink2);
             return;
         };
         let (k, msg) = job.progress.get();
@@ -754,6 +754,9 @@ impl View for Train {
     fn applies(&self, _kind: ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         (self.running() && !self.snapshot_hold()) || self.estimate.as_ref().is_some_and(|j| !j_done(j)) || (self.ft.busy() && !self.snapshot_hold())
     }
@@ -932,7 +935,7 @@ impl View for Train {
             if std::env::var_os("MODELDIVE_TRAIN_ESTIMATE").is_some() {
                 let _ = self.start_estimate(ctx);
             } else if let Err(e) = self.start(ctx) {
-                ctx.notice = Some((e, 4.0));
+                ctx.notify(modeldive_ui::NoticeKind::Error, e);
             }
         }
         let (body, canvas_click) = crate::components::header::header_bound(ui, r, &tr("Train"), &tr(self.hint()), &[tr("Open in canvas")], &["open_in_canvas"]);

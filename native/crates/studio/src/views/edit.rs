@@ -608,7 +608,7 @@ impl View for Edit {
             self.auto_done = true;
             let what = if std::env::var("MODELDIVE_EDIT_RUN").as_deref() == Ok("apply") { "apply" } else { "preview" };
             if let Err(e) = self.start(ctx, what) {
-                ctx.notice = Some((e, 4.0));
+                ctx.notify(modeldive_ui::NoticeKind::Error, e);
             }
         }
         let (body, canvas_click) = crate::components::header::header_bound(ui, r, &tr("Edit"), &tr(self.hint()), &[tr("Open in canvas")], &["open_in_canvas"]);
@@ -636,18 +636,18 @@ impl View for Edit {
         }
         if btn(ui, "preview", &tr("Preview"), ButtonKind::Ghost, !running && !self.recipe.is_empty()) {
             if let Err(e) = self.start(ctx, "preview") {
-                ctx.notice = Some((e, 4.0));
+                ctx.notify(modeldive_ui::NoticeKind::Error, e);
             }
         }
         if btn(ui, "apply", &tr("Apply to a copy"), ButtonKind::Primary, !running && !self.recipe.is_empty()) {
             if let Err(e) = self.start(ctx, "apply") {
-                ctx.notice = Some((e, 4.0));
+                ctx.notify(modeldive_ui::NoticeKind::Error, e);
             }
         }
         let has_copy = matches!(&self.result, Some(("apply", _)));
         if btn(ui, "export", &tr("Export via Convert"), ButtonKind::Ghost, has_copy) {
             if let Err(e) = self.export(ctx) {
-                ctx.notice = Some((e, 4.0));
+                ctx.notify(modeldive_ui::NoticeKind::Error, e);
             }
         }
         if running && btn(ui, "cancel", &tr("Cancel"), ButtonKind::Ghost, true) {

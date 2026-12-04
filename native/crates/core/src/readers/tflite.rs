@@ -366,9 +366,9 @@ impl Lower {
 /// TF "SAME" padding for one spatial axis: (begin, end).
 fn same_pad(input: i64, kernel: i64, stride: i64, dilation: i64) -> (i64, i64) {
     let stride = stride.max(1);
-    let out = (input + stride - 1) / stride;
-    let k = (kernel - 1) * dilation + 1;
-    let total = ((out - 1) * stride + k - input).max(0);
+    let out = input.saturating_add(stride - 1) / stride;
+    let k = kernel.saturating_sub(1).saturating_mul(dilation).saturating_add(1);
+    let total = out.saturating_sub(1).saturating_mul(stride).saturating_add(k).saturating_sub(input).max(0);
     (total / 2, total - total / 2)
 }
 
@@ -419,12 +419,16 @@ pub fn parse(path: &Path, bytes: &[u8]) -> Result<MemorySource> {
         let mut imag = None;
         if let Some(data) = data {
             let ushape: Vec<u64> = shape.iter().map(|&d| d.max(0) as u64).collect();
-            let numel: u64 = ushape.iter().product();
-            let values = match type_code {
-                17 => crate::dtype::decode_int4_packed(data, numel as usize, true),
-                19 => crate::dtype::decode_int2_packed(data, numel as usize),
-                20 => crate::dtype::decode_int4_packed(data, numel as usize, false),
-                _ => storage.map(|s| decode_exact(s, data, numel)).unwrap_or_default(),
+            let numel: u64 = ushape.iter().try_fold(1u64, |acc, &d| acc.checked_mul(d)).unwrap_or(u64::MAX);
+            let values = if numel == u64::MAX || numel > data.len() as u64 * 4 {
+                Vec::new()
+            } else {
+                match type_code {
+                    17 => crate::dtype::decode_int4_packed(data, numel as usize, true),
+                    19 => crate::dtype::decode_int2_packed(data, numel as usize),
+                    20 => crate::dtype::decode_int4_packed(data, numel as usize, false),
+                    _ => storage.map(|s| decode_exact(s, data, numel)).unwrap_or_default(),
+                }
             };
             if type_code == 8 && (data.len() as u64) == numel.saturating_mul(8) {
                 imag = Some(data.chunks_exact(8).map(|c| f32::from_le_bytes(c[4..8].try_into().unwrap())).collect());
@@ -488,7 +492,7 @@ fn lower(graph: &Table, codes: &[(i32, Option<String>)], tensors: &[Tensor], sou
             let per_axis = t.scale.len() > 1;
             // Elements after the quantised axis share one scale: index -> (index / inner) % dim.
             let dims: Vec<usize> = t.shape.iter().map(|&d| d.max(0) as usize).collect();
-            let inner: usize = dims.get(t.qdim + 1..).map_or(1, |r| r.iter().product::<usize>()).max(1);
+            let inner: usize = dims.get(t.qdim + 1..).map_or(1, |r| r.iter().fold(1usize, |a, &d| a.saturating_mul(d))).max(1);
             let f: Vec<f32> = v.iter().enumerate().map(|(k, &q)| {
                 let c = if per_axis { ((k / inner) % t.scale.len()).min(t.scale.len() - 1) } else { 0 };
                 (q - *t.zero.get(c).or(t.zero.first()).unwrap_or(&0) as f32) * t.scale[c]

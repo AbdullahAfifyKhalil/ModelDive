@@ -142,6 +142,9 @@ impl View for TimeMachine {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn reset(&mut self) {
         let watch = self.watch;
         *self = TimeMachine { watch, ..Default::default() };
@@ -443,6 +446,9 @@ impl View for Franken {
         mark("Stack slices of layers from models of the same width into a new, deeper or shallower model")
     }
     fn applies(&self, _kind: crate::ModelKind) -> bool {
+        true
+    }
+    fn works_without_model(&self) -> bool {
         true
     }
     fn busy(&self) -> bool {

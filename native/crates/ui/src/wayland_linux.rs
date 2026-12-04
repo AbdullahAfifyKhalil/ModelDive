@@ -57,6 +57,8 @@ const POLLIN: i16 = 1;
 const POLLOUT: i16 = 4;
 const EAGAIN: c_int = 11;
 const EINTR: c_int = 4;
+const SIGPIPE: c_int = 13;
+const SIG_IGN: usize = 1;
 const MFD_CLOEXEC: c_uint = 1;
 
 #[cfg(target_arch = "x86_64")]
@@ -153,6 +155,8 @@ extern "C" {
     fn dlopen(name: *const c_char, flags: c_int) -> *mut c_void;
     /// `void *dlsym(void *handle, const char *symbol);`
     fn dlsym(handle: *mut c_void, name: *const c_char) -> *mut c_void;
+    /// `sighandler_t signal(int signum, sighandler_t handler);`
+    fn signal(sig: c_int, handler: usize) -> usize;
 }
 
 fn last_errno() -> c_int {
@@ -573,11 +577,18 @@ struct WaylandApp {
     // Sizing, scaling and frame pacing
     logical_size: (usize, usize),
     pending_size: Option<(usize, usize)>,
+    pending_states: Option<(bool, bool, bool)>,
     configured: bool,
+    server_decorated: bool,
+    maximized: bool,
+    fullscreen: bool,
+    resizing: bool,
+    size_changed: bool,
     scale: i32,
     output_scales: HashMap<u32, i32>,
     surface_outputs: Vec<u32>,
     pool: Option<ShmPool>,
+    retired_pools: Vec<ShmPool>,
     frame_cb: Option<u32>,
     // Input and clipboard / DnD
     xkb_lib: Option<XkbLib>,
@@ -585,7 +596,7 @@ struct WaylandApp {
     last_serial: u32,
     pointer_enter_serial: u32,
     last_click: Option<(u32, f32, f32)>,
-    cursor: Option<Cursor>,
+    cursor_shape: Option<u32>,
     offer_mimes: HashMap<u32, Vec<String>>,
     selection_offer: Option<u32>,
     dnd_offer: Option<u32>,
@@ -609,7 +620,53 @@ impl WaylandApp {
         let best = self.surface_outputs.iter().filter_map(|o| self.output_scales.get(o)).copied().max().unwrap_or(self.scale).max(1);
         if best != self.scale {
             self.scale = best;
+            self.size_changed = true;
             self.dirty = true;
+        }
+    }
+
+    fn set_cursor_shape(&mut self, shape: u32) {
+        if self.cursor_shape != Some(shape) {
+            if let Some(dev) = self.cursor_shape_device_id {
+                self.conn.queue(wl::req_cursor_shape_set(dev, self.pointer_enter_serial, shape));
+            }
+            self.cursor_shape = Some(shape);
+        }
+    }
+
+    fn resize_edges(&self, mx: f32, my: f32) -> u32 {
+        if self.server_decorated || self.fullscreen || self.maximized {
+            return 0;
+        }
+        let (w, h) = (self.logical_size.0 as f32, self.logical_size.1 as f32);
+        let b = 8.0f32;
+        let mut edges = 0u32;
+        if mx < b {
+            edges |= wl::XDG_TOPLEVEL_RESIZE_EDGE_LEFT;
+        } else if mx > w - b {
+            edges |= wl::XDG_TOPLEVEL_RESIZE_EDGE_RIGHT;
+        }
+        if my < b {
+            edges |= wl::XDG_TOPLEVEL_RESIZE_EDGE_TOP;
+        } else if my > h - b {
+            edges |= wl::XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM;
+        }
+        edges
+    }
+
+    fn in_csd_titlebar(&self, mx: f32, my: f32) -> bool {
+        if self.server_decorated || self.fullscreen || self.state.popup.is_some() {
+            return false;
+        }
+        let Some((bounds, exclude)) = &self.state.titlebar else { return false };
+        bounds.contains(mx, my) && !exclude.iter().any(|r| r.contains(mx, my))
+    }
+
+    fn toggle_fullscreen(&mut self) {
+        if self.fullscreen {
+            self.conn.queue(wl::req_xdg_toplevel_unset_fullscreen(self.xdg_toplevel_id));
+        } else {
+            self.conn.queue(wl::req_xdg_toplevel_set_fullscreen(self.xdg_toplevel_id, 0));
         }
     }
 
@@ -696,6 +753,20 @@ impl WaylandApp {
                         }
                     }
                 }
+                let mut i = 0;
+                while i < self.retired_pools.len() {
+                    for s in 0..2 {
+                        if self.retired_pools[i].buffers[s] == id {
+                            self.retired_pools[i].busy[s] = false;
+                        }
+                    }
+                    if !self.retired_pools[i].busy[0] && !self.retired_pools[i].busy[1] {
+                        let done = self.retired_pools.swap_remove(i);
+                        done.destroy(&mut self.conn);
+                    } else {
+                        i += 1;
+                    }
+                }
             }
             Event::SurfaceEnter { output } => {
                 if !self.surface_outputs.contains(&output) {
@@ -721,17 +792,30 @@ impl WaylandApp {
             Event::XdgWmBasePing { serial } => {
                 self.conn.queue(wl::req_xdg_wm_base_pong(self.xdg_wm_base_id, serial));
             }
-            Event::XdgToplevelConfigure { width, height } => {
+            Event::XdgToplevelConfigure { width, height, maximized, fullscreen, resizing } => {
                 if width > 0 && height > 0 {
                     self.pending_size = Some((width as usize, height as usize));
                 }
+                self.pending_states = Some((maximized, fullscreen, resizing));
             }
             Event::XdgSurfaceConfigure { serial } => {
                 self.conn.queue(wl::req_xdg_surface_ack_configure(self.xdg_surface_id, serial));
                 if let Some(sz) = self.pending_size.take() {
-                    self.logical_size = sz;
+                    if sz != self.logical_size {
+                        self.logical_size = sz;
+                        self.size_changed = true;
+                    }
+                }
+                if let Some((max, fs, res)) = self.pending_states.take() {
+                    self.maximized = max;
+                    self.fullscreen = fs;
+                    self.resizing = res;
                 }
                 self.configured = true;
+                self.dirty = true;
+            }
+            Event::ToplevelDecorationConfigure { mode } => {
+                self.server_decorated = mode == wl::ZXDG_TOPLEVEL_DECORATION_MODE_SERVER_SIDE;
                 self.dirty = true;
             }
             Event::XdgToplevelClose => {
@@ -755,11 +839,32 @@ impl WaylandApp {
                 self.pointer_enter_serial = serial;
                 self.last_serial = serial;
                 self.input.mouse = (x, y);
-                self.cursor = None; // re-apply cursor shape on enter
+                self.cursor_shape = None; // re-apply cursor shape on enter
+                let edges = self.resize_edges(x, y);
+                if edges != 0 {
+                    self.set_cursor_shape(wl::resize_edge_cursor_shape(edges));
+                }
+                self.dirty = true;
+            }
+            Event::PointerLeave { .. } => {
+                self.input.down = false;
+                self.cursor_shape = None;
+                self.dirty = true;
+            }
+            Event::KeyboardLeave { .. } => {
+                self.input.command = false;
+                self.input.shift = false;
+                self.input.option = false;
                 self.dirty = true;
             }
             Event::PointerMotion { x, y, .. } => {
                 self.input.mouse = (x, y);
+                if !self.input.down {
+                    let edges = self.resize_edges(x, y);
+                    if edges != 0 {
+                        self.set_cursor_shape(wl::resize_edge_cursor_shape(edges));
+                    }
+                }
                 self.dirty = true;
             }
             Event::PointerButton { serial, time, button, pressed } => {
@@ -768,16 +873,43 @@ impl WaylandApp {
                     wl::BTN_LEFT => {
                         if pressed {
                             let (mx, my) = self.input.mouse;
+                            let double = matches!(self.last_click, Some((t, x, y)) if time.wrapping_sub(t) < 400 && (x - mx).abs() < 4.0 && (y - my).abs() < 4.0);
+                            self.last_click = if double { None } else { Some((time, mx, my)) };
+                            if let Some(seat) = self.seat_id {
+                                let edges = self.resize_edges(mx, my);
+                                if edges != 0 {
+                                    self.conn.queue(wl::req_xdg_toplevel_resize(self.xdg_toplevel_id, seat, serial, edges));
+                                    return;
+                                }
+                                if self.in_csd_titlebar(mx, my) {
+                                    if double {
+                                        if self.maximized {
+                                            self.conn.queue(wl::req_xdg_toplevel_unset_maximized(self.xdg_toplevel_id));
+                                        } else {
+                                            self.conn.queue(wl::req_xdg_toplevel_set_maximized(self.xdg_toplevel_id));
+                                        }
+                                    } else {
+                                        self.conn.queue(wl::req_xdg_toplevel_move(self.xdg_toplevel_id, seat, serial));
+                                    }
+                                    return;
+                                }
+                            }
                             self.input.down = true;
                             self.input.pressed = true;
-                            self.input.double = matches!(self.last_click, Some((t, x, y)) if time.wrapping_sub(t) < 400 && (x - mx).abs() < 4.0 && (y - my).abs() < 4.0);
-                            self.last_click = if self.input.double { None } else { Some((time, mx, my)) };
+                            self.input.double = double;
                         } else {
                             self.input.down = false;
                             self.input.released = true;
                         }
                     }
                     wl::BTN_RIGHT if pressed => {
+                        let (mx, my) = self.input.mouse;
+                        if let Some(seat) = self.seat_id {
+                            if self.in_csd_titlebar(mx, my) {
+                                self.conn.queue(wl::req_xdg_toplevel_show_window_menu(self.xdg_toplevel_id, seat, serial, mx as i32, my as i32));
+                                return;
+                            }
+                        }
                         self.input.right = true;
                     }
                     _ => {}
@@ -825,11 +957,22 @@ impl WaylandApp {
                 }
                 if let Some(xkb) = &self.xkb {
                     let (sym, text) = xkb.translate(key);
+                    if sym == 0xffc8 || key == 87 {
+                        self.toggle_fullscreen();
+                        return;
+                    }
                     match wl::keysym_to_key(sym).or_else(|| wl::evdev_to_key(key)) {
                         Some(k) => self.input.keys.push(k),
                         None if self.input.command => {
-                            if (0x61..=0x7a).contains(&sym) || (0x41..=0x5a).contains(&sym) {
-                                let c = (sym as u8).to_ascii_lowercase() as char;
+                            let c = match sym {
+                                0x61..=0x7a | 0x41..=0x5a => Some((sym as u8).to_ascii_lowercase() as char),
+                                0x30..=0x39 => Some(sym as u8 as char),
+                                0x2c => Some(','),
+                                0x5b => Some('['),
+                                0x5d => Some(']'),
+                                _ => None,
+                            };
+                            if let Some(c) = c {
                                 if c == 'v' {
                                     self.input.paste = Some(self.paste_clipboard());
                                 }
@@ -843,6 +986,10 @@ impl WaylandApp {
                         }
                     }
                 } else {
+                    if key == 87 {
+                        self.toggle_fullscreen();
+                        return;
+                    }
                     match wl::evdev_to_key(key) {
                         Some(k) => self.input.keys.push(k),
                         None => {
@@ -958,10 +1105,14 @@ impl WaylandApp {
         for req in drain_requests() {
             let picked = match req {
                 Request::Open { folders } => choose(folders, None),
+                Request::OpenDir => choose(true, None),
                 Request::Save(name) => choose(false, Some(&name)).map(|s| format!("save:{s}")),
             };
             if let Some(path) = picked {
                 self.input.dropped.push(path);
+                self.dirty = true;
+            } else {
+                self.input.dialog_cancelled = true;
                 self.dirty = true;
             }
         }
@@ -980,7 +1131,11 @@ impl WaylandApp {
         let need_pool = self.pool.as_ref().is_none_or(|p| p.px_w != px_w || p.px_h != px_h);
         if need_pool {
             if let Some(old) = self.pool.take() {
-                old.destroy(&mut self.conn);
+                if old.busy[0] || old.busy[1] {
+                    self.retired_pools.push(old);
+                } else {
+                    old.destroy(&mut self.conn);
+                }
             }
             self.pool = ShmPool::create(&mut self.conn, self.shm_id, px_w, px_h);
         }
@@ -992,6 +1147,8 @@ impl WaylandApp {
         self.canvas.resize(px_w, px_h, scale as f32);
         self.input.time = self.started.elapsed().as_secs_f64();
         let theme = Theme::for_frame(dark);
+        self.state.fullscreen = self.fullscreen;
+        self.state.titlebar = None;
         self.state.cursor = None;
         self.state.animating = false;
         self.text.next_frame();
@@ -999,7 +1156,7 @@ impl WaylandApp {
         let began = Instant::now();
         {
             let mut ui = Ui { canvas: &mut self.canvas, text: &mut self.text, input: &input, theme: &theme, state: &mut self.state, blocked: None };
-            ui.blocked = ui.state.popup.as_ref().map(|p| p.rect);
+            ui.blocked = ui.state.popup.as_ref().map(|_| crate::canvas::Rect::new(-1e6, -1e6, 2e6, 2e6));
             self.app.frame(&mut ui);
             ui.finish();
         }
@@ -1014,13 +1171,14 @@ impl WaylandApp {
             self.conn.queue(wl::req_xdg_toplevel_set_title(self.xdg_toplevel_id, &title));
             self.title = title;
         }
-        let cursor = self.state.cursor.unwrap_or(Cursor::Arrow);
-        if self.cursor != Some(cursor) {
-            if let Some(dev) = self.cursor_shape_device_id {
-                self.conn.queue(wl::req_cursor_shape_set(dev, self.pointer_enter_serial, wl::cursor_shape(cursor)));
-            }
-            self.cursor = Some(cursor);
-        }
+        let (mx, my) = self.input.mouse;
+        let edges = if !self.input.down { self.resize_edges(mx, my) } else { 0 };
+        let shape = if edges != 0 {
+            wl::resize_edge_cursor_shape(edges)
+        } else {
+            wl::cursor_shape(self.state.cursor.unwrap_or(Cursor::Arrow))
+        };
+        self.set_cursor_shape(shape);
 
         let buf_id = {
             let pool = self.pool.as_mut().unwrap();
@@ -1040,6 +1198,7 @@ impl WaylandApp {
             self.conn.queue(wl::req_surface_damage(self.surface_id, 0, 0, self.logical_size.0 as i32, self.logical_size.1 as i32));
         }
         self.dirty = self.state.animating || self.app.busy() || crate::probing();
+        self.size_changed = false;
         if self.dirty && self.frame_cb.is_none() {
             let cb = self.conn.objects.alloc(ObjectKind::FrameCallback);
             self.conn.queue(wl::req_surface_frame(self.surface_id, cb));
@@ -1164,7 +1323,7 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
     conn.queue(wl::req_xdg_surface_get_toplevel(xdg_surface_id, xdg_toplevel_id));
     conn.queue(wl::req_xdg_toplevel_set_title(xdg_toplevel_id, title));
     conn.queue(wl::req_xdg_toplevel_set_app_id(xdg_toplevel_id, "ModelDive"));
-    conn.queue(wl::req_xdg_toplevel_set_min_size(xdg_toplevel_id, 900, 600));
+    conn.queue(wl::req_xdg_toplevel_set_min_size(xdg_toplevel_id, 680, 500));
 
     if let Some((n, v)) = globals.decoration_manager {
         let mgr = conn.objects.alloc(ObjectKind::DecorationManager);
@@ -1183,6 +1342,9 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
     // Initial empty commit triggers the compositor's initial xdg_surface.configure.
     conn.queue(wl::req_surface_commit(surface_id));
     conn.flush();
+
+    // Avoid SIGPIPE killing the process if a clipboard peer closes its pipe early.
+    unsafe { signal(SIGPIPE, SIG_IGN) };
 
     let mut state = WaylandApp {
         conn,
@@ -1205,18 +1367,25 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         cursor_shape_device_id: None,
         logical_size: ((width as usize).max(1), (height as usize).max(1)),
         pending_size: None,
+        pending_states: None,
         configured: false,
+        server_decorated: false,
+        maximized: false,
+        fullscreen: false,
+        resizing: false,
+        size_changed: false,
         scale: 1,
         output_scales: HashMap::new(),
         surface_outputs: Vec::new(),
         pool: None,
+        retired_pools: Vec::new(),
         frame_cb: None,
         xkb_lib: load_xkb(),
         xkb: None,
         last_serial: 0,
         pointer_enter_serial: 0,
         last_click: None,
-        cursor: None,
+        cursor_shape: None,
         offer_mimes: HashMap::new(),
         selection_offer: None,
         dnd_offer: None,
@@ -1270,15 +1439,15 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
             }
         }
 
-        let want_draw = state.configured && (state.dirty || state.app.busy() || crate::probing());
+        let want_draw = state.configured && (state.dirty || state.size_changed || state.app.busy() || crate::probing());
         let wait = if !want_draw {
             Duration::from_millis(250)
-        } else if state.frame_cb.is_some() && state.last_frame.elapsed() < Duration::from_millis(50) {
+        } else if !state.size_changed && !state.resizing && state.frame_cb.is_some() && state.last_frame.elapsed() < Duration::from_millis(50) {
             // Wait for the compositor's wl_surface.frame callback (capped at 50 ms).
             Duration::from_millis(16)
         } else {
             let since = state.last_frame.elapsed();
-            if since >= INTERVAL {
+            if state.size_changed || since >= INTERVAL {
                 state.paint();
                 INTERVAL
             } else {
@@ -1301,6 +1470,9 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         unsafe { poll(pfds.as_mut_ptr(), 2, wait.as_millis().max(1) as c_int) };
     }
 
+    for pool in state.retired_pools.drain(..) {
+        pool.destroy(&mut state.conn);
+    }
     if let Some(pool) = state.pool.take() {
         pool.destroy(&mut state.conn);
     }

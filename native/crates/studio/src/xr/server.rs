@@ -40,6 +40,18 @@ pub const APPROVED: [&str; 4] = ["workspace.set", "views.open", "history.back", 
 pub const PAIRED_MARK: &str = "xr.paired";
 pub const HEADSET_SCOPES: [Scope; 3] = [Scope::Read, Scope::Modify, Scope::Run];
 
+/// Interactive model-inspection and room views whose local controls a paired headset may run
+/// without a per-call desktop confirmation. Privileged views (`plugins`, `script_console`,
+/// `edit`, `train`, `convert`, `pipeline_canvas`, `serve`, etc.) are deliberately excluded.
+const HEADSET_VIEWS: &[&str] = &[
+    "live", "live_network", "chat", "attention", "heads", "logit_lens", "neurons",
+    "embeddings", "space_3d", "embeddings_3d", "tokenizer", "tokenization", "sampling",
+    "math", "math_lab", "see", "listen", "speak", "generate", "translate", "encode",
+    "forecast", "graph", "recommend", "rl", "bio", "architecture_map", "datasets_3d",
+    "concepts_3d", "thought_3d", "landscape_3d", "probing", "circuits", "features",
+    "compare", "overview", "tensors", "layers", "weights", "architecture", "health",
+];
+
 /// View actions a paired headset may call without the window asking each time: running a model
 /// and intervening on it (the headset is where these are worked), and the model sessions. Every
 /// other call that changes something still asks in the window. Scopes are checked first, always.
@@ -50,8 +62,10 @@ pub fn headset_approved(name: &str) -> bool {
         // The second row is round eight: what the rooms' consoles turn while you stand in them
         // (the text being tokenized, the sampling rules, the patch a picture is asked from, a
         // word looked up, a region walked to) — view-local, nothing is written or loaded.
-        (Some("view"), Some(_), Some(a), None) => matches!(a, "run" | "stop" | "pause" | "intervene" | "options" | "gradient" | "quant" | "focus" | "scene")
-            || matches!(a, "tokenize" | "sample" | "look" | "find" | "analogy" | "go" | "slide" | "frame"),
+        (Some("view"), Some(view), Some(a), None) if HEADSET_VIEWS.contains(&view) => {
+            matches!(a, "run" | "stop" | "pause" | "intervene" | "options" | "gradient" | "quant" | "focus" | "scene")
+                || matches!(a, "tokenize" | "sample" | "look" | "find" | "analogy" | "go" | "slide" | "frame")
+        }
         _ => false,
     }
 }
@@ -326,7 +340,19 @@ struct Shared {
     pub usb: Arc<AtomicBool>,
     tickets: Mutex<Vec<(String, Instant)>>,
     open: AtomicUsize,
+    active_calls: Arc<AtomicUsize>,
+    /// Per-IP pairing failure backoff: IP → (consecutive failures, allowed_after).
+    pair_backoff: Mutex<std::collections::HashMap<std::net::IpAddr, (u32, Instant)>>,
     host: String,
+}
+
+const MAX_ACTIVE_CALLS: usize = 32;
+
+struct SlotGuard<'a>(&'a AtomicUsize);
+impl Drop for SlotGuard<'_> {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 pub struct XrServer {
@@ -387,7 +413,22 @@ impl XrServer {
         let stop = Arc::new(AtomicBool::new(false));
         let usb = Arc::new(AtomicBool::new(false));
         let pairing = Arc::new(Pairing::new());
-        let shared = Arc::new(Shared { hub: hub.clone(), pairing: pairing.clone(), clients, gate, handle, stop: stop.clone(), tls: o.tls.map(Arc::new), ca_pem: o.ca_pem, usb: usb.clone(), tickets: Mutex::new(Vec::new()), open: AtomicUsize::new(0), host: super::links::host_name() });
+        let shared = Arc::new(Shared {
+            hub: hub.clone(),
+            pairing: pairing.clone(),
+            clients,
+            gate,
+            handle,
+            stop: stop.clone(),
+            tls: o.tls.map(Arc::new),
+            ca_pem: o.ca_pem,
+            usb: usb.clone(),
+            tickets: Mutex::new(Vec::new()),
+            open: AtomicUsize::new(0),
+            active_calls: Arc::new(AtomicUsize::new(0)),
+            pair_backoff: Mutex::new(std::collections::HashMap::new()),
+            host: super::links::host_name(),
+        });
         listen(local, shared.clone(), false)?;
         if let Some(l) = lan {
             listen(l, shared, https)?;
@@ -420,10 +461,13 @@ fn listen(l: TcpListener, s: Arc<Shared>, tls: bool) -> Result<(), String> {
                             continue;
                         }
                         let s2 = s.clone();
-                        let _ = std::thread::Builder::new().name("modeldive-xr-conn".into()).spawn(move || {
+                        let spawned = std::thread::Builder::new().name("modeldive-xr-conn".into()).spawn(move || {
+                            let _slot = SlotGuard(&s2.open);
                             connection(stream, &s2, tls);
-                            s2.open.fetch_sub(1, Ordering::SeqCst);
                         });
+                        if spawned.is_err() {
+                            s.open.fetch_sub(1, Ordering::SeqCst);
+                        }
                     }
                     Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(20)),
                     Err(_) => std::thread::sleep(Duration::from_millis(100)),
@@ -446,6 +490,7 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool) {
     let _ = stream.set_write_timeout(Some(Duration::from_secs(15)));
     let _ = stream.set_nodelay(true);
     let local = stream.local_addr().ok();
+    let peer_ip = stream.peer_addr().ok().map(|a| a.ip());
     let remote = stream.peer_addr().map(|a| a.to_string()).unwrap_or_default();
     let raw = match stream.try_clone() {
         Ok(r) => r,
@@ -532,7 +577,7 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool) {
                 }
             },
             ("POST", "/pair") => {
-                pair(&mut conn, &req, s, &sec);
+                pair(&mut conn, &req, s, peer_ip, &sec);
             }
             // Development aid, off unless `MODELDIVE_XR_SHOTS` names a folder: the page's own
             // picture of itself (`__modeldive.shot(name)`) saved there as `<name>.jpg|png`.
@@ -584,7 +629,19 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool) {
     }
 }
 
-fn pair(w: &mut impl Write, req: &http::Request, s: &Shared, sec: &[(&str, String)]) {
+fn pair(w: &mut impl Write, req: &http::Request, s: &Shared, peer_ip: Option<std::net::IpAddr>, sec: &[(&str, String)]) {
+    if let Some(ip) = peer_ip {
+        if let Ok(mut b) = s.pair_backoff.lock() {
+            let now = Instant::now();
+            b.retain(|_, (_, until)| *until > now);
+            if let Some((_, until)) = b.get(&ip) {
+                if *until > now {
+                    http::error(w, 429, "rate_limited", "too many wrong pairing attempts; wait a moment and try again");
+                    return;
+                }
+            }
+        }
+    }
     let Ok(body) = Json::parse(std::str::from_utf8(&req.body).unwrap_or("")) else {
         http::error(w, 400, "bad_request", "send JSON: {\"secret\" or \"code\", \"name\"}");
         return;
@@ -592,8 +649,26 @@ fn pair(w: &mut impl Write, req: &http::Request, s: &Shared, sec: &[(&str, Strin
     let secret = body.get("secret").and_then(Json::as_str);
     let code = body.get("code").and_then(Json::as_str);
     if !s.pairing.check(secret, code) {
+        if let Some(ip) = peer_ip {
+            if let Ok(mut b) = s.pair_backoff.lock() {
+                if b.len() > 1024 {
+                    b.clear();
+                }
+                let entry = b.entry(ip).or_insert((0, Instant::now()));
+                entry.0 = entry.0.saturating_add(1);
+                if entry.0 >= 3 {
+                    let secs = 1u64.checked_shl((entry.0 - 3).min(6)).unwrap_or(60).min(60);
+                    entry.1 = Instant::now() + Duration::from_secs(secs);
+                }
+            }
+        }
         http::error(w, 403, "pairing_refused", "that code is wrong or has expired: look at the Headset view for the current one");
         return;
+    }
+    if let Some(ip) = peer_ip {
+        if let Ok(mut b) = s.pair_backoff.lock() {
+            b.remove(&ip);
+        }
     }
     let raw_name: String = body.get("name").and_then(Json::as_str).unwrap_or("Headset").chars().filter(|c| !c.is_control()).take(48).collect();
     let name = format!("Headset · {}", if raw_name.trim().is_empty() { "browser" } else { raw_name.trim() });
@@ -732,11 +807,12 @@ fn socket(mut conn: Box<dyn Conn>, s: &Shared, link: &'static str, remote: &str,
                 break;
             }
         }
-        // A revoked device is dropped within seconds.
+        // A revoked or expired device is dropped within seconds.
         if last_auth.elapsed() > Duration::from_secs(3) {
             last_auth = Instant::now();
-            if s.clients.get(&caller.id).is_none_or(|c| c.revoked) {
-                let _ = send(&mut conn, &obj! { "t" => "bye", "reason" => "unpaired", "message" => "this device was removed in the app" }.to_compact());
+            let now = crate::catalog::clients::now();
+            if s.clients.get(&caller.id).is_none_or(|c| c.revoked || c.expired(now)) {
+                let _ = send(&mut conn, &obj! { "t" => "bye", "reason" => "unpaired", "message" => "this device was removed or expired in the app" }.to_compact());
                 let _ = ws::write(&mut conn, &Frame::Close);
                 break;
             }
@@ -902,8 +978,14 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
                 }
             }
             let (out, origin) = (outbox.clone(), origin.to_string());
+            if s.active_calls.fetch_add(1, Ordering::SeqCst) >= MAX_ACTIVE_CALLS {
+                s.active_calls.fetch_sub(1, Ordering::SeqCst);
+                return send(conn, &obj! { "t" => "result", "id" => id, "ok" => false, "name" => name.as_str(), "error" => obj! { "code" => "busy", "message" => "too many concurrent headset requests" } }.to_compact());
+            }
+            let active = s.active_calls.clone();
             // Calls may wait for the window's confirmation: off the connection's thread.
-            let _ = std::thread::Builder::new().name("modeldive-xr-call".into()).spawn(move || {
+            let spawned = std::thread::Builder::new().name("modeldive-xr-call".into()).spawn(move || {
+                let _guard = SlotGuard(&active);
                 let r = h.call_wait(&name, args, &origin, Duration::from_secs(300), &mut |_, _| true);
                 let msg = match r {
                     Ok(v) => {
@@ -917,6 +999,9 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
                     o.push(msg.to_compact());
                 }
             });
+            if spawned.is_err() {
+                s.active_calls.fetch_sub(1, Ordering::SeqCst);
+            }
         }
         _ => {}
     }

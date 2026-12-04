@@ -96,19 +96,39 @@ pub fn hf_router() -> String {
 pub fn presets() -> Vec<Provider> {
     vec![
         Provider::new("Anthropic", ApiKind::Anthropic, "https://api.anthropic.com/v1", "claude-sonnet-5-5", true),
-        Provider::new("OpenAI", ApiKind::OpenAi, "https://api.openai.com/v1", "", true),
-        Provider::new("OpenRouter", ApiKind::OpenAi, "https://openrouter.ai/api/v1", "", true),
-        Provider::new("Google Gemini", ApiKind::OpenAi, "https://generativelanguage.googleapis.com/v1beta/openai", "", true),
-        Provider::new("Groq", ApiKind::OpenAi, "https://api.groq.com/openai/v1", "", true),
-        Provider::new("Mistral", ApiKind::OpenAi, "https://api.mistral.ai/v1", "", true),
+        Provider::new("OpenAI", ApiKind::OpenAi, "https://api.openai.com/v1", "gpt-4.1", true),
+        Provider::new("OpenRouter", ApiKind::OpenAi, "https://openrouter.ai/api/v1", "openai/gpt-4.1", true),
+        Provider::new("Google Gemini", ApiKind::OpenAi, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash", true),
+        Provider::new("Groq", ApiKind::OpenAi, "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", true),
+        Provider::new("Mistral", ApiKind::OpenAi, "https://api.mistral.ai/v1", "mistral-large-latest", true),
         Provider::new("DeepSeek", ApiKind::OpenAi, "https://api.deepseek.com/v1", "deepseek-chat", true),
-        Provider::new("Together", ApiKind::OpenAi, "https://api.together.xyz/v1", "", true),
+        Provider::new("Together", ApiKind::OpenAi, "https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo", true),
         Provider::new(mark("Ollama (this computer)"), ApiKind::OpenAi, "http://localhost:11434/v1", "", false),
         Provider::new(mark("LM Studio (this computer)"), ApiKind::OpenAi, "http://localhost:1234/v1", "", false),
         Provider::new(mark("llama.cpp server (this computer)"), ApiKind::OpenAi, "http://localhost:8080/v1", "", false),
         Provider::new(mark("The open model"), ApiKind::Local, "", "", false),
-        Provider::new(HF_PROVIDER, ApiKind::OpenAi, &hf_router(), "", true),
+        Provider::new(HF_PROVIDER, ApiKind::OpenAi, &hf_router(), "Qwen/Qwen2.5-72B-Instruct", true),
     ]
+}
+
+/// True when `name` is one of the built-in provider presets (not a user-added custom endpoint).
+pub fn is_preset_provider(name: &str) -> bool {
+    matches!(
+        name,
+        "Anthropic"
+            | "OpenAI"
+            | "OpenRouter"
+            | "Google Gemini"
+            | "Groq"
+            | "Mistral"
+            | "DeepSeek"
+            | "Together"
+            | "Ollama (this computer)"
+            | "LM Studio (this computer)"
+            | "llama.cpp server (this computer)"
+            | "The open model"
+            | HF_PROVIDER
+    )
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -160,7 +180,12 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        let home = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_default();
+        let home = home_dir();
+        let rec_dir = if cfg!(target_os = "windows") {
+            home.join("Videos").join("ModelDive")
+        } else {
+            home.join("Movies").join("ModelDive")
+        };
         Settings {
             appearance: 0,
             threads: 0,
@@ -171,7 +196,7 @@ impl Default for Settings {
             record_fps: 30,
             legend_shown: true,
             record_scale: 1,
-            record_folder: home.join("Movies").join("ModelDive").display().to_string(),
+            record_folder: rec_dir.display().to_string(),
             assistant_open: false,
             assistant_welcomed: false,
             assistant_width: 400,
@@ -219,15 +244,27 @@ pub(crate) fn test_dir() -> std::path::PathBuf {
     .clone()
 }
 
+pub(crate) fn home_dir() -> std::path::PathBuf {
+    std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(std::path::PathBuf::from)
+        .unwrap_or_default()
+}
+
 pub fn dir() -> std::path::PathBuf {
     if let Some(d) = override_dir() {
         return d;
     }
-    let home = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_default();
     if cfg!(target_os = "macos") {
-        home.join("Library/Application Support/ModelDive")
+        home_dir().join("Library/Application Support/ModelDive")
+    } else if cfg!(target_os = "windows") {
+        if let Some(app_data) = std::env::var_os("APPDATA").filter(|d| !d.is_empty()) {
+            std::path::PathBuf::from(app_data).join("ModelDive")
+        } else {
+            home_dir().join(".modeldive")
+        }
     } else {
-        home.join(".modeldive")
+        home_dir().join(".modeldive")
     }
 }
 
@@ -244,21 +281,51 @@ fn secret_file(account: &str) -> std::path::PathBuf {
 
 pub(crate) fn write_private(path: &std::path::Path, value: &str) -> bool {
     if value.is_empty() {
-        return std::fs::remove_file(path).is_ok();
+        return match std::fs::remove_file(path) {
+            Ok(()) => true,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => true,
+            Err(_) => false,
+        };
     }
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = std::fs::set_permissions(parent, std::fs::Permissions::from_mode(0o700));
+        }
     }
-    #[cfg(unix)]
-    {
+    let tmp = path.with_extension(format!("tmp.{}", std::process::id()));
+    let wrote = {
         use std::io::Write;
-        use std::os::unix::fs::OpenOptionsExt;
-        std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(path).and_then(|mut f| f.write_all(value.as_bytes())).is_ok()
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        opts.open(&tmp).and_then(|mut f| {
+            f.write_all(value.as_bytes())?;
+            f.sync_all()
+        })
+    };
+    if wrote.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+        return false;
     }
-    #[cfg(not(unix))]
+    if std::fs::rename(&tmp, path).is_ok() {
+        return true;
+    }
+    #[cfg(windows)]
     {
-        std::fs::write(path, value).is_ok()
+        let _ = std::fs::remove_file(path);
+        if std::fs::rename(&tmp, path).is_ok() {
+            return true;
+        }
     }
+    let _ = std::fs::remove_file(&tmp);
+    false
 }
 
 /// The settings file's schema version, written as `settings_version`. Files without it are
@@ -319,10 +386,10 @@ impl Settings {
         s.api_enabled = get_bool("api_enabled", s.api_enabled);
         s.api_port = get_usize("api_port", s.api_port as usize).clamp(1024, 65535) as u16;
         s.api_open_model_routes = get_bool("api_open_model_routes", s.api_open_model_routes);
-        let list = |k: &str| j.get(k).and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Json::as_str).filter(|r| modeldive_core::remote::hub::parse(r).is_some()).map(str::to_string).take(40).collect::<Vec<_>>();
-        s.hub_recent = list("hub_recent");
-        s.hub_favourites = list("hub_favourites");
-        s.kaggle_recent = list("kaggle_recent");
+        let hub_list = |k: &str| j.get(k).and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Json::as_str).filter(|r| modeldive_core::remote::hub::parse(r).is_some()).map(str::to_string).take(40).collect::<Vec<_>>();
+        s.hub_recent = hub_list("hub_recent");
+        s.hub_favourites = hub_list("hub_favourites");
+        s.kaggle_recent = j.get("kaggle_recent").and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Json::as_str).filter(|r| modeldive_core::remote::kaggle::parse(r).is_some()).map(str::to_string).take(40).collect();
         if let Some(list) = j.get("providers").and_then(Json::as_array) {
             let saved: Vec<Provider> = list
                 .iter()
@@ -400,7 +467,7 @@ impl Settings {
     pub fn save(&self) {
         let d = dir();
         let _ = std::fs::create_dir_all(&d);
-        let tmp = d.join("settings.json.tmp");
+        let tmp = d.join(format!("settings.json.tmp.{}", std::process::id()));
         // Write a temporary file, flush it to disk, then rename over the old one: a crash or
         // power cut leaves either the old or the new settings, never half a file.
         let written = std::fs::File::create(&tmp).and_then(|mut f| {
@@ -408,18 +475,33 @@ impl Settings {
             f.write_all(self.to_json().to_pretty().as_bytes())?;
             f.sync_all()
         });
+        let dst = d.join("settings.json");
         match written {
             Ok(()) => {
-                if let Err(e) = std::fs::rename(&tmp, d.join("settings.json")) {
-                    crate::crash::log(crate::crash::Level::Warn, &format!("could not save settings: {e}"));
+                if let Err(e) = std::fs::rename(&tmp, &dst) {
+                    #[cfg(windows)]
+                    let retry = {
+                        let _ = e;
+                        let _ = std::fs::remove_file(&dst);
+                        std::fs::rename(&tmp, &dst)
+                    };
+                    #[cfg(not(windows))]
+                    let retry: std::io::Result<()> = Err(e);
+                    if let Err(e) = retry {
+                        let _ = std::fs::remove_file(&tmp);
+                        crate::crash::log(crate::crash::Level::Warn, &format!("could not save settings: {e}"));
+                    }
                 }
             }
-            Err(e) => crate::crash::log(crate::crash::Level::Warn, &format!("could not save settings: {e}")),
+            Err(e) => {
+                let _ = std::fs::remove_file(&tmp);
+                crate::crash::log(crate::crash::Level::Warn, &format!("could not save settings: {e}"));
+            }
         }
     }
 
     pub fn provider(&self) -> &Provider {
-        &self.providers[self.provider.min(self.providers.len() - 1)]
+        &self.providers[self.provider.min(self.providers.len().saturating_sub(1))]
     }
 
     /// The Hugging Face token stored by the app (Keychain, or a 0600 file). Never the one in

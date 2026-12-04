@@ -67,6 +67,9 @@ impl View for Headset {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn context(&self, ctx: &Ctx) -> String {
         match &ctx.xr.info {
             Some(i) => format!(

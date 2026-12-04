@@ -23,11 +23,12 @@ pub struct Calibration {
     started: bool,
     slices: crate::components::table::Table,
     mistakes: crate::components::table::Table,
+    choosing: bool,
 }
 
 impl Default for Calibration {
     fn default() -> Self {
-        Calibration { input: String::new(), bins: 15, tab: 0, after: false, job: None, started: false, slices: Default::default(), mistakes: Default::default() }
+        Calibration { input: String::new(), bins: 15, tab: 0, after: false, job: None, started: false, slices: Default::default(), mistakes: Default::default(), choosing: false }
     }
 }
 
@@ -153,6 +154,24 @@ impl View for Calibration {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
+    fn wants_path(&self) -> bool {
+        self.choosing
+    }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("csv" | "tsv" | "json" | "jsonl"))
+    }
+    fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
+        self.choosing = false;
+        self.input = path.to_string();
+        self.start();
+    }
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
     }
@@ -236,12 +255,6 @@ impl View for Calibration {
                 self.start();
             }
         }
-        for d in ui.input.dropped.clone() {
-            if !d.starts_with("save:") {
-                self.input = d;
-                self.start();
-            }
-        }
         let t = ui.theme.clone();
         let r = super::header(ui, r, &tr("Calibration"), &tr("Does \"90% sure\" mean right nine times in ten? Bring the predictions of any classifier — probabilities and true labels — and see how far its confidence can be trusted, and the one number that fixes it."));
         let (bar, rest) = r.take_top(44.0);
@@ -249,6 +262,7 @@ impl View for Calibration {
         let field = ui.at(bar, 0.0, (bar.w - 2.0 * bw - 20.0).max(80.0), bar.y + 3.0, 32.0);
         ui.text_field(id("calib-input"), field, &mut self.input, &tr("Predictions file: CSV, TSV or JSON lines with a label column"));
         if ui.button(ui.at(bar, bar.w - 2.0 * bw - 10.0, bw, bar.y + 3.0, 32.0), &tr("Choose…"), ButtonKind::Normal) {
+            self.choosing = true;
             modeldive_ui::request_open(false);
         }
         let running = self.busy();

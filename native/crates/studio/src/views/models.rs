@@ -53,6 +53,9 @@ impl View for Models {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.busy
     }
@@ -128,25 +131,25 @@ impl View for Models {
         let r = super::header(ui, r, &tr("Models"), &tr("Several models at once, side by side. Each one loads beside the open model with its own engine; its memory need is checked first, and it waits in a queue or is refused with the reason when there is not enough."));
         let mut y = r.y;
         // Add.
-        let (add, field) = Rect::new(r.x, y, r.w.min(820.0), 30.0).take_right(300.0);
-        act::text_field(ui, "add", id("models-path"), field.pad(0.0, 0.0, 6.0, 0.0), &mut self.path, &tr("Model file or folder…"));
-        let (a1, a2) = add.take_right(110.0);
-        if act::button(ui, "add", a1.pad(0.0, 0.0, 6.0, 0.0), &tr("Add"), ButtonKind::Primary) && !self.path.trim().is_empty() {
+        let (add, field) = Rect::new(r.x, y, r.w.min(840.0), 32.0).take_right(316.0);
+        act::text_field(ui, "add", id("models-path"), field.pad(0.0, 0.0, 8.0, 0.0), &mut self.path, &tr("Model file or folder…"));
+        let (a1, a2) = add.take_right(112.0);
+        if act::button(ui, "add", a1.pad(8.0, 0.0, 0.0, 0.0), &tr("Add"), ButtonKind::Primary) && !self.path.trim().is_empty() {
             let p = self.path.trim().to_string();
             self.act(ctx, "add", &obj! { "path" => p });
         }
         if act::button_enabled(ui, "add", a2, &tr("Add the open model"), ButtonKind::Normal, ctx.model.is_some()) {
             self.act(ctx, "add", &obj! { "current" => true });
         }
-        y += 40.0;
+        y += 42.0;
         // One prompt for all.
-        let (go, field) = Rect::new(r.x, y, r.w.min(760.0), 30.0).take_right(220.0);
+        let (go, field) = Rect::new(r.x, y, r.w.min(840.0), 32.0).take_right(232.0);
         if self.prompt.is_empty() {
             self.prompt = if ctx.ws.prompt.is_empty() { "The capital of France is".into() } else { ctx.ws.prompt.clone() };
         }
-        let enter = act::text_field(ui, "run", id("models-prompt"), field.pad(0.0, 0.0, 6.0, 0.0), &mut self.prompt, &tr("The same prompt for every model"));
-        let (g1, g2) = go.take_right(110.0);
-        if act::button_enabled(ui, "run", g1.pad(0.0, 0.0, 6.0, 0.0), &tr("Run all"), ButtonKind::Primary, !ctx.sessions.list.is_empty()) || enter {
+        let enter = act::text_field(ui, "run", id("models-prompt"), field.pad(0.0, 0.0, 8.0, 0.0), &mut self.prompt, &tr("The same prompt for every model"));
+        let (g1, g2) = go.take_right(116.0);
+        if act::button_enabled(ui, "run", g1.pad(8.0, 0.0, 0.0, 0.0), &tr("Run all"), ButtonKind::Primary, !ctx.sessions.list.is_empty()) || enter {
             let p = self.prompt.clone();
             self.act(ctx, "run", &obj! { "prompt" => p });
         }

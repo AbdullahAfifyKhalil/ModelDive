@@ -56,6 +56,9 @@ impl View for Recordings {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         self.refresh(ui.input.time, false);

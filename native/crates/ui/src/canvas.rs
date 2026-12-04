@@ -62,6 +62,9 @@ impl Rect {
         Rect::new(self.x + l, self.y + t, (self.w - l - r).max(0.0), (self.h - t - b).max(0.0))
     }
     pub fn intersect(&self, o: &Rect) -> Rect {
+        if !(self.x.is_finite() && self.y.is_finite() && self.w.is_finite() && self.h.is_finite() && o.x.is_finite() && o.y.is_finite() && o.w.is_finite() && o.h.is_finite()) {
+            return Rect::default();
+        }
         let x = self.x.max(o.x);
         let y = self.y.max(o.y);
         let r = self.right().min(o.right());
@@ -185,10 +188,16 @@ impl Canvas {
     }
 
     pub fn resize(&mut self, w: usize, h: usize, scale: f32) {
+        let n = w * h;
         if w != self.w || h != self.h {
             self.w = w;
             self.h = h;
-            self.px = vec![0; w * h];
+            if n > self.px.capacity() {
+                // Grow with headroom so dragging a window larger does not reallocate on every pixel.
+                let target = n.saturating_add(n / 2);
+                self.px.reserve(target.saturating_sub(self.px.len()));
+            }
+            self.px.resize(n, 0);
         }
         self.scale = scale;
         self.clip.clear();
@@ -210,7 +219,7 @@ impl Canvas {
     pub fn clear(&mut self, c: Color) {
         let (r, g, b, a) = pack(c, 1.0);
         let v = ((a * 255.0) as u32) << 24 | ((r * 255.0) as u32) << 16 | ((g * 255.0) as u32) << 8 | (b * 255.0) as u32;
-        self.px.iter_mut().for_each(|p| *p = v);
+        self.px.fill(v);
     }
 
     pub fn push_clip(&mut self, r: Rect) {
@@ -322,8 +331,8 @@ impl Canvas {
         let n = (size * s).max(1.0) as usize;
         let (px, py) = ((x * s) as usize, (y * s) as usize);
         let packed = pack(c, 1.0);
-        for yy in py..(py + n).min(self.h) {
-            for xx in px..(px + n).min(self.w) {
+        for yy in py..py.saturating_add(n).min(self.h) {
+            for xx in px..px.saturating_add(n).min(self.w) {
                 blend(&mut self.px[yy * self.w + xx], packed);
             }
         }
@@ -446,7 +455,8 @@ impl Canvas {
     /// Put back pixels taken with `copy`. False (and nothing drawn) when they no longer fit.
     pub fn paste(&mut self, (x0, y0, x1, y1): (usize, usize, usize, usize), px: &[u32]) -> bool {
         let w = x1.saturating_sub(x0);
-        if x1 > self.w || y1 > self.h || w == 0 || px.len() != w * (y1 - y0) {
+        let h = y1.saturating_sub(y0);
+        if x1 > self.w || y1 > self.h || w == 0 || h == 0 || w.checked_mul(h) != Some(px.len()) {
             return false;
         }
         for (k, y) in (y0..y1).enumerate() {
@@ -566,6 +576,9 @@ impl Canvas {
     pub fn draw_mask_px(&mut self, mask: &Mask, x: i64, y: i64, c: Color) {
         let clip = self.clip_rect();
         let s = self.scale;
+        if mask.w == 0 || mask.h == 0 || mask.data.len() < mask.w.saturating_mul(mask.h) {
+            return;
+        }
         let (cx0, cy0) = ((clip.x * s).floor() as i64, (clip.y * s).floor() as i64);
         let (cx1, cy1) = (((clip.right() * s).ceil() as i64).min(self.w as i64), ((clip.bottom() * s).ceil() as i64).min(self.h as i64));
         for my in 0..mask.h as i64 {
@@ -615,7 +628,7 @@ impl Canvas {
 
     /// Put grabbed pixels back where they came from.
     pub fn put(&mut self, g: &Grabbed) {
-        if g.x + g.w > self.w || g.y + g.h > self.h {
+        if g.w == 0 || g.h == 0 || g.x.saturating_add(g.w) > self.w || g.y.saturating_add(g.h) > self.h || g.px.len() < g.w.saturating_mul(g.h) {
             return;
         }
         for row in 0..g.h {
@@ -625,12 +638,18 @@ impl Canvas {
     }
 
     pub fn draw_image(&mut self, img: &[u32], iw: usize, ih: usize, r: Rect, smooth: bool) {
+        if iw == 0 || ih == 0 || img.len() < iw.saturating_mul(ih) {
+            return;
+        }
         let Some((x0, y0, x1, y1)) = self.pixel_box(r) else { return };
         let s = self.scale;
         let (rx, ry, rw, rh) = (r.x * s, r.y * s, r.w * s, r.h * s);
-        if !smooth && iw > 0 && ih > 0 {
+        if rw <= 0.0 || rh <= 0.0 {
+            return;
+        }
+        if !smooth {
             // Nearest pixel: the source column of every target column is the same on each row.
-            let cols: Vec<usize> = (x0..x1).map(|x| (((x as f32 + 0.5 - rx) / rw * iw as f32) as usize).min(iw - 1)).collect();
+            let cols: Vec<usize> = (x0..x1).map(|x| (((x as f32 + 0.5 - rx) / rw * iw as f32).max(0.0) as usize).min(iw - 1)).collect();
             for y in y0..y1 {
                 let iy = (((y as f32 + 0.5 - ry) / rh * ih as f32).max(0.0) as usize).min(ih - 1);
                 let src = &img[iy * iw..(iy + 1) * iw];
@@ -649,72 +668,46 @@ impl Canvas {
             }
             return;
         }
-        if smooth && iw > 0 && ih > 0 && img.len() >= iw * ih {
-            let mut key = 0xcbf2_9ce4_8422_2325u64;
-            for v in img.iter().chain(&[iw as u32, ih as u32, x0 as u32, y0 as u32, x1 as u32, y1 as u32, rx.to_bits(), ry.to_bits(), rw.to_bits(), rh.to_bits()]) {
-                key = (key ^ *v as u64).wrapping_mul(0x0100_0000_01b3);
-            }
-            let f = self.frame;
-            let pos = match self.resampled.iter().position(|e| e.0 == key) {
-                Some(p) => p,
-                None => {
-                    let mut out = Vec::with_capacity((x1 - x0) * (y1 - y0));
-                    for y in y0..y1 {
-                        let fy = ((y as f32 + 0.5 - ry) / rh * ih as f32 - 0.5).clamp(0.0, ih as f32 - 1.0);
-                        for x in x0..x1 {
-                            let fx = ((x as f32 + 0.5 - rx) / rw * iw as f32 - 0.5).clamp(0.0, iw as f32 - 1.0);
-                            let (ix, iy) = (fx as usize, fy as usize);
-                            let (jx, jy) = ((ix + 1).min(iw - 1), (iy + 1).min(ih - 1));
-                            let get = |xx: usize, yy: usize| img[yy * iw + xx];
-                            out.push(lerp4(get(ix, iy), get(jx, iy), get(ix, jy), get(jx, jy), fx - ix as f32, fy - iy as f32));
-                        }
-                    }
-                    if self.resampled.len() >= 24 {
-                        self.resampled.remove(0);
-                    }
-                    self.resampled.push((key, out, f));
-                    self.resampled.len() - 1
-                }
-            };
-            self.resampled[pos].2 = f;
-            let (bw, w) = (x1 - x0, self.w);
-            let Canvas { px, resampled, .. } = self;
-            let src = &resampled[pos].1;
-            for (k, y) in (y0..y1).enumerate() {
-                let row = &src[k * bw..(k + 1) * bw];
-                let dst = &mut px[y * w + x0..y * w + x1];
-                if row.iter().all(|v| v >> 24 == 0xFF) {
-                    dst.copy_from_slice(row);
-                } else {
-                    for (d, &v) in dst.iter_mut().zip(row) {
-                        let a = ((v >> 24) & 0xFF) as f32 / 255.0;
-                        let (r, g, b) = (((v >> 16) & 0xFF) as f32 / 255.0, ((v >> 8) & 0xFF) as f32 / 255.0, (v & 0xFF) as f32 / 255.0);
-                        blend(d, (r, g, b, a));
-                    }
-                }
-            }
-            return;
+        let mut key = 0xcbf2_9ce4_8422_2325u64;
+        for v in img.iter().chain(&[iw as u32, ih as u32, x0 as u32, y0 as u32, x1 as u32, y1 as u32, rx.to_bits(), ry.to_bits(), rw.to_bits(), rh.to_bits()]) {
+            key = (key ^ *v as u64).wrapping_mul(0x0100_0000_01b3);
         }
-        for y in y0..y1 {
-            let fy = ((y as f32 + 0.5 - ry) / rh * ih as f32 - if smooth { 0.5 } else { 0.0 }).clamp(0.0, ih as f32 - 1.0);
-            for x in x0..x1 {
-                let fx = ((x as f32 + 0.5 - rx) / rw * iw as f32 - if smooth { 0.5 } else { 0.0 }).clamp(0.0, iw as f32 - 1.0);
-                let v = if smooth {
-                    let (ix, iy) = (fx as usize, fy as usize);
-                    let (jx, jy) = ((ix + 1).min(iw - 1), (iy + 1).min(ih - 1));
-                    let (tx, ty) = (fx - ix as f32, fy - iy as f32);
-                    let get = |xx: usize, yy: usize| img[yy * iw + xx];
-                    lerp4(get(ix, iy), get(jx, iy), get(ix, jy), get(jx, jy), tx, ty)
-                } else {
-                    img[fy as usize * iw + fx as usize]
-                };
-                let a = ((v >> 24) & 0xFF) as f32 / 255.0;
-                let px = &mut self.px[y * self.w + x];
-                if a >= 1.0 {
-                    *px = v;
-                } else {
+        let f = self.frame;
+        let pos = match self.resampled.iter().position(|e| e.0 == key) {
+            Some(p) => p,
+            None => {
+                let mut out = Vec::with_capacity((x1 - x0) * (y1 - y0));
+                for y in y0..y1 {
+                    let fy = ((y as f32 + 0.5 - ry) / rh * ih as f32 - 0.5).clamp(0.0, ih as f32 - 1.0);
+                    for x in x0..x1 {
+                        let fx = ((x as f32 + 0.5 - rx) / rw * iw as f32 - 0.5).clamp(0.0, iw as f32 - 1.0);
+                        let (ix, iy) = (fx as usize, fy as usize);
+                        let (jx, jy) = ((ix + 1).min(iw - 1), (iy + 1).min(ih - 1));
+                        let get = |xx: usize, yy: usize| img[yy * iw + xx];
+                        out.push(lerp4(get(ix, iy), get(jx, iy), get(ix, jy), get(jx, jy), fx - ix as f32, fy - iy as f32));
+                    }
+                }
+                if self.resampled.len() >= 24 {
+                    self.resampled.remove(0);
+                }
+                self.resampled.push((key, out, f));
+                self.resampled.len() - 1
+            }
+        };
+        self.resampled[pos].2 = f;
+        let (bw, w) = (x1 - x0, self.w);
+        let Canvas { px, resampled, .. } = self;
+        let src = &resampled[pos].1;
+        for (k, y) in (y0..y1).enumerate() {
+            let row = &src[k * bw..(k + 1) * bw];
+            let dst = &mut px[y * w + x0..y * w + x1];
+            if row.iter().all(|v| v >> 24 == 0xFF) {
+                dst.copy_from_slice(row);
+            } else {
+                for (d, &v) in dst.iter_mut().zip(row) {
+                    let a = ((v >> 24) & 0xFF) as f32 / 255.0;
                     let (r, g, b) = (((v >> 16) & 0xFF) as f32 / 255.0, ((v >> 8) & 0xFF) as f32 / 255.0, (v & 0xFF) as f32 / 255.0);
-                    blend(px, (r, g, b, a));
+                    blend(d, (r, g, b, a));
                 }
             }
         }
@@ -722,6 +715,9 @@ impl Canvas {
 
     /// Fill a triangle given in logical units (3D views).
     pub fn fill_triangle(&mut self, p: [(f32, f32); 3], c: Color) {
+        if !p.iter().all(|(x, y)| x.is_finite() && y.is_finite()) {
+            return;
+        }
         let s = self.scale;
         let q: Vec<(f32, f32)> = p.iter().map(|&(x, y)| (x * s, y * s)).collect();
         let area = (q[1].0 - q[0].0) * (q[2].1 - q[0].1) - (q[2].0 - q[0].0) * (q[1].1 - q[0].1);

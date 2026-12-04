@@ -23,6 +23,9 @@ fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], body: &[u8]) {
 
 /// Encode premultiplied BGRA pixels as an RGBA PNG.
 pub fn encode(px: &[u32], w: usize, h: usize) -> Vec<u8> {
+    if w == 0 || h == 0 || px.len() < w.saturating_mul(h) {
+        return Vec::new();
+    }
     let mut raw = Vec::with_capacity((w * 4 + 1) * h);
     for y in 0..h {
         raw.push(0); // no filter
@@ -71,11 +74,13 @@ pub fn decode(bytes: &[u8]) -> Option<(usize, usize, Vec<u32>)> {
     }
     let (mut w, mut h, mut depth, mut kind, mut interlace) = (0usize, 0usize, 0u8, 0u8, 0u8);
     let mut z = Vec::new();
-    let mut at = 8;
-    while at + 8 <= bytes.len() {
+    let mut at: usize = 8;
+    while at.checked_add(8).is_some_and(|e| e <= bytes.len()) {
         let len = u32::from_be_bytes(bytes[at..at + 4].try_into().ok()?) as usize;
         let name = &bytes[at + 4..at + 8];
-        let body = bytes.get(at + 8..at + 8 + len)?;
+        let body_start = at.checked_add(8)?;
+        let body_end = body_start.checked_add(len)?;
+        let body = bytes.get(body_start..body_end)?;
         match name {
             b"IHDR" if body.len() >= 13 => {
                 w = u32::from_be_bytes(body[0..4].try_into().ok()?) as usize;
@@ -88,9 +93,9 @@ pub fn decode(bytes: &[u8]) -> Option<(usize, usize, Vec<u32>)> {
             b"IEND" => break,
             _ => {}
         }
-        at += 12 + len;
+        at = body_end.checked_add(4)?;
     }
-    if w == 0 || h == 0 || depth != 8 || interlace != 0 {
+    if w == 0 || h == 0 || w > 16384 || h > 16384 || depth != 8 || interlace != 0 {
         return None;
     }
     let channels = match kind {
@@ -102,8 +107,9 @@ pub fn decode(bytes: &[u8]) -> Option<(usize, usize, Vec<u32>)> {
     };
     // zlib: two header bytes, deflate data, Adler-32 (which we do not check).
     let raw = inflate(z.get(2..)?)?;
-    let stride = w * channels;
-    if raw.len() < (stride + 1) * h {
+    let stride = w.checked_mul(channels)?;
+    let expected = stride.checked_add(1)?.checked_mul(h)?;
+    if raw.len() < expected {
         return None;
     }
     // Undo the per-row filters, each row depending on the one above.

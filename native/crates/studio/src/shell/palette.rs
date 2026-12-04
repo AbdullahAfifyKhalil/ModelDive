@@ -17,6 +17,8 @@ pub struct Palette {
     pub open: bool,
     pub query: String,
     pub cursor: usize,
+    /// Cached plugin actions refreshed when the palette opens (avoids disk walks at 60 FPS).
+    plugins_cache: Vec<(Command, String, String)>,
 }
 
 impl Palette {
@@ -24,6 +26,17 @@ impl Palette {
         self.open = !self.open;
         self.query.clear();
         self.cursor = 0;
+        if self.open {
+            self.plugins_cache = crate::pro::plugins::list()
+                .into_iter()
+                .filter(|p| p.problem.is_none())
+                .flat_map(|p| {
+                    let pname = p.name.clone();
+                    let pid = p.id.clone();
+                    p.actions.into_iter().map(move |a| (Command::Plugin(pid.clone(), a.name), format!("⧉ {}", a.label), pname.clone()))
+                })
+                .collect();
+        }
         ui.state.focus = if self.open { Some(id("palette")) } else { None };
     }
 }
@@ -57,8 +70,17 @@ impl Studio {
                 out.push((Command::Act(v.name(), a.name), tr(a.label), tr(v.name())));
             }
         }
-        for v in self.views.iter().filter(|v| model.is_none_or(|(k, f)| super::sidebar::listed(v.as_ref(), k, f))) {
-            out.push((Command::View(v.name()), tr(v.name()), tr(v.section().title())));
+        if model.is_none() {
+            for v in self.views.iter().filter(|v| v.works_without_model()) {
+                out.push((Command::View(v.name()), tr(v.name()), tr(v.section().title())));
+            }
+            for v in self.views.iter().filter(|v| !v.works_without_model()) {
+                out.push((Command::View(v.name()), tr(v.name()), format!("{} · {}", tr(v.section().title()), tr(mark("Needs model")))));
+            }
+        } else {
+            for v in self.views.iter().filter(|v| model.is_none_or(|(k, f)| super::sidebar::listed(v.as_ref(), k, f))) {
+                out.push((Command::View(v.name()), tr(v.name()), tr(v.section().title())));
+            }
         }
         // Every action of every other listed view (ROADMAP E28: palette entries for every action).
         let here = self.views.get(self.section).map(|v| v.name());
@@ -70,9 +92,13 @@ impl Studio {
                 out.push((Command::Act(v.name(), a.name), format!("{} · {}", tr(v.name()), tr(a.label)), tr(v.name())));
             }
         }
-        for p in crate::pro::plugins::list().into_iter().filter(|p| p.problem.is_none()) {
-            for a in &p.actions {
-                out.push((Command::Plugin(p.id.clone(), a.name.clone()), format!("⧉ {}", a.label), p.name.clone()));
+        if self.palette.open {
+            out.extend(self.palette.plugins_cache.iter().cloned());
+        } else {
+            for p in crate::pro::plugins::list().into_iter().filter(|p| p.problem.is_none()) {
+                for a in &p.actions {
+                    out.push((Command::Plugin(p.id.clone(), a.name.clone()), format!("⧉ {}", a.label), p.name.clone()));
+                }
             }
         }
         out.push((Command::Hub, tr(mark("Open from Hugging Face…")), "Hugging Face".into()));
@@ -86,9 +112,26 @@ impl Studio {
         out
     }
 
-    /// The commands matching `query`, best first.
+    /// The commands matching `query`, best first (exact > prefix > substring > fuzzy, views before actions on ties).
     pub fn matching(&self, query: &str) -> Vec<(Command, String, String)> {
-        let mut list: Vec<(usize, (Command, String, String))> = self
+        let q = query.trim().to_lowercase();
+        let rank = |text: &str| -> Option<(u8, usize, usize)> {
+            if q.is_empty() {
+                return Some((0, 0, 0));
+            }
+            let low = text.to_lowercase();
+            if low == q {
+                return Some((0, 0, 0));
+            }
+            if low.starts_with(&q) {
+                return Some((1, 0, low.len().saturating_sub(q.len())));
+            }
+            if let Some(at) = low.find(&q) {
+                return Some((2, at, low.len().saturating_sub(q.len())));
+            }
+            fuzzy(&q, text).map(|s| (3, s, low.len()))
+        };
+        let mut list: Vec<((u8, u8, usize, usize), (Command, String, String))> = self
             .commands()
             .into_iter()
             .filter_map(|c| {
@@ -100,8 +143,15 @@ impl Studio {
                     Command::AskView => "Ask about this view assistant explain",
                     _ => "",
                 };
-                let s = fuzzy(query, &c.1).into_iter().chain(fuzzy(query, english)).min()?;
-                Some((s, c))
+                let (tier, pos, extra) = rank(&c.1).into_iter().chain(rank(english)).min()?;
+                let kind_rank = match &c.0 {
+                    Command::View(_) => 0u8,
+                    Command::AskAi | Command::AskView | Command::Hub | Command::Kaggle => 1,
+                    Command::Back | Command::Forward => 2,
+                    Command::Act(_, _) => 3,
+                    Command::Plugin(_, _) => 4,
+                };
+                Some(((tier, kind_rank, pos, extra), c))
             })
             .collect();
         list.sort_by_key(|(s, _)| *s);
@@ -114,6 +164,9 @@ impl Studio {
             Command::Act(view, action) => {
                 if let Some(said) = self.act(view, action, &Json::object()) {
                     self.ctx.notify(modeldive_ui::NoticeKind::Info, said);
+                } else {
+                    // Action requires arguments or context: take the user directly to that view.
+                    self.go(Target { view: view.into(), ..Default::default() });
                 }
             }
             Command::Plugin(plugin, action) => {
@@ -127,8 +180,8 @@ impl Studio {
             Command::Forward => {
                 self.forward();
             }
-            Command::Hub => self.hub.show(""),
-            Command::Kaggle => self.kaggle.show(""),
+            Command::Hub => self.open_hub(""),
+            Command::Kaggle => self.open_kaggle_browser(""),
             Command::AskAi => self.ctx.settings.assistant_open = true,
             Command::AskView => self.ask_about_view(),
         }
@@ -188,6 +241,5 @@ impl Studio {
         if let Some(c) = run {
             self.run_command(c);
         }
-        ui.state.animating = true;
     }
 }

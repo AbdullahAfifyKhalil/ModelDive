@@ -56,9 +56,11 @@ impl BlockCache {
         if let Ok(mut hot) = self.hot.lock() {
             if let Some(pos) = hot.iter().position(|(k, i, _)| k == key && *i == index) {
                 let e = hot.remove(pos)?;
-                let data = e.2.clone();
-                hot.push_back(e);
-                return Some(data);
+                if e.2.len() == expect {
+                    let data = e.2.clone();
+                    hot.push_back(e);
+                    return Some(data);
+                }
             }
         }
         let path = self.file(key, index);
@@ -96,21 +98,26 @@ impl BlockCache {
         if let Some(parent) = path.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
-        let tmp = path.with_extension("part");
-        if std::fs::write(&tmp, data.as_slice()).is_ok() && std::fs::rename(&tmp, &path).is_ok() {
-            self.note(key, index, Some(data.len() as u64));
-            let over = {
-                let mut used = self.used.lock().ok();
-                match used.as_deref_mut() {
-                    Some(Some(u)) => {
-                        *u += data.len() as u64;
-                        *u > self.cap()
+        static PART_N: AtomicU64 = AtomicU64::new(0);
+        let tmp = path.with_extension(format!("{}.{}.part", std::process::id(), PART_N.fetch_add(1, Ordering::Relaxed)));
+        if std::fs::write(&tmp, data.as_slice()).is_ok() {
+            if std::fs::rename(&tmp, &path).is_ok() {
+                self.note(key, index, Some(data.len() as u64));
+                let over = {
+                    let mut used = self.used.lock().ok();
+                    match used.as_deref_mut() {
+                        Some(Some(u)) => {
+                            *u += data.len() as u64;
+                            *u > self.cap()
+                        }
+                        _ => true,
                     }
-                    _ => true,
+                };
+                if over {
+                    self.evict();
                 }
-            };
-            if over {
-                self.evict();
+            } else {
+                let _ = std::fs::remove_file(&tmp);
             }
         }
         data
@@ -146,6 +153,7 @@ impl BlockCache {
     fn load_index(&self) -> std::collections::HashMap<(String, u64), (u64, u64)> {
         let mut map = std::collections::HashMap::new();
         if let Ok(text) = std::fs::read_to_string(self.index_path()) {
+            let had_lines = text.lines().any(|l| !l.trim().is_empty());
             for line in text.lines() {
                 let mut f = line.split('\t');
                 let (Some(k), Some(i), Some(n), Some(t)) = (f.next(), f.next(), f.next(), f.next()) else { continue };
@@ -156,7 +164,9 @@ impl BlockCache {
                     map.insert((k.to_string(), i), (n, t));
                 }
             }
-            return map;
+            if !had_lines || !map.is_empty() {
+                return map;
+            }
         }
         for (path, size, at) in self.scan() {
             let index = path.file_name().and_then(|n| n.to_str()).and_then(|n| n.parse().ok());
@@ -176,9 +186,10 @@ impl BlockCache {
             text.push_str(&format!("{k}\t{i}\t{n}\t{t}\n"));
         }
         let _ = std::fs::create_dir_all(&self.dir);
-        let tmp = self.dir.join("index.tsv.part");
-        if std::fs::write(&tmp, text).is_ok() {
-            let _ = std::fs::rename(&tmp, self.index_path());
+        static IDX_N: AtomicU64 = AtomicU64::new(0);
+        let tmp = self.dir.join(format!("index.{}.{}.part", std::process::id(), IDX_N.fetch_add(1, Ordering::Relaxed)));
+        if std::fs::write(&tmp, text).is_ok() && std::fs::rename(&tmp, self.index_path()).is_err() {
+            let _ = std::fs::remove_file(&tmp);
         }
     }
 

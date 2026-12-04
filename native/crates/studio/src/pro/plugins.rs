@@ -134,9 +134,19 @@ pub struct RunLog {
 
 fn sandbox_profile(dir: &Path) -> String {
     let tmp = std::env::temp_dir();
+    let home = crate::settings::home_dir();
+    let secrets = crate::settings::dir().join("secrets");
+    let settings_file = crate::settings::dir().join("settings.json");
     let q = |p: &Path| p.display().to_string().replace('\\', "\\\\").replace('"', "\\\"");
+    let mut deny_reads = String::new();
+    for secret_dir in [secrets, home.join(".ssh"), home.join(".aws"), home.join(".gnupg")] {
+        if !secret_dir.as_os_str().is_empty() {
+            deny_reads.push_str(&format!(" (subpath \"{}\")", q(&secret_dir)));
+        }
+    }
+    deny_reads.push_str(&format!(" (literal \"{}\")", q(&settings_file)));
     format!(
-        "(version 1)\n(allow default)\n(deny network*)\n(allow network* (remote unix-socket))\n(deny file-write*)\n(allow file-write* (subpath \"{}\") (subpath \"{}\") (subpath \"/private/var/folders\") (subpath \"/private/tmp\") (literal \"/dev/null\") (literal \"/dev/stdout\") (literal \"/dev/stderr\"))\n",
+        "(version 1)\n(allow default)\n(deny network*)\n(allow network* (remote unix-socket))\n(deny file-read*{deny_reads})\n(deny file-write*)\n(allow file-write* (subpath \"{}\") (subpath \"{}\") (subpath \"/private/var/folders\") (subpath \"/private/tmp\") (literal \"/dev/null\") (literal \"/dev/stdout\") (literal \"/dev/stderr\"))\n",
         q(dir),
         q(&tmp)
     )
@@ -144,7 +154,8 @@ fn sandbox_profile(dir: &Path) -> String {
 
 /// Whether a capability may be called by a plugin with these scopes.
 pub fn allowed(h: &Handle, name: &str, have: &[Scope]) -> Result<(), String> {
-    if name.starts_with("view.plugins.") || name.starts_with("view_plugins_") || name.starts_with("tokens.") || name.starts_with("view.script_console.") {
+    let norm = name.replace('.', "_");
+    if norm.starts_with("view_plugins_") || norm.starts_with("tokens_") || norm.starts_with("view_script_console_") || norm == "assistant_open" {
         return Err("plugins cannot run plugins, scripts or manage tokens".into());
     }
     let meta = h.meta();
@@ -155,6 +166,32 @@ pub fn allowed(h: &Handle, name: &str, have: &[Scope]) -> Result<(), String> {
     } else {
         Err(format!("the plugin's manifest lacks the scope(s) {}", scopes::list_string(&miss)))
     }
+}
+
+/// Private sandbox profile file deleted on drop (never placed inside the plugin's writable dir).
+struct ProfileFile(Option<PathBuf>);
+impl Drop for ProfileFile {
+    fn drop(&mut self) {
+        if let Some(p) = self.0.take() {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+}
+
+fn write_sandbox_profile(dir: &Path) -> Result<ProfileFile, String> {
+    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let tmp_dir = crate::settings::dir().join("tmp");
+    std::fs::create_dir_all(&tmp_dir).map_err(|e| format!("could not prepare sandbox folder: {e}"))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&tmp_dir, std::fs::Permissions::from_mode(0o700)).map_err(|e| format!("could not secure sandbox folder: {e}"))?;
+    }
+    let path = tmp_dir.join(format!("plugin-{}-{}.sb", std::process::id(), N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    if !crate::settings::write_private(&path, &sandbox_profile(dir)) {
+        return Err("could not write sandbox profile".into());
+    }
+    Ok(ProfileFile(Some(path)))
 }
 
 /// Run one action of a plugin on this thread (call from a worker thread), relaying its calls
@@ -179,16 +216,21 @@ pub fn run(p: &Plugin, action: &str, args: &Json, h: Option<Handle>, log: Arc<Mu
         return finish(Err(e.clone()));
     }
     let mut cmd: Command;
-    let profile_file = p.dir.join(".sandbox.sb");
     let sandboxed = cfg!(target_os = "macos") && Path::new("/usr/bin/sandbox-exec").exists() && std::env::var_os("MODELDIVE_PLUGIN_NO_SANDBOX").is_none();
-    if sandboxed {
-        let _ = std::fs::write(&profile_file, sandbox_profile(&p.dir));
-        cmd = Command::new("/usr/bin/sandbox-exec");
-        cmd.arg("-f").arg(&profile_file).args(&p.command);
+    let _profile = if sandboxed {
+        match write_sandbox_profile(&p.dir) {
+            Ok(pf) => {
+                cmd = Command::new("/usr/bin/sandbox-exec");
+                cmd.arg("-f").arg(pf.0.as_ref().unwrap()).arg("--").args(&p.command);
+                pf
+            }
+            Err(e) => return finish(Err(e)),
+        }
     } else {
         cmd = Command::new(&p.command[0]);
         cmd.args(&p.command[1..]);
-    }
+        ProfileFile(None)
+    };
     cmd.current_dir(&p.dir).env_clear().stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     for k in ["PATH", "LANG", "TMPDIR", "SYSTEMROOT", "PYTHONPATH"] {
         if let Some(v) = std::env::var_os(k) {
@@ -204,6 +246,7 @@ pub fn run(p: &Plugin, action: &str, args: &Json, h: Option<Handle>, log: Arc<Mu
     let mut stdin = child.stdin.take();
     let stdout = child.stdout.take();
     let stderr = child.stderr.take();
+    let child = Arc::new(Mutex::new(Some(child)));
     // stderr → log lines.
     let elog = log.clone();
     let err_thread = stderr.map(|e| {
@@ -216,10 +259,10 @@ pub fn run(p: &Plugin, action: &str, args: &Json, h: Option<Handle>, log: Arc<Mu
         })
     });
     let deadline = t0 + Duration::from_secs(std::env::var("MODELDIVE_PLUGIN_SECONDS").ok().and_then(|v| v.parse().ok()).unwrap_or(600));
-    // A watchdog kills the child at the deadline (reading stdout blocks).
-    let pid = child.id();
+    // A watchdog kills the Child handle directly at the deadline (no raw PID reuse race).
     let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let stop2 = stop.clone();
+    let child_wd = child.clone();
     std::thread::spawn(move || {
         while Instant::now() < deadline {
             if stop2.load(std::sync::atomic::Ordering::SeqCst) {
@@ -228,7 +271,11 @@ pub fn run(p: &Plugin, action: &str, args: &Json, h: Option<Handle>, log: Arc<Mu
             std::thread::sleep(Duration::from_millis(200));
         }
         if !stop2.load(std::sync::atomic::Ordering::SeqCst) {
-            kill(pid);
+            if let Ok(mut g) = child_wd.lock() {
+                if let Some(c) = g.as_mut() {
+                    let _ = c.kill();
+                }
+            }
         }
     });
     let mut result: Option<Json> = None;
@@ -238,7 +285,11 @@ pub fn run(p: &Plugin, action: &str, args: &Json, h: Option<Handle>, log: Arc<Mu
             read += line.len();
             if read > 4 << 20 {
                 say("output limit (4 MB) reached; stopped".into());
-                kill(pid);
+                if let Ok(mut g) = child.lock() {
+                    if let Some(c) = g.as_mut() {
+                        let _ = c.kill();
+                    }
+                }
                 break;
             }
             let Ok(msg) = Json::parse(&line) else {
@@ -287,42 +338,45 @@ pub fn run(p: &Plugin, action: &str, args: &Json, h: Option<Handle>, log: Arc<Mu
     // After its answer a plugin gets two seconds to exit by itself.
     let grace = Instant::now() + Duration::from_secs(2);
     let status = loop {
-        match child.try_wait() {
-            Ok(Some(s)) => break Some(s),
-            Ok(None) if result.is_none() => break child.wait().ok(),
-            Ok(None) if Instant::now() < grace => std::thread::sleep(Duration::from_millis(20)),
-            Ok(None) => {
-                let _ = child.kill();
-                break child.wait().ok();
+        let state = child.lock().ok().and_then(|mut g| {
+            let c = g.as_mut()?;
+            match c.try_wait() {
+                Ok(Some(s)) => {
+                    *g = None;
+                    Some(Ok(Some(s)))
+                }
+                Ok(None) if result.is_none() => {
+                    let s = c.wait().ok();
+                    *g = None;
+                    Some(Ok(s))
+                }
+                Ok(None) if Instant::now() < grace => Some(Err(())),
+                Ok(None) => {
+                    let _ = c.kill();
+                    let s = c.wait().ok();
+                    *g = None;
+                    Some(Ok(s))
+                }
+                Err(_) => {
+                    *g = None;
+                    Some(Ok(None))
+                }
             }
-            Err(_) => break None,
+        });
+        match state {
+            Some(Ok(s)) => break s,
+            Some(Err(())) => std::thread::sleep(Duration::from_millis(20)),
+            None => break None,
         }
     };
     stop.store(true, std::sync::atomic::Ordering::SeqCst);
     if let Some(t) = err_thread {
         let _ = t.join();
     }
-    let _ = std::fs::remove_file(&profile_file);
     match (result, status) {
         (Some(r), _) => finish(Ok(r)),
         (None, Some(s)) if s.success() => finish(Ok(Json::Null)),
         (None, s) => finish(Err(format!("the plugin ended without an answer ({})", s.map(|s| s.to_string()).unwrap_or_else(|| "killed".into())))),
-    }
-}
-
-fn kill(pid: u32) {
-    #[cfg(unix)]
-    {
-        extern "C" {
-            fn kill(pid: i32, sig: i32) -> i32;
-        }
-        unsafe {
-            kill(pid as i32, 9);
-        }
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = Command::new("taskkill").args(["/F", "/PID", &pid.to_string()]).status();
     }
 }
 

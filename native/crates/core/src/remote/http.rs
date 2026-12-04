@@ -106,18 +106,24 @@ fn quote(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\"").replace(['\n', '\r'], ""))
 }
 
-/// Whether a token may be sent to this URL: only Hugging Face's own hosts (and a loopback
-/// stand-in used by tests), never anywhere else.
+/// Whether a token may be sent to this URL: only Hugging Face's own HTTPS hosts (and a loopback
+/// stand-in used by tests), never anywhere else or over cleartext HTTP.
 pub fn token_allowed(url: &str) -> bool {
     let host = host_of(url);
-    host == "huggingface.co" || host.ends_with(".huggingface.co") || host == "hf.co" || (host == "127.0.0.1" && std::env::var_os("MODELDIVE_HUB_ENDPOINT").is_some())
+    if host == "127.0.0.1" && std::env::var_os("MODELDIVE_HUB_ENDPOINT").is_some() {
+        return url.starts_with("http://") || url.starts_with("https://");
+    }
+    url.starts_with("https://") && (host == "huggingface.co" || host.ends_with(".huggingface.co") || host == "hf.co")
 }
 
-/// Whether Kaggle credentials may be sent to this URL: only kaggle.com's API hosts (and a
+/// Whether Kaggle credentials may be sent to this URL: only kaggle.com's HTTPS API hosts (and a
 /// loopback stand-in on 127.0.0.1 while `MODELDIVE_KAGGLE_ENDPOINT` points there, for tests).
 pub fn kaggle_allowed(url: &str) -> bool {
     let host = host_of(url);
-    host == "www.kaggle.com" || host == "kaggle.com" || host == "api.kaggle.com" || (host == "127.0.0.1" && std::env::var("MODELDIVE_KAGGLE_ENDPOINT").is_ok_and(|e| host_of(&e) == "127.0.0.1"))
+    if host == "127.0.0.1" && std::env::var("MODELDIVE_KAGGLE_ENDPOINT").is_ok_and(|e| host_of(&e) == "127.0.0.1") {
+        return url.starts_with("http://") || url.starts_with("https://");
+    }
+    url.starts_with("https://") && (host == "www.kaggle.com" || host == "kaggle.com" || host == "api.kaggle.com")
 }
 
 fn basic_header(pair: &str) -> String {
@@ -196,6 +202,9 @@ fn native(get: &Get) -> Result<Response, RemoteError> {
 }
 
 fn once(get: &Get) -> Result<Response, RemoteError> {
+    if !(get.url.starts_with("https://") || get.url.starts_with("http://")) || get.url.contains(['\r', '\n', '\0']) {
+        return Err(RemoteError::Network(format!("unsupported URL {}", get.url)));
+    }
     if get.output.is_none() && !force_curl() && (get.url.starts_with("http://") || super::conn::tls_available()) {
         match native(get) {
             // A transport problem of our client (TLS, odd server): curl gets a go.

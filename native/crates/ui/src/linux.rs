@@ -186,6 +186,41 @@ struct XSelectionEvent {
     time: Time,
 }
 
+/// `typedef struct { int type; unsigned long serial; Bool send_event; Display *display; Window window;
+/// Atom atom; Time time; int state; } XPropertyEvent;`
+#[repr(C)]
+struct XPropertyEvent {
+    type_: c_int,
+    serial: c_ulong,
+    send_event: Bool,
+    display: *mut Display,
+    window: Window,
+    atom: Atom,
+    time: Time,
+    state: c_int,
+}
+
+/// `XSetWindowAttributes` (Xlib.h, 64-bit layout).
+#[repr(C)]
+#[derive(Default)]
+struct XSetWindowAttributes {
+    background_pixmap: c_ulong,
+    background_pixel: c_ulong,
+    border_pixmap: c_ulong,
+    border_pixel: c_ulong,
+    bit_gravity: c_int,
+    win_gravity: c_int,
+    backing_store: c_int,
+    backing_planes: c_ulong,
+    backing_pixel: c_ulong,
+    save_under: Bool,
+    event_mask: c_long,
+    do_not_propagate_mask: c_long,
+    override_redirect: Bool,
+    colormap: c_ulong,
+    cursor: XCursor,
+}
+
 /// `typedef struct { long flags; int x, y; int width, height; int min_width, min_height; int max_width, max_height;
 /// int width_inc, height_inc; struct { int x; int y; } min_aspect, max_aspect; int base_width, base_height;
 /// int win_gravity; } XSizeHints;`
@@ -245,6 +280,8 @@ extern "C" {
     /// `Window XCreateSimpleWindow(Display *, Window parent, int x, int y, unsigned int width, unsigned int height,
     /// unsigned int border_width, unsigned long border, unsigned long background);`
     fn XCreateSimpleWindow(d: *mut Display, parent: Window, x: c_int, y: c_int, w: c_uint, h: c_uint, border_w: c_uint, border: c_ulong, background: c_ulong) -> Window;
+    /// `int XChangeWindowAttributes(Display *, Window, unsigned long valuemask, XSetWindowAttributes *);`
+    fn XChangeWindowAttributes(d: *mut Display, w: Window, mask: c_ulong, attrs: *mut XSetWindowAttributes) -> c_int;
     /// `int XDestroyWindow(Display *, Window);`
     fn XDestroyWindow(d: *mut Display, w: Window) -> c_int;
     /// `int XSelectInput(Display *, Window, long event_mask);`
@@ -335,8 +372,10 @@ const ButtonPress: c_int = 4;
 const ButtonRelease: c_int = 5;
 const MotionNotify: c_int = 6;
 const FocusIn: c_int = 9;
+const FocusOut: c_int = 10;
 const Expose: c_int = 12;
 const ConfigureNotify: c_int = 22;
+const PropertyNotify: c_int = 28;
 const SelectionClear: c_int = 29;
 const SelectionRequest: c_int = 30;
 const SelectionNotify: c_int = 31;
@@ -349,7 +388,13 @@ const ButtonReleaseMask: c_long = 1 << 3;
 const PointerMotionMask: c_long = 1 << 6;
 const ExposureMask: c_long = 1 << 15;
 const StructureNotifyMask: c_long = 1 << 17;
+const SubstructureNotifyMask: c_long = 1 << 19;
+const SubstructureRedirectMask: c_long = 1 << 20;
 const FocusChangeMask: c_long = 1 << 21;
+const PropertyChangeMask: c_long = 1 << 22;
+
+const CWBitGravity: c_ulong = 1 << 4;
+const NorthWestGravity: c_int = 1;
 
 const ShiftMask: c_uint = 1 << 0;
 const ControlMask: c_uint = 1 << 2;
@@ -383,6 +428,7 @@ const XK_Page_Up: KeySym = 0xff55;
 const XK_Page_Down: KeySym = 0xff56;
 const XK_End: KeySym = 0xff57;
 const XK_KP_Enter: KeySym = 0xff8d;
+const XK_F11: KeySym = 0xffc8;
 const XK_Delete: KeySym = 0xffff;
 
 // Cursor shapes from cursorfont.h.
@@ -409,6 +455,8 @@ struct Atoms {
     clip_property: Atom,
     net_wm_icon: Atom,
     net_wm_name: Atom,
+    net_wm_state: Atom,
+    net_wm_state_fullscreen: Atom,
     xdnd_aware: Atom,
     xdnd_enter: Atom,
     xdnd_position: Atom,
@@ -438,6 +486,8 @@ struct Platform {
     started: std::time::Instant,
     title: String,
     dirty: bool,
+    resized: bool,
+    fullscreen: bool,
     scale: f32,
     /// Window size in pixels, from the last ConfigureNotify.
     size: (usize, usize),
@@ -466,6 +516,7 @@ thread_local! {
 
 pub(crate) enum Request {
     Open { folders: bool },
+    OpenDir,
     Save(String),
 }
 
@@ -476,6 +527,11 @@ pub(crate) fn drain_requests() -> Vec<Request> {
 /// Ask for a file or folder; the chosen path arrives in `Input::dropped` on a later frame.
 pub fn request_open(folders: bool) {
     REQUESTS.with(|r| r.borrow_mut().push(Request::Open { folders }));
+}
+
+/// Ask for a folder only; the chosen path arrives in `Input::dropped` on a later frame.
+pub fn request_open_dir() {
+    REQUESTS.with(|r| r.borrow_mut().push(Request::OpenDir));
 }
 
 /// Ask where to save; the chosen path arrives prefixed with "save:" in `Input::dropped`.
@@ -500,6 +556,7 @@ fn paint(p: &mut Platform) {
     p.canvas.resize(w, h, p.scale);
     p.input.time = p.started.elapsed().as_secs_f64();
     let theme = Theme::for_frame(dark);
+    p.state.fullscreen = p.fullscreen;
     p.state.cursor = None;
     p.state.animating = false;
     p.text.next_frame();
@@ -507,7 +564,7 @@ fn paint(p: &mut Platform) {
     let began = std::time::Instant::now();
     {
         let mut ui = Ui { canvas: &mut p.canvas, text: &mut p.text, input: &input, theme: &theme, state: &mut p.state, blocked: None };
-        ui.blocked = ui.state.popup.as_ref().map(|p| p.rect);
+        ui.blocked = ui.state.popup.as_ref().map(|_| crate::canvas::Rect::new(-1e6, -1e6, 2e6, 2e6));
         p.app.frame(&mut ui);
         ui.finish();
     }
@@ -535,6 +592,7 @@ fn paint(p: &mut Platform) {
         p.cursor = Some(cursor);
     }
     p.dirty = p.state.animating || p.app.busy() || crate::probing();
+    p.resized = false;
     p.last_frame = std::time::Instant::now();
     blit(p);
     crate::drawn_frame();
@@ -648,7 +706,7 @@ fn read_property(display: *mut Display, window: Window, property: Atom) -> Vec<u
             let bytes = match format {
                 8 => n as usize,
                 16 => n as usize * 2,
-                _ => n as usize * 4,
+                _ => n as usize * std::mem::size_of::<c_long>(),
             };
             out.extend_from_slice(std::slice::from_raw_parts(data, bytes));
             XFree(data as *mut c_void);
@@ -806,10 +864,14 @@ fn run_requests(p: &mut Platform) {
     for req in requests {
         let picked = match req {
             Request::Open { folders } => choose(folders, None),
+            Request::OpenDir => choose(true, None),
             Request::Save(name) => choose(false, Some(&name)).map(|s| format!("save:{s}")),
         };
         if let Some(path) = picked {
             p.input.dropped.push(path);
+            p.dirty = true;
+        } else {
+            p.input.dialog_cancelled = true;
             p.dirty = true;
         }
     }
@@ -924,6 +986,43 @@ fn key_for(sym: KeySym) -> Option<Key> {
     })
 }
 
+fn toggle_fullscreen(p: &Platform) {
+    let mut e = XEvent { data: [0; 24] };
+    let m = unsafe { &mut *(&mut e as *mut XEvent as *mut XClientMessageEvent) };
+    m.type_ = ClientMessage;
+    m.display = p.display;
+    m.window = p.window;
+    m.message_type = p.atoms.net_wm_state;
+    m.format = 32;
+    // _NET_WM_STATE_TOGGLE = 2, source indication = 1 (normal application).
+    m.data = [2, p.atoms.net_wm_state_fullscreen as c_long, 0, 1, 0];
+    unsafe {
+        XSendEvent(p.display, p.root, 0, SubstructureRedirectMask | SubstructureNotifyMask, &mut e);
+        XFlush(p.display);
+    }
+}
+
+fn sync_fullscreen_state(p: &mut Platform) {
+    let mut kind: Atom = 0;
+    let mut format: c_int = 0;
+    let mut n: c_ulong = 0;
+    let mut after: c_ulong = 0;
+    let mut data: *mut u8 = std::ptr::null_mut();
+    let ok = unsafe { XGetWindowProperty(p.display, p.window, p.atoms.net_wm_state, 0, 64, 0, XA_ATOM, &mut kind, &mut format, &mut n, &mut after, &mut data) };
+    let mut fs = false;
+    if ok == 0 && !data.is_null() {
+        if format == 32 {
+            let atoms = unsafe { std::slice::from_raw_parts(data as *const Atom, n as usize) };
+            fs = atoms.contains(&p.atoms.net_wm_state_fullscreen);
+        }
+        unsafe { XFree(data as *mut c_void) };
+    }
+    if fs != p.fullscreen {
+        p.fullscreen = fs;
+        p.dirty = true;
+    }
+}
+
 fn handle(p: &mut Platform, e: &XEvent) {
     match e.kind() {
         Expose => p.dirty = true,
@@ -932,7 +1031,14 @@ fn handle(p: &mut Platform, e: &XEvent) {
             let size = (c.width.max(0) as usize, c.height.max(0) as usize);
             if size != p.size {
                 p.size = size;
+                p.resized = true;
                 p.dirty = true;
+            }
+        }
+        PropertyNotify => {
+            let prop: &XPropertyEvent = e.as_();
+            if prop.atom == p.atoms.net_wm_state {
+                sync_fullscreen_state(p);
             }
         }
         MotionNotify => {
@@ -1001,15 +1107,26 @@ fn handle(p: &mut Platform, e: &XEvent) {
                     if status == 3 { 0 } else { n }
                 }
             };
+            if sym == XK_F11 {
+                toggle_fullscreen(p);
+                return;
+            }
             match key_for(sym) {
                 Some(key) => p.input.keys.push(key),
                 None => {
                     let text: String = String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(buf.as_ptr() as *const u8, n.max(0) as usize) }).into_owned();
                     if p.input.command {
-                        // Ctrl + letter: the keysym names the letter; the text would be a control
-                        // code. The app sees it as a command key (Ctrl+C, Ctrl+V, …).
-                        if (0x61..=0x7a).contains(&sym) || (0x41..=0x5a).contains(&sym) {
-                            let c = (sym as u8).to_ascii_lowercase() as char;
+                        // Ctrl + letter/digit/shortcut punctuation: the keysym names the key; the
+                        // text would be a control code or empty.
+                        let c = match sym {
+                            0x61..=0x7a | 0x41..=0x5a => Some((sym as u8).to_ascii_lowercase() as char),
+                            0x30..=0x39 => Some(sym as u8 as char),
+                            0x2c => Some(','),
+                            0x5b => Some('['),
+                            0x5d => Some(']'),
+                            _ => None,
+                        };
+                        if let Some(c) = c {
                             if c == 'v' {
                                 p.input.paste = Some(paste(p));
                             }
@@ -1025,11 +1142,25 @@ fn handle(p: &mut Platform, e: &XEvent) {
         KeyRelease => {
             let k: &XKeyEvent = e.as_();
             modifiers(p, k.state);
+            // X11's `k.state` reflects modifiers BEFORE this release; clear the released modifier.
+            match unsafe { XLookupKeysym(k, 0) } {
+                0xffe1 | 0xffe2 => p.input.shift = false,
+                0xffe3 | 0xffe4 => p.input.command = false,
+                0xffe9 | 0xffea => p.input.option = false,
+                _ => {}
+            }
         }
         FocusIn => {
             if !p.ic.is_null() {
                 unsafe { XSetICFocus(p.ic) };
             }
+        }
+        FocusOut => {
+            p.input.command = false;
+            p.input.shift = false;
+            p.input.option = false;
+            p.input.down = false;
+            p.dirty = true;
         }
         SelectionRequest => selection_request(p, e.as_()),
         SelectionClear => p.clipboard = None,
@@ -1076,6 +1207,8 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         clip_property: atom("MODELDIVE_SELECTION"),
         net_wm_icon: atom("_NET_WM_ICON"),
         net_wm_name: atom("_NET_WM_NAME"),
+        net_wm_state: atom("_NET_WM_STATE"),
+        net_wm_state_fullscreen: atom("_NET_WM_STATE_FULLSCREEN"),
         xdnd_aware: atom("XdndAware"),
         xdnd_enter: atom("XdndEnter"),
         xdnd_position: atom("XdndPosition"),
@@ -1089,10 +1222,13 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         uri_list: atom("text/uri-list"),
     };
     unsafe {
-        XSelectInput(display, window, KeyPressMask | KeyReleaseMask | ButtonPressMask | ButtonReleaseMask | PointerMotionMask | ExposureMask | StructureNotifyMask | FocusChangeMask);
+        XSelectInput(display, window, KeyPressMask | KeyReleaseMask | ButtonPressMask | ButtonReleaseMask | PointerMotionMask | ExposureMask | StructureNotifyMask | FocusChangeMask | PropertyChangeMask);
         XSetWMProtocols(display, window, &atoms.wm_delete, 1);
-        let hints = XSizeHints { flags: PMinSize, min_width: (900.0 * scale) as c_int, min_height: (600.0 * scale) as c_int, ..Default::default() };
+        let hints = XSizeHints { flags: PMinSize, min_width: (680.0 * scale) as c_int, min_height: (500.0 * scale) as c_int, ..Default::default() };
         XSetWMNormalHints(display, window, &hints);
+        // Pin existing pixels top-left during live resize so the X server never clears/flashes.
+        let mut attrs = XSetWindowAttributes { bit_gravity: NorthWestGravity, ..Default::default() };
+        XChangeWindowAttributes(display, window, CWBitGravity, &mut attrs);
         // Accept drags (XDND version 5).
         let version: c_ulong = 5;
         XChangeProperty(display, window, atoms.xdnd_aware, XA_ATOM, 32, PropModeReplace, &version as *const c_ulong as *const u8, 1);
@@ -1125,6 +1261,8 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         started: std::time::Instant::now(),
         title: title.to_string(),
         dirty: true,
+        resized: false,
+        fullscreen: false,
         scale,
         size,
         cursor: None,
@@ -1180,7 +1318,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
                 return std::time::Duration::from_millis(250);
             }
             let since = p.last_frame.elapsed();
-            if since >= INTERVAL {
+            if p.resized || since >= INTERVAL {
                 paint(p);
                 INTERVAL
             } else {

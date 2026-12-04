@@ -76,6 +76,7 @@ fn io_err(e: std::io::Error) -> ParseError {
 
 /// Read one request.
 pub fn read_request(r: &mut impl Read, limits: Limits) -> Result<Request, ParseError> {
+    let head_deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     let mut buf: Vec<u8> = Vec::with_capacity(2048);
     let mut chunk = [0u8; 4096];
     let end = loop {
@@ -84,6 +85,9 @@ pub fn read_request(r: &mut impl Read, limits: Limits) -> Result<Request, ParseE
         }
         if buf.len() > limits.head {
             return Err(ParseError::TooLarge("the request head is too large"));
+        }
+        if std::time::Instant::now() >= head_deadline {
+            return Err(ParseError::Timeout);
         }
         let n = r.read(&mut chunk).map_err(io_err)?;
         if n == 0 {

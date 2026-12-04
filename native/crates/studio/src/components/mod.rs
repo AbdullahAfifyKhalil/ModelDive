@@ -20,7 +20,7 @@ pub mod recorder;
 
 pub use header::{header, header_actions};
 pub use open_in::{open_in_menu, width as open_in_width, OpenIn};
-pub use pickers::{head_picker, layer_slider, segmented};
+pub use pickers::{head_picker, layer_slider, segmented, segmented_fit, segmented_width};
 pub use prompt::prompt_box;
 pub use states::{empty, error, error_retry, need_engine, working};
 pub use stats::{button_width, chips, legend, pairs, pairs_ask, stat, stat_link};

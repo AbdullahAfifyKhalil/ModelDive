@@ -47,12 +47,15 @@ pub fn snappy(data: &[u8]) -> Result<Vec<u8>> {
                 let mut len = (tag >> 2) as usize;
                 if len >= 60 {
                     let extra = len - 59;
-                    let Some(bytes) = data.get(pos..pos + extra) else { bail!("Snappy literal length ends early") };
+                    let Some(bytes) = pos.checked_add(extra).and_then(|e| data.get(pos..e)) else { bail!("Snappy literal length ends early") };
                     len = bytes.iter().rev().fold(0usize, |acc, &b| acc << 8 | b as usize);
                     pos += extra;
                 }
-                len += 1;
-                let Some(lit) = data.get(pos..pos + len) else { bail!("Snappy literal ends early") };
+                let Some(len) = len.checked_add(1) else { bail!("Snappy literal length overflow") };
+                if out.len().saturating_add(len) > expected {
+                    bail!("Snappy block expands past stated length {expected}");
+                }
+                let Some(lit) = pos.checked_add(len).and_then(|e| data.get(pos..e)) else { bail!("Snappy literal ends early") };
                 out.extend_from_slice(lit);
                 pos += len;
             }
@@ -61,20 +64,29 @@ pub fn snappy(data: &[u8]) -> Result<Vec<u8>> {
                 pos += 1;
                 let len = 4 + ((tag >> 2) & 7) as usize;
                 let offset = ((tag as usize & 0xe0) << 3) | b as usize;
+                if out.len().saturating_add(len) > expected {
+                    bail!("Snappy block expands past stated length {expected}");
+                }
                 back_copy(&mut out, offset, len)?;
             }
             2 => {
-                let Some(b) = data.get(pos..pos + 2) else { bail!("Snappy copy ends early") };
+                let Some(b) = pos.checked_add(2).and_then(|e| data.get(pos..e)) else { bail!("Snappy copy ends early") };
                 pos += 2;
                 let len = 1 + (tag >> 2) as usize;
                 let offset = u16::from_le_bytes([b[0], b[1]]) as usize;
+                if out.len().saturating_add(len) > expected {
+                    bail!("Snappy block expands past stated length {expected}");
+                }
                 back_copy(&mut out, offset, len)?;
             }
             _ => {
-                let Some(b) = data.get(pos..pos + 4) else { bail!("Snappy copy ends early") };
+                let Some(b) = pos.checked_add(4).and_then(|e| data.get(pos..e)) else { bail!("Snappy copy ends early") };
                 pos += 4;
                 let len = 1 + (tag >> 2) as usize;
                 let offset = u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize;
+                if out.len().saturating_add(len) > expected {
+                    bail!("Snappy block expands past stated length {expected}");
+                }
                 back_copy(&mut out, offset, len)?;
             }
         }
@@ -87,13 +99,17 @@ pub fn snappy(data: &[u8]) -> Result<Vec<u8>> {
 
 /// One LZ4 block (the raw sequence format, no frame).
 pub fn lz4_block(data: &[u8], out: &mut Vec<u8>) -> Result<()> {
+    let limit = crate::readers::memory::MAX_MEMORY_FILE as usize;
     let mut pos = 0;
     let long = |data: &[u8], pos: &mut usize, mut n: usize| -> Result<usize> {
         if n == 15 {
             loop {
                 let Some(&b) = data.get(*pos) else { bail!("LZ4 block ends early") };
                 *pos += 1;
-                n += b as usize;
+                n = n.checked_add(b as usize).ok_or_else(|| crate::Error::new("LZ4 length overflow"))?;
+                if n > limit {
+                    bail!("LZ4 block expands past the memory limit");
+                }
                 if b != 255 {
                     break;
                 }
@@ -105,16 +121,22 @@ pub fn lz4_block(data: &[u8], out: &mut Vec<u8>) -> Result<()> {
         let token = data[pos];
         pos += 1;
         let lit = long(data, &mut pos, (token >> 4) as usize)?;
-        let Some(bytes) = data.get(pos..pos + lit) else { bail!("LZ4 literal ends early") };
+        if out.len().saturating_add(lit) > limit {
+            bail!("LZ4 block expands past the memory limit");
+        }
+        let Some(bytes) = pos.checked_add(lit).and_then(|e| data.get(pos..e)) else { bail!("LZ4 literal ends early") };
         out.extend_from_slice(bytes);
         pos += lit;
         if pos >= data.len() {
             break;
         }
-        let Some(b) = data.get(pos..pos + 2) else { bail!("LZ4 offset ends early") };
+        let Some(b) = pos.checked_add(2).and_then(|e| data.get(pos..e)) else { bail!("LZ4 offset ends early") };
         let offset = u16::from_le_bytes([b[0], b[1]]) as usize;
         pos += 2;
-        let len = long(data, &mut pos, (token & 15) as usize)? + 4;
+        let len = long(data, &mut pos, (token & 15) as usize)?.saturating_add(4);
+        if out.len().saturating_add(len) > limit {
+            bail!("LZ4 block expands past the memory limit");
+        }
         back_copy(out, offset, len)?;
     }
     Ok(())
@@ -164,21 +186,24 @@ pub fn gzip(data: &[u8], expected: usize) -> Result<Vec<u8>> {
     let flags = data[3];
     let mut pos = 10;
     if flags & 4 != 0 {
+        if pos + 2 > data.len() {
+            bail!("gzip header runs past the end");
+        }
         let n = u16::from_le_bytes([data[pos], data[pos + 1]]) as usize;
-        pos += 2 + n;
+        pos = pos.saturating_add(2).saturating_add(n);
     }
     for bit in [8u8, 16] {
         if flags & bit != 0 {
             while pos < data.len() && data[pos] != 0 {
                 pos += 1;
             }
-            pos += 1;
+            pos = pos.saturating_add(1);
         }
     }
     if flags & 2 != 0 {
-        pos += 2;
+        pos = pos.saturating_add(2);
     }
-    if pos >= data.len() - 8 {
+    if pos >= data.len().saturating_sub(8) {
         bail!("gzip header runs past the end");
     }
     crate::readers::inflate::inflate_max(&data[pos..data.len() - 8], expected, crate::readers::memory::MAX_MEMORY_FILE as usize)

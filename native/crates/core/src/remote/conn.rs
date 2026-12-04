@@ -88,7 +88,14 @@ fn connect(https: bool, host: &str, port: u16, deadline: Instant) -> Result<Box<
     let mut last = RemoteError::Offline(format!("{host}: no address"));
     let mut tcp = None;
     for a in addrs.iter().take(4) {
-        match TcpStream::connect_timeout(a, Duration::from_secs(15)) {
+        if crate::stop::requested() {
+            return Err(RemoteError::Cancelled);
+        }
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(RemoteError::Timeout);
+        }
+        match TcpStream::connect_timeout(a, left.min(Duration::from_secs(15))) {
             Ok(s) => {
                 tcp = Some(s);
                 break;
@@ -307,7 +314,7 @@ pub fn request(url: &str, extra: &[(String, String)], limit: usize, deadline: In
                 }
                 return Err(RemoteError::Corrupt(format!("answer of {n} bytes is larger than {limit}")));
             }
-            body.reserve(n);
+            body.reserve(n.min(4 << 20));
             c.read_exact_body(n, &mut body, progress)?;
         } else if status == 204 || status == 304 {
         } else {

@@ -134,11 +134,21 @@ impl Server {
                                 http::error(&mut stream, 503, "busy", "too many connections");
                                 continue;
                             }
-                            let _ = std::thread::Builder::new().name("modeldive-conn".into()).spawn(move || {
+                            let s_err = s.clone();
+                            let spawned = std::thread::Builder::new().name("modeldive-conn".into()).spawn(move || {
+                                struct OpenGuard<'a>(&'a AtomicUsize);
+                                impl Drop for OpenGuard<'_> {
+                                    fn drop(&mut self) {
+                                        self.0.fetch_sub(1, Ordering::SeqCst);
+                                    }
+                                }
+                                let _slot = OpenGuard(&s.open);
                                 modeldive_engine::pool::below_interface();
                                 connection(stream, &s);
-                                s.open.fetch_sub(1, Ordering::SeqCst);
                             });
+                            if spawned.is_err() {
+                                s_err.open.fetch_sub(1, Ordering::SeqCst);
+                            }
                         }
                         Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(20)),
                         Err(_) => std::thread::sleep(Duration::from_millis(100)),
@@ -183,12 +193,20 @@ impl Drop for Server {
     }
 }
 
-/// Is an `Origin` header this computer?
+/// Is an `Origin` header or `Host` header this computer?
+fn local_host(host: &str) -> bool {
+    let host = host.split('/').next().unwrap_or("").trim();
+    let name = if host.starts_with('[') {
+        host.split(']').next().map(|h| format!("{h}]")).unwrap_or_default()
+    } else {
+        host.split(':').next().unwrap_or("").to_string()
+    };
+    matches!(name.to_ascii_lowercase().as_str(), "127.0.0.1" | "localhost" | "[::1]")
+}
+
 fn local_origin(o: &str) -> bool {
     let host = o.trim_start_matches("http://").trim_start_matches("https://");
-    let host = host.split('/').next().unwrap_or("");
-    let name = if host.starts_with('[') { host.split(']').next().map(|h| format!("{h}]")).unwrap_or_default() } else { host.split(':').next().unwrap_or("").to_string() };
-    matches!(name.as_str(), "127.0.0.1" | "localhost" | "[::1]")
+    local_host(host)
 }
 
 fn connection(mut stream: TcpStream, s: &Shared) {
@@ -203,6 +221,12 @@ fn connection(mut stream: TcpStream, s: &Shared) {
             return;
         }
     };
+    if let Some(h) = req.header("host") {
+        if !local_host(h) {
+            http::error(&mut stream, 403, "forbidden_host", "requests with a non-local Host header are refused");
+            return;
+        }
+    }
     let cors: Vec<(&str, String)> = match (&s.cors, req.header("origin")) {
         (Some(allowed), Some(o)) if o == allowed => vec![("Access-Control-Allow-Origin", o.to_string()), ("Vary", "Origin".into())],
         _ => Vec::new(),

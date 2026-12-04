@@ -85,9 +85,10 @@ impl<'a> Reader<'a> {
     }
 
     fn bytes(&mut self) -> Result<Vec<u8>> {
-        let n = self.varint()? as usize;
-        let Some(b) = self.data.get(self.pos..self.pos + n) else { bail!("Thrift string runs past the end") };
-        self.pos += n;
+        let n = usize::try_from(self.varint()?).map_err(|_| crate::Error::new("Thrift string runs past the end"))?;
+        let Some(end) = self.pos.checked_add(n) else { bail!("Thrift string runs past the end") };
+        let Some(b) = self.data.get(self.pos..end) else { bail!("Thrift string runs past the end") };
+        self.pos = end;
         Ok(b.to_vec())
     }
 
@@ -101,16 +102,17 @@ impl<'a> Reader<'a> {
             3 => Value::Int(self.byte()? as i8 as i64),
             4..=6 => Value::Int(self.zigzag()?),
             7 => {
-                let Some(b) = self.data.get(self.pos..self.pos + 8) else { bail!("Thrift double ends early") };
-                self.pos += 8;
+                let Some(end) = self.pos.checked_add(8) else { bail!("Thrift double ends early") };
+                let Some(b) = self.data.get(self.pos..end) else { bail!("Thrift double ends early") };
+                self.pos = end;
                 Value::Double(f64::from_le_bytes(b.try_into().unwrap()))
             }
             8 => Value::Bytes(self.bytes()?),
             9 | 10 => {
                 let head = self.byte()?;
                 let elem = head & 0x0f;
-                let n = if head >> 4 == 15 { self.varint()? as usize } else { (head >> 4) as usize };
-                if n > self.data.len() {
+                let n = if head >> 4 == 15 { usize::try_from(self.varint()?).map_err(|_| crate::Error::new("Thrift list is longer than the data"))? } else { (head >> 4) as usize };
+                if n > self.data.len().saturating_sub(self.pos) {
                     bail!("Thrift list is longer than the data");
                 }
                 let mut items = Vec::with_capacity(n.min(4096));
@@ -122,8 +124,11 @@ impl<'a> Reader<'a> {
                 Value::List(items)
             }
             11 => {
-                let n = self.varint()? as usize;
-                let mut items = Vec::new();
+                let n = usize::try_from(self.varint()?).map_err(|_| crate::Error::new("Thrift map is longer than the data"))?;
+                if n > self.data.len().saturating_sub(self.pos) {
+                    bail!("Thrift map is longer than the data");
+                }
+                let mut items = Vec::with_capacity(n.min(4096));
                 if n > 0 {
                     let kinds = self.byte()?;
                     for _ in 0..n {

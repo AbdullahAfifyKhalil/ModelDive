@@ -142,9 +142,13 @@ pub fn build(views: &[ViewInfo]) -> Vec<Capability> {
     for v in views {
         for a in &v.actions {
             let kinds: Vec<&'static str> = if a.kinds.is_empty() { v.kinds.clone() } else { a.kinds.to_vec() };
-            let writes = a.params.iter().any(|p| p.name == "overwrite");
+            let full_name = format!("view.{}.{}", slug(v.name), a.name);
+            let writes_by_name = !a.read_only
+                && (["save", "export", "write", "quantize", "cast", "merge", "record", "ft_export"].iter().any(|w| a.name == *w || a.name.starts_with(&format!("{w}_")) || a.name.ends_with(&format!("_{w}")))
+                    || matches!(full_name.as_str(), "view.franken_model.build" | "view.edit.apply" | "view.convert.lora" | "view.convert.imatrix" | "view.design.clean" | "view.design.tokenizer"));
+            let writes = a.params.iter().any(|p| p.name == "overwrite" || (p.ty == spec::Ty::Path && matches!(p.name, "output" | "out" | "save_to"))) || writes_by_name;
             out.push(Capability {
-                name: format!("view.{}.{}", slug(v.name), a.name),
+                name: full_name,
                 version: VERSION,
                 title: a.label.to_string(),
                 description: format!("{} (View \"{}\": {}.)", a.description, v.name, v.hint.trim_end_matches('.')),

@@ -353,6 +353,9 @@ impl View for Hardware {
     fn applies(&self, _kind: ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn context(&self, ctx: &Ctx) -> String {
         let used = sys::memory_in_use().unwrap_or(0);
         let avail = sys::memory_available().unwrap_or(0);
@@ -477,7 +480,7 @@ impl View for Hardware {
 
         // The model.
         let Some(m) = ctx.model.as_mut() else {
-            ui.label(Rect::new(r.x, y, r.w, 24.0), &tr("Open a model to see what it needs."), 13.0, Font::Regular, t.muted);
+            super::empty(ui, Rect::new(r.x, y, r.w, (r.bottom() - y).max(120.0)), &tr("No model open"), &tr("Open a model to see what it needs."));
             return;
         };
         let engine = m.engine.as_mut().and_then(|j| j.ok().cloned());

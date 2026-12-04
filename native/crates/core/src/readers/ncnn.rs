@@ -427,13 +427,17 @@ fn lower_layer(cx: &mut Ctx, l: &Layer) -> std::result::Result<(), String> {
             let size = p.int(6, 0) as i64;
             let group = if l.kind.ends_with("DepthWise") { p.int(7, 1).max(1) as i64 } else { 1 };
             let int8 = p.int(8, 0);
-            if o < 1 || kw < 1 || kh < 1 || size < 1 || size % (o * kw * kh) != 0 || sw < 1 || sh < 1 {
+            let kvol = o.checked_mul(kw).and_then(|v| v.checked_mul(kh));
+            if o < 1 || kw < 1 || kh < 1 || size < 1 || sw < 1 || sh < 1 {
                 return Err("bad convolution parameters".into());
             }
+            let Some(kvol) = kvol.filter(|&v| v > 0 && size % v == 0) else {
+                return Err("bad convolution parameters".into());
+            };
             if p.int(19, 0) != 0 {
                 return Err("dynamic weights".into());
             }
-            let inner = size / (o * kw * kh);
+            let inner = size / kvol;
             let (wv, dt) = cx.auto(size, "weights", &l.name)?;
             let bv = if bias { cx.raw(o, "bias", &l.name)? } else { Vec::new() };
             let mut int8_info: Option<(Vec<f32>, f32, Option<f32>)> = None;

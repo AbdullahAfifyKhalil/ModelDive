@@ -41,26 +41,57 @@ extern "C" {
     fn objc_getClass(name: *const c_char) -> Id;
     fn sel_registerName(name: *const c_char) -> Sel;
     fn objc_msgSend();
+    #[cfg(target_arch = "x86_64")]
+    fn objc_msgSend_stret();
     fn objc_allocateClassPair(superclass: Id, name: *const c_char, extra: usize) -> Id;
     fn objc_registerClassPair(cls: Id);
     fn class_addMethod(cls: Id, sel: Sel, imp: *const c_void, types: *const c_char) -> bool;
+    fn objc_autoreleasePoolPush() -> *mut c_void;
+    fn objc_autoreleasePoolPop(pool: *mut c_void);
+}
+
+struct Pool(*mut c_void);
+impl Pool {
+    fn new() -> Self {
+        Self(unsafe { objc_autoreleasePoolPush() })
+    }
+}
+impl Drop for Pool {
+    fn drop(&mut self) {
+        unsafe { objc_autoreleasePoolPop(self.0) }
+    }
 }
 #[link(name = "AppKit", kind = "framework")]
 extern "C" {}
+#[link(name = "CoreFoundation", kind = "framework")]
+extern "C" {
+    fn CFRelease(v: *const c_void);
+}
 #[link(name = "CoreGraphics", kind = "framework")]
 extern "C" {
-    fn CGColorSpaceCreateDeviceRGB() -> *const c_void;
-    fn CGColorSpaceRelease(s: *const c_void);
-    fn CGBitmapContextCreate(data: *mut c_void, w: usize, h: usize, bits: usize, row: usize, space: *const c_void, info: u32) -> *const c_void;
-    fn CGBitmapContextCreateImage(ctx: *const c_void) -> *const c_void;
-    fn CGContextRelease(ctx: *const c_void);
-    fn CGImageRelease(img: *const c_void);
-    fn CGContextDrawImage(ctx: *const c_void, rect: NsRect, img: *const c_void);
-    fn CGContextSaveGState(ctx: *const c_void);
-    fn CGContextRestoreGState(ctx: *const c_void);
-    fn CGContextTranslateCTM(ctx: *const c_void, x: f64, y: f64);
-    fn CGContextScaleCTM(ctx: *const c_void, x: f64, y: f64);
-    fn CGContextSetInterpolationQuality(ctx: *const c_void, q: i32);
+    static kCGColorSpaceSRGB: Id;
+}
+#[link(name = "QuartzCore", kind = "framework")]
+extern "C" {
+    static kCAGravityTopLeft: Id;
+    static kCAGravityBottomLeft: Id;
+}
+#[link(name = "IOSurface", kind = "framework")]
+extern "C" {
+    fn IOSurfaceCreate(properties: Id) -> Id;
+    fn IOSurfaceLock(surface: Id, options: u32, seed: *mut u32) -> i32;
+    fn IOSurfaceUnlock(surface: Id, options: u32, seed: *mut u32) -> i32;
+    fn IOSurfaceIsInUse(surface: Id) -> bool;
+    fn IOSurfaceGetBaseAddress(surface: Id) -> *mut u8;
+    fn IOSurfaceGetBytesPerRow(surface: Id) -> usize;
+    fn IOSurfaceSetValue(surface: Id, key: Id, value: Id);
+    static kIOSurfaceWidth: Id;
+    static kIOSurfaceHeight: Id;
+    static kIOSurfaceBytesPerElement: Id;
+    static kIOSurfaceBytesPerRow: Id;
+    static kIOSurfaceAllocSize: Id;
+    static kIOSurfacePixelFormat: Id;
+    static kIOSurfaceColorSpace: Id;
 }
 
 fn sel(name: &str) -> Sel {
@@ -84,9 +115,30 @@ macro_rules! msg {
     }};
 }
 
+/// Send a message returning `NsRect` (uses `objc_msgSend_stret` on x86_64 where >16B structs use sret).
+macro_rules! msg_rect {
+    ($obj:expr, $sel:expr $(, $arg:expr => $t:ty)*) => {{
+        #[cfg(target_arch = "x86_64")]
+        {
+            let mut out = NsRect::default();
+            #[allow(clippy::missing_transmute_annotations)]
+            #[allow(unused_unsafe)]
+            let f: unsafe extern "C" fn(*mut NsRect, Id, Sel $(, $t)*) = unsafe { std::mem::transmute(objc_msgSend_stret as *const c_void) };
+            #[allow(unused_unsafe)]
+            unsafe { f(&mut out, $obj as Id, sel($sel) $(, $arg)*) };
+            out
+        }
+        #[cfg(not(target_arch = "x86_64"))]
+        {
+            msg!(NsRect; $obj, $sel $(, $arg => $t)*)
+        }
+    }};
+}
+
 fn ns_string(s: &str) -> Id {
     let alloc = msg!(Id; class("NSString"), "alloc");
-    msg!(Id; alloc, "initWithBytes:length:encoding:", s.as_ptr() as *const c_void => *const c_void, s.len() => usize, 4usize => usize)
+    let ns = msg!(Id; alloc, "initWithBytes:length:encoding:", s.as_ptr() as *const c_void => *const c_void, s.len() => usize, 4usize => usize);
+    msg!(Id; ns, "autorelease")
 }
 
 fn rust_string(ns: Id) -> String {
@@ -100,6 +152,155 @@ fn rust_string(ns: Id) -> String {
     unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned()
 }
 
+/// A small ping-pong pool of bucketed `IOSurface`s presented directly as `CALayer.contents`.
+/// Resizing within a 256 px bucket allocates nothing; WindowServer samples the surface directly
+/// on the GPU with zero `CGImage` / `CABackingStore` copies and zero stretching.
+struct SurfaceSlot {
+    surf: Id,
+    w: usize,
+    h: usize,
+}
+
+struct SurfacePool {
+    slots: Vec<SurfaceSlot>,
+    last: Id,
+}
+
+impl SurfacePool {
+    fn new() -> Self {
+        Self { slots: Vec::with_capacity(3), last: std::ptr::null_mut() }
+    }
+
+    fn bucket(n: usize) -> usize {
+        ((n.max(1) + 255) & !255).max(256)
+    }
+
+    fn make(w: usize, h: usize) -> Id {
+        let bw = Self::bucket(w);
+        let bh = Self::bucket(h);
+        // 64-byte row alignment matches Apple Silicon GPU tile/cache lines.
+        let stride = (bw * 4 + 63) & !63;
+        let alloc = stride * bh;
+        let num = |v: i64| msg!(Id; class("NSNumber"), "numberWithLongLong:", v => i64);
+        let d = msg!(Id; class("NSMutableDictionary"), "dictionary");
+        unsafe {
+            msg!((); d, "setObject:forKey:", num(bw as i64) => Id, kIOSurfaceWidth => Id);
+            msg!((); d, "setObject:forKey:", num(bh as i64) => Id, kIOSurfaceHeight => Id);
+            msg!((); d, "setObject:forKey:", num(4) => Id, kIOSurfaceBytesPerElement => Id);
+            msg!((); d, "setObject:forKey:", num(stride as i64) => Id, kIOSurfaceBytesPerRow => Id);
+            msg!((); d, "setObject:forKey:", num(alloc as i64) => Id, kIOSurfaceAllocSize => Id);
+            // 'BGRA' = 0x42475241, premultiplied 32-bit little-endian matching Canvas::px.
+            msg!((); d, "setObject:forKey:", num(0x4247_5241) => Id, kIOSurfacePixelFormat => Id);
+            let surf = IOSurfaceCreate(d);
+            if !surf.is_null() {
+                IOSurfaceSetValue(surf, kIOSurfaceColorSpace, kCGColorSpaceSRGB);
+            }
+            surf
+        }
+    }
+
+    fn acquire(&mut self, w: usize, h: usize) -> Id {
+        let fits = |s: &SurfaceSlot| s.w >= w && s.h >= h && s.w <= w + 768 && s.h <= h + 768;
+        if let Some(s) = self.slots.iter().find(|s| s.surf != self.last && fits(s) && unsafe { !IOSurfaceIsInUse(s.surf) }) {
+            return s.surf;
+        }
+        if self.slots.len() < 3 {
+            let surf = Self::make(w, h);
+            if !surf.is_null() {
+                self.slots.push(SurfaceSlot { surf, w: Self::bucket(w), h: Self::bucket(h) });
+                return surf;
+            }
+        }
+        // Replace an idle non-front slot (or any non-front slot if all are momentarily busy).
+        let idx = self
+            .slots
+            .iter()
+            .position(|s| s.surf != self.last && unsafe { !IOSurfaceIsInUse(s.surf) })
+            .or_else(|| self.slots.iter().position(|s| s.surf != self.last))
+            .unwrap_or(0);
+        let surf = Self::make(w, h);
+        if !surf.is_null() {
+            let entry = SurfaceSlot { surf, w: Self::bucket(w), h: Self::bucket(h) };
+            if let Some(slot) = self.slots.get_mut(idx) {
+                if !slot.surf.is_null() {
+                    unsafe { CFRelease(slot.surf) };
+                }
+                *slot = entry;
+            } else {
+                self.slots.push(entry);
+            }
+            return surf;
+        }
+        self.slots.get(idx).map_or(std::ptr::null_mut(), |s| s.surf)
+    }
+
+    /// Copy `px` (`w × h` premultiplied BGRA words) into a free `IOSurface` and attach it to
+    /// `layer` with implicit animations disabled and top-left 1:1 placement.
+    fn present(&mut self, layer: Id, px: &[u32], w: usize, h: usize, scale: f64, opaque: bool) {
+        if layer.is_null() || w == 0 || h == 0 || px.len() < w * h {
+            return;
+        }
+        let surf = self.acquire(w, h);
+        if surf.is_null() {
+            return;
+        }
+        unsafe {
+            IOSurfaceLock(surf, 0, std::ptr::null_mut());
+            let base = IOSurfaceGetBaseAddress(surf);
+            let dst_stride = IOSurfaceGetBytesPerRow(surf);
+            let src_stride = w * 4;
+            if !base.is_null() && dst_stride >= src_stride {
+                let src = px.as_ptr() as *const u8;
+                if dst_stride == src_stride {
+                    std::ptr::copy_nonoverlapping(src, base, src_stride * h);
+                } else {
+                    for y in 0..h {
+                        std::ptr::copy_nonoverlapping(src.add(y * src_stride), base.add(y * dst_stride), src_stride);
+                    }
+                }
+            }
+            IOSurfaceUnlock(surf, 0, std::ptr::null_mut());
+        }
+        let flipped = msg!(bool; layer, "contentsAreFlipped");
+        let gravity = unsafe { if flipped { kCAGravityBottomLeft } else { kCAGravityTopLeft } };
+        msg!((); class("CATransaction"), "begin");
+        msg!((); class("CATransaction"), "setDisableActions:", true => bool);
+        msg!((); layer, "setContentsScale:", scale => f64);
+        msg!((); layer, "setContentsGravity:", gravity => Id);
+        msg!((); layer, "setMasksToBounds:", true => bool);
+        msg!((); layer, "setNeedsDisplayOnBoundsChange:", true => bool);
+        msg!((); layer, "setOpaque:", opaque => bool);
+        if surf == self.last {
+            msg!((); layer, "setContents:", std::ptr::null_mut::<c_void>() => Id);
+        }
+        msg!((); layer, "setContents:", surf => Id);
+        msg!((); class("CATransaction"), "commit");
+        self.last = surf;
+    }
+
+    /// Release oversized surfaces after a large shrink finishes.
+    fn trim(&mut self, w: usize, h: usize) {
+        let last = self.last;
+        self.slots.retain(|s| {
+            let keep = s.surf == last || (s.w <= w + 768 && s.h <= h + 768);
+            if !keep && !s.surf.is_null() {
+                unsafe { CFRelease(s.surf) };
+            }
+            keep
+        });
+    }
+}
+
+impl Drop for SurfacePool {
+    fn drop(&mut self) {
+        for s in self.slots.drain(..) {
+            if !s.surf.is_null() {
+                unsafe { CFRelease(s.surf) };
+            }
+        }
+    }
+}
+
 struct Platform {
     app: Box<dyn App>,
     canvas: Canvas,
@@ -108,25 +309,39 @@ struct Platform {
     input: Input,
     window: Id,
     view: Id,
+    surfaces: SurfacePool,
     started: std::time::Instant,
     title: String,
+    last_bg: Option<[u8; 3]>,
+    last_cursor: Option<&'static str>,
+    last_presented: (usize, usize),
     dirty: bool,
     open_request: bool,
+    synthetic_cmd: bool,
 }
 
 thread_local! {
     static PLATFORM: RefCell<Option<Platform>> = const { RefCell::new(None) };
     static REQUESTS: RefCell<Vec<Request>> = const { RefCell::new(Vec::new()) };
+    /// Non-draggable subviews placed over interactive topbar controls (and any excess unified
+    /// toolbar band below our drawn topbar) so AppKit keeps a full native WindowServer drag
+    /// region across the empty titlebar while buttons remain directly clickable.
+    static CARVEOUTS: RefCell<(Id, Vec<Id>, Vec<crate::canvas::Rect>)> = const { RefCell::new((std::ptr::null_mut(), Vec::new(), Vec::new())) };
 }
 
 enum Request {
-    Open { folders: bool },
+    Open { files: bool, folders: bool },
     Save(String),
 }
 
 /// Ask for a file or folder; the chosen path arrives in `Input::dropped` on a later frame.
 pub fn request_open(folders: bool) {
-    REQUESTS.with(|r| r.borrow_mut().push(Request::Open { folders }));
+    REQUESTS.with(|r| r.borrow_mut().push(Request::Open { files: true, folders }));
+}
+
+/// Ask for a folder only; the chosen path arrives in `Input::dropped` on a later frame.
+pub fn request_open_dir() {
+    REQUESTS.with(|r| r.borrow_mut().push(Request::Open { files: false, folders: true }));
 }
 
 /// Ask where to save; the chosen path arrives prefixed with "save:" in `Input::dropped`.
@@ -135,7 +350,7 @@ pub fn request_save(name: &str) {
 }
 
 fn with<R>(f: impl FnOnce(&mut Platform) -> R) -> Option<R> {
-    PLATFORM.with(|p| p.borrow_mut().as_mut().map(f))
+    PLATFORM.with(|p| p.try_borrow_mut().ok().and_then(|mut p| p.as_mut().map(f)))
 }
 
 fn location(view: Id, event: Id) -> (f32, f32) {
@@ -155,13 +370,106 @@ fn redraw(view: Id) {
     msg!((); view, "setNeedsDisplay:", true => bool);
 }
 
+extern "C" fn titlebar_btn_mouse_down(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
+    let parent = msg!(Id; this, "superview");
+    if !parent.is_null() {
+        let win = msg!(Id; parent, "window");
+        if !win.is_null() {
+            msg!(bool; win, "makeFirstResponder:", parent => Id);
+        }
+        msg!((); parent, "mouseDown:", event => Id);
+    }
+}
+
+extern "C" fn titlebar_btn_mouse_up(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
+    let parent = msg!(Id; this, "superview");
+    if !parent.is_null() {
+        msg!((); parent, "mouseUp:", event => Id);
+    }
+}
+
+extern "C" fn titlebar_btn_mouse_dragged(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
+    let parent = msg!(Id; this, "superview");
+    if !parent.is_null() {
+        msg!((); parent, "mouseDragged:", event => Id);
+    }
+}
+
+extern "C" fn titlebar_btn_right_down(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
+    let parent = msg!(Id; this, "superview");
+    if !parent.is_null() {
+        msg!((); parent, "rightMouseDown:", event => Id);
+    }
+}
+
+extern "C" fn titlebar_btn_scroll(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
+    let parent = msg!(Id; this, "superview");
+    if !parent.is_null() {
+        msg!((); parent, "scrollWheel:", event => Id);
+    }
+}
+
+extern "C" fn titlebar_btn_magnify(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
+    let parent = msg!(Id; this, "superview");
+    if !parent.is_null() {
+        msg!((); parent, "magnifyWithEvent:", event => Id);
+    }
+}
+
+fn sync_titlebar_carveouts(view: Id, desired: Vec<crate::canvas::Rect>) {
+    CARVEOUTS.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.0.is_null() || c.2 == desired {
+            return;
+        }
+        let cls = c.0;
+        for (i, r) in desired.iter().enumerate() {
+            let frame = NsRect {
+                origin: Point { x: r.x as f64, y: r.y as f64 },
+                size: Size { w: r.w as f64, h: r.h as f64 },
+            };
+            if let Some(&sub) = c.1.get(i) {
+                msg!((); sub, "setFrame:", frame => NsRect);
+                msg!((); sub, "setHidden:", false => bool);
+            } else {
+                let sub = msg!(Id; msg!(Id; cls, "alloc"), "initWithFrame:", frame => NsRect);
+                msg!((); view, "addSubview:", sub => Id);
+                msg!((); sub, "release");
+                c.1.push(sub);
+            }
+        }
+        for &sub in c.1.iter().skip(desired.len()) {
+            msg!((); sub, "setHidden:", true => bool);
+        }
+        c.2 = desired;
+    });
+    // Ask NSThemeFrame to re-layout so AppKit immediately refreshes WindowServer's drag region.
+    let win = msg!(Id; view, "window");
+    if !win.is_null() {
+        let cv = msg!(Id; win, "contentView");
+        let tf = if cv.is_null() { std::ptr::null_mut() } else { msg!(Id; cv, "superview") };
+        if !tf.is_null() {
+            msg!((); tf, "setNeedsLayout:", true => bool);
+        }
+    }
+}
+
 extern "C" fn mouse_down(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
+    let pos = location(this, event);
+    let clicks = msg!(isize; event, "clickCount");
     with(|p| {
         p.input.event_time = msg!(f64; event, "timestamp");
-        p.input.mouse = location(this, event);
+        p.input.mouse = pos;
         p.input.down = true;
         p.input.pressed = true;
-        p.input.double = msg!(isize; event, "clickCount") >= 2;
+        p.input.double = clicks >= 2;
         modifiers(p, event);
         p.dirty = true;
     });
@@ -169,6 +477,7 @@ extern "C" fn mouse_down(this: Id, _: Sel, event: Id) {
 }
 
 extern "C" fn mouse_up(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
     with(|p| {
         p.input.mouse = location(this, event);
         p.input.down = false;
@@ -179,6 +488,7 @@ extern "C" fn mouse_up(this: Id, _: Sel, event: Id) {
 }
 
 extern "C" fn mouse_moved(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
     with(|p| {
         p.input.mouse = location(this, event);
         p.dirty = true;
@@ -187,6 +497,7 @@ extern "C" fn mouse_moved(this: Id, _: Sel, event: Id) {
 }
 
 extern "C" fn right_down(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
     with(|p| {
         p.input.mouse = location(this, event);
         p.input.right = true;
@@ -196,6 +507,7 @@ extern "C" fn right_down(this: Id, _: Sel, event: Id) {
 }
 
 extern "C" fn scroll_wheel(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
     with(|p| {
         let precise = msg!(bool; event, "hasPreciseScrollingDeltas");
         let k = if precise { 1.0 } else { 16.0 };
@@ -208,6 +520,7 @@ extern "C" fn scroll_wheel(this: Id, _: Sel, event: Id) {
 }
 
 extern "C" fn magnify(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
     with(|p| {
         p.input.zoom += msg!(f64; event, "magnification") as f32;
         p.input.mouse = location(this, event);
@@ -217,8 +530,13 @@ extern "C" fn magnify(this: Id, _: Sel, event: Id) {
 }
 
 extern "C" fn key_down(this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
     let code = msg!(u16; event, "keyCode");
     let chars = rust_string(msg!(Id; event, "characters"));
+    let raw_chars = rust_string(msg!(Id; event, "charactersIgnoringModifiers"));
+    let flags = msg!(usize; event, "modifierFlags");
+    let ctrl = flags & (1 << 18) != 0;
+    let func = flags & (1 << 23) != 0;
     with(|p| {
         modifiers(p, event);
         let key = match code {
@@ -240,10 +558,19 @@ extern "C" fn key_down(this: Id, _: Sel, event: Id) {
         match key {
             Some(k) => p.input.keys.push(k),
             None => {
-                if p.input.command && chars.eq_ignore_ascii_case("v") {
-                    p.input.paste = Some(paste());
+                if p.input.command {
+                    let cmd_str: String = raw_chars.chars().filter(|&c| !('\u{F700}'..='\u{F8FF}').contains(&c)).map(|c| c.to_ascii_lowercase()).collect();
+                    if cmd_str == "v" {
+                        p.input.paste = Some(paste());
+                    }
+                    p.input.text.push_str(&cmd_str);
+                } else if !ctrl && !func {
+                    for c in chars.chars() {
+                        if c >= ' ' && c != '\u{7f}' && !('\u{F700}'..='\u{F8FF}').contains(&c) {
+                            p.input.text.push(c);
+                        }
+                    }
                 }
-                p.input.text.push_str(&chars);
             }
         }
         p.dirty = true;
@@ -252,21 +579,126 @@ extern "C" fn key_down(this: Id, _: Sel, event: Id) {
 }
 
 extern "C" fn flags_changed(_this: Id, _: Sel, event: Id) {
+    let _pool = Pool::new();
     with(|p| modifiers(p, event));
 }
 
 /// Command-key presses arrive here first; take the ones the app handles so AppKit does not beep.
 extern "C" fn key_equivalent(this: Id, s: Sel, event: Id) -> bool {
-    let chars = rust_string(msg!(Id; event, "charactersIgnoringModifiers"));
-    if matches!(chars.as_str(), "q" | "w" | "m" | "h") {
+    let _pool = Pool::new();
+    let flags = msg!(usize; event, "modifierFlags");
+    if flags & (1 << 20) == 0 {
+        return false;
+    }
+    let ctrl = flags & (1 << 18) != 0;
+    let opt = flags & (1 << 19) != 0;
+    let chars = rust_string(msg!(Id; event, "charactersIgnoringModifiers")).to_ascii_lowercase();
+    if ctrl || opt || matches!(chars.as_str(), "q" | "w" | "m" | "h") {
         return false;
     }
     key_down(this, s, event);
     true
 }
 
+fn clear_transient_input(view: Id) {
+    with(|p| {
+        p.input.command = false;
+        p.input.shift = false;
+        p.input.option = false;
+        p.input.down = false;
+        p.last_cursor = None;
+        p.dirty = true;
+    });
+    redraw(view);
+}
+
+extern "C" fn window_did_resign_key(this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    clear_transient_input(this);
+}
+
+extern "C" fn app_did_resign_active(this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    clear_transient_input(this);
+}
+
+extern "C" fn view_did_change_backing_properties(this: Id, _: Sel) {
+    let _pool = Pool::new();
+    with(|p| {
+        p.last_presented = (0, 0);
+        p.dirty = true;
+    });
+    redraw(this);
+}
+
+fn send_cmd_char(view: Id, ch: char) {
+    let pasted = (ch == 'v').then(paste);
+    with(|p| {
+        if !p.input.command {
+            p.synthetic_cmd = true;
+        }
+        p.input.command = true;
+        p.input.text.push(ch);
+        if let Some(s) = pasted {
+            p.input.paste = Some(s);
+        }
+        p.dirty = true;
+    });
+    redraw(view);
+}
+
+extern "C" fn menu_open(this: Id, _: Sel, _sender: Id) {
+    let _pool = Pool::new();
+    send_cmd_char(this, 'o');
+}
+
+extern "C" fn menu_settings(this: Id, _: Sel, _sender: Id) {
+    let _pool = Pool::new();
+    send_cmd_char(this, ',');
+}
+
+extern "C" fn menu_cut(this: Id, _: Sel, _sender: Id) {
+    let _pool = Pool::new();
+    send_cmd_char(this, 'x');
+}
+
+extern "C" fn menu_copy(this: Id, _: Sel, _sender: Id) {
+    let _pool = Pool::new();
+    send_cmd_char(this, 'c');
+}
+
+extern "C" fn menu_paste(this: Id, _: Sel, _sender: Id) {
+    let _pool = Pool::new();
+    send_cmd_char(this, 'v');
+}
+
+extern "C" fn menu_select_all(this: Id, _: Sel, _sender: Id) {
+    let _pool = Pool::new();
+    send_cmd_char(this, 'a');
+}
+
+extern "C" fn window_did_change_full_screen(this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    let bounds = msg_rect!(this, "bounds");
+    let window = msg!(Id; this, "window");
+    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
+    let (w, h) = ((bounds.size.w * scale).round() as usize, (bounds.size.h * scale).round() as usize);
+    with(|p| {
+        p.surfaces.trim(w, h);
+        p.last_presented = (0, 0);
+        p.last_cursor = None;
+        p.dirty = true;
+    });
+    ax_after_frame(this);
+    redraw(this);
+}
+
 extern "C" fn yes(_: Id, _: Sel) -> bool {
     true
+}
+
+extern "C" fn no(_: Id, _: Sel) -> bool {
+    false
 }
 
 extern "C" fn yes1(_: Id, _: Sel, _: Id) -> bool {
@@ -293,27 +725,79 @@ fn dark_mode() -> bool {
     rust_string(msg!(Id; appearance, "name")).contains("Dark")
 }
 
-extern "C" fn draw_rect(this: Id, _: Sel, _dirty: NsRect) {
+extern "C" fn update_layer(this: Id, _: Sel) {
+    let _pool = Pool::new();
+    render_frame(this, true);
+}
+
+extern "C" fn window_did_resize(this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    let bounds = msg_rect!(this, "bounds");
+    let window = msg!(Id; this, "window");
+    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
+    let size = ((bounds.size.w * scale).round() as usize, (bounds.size.h * scale).round() as usize);
+    let stale = with(|p| p.last_presented != size).unwrap_or(false);
+    if stale {
+        redraw(this);
+        msg!((); this, "displayIfNeeded");
+    }
+}
+
+extern "C" fn did_end_live_resize(this: Id, _: Sel) {
+    let _pool = Pool::new();
+    let bounds = msg_rect!(this, "bounds");
+    let window = msg!(Id; this, "window");
+    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
+    let (w, h) = ((bounds.size.w * scale).round() as usize, (bounds.size.h * scale).round() as usize);
+    with(|p| {
+        p.surfaces.trim(w, h);
+        p.last_cursor = None;
+        p.dirty = true;
+    });
+    ax_after_frame(this);
+    redraw(this);
+}
+
+fn render_frame(this: Id, displaying: bool) {
     crate::drawn_frame();
     debug_hooks(this);
     // In AppKit's display pass (the frame reaches the screen) a view may composite GPU content
     // straight into the window (`surface::layer`); frames drawn by the verification hooks only
     // fill the canvas.
-    let displaying = !msg!(Id; class("NSGraphicsContext"), "currentContext").is_null();
     surface::begin_frame(displaying);
-    let bounds = msg!(NsRect; this, "bounds");
+    let bounds = msg_rect!(this, "bounds");
     let window = msg!(Id; this, "window");
     let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
     let (w, h) = ((bounds.size.w * scale).round() as usize, (bounds.size.h * scale).round() as usize);
     if w == 0 || h == 0 {
         return;
     }
+    let fullscreen = !window.is_null() && (msg!(usize; window, "styleMask") & (1 << 14)) != 0;
+    let live_resize = msg!(bool; this, "inLiveResize");
+    let titlebar_h = if !window.is_null() && !fullscreen {
+        let wf = msg_rect!(window, "frame");
+        let clr = msg_rect!(window, "contentLayoutRect");
+        (wf.size.h - clr.size.h).max(0.0) as f32
+    } else {
+        0.0
+    };
+    let layer = if displaying { msg!(Id; this, "layer") } else { std::ptr::null_mut() };
     let dark = dark_mode();
-    let done = with(|p| {
+    let effects = with(|p| {
         let dark = p.app.appearance().unwrap_or(dark);
         p.canvas.resize(w, h, scale as f32);
         p.input.time = p.started.elapsed().as_secs_f64();
         let theme = Theme::for_frame(dark);
+        // Match the native NSWindow backing color to the page so ultra-fast drags never flash.
+        let bg = [(theme.page.r * 255.0).round() as u8, (theme.page.g * 255.0).round() as u8, (theme.page.b * 255.0).round() as u8];
+        let set_bg = if p.last_bg != Some(bg) && !p.window.is_null() {
+            p.last_bg = Some(bg);
+            Some((p.window, theme.page.r as f64, theme.page.g as f64, theme.page.b as f64))
+        } else {
+            None
+        };
+        p.state.fullscreen = fullscreen;
+        p.state.titlebar = None;
         p.state.cursor = None;
         p.state.animating = false;
         p.text.next_frame();
@@ -321,79 +805,131 @@ extern "C" fn draw_rect(this: Id, _: Sel, _dirty: NsRect) {
         let began = std::time::Instant::now();
         {
             let mut ui = Ui { canvas: &mut p.canvas, text: &mut p.text, input: &input, theme: &theme, state: &mut p.state, blocked: None };
-            ui.blocked = ui.state.popup.as_ref().map(|p| p.rect);
+            ui.blocked = ui.state.popup.as_ref().map(|_| crate::canvas::Rect::new(-1e6, -1e6, 2e6, 2e6));
             p.app.frame(&mut ui);
             ui.finish();
         }
         p.state.frame_ms = began.elapsed().as_secs_f32() * 1000.0;
         surface::end_frame(displaying);
         // Keep what lasts: pointer position and button state.
-        p.input = Input { mouse: input.mouse, down: input.down, command: input.command, shift: input.shift, option: input.option, ..Default::default() };
-        if let Some(s) = p.state.clipboard_out.take() {
+        let keep_cmd = if p.synthetic_cmd {
+            p.synthetic_cmd = false;
+            false
+        } else {
+            input.command
+        };
+        p.input = Input { mouse: input.mouse, down: input.down, command: keep_cmd, shift: input.shift, option: input.option, ..Default::default() };
+        let clip_out = p.state.clipboard_out.take();
+        let title = p.app.title();
+        let set_title = if title != p.title {
+            p.title = title.clone();
+            Some((p.window, title))
+        } else {
+            None
+        };
+        // Never stomp macOS's window-edge, corner resize, or traffic-light cursor.
+        let (mx, my) = p.input.mouse;
+        let over_traffic_lights = !fullscreen && my < 52.0 && mx < 92.0;
+        let in_interior = !over_traffic_lights && mx >= 12.0 && mx <= bounds.size.w as f32 - 12.0 && my >= 12.0 && my <= bounds.size.h as f32 - 12.0;
+        let set_cursor = if !live_resize && in_interior {
+            let cursor = match p.state.cursor.unwrap_or(Cursor::Arrow) {
+                Cursor::Arrow => "arrowCursor",
+                Cursor::Hand => "pointingHandCursor",
+                Cursor::Text => "IBeamCursor",
+                Cursor::ResizeH => "resizeLeftRightCursor",
+                Cursor::Grab => "openHandCursor",
+            };
+            if p.last_cursor != Some(cursor) {
+                p.last_cursor = Some(cursor);
+                Some(cursor)
+            } else {
+                None
+            }
+        } else {
+            p.last_cursor = None;
+            None
+        };
+        let carveouts = if !live_resize && !window.is_null() {
+            let mut rects = Vec::new();
+            let bw = bounds.size.w as f32;
+            if !fullscreen && titlebar_h > 1.0 {
+                let band = crate::canvas::Rect::new(0.0, 0.0, bw, titlebar_h);
+                if p.state.popup.is_none() {
+                    if let Some((tb_bounds, exclude)) = &p.state.titlebar {
+                        for r in exclude {
+                            let clipped = r.intersect(&band);
+                            if clipped.w > 0.5 && clipped.h > 0.5 {
+                                rects.push(clipped);
+                            }
+                        }
+                        if titlebar_h > tb_bounds.bottom() + 0.5 {
+                            rects.push(crate::canvas::Rect::new(0.0, tb_bounds.bottom(), bw, titlebar_h - tb_bounds.bottom()));
+                        }
+                    } else {
+                        rects.push(band);
+                    }
+                } else {
+                    rects.push(band);
+                }
+            }
+            Some(rects)
+        } else {
+            None
+        };
+        p.dirty = p.state.animating || p.app.busy() || crate::probing();
+        if displaying {
+            p.surfaces.present(layer, &p.canvas.px, p.canvas.w, p.canvas.h, scale, !surface::is_shown());
+            p.last_presented = (p.canvas.w, p.canvas.h);
+        }
+        (set_bg, clip_out, set_title, set_cursor, carveouts)
+    });
+    if let Some((set_bg, clip_out, set_title, set_cursor, carveouts)) = effects {
+        if let Some((win, r, g, b)) = set_bg {
+            let col = msg!(Id; class("NSColor"), "colorWithSRGBRed:green:blue:alpha:", r => f64, g => f64, b => f64, 1.0f64 => f64);
+            msg!((); win, "setBackgroundColor:", col => Id);
+        }
+        if let Some(s) = clip_out {
             copy(&s);
         }
-        let title = p.app.title();
-        if title != p.title {
-            msg!((); p.window, "setTitle:", ns_string(&title) => Id);
-            p.title = title;
+        if let Some((win, title)) = set_title {
+            if !win.is_null() {
+                msg!((); win, "setTitle:", ns_string(&title) => Id);
+            }
         }
-        let cursor = match p.state.cursor.unwrap_or(Cursor::Arrow) {
-            Cursor::Arrow => "arrowCursor",
-            Cursor::Hand => "pointingHandCursor",
-            Cursor::Text => "IBeamCursor",
-            Cursor::ResizeH => "resizeLeftRightCursor",
-            Cursor::Grab => "openHandCursor",
-        };
-        msg!((); msg!(Id; class("NSCursor"), cursor), "set");
-        p.dirty = p.state.animating || p.app.busy() || crate::probing();
-        (p.canvas.px.as_mut_ptr(), p.canvas.w, p.canvas.h)
-    });
-    ax_after_frame(this);
-    let Some((px, pw, ph)) = done else { return };
-    unsafe {
-        let ns_ctx = msg!(Id; class("NSGraphicsContext"), "currentContext");
-        if ns_ctx.is_null() {
-            // Drawn outside AppKit's display pass (verification hooks): the canvas is enough.
-            return;
+        if let Some(cursor) = set_cursor {
+            msg!((); msg!(Id; class("NSCursor"), cursor), "set");
         }
-        let ctx = msg!(*const c_void; ns_ctx, "CGContext");
-        let space = CGColorSpaceCreateDeviceRGB();
-        // Premultiplied alpha first, 32-bit little-endian: BGRA bytes, our 0xAARRGGBB words.
-        let bmp = CGBitmapContextCreate(px as *mut c_void, pw, ph, 8, pw * 4, space, 2 | (2 << 12));
-        let img = CGBitmapContextCreateImage(bmp);
-        CGContextSaveGState(ctx);
-        // The view is flipped (y down); images draw y up, so flip back for the blit.
-        CGContextTranslateCTM(ctx, 0.0, bounds.size.h);
-        CGContextScaleCTM(ctx, 1.0, -1.0);
-        CGContextSetInterpolationQuality(ctx, 1);
-        CGContextDrawImage(ctx, NsRect { origin: Point::default(), size: bounds.size }, img);
-        CGContextRestoreGState(ctx);
-        CGImageRelease(img);
-        CGContextRelease(bmp);
-        CGColorSpaceRelease(space);
+        if let Some(rects) = carveouts {
+            sync_titlebar_carveouts(this, rects);
+        }
     }
-    if crate::shown_frame() {
+    if !live_resize {
+        ax_after_frame(this);
+    }
+    if displaying && crate::shown_frame() {
         let ns_app = msg!(Id; class("NSApplication"), "sharedApplication");
         msg!((); ns_app, "terminate:", std::ptr::null_mut::<c_void>() => Id);
     }
 }
 
 extern "C" fn tick(this: Id, _: Sel, _timer: Id) {
+    let _pool = Pool::new();
     let requests: Vec<Request> = REQUESTS.with(|r| r.borrow_mut().drain(..).collect());
     for req in requests {
         let picked = match req {
             // Real-window tests: answer the panel with a fixed path (the click, the request and
             // the delivery through `Input::dropped` still take the real route).
-            Request::Open { .. } if std::env::var_os("MODELDIVE_OPEN_ANSWER").is_some() => std::env::var("MODELDIVE_OPEN_ANSWER").ok(),
-            Request::Open { folders } => {
+            Request::Open { .. } if std::env::var_os("MODELDIVE_OPEN_ANSWER").is_some() => std::env::var("MODELDIVE_OPEN_ANSWER").ok().filter(|s| !s.is_empty()),
+            Request::Open { files, folders } => {
                 let panel = msg!(Id; class("NSOpenPanel"), "openPanel");
-                msg!((); panel, "setCanChooseFiles:", true => bool);
+                msg!((); panel, "setCanChooseFiles:", files => bool);
                 msg!((); panel, "setCanChooseDirectories:", folders => bool);
                 msg!((); panel, "setAllowsMultipleSelection:", false => bool);
                 if msg!(isize; panel, "runModal") == 1 {
                     let urls = msg!(Id; panel, "URLs");
                     let url = msg!(Id; urls, "firstObject");
-                    Some(rust_string(msg!(Id; url, "path")))
+                    let path = rust_string(msg!(Id; url, "path"));
+                    (!path.is_empty()).then_some(path)
                 } else {
                     None
                 }
@@ -403,7 +939,8 @@ extern "C" fn tick(this: Id, _: Sel, _timer: Id) {
                 msg!((); panel, "setNameFieldStringValue:", ns_string(&name) => Id);
                 if msg!(isize; panel, "runModal") == 1 {
                     let url = msg!(Id; panel, "URL");
-                    Some(format!("save:{}", rust_string(msg!(Id; url, "path"))))
+                    let path = rust_string(msg!(Id; url, "path"));
+                    (!path.is_empty()).then(|| format!("save:{path}"))
                 } else {
                     None
                 }
@@ -412,6 +949,11 @@ extern "C" fn tick(this: Id, _: Sel, _timer: Id) {
         if let Some(path) = picked {
             with(|p| {
                 p.input.dropped.push(path);
+                p.dirty = true;
+            });
+        } else {
+            with(|p| {
+                p.input.dialog_cancelled = true;
                 p.dirty = true;
             });
         }
@@ -497,11 +1039,11 @@ fn hooks(view: Id) {
         if n % 30 == 1 {
             let window = msg!(Id; view, "window");
             let num = msg!(isize; window, "windowNumber");
-            let bounds = msg!(NsRect; view, "bounds");
-            let in_window = msg!(NsRect; view, "convertRect:toView:", bounds => NsRect, std::ptr::null_mut::<c_void>() => Id);
-            let on_screen = msg!(NsRect; window, "convertRectToScreen:", in_window => NsRect);
+            let bounds = msg_rect!(view, "bounds");
+            let in_window = msg_rect!(view, "convertRect:toView:", bounds => NsRect, std::ptr::null_mut::<c_void>() => Id);
+            let on_screen = msg_rect!(window, "convertRectToScreen:", in_window => NsRect);
             let screens = msg!(Id; class("NSScreen"), "screens");
-            let primary = msg!(NsRect; msg!(Id; screens, "firstObject"), "frame");
+            let primary = msg_rect!(msg!(Id; screens, "firstObject"), "frame");
             let top = primary.size.h - (on_screen.origin.y + on_screen.size.h);
             let _ = std::fs::write(&path, format!("{num} {} {} {} {}\n", on_screen.origin.x, top, on_screen.size.w, on_screen.size.h));
         }
@@ -521,16 +1063,26 @@ fn hooks(view: Id) {
         // Between steps: keep frames coming while the app has something to show (a run in
         // progress, an animation), even when macOS is not drawing the window.
         if with(|p| p.dirty || p.app.busy()).unwrap_or(false) {
-            draw_rect(view, std::ptr::null(), msg!(NsRect; view, "bounds"));
+            render_frame(view, false);
         }
         return;
     };
     let _ = std::fs::remove_file(&path);
-    let height = msg!(NsRect; view, "bounds").size.h;
+    let height = msg_rect!(view, "bounds").size.h;
     for line in script.lines() {
         // macOS skips drawing a window it does not show (behind Stage Manager, another space),
         // so each step draws a frame itself, as the display pass would for a visible window.
-        let frame_now = || draw_rect(view, std::ptr::null(), msg!(NsRect; view, "bounds"));
+        let frame_now = || render_frame(view, false);
+        if let Some(rest) = line.strip_prefix("resize ") {
+            let v: Vec<f64> = rest.split(',').filter_map(|a| a.trim().parse().ok()).collect();
+            if v.len() >= 2 {
+                let window = msg!(Id; view, "window");
+                let mut f = msg_rect!(window, "frame");
+                f.size = Size { w: v[0], h: v[1] };
+                msg!((); window, "setFrame:display:", f => NsRect, true => bool);
+            }
+            continue;
+        }
         if let Some(out) = line.strip_prefix("a11y ") {
             frame_now();
             ax_hook_dump(view, out.trim());
@@ -654,6 +1206,7 @@ fn hooks(view: Id) {
 /// Files opened from Finder (Open With, double-click on an associated type, dropped on the Dock
 /// icon) arrive as the app delegate's `application:openURLs:`; they take the drop route.
 extern "C" fn open_urls(_: Id, _: Sel, _app: Id, urls: Id) {
+    let _pool = Pool::new();
     if urls.is_null() {
         return;
     }
@@ -670,6 +1223,7 @@ extern "C" fn dragging_entered(_: Id, _: Sel, _info: Id) -> usize {
 }
 
 extern "C" fn perform_drag(this: Id, _: Sel, info: Id) -> bool {
+    let _pool = Pool::new();
     let board = msg!(Id; info, "draggingPasteboard");
     let classes = msg!(Id; class("NSArray"), "arrayWithObject:", class("NSURL") => Id);
     let urls = msg!(Id; board, "readObjectsForClasses:options:", classes => Id, std::ptr::null_mut::<c_void>() => Id);
@@ -691,126 +1245,227 @@ fn add(cls: Id, name: &str, imp: *const c_void, types: &str) {
     unsafe { class_addMethod(cls, sel(name), imp, t.as_ptr()) };
 }
 
-fn menu_item(menu: Id, title: &str, action: &str, key: &str) {
+fn menu_item(menu: Id, title: &str, action: &str, key: &str) -> Id {
     let item = msg!(Id; class("NSMenuItem"), "alloc");
     let item = msg!(Id; item, "initWithTitle:action:keyEquivalent:", ns_string(title) => Id, sel(action) => Sel, ns_string(key) => Id);
     msg!((); menu, "addItem:", item => Id);
+    msg!(Id; item, "autorelease")
+}
+
+fn menu_sep(menu: Id) {
+    let sep = msg!(Id; class("NSMenuItem"), "separatorItem");
+    msg!((); menu, "addItem:", sep => Id);
 }
 
 /// Open the window and run until it is closed.
 pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
     let ns_app = msg!(Id; class("NSApplication"), "sharedApplication");
-    msg!(bool; ns_app, "setActivationPolicy:", 0isize => isize);
-    if let Some(png) = app.icon() {
-        let data = msg!(Id; class("NSData"), "dataWithBytes:length:", png.as_ptr() as *const c_void => *const c_void, png.len() => usize);
-        let image = msg!(Id; msg!(Id; class("NSImage"), "alloc"), "initWithData:", data => Id);
-        if !image.is_null() {
-            msg!((); ns_app, "setApplicationIconImage:", image => Id);
+    {
+        let _setup_pool = Pool::new();
+        msg!(bool; ns_app, "setActivationPolicy:", 0isize => isize);
+        if let Some(png) = app.icon() {
+            let data = msg!(Id; class("NSData"), "dataWithBytes:length:", png.as_ptr() as *const c_void => *const c_void, png.len() => usize);
+            let image = msg!(Id; msg!(Id; class("NSImage"), "alloc"), "initWithData:", data => Id);
+            if !image.is_null() {
+                msg!((); ns_app, "setApplicationIconImage:", image => Id);
+                msg!((); image, "release");
+            }
         }
+
+        // Standard native macOS menu bar: App, File, Edit, Window.
+        let bar = msg!(Id; msg!(Id; msg!(Id; class("NSMenu"), "alloc"), "init"), "autorelease");
+        let add_submenu = |bar: Id, name: &str| -> Id {
+            let item = msg!(Id; msg!(Id; msg!(Id; class("NSMenuItem"), "alloc"), "init"), "autorelease");
+            msg!((); bar, "addItem:", item => Id);
+            let menu = msg!(Id; msg!(Id; msg!(Id; class("NSMenu"), "alloc"), "initWithTitle:", ns_string(name) => Id), "autorelease");
+            msg!((); item, "setSubmenu:", menu => Id);
+            menu
+        };
+        let app_menu = add_submenu(bar, title);
+        menu_item(app_menu, "Settings…", "menuSettings:", ",");
+        menu_sep(app_menu);
+        menu_item(app_menu, &format!("Hide {title}"), "hide:", "h");
+        let hide_others = menu_item(app_menu, "Hide Others", "hideOtherApplications:", "h");
+        msg!((); hide_others, "setKeyEquivalentModifierMask:", (1usize << 19) | (1usize << 20) => usize);
+        menu_item(app_menu, "Show All", "unhideAllApplications:", "");
+        menu_sep(app_menu);
+        menu_item(app_menu, &format!("Quit {title}"), "terminate:", "q");
+
+        let file_menu = add_submenu(bar, "File");
+        menu_item(file_menu, "Open…", "menuOpen:", "o");
+
+        let edit_menu = add_submenu(bar, "Edit");
+        menu_item(edit_menu, "Cut", "menuCut:", "x");
+        menu_item(edit_menu, "Copy", "menuCopy:", "c");
+        menu_item(edit_menu, "Paste", "menuPaste:", "v");
+        menu_sep(edit_menu);
+        menu_item(edit_menu, "Select All", "menuSelectAll:", "a");
+
+        let view_menu = add_submenu(bar, "View");
+        let fs = menu_item(view_menu, "Enter Full Screen", "toggleFullScreen:", "f");
+        msg!((); fs, "setKeyEquivalentModifierMask:", (1usize << 18) | (1usize << 20) => usize);
+
+        let win_menu = add_submenu(bar, "Window");
+        menu_item(win_menu, "Minimize", "performMiniaturize:", "m");
+        menu_item(win_menu, "Zoom", "performZoom:", "");
+        menu_sep(win_menu);
+        menu_item(win_menu, "Bring All to Front", "arrangeInFront:", "");
+        menu_sep(win_menu);
+        menu_item(win_menu, "Close", "performClose:", "w");
+        msg!((); ns_app, "setMainMenu:", bar => Id);
+        msg!((); ns_app, "setWindowsMenu:", win_menu => Id);
+
+        // Non-draggable subview class placed over interactive buttons inside the unified titlebar
+        // so WindowServer keeps a native drag region across the empty bar (enabling macOS edge-drag
+        // Fill/Tile and native double-click Fill) while clicks on buttons forward cleanly to us.
+        let btn_name = CString::new("ModelDiveTitlebarButton").unwrap();
+        let btn_cls = unsafe { objc_allocateClassPair(class("NSView"), btn_name.as_ptr(), 0) };
+        add(btn_cls, "mouseDownCanMoveWindow", no as *const c_void, "B@:");
+        add(btn_cls, "acceptsFirstResponder", yes as *const c_void, "B@:");
+        add(btn_cls, "becomeFirstResponder", no as *const c_void, "B@:");
+        add(btn_cls, "acceptsFirstMouse:", yes1 as *const c_void, "B@:@");
+        add(btn_cls, "isAccessibilityElement", no as *const c_void, "B@:");
+        add(btn_cls, "mouseDown:", titlebar_btn_mouse_down as *const c_void, "v@:@");
+        add(btn_cls, "mouseUp:", titlebar_btn_mouse_up as *const c_void, "v@:@");
+        add(btn_cls, "mouseDragged:", titlebar_btn_mouse_dragged as *const c_void, "v@:@");
+        add(btn_cls, "rightMouseDown:", titlebar_btn_right_down as *const c_void, "v@:@");
+        add(btn_cls, "scrollWheel:", titlebar_btn_scroll as *const c_void, "v@:@");
+        add(btn_cls, "magnifyWithEvent:", titlebar_btn_magnify as *const c_void, "v@:@");
+        unsafe { objc_registerClassPair(btn_cls) };
+        CARVEOUTS.with(|c| c.borrow_mut().0 = btn_cls);
+
+        // Our view class: layer-updating (IOSurface directly on CALayer.contents) for tear-free,
+        // zero-copy live resize without AppKit CABackingStore reallocations or stretching.
+        let name = CString::new("ModelDiveView").unwrap();
+        let cls = unsafe { objc_allocateClassPair(class("NSView"), name.as_ptr(), 0) };
+        add(cls, "wantsUpdateLayer", yes as *const c_void, "B@:");
+        add(cls, "updateLayer", update_layer as *const c_void, "v@:");
+        add(cls, "viewDidEndLiveResize", did_end_live_resize as *const c_void, "v@:");
+        add(cls, "viewDidChangeBackingProperties", view_did_change_backing_properties as *const c_void, "v@:");
+        add(cls, "windowDidResize:", window_did_resize as *const c_void, "v@:@");
+        add(cls, "windowDidEnterFullScreen:", window_did_change_full_screen as *const c_void, "v@:@");
+        add(cls, "windowDidExitFullScreen:", window_did_change_full_screen as *const c_void, "v@:@");
+        add(cls, "windowDidResignKey:", window_did_resign_key as *const c_void, "v@:@");
+        add(cls, "applicationDidResignActive:", app_did_resign_active as *const c_void, "v@:@");
+        add(cls, "isFlipped", yes as *const c_void, "B@:");
+        add(cls, "mouseDownCanMoveWindow", yes as *const c_void, "B@:");
+        add(cls, "acceptsFirstResponder", yes as *const c_void, "B@:");
+        add(cls, "acceptsFirstMouse:", yes1 as *const c_void, "B@:@");
+        add(cls, "mouseDown:", mouse_down as *const c_void, "v@:@");
+        add(cls, "mouseUp:", mouse_up as *const c_void, "v@:@");
+        add(cls, "mouseDragged:", mouse_moved as *const c_void, "v@:@");
+        add(cls, "mouseMoved:", mouse_moved as *const c_void, "v@:@");
+        add(cls, "rightMouseDown:", right_down as *const c_void, "v@:@");
+        add(cls, "scrollWheel:", scroll_wheel as *const c_void, "v@:@");
+        add(cls, "magnifyWithEvent:", magnify as *const c_void, "v@:@");
+        add(cls, "keyDown:", key_down as *const c_void, "v@:@");
+        add(cls, "flagsChanged:", flags_changed as *const c_void, "v@:@");
+        add(cls, "performKeyEquivalent:", key_equivalent as *const c_void, "B@:@");
+        add(cls, "menuOpen:", menu_open as *const c_void, "v@:@");
+        add(cls, "menuSettings:", menu_settings as *const c_void, "v@:@");
+        add(cls, "menuCut:", menu_cut as *const c_void, "v@:@");
+        add(cls, "menuCopy:", menu_copy as *const c_void, "v@:@");
+        add(cls, "menuPaste:", menu_paste as *const c_void, "v@:@");
+        add(cls, "menuSelectAll:", menu_select_all as *const c_void, "v@:@");
+        add(cls, "tick:", tick as *const c_void, "v@:@");
+        add(cls, "applicationShouldTerminateAfterLastWindowClosed:", yes1 as *const c_void, "B@:@");
+        add(cls, "draggingEntered:", dragging_entered as *const c_void, "Q@:@");
+        add(cls, "application:openURLs:", open_urls as *const c_void, "v@:@@");
+        add(cls, "performDragOperation:", perform_drag as *const c_void, "B@:@");
+        add_ax_methods(cls);
+        unsafe { objc_registerClassPair(cls) };
+
+        let frame = NsRect { origin: Point { x: 0.0, y: 0.0 }, size: Size { w: width, h: height } };
+        let window = msg!(Id; class("NSWindow"), "alloc");
+        // Titled, closable, miniaturisable, resizable, full-size content.
+        let style = 1usize | 2 | 4 | 8 | (1 << 15);
+        let window = msg!(Id; window, "initWithContentRect:styleMask:backing:defer:", frame => NsRect, style => usize, 2usize => usize, false => bool);
+        // FullScreenPrimary (1 << 7) | FullScreenAllowsTiling (1 << 11) | Primary (1 << 16) so
+        // Full Screen, Split View, Stage Manager, and macOS Fill/Tile menus treat this window as primary.
+        msg!((); window, "setCollectionBehavior:", (1usize << 7) | (1usize << 11) | (1usize << 16) => usize);
+        msg!((); window, "setTitle:", ns_string(title) => Id);
+        msg!((); window, "setTitlebarAppearsTransparent:", true => bool);
+        // The content view draws its own top bar; keep the system title out of it (1 = hidden).
+        msg!((); window, "setTitleVisibility:", 1isize => isize);
+        msg!((); window, "setMovableByWindowBackground:", false => bool);
+        // Attach a unified NSToolbar so traffic lights centre vertically in our 52pt top bar and
+        // WindowServer builds a full native titlebar drag region (enabling edge-drag Fill & Tile).
+        let toolbar = msg!(Id; msg!(Id; class("NSToolbar"), "alloc"), "initWithIdentifier:", ns_string("ModelDiveToolbar") => Id);
+        let toolbar = msg!(Id; toolbar, "autorelease");
+        msg!((); window, "setToolbar:", toolbar => Id);
+        if msg!(bool; window, "respondsToSelector:", sel("setToolbarStyle:") => Sel) {
+            msg!((); window, "setToolbarStyle:", 3isize => isize); // NSWindowToolbarStyleUnified
+        }
+        if msg!(bool; window, "respondsToSelector:", sel("setTitlebarSeparatorStyle:") => Sel) {
+            msg!((); window, "setTitlebarSeparatorStyle:", 1isize => isize); // NSTitlebarSeparatorStyleNone
+        }
+        msg!((); window, "setMinSize:", Size { w: 680.0, h: 500.0 } => Size);
+        msg!((); window, "center");
+        msg!((); window, "setAcceptsMouseMovedEvents:", true => bool);
+        let view = msg!(Id; msg!(Id; cls, "alloc"), "initWithFrame:", frame => NsRect);
+        // The content view is a plain layer-backed container: our view fills it, and a CAMetalLayer
+        // view sits below ours for GPU content composited straight into the window (`surface`).
+        let container = msg!(Id; msg!(Id; class("NSView"), "alloc"), "initWithFrame:", frame => NsRect);
+        msg!((); container, "setWantsLayer:", true => bool);
+        msg!((); container, "setLayerContentsRedrawPolicy:", 0isize => isize); // Never
+        msg!((); view, "setWantsLayer:", true => bool);
+        msg!((); view, "setLayerContentsRedrawPolicy:", 2isize => isize); // DuringViewResize
+        msg!((); view, "setLayerContentsPlacement:", 11isize => isize); // TopLeft (no stretching)
+        msg!((); view, "setAutoresizingMask:", 18usize => usize); // width | height sizable
+        msg!((); container, "addSubview:", view => Id);
+        msg!((); window, "setContentView:", container => Id);
+        msg!((); window, "setDelegate:", view => Id);
+        let view_layer = msg!(Id; view, "layer");
+        if !view_layer.is_null() {
+            msg!((); view_layer, "setNeedsDisplayOnBoundsChange:", true => bool);
+            msg!((); view_layer, "setMasksToBounds:", true => bool);
+        }
+        surface::install(container, view);
+        msg!((); window, "makeFirstResponder:", view => Id);
+        let types = msg!(Id; class("NSArray"), "arrayWithObject:", ns_string("public.file-url") => Id);
+        msg!((); view, "registerForDraggedTypes:", types => Id);
+        msg!((); ns_app, "setDelegate:", view => Id);
+
+        PLATFORM.with(|p| {
+            *p.borrow_mut() = Some(Platform {
+                app,
+                canvas: Canvas::new(1, 1, 2.0),
+                text: Text::new(),
+                state: UiState::default(),
+                input: Input::default(),
+                window,
+                view,
+                surfaces: SurfacePool::new(),
+                started: std::time::Instant::now(),
+                title: title.to_string(),
+                last_bg: None,
+                last_cursor: None,
+                last_presented: (0, 0),
+                dirty: true,
+                open_request: false,
+                synthetic_cmd: false,
+            })
+        });
+        let _ = with(|p| (p.view, p.open_request));
+
+        // A tick in step with the display (60 or 120 times a second) for animations and finished
+        // background work; it keeps running while a mouse button is held or the window resizes.
+        let run_loop = msg!(Id; class("NSRunLoop"), "mainRunLoop");
+        let common = ns_string("kCFRunLoopCommonModes");
+        if msg!(bool; view, "respondsToSelector:", sel("displayLinkWithTarget:selector:") => Sel) {
+            let link = msg!(Id; view, "displayLinkWithTarget:selector:", view => Id, sel("tick:") => Sel);
+            // A steady 60: every frame on time beats some frames at 120 and some missed.
+            // The link ticks at the display's own rate; the frame loop skips ticks it does not need.
+            msg!((); link, "addToRunLoop:forMode:", run_loop => Id, common => Id);
+        } else {
+            let timer = msg!(Id; class("NSTimer"), "timerWithTimeInterval:target:selector:userInfo:repeats:",
+                1.0 / 60.0 => f64, view => Id, sel("tick:") => Sel, std::ptr::null_mut::<c_void>() => Id, true => bool);
+            msg!((); run_loop, "addTimer:forMode:", timer => Id, common => Id);
+        }
+
+        msg!((); window, "makeKeyAndOrderFront:", std::ptr::null_mut::<c_void>() => Id);
+        msg!((); ns_app, "activateIgnoringOtherApps:", true => bool);
     }
-
-    // The application menu: About, Hide, Quit, plus the usual window keys.
-    let bar = msg!(Id; msg!(Id; class("NSMenu"), "alloc"), "init");
-    let app_item = msg!(Id; msg!(Id; class("NSMenuItem"), "alloc"), "init");
-    msg!((); bar, "addItem:", app_item => Id);
-    let app_menu = msg!(Id; msg!(Id; class("NSMenu"), "alloc"), "init");
-    menu_item(app_menu, &format!("Hide {title}"), "hide:", "h");
-    menu_item(app_menu, &format!("Quit {title}"), "terminate:", "q");
-    msg!((); app_item, "setSubmenu:", app_menu => Id);
-    let win_item = msg!(Id; msg!(Id; class("NSMenuItem"), "alloc"), "init");
-    msg!((); bar, "addItem:", win_item => Id);
-    let win_menu = msg!(Id; msg!(Id; class("NSMenu"), "alloc"), "initWithTitle:", ns_string("Window") => Id);
-    menu_item(win_menu, "Minimize", "performMiniaturize:", "m");
-    menu_item(win_menu, "Close", "performClose:", "w");
-    msg!((); win_item, "setSubmenu:", win_menu => Id);
-    msg!((); ns_app, "setMainMenu:", bar => Id);
-
-    // Our view class.
-    let name = CString::new("ModelDiveView").unwrap();
-    let cls = unsafe { objc_allocateClassPair(class("NSView"), name.as_ptr(), 0) };
-    add(cls, "drawRect:", draw_rect as *const c_void, "v@:{CGRect={CGPoint=dd}{CGSize=dd}}");
-    add(cls, "isFlipped", yes as *const c_void, "B@:");
-    add(cls, "acceptsFirstResponder", yes as *const c_void, "B@:");
-    add(cls, "acceptsFirstMouse:", yes1 as *const c_void, "B@:@");
-    add(cls, "mouseDown:", mouse_down as *const c_void, "v@:@");
-    add(cls, "mouseUp:", mouse_up as *const c_void, "v@:@");
-    add(cls, "mouseDragged:", mouse_moved as *const c_void, "v@:@");
-    add(cls, "mouseMoved:", mouse_moved as *const c_void, "v@:@");
-    add(cls, "rightMouseDown:", right_down as *const c_void, "v@:@");
-    add(cls, "scrollWheel:", scroll_wheel as *const c_void, "v@:@");
-    add(cls, "magnifyWithEvent:", magnify as *const c_void, "v@:@");
-    add(cls, "keyDown:", key_down as *const c_void, "v@:@");
-    add(cls, "flagsChanged:", flags_changed as *const c_void, "v@:@");
-    add(cls, "performKeyEquivalent:", key_equivalent as *const c_void, "B@:@");
-    add(cls, "tick:", tick as *const c_void, "v@:@");
-    add(cls, "applicationShouldTerminateAfterLastWindowClosed:", yes1 as *const c_void, "B@:@");
-    add(cls, "draggingEntered:", dragging_entered as *const c_void, "Q@:@");
-    add(cls, "application:openURLs:", open_urls as *const c_void, "v@:@@");
-    add(cls, "performDragOperation:", perform_drag as *const c_void, "B@:@");
-    add_ax_methods(cls);
-    unsafe { objc_registerClassPair(cls) };
-
-    let frame = NsRect { origin: Point { x: 0.0, y: 0.0 }, size: Size { w: width, h: height } };
-    let window = msg!(Id; class("NSWindow"), "alloc");
-    // Titled, closable, miniaturisable, resizable, full-size content.
-    let style = 1usize | 2 | 4 | 8 | (1 << 15);
-    let window = msg!(Id; window, "initWithContentRect:styleMask:backing:defer:", frame => NsRect, style => usize, 2usize => usize, false => bool);
-    msg!((); window, "setTitle:", ns_string(title) => Id);
-    msg!((); window, "setTitlebarAppearsTransparent:", true => bool);
-    // The content view draws its own top bar; keep the system title out of it (1 = hidden).
-    msg!((); window, "setTitleVisibility:", 1isize => isize);
-    msg!((); window, "setMinSize:", Size { w: 900.0, h: 600.0 } => Size);
-    msg!((); window, "center");
-    msg!((); window, "setAcceptsMouseMovedEvents:", true => bool);
-    let view = msg!(Id; msg!(Id; cls, "alloc"), "initWithFrame:", frame => NsRect);
-    // The content view is a plain layer-backed container: our view fills it, and a CAMetalLayer
-    // view sits below ours for GPU content composited straight into the window (`surface`).
-    let container = msg!(Id; msg!(Id; class("NSView"), "alloc"), "initWithFrame:", frame => NsRect);
-    msg!((); container, "setWantsLayer:", true => bool);
-    msg!((); view, "setWantsLayer:", true => bool);
-    msg!((); view, "setAutoresizingMask:", 18usize => usize); // width | height sizable
-    msg!((); container, "addSubview:", view => Id);
-    msg!((); window, "setContentView:", container => Id);
-    surface::install(container, view);
-    msg!((); window, "makeFirstResponder:", view => Id);
-    let types = msg!(Id; class("NSArray"), "arrayWithObject:", ns_string("public.file-url") => Id);
-    msg!((); view, "registerForDraggedTypes:", types => Id);
-    msg!((); ns_app, "setDelegate:", view => Id);
-
-    PLATFORM.with(|p| {
-        *p.borrow_mut() = Some(Platform {
-            app,
-            canvas: Canvas::new(1, 1, 2.0),
-            text: Text::new(),
-            state: UiState::default(),
-            input: Input::default(),
-            window,
-            view,
-            started: std::time::Instant::now(),
-            title: title.to_string(),
-            dirty: true,
-            open_request: false,
-        })
-    });
-    let _ = with(|p| (p.view, p.open_request));
-
-    // A tick in step with the display (60 or 120 times a second) for animations and finished
-    // background work; it keeps running while a mouse button is held or the window resizes.
-    let run_loop = msg!(Id; class("NSRunLoop"), "mainRunLoop");
-    let common = ns_string("kCFRunLoopCommonModes");
-    if msg!(bool; view, "respondsToSelector:", sel("displayLinkWithTarget:selector:") => Sel) {
-        let link = msg!(Id; view, "displayLinkWithTarget:selector:", view => Id, sel("tick:") => Sel);
-        // A steady 60: every frame on time beats some frames at 120 and some missed.
-        // The link ticks at the display's own rate; the frame loop skips ticks it does not need.
-        msg!((); link, "addToRunLoop:forMode:", run_loop => Id, common => Id);
-    } else {
-        let timer = msg!(Id; class("NSTimer"), "timerWithTimeInterval:target:selector:userInfo:repeats:",
-            1.0 / 60.0 => f64, view => Id, sel("tick:") => Sel, std::ptr::null_mut::<c_void>() => Id, true => bool);
-        msg!((); run_loop, "addTimer:forMode:", timer => Id, common => Id);
-    }
-
-    msg!((); window, "makeKeyAndOrderFront:", std::ptr::null_mut::<c_void>() => Id);
-    msg!((); ns_app, "activateIgnoringOtherApps:", true => bool);
     msg!((); ns_app, "run");
 }
 
@@ -916,15 +1571,17 @@ pub mod video {
             ]);
             let adaptor = msg!(Id; class("AVAssetWriterInputPixelBufferAdaptor"), "assetWriterInputPixelBufferAdaptorWithAssetWriterInput:sourcePixelBufferAttributes:", input => Id, attrs => Id);
             if !msg!(bool; writer, "canAddInput:", input => Id) {
+                msg!((); writer, "release");
                 return Err("The video writer refused the video settings.".into());
             }
             msg!((); writer, "addInput:", input => Id);
             if !msg!(bool; writer, "startWriting") {
+                msg!((); writer, "release");
                 return Err("The video writer could not open the file.".into());
             }
             let f: unsafe extern "C" fn(Id, Sel, CMTime) = unsafe { std::mem::transmute(objc_msgSend as *const c_void) };
             unsafe { f(writer, sel("startSessionAtSourceTime:"), time(0)) };
-            msg!(Id; writer, "retain");
+            // `writer` came from `alloc` + `init...` (+1 owned already); `input` and `adaptor` are autoreleased.
             msg!(Id; input, "retain");
             msg!(Id; adaptor, "retain");
             Ok(Recorder { writer, input, adaptor, width, height, half, started: None, last: -1.0, fps: fps as f64, frames: 0, path: path.to_path_buf() })
@@ -991,7 +1648,7 @@ pub mod video {
         }
 
         /// Close the file; returns its path once it is complete.
-        pub fn finish(self) -> Result<std::path::PathBuf, String> {
+        pub fn finish(mut self) -> Result<std::path::PathBuf, String> {
             static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
             extern "C" fn finished(_block: *const c_void) {
                 DONE.store(true, std::sync::atomic::Ordering::SeqCst);
@@ -1009,26 +1666,53 @@ pub mod video {
                 invoke: extern "C" fn(*const c_void),
                 descriptor: *const Descriptor,
             }
+            unsafe impl Sync for Block {}
             static DESCRIPTOR: Descriptor = Descriptor { reserved: 0, size: std::mem::size_of::<Block>() };
+            // Global block in static storage (never stack-allocated, so an overdue completion handler
+            // after timeout can never dereference a freed stack frame).
+            static BLOCK: Block = Block {
+                isa: std::ptr::addr_of!(_NSConcreteGlobalBlock),
+                flags: 1 << 28,
+                reserved: 0,
+                invoke: finished,
+                descriptor: &DESCRIPTOR,
+            };
             DONE.store(false, std::sync::atomic::Ordering::SeqCst);
             msg!((); self.input, "markAsFinished");
-            // A global block (no captures) as the completion handler.
-            let block = Block { isa: unsafe { &_NSConcreteGlobalBlock as *const c_void }, flags: 1 << 28, reserved: 0, invoke: finished, descriptor: &DESCRIPTOR };
-            msg!((); self.writer, "finishWritingWithCompletionHandler:", &block as *const Block as Id => Id);
+            msg!((); self.writer, "finishWritingWithCompletionHandler:", &BLOCK as *const Block as Id => Id);
             let t0 = std::time::Instant::now();
             while !DONE.load(std::sync::atomic::Ordering::SeqCst) && t0.elapsed().as_secs() < 20 {
                 std::thread::sleep(std::time::Duration::from_millis(10));
             }
             let status = msg!(isize; self.writer, "status");
-            msg!((); self.adaptor, "release");
-            msg!((); self.input, "release");
-            msg!((); self.writer, "release");
+            self.release_handles();
             // AVAssetWriterStatusCompleted = 2
             if status == 2 && self.frames > 0 {
-                Ok(self.path)
+                Ok(std::mem::take(&mut self.path))
             } else {
                 Err(format!("The video could not be finished (status {status}, {} frames).", self.frames))
             }
+        }
+
+        fn release_handles(&mut self) {
+            if !self.adaptor.is_null() {
+                msg!((); self.adaptor, "release");
+                self.adaptor = std::ptr::null_mut();
+            }
+            if !self.input.is_null() {
+                msg!((); self.input, "release");
+                self.input = std::ptr::null_mut();
+            }
+            if !self.writer.is_null() {
+                msg!((); self.writer, "release");
+                self.writer = std::ptr::null_mut();
+            }
+        }
+    }
+
+    impl Drop for Recorder {
+        fn drop(&mut self) {
+            self.release_handles();
         }
     }
 }
@@ -1175,7 +1859,6 @@ fn ns_array(items: &[Id]) -> Id {
 fn set_str(el: Id, setter: &str, s: &str) {
     let ns = ns_string(s);
     msg!((); el, setter, ns => Id);
-    msg!((); ns, "release");
 }
 
 /// Logical rect (y down, in the view) → screen rect (y up), when the view is in a window.
@@ -1188,8 +1871,8 @@ fn screen_rect(view: Id, r: crate::canvas::Rect) -> NsRect {
     if window.is_null() {
         return local;
     }
-    let in_window = msg!(NsRect; view, "convertRect:toView:", local => NsRect, std::ptr::null_mut::<c_void>() => Id);
-    msg!(NsRect; window, "convertRectToScreen:", in_window => NsRect)
+    let in_window = msg_rect!(view, "convertRect:toView:", local => NsRect, std::ptr::null_mut::<c_void>() => Id);
+    msg_rect!(window, "convertRectToScreen:", in_window => NsRect)
 }
 
 /// Bring the elements up to date with `nodes` (parents: their parent node's element, else `view`)
@@ -1265,12 +1948,12 @@ extern "C" fn view_ax_children(this: Id, _: Sel) -> Id {
 }
 
 extern "C" fn view_ax_role(_: Id, _: Sel) -> Id {
-    msg!(Id; ns_string("AXGroup"), "autorelease")
+    ns_string("AXGroup")
 }
 
 extern "C" fn view_ax_label(_: Id, _: Sel) -> Id {
     let title = with(|p| p.title.clone()).unwrap_or_default();
-    msg!(Id; ns_string(&title), "autorelease")
+    ns_string(&title)
 }
 
 extern "C" fn view_ax_focused(this: Id, _: Sel) -> Id {
@@ -1286,7 +1969,7 @@ extern "C" fn view_ax_hit(this: Id, _: Sel, screen: Point) -> Id {
     if window.is_null() {
         return this;
     }
-    let r = msg!(NsRect; window, "convertRectFromScreen:", NsRect { origin: screen, size: Size::default() } => NsRect);
+    let r = msg_rect!(window, "convertRectFromScreen:", NsRect { origin: screen, size: Size::default() } => NsRect);
     let local = msg!(Point; this, "convertPoint:fromView:", r.origin => Point, std::ptr::null_mut::<c_void>() => Id);
     let (nodes, focus) = ax_tree(this);
     if AX.with(|m| m.borrow().is_empty()) {
@@ -1450,7 +2133,7 @@ pub mod surface {
         static DISPLAYING: Cell<bool> = const { Cell::new(false) };
         static USED: Cell<bool> = const { Cell::new(false) };
         static SHOWN: Cell<bool> = const { Cell::new(false) };
-        static LAST_RECT: Cell<(f64, f64, f64, f64, usize, usize)> = const { Cell::new((0.0, 0.0, 0.0, 0.0, 0, 0)) };
+        static LAST_RECT: Cell<(f64, f64, f64, f64, f64, usize, usize)> = const { Cell::new((0.0, 0.0, 0.0, 0.0, 0.0, 0, 0)) };
     }
     static CAPTURE_AT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
@@ -1474,6 +2157,10 @@ pub mod surface {
     pub(super) fn begin_frame(displaying: bool) {
         DISPLAYING.with(|d| d.set(displaying));
         USED.with(|u| u.set(false));
+    }
+
+    pub(super) fn is_shown() -> bool {
+        SHOWN.with(Cell::get)
     }
 
     /// After the app's frame (display pass only): hide the layer when nobody drew into it.
@@ -1500,8 +2187,9 @@ pub mod surface {
         if container.is_null() || !DISPLAYING.with(Cell::get) || std::env::var_os("MODELDIVE_SCENE_READBACK").is_some() || px.0 == 0 || px.1 == 0 {
             return None;
         }
-        let since = (uptime() * 1000.0) as u64 - CAPTURE_AT.load(std::sync::atomic::Ordering::Relaxed).min((uptime() * 1000.0) as u64);
-        if since < 500 {
+        let now_ms = (uptime() * 1000.0) as u64;
+        let cap_ms = CAPTURE_AT.load(std::sync::atomic::Ordering::Relaxed);
+        if cap_ms > 0 && now_ms.saturating_sub(cap_ms) < 500 {
             return None;
         }
         let mut metal = METAL.with(Cell::get);
@@ -1525,13 +2213,14 @@ pub mod surface {
             SHOWN.with(|s| s.set(true));
         }
         let layer = LAYER.with(Cell::get);
-        let key = (r.x as f64, r.y as f64, r.w as f64, r.h as f64, px.0, px.1);
+        let container_h = msg_rect!(container, "bounds").size.h;
+        let key = (r.x as f64, r.y as f64, r.w as f64, r.h as f64, container_h, px.0, px.1);
         if LAST_RECT.with(Cell::get) != key {
             LAST_RECT.with(|l| l.set(key));
             msg!((); class("CATransaction"), "begin");
             msg!((); class("CATransaction"), "setDisableActions:", true => bool);
             let local = NsRect { origin: Point { x: r.x as f64, y: r.y as f64 }, size: Size { w: r.w as f64, h: r.h as f64 } };
-            let f = msg!(NsRect; view, "convertRect:toView:", local => NsRect, container => Id);
+            let f = msg_rect!(view, "convertRect:toView:", local => NsRect, container => Id);
             msg!((); metal, "setFrame:", f => NsRect);
             let scale = px.0 as f64 / (r.w as f64).max(1.0);
             msg!((); layer, "setContentsScale:", scale => f64);

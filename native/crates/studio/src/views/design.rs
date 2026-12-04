@@ -409,6 +409,9 @@ impl View for DesignView {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.running() || self.data_job.as_ref().is_some_and(|j| j.result.is_none())
     }
@@ -833,7 +836,6 @@ impl DesignView {
         let costs = estimate::costs(&self.design, &self.report, &self.recipe);
         let sc = estimate::scaling(&self.design, &self.report, &self.recipe);
         let g = |k: &str| costs.get(k).and_then(Json::as_f64).unwrap_or(0.0);
-        let p = ui.panel(Rect::new(r.x, r.y, r.w, 236.0), &tr("Live estimate"));
         let mut rows = vec![
             (tr("Parameters"), human(self.report.params)),
             (tr("Active per token"), human(self.report.active_params)),
@@ -846,9 +848,15 @@ impl DesignView {
         if sc.get("applies").and_then(Json::as_bool) == Some(true) {
             rows.push((tr("Expected loss (Chinchilla)"), format!("{:.2}", sc.get("expected_loss").and_then(Json::as_f64).unwrap_or(0.0))));
         }
+        let est_h = 36.0 + rows.len() as f32 * 26.0 + 12.0;
+        let p = ui.panel(Rect::new(r.x, r.y, r.w, est_h), &tr("Live estimate"));
         pairs(ui, p, &rows);
-        let dp = ui.panel(Rect::new(r.x, r.y + 244.0, r.w, 200.0), &tr("Training time per device"));
-        for (i, d) in costs.get("per_device").and_then(Json::as_array).unwrap_or(&[]).iter().enumerate() {
+        let dev_y = r.y + est_h + 10.0;
+        let devs = costs.get("per_device").and_then(Json::as_array);
+        let dev_n = devs.map(|a| a.len()).unwrap_or(0).clamp(3, 8);
+        let dev_h = (36.0 + dev_n as f32 * 20.0 + 14.0).min((r.bottom() - dev_y - 74.0).max(110.0));
+        let dp = ui.panel(Rect::new(r.x, dev_y, r.w, dev_h), &tr("Training time per device"));
+        for (i, d) in devs.unwrap_or(&[]).iter().enumerate() {
             let y = dp.y + i as f32 * 20.0;
             if y + 18.0 > dp.bottom() {
                 break;
@@ -858,7 +866,8 @@ impl DesignView {
             let v = format!("{}{}", secs(d.get("seconds").and_then(Json::as_f64).unwrap_or(0.0)), if fits { String::new() } else { format!(" · {}", tr("does not fit")) });
             ui.label(ui.at(dp, dp.w * 0.6, dp.w * 0.4, y, 18.0), &v, 11.0, Font::Medium, if fits { t.ink } else { t.warning });
         }
-        let wp = ui.panel(Rect::new(r.x, r.y + 452.0, r.w, (r.h - 452.0).max(60.0)), &tr("Checks"));
+        let check_y = dev_y + dev_h + 10.0;
+        let wp = ui.panel(Rect::new(r.x, check_y, r.w, (r.bottom() - check_y).max(60.0)), &tr("Checks"));
         let warns = estimate::warnings(&self.design, &self.report, &self.recipe);
         let text = if warns.is_empty() { tr("No problems found.") } else { warns.iter().map(|w| format!("• {}", w.2)).collect::<Vec<_>>().join("\n") };
         ui.paragraph(wp, &text, 11.0, Font::Regular, if warns.iter().any(|w| w.1 == "error") { t.critical } else { t.ink2 });

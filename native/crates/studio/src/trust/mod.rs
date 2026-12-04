@@ -25,10 +25,10 @@ pub fn scan_on_open(path: &Path, metadata: Json) {
         return;
     }
     let p = path.to_path_buf();
-    *ON_OPEN.lock().unwrap() = Some((p.clone(), None, false));
+    *ON_OPEN.lock().unwrap_or_else(|e| e.into_inner()) = Some((p.clone(), None, false));
     std::thread::spawn(move || {
         let j = safety::scan(&p, Some(&metadata), &|| false);
-        if let Some(slot) = ON_OPEN.lock().unwrap().as_mut().filter(|s| s.0 == p) {
+        if let Some(slot) = ON_OPEN.lock().unwrap_or_else(|e| e.into_inner()).as_mut().filter(|s| s.0 == p) {
             slot.1 = Some(j);
         }
     });
@@ -36,12 +36,12 @@ pub fn scan_on_open(path: &Path, metadata: Json) {
 
 /// The on-open scan's result for this path, if it finished.
 pub fn on_open_result(path: &Path) -> Option<Json> {
-    ON_OPEN.lock().unwrap().as_ref().filter(|s| s.0 == path).and_then(|s| s.1.clone())
+    ON_OPEN.lock().unwrap_or_else(|e| e.into_inner()).as_ref().filter(|s| s.0 == path).and_then(|s| s.1.clone())
 }
 
 /// Once per model: the words for a notice when the on-open scan found something to look at.
 pub fn take_alert() -> Option<String> {
-    let mut g = ON_OPEN.lock().unwrap();
+    let mut g = ON_OPEN.lock().unwrap_or_else(|e| e.into_inner());
     let slot = g.as_mut()?;
     let j = slot.1.as_ref()?;
     if slot.2 {

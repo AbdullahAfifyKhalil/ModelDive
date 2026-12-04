@@ -17,16 +17,23 @@ use modeldive_ui::Ui;
 use crate::Studio;
 
 impl Studio {
-    /// ⌘[ / ⌘] back and forward, ⌘K the command palette.
+    /// ⌘[ / ⌘] back and forward, ⌘K the command palette, ⌘, Settings.
     pub(crate) fn shortcuts(&mut self, ui: &mut Ui) {
+        if ui.input.command_key('k') {
+            self.palette.toggle(ui);
+            return;
+        }
+        if self.palette.open {
+            return;
+        }
         if ui.input.command_key('[') {
             self.back();
         }
         if ui.input.command_key(']') {
             self.forward();
         }
-        if ui.input.command_key('k') {
-            self.palette.toggle(ui);
+        if ui.input.command_key(',') {
+            self.go(crate::workspace::Target { view: "Settings".into(), ..Default::default() });
         }
     }
 }

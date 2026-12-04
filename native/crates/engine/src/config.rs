@@ -78,6 +78,9 @@ impl Config {
         let hidden = int(c, &["hidden_size"]).unwrap_or(0);
         let heads = int(c, &["num_attention_heads"]).unwrap_or(1);
         let layers = int(c, &["num_hidden_layers"]).unwrap_or(0);
+        if layers > 512 {
+            bail!("The model config specifies {layers} layers, which exceeds the supported limit");
+        }
         let head_dim = int(c, &["head_dim"]).unwrap_or(hidden / heads.max(1));
         let activation = match c.get("hidden_activation").or_else(|| c.get("hidden_act")).and_then(Json::as_str).unwrap_or("silu") {
             "gelu_pytorch_tanh" | "gelu_new" | "gelu_fast" => Activation::GeluTanh,
@@ -109,7 +112,7 @@ impl Config {
             types.iter().map(|t| if t.as_str() == Some("sliding_attention") { window_size } else { None }).collect()
         } else if model_type == "gemma2" {
             (0..layers).map(|i| if i % 2 == 0 { window_size } else { None }).collect()
-        } else if let Some(pattern) = int(c, &["sliding_window_pattern"]).filter(|_| model_type.starts_with("gemma3")) {
+        } else if let Some(pattern) = int(c, &["sliding_window_pattern"]).filter(|&p| p > 0 && model_type.starts_with("gemma3")) {
             (0..layers).map(|i| if (i + 1) % pattern != 0 { window_size } else { None }).collect()
         } else if c.get("use_sliding_window").and_then(Json::as_bool) == Some(false) {
             vec![None; layers]

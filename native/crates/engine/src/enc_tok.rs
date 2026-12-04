@@ -233,7 +233,11 @@ impl EncoderTokenizer {
                 }
                 let unk_name = m.get("unk_token").and_then(Json::as_str).unwrap_or("[UNK]");
                 let unk = vocab.get(unk_name).copied().unwrap_or(0);
-                tokens = vec![String::new(); vocab.values().map(|&i| i as usize + 1).max().unwrap_or(0)];
+                let size = vocab.values().map(|&i| (i as usize).saturating_add(1)).max().unwrap_or(0);
+                if size > 2_000_000 {
+                    bail!("The WordPiece vocabulary size ({size}) exceeds the supported limit");
+                }
+                tokens = vec![String::new(); size];
                 for (t, &i) in &vocab {
                     tokens[i as usize] = t.clone();
                 }

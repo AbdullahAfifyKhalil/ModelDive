@@ -9419,3 +9419,20 @@ pLDDT	pLDDT
 pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT 平均 {} · ≥90 {}% · <50 {}%
 pick cellular context & perturbation · Predict streams live CellGemma residual shifts	細胞コンテキストと摂動を選択 · 予測で CellGemma の残差変化をライブ表示
 vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	PDB {} と比較: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}
+Demo	デモ
+Home	ホーム
+Load example	例を読み込む
+Model tools ({})	モデルツール ({})
+Needs model	モデルが必要
+No sequences yet	配列がありません
+Open Newick…	Newick を開く…
+Open a model to use	使用するにはモデルを開く
+Open a model to use {}	{} を使うにはモデルを開いてください
+Paste two DNA, RNA or protein sequences above and press Align, or press Load example.	上に2つの DNA・RNA・タンパク質配列を貼り付けて「アライン」を押すか、「例を読み込む」を押してください。
+Sequence A	配列 A
+Sequence B	配列 B
+Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	内蔵デモゲノム (chr1) を表示中 — 自分のデータを確認するには「ファイル」タブで FASTA、SAM/BAM/CRAM、VCF、または GFF/BED ファイルを開いてください。
+This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	このビューは開いているモデルを検査または実行します。ローカルのモデルファイルを開くか、Hugging Face や Kaggle を参照するか、モデルズーでPC内をスキャンすると、ModelDive がこのビューのまま開きます。
+Views that inspect or run a loaded model — click any to preview and open a model	読み込んだモデルを検査・実行するビュー — クリックしてプレビューし、モデルを開けます
+Welcome screen: open a model from disk, Hugging Face or Kaggle	ようこそ画面: ディスク、Hugging Face、または Kaggle からモデルを開く
+or drop a model on this window	またはモデルをこのウィンドウにドロップ

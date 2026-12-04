@@ -475,6 +475,13 @@ impl View for GraphView {
     fn wants_path(&self) -> bool {
         self.choosing
     }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("csv" | "tsv" | "edges" | "txt"))
+    }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.choosing = false;
         self.data = Some(path.to_string());

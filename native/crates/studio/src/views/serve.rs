@@ -125,6 +125,9 @@ impl View for Serve {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.running.lock().map(|r| *r).unwrap_or(false)
     }
@@ -229,7 +232,11 @@ impl View for Serve {
         let sx = sw + pw + 112.0;
         ui.label(ui.at(r, sx, (r.w - sx).max(100.0), y, 30.0), &status.0, 13.0, Font::Medium, status.1);
         y += 40.0;
-        // Endpoints and the token.
+        // Endpoints and the token, grouped in a clean card.
+        let card = Rect::new(r.x, y, r.w, 138.0);
+        ui.card(card);
+        let ci = card.pad(16.0, 12.0, 16.0, 10.0);
+        let mut cy = ci.y;
         let token = self.token(ctx);
         let base = format!("http://127.0.0.1:{port_now}");
         let engine = ctx.server.as_ref().is_some_and(|s| s.has_engine);
@@ -238,35 +245,37 @@ impl View for Serve {
             (tr("HTTP API"), format!("{base}/v1/call/<capability>"), tr("token")),
             (tr("MCP"), format!("{base}/mcp"), tr("token · Streamable HTTP; stdio: modeldive mcp")),
         ];
-        let lw = rows.iter().map(|r| ui.text_width(&r.0, 12.5, Font::Medium)).fold(80.0f32, f32::max) + 16.0;
+        let shown = if self.show_token { token.clone() } else { format!("{}…{}", token.chars().take(6).collect::<String>(), "•".repeat(12)) };
+        let app_tok = tr("App token");
+        let lw_base = ui.text_width(&app_tok, 12.5, Font::Medium).max(86.0);
+        let lw = rows.iter().map(|r| ui.text_width(&r.0, 12.5, Font::Medium)).fold(lw_base, f32::max) + 16.0;
+        let val_base = ui.text_width(&shown, 12.0, Font::Mono);
+        let val_w = rows.iter().map(|r| ui.text_width(&r.1, 12.0, Font::Mono)).fold(val_base, f32::max).min((ci.w - lw - 220.0).max(180.0)) + 16.0;
         let cw = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(64.0);
         for (i, (label, url, note)) in rows.iter().enumerate() {
-            ui.label(ui.at(r, 0.0, lw, y, 24.0), label, 12.5, Font::Medium, t.ink2);
-            let uw = ui.text_width(url, 12.0, Font::Mono) + 12.0;
-            ui.label(ui.at(r, lw, uw, y, 24.0), url, 12.0, Font::Mono, t.ink);
-            self.copy_button(ui, ui.at(r, lw + uw + 4.0, cw, y - 1.0, 24.0), &format!("url{i}"), url.clone());
-            ui.label(ui.at(r, lw + uw + cw + 14.0, (r.w - lw - uw - cw - 14.0).max(40.0), y, 24.0), note, 12.0, Font::Regular, t.muted);
-            y += 28.0;
+            ui.label(ui.at(ci, 0.0, lw, cy, 24.0), label, 12.5, Font::Medium, t.ink2);
+            ui.label(ui.at(ci, lw, val_w - 6.0, cy, 24.0), url, 12.0, Font::Mono, t.ink);
+            self.copy_button(ui, ui.at(ci, lw + val_w, cw, cy - 1.0, 24.0), &format!("url{i}"), url.clone());
+            ui.label(ui.at(ci, lw + val_w + cw + 14.0, (ci.w - lw - val_w - cw - 14.0).max(40.0), cy, 24.0), note, 12.0, Font::Regular, t.muted);
+            cy += 29.0;
         }
-        ui.label(ui.at(r, 0.0, lw, y, 24.0), &tr("App token"), 12.5, Font::Medium, t.ink2);
-        let shown = if self.show_token { token.clone() } else { format!("{}…{}", token.chars().take(6).collect::<String>(), "•".repeat(12)) };
-        let tw = ui.text_width(&shown, 12.0, Font::Mono) + 12.0;
-        ui.label(ui.at(r, lw, tw, y, 24.0), &shown, 12.0, Font::Mono, t.ink);
-        let mut x = lw + tw + 4.0;
+        ui.label(ui.at(ci, 0.0, lw, cy, 24.0), &tr("App token"), 12.5, Font::Medium, t.ink2);
+        ui.label(ui.at(ci, lw, val_w - 6.0, cy, 24.0), &shown, 12.0, Font::Mono, t.ink);
+        let mut x = lw + val_w;
         let show = if self.show_token { tr("Hide") } else { tr("Show") };
         let bw = ui.button_width(&show).max(60.0);
-        if ui.button(ui.at(r, x, bw, y - 1.0, 24.0), &show, ButtonKind::Ghost) {
+        if ui.button(ui.at(ci, x, bw, cy - 1.0, 24.0), &show, ButtonKind::Ghost) {
             self.show_token = !self.show_token;
         }
-        x += bw + 4.0;
-        self.copy_button(ui, ui.at(r, x, cw, y - 1.0, 24.0), "token", token.clone());
-        x += cw + 4.0;
+        x += bw + 6.0;
+        self.copy_button(ui, ui.at(ci, x, cw, cy - 1.0, 24.0), "token", token.clone());
+        x += cw + 6.0;
         let nw = ui.button_width(&tr("New token")).max(90.0);
-        if ui.button(ui.at(r, x, nw, y - 1.0, 24.0), &tr("New token"), ButtonKind::Ghost) {
+        if ui.button(ui.at(ci, x, nw, cy - 1.0, 24.0), &tr("New token"), ButtonKind::Ghost) {
             self.token = Some(ctx.settings.new_api_token());
             ctx.notify(modeldive_ui::NoticeKind::Info, tr("A new token was made; restart the server for it to take effect and give clients the new one."));
         }
-        y += 36.0;
+        y = card.bottom() + 14.0;
         if let Some(i) = super::segmented(ui, ui.at(r, 0.0, r.w.min(520.0), y, 30.0), &TABS, self.tab) {
             self.tab = i;
         }

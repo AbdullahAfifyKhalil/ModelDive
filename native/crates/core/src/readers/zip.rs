@@ -61,12 +61,16 @@ impl Zip {
             dir_size = r.u64()?;
             dir_offset = r.u64()?;
         }
-        if dir_offset + dir_size > blob.len() || dir_size > 1 << 31 {
+        if dir_offset.checked_add(dir_size).is_none_or(|e| e > blob.len()) || dir_size > 1 << 31 {
             bail!("{name} has a damaged zip directory");
         }
         let dir = blob.read(dir_offset, dir_size as usize)?;
         let mut c = Cursor::new(&dir);
-        let mut entries = Vec::with_capacity(count.min(1 << 20) as usize);
+        let max_entries = (dir_size / 46).min(1 << 20);
+        if count > max_entries {
+            bail!("{name} has a damaged zip directory");
+        }
+        let mut entries = Vec::with_capacity(count.min(1 << 16) as usize);
         for _ in 0..count {
             if c.u32()? != CENTRAL {
                 bail!("{name} has a damaged zip directory");
@@ -129,7 +133,11 @@ impl Entry {
         c.take(22)?;
         let name_len = c.u16()? as u64;
         let extra_len = c.u16()? as u64;
-        Ok(self.header_offset + 30 + name_len + extra_len)
+        self.header_offset
+            .checked_add(30)
+            .and_then(|o| o.checked_add(name_len))
+            .and_then(|o| o.checked_add(extra_len))
+            .ok_or_else(|| crate::Error::new(format!("Corrupt zip entry {} in {}", self.name, blob.name())))
     }
 
     /// The whole entry, decompressed.
@@ -138,10 +146,11 @@ impl Entry {
             bail!("{} in {} is too large to decompress in memory", self.name, blob.name());
         }
         let start = self.data_offset(blob)?;
-        let raw = blob.read(start, self.compressed as usize)?;
+        let comp = usize::try_from(self.compressed).map_err(|_| crate::Error::new(format!("{} in {} is too large", self.name, blob.name())))?;
+        let raw = blob.read(start, comp)?;
         match self.method {
             0 => Ok(raw),
-            8 => super::inflate::inflate(&raw, self.size as usize),
+            8 => super::inflate::inflate_max(&raw, self.size as usize, self.size as usize),
             other => bail!("{} in {} uses zip compression method {other}, which is not supported", self.name, blob.name()),
         }
     }

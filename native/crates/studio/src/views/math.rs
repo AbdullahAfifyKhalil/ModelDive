@@ -1569,23 +1569,45 @@ impl View for MathView {
                 self.tab = i.min(TABS.len() - 1);
             }
         }
-        let (bar, rest) = r.take_top(40.0);
-        if let Some(i) = crate::components::segmented(ui, ui.at(bar, 0.0, 520.0f32.min(bar.w * 0.55), bar.y, 30.0), &TABS, self.tab) {
-            self.tab = i;
-            self.reveal_at = ui.input.time;
-        }
-        let lw = 300.0f32.min(bar.w * 0.3);
-        if let Some(i) = crate::components::segmented(ui, ui.at(bar, bar.w - lw - 150.0, lw, bar.y, 30.0), &LEVELS, self.level) {
-            self.level = i;
-        }
+        let tabs_w = crate::components::segmented_width(ui, &TABS);
+        let levels_w = crate::components::segmented_width(ui, &LEVELS);
         let ex = tr("Export");
         let ew = ui.button_width(&ex);
-        if ui.button(ui.at(bar, bar.w - ew, ew, bar.y, 30.0), &ex, ButtonKind::Normal) {
-            if let Some(text) = self.export("markdown") {
-                ui.state.clipboard_out = Some(text);
-                self.status = Some(tr("Copied the Markdown; LaTeX and notebooks via the export action"));
+        let rest = if tabs_w + levels_w + ew + 28.0 <= r.w {
+            let (bar, rest) = r.take_top(40.0);
+            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar, 0.0, tabs_w, bar.y, 30.0), &TABS, self.tab) {
+                self.tab = i;
+                self.reveal_at = ui.input.time;
             }
-        }
+            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar, bar.w - ew - 12.0 - levels_w, levels_w, bar.y, 30.0), &LEVELS, self.level) {
+                self.level = i;
+            }
+            if ui.button(ui.at(bar, bar.w - ew, ew, bar.y, 30.0), &ex, ButtonKind::Normal) {
+                if let Some(text) = self.export("markdown") {
+                    ui.state.clipboard_out = Some(text);
+                    self.status = Some(tr("Copied the Markdown; LaTeX and notebooks via the export action"));
+                }
+            }
+            rest
+        } else {
+            let (bar1, rest) = r.take_top(38.0);
+            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar1, 0.0, tabs_w.min(bar1.w), bar1.y, 30.0), &TABS, self.tab) {
+                self.tab = i;
+                self.reveal_at = ui.input.time;
+            }
+            let (bar2, rest) = rest.take_top(38.0);
+            let lw = levels_w.min((bar2.w - ew - 12.0).max(120.0));
+            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar2, 0.0, lw, bar2.y, 30.0), &LEVELS, self.level) {
+                self.level = i;
+            }
+            if ui.button(ui.at(bar2, bar2.w - ew, ew, bar2.y, 30.0), &ex, ButtonKind::Normal) {
+                if let Some(text) = self.export("markdown") {
+                    ui.state.clipboard_out = Some(text);
+                    self.status = Some(tr("Copied the Markdown; LaTeX and notebooks via the export action"));
+                }
+            }
+            rest
+        };
         let rest = rest.pad(0.0, 6.0, 0.0, 0.0);
         if self.tab == 4 {
             self.draw_physics(ui, rest);

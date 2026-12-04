@@ -238,18 +238,30 @@ pub fn sheet(ui: &mut Ui, ctx: &Ctx, all: Rect) {
     for k in 0..3 {
         let b = if one_row { Rect::new(x + k as f32 * (bw + 8.0), r.bottom() - 40.0, bw, 28.0) } else { Rect::new(x, r.bottom() - 40.0 - (2 - k) as f32 * 34.0, bw, 28.0) };
         SHEET_RECTS.with(|c| c.borrow_mut().push((names[k], b)));
-        if ui.button(b, &labels[k], kinds[k]) {
+        if ui.button(b, &labels[k], kinds[k]) || (k == 2 && ui.input.key(modeldive_ui::Key::Escape)) {
             c.answer(a.id, answers[k]);
         }
         if k == 1 {
             ui.tooltip(b, tr("Always allow this capability for this client"));
         }
     }
+    SHEET_BOUNDS.with(|b| b.set(Some(r)));
     ui.state.animating = true;
 }
 
 thread_local! {
     static SHEET_RECTS: std::cell::RefCell<Vec<(&'static str, Rect)>> = const { std::cell::RefCell::new(Vec::new()) };
+    static SHEET_BOUNDS: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
+}
+
+/// The sheet's outer rectangle from the previous frame, when a confirmation is active (used to
+/// block clicks underneath the sheet without blocking the rest of the window).
+pub fn sheet_bounds(ctx: &Ctx) -> Option<Rect> {
+    if ctx.confirm.as_ref().is_some_and(|c| !c.pending().is_empty()) {
+        SHEET_BOUNDS.with(|b| b.get())
+    } else {
+        None
+    }
 }
 
 /// Where the confirmation sheet's buttons were drawn last (scripted real-window flows).

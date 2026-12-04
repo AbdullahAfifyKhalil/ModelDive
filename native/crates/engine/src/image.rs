@@ -77,11 +77,13 @@ pub fn read_ppm(bytes: &[u8]) -> Result<Image> {
     }
     pos += 1; // the single whitespace after the maximum value
     let [width, height, max] = fields[..] else { bail!("The PPM header is incomplete") };
-    if max == 0 || max > 255 || bytes.len() < pos + width * height * 3 {
+    let need = width.checked_mul(height).and_then(|n| n.checked_mul(3));
+    let end = need.and_then(|n| pos.checked_add(n));
+    if max == 0 || max > 255 || end.is_none_or(|e| bytes.len() < e) {
         bail!("Only complete 8-bit PPM files are supported");
     }
     let scale = 255.0 / max as f32;
-    Ok(Image { width, height, rgb: bytes[pos..pos + width * height * 3].iter().map(|&b| b as f32 * scale).collect() })
+    Ok(Image { width, height, rgb: bytes[pos..end.unwrap()].iter().map(|&b| b as f32 * scale).collect() })
 }
 
 /// Pillow's resampling filters (the numbers are PIL's `Image.Resampling` codes).

@@ -605,6 +605,9 @@ impl View for Convert {
     fn applies(&self, _kind: ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.running() || self.plan.as_ref().is_some_and(|p| p.result.is_none())
     }

@@ -343,7 +343,10 @@ impl Tokenizer {
         }
         // Longest first, so "<|im_start|>" wins over "<|im".
         added.sort_by_key(|a| std::cmp::Reverse(a.content.len()));
-        let size = vocab.values().copied().max().map_or(0, |m| m as usize + 1);
+        let size = vocab.values().copied().max().map_or(0, |m| (m as usize).saturating_add(1));
+        if size > 2_000_000 {
+            bail!("The tokenizer vocabulary size ({size}) exceeds the supported limit");
+        }
         let mut tokens = vec![String::new(); size];
         for (t, &id) in &vocab {
             tokens[id as usize] = t.clone();

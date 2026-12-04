@@ -217,6 +217,13 @@ impl View for Speak {
         self.compose.save(path);
         self.t5.save(path);
     }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("wav" | "mp3" | "m4a" | "aiff" | "flac" | "ogg" | "aac"))
+    }
+    fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
+        self.compose.continue_from = path.to_string();
+    }
     fn apply(&mut self, _ctx: &mut Ctx, target: &crate::workspace::Target) {
         if let Some(p) = &target.prompt {
             self.text = p.clone();

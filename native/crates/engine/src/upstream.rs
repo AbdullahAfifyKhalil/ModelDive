@@ -182,13 +182,10 @@ fn onnx_runs(op: &str) -> bool {
         return v;
     }
     // Ask the evaluator with one tiny input: an unknown operator says so; a known one fails on its
-    // inputs (or panics on them, caught here, silently).
+    // inputs (or panics on them, caught here without mutating the process-global panic hook).
     let node = crate::graph::Node::new("probe", op, &[], &["y"], Json::object());
-    let hook = std::panic::take_hook();
-    std::panic::set_hook(Box::new(|_| {}));
     let x = crate::graph::Tensor::new(vec![1], vec![1.0]);
     let r = std::panic::catch_unwind(|| crate::graph::eval(&node, &[Some(&x)], 21).map(|_| ()));
-    std::panic::set_hook(hook);
     let runs = match r {
         Ok(Err(e)) => !e.to_string().contains("is not supported yet"),
         _ => true,
@@ -505,7 +502,10 @@ fn fetch(url: &str, json: bool) -> Result<String, String> {
     let mut get = modeldive_core::remote::http::Get::new(url);
     get.max_time = 60;
     get.accept_json = json;
-    modeldive_core::remote::http::get(&get).map(|r| String::from_utf8_lossy(&r.body).into_owned()).map_err(|e| e.detail())
+    modeldive_core::remote::http::get(&get).map(|r| String::from_utf8_lossy(&r.body).into_owned()).map_err(|e| {
+        let d = e.detail();
+        if d.is_empty() { e.to_string() } else { d }
+    })
 }
 
 /// Read the current upstream lists (public files only) and diff them. `progress(fraction, what)`

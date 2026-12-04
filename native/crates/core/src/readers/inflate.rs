@@ -110,15 +110,15 @@ pub fn inflate_used(data: &[u8], expected: usize, limit: usize) -> Result<(Vec<u
         match bits.get(2)? {
             0 => {
                 bits.align();
-                let header = data.get(bits.pos..bits.pos + 4).ok_or_else(|| crate::Error::new("Compressed data ends early"))?;
+                let header = bits.pos.checked_add(4).and_then(|e| data.get(bits.pos..e)).ok_or_else(|| crate::Error::new("Compressed data ends early"))?;
                 let len = u16::from_le_bytes([header[0], header[1]]) as usize;
                 bits.pos += 4;
-                let block = data.get(bits.pos..bits.pos + len).ok_or_else(|| crate::Error::new("Compressed data ends early"))?;
-                out.extend_from_slice(block);
-                bits.pos += len;
-                if out.len() > limit {
+                if out.len().saturating_add(len) > limit {
                     bail!("Compressed data expands past {limit} bytes");
                 }
+                let block = bits.pos.checked_add(len).and_then(|e| data.get(bits.pos..e)).ok_or_else(|| crate::Error::new("Compressed data ends early"))?;
+                out.extend_from_slice(block);
+                bits.pos += len;
             }
             1 => {
                 let mut lengths = [0u8; 288];
@@ -175,12 +175,14 @@ pub fn inflate_used(data: &[u8], expected: usize, limit: usize) -> Result<(Vec<u
 
 fn block(bits: &mut Bits, lit: &Huffman, dist: &Huffman, out: &mut Vec<u8>, limit: usize) -> Result<()> {
     loop {
-        if out.len() > limit {
-            bail!("Compressed data expands past {limit} bytes");
-        }
         let symbol = lit.decode(bits)? as usize;
         match symbol {
-            0..=255 => out.push(symbol as u8),
+            0..=255 => {
+                if out.len() >= limit {
+                    bail!("Compressed data expands past {limit} bytes");
+                }
+                out.push(symbol as u8);
+            }
             256 => return Ok(()),
             257..=285 => {
                 let i = symbol - 257;
@@ -192,6 +194,9 @@ fn block(bits: &mut Bits, lit: &Huffman, dist: &Huffman, out: &mut Vec<u8>, limi
                 let distance = DIST_BASE[d] as usize + bits.get(DIST_EXTRA[d] as u32)? as usize;
                 if distance > out.len() {
                     bail!("Corrupt compressed data");
+                }
+                if out.len().saturating_add(len) > limit {
+                    bail!("Compressed data expands past {limit} bytes");
                 }
                 let from = out.len() - distance;
                 for k in 0..len {

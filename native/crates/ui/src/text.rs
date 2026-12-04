@@ -43,9 +43,10 @@ pub struct Line {
 }
 
 pub struct Text {
-    wraps: HashMap<(String, u32, u32, Font), Vec<String>>,
-    cache: HashMap<(String, u32, Font), Line>,
-    used: HashMap<(String, u32, Font), u64>,
+    wraps: HashMap<(String, u32, u32, u16, Font), Vec<String>>,
+    widths: HashMap<(String, u32, u16, Font), f32>,
+    cache: HashMap<(String, u32, u16, Font), Line>,
+    used: HashMap<(String, u32, u16, Font), u64>,
     frame: u64,
 }
 
@@ -57,7 +58,7 @@ impl Default for Text {
 
 impl Text {
     pub fn new() -> Text {
-        Text { wraps: HashMap::new(), cache: HashMap::new(), used: HashMap::new(), frame: 0 }
+        Text { wraps: HashMap::new(), widths: HashMap::new(), cache: HashMap::new(), used: HashMap::new(), frame: 0 }
     }
 
     /// Call once per frame: lines not used for a while are forgotten.
@@ -76,7 +77,8 @@ impl Text {
     fn line(&mut self, s: &str, size: f32, font: Font, scale: f32) -> &Line {
         let font = shaping_font(s, font);
         let px = (size * scale * 4.0).round() as u32; // quarter-pixel sizes
-        let key = (s.to_string(), px, font);
+        let sc = (scale * 16.0).round().clamp(1.0, u16::MAX as f32) as u16;
+        let key = (s.to_string(), px, sc, font);
         self.used.insert(key.clone(), self.frame);
         if !self.cache.contains_key(&key) {
             let line = render(s, px as f32 / 4.0 / scale, font, scale);
@@ -85,12 +87,35 @@ impl Text {
         &self.cache[&key]
     }
 
-    /// Logical width of a string.
+    /// Logical width of a string (avoids rasterising a bitmap when only measuring).
     pub fn width(&mut self, s: &str, size: f32, font: Font, scale: f32) -> f32 {
         if s.is_empty() {
             return 0.0;
         }
-        self.line(s, size, font, scale).width
+        let font = shaping_font(s, font);
+        let px = (size * scale * 4.0).round() as u32;
+        let sc = (scale * 16.0).round().clamp(1.0, u16::MAX as f32) as u16;
+        let key = (s.to_string(), px, sc, font);
+        if let Some(&w) = self.widths.get(&key) {
+            return w;
+        }
+        if let Some(l) = self.cache.get(&key) {
+            let w = l.width;
+            if self.widths.len() > 8000 {
+                self.widths.clear();
+            }
+            self.widths.insert(key, w);
+            return w;
+        }
+        #[cfg(target_os = "macos")]
+        let w = mac_width(s, px as f32 / 4.0 / scale, font, scale);
+        #[cfg(not(target_os = "macos"))]
+        let w = self.line(s, size, font, scale).width;
+        if self.widths.len() > 8000 {
+            self.widths.clear();
+        }
+        self.widths.insert(key, w);
+        w
     }
 
     /// The horizontal pieces covered by the bytes `range` of `s` once laid out, as (left, right)
@@ -172,7 +197,8 @@ impl Text {
     /// spaces, between Chinese, Japanese and Korean characters, and (on macOS, by the system's
     /// dictionary) between Thai, Lao or Khmer words. Results are cached.
     pub fn wrap(&mut self, s: &str, width: f32, size: f32, font: Font, scale: f32) -> Vec<String> {
-        let key = (s.to_string(), (width * 4.0).max(0.0) as u32, (size * scale * 4.0).round() as u32, font);
+        let sc = (scale * 16.0).round().clamp(1.0, u16::MAX as f32) as u16;
+        let key = (s.to_string(), (width * 4.0).max(0.0) as u32, (size * scale * 4.0).round() as u32, sc, font);
         if let Some(v) = self.wraps.get(&key) {
             return v.clone();
         }
@@ -264,7 +290,7 @@ fn mac_wrap(para: &str, width: f32, size: f32, font: Font, scale: f32) -> Vec<St
     map.push(para.len());
     let mut out = Vec::new();
     unsafe {
-        let ct_font = make_font(font, (size * scale) as f64);
+        let ct_font = cached_font(font, (size * scale) as f64);
         let text = CFStringCreateWithBytes(std::ptr::null(), para.as_ptr(), para.len() as isize, 0x0800_0100, 0);
         let keys = [kCTFontAttributeName];
         let values = [ct_font];
@@ -275,6 +301,10 @@ fn mac_wrap(para: &str, width: f32, size: f32, font: Font, scale: f32) -> Vec<St
         while start < n16 {
             let mut k = CTTypesetterSuggestLineBreak(ts, start as isize, (width * scale).max(1.0) as f64).max(1) as usize;
             k = k.min(n16 - start);
+            // Never split a UTF-16 surrogate pair (map[start + k] equals map[start + k - 1]).
+            while start + k < n16 && map[start + k] == map[start + k - 1] {
+                k += 1;
+            }
             out.push(para[map[start]..map[start + k]].trim_end().to_string());
             start += k;
         }
@@ -282,24 +312,68 @@ fn mac_wrap(para: &str, width: f32, size: f32, font: Font, scale: f32) -> Vec<St
         CFRelease(attributed);
         CFRelease(attrs);
         CFRelease(text);
-        CFRelease(ct_font);
     }
     out
 }
 
+/// Measure a single line's logical width with CoreText without allocating or drawing a bitmap.
 #[cfg(target_os = "macos")]
-unsafe fn make_font(font: Font, px: f64) -> sys::CFTypeRef {
+fn mac_width(s: &str, size: f32, font: Font, scale: f32) -> f32 {
     use sys::*;
-    match font {
-        Font::Regular => CTFontCreateUIFontForLanguage(2, px, std::ptr::null()),
-        Font::Medium | Font::Bold => CTFontCreateUIFontForLanguage(3, px, std::ptr::null()),
-        Font::Mono => {
-            let name = CFStringCreateWithBytes(std::ptr::null(), b"Menlo".as_ptr(), 5, 0x0800_0100, 0);
-            let f = CTFontCreateWithName(name, px * 0.95, std::ptr::null());
-            CFRelease(name);
-            f
-        }
+    unsafe {
+        let ct_font = cached_font(font, (size * scale) as f64);
+        let text = CFStringCreateWithBytes(std::ptr::null(), s.as_ptr(), s.len() as isize, 0x0800_0100, 0);
+        let keys = [kCTFontAttributeName];
+        let values = [ct_font];
+        let attrs = CFDictionaryCreate(std::ptr::null(), keys.as_ptr(), values.as_ptr(), 1, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+        let attributed = CFAttributedStringCreate(std::ptr::null(), text, attrs);
+        let line = CTLineCreateWithAttributedString(attributed);
+        let (mut ascent, mut descent, mut leading) = (0f64, 0f64, 0f64);
+        let w = CTLineGetTypographicBounds(line, &mut ascent, &mut descent, &mut leading);
+        CFRelease(line);
+        CFRelease(attributed);
+        CFRelease(attrs);
+        CFRelease(text);
+        w as f32 / scale
     }
+}
+
+#[cfg(target_os = "macos")]
+unsafe fn cached_font(font: Font, px: f64) -> sys::CFTypeRef {
+    use std::cell::RefCell;
+    use sys::*;
+    thread_local! {
+        static FONTS: RefCell<HashMap<(Font, u32), usize>> = RefCell::new(HashMap::new());
+    }
+    let key = (font, (px * 4.0).round() as u32);
+    FONTS.with(|m| {
+        let mut m = m.borrow_mut();
+        if let Some(&ptr) = m.get(&key) {
+            return ptr as CFTypeRef;
+        }
+        if m.len() >= 256 {
+            for &ptr in m.values() {
+                if ptr != 0 {
+                    CFRelease(ptr as CFTypeRef);
+                }
+            }
+            m.clear();
+        }
+        let f = match font {
+            Font::Regular => CTFontCreateUIFontForLanguage(2, px, std::ptr::null()),
+            Font::Medium | Font::Bold => CTFontCreateUIFontForLanguage(3, px, std::ptr::null()),
+            Font::Mono => {
+                let name = CFStringCreateWithBytes(std::ptr::null(), b"Menlo".as_ptr(), 5, 0x0800_0100, 0);
+                let f = CTFontCreateWithName(name, px * 0.95, std::ptr::null());
+                CFRelease(name);
+                f
+            }
+        };
+        if !f.is_null() {
+            m.insert(key, f as usize);
+        }
+        f
+    })
 }
 
 #[cfg(target_os = "macos")]
@@ -371,16 +445,7 @@ fn render(s: &str, size: f32, font: Font, scale: f32) -> Line {
     use sys::*;
     unsafe {
         let px = (size * scale) as f64;
-        let ct_font = match font {
-            Font::Regular => CTFontCreateUIFontForLanguage(2, px, std::ptr::null()), // system
-            Font::Medium | Font::Bold => CTFontCreateUIFontForLanguage(3, px, std::ptr::null()), // emphasised system
-            Font::Mono => {
-                let name = CFStringCreateWithBytes(std::ptr::null(), b"Menlo".as_ptr(), 5, 0x0800_0100, 0);
-                let f = CTFontCreateWithName(name, px * 0.95, std::ptr::null());
-                CFRelease(name);
-                f
-            }
-        };
+        let ct_font = cached_font(font, px);
         let text = CFStringCreateWithBytes(std::ptr::null(), s.as_ptr(), s.len() as isize, 0x0800_0100, 0);
         let keys = [kCTFontAttributeName, kCTForegroundColorFromContextAttributeName];
         let values = [ct_font, kCFBooleanTrue];
@@ -390,25 +455,26 @@ fn render(s: &str, size: f32, font: Font, scale: f32) -> Line {
         let (mut ascent, mut descent, mut leading) = (0f64, 0f64, 0f64);
         let width = CTLineGetTypographicBounds(line, &mut ascent, &mut descent, &mut leading);
         let pad = 2i64;
-        let w = (width.ceil() as i64 + pad * 2).max(1) as usize;
-        let h = ((ascent + descent).ceil() as i64 + 2).max(1) as usize;
+        let w = (width.ceil() as i64 + pad * 2).clamp(1, 16384) as usize;
+        let h = ((ascent + descent).ceil() as i64 + 2).clamp(1, 4096) as usize;
         let mut data = vec![0u8; w * h];
         let space = CGColorSpaceCreateDeviceGray();
         let ctx = CGBitmapContextCreate(data.as_mut_ptr() as *mut _, w, h, 8, w, space, 0);
-        CGContextSetAllowsFontSmoothing(ctx, false);
-        CGContextSetShouldSmoothFonts(ctx, false);
-        CGContextSetGrayFillColor(ctx, 1.0, 1.0);
-        // CoreGraphics counts y upwards from the bottom; the baseline sits `descent` above it.
-        CGContextSetTextPosition(ctx, pad as f64, descent.ceil() + 1.0);
-        CTLineDraw(line, ctx);
+        if !ctx.is_null() {
+            CGContextSetAllowsFontSmoothing(ctx, false);
+            CGContextSetShouldSmoothFonts(ctx, false);
+            CGContextSetGrayFillColor(ctx, 1.0, 1.0);
+            // CoreGraphics counts y upwards from the bottom; the baseline sits `descent` above it.
+            CGContextSetTextPosition(ctx, pad as f64, descent.ceil() + 1.0);
+            CTLineDraw(line, ctx);
+            CGContextRelease(ctx);
+        }
         let glyphs = glyph_boxes(s, line, scale);
-        CGContextRelease(ctx);
         CGColorSpaceRelease(space);
         CFRelease(line);
         CFRelease(attributed);
         CFRelease(attrs);
         CFRelease(text);
-        CFRelease(ct_font);
         // Rows come out top row first in memory, which is what the canvas expects.
         let asc = ((h as f64) - descent.ceil() - 1.0) as f32;
         Line { mask: Mask { w, h, data }, width: width as f32 / scale, ascent: asc / scale, descent: descent as f32 / scale, pad, glyphs }

@@ -25,26 +25,36 @@ pub fn gunzip(data: &[u8]) -> Result<Vec<u8>, String> {
         let mut p = pos + 10;
         let mut bsize = None;
         if flg & 4 != 0 {
+            if p + 2 > data.len() {
+                return Err("truncated gzip extra header".into());
+            }
             let xlen = u16::from_le_bytes([data[p], data[p + 1]]) as usize;
+            let xend = p.checked_add(2).and_then(|x| x.checked_add(xlen)).filter(|&e| e <= data.len()).ok_or("truncated gzip extra field")?;
             let mut q = p + 2;
-            while q + 4 <= p + 2 + xlen {
+            while q + 4 <= xend {
                 let (si1, si2, sl) = (data[q], data[q + 1], u16::from_le_bytes([data[q + 2], data[q + 3]]) as usize);
-                if si1 == b'B' && si2 == b'C' && sl == 2 {
+                if si1 == b'B' && si2 == b'C' && sl == 2 && q + 6 <= xend {
                     bsize = Some(u16::from_le_bytes([data[q + 4], data[q + 5]]) as usize + 1);
                 }
-                q += 4 + sl;
+                q = q.saturating_add(4).saturating_add(sl);
             }
-            p += 2 + xlen;
+            p = xend;
         }
         for bit in [8u8, 16] {
             if flg & bit != 0 {
                 while p < data.len() && data[p] != 0 {
                     p += 1;
                 }
+                if p >= data.len() {
+                    return Err("truncated gzip string header".into());
+                }
                 p += 1;
             }
         }
         if flg & 2 != 0 {
+            if p + 2 > data.len() {
+                return Err("truncated gzip CRC16".into());
+            }
             p += 2;
         }
         let Some(bs) = bsize else {
@@ -54,10 +64,7 @@ pub fn gunzip(data: &[u8]) -> Result<Vec<u8>, String> {
                 return Err("truncated gzip member".into());
             }
             let (o, used) = inflate_used(&data[p..], 0, LIMIT.saturating_sub(out.len())).map_err(|e| e.to_string())?;
-            let end = p + used + 8;
-            if end > data.len() {
-                return Err("truncated gzip member".into());
-            }
+            let end = p.checked_add(used).and_then(|e| e.checked_add(8)).filter(|&e| e <= data.len()).ok_or("truncated gzip member")?;
             if crc32(&o) != u32::from_le_bytes([data[end - 8], data[end - 7], data[end - 6], data[end - 5]]) {
                 return Err("gzip member CRC mismatch".into());
             }
@@ -65,13 +72,14 @@ pub fn gunzip(data: &[u8]) -> Result<Vec<u8>, String> {
             pos = end;
             continue;
         };
-        let end = (pos + bs).min(data.len());
+        let end = pos.saturating_add(bs).min(data.len());
         if p > end.saturating_sub(8) {
             return Err("truncated gzip member".into());
         }
         let isize = u32::from_le_bytes([data[end - 4], data[end - 3], data[end - 2], data[end - 1]]) as usize;
         if isize > 0 {
-            out.extend(inflate_max(&data[p..end - 8], isize, LIMIT).map_err(|e| e.to_string())?);
+            let budget = LIMIT.saturating_sub(out.len());
+            out.extend(inflate_max(&data[p..end - 8], isize.min(budget), budget).map_err(|e| e.to_string())?);
         }
         pos = end;
     }

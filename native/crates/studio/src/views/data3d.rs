@@ -317,11 +317,21 @@ impl View for Data3d {
     fn applies(&self, _kind: ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.worker.as_ref().is_some_and(|w| w.shared.lock().map(|s| !s.done).unwrap_or(false)) || self.autostart && self.worker.is_none()
     }
     fn wants_path(&self) -> bool {
         self.choosing
+    }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("csv" | "tsv" | "json" | "jsonl" | "parquet" | "arrow" | "feather" | "ipc" | "txt"))
     }
     fn path_chosen(&mut self, ctx: &mut Ctx, path: &str) {
         self.choosing = false;
@@ -624,7 +634,15 @@ impl View for Data3d {
         // The stage.
         let Some(wk) = &self.worker else {
             ui.card(view);
-            super::empty(ui, view, &tr("No dataset mapped"), &tr("Give a dataset file or folder and press Map. Text is embedded by a sentence encoder, pictures by a vision encoder, sound by an audio encoder, tables by their columns."));
+            let inner = view.inset(32.0);
+            let title = tr("No dataset mapped");
+            let msg = tr("Give a dataset file or folder and press Map. Text is embedded by a sentence encoder, pictures by a vision encoder, sound by an audio encoder, tables by their columns.");
+            let tw = inner.w.min(460.0);
+            let mh = ui.paragraph_height(tw, &msg, 13.0, Font::Regular);
+            let bx = inner.x + (inner.w - tw) / 2.0;
+            let by = inner.y + ((inner.h - (28.0 + mh)) * 0.42).max(0.0);
+            ui.label(Rect::new(bx, by, tw, 24.0), &title, 16.0, Font::Bold, t.ink);
+            ui.paragraph(Rect::new(bx, by + 30.0, tw, mh + 8.0), &msg, 13.0, Font::Regular, t.ink2);
             return;
         };
         let shared = wk.shared.clone();

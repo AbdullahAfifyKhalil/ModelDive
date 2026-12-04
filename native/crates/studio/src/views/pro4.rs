@@ -192,6 +192,9 @@ impl View for TrainingRuns {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.job.is_some()
     }
@@ -827,15 +830,23 @@ pub fn parse_line(line: &str, last: &Json) -> Option<Result<(String, Json), Stri
     }
     let (name, rest) = l.split_once(char::is_whitespace).unwrap_or((l, ""));
     let mut rest = rest.trim().to_string();
-    // $last.key → the previous result's field, as JSON.
-    while let Some(i) = rest.find("$last.") {
+    // $last.key → the previous result's field, as JSON. Advance cursor past each replacement
+    // so a previous result containing "$last." cannot trigger an infinite loop.
+    let mut cursor = 0usize;
+    while let Some(rel) = rest[cursor..].find("$last.") {
+        let i = cursor + rel;
         let tail = &rest[i + 6..];
         let end = tail.find(|c: char| !(c.is_alphanumeric() || c == '_' || c == '.')).unwrap_or(tail.len());
         let mut v = last.clone();
         for k in tail[..end].split('.') {
             v = v.get(k).cloned().unwrap_or(Json::Null);
         }
-        rest = format!("{}{}{}", &rest[..i], v.to_compact(), &tail[end..]);
+        let rep = v.to_compact();
+        let after = tail[end..].to_string();
+        rest.truncate(i);
+        rest.push_str(&rep);
+        cursor = rest.len();
+        rest.push_str(&after);
     }
     let args = if rest.is_empty() { Ok(Json::object()) } else { Json::parse(&rest).map_err(|e| format!("{name}: arguments are not JSON ({e})")) };
     Some(args.map(|a| (name.to_string(), a)))
@@ -867,8 +878,9 @@ impl ScriptConsole {
                         break;
                     }
                 };
-                if name.starts_with("view.script_console.") || name.starts_with("view_script_console_") {
-                    say(false, format!("{name}: a script cannot run scripts"));
+                let norm = name.replace('.', "_");
+                if norm.starts_with("view_script_console_") || norm.starts_with("view_plugins_") || norm.starts_with("tokens_") {
+                    say(false, format!("{name}: a script cannot run scripts, plugins or manage tokens"));
                     break;
                 }
                 say(true, format!("› {name} {}", short(&args.to_compact(), 200)));
@@ -908,6 +920,9 @@ impl View for ScriptConsole {
         mark("Drive the app with a few lines: one capability call per line, results below; the Python bridge does the same from a notebook")
     }
     fn applies(&self, _kind: crate::ModelKind) -> bool {
+        true
+    }
+    fn works_without_model(&self) -> bool {
         true
     }
     fn busy(&self) -> bool {
@@ -958,14 +973,14 @@ impl View for ScriptConsole {
         let th = ui.theme.clone();
         let r = header(ui, r, &tr("Script console"), &tr("Every feature of the app is a capability. Write one call per line — the same names the API, MCP and the Python bridge use — and run them in order."));
         let (left, right) = r.take_left((r.w * 0.45).max(280.0));
-        let (edit, bar) = left.pad(0.0, 0.0, 12.0, 0.0).take_bottom(44.0);
+        let (bar, edit) = left.pad(0.0, 0.0, 12.0, 0.0).take_bottom(44.0);
         crate::components::act::text_area(ui, "run", id("script-text"), edit, &mut self.script, "model.current");
         let bar = bar.pad(0.0, 10.0, 0.0, 0.0);
         if crate::components::act::button_enabled(ui, "run", ui.at(bar, 0.0, 120.0, bar.y, 32.0), &tr("Run"), ButtonKind::Primary, !self.running) {
             let s = self.start(ctx);
             ctx.notify(modeldive_ui::NoticeKind::Info, s);
         }
-        if crate::components::act::button(ui, "example", ui.at(bar, 130.0, 150.0, bar.y, 32.0), &tr("Example"), ButtonKind::Ghost) {
+        if crate::components::act::button(ui, "example", ui.at(bar, 130.0, 130.0, bar.y, 32.0), &tr("Example"), ButtonKind::Ghost) {
             self.script = EXAMPLE_SCRIPT.to_string();
         }
         let out = ui.panel(right, &tr("Output"));
@@ -1078,6 +1093,9 @@ impl View for Plugins {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.running.is_some()
     }
@@ -1150,8 +1168,9 @@ impl View for Plugins {
         let mut y = r.y;
         ui.label(ui.at(r, 0.0, r.w - 200.0, y + 6.0, 18.0), &trf("Folder: {}", &[&plugins::folder().display().to_string()]), 11.5, Font::Mono, th.muted);
         if crate::components::act::button(ui, "example", ui.at(r, r.w - 190.0, 190.0, y, 30.0), &tr("Add the example plugin"), ButtonKind::Normal) {
-            let s = self.act(ctx, "example", &Json::object());
-            ctx.notice = s.map(|s| (s, 0.0));
+            if let Some(s) = self.act(ctx, "example", &Json::object()) {
+                ctx.notify(modeldive_ui::NoticeKind::Success, s);
+            }
         }
         y += 42.0;
         let (lr, rr) = Rect::new(r.x, y, r.w, r.bottom() - y).take_left((r.w * 0.5).max(300.0));

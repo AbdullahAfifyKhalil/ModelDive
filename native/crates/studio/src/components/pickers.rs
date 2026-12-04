@@ -8,6 +8,11 @@ use modeldive_ui::{id, Font, Ui};
 
 use crate::workspace::Workspace;
 
+/// Natural width of a translated `segmented` control.
+pub fn segmented_width(ui: &mut Ui, options: &[&'static str]) -> f32 {
+    options.iter().map(|o| ui.text_width(&tr(o), 12.5, Font::Medium) + 22.0).sum::<f32>() + 4.0
+}
+
 /// `Ui::segmented` with the options translated. The row grows when the words need more room
 /// than it was given (towards the trailing side).
 pub fn segmented(ui: &mut Ui, r: Rect, options: &[&'static str], chosen: usize) -> Option<usize> {
@@ -16,6 +21,14 @@ pub fn segmented(ui: &mut Ui, r: Rect, options: &[&'static str], chosen: usize) 
     let need: f32 = words.iter().map(|w| ui.text_width(w, 12.5, Font::Medium) + 22.0).sum::<f32>() + 4.0;
     let w = r.w.max(need);
     let r = if ui.state.rtl { Rect::new(r.right() - w, r.y, w, r.h) } else { Rect::new(r.x, r.y, w, r.h) };
+    ui.segmented(r, &words, chosen)
+}
+
+/// `Ui::segmented` with the options translated, constrained strictly within `r` so it never
+/// overflows into neighbouring controls on narrow windows.
+pub fn segmented_fit(ui: &mut Ui, r: Rect, options: &[&'static str], chosen: usize) -> Option<usize> {
+    let words: Vec<String> = options.iter().map(|o| tr(o)).collect();
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
     ui.segmented(r, &words, chosen)
 }
 

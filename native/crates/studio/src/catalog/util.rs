@@ -37,25 +37,27 @@ pub fn base64_decode(s: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// `n` random bytes as hex: from the system's random source, or (where there is none) mixed
-/// from the clock, the process id and addresses — weaker, and said so in the docs.
+/// `n` cryptographically secure random bytes as hex, from the OS CSPRNG (`/dev/urandom` on Unix,
+/// `BCryptGenRandom` on Windows). Panics rather than falling back to weak entropy if the OS CSPRNG
+/// is unavailable.
 pub fn random_hex(n: usize) -> String {
     let mut bytes = vec![0u8; n];
     #[cfg(unix)]
-    let ok = {
+    {
         use std::io::Read;
-        std::fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut bytes)).is_ok()
-    };
-    #[cfg(not(unix))]
-    let ok = false;
-    if !ok {
-        let mut x = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(1) ^ (std::process::id() as u64) << 32 ^ (&bytes as *const _ as u64);
-        for b in bytes.iter_mut() {
-            x ^= x << 13;
-            x ^= x >> 7;
-            x ^= x << 17;
-            *b = (x >> 24) as u8;
+        std::fs::File::open("/dev/urandom")
+            .and_then(|mut f| f.read_exact(&mut bytes))
+            .expect("OS CSPRNG (/dev/urandom) is unavailable");
+    }
+    #[cfg(windows)]
+    {
+        #[link(name = "bcrypt")]
+        extern "system" {
+            fn BCryptGenRandom(h_alg: *mut std::ffi::c_void, pb_buf: *mut u8, cb_buf: u32, dw_flags: u32) -> i32;
         }
+        const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 0x0000_0002;
+        let status = unsafe { BCryptGenRandom(std::ptr::null_mut(), bytes.as_mut_ptr(), bytes.len() as u32, BCRYPT_USE_SYSTEM_PREFERRED_RNG) };
+        assert!(status >= 0, "OS CSPRNG (BCryptGenRandom) failed with status {status}");
     }
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
@@ -126,7 +128,16 @@ fn refuse_private(p: &Path) -> Result<(), CallError> {
     let canon = |q: &Path| q.canonicalize().unwrap_or_else(|_| q.to_path_buf());
     let full = canon(p);
     let full = if full.exists() { full } else { p.parent().map(|d| canon(d).join(p.file_name().unwrap_or_default())).unwrap_or(full) };
-    if full.starts_with(canon(&secrets)) || full.file_name().is_some_and(|n| n == "settings.json") {
+    let secrets_canon = canon(&secrets);
+    let in_secrets = if cfg!(any(target_os = "macos", windows)) {
+        let f = full.to_string_lossy().to_ascii_lowercase();
+        let s = secrets_canon.to_string_lossy().to_ascii_lowercase();
+        f == s || f.starts_with(&format!("{s}/")) || f.starts_with(&format!("{s}\\"))
+    } else {
+        full.starts_with(&secrets_canon)
+    };
+    let is_settings = full.file_name().is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case("settings.json"));
+    if in_secrets || is_settings {
         return Err(CallError::new("refused", "that path holds the app's private settings"));
     }
     Ok(())

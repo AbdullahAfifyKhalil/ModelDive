@@ -145,6 +145,9 @@ impl View for Upstream {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.job.is_some()
     }

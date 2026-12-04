@@ -195,6 +195,13 @@ impl View for Chat {
     fn wants_path(&self) -> bool {
         self.look.choosing
     }
+    fn cancel_path(&mut self) {
+        self.look.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("png" | "jpg" | "jpeg" | "bmp" | "webp" | "gif" | "tif" | "tiff" | "heic" | "heif"))
+    }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.look.choosing = false;
         self.look.path = path.to_string();
@@ -484,7 +491,7 @@ impl View for Chat {
         let (button, field) = ui.trail(compose, send_w);
         let field = if ui.state.rtl { field.pad(10.0, 0.0, 0.0, 0.0) } else { field.pad(0.0, 0.0, 10.0, 0.0) };
         modeldive_ui::audit::bind("send");
-        let sent = ui.text_area(id("chat-input"), field, &mut self.input, &tr("Message the model… (Enter sends, Shift-Enter for a new line)"));
+        let sent = ui.chat_input(id("chat-input"), field, &mut self.input, &tr("Message the model… (Enter sends, Shift-Enter for a new line)"));
         let busy = self.stream.is_some();
         if busy {
             modeldive_ui::audit::bind("stop");

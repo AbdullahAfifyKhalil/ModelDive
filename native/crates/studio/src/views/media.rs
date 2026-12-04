@@ -818,6 +818,13 @@ impl View for Listen {
     fn wants_path(&self) -> bool {
         self.choosing
     }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("wav" | "mp3" | "m4a" | "aiff" | "aif" | "flac" | "ogg" | "opus" | "aac"))
+    }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.choosing = false;
         self.path = path.to_string();
@@ -936,11 +943,6 @@ impl View for Listen {
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.pump(ctx);
-        for d in ui.input.dropped.iter() {
-            if !d.starts_with("save:") {
-                self.path = d.clone();
-            }
-        }
         if crate::components::remote::run_choice(ui, ctx, r) {
             return;
         }
@@ -1277,6 +1279,17 @@ impl View for See {
     fn wants_path(&self) -> bool {
         self.choosing || self.vit.choosing || self.clip.choosing || self.clip.vit.choosing || self.look.choosing
     }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+        self.vit.choosing = false;
+        self.clip.choosing = false;
+        self.clip.vit.choosing = false;
+        self.look.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("png" | "jpg" | "jpeg" | "bmp" | "webp" | "gif" | "tif" | "tiff" | "heic" | "heif"))
+    }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.choosing = false;
         self.vit.choosing = false;
@@ -1286,10 +1299,9 @@ impl View for See {
         self.clip.vit.choosing = false;
         self.clip.path = path.to_string();
         self.clip.vit.path = path.to_string();
-        if std::mem::take(&mut self.look.choosing) {
-            self.look.attach(path);
-        }
+        self.look.choosing = false;
         self.look.path = path.to_string();
+        self.look.attach(path);
     }
     fn act(&mut self, ctx: &mut Ctx, action: &str, args: &modeldive_core::Json) -> Option<String> {
         if ctx.model.as_ref().is_some_and(|m| m.vlm_model) {
@@ -1370,11 +1382,6 @@ impl View for See {
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.pump(ctx);
-        for d in ui.input.dropped.iter() {
-            if !d.starts_with("save:") {
-                self.path = d.clone();
-            }
-        }
         if crate::components::remote::run_choice(ui, ctx, r) {
             return;
         }

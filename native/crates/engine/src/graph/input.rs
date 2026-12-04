@@ -258,7 +258,7 @@ pub fn signal(steps: usize, features: usize, kind: usize, seed: u64) -> Vec<f32>
 
 fn sequence_shape(p: &Port, steps: usize, features: usize) -> Vec<usize> {
     match p.dims.len() {
-        0 | 1 => vec![steps],
+        0 | 1 => if features <= 1 { vec![steps] } else { vec![steps, features] },
         2 => vec![steps, features],
         _ => {
             // [1, T, F] (batch first) or [T, 1, F]: the free dimension is time; a fixed shape

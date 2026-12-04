@@ -9419,3 +9419,20 @@ pLDDT	pLDDT
 pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT moy. {} · ≥90 {}% · <50 {}%
 pick cellular context & perturbation · Predict streams live CellGemma residual shifts	choisissez le contexte cellulaire et la perturbation · Prédire diffuse les résidus CellGemma en direct
 vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	vs PDB {} : TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}
+Demo	Démo
+Home	Accueil
+Load example	Charger un exemple
+Model tools ({})	Outils du modèle ({})
+Needs model	Modèle requis
+No sequences yet	Aucune séquence pour l'instant
+Open Newick…	Ouvrir Newick…
+Open a model to use	Ouvrir un modèle pour utiliser
+Open a model to use {}	Ouvrir un modèle pour utiliser {}
+Paste two DNA, RNA or protein sequences above and press Align, or press Load example.	Collez deux séquences ADN, ARN ou protéiques ci-dessus et cliquez sur Aligner, ou cliquez sur Charger un exemple.
+Sequence A	Séquence A
+Sequence B	Séquence B
+Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	Affichage du génome de démonstration intégré (chr1) — ouvrez un fichier FASTA, SAM/BAM/CRAM, VCF ou GFF/BED dans l'onglet Fichiers pour inspecter vos propres données.
+This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	Cette vue inspecte ou exécute un modèle ouvert. Ouvrez un fichier de modèle local, parcourez Hugging Face ou Kaggle, ou analysez votre ordinateur dans le Zoo de modèles — ModelDive s'ouvrira directement sur cette vue.
+Views that inspect or run a loaded model — click any to preview and open a model	Vues qui inspectent ou exécutent un modèle chargé — cliquez sur l'une d'elles pour l'aperçu et ouvrir un modèle
+Welcome screen: open a model from disk, Hugging Face or Kaggle	Écran d'accueil : ouvrir un modèle depuis le disque, Hugging Face ou Kaggle
+or drop a model on this window	ou déposez un modèle sur cette fenêtre

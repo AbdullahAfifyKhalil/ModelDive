@@ -34,7 +34,7 @@ impl Entry {
 }
 
 fn home() -> PathBuf {
-    std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default()
+    std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(PathBuf::from).unwrap_or_default()
 }
 
 /// The places looked at by default, with their kind.
@@ -110,10 +110,14 @@ fn folder_entry(dir: &Path, files: &[PathBuf], place: &str) -> Entry {
 
 fn walk(dir: &Path, place: &str, depth: usize, found: &mut dyn FnMut(Entry) -> bool) -> bool {
     let Ok(read) = std::fs::read_dir(dir) else { return true };
-    let mut children: Vec<PathBuf> = read.filter_map(|e| e.ok().map(|e| e.path())).collect();
-    children.sort();
-    let weights: Vec<PathBuf> = children.iter().filter(|p| !p.is_dir() && is_weights(p) && size(p) >= MIN_BYTES).cloned().collect();
-    let has_config = children.iter().any(|p| p.file_name().is_some_and(|n| n == "config.json" || n == "model_index.json"));
+    let mut entries: Vec<(PathBuf, Option<std::fs::FileType>)> = read.filter_map(|e| e.ok().map(|e| (e.path(), e.file_type().ok()))).collect();
+    entries.sort_by(|a, b| a.0.cmp(&b.0));
+    let weights: Vec<PathBuf> = entries
+        .iter()
+        .filter(|(p, ft)| !ft.as_ref().is_some_and(|t| t.is_dir()) && !p.is_dir() && is_weights(p) && size(p) >= MIN_BYTES)
+        .map(|(p, _)| p.clone())
+        .collect();
+    let has_config = entries.iter().any(|(p, _)| p.file_name().is_some_and(|n| n == "config.json" || n == "model_index.json"));
     if !weights.is_empty() {
         // A folder of shards or a Hugging Face-style folder is one model; loose files are each one.
         let shards = weights.iter().filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().contains("-of-"))).count();
@@ -133,9 +137,10 @@ fn walk(dir: &Path, place: &str, depth: usize, found: &mut dyn FnMut(Entry) -> b
     if depth >= MAX_DEPTH {
         return true;
     }
-    for c in children {
+    for (c, ft) in entries {
         let n = c.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-        if n.starts_with('.') || SKIP.contains(&n.as_str()) || !c.is_dir() {
+        // Use file_type (lstat) so symlinked directories cannot cause infinite loops.
+        if n.starts_with('.') || SKIP.contains(&n.as_str()) || !ft.is_some_and(|t| t.is_dir()) {
             continue;
         }
         // Core ML packages and diffusers folders are models with sub-folders: one entry each.
@@ -154,7 +159,19 @@ fn walk(dir: &Path, place: &str, depth: usize, found: &mut dyn FnMut(Entry) -> b
 
 fn dir_size(d: &Path, depth: usize) -> u64 {
     let Ok(read) = std::fs::read_dir(d) else { return 0 };
-    read.filter_map(|e| e.ok()).map(|e| e.path()).map(|p| if p.is_dir() && depth < 6 { dir_size(&p, depth + 1) } else { size(&p) }).sum()
+    read.filter_map(|e| e.ok())
+        .map(|e| {
+            let ft = e.file_type().ok();
+            let p = e.path();
+            if ft.is_some_and(|t| t.is_dir()) && depth < 6 {
+                dir_size(&p, depth + 1)
+            } else if ft.is_some_and(|t| t.is_file()) {
+                size(&p)
+            } else {
+                0
+            }
+        })
+        .sum()
 }
 
 /// Scan the given roots (default places when empty) plus Ollama's library. `found` sees each

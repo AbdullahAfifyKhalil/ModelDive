@@ -5,7 +5,7 @@
 
 
 use modeldive_ui::canvas::Rect;
-use modeldive_ui::{id, ButtonKind, Cursor, Font, Key, Ui};
+use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
 use super::{markdown, steps, suggest, Assistant, Snapshot, Turn, ATTACHED};
 use crate::lang::{mark, tr, tr_dyn, trf};
@@ -81,7 +81,7 @@ impl Assistant {
             if ui.input.down {
                 let (cw, _) = ui.canvas.size();
                 let w = if rtl { ui.input.mouse.0 } else { cw - ui.input.mouse.0 };
-                settings.assistant_width = (w.round() as usize).clamp(320, 760);
+                settings.assistant_width = (w.round() as usize).clamp(280, 760);
             } else {
                 self.resizing = false;
             }
@@ -117,27 +117,11 @@ impl Assistant {
             let lw = ui.text_width(&label, 12.0, Font::Regular) + 12.0;
             ui.label(ui.at(inner, 0.0, lw, y, 28.0), &label, 12.0, Font::Regular, t.muted);
             if ui.text_field(id("assistant-model"), ui.at(inner, lw, inner.w - lw, y, 28.0), &mut model, &tr("model name, e.g. from the provider's list")) || model != provider.model {
-                settings.providers[settings.provider].model = model;
+                if let Some(p) = settings.providers.get_mut(settings.provider) {
+                    p.model = model;
+                }
             }
             y += 34.0;
-            if needs_setup {
-                ui.label(Rect::new(inner.x, y, inner.w, 18.0), &trf("Your {} API key", &[&provider.name]), 12.0, Font::Medium, t.ink2);
-                y += 20.0;
-                let save = tr("Save");
-                let sw = ui.button_width(&save).max(64.0);
-                let field = ui.at(inner, 0.0, inner.w - sw - 6.0, y, 28.0);
-                let entered = ui.secret_field(id("assistant-key"), field, &mut self.key_draft, &tr("paste the key"));
-                if (ui.button(ui.at(inner, inner.w - sw, sw, y, 28.0), &save, ButtonKind::Primary) || entered) && !self.key_draft.trim().is_empty() {
-                    if provider.set_key(settings, self.key_draft.trim()) {
-                        self.key_draft.clear();
-                        self.error = None;
-                        self.setup = None;
-                    } else {
-                        self.error = Some(tr("The Keychain refused to store the key. You can keep keys in a private file instead (Settings → Assistant)."));
-                    }
-                }
-                y += 34.0;
-            }
         } else {
             ui.label(Rect::new(inner.x, y, inner.w, 18.0), &tr("Answers come from the open model, on this computer."), 12.0, Font::Regular, t.muted);
             y += 24.0;
@@ -170,44 +154,78 @@ impl Assistant {
         let mut confirm_pick: Option<&'static str> = None;
         let mut setup_pick: Option<usize> = None;
         let mut add_key = false;
+        let mut save_key = false;
         let mut dismiss_notice = false;
         let local_index = settings.providers.iter().position(|p| p.kind == ApiKind::Local);
         let hf_index = settings.providers.iter().position(|p| p.name == HF_PROVIDER);
+        let mut key_draft = std::mem::take(&mut self.key_draft);
         let me = &*self;
         ui.scroll(wid, conv, |ui, area| {
             let mut y = area.y + 4.0;
             let w = area.w - 8.0;
             let x = area.x;
             if needs_setup {
-                // The panel never looks dead: say what it needs, with a way to each choice.
+                // One unified setup card (inline key input + fallback choices) so nothing duplicates or crushes suggestions.
                 let card_y = y;
-                let text_h = ui.paragraph_height(w - 24.0, &tr("Add an API key (OpenAI-compatible or Anthropic), or let the open model answer on this computer."), 12.5, Font::Regular);
-                let mut buttons: Vec<(String, u8)> = vec![(tr("Add a key"), 0)];
+                let has_key_input = provider.kind != ApiKind::Local;
+                let desc = tr("Add an API key (OpenAI-compatible or Anthropic), or let the open model answer on this computer.");
+                let text_h = ui.paragraph_height(w - 24.0, &desc, 12.0, Font::Regular);
+                let mut alt_buttons: Vec<(String, u8)> = Vec::new();
                 if info.local_chat {
-                    buttons.push((tr("Use the open model"), 1));
+                    alt_buttons.push((tr("Use the open model"), 1));
                 }
                 if has_hf {
-                    buttons.push((tr("Use a hosted Hugging Face model"), 2));
+                    alt_buttons.push((tr("Use a hosted Hugging Face model"), 2));
                 }
-                let card = Rect::new(x, card_y, w, 40.0 + text_h + buttons.len() as f32 * 36.0 + 6.0);
+                alt_buttons.push((if has_key_input { tr("Settings") } else { tr("Add a key") }, 0));
+                let key_h = if has_key_input { 36.0 } else { 0.0 };
+                // Pack alternative buttons cleanly into rows that fit `w - 24`.
+                let mut rows: Vec<Vec<(String, u8, f32)>> = Vec::new();
+                let max_row_w = (w - 24.0).max(80.0);
+                for (label, what) in alt_buttons {
+                    let bw = (ui.button_width(&label) + 4.0).min(max_row_w);
+                    let fits = rows.last().is_some_and(|r| r.iter().map(|x| x.2 + 6.0).sum::<f32>() + bw <= max_row_w);
+                    if fits {
+                        rows.last_mut().unwrap().push((label, what, bw));
+                    } else {
+                        rows.push(vec![(label, what, bw)]);
+                    }
+                }
+                let card_h = 38.0 + text_h + key_h + rows.len() as f32 * 34.0 + 8.0;
+                let card = Rect::new(x, card_y, w, card_h);
                 ui.canvas.fill_round_rect(card, 10.0, t.warning.with_alpha(0.1));
                 ui.canvas.stroke_round_rect(card, 10.0, 1.0, t.warning.with_alpha(0.5));
                 note("setup", card);
-                ui.label(ui.at(card, 12.0, card.w - 24.0, card.y + 10.0, 20.0), &tr("The assistant needs a provider"), 13.5, Font::Bold, t.ink);
-                ui.paragraph(Rect::new(card.x + 12.0, card.y + 34.0, card.w - 24.0, text_h + 4.0), &tr("Add an API key (OpenAI-compatible or Anthropic), or let the open model answer on this computer."), 12.5, Font::Regular, t.ink2);
-                let mut by = card.y + 40.0 + text_h;
-                for (k, (label, what)) in buttons.iter().enumerate() {
-                    let bw = (ui.button_width(label) + 8.0).min(card.w - 24.0);
-                    let b = ui.at(card, 12.0, bw, by, 30.0);
-                    note(["setup_key", "setup_local", "setup_hf"][*what as usize], b);
-                    if ui.button(b, label, if k == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
-                        match what {
-                            0 => add_key = true,
-                            1 => setup_pick = local_index,
-                            _ => setup_pick = hf_index,
-                        }
+                ui.label(ui.at(card, 12.0, card.w - 24.0, card.y + 10.0, 20.0), &tr("The assistant needs a provider"), 13.0, Font::Bold, t.ink);
+                ui.paragraph(Rect::new(card.x + 12.0, card.y + 32.0, card.w - 24.0, text_h + 4.0), &desc, 12.0, Font::Regular, t.ink2);
+                let mut by = card.y + 38.0 + text_h;
+                if has_key_input {
+                    let save_l = tr("Save");
+                    let sw = ui.button_width(&save_l).max(60.0);
+                    let fw = (card.w - 24.0 - sw - 6.0).max(60.0);
+                    let field = ui.at(card, 12.0, fw, by, 28.0);
+                    let entered = ui.secret_field(id("assistant-key"), field, &mut key_draft, &tr("paste the key"));
+                    if (ui.button(ui.at(card, 12.0 + fw + 6.0, sw, by, 28.0), &save_l, ButtonKind::Primary) || entered) && !key_draft.trim().is_empty() {
+                        save_key = true;
                     }
                     by += 36.0;
+                }
+                for row in &rows {
+                    let mut bx = 12.0;
+                    for (label, what, bw) in row {
+                        let b = ui.at(card, bx, *bw, by, 28.0);
+                        note(["setup_key", "setup_local", "setup_hf"][*what as usize], b);
+                        let kind = if !has_key_input && *what == 0 { ButtonKind::Primary } else if *what == 0 { ButtonKind::Ghost } else { ButtonKind::Normal };
+                        if ui.button(b, label, kind) {
+                            match what {
+                                0 => add_key = true,
+                                1 => setup_pick = local_index,
+                                _ => setup_pick = hf_index,
+                            }
+                        }
+                        bx += bw + 6.0;
+                    }
+                    by += 34.0;
                 }
                 y = card.bottom() + 12.0;
             }
@@ -360,7 +378,19 @@ impl Assistant {
             // Calls that write files, use the network or change settings wait for a yes.
             let held: Vec<String> = me.to_confirm().iter().map(|c| steps::line(c, &me.names).0).collect();
             if !held.is_empty() {
-                let h = 30.0 + held.len() as f32 * 18.0 + 36.0;
+                let labels = [(tr("Allow once"), "allow", 0usize), (tr("Always in this chat"), "always", 1), (tr("Deny"), "deny", 2)];
+                let max_bw = (w - 20.0).max(60.0);
+                let mut rows: Vec<Vec<(String, &'static str, usize, f32)>> = Vec::new();
+                for (label, what, k) in labels {
+                    let bw = (ui.text_width(&label, 12.0, Font::Medium) + 22.0).min(max_bw);
+                    let fits = rows.last().is_some_and(|r| r.iter().map(|x| x.3 + 6.0).sum::<f32>() + bw <= max_bw);
+                    if fits {
+                        rows.last_mut().unwrap().push((label, what, k, bw));
+                    } else {
+                        rows.push(vec![(label, what, k, bw)]);
+                    }
+                }
+                let h = 30.0 + held.len() as f32 * 18.0 + rows.len() as f32 * 32.0 + 6.0;
                 let card = Rect::new(x, y, w, h);
                 ui.canvas.fill_round_rect(card, 8.0, t.warning.with_alpha(0.1));
                 ui.canvas.stroke_round_rect(card, 8.0, 1.0, t.warning.with_alpha(0.6));
@@ -370,16 +400,18 @@ impl Assistant {
                     ui.label(ui.at(card, 14.0, w - 28.0, yy, 18.0), &format!("• {l}"), 12.0, Font::Regular, t.ink);
                     yy += 18.0;
                 }
-                let labels = [(tr("Allow once"), "allow"), (tr("Always in this chat"), "always"), (tr("Deny"), "deny")];
-                let mut bx = 10.0;
-                for (k, (label, what)) in labels.iter().enumerate() {
-                    let bw = ui.text_width(label, 12.0, Font::Medium) + 22.0;
-                    let b = ui.at(card, bx, bw, yy + 4.0, 26.0);
-                    note(["confirm_allow", "confirm_always", "confirm_deny"][k], b);
-                    if ui.button(b, label, if k == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
-                        confirm_pick = Some(*what);
+                let mut by = yy + 4.0;
+                for row in &rows {
+                    let mut bx = 10.0;
+                    for (label, what, k, bw) in row {
+                        let b = ui.at(card, bx, *bw, by, 26.0);
+                        note(["confirm_allow", "confirm_always", "confirm_deny"][*k], b);
+                        if ui.button(b, label, if *k == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
+                            confirm_pick = Some(*what);
+                        }
+                        bx += bw + 6.0;
                     }
-                    bx += bw + 6.0;
+                    by += 32.0;
                 }
                 y += h + 8.0;
             }
@@ -413,6 +445,16 @@ impl Assistant {
             }
             y - area.y + 8.0
         });
+        self.key_draft = key_draft;
+        if save_key && !self.key_draft.trim().is_empty() {
+            if provider.set_key(settings, self.key_draft.trim()) {
+                self.key_draft.clear();
+                self.error = None;
+                self.setup = None;
+            } else {
+                self.error = Some(tr("The Keychain refused to store the key. You can keep keys in a private file instead (Settings → Assistant)."));
+            }
+        }
         if let Some((kind, msg, since)) = self.notice.clone() {
             let since = if since == 0.0 { ui.input.time } else { since };
             if dismiss_notice || ui.input.time - since > 4.0 {
@@ -502,13 +544,7 @@ impl Assistant {
         let field_h = (input_r.bottom() - field_top - bar_h - 4.0).max(48.0);
         let field = Rect::new(input_r.x, field_top, input_r.w, field_h);
         note("input", field);
-        let submitted = ui.text_area(id("assistant-input"), field, &mut self.input, &tr("Ask about the model…  (Enter sends, Shift-Enter for a new line)"));
-        let enter = ui.state.focus == Some(id("assistant-input")) && ui.input.key(Key::Enter) && !ui.input.shift;
-        if enter {
-            while self.input.ends_with('\n') {
-                self.input.pop();
-            }
-        }
+        let submitted = ui.chat_input(id("assistant-input"), field, &mut self.input, &tr("Ask about the model…  (Enter sends, Shift-Enter for a new line)"));
         let bar = Rect::new(input_r.x, field.bottom() + 6.0, input_r.w, 26.0);
         let bw = ui.button_width(&tr("Send")).max(ui.button_width(&tr("Stop"))).max(58.0);
         let attach_l = tr("Attach a picture");
@@ -534,7 +570,7 @@ impl Assistant {
             if ui.button(br, &tr("Stop"), ButtonKind::Normal) {
                 self.stop();
             }
-        } else if ui.button(br, &tr("Send"), ButtonKind::Primary) || submitted || enter {
+        } else if ui.button(br, &tr("Send"), ButtonKind::Primary) || submitted {
             self.send(settings, snap());
         }
         if self.worker.is_some() || self.image_picker.is_some() {

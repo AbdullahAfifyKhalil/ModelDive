@@ -196,12 +196,23 @@ pub trait View {
     fn wants_path(&self) -> bool {
         false
     }
+    /// The user cancelled the open/save dialog started by this view.
+    fn cancel_path(&mut self) {}
+    /// True when this view accepts a file dropped onto the window (e.g. a dataset, image, audio or DNA file).
+    fn accepts_drop(&self, _path: &str) -> bool {
+        false
+    }
     fn path_chosen(&mut self, _ctx: &mut Ctx, _path: &str) {}
     /// Does this view make sense for a model of this kind? (The sidebar hides the others.)
     fn applies(&self, kind: crate::ModelKind) -> bool {
         use crate::ModelKind::*;
         // By default a view is for text generation models; the model pages are for all.
         matches!(kind, TextGeneration | Unknown) || matches!(self.group(), "Model" | "Compare" | "App" | "Test")
+    }
+    /// Whether this view works meaningfully without a model open (shown directly at launch;
+    /// model-only views instead open a dedicated screen prompting the user to open a model).
+    fn works_without_model(&self) -> bool {
+        false
     }
     /// What this view is showing, in words and numbers, for the assistant.
     fn context(&self, _ctx: &Ctx) -> String {

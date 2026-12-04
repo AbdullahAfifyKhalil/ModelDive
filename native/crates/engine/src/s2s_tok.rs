@@ -111,7 +111,11 @@ impl S2sTokenizer {
                     ids.insert(piece.clone(), id as u32);
                 }
             }
-            let mut tokens = vec![String::new(); ids.values().map(|&i| i as usize + 1).max().unwrap_or(0)];
+            let size = ids.values().map(|&i| (i as usize).saturating_add(1)).max().unwrap_or(0);
+            if size > 2_000_000 {
+                return Err(Error::new(format!("The translation vocabulary size ({size}) exceeds the supported limit")));
+            }
+            let mut tokens = vec![String::new(); size];
             for (t, &i) in &ids {
                 tokens[i as usize] = t.clone();
             }

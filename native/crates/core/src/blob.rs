@@ -58,7 +58,7 @@ impl Blob {
                 "{} is truncated: wanted bytes {}..{} of {}",
                 self.name(),
                 offset,
-                offset + buf.len() as u64,
+                offset.saturating_add(buf.len() as u64),
                 self.len
             )));
         }

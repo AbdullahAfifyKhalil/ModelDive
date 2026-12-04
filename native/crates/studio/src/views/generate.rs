@@ -364,10 +364,15 @@ impl Generate {
         ui.label(top, &label, 9.5, Font::Mono, c(MUTED));
         // The prompt (and the picture, as an image-to-image source) can go on to other views.
         let ow = crate::components::open_in_width(ui);
+        let save_label = tr("Save");
+        let save_w = if self.image.is_some() { ui.button_width(&save_label).max(60.0) } else { 0.0 };
         let mut gen_target = crate::workspace::Target::new().prompt(&self.prompt);
         gen_target.about = Some(format!("A picture made in Generate ({label}); prompt: {}; {} steps shown so far", self.prompt, self.frames.len()));
         let choices = [(mark("Live"), gen_target)];
         crate::components::open_in_menu(ui, ctx, Rect::new(top.right() - ow, top.y - 3.0, ow, 20.0), Some(img_r), id("gen-open-in"), &choices);
+        if self.image.is_some() && ui.button(Rect::new(top.right() - ow - save_w - 6.0, top.y - 3.0, save_w, 20.0), &save_label, ButtonKind::Ghost) {
+            modeldive_ui::request_save("generated.png");
+        }
         match pic {
             Some((w, h, px)) => ui.canvas.draw_image(px, *w, *h, fit(img_r, *w, *h), *w < 256),
             None => ui.label_center(img_r, &tr("write a prompt and press Generate"), 12.0, Font::Mono, c(MUTED)),
@@ -596,14 +601,20 @@ impl View for Generate {
     fn wants_path(&self) -> bool {
         self.extras.picking.is_some()
     }
+    fn cancel_path(&mut self) {
+        self.extras.picking = None;
+    }
 
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.extras.chosen(path);
     }
 
-    fn save_to(&mut self, _ctx: &mut Ctx, path: &str) {
+    fn save_to(&mut self, ctx: &mut Ctx, path: &str) {
         if let Some((w, h, px)) = &self.image {
-            let _ = std::fs::write(path, modeldive_ui::png::encode(px, *w, *h));
+            match std::fs::write(path, modeldive_ui::png::encode(px, *w, *h)) {
+                Ok(()) => ctx.notify(modeldive_ui::NoticeKind::Success, trf("Saved {}", &[&path])),
+                Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e.to_string()),
+            }
         }
     }
 

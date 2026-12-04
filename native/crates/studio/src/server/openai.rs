@@ -155,8 +155,9 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
             // Stop strings: end before them.
             if let Some(cut) = stop_texts.iter().filter_map(|s| text.find(s.as_str())).min() {
                 finish = "stop";
-                if stream_out && cut > text_sent {
-                    broken |= !send_chunk(stream, &text[text_sent..cut], None, None);
+                let from = text_sent.min(cut);
+                if stream_out && cut > from && text.is_char_boundary(from) && text.is_char_boundary(cut) {
+                    broken |= !send_chunk(stream, &text[from..cut], None, None);
                 }
                 text_sent = cut;
                 return Flow::Stop;
@@ -170,7 +171,8 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
             }
             // Send only whole characters (a token can end mid-character).
             if stream_out && !text.ends_with('\u{fffd}') && text.len() > text_sent {
-                if !send_chunk(stream, &text[text_sent..], lp, None) {
+                let from = (0..=text_sent.min(text.len())).rev().find(|&i| text.is_char_boundary(i)).unwrap_or(0);
+                if !send_chunk(stream, &text[from..], lp, None) {
                     broken = true;
                     return Flow::Stop;
                 }
@@ -185,12 +187,13 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
     line.tokens = out.len();
     let text = engine.tokenizer.decode(&out, true);
     // A stop string cut the text short.
-    let final_text = if finish == "stop" && text_sent > 0 && text_sent < text.len() && !stop_texts.is_empty() { text[..text_sent].to_string() } else { text.clone() };
+    let final_text = if finish == "stop" && text_sent > 0 && text_sent < text.len() && text.is_char_boundary(text_sent) && !stop_texts.is_empty() { text[..text_sent].to_string() } else { text.clone() };
     let usage = obj! { "prompt_tokens" => ids.len() as i64, "completion_tokens" => out.len() as i64, "total_tokens" => (ids.len() + out.len()) as i64 };
     if stream_out {
         if !broken {
             if text.len() > text_sent && finish != "stop" {
-                send_chunk(stream, &text[text_sent..], None, None);
+                let from = (0..=text_sent.min(text.len())).rev().find(|&i| text.is_char_boundary(i)).unwrap_or(0);
+                send_chunk(stream, &text[from..], None, None);
             }
             send_chunk(stream, "", None, Some(finish));
             let _ = write!(stream, "data: {}\n\ndata: [DONE]\n\n", obj! { "id" => id.clone(), "object" => object, "model" => name, "choices" => Json::Array(Vec::new()), "usage" => usage }.to_compact());
@@ -305,6 +308,9 @@ fn complete_vlm(stream: &mut TcpStream, vlm: &modeldive_engine::vlm::Vlm, name: 
                 for p in parts {
                     match p.get("type").and_then(Json::as_str).unwrap_or("text") {
                         "image_url" | "image" => {
+                            if images.len() >= 8 {
+                                return Err("at most 8 pictures per request".into());
+                            }
                             let url = p.get("image_url").and_then(|u| u.get("url").and_then(Json::as_str).or_else(|| u.as_str())).or_else(|| p.get("image").and_then(Json::as_str)).ok_or("an image_url part has no url")?;
                             images.push(picture(url, files)?);
                             n += 1;
@@ -357,7 +363,8 @@ fn complete_vlm(stream: &mut TcpStream, vlm: &modeldive_engine::vlm::Vlm, name: 
                 all.truncate(cut);
             }
             if stream_out && all.len() > sent {
-                broken |= !chunk(stream, &all[sent..], None);
+                let from = (0..=sent.min(all.len())).rev().find(|&i| all.is_char_boundary(i)).unwrap_or(0);
+                broken |= !chunk(stream, &all[from..], None);
                 sent = all.len();
             }
             finish != "stop" && !broken && !stop.load(Ordering::Relaxed)

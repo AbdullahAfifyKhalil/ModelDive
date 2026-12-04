@@ -313,11 +313,6 @@ impl Compose {
         let (row, rest) = rest.take_top(30.0);
         let (row, clip_r) = row.take_left(row.w * 0.74);
         ui.text_field(id("compose-continue"), clip_r.pad(10.0, 2.0, 0.0, 2.0), &mut self.continue_from, &tr("continue a clip (drop a sound file)"));
-        for d in ui.input.dropped.iter() {
-            if !d.starts_with("save:") {
-                self.continue_from = d.clone();
-            }
-        }
         let cols = row.columns(4, 10.0);
         let slider = |ui: &mut Ui, r: Rect, key: &str, label: String, v: &mut f32, lo: f32, hi: f32| {
             let (l, s) = r.take_left(ui.text_width(&label, 11.0, Font::Mono) + 8.0);

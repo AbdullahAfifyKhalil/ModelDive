@@ -422,6 +422,9 @@ impl View for Features {
     fn wants_path(&self) -> bool {
         self.picking.is_some()
     }
+    fn cancel_path(&mut self) {
+        self.picking = None;
+    }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         match self.picking.take() {
             Some("sae") => self.load_sae(path),

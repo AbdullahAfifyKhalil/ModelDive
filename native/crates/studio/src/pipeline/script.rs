@@ -40,11 +40,12 @@ pub fn dry_calls(p: &Pipeline, caps: &[Capability], overrides: &[(String, Json)]
 
 /// The script text for these calls.
 pub fn export(p: &Pipeline, calls: &[CallRecord], dry: bool) -> String {
+    let clean = |s: &str| s.replace(['\r', '\n'], " ");
     let mut out = String::new();
     out.push_str("#!/bin/sh\n");
-    out.push_str(&format!("# ModelDive pipeline: {}\n", if p.name.is_empty() { "untitled" } else { &p.name }));
+    out.push_str(&format!("# ModelDive pipeline: {}\n", if p.name.is_empty() { "untitled".into() } else { clean(&p.name) }));
     if !p.description.is_empty() {
-        out.push_str(&format!("# {}\n", p.description.replace('\n', " ")));
+        out.push_str(&format!("# {}\n", clean(&p.description)));
     }
     out.push_str("# Run every line in one app session: modeldive pipeline script THIS_FILE\n");
     out.push_str("# (a line also runs alone; `modeldive call` then starts a fresh app for it).\n");
@@ -56,7 +57,7 @@ pub fn export(p: &Pipeline, calls: &[CallRecord], dry: bool) -> String {
         if dry && c.args.to_compact().contains("null") {
             out.push_str("# (a value here comes from a result at run time)\n");
         }
-        out.push_str(&format!("modeldive call {} --json {}\n", c.name, shell_quote(&c.args.to_compact())));
+        out.push_str(&format!("modeldive call {} --json {}\n", shell_quote(&c.name), shell_quote(&c.args.to_compact())));
     }
     out
 }

@@ -105,26 +105,33 @@ fn read_at(file: &mut File, offset: u64, len: usize) -> Result<Vec<u8>> {
     Ok(buf)
 }
 
-fn schema_node(items: &[Value], pos: &mut usize, def: u16, rep: u16) -> Result<Node> {
+fn schema_node(items: &[Value], pos: &mut usize, def: u16, rep: u16, depth: usize) -> Result<Node> {
+    if depth > 64 {
+        bail!("Parquet schema is nested too deeply");
+    }
     let Some(e) = items.get(*pos) else { bail!("Parquet schema ends early") };
     *pos += 1;
     let repetition = e.int(3).unwrap_or(0);
     let (mut d, mut r) = (def, rep);
     if repetition == 1 {
-        d += 1;
+        d = d.saturating_add(1);
     } else if repetition == 2 {
-        d += 1;
-        r += 1;
+        d = d.saturating_add(1);
+        r = r.saturating_add(1);
     }
     let logical = e.field(10).and_then(|l| match l {
         Value::Struct(f) => f.first().map(|(id, _)| *id),
         _ => None,
     });
     let scale = e.int(7).or_else(|| e.field(10).and_then(|l| l.field(5)).and_then(|d| d.int(1))).unwrap_or(0) as i32;
+    let type_length = e.int(2).unwrap_or(0);
+    if type_length < 0 {
+        bail!("Parquet schema has negative type_length");
+    }
     let mut node = Node {
         name: e.str(4).unwrap_or_default(),
         physical: e.int(1),
-        type_length: e.int(2).unwrap_or(0) as usize,
+        type_length: type_length as usize,
         repetition,
         converted: e.int(6),
         logical,
@@ -135,7 +142,7 @@ fn schema_node(items: &[Value], pos: &mut usize, def: u16, rep: u16) -> Result<N
     };
     let n = e.int(5).unwrap_or(0).max(0) as usize;
     for _ in 0..n {
-        let c = schema_node(items, pos, d, r)?;
+        let c = schema_node(items, pos, d, r, depth + 1)?;
         node.children.push(c);
     }
     if n > 0 {
@@ -156,7 +163,7 @@ impl ParquetFile {
             bail!("Not a Parquet file (no PAR1 footer)");
         }
         let meta_len = u32::from_le_bytes([tail[0], tail[1], tail[2], tail[3]]) as u64;
-        if meta_len + 12 > size {
+        if meta_len > (256 << 20) || meta_len.saturating_add(12) > size {
             bail!("The Parquet footer is larger than the file");
         }
         let meta = read_at(&mut file, size - 8 - meta_len, meta_len as usize)?;
@@ -166,9 +173,13 @@ impl ParquetFile {
             bail!("The Parquet file has no schema");
         }
         let mut pos = 0;
-        let schema = schema_node(elements, &mut pos, 0, 0)?;
+        let schema = schema_node(elements, &mut pos, 0, 0, 0)?;
         let mut row_groups = Vec::new();
         for rg in fm.list(4) {
+            let num_rows = rg.int(3).unwrap_or(0);
+            if num_rows < 0 {
+                bail!("Parquet row group has negative row count");
+            }
             let mut columns = Vec::new();
             for cc in rg.list(1) {
                 let Some(md) = cc.field(3) else { bail!("A column chunk has no metadata (encrypted or external files are not supported)") };
@@ -181,15 +192,22 @@ impl ParquetFile {
                     total_compressed: md.int(7).unwrap_or(0),
                 });
             }
-            row_groups.push(RowGroup { columns, num_rows: rg.int(3).unwrap_or(0), total_bytes: rg.int(2).unwrap_or(0) });
+            row_groups.push(RowGroup { columns, num_rows, total_bytes: rg.int(2).unwrap_or(0) });
+        }
+        let num_rows = fm.int(3).unwrap_or(0);
+        if num_rows < 0 {
+            bail!("Parquet file has negative row count");
         }
         let key_values = fm.list(5).iter().filter_map(|kv| Some((kv.str(1)?, kv.str(2).unwrap_or_default()))).collect();
-        Ok(ParquetFile { file, path: path.to_path_buf(), size, schema, num_rows: fm.int(3).unwrap_or(0), row_groups, created_by: fm.str(6).unwrap_or_default(), key_values })
+        Ok(ParquetFile { file, path: path.to_path_buf(), size, schema, num_rows, row_groups, created_by: fm.str(6).unwrap_or_default(), key_values })
     }
 
     /// Read every row of one row group.
     pub fn read_row_group(&mut self, index: usize) -> Result<Vec<Json>> {
         let Some(rg) = self.row_groups.get(index).cloned() else { bail!("No row group {index}") };
+        if rg.num_rows < 0 || rg.num_rows > 50_000_000 {
+            bail!("Parquet row group has invalid row count {}", rg.num_rows);
+        }
         let mut leaves = Vec::new();
         self.schema.leaves(&mut leaves);
         let mut columns: Vec<Vec<Json>> = Vec::new();

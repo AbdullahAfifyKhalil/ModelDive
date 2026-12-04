@@ -367,7 +367,7 @@ impl FineTune {
                 self.start(ctx)
             };
             if let Err(e) = r {
-                ctx.notice = Some((e, 4.0));
+                ctx.notify(modeldive_ui::NoticeKind::Error, e);
             }
         }
         let lw = (r.w * 0.36).clamp(360.0, 470.0);
@@ -447,12 +447,12 @@ impl FineTune {
         let bw = (inner.w - 24.0) / 3.0;
         if act::button_enabled(ui, "ft_estimate", Rect::new(inner.x, y, bw, 32.0), &tr("Estimate"), ButtonKind::Normal, can) {
             if let Err(e) = self.start_estimate(ctx) {
-                ctx.notice = Some((e, 4.0));
+                ctx.notify(modeldive_ui::NoticeKind::Error, e);
             }
         }
         if act::button_enabled(ui, "ft_start", Rect::new(inner.x + bw + 12.0, y, bw, 32.0), &tr("Start"), ButtonKind::Primary, can) {
             if let Err(e) = self.start(ctx) {
-                ctx.notice = Some((e, 4.0));
+                ctx.notify(modeldive_ui::NoticeKind::Error, e);
             }
         }
         let running = self.running();
@@ -470,23 +470,23 @@ impl FineTune {
             if act::button(ui, "ft_chat", Rect::new(inner.x, y, bw * 1.5 + 6.0, 30.0), &tr("Open in Chat with the adapter"), ButtonKind::Primary) {
                 match self.open_chat(ctx) {
                     Ok(m) => ctx.notify(modeldive_ui::NoticeKind::Success, m),
-                    Err(e) => ctx.notice = Some((e, 4.0)),
+                    Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
                 }
             }
             if act::button(ui, "ft_compare", Rect::new(inner.x + bw * 1.5 + 18.0, y, bw * 1.5 - 6.0, 30.0), &tr("Compare base and tuned"), ButtonKind::Normal) {
                 if let Err(e) = self.start_compare(ctx) {
-                    ctx.notice = Some((e, 4.0));
+                    ctx.notify(modeldive_ui::NoticeKind::Error, e);
                 }
             }
             y += 38.0;
             if act::button(ui, "ft_export", Rect::new(inner.x, y, bw * 1.5 + 6.0, 30.0), &tr("Export merged model"), ButtonKind::Normal) {
                 if let Err(e) = self.start_export(ctx, None) {
-                    ctx.notice = Some((e, 4.0));
+                    ctx.notify(modeldive_ui::NoticeKind::Error, e);
                 }
             }
             if act::button(ui, "ft_export", Rect::new(inner.x + bw * 1.5 + 18.0, y, bw * 1.5 - 6.0, 30.0), &tr("Export GGUF (Q8_0)"), ButtonKind::Normal) {
                 if let Err(e) = self.start_export(ctx, Some("Q8_0".into())) {
-                    ctx.notice = Some((e, 4.0));
+                    ctx.notify(modeldive_ui::NoticeKind::Error, e);
                 }
             }
             y += 36.0;

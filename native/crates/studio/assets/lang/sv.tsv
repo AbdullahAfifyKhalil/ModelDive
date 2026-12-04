@@ -9419,3 +9419,20 @@ pLDDT	pLDDT
 pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT medel {} · ≥90 {}% · <50 {}%
 pick cellular context & perturbation · Predict streams live CellGemma residual shifts	välj cellkontext och perturbation · Förutsäg strömmar live-residualer från CellGemma
 vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}
+Demo	Demo
+Home	Hem
+Load example	Ladda exempel
+Model tools ({})	Modellverktyg ({})
+Needs model	Kräver modell
+No sequences yet	Inga sekvenser ännu
+Open Newick…	Öppna Newick…
+Open a model to use	Öppna en modell för att använda
+Open a model to use {}	Öppna en modell för att använda {}
+Paste two DNA, RNA or protein sequences above and press Align, or press Load example.	Klistra in två DNA-, RNA- eller proteinsekvenser ovan och tryck på Rikta in, eller tryck på Ladda exempel.
+Sequence A	Sekvens A
+Sequence B	Sekvens B
+Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	Visar inbyggt demogenom (chr1) — öppna en FASTA-, SAM/BAM/CRAM-, VCF- eller GFF/BED-fil i fliken Filer för att granska din egen data.
+This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	Den här vyn inspekterar eller kör en öppen modell. Öppna en lokal modellfil, bläddra på Hugging Face eller Kaggle, eller skanna datorn i Modellzoo — ModelDive öppnas direkt i den här vyn.
+Views that inspect or run a loaded model — click any to preview and open a model	Vyer som inspekterar eller kör en inläst modell — klicka på valfri för att förhandsgranska och öppna en modell
+Welcome screen: open a model from disk, Hugging Face or Kaggle	Välkomstskärm: öppna en modell från disk, Hugging Face eller Kaggle
+or drop a model on this window	eller släpp en modell i det här fönstret

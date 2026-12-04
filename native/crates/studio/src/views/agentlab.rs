@@ -673,7 +673,7 @@ impl AgentLab {
             self.playing = None;
         }
         let label = format!("{} / {}", clock(self.now()), clock(dur));
-        let tw = 110.0;
+        let tw = (ui.text_width(&label, 11.5, Font::Mono) + 12.0).max(126.0);
         let track = Rect::new(r.x + pw + lw + 20.0, r.y + 8.0, (r.w - pw - lw - tw - 30.0).max(40.0), 16.0);
         ui.canvas.fill_round_rect(Rect::new(track.x, track.y + 6.0, track.w, 4.0), 2.0, t.track);
         for nd in &self.run.nodes {
@@ -711,7 +711,7 @@ impl AgentLab {
         let tt = self.now();
         let w = r.w;
         let gap = 8.0;
-        let (models_w, setup_w, log_w, disp_w) = if w > 1300.0 { (w * 0.32, w * 0.14, w * 0.22, w * 0.15) } else { (w * 0.34, 0.0, w * 0.24, w * 0.18) };
+        let (models_w, setup_w, log_w, disp_w) = if w > 1300.0 { (w * 0.30, w * 0.14, w * 0.21, w * 0.18) } else { (w * 0.30, 0.0, w * 0.23, w * 0.23) };
         let cost_w = w - models_w - setup_w - log_w - disp_w - gap * if setup_w > 0.0 { 4.0 } else { 3.0 };
         let mut x = r.x;
         let mut take = |ww: f32| {
@@ -833,8 +833,8 @@ impl AgentLab {
         let parallel = agents.iter().filter(|n| active(n)).count();
         let queued: i64 = self.run.nodes.iter().filter(|n| n.kind == Kind::Queue && n.t0 <= tt).filter_map(|n| n.outs.first().and_then(|p| p.value.parse::<i64>().ok())).sum();
         let head = trf("{} parallel · {} serial · queue {}", &[&parallel, &agents.len().saturating_sub(parallel), &queued]);
-        ui.label(Rect::new(a.x, a.y, a.w, 14.0), &head, 9.5, Font::Mono, t.ink2);
-        let mut y = a.y + 18.0;
+        let hh = ui.paragraph(Rect::new(a.x, a.y, a.w, 30.0), &head, 9.5, Font::Mono, t.ink2);
+        let mut y = a.y + hh.max(14.0) + 4.0;
         for (k, ag) in agents.iter().enumerate() {
             if y + 22.0 > a.bottom() {
                 break;
@@ -1611,11 +1611,17 @@ impl super::View for AgentLab {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.ab_job.is_some() || self.ab_pending
     }
     fn wants_path(&self) -> bool {
         self.choosing_file
+    }
+    fn cancel_path(&mut self) {
+        self.choosing_file = false;
     }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.choosing_file = false;

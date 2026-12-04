@@ -275,6 +275,9 @@ impl View for Failures {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         let Some(r) = &self.res else { return "Failure explorer: no eval run opened yet (run one in Eval).".into() };
         let cl: Vec<String> = arr(r, "clusters").iter().take(4).map(|c| format!("{} failures ({})", f(c, "size"), arr(c, "meta").iter().map(|m| s(m, "facet").to_string()).collect::<Vec<_>>().join(", "))).collect();
@@ -364,13 +367,17 @@ impl View for Failures {
         let (bar, rest) = r.take_top(44.0);
         let names: Vec<String> = self.runs.iter().map(|r| r.1.clone()).collect();
         let chosen = self.runs.iter().position(|r| r.0 == self.run).unwrap_or(0);
-        if !names.is_empty() {
-            if let Some(k) = ui.dropdown(id("fail-run"), ui.at(bar, 0.0, (bar.w * 0.5).min(520.0), bar.y + 3.0, 30.0), &names, chosen) {
+        let refresh_x = if names.is_empty() {
+            0.0
+        } else {
+            let dw = (bar.w * 0.5).min(520.0);
+            if let Some(k) = ui.dropdown(id("fail-run"), ui.at(bar, 0.0, dw, bar.y + 3.0, 30.0), &names, chosen) {
                 let idr = self.runs[k].0.clone();
                 self.open(&idr);
             }
-        }
-        if ui.button(ui.at(bar, (bar.w * 0.5).min(520.0) + 10.0, 100.0, bar.y + 3.0, 30.0), &tr("Refresh"), ButtonKind::Normal) {
+            dw + 10.0
+        };
+        if ui.button(ui.at(bar, refresh_x, 100.0, bar.y + 3.0, 30.0), &tr("Refresh"), ButtonKind::Normal) {
             self.refresh_runs();
             let run = self.run.clone();
             self.open(&run);

@@ -370,6 +370,9 @@ impl View for Zoo {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.stream.is_some()
     }
@@ -639,7 +642,6 @@ impl View for CostMeter {
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.refresh(ctx);
-        ui.state.animating = true;
         let t = ui.theme.clone();
         let r = super::header(ui, r, &tr("Cost & carbon"), &tr("What running and training this model costs in energy, money and CO₂. Energy per token is power divided by speed; a token takes about 2 operations per parameter to run and 6 to train. Every number is an estimate, with its inputs below."));
         if ctx.model.is_none() {

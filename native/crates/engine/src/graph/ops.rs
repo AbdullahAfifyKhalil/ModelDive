@@ -858,17 +858,33 @@ pub fn matmul(a: &Tensor, b: &Tensor) -> Result<Tensor> {
 
 pub fn concat(parts: &[&Tensor], ax: usize) -> Result<Tensor> {
     let first = parts[0];
+    if ax >= first.shape.len() {
+        bail!("Concat: axis {ax} out of range for rank {}", first.shape.len());
+    }
+    let mut sum_ax: usize = 0;
+    for p in parts {
+        if p.shape.len() != first.shape.len() {
+            bail!("Concat: inputs have different ranks");
+        }
+        for (d, (&a, &b)) in first.shape.iter().zip(&p.shape).enumerate() {
+            if d != ax && a != b {
+                bail!("Concat: input shapes {:?} and {:?} differ on axis {d}", first.shape, p.shape);
+            }
+        }
+        sum_ax = sum_ax.checked_add(p.shape[ax]).ok_or_else(|| Error::new("Concat: output dimension overflow"))?;
+    }
     let outer = numel(&first.shape[..ax]);
     let mut shape = first.shape.clone();
-    shape[ax] = parts.iter().map(|p| p.shape[ax]).sum();
-    let mut data = Vec::with_capacity(numel(&shape));
+    shape[ax] = sum_ax;
+    let total = checked_numel(&shape, "Concat")?;
+    let mut data = Vec::with_capacity(total);
     for o in 0..outer {
         for p in parts {
-            if p.shape.len() != first.shape.len() {
-                bail!("Concat: inputs have different ranks");
-            }
             let run = numel(&p.shape[ax..]);
-            data.extend_from_slice(&p.data[o * run..(o + 1) * run]);
+            let start = o.checked_mul(run).ok_or_else(|| Error::new("Concat: index overflow"))?;
+            let end = start.checked_add(run).ok_or_else(|| Error::new("Concat: index overflow"))?;
+            let slice = p.data.get(start..end).ok_or_else(|| Error::new("Concat: tensor data shorter than shape"))?;
+            data.extend_from_slice(slice);
         }
     }
     Ok(Tensor::new(shape, data))
@@ -876,12 +892,19 @@ pub fn concat(parts: &[&Tensor], ax: usize) -> Result<Tensor> {
 
 pub fn reshape(x: &Tensor, spec: &[i64], allow_zero: bool) -> Result<Tensor> {
     let mut shape: Vec<i64> = spec.iter().enumerate().map(|(i, &d)| if d == 0 && !allow_zero { x.shape.get(i).map_or(0, |&v| v as i64) } else { d }).collect();
-    let known: i64 = shape.iter().filter(|&&d| d != -1).product();
+    let known: i64 = shape
+        .iter()
+        .filter(|&&d| d != -1)
+        .try_fold(1i64, |acc, &d| acc.checked_mul(d))
+        .ok_or_else(|| Error::new(format!("Reshape: shape {spec:?} overflows")))?;
     if let Some(slot) = shape.iter().position(|&d| d == -1) {
         shape[slot] = if known == 0 { 0 } else { x.data.len() as i64 / known };
     }
-    let shape: Vec<usize> = shape.into_iter().map(|d| d.max(0) as usize).collect();
-    if numel(&shape) != x.data.len() {
+    if shape.iter().any(|&d| d < 0) {
+        bail!("Reshape: {:?} cannot become {:?}", x.shape, spec);
+    }
+    let shape: Vec<usize> = shape.into_iter().map(|d| d as usize).collect();
+    if checked_numel(&shape, "Reshape")? != x.data.len() {
         bail!("Reshape: {:?} cannot become {:?}", x.shape, spec);
     }
     Ok(Tensor::new(shape, x.data.clone()))
@@ -1564,6 +1587,9 @@ pub fn unary(node: &Node, x: &Tensor) -> Option<Tensor> {
         }
         _ => return None,
     };
+    if x.items.is_some() || numel(&x.shape) != x.data.len() {
+        return None;
+    }
     Some(Tensor::new(x.shape.clone(), par_fill(x.data.len(), |s, o| o.iter_mut().zip(&x.data[s..]).for_each(|(o, v)| *o = f(*v)))))
 }
 

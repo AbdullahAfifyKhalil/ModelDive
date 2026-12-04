@@ -3,6 +3,8 @@
 //! A forward pass runs hundreds of small parallel steps per token; starting threads for each one
 //! would cost more than the work. `run(n, f)` calls `f(0..n)` across the pool and waits.
 
+use std::any::Any;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 
 type Job = Box<dyn Fn(usize) + Send + Sync>;
@@ -11,8 +13,9 @@ struct State {
     job: Option<Arc<Job>>,
     next: usize,
     total: usize,
-    done: usize,
+    active: usize,
     generation: u64,
+    panic: Option<Box<dyn Any + Send>>,
 }
 
 struct Pool {
@@ -29,7 +32,7 @@ fn pool() -> &'static Pool {
         let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
         let size = std::env::var("MODELDIVE_THREADS").ok().and_then(|v| v.parse::<usize>().ok()).filter(|&n| n > 0).unwrap_or(cores).min(cores.max(1) * 2);
         let pool: &'static Pool = Box::leak(Box::new(Pool {
-            state: Mutex::new(State { job: None, next: 0, total: 0, done: 0, generation: 0 }),
+            state: Mutex::new(State { job: None, next: 0, total: 0, active: 0, generation: 0, panic: None }),
             work: Condvar::new(),
             finished: Condvar::new(),
             size,
@@ -59,9 +62,9 @@ fn worker(pool: &'static Pool) {
     let mut seen = 0u64;
     loop {
         let job = {
-            let mut s = pool.state.lock().unwrap();
+            let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());
             while s.generation == seen || s.job.is_none() {
-                s = pool.work.wait(s).unwrap();
+                s = pool.work.wait(s).unwrap_or_else(|e| e.into_inner());
                 if s.job.is_some() && s.generation != seen {
                     break;
                 }
@@ -73,21 +76,28 @@ fn worker(pool: &'static Pool) {
     }
 }
 
-/// Take task numbers until none are left.
+/// Take task numbers until none are left (or another task panicked).
 fn drain(pool: &Pool, job: &Arc<Job>) {
     loop {
         let task = {
-            let mut s = pool.state.lock().unwrap();
-            if s.next >= s.total || !s.job.as_ref().is_some_and(|j| Arc::ptr_eq(j, job)) {
+            let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());
+            if s.next >= s.total || s.panic.is_some() || !s.job.as_ref().is_some_and(|j| Arc::ptr_eq(j, job)) {
                 return;
             }
+            let t = s.next;
             s.next += 1;
-            s.next - 1
+            s.active += 1;
+            t
         };
-        job(task);
-        let mut s = pool.state.lock().unwrap();
-        s.done += 1;
-        if s.done == s.total {
+        let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| job(task)));
+        let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());
+        s.active -= 1;
+        if let Err(payload) = res {
+            if s.panic.is_none() {
+                s.panic = Some(payload);
+            }
+        }
+        if s.active == 0 && (s.next >= s.total || s.panic.is_some()) {
             pool.finished.notify_all();
         }
     }
@@ -103,32 +113,48 @@ pub fn run<F: Fn(usize) + Sync>(n: usize, f: F) {
         return;
     }
     let pool = pool();
-    // Only one parallel step at a time; nested calls run inline.
-    static BUSY: Mutex<()> = Mutex::new(());
-    let Ok(_guard) = BUSY.try_lock() else {
+    // Only one parallel step at a time; nested calls run inline. Atomic flag avoids mutex poison.
+    static BUSY: AtomicBool = AtomicBool::new(false);
+    if BUSY.compare_exchange(false, true, Ordering::Acquire, Ordering::Relaxed).is_err() {
         (0..n).for_each(f);
         return;
-    };
+    }
+    struct BusyGuard;
+    impl Drop for BusyGuard {
+        fn drop(&mut self) {
+            BUSY.store(false, Ordering::Release);
+        }
+    }
+    let _busy = BusyGuard;
+
     let f_ref: &(dyn Fn(usize) + Sync) = &f;
-    // The job only lives until this function returns, and this function waits for every task, so
-    // the borrow outlives every use of it.
+    // SAFETY: `job` is cleared from `pool.state` and all workers have exited `job(task)`
+    // (`s.active == 0`) before `run` returns or unwinds, so `f_ref` outlives every invocation.
     let job: Job = unsafe { std::mem::transmute::<Box<dyn Fn(usize) + Sync + '_>, Job>(Box::new(f_ref)) };
     let job = Arc::new(job);
     {
-        let mut s = pool.state.lock().unwrap();
+        let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());
         s.job = Some(job.clone());
         s.next = 0;
         s.total = n;
-        s.done = 0;
-        s.generation += 1;
+        s.active = 0;
+        s.panic = None;
+        s.generation = s.generation.wrapping_add(1);
     }
     pool.work.notify_all();
     drain(pool, &job);
-    let mut s = pool.state.lock().unwrap();
-    while s.done < s.total {
-        s = pool.finished.wait(s).unwrap();
+    let panic = {
+        let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());
+        while s.active > 0 || (s.next < s.total && s.panic.is_none()) {
+            s = pool.finished.wait(s).unwrap_or_else(|e| e.into_inner());
+        }
+        s.job = None;
+        s.panic.take()
+    };
+    drop(_busy);
+    if let Some(payload) = panic {
+        std::panic::resume_unwind(payload);
     }
-    s.job = None;
 }
 
 pub fn size() -> usize {

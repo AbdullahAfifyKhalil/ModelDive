@@ -251,6 +251,9 @@ impl View for Notes {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn context(&self, ctx: &Ctx) -> String {
         let m = model_of(ctx);
         let n = notes::for_model(&m);
@@ -351,18 +354,21 @@ impl View for Notes {
         self.refresh(ctx);
         let th = ui.theme.clone();
         let r = crate::components::header::header(ui, r, &tr("Annotations"), &tr("Save the whole working session and come back to it later. Notes, highlights and pins stay on the tensor, layer, head, token, recording frame or result they are about, and show wherever it is selected."));
-        let (lr, rr) = r.take_left((r.w * 0.42).clamp(320.0, 520.0));
-        let lr = Rect::new(lr.x, lr.y, lr.w - 14.0, lr.h);
+        let (lr, rr) = r.take_left((r.w * 0.42).clamp(260.0, 520.0).min(r.w * 0.48));
+        let lr = Rect::new(lr.x, lr.y, (lr.w - 14.0).max(160.0), lr.h);
         // Sessions.
-        let sh = 92.0 + (self.sessions.len().min(5) as f32) * 34.0;
+        let sh = 92.0 + if self.sessions.is_empty() { 26.0 } else { (self.sessions.len().min(5) as f32) * 34.0 };
         let sp = ui.panel(Rect::new(lr.x, lr.y, lr.w, sh), &tr("Sessions"));
+        let save_w = ui.button_width(&tr("Save")).clamp(72.0, 100.0);
         let mut name = self.session_name.clone();
-        let enter = act::text_field(ui, "session_save", id("notes-session-name"), Rect::new(sp.x, sp.y, sp.w - 110.0, 30.0), &mut name, &tr("Session name"));
+        let enter = act::text_field(ui, "session_save", id("notes-session-name"), ui.at(sp, 0.0, (sp.w - save_w - 10.0).max(80.0), sp.y, 30.0), &mut name, &tr("Session name"));
         self.session_name = name;
-        let save = act::button_enabled(ui, "session_save", Rect::new(sp.right() - 100.0, sp.y, 100.0, 30.0), &tr("Save"), ButtonKind::Primary, !self.session_name.trim().is_empty());
+        let save = act::button_enabled(ui, "session_save", ui.at(sp, sp.w - save_w, save_w, sp.y, 30.0), &tr("Save"), ButtonKind::Primary, !self.session_name.trim().is_empty());
         if (save || enter) && !self.session_name.trim().is_empty() {
             let n = self.session_name.clone();
-            ctx.notice = self.act(ctx, "session_save", &obj! { "name" => n.as_str() }).map(|s| (s, 0.0));
+            if let Some(s) = self.act(ctx, "session_save", &obj! { "name" => n.as_str() }) {
+                ctx.notify(modeldive_ui::NoticeKind::Success, s);
+            }
         }
         let mut y = sp.y + 40.0;
         if self.sessions.is_empty() {
@@ -430,31 +436,60 @@ impl View for Notes {
                 if said.as_deref().is_some_and(|s| s.starts_with(&tr("Added").chars().take(3).collect::<String>())) || self.last.is_some() {
                     self.text.clear();
                 }
-                ctx.notice = said.map(|s| (s, 0.0));
+                if let Some(s) = said {
+                    ctx.notify(modeldive_ui::NoticeKind::Success, s);
+                }
             }
         }
         // The notes.
         let lp = ui.panel(rr, &trf("{} notes", &[&self.list.len()]));
         let mut q = self.query.clone();
-        act::text_field(ui, "search", id("notes-search"), Rect::new(lp.x, lp.y, (lp.w - 400.0).max(120.0), 30.0), &mut q, &tr("Search the notes"));
+        let all_lbl = tr("Every model");
+        let all_w = (ui.text_width(&all_lbl, 12.5, Font::Regular) + 32.0).clamp(108.0, 180.0);
+        let exports = [("Markdown", "markdown"), ("JSON", "json"), ("HTML", "html")];
+        let exp_ws: Vec<f32> = exports.iter().map(|(f, _)| ui.button_width(f).max(64.0)).collect();
+        let exp_total: f32 = exp_ws.iter().sum::<f32>() + 4.0 * (exports.len().saturating_sub(1) as f32);
+        let mut all = self.all_models;
+        let mut export = None;
+        let bar_h = if lp.w >= 140.0 + 12.0 + all_w + 12.0 + exp_total {
+            let search_w = (lp.w - all_w - exp_total - 24.0).max(120.0);
+            act::text_field(ui, "search", id("notes-search"), ui.at(lp, 0.0, search_w, lp.y, 30.0), &mut q, &tr("Search the notes"));
+            act::checkbox(ui, "search", ui.at(lp, search_w + 12.0, all_w, lp.y + 4.0, 22.0), &all_lbl, &mut all);
+            let mut x = lp.w - exp_total;
+            for ((f, w), &bw) in exports.iter().zip(&exp_ws) {
+                if act::button(ui, "export", ui.at(lp, x, bw, lp.y, 30.0), f, ButtonKind::Ghost) {
+                    export = Some(*w);
+                }
+                x += bw + 4.0;
+            }
+            42.0
+        } else {
+            let search_w = (lp.w - all_w - 10.0).max(80.0);
+            act::text_field(ui, "search", id("notes-search"), ui.at(lp, 0.0, search_w, lp.y, 30.0), &mut q, &tr("Search the notes"));
+            act::checkbox(ui, "search", ui.at(lp, lp.w - all_w, all_w, lp.y + 4.0, 22.0), &all_lbl, &mut all);
+            let mut x = 0.0;
+            for ((f, w), &bw) in exports.iter().zip(&exp_ws) {
+                let bw = bw.min((lp.w - x).max(40.0));
+                if act::button(ui, "export", ui.at(lp, x, bw, lp.y + 36.0, 28.0), f, ButtonKind::Ghost) {
+                    export = Some(*w);
+                }
+                x += bw + 4.0;
+            }
+            74.0
+        };
         if q != self.query {
             self.query = q;
         }
-        let mut all = self.all_models;
-        act::checkbox(ui, "search", Rect::new(lp.right() - 390.0, lp.y + 4.0, 124.0, 22.0), &tr("Every model"), &mut all);
         self.all_models = all;
-        let mut export = None;
-        for (i, (f, w)) in [("Markdown", "markdown"), ("JSON", "json"), ("HTML", "html")].iter().enumerate() {
-            if act::button(ui, "export", Rect::new(lp.right() - 260.0 + i as f32 * 86.0, lp.y, 82.0, 30.0), f, ButtonKind::Ghost) {
-                export = Some(*w);
+        if let Some(f) = export {
+            if let Some(s) = self.act(ctx, "export", &obj! { "format" => f }) {
+                ctx.notify(modeldive_ui::NoticeKind::Success, s);
             }
         }
-        if let Some(f) = export {
-            ctx.notice = self.act(ctx, "export", &obj! { "format" => f }).map(|s| (s, 0.0));
-        }
-        let area = Rect::new(lp.x, lp.y + 40.0, lp.w, (lp.h - 40.0).max(0.0));
+        let area = Rect::new(lp.x, lp.y + bar_h, lp.w, (lp.h - bar_h).max(0.0));
         if self.list.is_empty() {
-            super::empty(ui, area, &tr("No notes yet."), &tr("Select a thing in any view, then add a note on it here, or ask the assistant to note it."));
+            ui.label(Rect::new(area.x, area.y + 8.0, area.w, 22.0), &tr("No notes yet."), 14.0, Font::Bold, th.ink2);
+            ui.paragraph(Rect::new(area.x, area.y + 34.0, area.w.min(480.0), 48.0), &tr("Select a thing in any view, then add a note on it here, or ask the assistant to note it."), 12.5, Font::Regular, th.muted);
             return;
         }
         let list = self.list.clone();
@@ -482,7 +517,9 @@ impl View for Notes {
             y - a.y
         });
         if let Some(id) = remove {
-            ctx.notice = self.act(ctx, "remove", &obj! { "id" => id.as_str() }).map(|s| (s, 0.0));
+            if let Some(s) = self.act(ctx, "remove", &obj! { "id" => id.as_str() }) {
+                ctx.notify(modeldive_ui::NoticeKind::Info, s);
+            }
         }
         if let Some(n) = go {
             show(ctx, &n);

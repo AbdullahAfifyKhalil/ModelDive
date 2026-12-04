@@ -1276,7 +1276,6 @@ impl View for ModelCard {
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.refresh(ctx);
-        ui.state.animating = true;
         let t = ui.theme.clone();
         let r = super::header(ui, r, &tr("Model card"), &tr("A model card that says how it knows each thing. Green is measured here, blue is read from the model's files, amber is only claimed, red is missing. It updates as you run benchmarks and probes in other views."));
         let Some(card) = self.card.clone() else {

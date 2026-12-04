@@ -211,11 +211,6 @@ impl LiveAudio {
         let go_w = ui.button_width(&tr("Run")).max(110.0);
         let (go, field) = bar.take_right(go_w);
         ui.text_field(id("live-audio-path"), field.pad(0.0, 3.0, 8.0, 3.0), &mut self.path, &tr("An audio file (wav, mp3, m4a, aiff…) — or drop one here"));
-        for d in ui.input.dropped.iter() {
-            if !d.starts_with("save:") {
-                self.path = d.clone();
-            }
-        }
         self.files.pull(&ctx.ws, &mut self.path, crate::workspace::AUDIO);
         self.files.push(&mut ctx.ws, &self.path);
         let auto = self.samples.is_none() && self.stream.is_none() && !self.path.is_empty() && std::env::var_os("MODELDIVE_AUTOSTART").is_some();

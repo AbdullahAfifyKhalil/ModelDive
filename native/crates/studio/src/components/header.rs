@@ -33,13 +33,14 @@ pub fn ask_chip(ui: &mut Ui, r: Rect) -> Rect {
         return r;
     }
     let t = ui.theme.clone();
-    let ask = format!("✦ {}", tr("Ask AI"));
-    let aw = ui.text_width(&ask, 12.5, Font::Medium) + 22.0;
-    let h = r.h.min(28.0);
+    let ask = format!("✦ {}", tr("Explain this"));
+    let aw = ui.text_width(&ask, 12.0, Font::Medium) + 20.0;
+    let h = r.h.min(26.0);
     let b = ui.at(r, r.w - aw, aw, r.y + (r.h - h) / 2.0, h);
     let hover = ui.hover(b);
-    ui.canvas.fill_round_rect(b, 7.0, t.series.with_alpha(if hover { 0.22 } else { 0.12 }));
-    ui.label_center(b, &ask, 12.5, Font::Medium, t.series_strong);
+    ui.canvas.fill_round_rect(b, 6.0, if hover { t.series.with_alpha(0.16) } else { t.wash });
+    ui.canvas.stroke_round_rect(b, 6.0, 1.0, if hover { t.series.with_alpha(0.45) } else { t.border });
+    ui.label_center(b, &ask, 12.0, Font::Medium, if hover { t.series_strong } else { t.ink2 });
     if hover {
         ui.set_cursor(Cursor::Hand);
     }
@@ -92,7 +93,9 @@ pub fn header_bound(ui: &mut Ui, r: Rect, title: &str, subtitle: &str, actions: 
         }
         used += w + 8.0;
     }
-    ui.label(ui.at(r, 0.0, (r.w - used).max(80.0), r.y, 26.0), title, 19.0, Font::Bold, t.ink);
+    ui.label(ui.at(r, 0.0, (r.w - used).max(80.0), r.y, 26.0), title, 20.5, Font::Bold, t.ink);
     let h = if subtitle.is_empty() { 0.0 } else { super::terms::paragraph(ui, ui.at(r, 0.0, r.w.min(860.0), r.y + 30.0, 40.0), subtitle, 13.0, Font::Regular, t.ink2) };
-    (r.pad(0.0, 34.0 + h + 10.0, 0.0, 0.0), clicked)
+    let div_y = r.y + 34.0 + h + 8.0;
+    ui.canvas.fill_rect(Rect::new(r.x, div_y, r.w, 1.0), t.border);
+    (r.pad(0.0, 34.0 + h + 20.0, 0.0, 0.0), clicked)
 }

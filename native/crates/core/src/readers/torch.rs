@@ -67,9 +67,12 @@ fn tensor_ref(value: &Value) -> Option<TensorRef> {
         Value::Int(i) => i.to_string(),
         _ => return None,
     };
-    let offset = args.get(1)?.as_int()? as u64;
-    let shape: Vec<u64> = args.get(2)?.items()?.iter().map(|v| v.as_int().unwrap_or(0) as u64).collect();
-    let stride: Vec<u64> = args.get(3)?.items()?.iter().map(|v| v.as_int().unwrap_or(0) as u64).collect();
+    let offset = u64::try_from(args.get(1)?.as_int()?).ok()?;
+    let shape: Vec<u64> = args.get(2)?.items()?.iter().map(|v| u64::try_from(v.as_int()?).ok()).collect::<Option<_>>()?;
+    let stride: Vec<u64> = args.get(3)?.items()?.iter().map(|v| u64::try_from(v.as_int()?).ok()).collect::<Option<_>>()?;
+    if stride.len() != shape.len() {
+        return None;
+    }
     Some(TensorRef { storage_kind, key, offset, shape, stride })
 }
 
@@ -78,7 +81,16 @@ fn key_text(key: &Value) -> String {
         Value::Str(s) => s.clone(),
         Value::Int(i) => i.to_string(),
         Value::Bool(b) => b.to_string(),
-        other => format!("{other:?}").chars().take(40).collect(),
+        Value::Float(f) => f.to_string(),
+        Value::None => "None".into(),
+        Value::Global(m, n) => format!("{m}.{n}"),
+        Value::List(_) => "[…]".into(),
+        Value::Dict(_) => "{…}".into(),
+        Value::Tuple(_) => "(…)".into(),
+        Value::Bytes(b) => format!("bytes({})", b.len()),
+        Value::Call(..) => "call(…)".into(),
+        Value::Persistent(_) => "persistent".into(),
+        Value::Mark => "mark".into(),
     }
 }
 
@@ -90,14 +102,21 @@ fn module_name(name: &str) -> String {
 
 /// A small value as JSON (numbers, strings, flags and tuples of them), for module settings.
 fn scalar_json(v: &Value) -> Option<Json> {
+    scalar_json_depth(v, 0)
+}
+
+fn scalar_json_depth(v: &Value, depth: usize) -> Option<Json> {
+    if depth >= MAX_DEPTH {
+        return None;
+    }
     Some(match v {
         Value::Int(i) => Json::Int(*i),
         Value::Float(f) => Json::Float(*f),
         Value::Bool(b) => Json::Bool(*b),
         Value::Str(s) if s.len() < 200 => Json::from(s.as_str()),
         Value::None => Json::Null,
-        Value::Tuple(items) if items.len() <= 8 => Json::Array(items.iter().map(scalar_json).collect::<Option<_>>()?),
-        Value::List(items) if items.borrow().len() <= 8 => Json::Array(items.borrow().iter().map(scalar_json).collect::<Option<_>>()?),
+        Value::Tuple(items) if items.len() <= 8 => Json::Array(items.iter().map(|x| scalar_json_depth(x, depth + 1)).collect::<Option<_>>()?),
+        Value::List(items) if items.borrow().len() <= 8 => Json::Array(items.borrow().iter().map(|x| scalar_json_depth(x, depth + 1)).collect::<Option<_>>()?),
         _ => return None,
     })
 }
@@ -353,10 +372,11 @@ impl TorchSource {
         let mut tensors = Vec::with_capacity(found.len());
         let mut refs = Vec::with_capacity(found.len());
         for (tensor, r) in found {
-            let numel: u64 = r.shape.iter().product();
-            let info = match storage(&r.storage_kind) {
-                Some(s) => TensorInfo::new(tensor, r.shape.clone(), s.name(), numel * s.size() as u64),
-                None => TensorInfo::new(tensor, r.shape.clone(), r.storage_kind.clone(), 0)
+            let numel = r.shape.iter().try_fold(1u64, |acc, &d| acc.checked_mul(d));
+            let info = match (storage(&r.storage_kind), numel) {
+                (Some(s), Some(n)) if n.checked_mul(s.size() as u64).is_some() => TensorInfo::new(tensor, r.shape.clone(), s.name(), n * s.size() as u64),
+                (Some(s), _) => TensorInfo::new(tensor, r.shape.clone(), s.name(), 0).unreadable("Tensor shape overflows size limit"),
+                (None, _) => TensorInfo::new(tensor, r.shape.clone(), r.storage_kind.clone(), 0)
                     .unreadable(format!("Unsupported storage type {}", r.storage_kind)),
             };
             tensors.push(info);
@@ -409,23 +429,32 @@ impl Source for TorchSource {
         let r = &self.refs[index];
         let s = storage(&r.storage_kind).expect("readable");
         let size = s.size() as u64;
+        if r.stride.len() != r.shape.len() {
+            bail!("Tensor {name} has mismatched shape and stride lengths");
+        }
+        let byte_offset = r.offset.checked_mul(size).ok_or_else(|| Error::new(format!("Storage offset overflow for {name}")))?;
+        let extent = strided_extent(&r.shape, &r.stride).ok_or_else(|| Error::new(format!("Tensor {name} stride overflows")))?;
+        let extent_bytes = extent.checked_mul(size).and_then(|b| usize::try_from(b).ok()).ok_or_else(|| Error::new(format!("Tensor {name} extent overflows")))?;
         if let Some(map) = &self.legacy {
             let at = *map.get(&r.key).ok_or_else(|| Error::new(format!("Storage {} is missing from {}", r.key, self.blob.name())))?;
+            let start_off = at.checked_add(byte_offset).ok_or_else(|| Error::new(format!("Storage offset overflow for {name}")))?;
             let contiguous = r.shape.is_empty() || r.stride == contiguous_strides(&r.shape);
             if contiguous {
-                return super::common::read_plain(&self.blob, at + r.offset * size, s, start, count);
+                return super::common::read_plain(&self.blob, start_off, s, start, count);
             }
-            let extent = 1 + r.shape.iter().zip(&r.stride).map(|(&n, &st)| n.saturating_sub(1) * st).sum::<u64>();
-            let raw = self.blob.read(at + r.offset * size, (extent * size) as usize)?;
+            let raw = self.blob.read(start_off, extent_bytes)?;
             let mut values = Vec::new();
             s.decode(&raw, &mut values)?;
-            return Ok(gather_strided(&values, &r.shape, &r.stride, start, count));
+            return gather_strided(&values, &r.shape, &r.stride, start, count);
         }
         let entry = self.storage_entry(&r.key)?;
         let contiguous = contiguous_strides(&r.shape);
         let is_contiguous = r.shape.is_empty() || r.stride == contiguous;
-        let extent = 1 + r.shape.iter().zip(&r.stride).map(|(&n, &st)| n.saturating_sub(1) * st).sum::<u64>();
-        let base: Option<u64> = if entry.method == 0 { Some(entry.data_offset(&self.blob)? + r.offset * size) } else { None };
+        let base: Option<u64> = if entry.method == 0 {
+            Some(entry.data_offset(&self.blob)?.checked_add(byte_offset).ok_or_else(|| Error::new(format!("Storage offset overflow for {name}")))?)
+        } else {
+            None
+        };
 
         if is_contiguous {
             if let Some(base) = base {
@@ -434,40 +463,57 @@ impl Source for TorchSource {
         }
         // Compressed, or a strided view: gather the elements the view touches.
         let raw = match base {
-            Some(base) => self.blob.read(base, (extent * size) as usize)?,
+            Some(base) => self.blob.read(base, extent_bytes)?,
             None => {
                 let all = entry.read_all(&self.blob)?;
-                let from = (r.offset * size) as usize;
-                all.get(from..from + (extent * size) as usize).ok_or_else(|| Error::new(format!("Storage for {name} is truncated")))?.to_vec()
+                let from = usize::try_from(byte_offset).map_err(|_| Error::new(format!("Storage offset overflow for {name}")))?;
+                let end = from.checked_add(extent_bytes).ok_or_else(|| Error::new(format!("Storage range overflow for {name}")))?;
+                all.get(from..end).ok_or_else(|| Error::new(format!("Storage for {name} is truncated")))?.to_vec()
             }
         };
         let mut values = Vec::new();
         s.decode(&raw, &mut values)?;
         if is_contiguous {
-            return Ok(values[start as usize..(start + count) as usize].to_vec());
+            let a = start as usize;
+            let b = a.checked_add(count as usize).ok_or_else(|| Error::new(format!("Range overflow for {name}")))?;
+            return Ok(values.get(a..b).ok_or_else(|| Error::new(format!("Storage for {name} is truncated")))?.to_vec());
         }
-        Ok(gather_strided(&values, &r.shape, &r.stride, start, count))
+        gather_strided(&values, &r.shape, &r.stride, start, count)
     }
 }
 
-fn gather_strided(values: &[f32], shape: &[u64], stride: &[u64], start: u64, count: u64) -> Vec<f32> {
-    let mut out = Vec::with_capacity(count as usize);
-    for flat in start..start + count {
+fn strided_extent(shape: &[u64], stride: &[u64]) -> Option<u64> {
+    let mut sum = 1u64;
+    for (&n, &st) in shape.iter().zip(stride) {
+        let term = n.saturating_sub(1).checked_mul(st)?;
+        sum = sum.checked_add(term)?;
+    }
+    Some(sum)
+}
+
+fn gather_strided(values: &[f32], shape: &[u64], stride: &[u64], start: u64, count: u64) -> Result<Vec<f32>> {
+    if shape.len() != stride.len() || shape.contains(&0) {
+        bail!("Invalid strided tensor shape or stride");
+    }
+    let mut out = Vec::with_capacity((count as usize).min(1 << 24));
+    for flat in start..start.saturating_add(count) {
         let mut rest = flat;
         let mut offset = 0u64;
         for d in (0..shape.len()).rev() {
-            offset += (rest % shape[d]) * stride[d];
+            let term = (rest % shape[d]).checked_mul(stride[d]).ok_or_else(|| Error::new("Strided tensor offset overflow"))?;
+            offset = offset.checked_add(term).ok_or_else(|| Error::new("Strided tensor offset overflow"))?;
             rest /= shape[d];
         }
-        out.push(values[offset as usize]);
+        let idx = usize::try_from(offset).ok().and_then(|i| values.get(i).copied()).ok_or_else(|| Error::new("Strided tensor offset out of bounds"))?;
+        out.push(idx);
     }
-    out
+    Ok(out)
 }
 
 fn contiguous_strides(shape: &[u64]) -> Vec<u64> {
     let mut strides = vec![1u64; shape.len()];
     for i in (0..shape.len().saturating_sub(1)).rev() {
-        strides[i] = strides[i + 1] * shape[i + 1];
+        strides[i] = strides[i + 1].saturating_mul(shape[i + 1]);
     }
     strides
 }
@@ -653,9 +699,12 @@ fn legacy_tar(
     let st_end = st_off + st_len;
     let (num_st_val, mut pos) = load_pickle_from_blob(blob, st_off, st_end)?;
     let num_storages = num_st_val.as_int().ok_or_else(|| Error::new(format!("{name}: bad num_storages")))?.max(0) as usize;
+    if (num_storages as u64) > st_len / 8 + 1 {
+        bail!("{name}: impossible num_storages ({num_storages})");
+    }
     // storage_id -> (storage_kind_name, file_offset_of_bytes)
-    let mut storage_meta: std::collections::HashMap<String, (String, u64)> = std::collections::HashMap::with_capacity(num_storages);
-    let mut storage_offsets: std::collections::HashMap<String, u64> = std::collections::HashMap::with_capacity(num_storages);
+    let mut storage_meta: std::collections::HashMap<String, (String, u64)> = std::collections::HashMap::with_capacity(num_storages.min(1 << 16));
+    let mut storage_offsets: std::collections::HashMap<String, u64> = std::collections::HashMap::with_capacity(num_storages.min(1 << 16));
     for _ in 0..num_storages {
         let (args_val, next_pos) = load_pickle_from_blob(blob, pos, st_end)?;
         pos = next_pos;
@@ -708,7 +757,10 @@ fn legacy_tar(
     let tn_bytes = blob.read(tn_off, tn_len as usize)?;
     let (num_tn_val, mut tpos) = pickle::load_at(&tn_bytes, 0, 0)?;
     let num_tensors = num_tn_val.as_int().ok_or_else(|| Error::new(format!("{name}: bad num_tensors")))?.max(0) as usize;
-    let mut tar_tensors = std::collections::HashMap::with_capacity(num_tensors);
+    if (num_tensors as u64) > tn_len / 8 + 1 {
+        bail!("{name}: impossible num_tensors ({num_tensors})");
+    }
+    let mut tar_tensors = std::collections::HashMap::with_capacity(num_tensors.min(1 << 16));
     for _ in 0..num_tensors {
         let (args_val, next_pos) = pickle::load_at(&tn_bytes, tpos, 0)?;
         tpos = next_pos;

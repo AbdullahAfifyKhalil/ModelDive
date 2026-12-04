@@ -33,11 +33,12 @@ pub struct Eval {
     shown: usize,
     table: crate::components::table::Table,
     last_error: String,
+    choosing: bool,
 }
 
 impl Default for Eval {
     fn default() -> Self {
-        Eval { input: String::new(), task: 0, limit: 200.0, max_tokens: 32.0, off: Vec::new(), job: None, live: Arc::default(), pending: false, started: false, shown: 0, table: Default::default(), last_error: String::new() }
+        Eval { input: String::new(), task: 0, limit: 200.0, max_tokens: 32.0, off: Vec::new(), job: None, live: Arc::default(), pending: false, started: false, shown: 0, table: Default::default(), last_error: String::new(), choosing: false }
     }
 }
 
@@ -112,6 +113,20 @@ impl View for Eval {
     }
     fn applies(&self, kind: crate::ModelKind) -> bool {
         matches!(kind, crate::ModelKind::TextGeneration | crate::ModelKind::Unknown)
+    }
+    fn wants_path(&self) -> bool {
+        self.choosing
+    }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("csv" | "tsv" | "json" | "jsonl"))
+    }
+    fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
+        self.choosing = false;
+        self.input = path.to_string();
     }
     fn busy(&self) -> bool {
         self.pending || self.job.as_ref().is_some_and(|j| j.result.is_none())
@@ -217,11 +232,6 @@ impl View for Eval {
                 self.pending = true;
             }
         }
-        for d in ui.input.dropped.clone() {
-            if !d.starts_with("save:") {
-                self.input = d;
-            }
-        }
         let r = header(ui, r, &tr("Eval"), &tr("Bring your own eval set and run the open model, and any models loaded in Models, over it. Every example is kept: scores go to the results history, probabilities to Calibration, mistakes to the failure explorer."));
         let all = contenders(ctx);
         let waiting_engine = ctx.model.as_ref().is_some_and(|m| m.engine.as_ref().is_some_and(|j| j.result.is_none()));
@@ -240,6 +250,7 @@ impl View for Eval {
         let field = ui.at(bar, 0.0, (bar.w - 2.0 * bw - 20.0).max(80.0), bar.y + 3.0, 32.0);
         ui.text_field(id("eval-input"), field, &mut self.input, &tr("Eval set: JSON lines, JSON or CSV"));
         if ui.button(ui.at(bar, bar.w - 2.0 * bw - 10.0, bw, bar.y + 3.0, 32.0), &tr("Choose…"), ButtonKind::Normal) {
+            self.choosing = true;
             modeldive_ui::request_open(false);
         }
         let running = self.job.as_ref().is_some_and(|j| j.result.is_none());
@@ -254,21 +265,40 @@ impl View for Eval {
             }
         }
         // Task, limits and the models taking part.
-        let (opts, rest) = rest.take_top(44.0);
-        let seg_w = 560.0f32.min(opts.w * 0.55);
-        if let Some(k) = super::segmented(ui, ui.at(opts, 0.0, seg_w, opts.y + 4.0, 30.0), &TASKS, self.task) {
-            self.task = k;
-        }
-        let sx = seg_w + 16.0;
-        let sw = ((opts.w - sx) / 2.0 - 10.0).max(60.0);
+        let seg_need = crate::components::segmented_width(ui, &TASKS);
         let lim = if self.limit < 1.0 { tr("all rows") } else { trf("first {} rows", &[&(self.limit as usize)]) };
-        ui.label(ui.at(opts, sx, sw, opts.y, 14.0), &lim, 11.0, Font::Regular, t.ink2);
-        if ui.slider(id("eval-limit"), ui.at(opts, sx, sw, opts.y + 18.0, 20.0), &mut self.limit, 0.0, 2000.0) {
-            self.limit = (self.limit / 10.0).round() * 10.0;
-        }
-        ui.label(ui.at(opts, sx + sw + 12.0, sw, opts.y, 14.0), &trf("{} tokens to write", &[&(self.max_tokens as usize)]), 11.0, Font::Regular, t.ink2);
-        ui.slider(id("eval-max"), ui.at(opts, sx + sw + 12.0, sw, opts.y + 18.0, 20.0), &mut self.max_tokens, 1.0, 256.0);
-        self.max_tokens = self.max_tokens.round();
+        let tok_lbl = trf("{} tokens to write", &[&(self.max_tokens as usize)]);
+        let rest = if seg_need + 16.0 + 240.0 <= rest.w {
+            let (opts, rest) = rest.take_top(44.0);
+            if let Some(k) = crate::components::segmented_fit(ui, ui.at(opts, 0.0, seg_need, opts.y + 4.0, 30.0), &TASKS, self.task) {
+                self.task = k;
+            }
+            let sx = seg_need + 16.0;
+            let sw = ((opts.w - sx - 12.0) / 2.0).max(80.0);
+            ui.label(ui.at(opts, sx, sw, opts.y, 14.0), &lim, 11.0, Font::Regular, t.ink2);
+            if ui.slider(id("eval-limit"), ui.at(opts, sx, sw, opts.y + 18.0, 20.0), &mut self.limit, 0.0, 2000.0) {
+                self.limit = (self.limit / 10.0).round() * 10.0;
+            }
+            ui.label(ui.at(opts, sx + sw + 12.0, sw, opts.y, 14.0), &tok_lbl, 11.0, Font::Regular, t.ink2);
+            ui.slider(id("eval-max"), ui.at(opts, sx + sw + 12.0, sw, opts.y + 18.0, 20.0), &mut self.max_tokens, 1.0, 256.0);
+            self.max_tokens = self.max_tokens.round();
+            rest
+        } else {
+            let (row1, rest) = rest.take_top(38.0);
+            if let Some(k) = crate::components::segmented_fit(ui, ui.at(row1, 0.0, seg_need.min(row1.w), row1.y + 4.0, 30.0), &TASKS, self.task) {
+                self.task = k;
+            }
+            let (row2, rest) = rest.take_top(44.0);
+            let sw = ((row2.w - 16.0) / 2.0).max(80.0);
+            ui.label(ui.at(row2, 0.0, sw, row2.y, 14.0), &lim, 11.0, Font::Regular, t.ink2);
+            if ui.slider(id("eval-limit"), ui.at(row2, 0.0, sw, row2.y + 18.0, 20.0), &mut self.limit, 0.0, 2000.0) {
+                self.limit = (self.limit / 10.0).round() * 10.0;
+            }
+            ui.label(ui.at(row2, sw + 16.0, sw, row2.y, 14.0), &tok_lbl, 11.0, Font::Regular, t.ink2);
+            ui.slider(id("eval-max"), ui.at(row2, sw + 16.0, sw, row2.y + 18.0, 20.0), &mut self.max_tokens, 1.0, 256.0);
+            self.max_tokens = self.max_tokens.round();
+            rest
+        };
         let (chips, rest) = rest.take_top(34.0);
         let mut x = 0.0;
         ui.label(ui.at(chips, x, 80.0, chips.y + 6.0, 18.0), &tr("Models"), 11.5, Font::Medium, t.ink2);

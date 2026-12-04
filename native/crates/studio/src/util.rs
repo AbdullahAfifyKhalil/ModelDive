@@ -87,17 +87,12 @@ pub fn floats(j: &Json, key: &str) -> Vec<f32> {
     arr(j, key).iter().filter_map(Json::as_f64).map(|v| v as f32).collect()
 }
 
-fn settings_dir() -> std::path::PathBuf {
-    let home = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_default();
-    home.join("Library/Application Support/ModelDive")
-}
-
 pub fn load_recent() -> Vec<String> {
-    std::fs::read_to_string(settings_dir().join("recent.txt")).map(|t| t.lines().filter(|l| !l.is_empty()).map(String::from).collect()).unwrap_or_default()
+    std::fs::read_to_string(crate::settings::dir().join("recent.txt")).map(|t| t.lines().filter(|l| !l.is_empty()).map(String::from).collect()).unwrap_or_default()
 }
 
 pub fn save_recent(list: &[String]) {
-    let dir = settings_dir();
+    let dir = crate::settings::dir();
     let _ = std::fs::create_dir_all(&dir);
     let _ = std::fs::write(dir.join("recent.txt"), list.join("\n"));
 }

@@ -172,6 +172,16 @@ pub fn request_open(folders: bool) {
     let _ = folders;
 }
 
+/// Ask the platform for a folder only; it arrives in `Input::dropped`.
+pub fn request_open_dir() {
+    #[cfg(target_os = "macos")]
+    mac::request_open_dir();
+    #[cfg(target_os = "windows")]
+    win::request_open_dir();
+    #[cfg(target_os = "linux")]
+    linux::request_open_dir();
+}
+
 pub fn request_save(name: &str) {
     #[cfg(target_os = "macos")]
     mac::request_save(name);
@@ -220,7 +230,7 @@ pub fn render_offscreen_with(app: &mut dyn App, w: f32, h: f32, scale: f32, dark
         let began = std::time::Instant::now();
         let cpu0 = cputime::thread_cpu_ms();
         let mut ui = Ui { canvas: &mut canvas, text: &mut text, input, theme: &theme, state: &mut *state, blocked: None };
-        ui.blocked = ui.state.popup.as_ref().map(|p| p.rect);
+        ui.blocked = ui.state.popup.as_ref().map(|_| Rect::new(-1e6, -1e6, 2e6, 2e6));
         app.frame(&mut ui);
         ui.finish();
         state.frame_ms = began.elapsed().as_secs_f32() * 1000.0;

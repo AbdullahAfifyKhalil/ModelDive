@@ -62,12 +62,14 @@ pub struct KaggleBrowser {
     user: String,
     key: String,
     cred_note: Option<String>,
+    cred_src: Option<Option<&'static str>>,
 }
 
 impl KaggleBrowser {
     /// Open the browser, optionally on a page (`kaggle://…`, a kaggle.com link) or with a search.
     pub fn show(&mut self, what: &str) {
         self.open = true;
+        self.cred_src = None;
         if let Some(spec) = kaggle::parse(what) {
             self.go(spec);
         } else if let Some(rest) = what.strip_prefix("models:") {
@@ -116,7 +118,8 @@ impl KaggleBrowser {
     }
 
     pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> Option<Action> {
-        if ui.input.key(Key::Escape) && ui.state.focus.is_none() {
+        if ui.input.key(Key::Escape) {
+            ui.state.focus = None;
             if self.page.is_some() { self.page = None } else { self.open = false }
             return None;
         }
@@ -326,41 +329,42 @@ impl KaggleBrowser {
     /// Where the credentials come from now, and fields to store them in the Keychain.
     fn credentials_row(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let source = match kaggle::credentials_source() {
-            Some("app") => tr("Kaggle: credentials stored in ModelDive"),
-            Some("env") => tr("Kaggle: from KAGGLE_USERNAME and KAGGLE_KEY (read only)"),
-            Some(_) => tr("Kaggle: from kaggle.json (read only)"),
-            None => tr("No Kaggle credentials: public datasets and models only"),
+        let src = *self.cred_src.get_or_insert_with(kaggle::credentials_source);
+        let source = if let Some(n) = &self.cred_note {
+            n.clone()
+        } else {
+            match src {
+                Some("app") => tr("Kaggle: credentials stored in ModelDive"),
+                Some("env") => tr("Kaggle: from KAGGLE_USERNAME and KAGGLE_KEY (read only)"),
+                Some(_) => tr("Kaggle: from kaggle.json (read only)"),
+                None => tr("No Kaggle credentials: public datasets and models only"),
+            }
         };
-        let lw = (ui.text_width(&source, 12.0, Font::Regular) + 16.0).min(r.w * 0.45);
-        ui.label(ui.at(r, 0.0, lw, r.y, r.h), &source, 12.0, Font::Regular, t.ink2);
+        let has_app = src == Some("app");
         let save = tr("Save");
         let forget = tr("Forget");
         let sw = ui.button_width(&save);
-        let fw2 = ui.button_width(&forget);
-        let fw = ((r.w - lw - sw - fw2 - 40.0) / 2.0).clamp(80.0, 200.0);
+        let fw2 = if has_app { ui.button_width(&forget) + 8.0 } else { 0.0 };
+        let lw = (ui.text_width(&source, 12.0, Font::Regular) + 12.0).min((r.w - sw - fw2 - 180.0).max(80.0));
+        ui.label(ui.at(r, 0.0, lw, r.y, r.h), &source, 12.0, Font::Regular, t.ink2);
+        let fw = ((r.w - lw - sw - fw2 - 26.0) / 2.0).clamp(72.0, 200.0);
         ui.text_field(id("kaggle-user"), ui.at(r, lw, fw, r.y, r.h), &mut self.user, &tr("Kaggle username"));
-        let mut masked = "•".repeat(self.key.chars().count());
-        let before = masked.clone();
-        let enter = ui.text_field(id("kaggle-key"), ui.at(r, lw + fw + 8.0, fw, r.y, r.h), &mut masked, &tr("API key (kept in the Keychain)"));
-        if masked != before {
-            let typed: String = masked.chars().filter(|c| *c != '•').collect();
-            let kept = masked.chars().filter(|c| *c == '•').count().min(self.key.chars().count());
-            self.key = self.key.chars().take(kept).collect::<String>() + &typed;
-        }
-        let x = lw + 2.0 * fw + 18.0;
+        let enter = ui.secret_field(id("kaggle-key"), ui.at(r, lw + fw + 8.0, fw, r.y, r.h), &mut self.key, &tr("API key (kept in the Keychain)"));
+        let x = lw + 2.0 * fw + 16.0;
         if (ui.button(ui.at(r, x, sw, r.y, r.h), &save, ButtonKind::Normal) || enter) && !self.user.trim().is_empty() && !self.key.trim().is_empty() {
             let ok = ctx.settings.set_kaggle_credentials(self.user.trim(), self.key.trim());
             self.key.clear();
-            self.cred_note = Some(if ok { tr("Saved") } else { tr("Could not save the credentials") });
+            self.cred_src = None;
+            let msg = if ok { tr("Saved") } else { tr("Could not save the credentials") };
+            self.cred_note = Some(msg.clone());
+            ctx.notify(if ok { modeldive_ui::NoticeKind::Success } else { modeldive_ui::NoticeKind::Error }, msg);
         }
-        if kaggle::credentials_source() == Some("app") && ui.button(ui.at(r, x + sw + 8.0, fw2, r.y, r.h), &forget, ButtonKind::Ghost) {
+        if has_app && ui.button(ui.at(r, x + sw + 8.0, fw2 - 8.0, r.y, r.h), &forget, ButtonKind::Ghost) {
             ctx.settings.set_kaggle_credentials("", "");
-            self.cred_note = Some(tr("Forgotten"));
-        }
-        if let Some(n) = &self.cred_note {
-            let nx = x + sw + fw2 + 18.0;
-            ui.label(ui.at(r, nx, (r.w - nx).max(60.0), r.y - 36.0, r.h), n, 12.0, Font::Regular, t.muted);
+            self.cred_src = None;
+            let msg = tr("Forgotten");
+            self.cred_note = Some(msg.clone());
+            ctx.notify(modeldive_ui::NoticeKind::Info, msg);
         }
     }
 

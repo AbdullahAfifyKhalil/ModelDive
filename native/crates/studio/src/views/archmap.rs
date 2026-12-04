@@ -326,6 +326,9 @@ impl View for ArchMap {
     fn applies(&self, _kind: ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn reset(&mut self) {
         *self = ArchMap::default();
     }
@@ -374,7 +377,18 @@ impl View for ArchMap {
             if let Some(c) = ui.dropdown(modeldive_ui::id("archmap-template"), ui.at(body, x, w, y, 30.0), &names, i) {
                 self.set_template(c);
             }
-            x += w + 12.0;
+            x += w + 10.0;
+            let badge_x = ui.at(body, x, 72.0, y + 5.0, 20.0).x;
+            let bw = ui.badge(badge_x, y + 5.0, &tr("Example"), t.warning);
+            x += bw + 10.0;
+            if ctx.model.is_none() {
+                let ol = tr("Open a model…");
+                let ow = ui.button_width(&ol);
+                if x + ow + 180.0 < body.w && ui.button(ui.at(body, x, ow, y, 30.0), &ol, ButtonKind::Ghost) {
+                    modeldive_ui::request_open(true);
+                }
+                x += ow + 10.0;
+            }
         }
         let Some(l) = self.layout() else {
             let area = Rect::new(body.x, y + 44.0, body.w, body.h - 44.0);

@@ -9419,3 +9419,20 @@ pLDDT	pLDDT
 pLDDT mean {} · ≥90 {}% · <50 {}%	Min pLDDT {} · ≥90 {}% · <50 {}%
 pick cellular context & perturbation · Predict streams live CellGemma residual shifts	pilih konteks selular & perturbasi · Ramal menstrim anjakan baki CellGemma secara langsung
 vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	lwn. PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}
+Demo	Demo
+Home	Utama
+Load example	Muat contoh
+Model tools ({})	Alat model ({})
+Needs model	Perlukan model
+No sequences yet	Belum ada jujukan
+Open Newick…	Buka Newick…
+Open a model to use	Buka model untuk guna
+Open a model to use {}	Buka model untuk guna {}
+Paste two DNA, RNA or protein sequences above and press Align, or press Load example.	Tampal dua jujukan DNA, RNA atau protein di atas dan tekan Jajar, atau tekan Muat contoh.
+Sequence A	Jujukan A
+Sequence B	Jujukan B
+Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	Menunjukkan genom demo terbina (chr1) — buka fail FASTA, SAM/BAM/CRAM, VCF atau GFF/BED dalam tab Fail untuk memeriksa data anda sendiri.
+This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	Paparan ini memeriksa atau menjalankan model terbuka. Buka fail model tempatan, layari Hugging Face atau Kaggle, atau imbas komputer anda dalam Model zoo — ModelDive akan terus dibuka ke paparan ini.
+Views that inspect or run a loaded model — click any to preview and open a model	Paparan yang memeriksa atau menjalankan model dimuatkan — klik mana-mana untuk pratonton dan buka model
+Welcome screen: open a model from disk, Hugging Face or Kaggle	Skrin alu-aluan: buka model dari cakera, Hugging Face atau Kaggle
+or drop a model on this window	atau lepaskan model pada tetingkap ini

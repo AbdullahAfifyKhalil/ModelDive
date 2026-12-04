@@ -30,7 +30,7 @@ impl Studio {
             crate::crash::reveal(&report);
         }
         ui.tooltip(b(r.x + 24.0 + tw, sw), report.display().to_string());
-        if ui.button(b(r.x + 32.0 + tw + sw, cw), &close, ButtonKind::Ghost) {
+        if ui.button(b(r.x + 32.0 + tw + sw, cw), &close, ButtonKind::Ghost) || ui.input.key(modeldive_ui::Key::Escape) {
             crate::crash::dismiss();
         }
     }

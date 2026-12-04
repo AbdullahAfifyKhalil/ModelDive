@@ -216,7 +216,10 @@ impl ClipBpe {
 
     fn build(vocab: HashMap<String, u32>, merges: Vec<(String, String)>, normalizer: Normalizer, split: PreTokenizer, suffix: String) -> Result<ClipBpe> {
         let (Some(&bos), Some(&eos)) = (vocab.get(START), vocab.get(END)) else { bail!("The CLIP vocabulary has no {START} / {END} tokens") };
-        let size = vocab.values().map(|&i| i as usize + 1).max().unwrap_or(0);
+        let size = vocab.values().map(|&i| (i as usize).saturating_add(1)).max().unwrap_or(0);
+        if size > 2_000_000 {
+            bail!("The CLIP vocabulary size ({size}) exceeds the supported limit");
+        }
         let mut tokens = vec![String::new(); size];
         for (t, &i) in &vocab {
             tokens[i as usize] = t.clone();

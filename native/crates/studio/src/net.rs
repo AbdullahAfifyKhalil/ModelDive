@@ -81,14 +81,29 @@ fn command(req: &Request, scratch: &Scratch, stream: bool) -> Result<Command, St
     command_to(req, scratch, stream, None)
 }
 
+fn check_clean(s: &str, what: &str) -> Result<(), String> {
+    if s.contains(['\r', '\n', '\0']) {
+        return Err(format!("invalid {what}: contains control characters"));
+    }
+    Ok(())
+}
+
 fn command_to(req: &Request, scratch: &Scratch, stream: bool, output: Option<&std::path::Path>) -> Result<Command, String> {
+    check_clean(&req.url, "URL")?;
+    if !(req.url.starts_with("https://") || req.url.starts_with("http://")) {
+        return Err(format!("unsupported URL scheme: {}", req.url));
+    }
     let mut config = String::new();
     if let Some(out) = output {
-        config.push_str(&format!("output = {}\n", quote(&out.display().to_string())));
+        let s = out.display().to_string();
+        check_clean(&s, "output path")?;
+        config.push_str(&format!("output = {}\n", quote(&s)));
     }
     config.push_str(&format!("url = {}\n", quote(&req.url)));
     config.push_str(&format!("request = {}\n", quote(req.method)));
     for (k, v) in &req.headers {
+        check_clean(k, "header name")?;
+        check_clean(v, "header value")?;
         config.push_str(&format!("header = {}\n", quote(&format!("{k}: {v}"))));
     }
     // A generic User-Agent, never curl's own (which names its version).
@@ -102,9 +117,9 @@ fn command_to(req: &Request, scratch: &Scratch, stream: bool, output: Option<&st
     config.push_str(&format!("write-out = {}\n", quote(&format!("\\n{STATUS}%{{http_code}}\\n"))));
     let cfg = scratch.write("curl.cfg", &config).map_err(|e| e.to_string())?;
     let mut c = Command::new(if cfg!(windows) { "curl.exe" } else { "curl" });
-    c.arg("--silent").arg("--show-error").arg("--location").arg("--max-time").arg(req.max_time.to_string()).arg("--config").arg(cfg);
+    c.arg("--silent").arg("--show-error").arg("--location").arg("--connect-timeout").arg("15").arg("--max-time").arg(req.max_time.to_string()).arg("--config").arg(cfg);
     if stream {
-        c.arg("--no-buffer");
+        c.arg("--no-buffer").arg("--speed-limit").arg("1").arg("--speed-time").arg("60");
     }
     c.stdout(Stdio::piped()).stderr(Stdio::piped()).stdin(Stdio::null());
     Ok(c)
@@ -118,6 +133,10 @@ pub fn send(req: &Request) -> Result<(u16, String), String> {
     match text.rfind(STATUS) {
         Some(i) => {
             let code = text[i + STATUS.len()..].trim().parse().unwrap_or(0);
+            if code == 0 {
+                let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+                return Err(if err.is_empty() { "connection failed".into() } else { err });
+            }
             Ok((code, text[..i].trim_end_matches('\n').to_string()))
         }
         None => Err(String::from_utf8_lossy(&out.stderr).trim().to_string()),
@@ -131,7 +150,14 @@ pub fn download(req: &Request, out: &std::path::Path) -> Result<u16, String> {
     let o = command_to(req, &scratch, false, Some(out))?.output().map_err(|e| trf("could not run curl: {}", &[&e]))?;
     let text = String::from_utf8_lossy(&o.stdout).into_owned();
     match text.rfind(STATUS) {
-        Some(i) => Ok(text[i + STATUS.len()..].trim().parse().unwrap_or(0)),
+        Some(i) => {
+            let code = text[i + STATUS.len()..].trim().parse().unwrap_or(0);
+            if code == 0 {
+                let err = String::from_utf8_lossy(&o.stderr).trim().to_string();
+                return Err(if err.is_empty() { "connection failed".into() } else { err });
+            }
+            Ok(code)
+        }
         None => Err(String::from_utf8_lossy(&o.stderr).trim().to_string()),
     }
 }

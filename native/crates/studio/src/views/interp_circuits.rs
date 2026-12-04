@@ -267,6 +267,9 @@ impl View for Circuits {
     fn wants_path(&self) -> bool {
         self.loading_path
     }
+    fn cancel_path(&mut self) {
+        self.loading_path = false;
+    }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.loading_path = false;
         if let Ok(l) = TunedLens::load(std::path::Path::new(path)) {

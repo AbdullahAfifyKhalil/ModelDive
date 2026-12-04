@@ -51,6 +51,9 @@ impl Shape {
 
     /// Fill the shape into a w×h pixel mask, the viewBox stretched to fit.
     pub fn mask(&self, w: usize, h: usize) -> Mask {
+        if w == 0 || h == 0 || self.view.2 <= 0.0 || self.view.3 <= 0.0 {
+            return Mask { w: 0, h: 0, data: Vec::new() };
+        }
         let mut cover = vec![0f32; w * h];
         let (sx, sy) = (w as f32 / self.view.2, h as f32 / self.view.3);
         const SUB: usize = 5;
@@ -127,6 +130,9 @@ impl Shape {
 
 /// Add `k` of coverage over [x0, x1) to a row, with fractional ends.
 fn span(row: &mut [f32], x0: f32, x1: f32, k: f32) {
+    if row.is_empty() {
+        return;
+    }
     let w = row.len() as f32;
     let (x0, x1) = (x0.clamp(0.0, w), x1.clamp(0.0, w));
     if x1 <= x0 {

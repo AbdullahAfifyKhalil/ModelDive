@@ -1779,8 +1779,8 @@ fn elias_delta(i: &Input, t: &mut Tracer) -> Res {
     let vals: Vec<u64> = if i.nums.is_empty() { (1..=16).collect() } else { i.nums.iter().take(32).map(|&x| (x.abs() as u64).max(1)).collect() };
     let mut bits = Vec::new();
     for &x in &vals {
-        let n = 64 - x.leading_zeros(); // bit length of x
-        let l = 64 - n.leading_zeros(); // bit length of n
+        let n = 64 - x.leading_zeros(); // bit length of x (u32, 1..=64)
+        let l = 32 - n.leading_zeros(); // bit length of n (u32, 1..=7)
         bits.extend(std::iter::repeat_n(0u8, (l - 1) as usize));
         for k in (0..l).rev() { bits.push(((n >> k) & 1) as u8); }
         for k in (0..n - 1).rev() { bits.push(((x >> k) & 1) as u8); }

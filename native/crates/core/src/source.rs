@@ -29,7 +29,7 @@ impl TensorInfo {
     }
 
     pub fn numel(&self) -> u64 {
-        self.shape.iter().product()
+        self.shape.iter().fold(1u64, |a, &d| a.saturating_mul(d))
     }
 
     /// The tensor seen as a matrix: (first dimension, everything else). 1-D is one row.
@@ -37,7 +37,7 @@ impl TensorInfo {
         match self.shape.len() {
             0 => (1, 1),
             1 => (1, self.shape[0]),
-            _ => (self.shape[0], self.shape[1..].iter().product()),
+            _ => (self.shape[0], self.shape[1..].iter().fold(1u64, |a, &d| a.saturating_mul(d))),
         }
     }
 
@@ -231,7 +231,7 @@ pub fn display_name(path: &Path) -> String {
 /// Check a requested range against a tensor's size.
 pub fn check_range(info: &TensorInfo, start: u64, count: u64) -> Result<()> {
     if start.checked_add(count).is_none_or(|end| end > info.numel()) {
-        return Err(Error::new(format!("Range {start}..{} is outside {} ({} values)", start + count, info.name, info.numel())));
+        return Err(Error::new(format!("Range {start}..{} is outside {} ({} values)", start.saturating_add(count), info.name, info.numel())));
     }
     if !info.readable {
         return Err(Error::new(info.note.clone().unwrap_or_else(|| format!("Cannot read {}", info.name))));

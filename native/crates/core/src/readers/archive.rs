@@ -55,13 +55,17 @@ impl Member {
 
     pub fn read_at(&self, at: u64, buf: &mut [u8]) -> Result<()> {
         if at.checked_add(buf.len() as u64).is_none_or(|e| e > self.len()) {
-            bail!("An archive member is truncated: wanted bytes {at}..{} of {}", at + buf.len() as u64, self.len());
+            bail!("An archive member is truncated: wanted bytes {at}..{} of {}", at.saturating_add(buf.len() as u64), self.len());
         }
         match self {
-            Member::Window { blob, offset, .. } => blob.read_into(offset + at, buf),
+            Member::Window { blob, offset, .. } => {
+                let off = offset.checked_add(at).ok_or_else(|| Error::new("archive member offset overflow"))?;
+                blob.read_into(off, buf)
+            }
             Member::Memory { bytes, offset, .. } => {
-                let s = offset + at as usize;
-                buf.copy_from_slice(bytes.get(s..s + buf.len()).ok_or_else(|| Error::new("archive member out of range"))?);
+                let s = usize::try_from(at).ok().and_then(|a| offset.checked_add(a)).ok_or_else(|| Error::new("archive member out of range"))?;
+                let end = s.checked_add(buf.len()).ok_or_else(|| Error::new("archive member out of range"))?;
+                buf.copy_from_slice(bytes.get(s..end).ok_or_else(|| Error::new("archive member out of range"))?);
                 Ok(())
             }
         }

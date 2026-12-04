@@ -856,9 +856,8 @@ pub fn needs_yes(c: &crate::catalog::Capability) -> bool {
     // them `writes`): quantise, cast, merge, export, save, write, record.
     let action = c.name.rsplit('.').next().unwrap_or("");
     let writes_by_name = !c.read_only && ["save", "export", "write", "quantize", "cast", "merge", "record", "ft_export"].iter().any(|w| action == *w || action.starts_with(&format!("{w}_")) || action.ends_with(&format!("_{w}")));
-    // Model surgery's changes (ROADMAP F35): building a franken-model, applying edits to a copy,
-    // LoRA merges / extractions and importance matrices write files too.
-    let surgery = ["view.franken_model.build", "view.edit.apply", "view.convert.lora", "view.convert.imatrix"].contains(&c.name.as_str());
+    // Model surgery, script execution and plugins always ask first.
+    let surgery = ["view.franken_model.build", "view.edit.apply", "view.convert.lora", "view.convert.imatrix", "view.script_console.run", "view.plugins.run"].contains(&c.name.as_str());
     c.writes || c.open_world || writes_by_name || surgery || c.name.starts_with("settings.") || c.name.starts_with("tokens.")
 }
 
@@ -1023,11 +1022,22 @@ fn run_remote(p: &Provider, key: &str, system: &str, tools: &Json, history: Vec<
     run_remote_tracked(p, key, system, tools, history, send, progress, &in_flight)
 }
 
+fn is_local_url(url: &str) -> bool {
+    let rest = url.strip_prefix("http://").or_else(|| url.strip_prefix("https://")).unwrap_or("");
+    let auth = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let host = if auth.starts_with('[') {
+        auth.split(']').next().map(|h| format!("{h}]")).unwrap_or_default()
+    } else {
+        auth.split(':').next().unwrap_or("").to_string()
+    };
+    matches!(host.to_ascii_lowercase().as_str(), "localhost" | "127.0.0.1" | "[::1]")
+}
+
 #[allow(clippy::too_many_arguments)]
 fn run_remote_tracked(p: &Provider, key: &str, system: &str, tools: &Json, mut history: Vec<Turn>, send: &dyn Fn(Event) -> bool, progress: &crate::jobs::Progress, in_flight: &Arc<std::sync::Mutex<(Usage, bool)>>) -> Result<(), String> {
     // Working offline (`MODELDIVE_OFFLINE`, or the Hub's offline switch): only servers on this
     // computer may be asked.
-    let local = ["http://localhost", "http://127.0.0.1", "http://[::1]"].iter().any(|h| p.base_url.starts_with(h));
+    let local = is_local_url(&p.base_url);
     if !local && (modeldive_core::remote::offline() || std::env::var_os("MODELDIVE_OFFLINE").is_some()) {
         return Err(trf("Working offline: {} was not asked. Turn off offline mode, or use the open model or a server on this computer.", &[&p.name]));
     }
@@ -1247,7 +1257,12 @@ fn openai_round(p: &Provider, key: &str, system: &str, tools: &Json, history: &[
         }
         if let Some(list) = delta.get("tool_calls").and_then(Json::as_array) {
             for tc in list {
-                let i = tc.get("index").and_then(Json::as_i64).unwrap_or(calls.len() as i64) as usize;
+                let i = match tc.get("index").and_then(Json::as_i64) {
+                    Some(n) if (0..256).contains(&n) => n as usize,
+                    Some(_) => continue,
+                    None if calls.len() < 256 => calls.len(),
+                    None => continue,
+                };
                 while calls.len() <= i {
                     calls.push(Default::default());
                 }
@@ -1481,7 +1496,7 @@ pub fn ask_once(p: &Provider, key: &str, question: &str, with_tools: bool) -> Re
 
 /// Ask a provider which models it offers (GET {base}/models).
 pub fn list_models(p: &Provider, key: &str) -> Result<Vec<String>, String> {
-    let mut req = Request::get(&format!("{}/models", p.base_url.trim_end_matches('/')));
+    let mut req = Request::get(&format!("{}/models", p.base_url.trim_end_matches('/'))).timeout(15);
     match p.kind {
         ApiKind::Anthropic => req = req.header("x-api-key", key).header("anthropic-version", ANTHROPIC_VERSION),
         _ if !key.is_empty() => req = req.header("Authorization", &format!("Bearer {key}")),

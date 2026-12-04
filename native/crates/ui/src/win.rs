@@ -34,6 +34,7 @@ type HDROP = HANDLE;
 type HMENU = HANDLE;
 type HBRUSH = HANDLE;
 type HKEY = HANDLE;
+type HMONITOR = HANDLE;
 type HRESULT = i32;
 type BOOL = i32;
 type UINT = u32;
@@ -160,6 +161,29 @@ struct MINMAXINFO {
     ptMaxPosition: POINT,
     ptMinTrackSize: POINT,
     ptMaxTrackSize: POINT,
+}
+
+/// `typedef struct tagWINDOWPLACEMENT { UINT length; UINT flags; UINT showCmd; POINT ptMinPosition;
+/// POINT ptMaxPosition; RECT rcNormalPosition; } WINDOWPLACEMENT;`
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct WINDOWPLACEMENT {
+    length: UINT,
+    flags: UINT,
+    showCmd: UINT,
+    ptMinPosition: POINT,
+    ptMaxPosition: POINT,
+    rcNormalPosition: RECT,
+}
+
+/// `typedef struct tagMONITORINFO { DWORD cbSize; RECT rcMonitor; RECT rcWork; DWORD dwFlags; } MONITORINFO;`
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct MONITORINFO {
+    cbSize: DWORD,
+    rcMonitor: RECT,
+    rcWork: RECT,
+    dwFlags: DWORD,
 }
 
 /// `typedef struct _GESTUREINFO { UINT cbSize; DWORD dwFlags; DWORD dwID; HWND hwndTarget;
@@ -298,6 +322,18 @@ extern "system" {
     fn SetProcessDPIAware() -> BOOL;
     /// `BOOL AdjustWindowRectEx(LPRECT, DWORD dwStyle, BOOL bMenu, DWORD dwExStyle);`
     fn AdjustWindowRectEx(r: *mut RECT, style: DWORD, menu: BOOL, ex: DWORD) -> BOOL;
+    /// `LONG GetWindowLongW(HWND, int nIndex);`
+    fn GetWindowLongW(hwnd: HWND, index: i32) -> LONG;
+    /// `LONG SetWindowLongW(HWND, int nIndex, LONG dwNewLong);`
+    fn SetWindowLongW(hwnd: HWND, index: i32, new_long: LONG) -> LONG;
+    /// `BOOL GetWindowPlacement(HWND, WINDOWPLACEMENT *);`
+    fn GetWindowPlacement(hwnd: HWND, lpwndpl: *mut WINDOWPLACEMENT) -> BOOL;
+    /// `BOOL SetWindowPlacement(HWND, const WINDOWPLACEMENT *);`
+    fn SetWindowPlacement(hwnd: HWND, lpwndpl: *const WINDOWPLACEMENT) -> BOOL;
+    /// `HMONITOR MonitorFromWindow(HWND, DWORD dwFlags);`
+    fn MonitorFromWindow(hwnd: HWND, flags: DWORD) -> HMONITOR;
+    /// `BOOL GetMonitorInfoW(HMONITOR, LPMONITORINFO);`
+    fn GetMonitorInfoW(monitor: HMONITOR, info: *mut MONITORINFO) -> BOOL;
 }
 
 #[link(name = "gdi32")]
@@ -383,14 +419,15 @@ extern "system" {
 
 // Message numbers and constants from winuser.h, wingdi.h, shellapi.h, commdlg.h.
 const WM_DESTROY: UINT = 0x0002;
-const WM_GETOBJECT: UINT = 0x003D;
 const WM_SIZE: UINT = 0x0005;
+const WM_KILLFOCUS: UINT = 0x0008;
 const WM_PAINT: UINT = 0x000F;
 const WM_CLOSE: UINT = 0x0010;
 const WM_ERASEBKGND: UINT = 0x0014;
 const WM_SETTINGCHANGE: UINT = 0x001A;
 const WM_SETCURSOR: UINT = 0x0020;
 const WM_GETMINMAXINFO: UINT = 0x0024;
+const WM_GETOBJECT: UINT = 0x003D;
 const WM_SETICON: UINT = 0x0080;
 const WM_KEYDOWN: UINT = 0x0100;
 const WM_KEYUP: UINT = 0x0101;
@@ -406,6 +443,7 @@ const WM_LBUTTONDBLCLK: UINT = 0x0203;
 const WM_RBUTTONDOWN: UINT = 0x0204;
 const WM_MOUSEWHEEL: UINT = 0x020A;
 const WM_MOUSEHWHEEL: UINT = 0x020E;
+const WM_CAPTURECHANGED: UINT = 0x0215;
 const WM_DROPFILES: UINT = 0x0233;
 const WM_DPICHANGED: UINT = 0x02E0;
 const WM_QUIT: UINT = 0x0012;
@@ -417,8 +455,15 @@ const SW_SHOW: i32 = 5;
 const PM_REMOVE: UINT = 1;
 const QS_ALLINPUT: DWORD = 0x04FF;
 const HTCLIENT: isize = 1;
+const GWL_STYLE: i32 = -16;
+const SIZE_MINIMIZED: WPARAM = 1;
+const MONITOR_DEFAULTTONEAREST: DWORD = 2;
+const SWP_NOSIZE: UINT = 0x0001;
+const SWP_NOMOVE: UINT = 0x0002;
 const SWP_NOZORDER: UINT = 0x0004;
 const SWP_NOACTIVATE: UINT = 0x0010;
+const SWP_FRAMECHANGED: UINT = 0x0020;
+const SWP_NOOWNERZORDER: UINT = 0x0200;
 const DIB_RGB_COLORS: UINT = 0;
 const SRCCOPY: DWORD = 0x00CC_0020;
 const LOGPIXELSX: i32 = 88;
@@ -429,6 +474,7 @@ const GF_BEGIN: DWORD = 1;
 const ICON_SMALL: WPARAM = 0;
 const ICON_BIG: WPARAM = 1;
 const DWMWA_USE_IMMERSIVE_DARK_MODE: DWORD = 20;
+const DWMWA_USE_IMMERSIVE_DARK_MODE_OLD: DWORD = 19;
 const HKEY_CURRENT_USER: HKEY = 0x8000_0001usize as HKEY;
 const RRF_RT_REG_DWORD: DWORD = 0x10;
 const OFN_OVERWRITEPROMPT: DWORD = 0x0002;
@@ -459,6 +505,10 @@ const VK_UP: usize = 0x26;
 const VK_RIGHT: usize = 0x27;
 const VK_DOWN: usize = 0x28;
 const VK_DELETE: usize = 0x2E;
+const VK_F11: usize = 0x7A;
+const VK_OEM_COMMA: usize = 0xBC;
+const VK_OEM_4: usize = 0xDB;
+const VK_OEM_6: usize = 0xDD;
 
 // Standard cursors (MAKEINTRESOURCE values).
 const IDC_ARROW: usize = 32512;
@@ -501,6 +551,9 @@ struct Platform {
     /// When the previous frame was drawn, to space frames at 60 Hz.
     last_frame: std::time::Instant,
     dark: bool,
+    fullscreen: bool,
+    saved_style: DWORD,
+    saved_placement: WINDOWPLACEMENT,
 }
 
 thread_local! {
@@ -510,12 +563,18 @@ thread_local! {
 
 enum Request {
     Open { folders: bool },
+    OpenDir,
     Save(String),
 }
 
 /// Ask for a file or folder; the chosen path arrives in `Input::dropped` on a later frame.
 pub fn request_open(folders: bool) {
     REQUESTS.with(|r| r.borrow_mut().push(Request::Open { folders }));
+}
+
+/// Ask for a folder only; the chosen path arrives in `Input::dropped` on a later frame.
+pub fn request_open_dir() {
+    REQUESTS.with(|r| r.borrow_mut().push(Request::OpenDir));
 }
 
 /// Ask where to save; the chosen path arrives prefixed with "save:" in `Input::dropped`.
@@ -545,6 +604,7 @@ fn paint(hwnd: HWND, hdc: HDC) {
         p.canvas.resize(w, h, p.scale);
         p.input.time = p.started.elapsed().as_secs_f64();
         let theme = Theme::for_frame(dark);
+        p.state.fullscreen = p.fullscreen;
         p.state.cursor = None;
         p.state.animating = false;
         p.text.next_frame();
@@ -553,7 +613,7 @@ fn paint(hwnd: HWND, hdc: HDC) {
         let began = std::time::Instant::now();
         {
             let mut ui = Ui { canvas: &mut p.canvas, text: &mut p.text, input: &input, theme: &theme, state: &mut p.state, blocked: None };
-            ui.blocked = ui.state.popup.as_ref().map(|p| p.rect);
+            ui.blocked = ui.state.popup.as_ref().map(|_| crate::canvas::Rect::new(-1e6, -1e6, 2e6, 2e6));
             p.app.frame(&mut ui);
             ui.finish();
         }
@@ -576,9 +636,17 @@ fn paint(hwnd: HWND, hdc: HDC) {
             Cursor::ResizeH => IDC_SIZEWE,
             Cursor::Grab => IDC_SIZEALL,
         };
-        p.cursor = unsafe { LoadCursorW(std::ptr::null_mut(), id as LPCWSTR) };
-        unsafe { SetCursor(p.cursor) };
-        p.dirty = p.state.animating || p.app.busy();
+        let next_cursor = unsafe { LoadCursorW(std::ptr::null_mut(), id as LPCWSTR) };
+        let (mx, my) = p.input.mouse;
+        let (lw, lh) = (w as f32 / p.scale.max(0.5), h as f32 / p.scale.max(0.5));
+        let in_interior = mx >= 6.0 && mx <= lw - 6.0 && my >= 6.0 && my <= lh - 6.0;
+        if next_cursor != p.cursor {
+            p.cursor = next_cursor;
+            if in_interior {
+                unsafe { SetCursor(p.cursor) };
+            }
+        }
+        p.dirty = p.state.animating || p.app.busy() || crate::probing();
         p.last_frame = std::time::Instant::now();
         (p.canvas.px.as_ptr(), p.canvas.w, p.canvas.h)
     });
@@ -603,6 +671,10 @@ fn paint(hwnd: HWND, hdc: HDC) {
     };
     unsafe {
         StretchDIBits(hdc, 0, 0, pw as i32, ph as i32, 0, 0, pw as i32, ph as i32, px as *const c_void, &info, DIB_RGB_COLORS, SRCCOPY);
+    }
+    crate::drawn_frame();
+    if crate::shown_frame() {
+        unsafe { PostQuitMessage(0) };
     }
 }
 
@@ -632,13 +704,19 @@ fn run_requests(hwnd: HWND) {
     let requests: Vec<Request> = REQUESTS.with(|r| r.borrow_mut().drain(..).collect());
     for req in requests {
         let picked = match req {
-            Request::Open { folders: true } => browse(hwnd),
+            Request::Open { folders: true } => browse(hwnd, true),
+            Request::OpenDir => browse(hwnd, false),
             Request::Open { folders: false } => file_dialog(hwnd, None),
             Request::Save(name) => file_dialog(hwnd, Some(&name)).map(|p| format!("save:{p}")),
         };
-        if let Some(path) = picked {
+        if let Some(path) = picked.filter(|s| !s.is_empty()) {
             with(|p| {
                 p.input.dropped.push(path);
+                p.dirty = true;
+            });
+        } else {
+            with(|p| {
+                p.input.dialog_cancelled = true;
                 p.dirty = true;
             });
         }
@@ -650,7 +728,9 @@ fn file_dialog(hwnd: HWND, save: Option<&str>) -> Option<String> {
     let mut buf = vec![0u16; 32768];
     if let Some(name) = save {
         let w = wide(name);
-        buf[..w.len()].copy_from_slice(&w);
+        let n = w.len().min(buf.len() - 1);
+        buf[..n].copy_from_slice(&w[..n]);
+        buf[n] = 0;
     }
     let filter = wide("All files\u{0}*.*\u{0}");
     let mut ofn = OPENFILENAMEW {
@@ -685,16 +765,16 @@ fn file_dialog(hwnd: HWND, save: Option<&str>) -> Option<String> {
     Some(narrow(&buf))
 }
 
-/// The folder browser, which may also pick a file (the app accepts either).
-fn browse(hwnd: HWND) -> Option<String> {
+/// The folder browser, optionally allowing files too.
+fn browse(hwnd: HWND, include_files: bool) -> Option<String> {
     let mut display = [0u16; MAX_PATH];
-    let title = wide("Choose a model file or folder");
+    let title = wide(if include_files { "Choose a model file or folder" } else { "Choose a folder" });
     let info = BROWSEINFOW {
         hwndOwner: hwnd,
         pidlRoot: std::ptr::null(),
         pszDisplayName: display.as_mut_ptr(),
         lpszTitle: title.as_ptr(),
-        ulFlags: BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE | BIF_BROWSEINCLUDEFILES,
+        ulFlags: BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE | if include_files { BIF_BROWSEINCLUDEFILES } else { 0 },
         lpfn: std::ptr::null(),
         lParam: 0,
         iImage: 0,
@@ -774,10 +854,49 @@ fn dark_mode() -> bool {
     status == 0 && data == 0
 }
 
-/// Tell the window manager to draw the title bar dark (Windows 10 1809 and later).
+/// Tell the window manager to draw the title bar dark (Windows 10 1809+ and Windows 11).
 fn apply_dark_title(hwnd: HWND, dark: bool) {
     let v: BOOL = dark as BOOL;
-    unsafe { DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &v as *const BOOL as *const c_void, 4) };
+    unsafe {
+        if DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &v as *const BOOL as *const c_void, 4) != 0 {
+            DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE_OLD, &v as *const BOOL as *const c_void, 4);
+        }
+    }
+}
+
+/// Toggle borderless full-screen on the current monitor (F11 / Alt+Enter), saving and restoring
+/// the window's previous style and placement (including maximized state).
+fn toggle_fullscreen(hwnd: HWND) {
+    let entering = with(|p| !p.fullscreen).unwrap_or(false);
+    unsafe {
+        if entering {
+            let style = GetWindowLongW(hwnd, GWL_STYLE) as DWORD;
+            let mut wp = WINDOWPLACEMENT { length: std::mem::size_of::<WINDOWPLACEMENT>() as UINT, ..Default::default() };
+            let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as DWORD, ..Default::default() };
+            let mon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+            if GetWindowPlacement(hwnd, &mut wp) != 0 && !mon.is_null() && GetMonitorInfoW(mon, &mut mi) != 0 {
+                with(|p| {
+                    p.saved_style = style;
+                    p.saved_placement = wp;
+                    p.fullscreen = true;
+                    p.dirty = true;
+                });
+                SetWindowLongW(hwnd, GWL_STYLE, (style & !WS_OVERLAPPEDWINDOW) as LONG);
+                let m = mi.rcMonitor;
+                SetWindowPos(hwnd, std::ptr::null_mut(), m.left, m.top, m.right - m.left, m.bottom - m.top, SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+            }
+        } else if let Some((style, wp)) = with(|p| {
+            p.fullscreen = false;
+            p.dirty = true;
+            (if p.saved_style != 0 { p.saved_style } else { WS_OVERLAPPEDWINDOW }, p.saved_placement)
+        }) {
+            SetWindowLongW(hwnd, GWL_STYLE, style as LONG);
+            if wp.length != 0 {
+                SetWindowPlacement(hwnd, &wp);
+            }
+            SetWindowPos(hwnd, std::ptr::null_mut(), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+        }
+    }
 }
 
 /// Per-monitor DPI awareness, so the window gets real pixels on high-density screens and a
@@ -909,7 +1028,19 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
         WM_ERASEBKGND => 1,
         WM_GETOBJECT => crate::uia_win::on_get_object(hwnd, w, l).unwrap_or_else(|| DefWindowProcW(hwnd, msg, w, l)),
         WM_SIZE => {
-            with(|p| p.dirty = true);
+            if w != SIZE_MINIMIZED {
+                let (nw, nh) = ((l & 0xFFFF) as usize, ((l >> 16) & 0xFFFF) as usize);
+                let changed = with(|p| {
+                    p.dirty = true;
+                    nw > 0 && nh > 0 && (p.canvas.w != nw || p.canvas.h != nh)
+                })
+                .unwrap_or(false);
+                if changed {
+                    // Paint immediately during live resize so edges never show stale gutters.
+                    InvalidateRect(hwnd, std::ptr::null(), 0);
+                    UpdateWindow(hwnd);
+                }
+            }
             0
         }
         WM_TIMER => {
@@ -1001,19 +1132,33 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
             DefWindowProcW(hwnd, msg, w, l)
         }
         WM_KEYDOWN | WM_SYSKEYDOWN => {
+            let repeat = (l & (1 << 30)) != 0;
+            if !repeat && (w == VK_F11 || (msg == WM_SYSKEYDOWN && w == VK_RETURN)) {
+                toggle_fullscreen(hwnd);
+                return 0;
+            }
             with(|p| {
                 modifiers(p);
                 match key_for(w) {
                     Some(k) => p.input.keys.push(k),
                     None => {
-                        // Ctrl + letter: WM_CHAR would carry a control code, so the letter goes in
-                        // here, where the app sees it as a command key (Ctrl+C, Ctrl+V, …).
-                        if p.input.command && (0x41..=0x5A).contains(&w) {
-                            let c = (w as u8).to_ascii_lowercase() as char;
-                            if c == 'v' {
-                                p.input.paste = Some(paste(hwnd));
+                        // Ctrl + letter/digit/shortcut punctuation: WM_CHAR would carry a control
+                        // code or nothing, so the key goes in here for app shortcuts (Ctrl+C, Ctrl+1..9, Ctrl+[, ], ,).
+                        if p.input.command {
+                            let c = match w {
+                                0x41..=0x5A => Some((w as u8).to_ascii_lowercase() as char),
+                                0x30..=0x39 => Some(w as u8 as char),
+                                VK_OEM_COMMA => Some(','),
+                                VK_OEM_4 => Some('['),
+                                VK_OEM_6 => Some(']'),
+                                _ => None,
+                            };
+                            if let Some(c) = c {
+                                if c == 'v' {
+                                    p.input.paste = Some(paste(hwnd));
+                                }
+                                p.input.text.push(c);
                             }
-                            p.input.text.push(c);
                         }
                     }
                 }
@@ -1081,11 +1226,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
             // The new DPI is in wParam; lParam points at the rectangle Windows suggests.
             let dpi = (w & 0xFFFF) as f32;
             let r = &*(l as *const RECT);
-            SetWindowPos(hwnd, std::ptr::null_mut(), r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
             with(|p| {
                 p.scale = dpi / 96.0;
                 p.dirty = true;
             });
+            SetWindowPos(hwnd, std::ptr::null_mut(), r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
+            InvalidateRect(hwnd, std::ptr::null(), 0);
+            UpdateWindow(hwnd);
             0
         }
         WM_SETTINGCHANGE => {
@@ -1101,10 +1248,22 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
         }
         WM_GETMINMAXINFO => {
             let scale = with(|p| p.scale).unwrap_or(1.0);
-            let mut r = RECT { left: 0, top: 0, right: (900.0 * scale) as LONG, bottom: (600.0 * scale) as LONG };
-            AdjustWindowRectEx(&mut r, WS_OVERLAPPEDWINDOW, 0, 0);
+            let style = GetWindowLongW(hwnd, GWL_STYLE) as DWORD;
+            let style = if style == 0 { WS_OVERLAPPEDWINDOW } else { style };
+            let mut r = RECT { left: 0, top: 0, right: (680.0 * scale) as LONG, bottom: (500.0 * scale) as LONG };
+            AdjustWindowRectEx(&mut r, style, 0, 0);
             let info = &mut *(l as *mut MINMAXINFO);
             info.ptMinTrackSize = POINT { x: r.right - r.left, y: r.bottom - r.top };
+            0
+        }
+        WM_KILLFOCUS | WM_CAPTURECHANGED => {
+            with(|p| {
+                p.input.command = false;
+                p.input.shift = false;
+                p.input.option = false;
+                p.input.down = false;
+                p.dirty = true;
+            });
             0
         }
         WM_CLOSE => {
@@ -1190,6 +1349,9 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
             pinch: None,
             last_frame: std::time::Instant::now() - std::time::Duration::from_secs(1),
             dark,
+            fullscreen: false,
+            saved_style: WS_OVERLAPPEDWINDOW,
+            saved_placement: WINDOWPLACEMENT::default(),
         })
     });
     let _ = with(|p| p.hwnd);

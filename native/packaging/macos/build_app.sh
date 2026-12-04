@@ -44,6 +44,9 @@ rm -rf "$ICONS"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@BUILD@/$STAMP/g" "$HERE/Info.plist.in" > "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
+# Bind Info.plist (CFBundleIdentifier = com.afify.modeldive) into an ad-hoc bundle signature so
+# macOS LaunchServices, Stage Manager, and WindowManager identify the app cleanly.
+codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
 
 # The bundle must start: one real frame, then quit (MODELDIVE_STARTUP_PROBE prints timings).
 if [ "${SKIP_LAUNCH_CHECK:-}" != 1 ]; then

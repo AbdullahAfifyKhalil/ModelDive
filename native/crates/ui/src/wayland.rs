@@ -140,13 +140,31 @@ pub const XDG_SURFACE_EV_CONFIGURE: u16 = 0;
 pub const XDG_TOPLEVEL_DESTROY: u16 = 0;
 pub const XDG_TOPLEVEL_SET_TITLE: u16 = 2;
 pub const XDG_TOPLEVEL_SET_APP_ID: u16 = 3;
+pub const XDG_TOPLEVEL_SHOW_WINDOW_MENU: u16 = 4;
+pub const XDG_TOPLEVEL_MOVE: u16 = 5;
+pub const XDG_TOPLEVEL_RESIZE: u16 = 6;
 pub const XDG_TOPLEVEL_SET_MIN_SIZE: u16 = 8;
+pub const XDG_TOPLEVEL_SET_MAXIMIZED: u16 = 9;
+pub const XDG_TOPLEVEL_UNSET_MAXIMIZED: u16 = 10;
+pub const XDG_TOPLEVEL_SET_FULLSCREEN: u16 = 11;
+pub const XDG_TOPLEVEL_UNSET_FULLSCREEN: u16 = 12;
 pub const XDG_TOPLEVEL_EV_CONFIGURE: u16 = 0;
 pub const XDG_TOPLEVEL_EV_CLOSE: u16 = 1;
+
+pub const XDG_TOPLEVEL_STATE_MAXIMIZED: u32 = 1;
+pub const XDG_TOPLEVEL_STATE_FULLSCREEN: u32 = 2;
+pub const XDG_TOPLEVEL_STATE_RESIZING: u32 = 3;
+
+pub const XDG_TOPLEVEL_RESIZE_EDGE_TOP: u32 = 1;
+pub const XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM: u32 = 2;
+pub const XDG_TOPLEVEL_RESIZE_EDGE_LEFT: u32 = 4;
+pub const XDG_TOPLEVEL_RESIZE_EDGE_RIGHT: u32 = 8;
 
 // zxdg_decoration_manager_v1 / zxdg_toplevel_decoration_v1
 pub const ZXDG_DECORATION_MANAGER_GET_TOPLEVEL_DECORATION: u16 = 1;
 pub const ZXDG_TOPLEVEL_DECORATION_SET_MODE: u16 = 1;
+pub const ZXDG_TOPLEVEL_DECORATION_EV_CONFIGURE: u16 = 0;
+pub const ZXDG_TOPLEVEL_DECORATION_MODE_CLIENT_SIDE: u32 = 1;
 pub const ZXDG_TOPLEVEL_DECORATION_MODE_SERVER_SIDE: u32 = 2;
 
 // wp_cursor_shape_manager_v1 / wp_cursor_shape_device_v1
@@ -157,6 +175,9 @@ pub const WP_CURSOR_SHAPE_POINTER: u32 = 9;
 pub const WP_CURSOR_SHAPE_TEXT: u32 = 10;
 pub const WP_CURSOR_SHAPE_GRAB: u32 = 14;
 pub const WP_CURSOR_SHAPE_EW_RESIZE: u32 = 24;
+pub const WP_CURSOR_SHAPE_NS_RESIZE: u32 = 25;
+pub const WP_CURSOR_SHAPE_NESW_RESIZE: u32 = 26;
+pub const WP_CURSOR_SHAPE_NWSE_RESIZE: u32 = 27;
 
 /// Map our toolkit's cursor enum to `wp_cursor_shape_device_v1::shape`.
 pub fn cursor_shape(c: Cursor) -> u32 {
@@ -166,6 +187,25 @@ pub fn cursor_shape(c: Cursor) -> u32 {
         Cursor::Text => WP_CURSOR_SHAPE_TEXT,
         Cursor::ResizeH => WP_CURSOR_SHAPE_EW_RESIZE,
         Cursor::Grab => WP_CURSOR_SHAPE_GRAB,
+    }
+}
+
+/// Map an `xdg_toplevel::resize_edge` bitmask to its `wp_cursor_shape_device_v1::shape`.
+pub fn resize_edge_cursor_shape(edge: u32) -> u32 {
+    match edge {
+        e if e == XDG_TOPLEVEL_RESIZE_EDGE_TOP | XDG_TOPLEVEL_RESIZE_EDGE_LEFT
+            || e == XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM | XDG_TOPLEVEL_RESIZE_EDGE_RIGHT =>
+        {
+            WP_CURSOR_SHAPE_NWSE_RESIZE
+        }
+        e if e == XDG_TOPLEVEL_RESIZE_EDGE_TOP | XDG_TOPLEVEL_RESIZE_EDGE_RIGHT
+            || e == XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM | XDG_TOPLEVEL_RESIZE_EDGE_LEFT =>
+        {
+            WP_CURSOR_SHAPE_NESW_RESIZE
+        }
+        XDG_TOPLEVEL_RESIZE_EDGE_TOP | XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM => WP_CURSOR_SHAPE_NS_RESIZE,
+        XDG_TOPLEVEL_RESIZE_EDGE_LEFT | XDG_TOPLEVEL_RESIZE_EDGE_RIGHT => WP_CURSOR_SHAPE_EW_RESIZE,
+        _ => WP_CURSOR_SHAPE_DEFAULT,
     }
 }
 
@@ -468,6 +508,42 @@ pub fn req_xdg_toplevel_set_min_size(toplevel_id: u32, w: i32, h: i32) -> WireMs
     e.finish()
 }
 
+pub fn req_xdg_toplevel_show_window_menu(toplevel_id: u32, seat_id: u32, serial: u32, x: i32, y: i32) -> WireMsg {
+    let mut e = Encoder::new(toplevel_id, XDG_TOPLEVEL_SHOW_WINDOW_MENU);
+    e.u32(seat_id).u32(serial).i32(x).i32(y);
+    e.finish()
+}
+
+pub fn req_xdg_toplevel_move(toplevel_id: u32, seat_id: u32, serial: u32) -> WireMsg {
+    let mut e = Encoder::new(toplevel_id, XDG_TOPLEVEL_MOVE);
+    e.u32(seat_id).u32(serial);
+    e.finish()
+}
+
+pub fn req_xdg_toplevel_resize(toplevel_id: u32, seat_id: u32, serial: u32, edges: u32) -> WireMsg {
+    let mut e = Encoder::new(toplevel_id, XDG_TOPLEVEL_RESIZE);
+    e.u32(seat_id).u32(serial).u32(edges);
+    e.finish()
+}
+
+pub fn req_xdg_toplevel_set_maximized(toplevel_id: u32) -> WireMsg {
+    Encoder::new(toplevel_id, XDG_TOPLEVEL_SET_MAXIMIZED).finish()
+}
+
+pub fn req_xdg_toplevel_unset_maximized(toplevel_id: u32) -> WireMsg {
+    Encoder::new(toplevel_id, XDG_TOPLEVEL_UNSET_MAXIMIZED).finish()
+}
+
+pub fn req_xdg_toplevel_set_fullscreen(toplevel_id: u32, output_id: u32) -> WireMsg {
+    let mut e = Encoder::new(toplevel_id, XDG_TOPLEVEL_SET_FULLSCREEN);
+    e.u32(output_id);
+    e.finish()
+}
+
+pub fn req_xdg_toplevel_unset_fullscreen(toplevel_id: u32) -> WireMsg {
+    Encoder::new(toplevel_id, XDG_TOPLEVEL_UNSET_FULLSCREEN).finish()
+}
+
 pub fn req_xdg_toplevel_destroy(toplevel_id: u32) -> WireMsg {
     Encoder::new(toplevel_id, XDG_TOPLEVEL_DESTROY).finish()
 }
@@ -675,8 +751,9 @@ pub enum Event {
     KeyboardRepeatInfo { rate: i32, delay: i32 },
     XdgWmBasePing { serial: u32 },
     XdgSurfaceConfigure { serial: u32 },
-    XdgToplevelConfigure { width: i32, height: i32 },
+    XdgToplevelConfigure { width: i32, height: i32, maximized: bool, fullscreen: bool, resizing: bool },
     XdgToplevelClose,
+    ToplevelDecorationConfigure { mode: u32 },
     DataDeviceOffer { offer: u32 },
     DataDeviceEnter { serial: u32, offer: u32 },
     DataDeviceLeave,
@@ -720,8 +797,23 @@ pub fn decode_event(msg: &RawMessage, objects: &ObjectTable, fds: &mut VecDeque<
         (ObjectKind::Keyboard, WL_KEYBOARD_EV_REPEAT_INFO) => Event::KeyboardRepeatInfo { rate: d.i32()?, delay: d.i32()? },
         (ObjectKind::XdgWmBase, XDG_WM_BASE_EV_PING) => Event::XdgWmBasePing { serial: d.u32()? },
         (ObjectKind::XdgSurface, XDG_SURFACE_EV_CONFIGURE) => Event::XdgSurfaceConfigure { serial: d.u32()? },
-        (ObjectKind::XdgToplevel, XDG_TOPLEVEL_EV_CONFIGURE) => Event::XdgToplevelConfigure { width: d.i32()?, height: d.i32()? },
+        (ObjectKind::XdgToplevel, XDG_TOPLEVEL_EV_CONFIGURE) => {
+            let width = d.i32()?;
+            let height = d.i32()?;
+            let states = d.array().unwrap_or_default();
+            let (mut maximized, mut fullscreen, mut resizing) = (false, false, false);
+            for chunk in states.chunks_exact(4) {
+                match u32::from_ne_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]) {
+                    XDG_TOPLEVEL_STATE_MAXIMIZED => maximized = true,
+                    XDG_TOPLEVEL_STATE_FULLSCREEN => fullscreen = true,
+                    XDG_TOPLEVEL_STATE_RESIZING => resizing = true,
+                    _ => {}
+                }
+            }
+            Event::XdgToplevelConfigure { width, height, maximized, fullscreen, resizing }
+        }
         (ObjectKind::XdgToplevel, XDG_TOPLEVEL_EV_CLOSE) => Event::XdgToplevelClose,
+        (ObjectKind::ToplevelDecoration, ZXDG_TOPLEVEL_DECORATION_EV_CONFIGURE) => Event::ToplevelDecorationConfigure { mode: d.u32()? },
         (ObjectKind::DataDevice, WL_DATA_DEVICE_EV_DATA_OFFER) => Event::DataDeviceOffer { offer: d.u32()? },
         (ObjectKind::DataDevice, WL_DATA_DEVICE_EV_ENTER) => {
             let serial = d.u32()?;
@@ -1015,7 +1107,7 @@ mod tests {
         assert_eq!(decoded.len(), 11);
         assert_eq!(decoded[0], Event::RegistryGlobal { name: 1, interface: "wl_compositor".into(), version: 6 });
         assert_eq!(decoded[1], Event::XdgWmBasePing { serial: 99 });
-        assert_eq!(decoded[2], Event::XdgToplevelConfigure { width: 1280, height: 800 });
+        assert_eq!(decoded[2], Event::XdgToplevelConfigure { width: 1280, height: 800, maximized: false, fullscreen: false, resizing: false });
         assert_eq!(decoded[3], Event::XdgSurfaceConfigure { serial: 101 });
         assert_eq!(decoded[4], Event::SurfacePreferredScale { scale: 2 });
         assert_eq!(decoded[5], Event::PointerMotion { time: 500, x: 123.5, y: 456.25 });
@@ -1048,5 +1140,39 @@ mod tests {
         assert_eq!(evdev_to_ascii(30, false), Some('a'));
         assert_eq!(evdev_to_ascii(30, true), Some('A'));
         assert_eq!(cursor_shape(Cursor::Hand), WP_CURSOR_SHAPE_POINTER);
+        assert_eq!(resize_edge_cursor_shape(XDG_TOPLEVEL_RESIZE_EDGE_TOP | XDG_TOPLEVEL_RESIZE_EDGE_LEFT), WP_CURSOR_SHAPE_NWSE_RESIZE);
+        assert_eq!(resize_edge_cursor_shape(XDG_TOPLEVEL_RESIZE_EDGE_RIGHT), WP_CURSOR_SHAPE_EW_RESIZE);
+    }
+
+    #[test]
+    fn toplevel_states_decoration_and_window_controls_round_trip() {
+        let mut objs = ObjectTable::new();
+        let top = objs.alloc(ObjectKind::XdgToplevel);
+        let dec = objs.alloc(ObjectKind::ToplevelDecoration);
+        let mut states = Vec::new();
+        states.extend_from_slice(&XDG_TOPLEVEL_STATE_MAXIMIZED.to_ne_bytes());
+        states.extend_from_slice(&XDG_TOPLEVEL_STATE_FULLSCREEN.to_ne_bytes());
+        states.extend_from_slice(&XDG_TOPLEVEL_STATE_RESIZING.to_ne_bytes());
+        let mut stream = Vec::new();
+        let mut e = Encoder::new(top, XDG_TOPLEVEL_EV_CONFIGURE);
+        e.i32(1920).i32(1080).array(&states);
+        stream.extend_from_slice(&e.finish().bytes);
+        let mut e = Encoder::new(dec, ZXDG_TOPLEVEL_DECORATION_EV_CONFIGURE);
+        e.u32(ZXDG_TOPLEVEL_DECORATION_MODE_CLIENT_SIDE);
+        stream.extend_from_slice(&e.finish().bytes);
+        let mut fds = VecDeque::new();
+        let ev1 = decode_event(&pop_message(&mut stream).unwrap().unwrap(), &objs, &mut fds).unwrap();
+        let ev2 = decode_event(&pop_message(&mut stream).unwrap().unwrap(), &objs, &mut fds).unwrap();
+        assert_eq!(ev1, Event::XdgToplevelConfigure { width: 1920, height: 1080, maximized: true, fullscreen: true, resizing: true });
+        assert_eq!(ev2, Event::ToplevelDecorationConfigure { mode: ZXDG_TOPLEVEL_DECORATION_MODE_CLIENT_SIDE });
+
+        // Verify move/resize/fullscreen request framing sizes.
+        assert_eq!(req_xdg_toplevel_move(top, 5, 99).bytes.len(), 16);
+        assert_eq!(req_xdg_toplevel_resize(top, 5, 99, XDG_TOPLEVEL_RESIZE_EDGE_BOTTOM | XDG_TOPLEVEL_RESIZE_EDGE_RIGHT).bytes.len(), 20);
+        assert_eq!(req_xdg_toplevel_show_window_menu(top, 5, 99, 100, 20).bytes.len(), 24);
+        assert_eq!(req_xdg_toplevel_set_maximized(top).bytes.len(), 8);
+        assert_eq!(req_xdg_toplevel_unset_maximized(top).bytes.len(), 8);
+        assert_eq!(req_xdg_toplevel_set_fullscreen(top, 0).bytes.len(), 12);
+        assert_eq!(req_xdg_toplevel_unset_fullscreen(top).bytes.len(), 8);
     }
 }

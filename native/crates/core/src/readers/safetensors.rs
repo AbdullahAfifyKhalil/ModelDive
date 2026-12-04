@@ -115,11 +115,15 @@ impl SafetensorsSource {
         let metadata = header.remove("__metadata__").filter(|m| !m.is_null()).unwrap_or_else(Json::object);
         let mut entries: Vec<(String, Vec<u64>, String, u64, u64)> = Vec::new();
         for (tensor, entry) in header.as_object().unwrap_or(&[]) {
-            let shape: Vec<u64> = entry
-                .get("shape")
-                .and_then(Json::as_array)
-                .map(|dims| dims.iter().filter_map(Json::as_i64).map(|d| d as u64).collect())
-                .unwrap_or_default();
+            let mut shape = Vec::new();
+            if let Some(dims) = entry.get("shape").and_then(Json::as_array) {
+                for dim in dims {
+                    match dim.as_i64() {
+                        Some(d) if d >= 0 => shape.push(d as u64),
+                        _ => bail!("{name}: tensor {tensor} has an invalid negative or non-integer dimension"),
+                    }
+                }
+            }
             let dtype = entry.get("dtype").and_then(Json::as_str).unwrap_or("?").to_string();
             let offsets = entry.get("data_offsets").and_then(Json::as_array).unwrap_or(&[]);
             let (begin, end) = match (offsets.first().and_then(Json::as_i64), offsets.get(1).and_then(Json::as_i64)) {
@@ -133,7 +137,7 @@ impl SafetensorsSource {
         let mut tensors = Vec::with_capacity(entries.len());
         let mut storages = Vec::with_capacity(entries.len());
         for (tensor, shape, code, begin, end) in entries {
-            let truncated = data_start + end > blob.len();
+            let truncated = data_start.checked_add(end).is_none_or(|e| e > blob.len());
             match encoding(&code).filter(|_| !truncated) {
                 Some(enc) => {
                     let expected = shape

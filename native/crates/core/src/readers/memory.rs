@@ -40,8 +40,9 @@ impl MemorySource {
     /// Add a tensor. `values` must hold one f32 per element (fewer marks it unreadable).
     pub fn push(&mut self, name: impl Into<String>, shape: Vec<u64>, dtype: &str, nbytes: u64, values: Vec<f32>) {
         let name = name.into();
+        let exact = shape.iter().try_fold(1u64, |a, &d| a.checked_mul(d));
         let mut info = TensorInfo::new(name, shape, dtype, nbytes);
-        if values.len() as u64 != info.numel() {
+        if exact != Some(values.len() as u64) {
             info = info.unreadable(format!("The values of this {dtype} tensor are not stored in a form ModelDive reads"));
         }
         self.tensors.push(info);

@@ -156,6 +156,10 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
             }
             b'2' => {
                 let top = stack.last().cloned().ok_or_else(|| Error::new("Malformed pickle"))?;
+                copied += weight(&top, 1 << 22);
+                if copied > 1 << 24 {
+                    bail!("The pickle repeats its own contents too many times");
+                }
                 stack.push(top);
             }
             b'N' => stack.push(Value::None),
@@ -233,13 +237,17 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
             b'a' => {
                 let item = pop(&mut stack)?;
                 if let Some(Value::List(list)) = stack.last() {
-                    list.borrow_mut().push(item);
+                    if let Ok(mut g) = list.try_borrow_mut() {
+                        g.push(item);
+                    }
                 }
             }
             b'e' | 0x90 => {
                 let items = pop_mark(&mut stack)?;
                 if let Some(Value::List(list)) = stack.last() {
-                    list.borrow_mut().extend(items);
+                    if let Ok(mut g) = list.try_borrow_mut() {
+                        g.extend(items);
+                    }
                 }
             }
             b's' => {
@@ -326,8 +334,10 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
                     _ => state,
                 };
                 if let (Some(target @ Value::Dict(_)), Value::Dict(entries)) = (stack.last(), &state) {
-                    for (k, v) in entries.borrow().iter() {
-                        set_item(Some(target), k.clone(), v.clone());
+                    // Clone pairs first so a self-referential dict cannot trigger RefCell BorrowMutError.
+                    let pairs: Vec<(Value, Value)> = entries.borrow().clone();
+                    for (k, v) in pairs {
+                        set_item(Some(target), k, v);
                     }
                 } else if let Some(target @ Value::Dict(_)) = stack.last() {
                     set_item(Some(target), Value::Str(STATE_KEY.into()), state.clone());
@@ -396,7 +406,7 @@ fn weight(v: &Value, cap: usize) -> usize {
 
 fn set_item(target: Option<&Value>, key: Value, value: Value) {
     if let Some(Value::Dict(entries)) = target {
-        let mut entries = entries.borrow_mut();
+        let Ok(mut entries) = entries.try_borrow_mut() else { return };
         let same = |k: &Value| match (k, &key) {
             (Value::Str(a), Value::Str(b)) => a == b,
             (Value::Int(a), Value::Int(b)) => a == b,

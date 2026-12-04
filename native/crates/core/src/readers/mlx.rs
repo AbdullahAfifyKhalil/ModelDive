@@ -29,6 +29,9 @@ pub struct MlxSource {
 
 /// Unpack `bits`-wide unsigned integers from little-endian words, lowest bits first, as one stream.
 pub fn unpack(words: &[u8], bits: u64, out: &mut Vec<u32>) {
+    if bits == 0 || bits > 16 {
+        return;
+    }
     let total_bits = words.len() as u64 * 8;
     let mask = (1u64 << bits) - 1;
     let mut at = 0u64;
@@ -44,12 +47,23 @@ pub fn unpack(words: &[u8], bits: u64, out: &mut Vec<u32>) {
 }
 
 fn layout(config: &Json, layer: &str, packed_cols: u64, groups: u64) -> Option<(u64, u64)> {
-    let fits = |bits: u64, group: u64| packed_cols * 32 == groups * group * bits;
+    if packed_cols == 0 || groups == 0 {
+        return None;
+    }
+    let fits = |bits: u64, group: u64| {
+        if !(1..=16).contains(&bits) || group == 0 {
+            return false;
+        }
+        packed_cols.checked_mul(32) == groups.checked_mul(group).and_then(|g| g.checked_mul(bits))
+    };
     let quantization = config.get("quantization");
     for settings in [quantization.and_then(|q| q.get(layer)), quantization].into_iter().flatten() {
         let (Some(bits), Some(group)) = (settings.get("bits").and_then(Json::as_i64), settings.get("group_size").and_then(Json::as_i64)) else {
             continue;
         };
+        if bits <= 0 || bits > 16 || group <= 0 {
+            continue;
+        }
         if settings.get("mode").and_then(Json::as_str).is_some_and(|m| m != "affine") {
             return None;
         }
@@ -87,7 +101,12 @@ pub fn wrap(source: Box<dyn Source>) -> Box<dyn Source> {
             tensors.push(info.clone());
             continue;
         };
-        if info.dtype != "uint32" || info.shape.is_empty() || scales.shape.is_empty() {
+        if info.dtype != "uint32"
+            || info.shape.is_empty()
+            || scales.shape.len() != info.shape.len()
+            || biases.shape != scales.shape
+            || info.shape[..info.shape.len() - 1] != scales.shape[..scales.shape.len() - 1]
+        {
             tensors.push(info.clone());
             continue;
         }
@@ -171,10 +190,13 @@ impl Source for MlxSource {
         let Some(q) = self.quantised.get(name) else { return self.inner.read_range(name, start, count) };
         let info = self.tensors.iter().find(|t| t.name == name).ok_or_else(|| Error::new(format!("No tensor named {name:?}")))?;
         check_range(info, start, count)?;
-        let cols = *info.shape.last().unwrap();
+        let cols = *info.shape.last().unwrap_or(&0);
         let scales_name = format!("{}.scales", q.layer);
         let biases_name = format!("{}.biases", q.layer);
-        let groups = *self.inner.info(&scales_name)?.shape.last().unwrap();
+        let groups = *self.inner.info(&scales_name)?.shape.last().unwrap_or(&0);
+        if cols == 0 || groups == 0 || cols % groups != 0 || q.bits == 0 || q.bits > 16 {
+            return Err(Error::new(format!("Invalid MLX quantised shape for {name}")));
+        }
         let group = cols / groups;
         let first_row = start / cols;
         let rows = (start + count).div_ceil(cols) - first_row;

@@ -89,6 +89,7 @@ pub struct Bio {
     dp: Vec<Vec<f64>>,
     structure: Option<Structure>,
     tree: Option<Tree>,
+    tree_demo: bool,
     angle: f32,
     /// Structure viewer: tilt, zoom, picked residue and the last drag point.
     pitch: f32,
@@ -145,6 +146,7 @@ impl Default for Bio {
             dp: Vec::new(),
             structure: None,
             tree: None,
+            tree_demo: false,
             angle: 0.6,
             pitch: 0.35,
             zoom: 1.0,
@@ -269,6 +271,7 @@ impl Bio {
                 }
                 if let Opened::Tree(t) = &o {
                     self.tree = Some(t.clone());
+                    self.tree_demo = false;
                     self.tab = 3;
                 }
                 self.summary = cram_summary.or_else(|| bio::summarize(path, &data).ok());
@@ -924,12 +927,29 @@ impl View for Bio {
     fn applies(&self, _kind: ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn wants_path(&self) -> bool {
         self.choosing
     }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(
+            std::path::Path::new(&lower).extension().and_then(|s| s.to_str()),
+            Some("fa" | "fasta" | "fna" | "faa" | "fq" | "fastq" | "vcf" | "gff" | "gff3" | "gtf" | "bed" | "sam" | "bam" | "pdb" | "cif" | "mmcif" | "nwk" | "newick" | "gz" | "bgz")
+        )
+    }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.choosing = false;
-        self.open(path);
+        if self.tab == 7 && std::path::Path::new(path).is_dir() {
+            self.esm_path = path.to_string();
+        } else {
+            self.open(path);
+        }
     }
 
     fn draw(&mut self, ui: &mut Ui, _ctx: &mut Ctx, r: Rect) {
@@ -978,6 +998,7 @@ impl View for Bio {
                 let bw = ui.button_width(&ol);
                 if ui.button(ui.at(body, 0.0, bw, body.y, 32.0), &ol, ButtonKind::Primary) {
                     self.choosing = true;
+                    modeldive_ui::request_open(false);
                 }
                 if matches!(self.opened, Opened::Cells(_)) {
                     let l = tr("Open in Datasets 3-D");
@@ -1062,18 +1083,45 @@ impl View for Bio {
                 }
             }
             1 => {
-                let w = (body.w - 120.0) / 2.0;
-                ui.text_field(id("bio-a"), Rect::new(body.x, body.y, w, 32.0), &mut self.a, "A");
-                ui.text_field(id("bio-b"), Rect::new(body.x + w + 10.0, body.y, w, 32.0), &mut self.b, "B");
+                let clear_l = if self.a.is_empty() && self.b.is_empty() { tr("Load example") } else { tr("Clear") };
+                let clear_w = ui.button_width(&clear_l);
+                let align_w = 96.0;
+                let w = ((body.w - align_w - clear_w - 30.0) / 2.0).max(80.0);
+                ui.text_field(id("bio-a"), Rect::new(body.x, body.y, w, 32.0), &mut self.a, &tr("Sequence A"));
+                ui.text_field(id("bio-b"), Rect::new(body.x + w + 10.0, body.y, w, 32.0), &mut self.b, &tr("Sequence B"));
                 let al = tr("Align");
-                if ui.button(Rect::new(body.right() - 100.0, body.y, 100.0, 32.0), &al, ButtonKind::Primary) || self.aln.is_none() {
+                let ax = body.right() - align_w - clear_w - 8.0;
+                if ui.button(Rect::new(ax, body.y, align_w, 32.0), &al, ButtonKind::Primary) || (self.aln.is_none() && !self.a.is_empty() && !self.b.is_empty()) {
                     self.a.truncate(200);
                     self.b.truncate(200);
-                    self.align();
+                    if !self.a.is_empty() && !self.b.is_empty() {
+                        self.align();
+                    } else {
+                        self.aln = None;
+                        self.dp.clear();
+                    }
+                }
+                if ui.button(Rect::new(body.right() - clear_w, body.y, clear_w, 32.0), &clear_l, ButtonKind::Ghost) {
+                    if self.a.is_empty() && self.b.is_empty() {
+                        self.a = "GATTACA".into();
+                        self.b = "GCATGCU".into();
+                        self.align();
+                    } else {
+                        self.a.clear();
+                        self.b.clear();
+                        self.aln = None;
+                        self.dp.clear();
+                        self.brush = None;
+                    }
+                }
+                if self.aln.is_none() {
+                    super::empty(ui, Rect::new(body.x, body.y + 46.0, body.w, 160.0), &tr("No sequences yet"), &tr("Paste two DNA, RNA or protein sequences above and press Align, or press Load example."));
                 }
                 if let Some(a) = &self.aln {
                     let y = body.y + 46.0;
-                    ui.label(Rect::new(body.x, y, body.w, 18.0), &trf("Needleman–Wunsch score {} (match 1, mismatch −1, gap −1)", &[&a.score]), 12.5, Font::Bold, t.ink);
+                    let is_demo = self.a == "GATTACA" && self.b == "GCATGCU";
+                    let bx = if is_demo { ui.badge(body.x, y - 1.0, &tr("Example"), t.warning) + 8.0 } else { 0.0 };
+                    ui.label(Rect::new(body.x + bx, y, (body.w - bx).max(0.0), 18.0), &trf("Needleman–Wunsch score {} (match 1, mismatch −1, gap −1)", &[&a.score]), 12.5, Font::Bold, t.ink);
                     let mid: String = a.a.chars().zip(a.b.chars()).map(|(x, y)| if x == y { '|' } else if x == '-' || y == '-' { ' ' } else { '·' }).collect();
                     // Columns laid out left to right (sequences read that way in every language);
                     // dragging across them brushes a column range, linked to the DP path below.
@@ -1210,6 +1258,10 @@ impl View for Bio {
                         self.color_mode = cm;
                     }
                     cx += cw + 4.0;
+                }
+                if self.structure.is_none() && cx + 80.0 < left.w {
+                    let ex_w = ui.badge(ui.at(left, cx + 6.0, 70.0, left.y + 5.0, 20.0).x, left.y + 5.0, &tr("Example"), t.warning);
+                    cx += ex_w + 10.0;
                 }
                 if cx + 40.0 < left.w {
                     ui.label(ui.at(left, cx + 8.0, (left.w - cx - 8.0).max(0.0), left.y + 6.0, 18.0), &trf("{} · {} residues · contacts under 8 Å", &[&s.title, &s.ca().len()]), 12.0, Font::Regular, t.muted);
@@ -1408,10 +1460,21 @@ impl View for Bio {
                 if self.tree.is_none() {
                     let (n, d) = (["a", "b", "c", "d", "e"].map(String::from).to_vec(), vec![vec![0.0, 5.0, 9.0, 9.0, 8.0], vec![5.0, 0.0, 10.0, 10.0, 9.0], vec![9.0, 10.0, 0.0, 8.0, 7.0], vec![9.0, 10.0, 8.0, 0.0, 3.0], vec![8.0, 9.0, 7.0, 3.0, 0.0]]);
                     self.tree = Some(balgo::nj(&n, &d, &mut algo::Tracer::quiet()));
+                    self.tree_demo = true;
                 }
                 if let Some(tr_) = &self.tree {
-                    ui.label(Rect::new(body.x, body.y, body.w, 18.0), &tr_.to_newick(), 12.0, Font::Mono, t.muted);
-                    draw_tree(ui, Rect::new(body.x, body.y + 30.0, body.w, (body.h - 30.0).min(520.0)), tr_);
+                    let ol = tr("Open Newick…");
+                    let ow = ui.button_width(&ol);
+                    if ui.button(ui.at(body, 0.0, ow, body.y, 26.0), &ol, ButtonKind::Normal) {
+                        self.choosing = true;
+                        modeldive_ui::request_open(false);
+                    }
+                    let mut tx = ow + 10.0;
+                    if self.tree_demo {
+                        tx += ui.badge(ui.at(body, tx, 70.0, body.y + 3.0, 20.0).x, body.y + 3.0, &tr("Example"), t.warning) + 8.0;
+                    }
+                    ui.label(ui.at(body, tx, (body.w - tx).max(0.0), body.y + 4.0, 18.0), &tr_.to_newick(), 12.0, Font::Mono, t.muted);
+                    draw_tree(ui, Rect::new(body.x, body.y + 36.0, body.w, (body.h - 36.0).min(520.0)), tr_);
                 }
             }
             4 => {
@@ -1481,11 +1544,20 @@ impl View for Bio {
             }
             6 => self.genome.draw(ui, body),
             _ => {
-                let w = body.w - 130.0;
-                ui.text_field(id("bio-esm-path"), Rect::new(body.x, body.y, w * 0.45, 32.0), &mut self.esm_path, &tr("ESM model folder"));
-                ui.text_field(id("bio-esm-seq"), Rect::new(body.x + w * 0.45 + 10.0, body.y, w * 0.55 - 10.0, 32.0), &mut self.esm_seq, &tr("Protein sequence"));
                 let go = tr("Run");
-                if ui.button(Rect::new(body.right() - 110.0, body.y, 110.0, 32.0), &go, ButtonKind::Primary) || (self.esm.is_none() && !self.esm_path.is_empty() && self.error.is_none()) {
+                let choose = tr("Choose…");
+                let go_w = ui.button_width(&go).max(96.0);
+                let ch_w = ui.button_width(&choose).max(84.0);
+                let w = (body.w - go_w - ch_w - 28.0).max(160.0);
+                let path_w = (w * 0.45).max(80.0);
+                let seq_w = (w - path_w - 10.0).max(80.0);
+                let enter1 = ui.text_field(id("bio-esm-path"), Rect::new(body.x, body.y, path_w, 32.0), &mut self.esm_path, &tr("ESM model folder"));
+                if ui.button(Rect::new(body.x + path_w + 6.0, body.y, ch_w, 32.0), &choose, ButtonKind::Normal) {
+                    self.choosing = true;
+                    modeldive_ui::request_open_dir();
+                }
+                let enter2 = ui.text_field(id("bio-esm-seq"), Rect::new(body.x + path_w + ch_w + 16.0, body.y, seq_w, 32.0), &mut self.esm_seq, &tr("Protein sequence"));
+                if ui.button(Rect::new(body.right() - go_w, body.y, go_w, 32.0), &go, ButtonKind::Primary) || enter1 || enter2 {
                     if let Err(e) = self.run_esm() {
                         self.error = Some(e);
                     }

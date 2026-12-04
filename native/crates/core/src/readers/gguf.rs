@@ -89,13 +89,19 @@ struct Header<'a> {
 }
 
 impl Header<'_> {
+    fn remaining_file(&self) -> u64 {
+        self.blob.len().saturating_sub(self.base.saturating_add(self.pos as u64))
+    }
+
     fn need(&mut self, n: usize) -> Result<()> {
-        if self.pos + n <= self.buf.len() {
+        if self.pos.checked_add(n).is_some_and(|e| e <= self.buf.len()) {
             return Ok(());
         }
-        let have = self.base + self.buf.len() as u64;
+        let have = self.base.saturating_add(self.buf.len() as u64);
         let want = (n.max(HEADER_STEP) as u64).min(self.blob.len().saturating_sub(have));
-        if self.pos + n > self.buf.len() + want as usize {
+        let end = self.pos.checked_add(n).ok_or_else(|| Error::new(format!("{} header length overflow", self.blob.name())))?;
+        let new_len = self.buf.len().checked_add(want as usize).ok_or_else(|| Error::new(format!("{} header length overflow", self.blob.name())))?;
+        if end > new_len {
             bail!("{} ends in the middle of its header", self.blob.name());
         }
         let more = self.blob.read(have, want as usize)?;
@@ -164,14 +170,26 @@ impl Header<'_> {
 
     /// A value; long arrays are kept as a preview unless `whole`.
     fn value(&mut self, kind: u32, whole: bool) -> Result<Json> {
+        self.value_depth(kind, whole, 0)
+    }
+
+    fn value_depth(&mut self, kind: u32, whole: bool, depth: usize) -> Result<Json> {
         if kind != 9 {
             return self.scalar(kind);
         }
+        if depth >= 16 {
+            bail!("{} has GGUF arrays nested too deeply", self.blob.name());
+        }
         let item = self.u32()?;
-        let count = self.u64()? as usize;
+        let count_u64 = self.u64()?;
+        // Every element consumes at least 1 byte in the file.
+        if count_u64 > self.remaining_file() || (whole && count_u64 > (1 << 24)) {
+            bail!("{} has an impossible GGUF array length ({count_u64})", self.blob.name());
+        }
+        let count = count_u64 as usize;
         let mut head = Vec::with_capacity(count.min(PREVIEW));
         for i in 0..count {
-            let v = self.value(item, false)?;
+            let v = self.value_depth(item, false, depth + 1)?;
             if whole || i < PREVIEW {
                 head.push(v);
             }
@@ -265,6 +283,10 @@ impl GgufSource {
         let mut h = Header { blob: &blob, buf: first, base: 0, pos: 8, big_endian, unknown: None };
         let tensor_count = h.u64()?;
         let kv_count = h.u64()?;
+        // Each KV pair is at least 13 bytes (8B key len + 4B type + 1B val); each tensor entry is at least 24 bytes.
+        if kv_count > h.remaining_file() / 12 + 1 || tensor_count > h.remaining_file() / 20 + 1 {
+            bail!("{name} has an impossible GGUF header table count");
+        }
         let mut metadata = crate::obj! { "gguf.version" => version };
         if big_endian {
             metadata.insert("gguf.endianness", "big");
@@ -309,27 +331,42 @@ impl GgufSource {
             let offset = h.u64()?;
             raw.push((tensor, shape, type_id, offset));
         }
-        let header_end = h.base + h.pos as u64;
-        let alignment = metadata.get("general.alignment").and_then(Json::as_i64).filter(|&a| a > 0).unwrap_or(32) as u64;
-        let data_start = header_end.div_ceil(alignment) * alignment;
+        let header_end = h.base.saturating_add(h.pos as u64);
+        let alignment = metadata.get("general.alignment").and_then(Json::as_i64).filter(|&a| a > 0 && a <= (1 << 20)).unwrap_or(32) as u64;
+        let data_start = header_end.div_ceil(alignment).checked_mul(alignment).ok_or_else(|| Error::new(format!("{name}: header alignment overflow")))?;
 
         // For a type we have no table entry for, the size is the gap to the next tensor.
         let mut offsets: Vec<u64> = raw.iter().map(|r| r.3).collect();
         offsets.sort_unstable();
         offsets.dedup();
         let file_data = blob.len().saturating_sub(data_start);
-        let next_offset = |offset: u64| offsets.iter().copied().find(|&o| o > offset).unwrap_or(file_data);
+        let next_offset = |offset: u64| offsets.iter().copied().find(|&o| o > offset).unwrap_or(file_data).min(file_data);
 
         let mut tensors = Vec::with_capacity(raw.len());
         let mut entries = Vec::with_capacity(raw.len());
         for (tensor, shape, type_id, offset) in raw {
-            let numel: u64 = shape.iter().product();
+            let numel_opt = shape.iter().try_fold(1u64, |acc, &d| acc.checked_mul(d));
+            let numel = numel_opt.unwrap_or(0);
+            let mut size_overflow = numel_opt.is_none() || offset > file_data;
             let info = if let Some(storage) = plain(type_id) {
-                TensorInfo::new(&tensor, shape, storage.name(), numel * storage.size() as u64)
+                let nbytes = match numel.checked_mul(storage.size() as u64) {
+                    Some(b) => b,
+                    None => {
+                        size_overflow = true;
+                        0
+                    }
+                };
+                TensorInfo::new(&tensor, shape, storage.name(), nbytes)
             } else {
                 let nbytes = match quant::block_layout(type_id) {
-                    Some((per, bytes)) => numel.div_ceil(per as u64) * bytes as u64,
-                    None => next_offset(offset) - offset,
+                    Some((per, bytes)) => match numel.div_ceil(per as u64).checked_mul(bytes as u64) {
+                        Some(b) => b,
+                        None => {
+                            size_overflow = true;
+                            0
+                        }
+                    },
+                    None => next_offset(offset).saturating_sub(offset),
                 };
                 let bits = nbytes as f64 * 8.0 / numel.max(1) as f64;
                 let mut info = TensorInfo::new(&tensor, shape, type_name(type_id), nbytes);
@@ -345,7 +382,8 @@ impl GgufSource {
                 }
                 info
             };
-            let info = if data_start + offset + info.nbytes > blob.len() {
+            let ends_past = size_overflow || data_start.checked_add(offset).and_then(|a| a.checked_add(info.nbytes)).is_none_or(|e| e > blob.len());
+            let info = if ends_past {
                 info.unreadable(format!("{name} is incomplete: this tensor ends past the end of the file, so the download probably stopped early."))
             } else {
                 info

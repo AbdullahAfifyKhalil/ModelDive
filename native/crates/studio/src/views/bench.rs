@@ -370,6 +370,11 @@ impl View for Benchmark {
     fn wants_path(&self) -> bool {
         self.choosing || self.sd.choosing || self.choosing_clap
     }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+        self.sd.choosing = false;
+        self.choosing_clap = false;
+    }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         if self.choosing_clap {
             self.choosing_clap = false;
@@ -567,13 +572,26 @@ impl View for Benchmark {
         let mut y = main.y + 36.0 + h;
         // The label column is as wide as its longest label in this language.
         let labels = [mark("prompt tokens (pp)"), mark("generated (tg)"), mark("repetitions"), mark("context already in"), mark("requests"), mark("at once"), mark("max tokens"), mark("prompt"), mark("questions from"), mark("questions")];
-        let label_w = labels.iter().map(|l| ui.text_width(&tr(l), 12.5, Font::Regular)).fold(134.0, f32::max) + 16.0;
+        let natural_lw = labels.iter().map(|l| ui.text_width(&tr(l), 12.5, Font::Regular)).fold(134.0, f32::max) + 16.0;
+        let label_w = natural_lw.min((main.w * 0.44).max(96.0));
+        let val_w = 56.0;
         let slider = |ui: &mut Ui, y: &mut f32, label: &str, wid: &str, v: &mut f32, lo: f32, hi: f32, step: f32| {
-            ui.label(ui.at(main, 0.0, label_w, *y, 26.0), label, 12.5, Font::Regular, t.ink2);
-            ui.slider(id(wid), ui.at(main, label_w, 220.0, *y + 2.0, 22.0), v, lo, hi);
-            *v = (*v / step).round() * step;
-            ui.label(ui.at(main, label_w + 232.0, 80.0, *y, 26.0), &format!("{}", *v as i64), 12.5, Font::Mono, t.ink);
-            *y += 32.0;
+            let sl_space = main.w - label_w - val_w - 16.0;
+            if sl_space >= 72.0 {
+                let sl_w = sl_space.min(220.0);
+                ui.label(ui.at(main, 0.0, label_w, *y, 26.0), label, 12.5, Font::Regular, t.ink2);
+                ui.slider(id(wid), ui.at(main, label_w, sl_w, *y + 2.0, 22.0), v, lo, hi);
+                *v = (*v / step).round() * step;
+                ui.label(ui.at(main, label_w + sl_w + 10.0, val_w, *y, 26.0), &format!("{}", *v as i64), 12.5, Font::Mono, t.ink);
+                *y += 32.0;
+            } else {
+                let sl_w = (main.w - val_w - 10.0).max(60.0);
+                ui.label(ui.at(main, 0.0, main.w, *y, 18.0), label, 12.0, Font::Regular, t.ink2);
+                ui.slider(id(wid), ui.at(main, 0.0, sl_w, *y + 20.0, 22.0), v, lo, hi);
+                *v = (*v / step).round() * step;
+                ui.label(ui.at(main, sl_w + 10.0, val_w, *y + 18.0, 24.0), &format!("{}", *v as i64), 12.5, Font::Mono, t.ink);
+                *y += 46.0;
+            }
         };
         let task = bench::task(&self.suite);
         match self.suite.as_str() {
@@ -605,9 +623,10 @@ impl View for Benchmark {
                     slider(ui, &mut y, &tr("seconds"), "b-clap-secs", &mut self.clap_seconds, 0.5, 10.0, 0.5);
                     ui.label(ui.at(main, 0.0, label_w, y, 28.0), &tr("CLAP model"), 12.5, Font::Regular, t.ink2);
                     let shown = if self.clap.is_empty() { tr("none chosen — pick a CLAP folder (e.g. laion/clap-htsat-unfused)") } else { self.clap.clone() };
-                    let bw = ui.button_width(&tr("Choose…")).max(96.0);
-                    ui.label(ui.at(main, label_w, (main.w - label_w - bw - 12.0).max(100.0), y, 28.0), &shown, 12.0, Font::Mono, t.ink2);
-                    if ui.button(ui.at(main, label_w + (main.w - label_w - bw).max(100.0), bw, y, 28.0), &tr("Choose…"), ButtonKind::Normal) {
+                    let bw = ui.button_width(&tr("Choose…")).max(96.0).min(main.w);
+                    let path_w = (main.w - label_w - bw - 12.0).max(40.0);
+                    ui.label(ui.at(main, label_w, path_w, y, 28.0), &shown, 12.0, Font::Mono, t.ink2);
+                    if ui.button(ui.at(main, (main.w - bw).max(0.0), bw, y, 28.0), &tr("Choose…"), ButtonKind::Normal) {
                         self.choosing_clap = true;
                         modeldive_ui::request_open(true);
                     }
@@ -1296,9 +1315,23 @@ impl Benchmark {
         let title = tr("Results so far");
         let title_w = ui.text_width(&title, 13.5, Font::Bold) + 14.0;
         ui.label(ui.at(r, 0.0, title_w, r.y + 6.0, 24.0), &title, 13.5, Font::Bold, t.ink);
-        ui.label(ui.at(r, title_w, (r.w - title_w - 480.0).max(0.0), r.y + 6.0, 24.0), &tr("tick rows to compare"), 11.5, Font::Regular, t.muted);
         let fetching = self.board.as_mut().is_some_and(|j| j.running());
-        if ui.button_enabled(ui.at(r, r.w - 470.0, 130.0, r.y + 4.0, 26.0), &if fetching { tr("Looking up…") } else { tr("Leaderboard") }, ButtonKind::Normal, !fetching) {
+        let board_lbl = if fetching { tr("Looking up…") } else { tr("Leaderboard") };
+        let board_w = ui.button_width(&board_lbl).clamp(108.0, 140.0);
+        let exp_lbl = tr("Export…");
+        let exp_w = ui.button_width(&exp_lbl).clamp(84.0, 110.0);
+        let kinds = ["CSV", "Markdown", "JSON"];
+        let seg_w = 210.0f32.min((r.w - board_w - exp_w - 20.0).max(140.0));
+        let ctrl_w = board_w + 10.0 + seg_w + 10.0 + exp_w;
+        let single_row = r.w >= title_w + ctrl_w + 8.0;
+        let hint = tr("tick rows to compare");
+        let hint_need = ui.text_width(&hint, 11.5, Font::Regular) + 6.0;
+        if single_row && r.w - title_w - ctrl_w - 16.0 >= hint_need {
+            ui.label(ui.at(r, title_w, r.w - title_w - ctrl_w - 12.0, r.y + 6.0, 24.0), &hint, 11.5, Font::Regular, t.muted);
+        }
+        let cy = if single_row { r.y + 4.0 } else { r.y + 34.0 };
+        let cx = if single_row { r.w - ctrl_w } else { 0.0 };
+        if ui.button_enabled(ui.at(r, cx, board_w, cy, 26.0), &board_lbl, ButtonKind::Normal, !fetching) {
             let name = self.last.as_ref().map(|r| r.model.clone()).or_else(|| self.history.last().map(|r| r.model.clone())).unwrap_or_default();
             let q = name.split('/').next_back().unwrap_or(&name).to_string();
             self.board = Some(Job::spawn(move |_| bench::leaderboard(&q)).named(&tr("Leaderboard")));
@@ -1319,15 +1352,14 @@ impl Benchmark {
                 None => {}
             }
         }
-        let kinds = ["CSV", "Markdown", "JSON"];
-        if let Some(k) = ui.segmented(ui.at(r, r.w - 330.0, 220.0, r.y + 4.0, 26.0), &kinds, self.export_kind) {
+        if let Some(k) = ui.segmented(ui.at(r, cx + board_w + 10.0, seg_w, cy, 26.0), &kinds, self.export_kind) {
             self.export_kind = k;
         }
-        if ui.button_enabled(ui.at(r, r.w - 100.0, 100.0, r.y + 4.0, 26.0), &tr("Export…"), ButtonKind::Normal, !self.history.is_empty()) {
+        if ui.button_enabled(ui.at(r, cx + board_w + 10.0 + seg_w + 10.0, exp_w, cy, 26.0), &exp_lbl, ButtonKind::Normal, !self.history.is_empty()) {
             let ext = ["csv", "md", "json"][self.export_kind];
             modeldive_ui::request_save(&format!("modeldive-benchmarks.{ext}"));
         }
-        let mut body = r.pad(0.0, 36.0, 0.0, 0.0);
+        let mut body = r.pad(0.0, if single_row { 36.0 } else { 66.0 }, 0.0, 0.0);
         // Side-by-side chart of the ticked runs (and leaderboard rows), on metrics they share.
         let picked: Vec<Run> = self.picked.iter().filter_map(|&i| self.history.get(i).cloned()).collect();
         if picked.len() + self.board_rows.len() >= 1 && (picked.len() >= 2 || !self.board_rows.is_empty()) {

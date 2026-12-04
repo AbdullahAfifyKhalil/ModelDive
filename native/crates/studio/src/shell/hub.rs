@@ -48,6 +48,7 @@ pub struct HubBrowser {
     page: Option<Page>,
     token: String,
     token_note: Option<String>,
+    token_src: Option<Option<&'static str>>,
 }
 
 fn load_page(repo: String, revision: String) -> Job<(RepoInfo, Vec<(String, String)>, String, Vec<String>)> {
@@ -67,6 +68,7 @@ impl HubBrowser {
     /// Open the browser, optionally on a repository page or with a search.
     pub fn show(&mut self, what: &str) {
         self.open = true;
+        self.token_src = None;
         if let Some(spec) = hub::parse(what) {
             self.go_repo(&spec.repo, &spec.revision);
         } else if !what.is_empty() {
@@ -87,7 +89,8 @@ impl HubBrowser {
 
     pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> Option<Action> {
         let t = ui.theme.clone();
-        if ui.input.key(Key::Escape) && ui.state.focus.is_none() {
+        if ui.input.key(Key::Escape) {
+            ui.state.focus = None;
             if self.page.is_some() { self.page = None } else { self.open = false }
             return None;
         }
@@ -226,33 +229,30 @@ impl HubBrowser {
     /// The token: where it comes from now, and a field to store one in the Keychain.
     fn token_row(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let source = match modeldive_core::remote::token_source() {
-            Some("app") => tr("Token: stored in ModelDive"),
-            Some("HF_TOKEN") => tr("Token: from HF_TOKEN (read only)"),
-            Some(_) => tr("Token: from the huggingface_hub token file (read only)"),
-            None => tr("No token: public repositories only"),
+        let src = *self.token_src.get_or_insert_with(modeldive_core::remote::token_source);
+        let source = if let Some(n) = &self.token_note {
+            n.clone()
+        } else {
+            match src {
+                Some("app") => tr("Token: stored in ModelDive"),
+                Some("HF_TOKEN") => tr("Token: from HF_TOKEN (read only)"),
+                Some(_) => tr("Token: from the huggingface_hub token file (read only)"),
+                None => tr("No token: public repositories only"),
+            }
         };
-        let lw = (ui.text_width(&source, 12.0, Font::Regular) + 12.0).min(r.w * 0.4);
+        let lw = (ui.text_width(&source, 12.0, Font::Regular) + 12.0).min(r.w * 0.42);
         ui.label(ui.at(r, 0.0, lw, r.y, r.h), &source, 12.0, Font::Regular, t.ink2);
         let save = tr("Save token");
         let sw = ui.button_width(&save);
         let fw = (r.w - lw - sw - 20.0).clamp(80.0, 320.0);
-        let mut masked = "•".repeat(self.token.chars().count());
-        let before = masked.clone();
-        let enter = ui.text_field(id("hub-token"), ui.at(r, lw, fw, r.y, r.h), &mut masked, &tr("hf_… (kept in the Keychain)"));
-        // Typing into the masked field: new characters are appended, deletions remove.
-        if masked != before {
-            let typed: String = masked.chars().filter(|c| *c != '•').collect();
-            let kept = masked.chars().filter(|c| *c == '•').count().min(self.token.chars().count());
-            self.token = self.token.chars().take(kept).collect::<String>() + &typed;
-        }
+        let enter = ui.secret_field(id("hub-token"), ui.at(r, lw, fw, r.y, r.h), &mut self.token, &tr("hf_… (kept in the Keychain)"));
         if (ui.button(ui.at(r, lw + fw + 10.0, sw, r.y, r.h), &save, ButtonKind::Normal) || enter) && !self.token.trim().is_empty() {
             let ok = ctx.settings.set_hf_token(self.token.trim());
             self.token.clear();
-            self.token_note = Some(if ok { tr("Saved") } else { tr("Could not save the token") });
-        }
-        if let Some(n) = &self.token_note {
-            ui.label(ui.at(r, lw + fw + sw + 20.0, 120.0, r.y, r.h), n, 12.0, Font::Regular, t.muted);
+            self.token_src = None;
+            let msg = if ok { tr("Saved") } else { tr("Could not save the token") };
+            self.token_note = Some(msg.clone());
+            ctx.notify(if ok { modeldive_ui::NoticeKind::Success } else { modeldive_ui::NoticeKind::Error }, msg);
         }
     }
 

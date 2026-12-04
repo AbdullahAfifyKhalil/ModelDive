@@ -196,12 +196,6 @@ impl Look {
     pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         self.pump();
-        for d in ui.input.dropped.iter() {
-            if !d.starts_with("save:") {
-                self.path = d.clone();
-                self.pending.push(d.clone());
-            }
-        }
         let Some(m) = ctx.model.as_mut() else { return };
         let runner = m.vlm();
         let Some(vlm) = loading(ui, r, runner, &tr("Loading the vision-language model")) else { return };

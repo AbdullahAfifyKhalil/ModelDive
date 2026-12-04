@@ -429,12 +429,18 @@ impl Algorithms {
         let Some(run) = self.run.as_ref() else { return };
         let c = run.steps.get(self.step_index()).map(|s| s.at).unwrap_or(run.counters);
         let items = [(tr("comparisons"), c.cmp), (tr("swaps"), c.swap), (tr("reads"), c.read), (tr("writes"), c.write), (tr("other operations"), c.ops)];
-        let w = r.w / items.len() as f32;
-        for (k, (name, v)) in items.iter().enumerate() {
-            let cell = ui.at(r, k as f32 * w, w - 6.0, r.y, r.h);
+        let gap = 6.0;
+        let avail = (r.w - gap * (items.len().saturating_sub(1) as f32)).max(60.0);
+        let mins: Vec<f32> = items.iter().map(|(name, _)| (ui.text_width(name, 10.5, Font::Regular) + 18.0).max(64.0)).collect();
+        let sum_min: f32 = mins.iter().sum();
+        let mut x = 0.0;
+        for ((name, v), mw) in items.iter().zip(mins.iter()) {
+            let cw = if sum_min <= avail { mw + (avail - sum_min) / items.len() as f32 } else { avail * (mw / sum_min) };
+            let cell = ui.at(r, x, cw, r.y, r.h);
             ui.canvas.fill_round_rect(cell, 6.0, th.wash);
-            ui.label(ui.at(cell, 8.0, cell.w - 12.0, cell.y + 4.0, 14.0), name, 10.5, Font::Regular, th.muted);
-            ui.label(ui.at(cell, 8.0, cell.w - 12.0, cell.y + 19.0, 18.0), &v.to_string(), 15.0, Font::Medium, th.ink);
+            ui.label(ui.at(cell, 8.0, (cell.w - 12.0).max(12.0), cell.y + 4.0, 14.0), name, 10.5, Font::Regular, th.muted);
+            ui.label(ui.at(cell, 8.0, (cell.w - 12.0).max(12.0), cell.y + 19.0, 18.0), &v.to_string(), 15.0, Font::Medium, th.ink);
+            x += cw + gap;
         }
     }
 
@@ -873,6 +879,9 @@ impl View for Algorithms {
         "Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D"
     }
     fn applies(&self, _kind: crate::ModelKind) -> bool {
+        true
+    }
+    fn works_without_model(&self) -> bool {
         true
     }
     fn busy(&self) -> bool {

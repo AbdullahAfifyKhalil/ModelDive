@@ -1860,6 +1860,9 @@ impl View for Canvas {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         // A stand-in run and a run held for a picture do not keep a snapshot waiting.
         self.running() && self.sim.is_none() && !self.paused.load(Ordering::SeqCst)
@@ -1933,6 +1936,9 @@ impl View for Canvas {
     }
     fn wants_path(&self) -> bool {
         self.choosing
+    }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
     }
     fn context(&self, _ctx: &Ctx) -> String {
         let s = self.state.lock();

@@ -83,8 +83,9 @@ fn range(values: impl Iterator<Item = f32>) -> (f32, f32) {
 
 fn axes(ui: &mut Ui, p: Rect, ylo: f32, yhi: f32, xlabels: &dyn Fn(usize) -> Option<String>, xcount: usize) {
     let t = ui.theme.clone();
+    let span = (yhi - ylo).abs().max(1e-12);
     for v in ticks(ylo, yhi, 4) {
-        let y = p.bottom() - (v - ylo) / (yhi - ylo) * p.h;
+        let y = p.bottom() - (v - ylo) / span * p.h;
         ui.canvas.fill_rect(Rect::new(p.x, y.round(), p.w, 1.0), t.grid);
         ui.label_right(Rect::new(p.x - 46.0, y - 8.0, 40.0, 16.0), &fmt(v), 11.0, Font::Regular, t.muted);
     }
@@ -136,7 +137,7 @@ pub fn line_chart(ui: &mut Ui, r: Rect, series: &[Series], xlabel: &dyn Fn(usize
         }
     }
     // Hover: a crosshair and the values at that index.
-    if ui.hover(p.pad(-6.0, -6.0, -6.0, -6.0)) {
+    if p.w > 0.0 && p.h > 0.0 && ui.hover(p.pad(-6.0, -6.0, -6.0, -6.0)) {
         let k = ((ui.input.mouse.0 - p.x) / p.w * (n - 1).max(1) as f32).round().clamp(0.0, (n - 1) as f32) as usize;
         let x = x_of(k);
         ui.canvas.fill_rect(Rect::new(x, p.y, 1.0, p.h), t.axis);
@@ -247,7 +248,7 @@ pub fn heatmap_dir(ui: &mut Ui, r: Rect, values: &[f32], rows: usize, cols: usiz
     let img: Vec<u32> = (0..rows * cols).map(|i| colour(values[(i / cols) * cols + logical(i % cols)])).collect();
     ui.canvas.draw_image(&img, cols, rows, r, false);
     ui.canvas.stroke_round_rect(r, 2.0, 1.0, t.border);
-    if ui.hover(r) {
+    if r.w > 0.0 && r.h > 0.0 && cols > 0 && rows > 0 && ui.hover(r) {
         let cv = (((ui.input.mouse.0 - r.x) / r.w) * cols as f32).floor().clamp(0.0, cols as f32 - 1.0) as usize;
         let rr = (((ui.input.mouse.1 - r.y) / r.h) * rows as f32).floor().clamp(0.0, rows as f32 - 1.0) as usize;
         let cw = r.w / cols as f32;
@@ -393,7 +394,7 @@ pub fn cloud3d_cached(ui: &mut Ui, wid: u64, r: Rect, orbit: &mut Orbit, cache: 
             let z = p[0] * sy + p[2] * cy;
             let y = p[1] * cp - z * sp;
             let z = p[1] * sp + z * cp;
-            let persp = 3.0 / (3.0 + z);
+            let persp = 3.0 / (3.0 + z).max(0.15);
             (cx + x * s * persp, ccy - y * s * persp, z)
         };
         ui.canvas.push_clip(r);

@@ -12,14 +12,37 @@ impl Studio {
         let t = ui.theme.clone();
         ui.canvas.fill_rect(r, t.surface);
         ui.canvas.fill_rect(Rect::new(r.x, r.bottom() - 1.0, r.w, 1.0), t.border);
-        // Room for the window's traffic lights.
-        let inner = r.pad(84.0, 0.0, 14.0, 0.0);
-        let (left, rest) = ui.lead(inner, 150.0);
-        ui.label(left, "ModelDive", 15.0, Font::Bold, t.ink);
+        // Room for the macOS window traffic lights when windowed (unified toolbar ends at x=79);
+        // normal margin in Full Screen and on Windows/Linux.
+        let left_pad = if cfg!(target_os = "macos") && !ui.state.fullscreen { 92.0 } else { 14.0 };
+        let inner = r.pad(left_pad, 0.0, 14.0, 0.0);
+        let (left, rest) = ui.lead(inner, 152.0);
+        let brand = Rect::new(left.x, left.y + 8.0, 128.0, left.h - 16.0);
+        if ui.hover(brand) {
+            ui.set_cursor(modeldive_ui::Cursor::Hand);
+        }
+        // Crisp 24×24 ModelDive app icon beside the brand name (cached by pixel size).
+        let icon_sz = 24.0;
+        let px = (icon_sz * ui.canvas.scale).round() as usize;
+        TOPBAR_ICON.with(|c| {
+            let mut b = c.borrow_mut();
+            if b.as_ref().map(|i| i.1) != Some(px) {
+                *b = Some((crate::icon::render(px).px, px));
+            }
+            if let Some((img, n)) = b.as_ref() {
+                let ir = ui.at(left, 0.0, icon_sz, left.y + (left.h - icon_sz) / 2.0, icon_sz);
+                ui.canvas.draw_image(img, *n, *n, ir, true);
+            }
+        });
+        ui.label(ui.at(left, icon_sz + 8.0, left.w - icon_sz - 8.0, left.y, left.h), "ModelDive", 15.0, Font::Bold, t.ink);
+        if ui.clicked(brand) {
+            self.go_home();
+        }
         let open_label = lang::tr("Open…");
         let open_w = (ui.text_width(&open_label, 13.0, Font::Medium) + 28.0).max(96.0);
         let (open_r, rest) = ui.trail(rest, open_w);
-        if ui.button(Rect::new(open_r.x, r.y + (r.h - 30.0) / 2.0, open_w, 30.0), &open_label, ButtonKind::Primary) || ui.input.command_key('o') {
+        let open_btn = Rect::new(open_r.x, r.y + (r.h - 30.0) / 2.0, open_w, 30.0);
+        if ui.button(open_btn, &open_label, ButtonKind::Primary) || (!self.palette.open && ui.input.command_key('o')) {
             modeldive_ui::request_open(true);
         }
         // "Ask AI" beside Open, showing the assistant's state.
@@ -31,6 +54,11 @@ impl Studio {
         TOPBAR_ASK.with(|c| c.set(Some(ask_r)));
         if super::ask::ask_button(ui, ask_r, look, &ask, &super::ask::ask_tip(look)) {
             self.toggle_assistant();
+        }
+        // Let the empty top bar act as a native macOS titlebar (drag to move / snap-to-Fill,
+        // double-click to Fill/Zoom/Minimize) when no modal overlay or popup is active.
+        if !(self.palette.open || self.hub.open || self.kaggle.open || ui.state.popup.is_some()) {
+            ui.set_titlebar(r, &[brand, ask_r, open_btn]);
         }
         let mid = rest.pad(0.0, 0.0, 12.0, 0.0);
         if let Some(job) = self.ctx.opening.as_mut() {
@@ -95,6 +123,7 @@ impl Studio {
 
 thread_local! {
     static TOPBAR_ASK: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
+    static TOPBAR_ICON: std::cell::RefCell<Option<(Vec<u32>, usize)>> = const { std::cell::RefCell::new(None) };
 }
 
 /// Where the top bar drew "Ask AI" last (scripted flows).

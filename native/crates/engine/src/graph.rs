@@ -737,8 +737,10 @@ fn eval_op(node: &Node, ins: &[Option<&Tensor>], scope: &Scope) -> Result<(Vec<T
         }
         return one(ops::binary(x()?, input(ins, 1, node)?, f)?);
     }
-    if let Some(t) = ops::unary(node, x().unwrap_or(&Tensor::default())).filter(|_| ins.first().is_some_and(Option::is_some)) {
-        return one(t);
+    if let Some(x0) = ins.first().copied().flatten() {
+        if let Some(t) = ops::unary(node, x0) {
+            return one(t);
+        }
     }
     match op {
         "Mean" => {

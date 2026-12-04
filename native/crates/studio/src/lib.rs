@@ -719,6 +719,8 @@ pub struct Studio {
     sidebar_scroll: u64,
     assistant: assistant::Assistant,
     saved: settings::Settings,
+    /// When settings last changed, to debounce disk writes while dragging sliders or resizing.
+    settings_dirty_at: Option<std::time::Instant>,
     /// The workspace as last saved, to write it only when it changes.
     saved_ws: workspace::Workspace,
     history: workspace::History,
@@ -731,8 +733,8 @@ pub struct Studio {
     /// "Open from Hugging Face…".
     pub hub: shell::hub::HubBrowser,
     pub kaggle: shell::kaggle::KaggleBrowser,
-    /// The Architecture map's examples are shown with no model open (welcome → "Explore file formats").
-    pub(crate) demo: bool,
+    /// When no model is open, true while showing the Welcome/Home screen instead of a view.
+    pub(crate) showing_welcome: bool,
     /// Each view's own recorder strip (Live everywhere): playhead and open/closed (None = open
     /// while the view records, closed otherwise).
     pub(crate) rec_inline: std::collections::HashMap<&'static str, (components::recorder::Replay, Option<bool>)>,
@@ -756,10 +758,11 @@ impl Studio {
         }
         let saved = settings.clone();
         let mut ctx = Ctx::new(settings, recent);
+        let showing_welcome = path.is_none();
         if let Some(p) = path {
             ctx.opening = Some(open(p));
         }
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, saved_ws: workspace::Workspace::default(), history: workspace::History::default(), sidebar_state: Default::default(), palette: Default::default(), jobs_open: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), demo: false, rec_inline: Default::default(), xr: None };
+        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), history: workspace::History::default(), sidebar_state: Default::default(), palette: Default::default(), jobs_open: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), showing_welcome, rec_inline: Default::default(), xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();
@@ -779,12 +782,41 @@ impl Studio {
     }
 
     pub fn select(&mut self, name: &str) {
-        // The Architecture map's examples and Upstream need no model.
         if let Some(i) = self.views.iter().position(|v| v.name().eq_ignore_ascii_case(name)) {
             self.section = i;
-            // The Architecture map's examples need no model.
-            self.demo = no_model_view(name);
+            self.showing_welcome = false;
+            self.hub.open = false;
+            self.kaggle.open = false;
         }
+    }
+
+    /// Return to the Welcome screen (when no model is open) or Overview (when a model is open),
+    /// closing any open Hub/Kaggle overlay.
+    pub fn go_home(&mut self) {
+        self.hub.open = false;
+        self.kaggle.open = false;
+        if self.ctx.model.is_none() {
+            self.showing_welcome = true;
+        } else {
+            self.section = 0;
+        }
+    }
+
+    /// Whether the main pane is currently showing the Welcome/Home screen.
+    pub fn is_welcome(&self) -> bool {
+        self.ctx.model.is_none() && self.showing_welcome && !self.hub.open && !self.kaggle.open
+    }
+
+    /// Open the Hugging Face browser (closing Kaggle if open).
+    pub(crate) fn open_hub(&mut self, query: &str) {
+        self.kaggle.open = false;
+        self.hub.show(query);
+    }
+
+    /// Open the Kaggle browser (closing Hugging Face if open).
+    pub(crate) fn open_kaggle_browser(&mut self, query: &str) {
+        self.hub.open = false;
+        self.kaggle.show(query);
     }
 
     /// The name of the view showing now.
@@ -832,7 +864,9 @@ impl Studio {
         let Some(i) = self.views.iter().position(|v| v.name().eq_ignore_ascii_case(&target.view)) else { return false };
         self.ctx.ws.apply(&target);
         self.section = i;
-        self.demo = no_model_view(&target.view);
+        self.showing_welcome = false;
+        self.hub.open = false;
+        self.kaggle.open = false;
         let ctx = &mut self.ctx;
         self.views[i].apply(ctx, &target);
         if let Some((action, args)) = &target.action {
@@ -873,6 +907,11 @@ impl Studio {
         self.views.iter().map(|v| v.name()).collect()
     }
 
+    /// Names of views that work without a loaded model.
+    pub fn standalone_view_names(&self) -> Vec<&'static str> {
+        self.views.iter().filter(|v| v.works_without_model()).map(|v| v.name()).collect()
+    }
+
     /// What each view contributes to the capability catalog.
     pub fn view_infos(&self) -> Vec<catalog::ViewInfo> {
         self.views.iter().map(|v| catalog::ViewInfo { name: v.name(), hint: v.hint(), kinds: catalog::view_kinds(v.as_ref()), actions: v.actions() }).collect()
@@ -891,6 +930,9 @@ impl Studio {
         self.saved_ws = self.ctx.ws.clone();
         self.history = workspace::History::default();
         self.section = 0;
+        self.showing_welcome = true;
+        self.hub.open = false;
+        self.kaggle.open = false;
         for v in &mut self.views {
             v.reset();
         }
@@ -969,13 +1011,11 @@ impl Studio {
             if same.ok() == Some(false) {
                 s.set_engine(ready);
             }
-            // A vision-language model answers the chat route with pictures (loads when served).
+            // A vision-language model answers the chat route with pictures once its runner is already loaded
+            // (never triggers an eager multi-GB load on every frame).
             let vready = self.ctx.model.as_mut().filter(|m| m.vlm_model).and_then(|m| {
                 let name = m.name();
-                match m.vlm() {
-                    Runner::Ready(v) => Some((v, name)),
-                    _ => None,
-                }
+                m.vlm.as_mut().and_then(|j| j.ok().cloned()).map(|v| (v, name))
             });
             if let Ok(mut v) = s.vlm.lock() {
                 let same = match (&*v, &vready) {
@@ -1025,13 +1065,16 @@ impl Studio {
                             trust::scan_on_open(&m.path, m.source.metadata());
                         }
                         self.ctx.model = Some(m);
+                        self.showing_welcome = false;
+                        self.hub.open = false;
+                        self.kaggle.open = false;
                         // MODELDIVE_REMOTE_MODE=stream|hosted: choose for a remote model (flows, tests).
                         match std::env::var("MODELDIVE_REMOTE_MODE").as_deref() {
                             Ok("stream") => components::remote::choose(&mut self.ctx, remote::RunMode::Stream),
                             Ok("hosted") => components::remote::choose(&mut self.ctx, remote::RunMode::Hosted),
                             _ => {}
                         }
-                        if !shell::sidebar::listed(self.views[self.section].as_ref(), kind, fam) {
+                        if self.current() == "Model zoo" || self.views.get(self.section).is_none_or(|v| !shell::sidebar::listed(v.as_ref(), kind, fam)) {
                             self.section = 0;
                         }
                         for v in &mut self.views {
@@ -1129,12 +1172,17 @@ impl modeldive_ui::App for Studio {
         if let Some(m) = &self.ctx.model {
             jobs::set_need(views::hardware::job_need(m), &m.name());
         }
+        if ui.input.dialog_cancelled {
+            if let Some(v) = self.views.get_mut(self.section) {
+                v.cancel_path();
+            }
+        }
         for path in ui.input.dropped.clone() {
             if let Some(p) = path.strip_prefix("save:") {
                 if let Some(v) = self.views.get_mut(self.section) {
                     v.save_to(&mut self.ctx, p);
                 }
-            } else if self.views.get(self.section).is_some_and(|v| v.wants_path()) {
+            } else if self.views.get(self.section).is_some_and(|v| v.wants_path() || v.accepts_drop(&path)) {
                 if let Some(v) = self.views.get_mut(self.section) {
                     v.path_chosen(&mut self.ctx, &path);
                 }
@@ -1149,18 +1197,26 @@ impl modeldive_ui::App for Studio {
         let (top, body) = all.take_top(52.0);
         let (status, body) = body.take_bottom(26.0);
         ui.state.rtl = lang::rtl();
-        let (side, main) = ui.lead(body, 212.0);
-        if ui.input.command_key('j') {
+        let (side, main) = ui.lead(body, 224.0);
+        if !self.palette.open && ui.input.command_key('j') {
             self.toggle_assistant();
         }
         self.shortcuts(ui);
         self.first_run();
-        let show_assistant = self.ctx.settings.assistant_open && main.w > assistant::width(&self.ctx.settings) + 420.0;
-        let (panel, main) = if show_assistant { ui.trail(main, assistant::width(&self.ctx.settings)) } else { (Rect::default(), main) };
-        // While the palette is open nothing under it takes the pointer.
+        let pref_w = assistant::width(&self.ctx.settings);
+        let avail_w = main.w - 420.0;
+        let show_assistant = self.ctx.settings.assistant_open && avail_w >= 280.0;
+        let (panel, main) = if show_assistant { ui.trail(main, pref_w.min(avail_w).max(280.0)) } else { (Rect::default(), main) };
+        // While a modal overlay (palette, jobs/history popover) or confirmation sheet is open,
+        // prevent underlying views from catching clicks meant for the overlay.
         let blocked = ui.blocked;
-        if self.palette.open {
+        let sheet_rect = components::client_tokens::sheet_bounds(&self.ctx);
+        if self.palette.open || self.jobs_open || self.results.open {
             ui.blocked = Some(all);
+        } else if blocked.is_none() {
+            if let Some(sr) = sheet_rect {
+                ui.blocked = Some(sr);
+            }
         }
         self.sidebar(ui, side);
         let content = main.inset(20.0);
@@ -1180,12 +1236,14 @@ impl modeldive_ui::App for Studio {
             if let Some(shell::hub::Action::Open(info, chosen)) = self.hub.draw(ui, &mut self.ctx, content) {
                 self.ctx.opening = Some(open_remote(*info, chosen));
             }
-        } else if self.ctx.model.is_none() && !(self.demo && self.ctx.opening.is_none() && no_model_view(self.current())) {
-            if self.ctx.opening.is_some() {
-                ui.spinner(content.x + content.w / 2.0, content.y + content.h / 2.5, 14.0);
-            } else {
-                self.welcome(ui, content);
-            }
+        } else if self.ctx.model.is_none() && self.ctx.opening.is_some() {
+            ui.spinner(content.x + content.w / 2.0, content.y + content.h / 2.5, 14.0);
+        } else if self.ctx.model.is_none() && self.showing_welcome {
+            self.welcome(ui, content);
+        } else if self.ctx.model.is_none() && self.views.get(self.section).is_some_and(|v| !v.works_without_model()) {
+            let (name, hint) = self.views.get(self.section).map(|v| (v.name(), v.hint())).unwrap_or(("", ""));
+            components::header::begin_view();
+            self.model_needed(ui, content, name, hint);
         } else if let Some(v) = self.views.get_mut(self.section) {
             let origin = self.view_origin.get(v.name()).copied();
             components::header::begin_view();
@@ -1228,7 +1286,13 @@ impl modeldive_ui::App for Studio {
             self.ctx.notify(modeldive_ui::NoticeKind::Warning, w);
         }
         self.topbar(ui, top);
+        // Status bar stays clickable even when its own popover is open (so clicking History/Jobs toggles it closed).
+        let bar_blocked = ui.blocked;
+        if !self.palette.open {
+            ui.blocked = blocked;
+        }
         self.statusbar(ui, status);
+        ui.blocked = bar_blocked;
         if components::header::take_ask() {
             self.ask_about_view();
         }
@@ -1306,6 +1370,7 @@ impl modeldive_ui::App for Studio {
             self.saved_ws = self.ctx.ws.clone();
         }
         ui.blocked = blocked;
+        self.status_popovers(ui, status);
         self.palette_frame(ui, all);
         components::client_tokens::sheet(ui, &self.ctx, all);
         components::terms::draw_card(ui, ui.input.time as f32);
@@ -1314,8 +1379,16 @@ impl modeldive_ui::App for Studio {
         self.server_tick();
         self.xr_tick();
         if self.ctx.settings != self.saved && !self.in_snapshot {
-            self.ctx.settings.save();
-            self.saved = self.ctx.settings.clone();
+            let now = std::time::Instant::now();
+            let since = *self.settings_dirty_at.get_or_insert(now);
+            // Debounce fsync writes while dragging sliders or resizing the assistant edge.
+            if !ui.input.down || since.elapsed() >= std::time::Duration::from_millis(400) {
+                self.ctx.settings.save();
+                self.saved = self.ctx.settings.clone();
+                self.settings_dirty_at = None;
+            }
+        } else {
+            self.settings_dirty_at = None;
         }
         self.crash_notice(ui, all);
         if let Some((msg, since)) = self.ctx.notice.clone() {
@@ -1335,13 +1408,10 @@ impl modeldive_ui::App for Studio {
     }
 }
 
-/// Views that draw with no model open (the Architecture map's examples, Upstream, Data, Algorithms, Bioinformatics).
-fn no_model_view(name: &str) -> bool {
-    name.eq_ignore_ascii_case("Architecture map")
-        || name.eq_ignore_ascii_case("Upstream")
-        || name.eq_ignore_ascii_case("Data prep")
-        || name.eq_ignore_ascii_case("Datasets")
-        || name.eq_ignore_ascii_case("Datasets 3-D")
-        || name.eq_ignore_ascii_case("Algorithms")
-        || name.eq_ignore_ascii_case("Bioinformatics")
+impl Drop for Studio {
+    fn drop(&mut self) {
+        if self.ctx.settings != self.saved && !self.in_snapshot {
+            self.ctx.settings.save();
+        }
+    }
 }

@@ -163,7 +163,10 @@ pub fn eval(node: &Node, ins: &[Option<&Tensor>], opset: i64) -> Result<Option<V
         }
         "Trilu" => {
             let x = x()?;
-            let k = ops::optional(ins, 1).map_or(0, |t| t.data[0] as i64);
+            if x.shape.len() < 2 {
+                bail!("{} (Trilu): expects rank >= 2, got {:?}", node.name, x.shape);
+            }
+            let k = ops::optional(ins, 1).and_then(|t| t.data.first().copied()).map_or(0, |v| v as i64);
             one(trilu(x, k, node.int("upper", 1) == 1))
         }
         "GroupNormalization" => one(group_norm(x()?, ops::input(ins, 1, node)?, ops::input(ins, 2, node)?, node.int("num_groups", 1) as usize, node.float("epsilon", 1e-5))?),
@@ -183,7 +186,7 @@ pub fn eval(node: &Node, ins: &[Option<&Tensor>], opset: i64) -> Result<Option<V
             let norm = if p == 1 { ops::reduce(&Tensor::new(x.shape.clone(), x.data.iter().map(|v| v.abs()).collect()), &[ax], true, ops::Reduce::Sum) } else { ops::reduce(x, &[ax], true, ops::Reduce::L2) };
             one(ops::binary(x, &norm, |a, n| if n == 0.0 { 0.0 } else { a / n })?)
         }
-        "LRN" => one(lrn(node, x()?)),
+        "LRN" => one(lrn(node, x()?)?),
         "GridSample" => one(grid_sample(node, x()?, ops::input(ins, 1, node)?)?),
         // A TensorFlow TensorList as a tensor (list along axis 0): set item `i`, growing the list.
         "ListSetItem" => {
@@ -885,7 +888,13 @@ pub fn cumsum(x: &Tensor, ax: usize, exclusive: bool, reverse: bool) -> Tensor {
 
 pub fn trilu(x: &Tensor, k: i64, upper: bool) -> Tensor {
     let r = x.shape.len();
+    if r < 2 {
+        return x.clone();
+    }
     let (rows, cols) = (x.shape[r - 2], x.shape[r - 1]);
+    if rows == 0 || cols == 0 {
+        return x.clone();
+    }
     let data = x
         .data
         .iter()
@@ -970,12 +979,22 @@ fn nms(node: &Node, boxes: &Tensor, scores: &Tensor, max_out: Option<&Tensor>, i
 // Normalisation and sampling
 
 pub fn group_norm(x: &Tensor, scale: &Tensor, bias: &Tensor, groups: usize, eps: f32) -> Result<Tensor> {
+    if x.shape.len() < 2 {
+        bail!("GroupNormalization: expects rank >= 2, got {:?}", x.shape);
+    }
     let (n, c) = (x.shape[0], x.shape[1]);
     let groups = groups.max(1);
     if c % groups != 0 {
         bail!("GroupNormalization: {c} channels do not split into {groups} groups");
     }
     let per_ch: usize = x.shape[2..].iter().product();
+    if c == 0 || per_ch == 0 {
+        return Ok(x.clone());
+    }
+    let per_group = scale.numel() == groups && bias.numel() == groups;
+    if !per_group && (scale.numel() < c || bias.numel() < c) {
+        bail!("GroupNormalization: scale/bias length mismatch for {c} channels ({groups} groups)");
+    }
     let cg = c / groups;
     let mut out = x.data.clone();
     for b in 0..n {
@@ -988,7 +1007,7 @@ pub fn group_norm(x: &Tensor, scale: &Tensor, bias: &Tensor, groups: usize, eps:
             for (j, val) in chunk.iter_mut().enumerate() {
                 let ch = g * cg + j / per_ch;
                 // Opset 18 gives one scale per group, opset 21 one per channel.
-                let (s, bb) = if scale.numel() == groups { (scale.data[g], bias.data[g]) } else { (scale.data[ch], bias.data[ch]) };
+                let (s, bb) = if per_group { (scale.data[g], bias.data[g]) } else { (scale.data[ch], bias.data[ch]) };
                 *val = (*val - m) * inv * s + bb;
             }
         }
@@ -996,10 +1015,16 @@ pub fn group_norm(x: &Tensor, scale: &Tensor, bias: &Tensor, groups: usize, eps:
     Ok(Tensor::new(x.shape.clone(), out))
 }
 
-fn lrn(node: &Node, x: &Tensor) -> Tensor {
+fn lrn(node: &Node, x: &Tensor) -> Result<Tensor> {
+    if x.shape.len() < 2 {
+        bail!("{} (LRN): expects rank >= 2, got {:?}", node.name, x.shape);
+    }
     let size = node.int("size", 1).max(1) as usize;
     let (alpha, beta, bias) = (node.float("alpha", 1e-4), node.float("beta", 0.75), node.float("bias", 1.0));
     let (n, c) = (x.shape[0], x.shape[1]);
+    if n == 0 || c == 0 {
+        return Ok(x.clone());
+    }
     let per: usize = x.shape[2..].iter().product();
     let mut out = vec![0f32; x.numel()];
     let (lo, hi) = ((size - 1) / 2, size.div_ceil(2) - 1);
@@ -1016,7 +1041,7 @@ fn lrn(node: &Node, x: &Tensor) -> Tensor {
             }
         }
     }
-    Tensor::new(x.shape.clone(), out)
+    Ok(Tensor::new(x.shape.clone(), out))
 }
 
 fn grid_sample(node: &Node, x: &Tensor, grid: &Tensor) -> Result<Tensor> {

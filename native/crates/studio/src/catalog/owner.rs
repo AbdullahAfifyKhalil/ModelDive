@@ -307,13 +307,16 @@ pub enum Outcome {
 /// File parameters: what is read must exist; what is written must be a new file (or
 /// `overwrite`), never the app's private settings.
 fn check_paths(cap: &Capability, args: &Json) -> Result<(), CallError> {
+    let has_overwrite = cap.params.iter().any(|p| p.name == "overwrite");
     let overwrite = args.get("overwrite").and_then(Json::as_bool).unwrap_or(false);
+    let action = cap.name.rsplit('.').next().unwrap_or("");
+    let pure_writer = cap.writes && matches!(action, "save" | "export" | "write" | "record");
     for p in cap.params.iter().filter(|p| p.ty == super::spec::Ty::Path) {
         let Some(v) = args.get(p.name).and_then(Json::as_str) else { continue };
         let target = cap.writes && matches!(p.name, "file" | "save_to" | "out");
-        if target {
+        if target && has_overwrite {
             super::util::writable(v, overwrite)?;
-        } else if p.name == "output" {
+        } else if target || matches!(p.name, "output" | "out") || (pure_writer && matches!(p.name, "path" | "folder")) {
             super::util::output_path(v)?;
         } else if !(p.name == "path" && (v.starts_with("hf://") || v.starts_with("https://"))) {
             super::util::readable(v)?;

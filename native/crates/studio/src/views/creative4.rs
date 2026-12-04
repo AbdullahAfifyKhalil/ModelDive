@@ -860,6 +860,9 @@ impl View for PaperMode {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         match &self.paper {
             Some(p) => format!("Paper mode ({} runs, kinds {}):\n{}", p.runs(), p.kinds.iter().map(|(k, v)| format!("{k} ×{}", v.len())).collect::<Vec<_>>().join(", "), self.text()),
@@ -896,7 +899,6 @@ impl View for PaperMode {
     }
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.refresh(ctx);
-        ui.state.animating = true;
         let t = ui.theme.clone();
         let r = super::header(ui, r, &tr("Paper mode"), &tr("A methods and results section written from the runs recorded in the results history. It grows as you run benchmarks, probes and tests in other views. The draft is in English, as most papers are."));
         let Some(p) = self.paper.clone() else { return };
@@ -911,17 +913,26 @@ impl View for PaperMode {
             self.all_models = all;
             self.read_at = None;
         }
-        if let Some(i) = crate::components::act::tabs(ui, "write", ui.at(r, 210.0, 200.0, y, 30.0), &FORMATS, self.format) {
-            self.format = i;
-        }
-        let fw = (r.w - 560.0).clamp(140.0, 420.0);
-        if self.save.is_empty() || (self.format == 1) != self.save.ends_with(".tex") {
+        let default_path = |fmt: usize| {
             let name = if p.model.is_empty() { "modeldive".to_string() } else { p.model.replace(['/', ' '], "_") };
-            self.save = std::env::temp_dir().join(format!("{name}-paper.{}", if self.format == 1 { "tex" } else { "md" })).display().to_string();
+            std::env::temp_dir().join(format!("{name}-paper.{}", if fmt == 1 { "tex" } else { "md" })).display().to_string()
+        };
+        if let Some(i) = crate::components::act::tabs(ui, "write", ui.at(r, 210.0, 200.0, y, 30.0), &FORMATS, self.format) {
+            if i != self.format {
+                self.format = i;
+                if let Some(stem) = self.save.strip_suffix(".tex").or_else(|| self.save.strip_suffix(".md")) {
+                    self.save = format!("{stem}.{}", if i == 1 { "tex" } else { "md" });
+                }
+            }
         }
-        crate::components::act::text_field(ui, "save", id("paper-save"), ui.at(r, 420.0, fw, y, 30.0), &mut self.save, &tr("Save as…"));
+        let save_id = id("paper-save");
+        if self.save.is_empty() && ui.state.focus != Some(save_id) {
+            self.save = default_path(self.format);
+        }
         let sl = tr("Save");
         let bw = super::button_width(ui, &sl, 90.0);
+        let fw = (r.w - 430.0 - bw - 10.0).clamp(120.0, 420.0);
+        crate::components::act::text_field(ui, "save", save_id, ui.at(r, 420.0, fw, y, 30.0), &mut self.save, &tr("Save as…"));
         if crate::components::act::button_enabled(ui, "save", ui.at(r, 430.0 + fw, bw, y, 30.0), &sl, ButtonKind::Normal, !self.save.trim().is_empty()) {
             let path = self.save.trim().to_string();
             let msg = self.write(&path);

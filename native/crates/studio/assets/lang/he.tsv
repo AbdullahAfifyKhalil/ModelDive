@@ -9419,3 +9419,20 @@ pLDDT	pLDDT
 pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT ממוצע {} · ≥90 {}% · <50 {}%
 pick cellular context & perturbation · Predict streams live CellGemma residual shifts	בחר הקשר תאי והפרעה · חזה מזרים שינויים שיוריים של CellGemma בשידור חי
 vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	מול PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}
+Demo	הדגמה
+Home	דף הבית
+Load example	טען דוגמה
+Model tools ({})	כלי מודל ({})
+Needs model	דורש מודל
+No sequences yet	אין רצפים עדיין
+Open Newick…	פתח Newick…
+Open a model to use	פתח מודל כדי להשתמש
+Open a model to use {}	פתח מודל כדי להשתמש ב-{}
+Paste two DNA, RNA or protein sequences above and press Align, or press Load example.	הדבק שני רצפי DNA, RNA או חלבון למעלה ולחץ על יישור, או לחץ על טען דוגמה.
+Sequence A	רצף A
+Sequence B	רצף B
+Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	מציג גנום הדגמה מובנה (chr1) — פתח קובץ FASTA, SAM/BAM/CRAM, VCF או GFF/BED בלשונית קבצים כדי לבחון נתונים משלך.
+This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	תצוגה זו בוחנת או מריצה מודל פתוח. פתח קובץ מודל מקומי, עיין ב-Hugging Face או Kaggle, או סרוק את המחשב בגן המודלים — ModelDive ייפתח ישירות לתצוגה זו.
+Views that inspect or run a loaded model — click any to preview and open a model	תצוגות שבוחנות או מריצות מודל טעון — לחץ על כל אחת לתצוגה מקדימה ופתיחת מודל
+Welcome screen: open a model from disk, Hugging Face or Kaggle	מסך הפתיחה: פתח מודל מהדיסק, מ-Hugging Face או מ-Kaggle
+or drop a model on this window	או גרור מודל לחלון זה

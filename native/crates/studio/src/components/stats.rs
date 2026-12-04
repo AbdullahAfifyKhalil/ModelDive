@@ -12,8 +12,8 @@ pub fn button_width(ui: &mut Ui, label: &str, least: f32) -> f32 {
 pub fn stat(ui: &mut Ui, r: Rect, label: &str, value: &str) {
     let t = ui.theme.clone();
     ui.card(r);
-    ui.label(Rect::new(r.x + 14.0, r.y + 10.0, r.w - 28.0, 16.0), label, 11.5, Font::Regular, t.ink2);
-    ui.label(Rect::new(r.x + 14.0, r.y + 28.0, r.w - 28.0, 26.0), value, 19.0, Font::Bold, t.ink);
+    ui.label(Rect::new(r.x + 12.0, r.y + 10.0, (r.w - 24.0).max(0.0), 16.0), label, 11.0, Font::Regular, t.muted);
+    ui.label(Rect::new(r.x + 12.0, r.y + 28.0, (r.w - 24.0).max(0.0), 26.0), value, 18.5, Font::Bold, t.ink);
 }
 
 /// Rows of "key  value" pairs; returns the height used.
@@ -22,8 +22,12 @@ pub fn pairs(ui: &mut Ui, r: Rect, items: &[(String, String)]) -> f32 {
     let key_w = (r.w * 0.42).min(220.0);
     for (i, (k, v)) in items.iter().enumerate() {
         let y = r.y + i as f32 * 26.0;
-        ui.label(ui.at(r, 0.0, key_w - 8.0, y, 24.0), k, 12.5, Font::Regular, t.ink2);
-        ui.label(ui.at(r, key_w, r.w - key_w, y, 24.0), v, 12.5, Font::Mono, t.ink);
+        if v.is_empty() {
+            ui.label(ui.at(r, 0.0, r.w, y, 24.0), k, 12.0, Font::Regular, t.muted);
+        } else {
+            ui.label(ui.at(r, 0.0, key_w - 8.0, y, 24.0), k, 12.5, Font::Regular, t.ink2);
+            ui.label(ui.at(r, key_w, r.w - key_w, y, 24.0), v, 12.5, Font::Mono, t.ink);
+        }
         if i + 1 < items.len() {
             ui.canvas.fill_rect(Rect::new(r.x, y + 25.0, r.w, 1.0), t.grid);
         }

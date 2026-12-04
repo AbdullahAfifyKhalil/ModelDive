@@ -509,11 +509,21 @@ impl View for DataPrep {
     fn applies(&self, _kind: ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.load.as_ref().is_some_and(|j| j.result.is_none()) || self.run_job.as_ref().is_some_and(|j| j.result.is_none()) || self.check_job.as_ref().is_some_and(|j| j.result.is_none())
     }
     fn wants_path(&self) -> bool {
         self.choosing
+    }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("csv" | "tsv" | "json" | "jsonl" | "parquet" | "arrow" | "feather" | "ipc" | "txt"))
     }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.choosing = false;
@@ -722,11 +732,6 @@ impl View for DataPrep {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         self.pump();
-        for d in ui.input.dropped.clone() {
-            if !d.starts_with("save:") {
-                self.open(&d);
-            }
-        }
         if self.autostart && !self.path.is_empty() && self.load.is_none() && self.hist.is_none() {
             self.autostart = false;
             let p = self.path.clone();

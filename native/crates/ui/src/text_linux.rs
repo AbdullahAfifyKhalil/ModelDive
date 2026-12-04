@@ -582,10 +582,8 @@ impl Engine {
     fn hb_font(&mut self, font: Font, index: usize) -> Option<*mut HbFont> {
         let hb = self.hb?;
         let style = self.styles.get_mut(&font)?;
-        if let Some(slot) = style.hb_fonts.get(index) {
-            if let Some(entry) = slot {
-                return entry.as_ref().map(|e| e.font);
-            }
+        if let Some(Some(entry)) = style.hb_fonts.get(index) {
+            return entry.as_ref().map(|e| e.font);
         }
         let (path, face_index) = style.files.get(index)?.clone();
         if path.is_empty() {
@@ -722,12 +720,10 @@ impl Engine {
             let mut assigned: Vec<(usize, usize, char)> = Vec::with_capacity(run.chars.len());
             let mut prev_face: Option<usize> = None;
             for &(src_byte, ch) in &run.chars {
-                let face_index = if (ch == '\u{200C}' || ch == '\u{200D}') && prev_face.is_some() {
-                    prev_face.unwrap()
-                } else if shape::is_combining_mark(ch) && prev_face.is_some_and(|fi| self.face_has(font, fi, ch)) {
-                    prev_face.unwrap()
-                } else {
-                    self.face_for(font, ch)?
+                let face_index = match prev_face {
+                    Some(fi) if ch == '\u{200C}' || ch == '\u{200D}' => fi,
+                    Some(fi) if shape::is_combining_mark(ch) && self.face_has(font, fi, ch) => fi,
+                    _ => self.face_for(font, ch)?,
                 };
                 if !shape::is_combining_mark(ch) && ch != '\u{200C}' && ch != '\u{200D}' {
                     prev_face = Some(face_index);

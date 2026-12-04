@@ -186,6 +186,9 @@ impl View for Datasets {
     fn applies(&self, _kind: ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.load.as_ref().is_some_and(|j| j.result.is_none())
             || self.columns.values().any(|j| j.result.is_none())
@@ -194,6 +197,13 @@ impl View for Datasets {
     }
     fn wants_path(&self) -> bool {
         self.choosing
+    }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("csv" | "tsv" | "json" | "jsonl" | "parquet" | "arrow" | "feather" | "ipc" | "txt"))
     }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.choosing = false;
@@ -285,12 +295,6 @@ impl View for Datasets {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         self.pump();
-        for d in ui.input.dropped.clone() {
-            if !d.starts_with("save:") {
-                self.input = d.clone();
-                self.open(&d);
-            }
-        }
         if self.autostart && !self.input.is_empty() && self.load.is_none() && self.data.is_none() {
             self.autostart = false;
             let input = self.input.clone();

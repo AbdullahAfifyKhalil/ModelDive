@@ -784,6 +784,13 @@ impl View for LiveNet {
     fn wants_path(&self) -> bool {
         self.choosing
     }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("png" | "jpg" | "jpeg" | "bmp" | "webp" | "wav" | "mp3" | "m4a" | "flac" | "ogg" | "csv" | "tsv" | "json" | "jsonl" | "txt"))
+    }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.choosing = false;
         self.input = path.to_string();
@@ -869,12 +876,6 @@ impl View for LiveNet {
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        for d in ui.input.dropped.iter() {
-            if !d.starts_with("save:") {
-                self.input = d.clone();
-                self.pad_used = false;
-            }
-        }
         self.sync(&mut ctx.ws);
         if crate::components::remote::run_choice(ui, ctx, r) {
             return;

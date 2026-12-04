@@ -233,6 +233,8 @@ pub struct Input {
     /// Text the app asks to put on the clipboard; and what was pasted.
     pub paste: Option<String>,
     pub dropped: Vec<String>,
+    /// True for one frame when the user cancelled an open/save file dialog.
+    pub dialog_cancelled: bool,
     pub time: f64,
     /// Pinch on a trackpad since the last frame (+0.1 = 10% bigger).
     pub zoom: f32,
@@ -292,6 +294,10 @@ pub struct UiState {
     /// A Tab pressed in a focused field this frame: (that field, backwards).
     pub tab_move: Option<(u64, bool)>,
     pub scroll: HashMap<u64, (f32, f32)>,
+    /// Per-widget inner scroll offset for text fields (x) and text areas (y).
+    pub text_scroll: HashMap<u64, (f32, f32)>,
+    /// True once a scroll region consumed this frame's wheel delta (prevents nested bleed).
+    pub scroll_consumed: bool,
     pub caret: HashMap<u64, usize>,
     /// The other end of a text field's selection (the caret is one end).
     pub anchor: HashMap<u64, usize>,
@@ -312,6 +318,11 @@ pub struct UiState {
     pub frame_ms: f32,
     /// Mirror the layout for right-to-left languages.
     pub rtl: bool,
+    /// True while the native OS window is in full-screen mode (e.g. macOS traffic lights hidden).
+    pub fullscreen: bool,
+    /// Custom titlebar `(bounds, excluded interactive rects)` registered by the app each frame,
+    /// so macOS handles window dragging (including snap-to-Fill/Tile) and double-click Fill/Zoom.
+    pub titlebar: Option<(Rect, Vec<Rect>)>,
     /// An open drop-down list, drawn above everything at the end of the frame.
     pub popup: Option<Popup>,
     /// A choice made in a drop-down: (widget id, option).
@@ -378,6 +389,12 @@ impl<'a> Ui<'a> {
 
     pub fn clicked(&self, r: Rect) -> bool {
         self.input.pressed && self.hover(r)
+    }
+
+    /// Register the custom top bar as a native window titlebar drag/double-click zone, excluding
+    /// interactive controls inside it (`exclude`).
+    pub fn set_titlebar(&mut self, bounds: Rect, exclude: &[Rect]) {
+        self.state.titlebar = Some((bounds, exclude.to_vec()));
     }
 
     // ---- keyboard focus and accessibility ---------------------------------------------------
@@ -626,9 +643,9 @@ impl<'a> Ui<'a> {
     pub fn panel(&mut self, r: Rect, title: &str) -> Rect {
         self.card(r);
         let t = self.theme;
-        let (head, body) = r.take_top(34.0);
-        self.label(head.pad(14.0, 4.0, 14.0, 0.0), title, 13.0, Font::Bold, t.ink);
-        body.pad(14.0, 0.0, 14.0, 12.0)
+        let (head, body) = r.take_top(36.0);
+        self.label(head.pad(14.0, 2.0, 14.0, 0.0), title, 13.5, Font::Bold, t.ink);
+        body.pad(14.0, 2.0, 14.0, 12.0)
     }
 
     pub fn divider_h(&mut self, x0: f32, x1: f32, y: f32) {
@@ -658,13 +675,16 @@ impl<'a> Ui<'a> {
                 (if hover { base.mix(Color::WHITE, 0.1) } else { base }, Color::WHITE, None)
             }
             ButtonKind::Normal => (if hover { t.surface.mix(t.ink, 0.06) } else { t.surface }, t.ink, Some(t.border)),
-            ButtonKind::Ghost => (if hover { t.wash } else { Color::TRANSPARENT }, t.ink, None),
+            ButtonKind::Ghost if s.is_empty() => (if hover { t.wash } else { Color::TRANSPARENT }, t.ink, None),
+            ButtonKind::Ghost => (if hover { t.surface.mix(t.ink, 0.09) } else { t.wash }, t.ink, None),
             ButtonKind::Link => (Color::TRANSPARENT, t.series_strong, None),
         };
-        let bg = if pressed { bg.mix(t.ink, 0.08) } else { bg };
+        let bg = if pressed && bg.a > 0.0 { bg.mix(t.ink, 0.08) } else { bg };
         let alpha = if enabled { 1.0 } else { 0.5 };
         if kind != ButtonKind::Link {
-            self.canvas.fill_round_rect(r, 6.0, bg.with_alpha(alpha));
+            if bg.a > 0.0 {
+                self.canvas.fill_round_rect(r, 6.0, bg.with_alpha(alpha));
+            }
             if let Some(b) = border {
                 self.canvas.stroke_round_rect(r, 6.0, 1.0, b);
             }
@@ -728,13 +748,22 @@ impl<'a> Ui<'a> {
             if open {
                 self.state.popup = None;
             } else {
-                let (_, ch) = self.canvas.size();
-                let h = (options.len() as f32 * 28.0 + 8.0).min(ch * 0.7);
-                let w = r.w.max(options.iter().map(|o| self.text_width(o, 13.0, Font::Regular) + 40.0).fold(0.0, f32::max)).min(480.0);
-                let y = if r.bottom() + 4.0 + h > ch - 8.0 { r.y - 4.0 - h } else { r.bottom() + 4.0 };
+                let (cw, ch) = self.canvas.size();
+                let mut h = (options.len() as f32 * 28.0 + 8.0).min((ch * 0.7).max(64.0));
+                let w = r.w.max(options.iter().map(|o| self.text_width(o, 13.0, Font::Regular) + 40.0).fold(0.0, f32::max)).min((cw - 16.0).max(120.0)).min(480.0);
+                let x = r.x.min((cw - w - 8.0).max(8.0)).max(8.0);
+                let below = ch - r.bottom() - 12.0;
+                let above = r.y - 12.0;
+                let y = if below >= h || below >= above {
+                    h = h.min(below.max(36.0));
+                    (r.bottom() + 4.0).min((ch - h - 8.0).max(8.0))
+                } else {
+                    h = h.min(above.max(36.0));
+                    (r.y - 4.0 - h).max(8.0)
+                };
                 // Open with the chosen option in view.
                 let offset = (chosen as f32 * 28.0 + 14.0 - h / 2.0).clamp(0.0, (options.len() as f32 * 28.0 + 8.0 - h).max(0.0));
-                self.state.popup = Some(Popup { wid, rect: Rect::new(r.x, y, w, h), options: options.to_vec(), chosen, fresh: true, offset });
+                self.state.popup = Some(Popup { wid, rect: Rect::new(x, y, w, h), options: options.to_vec(), chosen, fresh: true, offset });
             }
         }
         match self.state.picked {
@@ -887,14 +916,20 @@ impl<'a> Ui<'a> {
             if self.take_action(wid, Action::Decrement) {
                 v -= (hi - lo) / 20.0;
             }
-            let v = v.clamp(lo.min(hi), hi.max(lo));
+            let (min_v, max_v) = if lo.is_finite() && hi.is_finite() { (lo.min(hi), lo.max(hi)) } else { (0.0, 1.0) };
+            let v = if v.is_finite() { v.clamp(min_v, max_v) } else { min_v };
             if v != *value {
                 keyed = Some(v);
             }
         }
         let t = self.theme.clone();
+        let span = hi - lo;
         let track = Rect::new(r.x, r.y + r.h / 2.0 - 2.0, r.w, 4.0);
-        let k = ((*value - lo) / (hi - lo)).clamp(0.0, 1.0);
+        let k = if span.is_finite() && span.abs() > 1e-12 && value.is_finite() {
+            ((*value - lo) / span).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
         self.canvas.fill_round_rect(track, 2.0, t.grid);
         let fill = if rtl { Rect::new(track.right() - track.w * k, track.y, track.w * k, 4.0) } else { Rect::new(track.x, track.y, track.w * k, 4.0) };
         self.canvas.fill_round_rect(fill, 2.0, t.series);
@@ -905,14 +940,15 @@ impl<'a> Ui<'a> {
         }
         let mut changed = false;
         if self.state.active == Some(wid) {
-            if self.input.down {
+            if (self.input.down || self.input.pressed) && r.w > 0.0 && span.is_finite() && span.abs() > 1e-12 {
                 let nk = if rtl { (r.right() - self.input.mouse.0) / r.w } else { (self.input.mouse.0 - r.x) / r.w }.clamp(0.0, 1.0);
-                let nv = lo + (hi - lo) * nk;
+                let nv = lo + span * nk;
                 if nv != *value {
                     *value = nv;
                     changed = true;
                 }
-            } else {
+            }
+            if !self.input.down {
                 self.state.active = None;
             }
         }
@@ -948,23 +984,34 @@ impl<'a> Ui<'a> {
         }
         let inner = r.pad(10.0, 0.0, 10.0, 0.0);
         let (size, scale) = (13.0, self.canvas.scale);
+        let mut sx = self.state.text_scroll.get(&wid).copied().unwrap_or((0.0, 0.0)).0;
         // Where each caret position is drawn: from the glyphs of the string as it is drawn.
-        let place = |ui: &mut Ui, value: &str| -> (String, Vec<f32>) {
+        let place = |ui: &mut Ui, value: &str, scroll_x: f32| -> (String, Vec<f32>, f32) {
             let shown = ui.based(value).into_owned();
             let skip = shown.chars().count() - value.chars().count();
             let w = ui.text.width(&shown, size, Font::Regular, scale);
-            let origin = if ui.state.rtl { inner.right() - w } else { inner.x };
+            let origin = if ui.state.rtl {
+                if w <= inner.w { inner.right() - w } else { inner.x - scroll_x }
+            } else {
+                inner.x - scroll_x
+            };
             let base = textedit::base_rtl(value, ui.state.rtl);
             let xs = textedit::caret_xs(ui.text, &shown, size, Font::Regular, scale, base);
-            (shown, xs[skip.min(xs.len())..].iter().map(|x| x + origin).collect())
+            (shown, xs[skip.min(xs.len())..].iter().map(|x| x + origin).collect(), w)
         };
         if self.input.pressed {
             if hover {
-                let (_, xs) = place(self, value);
+                let (_, xs, _) = place(self, value, sx);
                 let at = textedit::index_at(&xs, self.input.mouse.0);
                 self.state.focus = Some(wid);
-                self.state.caret.insert(wid, at);
-                self.state.anchor.insert(wid, at);
+                if self.input.double {
+                    let (a, b) = textedit::word_bounds(value, at);
+                    self.state.anchor.insert(wid, a);
+                    self.state.caret.insert(wid, b);
+                } else {
+                    self.state.caret.insert(wid, at);
+                    self.state.anchor.insert(wid, at);
+                }
                 self.state.active = Some(wid);
             } else if focused {
                 self.state.focus = None;
@@ -972,7 +1019,7 @@ impl<'a> Ui<'a> {
         } else if self.state.active == Some(wid) {
             // Dragging selects.
             if self.input.down {
-                let (_, xs) = place(self, value);
+                let (_, xs, _) = place(self, value, sx);
                 self.state.caret.insert(wid, textedit::index_at(&xs, self.input.mouse.0));
             } else {
                 self.state.active = None;
@@ -983,7 +1030,7 @@ impl<'a> Ui<'a> {
             let mut caret = self.state.caret.get(&wid).copied().unwrap_or(usize::MAX).min(value.chars().count());
             let mut anchor = self.state.anchor.get(&wid).copied();
             let rtl = textedit::base_rtl(value, self.state.rtl);
-            let (sent, copy) = textedit::edit(value, &mut caret, &mut anchor, self.input, false, rtl);
+            let (sent, copy) = textedit::edit_mode(value, &mut caret, &mut anchor, self.input, false, true, rtl, true);
             submitted = sent;
             if copy.is_some() {
                 self.state.clipboard_out = copy;
@@ -994,24 +1041,53 @@ impl<'a> Ui<'a> {
                 None => self.state.anchor.remove(&wid),
             };
         }
-        self.canvas.push_clip(inner);
         let focused = self.state.focus == Some(wid);
+        let (shown, xs, total_w) = if value.is_empty() {
+            (String::new(), vec![if self.state.rtl { inner.right() - 1.5 } else { inner.x }], 0.0)
+        } else {
+            place(self, value, sx)
+        };
+        if focused {
+            let caret = self.state.caret.get(&wid).copied().unwrap_or(0).min(xs.len().saturating_sub(1));
+            let cx = xs.get(caret).copied().unwrap_or(inner.x);
+            let max_sx = (total_w - inner.w + 4.0).max(0.0);
+            if total_w <= inner.w {
+                sx = 0.0;
+            } else {
+                if cx > inner.right() - 4.0 {
+                    sx += cx - (inner.right() - 4.0);
+                } else if cx < inner.x + 2.0 {
+                    sx -= (inner.x + 2.0) - cx;
+                }
+                sx = sx.clamp(0.0, max_sx);
+            }
+            self.state.text_scroll.insert(wid, (sx, 0.0));
+        } else {
+            sx = 0.0;
+            self.state.text_scroll.remove(&wid);
+        }
+        let draw_x = if self.state.rtl {
+            if total_w <= inner.w { inner.right() - total_w } else { inner.x - sx }
+        } else {
+            inner.x - sx
+        };
+        self.canvas.push_clip(inner);
         if focused && !value.is_empty() {
             let caret = self.state.caret.get(&wid).copied().unwrap_or(0);
             if let Some((a, b)) = textedit::selection(caret, self.state.anchor.get(&wid).copied()) {
-                let shown = self.based(value).into_owned();
                 let skip = shown.chars().count() - value.chars().count();
                 let byte = |i: usize| shown.char_indices().nth(i + skip).map_or(shown.len(), |(k, _)| k);
-                let w = self.text.width(&shown, size, Font::Regular, scale);
-                let start = if self.state.rtl { inner.right() - w } else { inner.x };
                 let pieces = self.text.span(&shown, byte(a)..byte(b), size, Font::Regular, scale).unwrap_or_default();
                 for (x0, x1) in pieces {
-                    self.canvas.fill_rect(Rect::new(start + x0, r.y + 6.0, x1 - x0, r.h - 12.0), t.series.with_alpha(0.25));
+                    self.canvas.fill_rect(Rect::new(draw_x + x0, r.y + 6.0, x1 - x0, r.h - 12.0), t.series.with_alpha(0.25));
                 }
             }
         }
         if value.is_empty() {
             self.label(inner, placeholder, size, Font::Regular, t.muted);
+        } else if focused {
+            let baseline = inner.y + inner.h / 2.0 + size * 0.36;
+            self.text.draw(self.canvas, &shown, draw_x, baseline, size, Font::Regular, t.ink);
         } else {
             self.label(inner, value, size, Font::Regular, t.ink);
         }
@@ -1020,10 +1096,10 @@ impl<'a> Ui<'a> {
             let x = if value.is_empty() {
                 if self.state.rtl { inner.right() - 1.5 } else { inner.x }
             } else {
-                let (_, xs) = place(self, value);
-                xs.get(caret).copied().unwrap_or(inner.x)
+                let (_, xs2, _) = place(self, value, sx);
+                xs2.get(caret).copied().unwrap_or(inner.x)
             };
-            self.canvas.fill_rect(Rect::new(x, r.y + 7.0, 1.5, r.h - 14.0), t.series);
+            self.canvas.fill_rect(Rect::new(x.clamp(inner.x, (inner.right() - 1.5).max(inner.x)), r.y + 7.0, 1.5, r.h - 14.0), t.series);
         }
         self.canvas.pop_clip();
         if focused {
@@ -1035,6 +1111,7 @@ impl<'a> Ui<'a> {
     /// A one-line field whose text shows as dots (passwords, API keys). Returns true on Enter.
     pub fn secret_field(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str) -> bool {
         crate::audit::record("secret field", placeholder);
+        use crate::textedit;
         self.focus_stop(wid, r, true);
         // The value is never exposed (only that something is typed).
         let mut node = Node::new(wid, Role::SecureTextField, placeholder, r);
@@ -1044,44 +1121,112 @@ impl<'a> Ui<'a> {
         let focused = self.state.focus == Some(wid);
         self.canvas.fill_round_rect(r, 6.0, t.surface);
         self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
-        if self.hover(r) {
+        let hover = self.hover(r);
+        if hover {
             self.set_cursor(Cursor::Text);
         }
+        let inner = r.pad(10.0, 0.0, 10.0, 0.0);
+        let (size, scale) = (13.0, self.canvas.scale);
+        let dot_w = self.text.width("•", size, Font::Regular, scale).max(4.0);
+        let mut sx = self.state.text_scroll.get(&wid).copied().unwrap_or((0.0, 0.0)).0;
+        let idx_at = |mx: f32, n: usize, scroll_x: f32| -> usize {
+            (((mx - (inner.x - scroll_x)) / dot_w).round().max(0.0) as usize).min(n)
+        };
         if self.input.pressed {
-            if self.hover(r) {
+            if hover {
+                let n = value.chars().count();
+                let at = idx_at(self.input.mouse.0, n, sx);
                 self.state.focus = Some(wid);
-                self.state.caret.insert(wid, value.chars().count());
+                if self.input.double {
+                    self.state.anchor.insert(wid, 0);
+                    self.state.caret.insert(wid, n);
+                } else {
+                    self.state.caret.insert(wid, at);
+                    self.state.anchor.insert(wid, at);
+                }
+                self.state.active = Some(wid);
             } else if focused {
                 self.state.focus = None;
+            }
+        } else if self.state.active == Some(wid) {
+            if self.input.down {
+                let n = value.chars().count();
+                self.state.caret.insert(wid, idx_at(self.input.mouse.0, n, sx));
+            } else {
+                self.state.active = None;
             }
         }
         let mut submitted = false;
         if self.state.focus == Some(wid) {
-            let caret = self.state.caret.entry(wid).or_insert(value.chars().count());
-            submitted = edit(value, caret, self.input, false);
+            let mut caret = self.state.caret.get(&wid).copied().unwrap_or(usize::MAX).min(value.chars().count());
+            let mut anchor = self.state.anchor.get(&wid).copied();
+            let (sent, _) = textedit::edit_mode(value, &mut caret, &mut anchor, self.input, false, true, false, false);
+            submitted = sent;
+            self.state.caret.insert(wid, caret);
+            match anchor {
+                Some(a) => self.state.anchor.insert(wid, a),
+                None => self.state.anchor.remove(&wid),
+            };
             self.state.animating = true;
         }
-        let inner = r.pad(10.0, 0.0, 10.0, 0.0);
-        self.canvas.push_clip(inner);
+        let focused = self.state.focus == Some(wid);
         let n = value.chars().count();
-        let dots: String = "•".repeat(n.min(64));
-        if value.is_empty() {
-            self.label(inner, placeholder, 13.0, Font::Regular, t.muted);
+        let caret = self.state.caret.get(&wid).copied().unwrap_or(0).min(n);
+        let total_w = n as f32 * dot_w;
+        if focused {
+            let cx = inner.x - sx + caret as f32 * dot_w;
+            let max_sx = (total_w - inner.w + 4.0).max(0.0);
+            if total_w <= inner.w {
+                sx = 0.0;
+            } else {
+                if cx > inner.right() - 4.0 {
+                    sx += cx - (inner.right() - 4.0);
+                } else if cx < inner.x + 2.0 {
+                    sx -= (inner.x + 2.0) - cx;
+                }
+                sx = sx.clamp(0.0, max_sx);
+            }
+            self.state.text_scroll.insert(wid, (sx, 0.0));
         } else {
-            self.label(inner, &dots, 13.0, Font::Regular, t.ink);
+            sx = 0.0;
+            self.state.text_scroll.remove(&wid);
         }
-        if self.state.focus == Some(wid) && blink(self.input.time) {
-            let caret = self.state.caret.get(&wid).copied().unwrap_or(0).min(64);
-            let x = inner.x + self.text_width(&"•".repeat(caret), 13.0, Font::Regular);
+        self.canvas.push_clip(inner);
+        if focused && n > 0 {
+            if let Some((a, b)) = textedit::selection(caret, self.state.anchor.get(&wid).copied()) {
+                let x0 = inner.x - sx + a as f32 * dot_w;
+                let x1 = inner.x - sx + b as f32 * dot_w;
+                self.canvas.fill_rect(Rect::new(x0, r.y + 6.0, (x1 - x0).max(0.0), r.h - 12.0), t.series.with_alpha(0.25));
+            }
+        }
+        if value.is_empty() {
+            self.label(inner, placeholder, size, Font::Regular, t.muted);
+        } else {
+            let dots: String = "•".repeat(n.min(512));
+            let baseline = inner.y + inner.h / 2.0 + size * 0.36;
+            self.text.draw(self.canvas, &dots, inner.x - sx, baseline, size, Font::Regular, t.ink);
+        }
+        if focused && blink(self.input.time) {
+            let x = (inner.x - sx + caret as f32 * dot_w).clamp(inner.x, (inner.right() - 1.5).max(inner.x));
             self.canvas.fill_rect(Rect::new(x, r.y + 7.0, 1.5, r.h - 14.0), t.series);
         }
         self.canvas.pop_clip();
         submitted
     }
 
-    /// A multi-line text area. Returns true on Command-Enter.
+    /// A multi-line text editor: Enter inserts a new line; Command-Enter returns true.
     pub fn text_area(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str) -> bool {
+        self.text_area_inner(wid, r, value, placeholder, false)
+    }
+
+    /// A multi-line chat composer: Enter returns true (sends); Shift-Enter inserts a new line.
+    pub fn chat_input(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str) -> bool {
+        self.text_area_inner(wid, r, value, placeholder, true)
+    }
+
+    fn text_area_inner(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str, enter_submits: bool) -> bool {
         crate::audit::record("text area", placeholder);
+        use crate::textedit;
         self.focus_stop(wid, r, true);
         let mut node = Node::new(wid, Role::TextArea, placeholder, r);
         node.value = Some(value.clone());
@@ -1090,24 +1235,98 @@ impl<'a> Ui<'a> {
         let focused = self.state.focus == Some(wid);
         self.canvas.fill_round_rect(r, 6.0, t.surface);
         self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
-        if self.hover(r) {
+        let hover = self.hover(r);
+        if hover {
             self.set_cursor(Cursor::Text);
         }
+        let inner = r.pad(10.0, 8.0, 10.0, 8.0);
+        let (size, lh, scale) = (13.0f32, 19.5f32, self.canvas.scale);
+        let mut sy = self.state.text_scroll.get(&wid).copied().unwrap_or((0.0, 0.0)).1;
+        // Map each wrapped visual line to its exact character range `(start, end)` in `value`.
+        let layout_lines = |ui: &mut Ui, val: &str| -> Vec<(String, usize, usize)> {
+            let mut out = Vec::new();
+            let mut base = 0usize;
+            for para in val.split('\n') {
+                let pc: Vec<char> = para.chars().collect();
+                let wrapped = if para.is_empty() { vec![String::new()] } else { ui.text.wrap(para, inner.w, size, Font::Regular, scale) };
+                let mut pos = 0usize;
+                for wline in wrapped {
+                    let lc: Vec<char> = wline.chars().collect();
+                    while pos < pc.len() && !lc.is_empty() && pc[pos..].iter().take(lc.len()).ne(lc.iter()) && pc[pos].is_whitespace() {
+                        pos += 1;
+                    }
+                    let start = base + pos;
+                    let end = base + (pos + lc.len()).min(pc.len());
+                    pos = (pos + lc.len()).min(pc.len());
+                    out.push((wline, start, end));
+                }
+                base += pc.len() + 1;
+            }
+            if out.is_empty() {
+                out.push((String::new(), 0, 0));
+            }
+            out
+        };
+        let click_index = |ui: &mut Ui, lines: &[(String, usize, usize)], scroll_y: f32, mx: f32, my: f32| -> usize {
+            let li = (((my - inner.y + scroll_y) / lh).floor().max(0.0) as usize).min(lines.len().saturating_sub(1));
+            let (line, start, end) = &lines[li];
+            if line.is_empty() {
+                return *start;
+            }
+            let shown = ui.based(line).into_owned();
+            let skip = shown.chars().count() - line.chars().count();
+            let w = ui.text.width(&shown, size, Font::Regular, scale);
+            let origin = if ui.state.rtl { inner.right() - w } else { inner.x };
+            let xs = textedit::caret_xs(ui.text, &shown, size, Font::Regular, scale, textedit::base_rtl(line, ui.state.rtl));
+            let local_xs: Vec<f32> = xs[skip.min(xs.len())..].iter().map(|x| x + origin).collect();
+            let col = textedit::index_at(&local_xs, mx);
+            (*start + col).min(*end)
+        };
+        if hover && self.input.scroll.1 != 0.0 && !self.state.scroll_consumed {
+            let lines_now = layout_lines(self, value);
+            let total_h = lines_now.len() as f32 * lh;
+            if total_h > inner.h {
+                sy = (sy - self.input.scroll.1).clamp(0.0, (total_h - inner.h).max(0.0));
+                self.state.scroll_consumed = true;
+            }
+        }
         if self.input.pressed {
-            if self.hover(r) {
+            if hover {
+                let lines_now = layout_lines(self, value);
+                let at = click_index(self, &lines_now, sy, self.input.mouse.0, self.input.mouse.1);
                 self.state.focus = Some(wid);
-                self.state.caret.insert(wid, value.chars().count());
+                if self.input.double {
+                    let (a, b) = textedit::word_bounds(value, at);
+                    self.state.anchor.insert(wid, a);
+                    self.state.caret.insert(wid, b);
+                } else {
+                    self.state.caret.insert(wid, at);
+                    self.state.anchor.insert(wid, at);
+                }
+                self.state.active = Some(wid);
             } else if focused {
                 self.state.focus = None;
             }
+        } else if self.state.active == Some(wid) {
+            if self.input.down {
+                let lines_now = layout_lines(self, value);
+                let at = click_index(self, &lines_now, sy, self.input.mouse.0, self.input.mouse.1);
+                self.state.caret.insert(wid, at);
+            } else {
+                self.state.active = None;
+            }
         }
         let mut submitted = false;
+        let mut edited = false;
         if self.state.focus == Some(wid) {
+            let before = value.clone();
             let mut caret = self.state.caret.get(&wid).copied().unwrap_or(value.chars().count());
+            let prev_caret = caret;
             let mut anchor = self.state.anchor.get(&wid).copied();
-            let rtl = crate::textedit::base_rtl(value, self.state.rtl);
-            let (sent, copy) = crate::textedit::edit(value, &mut caret, &mut anchor, self.input, true, rtl);
+            let rtl = textedit::base_rtl(value, self.state.rtl);
+            let (sent, copy) = textedit::edit_mode(value, &mut caret, &mut anchor, self.input, true, enter_submits, rtl, true);
             submitted = sent;
+            edited = *value != before || caret != prev_caret;
             if copy.is_some() {
                 self.state.clipboard_out = copy;
             }
@@ -1118,68 +1337,88 @@ impl<'a> Ui<'a> {
             };
             self.state.animating = true;
         }
-        let inner = r.pad(10.0, 8.0, 10.0, 8.0);
+        let focused = self.state.focus == Some(wid);
+        let lines = layout_lines(self, value);
+        let total_h = lines.len() as f32 * lh;
+        let max_sy = (total_h - inner.h).max(0.0);
+        let caret = self.state.caret.get(&wid).copied().unwrap_or(value.chars().count()).min(value.chars().count());
+        // Find which wrapped line holds `caret`.
+        let mut caret_line = lines.len().saturating_sub(1);
+        for (li, (_, start, end)) in lines.iter().enumerate() {
+            if caret >= *start && caret <= *end {
+                caret_line = li;
+                break;
+            }
+        }
+        if focused && edited {
+            let cy = caret_line as f32 * lh;
+            if cy + lh > sy + inner.h {
+                sy = (cy + lh - inner.h).max(0.0);
+            } else if cy < sy {
+                sy = cy;
+            }
+        }
+        sy = sy.clamp(0.0, max_sy);
+        self.state.text_scroll.insert(wid, (0.0, sy));
         self.canvas.push_clip(inner);
-        if self.state.focus == Some(wid) && !value.is_empty() {
-            let caret = self.state.caret.get(&wid).copied().unwrap_or(0);
-            if let Some((a, b)) = crate::textedit::selection(caret, self.state.anchor.get(&wid).copied()) {
-                self.area_selection(inner, value, a, b, t.series.with_alpha(0.25));
+        if focused && !value.is_empty() {
+            if let Some((a, b)) = textedit::selection(caret, self.state.anchor.get(&wid).copied()) {
+                for (li, (line, start, end)) in lines.iter().enumerate() {
+                    let y = inner.y + li as f32 * lh - sy;
+                    if y + lh < inner.y || y > inner.bottom() {
+                        continue;
+                    }
+                    let (s0, s1) = (a.max(*start), b.min(*end));
+                    if s0 < s1 {
+                        let shown = self.based(line).into_owned();
+                        let skip = shown.chars().count() - line.chars().count();
+                        let byte = |i: usize| shown.char_indices().nth(i + skip).map_or(shown.len(), |(k, _)| k);
+                        let w = self.text.width(&shown, size, Font::Regular, scale);
+                        let x = if self.state.rtl { inner.right() - w } else { inner.x };
+                        for (x0, x1) in self.text.span(&shown, byte(s0 - *start)..byte(s1 - *start), size, Font::Regular, scale).unwrap_or_default() {
+                            self.canvas.fill_rect(Rect::new(x + x0, y + 1.0, x1 - x0, 18.0), t.series.with_alpha(0.25));
+                        }
+                    } else if a < b && a <= *start && b > *end && line.is_empty() {
+                        let x = if self.state.rtl { inner.right() - 4.0 } else { inner.x };
+                        self.canvas.fill_rect(Rect::new(x, y + 1.0, 4.0, 18.0), t.series.with_alpha(0.25));
+                    }
+                }
             }
         }
         if value.is_empty() {
-            self.paragraph(inner, placeholder, 13.0, Font::Regular, t.muted);
+            self.paragraph(inner, placeholder, size, Font::Regular, t.muted);
         } else {
-            self.paragraph(inner, value, 13.0, Font::Regular, t.ink);
+            for (li, (line, _, _)) in lines.iter().enumerate() {
+                let y = inner.y + li as f32 * lh - sy;
+                if y + lh < inner.y || y > inner.bottom() {
+                    continue;
+                }
+                if !line.is_empty() {
+                    let shown = self.based(line).into_owned();
+                    let x = if self.state.rtl { inner.right() - self.text.width(&shown, size, Font::Regular, scale) } else { inner.x };
+                    self.text.draw(self.canvas, &shown, x, y + size * 1.1, size, Font::Regular, t.ink);
+                }
+            }
         }
-        if self.state.focus == Some(wid) && blink(self.input.time) {
-            // Caret at the end of the wrapped text.
-            let lines = self.text.wrap(value, inner.w, 13.0, Font::Regular, self.canvas.scale);
-            let last = lines.last().cloned().unwrap_or_default();
-            // The end of the last line: its left edge when that line reads right to left.
-            let shown = self.based(&last).into_owned();
-            let w = self.text_width(&shown, 13.0, Font::Regular);
-            let start = if self.state.rtl { inner.right() - w } else { inner.x };
-            let xs = crate::textedit::caret_xs(self.text, &shown, 13.0, Font::Regular, self.canvas.scale, crate::textedit::base_rtl(&last, self.state.rtl));
-            let x = start + xs.last().copied().unwrap_or(0.0);
-            let y = inner.y + (lines.len().max(1) - 1) as f32 * 19.5;
-            self.canvas.fill_rect(Rect::new(x + 1.0, y + 2.0, 1.5, 16.0), t.series);
+        if focused && blink(self.input.time) {
+            let (line, start, _) = &lines[caret_line];
+            let col = caret.saturating_sub(*start).min(line.chars().count());
+            let shown = self.based(line).into_owned();
+            let skip = shown.chars().count() - line.chars().count();
+            let w = self.text.width(&shown, size, Font::Regular, scale);
+            let origin = if self.state.rtl { inner.right() - w } else { inner.x };
+            let xs = textedit::caret_xs(self.text, &shown, size, Font::Regular, scale, textedit::base_rtl(line, self.state.rtl));
+            let x = origin + xs.get(col + skip).copied().unwrap_or(0.0);
+            let y = inner.y + caret_line as f32 * lh - sy;
+            self.canvas.fill_rect(Rect::new(x.clamp(inner.x, (inner.right() - 1.5).max(inner.x)), y + 2.0, 1.5, 16.0), t.series);
         }
         self.canvas.pop_clip();
-        submitted
-    }
-
-    /// The selection `a..b` (characters of `value`) behind a wrapped text area: each wrapped
-    /// line gets the part of the selection it holds, placed where its glyphs are (RTL-aware).
-    fn area_selection(&mut self, inner: Rect, value: &str, a: usize, b: usize, color: Color) {
-        let scale = self.canvas.scale;
-        let lines = self.text.wrap(value, inner.w, 13.0, Font::Regular, scale);
-        let chars: Vec<char> = value.chars().collect();
-        let mut pos = 0usize;
-        for (li, line) in lines.iter().enumerate() {
-            let lc: Vec<char> = line.chars().collect();
-            // Wrapping drops the spaces and newlines it breaks at: find where this line starts.
-            while pos < chars.len() && !lc.is_empty() && chars[pos..].iter().take(lc.len()).ne(lc.iter()) && chars[pos].is_whitespace() {
-                pos += 1;
-            }
-            let (start, end) = (pos, (pos + lc.len()).min(chars.len()));
-            pos = end;
-            let (s0, s1) = (a.max(start), b.min(end));
-            let y = inner.y + li as f32 * 19.5;
-            if s0 < s1 {
-                let shown = self.based(line).into_owned();
-                let skip = shown.chars().count() - lc.len();
-                let byte = |i: usize| shown.char_indices().nth(i + skip).map_or(shown.len(), |(k, _)| k);
-                let w = self.text.width(&shown, 13.0, Font::Regular, scale);
-                let x = if self.state.rtl { inner.right() - w } else { inner.x };
-                for (x0, x1) in self.text.span(&shown, byte(s0 - start)..byte(s1 - start), 13.0, Font::Regular, scale).unwrap_or_default() {
-                    self.canvas.fill_rect(Rect::new(x + x0, y + 1.0, x1 - x0, 18.0), color);
-                }
-            } else if a < b && a <= start && b > end && lc.is_empty() {
-                // An empty line inside the selection: a thin mark.
-                let x = if self.state.rtl { inner.right() - 4.0 } else { inner.x };
-                self.canvas.fill_rect(Rect::new(x, y + 1.0, 4.0, 18.0), color);
-            }
+        if total_h > inner.h {
+            let bar_h = (inner.h * inner.h / total_h).clamp(16.0, (inner.h - 4.0).max(4.0));
+            let by = inner.y + (inner.h - bar_h) * (sy / max_sy.max(1.0));
+            self.canvas.fill_round_rect(Rect::new(r.right() - 5.0, by, 3.0, bar_h), 1.5, t.ink.with_alpha(if hover { 0.25 } else { 0.12 }));
         }
+        submitted
     }
 
     // ---- scrolling ----------------------------------------------------------------------
@@ -1187,25 +1426,35 @@ impl<'a> Ui<'a> {
     /// A vertically scrolling area. `content` draws at the scrolled offset and returns its height.
     pub fn scroll<F: FnOnce(&mut Ui, Rect) -> f32>(&mut self, wid: u64, r: Rect, content: F) {
         let (mut sx, mut sy) = self.state.scroll.get(&wid).copied().unwrap_or((0.0, 0.0));
-        if self.hover(r) {
-            sy -= self.input.scroll.1;
-            sx -= self.input.scroll.0;
-        }
+        let want_bottom = sy >= f32::MAX / 8.0;
         let height_key = wid ^ 0xABCD;
         let last_height = self.state.floats.get(&height_key).copied().unwrap_or(0.0);
-        sy = sy.clamp(0.0, (last_height - r.h).max(0.0));
-        sx = sx.max(0.0);
+        if want_bottom {
+            sy = (last_height - r.h).max(0.0);
+        }
+        let prev_sy = sy;
         self.canvas.push_clip(r);
         let h = content(self, Rect::new(r.x, r.y - sy, r.w, r.h));
         self.canvas.pop_clip();
+        if self.hover(r) && !self.state.scroll_consumed && (self.input.scroll.1 != 0.0 || self.input.scroll.0 != 0.0) && h > r.h {
+            sy -= self.input.scroll.1;
+            sx -= self.input.scroll.0;
+            self.state.scroll_consumed = true;
+        }
         self.state.floats.insert(height_key, h);
-        sy = sy.clamp(0.0, (h - r.h).max(0.0));
+        let max_sy = (h - r.h).max(0.0);
+        sy = if want_bottom { max_sy } else { sy.clamp(0.0, max_sy) };
+        sx = sx.max(0.0);
+        if (sy - prev_sy).abs() > 0.5 {
+            self.state.animating = true;
+        }
         self.state.scroll.insert(wid, (sx, sy));
-        if h > r.h {
+        if h > r.h && r.h > 8.0 {
             let t = self.theme.clone();
-            let bar_h = (r.h * r.h / h).max(24.0);
-            let y = r.y + (r.h - bar_h) * (sy / (h - r.h));
-            let bar = Rect::new(r.right() - 6.0, y + 2.0, 4.0, bar_h - 4.0);
+            let bar_h = (r.h * r.h / h).clamp(16.0, (r.h - 4.0).max(4.0));
+            let y = r.y + (r.h - bar_h) * (sy / max_sy.max(1.0));
+            let bx = if self.state.rtl { r.x + 2.0 } else { r.right() - 6.0 };
+            let bar = Rect::new(bx, y + 2.0, 4.0, (bar_h - 4.0).max(4.0));
             self.canvas.fill_round_rect(bar, 2.0, t.ink.with_alpha(if self.hover(r) { 0.25 } else { 0.12 }));
         }
     }
@@ -1276,23 +1525,37 @@ impl<'a> Ui<'a> {
             }
         }
         self.state.tab_claimed = false;
+        self.state.scroll_consumed = false;
         if self.input.pressed {
             self.state.focus_visible = false;
         }
         if self.input.key(Key::Escape) && self.state.popup.is_none() && self.state.focus.is_some_and(|f| !fields.contains(&f)) {
             self.state.focus = None;
         }
-        // Keys in an open drop-down list: Up/Down move the mark, Enter/Space choose, Escape closes.
+        // Keys in an open drop-down list: Up/Down move the mark (scrolling into view), Enter/Space choose, Escape closes.
         if let Some(p) = self.state.popup.as_mut() {
             let n = p.options.len();
             if n > 0 {
+                let mut moved = false;
                 if self.input.key(Key::Down) {
-                    p.chosen = (p.chosen + 1).min(n - 1);
+                    p.chosen = if p.chosen >= n { 0 } else { (p.chosen + 1).min(n - 1) };
+                    moved = true;
                 }
                 if self.input.key(Key::Up) {
-                    p.chosen = p.chosen.saturating_sub(1);
+                    p.chosen = if p.chosen >= n { n - 1 } else { p.chosen.saturating_sub(1) };
+                    moved = true;
                 }
-                if !p.fresh && (self.input.key(Key::Enter) || self.input.text == " ") {
+                if moved {
+                    let row_top = p.chosen as f32 * 28.0;
+                    let row_bot = row_top + 28.0;
+                    let view_h = (p.rect.h - 8.0).max(28.0);
+                    if row_bot > p.offset + view_h {
+                        p.offset = (row_bot - view_h).max(0.0);
+                    } else if row_top < p.offset {
+                        p.offset = row_top;
+                    }
+                }
+                if !p.fresh && p.chosen < n && (self.input.key(Key::Enter) || self.input.text == " ") {
                     self.state.picked = Some((p.wid, p.chosen));
                     self.state.popup = None;
                     self.state.focus_visible = true;
@@ -1361,8 +1624,8 @@ impl<'a> Ui<'a> {
                 }
             } else if self.input.pressed || self.input.key(Key::Escape) || chosen_by_reader {
                 self.state.popup = None;
+                self.state.animating = true;
             }
-            self.state.animating = true;
         }
         // The finished accessibility tree, with focus as it stands after this frame's keys.
         let mut tree = std::mem::take(&mut self.state.a11y);
@@ -1383,10 +1646,19 @@ impl<'a> Ui<'a> {
             let avoid = avoid.filter(|a| a.contains(mx, my));
             let r = place_tip((mx, my), (w, h), avoid, area, self.state.rtl);
             let bg = if t.dark { Color::hex(0x2a2a28) } else { Color::hex(0x1f1f1d) };
-            self.canvas.fill_round_rect(Rect::new(r.x, r.y + 2.0, r.w, r.h), 7.0, Color::rgba(0, 0, 0, 0.12));
+            self.canvas.fill_round_rect(Rect::new(r.x, r.y + 2.0, r.w, r.h), 7.0, Color::rgba(0, 0, 0, 0.16));
             self.canvas.fill_round_rect(r, 7.0, bg);
+            if t.dark {
+                self.canvas.stroke_round_rect(r, 7.0, 1.0, t.border);
+            }
             for (i, l) in lines.iter().enumerate() {
-                self.text.draw(self.canvas, l, r.x + 10.0, r.y + 6.0 + i as f32 * 17.0 + 12.5, 12.0, Font::Regular, Color::hex(0xf4f4f0));
+                let shown = self.based(l).into_owned();
+                let x = if self.state.rtl {
+                    r.right() - 10.0 - self.text.width(&shown, 12.0, Font::Regular, self.canvas.scale)
+                } else {
+                    r.x + 10.0
+                };
+                self.text.draw(self.canvas, &shown, x, r.y + 6.0 + i as f32 * 17.0 + 12.5, 12.0, Font::Regular, Color::hex(0xf4f4f0));
             }
         }
     }
@@ -1433,71 +1705,6 @@ pub fn place_tip((mx, my): (f32, f32), (w, h): (f32, f32), avoid: Option<Rect>, 
 
 fn blink(time: f64) -> bool {
     (time * 1.6).fract() < 0.6
-}
-
-/// Apply typed text and editing keys to a string; returns true on submit.
-fn edit(value: &mut String, caret: &mut usize, input: &Input, multiline: bool) -> bool {
-    let mut chars: Vec<char> = value.chars().collect();
-    *caret = (*caret).min(chars.len());
-    let mut submit = false;
-    if let Some(p) = &input.paste {
-        for c in p.chars().filter(|c| multiline || *c != '\n') {
-            chars.insert(*caret, c);
-            *caret += 1;
-        }
-    }
-    if !input.command {
-        for c in input.text.chars() {
-            if !c.is_control() {
-                chars.insert(*caret, c);
-                *caret += 1;
-            }
-        }
-    } else if input.command_key('a') {
-        *caret = chars.len();
-    }
-    for k in &input.keys {
-        match k {
-            Key::Backspace if *caret > 0 => {
-                if input.option || input.command {
-                    // Delete a word.
-                    let mut i = *caret;
-                    while i > 0 && chars[i - 1] == ' ' {
-                        i -= 1;
-                    }
-                    while i > 0 && chars[i - 1] != ' ' {
-                        i -= 1;
-                    }
-                    chars.drain(i..*caret);
-                    *caret = i;
-                } else {
-                    chars.remove(*caret - 1);
-                    *caret -= 1;
-                }
-            }
-            Key::Delete if *caret < chars.len() => {
-                chars.remove(*caret);
-            }
-            Key::Left => *caret = caret.saturating_sub(1),
-            Key::Right => *caret = (*caret + 1).min(chars.len()),
-            Key::Home => *caret = 0,
-            Key::End => *caret = chars.len(),
-            Key::Enter => {
-                if multiline && !input.command && input.shift {
-                    chars.insert(*caret, '\n');
-                    *caret += 1;
-                } else if multiline && !input.command && !input.shift {
-                    // Enter sends in chat-like areas; Shift-Enter makes a new line.
-                    submit = true;
-                } else {
-                    submit = true;
-                }
-            }
-            _ => {}
-        }
-    }
-    *value = chars.into_iter().collect();
-    submit
 }
 
 #[cfg(test)]

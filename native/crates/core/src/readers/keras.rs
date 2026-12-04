@@ -34,10 +34,11 @@ fn load_h5(path: &Path, bytes: &[u8], format: &str) -> Result<(MemorySource, hdf
         let shape = obj.shape.clone().unwrap_or_default();
         let dtype = obj.dtype.as_ref().map_or("?".into(), hdf5::Dtype::name);
         let size = obj.dtype.as_ref().map_or(0, |d| d.size) as u64;
-        let numel: u64 = shape.iter().product();
+        let numel: u64 = shape.iter().try_fold(1u64, |acc, &d| acc.checked_mul(d)).unwrap_or(u64::MAX);
+        let nbytes = numel.saturating_mul(size);
         match file.dataset_values(&obj) {
-            Ok(v) => source.push(name, shape, &dtype, numel * size, v),
-            Err(e) => source.push_unreadable(name, shape, &dtype, numel * size, &e.0),
+            Ok(v) => source.push(name, shape, &dtype, nbytes, v),
+            Err(e) => source.push_unreadable(name, shape, &dtype, nbytes, &e.0),
         }
     }
     let attrs: Vec<(String, Json)> = root.attributes.iter().filter(|(k, _)| k != "model_config" && k != "training_config").map(|(k, v)| (k.clone(), value_json(v))).collect();

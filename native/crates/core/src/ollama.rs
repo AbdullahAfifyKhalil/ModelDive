@@ -17,24 +17,34 @@ pub struct OllamaModel {
 pub fn models_dir() -> PathBuf {
     match std::env::var_os("OLLAMA_MODELS") {
         Some(dir) => PathBuf::from(dir),
-        None => std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default().join(".ollama").join("models"),
+        None => std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(PathBuf::from).unwrap_or_default().join(".ollama").join("models"),
     }
 }
 
-fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
+fn walk(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
+    if depth > 8 {
+        return;
+    }
     let Ok(read) = std::fs::read_dir(dir) else { return };
-    let mut children: Vec<PathBuf> = read.filter_map(|e| e.ok().map(|e| e.path())).collect();
-    children.sort();
-    for child in children {
+    let mut children: Vec<(PathBuf, Option<std::fs::FileType>)> = read.filter_map(|e| e.ok().map(|e| (e.path(), e.file_type().ok()))).collect();
+    children.sort_by(|a, b| a.0.cmp(&b.0));
+    for (child, ft) in children {
         if child.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.')) {
             continue;
         }
-        if child.is_dir() {
-            walk(&child, out);
-        } else {
+        let Some(ft) = ft else { continue };
+        if ft.is_dir() {
+            walk(&child, depth + 1, out);
+        } else if ft.is_file() {
             out.push(child);
         }
     }
+}
+
+fn valid_digest(d: &str) -> bool {
+    let Some((algo, hex)) = d.split_once(':') else { return false };
+    !algo.is_empty() && algo.len() <= 16 && algo.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        && !hex.is_empty() && hex.len() <= 128 && hex.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
 /// Every model in the local Ollama library.
@@ -42,7 +52,7 @@ pub fn library() -> Vec<OllamaModel> {
     let root = models_dir();
     let manifests = root.join("manifests");
     let mut files = Vec::new();
-    walk(&manifests, &mut files);
+    walk(&manifests, 0, &mut files);
     let mut found = Vec::new();
     for manifest in files {
         let Some(data) = std::fs::read_to_string(&manifest).ok().and_then(|t| Json::parse(&t).ok()) else { continue };
@@ -53,7 +63,7 @@ pub fn library() -> Vec<OllamaModel> {
             .iter()
             .find(|l| l.get("mediaType").and_then(Json::as_str) == Some(MODEL_LAYER))
             .and_then(|l| l.get("digest").and_then(Json::as_str).map(str::to_string));
-        let Some(digest) = digest else { continue };
+        let Some(digest) = digest.filter(|d| valid_digest(d)) else { continue };
         let blob = root.join("blobs").join(digest.replace(':', "-"));
         let Ok(meta) = std::fs::metadata(&blob) else { continue };
         let Ok(relative) = manifest.strip_prefix(&manifests) else { continue };

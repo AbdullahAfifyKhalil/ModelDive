@@ -502,11 +502,17 @@ impl Genome {
             ui.tooltip(b, tip);
             x += 36.0;
         }
+        if self.demo {
+            let bw = ui.badge(x + 8.0, r.y + 5.0, &tr("Demo"), t.warning);
+            x += bw + 12.0;
+        }
         let info = format!("{}  ·  {} bp", self.locus(), (self.end - self.start).round());
         ui.label(Rect::new(x + 8.0, r.y + 6.0, (r.right() - x - 8.0).max(0.0), 18.0), &info, 12.5, Font::Mono, t.ink2);
         let mut y = r.y + 38.0;
         if let Some(n) = &self.note {
             ui.label(Rect::new(r.x, y, r.w, 16.0), n, 11.5, Font::Regular, if n.starts_with('⚠') { t.critical } else { t.muted });
+        } else if self.demo {
+            ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data."), 11.5, Font::Regular, t.muted);
         }
         y += 18.0;
         let gutter = 124.0;

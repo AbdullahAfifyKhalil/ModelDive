@@ -9419,3 +9419,20 @@ pLDDT	pLDDT
 pLDDT mean {} · ≥90 {}% · <50 {}%	pLDDT গড় {} · ≥90 {}% · <50 {}%
 pick cellular context & perturbation · Predict streams live CellGemma residual shifts	কোষীয় প্রেক্ষাপট ও বিঘ্ন বাছুন · পূর্বাভাস লাইভ CellGemma অবশিষ্ট পরিবর্তন স্ট্রিম করে
 vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}	PDB {} বনাম: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}
+Demo	ডেমো
+Home	হোম
+Load example	উদাহরণ লোড করুন
+Model tools ({})	মডেল টুলস ({})
+Needs model	মডেল প্রয়োজন
+No sequences yet	এখনও কোনো সিকোয়েন্স নেই
+Open Newick…	Newick খুলুন…
+Open a model to use	ব্যবহার করতে একটি মডেল খুলুন
+Open a model to use {}	{} ব্যবহার করতে একটি মডেল খুলুন
+Paste two DNA, RNA or protein sequences above and press Align, or press Load example.	উপরে দুটি DNA, RNA বা প্রোটিন সিকোয়েন্স পেস্ট করে Align চাপুন, অথবা উদাহরণ লোড করুন চাপুন।
+Sequence A	সিকোয়েন্স A
+Sequence B	সিকোয়েন্স B
+Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	বিল্ট-ইন ডেমো জিনোম (chr1) দেখানো হচ্ছে — নিজের ডেটা দেখতে Files ট্যাবে একটি FASTA, SAM/BAM/CRAM, VCF বা GFF/BED ফাইল খুলুন।
+This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	এই ভিউটি একটি খোলা মডেল পরিদর্শন বা পরিচালনা করে। লোকাল মডেল ফাইল খুলুন, Hugging Face বা Kaggle ব্রাউজ করুন, অথবা Model zoo-তে কম্পিউটার স্ক্যান করুন — ModelDive সরাসরি এই ভিউতেই খুলবে।
+Views that inspect or run a loaded model — click any to preview and open a model	লোড করা মডেল পরিদর্শন বা চালানোর ভিউ — প্রিভিউ দেখতে ও মডেল খুলতে যেকোনোটিতে ক্লিক করুন
+Welcome screen: open a model from disk, Hugging Face or Kaggle	স্বাগতম স্ক্রিন: ডিস্ক, Hugging Face বা Kaggle থেকে একটি মডেল খুলুন
+or drop a model on this window	অথবা এই উইন্ডোতে একটি মডেল ড্রপ করুন

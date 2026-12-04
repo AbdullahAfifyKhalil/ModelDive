@@ -795,6 +795,18 @@ impl View for LiveView {
         use crate::ModelKind::*;
         matches!(kind, TextGeneration | Unknown | Translation | VisionEncoder | ImageGeneration | SpeechToText | TextToSpeech | Policy | Forecaster | Gnn | Generative | Recommender)
     }
+    fn accepts_drop(&self, path: &str) -> bool {
+        if !self.audio.active {
+            return false;
+        }
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("wav" | "mp3" | "m4a" | "aiff" | "flac" | "ogg" | "aac"))
+    }
+    fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
+        if self.audio.active {
+            self.audio.path = path.to_string();
+        }
+    }
     fn snapshot_hold(&self) -> bool {
         self.sd.snapshot_hold()
     }
@@ -1015,19 +1027,27 @@ impl View for LiveView {
         }
         self.sync_clock(ctx);
 
-        // Prompt bar.
+        // Prompt bar (wraps settings onto a second compact row when narrow so Go / prompt / Explain never collide).
         let t = ui.theme.clone();
-        let (bar, rest) = r.take_top(40.0);
-        let bar = crate::components::header::ask_chip(ui, bar);
         let go_w = ui.button_width(&tr("Go")).max(ui.button_width(&tr("Stop"))).max(96.0);
-        let (go, field) = bar.take_right(go_w);
-        // The settings cluster is sized by its words, so translations fit.
         let temp = trf("temp {}", &[&format!("{:.2}", self.temperature)]);
         let temp_w = ui.text_width(&temp, 12.0, Font::Mono) + 12.0;
         let guesses = tr("guesses");
         let guesses_w = ui.text_width(&guesses, 12.0, Font::Regular) + 10.0;
         let choices_w = GUESSES.iter().map(|g| ui.text_width(&tr(g), 12.5, Font::Medium) + 22.0).sum::<f32>() + 4.0;
-        let (settings, field) = field.take_right(4.0 + temp_w + 80.0 + 16.0 + guesses_w + choices_w + 6.0);
+        let settings_w = 4.0 + temp_w + 80.0 + 16.0 + guesses_w + choices_w + 6.0;
+        let (bar1, rest) = r.take_top(40.0);
+        let bar1 = crate::components::header::ask_chip(ui, bar1);
+        let two_rows = bar1.w - go_w - settings_w < 160.0;
+        let (go, field, settings, rest) = if two_rows {
+            let (go, field) = bar1.take_right(go_w);
+            let (bar2, rest) = rest.take_top(36.0);
+            (go, field, bar2, rest)
+        } else {
+            let (go, field) = bar1.take_right(go_w);
+            let (settings, field) = field.take_right(settings_w);
+            (go, field, settings, rest)
+        };
         self.sync.pull(&ctx.ws, &mut self.prompt);
         modeldive_ui::audit::bind("run");
         let entered = ui.text_field(id("live-prompt"), field.pad(0.0, 3.0, 10.0, 3.0), &mut self.prompt, &tr("Ask the model something and watch"));
@@ -1042,16 +1062,19 @@ impl View for LiveView {
             self.autorun = false;
             self.start(engine.clone(), galaxy.clone());
         }
-        let mut sx = settings.x + 4.0;
+        let mut sx = settings.x + if two_rows { 0.0 } else { 4.0 };
         ui.label(Rect::new(sx, settings.y, temp_w, settings.h), &temp, 12.0, Font::Mono, t.ink2);
         sx += temp_w;
         modeldive_ui::audit::bind("options");
-        ui.slider(id("live-temp"), Rect::new(sx, settings.y + 10.0, 80.0, 20.0), &mut self.temperature, 0.0, 1.5);
-        sx += 96.0;
-        let hint_r = Rect::new(sx, settings.y, guesses_w + choices_w, settings.h);
+        let slider_w = if two_rows { 72.0f32.min((settings.right() - sx - guesses_w - choices_w - 16.0).max(48.0)) } else { 80.0 };
+        ui.slider(id("live-temp"), Rect::new(sx, settings.y + (settings.h - 20.0) / 2.0, slider_w, 20.0), &mut self.temperature, 0.0, 1.5);
+        sx += slider_w + 12.0;
+        let rem_w = (settings.right() - sx).max(0.0);
+        let cw = choices_w.min((rem_w - guesses_w).max(120.0));
+        let hint_r = Rect::new(sx, settings.y, guesses_w + cw, settings.h);
         ui.label(Rect::new(sx, settings.y, guesses_w, settings.h), &guesses, 12.0, Font::Regular, t.ink2);
         modeldive_ui::audit::bind("options");
-        if let Some(g) = super::segmented(ui, Rect::new(sx + guesses_w, settings.y + 6.0, choices_w, 28.0), &GUESSES, self.guesses) {
+        if let Some(g) = super::segmented(ui, Rect::new(sx + guesses_w, settings.y + (settings.h - 28.0) / 2.0, cw, 28.0), &GUESSES, self.guesses) {
             self.guesses = g;
         }
         ui.tooltip(hint_r, tr("What each layer would have said (the logit lens). 'every layer' fills the Layers view, at some cost in speed. Applies to the next run."));
@@ -1602,7 +1625,7 @@ impl LiveView {
 
 impl LiveView {
     fn keys(&mut self, ui: &mut Ui) {
-        if ui.state.focus == Some(id("live-prompt")) {
+        if ui.state.focus.is_some() || ui.input.command {
             return;
         }
         if ui.input.text == " " {
@@ -2379,16 +2402,27 @@ impl LiveView {
             ("DOUBT", doubt),
             ("DRAW", format!("{:.1} ms", self.draw_ms)),
         ];
+        let status = if self.stream.is_some() { mark("● thinking") } else if self.tokens.is_empty() { mark("ready") } else { mark("done") };
+        let status_s = tr(status);
+        let status_w = ui.text_width(&status_s, 10.5, Font::Mono) + 20.0;
+        let actions_w = if self.head().is_some() {
+            140.0 + crate::components::open_in_width(ui) + crate::components::ask::width(ui) + 18.0
+        } else {
+            status_w
+        };
+        let right_limit = r.right() - actions_w.max(status_w);
         let mut x = r.x + 12.0;
         for (k, v) in items {
             let kw = ui.text_width(k, 9.5, Font::Mono);
-            ui.label(Rect::new(x, r.y + 4.0, kw + 4.0, r.h - 4.0), k, 9.5, Font::Mono, c(MUTED));
             let vw = ui.text_width(&v, 10.5, Font::Mono);
+            if x + kw + vw + 14.0 > right_limit {
+                break;
+            }
+            ui.label(Rect::new(x, r.y + 4.0, kw + 4.0, r.h - 4.0), k, 9.5, Font::Mono, c(MUTED));
             ui.label(Rect::new(x + kw + 6.0, r.y + 4.0, vw + 4.0, r.h - 4.0), &v, 10.5, Font::Mono, c(INK));
             x += kw + vw + 22.0;
         }
-        let status = if self.stream.is_some() { mark("● thinking") } else if self.tokens.is_empty() { mark("ready") } else { mark("done") };
-        ui.label_right(Rect::new(r.x, r.y + 4.0, r.w - 12.0, r.h - 4.0), &tr(status), 10.5, Font::Mono, c(if self.stream.is_some() { ORANGE } else { MUTED }));
+        ui.label_right(Rect::new(r.x, r.y + 4.0, r.w - 12.0, r.h - 4.0), &status_s, 10.5, Font::Mono, c(if self.stream.is_some() { ORANGE } else { MUTED }));
         ui.canvas.fill_rect(Rect::new(r.x + 8.0, r.bottom(), r.w - 16.0, 1.0), white(0.06));
     }
 

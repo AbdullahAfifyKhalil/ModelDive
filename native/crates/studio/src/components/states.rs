@@ -52,10 +52,14 @@ pub fn need_engine(ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> Option<Arc<Engine>> {
 pub fn empty(ui: &mut Ui, r: Rect, title: &str, body: &str) {
     let t = ui.theme.clone();
     page_ask(ui, r);
-    let card = ui.at(r, 0.0, r.w.min(560.0), r.y, 110.0);
+    let card_w = r.w.min(580.0);
+    let text_w = (card_w - 44.0).max(120.0);
+    let body_h = ui.paragraph_height(text_w, body, 13.0, Font::Regular);
+    let card_h = (68.0 + body_h).max(100.0).min(r.h.max(100.0));
+    let card = ui.at(r, 0.0, card_w, r.y, card_h);
     ui.card(card);
-    ui.label(Rect::new(card.x + 20.0, card.y + 18.0, card.w - 40.0, 22.0), title, 15.0, Font::Bold, t.ink);
-    ui.paragraph(Rect::new(card.x + 20.0, card.y + 48.0, card.w - 40.0, 60.0), body, 13.0, Font::Regular, t.ink2);
+    ui.label(Rect::new(card.x + 22.0, card.y + 18.0, text_w, 22.0), title, 15.0, Font::Bold, t.ink);
+    ui.paragraph(Rect::new(card.x + 22.0, card.y + 46.0, text_w, body_h + 8.0), body, 13.0, Font::Regular, t.ink2);
 }
 
 /// A failure, in words.

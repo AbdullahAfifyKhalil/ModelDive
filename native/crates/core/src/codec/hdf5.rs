@@ -528,7 +528,8 @@ impl<'a> File<'a> {
                 let data = c.take(osize.min(len.max(osize)))?;
                 return Ok(String::from_utf8_lossy(&data[..len.min(data.len())]).into_owned());
             }
-            c.p = start.checked_add(osize.div_ceil(8) * 8).ok_or_else(|| err("bad heap object"))?;
+            let aligned = osize.div_ceil(8).checked_mul(8).ok_or_else(|| err("bad heap object"))?;
+            c.p = start.checked_add(aligned).ok_or_else(|| err("bad heap object"))?;
         }
         Err(err("global heap object not found"))
     }
@@ -678,7 +679,7 @@ impl<'a> File<'a> {
                     let mut rest = i as u64;
                     let mut v = vec![0u64; rank];
                     for k in (0..rank).rev() {
-                        v[k] = rest % grid[k].max(1) * cdims[k];
+                        v[k] = (rest % grid[k].max(1)).saturating_mul(cdims[k]);
                         rest /= grid[k].max(1);
                     }
                     v
@@ -687,7 +688,8 @@ impl<'a> File<'a> {
                     Index::Single(a, size, mask) => chunks.push((*a, if *filtered && *size > 0 { *size } else { chunk_bytes as u64 }, *mask, vec![0; rank])),
                     Index::Implicit(a) => {
                         for i in 0..nchunks {
-                            chunks.push((a.saturating_add((i * chunk_bytes) as u64), chunk_bytes as u64, 0, coords(i)));
+                            let off = (i as u64).saturating_mul(chunk_bytes as u64);
+                            chunks.push((a.saturating_add(off), chunk_bytes as u64, 0, coords(i)));
                         }
                     }
                     Index::FixedArray(a) => {

@@ -215,7 +215,7 @@ pub fn draw(ui: &mut Ui, wid: u64, r: Rect, cam: &mut Camera, st: &mut Stage, ve
     }
     ui.state.drag_start = ui.input.mouse;
     // Walking: keys move the eye.
-    if cam.walk && ui.state.focus.is_none() {
+    if cam.walk && ui.state.focus.is_none() && !ui.input.command {
         let (_, right, _, fwd) = cam.basis();
         let step = 0.03;
         let mut mv = [0f32; 3];

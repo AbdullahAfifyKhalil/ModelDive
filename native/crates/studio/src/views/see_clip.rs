@@ -276,11 +276,6 @@ impl SeeClip {
 
     pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.pump(ctx);
-        for d in ui.input.dropped.iter() {
-            if !d.starts_with("save:") {
-                self.path = d.clone();
-            }
-        }
         let Some(m) = ctx.model.as_mut() else { return };
         let runner = m.clip();
         let Some(model) = loading(ui, r, runner, &tr("Loading the image–text model")) else { return };

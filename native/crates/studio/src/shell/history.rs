@@ -107,23 +107,23 @@ impl Studio {
                 let what = format!("{} · {} · {}", tr_dyn(&rec.kind), rec.model, rec.title);
                 ui.label(ui.at(row, 28.0, row.w * 0.62 - 28.0, y + 5.0, 18.0), &what, 12.0, Font::Regular, t.ink);
                 let first = rec.metrics.first().map(|(k, v)| format!("{} {}", tr_dyn(k), crate::util::num(*v))).unwrap_or_default();
-                let pw = crate::components::ask::width(ui);
+                let ask_w = crate::components::ask::width(ui);
                 // Runs made of steps (pipelines, investigations, model surgery) open as a trace.
                 let trace = crate::agentlab::traceable(rec);
                 let tl = tr("Trace");
                 let tw = if trace { ui.text_width(&tl, 11.0, Font::Medium) + 16.0 } else { 0.0 };
                 if trace {
-                    let tr_r = ui.at(row, row.w - pw - tw - 6.0, tw, y + 4.0, 20.0);
+                    let tr_r = ui.at(row, row.w - ask_w - tw - 6.0, tw, y + 4.0, 20.0);
                     if ui.button(tr_r, &tl, ButtonKind::Ghost) {
                         trace_pick = Some(rec.id.clone());
                     }
                     ui.tooltip(tr_r, tr("Open this run as a trace in Agent lab"));
                 }
-                let pw = pw + if trace { tw + 6.0 } else { 0.0 };
-                ui.label_right(ui.at(row, row.w * 0.62, row.w * 0.38 - pw - 6.0, y + 5.0, 18.0), &format!("{first}  ·  {}", rec.when), 11.0, Font::Regular, t.muted);
+                let right_w = ask_w + if trace { tw + 6.0 } else { 0.0 };
+                ui.label_right(ui.at(row, row.w * 0.62, (row.w * 0.38 - right_w - 6.0).max(20.0), y + 5.0, 18.0), &format!("{first}  ·  {}", rec.when), 11.0, Font::Regular, t.muted);
                 let metrics: Vec<String> = rec.metrics.iter().map(|(k, v)| format!("{k}: {}", crate::util::num(*v))).collect();
                 let data = format!("result kind: {}\nmodel: {}\nwhat: {}\nwhen: {}\nmetrics: {}\ndetail: {}", rec.kind, rec.model, rec.title, rec.when, metrics.join(", "), rec.detail.to_compact().chars().take(3000).collect::<String>());
-                crate::components::ask::pill(ui, ui.at(row, row.w - pw, pw, y + 4.0, 20.0), &tr("What does this result tell me?"), &trf("result {}", &[&rec.title]), &data);
+                crate::components::ask::pill(ui, ui.at(row, row.w - ask_w, ask_w, y + 4.0, 20.0), &tr("What does this result tell me?"), &trf("result {}", &[&rec.title]), &data);
                 ui.canvas.fill_rect(Rect::new(row.x, row.bottom(), row.w, 1.0), t.grid);
             }
             records.len() as f32 * 30.0
@@ -153,7 +153,7 @@ impl Studio {
             }
             compare_rows(ui, cr.pad(0.0, 24.0, 0.0, 0.0), &a, &b);
         }
-        if ui.button(ui.at(inner, inner.w - 80.0, 80.0, inner.y - 2.0, 24.0), &tr("Close"), ButtonKind::Ghost) || (ui.input.pressed && !ui.hover(card) && !ui.hover(bar)) {
+        if ui.button(ui.at(inner, inner.w - 80.0, 80.0, inner.y - 2.0, 24.0), &tr("Close"), ButtonKind::Ghost) || ui.input.key(modeldive_ui::Key::Escape) || (ui.input.pressed && !ui.hover(card) && !ui.hover(bar)) {
             self.results.open = false;
         }
     }

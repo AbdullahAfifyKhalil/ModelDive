@@ -27,43 +27,46 @@ struct Table {
 
 impl<'a> Fb<'a> {
     fn u16(&self, p: usize) -> u16 {
-        self.data.get(p..p + 2).map(|b| u16::from_le_bytes([b[0], b[1]])).unwrap_or(0)
+        p.checked_add(2).and_then(|e| self.data.get(p..e)).map(|b| u16::from_le_bytes([b[0], b[1]])).unwrap_or(0)
     }
     fn u32(&self, p: usize) -> u32 {
-        self.data.get(p..p + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])).unwrap_or(0)
+        p.checked_add(4).and_then(|e| self.data.get(p..e)).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])).unwrap_or(0)
     }
     fn i32(&self, p: usize) -> i32 {
         self.u32(p) as i32
     }
     fn i64(&self, p: usize) -> i64 {
-        self.data.get(p..p + 8).map(|b| i64::from_le_bytes(b.try_into().unwrap())).unwrap_or(0)
+        p.checked_add(8).and_then(|e| self.data.get(p..e)).map(|b| i64::from_le_bytes(b.try_into().unwrap())).unwrap_or(0)
     }
     fn root(&self) -> Option<Table> {
         self.table_at(self.u32(0) as usize)
     }
     fn table_at(&self, pos: usize) -> Option<Table> {
-        if pos + 4 > self.data.len() {
+        if pos.checked_add(4).is_none_or(|e| e > self.data.len()) {
             return None;
         }
-        let vtable = (pos as i64 - self.i32(pos) as i64) as usize;
-        if vtable + 4 > self.data.len() {
+        let vtable = usize::try_from((pos as i64).checked_sub(self.i32(pos) as i64)?).ok()?;
+        if vtable.checked_add(4).is_none_or(|e| e > self.data.len()) {
             return None;
         }
         let vsize = self.u16(vtable) as usize;
+        if vtable.checked_add(vsize).is_none_or(|e| e > self.data.len()) {
+            return None;
+        }
         Some(Table { pos, vtable, vsize })
     }
     /// Byte position of field `i`'s value, if present.
     fn field(&self, t: Table, i: usize) -> Option<usize> {
-        let slot = 4 + i * 2;
-        if slot + 2 > t.vsize {
+        let slot = 4usize.checked_add(i.checked_mul(2)?)?;
+        if slot.checked_add(2).is_none_or(|e| e > t.vsize) {
             return None;
         }
-        let off = self.u16(t.vtable + slot) as usize;
-        (off != 0).then_some(t.pos + off)
+        let off = self.u16(t.vtable.checked_add(slot)?) as usize;
+        (off != 0).then(|| t.pos.checked_add(off)).flatten()
     }
     fn offset(&self, t: Table, i: usize) -> Option<usize> {
         let p = self.field(t, i)?;
-        Some(p + self.u32(p) as usize)
+        p.checked_add(self.u32(p) as usize)
     }
     fn sub_table(&self, t: Table, i: usize) -> Option<Table> {
         self.table_at(self.offset(t, i)?)
@@ -71,7 +74,9 @@ impl<'a> Fb<'a> {
     fn string(&self, t: Table, i: usize) -> String {
         let Some(p) = self.offset(t, i) else { return String::new() };
         let n = self.u32(p) as usize;
-        self.data.get(p + 4..p + 4 + n).map(|b| String::from_utf8_lossy(b).into_owned()).unwrap_or_default()
+        let Some(start) = p.checked_add(4) else { return String::new() };
+        let Some(end) = start.checked_add(n) else { return String::new() };
+        self.data.get(start..end).map(|b| String::from_utf8_lossy(b).into_owned()).unwrap_or_default()
     }
     fn byte(&self, t: Table, i: usize, default: u8) -> u8 {
         self.field(t, i).and_then(|p| self.data.get(p).copied()).unwrap_or(default)
@@ -88,10 +93,10 @@ impl<'a> Fb<'a> {
     /// A vector of tables.
     fn tables(&self, t: Table, i: usize) -> Vec<Table> {
         let Some(p) = self.offset(t, i) else { return Vec::new() };
-        let n = self.u32(p) as usize;
-        (0..n.min(1 << 20)).filter_map(|k| {
-            let q = p + 4 + k * 4;
-            self.table_at(q + self.u32(q) as usize)
+        let n = (self.u32(p) as usize).min(self.data.len().saturating_sub(p.saturating_add(4)) / 4).min(1 << 20);
+        (0..n).filter_map(|k| {
+            let q = p.checked_add(4)?.checked_add(k.checked_mul(4)?)?;
+            self.table_at(q.checked_add(self.u32(q) as usize)?)
         }).collect()
     }
     /// A vector of fixed-size structs: (start, count).
@@ -161,7 +166,7 @@ impl Field {
     }
 }
 
-fn read_field(fb: &Fb, t: Table) -> Field {
+fn read_field(fb: &Fb, t: Table, depth: usize) -> Field {
     let name = fb.string(t, 0);
     let nullable = fb.byte(t, 1, 1) != 0;
     let type_type = fb.byte(t, 2, 0);
@@ -196,7 +201,7 @@ fn read_field(fb: &Fb, t: Table) -> Field {
         let idx = fb.sub_table(d, 1).map(|x| Kind::Int { bits: fb.int(x, 0, 32) as u32, signed: fb.byte(x, 1, 1) != 0 }).unwrap_or(Kind::Int { bits: 32, signed: true });
         (id, idx)
     });
-    let children = fb.tables(t, 5).into_iter().map(|c| read_field(fb, c)).collect();
+    let children = if depth >= 32 { Vec::new() } else { fb.tables(t, 5).into_iter().map(|c| read_field(fb, c, depth + 1)).collect() };
     Field { name, nullable, kind, children, dictionary }
 }
 
@@ -221,7 +226,7 @@ impl Batch<'_> {
     fn buffer(&mut self) -> &[u8] {
         let (off, len) = self.buffers.get(self.buf_i).copied().unwrap_or((0, 0));
         self.buf_i += 1;
-        self.body.get(off..off + len).unwrap_or(&[])
+        off.checked_add(len).and_then(|e| self.body.get(off..e)).unwrap_or(&[])
     }
 }
 
@@ -244,8 +249,14 @@ fn offsets(buf: &[u8], large: bool, n: usize) -> Vec<usize> {
 }
 
 /// Decode one column (and its children) of a batch into `n` values.
-fn column(field: &Field, b: &mut Batch, dicts: &[(i64, Vec<Json>)]) -> Result<Vec<Json>> {
+fn column(field: &Field, b: &mut Batch, dicts: &[(i64, Vec<Json>)], depth: usize) -> Result<Vec<Json>> {
+    if depth > 32 {
+        bail!("Arrow schema is nested too deeply");
+    }
     let (n, _nulls) = b.node();
+    if n > 10_000_000 {
+        bail!("Arrow column length {n} is unreasonably large");
+    }
     if let Some((id, idx)) = &field.dictionary {
         let valid = validity(b.buffer(), n);
         let data = b.buffer();
@@ -361,7 +372,7 @@ fn column(field: &Field, b: &mut Batch, dicts: &[(i64, Vec<Json>)]) -> Result<Ve
             let valid = validity(b.buffer(), n);
             let offs = offsets(b.buffer(), large, n);
             let Some(child) = field.children.first() else { bail!("A list column has no child") };
-            let inner = column(child, b, dicts)?;
+            let inner = column(child, b, dicts, depth + 1)?;
             Ok((0..n)
                 .map(|i| {
                     if !valid[i] {
@@ -381,14 +392,14 @@ fn column(field: &Field, b: &mut Batch, dicts: &[(i64, Vec<Json>)]) -> Result<Ve
         Kind::FixedList(w) => {
             let valid = validity(b.buffer(), n);
             let Some(child) = field.children.first() else { bail!("A list column has no child") };
-            let inner = column(child, b, dicts)?;
+            let inner = column(child, b, dicts, depth + 1)?;
             Ok((0..n).map(|i| if valid[i] { Json::Array(inner.get(i * w..(i + 1) * w).unwrap_or(&[]).to_vec()) } else { Json::Null }).collect())
         }
         Kind::Struct => {
             let valid = validity(b.buffer(), n);
             let mut cols = Vec::new();
             for c in &field.children {
-                cols.push((c.name.clone(), column(c, b, dicts)?));
+                cols.push((c.name.clone(), column(c, b, dicts, depth + 1)?));
             }
             Ok((0..n)
                 .map(|i| if valid[i] { Json::Object(cols.iter().map(|(k, v)| (k.clone(), v.get(i).cloned().unwrap_or(Json::Null))).collect()) } else { Json::Null })
@@ -502,7 +513,7 @@ impl ArrowFile {
             match kind {
                 1 => {
                     if let Some(schema) = fb.sub_table(root, 2) {
-                        fields = fb.tables(schema, 1).into_iter().map(|t| read_field(&fb, t)).collect();
+                        fields = fb.tables(schema, 1).into_iter().map(|t| read_field(&fb, t, 0)).collect();
                         metadata = fb.tables(schema, 2).into_iter().map(|kv| (fb.string(kv, 0), fb.string(kv, 1))).collect();
                     }
                 }
@@ -529,7 +540,7 @@ impl ArrowFile {
             let plain = Field { dictionary: None, ..field.clone() };
             let (body, buffers) = read_body(&mut file, body_pos, body_len, &fb, rb)?;
             let mut batch = make_batch(&fb, rb, &body, buffers);
-            let values = column(&plain, &mut batch, &dictionaries)?;
+            let values = column(&plain, &mut batch, &dictionaries, 0)?;
             if fb.byte(d, 2, 0) != 0 {
                 if let Some(slot) = dictionaries.iter_mut().find(|(k, _)| *k == id) {
                     slot.1.extend(values);
@@ -569,7 +580,7 @@ impl ArrowFile {
         let n = batch.length;
         let mut cols = Vec::new();
         for f in &self.fields {
-            cols.push((f.name.clone(), column(f, &mut batch, &self.dictionaries)?));
+            cols.push((f.name.clone(), column(f, &mut batch, &self.dictionaries, 0)?));
         }
         Ok((0..n).map(|r| Json::Object(cols.iter().map(|(k, v)| (k.clone(), v.get(r).cloned().unwrap_or(Json::Null))).collect())).collect())
     }

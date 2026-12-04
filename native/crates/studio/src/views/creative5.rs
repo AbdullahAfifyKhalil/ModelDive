@@ -760,11 +760,14 @@ pub struct Watch {
     watcher: Option<Arc<Mutex<Watcher>>>,
     error: Option<String>,
     start_next: bool,
+    /// Cached (view_name, [(action_name, action_label)]) built once instead of allocating all 92 views every frame.
+    catalog_cache: Vec<(&'static str, Vec<(&'static str, &'static str)>)>,
+    choosing_path: bool,
 }
 
 impl Default for Watch {
     fn default() -> Self {
-        Watch { path: String::new(), view: "Model card".into(), action: "make".into(), args: "{}".into(), every: 2.0, watcher: None, error: None, start_next: false }
+        Watch { path: String::new(), view: "Model card".into(), action: "make".into(), args: "{}".into(), every: 2.0, watcher: None, error: None, start_next: false, catalog_cache: Vec::new(), choosing_path: false }
     }
 }
 
@@ -828,6 +831,9 @@ impl View for Watch {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         false
     }
@@ -883,6 +889,16 @@ impl View for Watch {
             _ => None,
         }
     }
+    fn wants_path(&self) -> bool {
+        self.choosing_path
+    }
+    fn cancel_path(&mut self) {
+        self.choosing_path = false;
+    }
+    fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
+        self.choosing_path = false;
+        self.path = path.to_string();
+    }
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         let body = super::header(ui, r, &tr("Watch mode"), &tr("Pick a file or folder and a screen's action. The action runs once now and again every time the file or folder changes: re-measure a checkpoint folder, re-run a benchmark on a new export, rebuild a model card."));
@@ -896,23 +912,32 @@ impl View for Watch {
         if on {
             ui.state.animating = true;
         }
+        if self.catalog_cache.is_empty() {
+            let mut v: Vec<(&'static str, Vec<(&'static str, &'static str)>)> = super::all()
+                .iter()
+                .filter(|v| !v.actions().is_empty() && v.name() != SELF_NAME)
+                .map(|v| (v.name(), v.actions().into_iter().map(|a| (a.name, a.label)).collect()))
+                .collect();
+            v.sort_by_key(|(n, _)| tr_dyn(n));
+            self.catalog_cache = v;
+        }
         let mut y = body.y;
         let fw = (body.w * 0.5).max(200.0);
-        crate::components::act::text_field(ui, "start", id("watch-path"), ui.at(body, 0.0, fw, y, 30.0), &mut self.path, &tr("File or folder to watch"));
-        let views: Vec<&'static str> = {
-            let mut v: Vec<&'static str> = super::all().iter().filter(|v| !v.actions().is_empty() && v.name() != SELF_NAME).map(|v| v.name()).collect();
-            v.sort_by_key(|n| tr_dyn(n));
-            v
-        };
-        let opts: Vec<String> = views.iter().map(|n| tr_dyn(n)).collect();
-        let chosen = views.iter().position(|n| *n == self.view).unwrap_or(0);
+        let cw = ui.button_width(&tr("Choose…")).max(84.0);
+        crate::components::act::text_field(ui, "start", id("watch-path"), ui.at(body, 0.0, (fw - cw - 8.0).max(100.0), y, 30.0), &mut self.path, &tr("File or folder to watch"));
+        if ui.button(ui.at(body, fw - cw, cw, y, 30.0), &tr("Choose…"), ButtonKind::Normal) {
+            self.choosing_path = true;
+            modeldive_ui::request_open(true);
+        }
+        let opts: Vec<String> = self.catalog_cache.iter().map(|(n, _)| tr_dyn(n)).collect();
+        let chosen = self.catalog_cache.iter().position(|(n, _)| *n == self.view).unwrap_or(0);
         let dw = (body.w - fw - 12.0).max(140.0);
         if let Some(i) = crate::components::act::dropdown(ui, "start", id("watch-view"), ui.at(body, fw + 12.0, dw, y, 30.0), &opts, chosen) {
-            self.view = views[i].to_string();
-            self.action = super::all().into_iter().find(|v| v.name() == self.view).and_then(|v| v.actions().first().map(|a| a.name.to_string())).unwrap_or_default();
+            self.view = self.catalog_cache[i].0.to_string();
+            self.action = self.catalog_cache[i].1.first().map(|a| a.0.to_string()).unwrap_or_default();
         }
         y += 40.0;
-        let acts: Vec<(String, String)> = super::all().into_iter().find(|v| v.name() == self.view).map(|v| v.actions().iter().map(|a| (a.name.to_string(), tr_dyn(a.label))).collect()).unwrap_or_default();
+        let acts: Vec<(String, String)> = self.catalog_cache.iter().find(|(n, _)| *n == self.view).map(|(_, a)| a.iter().map(|(k, l)| ((*k).to_string(), tr_dyn(l))).collect()).unwrap_or_default();
         let aopts: Vec<String> = acts.iter().map(|a| a.1.clone()).collect();
         let ai = acts.iter().position(|a| a.0 == self.action).unwrap_or(0);
         if !aopts.is_empty() {

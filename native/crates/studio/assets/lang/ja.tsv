@@ -9532,3 +9532,87 @@ Loading SAE	SAEを読み込み中
 Loading SAE…	SAEを読み込み中…
 Select a model file or folder…	モデルファイルまたはフォルダを選択…
 What it does	機能の概要
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	**ModelDive ワークスペース全体**、または個別のモデル・レポート・ノート・セッション・レシピをマシン間で移行できます。\n\n- **ポータブルバンドル**（`.modeldive.json`）は設定・ノート・セッション・レシピを 1 ファイルにまとめます。\n- **機密情報は一切出力されません：**API キーやキーチェーン資格情報がエクスポートファイルに書き込まれることは**決してありません**。\n> ヒント：`.modeldive.json` バンドルをウィンドウへ直接ドラッグ＆ドロップすることもできます。
+Annotations & Notes	注釈とノート
+Annotations & notes ({} items — merges without duplicates)	注釈とノート（{} 件 — 重複なしでマージ）
+Annotations & notes ({})	注釈とノート（{}）
+Annotations (Markdown)	注釈（Markdown）
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	外観、言語、レイアウト、サンプリング既定値、プロバイダ URL を適用します。キーチェーンの API キーはそのまま保持されます。
+Apply import	インポートを適用
+Architecture, tensor shapes, dtypes & stats	アーキテクチャ、テンソル形状、dtype、統計情報
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	.modeldive.json バンドル、設定、ノート、セッション、レシピ、モデル、データセット、バイオファイルを自動判別します。
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	ワークスペースバンドル、レポート、ノート、レシピ、モデル、データセットをバックアップ・共有します。
+Bioinformatics file	バイオインフォマティクスファイル
+Choose file to import…	インポートするファイルを選択…
+Choose what to import:	インポートする項目を選択：
+Dataset file	データセットファイル
+Export / convert model weights…	モデル重みをエクスポート / 変換…
+Export bundle…	バンドルをエクスポート…
+Export captured flights as MP4, GIF, or offline HTML	録画したフライトを MP4、GIF、またはオフライン HTML としてエクスポート
+Export {} notes as readable Markdown (.md)	{} 件のノートを可読 Markdown（.md）でエクスポート
+Exported HTML report to {}	HTML レポートを {} にエクスポートしました
+Exported bundle ({}) to {}	バンドル（{}）を {} にエクスポートしました
+Exported model summary to {}	モデル概要を {} にエクスポートしました
+Exported settings to {}	設定を {} にエクスポートしました
+Exported {} notes to {}	{} 件のノートを {} にエクスポートしました
+File not found: {}	ファイルが見つかりません：{}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	{} 件の注釈が見つかりました。既存の項目を重複させずに新しいノートを安全にマージします。
+Hugging Face & Kaggle	Hugging Face と Kaggle
+Import & Export	インポートとエクスポート
+Import / Export	インポート / エクスポート
+Import by type	種類別にインポート
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	ワークスペースバンドル、モデル、レポート、ノート、レシピのインポート／エクスポート（⇧⌘I / ⇧⌘E）
+Imported recipe "{}" into Convert.	レシピ「{}」を変換へインポートしました。
+Imported session "{}".	セッション「{}」をインポートしました。
+Imported settings (existing API keys preserved).	設定をインポートしました（既存の API キーは保持されます）。
+Imported {}	{} をインポートしました
+Imported {} new annotations.	{} 件の新しい注釈をインポートしました。
+Import…	インポート…
+Includes active workspace selection (prompt, layer, head, token).	現在のワークスペース選択（プロンプト、レイヤー、ヘッド、トークン）を含みます。
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	JSON ファイルが 32 MB のインポート上限を超えています。大規模データセットには JSONL または Parquet を使用してください。
+Look inside every model	すべてのモデルの中身を覗く
+Merge shared annotations, session, or Convert recipe (.json)	共有された注釈・セッション・変換レシピ（.json）をマージ
+Model checkpoint / folder	モデルチェックポイント / フォルダ
+Model summary (JSON)	モデル概要（JSON）
+ModelDive Settings	ModelDive 設定
+ModelDive Workspace Bundle	ModelDive ワークスペースバンドル
+No model is currently open.	現在開いているモデルはありません。
+Notes, session or recipe	ノート、セッション、またはレシピ
+Nothing new to import (everything was already present).	新しくインポートする項目はありません（すべて既に存在します）。
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	GGUF、Safetensors、ONNX、PyTorch、Core ML を開く…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	データセットで JSONL、CSV、TSV、Parquet、Arrow を開く
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	PDB、mmCIF、FASTA、BAM、CRAM、VCF、または .h5ad を開く
+Open a model first to export its HTML report	HTML レポートをエクスポートするには先にモデルを開いてください
+Open a model first to export its summary	概要をエクスポートするには先にモデルを開いてください
+Opening bioinformatics file…	バイオインフォマティクスファイルを開いています…
+Opening dataset…	データセットを開いています…
+Opening model…	モデルを開いています…
+Portable backup of your workspace — secrets and API keys are never included.	ワークスペースのポータブルバックアップ — 機密情報と API キーは含まれません。
+Press Esc to skip	Esc キーでスキップ
+Quantisation Recipe	量子化レシピ
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	量子化レシピ「{}」。インポートすると「変換 → 量子化」の保存済みレシピに追加されます。
+Quantisation recipes ({} recipes)	量子化レシピ（{} 件）
+Quantisation recipes ({})	量子化レシピ（{}）
+Quantise or export to GGUF, MLX, or Hugging Face	GGUF、MLX、または Hugging Face 向けに量子化・エクスポート
+Quick single-item exports	クイック単体エクスポート
+Recordings & HTML replays…	録画と HTML リプレイ…
+Replay intro	イントロを再生
+Replay launch intro	起動イントロを再生
+Restore settings, notes, sessions & recipes (.modeldive.json)	設定・ノート・セッション・レシピを復元（.modeldive.json）
+Sanitized settings.json without secrets	機密情報を除いた settings.json
+Saved Session	保存済みセッション
+Saved sessions ({} sessions)	保存済みセッション（{} 件）
+Saved sessions ({})	保存済みセッション（{}）
+Self-contained offline safety, provenance & card report	オフライン完結型の安全性・来歴・モデルカードレポート
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	セッション「{}」（ビュー：{}）。インポートするとセッションライブラリに保存し選択状態を復元します。
+Settings & preferences	設定と環境設定
+Settings & preferences (preserves existing API keys)	設定と環境設定（既存の API キーを保持）
+Settings (JSON)	設定（JSON）
+Smart Import	スマートインポート
+Stream remote models and datasets straight from the Hub	Hub からリモートモデルとデータセットを直接ストリーミング
+Trust & model report (HTML)	信頼とモデルレポート（HTML）
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	認識できない JSON 形式です。ModelDive バンドル、設定、ノート、セッション、またはレシピファイルを選択してください。
+Workspace Bundle (.modeldive.json)	ワークスペースバンドル（.modeldive.json）
+Workspace bundle	ワークスペースバンドル
+settings	設定
+{} recipes	{} 件のレシピ

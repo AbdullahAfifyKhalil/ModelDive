@@ -56,7 +56,7 @@ impl Studio {
         if super::ask::ask_button(ui, ask_r, look, &ask, &super::ask::ask_tip(look)) {
             self.toggle_assistant();
         }
-        // Subtle "Tour" pill beside Ask AI on roomy windows (also in Welcome, About & ⌘K).
+        // Subtle "Tour" pill and "Import / Export" pill beside Ask AI on roomy windows.
         let mut exclude = vec![brand, ask_r, open_btn];
         let rest = if r.w >= 760.0 {
             let tour_lbl = format!("▶ {}", lang::tr("Tour"));
@@ -76,19 +76,37 @@ impl Studio {
                 self.open_tour(0);
             }
             exclude.push(tour_r);
-            rest2
+
+            // Compact "Import / Export" pill (shows full label on wide windows, crisp ⇅ on narrower ones).
+            let port_lbl = if r.w >= 960.0 {
+                format!("⇅ {}", lang::tr("Import / Export"))
+            } else {
+                "⇅".to_string()
+            };
+            let port_w = (ui.text_width(&port_lbl, 12.5, Font::Medium) + if r.w >= 960.0 { 22.0 } else { 18.0 }).max(32.0);
+            let (pr_slot, rest3) = ui.trail(rest2, port_w + 8.0);
+            let port_r = Rect::new(if ui.state.rtl { pr_slot.x + 8.0 } else { pr_slot.x }, r.y + (r.h - 28.0) / 2.0, port_w, 28.0);
+            let phov = ui.hover(port_r);
+            if phov || self.port.open {
+                ui.canvas.fill_round_rect(port_r, 7.0, if self.port.open { t.series.with_alpha(0.18) } else { t.wash });
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+            }
+            ui.canvas.stroke_round_rect(port_r, 7.0, 1.0, if phov || self.port.open { t.series.with_alpha(0.45) } else { t.border });
+            ui.label_center(port_r, &port_lbl, 12.5, Font::Medium, if phov || self.port.open { t.series_strong } else { t.ink2 });
+            let ptip = lang::tr("Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)");
+            ui.tooltip(port_r, ptip.clone());
+            if ui.clicked(port_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, port_r, &ptip, self.port.open) {
+                self.port.show(super::port::Tab::Import);
+            }
+            exclude.push(port_r);
+            rest3
         } else {
             rest
         };
-        // Let the empty top bar act as a native macOS titlebar (drag to move / snap-to-Fill,
-        // double-click to Fill/Zoom/Minimize) when no modal overlay or popup covers the top bar.
-        if !(self.palette.open
-            || self.tour.open
-            || self.jobs_open
-            || self.results.open
-            || crate::components::client_tokens::sheet_bounds(&self.ctx).is_some()
-            || ui.state.popup.is_some())
-        {
+        // Always keep the empty top bar acting as a native macOS titlebar (drag to move / expand
+        // to full screen at the top edge, double-click to Fill) so WindowServer never drops the
+        // CGS drag region while centered modals are open.
+        if !ui.state.fullscreen {
             ui.set_titlebar(r, &exclude);
         }
         let mid = rest.pad(0.0, 0.0, 12.0, 0.0);

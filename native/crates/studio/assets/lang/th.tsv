@@ -9532,3 +9532,87 @@ Loading SAE	กำลังโหลด SAE
 Loading SAE…	กำลังโหลด SAE…
 Select a model file or folder…	เลือกไฟล์หรือโฟลเดอร์โมเดล…
 What it does	หน้าที่การทำงาน
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	ย้าย **พื้นที่ทำงาน ModelDive ทั้งหมด** ของคุณ หรือโมเดล รายงาน โน้ต เซสชัน และสูตรทีละรายการระหว่างเครื่อง\n\n- **บันเดิลพกพา** (`.modeldive.json`) รวมการตั้งค่า โน้ต เซสชัน และสูตรไว้ในไฟล์เดียว\n- **ไม่ส่งออกข้อมูลลับ:** คีย์ API และข้อมูล Keychain จะ **ไม่ถูกเขียน** ลงในไฟล์ส่งออกเด็ดขาด\n> เคล็ดลับ: คุณยังสามารถลากและวางไฟล์บันเดิล `.modeldive.json` ลงบนหน้าต่างได้โดยตรง
+Annotations & Notes	คำอธิบายประกอบและโน้ต
+Annotations & notes ({} items — merges without duplicates)	คำอธิบายประกอบและโน้ต ({} รายการ — ผสานโดยไม่ซ้ำ)
+Annotations & notes ({})	คำอธิบายประกอบและโน้ต ({})
+Annotations (Markdown)	คำอธิบายประกอบ (Markdown)
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	ปรับใช้รูปลักษณ์ ภาษา เค้าโครง ค่าเริ่มต้นการสุ่ม และ URL ผู้ให้บริการ คีย์ API ใน Keychain ของคุณจะไม่ถูกแตะต้อง
+Apply import	ใช้การนำเข้า
+Architecture, tensor shapes, dtypes & stats	สถาปัตยกรรม รูปร่างเทนเซอร์ ชนิดข้อมูล และสถิติ
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	ตรวจจับบันเดิล .modeldive.json การตั้งค่า โน้ต เซสชัน สูตร โมเดล ชุดข้อมูล และไฟล์ชีวสารสนเทศโดยอัตโนมัติ
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	สำรองข้อมูลหรือแชร์บันเดิลพื้นที่ทำงาน รายงาน โน้ต สูตร โมเดล และชุดข้อมูลของคุณ
+Bioinformatics file	ไฟล์ชีวสารสนเทศ
+Choose file to import…	เลือกไฟล์ที่จะนำเข้า…
+Choose what to import:	เลือกสิ่งที่ต้องการนำเข้า:
+Dataset file	ไฟล์ชุดข้อมูล
+Export / convert model weights…	ส่งออก / แปลงน้ำหนักโมเดล…
+Export bundle…	ส่งออกบันเดิล…
+Export captured flights as MP4, GIF, or offline HTML	ส่งออกการบันทึกการสำรวจเป็น MP4, GIF หรือ HTML ออฟไลน์
+Export {} notes as readable Markdown (.md)	ส่งออก {} โน้ตเป็น Markdown ที่อ่านง่าย (.md)
+Exported HTML report to {}	ส่งออกรายงาน HTML ไปยัง {} แล้ว
+Exported bundle ({}) to {}	ส่งออกบันเดิล ({}) ไปยัง {} แล้ว
+Exported model summary to {}	ส่งออกสรุปโมเดลไปยัง {} แล้ว
+Exported settings to {}	ส่งออกการตั้งค่าไปยัง {} แล้ว
+Exported {} notes to {}	ส่งออก {} โน้ตไปยัง {} แล้ว
+File not found: {}	ไม่พบไฟล์: {}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	พบคำอธิบายประกอบ {} รายการ การนำเข้าจะผสานโน้ตใหม่อย่างปลอดภัยโดยไม่ทำซ้ำรายการที่มีอยู่
+Hugging Face & Kaggle	Hugging Face และ Kaggle
+Import & Export	นำเข้าและส่งออก
+Import / Export	นำเข้า / ส่งออก
+Import by type	นำเข้าตามประเภท
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	นำเข้าหรือส่งออกบันเดิลพื้นที่ทำงาน โมเดล รายงาน โน้ต และสูตร (⇧⌘I / ⇧⌘E)
+Imported recipe "{}" into Convert.	นำเข้าสูตร "{}" ไปยังการแปลงแล้ว
+Imported session "{}".	นำเข้าเซสชัน "{}" แล้ว
+Imported settings (existing API keys preserved).	นำเข้าการตั้งค่าแล้ว (รักษาคีย์ API เดิมไว้)
+Imported {}	นำเข้า {} แล้ว
+Imported {} new annotations.	นำเข้าคำอธิบายประกอบใหม่ {} รายการแล้ว
+Import…	นำเข้า…
+Includes active workspace selection (prompt, layer, head, token).	รวมการเลือกพื้นที่ทำงานปัจจุบัน (พรอมต์ เลเยอร์ เฮด โทเคน)
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	ไฟล์ JSON เกินขีดจำกัดการนำเข้า 32 MB สำหรับชุดข้อมูลขนาดใหญ่โปรดใช้ JSONL หรือ Parquet
+Look inside every model	มองลึกเข้าไปในทุกโมเดล
+Merge shared annotations, session, or Convert recipe (.json)	ผสานคำอธิบายประกอบ เซสชัน หรือสูตรการแปลงที่แชร์ (.json)
+Model checkpoint / folder	จุดตรวจสอบ / โฟลเดอร์โมเดล
+Model summary (JSON)	สรุปโมเดล (JSON)
+ModelDive Settings	การตั้งค่า ModelDive
+ModelDive Workspace Bundle	บันเดิลพื้นที่ทำงาน ModelDive
+No model is currently open.	ขณะนี้ไม่มีโมเดลเปิดอยู่
+Notes, session or recipe	โน้ต เซสชัน หรือสูตร
+Nothing new to import (everything was already present).	ไม่มีรายการใหม่ที่จะนำเข้า (ทุกอย่างมีอยู่แล้ว)
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	เปิด GGUF, Safetensors, ONNX, PyTorch, Core ML…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	เปิด JSONL, CSV, TSV, Parquet หรือ Arrow ในชุดข้อมูล
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	เปิด PDB, mmCIF, FASTA, BAM, CRAM, VCF หรือ .h5ad
+Open a model first to export its HTML report	เปิดโมเดลก่อนเพื่อส่งออกรายงาน HTML
+Open a model first to export its summary	เปิดโมเดลก่อนเพื่อส่งออกสรุป
+Opening bioinformatics file…	กำลังเปิดไฟล์ชีวสารสนเทศ…
+Opening dataset…	กำลังเปิดชุดข้อมูล…
+Opening model…	กำลังเปิดโมเดล…
+Portable backup of your workspace — secrets and API keys are never included.	การสำรองพื้นที่ทำงานแบบพกพา — ไม่รวมข้อมูลลับและคีย์ API เด็ดขาด
+Press Esc to skip	กด Esc เพื่อข้าม
+Quantisation Recipe	สูตรควอนไทเซชัน
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	สูตรควอนไทเซชัน "{}" การนำเข้าจะเพิ่มลงในสูตรที่บันทึกไว้ใน แปลง → ควอนไทซ์
+Quantisation recipes ({} recipes)	สูตรควอนไทเซชัน ({} สูตร)
+Quantisation recipes ({})	สูตรควอนไทเซชัน ({})
+Quantise or export to GGUF, MLX, or Hugging Face	ควอนไทซ์หรือส่งออกเป็น GGUF, MLX หรือ Hugging Face
+Quick single-item exports	ส่งออกรายการเดียวอย่างรวดเร็ว
+Recordings & HTML replays…	การบันทึกและรีเพลย์ HTML…
+Replay intro	เล่นอินโทรซ้ำ
+Replay launch intro	เล่นอินโทรเปิดตัวซ้ำ
+Restore settings, notes, sessions & recipes (.modeldive.json)	กู้คืนการตั้งค่า โน้ต เซสชัน และสูตร (.modeldive.json)
+Sanitized settings.json without secrets	settings.json ที่คัดกรองแล้วโดยไม่มีข้อมูลลับ
+Saved Session	เซสชันที่บันทึกไว้
+Saved sessions ({} sessions)	เซสชันที่บันทึกไว้ ({} เซสชัน)
+Saved sessions ({})	เซสชันที่บันทึกไว้ ({})
+Self-contained offline safety, provenance & card report	รายงานความปลอดภัย ที่มา และโมเดลการ์ดแบบออฟไลน์ในตัว
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	เซสชัน "{}" (มุมมอง: {}) การนำเข้าจะบันทึกไปยังคลังเซสชันและกู้คืนการเลือก
+Settings & preferences	การตั้งค่าและค่ากำหนด
+Settings & preferences (preserves existing API keys)	การตั้งค่าและค่ากำหนด (รักษาคีย์ API เดิมไว้)
+Settings (JSON)	การตั้งค่า (JSON)
+Smart Import	นำเข้าอัจฉริยะ
+Stream remote models and datasets straight from the Hub	สตรีมโมเดลและชุดข้อมูลระยะไกลโดยตรงจาก Hub
+Trust & model report (HTML)	รายงานความน่าเชื่อถือและโมเดล (HTML)
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	ไม่รู้จักรูปแบบ JSON โปรดเลือกบันเดิล ModelDive การตั้งค่า โน้ต เซสชัน หรือไฟล์สูตร
+Workspace Bundle (.modeldive.json)	บันเดิลพื้นที่ทำงาน (.modeldive.json)
+Workspace bundle	บันเดิลพื้นที่ทำงาน
+settings	การตั้งค่า
+{} recipes	{} สูตร

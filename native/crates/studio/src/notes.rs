@@ -136,6 +136,36 @@ pub fn all() -> Vec<Note> {
     load_from(&path())
 }
 
+/// Merge imported notes non-destructively (skipping duplicates by `id` or identical content).
+/// Returns the number of newly added notes.
+pub fn import_notes(incoming: &[Note]) -> Result<usize, String> {
+    if incoming.is_empty() {
+        return Ok(0);
+    }
+    let mut added = 0usize;
+    change(|notes| {
+        for n in incoming {
+            if n.text.trim().is_empty() || n.target.trim().is_empty() {
+                continue;
+            }
+            let dup = notes.iter().any(|e| {
+                (!n.id.is_empty() && e.id == n.id)
+                    || (e.model == n.model && e.target == n.target && e.key == n.key && e.text == n.text)
+            });
+            if !dup {
+                let mut copy = n.clone();
+                if copy.id.is_empty() {
+                    copy.id = format!("imp-{}-{:x}", notes.len() + 1, modeldive_ui::id(&format!("{}:{}:{}", copy.model, copy.key, copy.text)) & 0xffff_ffff);
+                }
+                notes.push(copy);
+                added += 1;
+            }
+        }
+        Ok(String::new())
+    })?;
+    Ok(added)
+}
+
 /// Bumped on every change, so views showing notes re-read them.
 static REV: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 

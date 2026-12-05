@@ -9532,3 +9532,87 @@ Loading SAE	טוען SAE
 Loading SAE…	טוען SAE…
 Select a model file or folder…	בחר קובץ או תיקיית מודל…
 What it does	מה זה עושה
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	העבר את **כל סביבת העבודה של ModelDive** או מודלים, דוחות, הערות, סשנים ומתכונים בודדים בין מחשבים.\n\n- **חבילות ניידות** (`.modeldive.json`) מאגדות הגדרות, הערות, סשנים ומתכונים בקובץ אחד.\n- **אפס סודות מיוצאים:** מפתחות API ואישורי צרור המפתחות **לעולם לא** נכתבים לקובצי ייצוא.\n> טיפ: ניתן גם לגרור ולשחרר כל חבילת `.modeldive.json` ישירות על החלון.
+Annotations & Notes	ביאורים והערות
+Annotations & notes ({} items — merges without duplicates)	ביאורים והערות ({} פריטים — מיזוג ללא כפילויות)
+Annotations & notes ({})	ביאורים והערות ({})
+Annotations (Markdown)	ביאורים (Markdown)
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	מחיל מראה, שפה, פריסה, ברירות מחדל לדגימה וכתובות ספקים. מפתחות ה-API בצרור המפתחות נשארים ללא שינוי.
+Apply import	החל ייבוא
+Architecture, tensor shapes, dtypes & stats	ארכיטקטורה, צורות טנסורים, סוגי נתונים וסטטיסטיקה
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	מזהה אוטומטית חבילות .modeldive.json, הגדרות, הערות, סשנים, מתכונים, מודלים, מערכי נתונים וקובצי ביו.
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	גבה או שתף את חבילת סביבת העבודה, הדוחות, ההערות, המתכונים, המודלים ומערכי הנתונים שלך.
+Bioinformatics file	קובץ ביואינפורמטיקה
+Choose file to import…	בחר קובץ לייבוא…
+Choose what to import:	בחר מה לייבא:
+Dataset file	קובץ מערך נתונים
+Export / convert model weights…	ייצוא / המרת משקולות מודל…
+Export bundle…	ייצא חבילה…
+Export captured flights as MP4, GIF, or offline HTML	ייצא הקלטות כ-MP4, GIF או HTML לא מקוון
+Export {} notes as readable Markdown (.md)	ייצא {} הערות כ-Markdown קריא (.md)
+Exported HTML report to {}	דוח HTML יוצא אל {}
+Exported bundle ({}) to {}	חבילה ({}) יוצאה אל {}
+Exported model summary to {}	סיכום המודל יוצא אל {}
+Exported settings to {}	ההגדרות יוצאו אל {}
+Exported {} notes to {}	{} הערות יוצאו אל {}
+File not found: {}	הקובץ לא נמצא: {}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	נמצאו {} ביאורים. הייבוא ממזג הערות חדשות בבטחה ללא שכפול קיימות.
+Hugging Face & Kaggle	Hugging Face ו-Kaggle
+Import & Export	ייבוא וייצוא
+Import / Export	ייבוא / ייצוא
+Import by type	ייבוא לפי סוג
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	ייבא או ייצא חבילות סביבת עבודה, מודלים, דוחות, הערות ומתכונים (⇧⌘I / ⇧⌘E)
+Imported recipe "{}" into Convert.	המתכון "{}" יובא להמרה.
+Imported session "{}".	הסשן "{}" יובא.
+Imported settings (existing API keys preserved).	ההגדרות יובאו (מפתחות API קיימים נשמרו).
+Imported {}	יובאו {}
+Imported {} new annotations.	יובאו {} ביאורים חדשים.
+Import…	ייבוא…
+Includes active workspace selection (prompt, layer, head, token).	כולל את בחירת סביבת העבודה הפעילה (פרומפט, שכבה, ראש, טוקן).
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	קובץ ה-JSON חורג ממגבלת הייבוא של 32 MB. למערכי נתונים גדולים השתמש ב-JSONL או Parquet.
+Look inside every model	הבט אל תוך כל מודל
+Merge shared annotations, session, or Convert recipe (.json)	מזג ביאורים, סשן או מתכון המרה משותף (.json)
+Model checkpoint / folder	נקודת ביקורת / תיקיית מודל
+Model summary (JSON)	סיכום מודל (JSON)
+ModelDive Settings	הגדרות ModelDive
+ModelDive Workspace Bundle	חבילת סביבת עבודה של ModelDive
+No model is currently open.	אין מודל פתוח כרגע.
+Notes, session or recipe	הערות, סשן או מתכון
+Nothing new to import (everything was already present).	אין שום דבר חדש לייבוא (הכול כבר קיים).
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	פתח GGUF, Safetensors, ONNX, PyTorch, Core ML…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	פתח JSONL, CSV, TSV, Parquet או Arrow במערכי נתונים
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	פתח PDB, mmCIF, FASTA, BAM, CRAM, VCF או .h5ad
+Open a model first to export its HTML report	פתח תחילה מודל כדי לייצא את דוח ה-HTML שלו
+Open a model first to export its summary	פתח תחילה מודל כדי לייצא את הסיכום שלו
+Opening bioinformatics file…	פותח קובץ ביואינפורמטיקה…
+Opening dataset…	פותח מערך נתונים…
+Opening model…	פותח מודל…
+Portable backup of your workspace — secrets and API keys are never included.	גיבוי נייד של סביבת העבודה — סודות ומפתחות API לעולם אינם נכללים.
+Press Esc to skip	לחץ Esc לדילוג
+Quantisation Recipe	מתכון קוונטיזציה
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	מתכון קוונטיזציה "{}". הייבוא מוסיף אותו למתכונים השמורים בהמרה ← קוונטיזציה.
+Quantisation recipes ({} recipes)	מתכוני קוונטיזציה ({} מתכונים)
+Quantisation recipes ({})	מתכוני קוונטיזציה ({})
+Quantise or export to GGUF, MLX, or Hugging Face	בצע קוונטיזציה או ייצא ל-GGUF, MLX או Hugging Face
+Quick single-item exports	ייצוא מהיר של פריט בודד
+Recordings & HTML replays…	הקלטות ושידורי HTML חוזרים…
+Replay intro	נגן פתיח מחדש
+Replay launch intro	נגן פתיח השקה מחדש
+Restore settings, notes, sessions & recipes (.modeldive.json)	שחזר הגדרות, הערות, סשנים ומתכונים (.modeldive.json)
+Sanitized settings.json without secrets	קובץ settings.json נקי ללא סודות
+Saved Session	סשן שמור
+Saved sessions ({} sessions)	סשנים שמורים ({} סשנים)
+Saved sessions ({})	סשנים שמורים ({})
+Self-contained offline safety, provenance & card report	דוח לא מקוון עצמאי לבטיחות, מקור וכרטיס מודל
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	סשן "{}" (תצוגה: {}). הייבוא שומר אותו בספריית הסשנים ומשחזר את הבחירה.
+Settings & preferences	הגדרות והעדפות
+Settings & preferences (preserves existing API keys)	הגדרות והעדפות (שומר מפתחות API קיימים)
+Settings (JSON)	הגדרות (JSON)
+Smart Import	ייבוא חכם
+Stream remote models and datasets straight from the Hub	הזרם מודלים ומערכי נתונים מרוחקים ישירות מה-Hub
+Trust & model report (HTML)	דוח אמון ומודל (HTML)
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	פורמט JSON לא מזוהה. בחר חבילת ModelDive, הגדרות, הערות, סשן או קובץ מתכון.
+Workspace Bundle (.modeldive.json)	חבילת סביבת עבודה (.modeldive.json)
+Workspace bundle	חבילת סביבת עבודה
+settings	הגדרות
+{} recipes	{} מתכונים

@@ -9532,3 +9532,87 @@ Loading SAE	Đang tải SAE
 Loading SAE…	Đang tải SAE…
 Select a model file or folder…	Chọn tệp hoặc thư mục mô hình…
 What it does	Chức năng
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	Chuyển **toàn bộ không gian làm việc ModelDive** hoặc từng mô hình, báo cáo, ghi chú, phiên và công thức giữa các máy.\n\n- **Gói di động** (`.modeldive.json`) đóng gói cài đặt, ghi chú, phiên & công thức trong một tệp.\n- **Không xuất bí mật:** khóa API và thông tin Keychain **không bao giờ** được ghi vào tệp xuất.\n> Mẹo: Bạn cũng có thể kéo thả bất kỳ gói `.modeldive.json` nào trực tiếp vào cửa sổ.
+Annotations & Notes	Chú thích & Ghi chú
+Annotations & notes ({} items — merges without duplicates)	Chú thích & ghi chú ({} mục — hợp nhất không trùng lặp)
+Annotations & notes ({})	Chú thích & ghi chú ({})
+Annotations (Markdown)	Chú thích (Markdown)
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	Áp dụng giao diện, ngôn ngữ, bố cục, mặc định lấy mẫu và URL nhà cung cấp. Khóa API Keychain của bạn vẫn được giữ nguyên.
+Apply import	Áp dụng nhập
+Architecture, tensor shapes, dtypes & stats	Kiến trúc, hình dạng tensor, kiểu dữ liệu & thống kê
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	Tự động nhận diện gói .modeldive.json, cài đặt, ghi chú, phiên, công thức, mô hình, bộ dữ liệu và tệp sinh tin học.
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	Sao lưu hoặc chia sẻ gói không gian làm việc, báo cáo, ghi chú, công thức, mô hình và bộ dữ liệu của bạn.
+Bioinformatics file	Tệp sinh tin học
+Choose file to import…	Chọn tệp để nhập…
+Choose what to import:	Chọn nội dung muốn nhập:
+Dataset file	Tệp bộ dữ liệu
+Export / convert model weights…	Xuất / chuyển đổi trọng số mô hình…
+Export bundle…	Xuất gói…
+Export captured flights as MP4, GIF, or offline HTML	Xuất các lượt khám phá đã ghi dưới dạng MP4, GIF hoặc HTML ngoại tuyến
+Export {} notes as readable Markdown (.md)	Xuất {} ghi chú dưới dạng Markdown dễ đọc (.md)
+Exported HTML report to {}	Đã xuất báo cáo HTML tới {}
+Exported bundle ({}) to {}	Đã xuất gói ({}) tới {}
+Exported model summary to {}	Đã xuất tóm tắt mô hình tới {}
+Exported settings to {}	Đã xuất cài đặt tới {}
+Exported {} notes to {}	Đã xuất {} ghi chú tới {}
+File not found: {}	Không tìm thấy tệp: {}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	Tìm thấy {} chú thích. Việc nhập sẽ hợp nhất an toàn các ghi chú mới mà không trùng lặp mục đã có.
+Hugging Face & Kaggle	Hugging Face & Kaggle
+Import & Export	Nhập & Xuất
+Import / Export	Nhập / Xuất
+Import by type	Nhập theo loại
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	Nhập hoặc xuất gói không gian làm việc, mô hình, báo cáo, ghi chú & công thức (⇧⌘I / ⇧⌘E)
+Imported recipe "{}" into Convert.	Đã nhập công thức "{}" vào Chuyển đổi.
+Imported session "{}".	Đã nhập phiên "{}".
+Imported settings (existing API keys preserved).	Đã nhập cài đặt (giữ nguyên khóa API hiện có).
+Imported {}	Đã nhập {}
+Imported {} new annotations.	Đã nhập {} chú thích mới.
+Import…	Nhập…
+Includes active workspace selection (prompt, layer, head, token).	Bao gồm lựa chọn không gian làm việc hiện tại (prompt, lớp, đầu chú ý, token).
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	Tệp JSON vượt quá giới hạn nhập 32 MB. Với bộ dữ liệu lớn, hãy dùng JSONL hoặc Parquet.
+Look inside every model	Khám phá bên trong mọi mô hình
+Merge shared annotations, session, or Convert recipe (.json)	Hợp nhất chú thích, phiên hoặc công thức Chuyển đổi được chia sẻ (.json)
+Model checkpoint / folder	Checkpoint / thư mục mô hình
+Model summary (JSON)	Tóm tắt mô hình (JSON)
+ModelDive Settings	Cài đặt ModelDive
+ModelDive Workspace Bundle	Gói Không gian làm việc ModelDive
+No model is currently open.	Hiện không có mô hình nào đang mở.
+Notes, session or recipe	Ghi chú, phiên hoặc công thức
+Nothing new to import (everything was already present).	Không có gì mới để nhập (mọi thứ đều đã có sẵn).
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	Mở GGUF, Safetensors, ONNX, PyTorch, Core ML…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	Mở JSONL, CSV, TSV, Parquet hoặc Arrow trong Bộ dữ liệu
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	Mở PDB, mmCIF, FASTA, BAM, CRAM, VCF hoặc .h5ad
+Open a model first to export its HTML report	Hãy mở một mô hình trước để xuất báo cáo HTML
+Open a model first to export its summary	Hãy mở một mô hình trước để xuất tóm tắt
+Opening bioinformatics file…	Đang mở tệp sinh tin học…
+Opening dataset…	Đang mở bộ dữ liệu…
+Opening model…	Đang mở mô hình…
+Portable backup of your workspace — secrets and API keys are never included.	Bản sao lưu di động cho không gian làm việc — bí mật và khóa API không bao giờ được đưa vào.
+Press Esc to skip	Nhấn Esc để bỏ qua
+Quantisation Recipe	Công thức lượng tử hóa
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	Công thức lượng tử hóa "{}". Việc nhập sẽ thêm vào công thức đã lưu trong Chuyển đổi → Lượng tử hóa.
+Quantisation recipes ({} recipes)	Công thức lượng tử hóa ({} công thức)
+Quantisation recipes ({})	Công thức lượng tử hóa ({})
+Quantise or export to GGUF, MLX, or Hugging Face	Lượng tử hóa hoặc xuất sang GGUF, MLX hoặc Hugging Face
+Quick single-item exports	Xuất nhanh từng mục
+Recordings & HTML replays…	Bản ghi & phát lại HTML…
+Replay intro	Phát lại phần mở đầu
+Replay launch intro	Phát lại phần mở đầu khởi chạy
+Restore settings, notes, sessions & recipes (.modeldive.json)	Khôi phục cài đặt, ghi chú, phiên & công thức (.modeldive.json)
+Sanitized settings.json without secrets	settings.json đã lọc sạch không chứa bí mật
+Saved Session	Phiên đã lưu
+Saved sessions ({} sessions)	Phiên đã lưu ({} phiên)
+Saved sessions ({})	Phiên đã lưu ({})
+Self-contained offline safety, provenance & card report	Báo cáo an toàn, nguồn gốc & thẻ mô hình ngoại tuyến độc lập
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	Phiên "{}" (chế độ xem: {}). Việc nhập sẽ lưu vào thư viện phiên và khôi phục lựa chọn.
+Settings & preferences	Cài đặt & tùy chọn
+Settings & preferences (preserves existing API keys)	Cài đặt & tùy chọn (giữ nguyên khóa API hiện có)
+Settings (JSON)	Cài đặt (JSON)
+Smart Import	Nhập thông minh
+Stream remote models and datasets straight from the Hub	Truyền phát mô hình và bộ dữ liệu từ xa trực tiếp từ Hub
+Trust & model report (HTML)	Báo cáo tin cậy & mô hình (HTML)
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	Định dạng JSON không hợp lệ. Hãy chọn gói ModelDive, cài đặt, ghi chú, phiên hoặc tệp công thức.
+Workspace Bundle (.modeldive.json)	Gói Không gian làm việc (.modeldive.json)
+Workspace bundle	Gói không gian làm việc
+settings	cài đặt
+{} recipes	{} công thức

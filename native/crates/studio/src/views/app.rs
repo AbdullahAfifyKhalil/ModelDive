@@ -704,11 +704,40 @@ impl View for About {
             ui.paragraph(Rect::new(x, y, w, h + 10.0), text, 13.5, Font::Regular, t.ink2);
             y += h + 16.0;
             let tour_lbl = format!("▶ {}", tr("Take the app tour"));
-            let tour_w = ui.button_width(&tour_lbl).max(168.0);
-            if ui.button(Rect::new(x + (w - tour_w) / 2.0, y, tour_w, 32.0), &tour_lbl, ButtonKind::Primary) {
-                crate::shell::tour::request_open();
+            let intro_lbl = format!("✦ {}", tr("Replay intro"));
+            let port_lbl = format!("⇅ {}", tr("Import / Export"));
+            let tour_w = ui.button_width(&tour_lbl).max(148.0);
+            let intro_w = ui.button_width(&intro_lbl).max(118.0);
+            let port_w = ui.button_width(&port_lbl).max(132.0);
+            let gap = 10.0;
+            let row_w = tour_w + intro_w + port_w + gap * 2.0;
+            if row_w <= w {
+                let bx = x + (w - row_w) * 0.5;
+                if ui.button(Rect::new(bx, y, tour_w, 32.0), &tour_lbl, ButtonKind::Primary) {
+                    crate::shell::tour::request_open();
+                }
+                if ui.button(Rect::new(bx + tour_w + gap, y, intro_w, 32.0), &intro_lbl, ButtonKind::Normal) {
+                    crate::shell::intro::request_play();
+                }
+                if ui.button(Rect::new(bx + tour_w + intro_w + gap * 2.0, y, port_w, 32.0), &port_lbl, ButtonKind::Normal) {
+                    crate::shell::port::request_open(crate::shell::port::Tab::Export);
+                }
+                y += 46.0;
+            } else {
+                if ui.button(Rect::new(x + (w - tour_w) * 0.5, y, tour_w, 32.0), &tour_lbl, ButtonKind::Primary) {
+                    crate::shell::tour::request_open();
+                }
+                y += 40.0;
+                let sub_w = intro_w + port_w + gap;
+                let sx = x + (w - sub_w) * 0.5;
+                if ui.button(Rect::new(sx, y, intro_w, 32.0), &intro_lbl, ButtonKind::Normal) {
+                    crate::shell::intro::request_play();
+                }
+                if ui.button(Rect::new(sx + intro_w + gap, y, port_w, 32.0), &port_lbl, ButtonKind::Normal) {
+                    crate::shell::port::request_open(crate::shell::port::Tab::Export);
+                }
+                y += 46.0;
             }
-            y += 46.0;
             ui.divider_h(x + w * 0.2, x + w * 0.8, y);
             y += 26.0;
             ui.label_center(Rect::new(x, y, w, 18.0), &trf("Made by Afify Enterprises · {}", &[&2026]), 11.0, Font::Medium, t.muted);

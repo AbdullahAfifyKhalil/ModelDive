@@ -9532,3 +9532,87 @@ Loading SAE	تحميل SAE
 Loading SAE…	جارٍ تحميل SAE…
 Select a model file or folder…	حدد ملف أو مجلد نموذج…
 What it does	ما يفعله
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	انقل **مساحة عمل ModelDive بالكامل** أو النماذج الفردية والتقارير والملاحظات والجلسات والوصفات بين الأجهزة.\n\n- **الحزم المحمولة** (`.modeldive.json`) تجمع الإعدادات والملاحظات والجلسات والوصفات في ملف واحد.\n- **دون تصدير أي أسرار:** لا تُكتب مفاتيح API أو بيانات سلسلة المفاتيح **أبداً** في ملفات التصدير.\n> نصيحة: يمكنك أيضاً سحب أي حزمة `.modeldive.json` وإفلاتها مباشرةً على النافذة.
+Annotations & Notes	التعليقات والملاحظات
+Annotations & notes ({} items — merges without duplicates)	التعليقات والملاحظات ({} عنصر — تُدمج دون تكرار)
+Annotations & notes ({})	التعليقات والملاحظات ({})
+Annotations (Markdown)	التعليقات (Markdown)
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	يطبق المظهر واللغة والتخطيط وإعدادات أخذ العينات وعناوين المزوّدين. تبقى مفاتيح API في سلسلة المفاتيح دون مساس.
+Apply import	تطبيق الاستيراد
+Architecture, tensor shapes, dtypes & stats	البنية وأشكال الموترات وأنواع البيانات والإحصاءات
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	يكتشف تلقائياً حزم .modeldive.json والإعدادات والملاحظات والجلسات والوصفات والنماذج ومجموعات البيانات وملفات المعلوماتية الحيوية.
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	انسخ احتياطياً أو شارك حزمة مساحة العمل والتقارير والملاحظات والوصفات والنماذج ومجموعات البيانات.
+Bioinformatics file	ملف معلوماتية حيوية
+Choose file to import…	اختر ملفاً للاستيراد…
+Choose what to import:	اختر ما تريد استيراده:
+Dataset file	ملف مجموعة بيانات
+Export / convert model weights…	تصدير / تحويل أوزان النموذج…
+Export bundle…	تصدير الحزمة…
+Export captured flights as MP4, GIF, or offline HTML	تصدير الجولات المسجّلة بصيغة MP4 أو GIF أو HTML يعمل دون اتصال
+Export {} notes as readable Markdown (.md)	تصدير {} ملاحظة بصيغة Markdown قابلة للقراءة (.md)
+Exported HTML report to {}	تم تصدير تقرير HTML إلى {}
+Exported bundle ({}) to {}	تم تصدير الحزمة ({}) إلى {}
+Exported model summary to {}	تم تصدير ملخص النموذج إلى {}
+Exported settings to {}	تم تصدير الإعدادات إلى {}
+Exported {} notes to {}	تم تصدير {} ملاحظة إلى {}
+File not found: {}	الملف غير موجود: {}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	تم العثور على {} تعليق. يدمج الاستيراد الملاحظات الجديدة بأمان دون تكرار الموجودة.
+Hugging Face & Kaggle	Hugging Face و Kaggle
+Import & Export	الاستيراد والتصدير
+Import / Export	استيراد / تصدير
+Import by type	الاستيراد حسب النوع
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	استيراد أو تصدير حزم مساحة العمل والنماذج والتقارير والملاحظات والوصفات (⇧⌘I / ⇧⌘E)
+Imported recipe "{}" into Convert.	تم استيراد الوصفة "{}" إلى التحويل.
+Imported session "{}".	تم استيراد الجلسة "{}".
+Imported settings (existing API keys preserved).	تم استيراد الإعدادات (مع الحفاظ على مفاتيح API الحالية).
+Imported {}	تم استيراد {}
+Imported {} new annotations.	تم استيراد {} تعليق جديد.
+Import…	استيراد…
+Includes active workspace selection (prompt, layer, head, token).	يتضمن تحديد مساحة العمل النشطة (المطالبة، الطبقة، الرأس، الرمز).
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	يتجاوز ملف JSON حد الاستيراد البالغ 32 ميجابايت. لمجموعات البيانات الكبيرة استخدم JSONL أو Parquet.
+Look inside every model	انظر داخل كل نموذج
+Merge shared annotations, session, or Convert recipe (.json)	دمج تعليقات أو جلسة أو وصفة تحويل مشتركة (.json)
+Model checkpoint / folder	نقطة حفظ / مجلد نموذج
+Model summary (JSON)	ملخص النموذج (JSON)
+ModelDive Settings	إعدادات ModelDive
+ModelDive Workspace Bundle	حزمة مساحة عمل ModelDive
+No model is currently open.	لا يوجد نموذج مفتوح حالياً.
+Notes, session or recipe	ملاحظات أو جلسة أو وصفة
+Nothing new to import (everything was already present).	لا يوجد شيء جديد للاستيراد (كل شيء موجود بالفعل).
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	افتح GGUF أو Safetensors أو ONNX أو PyTorch أو Core ML…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	افتح JSONL أو CSV أو TSV أو Parquet أو Arrow في مجموعات البيانات
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	افتح PDB أو mmCIF أو FASTA أو BAM أو CRAM أو VCF أو ‎.h5ad
+Open a model first to export its HTML report	افتح نموذجاً أولاً لتصدير تقرير HTML الخاص به
+Open a model first to export its summary	افتح نموذجاً أولاً لتصدير ملخصه
+Opening bioinformatics file…	جارٍ فتح ملف المعلوماتية الحيوية…
+Opening dataset…	جارٍ فتح مجموعة البيانات…
+Opening model…	جارٍ فتح النموذج…
+Portable backup of your workspace — secrets and API keys are never included.	نسخة احتياطية محمولة لمساحة عملك — لا تُضمَّن الأسرار ومفاتيح API أبداً.
+Press Esc to skip	اضغط Esc للتخطي
+Quantisation Recipe	وصفة التكميم
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	وصفة التكميم "{}". يضيفها الاستيراد إلى الوصفات المحفوظة في التحويل ← التكميم.
+Quantisation recipes ({} recipes)	وصفات التكميم ({} وصفة)
+Quantisation recipes ({})	وصفات التكميم ({})
+Quantise or export to GGUF, MLX, or Hugging Face	تكميم أو تصدير إلى GGUF أو MLX أو Hugging Face
+Quick single-item exports	تصديرات سريعة لعنصر واحد
+Recordings & HTML replays…	التسجيلات وإعادات HTML…
+Replay intro	إعادة عرض المقدمة
+Replay launch intro	إعادة عرض مقدمة التشغيل
+Restore settings, notes, sessions & recipes (.modeldive.json)	استعادة الإعدادات والملاحظات والجلسات والوصفات (.modeldive.json)
+Sanitized settings.json without secrets	ملف settings.json منظّف دون أسرار
+Saved Session	جلسة محفوظة
+Saved sessions ({} sessions)	الجلسات المحفوظة ({} جلسة)
+Saved sessions ({})	الجلسات المحفوظة ({})
+Self-contained offline safety, provenance & card report	تقرير أمان ومصدر وبطاقة مستقل يعمل دون اتصال
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	الجلسة "{}" (العرض: {}). يحفظها الاستيراد في مكتبة جلساتك ويستعيد تحديدها.
+Settings & preferences	الإعدادات والتفضيلات
+Settings & preferences (preserves existing API keys)	الإعدادات والتفضيلات (يحافظ على مفاتيح API الحالية)
+Settings (JSON)	الإعدادات (JSON)
+Smart Import	الاستيراد الذكي
+Stream remote models and datasets straight from the Hub	بث النماذج ومجموعات البيانات البعيدة مباشرةً من المركز
+Trust & model report (HTML)	تقرير الثقة والنموذج (HTML)
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	صيغة JSON غير معروفة. اختر حزمة ModelDive أو ملف إعدادات أو ملاحظات أو جلسة أو وصفة.
+Workspace Bundle (.modeldive.json)	حزمة مساحة العمل (.modeldive.json)
+Workspace bundle	حزمة مساحة العمل
+settings	الإعدادات
+{} recipes	{} وصفة

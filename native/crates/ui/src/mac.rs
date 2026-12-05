@@ -398,6 +398,30 @@ thread_local! {
     /// IME composition state for `NSTextInputClient` (dead keys, CJK/Arabic/accent composition).
     static IME_MARKED: RefCell<String> = const { RefCell::new(String::new()) };
     static IME_HANDLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Tracks interactive titlebar drags for bulletproof macOS top-edge expand-to-Fill & pull-down restore.
+    static MOVE_STATE: RefCell<MoveState> = const { RefCell::new(MoveState::new()) };
+}
+
+struct MoveState {
+    dragging: bool,
+    start_frame: Option<NsRect>,
+    was_filled: bool,
+    restore_frame: Option<NsRect>,
+    hit_top_edge: bool,
+    suppress_until: Option<std::time::Instant>,
+}
+
+impl MoveState {
+    const fn new() -> Self {
+        Self {
+            dragging: false,
+            start_frame: None,
+            was_filled: false,
+            restore_frame: None,
+            hit_top_edge: false,
+            suppress_until: None,
+        }
+    }
 }
 
 static GESTURES_ALIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
@@ -998,6 +1022,44 @@ extern "C" fn menu_open(this: Id, _: Sel, _sender: Id) {
     send_cmd_char(this, 'o', false);
 }
 
+extern "C" fn menu_import(this: Id, _: Sel, _sender: Id) {
+    let _pool = Pool::new();
+    send_cmd_char(this, 'i', true);
+}
+
+extern "C" fn menu_export(this: Id, _: Sel, _sender: Id) {
+    let _pool = Pool::new();
+    send_cmd_char(this, 'e', true);
+}
+
+extern "C" fn menu_fill(this: Id, _: Sel, _sender: Id) {
+    let _pool = Pool::new();
+    let window = msg!(Id; this, "window");
+    if window.is_null() || (msg!(usize; window, "styleMask") & (1 << 14)) != 0 {
+        return;
+    }
+    let screen = msg!(Id; window, "screen");
+    if screen.is_null() {
+        return;
+    }
+    let vis = msg_rect!(screen, "visibleFrame");
+    let wf = msg_rect!(window, "frame");
+    let already_filled = wf.size.w >= vis.size.w - 40.0 && wf.size.h >= vis.size.h - 40.0;
+    let target = MOVE_STATE.with(|m| {
+        let Ok(mut m) = m.try_borrow_mut() else { return vis };
+        m.suppress_until = Some(std::time::Instant::now() + std::time::Duration::from_millis(450));
+        if already_filled {
+            if let Some(prev) = m.restore_frame.take() {
+                return prev;
+            }
+        } else {
+            m.restore_frame = Some(wf);
+        }
+        vis
+    });
+    msg!((); window, "setFrame:display:animate:", target => NsRect, true => bool, true => bool);
+}
+
 extern "C" fn menu_settings(this: Id, _: Sel, _sender: Id) {
     let _pool = Pool::new();
     send_cmd_char(this, ',', false);
@@ -1114,16 +1176,224 @@ extern "C" fn window_did_exit_full_screen(this: Id, _: Sel, _note: Id) {
     msg!((); this, "displayIfNeeded");
 }
 
+fn screen_above(screen: Id, mouse_x: f64) -> bool {
+    if screen.is_null() {
+        return false;
+    }
+    let sf = msg_rect!(screen, "frame");
+    let top = sf.origin.y + sf.size.h;
+    let screens = msg!(Id; class("NSScreen"), "screens");
+    if screens.is_null() {
+        return false;
+    }
+    let n = msg!(usize; screens, "count");
+    for i in 0..n {
+        let other = msg!(Id; screens, "objectAtIndex:", i => usize);
+        if other.is_null() || other == screen {
+            continue;
+        }
+        let of = msg_rect!(other, "frame");
+        if of.origin.y >= top - 4.0 && mouse_x >= of.origin.x && mouse_x <= of.origin.x + of.size.w {
+            return true;
+        }
+    }
+    false
+}
+
+fn schedule_top_edge_check(view: Id) {
+    if view.is_null() {
+        return;
+    }
+    msg!((); class("NSObject"), "cancelPreviousPerformRequestsWithTarget:selector:object:",
+        view => Id, sel("checkTopEdgeSnap:") => Sel, std::ptr::null_mut::<c_void>() => Id);
+    msg!((); view, "performSelector:withObject:afterDelay:",
+        sel("checkTopEdgeSnap:") => Sel, std::ptr::null_mut::<c_void>() => Id, 0.06f64 => f64);
+}
+
+extern "C" fn window_will_use_standard_frame(_this: Id, _: Sel, window: Id, default_frame: NsRect) -> NsRect {
+    let _pool = Pool::new();
+    if !window.is_null() {
+        let screen = msg!(Id; window, "screen");
+        if !screen.is_null() {
+            return msg_rect!(screen, "visibleFrame");
+        }
+    }
+    default_frame
+}
+
+extern "C" fn window_will_move(this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    let window = msg!(Id; this, "window");
+    if window.is_null() || (msg!(usize; window, "styleMask") & (1 << 14)) != 0 || msg!(bool; this, "inLiveResize") {
+        return;
+    }
+    let buttons = msg!(usize; class("NSEvent"), "pressedMouseButtons");
+    if buttons & 1 == 0 {
+        return;
+    }
+    let wf = msg_rect!(window, "frame");
+    let screen = msg!(Id; window, "screen");
+    let vis = if screen.is_null() { NsRect::default() } else { msg_rect!(screen, "visibleFrame") };
+    let filled = vis.size.w > 1.0 && wf.size.w >= vis.size.w - 40.0 && wf.size.h >= vis.size.h - 40.0;
+    MOVE_STATE.with(|m| {
+        if let Ok(mut m) = m.try_borrow_mut() {
+            if m.suppress_until.is_some_and(|t| std::time::Instant::now() < t) {
+                return;
+            }
+            m.dragging = true;
+            m.start_frame = Some(wf);
+            m.was_filled = filled;
+            m.hit_top_edge = false;
+        }
+    });
+}
+
 extern "C" fn window_did_move(this: Id, _: Sel, _note: Id) {
     let _pool = Pool::new();
     if AX_ACTIVE.with(|a| a.get()) {
         let (nodes, focus) = ax_tree(this);
         ax_sync(this, &nodes, focus);
     }
+    let window = msg!(Id; this, "window");
+    if window.is_null() || (msg!(usize; window, "styleMask") & (1 << 14)) != 0 || msg!(bool; this, "inLiveResize") {
+        return;
+    }
+    let screen = msg!(Id; window, "screen");
+    if screen.is_null() {
+        return;
+    }
+    let vis = msg_rect!(screen, "visibleFrame");
+    let wf = msg_rect!(window, "frame");
+    let mouse = msg!(Point; class("NSEvent"), "mouseLocation");
+    let buttons = msg!(usize; class("NSEvent"), "pressedMouseButtons");
+    let vis_top = vis.origin.y + vis.size.h;
+    let win_top = wf.origin.y + wf.size.h;
+    let has_above = screen_above(screen, mouse.x);
+    let mut restore_now: Option<NsRect> = None;
+    let mut schedule = false;
+
+    MOVE_STATE.with(|m| {
+        if let Ok(mut m) = m.try_borrow_mut() {
+            if m.suppress_until.is_some_and(|t| std::time::Instant::now() < t) {
+                return;
+            }
+            if buttons & 1 != 0 {
+                if !m.dragging {
+                    m.dragging = true;
+                    m.start_frame = Some(wf);
+                    m.was_filled = wf.size.w >= vis.size.w - 40.0 && wf.size.h >= vis.size.h - 40.0;
+                }
+                // Pulling a filled window downward restores its pre-fill normal dimensions.
+                if m.was_filled && wf.size.w >= vis.size.w - 40.0 && win_top < vis_top - 28.0 {
+                    if let Some(prev) = m.restore_frame.take() {
+                        let nw = prev.size.w.clamp(680.0, vis.size.w);
+                        let nh = prev.size.h.clamp(500.0, vis.size.h);
+                        let nx = (mouse.x - nw * 0.5).clamp(vis.origin.x, (vis.origin.x + vis.size.w - nw).max(vis.origin.x));
+                        let ny = (win_top - nh).clamp(vis.origin.y, (vis_top - nh).max(vis.origin.y));
+                        m.was_filled = false;
+                        m.hit_top_edge = false;
+                        m.suppress_until = Some(std::time::Instant::now() + std::time::Duration::from_millis(180));
+                        restore_now = Some(NsRect { origin: Point { x: nx, y: ny }, size: Size { w: nw, h: nh } });
+                        return;
+                    }
+                }
+                // Cursor pushed into the top menu bar edge (with no monitor stacked above).
+                m.hit_top_edge = !has_above && (mouse.y >= vis_top - 4.0 || (win_top >= vis_top - 2.0 && mouse.y >= vis_top - 10.0));
+                schedule = true;
+            } else if m.dragging {
+                schedule = true;
+            }
+        }
+    });
+
+    if let Some(r) = restore_now {
+        msg!((); window, "setFrame:display:", r => NsRect, true => bool);
+        return;
+    }
+    if schedule {
+        schedule_top_edge_check(this);
+    }
+}
+
+extern "C" fn check_top_edge_snap(this: Id, _: Sel, _: Id) {
+    let _pool = Pool::new();
+    let window = msg!(Id; this, "window");
+    if window.is_null() || (msg!(usize; window, "styleMask") & (1 << 14)) != 0 || msg!(bool; this, "inLiveResize") {
+        MOVE_STATE.with(|m| {
+            if let Ok(mut m) = m.try_borrow_mut() {
+                m.dragging = false;
+                m.hit_top_edge = false;
+            }
+        });
+        return;
+    }
+    let buttons = msg!(usize; class("NSEvent"), "pressedMouseButtons");
+    if buttons & 1 != 0 {
+        // Still holding mouse button during a CGS drag; re-check shortly.
+        let screen = msg!(Id; window, "screen");
+        if !screen.is_null() {
+            let vis = msg_rect!(screen, "visibleFrame");
+            let wf = msg_rect!(window, "frame");
+            let mouse = msg!(Point; class("NSEvent"), "mouseLocation");
+            let vis_top = vis.origin.y + vis.size.h;
+            let win_top = wf.origin.y + wf.size.h;
+            let has_above = screen_above(screen, mouse.x);
+            MOVE_STATE.with(|m| {
+                if let Ok(mut m) = m.try_borrow_mut() {
+                    m.hit_top_edge = !has_above && (mouse.y >= vis_top - 4.0 || (win_top >= vis_top - 2.0 && mouse.y >= vis_top - 10.0));
+                }
+            });
+        }
+        schedule_top_edge_check(this);
+        return;
+    }
+
+    let screen = msg!(Id; window, "screen");
+    if screen.is_null() {
+        return;
+    }
+    let vis = msg_rect!(screen, "visibleFrame");
+    let wf = msg_rect!(window, "frame");
+    let mouse = msg!(Point; class("NSEvent"), "mouseLocation");
+    let vis_top = vis.origin.y + vis.size.h;
+    let has_above = screen_above(screen, mouse.x);
+    let already_filled = wf.size.w >= vis.size.w - 40.0 && wf.size.h >= vis.size.h - 40.0;
+
+    let should_fill = MOVE_STATE.with(|m| {
+        let Ok(mut m) = m.try_borrow_mut() else { return false };
+        let was_dragging = m.dragging;
+        let hit = m.hit_top_edge;
+        let start = m.start_frame.take();
+        m.dragging = false;
+        m.hit_top_edge = false;
+        if !was_dragging || already_filled || has_above {
+            return false;
+        }
+        if hit || mouse.y >= vis_top - 4.0 {
+            if let Some(sf) = start {
+                if sf.size.w < vis.size.w - 40.0 || sf.size.h < vis.size.h - 40.0 {
+                    m.restore_frame = Some(sf);
+                }
+            }
+            m.suppress_until = Some(std::time::Instant::now() + std::time::Duration::from_millis(450));
+            true
+        } else {
+            false
+        }
+    });
+
+    if should_fill {
+        msg!((); window, "setFrame:display:animate:", vis => NsRect, true => bool, true => bool);
+    }
 }
 
 fn teardown_platform() {
     GESTURES_ALIVE.store(false, std::sync::atomic::Ordering::Release);
+    MOVE_STATE.with(|m| {
+        if let Ok(mut m) = m.try_borrow_mut() {
+            *m = MoveState::new();
+        }
+    });
     ACTIVE_TITLEBAR.with(|tb| {
         if let Ok(mut tb) = tb.try_borrow_mut() {
             *tb = None;
@@ -1134,8 +1404,11 @@ fn teardown_platform() {
             *p = None;
         }
     });
-    let (window, ns_app) = with(|p| (p.window, msg!(Id; class("NSApplication"), "sharedApplication")))
-        .unwrap_or((std::ptr::null_mut(), std::ptr::null_mut()));
+    let (window, view, ns_app) = with(|p| (p.window, p.view, msg!(Id; class("NSApplication"), "sharedApplication")))
+        .unwrap_or((std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut()));
+    if !view.is_null() {
+        msg!((); class("NSObject"), "cancelPreviousPerformRequestsWithTarget:", view => Id);
+    }
     if !window.is_null() {
         msg!((); window, "setDelegate:", std::ptr::null_mut::<c_void>() => Id);
     }
@@ -1342,7 +1615,11 @@ fn render_frame(this: Id, displaying: bool) {
             p.last_cursor = None;
             None
         };
-        let active_tb = if !fullscreen && p.state.popup.is_none() && !p.state.modal_active {
+        // Keep the empty titlebar draggable (and eligible for native macOS top-edge Fill/Tiling)
+        // even while centered modals (Intro, Tour, Palette, Import/Export) are open; only block
+        // if a dropdown popup physically overlaps the titlebar band.
+        let popup_over_tb = p.state.popup.as_ref().is_some_and(|pop| pop.rect.y < titlebar_h.max(52.0));
+        let active_tb = if !fullscreen && !popup_over_tb {
             p.state.titlebar.clone()
         } else {
             None
@@ -1357,7 +1634,7 @@ fn render_frame(this: Id, displaying: bool) {
             let bw = bounds.size.w as f32;
             if !fullscreen && titlebar_h > 1.0 {
                 let band = crate::canvas::Rect::new(0.0, 0.0, bw, titlebar_h);
-                if p.state.popup.is_none() && !p.state.modal_active {
+                if !popup_over_tb {
                     if let Some((tb_bounds, exclude)) = &p.state.titlebar {
                         for r in exclude {
                             let clipped = r.intersect(&band);
@@ -1862,6 +2139,11 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
 
         let file_menu = add_submenu(bar, "File");
         menu_item(file_menu, "Open…", "menuOpen:", "o");
+        menu_sep(file_menu);
+        let imp = menu_item(file_menu, "Import…", "menuImport:", "i");
+        msg!((); imp, "setKeyEquivalentModifierMask:", (1usize << 17) | (1usize << 20) => usize);
+        let exp = menu_item(file_menu, "Export…", "menuExport:", "e");
+        msg!((); exp, "setKeyEquivalentModifierMask:", (1usize << 17) | (1usize << 20) => usize);
 
         let edit_menu = add_submenu(bar, "Edit");
         menu_item(edit_menu, "Undo", "menuUndo:", "z");
@@ -1881,6 +2163,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         let win_menu = add_submenu(bar, "Window");
         menu_item(win_menu, "Minimize", "performMiniaturize:", "m");
         menu_item(win_menu, "Zoom", "performZoom:", "");
+        menu_item(win_menu, "Fill", "menuFill:", "");
         menu_sep(win_menu);
         menu_item(win_menu, "Bring All to Front", "arrangeInFront:", "");
         menu_sep(win_menu);
@@ -1948,7 +2231,10 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
                 add(cls, "viewDidEndLiveResize", did_end_live_resize as *const c_void, "v@:");
                 add(cls, "viewDidChangeBackingProperties", view_did_change_backing_properties as *const c_void, "v@:");
                 add(cls, "windowDidResize:", window_did_resize as *const c_void, "v@:@");
+                add(cls, "windowWillMove:", window_will_move as *const c_void, "v@:@");
                 add(cls, "windowDidMove:", window_did_move as *const c_void, "v@:@");
+                add(cls, "checkTopEdgeSnap:", check_top_edge_snap as *const c_void, "v@:@");
+                add(cls, "windowWillUseStandardFrame:defaultFrame:", window_will_use_standard_frame as *const c_void, "{CGRect={CGPoint=dd}{CGSize=dd}}@:@{CGRect={CGPoint=dd}{CGSize=dd}}");
                 add(cls, "windowWillEnterFullScreen:", window_will_enter_full_screen as *const c_void, "v@:@");
                 add(cls, "windowDidEnterFullScreen:", window_did_enter_full_screen as *const c_void, "v@:@");
                 add(cls, "windowWillExitFullScreen:", window_will_exit_full_screen as *const c_void, "v@:@");
@@ -1988,6 +2274,9 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
                     unsafe { class_addProtocol(cls, ime_proto) };
                 }
                 add(cls, "menuOpen:", menu_open as *const c_void, "v@:@");
+                add(cls, "menuImport:", menu_import as *const c_void, "v@:@");
+                add(cls, "menuExport:", menu_export as *const c_void, "v@:@");
+                add(cls, "menuFill:", menu_fill as *const c_void, "v@:@");
                 add(cls, "menuSettings:", menu_settings as *const c_void, "v@:@");
                 add(cls, "menuUndo:", menu_undo as *const c_void, "v@:@");
                 add(cls, "menuRedo:", menu_redo as *const c_void, "v@:@");

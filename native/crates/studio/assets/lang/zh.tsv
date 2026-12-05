@@ -9532,3 +9532,87 @@ Loading SAE	正在加载 SAE
 Loading SAE…	正在加载 SAE…
 Select a model file or folder…	选择模型文件或文件夹…
 What it does	功能说明
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	在设备之间迁移你的**整个 ModelDive 工作区**，或单个模型、报告、批注、会话与配方。\n\n- **便携备份包**（`.modeldive.json`）将设置、批注、会话与配方打包为一个文件。\n- **绝不导出密钥：**API 密钥和钥匙串凭据**永远不会**写入导出文件。\n> 提示：你也可以将任意 `.modeldive.json` 备份包直接拖放到窗口中。
+Annotations & Notes	批注与笔记
+Annotations & notes ({} items — merges without duplicates)	批注与笔记（{} 项 — 合并且不重复）
+Annotations & notes ({})	批注与笔记（{}）
+Annotations (Markdown)	批注（Markdown）
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	应用外观、语言、布局、采样默认设置和提供商 URL。你的钥匙串 API 密钥将保持不变。
+Apply import	应用导入
+Architecture, tensor shapes, dtypes & stats	架构、张量形状、数据类型与统计信息
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	自动识别 .modeldive.json 备份包、设置、笔记、会话、配方、模型、数据集和生物信息文件。
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	备份或分享你的工作区包、报告、笔记、配方、模型和数据集。
+Bioinformatics file	生物信息学文件
+Choose file to import…	选择要导入的文件…
+Choose what to import:	选择要导入的内容：
+Dataset file	数据集文件
+Export / convert model weights…	导出 / 转换模型权重…
+Export bundle…	导出备份包…
+Export captured flights as MP4, GIF, or offline HTML	将录制的演示导出为 MP4、GIF 或离线 HTML
+Export {} notes as readable Markdown (.md)	将 {} 条笔记导出为可读 Markdown（.md）
+Exported HTML report to {}	已将 HTML 报告导出到 {}
+Exported bundle ({}) to {}	已将备份包（{}）导出到 {}
+Exported model summary to {}	已将模型摘要导出到 {}
+Exported settings to {}	已将设置导出到 {}
+Exported {} notes to {}	已将 {} 条笔记导出到 {}
+File not found: {}	未找到文件：{}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	发现 {} 条批注。导入会无损合并新笔记，不会重复添加已有项。
+Hugging Face & Kaggle	Hugging Face 与 Kaggle
+Import & Export	导入与导出
+Import / Export	导入 / 导出
+Import by type	按类型导入
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	导入或导出工作区包、模型、报告、笔记与配方（⇧⌘I / ⇧⌘E）
+Imported recipe "{}" into Convert.	已将配方“{}”导入到转换。
+Imported session "{}".	已导入会话“{}”。
+Imported settings (existing API keys preserved).	已导入设置（保留现有 API 密钥）。
+Imported {}	已导入 {}
+Imported {} new annotations.	已导入 {} 条新批注。
+Import…	导入…
+Includes active workspace selection (prompt, layer, head, token).	包含当前工作区选择（提示词、层、注意力头、词元）。
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	JSON 文件超过 32 MB 导入限制。大型数据集请使用 JSONL 或 Parquet。
+Look inside every model	洞察每一个模型
+Merge shared annotations, session, or Convert recipe (.json)	合并共享的批注、会话或转换配方（.json）
+Model checkpoint / folder	模型检查点 / 文件夹
+Model summary (JSON)	模型摘要（JSON）
+ModelDive Settings	ModelDive 设置
+ModelDive Workspace Bundle	ModelDive 工作区包
+No model is currently open.	当前未打开任何模型。
+Notes, session or recipe	笔记、会话或配方
+Nothing new to import (everything was already present).	没有需要导入的新内容（所有项目均已存在）。
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	打开 GGUF、Safetensors、ONNX、PyTorch、Core ML…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	在数据集中打开 JSONL、CSV、TSV、Parquet 或 Arrow
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	打开 PDB、mmCIF、FASTA、BAM、CRAM、VCF 或 .h5ad
+Open a model first to export its HTML report	请先打开一个模型以导出其 HTML 报告
+Open a model first to export its summary	请先打开一个模型以导出其摘要
+Opening bioinformatics file…	正在打开生物信息学文件…
+Opening dataset…	正在打开数据集…
+Opening model…	正在打开模型…
+Portable backup of your workspace — secrets and API keys are never included.	工作区的便携备份 — 绝不包含密钥和 API 密钥。
+Press Esc to skip	按 Esc 跳过
+Quantisation Recipe	量化配方
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	量化配方“{}”。导入后会添加到「转换 → 量化」已保存配方。
+Quantisation recipes ({} recipes)	量化配方（{} 个配方）
+Quantisation recipes ({})	量化配方（{}）
+Quantise or export to GGUF, MLX, or Hugging Face	量化或导出为 GGUF、MLX 或 Hugging Face
+Quick single-item exports	快捷单项导出
+Recordings & HTML replays…	录制与 HTML 回放…
+Replay intro	重播开场动画
+Replay launch intro	重播启动开场动画
+Restore settings, notes, sessions & recipes (.modeldive.json)	恢复设置、笔记、会话与配方（.modeldive.json）
+Sanitized settings.json without secrets	不含密钥的脱敏 settings.json
+Saved Session	已保存的会话
+Saved sessions ({} sessions)	已保存的会话（{} 个会话）
+Saved sessions ({})	已保存的会话（{}）
+Self-contained offline safety, provenance & card report	独立的离线安全性、来源与模型卡报告
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	会话“{}”（视图：{}）。导入后会保存到会话库并恢复其选择状态。
+Settings & preferences	设置与偏好
+Settings & preferences (preserves existing API keys)	设置与偏好（保留现有 API 密钥）
+Settings (JSON)	设置（JSON）
+Smart Import	智能导入
+Stream remote models and datasets straight from the Hub	直接从 Hub 流式加载远程模型和数据集
+Trust & model report (HTML)	信任与模型报告（HTML）
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	无法识别的 JSON 格式。请选择 ModelDive 备份包、设置、笔记、会话或配方文件。
+Workspace Bundle (.modeldive.json)	工作区包（.modeldive.json）
+Workspace bundle	工作区包
+settings	设置
+{} recipes	{} 个配方

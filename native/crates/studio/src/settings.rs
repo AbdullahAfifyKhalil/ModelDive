@@ -349,17 +349,23 @@ pub fn migrate(j: Json) -> Json {
 
 impl Settings {
     pub fn load() -> Settings {
-        let mut s = Settings::default();
         let path = dir().join("settings.json");
-        let Ok(text) = std::fs::read_to_string(&path) else { return s };
+        let Ok(text) = std::fs::read_to_string(&path) else { return Settings::default() };
         let Ok(j) = Json::parse(&text) else {
             // Keep the unreadable file for the user instead of overwriting it on the next save.
             let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
             let bad = dir().join(format!("settings.json.bad-{stamp}"));
             let _ = std::fs::rename(&path, &bad);
             crate::crash::log(crate::crash::Level::Warn, &format!("settings.json could not be read; kept as {} and defaults used", bad.display()));
-            return s;
+            return Settings::default();
         };
+        Self::from_json(j)
+    }
+
+    /// Parse settings from a JSON object (used by both disk load and bundle/settings import).
+    /// Secret keys/tokens never live in settings JSON, so importing preserves all Keychain credentials.
+    pub fn from_json(j: Json) -> Settings {
+        let mut s = Settings::default();
         let j = migrate(j);
         let num = |k: &str| j.get(k).and_then(Json::as_f64);
         let get_usize = |k: &str, d: usize| num(k).map(|v| v.max(0.0) as usize).unwrap_or(d);

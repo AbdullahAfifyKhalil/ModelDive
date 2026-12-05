@@ -9532,3 +9532,87 @@ Loading SAE	SAE 불러오는 중
 Loading SAE…	SAE 불러오는 중…
 Select a model file or folder…	모델 파일 또는 폴더 선택…
 What it does	기능 설명
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	**전체 ModelDive 작업 공간**이나 개별 모델, 보고서, 노트, 세션, 레시피를 기기 간에 전송하세요.\n\n- **휴대용 번들**(`.modeldive.json`)은 설정, 노트, 세션 및 레시피를 하나의 파일로 묶습니다.\n- **비밀 정보는 내보내지 않음:** API 키와 키체인 자격 증명은 내보내기 파일에 **절대** 기록되지 않습니다.\n> 팁: `.modeldive.json` 번들을 창으로 바로 드래그 앤 드롭할 수도 있습니다.
+Annotations & Notes	주석 및 노트
+Annotations & notes ({} items — merges without duplicates)	주석 및 노트({}개 항목 — 중복 없이 병합)
+Annotations & notes ({})	주석 및 노트({})
+Annotations (Markdown)	주석(Markdown)
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	외관, 언어, 레이아웃, 샘플링 기본값 및 제공자 URL을 적용합니다. 키체인 API 키는 그대로 유지됩니다.
+Apply import	가져오기 적용
+Architecture, tensor shapes, dtypes & stats	아키텍처, 텐서 모양, dtype 및 통계
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	.modeldive.json 번들, 설정, 노트, 세션, 레시피, 모델, 데이터셋 및 바이오 파일을 자동 감지합니다.
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	작업 공간 번들, 보고서, 노트, 레시피, 모델 및 데이터셋을 백업하거나 공유하세요.
+Bioinformatics file	생물정보학 파일
+Choose file to import…	가져올 파일 선택…
+Choose what to import:	가져올 항목 선택:
+Dataset file	데이터셋 파일
+Export / convert model weights…	모델 가중치 내보내기 / 변환…
+Export bundle…	번들 내보내기…
+Export captured flights as MP4, GIF, or offline HTML	녹화된 탐색을 MP4, GIF 또는 오프라인 HTML로 내보내기
+Export {} notes as readable Markdown (.md)	{}개 노트를 읽기 쉬운 Markdown(.md)으로 내보내기
+Exported HTML report to {}	HTML 보고서를 {}에 내보냈습니다
+Exported bundle ({}) to {}	번들({})을 {}에 내보냈습니다
+Exported model summary to {}	모델 요약을 {}에 내보냈습니다
+Exported settings to {}	설정을 {}에 내보냈습니다
+Exported {} notes to {}	{}개 노트를 {}에 내보냈습니다
+File not found: {}	파일을 찾을 수 없음: {}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	주석 {}개를 찾았습니다. 기존 항목을 중복하지 않고 새 노트를 안전하게 병합합니다.
+Hugging Face & Kaggle	Hugging Face 및 Kaggle
+Import & Export	가져오기 및 내보내기
+Import / Export	가져오기 / 내보내기
+Import by type	유형별 가져오기
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	작업 공간 번들, 모델, 보고서, 노트 및 레시피 가져오기 또는 내보내기 (⇧⌘I / ⇧⌘E)
+Imported recipe "{}" into Convert.	레시피 "{}"을(를) 변환으로 가져왔습니다.
+Imported session "{}".	세션 "{}"을(를) 가져왔습니다.
+Imported settings (existing API keys preserved).	설정을 가져왔습니다(기존 API 키 유지).
+Imported {}	{} 가져옴
+Imported {} new annotations.	새 주석 {}개를 가져왔습니다.
+Import…	가져오기…
+Includes active workspace selection (prompt, layer, head, token).	활성 작업 공간 선택(프롬프트, 레이어, 헤드, 토큰)을 포함합니다.
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	JSON 파일이 32 MB 가져오기 제한을 초과했습니다. 대용량 데이터셋에는 JSONL 또는 Parquet을 사용하세요.
+Look inside every model	모든 모델의 내부를 들여다보다
+Merge shared annotations, session, or Convert recipe (.json)	공유된 주석, 세션 또는 변환 레시피(.json) 병합
+Model checkpoint / folder	모델 체크포인트 / 폴더
+Model summary (JSON)	모델 요약(JSON)
+ModelDive Settings	ModelDive 설정
+ModelDive Workspace Bundle	ModelDive 작업 공간 번들
+No model is currently open.	현재 열려 있는 모델이 없습니다.
+Notes, session or recipe	노트, 세션 또는 레시피
+Nothing new to import (everything was already present).	새로 가져올 항목이 없습니다(이미 모두 존재합니다).
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	GGUF, Safetensors, ONNX, PyTorch, Core ML 열기…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	데이터셋에서 JSONL, CSV, TSV, Parquet 또는 Arrow 열기
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	PDB, mmCIF, FASTA, BAM, CRAM, VCF 또는 .h5ad 열기
+Open a model first to export its HTML report	HTML 보고서를 내보내려면 먼저 모델을 여세요
+Open a model first to export its summary	요약을 내보내려면 먼저 모델을 여세요
+Opening bioinformatics file…	생물정보학 파일 여는 중…
+Opening dataset…	데이터셋 여는 중…
+Opening model…	모델 여는 중…
+Portable backup of your workspace — secrets and API keys are never included.	작업 공간의 휴대용 백업 — 비밀 정보와 API 키는 절대 포함되지 않습니다.
+Press Esc to skip	Esc를 눌러 건너뛰기
+Quantisation Recipe	양자화 레시피
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	양자화 레시피 "{}". 가져오면 변환 → 양자화 저장된 레시피에 추가됩니다.
+Quantisation recipes ({} recipes)	양자화 레시피({}개 레시피)
+Quantisation recipes ({})	양자화 레시피({})
+Quantise or export to GGUF, MLX, or Hugging Face	GGUF, MLX 또는 Hugging Face로 양자화 또는 내보내기
+Quick single-item exports	빠른 단일 항목 내보내기
+Recordings & HTML replays…	녹화 및 HTML 리플레이…
+Replay intro	인트로 다시 보기
+Replay launch intro	실행 인트로 다시 보기
+Restore settings, notes, sessions & recipes (.modeldive.json)	설정, 노트, 세션 및 레시피 복원(.modeldive.json)
+Sanitized settings.json without secrets	비밀 정보가 제거된 settings.json
+Saved Session	저장된 세션
+Saved sessions ({} sessions)	저장된 세션({}개 세션)
+Saved sessions ({})	저장된 세션({})
+Self-contained offline safety, provenance & card report	독립형 오프라인 안전성, 출처 및 모델 카드 보고서
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	세션 "{}"(보기: {}). 가져오면 세션 라이브러리에 저장하고 선택 상태를 복원합니다.
+Settings & preferences	설정 및 환경설정
+Settings & preferences (preserves existing API keys)	설정 및 환경설정(기존 API 키 유지)
+Settings (JSON)	설정(JSON)
+Smart Import	스마트 가져오기
+Stream remote models and datasets straight from the Hub	Hub에서 원격 모델과 데이터셋을 바로 스트리밍
+Trust & model report (HTML)	신뢰 및 모델 보고서(HTML)
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	인식할 수 없는 JSON 형식입니다. ModelDive 번들, 설정, 노트, 세션 또는 레시피 파일을 선택하세요.
+Workspace Bundle (.modeldive.json)	작업 공간 번들(.modeldive.json)
+Workspace bundle	작업 공간 번들
+settings	설정
+{} recipes	{}개 레시피

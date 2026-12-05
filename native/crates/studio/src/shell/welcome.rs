@@ -85,6 +85,7 @@ impl Studio {
             Hub,
             Kaggle,
             Tour,
+            Port,
             Go(&'static str),
             OpenRecent(String),
         }
@@ -103,8 +104,10 @@ impl Studio {
             let primary_w = [(ui.button_width(&open_l) + 6.0).max(146.0), ui.button_width(&hf) + 6.0, ui.button_width(&kg) + 6.0];
             let (primary_pos, primary_h) = layout_buttons(&primary_w, inner_w, 10.0, 34.0, 42.0);
             let tour_lbl = format!("▶ {}", lang::tr("Take the app tour"));
-            let quick_items: [(String, Option<&'static str>); 4] = [
+            let port_lbl = format!("⇅ {}", lang::tr("Import / Export"));
+            let quick_items: [(String, Option<&'static str>); 5] = [
                 (tour_lbl, None),
+                (port_lbl, Some("__port__")),
                 (lang::tr("Model zoo"), Some("Model zoo")),
                 (lang::tr("Explore file formats"), Some("Architecture map")),
                 (lang::tr("What's new upstream"), Some("Upstream")),
@@ -148,9 +151,10 @@ impl Studio {
             ui.canvas.fill_rect(Rect::new(inner.x, div_y, inner.w, 1.0), t.border);
             let quick_y = div_y + 14.0;
             for ((label, target), (qx, qy, qw)) in quick_items.iter().zip(&quick_pos) {
-                let kind = if target.is_none() { ButtonKind::Normal } else { ButtonKind::Ghost };
+                let kind = if target.is_none() || *target == Some("__port__") { ButtonKind::Normal } else { ButtonKind::Ghost };
                 if ui.button(ui.at(inner, *qx, *qw, quick_y + *qy, 30.0), label, kind) {
                     act = match target {
+                        Some("__port__") => Some(Act::Port),
                         Some(v) => Some(Act::Go(v)),
                         None => Some(Act::Tour),
                     };
@@ -185,6 +189,7 @@ impl Studio {
             Some(Act::Hub) => self.open_hub(""),
             Some(Act::Kaggle) => self.open_kaggle_browser(""),
             Some(Act::Tour) => self.open_tour(0),
+            Some(Act::Port) => self.port.show(super::port::Tab::Import),
             Some(Act::Go(target)) => self.go(Target { view: target.into(), ..Default::default() }),
             Some(Act::OpenRecent(raw)) => self.ctx.opening = Some(open(PathBuf::from(raw))),
             None => {}

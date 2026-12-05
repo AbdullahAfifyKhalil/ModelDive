@@ -9532,3 +9532,87 @@ Loading SAE	Memuat SAE
 Loading SAE…	Memuat SAE…
 Select a model file or folder…	Pilih file atau folder model…
 What it does	Fungsinya
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	Pindahkan **seluruh ruang kerja ModelDive** Anda atau model, laporan, catatan, sesi, dan resep individual antar perangkat.\n\n- **Bundel Portabel** (`.modeldive.json`) mengemas pengaturan, catatan, sesi & resep dalam satu file.\n- **Tanpa ekspor rahasia:** kunci API dan kredensial Keychain **tidak pernah** ditulis ke file ekspor.\n> Tips: Anda juga dapat menyeret dan menjatuhkan bundel `.modeldive.json` langsung ke jendela.
+Annotations & Notes	Anotasi & Catatan
+Annotations & notes ({} items — merges without duplicates)	Anotasi & catatan ({} item — digabung tanpa duplikat)
+Annotations & notes ({})	Anotasi & catatan ({})
+Annotations (Markdown)	Anotasi (Markdown)
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	Menerapkan tampilan, bahasa, tata letak, default sampling, dan URL penyedia. Kunci API Keychain Anda tetap utuh.
+Apply import	Terapkan impor
+Architecture, tensor shapes, dtypes & stats	Arsitektur, bentuk tensor, dtype & statistik
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	Mendeteksi otomatis bundel .modeldive.json, pengaturan, catatan, sesi, resep, model, dataset, dan file bio.
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	Cadangkan atau bagikan bundel ruang kerja, laporan, catatan, resep, model, dan dataset Anda.
+Bioinformatics file	File bioinformatika
+Choose file to import…	Pilih file untuk diimpor…
+Choose what to import:	Pilih yang akan diimpor:
+Dataset file	File dataset
+Export / convert model weights…	Ekspor / konversi bobot model…
+Export bundle…	Ekspor bundel…
+Export captured flights as MP4, GIF, or offline HTML	Ekspor rekaman navigasi sebagai MP4, GIF, atau HTML luring
+Export {} notes as readable Markdown (.md)	Ekspor {} catatan sebagai Markdown yang mudah dibaca (.md)
+Exported HTML report to {}	Laporan HTML diekspor ke {}
+Exported bundle ({}) to {}	Bundel ({}) diekspor ke {}
+Exported model summary to {}	Ringkasan model diekspor ke {}
+Exported settings to {}	Pengaturan diekspor ke {}
+Exported {} notes to {}	{} catatan diekspor ke {}
+File not found: {}	File tidak ditemukan: {}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	Ditemukan {} anotasi. Impor menggabungkan catatan baru dengan aman tanpa menduplikasi yang sudah ada.
+Hugging Face & Kaggle	Hugging Face & Kaggle
+Import & Export	Impor & Ekspor
+Import / Export	Impor / Ekspor
+Import by type	Impor menurut jenis
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	Impor atau ekspor bundel ruang kerja, model, laporan, catatan & resep (⇧⌘I / ⇧⌘E)
+Imported recipe "{}" into Convert.	Resep "{}" diimpor ke Konversi.
+Imported session "{}".	Sesi "{}" diimpor.
+Imported settings (existing API keys preserved).	Pengaturan diimpor (kunci API yang ada dipertahankan).
+Imported {}	Diimpor: {}
+Imported {} new annotations.	{} anotasi baru diimpor.
+Import…	Impor…
+Includes active workspace selection (prompt, layer, head, token).	Menyertakan pilihan ruang kerja aktif (prompt, lapisan, head, token).
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	File JSON melebihi batas impor 32 MB. Untuk dataset besar, gunakan JSONL atau Parquet.
+Look inside every model	Lihat ke dalam setiap model
+Merge shared annotations, session, or Convert recipe (.json)	Gabungkan anotasi, sesi, atau resep Konversi bersama (.json)
+Model checkpoint / folder	Checkpoint / folder model
+Model summary (JSON)	Ringkasan model (JSON)
+ModelDive Settings	Pengaturan ModelDive
+ModelDive Workspace Bundle	Bundel Ruang Kerja ModelDive
+No model is currently open.	Saat ini tidak ada model yang terbuka.
+Notes, session or recipe	Catatan, sesi, atau resep
+Nothing new to import (everything was already present).	Tidak ada hal baru untuk diimpor (semuanya sudah ada).
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	Buka GGUF, Safetensors, ONNX, PyTorch, Core ML…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	Buka JSONL, CSV, TSV, Parquet, atau Arrow di Dataset
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	Buka PDB, mmCIF, FASTA, BAM, CRAM, VCF, atau .h5ad
+Open a model first to export its HTML report	Buka model terlebih dahulu untuk mengekspor laporan HTML-nya
+Open a model first to export its summary	Buka model terlebih dahulu untuk mengekspor ringkasannya
+Opening bioinformatics file…	Membuka file bioinformatika…
+Opening dataset…	Membuka dataset…
+Opening model…	Membuka model…
+Portable backup of your workspace — secrets and API keys are never included.	Cadangan portabel ruang kerja Anda — rahasia dan kunci API tidak pernah disertakan.
+Press Esc to skip	Tekan Esc untuk melewati
+Quantisation Recipe	Resep Kuantisasi
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	Resep kuantisasi "{}". Impor menambahkannya ke resep tersimpan di Konversi → Kuantisasi.
+Quantisation recipes ({} recipes)	Resep kuantisasi ({} resep)
+Quantisation recipes ({})	Resep kuantisasi ({})
+Quantise or export to GGUF, MLX, or Hugging Face	Kuantisasi atau ekspor ke GGUF, MLX, atau Hugging Face
+Quick single-item exports	Ekspor cepat item tunggal
+Recordings & HTML replays…	Rekaman & tayangan ulang HTML…
+Replay intro	Putar ulang intro
+Replay launch intro	Putar ulang intro peluncuran
+Restore settings, notes, sessions & recipes (.modeldive.json)	Pulihkan pengaturan, catatan, sesi & resep (.modeldive.json)
+Sanitized settings.json without secrets	settings.json yang dibersihkan tanpa rahasia
+Saved Session	Sesi Tersimpan
+Saved sessions ({} sessions)	Sesi tersimpan ({} sesi)
+Saved sessions ({})	Sesi tersimpan ({})
+Self-contained offline safety, provenance & card report	Laporan keamanan, asal-usul & kartu mandiri secara luring
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	Sesi "{}" (tampilan: {}). Impor menyimpannya ke pustaka sesi Anda dan memulihkan pilihannya.
+Settings & preferences	Pengaturan & preferensi
+Settings & preferences (preserves existing API keys)	Pengaturan & preferensi (mempertahankan kunci API yang ada)
+Settings (JSON)	Pengaturan (JSON)
+Smart Import	Impor Cerdas
+Stream remote models and datasets straight from the Hub	Streaming model dan dataset jarak jauh langsung dari Hub
+Trust & model report (HTML)	Laporan kepercayaan & model (HTML)
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	Format JSON tidak dikenali. Pilih bundel ModelDive, pengaturan, catatan, sesi, atau file resep.
+Workspace Bundle (.modeldive.json)	Bundel Ruang Kerja (.modeldive.json)
+Workspace bundle	Bundel ruang kerja
+settings	pengaturan
+{} recipes	{} resep

@@ -55,6 +55,9 @@ pub enum Command {
     AskAi,
     AskView,
     Tour,
+    Import,
+    Export,
+    ReplayIntro,
 }
 
 impl Studio {
@@ -104,7 +107,10 @@ impl Studio {
         }
         out.push((Command::Hub, tr(mark("Open from Hugging Face…")), "Hugging Face".into()));
         out.push((Command::Kaggle, tr(mark("Open from Kaggle…")), "Kaggle".into()));
+        out.push((Command::Import, format!("⇅ {}", tr(mark("Import…"))), "⇧⌘I".into()));
+        out.push((Command::Export, format!("⇅ {}", tr(mark("Export…"))), "⇧⌘E".into()));
         out.push((Command::Tour, format!("▶ {}", tr(mark("Take the app tour"))), tr(mark("Tour"))));
+        out.push((Command::ReplayIntro, format!("✦ {}", tr(mark("Replay launch intro"))), "ModelDive".into()));
         if self.history.can_back() {
             out.push((Command::Back, tr(mark("Back")), "⌘[".into()));
         }
@@ -144,12 +150,15 @@ impl Studio {
                     Command::AskAi => "Ask AI assistant chat",
                     Command::AskView => "Ask about this view assistant explain",
                     Command::Tour => "Take the app tour walkthrough guide features motion",
+                    Command::Import => "Import bundle settings notes sessions recipes model dataset bio",
+                    Command::Export => "Export bundle settings notes sessions recipes report summary html json",
+                    Command::ReplayIntro => "Replay launch intro splash logo animation afify",
                     _ => "",
                 };
                 let (tier, pos, extra) = rank(&c.1).into_iter().chain(rank(english)).min()?;
                 let kind_rank = match &c.0 {
                     Command::View(_) => 0u8,
-                    Command::AskAi | Command::AskView | Command::Hub | Command::Kaggle | Command::Tour => 1,
+                    Command::AskAi | Command::AskView | Command::Hub | Command::Kaggle | Command::Tour | Command::Import | Command::Export | Command::ReplayIntro => 1,
                     Command::Back | Command::Forward => 2,
                     Command::Act(_, _) => 3,
                     Command::Plugin(_, _) => 4,
@@ -188,6 +197,9 @@ impl Studio {
             Command::AskAi => self.ctx.settings.assistant_open = true,
             Command::AskView => self.ask_about_view(),
             Command::Tour => self.open_tour(0),
+            Command::Import => self.port.show(super::port::Tab::Import),
+            Command::Export => self.port.show(super::port::Tab::Export),
+            Command::ReplayIntro => self.intro.play(),
         }
     }
 

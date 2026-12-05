@@ -9532,3 +9532,87 @@ Loading SAE	Chargement du SAE
 Loading SAE…	Chargement du SAE…
 Select a model file or folder…	Sélectionnez un fichier ou dossier de modèle…
 What it does	À quoi ça sert
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	Transférez **tout votre espace de travail ModelDive** ou des modèles individuels, rapports, notes, sessions et recettes entre machines.\n\n- **Paquets portables** (`.modeldive.json`) regroupent réglages, notes, sessions et recettes dans un seul fichier.\n- **Aucun secret exporté :** les clés API et identifiants du trousseau ne sont **jamais** écrits dans les fichiers exportés.\n> Astuce : vous pouvez aussi glisser-déposer un paquet `.modeldive.json` directement sur la fenêtre.
+Annotations & Notes	Annotations et notes
+Annotations & notes ({} items — merges without duplicates)	Annotations et notes ({} éléments — fusionne sans doublons)
+Annotations & notes ({})	Annotations et notes ({})
+Annotations (Markdown)	Annotations (Markdown)
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	Applique l’apparence, la langue, la mise en page, les valeurs d’échantillonnage et les URL des fournisseurs. Vos clés API du trousseau restent intactes.
+Apply import	Appliquer l’importation
+Architecture, tensor shapes, dtypes & stats	Architecture, formes de tenseurs, dtypes et statistiques
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	Détecte automatiquement paquets .modeldive.json, réglages, notes, sessions, recettes, modèles, jeux de données et fichiers bio.
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	Sauvegardez ou partagez votre paquet d’espace de travail, rapports, notes, recettes, modèles et jeux de données.
+Bioinformatics file	Fichier de bioinformatique
+Choose file to import…	Choisir un fichier à importer…
+Choose what to import:	Choisissez quoi importer :
+Dataset file	Fichier de jeu de données
+Export / convert model weights…	Exporter / convertir les poids du modèle…
+Export bundle…	Exporter le paquet…
+Export captured flights as MP4, GIF, or offline HTML	Exporter les vols enregistrés en MP4, GIF ou HTML hors ligne
+Export {} notes as readable Markdown (.md)	Exporter {} notes en Markdown lisible (.md)
+Exported HTML report to {}	Rapport HTML exporté vers {}
+Exported bundle ({}) to {}	Paquet ({}) exporté vers {}
+Exported model summary to {}	Résumé du modèle exporté vers {}
+Exported settings to {}	Réglages exportés vers {}
+Exported {} notes to {}	{} notes exportées vers {}
+File not found: {}	Fichier introuvable : {}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	{} annotations trouvées. L’importation fusionne les nouvelles notes sans dupliquer celles existantes.
+Hugging Face & Kaggle	Hugging Face et Kaggle
+Import & Export	Importer et exporter
+Import / Export	Importer / Exporter
+Import by type	Importer par type
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	Importer ou exporter paquets d’espace de travail, modèles, rapports, notes et recettes (⇧⌘I / ⇧⌘E)
+Imported recipe "{}" into Convert.	Recette « {} » importée dans Convertir.
+Imported session "{}".	Session « {} » importée.
+Imported settings (existing API keys preserved).	Réglages importés (clés API existantes préservées).
+Imported {}	{} importé
+Imported {} new annotations.	{} nouvelles annotations importées.
+Import…	Importer…
+Includes active workspace selection (prompt, layer, head, token).	Inclut la sélection active de l’espace de travail (prompt, couche, tête, jeton).
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	Le fichier JSON dépasse la limite d’importation de 32 Mo. Pour les grands jeux de données, utilisez JSONL ou Parquet.
+Look inside every model	Explorez l’intérieur de chaque modèle
+Merge shared annotations, session, or Convert recipe (.json)	Fusionner des annotations, une session ou une recette Convertir partagée (.json)
+Model checkpoint / folder	Point de contrôle / dossier modèle
+Model summary (JSON)	Résumé du modèle (JSON)
+ModelDive Settings	Réglages ModelDive
+ModelDive Workspace Bundle	Paquet d’espace de travail ModelDive
+No model is currently open.	Aucun modèle n’est actuellement ouvert.
+Notes, session or recipe	Notes, session ou recette
+Nothing new to import (everything was already present).	Rien de nouveau à importer (tout était déjà présent).
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	Ouvrir GGUF, Safetensors, ONNX, PyTorch, Core ML…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	Ouvrir JSONL, CSV, TSV, Parquet ou Arrow dans Jeux de données
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	Ouvrir PDB, mmCIF, FASTA, BAM, CRAM, VCF ou .h5ad
+Open a model first to export its HTML report	Ouvrez d’abord un modèle pour exporter son rapport HTML
+Open a model first to export its summary	Ouvrez d’abord un modèle pour exporter son résumé
+Opening bioinformatics file…	Ouverture du fichier de bioinformatique…
+Opening dataset…	Ouverture du jeu de données…
+Opening model…	Ouverture du modèle…
+Portable backup of your workspace — secrets and API keys are never included.	Sauvegarde portable de votre espace de travail — les secrets et clés API ne sont jamais inclus.
+Press Esc to skip	Appuyez sur Échap pour ignorer
+Quantisation Recipe	Recette de quantification
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	Recette de quantification « {} ». L’importation l’ajoute aux recettes enregistrées de Convertir → Quantifier.
+Quantisation recipes ({} recipes)	Recettes de quantification ({} recettes)
+Quantisation recipes ({})	Recettes de quantification ({})
+Quantise or export to GGUF, MLX, or Hugging Face	Quantifier ou exporter vers GGUF, MLX ou Hugging Face
+Quick single-item exports	Exports rapides d’un élément
+Recordings & HTML replays…	Enregistrements et replays HTML…
+Replay intro	Rejouer l’intro
+Replay launch intro	Rejouer l’intro de lancement
+Restore settings, notes, sessions & recipes (.modeldive.json)	Restaurer réglages, notes, sessions et recettes (.modeldive.json)
+Sanitized settings.json without secrets	settings.json nettoyé sans secrets
+Saved Session	Session enregistrée
+Saved sessions ({} sessions)	Sessions enregistrées ({} sessions)
+Saved sessions ({})	Sessions enregistrées ({})
+Self-contained offline safety, provenance & card report	Rapport autonome hors ligne de sécurité, provenance et fiche
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	Session « {} » (vue : {}). L’importation l’enregistre dans votre bibliothèque et restaure sa sélection.
+Settings & preferences	Réglages et préférences
+Settings & preferences (preserves existing API keys)	Réglages et préférences (préserve les clés API existantes)
+Settings (JSON)	Réglages (JSON)
+Smart Import	Import intelligent
+Stream remote models and datasets straight from the Hub	Diffuser des modèles et jeux de données distants directement depuis le Hub
+Trust & model report (HTML)	Rapport de confiance et modèle (HTML)
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	Format JSON non reconnu. Choisissez un paquet ModelDive, réglages, notes, session ou recette.
+Workspace Bundle (.modeldive.json)	Paquet d’espace de travail (.modeldive.json)
+Workspace bundle	Paquet d’espace de travail
+settings	réglages
+{} recipes	{} recettes

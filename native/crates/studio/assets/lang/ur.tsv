@@ -9532,3 +9532,87 @@ Loading SAE	SAE لوڈ ہو رہا ہے
 Loading SAE…	SAE لوڈ ہو رہا ہے…
 Select a model file or folder…	ماڈل فائل یا فولڈر منتخب کریں…
 What it does	یہ کیا کرتا ہے
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	اپنے **مکمل ModelDive ورک اسپیس** یا الگ ماڈلز، رپورٹس، نوٹس، سیشنز اور ریسیپیز کو آلات کے درمیان منتقل کریں۔\n\n- **پورٹ ایبل بنڈلز** (`.modeldive.json`) سیٹنگز، نوٹس، سیشنز اور ریسیپیز کو ایک فائل میں یکجا کرتے ہیں۔\n- **کوئی خفیہ معلومات برآمد نہیں ہوتیں:** API کلیدیں اور کی چین کی اسناد **کبھی بھی** برآمد فائلوں میں نہیں لکھی جاتیں۔\n> مشورہ: آپ کسی بھی `.modeldive.json` بنڈل کو براہِ راست ونڈو پر کھینچ کر چھوڑ سکتے ہیں۔
+Annotations & Notes	حواشی اور نوٹس
+Annotations & notes ({} items — merges without duplicates)	حواشی اور نوٹس ({} آئٹمز — بغیر تکرار کے ضم ہوتے ہیں)
+Annotations & notes ({})	حواشی اور نوٹس ({})
+Annotations (Markdown)	حواشی (Markdown)
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	ظاہری شکل، زبان، لے آؤٹ، سیمپلنگ ڈیفالٹس اور فراہم کنندہ URLs لاگو کرتا ہے۔ آپ کی کی چین API کلیدیں محفوظ رہتی ہیں۔
+Apply import	درآمد لاگو کریں
+Architecture, tensor shapes, dtypes & stats	آرکیٹیکچر، ٹینسر شکلیں، ڈیٹا اقسام اور اعداد و شمار
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	.modeldive.json بنڈلز، سیٹنگز، نوٹس، سیشنز، ریسیپیز، ماڈلز، ڈیٹاسیٹس اور بایو فائلوں کی خودکار شناخت کرتا ہے۔
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	اپنے ورک اسپیس بنڈل، رپورٹس، نوٹس، ریسیپیز، ماڈلز اور ڈیٹاسیٹس کا بیک اپ لیں یا شیئر کریں۔
+Bioinformatics file	بایو انفارمیٹکس فائل
+Choose file to import…	درآمد کے لیے فائل منتخب کریں…
+Choose what to import:	منتخب کریں کہ کیا درآمد کرنا ہے:
+Dataset file	ڈیٹاسیٹ فائل
+Export / convert model weights…	ماڈل اوزان برآمد / تبدیل کریں…
+Export bundle…	بنڈل برآمد کریں…
+Export captured flights as MP4, GIF, or offline HTML	ریکارڈ شدہ فلائٹس کو MP4، GIF یا آف لائن HTML کے طور پر برآمد کریں
+Export {} notes as readable Markdown (.md)	{} نوٹس کو قابلِ مطالعہ Markdown (.md) کے طور پر برآمد کریں
+Exported HTML report to {}	HTML رپورٹ {} میں برآمد ہو گئی
+Exported bundle ({}) to {}	بنڈل ({}) {} میں برآمد ہو گیا
+Exported model summary to {}	ماڈل خلاصہ {} میں برآمد ہو گیا
+Exported settings to {}	سیٹنگز {} میں برآمد ہو گئیں
+Exported {} notes to {}	{} نوٹس {} میں برآمد ہو گئے
+File not found: {}	فائل نہیں ملی: {}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	{} حواشی ملے۔ درآمد موجودہ نوٹس کو دہرائے بغیر نئے نوٹس محفوظ طریقے سے ضم کرتی ہے۔
+Hugging Face & Kaggle	Hugging Face اور Kaggle
+Import & Export	درآمد اور برآمد
+Import / Export	درآمد / برآمد
+Import by type	قسم کے لحاظ سے درآمد کریں
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	ورک اسپیس بنڈلز، ماڈلز، رپورٹس، نوٹس اور ریسیپیز درآمد یا برآمد کریں (⇧⌘I / ⇧⌘E)
+Imported recipe "{}" into Convert.	ریسیپی "{}" تبدیل میں درآمد ہو گئی۔
+Imported session "{}".	سیشن "{}" درآمد ہو گیا۔
+Imported settings (existing API keys preserved).	سیٹنگز درآمد ہو گئیں (موجودہ API کلیدیں محفوظ رہیں)۔
+Imported {}	{} درآمد ہو گیا
+Imported {} new annotations.	{} نئے حواشی درآمد ہو گئے۔
+Import…	درآمد کریں…
+Includes active workspace selection (prompt, layer, head, token).	فعال ورک اسپیس انتخاب (پرامپٹ، لیئر، ہیڈ، ٹوکن) شامل ہے۔
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	JSON فائل 32 MB درآمد کی حد سے زیادہ ہے۔ بڑے ڈیٹاسیٹس کے لیے JSONL یا Parquet استعمال کریں۔
+Look inside every model	ہر ماڈل کے اندر جھانکیں
+Merge shared annotations, session, or Convert recipe (.json)	مشترکہ حواشی، سیشن یا تبدیلی کی ریسیپی ضم کریں (.json)
+Model checkpoint / folder	ماڈل چیک پوائنٹ / فولڈر
+Model summary (JSON)	ماڈل خلاصہ (JSON)
+ModelDive Settings	ModelDive سیٹنگز
+ModelDive Workspace Bundle	ModelDive ورک اسپیس بنڈل
+No model is currently open.	اس وقت کوئی ماڈل کھلا نہیں ہے۔
+Notes, session or recipe	نوٹس، سیشن یا ریسیپی
+Nothing new to import (everything was already present).	درآمد کرنے کے لیے کچھ نیا نہیں ہے (سب کچھ پہلے سے موجود تھا)۔
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	GGUF، Safetensors، ONNX، PyTorch، Core ML کھولیں…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	ڈیٹاسیٹس میں JSONL، CSV، TSV، Parquet یا Arrow کھولیں
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	PDB، mmCIF، FASTA، BAM، CRAM، VCF یا .h5ad کھولیں
+Open a model first to export its HTML report	HTML رپورٹ برآمد کرنے کے لیے پہلے ایک ماڈل کھولیں
+Open a model first to export its summary	خلاصہ برآمد کرنے کے لیے پہلے ایک ماڈل کھولیں
+Opening bioinformatics file…	بایو انفارمیٹکس فائل کھولی جا رہی ہے…
+Opening dataset…	ڈیٹاسیٹ کھولا جا رہا ہے…
+Opening model…	ماڈل کھولا جا رہا ہے…
+Portable backup of your workspace — secrets and API keys are never included.	آپ کے ورک اسپیس کا پورٹ ایبل بیک اپ — خفیہ معلومات اور API کلیدیں کبھی شامل نہیں ہوتیں۔
+Press Esc to skip	چھوڑنے کے لیے Esc دبائیں
+Quantisation Recipe	کوانٹائزیشن ریسیپی
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	کوانٹائزیشن ریسیپی "{}"۔ درآمد اسے تبدیل ← کوانٹائز کی محفوظ ریسیپیز میں شامل کرتی ہے۔
+Quantisation recipes ({} recipes)	کوانٹائزیشن ریسیپیز ({} ریسیپیز)
+Quantisation recipes ({})	کوانٹائزیشن ریسیپیز ({})
+Quantise or export to GGUF, MLX, or Hugging Face	GGUF، MLX یا Hugging Face میں کوانٹائز یا برآمد کریں
+Quick single-item exports	فوری ایک آئٹم برآمد
+Recordings & HTML replays…	ریکارڈنگز اور HTML ری پلے…
+Replay intro	تعارف دوبارہ چلائیں
+Replay launch intro	آغاز کا تعارف دوبارہ چلائیں
+Restore settings, notes, sessions & recipes (.modeldive.json)	سیٹنگز، نوٹس، سیشنز اور ریسیپیز بحال کریں (.modeldive.json)
+Sanitized settings.json without secrets	خفیہ معلومات کے بغیر صاف شدہ settings.json
+Saved Session	محفوظ شدہ سیشن
+Saved sessions ({} sessions)	محفوظ شدہ سیشنز ({} سیشنز)
+Saved sessions ({})	محفوظ شدہ سیشنز ({})
+Self-contained offline safety, provenance & card report	خودمختار آف لائن حفاظت، اصل اور ماڈل کارڈ رپورٹ
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	سیشن "{}" (منظر: {})۔ درآمد اسے آپ کی سیشن لائبریری میں محفوظ کرتی ہے اور انتخاب بحال کرتی ہے۔
+Settings & preferences	سیٹنگز اور ترجیحات
+Settings & preferences (preserves existing API keys)	سیٹنگز اور ترجیحات (موجودہ API کلیدیں محفوظ رہتی ہیں)
+Settings (JSON)	سیٹنگز (JSON)
+Smart Import	سمارٹ درآمد
+Stream remote models and datasets straight from the Hub	براہِ راست Hub سے ریموٹ ماڈلز اور ڈیٹاسیٹس اسٹریم کریں
+Trust & model report (HTML)	اعتماد اور ماڈل رپورٹ (HTML)
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	غیر تسلیم شدہ JSON فارمیٹ۔ ModelDive بنڈل، سیٹنگز، نوٹس، سیشن یا ریسیپی فائل منتخب کریں۔
+Workspace Bundle (.modeldive.json)	ورک اسپیس بنڈل (.modeldive.json)
+Workspace bundle	ورک اسپیس بنڈل
+settings	سیٹنگز
+{} recipes	{} ریسیپیز

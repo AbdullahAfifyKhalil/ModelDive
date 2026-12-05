@@ -9532,3 +9532,87 @@ Loading SAE	بارگذاری SAE
 Loading SAE…	در حال بارگذاری SAE…
 Select a model file or folder…	یک فایل یا پوشه مدل انتخاب کنید…
 What it does	کاربرد
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	**کل فضای کاری ModelDive** یا مدل‌ها، گزارش‌ها، یادداشت‌ها، نشست‌ها و دستورالعمل‌های تکی را بین دستگاه‌ها جابه‌جا کنید.\n\n- **بسته‌های قابل‌حمل** (`.modeldive.json`) تنظیمات، یادداشت‌ها، نشست‌ها و دستورالعمل‌ها را در یک فایل جمع می‌کنند.\n- **هیچ رازی برون‌ریزی نمی‌شود:** کلیدهای API و اطلاعات دسته‌کلید **هرگز** در فایل‌های خروجی نوشته نمی‌شوند.\n> نکته: همچنین می‌توانید هر بسته `.modeldive.json` را مستقیماً روی پنجره بکشید و رها کنید.
+Annotations & Notes	حاشیه‌نویسی‌ها و یادداشت‌ها
+Annotations & notes ({} items — merges without duplicates)	حاشیه‌نویسی‌ها و یادداشت‌ها ({} مورد — بدون تکرار ادغام می‌شود)
+Annotations & notes ({})	حاشیه‌نویسی‌ها و یادداشت‌ها ({})
+Annotations (Markdown)	حاشیه‌نویسی‌ها (Markdown)
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	ظاهر، زبان، چیدمان، پیش‌فرض‌های نمونه‌برداری و نشانی ارائه‌دهندگان را اعمال می‌کند. کلیدهای API دسته‌کلید شما دست‌نخورده باقی می‌مانند.
+Apply import	اعمال درون‌ریزی
+Architecture, tensor shapes, dtypes & stats	معماری، شکل تانسورها، نوع داده‌ها و آمارها
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	بسته‌های .modeldive.json، تنظیمات، یادداشت‌ها، نشست‌ها، دستورالعمل‌ها، مدل‌ها، مجموعه‌داده‌ها و فایل‌های زیستی را خودکار تشخیص می‌دهد.
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	از بسته فضای کاری، گزارش‌ها، یادداشت‌ها، دستورالعمل‌ها، مدل‌ها و مجموعه‌داده‌های خود پشتیبان بگیرید یا به اشتراک بگذارید.
+Bioinformatics file	فایل بیوانفورماتیک
+Choose file to import…	انتخاب فایل برای درون‌ریزی…
+Choose what to import:	انتخاب کنید چه مواردی درون‌ریزی شوند:
+Dataset file	فایل مجموعه‌داده
+Export / convert model weights…	برون‌ریزی / تبدیل وزن‌های مدل…
+Export bundle…	برون‌ریزی بسته…
+Export captured flights as MP4, GIF, or offline HTML	برون‌ریزی پروازهای ضبط‌شده به صورت MP4، GIF یا HTML آفلاین
+Export {} notes as readable Markdown (.md)	برون‌ریزی {} یادداشت به صورت Markdown خوانا (.md)
+Exported HTML report to {}	گزارش HTML در {} برون‌ریزی شد
+Exported bundle ({}) to {}	بسته ({}) در {} برون‌ریزی شد
+Exported model summary to {}	خلاصه مدل در {} برون‌ریزی شد
+Exported settings to {}	تنظیمات در {} برون‌ریزی شد
+Exported {} notes to {}	{} یادداشت در {} برون‌ریزی شد
+File not found: {}	فایل پیدا نشد: {}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	{} حاشیه‌نویسی پیدا شد. درون‌ریزی یادداشت‌های جدید را بدون تکرار موارد موجود ادغام می‌کند.
+Hugging Face & Kaggle	Hugging Face و Kaggle
+Import & Export	درون‌ریزی و برون‌ریزی
+Import / Export	درون‌ریزی / برون‌ریزی
+Import by type	درون‌ریزی بر اساس نوع
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	درون‌ریزی یا برون‌ریزی بسته‌های فضای کاری، مدل‌ها، گزارش‌ها، یادداشت‌ها و دستورالعمل‌ها (⇧⌘I / ⇧⌘E)
+Imported recipe "{}" into Convert.	دستورالعمل «{}» به تبدیل درون‌ریزی شد.
+Imported session "{}".	نشست «{}» درون‌ریزی شد.
+Imported settings (existing API keys preserved).	تنظیمات درون‌ریزی شد (کلیدهای API موجود حفظ شدند).
+Imported {}	{} درون‌ریزی شد
+Imported {} new annotations.	{} حاشیه‌نویسی جدید درون‌ریزی شد.
+Import…	درون‌ریزی…
+Includes active workspace selection (prompt, layer, head, token).	شامل انتخاب فعال فضای کاری (پرامپت، لایه، سر، توکن).
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	فایل JSON از حد ۳۲ مگابایت درون‌ریزی بیشتر است. برای مجموعه‌داده‌های بزرگ از JSONL یا Parquet استفاده کنید.
+Look inside every model	به درون هر مدل بنگرید
+Merge shared annotations, session, or Convert recipe (.json)	ادغام حاشیه‌نویسی‌ها، نشست یا دستورالعمل تبدیل اشتراک‌گذاری‌شده (.json)
+Model checkpoint / folder	نقطه ذخیره / پوشه مدل
+Model summary (JSON)	خلاصه مدل (JSON)
+ModelDive Settings	تنظیمات ModelDive
+ModelDive Workspace Bundle	بسته فضای کاری ModelDive
+No model is currently open.	در حال حاضر هیچ مدلی باز نیست.
+Notes, session or recipe	یادداشت‌ها، نشست یا دستورالعمل
+Nothing new to import (everything was already present).	مورد جدیدی برای درون‌ریزی وجود ندارد (همه‌چیز از قبل موجود بود).
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	باز کردن GGUF، Safetensors، ONNX، PyTorch، Core ML…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	باز کردن JSONL، CSV، TSV، Parquet یا Arrow در مجموعه‌داده‌ها
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	باز کردن PDB، mmCIF، FASTA، BAM، CRAM، VCF یا .h5ad
+Open a model first to export its HTML report	ابتدا یک مدل باز کنید تا گزارش HTML آن برون‌ریزی شود
+Open a model first to export its summary	ابتدا یک مدل باز کنید تا خلاصه آن برون‌ریزی شود
+Opening bioinformatics file…	در حال باز کردن فایل بیوانفورماتیک…
+Opening dataset…	در حال باز کردن مجموعه‌داده…
+Opening model…	در حال باز کردن مدل…
+Portable backup of your workspace — secrets and API keys are never included.	نسخه پشتیبان قابل‌حمل فضای کاری شما — رازها و کلیدهای API هرگز گنجانده نمی‌شوند.
+Press Esc to skip	برای رد شدن Esc را بزنید
+Quantisation Recipe	دستورالعمل کوانتیزاسیون
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	دستورالعمل کوانتیزاسیون «{}». درون‌ریزی آن را به دستورالعمل‌های ذخیره‌شده تبدیل ← کوانتیزه اضافه می‌کند.
+Quantisation recipes ({} recipes)	دستورالعمل‌های کوانتیزاسیون ({} دستورالعمل)
+Quantisation recipes ({})	دستورالعمل‌های کوانتیزاسیون ({})
+Quantise or export to GGUF, MLX, or Hugging Face	کوانتیزه یا برون‌ریزی به GGUF، MLX یا Hugging Face
+Quick single-item exports	برون‌ریزی سریع تک‌موردی
+Recordings & HTML replays…	ضبط‌ها و بازپخش‌های HTML…
+Replay intro	پخش مجدد مقدمه
+Replay launch intro	پخش مجدد مقدمه آغازین
+Restore settings, notes, sessions & recipes (.modeldive.json)	بازیابی تنظیمات، یادداشت‌ها، نشست‌ها و دستورالعمل‌ها (.modeldive.json)
+Sanitized settings.json without secrets	فایل settings.json پاک‌سازی‌شده بدون رازها
+Saved Session	نشست ذخیره‌شده
+Saved sessions ({} sessions)	نشست‌های ذخیره‌شده ({} نشست)
+Saved sessions ({})	نشست‌های ذخیره‌شده ({})
+Self-contained offline safety, provenance & card report	گزارش مستقل آفلاین ایمنی، منشأ و کارت مدل
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	نشست «{}» (نما: {}). درون‌ریزی آن را در کتابخانه نشست‌ها ذخیره و انتخاب آن را بازیابی می‌کند.
+Settings & preferences	تنظیمات و ترجیحات
+Settings & preferences (preserves existing API keys)	تنظیمات و ترجیحات (کلیدهای API موجود را حفظ می‌کند)
+Settings (JSON)	تنظیمات (JSON)
+Smart Import	درون‌ریزی هوشمند
+Stream remote models and datasets straight from the Hub	پخش مستقیم مدل‌ها و مجموعه‌داده‌های راه دور از Hub
+Trust & model report (HTML)	گزارش اعتماد و مدل (HTML)
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	قالب JSON ناشناخته است. یک بسته ModelDive، تنظیمات، یادداشت‌ها، نشست یا فایل دستورالعمل انتخاب کنید.
+Workspace Bundle (.modeldive.json)	بسته فضای کاری (.modeldive.json)
+Workspace bundle	بسته فضای کاری
+settings	تنظیمات
+{} recipes	{} دستورالعمل

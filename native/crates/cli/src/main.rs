@@ -1265,6 +1265,7 @@ fn main() -> ExitCode {
         if let Ok(view) = std::env::var("MODELDIVE_VIEW") {
             studio.select(&view);
         }
+        studio.play_launch_intro();
         modeldive_ui::run(Box::new(studio), "ModelDive", 1440.0, 900.0);
         return ExitCode::SUCCESS;
     }

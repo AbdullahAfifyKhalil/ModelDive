@@ -9532,3 +9532,87 @@ Loading SAE	SAE yükleniyor
 Loading SAE…	SAE yükleniyor…
 Select a model file or folder…	Bir model dosyası veya klasörü seçin…
 What it does	Ne işe yarar
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	**Tüm ModelDive çalışma alanınızı** veya tekil modelleri, raporları, notları, oturumları ve tarifleri cihazlar arasında aktarın.\n\n- **Taşınabilir Paketler** (`.modeldive.json`) ayarları, notları, oturumları ve tarifleri tek dosyada toplar.\n- **Hiçbir gizli bilgi dışa aktarılmaz:** API anahtarları ve Anahtar Zinciri bilgileri dışa aktarım dosyalarına **asla** yazılmaz.\n> İpucu: Herhangi bir `.modeldive.json` paketini doğrudan pencereye sürükleyip bırakabilirsiniz.
+Annotations & Notes	Açıklamalar ve Notlar
+Annotations & notes ({} items — merges without duplicates)	Açıklamalar ve notlar ({} öğe — yinelenmeden birleştirilir)
+Annotations & notes ({})	Açıklamalar ve notlar ({})
+Annotations (Markdown)	Açıklamalar (Markdown)
+Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	Görünüm, dil, düzen, örnekleme varsayılanları ve sağlayıcı URL’lerini uygular. Anahtar Zinciri API anahtarlarınıza dokunulmaz.
+Apply import	İçe aktarmayı uygula
+Architecture, tensor shapes, dtypes & stats	Mimari, tensör şekilleri, veri türleri ve istatistikler
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	.modeldive.json paketlerini, ayarları, notları, oturumları, tarifleri, modelleri, veri kümelerini ve biyo dosyalarını otomatik algılar.
+Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	Çalışma alanı paketinizi, raporları, notları, tarifleri, modelleri ve veri kümelerini yedekleyin veya paylaşın.
+Bioinformatics file	Biyoinformatik dosyası
+Choose file to import…	İçe aktarılacak dosyayı seç…
+Choose what to import:	Ne içe aktarılacağını seçin:
+Dataset file	Veri kümesi dosyası
+Export / convert model weights…	Model ağırlıklarını dışa aktar / dönüştür…
+Export bundle…	Paketi dışa aktar…
+Export captured flights as MP4, GIF, or offline HTML	Kaydedilen turları MP4, GIF veya çevrimdışı HTML olarak dışa aktar
+Export {} notes as readable Markdown (.md)	{} notu okunabilir Markdown (.md) olarak dışa aktar
+Exported HTML report to {}	HTML raporu {} konumuna dışa aktarıldı
+Exported bundle ({}) to {}	Paket ({}) {} konumuna dışa aktarıldı
+Exported model summary to {}	Model özeti {} konumuna dışa aktarıldı
+Exported settings to {}	Ayarlar {} konumuna dışa aktarıldı
+Exported {} notes to {}	{} not {} konumuna dışa aktarıldı
+File not found: {}	Dosya bulunamadı: {}
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	{} açıklama bulundu. İçe aktarma yeni notları mevcut olanları yinelemeden güvenle birleştirir.
+Hugging Face & Kaggle	Hugging Face ve Kaggle
+Import & Export	İçe ve Dışa Aktar
+Import / Export	İçe / Dışa Aktar
+Import by type	Türe göre içe aktar
+Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	Çalışma alanı paketlerini, modelleri, raporları, notları ve tarifleri içe veya dışa aktar (⇧⌘I / ⇧⌘E)
+Imported recipe "{}" into Convert.	"{}" tarifi Dönüştür bölümüne içe aktarıldı.
+Imported session "{}".	"{}" oturumu içe aktarıldı.
+Imported settings (existing API keys preserved).	Ayarlar içe aktarıldı (mevcut API anahtarları korundu).
+Imported {}	{} içe aktarıldı
+Imported {} new annotations.	{} yeni açıklama içe aktarıldı.
+Import…	İçe aktar…
+Includes active workspace selection (prompt, layer, head, token).	Etkin çalışma alanı seçimini (istem, katman, başlık, belirteç) içerir.
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	JSON dosyası 32 MB içe aktarma sınırını aşıyor. Büyük veri kümeleri için JSONL veya Parquet kullanın.
+Look inside every model	Her modelin içine bak
+Merge shared annotations, session, or Convert recipe (.json)	Paylaşılan açıklamaları, oturumu veya Dönüştür tarifini birleştir (.json)
+Model checkpoint / folder	Model kontrol noktası / klasörü
+Model summary (JSON)	Model özeti (JSON)
+ModelDive Settings	ModelDive Ayarları
+ModelDive Workspace Bundle	ModelDive Çalışma Alanı Paketi
+No model is currently open.	Şu anda açık model yok.
+Notes, session or recipe	Notlar, oturum veya tarif
+Nothing new to import (everything was already present).	İçe aktarılacak yeni öğe yok (her şey zaten mevcuttu).
+Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	GGUF, Safetensors, ONNX, PyTorch, Core ML aç…
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	Veri Kümeleri’nde JSONL, CSV, TSV, Parquet veya Arrow aç
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	PDB, mmCIF, FASTA, BAM, CRAM, VCF veya .h5ad aç
+Open a model first to export its HTML report	HTML raporunu dışa aktarmak için önce bir model açın
+Open a model first to export its summary	Özetini dışa aktarmak için önce bir model açın
+Opening bioinformatics file…	Biyoinformatik dosyası açılıyor…
+Opening dataset…	Veri kümesi açılıyor…
+Opening model…	Model açılıyor…
+Portable backup of your workspace — secrets and API keys are never included.	Çalışma alanınızın taşınabilir yedeği — gizli bilgiler ve API anahtarları asla eklenmez.
+Press Esc to skip	Atlamak için Esc tuşuna basın
+Quantisation Recipe	Kuantizasyon Tarifi
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	"{}" kuantizasyon tarifi. İçe aktarma bunu Dönüştür → Kuantize Et kayıtlı tariflerine ekler.
+Quantisation recipes ({} recipes)	Kuantizasyon tarifleri ({} tarif)
+Quantisation recipes ({})	Kuantizasyon tarifleri ({})
+Quantise or export to GGUF, MLX, or Hugging Face	GGUF, MLX veya Hugging Face’e kuantize et veya dışa aktar
+Quick single-item exports	Hızlı tek öğe dışa aktarımları
+Recordings & HTML replays…	Kayıtlar ve HTML tekrarları…
+Replay intro	Girişi tekrar oynat
+Replay launch intro	Başlangıç girişini tekrar oynat
+Restore settings, notes, sessions & recipes (.modeldive.json)	Ayarları, notları, oturumları ve tarifleri geri yükle (.modeldive.json)
+Sanitized settings.json without secrets	Gizli bilgi içermeyen temizlenmiş settings.json
+Saved Session	Kayıtlı Oturum
+Saved sessions ({} sessions)	Kayıtlı oturumlar ({} oturum)
+Saved sessions ({})	Kayıtlı oturumlar ({})
+Self-contained offline safety, provenance & card report	Bağımsız çevrimdışı güvenlik, köken ve kart raporu
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	"{}" oturumu (görünüm: {}). İçe aktarma bunu oturum kitaplığınıza kaydeder ve seçimini geri yükler.
+Settings & preferences	Ayarlar ve tercihler
+Settings & preferences (preserves existing API keys)	Ayarlar ve tercihler (mevcut API anahtarlarını korur)
+Settings (JSON)	Ayarlar (JSON)
+Smart Import	Akıllı İçe Aktarım
+Stream remote models and datasets straight from the Hub	Uzak modelleri ve veri kümelerini doğrudan Hub’dan aktar
+Trust & model report (HTML)	Güven ve model raporu (HTML)
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	Tanınmayan JSON biçimi. Bir ModelDive paketi, ayarlar, notlar, oturum veya tarif dosyası seçin.
+Workspace Bundle (.modeldive.json)	Çalışma Alanı Paketi (.modeldive.json)
+Workspace bundle	Çalışma alanı paketi
+settings	ayarlar
+{} recipes	{} tarif

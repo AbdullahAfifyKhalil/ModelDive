@@ -16,8 +16,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero External Crates](https://img.shields.io/badge/Rust-Zero%20External%20Crates-orange.svg)](native/Cargo.lock)
 [![Platforms](https://img.shields.io/badge/Platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey.svg)](#quick-start)
-[![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
+
+[![Model Formats](https://img.shields.io/badge/Formats-36%20Native%20(GGUF%20%C2%B7%20Safetensors%20%C2%B7%20ONNX%20%C2%B7%20PyTorch%20%C2%B7%20MLX)-2563eb.svg)](#every-format--model-family)
+[![Upstream Coverage](https://img.shields.io/badge/Architectures-2%2C029%2F2%2C029%20Upstream-0891b2.svg)](#every-format--model-family)
+[![LLM Families](https://img.shields.io/badge/LLMs-Llama%20%C2%B7%20Qwen%20%C2%B7%20Gemma%20%C2%B7%20DeepSeek%20%C2%B7%20Mistral%20%C2%B7%20MoE%20%C2%B7%20Mamba%20%C2%B7%20RWKV-4f46e5.svg)](#every-format--model-family)
+
+[![Modalities](https://img.shields.io/badge/13%20Model%20Kinds-LLMs%20%C2%B7%20VLMs%20%C2%B7%20Diffusion%20%C2%B7%20Audio%20%C2%B7%20Vision%20%C2%B7%20GNN%20%C2%B7%20RL-7c3aed.svg)](#every-format--model-family)
+[![Bio & Science](https://img.shields.io/badge/Bio%20%26%20Science-AlphaFold%20DB%20%C2%B7%20CellGemma%20%C2%B7%20PDB%20%C2%B7%20ESM--2-059669.svg)](#bioinformatics-deepmind-alphafold-db--cellgemma-suite)
+[![Studio & API](https://img.shields.io/badge/Studio%20%26%20API-92%20Live%20Views%20%C2%B7%203--D%2FWebXR%20%C2%B7%20OpenAI%20%26%20MCP-0f766e.svg)](#local-ai-assistant-openai-api-mcp--cli)
+
 [![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--1m-catalogue)
+[![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
 [![Tests](https://img.shields.io/badge/Tests-830%2B%20Passing-brightgreen.svg)](scripts/check_all.sh)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)
 

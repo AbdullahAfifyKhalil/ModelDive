@@ -47,6 +47,7 @@ pub struct Text {
     widths: HashMap<(String, u32, u16, Font), f32>,
     cache: HashMap<(String, u32, u16, Font), Line>,
     used: HashMap<(String, u32, u16, Font), u64>,
+    cache_bytes: usize,
     frame: u64,
 }
 
@@ -58,17 +59,26 @@ impl Default for Text {
 
 impl Text {
     pub fn new() -> Text {
-        Text { wraps: HashMap::new(), widths: HashMap::new(), cache: HashMap::new(), used: HashMap::new(), frame: 0 }
+        Text { wraps: HashMap::new(), widths: HashMap::new(), cache: HashMap::new(), used: HashMap::new(), cache_bytes: 0, frame: 0 }
     }
 
-    /// Call once per frame: lines not used for a while are forgotten.
+    /// Call once per frame: enforce a hard entry + byte cap with LRU eviction.
     pub fn next_frame(&mut self) {
         self.frame += 1;
-        if self.cache.len() > 4000 {
-            let cutoff = self.frame.saturating_sub(120);
-            let old: Vec<_> = self.used.iter().filter(|(_, &f)| f < cutoff).map(|(k, _)| k.clone()).collect();
-            for k in old {
-                self.cache.remove(&k);
+        const MAX_ENTRIES: usize = 3500;
+        const MAX_BYTES: usize = 48 * 1024 * 1024;
+        if self.cache.len() > MAX_ENTRIES || self.cache_bytes > MAX_BYTES {
+            let mut order: Vec<(_, u64)> = self.used.iter().map(|(k, &f)| (k.clone(), f)).collect();
+            order.sort_by_key(|&(_, f)| f);
+            let target_entries = MAX_ENTRIES * 3 / 4;
+            let target_bytes = MAX_BYTES * 3 / 4;
+            for (k, _) in order {
+                if self.cache.len() <= target_entries && self.cache_bytes <= target_bytes {
+                    break;
+                }
+                if let Some(removed) = self.cache.remove(&k) {
+                    self.cache_bytes = self.cache_bytes.saturating_sub(removed.mask.data.len());
+                }
                 self.used.remove(&k);
             }
         }
@@ -83,6 +93,7 @@ impl Text {
         self.used.insert(key.clone(), self.frame);
         if !self.cache.contains_key(&key) {
             let line = render(s, px as f32 / 4.0 / scale, font, scale);
+            self.cache_bytes = self.cache_bytes.saturating_add(line.mask.data.len());
             self.cache.insert(key.clone(), line);
         }
         &self.cache[&key]
@@ -194,7 +205,7 @@ impl Text {
             return s.to_string();
         }
         let chars: Vec<char> = s.chars().collect();
-        let (mut lo, mut hi) = (0usize, chars.len());
+        let (mut lo, mut hi) = (0usize, chars.len().saturating_sub(1));
         while lo < hi {
             let mid = (lo + hi).div_ceil(2);
             let t: String = chars[..mid].iter().collect::<String>() + "…";
@@ -205,7 +216,7 @@ impl Text {
             }
         }
         // Do not cleave a combining mark, variation selector, or ZWJ sequence off its base character.
-        while lo > 0 && is_cluster_continuation(chars[lo]) {
+        while lo > 0 && lo < chars.len() && is_cluster_continuation(chars[lo]) {
             lo -= 1;
         }
         while lo > 0 && chars[lo - 1] == '\u{200D}' {
@@ -467,6 +478,9 @@ unsafe fn cached_font(font: Font, px: f64) -> sys::CFTypeRef {
     thread_local! {
         static FONTS: RefCell<HashMap<(Font, u32), usize>> = RefCell::new(HashMap::new());
     }
+    if !px.is_finite() || px <= 0.0 {
+        return std::ptr::null();
+    }
     let key = (font, (px * 4.0).round() as u32);
     FONTS.with(|m| {
         let mut m = m.borrow_mut();
@@ -486,9 +500,13 @@ unsafe fn cached_font(font: Font, px: f64) -> sys::CFTypeRef {
             Font::Medium | Font::Bold => CTFontCreateUIFontForLanguage(3, px, std::ptr::null()),
             Font::Mono => {
                 let name = CFStringCreateWithBytes(std::ptr::null(), b"Menlo".as_ptr(), 5, 0x0800_0100, 0);
-                let f = CTFontCreateWithName(name, px * 0.95, std::ptr::null());
-                CFRelease(name);
-                f
+                if name.is_null() {
+                    CTFontCreateUIFontForLanguage(2, px, std::ptr::null())
+                } else {
+                    let f = CTFontCreateWithName(name, px * 0.95, std::ptr::null());
+                    CFRelease(name);
+                    f
+                }
             }
         };
         if !f.is_null() {
@@ -636,9 +654,15 @@ unsafe fn glyph_boxes(s: &str, line: sys::CFTypeRef, scale: f32) -> Vec<(usize, 
     }
     map.push(s.len());
     let runs = CTLineGetGlyphRuns(line);
+    if runs.is_null() {
+        return Vec::new();
+    }
     let mut out = Vec::new();
     for r in 0..CFArrayGetCount(runs) {
         let run = CFArrayGetValueAtIndex(runs, r);
+        if run.is_null() {
+            continue;
+        }
         let n = CTRunGetGlyphCount(run);
         if n <= 0 {
             continue;

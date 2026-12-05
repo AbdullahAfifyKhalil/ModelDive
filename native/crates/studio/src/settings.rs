@@ -150,6 +150,8 @@ pub struct Settings {
     pub assistant_open: bool,
     /// The assistant opened itself once, with its welcome, after the first model (first run).
     pub assistant_welcomed: bool,
+    /// The interactive app tour has been shown once on first launch.
+    pub tour_seen: bool,
     /// Width of the assistant panel, in points (dragged by its edge).
     pub assistant_width: usize,
     pub providers: Vec<Provider>,
@@ -199,6 +201,7 @@ impl Default for Settings {
             record_folder: rec_dir.display().to_string(),
             assistant_open: false,
             assistant_welcomed: false,
+            tour_seen: false,
             assistant_width: 400,
             providers: presets(),
             provider: 0,
@@ -375,6 +378,7 @@ impl Settings {
         }
         s.assistant_open = get_bool("assistant_open", s.assistant_open);
         s.assistant_welcomed = get_bool("assistant_welcomed", s.assistant_welcomed);
+        s.tour_seen = get_bool("tour_seen", s.tour_seen);
         s.assistant_width = get_usize("assistant_width", s.assistant_width).clamp(320, 760);
         s.keys_in_keychain = get_bool("keys_in_keychain", s.keys_in_keychain);
         s.assistant_tools = get_bool("assistant_tools", s.assistant_tools);
@@ -432,6 +436,7 @@ impl Settings {
         j.insert("record_folder", self.record_folder.clone());
         j.insert("assistant_open", self.assistant_open);
         j.insert("assistant_welcomed", self.assistant_welcomed);
+        j.insert("tour_seen", self.tour_seen);
         j.insert("assistant_width", self.assistant_width as i64);
         j.insert("keys_in_keychain", self.keys_in_keychain);
         j.insert("assistant_tools", self.assistant_tools);

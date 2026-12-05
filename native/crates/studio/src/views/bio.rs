@@ -206,6 +206,13 @@ impl Bio {
                 return;
             }
         }
+        const MAX_WHOLE_BIO: u64 = 256 * 1024 * 1024;
+        if let Ok(meta) = std::fs::metadata(path) {
+            if meta.len() > MAX_WHOLE_BIO {
+                self.error = Some(trf("File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.", &[&crate::util::bytes(meta.len() as f64)]));
+                return;
+            }
+        }
         let data = match std::fs::read(path) {
             Ok(d) => d,
             Err(e) => {

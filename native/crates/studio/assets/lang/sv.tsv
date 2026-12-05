@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	Bakgrundsuppgiften stoppade oväntat
 The probe prompt produced no tokens.	Testprompten producerade inga tokens.
 The prompt produced no tokens.	Prompten producerade inga tokens.
 This layer reported no channel data.	Detta lager rapporterade inga kanaldata.
+1,041 algorithms, AlphaFold DB & CellGemma	1 041 algoritmer, AlphaFold DB & CellGemma
+1,041 interactive algos	1 041 interaktiva alg.
+25 languages · RTL	25 språk · RTL
+3-D & Spatial	3-D & Rumsligt
+36 formats · 2,029 archs	36 format · 2 029 ark.
+92 live views	92 livevyer
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	En inbyggd studio helt utan tredjepartsberoenden för att inspektera, köra, visualisera och träna AI-modeller lokalt eller direkt från Hugging Face — över 36 format och 2 029 arkitekturer.
+Algorithms & Science	Algoritmer & Vetenskap
+AlphaFold 3-D viewer	AlphaFold 3-D-visare
+Ask AI (⌘J)	Fråga AI (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	Fråga AI, OpenAI-API, MCP & 25 språk
+Attention & Logit Lens	Attention & Logit Lens
+Browse Hugging Face	Bläddra i Hugging Face
+Build & Optimise	Bygg & Optimera
+Built-in engine	Inbyggd motor
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	Chatta med en AI-assistent som ser din aktuella vy, exponera öppna modeller via ett lokalt OpenAI-kompatibelt API och MCP-server och arbeta på 25 språk med inbyggt RTL.
+Click a source	Klicka på en källa
+Click any layer	Klicka på ett lager
+Close tour	Stäng rundtur
+Connected Studio	Uppkopplad Studio
+Deep Interpretability	Djup Tolkbarhet
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	Designa neurala arkitekturer visuellt, träna LoRA-adaptrar med live-förlusttelemetri, kvantisera ner till 2 bitar och slå samman vikter på din egen hårdvara.
+Drag temperature	Dra temperatur
+Drag to orbit 3-D	Dra för att rotera 3-D
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	Utforska 1 041 interaktiva animerade algoritmer med livekod, granska 3-D AlphaFold-proteinstrukturer och kör encells-perturbationsmodeller i Bio.
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	Flyg genom en 3-D neural arkitektur i realtid, skiva vikttensorer som en medicinsk MR-skanning och strömma scenen direkt till ett WebXR VR-headset.
+GGUF & 2-bit quantise	GGUF & 2-bit kvantisering
+Hover endpoints	Hovra över slutpunkter
+Hover orbiting nodes	Hovra över noder i omlopp
+Hugging Face streaming	Hugging Face-strömning
+Instant mmap	Direkt mmap
+Kaggle integration	Kaggle-integration
+Live CellGemma	Live CellGemma
+Live Everywhere	Live överallt
+Live LaTeX math	Live LaTeX-matte
+Live token probabilities	Live tokensannolikheter
+LoRA & fine-tuning	LoRA & finjustering
+Local OpenAI & MCP	Lokal OpenAI & MCP
+Look inside every layer and equation	Se in i varje lager och ekvation
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive minnesmappar lokala filer och hämtar fjärrvikter per byteintervall, så även enorma modeller öppnas på millisekunder utan att fylla ditt RAM-minne.
+Open 3-D World	Öppna 3-D-värld
+Open Algorithms	Öppna Algoritmer
+Open Ask AI	Öppna Fråga AI
+Open Bio	Öppna Bio
+Open Design	Öppna Design
+Open Live	Öppna Live
+Open locally or stream from Hugging Face	Öppna lokalt eller strömma från Hugging Face
+Pause animation	Pausa animering
+Pick a precision	Välj precision
+Previous	Föregående
+Record & replay	Spela in & spela upp
+Replay animation	Spela upp animering igen
+Resume animation	Återuppta animering
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	Kör text-, bild-, ljud- och multimodala modeller med inbyggd inferensmotor — inspektera tokensannolikheter, attention-bågar, entropi och KV-cacheflöde i varje steg.
+SAE & activation patching	SAE & aktiveringspatchning
+Skip tour	Hoppa över rundtur
+Start exploring	Börja utforska
+Studio Overview	Studioöversikt
+Switch lab mode	Byt labbläge
+Take the app tour	Ta apprundturen
+Take the interactive app tour	Ta den interaktiva apprundturen
+Tour	Rundtur
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	Spåra residualströmmar, attention-huvuden, Logit Lens-prognoser, aktiveringspatchning, SAE-drag och MoE-routning tillsammans med levande interaktiva LaTeX-ekvationer.
+Train, fine-tune, quantise & merge locally	Träna, finjustera, kvantisera & slå samman lokalt
+Visual model designer	Visuell modelldesigner
+Walk inside your model in 3-D and VR	Gå in i din modell i 3-D och VR
+Walk-inside 3-D world	Gångbar 3-D-värld
+Watch every token think in real time	Se varje token tänka i realtid
+WebXR VR headsets	WebXR VR-headset
+Weight tensor MRI	Vikttensor-MRI
+Welcome to ModelDive	Välkommen till ModelDive
+Zero-Copy Loading	Nollkopieringsladdning
+Zero-dependency Rust	Beroendefri Rust
+{}. {}	{}. {}
+Auto-generated output path…	Automatisk utdatasökväg…
+Browse…	Bläddra…
+Choose a model file or folder…	Välj en modellfil eller mapp…
+Exporting…	Exporterar…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	Filen är för stor för att laddas helt ({}); placera ett .bai / .csi / .tbi / .crai-index bredvid.
+How to use	Så använder du den
+Loading SAE	Läser in SAE
+Loading SAE…	Läser in SAE…
+Select a model file or folder…	Välj en modellfil eller mapp…
+What it does	Vad den gör

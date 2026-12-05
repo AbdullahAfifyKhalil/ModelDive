@@ -139,8 +139,7 @@ fn field_f(v: &str) -> Option<f64> {
 /// The open model, when it is a Llama-family folder that can be fine-tuned in full.
 fn finetunable(ctx: &Ctx) -> Option<PathBuf> {
     let m = ctx.model.as_ref()?;
-    let folder = if m.path.is_dir() { m.path.clone() } else { m.path.parent()?.to_path_buf() };
-    let c = Json::parse(&std::fs::read_to_string(folder.join("config.json")).ok()?).ok()?;
+    let c = m.source.config();
     let t = c.get("model_type").and_then(Json::as_str)?;
     matches!(t, "llama" | "qwen2" | "mistral").then_some(m.path.clone())
 }

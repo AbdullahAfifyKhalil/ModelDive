@@ -17,6 +17,7 @@ use crate::Ctx;
 #[derive(Default)]
 pub struct Recordings {
     list: Vec<Recording>,
+    loaded: bool,
     loaded_at: f64,
     chosen: Option<String>,
     /// Only this view's recordings (English name), or all.
@@ -27,8 +28,10 @@ pub struct Recordings {
 
 impl Recordings {
     fn refresh(&mut self, now: f64, force: bool) {
-        if force || self.list.is_empty() || now - self.loaded_at > 1.0 || self.list.iter().any(|r| r.live) {
+        let interval = if self.list.iter().any(|r| r.live) { 0.5 } else { 2.0 };
+        if force || !self.loaded || (now - self.loaded_at).abs() >= interval {
             self.list = recordings::all();
+            self.loaded = true;
             self.loaded_at = now;
         }
     }

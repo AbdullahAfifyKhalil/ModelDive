@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	Die Hintergrundaufgabe wurde unerwartet
 The probe prompt produced no tokens.	Der Test-Prompt hat keine Tokens erzeugt.
 The prompt produced no tokens.	Der Prompt hat keine Tokens erzeugt.
 This layer reported no channel data.	Diese Schicht hat keine Kanaldaten gemeldet.
+1,041 algorithms, AlphaFold DB & CellGemma	1.041 Algorithmen, AlphaFold DB & CellGemma
+1,041 interactive algos	1.041 interaktive Algos
+25 languages · RTL	25 Sprachen · RTL
+3-D & Spatial	3-D & Räumlich
+36 formats · 2,029 archs	36 Formate · 2.029 Archs
+92 live views	92 Live-Ansichten
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	Ein natives Studio ohne Drittanbieter-Abhängigkeiten zum Inspizieren, Ausführen, Visualisieren und Trainieren von KI-Modellen lokal oder direkt von Hugging Face — über 36 Formate und 2.029 Architekturen.
+Algorithms & Science	Algorithmen & Wissenschaft
+AlphaFold 3-D viewer	AlphaFold 3-D-Viewer
+Ask AI (⌘J)	KI fragen (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	KI fragen, OpenAI-API, MCP & 25 Sprachen
+Attention & Logit Lens	Attention & Logit Lens
+Browse Hugging Face	Hugging Face durchsuchen
+Build & Optimise	Bauen & Optimieren
+Built-in engine	Integrierte Engine
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	Chatten Sie mit einem KI-Assistenten, der Ihre aktuelle Ansicht sieht, stellen Sie jedes Modell über eine lokale OpenAI-API und MCP bereit und arbeiten Sie in 25 Sprachen mit nativem RTL.
+Click a source	Quelle anklicken
+Click any layer	Schicht anklicken
+Close tour	Tour schließen
+Connected Studio	Vernetztes Studio
+Deep Interpretability	Tiefe Interpretierbarkeit
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	Entwerfen Sie neuronale Architekturen visuell, trainieren Sie LoRA-Adapter mit Live-Loss-Telemetrie, quantisieren Sie bis auf 2 Bit und führen Sie Gewichte lokal zusammen.
+Drag temperature	Temperatur ziehen
+Drag to orbit 3-D	Zum 3-D-Drehen ziehen
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	Erkunden Sie 1.041 interaktiv animierte Algorithmen mit Live-Code, untersuchen Sie 3-D-AlphaFold-Proteinstrukturen und führen Sie Einzelzell-Perturbationsmodelle in Bio aus.
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	Fliegen Sie in Echtzeit durch eine 3-D-Architektur, schneiden Sie Gewichtstensoren wie im medizinischen MRT und streamen Sie die Szene direkt an ein WebXR-VR-Headset.
+GGUF & 2-bit quantise	GGUF- & 2-Bit-Quantisierung
+Hover endpoints	Endpunkte überfahren
+Hover orbiting nodes	Umlaufende Knoten überfahren
+Hugging Face streaming	Hugging Face Streaming
+Instant mmap	Sofortiges mmap
+Kaggle integration	Kaggle-Integration
+Live CellGemma	Live-CellGemma
+Live Everywhere	Überall live
+Live LaTeX math	Live-LaTeX-Mathe
+Live token probabilities	Live-Token-Wahrscheinlichkeiten
+LoRA & fine-tuning	LoRA & Feinabstimmung
+Local OpenAI & MCP	Lokales OpenAI & MCP
+Look inside every layer and equation	Blick in jede Schicht und Gleichung
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive blendet lokale Dateien per mmap ein und lädt entfernte Gewichte per Byte-Range, sodass selbst riesige Modelle in Millisekunden öffnen, ohne den RAM zu füllen.
+Open 3-D World	3-D-Welt öffnen
+Open Algorithms	Algorithmen öffnen
+Open Ask AI	KI fragen öffnen
+Open Bio	Bio öffnen
+Open Design	Design öffnen
+Open Live	Live öffnen
+Open locally or stream from Hugging Face	Lokal öffnen oder von Hugging Face streamen
+Pause animation	Animation pausieren
+Pick a precision	Präzision wählen
+Previous	Zurück
+Record & replay	Aufnehmen & wiedergeben
+Replay animation	Animation wiederholen
+Resume animation	Animation fortsetzen
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	Führen Sie Text-, Bild-, Audio- und Multimodale Modelle mit der integrierten Engine aus — beobachten Sie Live-Token-Wahrscheinlichkeiten, Attention-Bögen, Entropie und KV-Cache in Echtzeit.
+SAE & activation patching	SAE & Aktivierungs-Patching
+Skip tour	Tour überspringen
+Start exploring	Entdecken starten
+Studio Overview	Studio-Überblick
+Switch lab mode	Labormodus wechseln
+Take the app tour	App-Tour starten
+Take the interactive app tour	Interaktive App-Tour starten
+Tour	Tour
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	Verfolgen Sie Residualströme, Attention-Köpfe, Logit-Lens-Vorhersagen, Aktivierungs-Patching, SAE-Features und MoE-Routing zusammen mit interaktiven Live-LaTeX-Gleichungen.
+Train, fine-tune, quantise & merge locally	Lokal trainieren, feinabstimmen, quantisieren & mergen
+Visual model designer	Visueller Modell-Designer
+Walk inside your model in 3-D and VR	In 3-D und VR durch Ihr Modell gehen
+Walk-inside 3-D world	Begehbare 3-D-Welt
+Watch every token think in real time	Jedem Token in Echtzeit beim Denken zusehen
+WebXR VR headsets	WebXR-VR-Headsets
+Weight tensor MRI	Gewichtstensor-MRT
+Welcome to ModelDive	Willkommen bei ModelDive
+Zero-Copy Loading	Zero-Copy-Laden
+Zero-dependency Rust	Zero-Dependency Rust
+{}. {}	{}. {}
+Auto-generated output path…	Automatischer Ausgabepfad…
+Browse…	Durchsuchen…
+Choose a model file or folder…	Modelldatei oder -ordner wählen…
+Exporting…	Wird exportiert…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	Datei ist zu groß zum vollständigen Laden ({}); legen Sie einen .bai / .csi / .tbi / .crai-Index daneben.
+How to use	Anwendung
+Loading SAE	SAE wird geladen
+Loading SAE…	SAE wird geladen…
+Select a model file or folder…	Modelldatei oder -ordner auswählen…
+What it does	Funktion

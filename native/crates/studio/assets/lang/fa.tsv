@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	کار پس‌زمینه به‌طور 
 The probe prompt produced no tokens.	اعلان کاوش هیچ توکنی تولید نکرد.
 The prompt produced no tokens.	اعلان هیچ توکنی تولید نکرد.
 This layer reported no channel data.	این لایه هیچ دادهٔ کانالی گزارش نکرد.
+1,041 algorithms, AlphaFold DB & CellGemma	۱٬۰۴۱ الگوریتم، AlphaFold DB و CellGemma
+1,041 interactive algos	۱٬۰۴۱ الگوریتم تعاملی
+25 languages · RTL	۲۵ زبان · RTL بومی
+3-D & Spatial	سه‌بعدی و فضایی
+36 formats · 2,029 archs	۳۶ قالب · ۲٬۰۲۹ معماری
+92 live views	۹۲ نمای زنده
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	یک استودیوی بومی و بدون وابستگی خارجی برای بررسی، اجرا، بصری‌سازی و آموزش مدل‌های هوش مصنوعی به‌صورت محلی یا مستقیم از Hugging Face — در ۳۶ قالب و ۲٬۰۲۹ معماری.
+Algorithms & Science	الگوریتم‌ها و علم
+AlphaFold 3-D viewer	نمایشگر سه‌بعدی AlphaFold
+Ask AI (⌘J)	پرسش از هوش مصنوعی (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	پرسش از هوش مصنوعی، API اوپن‌ای‌آی، MCP و ۲۵ زبان
+Attention & Logit Lens	توجه و لنز لوجیت
+Browse Hugging Face	مرور Hugging Face
+Build & Optimise	ساخت و بهینه‌سازی
+Built-in engine	موتور داخلی
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	با دستیار هوش مصنوعی که نمای فعلی شما را می‌بیند گفتگو کنید، هر مدل باز را با API محلی سازگار با OpenAI و سرور MCP ارائه دهید و در ۲۵ زبان با RTL بومی کار کنید.
+Click a source	روی یک منبع کلیک کنید
+Click any layer	روی هر لایه کلیک کنید
+Close tour	بستن تور
+Connected Studio	استودیوی متصل
+Deep Interpretability	تفسیرپذیری عمیق
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	معماری‌های عصبی را به‌صورت بصری طراحی کنید، آداپتورهای LoRA را با پایش زنده خطا آموزش دهید، مدل‌ها را تا ۲ بیت کوانتایز کنید و وزن‌ها را روی سخت‌افزار خود ادغام کنید.
+Drag temperature	دما را بکشید
+Drag to orbit 3-D	برای چرخش سه‌بعدی بکشید
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	۱٬۰۴۱ الگوریتم تعاملی متحرک را با کد زنده کاوش کنید، ساختارهای سه‌بعدی پروتئین AlphaFold را ببینید و مدل‌های اغتشاش تک‌سلولی را در Bio اجرا کنید.
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	در معماری عصبی سه‌بعدی در لحظه پرواز کنید، تنسورهای وزن را مانند اسکن MRI برش دهید و صحنه را مستقیم به هدست واقعیت مجازی WebXR بفرستید.
+GGUF & 2-bit quantise	کوانتایز GGUF و ۲ بیتی
+Hover endpoints	نشانگر را روی گره‌ها ببرید
+Hover orbiting nodes	نشانگر را روی مدارها ببرید
+Hugging Face streaming	پخش زنده Hugging Face
+Instant mmap	نگاشت فوری mmap
+Kaggle integration	یکپارچگی Kaggle
+Live CellGemma	CellGemma زنده
+Live Everywhere	همه‌جا زنده
+Live LaTeX math	ریاضیات زنده LaTeX
+Live token probabilities	احتمال زنده توکن‌ها
+LoRA & fine-tuning	LoRA و تنظیم دقیق
+Local OpenAI & MCP	OpenAI محلی و MCP
+Look inside every layer and equation	نگاهی به درون هر لایه و معادله
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive فایل‌های محلی را در حافظه نگاشت می‌کند و وزن‌های راه دور را با بازه بایت می‌گیرد، بنابراین مدل‌های عظیم در چند میلی‌ثانیه بدون پر کردن RAM باز می‌شوند.
+Open 3-D World	باز کردن دنیای سه‌بعدی
+Open Algorithms	باز کردن الگوریتم‌ها
+Open Ask AI	باز کردن پرسش از AI
+Open Bio	باز کردن Bio
+Open Design	باز کردن طراحی
+Open Live	باز کردن نمای زنده
+Open locally or stream from Hugging Face	محلی باز کنید یا از Hugging Face استریم کنید
+Pause animation	توقف موقت انیمیشن
+Pick a precision	انتخاب دقت
+Previous	قبلی
+Record & replay	ضبط و بازپخش
+Replay animation	پخش مجدد انیمیشن
+Resume animation	ادامه انیمیشن
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	مدل‌های متن، تصویر، صدا و چندرسانه‌ای را با موتور داخلی اجرا کنید — احتمال زنده توکن‌ها، کمان‌های توجه، آنتروپی و جریان کش KV را در هر گام ببینید.
+SAE & activation patching	SAE و وصله فعال‌سازی
+Skip tour	رد کردن تور
+Start exploring	شروع کاوش
+Studio Overview	نمای کلی استودیو
+Switch lab mode	تغییر حالت آزمایشگاه
+Take the app tour	شروع تور برنامه
+Take the interactive app tour	شروع تور تعاملی برنامه
+Tour	تور
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	جریان‌های باقی‌مانده، سرهای توجه، پیش‌بینی‌های لنز لوجیت، وصله فعال‌سازی، ویژگی‌های SAE و مسیریابی متخصصان MoE را همراه با معادلات تعاملی LaTeX دنبال کنید.
+Train, fine-tune, quantise & merge locally	آموزش، تنظیم دقیق، کوانتایز و ادغام محلی
+Visual model designer	طراح بصری مدل
+Walk inside your model in 3-D and VR	درون مدل خود به‌صورت سه‌بعدی و VR قدم بزنید
+Walk-inside 3-D world	دنیای سه‌بعدی قابل پیمایش
+Watch every token think in real time	فکر کردن هر توکن را در لحظه ببینید
+WebXR VR headsets	هدست‌های VR با WebXR
+Weight tensor MRI	اسکن MRI تنسور وزن
+Welcome to ModelDive	به ModelDive خوش آمدید
+Zero-Copy Loading	بارگذاری بدون کپی
+Zero-dependency Rust	Rust بدون وابستگی
+{}. {}	{}. {}
+Auto-generated output path…	مسیر خروجی خودکار…
+Browse…	مرور…
+Choose a model file or folder…	یک فایل یا پوشه مدل انتخاب کنید…
+Exporting…	در حال خروجی گرفتن…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	فایل برای بارگذاری کامل بیش از حد بزرگ است ({})؛ یک نمایه ‎.bai / .csi / .tbi / .crai کنار آن قرار دهید.
+How to use	نحوه استفاده
+Loading SAE	بارگذاری SAE
+Loading SAE…	در حال بارگذاری SAE…
+Select a model file or folder…	یک فایل یا پوشه مدل انتخاب کنید…
+What it does	کاربرد

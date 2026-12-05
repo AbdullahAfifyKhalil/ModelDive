@@ -830,6 +830,12 @@ impl Watch {
     }
 }
 
+impl Drop for Watch {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
 impl View for Watch {
     fn name(&self) -> &'static str {
         mark("Watch mode")

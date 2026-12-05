@@ -702,7 +702,13 @@ impl View for About {
             let text = &tr("Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.");
             let h = ui.paragraph_height(w, text, 13.5, Font::Regular);
             ui.paragraph(Rect::new(x, y, w, h + 10.0), text, 13.5, Font::Regular, t.ink2);
-            y += h + 26.0;
+            y += h + 16.0;
+            let tour_lbl = format!("▶ {}", tr("Take the app tour"));
+            let tour_w = ui.button_width(&tour_lbl).max(168.0);
+            if ui.button(Rect::new(x + (w - tour_w) / 2.0, y, tour_w, 32.0), &tour_lbl, ButtonKind::Primary) {
+                crate::shell::tour::request_open();
+            }
+            y += 46.0;
             ui.divider_h(x + w * 0.2, x + w * 0.8, y);
             y += 26.0;
             ui.label_center(Rect::new(x, y, w, 18.0), &trf("Made by Afify Enterprises · {}", &[&2026]), 11.0, Font::Medium, t.muted);

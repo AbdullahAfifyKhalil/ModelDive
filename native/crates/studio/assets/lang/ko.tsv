@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	백그라운드 작업이 예기치 않
 The probe prompt produced no tokens.	프로브 프롬프트에서 토큰이 생성되지 않았습니다.
 The prompt produced no tokens.	프롬프트에서 토큰이 생성되지 않았습니다.
 This layer reported no channel data.	이 레이어에서 채널 데이터가 보고되지 않았습니다.
+1,041 algorithms, AlphaFold DB & CellGemma	1,041개 알고리즘, AlphaFold DB 및 CellGemma
+1,041 interactive algos	1,041개 대화형 알고리즘
+25 languages · RTL	25개 언어 · RTL
+3-D & Spatial	3-D 및 공간
+36 formats · 2,029 archs	36개 형식 · 2,029개 아키텍처
+92 live views	92개 라이브 뷰
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	외부 의존성 없는 네이티브 스튜디오로, 36개 형식과 2,029개 아키텍처의 AI 모델을 로컬 또는 Hugging Face에서 직접 검사·실행·시각화·학습합니다.
+Algorithms & Science	알고리즘 및 과학
+AlphaFold 3-D viewer	AlphaFold 3-D 뷰어
+Ask AI (⌘J)	AI에게 묻기 (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	AI에게 묻기, OpenAI API, MCP 및 25개 언어
+Attention & Logit Lens	어텐션 및 로짓 렌즈
+Browse Hugging Face	Hugging Face 탐색
+Build & Optimise	구축 및 최적화
+Built-in engine	내장 추론 엔진
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	현재 화면을 보는 AI 어시스턴트와 대화하고, 열린 모델을 로컬 OpenAI 호환 API 및 MCP 서버로 제공하며, 네이티브 RTL 포함 25개 언어로 작업하세요.
+Click a source	소스 클릭
+Click any layer	레이어 클릭
+Close tour	투어 닫기
+Connected Studio	연결된 스튜디오
+Deep Interpretability	심층 해석 가능성
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	신경망 아키텍처를 시각적으로 설계하고, 실시간 손실 텔레메트리로 LoRA 어댑터를 학습하며, 2비트까지 양자화하고 로컬 하드웨어에서 가중치를 병합하세요.
+Drag temperature	온도 드래그
+Drag to orbit 3-D	드래그하여 3-D 회전
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	라이브 코드가 포함된 1,041개 애니메이션 알고리즘을 탐색하고, 3-D AlphaFold 단백질 구조를 살피며, Bio에서 단일 세포 섭동 모델을 실행하세요.
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	실시간 3-D 신경망 아키텍처 내부를 비행하고, 의료 MRI처럼 가중치 텐서를 단면으로 자르며, 장면을 WebXR VR 헤드셋으로 바로 스트리밍하세요.
+GGUF & 2-bit quantise	GGUF 및 2비트 양자화
+Hover endpoints	엔드포인트에 커서 올리기
+Hover orbiting nodes	궤도 노드에 커서 올리기
+Hugging Face streaming	Hugging Face 스트리밍
+Instant mmap	즉시 mmap
+Kaggle integration	Kaggle 연동
+Live CellGemma	실시간 CellGemma
+Live Everywhere	어디서나 라이브
+Live LaTeX math	실시간 LaTeX 수식
+Live token probabilities	실시간 토큰 확률
+LoRA & fine-tuning	LoRA 및 파인튜닝
+Local OpenAI & MCP	로컬 OpenAI 및 MCP
+Look inside every layer and equation	모든 레이어와 수식 내부 들여다보기
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive는 로컬 파일을 메모리 매핑하고 원격 가중치를 바이트 범위로 가져와, 초대형 모델도 RAM을 채우지 않고 밀리초 만에 엽니다.
+Open 3-D World	3-D 월드 열기
+Open Algorithms	알고리즘 열기
+Open Ask AI	AI에게 묻기 열기
+Open Bio	Bio 열기
+Open Design	디자인 열기
+Open Live	라이브 열기
+Open locally or stream from Hugging Face	로컬로 열거나 Hugging Face에서 스트리밍
+Pause animation	애니메이션 일시정지
+Pick a precision	정밀도 선택
+Previous	이전
+Record & replay	녹화 및 재생
+Replay animation	애니메이션 다시 재생
+Resume animation	애니메이션 계속
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	내장 추론 엔진으로 텍스트·비전·오디오·멀티모달 모델을 실행하며 매 단계의 실시간 토큰 확률, 어텐션 아크, 엔트로피 및 KV-캐시 흐름을 확인하세요.
+SAE & activation patching	SAE 및 활성화 패칭
+Skip tour	투어 건너뛰기
+Start exploring	탐색 시작
+Studio Overview	스튜디오 개요
+Switch lab mode	실험실 모드 전환
+Take the app tour	앱 투어 시작
+Take the interactive app tour	대화형 앱 투어 시작
+Tour	투어
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	실시간 대화형 LaTeX 수식과 함께 잔차 스트림, 어텐션 헤드, 로짓 렌즈 예측, 활성화 패칭, SAE 특징 및 MoE 전문가 라우팅을 추적하세요.
+Train, fine-tune, quantise & merge locally	로컬에서 학습·파인튜닝·양자화·병합
+Visual model designer	시각적 모델 디자이너
+Walk inside your model in 3-D and VR	3-D와 VR로 모델 내부를 걸어보세요
+Walk-inside 3-D world	걸어 들어가는 3-D 월드
+Watch every token think in real time	모든 토큰의 사고 과정을 실시간으로 보기
+WebXR VR headsets	WebXR VR 헤드셋
+Weight tensor MRI	가중치 텐서 MRI
+Welcome to ModelDive	ModelDive에 오신 것을 환영합니다
+Zero-Copy Loading	제로카피 로딩
+Zero-dependency Rust	의존성 제로 Rust
+{}. {}	{}. {}
+Auto-generated output path…	자동 생성 출력 경로…
+Browse…	찾아보기…
+Choose a model file or folder…	모델 파일 또는 폴더 선택…
+Exporting…	내보내는 중…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	파일이 너무 커서 전체를 불러올 수 없습니다 ({}); 옆에 .bai / .csi / .tbi / .crai 인덱스를 두세요.
+How to use	사용 방법
+Loading SAE	SAE 불러오는 중
+Loading SAE…	SAE 불러오는 중…
+Select a model file or folder…	모델 파일 또는 폴더 선택…
+What it does	기능 설명

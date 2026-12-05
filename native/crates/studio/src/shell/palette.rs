@@ -54,6 +54,7 @@ pub enum Command {
     Kaggle,
     AskAi,
     AskView,
+    Tour,
 }
 
 impl Studio {
@@ -103,6 +104,7 @@ impl Studio {
         }
         out.push((Command::Hub, tr(mark("Open from Hugging Face…")), "Hugging Face".into()));
         out.push((Command::Kaggle, tr(mark("Open from Kaggle…")), "Kaggle".into()));
+        out.push((Command::Tour, format!("▶ {}", tr(mark("Take the app tour"))), tr(mark("Tour"))));
         if self.history.can_back() {
             out.push((Command::Back, tr(mark("Back")), "⌘[".into()));
         }
@@ -141,12 +143,13 @@ impl Studio {
                     Command::Plugin(_, a) => a.as_str(),
                     Command::AskAi => "Ask AI assistant chat",
                     Command::AskView => "Ask about this view assistant explain",
+                    Command::Tour => "Take the app tour walkthrough guide features motion",
                     _ => "",
                 };
                 let (tier, pos, extra) = rank(&c.1).into_iter().chain(rank(english)).min()?;
                 let kind_rank = match &c.0 {
                     Command::View(_) => 0u8,
-                    Command::AskAi | Command::AskView | Command::Hub | Command::Kaggle => 1,
+                    Command::AskAi | Command::AskView | Command::Hub | Command::Kaggle | Command::Tour => 1,
                     Command::Back | Command::Forward => 2,
                     Command::Act(_, _) => 3,
                     Command::Plugin(_, _) => 4,
@@ -184,6 +187,7 @@ impl Studio {
             Command::Kaggle => self.open_kaggle_browser(""),
             Command::AskAi => self.ctx.settings.assistant_open = true,
             Command::AskView => self.ask_about_view(),
+            Command::Tour => self.open_tour(0),
         }
     }
 

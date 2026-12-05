@@ -324,6 +324,9 @@ pub struct UiState {
     pub cursor: Option<Cursor>,
     /// Set by anything still moving (an animation, a running job): draw another frame soon.
     pub animating: bool,
+    /// Optional delayed wakeup in seconds from now (e.g. caret blink, toast timeout) so idle
+    /// frames pause the display link instead of spinning at 60–120 FPS.
+    pub next_wake: Option<f64>,
     pub clipboard_out: Option<String>,
     pub open_menu: Option<u64>,
     pub floats: HashMap<u64, f32>,
@@ -406,6 +409,16 @@ pub enum ButtonKind {
 }
 
 impl<'a> Ui<'a> {
+    /// Request one frame after at most `secs` seconds without keeping the 60–120 Hz display link awake.
+    pub fn wake_in(&mut self, secs: f64) {
+        if secs.is_finite() && secs > 0.0 {
+            self.state.next_wake = Some(match self.state.next_wake {
+                Some(prev) => prev.min(secs),
+                None => secs,
+            });
+        }
+    }
+
     pub fn hover(&self, r: Rect) -> bool {
         let (x, y) = self.input.mouse;
         if let Some(b) = self.blocked {
@@ -1207,7 +1220,7 @@ impl<'a> Ui<'a> {
         }
         self.canvas.pop_clip();
         if focused {
-            self.state.animating = true;
+            self.wake_in(0.42);
         }
         submitted
     }
@@ -1272,7 +1285,7 @@ impl<'a> Ui<'a> {
                 Some(a) => self.state.anchor.insert(wid, a),
                 None => self.state.anchor.remove(&wid),
             };
-            self.state.animating = true;
+            self.wake_in(0.42);
         }
         let focused = self.state.focus == Some(wid);
         let n = value.chars().count();
@@ -1478,7 +1491,7 @@ impl<'a> Ui<'a> {
                 Some(a) => self.state.anchor.insert(wid, a),
                 None => self.state.anchor.remove(&wid),
             };
-            self.state.animating = true;
+            self.wake_in(0.42);
         }
         let focused = self.state.focus == Some(wid);
         let mut node = Node::new(wid, Role::TextArea, placeholder, r);
@@ -1554,8 +1567,9 @@ impl<'a> Ui<'a> {
             self.canvas.fill_rect(Rect::new(x.clamp(inner.x, (inner.right() - 1.5).max(inner.x)), y + 2.0, 1.5, 16.0), t.series);
         }
         self.canvas.pop_clip();
-        if total_h > inner.h {
-            let bar_h = (inner.h * inner.h / total_h).clamp(16.0, (inner.h - 4.0).max(4.0));
+        if total_h > inner.h && inner.h > 8.0 {
+            let max_b = (inner.h - 4.0).max(4.0);
+            let bar_h = (inner.h * inner.h / total_h).clamp(16.0f32.min(max_b), max_b);
             let by = inner.y + (inner.h - bar_h) * (sy / max_sy.max(1.0));
             let bx = if self.state.rtl { r.x + 2.0 } else { r.right() - 5.0 };
             self.canvas.fill_round_rect(Rect::new(bx, by, 3.0, bar_h), 1.5, t.ink.with_alpha(if hover { 0.25 } else { 0.12 }));
@@ -1593,7 +1607,8 @@ impl<'a> Ui<'a> {
         self.state.scroll.insert(wid, (sx, sy));
         if h > r.h && r.h > 8.0 {
             let t = self.theme.clone();
-            let bar_h = (r.h * r.h / h).clamp(16.0, (r.h - 4.0).max(4.0));
+            let max_b = (r.h - 4.0).max(4.0);
+            let bar_h = (r.h * r.h / h).clamp(16.0f32.min(max_b), max_b);
             let y = r.y + (r.h - bar_h) * (sy / max_sy.max(1.0));
             let bx = if self.state.rtl { r.x + 2.0 } else { r.right() - 6.0 };
             let bar = Rect::new(bx, y + 2.0, 4.0, (bar_h - 4.0).max(4.0));

@@ -19,11 +19,14 @@
 
 [![Model Formats](https://img.shields.io/badge/Formats-36%20Native%20(GGUF%20%C2%B7%20Safetensors%20%C2%B7%20ONNX%20%C2%B7%20PyTorch%20%C2%B7%20MLX)-2563eb.svg)](#every-format--model-family)
 [![Upstream Coverage](https://img.shields.io/badge/Architectures-2%2C029%2F2%2C029%20Upstream-0891b2.svg)](#every-format--model-family)
-[![LLM Families](https://img.shields.io/badge/LLMs-Llama%20%C2%B7%20Qwen%20%C2%B7%20Gemma%20%C2%B7%20DeepSeek%20%C2%B7%20Mistral%20%C2%B7%20MoE%20%C2%B7%20Mamba%20%C2%B7%20RWKV-4f46e5.svg)](#every-format--model-family)
+[![LLM Families](https://img.shields.io/badge/LLMs-100%2B%20Families%20(Llama%20%C2%B7%20Qwen%20%C2%B7%20Gemma%20%C2%B7%20DeepSeek%20%C2%B7%20Mistral%20%C2%B7%20Phi%20%C2%B7%20MoE%20%C2%B7%20Mamba%20%C2%B7%20RWKV%20%2B%20more)-4f46e5.svg)](#every-format--model-family)
 
 [![Modalities](https://img.shields.io/badge/13%20Model%20Kinds-LLMs%20%C2%B7%20VLMs%20%C2%B7%20Diffusion%20%C2%B7%20Audio%20%C2%B7%20Vision%20%C2%B7%20GNN%20%C2%B7%20RL-7c3aed.svg)](#every-format--model-family)
 [![Bio & Science](https://img.shields.io/badge/Bio%20%26%20Science-AlphaFold%20DB%20%C2%B7%20CellGemma%20%C2%B7%20PDB%20%C2%B7%20ESM--2-059669.svg)](#bioinformatics-deepmind-alphafold-db--cellgemma-suite)
-[![Studio & API](https://img.shields.io/badge/Studio%20%26%20API-92%20Live%20Views%20%C2%B7%203--D%2FWebXR%20%C2%B7%20OpenAI%20%26%20MCP-0f766e.svg)](#local-ai-assistant-openai-api-mcp--cli)
+
+[![Live Views](https://img.shields.io/badge/Studio-92%20Live%20Views-0d9488.svg)](#live-everywhere)
+[![3-D & WebXR](https://img.shields.io/badge/Spatial-3--D%20World%20%26%20WebXR%20VR-6366f1.svg)](#3-d-walk-inside-world--webxr-vrar)
+[![OpenAI & MCP](https://img.shields.io/badge/API-OpenAI%20%2Fv1%20%26%20MCP%20Server-0284c7.svg)](#local-ai-assistant-openai-api-mcp--cli)
 
 [![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--1m-catalogue)
 [![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
@@ -210,9 +213,8 @@ ModelDive/
 │   │   └── cli/        # Single `modeldive` binary (GUI launcher + headless server + MCP + CLI)
 │   ├── packaging/      # macOS .app/.dmg, Windows .zip/.msi, Linux .deb/AppImage recipes
 │   └── ARCHITECTURE.md # Detailed contributor crate map and extension guides
-├── docs/               # Documentation index, production notes, weight-only lab guide, screenshots
-├── scripts/            # Local CI runner (check_all.sh), README table generator, link checker
-└── src/modeldive/      # Earlier Python prototype & weight-only analysis lab (`llm-diving`)
+├── docs/               # Documentation index, production notes, screenshots
+└── scripts/            # Local CI runner (check_all.sh), README table generator, link checker
 ```
 
 ---
@@ -242,12 +244,6 @@ If ModelDive has been useful to you and you would like to say thank you, optiona
 [![Monthly Sponsor](https://img.shields.io/badge/Monthly%20Sponsor-GitHub%20Sponsors-db2777?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil)
 
 See [`SPONSORS.md`](SPONSORS.md) for details.
-
----
-
-## Earlier Python Prototype (`llm-diving`)
-
-The repository also retains the earlier Python package and static weight-only analysis laboratory (`src/modeldive`, CLI `llm-diving`) documented in [`docs/lab.md`](docs/lab.md). Active development focuses on the zero-dependency native Rust application in [`native/`](native/README.md).
 
 ---
 

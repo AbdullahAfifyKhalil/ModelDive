@@ -345,20 +345,32 @@ pub fn latest_for(source: &str) -> Option<Recording> {
     live_for(source).or_else(|| DONE.lock().ok()?.iter().rev().find(|r| r.source == source).cloned()).or_else(|| stored_for(source))
 }
 
-/// The newest saved recording of a view (from the results file), read at most every 5 s per
-/// view so the headset's 10 Hz scene requests stay cheap.
+/// The newest saved recording of a view (from the results file), cached by results file
+/// `(mtime, size)` and refreshed outside the cache lock so the UI never stalls.
 fn stored_for(source: &str) -> Option<Recording> {
-    type Cache = Vec<(String, std::time::Instant, Option<Recording>)>;
+    type Cache = Vec<(String, std::time::Instant, Option<(u64, u64)>, Option<Recording>)>;
     static CACHE: Mutex<Cache> = Mutex::new(Vec::new());
-    let mut c = CACHE.lock().ok()?;
-    if let Some((_, at, r)) = c.iter().find(|(s, _, _)| s == source) {
-        if at.elapsed().as_secs() < 5 {
-            return r.clone();
+    let file_sig = std::fs::metadata(crate::settings::dir().join("results.jsonl")).ok().map(|m| {
+        let secs = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs());
+        (secs, m.len())
+    });
+    if let Ok(c) = CACHE.lock() {
+        if let Some((_, at, sig, r)) = c.iter().find(|(s, _, _, _)| s == source) {
+            if *sig == file_sig || at.elapsed().as_secs() < 5 {
+                return r.clone();
+            }
         }
     }
-    let r = crate::results::load("recording").iter().rev().filter_map(|x| Recording::from_json(&x.detail)).find(|x| x.source == source);
-    c.retain(|(s, _, _)| s != source);
-    c.push((source.to_string(), std::time::Instant::now(), r.clone()));
+    // Read & parse outside `CACHE.lock()` so other threads never block on disk I/O.
+    let r = if file_sig.is_some() {
+        crate::results::load("recording").iter().rev().filter_map(|x| Recording::from_json(&x.detail)).find(|x| x.source == source)
+    } else {
+        None
+    };
+    if let Ok(mut c) = CACHE.lock() {
+        c.retain(|(s, _, _, _)| s != source);
+        c.push((source.to_string(), std::time::Instant::now(), file_sig, r.clone()));
+    }
     r
 }
 

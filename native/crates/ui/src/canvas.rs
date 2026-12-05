@@ -329,12 +329,15 @@ impl Canvas {
 
     /// A tiny square of `size` logical units, blended without anti-aliasing (stars, particles).
     pub fn point(&mut self, x: f32, y: f32, size: f32, c: Color) {
+        if !(x.is_finite() && y.is_finite() && size.is_finite() && size > 0.0) {
+            return;
+        }
         let clip = self.clip_rect();
         if !clip.contains(x, y) {
             return;
         }
         let s = self.scale;
-        let n = (size * s).max(1.0) as usize;
+        let n = (size * s).clamp(1.0, 256.0) as usize;
         let (px, py) = ((x * s) as usize, (y * s) as usize);
         let packed = pack(c, 1.0);
         for yy in py..py.saturating_add(n).min(self.h) {
@@ -474,6 +477,9 @@ impl Canvas {
     /// A small filled circle (a scatter point): the same coverage as `fill_circle`, in a tight
     /// loop with no per-row spans. Dots the clip cuts fall back to `fill_circle`.
     pub fn fill_dot(&mut self, x: f32, y: f32, radius: f32, c: Color) {
+        if !(x.is_finite() && y.is_finite() && radius.is_finite() && radius > 0.0) {
+            return;
+        }
         let s = self.scale;
         let (cx, cy, rr) = (x * s, y * s, radius * s);
         let clip = self.clip_rect();
@@ -585,23 +591,30 @@ impl Canvas {
         if mask.w == 0 || mask.h == 0 || mask.data.len() < mask.w.saturating_mul(mask.h) {
             return;
         }
-        let (cx0, cy0) = ((clip.x * s).floor() as i64, (clip.y * s).floor() as i64);
-        let (cx1, cy1) = (((clip.right() * s).ceil() as i64).min(self.w as i64), ((clip.bottom() * s).ceil() as i64).min(self.h as i64));
-        for my in 0..mask.h as i64 {
-            let py = y + my;
-            if py < cy0.max(0) || py >= cy1 {
-                continue;
-            }
-            let row = &mut self.px[py as usize * self.w..(py as usize + 1) * self.w];
+        let cx0 = ((clip.x * s).floor() as i64).max(0);
+        let cy0 = ((clip.y * s).floor() as i64).max(0);
+        let cx1 = ((clip.right() * s).ceil() as i64).min(self.w as i64);
+        let cy1 = ((clip.bottom() * s).ceil() as i64).min(self.h as i64);
+        if cx0 >= cx1 || cy0 >= cy1 {
+            return;
+        }
+        let mh = mask.h as i64;
+        let mw = mask.w as i64;
+        let my0 = cy0.saturating_sub(y).max(0);
+        let my1 = cy1.saturating_sub(y).min(mh);
+        let mx0 = cx0.saturating_sub(x).max(0);
+        let mx1 = cx1.saturating_sub(x).min(mw);
+        if my0 >= my1 || mx0 >= mx1 {
+            return;
+        }
+        for my in my0..my1 {
+            let py = (y + my) as usize;
+            let row = &mut self.px[py * self.w..(py + 1) * self.w];
             let src = &mask.data[my as usize * mask.w..(my as usize + 1) * mask.w];
-            for mx in 0..mask.w as i64 {
-                let px = x + mx;
-                if px < cx0.max(0) || px >= cx1 {
-                    continue;
-                }
+            for mx in mx0..mx1 {
                 let k = src[mx as usize];
                 if k > 0 {
-                    blend(&mut row[px as usize], pack(c, k as f32 / 255.0));
+                    blend(&mut row[(x + mx) as usize], pack(c, k as f32 / 255.0));
                 }
             }
         }
@@ -654,7 +667,9 @@ impl Canvas {
         if rw <= 0.0 || rh <= 0.0 {
             return;
         }
-        if !smooth {
+        // Fast-path 1:1 blits (icons, exact-size surfaces) without hashing or resampling every frame.
+        let one_to_one = (rw - iw as f32).abs() < 0.5 && (rh - ih as f32).abs() < 0.5 && (rx - rx.round()).abs() < 0.25 && (ry - ry.round()).abs() < 0.25;
+        if !smooth || one_to_one {
             // Nearest pixel: the source column of every target column is the same on each row.
             let cols: Vec<usize> = (x0..x1).map(|x| (((x as f32 + 0.5 - rx) / rw * iw as f32).max(0.0) as usize).min(iw - 1)).collect();
             for y in y0..y1 {

@@ -42,6 +42,7 @@ impl Studio {
         let open_w = (ui.text_width(&open_label, 13.0, Font::Medium) + 28.0).max(96.0);
         let (open_r, rest) = ui.trail(rest, open_w);
         let open_btn = Rect::new(open_r.x, r.y + (r.h - 30.0) / 2.0, open_w, 30.0);
+        TOPBAR_OPEN.with(|c| c.set(Some(open_btn)));
         if ui.button(open_btn, &open_label, ButtonKind::Primary) || (!self.modal_open() && ui.input.command_key('o')) {
             modeldive_ui::request_open(true);
         }
@@ -55,17 +56,40 @@ impl Studio {
         if super::ask::ask_button(ui, ask_r, look, &ask, &super::ask::ask_tip(look)) {
             self.toggle_assistant();
         }
+        // Subtle "Tour" pill beside Ask AI on roomy windows (also in Welcome, About & ⌘K).
+        let mut exclude = vec![brand, ask_r, open_btn];
+        let rest = if r.w >= 760.0 {
+            let tour_lbl = format!("▶ {}", lang::tr("Tour"));
+            let tour_w = ui.text_width(&tour_lbl, 12.5, Font::Medium) + 22.0;
+            let (tr_slot, rest2) = ui.trail(rest, tour_w + 8.0);
+            let tour_r = Rect::new(if ui.state.rtl { tr_slot.x + 8.0 } else { tr_slot.x }, r.y + (r.h - 28.0) / 2.0, tour_w, 28.0);
+            let hover = ui.hover(tour_r);
+            if hover || self.tour.open {
+                ui.canvas.fill_round_rect(tour_r, 7.0, if self.tour.open { t.series.with_alpha(0.18) } else { t.wash });
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+            }
+            ui.canvas.stroke_round_rect(tour_r, 7.0, 1.0, if hover || self.tour.open { t.series.with_alpha(0.45) } else { t.border });
+            ui.label_center(tour_r, &tour_lbl, 12.5, Font::Medium, if hover || self.tour.open { t.series_strong } else { t.ink2 });
+            let tip = lang::tr("Take the interactive app tour");
+            ui.tooltip(tour_r, tip.clone());
+            if ui.clicked(tour_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, tour_r, &tip, self.tour.open) {
+                self.open_tour(0);
+            }
+            exclude.push(tour_r);
+            rest2
+        } else {
+            rest
+        };
         // Let the empty top bar act as a native macOS titlebar (drag to move / snap-to-Fill,
-        // double-click to Fill/Zoom/Minimize) when no modal overlay or popup is active.
+        // double-click to Fill/Zoom/Minimize) when no modal overlay or popup covers the top bar.
         if !(self.palette.open
-            || self.hub.open
-            || self.kaggle.open
+            || self.tour.open
             || self.jobs_open
             || self.results.open
             || crate::components::client_tokens::sheet_bounds(&self.ctx).is_some()
             || ui.state.popup.is_some())
         {
-            ui.set_titlebar(r, &[brand, ask_r, open_btn]);
+            ui.set_titlebar(r, &exclude);
         }
         let mid = rest.pad(0.0, 0.0, 12.0, 0.0);
         if let Some(job) = self.ctx.opening.as_mut() {
@@ -136,12 +160,18 @@ impl Studio {
 
 thread_local! {
     static TOPBAR_ASK: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
+    static TOPBAR_OPEN: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
     static TOPBAR_ICON: std::cell::RefCell<Option<(Vec<u32>, usize)>> = const { std::cell::RefCell::new(None) };
 }
 
-/// Where the top bar drew "Ask AI" last (scripted flows).
+/// Where the top bar drew "Ask AI" last (scripted flows and tour spotlight).
 pub fn ask_rect() -> Option<Rect> {
     TOPBAR_ASK.with(|c| c.get())
+}
+
+/// Where the top bar drew "Open…" last (tour spotlight).
+pub fn open_rect() -> Option<Rect> {
+    TOPBAR_OPEN.with(|c| c.get())
 }
 
 /// The model-kind chip: the registry family when it is known (it names every kind, text-to-text,

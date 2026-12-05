@@ -96,6 +96,8 @@ pub struct Opened {
     pub listener: Option<Job<Arc<modeldive_engine::whisper::Whisper>>>,
     /// Audio models other than Whisper (wav2vec 2.0 / HuBERT / WavLM, AST, VITS), by `engine::audio_model`.
     pub audio: Option<Job<Arc<modeldive_engine::audio_model::AudioModel>>>,
+    /// Cached `audio_model::detect(&self.path)` result computed once when the model opens.
+    pub audio_kind: Option<&'static str>,
     pub policy: Option<Job<Arc<modeldive_engine::rl_policy::Policy>>>,
     /// A time-series forecaster (PatchTST, TST, Informer, Autoformer, Chronos, Chronos-Bolt).
     pub forecaster: Option<Job<Arc<modeldive_engine::ts::Forecaster>>>,
@@ -195,7 +197,7 @@ impl Opened {
 
     /// Whether this model runs through `audio_model` rather than the Whisper listener.
     pub fn audio_runner_kind(&self) -> Option<&'static str> {
-        modeldive_engine::audio_model::detect(&self.path).filter(|k| *k != "whisper")
+        self.audio_kind
     }
 
     /// The audio model (wav2vec 2.0 family, AST, VITS), loading on first use.
@@ -693,7 +695,8 @@ fn open_now(path: PathBuf, p: &jobs::Progress) -> Result<Opened, String> {
         let vlm_model = detected.kind == ModelKind::VisionEncoder && modeldive_engine::vlm::supports(&source.config());
         let image_classifier = !vlm_model && !contrastive && detected.kind == ModelKind::VisionEncoder && modeldive_engine::vit::supports(&source.config());
         let cellgemma = modeldive_engine::bio_cellgemma::detect(&path, &source.config());
-        Ok(Opened { path, source, runnable, summary, tokens, engine: None, kind: detected.kind, kind_description: detected.description, memory_warning: None, translator: None, listener: None, audio: None, policy: None, forecaster: None, gnn: None, rec: None, generative: None, vision: None, vit: None, image_classifier, contrastive, clip: None, diffusion: None, encoder: None, network: None, remote, family, vlm_model, vlm: None, cellgemma })
+        let audio_kind = modeldive_engine::audio_model::detect(&path).filter(|k| *k != "whisper");
+        Ok(Opened { path, source, runnable, summary, tokens, engine: None, kind: detected.kind, kind_description: detected.description, memory_warning: None, translator: None, listener: None, audio: None, audio_kind, policy: None, forecaster: None, gnn: None, rec: None, generative: None, vision: None, vit: None, image_classifier, contrastive, clip: None, diffusion: None, encoder: None, network: None, remote, family, vlm_model, vlm: None, cellgemma })
     }
 }
 
@@ -721,8 +724,9 @@ pub struct Studio {
     saved: settings::Settings,
     /// When settings last changed, to debounce disk writes while dragging sliders or resizing.
     settings_dirty_at: Option<std::time::Instant>,
-    /// The workspace as last saved, to write it only when it changes.
+    /// The workspace as last saved, to write it only when it changes (debounced while dragging).
     saved_ws: workspace::Workspace,
+    ws_dirty_at: Option<std::time::Instant>,
     history: workspace::History,
     sidebar_state: shell::sidebar::SidebarState,
     palette: shell::palette::Palette,
@@ -733,6 +737,8 @@ pub struct Studio {
     /// "Open from Hugging Face…".
     pub hub: shell::hub::HubBrowser,
     pub kaggle: shell::kaggle::KaggleBrowser,
+    /// Interactive App Tour with real-time motion graphics.
+    pub tour: shell::tour::Tour,
     /// When no model is open, true while showing the Welcome/Home screen instead of a view.
     pub(crate) showing_welcome: bool,
     /// Each view's own recorder strip (Live everywhere): playhead and open/closed (None = open
@@ -762,7 +768,7 @@ impl Studio {
         if let Some(p) = path {
             ctx.opening = Some(open(p));
         }
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), history: workspace::History::default(), sidebar_state: Default::default(), palette: Default::default(), jobs_open: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), showing_welcome, rec_inline: Default::default(), xr: None };
+        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history: workspace::History::default(), sidebar_state: Default::default(), palette: Default::default(), jobs_open: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), showing_welcome, rec_inline: Default::default(), xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();
@@ -772,6 +778,23 @@ impl Studio {
         }
         if let Ok(q) = std::env::var("MODELDIVE_HUB") {
             studio.hub.show(&q);
+        }
+        // MODELDIVE_TOUR=1 (and optional MODELDIVE_TOUR_STEP=0..7): open the interactive app tour.
+        if std::env::var("MODELDIVE_TOUR").as_deref() == Ok("1") {
+            let step = std::env::var("MODELDIVE_TOUR_STEP").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
+            studio.tour.show(step);
+        } else if !studio.ctx.settings.tour_seen
+            && studio.showing_welcome
+            && studio.ctx.recent.is_empty()
+            && !studio.ctx.settings.assistant_welcomed
+            && !studio.hub.open
+            && !studio.kaggle.open
+            && std::env::var("MODELDIVE_FIRST_RUN").as_deref() != Ok("0")
+            && std::env::var_os("MODELDIVE_STARTUP_PROBE").is_none()
+        {
+            // Show the interactive app tour once on a fresh install; mark seen so quitting mid-tour never nags.
+            studio.tour.show(0);
+            studio.ctx.settings.tour_seen = true;
         }
         studio
     }
@@ -945,6 +968,7 @@ impl Studio {
     /// True while a modal overlay or popover is active (blocks background navigation shortcuts).
     pub(crate) fn modal_open(&self) -> bool {
         self.palette.open
+            || self.tour.open
             || self.jobs_open
             || self.results.open
             || self.hub.open
@@ -1167,6 +1191,7 @@ impl modeldive_ui::App for Studio {
     }
 
     fn frame(&mut self, ui: &mut Ui) {
+        components::help::begin_frame();
         self.poll();
         self.rec_tick();
         // MODELDIVE_RECTS_OUT=file: where the last frame drew its click targets (real-window
@@ -1242,6 +1267,7 @@ impl modeldive_ui::App for Studio {
             None,
             Palette,
             Confirm,
+            Tour,
             Popover,
             Browser,
             AssistantDrawer,
@@ -1258,6 +1284,8 @@ impl modeldive_ui::App for Studio {
             EscTarget::Palette
         } else if has_confirm {
             EscTarget::Confirm
+        } else if self.tour.open {
+            EscTarget::Tour
         } else if has_popover {
             EscTarget::Popover
         } else if has_browser {
@@ -1269,11 +1297,11 @@ impl modeldive_ui::App for Studio {
         } else {
             EscTarget::SidebarFilter
         };
-        // While a modal overlay (palette, jobs/history popover) or confirmation sheet is open,
+        // While a modal overlay (palette, tour, jobs/history popover) or confirmation sheet is open,
         // prevent underlying views from catching clicks meant for the overlay.
         let blocked = ui.blocked;
         let sheet_rect = components::client_tokens::sheet_bounds(&self.ctx);
-        let modal_blocked = if self.palette.open || self.jobs_open || self.results.open {
+        let modal_blocked = if self.palette.open || self.tour.open || self.jobs_open || self.results.open {
             Some(all)
         } else if blocked.is_none() {
             sheet_rect
@@ -1355,7 +1383,7 @@ impl modeldive_ui::App for Studio {
         self.topbar(ui, top);
         // Status bar stays clickable even when its own popover is open (so clicking History/Jobs toggles it closed).
         let bar_blocked = ui.blocked;
-        if !self.palette.open {
+        if !self.palette.open && !self.tour.open {
             ui.blocked = blocked;
         }
         self.statusbar(ui, status);
@@ -1446,16 +1474,29 @@ impl modeldive_ui::App for Studio {
         }
         if self.ctx.ws != self.saved_ws {
             catalog::events::bump();
-            if let Some(m) = &self.ctx.model {
-                self.ctx.ws.save(&m.path);
+            let now = std::time::Instant::now();
+            let since = *self.ws_dirty_at.get_or_insert(now);
+            // Debounce disk writes while scrubbing sliders or playback timelines.
+            if !ui.input.down || since.elapsed() >= std::time::Duration::from_millis(500) {
+                if let Some(m) = &self.ctx.model {
+                    self.ctx.ws.save(&m.path);
+                }
+                self.saved_ws = self.ctx.ws.clone();
+                self.ws_dirty_at = None;
             }
-            self.saved_ws = self.ctx.ws.clone();
+        } else {
+            self.ws_dirty_at = None;
         }
         ui.blocked = blocked;
+        if shell::tour::take_open() {
+            self.open_tour(0);
+        }
         self.status_popovers(ui, status, esc_target == EscTarget::Popover);
+        self.tour_frame(ui, all, esc_target == EscTarget::Tour);
         self.palette_frame(ui, all);
         components::client_tokens::sheet_with_escape(ui, &self.ctx, all, esc_target == EscTarget::Confirm);
         components::terms::draw_card(ui, ui.input.time as f32);
+        components::help::draw_card(ui);
         // Calls from the API, MCP and the assistant, then the server's on/off switch.
         self.api_tick();
         self.server_tick();
@@ -1484,8 +1525,9 @@ impl modeldive_ui::App for Studio {
             if ui.input.time - since > 6.0 || ui.clicked(r) {
                 self.ctx.notice = None;
                 self.ctx.notice_kind = None;
+            } else {
+                ui.wake_in((6.0 - (ui.input.time - since)).clamp(0.1, 6.0));
             }
-            ui.state.animating = true;
         }
     }
 }
@@ -1494,6 +1536,11 @@ impl Drop for Studio {
     fn drop(&mut self) {
         if self.ctx.settings != self.saved && !self.in_snapshot {
             self.ctx.settings.save();
+        }
+        if self.ctx.ws != self.saved_ws && !self.in_snapshot {
+            if let Some(m) = &self.ctx.model {
+                self.ctx.ws.save(&m.path);
+            }
         }
     }
 }

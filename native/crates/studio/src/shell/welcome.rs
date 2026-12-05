@@ -84,6 +84,7 @@ impl Studio {
             OpenFile,
             Hub,
             Kaggle,
+            Tour,
             Go(&'static str),
             OpenRecent(String),
         }
@@ -101,10 +102,12 @@ impl Studio {
             let kg = lang::tr("Open from Kaggle…");
             let primary_w = [(ui.button_width(&open_l) + 6.0).max(146.0), ui.button_width(&hf) + 6.0, ui.button_width(&kg) + 6.0];
             let (primary_pos, primary_h) = layout_buttons(&primary_w, inner_w, 10.0, 34.0, 42.0);
-            let quick_items = [
-                (lang::tr("Model zoo"), "Model zoo"),
-                (lang::tr("Explore file formats"), "Architecture map"),
-                (lang::tr("What's new upstream"), "Upstream"),
+            let tour_lbl = format!("▶ {}", lang::tr("Take the app tour"));
+            let quick_items: [(String, Option<&'static str>); 4] = [
+                (tour_lbl, None),
+                (lang::tr("Model zoo"), Some("Model zoo")),
+                (lang::tr("Explore file formats"), Some("Architecture map")),
+                (lang::tr("What's new upstream"), Some("Upstream")),
             ];
             let quick_w: Vec<f32> = quick_items.iter().map(|(l, _)| ui.button_width(l)).collect();
             let (quick_pos, quick_h) = layout_buttons(&quick_w, inner_w, 8.0, 30.0, 36.0);
@@ -116,7 +119,17 @@ impl Studio {
             let card = Rect::new(a.x + (a.w - card_w).max(0.0) / 2.0, card_y, card_w, card_h);
             ui.card(card);
             let inner = card.inset(pad);
-            ui.label(Rect::new(inner.x, inner.y, inner.w, 30.0), &lang::tr("Look inside a model"), 22.0, Font::Bold, t.ink);
+            let title = lang::tr("Look inside a model");
+            let title_w = ui.text_width(&title, 22.0, Font::Bold).min(inner.w - 26.0);
+            ui.label(ui.at(inner, 0.0, title_w + 4.0, inner.y, 30.0), &title, 22.0, Font::Bold, t.ink);
+            crate::components::help::info(
+                ui,
+                ui.at(inner, title_w + 8.0, 16.0, inner.y + 7.0, 16.0),
+                &title,
+                || {
+                    "### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Open from Hugging Face…**: Stream weights on demand by byte range without downloading gigabytes first.\n- **Take the app tour**: Interactive 8-chapter walkthrough with live motion graphics.\n> Drag & drop any model file or folder onto this window at any time.".into()
+                },
+            );
             let h = ui.paragraph(Rect::new(inner.x, inner.y + 38.0, inner.w, intro_h + 12.0), &intro, 13.5, Font::Regular, t.ink2);
             let by = inner.y + 52.0 + h;
             let (p0, p1, p2) = (primary_pos[0], primary_pos[1], primary_pos[2]);
@@ -135,8 +148,12 @@ impl Studio {
             ui.canvas.fill_rect(Rect::new(inner.x, div_y, inner.w, 1.0), t.border);
             let quick_y = div_y + 14.0;
             for ((label, target), (qx, qy, qw)) in quick_items.iter().zip(&quick_pos) {
-                if ui.button(ui.at(inner, *qx, *qw, quick_y + *qy, 30.0), label, ButtonKind::Ghost) {
-                    act = Some(Act::Go(target));
+                let kind = if target.is_none() { ButtonKind::Normal } else { ButtonKind::Ghost };
+                if ui.button(ui.at(inner, *qx, *qw, quick_y + *qy, 30.0), label, kind) {
+                    act = match target {
+                        Some(v) => Some(Act::Go(v)),
+                        None => Some(Act::Tour),
+                    };
                 }
             }
             let mut y = quick_y + quick_h + 16.0;
@@ -167,6 +184,7 @@ impl Studio {
             Some(Act::OpenFile) => modeldive_ui::request_open(true),
             Some(Act::Hub) => self.open_hub(""),
             Some(Act::Kaggle) => self.open_kaggle_browser(""),
+            Some(Act::Tour) => self.open_tour(0),
             Some(Act::Go(target)) => self.go(Target { view: target.into(), ..Default::default() }),
             Some(Act::OpenRecent(raw)) => self.ctx.opening = Some(open(PathBuf::from(raw))),
             None => {}

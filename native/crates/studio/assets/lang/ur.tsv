@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	پس منظر کا کام غیر متو
 The probe prompt produced no tokens.	جانچ پرامپٹ سے کوئی ٹوکن پیدا نہیں ہوا۔
 The prompt produced no tokens.	پرامپٹ سے کوئی ٹوکن پیدا نہیں ہوا۔
 This layer reported no channel data.	اس تہہ نے کوئی چینل ڈیٹا فراہم نہیں کیا۔
+1,041 algorithms, AlphaFold DB & CellGemma	1,041 الگورتھمز، AlphaFold DB اور CellGemma
+1,041 interactive algos	1,041 انٹرایکٹو الگورتھمز
+25 languages · RTL	25 زبانیں · اصل RTL
+3-D & Spatial	تھری ڈی اور فضائی
+36 formats · 2,029 archs	36 فارمیٹس · 2,029 آرکیٹیکچرز
+92 live views	92 لائیو مناظر
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	مقامی طور پر یا براہِ راست Hugging Face سے 36 فارمیٹس اور 2,029 آرکیٹیکچرز میں AI ماڈلز کے معائنے، چلانے، بصری تجزیے اور تربیت کے لیے ایک مقامی اور بیرونی انحصار سے پاک اسٹوڈیو۔
+Algorithms & Science	الگورتھمز اور سائنس
+AlphaFold 3-D viewer	AlphaFold تھری ڈی ویوئر
+Ask AI (⌘J)	AI سے پوچھیں (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	AI سے پوچھیں، OpenAI API، MCP اور 25 زبانیں
+Attention & Logit Lens	توجہ اور لوجٹ لینز
+Browse Hugging Face	Hugging Face دیکھیں
+Build & Optimise	تعمیر اور بہتری
+Built-in engine	بلٹ ان انجن
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	ایسے AI معاون سے گفتگو کریں جو آپ کا موجودہ منظر دیکھتا ہے، کسی بھی کھلے ماڈل کو مقامی OpenAI-مطابق API اور MCP سرور کے ذریعے فراہم کریں، اور اصل RTL کے ساتھ 25 زبانوں میں کام کریں۔
+Click a source	کوئی ذریعہ منتخب کریں
+Click any layer	کسی بھی تہہ پر کلک کریں
+Close tour	ٹور بند کریں
+Connected Studio	منسلک اسٹوڈیو
+Deep Interpretability	گہری تشریح پذیری
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	اعصابی ڈھانچے بصری طور پر ڈیزائن کریں، لائیو لاس ٹیلی میٹری کے ساتھ LoRA ایڈاپٹرز کی تربیت کریں، ماڈلز کو 2-بٹ تک کوانٹائز کریں اور اپنے ہارڈویئر پر اوزان ضم کریں۔
+Drag temperature	درجہ حرارت کھینچیں
+Drag to orbit 3-D	تھری ڈی گھمانے کے لیے کھینچیں
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	لائیو کوڈ کے ساتھ 1,041 انٹرایکٹو متحرک الگورتھمز دریافت کریں، تھری ڈی AlphaFold پروٹین ساختیں دیکھیں اور Bio میں سنگل سیل ماڈلز چلائیں۔
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	ریئل ٹائم تھری ڈی اعصابی آرکیٹیکچر میں پرواز کریں، طبی MRI اسکین کی طرح ویٹ ٹینسرز کاٹ کر دیکھیں اور منظر براہِ راست WebXR VR ہیڈسیٹ پر اسٹریم کریں۔
+GGUF & 2-bit quantise	GGUF اور 2-بٹ کوانٹائزیشن
+Hover endpoints	نقاط پر ماؤس لے جائیں
+Hover orbiting nodes	گردشی نوڈز پر ماؤس لے جائیں
+Hugging Face streaming	Hugging Face اسٹریمنگ
+Instant mmap	فوری mmap
+Kaggle integration	Kaggle انضمام
+Live CellGemma	لائیو CellGemma
+Live Everywhere	ہر جگہ لائیو
+Live LaTeX math	لائیو LaTeX ریاضی
+Live token probabilities	لائیو ٹوکن امکانات
+LoRA & fine-tuning	LoRA اور فائن ٹیوننگ
+Local OpenAI & MCP	مقامی OpenAI اور MCP
+Look inside every layer and equation	ہر تہہ اور مساوات کے اندر جھانکیں
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive مقامی فائلوں کو میموری میپ کرتا ہے اور دور دراز اوزان بائٹ رینج سے لاتا ہے، اس لیے دیوقامت ماڈلز بھی RAM بھرے بغیر ملی سیکنڈز میں کھل جاتے ہیں۔
+Open 3-D World	تھری ڈی دنیا کھولیں
+Open Algorithms	الگورتھمز کھولیں
+Open Ask AI	AI سے پوچھیں کھولیں
+Open Bio	Bio کھولیں
+Open Design	ڈیزائن کھولیں
+Open Live	لائیو کھولیں
+Open locally or stream from Hugging Face	مقامی کھولیں یا Hugging Face سے اسٹریم کریں
+Pause animation	اینیمیشن روکیں
+Pick a precision	درستگی منتخب کریں
+Previous	پچھلا
+Record & replay	ریکارڈ اور دوبارہ چلائیں
+Replay animation	اینیمیشن دوبارہ چلائیں
+Resume animation	اینیمیشن جاری رکھیں
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	بلٹ ان انفرنس انجن کے ساتھ متن، بصارت، آڈیو اور ملٹی موڈل ماڈلز چلائیں — ہر قدم پر لائیو ٹوکن امکانات، توجہ کی قوسیں، اینٹروپی اور KV کیش بہاؤ دیکھیں۔
+SAE & activation patching	SAE اور ایکٹیویشن پیچنگ
+Skip tour	ٹور چھوڑیں
+Start exploring	دریافت شروع کریں
+Studio Overview	اسٹوڈیو کا جائزہ
+Switch lab mode	لیب موڈ تبدیل کریں
+Take the app tour	ایپ ٹور کریں
+Take the interactive app tour	انٹرایکٹو ایپ ٹور کریں
+Tour	ٹور
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	لائیو انٹرایکٹو LaTeX مساوات کے ساتھ ریزیڈوئل اسٹریمز، توجہ کے سروں، لوجٹ لینز پیشگوئیوں، ایکٹیویشن پیچنگ، SAE خصوصیات اور MoE ماہر راؤٹنگ کا سراغ لگائیں۔
+Train, fine-tune, quantise & merge locally	مقامی طور پر تربیت، فائن ٹیون، کوانٹائز اور ضم کریں
+Visual model designer	بصری ماڈل ڈیزائنر
+Walk inside your model in 3-D and VR	تھری ڈی اور VR میں اپنے ماڈل کے اندر چلیں
+Walk-inside 3-D world	تھری ڈی واک اِن دنیا
+Watch every token think in real time	ہر ٹوکن کو حقیقی وقت میں سوچتے دیکھیں
+WebXR VR headsets	WebXR VR ہیڈسیٹس
+Weight tensor MRI	ویٹ ٹینسر MRI
+Welcome to ModelDive	ModelDive میں خوش آمدید
+Zero-Copy Loading	زیرو کاپی لوڈنگ
+Zero-dependency Rust	بغیر انحصار Rust
+{}. {}	{}. {}
+Auto-generated output path…	خودکار آؤٹ پٹ راستہ…
+Browse…	براؤز کریں…
+Choose a model file or folder…	ماڈل فائل یا فولڈر منتخب کریں…
+Exporting…	ایکسپورٹ ہو رہا ہے…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	فائل مکمل لوڈ کرنے کے لیے بہت بڑی ہے ({})؛ اس کے ساتھ .bai / .csi / .tbi / .crai انڈیکس رکھیں۔
+How to use	استعمال کا طریقہ
+Loading SAE	SAE لوڈ ہو رہا ہے
+Loading SAE…	SAE لوڈ ہو رہا ہے…
+Select a model file or folder…	ماڈل فائل یا فولڈر منتخب کریں…
+What it does	یہ کیا کرتا ہے

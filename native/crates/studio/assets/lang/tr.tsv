@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	Arka plan görevi beklenmedik şekilde 
 The probe prompt produced no tokens.	Sondaj istemi hiç jeton üretmedi.
 The prompt produced no tokens.	İstem hiç jeton üretmedi.
 This layer reported no channel data.	Bu katman hiç kanal verisi bildirmedi.
+1,041 algorithms, AlphaFold DB & CellGemma	1.041 algoritma, AlphaFold DB ve CellGemma
+1,041 interactive algos	1.041 etkileşimli algo
+25 languages · RTL	25 dil · RTL
+3-D & Spatial	3-B ve Mekânsal
+36 formats · 2,029 archs	36 biçim · 2.029 mimari
+92 live views	92 canlı görünüm
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	36 biçim ve 2.029 mimari genelinde yapay zekâ modellerini yerel olarak veya doğrudan Hugging Face'ten incelemek, çalıştırmak, görselleştirmek ve eğitmek için sıfır bağımlılıklı yerel stüdyo.
+Algorithms & Science	Algoritmalar ve Bilim
+AlphaFold 3-D viewer	AlphaFold 3-B görüntüleyici
+Ask AI (⌘J)	AI'ye Sor (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	AI'ye Sor, OpenAI API, MCP ve 25 dil
+Attention & Logit Lens	Dikkat ve Logit Lens
+Browse Hugging Face	Hugging Face'e göz at
+Build & Optimise	Oluştur ve İyileştir
+Built-in engine	Yerleşik motor
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	Geçerli görünümünüzü gören yapay zekâ asistanıyla sohbet edin, açık modelleri yerel OpenAI uyumlu API ve MCP sunucusuyla paylaşın ve yerleşik RTL dahil 25 dilde çalışın.
+Click a source	Bir kaynak seçin
+Click any layer	Bir katmana tıklayın
+Close tour	Turu kapat
+Connected Studio	Bağlı Stüdyo
+Deep Interpretability	Derin Yorumlanabilirlik
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	Sinir ağı mimarilerini görsel olarak tasarlayın, canlı kayıp telemetrisiyle LoRA adaptörleri eğitin, modelleri 2 bite kadar niceleyin ve ağırlıkları kendi donanımınızda birleştirin.
+Drag temperature	Sıcaklığı sürükleyin
+Drag to orbit 3-D	3-B döndürmek için sürükleyin
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	Canlı kodla 1.041 etkileşimli animasyonlu algoritmayı keşfedin, 3-B AlphaFold protein yapılarını inceleyin ve Bio içinde tek hücreli pertürbasyon modelleri çalıştırın.
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	Gerçek zamanlı 3-B sinir ağı mimarisinde uçun, ağırlık tensörlerini tıbbi MR gibi dilimleyin ve sahneyi doğrudan WebXR VR başlığına aktarın.
+GGUF & 2-bit quantise	GGUF ve 2-bit niceleme
+Hover endpoints	Uç noktaların üzerine gelin
+Hover orbiting nodes	Yörünge düğümlerine gelin
+Hugging Face streaming	Hugging Face akışı
+Instant mmap	Anında mmap
+Kaggle integration	Kaggle entegrasyonu
+Live CellGemma	Canlı CellGemma
+Live Everywhere	Her Yerde Canlı
+Live LaTeX math	Canlı LaTeX matematiği
+Live token probabilities	Canlı belirteç olasılıkları
+LoRA & fine-tuning	LoRA ve ince ayar
+Local OpenAI & MCP	Yerel OpenAI ve MCP
+Look inside every layer and equation	Her katmanın ve denklemin içine bakın
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive yerel dosyaları belleğe eşler ve uzak ağırlıkları bayt aralığıyla çeker; böylece devasa modeller bile RAM'inizi doldurmadan milisaniyeler içinde açılır.
+Open 3-D World	3-B Dünyayı Aç
+Open Algorithms	Algoritmaları Aç
+Open Ask AI	AI'ye Sor'u Aç
+Open Bio	Bio'yu Aç
+Open Design	Tasarımı Aç
+Open Live	Canlı'yı Aç
+Open locally or stream from Hugging Face	Yerel olarak açın veya Hugging Face'ten yayınlayın
+Pause animation	Animasyonu duraklat
+Pick a precision	Hassasiyet seçin
+Previous	Önceki
+Record & replay	Kaydet ve oynat
+Replay animation	Animasyonu yeniden oynat
+Resume animation	Animasyonu sürdür
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	Yerleşik çıkarım motoruyla metin, görüntü, ses ve çok kipli modelleri çalıştırın — her adımda canlı belirteç olasılıklarını, dikkat yaylarını, entropiyi ve KV önbellek akışını izleyin.
+SAE & activation patching	SAE ve aktivasyon yamama
+Skip tour	Turu atla
+Start exploring	Keşfetmeye başla
+Studio Overview	Stüdyoya Genel Bakış
+Switch lab mode	Lab modunu değiştir
+Take the app tour	Uygulama turuna başla
+Take the interactive app tour	Etkileşimli uygulama turuna başla
+Tour	Tur
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	Artık akışları, dikkat başlıklarını, Logit Lens tahminlerini, aktivasyon yamamayı, SAE özelliklerini ve MoE uzman yönlendirmesini canlı LaTeX denklemleriyle birlikte izleyin.
+Train, fine-tune, quantise & merge locally	Yerel olarak eğitin, ince ayar yapın, niceleyin ve birleştirin
+Visual model designer	Görsel model tasarımcısı
+Walk inside your model in 3-D and VR	3-B ve VR'de modelinizin içinde yürüyün
+Walk-inside 3-D world	Gezilebilir 3-B dünya
+Watch every token think in real time	Her belirtecin gerçek zamanlı düşünmesini izleyin
+WebXR VR headsets	WebXR VR başlıkları
+Weight tensor MRI	Ağırlık tensörü MR'ı
+Welcome to ModelDive	ModelDive'a Hoş Geldiniz
+Zero-Copy Loading	Sıfır Kopyalı Yükleme
+Zero-dependency Rust	Sıfır bağımlılıklı Rust
+{}. {}	{}. {}
+Auto-generated output path…	Otomatik oluşturulan çıktı yolu…
+Browse…	Gözat…
+Choose a model file or folder…	Bir model dosyası veya klasörü seçin…
+Exporting…	Dışa aktarılıyor…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	Dosya tek seferde yüklenmek için çok büyük ({}); yanına bir .bai / .csi / .tbi / .crai dizini ekleyin.
+How to use	Nasıl kullanılır
+Loading SAE	SAE yükleniyor
+Loading SAE…	SAE yükleniyor…
+Select a model file or folder…	Bir model dosyası veya klasörü seçin…
+What it does	Ne işe yarar

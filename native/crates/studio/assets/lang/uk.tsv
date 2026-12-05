@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	Фонове завдання несп�
 The probe prompt produced no tokens.	Перевірочний запит не дав жодного токена.
 The prompt produced no tokens.	Запит не дав жодного токена.
 This layer reported no channel data.	Цей шар не повідомив даних каналів.
+1,041 algorithms, AlphaFold DB & CellGemma	1 041 алгоритм, AlphaFold DB і CellGemma
+1,041 interactive algos	1 041 інтерактивний алг.
+25 languages · RTL	25 мов · RTL
+3-D & Spatial	3-D та Простір
+36 formats · 2,029 archs	36 форматів · 2 029 арх.
+92 live views	92 живі перегляди
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	Нативна студія без сторонніх залежностей для дослідження, запуску, візуалізації та навчання ШІ-моделей локально або напряму з Hugging Face — у 36 форматах і 2 029 архітектурах.
+Algorithms & Science	Алгоритми та Наука
+AlphaFold 3-D viewer	3-D переглядач AlphaFold
+Ask AI (⌘J)	Запитати ШІ (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	Запитати ШІ, OpenAI API, MCP та 25 мов
+Attention & Logit Lens	Увага та Logit Lens
+Browse Hugging Face	Огляд Hugging Face
+Build & Optimise	Створення й Оптимізація
+Built-in engine	Вбудований рушій
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	Спілкуйтеся з ШІ-асистентом, який бачить поточний екран, відкривайте будь-яку модель через локальний OpenAI-сумісний API та MCP-сервер і працюйте 25 мовами з нативним RTL.
+Click a source	Натисніть на джерело
+Click any layer	Натисніть на шар
+Close tour	Закрити тур
+Connected Studio	Підключена Студія
+Deep Interpretability	Глибока Інтерпретованість
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	Проєктуйте нейромережі візуально, навчайте LoRA-адаптери з живою телеметрією втрат, квантуйте моделі до 2 біт і об'єднуйте ваги на власному обладнанні.
+Drag temperature	Потягніть температуру
+Drag to orbit 3-D	Тягніть для обертання 3-D
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	Досліджуйте 1 041 інтерактивний анімований алгоритм із живим кодом, вивчайте 3-D структури білків AlphaFold і запускайте моделі клітинних збурень у Bio.
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	Літайте всередині 3-D нейроархітектури в реальному часі, зрізайте тензори ваг як на медичному МРТ і транслюйте сцену прямо на VR-шолом WebXR.
+GGUF & 2-bit quantise	Квантування GGUF і 2-біт
+Hover endpoints	Наведіть на вузли зв'язку
+Hover orbiting nodes	Наведіть на орбітальні вузли
+Hugging Face streaming	Потік із Hugging Face
+Instant mmap	Миттєвий mmap
+Kaggle integration	Інтеграція з Kaggle
+Live CellGemma	Живий CellGemma
+Live Everywhere	Наживо всюди
+Live LaTeX math	Жива математика LaTeX
+Live token probabilities	Ймовірності токенів наживо
+LoRA & fine-tuning	LoRA та донавчання
+Local OpenAI & MCP	Локальний OpenAI і MCP
+Look inside every layer and equation	Зазирніть у кожен шар і рівняння
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive відображає локальні файли через mmap і завантажує віддалені ваги діапазонами байтів, відкриваючи гігантські моделі за мілісекунди без переповнення ОЗП.
+Open 3-D World	Відкрити 3-D світ
+Open Algorithms	Відкрити Алгоритми
+Open Ask AI	Відкрити Запитати ШІ
+Open Bio	Відкрити Bio
+Open Design	Відкрити Дизайн
+Open Live	Відкрити Наживо
+Open locally or stream from Hugging Face	Відкривайте локально або потоком із Hugging Face
+Pause animation	Призупинити анімацію
+Pick a precision	Оберіть точність
+Previous	Назад
+Record & replay	Запис і повтор
+Replay animation	Повторити анімацію
+Resume animation	Продовжити анімацію
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	Запускайте текстові, візуальні, аудіо та мультимодальні моделі вбудованим рушієм — стежте за ймовірностями токенів, дугами уваги, ентропією та KV-кешем на кожному кроці.
+SAE & activation patching	SAE та патчинг активацій
+Skip tour	Пропустити тур
+Start exploring	Почати дослідження
+Studio Overview	Огляд Студії
+Switch lab mode	Перемкнути режим
+Take the app tour	Пройти тур додатком
+Take the interactive app tour	Пройти інтерактивний тур додатком
+Tour	Тур
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	Відстежуйте залишкові потоки, голови уваги, прогнози Logit Lens, патчинг активацій, ознаки SAE та маршрутизацію експертів MoE поруч із живими формулами LaTeX.
+Train, fine-tune, quantise & merge locally	Навчайте, донавчайте, квантуйте й об'єднуйте локально
+Visual model designer	Візуальний дизайнер моделей
+Walk inside your model in 3-D and VR	Прогуляйтеся всередині моделі в 3-D та VR
+Walk-inside 3-D world	Інтерактивний 3-D світ
+Watch every token think in real time	Спостерігайте за думкою кожного токена в реальному часі
+WebXR VR headsets	VR-шоломи WebXR
+Weight tensor MRI	МРТ тензорів ваг
+Welcome to ModelDive	Ласкаво просимо до ModelDive
+Zero-Copy Loading	Завантаження без копіювання
+Zero-dependency Rust	Rust без залежностей
+{}. {}	{}. {}
+Auto-generated output path…	Автоматичний шлях виводу…
+Browse…	Огляд…
+Choose a model file or folder…	Оберіть файл або теку моделі…
+Exporting…	Експорт…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	Файл завеликий для повного завантаження ({}); додайте поруч індекс .bai / .csi / .tbi / .crai.
+How to use	Як користуватися
+Loading SAE	Завантаження SAE
+Loading SAE…	Завантаження SAE…
+Select a model file or folder…	Оберіть файл або теку моделі…
+What it does	Що це робить

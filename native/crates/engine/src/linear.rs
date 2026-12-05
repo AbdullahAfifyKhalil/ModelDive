@@ -115,13 +115,13 @@ static LORA: std::sync::RwLock<Option<std::sync::Arc<Adapters>>> = std::sync::Rw
 /// `Linear::key`. Takes effect on the next product; no model reload.
 pub fn set_adapters(map: Option<Adapters>) {
     let on = map.as_ref().is_some_and(|m| !m.is_empty());
-    *LORA.write().unwrap() = map.map(std::sync::Arc::new);
+    *LORA.write().unwrap_or_else(|e| e.into_inner()) = map.map(std::sync::Arc::new);
     LORA_ON.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// The installed adapters (to restore them after a temporary swap).
 pub fn adapters() -> Option<Adapters> {
-    LORA.read().unwrap().as_ref().map(|m| (**m).clone())
+    LORA.read().unwrap_or_else(|e| e.into_inner()).as_ref().map(|m| (**m).clone())
 }
 
 static TAP_ON: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -132,7 +132,7 @@ pub struct TapGuard;
 
 impl TapGuard {
     pub fn install(tap: std::sync::Arc<Tap>) -> TapGuard {
-        *TAP.write().unwrap() = Some(tap);
+        *TAP.write().unwrap_or_else(|e| e.into_inner()) = Some(tap);
         TAP_ON.store(true, std::sync::atomic::Ordering::SeqCst);
         TapGuard
     }
@@ -141,7 +141,7 @@ impl TapGuard {
 impl Drop for TapGuard {
     fn drop(&mut self) {
         TAP_ON.store(false, std::sync::atomic::Ordering::SeqCst);
-        *TAP.write().unwrap() = None;
+        *TAP.write().unwrap_or_else(|e| e.into_inner()) = None;
     }
 }
 

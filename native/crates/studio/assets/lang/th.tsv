@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	งานเบื้องหลัง
 The probe prompt produced no tokens.	พรอมต์ทดสอบไม่สร้างโทเค็นใดๆ
 The prompt produced no tokens.	พรอมต์ไม่สร้างโทเค็นใดๆ
 This layer reported no channel data.	เลเยอร์นี้ไม่ได้รายงานข้อมูลช่องสัญญาณ
+1,041 algorithms, AlphaFold DB & CellGemma	1,041 อัลกอริทึม, AlphaFold DB และ CellGemma
+1,041 interactive algos	1,041 อัลกอริทึมโต้ตอบได้
+25 languages · RTL	25 ภาษา · RTL
+3-D & Spatial	3 มิติและเชิงพื้นที่
+36 formats · 2,029 archs	36 รูปแบบ · 2,029 สถาปัตยกรรม
+92 live views	92 มุมมองสด
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	สตูดิโอเนทีฟไร้ไลบรารีภายนอกสำหรับตรวจสอบ รัน แสดงภาพ และฝึกโมเดล AI บนเครื่องหรือตรงจาก Hugging Face — รองรับ 36 รูปแบบและ 2,029 สถาปัตยกรรม
+Algorithms & Science	อัลกอริทึมและวิทยาศาสตร์
+AlphaFold 3-D viewer	ตัวแสดง AlphaFold 3 มิติ
+Ask AI (⌘J)	ถาม AI (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	ถาม AI, OpenAI API, MCP และ 25 ภาษา
+Attention & Logit Lens	Attention และ Logit Lens
+Browse Hugging Face	สำรวจ Hugging Face
+Build & Optimise	สร้างและปรับแต่ง
+Built-in engine	เอนจินในตัว
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	สนทนากับผู้ช่วย AI ที่เห็นหน้าจอปัจจุบันของคุณ เปิดใช้โมเดลผ่าน API ท้องถิ่นที่เข้ากันได้กับ OpenAI และเซิร์ฟเวอร์ MCP พร้อมทำงานได้ 25 ภาษาและ RTL เนทีฟ
+Click a source	คลิกแหล่งที่มา
+Click any layer	คลิกเลเยอร์ใดก็ได้
+Close tour	ปิดทัวร์
+Connected Studio	สตูดิโอเชื่อมต่อครบวงจร
+Deep Interpretability	การตีความเชิงลึก
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	ออกแบบสถาปัตยกรรมโครงข่ายประสาทด้วยภาพ ฝึกอะแดปเตอร์ LoRA พร้อมกราฟค่าสูญเสียสด ควอนไทซ์เหลือ 2 บิต และรวมน้ำหนักบนเครื่องของคุณเอง
+Drag temperature	ลากปรับอุณหภูมิ
+Drag to orbit 3-D	ลากเพื่อหมุน 3 มิติ
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	สำรวจอัลกอริทึมแอนิเมชันโต้ตอบได้ 1,041 รายการพร้อมโค้ดสด ตรวจสอบโครงสร้างโปรตีน AlphaFold 3 มิติ และรันโมเดลการรบกวนเซลล์เดี่ยวใน Bio
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	บินทะลุสถาปัตยกรรมโครงข่ายประสาท 3 มิติแบบเรียลไทม์ ตัดดูเทนเซอร์น้ำหนักเหมือนภาพสแกน MRI และสตรีมตรงไปยังแว่น WebXR VR
+GGUF & 2-bit quantise	ควอนไทซ์ GGUF และ 2 บิต
+Hover endpoints	วางเมาส์บนปลายทาง
+Hover orbiting nodes	วางเมาส์บนโหนดวงโคจร
+Hugging Face streaming	สตรีมมิ่ง Hugging Face
+Instant mmap	mmap ทันที
+Kaggle integration	เชื่อมต่อ Kaggle
+Live CellGemma	CellGemma แบบสด
+Live Everywhere	สดในทุกมุมมอง
+Live LaTeX math	สมการ LaTeX แบบสด
+Live token probabilities	ความน่าจะเป็นโทเค็นสด
+LoRA & fine-tuning	LoRA และการปรับละเอียด
+Local OpenAI & MCP	OpenAI และ MCP ท้องถิ่น
+Look inside every layer and equation	มองลึกเข้าไปในทุกเลเยอร์และสมการ
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive ใช้ memory-map กับไฟล์ในเครื่องและดึงน้ำหนักระยะไกลตามช่วงไบต์ ทำให้เปิดโมเดลขนาดมหึมาได้ในเสี้ยววินาทีโดยไม่กิน RAM จนเต็ม
+Open 3-D World	เปิดโลก 3 มิติ
+Open Algorithms	เปิดอัลกอริทึม
+Open Ask AI	เปิดถาม AI
+Open Bio	เปิด Bio
+Open Design	เปิดออกแบบ
+Open Live	เปิดมุมมองสด
+Open locally or stream from Hugging Face	เปิดในเครื่องหรือสตรีมจาก Hugging Face
+Pause animation	หยุดแอนิเมชันชั่วคราว
+Pick a precision	เลือกความละเอียด
+Previous	ก่อนหน้า
+Record & replay	บันทึกและเล่นซ้ำ
+Replay animation	เล่นแอนิเมชันซ้ำ
+Resume animation	เล่นแอนิเมชันต่อ
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	รันโมเดลข้อความ ภาพ เสียง และมัลติโหมดด้วยเอนจินอนุมานในตัว — ดูความน่าจะเป็นโทเค็น เส้นโค้ง Attention เอนโทรปี และการไหลของ KV-cache ทุกขั้นตอน
+SAE & activation patching	SAE และ Activation Patching
+Skip tour	ข้ามทัวร์
+Start exploring	เริ่มสำรวจ
+Studio Overview	ภาพรวมสตูดิโอ
+Switch lab mode	สลับโหมดห้องแล็บ
+Take the app tour	เริ่มทัวร์แอป
+Take the interactive app tour	เริ่มทัวร์แอปแบบโต้ตอบ
+Tour	ทัวร์
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	ติดตาม Residual Stream, หัว Attention, การทำนาย Logit Lens, Activation Patching, ฟีเจอร์ SAE และการกำหนดเส้นทางผู้เชี่ยวชาญ MoE คู่กับสมการ LaTeX สด
+Train, fine-tune, quantise & merge locally	ฝึก ปรับละเอียด ควอนไทซ์ และรวมโมเดลบนเครื่อง
+Visual model designer	เครื่องมือออกแบบโมเดลด้วยภาพ
+Walk inside your model in 3-D and VR	เดินเข้าไปในโมเดลของคุณแบบ 3 มิติและ VR
+Walk-inside 3-D world	โลก 3 มิติที่เดินสำรวจได้
+Watch every token think in real time	ดูทุกโทเค็นคิดแบบเรียลไทม์
+WebXR VR headsets	แว่น VR WebXR
+Weight tensor MRI	สแกน MRI เทนเซอร์น้ำหนัก
+Welcome to ModelDive	ยินดีต้อนรับสู่ ModelDive
+Zero-Copy Loading	โหลดแบบ Zero-Copy
+Zero-dependency Rust	Rust ไร้ไลบรารีภายนอก
+{}. {}	{}. {}
+Auto-generated output path…	เส้นทางเอาต์พุตที่สร้างอัตโนมัติ…
+Browse…	เลือกไฟล์…
+Choose a model file or folder…	เลือกไฟล์หรือโฟลเดอร์โมเดล…
+Exporting…	กำลังส่งออก…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	ไฟล์ใหญ่เกินกว่าจะโหลดทั้งหมด ({}); กรุณาวางดัชนี .bai / .csi / .tbi / .crai ไว้ข้างกัน
+How to use	วิธีใช้งาน
+Loading SAE	กำลังโหลด SAE
+Loading SAE…	กำลังโหลด SAE…
+Select a model file or folder…	เลือกไฟล์หรือโฟลเดอร์โมเดล…
+What it does	หน้าที่การทำงาน

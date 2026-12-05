@@ -672,7 +672,7 @@ static OP_TIMES: std::sync::Mutex<Vec<(String, f64, usize)>> = std::sync::Mutex:
 
 /// The collected per-operator times (op, seconds, calls), slowest first; clears them.
 pub fn op_profile() -> Vec<(String, f64, usize)> {
-    let mut v = std::mem::take(&mut *OP_TIMES.lock().unwrap());
+    let mut v = std::mem::take(&mut *OP_TIMES.lock().unwrap_or_else(|e| e.into_inner()));
     v.sort_by(|a, b| b.1.total_cmp(&a.1));
     v
 }
@@ -689,7 +689,7 @@ fn eval_in(node: &Node, ins: &[Option<&Tensor>], scope: &Scope) -> Result<(Vec<T
         ("Conv", g) if g > 1 => format!("Conv(group {g})"),
         (op, _) => op.to_string(),
     };
-    let mut t = OP_TIMES.lock().unwrap();
+    let mut t = OP_TIMES.lock().unwrap_or_else(|e| e.into_inner());
     match t.iter_mut().find(|e| e.0 == key) {
         Some(e) => {
             e.1 += dt;

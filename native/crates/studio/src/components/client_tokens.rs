@@ -312,7 +312,7 @@ pub fn sheet_with_escape(ui: &mut Ui, ctx: &Ctx, all: Rect, allow_escape: bool) 
         }
     }
     SHEET_BOUNDS.with(|b| b.set(Some(r)));
-    ui.state.animating = true;
+    ui.wake_in(0.5);
 }
 
 thread_local! {

@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	ব্যাকগ্রাউন্ড
 The probe prompt produced no tokens.	প্রোব প্রম্পট কোনো টোকেন তৈরি করেনি।
 The prompt produced no tokens.	প্রম্পট কোনো টোকেন তৈরি করেনি।
 This layer reported no channel data.	এই স্তর কোনো চ্যানেল ডেটা প্রদান করেনি।
+1,041 algorithms, AlphaFold DB & CellGemma	১,০৪১টি অ্যালগরিদম, AlphaFold DB ও CellGemma
+1,041 interactive algos	১,০৪১টি ইন্টারেক্টিভ অ্যালগরিদম
+25 languages · RTL	২৫টি ভাষা · RTL
+3-D & Spatial	3-D ও স্পেশিয়াল
+36 formats · 2,029 archs	৩৬টি ফরম্যাট · ২,০২৯টি আর্কিটেকচার
+92 live views	৯২টি লাইভ ভিউ
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	স্থানীয়ভাবে বা সরাসরি Hugging Face থেকে ৩৬টি ফরম্যাট ও ২,০২৯টি আর্কিটেকচার জুড়ে AI মডেল পরিদর্শন, পরিচালনা, ভিজ্যুয়ালাইজ এবং প্রশিক্ষণের জন্য একটি নেটিভ, জিরো-ডিপেন্ডেন্সি স্টুডিও।
+Algorithms & Science	অ্যালগরিদম ও বিজ্ঞান
+AlphaFold 3-D viewer	AlphaFold 3-D ভিউয়ার
+Ask AI (⌘J)	AI জিজ্ঞাসা করুন (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	Ask AI, OpenAI API, MCP ও ২৫টি ভাষা
+Attention & Logit Lens	অ্যাটেনশন ও লজিট লেন্স
+Browse Hugging Face	Hugging Face ব্রাউজ করুন
+Build & Optimise	তৈরি ও অপ্টিমাইজ করুন
+Built-in engine	বিল্ট-ইন ইঞ্জিন
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	আপনার বর্তমান ভিউ দেখতে পায় এমন AI সহকারীর সাথে চ্যাট করুন, স্থানীয় OpenAI-সামঞ্জস্যপূর্ণ API ও MCP সার্ভারে মডেল চালু করুন এবং নেটিভ RTL-সহ ২৫টি ভাষায় কাজ করুন।
+Click a source	একটি উৎস ক্লিক করুন
+Click any layer	যেকোনো লেয়ারে ক্লিক করুন
+Close tour	ট্যুর বন্ধ করুন
+Connected Studio	সংযুক্ত স্টুডিও
+Deep Interpretability	গভীর ব্যাখ্যাযোগ্যতা
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	ভিজ্যুয়ালি নিউরাল আর্কিটেকচার ডিজাইন করুন, লাইভ লস টেলিমেট্রিসহ LoRA অ্যাডাপ্টার ট্রেন করুন, ২-বিট পর্যন্ত কোয়ান্টাইজ করুন এবং নিজস্ব হার্ডওয়্যারে ওজন মার্জ করুন।
+Drag temperature	তাপমাত্রা টেনে পরিবর্তন করুন
+Drag to orbit 3-D	3-D ঘোরাতে টানুন
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	লাইভ কোডসহ ১,০৪১টি ইন্টারেক্টিভ অ্যালগরিদম অন্বেষণ করুন, 3-D AlphaFold প্রোটিন গঠন দেখুন এবং Bio-তে সিঙ্গেল-সেল পার্টারবেশন মডেল চালান।
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	রিয়েল-টাইম 3-D নিউরাল আর্কিটেকচারের ভেতর দিয়ে উড়ুন, মেডিকেল MRI-এর মতো ওয়েট টেনসর স্লাইস করুন এবং সরাসরি WebXR VR হেডসেটে স্ট্রিম করুন।
+GGUF & 2-bit quantise	GGUF ও ২-বিট কোয়ান্টাইজ
+Hover endpoints	এন্ডপয়েন্টের ওপর হোভার করুন
+Hover orbiting nodes	ঘূর্ণায়মান নোডে হোভার করুন
+Hugging Face streaming	Hugging Face স্ট্রিমিং
+Instant mmap	তাৎক্ষণিক mmap
+Kaggle integration	Kaggle ইন্টিগ্রেশন
+Live CellGemma	লাইভ CellGemma
+Live Everywhere	সর্বত্র লাইভ
+Live LaTeX math	লাইভ LaTeX গণিত
+Live token probabilities	লাইভ টোকেন সম্ভাবনা
+LoRA & fine-tuning	LoRA ও ফাইন-টিউনিং
+Local OpenAI & MCP	স্থানীয় OpenAI ও MCP
+Look inside every layer and equation	প্রতিটি লেয়ার ও সমীকরণের ভেতরে দেখুন
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive স্থানীয় ফাইল মেমরি-ম্যাপ করে এবং বাইট রেঞ্জ অনুযায়ী রিমোট ওজন আনে, তাই বিশাল মডেলও RAM না ভরিয়ে মিলিসেকেন্ডে খোলে।
+Open 3-D World	3-D ওয়ার্ল্ড খুলুন
+Open Algorithms	অ্যালগরিদম খুলুন
+Open Ask AI	Ask AI খুলুন
+Open Bio	Bio খুলুন
+Open Design	ডিজাইন খুলুন
+Open Live	লাইভ খুলুন
+Open locally or stream from Hugging Face	স্থানীয়ভাবে খুলুন বা Hugging Face থেকে স্ট্রিম করুন
+Pause animation	অ্যানিমেশন বিরতি দিন
+Pick a precision	প্রিসিশন বেছে নিন
+Previous	পূর্ববর্তী
+Record & replay	রেকর্ড ও রিপ্লে
+Replay animation	অ্যানিমেশন পুনরায় চালান
+Resume animation	অ্যানিমেশন চালু করুন
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	বিল্ট-ইন ইনফারেন্স ইঞ্জিন দিয়ে টেক্সট, ভিশন, অডিও ও মাল্টিমডাল মডেল চালান — প্রতিটি ধাপে লাইভ টোকেন সম্ভাবনা, অ্যাটেনশন আর্ক, এনট্রপি ও KV-ক্যাশে প্রবাহ দেখুন।
+SAE & activation patching	SAE ও অ্যাক্টিভেশন প্যাচিং
+Skip tour	ট্যুর এড়িয়ে যান
+Start exploring	অন্বেষণ শুরু করুন
+Studio Overview	স্টুডিও পরিচিতি
+Switch lab mode	ল্যাব মোড পরিবর্তন করুন
+Take the app tour	অ্যাপ ট্যুর নিন
+Take the interactive app tour	ইন্টারেক্টিভ অ্যাপ ট্যুর নিন
+Tour	ট্যুর
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	লাইভ ইন্টারেক্টিভ LaTeX সমীকরণের পাশাপাশি রেসিডুয়াল স্ট্রিম, অ্যাটেনশন হেড, লজিট লেন্স, অ্যাক্টিভেশন প্যাচিং, SAE ফিচার ও MoE এক্সপার্ট রাউটিং ট্রেস করুন।
+Train, fine-tune, quantise & merge locally	স্থানীয়ভাবে ট্রেন, ফাইন-টিউন, কোয়ান্টাইজ ও মার্জ করুন
+Visual model designer	ভিজ্যুয়াল মডেল ডিজাইনার
+Walk inside your model in 3-D and VR	3-D এবং VR-এ মডেলের ভেতরে হাঁটুন
+Walk-inside 3-D world	3-D ওয়াক-ইনসাইড ওয়ার্ল্ড
+Watch every token think in real time	প্রতিটি টোকেনের ভাবনা রিয়েল টাইমে দেখুন
+WebXR VR headsets	WebXR VR হেডসেট
+Weight tensor MRI	ওয়েট টেনসর MRI
+Welcome to ModelDive	ModelDive-এ স্বাগতম
+Zero-Copy Loading	জিরো-কপি লোডিং
+Zero-dependency Rust	জিরো-ডিপেন্ডেন্সি Rust
+{}. {}	{}. {}
+Auto-generated output path…	স্বয়ংক্রিয় আউটপুট পাথ…
+Browse…	ব্রাউজ করুন…
+Choose a model file or folder…	একটি মডেল ফাইল বা ফোল্ডার বেছে নিন…
+Exporting…	এক্সপোর্ট হচ্ছে…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	ফাইলটি সম্পূর্ণ লোড করার জন্য অনেক বড় ({}); পাশে একটি .bai / .csi / .tbi / .crai ইনডেক্স রাখুন।
+How to use	কীভাবে ব্যবহার করবেন
+Loading SAE	SAE লোড হচ্ছে
+Loading SAE…	SAE লোড হচ্ছে…
+Select a model file or folder…	একটি মডেল ফাইল বা ফোল্ডার নির্বাচন করুন…
+What it does	এটি কী করে

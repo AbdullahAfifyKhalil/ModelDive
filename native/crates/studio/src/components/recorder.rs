@@ -28,6 +28,8 @@ pub struct Replay {
     last_time: f64,
     /// The last export ("Saved to …").
     pub notice: Option<String>,
+    /// Background export result slot so MP4/GIF encoding never blocks the UI thread.
+    export_slot: Option<std::sync::Arc<std::sync::Mutex<Option<String>>>>,
     /// The panel has the keyboard (clicked into; a click elsewhere gives it back), so Space and
     /// the arrows only drive the replay when the person is working with it.
     pub focused: bool,
@@ -203,15 +205,32 @@ pub fn panel(ui: &mut Ui, ctx: &mut Ctx, r: Rect, wid: u64, rec: &Recording, st:
     let ww = ui.text_width(&word, 11.0, Font::Regular) + 10.0;
     ui.label(ui.at(extra, ex, ww, extra.y, extra.h), &word, 11.0, Font::Regular, t.muted);
     ex += ww;
+    if let Some(msg) = st.export_slot.as_ref().and_then(|s| s.lock().ok().and_then(|mut g| g.take())) {
+        st.notice = Some(msg);
+        st.export_slot = None;
+    } else if st.export_slot.is_some() {
+        ui.state.animating = true;
+    }
+    let exporting = st.export_slot.is_some();
     for (i, e) in exports.iter().enumerate() {
         let w = ui.button_width(e);
         let br = ui.at(extra, ex, w, extra.y + (extra.h - 26.0) / 2.0, 26.0);
-        if ui.button(br, e, ButtonKind::Ghost) {
+        if ui.button_enabled(br, e, ButtonKind::Ghost, !exporting) {
             let fmt = ["csv", "json", "gif", "mp4"][i];
-            st.notice = Some(match recordings::export(rec, fmt) {
-                Ok(p) => trf("Saved to {}", &[&p.display().to_string()]),
-                Err(e) => e,
+            let rec_owned = rec.clone();
+            let slot = std::sync::Arc::new(std::sync::Mutex::new(None));
+            st.export_slot = Some(slot.clone());
+            st.notice = Some(tr("Exporting…"));
+            std::thread::spawn(move || {
+                let msg = match recordings::export(&rec_owned, fmt) {
+                    Ok(p) => trf("Saved to {}", &[&p.display().to_string()]),
+                    Err(e) => e,
+                };
+                if let Ok(mut g) = slot.lock() {
+                    *g = Some(msg);
+                }
             });
+            ui.state.animating = true;
         }
         ex += w + 6.0;
     }

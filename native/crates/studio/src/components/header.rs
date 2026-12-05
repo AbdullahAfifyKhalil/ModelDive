@@ -93,7 +93,14 @@ pub fn header_bound(ui: &mut Ui, r: Rect, title: &str, subtitle: &str, actions: 
         }
         used += w + 8.0;
     }
-    ui.label(ui.at(r, 0.0, (r.w - used).max(80.0), r.y, 26.0), title, 20.5, Font::Bold, t.ink);
+    let title_w = ui.text_width(title, 20.5, Font::Bold);
+    let max_title_w = (r.w - used - 26.0).max(80.0);
+    ui.label(ui.at(r, 0.0, max_title_w, r.y, 26.0), title, 20.5, Font::Bold, t.ink);
+    let info_x = title_w.min(max_title_w) + 8.0;
+    if info_x + 18.0 < r.w - used {
+        let ir = ui.at(r, info_x, 16.0, r.y + 5.0, 16.0);
+        crate::components::help::info(ui, ir, title, || crate::components::help::view_guide(title, subtitle));
+    }
     let h = if subtitle.is_empty() { 0.0 } else { super::terms::paragraph(ui, ui.at(r, 0.0, r.w.min(860.0), r.y + 30.0, 40.0), subtitle, 13.0, Font::Regular, t.ink2) };
     let div_y = r.y + 34.0 + h + 8.0;
     ui.canvas.fill_rect(Rect::new(r.x, div_y, r.w, 1.0), t.border);

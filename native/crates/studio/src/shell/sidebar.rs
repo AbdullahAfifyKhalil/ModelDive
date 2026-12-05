@@ -200,7 +200,7 @@ impl Studio {
             }
             let icon_col = if on_welcome { t.series_strong } else if hhover { t.ink } else { t.muted };
             let ir = ui.at(hitem, 10.0, 14.0, hitem.y + (hitem.h - 14.0) / 2.0, 14.0);
-            draw_home_icon(ui, ir, icon_col);
+            super::icons::draw_for_view(ui, "Home", ir, icon_col);
             ui.label(
                 ui.at(hitem, 30.0, hitem.w - 36.0, hitem.y, hitem.h),
                 &hlabel,
@@ -274,7 +274,18 @@ impl Studio {
                     } else {
                         t.ink2
                     };
-                    ui.label(ui.at(item, 22.0, item.w - 28.0, item.y, item.h), &tr(row.name), 12.5, if on { Font::Medium } else { Font::Regular }, label_color);
+                    let icon_col = if on {
+                        t.series_strong
+                    } else if row.needs_model {
+                        if hover { t.ink2 } else { t.muted.with_alpha(0.72) }
+                    } else if hover {
+                        t.ink
+                    } else {
+                        t.muted
+                    };
+                    let ir = ui.at(item, 10.0, 14.0, item.y + (item.h - 14.0) / 2.0, 14.0);
+                    super::icons::draw_for_view(ui, row.name, ir, icon_col);
+                    ui.label(ui.at(item, 30.0, item.w - 36.0, item.y, item.h), &tr(row.name), 12.5, if on { Font::Medium } else { Font::Regular }, label_color);
                     let tip = if row.needs_model {
                         format!("{} — {}", tr(row.hint), tr("Open a model to use"))
                     } else {
@@ -315,7 +326,9 @@ impl Studio {
                     // Keep the active model-only view highlighted even while collapsed.
                     let item = Rect::new(area.x + 10.0, y, area.w - 20.0, 28.0);
                     ui.canvas.fill_round_rect(item, 6.0, t.series.with_alpha(if t.dark { 0.24 } else { 0.13 }));
-                    ui.label(ui.at(item, 22.0, item.w - 28.0, item.y, item.h), &tr(act_row.name), 12.5, Font::Medium, t.series_strong);
+                    let ir = ui.at(item, 10.0, 14.0, item.y + (item.h - 14.0) / 2.0, 14.0);
+                    super::icons::draw_for_view(ui, act_row.name, ir, t.series_strong);
+                    ui.label(ui.at(item, 30.0, item.w - 36.0, item.y, item.h), &tr(act_row.name), 12.5, Font::Medium, t.series_strong);
                     if ui.clicked(item) | ui.a11y_item(list, item, &tr(act_row.name), true) {
                         chosen = Some(act_row.name);
                     }
@@ -351,11 +364,7 @@ impl Studio {
             }
             let icon_col = if on { t.series_strong } else if hover { t.ink } else { t.muted };
             let ir = ui.at(item, 10.0, 14.0, item.y + (item.h - 14.0) / 2.0, 14.0);
-            if fname == "Settings" {
-                draw_settings_icon(ui, ir, icon_col);
-            } else {
-                draw_about_icon(ui, ir, icon_col);
-            }
+            super::icons::draw_for_view(ui, fname, ir, icon_col);
             ui.label(ui.at(item, 30.0, item.w - 36.0, item.y, item.h), &tr(fname), 13.0, if on { Font::Medium } else { Font::Regular }, if on { t.series_strong } else if hover { t.ink } else { t.ink2 });
             ui.tooltip(item, tr(hint));
             if ui.clicked(item) | ui.a11y_control(modeldive_ui::a11y::Role::Button, item, &tr(fname), on) {
@@ -392,41 +401,6 @@ impl Studio {
             }
         }
     }
-}
-
-/// Crisp 14×14 monochrome vector home icon.
-fn draw_home_icon(ui: &mut Ui, r: Rect, c: modeldive_ui::canvas::Color) {
-    let cx = r.x + r.w / 2.0;
-    let roof = [(r.x + 1.5, r.y + 7.2), (cx, r.y + 1.8), (r.right() - 1.5, r.y + 7.2)];
-    ui.canvas.polyline(&roof, 1.4, c);
-    let walls = [
-        (r.x + 3.2, r.y + 6.4),
-        (r.x + 3.2, r.bottom() - 1.8),
-        (r.right() - 3.2, r.bottom() - 1.8),
-        (r.right() - 3.2, r.y + 6.4),
-    ];
-    ui.canvas.polyline(&walls, 1.4, c);
-}
-
-/// Crisp 14×14 monochrome vector sliders icon for Settings.
-fn draw_settings_icon(ui: &mut Ui, r: Rect, c: modeldive_ui::canvas::Color) {
-    let bg = ui.theme.chrome;
-    for (ky, kx) in [(0.24f32, 0.34f32), (0.50, 0.68), (0.76, 0.42)] {
-        let y = r.y + r.h * ky;
-        ui.canvas.line(r.x + 1.2, y, r.right() - 1.2, y, 1.3, c);
-        let x = r.x + r.w * kx;
-        ui.canvas.fill_circle(x, y, 2.2, bg);
-        ui.canvas.stroke_circle(x, y, 2.2, 1.3, c);
-    }
-}
-
-/// Crisp 14×14 monochrome vector info-circle icon for About.
-fn draw_about_icon(ui: &mut Ui, r: Rect, c: modeldive_ui::canvas::Color) {
-    let cx = r.x + r.w / 2.0;
-    let cy = r.y + r.h / 2.0;
-    ui.canvas.stroke_circle(cx, cy, r.w.min(r.h) / 2.0 - 1.0, 1.35, c);
-    ui.canvas.fill_circle(cx, r.y + 4.3, 1.0, c);
-    ui.canvas.line(cx, r.y + 6.5, cx, r.bottom() - 3.4, 1.4, c);
 }
 
 #[cfg(test)]

@@ -105,14 +105,16 @@ pub struct TrainingRuns {
     log_y: bool,
     watch: bool,
     polled: std::time::Instant,
+    poll_job: Option<Job<u64>>,
     stamp: u64,
+    checkpoints_cached: Option<PathBuf>,
     error: Option<String>,
     table: crate::components::table::Table,
 }
 
 impl Default for TrainingRuns {
     fn default() -> Self {
-        TrainingRuns { path: std::env::var("MODELDIVE_RUNS_PATH").unwrap_or_default(), looked: String::new(), job: None, runs: Vec::new(), on: Vec::new(), tag: std::env::var("MODELDIVE_RUNS_TAG").unwrap_or_default(), smoothing: std::env::var("MODELDIVE_RUNS_SMOOTHING").ok().and_then(|v| v.parse().ok()).unwrap_or(0.6), log_y: false, watch: true, polled: std::time::Instant::now(), stamp: 0, error: None, table: Default::default() }
+        TrainingRuns { path: std::env::var("MODELDIVE_RUNS_PATH").unwrap_or_default(), looked: String::new(), job: None, runs: Vec::new(), on: Vec::new(), tag: std::env::var("MODELDIVE_RUNS_TAG").unwrap_or_default(), smoothing: std::env::var("MODELDIVE_RUNS_SMOOTHING").ok().and_then(|v| v.parse().ok()).unwrap_or(0.6), log_y: false, watch: true, polled: std::time::Instant::now(), poll_job: None, stamp: 0, checkpoints_cached: None, error: None, table: Default::default() }
     }
 }
 
@@ -148,8 +150,12 @@ impl TrainingRuns {
                 if !tags.contains(&self.tag) {
                     self.tag = runs::default_tag(&tags).unwrap_or_default();
                 }
+                self.checkpoints_cached = self.checkpoints_dir();
             }
-            Err(e) => self.error = Some(e),
+            Err(e) => {
+                self.checkpoints_cached = None;
+                self.error = Some(e);
+            }
         }
     }
     fn tags(&self) -> Vec<String> {
@@ -254,16 +260,24 @@ impl View for TrainingRuns {
             let p = self.path.clone();
             self.open(&p);
         }
-        if self.watch && self.job.is_none() && !self.looked.is_empty() && self.polled.elapsed().as_secs_f32() > 5.0 {
-            self.polled = std::time::Instant::now();
-            let s = newest(Path::new(&self.looked), 0);
-            if s != self.stamp {
-                let p = self.looked.clone();
-                self.open(&p);
+        if let Some(pj) = self.poll_job.as_mut() {
+            if let Some(res) = pj.done().cloned() {
+                self.poll_job = None;
+                if let Ok(s) = res {
+                    if s != self.stamp {
+                        self.stamp = s;
+                        let p = self.looked.clone();
+                        self.open(&p);
+                    }
+                }
             }
+        } else if self.watch && self.job.is_none() && !self.looked.is_empty() && self.polled.elapsed().as_secs_f32() > 5.0 {
+            self.polled = std::time::Instant::now();
+            let p = PathBuf::from(&self.looked);
+            self.poll_job = Some(Job::spawn(move |_| Ok(newest(&p, 0))));
         }
         self.pump();
-        ui.state.animating |= self.job.is_some() || self.watch;
+        ui.state.animating |= self.job.is_some() || self.poll_job.is_some();
         let th = ui.theme.clone();
         let r = header(ui, r, &tr("Training runs"), &tr("The curves and settings a trainer logged — TensorBoard, Weights & Biases, MLflow or a Hugging Face trainer_state.json — with runs side by side. A run still writing updates by itself."));
         let mut y = r.y;
@@ -277,7 +291,7 @@ impl View for TrainingRuns {
         if ui.checkbox(ui.at(r, fw + 122.0, 150.0, y + 5.0, 20.0), &tr("Follow changes"), &mut w) {
             self.watch = w;
         }
-        let tm = self.checkpoints_dir();
+        let tm = self.checkpoints_cached.as_ref();
         if crate::components::act::button_enabled(ui, "time_machine", ui.at(r, fw + 280.0, 170.0, y, 30.0), &tr("Open in Time machine"), ButtonKind::Normal, tm.is_some()) {
             self.act(ctx, "time_machine", &Json::object());
         }

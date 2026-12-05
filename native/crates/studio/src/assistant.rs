@@ -476,7 +476,7 @@ impl Assistant {
         let p = settings.provider().clone();
         match self.setup {
             // The answer for the open model depends on whether it can chat: never cached across that.
-            Some((i, at, need, hf)) if i == settings.provider && now - at < 3.0 && now >= at && (p.kind != ApiKind::Local || need != local_chat) => (need, hf),
+            Some((i, at, need, hf)) if i == settings.provider && now - at < 60.0 && now >= at && (p.kind != ApiKind::Local || need != local_chat) => (need, hf),
             _ => {
                 let need = if p.kind == ApiKind::Local { !local_chat } else { p.needs_key && p.key(settings).is_empty() };
                 let hf = !settings.hf_token().is_empty();
@@ -618,19 +618,22 @@ impl Assistant {
             let model = if provider.kind == ApiKind::Local { "open model".to_string() } else { self.usage_model.clone() };
             crate::agentlab::live::question(&model, &provider.name, &parts);
         }
-        self.worker = Some(
-            Stream::spawn(move |send, progress| {
-                progress.set(0.0, trf("Asking {}", &[&provider.name]));
-                let r = match provider.kind {
-                    ApiKind::Local => run_local(engine, &system, &tools, history, send, progress),
-                    _ => run_remote_tracked(&provider, &key, &system, &tools, history, send, progress, &in_flight),
-                };
-                if let Err(e) = r {
-                    send(Event::Failed(e));
-                }
-            })
-            .named(&tr("Assistant")),
-        );
+        let is_local = provider.kind == ApiKind::Local;
+        let run_task = move |send: &dyn Fn(Event) -> bool, progress: &crate::jobs::Progress| {
+            progress.set(0.0, trf("Asking {}", &[&provider.name]));
+            let r = match provider.kind {
+                ApiKind::Local => run_local(engine, &system, &tools, history, send, progress),
+                _ => run_remote_tracked(&provider, &key, &system, &tools, history, send, progress, &in_flight),
+            };
+            if let Err(e) = r {
+                send(Event::Failed(e));
+            }
+        };
+        self.worker = Some(if is_local {
+            Stream::spawn_model(run_task, Event::Failed).named(&tr("Assistant"))
+        } else {
+            Stream::spawn(run_task).named(&tr("Assistant"))
+        });
     }
 
     /// Stop the answer being written (the Stop button). What had streamed stays in the
@@ -1424,7 +1427,9 @@ fn anthropic_round(p: &Provider, key: &str, system: &str, tools: &Json, history:
             return true;
         };
         let Ok(j) = Json::parse(data.trim()) else { return true };
-        let index = j.get("index").and_then(Json::as_i64).unwrap_or(0) as usize;
+        let Some(index) = j.get("index").and_then(Json::as_i64).filter(|n| (0..256).contains(n)).map(|n| n as usize) else {
+            return true;
+        };
         match j.get("type").and_then(Json::as_str).unwrap_or("") {
             "message_start" => {
                 tokens_in = j.at(&["message", "usage", "input_tokens"]).and_then(Json::as_i64).unwrap_or(0);

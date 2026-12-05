@@ -150,19 +150,27 @@ impl Chat {
         stream.pump();
         let events: Vec<Event> = std::mem::take(&mut stream.items);
         let open = stream.open;
-        let stop = stop_tokens(engine);
-        for ev in events {
-            let Some(turn) = self.turns.last_mut() else { continue };
-            match ev {
-                Event::Step(s) => {
-                    if !stop.contains(&s.token) {
-                        turn.steps.push(s);
-                        let ids: Vec<u32> = turn.steps.iter().map(|s| s.token).collect();
-                        turn.text = engine.tokenizer.decode(&ids, true);
+        if !events.is_empty() {
+            let stop = stop_tokens(engine);
+            let mut stepped = false;
+            for ev in events {
+                let Some(turn) = self.turns.last_mut() else { continue };
+                match ev {
+                    Event::Step(s) => {
+                        if !stop.contains(&s.token) {
+                            turn.steps.push(s);
+                            stepped = true;
+                        }
                     }
+                    Event::Done(secs) => turn.seconds = secs,
+                    Event::Failed(e) => turn.text = format!("⚠ {e}"),
                 }
-                Event::Done(secs) => turn.seconds = secs,
-                Event::Failed(e) => turn.text = format!("⚠ {e}"),
+            }
+            if stepped {
+                if let Some(turn) = self.turns.last_mut() {
+                    let ids: Vec<u32> = turn.steps.iter().map(|s| s.token).collect();
+                    turn.text = engine.tokenizer.decode(&ids, true);
+                }
             }
         }
         if !open {

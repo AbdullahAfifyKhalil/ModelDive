@@ -168,6 +168,22 @@ pub fn stream(req: &Request, mut line: impl FnMut(&str) -> bool) -> Result<u16, 
     let scratch = Scratch::new().map_err(|e| e.to_string())?;
     let mut child = command(req, &scratch, true)?.spawn().map_err(|e| trf("could not run curl: {}", &[&e]))?;
     let stdout = child.stdout.take().ok_or("no output")?;
+    let child_pid = child.id();
+    let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let flag = modeldive_core::stop::current();
+    // Watch the job's cancel flag so clicking Stop interrupts `curl` immediately even while idle before the first SSE chunk.
+    let watcher = flag.map(|stop_flag| {
+        let done_w = done.clone();
+        std::thread::spawn(move || {
+            while !done_w.load(std::sync::atomic::Ordering::Acquire) {
+                if stop_flag.load(std::sync::atomic::Ordering::Relaxed) {
+                    kill_pid(child_pid);
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(60));
+            }
+        })
+    });
     let mut status = 0u16;
     for l in BufReader::new(stdout).lines() {
         let Ok(l) = l else { break };
@@ -180,6 +196,10 @@ pub fn stream(req: &Request, mut line: impl FnMut(&str) -> bool) -> Result<u16, 
             break;
         }
     }
+    done.store(true, std::sync::atomic::Ordering::Release);
+    if let Some(w) = watcher {
+        let _ = w.join();
+    }
     let out = child.wait_with_output().map_err(|e| e.to_string())?;
     if status == 0 {
         let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
@@ -189,6 +209,21 @@ pub fn stream(req: &Request, mut line: impl FnMut(&str) -> bool) -> Result<u16, 
     }
     Ok(status)
 }
+
+#[cfg(unix)]
+fn kill_pid(pid: u32) {
+    extern "C" {
+        fn kill(pid: i32, sig: i32) -> i32;
+    }
+    if pid > 0 && pid <= i32::MAX as u32 {
+        unsafe {
+            kill(pid as i32, 9);
+        }
+    }
+}
+
+#[cfg(not(unix))]
+fn kill_pid(_pid: u32) {}
 
 #[cfg(test)]
 mod tests {

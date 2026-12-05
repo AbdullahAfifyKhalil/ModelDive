@@ -95,6 +95,8 @@ pub struct Features {
     sync: PromptSync,
     scan: Option<ScanState>,
     sae: Option<Arc<Sae>>,
+    sae_load: Option<Job<Arc<Sae>>>,
+    sae_autoloaded: Option<String>,
     sae_note: String,
     sae_run: Option<Job<Arc<SaeRun>>>,
     sae_token: Option<usize>,
@@ -130,6 +132,8 @@ impl Default for Features {
             sync: PromptSync::default(),
             scan: None,
             sae: None,
+            sae_load: None,
+            sae_autoloaded: None,
             sae_note: String::new(),
             sae_run: None,
             sae_token: None,
@@ -154,13 +158,30 @@ fn model_name(ctx: &Ctx) -> String {
 
 impl Features {
     fn load_sae(&mut self, path: &str) {
-        match Sae::open(std::path::Path::new(path)) {
-            Ok(s) => {
+        let p = path.to_string();
+        self.sae_note = tr("Loading SAE…");
+        self.sae_load = Some(
+            Job::spawn(move |_| Sae::open(std::path::Path::new(&p)).map(Arc::new).map_err(|e| e.to_string()))
+                .named(&tr("Loading SAE")),
+        );
+    }
+
+    fn poll_sae_load(&mut self) -> bool {
+        let Some(job) = self.sae_load.as_mut() else { return false };
+        match job.done().cloned() {
+            None => true,
+            Some(Ok(s)) => {
                 self.sae_note = format!("{} · {} · {} {}", s.name, s.hook.name(), s.d_sae, tr("features"));
-                self.sae = Some(Arc::new(s));
+                self.sae = Some(s);
                 self.sae_run = None;
+                self.sae_load = None;
+                false
             }
-            Err(e) => self.sae_note = e.to_string(),
+            Some(Err(e)) => {
+                self.sae_note = e;
+                self.sae_load = None;
+                false
+            }
         }
     }
 
@@ -712,14 +733,26 @@ impl Features {
         }
         let note = if self.sae.is_some() { self.sae_note.clone() } else if self.sae_note.is_empty() { tr("No SAE loaded: load a SAELens folder or a Gemma Scope params.npz, or train one in the next tab.") } else { self.sae_note.clone() };
         ui.label(Rect::new(row.x + 120.0, row.y + 7.0, row.w - 120.0, 18.0), &note, 12.0, Font::Regular, t.ink2);
+        if self.poll_sae_load() {
+            ui.state.animating = true;
+            working(ui, rest, &tr("Loading SAE…"), 0.3);
+            return;
+        }
         if self.sae.is_none() {
-            // The SAE trained last for this model, if any.
-            if let Some(dir) = std::fs::read_dir(interp_dir().join("sae")).ok().and_then(|it| it.flatten().map(|d| d.path()).filter(|p| p.join("cfg.json").is_file() && p.file_name().is_some_and(|n| n.to_string_lossy().starts_with(&model_name(ctx)))).max()) {
-                self.load_sae(&dir.display().to_string());
+            let mname = model_name(ctx);
+            if self.sae_autoloaded.as_deref() != Some(mname.as_str()) {
+                self.sae_autoloaded = Some(mname.clone());
+                // Auto-discover the latest SAE trained for this model once (never repeat per frame).
+                if let Some(dir) = std::fs::read_dir(interp_dir().join("sae"))
+                    .ok()
+                    .and_then(|it| it.flatten().map(|d| d.path()).filter(|p| p.join("cfg.json").is_file() && p.file_name().is_some_and(|n| n.to_string_lossy().starts_with(&mname))).max())
+                {
+                    self.load_sae(&dir.display().to_string());
+                    ui.state.animating = true;
+                    return;
+                }
             }
-            if self.sae.is_none() {
-                return;
-            }
+            return;
         }
         let running = self.sae_run.as_mut().is_some_and(|j| j.running());
         let (prow, rest) = rest.take_top(42.0);

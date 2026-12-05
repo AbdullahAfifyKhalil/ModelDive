@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	后台任务意外停止
 The probe prompt produced no tokens.	探测提示未生成任何词元。
 The prompt produced no tokens.	提示未生成任何词元。
 This layer reported no channel data.	该层未报告通道数据。
+1,041 algorithms, AlphaFold DB & CellGemma	1,041 个算法、AlphaFold DB 与 CellGemma
+1,041 interactive algos	1,041 个交互算法
+25 languages · RTL	25 种语言 · 原生 RTL
+3-D & Spatial	3-D 与空间视图
+36 formats · 2,029 archs	36 种格式 · 2,029 种架构
+92 live views	92 个实时视图
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	零第三方依赖的原生工作室，支持在本地或直接从 Hugging Face 检查、运行、可视化与训练 AI 模型——覆盖 36 种格式与 2,029 种架构。
+Algorithms & Science	算法与科学
+AlphaFold 3-D viewer	AlphaFold 3-D 查看器
+Ask AI (⌘J)	询问 AI (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	询问 AI、OpenAI API、MCP 与 25 种语言
+Attention & Logit Lens	注意力与 Logit Lens
+Browse Hugging Face	浏览 Hugging Face
+Build & Optimise	构建与优化
+Built-in engine	内置推理引擎
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	与可感知当前视图的 AI 助手对话，通过本地 OpenAI 兼容 API 与 MCP 服务器开放任意模型，并支持包含原生 RTL 在内的 25 种语言。
+Click a source	点击切换来源
+Click any layer	点击任意网络层
+Close tour	关闭导览
+Connected Studio	互联工作室
+Deep Interpretability	深度可解释性
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	可视化设计神经网络架构，实时监控损失训练 LoRA 适配器，将模型量化至 2-bit 精度，并在本地硬件上合并权重。
+Drag temperature	拖动调节温度
+Drag to orbit 3-D	拖动旋转 3-D 视图
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	探索 1,041 个带实时代码的交互动画算法，检查 3-D AlphaFold 蛋白质结构，并在 Bio 中运行单细胞扰动模型。
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	在实时 3-D 神经网络架构中穿梭飞行，像医学 MRI 扫描一样切片查看权重张量，并将场景直接串流至 WebXR VR 头显。
+GGUF & 2-bit quantise	GGUF 与 2-bit 量化
+Hover endpoints	悬停查看端点
+Hover orbiting nodes	悬停查看轨道节点
+Hugging Face streaming	Hugging Face 流式加载
+Instant mmap	即时 mmap 映射
+Kaggle integration	Kaggle 集成
+Live CellGemma	实时 CellGemma
+Live Everywhere	处处实时
+Live LaTeX math	实时 LaTeX 数学公式
+Live token probabilities	实时 Token 概率
+LoRA & fine-tuning	LoRA 与微调
+Local OpenAI & MCP	本地 OpenAI 与 MCP
+Look inside every layer and equation	洞察每一层与每一个公式
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive 对本地文件进行内存映射，并按字节范围获取远程权重，即使超大模型也能在毫秒级打开而不占满内存。
+Open 3-D World	打开 3-D 世界
+Open Algorithms	打开算法
+Open Ask AI	打开询问 AI
+Open Bio	打开 Bio
+Open Design	打开设计
+Open Live	打开实时视图
+Open locally or stream from Hugging Face	本地打开或直接从 Hugging Face 流式加载
+Pause animation	暂停动画
+Pick a precision	选择量化精度
+Previous	上一步
+Record & replay	录制与回放
+Replay animation	重播动画
+Resume animation	继续动画
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	使用内置推理引擎运行文本、视觉、音频与多模态模型——逐步观察实时 Token 概率、注意力弧线、熵与 KV 缓存流动。
+SAE & activation patching	SAE 与激活修补
+Skip tour	跳过导览
+Start exploring	开始探索
+Studio Overview	工作室概览
+Switch lab mode	切换实验室模式
+Take the app tour	开始应用导览
+Take the interactive app tour	开始交互式应用导览
+Tour	导览
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	结合实时交互式 LaTeX 公式，追踪残差流、注意力头、Logit Lens 预测、激活修补、SAE 特征以及 MoE 专家路由。
+Train, fine-tune, quantise & merge locally	在本地训练、微调、量化与合并
+Visual model designer	可视化模型设计器
+Walk inside your model in 3-D and VR	在 3-D 与 VR 中步入模型内部
+Walk-inside 3-D world	可漫游 3-D 世界
+Watch every token think in real time	实时观察每个 Token 的思考过程
+WebXR VR headsets	WebXR VR 头显
+Weight tensor MRI	权重张量 MRI
+Welcome to ModelDive	欢迎使用 ModelDive
+Zero-Copy Loading	零拷贝加载
+Zero-dependency Rust	零外部依赖 Rust
+{}. {}	{}. {}
+Auto-generated output path…	自动生成的输出路径…
+Browse…	浏览…
+Choose a model file or folder…	选择模型文件或文件夹…
+Exporting…	正在导出…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	文件过大无法整份载入（{}）；请在同目录提供 .bai / .csi / .tbi / .crai 索引文件。
+How to use	使用方法
+Loading SAE	正在加载 SAE
+Loading SAE…	正在加载 SAE…
+Select a model file or folder…	选择模型文件或文件夹…
+What it does	功能说明

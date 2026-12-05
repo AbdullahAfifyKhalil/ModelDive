@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	משימת הרקע נעצרה באופ
 The probe prompt produced no tokens.	פרומפט הבדיקה לא הפיק אסימונים.
 The prompt produced no tokens.	הפרומפט לא הפיק אסימונים.
 This layer reported no channel data.	שכבה זו לא דיווחה על נתוני ערוצים.
+1,041 algorithms, AlphaFold DB & CellGemma	1,041 אלגוריתמים, AlphaFold DB ו-CellGemma
+1,041 interactive algos	1,041 אלגוריתמים אינטראקטיביים
+25 languages · RTL	25 שפות · תמיכת RTL
+3-D & Spatial	תלת־ממד ומרחב
+36 formats · 2,029 archs	36 פורמטים · 2,029 ארכיטקטורות
+92 live views	92 תצוגות חיות
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	סטודיו נייטיב ללא תלויות חיצוניות לבחינה, הרצה, הדמיה ואימון של מודלי AI מקומית או ישירות מ-Hugging Face — על פני 36 פורמטים ו-2,029 ארכיטקטורות.
+Algorithms & Science	אלגוריתמים ומדע
+AlphaFold 3-D viewer	מציג AlphaFold תלת־ממדי
+Ask AI (⌘J)	שאל AI ‏(⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	שאל AI, ממשק OpenAI,‏ MCP ו-25 שפות
+Attention & Logit Lens	קשב ועדשת לוגיטים
+Browse Hugging Face	עיין ב-Hugging Face
+Build & Optimise	בנייה ואופטימיזציה
+Built-in engine	מנוע מובנה
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	שוחח עם עוזר AI הרואה את התצוגה הנוכחית שלך, חשוף כל מודל פתוח דרך API מקומי תואם OpenAI ושרת MCP, ועבוד ב-25 שפות עם RTL מובנה.
+Click a source	לחץ על מקור
+Click any layer	לחץ על שכבה
+Close tour	סגור סיור
+Connected Studio	סטודיו מקושר
+Deep Interpretability	פרשנות עמוקה
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	עצב ארכיטקטורות נוירונים חזותית, אמן מתאמי LoRA עם מדידת שגיאה בזמן אמת, כמת מודלים עד דיוק 2-ביט ומזג משקולות על החומרה שלך.
+Drag temperature	גרור את הטמפרטורה
+Drag to orbit 3-D	גרור לסיבוב תלת־ממד
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	חקור 1,041 אלגוריתמים מונפשים אינטראקטיביים עם קוד חי, בדוק מבני חלבון AlphaFold בתלת־ממד והרץ מודלי הפרעה תאית ב-Bio.
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	טוס בתוך ארכיטקטורת נוירונים תלת־ממדית בזמן אמת, פרוס טנזורי משקולות כמו סריקת MRI והזרם ישירות למשקפי WebXR VR.
+GGUF & 2-bit quantise	כימות GGUF ו-2 ביט
+Hover endpoints	רחף מעל נקודות קצה
+Hover orbiting nodes	רחף מעל צמתים סובבים
+Hugging Face streaming	הזרמה מ-Hugging Face
+Instant mmap	מיפוי מיידי mmap
+Kaggle integration	אינטגרציית Kaggle
+Live CellGemma	CellGemma בשידור חי
+Live Everywhere	חי בכל מקום
+Live LaTeX math	מתמטיקת LaTeX חיה
+Live token probabilities	הסתברויות טוקנים חיות
+LoRA & fine-tuning	LoRA וכוונון עדין
+Local OpenAI & MCP	OpenAI מקומי ו-MCP
+Look inside every layer and equation	הצץ לתוך כל שכבה ומשוואה
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive ממפה קבצים מקומיים בזיכרון וטוען משקולות מרוחקות לפי טווחי בתים, כך שגם מודלים ענקיים נפתחים באלפיות שנייה בלי למלא את ה-RAM.
+Open 3-D World	פתח עולם תלת־ממד
+Open Algorithms	פתח אלגוריתמים
+Open Ask AI	פתח שאל AI
+Open Bio	פתח Bio
+Open Design	פתח עיצוב
+Open Live	פתח תצוגה חיה
+Open locally or stream from Hugging Face	פתח מקומית או הזרם מ-Hugging Face
+Pause animation	השהה הנפשה
+Pick a precision	בחר דיוק
+Previous	הקודם
+Record & replay	הקלטה והפעלה חוזרת
+Replay animation	נגן הנפשה מחדש
+Resume animation	המשך הנפשה
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	הרץ מודלי טקסט, ראייה, שמע ומולטי־מודל במנוע הסקה מובנה — עקוב אחר הסתברויות טוקנים, קשתות קשב, אנטרופיה וזרימת מטמון KV בכל צעד.
+SAE & activation patching	מאפייני SAE ותיקון אקטיבציות
+Skip tour	דלג על הסיור
+Start exploring	התחל לחקור
+Studio Overview	סקירת הסטודיו
+Switch lab mode	החלף מצב מעבדה
+Take the app tour	צא לסיור באפליקציה
+Take the interactive app tour	צא לסיור האינטראקטיבי באפליקציה
+Tour	סיור
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	עקוב אחר זרמי שארית, ראשי קשב, תחזיות Logit Lens, תיקון אקטיבציות, מאפייני SAE וניתוב מומחי MoE לצד משוואות LaTeX חיות.
+Train, fine-tune, quantise & merge locally	אמן, כוונן, כמת ומזג מקומית
+Visual model designer	מעצב מודלים חזותי
+Walk inside your model in 3-D and VR	טייל בתוך המודל שלך בתלת־ממד וב-VR
+Walk-inside 3-D world	עולם תלת־ממדי להליכה בפנים
+Watch every token think in real time	צפה בכל טוקן חושב בזמן אמת
+WebXR VR headsets	משקפי WebXR VR
+Weight tensor MRI	MRI של טנזורי משקולות
+Welcome to ModelDive	ברוך הבא ל-ModelDive
+Zero-Copy Loading	טעינה ללא העתקה
+Zero-dependency Rust	Rust ללא תלויות
+{}. {}	{}. {}
+Auto-generated output path…	נתיב פלט אוטומטי…
+Browse…	עיון…
+Choose a model file or folder…	בחר קובץ או תיקיית מודל…
+Exporting…	מייצא…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	הקובץ גדול מדי לטעינה מלאה ({}); הצב לצידו אינדקס ‎.bai / .csi / .tbi / .crai.
+How to use	כיצד להשתמש
+Loading SAE	טוען SAE
+Loading SAE…	טוען SAE…
+Select a model file or folder…	בחר קובץ או תיקיית מודל…
+What it does	מה זה עושה

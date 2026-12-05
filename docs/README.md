@@ -26,8 +26,3 @@
   `.github/workflows/native.yml` and `.github/workflows/release.yml`.
 - **Table Sync**: `python3 -I scripts/gen_readme_tables.py` regenerates the format and model-kind
   tables in `native/README.md`.
-
-## Earlier Python Prototype
-
-- [Weight-Only Analysis Laboratory (`llm-diving`)](lab.md) — documentation for the earlier Python
-  package in `src/modeldive`.

@@ -500,7 +500,9 @@ impl RemoteFile {
     /// Parts go over `PARALLEL` keep-alive connections at once, `CHUNK` bytes per request.
     pub fn read_all(&self, p: &dyn Fn(u64, u64)) -> crate::Result<Vec<u8>> {
         let size = usize::try_from(self.size).map_err(|_| crate::Error::new("file too large"))?;
-        let mut out = vec![0u8; size];
+        let mut out = Vec::new();
+        out.try_reserve_exact(size).map_err(|_| crate::Error::new("not enough memory to stream this file into RAM"))?;
+        out.resize(size, 0u8);
         if self.size == 0 {
             return Ok(out);
         }
@@ -509,6 +511,13 @@ impl RemoteFile {
         self.read_at(0, &mut out[..first as usize])?;
         p(first, self.size);
         let done = AtomicU64::new(first);
+        let active = std::sync::atomic::AtomicUsize::new(PARALLEL);
+        struct ActiveGuard<'a>(&'a std::sync::atomic::AtomicUsize);
+        impl Drop for ActiveGuard<'_> {
+            fn drop(&mut self) {
+                self.0.fetch_sub(1, Ordering::AcqRel);
+            }
+        }
         let flag = crate::stop::current();
         let parts: Vec<(u64, &mut [u8])> = {
             let mut v = Vec::new();
@@ -528,6 +537,7 @@ impl RemoteFile {
         std::thread::scope(|s| {
             for _ in 0..PARALLEL {
                 s.spawn(|| {
+                    let _active = ActiveGuard(&active);
                     let _g = flag.clone().map(crate::stop::install);
                     loop {
                         if failed.lock().map(|f| f.is_some()).unwrap_or(true) {
@@ -550,7 +560,7 @@ impl RemoteFile {
                 let d = done.load(Ordering::Relaxed);
                 p(d, self.size);
                 let fail = failed.lock().map(|f| f.is_some()).unwrap_or(true);
-                if d >= self.size || fail {
+                if d >= self.size || fail || active.load(Ordering::Acquire) == 0 {
                     break;
                 }
                 std::thread::sleep(std::time::Duration::from_millis(100));
@@ -617,6 +627,13 @@ pub fn register(path: &Path, file: Arc<RemoteFile>) {
     }
 }
 
+/// Register a placeholder only when not already present, preserving `stream` and CDN cache.
+fn register_if_absent(path: &Path, file: Arc<RemoteFile>) {
+    if let Ok(mut m) = files().lock() {
+        m.entry(path.to_path_buf()).or_insert(file);
+    }
+}
+
 /// The remote file behind a placeholder path, loading the folder's manifest when needed.
 pub fn lookup(path: &Path) -> Option<Arc<RemoteFile>> {
     if let Some(f) = files().lock().ok()?.get(path).cloned() {
@@ -651,7 +668,7 @@ pub fn load_manifest(dir: &Path) -> Json {
         }
         let size = f.get("size").and_then(Json::as_f64).unwrap_or(0.0).max(0.0) as u64;
         let etag = f.get("etag").and_then(Json::as_str).unwrap_or("");
-        register(&dir.join(p), Arc::new(RemoteFile::new(url, size, etag, p)));
+        register_if_absent(&dir.join(p), Arc::new(RemoteFile::new(url, size, etag, p)));
     }
     j
 }

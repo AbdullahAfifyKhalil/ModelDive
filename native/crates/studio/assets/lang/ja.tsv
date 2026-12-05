@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	バックグラウンドタスクが予
 The probe prompt produced no tokens.	プローブプロンプトからトークンが生成されませんでした。
 The prompt produced no tokens.	プロンプトからトークンが生成されませんでした。
 This layer reported no channel data.	このレイヤーからチャネルデータが報告されませんでした。
+1,041 algorithms, AlphaFold DB & CellGemma	1,041アルゴリズム・AlphaFold DB・CellGemma
+1,041 interactive algos	1,041対話アルゴリズム
+25 languages · RTL	25言語・ネイティブRTL
+3-D & Spatial	3-D・空間表示
+36 formats · 2,029 archs	36形式・2,029アーキテクチャ
+92 live views	92ライブビュー
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	36形式・2,029アーキテクチャのAIモデルをローカルやHugging Faceから直接検査・実行・可視化・学習できる、外部依存ゼロのネイティブスタジオです。
+Algorithms & Science	アルゴリズムと科学
+AlphaFold 3-D viewer	AlphaFold 3-Dビューア
+Ask AI (⌘J)	AIに質問 (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	AIに質問・OpenAI API・MCP・25言語
+Attention & Logit Lens	アテンション＆ロジットレンズ
+Browse Hugging Face	Hugging Faceを見る
+Build & Optimise	構築と最適化
+Built-in engine	内蔵推論エンジン
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	現在の画面を理解するAIアシスタントと対話し、ローカルのOpenAI互換APIやMCPサーバーでモデルを公開。ネイティブRTL対応の25言語で動作します。
+Click a source	ソースをクリック
+Click any layer	レイヤーをクリック
+Close tour	ツアーを閉じる
+Connected Studio	つながるスタジオ
+Deep Interpretability	深い解釈可能性
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	ニューラルアーキテクチャを視覚的に設計し、ライブ損失監視付きでLoRA学習、2ビットまでの量子化や重みのマージを手元のマシンで完結できます。
+Drag temperature	温度をドラッグ
+Drag to orbit 3-D	ドラッグで3-D回転
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	ライブコード付き1,041種のアニメーションアルゴリズムを探求し、3-DのAlphaFoldタンパク質構造の観察やBioでの単一細胞摂動モデルを実行できます。
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	リアルタイム3-Dニューラル構造の中を飛び回り、重みテンソルを医療MRIのように断面観察。さらにWebXR VRヘッドセットへ直接ストリーミングできます。
+GGUF & 2-bit quantise	GGUF・2ビット量子化
+Hover endpoints	エンドポイントにカーソル
+Hover orbiting nodes	軌道ノードにカーソル
+Hugging Face streaming	Hugging Face配信
+Instant mmap	即時mmap読み込み
+Kaggle integration	Kaggle連携
+Live CellGemma	ライブCellGemma
+Live Everywhere	すべてをライブ表示
+Live LaTeX math	ライブLaTeX数式
+Live token probabilities	リアルタイム確率表示
+LoRA & fine-tuning	LoRA・ファインチューン
+Local OpenAI & MCP	ローカルOpenAI＆MCP
+Look inside every layer and equation	あらゆる層と数式の内側を見る
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ローカルファイルはmmap、リモート重みはバイト範囲で取得するため、巨大モデルでもRAMを圧迫せず数ミリ秒で開けます。
+Open 3-D World	3-Dワールドを開く
+Open Algorithms	アルゴリズムを開く
+Open Ask AI	AIに質問を開く
+Open Bio	Bioを開く
+Open Design	デザインを開く
+Open Live	ライブを開く
+Open locally or stream from Hugging Face	ローカルでもHugging Faceからでも即座に開く
+Pause animation	アニメーションを一時停止
+Pick a precision	精度を選択
+Previous	前へ
+Record & replay	録画と再生
+Replay animation	アニメーションを再生し直す
+Resume animation	アニメーションを再開
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	内蔵推論エンジンでテキスト・画像・音声・マルチモーダルモデルを実行し、トークン確率・アテンション弧・エントロピー・KVキャッシュを毎ステップ可視化します。
+SAE & activation patching	SAE＆活性化パッチング
+Skip tour	ツアーをスキップ
+Start exploring	探索を始める
+Studio Overview	スタジオ概要
+Switch lab mode	ラボモード切替
+Take the app tour	アプリツアーを見る
+Take the interactive app tour	インタラクティブアプリツアーを見る
+Tour	ツアー
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	残差ストリーム、アテンションヘッド、ロジットレンズ予測、活性化パッチング、SAE特徴量、MoEルーティングをライブLaTeX数式と並べて追跡できます。
+Train, fine-tune, quantise & merge locally	ローカルで学習・調整・量子化・マージ
+Visual model designer	視覚的モデルデザイナー
+Walk inside your model in 3-D and VR	3-DとVRでモデルの中を歩く
+Walk-inside 3-D world	歩ける3-Dワールド
+Watch every token think in real time	すべてのトークンの思考をリアルタイム観察
+WebXR VR headsets	WebXR VRヘッドセット
+Weight tensor MRI	重みテンソルMRI
+Welcome to ModelDive	ModelDiveへようこそ
+Zero-Copy Loading	ゼロコピー読み込み
+Zero-dependency Rust	外部依存ゼロのRust
+{}. {}	{}. {}
+Auto-generated output path…	自動生成された出力パス…
+Browse…	参照…
+Choose a model file or folder…	モデルファイルまたはフォルダを選択…
+Exporting…	書き出し中…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	ファイルが大きすぎて全体を読み込めません ({})。隣に .bai / .csi / .tbi / .crai インデックスを配置してください。
+How to use	使い方
+Loading SAE	SAEを読み込み中
+Loading SAE…	SAEを読み込み中…
+Select a model file or folder…	モデルファイルまたはフォルダを選択…
+What it does	機能の概要

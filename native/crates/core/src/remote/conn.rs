@@ -345,30 +345,46 @@ thread_local! {
 }
 
 fn take(key: &Key) -> Option<Conn> {
-    let mut p = POOL.lock().ok()?;
-    let list = p.get_or_insert_with(HashMap::new).get_mut(key)?;
-    while let Some(c) = list.pop() {
-        if c.used.elapsed() < Duration::from_secs(40) {
-            return Some(c);
+    let mut expired = Vec::new();
+    let found = {
+        let mut p = POOL.lock().ok()?;
+        let list = p.get_or_insert_with(HashMap::new).get_mut(key)?;
+        let mut out = None;
+        while let Some(c) = list.pop() {
+            if c.used.elapsed() < Duration::from_secs(40) {
+                out = Some(c);
+                break;
+            }
+            // Drop expired TLS connections outside `POOL.lock()` so `SSLClose` never stalls other threads.
+            expired.push(c);
         }
-    }
-    None
+        out
+    };
+    drop(expired);
+    found
 }
 
 fn give(key: Key, c: Conn) {
-    if let Ok(mut p) = POOL.lock() {
+    let overflow = {
+        let mut p = match POOL.lock() {
+            Ok(g) => g,
+            Err(_) => return,
+        };
         let list = p.get_or_insert_with(HashMap::new).entry(key).or_default();
         if list.len() < 8 {
             list.push(c);
+            None
+        } else {
+            Some(c)
         }
-    }
+    };
+    drop(overflow);
 }
 
 /// Close every pooled connection.
 pub fn close_all() {
-    if let Ok(mut p) = POOL.lock() {
-        *p = None;
-    }
+    let drained = POOL.lock().ok().and_then(|mut p| p.take());
+    drop(drained);
 }
 
 #[cfg_attr(not(any(target_os = "macos", target_os = "linux")), allow(dead_code))]

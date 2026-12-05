@@ -146,6 +146,13 @@ pub struct Convert {
     mlx_mixed: usize,
     mlx_overrides: Vec<(String, String)>,
     new_mlx_type: usize,
+    /// Pending OS file picker target: 1 = Input, 2 = Output, 3 = Imatrix.
+    pick_target: Option<u8>,
+    /// Cached saved recipes from `recipes_dir()` (avoids disk walks every frame).
+    saved_recipes: Option<Vec<(String, Json)>>,
+    /// Background metadata read job & the input path it was started for (avoids UI-thread stalls and error retry loops).
+    meta_job: Option<Job<Json>>,
+    meta_for: String,
 }
 
 impl Default for Convert {
@@ -211,6 +218,10 @@ impl Default for Convert {
             mlx_mixed: 0,
             mlx_overrides: Vec::new(),
             new_mlx_type: 4,
+            pick_target: None,
+            saved_recipes: None,
+            meta_job: None,
+            meta_for: String::new(),
         }
     }
 }
@@ -611,6 +622,35 @@ impl View for Convert {
     fn busy(&self) -> bool {
         self.running() || self.plan.as_ref().is_some_and(|p| p.result.is_none())
     }
+    fn wants_path(&self) -> bool {
+        self.pick_target.is_some()
+    }
+    fn cancel_path(&mut self) {
+        self.pick_target = None;
+    }
+    fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
+        match self.pick_target.take() {
+            Some(1) => {
+                self.input = path.to_string();
+                self.fid_base = path.to_string();
+                if !self.output_custom {
+                    self.output = self.default_output();
+                }
+                self.plan = None;
+                self.meta = None;
+            }
+            Some(3) => {
+                self.imatrix = path.to_string();
+                self.plan = None;
+            }
+            _ => {}
+        }
+    }
+    fn save_to(&mut self, _ctx: &mut Ctx, path: &str) {
+        if self.pick_target.take() == Some(2) {
+            self.choose_output(path.to_string());
+        }
+    }
     fn reset(&mut self) {
         let tab = self.tab;
         *self = Convert { tab, ..Default::default() };
@@ -821,6 +861,7 @@ impl View for Convert {
                 match ops::save_recipe(&recipes_dir(), &name, &self.recipe_json()) {
                     Ok(p) => {
                         self.recipe = name;
+                        self.saved_recipes = None;
                         Some(format!("saved {}", p.display()))
                     }
                     Err(e) => Some(e.to_string()),
@@ -1169,7 +1210,47 @@ impl Convert {
     fn path_row(&mut self, ui: &mut Ui, x: f32, y: f32, w: f32, label: &str, id: u64, value: &mut String) -> f32 {
         let t = ui.theme.clone();
         ui.label(Rect::new(x, y, 110.0, 30.0), label, 12.0, Font::Regular, t.muted);
-        act::text_field(ui, "paths", id, Rect::new(x + 112.0, y, w - 112.0, 30.0), value, "");
+        act::text_field(ui, "paths", id, Rect::new(x + 112.0, y, w - 112.0, 30.0), value, &tr("Choose a model file or folder…"));
+        y + 38.0
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn path_row_browse(
+        &mut self,
+        ui: &mut Ui,
+        x: f32,
+        y: f32,
+        w: f32,
+        label: &str,
+        placeholder: &str,
+        help_md: &'static str,
+        id: u64,
+        value: &mut String,
+        save: bool,
+        target: u8,
+    ) -> f32 {
+        let t = ui.theme.clone();
+        let browse_lbl = tr("Browse…");
+        let bw = ui.button_width(&browse_lbl).clamp(64.0, 92.0);
+        let lbl_col = if w < 310.0 { 78.0 } else { 112.0 };
+        let lw = ui.text_width(label, 12.0, Font::Regular).min(lbl_col - 26.0).max(24.0);
+        ui.label(Rect::new(x, y, lw + 4.0, 30.0), label, 12.0, Font::Regular, t.muted);
+        crate::components::help::info_at(ui, x + lw + 6.0, y + 7.0, label, || help_md.to_string());
+        let field_w = (w - lbl_col - bw - 6.0).max(24.0);
+        act::text_field(ui, "paths", id, Rect::new(x + lbl_col, y, field_w, 30.0), value, placeholder);
+        if ui.button(Rect::new(x + lbl_col + field_w + 6.0, y, bw.min((w - lbl_col - field_w - 6.0).max(0.0)), 30.0), &browse_lbl, ButtonKind::Normal) {
+            self.pick_target = Some(target);
+            if save {
+                let suggested = Path::new(value.as_str())
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_string())
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| "model.gguf".into());
+                modeldive_ui::request_save(&suggested);
+            } else {
+                modeldive_ui::request_open(true);
+            }
+        }
         y + 38.0
     }
 
@@ -1203,16 +1284,48 @@ impl Convert {
         let inner = ui.panel(left, &tr("Recipe"));
         let mut y = inner.y;
         let (mut input, mut output) = (self.input.clone(), self.output.clone());
-        y = self.path_row(ui, inner.x, y, inner.w, &tr("Input"), 0xC0_01, &mut input);
-        y = self.path_row(ui, inner.x, y, inner.w, &tr("Output"), 0xC0_02, &mut output);
+        y = self.path_row_browse(
+            ui,
+            inner.x,
+            y,
+            inner.w,
+            &tr("Input"),
+            &tr("Select a model file or folder…"),
+            "### Source Model\nPath to the model folder (`safetensors`) or `.gguf` file you want to quantise or convert.\n### How to use\n1. Click **Browse…** to pick a local model folder or file (or open any model in ModelDive to auto-fill).\n2. ModelDive reads weights in place without loading the whole file into RAM.",
+            0xC0_01,
+            &mut input,
+            false,
+            1,
+        );
+        y = self.path_row_browse(
+            ui,
+            inner.x,
+            y,
+            inner.w,
+            &tr("Output"),
+            &tr("Auto-generated output path…"),
+            "### Destination Path\nWhere the converted `.gguf` file or `MLX` / `Hugging Face` folder will be written.\n> Automatically filled once **Input** is set — click **Browse…** only if you want a custom location.",
+            0xC0_02,
+            &mut output,
+            true,
+            2,
+        );
         if input != self.input {
             self.input = input;
+            if !self.output_custom && !self.input.is_empty() {
+                self.output = self.default_output();
+            }
             self.plan = None;
         }
         if output != self.output {
             self.choose_output(output);
         }
-        ui.label(Rect::new(inner.x, y, 80.0, 30.0), &tr("Format"), 12.0, Font::Regular, t.muted);
+        let fmt_lbl = tr("Format");
+        let flw = ui.text_width(&fmt_lbl, 12.0, Font::Regular).min(86.0);
+        ui.label(Rect::new(inner.x, y, flw + 4.0, 30.0), &fmt_lbl, 12.0, Font::Regular, t.muted);
+        crate::components::help::info_at(ui, inner.x + flw + 6.0, y + 7.0, &fmt_lbl, || {
+            "### Output Format\n- **GGUF**: Runs in `llama.cpp`, `Ollama`, `LM Studio`, and `ModelDive`.\n- **MLX**: Apple Silicon folder layout for `mlx-lm` and `ModelDive`.\n- **Hugging Face**: `GPTQ`, `AWQ`, `FP8`, `EXL2`, `HQQ`, `bitsandbytes`, and `QuIP#` folders.".into()
+        });
         let fnames: Vec<&str> = FORMATS.to_vec();
         if let Some(k) = act::tabs(ui, "format", Rect::new(inner.x + 112.0, y, (inner.w - 112.0).min(320.0), 30.0), &fnames, self.format) {
             self.format = k;
@@ -1225,7 +1338,12 @@ impl Convert {
         } else if self.format == 1 {
             y = self.draw_mlx_recipe(ui, inner, y);
         } else {
-            ui.label(Rect::new(inner.x, y, 200.0, 20.0), &tr("Preset"), 12.0, Font::Regular, t.muted);
+            let preset_lbl = tr("Preset");
+            let plw = ui.text_width(&preset_lbl, 12.0, Font::Regular).min(130.0);
+            ui.label(Rect::new(inner.x, y, plw + 4.0, 20.0), &preset_lbl, 12.0, Font::Regular, t.muted);
+            crate::components::help::info_at(ui, inner.x + plw + 6.0, y + 2.0, &preset_lbl, || {
+                "### Quantisation Preset\nChoose precision vs. size:\n- `Q4_K_M`: Best everyday balance (~4.8 bpw, great quality).\n- `Q8_0`: Near-lossless 8-bit.\n- `IQ2_*` / `IQ1_*`: Ultra-small — pair with an **Importance matrix**.".into()
+            });
             y += 22.0;
             let opts: Vec<String> = PRESETS.iter().map(|p| p.to_string()).collect();
             if let Some(k) = act::dropdown(ui, "preset", 0xC0_03, Rect::new(inner.x, y, 160.0, 30.0), &opts, self.preset) {
@@ -1233,7 +1351,12 @@ impl Convert {
                 self.reset_output();
             }
             let mut im = self.imatrix.clone();
-            ui.label(Rect::new(inner.x + 176.0, y - 22.0, 220.0, 20.0), &tr("Importance matrix (optional)"), 12.0, Font::Regular, t.muted);
+            let im_lbl = tr("Importance matrix (optional)");
+            let ilw = ui.text_width(&im_lbl, 12.0, Font::Regular).min((inner.w - 200.0).max(80.0));
+            ui.label(Rect::new(inner.x + 176.0, y - 22.0, ilw + 4.0, 20.0), &im_lbl, 12.0, Font::Regular, t.muted);
+            crate::components::help::info_at(ui, inner.x + 176.0 + ilw + 6.0, y - 20.0, &im_lbl, || {
+                "### Importance Matrix (`imatrix`)\nMeasures which weights matter most on calibration text so 2-bit and 3-bit quants stay sharp.\n1. Leave blank for `Q4_K_M` / `Q8_0`.\n2. Click **Compute** to generate one automatically before low-bit quantisation.".into()
+            });
             act::text_field(ui, "imatrix_file", 0xC0_04, Rect::new(inner.x + 176.0, y, inner.w - 176.0 - 96.0, 30.0), &mut im, &tr("none"));
             self.imatrix = im;
             if act::button_enabled(ui, "imatrix", Rect::new(inner.right() - 88.0, y, 88.0, 30.0), &tr("Compute"), ButtonKind::Normal, !self.running()) {
@@ -1279,7 +1402,7 @@ impl Convert {
             self.act(ctx, "save_recipe", &obj! { "name" => n });
         }
         y += 38.0;
-        let saved = ops::list_recipes(&recipes_dir());
+        let saved = self.saved_recipes.get_or_insert_with(|| ops::list_recipes(&recipes_dir())).clone();
         let mut x = inner.x;
         for (n, j) in saved.iter().take(6) {
             let w = ui.button_width(n) + 8.0;
@@ -1295,7 +1418,7 @@ impl Convert {
         y += 40.0;
         self.estimate_line(ui, Rect::new(inner.x, y, inner.w, 22.0));
         y += 30.0;
-        if act::button_enabled(ui, "quantize", Rect::new(inner.x, y, 150.0, 36.0), &tr("Quantise"), ButtonKind::Primary, !self.running()) {
+        if act::button_enabled(ui, "quantize", Rect::new(inner.x, y, 150.0, 36.0), &tr("Quantise"), ButtonKind::Primary, !self.running() && !self.input.trim().is_empty()) {
             self.act(ctx, "quantize", &Json::object());
         }
         // The plan: every tensor's type and why.
@@ -1635,15 +1758,27 @@ impl Convert {
                 y += 44.0;
                 ui.paragraph(Rect::new(r.x, y, r.w * 0.6, 60.0), &tr("GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards into one file; give a shard size to split."), 12.0, Font::Regular, t.muted);
                 y += 56.0;
-                if act::button_enabled(ui, "cast", Rect::new(r.x, y, 150.0, 36.0), &tr("Write"), ButtonKind::Primary, !self.running()) {
+                if act::button_enabled(ui, "cast", Rect::new(r.x, y, 150.0, 36.0), &tr("Write"), ButtonKind::Primary, !self.running() && !self.input.trim().is_empty()) {
                     self.act(ctx, "cast", &Json::object());
                 }
             }
             _ => {
-                if self.meta.is_none() && !self.running() && Path::new(&self.input).exists() {
-                    if let Ok(m) = ops::run("meta_read", &obj! { "input" => self.input.as_str() }, &|_, _| {}) {
-                        self.meta = Some(m);
+                if let Some(j) = self.meta_job.as_mut() {
+                    if let Some(res) = j.done().cloned() {
+                        self.meta_job = None;
+                        if let Ok(m) = res {
+                            self.meta = Some(m);
+                        }
+                    } else {
+                        ui.state.animating = true;
                     }
+                } else if self.meta.is_none() && self.meta_for != self.input && !self.running() && !self.input.trim().is_empty() {
+                    self.meta_for = self.input.clone();
+                    let inp = self.input.clone();
+                    self.meta_job = Some(
+                        Job::spawn(move |_| ops::run("meta_read", &obj! { "input" => inp.as_str() }, &|_, _| {}).map_err(|e| e.to_string()))
+                            .named(&tr("Reading metadata")),
+                    );
                 }
                 if self.file_op == 3 {
                     let (mut rn, mut st) = (self.rename.clone(), self.strip.clone());

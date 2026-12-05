@@ -5,6 +5,7 @@
 pub mod act;
 pub mod ask;
 pub mod header;
+pub mod help;
 mod open_in;
 mod pickers;
 mod prompt;

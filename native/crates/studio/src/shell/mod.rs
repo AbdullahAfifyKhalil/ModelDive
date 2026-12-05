@@ -3,11 +3,13 @@
 
 pub mod history;
 pub mod hub;
+pub mod icons;
 pub mod kaggle;
 pub mod palette;
 pub mod sidebar;
 mod statusbar;
 mod topbar;
+pub mod tour;
 mod welcome;
 pub mod ask;
 mod crash_notice;

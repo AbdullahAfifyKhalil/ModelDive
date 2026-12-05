@@ -74,6 +74,9 @@ pub fn run_choice(ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> bool {
     let k = tr("Keep a local copy");
     let kw = ui.button_width(&k) + 8.0;
     let busy = keep_state.as_ref().is_some_and(|s| s.0);
+    if busy {
+        ui.state.animating = true;
+    }
     if ui.button_enabled(ui.at(card.inset(20.0), 0.0, kw, y, 28.0), &k, ButtonKind::Normal, !busy) {
         if let Some(r) = ctx.model.as_mut().and_then(|m| m.remote.as_mut()) {
             r.keep_local();

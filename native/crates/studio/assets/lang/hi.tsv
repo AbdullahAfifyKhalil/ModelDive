@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	बैकग्राउंड का�
 The probe prompt produced no tokens.	प्रोब प्रॉम्प्ट ने कोई टोकन उत्पन्न नहीं किया।
 The prompt produced no tokens.	प्रॉम्प्ट ने कोई टोकन उत्पन्न नहीं किया।
 This layer reported no channel data.	इस परत ने कोई चैनल डेटा रिपोर्ट नहीं किया।
+1,041 algorithms, AlphaFold DB & CellGemma	1,041 एल्गोरिदम, AlphaFold DB और CellGemma
+1,041 interactive algos	1,041 इंटरैक्टिव एल्गो
+25 languages · RTL	25 भाषाएँ · RTL
+3-D & Spatial	3-D और स्थानिक
+36 formats · 2,029 archs	36 फ़ॉर्मैट · 2,029 आर्किटेक्चर
+92 live views	92 लाइव दृश्य
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	स्थानीय रूप से या सीधे Hugging Face से 36 फ़ॉर्मैट और 2,029 आर्किटेक्चर में AI मॉडल जाँचने, चलाने, देखने और प्रशिक्षित करने के लिए एक नेटिव, ज़ीरो-डिपेंडेंसी स्टूडियो।
+Algorithms & Science	एल्गोरिदम और विज्ञान
+AlphaFold 3-D viewer	AlphaFold 3-D व्यूअर
+Ask AI (⌘J)	AI से पूछें (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	AI से पूछें, OpenAI API, MCP और 25 भाषाएँ
+Attention & Logit Lens	अटेंशन और लॉजिट लेंस
+Browse Hugging Face	Hugging Face ब्राउज़ करें
+Build & Optimise	निर्माण और अनुकूलन
+Built-in engine	अंतर्निहित इंजन
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	ऐसे AI सहायक से चैट करें जो आपका वर्तमान दृश्य देखता है, किसी भी खुले मॉडल को स्थानीय OpenAI-संगत API और MCP सर्वर पर चलाएँ, और नेटिव RTL सहित 25 भाषाओं में काम करें।
+Click a source	कोई स्रोत चुनें
+Click any layer	किसी भी लेयर पर क्लिक करें
+Close tour	टूर बंद करें
+Connected Studio	कनेक्टेड स्टूडियो
+Deep Interpretability	गहन व्याख्यात्मकता
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	न्यूरल आर्किटेक्चर को विज़ुअली डिज़ाइन करें, लाइव लॉस टेलीमेट्री के साथ LoRA अडैप्टर ट्रेन करें, मॉडल को 2-बिट तक क्वांटाइज़ करें और अपने हार्डवेयर पर वेट मर्ज करें।
+Drag temperature	तापमान स्लाइड करें
+Drag to orbit 3-D	3-D घुमाने के लिए खींचें
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	लाइव कोड के साथ 1,041 इंटरैक्टिव एनिमेटेड एल्गोरिदम देखें, 3-D AlphaFold प्रोटीन संरचनाएँ जाँचें और Bio में सिंगल-सेल पर्टर्बेशन मॉडल चलाएँ।
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	रियल-टाइम 3-D न्यूरल आर्किटेक्चर के भीतर उड़ें, मेडिकल MRI स्कैन की तरह वेट टेंसर स्लाइस करें और दृश्य को सीधे WebXR VR हेडसेट पर स्ट्रीम करें।
+GGUF & 2-bit quantise	GGUF और 2-बिट क्वांटाइज़
+Hover endpoints	एंडपॉइंट पर होवर करें
+Hover orbiting nodes	घूमते नोड्स पर होवर करें
+Hugging Face streaming	Hugging Face स्ट्रीमिंग
+Instant mmap	त्वरित mmap
+Kaggle integration	Kaggle एकीकरण
+Live CellGemma	लाइव CellGemma
+Live Everywhere	हर जगह लाइव
+Live LaTeX math	लाइव LaTeX गणित
+Live token probabilities	लाइव टोकन संभावनाएँ
+LoRA & fine-tuning	LoRA और फाइन-ट्यूनिंग
+Local OpenAI & MCP	स्थानीय OpenAI और MCP
+Look inside every layer and equation	हर लेयर और समीकरण के भीतर देखें
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive स्थानीय फ़ाइलों को मेमोरी-मैप करता है और रिमोट वेट्स को बाइट रेंज से लाता है, जिससे विशाल मॉडल भी RAM भरे बिना मिलीसेकंड में खुलते हैं।
+Open 3-D World	3-D वर्ल्ड खोलें
+Open Algorithms	एल्गोरिदम खोलें
+Open Ask AI	AI से पूछें खोलें
+Open Bio	Bio खोलें
+Open Design	डिज़ाइन खोलें
+Open Live	लाइव खोलें
+Open locally or stream from Hugging Face	स्थानीय खोलें या Hugging Face से स्ट्रीम करें
+Pause animation	एनिमेशन रोकें
+Pick a precision	प्रिसिजन चुनें
+Previous	पिछला
+Record & replay	रिकॉर्ड और रीप्ले
+Replay animation	एनिमेशन फिर चलाएँ
+Resume animation	एनिमेशन जारी रखें
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	अंतर्निहित इन्फ़रेंस इंजन से टेक्स्ट, विज़न, ऑडियो और मल्टीमॉडल मॉडल चलाएँ — हर चरण पर लाइव टोकन संभावनाएँ, अटेंशन आर्क, एन्ट्रॉपी और KV-कैश प्रवाह देखें।
+SAE & activation patching	SAE और एक्टिवेशन पैचिंग
+Skip tour	टूर छोड़ें
+Start exploring	खोज शुरू करें
+Studio Overview	स्टूडियो अवलोकन
+Switch lab mode	लैब मोड बदलें
+Take the app tour	ऐप टूर लें
+Take the interactive app tour	इंटरैक्टिव ऐप टूर लें
+Tour	टूर
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	लाइव इंटरैक्टिव LaTeX समीकरणों के साथ रेज़िडुअल स्ट्रीम, अटेंशन हेड, लॉजिट लेंस अनुमान, एक्टिवेशन पैचिंग, SAE फ़ीचर और MoE एक्सपर्ट रूटिंग ट्रैक करें।
+Train, fine-tune, quantise & merge locally	स्थानीय रूप से ट्रेन, फाइन-ट्यून, क्वांटाइज़ और मर्ज करें
+Visual model designer	विज़ुअल मॉडल डिज़ाइनर
+Walk inside your model in 3-D and VR	3-D और VR में अपने मॉडल के भीतर चलें
+Walk-inside 3-D world	3-D वॉक-इनसाइड वर्ल्ड
+Watch every token think in real time	हर टोकन को रियल टाइम में सोचते देखें
+WebXR VR headsets	WebXR VR हेडसेट
+Weight tensor MRI	वेट टेंसर MRI
+Welcome to ModelDive	ModelDive में आपका स्वागत है
+Zero-Copy Loading	ज़ीरो-कॉपी लोडिंग
+Zero-dependency Rust	ज़ीरो-डिपेंडेंसी Rust
+{}. {}	{}. {}
+Auto-generated output path…	स्वचालित आउटपुट पथ…
+Browse…	ब्राउज़ करें…
+Choose a model file or folder…	कोई मॉडल फ़ाइल या फ़ोल्डर चुनें…
+Exporting…	निर्यात हो रहा है…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	फ़ाइल पूरी लोड करने के लिए बहुत बड़ी है ({}); इसके पास .bai / .csi / .tbi / .crai इंडेक्स रखें।
+How to use	उपयोग कैसे करें
+Loading SAE	SAE लोड हो रहा है
+Loading SAE…	SAE लोड हो रहा है…
+Select a model file or folder…	कोई मॉडल फ़ाइल या फ़ोल्डर चुनें…
+What it does	यह क्या करता है

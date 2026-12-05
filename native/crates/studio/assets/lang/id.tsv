@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	Tugas latar belakang berhenti secara ti
 The probe prompt produced no tokens.	Prompt probe tidak menghasilkan token.
 The prompt produced no tokens.	Prompt tidak menghasilkan token.
 This layer reported no channel data.	Lapisan ini tidak melaporkan data saluran.
+1,041 algorithms, AlphaFold DB & CellGemma	1.041 algoritma, AlphaFold DB & CellGemma
+1,041 interactive algos	1.041 algo interaktif
+25 languages · RTL	25 bahasa · RTL
+3-D & Spatial	3-D & Spasial
+36 formats · 2,029 archs	36 format · 2.029 arsitektur
+92 live views	92 tampilan langsung
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	Studio asli tanpa dependensi pihak ketiga untuk memeriksa, menjalankan, memvisualisasikan, dan melatih model AI secara lokal atau langsung dari Hugging Face — di 36 format dan 2.029 arsitektur.
+Algorithms & Science	Algoritma & Sains
+AlphaFold 3-D viewer	Penampil 3-D AlphaFold
+Ask AI (⌘J)	Tanya AI (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	Tanya AI, API OpenAI, MCP & 25 bahasa
+Attention & Logit Lens	Atensi & Logit Lens
+Browse Hugging Face	Jelajahi Hugging Face
+Build & Optimise	Bangun & Optimalkan
+Built-in engine	Mesin bawaan
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	Mengobrol dengan asisten AI yang melihat tampilan Anda saat ini, ekspos model terbuka melalui API lokal yang kompatibel dengan OpenAI dan server MCP, serta bekerja dalam 25 bahasa dengan RTL asli.
+Click a source	Klik sumber
+Click any layer	Klik lapisan mana saja
+Close tour	Tutup tur
+Connected Studio	Studio Terhubung
+Deep Interpretability	Interpretabilitas Mendalam
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	Rancang arsitektur saraf secara visual, latih adaptor LoRA dengan telemetri loss langsung, kuantisasi model hingga presisi 2-bit, dan gabungkan bobot di perangkat Anda sendiri.
+Drag temperature	Geser suhu
+Drag to orbit 3-D	Seret untuk memutar 3-D
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	Jelajahi 1.041 algoritma animasi interaktif dengan kode langsung, periksa struktur protein AlphaFold 3-D, dan jalankan model perturbasi sel tunggal di Bio.
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	Terbang melintasi arsitektur saraf 3-D waktu nyata, iris tensor bobot seperti pemindaian MRI medis, dan alirkan adegan langsung ke headset VR WebXR.
+GGUF & 2-bit quantise	Kuantisasi GGUF & 2-bit
+Hover endpoints	Arahkan ke endpoint
+Hover orbiting nodes	Arahkan ke simpul orbit
+Hugging Face streaming	Streaming Hugging Face
+Instant mmap	mmap instan
+Kaggle integration	Integrasi Kaggle
+Live CellGemma	CellGemma Langsung
+Live Everywhere	Langsung di Mana Saja
+Live LaTeX math	Matematika LaTeX langsung
+Live token probabilities	Probabilitas token langsung
+LoRA & fine-tuning	LoRA & fine-tuning
+Local OpenAI & MCP	OpenAI lokal & MCP
+Look inside every layer and equation	Lihat ke dalam setiap lapisan dan persamaan
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive memetakan file lokal ke memori dan mengambil bobot jarak jauh per rentang byte, sehingga model besar terbuka dalam milidetik tanpa memenuhi RAM Anda.
+Open 3-D World	Buka Dunia 3-D
+Open Algorithms	Buka Algoritma
+Open Ask AI	Buka Tanya AI
+Open Bio	Buka Bio
+Open Design	Buka Desain
+Open Live	Buka Langsung
+Open locally or stream from Hugging Face	Buka lokal atau alirkan dari Hugging Face
+Pause animation	Jeda animasi
+Pick a precision	Pilih presisi
+Previous	Sebelumnya
+Record & replay	Rekam & putar ulang
+Replay animation	Putar ulang animasi
+Resume animation	Lanjutkan animasi
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	Jalankan model teks, visi, audio, dan multimodal dengan mesin inferensi bawaan — amati probabilitas token langsung, busur atensi, entropi, dan aliran KV-cache di setiap langkah.
+SAE & activation patching	SAE & patching aktivasi
+Skip tour	Lewati tur
+Start exploring	Mulai menjelajah
+Studio Overview	Ikhtisar Studio
+Switch lab mode	Ganti mode lab
+Take the app tour	Ikuti tur aplikasi
+Take the interactive app tour	Ikuti tur aplikasi interaktif
+Tour	Tur
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	Lacak aliran residual, kepala atensi, prediksi Logit Lens, patching aktivasi, fitur SAE, dan perutean pakar MoE bersama persamaan LaTeX interaktif langsung.
+Train, fine-tune, quantise & merge locally	Latih, fine-tune, kuantisasi & gabung lokal
+Visual model designer	Desainer model visual
+Walk inside your model in 3-D and VR	Berjalan di dalam model Anda dalam 3-D dan VR
+Walk-inside 3-D world	Dunia 3-D interaktif
+Watch every token think in real time	Saksikan setiap token berpikir secara waktu nyata
+WebXR VR headsets	Headset VR WebXR
+Weight tensor MRI	MRI tensor bobot
+Welcome to ModelDive	Selamat datang di ModelDive
+Zero-Copy Loading	Pemuatan Tanpa Salin
+Zero-dependency Rust	Rust tanpa dependensi
+{}. {}	{}. {}
+Auto-generated output path…	Jalur keluaran otomatis…
+Browse…	Telusuri…
+Choose a model file or folder…	Pilih file atau folder model…
+Exporting…	Mengekspor…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	File terlalu besar untuk dimuat seluruhnya ({}); sediakan indeks .bai / .csi / .tbi / .crai di sebelahnya.
+How to use	Cara menggunakan
+Loading SAE	Memuat SAE
+Loading SAE…	Memuat SAE…
+Select a model file or folder…	Pilih file atau folder model…
+What it does	Fungsinya

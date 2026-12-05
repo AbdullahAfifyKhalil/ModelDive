@@ -81,6 +81,9 @@ pub fn read_wav(bytes: &[u8]) -> Result<(Vec<f32>, u32)> {
     if channels == 0 || channels > 64 {
         bail!("The WAV file has an unsupported channel count ({channels})");
     }
+    if rate == 0 || rate > 768_000 {
+        bail!("The WAV file has an invalid sample rate ({rate})");
+    }
     let channels = channels as usize;
     let width = (bits as usize).div_ceil(8);
     if width == 0 {

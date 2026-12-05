@@ -349,6 +349,8 @@ struct Platform {
     ticker: Id,
     ticker_is_link: bool,
     ticker_paused: bool,
+    /// One-shot `NSTimer` scheduled for `UiState::next_wake` so idle caret/toast waits use 0% CPU.
+    wake_timer: Id,
     surfaces: SurfacePool,
     started: std::time::Instant,
     title: String,
@@ -360,6 +362,11 @@ struct Platform {
 
 impl Drop for Platform {
     fn drop(&mut self) {
+        if !self.wake_timer.is_null() {
+            msg!((); self.wake_timer, "invalidate");
+            msg!((); self.wake_timer, "release");
+            self.wake_timer = std::ptr::null_mut();
+        }
         if !self.ticker.is_null() {
             msg!((); self.ticker, "invalidate");
             msg!((); self.ticker, "release");
@@ -375,13 +382,71 @@ impl Drop for Platform {
 thread_local! {
     static PLATFORM: RefCell<Option<Platform>> = const { RefCell::new(None) };
     static REQUESTS: RefCell<Vec<Request>> = const { RefCell::new(Vec::new()) };
-    /// Non-draggable subviews placed over interactive topbar controls (and any excess unified
-    /// toolbar band below our drawn topbar) so AppKit keeps a full native WindowServer drag
-    /// region across the empty titlebar while buttons remain directly clickable.
+    /// Non-draggable `NSControl` subviews placed over interactive topbar controls (and any excess
+    /// unified toolbar band below our drawn topbar) so WindowServer builds a crisp native drag
+    /// region across the empty titlebar while interactive buttons remain directly clickable.
     static CARVEOUTS: RefCell<(Id, Vec<Id>, Vec<crate::canvas::Rect>)> = const { RefCell::new((std::ptr::null_mut(), Vec::new(), Vec::new())) };
+    /// Desired carveout rects queued during `render_frame` and applied outside `updateLayer`.
+    static PENDING_CARVEOUTS: RefCell<Option<Vec<crate::canvas::Rect>>> = const { RefCell::new(None) };
+    /// Active empty-titlebar drag region `(bounds, excluded_rects)` in flipped view coordinates,
+    /// consulted by `hitTest:` on both `ModelDiveView` and `ModelDiveContainer` so clicks in the
+    /// empty titlebar pass straight through to `NSThemeFrame` (enabling macOS top-edge drag-to-Fill
+    /// and Window Tiling).
+    static ACTIVE_TITLEBAR: RefCell<Option<(crate::canvas::Rect, Vec<crate::canvas::Rect>)>> = const { RefCell::new(None) };
+    /// Re-entrancy guard while a modal NSOpenPanel / NSSavePanel is open.
+    static IN_MODAL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// IME composition state for `NSTextInputClient` (dead keys, CJK/Arabic/accent composition).
     static IME_MARKED: RefCell<String> = const { RefCell::new(String::new()) };
     static IME_HANDLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+static GESTURES_ALIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+fn in_titlebar_drag_zone(x: f32, y: f32) -> bool {
+    ACTIVE_TITLEBAR.with(|tb| {
+        let Ok(tb) = tb.try_borrow() else { return false };
+        let Some((bounds, exclude)) = tb.as_ref() else { return false };
+        bounds.contains(x, y) && !exclude.iter().any(|r| r.contains(x, y))
+    })
+}
+
+fn schedule_wake(view: Id, secs: f64) {
+    let secs = secs.clamp(0.05, 10.0);
+    let old = with(|p| {
+        let prev = p.wake_timer;
+        p.wake_timer = std::ptr::null_mut();
+        prev
+    })
+    .unwrap_or(std::ptr::null_mut());
+    if !old.is_null() {
+        msg!((); old, "invalidate");
+        msg!((); old, "release");
+    }
+    let timer = msg!(Id; class("NSTimer"), "timerWithTimeInterval:target:selector:userInfo:repeats:",
+        secs => f64, view => Id, sel("wakeTimer:") => Sel, std::ptr::null_mut::<c_void>() => Id, false => bool);
+    if !timer.is_null() {
+        let run_loop = msg!(Id; class("NSRunLoop"), "mainRunLoop");
+        let common = ns_string("kCFRunLoopCommonModes");
+        msg!((); run_loop, "addTimer:forMode:", timer => Id, common => Id);
+        msg!(Id; timer, "retain");
+        with(|p| p.wake_timer = timer);
+    }
+}
+
+extern "C" fn wake_timer_fired(this: Id, _: Sel, _timer: Id) {
+    let _pool = Pool::new();
+    let old = with(|p| {
+        p.dirty = true;
+        let prev = p.wake_timer;
+        p.wake_timer = std::ptr::null_mut();
+        prev
+    })
+    .unwrap_or(std::ptr::null_mut());
+    if !old.is_null() {
+        msg!((); old, "release");
+    }
+    redraw(this);
+    msg!((); this, "displayIfNeeded");
 }
 
 enum Request {
@@ -513,52 +578,87 @@ extern "C" fn titlebar_btn_magnify(this: Id, _: Sel, event: Id) {
     }
 }
 
+extern "C" fn noop_draw_rect(_this: Id, _: Sel, _dirty: NsRect) {}
+
+/// Pass empty-titlebar clicks through `ModelDiveView` so `NSThemeFrame` owns the native
+/// WindowServer drag / top-edge Fill / Window Tiling / double-click zoom gesture.
+extern "C" fn view_hit_test(this: Id, _: Sel, point: Point) -> Id {
+    let sup_view = msg!(Id; this, "superview");
+    let local = msg!(Point; this, "convertPoint:fromView:", point => Point, sup_view => Id);
+    if in_titlebar_drag_zone(local.x as f32, local.y as f32) {
+        return std::ptr::null_mut();
+    }
+    let sup = ObjcSuper { receiver: this, super_class: class("NSView") };
+    #[allow(clippy::missing_transmute_annotations)]
+    let f: unsafe extern "C" fn(*const ObjcSuper, Sel, Point) -> Id = unsafe { std::mem::transmute(objc_msgSendSuper as *const c_void) };
+    unsafe { f(&sup, sel("hitTest:"), point) }
+}
+
+/// Pass empty-titlebar clicks through `ModelDiveContainer` (non-flipped `window.contentView`)
+/// directly to `NSThemeFrame`.
+extern "C" fn container_hit_test(this: Id, _: Sel, point: Point) -> Id {
+    let sup_view = msg!(Id; this, "superview");
+    let local = msg!(Point; this, "convertPoint:fromView:", point => Point, sup_view => Id);
+    let bounds = msg_rect!(this, "bounds");
+    let flipped_y = (bounds.size.h - local.y) as f32;
+    if in_titlebar_drag_zone(local.x as f32, flipped_y) {
+        return std::ptr::null_mut();
+    }
+    let sup = ObjcSuper { receiver: this, super_class: class("NSView") };
+    #[allow(clippy::missing_transmute_annotations)]
+    let f: unsafe extern "C" fn(*const ObjcSuper, Sel, Point) -> Id = unsafe { std::mem::transmute(objc_msgSendSuper as *const c_void) };
+    unsafe { f(&sup, sel("hitTest:"), point) }
+}
+
+extern "C" fn sync_carveouts_deferred(this: Id, _: Sel, _: Id) {
+    let _pool = Pool::new();
+    let desired = PENDING_CARVEOUTS.with(|p| p.borrow_mut().take());
+    if let Some(rects) = desired {
+        sync_titlebar_carveouts(this, rects);
+    }
+}
+
 fn sync_titlebar_carveouts(view: Id, desired: Vec<crate::canvas::Rect>) {
-    let changed = CARVEOUTS.with(|c| {
-        let mut c = c.borrow_mut();
+    CARVEOUTS.with(|c| {
+        let Ok(mut c) = c.try_borrow_mut() else { return };
         if c.0.is_null() || c.2 == desired {
-            return false;
+            return;
+        }
+        // Remove previous NSControl carveout subviews cleanly so AppKit immediately refreshes
+        // WindowServer's CGS titlebar drag region via `viewDidMoveToWindow`.
+        for sub in c.1.drain(..) {
+            if !sub.is_null() {
+                msg!((); sub, "removeFromSuperview");
+            }
         }
         let cls = c.0;
-        for (i, r) in desired.iter().enumerate() {
+        for r in &desired {
             let frame = NsRect {
                 origin: Point { x: r.x as f64, y: r.y as f64 },
                 size: Size { w: r.w as f64, h: r.h as f64 },
             };
-            if let Some(&sub) = c.1.get(i) {
-                msg!((); sub, "setFrame:", frame => NsRect);
-                msg!((); sub, "setHidden:", false => bool);
-            } else {
-                let sub = msg!(Id; msg!(Id; cls, "alloc"), "initWithFrame:", frame => NsRect);
-                msg!((); view, "addSubview:", sub => Id);
-                msg!((); sub, "release");
-                c.1.push(sub);
-            }
-        }
-        for &sub in c.1.iter().skip(desired.len()) {
-            msg!((); sub, "setHidden:", true => bool);
+            let sub = msg!(Id; msg!(Id; cls, "alloc"), "initWithFrame:", frame => NsRect);
+            msg!((); view, "addSubview:", sub => Id);
+            msg!((); sub, "release");
+            c.1.push(sub);
         }
         c.2 = desired;
-        true
     });
-    if !changed {
-        return;
-    }
-    // Ask NSThemeFrame to re-layout so AppKit immediately refreshes WindowServer's drag region.
-    let win = msg!(Id; view, "window");
-    if !win.is_null() {
-        let cv = msg!(Id; win, "contentView");
-        let tf = if cv.is_null() { std::ptr::null_mut() } else { msg!(Id; cv, "superview") };
-        if !tf.is_null() {
-            msg!((); tf, "setNeedsLayout:", true => bool);
-        }
-    }
 }
 
 extern "C" fn mouse_down(this: Id, _: Sel, event: Id) {
     let _pool = Pool::new();
     let pos = location(this, event);
     let clicks = msg!(isize; event, "clickCount");
+    // Belt-and-suspenders fallback: if an empty-titlebar click ever reaches `ModelDiveView`,
+    // hand it straight to AppKit's native window drag (enabling macOS top-edge Fill / Tiling).
+    if clicks == 1 && in_titlebar_drag_zone(pos.0, pos.1) {
+        let win = msg!(Id; this, "window");
+        if !win.is_null() {
+            msg!((); win, "performWindowDragWithEvent:", event => Id);
+            return;
+        }
+    }
     with(|p| {
         p.input.event_time = msg!(f64; event, "timestamp");
         p.input.mouse = pos;
@@ -651,11 +751,12 @@ extern "C" fn ime_insert_text(this: Id, _: Sel, string: Id, _replacement: NsRang
     redraw(this);
 }
 
-extern "C" fn ime_set_marked_text(_this: Id, _: Sel, string: Id, _selected: NsRange, _replacement: NsRange) {
+extern "C" fn ime_set_marked_text(this: Id, _: Sel, string: Id, _selected: NsRange, _replacement: NsRange) {
     let _pool = Pool::new();
     let text = ime_string(string);
     IME_MARKED.with(|m| *m.borrow_mut() = text);
     IME_HANDLED.with(|h| h.set(true));
+    redraw(this);
 }
 
 extern "C" fn ime_unmark_text(_this: Id, _: Sel) {
@@ -685,7 +786,10 @@ extern "C" fn ime_valid_attributes(_this: Id, _: Sel) -> Id {
     msg!(Id; class("NSArray"), "array")
 }
 
-extern "C" fn ime_attributed_substring(_this: Id, _: Sel, _range: NsRange, _actual: *mut NsRange) -> Id {
+extern "C" fn ime_attributed_substring(_this: Id, _: Sel, _range: NsRange, actual: *mut NsRange) -> Id {
+    if !actual.is_null() {
+        unsafe { *actual = NsRange { location: usize::MAX, length: 0 } };
+    }
     std::ptr::null_mut()
 }
 
@@ -693,8 +797,11 @@ extern "C" fn ime_character_index(_this: Id, _: Sel, _point: Point) -> usize {
     0
 }
 
-extern "C" fn ime_first_rect(this: Id, _: Sel, _range: NsRange, _actual: *mut NsRange) -> NsRect {
+extern "C" fn ime_first_rect(this: Id, _: Sel, range: NsRange, actual: *mut NsRange) -> NsRect {
     let _pool = Pool::new();
+    if !actual.is_null() {
+        unsafe { *actual = range };
+    }
     let rect = with(|p| {
         p.state
             .focus
@@ -708,7 +815,26 @@ extern "C" fn ime_first_rect(this: Id, _: Sel, _range: NsRange, _actual: *mut Ns
     screen_rect(this, crate::canvas::Rect::new(bounds.size.w as f32 * 0.5, bounds.size.h as f32 * 0.5, 1.0, 20.0))
 }
 
-extern "C" fn ime_do_command(_this: Id, _: Sel, _cmd: Sel) {}
+extern "C" fn ime_do_command(this: Id, _: Sel, cmd: Sel) {
+    let _pool = Pool::new();
+    IME_MARKED.with(|m| m.borrow_mut().clear());
+    let key = if cmd == sel("cancelOperation:") {
+        Some(Key::Escape)
+    } else if cmd == sel("deleteBackward:") {
+        Some(Key::Backspace)
+    } else if cmd == sel("insertNewline:") {
+        Some(Key::Enter)
+    } else {
+        None
+    };
+    if let Some(k) = key {
+        with(|p| {
+            p.input.keys.push(k);
+            p.dirty = true;
+        });
+        redraw(this);
+    }
+}
 
 extern "C" fn key_down(this: Id, _: Sel, event: Id) {
     let _pool = Pool::new();
@@ -845,7 +971,7 @@ extern "C" fn view_did_change_backing_properties(this: Id, _: Sel) {
     }
     let bounds = msg_rect!(this, "bounds");
     let window = msg!(Id; this, "window");
-    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
+    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor").max(1.0) };
     let (w, h) = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
     with(|p| {
         p.surfaces.trim(w, h);
@@ -928,8 +1054,13 @@ extern "C" fn window_did_enter_full_screen(this: Id, _: Sel, _note: Id) {
     let _pool = Pool::new();
     let bounds = msg_rect!(this, "bounds");
     let window = msg!(Id; this, "window");
-    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
+    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor").max(1.0) };
     let (w, h) = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
+    CARVEOUTS.with(|c| {
+        if let Ok(mut c) = c.try_borrow_mut() {
+            c.2.clear();
+        }
+    });
     with(|p| {
         p.surfaces.trim(w, h);
         p.last_presented = (0, 0);
@@ -967,6 +1098,11 @@ extern "C" fn window_did_exit_full_screen(this: Id, _: Sel, _note: Id) {
     let bounds = msg_rect!(this, "bounds");
     let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
     let (w, h) = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
+    CARVEOUTS.with(|c| {
+        if let Ok(mut c) = c.try_borrow_mut() {
+            c.2.clear();
+        }
+    });
     with(|p| {
         p.surfaces.trim(w, h);
         p.last_presented = (0, 0);
@@ -987,6 +1123,17 @@ extern "C" fn window_did_move(this: Id, _: Sel, _note: Id) {
 }
 
 fn teardown_platform() {
+    GESTURES_ALIVE.store(false, std::sync::atomic::Ordering::Release);
+    ACTIVE_TITLEBAR.with(|tb| {
+        if let Ok(mut tb) = tb.try_borrow_mut() {
+            *tb = None;
+        }
+    });
+    PENDING_CARVEOUTS.with(|p| {
+        if let Ok(mut p) = p.try_borrow_mut() {
+            *p = None;
+        }
+    });
     let (window, ns_app) = with(|p| (p.window, msg!(Id; class("NSApplication"), "sharedApplication")))
         .unwrap_or((std::ptr::null_mut(), std::ptr::null_mut()));
     if !window.is_null() {
@@ -996,31 +1143,41 @@ fn teardown_platform() {
         msg!((); ns_app, "setDelegate:", std::ptr::null_mut::<c_void>() => Id);
     }
     CARVEOUTS.with(|c| {
-        let mut c = c.borrow_mut();
-        for sub in c.1.drain(..) {
-            if !sub.is_null() {
-                msg!((); sub, "removeFromSuperview");
+        if let Ok(mut c) = c.try_borrow_mut() {
+            for sub in c.1.drain(..) {
+                if !sub.is_null() {
+                    msg!((); sub, "removeFromSuperview");
+                }
             }
+            c.2.clear();
         }
-        c.2.clear();
     });
     AX.with(|m| {
-        for (_, el) in m.borrow_mut().drain() {
-            if !el.is_null() {
-                msg!((); el, "release");
+        if let Ok(mut m) = m.try_borrow_mut() {
+            for (_, el) in m.drain() {
+                if !el.is_null() {
+                    msg!((); el, "release");
+                }
             }
         }
     });
     AX_LAST.with(|l| {
-        let mut l = l.borrow_mut();
-        l.0.clear();
-        l.1 = None;
+        if let Ok(mut l) = l.try_borrow_mut() {
+            l.0.clear();
+            l.1 = None;
+        }
     });
     AX_ACTIVE.with(|a| a.set(false));
-    IME_MARKED.with(|m| m.borrow_mut().clear());
+    IME_MARKED.with(|m| {
+        if let Ok(mut m) = m.try_borrow_mut() {
+            m.clear();
+        }
+    });
     surface::reset();
     PLATFORM.with(|p| {
-        *p.borrow_mut() = None;
+        if let Ok(mut guard) = p.try_borrow_mut() {
+            *guard = None;
+        }
     });
 }
 
@@ -1075,7 +1232,7 @@ extern "C" fn window_did_resize(this: Id, _: Sel, _note: Id) {
     let _pool = Pool::new();
     let bounds = msg_rect!(this, "bounds");
     let window = msg!(Id; this, "window");
-    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
+    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor").max(1.0) };
     let size = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
     let stale = with(|p| p.last_presented != size).unwrap_or(false);
     if stale {
@@ -1088,7 +1245,7 @@ extern "C" fn did_end_live_resize(this: Id, _: Sel) {
     let _pool = Pool::new();
     let bounds = msg_rect!(this, "bounds");
     let window = msg!(Id; this, "window");
-    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
+    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor").max(1.0) };
     let (w, h) = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
     with(|p| {
         p.surfaces.trim(w, h);
@@ -1108,7 +1265,7 @@ fn render_frame(this: Id, displaying: bool) {
     surface::begin_frame(displaying);
     let bounds = msg_rect!(this, "bounds");
     let window = msg!(Id; this, "window");
-    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
+    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor").max(1.0) };
     let (w, h) = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
     if w == 0 || h == 0 {
         return;
@@ -1141,6 +1298,7 @@ fn render_frame(this: Id, displaying: bool) {
         p.state.titlebar = None;
         p.state.cursor = None;
         p.state.animating = false;
+        p.state.next_wake = None;
         p.text.next_frame();
         let input = std::mem::take(&mut p.input);
         let began = std::time::Instant::now();
@@ -1184,6 +1342,16 @@ fn render_frame(this: Id, displaying: bool) {
             p.last_cursor = None;
             None
         };
+        let active_tb = if !fullscreen && p.state.popup.is_none() && !p.state.modal_active {
+            p.state.titlebar.clone()
+        } else {
+            None
+        };
+        ACTIVE_TITLEBAR.with(|tb| {
+            if let Ok(mut tb) = tb.try_borrow_mut() {
+                *tb = active_tb;
+            }
+        });
         let carveouts = if !live_resize && !window.is_null() {
             let mut rects = Vec::new();
             let bw = bounds.size.w as f32;
@@ -1211,14 +1379,15 @@ fn render_frame(this: Id, displaying: bool) {
         } else {
             None
         };
+        let next_wake = p.state.next_wake;
         p.dirty = p.state.animating || p.app.busy() || crate::probing();
         if displaying {
             p.surfaces.present(layer, &p.canvas.px, p.canvas.w, p.canvas.h, scale, !surface::is_shown());
             p.last_presented = (p.canvas.w, p.canvas.h);
         }
-        (set_bg, clip_out, set_title, set_cursor, carveouts)
+        (set_bg, clip_out, set_title, set_cursor, carveouts, next_wake)
     });
-    if let Some((set_bg, clip_out, set_title, set_cursor, carveouts)) = effects {
+    if let Some((set_bg, clip_out, set_title, set_cursor, carveouts, next_wake)) = effects {
         if let Some((win, r, g, b)) = set_bg {
             let col = msg!(Id; class("NSColor"), "colorWithSRGBRed:green:blue:alpha:", r => f64, g => f64, b => f64, 1.0f64 => f64);
             msg!((); win, "setBackgroundColor:", col => Id);
@@ -1235,7 +1404,22 @@ fn render_frame(this: Id, displaying: bool) {
             msg!((); msg!(Id; class("NSCursor"), cursor), "set");
         }
         if let Some(rects) = carveouts {
-            sync_titlebar_carveouts(this, rects);
+            let needs_sync = CARVEOUTS.with(|c| c.try_borrow().is_ok_and(|c| c.2 != rects));
+            if needs_sync {
+                PENDING_CARVEOUTS.with(|p| {
+                    if let Ok(mut p) = p.try_borrow_mut() {
+                        *p = Some(rects);
+                    }
+                });
+                // Defer subview mutation cleanly outside CoreAnimation's `updateLayer` commit.
+                msg!((); this, "performSelectorOnMainThread:withObject:waitUntilDone:",
+                    sel("syncCarveouts:") => Sel, std::ptr::null_mut::<c_void>() => Id, false => bool);
+            }
+        }
+        if let Some(secs) = next_wake {
+            if !with(|p| p.dirty).unwrap_or(false) {
+                schedule_wake(this, secs);
+            }
         }
     }
     if !live_resize {
@@ -1249,7 +1433,14 @@ fn render_frame(this: Id, displaying: bool) {
 
 extern "C" fn tick(this: Id, _: Sel, _timer: Id) {
     let _pool = Pool::new();
+    if IN_MODAL.with(|m| m.get()) {
+        return;
+    }
     let requests: Vec<Request> = REQUESTS.with(|r| r.borrow_mut().drain(..).collect());
+    if !requests.is_empty() {
+        IN_MODAL.with(|m| m.set(true));
+        pause_ticker_if_idle();
+    }
     for req in requests {
         let picked = match req {
             // Real-window tests: answer the panel with a fixed path (the click, the request and
@@ -1293,6 +1484,7 @@ extern "C" fn tick(this: Id, _: Sel, _timer: Id) {
             });
         }
     }
+    IN_MODAL.with(|m| m.set(false));
     debug_hooks(this);
     let active = with(|p| p.dirty || p.app.busy()).unwrap_or(false);
     if active {
@@ -1397,8 +1589,11 @@ fn hooks(view: Id) {
     thread_local!(static TICKER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
     if !TICKER.with(|t| t.replace(true)) {
         let target = view as usize;
-        std::thread::spawn(move || loop {
+        std::thread::spawn(move || while GESTURES_ALIVE.load(std::sync::atomic::Ordering::Acquire) {
             std::thread::sleep(std::time::Duration::from_millis(40));
+            if !GESTURES_ALIVE.load(std::sync::atomic::Ordering::Acquire) {
+                break;
+            }
             let v = target as Id;
             msg!((); v, "performSelectorOnMainThread:withObject:waitUntilDone:", sel("tick:") => Sel, std::ptr::null_mut::<c_void>() => Id, false => bool);
         });
@@ -1693,88 +1888,123 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         msg!((); ns_app, "setMainMenu:", bar => Id);
         msg!((); ns_app, "setWindowsMenu:", win_menu => Id);
 
-        // Non-draggable subview class placed over interactive buttons inside the unified titlebar
-        // so WindowServer keeps a native drag region across the empty bar (enabling macOS edge-drag
-        // Fill/Tile and native double-click Fill) while clicks on buttons forward cleanly to us.
-        let btn_name = CString::new("ModelDiveTitlebarButton").unwrap();
-        let btn_cls = unsafe { objc_allocateClassPair(class("NSView"), btn_name.as_ptr(), 0) };
-        add(btn_cls, "mouseDownCanMoveWindow", no as *const c_void, "B@:");
-        add(btn_cls, "acceptsFirstResponder", yes as *const c_void, "B@:");
-        add(btn_cls, "becomeFirstResponder", no as *const c_void, "B@:");
-        add(btn_cls, "acceptsFirstMouse:", yes1 as *const c_void, "B@:@");
-        add(btn_cls, "isAccessibilityElement", no as *const c_void, "B@:");
-        add(btn_cls, "mouseDown:", titlebar_btn_mouse_down as *const c_void, "v@:@");
-        add(btn_cls, "mouseUp:", titlebar_btn_mouse_up as *const c_void, "v@:@");
-        add(btn_cls, "mouseDragged:", titlebar_btn_mouse_dragged as *const c_void, "v@:@");
-        add(btn_cls, "rightMouseDown:", titlebar_btn_right_down as *const c_void, "v@:@");
-        add(btn_cls, "scrollWheel:", titlebar_btn_scroll as *const c_void, "v@:@");
-        add(btn_cls, "magnifyWithEvent:", titlebar_btn_magnify as *const c_void, "v@:@");
-        unsafe { objc_registerClassPair(btn_cls) };
+        // Non-draggable `NSControl` subview placed over interactive buttons inside the unified
+        // titlebar so AppKit's `_opaqueRectForWindowMoveWhenInTitlebar` subtracts them cleanly
+        // from WindowServer's drag region while the empty titlebar supports native macOS top-edge
+        // drag-to-Fill, Window Tiling, and double-click zoom.
+        let btn_cls = {
+            let existing = class("ModelDiveTitlebarButton");
+            if !existing.is_null() {
+                existing
+            } else {
+                let btn_name = CString::new("ModelDiveTitlebarButton").unwrap();
+                let btn_cls = unsafe { objc_allocateClassPair(class("NSControl"), btn_name.as_ptr(), 0) };
+                add(btn_cls, "drawRect:", noop_draw_rect as *const c_void, "v@:{CGRect={CGPoint=dd}{CGSize=dd}}");
+                add(btn_cls, "mouseDownCanMoveWindow", no as *const c_void, "B@:");
+                add(btn_cls, "acceptsFirstResponder", yes as *const c_void, "B@:");
+                add(btn_cls, "becomeFirstResponder", no as *const c_void, "B@:");
+                add(btn_cls, "acceptsFirstMouse:", yes1 as *const c_void, "B@:@");
+                add(btn_cls, "isAccessibilityElement", no as *const c_void, "B@:");
+                add(btn_cls, "mouseDown:", titlebar_btn_mouse_down as *const c_void, "v@:@");
+                add(btn_cls, "mouseUp:", titlebar_btn_mouse_up as *const c_void, "v@:@");
+                add(btn_cls, "mouseDragged:", titlebar_btn_mouse_dragged as *const c_void, "v@:@");
+                add(btn_cls, "rightMouseDown:", titlebar_btn_right_down as *const c_void, "v@:@");
+                add(btn_cls, "scrollWheel:", titlebar_btn_scroll as *const c_void, "v@:@");
+                add(btn_cls, "magnifyWithEvent:", titlebar_btn_magnify as *const c_void, "v@:@");
+                unsafe { objc_registerClassPair(btn_cls) };
+                btn_cls
+            }
+        };
         CARVEOUTS.with(|c| c.borrow_mut().0 = btn_cls);
+
+        // Content container subclass passing empty-titlebar `hitTest:` directly to `NSThemeFrame`.
+        let container_cls = {
+            let existing = class("ModelDiveContainer");
+            if !existing.is_null() {
+                existing
+            } else {
+                let cname = CString::new("ModelDiveContainer").unwrap();
+                let ccls = unsafe { objc_allocateClassPair(class("NSView"), cname.as_ptr(), 0) };
+                add(ccls, "hitTest:", container_hit_test as *const c_void, "@@:{CGPoint=dd}");
+                unsafe { objc_registerClassPair(ccls) };
+                ccls
+            }
+        };
 
         // Our view class: layer-updating (IOSurface directly on CALayer.contents) for tear-free,
         // zero-copy live resize without AppKit CABackingStore reallocations or stretching.
-        let name = CString::new("ModelDiveView").unwrap();
-        let cls = unsafe { objc_allocateClassPair(class("NSView"), name.as_ptr(), 0) };
-        add(cls, "wantsUpdateLayer", yes as *const c_void, "B@:");
-        add(cls, "updateLayer", update_layer as *const c_void, "v@:");
-        add(cls, "viewDidEndLiveResize", did_end_live_resize as *const c_void, "v@:");
-        add(cls, "viewDidChangeBackingProperties", view_did_change_backing_properties as *const c_void, "v@:");
-        add(cls, "windowDidResize:", window_did_resize as *const c_void, "v@:@");
-        add(cls, "windowDidMove:", window_did_move as *const c_void, "v@:@");
-        add(cls, "windowWillEnterFullScreen:", window_will_enter_full_screen as *const c_void, "v@:@");
-        add(cls, "windowDidEnterFullScreen:", window_did_enter_full_screen as *const c_void, "v@:@");
-        add(cls, "windowWillExitFullScreen:", window_will_exit_full_screen as *const c_void, "v@:@");
-        add(cls, "windowDidExitFullScreen:", window_did_exit_full_screen as *const c_void, "v@:@");
-        add(cls, "windowWillClose:", window_will_close as *const c_void, "v@:@");
-        add(cls, "windowDidResignKey:", window_did_resign_key as *const c_void, "v@:@");
-        add(cls, "applicationDidResignActive:", app_did_resign_active as *const c_void, "v@:@");
-        add(cls, "applicationWillTerminate:", app_will_terminate as *const c_void, "v@:@");
-        add(cls, "isFlipped", yes as *const c_void, "B@:");
-        add(cls, "mouseDownCanMoveWindow", yes as *const c_void, "B@:");
-        add(cls, "acceptsFirstResponder", yes as *const c_void, "B@:");
-        add(cls, "acceptsFirstMouse:", yes1 as *const c_void, "B@:@");
-        add(cls, "mouseDown:", mouse_down as *const c_void, "v@:@");
-        add(cls, "mouseUp:", mouse_up as *const c_void, "v@:@");
-        add(cls, "mouseDragged:", mouse_moved as *const c_void, "v@:@");
-        add(cls, "mouseMoved:", mouse_moved as *const c_void, "v@:@");
-        add(cls, "rightMouseDown:", right_down as *const c_void, "v@:@");
-        add(cls, "scrollWheel:", scroll_wheel as *const c_void, "v@:@");
-        add(cls, "magnifyWithEvent:", magnify as *const c_void, "v@:@");
-        add(cls, "keyDown:", key_down as *const c_void, "v@:@");
-        add(cls, "flagsChanged:", flags_changed as *const c_void, "v@:@");
-        add(cls, "performKeyEquivalent:", key_equivalent as *const c_void, "B@:@");
-        // NSTextInputClient methods for dead keys and CJK/Arabic/accent IME composition.
-        add(cls, "insertText:replacementRange:", ime_insert_text as *const c_void, "v@:@{_NSRange=QQ}");
-        add(cls, "setMarkedText:selectedRange:replacementRange:", ime_set_marked_text as *const c_void, "v@:@{_NSRange=QQ}{_NSRange=QQ}");
-        add(cls, "unmarkText", ime_unmark_text as *const c_void, "v@:");
-        add(cls, "hasMarkedText", ime_has_marked_text as *const c_void, "B@:");
-        add(cls, "markedRange", ime_marked_range as *const c_void, "{_NSRange=QQ}@:");
-        add(cls, "selectedRange", ime_selected_range as *const c_void, "{_NSRange=QQ}@:");
-        add(cls, "validAttributesForMarkedText", ime_valid_attributes as *const c_void, "@@:");
-        add(cls, "attributedSubstringForProposedRange:actualRange:", ime_attributed_substring as *const c_void, "@@:{_NSRange=QQ}^{_NSRange=QQ}");
-        add(cls, "characterIndexForPoint:", ime_character_index as *const c_void, "Q@:{CGPoint=dd}");
-        add(cls, "firstRectForCharacterRange:actualRange:", ime_first_rect as *const c_void, "{CGRect={CGPoint=dd}{CGSize=dd}}@:{_NSRange=QQ}^{_NSRange=QQ}");
-        add(cls, "doCommandBySelector:", ime_do_command as *const c_void, "v@::");
-        let ime_proto = unsafe { objc_getProtocol(c"NSTextInputClient".as_ptr()) };
-        if !ime_proto.is_null() {
-            unsafe { class_addProtocol(cls, ime_proto) };
-        }
-        add(cls, "menuOpen:", menu_open as *const c_void, "v@:@");
-        add(cls, "menuSettings:", menu_settings as *const c_void, "v@:@");
-        add(cls, "menuUndo:", menu_undo as *const c_void, "v@:@");
-        add(cls, "menuRedo:", menu_redo as *const c_void, "v@:@");
-        add(cls, "menuCut:", menu_cut as *const c_void, "v@:@");
-        add(cls, "menuCopy:", menu_copy as *const c_void, "v@:@");
-        add(cls, "menuPaste:", menu_paste as *const c_void, "v@:@");
-        add(cls, "menuSelectAll:", menu_select_all as *const c_void, "v@:@");
-        add(cls, "tick:", tick as *const c_void, "v@:@");
-        add(cls, "applicationShouldTerminateAfterLastWindowClosed:", yes1 as *const c_void, "B@:@");
-        add(cls, "draggingEntered:", dragging_entered as *const c_void, "Q@:@");
-        add(cls, "application:openURLs:", open_urls as *const c_void, "v@:@@");
-        add(cls, "performDragOperation:", perform_drag as *const c_void, "B@:@");
-        add_ax_methods(cls);
-        unsafe { objc_registerClassPair(cls) };
+        let cls = {
+            let existing = class("ModelDiveView");
+            if !existing.is_null() {
+                existing
+            } else {
+                let name = CString::new("ModelDiveView").unwrap();
+                let cls = unsafe { objc_allocateClassPair(class("NSView"), name.as_ptr(), 0) };
+                add(cls, "wantsUpdateLayer", yes as *const c_void, "B@:");
+                add(cls, "updateLayer", update_layer as *const c_void, "v@:");
+                add(cls, "hitTest:", view_hit_test as *const c_void, "@@:{CGPoint=dd}");
+                add(cls, "syncCarveouts:", sync_carveouts_deferred as *const c_void, "v@:@");
+                add(cls, "wakeTimer:", wake_timer_fired as *const c_void, "v@:@");
+                add(cls, "viewDidEndLiveResize", did_end_live_resize as *const c_void, "v@:");
+                add(cls, "viewDidChangeBackingProperties", view_did_change_backing_properties as *const c_void, "v@:");
+                add(cls, "windowDidResize:", window_did_resize as *const c_void, "v@:@");
+                add(cls, "windowDidMove:", window_did_move as *const c_void, "v@:@");
+                add(cls, "windowWillEnterFullScreen:", window_will_enter_full_screen as *const c_void, "v@:@");
+                add(cls, "windowDidEnterFullScreen:", window_did_enter_full_screen as *const c_void, "v@:@");
+                add(cls, "windowWillExitFullScreen:", window_will_exit_full_screen as *const c_void, "v@:@");
+                add(cls, "windowDidExitFullScreen:", window_did_exit_full_screen as *const c_void, "v@:@");
+                add(cls, "windowWillClose:", window_will_close as *const c_void, "v@:@");
+                add(cls, "windowDidResignKey:", window_did_resign_key as *const c_void, "v@:@");
+                add(cls, "applicationDidResignActive:", app_did_resign_active as *const c_void, "v@:@");
+                add(cls, "applicationWillTerminate:", app_will_terminate as *const c_void, "v@:@");
+                add(cls, "isFlipped", yes as *const c_void, "B@:");
+                add(cls, "mouseDownCanMoveWindow", yes as *const c_void, "B@:");
+                add(cls, "acceptsFirstResponder", yes as *const c_void, "B@:");
+                add(cls, "acceptsFirstMouse:", yes1 as *const c_void, "B@:@");
+                add(cls, "mouseDown:", mouse_down as *const c_void, "v@:@");
+                add(cls, "mouseUp:", mouse_up as *const c_void, "v@:@");
+                add(cls, "mouseDragged:", mouse_moved as *const c_void, "v@:@");
+                add(cls, "mouseMoved:", mouse_moved as *const c_void, "v@:@");
+                add(cls, "rightMouseDown:", right_down as *const c_void, "v@:@");
+                add(cls, "scrollWheel:", scroll_wheel as *const c_void, "v@:@");
+                add(cls, "magnifyWithEvent:", magnify as *const c_void, "v@:@");
+                add(cls, "keyDown:", key_down as *const c_void, "v@:@");
+                add(cls, "flagsChanged:", flags_changed as *const c_void, "v@:@");
+                add(cls, "performKeyEquivalent:", key_equivalent as *const c_void, "B@:@");
+                // NSTextInputClient methods for dead keys and CJK/Arabic/accent IME composition.
+                add(cls, "insertText:replacementRange:", ime_insert_text as *const c_void, "v@:@{_NSRange=QQ}");
+                add(cls, "setMarkedText:selectedRange:replacementRange:", ime_set_marked_text as *const c_void, "v@:@{_NSRange=QQ}{_NSRange=QQ}");
+                add(cls, "unmarkText", ime_unmark_text as *const c_void, "v@:");
+                add(cls, "hasMarkedText", ime_has_marked_text as *const c_void, "B@:");
+                add(cls, "markedRange", ime_marked_range as *const c_void, "{_NSRange=QQ}@:");
+                add(cls, "selectedRange", ime_selected_range as *const c_void, "{_NSRange=QQ}@:");
+                add(cls, "validAttributesForMarkedText", ime_valid_attributes as *const c_void, "@@:");
+                add(cls, "attributedSubstringForProposedRange:actualRange:", ime_attributed_substring as *const c_void, "@@:{_NSRange=QQ}^{_NSRange=QQ}");
+                add(cls, "characterIndexForPoint:", ime_character_index as *const c_void, "Q@:{CGPoint=dd}");
+                add(cls, "firstRectForCharacterRange:actualRange:", ime_first_rect as *const c_void, "{CGRect={CGPoint=dd}{CGSize=dd}}@:{_NSRange=QQ}^{_NSRange=QQ}");
+                add(cls, "doCommandBySelector:", ime_do_command as *const c_void, "v@::");
+                let ime_proto = unsafe { objc_getProtocol(c"NSTextInputClient".as_ptr()) };
+                if !ime_proto.is_null() {
+                    unsafe { class_addProtocol(cls, ime_proto) };
+                }
+                add(cls, "menuOpen:", menu_open as *const c_void, "v@:@");
+                add(cls, "menuSettings:", menu_settings as *const c_void, "v@:@");
+                add(cls, "menuUndo:", menu_undo as *const c_void, "v@:@");
+                add(cls, "menuRedo:", menu_redo as *const c_void, "v@:@");
+                add(cls, "menuCut:", menu_cut as *const c_void, "v@:@");
+                add(cls, "menuCopy:", menu_copy as *const c_void, "v@:@");
+                add(cls, "menuPaste:", menu_paste as *const c_void, "v@:@");
+                add(cls, "menuSelectAll:", menu_select_all as *const c_void, "v@:@");
+                add(cls, "tick:", tick as *const c_void, "v@:@");
+                add(cls, "applicationShouldTerminateAfterLastWindowClosed:", yes1 as *const c_void, "B@:@");
+                add(cls, "draggingEntered:", dragging_entered as *const c_void, "Q@:@");
+                add(cls, "application:openURLs:", open_urls as *const c_void, "v@:@@");
+                add(cls, "performDragOperation:", perform_drag as *const c_void, "B@:@");
+                add_ax_methods(cls);
+                unsafe { objc_registerClassPair(cls) };
+                cls
+            }
+        };
 
         let frame = NsRect { origin: Point { x: 0.0, y: 0.0 }, size: Size { w: width, h: height } };
         let window = msg!(Id; class("NSWindow"), "alloc");
@@ -1806,7 +2036,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         let view = msg!(Id; msg!(Id; cls, "alloc"), "initWithFrame:", frame => NsRect);
         // The content view is a plain layer-backed container: our view fills it, and a CAMetalLayer
         // view sits below ours for GPU content composited straight into the window (`surface`).
-        let container = msg!(Id; msg!(Id; class("NSView"), "alloc"), "initWithFrame:", frame => NsRect);
+        let container = msg!(Id; msg!(Id; container_cls, "alloc"), "initWithFrame:", frame => NsRect);
         msg!((); container, "setWantsLayer:", true => bool);
         msg!((); container, "setLayerContentsRedrawPolicy:", 0isize => isize); // Never
         msg!((); view, "setWantsLayer:", true => bool);
@@ -1860,6 +2090,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
                 ticker,
                 ticker_is_link,
                 ticker_paused: false,
+                wake_timer: std::ptr::null_mut(),
                 surfaces: SurfacePool::new(),
                 started: std::time::Instant::now(),
                 title: title.to_string(),
@@ -2300,52 +2531,23 @@ fn screen_rect(view: Id, r: crate::canvas::Rect) -> NsRect {
 fn ax_sync(view: Id, nodes: &[Node], focus: Option<u64>) -> Vec<Id> {
     AX_FOCUS.with(|f| f.set(focus));
     let cls = ax_class();
-    AX.with(|m| {
-        let mut m = m.borrow_mut();
+    // Prepare elements and parent/child wiring while holding `AX.borrow_mut()`, then drop the
+    // borrow BEFORE sending ObjC accessibility messages (VoiceOver may synchronously query back).
+    let (prepared, top, stale) = AX.with(|m| {
+        let Ok(mut m) = m.try_borrow_mut() else {
+            return (Vec::new(), Vec::new(), Vec::new());
+        };
         let live: std::collections::HashSet<u64> = nodes.iter().map(|n| n.id).collect();
+        let mut stale = Vec::new();
         m.retain(|k, e| {
             let keep = live.contains(k);
             if !keep {
-                msg!((); *e, "release");
+                stale.push(*e);
             }
             keep
         });
         for n in nodes {
-            let el = *m.entry(n.id).or_insert_with(|| msg!(Id; msg!(Id; cls, "alloc"), "init"));
-            let (role, sub) = n.role.ax_role();
-            set_str(el, "setAccessibilityRole:", role);
-            if let Some(s) = sub {
-                set_str(el, "setAccessibilitySubrole:", s);
-            } else {
-                msg!((); el, "setAccessibilitySubrole:", std::ptr::null_mut::<c_void>() => Id);
-            }
-            set_str(el, "setAccessibilityIdentifier:", &format!("md-{}", n.id));
-            set_str(el, "setAccessibilityLabel:", &n.label);
-            match (n.role, &n.value) {
-                (Role::Slider, Some(v)) => {
-                    let num = |x: f64| msg!(Id; class("NSNumber"), "numberWithDouble:", x => f64);
-                    msg!((); el, "setAccessibilityValue:", num(v.parse().unwrap_or(0.0)) => Id);
-                    if let Some((lo, hi)) = n.range {
-                        msg!((); el, "setAccessibilityMinValue:", num(lo as f64) => Id);
-                        msg!((); el, "setAccessibilityMaxValue:", num(hi as f64) => Id);
-                    }
-                }
-                (Role::CheckBox, Some(v)) => {
-                    let num = msg!(Id; class("NSNumber"), "numberWithInteger:", (v == "1") as isize => isize);
-                    msg!((); el, "setAccessibilityValue:", num => Id);
-                }
-                (Role::Tab, _) => {
-                    let num = msg!(Id; class("NSNumber"), "numberWithInteger:", n.selected as isize => isize);
-                    msg!((); el, "setAccessibilityValue:", num => Id);
-                }
-                (_, Some(v)) => set_str(el, "setAccessibilityValue:", v),
-                (_, None) => msg!((); el, "setAccessibilityValue:", std::ptr::null_mut::<c_void>() => Id),
-            }
-            msg!((); el, "setAccessibilityEnabled:", n.enabled => bool);
-            msg!((); el, "setAccessibilitySelected:", n.selected => bool);
-            msg!((); el, "setAccessibilityFrame:", screen_rect(view, n.rect) => NsRect);
-            let parent = n.parent.and_then(|p| m.get(&p).copied()).unwrap_or(view);
-            msg!((); el, "setAccessibilityParent:", parent => Id);
+            m.entry(n.id).or_insert_with(|| msg!(Id; msg!(Id; cls, "alloc"), "init"));
         }
         let mut by_parent: std::collections::HashMap<u64, Vec<Id>> = std::collections::HashMap::new();
         let mut top = Vec::new();
@@ -2356,15 +2558,63 @@ fn ax_sync(view: Id, nodes: &[Node], focus: Option<u64>) -> Vec<Id> {
                 _ => top.push(el),
             }
         }
-        for n in nodes {
-            let el = m[&n.id];
-            match by_parent.get(&n.id) {
-                Some(k) if !k.is_empty() => msg!((); el, "setAccessibilityChildren:", ns_array(k) => Id),
-                _ => msg!((); el, "setAccessibilityChildren:", std::ptr::null_mut::<c_void>() => Id),
-            }
+        let prepared: Vec<(Id, Id, Vec<Id>, Node)> = nodes
+            .iter()
+            .filter_map(|n| {
+                let el = *m.get(&n.id)?;
+                let parent = n.parent.and_then(|p| m.get(&p).copied()).unwrap_or(view);
+                let kids = by_parent.remove(&n.id).unwrap_or_default();
+                Some((el, parent, kids, n.clone()))
+            })
+            .collect();
+        (prepared, top, stale)
+    });
+    for el in stale {
+        if !el.is_null() {
+            msg!((); el, "release");
         }
-        top
-    })
+    }
+    for (el, parent, kids, n) in prepared {
+        let (role, sub) = n.role.ax_role();
+        set_str(el, "setAccessibilityRole:", role);
+        if let Some(s) = sub {
+            set_str(el, "setAccessibilitySubrole:", s);
+        } else {
+            msg!((); el, "setAccessibilitySubrole:", std::ptr::null_mut::<c_void>() => Id);
+        }
+        set_str(el, "setAccessibilityIdentifier:", &format!("md-{}", n.id));
+        set_str(el, "setAccessibilityLabel:", &n.label);
+        match (n.role, &n.value) {
+            (Role::Slider, Some(v)) => {
+                let num = |x: f64| msg!(Id; class("NSNumber"), "numberWithDouble:", x => f64);
+                msg!((); el, "setAccessibilityValue:", num(v.parse().unwrap_or(0.0)) => Id);
+                if let Some((lo, hi)) = n.range {
+                    msg!((); el, "setAccessibilityMinValue:", num(lo as f64) => Id);
+                    msg!((); el, "setAccessibilityMaxValue:", num(hi as f64) => Id);
+                }
+            }
+            (Role::CheckBox, Some(v)) => {
+                let num = msg!(Id; class("NSNumber"), "numberWithInteger:", (v == "1") as isize => isize);
+                msg!((); el, "setAccessibilityValue:", num => Id);
+            }
+            (Role::Tab, _) => {
+                let num = msg!(Id; class("NSNumber"), "numberWithInteger:", n.selected as isize => isize);
+                msg!((); el, "setAccessibilityValue:", num => Id);
+            }
+            (_, Some(v)) => set_str(el, "setAccessibilityValue:", v),
+            (_, None) => msg!((); el, "setAccessibilityValue:", std::ptr::null_mut::<c_void>() => Id),
+        }
+        msg!((); el, "setAccessibilityEnabled:", n.enabled => bool);
+        msg!((); el, "setAccessibilitySelected:", n.selected => bool);
+        msg!((); el, "setAccessibilityFrame:", screen_rect(view, n.rect) => NsRect);
+        msg!((); el, "setAccessibilityParent:", parent => Id);
+        if !kids.is_empty() {
+            msg!((); el, "setAccessibilityChildren:", ns_array(&kids) => Id);
+        } else {
+            msg!((); el, "setAccessibilityChildren:", std::ptr::null_mut::<c_void>() => Id);
+        }
+    }
+    top
 }
 
 fn ax_tree(_view: Id) -> (Vec<Node>, Option<u64>) {

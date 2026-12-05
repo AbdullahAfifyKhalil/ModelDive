@@ -178,7 +178,7 @@ fn onnx_runs(op: &str) -> bool {
     use std::sync::{Mutex, OnceLock};
     static CACHE: OnceLock<Mutex<std::collections::HashMap<String, bool>>> = OnceLock::new();
     let cache = CACHE.get_or_init(Default::default);
-    if let Some(&v) = cache.lock().unwrap().get(op) {
+    if let Some(&v) = cache.lock().unwrap_or_else(|e| e.into_inner()).get(op) {
         return v;
     }
     // Ask the evaluator with one tiny input: an unknown operator says so; a known one fails on its
@@ -190,7 +190,7 @@ fn onnx_runs(op: &str) -> bool {
         Ok(Err(e)) => !e.to_string().contains("is not supported yet"),
         _ => true,
     };
-    cache.lock().unwrap().insert(op.to_string(), runs);
+    cache.lock().unwrap_or_else(|e| e.into_inner()).insert(op.to_string(), runs);
     runs
 }
 

@@ -24,6 +24,8 @@ pub struct Overview {
     contents: Option<(String, Json, Json)>,
     /// A diffusion pipeline's components (path, rows), worked out once per model.
     pipe: Option<(String, Vec<super::model_pipe::Component>)>,
+    /// Cached disk size (path, bytes), worked out once per model (avoids per-frame directory walks).
+    disk: Option<(String, f64)>,
 }
 
 /// The family of the open source: its folder's small files plus its tensors and metadata.
@@ -169,7 +171,13 @@ impl View for Overview {
         let sm = m.summary.clone();
         let name = m.name();
         let path = m.path.display().to_string();
-        let disk = disk_bytes(f(&sm, "bytes"), &m.path);
+        let disk = if self.disk.as_ref().is_none_or(|(p, _)| *p != path) {
+            let b = disk_bytes(f(&sm, "bytes"), &m.path);
+            self.disk = Some((path.clone(), b));
+            b
+        } else {
+            self.disk.as_ref().map_or(0.0, |(_, b)| *b)
+        };
         let remote_line = m.remote.as_ref().map(|r| r.read_line());
         let (run_kind, run_contrastive) = (m.kind, m.contrastive);
         let config_open = &mut self.config_open;
@@ -541,9 +549,22 @@ impl View for Tensors {
             empty(ui, area, &tr("No spectrum"), &tr("The spectrum applies to matrices (two or more dimensions)."));
             return;
         }
-        let job = self.jobs.entry((name.clone(), kind)).or_insert_with(|| analysis_job(source.clone(), name.clone(), kind));
+        let key = (name.clone(), kind);
+        if !self.jobs.contains_key(&key) {
+            // Cancel stale in-flight tensor scans and keep the cache bounded.
+            for (k, j) in &self.jobs {
+                if k != &key && j.result.is_none() {
+                    j.cancel();
+                }
+            }
+            if self.jobs.len() >= 16 {
+                self.jobs.retain(|_, j| j.result.is_none());
+            }
+        }
+        let job = self.jobs.entry(key).or_insert_with(|| analysis_job(source.clone(), name.clone(), kind));
         match job.done() {
             None => {
+                ui.state.animating = true;
                 let (k, msg) = job.progress.get();
                 working(ui, area, &if msg.is_empty() { tr("Reading the values") } else { msg.clone() }, k);
             }

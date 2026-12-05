@@ -9448,3 +9448,87 @@ The background task stopped unexpectedly	Tác vụ nền đã dừng đột ng�
 The probe prompt produced no tokens.	Lời nhắc thăm dò không tạo ra token nào.
 The prompt produced no tokens.	Lời nhắc không tạo ra token nào.
 This layer reported no channel data.	Lớp này không báo cáo dữ liệu kênh nào.
+1,041 algorithms, AlphaFold DB & CellGemma	1.041 thuật toán, AlphaFold DB & CellGemma
+1,041 interactive algos	1.041 thuật toán tương tác
+25 languages · RTL	25 ngôn ngữ · RTL
+3-D & Spatial	3-D & Không gian
+36 formats · 2,029 archs	36 định dạng · 2.029 kiến trúc
+92 live views	92 góc nhìn trực tiếp
+A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	Studio thuần bản địa không phụ thuộc thư viện ngoài để kiểm tra, chạy, trực quan hóa và huấn luyện mô hình AI cục bộ hoặc trực tiếp từ Hugging Face — hỗ trợ 36 định dạng và 2.029 kiến trúc.
+Algorithms & Science	Thuật toán & Khoa học
+AlphaFold 3-D viewer	Trình xem 3-D AlphaFold
+Ask AI (⌘J)	Hỏi AI (⌘J)
+Ask AI, OpenAI API, MCP & 25 languages	Hỏi AI, OpenAI API, MCP & 25 ngôn ngữ
+Attention & Logit Lens	Attention & Logit Lens
+Browse Hugging Face	Duyệt Hugging Face
+Build & Optimise	Xây dựng & Tối ưu
+Built-in engine	Động cơ tích hợp
+Chat with an AI assistant that sees your current view, expose any open model via a local OpenAI-compatible API and MCP server, and work in 25 languages with native RTL.	Trò chuyện với trợ lý AI nhìn thấy khung hình hiện tại của bạn, mở mô hình qua API cục bộ tương thích OpenAI và máy chủ MCP, cùng hỗ trợ 25 ngôn ngữ với RTL bản địa.
+Click a source	Nhấp một nguồn
+Click any layer	Nhấp một lớp bất kỳ
+Close tour	Đóng chuyến tham quan
+Connected Studio	Studio Kết nối
+Deep Interpretability	Khả năng diễn giải sâu
+Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	Thiết kế kiến trúc nơ-ron trực quan, huấn luyện bộ điều hợp LoRA với biểu đồ loss trực tiếp, lượng tử hóa xuống 2-bit và hợp nhất trọng số ngay trên máy của bạn.
+Drag temperature	Kéo nhiệt độ
+Drag to orbit 3-D	Kéo để xoay 3-D
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	Khám phá 1.041 thuật toán hoạt họa tương tác kèm mã trực tiếp, quan sát cấu trúc protein AlphaFold 3-D và chạy mô hình nhiễu loạn đơn bào trong Bio.
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	Bay xuyên qua kiến trúc nơ-ron 3-D theo thời gian thực, cắt lớp tensor trọng số như chụp MRI y tế và phát trực tiếp sang kính thực tế ảo WebXR VR.
+GGUF & 2-bit quantise	Lượng tử hóa GGUF & 2-bit
+Hover endpoints	Di chuột vào điểm cuối
+Hover orbiting nodes	Di chuột vào nút quỹ đạo
+Hugging Face streaming	Phát trực tuyến Hugging Face
+Instant mmap	mmap tức thì
+Kaggle integration	Tích hợp Kaggle
+Live CellGemma	CellGemma trực tiếp
+Live Everywhere	Trực tiếp mọi nơi
+Live LaTeX math	Toán LaTeX trực tiếp
+Live token probabilities	Xác suất token trực tiếp
+LoRA & fine-tuning	LoRA & tinh chỉnh
+Local OpenAI & MCP	OpenAI cục bộ & MCP
+Look inside every layer and equation	Nhìn sâu vào từng lớp và phương trình
+ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive ánh xạ bộ nhớ tệp cục bộ và tải trọng số từ xa theo dải byte, giúp mở ngay cả mô hình khổng lồ trong vài mili giây mà không làm đầy RAM.
+Open 3-D World	Mở Thế giới 3-D
+Open Algorithms	Mở Thuật toán
+Open Ask AI	Mở Hỏi AI
+Open Bio	Mở Bio
+Open Design	Mở Thiết kế
+Open Live	Mở Trực tiếp
+Open locally or stream from Hugging Face	Mở cục bộ hoặc phát trực tuyến từ Hugging Face
+Pause animation	Tạm dừng hoạt ảnh
+Pick a precision	Chọn độ chính xác
+Previous	Trước
+Record & replay	Ghi hình & phát lại
+Replay animation	Phát lại hoạt ảnh
+Resume animation	Tiếp tục hoạt ảnh
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	Chạy mô hình văn bản, thị giác, âm thanh và đa phương thức với động cơ suy luận tích hợp — quan sát xác suất token, cung chú ý, entropy và luồng KV-cache ở từng bước.
+SAE & activation patching	SAE & vá kích hoạt
+Skip tour	Bỏ qua
+Start exploring	Bắt đầu khám phá
+Studio Overview	Tổng quan Studio
+Switch lab mode	Đổi chế độ phòng lab
+Take the app tour	Tham quan ứng dụng
+Take the interactive app tour	Tham quan ứng dụng tương tác
+Tour	Tham quan
+Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	Theo dõi luồng dư, đầu chú ý, dự đoán Logit Lens, vá kích hoạt, đặc trưng SAE và định tuyến chuyên gia MoE cùng các phương trình LaTeX tương tác trực tiếp.
+Train, fine-tune, quantise & merge locally	Huấn luyện, tinh chỉnh, lượng tử hóa & hợp nhất cục bộ
+Visual model designer	Trình thiết kế mô hình trực quan
+Walk inside your model in 3-D and VR	Bước vào bên trong mô hình ở 3-D và VR
+Walk-inside 3-D world	Thế giới 3-D khám phá bên trong
+Watch every token think in real time	Xem từng token suy nghĩ theo thời gian thực
+WebXR VR headsets	Kính VR WebXR
+Weight tensor MRI	MRI tensor trọng số
+Welcome to ModelDive	Chào mừng đến với ModelDive
+Zero-Copy Loading	Tải không sao chép
+Zero-dependency Rust	Rust không thư viện ngoài
+{}. {}	{}. {}
+Auto-generated output path…	Đường dẫn đầu ra tự động…
+Browse…	Duyệt…
+Choose a model file or folder…	Chọn tệp hoặc thư mục mô hình…
+Exporting…	Đang xuất…
+File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	Tệp quá lớn để tải toàn bộ ({}); hãy đặt chỉ mục .bai / .csi / .tbi / .crai ngay bên cạnh.
+How to use	Cách sử dụng
+Loading SAE	Đang tải SAE
+Loading SAE…	Đang tải SAE…
+Select a model file or folder…	Chọn tệp hoặc thư mục mô hình…
+What it does	Chức năng

@@ -1714,7 +1714,8 @@ impl View for MathView {
             }
         }
         if let Some(s) = &self.status {
-            ui.label(Rect::new(rest.x, rest.bottom() - 18.0, rest.w, 16.0), s, 11.0, Font::Regular, t.muted);
+            let sy = if self.pinned.is_empty() { rest.bottom() - 18.0 } else { rest.bottom() - 46.0 };
+            ui.label_right(Rect::new(rest.x, sy, rest.w, 16.0), s, 11.0, Font::Regular, t.muted);
         }
         self.finish(ui, t0);
     }

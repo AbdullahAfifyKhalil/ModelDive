@@ -979,9 +979,11 @@ fn run(args: &[String]) -> Result<Json> {
                 std::fs::write(set.join(format!("icon_{base}x{base}.png")), modeldive_studio::icon::png(base))?;
                 std::fs::write(set.join(format!("icon_{base}x{base}@2x.png")), modeldive_studio::icon::png(base * 2))?;
             }
+            let ico = out.join("ModelDive.ico");
+            std::fs::write(&ico, modeldive_studio::icon::ico())?;
             let icns = out.join("ModelDive.icns");
             let made = std::process::Command::new("iconutil").args(["-c", "icns"]).arg(&set).arg("-o").arg(&icns).status().map(|s| s.success()).unwrap_or(false);
-            Ok(obj! { "iconset" => set.display().to_string(), "icns" => if made { Json::from(icns.display().to_string()) } else { Json::Null } })
+            Ok(obj! { "iconset" => set.display().to_string(), "ico" => ico.display().to_string(), "icns" => if made { Json::from(icns.display().to_string()) } else { Json::Null } })
         }
         Some(c @ ("quantize" | "mlx" | "hfquant" | "vision-fidelity" | "audio-fidelity" | "imatrix" | "kld" | "merge" | "lora" | "cast" | "meta" | "spectra" | "estimate")) => weights_cmd::run(c, args),
         Some("architecture") => Ok(analysis::anatomy::describe(modeldive_core::open(&path(1)?)?.as_ref())),
@@ -1244,6 +1246,27 @@ fn version_line() -> String {
     format!("modeldive {} (build {}, {}-{})", env!("CARGO_PKG_VERSION"), option_env!("MODELDIVE_BUILD").filter(|s| !s.is_empty()).unwrap_or("dev"), std::env::consts::OS, std::env::consts::ARCH)
 }
 
+/// On Windows, double-clicking `modeldive.exe` from Explorer or Start Menu spawns a console owned
+/// solely by this process; detach it before opening the native desktop window while leaving
+/// terminal-launched invocations (`PowerShell` / `cmd`) attached.
+#[cfg(target_os = "windows")]
+fn detach_own_console() {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetConsoleProcessList(list: *mut u32, count: u32) -> u32;
+        fn FreeConsole() -> i32;
+    }
+    let mut pids = [0u32; 2];
+    unsafe {
+        if GetConsoleProcessList(pids.as_mut_ptr(), 2) <= 1 {
+            FreeConsole();
+        }
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn detach_own_console() {}
+
 fn main() -> ExitCode {
     // Panics anywhere (window, server threads, CLI) leave a local crash report in <settings>/logs.
     modeldive_ui::mark_process_start();
@@ -1260,12 +1283,13 @@ fn main() -> ExitCode {
     // With no command (or a path that is not a known subcommand), open the app window.
     let remote_spec = |a: &str| a.starts_with("hf://") || a.contains("://huggingface.co/") || a.contains("://hf.co/");
     if args.is_empty() || (args.len() == 1 && !is_subcommand(&args[0]) && (std::path::Path::new(&args[0]).exists() || remote_spec(&args[0]))) {
+        detach_own_console();
         let mut studio = modeldive_studio::Studio::new(args.first().map(PathBuf::from));
         // MODELDIVE_VIEW: open on a view (for checking the live window).
         if let Ok(view) = std::env::var("MODELDIVE_VIEW") {
             studio.select(&view);
         }
-        studio.play_launch_intro();
+        studio.prepare_desktop_launch();
         modeldive_ui::run(Box::new(studio), "ModelDive", 1440.0, 900.0);
         return ExitCode::SUCCESS;
     }

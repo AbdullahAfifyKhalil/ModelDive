@@ -38,8 +38,15 @@ Copy-Item "$Native\THIRD_PARTY_NOTICES.md" $Stage
 Copy-Item "$Native\..\LICENSE" "$Stage\LICENSE.txt"
 & "$Stage\modeldive.exe" --version
 if ($LASTEXITCODE -ne 0) { throw "modeldive --version failed with exit code $LASTEXITCODE" }
+$IconTemp = Join-Path $Out "icon-tmp"
+Remove-Item -Recurse -Force $IconTemp -ErrorAction SilentlyContinue
+& "$Stage\modeldive.exe" icon $IconTemp | Out-Null
+if (Test-Path "$IconTemp\ModelDive.ico") {
+    Copy-Item "$IconTemp\ModelDive.ico" "$Stage\ModelDive.ico"
+}
+Remove-Item -Recurse -Force $IconTemp -ErrorAction SilentlyContinue
 Compress-Archive -Force -Path "$Stage\*" -DestinationPath "$Out\ModelDive-$Version-windows-x64.zip"
 if ($Msi) {
-    wix build "$PSScriptRoot\modeldive.wxs" -d Version=$Version -d Stage=$Stage -o "$Out\ModelDive-$Version-x64.msi"
+    wix build "$PSScriptRoot\modeldive.wxs" -d Version=$Version -d Stage=$Stage -o "$Out\ModelDive-$Version-windows-x64.msi"
     if ($LASTEXITCODE -ne 0) { throw "wix build failed with exit code $LASTEXITCODE" }
 }

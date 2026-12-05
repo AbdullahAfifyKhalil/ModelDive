@@ -154,11 +154,11 @@ fn launch_shell_footer_overlays_and_all_views_without_model() {
     let inspect_head = find_node(&state.a11y_tree, "▾ Inspect").expect("Inspect section header").rect;
     let _ = click_rect(&mut st, &mut state, inspect_head);
     assert!(find_node(&state.a11y_tree, "▸ Inspect").is_some(), "Inspect section should fold on click");
-    assert!(find_node(&state.a11y_tree, "Architecture map").is_none(), "Architecture map should hide while Inspect is folded");
+    assert!(find_node(&state.a11y_tree, "Architecture Map").is_none(), "Architecture Map should hide while Inspect is folded");
     let inspect_closed = find_node(&state.a11y_tree, "▸ Inspect").expect("folded Inspect header").rect;
     let _ = click_rect(&mut st, &mut state, inspect_closed);
     assert!(find_node(&state.a11y_tree, "▾ Inspect").is_some(), "Inspect section should unfold on second click");
-    assert!(find_node(&state.a11y_tree, "Architecture map").is_some(), "Architecture map should reappear");
+    assert!(find_node(&state.a11y_tree, "Architecture Map").is_some(), "Architecture Map should reappear");
 
     // Collapsed Model tools disclosure is present in the sidebar a11y tree.
     let mt_node = find_node_prefix(&state.a11y_tree, "▸ Model tools").expect("collapsed Model tools disclosure");

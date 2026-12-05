@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	Çalışma Alanı Paketi (.modeldive.json)
 Workspace bundle	Çalışma alanı paketi
 settings	ayarlar
 {} recipes	{} tarif
+3-D World	3-D dünya
+Agent Lab	Ajan laboratuvarı
+Architecture Map	Mimari haritası
+Concept Search	Kavram arama
+Cost & Carbon	Maliyet ve karbon
+Data Prep	Veri hazırlama
+Dataset Link	Veri kümesi bağlantısı
+Embedding Space	Gömme uzayı
+Franken-Model	Franken-model
+Live Network	Canlı ağ
+Logit Lens	Logit merceği
+Loss Landscape	Kayıp manzarası
+Model Card	Model kartı
+Model Surgery	Model cerrahisi
+Model Zoo	Model hayvanat bahçesi
+Neuron Biographies	Nöron biyografileri
+Red-Team Bench	Red-team deneyi
+Script Console	Betik konsolu
+Text-to-Text	Metinden metne
+Thought Timeline	Düşünce zaman çizelgesi
+Tokenization Space	Belirteçleme uzayı
+Training Runs	Eğitim çalıştırmaları
+Watch Mode	İzleme modu
+What-If Lab	Ya-olursa laboratuvarı
+Model Sonification	Modelin sesi
+Privacy & Memorisation	Ezberleme ve gizlilik
+Token Inspector	Belirteçleri incele
+Explain Screen	Bu ekranı açıkla
+Guided Labs	Rehberli araştırmalar
+Training Code	Nasıl öğrenir
+Paper Figures	Makale modu
+Checkpoint Timeline	Zaman makinesi
+API & MCP Server	API ve MCP Sunucusu
+Activation Patching	Aktivasyon Yamalama
+Architecture Designer	Mimari Tasarımcısı
+Attention Heads	Dikkat Başlıkları
+Clear filter	Filtreyi temizle
+Close model	Modeli kapat
+Collapse all sections	Tüm bölümleri daralt
+Data & Bio	Veri ve Biyo
+Deploy & Export	Dağıtım ve Dışa Aktarım
+Eval Suites	Değerlendirme Paketleri
+Expand all sections	Tüm bölümleri genişlet
+Failure Analysis	Hata Analizi
+Fine-Tune & Train	İnce Ayar ve Eğitim
+Graph (GNN)	Graf (GNN)
+Interactive Tutorial	Etkileşimli Eğitim
+Interpret	Yorumla
+Linear Probes	Doğrusal Problar
+Listen (Speech)	Dinle (Konuşma)
+Live Galaxy	Canlı Galaksi
+Loaded Models	Yüklü Modeller
+Math & Equations	Matematik ve Denklemler
+MoE Experts	MoE Uzmanları
+MoE Routing	MoE Yönlendirme
+Model tools	Model araçları
+No matching views	Eşleşen görünüm yok
+Node Pipeline	Düğüm Hattı
+Quantise & Convert	Kuantize Et ve Dönüştür
+Recurrent State	Yinelemeli Durum
+SAE Features	SAE Özellikleri
+Speak (TTS)	Konuş (TTS)
+Steering Vectors	Yönlendirme Vektörleri
+System & Hardware	Sistem ve Donanım
+Trust & Safety	Güven ve Güvenlik
+Upstream Releases	Üst Akış Sürümleri
+VR / WebXR Headset	VR / WebXR Başlığı
+Vision (See)	Görüntü (Gör)
+Weight Editor	Ağırlık Düzenleyici
+Weight Health	Ağırlık Sağlığı
+Workspace	Çalışma Alanı
+1,041 Algorithms	1.041 Algoritma
+3-D protein structure (P04637)	3B protein yapısı (P04637)
+AI	YZ
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	Yukarıdan kavram çiftini, katmanı ve gücü ayarlayın, ardından çıktıları yan yana görmek için İkisini de yaz'a basın.
+AlphaFold & PDB Metrics	AlphaFold ve PDB Metrikleri
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	Asistana bir şey sorun (⌘J): istemi, istekleri, araç çağrıları ve maliyetleri burada canlı görünür. Veya aşağıdan örnek bir iz yükleyin:
+Bio	Biyo
+Drag capabilities from the left palette or load a ready-made template:	Sol paletten bileşen sürükleyin veya hazır bir şablon yükleyin:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	Bir model veya .modeldive.json paketi bırakın ya da Hugging Face URL'si yapıştırmak için ⌘V tuşuna basın
+Fits comfortably in {}	{} içine rahatça sığar
+Fits in {} (~{} tok/s)	{} içine sığar (~{} tok/sn)
+Found on this computer	Bu bilgisayarda bulundu
+Hardware fit	Donanım uyumu
+Interp	Yorum
+Larger than {} — streams from disk	{} sınırından büyük — diskten akar
+Live Agent Trace Graph	Canlı Ajan İz Grafiği
+Offline interactive CS & AI lab	Çevrimdışı etkileşimli CS ve YZ laboratuvarı
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	Her (katman, jeton) konumunu taramak ve doğru yanıtın nedensel olarak nerede geri yüklendiğini bulmak için yukarıdaki Yama'ya basın.
+Quick load:	Hızlı yükle:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	Düz ve yönlendirilmiş çıktıyı karşılaştırmaya hazır
+Ready to run activation patching	Aktivasyon yamalamasını çalıştırmaya hazır
+Start a Node Pipeline	Düğüm Hattı Başlat
+Steering Strength	Yönlendirme Gücü
+Stream live LLM from Hub	Hub'dan canlı LLM akıt
+Tight fit in {} — try Q4_K_M	{} içinde sınırda — Q4_K_M deneyin
+Try in one click	Tek tıkla dene
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	Jetonlardan ve yerleştirmelerden katman kulesine, logit uzayına ve canlı örnekleyici manzarasına yürüyün; ağırlık, eğitim ve veri seti odalarına açılan kapılarla.

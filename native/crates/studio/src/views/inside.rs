@@ -390,24 +390,28 @@ impl View for Attention {
         // Token axes follow the interface's reading direction (the first token is at the right
         // in a right-to-left language); the layer and head numbers do not.
         let rtl = ui.state.rtl;
-        // The small maps lead (at the right in RTL), head 0 first in reading order.
+        // The small maps lead (at the right in RTL), head 0 first in reading order — scrollable so 32–64+ head models never clip.
         let (grid, detail) = ui.lead(rest, (rest.w * 0.42).max(260.0));
-        let cols = ((heads as f32).sqrt().ceil() as usize).max(1);
-        let cell = ((grid.w - 8.0) / cols as f32).min(120.0);
-        for h in 0..heads {
-            let (cx, cy) = (h % cols, h / cols);
-            let x = if rtl { grid.right() - (cx + 1) as f32 * cell + 6.0 } else { grid.x + cx as f32 * cell };
-            let rr = Rect::new(x, grid.y + cy as f32 * (cell + 16.0), cell - 6.0, cell - 6.0);
-            let m = &a[h * n * nc..(h + 1) * n * nc];
-            charts::heatmap_dir(ui, rr, m, n, nc, false, rtl, &|q, k, v| trf("head {}: “{}” → “{}”  {}%", &[&h, &tokens[q], &keys[k], &format!("{:.1}", v * 100.0)]));
-            if h == head {
-                ui.canvas.stroke_round_rect(rr.inset(-2.0), 4.0, 2.0, t.series);
+        let cols = ((heads as f32).sqrt().ceil() as usize).clamp(1, 6);
+        ui.scroll(id("att-heads-grid"), grid, |ui, ga| {
+            let cell = ((ga.w - 8.0) / cols as f32).min(120.0);
+            for h in 0..heads {
+                let (cx, cy) = (h % cols, h / cols);
+                let x = if rtl { ga.right() - (cx + 1) as f32 * cell + 6.0 } else { ga.x + cx as f32 * cell };
+                let rr = Rect::new(x, ga.y + cy as f32 * (cell + 16.0) + 2.0, cell - 6.0, cell - 6.0);
+                let m = &a[h * n * nc..(h + 1) * n * nc];
+                charts::heatmap_dir(ui, rr, m, n, nc, false, rtl, &|q, k, v| trf("head {}: “{}” → “{}”  {}%", &[&h, &tokens[q], &keys[k], &format!("{:.1}", v * 100.0)]));
+                if h == head {
+                    ui.canvas.stroke_round_rect(rr.inset(-2.0), 4.0, 2.0, t.series);
+                }
+                ui.label_center(Rect::new(rr.x, rr.bottom(), rr.w, 16.0), &trf("head {}", &[&h]), 10.5, Font::Regular, t.muted);
+                if ui.clicked(rr) {
+                    chosen_head = h;
+                }
             }
-            ui.label_center(Rect::new(rr.x, rr.bottom(), rr.w, 16.0), &trf("head {}", &[&h]), 10.5, Font::Regular, t.muted);
-            if ui.clicked(rr) {
-                chosen_head = h;
-            }
-        }
+            let rows = heads.div_ceil(cols);
+            rows as f32 * (cell + 16.0) + 8.0
+        });
         if chosen_head != head || ctx.ws.head.is_none() {
             ctx.ws.head = Some(chosen_head);
         }
@@ -675,11 +679,27 @@ impl View for Attribution {
         let inner = ui.panel(c2, &trf("Probability of “{}” after each layer (logit lens)", &[&res.token]));
         charts::line_chart(ui, inner, &[Series { name: &tr("probability"), values: &res.through, color: t.series }], &|i| if i == 0 { tr("embed") } else { trf("layer {}", &[&(i - 1)]) });
         let inner = ui.panel(right, &tr("The model's top guesses"));
+        let mut pick_target: Option<String> = None;
         for (i, (s, p)) in res.top.iter().enumerate() {
-            let y = inner.y + i as f32 * 30.0;
-            ui.label(Rect::new(inner.x, y, inner.w - 60.0, 20.0), s, 13.0, Font::Mono, t.ink);
+            let y = inner.y + i as f32 * 32.0;
+            if y + 28.0 > inner.bottom() {
+                break;
+            }
+            let row = Rect::new(inner.x - 4.0, y - 2.0, inner.w + 8.0, 28.0);
+            let hov = ui.hover(row);
+            if hov {
+                ui.canvas.fill_round_rect(row, 5.0, t.wash);
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                if ui.clicked(row) {
+                    pick_target = Some(s.clone());
+                }
+            }
+            ui.label(Rect::new(inner.x, y, inner.w - 60.0, 20.0), s, 13.0, Font::Mono, if hov { t.series_strong } else { t.ink });
             ui.label_right(Rect::new(inner.x, y, inner.w, 20.0), &format!("{:.1}%", p * 100.0), 12.0, Font::Regular, t.ink2);
             ui.progress(Rect::new(inner.x, y + 21.0, inner.w, 3.0), *p);
+        }
+        if let Some(tok) = pick_target {
+            self.target = tok;
         }
     }
 }
@@ -928,7 +948,10 @@ impl View for Patching {
             ui.label(ui.at(bottom[2], 130.0, bottom[2].w - 130.0, bottom[2].y, 34.0), &trf("{} vs {} tokens: make them equal", &[&na, &nb]), 12.0, Font::Regular, t.warning);
         }
         let area = body.pad(0.0, 96.0, 0.0, 0.0);
-        let Some(job) = self.job.as_mut() else { return };
+        let Some(job) = self.job.as_mut() else {
+            empty(ui, area, &tr("Ready to run activation patching"), &tr("Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored."));
+            return;
+        };
         match job.done() {
             None => {
                 let (k, _) = job.progress.get();
@@ -1058,9 +1081,12 @@ impl View for Steering {
         let parts = rows[2].columns(3, 16.0);
         modeldive_ui::audit::bind("run");
         let layer = layer_slider(ui, Rect::new(parts[0].x, parts[0].y, parts[0].w, 34.0), "steer-layer", &mut ctx.ws, layers, layers / 2);
-        ui.label(Rect::new(parts[1].x, parts[1].y, 110.0, 34.0), &trf("Strength {}", &[&format!("{:.1}", self.strength)]), 12.5, Font::Regular, t.ink2);
+        ui.label(Rect::new(parts[1].x, parts[1].y, 92.0, 34.0), &trf("Strength {}", &[&format!("{:.1}", self.strength)]), 12.5, Font::Regular, t.ink2);
+        crate::components::help::info_at(ui, parts[1].x + 92.0, parts[1].y + 9.0, &tr("Steering Strength"), || {
+            "### Steering Strength\nControls how strongly the `(positive − negative)` direction is added to the residual stream at the chosen layer.\n- **Positive (`+2..+6`)**: amplifies the top concept.\n- **Negative (`-2..-6`)**: pushes toward the contrasting concept.\n> Very large magnitudes (`|s| > 8`) can degrade fluency.".into()
+        });
         modeldive_ui::audit::bind("run");
-        ui.slider(id("steer-strength"), Rect::new(parts[1].x + 110.0, parts[1].y + 6.0, parts[1].w - 110.0, 22.0), &mut self.strength, -12.0, 12.0);
+        ui.slider(id("steer-strength"), Rect::new(parts[1].x + 114.0, parts[1].y + 6.0, (parts[1].w - 114.0).max(40.0), 22.0), &mut self.strength, -12.0, 12.0);
         let running = self.job.as_mut().is_some_and(|j| j.running());
         if !running && crate::components::act::button(ui, "run", Rect::new(parts[2].x, parts[2].y, 120.0, 34.0), &tr("Write both"), ButtonKind::Primary) {
             let e: Arc<Engine> = engine.clone();
@@ -1083,7 +1109,10 @@ impl View for Steering {
             }));
         }
         let area = body.pad(0.0, 136.0, 0.0, 0.0);
-        let Some(job) = self.job.as_mut() else { return };
+        let Some(job) = self.job.as_mut() else {
+            empty(ui, area, &tr("Ready to compare plain vs. steered output"), &tr("Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations."));
+            return;
+        };
         match job.done() {
             None => working(ui, area, &tr("Writing it plain, then steered"), 0.0),
             Some(Err(e)) => error(ui, area, &e.clone()),

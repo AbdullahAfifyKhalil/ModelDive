@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	بسته فضای کاری (.modeldive.json)
 Workspace bundle	بسته فضای کاری
 settings	تنظیمات
 {} recipes	{} دستورالعمل
+3-D World	جهان 3-D
+Agent Lab	آزمایشگاه عامل
+Architecture Map	نقشهٔ معماری
+Concept Search	جستجوی مفهوم
+Cost & Carbon	هزینه و کربن
+Data Prep	آماده‌سازی داده
+Dataset Link	پیوند مجموعه‌داده
+Embedding Space	فضای تعبیه
+Franken-Model	مدل فرانکنشتاین
+Live Network	شبکه به‌صورت زنده
+Logit Lens	عدسی لوجیت
+Loss Landscape	چشم‌انداز زیان
+Model Card	کارت مدل
+Model Surgery	جراحی مدل
+Model Zoo	باغ‌وحش مدل‌ها
+Neuron Biographies	زندگی‌نامه نورون‌ها
+Red-Team Bench	بنچ تیم قرمز
+Script Console	کنسول اسکریپت
+Text-to-Text	متن به متن
+Thought Timeline	خط زمانی فکر
+Tokenization Space	فضای توکن‌سازی
+Training Runs	اجراهای آموزش
+Watch Mode	حالت پایش
+What-If Lab	آزمایشگاه اگر-آنگاه
+Model Sonification	صدای مدل
+Privacy & Memorisation	حفظ‌کردن و حریم خصوصی
+Token Inspector	بررسی توکن‌ها
+Explain Screen	این صفحه را توضیح بده
+Guided Labs	بررسی‌های هدایت‌شده
+Training Code	چگونه یاد می‌گیرد
+Paper Figures	حالت مقاله
+Checkpoint Timeline	ماشین زمان
+API & MCP Server	سرور API و MCP
+Activation Patching	وصله‌زنی فعال‌سازی‌ها
+Architecture Designer	طراح معماری
+Attention Heads	سرهای توجه
+Clear filter	پاک کردن فیلتر
+Close model	بستن مدل
+Collapse all sections	جمع کردن همه بخش‌ها
+Data & Bio	داده و زیست‌داده
+Deploy & Export	استقرار و برون‌ریزی
+Eval Suites	مجموعه‌های ارزیابی
+Expand all sections	باز کردن همه بخش‌ها
+Failure Analysis	تحلیل خطاها
+Fine-Tune & Train	تنظیم دقیق و آموزش
+Graph (GNN)	گراف (GNN)
+Interactive Tutorial	آموزش تعاملی
+Interpret	تفسیرپذیری
+Linear Probes	کاوشگرهای خطی
+Listen (Speech)	شنیدن (گفتار)
+Live Galaxy	کهکشان زنده
+Loaded Models	مدل‌های بارگذاری‌شده
+Math & Equations	ریاضیات و معادلات
+MoE Experts	متخصصان MoE
+MoE Routing	مسیریابی MoE
+Model tools	ابزارهای مدل
+No matching views	نمای مطابقی یافت نشد
+Node Pipeline	خط لوله گره‌ها
+Quantise & Convert	کوانتیزه و تبدیل
+Recurrent State	حالت بازگشتی
+SAE Features	ویژگی‌های SAE
+Speak (TTS)	سخن گفتن (TTS)
+Steering Vectors	بردارهای هدایت
+System & Hardware	سیستم و سخت‌افزار
+Trust & Safety	اعتماد و ایمنی
+Upstream Releases	انتشارهای بالادستی
+VR / WebXR Headset	هدست VR / WebXR
+Vision (See)	بینایی (مشاهده)
+Weight Editor	ویرایشگر وزن‌ها
+Weight Health	سلامت وزن‌ها
+Workspace	فضای کاری
+1,041 Algorithms	۱٬۰۴۱ الگوریتم
+3-D protein structure (P04637)	ساختار سه‌بعدی پروتئین (P04637)
+AI	هوش
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	جفت مفهوم، لایه و شدت را در بالا تنظیم کنید و سپس «هر دو را بنویس» را بزنید تا خروجی‌ها کنار هم نمایش داده شوند.
+AlphaFold & PDB Metrics	معیارهای AlphaFold و PDB
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	چیزی از دستیار بپرسید (⌘J): پرامپت، درخواست‌ها، فراخوانی ابزارها و هزینه‌ها اینجا زنده ظاهر می‌شوند. یا یک رد نمونه از پایین بارگذاری کنید:
+Bio	زیستی
+Drag capabilities from the left palette or load a ready-made template:	قابلیت‌ها را از پالت سمت چپ بکشید یا یک قالب آماده بارگذاری کنید:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	مدل یا بسته ‎.modeldive.json را رها کنید یا برای چسباندن نشانی Hugging Face کلید ⌘V را بزنید
+Fits comfortably in {}	به راحتی در {} جا می‌شود
+Fits in {} (~{} tok/s)	در {} جا می‌شود (~{} توکن/ث)
+Found on this computer	یافت‌شده روی این رایانه
+Hardware fit	سازگاری سخت‌افزار
+Interp	تفسیر
+Larger than {} — streams from disk	بزرگ‌تر از {} — از دیسک جریان می‌یابد
+Live Agent Trace Graph	نمودار ردگیری زنده عامل
+Offline interactive CS & AI lab	آزمایشگاه تعاملی آفلاین علوم رایانه و هوش مصنوعی
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	برای پیمایش همه موقعیت‌های (لایه، توکن) و یافتن دقیق محل بازیابی علی پاسخ تمیز، بالا «وصله» را بزنید.
+Quick load:	بارگذاری سریع:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	آماده مقایسه خروجی عادی با هدایت‌شده
+Ready to run activation patching	آماده اجرای وصله‌گذاری فعال‌سازی
+Start a Node Pipeline	شروع خط لوله گره‌ای
+Steering Strength	شدت هدایت
+Stream live LLM from Hub	پخش زنده LLM از Hub
+Tight fit in {} — try Q4_K_M	فضای محدود در {} — Q4_K_M را امتحان کنید
+Try in one click	امتحان با یک کلیک
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	از توکن‌ها و جاسازی‌ها در برج لایه‌ها به فضای لاجیت و چشم‌انداز نمونه‌بردار زنده قدم بزنید، با درهایی به اتاق‌های وزن، آموزش و مجموعه داده.

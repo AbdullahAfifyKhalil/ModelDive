@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	Arbetsytpaket (.modeldive.json)
 Workspace bundle	Arbetsytpaket
 settings	inställningar
 {} recipes	{} recept
+3-D World	3-D-värld
+Agent Lab	Agentlabb
+Architecture Map	Arkitekturkarta
+Concept Search	Konceptsökning
+Cost & Carbon	Kostnad & koldioxid
+Data Prep	Dataförberedelse
+Dataset Link	Datasetlänk
+Embedding Space	Inbäddningsrum
+Franken-Model	Franken-modell
+Live Network	Nätverk live
+Logit Lens	Logitlins
+Loss Landscape	Loss-landskap
+Model Card	Modellkort
+Model Surgery	Modellkirurgi
+Model Zoo	Modellzoo
+Neuron Biographies	Neuronbiografier
+Red-Team Bench	Red-team-benchmark
+Script Console	Skriptkonsol
+Text-to-Text	Text till text
+Thought Timeline	Tankens tidslinje
+Tokenization Space	Tokeniseringsrum
+Training Runs	Träningskörningar
+Watch Mode	Bevakningsläge
+What-If Lab	Tänk-om-labb
+Model Sonification	Modellens ljud
+Privacy & Memorisation	Memorering och integritet
+Token Inspector	Granska tokens
+Explain Screen	Förklara den här skärmen
+Guided Labs	Guidade undersökningar
+Training Code	Hur den lär sig
+Paper Figures	Artikelläge
+Checkpoint Timeline	Tidsmaskin
+API & MCP Server	API- & MCP-server
+Activation Patching	Aktiveringspatchning
+Architecture Designer	Arkitekturdesigner
+Attention Heads	Uppmärksamhetshuvuden
+Clear filter	Rensa filter
+Close model	Stäng modell
+Collapse all sections	Fäll ihop alla avsnitt
+Data & Bio	Data & Bio
+Deploy & Export	Driftsätt & exportera
+Eval Suites	Utvärderingssviter
+Expand all sections	Expandera alla avsnitt
+Failure Analysis	Felanalys
+Fine-Tune & Train	Finjustera & träna
+Graph (GNN)	Graf (GNN)
+Interactive Tutorial	Interaktiv guide
+Interpret	Tolka
+Linear Probes	Linjära sonder
+Listen (Speech)	Lyssna (Tal)
+Live Galaxy	Livegalax
+Loaded Models	Laddade modeller
+Math & Equations	Matematik & ekvationer
+MoE Experts	MoE-experter
+MoE Routing	MoE-dirigering
+Model tools	Modellverktyg
+No matching views	Inga matchande vyer
+Node Pipeline	Nodpipeline
+Quantise & Convert	Kvantisera & konvertera
+Recurrent State	Rekurrent tillstånd
+SAE Features	SAE-särdrag
+Speak (TTS)	Tala (TTS)
+Steering Vectors	Styrvektorer
+System & Hardware	System & hårdvara
+Trust & Safety	Förtroende & säkerhet
+Upstream Releases	Uppströmsutgåvor
+VR / WebXR Headset	VR / WebXR-headset
+Vision (See)	Syn (Se)
+Weight Editor	Vikteditor
+Weight Health	Vikthälsa
+Workspace	Arbetsyta
+1,041 Algorithms	1 041 algoritmer
+3-D protein structure (P04637)	3D-proteinstruktur (P04637)
+AI	AI
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	Justera begreppspar, lager och styrka ovan och klicka på Skriv båda för att jämföra utdata sida vid sida.
+AlphaFold & PDB Metrics	AlphaFold- och PDB-mått
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	Fråga assistenten något (⌘J): prompt, förfrågningar, verktygsanrop och kostnader visas live här. Eller ladda en exempelspårning nedan:
+Bio	Bio
+Drag capabilities from the left palette or load a ready-made template:	Dra byggstenar från vänstra paletten eller ladda en färdig mall:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	Släpp en modell eller .modeldive.json-paket, eller tryck ⌘V för att klistra in en Hugging Face-URL
+Fits comfortably in {}	Får gott om plats i {}
+Fits in {} (~{} tok/s)	Passar i {} (~{} tok/s)
+Found on this computer	Hittades på den här datorn
+Hardware fit	Hårdvarupassning
+Interp	Tolkn.
+Larger than {} — streams from disk	Större än {} — strömmas från disk
+Live Agent Trace Graph	Spårningsgraf för live-agent
+Offline interactive CS & AI lab	Interaktivt CS- och AI-labb offline
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	Tryck på Patch ovan för att svepa varje (lager, token)-position och hitta var rätt svar kausalt återställs.
+Quick load:	Snabbladda:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	Redo att jämföra vanlig och styrd utdata
+Ready to run activation patching	Redo att köra aktiveringspatchning
+Start a Node Pipeline	Starta en nodpipeline
+Steering Strength	Styrningsstyrka
+Stream live LLM from Hub	Strömma LLM direkt från Hub
+Tight fit in {} — try Q4_K_M	Trångt i {} — prova Q4_K_M
+Try in one click	Prova med ett klick
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	Vandra från tokens och inbäddningar uppför lagertornet till logitrummet och det levande samplarlandskapet, med dörrar till vikt-, tränings- och datasetrum.

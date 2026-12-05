@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	บันเดิลพื้นที่ท
 Workspace bundle	บันเดิลพื้นที่ทำงาน
 settings	การตั้งค่า
 {} recipes	{} สูตร
+3-D World	โลก 3-D
+Agent Lab	แล็บเอเจนต์
+Architecture Map	แผนที่สถาปัตยกรรม
+Concept Search	ค้นหาแนวคิด
+Cost & Carbon	ต้นทุนและคาร์บอน
+Data Prep	เตรียมข้อมูล
+Dataset Link	ลิงก์ชุดข้อมูล
+Embedding Space	ปริภูมิเอ็มเบดดิง
+Franken-Model	โมเดลแฟรงเกน
+Live Network	โครงข่ายแบบสด
+Logit Lens	เลนส์ลอจิต
+Loss Landscape	ภูมิทัศน์ loss
+Model Card	การ์ดโมเดล
+Model Surgery	ผ่าตัดโมเดล
+Model Zoo	สวนสัตว์โมเดล
+Neuron Biographies	ชีวประวัตินิวรอน
+Red-Team Bench	เบนช์ red-team
+Script Console	คอนโซลสคริปต์
+Text-to-Text	ข้อความเป็นข้อความ
+Thought Timeline	เส้นเวลาความคิด
+Tokenization Space	พื้นที่การตัดโทเค็น
+Training Runs	การรันการฝึก
+Watch Mode	โหมดเฝ้าดู
+What-If Lab	ห้องทดลองถ้าหาก
+Model Sonification	เสียงของโมเดล
+Privacy & Memorisation	การจดจำและความเป็นส่วนตัว
+Token Inspector	ตรวจโทเค็น
+Explain Screen	อธิบายหน้าจอนี้
+Guided Labs	การสืบสวนแบบนำทาง
+Training Code	วิธีที่มันเรียนรู้
+Paper Figures	โหมดบทความ
+Checkpoint Timeline	ไทม์แมชชีน
+API & MCP Server	เซิร์ฟเวอร์ API และ MCP
+Activation Patching	แพตช์แอกทิเวชัน
+Architecture Designer	ตัวออกแบบสถาปัตยกรรม
+Attention Heads	หัวความสนใจ
+Clear filter	ล้างตัวกรอง
+Close model	ปิดโมเดล
+Collapse all sections	ยุบทุกหมวด
+Data & Bio	ข้อมูลและชีวสารสนเทศ
+Deploy & Export	ปรับใช้และส่งออก
+Eval Suites	ชุดประเมินผล
+Expand all sections	ขยายทุกหมวด
+Failure Analysis	วิเคราะห์ความล้มเหลว
+Fine-Tune & Train	ปรับแต่งและฝึกสอน
+Graph (GNN)	กราฟ (GNN)
+Interactive Tutorial	บทเรียนโต้ตอบ
+Interpret	ตีความ
+Linear Probes	โพรบเชิงเส้น
+Listen (Speech)	ฟัง (เสียงพูด)
+Live Galaxy	กาแล็กซีสด
+Loaded Models	โมเดลที่โหลดไว้
+Math & Equations	คณิตศาสตร์และสมการ
+MoE Experts	ผู้เชี่ยวชาญ MoE
+MoE Routing	การกำหนดเส้นทาง MoE
+Model tools	เครื่องมือโมเดล
+No matching views	ไม่พบมุมมองที่ตรงกัน
+Node Pipeline	ไปป์ไลน์โหนด
+Quantise & Convert	ควอนไทซ์และแปลง
+Recurrent State	สถานะแบบวนซ้ำ
+SAE Features	ฟีเจอร์ SAE
+Speak (TTS)	พูด (TTS)
+Steering Vectors	เวกเตอร์นำทาง
+System & Hardware	ระบบและฮาร์ดแวร์
+Trust & Safety	ความน่าเชื่อถือและความปลอดภัย
+Upstream Releases	รุ่นอัปสตรีม
+VR / WebXR Headset	ชุดหูฟัง VR / WebXR
+Vision (See)	การมองเห็น
+Weight Editor	ตัวแก้ไขน้ำหนัก
+Weight Health	สุขภาพน้ำหนัก
+Workspace	พื้นที่ทำงาน
+1,041 Algorithms	1,041 อัลกอริทึม
+3-D protein structure (P04637)	โครงสร้างโปรตีน 3 มิติ (P04637)
+AI	AI
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	ปรับคู่แนวคิด เลเยอร์ และความแรงด้านบน แล้วกด เขียนทั้งคู่ เพื่อเปรียบเทียบผลลัพธ์เคียงข้างกัน
+AlphaFold & PDB Metrics	ตัวชี้วัด AlphaFold และ PDB
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	ถามผู้ช่วย (⌘J): พรอมป์ต์ คำขอ การเรียกเครื่องมือ และค่าใช้จ่ายจะแสดงสดที่นี่ หรือโหลดตัวอย่างด้านล่าง:
+Bio	ชีวฯ
+Drag capabilities from the left palette or load a ready-made template:	ลากโหนดจากแถบด้านซ้ายหรือโหลดเทมเพลตสำเร็จรูป:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	วางโมเดลหรือชุดไฟล์ .modeldive.json หรือกด ⌘V เพื่อวางลิงก์ Hugging Face
+Fits comfortably in {}	พอดีอย่างสบายใน {}
+Fits in {} (~{} tok/s)	พอดีใน {} (~{} tok/s)
+Found on this computer	พบบนเครื่องนี้
+Hardware fit	ความเหมาะสมของฮาร์ดแวร์
+Interp	ตีความ
+Larger than {} — streams from disk	ใหญ่กว่า {} — สตรีมจากดิสก์
+Live Agent Trace Graph	กราฟติดตามเอเจนต์แบบสด
+Offline interactive CS & AI lab	แล็บ CS และ AI เชิงโต้ตอบแบบออฟไลน์
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	กด แพตช์ ด้านบนเพื่อสแกนทุกตำแหน่ง (เลเยอร์, โทเค็น) และชี้จุดที่คำตอบที่ถูกต้องถูกกู้คืนเชิงสาเหตุ
+Quick load:	โหลดด่วน:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	พร้อมเปรียบเทียบผลลัพธ์ปกติกับแบบชี้นำ
+Ready to run activation patching	พร้อมรันการแพตช์แอคติเวชัน
+Start a Node Pipeline	เริ่มไปป์ไลน์โหนด
+Steering Strength	ความแรงการชี้นำ
+Stream live LLM from Hub	สตรีม LLM สดจาก Hub
+Tight fit in {} — try Q4_K_M	แน่นใน {} — ลอง Q4_K_M
+Try in one click	ลองในคลิกเดียว
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	เดินจากโทเค็นและเอ็มเบ็ดดิงขึ้นหอคอยเลเยอร์สู่พื้นที่ลอจิตและภูมิทัศน์ตัวสุ่มสด พร้อมประตูสู่ห้องน้ำหนัก การฝึก และชุดข้อมูล

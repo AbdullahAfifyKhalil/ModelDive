@@ -88,7 +88,49 @@ pub fn view_guide(title: &str, subtitle: &str) -> String {
             "### {what}\n{desc}\n### {how}\n1. Search or filter **1,041** interactive algorithms by category.\n2. Press **Play** or scrub step by step to watch live swaps, paths, and code highlights.\n3. Switch to **Race** mode to compare empirical $O(n)$ curves head to head."
         ),
         "Bioinformatics" => format!(
-            "### {what}\n{desc}\n### {how}\n1. Search **UniProt / AlphaFold DB** or open a local `.pdb`, `.cif`, `.fasta`, `.bam`, or `.h5ad` file.\n2. Drag the 3-D protein structure colored by **pLDDT** confidence.\n3. Inspect **PAE** domain maps, secondary structure, or run **CellGemma** perturbations."
+            "### {what}\n{desc}\n### {how}\n1. Search **UniProt / AlphaFold DB / RCSB PDB** or pick a quick-start protein (`TP53`, `HBA1`, `INS`).\n2. Orbit the 3-D structure colored by **pLDDT** confidence (`>90` very high, `<50` disordered) or **InterPro** domains.\n3. Inspect **PAE** rigid-domain maps, compare against experimental PDB (`TM-score`, `RMSD`, `lDDT`), or browse genomic tracks."
+        ),
+        "Logit lens" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Enter a prompt and watch every layer's intermediate prediction emerge from early syntax to final answer.\n2. Click any token cell to inspect the full top-k distribution at that exact `(layer, position)`.\n> Great for spotting where factual recall or reasoning clicks into place."
+        ),
+        "Attention" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Scrub the **Layer** slider and click any head thumbnail in the scrollable grid on the left.\n2. Hover cells in the main heatmap to read exact `query → key` attention weights.\n3. Use **Open in…** to inspect that exact `(layer, head)` in Heads, Patching, or 3-D World."
+        ),
+        "Attribution" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Click any token in the prompt strip, or click any candidate in **Top guesses** on the right to switch the target token.\n2. Solid bars show **Attention** contribution; lighter bars show **Feed-Forward (MLP)** logit push per layer."
+        ),
+        "Routing" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Open a Mixture-of-Experts (`MoE`) model to see which experts fire for every token across every layer.\n2. Click a layer or token to inspect load balance, top-k router weights, and specialist clusters."
+        ),
+        "Patching" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Enter a **clean** prompt and a **corrupted** prompt with the **same token count**, plus their expected answers.\n2. Press **Patch** to sweep every `(layer, token)` and locate the exact causal bottleneck restoring the clean answer."
+        ),
+        "Steering" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Give a positive concept (`+`) and contrasting concept (`-`), pick a mid-to-late layer, and set **Strength** (`±2.0..6.0` is usually coherent).\n2. Press **Write both** to compare plain vs. steered generations side by side."
+        ),
+        "Circuits" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Use **Graph** for causal edge flow (`Tokens → Components → Answer`), **Why A, not B** for contrast attribution, and **Tuned lens** to train per-layer calibrated readouts.\n> Higher `KL divergence (nats)` indicates sharper belief updates at that layer."
+        ),
+        "Features" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Train or load a **Sparse Autoencoder (`SAE`)** on any layer (`TopK` or `ReLU + L1`) to decompose polysemantic neurons into interpretable concepts.\n2. Inspect max-activating corpus examples, boost/clamp individual features live, or compare checkpoints with **Linear CKA**."
+        ),
+        "Train" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Choose **Fine-tune** (`LoRA`, `QLoRA`, `DPO`, `SimPO`, `ORPO`) or full **Recipe** training and point to a local `.jsonl` dataset.\n2. Click **Estimate** first to verify VRAM & throughput before pressing **Start**.\n> Watch update-to-weight ratio (`~1e-3` healthy) and dead-neuron share in real time."
+        ),
+        "Edit" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Pick an edit operation (`Prune heads/neurons`, `Remove layers`, `Fact ROME`, `Steering/Direction`, `Freeze`) and click **Add to recipe**.\n2. Click **Preview** to measure before/after output shifts safely in memory.\n3. Click **Apply to a copy** to write a new edited checkpoint without modifying your original weights."
+        ),
+        "Model surgery" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Describe an edit goal in plain language (e.g. prune redundant heads or inject a fact edit) and click **Plan**.\n2. Review each proposed surgery step and its estimated parameter impact before running."
+        ),
+        "Canvas" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Pick a starter **Template** or drag blocks from the left capability palette onto the graph.\n2. Wire typed output ports to input ports and press **Run** to execute the full pipeline with live previews on every node."
+        ),
+        "Agent lab" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Load a bundled sample trace (`Claude Code`, `OpenTelemetry`, `LangSmith`) or ask **✦ Ask AI (`⌘J`)** to watch live calls stream in.\n2. Click any node to inspect prompts, tool outputs, token cost, and prompt-cache hit ratio; click empty canvas to close."
+        ),
+        "Math" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Inspect exact typeset LaTeX equations derived directly from the open model's tensors (**Formulas**, **Step through**, **Whole model**).\n2. Switch to **Physics** anytime without a model to explore interactive PDE & optimisation demos, or export equations as Markdown / LaTeX / Jupyter."
         ),
         "Serve" => format!(
             "### {what}\n{desc}\n### {how}\n1. Toggle the local server on `127.0.0.1` to expose `/v1/chat/completions` and `/mcp`.\n2. Copy your scoped bearer token for OpenAI SDKs, Claude, or custom agents.\n> Binds strictly to localhost for privacy."

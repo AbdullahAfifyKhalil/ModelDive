@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	Bundel Ruang Kerja (.modeldive.json)
 Workspace bundle	Bundel ruang kerja
 settings	pengaturan
 {} recipes	{} resep
+3-D World	Dunia 3-D
+Agent Lab	Lab agen
+Architecture Map	Peta arsitektur
+Concept Search	Pencarian konsep
+Cost & Carbon	Biaya & karbon
+Data Prep	Persiapan data
+Dataset Link	Tautan dataset
+Embedding Space	Ruang embedding
+Franken-Model	Model Franken
+Live Network	Jaringan langsung
+Logit Lens	Lensa logit
+Loss Landscape	Lanskap loss
+Model Card	Kartu model
+Model Surgery	Bedah model
+Model Zoo	Kebun model
+Neuron Biographies	Biografi neuron
+Red-Team Bench	Bench red-team
+Script Console	Konsol skrip
+Text-to-Text	Teks ke teks
+Thought Timeline	Linimasa pikiran
+Tokenization Space	Ruang tokenisasi
+Training Runs	Run pelatihan
+Watch Mode	Mode pantau
+What-If Lab	Lab bagaimana-jika
+Model Sonification	Suara model
+Privacy & Memorisation	Memorisasi & privasi
+Token Inspector	Periksa token
+Explain Screen	Jelaskan layar ini
+Guided Labs	Investigasi terpandu
+Training Code	Cara ia belajar
+Paper Figures	Mode makalah
+Checkpoint Timeline	Mesin waktu
+API & MCP Server	Server API & MCP
+Activation Patching	Patching Aktivasi
+Architecture Designer	Desainer Arsitektur
+Attention Heads	Kepala Atensi
+Clear filter	Hapus filter
+Close model	Tutup model
+Collapse all sections	Ciutkan semua bagian
+Data & Bio	Data & Bio
+Deploy & Export	Terapkan & Ekspor
+Eval Suites	Paket Evaluasi
+Expand all sections	Bentangkan semua bagian
+Failure Analysis	Analisis Kegagalan
+Fine-Tune & Train	Fine-Tune & Latih
+Graph (GNN)	Graf (GNN)
+Interactive Tutorial	Tutorial Interaktif
+Interpret	Interpretasi
+Linear Probes	Probe Linier
+Listen (Speech)	Dengar (Ucapan)
+Live Galaxy	Galaksi Langsung
+Loaded Models	Model Termuat
+Math & Equations	Matematika & Persamaan
+MoE Experts	Pakar MoE
+MoE Routing	Perutean MoE
+Model tools	Alat model
+No matching views	Tidak ada tampilan cocok
+Node Pipeline	Pipa Node
+Quantise & Convert	Kuantisasi & Konversi
+Recurrent State	Keadaan Berulang
+SAE Features	Fitur SAE
+Speak (TTS)	Bicara (TTS)
+Steering Vectors	Vektor Pengarah
+System & Hardware	Sistem & Perangkat Keras
+Trust & Safety	Kepercayaan & Keamanan
+Upstream Releases	Rilis Upstream
+VR / WebXR Headset	Headset VR / WebXR
+Vision (See)	Visi (Lihat)
+Weight Editor	Editor Bobot
+Weight Health	Kesehatan Bobot
+Workspace	Ruang Kerja
+1,041 Algorithms	1.041 Algoritma
+3-D protein structure (P04637)	Struktur protein 3D (P04637)
+AI	AI
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	Atur pasangan konsep, lapisan, dan kekuatan di atas, lalu tekan Tulis keduanya untuk membandingkan hasil berdampingan.
+AlphaFold & PDB Metrics	Metrik AlphaFold & PDB
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	Tanyakan sesuatu pada asisten (⌘J): prompt, permintaan, pemanggilan alat, dan biayanya tampil langsung di sini. Atau muat contoh jejak di bawah:
+Bio	Bio
+Drag capabilities from the left palette or load a ready-made template:	Seret komponen dari palet kiri atau muat templat siap pakai:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	Letakkan model atau bundel .modeldive.json, atau tekan ⌘V untuk menempel URL Hugging Face
+Fits comfortably in {}	Muat lega di {}
+Fits in {} (~{} tok/s)	Muat di {} (~{} tok/dtk)
+Found on this computer	Ditemukan di komputer ini
+Hardware fit	Kesesuaian perangkat keras
+Interp	Interp
+Larger than {} — streams from disk	Lebih besar dari {} — streaming dari disk
+Live Agent Trace Graph	Grafik Jejak Agen Langsung
+Offline interactive CS & AI lab	Lab CS & AI interaktif luring
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	Tekan Patch di atas untuk memindai setiap posisi (lapisan, token) dan menemukan di mana jawaban bersih dipulihkan secara kausal.
+Quick load:	Muat cepat:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	Siap membandingkan keluaran biasa vs. terarah
+Ready to run activation patching	Siap menjalankan patching aktivasi
+Start a Node Pipeline	Mulai Pipeline Node
+Steering Strength	Kekuatan Pengarahan
+Stream live LLM from Hub	Stream LLM langsung dari Hub
+Tight fit in {} — try Q4_K_M	Ketat di {} — coba Q4_K_M
+Try in one click	Coba dalam satu klik
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	Jelajahi dari token dan embedding naik menara lapisan ke ruang logit dan lanskap sampler langsung, dengan pintu ke ruang bobot, pelatihan, dan dataset.

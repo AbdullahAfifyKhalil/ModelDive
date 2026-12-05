@@ -83,18 +83,55 @@ impl Studio {
         enum Act {
             OpenFile,
             Hub,
+            HubRepo(&'static str),
             Kaggle,
             Tour,
             Port,
+            BioAlphaFold(&'static str),
             Go(&'static str),
             OpenRecent(String),
         }
+        // Start a quiet one-time background scan of local Ollama / LM Studio / Hugging Face models
+        // on interactive desktop sessions (never during snapshots, probes, or tests).
+        if !self.welcome_zoo_started
+            && !self.in_snapshot
+            && !cfg!(test)
+            && std::env::var("MODELDIVE_FIRST_RUN").as_deref() != Ok("0")
+            && std::env::var_os("MODELDIVE_STARTUP_PROBE").is_none()
+        {
+            self.welcome_zoo_started = true;
+            self.welcome_zoo_stream = Some(crate::jobs::Stream::spawn(move |send, _p| {
+                modeldive_analysis::zoo::scan(&[], &mut |e| send(e));
+            }));
+        }
+        if let Some(s) = self.welcome_zoo_stream.as_mut() {
+            let open_s = s.pump();
+            self.welcome_zoo.append(&mut s.items);
+            if !open_s {
+                self.welcome_zoo_stream = None;
+            }
+        }
         let t = ui.theme.clone();
         let recent = clean_recent(&self.ctx.recent);
+        let local_models: Vec<(String, String, String, String)> = self
+            .welcome_zoo
+            .iter()
+            .filter(|e| matches!(e.place.as_str(), "ollama" | "lmstudio" | "huggingface"))
+            .take(4)
+            .map(|e| {
+                let src = match e.place.as_str() {
+                    "ollama" => "Ollama",
+                    "lmstudio" => "LM Studio",
+                    _ => "HF Cache",
+                }
+                .to_string();
+                (e.path.display().to_string(), e.name.clone(), src, crate::util::bytes(e.bytes as f64))
+            })
+            .collect();
         let mut act: Option<Act> = None;
         ui.scroll(modeldive_ui::id("welcome-scroll"), r, |ui, a| {
             let pad = if a.w < 460.0 { 20.0 } else { 28.0 };
-            let card_w = 640.0f32.min((a.w - 16.0).max(260.0)).min(a.w);
+            let card_w = 680.0f32.min((a.w - 16.0).max(260.0)).min(a.w);
             let inner_w = (card_w - pad * 2.0).max(160.0);
             let intro = lang::tr("Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. ModelDive reads it in place, without loading it all into memory, and runs it with its own engine.");
             let intro_h = ui.paragraph_height(inner_w, &intro, 13.5, Font::Regular);
@@ -108,17 +145,23 @@ impl Studio {
             let quick_items: [(String, Option<&'static str>); 5] = [
                 (tour_lbl, None),
                 (port_lbl, Some("__port__")),
-                (lang::tr("Model zoo"), Some("Model zoo")),
+                (lang::tr("Model Zoo"), Some("Model zoo")),
                 (lang::tr("Explore file formats"), Some("Architecture map")),
                 (lang::tr("What's new upstream"), Some("Upstream")),
             ];
             let quick_w: Vec<f32> = quick_items.iter().map(|(l, _)| ui.button_width(l)).collect();
             let (quick_pos, quick_h) = layout_buttons(&quick_w, inner_w, 8.0, 30.0, 36.0);
-            let shown_recent = recent.len().min(6);
+            let demo_cols = if inner_w >= 460.0 { 3 } else { 1 };
+            let demo_card_h = 54.0;
+            let demo_grid_h = if demo_cols == 3 { demo_card_h } else { demo_card_h * 3.0 + 16.0 };
+            let demos_h = 16.0 + 22.0 + demo_grid_h;
+            let shown_local = local_models.len();
+            let local_h = if shown_local == 0 { 0.0 } else { 16.0 + 24.0 + shown_local as f32 * 32.0 };
+            let shown_recent = recent.len().min(5);
             let recent_h = if shown_recent == 0 { 0.0 } else { 16.0 + 24.0 + shown_recent as f32 * 32.0 };
-            let content_h = 38.0 + intro_h + 14.0 + primary_h + 8.0 + 20.0 + 16.0 + 14.0 + quick_h + recent_h;
+            let content_h = 38.0 + intro_h + 14.0 + primary_h + 8.0 + 20.0 + 16.0 + 14.0 + quick_h + demos_h + local_h + recent_h;
             let card_h = content_h + pad * 2.0;
-            let card_y = a.y + ((r.h - card_h) * 0.34).clamp(8.0, 84.0);
+            let card_y = a.y + ((r.h - card_h) * 0.28).clamp(8.0, 64.0);
             let card = Rect::new(a.x + (a.w - card_w).max(0.0) / 2.0, card_y, card_w, card_h);
             ui.card(card);
             let inner = card.inset(pad);
@@ -130,7 +173,7 @@ impl Studio {
                 ui.at(inner, title_w + 8.0, 16.0, inner.y + 7.0, 16.0),
                 &title,
                 || {
-                    "### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Open from Hugging Face…**: Stream weights on demand by byte range without downloading gigabytes first.\n- **Take the app tour**: Interactive 8-chapter walkthrough with live motion graphics.\n> Drag & drop any model file or folder onto this window at any time.".into()
+                    "### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Open from Hugging Face…**: Stream weights on demand by byte range without downloading gigabytes first — or press `⌘V` anywhere with a copied HF URL.\n- **Try in one click**: Jump straight into a live LLM stream, 3-D DeepMind AlphaFold p53, or 1,041 offline algorithms.\n> Drag & drop any model file, folder, or `.modeldive.json` workspace bundle onto this window at any time.".into()
                 },
             );
             let h = ui.paragraph(Rect::new(inner.x, inner.y + 38.0, inner.w, intro_h + 12.0), &intro, 13.5, Font::Regular, t.ink2);
@@ -146,7 +189,7 @@ impl Studio {
                 act = Some(Act::Kaggle);
             }
             let sub_y = by + primary_h + 8.0;
-            ui.label(ui.at(inner, 0.0, inner.w, sub_y, 20.0), &lang::tr("or drop a model on this window"), 12.5, Font::Regular, t.muted);
+            ui.label(ui.at(inner, 0.0, inner.w, sub_y, 20.0), &lang::tr("Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL"), 12.0, Font::Regular, t.muted);
             let div_y = sub_y + 28.0;
             ui.canvas.fill_rect(Rect::new(inner.x, div_y, inner.w, 1.0), t.border);
             let quick_y = div_y + 14.0;
@@ -161,7 +204,80 @@ impl Studio {
                 }
             }
             let mut y = quick_y + quick_h + 16.0;
+
+            // One-click starter demos so first-time users can explore live AI & 3-D bio immediately.
+            ui.label(Rect::new(inner.x, y, inner.w, 18.0), &lang::tr("Try in one click").to_uppercase(), 10.5, Font::Bold, t.muted);
+            y += 22.0;
+            let demos: [(&str, &str, u8); 3] = [
+                (lang::mark("Qwen2.5-0.5B"), lang::mark("Stream live LLM from Hub"), 0),
+                (lang::mark("AlphaFold p53"), lang::mark("3-D protein structure (P04637)"), 1),
+                (lang::mark("1,041 Algorithms"), lang::mark("Offline interactive CS & AI lab"), 2),
+            ];
+            let dgap = 8.0;
+            let dw = if demo_cols == 3 { (inner.w - dgap * 2.0) / 3.0 } else { inner.w };
+            for (idx, (dtitle, dsub, tag)) in demos.iter().enumerate() {
+                let dr = if demo_cols == 3 {
+                    ui.at(inner, idx as f32 * (dw + dgap), dw, y, demo_card_h)
+                } else {
+                    Rect::new(inner.x, y + idx as f32 * (demo_card_h + 8.0), dw, demo_card_h)
+                };
+                let dhov = ui.hover(dr);
+                ui.canvas.fill_round_rect(dr, 8.0, if dhov { t.wash } else { t.page });
+                ui.canvas.stroke_round_rect(dr, 8.0, 1.0, if dhov { t.series.with_alpha(0.55) } else { t.border });
+                if dhov {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                }
+                let dt_tr = lang::tr(dtitle);
+                let ds_tr = lang::tr(dsub);
+                let l1 = Rect::new(dr.x + 11.0, dr.y + 9.0, (dr.w - 22.0).max(20.0), 17.0);
+                let l2 = Rect::new(dr.x + 11.0, dr.y + 28.0, (dr.w - 22.0).max(20.0), 16.0);
+                ui.canvas.push_clip(l1);
+                ui.label(l1, &dt_tr, 12.5, Font::Medium, if dhov { t.series_strong } else { t.ink });
+                ui.canvas.pop_clip();
+                ui.canvas.push_clip(l2);
+                ui.label(l2, &ds_tr, 11.0, Font::Regular, t.muted);
+                ui.canvas.pop_clip();
+                if ui.clicked(dr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, dr, &dt_tr, false) {
+                    act = match tag {
+                        0 => Some(Act::HubRepo("Qwen/Qwen2.5-0.5B-Instruct")),
+                        1 => Some(Act::BioAlphaFold("P04637")),
+                        _ => Some(Act::Go("Algorithms")),
+                    };
+                }
+            }
+            y += demo_grid_h;
+
+            // Auto-discovered Ollama / LM Studio / Hugging Face models already on this computer.
+            if shown_local > 0 {
+                y += 16.0;
+                ui.label(Rect::new(inner.x, y, inner.w, 18.0), &lang::tr("Found on this computer").to_uppercase(), 10.5, Font::Bold, t.muted);
+                y += 24.0;
+                for (raw, name, src, size_s) in &local_models {
+                    let row = Rect::new(inner.x - 8.0, y, inner.w + 16.0, 30.0);
+                    if ui.hover(row) {
+                        ui.canvas.fill_round_rect(row, 6.0, t.wash);
+                        ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    }
+                    let sw = ui.text_width(size_s, 11.5, Font::Regular) + 6.0;
+                    let bw = ui.text_width(src, 10.5, Font::Medium) + 14.0;
+                    let name_w = (inner.w - sw - bw - 18.0).max(80.0);
+                    let nr = ui.at(inner, 0.0, name_w, y, 30.0);
+                    ui.canvas.push_clip(nr);
+                    ui.label(nr, name, 13.0, Font::Medium, t.ink);
+                    ui.canvas.pop_clip();
+                    let br = ui.at(inner, inner.w - sw - bw - 8.0, bw, y + 6.0, 18.0);
+                    ui.badge(br.x, br.y, src, t.series_strong);
+                    ui.label_right(ui.at(inner, inner.w - sw, sw, y, 30.0), size_s, 11.5, Font::Regular, t.muted);
+                    ui.tooltip(row, raw.clone());
+                    if ui.clicked(row) {
+                        act = Some(Act::OpenRecent(raw.clone()));
+                    }
+                    y += 32.0;
+                }
+            }
+
             if shown_recent > 0 {
+                y += 16.0;
                 ui.label(Rect::new(inner.x, y, inner.w, 18.0), &lang::tr("Recent").to_uppercase(), 10.5, Font::Bold, t.muted);
                 y += 24.0;
                 let name_col = (inner.w * 0.34).clamp(110.0, 200.0);
@@ -187,9 +303,17 @@ impl Studio {
         match act {
             Some(Act::OpenFile) => modeldive_ui::request_open(true),
             Some(Act::Hub) => self.open_hub(""),
+            Some(Act::HubRepo(repo)) => self.open_hub(repo),
             Some(Act::Kaggle) => self.open_kaggle_browser(""),
             Some(Act::Tour) => self.open_tour(0),
             Some(Act::Port) => self.port.show(super::port::Tab::Import),
+            Some(Act::BioAlphaFold(acc)) => {
+                self.go(Target {
+                    view: "Bioinformatics".into(),
+                    action: Some(("alphafold".into(), modeldive_core::obj! { "uniprot" => acc })),
+                    ..Default::default()
+                });
+            }
             Some(Act::Go(target)) => self.go(Target { view: target.into(), ..Default::default() }),
             Some(Act::OpenRecent(raw)) => self.ctx.opening = Some(open(PathBuf::from(raw))),
             None => {}

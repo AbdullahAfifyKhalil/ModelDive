@@ -1281,7 +1281,8 @@ impl Convert {
     fn draw_quantise(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         let (left, right) = (Rect::new(r.x, r.y, r.w * 0.42, r.h), Rect::new(r.x + r.w * 0.42 + 16.0, r.y, r.w * 0.58 - 16.0, r.h));
-        let inner = ui.panel(left, &tr("Recipe"));
+        let inner_box = ui.panel(left, &tr("Recipe"));
+        ui.scroll(modeldive_ui::id("convert-recipe-scroll"), inner_box, |ui, inner| {
         let mut y = inner.y;
         let (mut input, mut output) = (self.input.clone(), self.output.clone());
         y = self.path_row_browse(
@@ -1345,24 +1346,54 @@ impl Convert {
                 "### Quantisation Preset\nChoose precision vs. size:\n- `Q4_K_M`: Best everyday balance (~4.8 bpw, great quality).\n- `Q8_0`: Near-lossless 8-bit.\n- `IQ2_*` / `IQ1_*`: Ultra-small — pair with an **Importance matrix**.".into()
             });
             y += 22.0;
+            let br_lbl = tr("Browse…");
+            let cmp_lbl = tr("Compute");
+            let br_w = ui.button_width(&br_lbl).clamp(64.0, 92.0);
+            let cmp_w = ui.button_width(&cmp_lbl).clamp(76.0, 108.0);
+            let side_by_side = inner.w >= 164.0 + br_w + cmp_w + 92.0;
             let opts: Vec<String> = PRESETS.iter().map(|p| p.to_string()).collect();
-            if let Some(k) = act::dropdown(ui, "preset", 0xC0_03, Rect::new(inner.x, y, 160.0, 30.0), &opts, self.preset) {
+            let preset_w = if side_by_side { 150.0 } else { inner.w.min(220.0) };
+            if let Some(k) = act::dropdown(ui, "preset", 0xC0_03, Rect::new(inner.x, y, preset_w, 30.0), &opts, self.preset) {
                 self.preset = k;
                 self.reset_output();
             }
-            let mut im = self.imatrix.clone();
+            let (im_x, im_w, im_y) = if side_by_side {
+                (inner.x + 164.0, inner.w - 164.0, y)
+            } else {
+                y += 40.0;
+                (inner.x, inner.w, y + 22.0)
+            };
             let im_lbl = tr("Importance matrix (optional)");
-            let ilw = ui.text_width(&im_lbl, 12.0, Font::Regular).min((inner.w - 200.0).max(80.0));
-            ui.label(Rect::new(inner.x + 176.0, y - 22.0, ilw + 4.0, 20.0), &im_lbl, 12.0, Font::Regular, t.muted);
-            crate::components::help::info_at(ui, inner.x + 176.0 + ilw + 6.0, y - 20.0, &im_lbl, || {
-                "### Importance Matrix (`imatrix`)\nMeasures which weights matter most on calibration text so 2-bit and 3-bit quants stay sharp.\n1. Leave blank for `Q4_K_M` / `Q8_0`.\n2. Click **Compute** to generate one automatically before low-bit quantisation.".into()
+            let ilw = ui.text_width(&im_lbl, 12.0, Font::Regular).min((im_w - 26.0).max(80.0));
+            ui.label(Rect::new(im_x, im_y - 22.0, ilw + 4.0, 20.0), &im_lbl, 12.0, Font::Regular, t.muted);
+            crate::components::help::info_at(ui, im_x + ilw + 6.0, im_y - 20.0, &im_lbl, || {
+                "### Importance Matrix (`imatrix`)\nMeasures which weights matter most on calibration text so 2-bit and 3-bit quants stay sharp.\n1. Leave blank for `Q4_K_M` / `Q8_0`.\n2. Click **Browse…** to load an `.imatrix` file or **Compute** to generate one automatically.".into()
             });
-            act::text_field(ui, "imatrix_file", 0xC0_04, Rect::new(inner.x + 176.0, y, inner.w - 176.0 - 96.0, 30.0), &mut im, &tr("none"));
-            self.imatrix = im;
-            if act::button_enabled(ui, "imatrix", Rect::new(inner.right() - 88.0, y, 88.0, 30.0), &tr("Compute"), ButtonKind::Normal, !self.running()) {
-                self.act(ctx, "imatrix", &Json::object());
+            let mut im = self.imatrix.clone();
+            let one_row_fw = im_w - br_w - cmp_w - 12.0;
+            if one_row_fw >= 72.0 {
+                act::text_field(ui, "imatrix_file", 0xC0_04, Rect::new(im_x, im_y, one_row_fw, 30.0), &mut im, &tr("none"));
+                if ui.button(Rect::new(im_x + one_row_fw + 6.0, im_y, br_w, 30.0), &br_lbl, ButtonKind::Normal) {
+                    self.pick_target = Some(3);
+                    modeldive_ui::request_open(false);
+                }
+                if act::button_enabled(ui, "imatrix", Rect::new(im_x + im_w - cmp_w, im_y, cmp_w, 30.0), &cmp_lbl, ButtonKind::Normal, !self.running()) {
+                    self.act(ctx, "imatrix", &Json::object());
+                }
+                y = im_y + 42.0;
+            } else {
+                act::text_field(ui, "imatrix_file", 0xC0_04, Rect::new(im_x, im_y, im_w, 30.0), &mut im, &tr("none"));
+                let by = im_y + 36.0;
+                if ui.button(Rect::new(im_x, by, br_w, 30.0), &br_lbl, ButtonKind::Normal) {
+                    self.pick_target = Some(3);
+                    modeldive_ui::request_open(false);
+                }
+                if act::button_enabled(ui, "imatrix", Rect::new(im_x + br_w + 8.0, by, cmp_w, 30.0), &cmp_lbl, ButtonKind::Normal, !self.running()) {
+                    self.act(ctx, "imatrix", &Json::object());
+                }
+                y = by + 42.0;
             }
-            y += 42.0;
+            self.imatrix = im;
             ui.label(Rect::new(inner.x, y, inner.w, 20.0), &tr("Per-tensor rules (applied after llama.cpp's)"), 12.0, Font::Medium, t.ink2);
             y += 24.0;
             let mut remove = None;
@@ -1421,6 +1452,8 @@ impl Convert {
         if act::button_enabled(ui, "quantize", Rect::new(inner.x, y, 150.0, 36.0), &tr("Quantise"), ButtonKind::Primary, !self.running() && !self.input.trim().is_empty()) {
             self.act(ctx, "quantize", &Json::object());
         }
+        (y + 44.0 - inner.y).max(0.0)
+        });
         // The plan: every tensor's type and why.
         let inner = ui.panel(right, &tr("What each tensor becomes"));
         let rows: Vec<Json> = match self.plan.as_mut().and_then(|j| j.ok()) {

@@ -952,7 +952,7 @@ impl View for Bio {
     }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         self.choosing = false;
-        if self.tab == 7 && std::path::Path::new(path).is_dir() {
+        if self.tab == 5 && std::path::Path::new(path).is_dir() {
             self.esm_path = path.to_string();
         } else {
             self.open(path);
@@ -995,10 +995,12 @@ impl View for Bio {
             self.tab = k;
         }
         let body = body.inset(4.0);
-        if let Some(e) = &self.error {
+        let body = if let Some(e) = &self.error {
             ui.label(Rect::new(body.x, body.y, body.w, 20.0), &format!("⚠ {e}"), 12.5, Font::Regular, t.critical);
-        }
-        let body = Rect::new(body.x, body.y + 24.0, body.w, body.h - 24.0);
+            Rect::new(body.x, body.y + 24.0, body.w, (body.h - 24.0).max(40.0))
+        } else {
+            body
+        };
         match self.tab {
             0 => {
                 let ol = tr("Open a file…");
@@ -1178,9 +1180,9 @@ impl View for Bio {
                 }
             }
             2 => {
-                // Top native DeepMind AlphaFold DB / UniProtKB / RCSB PDB toolbar.
-                let (db_bar, rest_body) = body.take_top(if self.uniprot_hits.is_empty() { 36.0 } else { 66.0 });
-                let q_w = (db_bar.w * 0.28).clamp(160.0, 260.0);
+                // Top native DeepMind AlphaFold DB / UniProtKB / RCSB PDB toolbar + quick-pick presets.
+                let (db_bar, rest_body) = body.take_top(66.0);
+                let q_w = (db_bar.w * 0.26).clamp(150.0, 250.0);
                 let entered = ui.text_field(id("bio-db-query"), ui.at(db_bar, 0.0, q_w, db_bar.y, 28.0), &mut self.db_query, &tr("UniProt ID, gene or PDB ID"));
                 let mut bx = q_w + 8.0;
                 let af_l = tr("AlphaFold DB");
@@ -1210,11 +1212,17 @@ impl View for Bio {
                     let q = self.db_query.clone();
                     self.start_pdb(&q, true);
                 }
-                bx += cmp_w + 10.0;
+                bx += cmp_w + 6.0;
+                if bx + 20.0 <= db_bar.w {
+                    crate::components::help::info_at(ui, db_bar.x + bx, db_bar.y + 6.0, &tr("AlphaFold & PDB Metrics"), || {
+                        "### Structure Confidence & Benchmarking\n- **pLDDT (0–100)**: Per-residue local confidence — **>90** Very High (blue), **70–90** Confident (cyan), **50–70** Low (yellow), **<50** Disordered (orange).\n- **PAE (Å)**: Predicted Aligned Error between residue pairs — dark diagonal blocks reveal rigid structural domains.\n- **Compare PDB**: Superposes an experimental RCSB crystal structure to compute `TM-score`, `GDT-TS`, `RMSD`, and `lDDT`.".into()
+                    });
+                    bx += 24.0;
+                }
                 if self.af_job.is_some() || self.uniprot_job.is_some() || self.pdb_job.is_some() {
                     ui.label(ui.at(db_bar, bx, (db_bar.w - bx).max(0.0), db_bar.y + 5.0, 18.0), &tr("Loading…"), 12.0, Font::Regular, t.series);
                 }
-                // Clickable UniProt hits row: clicking any hit fetches its AlphaFold structure immediately.
+                // Clickable UniProt hits row, or famous benchmark protein quick-picks when idle.
                 if !self.uniprot_hits.is_empty() {
                     let mut hx = 0.0f32;
                     let mut picked_acc: Option<String> = None;
@@ -1232,6 +1240,32 @@ impl View for Bio {
                     if let Some(acc) = picked_acc {
                         self.db_query = acc.clone();
                         self.start_alphafold(&acc);
+                    }
+                } else {
+                    const PRESETS: [(&str, &str); 5] = [
+                        ("P04637", "P04637 · TP53"),
+                        ("P69905", "P69905 · HBA1"),
+                        ("P01308", "P01308 · Insulin"),
+                        ("P0DTC2", "P0DTC2 · Spike"),
+                        ("P62988", "P62988 · Ubiquitin"),
+                    ];
+                    let ql = tr("Quick load:");
+                    let mut hx = ui.text_width(&ql, 11.5, Font::Medium) + 8.0;
+                    ui.label(ui.at(db_bar, 0.0, hx, db_bar.y + 36.0, 22.0), &ql, 11.5, Font::Medium, t.muted);
+                    let mut picked: Option<&str> = None;
+                    for (acc, label) in PRESETS {
+                        let w = ui.button_width(label);
+                        if hx + w > db_bar.w {
+                            break;
+                        }
+                        if ui.button(ui.at(db_bar, hx, w, db_bar.y + 34.0, 24.0), label, ButtonKind::Ghost) {
+                            picked = Some(acc);
+                        }
+                        hx += w + 6.0;
+                    }
+                    if let Some(acc) = picked {
+                        self.db_query = acc.to_string();
+                        self.start_alphafold(acc);
                     }
                 }
                 let s = self.structure_or_demo();

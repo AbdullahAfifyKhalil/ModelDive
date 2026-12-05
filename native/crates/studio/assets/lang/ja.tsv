@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	ワークスペースバンドル（.modeldiv
 Workspace bundle	ワークスペースバンドル
 settings	設定
 {} recipes	{} 件のレシピ
+3-D World	3-D ワールド
+Agent Lab	エージェントラボ
+Architecture Map	アーキテクチャマップ
+Concept Search	概念検索
+Cost & Carbon	コストと炭素
+Data Prep	データ準備
+Dataset Link	データセットリンク
+Embedding Space	埋め込み空間
+Franken-Model	フランケンモデル
+Live Network	ネットワークをライブで
+Logit Lens	ロジットレンズ
+Loss Landscape	損失ランドスケープ
+Model Card	モデルカード
+Model Surgery	モデル手術
+Model Zoo	モデル動物園
+Neuron Biographies	ニューロンの伝記
+Red-Team Bench	レッドチーム ベンチ
+Script Console	スクリプトコンソール
+Text-to-Text	テキストからテキスト
+Thought Timeline	思考のタイムライン
+Tokenization Space	トークン化空間
+Training Runs	学習の実行
+Watch Mode	監視モード
+What-If Lab	もしもラボ
+Model Sonification	モデルの音
+Privacy & Memorisation	記憶とプライバシー
+Token Inspector	トークンを調べる
+Explain Screen	この画面を説明
+Guided Labs	ガイド付き調査
+Training Code	学習の仕組み
+Paper Figures	論文モード
+Checkpoint Timeline	タイムマシン
+API & MCP Server	API・MCP サーバー
+Activation Patching	活性化パッチング
+Architecture Designer	アーキテクチャ設計
+Attention Heads	アテンションヘッド
+Clear filter	フィルタをクリア
+Close model	モデルを閉じる
+Collapse all sections	全セクションを折りたたむ
+Data & Bio	データ・バイオ
+Deploy & Export	デプロイ・エクスポート
+Eval Suites	評価スイート
+Expand all sections	全セクションを展開
+Failure Analysis	失敗分析
+Fine-Tune & Train	ファインチューニング・学習
+Graph (GNN)	グラフ (GNN)
+Interactive Tutorial	対話チュートリアル
+Interpret	解釈・分析
+Linear Probes	線形プローブ
+Listen (Speech)	音声認識 (聴く)
+Live Galaxy	ライブ銀河
+Loaded Models	読込済みモデル
+Math & Equations	数式と数学
+MoE Experts	MoE エキスパート
+MoE Routing	MoE ルーティング
+Model tools	モデルツール
+No matching views	一致するビューがありません
+Node Pipeline	ノードパイプライン
+Quantise & Convert	量子化・変換
+Recurrent State	再帰状態
+SAE Features	SAE 特徴量
+Speak (TTS)	音声合成 (話す)
+Steering Vectors	ステアリングベクトル
+System & Hardware	システム・ハードウェア
+Trust & Safety	信頼と安全性
+Upstream Releases	上流リリース
+VR / WebXR Headset	VR / WebXR ヘッドセット
+Vision (See)	ビジョン (見る)
+Weight Editor	重みエディタ
+Weight Health	重みの健全性
+Workspace	ワークスペース
+1,041 Algorithms	1,041 アルゴリズム
+3-D protein structure (P04637)	3Dタンパク質構造 (P04637)
+AI	AI
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	上で概念ペア・層・強度を調整し、「両方生成」を押すと出力を並べて比較できます。
+AlphaFold & PDB Metrics	AlphaFold・PDB 指標
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	アシスタントに質問する (⌘J) と、プロンプト・リクエスト・ツール呼び出し・コストがライブ表示されます。下のサンプルを読み込むこともできます:
+Bio	バイオ
+Drag capabilities from the left palette or load a ready-made template:	左パレットからノードをドラッグするか、用意されたテンプレートを読み込みます:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	モデルや .modeldive.json バンドルをドロップ、または ⌘V で Hugging Face URL を貼り付け
+Fits comfortably in {}	{} に余裕で収まります
+Fits in {} (~{} tok/s)	{} に収まります (約 {} tok/s)
+Found on this computer	このコンピューターで見つかったモデル
+Hardware fit	ハードウェア適合
+Interp	解釈
+Larger than {} — streams from disk	{} 超過 — ディスクからストリーミング
+Live Agent Trace Graph	ライブ・エージェントトレースグラフ
+Offline interactive CS & AI lab	オフライン対話型 CS・AI ラボ
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	上の「パッチ」を押すと全 (層, トークン) 位置を走査し、正解が因果的に復元される箇所を特定します。
+Quick load:	クイック読込:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	通常出力とステアリング出力の比較準備完了
+Ready to run activation patching	アクティベーション・パッチングの実行準備完了
+Start a Node Pipeline	ノードパイプラインを開始
+Steering Strength	ステアリング強度
+Stream live LLM from Hub	Hub から LLM をライブストリーミング
+Tight fit in {} — try Q4_K_M	{} でギリギリ — Q4_K_M を推奨
+Try in one click	ワンクリックで試す
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	トークンと埋め込みから層タワーを登り、ロジット空間とライブサンプラー地形へ。重み・学習・データセットの部屋への扉も備えています。

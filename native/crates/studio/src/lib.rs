@@ -739,10 +739,16 @@ pub struct Studio {
     pub kaggle: shell::kaggle::KaggleBrowser,
     /// Interactive App Tour with real-time motion graphics.
     pub tour: shell::tour::Tour,
+    /// Queued first-run tour that opens automatically as soon as the launch intro finishes.
+    pending_first_run_tour: bool,
     /// Branded animated launch intro (SVG-drawn ModelDive logo + "an [Afify] application" footer).
     pub intro: shell::intro::Intro,
     /// Unified Import & Export hub (portable `.modeldive.json` bundles, models, reports, notes).
     pub port: shell::port::Port,
+    /// Non-blocking background scan of local Ollama / LM Studio / Hugging Face models for Welcome.
+    pub(crate) welcome_zoo_stream: Option<jobs::Stream<modeldive_analysis::zoo::Entry>>,
+    pub(crate) welcome_zoo: Vec<modeldive_analysis::zoo::Entry>,
+    pub(crate) welcome_zoo_started: bool,
     /// When no model is open, true while showing the Welcome/Home screen instead of a view.
     pub(crate) showing_welcome: bool,
     /// Each view's own recorder strip (Live everywhere): playhead and open/closed (None = open
@@ -782,7 +788,7 @@ impl Studio {
                 ctx.opening = Some(open(p));
             }
         }
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history: workspace::History::default(), sidebar_state: Default::default(), palette: Default::default(), jobs_open: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), intro: Default::default(), port: Default::default(), showing_welcome, rec_inline: Default::default(), xr: None };
+        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history: workspace::History::default(), sidebar_state: Default::default(), palette: Default::default(), jobs_open: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), pending_first_run_tour: false, intro: Default::default(), port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, rec_inline: Default::default(), xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();
@@ -816,39 +822,36 @@ impl Studio {
         if std::env::var("MODELDIVE_TOUR").as_deref() == Ok("1") {
             let step = std::env::var("MODELDIVE_TOUR_STEP").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
             studio.tour.show(step);
-        } else if !studio.ctx.settings.tour_seen
-            && studio.showing_welcome
-            && studio.ctx.recent.is_empty()
-            && !studio.ctx.settings.assistant_welcomed
-            && !studio.hub.open
-            && !studio.kaggle.open
-            && !studio.port.open
-            && std::env::var("MODELDIVE_FIRST_RUN").as_deref() != Ok("0")
-            && std::env::var_os("MODELDIVE_STARTUP_PROBE").is_none()
-        {
-            // Show the interactive app tour once on a fresh install; mark seen so quitting mid-tour never nags.
-            studio.tour.show(0);
-            studio.ctx.settings.tour_seen = true;
         }
         studio
     }
 
-    /// Play the branded launch intro on interactive desktop startup unless suppressed by an env flag
-    /// or automated probe.
-    pub fn play_launch_intro(&mut self) {
-        if self.intro.active || self.port.open || self.hub.open || self.kaggle.open {
-            return;
-        }
-        if std::env::var("MODELDIVE_INTRO").as_deref() == Ok("0")
-            || std::env::var("MODELDIVE_TOUR").as_deref() == Ok("1")
-            || std::env::var_os("MODELDIVE_STARTUP_PROBE").is_some()
+    /// Configure interactive desktop launch choreography: plays the branded SVG launch intro and,
+    /// on the user's first run (`!settings.tour_seen`), automatically starts the Interactive App
+    /// Tour right as the intro finishes dissolving. Never runs for CLI commands, snapshots, or tests.
+    pub fn prepare_desktop_launch(&mut self) {
+        let suppressed = std::env::var_os("MODELDIVE_STARTUP_PROBE").is_some()
             || std::env::var_os("MODELDIVE_RECTS_OUT").is_some()
             || std::env::var_os("MODELDIVE_VIEW").is_some()
-            || std::env::var_os("MODELDIVE_CONFIRM_DEMO").is_some()
-        {
-            return;
+            || std::env::var_os("MODELDIVE_CONFIRM_DEMO").is_some();
+        let modal_blocking = self.port.open || self.hub.open || self.kaggle.open;
+        if !suppressed && !modal_blocking {
+            let explicit_tour = std::env::var("MODELDIVE_TOUR").as_deref() == Ok("1");
+            if !self.intro.active && !explicit_tour && std::env::var("MODELDIVE_INTRO").as_deref() != Ok("0") {
+                self.intro.play();
+            }
+            let tour_disabled = std::env::var("MODELDIVE_FIRST_RUN").as_deref() == Ok("0")
+                || std::env::var("MODELDIVE_TOUR").as_deref() == Ok("0");
+            if !self.ctx.settings.tour_seen && !self.tour.open && !tour_disabled {
+                if self.intro.active {
+                    // Start Chapter 1 cleanly at t=0 the instant the intro finishes fading out.
+                    self.pending_first_run_tour = true;
+                } else {
+                    self.open_tour(0);
+                    self.ctx.settings.tour_seen = true;
+                }
+            }
         }
-        self.intro.play();
     }
 
     /// Draw in this theme whatever the setting says (None: follow the setting again).
@@ -862,6 +865,8 @@ impl Studio {
             self.showing_welcome = false;
             self.hub.open = false;
             self.kaggle.open = false;
+            let sec = self.views[i].section();
+            self.sidebar_state.unfold(sec);
         }
     }
 
@@ -942,6 +947,8 @@ impl Studio {
         self.showing_welcome = false;
         self.hub.open = false;
         self.kaggle.open = false;
+        let sec = self.views[i].section();
+        self.sidebar_state.unfold(sec);
         let ctx = &mut self.ctx;
         self.views[i].apply(ctx, &target);
         if let Some((action, args)) = &target.action {
@@ -1348,7 +1355,9 @@ impl modeldive_ui::App for Studio {
             self.toggle_assistant();
         }
         self.shortcuts(ui);
-        self.first_run();
+        if !self.intro.active && !self.tour.open && !self.pending_first_run_tour {
+            self.first_run();
+        }
         let pref_w = assistant::width(&self.ctx.settings);
         let avail_w = main.w - 420.0;
         let show_assistant = self.ctx.settings.assistant_open;
@@ -1614,7 +1623,13 @@ impl modeldive_ui::App for Studio {
         components::client_tokens::sheet_with_escape(ui, &self.ctx, all, esc_target == EscTarget::Confirm);
         components::terms::draw_card(ui, ui.input.time as f32);
         components::help::draw_card(ui);
-        self.intro.draw(ui, all, esc_target == EscTarget::Intro);
+        let intro_running = self.intro.draw(ui, all, esc_target == EscTarget::Intro);
+        if !intro_running && self.pending_first_run_tour {
+            self.pending_first_run_tour = false;
+            self.open_tour(0);
+            self.ctx.settings.tour_seen = true;
+            ui.state.animating = true;
+        }
         // Calls from the API, MCP and the assistant, then the server's on/off switch.
         self.api_tick();
         self.server_tick();

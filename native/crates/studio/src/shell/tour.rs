@@ -1595,4 +1595,51 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn first_run_tour_starts_after_intro_and_not_in_headless_new() {
+        let mut studio = Studio::new(None);
+        studio.in_snapshot = true;
+        studio.ctx.settings.tour_seen = false;
+        studio.ctx.settings.assistant_welcomed = true; // Must still show tour to first-time tour users.
+        assert!(!studio.tour.open, "Studio::new must never auto-open tour or mutate tour_seen");
+
+        // Ensure first-run isn't blocked by other tests setting MODELDIVE_FIRST_RUN=0.
+        let prev = std::env::var("MODELDIVE_FIRST_RUN").ok();
+        std::env::remove_var("MODELDIVE_FIRST_RUN");
+        studio.prepare_desktop_launch();
+        if let Some(v) = prev {
+            std::env::set_var("MODELDIVE_FIRST_RUN", v);
+        }
+
+        assert!(studio.intro.active, "Desktop launch plays branded intro first");
+        assert!(!studio.tour.open, "Tour waits cleanly until intro finishes");
+
+        let mut canvas = Canvas::new(1280, 800, 1.0);
+        let mut text = Text::new();
+        let mut state = UiState::default();
+        let theme = Theme::dark();
+
+        // Start intro at t=0, then jump past intro duration so it dissolves completely.
+        for t in [0.0, 5.0] {
+            let input = Input { time: t, ..Default::default() };
+            let mut ui = Ui { canvas: &mut canvas, text: &mut text, theme: &theme, input: &input, state: &mut state, blocked: None };
+            modeldive_ui::App::frame(&mut studio, &mut ui);
+        }
+
+        assert!(!studio.intro.active, "Intro finished cleanly");
+        assert!(studio.tour.open, "Interactive tour opened automatically right after intro");
+        assert_eq!(studio.tour.step, 0);
+        assert!(studio.ctx.settings.tour_seen, "Marked seen so subsequent launches do not repeat");
+
+        // Subsequent launch does NOT re-open the tour automatically.
+        studio.tour.close();
+        studio.prepare_desktop_launch();
+        for t in [6.0, 11.0] {
+            let input = Input { time: t, ..Default::default() };
+            let mut ui = Ui { canvas: &mut canvas, text: &mut text, theme: &theme, input: &input, state: &mut state, blocked: None };
+            modeldive_ui::App::frame(&mut studio, &mut ui);
+        }
+        assert!(!studio.tour.open, "Tour stays closed on subsequent launches");
+    }
 }

@@ -12,6 +12,7 @@
 
 **[afify.co/modeldive](https://afify.co/modeldive)** — interactive Live simulator (LLM Galaxy, CellGemma, 3-D/VR, AlphaFold DB), full capture gallery, 6-crate explorer, and the story behind ModelDive.
 
+[![Download](https://img.shields.io/github/v/release/AbdullahAfifyKhalil/ModelDive?label=Download%20App&color=0d9488&logo=github)](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest)
 [![Afify](https://img.shields.io/badge/afify.co-ModelDive-17191c)](https://afify.co/modeldive)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero External Crates](https://img.shields.io/badge/Rust-Zero%20External%20Crates-orange.svg)](native/Cargo.lock)
@@ -33,7 +34,7 @@
 [![Tests](https://img.shields.io/badge/Tests-830%2B%20Passing-brightgreen.svg)](scripts/check_all.sh)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)
 
-[Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support)
+[Download App](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) · [Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support)
 
 </div>
 
@@ -257,9 +258,42 @@ curl http://127.0.0.1:8765/v1/chat/completions \
 
 ## Quick Start
 
-All you need is a stable **Rust toolchain** ([rustup.rs](https://rustup.rs)) — no external crates, no Python runtime, and no network downloads required to compile.
+### 1. Download Ready-to-Run Desktop App *(Recommended — Zero Setup)*
 
-### 1. Build from Source
+Download a prebuilt native desktop installer straight from [**GitHub Releases**](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) — **no Rust, no Python, and no dependencies to install**. On your very first launch, ModelDive plays its animated intro and automatically opens the interactive 8-chapter **App Tour** so you can explore right away.
+
+<div align="center">
+
+[![Download Latest Release](https://img.shields.io/badge/Download%20Latest%20Release-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-0d9488?style=for-the-badge&logo=github)](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest)
+
+</div>
+
+| Platform | Ready-to-Run Package | Install & Launch |
+| :--- | :--- | :--- |
+| **macOS** *(Apple Silicon & Intel)* | `ModelDive-*-macos-universal.dmg` | Open the `.dmg`, drag **ModelDive.app** to **Applications**, and open it. |
+| **Windows** *(64-bit Installer)* | `ModelDive-*-windows-x64.msi` | Double-click to install with Start Menu shortcut & model file associations. |
+| **Windows** *(Portable)* | `ModelDive-*-windows-x64.zip` | Unzip anywhere and double-click `modeldive.exe`. |
+| **Linux** *(Any Distro)* | `ModelDive-*-x86_64.AppImage` | `chmod +x ModelDive-*.AppImage && ./ModelDive-*.AppImage` |
+| **Linux** *(Debian / Ubuntu)* | `modeldive_*_amd64.deb` | `sudo apt install ./modeldive_*_amd64.deb` |
+| **Linux** *(Standalone CLI / Tarball)* | `ModelDive-*-linux-x86_64.tar.gz` | Extract and run `./modeldive`. |
+
+<details>
+<summary><strong>First-launch tip on macOS Gatekeeper & Windows SmartScreen (open-source unsigned builds)</strong></summary>
+
+- **macOS:** Community builds are ad-hoc signed without a paid Apple Developer notarization certificate. On first open, either **Right-Click → Open** (or **System Settings → Privacy & Security → Open Anyway**), or clear the download quarantine flag once in Terminal:
+  ```bash
+  xattr -dr com.apple.quarantine /Applications/ModelDive.app
+  ```
+- **Windows:** If Microsoft Defender SmartScreen displays an unrecognized-publisher banner, click **More info → Run anyway**.
+- **Checksums:** Every release includes `SHA256SUMS.txt` so you can verify integrity before running.
+
+</details>
+
+---
+
+### 2. Build from Source *(Optional)*
+
+All you need is a stable **Rust toolchain** ([rustup.rs](https://rustup.rs)) — no external crates, no Python runtime, and no network downloads required to compile.
 
 ```bash
 git clone https://github.com/AbdullahAfifyKhalil/ModelDive.git
@@ -273,7 +307,7 @@ cargo build --release
 | **Windows** *(x86\_64 MSVC)* | None (uses standard MSVC + Win32 / DirectWrite / Media Foundation) |
 | **Linux** *(x86\_64)* | X11 dev headers: `sudo apt-get install libx11-dev` *(Debian/Ubuntu)* or `sudo dnf install libX11-devel` *(Fedora)* |
 
-### 2. Practical Cookbook Examples
+### 3. Practical Cookbook Examples
 
 #### Launch Desktop Studio & Inspect Models
 ```bash
@@ -330,7 +364,7 @@ cargo build --release
   context=cell_lines kind=chemical perturbation=Imatinib
 ```
 
-### 3. Run Checks & Tests
+### 4. Run Checks & Tests
 
 ```bash
 # Release build (warnings as errors), 830+ workspace tests, clippy, and cross-target checks
@@ -410,7 +444,7 @@ Contributions are warmly welcome! Because ModelDive has **zero external Rust cra
 | **New model formats & families** | Add a reader in `native/crates/core/src/readers/` or a family spec in `native/crates/engine/src/family/` |
 | **ONNX / graph operators & kernels** | Extend `native/crates/engine/src/graph/` with numerical parity tests |
 | **Interactive algorithms** | Add step-by-step traced visualisations to the Algorithms lab in `native/crates/studio/src/` |
-| **Translations (25+ languages)** | Add or refine a `.tsv` table in `native/crates/studio/assets/lang/` *(keep `{0}` placeholders intact)* |
+| **Translations (25+ languages)** | Add or refine a `.tsv` table in `native/crates/studio/assets/lang/` *(keep `{}` placeholders intact)* |
 | **Linux & Windows hands-on testing** | Report platform quirks, packaging feedback, or Wayland / DirectWrite improvements |
 
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`native/ARCHITECTURE.md`](native/ARCHITECTURE.md) before opening a pull request, and browse open roadmap items in [`native/ROADMAP.md`](native/ROADMAP.md).

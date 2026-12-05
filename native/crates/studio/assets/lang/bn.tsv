@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	ওয়ার্কস্পেস বান�
 Workspace bundle	ওয়ার্কস্পেস বান্ডেল
 settings	সেটিংস
 {} recipes	{} টি রেসিপি
+3-D World	3-D বিশ্ব
+Agent Lab	এজেন্ট ল্যাব
+Architecture Map	আর্কিটেকচার মানচিত্র
+Concept Search	ধারণা অনুসন্ধান
+Cost & Carbon	খরচ ও কার্বন
+Data Prep	ডেটা প্রস্তুতি
+Dataset Link	ডেটাসেট লিংক
+Embedding Space	এমবেডিং স্পেস
+Franken-Model	ফ্রাঙ্কেন-মডেল
+Live Network	নেটওয়ার্ক লাইভ
+Logit Lens	লজিট লেন্স
+Loss Landscape	লস ল্যান্ডস্কেপ
+Model Card	মডেল কার্ড
+Model Surgery	মডেল সার্জারি
+Model Zoo	মডেল চিড়িয়াখানা
+Neuron Biographies	নিউরনের জীবনী
+Red-Team Bench	রেড-টিম বেঞ্চ
+Script Console	স্ক্রিপ্ট কনসোল
+Text-to-Text	লেখা থেকে লেখা
+Thought Timeline	চিন্তার সময়রেখা
+Tokenization Space	টোকেনাইজেশন স্পেস
+Training Runs	ট্রেনিং রান
+Watch Mode	ওয়াচ মোড
+What-If Lab	যদি-তাহলে ল্যাব
+Model Sonification	মডেলের শব্দ
+Privacy & Memorisation	মুখস্থকরণ ও গোপনীয়তা
+Token Inspector	টোকেন পরীক্ষা
+Explain Screen	এই স্ক্রিন ব্যাখ্যা করুন
+Guided Labs	নির্দেশিত অনুসন্ধান
+Training Code	এটি কীভাবে শেখে
+Paper Figures	পেপার মোড
+Checkpoint Timeline	টাইম মেশিন
+API & MCP Server	API ও MCP সার্ভার
+Activation Patching	অ্যাক্টিভেশন প্যাচিং
+Architecture Designer	আর্কিটেকচার ডিজাইনার
+Attention Heads	অ্যাটেনশন হেডস
+Clear filter	ফিল্টার মুছুন
+Close model	মডেল বন্ধ করুন
+Collapse all sections	সব বিভাগ গুটিয়ে নিন
+Data & Bio	ডেটা ও বায়ো
+Deploy & Export	ডিপ্লয় ও রপ্তানি
+Eval Suites	মূল্যায়ন স্যুট
+Expand all sections	সব বিভাগ প্রসারিত করুন
+Failure Analysis	ব্যর্থতা বিশ্লেষণ
+Fine-Tune & Train	ফাইন-টিউন ও প্রশিক্ষণ
+Graph (GNN)	গ্রাফ (GNN)
+Interactive Tutorial	ইন্টারেক্টিভ টিউটোরিয়াল
+Interpret	ব্যাখ্যা
+Linear Probes	লিনিয়ার প্রোব
+Listen (Speech)	শুনুন (বক্তৃতা)
+Live Galaxy	লাইভ গ্যালাক্সি
+Loaded Models	লোড করা মডেল
+Math & Equations	গণিত ও সমীকরণ
+MoE Experts	MoE বিশেষজ্ঞ
+MoE Routing	MoE রাউটিং
+Model tools	মডেল টুলস
+No matching views	কোনো মিলিত ভিউ নেই
+Node Pipeline	নোড পাইপলাইন
+Quantise & Convert	কোয়ান্টাইজ ও রূপান্তর
+Recurrent State	রিকারেন্ট স্টেট
+SAE Features	SAE বৈশিষ্ট্য
+Speak (TTS)	বলুন (TTS)
+Steering Vectors	স্টিয়ারিং ভেক্টর
+System & Hardware	সিস্টেম ও হার্ডওয়্যার
+Trust & Safety	আস্থা ও নিরাপত্তা
+Upstream Releases	আপস্ট্রিম রিলিজ
+VR / WebXR Headset	VR / WebXR হেডসেট
+Vision (See)	ভিশন (দেখুন)
+Weight Editor	ওয়েট এডিটর
+Weight Health	ওয়েট স্বাস্থ্য
+Workspace	ওয়ার্কস্পেস
+1,041 Algorithms	১,০৪১টি অ্যালগরিদম
+3-D protein structure (P04637)	৩ডি প্রোটিন গঠন (P04637)
+AI	AI
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	উপরে কনসেপ্ট জোড়া, লেয়ার এবং শক্তি ঠিক করুন, তারপর পাশাপাশি আউটপুট দেখতে Write both চাপুন।
+AlphaFold & PDB Metrics	AlphaFold ও PDB মেট্রিক্স
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	সহকারীকে কিছু জিজ্ঞাসা করুন (⌘J): এর প্রম্পট, অনুরোধ, টুল কল ও খরচ এখানে লাইভ দেখা যাবে। অথবা নিচ থেকে একটি নমুনা ট্রেস লোড করুন:
+Bio	বায়ো
+Drag capabilities from the left palette or load a ready-made template:	বাম প্যালেট থেকে নোড টেনে আনুন অথবা একটি প্রস্তুত টেমপ্লেট লোড করুন:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	একটি মডেল বা .modeldive.json বান্ডেল ছাড়ুন, অথবা যেকোনো Hugging Face URL পেস্ট করতে ⌘V চাপুন
+Fits comfortably in {}	{}-এ আরামে ফিট হয়
+Fits in {} (~{} tok/s)	{}-এ ফিট হয় (~{} tok/s)
+Found on this computer	এই কম্পিউটারে পাওয়া গেছে
+Hardware fit	হার্ডওয়্যার উপযুক্ততা
+Interp	ব্যাখ্যা
+Larger than {} — streams from disk	{}-এর চেয়ে বড় — ডিস্ক থেকে স্ট্রিম হয়
+Live Agent Trace Graph	লাইভ এজেন্ট ট্রেস গ্রাফ
+Offline interactive CS & AI lab	অফলাইন ইন্টারঅ্যাক্টিভ CS ও AI ল্যাব
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	প্রতিটি (লেয়ার, টোকেন) অবস্থান স্ক্যান করতে এবং সঠিক উত্তরটি কোথায় পুনরুদ্ধার হয় তা নির্ণয় করতে উপরে Patch চাপুন।
+Quick load:	দ্রুত লোড:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	সাধারণ বনাম স্টিয়ার্ড আউটপুট তুলনার জন্য প্রস্তুত
+Ready to run activation patching	অ্যাক্টিভেশন প্যাচিং চালানোর জন্য প্রস্তুত
+Start a Node Pipeline	একটি নোড পাইপলাইন শুরু করুন
+Steering Strength	স্টিয়ারিং শক্তি
+Stream live LLM from Hub	Hub থেকে লাইভ LLM স্ট্রিম করুন
+Tight fit in {} — try Q4_K_M	{}-এ আঁটসাঁট — Q4_K_M চেষ্টা করুন
+Try in one click	এক ক্লিকে চেষ্টা করুন
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	টোকেন ও এমবেডিং থেকে লেয়ার টাওয়ার বেয়ে লজিট স্পেস ও লাইভ স্যাম্পলার ল্যান্ডস্কেপে হাঁটুন, সাথে ওজন, ট্রেনিং ও ডেটাসেট কক্ষের দরজা।

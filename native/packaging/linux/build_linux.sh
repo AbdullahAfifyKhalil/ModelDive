@@ -13,8 +13,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 NATIVE=$(cd "$HERE/../.." && pwd)
 WHAT=${1:-both}
 case "$WHAT" in
-    deb|appimage|both) ;;
-    *) echo "usage: $0 deb|appimage|both [OUT_DIR]" >&2; exit 2 ;;
+    deb|appimage|tarball|both|all) ;;
+    *) echo "usage: $0 deb|appimage|tarball|both|all [OUT_DIR]" >&2; exit 2 ;;
 esac
 OUT=${2:-$NATIVE/dist}
 case "$OUT" in
@@ -76,7 +76,7 @@ stage() { # $1 = root
     install -Dm644 "$NATIVE/../LICENSE" "$1/usr/share/doc/modeldive/copyright"
 }
 
-if [ "$WHAT" = deb ] || [ "$WHAT" = both ]; then
+if [ "$WHAT" = deb ] || [ "$WHAT" = both ] || [ "$WHAT" = all ]; then
     DEB_STAGE=$(mktemp -d)
     stage "$DEB_STAGE"
     mkdir -p "$DEB_STAGE/DEBIAN"
@@ -88,16 +88,16 @@ Priority: optional
 Architecture: $DEB_ARCH
 Depends: libx11-6, libfreetype6, libfontconfig1
 Recommends: libpulse0 | libasound2
-Maintainer: ModelDive maintainers <maintainers@modeldive.dev>
+Maintainer: Afify Enterprises <hello@afify.co>
 Description: Look inside machine-learning models
- Reads model files in place and runs them with its own engine.
+ Reads model files in place and runs them with its own zero-dependency engine.
 CTL
     dpkg-deb --build --root-owner-group "$DEB_STAGE" "$OUT/modeldive_${VERSION}_${DEB_ARCH}.deb"
     rm -rf "$DEB_STAGE"
     DEB_STAGE=""
 fi
 
-if [ "$WHAT" = appimage ] || [ "$WHAT" = both ]; then
+if [ "$WHAT" = appimage ] || [ "$WHAT" = both ] || [ "$WHAT" = all ]; then
     APPDIR="$OUT/ModelDive.AppDir"
     rm -rf "$APPDIR"
     stage "$APPDIR"
@@ -105,9 +105,20 @@ if [ "$WHAT" = appimage ] || [ "$WHAT" = both ]; then
     cp "$ICONS/ModelDive.iconset/icon_256x256.png" "$APPDIR/modeldive.png"
     printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/modeldive" "$@"\n' > "$APPDIR/AppRun"
     chmod +x "$APPDIR/AppRun"
-    ARCH="$APPIMAGE_ARCH" appimagetool "$APPDIR" "$OUT/ModelDive-$VERSION-$APPIMAGE_ARCH.AppImage"
+    APPIMAGE_EXTRACT_AND_RUN=1 ARCH="$APPIMAGE_ARCH" appimagetool --no-appstream "$APPDIR" "$OUT/ModelDive-$VERSION-$APPIMAGE_ARCH.AppImage"
     rm -rf "$APPDIR"
     APPDIR=""
+fi
+
+if [ "$WHAT" = tarball ] || [ "$WHAT" = all ]; then
+    TAR_STAGE=$(mktemp -d)
+    PKG_DIR="$TAR_STAGE/ModelDive-$VERSION-linux-$APPIMAGE_ARCH"
+    mkdir -p "$PKG_DIR"
+    cp "$BIN" "$PKG_DIR/modeldive"
+    cp "$NATIVE/THIRD_PARTY_NOTICES.md" "$PKG_DIR/THIRD_PARTY_NOTICES.md"
+    cp "$NATIVE/../LICENSE" "$PKG_DIR/LICENSE"
+    tar -C "$TAR_STAGE" -czf "$OUT/ModelDive-$VERSION-linux-$APPIMAGE_ARCH.tar.gz" "ModelDive-$VERSION-linux-$APPIMAGE_ARCH"
+    rm -rf "$TAR_STAGE"
 fi
 rm -rf "$ICONS"
 ICONS=""

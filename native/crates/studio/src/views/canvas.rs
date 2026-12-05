@@ -1912,6 +1912,38 @@ impl View for Canvas {
         ui.state.rtl = false;
         self.pointer(ui, ctx, graph);
         self.draw_graph(ui, graph);
+        // Helpful 1-click template onboarding overlay when the canvas is empty.
+        if self.pipe.nodes.is_empty() && graph.w >= 340.0 && graph.h >= 220.0 {
+            let cw = 460.0f32.min(graph.w - 32.0);
+            let ch = 186.0;
+            let card = Rect::new(graph.x + (graph.w - cw) * 0.5, graph.y + (graph.h - ch) * 0.44, cw, ch);
+            ui.card(card);
+            let inner = card.inset(18.0);
+            ui.label(Rect::new(inner.x, inner.y, inner.w, 22.0), &tr("Start a Node Pipeline"), 15.0, Font::Bold, t.ink);
+            let sub = tr("Drag capabilities from the left palette or load a ready-made template:");
+            let sh = ui.paragraph(Rect::new(inner.x, inner.y + 26.0, inner.w, 38.0), &sub, 12.0, Font::Regular, t.ink2);
+            let mut bx = inner.x;
+            let mut by = inner.y + 34.0 + sh;
+            let mut pick_tpl: Option<usize> = None;
+            for (idx, (_, title, _)) in templates::TEMPLATES.iter().enumerate() {
+                let lbl = crate::lang::tr_dyn(title);
+                let bw = (ui.button_width(&lbl) + 6.0).min(inner.w);
+                if bx > inner.x && bx + bw > inner.right() {
+                    bx = inner.x;
+                    by += 36.0;
+                }
+                if by + 30.0 <= inner.bottom() + 4.0 && ui.button(Rect::new(bx, by, bw, 30.0), &lbl, ButtonKind::Normal) {
+                    pick_tpl = Some(idx);
+                }
+                bx += bw + 8.0;
+            }
+            if let Some(idx) = pick_tpl {
+                self.template = idx;
+                if let Some(p) = templates::build(templates::TEMPLATES[idx].0).map(templates::localised) {
+                    self.set_pipeline(p);
+                }
+            }
+        }
         ui.canvas.stroke_round_rect(graph, 6.0, 1.0, t.border);
         ui.state.rtl = rtl;
         self.handle_keys(ui, ctx);

@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	Pacchetto spazio di lavoro (.modeldive.json)
 Workspace bundle	Pacchetto spazio di lavoro
 settings	impostazioni
 {} recipes	{} ricette
+3-D World	Mondo 3-D
+Agent Lab	Laboratorio agenti
+Architecture Map	Mappa dell'architettura
+Concept Search	Ricerca del concetto
+Cost & Carbon	Costo e carbonio
+Data Prep	Preparazione dati
+Dataset Link	Link del dataset
+Embedding Space	Spazio degli embedding
+Franken-Model	Modello Frankenstein
+Live Network	Rete dal vivo
+Logit Lens	Lente dei logit
+Loss Landscape	Paesaggio della loss
+Model Card	Scheda del modello
+Model Surgery	Chirurgia del modello
+Model Zoo	Zoo dei modelli
+Neuron Biographies	Biografie dei neuroni
+Red-Team Bench	Banco red-team
+Script Console	Console dello script
+Text-to-Text	Testo a testo
+Thought Timeline	Cronologia del pensiero
+Tokenization Space	Spazio di tokenizzazione
+Training Runs	Esecuzioni di addestramento
+Watch Mode	Modalità osservazione
+What-If Lab	Laboratorio what-if
+Model Sonification	Suono del modello
+Privacy & Memorisation	Memorizzazione e privacy
+Token Inspector	Ispeziona token
+Explain Screen	Spiega questa schermata
+Guided Labs	Indagini guidate
+Training Code	Come impara
+Paper Figures	Modalità articolo
+Checkpoint Timeline	Macchina del tempo
+API & MCP Server	Server API & MCP
+Activation Patching	Patching attivazioni
+Architecture Designer	Designer architettura
+Attention Heads	Teste di attenzione
+Clear filter	Cancella filtro
+Close model	Chiudi modello
+Collapse all sections	Comprimi tutte le sezioni
+Data & Bio	Dati & Bio
+Deploy & Export	Distribuisci ed esporta
+Eval Suites	Suite di valutazione
+Expand all sections	Espandi tutte le sezioni
+Failure Analysis	Analisi errori
+Fine-Tune & Train	Fine-tuning & training
+Graph (GNN)	Grafo (GNN)
+Interactive Tutorial	Tutorial interattivo
+Interpret	Interpreta
+Linear Probes	Sonde lineari
+Listen (Speech)	Ascolta (Voce)
+Live Galaxy	Galassia live
+Loaded Models	Modelli caricati
+Math & Equations	Matematica ed equazioni
+MoE Experts	Esperti MoE
+MoE Routing	Routing MoE
+Model tools	Strumenti modello
+No matching views	Nessuna vista corrispondente
+Node Pipeline	Pipeline nodi
+Quantise & Convert	Quantizza e converti
+Recurrent State	Stato ricorrente
+SAE Features	Feature SAE
+Speak (TTS)	Parla (TTS)
+Steering Vectors	Vettori di guida
+System & Hardware	Sistema e hardware
+Trust & Safety	Fiducia e sicurezza
+Upstream Releases	Release upstream
+VR / WebXR Headset	Visore VR / WebXR
+Vision (See)	Visione (Guarda)
+Weight Editor	Editor dei pesi
+Weight Health	Salute dei pesi
+Workspace	Spazio di lavoro
+1,041 Algorithms	1.041 algoritmi
+3-D protein structure (P04637)	Struttura proteica 3D (P04637)
+AI	IA
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	Regola coppia di concetti, livello e intensità sopra, poi premi Scrivi entrambi per confrontare le generazioni fianco a fianco.
+AlphaFold & PDB Metrics	Metriche AlphaFold e PDB
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	Chiedi qualcosa all'assistente (⌘J): prompt, richieste, chiamate agli strumenti e costi appaiono qui dal vivo. Oppure carica una traccia di esempio sotto:
+Bio	Bio
+Drag capabilities from the left palette or load a ready-made template:	Trascina i blocchi dalla tavolozza a sinistra o carica un modello pronto:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	Trascina un modello o un pacchetto .modeldive.json, oppure premi ⌘V per incollare un URL Hugging Face
+Fits comfortably in {}	Entra comodamente in {}
+Fits in {} (~{} tok/s)	Entra in {} (~{} tok/s)
+Found on this computer	Trovati su questo computer
+Hardware fit	Idoneità hardware
+Interp	Interp.
+Larger than {} — streams from disk	Più grande di {} — streaming da disco
+Live Agent Trace Graph	Grafo di traccia agente dal vivo
+Offline interactive CS & AI lab	Laboratorio interattivo offline di informatica e IA
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	Premi Patch sopra per analizzare ogni posizione (livello, token) e individuare dove la risposta corretta viene ripristinata causalmente.
+Quick load:	Caricamento rapido:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	Pronto a confrontare output normale e guidato
+Ready to run activation patching	Pronto a eseguire l'activation patching
+Start a Node Pipeline	Avvia una pipeline di nodi
+Steering Strength	Intensità di guida
+Stream live LLM from Hub	Trasmetti LLM dal vivo dall'Hub
+Tight fit in {} — try Q4_K_M	Al limite in {} — prova Q4_K_M
+Try in one click	Prova con un clic
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	Cammina dai token e dagli embedding su per la torre dei livelli fino allo spazio dei logit e al paesaggio del campionatore dal vivo, con porte verso le sale di pesi, addestramento e dataset.

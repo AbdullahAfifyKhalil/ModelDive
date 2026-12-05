@@ -346,6 +346,13 @@ impl HubBrowser {
                 (tr("Commit"), info.sha.chars().take(10).collect()),
                 (tr("Size"), util::bytes(info.total_size() as f64)),
             ];
+            let chosen_weights: u64 = info.files.iter().filter(|f| page.chosen.contains(&f.path) && hub::is_weights(&f.path)).map(|f| f.size).sum();
+            let fit_bytes = if chosen_weights > 0 { chosen_weights } else { info.total_size() };
+            if fit_bytes > 0 {
+                if let Some((fit_text, _)) = hardware_fit(fit_bytes, &t) {
+                    kv.push((tr("Hardware fit"), fit_text));
+                }
+            }
             if info.gated {
                 kv.push((tr("Access"), tr("Gated: accept the conditions on huggingface.co first")));
             }
@@ -439,9 +446,49 @@ impl HubBrowser {
         }
         let note_w = r.w - lw - 12.0;
         if note_w >= 80.0 {
-            let note = trf("{} files chosen · weights {} (read on demand)", &[&page.chosen.len(), &util::bytes(weights as f64)]);
-            ui.label(ui.at(r, lw + 12.0, note_w, by, 32.0), &note, 12.0, Font::Regular, t.muted);
+            let mut x = lw + 12.0;
+            if weights > 0 {
+                if let Some((fit_txt, fit_col)) = hardware_fit(weights, &t) {
+                    let bw = ui.text_width(&fit_txt, 11.5, Font::Medium) + 14.0;
+                    if bw + 12.0 <= note_w {
+                        let br = ui.at(r, x, bw, by + 6.0, 20.0);
+                        ui.badge(br.x, br.y, &fit_txt, fit_col);
+                        x += bw + 10.0;
+                    }
+                }
+            }
+            let rem_w = (r.w - x).max(0.0);
+            if rem_w >= 80.0 {
+                let note = trf("{} files chosen · weights {} (read on demand)", &[&page.chosen.len(), &util::bytes(weights as f64)]);
+                ui.label(ui.at(r, x, rem_w, by, 32.0), &note, 12.0, Font::Regular, t.muted);
+            }
         }
         action
+    }
+}
+
+/// Estimate whether `weight_bytes` fits in this machine's installed RAM and expected decode speed
+/// from memory bandwidth, returning `(label, status_color)`.
+fn hardware_fit(weight_bytes: u64, t: &modeldive_ui::Theme) -> Option<(String, modeldive_ui::canvas::Color)> {
+    let ram = modeldive_ui::sys::memory_installed()?;
+    if ram == 0 || weight_bytes == 0 {
+        return None;
+    }
+    let ram_s = util::mem_bytes(ram as f64);
+    let ratio = weight_bytes as f64 / ram as f64;
+    let speed = modeldive_ui::sys::machine().bandwidth.and_then(|bw| {
+        let gb = weight_bytes as f64 / (1u64 << 30) as f64;
+        if gb > 0.01 { Some((bw * 0.72 / gb).clamp(1.0, 999.0)) } else { None }
+    });
+    if ratio <= 0.58 {
+        let txt = match speed {
+            Some(tps) => trf("Fits in {} (~{} tok/s)", &[&ram_s, &format!("{tps:.0}")]),
+            None => trf("Fits comfortably in {}", &[&ram_s]),
+        };
+        Some((txt, t.good))
+    } else if ratio <= 0.85 {
+        Some((trf("Tight fit in {} — try Q4_K_M", &[&ram_s]), t.warning))
+    } else {
+        Some((trf("Larger than {} — streams from disk", &[&ram_s]), t.critical))
     }
 }

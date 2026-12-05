@@ -22,7 +22,7 @@ impl Studio {
         let mut right = inner.right();
         if let Some(used) = modeldive_ui::sys::memory_in_use() {
             let total = modeldive_ui::sys::memory_installed().unwrap_or(0);
-            let s = if total > 0 { trf("RAM {} of {}", &[&util::bytes(used as f64), &util::bytes(total as f64)]) } else { format!("RAM {}", util::bytes(used as f64)) };
+            let s = if total > 0 { trf("RAM {} of {}", &[&util::mem_bytes(used as f64), &util::mem_bytes(total as f64)]) } else { format!("RAM {}", util::mem_bytes(used as f64)) };
             let w = ui.text_width(&s, 11.5, mono) + 4.0;
             let k = if total > 0 { used as f32 / total as f32 } else { 0.0 };
             let col = if k > 0.8 { t.critical } else if k > 0.6 { t.warning } else { t.ink2 };

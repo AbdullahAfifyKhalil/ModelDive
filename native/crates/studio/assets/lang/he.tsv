@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	חבילת סביבת עבודה (.modeldive.
 Workspace bundle	חבילת סביבת עבודה
 settings	הגדרות
 {} recipes	{} מתכונים
+3-D World	עולם 3-D
+Agent Lab	מעבדת סוכנים
+Architecture Map	מפת ארכיטקטורה
+Concept Search	חיפוש מושג
+Cost & Carbon	עלות ופחמן
+Data Prep	הכנת נתונים
+Dataset Link	קישור למערך נתונים
+Embedding Space	מרחב ההטמעה
+Franken-Model	מודל פרנקנשטיין
+Live Network	רשת חיה
+Logit Lens	עדשת הלוגיטים
+Loss Landscape	נוף ההפסד
+Model Card	כרטיס מודל
+Model Surgery	ניתוח מודל
+Model Zoo	גן החיות של המודלים
+Neuron Biographies	ביוגרפיות של נוירונים
+Red-Team Bench	מבחן Red-team
+Script Console	קונסולת סקריפט
+Text-to-Text	טקסט לטקסט
+Thought Timeline	ציר הזמן של המחשבה
+Tokenization Space	מרחב הטוקניזציה
+Training Runs	ריצות אימון
+Watch Mode	מצב מעקב
+What-If Lab	מעבדת מה-אם
+Model Sonification	הצליל של המודל
+Privacy & Memorisation	שינון ופרטיות
+Token Inspector	בדיקת טוקנים
+Explain Screen	הסבר את המסך הזה
+Guided Labs	חקירות מודרכות
+Training Code	איך הוא לומד
+Paper Figures	מצב מאמר
+Checkpoint Timeline	מכונת זמן
+API & MCP Server	שרת API ו-MCP
+Activation Patching	הטלאת אקטיבציות
+Architecture Designer	מעצב ארכיטקטורה
+Attention Heads	ראשי קשב
+Clear filter	נקה סינון
+Close model	סגור מודל
+Collapse all sections	כווץ את כל המקטעים
+Data & Bio	נתונים וביו
+Deploy & Export	פריסה וייצוא
+Eval Suites	ערכות הערכה
+Expand all sections	הרחב את כל המקטעים
+Failure Analysis	ניתוח כשלים
+Fine-Tune & Train	כוונון עדין ואימון
+Graph (GNN)	גרף (GNN)
+Interactive Tutorial	מדריך אינטראקטיבי
+Interpret	פרשנות
+Linear Probes	גשושים ליניאריים
+Listen (Speech)	האזנה (דיבור)
+Live Galaxy	גלקסיה חיה
+Loaded Models	מודלים טעונים
+Math & Equations	מתמטיקה ומשוואות
+MoE Experts	מומחי MoE
+MoE Routing	ניתוב MoE
+Model tools	כלי מודל
+No matching views	אין תצוגות תואמות
+Node Pipeline	צינור צמתים
+Quantise & Convert	קוונטיזציה והמרה
+Recurrent State	מצב חוזר
+SAE Features	מאפייני SAE
+Speak (TTS)	דיבור (TTS)
+Steering Vectors	וקטורי היגוי
+System & Hardware	מערכת וחומרה
+Trust & Safety	אמון ובטיחות
+Upstream Releases	גרסאות מקור
+VR / WebXR Headset	משקפי VR / WebXR
+Vision (See)	ראייה (צפייה)
+Weight Editor	עורך משקולות
+Weight Health	בריאות משקולות
+Workspace	סביבת עבודה
+1,041 Algorithms	1,041 אלגוריתמים
+3-D protein structure (P04637)	מבנה חלבון תלת-ממדי (P04637)
+AI	AI
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	התאם את צמד המושגים, השכבה והעוצמה למעלה, ולחץ על כתוב את שניהם להשוואה זה לצד זה.
+AlphaFold & PDB Metrics	מדדי AlphaFold ו-PDB
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	שאל את העוזר משהו (⌘J): ההנחיה, הבקשות, קריאות הכלים והעלויות יופיעו כאן בשידור חי. או טען עקבה לדוגמה למטה:
+Bio	ביו
+Drag capabilities from the left palette or load a ready-made template:	גרור יכולות מהלוח השמאלי או טען תבנית מוכנה:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	שחרר מודל או חבילת ‎.modeldive.json, או לחץ ⌘V להדבקת כל כתובת Hugging Face
+Fits comfortably in {}	נכנס בנוחות ב-{}
+Fits in {} (~{} tok/s)	נכנס ב-{} (~{} טוקנים/שנ׳)
+Found on this computer	נמצא במחשב זה
+Hardware fit	התאמת חומרה
+Interp	פרשנות
+Larger than {} — streams from disk	גדול מ-{} — מוזרם מהדיסק
+Live Agent Trace Graph	גרף מעקב סוכן חי
+Offline interactive CS & AI lab	מעבדת מדעי מחשב ו-AI אינטראקטיבית לא מקוונת
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	לחץ על הטלאה למעלה כדי לסרוק כל מיקום (שכבה, טוקן) ולאתר היכן התשובה הנקייה משוחזרת סיבתית.
+Quick load:	טעינה מהירה:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	מוכן להשוות פלט רגיל מול מכוון
+Ready to run activation patching	מוכן להריץ הטלאת אקטיבציות
+Start a Node Pipeline	התחל צינור צמתים
+Steering Strength	עוצמת כיוון
+Stream live LLM from Hub	הזרם LLM חי מ-Hub
+Tight fit in {} — try Q4_K_M	צפוף ב-{} — נסה Q4_K_M
+Try in one click	נסה בלחיצה אחת
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	הלך מטוקנים ושיבוצים במעלה מגדל השכבות אל מרחב הלוגיטים ונוף הדגימה החי, עם דלתות לחדרי משקלים, אימון ונתונים.

@@ -5,13 +5,16 @@
   <Package Name="ModelDive" Manufacturer="Afify" Version="$(Version)" UpgradeCode="6f1c7d1e-5b52-4bd3-9b7a-2a0f6c3e9d41" Scope="perMachine">
     <MajorUpgrade DowngradeErrorMessage="A newer ModelDive is already installed." />
     <MediaTemplate EmbedCab="yes" />
+    <Icon Id="AppIcon.ico" SourceFile="$(Stage)\ModelDive.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
     <StandardDirectory Id="ProgramMenuFolder" />
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="ModelDive">
         <Component Id="App" Guid="*">
           <File Id="Exe" Source="$(Stage)\modeldive.exe" KeyPath="yes">
-            <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="ModelDive" Advertise="yes" />
+            <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="ModelDive" Icon="AppIcon.ico" Advertise="yes" />
           </File>
+          <File Source="$(Stage)\ModelDive.ico" />
           <File Source="$(Stage)\THIRD_PARTY_NOTICES.md" />
           <File Source="$(Stage)\LICENSE.txt" />
           <RegistryKey Root="HKLM" Key="Software\Classes\ModelDive.Model">
@@ -29,6 +32,7 @@
           <RegistryValue Root="HKLM" Key="Software\Classes\.tflite\OpenWithProgids" Name="ModelDive.Model" Type="string" Value="" />
           <RegistryValue Root="HKLM" Key="Software\Classes\.npz\OpenWithProgids" Name="ModelDive.Model" Type="string" Value="" />
           <RegistryValue Root="HKLM" Key="Software\Classes\.mlmodel\OpenWithProgids" Name="ModelDive.Model" Type="string" Value="" />
+          <RegistryValue Root="HKLM" Key="Software\Classes\.modeldive\OpenWithProgids" Name="ModelDive.Model" Type="string" Value="" />
         </Component>
       </Directory>
     </StandardDirectory>

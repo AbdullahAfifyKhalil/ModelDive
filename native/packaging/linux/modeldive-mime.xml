@@ -4,4 +4,5 @@
   <mime-type type="application/x-gguf"><comment>GGUF model</comment><magic><match type="string" offset="0" value="GGUF"/></magic><glob pattern="*.gguf"/></mime-type>
   <mime-type type="application/x-onnx"><comment>ONNX model</comment><glob pattern="*.onnx"/></mime-type>
   <mime-type type="application/x-tflite"><comment>TensorFlow Lite model</comment><glob pattern="*.tflite"/></mime-type>
+  <mime-type type="application/x-modeldive-bundle"><comment>ModelDive workspace bundle</comment><glob pattern="*.modeldive.json"/><glob pattern="*.modeldive"/></mime-type>
 </mime-info>

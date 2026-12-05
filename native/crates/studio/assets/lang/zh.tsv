@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	工作区包（.modeldive.json）
 Workspace bundle	工作区包
 settings	设置
 {} recipes	{} 个配方
+3-D World	3-D 世界
+Agent Lab	智能体实验室
+Architecture Map	架构图
+Concept Search	概念搜索
+Cost & Carbon	成本与碳排放
+Data Prep	数据准备
+Dataset Link	数据集链接
+Embedding Space	嵌入空间
+Franken-Model	拼接模型
+Live Network	网络实时
+Logit Lens	Logit Lens
+Loss Landscape	损失地形
+Model Card	模型卡
+Model Surgery	模型手术
+Model Zoo	模型动物园
+Neuron Biographies	神经元传记
+Red-Team Bench	红队基准
+Script Console	脚本控制台
+Text-to-Text	文本到文本
+Thought Timeline	思维时间线
+Tokenization Space	分词空间
+Training Runs	训练运行
+Watch Mode	监视模式
+What-If Lab	假设实验室
+Model Sonification	模型之声
+Privacy & Memorisation	记忆与隐私
+Token Inspector	检查词元
+Explain Screen	解释此屏幕
+Guided Labs	引导式调查
+Training Code	学习原理
+Paper Figures	论文模式
+Checkpoint Timeline	时光机
+API & MCP Server	API 与 MCP 服务器
+Activation Patching	激活修补
+Architecture Designer	架构设计器
+Attention Heads	注意力头
+Clear filter	清除筛选
+Close model	关闭模型
+Collapse all sections	折叠所有分组
+Data & Bio	数据与生物信息
+Deploy & Export	部署与导出
+Eval Suites	评测套件
+Expand all sections	展开所有分组
+Failure Analysis	失败分析
+Fine-Tune & Train	微调与训练
+Graph (GNN)	图神经网络 (GNN)
+Interactive Tutorial	交互式教程
+Interpret	可解释性
+Linear Probes	线性探针
+Listen (Speech)	语音识别 (听)
+Live Galaxy	实时星系
+Loaded Models	已加载模型
+Math & Equations	数学与公式
+MoE Experts	MoE 专家
+MoE Routing	MoE 路由
+Model tools	模型工具
+No matching views	无匹配视图
+Node Pipeline	节点流水线
+Quantise & Convert	量化与转换
+Recurrent State	循环状态
+SAE Features	SAE 特征
+Speak (TTS)	语音合成 (说)
+Steering Vectors	引导向量
+System & Hardware	系统与硬件
+Trust & Safety	信任与安全
+Upstream Releases	上游发布
+VR / WebXR Headset	VR / WebXR 头显
+Vision (See)	视觉识别
+Weight Editor	权重编辑器
+Weight Health	权重健康
+Workspace	工作区
+1,041 Algorithms	1,041 个算法
+3-D protein structure (P04637)	3D 蛋白质结构 (P04637)
+AI	AI
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	在上方调整概念对、层与强度，然后点击“同时生成”以并排对比输出。
+AlphaFold & PDB Metrics	AlphaFold 与 PDB 指标
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	向助手提问 (⌘J)：其提示词、请求、工具调用和费用会在此实时显示。或在下方加载示例轨迹：
+Bio	生物
+Drag capabilities from the left palette or load a ready-made template:	从左侧面板拖入节点，或加载现成模板：
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	拖放模型或 .modeldive.json 包，或按 ⌘V 粘贴任意 Hugging Face 链接
+Fits comfortably in {}	轻松装入 {}
+Fits in {} (~{} tok/s)	可装入 {} (约 {} tok/s)
+Found on this computer	在此电脑上发现
+Hardware fit	硬件适配
+Interp	可解释
+Larger than {} — streams from disk	超过 {} — 从磁盘流式读取
+Live Agent Trace Graph	实时智能体追踪图
+Offline interactive CS & AI lab	离线交互式计算机与 AI 实验室
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	点击上方“修补”扫描所有 (层, token) 位置，精确定位因果恢复正确答案的位置。
+Quick load:	快速加载：
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	已准备好对比普通输出与引导输出
+Ready to run activation patching	已准备好运行激活修补
+Start a Node Pipeline	开始节点流水线
+Steering Strength	引导强度
+Stream live LLM from Hub	从 Hub 实时流式运行 LLM
+Tight fit in {} — try Q4_K_M	在 {} 中较紧张 — 建议尝试 Q4_K_M
+Try in one click	一键体验
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	从 token 和嵌入出发，沿层塔步入 logit 空间与实时采样地形，并通向权重、训练与数据集房间。

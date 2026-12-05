@@ -76,14 +76,14 @@ impl Studio {
         }
         if model.is_none() {
             for v in self.views.iter().filter(|v| v.works_without_model()) {
-                out.push((Command::View(v.name()), tr(v.name()), tr(v.section().title())));
+                out.push((Command::View(v.name()), tr(super::sidebar::display_name(v.name())), tr(v.section().title())));
             }
             for v in self.views.iter().filter(|v| !v.works_without_model()) {
-                out.push((Command::View(v.name()), tr(v.name()), format!("{} · {}", tr(v.section().title()), tr(mark("Needs model")))));
+                out.push((Command::View(v.name()), tr(super::sidebar::display_name(v.name())), format!("{} · {}", tr(v.section().title()), tr(mark("Needs model")))));
             }
         } else {
             for v in self.views.iter().filter(|v| model.is_none_or(|(k, f)| super::sidebar::listed(v.as_ref(), k, f))) {
-                out.push((Command::View(v.name()), tr(v.name()), tr(v.section().title())));
+                out.push((Command::View(v.name()), tr(super::sidebar::display_name(v.name())), tr(v.section().title())));
             }
         }
         // Every action of every other listed view (ROADMAP E28: palette entries for every action).

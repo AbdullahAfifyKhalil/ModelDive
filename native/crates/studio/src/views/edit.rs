@@ -269,14 +269,26 @@ impl Edit {
             return;
         }
         let mut drop = None;
+        let mut pick = None;
         for (i, e) in self.recipe.iter().enumerate() {
             let y = inner.y + i as f32 * 46.0;
             if y + 40.0 > inner.bottom() {
                 break;
             }
             let row = Rect::new(inner.x, y, inner.w, 40.0);
+            let click_area = Rect::new(row.x, row.y, (row.w - 38.0).max(20.0), row.h);
+            let hov = ui.hover(click_area);
             if i == self.report {
+                ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(if t.dark { 0.20 } else { 0.12 }));
+                ui.canvas.stroke_round_rect(row, 6.0, 1.0, t.series.with_alpha(0.45));
+            } else if hov {
                 ui.canvas.fill_round_rect(row, 6.0, t.wash);
+            }
+            if hov {
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                if ui.clicked(click_area) {
+                    pick = Some(i);
+                }
             }
             let kind = e.get("kind").and_then(Json::as_str).unwrap_or("");
             let title = KIND_IDS.iter().position(|k| *k == kind).map(|k| tr(KINDS[k])).unwrap_or_else(|| kind.to_string());
@@ -287,6 +299,9 @@ impl Edit {
                 drop = Some(i);
             }
             let _ = id2("ed-row", i);
+        }
+        if let Some(i) = pick {
+            self.report = i;
         }
         if let Some(i) = drop {
             self.recipe.remove(i);
@@ -630,11 +645,11 @@ impl View for Edit {
             x += w + 10.0;
             hit
         };
-        if btn(ui, "add", &tr("Add to recipe"), ButtonKind::Ghost, true) {
+        if btn(ui, "add", &tr("Add to recipe"), ButtonKind::Normal, true) {
             self.recipe.push(self.form.json(self.kind));
             self.report = self.recipe.len() - 1;
         }
-        if btn(ui, "preview", &tr("Preview"), ButtonKind::Ghost, !running && !self.recipe.is_empty()) {
+        if btn(ui, "preview", &tr("Preview"), ButtonKind::Normal, !running && !self.recipe.is_empty()) {
             if let Err(e) = self.start(ctx, "preview") {
                 ctx.notify(modeldive_ui::NoticeKind::Error, e);
             }

@@ -4,14 +4,14 @@ version = 4
 
 [[package]]
 name = "modeldive-analysis"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "modeldive-core",
 ]
 
 [[package]]
 name = "modeldive-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "modeldive-analysis",
  "modeldive-core",
@@ -22,11 +22,11 @@ dependencies = [
 
 [[package]]
 name = "modeldive-core"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "modeldive-engine"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "modeldive-analysis",
  "modeldive-core",
@@ -34,7 +34,7 @@ dependencies = [
 
 [[package]]
 name = "modeldive-studio"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "modeldive-analysis",
  "modeldive-core",
@@ -44,4 +44,4 @@ dependencies = [
 
 [[package]]
 name = "modeldive-ui"
-version = "0.1.0"
+version = "0.2.0"

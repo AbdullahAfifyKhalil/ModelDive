@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	Пакет рабочего простран�
 Workspace bundle	Пакет рабочего пространства
 settings	настройки
 {} recipes	{} рецептов
+3-D World	3-D мир
+Agent Lab	Лаборатория агентов
+Architecture Map	Карта архитектуры
+Concept Search	Поиск понятия
+Cost & Carbon	Стоимость и углерод
+Data Prep	Подготовка данных
+Dataset Link	Ссылка на датасет
+Embedding Space	Пространство эмбеддингов
+Franken-Model	Франкен-модель
+Live Network	Сеть вживую
+Logit Lens	Логит-линза
+Loss Landscape	Ландшафт потерь
+Model Card	Карточка модели
+Model Surgery	Хирургия модели
+Model Zoo	Зоопарк моделей
+Neuron Biographies	Биографии нейронов
+Red-Team Bench	Red-team-тест
+Script Console	Консоль скрипта
+Text-to-Text	Текст в текст
+Thought Timeline	Хронология мысли
+Tokenization Space	Пространство токенизации
+Training Runs	Прогоны обучения
+Watch Mode	Режим наблюдения
+What-If Lab	Лаборатория «что если»
+Model Sonification	Звук модели
+Privacy & Memorisation	Запоминание и конфиденциальность
+Token Inspector	Исследовать токены
+Explain Screen	Объяснить этот экран
+Guided Labs	Пошаговые исследования
+Training Code	Как она учится
+Paper Figures	Режим статьи
+Checkpoint Timeline	Машина времени
+API & MCP Server	Сервер API и MCP
+Activation Patching	Патчинг активаций
+Architecture Designer	Дизайнер архитектуры
+Attention Heads	Головы внимания
+Clear filter	Очистить фильтр
+Close model	Закрыть модель
+Collapse all sections	Свернуть все разделы
+Data & Bio	Данные и Био
+Deploy & Export	Развёртывание и экспорт
+Eval Suites	Наборы оценки
+Expand all sections	Развернуть все разделы
+Failure Analysis	Анализ сбоев
+Fine-Tune & Train	Дообучение и обучение
+Graph (GNN)	Граф (GNN)
+Interactive Tutorial	Интерактивный гид
+Interpret	Интерпретация
+Linear Probes	Линейные зонды
+Listen (Speech)	Слушать (Речь)
+Live Galaxy	Живая галактика
+Loaded Models	Загруженные модели
+Math & Equations	Математика и формулы
+MoE Experts	Эксперты MoE
+MoE Routing	Маршрутизация MoE
+Model tools	Инструменты модели
+No matching views	Нет подходящих экранов
+Node Pipeline	Конвейер узлов
+Quantise & Convert	Квантование и конвертация
+Recurrent State	Рекуррентное состояние
+SAE Features	Признаки SAE
+Speak (TTS)	Говорить (TTS)
+Steering Vectors	Векторы управления
+System & Hardware	Система и железо
+Trust & Safety	Доверие и безопасность
+Upstream Releases	Релизы апстрима
+VR / WebXR Headset	Шлем VR / WebXR
+Vision (See)	Зрение (Обзор)
+Weight Editor	Редактор весов
+Weight Health	Здоровье весов
+Workspace	Рабочая область
+1,041 Algorithms	1 041 алгоритм
+3-D protein structure (P04637)	3D-структура белка (P04637)
+AI	ИИ
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	Настройте пару понятий, слой и силу выше, затем нажмите «Написать оба», чтобы сравнить генерации рядом.
+AlphaFold & PDB Metrics	Метрики AlphaFold и PDB
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	Спросите ассистента (⌘J): промпт, запросы, вызовы инструментов и затраты появятся здесь в реальном времени. Или загрузите пример ниже:
+Bio	Био
+Drag capabilities from the left palette or load a ready-made template:	Перетащите блоки из левой палитры или загрузите готовый шаблон:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	Перетащите модель или пакет .modeldive.json, либо нажмите ⌘V, чтобы вставить ссылку Hugging Face
+Fits comfortably in {}	Свободно помещается в {}
+Fits in {} (~{} tok/s)	Помещается в {} (~{} ток/с)
+Found on this computer	Найдено на этом компьютере
+Hardware fit	Совместимость с железом
+Interp	Интерп.
+Larger than {} — streams from disk	Больше {} — поток с диска
+Live Agent Trace Graph	Граф трассировки агента в реальном времени
+Offline interactive CS & AI lab	Интерактивная офлайн-лаборатория CS и ИИ
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	Нажмите «Патч» выше, чтобы пройти все позиции (слой, токен) и точно найти, где причинно восстанавливается верный ответ.
+Quick load:	Быстрая загрузка:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	Готово к сравнению обычного и управляемого вывода
+Ready to run activation patching	Готово к запуску патчинга активаций
+Start a Node Pipeline	Создать графовый конвейер
+Steering Strength	Сила управления
+Stream live LLM from Hub	Потоковая LLM из Hub
+Tight fit in {} — try Q4_K_M	Впритык к {} — попробуйте Q4_K_M
+Try in one click	Попробовать в один клик
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	Пройдите от токенов и эмбеддингов вверх по башне слоёв к пространству логитов и живому ландшафту сэмплера с дверями в комнаты весов, обучения и датасетов.

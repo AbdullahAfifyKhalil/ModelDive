@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	ورک اسپیس بنڈل (.modeldive.json)
 Workspace bundle	ورک اسپیس بنڈل
 settings	سیٹنگز
 {} recipes	{} ریسیپیز
+3-D World	3-D دنیا
+Agent Lab	ایجنٹ لیب
+Architecture Map	آرکیٹیکچر نقشہ
+Concept Search	تصور کی تلاش
+Cost & Carbon	لاگت اور کاربن
+Data Prep	ڈیٹا کی تیاری
+Dataset Link	ڈیٹا سیٹ لنک
+Embedding Space	ایمبیڈنگ اسپیس
+Franken-Model	فرینکن ماڈل
+Live Network	نیٹ ورک لائیو
+Logit Lens	لاجٹ لینز
+Loss Landscape	لاس منظرنامہ
+Model Card	ماڈل کارڈ
+Model Surgery	ماڈل سرجری
+Model Zoo	ماڈل چڑیا گھر
+Neuron Biographies	نیورون سوانح
+Red-Team Bench	ریڈ ٹیم بینچ
+Script Console	اسکرپٹ کنسول
+Text-to-Text	متن سے متن
+Thought Timeline	سوچ کی ٹائم لائن
+Tokenization Space	ٹوکنائزیشن اسپیس
+Training Runs	ٹریننگ رنز
+Watch Mode	واچ موڈ
+What-If Lab	اگر-تو لیب
+Model Sonification	ماڈل کی آواز
+Privacy & Memorisation	حافظہ اور رازداری
+Token Inspector	ٹوکنز کا معائنہ
+Explain Screen	یہ اسکرین سمجھائیں
+Guided Labs	رہنمائی شدہ تحقیقات
+Training Code	یہ کیسے سیکھتا ہے
+Paper Figures	مقالہ موڈ
+Checkpoint Timeline	ٹائم مشین
+API & MCP Server	API اور MCP سرور
+Activation Patching	ایکٹیویشن پیچنگ
+Architecture Designer	آرکیٹیکچر ڈیزائنر
+Attention Heads	اٹینشن ہیڈز
+Clear filter	فلٹر صاف کریں
+Close model	ماڈل بند کریں
+Collapse all sections	تمام حصے سمیٹیں
+Data & Bio	ڈیٹا اور بایو
+Deploy & Export	تعیناتی اور برآمد
+Eval Suites	جائزہ سوئٹس
+Expand all sections	تمام حصے پھیلائیں
+Failure Analysis	ناکامی کا تجزیہ
+Fine-Tune & Train	فائن ٹیون اور تربیت
+Graph (GNN)	گراف (GNN)
+Interactive Tutorial	انٹرایکٹو ٹیوٹوریل
+Interpret	تشریح
+Linear Probes	لینیئر پروبز
+Listen (Speech)	سنیں (تقریر)
+Live Galaxy	لائیو کہکشاں
+Loaded Models	لوڈ شدہ ماڈلز
+Math & Equations	ریاضی اور مساوات
+MoE Experts	MoE ماہرین
+MoE Routing	MoE روٹنگ
+Model tools	ماڈل ٹولز
+No matching views	کوئی مماثل منظر نہیں
+Node Pipeline	نوڈ پائپ لائن
+Quantise & Convert	کوانٹائز اور تبدیل کریں
+Recurrent State	تکراری حالت
+SAE Features	SAE خصوصیات
+Speak (TTS)	بولیں (TTS)
+Steering Vectors	اسٹیئرنگ ویکٹرز
+System & Hardware	سسٹم اور ہارڈویئر
+Trust & Safety	اعتماد اور تحفظ
+Upstream Releases	اپ اسٹریم ریلیزز
+VR / WebXR Headset	VR / WebXR ہیڈسیٹ
+Vision (See)	وژن (دیکھیں)
+Weight Editor	ویٹ ایڈیٹر
+Weight Health	ویٹ صحت
+Workspace	ورک اسپیس
+1,041 Algorithms	1,041 الگورتھمز
+3-D protein structure (P04637)	سہ جہتی پروٹین ساخت (P04637)
+AI	AI
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	اوپر تصور جوڑا، تہہ اور طاقت ترتیب دیں، پھر ساتھ ساتھ موازنے کے لیے دونوں لکھیں دبائیں۔
+AlphaFold & PDB Metrics	AlphaFold اور PDB پیمانے
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	اسسٹنٹ سے کچھ پوچھیں (⌘J): اس کا پرامپٹ، درخواستیں، ٹول کالز اور لاگت یہاں براہ راست نظر آئیں گی۔ یا نیچے سے نمونہ ٹریس لوڈ کریں:
+Bio	بائیو
+Drag capabilities from the left palette or load a ready-made template:	بائیں پیلیٹ سے اجزاء کھینچیں یا تیار شدہ ٹیمپلیٹ لوڈ کریں:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	ماڈل یا ‎.modeldive.json بنڈل چھوڑیں، یا کوئی بھی Hugging Face ربط چسپاں کرنے کے لیے ⌘V دبائیں
+Fits comfortably in {}	{} میں آسانی سے سما جاتا ہے
+Fits in {} (~{} tok/s)	{} میں سما جاتا ہے (~{} ٹوکن/سیکنڈ)
+Found on this computer	اس کمپیوٹر پر ملا
+Hardware fit	ہارڈویئر مطابقت
+Interp	تشریح
+Larger than {} — streams from disk	{} سے بڑا — ڈسک سے اسٹریم ہوتا ہے
+Live Agent Trace Graph	لائیو ایجنٹ ٹریس گراف
+Offline interactive CS & AI lab	آف لائن انٹرایکٹو CS اور AI لیب
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	ہر (تہہ، ٹوکن) مقام کو جانچنے اور صحیح جواب بحال ہونے کی جگہ معلوم کرنے کے لیے اوپر پیچ دبائیں۔
+Quick load:	فوری لوڈ:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	سادہ بمقابلہ رہنمائی شدہ آؤٹ پٹ کے موازنے کے لیے تیار
+Ready to run activation patching	ایکٹیویشن پیچنگ چلانے کے لیے تیار
+Start a Node Pipeline	نوڈ پائپ لائن شروع کریں
+Steering Strength	رہنمائی کی طاقت
+Stream live LLM from Hub	Hub سے لائیو LLM اسٹریم کریں
+Tight fit in {} — try Q4_K_M	{} میں تنگ — Q4_K_M آزمائیں
+Try in one click	ایک کلک میں آزمائیں
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	ٹوکنز اور ایمبیڈنگز سے تہوں کے ٹاور پر چڑھ کر لاجٹ اسپیس اور لائیو سیمپلر منظرنامے تک چلیں، جہاں اوزان، تربیت اور ڈیٹاسیٹ کمروں کے دروازے ہیں۔

@@ -163,14 +163,14 @@ impl Section {
         match self {
             Section::Inspect => mark("Inspect"),
             Section::Run => mark("Run"),
-            Section::Understand => mark("Understand"),
+            Section::Understand => mark("Interpret"),
             Section::Evaluate => mark("Evaluate"),
-            Section::Data => mark("Data"),
+            Section::Data => mark("Data & Bio"),
             Section::Convert => mark("Convert"),
             Section::Build => mark("Build"),
             Section::Train => mark("Train"),
             Section::Learn => mark("Learn"),
-            Section::App => mark("App"),
+            Section::App => mark("Workspace"),
         }
     }
 }

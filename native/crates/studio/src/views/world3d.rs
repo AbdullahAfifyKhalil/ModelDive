@@ -724,7 +724,7 @@ impl View for World {
             ctx.go = Some(crate::workspace::Target { view: v, prompt: Some(self.prompt.clone()), run: true, ..Default::default() });
         }
         let t = ui.theme;
-        let body = super::header(ui, r, &tr("3-D world"), &tr("One place for the whole path of a prompt: walk from the text through its tokens and embeddings, up the layer tower, into logit space and over the sampler landscape to the output. The sliders reshape the landscape live. Doors lead to rooms inside this world built from this model's own data (weights, training, datasets, the file, features, agent runs, sessions, recordings); glass panes open other views. The world map walks you anywhere; find any part and focus on it."));
+        let body = super::header(ui, r, &tr("3-D world"), &tr("Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms."));
         let Some(engine) = super::need_engine(ui, ctx, body) else { return };
         self.approach(&engine);
         if std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1") && self.walk.is_none() && self.stream.is_none() && self.error.is_none() {

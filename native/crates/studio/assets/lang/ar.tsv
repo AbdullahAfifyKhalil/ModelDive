@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	حزمة مساحة العمل (.modeldive.js
 Workspace bundle	حزمة مساحة العمل
 settings	الإعدادات
 {} recipes	{} وصفة
+3-D World	عالم 3-D
+Agent Lab	مختبر الوكلاء
+Architecture Map	خريطة البنية
+Concept Search	البحث عن مفهوم
+Cost & Carbon	التكلفة والكربون
+Data Prep	تحضير البيانات
+Dataset Link	رابط مجموعة البيانات
+Embedding Space	فضاء التضمين
+Franken-Model	نموذج فرانكنشتاين
+Live Network	الشبكة حيّة
+Logit Lens	عدسة اللوجِت
+Loss Landscape	مشهد الخسارة
+Model Card	بطاقة النموذج
+Model Surgery	جراحة النموذج
+Model Zoo	حديقة النماذج
+Neuron Biographies	سير العصبونات
+Red-Team Bench	منصة الاختبار العدائي
+Script Console	وحدة تحكم السكربت
+Text-to-Text	نص إلى نص
+Thought Timeline	الخط الزمني للتفكير
+Tokenization Space	فضاء الترميز
+Training Runs	تشغيلات التدريب
+Watch Mode	وضع المراقبة
+What-If Lab	مختبر ماذا لو
+Model Sonification	صوت النموذج
+Privacy & Memorisation	الحفظ والخصوصية
+Token Inspector	فحص الرموز
+Explain Screen	اشرح هذه الشاشة
+Guided Labs	تحقيقات موجّهة
+Training Code	كيف يتعلّم
+Paper Figures	وضع الورقة العلمية
+Checkpoint Timeline	آلة الزمن
+API & MCP Server	خادم API و MCP
+Activation Patching	ترقيع التفعيلات
+Architecture Designer	مصمم البنية
+Attention Heads	رؤوس الانتباه
+Clear filter	مسح التصفية
+Close model	إغلاق النموذج
+Collapse all sections	طي جميع الأقسام
+Data & Bio	البيانات والمعلوماتية الحيوية
+Deploy & Export	النشر والتصدير
+Eval Suites	مجموعات التقييم
+Expand all sections	توسيع جميع الأقسام
+Failure Analysis	تحليل الإخفاقات
+Fine-Tune & Train	الضبط الدقيق والتدريب
+Graph (GNN)	الرسوم البيانية (GNN)
+Interactive Tutorial	الدليل التفاعلي
+Interpret	التفسير
+Linear Probes	المسابر الخطية
+Listen (Speech)	الاستماع (الكلام)
+Live Galaxy	مجرة التوليد الحي
+Loaded Models	النماذج المحمّلة
+Math & Equations	الرياضيات والمعادلات
+MoE Experts	خبراء MoE
+MoE Routing	توجيه MoE
+Model tools	أدوات النموذج
+No matching views	لا توجد عروض مطابقة
+Node Pipeline	خط أنابيب العقد
+Quantise & Convert	التكميم والتحويل
+Recurrent State	الحالة المتكررة
+SAE Features	ميزات SAE
+Speak (TTS)	النطق (TTS)
+Steering Vectors	متجهات التوجيه
+System & Hardware	النظام والعتاد
+Trust & Safety	الثقة والأمان
+Upstream Releases	إصدارات المنبع
+VR / WebXR Headset	نظارة VR / WebXR
+Vision (See)	الرؤية (البصر)
+Weight Editor	محرر الأوزان
+Weight Health	صحة الأوزان
+Workspace	مساحة العمل
+1,041 Algorithms	1,041 خوارزمية
+3-D protein structure (P04637)	بنية بروتين ثلاثية الأبعاد (P04637)
+AI	الذكاء
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	اضبط زوج المفاهيم والطبقة والقوة أعلاه، ثم اضغط على «كتابة كليهما» لمقارنة التوليدين جنباً إلى جنب.
+AlphaFold & PDB Metrics	مقاييس AlphaFold وPDB
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	اسأل المساعد شيئاً (⌘J): يظهر طلبه واستدعاءات الأدوات والتكاليف هنا مباشرة. أو حمّل مساراً تجريبياً أدناه:
+Bio	حيوي
+Drag capabilities from the left palette or load a ready-made template:	اسحب الوحدات من اللوحة اليسرى أو حمّل قالباً جاهزاً:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	أفلت نموذجاً أو حزمة ‎.modeldive.json، أو اضغط ⌘V للصق أي رابط Hugging Face
+Fits comfortably in {}	يعمل براحة ضمن {}
+Fits in {} (~{} tok/s)	يعمل ضمن {} (~{} رمز/ث)
+Found on this computer	عُثر عليها على هذا الجهاز
+Hardware fit	توافق العتاد
+Interp	تفسير
+Larger than {} — streams from disk	أكبر من {} — يُبثّ من القرص
+Live Agent Trace Graph	مخطط تتبّع الوكيل المباشر
+Offline interactive CS & AI lab	مختبر علوم حاسوب وذكاء اصطناعي تفاعلي بلا إنترنت
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	اضغط «ترقيع» أعلاه لمسح كل موضع (طبقة، رمز) وتحديد مكان استعادة الإجابة الصحيحة سببياً.
+Quick load:	تحميل سريع:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	جاهز لمقارنة المخرجات العادية والموجّهة
+Ready to run activation patching	جاهز لتشغيل ترقيع التنشيط
+Start a Node Pipeline	ابدأ خط أنابيب عقدي
+Steering Strength	قوة التوجيه
+Stream live LLM from Hub	بث نموذج لغوي مباشر من Hub
+Tight fit in {} — try Q4_K_M	مساحة ضيقة ضمن {} — جرّب Q4_K_M
+Try in one click	جرّب بنقرة واحدة
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	تجول من الرموز والتضمينات صعوداً عبر برج الطبقات إلى فضاء اللوجيت ومشهد العينات الحي، مع أبواب لغرف الأوزان والتدريب والبيانات.

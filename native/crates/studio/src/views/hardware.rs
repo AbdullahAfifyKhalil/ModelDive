@@ -434,7 +434,7 @@ impl View for Hardware {
             let cpu = sys::cpu_seconds();
             self.cpu.push(((cpu - self.last_cpu) / dt / self.machine.cores as f64 * 100.0).clamp(0.0, 100.0) as f32);
             self.last_cpu = cpu;
-            self.memory.push(sys::memory_in_use().unwrap_or(0) as f32 / 1e9);
+            self.memory.push(sys::memory_in_use().unwrap_or(0) as f32 / (1u64 << 30) as f32);
             if self.memory.len() > HISTORY {
                 self.memory.remove(0);
                 self.cpu.remove(0);
@@ -456,14 +456,14 @@ impl View for Hardware {
         let tiles = r.take_top(64.0).0.columns(5, 10.0);
         stat(ui, tiles[0], &tr("Chip"), &self.machine.chip);
         stat(ui, tiles[1], &tr("Cores"), &if self.machine.efficiency_cores > 0 { format!("{} ({}P + {}E)", self.machine.cores, self.machine.performance_cores, self.machine.efficiency_cores) } else { self.machine.cores.to_string() });
-        stat(ui, tiles[2], &trf("Memory · {} free", &[&util::bytes(avail as f64)]), &util::bytes(self.machine.memory as f64));
+        stat(ui, tiles[2], &trf("Memory · {} free", &[&util::mem_bytes(avail as f64)]), &util::mem_bytes(self.machine.memory as f64));
         stat(ui, tiles[3], &tr("Bandwidth"), &self.machine.bandwidth.map(|b| format!("~{b:.0} GB/s")).unwrap_or(tr("unknown")));
         stat(ui, tiles[4], &tr("Pressure"), &tr([mark("normal"), mark("warning"), mark("critical")][pressure as usize]));
         let mut y = r.y + 80.0;
 
         // Live lines: memory and CPU of this process.
         let (left, right) = Rect::new(r.x, y, r.w, 150.0).columns(2, 12.0).into_iter().fold((Rect::default(), Rect::default()), |acc, c| if acc.0.w == 0.0 { (c, acc.1) } else { (acc.0, c) });
-        for (area, title, values, top, unit) in [(left, mark("ModelDive memory"), &self.memory, (self.machine.memory as f32 / 1e9).max(1.0), "GB"), (right, mark("ModelDive CPU, all cores"), &self.cpu, 100.0, "%")] {
+        for (area, title, values, top, unit) in [(left, mark("ModelDive memory"), &self.memory, (self.machine.memory as f32 / (1u64 << 30) as f32).max(1.0), "GB"), (right, mark("ModelDive CPU, all cores"), &self.cpu, 100.0, "%")] {
             let inner = ui.panel(area, &tr(title));
             let last = values.last().copied().unwrap_or(0.0);
             ui.label_right(Rect::new(area.x, area.y + 6.0, area.w - 14.0, 22.0), &format!("{last:.1} {unit}"), 13.0, Font::Mono, t.ink);

@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	작업 공간 번들(.modeldive.json)
 Workspace bundle	작업 공간 번들
 settings	설정
 {} recipes	{}개 레시피
+3-D World	3-D 월드
+Agent Lab	에이전트 랩
+Architecture Map	아키텍처 맵
+Concept Search	개념 검색
+Cost & Carbon	비용과 탄소
+Data Prep	데이터 준비
+Dataset Link	데이터셋 링크
+Embedding Space	임베딩 공간
+Franken-Model	프랑켄 모델
+Live Network	네트워크 라이브
+Logit Lens	로짓 렌즈
+Loss Landscape	손실 지형
+Model Card	모델 카드
+Model Surgery	모델 수술
+Model Zoo	모델 동물원
+Neuron Biographies	뉴런 전기
+Red-Team Bench	레드팀 벤치
+Script Console	스크립트 콘솔
+Text-to-Text	텍스트 투 텍스트
+Thought Timeline	생각의 타임라인
+Tokenization Space	토큰화 공간
+Training Runs	학습 실행
+Watch Mode	감시 모드
+What-If Lab	가정 실험실
+Model Sonification	모델의 소리
+Privacy & Memorisation	암기 및 개인정보 보호
+Token Inspector	토큰 살펴보기
+Explain Screen	이 화면 설명
+Guided Labs	안내형 조사
+Training Code	학습 방식
+Paper Figures	논문 모드
+Checkpoint Timeline	타임머신
+API & MCP Server	API 및 MCP 서버
+Activation Patching	활성화 패칭
+Architecture Designer	아키텍처 디자이너
+Attention Heads	어텐션 헤드
+Clear filter	필터 지우기
+Close model	모델 닫기
+Collapse all sections	모든 섹션 접기
+Data & Bio	데이터 및 바이오
+Deploy & Export	배포 및 내보내기
+Eval Suites	평가 스위트
+Expand all sections	모든 섹션 펼치기
+Failure Analysis	실패 분석
+Fine-Tune & Train	파인튜닝 및 학습
+Graph (GNN)	그래프 (GNN)
+Interactive Tutorial	대화형 튜토리얼
+Interpret	해석
+Linear Probes	선형 프로브
+Listen (Speech)	듣기 (음성 인식)
+Live Galaxy	라이브 갤럭시
+Loaded Models	로드된 모델
+Math & Equations	수학 및 수식
+MoE Experts	MoE 전문가
+MoE Routing	MoE 라우팅
+Model tools	모델 도구
+No matching views	일치하는 보기 없음
+Node Pipeline	노드 파이프라인
+Quantise & Convert	양자화 및 변환
+Recurrent State	순환 상태
+SAE Features	SAE 특징
+Speak (TTS)	말하기 (TTS)
+Steering Vectors	조향 벡터
+System & Hardware	시스템 및 하드웨어
+Trust & Safety	신뢰 및 안전
+Upstream Releases	업스트림 릴리스
+VR / WebXR Headset	VR / WebXR 헤드셋
+Vision (See)	비전 (보기)
+Weight Editor	가중치 편집기
+Weight Health	가중치 상태
+Workspace	작업 공간
+1,041 Algorithms	1,041개 알고리즘
+3-D protein structure (P04637)	3D 단백질 구조 (P04637)
+AI	AI
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	위에서 개념 쌍, 레이어, 강도를 조정한 뒤 둘 다 생성을 누르면 결과를 나란히 비교할 수 있습니다.
+AlphaFold & PDB Metrics	AlphaFold 및 PDB 지표
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	어시스턴트에게 질문하세요 (⌘J): 프롬프트, 요청, 도구 호출, 비용이 실시간으로 표시됩니다. 또는 아래 샘플 트레이스를 불러오세요:
+Bio	바이오
+Drag capabilities from the left palette or load a ready-made template:	왼쪽 팔레트에서 노드를 끌어오거나 준비된 템플릿을 불러오세요:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	모델이나 .modeldive.json 번들을 드롭하거나 ⌘V로 Hugging Face URL을 붙여넣으세요
+Fits comfortably in {}	{}에 여유롭게 맞음
+Fits in {} (~{} tok/s)	{}에 맞음 (~{} tok/s)
+Found on this computer	이 컴퓨터에서 발견됨
+Hardware fit	하드웨어 적합성
+Interp	해석
+Larger than {} — streams from disk	{} 초과 — 디스크에서 스트리밍
+Live Agent Trace Graph	실시간 에이전트 트레이스 그래프
+Offline interactive CS & AI lab	오프라인 대화형 CS·AI 연구실
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	위의 패치를 눌러 모든 (레이어, 토큰) 위치를 탐색하고 정상 응답이 인과적으로 복원되는 지점을 찾으세요.
+Quick load:	빠른 불러오기:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	일반 출력과 스티어링 출력 비교 준비 완료
+Ready to run activation patching	활성화 패칭 실행 준비 완료
+Start a Node Pipeline	노드 파이프라인 시작
+Steering Strength	스티어링 강도
+Stream live LLM from Hub	Hub에서 실시간 LLM 스트리밍
+Tight fit in {} — try Q4_K_M	{}에서 빠듯함 — Q4_K_M 권장
+Try in one click	원클릭으로 체험하기
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	토큰과 임베딩에서 레이어 타워를 올라 로짓 공간과 실시간 샘플러 지형으로 걸어가며, 가중치·학습·데이터셋 방으로 이어집니다.

@@ -41,6 +41,29 @@ impl Studio {
         if self.modal_open() {
             return;
         }
+        // Global Paste (⌘V / Ctrl+V when no text field is focused): open a pasted Hugging Face or
+        // Kaggle URL, `.modeldive.json` workspace bundle, or local model path directly.
+        if ui.state.focus.is_none() {
+            if let Some(pasted) = ui.input.paste.as_deref().map(str::trim).filter(|s| !s.is_empty() && !s.contains('\n')) {
+                if pasted.starts_with("hf://") || pasted.contains("huggingface.co/") || pasted.contains("hf.co/") {
+                    self.open_hub(pasted);
+                    return;
+                }
+                if pasted.starts_with("kaggle://") || pasted.contains("kaggle.com/models/") || pasted.contains("kaggle.com/datasets/") {
+                    self.open_kaggle_browser(pasted);
+                    return;
+                }
+                let p = std::path::Path::new(pasted);
+                if p.exists() {
+                    if port::is_bundle_path(p) {
+                        self.port.open_dropped_bundle(p, &mut self.ctx);
+                    } else {
+                        self.ctx.opening = Some(crate::open(p.to_path_buf()));
+                    }
+                    return;
+                }
+            }
+        }
         if ui.input.command_key('[') {
             self.back();
         }

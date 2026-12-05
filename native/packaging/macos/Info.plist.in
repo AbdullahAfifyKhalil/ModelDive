@@ -320,6 +320,18 @@
 				<string>feather</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>ModelDive workspace bundle</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>CFBundleTypeExtensions</key>
+			<array>
+				<string>modeldive</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>

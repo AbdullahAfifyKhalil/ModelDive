@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	Gói Không gian làm việc (.modeldive.json
 Workspace bundle	Gói không gian làm việc
 settings	cài đặt
 {} recipes	{} công thức
+3-D World	Thế giới 3-D
+Agent Lab	Phòng thí nghiệm tác tử
+Architecture Map	Bản đồ kiến trúc
+Concept Search	Tìm khái niệm
+Cost & Carbon	Chi phí & carbon
+Data Prep	Chuẩn bị dữ liệu
+Dataset Link	Liên kết bộ dữ liệu
+Embedding Space	Không gian nhúng
+Franken-Model	Mô hình Franken
+Live Network	Mạng trực tiếp
+Logit Lens	Thấu kính logit
+Loss Landscape	Cảnh quan loss
+Model Card	Thẻ mô hình
+Model Surgery	Phẫu thuật mô hình
+Model Zoo	Vườn mô hình
+Neuron Biographies	Tiểu sử nơ-ron
+Red-Team Bench	Bài đo red-team
+Script Console	Console tập lệnh
+Text-to-Text	Văn bản sang văn bản
+Thought Timeline	Dòng thời gian suy nghĩ
+Tokenization Space	Không gian token hóa
+Training Runs	Các lượt chạy huấn luyện
+Watch Mode	Chế độ theo dõi
+What-If Lab	Phòng thí nghiệm giả định
+Model Sonification	Âm thanh của mô hình
+Privacy & Memorisation	Ghi nhớ & quyền riêng tư
+Token Inspector	Kiểm tra token
+Explain Screen	Giải thích màn hình này
+Guided Labs	Điều tra có hướng dẫn
+Training Code	Cách nó học
+Paper Figures	Chế độ bài báo
+Checkpoint Timeline	Cỗ máy thời gian
+API & MCP Server	Máy chủ API & MCP
+Activation Patching	Vá kích hoạt
+Architecture Designer	Thiết kế kiến trúc
+Attention Heads	Đầu chú ý
+Clear filter	Xóa bộ lọc
+Close model	Đóng mô hình
+Collapse all sections	Thu gọn tất cả mục
+Data & Bio	Dữ liệu & Sinh tin
+Deploy & Export	Triển khai & Xuất
+Eval Suites	Bộ đánh giá
+Expand all sections	Mở rộng tất cả mục
+Failure Analysis	Phân tích lỗi
+Fine-Tune & Train	Tinh chỉnh & Huấn luyện
+Graph (GNN)	Đồ thị (GNN)
+Interactive Tutorial	Hướng dẫn tương tác
+Interpret	Diễn giải
+Linear Probes	Đầu dò tuyến tính
+Listen (Speech)	Nghe (Giọng nói)
+Live Galaxy	Thiên hà trực tiếp
+Loaded Models	Mô hình đã tải
+Math & Equations	Toán & Phương trình
+MoE Experts	Chuyên gia MoE
+MoE Routing	Định tuyến MoE
+Model tools	Công cụ mô hình
+No matching views	Không có chế độ xem phù hợp
+Node Pipeline	Quy trình nút
+Quantise & Convert	Lượng tử hóa & Chuyển đổi
+Recurrent State	Trạng thái hồi quy
+SAE Features	Đặc trưng SAE
+Speak (TTS)	Nói (TTS)
+Steering Vectors	Vector điều hướng
+System & Hardware	Hệ thống & Phần cứng
+Trust & Safety	Tin cậy & An toàn
+Upstream Releases	Bản phát hành nguồn
+VR / WebXR Headset	Kính VR / WebXR
+Vision (See)	Thị giác (Xem)
+Weight Editor	Trình sửa trọng số
+Weight Health	Sức khỏe trọng số
+Workspace	Không gian làm việc
+1,041 Algorithms	1.041 thuật toán
+3-D protein structure (P04637)	Cấu trúc protein 3D (P04637)
+AI	AI
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	Điều chỉnh cặp khái niệm, lớp và cường độ ở trên, rồi nhấn Viết cả hai để so sánh song song.
+AlphaFold & PDB Metrics	Chỉ số AlphaFold & PDB
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	Hỏi trợ lý điều gì đó (⌘J): prompt, yêu cầu, lời gọi công cụ và chi phí sẽ hiện trực tiếp tại đây. Hoặc tải một dấu vết mẫu bên dưới:
+Bio	Sinh học
+Drag capabilities from the left palette or load a ready-made template:	Kéo khối từ bảng bên trái hoặc tải một mẫu có sẵn:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	Thả mô hình hoặc gói .modeldive.json, hoặc nhấn ⌘V để dán bất kỳ URL Hugging Face nào
+Fits comfortably in {}	Vừa thoải mái trong {}
+Fits in {} (~{} tok/s)	Vừa trong {} (~{} tok/s)
+Found on this computer	Tìm thấy trên máy tính này
+Hardware fit	Độ phù hợp phần cứng
+Interp	Giải thích
+Larger than {} — streams from disk	Lớn hơn {} — phát trực tiếp từ ổ đĩa
+Live Agent Trace Graph	Đồ thị dấu vết tác tử trực tiếp
+Offline interactive CS & AI lab	Phòng thí nghiệm CS & AI tương tác ngoại tuyến
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	Nhấn Vá ở trên để quét mọi vị trí (lớp, token) và xác định chính xác nơi câu trả lời đúng được khôi phục nhân quả.
+Quick load:	Tải nhanh:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	Sẵn sàng so sánh đầu ra thường và đầu ra định hướng
+Ready to run activation patching	Sẵn sàng chạy vá kích hoạt
+Start a Node Pipeline	Bắt đầu đường ống nút
+Steering Strength	Cường độ định hướng
+Stream live LLM from Hub	Phát trực tiếp LLM từ Hub
+Tight fit in {} — try Q4_K_M	Hơi chật trong {} — thử Q4_K_M
+Try in one click	Thử trong một cú nhấp
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	Đi từ token và nhúng lên tháp lớp vào không gian logit và địa hình bộ lấy mẫu trực tiếp, cùng các cửa dẫn tới phòng trọng số, huấn luyện và tập dữ liệu.

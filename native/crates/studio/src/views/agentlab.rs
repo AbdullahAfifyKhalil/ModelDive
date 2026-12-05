@@ -482,10 +482,35 @@ impl AgentLab {
             (sx - mx).abs() + (sy - my).abs() < 3.0
         } {
             // A click on the background (not a drag) clears the selection.
+            self.selected = None;
         }
         if n == 0 {
-            let msg = if self.key == "live" { tr("Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or pick a sample, a recording or an import above.") } else { tr("This run is empty.") };
-            ui.paragraph(Rect::new(area.x + 40.0, area.y + area.h / 2.0 - 30.0, (area.w - 80.0).min(640.0), 60.0), &msg, 13.5, Font::Regular, t.muted);
+            let cw = 540.0f32.min((area.w - 40.0).max(260.0));
+            let ch = 176.0;
+            let card = Rect::new(area.x + (area.w - cw) * 0.5, area.y + (area.h - ch) * 0.44, cw, ch);
+            ui.card(card);
+            let inner = card.inset(20.0);
+            ui.label(Rect::new(inner.x, inner.y, inner.w, 22.0), &tr("Live Agent Trace Graph"), 15.0, Font::Bold, t.ink);
+            let msg = if self.key == "live" {
+                tr("Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:")
+            } else {
+                tr("This run is empty.")
+            };
+            let mh = ui.paragraph(Rect::new(inner.x, inner.y + 28.0, inner.w, 48.0), &msg, 12.5, Font::Regular, t.ink2);
+            let by = inner.y + 36.0 + mh;
+            let mut bx = inner.x;
+            let mut open_sample: Option<&'static str> = None;
+            for &(skey, title, _) in &SAMPLES {
+                let lbl = tr(title);
+                let bw = ui.button_width(&lbl) + 6.0;
+                if bx + bw <= inner.right() + 2.0 && ui.button(Rect::new(bx, by, bw, 30.0), &lbl, ButtonKind::Normal) {
+                    open_sample = Some(skey);
+                }
+                bx += bw + 8.0;
+            }
+            if let Some(skey) = open_sample {
+                let _ = self.open(skey);
+            }
         }
         // Legend and zoom.
         let mut x = area.x + 10.0;

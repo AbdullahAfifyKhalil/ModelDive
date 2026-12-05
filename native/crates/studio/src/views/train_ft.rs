@@ -15,7 +15,7 @@ use modeldive_engine::train::finetune::{Event, StepEvent};
 use modeldive_engine::train::run::Control;
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::charts::{self, Series};
-use modeldive_ui::{ButtonKind, Font, Ui};
+use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::stat;
 use crate::components::act;
@@ -401,11 +401,17 @@ impl FineTune {
     fn draw_recipe(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         let model = ctx.model.as_ref().and_then(|m| m.path.file_name()).map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
-        let inner = ui.panel(r, &trf("Fine-tune {}", &[&model]));
+        let inner_box = ui.panel(r, &trf("Fine-tune {}", &[&model]));
+        ui.scroll(id("ft-recipe-scroll"), inner_box, |ui, inner| {
         let lw = 120.0;
         let mut y = inner.y;
         let row = |ui: &mut Ui, y: f32, label: &str| ui.label(Rect::new(inner.x, y + 6.0, lw, 20.0), label, 12.0, Font::Regular, t.muted);
-        row(ui, y, &tr("Method"));
+        let meth_lbl = tr("Method");
+        let mlw = ui.text_width(&meth_lbl, 12.0, Font::Regular).min(lw - 22.0);
+        ui.label(Rect::new(inner.x, y + 6.0, mlw + 4.0, 20.0), &meth_lbl, 12.0, Font::Regular, t.muted);
+        crate::components::help::info_at(ui, inner.x + mlw + 6.0, y + 7.0, &meth_lbl, || {
+            "### Fine-Tuning Method\n- **LoRA / QLoRA**: Trains lightweight low-rank adapters (`r`, `alpha`) while freezing base weights.\n- **DPO / SimPO / ORPO**: Preference alignment on `(prompt, chosen, rejected)` pairs.\n- **Full fine-tune**: Updates every weight (configure on the Recipe tab).".into()
+        });
         let opts: Vec<String> = METHOD_NAMES.iter().map(|s| tr(s)).collect();
         if let Some(k) = act::dropdown(ui, "finetune", 0x7B_01, Rect::new(inner.x + lw, y, inner.w - lw, 30.0), &opts, self.method) {
             self.method = k;
@@ -421,7 +427,8 @@ impl FineTune {
         act::text_field(ui, "finetune", 0x7B_02, Rect::new(inner.x + lw, y, inner.w - lw, 30.0), &mut v, "chat.jsonl");
         self.dataset = v;
         y += 36.0;
-        let hint = if (2..5).contains(&self.method) { tr("Rows with prompt, chosen and rejected (text or messages); the frozen base is the reference.") } else { tr("Rows with messages, prompt + completion, instruction + output, or text; loss on the assistant's tokens.") };
+        let is_pref = (2..5).contains(&self.method);
+        let hint = if is_pref { tr("Rows with prompt, chosen and rejected (text or messages); the frozen base is the reference.") } else { tr("Rows with messages, prompt + completion, instruction + output, or text; loss on the assistant's tokens.") };
         let hh = ui.paragraph(Rect::new(inner.x, y, inner.w, 40.0), &hint, 11.0, Font::Regular, t.ink2);
         y += hh + 8.0;
         ui.label(Rect::new(inner.x, y, inner.w, 18.0), &tr("Target modules"), 12.0, Font::Medium, t.ink2);
@@ -435,15 +442,20 @@ impl FineTune {
         }
         y += 56.0;
         let half = (inner.w - 12.0) / 2.0;
-        for (i, (_, label)) in FIELDS.iter().enumerate() {
-            let x = inner.x + (i % 2) as f32 * (half + 12.0);
-            let yy = y + (i / 2) as f32 * 34.0;
+        let mut slot = 0usize;
+        for (i, (key, label)) in FIELDS.iter().enumerate() {
+            if *key == "beta" && !is_pref {
+                continue;
+            }
+            let x = inner.x + (slot % 2) as f32 * (half + 12.0);
+            let yy = y + (slot / 2) as f32 * 34.0;
             ui.label(Rect::new(x, yy + 6.0, half - 84.0, 20.0), &tr(label), 12.0, Font::Regular, t.muted);
             let mut v = self.fields[i].clone();
             act::text_field(ui, "finetune", 0x7B_10 + i as u64, Rect::new(x + half - 80.0, yy, 80.0, 28.0), &mut v, "");
             self.fields[i] = v;
+            slot += 1;
         }
-        y += FIELDS.len().div_ceil(2) as f32 * 34.0 + 4.0;
+        y += slot.div_ceil(2) as f32 * 34.0 + 4.0;
         let mut on = self.rslora;
         act::checkbox(ui, "finetune", Rect::new(inner.x, y, half, 24.0), "rsLoRA", &mut on);
         self.rslora = on;
@@ -475,7 +487,7 @@ impl FineTune {
         y += 44.0;
         if self.wants_full() {
             ui.paragraph(Rect::new(inner.x, y, inner.w, 40.0), &tr("A full fine-tune trains every weight: set it up on the Recipe tab."), 11.5, Font::Regular, t.ink2);
-            return;
+            return (y + 44.0 - inner.y).max(0.0);
         }
         // After a run: what to do with the adapter.
         let has = self.adapter.as_ref().is_some_and(|d| d.join("adapter_model.safetensors").exists());
@@ -505,15 +517,19 @@ impl FineTune {
             y += 36.0;
             let path = self.adapter.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
             ui.label(Rect::new(inner.x, y, inner.w, 16.0), &trf("Adapter (PEFT): {}", &[&path]), 10.5, Font::Mono, t.muted);
+            y += 20.0;
             if let Some(j) = &self.export {
                 let s = match &j.result {
                     None => j.progress.get().1,
                     Some(Ok(v)) => trf("Exported to {}", &[&v.get("merged").and_then(Json::as_str).unwrap_or("")]),
                     Some(Err(e)) => e.clone(),
                 };
-                ui.label(Rect::new(inner.x, y + 18.0, inner.w, 16.0), &s, 10.5, Font::Regular, t.ink2);
+                ui.label(Rect::new(inner.x, y, inner.w, 16.0), &s, 10.5, Font::Regular, t.ink2);
+                y += 20.0;
             }
         }
+        (y + 12.0 - inner.y).max(0.0)
+        });
     }
 
     fn draw_estimate(&mut self, ui: &mut Ui, r: Rect) {

@@ -9616,3 +9616,103 @@ Workspace Bundle (.modeldive.json)	Bungkusan Ruang Kerja (.modeldive.json)
 Workspace bundle	Bungkusan ruang kerja
 settings	tetapan
 {} recipes	{} resipi
+3-D World	Dunia 3-D
+Agent Lab	Makmal ejen
+Architecture Map	Peta seni bina
+Concept Search	Pencarian konsep
+Cost & Carbon	Kos & karbon
+Data Prep	Penyediaan data
+Dataset Link	Pautan set data
+Embedding Space	Ruang benaman
+Franken-Model	Model Franken
+Live Network	Rangkaian secara langsung
+Logit Lens	Kanta logit
+Loss Landscape	Lanskap loss
+Model Card	Kad model
+Model Surgery	Pembedahan model
+Model Zoo	Zoo model
+Neuron Biographies	Biografi neuron
+Red-Team Bench	Bench red-team
+Script Console	Konsol skrip
+Text-to-Text	Teks ke teks
+Thought Timeline	Garis masa fikiran
+Tokenization Space	Ruang tokenisasi
+Training Runs	Larian latihan
+Watch Mode	Mod pantau
+What-If Lab	Makmal bagaimana-jika
+Model Sonification	Bunyi model
+Privacy & Memorisation	Penghafalan dan privasi
+Token Inspector	Periksa token
+Explain Screen	Terangkan skrin ini
+Guided Labs	Siasatan berpandu
+Training Code	Cara ia belajar
+Paper Figures	Mod kertas kajian
+Checkpoint Timeline	Mesin masa
+API & MCP Server	Pelayan API & MCP
+Activation Patching	Tampalan Pengaktifan
+Architecture Designer	Pereka Seni Bina
+Attention Heads	Kepala Perhatian
+Clear filter	Kosongkan penapis
+Close model	Tutup model
+Collapse all sections	Runtuhkan semua bahagian
+Data & Bio	Data & Bio
+Deploy & Export	Lancar & Eksport
+Eval Suites	Sut Penilaian
+Expand all sections	Kembangkan semua bahagian
+Failure Analysis	Analisis Kegagalan
+Fine-Tune & Train	Penalaan Halus & Latih
+Graph (GNN)	Graf (GNN)
+Interactive Tutorial	Tutorial Interaktif
+Interpret	Tafsir
+Linear Probes	Prob Linear
+Listen (Speech)	Dengar (Pertuturan)
+Live Galaxy	Galaksi Langsung
+Loaded Models	Model Dimuatkan
+Math & Equations	Matematik & Persamaan
+MoE Experts	Pakar MoE
+MoE Routing	Penghalaan MoE
+Model tools	Alat model
+No matching views	Tiada paparan sepadan
+Node Pipeline	Saluran Paip Nod
+Quantise & Convert	Kuantum & Tukar
+Recurrent State	Keadaan Berulang
+SAE Features	Ciri SAE
+Speak (TTS)	Tutur (TTS)
+Steering Vectors	Vektor Panduan
+System & Hardware	Sistem & Perkakasan
+Trust & Safety	Kepercayaan & Keselamatan
+Upstream Releases	Keluaran Huluan
+VR / WebXR Headset	Set Kepala VR / WebXR
+Vision (See)	Visi (Lihat)
+Weight Editor	Editor Pemberat
+Weight Health	Kesihatan Pemberat
+Workspace	Ruang Kerja
+1,041 Algorithms	1,041 Algoritma
+3-D protein structure (P04637)	Struktur protein 3D (P04637)
+AI	AI
+Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations.	Laraskan pasangan konsep, lapisan dan kekuatan di atas, kemudian tekan Tulis kedua-duanya untuk melihat perbandingan sebelah-menyebelah.
+AlphaFold & PDB Metrics	Metrik AlphaFold & PDB
+AlphaFold p53	AlphaFold p53
+Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	Tanya pembantu sesuatu (⌘J): gesaan, permintaan, panggilan alat dan kos dipaparkan secara langsung di sini. Atau muatkan jejak contoh di bawah:
+Bio	Bio
+Drag capabilities from the left palette or load a ready-made template:	Seret keupayaan dari palet kiri atau muatkan templat sedia guna:
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	Lepaskan model atau berkas .modeldive.json, atau tekan ⌘V untuk menampal mana-mana URL Hugging Face
+Fits comfortably in {}	Muat dengan selesa dalam {}
+Fits in {} (~{} tok/s)	Muat dalam {} (~{} tok/s)
+Found on this computer	Ditemui pada komputer ini
+Hardware fit	Kesesuaian perkakasan
+Interp	Interp
+Larger than {} — streams from disk	Lebih besar daripada {} — strim dari cakera
+Live Agent Trace Graph	Graf Jejak Ejen Langsung
+Offline interactive CS & AI lab	Makmal CS & AI interaktif luar talian
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	Tekan Tampal di atas untuk mengimbas setiap kedudukan (lapisan, token) dan mengenal pasti tempat jawapan bersih dipulihkan secara sebab-akibat.
+Quick load:	Muat pantas:
+Qwen2.5-0.5B	Qwen2.5-0.5B
+Ready to compare plain vs. steered output	Sedia membandingkan output biasa lwn terarah
+Ready to run activation patching	Sedia menjalankan penampalan pengaktifan
+Start a Node Pipeline	Mulakan Saluran Paip Nod
+Steering Strength	Kekuatan Pemanduan
+Stream live LLM from Hub	Strim LLM langsung dari Hub
+Tight fit in {} — try Q4_K_M	Sempit dalam {} — cuba Q4_K_M
+Try in one click	Cuba dengan satu klik
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	Berjalan dari token dan pembenaman menaiki menara lapisan ke ruang logit dan landskap pensampel langsung, dengan pintu ke bilik pemberat, latihan dan set data.

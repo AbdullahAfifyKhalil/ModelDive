@@ -1,4 +1,5 @@
-# Automated tagged releases for macOS (.dmg), Windows (.zip), and Linux (.deb).
+# Automated ready-to-run desktop releases for macOS (Universal .dmg),
+# Windows (.msi installer + portable .zip), and Linux (.deb + .AppImage + .tar.gz).
 name: release
 
 on:
@@ -8,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v0.1.0)"
+        description: "Release tag (e.g. v0.2.0)"
         required: true
 
 permissions:
@@ -19,15 +20,19 @@ env:
 
 jobs:
   macos:
-    name: macOS (.dmg)
+    name: macOS Universal (.dmg)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rust toolchain
-        run: rustup toolchain install stable --profile minimal && rustup default stable
-      - name: Build macOS .app and .dmg
+      - name: Rust toolchain (Apple Silicon + Intel)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Build Universal ModelDive.app and .dmg
         env:
-          MODELDIVE_BUILD: ${{ github.ref_name }}
+          MODELDIVE_BUILD: ${{ inputs.tag || github.ref_name }}
+          UNIVERSAL: "1"
         run: native/packaging/macos/build_app.sh native/dist
       - uses: actions/upload-artifact@v4
         with:
@@ -35,44 +40,59 @@ jobs:
           path: native/dist/*.dmg
 
   windows:
-    name: Windows (.zip)
+    name: Windows (.msi + .zip)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rust toolchain
-        run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add x86_64-pc-windows-msvc
-      - name: Build Windows .zip
+      - name: Rust toolchain & WiX v4
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add x86_64-pc-windows-msvc
+          dotnet tool install --global wix --version 4.0.6
+          echo "$HOME\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Build Windows .zip and .msi installer
         shell: pwsh
         env:
-          MODELDIVE_BUILD: ${{ github.ref_name }}
-        run: native/packaging/windows/build_zip.ps1 -Out native/dist
+          MODELDIVE_BUILD: ${{ inputs.tag || github.ref_name }}
+        run: native/packaging/windows/build_zip.ps1 -Msi -Out native/dist
       - uses: actions/upload-artifact@v4
         with:
           name: release-windows
-          path: native/dist/*.zip
+          path: |
+            native/dist/*.zip
+            native/dist/*.msi
 
   linux:
-    name: Linux (.deb)
+    name: Linux (.deb + .AppImage + .tar.gz)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rust toolchain & X11 headers
+      - name: Rust toolchain, X11 headers & appimagetool
         run: |
-          rustup toolchain install stable --profile minimal && rustup default stable
-          sudo apt-get update && sudo apt-get install -y libx11-dev dpkg-dev
-      - name: Build Linux .deb
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          sudo apt-get update && sudo apt-get install -y libx11-dev dpkg-dev curl
+          curl -fSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          sudo mv /tmp/appimagetool /usr/local/bin/appimagetool
+      - name: Build Linux .deb, .AppImage and .tar.gz
         env:
-          MODELDIVE_BUILD: ${{ github.ref_name }}
-        run: native/packaging/linux/build_linux.sh deb native/dist
+          MODELDIVE_BUILD: ${{ inputs.tag || github.ref_name }}
+        run: native/packaging/linux/build_linux.sh all native/dist
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux
-          path: native/dist/*.deb
+          path: |
+            native/dist/*.deb
+            native/dist/*.AppImage
+            native/dist/*.tar.gz
 
   publish:
     name: Publish GitHub Release
     needs: [macos, windows, linux]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -83,10 +103,39 @@ jobs:
       - name: Generate SHA-256 checksums
         working-directory: dist
         run: sha256sum * > SHA256SUMS.txt
-      - name: Create GitHub Release
+      - name: Compose release notes
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cat > release-notes.md <<'EOF'
+          ## Ready-to-Run Downloads
+
+          Zero-dependency native desktop installers — **no Python, no Rust, and no internet connection required** once downloaded. On first launch, ModelDive plays its animated intro and automatically opens the interactive 8-chapter **App Tour** so you can explore right away.
+
+          | Platform | Download | How to Install & Open |
+          | :--- | :--- | :--- |
+          | **macOS** *(Apple Silicon & Intel)* | `ModelDive-*-macos-universal.dmg` | Open the `.dmg`, drag **ModelDive.app** into **Applications**, and launch. *(First open on unsigned builds: run `xattr -dr com.apple.quarantine /Applications/ModelDive.app` or **Right-Click → Open**.)* |
+          | **Windows** *(64-bit Installer)* | `ModelDive-*-windows-x64.msi` | Double-click to install with Start Menu shortcut and model file associations. *(If SmartScreen prompts, click **More info → Run anyway**.)* |
+          | **Windows** *(Portable)* | `ModelDive-*-windows-x64.zip` | Extract anywhere and double-click `modeldive.exe`. |
+          | **Linux** *(Universal Portable)* | `ModelDive-*-x86_64.AppImage` | `chmod +x ModelDive-*.AppImage && ./ModelDive-*.AppImage` |
+          | **Linux** *(Debian / Ubuntu)* | `modeldive_*_amd64.deb` | `sudo apt install ./modeldive_*_amd64.deb` |
+          | **Linux** *(CLI / Standalone)* | `ModelDive-*-linux-x86_64.tar.gz` | Extract and run `./modeldive`. |
+
+          Verify downloads anytime with `sha256sum -c SHA256SUMS.txt`.
+
+          ---
+          EOF
+      - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/* \
-            --title "ModelDive ${GITHUB_REF_NAME}" \
-            --generate-notes
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" dist/* --clobber
+            gh release edit "${TAG}" --title "ModelDive ${TAG}" --notes-file release-notes.md
+          else
+            gh release create "${TAG}" dist/* \
+              --title "ModelDive ${TAG}" \
+              --notes-file release-notes.md \
+              --generate-notes
+          fi

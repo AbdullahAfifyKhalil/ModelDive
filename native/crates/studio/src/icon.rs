@@ -129,3 +129,34 @@ pub fn png(size: usize) -> Vec<u8> {
     let c = render(size);
     modeldive_ui::png::encode(&c.px, c.w, c.h)
 }
+
+/// Multi-resolution Windows `.ico` file (32, 64, 256 px PNG entries; supported by Windows Vista+).
+pub fn ico() -> Vec<u8> {
+    let sizes: [usize; 3] = [32, 64, 256];
+    let imgs: Vec<(usize, Vec<u8>)> = sizes.into_iter().map(|s| (s, png(s))).collect();
+    let count = imgs.len() as u16;
+    let header_len = 6 + imgs.len() * 16;
+    let total_len: usize = header_len + imgs.iter().map(|(_, b)| b.len()).sum::<usize>();
+    let mut out = Vec::with_capacity(total_len);
+    // ICONDIR: reserved(0), type(1 = ICO), count
+    out.extend_from_slice(&0u16.to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&count.to_le_bytes());
+    let mut offset = header_len as u32;
+    for (s, bytes) in &imgs {
+        let dim = if *s >= 256 { 0u8 } else { *s as u8 };
+        out.push(dim); // width (0 = 256)
+        out.push(dim); // height (0 = 256)
+        out.push(0); // color palette
+        out.push(0); // reserved
+        out.extend_from_slice(&1u16.to_le_bytes()); // color planes
+        out.extend_from_slice(&32u16.to_le_bytes()); // bits per pixel
+        out.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
+        out.extend_from_slice(&offset.to_le_bytes());
+        offset += bytes.len() as u32;
+    }
+    for (_, bytes) in &imgs {
+        out.extend_from_slice(bytes);
+    }
+    out
+}

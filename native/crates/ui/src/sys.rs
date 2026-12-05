@@ -146,17 +146,39 @@ fn linux_page_size() -> u64 {
 
 /// Show a file in Finder (or open a folder or link) with the system.
 pub fn reveal(path: &str) {
+    let target = if path.starts_with('-') && !path.contains("://") {
+        format!("./{path}")
+    } else {
+        path.to_string()
+    };
+    let spawn_reaped = |mut cmd: std::process::Command| {
+        if let Ok(mut child) = cmd.spawn() {
+            let _ = std::thread::Builder::new().name("reveal-reap".into()).spawn(move || {
+                let _ = child.wait();
+            });
+        }
+    };
     #[cfg(target_os = "macos")]
     {
-        let _ = std::process::Command::new("/usr/bin/open").args(if std::path::Path::new(path).is_file() { vec!["-R", path] } else { vec![path] }).spawn();
+        let mut cmd = std::process::Command::new("/usr/bin/open");
+        if std::path::Path::new(&target).is_file() {
+            cmd.args(["-R", "--", &target]);
+        } else {
+            cmd.args(["--", &target]);
+        }
+        spawn_reaped(cmd);
     }
     #[cfg(target_os = "linux")]
     {
-        let _ = std::process::Command::new("xdg-open").arg(path).spawn();
+        let mut cmd = std::process::Command::new("xdg-open");
+        cmd.arg(&target);
+        spawn_reaped(cmd);
     }
     #[cfg(target_os = "windows")]
     {
-        let _ = std::process::Command::new("explorer").arg(path).spawn();
+        let mut cmd = std::process::Command::new("explorer");
+        cmd.arg(&target);
+        spawn_reaped(cmd);
     }
 }
 
@@ -229,7 +251,10 @@ pub fn cpu_seconds() -> f64 {
         #[repr(C)]
         struct Timeval {
             sec: i64,
+            #[cfg(target_os = "macos")]
             usec: i32,
+            #[cfg(not(target_os = "macos"))]
+            usec: isize,
         }
         #[repr(C)]
         struct Rusage {

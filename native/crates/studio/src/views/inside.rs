@@ -593,6 +593,9 @@ impl View for Attribution {
                         (ids, Controls::default(), tokens, shown)
                     }
                 };
+                if ids.is_empty() || shown.is_empty() {
+                    return Err(tr("The prompt produced no tokens."));
+                }
                 let p = inspect::probe(model, &ids, &controls, inspect::record_all()).map_err(|x| x.to_string())?;
                 let at_shown = at.map_or(shown.len() - 1, |a| a.min(shown.len() - 1));
                 let last = shown[at_shown];

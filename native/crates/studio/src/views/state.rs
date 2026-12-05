@@ -161,13 +161,18 @@ impl View for StateView {
         }
         let (top, area) = area.take_top(36.0);
         modeldive_ui::audit::bind("tab");
-        if let Some(k) = segmented(ui, Rect::new(top.x, top.y, 420.0f32.min(top.w * 0.5), 30.0), &TABS, self.tab) {
+        let seg_w = 420.0f32.min(top.w * 0.52);
+        if let Some(k) = segmented(ui, Rect::new(top.x, top.y, seg_w, 30.0), &TABS, self.tab) {
             self.tab = k;
         }
         modeldive_ui::audit::bind("layer");
-        let li = layer_slider(ui, Rect::new(top.x + 440.0f32.min(top.w * 0.5 + 10.0), top.y, (top.w * 0.5 - 20.0).max(160.0), 30.0), "state-layer", &mut ctx.ws, res.layers.len(), res.layers.len() / 2);
+        let slider_x = top.x + seg_w + 10.0;
+        let li = layer_slider(ui, Rect::new(slider_x, top.y, (top.right() - slider_x).max(0.0), 30.0), "state-layer", &mut ctx.ws, res.layers.len(), res.layers.len() / 2);
         let m = &res.layers[li.min(res.layers.len() - 1)];
         let c = m.channels;
+        if c == 0 || m.norm.len() < n * c || m.decay.len() < n * c || m.gate.len() < n * c {
+            return super::empty(ui, area, &tr("No recurrent state recorded"), &tr("This layer reported no channel data."));
+        }
         let life = lives(m, n);
         let mut order: Vec<usize> = (0..c).collect();
         order.sort_by(|a, b| life[*b].total_cmp(&life[*a]));
@@ -232,12 +237,18 @@ impl View for StateView {
         ui.label(Rect::new(px, y, pw, 20.0), &tr("Longest memory"), 14.0, Font::Bold, t.ink);
         y += 26.0;
         let best = life[order[0]].clamp(1e-6, 1e4);
+        let ch_w = 84.0f32.min(pw * 0.44);
+        let val_w = 50.0f32.min(pw * 0.30);
+        let bar_x = px + ch_w + 4.0;
+        let bar_max = (pw - ch_w - val_w - 10.0).max(0.0);
         for &ch in order.iter().take(8) {
             let h = life[ch].min(1e4);
-            ui.label(Rect::new(px, y, 90.0, 18.0), &trf("channel {}", &[&ch]), 11.5, Font::Mono, t.ink2);
-            let bar = Rect::new(px + 92.0, y + 4.0, (pw - 150.0).max(20.0) * (h.ln_1p() / best.ln_1p()).clamp(0.02, 1.0), 10.0);
-            ui.canvas.fill_round_rect(bar, 3.0, t.series);
-            ui.label(Rect::new(px + pw - 54.0, y, 54.0, 18.0), &life_text(h), 11.5, Font::Mono, t.ink);
+            ui.label(Rect::new(px, y, ch_w, 18.0), &trf("channel {}", &[&ch]), 11.5, Font::Mono, t.ink2);
+            if bar_max > 4.0 {
+                let bar = Rect::new(bar_x, y + 4.0, bar_max * (h.ln_1p() / best.ln_1p()).clamp(0.02, 1.0), 10.0);
+                ui.canvas.fill_round_rect(bar, 3.0, t.series);
+            }
+            ui.label_right(Rect::new(px + pw - val_w, y, val_w, 18.0), &life_text(h), 11.5, Font::Mono, t.ink);
             y += 22.0;
         }
         y += 10.0;

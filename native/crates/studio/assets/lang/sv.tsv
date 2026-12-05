@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	Vyer som inspekterar eller kör en inläst modell — klicka på valfri för att förhandsgranska och öppna en modell
 Welcome screen: open a model from disk, Hugging Face or Kaggle	Välkomstskärm: öppna en modell från disk, Hugging Face eller Kaggle
 or drop a model on this window	eller släpp en modell i det här fönstret
+Could not save custom block: {}	Kunde inte spara anpassat block: {}
+Could not save {}: {}	Kunde inte spara {}: {}
+Could not start a background thread: {}	Kunde inte starta en bakgrundstråd: {}
+Could not start session thread: {}	Kunde inte starta sessionstråd: {}
+Could not write {}: {}	Kunde inte skriva {}: {}
+No candidate tokens were produced.	Inga kandidattokens producerades.
+No forecast to export yet.	Ingen prognos att exportera ännu.
+No recurrent state recorded	Inget rekurrent tillstånd registrerat
+The background task stopped unexpectedly	Bakgrundsuppgiften stoppade oväntat
+The probe prompt produced no tokens.	Testprompten producerade inga tokens.
+The prompt produced no tokens.	Prompten producerade inga tokens.
+This layer reported no channel data.	Detta lager rapporterade inga kanaldata.

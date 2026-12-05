@@ -9,6 +9,7 @@
 
 use super::quants::{fma, make_qp_quants, nearest_int, put_f16, QK_K};
 use modeldive_core::readers::iq_tables::*;
+use modeldive_core::{Error, Result};
 use std::sync::OnceLock;
 
 /// A grid with its map from (clamped) lattice points to grid indices and the neighbour lists of
@@ -273,8 +274,8 @@ fn sub_scale(id: f32, s: f32, max: i32) -> u32 {
     nearest_int(0.5 * fma(id, s, -1.0)).clamp(0, max) as u32
 }
 
-pub fn iq2_xxs(x: &[f32], o: &mut [u8], qw: Option<&[f32]>) {
-    let qw = qw.expect("IQ2_XXS needs an importance matrix");
+pub fn iq2_xxs(x: &[f32], o: &mut [u8], qw: Option<&[f32]>) -> Result<()> {
+    let qw = qw.filter(|q| q.len() >= QK_K).ok_or_else(|| Error::new("IQ2_XXS needs an importance matrix"))?;
     let g = iq2xxs();
     o.fill(0);
     let sigma2 = sum_sq(x) / QK_K as f32;
@@ -316,7 +317,7 @@ pub fn iq2_xxs(x: &[f32], o: &mut [u8], qw: Option<&[f32]>) {
         max_scale = max_scale.max(scale);
     }
     if max_scale == 0.0 {
-        return;
+        return Ok(());
     }
     let d = max_scale / 31.0;
     put_f16(o, 0, d);
@@ -327,11 +328,16 @@ pub fn iq2_xxs(x: &[f32], o: &mut [u8], qw: Option<&[f32]>) {
     for (i, q) in q2.iter().enumerate() {
         o[2 + 4 * i..6 + 4 * i].copy_from_slice(&q.to_le_bytes());
     }
+    Ok(())
 }
 
 /// IQ2_XS (`s` = false) and IQ2_S (`s` = true): 16-value sub-blocks, two groups of 8.
-pub fn iq2_xs_s(x: &[f32], o: &mut [u8], qw: Option<&[f32]>, s: bool) {
-    let qw = if s { qw } else { Some(qw.expect("IQ2_XS needs an importance matrix")) };
+pub fn iq2_xs_s(x: &[f32], o: &mut [u8], qw: Option<&[f32]>, s: bool) -> Result<()> {
+    let qw = if s {
+        qw.filter(|q| q.len() >= QK_K)
+    } else {
+        Some(qw.filter(|q| q.len() >= QK_K).ok_or_else(|| Error::new("IQ2_XS needs an importance matrix"))?)
+    };
     let g = if s { iq2s() } else { iq2xs() };
     o.fill(0);
     let sigma2 = if s { 2.0 * sum_sq(x) / QK_K as f32 } else { sum_sq(x) / QK_K as f32 };
@@ -377,7 +383,7 @@ pub fn iq2_xs_s(x: &[f32], o: &mut [u8], qw: Option<&[f32]>, s: bool) {
         if !s {
             o[2..66].fill(0);
         }
-        return;
+        return Ok(());
     }
     let d = max_scale / 31.0;
     put_f16(o, 0, if s { d * 0.9875 } else { d });
@@ -391,6 +397,7 @@ pub fn iq2_xs_s(x: &[f32], o: &mut [u8], qw: Option<&[f32]>, s: bool) {
             o[at + ib / 2] |= l << 4;
         }
     }
+    Ok(())
 }
 
 /// IQ3_XXS (`s` = false) and IQ3_S (`s` = true): 32-value sub-blocks on the D4 grids.
@@ -645,8 +652,8 @@ fn apple_qsort<T: Copy>(v: &mut [T], cmp: &dyn Fn(&T, &T) -> i32, mut depth: i32
     }
 }
 
-pub fn iq1_s(x: &[f32], o: &mut [u8], qw: Option<&[f32]>) {
-    let qw = qw.expect("IQ1_S needs an importance matrix");
+pub fn iq1_s(x: &[f32], o: &mut [u8], qw: Option<&[f32]>) -> Result<()> {
+    let qw = qw.filter(|q| q.len() >= QK_K).ok_or_else(|| Error::new("IQ1_S needs an importance matrix"))?;
     let g = iq1();
     o.fill(0);
     let sigma2 = 2.0 * sum_sq(x) / QK_K as f32;
@@ -740,7 +747,7 @@ pub fn iq1_s(x: &[f32], o: &mut [u8], qw: Option<&[f32]>) {
         max_scale = max_scale.max(scale);
     }
     if max_scale == 0.0 {
-        return;
+        return Ok(());
     }
     let d = max_scale / 15.0;
     put_f16(o, 0, d * 1.125);
@@ -754,6 +761,7 @@ pub fn iq1_s(x: &[f32], o: &mut [u8], qw: Option<&[f32]>) {
         let v = u16::from_le_bytes([o[at], o[at + 1]]) | (l << 12);
         o[at..at + 2].copy_from_slice(&v.to_le_bytes());
     }
+    Ok(())
 }
 
 pub fn iq1_m(x: &[f32], o: &mut [u8], qw: Option<&[f32]>) {

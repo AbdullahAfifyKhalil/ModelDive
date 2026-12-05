@@ -176,7 +176,8 @@ pub fn run(cmd: &str, args: &[String]) -> Result<Json> {
                     kv(&args[3..], &mut a);
                     ops::run("meta_edit", &a, &progress)
                 }
-                _ => ops::run("meta_read", &a, &progress),
+                Some(o) => Err(Error::new(format!("meta edit requires an OUT path before options (got {o})\n\n{USAGE}"))),
+                None => ops::run("meta_read", &a, &progress),
             }
         }
         "spectra" => {

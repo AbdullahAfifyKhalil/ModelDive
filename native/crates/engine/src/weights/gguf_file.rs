@@ -3,7 +3,7 @@
 //! edit metadata without going through the read-only viewer reader.
 
 use std::io::{Read, Seek, SeekFrom, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use modeldive_core::{bail, Error, Json, Result};
 
@@ -123,11 +123,19 @@ pub struct TensorEntry {
 
 impl TensorEntry {
     pub fn numel(&self) -> u64 {
-        self.dims.iter().product()
+        self.dims.iter().try_fold(1u64, |acc, &d| acc.checked_mul(d)).unwrap_or(0)
+    }
+
+    pub fn checked_numel(&self) -> Option<u64> {
+        self.dims.iter().try_fold(1u64, |acc, &d| acc.checked_mul(d))
     }
 
     pub fn nbytes(&self) -> u64 {
         type_bytes(self.type_id, self.numel())
+    }
+
+    pub fn checked_nbytes(&self) -> Option<u64> {
+        try_type_bytes(self.type_id, self.checked_numel()?)
     }
 
     pub fn cols(&self) -> usize {
@@ -135,18 +143,26 @@ impl TensorEntry {
     }
 }
 
+/// Checked byte size of `numel` values of a ggml type; `None` for unknown `type_id` or overflow.
+pub fn try_type_bytes(type_id: u32, numel: u64) -> Option<u64> {
+    match type_id {
+        0 | 26 => numel.checked_mul(4),
+        1 | 30 | 25 => numel.checked_mul(2),
+        24 => Some(numel),
+        27 | 28 => numel.checked_mul(8),
+        t => {
+            let (n, b) = modeldive_core::readers::quant::block_layout(t)?;
+            if n == 0 || !numel.is_multiple_of(n as u64) {
+                return None;
+            }
+            (numel / n as u64).checked_mul(b as u64)
+        }
+    }
+}
+
 /// Bytes of `numel` values of a ggml type.
 pub fn type_bytes(type_id: u32, numel: u64) -> u64 {
-    match type_id {
-        0 | 26 => numel * 4,
-        1 | 30 | 25 => numel * 2,
-        24 => numel,
-        27 | 28 => numel * 8,
-        t => match modeldive_core::readers::quant::block_layout(t) {
-            Some((n, b)) => numel / n as u64 * b as u64,
-            None => 0,
-        },
-    }
+    try_type_bytes(type_id, numel).unwrap_or(0)
 }
 
 pub struct GgufFile {
@@ -161,10 +177,14 @@ pub struct GgufFile {
 struct Rd<R: Read> {
     r: R,
     pos: u64,
+    limit: u64,
 }
 
 impl<R: Read> Rd<R> {
     fn bytes(&mut self, n: usize) -> Result<Vec<u8>> {
+        if (n as u64) > self.limit.saturating_sub(self.pos) {
+            bail!("The GGUF header ends early");
+        }
         let mut b = vec![0u8; n];
         self.r.read_exact(&mut b).map_err(|_| Error::new("The GGUF header ends early"))?;
         self.pos += n as u64;
@@ -178,7 +198,7 @@ impl<R: Read> Rd<R> {
     }
     fn string(&mut self) -> Result<String> {
         let n = self.u64()?;
-        if n > 1 << 30 {
+        if n > 1 << 30 || n > self.limit.saturating_sub(self.pos) {
             bail!("Impossible string length in the GGUF header");
         }
         Ok(String::from_utf8_lossy(&self.bytes(n as usize)?).into_owned())
@@ -197,7 +217,7 @@ impl<R: Read> Rd<R> {
             9 => {
                 let et = self.u32()?;
                 let n = self.u64()?;
-                if n > 1 << 28 {
+                if n > 1 << 28 || n > self.limit.saturating_sub(self.pos) {
                     bail!("Impossible array length in the GGUF header");
                 }
                 let mut v = Vec::with_capacity(n as usize);
@@ -217,7 +237,8 @@ impl<R: Read> Rd<R> {
 impl GgufFile {
     pub fn open(path: &Path) -> Result<GgufFile> {
         let f = std::fs::File::open(path).map_err(|e| Error::new(format!("{}: {e}", path.display())))?;
-        let mut r = Rd { r: std::io::BufReader::with_capacity(1 << 20, f), pos: 0 };
+        let file_len = f.metadata().map(|m| m.len()).unwrap_or(0);
+        let mut r = Rd { r: std::io::BufReader::with_capacity(1 << 20, f), pos: 0, limit: file_len };
         if r.bytes(4)? != b"GGUF" {
             bail!("{} is not a GGUF file", path.display());
         }
@@ -226,23 +247,33 @@ impl GgufFile {
             bail!("GGUF version {version} is not supported");
         }
         let (nt, nkv) = (r.u64()?, r.u64()?);
-        let mut kvs = Vec::new();
+        let remaining = file_len.saturating_sub(r.pos);
+        if nkv > remaining / 8 || nkv > 1_000_000 {
+            bail!("Impossible metadata count ({nkv}) in GGUF header");
+        }
+        if nt > remaining / 16 || nt > 1_000_000 {
+            bail!("Impossible tensor count ({nt}) in GGUF header");
+        }
+        let mut kvs = Vec::with_capacity(nkv.min(4096) as usize);
         for _ in 0..nkv {
             let k = r.string()?;
             let t = r.u32()?;
             kvs.push((k, r.value(t)?));
         }
-        let mut tensors = Vec::new();
+        let mut tensors = Vec::with_capacity(nt.min(4096) as usize);
         for _ in 0..nt {
             let name = r.string()?;
             let nd = r.u32()?;
+            if nd > 64 {
+                bail!("Impossible tensor rank ({nd}) in GGUF header");
+            }
             let dims = (0..nd).map(|_| r.u64()).collect::<Result<Vec<_>>>()?;
             let type_id = r.u32()?;
             let offset = r.u64()?;
             tensors.push(TensorEntry { name, dims, type_id, offset });
         }
         let alignment = kvs.iter().find(|(k, _)| k == "general.alignment").and_then(|(_, v)| v.as_i64()).unwrap_or(32).max(1) as u64;
-        let data_start = r.pos.div_ceil(alignment) * alignment;
+        let data_start = r.pos.checked_next_multiple_of(alignment).ok_or_else(|| Error::new("GGUF alignment overflow"))?;
         Ok(GgufFile { version, kvs, tensors, alignment, data_start })
     }
 
@@ -269,8 +300,11 @@ impl GgufFile {
 
     /// Read one tensor's stored bytes.
     pub fn read_tensor(&self, file: &mut std::fs::File, t: &TensorEntry) -> Result<Vec<u8>> {
-        let mut b = vec![0u8; t.nbytes() as usize];
-        file.seek(SeekFrom::Start(self.data_start + t.offset))?;
+        let nbytes = t.checked_nbytes().ok_or_else(|| Error::new(format!("Unknown GGUF type_id {} or invalid shape for tensor {}", t.type_id, t.name)))?;
+        let len = usize::try_from(nbytes).map_err(|_| Error::new(format!("Tensor {} is too large to read", t.name)))?;
+        let pos = self.data_start.checked_add(t.offset).ok_or_else(|| Error::new(format!("Offset overflow for tensor {}", t.name)))?;
+        let mut b = vec![0u8; len];
+        file.seek(SeekFrom::Start(pos))?;
         file.read_exact(&mut b).map_err(|_| Error::new(format!("{} ends inside tensor {}", "the file", t.name)))?;
         Ok(b)
     }
@@ -308,7 +342,9 @@ fn put_value(out: &mut Vec<u8>, v: &Value) {
 /// Writes a GGUF file: the header first (all tensor sizes must be known), then each tensor's
 /// data in table order through `write_tensor`.
 pub struct Writer {
-    file: std::io::BufWriter<std::fs::File>,
+    file: Option<std::io::BufWriter<std::fs::File>>,
+    path: PathBuf,
+    finished: bool,
     tensors: Vec<TensorEntry>,
     next: usize,
     alignment: u64,
@@ -333,7 +369,8 @@ impl Writer {
         let mut offset = 0u64;
         for (name, dims, t) in tensors {
             let e = TensorEntry { name: name.clone(), dims: dims.clone(), type_id: *t, offset };
-            offset = (offset + e.nbytes()).div_ceil(alignment) * alignment;
+            let nbytes = e.checked_nbytes().ok_or_else(|| Error::new(format!("Unknown GGUF type_id {t} or invalid shape for tensor {name}")))?;
+            offset = offset.checked_add(nbytes).and_then(|v| v.checked_next_multiple_of(alignment)).ok_or_else(|| Error::new(format!("GGUF offset overflow at tensor {name}")))?;
             put_str(&mut head, name);
             head.extend((dims.len() as u32).to_le_bytes());
             for d in dims {
@@ -351,8 +388,12 @@ impl Writer {
         }
         let f = std::fs::File::create(path).map_err(|e| Error::new(format!("{}: {e}", path.display())))?;
         let mut file = std::io::BufWriter::with_capacity(4 << 20, f);
-        file.write_all(&head)?;
-        Ok(Writer { file, tensors: entries, next: 0, alignment, written: head.len() as u64, part: 0 })
+        if let Err(e) = file.write_all(&head) {
+            drop(file);
+            std::fs::remove_file(path).ok();
+            return Err(e.into());
+        }
+        Ok(Writer { file: Some(file), path: path.to_path_buf(), finished: false, tensors: entries, next: 0, alignment, written: head.len() as u64, part: 0 })
     }
 
     pub fn write_tensor(&mut self, data: &[u8]) -> Result<()> {
@@ -365,19 +406,26 @@ impl Writer {
         if self.next >= self.tensors.len() {
             bail!("more tensors written than declared");
         }
-        self.file.write_all(data)?;
+        let file = self.file.as_mut().ok_or_else(|| Error::new("GGUF writer already closed"))?;
+        file.write_all(data)?;
         self.part += data.len() as u64;
         Ok(())
     }
 
     /// Close the current tensor: check its size and pad to the alignment.
     pub fn end_tensor(&mut self) -> Result<()> {
-        let e = &self.tensors[self.next];
-        if self.part != e.nbytes() {
-            bail!("tensor {} has {} bytes, expected {}", e.name, self.part, e.nbytes());
+        if self.next >= self.tensors.len() {
+            bail!("more tensors finished than declared");
         }
-        let pad = self.part.div_ceil(self.alignment) * self.alignment - self.part;
-        self.file.write_all(&vec![0u8; pad as usize])?;
+        let e = &self.tensors[self.next];
+        let expected = e.checked_nbytes().ok_or_else(|| Error::new(format!("Unknown GGUF type_id {} for tensor {}", e.type_id, e.name)))?;
+        if self.part != expected {
+            bail!("tensor {} has {} bytes, expected {}", e.name, self.part, expected);
+        }
+        let padded = self.part.checked_next_multiple_of(self.alignment).ok_or_else(|| Error::new("GGUF padding overflow"))?;
+        let pad = padded - self.part;
+        let file = self.file.as_mut().ok_or_else(|| Error::new("GGUF writer already closed"))?;
+        file.write_all(&vec![0u8; pad as usize])?;
         self.written += self.part + pad;
         self.part = 0;
         self.next += 1;
@@ -388,7 +436,19 @@ impl Writer {
         if self.next != self.tensors.len() {
             bail!("only {} of {} tensors were written", self.next, self.tensors.len());
         }
-        self.file.flush()?;
+        let file = self.file.as_mut().ok_or_else(|| Error::new("GGUF writer already closed"))?;
+        file.flush()?;
+        file.get_ref().sync_all()?;
+        self.finished = true;
         Ok(self.written)
+    }
+}
+
+impl Drop for Writer {
+    fn drop(&mut self) {
+        self.file.take();
+        if !self.finished {
+            std::fs::remove_file(&self.path).ok();
+        }
     }
 }

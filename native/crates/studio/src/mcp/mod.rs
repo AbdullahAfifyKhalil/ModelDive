@@ -98,6 +98,10 @@ impl Listen {
     pub fn ack(&self) -> Json {
         obj! { "jsonrpc" => "2.0", "method" => "notifications/subscriptions/acknowledged", "params" => obj! { "_meta" => obj! { META_SUB => self.id.clone() }, "notifications" => self.accepted() } }
     }
+    /// True if this subscription asks for resource list changes or specific resource URIs.
+    pub fn needs_read(&self) -> bool {
+        self.resources || !self.uris.is_empty()
+    }
 }
 
 /// JSON-RPC error codes.
@@ -124,7 +128,7 @@ pub struct Session {
     ready: Condvar,
     /// Request id (compact JSON) → task id, for cancellation.
     inflight: Mutex<HashMap<String, u64>>,
-    cancelled: Mutex<HashSet<String>>,
+    cancelled: Mutex<VecDeque<String>>,
     pub closed: AtomicBool,
     pub client: Mutex<String>,
     /// Who authenticated this session (None: a trusted local transport such as stdio).
@@ -153,7 +157,7 @@ impl Session {
             outbox: Mutex::new(VecDeque::new()),
             ready: Condvar::new(),
             inflight: Mutex::new(HashMap::new()),
-            cancelled: Mutex::new(HashSet::new()),
+            cancelled: Mutex::new(VecDeque::new()),
             closed: AtomicBool::new(false),
             client: Mutex::new(String::new()),
             caller: Mutex::new(None),
@@ -195,6 +199,9 @@ impl Session {
     pub fn notify_raw(&self, msg: Json) {
         if let Ok(mut o) = self.outbox.lock() {
             o.push_back(msg);
+            while o.len() > 500 {
+                o.pop_front();
+            }
         }
         self.ready.notify_all();
     }
@@ -227,6 +234,9 @@ impl Session {
         }
         if let Ok(mut v) = self.listens.lock() {
             v.retain(|x| x.id != l.id);
+            if v.len() >= 64 {
+                v.remove(0);
+            }
             v.push(l);
         }
     }
@@ -254,7 +264,7 @@ impl Session {
     /// Events after `last` still in the buffer (None: some were already dropped).
     pub fn replay_after(&self, last: u64) -> Option<Vec<(u64, Json)>> {
         let g = self.sent.lock().ok()?;
-        if g.1.front().is_some_and(|(first, _)| *first > last + 1) {
+        if g.1.front().is_some_and(|(first, _)| *first > last.saturating_add(1)) {
             return None;
         }
         Some(g.1.iter().filter(|(n, _)| *n > last).cloned().collect())
@@ -514,8 +524,11 @@ impl Mcp {
             "prompts/get" => prompts::get(params.get("name").and_then(Json::as_str).unwrap_or(""), params.get("arguments").unwrap_or(&Json::Null)).map_err(|e| (INVALID_PARAMS, e)),
             "completion/complete" => Ok(obj! { "completion" => obj! { "values" => Json::Array(Vec::new()), "hasMore" => false } }),
             "subscriptions/listen" => {
-                // stdio: acknowledge on the channel; the response comes when it ends.
                 let l = Listen::parse(id, params);
+                if let Some(c) = session.caller().filter(|c| l.needs_read() && !c.scopes.contains(&crate::catalog::scopes::Scope::Read)) {
+                    return Some(error(id, INVALID_REQUEST, &format!("client \"{}\" lacks the read scope needed for resource subscriptions", c.name)));
+                }
+                // stdio: acknowledge on the channel; the response comes when it ends.
                 session.notify_raw(l.ack());
                 session.listen(l);
                 return None;
@@ -539,10 +552,18 @@ impl Mcp {
                     return;
                 }
                 let key = rid.to_compact();
-                if let Ok(mut c) = session.cancelled.lock() {
-                    c.insert(key.clone());
-                }
-                if let Some(task) = session.inflight.lock().ok().and_then(|f| f.get(&key).copied()) {
+                let task = {
+                    let f = session.inflight.lock().unwrap_or_else(|e| e.into_inner());
+                    let mut c = session.cancelled.lock().unwrap_or_else(|e| e.into_inner());
+                    if !c.contains(&key) {
+                        if c.len() >= 256 {
+                            c.pop_front();
+                        }
+                        c.push_back(key.clone());
+                    }
+                    f.get(&key).copied()
+                };
+                if let Some(task) = task {
                     self.handle.tasks.cancel(task);
                 }
             }
@@ -653,8 +674,13 @@ impl Mcp {
         let r = match self.handle.call(&cap.name, args, &origin) {
             Ok(Started::Done(v)) => Ok(v),
             Ok(Started::Task(task)) => {
-                if let Ok(mut f) = session.inflight.lock() {
+                let already_cancelled = {
+                    let mut f = session.inflight.lock().unwrap_or_else(|e| e.into_inner());
                     f.insert(key.clone(), task);
+                    session.cancelled.lock().unwrap_or_else(|e| e.into_inner()).contains(&key)
+                };
+                if already_cancelled {
+                    self.handle.tasks.cancel(task);
                 }
                 let mut text = String::new();
                 let mut last = 0.0f64;
@@ -688,7 +714,16 @@ impl Mcp {
             Err(e) => Err(e),
         };
         session.log(if r.is_ok() { "info" } else { "warning" }, obj! { "tool" => cap.tool_name(), "ok" => r.is_ok(), "ms" => started.elapsed().as_secs_f64() * 1000.0 });
-        if session.cancelled.lock().map(|mut c| c.remove(&key)).unwrap_or(false) {
+        let was_cancelled = session
+            .cancelled
+            .lock()
+            .map(|mut c| {
+                let before = c.len();
+                c.retain(|x| x != &key);
+                c.len() != before
+            })
+            .unwrap_or(false);
+        if was_cancelled {
             return None;
         }
         Some(match r {

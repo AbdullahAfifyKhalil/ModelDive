@@ -54,9 +54,15 @@ pub fn gen_cmd(model: &Path, rest: &[String]) -> Result<Json> {
             let x = spec(&opt("x").ok_or_else(|| Error::new("a discriminator needs x=SPEC (pictures, C×H×W each)"))?)?;
             let c = d.channels;
             let side = opt("size").and_then(|v| v.parse().ok()).unwrap_or(64usize);
-            let per = c * side * side;
+            let per = c.checked_mul(side).and_then(|n| n.checked_mul(side)).unwrap_or(0);
+            if side == 0 || per == 0 {
+                return Err(Error::new("size must be greater than 0"));
+            }
+            if x.is_empty() || !x.len().is_multiple_of(per) {
+                return Err(Error::new(format!("x has {} values; expected a non-empty multiple of {c}x{side}x{side} ({per})", x.len())));
+            }
             let mut scores = Vec::new();
-            for chunk in x.chunks(per) {
+            for chunk in x.chunks_exact(per) {
                 let (y, _) = d.run(Chw::new(c, side, side, chunk.to_vec()), false);
                 scores.extend(y.data);
             }
@@ -66,15 +72,21 @@ pub fn gen_cmd(model: &Path, rest: &[String]) -> Result<Json> {
             if let Some(xs) = opt("x") {
                 let x = spec(&xs)?;
                 let s = g.size;
-                let dims = gl.in_channel * s * s;
+                let dims = gl.in_channel.checked_mul(s).and_then(|n| n.checked_mul(s)).unwrap_or(0);
+                if s == 0 || dims == 0 {
+                    return Err(Error::new("model image size is 0"));
+                }
+                if x.is_empty() || !x.len().is_multiple_of(dims) {
+                    return Err(Error::new(format!("x has {} values; expected a non-empty multiple of {}x{s}x{s} ({dims})", x.len(), gl.in_channel)));
+                }
                 // Several pictures: the mean bits per dimension over all of them.
-                let bpds: Vec<f64> = x.chunks(dims).map(|c| {
+                let bpds: Vec<f64> = x.chunks_exact(dims).map(|c| {
                     let e = gl.encode(&Chw::new(gl.in_channel, s, s, c.to_vec()));
                     modeldive_engine::flow::bits_per_dim(e.log_p + e.logdet, dims, 8)
                 }).collect();
                 out.insert("bpd_mean", bpds.iter().sum::<f64>() / bpds.len().max(1) as f64);
                 out.insert("pictures", bpds.len() as f64);
-                let e = gl.encode(&Chw::new(gl.in_channel, s, s, x[..dims.min(x.len())].to_vec()));
+                let e = gl.encode(&Chw::new(gl.in_channel, s, s, x[..dims].to_vec()));
                 out.insert("log_p", e.log_p);
                 out.insert("logdet", e.logdet);
                 out.insert("bpd", modeldive_engine::flow::bits_per_dim(e.log_p + e.logdet, dims, 8));
@@ -95,8 +107,11 @@ pub fn gen_cmd(model: &Path, rest: &[String]) -> Result<Json> {
         Model::RealNvp(r) => {
             if let Some(xs) = opt("x") {
                 let x = spec(&xs)?;
+                if r.dim == 0 || x.is_empty() || !x.len().is_multiple_of(r.dim) {
+                    return Err(Error::new(format!("x has {} values; expected a non-empty multiple of {}", x.len(), r.dim)));
+                }
                 let (mut zs, mut lds, mut lps, mut per) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-                for row in x.chunks(r.dim) {
+                for row in x.chunks_exact(r.dim) {
                     let (z, ld, dets, _) = r.encode(row);
                     zs.extend(z);
                     lds.push(ld as f32);
@@ -110,7 +125,10 @@ pub fn gen_cmd(model: &Path, rest: &[String]) -> Result<Json> {
             }
             if let Some(zs) = opt("zs") {
                 let z = spec(&zs)?;
-                let s: Vec<f32> = z.chunks(r.dim).flat_map(|row| r.sample(row, None)).collect();
+                if r.dim == 0 || z.is_empty() || !z.len().is_multiple_of(r.dim) {
+                    return Err(Error::new(format!("zs has {} values; expected a non-empty multiple of {}", z.len(), r.dim)));
+                }
+                let s: Vec<f32> = z.chunks_exact(r.dim).flat_map(|row| r.sample(row, None)).collect();
                 out.insert("sample", f64s(&s));
             }
         }
@@ -119,8 +137,8 @@ pub fn gen_cmd(model: &Path, rest: &[String]) -> Result<Json> {
                 Some(s) => spec(&s)?,
                 None => g.z_from_seed(opt("seed").and_then(|v| v.parse().ok()).unwrap_or(0)),
             };
-            if dim == 0 || z.len() % dim != 0 {
-                return Err(Error::new(format!("z has {} values; the latent size is {dim}", z.len())));
+            if dim == 0 || z.is_empty() || !z.len().is_multiple_of(dim) {
+                return Err(Error::new(format!("z has {} values; expected a non-empty multiple of the latent size {dim}", z.len())));
             }
             let mut all = Vec::new();
             let mut shape = Vec::new();

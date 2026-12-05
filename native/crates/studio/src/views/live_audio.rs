@@ -260,14 +260,17 @@ impl LiveAudio {
         label(ui, a, mark("1 · SOUND · 16 000 samples a second"));
         let w = Rect::new(a.x, a.y + 18.0, a.w, a.h - 18.0);
         if let Some(s) = &self.samples {
-            let n = s.len().max(1);
-            let cols = (w.w as usize).max(1);
-            for x in 0..cols {
-                let (s0, s1) = (x * n / cols, ((x + 1) * n / cols).clamp(x * n / cols + 1, n));
-                let amp = s[s0..s1].iter().fold(0f32, |m, v| m.max(v.abs()));
-                let lit = (x as f32 / cols as f32) <= head || self.done_at.is_none();
-                let hh = (amp * w.h).min(w.h).max(1.0);
-                ui.canvas.fill_rect(Rect::new(w.x + x as f32, w.y + (w.h - hh) / 2.0, 1.0, hh), c(BLUE).with_alpha(if lit { 0.85 } else { 0.25 }));
+            if !s.is_empty() {
+                let n = s.len();
+                let cols = (w.w as usize).max(1);
+                for x in 0..cols {
+                    let s0 = (x * n / cols).min(n - 1);
+                    let s1 = ((x + 1) * n / cols).clamp(s0 + 1, n);
+                    let amp = s[s0..s1].iter().fold(0f32, |m, v| m.max(v.abs()));
+                    let lit = (x as f32 / cols as f32) <= head || self.done_at.is_none();
+                    let hh = (amp * w.h).min(w.h).max(1.0);
+                    ui.canvas.fill_rect(Rect::new(w.x + x as f32, w.y + (w.h - hh) / 2.0, 1.0, hh), c(BLUE).with_alpha(if lit { 0.85 } else { 0.25 }));
+                }
             }
         }
         // 2. Frames.

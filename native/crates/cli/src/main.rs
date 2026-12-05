@@ -33,8 +33,18 @@ use std::process::ExitCode;
 use modeldive_analysis::{self as analysis, Progress};
 use modeldive_core::{obj, summary, tokens, Json, Result};
 
+pub(crate) enum CliOut {
+    Json(Json),
+    Raw(String),
+    Silent,
+}
+
 fn arg(args: &[String], i: usize) -> Result<&str> {
     args.get(i).map(String::as_str).ok_or_else(|| modeldive_core::Error::new(USAGE))
+}
+
+fn help_text() -> String {
+    format!("{USAGE}{}{}\n{}\n{}", inspect_cmd::HELP, interp_cmd::HELP, weights_cmd::USAGE, edit_cmd::HELP)
 }
 
 const USAGE: &str = "\
@@ -176,7 +186,17 @@ fn run(args: &[String]) -> Result<Json> {
         Some("map") => {
             let a = arg(args, 1)?;
             let p = match a.strip_prefix("template:") {
-                Some(id) => modeldive_core::layout::templates::write(id, &std::env::temp_dir().join("modeldive-map-templates").join(id))?,
+                Some(id) => {
+                    if !modeldive_core::layout::templates::TEMPLATES.iter().any(|(k, _)| *k == id)
+                        || id.contains('/')
+                        || id.contains('\\')
+                        || id.contains("..")
+                    {
+                        let valid = modeldive_core::layout::templates::TEMPLATES.iter().map(|(k, _)| *k).collect::<Vec<_>>().join(", ");
+                        return Err(modeldive_core::Error::new(format!("unknown template {id:?} (one of: {valid})")));
+                    }
+                    modeldive_core::layout::templates::write(id, &std::env::temp_dir().join("modeldive-map-templates").join(id))?
+                }
                 None => path(1)?,
             };
             let max = args.get(2).and_then(|v| v.parse().ok()).unwrap_or(200);
@@ -409,6 +429,7 @@ fn run(args: &[String]) -> Result<Json> {
             use modeldive_studio::design;
             let reg = design::Registry::builtin();
             let id = arg(args, 1)?;
+            let out_dir = arg(args, 2)?;
             let t = reg.template(id).ok_or_else(|| modeldive_core::Error::new(format!("No template {id}")))?;
             let d = t.design.clone();
             let mut recipe = design::estimate::recipe_defaults(&d);
@@ -417,7 +438,7 @@ fn run(args: &[String]) -> Result<Json> {
                     recipe.insert(k, v.parse::<i64>().map(modeldive_core::Json::Int).or_else(|_| v.parse::<f64>().map(modeldive_core::Json::Float)).unwrap_or_else(|_| modeldive_core::Json::from(v)));
                 }
             }
-            let out = design::export::write_project(std::path::Path::new(arg(args, 2)?), &d, &reg, &recipe, "data.jsonl").map_err(modeldive_core::Error::new)?;
+            let out = design::export::write_project(std::path::Path::new(out_dir), &d, &reg, &recipe, "data.jsonl").map_err(modeldive_core::Error::new)?;
             let r = design::evaluate(&d, &reg);
             Ok(obj! { "export" => out, "params" => r.params, "active_params" => r.active_params, "input" => d.to_json().get("input").cloned().unwrap_or_default() })
         }
@@ -450,15 +471,17 @@ fn run(args: &[String]) -> Result<Json> {
             use modeldive_engine::weights::hfquant;
             let f32s = |p: &str| -> modeldive_core::Result<Vec<f32>> { Ok(std::fs::read(p)?.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect()) };
             let n = |i: usize| -> modeldive_core::Result<usize> { arg(args, i)?.parse::<usize>().map_err(|_| modeldive_core::Error::new("number")) };
+            let mode = arg(args, 1)?;
             let x = f32s(arg(args, 2)?)?;
             let (tokens, cols, group) = (n(3)?, n(4)?, n(5)?);
+            let out_path = arg(args, 6)?;
             let mut ws = Vec::new();
             for spec in &args[7..] {
                 let (p, r) = spec.rsplit_once(':').ok_or_else(|| modeldive_core::Error::new("W.f32:ROWS"))?;
                 ws.push((f32s(p)?, r.parse::<usize>().map_err(|_| modeldive_core::Error::new("rows"))?));
             }
             let mut out = Vec::new();
-            if arg(args, 1)? == "search" {
+            if mode == "search" {
                 let lin: Vec<(&[f32], usize)> = ws.iter().map(|(w, r)| (w.as_slice(), *r)).collect();
                 hfquant::awq_search(&x, tokens, cols, &lin, group).iter().for_each(|v| out.extend(v.to_le_bytes()));
             } else {
@@ -467,7 +490,7 @@ fn run(args: &[String]) -> Result<Json> {
                     w.iter().for_each(|v| out.extend(v.to_le_bytes()));
                 }
             }
-            std::fs::write(arg(args, 6)?, out)?;
+            std::fs::write(out_path, out)?;
             Ok(obj! { "ok" => true })
         }
         Some("mlx-raw") => {
@@ -506,6 +529,9 @@ fn run(args: &[String]) -> Result<Json> {
             let loaded = started.elapsed().as_secs_f64();
             let tokenizer = modeldive_engine::gguf::tokenizer(source.as_ref())?;
             let ids = tokenizer.with_start(tokenizer.encode(arg(args, 2)?));
+            if ids.is_empty() {
+                return Err(modeldive_core::Error::new("input produced no tokens"));
+            }
             let steps: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(0);
             let mut cache = model.new_cache();
             let mut trace = modeldive_engine::model::Trace::default();
@@ -514,14 +540,20 @@ fn run(args: &[String]) -> Result<Json> {
             let logits = model.forward(&ids, &mut cache, &controls, Default::default(), &mut trace)?;
             let prefill = started.elapsed().as_secs_f64();
             let vocab = logits.len() / ids.len();
+            if vocab == 0 {
+                return Err(modeldive_core::Error::new("model returned empty logits"));
+            }
             let last = logits[(ids.len() - 1) * vocab..].to_vec();
-            let mut next = last.iter().enumerate().max_by(|a, b| a.1.partial_cmp(b.1).unwrap()).map(|(i, _)| i as u32).unwrap();
+            let argmax = |v: &[f32]| -> Result<u32> {
+                v.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).map(|(i, _)| i as u32).ok_or_else(|| modeldive_core::Error::new("model returned empty logits"))
+            };
+            let mut next = argmax(&last)?;
             let mut written = Vec::new();
             let started = std::time::Instant::now();
             for _ in 0..steps {
                 written.push(next);
                 let l = model.forward(&[next], &mut cache, &controls, Default::default(), &mut trace)?;
-                next = l.iter().enumerate().max_by(|a, b| a.1.partial_cmp(b.1).unwrap()).map(|(i, _)| i as u32).unwrap();
+                next = argmax(&l)?;
             }
             let per_token = if steps > 0 { started.elapsed().as_secs_f64() / steps as f64 } else { 0.0 };
             Ok(obj! {
@@ -551,12 +583,27 @@ fn run(args: &[String]) -> Result<Json> {
             let source = modeldive_engine::gguf::open(&path(1)?)?;
             let model = modeldive_engine::model::Model::load(source.as_ref(), &|_, _| {})?;
             let ids: Vec<u32> = arg(args, 2)?.split(',').filter_map(|x| x.parse().ok()).collect();
+            if ids.is_empty() {
+                return Err(modeldive_core::Error::new("give at least one comma-separated token id"));
+            }
             let mut cache = model.new_cache();
             let mut trace = modeldive_engine::model::Trace::default();
             let record = modeldive_engine::model::Record { states: true, ..Default::default() };
             model.forward(&ids, &mut cache, &Default::default(), record, &mut trace)?;
             let d = model.hidden;
-            let last: Vec<Json> = trace.states.iter().map(|s| Json::from(s[s.len() - d..s.len() - d + 8].to_vec())).collect();
+            let take = d.min(8);
+            let last: Vec<Json> = trace
+                .states
+                .iter()
+                .map(|s| {
+                    if s.len() >= d {
+                        let start = s.len() - d;
+                        Json::from(s[start..start + take].to_vec())
+                    } else {
+                        Json::Array(Vec::new())
+                    }
+                })
+                .collect();
             Ok(obj! { "first8_of_last_token" => Json::Array(last) })
         }
         Some("predict") => {
@@ -901,7 +948,6 @@ fn run(args: &[String]) -> Result<Json> {
         Some("call") => api_cmd::call(args),
         // modeldive xr [MODEL] [--port N] [--local-port N] [--no-network] [--http]: headset mode, headless.
         Some("xr") => api_cmd::xr(args),
-        Some("upstream") => upstream_cmd::run(args),
         Some("fingerprint") => creative_cmd::fingerprint(args),
         Some("zoo") => creative_cmd::zoo(args),
         Some("cost") => creative_cmd::cost(args),
@@ -914,12 +960,8 @@ fn run(args: &[String]) -> Result<Json> {
         Some("card") => creative_cmd::card(args),
         Some("what-if") | Some("whatif") => creative6_cmd::what_if(args),
         Some("red-team") | Some("redteam") => creative6_cmd::red_team(args),
-        Some("watch") => creative6_cmd::watch(args),
         Some("replay") => creative6_cmd::replay(args),
-        Some("pipeline") => pipeline_cmd::run(args),
-        Some("capabilities") => api_cmd::capabilities(args),
         Some("mcp") => api_cmd::mcp(args),
-        Some("token") => api_cmd::token(args),
         Some("ask") => {
             // modeldive ask BASE_URL MODEL QUESTION [anthropic] [tools]: test an assistant provider (key from $MODELDIVE_KEY).
             let kind = if args.iter().any(|a| a == "anthropic") { modeldive_studio::settings::ApiKind::Anthropic } else { modeldive_studio::settings::ApiKind::OpenAi };
@@ -942,10 +984,146 @@ fn run(args: &[String]) -> Result<Json> {
             Ok(obj! { "iconset" => set.display().to_string(), "icns" => if made { Json::from(icns.display().to_string()) } else { Json::Null } })
         }
         Some(c @ ("quantize" | "mlx" | "hfquant" | "vision-fidelity" | "audio-fidelity" | "imatrix" | "kld" | "merge" | "lora" | "cast" | "meta" | "spectra" | "estimate")) => weights_cmd::run(c, args),
-        Some("help") => Ok(Json::from(format!("{USAGE}{}{}\n{}\n{}", inspect_cmd::HELP, interp_cmd::HELP, weights_cmd::USAGE, edit_cmd::HELP))),
         Some("architecture") => Ok(analysis::anatomy::describe(modeldive_core::open(&path(1)?)?.as_ref())),
         _ => Err(modeldive_core::Error::new(USAGE)),
     }
+}
+
+fn dispatch(args: &[String]) -> Result<CliOut> {
+    match args.first().map(String::as_str) {
+        Some("upstream") => upstream_cmd::run(args),
+        Some("watch") => creative6_cmd::watch(args),
+        Some("pipeline") => pipeline_cmd::run(args),
+        Some("capabilities") => api_cmd::capabilities(args),
+        Some("token") => api_cmd::token(args),
+        _ => run(args).map(CliOut::Json),
+    }
+}
+
+fn is_subcommand(s: &str) -> bool {
+    matches!(
+        s,
+        "--version"
+            | "-V"
+            | "version"
+            | "--help"
+            | "-h"
+            | "help"
+            | "parity"
+            | "runs"
+            | "dataset-loss"
+            | "contamination"
+            | "plugins"
+            | "algo"
+            | "notes"
+            | "session"
+            | "bio"
+            | "map"
+            | "summary"
+            | "hub"
+            | "kaggle"
+            | "graph"
+            | "tensors"
+            | "values"
+            | "analyze"
+            | "health"
+            | "diff"
+            | "trust"
+            | "calibrate"
+            | "eval"
+            | "failures"
+            | "arena"
+            | "profile"
+            | "deploy"
+            | "project"
+            | "row"
+            | "neighbours"
+            | "experts"
+            | "compare-experts"
+            | "code"
+            | "check-code"
+            | "logic"
+            | "tokenize"
+            | "gptq-raw"
+            | "exl2-raw"
+            | "design-export"
+            | "quip-raw"
+            | "awq-raw"
+            | "mlx-raw"
+            | "quantize-raw"
+            | "logits"
+            | "run-ids"
+            | "states"
+            | "predict"
+            | "enc-tokenize"
+            | "classify"
+            | "look"
+            | "audio"
+            | "rl"
+            | "train"
+            | "finetune"
+            | "gnn"
+            | "recommend"
+            | "gen"
+            | "forecast"
+            | "clip"
+            | "sd"
+            | "clip-tokens"
+            | "encode"
+            | "score"
+            | "t2t"
+            | "identify"
+            | "net"
+            | "post-events"
+            | "steps"
+            | "inspect"
+            | "interp"
+            | "edit"
+            | "data"
+            | "snapshot"
+            | "bench"
+            | "serve"
+            | "call"
+            | "xr"
+            | "upstream"
+            | "fingerprint"
+            | "zoo"
+            | "cost"
+            | "timeline"
+            | "franken"
+            | "sonify"
+            | "memorise"
+            | "memorize"
+            | "privacy"
+            | "probe"
+            | "card"
+            | "what-if"
+            | "whatif"
+            | "red-team"
+            | "redteam"
+            | "watch"
+            | "replay"
+            | "pipeline"
+            | "capabilities"
+            | "mcp"
+            | "token"
+            | "ask"
+            | "icon"
+            | "quantize"
+            | "mlx"
+            | "hfquant"
+            | "vision-fidelity"
+            | "audio-fidelity"
+            | "imatrix"
+            | "kld"
+            | "merge"
+            | "lora"
+            | "cast"
+            | "meta"
+            | "spectra"
+            | "estimate"
+            | "architecture"
+    )
 }
 
 /// Frames for a MODELDIVE_INPUT script (see the snapshot command).
@@ -1075,9 +1253,13 @@ fn main() -> ExitCode {
         println!("{}", version_line());
         return ExitCode::SUCCESS;
     }
-    // With no command (or a path), open the app window.
+    if matches!(args.first().map(String::as_str), Some("--help" | "-h" | "help")) {
+        print!("{}", help_text());
+        return ExitCode::SUCCESS;
+    }
+    // With no command (or a path that is not a known subcommand), open the app window.
     let remote_spec = |a: &str| a.starts_with("hf://") || a.contains("://huggingface.co/") || a.contains("://hf.co/");
-    if args.is_empty() || (args.len() == 1 && (std::path::Path::new(&args[0]).exists() || remote_spec(&args[0]))) {
+    if args.is_empty() || (args.len() == 1 && !is_subcommand(&args[0]) && (std::path::Path::new(&args[0]).exists() || remote_spec(&args[0]))) {
         let mut studio = modeldive_studio::Studio::new(args.first().map(PathBuf::from));
         // MODELDIVE_VIEW: open on a view (for checking the live window).
         if let Ok(view) = std::env::var("MODELDIVE_VIEW") {
@@ -1086,11 +1268,16 @@ fn main() -> ExitCode {
         modeldive_ui::run(Box::new(studio), "ModelDive", 1440.0, 900.0);
         return ExitCode::SUCCESS;
     }
-    match run(&args) {
-        Ok(value) => {
+    match dispatch(&args) {
+        Ok(CliOut::Json(value)) => {
             println!("{}", value.to_pretty());
             ExitCode::SUCCESS
         }
+        Ok(CliOut::Raw(text)) => {
+            print!("{text}");
+            ExitCode::SUCCESS
+        }
+        Ok(CliOut::Silent) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("{e}");
             ExitCode::FAILURE
@@ -1145,7 +1332,8 @@ fn classify_cmd(model: &std::path::Path, rest: &[String]) -> Result<Json> {
         let h: usize = rest.get(2).and_then(|v| v.parse().ok()).ok_or_else(usage)?;
         let w: usize = rest.get(3).and_then(|v| v.parse().ok()).ok_or_else(usage)?;
         let v: Vec<f32> = bytes.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect();
-        if v.len() != 3 * h * w {
+        let expected = 3usize.checked_mul(h).and_then(|n| n.checked_mul(w)).ok_or_else(|| modeldive_core::Error::new(format!("image dimensions {h} x {w} overflow")))?;
+        if v.len() != expected {
             return Err(modeldive_core::Error::new(format!("{} values, expected 3 x {h} x {w}", v.len())));
         }
         (v, h, w)

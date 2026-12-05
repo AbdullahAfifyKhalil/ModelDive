@@ -105,10 +105,17 @@ pub fn decode(bytes: &[u8]) -> Option<(usize, usize, Vec<u32>)> {
         6 => 4,
         _ => return None,
     };
-    // zlib: two header bytes, deflate data, Adler-32 (which we do not check).
-    let raw = inflate(z.get(2..)?)?;
     let stride = w.checked_mul(channels)?;
     let expected = stride.checked_add(1)?.checked_mul(h)?;
+    // zlib: two header bytes (CM=8 deflate, FCHECK divisible by 31, no preset FDICT), then deflate stream.
+    if z.len() < 2 {
+        return None;
+    }
+    let (cmf, flg) = (z[0], z[1]);
+    if (cmf & 0x0F) != 8 || !(((cmf as u16) << 8) | flg as u16).is_multiple_of(31) || (flg & 0x20) != 0 {
+        return None;
+    }
+    let raw = inflate_limited(&z[2..], expected)?;
     if raw.len() < expected {
         return None;
     }
@@ -186,24 +193,34 @@ struct Huffman {
 }
 
 impl Huffman {
-    fn new(lengths: &[u8]) -> Huffman {
+    fn new(lengths: &[u8]) -> Option<Huffman> {
+        if lengths.len() > u16::MAX as usize {
+            return None;
+        }
         let mut counts = [0u16; 16];
         for &l in lengths {
-            counts[l as usize] += 1;
+            if l as usize >= 16 {
+                return None;
+            }
+            counts[l as usize] = counts[l as usize].checked_add(1)?;
         }
         counts[0] = 0;
         let mut offsets = [0u16; 16];
         for i in 1..16 {
-            offsets[i] = offsets[i - 1] + counts[i - 1];
+            offsets[i] = offsets[i - 1].checked_add(counts[i - 1])?;
         }
         let mut symbols = vec![0u16; lengths.len()];
         for (s, &l) in lengths.iter().enumerate() {
             if l != 0 {
-                symbols[offsets[l as usize] as usize] = s as u16;
+                let slot = offsets[l as usize] as usize;
+                if slot >= symbols.len() {
+                    return None;
+                }
+                symbols[slot] = s as u16;
                 offsets[l as usize] += 1;
             }
         }
-        Huffman { counts, symbols }
+        Some(Huffman { counts, symbols })
     }
 
     fn decode(&self, bits: &mut Bits) -> Option<u16> {
@@ -230,6 +247,11 @@ const DIST_EXTRA: [u8; 30] = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7,
 
 /// Decompress a raw deflate stream (RFC 1951): stored, fixed-Huffman and dynamic-Huffman blocks.
 pub fn inflate(data: &[u8]) -> Option<Vec<u8>> {
+    inflate_limited(data, 64 * 1024 * 1024)
+}
+
+/// Decompress a raw deflate stream, aborting if output would exceed `max_out` bytes.
+pub fn inflate_limited(data: &[u8], max_out: usize) -> Option<Vec<u8>> {
     let mut bits = Bits { data, pos: 0, bit: 0 };
     let mut out = Vec::new();
     loop {
@@ -237,10 +259,20 @@ pub fn inflate(data: &[u8]) -> Option<Vec<u8>> {
         match bits.take(2)? {
             0 => {
                 bits.align();
-                let len = u16::from_le_bytes([*data.get(bits.pos)?, *data.get(bits.pos + 1)?]) as usize;
-                bits.pos += 4; // length and its complement
-                out.extend_from_slice(data.get(bits.pos..bits.pos + len)?);
-                bits.pos += len;
+                let header = data.get(bits.pos..bits.pos.checked_add(4)?)?;
+                let len = u16::from_le_bytes([header[0], header[1]]);
+                let nlen = u16::from_le_bytes([header[2], header[3]]);
+                if len != !nlen {
+                    return None;
+                }
+                let len = len as usize;
+                bits.pos += 4;
+                if out.len().checked_add(len)? > max_out {
+                    return None;
+                }
+                let end = bits.pos.checked_add(len)?;
+                out.extend_from_slice(data.get(bits.pos..end)?);
+                bits.pos = end;
             }
             1 => {
                 let mut lengths = [0u8; 288];
@@ -248,34 +280,53 @@ pub fn inflate(data: &[u8]) -> Option<Vec<u8>> {
                 lengths[144..256].fill(9);
                 lengths[256..280].fill(7);
                 lengths[280..].fill(8);
-                inflate_block(&mut bits, &mut out, &Huffman::new(&lengths), &Huffman::new(&[5u8; 30]))?;
+                inflate_block(&mut bits, &mut out, max_out, &Huffman::new(&lengths)?, &Huffman::new(&[5u8; 30])?)?;
             }
             2 => {
                 let hlit = bits.take(5)? as usize + 257;
                 let hdist = bits.take(5)? as usize + 1;
                 let hclen = bits.take(4)? as usize + 4;
+                if hlit > 286 || hdist > 30 {
+                    return None;
+                }
                 const ORDER: [usize; 19] = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
                 let mut code_lengths = [0u8; 19];
                 for &i in ORDER.iter().take(hclen) {
                     code_lengths[i] = bits.take(3)? as u8;
                 }
-                let code_huff = Huffman::new(&code_lengths);
-                let mut lengths = Vec::with_capacity(hlit + hdist);
-                while lengths.len() < hlit + hdist {
+                let code_huff = Huffman::new(&code_lengths)?;
+                let total = hlit + hdist;
+                let mut lengths = Vec::with_capacity(total);
+                while lengths.len() < total {
                     let sym = code_huff.decode(&mut bits)?;
                     match sym {
                         0..=15 => lengths.push(sym as u8),
                         16 => {
                             let prev = *lengths.last()?;
-                            for _ in 0..3 + bits.take(2)? {
-                                lengths.push(prev);
+                            let rep = 3 + bits.take(2)? as usize;
+                            if lengths.len() + rep > total {
+                                return None;
                             }
+                            lengths.extend(std::iter::repeat_n(prev, rep));
                         }
-                        17 => lengths.extend(std::iter::repeat_n(0, 3 + bits.take(3)? as usize)),
-                        _ => lengths.extend(std::iter::repeat_n(0, 11 + bits.take(7)? as usize)),
+                        17 => {
+                            let rep = 3 + bits.take(3)? as usize;
+                            if lengths.len() + rep > total {
+                                return None;
+                            }
+                            lengths.extend(std::iter::repeat_n(0, rep));
+                        }
+                        18 => {
+                            let rep = 11 + bits.take(7)? as usize;
+                            if lengths.len() + rep > total {
+                                return None;
+                            }
+                            lengths.extend(std::iter::repeat_n(0, rep));
+                        }
+                        _ => return None,
                     }
                 }
-                inflate_block(&mut bits, &mut out, &Huffman::new(&lengths[..hlit]), &Huffman::new(&lengths[hlit..hlit + hdist]))?;
+                inflate_block(&mut bits, &mut out, max_out, &Huffman::new(&lengths[..hlit])?, &Huffman::new(&lengths[hlit..total])?)?;
             }
             _ => return None,
         }
@@ -285,18 +336,23 @@ pub fn inflate(data: &[u8]) -> Option<Vec<u8>> {
     }
 }
 
-fn inflate_block(bits: &mut Bits, out: &mut Vec<u8>, lit: &Huffman, dist: &Huffman) -> Option<()> {
+fn inflate_block(bits: &mut Bits, out: &mut Vec<u8>, max_out: usize, lit: &Huffman, dist: &Huffman) -> Option<()> {
     loop {
         let sym = lit.decode(bits)? as usize;
         match sym {
-            0..=255 => out.push(sym as u8),
+            0..=255 => {
+                if out.len() >= max_out {
+                    return None;
+                }
+                out.push(sym as u8);
+            }
             256 => return Some(()),
             _ => {
                 let i = sym - 257;
-                let len = LEN_BASE.get(i).copied()? as usize + bits.take(LEN_EXTRA[i] as u32)? as usize;
+                let len = LEN_BASE.get(i).copied()? as usize + bits.take(*LEN_EXTRA.get(i)? as u32)? as usize;
                 let d = dist.decode(bits)? as usize;
-                let back = DIST_BASE.get(d).copied()? as usize + bits.take(DIST_EXTRA[d] as u32)? as usize;
-                if back > out.len() {
+                let back = DIST_BASE.get(d).copied()? as usize + bits.take(*DIST_EXTRA.get(d)? as u32)? as usize;
+                if back == 0 || back > out.len() || out.len().checked_add(len)? > max_out {
                     return None;
                 }
                 let start = out.len() - back;
@@ -336,5 +392,23 @@ mod tests {
         let mut want: Vec<u8> = (0..=255u8).collect::<Vec<u8>>().repeat(4);
         want.extend_from_slice(&b"abcabcabcabc".repeat(20));
         assert_eq!(inflate(&z).unwrap(), want);
+    }
+
+    #[test]
+    fn inflate_limited_rejects_bomb_and_fdict() {
+        // Fixed-Huffman "hello hello hello" (17 bytes) must fail when capped at 8 bytes.
+        let z = [0xcb, 0x48, 0xcd, 0xc9, 0xc9, 0x57, 0xc8, 0x40, 0x90, 0x00];
+        assert!(inflate_limited(&z, 8).is_none(), "output exceeding max_out must be rejected");
+        assert_eq!(inflate_limited(&z, 17).unwrap(), b"hello hello hello");
+
+        // Flip zlib FDICT bit (0x20) in a valid PNG's IDAT payload and ensure decode() rejects it.
+        let px = vec![0xFF11_2233u32; 4];
+        let mut bytes = encode(&px, 2, 2);
+        // Find IDAT chunk header.
+        let pos = bytes.windows(4).position(|w| w == b"IDAT").unwrap() + 4;
+        // Replace zlib header (0x78, 0x01) with CMF=0x78, FLG=0x3f (FDICT=1, (0x783f % 31 == 0)).
+        bytes[pos] = 0x78;
+        bytes[pos + 1] = 0x3f;
+        assert!(decode(&bytes).is_none(), "PNG with zlib FDICT must be rejected");
     }
 }

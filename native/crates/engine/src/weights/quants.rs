@@ -194,13 +194,13 @@ pub fn quantize(t: QType, x: &[f32], cols: usize, imatrix: Option<&[f32]>) -> Ve
     let mut out = vec![0u8; rows * t.row_bytes(cols)];
     let rb = t.row_bytes(cols);
     for r in 0..rows {
-        quantize_row(t, &x[r * cols..(r + 1) * cols], imatrix, &mut out[r * rb..(r + 1) * rb]);
+        quantize_row(t, &x[r * cols..(r + 1) * cols], imatrix, &mut out[r * rb..(r + 1) * rb]).expect("quantize_row failed");
     }
     out
 }
 
 /// One row into its blocks.
-pub fn quantize_row(t: QType, x: &[f32], qw: Option<&[f32]>, out: &mut [u8]) {
+pub fn quantize_row(t: QType, x: &[f32], qw: Option<&[f32]>, out: &mut [u8]) -> modeldive_core::Result<()> {
     let (n, b) = t.block();
     match t {
         QType::F32 => out.iter_mut().zip(x.iter().flat_map(|v| v.to_le_bytes())).for_each(|(o, v)| *o = v),
@@ -241,18 +241,19 @@ pub fn quantize_row(t: QType, x: &[f32], qw: Option<&[f32]>, out: &mut [u8]) {
                     QType::IQ4XS => iq4(blk, o, w, true),
                     QType::TQ1_0 => tq1_0(blk, o),
                     QType::TQ2_0 => tq2_0(blk, o),
-                    QType::IQ2XXS => super::iq::iq2_xxs(blk, o, w),
-                    QType::IQ2XS => super::iq::iq2_xs_s(blk, o, w, false),
-                    QType::IQ2S => super::iq::iq2_xs_s(blk, o, w, true),
+                    QType::IQ2XXS => super::iq::iq2_xxs(blk, o, w)?,
+                    QType::IQ2XS => super::iq::iq2_xs_s(blk, o, w, false)?,
+                    QType::IQ2S => super::iq::iq2_xs_s(blk, o, w, true)?,
                     QType::IQ3XXS => super::iq::iq3(blk, o, w, false),
                     QType::IQ3S => super::iq::iq3(blk, o, w, true),
-                    QType::IQ1S => super::iq::iq1_s(blk, o, w),
+                    QType::IQ1S => super::iq::iq1_s(blk, o, w)?,
                     QType::IQ1M => super::iq::iq1_m(blk, o, w),
                     _ => unreachable!(),
                 }
             }
         }
     }
+    Ok(())
 }
 
 /// ggml's `quantize_row_q4_0_impl` … `q5_1_impl`: importance-weighted searches whose weights

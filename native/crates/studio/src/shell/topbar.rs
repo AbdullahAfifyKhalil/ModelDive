@@ -17,7 +17,7 @@ impl Studio {
         let left_pad = if cfg!(target_os = "macos") && !ui.state.fullscreen { 92.0 } else { 14.0 };
         let inner = r.pad(left_pad, 0.0, 14.0, 0.0);
         let (left, rest) = ui.lead(inner, 152.0);
-        let brand = Rect::new(left.x, left.y + 8.0, 128.0, left.h - 16.0);
+        let brand = ui.at(left, 0.0, 128.0, left.y + 8.0, left.h - 16.0);
         if ui.hover(brand) {
             ui.set_cursor(modeldive_ui::Cursor::Hand);
         }
@@ -42,7 +42,7 @@ impl Studio {
         let open_w = (ui.text_width(&open_label, 13.0, Font::Medium) + 28.0).max(96.0);
         let (open_r, rest) = ui.trail(rest, open_w);
         let open_btn = Rect::new(open_r.x, r.y + (r.h - 30.0) / 2.0, open_w, 30.0);
-        if ui.button(open_btn, &open_label, ButtonKind::Primary) || (!self.palette.open && ui.input.command_key('o')) {
+        if ui.button(open_btn, &open_label, ButtonKind::Primary) || (!self.modal_open() && ui.input.command_key('o')) {
             modeldive_ui::request_open(true);
         }
         // "Ask AI" beside Open, showing the assistant's state.
@@ -57,14 +57,22 @@ impl Studio {
         }
         // Let the empty top bar act as a native macOS titlebar (drag to move / snap-to-Fill,
         // double-click to Fill/Zoom/Minimize) when no modal overlay or popup is active.
-        if !(self.palette.open || self.hub.open || self.kaggle.open || ui.state.popup.is_some()) {
+        if !(self.palette.open
+            || self.hub.open
+            || self.kaggle.open
+            || self.jobs_open
+            || self.results.open
+            || crate::components::client_tokens::sheet_bounds(&self.ctx).is_some()
+            || ui.state.popup.is_some())
+        {
             ui.set_titlebar(r, &[brand, ask_r, open_btn]);
         }
         let mid = rest.pad(0.0, 0.0, 12.0, 0.0);
         if let Some(job) = self.ctx.opening.as_mut() {
             let (k, m) = job.progress.get();
-            ui.spinner(mid.x + 10.0, mid.y + mid.h / 2.0, 7.0);
-            ui.label(Rect::new(mid.x + 26.0, mid.y, mid.w - 26.0, mid.h), &format!("{m}…"), 13.0, Font::Regular, t.ink2);
+            let sr = ui.at(mid, 0.0, 20.0, mid.y, mid.h);
+            ui.spinner(sr.x + 10.0, sr.y + sr.h / 2.0, 7.0);
+            ui.label(ui.at(mid, 26.0, (mid.w - 26.0).max(0.0), mid.y, mid.h), &format!("{m}…"), 13.0, Font::Regular, t.ink2);
             let _ = k;
         } else if let Some(m) = self.ctx.model.as_mut() {
             let name = m.name();
@@ -112,7 +120,12 @@ impl Studio {
                     ui.state.animating = true;
                 }
                 EngineState::Ready => {
-                    ui.label_right(ui.at(mid, mid.w - 220.0, 220.0, mid.y, mid.h), &lang::tr("● Engine ready"), 12.0, Font::Regular, t.good);
+                    let ready = lang::tr("● Engine ready");
+                    let rw = ui.text_width(&ready, 12.0, Font::Regular) + 12.0;
+                    let fits = if rtl { x > mid.x + rw } else { x + rw < mid.right() };
+                    if fits {
+                        ui.label_right(ui.at(mid, mid.w - rw, rw, mid.y, mid.h), &ready, 12.0, Font::Regular, t.good);
+                    }
                 }
                 _ => {}
             }

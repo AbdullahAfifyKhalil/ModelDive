@@ -197,14 +197,19 @@ pub fn to_safetensors(src: &Path, out: &Path, dtype: Option<Dtype>, edits: &Edit
                         let (rows, cols) = (rows as usize, cols as usize);
                         let x = source.read_range(src_name, 0, numel)?;
                         let hd = rows / h;
-                        let mut y = vec![0f32; x.len()];
-                        for r in 0..rows {
-                            // Hugging Face row (head, j, i) sits at llama.cpp row head·hd + 2i + j.
-                            let (head, w) = (r / hd, r % hd);
-                            let (j, i) = (w / (hd / 2), w % (hd / 2));
-                            let src = head * hd + 2 * i + j;
-                            y[r * cols..(r + 1) * cols].copy_from_slice(&x[src * cols..(src + 1) * cols]);
-                        }
+                        let y = if rows.is_multiple_of(h) && hd >= 2 && hd.is_multiple_of(2) && x.len() >= rows * cols {
+                            let mut y = vec![0f32; x.len()];
+                            for r in 0..rows {
+                                // Hugging Face row (head, j, i) sits at llama.cpp row head·hd + 2i + j.
+                                let (head, w) = (r / hd, r % hd);
+                                let (j, i) = (w / (hd / 2), w % (hd / 2));
+                                let src = head * hd + 2 * i + j;
+                                y[r * cols..(r + 1) * cols].copy_from_slice(&x[src * cols..(src + 1) * cols]);
+                            }
+                            y
+                        } else {
+                            x
+                        };
                         let mut b = Vec::with_capacity(y.len() * d.size());
                         d.encode(&y, &mut b);
                         w.part(&b)?;
@@ -228,14 +233,18 @@ pub fn to_safetensors(src: &Path, out: &Path, dtype: Option<Dtype>, edits: &Edit
                     None => w.part(&source.read_bytes(src_name, 0, numel)?)?,
                 }
                 w.end()?;
-                weight_map.push((decls[i].name.clone(), path.file_name().unwrap().to_string_lossy().to_string()));
+                let fname = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "model.safetensors".into());
+                weight_map.push((decls[i].name.clone(), fname));
             }
             Ok(())
         })();
         match r {
             Ok(()) => {
                 written += w.finish()?;
-                std::fs::rename(&part, &path)?;
+                if let Err(e) = std::fs::rename(&part, &path) {
+                    std::fs::remove_file(&part).ok();
+                    return Err(e.into());
+                }
                 files.push(path.to_string_lossy().to_string());
             }
             Err(e) => {
@@ -250,7 +259,8 @@ pub fn to_safetensors(src: &Path, out: &Path, dtype: Option<Dtype>, edits: &Edit
             "metadata" => obj! { "total_size" => total as i64 },
             "weight_map" => Json::Object(weight_map.into_iter().map(|(k, v)| (k, Json::Str(v))).collect()),
         };
-        std::fs::write(out.with_file_name(format!("{}.safetensors.index.json", out.file_stem().unwrap().to_string_lossy())), index.to_pretty())?;
+        let stem = out.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "model".into());
+        crate::interp::write_atomic(&out.with_file_name(format!("{stem}.safetensors.index.json")), index.to_pretty().as_bytes())?;
     }
     let out_dir = out.parent().unwrap_or(Path::new("."));
     let src_dir = source.folder();
@@ -278,8 +288,11 @@ pub fn gguf_parts(path: &Path) -> Result<Vec<PathBuf>> {
     if count == 1 {
         return Ok(vec![path.to_path_buf()]);
     }
-    let name = path.file_name().unwrap().to_string_lossy().to_string();
+    let name = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     let Some(pos) = name.rfind("-of-") else { bail!("{name} says it is one of {count} parts but is not named like name-00001-of-{count:05}.gguf") };
+    if pos < 5 || !name.is_char_boundary(pos - 5) {
+        bail!("{name} says it is one of {count} parts but is not named like name-00001-of-{count:05}.gguf");
+    }
     let prefix = &name[..pos - 5];
     let dir = path.parent().unwrap_or(Path::new("."));
     let parts: Vec<PathBuf> = (1..=count).map(|i| dir.join(format!("{prefix}{i:05}-of-{count:05}.gguf"))).collect();
@@ -366,7 +379,10 @@ pub fn gguf_rewrite(src: &Path, out: &Path, edits: &Edits, progress: &dyn Fn(f64
         match r {
             Ok(()) => {
                 written += w.finish()?;
-                std::fs::rename(&part, &path)?;
+                if let Err(e) = std::fs::rename(&part, &path) {
+                    std::fs::remove_file(&part).ok();
+                    return Err(e.into());
+                }
                 out_files.push(path.to_string_lossy().to_string());
             }
             Err(e) => {
@@ -455,12 +471,19 @@ pub fn read_hf(source: &dyn Source, name: &str, start: u64, count: u64) -> Resul
     let (rows, cols) = (rows as usize, cols as usize);
     let x = source.read_range(name, 0, info.numel())?;
     let hd = rows / h;
-    let mut y = vec![0f32; x.len()];
-    for r in 0..rows {
-        let (head, w) = (r / hd, r % hd);
-        let (j, i) = (w / (hd / 2), w % (hd / 2));
-        let src = head * hd + 2 * i + j;
-        y[r * cols..(r + 1) * cols].copy_from_slice(&x[src * cols..(src + 1) * cols]);
-    }
-    Ok(y[start as usize..(start + count) as usize].to_vec())
+    let y = if rows.is_multiple_of(h) && hd >= 2 && hd.is_multiple_of(2) && x.len() >= rows * cols {
+        let mut y = vec![0f32; x.len()];
+        for r in 0..rows {
+            let (head, w) = (r / hd, r % hd);
+            let (j, i) = (w / (hd / 2), w % (hd / 2));
+            let src = head * hd + 2 * i + j;
+            y[r * cols..(r + 1) * cols].copy_from_slice(&x[src * cols..(src + 1) * cols]);
+        }
+        y
+    } else {
+        x
+    };
+    let s = start as usize;
+    let e = s.checked_add(count as usize).filter(|&end| end <= y.len()).ok_or_else(|| Error::new(format!("read_hf range {start}+{count} out of bounds for {name}")))?;
+    Ok(y[s..e].to_vec())
 }

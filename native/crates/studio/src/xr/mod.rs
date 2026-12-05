@@ -474,7 +474,7 @@ impl crate::Studio {
                     query::WANT_OTHER.store(false, std::sync::atomic::Ordering::Relaxed);
                 } else if let Some(job) = opening.as_mut() {
                     if !job.running() {
-                        match opening.take().and_then(|j| j.result) {
+                        match opening.take().and_then(|mut j| j.result.take()) {
                             Some(Ok(m)) => self.ctx.other = Some(m),
                             _ => query::WANT_OTHER.store(false, std::sync::atomic::Ordering::Relaxed),
                         }

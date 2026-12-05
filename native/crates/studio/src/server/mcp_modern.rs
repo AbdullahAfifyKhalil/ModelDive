@@ -18,8 +18,8 @@ use super::http::{self, Request};
 use crate::catalog::clients::Caller;
 use crate::mcp::{self, Listen, Mcp, Session};
 
-fn rpc(w: &mut impl Write, status: u16, id: &Json, code: i64, message: &str) {
-    http::json(w, status, &mcp::error(id, code, message), &[]);
+fn rpc(w: &mut impl Write, status: u16, id: &Json, code: i64, message: &str, cors: &[(&str, String)]) {
+    http::json(w, status, &mcp::error(id, code, message), cors);
 }
 
 /// A header value, decoding the `=?base64?…?=` sentinel.
@@ -57,32 +57,40 @@ pub fn validate(req: &Request, msg: &Json, version: &str) -> Result<(), String> 
     }
 }
 
-pub fn post(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, msg: &Json, version: &str, caller: Option<Caller>, stop: &AtomicBool) {
+pub fn post(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, msg: &Json, version: &str, caller: Option<Caller>, stop: &AtomicBool, cors: &[(&str, String)]) {
     let id = msg.get("id").cloned().unwrap_or(Json::Null);
     if version != mcp::MODERN {
-        http::json(w, 400, &mcp::unsupported_version(&id, version), &[]);
+        http::json(w, 400, &mcp::unsupported_version(&id, version), cors);
         return;
     }
     if let Err(e) = validate(req, msg, version) {
-        return rpc(w, 400, &id, mcp::HEADER_MISMATCH, &e);
+        return rpc(w, 400, &id, mcp::HEADER_MISMATCH, &e, cors);
     }
     let session = Session::new("http");
     if let Ok(mut c) = session.caller.lock() {
         *c = caller;
     }
     let method = msg.get("method").and_then(Json::as_str).unwrap_or("");
-    if !matches!(mcp::classify(msg), mcp::Kind::Request { .. }) {
-        // No client notifications are defined over HTTP in this revision; accept and drop.
-        http::respond(w, 202, "", &[], b"");
-        return;
+    match mcp::classify(msg) {
+        mcp::Kind::Invalid(why) => return rpc(w, 400, &id, mcp::INVALID_REQUEST, why, cors),
+        mcp::Kind::Request { .. } => {}
+        mcp::Kind::Notification { .. } | mcp::Kind::Response => {
+            // No client notifications are defined over HTTP in this revision; accept and drop.
+            http::respond(w, 202, "", cors, b"");
+            return;
+        }
     }
     if method == "subscriptions/listen" {
-        return listen(w, m, session, &id, msg, stop);
+        let l = Listen::parse(&id, msg.get("params").unwrap_or(&Json::Null));
+        if let Some(c) = session.caller().filter(|c| l.needs_read() && !c.scopes.contains(&crate::catalog::scopes::Scope::Read)) {
+            return rpc(w, 403, &id, mcp::INVALID_REQUEST, &format!("client \"{}\" lacks the read scope needed for resource subscriptions", c.name), cors);
+        }
+        return listen(w, m, session, &id, l, stop, cors);
     }
     let tool = msg.at(&["params", "name"]).and_then(Json::as_str).unwrap_or("");
     let long = method == "tools/call" && (msg.at(&["params", "_meta", "progressToken"]).is_some() || m.handle.meta().find(tool).is_some_and(|c| c.long));
     if long && req.accepts("text/event-stream") {
-        if !http::sse_start(w, &[]) {
+        if !http::sse_start(w, cors) {
             return;
         }
         let mut alive = true;
@@ -106,8 +114,8 @@ pub fn post(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, msg: &Json, version
             let status = if r.at(&["error", "code"]).and_then(Json::as_i64) == Some(mcp::METHOD_NOT_FOUND) { 404 } else if r.at(&["error", "code"]).and_then(Json::as_i64) == Some(mcp::UNSUPPORTED_VERSION) { 400 } else { 200 };
             let logs = drain(&session);
             if logs.is_empty() || !req.accepts("text/event-stream") {
-                http::json(w, status, &r, &[]);
-            } else if http::sse_start(w, &[]) {
+                http::json(w, status, &r, cors);
+            } else if http::sse_start(w, cors) {
                 // Log messages this request asked for, then the response.
                 for n in logs {
                     http::sse_event(w, None, Some("message"), &n.to_compact());
@@ -116,7 +124,7 @@ pub fn post(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, msg: &Json, version
             }
         }
         None => {
-            http::respond(w, 202, "", &[], b"");
+            http::respond(w, 202, "", cors, b"");
         }
     }
 }
@@ -130,12 +138,11 @@ fn drain(s: &Session) -> Vec<Json> {
     out
 }
 
-fn listen(w: &mut impl Write, m: &Arc<Mcp>, session: Arc<Session>, id: &Json, msg: &Json, stop: &AtomicBool) {
-    let l = Listen::parse(id, msg.get("params").unwrap_or(&Json::Null));
+fn listen(w: &mut impl Write, m: &Arc<Mcp>, session: Arc<Session>, id: &Json, l: Listen, stop: &AtomicBool, cors: &[(&str, String)]) {
     let ack = l.ack();
     session.listen(l);
     m.add(session.clone());
-    if !http::sse_start(w, &[]) || !http::sse_event(w, None, Some("message"), &ack.to_compact()) {
+    if !http::sse_start(w, cors) || !http::sse_event(w, None, Some("message"), &ack.to_compact()) {
         m.remove(&session.id);
         return;
     }

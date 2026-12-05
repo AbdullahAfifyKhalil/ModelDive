@@ -227,6 +227,9 @@ const P_GRID: usize = 96;
 
 /// `AdaptiveQuantizer.find_params` on rows `x` (`n × cols`): (scale per column, qscale codes, qscale_max).
 fn find_params(x: &[f32], cols: usize, bits: u32) -> (Vec<f32>, Vec<u16>, f32) {
+    if cols == 0 || x.is_empty() {
+        return (Vec::new(), Vec::new(), 0.0);
+    }
     let maxq = ((1u32 << bits) - 1) as f32;
     let qzero = (maxq + 1.0) / 2.0;
     let n = x.len() / cols;
@@ -238,8 +241,8 @@ fn find_params(x: &[f32], cols: usize, bits: u32) -> (Vec<f32>, Vec<u16>, f32) {
     }
     let half_q = (maxq as f64 / 2.0) as f32;
     let base: Vec<f32> = xmax.iter().map(|&m| (m + 1e-12) / half_q).collect();
-    let qmax_t = base.iter().cloned().fold(f32::NEG_INFINITY, f32::max) * 1.0;
-    let qscale_t: Vec<f32> = base.iter().map(|&b| ((b / qmax_t).sqrt() * 16.0).round_ties_even().clamp(1.0, 16.0)).collect();
+    let qmax_t = base.iter().copied().filter(|v| v.is_finite()).fold(0.0f32, f32::max).max(1e-12);
+    let qscale_t: Vec<f32> = base.iter().map(|&b| ((b / qmax_t).max(0.0).sqrt() * 16.0).round_ties_even().clamp(1.0, 16.0)).collect();
     let tw: Vec<f32> = qscale_t.iter().map(|&q| (q / 16.0) * (q / 16.0) * qmax_t).collect();
     // quantize_err: Σ |clamp(rint(w/(s·p)), −qzero, maxq−qzero)·s·p − w|^3.5 over the grid of p.
     let (cmin, cmax) = (-qzero, maxq - qzero);
@@ -256,7 +259,11 @@ fn find_params(x: &[f32], cols: usize, bits: u32) -> (Vec<f32>, Vec<u16>, f32) {
                 let mut s4 = 0f32;
                 for (c, &w) in row.iter().enumerate() {
                     let s = tw[c] * p;
-                    s4 += ((w / s).round_ties_even().clamp(cmin, cmax) * s - w).abs().powf(NORM);
+                    if s > 0.0 && s.is_finite() {
+                        s4 += ((w / s).round_ties_even().clamp(cmin, cmax) * s - w).abs().powf(NORM);
+                    } else {
+                        s4 += w.abs().powf(NORM);
+                    }
                     if c % 512 == 511 {
                         acc += s4 as f64;
                         s4 = 0.0;
@@ -319,11 +326,15 @@ pub fn quantize(p: &Prepared, qp: &QParams) -> Exl2Mat {
                     let idx = c * cols + o;
                     let w = weights[idx];
                     let s = scale[o];
-                    let x = ((w / s).round_ties_even() + qzero).clamp(0.0, maxq);
+                    let x = if s > 0.0 && s.is_finite() {
+                        ((w / s).round_ties_even() + qzero).clamp(0.0, maxq)
+                    } else {
+                        qzero.clamp(0.0, maxq)
+                    };
                     codes[idx] = x as u16;
                     let q = h((h(x) - hq) * h(s));
                     quant[idx] = q;
-                    error[idx] = (w - q) / d;
+                    error[idx] = if d.abs() > 1e-30 && d.is_finite() { (w - q) / d } else { 0.0 };
                 }
                 // weights[c..b] -= hinv[c, c..b]ᵀ ⊗ error[c]
                 let hrow = &p.hinv[c * rows + c..c * rows + b];

@@ -36,16 +36,31 @@ struct NsRect {
     size: Size,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct NsRange {
+    location: usize,
+    length: usize,
+}
+#[repr(C)]
+struct ObjcSuper {
+    receiver: Id,
+    super_class: Id,
+}
+
 #[link(name = "objc")]
 extern "C" {
     fn objc_getClass(name: *const c_char) -> Id;
+    fn objc_getProtocol(name: *const c_char) -> Id;
     fn sel_registerName(name: *const c_char) -> Sel;
     fn objc_msgSend();
+    fn objc_msgSendSuper();
     #[cfg(target_arch = "x86_64")]
     fn objc_msgSend_stret();
     fn objc_allocateClassPair(superclass: Id, name: *const c_char, extra: usize) -> Id;
     fn objc_registerClassPair(cls: Id);
     fn class_addMethod(cls: Id, sel: Sel, imp: *const c_void, types: *const c_char) -> bool;
+    fn class_addProtocol(cls: Id, protocol: Id) -> bool;
     fn objc_autoreleasePoolPush() -> *mut c_void;
     fn objc_autoreleasePoolPop(pool: *mut c_void);
 }
@@ -84,6 +99,7 @@ extern "C" {
     fn IOSurfaceIsInUse(surface: Id) -> bool;
     fn IOSurfaceGetBaseAddress(surface: Id) -> *mut u8;
     fn IOSurfaceGetBytesPerRow(surface: Id) -> usize;
+    fn IOSurfaceGetHeight(surface: Id) -> usize;
     fn IOSurfaceSetValue(surface: Id, key: Id, value: Id);
     static kIOSurfaceWidth: Id;
     static kIOSurfaceHeight: Id;
@@ -179,8 +195,13 @@ impl SurfacePool {
         let bw = Self::bucket(w);
         let bh = Self::bucket(h);
         // 64-byte row alignment matches Apple Silicon GPU tile/cache lines.
-        let stride = (bw * 4 + 63) & !63;
-        let alloc = stride * bh;
+        let Some(row_bytes) = bw.checked_mul(4).and_then(|v| v.checked_add(63)) else {
+            return std::ptr::null_mut();
+        };
+        let stride = row_bytes & !63;
+        let Some(alloc) = stride.checked_mul(bh) else {
+            return std::ptr::null_mut();
+        };
         let num = |v: i64| msg!(Id; class("NSNumber"), "numberWithLongLong:", v => i64);
         let d = msg!(Id; class("NSMutableDictionary"), "dictionary");
         unsafe {
@@ -204,62 +225,74 @@ impl SurfacePool {
         if let Some(s) = self.slots.iter().find(|s| s.surf != self.last && fits(s) && unsafe { !IOSurfaceIsInUse(s.surf) }) {
             return s.surf;
         }
-        if self.slots.len() < 3 {
-            let surf = Self::make(w, h);
-            if !surf.is_null() {
-                self.slots.push(SurfaceSlot { surf, w: Self::bucket(w), h: Self::bucket(h) });
-                return surf;
-            }
-        }
-        // Replace an idle non-front slot (or any non-front slot if all are momentarily busy).
-        let idx = self
-            .slots
-            .iter()
-            .position(|s| s.surf != self.last && unsafe { !IOSurfaceIsInUse(s.surf) })
-            .or_else(|| self.slots.iter().position(|s| s.surf != self.last))
-            .unwrap_or(0);
         let surf = Self::make(w, h);
         if !surf.is_null() {
             let entry = SurfaceSlot { surf, w: Self::bucket(w), h: Self::bucket(h) };
-            if let Some(slot) = self.slots.get_mut(idx) {
-                if !slot.surf.is_null() {
-                    unsafe { CFRelease(slot.surf) };
-                }
-                *slot = entry;
-            } else {
+            if self.slots.len() < 3 {
                 self.slots.push(entry);
+                return surf;
             }
+            // Replace an idle non-front slot (never release `self.last`, which WindowServer holds).
+            if let Some(idx) = self
+                .slots
+                .iter()
+                .position(|s| s.surf != self.last && unsafe { !IOSurfaceIsInUse(s.surf) })
+                .or_else(|| self.slots.iter().position(|s| s.surf != self.last))
+            {
+                let old = self.slots[idx].surf;
+                if !old.is_null() {
+                    unsafe { CFRelease(old) };
+                }
+                self.slots[idx] = entry;
+                return surf;
+            }
+            self.slots.push(entry);
             return surf;
         }
-        self.slots.get(idx).map_or(std::ptr::null_mut(), |s| s.surf)
+        // Allocation failed: only fall back to an existing slot large enough to avoid OOB writes.
+        self.slots
+            .iter()
+            .find(|s| s.surf != self.last && s.w >= w && s.h >= h)
+            .or_else(|| self.slots.iter().find(|s| s.w >= w && s.h >= h))
+            .map_or(std::ptr::null_mut(), |s| s.surf)
     }
 
     /// Copy `px` (`w × h` premultiplied BGRA words) into a free `IOSurface` and attach it to
     /// `layer` with implicit animations disabled and top-left 1:1 placement.
     fn present(&mut self, layer: Id, px: &[u32], w: usize, h: usize, scale: f64, opaque: bool) {
-        if layer.is_null() || w == 0 || h == 0 || px.len() < w * h {
+        let Some(total) = w.checked_mul(h) else { return };
+        if layer.is_null() || w == 0 || h == 0 || px.len() < total {
             return;
         }
         let surf = self.acquire(w, h);
         if surf.is_null() {
             return;
         }
-        unsafe {
-            IOSurfaceLock(surf, 0, std::ptr::null_mut());
-            let base = IOSurfaceGetBaseAddress(surf);
-            let dst_stride = IOSurfaceGetBytesPerRow(surf);
-            let src_stride = w * 4;
-            if !base.is_null() && dst_stride >= src_stride {
-                let src = px.as_ptr() as *const u8;
-                if dst_stride == src_stride {
-                    std::ptr::copy_nonoverlapping(src, base, src_stride * h);
-                } else {
-                    for y in 0..h {
-                        std::ptr::copy_nonoverlapping(src.add(y * src_stride), base.add(y * dst_stride), src_stride);
+        let copied = unsafe {
+            if IOSurfaceLock(surf, 0, std::ptr::null_mut()) != 0 {
+                false
+            } else {
+                let base = IOSurfaceGetBaseAddress(surf);
+                let dst_stride = IOSurfaceGetBytesPerRow(surf);
+                let dst_h = IOSurfaceGetHeight(surf);
+                let src_stride = w.saturating_mul(4);
+                let ok = !base.is_null() && dst_stride >= src_stride && dst_h >= h;
+                if ok {
+                    let src = px.as_ptr() as *const u8;
+                    if dst_stride == src_stride {
+                        std::ptr::copy_nonoverlapping(src, base, src_stride * h);
+                    } else {
+                        for y in 0..h {
+                            std::ptr::copy_nonoverlapping(src.add(y * src_stride), base.add(y * dst_stride), src_stride);
+                        }
                     }
                 }
+                IOSurfaceUnlock(surf, 0, std::ptr::null_mut());
+                ok
             }
-            IOSurfaceUnlock(surf, 0, std::ptr::null_mut());
+        };
+        if !copied {
+            return;
         }
         let flipped = msg!(bool; layer, "contentsAreFlipped");
         let gravity = unsafe { if flipped { kCAGravityBottomLeft } else { kCAGravityTopLeft } };
@@ -309,6 +342,13 @@ struct Platform {
     input: Input,
     window: Id,
     view: Id,
+    /// Retained unified `NSToolbar`: detached while entering native Full Screen so macOS does not
+    /// peel the top 66 pt off into `NSToolbarFullScreenWindow`, and restored on exit.
+    toolbar: Id,
+    /// Retained `CADisplayLink` or `NSTimer` driving animations / background polling.
+    ticker: Id,
+    ticker_is_link: bool,
+    ticker_paused: bool,
     surfaces: SurfacePool,
     started: std::time::Instant,
     title: String,
@@ -316,8 +356,20 @@ struct Platform {
     last_cursor: Option<&'static str>,
     last_presented: (usize, usize),
     dirty: bool,
-    open_request: bool,
-    synthetic_cmd: bool,
+}
+
+impl Drop for Platform {
+    fn drop(&mut self) {
+        if !self.ticker.is_null() {
+            msg!((); self.ticker, "invalidate");
+            msg!((); self.ticker, "release");
+            self.ticker = std::ptr::null_mut();
+        }
+        if !self.toolbar.is_null() {
+            msg!((); self.toolbar, "release");
+            self.toolbar = std::ptr::null_mut();
+        }
+    }
 }
 
 thread_local! {
@@ -327,6 +379,9 @@ thread_local! {
     /// toolbar band below our drawn topbar) so AppKit keeps a full native WindowServer drag
     /// region across the empty titlebar while buttons remain directly clickable.
     static CARVEOUTS: RefCell<(Id, Vec<Id>, Vec<crate::canvas::Rect>)> = const { RefCell::new((std::ptr::null_mut(), Vec::new(), Vec::new())) };
+    /// IME composition state for `NSTextInputClient` (dead keys, CJK/Arabic/accent composition).
+    static IME_MARKED: RefCell<String> = const { RefCell::new(String::new()) };
+    static IME_HANDLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 enum Request {
@@ -334,19 +389,52 @@ enum Request {
     Save(String),
 }
 
+fn wake_ticker() {
+    let link = with(|p| {
+        if p.ticker_is_link && p.ticker_paused && !p.ticker.is_null() {
+            p.ticker_paused = false;
+            Some(p.ticker)
+        } else {
+            None
+        }
+    })
+    .flatten();
+    if let Some(link) = link {
+        msg!((); link, "setPaused:", false => bool);
+    }
+}
+
+fn pause_ticker_if_idle() {
+    let link = with(|p| {
+        if p.ticker_is_link && !p.ticker_paused && !p.ticker.is_null() {
+            p.ticker_paused = true;
+            Some(p.ticker)
+        } else {
+            None
+        }
+    })
+    .flatten();
+    if let Some(link) = link {
+        msg!((); link, "setPaused:", true => bool);
+    }
+}
+
 /// Ask for a file or folder; the chosen path arrives in `Input::dropped` on a later frame.
 pub fn request_open(folders: bool) {
     REQUESTS.with(|r| r.borrow_mut().push(Request::Open { files: true, folders }));
+    wake_ticker();
 }
 
 /// Ask for a folder only; the chosen path arrives in `Input::dropped` on a later frame.
 pub fn request_open_dir() {
     REQUESTS.with(|r| r.borrow_mut().push(Request::Open { files: false, folders: true }));
+    wake_ticker();
 }
 
 /// Ask where to save; the chosen path arrives prefixed with "save:" in `Input::dropped`.
 pub fn request_save(name: &str) {
     REQUESTS.with(|r| r.borrow_mut().push(Request::Save(name.to_string())));
+    wake_ticker();
 }
 
 fn with<R>(f: impl FnOnce(&mut Platform) -> R) -> Option<R> {
@@ -367,7 +455,10 @@ fn modifiers(p: &mut Platform, event: Id) {
 }
 
 fn redraw(view: Id) {
-    msg!((); view, "setNeedsDisplay:", true => bool);
+    wake_ticker();
+    if !view.is_null() {
+        msg!((); view, "setNeedsDisplay:", true => bool);
+    }
 }
 
 extern "C" fn titlebar_btn_mouse_down(this: Id, _: Sel, event: Id) {
@@ -423,10 +514,10 @@ extern "C" fn titlebar_btn_magnify(this: Id, _: Sel, event: Id) {
 }
 
 fn sync_titlebar_carveouts(view: Id, desired: Vec<crate::canvas::Rect>) {
-    CARVEOUTS.with(|c| {
+    let changed = CARVEOUTS.with(|c| {
         let mut c = c.borrow_mut();
         if c.0.is_null() || c.2 == desired {
-            return;
+            return false;
         }
         let cls = c.0;
         for (i, r) in desired.iter().enumerate() {
@@ -448,7 +539,11 @@ fn sync_titlebar_carveouts(view: Id, desired: Vec<crate::canvas::Rect>) {
             msg!((); sub, "setHidden:", true => bool);
         }
         c.2 = desired;
+        true
     });
+    if !changed {
+        return;
+    }
     // Ask NSThemeFrame to re-layout so AppKit immediately refreshes WindowServer's drag region.
     let win = msg!(Id; view, "window");
     if !win.is_null() {
@@ -529,6 +624,92 @@ extern "C" fn magnify(this: Id, _: Sel, event: Id) {
     redraw(this);
 }
 
+fn ime_string(obj: Id) -> String {
+    if obj.is_null() {
+        return String::new();
+    }
+    if msg!(bool; obj, "isKindOfClass:", class("NSAttributedString") => Id) {
+        rust_string(msg!(Id; obj, "string"))
+    } else {
+        rust_string(obj)
+    }
+}
+
+extern "C" fn ime_insert_text(this: Id, _: Sel, string: Id, _replacement: NsRange) {
+    let _pool = Pool::new();
+    let text = ime_string(string);
+    IME_MARKED.with(|m| m.borrow_mut().clear());
+    IME_HANDLED.with(|h| h.set(true));
+    with(|p| {
+        for c in text.chars() {
+            if c >= ' ' && c != '\u{7f}' && !('\u{F700}'..='\u{F8FF}').contains(&c) {
+                p.input.text.push(c);
+            }
+        }
+        p.dirty = true;
+    });
+    redraw(this);
+}
+
+extern "C" fn ime_set_marked_text(_this: Id, _: Sel, string: Id, _selected: NsRange, _replacement: NsRange) {
+    let _pool = Pool::new();
+    let text = ime_string(string);
+    IME_MARKED.with(|m| *m.borrow_mut() = text);
+    IME_HANDLED.with(|h| h.set(true));
+}
+
+extern "C" fn ime_unmark_text(_this: Id, _: Sel) {
+    IME_MARKED.with(|m| m.borrow_mut().clear());
+}
+
+extern "C" fn ime_has_marked_text(_this: Id, _: Sel) -> bool {
+    IME_MARKED.with(|m| !m.borrow().is_empty())
+}
+
+extern "C" fn ime_marked_range(_this: Id, _: Sel) -> NsRange {
+    IME_MARKED.with(|m| {
+        let s = m.borrow();
+        if s.is_empty() {
+            NsRange { location: usize::MAX, length: 0 }
+        } else {
+            NsRange { location: 0, length: s.encode_utf16().count() }
+        }
+    })
+}
+
+extern "C" fn ime_selected_range(_this: Id, _: Sel) -> NsRange {
+    NsRange { location: 0, length: 0 }
+}
+
+extern "C" fn ime_valid_attributes(_this: Id, _: Sel) -> Id {
+    msg!(Id; class("NSArray"), "array")
+}
+
+extern "C" fn ime_attributed_substring(_this: Id, _: Sel, _range: NsRange, _actual: *mut NsRange) -> Id {
+    std::ptr::null_mut()
+}
+
+extern "C" fn ime_character_index(_this: Id, _: Sel, _point: Point) -> usize {
+    0
+}
+
+extern "C" fn ime_first_rect(this: Id, _: Sel, _range: NsRange, _actual: *mut NsRange) -> NsRect {
+    let _pool = Pool::new();
+    let rect = with(|p| {
+        p.state
+            .focus
+            .and_then(|f| p.state.a11y_tree.iter().find(|n| n.id == f).map(|n| n.rect))
+    })
+    .flatten();
+    if let Some(r) = rect {
+        return screen_rect(this, r);
+    }
+    let bounds = msg_rect!(this, "bounds");
+    screen_rect(this, crate::canvas::Rect::new(bounds.size.w as f32 * 0.5, bounds.size.h as f32 * 0.5, 1.0, 20.0))
+}
+
+extern "C" fn ime_do_command(_this: Id, _: Sel, _cmd: Sel) {}
+
 extern "C" fn key_down(this: Id, _: Sel, event: Id) {
     let _pool = Pool::new();
     let code = msg!(u16; event, "keyCode");
@@ -536,46 +717,76 @@ extern "C" fn key_down(this: Id, _: Sel, event: Id) {
     let raw_chars = rust_string(msg!(Id; event, "charactersIgnoringModifiers"));
     let flags = msg!(usize; event, "modifierFlags");
     let ctrl = flags & (1 << 18) != 0;
+    let cmd = flags & (1 << 20) != 0;
     let func = flags & (1 << 23) != 0;
-    with(|p| {
-        modifiers(p, event);
-        let key = match code {
-            36 | 76 => Some(Key::Enter),
-            51 => Some(Key::Backspace),
-            117 => Some(Key::Delete),
-            123 => Some(Key::Left),
-            124 => Some(Key::Right),
-            125 => Some(Key::Down),
-            126 => Some(Key::Up),
-            115 => Some(Key::Home),
-            119 => Some(Key::End),
-            48 => Some(Key::Tab),
-            53 => Some(Key::Escape),
-            116 => Some(Key::PageUp),
-            121 => Some(Key::PageDown),
-            _ => None,
-        };
-        match key {
-            Some(k) => p.input.keys.push(k),
-            None => {
-                if p.input.command {
-                    let cmd_str: String = raw_chars.chars().filter(|&c| !('\u{F700}'..='\u{F8FF}').contains(&c)).map(|c| c.to_ascii_lowercase()).collect();
-                    if cmd_str == "v" {
-                        p.input.paste = Some(paste());
-                    }
-                    p.input.text.push_str(&cmd_str);
-                } else if !ctrl && !func {
-                    for c in chars.chars() {
-                        if c >= ' ' && c != '\u{7f}' && !('\u{F700}'..='\u{F8FF}').contains(&c) {
-                            p.input.text.push(c);
-                        }
+    let has_marked = IME_MARKED.with(|m| !m.borrow().is_empty());
+    if has_marked && !cmd && !ctrl {
+        let events = msg!(Id; class("NSArray"), "arrayWithObject:", event => Id);
+        msg!((); this, "interpretKeyEvents:", events => Id);
+        redraw(this);
+        return;
+    }
+    let key = match code {
+        36 | 76 => Some(Key::Enter),
+        51 => Some(Key::Backspace),
+        117 => Some(Key::Delete),
+        123 => Some(Key::Left),
+        124 => Some(Key::Right),
+        125 => Some(Key::Down),
+        126 => Some(Key::Up),
+        115 => Some(Key::Home),
+        119 => Some(Key::End),
+        48 => Some(Key::Tab),
+        53 => Some(Key::Escape),
+        116 => Some(Key::PageUp),
+        121 => Some(Key::PageDown),
+        _ => None,
+    };
+    if let Some(k) = key {
+        with(|p| {
+            modifiers(p, event);
+            p.input.keys.push(k);
+            p.dirty = true;
+        });
+        redraw(this);
+        return;
+    }
+    if cmd {
+        let shift = flags & (1 << 17) != 0;
+        let cmd_chars: Vec<char> = raw_chars.chars().filter(|&c| !('\u{F700}'..='\u{F8FF}').contains(&c)).map(|c| c.to_ascii_lowercase()).collect();
+        let pasted = (cmd_chars.len() == 1 && cmd_chars[0] == 'v').then(paste);
+        with(|p| {
+            modifiers(p, event);
+            for ch in cmd_chars {
+                p.input.shortcuts.push((ch, shift));
+            }
+            if let Some(s) = pasted {
+                p.input.paste = Some(s);
+            }
+            p.dirty = true;
+        });
+        redraw(this);
+        return;
+    }
+    if !ctrl && !func {
+        with(|p| modifiers(p, event));
+        IME_HANDLED.with(|h| h.set(false));
+        let events = msg!(Id; class("NSArray"), "arrayWithObject:", event => Id);
+        msg!((); this, "interpretKeyEvents:", events => Id);
+        // Synthetic test NSEvents (e.g. MODELDIVE_GESTURES `type`) may bypass NSTextInputContext.
+        let handled = IME_HANDLED.with(|h| h.get()) || IME_MARKED.with(|m| !m.borrow().is_empty());
+        if !handled && !chars.is_empty() {
+            with(|p| {
+                for c in chars.chars() {
+                    if c >= ' ' && c != '\u{7f}' && !('\u{F700}'..='\u{F8FF}').contains(&c) {
+                        p.input.text.push(c);
                     }
                 }
-            }
+                p.dirty = true;
+            });
         }
-        p.dirty = true;
-    });
-    redraw(this);
+        redraw(this);
+    }
 }
 
 extern "C" fn flags_changed(_this: Id, _: Sel, event: Id) {
@@ -592,8 +803,10 @@ extern "C" fn key_equivalent(this: Id, s: Sel, event: Id) -> bool {
     }
     let ctrl = flags & (1 << 18) != 0;
     let opt = flags & (1 << 19) != 0;
+    let code = msg!(u16; event, "keyCode");
     let chars = rust_string(msg!(Id; event, "charactersIgnoringModifiers")).to_ascii_lowercase();
-    if ctrl || opt || matches!(chars.as_str(), "q" | "w" | "m" | "h") {
+    // Let system App/Window shortcuts (Cmd+Q/W/M/H, by char OR physical ANSI keyCode for non-Latin layouts) reach the menu bar.
+    if ctrl || opt || matches!(chars.as_str(), "q" | "w" | "m" | "h") || matches!(code, 12 | 13 | 46 | 4) {
         return false;
     }
     key_down(this, s, event);
@@ -601,6 +814,7 @@ extern "C" fn key_equivalent(this: Id, s: Sel, event: Id) -> bool {
 }
 
 fn clear_transient_input(view: Id) {
+    IME_MARKED.with(|m| m.borrow_mut().clear());
     with(|p| {
         p.input.command = false;
         p.input.shift = false;
@@ -624,21 +838,27 @@ extern "C" fn app_did_resign_active(this: Id, _: Sel, _note: Id) {
 
 extern "C" fn view_did_change_backing_properties(this: Id, _: Sel) {
     let _pool = Pool::new();
+    let mut sup = ObjcSuper { receiver: this, super_class: class("NSView") };
+    unsafe {
+        let f: unsafe extern "C" fn(*mut ObjcSuper, Sel) = std::mem::transmute(objc_msgSendSuper as *const c_void);
+        f(&mut sup, sel("viewDidChangeBackingProperties"));
+    }
+    let bounds = msg_rect!(this, "bounds");
+    let window = msg!(Id; this, "window");
+    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
+    let (w, h) = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
     with(|p| {
+        p.surfaces.trim(w, h);
         p.last_presented = (0, 0);
         p.dirty = true;
     });
     redraw(this);
 }
 
-fn send_cmd_char(view: Id, ch: char) {
-    let pasted = (ch == 'v').then(paste);
+fn send_cmd_char(view: Id, ch: char, shift: bool) {
+    let pasted = (ch == 'v' && !shift).then(paste);
     with(|p| {
-        if !p.input.command {
-            p.synthetic_cmd = true;
-        }
-        p.input.command = true;
-        p.input.text.push(ch);
+        p.input.shortcuts.push((ch, shift));
         if let Some(s) = pasted {
             p.input.paste = Some(s);
         }
@@ -649,40 +869,67 @@ fn send_cmd_char(view: Id, ch: char) {
 
 extern "C" fn menu_open(this: Id, _: Sel, _sender: Id) {
     let _pool = Pool::new();
-    send_cmd_char(this, 'o');
+    send_cmd_char(this, 'o', false);
 }
 
 extern "C" fn menu_settings(this: Id, _: Sel, _sender: Id) {
     let _pool = Pool::new();
-    send_cmd_char(this, ',');
+    send_cmd_char(this, ',', false);
+}
+
+extern "C" fn menu_undo(this: Id, _: Sel, _sender: Id) {
+    let _pool = Pool::new();
+    send_cmd_char(this, 'z', false);
+}
+
+extern "C" fn menu_redo(this: Id, _: Sel, _sender: Id) {
+    let _pool = Pool::new();
+    send_cmd_char(this, 'z', true);
 }
 
 extern "C" fn menu_cut(this: Id, _: Sel, _sender: Id) {
     let _pool = Pool::new();
-    send_cmd_char(this, 'x');
+    send_cmd_char(this, 'x', false);
 }
 
 extern "C" fn menu_copy(this: Id, _: Sel, _sender: Id) {
     let _pool = Pool::new();
-    send_cmd_char(this, 'c');
+    send_cmd_char(this, 'c', false);
 }
 
 extern "C" fn menu_paste(this: Id, _: Sel, _sender: Id) {
     let _pool = Pool::new();
-    send_cmd_char(this, 'v');
+    send_cmd_char(this, 'v', false);
 }
 
 extern "C" fn menu_select_all(this: Id, _: Sel, _sender: Id) {
     let _pool = Pool::new();
-    send_cmd_char(this, 'a');
+    send_cmd_char(this, 'a', false);
 }
 
-extern "C" fn window_did_change_full_screen(this: Id, _: Sel, _note: Id) {
+extern "C" fn window_will_enter_full_screen(this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    // Detach the unified NSToolbar before macOS spawns NSToolbarFullScreenWindow, which would
+    // otherwise peel the top 66 pt off the window and clip our custom 52 pt top bar.
+    let window = msg!(Id; this, "window");
+    if !window.is_null() {
+        msg!((); window, "setToolbar:", std::ptr::null_mut::<c_void>() => Id);
+    }
+    sync_titlebar_carveouts(this, Vec::new());
+    with(|p| {
+        p.last_presented = (0, 0);
+        p.last_cursor = None;
+        p.dirty = true;
+    });
+    redraw(this);
+}
+
+extern "C" fn window_did_enter_full_screen(this: Id, _: Sel, _note: Id) {
     let _pool = Pool::new();
     let bounds = msg_rect!(this, "bounds");
     let window = msg!(Id; this, "window");
     let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
-    let (w, h) = ((bounds.size.w * scale).round() as usize, (bounds.size.h * scale).round() as usize);
+    let (w, h) = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
     with(|p| {
         p.surfaces.trim(w, h);
         p.last_presented = (0, 0);
@@ -691,6 +938,100 @@ extern "C" fn window_did_change_full_screen(this: Id, _: Sel, _note: Id) {
     });
     ax_after_frame(this);
     redraw(this);
+    msg!((); this, "displayIfNeeded");
+}
+
+extern "C" fn window_will_exit_full_screen(this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    with(|p| {
+        p.last_presented = (0, 0);
+        p.last_cursor = None;
+        p.dirty = true;
+    });
+    redraw(this);
+}
+
+extern "C" fn window_did_exit_full_screen(this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    let window = msg!(Id; this, "window");
+    let toolbar = with(|p| p.toolbar).unwrap_or(std::ptr::null_mut());
+    if !window.is_null() && !toolbar.is_null() {
+        msg!((); window, "setToolbar:", toolbar => Id);
+        if msg!(bool; window, "respondsToSelector:", sel("setToolbarStyle:") => Sel) {
+            msg!((); window, "setToolbarStyle:", 3isize => isize);
+        }
+        if msg!(bool; window, "respondsToSelector:", sel("setTitlebarSeparatorStyle:") => Sel) {
+            msg!((); window, "setTitlebarSeparatorStyle:", 1isize => isize);
+        }
+    }
+    let bounds = msg_rect!(this, "bounds");
+    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
+    let (w, h) = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
+    with(|p| {
+        p.surfaces.trim(w, h);
+        p.last_presented = (0, 0);
+        p.last_cursor = None;
+        p.dirty = true;
+    });
+    ax_after_frame(this);
+    redraw(this);
+    msg!((); this, "displayIfNeeded");
+}
+
+extern "C" fn window_did_move(this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    if AX_ACTIVE.with(|a| a.get()) {
+        let (nodes, focus) = ax_tree(this);
+        ax_sync(this, &nodes, focus);
+    }
+}
+
+fn teardown_platform() {
+    let (window, ns_app) = with(|p| (p.window, msg!(Id; class("NSApplication"), "sharedApplication")))
+        .unwrap_or((std::ptr::null_mut(), std::ptr::null_mut()));
+    if !window.is_null() {
+        msg!((); window, "setDelegate:", std::ptr::null_mut::<c_void>() => Id);
+    }
+    if !ns_app.is_null() {
+        msg!((); ns_app, "setDelegate:", std::ptr::null_mut::<c_void>() => Id);
+    }
+    CARVEOUTS.with(|c| {
+        let mut c = c.borrow_mut();
+        for sub in c.1.drain(..) {
+            if !sub.is_null() {
+                msg!((); sub, "removeFromSuperview");
+            }
+        }
+        c.2.clear();
+    });
+    AX.with(|m| {
+        for (_, el) in m.borrow_mut().drain() {
+            if !el.is_null() {
+                msg!((); el, "release");
+            }
+        }
+    });
+    AX_LAST.with(|l| {
+        let mut l = l.borrow_mut();
+        l.0.clear();
+        l.1 = None;
+    });
+    AX_ACTIVE.with(|a| a.set(false));
+    IME_MARKED.with(|m| m.borrow_mut().clear());
+    surface::reset();
+    PLATFORM.with(|p| {
+        *p.borrow_mut() = None;
+    });
+}
+
+extern "C" fn window_will_close(_this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    teardown_platform();
+}
+
+extern "C" fn app_will_terminate(_this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    teardown_platform();
 }
 
 extern "C" fn yes(_: Id, _: Sel) -> bool {
@@ -735,7 +1076,7 @@ extern "C" fn window_did_resize(this: Id, _: Sel, _note: Id) {
     let bounds = msg_rect!(this, "bounds");
     let window = msg!(Id; this, "window");
     let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
-    let size = ((bounds.size.w * scale).round() as usize, (bounds.size.h * scale).round() as usize);
+    let size = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
     let stale = with(|p| p.last_presented != size).unwrap_or(false);
     if stale {
         redraw(this);
@@ -748,7 +1089,7 @@ extern "C" fn did_end_live_resize(this: Id, _: Sel) {
     let bounds = msg_rect!(this, "bounds");
     let window = msg!(Id; this, "window");
     let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
-    let (w, h) = ((bounds.size.w * scale).round() as usize, (bounds.size.h * scale).round() as usize);
+    let (w, h) = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
     with(|p| {
         p.surfaces.trim(w, h);
         p.last_cursor = None;
@@ -768,7 +1109,7 @@ fn render_frame(this: Id, displaying: bool) {
     let bounds = msg_rect!(this, "bounds");
     let window = msg!(Id; this, "window");
     let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
-    let (w, h) = ((bounds.size.w * scale).round() as usize, (bounds.size.h * scale).round() as usize);
+    let (w, h) = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
     if w == 0 || h == 0 {
         return;
     }
@@ -811,14 +1152,8 @@ fn render_frame(this: Id, displaying: bool) {
         }
         p.state.frame_ms = began.elapsed().as_secs_f32() * 1000.0;
         surface::end_frame(displaying);
-        // Keep what lasts: pointer position and button state.
-        let keep_cmd = if p.synthetic_cmd {
-            p.synthetic_cmd = false;
-            false
-        } else {
-            input.command
-        };
-        p.input = Input { mouse: input.mouse, down: input.down, command: keep_cmd, shift: input.shift, option: input.option, ..Default::default() };
+        // Keep what lasts: pointer position, mouse button, and held modifiers.
+        p.input = Input { mouse: input.mouse, down: input.down, command: input.command, shift: input.shift, option: input.option, ..Default::default() };
         let clip_out = p.state.clipboard_out.take();
         let title = p.app.title();
         let set_title = if title != p.title {
@@ -830,7 +1165,7 @@ fn render_frame(this: Id, displaying: bool) {
         // Never stomp macOS's window-edge, corner resize, or traffic-light cursor.
         let (mx, my) = p.input.mouse;
         let over_traffic_lights = !fullscreen && my < 52.0 && mx < 92.0;
-        let in_interior = !over_traffic_lights && mx >= 12.0 && mx <= bounds.size.w as f32 - 12.0 && my >= 12.0 && my <= bounds.size.h as f32 - 12.0;
+        let in_interior = !over_traffic_lights && mx >= 5.0 && mx <= bounds.size.w as f32 - 5.0 && my >= 5.0 && my <= bounds.size.h as f32 - 5.0;
         let set_cursor = if !live_resize && in_interior {
             let cursor = match p.state.cursor.unwrap_or(Cursor::Arrow) {
                 Cursor::Arrow => "arrowCursor",
@@ -854,7 +1189,7 @@ fn render_frame(this: Id, displaying: bool) {
             let bw = bounds.size.w as f32;
             if !fullscreen && titlebar_h > 1.0 {
                 let band = crate::canvas::Rect::new(0.0, 0.0, bw, titlebar_h);
-                if p.state.popup.is_none() {
+                if p.state.popup.is_none() && !p.state.modal_active {
                     if let Some((tb_bounds, exclude)) = &p.state.titlebar {
                         for r in exclude {
                             let clipped = r.intersect(&band);
@@ -959,10 +1294,19 @@ extern "C" fn tick(this: Id, _: Sel, _timer: Id) {
         }
     }
     debug_hooks(this);
-    if with(|p| p.dirty || p.app.busy()).unwrap_or(false) {
+    let active = with(|p| p.dirty || p.app.busy()).unwrap_or(false);
+    if active {
         // Draw now, in step with the display, rather than on some later pass of the run loop.
         redraw(this);
         msg!((); this, "displayIfNeeded");
+    }
+    // Pause CADisplayLink when completely idle so the app consumes zero idle CPU.
+    let still_needed = with(|p| p.dirty || p.app.busy()).unwrap_or(false)
+        || REQUESTS.with(|r| !r.borrow().is_empty())
+        || std::env::var_os("MODELDIVE_GESTURES").is_some()
+        || std::env::var_os("MODELDIVE_WINDOW_INFO").is_some();
+    if !still_needed {
+        pause_ticker_if_idle();
     }
 }
 
@@ -1211,11 +1555,27 @@ extern "C" fn open_urls(_: Id, _: Sel, _app: Id, urls: Id) {
         return;
     }
     let n = msg!(usize; urls, "count");
-    let paths: Vec<String> = (0..n).map(|i| rust_string(msg!(Id; msg!(Id; urls, "objectAtIndex:", i => usize), "path"))).collect();
-    with(|p| {
+    let mut paths = Vec::new();
+    for i in 0..n {
+        let url = msg!(Id; urls, "objectAtIndex:", i => usize);
+        if !url.is_null() && msg!(bool; url, "isFileURL") {
+            let p = rust_string(msg!(Id; url, "path"));
+            if !p.is_empty() {
+                paths.push(p);
+            }
+        }
+    }
+    if paths.is_empty() {
+        return;
+    }
+    let view = with(|p| {
         p.input.dropped.extend(paths);
         p.dirty = true;
+        p.view
     });
+    if let Some(v) = view {
+        redraw(v);
+    }
 }
 
 extern "C" fn dragging_entered(_: Id, _: Sel, _info: Id) -> usize {
@@ -1231,12 +1591,26 @@ extern "C" fn perform_drag(this: Id, _: Sel, info: Id) -> bool {
         return false;
     }
     let n = msg!(usize; urls, "count");
-    let paths: Vec<String> = (0..n).map(|i| rust_string(msg!(Id; msg!(Id; urls, "objectAtIndex:", i => usize), "path"))).collect();
-    with(|p| {
+    let mut paths = Vec::new();
+    for i in 0..n {
+        let url = msg!(Id; urls, "objectAtIndex:", i => usize);
+        if !url.is_null() && msg!(bool; url, "isFileURL") {
+            let p = rust_string(msg!(Id; url, "path"));
+            if !p.is_empty() {
+                paths.push(p);
+            }
+        }
+    }
+    if paths.is_empty() {
+        return false;
+    }
+    let view = with(|p| {
         p.input.dropped.extend(paths);
         p.dirty = true;
-    });
-    redraw(this);
+        p.view
+    })
+    .unwrap_or(this);
+    redraw(view);
     true
 }
 
@@ -1295,6 +1669,10 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         menu_item(file_menu, "Open…", "menuOpen:", "o");
 
         let edit_menu = add_submenu(bar, "Edit");
+        menu_item(edit_menu, "Undo", "menuUndo:", "z");
+        let redo = menu_item(edit_menu, "Redo", "menuRedo:", "z");
+        msg!((); redo, "setKeyEquivalentModifierMask:", (1usize << 17) | (1usize << 20) => usize);
+        menu_sep(edit_menu);
         menu_item(edit_menu, "Cut", "menuCut:", "x");
         menu_item(edit_menu, "Copy", "menuCopy:", "c");
         menu_item(edit_menu, "Paste", "menuPaste:", "v");
@@ -1343,10 +1721,15 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         add(cls, "viewDidEndLiveResize", did_end_live_resize as *const c_void, "v@:");
         add(cls, "viewDidChangeBackingProperties", view_did_change_backing_properties as *const c_void, "v@:");
         add(cls, "windowDidResize:", window_did_resize as *const c_void, "v@:@");
-        add(cls, "windowDidEnterFullScreen:", window_did_change_full_screen as *const c_void, "v@:@");
-        add(cls, "windowDidExitFullScreen:", window_did_change_full_screen as *const c_void, "v@:@");
+        add(cls, "windowDidMove:", window_did_move as *const c_void, "v@:@");
+        add(cls, "windowWillEnterFullScreen:", window_will_enter_full_screen as *const c_void, "v@:@");
+        add(cls, "windowDidEnterFullScreen:", window_did_enter_full_screen as *const c_void, "v@:@");
+        add(cls, "windowWillExitFullScreen:", window_will_exit_full_screen as *const c_void, "v@:@");
+        add(cls, "windowDidExitFullScreen:", window_did_exit_full_screen as *const c_void, "v@:@");
+        add(cls, "windowWillClose:", window_will_close as *const c_void, "v@:@");
         add(cls, "windowDidResignKey:", window_did_resign_key as *const c_void, "v@:@");
         add(cls, "applicationDidResignActive:", app_did_resign_active as *const c_void, "v@:@");
+        add(cls, "applicationWillTerminate:", app_will_terminate as *const c_void, "v@:@");
         add(cls, "isFlipped", yes as *const c_void, "B@:");
         add(cls, "mouseDownCanMoveWindow", yes as *const c_void, "B@:");
         add(cls, "acceptsFirstResponder", yes as *const c_void, "B@:");
@@ -1361,8 +1744,26 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         add(cls, "keyDown:", key_down as *const c_void, "v@:@");
         add(cls, "flagsChanged:", flags_changed as *const c_void, "v@:@");
         add(cls, "performKeyEquivalent:", key_equivalent as *const c_void, "B@:@");
+        // NSTextInputClient methods for dead keys and CJK/Arabic/accent IME composition.
+        add(cls, "insertText:replacementRange:", ime_insert_text as *const c_void, "v@:@{_NSRange=QQ}");
+        add(cls, "setMarkedText:selectedRange:replacementRange:", ime_set_marked_text as *const c_void, "v@:@{_NSRange=QQ}{_NSRange=QQ}");
+        add(cls, "unmarkText", ime_unmark_text as *const c_void, "v@:");
+        add(cls, "hasMarkedText", ime_has_marked_text as *const c_void, "B@:");
+        add(cls, "markedRange", ime_marked_range as *const c_void, "{_NSRange=QQ}@:");
+        add(cls, "selectedRange", ime_selected_range as *const c_void, "{_NSRange=QQ}@:");
+        add(cls, "validAttributesForMarkedText", ime_valid_attributes as *const c_void, "@@:");
+        add(cls, "attributedSubstringForProposedRange:actualRange:", ime_attributed_substring as *const c_void, "@@:{_NSRange=QQ}^{_NSRange=QQ}");
+        add(cls, "characterIndexForPoint:", ime_character_index as *const c_void, "Q@:{CGPoint=dd}");
+        add(cls, "firstRectForCharacterRange:actualRange:", ime_first_rect as *const c_void, "{CGRect={CGPoint=dd}{CGSize=dd}}@:{_NSRange=QQ}^{_NSRange=QQ}");
+        add(cls, "doCommandBySelector:", ime_do_command as *const c_void, "v@::");
+        let ime_proto = unsafe { objc_getProtocol(c"NSTextInputClient".as_ptr()) };
+        if !ime_proto.is_null() {
+            unsafe { class_addProtocol(cls, ime_proto) };
+        }
         add(cls, "menuOpen:", menu_open as *const c_void, "v@:@");
         add(cls, "menuSettings:", menu_settings as *const c_void, "v@:@");
+        add(cls, "menuUndo:", menu_undo as *const c_void, "v@:@");
+        add(cls, "menuRedo:", menu_redo as *const c_void, "v@:@");
         add(cls, "menuCut:", menu_cut as *const c_void, "v@:@");
         add(cls, "menuCopy:", menu_copy as *const c_void, "v@:@");
         add(cls, "menuPaste:", menu_paste as *const c_void, "v@:@");
@@ -1388,10 +1789,10 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         // The content view draws its own top bar; keep the system title out of it (1 = hidden).
         msg!((); window, "setTitleVisibility:", 1isize => isize);
         msg!((); window, "setMovableByWindowBackground:", false => bool);
-        // Attach a unified NSToolbar so traffic lights centre vertically in our 52pt top bar and
-        // WindowServer builds a full native titlebar drag region (enabling edge-drag Fill & Tile).
+        // Attach a unified NSToolbar (owned by Platform so we can detach in Full Screen and restore
+        // on exit) so traffic lights centre vertically in our 52pt top bar and WindowServer builds
+        // a full native titlebar drag region (enabling edge-drag Fill & Tile).
         let toolbar = msg!(Id; msg!(Id; class("NSToolbar"), "alloc"), "initWithIdentifier:", ns_string("ModelDiveToolbar") => Id);
-        let toolbar = msg!(Id; toolbar, "autorelease");
         msg!((); window, "setToolbar:", toolbar => Id);
         if msg!(bool; window, "respondsToSelector:", sel("setToolbarStyle:") => Sel) {
             msg!((); window, "setToolbarStyle:", 3isize => isize); // NSWindowToolbarStyleUnified
@@ -1413,7 +1814,9 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         msg!((); view, "setLayerContentsPlacement:", 11isize => isize); // TopLeft (no stretching)
         msg!((); view, "setAutoresizingMask:", 18usize => usize); // width | height sizable
         msg!((); container, "addSubview:", view => Id);
+        msg!((); view, "release");
         msg!((); window, "setContentView:", container => Id);
+        msg!((); container, "release");
         msg!((); window, "setDelegate:", view => Id);
         let view_layer = msg!(Id; view, "layer");
         if !view_layer.is_null() {
@@ -1424,7 +1827,25 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         msg!((); window, "makeFirstResponder:", view => Id);
         let types = msg!(Id; class("NSArray"), "arrayWithObject:", ns_string("public.file-url") => Id);
         msg!((); view, "registerForDraggedTypes:", types => Id);
+        msg!((); window, "registerForDraggedTypes:", types => Id);
         msg!((); ns_app, "setDelegate:", view => Id);
+
+        // A tick in step with the display (60 or 120 times a second) for animations and finished
+        // background work; paused automatically when idle so idle CPU stays near 0%.
+        let run_loop = msg!(Id; class("NSRunLoop"), "mainRunLoop");
+        let common = ns_string("kCFRunLoopCommonModes");
+        let (ticker, ticker_is_link) = if msg!(bool; view, "respondsToSelector:", sel("displayLinkWithTarget:selector:") => Sel) {
+            let link = msg!(Id; view, "displayLinkWithTarget:selector:", view => Id, sel("tick:") => Sel);
+            msg!((); link, "addToRunLoop:forMode:", run_loop => Id, common => Id);
+            msg!(Id; link, "retain");
+            (link, true)
+        } else {
+            let timer = msg!(Id; class("NSTimer"), "timerWithTimeInterval:target:selector:userInfo:repeats:",
+                1.0 / 60.0 => f64, view => Id, sel("tick:") => Sel, std::ptr::null_mut::<c_void>() => Id, true => bool);
+            msg!((); run_loop, "addTimer:forMode:", timer => Id, common => Id);
+            msg!(Id; timer, "retain");
+            (timer, false)
+        };
 
         PLATFORM.with(|p| {
             *p.borrow_mut() = Some(Platform {
@@ -1435,6 +1856,10 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
                 input: Input::default(),
                 window,
                 view,
+                toolbar,
+                ticker,
+                ticker_is_link,
+                ticker_paused: false,
                 surfaces: SurfacePool::new(),
                 started: std::time::Instant::now(),
                 title: title.to_string(),
@@ -1442,26 +1867,8 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
                 last_cursor: None,
                 last_presented: (0, 0),
                 dirty: true,
-                open_request: false,
-                synthetic_cmd: false,
             })
         });
-        let _ = with(|p| (p.view, p.open_request));
-
-        // A tick in step with the display (60 or 120 times a second) for animations and finished
-        // background work; it keeps running while a mouse button is held or the window resizes.
-        let run_loop = msg!(Id; class("NSRunLoop"), "mainRunLoop");
-        let common = ns_string("kCFRunLoopCommonModes");
-        if msg!(bool; view, "respondsToSelector:", sel("displayLinkWithTarget:selector:") => Sel) {
-            let link = msg!(Id; view, "displayLinkWithTarget:selector:", view => Id, sel("tick:") => Sel);
-            // A steady 60: every frame on time beats some frames at 120 and some missed.
-            // The link ticks at the display's own rate; the frame loop skips ticks it does not need.
-            msg!((); link, "addToRunLoop:forMode:", run_loop => Id, common => Id);
-        } else {
-            let timer = msg!(Id; class("NSTimer"), "timerWithTimeInterval:target:selector:userInfo:repeats:",
-                1.0 / 60.0 => f64, view => Id, sel("tick:") => Sel, std::ptr::null_mut::<c_void>() => Id, true => bool);
-            msg!((); run_loop, "addTimer:forMode:", timer => Id, common => Id);
-        }
 
         msg!((); window, "makeKeyAndOrderFront:", std::ptr::null_mut::<c_void>() => Id);
         msg!((); ns_app, "activateIgnoringOtherApps:", true => bool);
@@ -1493,6 +1900,7 @@ pub mod video {
         fn CVPixelBufferUnlockBaseAddress(pb: Id, flags: u64) -> i32;
         fn CVPixelBufferGetBaseAddress(pb: Id) -> *mut u8;
         fn CVPixelBufferGetBytesPerRow(pb: Id) -> usize;
+        fn CVPixelBufferGetHeight(pb: Id) -> usize;
         fn CVPixelBufferRelease(pb: Id);
     }
     #[link(name = "CoreMedia", kind = "framework")]
@@ -1602,57 +2010,68 @@ pub mod video {
                 return;
             }
             let mut pb: Id = std::ptr::null_mut();
-            unsafe {
+            let appended = unsafe {
                 if CVPixelBufferPoolCreatePixelBuffer(std::ptr::null(), pool, &mut pb) != 0 || pb.is_null() {
                     return;
                 }
-                CVPixelBufferLockBaseAddress(pb, 0);
+                if CVPixelBufferLockBaseAddress(pb, 0) != 0 {
+                    CVPixelBufferRelease(pb);
+                    return;
+                }
                 let base = CVPixelBufferGetBaseAddress(pb);
                 let stride = CVPixelBufferGetBytesPerRow(pb);
-                let s = canvas.scale;
-                let (x0, y0) = ((region.x * s).round().max(0.0) as usize, (region.y * s).round().max(0.0) as usize);
-                let k = if self.half { 2 } else { 1 };
-                for y in 0..self.height {
-                    let row = std::slice::from_raw_parts_mut(base.add(y * stride) as *mut u32, self.width);
-                    for (x, out) in row.iter_mut().enumerate() {
-                        let (sx, sy) = (x0 + x * k, y0 + y * k);
-                        *out = if sx + k <= canvas.w && sy + k <= canvas.h {
-                            if k == 1 {
-                                canvas.px[sy * canvas.w + sx] | 0xFF00_0000
-                            } else {
-                                // Average a 2×2 block.
-                                let mut acc = [0u32; 3];
-                                for dy in 0..2 {
-                                    for dx in 0..2 {
-                                        let v = canvas.px[(sy + dy) * canvas.w + sx + dx];
-                                        acc[0] += (v >> 16) & 255;
-                                        acc[1] += (v >> 8) & 255;
-                                        acc[2] += v & 255;
+                let pb_h = CVPixelBufferGetHeight(pb);
+                let writable = !base.is_null() && stride >= self.width.saturating_mul(4) && pb_h >= self.height;
+                if writable {
+                    let s = canvas.scale;
+                    let (x0, y0) = ((region.x * s).round().max(0.0) as usize, (region.y * s).round().max(0.0) as usize);
+                    let k = if self.half { 2 } else { 1 };
+                    for y in 0..self.height {
+                        let row = std::slice::from_raw_parts_mut(base.add(y * stride) as *mut u32, self.width);
+                        for (x, out) in row.iter_mut().enumerate() {
+                            let (sx, sy) = (x0 + x * k, y0 + y * k);
+                            *out = if sx + k <= canvas.w && sy + k <= canvas.h {
+                                if k == 1 {
+                                    canvas.px[sy * canvas.w + sx] | 0xFF00_0000
+                                } else {
+                                    // Average a 2×2 block.
+                                    let mut acc = [0u32; 3];
+                                    for dy in 0..2 {
+                                        for dx in 0..2 {
+                                            let v = canvas.px[(sy + dy) * canvas.w + sx + dx];
+                                            acc[0] += (v >> 16) & 255;
+                                            acc[1] += (v >> 8) & 255;
+                                            acc[2] += v & 255;
+                                        }
                                     }
+                                    0xFF00_0000 | ((acc[0] / 4) << 16) | ((acc[1] / 4) << 8) | (acc[2] / 4)
                                 }
-                                0xFF00_0000 | ((acc[0] / 4) << 16) | ((acc[1] / 4) << 8) | (acc[2] / 4)
-                            }
-                        } else {
-                            0xFF00_0000
-                        };
+                            } else {
+                                0xFF00_0000
+                            };
+                        }
                     }
                 }
                 CVPixelBufferUnlockBaseAddress(pb, 0);
-                let f: unsafe extern "C" fn(Id, Sel, Id, CMTime) -> bool = std::mem::transmute(objc_msgSend as *const c_void);
-                f(self.adaptor, sel("appendPixelBuffer:withPresentationTime:"), pb, time((t * 1000.0).round() as i64));
+                let ok = if writable {
+                    let f: unsafe extern "C" fn(Id, Sel, Id, CMTime) -> bool = std::mem::transmute(objc_msgSend as *const c_void);
+                    f(self.adaptor, sel("appendPixelBuffer:withPresentationTime:"), pb, time((t * 1000.0).round() as i64))
+                } else {
+                    false
+                };
                 CVPixelBufferRelease(pb);
+                ok
+            };
+            if appended {
+                self.last = t;
+                self.frames += 1;
             }
-            self.last = t;
-            self.frames += 1;
             super::surface::capturing();
         }
 
         /// Close the file; returns its path once it is complete.
         pub fn finish(mut self) -> Result<std::path::PathBuf, String> {
-            static DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-            extern "C" fn finished(_block: *const c_void) {
-                DONE.store(true, std::sync::atomic::Ordering::SeqCst);
-            }
+            extern "C" fn finished(_block: *const c_void) {}
             #[repr(C)]
             struct Descriptor {
                 reserved: usize,
@@ -1668,8 +2087,8 @@ pub mod video {
             }
             unsafe impl Sync for Block {}
             static DESCRIPTOR: Descriptor = Descriptor { reserved: 0, size: std::mem::size_of::<Block>() };
-            // Global block in static storage (never stack-allocated, so an overdue completion handler
-            // after timeout can never dereference a freed stack frame).
+            // Stateless global block in static storage; completion is polled per-instance via
+            // `AVAssetWriter.status` so concurrent or overlapping recorders never share mutable state.
             static BLOCK: Block = Block {
                 isa: std::ptr::addr_of!(_NSConcreteGlobalBlock),
                 flags: 1 << 28,
@@ -1677,11 +2096,11 @@ pub mod video {
                 invoke: finished,
                 descriptor: &DESCRIPTOR,
             };
-            DONE.store(false, std::sync::atomic::Ordering::SeqCst);
             msg!((); self.input, "markAsFinished");
             msg!((); self.writer, "finishWritingWithCompletionHandler:", &BLOCK as *const Block as Id => Id);
             let t0 = std::time::Instant::now();
-            while !DONE.load(std::sync::atomic::Ordering::SeqCst) && t0.elapsed().as_secs() < 20 {
+            // AVAssetWriterStatusWriting = 1; transitions atomically to 2 (Completed), 3 (Failed), or 4 (Cancelled).
+            while msg!(isize; self.writer, "status") == 1 && t0.elapsed().as_secs() < 20 {
                 std::thread::sleep(std::time::Duration::from_millis(10));
             }
             let status = msg!(isize; self.writer, "status");
@@ -1788,6 +2207,7 @@ thread_local! {
     static AX: RefCell<std::collections::HashMap<u64, Id>> = RefCell::new(std::collections::HashMap::new());
     /// The tree the elements were last updated from, and the focus last announced.
     static AX_LAST: RefCell<(Vec<Node>, Option<u64>)> = const { RefCell::new((Vec::new(), None)) };
+    static AX_ACTIVE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static AX_FOCUS: std::cell::Cell<Option<u64>> = const { std::cell::Cell::new(None) };
     static AX_CLASS: std::cell::Cell<Id> = const { std::cell::Cell::new(std::ptr::null_mut()) };
     /// Requests made without a window (tests): drained by `take_ax_actions`.
@@ -1896,6 +2316,8 @@ fn ax_sync(view: Id, nodes: &[Node], focus: Option<u64>) -> Vec<Id> {
             set_str(el, "setAccessibilityRole:", role);
             if let Some(s) = sub {
                 set_str(el, "setAccessibilitySubrole:", s);
+            } else {
+                msg!((); el, "setAccessibilitySubrole:", std::ptr::null_mut::<c_void>() => Id);
             }
             set_str(el, "setAccessibilityIdentifier:", &format!("md-{}", n.id));
             set_str(el, "setAccessibilityLabel:", &n.label);
@@ -1917,7 +2339,7 @@ fn ax_sync(view: Id, nodes: &[Node], focus: Option<u64>) -> Vec<Id> {
                     msg!((); el, "setAccessibilityValue:", num => Id);
                 }
                 (_, Some(v)) => set_str(el, "setAccessibilityValue:", v),
-                _ => {}
+                (_, None) => msg!((); el, "setAccessibilityValue:", std::ptr::null_mut::<c_void>() => Id),
             }
             msg!((); el, "setAccessibilityEnabled:", n.enabled => bool);
             msg!((); el, "setAccessibilitySelected:", n.selected => bool);
@@ -1925,14 +2347,23 @@ fn ax_sync(view: Id, nodes: &[Node], focus: Option<u64>) -> Vec<Id> {
             let parent = n.parent.and_then(|p| m.get(&p).copied()).unwrap_or(view);
             msg!((); el, "setAccessibilityParent:", parent => Id);
         }
-        let kids = |parent: Option<u64>| -> Vec<Id> { nodes.iter().filter(|n| n.parent == parent && (parent.is_none() || live.contains(&n.id))).filter_map(|n| m.get(&n.id).copied()).collect() };
+        let mut by_parent: std::collections::HashMap<u64, Vec<Id>> = std::collections::HashMap::new();
+        let mut top = Vec::new();
         for n in nodes {
-            let k = kids(Some(n.id));
-            let el = m[&n.id];
-            msg!((); el, "setAccessibilityChildren:", if k.is_empty() { std::ptr::null_mut() } else { ns_array(&k) } => Id);
+            let Some(&el) = m.get(&n.id) else { continue };
+            match n.parent {
+                Some(p) if live.contains(&p) => by_parent.entry(p).or_default().push(el),
+                _ => top.push(el),
+            }
         }
-        // Nodes whose parent was not drawn hang off the window.
-        nodes.iter().filter(|n| n.parent.is_none_or(|p| !live.contains(&p))).filter_map(|n| m.get(&n.id).copied()).collect()
+        for n in nodes {
+            let el = m[&n.id];
+            match by_parent.get(&n.id) {
+                Some(k) if !k.is_empty() => msg!((); el, "setAccessibilityChildren:", ns_array(k) => Id),
+                _ => msg!((); el, "setAccessibilityChildren:", std::ptr::null_mut::<c_void>() => Id),
+            }
+        }
+        top
     })
 }
 
@@ -1941,6 +2372,7 @@ fn ax_tree(_view: Id) -> (Vec<Node>, Option<u64>) {
 }
 
 extern "C" fn view_ax_children(this: Id, _: Sel) -> Id {
+    AX_ACTIVE.with(|a| a.set(true));
     let (nodes, focus) = ax_tree(this);
     let top = ax_sync(this, &nodes, focus);
     AX_LAST.with(|l| *l.borrow_mut() = (nodes, focus));
@@ -1957,6 +2389,7 @@ extern "C" fn view_ax_label(_: Id, _: Sel) -> Id {
 }
 
 extern "C" fn view_ax_focused(this: Id, _: Sel) -> Id {
+    AX_ACTIVE.with(|a| a.set(true));
     let (nodes, focus) = ax_tree(this);
     if AX.with(|m| m.borrow().is_empty()) {
         ax_sync(this, &nodes, focus);
@@ -1965,6 +2398,7 @@ extern "C" fn view_ax_focused(this: Id, _: Sel) -> Id {
 }
 
 extern "C" fn view_ax_hit(this: Id, _: Sel, screen: Point) -> Id {
+    AX_ACTIVE.with(|a| a.set(true));
     let window = msg!(Id; this, "window");
     if window.is_null() {
         return this;
@@ -1991,7 +2425,7 @@ fn add_ax_methods(cls: Id) {
 /// After a frame: once a screen reader has asked for the elements, keep them current and announce
 /// focus and value changes. Costs nothing while no assistive app is listening.
 fn ax_after_frame(view: Id) {
-    if AX.with(|m| m.borrow().is_empty()) {
+    if !AX_ACTIVE.with(|a| a.get()) {
         return;
     }
     let (nodes, focus) = ax_tree(view);
@@ -2152,6 +2586,34 @@ pub mod surface {
     pub(super) fn install(container: Id, view: Id) {
         CONTAINER.with(|c| c.set(container));
         VIEW.with(|c| c.set(view));
+        let layer = msg!(Id; class("CAMetalLayer"), "layer");
+        if !layer.is_null() {
+            msg!((); layer, "setPixelFormat:", 80usize => usize); // BGRA8Unorm
+            msg!((); layer, "setFramebufferOnly:", true => bool);
+            msg!((); layer, "setPresentsWithTransaction:", true => bool);
+            msg!((); layer, "setOpaque:", true => bool);
+            let frame = NsRect { origin: Point::default(), size: Size { w: 1.0, h: 1.0 } };
+            let metal = msg!(Id; msg!(Id; class("NSView"), "alloc"), "initWithFrame:", frame => NsRect);
+            msg!((); metal, "setLayer:", layer => Id);
+            msg!((); metal, "setWantsLayer:", true => bool);
+            msg!((); metal, "setHidden:", true => bool);
+            // Below our view: NSWindowBelow = -1.
+            msg!((); container, "addSubview:positioned:relativeTo:", metal => Id, -1isize => isize, view => Id);
+            msg!((); metal, "release");
+            METAL.with(|c| c.set(metal));
+            LAYER.with(|c| c.set(layer));
+            SHOWN.with(|s| s.set(false));
+        }
+    }
+
+    pub(super) fn reset() {
+        CONTAINER.with(|c| c.set(std::ptr::null_mut()));
+        VIEW.with(|c| c.set(std::ptr::null_mut()));
+        METAL.with(|c| c.set(std::ptr::null_mut()));
+        LAYER.with(|c| c.set(std::ptr::null_mut()));
+        SHOWN.with(|s| s.set(false));
+        USED.with(|u| u.set(false));
+        LAST_RECT.with(|l| l.set((0.0, 0.0, 0.0, 0.0, 0.0, 0, 0)));
     }
 
     pub(super) fn begin_frame(displaying: bool) {
@@ -2171,7 +2633,10 @@ pub mod surface {
         let used = USED.with(Cell::get);
         let metal = METAL.with(Cell::get);
         if !metal.is_null() && used != SHOWN.with(Cell::get) {
+            msg!((); class("CATransaction"), "begin");
+            msg!((); class("CATransaction"), "setDisableActions:", true => bool);
             msg!((); metal, "setHidden:", !used => bool);
+            msg!((); class("CATransaction"), "commit");
             SHOWN.with(|s| s.set(used));
         }
     }
@@ -2184,7 +2649,9 @@ pub mod surface {
     pub fn layer(r: crate::canvas::Rect, px: (usize, usize)) -> Option<*mut c_void> {
         let container = CONTAINER.with(Cell::get);
         let view = VIEW.with(Cell::get);
-        if container.is_null() || !DISPLAYING.with(Cell::get) || std::env::var_os("MODELDIVE_SCENE_READBACK").is_some() || px.0 == 0 || px.1 == 0 {
+        let metal = METAL.with(Cell::get);
+        let layer = LAYER.with(Cell::get);
+        if container.is_null() || metal.is_null() || layer.is_null() || !DISPLAYING.with(Cell::get) || std::env::var_os("MODELDIVE_SCENE_READBACK").is_some() || px.0 == 0 || px.1 == 0 {
             return None;
         }
         let now_ms = (uptime() * 1000.0) as u64;
@@ -2192,44 +2659,32 @@ pub mod surface {
         if cap_ms > 0 && now_ms.saturating_sub(cap_ms) < 500 {
             return None;
         }
-        let mut metal = METAL.with(Cell::get);
-        if metal.is_null() {
-            let layer = msg!(Id; class("CAMetalLayer"), "layer");
-            if layer.is_null() {
-                return None;
-            }
-            msg!((); layer, "setPixelFormat:", 80usize => usize); // BGRA8Unorm
-            msg!((); layer, "setFramebufferOnly:", true => bool);
-            msg!((); layer, "setPresentsWithTransaction:", true => bool);
-            msg!((); layer, "setOpaque:", true => bool);
-            let frame = NsRect { origin: Point::default(), size: Size { w: 1.0, h: 1.0 } };
-            metal = msg!(Id; msg!(Id; class("NSView"), "alloc"), "initWithFrame:", frame => NsRect);
-            msg!((); metal, "setLayer:", layer => Id);
-            msg!((); metal, "setWantsLayer:", true => bool);
-            // Below our view: NSWindowBelow = -1.
-            msg!((); container, "addSubview:positioned:relativeTo:", metal => Id, -1isize => isize, view => Id);
-            METAL.with(|c| c.set(metal));
-            LAYER.with(|c| c.set(layer));
-            SHOWN.with(|s| s.set(true));
-        }
-        let layer = LAYER.with(Cell::get);
         let container_h = msg_rect!(container, "bounds").size.h;
         let key = (r.x as f64, r.y as f64, r.w as f64, r.h as f64, container_h, px.0, px.1);
-        if LAST_RECT.with(Cell::get) != key {
-            LAST_RECT.with(|l| l.set(key));
+        let needs_show = !SHOWN.with(Cell::get);
+        let needs_rect = LAST_RECT.with(Cell::get) != key;
+        if needs_rect || needs_show {
             msg!((); class("CATransaction"), "begin");
             msg!((); class("CATransaction"), "setDisableActions:", true => bool);
-            let local = NsRect { origin: Point { x: r.x as f64, y: r.y as f64 }, size: Size { w: r.w as f64, h: r.h as f64 } };
-            let f = msg_rect!(view, "convertRect:toView:", local => NsRect, container => Id);
-            msg!((); metal, "setFrame:", f => NsRect);
-            let scale = px.0 as f64 / (r.w as f64).max(1.0);
-            msg!((); layer, "setContentsScale:", scale => f64);
-            msg!((); layer, "setDrawableSize:", Size { w: px.0 as f64, h: px.1 as f64 } => Size);
+            if needs_rect {
+                LAST_RECT.with(|l| l.set(key));
+                let local = NsRect { origin: Point { x: r.x as f64, y: r.y as f64 }, size: Size { w: r.w as f64, h: r.h as f64 } };
+                let f = msg_rect!(view, "convertRect:toView:", local => NsRect, container => Id);
+                msg!((); metal, "setFrame:", f => NsRect);
+                let win = msg!(Id; view, "window");
+                let scale = if !win.is_null() {
+                    msg!(f64; win, "backingScaleFactor").max(1.0)
+                } else {
+                    px.0 as f64 / (r.w as f64).max(1.0)
+                };
+                msg!((); layer, "setContentsScale:", scale => f64);
+                msg!((); layer, "setDrawableSize:", Size { w: px.0 as f64, h: px.1 as f64 } => Size);
+            }
+            if needs_show {
+                msg!((); metal, "setHidden:", false => bool);
+                SHOWN.with(|s| s.set(true));
+            }
             msg!((); class("CATransaction"), "commit");
-        }
-        if !SHOWN.with(Cell::get) {
-            msg!((); metal, "setHidden:", false => bool);
-            SHOWN.with(|s| s.set(true));
         }
         USED.with(|u| u.set(true));
         Some(layer)

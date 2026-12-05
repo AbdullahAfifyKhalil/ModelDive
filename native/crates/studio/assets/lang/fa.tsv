@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	نماهایی که یک مدل بارگذاری‌شده را بررسی یا اجرا می‌کنند — برای پیش‌نمایش و باز کردن مدل روی هر کدام کلیک کنید
 Welcome screen: open a model from disk, Hugging Face or Kaggle	صفحه خوش‌آمدگویی: باز کردن مدل از دیسک، Hugging Face یا Kaggle
 or drop a model on this window	یا یک مدل را روی این پنجره رها کنید
+Could not save custom block: {}	ذخیرهٔ بلوک سفارشی ممکن نشد: {}
+Could not save {}: {}	ذخیرهٔ {} ممکن نشد: {}
+Could not start a background thread: {}	شروع رشتهٔ پس‌زمینه ممکن نشد: {}
+Could not start session thread: {}	شروع رشتهٔ نشست ممکن نشد: {}
+Could not write {}: {}	نوشتن {} ممکن نشد: {}
+No candidate tokens were produced.	هیچ توکن نامزدی تولید نشد.
+No forecast to export yet.	هنوز پیش‌بینی‌ای برای خروجی گرفتن وجود ندارد.
+No recurrent state recorded	هیچ وضعیت بازگشتی ثبت نشده است
+The background task stopped unexpectedly	کار پس‌زمینه به‌طور غیرمنتظره متوقف شد
+The probe prompt produced no tokens.	اعلان کاوش هیچ توکنی تولید نکرد.
+The prompt produced no tokens.	اعلان هیچ توکنی تولید نکرد.
+This layer reported no channel data.	این لایه هیچ دادهٔ کانالی گزارش نکرد.

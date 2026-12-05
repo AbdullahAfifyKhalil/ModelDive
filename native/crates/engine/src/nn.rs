@@ -33,11 +33,25 @@ unsafe fn gemm(m: usize, n: usize, k: usize, alpha: f32, a: *const f32, lda: usi
     if m == 0 || n == 0 {
         return;
     }
+    if k == 0 {
+        for i in 0..m {
+            for j in 0..n {
+                *c.add(i * ldc + j) = 0.0;
+            }
+        }
+        return;
+    }
     #[cfg(target_os = "macos")]
+    if m <= i32::MAX as usize
+        && n <= i32::MAX as usize
+        && k <= i32::MAX as usize
+        && lda <= i32::MAX as usize
+        && ldb <= i32::MAX as usize
+        && ldc <= i32::MAX as usize
     {
         cblas_sgemm(101, 111, if b_transposed { 112 } else { 111 }, m as i32, n as i32, k as i32, alpha, a, lda as i32, b, ldb as i32, 0.0, c, ldc as i32);
+        return;
     }
-    #[cfg(not(target_os = "macos"))]
     for i in 0..m {
         for j in 0..n {
             let mut sum = 0f32;
@@ -53,11 +67,17 @@ unsafe fn gemm(m: usize, n: usize, k: usize, alpha: f32, a: *const f32, lda: usi
 /// `A (m × k) · Bᵀ` with B stored `n × k`, both row-major and contiguous: an `m × n` result.
 /// For one-off products of activations (a spectrum, a patch grid) that are not model weights.
 pub fn matmul_nt(a: &[f32], m: usize, k: usize, b: &[f32], n: usize) -> Vec<f32> {
-    assert!(a.len() >= m * k && b.len() >= n * k, "matrix product inputs do not fit their sizes");
-    let mut c = vec![0f32; m * n];
+    let a_req = m.checked_mul(k).expect("matmul_nt a dimensions overflow");
+    let b_req = n.checked_mul(k).expect("matmul_nt b dimensions overflow");
+    let c_req = m.checked_mul(n).expect("matmul_nt c dimensions overflow");
+    assert!(a.len() >= a_req && b.len() >= b_req, "matrix product inputs do not fit their sizes");
+    let mut c = vec![0f32; c_req];
+    if m == 0 || n == 0 || k == 0 {
+        return c;
+    }
     // Rows of A are spread over the cores in blocks; each block is one product.
-    let blocks = (crate::pool::size() * 2).min(m.max(1));
-    let step = m.div_ceil(blocks.max(1)).max(1);
+    let blocks = (crate::pool::size() * 2).clamp(1, m);
+    let step = m.div_ceil(blocks).max(1);
     let out = SharedOut(c.as_mut_ptr());
     crate::pool::run(m.div_ceil(step), |i| {
         let out = &out;
@@ -98,8 +118,18 @@ pub enum Keep<'a> {
 /// (`nq × width`) and the weights asked for by `keep`.
 #[allow(clippy::too_many_arguments)]
 pub fn attention(q: &[f32], nq: usize, k: &[f32], v: &[f32], nk: usize, heads: usize, head_dim: usize, scale: f32, mask: Mask, keep: Keep) -> (Vec<f32>, Vec<f32>) {
-    let width = heads * head_dim;
-    assert!(q.len() >= nq * width && k.len() >= nk * width && v.len() >= nk * width, "attention inputs do not fit their sizes");
+    let width = heads.checked_mul(head_dim).expect("attention width overflow");
+    let q_req = nq.checked_mul(width).expect("attention q dimensions overflow");
+    let k_req = nk.checked_mul(width).expect("attention k dimensions overflow");
+    assert!(q.len() >= q_req && k.len() >= k_req && v.len() >= k_req, "attention inputs do not fit their sizes");
+    if heads == 0 || head_dim == 0 || nq == 0 {
+        let probs = match keep {
+            Keep::Nothing => Vec::new(),
+            Keep::Rows(rows) => vec![0f32; heads.checked_mul(rows.len()).and_then(|v| v.checked_mul(nk)).expect("attention rows overflow")],
+            Keep::Mean => vec![0f32; heads.checked_mul(nk).expect("attention mean overflow")],
+        };
+        return (vec![0f32; q_req], probs);
+    }
     // Work items: (query start, query end, key start, key end) for one head.
     let mut blocks: Vec<(usize, usize, usize, usize)> = Vec::new();
     let tasks_wanted = (crate::pool::size() * 2).max(1);
@@ -121,11 +151,21 @@ pub fn attention(q: &[f32], nq: usize, k: &[f32], v: &[f32], nk: usize, heads: u
             let mut s = 0;
             while s < nq {
                 let e = (s + step).min(nq);
-                blocks.push((s, e, 0, (offset + e).min(nk)));
+                blocks.push((s, e, 0, offset.saturating_add(e).min(nk)));
                 s = e;
             }
         }
         Mask::Spans(spans) => {
+            let mut ordered: Vec<(usize, usize)> = Vec::with_capacity(spans.len());
+            for &(start, len) in spans {
+                let end = start.checked_add(len).expect("attention span overflow");
+                assert!(end <= nq && end <= nk, "attention span ({start}, {len}) out of bounds for nq={nq}, nk={nk}");
+                ordered.push((start, end));
+            }
+            ordered.sort_unstable_by_key(|&(start, _)| start);
+            for w in ordered.windows(2) {
+                assert!(w[0].1 <= w[1].0, "attention spans overlap: {:?} and {:?}", w[0], w[1]);
+            }
             for &(start, len) in spans {
                 split(start, start + len, start, start + len, &mut blocks, 1);
             }
@@ -236,7 +276,7 @@ pub fn layer_norm(source: &dyn Source, weight: &str, bias: &str, eps: f32) -> Re
 pub fn sinusoids(positions: usize, dim: usize, base: f64, shift: usize) -> Vec<f32> {
     let half = dim / 2;
     let mut out = vec![0f32; positions * dim];
-    let step = (base.ln()) / (half - shift).max(1) as f64;
+    let step = (base.ln()) / half.saturating_sub(shift).max(1) as f64;
     for p in 0..positions {
         for i in 0..half {
             let angle = p as f64 * (-(i as f64) * step).exp();
@@ -249,6 +289,9 @@ pub fn sinusoids(positions: usize, dim: usize, base: f64, shift: usize) -> Vec<f
 
 /// Add `b` to every row of `x` (rows of `b.len()` values).
 pub fn add_rows(x: &mut [f32], b: &[f32]) {
+    if b.is_empty() {
+        return;
+    }
     for row in x.chunks_mut(b.len()) {
         for (v, a) in row.iter_mut().zip(b) {
             *v += a;
@@ -265,6 +308,9 @@ pub fn add(x: &mut [f32], y: &[f32]) {
 
 /// Euclidean length of each row of `width` values.
 pub fn row_norms(x: &[f32], width: usize) -> Vec<f32> {
+    if width == 0 {
+        return Vec::new();
+    }
     x.chunks(width).map(|r| r.iter().map(|v| v * v).sum::<f32>().sqrt()).collect()
 }
 

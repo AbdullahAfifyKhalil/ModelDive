@@ -247,6 +247,19 @@ impl FineTune {
         self.control.stop.store(true, Ordering::Relaxed);
     }
 
+    pub fn reset(&mut self) {
+        self.control.pause.store(false, Ordering::Relaxed);
+        self.control.stop.store(true, Ordering::Relaxed);
+        self.control = Arc::new(Control::default());
+        self.estimate = None;
+        self.stream = None;
+        self.live = Live::default();
+        self.started = None;
+        self.label.clear();
+        self.compare = None;
+        self.export = None;
+    }
+
     pub fn set_adapter(&mut self, p: PathBuf) {
         self.adapter = Some(p);
     }
@@ -257,7 +270,7 @@ impl FineTune {
         let path = ctx.model.as_ref().map(|m| m.path.clone()).ok_or_else(|| tr("Open a language model first."))?;
         let engine = ctx.model.as_mut().and_then(|m| m.engine()).ok_or_else(|| tr("The model is still loading; try again in a moment."))?;
         let n = finetune_job::hot_swap(&engine.model, &path, Some(&dir)).map_err(|e| e.to_string())?;
-        *finetune_job::ACTIVE.lock().unwrap() = Some(dir.clone());
+        *finetune_job::ACTIVE.lock().unwrap_or_else(|e| e.into_inner()) = Some(dir.clone());
         let t = crate::workspace::Target { prompt: self.prompt_list().into_iter().next(), ..Default::default() };
         ctx.open_in("Chat", t);
         Ok(format!("adapter with {n} modules hot-swapped into Chat"))

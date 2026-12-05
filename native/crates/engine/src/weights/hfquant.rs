@@ -508,6 +508,9 @@ fn find_params(x: &[f32], maxq: u32, sym: bool) -> (f32, f32) {
 }
 
 fn quant_code(x: f32, scale: f32, zero: f32, maxq: u32) -> f32 {
+    if scale == 0.0 || !scale.is_finite() {
+        return zero.clamp(0.0, maxq as f32);
+    }
     ((x / scale).round_ties_even() + zero).clamp(0.0, maxq as f32)
 }
 
@@ -516,19 +519,35 @@ fn quant_code(x: f32, scale: f32, zero: f32, maxq: u32) -> f32 {
 /// Hessian it is round-to-nearest with the same parameters.
 #[allow(clippy::too_many_arguments)]
 pub fn gptq(w: &[f32], rows: usize, cols: usize, h: Option<&[f32]>, bits: u32, group: usize, sym: bool, act_order: bool, damp: f64) -> Result<IntQuant> {
+    if !(1..=8).contains(&bits) {
+        bail!("GPTQ bits must be in 1..=8 (got {bits})");
+    }
+    let w_req = rows.checked_mul(cols).ok_or_else(|| Error::new("GPTQ matrix dimensions overflow"))?;
+    let h_req = cols.checked_mul(cols).ok_or_else(|| Error::new("GPTQ Hessian dimensions overflow"))?;
+    if rows == 0 || cols == 0 {
+        bail!("GPTQ matrix dimensions must be positive (got {rows}×{cols})");
+    }
+    if w.len() < w_req {
+        bail!("GPTQ weight length {} is smaller than {rows}×{cols}", w.len());
+    }
+    if let Some(h) = h {
+        if h.len() < h_req {
+            bail!("GPTQ Hessian length {} is smaller than {cols}×{cols}", h.len());
+        }
+    }
     let maxq = (1u32 << bits) - 1;
     let group = if group == 0 { cols } else { group };
     // Column-major copy: wt[c] is column c (all rows).
-    let mut wt = vec![0f32; rows * cols];
+    let mut wt = vec![0f32; w_req];
     for r in 0..rows {
         for c in 0..cols {
             wt[c * rows + r] = w[r * cols + c];
         }
     }
     let mut hh: Vec<f64> = match h {
-        Some(h) => h.iter().map(|&v| v as f64).collect(),
+        Some(h) => h[..h_req].iter().map(|&v| v as f64).collect(),
         None => {
-            let mut e = vec![0f64; cols * cols];
+            let mut e = vec![0f64; h_req];
             (0..cols).for_each(|i| e[i * cols + i] = 1.0);
             e
         }
@@ -541,7 +560,7 @@ pub fn gptq(w: &[f32], rows: usize, cols: usize, h: Option<&[f32]>, bits: u32, g
     }
     let mut perm: Vec<usize> = (0..cols).collect();
     if act_order {
-        perm.sort_by(|&a, &b| hh[b * cols + b].partial_cmp(&hh[a * cols + a]).unwrap_or(std::cmp::Ordering::Equal));
+        perm.sort_by(|&a, &b| hh[b * cols + b].total_cmp(&hh[a * cols + a]));
         let old_w = wt.clone();
         for (j, &p) in perm.iter().enumerate() {
             wt[j * rows..(j + 1) * rows].copy_from_slice(&old_w[p * rows..(p + 1) * rows]);
@@ -609,7 +628,7 @@ pub fn gptq(w: &[f32], rows: usize, cols: usize, h: Option<&[f32]>, bits: u32, g
                 let qv = quant_code(wcol[r], sc[r], zc[r], maxq);
                 q_perm[col * rows + r] = qv as u8;
                 let deq = sc[r] * (qv - zc[r]);
-                e[r] = (wcol[r] - deq) / dval;
+                e[r] = if dval.abs() > 1e-30 && dval.is_finite() { (wcol[r] - deq) / dval } else { 0.0 };
             }
             // W1[:, i+1:] -= err ⊗ Hinv1[i, i+1:]
             let urow = &u[col * cols + col + 1..col * cols + i2];
@@ -841,10 +860,20 @@ pub fn awq_search_block(x: &[f32], tokens: usize, cols: usize, linears: &[(&[f32
 /// AutoAWQ's `_compute_best_clip` (512 sampled tokens, shrink up to 50 % in 20 steps) and
 /// `apply_clip`, in place on rows × cols.
 pub fn awq_clip(w: &mut [f32], rows: usize, cols: usize, x: &[f32], tokens: usize, group: usize) {
+    let w_req = rows.checked_mul(cols).expect("awq_clip weight dimensions overflow");
+    let x_req = tokens.checked_mul(cols).expect("awq_clip input dimensions overflow");
+    assert!(group > 0, "awq_clip group size must be positive");
+    assert!(w.len() >= w_req && x.len() >= x_req, "awq_clip buffer lengths do not fit dimensions");
+    if rows == 0 || cols == 0 || tokens == 0 {
+        return;
+    }
     let step = (tokens / 512).max(1);
     let sample: Vec<usize> = (0..tokens).step_by(step).collect();
     let n_grid = 20;
     let gpr = cols / group;
+    if gpr == 0 {
+        return;
+    }
     let shared = SharedPtr32(w.as_mut_ptr());
     crate::pool::run(rows, |r| {
         let s = &shared;
@@ -957,8 +986,9 @@ pub fn bnb4(w: &[f32], block: usize, fp4: bool) -> (Vec<u8>, Vec<f32>) {
     let code: &[f32; 16] = if fp4 { &FP4 } else { &NF4 };
     // bitsandbytes' default kernel: bucketize against the midpoints of the sorted book
     // (stable order, so FP4's +0 sorts before −0), then map back to the book's index.
+    let block = block.max(1);
     let mut order: Vec<usize> = (0..16).collect();
-    order.sort_by(|&a, &b| code[a].partial_cmp(&code[b]).unwrap());
+    order.sort_by(|&a, &b| code[a].total_cmp(&code[b]));
     let bounds: Vec<f32> = (0..15).map(|k| (code[order[k]] + code[order[k + 1]]) / 2.0).collect();
     let mut absmax = Vec::with_capacity(w.len().div_ceil(block));
     let mut packed = vec![0u8; w.len().div_ceil(2)];
@@ -2322,7 +2352,10 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
             return Err(e);
         }
     };
-    std::fs::rename(&part, &path)?;
+    if let Err(e) = std::fs::rename(&part, &path) {
+        std::fs::remove_file(&part).ok();
+        return Err(e.into());
+    }
     let src_dir = source.folder();
     super::tools::copy_sidecars(&src_dir, out_dir);
     let mut config = match std::fs::read_to_string(src_dir.join("config.json")).ok().and_then(|t| Json::parse(&t).ok()) {
@@ -2696,7 +2729,10 @@ impl AwqBlockKind {
             }
             AwqBlockKind::Attn { o, bias, heads, kv, hd, theta, seq, hidden, at } => {
                 let (heads, kv, hd, theta, seq, hidden) = (*heads, *kv, *hd, *theta, *seq, *hidden);
-                let cols = x.len() / tokens.max(1);
+                if tokens == 0 || heads == 0 || kv == 0 || hd == 0 || seq == 0 || hidden == 0 {
+                    return vec![0f32; tokens.saturating_mul(hidden)];
+                }
+                let cols = x.len() / tokens;
                 let proj = |w: &[f32], rows: usize, b: &Option<Vec<f32>>| {
                     let mut y = vec![0f32; tokens * rows];
                     sgemm(false, true, tokens, rows, cols, 1.0, x, w, 0.0, &mut y);
@@ -2727,12 +2763,12 @@ impl AwqBlockKind {
                 rope(&mut k, kv);
                 let mut att = vec![0f32; tokens * heads * hd];
                 let scale = 1.0 / (hd as f32).sqrt();
-                let group = heads / kv.max(1);
+                let group = (heads / kv).max(1);
                 let shared = AttnPtr(att.as_mut_ptr());
                 let sp = &shared;
                 crate::pool::run(tokens.div_ceil(seq) * heads, |job| {
                     let (sq, h) = (job / heads, job % heads);
-                    let kh = h / group.max(1);
+                    let kh = (h / group).min(kv - 1);
                     let t0 = sq * seq;
                     let t1 = ((sq + 1) * seq).min(tokens);
                     let mut p = vec![0f32; seq];
@@ -2746,16 +2782,20 @@ impl AwqBlockKind {
                         }
                         let n = t - t0 + 1;
                         let mut z = 0f32;
-                        p[..n].iter_mut().for_each(|v| {
-                            *v = (*v - mx).exp();
-                            z += *v;
-                        });
+                        if mx.is_finite() {
+                            p[..n].iter_mut().for_each(|v| {
+                                *v = (*v - mx).exp();
+                                z += *v;
+                            });
+                        }
                         let out = unsafe { std::slice::from_raw_parts_mut(sp.0.add(t * heads * hd + h * hd), hd) };
                         out.iter_mut().for_each(|v| *v = 0.0);
-                        for (j, u) in (t0..=t).enumerate() {
-                            let vv = &v[u * kv * hd + kh * hd..][..hd];
-                            let wgt = p[j] / z;
-                            out.iter_mut().zip(vv).for_each(|(a, b)| *a += wgt * b);
+                        if z > 0.0 && z.is_finite() {
+                            for (j, u) in (t0..=t).enumerate() {
+                                let vv = &v[u * kv * hd + kh * hd..][..hd];
+                                let wgt = p[j] / z;
+                                out.iter_mut().zip(vv).for_each(|(a, b)| *a += wgt * b);
+                            }
                         }
                     }
                 });

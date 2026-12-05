@@ -764,7 +764,15 @@ impl View for Train {
         std::env::var_os("MODELDIVE_TRAIN_NOTBUSY").is_some() || (self.pause_at.is_some() && self.paused()) || (self.ft.pause_at.is_some() && self.ft.paused())
     }
     fn reset(&mut self) {
+        self.control.pause.store(false, Ordering::Relaxed);
+        self.control.stop.store(true, Ordering::Relaxed);
+        self.control = Arc::new(Control::default());
         self.estimate = None;
+        self.estimate_key.clear();
+        self.stream = None;
+        self.live = Live::default();
+        self.started_at = None;
+        self.ft.reset();
     }
     fn context(&self, _ctx: &Ctx) -> String {
         let l = &self.live;
@@ -905,7 +913,7 @@ impl View for Train {
             "ft_chat" => {
                 if args.get("adapter").and_then(Json::as_str) == Some("none") {
                     crate::finetune_job::hot_swap(&ctx.model.as_mut()?.engine()?.model, Path::new(""), None).ok()?;
-                    *crate::finetune_job::ACTIVE.lock().unwrap() = None;
+                    *crate::finetune_job::ACTIVE.lock().unwrap_or_else(|e| e.into_inner()) = None;
                     return Some("adapter removed".into());
                 }
                 if let Some(p) = args.get("adapter").and_then(Json::as_str) {

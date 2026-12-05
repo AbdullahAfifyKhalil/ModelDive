@@ -564,13 +564,18 @@ impl Pipeline {
                         uncond_dir = Some(Guided { cond: text[..plane].to_vec(), uncond: un[..plane].to_vec(), cond_mag: mean(&text), uncond_mag: mean(&un), gap });
                     }
                     let mut g: Vec<f32> = un.iter().zip(&text).map(|(u, c)| u + req.guidance * (c - u)).collect();
-                    if req.rescale > 0.0 {
+                    if req.rescale > 0.0 && !g.is_empty() && !text.is_empty() {
                         let std = |v: &[f32]| {
                             let m = v.iter().map(|&x| x as f64).sum::<f64>() / v.len() as f64;
                             (v.iter().map(|&x| (x as f64 - m).powi(2)).sum::<f64>() / (v.len().max(2) - 1) as f64).sqrt()
                         };
-                        let ratio = (std(&text) / std(&g)) as f32;
-                        g = g.iter().map(|v| req.rescale * v * ratio + (1.0 - req.rescale) * v).collect();
+                        let sg = std(&g);
+                        if sg > 1e-8 && sg.is_finite() {
+                            let ratio = (std(&text) / sg) as f32;
+                            if ratio.is_finite() {
+                                g = g.iter().map(|v| req.rescale * v * ratio + (1.0 - req.rescale) * v).collect();
+                            }
+                        }
                     }
                     g
                 }
@@ -642,10 +647,14 @@ pub fn set_available_memory(available: u64) {
 /// Load the UNet, widening its 16-bit weights to f32 at load while the memory budget lasts
 /// (no page-ins or per-use conversion during the steps); the rest stay mapped.
 pub fn load_unet(s: &dyn Source, ucfg: &Json) -> Result<Unet> {
-    let before = crate::linear::set_widen_budget(WEIGHT_MEMORY.load(std::sync::atomic::Ordering::SeqCst));
-    let unet = Unet::load(s, "unet/", ucfg);
-    crate::linear::set_widen_budget(before);
-    unet
+    struct BudgetGuard(u64);
+    impl Drop for BudgetGuard {
+        fn drop(&mut self) {
+            crate::linear::set_widen_budget(self.0);
+        }
+    }
+    let _guard = BudgetGuard(crate::linear::set_widen_budget(WEIGHT_MEMORY.load(std::sync::atomic::Ordering::SeqCst)));
+    Unet::load(s, "unet/", ucfg)
 }
 
 struct Inpaint {

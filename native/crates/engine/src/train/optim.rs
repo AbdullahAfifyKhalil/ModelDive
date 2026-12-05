@@ -78,10 +78,17 @@ impl Optimizer {
     }
 
     /// One update at learning rate `lr` (the schedule's value) from the stored gradients.
+    /// Skips the step without modifying weights or moments if `lr` or any trainable gradient is non-finite.
     pub fn update(&mut self, params: &mut Params, lr: f32) {
+        if !lr.is_finite() || !params.grads_finite() {
+            return;
+        }
         self.step += 1;
         let c = self.cfg.clone();
-        let t = self.step as i32;
+        let t = self.step.min(i32::MAX as u64) as i32;
+        let beta1 = if c.beta1.is_finite() { c.beta1.clamp(0.0, 1.0 - 1e-7) } else { 0.9 };
+        let beta2 = if c.beta2.is_finite() { c.beta2.clamp(0.0, 1.0 - 1e-7) } else { 0.999 };
+        let eps = if c.eps.is_finite() && c.eps > 0.0 { c.eps } else { 1e-8 };
         for (i, p) in params.list.iter_mut().enumerate() {
             if !p.trainable || p.grad.len() != p.value.len() {
                 continue;
@@ -115,8 +122,8 @@ impl Optimizer {
                         *m = vec![0.0; w.len()];
                         *v = vec![0.0; w.len()];
                     }
-                    let bc1 = 1.0 - c.beta1.powi(t);
-                    let bc2 = 1.0 - c.beta2.powi(t);
+                    let bc1 = (1.0 - (beta1 as f64).powi(t)).max(1e-30) as f32;
+                    let bc2 = (1.0 - (beta2 as f64).powi(t)).max(1e-30) as f32;
                     let step_size = lr / bc1;
                     let bc2_sqrt = bc2.sqrt();
                     let decoupled = c.kind == Kind::AdamW;
@@ -127,9 +134,9 @@ impl Optimizer {
                         } else {
                             gj += wd * w[j];
                         }
-                        m[j] = c.beta1 * m[j] + (1.0 - c.beta1) * gj;
-                        v[j] = c.beta2 * v[j] + (1.0 - c.beta2) * gj * gj;
-                        let denom = v[j].sqrt() / bc2_sqrt + c.eps;
+                        m[j] = beta1 * m[j] + (1.0 - beta1) * gj;
+                        v[j] = beta2 * v[j] + (1.0 - beta2) * gj * gj;
+                        let denom = v[j].max(0.0).sqrt() / bc2_sqrt + eps;
                         w[j] -= step_size * m[j] / denom;
                     }
                 }
@@ -139,10 +146,10 @@ impl Optimizer {
                         *m = vec![0.0; w.len()];
                     }
                     for j in 0..w.len() {
-                        let u = c.beta1 * m[j] + (1.0 - c.beta1) * g[j];
+                        let u = beta1 * m[j] + (1.0 - beta1) * g[j];
                         w[j] *= 1.0 - lr * wd;
                         w[j] -= lr * if u > 0.0 { 1.0 } else if u < 0.0 { -1.0 } else { 0.0 };
-                        m[j] = c.beta2 * m[j] + (1.0 - c.beta2) * g[j];
+                        m[j] = beta2 * m[j] + (1.0 - beta2) * g[j];
                     }
                 }
             }

@@ -44,33 +44,27 @@ impl QuantX {
 #[inline(always)]
 fn idot32(a: &[u8; 32], b: &[i8]) -> i32 {
     #[cfg(target_arch = "aarch64")]
-    unsafe {
-        return neon::dot32(a.as_ptr() as *const i8, b.as_ptr());
+    if std::arch::is_aarch64_feature_detected!("dotprod") && b.len() >= 32 {
+        return unsafe { neon::dot32(a.as_ptr() as *const i8, b.as_ptr()) };
     }
-    #[allow(unreachable_code)]
-    {
-        let mut s = 0i32;
-        for k in 0..32 {
-            s += a[k] as i8 as i32 * b[k] as i32;
-        }
-        s
+    let mut s = 0i32;
+    for k in 0..32 {
+        s += a[k] as i8 as i32 * b[k] as i32;
     }
+    s
 }
 
 #[inline(always)]
 fn idot16(a: &[i8], b: &[i8]) -> i32 {
     #[cfg(target_arch = "aarch64")]
-    unsafe {
-        return neon::dot16(a.as_ptr(), b.as_ptr());
+    if std::arch::is_aarch64_feature_detected!("dotprod") && a.len() >= 16 && b.len() >= 16 {
+        return unsafe { neon::dot16(a.as_ptr(), b.as_ptr()) };
     }
-    #[allow(unreachable_code)]
-    {
-        let mut s = 0i32;
-        for k in 0..16 {
-            s += a[k] as i32 * b[k] as i32;
-        }
-        s
+    let mut s = 0i32;
+    for k in 0..16 {
+        s += a[k] as i32 * b[k] as i32;
     }
+    s
 }
 
 #[cfg(target_arch = "aarch64")]

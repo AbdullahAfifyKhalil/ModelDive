@@ -131,6 +131,7 @@ impl Server {
                                 s.open.fetch_sub(1, Ordering::SeqCst);
                                 let mut stream = stream;
                                 let _ = stream.set_nonblocking(false);
+                                let _ = stream.set_write_timeout(Some(Duration::from_millis(500)));
                                 http::error(&mut stream, 503, "busy", "too many connections");
                                 continue;
                             }
@@ -193,20 +194,41 @@ impl Drop for Server {
     }
 }
 
-/// Is an `Origin` header or `Host` header this computer?
+fn valid_port(port: &str) -> bool {
+    !port.is_empty() && port.bytes().all(|b| b.is_ascii_digit()) && port.parse::<u16>().is_ok_and(|p| p >= 1)
+}
+
+/// Is an `Origin` authority or `Host` header strictly this computer?
 fn local_host(host: &str) -> bool {
-    let host = host.split('/').next().unwrap_or("").trim();
-    let name = if host.starts_with('[') {
-        host.split(']').next().map(|h| format!("{h}]")).unwrap_or_default()
+    if host.is_empty() || host.bytes().any(|b| b <= b' ' || b >= 127 || matches!(b, b'@' | b'/' | b'\\' | b'?' | b'#')) {
+        return false;
+    }
+    let (name, port) = if let Some(rest) = host.strip_prefix('[') {
+        let Some((addr, after)) = rest.split_once(']') else { return false };
+        let port = if after.is_empty() {
+            None
+        } else if let Some(p) = after.strip_prefix(':') {
+            Some(p)
+        } else {
+            return false;
+        };
+        (format!("[{addr}]"), port)
+    } else if let Some((addr, p)) = host.split_once(':') {
+        (addr.to_string(), Some(p))
     } else {
-        host.split(':').next().unwrap_or("").to_string()
+        (host.to_string(), None)
     };
+    if port.is_some_and(|p| !valid_port(p)) {
+        return false;
+    }
     matches!(name.to_ascii_lowercase().as_str(), "127.0.0.1" | "localhost" | "[::1]")
 }
 
 fn local_origin(o: &str) -> bool {
-    let host = o.trim_start_matches("http://").trim_start_matches("https://");
-    local_host(host)
+    let Some(authority) = o.strip_prefix("http://").or_else(|| o.strip_prefix("https://")) else {
+        return false;
+    };
+    local_host(authority)
 }
 
 fn connection(mut stream: TcpStream, s: &Shared) {
@@ -221,17 +243,34 @@ fn connection(mut stream: TcpStream, s: &Shared) {
             return;
         }
     };
-    if let Some(h) = req.header("host") {
-        if !local_host(h) {
-            http::error(&mut stream, 403, "forbidden_host", "requests with a non-local Host header are refused");
-            return;
-        }
+    let hosts: Vec<&str> = req.header_values("host").collect();
+    if hosts.len() > 1 {
+        http::error(&mut stream, 400, "bad_request", "duplicate Host header");
+        return;
     }
-    let cors: Vec<(&str, String)> = match (&s.cors, req.header("origin")) {
-        (Some(allowed), Some(o)) if o == allowed => vec![("Access-Control-Allow-Origin", o.to_string()), ("Vary", "Origin".into())],
+    if req.version == "HTTP/1.1" && hosts.is_empty() {
+        http::error(&mut stream, 400, "bad_request", "HTTP/1.1 requests require a Host header");
+        return;
+    }
+    if hosts.first().is_some_and(|h| !local_host(h)) {
+        http::error(&mut stream, 403, "forbidden_host", "requests with a non-local Host header are refused");
+        return;
+    }
+    let origins: Vec<&str> = req.header_values("origin").collect();
+    if origins.len() > 1 {
+        http::error(&mut stream, 400, "bad_request", "duplicate Origin header");
+        return;
+    }
+    let origin = origins.first().copied();
+    let cors: Vec<(&str, String)> = match (&s.cors, origin) {
+        (Some(allowed), Some(o)) if o == allowed => vec![
+            ("Access-Control-Allow-Origin", o.to_string()),
+            ("Access-Control-Expose-Headers", "MCP-Session-Id".into()),
+            ("Vary", "Origin".into()),
+        ],
         _ => Vec::new(),
     };
-    if let Some(o) = req.header("origin") {
+    if let Some(o) = origin {
         if !local_origin(o) && s.cors.as_deref() != Some(o) {
             http::error(&mut stream, 403, "forbidden_origin", "requests from web pages on other sites are refused");
             return;
@@ -241,7 +280,7 @@ fn connection(mut stream: TcpStream, s: &Shared) {
     if req.method == "OPTIONS" {
         let mut extra = cors.clone();
         if !cors.is_empty() {
-            extra.push(("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID".into()));
+            extra.push(("Access-Control-Allow-Headers", "Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Last-Event-ID".into()));
             extra.push(("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS".into()));
         }
         http::respond(&mut stream, 204, "", &extra, b"");
@@ -254,10 +293,15 @@ fn connection(mut stream: TcpStream, s: &Shared) {
     let ours = path == "/mcp" || path == "/openapi.json" || path.starts_with("/v1/");
     let model_route = openai::is_route(&req.method, path.trim_end_matches('/'));
     if !ours && !model_route {
-        http::error(&mut stream, 404, "not_found", &format!("no route for {} {path}", req.method));
+        http::error_with(&mut stream, 404, "not_found", &format!("no route for {} {path}", req.method), &cors);
         return;
     }
+    let ceiling_allows_run = s.access.ceiling.as_ref().is_none_or(|max| max.contains(&Scope::Run));
     let caller = if model_route && s.access.open_model_routes {
+        if !ceiling_allows_run {
+            http::error_with(&mut stream, 403, "forbidden", "the server scope ceiling lacks the run scope needed for model routes", &cors);
+            return;
+        }
         None
     } else {
         match s.access.clients.authenticate(req.bearer()) {
@@ -279,14 +323,14 @@ fn connection(mut stream: TcpStream, s: &Shared) {
     };
     if model_route {
         if let Some(c) = caller.as_ref().filter(|c| !c.scopes.contains(&Scope::Run)) {
-            http::error(&mut stream, 403, "forbidden", &format!("client \"{}\" lacks the run scope needed for the model routes", c.name));
+            http::error_with(&mut stream, 403, "forbidden", &format!("client \"{}\" lacks the run scope needed for the model routes", c.name), &cors);
             return;
         }
         let vlm = s.vlm.lock().ok().and_then(|e| e.clone());
         if let Some((vlm, name)) = vlm {
             // Local picture paths need the files scope (the app's own token has every scope).
             let files = caller.as_ref().is_some_and(|c| c.scopes.contains(&Scope::Files));
-            let line = openai::handle_vlm(&mut stream, &req, &vlm, &name, &s.busy, &s.stop, files);
+            let line = openai::handle_vlm(&mut stream, &req, &vlm, &name, &s.busy, &s.stop, files, &cors);
             let n = s.served.fetch_add(1, Ordering::Relaxed);
             crate::recordings::serve_request(&name, n as usize, &line);
             if let Ok(mut l) = s.log.lock() {
@@ -301,7 +345,7 @@ fn connection(mut stream: TcpStream, s: &Shared) {
         let engine = s.engine.lock().ok().and_then(|e| e.clone());
         match engine {
             Some((engine, name)) => {
-                let line = openai::handle(&mut stream, &req, &engine, &name, &s.busy, &s.stop);
+                let line = openai::handle(&mut stream, &req, &engine, &name, &s.busy, &s.stop, &cors);
                 let n = s.served.fetch_add(1, Ordering::Relaxed);
                 crate::recordings::serve_request(&name, n as usize, &line);
                 if let Ok(mut l) = s.log.lock() {
@@ -313,15 +357,15 @@ fn connection(mut stream: TcpStream, s: &Shared) {
                 }
             }
             None => {
-                http::error(&mut stream, 503, "unavailable", "the open model has no text-generation engine loaded (open a language model; the engine loads on first use)");
+                http::error_with(&mut stream, 503, "unavailable", "the open model has no text-generation engine loaded (open a language model; the engine loads on first use)", &cors);
             }
         }
         return;
     }
     if path == "/mcp" {
-        mcp_http::handle(&mut stream, &req, &s.mcp, &s.stop, caller);
+        mcp_http::handle(&mut stream, &req, &s.mcp, &s.stop, caller, &cors);
     } else {
-        api::handle(&mut stream, &req, &s.handle, s.port, &cors, &api::Who { caller, gate: &s.gate });
+        api::handle(&mut stream, &req, &s.handle, s.port, &cors, &s.stop, &api::Who { caller, gate: &s.gate });
     }
 }
 
@@ -330,9 +374,23 @@ mod tests {
     #[test]
     fn origins_and_tokens() {
         assert!(super::local_origin("http://localhost:8765"));
+        assert!(super::local_origin("https://localhost:8765"));
         assert!(super::local_origin("http://127.0.0.1"));
         assert!(super::local_origin("http://[::1]:9"));
+        assert!(super::local_origin("http://[::1]"));
+        assert!(!super::local_origin("localhost:8765"));
+        assert!(!super::local_origin("http://http://localhost"));
+        assert!(!super::local_origin("http://localhost@evil.example"));
+        assert!(!super::local_origin("http://localhost/evil"));
+        assert!(!super::local_origin("http://localhost:0"));
+        assert!(!super::local_origin("http://localhost:99999"));
+        assert!(!super::local_origin("http://[::1]evil"));
         assert!(!super::local_origin("https://evil.example"));
         assert!(!super::local_origin("http://localhost.evil.example"));
+        assert!(super::local_host("localhost:8765"));
+        assert!(super::local_host("[::1]:8765"));
+        assert!(!super::local_host("localhost/path"));
+        assert!(!super::local_host("localhost@evil"));
+        assert!(!super::local_host("localhost:0"));
     }
 }

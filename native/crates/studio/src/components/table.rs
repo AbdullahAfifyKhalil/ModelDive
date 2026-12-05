@@ -94,10 +94,16 @@ impl Table {
     pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, name: &str, r: Rect, cols: &[Column], rows: usize, row_h: f32, cell: &dyn Fn(usize, usize) -> Value, open_in: Option<&dyn Fn(usize) -> Vec<OpenIn>>) -> Events {
         let t = ui.theme.clone();
         let wid = id(name);
+        let row_h = row_h.max(1.0);
         let mut ev = Events::default();
         if self.shares.len() != cols.len() {
             let total: f32 = cols.iter().map(|c| c.share).sum::<f32>().max(1e-6);
             self.shares = cols.iter().map(|c| c.share / total).collect();
+            self.sort = None;
+            self.resizing = None;
+        }
+        if self.sort.is_some_and(|(c, _)| c >= cols.len()) {
+            self.sort = None;
         }
         // Column edges, in reading order (mirrored in right-to-left languages).
         let spans: Vec<(f32, f32)> = {
@@ -140,9 +146,11 @@ impl Table {
             }
         }
         if let Some((i, x0, a, b)) = self.resizing {
-            if ui.input.down {
+            if ui.input.down && i + 1 < self.shares.len() {
                 let d = (ui.input.mouse.0 - x0) / r.w.max(1.0) * if ui.state.rtl { -1.0 } else { 1.0 };
-                let d = d.clamp(-(a - 0.03), b - 0.03);
+                let min_s = 0.03f32.min(a).min(b);
+                let lo = -(a - min_s);
+                let d = d.clamp(lo, (b - min_s).max(lo));
                 self.shares[i] = a + d;
                 self.shares[i + 1] = b - d;
                 ui.set_cursor(Cursor::ResizeH);
@@ -182,7 +190,7 @@ impl Table {
         // Rows: only those in sight are drawn.
         let (_, sy) = ui.state.scroll.get(&wid).copied().unwrap_or((0.0, 0.0));
         let first = (sy / row_h).floor().max(0.0) as usize;
-        let count = (body.h / row_h).ceil() as usize + 1;
+        let count = (body.h.max(0.0) / row_h).ceil() as usize + 1;
         let selected = self.selected;
         let mut menu_row = None;
         ui.scroll(wid, body, |ui, area| {
@@ -218,8 +226,25 @@ impl Table {
                     match cell(row, c) {
                         Value::Text(s) => ui.label(cr, &s, 12.0, if col.mono { Font::Mono } else { Font::Regular }, t.ink),
                         Value::Num(_, s) => ui.label_right(cr, &s, 12.0, if col.mono { Font::Mono } else { Font::Regular }, t.ink),
-                        Value::Check(mut b) => {
-                            if ui.checkbox(cr, "", &mut b) {
+                        Value::Check(b) => {
+                            let cid = id2(name, row) ^ id2("checkbox", c).rotate_left(13) ^ wid;
+                            let focused = ui.focus_stop(cid, cr, false);
+                            let mut node = modeldive_ui::a11y::Node::new(cid, modeldive_ui::a11y::Role::CheckBox, "", cr);
+                            node.value = Some(if b { "1" } else { "0" }.into());
+                            ui.a11y_node(node);
+                            let bx = Rect::new(if ui.state.rtl { cr.right() - 16.0 } else { cr.x }, cr.y + (cr.h - 16.0) / 2.0, 16.0, 16.0);
+                            if b {
+                                ui.canvas.fill_round_rect(bx, 4.0, t.series_strong);
+                                ui.canvas.line(bx.x + 4.0, bx.y + 8.5, bx.x + 7.0, bx.y + 11.5, 1.8, modeldive_ui::Color::WHITE);
+                                ui.canvas.line(bx.x + 7.0, bx.y + 11.5, bx.x + 12.0, bx.y + 5.0, 1.8, modeldive_ui::Color::WHITE);
+                            } else {
+                                ui.canvas.fill_round_rect(bx, 4.0, t.surface);
+                                ui.canvas.stroke_round_rect(bx, 4.0, 1.0, t.axis);
+                            }
+                            if ui.hover(cr) {
+                                ui.set_cursor(Cursor::Hand);
+                            }
+                            if ui.clicked(cr) || ui.activated(cid, focused) {
                                 ev.toggled = Some((row, c));
                             }
                         }

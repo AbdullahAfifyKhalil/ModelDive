@@ -412,7 +412,11 @@ impl View for Features {
     }
     fn reset(&mut self) {
         self.scan = None;
+        self.sae = None;
+        self.sae_note.clear();
         self.sae_run = None;
+        self.sae_token = None;
+        self.train = None;
         self.metrics = None;
         self.steer_job = None;
     }

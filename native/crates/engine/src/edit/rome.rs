@@ -192,6 +192,9 @@ pub fn rome_update(c: &Moment, k: &[f32], resid: &[f32]) -> (Vec<f32>, Vec<f32>)
     let kb: Vec<f64> = k.iter().map(|v| *v as f64).collect();
     let ck = cg(&|x| c.apply(x, 1.0), &kb, 20 * c.m.max(50), 1e-13);
     let denom: f64 = ck.iter().zip(&kb).map(|(a, b)| a * b).sum();
+    if denom.abs() <= 1e-30 || !denom.is_finite() {
+        return (resid.to_vec(), vec![0.0; ck.len()]);
+    }
     (resid.to_vec(), ck.iter().map(|v| (v / denom) as f32).collect())
 }
 
@@ -285,7 +288,7 @@ pub fn optimise_delta<'m>(model: &'m Model, tok: &Tokenizer, l: usize, req: &Req
         let (ids, pos) = locate(tok, pre, req);
         let with = tok.with_start(tok.encode(&format!("{pre}{}{}", req.text(), req.target)));
         let common = ids.iter().zip(&with).take_while(|(a, b)| a == b).count();
-        if common >= with.len() {
+        if common == 0 || common >= with.len() {
             continue;
         }
         let mut targets = vec![-100i64; with.len()];
@@ -299,6 +302,9 @@ pub fn optimise_delta<'m>(model: &'m Model, tok: &Tokenizer, l: usize, req: &Req
     }
     // Essence: "{subject} is a", whose next-token distribution should not move.
     let (essence, epos) = locate(tok, "", &Request { prompt: "{} is a".into(), subject: req.subject.clone(), ..Default::default() });
+    if essence.is_empty() {
+        bail!("The subject produced an empty essence prompt");
+    }
     let base = logits(model, &essence, &Controls::default())?;
     let p_orig: Vec<f32> = log_softmax(&base[(essence.len() - 1) * v..]).iter().map(|x| x.exp() as f32).collect();
     let mut delta = vec![0f32; d];

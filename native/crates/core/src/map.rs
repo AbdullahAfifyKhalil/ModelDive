@@ -57,7 +57,7 @@ impl Mapping {
     fn open_file(path: &Path) -> Result<Arc<Mapping>> {
         use std::os::unix::io::AsRawFd;
         let file = File::open(path).map_err(|e| Error::new(format!("Could not open {}: {e}", path.display())))?;
-        let len = file.metadata()?.len() as usize;
+        let len = usize::try_from(file.metadata()?.len()).map_err(|_| Error::new(format!("{} is too large to map", path.display())))?;
         if len == 0 {
             return Ok(Arc::new(Mapping { ptr: std::ptr::NonNull::dangling().as_ptr(), len: 0, owned: None }));
         }
@@ -70,7 +70,8 @@ impl Mapping {
 
     #[cfg(not(unix))]
     fn open_file(path: &Path) -> Result<Arc<Mapping>> {
-        Err(Error::new(format!("Memory mapping is not available here ({})", path.display())))
+        let bytes = std::fs::read(path).map_err(|e| Error::new(format!("Could not read {}: {e}", path.display())))?;
+        Ok(Self::from_vec(bytes))
     }
 
     pub fn bytes(&self) -> &[u8] {
@@ -99,6 +100,10 @@ pub struct Mapped {
 
 impl Mapped {
     pub fn bytes(&self) -> &[u8] {
-        &self.mapping.bytes()[self.offset..self.offset + self.len]
+        let buf = self.mapping.bytes();
+        match self.offset.checked_add(self.len) {
+            Some(end) if end <= buf.len() => &buf[self.offset..end],
+            _ => &[],
+        }
     }
 }

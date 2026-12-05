@@ -833,13 +833,13 @@ fn draw_spectra(ui: &mut Ui, r: Rect, sp: &[modeldive_core::bio_mzml::Spectrum],
     for (m, i) in peaks.iter().take(5) {
         let lab = format!("{m:.2}");
         let w = ui.text_width(&lab, 10.0, Font::Regular) + 2.0;
-        ui.label(Rect::new((xm(*m) - w / 2.0).clamp(pl.x, pl.right() - w), pl.bottom() - (*i / imax) as f32 * pl.h - 14.0, w, 12.0), &lab, 10.0, Font::Regular, t.ink2);
+        ui.label(Rect::new((xm(*m) - w / 2.0).clamp(pl.x, (pl.right() - w).max(pl.x)), pl.bottom() - (*i / imax) as f32 * pl.h - 14.0, w, 12.0), &lab, 10.0, Font::Regular, t.ink2);
     }
     for k in 0..5 {
         let m = m0 + (m1 - m0) * k as f64 / 4.0;
         let lab = format!("{m:.0}");
         let w = ui.text_width(&lab, 10.0, Font::Regular) + 2.0;
-        ui.label(Rect::new((xm(m) - w / 2.0).clamp(pl.x, pl.right() - w), pl.bottom() + 2.0, w, 12.0), &lab, 10.0, Font::Regular, t.muted);
+        ui.label(Rect::new((xm(m) - w / 2.0).clamp(pl.x, (pl.right() - w).max(pl.x)), pl.bottom() + 2.0, w, 12.0), &lab, 10.0, Font::Regular, t.muted);
     }
     pick
 }

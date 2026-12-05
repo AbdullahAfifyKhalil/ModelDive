@@ -6,7 +6,7 @@
 //!   manifest (default: the source checkout's `crates/engine/assets/upstream.txt`) and/or put the
 //!   gap list into ROADMAP.md under 6n (default: the checkout's `ROADMAP.md`).
 
-use modeldive_core::{obj, Error, Json, Result};
+use modeldive_core::{Error, Result};
 use modeldive_engine::upstream;
 
 fn flag_value(args: &[String], flag: &str, default: &str) -> Option<String> {
@@ -18,7 +18,7 @@ fn progress(f: f32, what: &str) {
     eprintln!("upstream: {:>3.0}% {what}", f * 100.0);
 }
 
-pub fn run(args: &[String]) -> Result<Json> {
+pub fn run(args: &[String]) -> Result<crate::CliOut> {
     let text = args.iter().any(|a| a == "--text");
     let sub = args.get(1).map(String::as_str).filter(|s| !s.starts_with("--")).unwrap_or("status");
     let report = match sub {
@@ -43,8 +43,7 @@ pub fn run(args: &[String]) -> Result<Json> {
         }
     }
     if text {
-        print!("{}", report.text(usize::MAX));
-        return Ok(obj! { "printed" => true });
+        return Ok(crate::CliOut::Raw(report.text(usize::MAX)));
     }
-    Ok(out)
+    Ok(crate::CliOut::Json(out))
 }

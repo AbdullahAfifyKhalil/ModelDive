@@ -35,12 +35,14 @@ const SECTIONS: [&str; 6] = [mark("General"), mark("Engine"), mark("Live & recor
 /// A row: a label on the left, the control on the right; returns the control's rectangle.
 fn row(ui: &mut Ui, y: &mut f32, r: Rect, label: &str, note: &str, h: f32) -> Rect {
     let t = ui.theme.clone();
-    ui.label(ui.at(r, 0.0, 230.0, *y, 22.0), label, 13.5, Font::Medium, t.ink);
+    let col = (r.w * 0.42).clamp(130.0, 250.0);
+    let lw = (col - 16.0).max(110.0);
+    ui.label(ui.at(r, 0.0, lw, *y, 22.0), label, 13.5, Font::Medium, t.ink);
     if !note.is_empty() {
-        ui.paragraph(ui.at(r, 0.0, 230.0, *y + 22.0, 60.0), note, 11.5, Font::Regular, t.muted);
+        ui.paragraph(ui.at(r, 0.0, lw, *y + 22.0, 60.0), note, 11.5, Font::Regular, t.muted);
     }
-    let control = ui.at(r, 250.0, (r.w - 250.0).min(460.0), *y, h);
-    let used = if note.is_empty() { h.max(24.0) } else { h.max(22.0 + ui.paragraph_height(230.0, note, 11.5, Font::Regular)) };
+    let control = ui.at(r, col, (r.w - col).clamp(80.0, 460.0), *y, h);
+    let used = if note.is_empty() { h.max(24.0) } else { h.max(22.0 + ui.paragraph_height(lw, note, 11.5, Font::Regular)) };
     *y += used + 18.0;
     control
 }
@@ -123,14 +125,14 @@ impl View for Settings {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         let r = super::header(ui, r, &tr("Settings"), &tr("Saved on this computer as you change them."));
-        if let Some(i) = super::segmented(ui, ui.at(r, 0.0, (r.w).min(640.0), r.y, 30.0), &SECTIONS, self.section) {
+        if let Some(i) = crate::components::segmented_fit(ui, ui.at(r, 0.0, r.w.min(640.0), r.y, 30.0), &SECTIONS, self.section) {
             self.section = i;
             self.message = None;
         }
         let body = r.pad(0.0, 48.0, 0.0, if self.message.is_some() { 42.0 } else { 0.0 });
-        let s = &mut ctx.settings;
         match self.section {
             0 => {
+                let s = &mut ctx.settings;
                 ui.scroll(id("settings-general"), body, |ui, area| {
                     let mut y = area.y;
                     let c = row(ui, &mut y, area, &tr("Language"), &tr("The interface's language. Right-to-left languages mirror the layout."), 30.0);
@@ -145,78 +147,98 @@ impl View for Settings {
                         crate::lang::set_western_digits(s.western_digits);
                     }
                     let c = row(ui, &mut y, area, &tr("Appearance"), &tr("Follow the system, or always light or dark."), 30.0);
-                    if let Some(i) = super::segmented(ui, ui.at(c, 0.0, c.w.min(300.0), c.y, 30.0), &[mark("System"), mark("Light"), mark("Dark")], s.appearance) {
+                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w.min(300.0), c.y, 30.0), &[mark("System"), mark("Light"), mark("Dark")], s.appearance) {
                         s.appearance = i;
                     }
                     let c = row(ui, &mut y, area, &tr("Recent models"), &tr("How many recently opened models the start page lists."), 24.0);
                     let mut v = s.recent_limit as f32;
-                    let sw = (c.w - 90.0).clamp(80.0, 220.0);
+                    let sw = (c.w - 70.0).clamp(60.0, 220.0);
                     ui.slider(id("set-recent"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 1.0, 30.0);
                     s.recent_limit = v.round() as usize;
-                    ui.label(ui.at(c, sw + 16.0, 74.0, c.y, 24.0), &s.recent_limit.to_string(), 13.0, Font::Mono, t.ink2);
+                    ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(36.0), c.y, 24.0), &s.recent_limit.to_string(), 13.0, Font::Mono, t.ink2);
                     let c = row(ui, &mut y, area, &tr("Keyboard"), "", 24.0);
                     let kh = ui.paragraph(ui.at(c, 0.0, c.w, c.y + 3.0, 120.0), &tr("⌘O open a model · ⌘1–9 jump to a view · ⌘J show or hide the assistant · in Live: space play/pause, ← → step, 1–4 switch views"), 12.5, Font::Regular, t.ink2);
                     (y + kh) - area.y + 12.0
                 });
             }
             1 => {
+                let s = &mut ctx.settings;
                 ui.scroll(id("settings-engine"), body, |ui, area| {
                     let mut y = area.y;
                     let cores = std::thread::available_parallelism().map_or(8, |n| n.get()).max(1);
                     let c = row(ui, &mut y, area, &tr("Threads"), &tr("How many cores the engine uses. Fewer leaves the computer more responsive. Applies the next time ModelDive starts."), 24.0);
-                    let sw = (c.w - 110.0).clamp(80.0, 220.0);
+                    let sw = (c.w - 86.0).clamp(60.0, 220.0);
                     if cores > 1 {
                         let mut v = if s.threads == 0 { cores as f32 } else { s.threads.min(cores) as f32 };
                         ui.slider(id("set-threads"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 1.0, cores as f32);
                         let n = v.round() as usize;
                         s.threads = if n >= cores { 0 } else { n.max(1) };
-                        ui.label(ui.at(c, sw + 16.0, 100.0, c.y, 24.0), &if s.threads == 0 { trf("all {}", &[&cores]) } else { s.threads.to_string() }, 13.0, Font::Mono, t.ink2);
+                        ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(40.0), c.y, 24.0), &if s.threads == 0 { trf("all {}", &[&cores]) } else { s.threads.to_string() }, 13.0, Font::Mono, t.ink2);
                     } else {
                         s.threads = 0;
-                        ui.label(ui.at(c, 0.0, 160.0, c.y, 24.0), &trf("all {}", &[&cores]), 13.0, Font::Mono, t.ink2);
+                        ui.label(ui.at(c, 0.0, c.w.min(160.0), c.y, 24.0), &trf("all {}", &[&cores]), 13.0, Font::Mono, t.ink2);
                     }
                     let c = row(ui, &mut y, area, &tr("Temperature"), &tr("Default randomness for writing (0 always picks the likeliest token)."), 24.0);
                     ui.slider(id("set-temp"), ui.at(c, 0.0, sw, c.y, 24.0), &mut s.temperature, 0.0, 1.5);
-                    ui.label(ui.at(c, sw + 16.0, 80.0, c.y, 24.0), &format!("{:.2}", s.temperature), 13.0, Font::Mono, t.ink2);
+                    ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(40.0), c.y, 24.0), &format!("{:.2}", s.temperature), 13.0, Font::Mono, t.ink2);
                     let c = row(ui, &mut y, area, &tr("Longest answer"), &tr("The most tokens a single answer may run to."), 24.0);
                     let mut v = s.max_tokens as f32;
                     ui.slider(id("set-max"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 16.0, 4096.0);
                     s.max_tokens = ((v / 16.0).round() as usize * 16).clamp(16, 4096);
-                    ui.label(ui.at(c, sw + 16.0, 80.0, c.y, 24.0), &s.max_tokens.to_string(), 13.0, Font::Mono, t.ink2);
+                    ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(40.0), c.y, 24.0), &s.max_tokens.to_string(), 13.0, Font::Mono, t.ink2);
                     y - area.y + 12.0
                 });
             }
             2 => {
+                let s = &mut ctx.settings;
                 let mut choose_dir = false;
                 ui.scroll(id("settings-live"), body, |ui, area| {
                     let mut y = area.y;
                     let c = row(ui, &mut y, area, &tr("Default speed"), &tr("How fast Live plays tokens when it starts."), 30.0);
                     let paces = [mark("live"), "16/s", "8/s", "4/s", "2/s", "1/s", "½/s"];
-                    if let Some(i) = super::segmented(ui, ui.at(c, 0.0, c.w, c.y, 30.0), &paces, s.live_pace.min(6)) {
+                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w, c.y, 30.0), &paces, s.live_pace.min(6)) {
                         s.live_pace = i;
                     }
                     let c = row(ui, &mut y, area, &tr("Layer guesses"), &tr("How many layers the logit lens reads at each step. More is slower."), 30.0);
-                    if let Some(i) = super::segmented(ui, ui.at(c, 0.0, c.w.min(300.0), c.y, 30.0), &[mark("off"), mark("some"), mark("every layer")], s.live_guesses) {
+                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w.min(300.0), c.y, 30.0), &[mark("off"), mark("some"), mark("every layer")], s.live_guesses) {
                         s.live_guesses = i;
                     }
                     let c = row(ui, &mut y, area, &tr("Recording frame rate"), &tr("Frames per second of Live recordings."), 30.0);
                     let fps = [24usize, 30, 60];
                     let chosen = fps.iter().position(|&f| f == s.record_fps).unwrap_or(1);
-                    if let Some(i) = super::segmented(ui, ui.at(c, 0.0, c.w.min(240.0), c.y, 30.0), &["24", "30", "60"], chosen) {
+                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w.min(240.0), c.y, 30.0), &["24", "30", "60"], chosen) {
                         s.record_fps = fps[i];
                     }
                     let c = row(ui, &mut y, area, &tr("Recording size"), &tr("Full keeps every pixel of a Retina screen; half makes smaller files."), 30.0);
-                    if let Some(i) = super::segmented(ui, ui.at(c, 0.0, c.w.min(240.0), c.y, 30.0), &[mark("Full"), mark("Half")], s.record_scale) {
+                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w.min(240.0), c.y, 30.0), &[mark("Full"), mark("Half")], s.record_scale) {
                         s.record_scale = i;
                     }
                     let c = row(ui, &mut y, area, &tr("Save recordings to"), "", 30.0);
-                    ui.label(ui.at(c, 0.0, (c.w - 180.0).max(60.0), c.y, 30.0), &s.record_folder, 12.5, Font::Mono, t.ink2);
-                    if ui.button(ui.at(c, (c.w - 170.0).max(64.0), 84.0, c.y, 30.0), &tr("Choose…"), ButtonKind::Normal) {
-                        choose_dir = true;
-                    }
-                    if ui.button(ui.at(c, (c.w - 80.0).max(152.0), 80.0, c.y, 30.0), &tr("Show"), ButtonKind::Ghost) {
-                        let _ = std::fs::create_dir_all(&s.record_folder);
-                        modeldive_ui::sys::reveal(&s.record_folder);
+                    let choose_l = tr("Choose…");
+                    let show_l = tr("Show");
+                    let cw = ui.button_width(&choose_l).clamp(72.0, 96.0);
+                    let sw = ui.button_width(&show_l).clamp(56.0, 80.0);
+                    if c.w >= cw + sw + 80.0 {
+                        ui.label(ui.at(c, 0.0, (c.w - cw - sw - 14.0).max(40.0), c.y, 30.0), &s.record_folder, 12.5, Font::Mono, t.ink2);
+                        if ui.button(ui.at(c, c.w - sw - cw - 6.0, cw, c.y, 30.0), &choose_l, ButtonKind::Normal) {
+                            choose_dir = true;
+                        }
+                        if ui.button(ui.at(c, c.w - sw, sw, c.y, 30.0), &show_l, ButtonKind::Ghost) {
+                            let _ = std::fs::create_dir_all(&s.record_folder);
+                            modeldive_ui::sys::reveal(&s.record_folder);
+                        }
+                    } else {
+                        ui.label(ui.at(c, 0.0, c.w, c.y, 26.0), &s.record_folder, 12.5, Font::Mono, t.ink2);
+                        let bw1 = cw.min(c.w);
+                        if ui.button(ui.at(c, 0.0, bw1, c.y + 30.0, 28.0), &choose_l, ButtonKind::Normal) {
+                            choose_dir = true;
+                        }
+                        let sx = (bw1 + 6.0).min((c.w - sw).max(0.0));
+                        if ui.button(ui.at(c, sx, sw.min((c.w - sx).max(0.0)), c.y + 30.0, 28.0), &show_l, ButtonKind::Ghost) {
+                            let _ = std::fs::create_dir_all(&s.record_folder);
+                            modeldive_ui::sys::reveal(&s.record_folder);
+                        }
+                        y += 32.0;
                     }
                     y - area.y + 12.0
                 });
@@ -225,23 +247,31 @@ impl View for Settings {
                     modeldive_ui::request_open_dir();
                 }
             }
-            3 => self.assistant(ui, body, s),
+            3 => {
+                let s = &mut ctx.settings;
+                self.assistant(ui, body, s);
+            }
             4 => {
-                let mut y = body.y;
-                let c = row(ui, &mut y, body, &tr("Model routes without a key"), &tr("The OpenAI-compatible routes answer any program on this computer without a token. Off is safer."), 24.0);
-                ui.checkbox(ui.at(c, 0.0, c.w.min(420.0), c.y, 24.0), &tr("allow without a key on this computer"), &mut s.api_open_model_routes);
-                y += 8.0;
-                let rest = Rect::new(body.x, y, body.w, (body.bottom() - y - 8.0).max(60.0));
-                crate::components::client_tokens::manage(ui, ctx, rest, &mut self.tokens, "settings");
+                let tokens = &mut self.tokens;
+                ui.scroll(id("settings-clients"), body, |ui, area| {
+                    let mut y = area.y;
+                    let c = row(ui, &mut y, area, &tr("Model routes without a key"), &tr("The OpenAI-compatible routes answer any program on this computer without a token. Off is safer."), 24.0);
+                    ui.checkbox(ui.at(c, 0.0, c.w.min(420.0), c.y, 24.0), &tr("allow without a key on this computer"), &mut ctx.settings.api_open_model_routes);
+                    y += 8.0;
+                    let rest = Rect::new(area.x, y, area.w, (area.bottom() - y).max(200.0));
+                    let h = crate::components::client_tokens::manage(ui, ctx, rest, tokens, "settings");
+                    (y + h) - area.y + 12.0
+                });
             }
             _ => {
+                let s = &mut ctx.settings;
                 let mut msg: Option<(String, bool)> = None;
                 let mut reset_cache = false;
                 ui.scroll(id("settings-privacy"), body, |ui, area| {
                     let mut y = area.y;
                     let c = row(ui, &mut y, area, &tr("Where keys are kept"), &tr("The Keychain is the safe choice. A private file (readable only by you) avoids Keychain prompts when ModelDive is rebuilt."), 30.0);
                     let chosen = if s.keys_in_keychain { 0 } else { 1 };
-                    if let Some(i) = super::segmented(ui, ui.at(c, 0.0, c.w.min(300.0), c.y, 30.0), &[mark("Keychain"), mark("Private file")], chosen) {
+                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w.min(300.0), c.y, 30.0), &[mark("Keychain"), mark("Private file")], chosen) {
                         s.keys_in_keychain = i == 0;
                         reset_cache = true;
                         msg = Some((tr("Keys already saved stay where they were; enter them again to move them."), false));
@@ -252,15 +282,17 @@ impl View for Settings {
                     ui.checkbox(ui.at(c, 0.0, c.w.min(300.0), c.y, 24.0), &tr("allow tools"), &mut s.assistant_tools);
                     let c = row(ui, &mut y, area, &tr("Local API and MCP"), &tr("Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients)."), 30.0);
                     let on = s.api_enabled;
-                    let bw = ui.button_width(&tr("Turn off")).max(ui.button_width(&tr("Turn on"))).max(90.0);
+                    let bw = ui.button_width(&tr("Turn off")).max(ui.button_width(&tr("Turn on"))).clamp(80.0, c.w);
                     if ui.button(ui.at(c, 0.0, bw, c.y, 30.0), &if on { tr("Turn off") } else { tr("Turn on") }, if on { ButtonKind::Normal } else { ButtonKind::Primary }) {
                         s.api_enabled = !on;
                     }
                     let port = format!("{} {}", tr("Port"), s.api_port);
-                    let pw = ui.text_width(&port, 12.5, Font::Regular) + 16.0;
-                    ui.label(ui.at(c, bw + 10.0, pw, c.y, 30.0), &port, 12.5, Font::Regular, t.ink2);
+                    let pw = (ui.text_width(&port, 12.5, Font::Regular) + 12.0).min((c.w - bw - 8.0).max(0.0));
+                    if pw > 24.0 {
+                        ui.label(ui.at(c, bw + 8.0, pw, c.y, 30.0), &port, 12.5, Font::Regular, t.ink2);
+                    }
                     let copy = format!("{} · {}", tr("App token"), tr("Copy"));
-                    let cw = ui.button_width(&copy).max(90.0);
+                    let cw = ui.button_width(&copy).max(90.0).min(c.w);
                     if bw + pw + 14.0 + cw <= c.w {
                         if ui.button(ui.at(c, bw + pw + 14.0, cw, c.y, 30.0), &copy, ButtonKind::Ghost) {
                             ui.state.clipboard_out = Some(s.api_token());
@@ -275,13 +307,18 @@ impl View for Settings {
                     }
                     let c = row(ui, &mut y, area, &tr("Settings folder"), "", 30.0);
                     let dir = settings::dir().display().to_string();
-                    ui.label(ui.at(c, 0.0, (c.w - 90.0).max(60.0), c.y, 30.0), &dir, 12.5, Font::Mono, t.ink2);
-                    if ui.button(ui.at(c, (c.w - 80.0).max(64.0), 80.0, c.y, 30.0), &tr("Show"), ButtonKind::Ghost) {
+                    let show_l = tr("Show");
+                    let sw = ui.button_width(&show_l).clamp(56.0, 80.0).min(c.w);
+                    let path_w = (c.w - sw - 8.0).max(0.0);
+                    if path_w > 24.0 {
+                        ui.label(ui.at(c, 0.0, path_w, c.y, 30.0), &dir, 12.5, Font::Mono, t.ink2);
+                    }
+                    if ui.button(ui.at(c, (c.w - sw).max(0.0), sw, c.y, 30.0), &show_l, ButtonKind::Ghost) {
                         let _ = std::fs::create_dir_all(&dir);
                         modeldive_ui::sys::reveal(&dir);
                     }
                     let c = row(ui, &mut y, area, &tr("Start over"), &tr("Put every setting back to its default (keys are not touched)."), 30.0);
-                    if ui.button(ui.at(c, 0.0, 160.0, c.y, 30.0), &tr("Reset settings"), ButtonKind::Normal) {
+                    if ui.button(ui.at(c, 0.0, 160.0f32.min(c.w), c.y, 30.0), &tr("Reset settings"), ButtonKind::Normal) {
                         *s = settings::Settings::default();
                         crate::lang::set(&s.language);
                         crate::lang::set_western_digits(s.western_digits);
@@ -326,10 +363,18 @@ impl Settings {
         self.refresh_key_cache(s);
         let key_flags: Vec<bool> = self.key_cache.as_ref().map(|(_, r)| r.iter().map(|x| x.1).collect()).unwrap_or_default();
         let t = ui.theme.clone();
-        // Scrollable provider list on the left (with pinned "+ Add an endpoint"), scrollable details on the right.
-        let list_w = (body.w * 0.34).clamp(180.0, 250.0);
-        let (list, detail) = ui.lead(body, list_w);
-        let list = if ui.state.rtl { list.pad(16.0, 0.0, 0.0, 0.0) } else { list.pad(0.0, 0.0, 16.0, 0.0) };
+        // Scrollable provider list on the left (or stacked on narrow windows), scrollable details beside/below.
+        let stacked = body.w < 540.0;
+        let (list, detail) = if stacked {
+            let (top, bot) = body.take_top((body.h * 0.36).clamp(110.0, 160.0));
+            (top.pad(0.0, 0.0, 0.0, 8.0), bot.pad(0.0, 8.0, 0.0, 0.0))
+        } else {
+            let list_w = (body.w * 0.34).clamp(160.0, 250.0);
+            let (l, d) = ui.lead(body, list_w);
+            let l = if ui.state.rtl { l.pad(16.0, 0.0, 0.0, 0.0) } else { l.pad(0.0, 0.0, 16.0, 0.0) };
+            let d = if ui.state.rtl { d.pad(0.0, 0.0, 16.0, 0.0) } else { d.pad(16.0, 0.0, 0.0, 0.0) };
+            (l, d)
+        };
         let (add_r, list_area) = list.take_bottom(38.0);
         let mut chosen = None;
         ui.scroll(id("settings-providers"), list_area, |ui, area| {
@@ -380,7 +425,7 @@ impl Settings {
             self.key_cache = None;
         }
 
-        let d = if ui.state.rtl { detail.pad(0.0, 0.0, 16.0, 0.0) } else { detail.pad(16.0, 0.0, 0.0, 0.0) };
+        let d = detail;
         let idx = s.provider;
         let p = s.providers[idx].clone();
         let custom = !settings::is_preset_provider(&p.name);
@@ -401,10 +446,11 @@ impl Settings {
         let mut key_draft = std::mem::take(&mut self.key_draft);
         ui.scroll(id("settings-provider-detail"), d, |ui, area| {
             let mut y = area.y;
-            let lw = (area.w * 0.28).clamp(96.0, 142.0);
+            let lw = (area.w * 0.28).clamp(84.0, 142.0);
             let field = |ui: &mut Ui, y: &mut f32, label: &str| -> Rect {
                 ui.label(ui.at(area, 0.0, lw, *y, 30.0), label, 13.0, Font::Medium, t.ink);
-                let r = ui.at(area, lw + 8.0, (area.w - lw - 14.0).clamp(120.0, 440.0), *y, 30.0);
+                let fw = (area.w - lw - 12.0).clamp(80.0, 440.0);
+                let r = ui.at(area, lw + 8.0, fw, *y, 30.0);
                 *y += 40.0;
                 r
             };
@@ -421,16 +467,16 @@ impl Settings {
                 ApiKind::Anthropic => 1,
                 ApiKind::Local => 2,
             };
-            if let Some(i) = super::segmented(ui, ui.at(rr, 0.0, rr.w, rr.y, 30.0), &kinds, k) {
+            if let Some(i) = crate::components::segmented_fit(ui, ui.at(rr, 0.0, rr.w, rr.y, 30.0), &kinds, k) {
                 kind = [ApiKind::OpenAi, ApiKind::Anthropic, ApiKind::Local][i];
             }
             if kind != ApiKind::Local {
                 let rr = field(ui, &mut y, &tr("Address"));
                 ui.text_field(id("prov-url"), rr, &mut base, "https://…/v1");
                 let rr = field(ui, &mut y, &tr("Model"));
-                let bw = ui.button_width(&tr("List models")).max(102.0).min(rr.w * 0.45);
+                let bw = ui.button_width(&tr("List models")).max(92.0).min(rr.w * 0.45);
                 ui.text_field(id("prov-model"), ui.at(rr, 0.0, (rr.w - bw - 8.0).max(60.0), rr.y, 30.0), &mut model, &tr("model name"));
-                if ui.button_enabled(ui.at(rr, rr.w - bw, bw, rr.y, 30.0), &if fetching { tr("Asking…") } else { tr("List models") }, ButtonKind::Normal, !fetching) {
+                if ui.button_enabled(ui.at(rr, (rr.w - bw).max(0.0), bw, rr.y, 30.0), &if fetching { tr("Asking…") } else { tr("List models") }, ButtonKind::Normal, !fetching) {
                     do_list_models = true;
                 }
                 if !model_list.is_empty() {
@@ -446,28 +492,58 @@ impl Settings {
                 ui.checkbox(ui.at(rr, 0.0, rr.w.min(260.0), rr.y + 3.0, 24.0), &tr("this service needs an API key"), &mut needs_key);
                 if needs_key {
                     let rr = field(ui, &mut y, &tr("API key"));
-                    let fw_btns = if has_saved_key { 164.0 } else { 82.0 };
-                    let entered = ui.secret_field(id("prov-key"), ui.at(rr, 0.0, (rr.w - fw_btns - 6.0).max(60.0), rr.y, 30.0), &mut key_draft, &if has_saved_key { tr("saved — type to replace") } else { tr("paste your key") });
-                    let save_x = if has_saved_key { rr.w - 162.0 } else { rr.w - 76.0 };
-                    if (ui.button(ui.at(rr, save_x, 76.0, rr.y, 30.0), &tr("Save"), ButtonKind::Primary) || entered) && !key_draft.trim().is_empty() {
-                        do_save_key = true;
-                    }
-                    if has_saved_key && ui.button(ui.at(rr, rr.w - 80.0, 80.0, rr.y, 30.0), &tr("Forget"), ButtonKind::Ghost) {
-                        do_forget_key = true;
+                    let save_l = tr("Save");
+                    let forget_l = tr("Forget");
+                    let save_w = ui.button_width(&save_l).clamp(64.0, 82.0).min(rr.w);
+                    let forget_w = if has_saved_key { ui.button_width(&forget_l).clamp(64.0, 82.0).min(rr.w) } else { 0.0 };
+                    let btns_w = save_w + if has_saved_key { forget_w + 6.0 } else { 0.0 };
+                    let placeholder = if has_saved_key { tr("saved — type to replace") } else { tr("paste your key") };
+                    if rr.w >= btns_w + 110.0 {
+                        let entered = ui.secret_field(id("prov-key"), ui.at(rr, 0.0, rr.w - btns_w - 8.0, rr.y, 30.0), &mut key_draft, &placeholder);
+                        let save_x = rr.w - btns_w;
+                        if (ui.button(ui.at(rr, save_x, save_w, rr.y, 30.0), &save_l, ButtonKind::Primary) || entered) && !key_draft.trim().is_empty() {
+                            do_save_key = true;
+                        }
+                        if has_saved_key && ui.button(ui.at(rr, rr.w - forget_w, forget_w, rr.y, 30.0), &forget_l, ButtonKind::Ghost) {
+                            do_forget_key = true;
+                        }
+                    } else {
+                        let entered = ui.secret_field(id("prov-key"), ui.at(rr, 0.0, rr.w, rr.y, 30.0), &mut key_draft, &placeholder);
+                        if (ui.button(ui.at(rr, 0.0, save_w, rr.y + 34.0, 28.0), &save_l, ButtonKind::Primary) || entered) && !key_draft.trim().is_empty() {
+                            do_save_key = true;
+                        }
+                        if has_saved_key {
+                            let fx = (save_w + 6.0).min((rr.w - forget_w).max(0.0));
+                            if ui.button(ui.at(rr, fx, forget_w.min((rr.w - fx).max(0.0)), rr.y + 34.0, 28.0), &forget_l, ButtonKind::Ghost) {
+                                do_forget_key = true;
+                            }
+                        }
+                        y += 34.0;
                     }
                 }
                 let rr = field(ui, &mut y, "");
-                let tw = ui.button_width(&tr("Test connection")).max(140.0).min(rr.w);
+                let tw = ui.button_width(&tr("Test connection")).max(130.0).min(rr.w);
                 if ui.button_enabled(ui.at(rr, 0.0, tw, rr.y, 30.0), &if testing { tr("Testing…") } else { tr("Test connection") }, ButtonKind::Normal, !testing) {
                     do_test = true;
                 }
-                if custom && ui.button(ui.at(rr, tw + 10.0, 96.0, rr.y, 30.0), &tr("Remove"), ButtonKind::Ghost) {
-                    do_remove = true;
+                if custom {
+                    let rem_l = tr("Remove");
+                    let rem_w = ui.button_width(&rem_l).max(80.0).min(rr.w);
+                    if tw + 10.0 + rem_w <= rr.w {
+                        if ui.button(ui.at(rr, tw + 10.0, rem_w, rr.y, 30.0), &rem_l, ButtonKind::Ghost) {
+                            do_remove = true;
+                        }
+                    } else {
+                        if ui.button(ui.at(rr, 0.0, rem_w, rr.y + 34.0, 28.0), &rem_l, ButtonKind::Ghost) {
+                            do_remove = true;
+                        }
+                        y += 34.0;
+                    }
                 }
             } else {
                 let ph = ui.paragraph(Rect::new(area.x, y, area.w.min(560.0), 80.0), &tr("The assistant runs on the model you have open, on this computer: private and free, but small models know less and cannot use the app's tools."), 12.5, Font::Regular, t.ink2);
                 y += ph + 8.0;
-                if custom && ui.button(ui.at(area, 0.0, 100.0, y, 30.0), &tr("Remove"), ButtonKind::Ghost) {
+                if custom && ui.button(ui.at(area, 0.0, 100.0f32.min(area.w), y, 30.0), &tr("Remove"), ButtonKind::Ghost) {
                     do_remove = true;
                 }
                 y += 36.0;
@@ -651,8 +727,12 @@ impl View for About {
                 modeldive_ui::sys::reveal("https://afify.co");
             }
             y += 38.0;
-            ui.label_center(Rect::new(x, y, w, 18.0), &tr("Built in Rust, with no third-party code: its own engine, file readers, chat templates and interface."), 11.5, Font::Regular, t.muted);
-            y += 22.0;
+            let foot = tr("Built in Rust, with no third-party code: its own engine, file readers, chat templates and interface.");
+            for line in ui.text.wrap(&foot, w, 11.5, Font::Regular, ui.canvas.scale) {
+                ui.label_center(Rect::new(x, y, w, 17.0), &line, 11.5, Font::Regular, t.muted);
+                y += 17.0;
+            }
+            y += 6.0;
             ui.label_center(Rect::new(x, y, w, 18.0), &tr("Open source · MIT License"), 11.5, Font::Regular, t.muted);
             y - area.y + 30.0
         });

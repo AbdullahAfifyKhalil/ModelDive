@@ -178,8 +178,14 @@ pub fn probe(args: &[String]) -> Result<Json> {
     let folds = kv(args, "folds").unwrap_or(5.0) as usize;
     let lambda = kv(args, "lambda").unwrap_or(1.0);
     let layers = states.first().map_or(0, |s| s.len());
+    if layers == 0 {
+        return Err(Error::new("no layer states collected (check YES.txt and NO.txt are non-empty)"));
+    }
     let mut out = Vec::new();
     for l in 0..layers {
+        if states.iter().any(|s| s.len() <= l) {
+            return Err(Error::new(format!("example state missing layer {l}")));
+        }
         let xs: Vec<&[f32]> = states.iter().map(|s| s[l].as_slice()).collect();
         let f = probe_fit::fit(&xs, &labels, folds, lambda, 0x5EED);
         out.push(obj! { "layer" => l as i64, "held_out_accuracy" => f.held_out_accuracy, "correct" => f.correct, "total" => f.total, "low" => f.low, "high" => f.high, "train_accuracy" => f.train_accuracy, "control_accuracy" => f.control_accuracy });
@@ -199,6 +205,9 @@ pub fn probe(args: &[String]) -> Result<Json> {
     // The best layer's permutation test (perm=N shuffles, default 99) and exact binomial test.
     let rounds = kv(args, "perm").unwrap_or(modeldive_studio::views::creative3::PERMUTATIONS as f64) as usize;
     let best = out.iter().enumerate().max_by(|a, b| a.1.get("held_out_accuracy").and_then(Json::as_f64).unwrap_or(0.0).total_cmp(&b.1.get("held_out_accuracy").and_then(Json::as_f64).unwrap_or(0.0)).then(b.0.cmp(&a.0))).map_or(0, |b| b.0);
+    if best >= layers || states.iter().any(|s| s.len() <= best) {
+        return Err(Error::new("no valid layer available for permutation test"));
+    }
     let xs: Vec<&[f32]> = states.iter().map(|s| s[best].as_slice()).collect();
     let perm = probe_fit::permutation_test(&xs, &labels, folds, lambda, rounds, 0xC0FFEE, &mut |_| true);
     let correct = out.get(best).and_then(|o| o.get("correct")).and_then(Json::as_f64).unwrap_or(0.0) as usize;

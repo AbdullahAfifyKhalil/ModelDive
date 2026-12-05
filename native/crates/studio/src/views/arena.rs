@@ -212,6 +212,12 @@ impl View for Arena {
     fn busy(&self) -> bool {
         self.pending || self.round.as_ref().is_some_and(|r| r.answers.iter().any(|a| a.lock().map(|a| !a.done).unwrap_or(false)))
     }
+    fn reset(&mut self) {
+        if let Some(r) = self.round.take() {
+            r.stop.store(true, Ordering::SeqCst);
+        }
+        self.pending = false;
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         let board: Vec<String> = arr(&self.ratings, "board").iter().map(|b| format!("{} BT {:.0} [{:.0}, {:.0}] Elo {:.0} ({} games)", s(b, "model"), f(b, "bt"), f(b, "bt_lo"), f(b, "bt_hi"), f(b, "elo"), f(b, "games"))).collect();
         let round = match &self.round {

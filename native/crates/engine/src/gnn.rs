@@ -50,7 +50,10 @@ impl Graph {
     }
     /// Check sizes and indices.
     pub fn validate(&self) -> Result<()> {
-        if self.x.len() != self.n * self.f {
+        let Some(x_req) = self.n.checked_mul(self.f) else {
+            bail!("node feature dimensions overflow ({} × {})", self.n, self.f);
+        };
+        if self.x.len() != x_req {
             bail!("node features: {} values for {} nodes × {} features", self.x.len(), self.n, self.f);
         }
         if self.src.len() != self.dst.len() {
@@ -59,8 +62,13 @@ impl Graph {
         if let Some(bad) = self.src.iter().chain(&self.dst).find(|&&v| v as usize >= self.n) {
             bail!("edge list names node {bad}, but the graph has {} nodes", self.n);
         }
-        if self.edge_f > 0 && self.edge_attr.len() != self.edges() * self.edge_f {
-            bail!("edge features: {} values for {} edges × {}", self.edge_attr.len(), self.edges(), self.edge_f);
+        if self.edge_f > 0 {
+            let Some(e_req) = self.edges().checked_mul(self.edge_f) else {
+                bail!("edge feature dimensions overflow ({} × {})", self.edges(), self.edge_f);
+            };
+            if self.edge_attr.len() != e_req {
+                bail!("edge features: {} values for {} edges × {}", self.edge_attr.len(), self.edges(), self.edge_f);
+            }
         }
         if !self.batch.is_empty() && self.batch.len() != self.n {
             bail!("batch vector has {} entries for {} nodes", self.batch.len(), self.n);
@@ -77,7 +85,7 @@ impl Graph {
     pub fn neighbours(&self) -> Vec<Vec<u32>> {
         let mut nb = vec![Vec::new(); self.n];
         for (&a, &b) in self.src.iter().zip(&self.dst) {
-            if a != b {
+            if a != b && (a as usize) < self.n && (b as usize) < self.n {
                 nb[a as usize].push(b);
                 nb[b as usize].push(a);
             }
@@ -527,6 +535,9 @@ impl Gnn {
     /// Run on a graph, keeping every step's output.
     pub fn run(&self, g: &Graph) -> Result<Trace> {
         g.validate()?;
+        if g.n == 0 {
+            return Ok(Trace::default());
+        }
         if g.f != self.in_features && self.in_features > 0 {
             bail!("the model expects {} node features, the graph has {}", self.in_features, g.f);
         }
@@ -563,6 +574,9 @@ impl Gnn {
         pairs
             .iter()
             .map(|&(u, v)| {
+                if u >= z.rows || v >= z.rows || z.width == 0 {
+                    return 0.5;
+                }
                 let d: f32 = z.values[u * z.width..(u + 1) * z.width].iter().zip(&z.values[v * z.width..(v + 1) * z.width]).map(|(a, b)| a * b).sum();
                 1.0 / (1.0 + (-d).exp())
             })
@@ -812,20 +826,27 @@ fn apply(s: &Step, h: &[f32], w: usize, rows: usize, g: &Graph, tr: &mut Trace, 
         Step::Act(a) => (h.iter().map(|&v| a.f(v)).collect(), w, rows),
         Step::Norm { mean, var, w: gw, b, eps } => {
             let mut out = h.to_vec();
-            for r in out.chunks_mut(w.max(1)) {
-                for p in 0..w.min(mean.len()) {
-                    r[p] = (r[p] - mean[p]) / (var[p] + eps).sqrt() * gw[p] + b[p];
+            if w > 0 {
+                let lim = w.min(mean.len()).min(var.len());
+                for r in out.chunks_mut(w) {
+                    for p in 0..lim {
+                        let gwp = gw.get(p).copied().unwrap_or(1.0);
+                        let bp = b.get(p).copied().unwrap_or(0.0);
+                        r[p] = (r[p] - mean[p]) / (var[p].max(0.0) + eps).sqrt() * gwp + bp;
+                    }
                 }
             }
             (out, w, rows)
         }
         Step::LayerNorm { w: gw, b, eps } => {
             let mut out = h.to_vec();
-            for r in out.chunks_mut(w.max(1)) {
-                let m = r.iter().sum::<f32>() / w as f32;
-                let v = r.iter().map(|x| (x - m) * (x - m)).sum::<f32>() / w as f32;
-                for p in 0..w {
-                    r[p] = (r[p] - m) / (v + eps).sqrt() * gw.get(p).copied().unwrap_or(1.0) + b.get(p).copied().unwrap_or(0.0);
+            if w > 0 {
+                for r in out.chunks_mut(w) {
+                    let m = r.iter().sum::<f32>() / w as f32;
+                    let v = r.iter().map(|x| (x - m) * (x - m)).sum::<f32>() / w as f32;
+                    for p in 0..w {
+                        r[p] = (r[p] - m) / (v + eps).sqrt() * gw.get(p).copied().unwrap_or(1.0) + b.get(p).copied().unwrap_or(0.0);
+                    }
                 }
             }
             (out, w, rows)
@@ -943,10 +964,16 @@ fn attend(alpha: &[f32], x: &[f32], src: &[u32], dst: &[u32], n: usize, hh: usiz
 
 /// Mean / max / sum of incoming messages `x_src` at each target (0 for nodes without any).
 pub fn aggregate(x: &[f32], w: usize, src: &[u32], dst: &[u32], n: usize, how: Aggr) -> Vec<f32> {
+    if n == 0 || w == 0 {
+        return Vec::new();
+    }
     let mut out = vec![if how == Aggr::Max { f32::NEG_INFINITY } else { 0.0 }; n * w];
     let mut cnt = vec![0u32; n];
     for (&j, &i) in src.iter().zip(dst) {
         let (j, i) = (j as usize, i as usize);
+        if j >= n || i >= n || (j + 1) * w > x.len() {
+            continue;
+        }
         cnt[i] += 1;
         let row = &mut out[i * w..(i + 1) * w];
         for p in 0..w {
@@ -1074,7 +1101,7 @@ fn run_onnx(net: &crate::graph::Network, g: &Graph, task: Task) -> Result<Trace>
 /// How similar node rows are: the mean pairwise cosine similarity over a fixed sample of pairs
 /// (over-smoothing: deep GNNs drive this towards 1), and the mean distance to the mean row.
 pub fn smoothness(values: &[f32], width: usize, rows: usize) -> (f32, f32) {
-    if rows < 2 || width == 0 {
+    if rows < 2 || width == 0 || values.len() < rows.saturating_mul(width) {
         return (1.0, 0.0);
     }
     let row = |i: usize| &values[i * width..(i + 1) * width];
@@ -1085,9 +1112,10 @@ pub fn smoothness(values: &[f32], width: usize, rows: usize) -> (f32, f32) {
         rng ^= rng << 17;
         rng
     };
-    let pairs = 4000.min(rows * (rows - 1) / 2);
+    let max_pairs = (rows as u64).saturating_mul((rows - 1) as u64) / 2;
+    let pairs = 4000u64.min(max_pairs) as usize;
     let mut sum = 0f64;
-    let mut cnt = 0;
+    let mut cnt = 0u64;
     for _ in 0..pairs {
         let a = (next() % rows as u64) as usize;
         let mut b = (next() % rows as u64) as usize;
@@ -1095,23 +1123,33 @@ pub fn smoothness(values: &[f32], width: usize, rows: usize) -> (f32, f32) {
             b = (b + 1) % rows;
         }
         let (ra, rb) = (row(a), row(b));
-        let d: f32 = ra.iter().zip(rb).map(|(x, y)| x * y).sum();
-        let na = ra.iter().map(|x| x * x).sum::<f32>().sqrt();
-        let nb = rb.iter().map(|x| x * x).sum::<f32>().sqrt();
+        let mut d = 0f64;
+        let mut na = 0f64;
+        let mut nb = 0f64;
+        for (&x, &y) in ra.iter().zip(rb) {
+            let (xf, yf) = (x as f64, y as f64);
+            d += xf * yf;
+            na += xf * xf;
+            nb += yf * yf;
+        }
+        let (na, nb) = (na.sqrt(), nb.sqrt());
         if na > 1e-12 && nb > 1e-12 {
-            sum += (d / (na * nb)) as f64;
+            sum += d / (na * nb);
             cnt += 1;
         } else {
             sum += 1.0;
             cnt += 1;
         }
     }
-    let mut mean = vec![0f32; width];
+    let mut mean = vec![0f64; width];
     for i in 0..rows {
-        for (m, v) in mean.iter_mut().zip(row(i)) {
-            *m += v / rows as f32;
+        for (m, &v) in mean.iter_mut().zip(row(i)) {
+            *m += v as f64 / rows as f64;
         }
     }
-    let spread = (0..rows).map(|i| row(i).iter().zip(&mean).map(|(a, b)| (a - b) * (a - b)).sum::<f32>().sqrt()).sum::<f32>() / rows as f32;
-    ((sum / cnt.max(1) as f64) as f32, spread)
+    let spread = (0..rows)
+        .map(|i| row(i).iter().zip(&mean).map(|(&a, &b)| (a as f64 - b).powi(2)).sum::<f64>().sqrt())
+        .sum::<f64>()
+        / rows as f64;
+    ((sum / cnt.max(1) as f64) as f32, spread as f32)
 }

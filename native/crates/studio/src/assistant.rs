@@ -212,7 +212,7 @@ pub struct Assistant {
     partial: String,
     /// Tool calls waiting for the app: the calls and where to send the results.
     waiting: Option<(Vec<Call>, Sender<Vec<(String, String)>>)>,
-    tool_job: Option<Receiver<Vec<(String, String)>>>,
+    tool_job: Option<(Vec<String>, Receiver<Vec<(String, String)>>)>,
     tool_reply: Option<Sender<Vec<(String, String)>>>,
     /// Calls of the round running now (shown as steps until the turn is done).
     pending: Vec<Call>,
@@ -375,9 +375,34 @@ impl Assistant {
         }
     }
 
+    /// Restore a trailing unanswered user turn back into the draft so failed requests never leave
+    /// consecutive `Turn::User` messages in `history`.
+    fn restore_unanswered_user(&mut self) {
+        if matches!(self.history.last(), Some(Turn::User { .. })) {
+            if let Some(Turn::User { text, images }) = self.history.pop() {
+                if self.input.is_empty() {
+                    if let Some((q, rest)) = text.split_once(ATTACHED) {
+                        self.input = q.to_string();
+                        if self.attached.is_none() {
+                            if let Some((label, data)) = rest.split_once("]\n") {
+                                self.attached = Some((label.to_string(), data.to_string()));
+                            }
+                        }
+                    } else {
+                        self.input = text;
+                    }
+                }
+                if self.images.is_empty() {
+                    self.images = images;
+                }
+            }
+        }
+    }
+
     /// The open model's engine could not load while a question waited for it: show why.
     pub fn engine_failed(&mut self, why: &str) {
         self.waiting_engine = false;
+        self.restore_unanswered_user();
         self.error = Some(trf("The open model could not be loaded to answer: {}", &[&why]));
     }
 
@@ -427,6 +452,18 @@ impl Assistant {
         self.pending.clear();
         self.error = None;
         self.notice = None;
+        self.confirming = None;
+        self.waiting = None;
+        self.tool_reply = None;
+        self.tool_job = None;
+        self.waiting_engine = false;
+        self.usage = Usage::default();
+        self.usage_model.clear();
+        self.usage_estimated = false;
+        if let Ok(mut g) = self.in_flight.lock() {
+            *g = (Usage::default(), false);
+        }
+        self.allowed.clear();
         if switching_model {
             self.attached = None;
             self.images.clear();
@@ -494,6 +531,14 @@ impl Assistant {
         if (text.is_empty() && self.images.is_empty()) || self.worker.is_some() {
             return;
         }
+        let provider = settings.provider().clone();
+        let key = provider.key(settings);
+        if provider.needs_key && key.is_empty() {
+            self.welcome = false;
+            self.notice = None;
+            self.error = Some(trf("Add your {} API key below (it stays in your Keychain).", &[&provider.name]));
+            return;
+        }
         if let Some((label, data)) = self.attached.take() {
             text = format!("{text}{ATTACHED}{label}]\n{}", data.chars().take(8000).collect::<String>());
         }
@@ -509,13 +554,10 @@ impl Assistant {
         self.error = None;
         self.notice = None;
         self.follow = true;
-        self.history.push(Turn::User { text, images });
-        let provider = settings.provider().clone();
-        let key = provider.key(settings);
-        if provider.needs_key && key.is_empty() {
-            self.error = Some(trf("Add your {} API key below (it stays in your Keychain).", &[&provider.name]));
-            return;
+        while matches!(self.history.last(), Some(Turn::User { .. })) {
+            self.history.pop();
         }
+        self.history.push(Turn::User { text, images });
         if provider.kind == ApiKind::Local && snap.engine.is_none() {
             // The shell loads the engine and resumes.
             self.waiting_engine = true;
@@ -670,20 +712,30 @@ impl Assistant {
 
     fn run_calls(&mut self, calls: Vec<Call>, declined: std::collections::HashSet<String>, snapshot: Snapshot) {
         let (tx, rx) = channel();
-        self.tool_job = Some(rx);
-        std::thread::spawn(move || {
+        let ids: Vec<String> = calls.iter().map(|c| c.id.clone()).collect();
+        self.tool_job = Some((ids, rx));
+        if let Err(e) = std::thread::Builder::new().spawn(move || {
             let out = calls
                 .iter()
                 .map(|c| {
                     let t0 = std::time::Instant::now();
                     let no = declined.contains(&c.id);
-                    let text = if no { "error: the user declined this action in the app; do not retry it unless they ask.".to_string() } else { run_tool(c, &snapshot) };
+                    let text = if no {
+                        "error: the user declined this action in the app; do not retry it unless they ask.".to_string()
+                    } else {
+                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_tool(c, &snapshot))).unwrap_or_else(|p| {
+                            let msg = p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_else(|| "tool panicked".into());
+                            format!("error: tool panicked: {msg}")
+                        })
+                    };
                     crate::views::creative6::observe(&deferred::inner(c).name, no, &text, t0.elapsed().as_secs_f64());
                     (c.id.clone(), text)
                 })
                 .collect();
             let _ = tx.send(out);
-        });
+        }) {
+            crate::crash::log(crate::crash::Level::Warn, &format!("assistant tool thread spawn failed: {e}"));
+        }
     }
 
     /// Collect what the worker sent; returns actions for the app to carry out.
@@ -703,13 +755,24 @@ impl Assistant {
                 Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }
         }
-        if let Some(rx) = &self.tool_job {
-            if let Ok(results) = rx.try_recv() {
-                crate::agentlab::live::results(&results);
-                if let Some(reply) = self.tool_reply.take() {
-                    let _ = reply.send(results);
+        if let Some((ids, rx)) = &self.tool_job {
+            match rx.try_recv() {
+                Ok(results) => {
+                    crate::agentlab::live::results(&results);
+                    if let Some(reply) = self.tool_reply.take() {
+                        let _ = reply.send(results);
+                    }
+                    self.tool_job = None;
                 }
-                self.tool_job = None;
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    let results: Vec<(String, String)> = ids.iter().map(|id| (id.clone(), "error: tool execution stopped unexpectedly".to_string())).collect();
+                    crate::agentlab::live::results(&results);
+                    if let Some(reply) = self.tool_reply.take() {
+                        let _ = reply.send(results);
+                    }
+                    self.tool_job = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }
         }
         let Some(w) = self.worker.as_mut() else { return calls_for_app };
@@ -735,6 +798,7 @@ impl Assistant {
                 }
                 Event::Failed(e) => {
                     crate::agentlab::live::failed(&e);
+                    self.restore_unanswered_user();
                     self.error = Some(e);
                     self.partial.clear();
                     self.pending.clear();

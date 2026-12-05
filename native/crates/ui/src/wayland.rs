@@ -134,6 +134,7 @@ pub const XDG_WM_BASE_EV_PING: u16 = 0;
 
 pub const XDG_SURFACE_DESTROY: u16 = 0;
 pub const XDG_SURFACE_GET_TOPLEVEL: u16 = 1;
+pub const XDG_SURFACE_SET_WINDOW_GEOMETRY: u16 = 3;
 pub const XDG_SURFACE_ACK_CONFIGURE: u16 = 4;
 pub const XDG_SURFACE_EV_CONFIGURE: u16 = 0;
 
@@ -484,6 +485,12 @@ pub fn req_xdg_surface_get_toplevel(xdg_surface_id: u32, toplevel_id: u32) -> Wi
     e.finish()
 }
 
+pub fn req_xdg_surface_set_window_geometry(xdg_surface_id: u32, x: i32, y: i32, w: i32, h: i32) -> WireMsg {
+    let mut e = Encoder::new(xdg_surface_id, XDG_SURFACE_SET_WINDOW_GEOMETRY);
+    e.i32(x).i32(y).i32(w).i32(h);
+    e.finish()
+}
+
 pub fn req_xdg_surface_ack_configure(xdg_surface_id: u32, serial: u32) -> WireMsg {
     let mut e = Encoder::new(xdg_surface_id, XDG_SURFACE_ACK_CONFIGURE);
     e.u32(serial);
@@ -714,9 +721,16 @@ impl ObjectTable {
     }
 
     pub fn delete(&mut self, id: u32) {
-        self.objects.remove(&id);
-        if (2..0xFF00_0000).contains(&id) {
+        if self.objects.remove(&id).is_some() && (2..0xFF00_0000).contains(&id) {
             self.recycled.push(id);
+        }
+    }
+
+    /// Remove a server-allocated object ID (`>= 0xFF00_0000`, e.g. `wl_data_offer`) without
+    /// adding it to the client ID recycle pool.
+    pub fn remove_server(&mut self, id: u32) {
+        if id >= 0xFF00_0000 {
+            self.objects.remove(&id);
         }
     }
 }
@@ -1124,9 +1138,19 @@ mod tests {
         let a = objs.alloc(ObjectKind::FrameCallback);
         let b = objs.alloc(ObjectKind::Buffer);
         objs.delete(a);
+        // Double-delete must not push `a` onto the free list a second time.
+        objs.delete(a);
         assert_eq!(objs.kind(a), None);
         assert_eq!(objs.alloc(ObjectKind::FrameCallback), a);
+        assert_ne!(objs.alloc(ObjectKind::FrameCallback), a);
         assert_ne!(objs.alloc(ObjectKind::Buffer), b);
+        // Server-allocated IDs (>= 0xFF00_0000) are removed without entering client recycle pool.
+        let srv = 0xFF00_0001;
+        objs.register_server(srv, ObjectKind::DataOffer);
+        assert_eq!(objs.kind(srv), Some(ObjectKind::DataOffer));
+        objs.remove_server(srv);
+        assert_eq!(objs.kind(srv), None);
+        assert!(objs.alloc(ObjectKind::Buffer) < 0xFF00_0000);
     }
 
     #[test]

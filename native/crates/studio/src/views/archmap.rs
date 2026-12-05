@@ -695,9 +695,11 @@ impl ArchMap {
             let nested = reg.kind != Kind::Container && f.regions[..i].iter().rev().take(64).any(|p| p.kind == Kind::Container && p.start <= reg.start && p.end() >= reg.end());
             let rr = if nested { Rect::new(x0, bar.y + 6.0, w, bar.h - 12.0) } else { Rect::new(x0, bar.y, w, bar.h) };
             let mut c = kind_color(&t, reg.kind);
+            let mut dimmed = false;
             if let Some(set) = &chosen_layer {
                 if !reg.tensor.as_deref().is_some_and(|n| set.contains(n)) {
                     c = c.with_alpha(0.25);
+                    dimmed = true;
                 }
             }
             ui.canvas.fill_rect(rr, c);
@@ -706,7 +708,14 @@ impl ArchMap {
             }
             if w > 60.0 {
                 let label = if reg.kind == Kind::Tensor || reg.label != "unmapped" { reg.label.clone() } else { tr("unmapped") };
-                ui.label(Rect::new(rr.x + 4.0, rr.y, w - 8.0, rr.h), &label, 10.5, Font::Medium, if reg.kind == Kind::Padding || reg.kind == Kind::Other || reg.kind == Kind::Container { t.ink2 } else { Color::hex(0xffffff) });
+                let label_ink = if reg.kind == Kind::Padding || reg.kind == Kind::Other || reg.kind == Kind::Container {
+                    t.ink2
+                } else if dimmed && !t.dark {
+                    t.ink
+                } else {
+                    Color::hex(0xffffff)
+                };
+                ui.label(Rect::new(rr.x + 4.0, rr.y, w - 8.0, rr.h), &label, 10.5, Font::Medium, label_ink);
             }
             if self.region == Some(i) {
                 ui.canvas.stroke_round_rect(Rect::new(rr.x - 1.0, rr.y - 2.0, w + 2.0, rr.h + 4.0), 2.0, 2.0, t.ink);
@@ -739,7 +748,7 @@ impl ArchMap {
             ui.canvas.line(x, bar.bottom(), x, bar.bottom() + 4.0, 1.0, t.axis);
             let s = if span < 1e5 { format!("{}", b as u64) } else { hex(b as u64) };
             let tw = ui.text_width(&s, 10.0, Font::Mono);
-            let lx = (x - tw / 2.0).clamp(r.x + 2.0, r.right() - tw - 2.0);
+            let lx = (x - tw / 2.0).clamp(r.x + 2.0, (r.right() - tw - 2.0).max(r.x + 2.0));
             ui.text.draw_in(ui.canvas, &s, Rect::new(lx, bar.bottom() + 4.0, tw + 2.0, 14.0), 10.0, Font::Mono, t.muted, 0.0);
         }
         ui.canvas.pop_clip();

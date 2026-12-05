@@ -42,12 +42,14 @@ pub fn forecast_cmd(model: &std::path::Path, input: &str, rest: &[String]) -> Re
     match mode.as_str() {
         "tokens" => {
             let Runner::Chronos(c) = &m.runner else { return Err(Error::new("tokens: Chronos models only")) };
-            let t = c.tokenize(&inp.channels[0]);
+            let ch = inp.channels.first().ok_or_else(|| Error::new("input has no channels"))?;
+            let t = c.tokenize(ch);
             Ok(obj! { "ids" => Json::Array(t.ids.iter().map(|v| Json::from(*v as i64)).collect()), "scale" => t.scale as f64 })
         }
         "logits" => {
             let Runner::Chronos(c) = &m.runner else { return Err(Error::new("logits: Chronos models only")) };
-            let t = c.tokenize(&inp.channels[0]);
+            let ch = inp.channels.first().ok_or_else(|| Error::new("input has no channels"))?;
+            let t = c.tokenize(ch);
             let dec: Vec<u32> = floats(j.get("decoder").unwrap_or(&Json::Null)).into_iter().map(|v| v as u32).collect();
             let l = c.forced_logits(&t.ids, &dec)?;
             Ok(obj! { "logits" => arr(&l), "vocab" => c.w.vocab as f64 })
@@ -59,12 +61,14 @@ pub fn forecast_cmd(model: &std::path::Path, input: &str, rest: &[String]) -> Re
                 Runner::PatchTst(p) => {
                     let f = p.forecast(&inp, &Options { horizon: p.prediction, samples: 1, channel: opt("channel").and_then(|v| v.parse().ok()).unwrap_or(0), ..Default::default() }, &mut |_| modeldive_engine::inspect::Flow::Continue)?;
                     if f.point {
-                        return Ok(obj! { "point" => arr(&f.samples[0]) });
+                        let pt = f.samples.first().ok_or_else(|| Error::new("forecast produced no samples"))?;
+                        return Ok(obj! { "point" => arr(pt) });
                     }
                     f.dists
                 }
                 Runner::Bolt(b) => {
-                    let (q, _, _, _, _, _) = b.window(&inp.channels[0], false)?;
+                    let ch = inp.channels.first().ok_or_else(|| Error::new("input has no channels"))?;
+                    let (q, _, _, _, _, _) = b.window(ch, false)?;
                     return Ok(obj! { "quantiles" => Json::Array(q.iter().map(|r| arr(r)).collect()) });
                 }
                 _ => return Err(Error::new("forced: not for this model")),

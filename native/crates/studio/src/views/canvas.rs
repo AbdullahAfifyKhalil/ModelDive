@@ -406,11 +406,11 @@ impl Canvas {
 
     fn align(&mut self, how: &str) -> Result<String, String> {
         let ids = self.sel.clone();
-        if ids.len() < 2 {
+        let pos: Vec<(u32, f32, f32)> = ids.iter().filter_map(|id| self.pipe.node(*id).map(|n| (*id, n.x, n.y))).collect();
+        if pos.len() < 2 {
             return Err(tr("Select two blocks or more."));
         }
         self.edit();
-        let pos: Vec<(u32, f32, f32)> = ids.iter().filter_map(|id| self.pipe.node(*id).map(|n| (*id, n.x, n.y))).collect();
         let (minx, maxx) = pos.iter().fold((f32::MAX, f32::MIN), |(a, b), p| (a.min(p.1), b.max(p.1)));
         let (miny, maxy) = pos.iter().fold((f32::MAX, f32::MIN), |(a, b), p| (a.min(p.2), b.max(p.2)));
         let mut sorted = pos.clone();

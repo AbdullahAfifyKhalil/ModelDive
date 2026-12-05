@@ -242,10 +242,10 @@ impl LayoutWorker {
         let sh = shared.clone();
         let nodes = g.n;
         // A large graph is first settled roughly in one go (no copies), then refined in view.
-        std::thread::spawn(move || {
+        let _ = std::thread::Builder::new().spawn(move || {
             loop {
                 let (pin, release, stop) = {
-                    let mut s = sh.lock().unwrap();
+                    let mut s = sh.lock().unwrap_or_else(|e| e.into_inner());
                     (s.pin, std::mem::take(&mut s.release), s.stop)
                 };
                 if stop {
@@ -260,14 +260,14 @@ impl LayoutWorker {
                 }
                 let settled = layout.iteration >= MAX_ITER && pin.is_none();
                 if settled {
-                    sh.lock().unwrap().settled = true;
+                    sh.lock().unwrap_or_else(|e| e.into_inner()).settled = true;
                     std::thread::sleep(std::time::Duration::from_millis(30));
                     continue;
                 }
                 let mv = layout.step();
                 let done = mv < 1e-3 && pin.is_none();
                 {
-                    let mut s = sh.lock().unwrap();
+                    let mut s = sh.lock().unwrap_or_else(|e| e.into_inner());
                     if layout.iteration.is_multiple_of(2) || done || layout.iteration >= MAX_ITER {
                         s.pos.clone_from(&layout.pos);
                         s.generation += 1;
@@ -287,25 +287,25 @@ impl LayoutWorker {
     }
     /// The latest positions and their generation.
     pub fn positions(&self, out: &mut Vec<[f32; 2]>, have: u64) -> u64 {
-        let s = self.shared.lock().unwrap();
+        let s = self.shared.lock().unwrap_or_else(|e| e.into_inner());
         if s.generation != have || out.len() != s.pos.len() {
             out.clone_from(&s.pos);
         }
         s.generation
     }
     pub fn settled(&self) -> bool {
-        self.shared.lock().unwrap().settled
+        self.shared.lock().unwrap_or_else(|e| e.into_inner()).settled
     }
     pub fn iteration(&self) -> usize {
-        self.shared.lock().unwrap().iteration
+        self.shared.lock().unwrap_or_else(|e| e.into_inner()).iteration
     }
     pub fn drag(&self, node: usize, at: [f32; 2]) {
-        let mut s = self.shared.lock().unwrap();
+        let mut s = self.shared.lock().unwrap_or_else(|e| e.into_inner());
         s.pin = Some((node, at));
         s.settled = false;
     }
     pub fn release(&self) {
-        let mut s = self.shared.lock().unwrap();
+        let mut s = self.shared.lock().unwrap_or_else(|e| e.into_inner());
         s.pin = None;
         s.release = true;
     }

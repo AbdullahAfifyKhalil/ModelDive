@@ -696,7 +696,7 @@ fn non_preemptive(i: &Input, t: &mut Tracer, key: fn(&(f64, f64, f64), usize) ->
     let mut slices = Vec::new();
     for _ in 0..n {
         let ready: Vec<usize> = (0..n).filter(|&k| !done[k] && p[k].0 <= time).collect();
-        let pick = if ready.is_empty() { (0..n).filter(|&k| !done[k]).min_by(|&a, &b| p[a].0.partial_cmp(&p[b].0).unwrap()).unwrap() } else { *ready.iter().min_by(|&&a, &&b| key(&p[a], a).partial_cmp(&key(&p[b], b)).unwrap()).unwrap() };
+        let pick = if ready.is_empty() { (0..n).filter(|&k| !done[k]).min_by(|&a, &b| p[a].0.partial_cmp(&p[b].0).unwrap_or(std::cmp::Ordering::Equal)).unwrap() } else { *ready.iter().min_by(|&&a, &&b| key(&p[a], a).partial_cmp(&key(&p[b], b)).unwrap_or(std::cmp::Ordering::Equal)).unwrap() };
         t.cmp();
         time = time.max(p[pick].0);
         slices.push((pick, time, time + p[pick].1));
@@ -731,7 +731,7 @@ fn srtf(i: &Input, t: &mut Tracer) -> Res {
             time = (0..n).filter(|&k| left[k] > 0.0).map(|k| p[k].0).fold(f64::INFINITY, f64::min);
             continue;
         }
-        let k = *ready.iter().min_by(|&&a, &&b| (left[a], a).partial_cmp(&(left[b], b)).unwrap()).unwrap();
+        let k = *ready.iter().min_by(|&&a, &&b| (left[a], a).partial_cmp(&(left[b], b)).unwrap_or(std::cmp::Ordering::Equal)).unwrap();
         // Run until it ends or the next arrival.
         let next_arr = (0..n).filter(|&j| p[j].0 > time).map(|j| p[j].0).fold(f64::INFINITY, f64::min);
         let run = left[k].min(next_arr - time);
@@ -758,7 +758,7 @@ fn round_robin(i: &Input, t: &mut Tracer) -> Res {
     let mut left: Vec<f64> = p.iter().map(|x| x.1).collect();
     let mut finish = vec![0.0; n];
     let mut order: Vec<usize> = (0..n).collect();
-    order.sort_by(|&a, &b| p[a].0.partial_cmp(&p[b].0).unwrap());
+    order.sort_by(|&a, &b| p[a].0.partial_cmp(&p[b].0).unwrap_or(std::cmp::Ordering::Equal));
     let mut queue: std::collections::VecDeque<usize> = std::collections::VecDeque::new();
     let mut next = 0;
     let mut time = 0.0f64;
@@ -851,8 +851,8 @@ fn johnson_rule(i: &Input, t: &mut Tracer) -> Res {
     let jobs: Vec<(f64, f64)> = i.nums.chunks(2).filter(|c| c.len() == 2).map(|c| ((c[0].abs() as u64 % 9 + 1) as f64, (c[1].abs() as u64 % 9 + 1) as f64)).collect();
     let mut first: Vec<usize> = (0..jobs.len()).filter(|&k| jobs[k].0 <= jobs[k].1).collect();
     let mut last: Vec<usize> = (0..jobs.len()).filter(|&k| jobs[k].0 > jobs[k].1).collect();
-    first.sort_by(|&a, &b| jobs[a].0.partial_cmp(&jobs[b].0).unwrap());
-    last.sort_by(|&a, &b| jobs[b].1.partial_cmp(&jobs[a].1).unwrap());
+    first.sort_by(|&a, &b| jobs[a].0.partial_cmp(&jobs[b].0).unwrap_or(std::cmp::Ordering::Equal));
+    last.sort_by(|&a, &b| jobs[b].1.partial_cmp(&jobs[a].1).unwrap_or(std::cmp::Ordering::Equal));
     let order: Vec<usize> = first.into_iter().chain(last).collect();
     t.op(jobs.len() as u64);
     let span = |o: &[usize]| {
@@ -879,11 +879,11 @@ fn johnson_rule(i: &Input, t: &mut Tracer) -> Res {
 fn lpt(i: &Input, t: &mut Tracer) -> Res {
     let m = (i.p("machines", 3.0) as usize).max(1);
     let mut jobs: Vec<f64> = i.nums.iter().map(|x| x.abs() + 1.0).collect();
-    jobs.sort_by(|a, b| b.partial_cmp(a).unwrap());
+    jobs.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
     let mut load = vec![0.0f64; m];
     let mut slices = Vec::new();
     for &j in &jobs {
-        let k = (0..m).min_by(|&a, &b| load[a].partial_cmp(&load[b]).unwrap()).unwrap();
+        let k = (0..m).min_by(|&a, &b| load[a].partial_cmp(&load[b]).unwrap_or(std::cmp::Ordering::Equal)).unwrap();
         t.cmp();
         slices.push((k, load[k], load[k] + j));
         load[k] += j;

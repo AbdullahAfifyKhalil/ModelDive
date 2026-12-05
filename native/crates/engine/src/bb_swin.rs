@@ -274,12 +274,14 @@ impl Block {
                         }
                     }
                 }
-                let map = unsafe { std::slice::from_raw_parts_mut(maps_p.0.add(hh * n), n) };
                 match (focus, fslot) {
                     (Some(_), Some(fi)) => {
                         for j in 0..area {
                             if toks[j] < n {
-                                map[toks[j]] = p[fi * area + j];
+                                // Each real token belongs to one window; write via raw pointer without aliasing `&mut [f32]`.
+                                unsafe {
+                                    *maps_p.0.add(hh * n + toks[j]) = p[fi * area + j];
+                                }
                             }
                         }
                     }
@@ -288,7 +290,10 @@ impl Block {
                         // Attention each cell receives from the cells of its window.
                         for j in 0..area {
                             if toks[j] < n {
-                                map[toks[j]] = real.iter().map(|&i| p[i * area + j]).sum::<f32>() / real.len().max(1) as f32;
+                                let acc = real.iter().map(|&i| p[i * area + j]).sum::<f32>() / real.len().max(1) as f32;
+                                unsafe {
+                                    *maps_p.0.add(hh * n + toks[j]) = acc;
+                                }
                             }
                         }
                     }

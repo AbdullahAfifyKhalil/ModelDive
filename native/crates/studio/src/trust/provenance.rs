@@ -171,7 +171,7 @@ pub fn card(path: &Path, metadata: &Json, config: &Json, format: &str) -> Json {
     put("architecture", config.get("architectures").and_then(Json::as_array).and_then(|a| a.first()).cloned().unwrap_or(Json::Null), "config.json");
     put("producer_version", config.get("transformers_version").map(|v| Json::from(format!("transformers {}", v.as_str().unwrap_or("")))).unwrap_or(Json::Null), "config.json");
     // Hugging Face cache folders say the repository: …/models--owner--name/snapshots/<rev>/.
-    let full = path.display().to_string();
+    let full = path.display().to_string().replace('\\', "/");
     if let Some(i) = full.find("models--") {
         let rest = &full[i + 8..];
         let repo = rest.split('/').next().unwrap_or("").replacen("--", "/", 1);

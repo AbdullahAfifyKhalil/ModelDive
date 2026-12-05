@@ -316,16 +316,16 @@ fn time_value(v: &Json) -> Option<f64> {
     // "YYYY-MM-DD[ hh:mm[:ss]]" as days.
     let s = v.as_str()?;
     let b = s.as_bytes();
-    if b.len() >= 10 && b[4] == b'-' && b[7] == b'-' {
-        let y: i64 = s[0..4].parse().ok()?;
-        let m: i64 = s[5..7].parse().ok()?;
-        let d: i64 = s[8..10].parse().ok()?;
+    if b.len() >= 10 && b[..10].is_ascii() && b[4] == b'-' && b[7] == b'-' {
+        let y: i64 = s.get(0..4)?.parse().ok()?;
+        let m: i64 = s.get(5..7)?.parse().ok()?;
+        let d: i64 = s.get(8..10)?.parse().ok()?;
         let (y2, m2) = if m <= 2 { (y - 1, m + 9) } else { (y, m - 3) };
         let days = 365 * y2 + y2 / 4 - y2 / 100 + y2 / 400 + (153 * m2 + 2) / 5 + d;
         let mut frac = 0.0;
-        if b.len() >= 16 {
-            let h: f64 = s[11..13].parse().unwrap_or(0.0);
-            let mi: f64 = s[14..16].parse().unwrap_or(0.0);
+        if b.len() >= 16 && b[11..16].is_ascii() {
+            let h: f64 = s.get(11..13).and_then(|t| t.parse().ok()).unwrap_or(0.0);
+            let mi: f64 = s.get(14..16).and_then(|t| t.parse().ok()).unwrap_or(0.0);
             frac = (h * 60.0 + mi) / 1440.0;
         }
         return Some(days as f64 + frac);

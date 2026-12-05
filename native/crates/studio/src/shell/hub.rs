@@ -7,7 +7,7 @@ use modeldive_ui::canvas::Rect;
 use modeldive_ui::{id, ButtonKind, Font, Key, Ui};
 
 use crate::components::table::{Column, Table, Value};
-use crate::components::{error, header_actions, pairs, segmented, working};
+use crate::components::{error, header_actions, pairs, segmented_fit, segmented_width, working};
 use crate::jobs::Job;
 use crate::lang::{tr, trf};
 use crate::{util, Ctx};
@@ -64,6 +64,32 @@ fn load_page(repo: String, revision: String) -> Job<(RepoInfo, Vec<(String, Stri
     .named(&tr("Hugging Face"))
 }
 
+/// Draw a segmented filter row when it fits, or wrap its options cleanly into button rows on narrow panes.
+fn filter_options(ui: &mut Ui, r: Rect, y: &mut f32, options: &[&'static str], chosen: usize) -> Option<usize> {
+    if segmented_width(ui, options) <= r.w {
+        let hit = segmented_fit(ui, ui.at(r, 0.0, r.w, *y, 28.0), options, chosen);
+        *y += 36.0;
+        return hit;
+    }
+    let mut hit = None;
+    let mut bx = 0.0f32;
+    let mut by = *y;
+    for (i, &opt) in options.iter().enumerate() {
+        let label = tr(opt);
+        let bw = (ui.text_width(&label, 12.0, Font::Medium) + 18.0).min(r.w);
+        if bx > 0.0 && bx + bw > r.w {
+            bx = 0.0;
+            by += 30.0;
+        }
+        if ui.button(ui.at(r, bx, bw, by, 26.0), &label, if i == chosen { ButtonKind::Primary } else { ButtonKind::Normal }) {
+            hit = Some(i);
+        }
+        bx += bw + 6.0;
+    }
+    *y = by + 34.0;
+    hit
+}
+
 impl HubBrowser {
     /// Open the browser, optionally on a repository page or with a search.
     pub fn show(&mut self, what: &str) {
@@ -88,8 +114,12 @@ impl HubBrowser {
     }
 
     pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> Option<Action> {
+        self.draw_with_escape(ui, ctx, r, true)
+    }
+
+    pub fn draw_with_escape(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, allow_escape: bool) -> Option<Action> {
         let t = ui.theme.clone();
-        if ui.input.key(Key::Escape) {
+        if allow_escape && ui.input.key(Key::Escape) {
             ui.state.focus = None;
             if self.page.is_some() { self.page = None } else { self.open = false }
             return None;
@@ -116,9 +146,9 @@ impl HubBrowser {
         let mut y = body.y;
         let go = tr("Search");
         let gw = ui.button_width(&go) + 6.0;
-        let field = ui.at(body, 0.0, body.w - gw - 10.0, y, 32.0);
+        let field = ui.at(body, 0.0, (body.w - gw - 10.0).max(80.0), y, 32.0);
         let enter = ui.text_field(id("hub-query"), field, &mut self.query, &tr("Search models, or paste owner/name or a link"));
-        let clicked_go = ui.button(ui.at(body, body.w - gw, gw, y, 32.0), &go, ButtonKind::Primary);
+        let clicked_go = ui.button(ui.at(body, (body.w - gw).max(0.0), gw.min(body.w), y, 32.0), &go, ButtonKind::Primary);
         if enter || clicked_go {
             match hub::parse(&self.query) {
                 Some(spec) if self.query.contains('/') => self.go_repo(&spec.repo, &spec.revision),
@@ -127,25 +157,23 @@ impl HubBrowser {
         }
         y += 44.0;
         let mut again = false;
-        if let Some(i) = segmented(ui, ui.at(body, 0.0, body.w, y, 28.0), &SORTS, self.sort) {
+        if let Some(i) = filter_options(ui, body, &mut y, &SORTS, self.sort) {
             self.sort = i;
             again = true;
         }
-        y += 36.0;
-        if let Some(i) = segmented(ui, ui.at(body, 0.0, body.w, y, 28.0), &TASKS, self.task) {
+        if let Some(i) = filter_options(ui, body, &mut y, &TASKS, self.task) {
             self.task = i;
             again = true;
         }
-        y += 36.0;
-        if let Some(i) = segmented(ui, ui.at(body, 0.0, body.w, y, 28.0), &LIBS, self.library) {
+        if let Some(i) = filter_options(ui, body, &mut y, &LIBS, self.library) {
             self.library = i;
             again = true;
         }
-        y += 40.0;
+        y += 4.0;
         if again && self.searched {
             self.start_search();
         }
-        let list = Rect::new(body.x, y, body.w, body.bottom() - y - 44.0);
+        let list = Rect::new(body.x, y, body.w, (body.bottom() - y - 44.0).max(40.0));
         self.token_row(ui, ctx, Rect::new(body.x, body.bottom() - 34.0, body.w, 32.0));
         if let Some(job) = self.search.as_mut() {
             match job.done() {
@@ -240,13 +268,14 @@ impl HubBrowser {
                 None => tr("No token: public repositories only"),
             }
         };
-        let lw = (ui.text_width(&source, 12.0, Font::Regular) + 12.0).min(r.w * 0.42);
+        let lw = (ui.text_width(&source, 12.0, Font::Regular) + 12.0).min(r.w * 0.36);
         ui.label(ui.at(r, 0.0, lw, r.y, r.h), &source, 12.0, Font::Regular, t.ink2);
         let save = tr("Save token");
-        let sw = ui.button_width(&save);
-        let fw = (r.w - lw - sw - 20.0).clamp(80.0, 320.0);
+        let sw = ui.button_width(&save).min(r.w * 0.35);
+        let fw = (r.w - lw - sw - 16.0).clamp(60.0, 320.0);
         let enter = ui.secret_field(id("hub-token"), ui.at(r, lw, fw, r.y, r.h), &mut self.token, &tr("hf_… (kept in the Keychain)"));
-        if (ui.button(ui.at(r, lw + fw + 10.0, sw, r.y, r.h), &save, ButtonKind::Normal) || enter) && !self.token.trim().is_empty() {
+        let sx = (lw + fw + 8.0).min((r.w - sw).max(0.0));
+        if (ui.button(ui.at(r, sx, sw.min((r.w - sx).max(0.0)), r.y, r.h), &save, ButtonKind::Normal) || enter) && !self.token.trim().is_empty() {
             let ok = ctx.settings.set_hf_token(self.token.trim());
             self.token.clear();
             self.token_src = None;
@@ -286,106 +315,133 @@ impl HubBrowser {
             page.variant = hub::default_variant(&variants);
             page.chosen = hub::choose_files(&info, page.variant);
         }
-        let mut y = r.y;
-        // Title row with the star.
-        let starred = ctx.settings.hub_favourites.contains(&info.id);
-        let pw = crate::components::ask::width(ui);
-        ui.label(ui.at(r, 0.0, r.w - 150.0 - pw, y, 26.0), &info.id, 18.0, Font::Bold, t.ink);
-        let about = format!("Hugging Face repo {}\nsummary: {summary}\nfiles chosen to open: {:?}", info.id, page.chosen.iter().take(20).collect::<Vec<_>>());
-        crate::components::ask::pill(ui, ui.at(r, r.w - 140.0 - pw, pw, y + 3.0, 22.0), &tr("What is this model, and can it run well on my computer?"), &info.id, &about);
-        let star = if starred { tr("★ Starred") } else { tr("☆ Star") };
-        if ui.button(ui.at(r, r.w - 130.0, 130.0, y, 28.0), &star, ButtonKind::Normal) {
-            let f = &mut ctx.settings.hub_favourites;
-            if starred { f.retain(|x| x != &info.id) } else { f.insert(0, info.id.clone()) }
-        }
-        y += 36.0;
-        if !summary.is_empty() {
-            y += ui.paragraph(ui.at(r, 0.0, r.w.min(900.0), y, 60.0), &summary, 13.0, Font::Regular, t.ink2) + 10.0;
-        }
-        let mut kv = vec![
-            (tr("Task"), info.pipeline_tag.clone().unwrap_or_else(|| "—".into())),
-            (tr("Library"), info.library.clone().unwrap_or_else(|| "—".into())),
-            (tr("Licence"), info.license.clone().or_else(|| fields.iter().find(|f| f.0 == "license").map(|f| f.1.clone())).unwrap_or_else(|| "—".into())),
-            (tr("Downloads"), util::count(info.downloads as f64)),
-            (tr("Likes"), util::count(info.likes as f64)),
-            (tr("Commit"), info.sha.chars().take(10).collect()),
-            (tr("Size"), util::bytes(info.total_size() as f64)),
-        ];
-        if info.gated {
-            kv.push((tr("Access"), tr("Gated: accept the conditions on huggingface.co first")));
-        }
-        if info.from_cache {
-            kv.push((tr("Offline"), tr("Shown from the cache")));
-        }
-        let left = ui.at(r, 0.0, (r.w * 0.45).min(420.0), y, 0.0);
-        let h = pairs(ui, Rect::new(left.x, y, left.w, 200.0), &kv);
-        let tags: Vec<(String, String)> = info.tags.iter().filter(|t| !t.starts_with("license:") && !t.starts_with("region:")).take(14).map(|t| (String::new(), t.clone())).collect();
-        let right = ui.at(r, left.w + 24.0, r.w - left.w - 24.0, y, 0.0);
-        crate::components::chips(ui, Rect::new(right.x, y, right.w, 60.0), &tags);
-        y += h + 12.0;
-        // Revisions.
-        let page = self.page.as_mut()?;
-        if refs.len() > 1 {
-            ui.label(ui.at(r, 0.0, 120.0, y + 4.0, 20.0), &tr("Revision"), 12.0, Font::Medium, t.ink2);
-            let names: Vec<&str> = refs.iter().take(6).map(String::as_str).collect();
-            let at = names.iter().position(|n| *n == page.revision).unwrap_or(0);
-            if let Some(i) = ui.segmented(ui.at(r, 120.0, r.w - 120.0, y, 28.0), &names, at) {
-                let (repo, rev) = (page.repo.clone(), names[i].to_string());
-                self.go_repo(&repo, &rev);
-                return None;
-            }
-            y += 38.0;
-        }
-        // The quantisation variant of a GGUF repository.
-        if variants.len() > 1 {
-            ui.label(ui.at(r, 0.0, 120.0, y + 4.0, 20.0), &tr("Variant"), 12.0, Font::Medium, t.ink2);
-            // Labels only (sizes would not fit ten options in a row); the chosen one's size below.
-            let names: Vec<&str> = variants.iter().take(10).map(|v| v.0.as_str()).collect();
-            let at = page.variant.unwrap_or(0).min(names.len().saturating_sub(1));
-            if let Some(i) = ui.segmented(ui.at(r, 120.0, r.w - 120.0, y, 28.0), &names, at) {
-                page.variant = Some(i);
-                page.chosen = hub::choose_files(&info, Some(i));
-            }
-            if let Some(v) = variants.get(page.variant.unwrap_or(0)) {
-                ui.label(ui.at(r, 120.0, r.w - 120.0, y + 30.0, 18.0), &format!("{} · {}", v.0, util::bytes(v.2 as f64)), 11.5, Font::Regular, t.muted);
-            }
-            y += 54.0;
-        }
-        // Files: ticked ones are opened.
         let foot = 44.0;
-        let list = Rect::new(r.x, y, r.w, (r.bottom() - y - foot).max(80.0));
-        let cols = [Column::new("Open", 0.5), Column::new("File", 5.0), Column::new("Size", 1.2)];
-        let chosen = page.chosen.clone();
-        let files = &info.files;
-        let ev = page.files.draw(ui, ctx, "hub-files", list, &cols, files.len(), 26.0, &|row, col| {
-            let f = &files[row];
-            match col {
-                0 => Value::Check(chosen.contains(&f.path)),
-                1 => Value::Text(f.path.clone()),
-                _ => Value::Num(f.size as f64, util::bytes(f.size as f64)),
+        let top_r = Rect::new(r.x, r.y, r.w, (r.h - foot - 6.0).max(60.0));
+        let mut switch_rev: Option<(String, String)> = None;
+        ui.scroll(id("hub-page-scroll"), top_r, |ui, a| {
+            let mut y = a.y;
+            // Title row with the star.
+            let starred = ctx.settings.hub_favourites.contains(&info.id);
+            let pw = crate::components::ask::width(ui);
+            let star = if starred { tr("★ Starred") } else { tr("☆ Star") };
+            let star_w = ui.button_width(&star).clamp(86.0, 130.0);
+            let right_w = star_w + pw + 18.0;
+            ui.label(ui.at(a, 0.0, (a.w - right_w).max(60.0), y, 26.0), &info.id, 18.0, Font::Bold, t.ink);
+            let about = format!("Hugging Face repo {}\nsummary: {summary}\nfiles chosen to open: {:?}", info.id, page.chosen.iter().take(20).collect::<Vec<_>>());
+            crate::components::ask::pill(ui, ui.at(a, (a.w - star_w - pw - 8.0).max(0.0), pw, y + 3.0, 22.0), &tr("What is this model, and can it run well on my computer?"), &info.id, &about);
+            if ui.button(ui.at(a, (a.w - star_w).max(0.0), star_w, y, 28.0), &star, ButtonKind::Normal) {
+                let f = &mut ctx.settings.hub_favourites;
+                if starred { f.retain(|x| x != &info.id) } else { f.insert(0, info.id.clone()) }
             }
-        }, None);
-        if let Some((row, _)) = ev.toggled.or(ev.activated.map(|r| (r, 0))) {
-            if let Some(f) = files.get(row) {
-                if let Some(i) = page.chosen.iter().position(|p| *p == f.path) {
-                    page.chosen.remove(i);
-                } else {
-                    page.chosen.push(f.path.clone());
+            y += 36.0;
+            if !summary.is_empty() {
+                y += ui.paragraph(ui.at(a, 0.0, a.w.min(900.0), y, 60.0), &summary, 13.0, Font::Regular, t.ink2) + 10.0;
+            }
+            let mut kv = vec![
+                (tr("Task"), info.pipeline_tag.clone().unwrap_or_else(|| "—".into())),
+                (tr("Library"), info.library.clone().unwrap_or_else(|| "—".into())),
+                (tr("Licence"), info.license.clone().or_else(|| fields.iter().find(|f| f.0 == "license").map(|f| f.1.clone())).unwrap_or_else(|| "—".into())),
+                (tr("Downloads"), util::count(info.downloads as f64)),
+                (tr("Likes"), util::count(info.likes as f64)),
+                (tr("Commit"), info.sha.chars().take(10).collect()),
+                (tr("Size"), util::bytes(info.total_size() as f64)),
+            ];
+            if info.gated {
+                kv.push((tr("Access"), tr("Gated: accept the conditions on huggingface.co first")));
+            }
+            if info.from_cache {
+                kv.push((tr("Offline"), tr("Shown from the cache")));
+            }
+            let tags: Vec<(String, String)> = info.tags.iter().filter(|t| !t.starts_with("license:") && !t.starts_with("region:")).take(14).map(|t| (String::new(), t.clone())).collect();
+            if a.w >= 540.0 {
+                let left = ui.at(a, 0.0, (a.w * 0.45).min(420.0), y, 0.0);
+                let h = pairs(ui, Rect::new(left.x, y, left.w, 200.0), &kv);
+                let right = ui.at(a, left.w + 24.0, (a.w - left.w - 24.0).max(60.0), y, 0.0);
+                crate::components::chips(ui, Rect::new(right.x, y, right.w, 60.0), &tags);
+                y += h + 12.0;
+            } else {
+                let h = pairs(ui, Rect::new(a.x, y, a.w, 200.0), &kv);
+                y += h + 8.0;
+                if !tags.is_empty() {
+                    crate::components::chips(ui, Rect::new(a.x, y, a.w, 24.0), &tags);
+                    y += 30.0;
                 }
             }
+            // Revisions.
+            if refs.len() > 1 {
+                let lw = 100.0f32.min(a.w * 0.3);
+                ui.label(ui.at(a, 0.0, lw, y + 4.0, 20.0), &tr("Revision"), 12.0, Font::Medium, t.ink2);
+                let names: Vec<&str> = refs.iter().take(6).map(String::as_str).collect();
+                let at = names.iter().position(|n| *n == page.revision).unwrap_or(0);
+                if let Some(i) = ui.segmented(ui.at(a, lw, (a.w - lw).max(80.0), y, 28.0), &names, at) {
+                    switch_rev = Some((page.repo.clone(), names[i].to_string()));
+                }
+                y += 38.0;
+            }
+            // The quantisation variant of a GGUF repository.
+            if variants.len() > 1 {
+                let lw = 100.0f32.min(a.w * 0.3);
+                ui.label(ui.at(a, 0.0, lw, y + 4.0, 20.0), &tr("Variant"), 12.0, Font::Medium, t.ink2);
+                // Labels only (sizes would not fit ten options in a row); the chosen one's size below.
+                let names: Vec<&str> = variants.iter().take(10).map(|v| v.0.as_str()).collect();
+                let at = page.variant.unwrap_or(0).min(names.len().saturating_sub(1));
+                if let Some(i) = ui.segmented(ui.at(a, lw, (a.w - lw).max(80.0), y, 28.0), &names, at) {
+                    page.variant = Some(i);
+                    page.chosen = hub::choose_files(&info, Some(i));
+                }
+                if let Some(v) = variants.get(page.variant.unwrap_or(0)) {
+                    ui.label(ui.at(a, lw, (a.w - lw).max(80.0), y + 30.0, 18.0), &format!("{} · {}", v.0, util::bytes(v.2 as f64)), 11.5, Font::Regular, t.muted);
+                }
+                y += 54.0;
+            }
+            // Files: ticked ones are opened.
+            let files = &info.files;
+            let natural_h = ((files.len() as f32 + 1.0) * 26.0 + 10.0).clamp(120.0, 280.0);
+            let avail_h = top_r.bottom() - y;
+            let table_h = if avail_h >= 120.0 { avail_h.min(natural_h.max(avail_h)) } else { natural_h };
+            let list = Rect::new(a.x, y, a.w, table_h);
+            let cols = [Column::new("Open", 0.5), Column::new("File", 5.0), Column::new("Size", 1.2)];
+            let chosen = page.chosen.clone();
+            let ev = page.files.draw(ui, ctx, "hub-files", list, &cols, files.len(), 26.0, &|row, col| {
+                let f = &files[row];
+                match col {
+                    0 => Value::Check(chosen.contains(&f.path)),
+                    1 => Value::Text(f.path.clone()),
+                    _ => Value::Num(f.size as f64, util::bytes(f.size as f64)),
+                }
+            }, None);
+            if let Some((row, _)) = ev.toggled.or(ev.activated.map(|r| (r, 0))) {
+                if let Some(f) = files.get(row) {
+                    if let Some(i) = page.chosen.iter().position(|p| *p == f.path) {
+                        page.chosen.remove(i);
+                    } else {
+                        page.chosen.push(f.path.clone());
+                    }
+                }
+            }
+            y += table_h + 8.0;
+            y - a.y
+        });
+        if let Some((repo, rev)) = switch_rev {
+            self.go_repo(&repo, &rev);
+            return None;
         }
-        // Open.
+        let page = self.page.as_ref()?;
+        // Pinned bottom action bar.
         let weights: u64 = info.files.iter().filter(|f| page.chosen.contains(&f.path) && hub::is_weights(&f.path)).map(|f| f.size).sum();
         let label = tr("Open — weights stay on Hugging Face");
-        let lw = ui.button_width(&label) + 10.0;
+        let lw = (ui.button_width(&label) + 10.0).min(r.w);
         let by = r.bottom() - 34.0;
         let mut action = None;
         if ui.button_enabled(ui.at(r, 0.0, lw, by, 32.0), &label, ButtonKind::Primary, !page.chosen.is_empty()) {
             action = Some(Action::Open(Box::new(info.clone()), page.chosen.clone()));
             self.open = false;
         }
-        let note = trf("{} files chosen · weights {} (read on demand)", &[&page.chosen.len(), &util::bytes(weights as f64)]);
-        ui.label(ui.at(r, lw + 12.0, r.w - lw - 12.0, by, 32.0), &note, 12.0, Font::Regular, t.muted);
+        let note_w = r.w - lw - 12.0;
+        if note_w >= 80.0 {
+            let note = trf("{} files chosen · weights {} (read on demand)", &[&page.chosen.len(), &util::bytes(weights as f64)]);
+            ui.label(ui.at(r, lw + 12.0, note_w, by, 32.0), &note, 12.0, Font::Regular, t.muted);
+        }
         action
     }
 }

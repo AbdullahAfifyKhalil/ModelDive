@@ -676,7 +676,10 @@ pub fn write(src: &Path, out_dir: &Path, o: &MlxOptions, progress: &dyn Fn(f64, 
                         w.end()?;
                     }
                     Some(q) => {
-                        let cols = *p.shape.last().unwrap();
+                        let cols = p.shape.last().copied().unwrap_or(0);
+                        if cols == 0 {
+                            bail!("Tensor {} has zero columns and cannot be quantised", p.name);
+                        }
                         let nrows = numel / cols;
                         let rows_per = ((8u64 << 20) / cols).max(1);
                         let mut sc = Vec::new();
@@ -730,8 +733,11 @@ pub fn write(src: &Path, out_dir: &Path, o: &MlxOptions, progress: &dyn Fn(f64, 
         match r {
             Ok(()) => {
                 written += w.finish()?;
-                std::fs::rename(&part, &path)?;
-                let fname = path.file_name().unwrap().to_string_lossy().to_string();
+                if let Err(e) = std::fs::rename(&part, &path) {
+                    std::fs::remove_file(&part).ok();
+                    return Err(e.into());
+                }
+                let fname = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "model.safetensors".into());
                 for &i in group {
                     for d in decls(&picks[i]) {
                         weight_map.push((d.name, fname.clone()));

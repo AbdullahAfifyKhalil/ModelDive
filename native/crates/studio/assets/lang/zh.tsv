@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	用于检查或运行已加载模型的视图 — 点击任意项可预览并打开模型
 Welcome screen: open a model from disk, Hugging Face or Kaggle	欢迎界面：从磁盘、Hugging Face 或 Kaggle 打开模型
 or drop a model on this window	或将模型拖放到此窗口
+Could not save custom block: {}	无法保存自定义模块：{}
+Could not save {}: {}	无法保存 {}：{}
+Could not start a background thread: {}	无法启动后台线程：{}
+Could not start session thread: {}	无法启动会话线程：{}
+Could not write {}: {}	无法写入 {}：{}
+No candidate tokens were produced.	未生成候选词元。
+No forecast to export yet.	尚无可导出的预测结果。
+No recurrent state recorded	未记录循环状态
+The background task stopped unexpectedly	后台任务意外停止
+The probe prompt produced no tokens.	探测提示未生成任何词元。
+The prompt produced no tokens.	提示未生成任何词元。
+This layer reported no channel data.	该层未报告通道数据。

@@ -168,15 +168,27 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
             let path = s(args, "path").unwrap_or_default();
             let path = match s(args, "member") {
                 Some(member) if !member.is_empty() => {
-                    if member.contains("..") {
-                        return Err(CallError::bad("the member name may not contain .."));
+                    if member.contains('\0') {
+                        return Err(CallError::bad("the member name is not valid"));
+                    }
+                    let rel = std::path::Path::new(&member);
+                    if rel.components().any(|c| matches!(c, std::path::Component::RootDir | std::path::Component::Prefix(_) | std::path::Component::ParentDir)) {
+                        return Err(CallError::bad("the member name must be a relative path inside the archive"));
                     }
                     let src = modeldive_core::open(std::path::Path::new(&path)).map_err(|e| CallError::failed(e.to_string()))?;
-                    let inner = src.folder().join(&member);
+                    let folder = src.folder();
+                    let inner = folder.join(rel);
                     if !inner.exists() {
                         return Err(CallError::new("not_found", format!("no member {member} in {path}")));
                     }
-                    inner.display().to_string()
+                    let folder_canon = folder.canonicalize().map_err(|e| CallError::failed(e.to_string()))?;
+                    let inner_canon = inner.canonicalize().map_err(|e| CallError::failed(e.to_string()))?;
+                    if !inner_canon.starts_with(&folder_canon) {
+                        return Err(CallError::new("refused", "the member points outside the archive"));
+                    }
+                    let inner_str = inner_canon.to_str().ok_or_else(|| CallError::bad("the member path is not valid UTF-8"))?;
+                    super::util::readable(inner_str)?;
+                    inner_canon.display().to_string()
                 }
                 _ => path,
             };

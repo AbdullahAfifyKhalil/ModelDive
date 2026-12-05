@@ -12,7 +12,8 @@ fn pixels(file: &str, h: &str, w: &str) -> Result<(Vec<f32>, usize, usize)> {
     let bytes = std::fs::read(file)?;
     let (h, w): (usize, usize) = (h.parse().map_err(|_| Error::new("bad height"))?, w.parse().map_err(|_| Error::new("bad width"))?);
     let v: Vec<f32> = bytes.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect();
-    if v.len() != 3 * h * w {
+    let expected = 3usize.checked_mul(h).and_then(|n| n.checked_mul(w)).ok_or_else(|| Error::new(format!("image dimensions {h} x {w} overflow")))?;
+    if v.len() != expected {
         return Err(Error::new(format!("{} values, expected 3 x {h} x {w}", v.len())));
     }
     Ok((v, h, w))

@@ -29,10 +29,14 @@ thread_local! {
 /// Run `f` with every matrix product on this thread summed in f64: integer products (quantised
 /// convolutions and matmuls) then add up exactly instead of losing bits past 2^24.
 pub fn precise<T>(f: impl FnOnce() -> T) -> T {
-    let was = PRECISE.with(|p| p.replace(true));
-    let out = f();
-    PRECISE.with(|p| p.set(was));
-    out
+    struct Reset(bool);
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            PRECISE.with(|p| p.set(self.0));
+        }
+    }
+    let _guard = Reset(PRECISE.with(|p| p.replace(true)));
+    f()
 }
 
 struct Shared(*mut f32);
@@ -45,38 +49,69 @@ pub fn gemm(m: usize, n: usize, k: usize, alpha: f32, a: &[f32], lda: usize, ta:
     if m == 0 || n == 0 {
         return;
     }
+    let c_req = (m - 1).checked_mul(ldc).and_then(|v| v.checked_add(n)).expect("gemm c dimensions overflow");
+    assert!(ldc >= n && c.len() >= c_req, "gemm c buffer too small or invalid ldc");
     if k == 0 {
         for i in 0..m {
-            for v in &mut c[i * ldc..i * ldc + n] {
-                *v *= beta;
+            let row = &mut c[i * ldc..i * ldc + n];
+            if beta == 0.0 {
+                row.fill(0.0);
+            } else {
+                for v in row {
+                    *v *= beta;
+                }
             }
         }
         return;
     }
+    let (a_rows, a_cols) = if ta { (k, m) } else { (m, k) };
+    let (b_rows, b_cols) = if tb { (n, k) } else { (k, n) };
+    let a_req = (a_rows - 1).checked_mul(lda).and_then(|v| v.checked_add(a_cols)).expect("gemm a dimensions overflow");
+    let b_req = (b_rows - 1).checked_mul(ldb).and_then(|v| v.checked_add(b_cols)).expect("gemm b dimensions overflow");
+    assert!(lda >= a_cols && a.len() >= a_req, "gemm a buffer too small or invalid lda");
+    assert!(ldb >= b_cols && b.len() >= b_req, "gemm b buffer too small or invalid ldb");
     #[cfg(target_os = "macos")]
-    if PRECISE.with(|p| p.get()) {
-        let wide = |v: &[f32]| v.iter().map(|&x| x as f64).collect::<Vec<f64>>();
-        let (a64, b64) = (wide(a), wide(b));
-        let rows = if m > 0 { (m - 1) * ldc + n } else { 0 };
-        let mut c64 = wide(&c[..rows.min(c.len())]);
-        unsafe {
-            cblas_dgemm(101, if ta { 112 } else { 111 }, if tb { 112 } else { 111 }, m as i32, n as i32, k as i32, alpha as f64, a64.as_ptr(), lda as i32, b64.as_ptr(), ldb as i32, beta as f64, c64.as_mut_ptr(), ldc as i32);
+    if m <= i32::MAX as usize
+        && n <= i32::MAX as usize
+        && k <= i32::MAX as usize
+        && lda <= i32::MAX as usize
+        && ldb <= i32::MAX as usize
+        && ldc <= i32::MAX as usize
+    {
+        if PRECISE.with(|p| p.get()) {
+            let wide = |v: &[f32]| v.iter().map(|&x| x as f64).collect::<Vec<f64>>();
+            let (a64, b64) = (wide(&a[..a_req]), wide(&b[..b_req]));
+            let mut c64 = wide(&c[..c_req]);
+            unsafe {
+                cblas_dgemm(101, if ta { 112 } else { 111 }, if tb { 112 } else { 111 }, m as i32, n as i32, k as i32, alpha as f64, a64.as_ptr(), lda as i32, b64.as_ptr(), ldb as i32, beta as f64, c64.as_mut_ptr(), ldc as i32);
+            }
+            for (o, v) in c[..c_req].iter_mut().zip(c64) {
+                *o = v as f32;
+            }
+            return;
         }
-        for (o, v) in c.iter_mut().zip(c64) {
-            *o = v as f32;
+        unsafe {
+            cblas_sgemm(101, if ta { 112 } else { 111 }, if tb { 112 } else { 111 }, m as i32, n as i32, k as i32, alpha, a.as_ptr(), lda as i32, b.as_ptr(), ldb as i32, beta, c.as_mut_ptr(), ldc as i32);
         }
         return;
     }
-    #[cfg(target_os = "macos")]
-    unsafe {
-        cblas_sgemm(101, if ta { 112 } else { 111 }, if tb { 112 } else { 111 }, m as i32, n as i32, k as i32, alpha, a.as_ptr(), lda as i32, b.as_ptr(), ldb as i32, beta, c.as_mut_ptr(), ldc as i32);
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        let out = Shared(c.as_mut_ptr());
-        crate::pool::run(m, |i| {
-            let out = &out;
-            for j in 0..n {
+    let precise_mode = PRECISE.with(|p| p.get());
+    let out = Shared(c.as_mut_ptr());
+    crate::pool::run(m, |i| {
+        let out = &out;
+        for j in 0..n {
+            let val = if precise_mode {
+                let mut s = 0f64;
+                for p in 0..k {
+                    let av = if ta { a[p * lda + i] } else { a[i * lda + p] } as f64;
+                    let bv = if tb { b[j * ldb + p] } else { b[p * ldb + j] } as f64;
+                    s += av * bv;
+                }
+                unsafe {
+                    let cell = out.0.add(i * ldc + j);
+                    (alpha as f64 * s + if beta == 0.0 { 0.0 } else { beta as f64 * *cell as f64 }) as f32
+                }
+            } else {
                 let mut s = 0f32;
                 for p in 0..k {
                     let av = if ta { a[p * lda + i] } else { a[i * lda + p] };
@@ -85,11 +120,14 @@ pub fn gemm(m: usize, n: usize, k: usize, alpha: f32, a: &[f32], lda: usize, ta:
                 }
                 unsafe {
                     let cell = out.0.add(i * ldc + j);
-                    *cell = alpha * s + if beta == 0.0 { 0.0 } else { beta * *cell };
+                    alpha * s + if beta == 0.0 { 0.0 } else { beta * *cell }
                 }
+            };
+            unsafe {
+                *out.0.add(i * ldc + j) = val;
             }
-        });
-    }
+        }
+    });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -122,9 +160,12 @@ pub fn strides(shape: &[usize]) -> Vec<usize> {
 
 /// An axis given as possibly negative, made a position in `0..rank`.
 pub fn axis(a: i64, rank: usize) -> Result<usize> {
+    if rank == 0 {
+        bail!("axis {a} is outside a tensor of rank 0");
+    }
     let r = rank as i64;
     let v = if a < 0 { a + r } else { a };
-    if v < 0 || v >= r.max(1) {
+    if v < 0 || v >= r {
         bail!("axis {a} is outside a tensor of rank {rank}");
     }
     Ok(v as usize)
@@ -338,23 +379,23 @@ struct Window {
 fn window(node: &Node, kernel: [usize; 2], spatial: usize, input: [usize; 2], transposed: bool) -> Window {
     let pick = |v: Option<Vec<i64>>, default: usize| -> [usize; 2] {
         match v {
-            Some(v) if spatial == 1 && !v.is_empty() => [1, v[0].max(0) as usize],
-            Some(v) if v.len() >= 2 => [v[0].max(0) as usize, v[1].max(0) as usize],
-            _ => [default, default],
+            Some(v) if spatial == 1 && !v.is_empty() => [1, v[0].max(1) as usize],
+            Some(v) if v.len() >= 2 => [v[0].max(1) as usize, v[1].max(1) as usize],
+            _ => [default.max(1), default.max(1)],
         }
     };
     let s = pick(node.ints("strides"), 1);
     let d = pick(node.ints("dilations"), 1);
     let mut p = match node.ints("pads") {
-        Some(v) if spatial == 1 && v.len() >= 2 => [0, v[0] as usize, 0, v[1] as usize],
-        Some(v) if v.len() >= 4 => [v[0] as usize, v[1] as usize, v[2] as usize, v[3] as usize],
+        Some(v) if spatial == 1 && v.len() >= 2 => [0, v[0].max(0) as usize, 0, v[1].max(0) as usize],
+        Some(v) if v.len() >= 4 => [v[0].max(0) as usize, v[1].max(0) as usize, v[2].max(0) as usize, v[3].max(0) as usize],
         _ => [0; 4],
     };
     let auto = node.str("auto_pad").unwrap_or("NOTSET");
     if (auto == "SAME_UPPER" || auto == "SAME_LOWER") && !transposed {
         for a in 0..2 {
             let out = input[a].div_ceil(s[a]);
-            let total = ((out.saturating_sub(1)) * s[a] + d[a] * (kernel[a] - 1) + 1).saturating_sub(input[a]);
+            let total = ((out.saturating_sub(1)) * s[a] + d[a] * kernel[a].saturating_sub(1) + 1).saturating_sub(input[a]);
             let small = total / 2;
             let (begin, end) = if auto == "SAME_UPPER" { (small, total - small) } else { (total - small, small) };
             p[a] = begin;
@@ -394,23 +435,44 @@ pub fn conv(node: &Node, x: &Tensor, wt: &Tensor, bias: Option<&Tensor>) -> Resu
     let m = wt.shape[0];
     let groups = node.int("group", 1).max(1) as usize;
     let kernel = if spatial == 1 { [1, wt.shape[2]] } else { [wt.shape[2], wt.shape[3]] };
+    if kernel[0] == 0 || kernel[1] == 0 || h == 0 || w == 0 || c == 0 {
+        bail!("{} (Conv): invalid zero spatial, channel, or kernel dimension", node.name);
+    }
     let win = window(node, kernel, spatial, [h, w], false);
+    if !c.is_multiple_of(groups) || !m.is_multiple_of(groups) {
+        bail!("{} (Conv): channels ({c}, {m}) are not divisible by {groups} groups", node.name);
+    }
     let cg = c / groups;
-    if wt.shape[1] != cg || !m.is_multiple_of(groups) {
+    if wt.shape[1] != cg || cg == 0 {
         bail!("{} (Conv): weights {:?} do not fit an input with {c} channels in {groups} groups", node.name, wt.shape);
     }
     let mg = m / groups;
     let span = |a: usize, size: usize| (size + win.p[a] + win.p[a + 2]).checked_sub(win.d[a] * (win.k[a] - 1) + 1).map(|v| v / win.s[a] + 1);
     let (Some(oh), Some(ow)) = (span(0, h), span(1, w)) else { bail!("{} (Conv): the kernel is larger than the padded input", node.name) };
-    if groups > 1 && cg <= 16 {
-        return Ok(Tensor::new(out_shape(n, m, oh, ow, spatial), grouped_direct(x, wt, bias, &win, (n, c, h, w), (m, groups, oh, ow))));
+    let out_len = checked_numel(&[n, m, oh, ow], &node.op)?;
+    if let Some(b) = bias {
+        if b.data.len() < m {
+            bail!("{} (Conv): bias length {} is smaller than {m} output channels", node.name, b.data.len());
+        }
+    }
+    if n == 0 || m == 0 {
+        return Ok(Tensor::new(out_shape(n, m, oh, ow, spatial), Vec::new()));
     }
     let (kh, kw) = (win.k[0], win.k[1]);
-    let kk = cg * kh * kw;
-    let pp = oh * ow;
-    let mut out = vec![0f32; n * m * pp];
+    let kk = cg.checked_mul(kh).and_then(|v| v.checked_mul(kw)).ok_or_else(|| Error::new(format!("{} (Conv): kernel size overflow", node.name)))?;
+    let x_req = n.checked_mul(c).and_then(|v| v.checked_mul(h)).and_then(|v| v.checked_mul(w)).ok_or_else(|| Error::new(format!("{} (Conv): input size overflow", node.name)))?;
+    let wt_req = m.checked_mul(kk).ok_or_else(|| Error::new(format!("{} (Conv): weight size overflow", node.name)))?;
+    if x.data.len() < x_req || wt.data.len() < wt_req {
+        bail!("{} (Conv): input or weight buffer shorter than shape", node.name);
+    }
+    if groups > 1 && cg <= 16 {
+        return Ok(Tensor::new(out_shape(n, m, oh, ow, spatial), grouped_direct(x, wt, bias, &win, (n, c, h, w), (m, groups, oh, ow), out_len)));
+    }
+    let pp = oh.checked_mul(ow).ok_or_else(|| Error::new(format!("{} (Conv): output plane overflow", node.name)))?;
+    let mut out = vec![0f32; out_len];
     let pointwise = kh == 1 && kw == 1 && win.s == [1, 1] && win.p == [0; 4];
-    let mut col = if pointwise { Vec::new() } else { vec![0f32; kk * pp] };
+    let col_len = if pointwise { 0 } else { checked_numel(&[kk, pp], &node.op)? };
+    let mut col = vec![0f32; col_len];
     for b in 0..n {
         for g in 0..groups {
             let xg = &x.data[(b * c + g * cg) * h * w..(b * c + (g + 1) * cg) * h * w];
@@ -464,12 +526,15 @@ pub fn conv(node: &Node, x: &Tensor, wt: &Tensor, bias: Option<&Tensor>) -> Resu
 /// Depthwise and narrow grouped convolution computed straight from the input: one task per
 /// output plane, each kernel tap added as a (strided) row update over the valid output span,
 /// which the compiler vectorises for stride 1. No column matrix.
-fn grouped_direct(x: &Tensor, wt: &Tensor, bias: Option<&Tensor>, win: &Window, (n, c, h, w): (usize, usize, usize, usize), (m, groups, oh, ow): (usize, usize, usize, usize)) -> Vec<f32> {
+fn grouped_direct(x: &Tensor, wt: &Tensor, bias: Option<&Tensor>, win: &Window, (n, c, h, w): (usize, usize, usize, usize), (m, groups, oh, ow): (usize, usize, usize, usize), out_len: usize) -> Vec<f32> {
     let (cg, mg) = (c / groups, m / groups);
     let (kh, kw) = (win.k[0], win.k[1]);
     let (sy, sx, dy, dx, py, px) = (win.s[0], win.s[1], win.d[0], win.d[1], win.p[0] as isize, win.p[1] as isize);
     let pp = oh * ow;
-    let mut out = vec![0f32; n * m * pp];
+    let mut out = vec![0f32; out_len];
+    if out_len == 0 || mg == 0 || cg == 0 {
+        return out;
+    }
     // The valid output columns for tap kj: ix = ox*sx + kj*dx - px within 0..w.
     let cols: Vec<(usize, usize)> = (0..kw)
         .map(|kj| {
@@ -530,19 +595,32 @@ pub fn conv_transpose(node: &Node, x: &Tensor, wt: &Tensor, bias: Option<&Tensor
     }
     let groups = node.int("group", 1).max(1) as usize;
     let mg = wt.shape[1];
-    let m = mg * groups;
-    let cg = c / groups;
+    let m = mg.checked_mul(groups).ok_or_else(|| Error::new(format!("{} (ConvTranspose): output channel overflow", node.name)))?;
     let kernel = if spatial == 1 { [1, wt.shape[2]] } else { [wt.shape[2], wt.shape[3]] };
+    if c == 0 || h == 0 || w == 0 || kernel[0] == 0 || kernel[1] == 0 {
+        bail!("{} (ConvTranspose): invalid zero spatial, channel, or kernel dimension", node.name);
+    }
+    if !c.is_multiple_of(groups) || wt.shape[0] != c {
+        bail!("{} (ConvTranspose): weights {:?} do not fit an input with {c} channels in {groups} groups", node.name, wt.shape);
+    }
+    let cg = c / groups;
     let mut win = window(node, kernel, spatial, [h, w], true);
     let extra = match node.ints("output_padding") {
-        Some(v) if spatial == 1 && !v.is_empty() => [0, v[0] as usize],
-        Some(v) if v.len() >= 2 => [v[0] as usize, v[1] as usize],
+        Some(v) if spatial == 1 && !v.is_empty() => [0, v[0].max(0) as usize],
+        Some(v) if v.len() >= 2 => [v[0].max(0) as usize, v[1].max(0) as usize],
         _ => [0, 0],
     };
     let full = |a: usize, size: usize| win.s[a] * (size - 1) + extra[a] + (win.k[a] - 1) * win.d[a] + 1;
     let (mut oh, mut ow) = (full(0, h).saturating_sub(win.p[0] + win.p[2]), full(1, w).saturating_sub(win.p[1] + win.p[3]));
     if let Some(shape) = node.ints("output_shape") {
-        let want = if spatial == 1 { [1, shape[shape.len() - 1] as usize] } else { [shape[shape.len() - 2] as usize, shape[shape.len() - 1] as usize] };
+        if shape.len() < spatial {
+            bail!("{} (ConvTranspose): output_shape {shape:?} is too short for {spatial}-D", node.name);
+        }
+        let want = if spatial == 1 {
+            [1, shape[shape.len() - 1].max(0) as usize]
+        } else {
+            [shape[shape.len() - 2].max(0) as usize, shape[shape.len() - 1].max(0) as usize]
+        };
         for a in 0..2 {
             let total = full(a, if a == 0 { h } else { w }).saturating_sub(want[a]);
             let upper = node.str("auto_pad") != Some("SAME_LOWER");
@@ -563,11 +641,26 @@ pub fn conv_transpose(node: &Node, x: &Tensor, wt: &Tensor, bias: Option<&Tensor
         oh = h * win.s[0];
         ow = w * win.s[1];
     }
+    let out_len = checked_numel(&[n, m, oh, ow], &node.op)?;
+    if let Some(b) = bias {
+        if b.data.len() < m {
+            bail!("{} (ConvTranspose): bias length {} is smaller than {m} output channels", node.name, b.data.len());
+        }
+    }
+    if out_len == 0 {
+        return Ok(Tensor::new(out_shape(n, m, oh, ow, spatial), Vec::new()));
+    }
     let (kh, kw) = (win.k[0], win.k[1]);
-    let kk = mg * kh * kw;
-    let hw = h * w;
-    let mut out = vec![0f32; n * m * oh * ow];
-    let mut col = vec![0f32; kk * hw];
+    let kk = mg.checked_mul(kh).and_then(|v| v.checked_mul(kw)).ok_or_else(|| Error::new(format!("{} (ConvTranspose): kernel size overflow", node.name)))?;
+    let hw = h.checked_mul(w).ok_or_else(|| Error::new(format!("{} (ConvTranspose): input plane overflow", node.name)))?;
+    let x_req = n.checked_mul(c).and_then(|v| v.checked_mul(hw)).ok_or_else(|| Error::new(format!("{} (ConvTranspose): input size overflow", node.name)))?;
+    let wt_req = c.checked_mul(kk).ok_or_else(|| Error::new(format!("{} (ConvTranspose): weight size overflow", node.name)))?;
+    if x.data.len() < x_req || wt.data.len() < wt_req {
+        bail!("{} (ConvTranspose): input or weight buffer shorter than shape", node.name);
+    }
+    let col_len = checked_numel(&[kk, hw], &node.op)?;
+    let mut out = vec![0f32; out_len];
+    let mut col = vec![0f32; col_len];
     for b in 0..n {
         for g in 0..groups {
             let xg = &x.data[(b * c + g * cg) * hw..(b * c + (g + 1) * cg) * hw];
@@ -621,7 +714,17 @@ pub fn pool(node: &Node, x: &Tensor, max: bool) -> Result<Tensor> {
 pub fn pool_with_indices(node: &Node, x: &Tensor, max: bool) -> Result<(Tensor, Tensor)> {
     let (n, c, h, w, spatial) = nchw(x, node)?;
     let ks = node.ints("kernel_shape").ok_or_else(|| Error::new(format!("{} ({}) has no kernel_shape", node.name, node.op)))?;
-    let kernel = if spatial == 1 { [1, ks[0] as usize] } else { [ks[0] as usize, ks[1] as usize] };
+    if ks.len() < spatial {
+        bail!("{} ({}): kernel_shape {ks:?} is too short for {spatial}-D", node.name, node.op);
+    }
+    let kernel = if spatial == 1 {
+        [1, ks[0].max(0) as usize]
+    } else {
+        [ks[0].max(0) as usize, ks[1].max(0) as usize]
+    };
+    if kernel[0] == 0 || kernel[1] == 0 || h == 0 || w == 0 {
+        bail!("{} ({}): invalid zero spatial or kernel dimension", node.name, node.op);
+    }
     let win = window(node, kernel, spatial, [h, w], false);
     let ceil = node.int("ceil_mode", 0) == 1;
     let col_major = node.int("storage_order", 0) == 1;
@@ -639,9 +742,18 @@ pub fn pool_with_indices(node: &Node, x: &Tensor, max: bool) -> Result<(Tensor, 
         o
     };
     let (oh, ow) = (span(0, h), span(1, w));
+    let out_len = checked_numel(&[n, c, oh, ow], &node.op)?;
+    let x_req = n.checked_mul(c).and_then(|v| v.checked_mul(h)).and_then(|v| v.checked_mul(w)).ok_or_else(|| Error::new(format!("{} ({}): input size overflow", node.name, node.op)))?;
+    if x.data.len() < x_req {
+        bail!("{} ({}): input buffer shorter than shape", node.name, node.op);
+    }
     let include_pad = node.int("count_include_pad", 0) == 1;
-    let mut out = vec![0f32; n * c * oh * ow];
-    let mut indices = vec![0f32; n * c * oh * ow];
+    if out_len == 0 {
+        let s = out_shape(n, c, oh, ow, spatial);
+        return Ok((Tensor::new(s.clone(), Vec::new()), Tensor::new(s, Vec::new())));
+    }
+    let mut out = vec![0f32; out_len];
+    let mut indices = vec![0f32; out_len];
     let dst = Shared(out.as_mut_ptr());
     let dst_idx = Shared(indices.as_mut_ptr());
     crate::pool::run(n * c, |plane| {
@@ -1102,7 +1214,13 @@ pub fn resize(node: &Node, x: &Tensor, scales: Option<Vec<f32>>, sizes: Option<V
         }
         _ => bail!("{} ({}) has neither scales nor sizes", node.name, node.op),
     };
-    checked_numel(&out, &node.op)?;
+    let total = checked_numel(&out, &node.op)?;
+    if rank == 0 || rank > 8 || total == 0 || x.shape.contains(&0) {
+        bail!("{} ({}): cannot resize a tensor of rank {rank} ({:?} -> {:?})", node.name, node.op, x.shape, out);
+    }
+    if scale.iter().any(|&s| !s.is_finite() || s <= 0.0) {
+        bail!("{} ({}): invalid resize scale {:?}", node.name, node.op, scale);
+    }
     let mode = node.str("mode").unwrap_or("nearest");
     let linear = mode.contains("linear");
     let cubic = mode == "cubic";
@@ -1242,10 +1360,6 @@ pub fn resize(node: &Node, x: &Tensor, scales: Option<Vec<f32>>, sizes: Option<V
         })
         .collect();
     let own = strides(&x.shape);
-    let total = numel(&out);
-    if rank == 0 || rank > 8 || total == 0 {
-        bail!("{} ({}): cannot resize a tensor of rank {rank}", node.name, node.op);
-    }
     let moving: Vec<usize> = (0..rank).filter(|&d| taps[d].iter().any(|t| t.len() > 1)).collect();
     let nm = moving.len();
     let last = out[rank - 1];

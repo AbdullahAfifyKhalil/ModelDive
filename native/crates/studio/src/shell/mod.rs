@@ -23,7 +23,7 @@ impl Studio {
             self.palette.toggle(ui);
             return;
         }
-        if self.palette.open {
+        if self.modal_open() {
             return;
         }
         if ui.input.command_key('[') {

@@ -97,10 +97,13 @@ pub struct Conv {
 
 impl Conv {
     pub fn load(s: &dyn Source, name: &str, stride: usize, pad: [usize; 4]) -> Result<Conv> {
+        if stride == 0 {
+            bail!("{name}: convolution stride must be at least 1");
+        }
         let info = s.info(&format!("{name}.weight"))?;
         let shape: Vec<usize> = info.shape.iter().map(|&d| d as usize).collect();
         let (cout, cin, k) = match shape.as_slice() {
-            [o, i, k, k2] if k == k2 => (*o, *i, *k),
+            [o, i, k, k2] if k == k2 && *k > 0 => (*o, *i, *k),
             [o, i] => (*o, *i, 1),
             _ => bail!("{name}: a {shape:?} weight is not a square convolution"),
         };
@@ -124,6 +127,9 @@ impl Conv {
             bail!("A convolution expecting {} channels got {}", self.cin, x.c);
         }
         let (k, s) = (self.k, self.stride);
+        if s == 0 || k == 0 {
+            bail!("Invalid convolution kernel ({k}) or stride ({s})");
+        }
         let [pt, pl, pb, pr] = self.pad;
         if x.h + pt + pb < k || x.w + pl + pr < k {
             bail!("The picture is smaller than the convolution");
@@ -204,8 +210,18 @@ impl GroupNorm {
     /// Normalise (and optionally apply SiLU) into a new map.
     pub fn forward(&self, x: &Map, silu_after: bool) -> Map {
         let c = x.c;
+        assert!(
+            self.groups > 0 && c > 0 && c.is_multiple_of(self.groups) && c == self.weight.len() && c == self.bias.len(),
+            "GroupNorm: {c} channels do not match {} groups / weight({}) / bias({})",
+            self.groups,
+            self.weight.len(),
+            self.bias.len()
+        );
         let cg = c / self.groups;
         let n = x.pixels();
+        if n == 0 {
+            return x.clone();
+        }
         let mut out = x.clone();
         // Statistics per group in f64: these sums run over many thousands of values.
         let stats: Vec<(f32, f32)> = {

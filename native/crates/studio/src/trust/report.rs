@@ -103,7 +103,12 @@ code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;wo
         h.push_str(&format!("<table><tr><th>{}</th><th>{}</th><th>{}</th></tr>", esc(&tr("Severity")), esc(&tr("File")), esc(&tr("Finding"))));
         for f in findings {
             let sev = s(f, "severity");
-            h.push_str(&format!("<tr><td><span class=\"pill {sev}\">{}</span></td><td class=\"mono\">{}</td><td>{}</td></tr>", esc(&severity_word(sev)), esc(s(f, "file")), esc(s(f, "what"))));
+            let scls = match sev {
+                "danger" => "danger",
+                "review" => "review",
+                _ => "info",
+            };
+            h.push_str(&format!("<tr><td><span class=\"pill {scls}\">{}</span></td><td class=\"mono\">{}</td><td>{}</td></tr>", esc(&severity_word(sev)), esc(s(f, "file")), esc(s(f, "what"))));
         }
         h.push_str("</table>");
     }
@@ -112,7 +117,12 @@ code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;wo
         h.push_str(&format!("<h3>{}</h3><table><tr><th>{}</th><th>{}</th><th>{}</th><th>{}</th></tr>", esc(&tr("Imports in pickles")), esc(&tr("Severity")), esc(&tr("Import")), esc(&tr("Times")), esc(&tr("File"))));
         for i in imports.iter().take(400) {
             let sev = s(i, "severity");
-            h.push_str(&format!("<tr><td><span class=\"pill {sev}\">{}</span></td><td class=\"mono\">{}.{}</td><td>{}</td><td class=\"mono\">{}</td></tr>", esc(&severity_word(sev)), esc(s(i, "module")), esc(s(i, "name")), i.get("count").and_then(Json::as_i64).unwrap_or(0), esc(s(i, "file"))));
+            let scls = match sev {
+                "danger" => "danger",
+                "review" => "review",
+                _ => "info",
+            };
+            h.push_str(&format!("<tr><td><span class=\"pill {scls}\">{}</span></td><td class=\"mono\">{}.{}</td><td>{}</td><td class=\"mono\">{}</td></tr>", esc(&severity_word(sev)), esc(s(i, "module")), esc(s(i, "name")), i.get("count").and_then(Json::as_i64).unwrap_or(0), esc(s(i, "file"))));
         }
         h.push_str("</table>");
     }

@@ -29,18 +29,24 @@ pub fn train_cmd(rest: &[String]) -> Result<Json> {
         None => Json::object(),
     };
     let positional: Vec<&String> = free.iter().filter(|a| !a.trim_start().starts_with('{')).copied().collect();
-    let source = match opt("resume") {
-        Some(p) => Source::Resume(PathBuf::from(p)),
+    let (source, dataset) = match opt("resume") {
+        Some(p) => {
+            let ds = positional.last().map(|s| PathBuf::from(s.as_str())).ok_or_else(|| modeldive_core::Error::new("Name a dataset file"))?;
+            (Source::Resume(PathBuf::from(p)), ds)
+        }
         None => {
+            if positional.len() < 2 {
+                bail!("usage: modeldive train mlp|cnn|lstm|gru|decoder|MODEL_FOLDER DATASET ['{{recipe}}'] [out=DIR] [log=FILE] [dump] [estimate]");
+            }
             let s = positional[0].as_str();
-            if train_job::PRESETS.contains(&s) {
+            let src = if train_job::PRESETS.contains(&s) {
                 Source::Preset(s.to_string())
             } else {
                 Source::Weights(PathBuf::from(s))
-            }
+            };
+            (src, PathBuf::from(positional[1].as_str()))
         }
     };
-    let dataset = positional.last().map(|s| PathBuf::from(s.as_str())).ok_or_else(|| modeldive_core::Error::new("Name a dataset file"))?;
     let mut data = DataOpts::from_json(&dataset, &recipe);
     if let Some(v) = opt("rows").and_then(|v| v.parse().ok()) {
         data.rows = v;
@@ -147,7 +153,13 @@ pub fn finetune_cmd(rest: &[String]) -> Result<Json> {
         };
         if free[1] == "logits" {
             let ids: Vec<u32> = opt("ids").unwrap_or_default().split(',').filter_map(|v| v.trim().parse().ok()).collect();
-            let fallback = ad.clone().unwrap_or_else(|| Adapter::new(&base.model, lora::LoraConfig::default()).unwrap());
+            if ids.is_empty() {
+                bail!("finetune logits needs ids=1,2,3");
+            }
+            let fallback = match &ad {
+                Some(a) => a.clone(),
+                None => Adapter::new(&base.model, lora::LoraConfig::default())?,
+            };
             let logits = finetune::logits(&base.model, &fallback, &ids, ad.is_some())?;
             // The inference path with the adapter hot-swapped, for comparison.
             let hot = {
@@ -157,11 +169,14 @@ pub fn finetune_cmd(rest: &[String]) -> Result<Json> {
                 }
                 let mut cache = base.model.new_cache();
                 let mut trace = modeldive_engine::model::Trace::default();
-                let l = base.model.forward(&ids, &mut cache, &Default::default(), Default::default(), &mut trace)?;
+                let l = base.model.forward(&ids, &mut cache, &Default::default(), Default::default(), &mut trace);
                 lora::uninstall();
-                l
+                l?
             };
             let v = base.model.vocab;
+            if hot.len() < v {
+                bail!("inference returned {} logits, expected at least {v}", hot.len());
+            }
             return Ok(obj! { "vocab" => v, "logits" => Json::Array(logits.iter().map(|&x| Json::from(x as f64)).collect()), "last_inference" => Json::Array(hot[hot.len() - v..].iter().map(|&x| Json::from(x as f64)).collect()) });
         }
         let prompt = free.get(3).map(|s| s.to_string()).unwrap_or_default();

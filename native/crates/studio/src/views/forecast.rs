@@ -297,12 +297,13 @@ impl ForecastView {
         Some(out)
     }
 
-    fn save(&mut self, path: &str) {
-        if let Some(c) = self.csv() {
-            if std::fs::write(path, c).is_ok() {
-                self.saved = Some(path.to_string());
-            }
-        }
+    fn save(&mut self, path: &str) -> Result<String, String> {
+        let Some(c) = self.csv() else {
+            return Err(tr("No forecast to export yet."));
+        };
+        std::fs::write(path, c).map_err(|e| trf("Could not write {}: {}", &[&path, &e]))?;
+        self.saved = Some(path.to_string());
+        Ok(format!("saved {path}"))
     }
 }
 
@@ -349,8 +350,10 @@ impl View for ForecastView {
             Err(e) => self.error = Some(e),
         }
     }
-    fn save_to(&mut self, _ctx: &mut Ctx, path: &str) {
-        self.save(path);
+    fn save_to(&mut self, ctx: &mut Ctx, path: &str) {
+        if let Err(e) = self.save(path) {
+            ctx.notify(modeldive_ui::NoticeKind::Error, e);
+        }
     }
     fn apply(&mut self, _ctx: &mut Ctx, target: &crate::workspace::Target) {
         if let Some(f) = &target.file {
@@ -411,8 +414,10 @@ impl View for ForecastView {
             }
             "export" => {
                 let f = args.get("file").and_then(Json::as_str)?.to_string();
-                self.save(&f);
-                Some(format!("saved {f}"))
+                match self.save(&f) {
+                    Ok(msg) => Some(msg),
+                    Err(e) => Some(format!("error: {e}")),
+                }
             }
             "read" => Some("read".into()),
             _ => None,

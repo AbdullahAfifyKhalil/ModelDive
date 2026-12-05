@@ -393,13 +393,25 @@ mod mac {
                 bail!("macOS could not decode {}", path.display());
             }
             let (width, height) = (CGImageGetWidth(image), CGImageGetHeight(image));
-            if width == 0 || height == 0 || width * height > 400_000_000 {
+            let Some(pixel_count) = width.checked_mul(height) else {
+                CFRelease(image);
+                bail!("{} is {width} × {height} pixels, which cannot be read", path.display());
+            };
+            if width == 0 || height == 0 || pixel_count > 400_000_000 {
                 CFRelease(image);
                 bail!("{} is {width} × {height} pixels, which cannot be read", path.display());
             }
-            let mut pixels = vec![0u8; width * height * 4];
+            let (Some(byte_len), Some(row_bytes)) = (pixel_count.checked_mul(4), width.checked_mul(4)) else {
+                CFRelease(image);
+                bail!("{} is {width} × {height} pixels, which cannot be read", path.display());
+            };
+            let mut pixels = vec![0u8; byte_len];
             let space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
-            let context = CGBitmapContextCreate(pixels.as_mut_ptr() as *mut c_void, width, height, 8, width * 4, space, RGBA);
+            if space.is_null() {
+                CFRelease(image);
+                bail!("Could not create sRGB color space for {}", path.display());
+            }
+            let context = CGBitmapContextCreate(pixels.as_mut_ptr() as *mut c_void, width, height, 8, row_bytes, space, RGBA);
             CFRelease(space);
             if context.is_null() {
                 CFRelease(image);

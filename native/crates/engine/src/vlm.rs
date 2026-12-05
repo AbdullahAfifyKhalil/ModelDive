@@ -396,6 +396,9 @@ impl Vlm {
 
     /// Answer with sampling (temperature, top-k/p, min-p, penalties, seed) as Chat does for text models.
     pub fn generate_with(&self, prompt: &Prompt, max_new: usize, s: &crate::inspect::Sampling, mut on_token: impl FnMut(&str) -> bool) -> Result<Answer> {
+        if prompt.ids.is_empty() {
+            bail!("Cannot generate from an empty prompt");
+        }
         let mut rng = crate::inspect::Rng::new(s.seed);
         let mut pick = |l: &[f32], hist: &[u32]| {
             let mut l = l.to_vec();
@@ -412,6 +415,9 @@ impl Vlm {
         let logits = self.llm.forward(&prompt.ids, &mut cache, &prefill, Default::default(), &mut trace)?;
         let prefill_seconds = t1.elapsed().as_secs_f64();
         let v = self.llm.vocab;
+        if v == 0 || logits.len() < v {
+            bail!("The language model produced no logits");
+        }
         let mut next = pick(&logits[logits.len() - v..], &[]);
         let mut ids = Vec::new();
         let t2 = std::time::Instant::now();
@@ -421,9 +427,12 @@ impl Vlm {
         while ids.len() < max_new && !self.eos.contains(&next) {
             ids.push(next);
             let text = self.tokenizer.decode(&ids, true);
-            if text.len() > shown.len() && text.starts_with(&shown) {
-                let more = on_token(&text[shown.len()..]);
-                shown = text;
+            // Do not commit incomplete trailing multi-byte UTF-8 replacement characters into `shown`,
+            // so subsequent tokens completing an emoji/CJK/Arabic character keep streaming smoothly.
+            let safe = text.trim_end_matches('\u{FFFD}');
+            if safe.len() > shown.len() && safe.starts_with(&shown) {
+                let more = on_token(&safe[shown.len()..]);
+                shown = safe.to_string();
                 if !more {
                     break;
                 }
@@ -463,13 +472,12 @@ impl Vlm {
 }
 
 pub fn argmax(v: &[f32]) -> u32 {
-    let mut best = 0;
-    for (i, x) in v.iter().enumerate() {
-        if *x > v[best] {
-            best = i;
-        }
-    }
-    best as u32
+    v.iter()
+        .enumerate()
+        .filter(|(_, x)| x.is_finite())
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map(|(i, _)| i as u32)
+        .unwrap_or(0)
 }
 
 /// Feature rows (`n × d`) for the positions of `image_token` in `ids`, in order.

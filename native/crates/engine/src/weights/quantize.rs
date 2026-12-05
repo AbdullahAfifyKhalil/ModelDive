@@ -118,16 +118,34 @@ impl Planned {
 }
 
 pub fn glob(pattern: &str, name: &str) -> bool {
-    fn go(p: &[u8], n: &[u8]) -> bool {
-        match (p.first(), n.first()) {
-            (None, None) => true,
-            (Some(b'*'), _) => go(&p[1..], n) || (!n.is_empty() && go(p, &n[1..])),
-            (Some(b'?'), Some(_)) => go(&p[1..], &n[1..]),
-            (Some(a), Some(b)) if a == b => go(&p[1..], &n[1..]),
-            _ => false,
+    let (p, s) = (pattern.as_bytes(), name.as_bytes());
+    let (mut pi, mut si) = (0usize, 0usize);
+    let (mut star_p, mut star_s) = (None, 0usize);
+    let mut matched = true;
+    while si < s.len() {
+        if pi < p.len() && (p[pi] == b'?' || p[pi] == s[si]) {
+            pi += 1;
+            si += 1;
+        } else if pi < p.len() && p[pi] == b'*' {
+            star_p = Some(pi);
+            star_s = si;
+            pi += 1;
+        } else if let Some(sp) = star_p {
+            pi = sp + 1;
+            star_s += 1;
+            si = star_s;
+        } else {
+            matched = false;
+            break;
         }
     }
-    go(pattern.as_bytes(), name.as_bytes()) || (!pattern.contains('*') && name.contains(pattern))
+    if matched {
+        while pi < p.len() && p[pi] == b'*' {
+            pi += 1;
+        }
+        matched = pi == p.len();
+    }
+    matched || (!pattern.contains('*') && name.contains(pattern))
 }
 
 fn layer_of(name: &str) -> Option<usize> {
@@ -446,7 +464,8 @@ pub fn run(input: &Input, out: &Path, opts: &Options, progress: &dyn Fn(f64, &st
             // One imatrix row per expert for stacked expert tensors (llama.cpp's layout).
             let n_mat = (t.dims.get(2).copied().unwrap_or(1)).max(1) as usize;
             let per_expert = rows / n_mat;
-            let qw = opts.imatrix.as_ref().and_then(|m| m.get(&p.name)).filter(|v| (v.len() == cols || v.len() == cols * n_mat) && p.to.uses_imatrix());
+            let stacked_ok = per_expert > 0 && rows == per_expert * n_mat;
+            let qw = opts.imatrix.as_ref().and_then(|m| m.get(&p.name)).filter(|v| (v.len() == cols || (stacked_ok && v.len() == cols * n_mat)) && p.to.uses_imatrix());
             let mut row = 0;
             let mut err = (0f64, 0f64);
             while row < rows {
@@ -467,13 +486,29 @@ pub fn run(input: &Input, out: &Path, opts: &Options, progress: &dyn Fn(f64, &st
                 {
                     let qp = SharedBytes(q.as_mut_ptr());
                     let x = &x;
+                    let q_err: std::sync::Mutex<Option<modeldive_core::Error>> = std::sync::Mutex::new(None);
                     crate::pool::run(n, |r| {
                         let qp = &qp;
                         // Each row writes its own slice.
                         let o = unsafe { std::slice::from_raw_parts_mut(qp.0.add(r * rb), rb) };
-                        let w = qw.map(|v| if v.len() == cols { v.as_slice() } else { let e = (row + r) / per_expert.max(1); &v[e * cols..(e + 1) * cols] });
-                        quantize_row(p.to, &x[r * cols..(r + 1) * cols], w, o);
+                        let w = qw.map(|v| {
+                            if v.len() == cols {
+                                v.as_slice()
+                            } else {
+                                let e = ((row + r) / per_expert.max(1)).min(n_mat - 1);
+                                &v[e * cols..(e + 1) * cols]
+                            }
+                        });
+                        if let Err(e) = quantize_row(p.to, &x[r * cols..(r + 1) * cols], w, o) {
+                            let mut slot = q_err.lock().unwrap_or_else(|p| p.into_inner());
+                            if slot.is_none() {
+                                *slot = Some(e);
+                            }
+                        }
                     });
+                    if let Some(e) = q_err.into_inner().unwrap_or_else(|p| p.into_inner()) {
+                        return Err(e);
+                    }
                 }
                 if row == 0 && cols > 0 {
                     // Error of the first rows, a cheap fidelity hint per tensor.
@@ -500,7 +535,10 @@ pub fn run(input: &Input, out: &Path, opts: &Options, progress: &dyn Fn(f64, &st
     match result {
         Ok(()) => {
             report.out_bytes = w.finish()?;
-            std::fs::rename(&tmp, out)?;
+            if let Err(e) = std::fs::rename(&tmp, out) {
+                std::fs::remove_file(&tmp).ok();
+                return Err(e.into());
+            }
             report.seconds = started.elapsed().as_secs_f64();
             progress(1.0, "done");
             Ok(report)

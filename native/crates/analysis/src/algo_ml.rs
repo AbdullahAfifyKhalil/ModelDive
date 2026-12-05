@@ -35,7 +35,7 @@ fn lloyd(p: &[P], mut c: Vec<P>, t: &mut Tracer) -> (Vec<P>, Vec<usize>, f64) {
         for (j, q) in p.iter().enumerate() {
             let b = (0..k).min_by(|&a, &b| {
                 t.cmp();
-                d2(*q, c[a]).partial_cmp(&d2(*q, c[b])).unwrap()
+                d2(*q, c[a]).partial_cmp(&d2(*q, c[b])).unwrap_or(std::cmp::Ordering::Equal)
             }).unwrap();
             if b != asg[j] || it == 0 {
                 changed |= b != asg[j];
@@ -145,7 +145,7 @@ fn kmedoids(i: &Input, t: &mut Tracer) -> Res {
                 }
             }
         }
-        let asg: Vec<f64> = p.iter().map(|q| (0..k).min_by(|&a, &b| d2(*q, p[med[a]]).partial_cmp(&d2(*q, p[med[b]])).unwrap()).unwrap() as f64).collect();
+        let asg: Vec<f64> = p.iter().map(|q| (0..k).min_by(|&a, &b| d2(*q, p[med[a]]).partial_cmp(&d2(*q, p[med[b]])).unwrap_or(std::cmp::Ordering::Equal)).unwrap() as f64).collect();
         pl(t, || format!("total distance {best:.2}"), p, &asg, &med, &[]);
         if !improved || t.over() {
             break;
@@ -204,7 +204,7 @@ fn agglomerative(i: &Input, t: &mut Tracer) -> Res {
     let n = p.len();
     let k = kk(i);
     let mut e: Vec<(f64, usize, usize)> = (0..n).flat_map(|a| (a + 1..n).map(move |b| (a, b))).map(|(a, b)| (d2(p[a], p[b]), a, b)).collect();
-    e.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+    e.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
     t.op(e.len() as u64);
     let mut d = super::graph::Dsu::new(n);
     let mut groups = n;
@@ -242,7 +242,7 @@ fn knn(i: &Input, t: &mut Tracer) -> Res {
     for j in 0..p.len() {
         let mut ds: Vec<(f64, usize)> = (0..p.len()).filter(|&o| o != j).map(|o| (d2(p[j], p[o]), o)).collect();
         t.op(ds.len() as u64);
-        ds.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        ds.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
         let votes: f64 = ds.iter().take(k).map(|&(_, o)| y[o]).sum();
         let kk = k.min(ds.len()) as f64;
         pred.push(if votes * 2.0 > kk { 1.0 } else { 0.0 });
@@ -281,7 +281,7 @@ fn grow(p: &[P], y: &[f64], idx: &[usize], depth: usize, maxd: usize, nodes: &mu
     let mut best = (gini(&ys) * idx.len() as f64, usize::MAX, 0.0);
     for f in 0..2 {
         let mut o = idx.to_vec();
-        o.sort_by(|&a, &b| p[a][f].partial_cmp(&p[b][f]).unwrap());
+        o.sort_by(|&a, &b| p[a][f].partial_cmp(&p[b][f]).unwrap_or(std::cmp::Ordering::Equal));
         for s in 1..o.len() {
             t.op(1);
             if p[o[s]][f] == p[o[s - 1]][f] {
@@ -538,7 +538,7 @@ fn stump_fit(p: &[P], y: &[f64], w: &[f64], t: &mut Tracer) -> (usize, f64, f64,
     let mut best = (0usize, 0.0, 1.0, f64::INFINITY);
     for f in 0..2 {
         let mut o: Vec<usize> = (0..p.len()).collect();
-        o.sort_by(|&a, &b| p[a][f].partial_cmp(&p[b][f]).unwrap());
+        o.sort_by(|&a, &b| p[a][f].partial_cmp(&p[b][f]).unwrap_or(std::cmp::Ordering::Equal));
         for s in 0..=o.len() {
             let th = if s == 0 { p[o[0]][f] - 1.0 } else if s == o.len() { p[o[s - 1]][f] + 1.0 } else { (p[o[s - 1]][f] + p[o[s]][f]) / 2.0 };
             for pol in [1.0, -1.0] {
@@ -682,7 +682,7 @@ fn gboost(i: &Input, t: &mut Tracer) -> Res {
     let mean = p.iter().map(|q| q[1]).sum::<f64>() / n as f64;
     let mut f = vec![mean; n];
     let mut o: Vec<usize> = (0..n).collect();
-    o.sort_by(|&a, &b| p[a][0].partial_cmp(&p[b][0]).unwrap());
+    o.sort_by(|&a, &b| p[a][0].partial_cmp(&p[b][0]).unwrap_or(std::cmp::Ordering::Equal));
     let mut mse0 = 0.0;
     for round in 0..i.p("rounds", 50.0) as usize {
         let r: Vec<f64> = (0..n).map(|k| p[k][1] - f[k]).collect();
@@ -1358,7 +1358,7 @@ fn nelder_mead(i: &Input, t: &mut Tracer) -> Res {
     let mut it = 0;
     while it < 2000 {
         it += 1;
-        s.sort_by(|a, b| f(*a).partial_cmp(&f(*b)).unwrap());
+        s.sort_by(|a, b| f(*a).partial_cmp(&f(*b)).unwrap_or(std::cmp::Ordering::Equal));
         t.op(3);
         if (f(s[2]) - f(s[0])).abs() < 1e-14 {
             break;
@@ -1384,7 +1384,7 @@ fn nelder_mead(i: &Input, t: &mut Tracer) -> Res {
         let tri = s.to_vec();
         t.lazy(|| format!("simplex, best {:.3e}", f(s[0])), || Frame::Points { pts: tri, path: vec![0, 1, 2], segs: vec![], hi: vec![0], label: vec![] });
     }
-    s.sort_by(|a, b| f(*a).partial_cmp(&f(*b)).unwrap());
+    s.sort_by(|a, b| f(*a).partial_cmp(&f(*b)).unwrap_or(std::cmp::Ordering::Equal));
     opt_out(k, s[0], it)
 }
 
@@ -1513,7 +1513,7 @@ fn pso(i: &Input, t: &mut Tracer) -> Res {
     let mut x: Vec<P> = (0..n).map(|_| [r.f() * 10.0 - 5.0, r.f() * 10.0 - 5.0]).collect();
     let mut v: Vec<P> = vec![[0.0, 0.0]; n];
     let mut pb = x.clone();
-    let mut gb = *x.iter().min_by(|a, b| obj_f(k, **a).0.partial_cmp(&obj_f(k, **b).0).unwrap()).unwrap();
+    let mut gb = *x.iter().min_by(|a, b| obj_f(k, **a).0.partial_cmp(&obj_f(k, **b).0).unwrap_or(std::cmp::Ordering::Equal)).unwrap();
     for it in 0..i.p("iterations", 200.0) as usize {
         for j in 0..n {
             for d in 0..2 {
@@ -1567,7 +1567,7 @@ fn differential_evolution(i: &Input, t: &mut Tracer) -> Res {
         let shown = pop.clone();
         pl(t, || format!("generation {g}"), &shown, &[], &[], &[]);
     }
-    let best = *pop.iter().min_by(|a, b| obj_f(k, **a).0.partial_cmp(&obj_f(k, **b).0).unwrap()).unwrap();
+    let best = *pop.iter().min_by(|a, b| obj_f(k, **a).0.partial_cmp(&obj_f(k, **b).0).unwrap_or(std::cmp::Ordering::Equal)).unwrap();
     opt_out(k, best, gens)
 }
 

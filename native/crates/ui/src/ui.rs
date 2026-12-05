@@ -227,6 +227,10 @@ pub struct Input {
     pub scroll: (f32, f32),
     pub text: String,
     pub keys: Vec<Key>,
+    /// Command/Ctrl shortcut characters `(ascii_lowercase, shift)` captured at key-down time,
+    /// kept separate from `text` so releasing Command/Ctrl within the same frame never leaks a
+    /// shortcut letter as typed text.
+    pub shortcuts: Vec<(char, bool)>,
     pub command: bool,
     pub shift: bool,
     pub option: bool,
@@ -248,7 +252,16 @@ impl Input {
         self.keys.contains(&k)
     }
     pub fn command_key(&self, c: char) -> bool {
-        self.command && self.text.chars().any(|t| t.eq_ignore_ascii_case(&c))
+        self.shortcuts.iter().any(|&(ch, _)| ch.eq_ignore_ascii_case(&c))
+            || (self.command && self.text.chars().any(|t| t.eq_ignore_ascii_case(&c)))
+    }
+    pub fn command_shift_key(&self, c: char) -> bool {
+        self.shortcuts.iter().any(|&(ch, sh)| ch.eq_ignore_ascii_case(&c) && sh)
+            || (self.command && self.shift && self.text.chars().any(|t| t.eq_ignore_ascii_case(&c)))
+    }
+    pub fn command_exact_key(&self, c: char, shift: bool) -> bool {
+        self.shortcuts.iter().any(|&(ch, sh)| ch.eq_ignore_ascii_case(&c) && sh == shift)
+            || (self.command && self.shift == shift && self.text.chars().any(|t| t.eq_ignore_ascii_case(&c)))
     }
 }
 
@@ -327,6 +340,22 @@ pub struct UiState {
     pub popup: Option<Popup>,
     /// A choice made in a drop-down: (widget id, option).
     pub picked: Option<(u64, usize)>,
+    /// Per-widget undo/redo stacks for text fields and text areas.
+    pub edit_history: HashMap<u64, EditHistory>,
+    /// Active double-click word drag `(wid, word_start, word_end)` so micro-jitter on mouse-up
+    /// preserves the word selection and dragging extends by whole words.
+    pub word_drag: Option<(u64, usize, usize)>,
+    /// True while a modal overlay or dropdown popup is blocking underlying UI (suppresses OS
+    /// titlebar drag/fill on macOS).
+    pub modal_active: bool,
+    /// Last canvas pixel dimensions, used to dismiss detached popups on window resize.
+    pub last_canvas_size: (usize, usize),
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct EditHistory {
+    pub undo: Vec<(String, usize)>,
+    pub redo: Vec<(String, usize)>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -712,33 +741,38 @@ impl<'a> Ui<'a> {
 
     /// A button showing the chosen option that opens a list of all of them; returns a new choice.
     pub fn dropdown(&mut self, wid: u64, r: Rect, options: &[String], chosen: usize) -> Option<usize> {
-        crate::audit::record("dropdown", options.get(chosen).map(String::as_str).unwrap_or(""));
-        let focused = self.focus_stop(wid, r, false);
-        let ctx = self.context_label();
-        let mut node = Node::new(wid, Role::PopUpButton, &ctx, r);
-        node.value = options.get(chosen).cloned();
-        self.a11y_node(node);
         let open_now = self.state.popup.as_ref().is_some_and(|p| p.wid == wid);
+        let focused = self.focus_stop(wid, r, false);
         // Keys on the closed, focused drop-down: Up/Down step the choice; Space/Enter open it.
+        let mut keyed = None;
         if focused && !open_now && !options.is_empty() {
             let n = options.len();
             if self.input.key(Key::Down) && chosen + 1 < n {
-                return Some(chosen + 1);
-            }
-            if self.input.key(Key::Up) && chosen > 0 {
-                return Some(chosen - 1);
+                keyed = Some(chosen + 1);
+            } else if self.input.key(Key::Up) && chosen > 0 {
+                keyed = Some(chosen - 1);
             }
         }
-        let press = !open_now && self.activated(wid, focused);
+        let display = keyed.unwrap_or(chosen);
+        crate::audit::record("dropdown", options.get(display).map(String::as_str).unwrap_or(""));
+        let ctx = self.context_label();
+        let mut node = Node::new(wid, Role::PopUpButton, &ctx, r);
+        node.value = options.get(display).cloned();
+        self.a11y_node(node);
+        let press = !open_now && keyed.is_none() && self.activated(wid, focused);
         let t = self.theme.clone();
         let open = open_now;
         let hover = self.hover(r);
         self.canvas.fill_round_rect(r, 6.0, if hover || open { t.surface.mix(t.ink, 0.05) } else { t.surface });
         self.canvas.stroke_round_rect(r, 6.0, 1.0, if open { t.series } else { t.border });
-        let label = options.get(chosen).cloned().unwrap_or_default();
-        self.text.draw_in(self.canvas, &label, r.pad(10.0, 0.0, 24.0, 0.0), 13.0, Font::Regular, t.ink, 0.0);
-        // A small chevron.
-        let (cx, cy) = (r.right() - 13.0, r.y + r.h / 2.0);
+        let label = options.get(display).cloned().unwrap_or_default();
+        let shown = self.based(&label).into_owned();
+        let text_r = if self.state.rtl { r.pad(24.0, 0.0, 10.0, 0.0) } else { r.pad(10.0, 0.0, 24.0, 0.0) };
+        let align = if self.state.rtl { 1.0 } else { 0.0 };
+        self.text.draw_in(self.canvas, &shown, text_r, 13.0, Font::Regular, t.ink, align);
+        // A small chevron on the trailing edge.
+        let cx = if self.state.rtl { r.x + 13.0 } else { r.right() - 13.0 };
+        let cy = r.y + r.h / 2.0;
         self.canvas.line(cx - 4.0, cy - 2.0, cx, cy + 2.0, 1.5, t.ink2);
         self.canvas.line(cx, cy + 2.0, cx + 4.0, cy - 2.0, 1.5, t.ink2);
         if hover {
@@ -751,7 +785,8 @@ impl<'a> Ui<'a> {
                 let (cw, ch) = self.canvas.size();
                 let mut h = (options.len() as f32 * 28.0 + 8.0).min((ch * 0.7).max(64.0));
                 let w = r.w.max(options.iter().map(|o| self.text_width(o, 13.0, Font::Regular) + 40.0).fold(0.0, f32::max)).min((cw - 16.0).max(120.0)).min(480.0);
-                let x = r.x.min((cw - w - 8.0).max(8.0)).max(8.0);
+                let pref_x = if self.state.rtl { r.right() - w } else { r.x };
+                let x = pref_x.min((cw - w - 8.0).max(8.0)).max(8.0);
                 let below = ch - r.bottom() - 12.0;
                 let above = r.y - 12.0;
                 let y = if below >= h || below >= above {
@@ -762,9 +797,13 @@ impl<'a> Ui<'a> {
                     (r.y - 4.0 - h).max(8.0)
                 };
                 // Open with the chosen option in view.
-                let offset = (chosen as f32 * 28.0 + 14.0 - h / 2.0).clamp(0.0, (options.len() as f32 * 28.0 + 8.0 - h).max(0.0));
-                self.state.popup = Some(Popup { wid, rect: Rect::new(x, y, w, h), options: options.to_vec(), chosen, fresh: true, offset });
+                let offset = (display as f32 * 28.0 + 14.0 - h / 2.0).clamp(0.0, (options.len() as f32 * 28.0 + 8.0 - h).max(0.0));
+                self.state.popup = Some(Popup { wid, rect: Rect::new(x, y, w, h), options: options.to_vec(), chosen: display, fresh: true, offset });
+                self.state.animating = true;
             }
+        }
+        if keyed.is_some() {
+            return keyed;
         }
         match self.state.picked {
             Some((w, i)) if w == wid => {
@@ -839,6 +878,10 @@ impl<'a> Ui<'a> {
         crate::audit::record("checkbox", s);
         let wid = self.auto_id("checkbox", s);
         let focused = self.focus_stop(wid, r, false);
+        let toggled = self.clicked(r) || self.activated(wid, focused);
+        if toggled {
+            *on = !*on;
+        }
         let mut node = Node::new(wid, Role::CheckBox, s, r);
         node.value = Some(if *on { "1" } else { "0" }.into());
         self.a11y_node(node);
@@ -860,11 +903,7 @@ impl<'a> Ui<'a> {
         if self.hover(r) {
             self.set_cursor(Cursor::Hand);
         }
-        if self.clicked(r) || self.activated(wid, focused) {
-            *on = !*on;
-            return true;
-        }
-        false
+        toggled
     }
 
     // ---- sliders ------------------------------------------------------------------------
@@ -885,55 +924,7 @@ impl<'a> Ui<'a> {
         crate::audit::record("slider", &format!("{lo}..{hi}"));
         let focused = self.focus_stop(wid, r, false);
         let ctx = self.context_label();
-        let mut node = Node::new(wid, Role::Slider, &ctx, r);
-        node.value = Some(format!("{}", (*value * 1000.0).round() / 1000.0));
-        node.range = Some((lo, hi));
-        self.a11y_node(node);
-        // Keys: arrows step 1/20 of the range (Shift: 1/100), Page Up/Down 1/5, Home/End the ends.
-        let mut keyed = None;
-        if focused || self.state.a11y_actions.iter().any(|&(w, _)| w == wid) {
-            let step = (hi - lo) / if self.input.shift { 100.0 } else { 20.0 };
-            let (more, less) = if rtl { (Key::Left, Key::Right) } else { (Key::Right, Key::Left) };
-            let mut v = *value;
-            if focused {
-                for k in &self.input.keys {
-                    match *k {
-                        Key::Up => v += step,
-                        Key::Down => v -= step,
-                        Key::PageUp => v += (hi - lo) / 5.0,
-                        Key::PageDown => v -= (hi - lo) / 5.0,
-                        Key::Home => v = lo,
-                        Key::End => v = hi,
-                        k if k == more => v += step,
-                        k if k == less => v -= step,
-                        _ => {}
-                    }
-                }
-            }
-            if self.take_action(wid, Action::Increment) {
-                v += (hi - lo) / 20.0;
-            }
-            if self.take_action(wid, Action::Decrement) {
-                v -= (hi - lo) / 20.0;
-            }
-            let (min_v, max_v) = if lo.is_finite() && hi.is_finite() { (lo.min(hi), lo.max(hi)) } else { (0.0, 1.0) };
-            let v = if v.is_finite() { v.clamp(min_v, max_v) } else { min_v };
-            if v != *value {
-                keyed = Some(v);
-            }
-        }
-        let t = self.theme.clone();
         let span = hi - lo;
-        let track = Rect::new(r.x, r.y + r.h / 2.0 - 2.0, r.w, 4.0);
-        let k = if span.is_finite() && span.abs() > 1e-12 && value.is_finite() {
-            ((*value - lo) / span).clamp(0.0, 1.0)
-        } else {
-            0.0
-        };
-        self.canvas.fill_round_rect(track, 2.0, t.grid);
-        let fill = if rtl { Rect::new(track.right() - track.w * k, track.y, track.w * k, 4.0) } else { Rect::new(track.x, track.y, track.w * k, 4.0) };
-        self.canvas.fill_round_rect(fill, 2.0, t.series);
-        let knob = (if rtl { r.right() - r.w * k } else { r.x + r.w * k }, r.y + r.h / 2.0);
         let hover = self.hover(r);
         if hover && self.input.pressed {
             self.state.active = Some(wid);
@@ -952,16 +943,103 @@ impl<'a> Ui<'a> {
                 self.state.active = None;
             }
         }
-        if let Some(v) = keyed {
-            *value = v;
-            changed = true;
+        // Keys: arrows step 1/20 of the range (Shift: 1/100), Page Up/Down 1/5, Home/End the ends.
+        if focused || self.state.a11y_actions.iter().any(|&(w, _)| w == wid) {
+            let step = span / if self.input.shift { 100.0 } else { 20.0 };
+            let (more, less) = if rtl { (Key::Left, Key::Right) } else { (Key::Right, Key::Left) };
+            let mut v = *value;
+            if focused {
+                for k in &self.input.keys {
+                    match *k {
+                        Key::Up => v += step,
+                        Key::Down => v -= step,
+                        Key::PageUp => v += span / 5.0,
+                        Key::PageDown => v -= span / 5.0,
+                        Key::Home => v = lo,
+                        Key::End => v = hi,
+                        k if k == more => v += step,
+                        k if k == less => v -= step,
+                        _ => {}
+                    }
+                }
+            }
+            if self.take_action(wid, Action::Increment) {
+                v += span / 20.0;
+            }
+            if self.take_action(wid, Action::Decrement) {
+                v -= span / 20.0;
+            }
+            let (min_v, max_v) = if lo.is_finite() && hi.is_finite() { (lo.min(hi), lo.max(hi)) } else { (0.0, 1.0) };
+            let v = if v.is_finite() { v.clamp(min_v, max_v) } else { min_v };
+            if v != *value {
+                *value = v;
+                changed = true;
+            }
         }
+        let mut node = Node::new(wid, Role::Slider, &ctx, r);
+        node.value = Some(format!("{}", (*value * 1000.0).round() / 1000.0));
+        node.range = Some((lo, hi));
+        self.a11y_node(node);
+        let t = self.theme.clone();
+        let track = Rect::new(r.x, r.y + r.h / 2.0 - 2.0, r.w, 4.0);
+        let k = if span.is_finite() && span.abs() > 1e-12 && value.is_finite() {
+            ((*value - lo) / span).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        self.canvas.fill_round_rect(track, 2.0, t.grid);
+        let fill = if rtl { Rect::new(track.right() - track.w * k, track.y, track.w * k, 4.0) } else { Rect::new(track.x, track.y, track.w * k, 4.0) };
+        self.canvas.fill_round_rect(fill, 2.0, t.series);
+        let knob = (if rtl { r.right() - r.w * k } else { r.x + r.w * k }, r.y + r.h / 2.0);
         self.canvas.fill_circle(knob.0, knob.1, 7.0, t.surface);
         self.canvas.stroke_circle(knob.0, knob.1, 7.0, 1.0, if hover { t.series } else { t.axis });
         if hover {
             self.set_cursor(Cursor::Hand);
         }
         changed
+    }
+
+    fn apply_undo_redo(&mut self, wid: u64, value: &mut String, caret: &mut usize, anchor: &mut Option<usize>) -> bool {
+        let do_undo = self.input.command_exact_key('z', false);
+        let do_redo = self.input.command_exact_key('z', true) || (!cfg!(target_os = "macos") && self.input.command_exact_key('y', false));
+        if do_undo {
+            if let Some(hist) = self.state.edit_history.get_mut(&wid) {
+                if let Some((prev, prev_caret)) = hist.undo.pop() {
+                    hist.redo.push((value.clone(), *caret));
+                    if hist.redo.len() > 64 {
+                        hist.redo.remove(0);
+                    }
+                    *value = prev;
+                    *caret = prev_caret.min(value.chars().count());
+                    *anchor = None;
+                }
+            }
+            return true;
+        }
+        if do_redo {
+            if let Some(hist) = self.state.edit_history.get_mut(&wid) {
+                if let Some((next, next_caret)) = hist.redo.pop() {
+                    hist.undo.push((value.clone(), *caret));
+                    if hist.undo.len() > 64 {
+                        hist.undo.remove(0);
+                    }
+                    *value = next;
+                    *caret = next_caret.min(value.chars().count());
+                    *anchor = None;
+                }
+            }
+            return true;
+        }
+        false
+    }
+
+    fn record_undo(&mut self, wid: u64, before: String, before_caret: usize) {
+        let hist = self.state.edit_history.entry(wid).or_default();
+        hist.undo.push((before, before_caret));
+        if hist.undo.len() > 64 {
+            hist.undo.remove(0);
+        }
+        hist.redo.clear();
     }
 
     // ---- text fields --------------------------------------------------------------------
@@ -971,13 +1049,8 @@ impl<'a> Ui<'a> {
         crate::audit::record("text field", placeholder);
         use crate::textedit;
         self.focus_stop(wid, r, true);
-        let mut node = Node::new(wid, Role::TextField, placeholder, r);
-        node.value = Some(value.clone());
-        self.a11y_node(node);
         let t = self.theme.clone();
         let focused = self.state.focus == Some(wid);
-        self.canvas.fill_round_rect(r, 6.0, t.surface);
-        self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
         let hover = self.hover(r);
         if hover {
             self.set_cursor(Cursor::Text);
@@ -1008,32 +1081,58 @@ impl<'a> Ui<'a> {
                     let (a, b) = textedit::word_bounds(value, at);
                     self.state.anchor.insert(wid, a);
                     self.state.caret.insert(wid, b);
+                    self.state.word_drag = Some((wid, a, b));
                 } else {
                     self.state.caret.insert(wid, at);
                     self.state.anchor.insert(wid, at);
+                    self.state.word_drag = None;
                 }
                 self.state.active = Some(wid);
             } else if focused {
                 self.state.focus = None;
             }
         } else if self.state.active == Some(wid) {
-            // Dragging selects.
+            // Dragging selects (extending by whole words after a double-click).
             if self.input.down {
                 let (_, xs, _) = place(self, value, sx);
-                self.state.caret.insert(wid, textedit::index_at(&xs, self.input.mouse.0));
+                let at = textedit::index_at(&xs, self.input.mouse.0);
+                if let Some((w, a, b)) = self.state.word_drag {
+                    if w == wid {
+                        let (wa, wb) = textedit::word_bounds(value, at);
+                        if at < a {
+                            self.state.anchor.insert(wid, b);
+                            self.state.caret.insert(wid, wa);
+                        } else {
+                            self.state.anchor.insert(wid, a);
+                            self.state.caret.insert(wid, wb);
+                        }
+                    }
+                } else {
+                    self.state.caret.insert(wid, at);
+                }
             } else {
                 self.state.active = None;
+                if self.state.word_drag.is_some_and(|(w, _, _)| w == wid) {
+                    self.state.word_drag = None;
+                }
             }
         }
         let mut submitted = false;
         if self.state.focus == Some(wid) {
             let mut caret = self.state.caret.get(&wid).copied().unwrap_or(usize::MAX).min(value.chars().count());
             let mut anchor = self.state.anchor.get(&wid).copied();
-            let rtl = textedit::base_rtl(value, self.state.rtl);
-            let (sent, copy) = textedit::edit_mode(value, &mut caret, &mut anchor, self.input, false, true, rtl, true);
-            submitted = sent;
-            if copy.is_some() {
-                self.state.clipboard_out = copy;
+            if !self.apply_undo_redo(wid, value, &mut caret, &mut anchor) {
+                let before = value.clone();
+                let before_caret = caret;
+                let rtl = textedit::base_rtl(value, self.state.rtl);
+                let (sent, copy) = textedit::edit_mode(value, &mut caret, &mut anchor, self.input, false, true, rtl, true);
+                submitted = sent;
+                if *value != before {
+                    self.record_undo(wid, before, before_caret);
+                }
+                if copy.is_some() {
+                    self.state.clipboard_out = copy;
+                }
             }
             self.state.caret.insert(wid, caret);
             match anchor {
@@ -1042,6 +1141,11 @@ impl<'a> Ui<'a> {
             };
         }
         let focused = self.state.focus == Some(wid);
+        let mut node = Node::new(wid, Role::TextField, placeholder, r);
+        node.value = Some(value.clone());
+        self.a11y_node(node);
+        self.canvas.fill_round_rect(r, 6.0, t.surface);
+        self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
         let (shown, xs, total_w) = if value.is_empty() {
             (String::new(), vec![if self.state.rtl { inner.right() - 1.5 } else { inner.x }], 0.0)
         } else {
@@ -1140,11 +1244,12 @@ impl<'a> Ui<'a> {
                 if self.input.double {
                     self.state.anchor.insert(wid, 0);
                     self.state.caret.insert(wid, n);
+                    self.state.active = None;
                 } else {
                     self.state.caret.insert(wid, at);
                     self.state.anchor.insert(wid, at);
+                    self.state.active = Some(wid);
                 }
-                self.state.active = Some(wid);
             } else if focused {
                 self.state.focus = None;
             }
@@ -1228,13 +1333,8 @@ impl<'a> Ui<'a> {
         crate::audit::record("text area", placeholder);
         use crate::textedit;
         self.focus_stop(wid, r, true);
-        let mut node = Node::new(wid, Role::TextArea, placeholder, r);
-        node.value = Some(value.clone());
-        self.a11y_node(node);
         let t = self.theme.clone();
         let focused = self.state.focus == Some(wid);
-        self.canvas.fill_round_rect(r, 6.0, t.surface);
-        self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
         let hover = self.hover(r);
         if hover {
             self.set_cursor(Cursor::Text);
@@ -1242,25 +1342,22 @@ impl<'a> Ui<'a> {
         let inner = r.pad(10.0, 8.0, 10.0, 8.0);
         let (size, lh, scale) = (13.0f32, 19.5f32, self.canvas.scale);
         let mut sy = self.state.text_scroll.get(&wid).copied().unwrap_or((0.0, 0.0)).1;
-        // Map each wrapped visual line to its exact character range `(start, end)` in `value`.
+        // Map each wrapped visual line to its exact contiguous character range `(start, end)` in `value`.
         let layout_lines = |ui: &mut Ui, val: &str| -> Vec<(String, usize, usize)> {
             let mut out = Vec::new();
             let mut base = 0usize;
             for para in val.split('\n') {
-                let pc: Vec<char> = para.chars().collect();
-                let wrapped = if para.is_empty() { vec![String::new()] } else { ui.text.wrap(para, inner.w, size, Font::Regular, scale) };
+                let pc_len = para.chars().count();
+                let wrapped = if para.is_empty() { vec![String::new()] } else { ui.text.wrap_preserving(para, inner.w, size, Font::Regular, scale) };
                 let mut pos = 0usize;
                 for wline in wrapped {
-                    let lc: Vec<char> = wline.chars().collect();
-                    while pos < pc.len() && !lc.is_empty() && pc[pos..].iter().take(lc.len()).ne(lc.iter()) && pc[pos].is_whitespace() {
-                        pos += 1;
-                    }
+                    let lc_len = wline.chars().count();
                     let start = base + pos;
-                    let end = base + (pos + lc.len()).min(pc.len());
-                    pos = (pos + lc.len()).min(pc.len());
+                    let end = base + (pos + lc_len).min(pc_len);
+                    pos = (pos + lc_len).min(pc_len);
                     out.push((wline, start, end));
                 }
-                base += pc.len() + 1;
+                base += pc_len + 1;
             }
             if out.is_empty() {
                 out.push((String::new(), 0, 0));
@@ -1299,9 +1396,11 @@ impl<'a> Ui<'a> {
                     let (a, b) = textedit::word_bounds(value, at);
                     self.state.anchor.insert(wid, a);
                     self.state.caret.insert(wid, b);
+                    self.state.word_drag = Some((wid, a, b));
                 } else {
                     self.state.caret.insert(wid, at);
                     self.state.anchor.insert(wid, at);
+                    self.state.word_drag = None;
                 }
                 self.state.active = Some(wid);
             } else if focused {
@@ -1311,24 +1410,68 @@ impl<'a> Ui<'a> {
             if self.input.down {
                 let lines_now = layout_lines(self, value);
                 let at = click_index(self, &lines_now, sy, self.input.mouse.0, self.input.mouse.1);
-                self.state.caret.insert(wid, at);
+                if let Some((w, a, b)) = self.state.word_drag {
+                    if w == wid {
+                        let (wa, wb) = textedit::word_bounds(value, at);
+                        if at < a {
+                            self.state.anchor.insert(wid, b);
+                            self.state.caret.insert(wid, wa);
+                        } else {
+                            self.state.anchor.insert(wid, a);
+                            self.state.caret.insert(wid, wb);
+                        }
+                    }
+                } else {
+                    self.state.caret.insert(wid, at);
+                }
             } else {
                 self.state.active = None;
+                if self.state.word_drag.is_some_and(|(w, _, _)| w == wid) {
+                    self.state.word_drag = None;
+                }
             }
         }
         let mut submitted = false;
         let mut edited = false;
         if self.state.focus == Some(wid) {
             let before = value.clone();
-            let mut caret = self.state.caret.get(&wid).copied().unwrap_or(value.chars().count());
+            let mut caret = self.state.caret.get(&wid).copied().unwrap_or(value.chars().count()).min(value.chars().count());
             let prev_caret = caret;
             let mut anchor = self.state.anchor.get(&wid).copied();
-            let rtl = textedit::base_rtl(value, self.state.rtl);
-            let (sent, copy) = textedit::edit_mode(value, &mut caret, &mut anchor, self.input, true, enter_submits, rtl, true);
-            submitted = sent;
-            edited = *value != before || caret != prev_caret;
-            if copy.is_some() {
-                self.state.clipboard_out = copy;
+            if self.apply_undo_redo(wid, value, &mut caret, &mut anchor) {
+                edited = *value != before || caret != prev_caret;
+            } else {
+                // Visual-line Up/Down moves across wrapped lines rather than raw `\n` paragraphs.
+                let has_visual_ud = !self.input.command && self.input.keys.iter().any(|k| matches!(k, Key::Up | Key::Down));
+                if has_visual_ud {
+                    let cur_lines = layout_lines(self, value);
+                    for k in &self.input.keys {
+                        if matches!(k, Key::Up | Key::Down) {
+                            if self.input.shift {
+                                anchor.get_or_insert(caret);
+                            } else {
+                                anchor = None;
+                            }
+                            caret = textedit::move_visual_line(&cur_lines, caret, *k == Key::Up);
+                        }
+                    }
+                }
+                let rtl = textedit::base_rtl(value, self.state.rtl);
+                let (sent, copy) = if has_visual_ud {
+                    let mut filtered = self.input.clone();
+                    filtered.keys.retain(|k| !matches!(k, Key::Up | Key::Down));
+                    textedit::edit_mode(value, &mut caret, &mut anchor, &filtered, true, enter_submits, rtl, true)
+                } else {
+                    textedit::edit_mode(value, &mut caret, &mut anchor, self.input, true, enter_submits, rtl, true)
+                };
+                submitted = sent;
+                edited = *value != before || caret != prev_caret;
+                if *value != before {
+                    self.record_undo(wid, before, prev_caret);
+                }
+                if copy.is_some() {
+                    self.state.clipboard_out = copy;
+                }
             }
             self.state.caret.insert(wid, caret);
             match anchor {
@@ -1338,18 +1481,16 @@ impl<'a> Ui<'a> {
             self.state.animating = true;
         }
         let focused = self.state.focus == Some(wid);
+        let mut node = Node::new(wid, Role::TextArea, placeholder, r);
+        node.value = Some(value.clone());
+        self.a11y_node(node);
+        self.canvas.fill_round_rect(r, 6.0, t.surface);
+        self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
         let lines = layout_lines(self, value);
         let total_h = lines.len() as f32 * lh;
         let max_sy = (total_h - inner.h).max(0.0);
         let caret = self.state.caret.get(&wid).copied().unwrap_or(value.chars().count()).min(value.chars().count());
-        // Find which wrapped line holds `caret`.
-        let mut caret_line = lines.len().saturating_sub(1);
-        for (li, (_, start, end)) in lines.iter().enumerate() {
-            if caret >= *start && caret <= *end {
-                caret_line = li;
-                break;
-            }
-        }
+        let caret_line = textedit::visual_line_of(&lines, caret);
         if focused && edited {
             let cy = caret_line as f32 * lh;
             if cy + lh > sy + inner.h {
@@ -1416,7 +1557,8 @@ impl<'a> Ui<'a> {
         if total_h > inner.h {
             let bar_h = (inner.h * inner.h / total_h).clamp(16.0, (inner.h - 4.0).max(4.0));
             let by = inner.y + (inner.h - bar_h) * (sy / max_sy.max(1.0));
-            self.canvas.fill_round_rect(Rect::new(r.right() - 5.0, by, 3.0, bar_h), 1.5, t.ink.with_alpha(if hover { 0.25 } else { 0.12 }));
+            let bx = if self.state.rtl { r.x + 2.0 } else { r.right() - 5.0 };
+            self.canvas.fill_round_rect(Rect::new(bx, by, 3.0, bar_h), 1.5, t.ink.with_alpha(if hover { 0.25 } else { 0.12 }));
         }
         submitted
     }
@@ -1432,7 +1574,7 @@ impl<'a> Ui<'a> {
         if want_bottom {
             sy = (last_height - r.h).max(0.0);
         }
-        let prev_sy = sy;
+        let (prev_sx, prev_sy) = (sx, sy);
         self.canvas.push_clip(r);
         let h = content(self, Rect::new(r.x, r.y - sy, r.w, r.h));
         self.canvas.pop_clip();
@@ -1445,7 +1587,7 @@ impl<'a> Ui<'a> {
         let max_sy = (h - r.h).max(0.0);
         sy = if want_bottom { max_sy } else { sy.clamp(0.0, max_sy) };
         sx = sx.max(0.0);
-        if (sy - prev_sy).abs() > 0.5 {
+        if (sy - prev_sy).abs() > 1e-4 || (sx - prev_sx).abs() > 1e-4 || (want_bottom && (h - last_height).abs() > 1e-4) {
             self.state.animating = true;
         }
         self.state.scroll.insert(wid, (sx, sy));
@@ -1497,11 +1639,15 @@ impl<'a> Ui<'a> {
 
     /// The tooltip, drawn last over everything.
     pub fn finish(&mut self) {
-        // Keyboard navigation: Tab / Shift-Tab moves focus to the next / previous text field drawn
-        // this frame (wrapping), with its text selected.
-        // Every Tab stop counts (buttons, check boxes, sliders, drop-downs, tab rows, lists,
-        // fields); from nothing focused, Tab starts at the first (Shift-Tab: the last). A focus
-        // held by something not drawn this frame is left alone.
+        // Close any open drop-down popup if the window resized since last frame.
+        let cur_size = (self.canvas.w, self.canvas.h);
+        if self.state.last_canvas_size != (0, 0) && self.state.last_canvas_size != cur_size {
+            self.state.popup = None;
+        }
+        self.state.last_canvas_size = cur_size;
+        // Keyboard navigation: Tab / Shift-Tab moves focus to the next / previous control drawn
+        // this frame (wrapping). When the previously focused widget unmounted, fall back to the
+        // first (or last for Shift-Tab) stop rather than stranding keyboard focus.
         let fields = std::mem::take(&mut self.state.fields);
         let stops = std::mem::take(&mut self.state.focusables);
         self.state.auto_ids.clear();
@@ -1510,9 +1656,14 @@ impl<'a> Ui<'a> {
         if tab && !std::mem::take(&mut self.state.tab_claimed) && self.state.popup.is_none() && !stops.is_empty() {
             let back = self.input.shift;
             let n = stops.len();
+            let fallback = if back { stops[n - 1] } else { stops[0] };
             let to = match self.state.focus {
-                None => Some(if back { stops[n - 1] } else { stops[0] }),
-                Some(f) => stops.iter().position(|&w| w == f).filter(|_| n > 1).map(|i| stops[if back { (i + n - 1) % n } else { (i + 1) % n }]),
+                None => Some(fallback),
+                Some(f) => match stops.iter().position(|&w| w == f) {
+                    Some(i) if n > 1 => Some(stops[if back { (i + n - 1) % n } else { (i + 1) % n }]),
+                    Some(_) => None,
+                    None => Some(fallback),
+                },
             };
             if let Some(to) = to {
                 self.state.focus = Some(to);
@@ -1559,12 +1710,14 @@ impl<'a> Ui<'a> {
                     self.state.picked = Some((p.wid, p.chosen));
                     self.state.popup = None;
                     self.state.focus_visible = true;
+                    self.state.animating = true;
                 }
             }
         }
         if let Some(p) = self.state.popup.clone() {
             let t = self.theme.clone();
             let r = p.rect;
+            let rtl = self.state.rtl;
             let menu = p.wid ^ 0x005E_ED0F_1157;
             let mut mn = Node::new(menu, Role::Menu, "", r);
             mn.parent = Some(p.wid);
@@ -1595,10 +1748,13 @@ impl<'a> Ui<'a> {
                     self.state.cursor = Some(Cursor::Hand);
                 }
                 if i == p.chosen {
-                    self.canvas.line(row.x + 8.0, row.y + 14.0, row.x + 11.0, row.y + 17.0, 1.6, t.series);
-                    self.canvas.line(row.x + 11.0, row.y + 17.0, row.x + 17.0, row.y + 10.0, 1.6, t.series);
+                    let cx = if rtl { row.right() - 21.0 } else { row.x + 8.0 };
+                    self.canvas.line(cx, row.y + 14.0, cx + 3.0, row.y + 17.0, 1.6, t.series);
+                    self.canvas.line(cx + 3.0, row.y + 17.0, cx + 9.0, row.y + 10.0, 1.6, t.series);
                 }
-                self.text.draw_in(self.canvas, o, row.pad(24.0, 0.0, 8.0, 0.0), 13.0, Font::Regular, t.ink, 0.0);
+                let shown = self.based(o).into_owned();
+                let item_r = if rtl { row.pad(8.0, 0.0, 24.0, 0.0) } else { row.pad(24.0, 0.0, 8.0, 0.0) };
+                self.text.draw_in(self.canvas, &shown, item_r, 13.0, Font::Regular, t.ink, if rtl { 1.0 } else { 0.0 });
                 let item = menu ^ (i as u64 + 1).wrapping_mul(0xA24B_AED4_963E_E407);
                 let mut it = Node::new(item, Role::ListItem, o, row);
                 it.parent = Some(menu);
@@ -1614,7 +1770,8 @@ impl<'a> Ui<'a> {
             if content > r.h {
                 let bar = r.h * r.h / content;
                 let y = r.y + (r.h - bar) * offset / (content - r.h);
-                self.canvas.fill_round_rect(Rect::new(r.right() - 6.0, y + 2.0, 3.0, bar - 4.0), 1.5, t.ink2.with_alpha(0.35));
+                let bx = if rtl { r.x + 3.0 } else { r.right() - 6.0 };
+                self.canvas.fill_round_rect(Rect::new(bx, y + 2.0, 3.0, (bar - 4.0).max(4.0)), 1.5, t.ink2.with_alpha(0.35));
             }
             self.canvas.pop_clip();
             if p.fresh {
@@ -1627,6 +1784,7 @@ impl<'a> Ui<'a> {
                 self.state.animating = true;
             }
         }
+        self.state.modal_active = self.blocked.is_some() || self.state.popup.is_some();
         // The finished accessibility tree, with focus as it stands after this frame's keys.
         let mut tree = std::mem::take(&mut self.state.a11y);
         for n in &mut tree {

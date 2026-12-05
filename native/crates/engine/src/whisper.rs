@@ -281,13 +281,24 @@ fn load_linear(source: &dyn Source, base: &str) -> Result<Linear> {
     let info = source.info(&weight)?;
     let linear = if info.dtype == "int8" {
         let (rows, cols) = info.matrix_shape();
+        let (rows_u, cols_u) = (rows as usize, cols as usize);
         let mut data = source.read_range(&weight, 0, rows * cols)?;
         let scale = crate::linear::vector(source, &format!("{base}/weight_scale"))?;
-        for (r, row) in data.chunks_mut(cols as usize).enumerate() {
-            let s = if scale.len() == 1 { scale[0] } else { scale[r] };
-            row.iter_mut().for_each(|v| *v /= s);
+        if cols_u > 0 {
+            for (r, row) in data.chunks_mut(cols_u).enumerate() {
+                let s = if scale.len() == 1 {
+                    scale[0]
+                } else {
+                    *scale.get(r).ok_or_else(|| Error::new(format!("{base}/weight_scale has {} entries for {rows_u} rows", scale.len())))?
+                };
+                if s != 0.0 && s.is_finite() {
+                    row.iter_mut().for_each(|v| *v /= s);
+                } else {
+                    row.fill(0.0);
+                }
+            }
         }
-        Linear::from_f32(rows as usize, cols as usize, data)
+        Linear::from_f32(rows_u, cols_u, data)
     } else {
         Linear::load(source, &weight, None)?
     };
@@ -353,9 +364,12 @@ impl Whisper {
             bail!("This CTranslate2 model is not a Whisper model");
         }
         let setting = |key: &str| meta.at(&["settings", key]).and_then(Json::as_f64);
-        let heads = setting("encoder/num_heads").unwrap_or(16.0) as usize;
+        let heads = (setting("encoder/num_heads").unwrap_or(16.0).max(1.0) as usize).max(1);
         let embed = load_linear(s, "decoder/embeddings")?;
         let hidden = embed.cols;
+        if hidden == 0 || !hidden.is_multiple_of(heads) {
+            bail!("Whisper hidden size {hidden} is not divisible by {heads} heads");
+        }
         let conv1 = load_linear(s, "encoder/conv1")?;
         let mel_bins = conv1.cols / 3;
         let mut encoder = Vec::new();
@@ -503,6 +517,9 @@ impl Whisper {
         let embed = Linear::load(s, &format!("{p}decoder.embed_tokens.weight"), None)?;
         let hidden = embed.cols;
         let heads = config.get("encoder_attention_heads").and_then(Json::as_i64).unwrap_or(6).max(1) as usize;
+        if hidden == 0 || !hidden.is_multiple_of(heads) {
+            bail!("Whisper hidden size {hidden} is not divisible by {heads} heads");
+        }
         let conv1 = lin(&format!("{p}encoder.conv1"))?;
         let tokenizer = Tokenizer::open(&folder)?;
         let special = |t: &str| tokenizer.id(t).ok_or_else(|| Error::new(format!("The Whisper tokenizer has no {t}")));
@@ -641,12 +658,18 @@ impl Whisper {
     fn decode(&self, tokens: &[u32], cache: &mut DecoderCache, live: Option<&mut WhisperLive>) -> Result<Vec<f32>> {
         let d = self.hidden;
         let n = tokens.len();
+        if n == 0 {
+            bail!("Whisper decoder requires at least one token");
+        }
         let start = cache.len;
         if start + n > self.max_positions() {
             bail!("The decoder holds at most {} tokens", self.max_positions());
         }
         let mut h = vec![0f32; n * d];
         for (t, &id) in tokens.iter().enumerate() {
+            if (id as usize) >= self.embed.rows {
+                bail!("Whisper token id {id} is outside the vocabulary of {}", self.embed.rows);
+            }
             let row = &mut h[t * d..(t + 1) * d];
             self.embed.row(id as usize, row);
             nn::add(row, &self.decoder_positions[(start + t) * d..(start + t + 1) * d]);
@@ -715,12 +738,15 @@ impl Whisper {
 
     /// The spoken language of an encoded window: every language with its probability, best first.
     pub fn detect_language(&self, encoded: &[f32]) -> Result<Vec<(String, f32)>> {
+        if self.languages.is_empty() {
+            return Ok(Vec::new());
+        }
         let mut cache = self.new_cache(encoded);
         let logits = self.decode(&[self.sot], &mut cache, None)?;
-        let scores: Vec<f32> = self.languages.iter().map(|(id, _)| logits[*id as usize]).collect();
+        let scores: Vec<f32> = self.languages.iter().map(|(id, _)| logits.get(*id as usize).copied().unwrap_or(f32::NEG_INFINITY)).collect();
         let probs = softmax_vec(&scores);
         let mut out: Vec<(String, f32)> = self.languages.iter().zip(probs).map(|((_, code), p)| (code.clone(), p)).collect();
-        out.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        out.sort_by(|a, b| b.1.total_cmp(&a.1));
         Ok(out)
     }
 
@@ -732,7 +758,9 @@ impl Whisper {
         if ts >= logits.len() {
             return;
         }
-        logits[self.no_timestamps as usize] = f32::NEG_INFINITY;
+        if let Some(slot) = logits.get_mut(self.no_timestamps as usize) {
+            *slot = f32::NEG_INFINITY;
+        }
         let n = written.len();
         let last_ts = n >= 1 && written[n - 1] as usize >= ts;
         let penultimate_ts = n < 2 || written[n - 2] as usize >= ts;
@@ -740,7 +768,8 @@ impl Whisper {
             if penultimate_ts {
                 logits[ts..].iter_mut().for_each(|v| *v = f32::NEG_INFINITY);
             } else {
-                logits[..self.eot as usize].iter_mut().for_each(|v| *v = f32::NEG_INFINITY);
+                let eot_end = (self.eot as usize).min(logits.len());
+                logits[..eot_end].iter_mut().for_each(|v| *v = f32::NEG_INFINITY);
             }
         }
         if let Some(&last) = written.iter().rev().find(|&&t| t as usize >= ts) {
@@ -756,11 +785,23 @@ impl Whisper {
             }
         }
         // Log-probabilities: the timestamps' total against the best text token.
-        let top = logits.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-        let lse = top + logits.iter().map(|v| (v - top).exp()).sum::<f32>().ln();
-        let ts_top = logits[ts..].iter().copied().fold(f32::NEG_INFINITY, f32::max);
-        let ts_lse = if ts_top.is_finite() { ts_top + logits[ts..].iter().map(|v| (v - ts_top).exp()).sum::<f32>().ln() - lse } else { f32::NEG_INFINITY };
-        let text_max = logits[..ts].iter().copied().fold(f32::NEG_INFINITY, f32::max) - lse;
+        let top = logits.iter().copied().filter(|v| v.is_finite()).fold(f32::NEG_INFINITY, f32::max);
+        if !top.is_finite() {
+            return;
+        }
+        let sum: f32 = logits.iter().map(|v| if v.is_finite() { (v - top).exp() } else { 0.0 }).sum();
+        if sum <= 0.0 || !sum.is_finite() {
+            return;
+        }
+        let lse = top + sum.ln();
+        let ts_top = logits[ts..].iter().copied().filter(|v| v.is_finite()).fold(f32::NEG_INFINITY, f32::max);
+        let ts_lse = if ts_top.is_finite() {
+            let ts_sum: f32 = logits[ts..].iter().map(|v| if v.is_finite() { (v - ts_top).exp() } else { 0.0 }).sum();
+            if ts_sum > 0.0 && ts_sum.is_finite() { ts_top + ts_sum.ln() - lse } else { f32::NEG_INFINITY }
+        } else {
+            f32::NEG_INFINITY
+        };
+        let text_max = logits[..ts].iter().copied().filter(|v| v.is_finite()).fold(f32::NEG_INFINITY, f32::max) - lse;
         if ts_lse > text_max {
             logits[..ts].iter_mut().for_each(|v| *v = f32::NEG_INFINITY);
         }
@@ -835,29 +876,49 @@ impl Whisper {
             if stop {
                 break;
             }
-            let lang = match (language, &options.language) {
-                (Some(id), _) => id,
-                (None, Some(code)) => {
-                    let id = self.languages.iter().find(|(_, c)| c == code).map(|(id, _)| *id).ok_or_else(|| Error::new(format!("Whisper does not know the language {code:?}")))?;
-                    transcript.language = code.clone();
+            let prompt: Vec<u32> = if self.languages.is_empty() {
+                // English-only models have no language/task tokens.
+                if transcript.language.is_empty() {
+                    transcript.language = "en".into();
                     transcript.language_probability = 1.0;
-                    on_event(&Event::Language { code, probability: 1.0, top: &[] });
-                    id
-                }
-                (None, None) => {
-                    let ranked = self.detect_language(&encoded)?;
-                    let (code, p) = ranked[0].clone();
-                    transcript.language = code.clone();
-                    transcript.language_probability = p;
-                    if matches!(on_event(&Event::Language { code: &code, probability: p, top: &ranked[..ranked.len().min(5)] }), Flow::Stop) {
+                    if matches!(on_event(&Event::Language { code: "en", probability: 1.0, top: &[] }), Flow::Stop) {
                         break;
                     }
-                    self.languages.iter().find(|(_, c)| *c == code).map(|(id, _)| *id).unwrap()
                 }
+                if options.timestamps { vec![self.sot] } else { vec![self.sot, self.no_timestamps] }
+            } else {
+                let lang = match (language, &options.language) {
+                    (Some(id), _) => id,
+                    (None, Some(code)) => {
+                        let id = self.languages.iter().find(|(_, c)| c == code).map(|(id, _)| *id).ok_or_else(|| Error::new(format!("Whisper does not know the language {code:?}")))?;
+                        transcript.language = code.clone();
+                        transcript.language_probability = 1.0;
+                        if matches!(on_event(&Event::Language { code, probability: 1.0, top: &[] }), Flow::Stop) {
+                            break;
+                        }
+                        id
+                    }
+                    (None, None) => {
+                        let ranked = self.detect_language(&encoded)?;
+                        if let Some((code, p)) = ranked.first().cloned() {
+                            transcript.language = code.clone();
+                            transcript.language_probability = p;
+                            if matches!(on_event(&Event::Language { code: &code, probability: p, top: &ranked[..ranked.len().min(5)] }), Flow::Stop) {
+                                break;
+                            }
+                            self.languages.iter().find(|(_, c)| *c == code).map(|(id, _)| *id).unwrap_or(self.languages[0].0)
+                        } else {
+                            let (id, code) = self.languages[0].clone();
+                            transcript.language = code;
+                            transcript.language_probability = 1.0;
+                            id
+                        }
+                    }
+                };
+                language = Some(lang);
+                let task = if options.task == Task::Translate { self.translate } else { self.transcribe };
+                if options.timestamps { vec![self.sot, lang, task] } else { vec![self.sot, lang, task, self.no_timestamps] }
             };
-            language = Some(lang);
-            let task = if options.task == Task::Translate { self.translate } else { self.transcribe };
-            let prompt: Vec<u32> = if options.timestamps { vec![self.sot, lang, task] } else { vec![self.sot, lang, task, self.no_timestamps] };
             let mut cache = self.new_cache(&encoded);
             let mut live = WhisperLive { window: w, ..Default::default() };
             let started = std::time::Instant::now();

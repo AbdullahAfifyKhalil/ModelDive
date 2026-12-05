@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	شاشات تفحص أو تشغّل نموذجاً محمّلاً — انقر على أي منها للمعاينة وفتح نموذج
 Welcome screen: open a model from disk, Hugging Face or Kaggle	شاشة الترحيب: افتح نموذجاً من القرص أو Hugging Face أو Kaggle
 or drop a model on this window	أو أسقط نموذجاً على هذه النافذة
+Could not save custom block: {}	تعذّر حفظ الكتلة المخصّصة: {}
+Could not save {}: {}	تعذّر حفظ {}: {}
+Could not start a background thread: {}	تعذّر بدء خيط في الخلفية: {}
+Could not start session thread: {}	تعذّر بدء خيط الجلسة: {}
+Could not write {}: {}	تعذّرت كتابة {}: {}
+No candidate tokens were produced.	لم يتم إنتاج أي رموز مرشّحة.
+No forecast to export yet.	لا يوجد تنبؤ لتصديره بعد.
+No recurrent state recorded	لم تُسجَّل أي حالة متكرّرة
+The background task stopped unexpectedly	توقفت المهمة الخلفية بشكل غير متوقع
+The probe prompt produced no tokens.	لم يُنتج نص الفحص أي رموز.
+The prompt produced no tokens.	لم يُنتج النص المُدخل أي رموز.
+This layer reported no channel data.	لم تُبلّغ هذه الطبقة عن أي بيانات قنوات.

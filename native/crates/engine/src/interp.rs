@@ -144,6 +144,42 @@ impl TunedLens {
     }
 }
 
+/// Atomically write `bytes` to `path` via a unique `.part` sibling, `sync_all()`, and `rename()`,
+/// removing the temp file automatically if any step fails.
+pub(crate) fn write_atomic(path: &std::path::Path, bytes: &[u8]) -> Result<()> {
+    use std::io::Write;
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static SEQ: AtomicU64 = AtomicU64::new(0);
+    if let Some(dir) = path.parent() {
+        if !dir.as_os_str().is_empty() {
+            std::fs::create_dir_all(dir)?;
+        }
+    }
+    let name = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "file".into());
+    let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+    let tmp = path.with_file_name(format!(".{name}.{}.{seq}.part", std::process::id()));
+    struct Guard {
+        path: std::path::PathBuf,
+        armed: bool,
+    }
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            if self.armed {
+                std::fs::remove_file(&self.path).ok();
+            }
+        }
+    }
+    let mut guard = Guard { path: tmp.clone(), armed: true };
+    {
+        let mut f = std::fs::File::create(&tmp)?;
+        f.write_all(bytes)?;
+        f.sync_all()?;
+    }
+    std::fs::rename(&tmp, path)?;
+    guard.armed = false;
+    Ok(())
+}
+
 /// Write f32 tensors to a safetensors file.
 pub fn write_safetensors(path: &std::path::Path, tensors: &[(String, Vec<usize>, &[f32])], metadata: &[(&str, &str)]) -> Result<()> {
     use modeldive_core::Json;
@@ -167,9 +203,6 @@ pub fn write_safetensors(path: &std::path::Path, tensors: &[(String, Vec<usize>,
     while !text.len().is_multiple_of(8) {
         text.push(b' ');
     }
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
     let mut out = Vec::with_capacity(8 + text.len() + offset);
     out.extend_from_slice(&(text.len() as u64).to_le_bytes());
     out.extend_from_slice(&text);
@@ -178,10 +211,7 @@ pub fn write_safetensors(path: &std::path::Path, tensors: &[(String, Vec<usize>,
             out.extend_from_slice(&v.to_le_bytes());
         }
     }
-    let tmp = path.with_extension("part");
-    std::fs::write(&tmp, out)?;
-    std::fs::rename(&tmp, path)?;
-    Ok(())
+    write_atomic(path, &out)
 }
 
 /// Residual states of every layer for a set of token windows: `states[i]` is tokens × hidden

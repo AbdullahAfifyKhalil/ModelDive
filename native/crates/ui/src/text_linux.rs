@@ -22,6 +22,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ffi::{c_char, c_int, c_long, c_uint, c_ulong, c_ushort, c_void, CStr, CString};
+use std::rc::Rc;
 
 use crate::canvas::Mask;
 use crate::shape;
@@ -165,7 +166,9 @@ struct FT_GlyphSlotRec {
 
 const FT_LOAD_RENDER: i32 = 1 << 2;
 const FT_FACE_FLAG_KERNING: c_long = 1 << 6;
+const FT_PIXEL_MODE_MONO: u8 = 1;
 const FT_PIXEL_MODE_GRAY: u8 = 2;
+const FT_PIXEL_MODE_BGRA: u8 = 7;
 
 // fontconfig.
 type FcPattern = c_void;
@@ -413,7 +416,7 @@ struct Glyph {
 /// One cached HarfBuzz font plus the backing font file bytes kept alive for its `hb_blob_t`.
 struct HbEntry {
     font: *mut HbFont,
-    _bytes: Box<[u8]>,
+    _bytes: Rc<[u8]>,
 }
 
 /// The faces fontconfig suggests for one style, best first; opened on demand.
@@ -445,6 +448,9 @@ struct Engine {
     hb: Option<HarfBuzz>,
     library: FT_Library,
     styles: HashMap<Font, Style>,
+    /// Shared font file bytes across styles/faces so multi-weight/fallback faces don't duplicate
+    /// multi-megabyte font files (e.g. CJK TTCs) in memory.
+    file_bytes: HashMap<String, Rc<[u8]>>,
     /// Rendered glyphs by (font, face index, pixel size in quarters, glyph index).
     glyphs: HashMap<(Font, usize, u32, c_uint), Glyph>,
     /// Which face in a style's list has a character (face index), by (font, char).
@@ -551,7 +557,7 @@ fn open_engine() -> Option<Engine> {
         let n = files.len();
         styles.insert(font, Style { pattern, files, faces: vec![None; n], hb_fonts: (0..n).map(|_| None).collect() });
     }
-    Some(Engine { ft, fc, hb, library, styles, glyphs: HashMap::new(), coverage: HashMap::new() })
+    Some(Engine { ft, fc, hb, library, styles, file_bytes: HashMap::new(), glyphs: HashMap::new(), coverage: HashMap::new() })
 }
 
 impl Engine {
@@ -581,42 +587,61 @@ impl Engine {
     /// Open (or reuse) a HarfBuzz OpenType font handle for `(font, index)`.
     fn hb_font(&mut self, font: Font, index: usize) -> Option<*mut HbFont> {
         let hb = self.hb?;
-        let style = self.styles.get_mut(&font)?;
-        if let Some(Some(entry)) = style.hb_fonts.get(index) {
-            return entry.as_ref().map(|e| e.font);
-        }
-        let (path, face_index) = style.files.get(index)?.clone();
-        if path.is_empty() {
-            style.hb_fonts[index] = Some(None);
-            return None;
-        }
-        let Ok(bytes) = std::fs::read(&path) else {
-            style.hb_fonts[index] = Some(None);
-            return None;
-        };
-        let boxed = bytes.into_boxed_slice();
-        let hb_font = unsafe {
-            let blob = (hb.blob_create)(boxed.as_ptr() as *const c_char, boxed.len().min(u32::MAX as usize) as c_uint, HB_MEMORY_MODE_READONLY, std::ptr::null_mut(), std::ptr::null_mut());
-            if blob.is_null() {
+        let (path, face_index) = {
+            let style = self.styles.get_mut(&font)?;
+            if let Some(Some(entry)) = style.hb_fonts.get(index) {
+                return entry.as_ref().map(|e| e.font);
+            }
+            let (path, face_index) = style.files.get(index)?.clone();
+            if path.is_empty() {
                 style.hb_fonts[index] = Some(None);
+                return None;
+            }
+            (path, face_index)
+        };
+        let bytes = if let Some(cached) = self.file_bytes.get(&path) {
+            Rc::clone(cached)
+        } else {
+            let Ok(raw) = std::fs::read(&path) else {
+                if let Some(style) = self.styles.get_mut(&font) {
+                    style.hb_fonts[index] = Some(None);
+                }
+                return None;
+            };
+            let rc: Rc<[u8]> = raw.into();
+            self.file_bytes.insert(path, Rc::clone(&rc));
+            rc
+        };
+        let hb_font = unsafe {
+            let blob = (hb.blob_create)(bytes.as_ptr() as *const c_char, bytes.len().min(u32::MAX as usize) as c_uint, HB_MEMORY_MODE_READONLY, std::ptr::null_mut(), std::ptr::null_mut());
+            if blob.is_null() {
+                if let Some(style) = self.styles.get_mut(&font) {
+                    style.hb_fonts[index] = Some(None);
+                }
                 return None;
             }
             let face = (hb.face_create)(blob, face_index.max(0) as c_uint);
             (hb.blob_destroy)(blob);
             if face.is_null() {
-                style.hb_fonts[index] = Some(None);
+                if let Some(style) = self.styles.get_mut(&font) {
+                    style.hb_fonts[index] = Some(None);
+                }
                 return None;
             }
             let f = (hb.font_create)(face);
             (hb.face_destroy)(face);
             if f.is_null() {
-                style.hb_fonts[index] = Some(None);
+                if let Some(style) = self.styles.get_mut(&font) {
+                    style.hb_fonts[index] = Some(None);
+                }
                 return None;
             }
             (hb.ot_font_set_funcs)(f);
             f
         };
-        style.hb_fonts[index] = Some(Some(HbEntry { font: hb_font, _bytes: boxed }));
+        if let Some(style) = self.styles.get_mut(&font) {
+            style.hb_fonts[index] = Some(Some(HbEntry { font: hb_font, _bytes: bytes }));
+        }
         Some(hb_font)
     }
 
@@ -673,6 +698,9 @@ impl Engine {
     fn glyph(&mut self, font: Font, face_index: usize, px: f32, glyph: c_uint) -> Option<&Glyph> {
         let key = (font, face_index, (px * 4.0).round() as u32, glyph);
         if !self.glyphs.contains_key(&key) {
+            if self.glyphs.len() >= 4096 {
+                self.glyphs.clear();
+            }
             let face = self.face(font, face_index)?;
             unsafe {
                 (self.ft.set_pixel_sizes)(face, 0, px.round().max(1.0) as c_uint);
@@ -682,20 +710,52 @@ impl Engine {
                 let slot = &*(*face).glyph;
                 let b = &slot.bitmap;
                 let (w, h) = (b.width as usize, b.rows as usize);
-                let mut data = vec![0u8; w * h];
-                if b.pixel_mode == FT_PIXEL_MODE_GRAY && !b.buffer.is_null() {
-                    for y in 0..h {
-                        let row = b.buffer.offset(y as isize * b.pitch as isize);
-                        data[y * w..(y + 1) * w].copy_from_slice(std::slice::from_raw_parts(row, w));
-                    }
-                } else if !b.buffer.is_null() && w > 0 {
-                    // A 1-bit bitmap font: each set bit is full coverage.
-                    for y in 0..h {
-                        let row = b.buffer.offset(y as isize * b.pitch as isize);
-                        for x in 0..w {
-                            let byte = *row.add(x / 8);
-                            data[y * w + x] = if byte & (0x80 >> (x % 8)) != 0 { 255 } else { 0 };
+                if w > 4096 || h > 4096 {
+                    return None;
+                }
+                let len = w.checked_mul(h)?;
+                let mut data = vec![0u8; len];
+                let abs_pitch = b.pitch.unsigned_abs() as usize;
+                if !b.buffer.is_null() && w > 0 && h > 0 && abs_pitch > 0 {
+                    // FreeType bitmaps with negative `pitch` store rows bottom-up, with `buffer`
+                    // pointing to the lowest row in memory (last scanline).
+                    let row_ptr = |y: usize| -> *const u8 {
+                        if b.pitch >= 0 {
+                            b.buffer.add(y * abs_pitch)
+                        } else {
+                            b.buffer.add((h - 1 - y) * abs_pitch)
                         }
+                    };
+                    match b.pixel_mode {
+                        FT_PIXEL_MODE_GRAY if abs_pitch >= w => {
+                            for y in 0..h {
+                                let row = row_ptr(y);
+                                data[y * w..(y + 1) * w].copy_from_slice(std::slice::from_raw_parts(row, w));
+                            }
+                        }
+                        FT_PIXEL_MODE_MONO => {
+                            // A 1-bit bitmap font: each set bit is full coverage.
+                            for y in 0..h {
+                                let row = row_ptr(y);
+                                for x in 0..w {
+                                    let idx = x / 8;
+                                    if idx < abs_pitch {
+                                        let byte = *row.add(idx);
+                                        data[y * w + x] = if byte & (0x80 >> (x % 8)) != 0 { 255 } else { 0 };
+                                    }
+                                }
+                            }
+                        }
+                        FT_PIXEL_MODE_BGRA if abs_pitch >= w.saturating_mul(4) => {
+                            // Color/emoji bitmap: extract alpha coverage safely.
+                            for y in 0..h {
+                                let row = row_ptr(y);
+                                for x in 0..w {
+                                    data[y * w + x] = *row.add(x * 4 + 3);
+                                }
+                            }
+                        }
+                        _ => {}
                     }
                 }
                 self.glyphs.insert(key, Glyph { w, h, data, left: slot.bitmap_left, top: slot.bitmap_top, advance: slot.advance.x as f32 / 64.0 });
@@ -847,6 +907,8 @@ impl Engine {
     }
 
     fn render(&mut self, s: &str, size: f32, font: Font, scale: f32) -> Option<Line> {
+        let scale = if scale.is_finite() && scale > 0.0 { scale.clamp(0.25, 8.0) } else { 1.0 };
+        let size = if size.is_finite() && size > 0.0 { size.clamp(1.0, 512.0) } else { 12.0 };
         let px = size * scale * if font == Font::Mono { 0.95 } else { 1.0 };
         let (shaped, width) = self.shape_harfbuzz(s, font, px).or_else(|| self.shape_freetype(s, font, px))?;
 
@@ -861,10 +923,10 @@ impl Engine {
         // Where each glyph landed, with the byte index of its character, in logical units.
         let glyphs: Vec<(usize, f32, f32)> = shaped.iter().map(|g| (g.src_byte, g.pen_x / scale, (g.pen_x + g.advance) / scale)).collect();
         let pad = 2i64;
-        let w = (width.ceil() as i64 + pad * 2).max(1) as usize;
-        let h = ((ascent + descent) as i64 + 2).max(1) as usize;
+        let w = (width.ceil() as i64 + pad * 2).clamp(1, 16384) as usize;
+        let h = ((ascent + descent) as i64 + 2).clamp(1, 4096) as usize;
         let baseline = ascent as i64 + 1;
-        let mut data = vec![0u8; w * h];
+        let mut data = vec![0u8; w.checked_mul(h)?];
         for sg in &shaped {
             let Some(g) = self.glyph(font, sg.face_index, px, sg.glyph_id) else { continue };
             let x0 = pad + (sg.pen_x + sg.x_off).round() as i64 + g.left as i64;

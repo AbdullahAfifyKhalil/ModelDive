@@ -440,7 +440,9 @@ impl Trainer {
                     None => self.params.grad_norm(),
                 };
                 let before: Vec<Arc<Vec<f32>>> = self.params.list.iter().map(|p| p.value.clone()).collect();
-                self.opt.update(&mut self.params, lr);
+                if gn.is_finite() {
+                    self.opt.update(&mut self.params, lr);
+                }
                 self.update_ratios(&groups, &before, &mut layers);
                 drop(before);
                 self.params.zero_grad();
@@ -562,9 +564,15 @@ impl Trainer {
             Net::Decoder(d) => d.cfg.max_positions,
             _ => 256,
         };
+        if ids.is_empty() || max == 0 {
+            return ids;
+        }
         for _ in 0..n {
             let ctx: Vec<usize> = ids.iter().rev().take(max).rev().map(|&v| v as usize).collect();
             let t = ctx.len();
+            if t == 0 {
+                break;
+            }
             let mut tape = Tape::new();
             let mut taps = Vec::new();
             let logits = match &self.net {
@@ -577,8 +585,12 @@ impl Trainer {
                     }
                 }
             };
-            let v = *tape.shape(logits).last().unwrap();
-            let last = &tape.value(logits)[(t - 1) * v..t * v];
+            let Some(&v) = tape.shape(logits).last() else { break };
+            let vals = tape.value(logits);
+            if v == 0 || vals.len() < t * v {
+                break;
+            }
+            let last = &vals[(t - 1) * v..t * v];
             ids.push(argmax(last) as u32);
         }
         ids
@@ -599,7 +611,7 @@ impl Trainer {
         }
         if let Net::Decoder(d) = &self.net {
             if let Some(dir) = path.parent() {
-                std::fs::write(dir.join("config.json"), d.cfg.to_json().to_pretty())?;
+                crate::interp::write_atomic(&dir.join("config.json"), d.cfg.to_json().to_pretty().as_bytes())?;
             }
         }
         Ok(())
@@ -634,13 +646,12 @@ impl Trainer {
 }
 
 pub fn argmax(v: &[f32]) -> usize {
-    let mut best = 0;
-    for (i, &x) in v.iter().enumerate() {
-        if x > v[best] {
-            best = i;
-        }
-    }
-    best
+    v.iter()
+        .enumerate()
+        .filter(|(_, x)| x.is_finite())
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map(|(i, _)| i)
+        .unwrap_or(0)
 }
 
 fn act_stat(name: &str, v: &[f32]) -> ActStat {

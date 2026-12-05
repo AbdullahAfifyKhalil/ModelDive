@@ -24,6 +24,9 @@ pub struct Adapter {
 
 impl Adapter {
     pub fn scale(&self, r: usize) -> f64 {
+        if r == 0 {
+            return 0.0;
+        }
         if self.rslora {
             self.alpha / (r as f64).sqrt()
         } else {
@@ -55,7 +58,11 @@ pub fn load(path: &Path) -> Result<Adapter> {
     if config.get("fan_in_fan_out").and_then(Json::as_bool) == Some(true) {
         bail!("fan_in_fan_out adapters (GPT-2 Conv1D layers) are not supported");
     }
-    let r = config.get("r").and_then(Json::as_i64).unwrap_or(8) as usize;
+    let r_raw = config.get("r").and_then(Json::as_i64).unwrap_or(8);
+    if r_raw <= 0 {
+        bail!("Invalid LoRA rank r={r_raw} in adapter_config.json");
+    }
+    let r = r_raw as usize;
     let alpha = config.get("lora_alpha").and_then(Json::as_f64).unwrap_or(r as f64);
     let rslora = config.get("use_rslora").and_then(Json::as_bool).unwrap_or(false);
     let s = modeldive_core::open(&weights)?;
@@ -73,7 +80,7 @@ pub fn load(path: &Path) -> Result<Adapter> {
     let mut pairs = HashMap::new();
     for (k, (av, ash)) in a {
         let Some((bv, bsh)) = b.remove(&k) else { bail!("{k} has lora_A but no lora_B") };
-        if ash.len() != 2 || bsh.len() != 2 || ash[0] != bsh[1] {
+        if ash.len() != 2 || bsh.len() != 2 || ash[0] == 0 || ash[1] == 0 || bsh[0] == 0 || ash[0] != bsh[1] {
             bail!("{k}: lora_A {ash:?} and lora_B {bsh:?} do not fit together");
         }
         pairs.insert(k, (av, bv, ash[0] as usize, ash[1] as usize, bsh[0] as usize));
@@ -127,13 +134,23 @@ pub fn merge(base: &Path, adapter: &Path, out: &Path, progress: &dyn Fn(f64, &st
         return Err(e);
     }
     let bytes = w.finish()?;
-    std::fs::rename(&part, &out)?;
+    if let Err(e) = std::fs::rename(&part, &out) {
+        std::fs::remove_file(&part).ok();
+        return Err(e.into());
+    }
     super::tools::copy_sidecars(&src.folder(), out.parent().unwrap_or(Path::new(".")));
     Ok(obj! { "file" => out.to_string_lossy().to_string(), "merged_matrices" => used as i64, "bytes" => bytes as i64, "rank" => ad.r as i64, "scale" => ad.scale(ad.r), "seconds" => started.elapsed().as_secs_f64() })
 }
 
 /// x (out×in) += s · B (out×r) · A (r×in).
 pub fn add_product(x: &mut [f32], b: &[f32], a: &[f32], out: usize, r: usize, cin: usize, s: f32) {
+    let x_req = out.checked_mul(cin).expect("add_product x dimensions overflow");
+    let b_req = out.checked_mul(r).expect("add_product b dimensions overflow");
+    let a_req = r.checked_mul(cin).expect("add_product a dimensions overflow");
+    assert!(x.len() >= x_req && b.len() >= b_req && a.len() >= a_req, "add_product buffer lengths do not fit dimensions ({out}×{r}×{cin})");
+    if out == 0 || r == 0 || cin == 0 {
+        return;
+    }
     let xs = SharedF32(x.as_mut_ptr());
     crate::pool::run(out, |o| {
         let xs = &xs;
@@ -208,6 +225,8 @@ fn targeted(name: &str, targets: &[String]) -> bool {
 }
 
 fn write_adapter(out: &Path, factors: &[(String, Vec<f32>, Vec<f32>, usize, usize, usize)], r: usize, alpha: f64, base_name: &str, targets: &[String]) -> Result<u64> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static SEQ: AtomicU64 = AtomicU64::new(0);
     std::fs::create_dir_all(out)?;
     let mut decls = Vec::new();
     for (n, _, _, rr, cin, cout) in factors {
@@ -215,7 +234,10 @@ fn write_adapter(out: &Path, factors: &[(String, Vec<f32>, Vec<f32>, usize, usiz
         decls.push(Decl::new(&format!("base_model.model.{stem}.lora_A.weight"), &[*rr as u64, *cin as u64], Dtype::F32));
         decls.push(Decl::new(&format!("base_model.model.{stem}.lora_B.weight"), &[*cout as u64, *rr as u64], Dtype::F32));
     }
-    let mut w = StWriter::create(&out.join("adapter_model.safetensors"), decls, &[("format".into(), "pt".into())])?;
+    let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+    let final_st = out.join("adapter_model.safetensors");
+    let part_st = out.join(format!(".adapter_model.safetensors.{}.{seq}.part", std::process::id()));
+    let mut w = StWriter::create(&part_st, decls, &[("format".into(), "pt".into())])?;
     for (_, a, b, ..) in factors {
         let mut bytes = Vec::new();
         Dtype::F32.encode(a, &mut bytes);
@@ -225,6 +247,10 @@ fn write_adapter(out: &Path, factors: &[(String, Vec<f32>, Vec<f32>, usize, usiz
         w.tensor(&bytes)?;
     }
     let size = w.finish()?;
+    if let Err(e) = std::fs::rename(&part_st, &final_st) {
+        std::fs::remove_file(&part_st).ok();
+        return Err(e.into());
+    }
     let cfg = obj! {
         "peft_type" => "LORA",
         "task_type" => "CAUSAL_LM",
@@ -238,12 +264,15 @@ fn write_adapter(out: &Path, factors: &[(String, Vec<f32>, Vec<f32>, usize, usiz
         "base_model_name_or_path" => base_name,
         "inference_mode" => true,
     };
-    std::fs::write(out.join("adapter_config.json"), cfg.to_pretty())?;
+    crate::interp::write_atomic(&out.join("adapter_config.json"), cfg.to_pretty().as_bytes())?;
     Ok(size)
 }
 
 /// Extract a rank-`r` adapter from `tuned` − `base`.
 pub fn extract(base: &Path, tuned: &Path, out: &Path, r: usize, targets: &[String], progress: &dyn Fn(f64, &str)) -> Result<Json> {
+    if r == 0 {
+        bail!("LoRA rank r must be at least 1");
+    }
     let started = std::time::Instant::now();
     let sb = crate::gguf::open(base)?;
     let st = crate::gguf::open(tuned)?;
@@ -284,6 +313,9 @@ pub fn extract(base: &Path, tuned: &Path, out: &Path, r: usize, targets: &[Strin
 
 /// Change an adapter's rank (alpha becomes the new rank, so the scale is 1).
 pub fn resize(adapter: &Path, out: &Path, r: usize, progress: &dyn Fn(f64, &str)) -> Result<Json> {
+    if r == 0 {
+        bail!("LoRA rank r must be at least 1");
+    }
     let started = std::time::Instant::now();
     let ad = load(adapter)?;
     let mut names: Vec<&String> = ad.pairs.keys().collect();

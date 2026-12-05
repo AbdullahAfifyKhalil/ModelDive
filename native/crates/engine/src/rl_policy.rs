@@ -93,11 +93,14 @@ impl Dense {
     }
 
     pub fn forward(&self, x: &[f32]) -> Vec<f32> {
+        if self.out == 0 || self.inp == 0 || self.w.len() < self.out.saturating_mul(self.inp) {
+            return vec![0.0; self.out];
+        }
         (0..self.out)
             .map(|o| {
                 let row = &self.w[o * self.inp..(o + 1) * self.inp];
                 // f64 accumulation keeps us within 1e-6 of torch.
-                self.b[o] + row.iter().zip(x).map(|(a, b)| (*a as f64) * (*b as f64)).sum::<f64>() as f32
+                self.b.get(o).copied().unwrap_or(0.0) + row.iter().zip(x).map(|(a, b)| (*a as f64) * (*b as f64)).sum::<f64>() as f32
             })
             .collect()
     }
@@ -269,12 +272,22 @@ impl Policy {
         let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let tmp = temp_dir().join(format!("{stem}-{}-{n}.pth", pth.len()));
         let part = tmp.with_extension("pth.part");
-        std::fs::write(&part, &pth)
-            .and_then(|_| std::fs::rename(&part, &tmp))
-            .map_err(|e| Error::new(format!("Could not unpack policy.pth: {e}")))?;
+        struct TempFile(PathBuf);
+        impl Drop for TempFile {
+            fn drop(&mut self) {
+                std::fs::remove_file(&self.0).ok();
+            }
+        }
+        if let Err(e) = std::fs::write(&part, &pth).and_then(|_| std::fs::rename(&part, &tmp)) {
+            std::fs::remove_file(&part).ok();
+            std::fs::remove_file(&tmp).ok();
+            return Err(Error::new(format!("Could not unpack policy.pth: {e}")));
+        }
+        let _cleanup = TempFile(tmp.clone());
         let src = modeldive_core::open(&tmp)?;
         let algo = algo_from(&data, src.as_ref());
         let mut p = Policy::from_state_dict(src.as_ref(), data, algo, path)?;
+        drop(src);
         p.norm = load_vec_normalize(path);
         if p.norm.is_some() {
             p.note = "Observations normalised with the VecNormalize statistics beside the file.".into();
@@ -418,11 +431,16 @@ impl Policy {
         }
         let normed: Vec<f32>;
         let obs = match &self.norm {
-            Some((mean, var, clip, eps)) => {
-                normed = obs.iter().enumerate().map(|(i, &o)| ((o as f64 - mean[i]) / (var[i] + eps).sqrt()).clamp(-clip, *clip) as f32).collect();
+            Some((mean, var, clip, eps)) if mean.len() >= obs.len() && var.len() >= obs.len() => {
+                let lim = clip.abs();
+                normed = obs
+                    .iter()
+                    .enumerate()
+                    .map(|(i, &o)| ((o as f64 - mean[i]) / (var[i].max(0.0) + eps.max(1e-12)).sqrt()).clamp(-lim, lim) as f32)
+                    .collect();
                 &normed[..]
             }
-            None => obs,
+            _ => obs,
         };
         let mut d = Decision::default();
         if let Some(net) = &self.onnx {
@@ -478,10 +496,10 @@ impl Policy {
                     let mut t = Vec::new();
                     let has_vh = self.value_head.is_some();
                     let v = c.run(obs, self.act, has_vh, &mut t);
-                    d.value = Some(match &self.value_head {
-                        Some(h) => h.forward(&v)[0],
-                        None => v[0],
-                    });
+                    d.value = match &self.value_head {
+                        Some(h) => h.forward(&v).first().copied(),
+                        None => v.first().copied(),
+                    };
                 }
             }
         }
@@ -491,19 +509,27 @@ impl Policy {
 }
 
 pub fn argmax(v: &[f32]) -> usize {
-    let mut best = 0;
-    for (i, x) in v.iter().enumerate() {
-        if *x > v[best] {
-            best = i;
-        }
-    }
-    best
+    v.iter()
+        .enumerate()
+        .filter(|(_, x)| x.is_finite())
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map(|(i, _)| i)
+        .unwrap_or(0)
 }
 
 pub fn softmax(v: &[f32]) -> Vec<f32> {
-    let m = v.iter().cloned().fold(f32::MIN, f32::max);
-    let e: Vec<f32> = v.iter().map(|x| (x - m).exp()).collect();
+    if v.is_empty() {
+        return Vec::new();
+    }
+    let m = v.iter().copied().filter(|x| x.is_finite()).fold(f32::NEG_INFINITY, f32::max);
+    if !m.is_finite() {
+        return vec![1.0 / v.len() as f32; v.len()];
+    }
+    let e: Vec<f32> = v.iter().map(|&x| if x.is_finite() { (x - m).exp() } else { 0.0 }).collect();
     let s: f32 = e.iter().sum();
+    if s <= 0.0 || !s.is_finite() {
+        return vec![1.0 / v.len() as f32; v.len()];
+    }
     e.iter().map(|x| x / s).collect()
 }
 

@@ -214,6 +214,9 @@ pub fn biography(e: &Engine, layer: usize, neuron: Option<usize>, texts: &[Strin
         None
     } else {
         let ids = e.tokenizer.with_start(e.tokenizer.encode(probe));
+        if ids.is_empty() {
+            return Err(tr("The probe prompt produced no tokens."));
+        }
         let amount = 2.0 * peaks[j].max(1e-3);
         let next = |c: &Controls| -> Result<Vec<f32>, String> {
             let mut cache = m.new_cache();
@@ -429,6 +432,16 @@ impl View for BioView {
     }
     fn scene(&self, _ctx: &Ctx) -> Option<Scene> {
         self.stage.scene()
+    }
+    fn reset(&mut self) {
+        self.layer = usize::MAX;
+        self.bio = None;
+        self.peaks_live.clear();
+        self.texts_done = 0;
+        self.stream = None;
+        self.error = None;
+        self.start_next = false;
+        self.stage = Stage::default();
     }
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.pump();

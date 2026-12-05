@@ -568,6 +568,23 @@ impl View for World {
     fn busy(&self) -> bool {
         self.stream.is_some() || self.rooms_stream.is_some() || self.rooms_next
     }
+    fn reset(&mut self) {
+        self.walk = None;
+        self.stream = None;
+        self.error = None;
+        self.start_next = false;
+        self.stage = Stage::with_nav();
+        self.region = None;
+        self.go = None;
+        self.run_view = None;
+        self.bay_stream = None;
+        self.rooms = rooms::RoomsData::default();
+        self.rooms_stream = None;
+        self.rooms_rev = 0;
+        self.rooms_next = false;
+        self.focus_block = None;
+        self.live = rooms::Live::default();
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         let mut s = format!("3-D world for {:?}: regions {}. Sampler: temperature {:.2}, top-k {}, top-p {:.2}.\n", self.prompt, REGIONS.iter().map(|r| r.0).collect::<Vec<_>>().join(" → "), self.temp, self.top_k.round(), self.top_p);
         if let Some(w) = &self.walk {

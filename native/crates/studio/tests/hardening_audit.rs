@@ -250,3 +250,49 @@ fn textedit_safety_and_secret_no_copy() {
     let (sub_plain, _) = edit_mode(&mut chat, &mut ccaret, &mut canchor, &plain_enter, true, true, false, true);
     assert!(sub_plain);
 }
+
+#[test]
+fn pass2_replay_html_and_analysis_edge_cases() {
+    // 1. Replay HTML must escape `<!--<script>` and `</script>` and JS line separators in JSON payloads.
+    let mut rec = modeldive_studio::recordings::Recording::new("Train", "bad <!--<script></script>\u{2028}title", "m");
+    rec.frames.push(modeldive_studio::recordings::Frame {
+        t: 0.5,
+        step: 1,
+        fraction: 0.5,
+        note: "</script><img src=x onerror=alert(1)>".into(),
+        values: vec![("loss".into(), 1.25), ("nan_metric".into(), f64::NAN)],
+    });
+    let page = modeldive_studio::replay_html::html(&rec);
+    let rec_tag = page.split(r#"<script id="rec" type="application/json">"#).nth(1).expect("rec script tag");
+    let rec_payload = rec_tag.split("</script>").next().expect("closing script tag");
+    assert!(!rec_payload.contains('<'), "raw '<' must never appear inside JSON script payload");
+    assert!(!rec_payload.contains('>'), "raw '>' must never appear inside JSON script payload");
+    assert!(!rec_payload.contains('\u{2028}'), "U+2028 must be escaped inside JSON script payload");
+
+    // 2. Karlin-Altschul lambda terminates with 0.0 on invalid / non-negative expected score inputs.
+    assert_eq!(modeldive_analysis::bio2::ka_lambda(1.0, 0.0), 0.0);
+    assert_eq!(modeldive_analysis::bio2::ka_lambda(-1.0, -2.0), 0.0);
+    assert_eq!(modeldive_analysis::bio2::ka_lambda(f64::NAN, -2.0), 0.0);
+    assert!(modeldive_analysis::bio2::ka_lambda(1.0, -2.0) > 0.0);
+
+    // 3. BLAST search handles w=0 and multi-byte UTF-8 without panicking.
+    let mut tr = modeldive_analysis::algo::Tracer::new(32);
+    assert!(modeldive_analysis::bio2::blast("ACGT", "ACGT", 0, 1.0, -2.0, 5.0, &mut tr).is_empty());
+    let _ = modeldive_analysis::bio2::blast("مرحباACGT", "مرحباACGT", 3, 1.0, -2.0, 5.0, &mut tr);
+
+    // 4. Zero-dimension BLAS/LAPACK calls do not abort via cblas_xerbla.
+    assert!(modeldive_analysis::linalg::singular_values(&[], 0, 0).is_empty());
+    let (evals, evecs) = modeldive_analysis::linalg::eigh(&modeldive_analysis::linalg::Matrix { rows: 0, cols: 0, data: vec![] }, true);
+    assert!(evals.is_empty() && evecs.is_none_or(|m| m.data.is_empty()));
+
+    // 5. Spectral power-law & histogram handle NaN, bins=0, candidates=0/1 without panicking.
+    assert!(modeldive_analysis::spectral::fit_power_law(&[f64::NAN, 1.0, 2.0], 0).is_none());
+    assert!(modeldive_analysis::spectral::fit_power_law(&[f64::NAN; 30], 1).is_none());
+    assert_eq!(modeldive_analysis::spectral::histogram(&[1.0, 2.0], 0).2, Vec::<u64>::new());
+    assert_eq!(modeldive_analysis::spectral::histogram(&[f64::NAN, f64::INFINITY], 4).2, vec![0, 0, 0, 0]);
+
+    // 6. Template ID traversal is rejected before creating directories.
+    let bad_dir = std::env::temp_dir().join(format!("md-tpl-trav-{}", std::process::id()));
+    assert!(modeldive_core::layout::templates::write("../escape", &bad_dir).is_err());
+    assert!(!bad_dir.exists());
+}

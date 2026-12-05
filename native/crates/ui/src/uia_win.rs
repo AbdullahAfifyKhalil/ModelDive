@@ -120,6 +120,8 @@ extern "system" {
     fn SafeArrayCreateVector(vt: u16, lbound: i32, n: u32) -> *mut SAFEARRAY;
     /// `HRESULT SafeArrayPutElement(SAFEARRAY *, LONG *rgIndices, void *pv);`
     fn SafeArrayPutElement(sa: *mut SAFEARRAY, idx: *const i32, v: *const c_void) -> HRESULT;
+    /// `HRESULT SafeArrayDestroy(SAFEARRAY *);`
+    fn SafeArrayDestroy(sa: *mut SAFEARRAY) -> HRESULT;
 }
 
 #[link(name = "user32")]
@@ -212,8 +214,8 @@ fn elem(id: Option<u64>, k: usize) -> *mut c_void {
     unsafe { (p as *mut *const c_void).add(k) as *mut c_void }
 }
 
-unsafe fn base<const K: usize>(this: *mut c_void) -> &'static Elem {
-    &*((this as *mut *const c_void).sub(K) as *const Elem)
+unsafe fn base<const K: usize>(this: *mut c_void) -> *mut Elem {
+    (this as *mut *const c_void).sub(K) as *mut Elem
 }
 
 /// Release a reference we hold through slot `k`.
@@ -224,13 +226,13 @@ unsafe fn release_ptr(p: *mut c_void, k: usize) {
     }
 }
 
-fn slot_for(e: &Elem, iid: &GUID) -> Option<usize> {
-    let n = e.id.and_then(node);
+unsafe fn slot_for(e: *const Elem, iid: &GUID) -> Option<usize> {
+    let n = (*e).id.and_then(node);
     let pat = |p: i32| n.as_ref().is_some_and(|n| uia::has_pattern(n, p));
     Some(match *iid {
         IID_IUNKNOWN | IID_SIMPLE => S_SIMPLE,
         IID_FRAGMENT => S_FRAGMENT,
-        IID_FRAGMENT_ROOT if e.id.is_none() => S_ROOT,
+        IID_FRAGMENT_ROOT if (*e).id.is_none() => S_ROOT,
         IID_INVOKE if pat(uia::INVOKE) => S_INVOKE,
         IID_TOGGLE if pat(uia::TOGGLE) => S_TOGGLE,
         IID_VALUE if pat(uia::VALUE) => S_VALUE,
@@ -241,9 +243,9 @@ fn slot_for(e: &Elem, iid: &GUID) -> Option<usize> {
     })
 }
 
-fn slot_ptr(e: &Elem, k: usize) -> *mut c_void {
-    e.refs.fetch_add(1, Ordering::AcqRel);
-    &e.vtbls[k] as *const *const c_void as *mut c_void
+unsafe fn slot_ptr(e: *const Elem, k: usize) -> *mut c_void {
+    (*e).refs.fetch_add(1, Ordering::AcqRel);
+    std::ptr::addr_of!((*e).vtbls[k]) as *mut c_void
 }
 
 unsafe extern "system" fn qi<const K: usize>(this: *mut c_void, iid: *const GUID, out: *mut *mut c_void) -> HRESULT {
@@ -264,13 +266,14 @@ unsafe extern "system" fn qi<const K: usize>(this: *mut c_void, iid: *const GUID
 }
 
 unsafe extern "system" fn add_ref<const K: usize>(this: *mut c_void) -> u32 {
-    base::<K>(this).refs.fetch_add(1, Ordering::AcqRel) + 1
+    (*base::<K>(this)).refs.fetch_add(1, Ordering::AcqRel) + 1
 }
 
 unsafe extern "system" fn release<const K: usize>(this: *mut c_void) -> u32 {
-    let left = base::<K>(this).refs.fetch_sub(1, Ordering::AcqRel) - 1;
+    let e = base::<K>(this);
+    let left = (*e).refs.fetch_sub(1, Ordering::AcqRel) - 1;
     if left == 0 {
-        drop(Box::from_raw((this as *mut *const c_void).sub(K) as *mut Elem));
+        drop(Box::from_raw(e));
     }
     left
 }
@@ -329,6 +332,9 @@ struct SimpleVt {
 }
 
 unsafe extern "system" fn provider_options(_: *mut c_void, out: *mut i32) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     // ProviderOptions_ServerSideProvider | ProviderOptions_UseComThreading: calls come on our
     // (single-threaded apartment) window thread.
     *out = 0x2 | 0x20;
@@ -336,9 +342,12 @@ unsafe extern "system" fn provider_options(_: *mut c_void, out: *mut i32) -> HRE
 }
 
 unsafe extern "system" fn pattern_provider(this: *mut c_void, pattern: i32, out: *mut *mut c_void) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     let e = base::<S_SIMPLE>(this);
     *out = std::ptr::null_mut();
-    let Some(id) = e.id else { return S_OK };
+    let Some(id) = (*e).id else { return S_OK };
     let Some(n) = node(id) else { return UIA_E_ELEMENTNOTAVAILABLE };
     if !uia::has_pattern(&n, pattern) {
         return S_OK;
@@ -357,8 +366,11 @@ unsafe extern "system" fn pattern_provider(this: *mut c_void, pattern: i32, out:
 }
 
 unsafe extern "system" fn property_value(this: *mut c_void, prop: i32, out: *mut VARIANT) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     let e = base::<S_SIMPLE>(this);
-    let p = match e.id {
+    let p = match (*e).id {
         // The host (the HWND's own provider) supplies the window's name and type.
         None => Prop::Empty,
         Some(id) => match node(id) {
@@ -371,8 +383,11 @@ unsafe extern "system" fn property_value(this: *mut c_void, prop: i32, out: *mut
 }
 
 unsafe extern "system" fn host_provider(this: *mut c_void, out: *mut *mut c_void) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     *out = std::ptr::null_mut();
-    if base::<S_SIMPLE>(this).id.is_none() {
+    if (*base::<S_SIMPLE>(this)).id.is_none() {
         return UiaHostProviderFromHwnd(HWND_.load(Ordering::Relaxed) as HWND, out);
     }
     S_OK
@@ -396,9 +411,12 @@ struct FragmentVt {
 }
 
 unsafe extern "system" fn navigate(this: *mut c_void, dir: i32, out: *mut *mut c_void) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     *out = std::ptr::null_mut();
     let Some(dir) = uia::Dir::from_i32(dir) else { return E_INVALIDARG };
-    let from = base::<S_FRAGMENT>(this).id;
+    let from = (*base::<S_FRAGMENT>(this)).id;
     if let Some(to) = snap(|s| uia::navigate(&s.nodes, from, dir)) {
         *out = elem(to, S_FRAGMENT);
     }
@@ -406,22 +424,32 @@ unsafe extern "system" fn navigate(this: *mut c_void, dir: i32, out: *mut *mut c
 }
 
 unsafe extern "system" fn runtime_id(this: *mut c_void, out: *mut *mut SAFEARRAY) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     *out = std::ptr::null_mut();
-    let Some(id) = base::<S_FRAGMENT>(this).id else { return S_OK }; // the host gives the root's
+    let Some(id) = (*base::<S_FRAGMENT>(this)).id else { return S_OK }; // the host gives the root's
     let rid = uia::runtime_id(id);
     let sa = SafeArrayCreateVector(VT_I4, 0, rid.len() as u32);
     if sa.is_null() {
         return E_INVALIDARG;
     }
     for (i, x) in rid.iter().enumerate() {
-        SafeArrayPutElement(sa, &(i as i32), x as *const i32 as *const c_void);
+        let hr = SafeArrayPutElement(sa, &(i as i32), x as *const i32 as *const c_void);
+        if hr < 0 {
+            SafeArrayDestroy(sa);
+            return hr;
+        }
     }
     *out = sa;
     S_OK
 }
 
 unsafe extern "system" fn bounding(this: *mut c_void, out: *mut UiaRect) -> HRESULT {
-    let id = base::<S_FRAGMENT>(this).id;
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
+    let id = (*base::<S_FRAGMENT>(this)).id;
     let r = snap(|s| match id {
         None => Some([s.origin.0, s.origin.1, s.size.0, s.size.1]),
         Some(id) => uia::find(&s.nodes, id).map(|n| uia::screen_rect(n, s.origin, s.scale)),
@@ -432,12 +460,15 @@ unsafe extern "system" fn bounding(this: *mut c_void, out: *mut UiaRect) -> HRES
 }
 
 unsafe extern "system" fn embedded_roots(_: *mut c_void, out: *mut *mut SAFEARRAY) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     *out = std::ptr::null_mut();
     S_OK
 }
 
 unsafe extern "system" fn set_focus(this: *mut c_void) -> HRESULT {
-    if let Some(n) = base::<S_FRAGMENT>(this).id.and_then(node) {
+    if let Some(n) = (*base::<S_FRAGMENT>(this)).id.and_then(node) {
         if n.role.focusable() && n.enabled {
             queue(n.id, Action::Focus);
         }
@@ -446,6 +477,9 @@ unsafe extern "system" fn set_focus(this: *mut c_void) -> HRESULT {
 }
 
 unsafe extern "system" fn fragment_root(_: *mut c_void, out: *mut *mut c_void) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     *out = elem(None, S_ROOT);
     S_OK
 }
@@ -464,8 +498,11 @@ struct RootVt {
 }
 
 unsafe extern "system" fn from_point(_: *mut c_void, x: f64, y: f64, out: *mut *mut c_void) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     *out = std::ptr::null_mut();
-    let hit = snap(|s| uia::at_point(&s.nodes, ((x - s.origin.0) / s.scale) as f32, ((y - s.origin.1) / s.scale) as f32));
+    let hit = snap(|s| uia::at_point(&s.nodes, ((x - s.origin.0) / s.scale.max(0.25)) as f32, ((y - s.origin.1) / s.scale.max(0.25)) as f32));
     if let Some(id) = hit {
         *out = elem(Some(id), S_FRAGMENT);
     }
@@ -473,6 +510,9 @@ unsafe extern "system" fn from_point(_: *mut c_void, x: f64, y: f64, out: *mut *
 }
 
 unsafe extern "system" fn get_focus(_: *mut c_void, out: *mut *mut c_void) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     *out = std::ptr::null_mut();
     if let Some(f) = snap(|s| s.focus.filter(|f| uia::find(&s.nodes, *f).is_some())) {
         *out = elem(Some(f), S_FRAGMENT);
@@ -485,7 +525,7 @@ static ROOT_VT: RootVt = RootVt { qi: qi::<S_ROOT>, add_ref: add_ref::<S_ROOT>, 
 // --- Patterns
 
 fn press<const K: usize>(this: *mut c_void) -> HRESULT {
-    let Some(n) = (unsafe { base::<K>(this) }).id.and_then(node) else { return UIA_E_ELEMENTNOTAVAILABLE };
+    let Some(n) = (unsafe { (*base::<K>(this)).id }).and_then(node) else { return UIA_E_ELEMENTNOTAVAILABLE };
     match uia::press_action(&n) {
         Some(a) => {
             queue(n.id, a);
@@ -496,7 +536,10 @@ fn press<const K: usize>(this: *mut c_void) -> HRESULT {
 }
 
 fn with_node<const K: usize, T>(this: *mut c_void, out: *mut T, f: impl FnOnce(&Node) -> T) -> HRESULT {
-    match (unsafe { base::<K>(this) }).id.and_then(node) {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
+    match (unsafe { (*base::<K>(this)).id }).and_then(node) {
         Some(n) => {
             unsafe { *out = f(&n) };
             S_OK
@@ -567,7 +610,7 @@ struct RangeVt {
     get_small_change: Out<f64>,
 }
 unsafe extern "system" fn range_set(this: *mut c_void, v: f64) -> HRESULT {
-    let Some(n) = base::<S_RANGE>(this).id.and_then(node) else { return UIA_E_ELEMENTNOTAVAILABLE };
+    let Some(n) = (*base::<S_RANGE>(this)).id.and_then(node) else { return UIA_E_ELEMENTNOTAVAILABLE };
     if let Some(a) = uia::range_step(&n, v) {
         queue(n.id, a);
     }
@@ -614,8 +657,11 @@ unsafe extern "system" fn sel_is_selected(this: *mut c_void, out: *mut BOOL) -> 
     with_node::<S_SEL_ITEM, _>(this, out, |n| n.selected as BOOL)
 }
 unsafe extern "system" fn sel_container(this: *mut c_void, out: *mut *mut c_void) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     *out = std::ptr::null_mut();
-    let Some(id) = base::<S_SEL_ITEM>(this).id else { return S_OK };
+    let Some(id) = (*base::<S_SEL_ITEM>(this)).id else { return S_OK };
     if let Some(p) = snap(|s| uia::find(&s.nodes, id).and_then(|n| uia::parent_of(&s.nodes, n))) {
         *out = elem(Some(p), S_SIMPLE);
     }
@@ -633,8 +679,11 @@ struct SelectionVt {
     get_is_selection_required: Out<BOOL>,
 }
 unsafe extern "system" fn selection_get(this: *mut c_void, out: *mut *mut SAFEARRAY) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     *out = std::ptr::null_mut();
-    let Some(id) = base::<S_SELECTION>(this).id else { return S_OK };
+    let Some(id) = (*base::<S_SELECTION>(this)).id else { return S_OK };
     let picked = snap(|s| uia::selection(&s.nodes, id));
     let sa = SafeArrayCreateVector(VT_UNKNOWN, 0, picked.len() as u32);
     if sa.is_null() {
@@ -643,13 +692,20 @@ unsafe extern "system" fn selection_get(this: *mut c_void, out: *mut *mut SAFEAR
     for (i, c) in picked.iter().enumerate() {
         let p = elem(Some(*c), S_SIMPLE);
         // The array takes its own reference to an IUnknown; drop ours.
-        SafeArrayPutElement(sa, &(i as i32), p);
+        let hr = SafeArrayPutElement(sa, &(i as i32), p);
         release_ptr(p, S_SIMPLE);
+        if hr < 0 {
+            SafeArrayDestroy(sa);
+            return hr;
+        }
     }
     *out = sa;
     S_OK
 }
 unsafe extern "system" fn selection_multiple(_: *mut c_void, out: *mut BOOL) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     *out = 0;
     S_OK
 }
@@ -674,11 +730,16 @@ pub fn on_get_object(hwnd: HWND, w: usize, l: isize) -> Option<isize> {
     Some(r)
 }
 
-/// `WM_DESTROY`: let UIA drop what it holds of ours.
+/// `WM_DESTROY`: let UIA drop what it holds of ours and reset cached state.
 pub fn on_destroy(hwnd: HWND) {
-    if ASKED.load(Ordering::Relaxed) {
+    if ASKED.swap(false, Ordering::Relaxed) {
         unsafe { UiaReturnRawElementProvider(hwnd, 0, 0, std::ptr::null_mut()) };
     }
+    HWND_.store(0, Ordering::Relaxed);
+    let mut s = SNAP.lock().unwrap_or_else(|e| e.into_inner());
+    s.nodes.clear();
+    s.focus = None;
+    ACTIONS.lock().unwrap_or_else(|e| e.into_inner()).clear();
 }
 
 /// After a frame: take the new tree and raise focus / property / structure events.
@@ -686,16 +747,19 @@ pub fn update(hwnd: HWND, nodes: &[Node], focus: Option<u64>, scale: f32, client
     HWND_.store(hwnd as usize, Ordering::Relaxed);
     let mut pt = POINT { x: 0, y: 0 };
     unsafe { ClientToScreen(hwnd, &mut pt) };
+    let origin = (pt.x as f64, pt.y as f64);
+    let scale = scale as f64;
+    let size = (client.0 as f64, client.1 as f64);
     let (old, old_focus) = {
         let mut s = SNAP.lock().unwrap_or_else(|e| e.into_inner());
-        if s.nodes == nodes && s.focus == focus && s.origin == (pt.x as f64, pt.y as f64) {
+        if s.nodes == nodes && s.focus == focus && s.origin == origin && s.scale == scale && s.size == size {
             return;
         }
         let old = std::mem::replace(&mut s.nodes, nodes.to_vec());
         let old_focus = std::mem::replace(&mut s.focus, focus);
-        s.origin = (pt.x as f64, pt.y as f64);
-        s.scale = scale as f64;
-        s.size = (client.0 as f64, client.1 as f64);
+        s.origin = origin;
+        s.scale = scale;
+        s.size = size;
         (old, old_focus)
     };
     // Raised outside the lock: UIA may call straight back into the provider.

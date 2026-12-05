@@ -1,6 +1,7 @@
 //! Automated 92-view multi-resolution geometric layout & collision audit.
 //!
 //! Draws EVERY view in `Studio` (both without a model and with `tiny_lm` loaded) across:
+//! - Minimum window (`680×500`), including Welcome, Settings, About, and Ask AI slide-over drawer
 //! - Compact laptop (`900×600`)
 //! - Medium window with Assistant panel open (`1100×720`)
 //! - Standard desktop (`1280×820`) in Light, Dark, and RTL Arabic (`ar`)
@@ -160,6 +161,25 @@ fn audit_all_views_multi_resolution_and_rtl() {
     check_frame("900x600-welcome", 900.0, 600.0, &empty_state.a11y_tree, &mut issues);
     let _ = modeldive_ui::render_offscreen_with(&mut empty_st, 1280.0, 820.0, 1.0, true, &[Input::default()], &mut empty_state);
     check_frame("1280x820-welcome-dark", 1280.0, 820.0, &empty_state.a11y_tree, &mut issues);
+
+    // Pass 6: Minimum window size (680x500) across Welcome, core views, Settings, About, and
+    // Ask AI slide-over drawer.
+    let _ = modeldive_ui::render_offscreen_with(&mut empty_st, 680.0, 500.0, 1.0, false, &[Input::default()], &mut empty_state);
+    check_frame("680x500-welcome", 680.0, 500.0, &empty_state.a11y_tree, &mut issues);
+    for n in ["Overview", "Live", "Chat", "Attention", "Tensors", "Settings", "About", "Plugins", "Datasets"] {
+        if names.contains(&n) {
+            st.select(n);
+            let _ = modeldive_ui::render_offscreen_with(&mut st, 680.0, 500.0, 1.0, false, &[Input::default()], &mut state);
+            check_frame(&format!("680x500-light/{n}"), 680.0, 500.0, &state.a11y_tree, &mut issues);
+        }
+    }
+    let open_ai_680 = Input { command: true, shortcuts: vec![('j', false)], ..Input::default() };
+    let _ = modeldive_ui::render_offscreen_with(&mut st, 680.0, 500.0, 1.0, false, &[open_ai_680], &mut state);
+    st.select("Overview");
+    let _ = modeldive_ui::render_offscreen_with(&mut st, 680.0, 500.0, 1.0, false, &[Input::default()], &mut state);
+    check_frame("680x500-ai-drawer/Overview", 680.0, 500.0, &state.a11y_tree, &mut issues);
+    let close_ai_680 = Input { command: true, shortcuts: vec![('j', false)], ..Input::default() };
+    let _ = modeldive_ui::render_offscreen_with(&mut st, 680.0, 500.0, 1.0, false, &[close_ai_680], &mut state);
 
     if !issues.is_empty() {
         eprintln!("LAYOUT AUDIT FINDINGS ({}):\n{}", issues.len(), issues.join("\n"));

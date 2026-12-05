@@ -142,9 +142,14 @@ pub struct Canvas {
 }
 
 #[inline]
+fn clamp01(v: f32) -> f32 {
+    if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.0 }
+}
+
+#[inline]
 fn pack(c: Color, coverage: f32) -> (f32, f32, f32, f32) {
-    let a = (c.a * coverage).clamp(0.0, 1.0);
-    (c.r * a, c.g * a, c.b * a, a)
+    let a = clamp01(c.a * coverage);
+    (clamp01(c.r) * a, clamp01(c.g) * a, clamp01(c.b) * a, a)
 }
 
 #[inline]
@@ -158,16 +163,16 @@ fn blend(dst: &mut u32, (r, g, b, a): (f32, f32, f32, f32)) {
     let dr = ((d >> 16) & 0xFF) as f32;
     let dg = ((d >> 8) & 0xFF) as f32;
     let db = (d & 0xFF) as f32;
-    let o = |s: f32, d: f32| (s * 255.0 + d * inv + 0.5).min(255.0) as u32;
+    let o = |s: f32, d: f32| (s * 255.0 + d * inv + 0.5).clamp(0.0, 255.0) as u32;
     *dst = (o(a, da) << 24) | (o(r, dr) << 16) | (o(g, dg) << 8) | o(b, db);
 }
 
 /// Premultiplied source for `blend8`: colour `c` at `coverage`, packed like a pixel.
 #[inline]
 fn pack8(c: Color, coverage: f32) -> u32 {
-    let a = (c.a * coverage).clamp(0.0, 1.0);
-    let q = |v: f32| (v * a * 255.0 + 0.5) as u32;
-    ((a * 255.0 + 0.5) as u32) << 24 | q(c.r) << 16 | q(c.g) << 8 | q(c.b)
+    let a = clamp01(c.a * coverage);
+    let q = |v: f32| (clamp01(v) * a * 255.0 + 0.5).clamp(0.0, 255.0) as u32;
+    ((a * 255.0 + 0.5).clamp(0.0, 255.0) as u32) << 24 | q(c.r) << 16 | q(c.g) << 8 | q(c.b)
 }
 
 /// `blend` in integers, two channels at a time (within one step of it).
@@ -184,11 +189,16 @@ fn blend8(dst: &mut u32, src: u32) {
 
 impl Canvas {
     pub fn new(w: usize, h: usize, scale: f32) -> Canvas {
-        Canvas { w, h, px: vec![0; w * h], scale, clip: Vec::new(), resampled: Vec::new(), frame: 0 }
+        let scale = if scale.is_finite() && scale > 0.0 { scale } else { 1.0 };
+        let Some(n) = w.checked_mul(h) else {
+            return Canvas { w: 0, h: 0, px: Vec::new(), scale, clip: Vec::new(), resampled: Vec::new(), frame: 0 };
+        };
+        Canvas { w, h, px: vec![0; n], scale, clip: Vec::new(), resampled: Vec::new(), frame: 0 }
     }
 
     pub fn resize(&mut self, w: usize, h: usize, scale: f32) {
-        let n = w * h;
+        let Some(n) = w.checked_mul(h) else { return };
+        let scale = if scale.is_finite() && scale > 0.0 { scale } else { 1.0 };
         if w != self.w || h != self.h {
             self.w = w;
             self.h = h;
@@ -217,17 +227,13 @@ impl Canvas {
     }
 
     pub fn clear(&mut self, c: Color) {
-        let (r, g, b, a) = pack(c, 1.0);
-        let v = ((a * 255.0) as u32) << 24 | ((r * 255.0) as u32) << 16 | ((g * 255.0) as u32) << 8 | (b * 255.0) as u32;
+        let v = pixel(c);
         self.px.fill(v);
     }
 
     pub fn push_clip(&mut self, r: Rect) {
-        let r = match self.clip.last() {
-            Some(c) => c.intersect(&r),
-            None => r,
-        };
-        self.clip.push(r);
+        let base = self.clip_rect();
+        self.clip.push(base.intersect(&r));
     }
 
     pub fn pop_clip(&mut self) {
@@ -638,7 +644,8 @@ impl Canvas {
     }
 
     pub fn draw_image(&mut self, img: &[u32], iw: usize, ih: usize, r: Rect, smooth: bool) {
-        if iw == 0 || ih == 0 || img.len() < iw.saturating_mul(ih) {
+        let Some(need) = iw.checked_mul(ih) else { return };
+        if iw == 0 || ih == 0 || img.len() < need {
             return;
         }
         let Some((x0, y0, x1, y1)) = self.pixel_box(r) else { return };
@@ -672,11 +679,14 @@ impl Canvas {
         for v in img.iter().chain(&[iw as u32, ih as u32, x0 as u32, y0 as u32, x1 as u32, y1 as u32, rx.to_bits(), ry.to_bits(), rw.to_bits(), rh.to_bits()]) {
             key = (key ^ *v as u64).wrapping_mul(0x0100_0000_01b3);
         }
+        let bw = x1 - x0;
+        let bh = y1 - y0;
+        let Some(expected_len) = bw.checked_mul(bh) else { return };
         let f = self.frame;
-        let pos = match self.resampled.iter().position(|e| e.0 == key) {
+        let pos = match self.resampled.iter().position(|e| e.0 == key && e.1.len() == expected_len) {
             Some(p) => p,
             None => {
-                let mut out = Vec::with_capacity((x1 - x0) * (y1 - y0));
+                let mut out = Vec::with_capacity(expected_len);
                 for y in y0..y1 {
                     let fy = ((y as f32 + 0.5 - ry) / rh * ih as f32 - 0.5).clamp(0.0, ih as f32 - 1.0);
                     for x in x0..x1 {
@@ -695,9 +705,12 @@ impl Canvas {
             }
         };
         self.resampled[pos].2 = f;
-        let (bw, w) = (x1 - x0, self.w);
+        let w = self.w;
         let Canvas { px, resampled, .. } = self;
         let src = &resampled[pos].1;
+        if src.len() != expected_len {
+            return;
+        }
         for (k, y) in (y0..y1).enumerate() {
             let row = &src[k * bw..(k + 1) * bw];
             let dst = &mut px[y * w + x0..y * w + x1];
@@ -756,7 +769,10 @@ fn lerp4(a: u32, b: u32, c: u32, d: u32, tx: f32, ty: f32) -> u32 {
 /// A colour as an opaque premultiplied pixel.
 pub fn pixel(c: Color) -> u32 {
     let (r, g, b, a) = pack(c, 1.0);
-    ((a * 255.0 + 0.5) as u32) << 24 | ((r * 255.0 + 0.5) as u32) << 16 | ((g * 255.0 + 0.5) as u32) << 8 | (b * 255.0 + 0.5) as u32
+    ((a * 255.0 + 0.5).clamp(0.0, 255.0) as u32) << 24
+        | ((r * 255.0 + 0.5).clamp(0.0, 255.0) as u32) << 16
+        | ((g * 255.0 + 0.5).clamp(0.0, 255.0) as u32) << 8
+        | (b * 255.0 + 0.5).clamp(0.0, 255.0) as u32
 }
 
 #[cfg(test)]

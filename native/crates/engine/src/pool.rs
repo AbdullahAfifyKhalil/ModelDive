@@ -127,10 +127,11 @@ pub fn run<F: Fn(usize) + Sync>(n: usize, f: F) {
     }
     let _busy = BusyGuard;
 
-    let f_ref: &(dyn Fn(usize) + Sync) = &f;
-    // SAFETY: `job` is cleared from `pool.state` and all workers have exited `job(task)`
-    // (`s.active == 0`) before `run` returns or unwinds, so `f_ref` outlives every invocation.
-    let job: Job = unsafe { std::mem::transmute::<Box<dyn Fn(usize) + Sync + '_>, Job>(Box::new(f_ref)) };
+    let boxed: Box<dyn Fn(usize) + Send + Sync + '_> = Box::new(&f);
+    // SAFETY: Only the lifetime is erased from `'_` to `'static` (identical trait object vtable).
+    // `job` is cleared from `pool.state` and all workers have exited `job(task)` (`s.active == 0`)
+    // before `run` returns or unwinds, so `&f` outlives every invocation.
+    let job: Job = unsafe { std::mem::transmute::<Box<dyn Fn(usize) + Send + Sync + '_>, Job>(boxed) };
     let job = Arc::new(job);
     {
         let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());

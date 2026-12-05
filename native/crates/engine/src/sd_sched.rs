@@ -169,14 +169,17 @@ impl Config {
 /// `alphas_cumprod` in float32, as diffusers keeps it.
 pub fn alphas_cumprod(c: &Config) -> Result<Vec<f32>> {
     let n = c.train_steps;
+    if n < 2 {
+        bail!("train_steps must be at least 2 (got {n})");
+    }
     let mut betas: Vec<f32> = match c.beta_schedule.as_str() {
         "scaled_linear" => {
-            let (a, b) = (c.beta_start.sqrt() as f32, c.beta_end.sqrt() as f32);
-            (0..n).map(|i| a + (b - a) * (i as f32 / (n.max(2) - 1) as f32)).map(|v| v * v).collect()
+            let (a, b) = (c.beta_start.max(0.0).sqrt() as f32, c.beta_end.max(0.0).sqrt() as f32);
+            (0..n).map(|i| a + (b - a) * (i as f32 / (n - 1) as f32)).map(|v| v * v).collect()
         }
         "linear" => {
             let (a, b) = (c.beta_start as f32, c.beta_end as f32);
-            (0..n).map(|i| a + (b - a) * (i as f32 / (n.max(2) - 1) as f32)).collect()
+            (0..n).map(|i| a + (b - a) * (i as f32 / (n - 1) as f32)).collect()
         }
         "squaredcos_cap_v2" => {
             let f = |t: f64| ((t + 0.008) / 1.008 * std::f64::consts::FRAC_PI_2).cos().powi(2);
@@ -192,41 +195,46 @@ pub fn alphas_cumprod(c: &Config) -> Result<Vec<f32>> {
             .iter()
             .map(|a| {
                 acc *= a;
-                acc.sqrt()
+                acc.max(0.0).sqrt()
             })
             .collect();
         let (first, last) = (sqrt_ac[0], sqrt_ac[n - 1]);
-        for v in &mut sqrt_ac {
-            *v = (*v - last) * first / (first - last);
+        let span = first - last;
+        if span.abs() > 1e-12 {
+            for v in &mut sqrt_ac {
+                *v = (*v - last) * first / span;
+            }
         }
         let ac: Vec<f32> = sqrt_ac.iter().map(|v| v * v).collect();
         let mut prev = 1f32;
         betas = ac
             .iter()
             .map(|&a| {
-                let b = 1.0 - a / prev;
+                let b = if prev > 1e-12 { (1.0 - a / prev).clamp(0.0, 1.0) } else { 1.0 };
                 prev = a;
                 b
             })
             .collect();
     }
     let mut acc = 1f32;
-    let mut ac: Vec<f32> = betas
+    let min_ac = (2f32).powi(-24);
+    let ac: Vec<f32> = betas
         .iter()
         .map(|b| {
             acc *= 1.0 - b;
-            acc
+            // Keep alphas_cumprod strictly positive across all schedulers (DDIM/PNDM/DPM++2M/LCM/Euler).
+            acc.clamp(min_ac, 1.0)
         })
         .collect();
-    if c.zero_snr && matches!(c.kind, Kind::Euler | Kind::EulerAncestral) {
-        ac[n - 1] = (2f32).powi(-24);
-    }
     Ok(ac)
 }
 
 fn interp(x: f64, table: &[f64]) -> f64 {
     let n = table.len();
-    if x <= 0.0 {
+    if n == 0 {
+        return 0.0;
+    }
+    if n == 1 || x <= 0.0 {
         return table[0];
     }
     if x >= (n - 1) as f64 {
@@ -240,9 +248,12 @@ fn interp(x: f64, table: &[f64]) -> f64 {
 fn sigma_to_t(sigma: f64, log_sigmas: &[f64]) -> f64 {
     let ls = sigma.max(1e-10).ln();
     let n = log_sigmas.len();
+    if n < 2 {
+        return 0.0;
+    }
     let low = log_sigmas.iter().rposition(|&l| ls - l >= 0.0).unwrap_or(0).min(n - 2);
     let (l, h) = (log_sigmas[low], log_sigmas[low + 1]);
-    let w = ((l - ls) / (l - h)).clamp(0.0, 1.0);
+    let w = if (l - h).abs() > 1e-30 { ((l - ls) / (l - h)).clamp(0.0, 1.0) } else { 0.0 };
     (1.0 - w) * low as f64 + w * (low + 1) as f64
 }
 
@@ -291,6 +302,9 @@ pub struct StepOut {
 
 impl Scheduler {
     pub fn new(config: Config, steps: usize) -> Result<Scheduler> {
+        if config.train_steps < 2 {
+            bail!("train_steps must be at least 2 (got {})", config.train_steps);
+        }
         if steps == 0 || steps > config.train_steps {
             bail!("Steps must be between 1 and {}", config.train_steps);
         }
@@ -373,7 +387,13 @@ impl Scheduler {
                 ts
             }
             Kind::Lcm => {
+                if config.original_steps == 0 {
+                    bail!("LCM original_steps must be at least 1");
+                }
                 let k = n / config.original_steps;
+                if k < 1 {
+                    bail!("LCM original_steps ({}) exceeds train_steps ({n})", config.original_steps);
+                }
                 let origin: Vec<usize> = (1..=config.original_steps).map(|i| i * k - 1).rev().collect();
                 if steps > origin.len() {
                     bail!("LCM takes at most {} steps", origin.len());
@@ -422,8 +442,11 @@ impl Scheduler {
     /// Standard-UNet inpainting after step `i`: outside the mask (`mask` is one latent plane,
     /// 1 = repaint) the original latent comes back, re-noised to the next step's level.
     pub fn inpaint_blend(&self, x: &mut [f32], init: &[f32], noise: &[f32], mask: &[f32], i: usize) {
+        if mask.is_empty() {
+            return;
+        }
         let proper = if i + 1 < self.steps() { self.add_noise(init, noise, i + 1) } else { init.to_vec() };
-        let plane = mask.len().max(1);
+        let plane = mask.len();
         for (j, v) in x.iter_mut().enumerate() {
             let m = mask[j % plane];
             *v = (1.0 - m) * proper[j] + m * *v;
@@ -484,10 +507,15 @@ impl Scheduler {
     }
 
     fn x0_eps_raw(&self, mo: &[f32], x: &[f32], a: f32) -> (Vec<f32>, Vec<f32>) {
-        let (sa, sb) = (a.sqrt(), (1.0 - a).sqrt());
+        let a = a.clamp((2f32).powi(-24), 1.0);
+        let sa = a.sqrt().max(1e-12);
+        let sb = (1.0 - a).max(0.0).sqrt();
         match self.config.prediction {
             Prediction::Epsilon => (x.iter().zip(mo).map(|(x, e)| (x - sb * e) / sa).collect(), mo.to_vec()),
-            Prediction::Sample => (mo.to_vec(), x.iter().zip(mo).map(|(x, p)| (x - sa * p) / sb).collect()),
+            Prediction::Sample => {
+                let sb_safe = sb.max(1e-12);
+                (mo.to_vec(), x.iter().zip(mo).map(|(x, p)| (x - sa * p) / sb_safe).collect())
+            }
             Prediction::V => (x.iter().zip(mo).map(|(x, v)| sa * x - sb * v).collect(), x.iter().zip(mo).map(|(x, v)| sa * v + sb * x).collect()),
         }
     }
@@ -530,14 +558,26 @@ impl Scheduler {
                 };
                 if self.config.kind == Kind::Euler {
                     let dt = next - s;
-                    let prev = x.iter().zip(&x0).map(|(x, p)| x + (x - p) / s * dt).collect();
+                    let prev = if s.abs() > 1e-12 {
+                        x.iter().zip(&x0).map(|(x, p)| x + (x - p) / s * dt).collect()
+                    } else {
+                        x0.clone()
+                    };
                     StepOut { prev, denoised: x0 }
                 } else {
-                    let up = (next * next * (s * s - next * next) / (s * s)).sqrt();
-                    let down = (next * next - up * up).sqrt();
+                    let up = if s.abs() > 1e-12 {
+                        (next * next * (s * s - next * next).max(0.0) / (s * s)).sqrt()
+                    } else {
+                        0.0
+                    };
+                    let down = (next * next - up * up).max(0.0).sqrt();
                     let dt = down - s;
                     let noise = gen.randn(x.len());
-                    let prev = x.iter().zip(&x0).zip(&noise).map(|((x, p), n)| (x + (x - p) / s * dt) + n * up).collect();
+                    let prev = if s.abs() > 1e-12 {
+                        x.iter().zip(&x0).zip(&noise).map(|((x, p), n)| (x + (x - p) / s * dt) + n * up).collect()
+                    } else {
+                        x0.iter().zip(&noise).map(|(p, n)| p + n * up).collect()
+                    };
                     StepOut { prev, denoised: x0 }
                 }
             }
@@ -547,7 +587,7 @@ impl Scheduler {
                 let at = |s: f32| (1.0 / (s * s + 1.0).sqrt(), s / (s * s + 1.0).sqrt());
                 let (a0, g0) = at(s0);
                 let x0: Vec<f32> = match self.config.prediction {
-                    Prediction::Epsilon => x.iter().zip(mo).map(|(x, e)| (x - g0 * e) / a0).collect(),
+                    Prediction::Epsilon => x.iter().zip(mo).map(|(x, e)| (x - g0 * e) / a0.max(1e-12)).collect(),
                     Prediction::V => x.iter().zip(mo).map(|(x, v)| a0 * x - g0 * v).collect(),
                     Prediction::Sample => mo.to_vec(),
                 };
@@ -557,19 +597,28 @@ impl Scheduler {
                 }
                 let last = i == self.timesteps.len() - 1;
                 let (alpha_t, sigma_t) = at(st);
-                let lam = |a: f32, g: f32| a.ln() - g.ln();
-                let h = lam(alpha_t, sigma_t) - lam(a0, g0);
-                let em = (-h).exp() - 1.0;
-                let ratio = sigma_t / g0;
-                let prev = if self.lower_order < 1 || last || self.x0s.len() < 2 {
-                    x.iter().zip(&x0).map(|(x, d)| ratio * x - alpha_t * em * d).collect()
+                let lam = |a: f32, g: f32| a.max(1e-12).ln() - g.max(1e-12).ln();
+                let prev = if last && st <= 0.0 {
+                    x0.clone()
                 } else {
-                    let s1 = self.sigmas[i - 1];
-                    let (a1, g1) = at(s1);
-                    let h0 = lam(a0, g0) - lam(a1, g1);
-                    let r0 = h0 / h;
-                    let m1 = &self.x0s[0];
-                    x.iter().zip(&x0).zip(m1).map(|((x, m0), m1)| ratio * x - alpha_t * em * m0 - 0.5 * alpha_t * em * ((m0 - m1) / r0)).collect()
+                    let h = lam(alpha_t, sigma_t) - lam(a0, g0);
+                    let em = (-h).exp() - 1.0;
+                    let ratio = if g0 > 1e-12 { sigma_t / g0 } else { 0.0 };
+                    let second_order = if self.lower_order >= 1 && !last && self.x0s.len() >= 2 && i >= 1 && h.abs() > 1e-12 {
+                        let s1 = self.sigmas[i - 1];
+                        let (a1, g1) = at(s1);
+                        let h0 = lam(a0, g0) - lam(a1, g1);
+                        let r0 = h0 / h;
+                        (r0.abs() > 1e-12 && r0.is_finite()).then_some(r0)
+                    } else {
+                        None
+                    };
+                    if let Some(r0) = second_order {
+                        let m1 = &self.x0s[0];
+                        x.iter().zip(&x0).zip(m1).map(|((x, m0), m1)| ratio * x - alpha_t * em * m0 - 0.5 * alpha_t * em * ((m0 - m1) / r0)).collect()
+                    } else {
+                        x.iter().zip(&x0).map(|(x, d)| ratio * x - alpha_t * em * d).collect()
+                    }
                 };
                 if self.lower_order < 2 {
                     self.lower_order += 1;
@@ -632,14 +681,20 @@ impl Scheduler {
             (0..mo.len()).map(|j| (1.0 / 24.0) * (55.0 * e[n - 1][j] - 59.0 * e[n - 2][j] + 37.0 * e[n - 3][j] - 9.0 * e[n - 4][j])).collect()
         };
         self.counter += 1;
-        let a = self.ac_at(t);
-        let ap = self.ac_at(prev_t);
-        let (b, bp) = (1.0 - a, 1.0 - ap);
+        let min_ac = (2f32).powi(-24);
+        let a = self.ac_at(t).clamp(min_ac, 1.0);
+        let ap = self.ac_at(prev_t).clamp(min_ac, 1.0);
+        let (b, bp) = ((1.0 - a).max(0.0), (1.0 - ap).max(0.0));
         let mo: Vec<f32> = if self.config.prediction == Prediction::V { mo.iter().zip(&sample).map(|(m, s)| a.sqrt() * m + b.sqrt() * s).collect() } else { mo };
         let coeff = (ap / a).sqrt();
         let denom = a * bp.sqrt() + (a * b * ap).sqrt();
-        let prev: Vec<f32> = sample.iter().zip(&mo).map(|(s, m)| coeff * s - (ap - a) * m / denom).collect();
-        let denoised = sample.iter().zip(&mo).map(|(s, m)| (s - b.sqrt() * m) / a.sqrt()).collect();
+        let prev: Vec<f32> = if denom.abs() > 1e-12 {
+            sample.iter().zip(&mo).map(|(s, m)| coeff * s - (ap - a) * m / denom).collect()
+        } else {
+            sample.iter().map(|s| coeff * s).collect()
+        };
+        let sa = a.sqrt().max(1e-12);
+        let denoised = sample.iter().zip(&mo).map(|(s, m)| (s - b.sqrt() * m) / sa).collect();
         StepOut { prev, denoised }
     }
 }

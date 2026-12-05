@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	Tampilan yang memeriksa atau menjalankan model termuat — klik mana saja untuk pratinjau dan membuka model
 Welcome screen: open a model from disk, Hugging Face or Kaggle	Layar selamat datang: buka model dari disk, Hugging Face, atau Kaggle
 or drop a model on this window	atau jatuhkan model ke jendela ini
+Could not save custom block: {}	Tidak dapat menyimpan blok kustom: {}
+Could not save {}: {}	Tidak dapat menyimpan {}: {}
+Could not start a background thread: {}	Tidak dapat memulai thread latar belakang: {}
+Could not start session thread: {}	Tidak dapat memulai thread sesi: {}
+Could not write {}: {}	Tidak dapat menulis {}: {}
+No candidate tokens were produced.	Tidak ada token kandidat yang dihasilkan.
+No forecast to export yet.	Belum ada prakiraan untuk diekspor.
+No recurrent state recorded	Tidak ada status rekuren yang direkam
+The background task stopped unexpectedly	Tugas latar belakang berhenti secara tidak terduga
+The probe prompt produced no tokens.	Prompt probe tidak menghasilkan token.
+The prompt produced no tokens.	Prompt tidak menghasilkan token.
+This layer reported no channel data.	Lapisan ini tidak melaporkan data saluran.

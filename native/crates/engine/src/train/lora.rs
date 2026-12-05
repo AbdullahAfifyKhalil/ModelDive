@@ -36,22 +36,38 @@ impl Default for LoraConfig {
     }
 }
 
-/// Glob with `*` (any run) and `?` (one character).
+/// Glob with `*` (any run) and `?` (one character). O(N·M) worst-case two-pointer matcher.
 pub fn glob(pat: &str, s: &str) -> bool {
-    fn go(p: &[u8], s: &[u8]) -> bool {
-        match (p.first(), s.first()) {
-            (None, None) => true,
-            (Some(b'*'), _) => go(&p[1..], s) || (!s.is_empty() && go(p, &s[1..])),
-            (Some(b'?'), Some(_)) => go(&p[1..], &s[1..]),
-            (Some(a), Some(b)) if a == b => go(&p[1..], &s[1..]),
-            _ => false,
+    let (p, s) = (pat.as_bytes(), s.as_bytes());
+    let (mut pi, mut si) = (0usize, 0usize);
+    let (mut star_p, mut star_s) = (None, 0usize);
+    while si < s.len() {
+        if pi < p.len() && (p[pi] == b'?' || p[pi] == s[si]) {
+            pi += 1;
+            si += 1;
+        } else if pi < p.len() && p[pi] == b'*' {
+            star_p = Some(pi);
+            star_s = si;
+            pi += 1;
+        } else if let Some(sp) = star_p {
+            pi = sp + 1;
+            star_s += 1;
+            si = star_s;
+        } else {
+            return false;
         }
     }
-    go(pat.as_bytes(), s.as_bytes())
+    while pi < p.len() && p[pi] == b'*' {
+        pi += 1;
+    }
+    pi == p.len()
 }
 
 impl LoraConfig {
     pub fn scale(&self) -> f32 {
+        if self.r == 0 {
+            return 0.0;
+        }
         if self.rslora {
             self.alpha / (self.r as f32).sqrt()
         } else {
@@ -122,9 +138,15 @@ pub fn parse_name(name: &str) -> Option<(usize, Role, bool)> {
 /// Row permutation between Hugging Face q/k order and llama.cpp's (Llama-architecture GGUFs
 /// store q/k rows interleaved for their rotary layout). `to_gguf` maps HF → GGUF.
 pub fn permute_rows(m: &[f32], heads: usize, cols: usize, to_gguf: bool) -> Vec<f32> {
+    if cols == 0 || heads == 0 || m.is_empty() {
+        return m.to_vec();
+    }
     let rows = m.len() / cols;
     let hd = rows / heads;
     let half = hd / 2;
+    if rows != heads * hd || half * 2 != hd || m.len() != rows * cols {
+        return m.to_vec();
+    }
     let mut out = vec![0f32; m.len()];
     for h in 0..heads {
         for j in 0..2 {
@@ -211,6 +233,9 @@ impl Adapter {
             .map(|(&k, &(a, b))| {
                 let (av, bv) = (&self.params.list[a].value, &self.params.list[b].value);
                 let r = self.cfg.r;
+                if r == 0 {
+                    return (k, 0.0);
+                }
                 let cols = av.len() / r;
                 let rows = bv.len() / r;
                 // tr(BᵀB · AAᵀ)
@@ -268,7 +293,7 @@ impl Adapter {
         }
         let refs: Vec<(String, Vec<usize>, &[f32])> = tensors.iter().map(|(n, s, v)| (n.clone(), s.clone(), &v[..])).collect();
         crate::interp::write_safetensors(&dir.join("adapter_model.safetensors"), &refs, &[("format", "pt")])?;
-        std::fs::write(dir.join("adapter_config.json"), self.cfg.peft_json(base).to_pretty())?;
+        crate::interp::write_atomic(&dir.join("adapter_config.json"), self.cfg.peft_json(base).to_pretty().as_bytes())?;
         Ok(())
     }
 
@@ -285,8 +310,11 @@ impl Adapter {
             if l >= model.blocks.len() {
                 bail!("{name}: the model has {} layers", model.blocks.len());
             }
+            if shape.len() != 2 || shape[0] == 0 || shape[1] == 0 {
+                bail!("{name}: expected a 2-D LoRA tensor, got shape {shape:?}");
+            }
             let w = linear_of(model, l, role).ok_or_else(|| Error::new(format!("{name}: no such projection in this model")))?;
-            let (rows, cols) = (shape[0], *shape.get(1).unwrap_or(&1));
+            let (rows, cols) = (shape[0], shape[1]);
             if (is_b && rows != w.rows) || (!is_b && cols != w.cols) {
                 bail!("{name}: shape {shape:?} does not fit the model's {}×{}", w.rows, w.cols);
             }

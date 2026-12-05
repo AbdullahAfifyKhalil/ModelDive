@@ -76,6 +76,27 @@ impl Studio {
             crate::components::recorder::chip(ui, &mut self.ctx, a, src);
             right -= w + 14.0;
         }
+        // Failed jobs: lay out on the right before the left side so it never overlaps status text
+        // or double-toggles `jobs_open` with the running-jobs click area.
+        let failed = jobs::failures();
+        if !failed.is_empty() {
+            let s = lang::trf("⚠ {} failed", &[&failed.len()]);
+            let w = ui.text_width(&s, 11.5, Font::Medium) + 10.0;
+            let a = flip(Rect::new((right - w).max(inner.x), r.y, w.min((right - inner.x).max(0.0)), r.h));
+            ui.label(a, &s, 11.5, Font::Medium, t.critical);
+            ui.tooltip(a, tr("Jobs that failed: click to see why"));
+            if ui.hover(a) {
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+            }
+            if ui.clicked(a) | ui.a11y_control(modeldive_ui::a11y::Role::Button, a, &s, self.jobs_open) {
+                self.jobs_open = !self.jobs_open;
+                if self.jobs_open {
+                    self.results.open = false;
+                }
+            }
+            JOBS_FAILED_RECT.with(|c| c.set(Some(a)));
+            right -= w + 14.0;
+        }
         // Left side: activities.
         let list = jobs::active();
         let mut x = inner.x;
@@ -86,7 +107,7 @@ impl Studio {
                 Some(_) => lang::tr("Model open · the engine loads when a view needs it"),
                 None => lang::tr("No model open"),
             };
-            ui.label(flip(Rect::new(x, r.y, right - x, r.h)), &state, 11.5, Font::Regular, t.muted);
+            ui.label(flip(Rect::new(x, r.y, (right - x).max(0.0), r.h)), &state, 11.5, Font::Regular, t.muted);
         } else {
             for a in list.iter().rev().take(3) {
                 let label = if a.label.is_empty() { tr("Working") } else { a.label.clone() };
@@ -105,33 +126,14 @@ impl Studio {
             }
             ui.state.animating = true;
             // Clicking the activities opens the list of every job, each with Cancel.
-            let area = flip(Rect::new(inner.x, r.y, (x - inner.x).max(40.0), r.h));
+            let area = flip(Rect::new(inner.x, r.y, (x - inner.x).min((right - inner.x).max(0.0)).max(0.0), r.h));
             ui.tooltip(area, tr("Click for every running job"));
-            if ui.clicked(area) | ui.a11y_control(modeldive_ui::a11y::Role::Button, area, &tr("Click for every running job"), self.jobs_open) {
+            if area.w > 0.0 && (ui.clicked(area) | ui.a11y_control(modeldive_ui::a11y::Role::Button, area, &tr("Click for every running job"), self.jobs_open)) {
                 self.jobs_open = !self.jobs_open;
                 if self.jobs_open {
                     self.results.open = false;
                 }
             }
-        }
-        // Failed jobs: a warning the popover explains ("Ask why this failed").
-        let failed = jobs::failures();
-        if !failed.is_empty() {
-            let s = lang::trf("⚠ {} failed", &[&failed.len()]);
-            let w = ui.text_width(&s, 11.5, Font::Medium) + 10.0;
-            let a = flip(Rect::new((right - w).max(inner.x), r.y, w, r.h));
-            ui.label(a, &s, 11.5, Font::Medium, t.critical);
-            ui.tooltip(a, tr("Jobs that failed: click to see why"));
-            if ui.hover(a) {
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
-            }
-            if ui.clicked(a) | ui.a11y_control(modeldive_ui::a11y::Role::Button, a, &s, self.jobs_open) {
-                self.jobs_open = !self.jobs_open;
-                if self.jobs_open {
-                    self.results.open = false;
-                }
-            }
-            JOBS_FAILED_RECT.with(|c| c.set(Some(a)));
         }
         if list.is_empty() && failed.is_empty() {
             self.jobs_open = false;
@@ -139,23 +141,23 @@ impl Studio {
     }
 
     /// Popovers anchored to the status bar — drawn over the assistant and views so nothing covers them.
-    pub(crate) fn status_popovers(&mut self, ui: &mut Ui, bar: Rect) {
+    pub(crate) fn status_popovers(&mut self, ui: &mut Ui, bar: Rect, allow_escape: bool) {
         if self.jobs_open {
             let list = jobs::active();
             let failed = jobs::failures();
             if list.is_empty() && failed.is_empty() {
                 self.jobs_open = false;
             } else {
-                self.jobs_popover(ui, bar, &list, &failed);
+                self.jobs_popover(ui, bar, &list, &failed, allow_escape);
             }
         }
         if self.results.open {
-            self.history_popover(ui, bar);
+            self.history_popover(ui, bar, allow_escape);
         }
     }
 
     /// Every running job, its progress and a Cancel button, above the status bar.
-    fn jobs_popover(&mut self, ui: &mut Ui, bar: Rect, list: &[jobs::Activity], failed: &[jobs::Failure]) {
+    fn jobs_popover(&mut self, ui: &mut Ui, bar: Rect, list: &[jobs::Activity], failed: &[jobs::Failure], allow_escape: bool) {
         let t = ui.theme.clone();
         let w = 460.0f32.min(bar.w - 24.0);
         let fail_h = if failed.is_empty() { 0.0 } else { 26.0 + failed.len() as f32 * 76.0 };
@@ -214,7 +216,7 @@ impl Studio {
             }
             y - area.y + 4.0
         });
-        if close_jobs || ui.input.key(modeldive_ui::Key::Escape) || (ui.input.pressed && !ui.hover(card) && !ui.hover(bar)) {
+        if close_jobs || (allow_escape && ui.input.key(modeldive_ui::Key::Escape)) || (ui.input.pressed && !ui.hover(card) && !ui.hover(bar)) {
             self.jobs_open = false;
         }
     }

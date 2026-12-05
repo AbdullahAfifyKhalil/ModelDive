@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	Yüklü bir modeli inceleyen veya çalıştıran görünümler — önizlemek ve model açmak için herhangi birine tıklayın
 Welcome screen: open a model from disk, Hugging Face or Kaggle	Karşılama ekranı: diskten, Hugging Face'ten veya Kaggle'dan bir model açın
 or drop a model on this window	veya bu pencereye bir model bırakın
+Could not save custom block: {}	Özel blok kaydedilemedi: {}
+Could not save {}: {}	{} kaydedilemedi: {}
+Could not start a background thread: {}	Arka plan iş parçacığı başlatılamadı: {}
+Could not start session thread: {}	Oturum iş parçacığı başlatılamadı: {}
+Could not write {}: {}	{} yazılamadı: {}
+No candidate tokens were produced.	Aday jeton üretilmedi.
+No forecast to export yet.	Henüz dışa aktarılacak bir tahmin yok.
+No recurrent state recorded	Yinelemeli durum kaydedilmedi
+The background task stopped unexpectedly	Arka plan görevi beklenmedik şekilde durdu
+The probe prompt produced no tokens.	Sondaj istemi hiç jeton üretmedi.
+The prompt produced no tokens.	İstem hiç jeton üretmedi.
+This layer reported no channel data.	Bu katman hiç kanal verisi bildirmedi.

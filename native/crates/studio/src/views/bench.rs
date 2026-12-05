@@ -367,6 +367,15 @@ impl View for Benchmark {
     fn busy(&self) -> bool {
         self.job.is_some() || self.start_requested || (!self.env_ran && std::env::var_os("MODELDIVE_BENCH_RUN").is_some())
     }
+    fn reset(&mut self) {
+        self.job = None;
+        self.live.clear();
+        self.last = None;
+        self.error = None;
+        self.job_runs.clear();
+        self.board = None;
+        self.start_requested = false;
+    }
     fn wants_path(&self) -> bool {
         self.choosing || self.sd.choosing || self.choosing_clap
     }
@@ -390,14 +399,17 @@ impl View for Benchmark {
         self.file = path.to_string();
         self.source = Source::File;
     }
-    fn save_to(&mut self, _ctx: &mut Ctx, path: &str) {
+    fn save_to(&mut self, ctx: &mut Ctx, path: &str) {
         let runs: Vec<Run> = self.history.clone();
         let text = match self.export_kind {
             1 => bench::export(&runs, true),
             2 => Json::Array(runs.iter().map(|r| r.to_json()).collect()).to_pretty(),
             _ => bench::export(&runs, false),
         };
-        let _ = std::fs::write(path, text);
+        match std::fs::write(path, text) {
+            Ok(()) => ctx.notify(modeldive_ui::NoticeKind::Success, trf("Saved {}", &[&path])),
+            Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, trf("Could not save {}: {}", &[&path, &e])),
+        }
     }
     fn data(&self, _ctx: &Ctx) -> modeldive_core::Json {
         use modeldive_core::{obj, Json};

@@ -603,12 +603,21 @@ impl View for DesignView {
                         let mut all = std::fs::read_to_string(&file).ok().and_then(|t| Json::parse(&t).ok()).and_then(|j| j.get("blocks").and_then(Json::as_array).map(|a| a.to_vec())).unwrap_or_default();
                         all.retain(|x| x.get("id").and_then(Json::as_str) != Some(d.id.as_str()));
                         all.push(b);
-                        let _ = std::fs::create_dir_all(dz::user_dir());
-                        let _ = std::fs::write(&file, obj! { "format" => "modeldive-blocks/1", "blocks" => Json::Array(all) }.to_pretty());
-                        let id = d.id.clone();
-                        self.reg.put(d);
-                        self.recompute();
-                        Ok(id)
+                        let saved = std::fs::create_dir_all(dz::user_dir())
+                            .and_then(|()| std::fs::write(&file, obj! { "format" => "modeldive-blocks/1", "blocks" => Json::Array(all) }.to_pretty()));
+                        match saved {
+                            Ok(()) => {
+                                let id = d.id.clone();
+                                self.reg.put(d);
+                                self.recompute();
+                                Ok(id)
+                            }
+                            Err(e) => {
+                                let msg = trf("Could not save custom block: {}", &[&e]);
+                                ctx.notify(modeldive_ui::NoticeKind::Error, msg.clone());
+                                Err(msg)
+                            }
+                        }
                     }
                     Err(e) => Err(e),
                 }

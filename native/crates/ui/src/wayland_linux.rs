@@ -52,6 +52,7 @@ const O_EXCL: c_int = 0x80;
 const O_CLOEXEC: c_int = 0x80000;
 const F_GETFL: c_int = 3;
 const F_SETFL: c_int = 4;
+const F_DUPFD_CLOEXEC: c_int = 1030;
 const O_NONBLOCK: c_int = 0x800;
 const POLLIN: i16 = 1;
 const POLLOUT: i16 = 4;
@@ -171,6 +172,7 @@ struct XkbLib {
     context_new: unsafe extern "C" fn(c_int) -> *mut c_void,
     context_unref: unsafe extern "C" fn(*mut c_void),
     keymap_new_from_string: unsafe extern "C" fn(*mut c_void, *const c_char, c_int, c_int) -> *mut c_void,
+    keymap_new_from_buffer: Option<unsafe extern "C" fn(*mut c_void, *const c_char, usize, c_int, c_int) -> *mut c_void>,
     keymap_unref: unsafe extern "C" fn(*mut c_void),
     state_new: unsafe extern "C" fn(*mut c_void) -> *mut c_void,
     state_unref: unsafe extern "C" fn(*mut c_void),
@@ -202,6 +204,7 @@ fn load_xkb() -> Option<XkbLib> {
             context_new: dlsym_fn(lib, "xkb_context_new")?,
             context_unref: dlsym_fn(lib, "xkb_context_unref")?,
             keymap_new_from_string: dlsym_fn(lib, "xkb_keymap_new_from_string")?,
+            keymap_new_from_buffer: dlsym_fn(lib, "xkb_keymap_new_from_buffer"),
             keymap_unref: dlsym_fn(lib, "xkb_keymap_unref")?,
             state_new: dlsym_fn(lib, "xkb_state_new")?,
             state_unref: dlsym_fn(lib, "xkb_state_unref")?,
@@ -236,8 +239,19 @@ impl XkbState {
                 munmap(ptr, len);
                 return None;
             }
-            // XKB_KEYMAP_FORMAT_TEXT_V1 = 1
-            let keymap = (lib.keymap_new_from_string)(ctx, ptr as *const c_char, 1, 0);
+            // XKB_KEYMAP_FORMAT_TEXT_V1 = 1. Prefer bounded `xkb_keymap_new_from_buffer` so a
+            // keymap without a trailing NUL byte cannot read past the end of the mmap.
+            let keymap = if let Some(from_buf) = lib.keymap_new_from_buffer {
+                let slice = std::slice::from_raw_parts(ptr as *const u8, len);
+                let eff_len = slice.iter().position(|&b| b == 0).unwrap_or(len);
+                from_buf(ctx, ptr as *const c_char, eff_len, 1, 0)
+            } else {
+                let mut copy = std::slice::from_raw_parts(ptr as *const u8, len).to_vec();
+                if copy.last() != Some(&0) {
+                    copy.push(0);
+                }
+                (lib.keymap_new_from_string)(ctx, copy.as_ptr() as *const c_char, 1, 0)
+            };
             munmap(ptr, len);
             if keymap.is_null() {
                 (lib.context_unref)(ctx);
@@ -329,7 +343,21 @@ impl WlConn {
         }
     }
 
-    fn queue(&mut self, msg: WireMsg) {
+    fn queue(&mut self, mut msg: WireMsg) {
+        // Duplicate every outgoing SCM_RIGHTS fd so `WlConn` owns it independently until
+        // `sendmsg` delivers it (callers may close their own fd immediately without causing EBADF).
+        let mut owned = Vec::with_capacity(msg.fds.len());
+        for fd in msg.fds.drain(..) {
+            let dup = unsafe { fcntl(fd, F_DUPFD_CLOEXEC, 0) };
+            if dup < 0 {
+                for d in owned {
+                    unsafe { close(d) };
+                }
+                return;
+            }
+            owned.push(dup);
+        }
+        msg.fds = owned;
         self.out_queue.push_back(msg);
     }
 
@@ -371,13 +399,15 @@ impl WlConn {
             if sent == 0 {
                 return false;
             }
-            if sent >= front.bytes.len() {
+            // Ancillary fds are handed off to the kernel on the first byte written; close our copies now.
+            let m = self.out_queue.front_mut().unwrap();
+            for fd in m.fds.drain(..) {
+                unsafe { close(fd) };
+            }
+            if sent >= m.bytes.len() {
                 self.out_queue.pop_front();
             } else {
-                // Partial write: ancillary fds are delivered on the first byte, so clear them.
-                let m = self.out_queue.front_mut().unwrap();
                 m.bytes.drain(..sent);
-                m.fds.clear();
             }
         }
         true
@@ -441,6 +471,11 @@ impl WlConn {
 
 impl Drop for WlConn {
     fn drop(&mut self) {
+        while let Some(mut msg) = self.out_queue.pop_front() {
+            for fd in msg.fds.drain(..) {
+                unsafe { close(fd) };
+            }
+        }
         while let Some(fd) = self.in_fds.pop_front() {
             unsafe { close(fd) };
         }
@@ -481,7 +516,8 @@ fn create_shm_fd(len: usize) -> Option<c_int> {
     }
 }
 
-/// Double-buffered Wayland shared memory pool (`2 * stride * height`).
+/// Double-buffered Wayland shared memory pool, bucketed to 256 px steps so live resize reuses
+/// the same `memfd` + `wl_shm_pool` without reallocating shared memory on every drag step.
 struct ShmPool {
     pool_id: u32,
     buffers: [u32; 2],
@@ -494,11 +530,17 @@ struct ShmPool {
 }
 
 impl ShmPool {
+    fn bucket(n: usize) -> usize {
+        ((n.max(1) + 255) & !255).max(256)
+    }
+
     fn create(conn: &mut WlConn, shm_id: u32, px_w: usize, px_h: usize) -> Option<Self> {
+        let bw = Self::bucket(px_w);
+        let bh = Self::bucket(px_h);
+        let total = bw.checked_mul(4)?.checked_mul(bh)?.checked_mul(2)?;
         let stride = px_w.checked_mul(4)?;
         let frame = stride.checked_mul(px_h)?;
-        let total = frame.checked_mul(2)?;
-        if total == 0 || total > i32::MAX as usize {
+        if frame == 0 || total == 0 || total > i32::MAX as usize || frame.checked_mul(2)? > total {
             return None;
         }
         let fd = create_shm_fd(total)?;
@@ -514,6 +556,31 @@ impl ShmPool {
         conn.queue(wl::req_shm_pool_create_buffer(pool_id, b0, 0, px_w as i32, px_h as i32, stride as i32, wl::WL_SHM_FORMAT_ARGB8888));
         conn.queue(wl::req_shm_pool_create_buffer(pool_id, b1, frame as i32, px_w as i32, px_h as i32, stride as i32, wl::WL_SHM_FORMAT_ARGB8888));
         Some(Self { pool_id, buffers: [b0, b1], busy: [false, false], fd, ptr: ptr as *mut u8, total, px_w, px_h })
+    }
+
+    /// Re-slice the existing bucketed `wl_shm_pool` for a new size when both buffers are idle
+    /// and the new frame fits comfortably inside `self.total`.
+    fn reconfigure(&mut self, conn: &mut WlConn, px_w: usize, px_h: usize) -> bool {
+        if self.busy[0] || self.busy[1] {
+            return false;
+        }
+        let Some(stride) = px_w.checked_mul(4) else { return false };
+        let Some(frame) = stride.checked_mul(px_h) else { return false };
+        let Some(need) = frame.checked_mul(2) else { return false };
+        if need == 0 || need > self.total || self.total > need.saturating_mul(4).saturating_add(4 * 1024 * 1024) {
+            return false;
+        }
+        for b in self.buffers {
+            conn.queue(wl::req_buffer_destroy(b));
+        }
+        let b0 = conn.objects.alloc(ObjectKind::Buffer);
+        let b1 = conn.objects.alloc(ObjectKind::Buffer);
+        conn.queue(wl::req_shm_pool_create_buffer(self.pool_id, b0, 0, px_w as i32, px_h as i32, stride as i32, wl::WL_SHM_FORMAT_ARGB8888));
+        conn.queue(wl::req_shm_pool_create_buffer(self.pool_id, b1, frame as i32, px_w as i32, px_h as i32, stride as i32, wl::WL_SHM_FORMAT_ARGB8888));
+        self.buffers = [b0, b1];
+        self.px_w = px_w;
+        self.px_h = px_h;
+        true
     }
 
     fn destroy(self, conn: &mut WlConn) {
@@ -572,12 +639,15 @@ struct WaylandApp {
     pointer_id: Option<u32>,
     keyboard_id: Option<u32>,
     data_device_manager_id: Option<u32>,
+    ddm_ver: u32,
     data_device_id: Option<u32>,
     cursor_shape_device_id: Option<u32>,
     // Sizing, scaling and frame pacing
     logical_size: (usize, usize),
+    windowed_size: (usize, usize),
     pending_size: Option<(usize, usize)>,
     pending_states: Option<(bool, bool, bool)>,
+    pending_configure_serial: Option<u32>,
     configured: bool,
     server_decorated: bool,
     maximized: bool,
@@ -585,6 +655,7 @@ struct WaylandApp {
     resizing: bool,
     size_changed: bool,
     scale: i32,
+    preferred_scale: Option<i32>,
     output_scales: HashMap<u32, i32>,
     surface_outputs: Vec<u32>,
     pool: Option<ShmPool>,
@@ -593,6 +664,9 @@ struct WaylandApp {
     // Input and clipboard / DnD
     xkb_lib: Option<XkbLib>,
     xkb: Option<XkbState>,
+    repeat_rate: i32,
+    repeat_delay: i32,
+    held_key: Option<(u32, Instant)>,
     last_serial: u32,
     pointer_enter_serial: u32,
     last_click: Option<(u32, f32, f32)>,
@@ -617,7 +691,13 @@ struct WaylandApp {
 
 impl WaylandApp {
     fn sync_scale(&mut self) {
-        let best = self.surface_outputs.iter().filter_map(|o| self.output_scales.get(o)).copied().max().unwrap_or(self.scale).max(1);
+        let best = if self.compositor_ver < 3 {
+            1
+        } else if let Some(pref) = self.preferred_scale {
+            pref.max(1)
+        } else {
+            self.surface_outputs.iter().filter_map(|o| self.output_scales.get(o)).copied().max().unwrap_or(1).max(1)
+        };
         if best != self.scale {
             self.scale = best;
             self.size_changed = true;
@@ -655,7 +735,7 @@ impl WaylandApp {
     }
 
     fn in_csd_titlebar(&self, mx: f32, my: f32) -> bool {
-        if self.server_decorated || self.fullscreen || self.state.popup.is_some() {
+        if self.server_decorated || self.fullscreen || self.state.popup.is_some() || self.state.modal_active {
             return false;
         }
         let Some((bounds, exclude)) = &self.state.titlebar else { return false };
@@ -685,11 +765,24 @@ impl WaylandApp {
         while Instant::now() < deadline {
             let rem = deadline.saturating_duration_since(Instant::now()).as_millis().max(1) as c_int;
             let mut pfd = PollFd { fd: rfd, events: POLLIN, revents: 0 };
-            if unsafe { poll(&mut pfd, 1, rem) } <= 0 {
+            let pr = unsafe { poll(&mut pfd, 1, rem) };
+            if pr < 0 {
+                if last_errno() == EINTR {
+                    continue;
+                }
+                break;
+            }
+            if pr == 0 {
                 break;
             }
             let n = unsafe { read(rfd, buf.as_mut_ptr() as *mut c_void, buf.len()) };
-            if n <= 0 {
+            if n < 0 {
+                if last_errno() == EINTR {
+                    continue;
+                }
+                break;
+            }
+            if n == 0 {
                 break;
             }
             out.extend_from_slice(&buf[..n as usize]);
@@ -743,7 +836,7 @@ impl WaylandApp {
                 if self.frame_cb == Some(id) {
                     self.frame_cb = None;
                 }
-                self.conn.objects.delete(id);
+                // Do NOT recycle `id` here; the compositor owns it until `DisplayDeleteId`.
             }
             Event::BufferRelease { id } => {
                 if let Some(pool) = self.pool.as_mut() {
@@ -779,11 +872,8 @@ impl WaylandApp {
                 self.sync_scale();
             }
             Event::SurfacePreferredScale { scale } => {
-                let s = scale.max(1);
-                if s != self.scale {
-                    self.scale = s;
-                    self.dirty = true;
-                }
+                self.preferred_scale = Some(scale.max(1));
+                self.sync_scale();
             }
             Event::OutputScale { output, scale } => {
                 self.output_scales.insert(output, scale.max(1));
@@ -794,12 +884,20 @@ impl WaylandApp {
             }
             Event::XdgToplevelConfigure { width, height, maximized, fullscreen, resizing } => {
                 if width > 0 && height > 0 {
-                    self.pending_size = Some((width as usize, height as usize));
+                    let sz = (width as usize, height as usize);
+                    self.pending_size = Some(sz);
+                    if !maximized && !fullscreen {
+                        self.windowed_size = sz;
+                    }
+                } else if !maximized && !fullscreen && (self.maximized || self.fullscreen) {
+                    // Compositor asks us to pick our own unmaximized/unfullscreened size.
+                    self.pending_size = Some(self.windowed_size);
                 }
                 self.pending_states = Some((maximized, fullscreen, resizing));
             }
             Event::XdgSurfaceConfigure { serial } => {
-                self.conn.queue(wl::req_xdg_surface_ack_configure(self.xdg_surface_id, serial));
+                // Defer `ack_configure` until `paint()` commits the matching buffer size.
+                self.pending_configure_serial = Some(serial);
                 if let Some(sz) = self.pending_size.take() {
                     if sz != self.logical_size {
                         self.logical_size = sz;
@@ -855,6 +953,7 @@ impl WaylandApp {
                 self.input.command = false;
                 self.input.shift = false;
                 self.input.option = false;
+                self.held_key = None;
                 self.dirty = true;
             }
             Event::PointerMotion { x, y, .. } => {
@@ -950,64 +1049,30 @@ impl WaylandApp {
                     self.input.option = depressed & (1 << 3) != 0;
                 }
             }
+            Event::KeyboardRepeatInfo { rate, delay } => {
+                self.repeat_rate = rate;
+                self.repeat_delay = delay;
+                if rate <= 0 {
+                    self.held_key = None;
+                }
+            }
             Event::KeyboardKey { serial, key, pressed, .. } => {
                 self.last_serial = serial;
                 if !pressed {
+                    if self.held_key.is_some_and(|(k, _)| k == key) {
+                        self.held_key = None;
+                    }
                     return;
                 }
-                if let Some(xkb) = &self.xkb {
-                    let (sym, text) = xkb.translate(key);
-                    if sym == 0xffc8 || key == 87 {
-                        self.toggle_fullscreen();
-                        return;
-                    }
-                    match wl::keysym_to_key(sym).or_else(|| wl::evdev_to_key(key)) {
-                        Some(k) => self.input.keys.push(k),
-                        None if self.input.command => {
-                            let c = match sym {
-                                0x61..=0x7a | 0x41..=0x5a => Some((sym as u8).to_ascii_lowercase() as char),
-                                0x30..=0x39 => Some(sym as u8 as char),
-                                0x2c => Some(','),
-                                0x5b => Some('['),
-                                0x5d => Some(']'),
-                                _ => None,
-                            };
-                            if let Some(c) = c {
-                                if c == 'v' {
-                                    self.input.paste = Some(self.paste_clipboard());
-                                }
-                                self.input.text.push(c);
-                            }
-                        }
-                        None => {
-                            if !text.is_empty() && text.chars().all(|c| c >= ' ' && c != '\u{7f}') {
-                                self.input.text.push_str(&text);
-                            }
-                        }
-                    }
-                } else {
-                    if key == 87 {
-                        self.toggle_fullscreen();
-                        return;
-                    }
-                    match wl::evdev_to_key(key) {
-                        Some(k) => self.input.keys.push(k),
-                        None => {
-                            if let Some(c) = wl::evdev_to_ascii(key, self.input.shift) {
-                                if self.input.command {
-                                    let lc = c.to_ascii_lowercase();
-                                    if lc == 'v' {
-                                        self.input.paste = Some(self.paste_clipboard());
-                                    }
-                                    self.input.text.push(lc);
-                                } else {
-                                    self.input.text.push(c);
-                                }
-                            }
-                        }
+                if self.dispatch_key(key, false) {
+                    let is_modifier = matches!(key, 29 | 42 | 54 | 56 | 58 | 97 | 100 | 125 | 126);
+                    if !is_modifier && self.repeat_rate > 0 && !self.input.command {
+                        let delay_ms = self.repeat_delay.max(50) as u64;
+                        self.held_key = Some((key, Instant::now() + Duration::from_millis(delay_ms)));
+                    } else {
+                        self.held_key = None;
                     }
                 }
-                self.dirty = true;
             }
             Event::DataDeviceOffer { offer } => {
                 self.conn.objects.register_server(offer, ObjectKind::DataOffer);
@@ -1020,6 +1085,7 @@ impl WaylandApp {
                 if let Some(old) = self.selection_offer.take() {
                     if old != offer {
                         self.conn.queue(wl::req_data_offer_destroy(old));
+                        self.conn.objects.remove_server(old);
                         self.offer_mimes.remove(&old);
                     }
                 }
@@ -1030,7 +1096,7 @@ impl WaylandApp {
                 if offer != 0 {
                     let has_uri = self.offer_mimes.get(&offer).is_some_and(|m| m.iter().any(|x| x == "text/uri-list"));
                     self.conn.queue(wl::req_data_offer_accept(offer, serial, has_uri.then_some("text/uri-list")));
-                    if has_uri {
+                    if has_uri && self.ddm_ver >= 3 {
                         self.conn.queue(wl::req_data_offer_set_actions(offer, wl::WL_DND_ACTION_COPY, wl::WL_DND_ACTION_COPY));
                     }
                 }
@@ -1038,6 +1104,7 @@ impl WaylandApp {
             Event::DataDeviceLeave => {
                 if let Some(old) = self.dnd_offer.take() {
                     self.conn.queue(wl::req_data_offer_destroy(old));
+                    self.conn.objects.remove_server(old);
                     self.offer_mimes.remove(&old);
                 }
             }
@@ -1047,22 +1114,37 @@ impl WaylandApp {
                         self.input.dropped.extend(wl::parse_uri_list(&text));
                         self.dirty = true;
                     }
-                    self.conn.queue(wl::req_data_offer_finish(offer));
+                    if self.ddm_ver >= 3 {
+                        self.conn.queue(wl::req_data_offer_finish(offer));
+                    }
                     self.conn.queue(wl::req_data_offer_destroy(offer));
+                    self.conn.objects.remove_server(offer);
                     self.offer_mimes.remove(&offer);
                 }
             }
             Event::DataSourceSend { fd, .. } => {
-                let bytes = self.clipboard_text.as_deref().unwrap_or("").as_bytes();
-                let mut off = 0;
-                while off < bytes.len() {
-                    let n = unsafe { write(fd, bytes[off..].as_ptr() as *const c_void, bytes.len() - off) };
-                    if n <= 0 {
-                        break;
+                let bytes = self.clipboard_text.as_deref().unwrap_or("").as_bytes().to_vec();
+                // Write asynchronously on a helper thread so a stalled peer never freezes the UI loop.
+                let spawned = std::thread::Builder::new().name("wl-clip-send".into()).spawn(move || {
+                    let mut off = 0;
+                    while off < bytes.len() {
+                        let n = unsafe { write(fd, bytes[off..].as_ptr() as *const c_void, bytes.len() - off) };
+                        if n < 0 {
+                            if last_errno() == EINTR {
+                                continue;
+                            }
+                            break;
+                        }
+                        if n == 0 {
+                            break;
+                        }
+                        off += n as usize;
                     }
-                    off += n as usize;
+                    unsafe { close(fd) };
+                });
+                if spawned.is_err() {
+                    unsafe { close(fd) };
                 }
-                unsafe { close(fd) };
             }
             Event::DataSourceCancelled { source } => {
                 if self.clipboard_source == Some(source) {
@@ -1072,6 +1154,69 @@ impl WaylandApp {
             }
             _ => {}
         }
+    }
+
+    /// Translate one evdev key press (or client-side key repeat) into `Input`. Returns `false` if
+    /// the key was consumed by a window-level action (e.g. F11 fullscreen) and must not repeat.
+    fn dispatch_key(&mut self, key: u32, is_repeat: bool) -> bool {
+        if let Some(xkb) = &self.xkb {
+            let (sym, text) = xkb.translate(key);
+            if sym == 0xffc8 || key == 87 {
+                if !is_repeat {
+                    self.toggle_fullscreen();
+                }
+                return false;
+            }
+            match wl::keysym_to_key(sym).or_else(|| wl::evdev_to_key(key)) {
+                Some(k) => self.input.keys.push(k),
+                None if self.input.command => {
+                    let c = match sym {
+                        0x61..=0x7a | 0x41..=0x5a => Some((sym as u8).to_ascii_lowercase() as char),
+                        0x30..=0x39 => Some(sym as u8 as char),
+                        0x2c => Some(','),
+                        0x5b => Some('['),
+                        0x5d => Some(']'),
+                        _ => None,
+                    };
+                    if let Some(c) = c {
+                        if c == 'v' && !self.input.shift {
+                            self.input.paste = Some(self.paste_clipboard());
+                        }
+                        self.input.shortcuts.push((c, self.input.shift));
+                    }
+                }
+                None => {
+                    if !text.is_empty() && text.chars().all(|c| c >= ' ' && c != '\u{7f}') {
+                        self.input.text.push_str(&text);
+                    }
+                }
+            }
+        } else {
+            if key == 87 {
+                if !is_repeat {
+                    self.toggle_fullscreen();
+                }
+                return false;
+            }
+            match wl::evdev_to_key(key) {
+                Some(k) => self.input.keys.push(k),
+                None => {
+                    if let Some(c) = wl::evdev_to_ascii(key, self.input.shift) {
+                        if self.input.command {
+                            let lc = c.to_ascii_lowercase();
+                            if lc == 'v' && !self.input.shift {
+                                self.input.paste = Some(self.paste_clipboard());
+                            }
+                            self.input.shortcuts.push((lc, self.input.shift));
+                        } else {
+                            self.input.text.push(c);
+                        }
+                    }
+                }
+            }
+        }
+        self.dirty = true;
+        true
     }
 
     fn atspi_window(&self) -> crate::atspi_linux::Window<'_> {
@@ -1130,14 +1275,17 @@ impl WaylandApp {
         }
         let need_pool = self.pool.as_ref().is_none_or(|p| p.px_w != px_w || p.px_h != px_h);
         if need_pool {
-            if let Some(old) = self.pool.take() {
-                if old.busy[0] || old.busy[1] {
-                    self.retired_pools.push(old);
-                } else {
-                    old.destroy(&mut self.conn);
+            let reused = self.pool.as_mut().is_some_and(|p| p.reconfigure(&mut self.conn, px_w, px_h));
+            if !reused {
+                if let Some(old) = self.pool.take() {
+                    if old.busy[0] || old.busy[1] {
+                        self.retired_pools.push(old);
+                    } else {
+                        old.destroy(&mut self.conn);
+                    }
                 }
+                self.pool = ShmPool::create(&mut self.conn, self.shm_id, px_w, px_h);
             }
-            self.pool = ShmPool::create(&mut self.conn, self.shm_id, px_w, px_h);
         }
         let Some(slot) = self.pool.as_ref().and_then(|p| (0..2).find(|&i| !p.busy[i])) else {
             return;
@@ -1188,6 +1336,10 @@ impl WaylandApp {
             pool.busy[slot] = true;
             pool.buffers[slot]
         };
+        if let Some(serial) = self.pending_configure_serial.take() {
+            self.conn.queue(wl::req_xdg_surface_ack_configure(self.xdg_surface_id, serial));
+            self.conn.queue(wl::req_xdg_surface_set_window_geometry(self.xdg_surface_id, 0, 0, self.logical_size.0 as i32, self.logical_size.1 as i32));
+        }
         if self.compositor_ver >= 3 {
             self.conn.queue(wl::req_surface_set_buffer_scale(self.surface_id, scale));
         }
@@ -1259,7 +1411,7 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
                     _ => {}
                 },
                 Ok(Some(Event::SyncDone { id, .. })) if id == sync_id => {
-                    conn.objects.delete(id);
+                    // Wait for `DisplayDeleteId` before recycling `sync_id`.
                     synced = true;
                 }
                 Ok(Some(Event::DisplayDeleteId { id })) => conn.objects.delete(id),
@@ -1300,11 +1452,15 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         id
     });
 
-    let data_device_manager_id = globals.data_device_manager.map(|(n, v)| {
-        let id = conn.objects.alloc(ObjectKind::DataDeviceManager);
-        conn.queue(wl::req_registry_bind(reg_id, n, "wl_data_device_manager", v.min(3), id));
-        id
-    });
+    let (data_device_manager_id, ddm_ver) = match globals.data_device_manager {
+        Some((n, v)) => {
+            let ver = v.min(3);
+            let id = conn.objects.alloc(ObjectKind::DataDeviceManager);
+            conn.queue(wl::req_registry_bind(reg_id, n, "wl_data_device_manager", ver, id));
+            (Some(id), ver)
+        }
+        None => (None, 0),
+    };
     let data_device_id = match (data_device_manager_id, seat_id) {
         (Some(mgr), Some(seat)) => {
             let id = conn.objects.alloc(ObjectKind::DataDevice);
@@ -1346,6 +1502,7 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
     // Avoid SIGPIPE killing the process if a clipboard peer closes its pipe early.
     unsafe { signal(SIGPIPE, SIG_IGN) };
 
+    let init_logical = ((width as usize).max(1), (height as usize).max(1));
     let mut state = WaylandApp {
         conn,
         app,
@@ -1363,11 +1520,14 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         pointer_id: None,
         keyboard_id: None,
         data_device_manager_id,
+        ddm_ver,
         data_device_id,
         cursor_shape_device_id: None,
-        logical_size: ((width as usize).max(1), (height as usize).max(1)),
+        logical_size: init_logical,
+        windowed_size: init_logical,
         pending_size: None,
         pending_states: None,
+        pending_configure_serial: None,
         configured: false,
         server_decorated: false,
         maximized: false,
@@ -1375,6 +1535,7 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         resizing: false,
         size_changed: false,
         scale: 1,
+        preferred_scale: None,
         output_scales: HashMap::new(),
         surface_outputs: Vec::new(),
         pool: None,
@@ -1382,6 +1543,9 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         frame_cb: None,
         xkb_lib: load_xkb(),
         xkb: None,
+        repeat_rate: 25,
+        repeat_delay: 400,
+        held_key: None,
         last_serial: 0,
         pointer_enter_serial: 0,
         last_click: None,
@@ -1428,6 +1592,18 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         if state.quit {
             break;
         }
+        // Client-side keyboard auto-repeat driven by `wl_keyboard.repeat_info`.
+        if let Some((key, next_at)) = state.held_key {
+            let now = Instant::now();
+            if now >= next_at {
+                if state.repeat_rate > 0 && state.dispatch_key(key, true) {
+                    let step_ms = (1000 / state.repeat_rate.max(1)).max(10) as u64;
+                    state.held_key = Some((key, now + Duration::from_millis(step_ms)));
+                } else {
+                    state.held_key = None;
+                }
+            }
+        }
         state.atspi_pump();
         state.run_requests();
         if state.last_dark_check.elapsed().as_secs() >= 10 {
@@ -1440,7 +1616,7 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         }
 
         let want_draw = state.configured && (state.dirty || state.size_changed || state.app.busy() || crate::probing());
-        let wait = if !want_draw {
+        let mut wait = if !want_draw {
             Duration::from_millis(250)
         } else if !state.size_changed && !state.resizing && state.frame_cb.is_some() && state.last_frame.elapsed() < Duration::from_millis(50) {
             // Wait for the compositor's wl_surface.frame callback (capped at 50 ms).
@@ -1454,6 +1630,9 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
                 INTERVAL - since
             }
         };
+        if let Some((_, next_at)) = state.held_key {
+            wait = wait.min(next_at.saturating_duration_since(Instant::now()).max(Duration::from_millis(1)));
+        }
 
         if !state.conn.flush() {
             break;

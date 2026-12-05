@@ -1243,6 +1243,12 @@ impl View for ModelCard {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn reset(&mut self) {
+        self.card = None;
+        self.made_for.clear();
+        self.made_at = 0.0;
+        self.saved = None;
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         self.card.as_ref().map(|c| c.markdown(&crate::trust::today())).unwrap_or_else(|| "Model card: no model open.".into())
     }

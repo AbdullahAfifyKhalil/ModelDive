@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	Weergaven die een geladen model inspecteren of uitvoeren — klik erop om te bekijken en een model te openen
 Welcome screen: open a model from disk, Hugging Face or Kaggle	Welkomstscherm: open een model vanaf schijf, Hugging Face of Kaggle
 or drop a model on this window	of sleep een model naar dit venster
+Could not save custom block: {}	Kan aangepast blok niet opslaan: {}
+Could not save {}: {}	Kan {} niet opslaan: {}
+Could not start a background thread: {}	Kan geen achtergrondthread starten: {}
+Could not start session thread: {}	Kan sessiethread niet starten: {}
+Could not write {}: {}	Kan {} niet schrijven: {}
+No candidate tokens were produced.	Er zijn geen kandidaat-tokens geproduceerd.
+No forecast to export yet.	Nog geen voorspelling om te exporteren.
+No recurrent state recorded	Geen recurrente toestand vastgelegd
+The background task stopped unexpectedly	De achtergrondtaak is onverwacht gestopt
+The probe prompt produced no tokens.	De testprompt heeft geen tokens geproduceerd.
+The prompt produced no tokens.	De prompt heeft geen tokens geproduceerd.
+This layer reported no channel data.	Deze laag heeft geen kanaalgegevens gerapporteerd.

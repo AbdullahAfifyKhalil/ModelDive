@@ -286,7 +286,7 @@ impl Assistant {
                             let mut ix = 11.0;
                             for img in images {
                                 let avail = (bubble.w - 11.0 - ix).max(0.0);
-                                if avail < 52.0 {
+                                if avail < 68.0 {
                                     break;
                                 }
                                 let want_w = if img.thumb.is_some() { 48.0 + ui.text_width(&img.name, 10.5, Font::Regular) + 12.0 } else { ui.text_width(&img.name, 10.5, Font::Regular) + 16.0 };
@@ -605,12 +605,13 @@ fn step(ui: &mut Ui, r: Rect, c: &super::Call, names: &std::collections::HashMap
     let open_l = tr("Open");
     let ow = if view.is_some() { ui.text_width(&open_l, 11.5, Font::Medium) + 14.0 } else { 0.0 };
     let row = Rect::new(r.x, r.y, r.w, 24.0);
-    let head = Rect::new(row.x, row.y, row.w - ow - 4.0, row.h);
+    let head_w = (row.w - ow - 4.0).max(0.0);
+    let head = ui.at(row, 0.0, head_w, row.y, row.h);
     let hover = ui.hover(head);
     ui.canvas.fill_round_rect(row, 6.0, if hover { t.wash.mix(t.ink, 0.05) } else { t.wash });
     let mark = if running { "…" } else if open { "▾" } else { "▸" };
-    let s = ui.text.fit(&format!("{mark} ⚙ {text}"), head.w - 12.0, 11.5, Font::Regular, ui.canvas.scale);
-    ui.label(ui.at(row, 8.0, head.w - 10.0, row.y, row.h), &s, 11.5, Font::Regular, t.ink2);
+    let s = ui.text.fit(&format!("{mark} ⚙ {text}"), (head.w - 12.0).max(0.0), 11.5, Font::Regular, ui.canvas.scale);
+    ui.label(ui.at(row, 8.0, (head.w - 10.0).max(0.0), row.y, row.h), &s, 11.5, Font::Regular, t.ink2);
     note("step", row);
     let mut act = None;
     if hover {

@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	Подання для аналізу й запуску завантаженої моделі — натисніть будь-яке, щоб переглянути й відкрити модель
 Welcome screen: open a model from disk, Hugging Face or Kaggle	Початковий екран: відкрити модель із диска, Hugging Face або Kaggle
 or drop a model on this window	або перетягніть модель у це вікно
+Could not save custom block: {}	Не вдалося зберегти власний блок: {}
+Could not save {}: {}	Не вдалося зберегти {}: {}
+Could not start a background thread: {}	Не вдалося запустити фоновий потік: {}
+Could not start session thread: {}	Не вдалося запустити потік сеансу: {}
+Could not write {}: {}	Не вдалося записати {}: {}
+No candidate tokens were produced.	Не згенеровано жодного токена-кандидата.
+No forecast to export yet.	Поки немає прогнозу для експорту.
+No recurrent state recorded	Рекурентний стан не записано
+The background task stopped unexpectedly	Фонове завдання несподівано зупинилося
+The probe prompt produced no tokens.	Перевірочний запит не дав жодного токена.
+The prompt produced no tokens.	Запит не дав жодного токена.
+This layer reported no channel data.	Цей шар не повідомив даних каналів.

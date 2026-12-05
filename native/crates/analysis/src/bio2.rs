@@ -177,12 +177,19 @@ pub fn sp_score(rows: &[String], ma: f64, mi: f64, gap: f64) -> f64 {
 // ---------------------------------------------------------------- BLAST-style seeding + Karlin–Altschul
 
 /// Karlin–Altschul λ for a DNA match/mismatch score with uniform base frequencies: the positive
-/// root of Σ p_i p_j e^{λ s_ij} = 1 (bisection).
+/// root of Σ p_i p_j e^{λ s_ij} = 1 (bisection). Returns `0.0` if the scoring system does not
+/// have negative expected score (`0.25·ma + 0.75·mi < 0`) and `ma > 0 > mi`.
 pub fn ka_lambda(ma: f64, mi: f64) -> f64 {
+    if !ma.is_finite() || !mi.is_finite() || ma <= 0.0 || mi >= 0.0 || 0.25 * ma + 0.75 * mi >= 0.0 {
+        return 0.0;
+    }
     let f = |l: f64| 0.25 * (l * ma).exp() + 0.75 * (l * mi).exp() - 1.0;
     let (mut lo, mut hi) = (1e-6, 1.0);
-    while f(hi) < 0.0 {
+    while f(hi) < 0.0 && hi < 1e6 {
         hi *= 2.0;
+    }
+    if !(f(hi) >= 0.0) {
+        return 0.0;
     }
     for _ in 0..200 {
         let m = 0.5 * (lo + hi);
@@ -226,7 +233,7 @@ pub fn blast(query: &str, subject: &str, w: usize, ma: f64, mi: f64, xdrop: f64,
     let lam = ka_lambda(ma, mi);
     let (k, _) = ka_k(ma, mi);
     let mut words: std::collections::HashMap<&[u8], Vec<usize>> = Default::default();
-    if q.len() < w || s.len() < w {
+    if w == 0 || q.len() < w || s.len() < w {
         return vec![];
     }
     for i in 0..=q.len() - w {
@@ -278,12 +285,12 @@ pub fn blast(query: &str, subject: &str, w: usize, ma: f64, mi: f64, xdrop: f64,
             let ev = k * q.len() as f64 * s.len() as f64 * (-lam * best).exp();
             let bits = (lam * best - k.ln()) / std::f64::consts::LN_2;
             if t.want() {
-                t.step(format!("seed q{i} s{j} → HSP len {len}, S={best}, E={ev:.2e}"), Frame::Text { text: subject.to_string(), pat: query[qs..qs + len].to_string(), at: ss, hi: (ss..ss + len).collect(), table: vec![] });
+                t.step(format!("seed q{i} s{j} → HSP len {len}, S={best}, E={ev:.2e}"), Frame::Text { text: subject.to_string(), pat: String::from_utf8_lossy(&q[qs..qs + len]).into_owned(), at: ss, hi: (ss..ss + len).collect(), table: vec![] });
             }
             out.push(Hsp { q_start: qs, s_start: ss, len, score: best, bits, evalue: ev });
         }
     }
-    out.sort_by(|a, b| a.evalue.partial_cmp(&b.evalue).unwrap());
+    out.sort_by(|a, b| a.evalue.total_cmp(&b.evalue));
     out.dedup_by(|a, b| a.q_start == b.q_start && a.s_start == b.s_start && a.len == b.len);
     out
 }

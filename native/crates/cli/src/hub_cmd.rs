@@ -52,7 +52,7 @@ pub fn hub_cmd(args: &[String]) -> Result<Json> {
         Some("open") => {
             let s = open(&arg(1))?;
             let summary = modeldive_core::summary::summarize(s.as_ref());
-            Ok(obj! { "format" => s.format(), "tensors" => s.tensors().len(), "params" => summary.get("parameters").cloned(), "bytes" => stats() })
+            Ok(obj! { "format" => s.format(), "tensors" => s.tensors().len(), "params" => summary.get("params").cloned(), "bytes" => stats() })
         }
         Some("tensor") => {
             let s = open(&arg(1))?;

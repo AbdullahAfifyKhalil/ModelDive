@@ -97,12 +97,16 @@ pub fn run(args: &[String]) -> Result<Json> {
         }
         "fork" => {
             let ids = lm.encode(&text);
+            if ids.is_empty() {
+                return Err(Error::new("input produced no tokens"));
+            }
             let at: usize = need(rest, "at")?;
             let token: u32 = need(rest, "token")?;
-            let prefix = &ids[..(at + 1).min(ids.len())];
+            let prefix = &ids[..at.saturating_add(1).min(ids.len())];
             let s = modeldive_engine::inspect::Sampling::greedy();
             let out = interp::fork(m, prefix, token, &s, opt(rest, "max").unwrap_or(16), &lm.tok.eos)?;
-            Ok(obj! { "ids" => out.clone(), "text" => lm.tok.decode(&out, true), "continuation" => lm.tok.decode(&out[prefix.len()..], true) })
+            let tail = out.get(prefix.len()..).unwrap_or(&[]);
+            Ok(obj! { "ids" => out.clone(), "text" => lm.tok.decode(&out, true), "continuation" => lm.tok.decode(tail, true) })
         }
         "lens-train" => {
             let out: String = need(rest, "out")?;
@@ -114,48 +118,72 @@ pub fn run(args: &[String]) -> Result<Json> {
         }
         "lens" => {
             let ids = lm.encode(&text);
+            if ids.is_empty() {
+                return Err(Error::new("input produced no tokens"));
+            }
             let tuned = text_opt(rest, "tuned").map(|p| interp::TunedLens::load(std::path::Path::new(&p))).transpose()?;
             let (plain_kl, tuned_kl) = interp::lens_kl(m, &ids, tuned.as_ref())?;
             let (trace, _) = interp::full_trace(m, &ids, &Controls::default())?;
             let n = ids.len();
-            let last = |s: &[f32]| s[(n - 1) * d..n * d].to_vec();
-            let rows: Vec<Json> = trace
-                .states
-                .iter()
-                .enumerate()
-                .map(|(i, s)| {
-                    let plain = modeldive_engine::inspect::top_k(&modeldive_engine::model::softmax_vec(&m.logits(&last(s), 1)), 3);
-                    let t = tuned.as_ref().map(|l| modeldive_engine::inspect::top_k(&modeldive_engine::model::softmax_vec(&l.logits(m, i, &last(s), 1)), 3));
-                    obj! { "state" => i as i64, "plain" => lm.pairs(&plain), "tuned" => t.map(|t| lm.pairs(&t)).unwrap_or(Json::Null),
-                           "kl_plain" => plain_kl[i], "kl_tuned" => tuned_kl.get(i).copied().map(Json::from).unwrap_or(Json::Null) }
-                })
-                .collect();
+            let mut rows = Vec::with_capacity(trace.states.len());
+            for (i, s) in trace.states.iter().enumerate() {
+                let h = s.get((n - 1) * d..n * d).ok_or_else(|| Error::new("state vector shorter than expected"))?;
+                let plain = modeldive_engine::inspect::top_k(&modeldive_engine::model::softmax_vec(&m.logits(h, 1)), 3);
+                let t = tuned.as_ref().map(|l| modeldive_engine::inspect::top_k(&modeldive_engine::model::softmax_vec(&l.logits(m, i, h, 1)), 3));
+                rows.push(obj! { "state" => i as i64, "plain" => lm.pairs(&plain), "tuned" => t.map(|t| lm.pairs(&t)).unwrap_or(Json::Null),
+                       "kl_plain" => plain_kl.get(i).copied().unwrap_or(0.0), "kl_tuned" => tuned_kl.get(i).copied().map(Json::from).unwrap_or(Json::Null) });
+            }
             Ok(obj! { "states" => Json::Array(rows) })
         }
         "lens-logits" => {
             let ids = lm.encode(&text);
+            if ids.is_empty() {
+                return Err(Error::new("input produced no tokens"));
+            }
             let lens = interp::TunedLens::load(std::path::Path::new(&need::<String>(rest, "tuned")?))?;
             let i: usize = need(rest, "state")?;
             let (trace, _) = interp::full_trace(m, &ids, &Controls::default())?;
+            let state = trace.states.get(i).ok_or_else(|| Error::new(format!("state {i} out of range (0..{})", trace.states.len())))?;
             let n = ids.len();
-            let h = &trace.states[i][(n - 1) * d..n * d];
+            let h = state.get((n - 1) * d..n * d).ok_or_else(|| Error::new("state vector shorter than expected"))?;
             let logits = lens.logits(m, i, h, 1);
             write_f32(&need::<String>(rest, "out")?, &logits)?;
             Ok(obj! { "vocab" => logits.len() as i64 })
         }
         "components" => {
             let ids = lm.encode(&text);
+            if ids.is_empty() {
+                return Err(Error::new("input produced no tokens"));
+            }
             let layer: usize = need(rest, "layer")?;
-            let pos = opt(rest, "pos").unwrap_or(ids.len() - 1);
+            if layer >= m.layers() {
+                return Err(Error::new(format!("layer {layer} out of range (0..{})", m.layers())));
+            }
+            let pos = opt(rest, "pos").unwrap_or_else(|| ids.len() - 1);
+            if pos >= ids.len() {
+                return Err(Error::new(format!("pos {pos} out of range (0..{})", ids.len())));
+            }
             let (trace, _) = interp::full_trace(m, &ids, &Controls::default())?;
             let rows = interp::component_lens(m, &trace, layer, pos, opt(rest, "k").unwrap_or(5));
             Ok(Json::Array(rows.iter().map(|(p, top)| obj! { "part" => p.label(), "top" => lm.pairs(top) }).collect()))
         }
         "dla" => {
             let ids = lm.encode(&text);
+            if ids.is_empty() {
+                return Err(Error::new("input produced no tokens"));
+            }
+            let pos = opt(rest, "pos").unwrap_or_else(|| ids.len() - 1);
+            if pos >= ids.len() {
+                return Err(Error::new(format!("pos {pos} out of range (0..{})", ids.len())));
+            }
             let (trace, logits) = interp::full_trace(m, &ids, &Controls::default())?;
-            let pos = opt(rest, "pos").unwrap_or(ids.len() - 1);
-            let token = opt(rest, "token").unwrap_or_else(|| modeldive_engine::inspect::argmax(&logits[pos * m.vocab..(pos + 1) * m.vocab]));
+            let start = pos.checked_mul(m.vocab).ok_or_else(|| Error::new("logit offset overflow"))?;
+            let end = start.checked_add(m.vocab).ok_or_else(|| Error::new("logit offset overflow"))?;
+            let row = logits.get(start..end).ok_or_else(|| Error::new("logits shorter than expected"))?;
+            let token = opt(rest, "token").unwrap_or_else(|| modeldive_engine::inspect::argmax(row));
+            if (token as usize) >= m.vocab {
+                return Err(Error::new(format!("token {token} out of range (vocab {})", m.vocab)));
+            }
             let dec = interp::decompose(m, &ids, &trace, &logits, pos, token);
             Ok(obj! { "token" => token, "text" => lm.piece(token), "logit" => dec.logit, "sum" => dec.sum, "approximate" => dec.approximate,
                       "parts" => Json::Array(dec.parts.iter().map(|(p, v)| obj! { "part" => p.label(), "value" => *v }).collect()) })
@@ -196,6 +224,9 @@ pub fn run(args: &[String]) -> Result<Json> {
         "sae" => {
             let s = Sae::open(std::path::Path::new(&need::<String>(rest, "sae")?))?;
             let ids = lm.encode(&text);
+            if ids.is_empty() {
+                return Err(Error::new("input produced no tokens"));
+            }
             let mut trace = Trace::default();
             m.forward(&ids, &mut m.new_cache(), &Controls::default(), s.hook.record(), &mut trace)?;
             let x = s.hook.read(&trace).ok_or_else(|| Error::new("The model has no such hook point."))?;
@@ -209,7 +240,7 @@ pub fn run(args: &[String]) -> Result<Json> {
             let top = opt(rest, "top").unwrap_or(5);
             let per: Vec<Json> = (0..n)
                 .map(|i| {
-                    let row = &f[i * s.d_sae..(i + 1) * s.d_sae];
+                    let row = f.get(i * s.d_sae..(i + 1) * s.d_sae).unwrap_or(&[]);
                     let best = modeldive_engine::inspect::top_k(row, top);
                     obj! { "text" => lm.piece(ids[i]), "features" => Json::Array(best.into_iter().filter(|(_, v)| *v > 0.0).map(|(k, v)| obj! { "feature" => k, "act" => v }).collect()) }
                 })
@@ -229,13 +260,26 @@ pub fn run(args: &[String]) -> Result<Json> {
                 Some("mlp") => sae::Hook::MlpOut(layer),
                 _ => sae::Hook::ResidPost(layer),
             };
+            let features = opt(rest, "features").unwrap_or(2048);
+            if features == 0 {
+                return Err(Error::new("features must be greater than 0"));
+            }
+            if d == 0 {
+                return Err(Error::new("model hidden size is 0"));
+            }
             let docs = lm.docs(&text, 100_000)?;
+            if docs.is_empty() {
+                return Err(Error::new("corpus is empty"));
+            }
             let limit: usize = opt(rest, "tokens").unwrap_or(20_000);
             let started = std::time::Instant::now();
             let x = sae::collect(m, &docs, hook, limit, opt(rest, "skip").unwrap_or(1), &|_| {})?;
             let n = x.len() / d;
+            if n == 0 {
+                return Err(Error::new("no activations collected from corpus"));
+            }
             let collect_s = started.elapsed().as_secs_f64();
-            let mut cfg = sae::TrainConfig { d_sae: opt(rest, "features").unwrap_or(2048), steps: opt(rest, "steps").unwrap_or(1500), batch: opt(rest, "batch").unwrap_or(512), lr: opt(rest, "lr").unwrap_or(4e-4), ..Default::default() };
+            let mut cfg = sae::TrainConfig { d_sae: features, steps: opt(rest, "steps").unwrap_or(1500), batch: opt(rest, "batch").unwrap_or(512), lr: opt(rest, "lr").unwrap_or(4e-4), ..Default::default() };
             if let Some(l1) = opt::<f32>(rest, "l1") {
                 cfg.activation = sae::Activation::Relu;
                 cfg.l1 = l1;
@@ -244,18 +288,23 @@ pub fn run(args: &[String]) -> Result<Json> {
             }
             // Hold out every tenth activation for evaluation.
             let (mut train, mut held) = (Vec::new(), Vec::new());
-            for (i, row) in x.chunks(d).enumerate() {
+            for (i, row) in x.chunks_exact(d).enumerate() {
                 if i % 10 == 9 { held.extend_from_slice(row) } else { train.extend_from_slice(row) }
+            }
+            if train.is_empty() {
+                return Err(Error::new("no training activations available"));
             }
             let (s, points) = sae::train(&train, train.len() / d, d, hook, &cfg, |_| true)?;
             let (mse, l0, ev) = sae::quality(&s, &held, held.len() / d);
             // Dead on the held-out set: features that never fire.
             let f = s.encode(&held, held.len() / d);
             let mut fired = vec![false; s.d_sae];
-            for row in f.chunks(s.d_sae) {
-                for (k, v) in row.iter().enumerate() {
-                    if *v > 0.0 {
-                        fired[k] = true;
+            if s.d_sae > 0 {
+                for row in f.chunks(s.d_sae) {
+                    for (k, v) in row.iter().enumerate() {
+                        if *v > 0.0 {
+                            fired[k] = true;
+                        }
                     }
                 }
             }
@@ -268,17 +317,31 @@ pub fn run(args: &[String]) -> Result<Json> {
         }
         "states" => {
             let ids = lm.encode(&text);
+            if ids.is_empty() {
+                return Err(Error::new("input produced no tokens"));
+            }
             let i: usize = need(rest, "state")?;
             let mut trace = Trace::default();
             m.forward(&ids, &mut m.new_cache(), &Controls::default(), Record { states: true, ..Default::default() }, &mut trace)?;
-            write_f32(&need::<String>(rest, "out")?, &trace.states[i])?;
+            let state = trace.states.get(i).ok_or_else(|| Error::new(format!("state {i} out of range (0..{})", trace.states.len())))?;
+            write_f32(&need::<String>(rest, "out")?, state)?;
             Ok(obj! { "tokens" => ids.len() as i64, "hidden" => d as i64 })
         }
         "cka" => {
             let docs = lm.docs(&text, 400)?;
+            if docs.is_empty() {
+                return Err(Error::new("corpus is empty"));
+            }
+            if d == 0 {
+                return Err(Error::new("model hidden size is 0"));
+            }
             let limit = opt(rest, "tokens").unwrap_or(256);
             let a = interp::collect_states(m, &docs, limit, &|_| {})?;
-            let n = a[0].len() / d;
+            let first = a.first().ok_or_else(|| Error::new("no states collected from corpus"))?;
+            let n = first.len() / d;
+            if n == 0 {
+                return Err(Error::new("no activations collected from corpus"));
+            }
             match text_opt(rest, "other") {
                 Some(other) => {
                     let o = load_lm(&other)?;
@@ -303,13 +366,23 @@ fn scan_lm(m: &Model, spec: &str, wins: &[(usize, Vec<u32>)], top: usize) -> Res
     let parts: Vec<&str> = spec.split(':').collect();
     let num = |i: usize| -> Result<usize> { parts.get(i).and_then(|v| v.parse().ok()).ok_or_else(|| Error::new("probe=KIND:LAYER:INDEX")) };
     if parts[0] == "sae" {
+        if parts.len() < 3 {
+            return Err(Error::new("probe=sae:DIR:FEATURE"));
+        }
         let f: usize = parts.last().and_then(|v| v.parse().ok()).ok_or_else(|| Error::new("probe=sae:DIR:FEATURE"))?;
         let dir = parts[1..parts.len() - 1].join(":");
         let s = Sae::open(std::path::Path::new(&dir))?;
+        if s.d_sae == 0 {
+            return Err(Error::new("SAE has 0 features"));
+        }
+        let feat = f.min(s.d_sae.saturating_sub(1));
         let measure = |t: &Trace, n: usize| -> Vec<f32> {
             let x = s.hook.read(t).unwrap_or_default();
+            if x.len() < n.saturating_mul(s.d_in) {
+                return vec![0.0; n];
+            }
             let feats = s.encode(&x, n);
-            (0..n).map(|i| feats[i * s.d_sae + f.min(s.d_sae - 1)]).collect()
+            (0..n).map(|i| feats.get(i * s.d_sae + feat).copied().unwrap_or(0.0)).collect()
         };
         return interp::scan(m, wins, s.hook.record(), &measure, top, |_, _| true);
     }
@@ -328,6 +401,12 @@ fn encoder(path: &str, what: &str, corpus: &str, rest: &[String]) -> Result<Json
     let enc = modeldive_engine::encoder::open(std::path::Path::new(path))?;
     let texts = interp::corpus(std::path::Path::new(corpus), opt(rest, "docs").unwrap_or(200))?;
     let d = enc.hidden;
+    if d == 0 {
+        return Err(Error::new("encoder hidden size is 0"));
+    }
+    if texts.is_empty() {
+        return Err(Error::new("corpus is empty"));
+    }
     match what {
         "cka" => {
             // Mean-pooled states, one row per text.
@@ -340,8 +419,10 @@ fn encoder(path: &str, what: &str, corpus: &str, rest: &[String]) -> Result<Json
                 }
                 for (dst, s) in states.iter_mut().zip(&p.states) {
                     let mut mean = vec![0f32; d];
-                    for row in s.chunks(d).take(n) {
-                        mean.iter_mut().zip(row).for_each(|(a, b)| *a += b / n as f32);
+                    if n > 0 {
+                        for row in s.chunks(d).take(n) {
+                            mean.iter_mut().zip(row).for_each(|(a, b)| *a += b / n as f32);
+                        }
                     }
                     dst.extend(mean);
                 }
@@ -356,13 +437,13 @@ fn encoder(path: &str, what: &str, corpus: &str, rest: &[String]) -> Result<Json
         _ => {
             let spec: String = need(rest, "probe")?;
             let parts: Vec<usize> = spec.split(':').skip(1).filter_map(|v| v.parse().ok()).collect();
-            let (layer, unit) = (parts.first().copied().unwrap_or(0), parts.get(1).copied().unwrap_or(0).min(d - 1));
+            let (layer, unit) = (parts.first().copied().unwrap_or(0), parts.get(1).copied().unwrap_or(0).min(d.saturating_sub(1)));
             let mut best = interp::TopExamples::new(opt(rest, "top").unwrap_or(10));
             for (i, (t, _)) in texts.iter().enumerate() {
                 let p = enc.forward(t, None, true)?;
-                let s = &p.states[(layer + 1).min(p.states.len() - 1)];
+                let Some(s) = p.states.get(layer.saturating_add(1)).or_else(|| p.states.last()) else { continue };
                 let n = p.encoding.ids.len();
-                best.offer(i, &p.encoding.ids, &(0..n).map(|k| s[k * d + unit]).collect::<Vec<f32>>(), 16);
+                best.offer(i, &p.encoding.ids, &(0..n).map(|k| s.get(k * d + unit).copied().unwrap_or(0.0)).collect::<Vec<f32>>(), 16);
             }
             Ok(obj! { "examples" => Json::Array(best.examples.iter().map(|e| obj! { "doc" => e.doc as i64, "max" => e.max, "pieces" => Json::Array(e.tokens.iter().map(|&t| Json::from(enc.tokenizer.display(t))).collect()), "acts" => e.acts.clone() }).collect()) })
         }

@@ -76,17 +76,26 @@ pub fn penalize(logits: &mut [f32], history: &[u32], s: &Sampling) {
 
 /// Choose a token from logits (already penalised).
 pub fn sample(logits: &[f32], s: &Sampling, rng: &mut Rng) -> u32 {
+    if logits.is_empty() {
+        return 0;
+    }
     if s.temperature <= 0.0 || s.top_k == 1 {
         return argmax(logits);
     }
-    let mut order: Vec<usize> = (0..logits.len()).collect();
-    let k = if s.top_k == 0 { logits.len() } else { s.top_k.min(logits.len()) };
-    order.select_nth_unstable_by(k - 1, |&a, &b| logits[b].partial_cmp(&logits[a]).unwrap_or(std::cmp::Ordering::Equal));
+    let mut order: Vec<usize> = (0..logits.len()).filter(|&i| logits[i].is_finite()).collect();
+    if order.is_empty() {
+        return 0;
+    }
+    let k = if s.top_k == 0 { order.len() } else { s.top_k.min(order.len()) };
+    order.select_nth_unstable_by(k - 1, |&a, &b| logits[b].total_cmp(&logits[a]));
     order.truncate(k);
-    order.sort_by(|&a, &b| logits[b].partial_cmp(&logits[a]).unwrap_or(std::cmp::Ordering::Equal));
+    order.sort_by(|&a, &b| logits[b].total_cmp(&logits[a]));
     let top = logits[order[0]];
     let mut p: Vec<f32> = order.iter().map(|&i| ((logits[i] - top) / s.temperature).exp()).collect();
     let total: f32 = p.iter().sum();
+    if total <= 0.0 || !total.is_finite() {
+        return order[0] as u32;
+    }
     p.iter_mut().for_each(|v| *v /= total);
     // min-p: drop tokens far less likely than the best one.
     let floor = p[0] * s.min_p;
@@ -112,13 +121,12 @@ pub fn sample(logits: &[f32], s: &Sampling, rng: &mut Rng) -> u32 {
 }
 
 pub fn argmax(v: &[f32]) -> u32 {
-    let mut best = 0;
-    for (i, x) in v.iter().enumerate() {
-        if *x > v[best] {
-            best = i;
-        }
-    }
-    best as u32
+    v.iter()
+        .enumerate()
+        .filter(|(_, x)| x.is_finite())
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .map(|(i, _)| i as u32)
+        .unwrap_or(0)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -142,9 +150,9 @@ pub fn top_k(probs: &[f32], k: usize) -> Vec<(u32, f32)> {
         return Vec::new();
     }
     let mut idx: Vec<usize> = (0..probs.len()).collect();
-    idx.select_nth_unstable_by(k - 1, |&a, &b| probs[b].partial_cmp(&probs[a]).unwrap_or(std::cmp::Ordering::Equal));
+    idx.select_nth_unstable_by(k - 1, |&a, &b| probs[b].total_cmp(&probs[a]));
     idx.truncate(k);
-    idx.sort_by(|&a, &b| probs[b].partial_cmp(&probs[a]).unwrap_or(std::cmp::Ordering::Equal));
+    idx.sort_by(|&a, &b| probs[b].total_cmp(&probs[a]));
     idx.into_iter().map(|i| (i as u32, probs[i])).collect()
 }
 
@@ -187,16 +195,25 @@ impl<'m> Session<'m> {
 
     /// Feed tokens; returns the logits after the last one.
     pub fn feed(&mut self, ids: &[u32]) -> Result<Vec<f32>> {
+        if ids.is_empty() {
+            return Err(modeldive_core::Error::new("Cannot feed an empty token slice."));
+        }
         let mut trace = Trace::default();
         let all = self.model.forward(ids, &mut self.cache, &self.controls, Record::default(), &mut trace)?;
         self.ids.extend_from_slice(ids);
         let v = self.model.vocab;
+        if v == 0 || all.len() < v {
+            return Err(modeldive_core::Error::new("Model produced no logits."));
+        }
         Ok(all[all.len() - v..].to_vec())
     }
 
     /// Feed `prompt`, then write up to `max_tokens`, calling `each` after every token.
     /// Stops at any token in `stop`, or when `each` says so.
     pub fn generate(&mut self, prompt: &[u32], s: &Sampling, max_tokens: usize, stop: &[u32], mut each: impl FnMut(&Step) -> Flow) -> Result<Vec<Step>> {
+        if prompt.is_empty() {
+            return Err(modeldive_core::Error::new("Cannot generate from an empty prompt."));
+        }
         self.rng = Rng::new(s.seed);
         // Only the part of the prompt the cache has not seen is fed.
         let shared = self.ids.iter().zip(prompt).take_while(|(a, b)| a == b).count();
@@ -589,8 +606,14 @@ impl<'m> Session<'m> {
                     .collect();
                 live.capture_seconds += t0.elapsed().as_secs_f64();
             }
+            if v == 0 || all.len() < v {
+                return Err(modeldive_core::Error::new("Model produced no logits."));
+            }
             Ok((all[all.len() - v..].to_vec(), live))
         };
+        if prompt.is_empty() {
+            return Err(modeldive_core::Error::new("Cannot generate from an empty prompt."));
+        }
         let (mut logits, mut live) = pass(self, prompt)?;
         let mut steps = Vec::new();
         for _ in 0..max_tokens {
@@ -761,9 +784,11 @@ pub fn direct_logit_attribution(model: &Model, p: &Probe, position: usize, token
 /// The output head's row for a token (the direction in the residual stream that raises its logit).
 pub fn unembed_row(model: &Model, token: u32) -> Vec<f32> {
     let mut row = vec![0f32; model.hidden];
+    let idx = token as usize;
     match &model.head {
-        Some(h) => h.row(token as usize, &mut row),
-        None => model.embed.row(token as usize, &mut row),
+        Some(h) if idx < h.rows => h.row(idx, &mut row),
+        None if idx < model.embed.rows => model.embed.row(idx, &mut row),
+        _ => {}
     }
     row
 }
@@ -823,7 +848,13 @@ pub fn patching_map(model: &Model, clean: &[u32], corrupted: &[u32], answer: u32
     if clean.len() != corrupted.len() {
         return Err(modeldive_core::Error::new("Activation patching needs two prompts with the same number of tokens."));
     }
+    if clean.is_empty() {
+        return Err(modeldive_core::Error::new("Activation patching needs non-empty prompts."));
+    }
     let v = model.vocab;
+    if (answer as usize) >= v || (wrong as usize) >= v {
+        return Err(modeldive_core::Error::new("Target token id is outside the model vocabulary."));
+    }
     let n = clean.len();
     let diff = |logits: &[f32]| logits[(n - 1) * v + answer as usize] - logits[(n - 1) * v + wrong as usize];
     let clean_probe = probe(model, clean, &Controls::default(), Record { states: true, ..Default::default() })?;
@@ -831,6 +862,9 @@ pub fn patching_map(model: &Model, clean: &[u32], corrupted: &[u32], answer: u32
     let corrupt_diff = diff(&probe(model, corrupted, &Controls::default(), Record::default())?.logits);
     let span = (clean_diff - corrupt_diff).abs().max(1e-6) * (clean_diff - corrupt_diff).signum();
     let layers = model.layers();
+    if layers == 0 {
+        return Ok(Vec::new());
+    }
     let mut out = vec![vec![0f32; n]; layers];
     for l in 0..layers {
         for pos in 0..n {
@@ -849,15 +883,26 @@ pub fn patching_map(model: &Model, clean: &[u32], corrupted: &[u32], answer: u32
 /// A steering direction at `layer` from contrasting prompts: mean residual at the last token of
 /// the `positive` prompts minus that of the `negative` ones (the "activation addition" recipe).
 pub fn steering_vector(model: &Model, layer: usize, positive: &[Vec<u32>], negative: &[Vec<u32>]) -> Result<Vec<f32>> {
+    if layer >= model.layers() {
+        return Err(modeldive_core::Error::new(format!("Layer {layer} is outside the model's {} layers.", model.layers())));
+    }
     let mean = |prompts: &[Vec<u32>]| -> Result<Vec<f32>> {
         let mut sum = vec![0f32; model.hidden];
+        let mut count = 0usize;
         for ids in prompts {
+            if ids.is_empty() {
+                continue;
+            }
             let p = probe(model, ids, &Controls::default(), Record { states: true, ..Default::default() })?;
             for (s, v) in sum.iter_mut().zip(p.state(Some(layer), ids.len() - 1)) {
                 *s += v;
             }
+            count += 1;
         }
-        sum.iter_mut().for_each(|s| *s /= prompts.len().max(1) as f32);
+        if count == 0 {
+            return Err(modeldive_core::Error::new("Steering vector needs at least one non-empty prompt per set."));
+        }
+        sum.iter_mut().for_each(|s| *s /= count as f32);
         Ok(sum)
     };
     let (a, b) = (mean(positive)?, mean(negative)?);

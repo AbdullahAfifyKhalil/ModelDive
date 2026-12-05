@@ -146,7 +146,10 @@ pub fn run(slices: &[Slice], out: &Path, progress: &dyn Fn(f64, &str), each: &mu
         return Err(e);
     }
     let bytes = w.finish()?;
-    std::fs::rename(&part, &file)?;
+    if let Err(e) = std::fs::rename(&part, &file) {
+        std::fs::remove_file(&part).ok();
+        return Err(e.into());
+    }
     let dir = file.parent().unwrap_or(Path::new(".")).to_path_buf();
     super::tools::copy_sidecars(&sources[0].folder(), &dir);
     // The layer count in config.json.

@@ -2,7 +2,7 @@
 //! header order, appended a chunk at a time.
 
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use modeldive_core::{bail, Error, Json, Result};
 
@@ -72,7 +72,9 @@ impl Decl {
 }
 
 pub struct StWriter {
-    file: std::io::BufWriter<std::fs::File>,
+    file: Option<std::io::BufWriter<std::fs::File>>,
+    path: PathBuf,
+    finished: bool,
     decls: Vec<Decl>,
     next: usize,
     part: u64,
@@ -119,20 +121,28 @@ impl StWriter {
         let f = std::fs::File::create(path).map_err(|e| Error::new(format!("{}: {e}", path.display())))?;
         let mut file = std::io::BufWriter::with_capacity(4 << 20, f);
         let h = header(&decls, metadata);
-        file.write_all(&h)?;
-        Ok(StWriter { file, decls, next: 0, part: 0, written: h.len() as u64 })
+        if let Err(e) = file.write_all(&h) {
+            drop(file);
+            std::fs::remove_file(path).ok();
+            return Err(e.into());
+        }
+        Ok(StWriter { file: Some(file), path: path.to_path_buf(), finished: false, decls, next: 0, part: 0, written: h.len() as u64 })
     }
 
     pub fn part(&mut self, data: &[u8]) -> Result<()> {
         if self.next >= self.decls.len() {
             bail!("more tensors written than declared");
         }
-        self.file.write_all(data)?;
+        let file = self.file.as_mut().ok_or_else(|| Error::new("safetensors writer already closed"))?;
+        file.write_all(data)?;
         self.part += data.len() as u64;
         Ok(())
     }
 
     pub fn end(&mut self) -> Result<()> {
+        if self.next >= self.decls.len() {
+            bail!("more tensors finished than declared");
+        }
         let d = &self.decls[self.next];
         if self.part != d.bytes {
             bail!("tensor {} has {} bytes, expected {}", d.name, self.part, d.bytes);
@@ -152,7 +162,19 @@ impl StWriter {
         if self.next != self.decls.len() {
             bail!("only {} of {} tensors were written", self.next, self.decls.len());
         }
-        self.file.flush()?;
+        let file = self.file.as_mut().ok_or_else(|| Error::new("safetensors writer already closed"))?;
+        file.flush()?;
+        file.get_ref().sync_all()?;
+        self.finished = true;
         Ok(self.written)
+    }
+}
+
+impl Drop for StWriter {
+    fn drop(&mut self) {
+        self.file.take();
+        if !self.finished {
+            std::fs::remove_file(&self.path).ok();
+        }
     }
 }

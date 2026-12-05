@@ -18,7 +18,12 @@ fn esc(s: &str) -> String {
 
 /// JSON safe inside a `<script>` element.
 fn script_json(j: &Json) -> String {
-    j.to_compact().replace("</", "<\\/").replace('\u{2028}', "\\u2028").replace('\u{2029}', "\\u2029")
+    j.to_compact()
+        .replace('&', "\\u0026")
+        .replace('<', "\\u003c")
+        .replace('>', "\\u003e")
+        .replace('\u{2028}', "\\u2028")
+        .replace('\u{2029}', "\\u2029")
 }
 
 /// The data the player reads: names, per-frame t / step / note and one array per value.
@@ -179,7 +184,7 @@ function show(){seek.value=at;atEl.textContent=n?(W.frame+' '+(at+1)+' / '+n+' Â
 seek.addEventListener('input',function(){at=+seek.value;playing=false;show();});
 play.addEventListener('click',function(){if(!n)return;if(!playing&&at>=n-1)at=0;playing=!playing;last=0;show();if(playing)requestAnimationFrame(tick);});
 function tick(ts){if(!playing)return;if(!last)last=ts;var dt=ts-last;var per=Math.max(16,Math.min(120,8000/Math.max(n,1)));if(dt>=per){at=Math.min(n-1,at+Math.max(1,Math.floor(dt/per)));last=ts;if(at>=n-1)playing=false;show();}requestAnimationFrame(tick);}
-document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'&&e.key!==' ')return;var f=rtl?-1:1;if(e.key===' '){e.preventDefault();play.click();}else if(e.key==='ArrowRight'){at=Math.max(0,Math.min(n-1,at+f));playing=false;show();}else if(e.key==='ArrowLeft'){at=Math.max(0,Math.min(n-1,at-f));playing=false;show();}else if(e.key==='Home'){at=0;show();}else if(e.key==='End'){at=n-1;show();}});
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'&&e.key!==' ')return;var f=rtl?-1:1;if(e.key===' '){e.preventDefault();play.click();}else if(e.key==='ArrowRight'){at=Math.max(0,Math.min(n-1,at+f));playing=false;show();}else if(e.key==='ArrowLeft'){at=Math.max(0,Math.min(n-1,at-f));playing=false;show();}else if(e.key==='Home'){at=0;show();}else if(e.key==='End'){at=Math.max(0,n-1);show();}});
 function tab(m){mode=m;document.getElementById('chart').hidden=m!=='chart';document.getElementById('space').hidden=m!=='space';document.getElementById('tab-chart').setAttribute('aria-selected',m==='chart');document.getElementById('tab-space').setAttribute('aria-selected',m==='space');show();}
 document.getElementById('tab-chart').onclick=function(){tab('chart');};document.getElementById('tab-space').onclick=function(){tab('space');};
 var th=document.getElementById('theme');
@@ -214,7 +219,7 @@ mod tests {
         assert!(!h.contains("src=\"http") && !h.contains("https://"), "no external resources");
         assert!(!h.contains("<script src") && !h.contains("<link "));
         // The title's `</script>` cannot close the data block.
-        assert!(h.contains("tiny <\\/script> run") && h.contains("tiny &lt;/script&gt; run"));
+        assert!(h.contains("tiny \\u003c/script\\u003e run") && h.contains("tiny &lt;/script&gt; run"));
         let d = data(&rec());
         assert_eq!(d.get("names").and_then(Json::as_array).map(|a| a.len()), Some(2));
         assert_eq!(d.get("t").and_then(Json::as_array).map(|a| a.len()), Some(20));

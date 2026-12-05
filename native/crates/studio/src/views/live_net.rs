@@ -2200,7 +2200,15 @@ impl LiveNet {
         const SHOWN: usize = 22;
         // Which units each layer shows: all when few, else evenly spread.
         let picks: Vec<Vec<usize>> = layers.iter().enumerate().map(|(li, (_, v, node))| {
-            let width = if v.is_empty() { node.and_then(|n| net.weights.get(&net.nodes[n].inputs[1])).map_or(0, |w| if net.nodes[node.unwrap()].int("transB", 0) == 1 { w.shape[0] } else { w.shape[1] }) } else { v.len() };
+            let width = if v.is_empty() {
+                node.and_then(|n| net.nodes.get(n))
+                    .and_then(|nd| nd.inputs.get(1).and_then(|k| net.weights.get(k)).map(|w| (nd, w)))
+                    .and_then(|(nd, w)| if nd.int("transB", 0) == 1 { w.shape.first() } else { w.shape.get(1) })
+                    .copied()
+                    .unwrap_or(0)
+            } else {
+                v.len()
+            };
             let width = if li == 0 && width == 0 { input.len() } else { width };
             if width <= SHOWN { (0..width).collect() } else { (0..SHOWN).map(|k| k * width / SHOWN).collect() }
         }).collect();
@@ -2216,11 +2224,11 @@ impl LiveNet {
             if k <= 0.0 {
                 continue;
             }
-            let node = layers[li].2.unwrap();
-            let n = &net.nodes[node];
-            let Some(w) = net.weights.get(&n.inputs[1]) else { continue };
-            let tb = n.int("transB", 0) == 1 || n.op == "MatMul" && false;
-            let in_w = if tb { w.shape[1] } else { w.shape[0] };
+            let Some(node) = layers[li].2 else { continue };
+            let Some(n) = net.nodes.get(node) else { continue };
+            let Some(w) = n.inputs.get(1).and_then(|k| net.weights.get(k)) else { continue };
+            let tb = n.int("transB", 0) == 1;
+            let Some(&in_w) = (if tb { w.shape.get(1) } else { w.shape.first() }) else { continue };
             let prev = &layers[li - 1].1;
             let mut edges: Vec<(usize, usize, f32)> = Vec::new();
             for (a, &i) in picks[li - 1].iter().enumerate() {
@@ -2359,7 +2367,7 @@ impl LiveNet {
                 ui.canvas.draw_image(&img, 1, rows_, Rect::new(x0 + slot * 0.35, cy - h / 2.0, slot * 0.3, h), false);
             }
             ui.label_center(Rect::new(x0 - 6.0, mid.bottom() - 26.0, slot + 12.0, 12.0), &caption(net, col.node), 8.5, Font::Mono, c(INK).with_alpha(0.4 + 0.6 * k));
-            ui.label_center(Rect::new(x0 - 6.0, mid.bottom() - 14.0, slot + 12.0, 12.0), &fmt_shape(&rec.shape[1..]), 8.0, Font::Mono, c(MUTED));
+            ui.label_center(Rect::new(x0 - 6.0, mid.bottom() - 14.0, slot + 12.0, 12.0), &fmt_shape(rec.shape.get(1..).unwrap_or(&[])), 8.0, Font::Mono, c(MUTED));
             ui.tooltip(Rect::new(x0, mid.y, slot, mid.h - 28.0), format!("{} ({})\n{} · mean {:.4} · max {:.4} · {:.3} ms", rec.name, rec.op, fmt_shape(&rec.shape), rec.mean, rec.max, rec.seconds * 1000.0));
         }
         ui.label(Rect::new(mid.x + 8.0, mid.y + 4.0, mid.w, 14.0), &tr("ENCODER → CODE → DECODER"), 9.5, Font::Bold, c(INK));

@@ -88,7 +88,7 @@ pub fn kaggle_cmd(args: &[String]) -> Result<Json> {
             }
         }
         Some("download") => {
-            let s = kaggle::Spec { path: None, ..spec(words.first().copied().unwrap_or(""))? };
+            let mut s = kaggle::Spec { path: None, ..spec(words.first().copied().unwrap_or(""))? };
             let (version, f) = match s.kind {
                 kaggle::Kind::Dataset => {
                     let d = kaggle::dataset_info(&s.handle, s.version).map_err(err)?;
@@ -98,11 +98,12 @@ pub fn kaggle_cmd(args: &[String]) -> Result<Json> {
                     let m = kaggle::model_info(&s.handle).map_err(err)?;
                     let i = m.instances.iter().find(|i| i.framework.eq_ignore_ascii_case(&s.framework) && i.variation == s.variation).ok_or_else(|| modeldive_core::Error::new("no such framework / variation"))?;
                     let v = s.version.unwrap_or(i.version).max(1);
-                    (v, kaggle::instance_files(&s.handle, &i.framework, &i.variation, v).map_err(err)?)
+                    let files = kaggle::instance_files(&s.handle, &i.framework, &i.variation, v).map_err(err)?;
+                    s.framework = i.framework.clone();
+                    (v, files)
                 }
                 kaggle::Kind::Competition => (0, kaggle::competition_files(&s.handle).map_err(err)?),
             };
-            let s = kaggle::Spec { framework: if s.kind == kaggle::Kind::Model { kaggle::model_info(&s.handle).ok().and_then(|m| m.instances.into_iter().find(|i| i.framework.eq_ignore_ascii_case(&s.framework)).map(|i| i.framework)).unwrap_or(s.framework.clone()) } else { s.framework.clone() }, ..s };
             let dir = kaggle::keep(&s, version, &f, &|d, t, name| eprintln!("{name} {d}/{t}")).map_err(err)?;
             Ok(obj! { "folder" => dir.display().to_string(), "files" => f.len(), "bytes" => f.iter().map(|x| x.size).sum::<u64>() })
         }

@@ -1566,12 +1566,12 @@ impl Scene3d {
             let h = if *prompt { 6.0 } else { 10.0 };
             ui.canvas.fill_rect(Rect::new(x_of(k) - 0.5, b.y + (b.h - h) / 2.0, 1.0, h), if *prompt { th.muted } else { th.ink });
         }
-        if let Some(k) = self.timeline.head.filter(|k| *k < n) {
+        if let Some(k) = self.timeline.head.filter(|k| *k < self.timeline.tokens.len()) {
             let x = x_of(k);
             ui.canvas.fill_round_rect(Rect::new(x - 3.0, b.y + 2.0, 6.0, b.h - 4.0), 3.0, th.selection);
             let text = format!("{} {k} · {}", tr("token"), self.timeline.tokens[k].0.trim());
             let w = ui.text_width(&text, 10.0, Font::Medium) + 10.0;
-            let lb = Rect::new((x - w / 2.0).clamp(b.x, b.right() - w), b.y - 18.0, w, 16.0);
+            let lb = Rect::new((x - w / 2.0).clamp(b.x, (b.right() - w).max(b.x)), b.y - 18.0, w, 16.0);
             ui.canvas.fill_round_rect(lb, 4.0, th.surface.with_alpha(0.92));
             ui.label(lb.pad(5.0, 0.0, 0.0, 0.0), &text, 10.0, Font::Medium, th.ink);
         }

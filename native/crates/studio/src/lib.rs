@@ -925,6 +925,9 @@ impl Studio {
     /// Close the open model (the views forget it).
     pub fn close_model(&mut self) {
         self.ctx.model = None;
+        self.ctx.other = None;
+        self.ctx.opening = None;
+        self.ctx.pipeline_cache.lock().unwrap_or_else(|e| e.into_inner()).clear();
         self.ctx.views_here.clear();
         self.ctx.ws = workspace::Workspace::default();
         self.saved_ws = self.ctx.ws.clone();
@@ -933,9 +936,20 @@ impl Studio {
         self.showing_welcome = true;
         self.hub.open = false;
         self.kaggle.open = false;
+        self.assistant.for_model("");
         for v in &mut self.views {
             v.reset();
         }
+    }
+
+    /// True while a modal overlay or popover is active (blocks background navigation shortcuts).
+    pub(crate) fn modal_open(&self) -> bool {
+        self.palette.open
+            || self.jobs_open
+            || self.results.open
+            || self.hub.open
+            || self.kaggle.open
+            || self.ctx.confirm.as_ref().is_some_and(|c| !c.pending().is_empty())
     }
 
     /// The client-token store and the window's confirmer (made on first use).
@@ -1046,7 +1060,7 @@ impl Studio {
         }
         if let Some(job) = self.ctx.opening.as_mut() {
             if !job.running() {
-                match self.ctx.opening.take().and_then(|j| j.result) {
+                match self.ctx.opening.take().and_then(|mut j| j.result.take()) {
                     Some(Ok(m)) => {
                         let p = m.path.display().to_string();
                         self.ctx.recent.retain(|r| r != &p);
@@ -1177,12 +1191,18 @@ impl modeldive_ui::App for Studio {
                 v.cancel_path();
             }
         }
+        let showing_view = !self.kaggle.open
+            && !self.hub.open
+            && !(self.ctx.model.is_none()
+                && (self.ctx.opening.is_some()
+                    || self.showing_welcome
+                    || self.views.get(self.section).is_some_and(|v| !v.works_without_model())));
         for path in ui.input.dropped.clone() {
             if let Some(p) = path.strip_prefix("save:") {
                 if let Some(v) = self.views.get_mut(self.section) {
                     v.save_to(&mut self.ctx, p);
                 }
-            } else if self.views.get(self.section).is_some_and(|v| v.wants_path() || v.accepts_drop(&path)) {
+            } else if showing_view && self.views.get(self.section).is_some_and(|v| v.wants_path() || v.accepts_drop(&path)) {
                 if let Some(v) = self.views.get_mut(self.section) {
                     v.path_chosen(&mut self.ctx, &path);
                 }
@@ -1197,7 +1217,8 @@ impl modeldive_ui::App for Studio {
         let (top, body) = all.take_top(52.0);
         let (status, body) = body.take_bottom(26.0);
         ui.state.rtl = lang::rtl();
-        let (side, main) = ui.lead(body, 224.0);
+        let side_w = if w < 820.0 { 184.0 } else { 224.0 };
+        let (side, main) = ui.lead(body, side_w);
         if !self.palette.open && ui.input.command_key('j') {
             self.toggle_assistant();
         }
@@ -1205,23 +1226,68 @@ impl modeldive_ui::App for Studio {
         self.first_run();
         let pref_w = assistant::width(&self.ctx.settings);
         let avail_w = main.w - 420.0;
-        let show_assistant = self.ctx.settings.assistant_open && avail_w >= 280.0;
-        let (panel, main) = if show_assistant { ui.trail(main, pref_w.min(avail_w).max(280.0)) } else { (Rect::default(), main) };
+        let show_assistant = self.ctx.settings.assistant_open;
+        let assistant_drawer = show_assistant && avail_w < 280.0;
+        let (panel, view_main) = if show_assistant && !assistant_drawer {
+            ui.trail(main, pref_w.min(avail_w).max(280.0))
+        } else if assistant_drawer {
+            let drawer_w = main.w.min(360.0);
+            let (p, _) = ui.trail(main, drawer_w);
+            (p, main)
+        } else {
+            (Rect::default(), main)
+        };
+        #[derive(Clone, Copy, PartialEq, Eq)]
+        enum EscTarget {
+            None,
+            Palette,
+            Confirm,
+            Popover,
+            Browser,
+            AssistantDrawer,
+            CrashNotice,
+            SidebarFilter,
+        }
+        let has_confirm = self.ctx.confirm.as_ref().is_some_and(|c| !c.pending().is_empty());
+        let has_popover = self.jobs_open || self.results.open;
+        let has_browser = self.kaggle.open || self.hub.open;
+        let has_crash = !self.in_snapshot && crate::crash::pending().is_some();
+        let esc_target = if !ui.input.key(modeldive_ui::Key::Escape) {
+            EscTarget::None
+        } else if self.palette.open {
+            EscTarget::Palette
+        } else if has_confirm {
+            EscTarget::Confirm
+        } else if has_popover {
+            EscTarget::Popover
+        } else if has_browser {
+            EscTarget::Browser
+        } else if assistant_drawer {
+            EscTarget::AssistantDrawer
+        } else if has_crash {
+            EscTarget::CrashNotice
+        } else {
+            EscTarget::SidebarFilter
+        };
         // While a modal overlay (palette, jobs/history popover) or confirmation sheet is open,
         // prevent underlying views from catching clicks meant for the overlay.
         let blocked = ui.blocked;
         let sheet_rect = components::client_tokens::sheet_bounds(&self.ctx);
-        if self.palette.open || self.jobs_open || self.results.open {
-            ui.blocked = Some(all);
+        let modal_blocked = if self.palette.open || self.jobs_open || self.results.open {
+            Some(all)
         } else if blocked.is_none() {
-            if let Some(sr) = sheet_rect {
-                ui.blocked = Some(sr);
-            }
+            sheet_rect
+        } else {
+            blocked
+        };
+        ui.blocked = modal_blocked;
+        self.sidebar(ui, side, esc_target == EscTarget::SidebarFilter);
+        if assistant_drawer && ui.blocked.is_none() {
+            ui.blocked = Some(main);
         }
-        self.sidebar(ui, side);
-        let content = main.inset(20.0);
+        let content = view_main.inset(20.0);
         if self.kaggle.open {
-            match self.kaggle.draw(ui, &mut self.ctx, content) {
+            match self.kaggle.draw_with_escape(ui, &mut self.ctx, content, esc_target == EscTarget::Browser) {
                 Some(shell::kaggle::Action::OpenModel(spec, version, files, licence)) => self.ctx.opening = Some(open_kaggle(*spec, version, files, licence)),
                 Some(shell::kaggle::Action::OpenDataset(path, three_d)) => {
                     let view = if three_d { "Datasets 3-D" } else { "Datasets" };
@@ -1233,7 +1299,7 @@ impl modeldive_ui::App for Studio {
                 None => {}
             }
         } else if self.hub.open {
-            if let Some(shell::hub::Action::Open(info, chosen)) = self.hub.draw(ui, &mut self.ctx, content) {
+            if let Some(shell::hub::Action::Open(info, chosen)) = self.hub.draw_with_escape(ui, &mut self.ctx, content, esc_target == EscTarget::Browser) {
                 self.ctx.opening = Some(open_remote(*info, chosen));
             }
         } else if self.ctx.model.is_none() && self.ctx.opening.is_some() {
@@ -1282,6 +1348,7 @@ impl modeldive_ui::App for Studio {
         }
         // A view with dense charts may have switched mirroring off for itself.
         ui.state.rtl = lang::rtl();
+        ui.blocked = modal_blocked;
         if let Some(w) = self.ctx.model.as_mut().and_then(|m| m.memory_warning.take()) {
             self.ctx.notify(modeldive_ui::NoticeKind::Warning, w);
         }
@@ -1308,6 +1375,7 @@ impl modeldive_ui::App for Studio {
             self.assistant.prefill(&q, attach);
             self.ctx.settings.assistant_open = true;
             ui.state.focus = Some(modeldive_ui::id("assistant-input"));
+            ui.state.animating = true;
         }
         if let Some(m) = &self.ctx.model {
             let key = m.path.display().to_string();
@@ -1328,6 +1396,15 @@ impl modeldive_ui::App for Studio {
             }
         }
         if show_assistant {
+            let mut close_drawer = false;
+            if assistant_drawer {
+                ui.canvas.fill_rect(main, modeldive_ui::Color::rgba(0, 0, 0, 0.28));
+                let shadow_x = if ui.state.rtl { panel.right() } else { panel.x - 8.0 };
+                ui.canvas.fill_rect(Rect::new(shadow_x, panel.y, 8.0, panel.h), modeldive_ui::Color::rgba(0, 0, 0, 0.14));
+                if esc_target == EscTarget::AssistantDrawer || (ui.input.pressed && ui.hover(main) && !ui.hover(panel.inset(-4.0))) {
+                    close_drawer = true;
+                }
+            }
             let mut settings = self.ctx.settings.clone();
             if let Some(q) = self.ctx.ask.take() {
                 let snap = self.snapshot();
@@ -1342,6 +1419,10 @@ impl modeldive_ui::App for Studio {
             };
             self.assistant = assistant;
             self.ctx.settings = settings;
+            if close_drawer {
+                self.ctx.settings.assistant_open = false;
+                ui.state.focus = None;
+            }
             for a in actions {
                 match a {
                     assistant::PanelAction::AddKey => {
@@ -1354,6 +1435,7 @@ impl modeldive_ui::App for Studio {
             }
         } else if self.ctx.ask.is_some() {
             self.ctx.settings.assistant_open = true;
+            ui.state.animating = true;
         }
         // Hand-offs asked for while drawing, and glossary terms clicked in any view.
         if let Some(term) = components::terms::take_click() {
@@ -1370,9 +1452,9 @@ impl modeldive_ui::App for Studio {
             self.saved_ws = self.ctx.ws.clone();
         }
         ui.blocked = blocked;
-        self.status_popovers(ui, status);
+        self.status_popovers(ui, status, esc_target == EscTarget::Popover);
         self.palette_frame(ui, all);
-        components::client_tokens::sheet(ui, &self.ctx, all);
+        components::client_tokens::sheet_with_escape(ui, &self.ctx, all, esc_target == EscTarget::Confirm);
         components::terms::draw_card(ui, ui.input.time as f32);
         // Calls from the API, MCP and the assistant, then the server's on/off switch.
         self.api_tick();
@@ -1390,7 +1472,7 @@ impl modeldive_ui::App for Studio {
         } else {
             self.settings_dirty_at = None;
         }
-        self.crash_notice(ui, all);
+        self.crash_notice(ui, all, esc_target == EscTarget::CrashNotice);
         if let Some((msg, since)) = self.ctx.notice.clone() {
             let since = if since == 0.0 { ui.input.time } else { since };
             self.ctx.notice = Some((msg.clone(), since));

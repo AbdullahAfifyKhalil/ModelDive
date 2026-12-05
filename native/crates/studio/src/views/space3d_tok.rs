@@ -509,6 +509,10 @@ impl View for TokSpace {
     fn applies(&self, kind: crate::ModelKind) -> bool {
         matches!(kind, crate::ModelKind::TextGeneration | crate::ModelKind::Encoder | crate::ModelKind::Translation | crate::ModelKind::Unknown)
     }
+    fn reset(&mut self) {
+        self.rows.clear();
+        self.stage = Stage::default();
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         let mut s = format!("Tokenization space for {:?}{}.\n", self.text, if self.chat { " (chat template)" } else { "" });
         for (i, r) in self.rows.iter().enumerate() {

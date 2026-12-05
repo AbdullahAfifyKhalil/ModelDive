@@ -114,6 +114,14 @@ impl View for Eval {
     fn applies(&self, kind: crate::ModelKind) -> bool {
         matches!(kind, crate::ModelKind::TextGeneration | crate::ModelKind::Unknown)
     }
+    fn reset(&mut self) {
+        self.job = None;
+        self.live = Arc::default();
+        self.pending = false;
+        self.shown = 0;
+        self.table = Default::default();
+        self.last_error.clear();
+    }
     fn wants_path(&self) -> bool {
         self.choosing
     }

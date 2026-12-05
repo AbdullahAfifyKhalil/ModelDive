@@ -181,7 +181,7 @@ pub fn transport(ui: &mut Ui, r: Rect, wid: u64, t: &Transport) -> (Vec<Event>, 
     let len = t.len.max(1);
     // Step boundaries along the rail, in reading order: (start, width) per step.
     let widths: Vec<f32> = match t.segments {
-        Some(seg) if seg.len() == t.len => {
+        Some(seg) if !seg.is_empty() && seg.len() == t.len => {
             let total: f32 = seg.iter().sum::<f32>().max(1e-6);
             seg.iter().map(|s| s / total * rail.w).collect()
         }

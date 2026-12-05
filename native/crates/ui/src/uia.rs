@@ -144,9 +144,9 @@ pub fn value_text(n: &Node) -> String {
     n.value.clone().unwrap_or_default()
 }
 
-/// `IValueProvider::get_IsReadOnly`: values are changed through the keyboard, not `SetValue`.
-pub fn value_read_only(_n: &Node) -> bool {
-    true
+/// `IValueProvider::get_IsReadOnly`: editable text controls are writable; images/popups are read-only.
+pub fn value_read_only(n: &Node) -> bool {
+    !n.enabled || !matches!(n.role, Role::TextField | Role::SecureTextField | Role::TextArea)
 }
 
 /// (value, minimum, maximum, small change, large change) of a slider.
@@ -323,6 +323,11 @@ mod tests {
         assert_eq!(property(&t[0], TOGGLE_STATE), Prop::Empty);
         assert_eq!(property(&t[7], IS_PASSWORD), Prop::Bool(true));
         assert_eq!(property(&t[7], VALUE_VALUE), Prop::Str(String::new()), "secure text never leaks");
+        assert!(!value_read_only(&t[7]), "enabled editable field must not report Value.IsReadOnly");
+        let mut disabled_edit = t[7].clone();
+        disabled_edit.enabled = false;
+        assert!(value_read_only(&disabled_edit), "disabled editable field must report Value.IsReadOnly");
+        assert!(value_read_only(&t[0]), "non-editable button must report Value.IsReadOnly");
         assert_eq!(selection(&t, 2), vec![3]);
     }
 

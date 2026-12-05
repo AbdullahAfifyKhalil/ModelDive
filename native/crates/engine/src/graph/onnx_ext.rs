@@ -1734,13 +1734,25 @@ fn decode_macos_imageio(bytes: &[u8]) -> Option<(usize, usize, usize, Vec<u8>)> 
             return None;
         }
         let (w, h) = (CGImageGetWidth(img), CGImageGetHeight(img));
-        if w == 0 || h == 0 || w.saturating_mul(h) > 64_000_000 {
+        let Some(pixel_count) = w.checked_mul(h) else {
+            CFRelease(img);
+            return None;
+        };
+        if w == 0 || h == 0 || pixel_count > 64_000_000 {
             CFRelease(img);
             return None;
         }
-        let mut rgba = vec![0u8; w * h * 4];
+        let (Some(byte_len), Some(row_bytes)) = (pixel_count.checked_mul(4), w.checked_mul(4)) else {
+            CFRelease(img);
+            return None;
+        };
+        let mut rgba = vec![0u8; byte_len];
         let space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
-        let ctx = CGBitmapContextCreate(rgba.as_mut_ptr() as *mut c_void, w, h, 8, w * 4, space, RGBA);
+        if space.is_null() {
+            CFRelease(img);
+            return None;
+        }
+        let ctx = CGBitmapContextCreate(rgba.as_mut_ptr() as *mut c_void, w, h, 8, row_bytes, space, RGBA);
         CFRelease(space);
         if ctx.is_null() {
             CFRelease(img);

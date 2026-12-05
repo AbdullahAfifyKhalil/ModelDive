@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	लोड किए गए मॉडल का निरीक्षण या चलाने वाले दृश्य — पूर्वावलोकन और मॉडल खोलने के लिए किसी पर भी क्लिक करें
 Welcome screen: open a model from disk, Hugging Face or Kaggle	स्वागत स्क्रीन: डिस्क, Hugging Face या Kaggle से मॉडल खोलें
 or drop a model on this window	या इस विंडो पर मॉडल ड्रॉप करें
+Could not save custom block: {}	कस्टम ब्लॉक सहेजा नहीं जा सका: {}
+Could not save {}: {}	{} सहेजा नहीं जा सका: {}
+Could not start a background thread: {}	बैकग्राउंड थ्रेड शुरू नहीं किया जा सका: {}
+Could not start session thread: {}	सत्र थ्रेड शुरू नहीं किया जा सका: {}
+Could not write {}: {}	{} लिखा नहीं जा सका: {}
+No candidate tokens were produced.	कोई उम्मीदवार टोकन उत्पन्न नहीं हुआ।
+No forecast to export yet.	निर्यात करने के लिए अभी कोई पूर्वानुमान नहीं है।
+No recurrent state recorded	कोई पुनरावर्ती अवस्था दर्ज नहीं की गई
+The background task stopped unexpectedly	बैकग्राउंड कार्य अप्रत्याशित रूप से रुक गया
+The probe prompt produced no tokens.	प्रोब प्रॉम्प्ट ने कोई टोकन उत्पन्न नहीं किया।
+The prompt produced no tokens.	प्रॉम्प्ट ने कोई टोकन उत्पन्न नहीं किया।
+This layer reported no channel data.	इस परत ने कोई चैनल डेटा रिपोर्ट नहीं किया।

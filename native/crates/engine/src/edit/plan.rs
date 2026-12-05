@@ -245,7 +245,10 @@ impl Plan {
             return Err(e);
         }
         let bytes = w.finish()?;
-        std::fs::rename(&part, &file)?;
+        if let Err(e) = std::fs::rename(&part, &file) {
+            std::fs::remove_file(&part).ok();
+            return Err(e.into());
+        }
         {
             let stale = "model.safetensors.index.json";
             std::fs::remove_file(out.join(stale)).ok();
@@ -293,6 +296,9 @@ pub fn apply(x: &mut Vec<f32>, shape: &mut [usize], op: &Op) -> Result<()> {
     let cols = if shape.len() >= 2 { shape[1..].iter().product() } else { 1 };
     match op {
         Op::Rows(keep) => {
+            if shape.is_empty() {
+                bail!("cannot select rows on a scalar tensor");
+            }
             let mut y = Vec::with_capacity(keep.len() * cols);
             for &r in keep {
                 if r >= rows {
@@ -304,6 +310,14 @@ pub fn apply(x: &mut Vec<f32>, shape: &mut [usize], op: &Op) -> Result<()> {
             shape[0] = keep.len();
         }
         Op::Cols(keep) => {
+            if shape.len() < 2 {
+                bail!("cannot select columns on a {}-D tensor", shape.len());
+            }
+            for &c in keep {
+                if c >= cols {
+                    bail!("column {c} of {cols}");
+                }
+            }
             let mut y = Vec::with_capacity(rows * keep.len());
             for r in 0..rows {
                 for &c in keep {
@@ -358,6 +372,9 @@ pub fn apply(x: &mut Vec<f32>, shape: &mut [usize], op: &Op) -> Result<()> {
             if dir.len() != cols {
                 bail!("direction of {} for rows of {cols}", dir.len());
             }
+            if cols == 0 {
+                return Ok(());
+            }
             let s = (*scale - 1.0) as f64;
             for row in x.chunks_mut(cols) {
                 let n0: f64 = row.iter().map(|v| (*v as f64) * (*v as f64)).sum();
@@ -375,6 +392,9 @@ pub fn apply(x: &mut Vec<f32>, shape: &mut [usize], op: &Op) -> Result<()> {
             x.iter_mut().zip(d).for_each(|(a, b)| *a += b);
         }
         Op::Rank1 { u, v } => {
+            if u.len() != rows || v.len() != cols {
+                bail!("rank-1 update ({}×{}) does not match {rows}×{cols}", u.len(), v.len());
+            }
             for r in 0..rows {
                 for c in 0..cols {
                     x[r * cols + c] += u[r] * v[c];

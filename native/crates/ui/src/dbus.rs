@@ -200,14 +200,17 @@ pub struct Reader<'a> {
     pub buf: &'a [u8],
     pub pos: usize,
     pub big: bool,
+    depth: usize,
 }
+
+const MAX_DEPTH: usize = 64;
 
 impl<'a> Reader<'a> {
     pub fn new(buf: &'a [u8], big: bool) -> Reader<'a> {
-        Reader { buf, pos: 0, big }
+        Reader { buf, pos: 0, big, depth: 0 }
     }
     fn align(&mut self, a: usize) -> Result<(), Error> {
-        let to = self.pos.div_ceil(a) * a;
+        let to = self.pos.div_ceil(a).checked_mul(a).ok_or_else(|| Error("alignment overflow".into()))?;
         if to > self.buf.len() {
             return err("truncated (padding)");
         }
@@ -215,11 +218,12 @@ impl<'a> Reader<'a> {
         Ok(())
     }
     fn take(&mut self, n: usize) -> Result<&'a [u8], Error> {
-        if self.pos + n > self.buf.len() {
+        let end = self.pos.checked_add(n).ok_or_else(|| Error("truncated (overflow)".into()))?;
+        if end > self.buf.len() {
             return err("truncated");
         }
-        let s = &self.buf[self.pos..self.pos + n];
-        self.pos += n;
+        let s = &self.buf[self.pos..end];
+        self.pos = end;
         Ok(s)
     }
     fn fixed<const N: usize>(&mut self) -> Result<[u8; N], Error> {
@@ -256,6 +260,16 @@ impl<'a> Reader<'a> {
 
     /// Read one value of a single complete type.
     pub fn value(&mut self, t: &str) -> Result<Value, Error> {
+        if self.depth >= MAX_DEPTH {
+            return err("signature nesting too deep");
+        }
+        self.depth += 1;
+        let res = self.value_inner(t);
+        self.depth -= 1;
+        res
+    }
+
+    fn value_inner(&mut self, t: &str) -> Result<Value, Error> {
         let c = *t.as_bytes().first().ok_or(Error("empty type".into()))?;
         Ok(match c {
             b'y' => Value::Byte(self.take(1)?[0]),
@@ -296,9 +310,10 @@ impl<'a> Reader<'a> {
             }
             b'a' => {
                 let elem = &t[1..];
+                let first = *elem.as_bytes().first().ok_or_else(|| Error("empty array element type".into()))?;
                 let n = self.u32()? as usize;
-                self.align(align_of(elem.as_bytes()[0]))?;
-                let end = self.pos + n;
+                self.align(align_of(first))?;
+                let end = self.pos.checked_add(n).ok_or_else(|| Error("array length overflow".into()))?;
                 if end > self.buf.len() {
                     return err("truncated array");
                 }
@@ -306,13 +321,22 @@ impl<'a> Reader<'a> {
                 while self.pos < end {
                     items.push(self.value(elem)?);
                 }
+                if self.pos != end {
+                    return err("array element overran boundary");
+                }
                 Value::Array(elem.to_string(), items)
             }
             b'(' => {
+                if t.len() < 2 || !t.ends_with(')') {
+                    return err("malformed struct signature");
+                }
                 self.align(8)?;
                 Value::Struct(self.values(&t[1..t.len() - 1])?)
             }
             b'{' => {
+                if t.len() < 2 || !t.ends_with('}') {
+                    return err("malformed dict entry signature");
+                }
                 self.align(8)?;
                 let inner = &t[1..t.len() - 1];
                 let (k, v) = split_one(inner)?;
@@ -329,6 +353,9 @@ pub fn split_one(sig: &str) -> Result<(&str, &str), Error> {
     let mut i = 0;
     while i < b.len() && b[i] == b'a' {
         i += 1;
+        if i > MAX_DEPTH {
+            return err("signature nesting too deep");
+        }
     }
     if i >= b.len() {
         return err("array without element type");
@@ -665,6 +692,23 @@ mod tests {
         assert!(split_one("a").is_err());
         assert_eq!(split_one("a{sv}i").unwrap(), ("a{sv}", "i"));
         assert_eq!(split_one("(so)(so)").unwrap(), ("(so)", "(so)"));
+
+        // Reject excessively nested variant/struct/array signatures (depth > 64).
+        let deep_struct = format!("{}y{}", "(".repeat(70), ")".repeat(70));
+        let zeros = vec![0u8; 512];
+        assert!(Reader::new(&zeros, false).value(&deep_struct).is_err(), "deeply nested struct must be rejected");
+        let deep_arr = format!("{}y", "a".repeat(70));
+        assert!(split_one(&deep_arr).is_err(), "deeply nested array signature must be rejected");
+        let mut deep_var = Vec::new();
+        for _ in 0..70 {
+            deep_var.extend_from_slice(&[1, b'v', 0]);
+        }
+        deep_var.extend_from_slice(&[1, b'y', 0, 42]);
+        assert!(Reader::new(&deep_var, false).value("v").is_err(), "deeply nested variant chain must be rejected");
+
+        // Reject array whose element overruns the declared byte length (declares 2 bytes for u32).
+        let overrun = [2, 0, 0, 0, 1, 2, 3, 4];
+        assert!(Reader::new(&overrun, false).value("au").is_err(), "array element overrunning boundary must be rejected");
     }
 
     #[test]

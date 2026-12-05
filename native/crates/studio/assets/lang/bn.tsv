@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	লোড করা মডেল পরিদর্শন বা চালানোর ভিউ — প্রিভিউ দেখতে ও মডেল খুলতে যেকোনোটিতে ক্লিক করুন
 Welcome screen: open a model from disk, Hugging Face or Kaggle	স্বাগতম স্ক্রিন: ডিস্ক, Hugging Face বা Kaggle থেকে একটি মডেল খুলুন
 or drop a model on this window	অথবা এই উইন্ডোতে একটি মডেল ড্রপ করুন
+Could not save custom block: {}	কাস্টম ব্লক সংরক্ষণ করা যায়নি: {}
+Could not save {}: {}	{} সংরক্ষণ করা যায়নি: {}
+Could not start a background thread: {}	ব্যাকগ্রাউন্ড থ্রেড শুরু করা যায়নি: {}
+Could not start session thread: {}	সেশন থ্রেড শুরু করা যায়নি: {}
+Could not write {}: {}	{} লেখা যায়নি: {}
+No candidate tokens were produced.	কোনো প্রার্থী টোকেন তৈরি হয়নি।
+No forecast to export yet.	রপ্তানি করার মতো কোনো পূর্বাভাস এখনো নেই।
+No recurrent state recorded	কোনো পুনরাবৃত্ত অবস্থা নথিভুক্ত হয়নি
+The background task stopped unexpectedly	ব্যাকগ্রাউন্ড কাজটি অপ্রত্যাশিতভাবে থেমে গেছে
+The probe prompt produced no tokens.	প্রোব প্রম্পট কোনো টোকেন তৈরি করেনি।
+The prompt produced no tokens.	প্রম্পট কোনো টোকেন তৈরি করেনি।
+This layer reported no channel data.	এই স্তর কোনো চ্যানেল ডেটা প্রদান করেনি।

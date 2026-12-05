@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	Các chế độ xem kiểm tra hoặc chạy mô hình đã tải — nhấp vào bất kỳ mục nào để xem trước và mở mô hình
 Welcome screen: open a model from disk, Hugging Face or Kaggle	Màn hình chào mừng: mở mô hình từ đĩa, Hugging Face hoặc Kaggle
 or drop a model on this window	hoặc thả một mô hình vào cửa sổ này
+Could not save custom block: {}	Không thể lưu khối tùy chỉnh: {}
+Could not save {}: {}	Không thể lưu {}: {}
+Could not start a background thread: {}	Không thể khởi chạy luồng nền: {}
+Could not start session thread: {}	Không thể khởi chạy luồng phiên: {}
+Could not write {}: {}	Không thể ghi {}: {}
+No candidate tokens were produced.	Không có token ứng viên nào được tạo.
+No forecast to export yet.	Chưa có dự báo nào để xuất.
+No recurrent state recorded	Chưa ghi nhận trạng thái hồi quy nào
+The background task stopped unexpectedly	Tác vụ nền đã dừng đột ngột
+The probe prompt produced no tokens.	Lời nhắc thăm dò không tạo ra token nào.
+The prompt produced no tokens.	Lời nhắc không tạo ra token nào.
+This layer reported no channel data.	Lớp này không báo cáo dữ liệu kênh nào.

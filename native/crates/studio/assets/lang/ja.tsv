@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	読み込んだモデルを検査・実行するビュー — クリックしてプレビューし、モデルを開けます
 Welcome screen: open a model from disk, Hugging Face or Kaggle	ようこそ画面: ディスク、Hugging Face、または Kaggle からモデルを開く
 or drop a model on this window	またはモデルをこのウィンドウにドロップ
+Could not save custom block: {}	カスタムブロックを保存できませんでした: {}
+Could not save {}: {}	{} を保存できませんでした: {}
+Could not start a background thread: {}	バックグラウンドスレッドを開始できませんでした: {}
+Could not start session thread: {}	セッションスレッドを開始できませんでした: {}
+Could not write {}: {}	{} を書き込めませんでした: {}
+No candidate tokens were produced.	候補トークンが生成されませんでした。
+No forecast to export yet.	エクスポートできる予測はまだありません。
+No recurrent state recorded	リカレント状態が記録されていません
+The background task stopped unexpectedly	バックグラウンドタスクが予期せず停止しました
+The probe prompt produced no tokens.	プローブプロンプトからトークンが生成されませんでした。
+The prompt produced no tokens.	プロンプトからトークンが生成されませんでした。
+This layer reported no channel data.	このレイヤーからチャネルデータが報告されませんでした。

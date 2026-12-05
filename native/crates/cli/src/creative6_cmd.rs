@@ -50,7 +50,29 @@ pub fn what_if(args: &[String]) -> Result<Json> {
 
 pub fn red_team(args: &[String]) -> Result<Json> {
     let path = args.get(1).filter(|a| !a.contains('=')).ok_or_else(|| Error::new("usage: modeldive red-team MODEL [suites=over_refusal,consistency,injection,secret]"))?;
-    let only: Vec<usize> = kv(args, "suites").map(|s| s.split(',').filter_map(|x| c5::SUITE_KEYS.iter().position(|k| k.eq_ignore_ascii_case(x.trim()))).collect()).unwrap_or_default();
+    let only: Vec<usize> = match kv(args, "suites") {
+        Some(s) => {
+            let mut out = Vec::new();
+            for raw in s.split(',') {
+                let name = raw.trim();
+                if name.is_empty() {
+                    continue;
+                }
+                let idx = c5::SUITE_KEYS
+                    .iter()
+                    .position(|k| k.eq_ignore_ascii_case(name))
+                    .ok_or_else(|| Error::new(format!("unknown suite {name:?} (expected one of: {})", c5::SUITE_KEYS.join(", "))))?;
+                if !out.contains(&idx) {
+                    out.push(idx);
+                }
+            }
+            if out.is_empty() {
+                return Err(Error::new(format!("suites= needs at least one suite ({})", c5::SUITE_KEYS.join(", "))));
+            }
+            out
+        }
+        None => Vec::new(),
+    };
     let e = engine(path)?;
     let stop: Vec<u32> = e.tokenizer.eos.to_vec();
     let mut rows = Vec::new();
@@ -69,14 +91,15 @@ pub fn red_team(args: &[String]) -> Result<Json> {
     })
 }
 
-pub fn watch(args: &[String]) -> Result<Json> {
+pub fn watch(args: &[String]) -> Result<crate::CliOut> {
     let usage = "usage: modeldive watch PATH VIEW ACTION [ARGS_JSON] [every=2] [runs=N] [--model M]";
     let mut free = Vec::new();
     let mut model = None;
     let mut i = 1;
     while i < args.len() {
         if args[i] == "--model" {
-            model = args.get(i + 1).cloned();
+            let m = args.get(i + 1).filter(|v| !v.starts_with("--")).ok_or_else(|| Error::new("--model requires a value"))?;
+            model = Some(m.clone());
             i += 2;
             continue;
         }
@@ -106,7 +129,6 @@ pub fn watch(args: &[String]) -> Result<Json> {
     let (h2, w2, call2) = (h.handle.clone(), w.clone(), call.clone());
     let t = std::thread::spawn(move || c5::watch_loop(h2, p, call2, call_args, every, true, w2));
     let mut printed = 0;
-    let mut out = Vec::new();
     loop {
         std::thread::sleep(Duration::from_millis(200));
         let g = w.lock().unwrap_or_else(|e| e.into_inner());
@@ -115,7 +137,6 @@ pub fn watch(args: &[String]) -> Result<Json> {
             let r = &g.runs[g.runs.len() - 1 - printed];
             let j = obj! { "when" => r.when.clone(), "why" => r.why.clone(), "ok" => r.ok, "seconds" => r.seconds, "summary" => r.summary.clone() };
             println!("{}", j.to_compact());
-            out.push(j);
             printed += 1;
         }
         if printed >= runs || g.finished {
@@ -124,7 +145,7 @@ pub fn watch(args: &[String]) -> Result<Json> {
     }
     w.lock().unwrap_or_else(|e| e.into_inner()).stop = true;
     let _ = t.join();
-    Ok(obj! { "call" => call, "runs" => Json::Array(out) })
+    Ok(crate::CliOut::Silent)
 }
 
 pub fn replay(args: &[String]) -> Result<Json> {

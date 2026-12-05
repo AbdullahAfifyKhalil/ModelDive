@@ -13,7 +13,8 @@ pub struct Matrix {
 
 impl Matrix {
     pub fn zeros(rows: usize, cols: usize) -> Matrix {
-        Matrix { rows, cols, data: vec![0.0; rows * cols] }
+        let len = rows.checked_mul(cols).expect("Matrix dimensions overflow");
+        Matrix { rows, cols, data: vec![0.0; len] }
     }
 
     pub fn at(&self, r: usize, c: usize) -> f64 {
@@ -59,12 +60,17 @@ mod accelerate {
 /// or `c += aᵀ · a` when true (c is `cols × cols`). `a` is f32 row-major; `c` is f64.
 pub fn accumulate_gram(a: &[f32], rows: usize, cols: usize, transpose: bool, c: &mut [f64]) {
     let side = if transpose { cols } else { rows };
-    assert_eq!(c.len(), side * side);
-    assert_eq!(a.len(), rows * cols);
+    let c_len = side.checked_mul(side).expect("accumulate_gram output dimensions overflow");
+    let a_len = rows.checked_mul(cols).expect("accumulate_gram input dimensions overflow");
+    assert_eq!(c.len(), c_len);
+    assert_eq!(a.len(), a_len);
+    if rows == 0 || cols == 0 {
+        return;
+    }
     #[cfg(target_os = "macos")]
-    {
+    if rows <= i32::MAX as usize && cols <= i32::MAX as usize {
         use accelerate::*;
-        let mut out = vec![0f32; side * side];
+        let mut out = vec![0f32; c_len];
         unsafe {
             if transpose {
                 cblas_sgemm(ROW_MAJOR, TRANS, NO_TRANS, cols as i32, cols as i32, rows as i32, 1.0, a.as_ptr(), cols as i32, a.as_ptr(), cols as i32, 0.0, out.as_mut_ptr(), cols as i32);
@@ -75,45 +81,52 @@ pub fn accumulate_gram(a: &[f32], rows: usize, cols: usize, transpose: bool, c: 
         for (dst, src) in c.iter_mut().zip(out) {
             *dst += src as f64;
         }
+        return;
     }
-    #[cfg(not(target_os = "macos"))]
-    {
-        let workers = threads();
-        let chunk = side.div_ceil(workers);
-        std::thread::scope(|s| {
-            for (w, block) in c.chunks_mut(chunk * side).enumerate() {
-                s.spawn(move || {
-                    for (offset, out_row) in block.chunks_mut(side).enumerate() {
-                        let i = w * chunk + offset;
-                        for j in 0..side {
-                            let mut sum = 0f64;
-                            if transpose {
-                                for r in 0..rows {
-                                    sum += a[r * cols + i] as f64 * a[r * cols + j] as f64;
-                                }
-                            } else {
-                                let (x, y) = (&a[i * cols..(i + 1) * cols], &a[j * cols..(j + 1) * cols]);
-                                sum = x.iter().zip(y).map(|(&p, &q)| p as f64 * q as f64).sum();
+    let workers = threads().clamp(1, side);
+    let chunk = side.div_ceil(workers);
+    std::thread::scope(|s| {
+        for (w, block) in c.chunks_mut(chunk * side).enumerate() {
+            s.spawn(move || {
+                for (offset, out_row) in block.chunks_mut(side).enumerate() {
+                    let i = w * chunk + offset;
+                    for j in 0..side {
+                        let mut sum = 0f64;
+                        if transpose {
+                            for r in 0..rows {
+                                sum += a[r * cols + i] as f64 * a[r * cols + j] as f64;
                             }
-                            out_row[j] += sum;
+                        } else {
+                            let (x, y) = (&a[i * cols..(i + 1) * cols], &a[j * cols..(j + 1) * cols]);
+                            sum = x.iter().zip(y).map(|(&p, &q)| p as f64 * q as f64).sum();
                         }
+                        out_row[j] += sum;
                     }
-                });
-            }
-        });
-    }
+                }
+            });
+        }
+    });
 }
 
 /// `a · b` for f64 matrices.
 pub fn matmul(a: &Matrix, b: &Matrix) -> Matrix {
     assert_eq!(a.cols, b.rows);
+    let a_len = a.rows.checked_mul(a.cols).expect("matmul lhs dimensions overflow");
+    let b_len = b.rows.checked_mul(b.cols).expect("matmul rhs dimensions overflow");
+    assert_eq!(a.data.len(), a_len);
+    assert_eq!(b.data.len(), b_len);
     let mut c = Matrix::zeros(a.rows, b.cols);
-    #[cfg(target_os = "macos")]
-    unsafe {
-        use accelerate::*;
-        cblas_dgemm(ROW_MAJOR, NO_TRANS, NO_TRANS, a.rows as i32, b.cols as i32, a.cols as i32, 1.0, a.data.as_ptr(), a.cols as i32, b.data.as_ptr(), b.cols as i32, 0.0, c.data.as_mut_ptr(), b.cols as i32);
+    if a.rows == 0 || b.cols == 0 || a.cols == 0 {
+        return c;
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "macos")]
+    if a.rows <= i32::MAX as usize && b.cols <= i32::MAX as usize && a.cols <= i32::MAX as usize {
+        unsafe {
+            use accelerate::*;
+            cblas_dgemm(ROW_MAJOR, NO_TRANS, NO_TRANS, a.rows as i32, b.cols as i32, a.cols as i32, 1.0, a.data.as_ptr(), a.cols as i32, b.data.as_ptr(), b.cols as i32, 0.0, c.data.as_mut_ptr(), b.cols as i32);
+        }
+        return c;
+    }
     for i in 0..a.rows {
         for k in 0..a.cols {
             let x = a.data[i * a.cols + k];
@@ -132,11 +145,13 @@ pub fn matmul(a: &Matrix, b: &Matrix) -> Matrix {
 pub fn eigh(matrix: &Matrix, vectors: bool) -> (Vec<f64>, Option<Matrix>) {
     let n = matrix.rows;
     assert_eq!(n, matrix.cols);
+    let expected = n.checked_mul(n).expect("eigh matrix dimensions overflow");
+    assert_eq!(matrix.data.len(), expected);
     if n == 0 {
         return (Vec::new(), vectors.then(|| Matrix::zeros(0, 0)));
     }
     #[cfg(target_os = "macos")]
-    {
+    if n <= i32::MAX as usize {
         // LAPACK is column-major; a symmetric matrix is its own transpose.
         let mut a = matrix.data.clone();
         let mut w = vec![0f64; n];
@@ -148,25 +163,33 @@ pub fn eigh(matrix: &Matrix, vectors: bool) -> (Vec<f64>, Option<Matrix>) {
         unsafe {
             accelerate::dsyevd_(&jobz, &uplo, &n32, a.as_mut_ptr(), &n32, w.as_mut_ptr(), &mut work_size, &query, &mut iwork_size, &query, &mut info);
         }
-        let lwork = work_size as i32;
-        let liwork = iwork_size.max(1);
-        let mut work = vec![0f64; lwork.max(1) as usize];
-        let mut iwork = vec![0i32; liwork as usize];
-        unsafe {
-            accelerate::dsyevd_(&jobz, &uplo, &n32, a.as_mut_ptr(), &n32, w.as_mut_ptr(), work.as_mut_ptr(), &lwork, iwork.as_mut_ptr(), &liwork, &mut info);
-        }
-        if info == 0 {
-            // Ascending from LAPACK; eigenvector k is column k, i.e. row k of the row-major buffer.
-            let order: Vec<usize> = (0..n).rev().collect();
-            let values = order.iter().map(|&k| w[k]).collect();
-            let vecs = vectors.then(|| {
-                let mut m = Matrix::zeros(n, n);
-                for (out_row, &k) in order.iter().enumerate() {
-                    m.data[out_row * n..(out_row + 1) * n].copy_from_slice(&a[k * n..(k + 1) * n]);
-                }
-                m
-            });
-            return (values, vecs);
+        const MAX_WORK: i32 = 1 << 28;
+        if info == 0
+            && work_size.is_finite()
+            && work_size >= 1.0
+            && work_size <= MAX_WORK as f64
+            && (1..=MAX_WORK).contains(&iwork_size)
+        {
+            let lwork = (work_size.ceil() as i32).clamp(1, MAX_WORK);
+            let liwork = iwork_size;
+            let mut work = vec![0f64; lwork as usize];
+            let mut iwork = vec![0i32; liwork as usize];
+            unsafe {
+                accelerate::dsyevd_(&jobz, &uplo, &n32, a.as_mut_ptr(), &n32, w.as_mut_ptr(), work.as_mut_ptr(), &lwork, iwork.as_mut_ptr(), &liwork, &mut info);
+            }
+            if info == 0 {
+                // Ascending from LAPACK; eigenvector k is column k, i.e. row k of the row-major buffer.
+                let order: Vec<usize> = (0..n).rev().collect();
+                let values = order.iter().map(|&k| w[k]).collect();
+                let vecs = vectors.then(|| {
+                    let mut m = Matrix::zeros(n, n);
+                    for (out_row, &k) in order.iter().enumerate() {
+                        m.data[out_row * n..(out_row + 1) * n].copy_from_slice(&a[k * n..(k + 1) * n]);
+                    }
+                    m
+                });
+                return (values, vecs);
+            }
         }
     }
     jacobi(matrix, vectors)
@@ -215,7 +238,7 @@ fn jacobi(matrix: &Matrix, vectors: bool) -> (Vec<f64>, Option<Matrix>) {
         }
     }
     let mut order: Vec<usize> = (0..n).collect();
-    order.sort_by(|&x, &y| a[y * n + y].partial_cmp(&a[x * n + x]).unwrap_or(std::cmp::Ordering::Equal));
+    order.sort_by(|&x, &y| a[y * n + y].total_cmp(&a[x * n + x]));
     let values = order.iter().map(|&k| a[k * n + k]).collect();
     let vecs = vectors.then(|| {
         let mut m = Matrix::zeros(n, n);
@@ -231,28 +254,39 @@ fn jacobi(matrix: &Matrix, vectors: bool) -> (Vec<f64>, Option<Matrix>) {
 
 /// Singular values of a row-major f32 matrix, descending.
 pub fn singular_values(a: &[f32], rows: usize, cols: usize) -> Vec<f64> {
+    let expected = rows.checked_mul(cols).expect("singular_values dimensions overflow");
+    assert_eq!(a.len(), expected);
+    if rows == 0 || cols == 0 {
+        return Vec::new();
+    }
     #[cfg(target_os = "macos")]
     {
-        // Column-major view of the row-major data is the transpose, which has the same singular values.
-        let (m, n) = (cols as i32, rows as i32);
-        let mut buf: Vec<f64> = a.iter().map(|&x| x as f64).collect();
-        let mut s = vec![0f64; rows.min(cols)];
-        let (jobz, one) = (b'N', 1i32);
-        let mut info = 0i32;
-        let mut size = 0f64;
-        let query = -1i32;
-        let mut iwork = vec![0i32; 8 * rows.min(cols)];
-        let (mut u, mut vt) = (0f64, 0f64);
-        unsafe {
-            accelerate::dgesdd_(&jobz, &m, &n, buf.as_mut_ptr(), &m, s.as_mut_ptr(), &mut u, &one, &mut vt, &one, &mut size, &query, iwork.as_mut_ptr(), &mut info);
-        }
-        let lwork = size as i32;
-        let mut work = vec![0f64; lwork.max(1) as usize];
-        unsafe {
-            accelerate::dgesdd_(&jobz, &m, &n, buf.as_mut_ptr(), &m, s.as_mut_ptr(), &mut u, &one, &mut vt, &one, work.as_mut_ptr(), &lwork, iwork.as_mut_ptr(), &mut info);
-        }
-        if info == 0 {
-            return s;
+        let min_dim = rows.min(cols);
+        if rows <= i32::MAX as usize && cols <= i32::MAX as usize && min_dim <= (i32::MAX as usize) / 8 {
+            // Column-major view of the row-major data is the transpose, which has the same singular values.
+            let (m, n) = (cols as i32, rows as i32);
+            let mut buf: Vec<f64> = a.iter().map(|&x| x as f64).collect();
+            let mut s = vec![0f64; min_dim];
+            let (jobz, one) = (b'N', 1i32);
+            let mut info = 0i32;
+            let mut size = 0f64;
+            let query = -1i32;
+            let mut iwork = vec![0i32; (8 * min_dim).max(1)];
+            let (mut u, mut vt) = (0f64, 0f64);
+            unsafe {
+                accelerate::dgesdd_(&jobz, &m, &n, buf.as_mut_ptr(), &m, s.as_mut_ptr(), &mut u, &one, &mut vt, &one, &mut size, &query, iwork.as_mut_ptr(), &mut info);
+            }
+            const MAX_WORK: i32 = 1 << 28;
+            if info == 0 && size.is_finite() && size >= 1.0 && size <= MAX_WORK as f64 {
+                let lwork = (size.ceil() as i32).clamp(1, MAX_WORK);
+                let mut work = vec![0f64; lwork as usize];
+                unsafe {
+                    accelerate::dgesdd_(&jobz, &m, &n, buf.as_mut_ptr(), &m, s.as_mut_ptr(), &mut u, &one, &mut vt, &one, work.as_mut_ptr(), &lwork, iwork.as_mut_ptr(), &mut info);
+                }
+                if info == 0 {
+                    return s;
+                }
+            }
         }
     }
     // Through the Gram matrix of the shorter side.
@@ -270,56 +304,84 @@ pub fn singular_values(a: &[f32], rows: usize, cols: usize) -> Vec<f64> {
 /// (`a` is `k × m` when `ta`), op(b) is `k × n` (`b` is `n × k` when `tb`) and `c` is `m × n`.
 #[allow(clippy::too_many_arguments)]
 pub fn sgemm(ta: bool, tb: bool, m: usize, n: usize, k: usize, alpha: f32, a: &[f32], b: &[f32], beta: f32, c: &mut [f32]) {
-    assert!(a.len() >= m * k && b.len() >= k * n && c.len() >= m * n);
+    let a_req = m.checked_mul(k).expect("sgemm a dimensions overflow");
+    let b_req = k.checked_mul(n).expect("sgemm b dimensions overflow");
+    let c_req = m.checked_mul(n).expect("sgemm c dimensions overflow");
+    assert!(a.len() >= a_req && b.len() >= b_req && c.len() >= c_req);
     if m == 0 || n == 0 {
         return;
     }
-    #[cfg(target_os = "macos")]
-    unsafe {
-        use accelerate::*;
-        let (lda, ldb) = (if ta { m } else { k }, if tb { k } else { n });
-        cblas_sgemm(ROW_MAJOR, if ta { TRANS } else { NO_TRANS }, if tb { TRANS } else { NO_TRANS }, m as i32, n as i32, k as i32, alpha, a.as_ptr(), lda as i32, b.as_ptr(), ldb as i32, beta, c.as_mut_ptr(), n as i32);
+    if k == 0 {
+        if beta == 0.0 {
+            c[..c_req].fill(0.0);
+        } else {
+            for v in &mut c[..c_req] {
+                *v *= beta;
+            }
+        }
+        return;
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "macos")]
     {
-        let workers = threads().min(m).max(1);
-        let chunk = m.div_ceil(workers);
-        std::thread::scope(|s| {
-            for (w, block) in c[..m * n].chunks_mut(chunk * n).enumerate() {
-                s.spawn(move || {
-                    let mut row = vec![0f32; n];
-                    for (off, out) in block.chunks_mut(n).enumerate() {
-                        let i = w * chunk + off;
-                        row.iter_mut().for_each(|v| *v = 0.0);
-                        for p in 0..k {
-                            let x = if ta { a[p * m + i] } else { a[i * k + p] };
-                            if x == 0.0 {
-                                continue;
-                            }
-                            if tb {
-                                for (j, r) in row.iter_mut().enumerate() {
-                                    *r += x * b[j * k + p];
-                                }
-                            } else {
-                                for (r, bv) in row.iter_mut().zip(&b[p * n..(p + 1) * n]) {
-                                    *r += x * bv;
-                                }
-                            }
+        let (lda, ldb) = (if ta { m } else { k }, if tb { k } else { n });
+        if m <= i32::MAX as usize
+            && n <= i32::MAX as usize
+            && k <= i32::MAX as usize
+            && lda <= i32::MAX as usize
+            && ldb <= i32::MAX as usize
+        {
+            unsafe {
+                use accelerate::*;
+                cblas_sgemm(ROW_MAJOR, if ta { TRANS } else { NO_TRANS }, if tb { TRANS } else { NO_TRANS }, m as i32, n as i32, k as i32, alpha, a.as_ptr(), lda as i32, b.as_ptr(), ldb as i32, beta, c.as_mut_ptr(), n as i32);
+            }
+            return;
+        }
+    }
+    let workers = threads().clamp(1, m);
+    let chunk = m.div_ceil(workers);
+    std::thread::scope(|s| {
+        for (w, block) in c[..c_req].chunks_mut(chunk * n).enumerate() {
+            s.spawn(move || {
+                let mut row = vec![0f32; n];
+                for (off, out) in block.chunks_mut(n).enumerate() {
+                    let i = w * chunk + off;
+                    row.iter_mut().for_each(|v| *v = 0.0);
+                    for p in 0..k {
+                        let x = if ta { a[p * m + i] } else { a[i * k + p] };
+                        if x == 0.0 {
+                            continue;
                         }
-                        for (o, r) in out.iter_mut().zip(&row) {
-                            *o = alpha * r + if beta == 0.0 { 0.0 } else { beta * *o };
+                        if tb {
+                            for (j, r) in row.iter_mut().enumerate() {
+                                *r += x * b[j * k + p];
+                            }
+                        } else {
+                            for (r, bv) in row.iter_mut().zip(&b[p * n..(p + 1) * n]) {
+                                *r += x * bv;
+                            }
                         }
                     }
-                });
-            }
-        });
-    }
+                    for (o, r) in out.iter_mut().zip(&row) {
+                        *o = alpha * r + if beta == 0.0 { 0.0 } else { beta * *o };
+                    }
+                }
+            });
+        }
+    });
 }
 
 /// Solve `a · x = b` for a symmetric positive-definite `a` (`n × n`, f64, row-major) and `b`
 /// with `cols` right-hand sides (`n × cols`), by Cholesky. Returns None when `a` is not positive definite.
 pub fn solve_spd(a: &[f64], n: usize, b: &[f64], cols: usize) -> Option<Vec<f64>> {
-    let mut l = a.to_vec();
+    let a_req = n.checked_mul(n)?;
+    let b_req = n.checked_mul(cols)?;
+    if a.len() < a_req || b.len() < b_req {
+        return None;
+    }
+    if n == 0 {
+        return Some(Vec::new());
+    }
+    let mut l = a[..a_req].to_vec();
     // Lower Cholesky factor in place (row-major).
     for j in 0..n {
         let mut d = l[j * n + j];
@@ -354,7 +416,7 @@ pub fn solve_spd(a: &[f64], n: usize, b: &[f64], cols: usize) -> Option<Vec<f64>
         }
     }
     // Forward then backward substitution, every right-hand side at once.
-    let mut x = b.to_vec();
+    let mut x = b[..b_req].to_vec();
     for i in 0..n {
         for k in 0..i {
             let f = l[i * n + k];

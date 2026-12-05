@@ -132,7 +132,7 @@ impl Studio {
         (ready, model_only)
     }
 
-    pub(crate) fn sidebar(&mut self, ui: &mut Ui, r: Rect) {
+    pub(crate) fn sidebar(&mut self, ui: &mut Ui, r: Rect, allow_escape: bool) {
         let t = ui.theme.clone();
         ui.canvas.fill_rect(r, t.chrome);
         let edge = if ui.state.rtl { r.x } else { r.right() - 1.0 };
@@ -157,9 +157,9 @@ impl Studio {
                 }
             }
         }
-        // Keyboard: arrows move through the listed views while the filter has focus; Escape always clears it.
+        // Keyboard: arrows move through the listed views while the filter has focus; Escape clears it when no modal is open.
         let filtering = ui.state.focus == Some(fid);
-        if filtering && ui.input.key(Key::Escape) {
+        if filtering && allow_escape && ui.input.key(Key::Escape) {
             self.sidebar_state.filter.clear();
             self.sidebar_state.cursor = None;
             ui.state.focus = None;
@@ -380,8 +380,8 @@ impl Studio {
         if let Some(name) = chosen {
             self.go(Target { view: name.into(), ..Default::default() });
         }
-        // Keyboard: Command-1…9 open the first nine ready views listed (suppressed while palette is open).
-        if ui.input.command && !self.palette.open {
+        // Keyboard: Command-1…9 open the first nine ready views listed (suppressed while a modal is open).
+        if ui.input.command && !self.modal_open() {
             for (k, c) in "123456789".chars().enumerate() {
                 if ui.input.text.contains(c) {
                     if let Some(row) = ready_rows.get(k) {

@@ -132,7 +132,7 @@ fn save_to(p: &Path, notes: &[Note]) -> Result<(), String> {
 
 /// Every note of every model.
 pub fn all() -> Vec<Note> {
-    let _g = LOCK.lock();
+    let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     load_from(&path())
 }
 
@@ -144,7 +144,7 @@ pub fn rev() -> u64 {
 }
 
 fn change(f: impl FnOnce(&mut Vec<Note>) -> Result<String, String>) -> Result<String, String> {
-    let _g = LOCK.lock();
+    let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let p = path();
     let mut notes = load_from(&p);
     let r = f(&mut notes)?;
@@ -154,14 +154,48 @@ fn change(f: impl FnOnce(&mut Vec<Note>) -> Result<String, String>) -> Result<St
     Ok(r)
 }
 
+fn generic_model_filename(name: &str) -> bool {
+    let low = name.to_ascii_lowercase();
+    matches!(
+        low.as_str(),
+        "model.safetensors"
+            | "pytorch_model.bin"
+            | "model.bin"
+            | "model.onnx"
+            | "model.pt"
+            | "model.pth"
+            | "model.ckpt"
+            | "weights.safetensors"
+            | "weights.bin"
+            | "weights.pt"
+            | "adapter_model.safetensors"
+            | "adapter_model.bin"
+            | "tf_model.h5"
+            | "flax_model.msgpack"
+            | "model.safetensors.index.json"
+            | "pytorch_model.bin.index.json"
+            | "config.json"
+    ) || low.starts_with("model-00")
+        || low.starts_with("pytorch_model-00")
+        || low.starts_with("consolidated.")
+}
+
 /// Is this note about this model? The same path, or the same file name (a model moved, or named
-/// by the CLI from another folder).
+/// by the CLI from another folder), excluding generic weight filenames shared by unrelated models.
 pub fn same_model(note: &str, model: &str) -> bool {
-    if note == model {
+    let nt = note.trim_end_matches(['/', '\\']);
+    let mt = model.trim_end_matches(['/', '\\']);
+    if nt == mt {
         return true;
     }
-    let name = |s: &str| Path::new(s.trim_end_matches(['/', '\\'])).file_name().map(|n| n.to_string_lossy().to_string());
-    !model.is_empty() && name(note).is_some() && name(note) == name(model)
+    let name = |s: &str| Path::new(s).file_name().map(|n| n.to_string_lossy().to_string());
+    if mt.is_empty() {
+        return false;
+    }
+    match (name(nt), name(mt)) {
+        (Some(a), Some(b)) if a == b => !generic_model_filename(&a),
+        _ => false,
+    }
 }
 
 /// Check a target and normalise its key ("L12" → "12", "12/3" → "12.3").
@@ -364,7 +398,12 @@ pub fn export(model: &str, format: &str, out: Option<&Path>) -> Result<PathBuf, 
     let (ext, body) = match format {
         "" | "md" | "markdown" => ("md", markdown(model, &notes)),
         "json" => ("json", obj! { "model" => model, "notes" => Json::Array(notes.iter().map(Note::to_json).collect()) }.to_pretty()),
-        "html" => ("html", format!("<!doctype html><html><head><meta charset=\"utf-8\"><title>{}</title></head><body>{}</body></html>", crate::trust::report::esc(&model_name(model)), html_section(&notes))),
+        "html" => {
+            let lang = crate::lang::language();
+            let dir = if lang.rtl { "rtl" } else { "ltr" };
+            const CSS: &str = ":root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--ink:#16181d;--muted:#6b7280;--border:#d9dde3}@media(prefers-color-scheme:dark){:root{--bg:#121418;--card:#1b1e24;--ink:#eceef2;--muted:#8a909c;--border:#323742}}body{margin:0 auto;max-width:920px;padding:24px 16px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif}h2{margin:0 0 12px}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px}table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}tr:last-child td{border-bottom:0}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}.note{color:var(--muted);font-size:12.5px}.pill{font-weight:600}";
+            ("html", format!("<!doctype html><html lang=\"{}\" dir=\"{dir}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{}</title><style>{CSS}</style></head><body>{}</body></html>", lang.code, crate::trust::report::esc(&model_name(model)), html_section(&notes)))
+        }
         f => return Err(format!("unknown format {f:?}: markdown, json or html")),
     };
     let p = match out {

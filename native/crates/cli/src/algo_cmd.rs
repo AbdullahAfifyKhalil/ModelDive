@@ -63,6 +63,9 @@ pub fn run(args: &[String]) -> Option<Result<Json>> {
         "catalog-bench" => {
             // Build a synthetic catalogue in memory and time the index and some queries.
             let n: usize = p.get(1).and_then(|v| v.parse().ok()).unwrap_or(1_000_000);
+            if n == 0 {
+                return Err(Error::new("catalog-bench needs N >= 1"));
+            }
             let text = modeldive_analysis::algo::catalog::synthetic(n);
             let t0 = std::time::Instant::now();
             let c = modeldive_analysis::algo::catalog::Catalog::parse(&text, "synthetic");

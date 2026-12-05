@@ -12,11 +12,54 @@ set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 NATIVE=$(cd "$HERE/../.." && pwd)
 WHAT=${1:-both}
+case "$WHAT" in
+    deb|appimage|both) ;;
+    *) echo "usage: $0 deb|appimage|both [OUT_DIR]" >&2; exit 2 ;;
+esac
 OUT=${2:-$NATIVE/dist}
+case "$OUT" in
+    /*) ;;
+    *) OUT="$(pwd)/$OUT" ;;
+esac
+TARGET=${CARGO_TARGET_DIR:-$NATIVE/target}
+case "$TARGET" in
+    /*) ;;
+    *) TARGET="$(pwd)/$TARGET" ;;
+esac
+if [ -d "$TARGET" ]; then
+    TARGET=$(cd "$TARGET" && pwd)
+fi
+UNAME_ARCH=$(uname -m)
+case "$UNAME_ARCH" in
+    x86_64|amd64)
+        DEB_ARCH=amd64
+        APPIMAGE_ARCH=x86_64
+        ;;
+    aarch64|arm64)
+        DEB_ARCH=arm64
+        APPIMAGE_ARCH=aarch64
+        ;;
+    *)
+        echo "unsupported architecture: $UNAME_ARCH" >&2
+        exit 1
+        ;;
+esac
+
+ICONS=""
+DEB_STAGE=""
+APPDIR=""
+cleanup() {
+    if [ -n "$ICONS" ]; then rm -rf "$ICONS"; fi
+    if [ -n "$DEB_STAGE" ]; then rm -rf "$DEB_STAGE"; fi
+    if [ -n "$APPDIR" ]; then rm -rf "$APPDIR"; fi
+}
+trap cleanup EXIT HUP INT TERM
+
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' "$NATIVE/Cargo.toml" | head -1)
 export MODELDIVE_BUILD=${MODELDIVE_BUILD:-$(date -u +%Y%m%d.%H%M)}
-(cd "$NATIVE" && cargo build --release -p modeldive-cli)
-BIN="${CARGO_TARGET_DIR:-$NATIVE/target}/release/modeldive"
+(cd "$NATIVE" && CARGO_TARGET_DIR="$TARGET" cargo build --release -p modeldive-cli)
+BIN="$TARGET/release/modeldive"
+[ -x "$BIN" ] || { echo "no binary at $BIN" >&2; exit 1; }
 "$BIN" --version
 ICONS=$(mktemp -d)
 "$BIN" icon "$ICONS" >/dev/null
@@ -34,33 +77,37 @@ stage() { # $1 = root
 }
 
 if [ "$WHAT" = deb ] || [ "$WHAT" = both ]; then
-    R=$(mktemp -d)
-    stage "$R"
-    mkdir -p "$R/DEBIAN"
-    cat > "$R/DEBIAN/control" <<CTL
+    DEB_STAGE=$(mktemp -d)
+    stage "$DEB_STAGE"
+    mkdir -p "$DEB_STAGE/DEBIAN"
+    cat > "$DEB_STAGE/DEBIAN/control" <<CTL
 Package: modeldive
 Version: $VERSION
 Section: devel
 Priority: optional
-Architecture: amd64
+Architecture: $DEB_ARCH
 Depends: libx11-6, libfreetype6, libfontconfig1
 Recommends: libpulse0 | libasound2
-Maintainer: ModelDive maintainers
+Maintainer: ModelDive maintainers <maintainers@modeldive.dev>
 Description: Look inside machine-learning models
  Reads model files in place and runs them with its own engine.
 CTL
-    dpkg-deb --build --root-owner-group "$R" "$OUT/modeldive_${VERSION}_amd64.deb"
-    rm -rf "$R"
+    dpkg-deb --build --root-owner-group "$DEB_STAGE" "$OUT/modeldive_${VERSION}_${DEB_ARCH}.deb"
+    rm -rf "$DEB_STAGE"
+    DEB_STAGE=""
 fi
 
 if [ "$WHAT" = appimage ] || [ "$WHAT" = both ]; then
-    A="$OUT/ModelDive.AppDir"
-    rm -rf "$A"
-    stage "$A"
-    cp "$HERE/modeldive.desktop" "$A/modeldive.desktop"
-    cp "$ICONS/ModelDive.iconset/icon_256x256.png" "$A/modeldive.png"
-    printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/modeldive" "$@"\n' > "$A/AppRun"
-    chmod +x "$A/AppRun"
-    ARCH=x86_64 appimagetool "$A" "$OUT/ModelDive-$VERSION-x86_64.AppImage"
+    APPDIR="$OUT/ModelDive.AppDir"
+    rm -rf "$APPDIR"
+    stage "$APPDIR"
+    cp "$HERE/modeldive.desktop" "$APPDIR/modeldive.desktop"
+    cp "$ICONS/ModelDive.iconset/icon_256x256.png" "$APPDIR/modeldive.png"
+    printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/modeldive" "$@"\n' > "$APPDIR/AppRun"
+    chmod +x "$APPDIR/AppRun"
+    ARCH="$APPIMAGE_ARCH" appimagetool "$APPDIR" "$OUT/ModelDive-$VERSION-$APPIMAGE_ARCH.AppImage"
+    rm -rf "$APPDIR"
+    APPDIR=""
 fi
 rm -rf "$ICONS"
+ICONS=""

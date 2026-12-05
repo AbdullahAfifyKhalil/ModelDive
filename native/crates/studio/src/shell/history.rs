@@ -55,27 +55,31 @@ fn compare_rows(ui: &mut Ui, r: Rect, a: &Record, b: &Record) {
         ui.label(r, &tr("These two runs share no measure."), 12.0, Font::Regular, t.muted);
         return;
     }
+    let name_w = 150.0f32.min(r.w * 0.30);
+    let delta_w = 90.0f32.min(r.w * 0.22);
+    let val_w = 90.0f32.min(r.w * 0.22);
+    let max_bar = (r.w - name_w - delta_w - val_w - 22.0).max(24.0);
     for (i, (name, va, vb, change)) in rows.iter().enumerate() {
         let y = r.y + i as f32 * 34.0;
         if y + 30.0 > r.bottom() {
             break;
         }
         let top = va.abs().max(vb.abs()).max(1e-12);
-        ui.label(ui.at(r, 0.0, 150.0, y, 16.0), &tr_dyn(name), 11.5, Font::Medium, t.ink2);
+        ui.label(ui.at(r, 0.0, (name_w - 6.0).max(20.0), y, 16.0), &tr_dyn(name), 11.5, Font::Medium, t.ink2);
         for (k, (v, col)) in [(va, t.palette[0]), (vb, t.palette[1])].into_iter().enumerate() {
-            let bw = ((r.w - 260.0).max(40.0) * (v.abs() / top) as f32).max(1.0);
-            ui.canvas.fill_round_rect(ui.at(r, 150.0, bw, y + 2.0 + k as f32 * 13.0, 10.0), 2.0, col);
-            ui.label(ui.at(r, 156.0 + bw, 90.0, y - 1.0 + k as f32 * 13.0, 14.0), &crate::util::num(*v), 10.5, Font::Mono, t.ink2);
+            let bw = (max_bar * (v.abs() / top) as f32).max(1.0);
+            ui.canvas.fill_round_rect(ui.at(r, name_w, bw, y + 2.0 + k as f32 * 13.0, 10.0), 2.0, col);
+            ui.label(ui.at(r, name_w + bw + 6.0, val_w, y - 1.0 + k as f32 * 13.0, 14.0), &crate::util::num(*v), 10.5, Font::Mono, t.ink2);
         }
         // Whether more is better depends on the measure, so the change is shown plainly.
         let sign = if *change > 0.0 { "+" } else { "" };
-        ui.label_right(ui.at(r, r.w - 90.0, 90.0, y, 16.0), &format!("{sign}{}", crate::util::num(*change)), 11.0, Font::Mono, t.ink2);
+        ui.label_right(ui.at(r, r.w - delta_w, delta_w, y, 16.0), &format!("{sign}{}", crate::util::num(*change)), 11.0, Font::Mono, t.ink2);
     }
 }
 
 impl Studio {
     /// The results history over the status bar.
-    pub(crate) fn history_popover(&mut self, ui: &mut Ui, bar: Rect) {
+    pub(crate) fn history_popover(&mut self, ui: &mut Ui, bar: Rect, allow_escape: bool) {
         let t = ui.theme.clone();
         let w = 640.0f32.min(bar.w - 24.0);
         let h = 460.0f32.min(bar.y - 80.0);
@@ -153,7 +157,7 @@ impl Studio {
             }
             compare_rows(ui, cr.pad(0.0, 24.0, 0.0, 0.0), &a, &b);
         }
-        if ui.button(ui.at(inner, inner.w - 80.0, 80.0, inner.y - 2.0, 24.0), &tr("Close"), ButtonKind::Ghost) || ui.input.key(modeldive_ui::Key::Escape) || (ui.input.pressed && !ui.hover(card) && !ui.hover(bar)) {
+        if ui.button(ui.at(inner, inner.w - 80.0, 80.0, inner.y - 2.0, 24.0), &tr("Close"), ButtonKind::Ghost) || (allow_escape && ui.input.key(modeldive_ui::Key::Escape)) || (ui.input.pressed && !ui.hover(card) && !ui.hover(bar)) {
             self.results.open = false;
         }
     }

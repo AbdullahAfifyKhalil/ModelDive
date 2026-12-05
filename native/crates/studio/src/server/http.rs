@@ -16,6 +16,7 @@ pub const LIMITS: Limits = Limits { head: 32 << 10, headers: 100, body: 16 << 20
 #[derive(Debug, Clone, Default)]
 pub struct Request {
     pub method: String,
+    pub version: String,
     /// The path without the query, percent-decoded.
     pub path: String,
     pub query: Vec<(String, String)>,
@@ -28,6 +29,9 @@ impl Request {
     pub fn header(&self, name: &str) -> Option<&str> {
         self.headers.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
     }
+    pub fn header_values<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a str> {
+        self.headers.iter().filter(move |(k, _)| k == name).map(|(_, v)| v.as_str())
+    }
     pub fn param(&self, name: &str) -> Option<&str> {
         self.query.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
     }
@@ -37,7 +41,22 @@ impl Request {
         scheme.eq_ignore_ascii_case("bearer").then_some(token.trim())
     }
     pub fn accepts(&self, mime: &str) -> bool {
-        self.header("accept").is_some_and(|a| a.split(',').any(|p| p.trim().starts_with(mime)))
+        self.header_values("accept").any(|a| {
+            a.split(',').any(|part| {
+                let mut segs = part.split(';');
+                let media = segs.next().unwrap_or("").trim();
+                if !media.eq_ignore_ascii_case(mime) {
+                    return false;
+                }
+                for param in segs {
+                    let Some((k, v)) = param.split_once('=') else { continue };
+                    if k.trim().eq_ignore_ascii_case("q") && v.trim().parse::<f64>().is_ok_and(|q| !q.is_finite() || q <= 0.0) {
+                        return false;
+                    }
+                }
+                true
+            })
+        })
     }
 }
 
@@ -67,11 +86,35 @@ impl ParseError {
     }
 }
 
+const BODY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
 fn io_err(e: std::io::Error) -> ParseError {
     match e.kind() {
         std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut => ParseError::Timeout,
         _ => ParseError::Bad("the connection failed"),
     }
+}
+
+fn read_retry(r: &mut impl Read, buf: &mut [u8]) -> std::io::Result<usize> {
+    loop {
+        match r.read(buf) {
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            other => return other,
+        }
+    }
+}
+
+fn flush_retry(w: &mut impl Write) -> std::io::Result<()> {
+    loop {
+        match w.flush() {
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            other => return other,
+        }
+    }
+}
+
+fn clean_header(s: &str) -> String {
+    s.chars().filter(|&c| !matches!(c, '\r' | '\n' | '\0')).collect()
 }
 
 /// Read one request.
@@ -89,7 +132,7 @@ pub fn read_request(r: &mut impl Read, limits: Limits) -> Result<Request, ParseE
         if std::time::Instant::now() >= head_deadline {
             return Err(ParseError::Timeout);
         }
-        let n = r.read(&mut chunk).map_err(io_err)?;
+        let n = read_retry(r, &mut chunk).map_err(io_err)?;
         if n == 0 {
             return Err(if buf.is_empty() { ParseError::Closed } else { ParseError::Bad("the request ended early") });
         }
@@ -121,6 +164,9 @@ pub fn read_request(r: &mut impl Read, limits: Limits) -> Result<Request, ParseE
         if k.is_empty() || k.bytes().any(|b| b <= b' ' || b >= 127) {
             return Err(ParseError::Bad("bad header name"));
         }
+        if v.bytes().any(|b| matches!(b, b'\r' | b'\n' | 0)) {
+            return Err(ParseError::Bad("bad header value"));
+        }
         headers.push((k.to_ascii_lowercase(), v.trim().to_string()));
     }
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
@@ -128,16 +174,21 @@ pub fn read_request(r: &mut impl Read, limits: Limits) -> Result<Request, ParseE
         let (k, v) = p.split_once('=').unwrap_or((p, ""));
         (decode(k, true), decode(v, true))
     });
-    let mut req = Request { method: method.to_string(), path: decode(path, false), query: query.collect(), headers, body: Vec::new() };
+    let mut req = Request { method: method.to_string(), version: version.to_string(), path: decode(path, false), query: query.collect(), headers, body: Vec::new() };
     let mut rest = buf[end + 4..].to_vec();
-    let lengths: Vec<&str> = req.headers.iter().filter(|(k, _)| k == "content-length").map(|(_, v)| v.as_str()).collect();
-    let chunked = req.header("transfer-encoding").map(|t| t.to_ascii_lowercase());
-    match (lengths.as_slice(), chunked.as_deref()) {
-        (_, Some(te)) if te != "chunked" => return Err(ParseError::Bad("unsupported transfer encoding")),
-        ([_, ..], Some(_)) => return Err(ParseError::Bad("both content-length and chunked")),
-        ([], Some(_)) => req.body = read_chunked(r, rest, limits.body)?,
-        ([], None) => {}
-        ([one], None) => {
+    let lengths: Vec<&str> = req.header_values("content-length").collect();
+    let tes: Vec<String> = req.header_values("transfer-encoding").map(|t| t.to_ascii_lowercase()).collect();
+    let is_chunked = match tes.as_slice() {
+        [] => false,
+        [one] if one == "chunked" => true,
+        _ => return Err(ParseError::Bad("unsupported transfer encoding")),
+    };
+    let body_deadline = std::time::Instant::now() + BODY_TIMEOUT;
+    match (lengths.as_slice(), is_chunked) {
+        ([_, ..], true) => return Err(ParseError::Bad("both content-length and chunked")),
+        ([], true) => req.body = read_chunked(r, rest, limits.body, body_deadline)?,
+        ([], false) => {}
+        ([one], false) => {
             if one.is_empty() || !one.bytes().all(|b| b.is_ascii_digit()) || one.len() > 12 {
                 return Err(ParseError::Bad("bad content-length"));
             }
@@ -146,11 +197,15 @@ pub fn read_request(r: &mut impl Read, limits: Limits) -> Result<Request, ParseE
                 return Err(ParseError::TooLarge("the body is too large"));
             }
             while rest.len() < n {
-                let k = r.read(&mut chunk).map_err(io_err)?;
+                if std::time::Instant::now() >= body_deadline {
+                    return Err(ParseError::Timeout);
+                }
+                let k = read_retry(r, &mut chunk).map_err(io_err)?;
                 if k == 0 {
                     return Err(ParseError::Bad("the body ended early"));
                 }
-                rest.extend_from_slice(&chunk[..k]);
+                let take = k.min(n - rest.len());
+                rest.extend_from_slice(&chunk[..take]);
             }
             rest.truncate(n);
             req.body = rest;
@@ -160,15 +215,27 @@ pub fn read_request(r: &mut impl Read, limits: Limits) -> Result<Request, ParseE
     Ok(req)
 }
 
-fn read_chunked(r: &mut impl Read, mut have: Vec<u8>, max: usize) -> Result<Vec<u8>, ParseError> {
+fn read_chunked(r: &mut impl Read, mut have: Vec<u8>, max: usize, deadline: std::time::Instant) -> Result<Vec<u8>, ParseError> {
     let mut body = Vec::new();
     let mut chunk = [0u8; 4096];
-    let mut more = |have: &mut Vec<u8>| -> Result<(), ParseError> {
-        let k = r.read(&mut chunk).map_err(io_err)?;
+    let mut pos = 0usize;
+    let mut more = |have: &mut Vec<u8>, pos: &mut usize| -> Result<(), ParseError> {
+        if std::time::Instant::now() >= deadline {
+            return Err(ParseError::Timeout);
+        }
+        if *pos == have.len() {
+            have.clear();
+            *pos = 0;
+        } else if *pos > 0 && *pos * 2 >= have.len() {
+            have.drain(..*pos);
+            *pos = 0;
+        }
+        let k = read_retry(r, &mut chunk).map_err(io_err)?;
         if k == 0 {
             return Err(ParseError::Bad("the body ended early"));
         }
-        if have.len() + k > max + 4096 {
+        let avail = have.len() - *pos;
+        if avail.saturating_add(k) > max.saturating_add(4096) {
             return Err(ParseError::TooLarge("the body is too large"));
         }
         have.extend_from_slice(&chunk[..k]);
@@ -176,35 +243,36 @@ fn read_chunked(r: &mut impl Read, mut have: Vec<u8>, max: usize) -> Result<Vec<
     };
     loop {
         let line_end = loop {
-            if let Some(i) = find(&have, b"\r\n") {
+            let rem = &have[pos..];
+            if let Some(i) = find(rem, b"\r\n") {
                 break i;
             }
-            if have.len() > 1024 {
+            if rem.len() > 1024 {
                 return Err(ParseError::Bad("bad chunk size"));
             }
-            more(&mut have)?;
+            more(&mut have, &mut pos)?;
         };
-        let size_text = std::str::from_utf8(&have[..line_end]).map_err(|_| ParseError::Bad("bad chunk size"))?;
+        let size_text = std::str::from_utf8(&have[pos..pos + line_end]).map_err(|_| ParseError::Bad("bad chunk size"))?;
         let size_text = size_text.split(';').next().unwrap_or("").trim();
         if size_text.is_empty() || size_text.len() > 8 {
             return Err(ParseError::Bad("bad chunk size"));
         }
         let size = usize::from_str_radix(size_text, 16).map_err(|_| ParseError::Bad("bad chunk size"))?;
-        have.drain(..line_end + 2);
+        pos += line_end + 2;
         if size == 0 {
             return Ok(body);
         }
-        if body.len() + size > max {
+        if body.len().saturating_add(size) > max {
             return Err(ParseError::TooLarge("the body is too large"));
         }
-        while have.len() < size + 2 {
-            more(&mut have)?;
+        while have.len() - pos < size + 2 {
+            more(&mut have, &mut pos)?;
         }
-        body.extend_from_slice(&have[..size]);
-        if &have[size..size + 2] != b"\r\n" {
+        body.extend_from_slice(&have[pos..pos + size]);
+        if &have[pos + size..pos + size + 2] != b"\r\n" {
             return Err(ParseError::Bad("bad chunk"));
         }
-        have.drain(..size + 2);
+        pos += size + 2;
     }
 }
 
@@ -246,6 +314,7 @@ pub fn reason(status: u16) -> &'static str {
         403 => "Forbidden",
         404 => "Not Found",
         405 => "Method Not Allowed",
+        406 => "Not Acceptable",
         408 => "Request Timeout",
         409 => "Conflict",
         413 => "Payload Too Large",
@@ -260,15 +329,21 @@ pub fn reason(status: u16) -> &'static str {
 
 /// Write a whole response (the connection closes after it).
 pub fn respond(w: &mut impl Write, status: u16, content_type: &str, extra: &[(&str, String)], body: &[u8]) -> bool {
-    let mut head = format!("HTTP/1.1 {status} {}\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n", reason(status), body.len());
-    if !content_type.is_empty() {
-        head.push_str(&format!("Content-Type: {content_type}\r\n"));
+    let no_body = status == 204 || (100..200).contains(&status);
+    let mut head = format!("HTTP/1.1 {status} {}\r\n", reason(status));
+    if !no_body {
+        head.push_str(&format!("Content-Length: {}\r\n", body.len()));
+    }
+    head.push_str("Connection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n");
+    if !content_type.is_empty() && !no_body {
+        head.push_str(&format!("Content-Type: {}\r\n", clean_header(content_type)));
     }
     for (k, v) in extra {
-        head.push_str(&format!("{k}: {v}\r\n"));
+        head.push_str(&format!("{}: {}\r\n", clean_header(k), clean_header(v)));
     }
     head.push_str("\r\n");
-    w.write_all(head.as_bytes()).and_then(|_| w.write_all(body)).and_then(|_| w.flush()).is_ok()
+    let payload = if no_body { &[][..] } else { body };
+    w.write_all(head.as_bytes()).and_then(|_| w.write_all(payload)).and_then(|_| flush_retry(w)).is_ok()
 }
 
 pub fn json(w: &mut impl Write, status: u16, body: &modeldive_core::Json, extra: &[(&str, String)]) -> bool {
@@ -277,33 +352,38 @@ pub fn json(w: &mut impl Write, status: u16, body: &modeldive_core::Json, extra:
 
 /// A typed error: `{"error": {"code", "message"}}`.
 pub fn error(w: &mut impl Write, status: u16, code: &str, message: &str) -> bool {
-    json(w, status, &modeldive_core::obj! { "error" => modeldive_core::obj! { "code" => code, "message" => message } }, &[])
+    error_with(w, status, code, message, &[])
+}
+
+/// A typed error with extra response headers (e.g. CORS, Allow).
+pub fn error_with(w: &mut impl Write, status: u16, code: &str, message: &str, extra: &[(&str, String)]) -> bool {
+    json(w, status, &modeldive_core::obj! { "error" => modeldive_core::obj! { "code" => code, "message" => message } }, extra)
 }
 
 /// Start a server-sent-event stream.
 pub fn sse_start(w: &mut impl Write, extra: &[(&str, String)]) -> bool {
     let mut head = String::from("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nConnection: close\r\nX-Accel-Buffering: no\r\n");
     for (k, v) in extra {
-        head.push_str(&format!("{k}: {v}\r\n"));
+        head.push_str(&format!("{}: {}\r\n", clean_header(k), clean_header(v)));
     }
     head.push_str("\r\n");
-    w.write_all(head.as_bytes()).and_then(|_| w.flush()).is_ok()
+    w.write_all(head.as_bytes()).and_then(|_| flush_retry(w)).is_ok()
 }
 
 /// One event (data lines may not hold newlines; JSON is written compact).
 pub fn sse_event(w: &mut impl Write, id: Option<&str>, event: Option<&str>, data: &str) -> bool {
     let mut s = String::new();
     if let Some(i) = id {
-        s.push_str(&format!("id: {i}\n"));
+        s.push_str(&format!("id: {}\n", clean_header(i)));
     }
     if let Some(e) = event {
-        s.push_str(&format!("event: {e}\n"));
+        s.push_str(&format!("event: {}\n", clean_header(e)));
     }
     for line in data.split('\n') {
         s.push_str(&format!("data: {line}\n"));
     }
     s.push('\n');
-    w.write_all(s.as_bytes()).and_then(|_| w.flush()).is_ok()
+    w.write_all(s.as_bytes()).and_then(|_| flush_retry(w)).is_ok()
 }
 
 #[cfg(test)]
@@ -371,5 +451,24 @@ mod tests {
             let _ = parse(&b);
             let _ = decode(&String::from_utf8_lossy(&b), true);
         }
+    }
+
+    #[test]
+    fn hardening_checks() {
+        let r = parse(b"GET /mcp HTTP/1.1\r\nAccept: application/json\r\nAccept: TEXT/EVENT-STREAM; q=0.5\r\n\r\n").unwrap();
+        assert!(r.accepts("text/event-stream"));
+        let r_zero = parse(b"GET /mcp HTTP/1.1\r\nAccept: text/event-stream;q=0\r\n\r\n").unwrap();
+        assert!(!r_zero.accepts("text/event-stream"));
+        let r_prefix = parse(b"GET /mcp HTTP/1.1\r\nAccept: text/event-stream-foo\r\n\r\n").unwrap();
+        assert!(!r_prefix.accepts("text/event-stream"));
+        assert!(parse(b"POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\nTransfer-Encoding: gzip\r\n\r\n0\r\n\r\n").is_err());
+        assert!(parse(b"GET / HTTP/1.1\r\nX-Bad: a\nb\r\n\r\n").is_err());
+        assert!(parse(b"GET / HTTP/1.1\r\nX-Bad: a\0b\r\n\r\n").is_err());
+        assert_eq!(reason(406), "Not Acceptable");
+        let mut out = Vec::new();
+        assert!(respond(&mut out, 204, "", &[], b""));
+        let s = String::from_utf8(out).unwrap();
+        assert!(s.starts_with("HTTP/1.1 204 No Content\r\n"));
+        assert!(!s.contains("Content-Length"));
     }
 }

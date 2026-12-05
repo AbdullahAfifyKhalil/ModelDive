@@ -134,9 +134,12 @@ pub fn nearest_rows(source: &dyn Source, name: &str, row: u64, count: usize) -> 
     similarity[row as usize] = f64::NEG_INFINITY;
     let mut order: Vec<usize> = (0..similarity.len()).collect();
     let count = count.min(order.len().saturating_sub(1));
-    order.select_nth_unstable_by(count.max(1) - 1, |&a, &b| similarity[b].partial_cmp(&similarity[a]).unwrap_or(std::cmp::Ordering::Equal));
+    if count == 0 || order.is_empty() {
+        return Ok(vec![]);
+    }
+    order.select_nth_unstable_by(count - 1, |&a, &b| similarity[b].total_cmp(&similarity[a]));
     let mut top: Vec<usize> = order[..count].to_vec();
-    top.sort_by(|&a, &b| similarity[b].partial_cmp(&similarity[a]).unwrap_or(std::cmp::Ordering::Equal));
+    top.sort_by(|&a, &b| similarity[b].total_cmp(&similarity[a]));
     Ok(top.into_iter().map(|i| (i, similarity[i])).collect())
 }
 
@@ -192,15 +195,18 @@ pub fn row_detail(source: &dyn Source, tokens: Option<&[String]>, name: &str, ro
     }
     let vector: Vec<f64> = source.read_rows(name, row, 1)?.into_iter().map(|v| v as f64).collect();
     let n = vector.len();
+    if n == 0 {
+        bail!("Row {row} is empty.");
+    }
     // A long row is reduced to the largest-magnitude value in each stretch, so spikes survive.
     let stride = n.div_ceil(PLOT_POINTS).max(1);
     let plotted: Vec<f64> = vector
         .chunks(stride)
-        .map(|c| *c.iter().max_by(|a, b| a.abs().partial_cmp(&b.abs()).unwrap()).unwrap())
+        .map(|c| c.iter().copied().max_by(|a, b| a.abs().total_cmp(&b.abs())).unwrap_or(0.0))
         .map(|v| (v * 1e6).round_ties_even() / 1e6)
         .collect();
     let mut strongest: Vec<usize> = (0..n).collect();
-    strongest.sort_by(|&a, &b| vector[b].abs().partial_cmp(&vector[a].abs()).unwrap_or(std::cmp::Ordering::Equal));
+    strongest.sort_by(|&a, &b| vector[b].abs().total_cmp(&vector[a].abs()));
     let norm = vector.iter().map(|v| v * v).sum::<f64>().sqrt();
     let mean = vector.iter().sum::<f64>() / n as f64;
     let std = (vector.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / n as f64).sqrt();

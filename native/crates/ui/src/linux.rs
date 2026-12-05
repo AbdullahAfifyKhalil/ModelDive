@@ -336,6 +336,8 @@ extern "C" {
     fn XSendEvent(d: *mut Display, w: Window, propagate: Bool, mask: c_long, e: *mut XEvent) -> Status;
     /// `Cursor XCreateFontCursor(Display *, unsigned int shape);`
     fn XCreateFontCursor(d: *mut Display, shape: c_uint) -> XCursor;
+    /// `int XFreeCursor(Display *, Cursor);`
+    fn XFreeCursor(d: *mut Display, cursor: XCursor) -> c_int;
     /// `int XDefineCursor(Display *, Window, Cursor);`
     fn XDefineCursor(d: *mut Display, w: Window, cursor: XCursor) -> c_int;
     /// `int XLookupString(XKeyEvent *, char *buffer_return, int bytes_buffer, KeySym *keysym_return, XComposeStatus *);`
@@ -348,10 +350,16 @@ extern "C" {
     fn XSetLocaleModifiers(modifiers: *const c_char) -> *mut c_char;
     /// `XIM XOpenIM(Display *, XrmDatabase db, char *res_name, char *res_class);`
     fn XOpenIM(d: *mut Display, db: *mut c_void, name: *mut c_char, class: *mut c_char) -> XIM;
+    /// `Status XCloseIM(XIM);`
+    fn XCloseIM(im: XIM) -> Status;
     /// `XIC XCreateIC(XIM, ...);` (name/value pairs ending with NULL)
     fn XCreateIC(im: XIM, ...) -> XIC;
+    /// `void XDestroyIC(XIC);`
+    fn XDestroyIC(ic: XIC);
     /// `void XSetICFocus(XIC);`
     fn XSetICFocus(ic: XIC);
+    /// `void XUnsetICFocus(XIC);`
+    fn XUnsetICFocus(ic: XIC);
     /// `Bool XFilterEvent(XEvent *, Window);`
     fn XFilterEvent(e: *mut XEvent, w: Window) -> Bool;
     /// `int Xutf8LookupString(XIC, XKeyPressedEvent *, char *buffer_return, int bytes_buffer, KeySym *keysym_return, Status *status_return);`
@@ -410,9 +418,10 @@ const XA_STRING: Atom = 31;
 const POLLIN: i16 = 1;
 const POLLOUT: i16 = 4;
 
-// Input method styles (XIMPreeditNothing | XIMStatusNothing).
+// Input method styles (XIMPreeditNothing | XIMStatusNothing) and lookup status.
 const XIMPreeditNothing: c_long = 0x0008;
 const XIMStatusNothing: c_long = 0x0400;
+const XBufferOverflow: Status = -1;
 
 // Keysyms.
 const XK_BackSpace: KeySym = 0xff08;
@@ -481,6 +490,7 @@ struct Platform {
     gc: GC,
     visual: *mut Visual,
     depth: c_uint,
+    im: XIM,
     ic: XIC,
     atoms: Atoms,
     started: std::time::Instant,
@@ -491,6 +501,8 @@ struct Platform {
     scale: f32,
     /// Window size in pixels, from the last ConfigureNotify.
     size: (usize, usize),
+    /// Cached screen-space origin `(x, y)` in pixels, updated on startup and `ConfigureNotify`.
+    origin: (c_int, c_int),
     cursor: Option<Cursor>,
     cursors: [XCursor; 5],
     /// What we last put on the clipboard; served to whoever asks while we own the selection.
@@ -602,11 +614,16 @@ fn paint(p: &mut Platform) {
     atspi_after_frame(p);
 }
 
+fn sync_origin(p: &mut Platform) {
+    let (mut x, mut y, mut child) = (0, 0, 0);
+    if unsafe { XTranslateCoordinates(p.display, p.window, p.root, 0, 0, &mut x, &mut y, &mut child) } != 0 {
+        p.origin = (x, y);
+    }
+}
+
 /// The screen reader's view of the window: tree, focus, place.
 fn atspi_window(p: &Platform) -> crate::atspi_linux::Window<'_> {
-    let (mut x, mut y, mut child) = (0, 0, 0);
-    unsafe { XTranslateCoordinates(p.display, p.window, p.root, 0, 0, &mut x, &mut y, &mut child) };
-    crate::atspi_linux::Window { nodes: &p.state.a11y_tree, focus: p.state.focus, title: &p.title, origin: (x, y), scale: p.scale, size: (p.size.0 as f32 / p.scale, p.size.1 as f32 / p.scale) }
+    crate::atspi_linux::Window { nodes: &p.state.a11y_tree, focus: p.state.focus, title: &p.title, origin: p.origin, scale: p.scale, size: (p.size.0 as f32 / p.scale, p.size.1 as f32 / p.scale) }
 }
 
 /// Take the AT-SPI connection when it is ready and answer what the screen reader asked.
@@ -635,11 +652,45 @@ fn atspi_after_frame(p: &mut Platform) {
 }
 
 /// Put the canvas on the window. The canvas holds 0xAARRGGBB words, which on a little-endian
-/// machine are the B, G, R, A bytes a 24-bit-deep ZPixmap image on a TrueColor visual expects.
+/// machine are the B, G, R, A bytes a 24/32-bit ZPixmap image on a TrueColor visual expects.
+/// 16-bit (RGB565) and 30-bit (10-bit RGB) displays are converted on the fly so colors stay
+/// accurate and no out-of-bounds read occurs.
 fn blit(p: &mut Platform) {
     let (w, h) = (p.canvas.w, p.canvas.h);
+    if w == 0 || h == 0 {
+        return;
+    }
+    let mut tmp16: Vec<u16> = Vec::new();
+    let mut tmp30: Vec<u32> = Vec::new();
+    let (data_ptr, pad, stride) = match p.depth {
+        24 | 32 => (p.canvas.px.as_mut_ptr() as *mut c_char, 32, (w * 4) as c_int),
+        16 => {
+            tmp16.reserve(p.canvas.px.len());
+            for &px in &p.canvas.px {
+                let r = ((px >> 16) & 0xff) as u16;
+                let g = ((px >> 8) & 0xff) as u16;
+                let b = (px & 0xff) as u16;
+                tmp16.push(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+            }
+            (tmp16.as_mut_ptr() as *mut c_char, 16, (w * 2) as c_int)
+        }
+        30 => {
+            tmp30.reserve(p.canvas.px.len());
+            for &px in &p.canvas.px {
+                let r = (px >> 16) & 0xff;
+                let g = (px >> 8) & 0xff;
+                let b = px & 0xff;
+                let r10 = (r << 2) | (r >> 6);
+                let g10 = (g << 2) | (g >> 6);
+                let b10 = (b << 2) | (b >> 6);
+                tmp30.push((3 << 30) | (r10 << 20) | (g10 << 10) | b10);
+            }
+            (tmp30.as_mut_ptr() as *mut c_char, 32, (w * 4) as c_int)
+        }
+        _ => return,
+    };
     unsafe {
-        let image = XCreateImage(p.display, p.visual, p.depth, ZPixmap, 0, p.canvas.px.as_mut_ptr() as *mut c_char, w as c_uint, h as c_uint, 32, (w * 4) as c_int);
+        let image = XCreateImage(p.display, p.visual, p.depth, ZPixmap, 0, data_ptr, w as c_uint, h as c_uint, pad, stride);
         if image.is_null() {
             return;
         }
@@ -687,7 +738,7 @@ fn paste(p: &mut Platform) -> String {
                 if se.property == 0 {
                     return String::new();
                 }
-                return String::from_utf8_lossy(&read_property(p.display, p.window, se.property)).into_owned();
+                return String::from_utf8_lossy(&read_property(p.display, p.window, se.property, true)).into_owned();
             }
             std::thread::sleep(std::time::Duration::from_millis(5));
         }
@@ -695,14 +746,14 @@ fn paste(p: &mut Platform) -> String {
     }
 }
 
-/// Read a whole property as bytes (8-bit data) and delete it.
-fn read_property(display: *mut Display, window: Window, property: Atom) -> Vec<u8> {
+/// Read a whole property as bytes (8-bit data), optionally deleting it on our own window.
+fn read_property(display: *mut Display, window: Window, property: Atom, delete: bool) -> Vec<u8> {
     let mut out = Vec::new();
     unsafe {
         let (mut kind, mut format, mut n, mut after) = (0 as Atom, 0 as c_int, 0 as c_ulong, 0 as c_ulong);
         let mut data: *mut u8 = std::ptr::null_mut();
         // Up to 16 MB in one go; AnyPropertyType is 0.
-        if XGetWindowProperty(display, window, property, 0, 1 << 22, 1, 0, &mut kind, &mut format, &mut n, &mut after, &mut data) == 0 && !data.is_null() {
+        if XGetWindowProperty(display, window, property, 0, 1 << 22, delete as Bool, 0, &mut kind, &mut format, &mut n, &mut after, &mut data) == 0 && !data.is_null() {
             let bytes = match format {
                 8 => n as usize,
                 16 => n as usize * 2,
@@ -763,7 +814,8 @@ fn client_message(p: &mut Platform, m: &XClientMessageEvent) {
         // data[1] bit 0: more than three types, listed in the XdndTypeList property.
         let source = m.data[0] as Window;
         let types: Vec<Atom> = if m.data[1] & 1 != 0 {
-            read_property(p.display, source, a.xdnd_type_list).chunks(std::mem::size_of::<c_ulong>()).map(|c| {
+            // Never delete `XdndTypeList` on the foreign drag source window.
+            read_property(p.display, source, a.xdnd_type_list, false).chunks(std::mem::size_of::<c_ulong>()).map(|c| {
                 let mut b = [0u8; 8];
                 b[..c.len()].copy_from_slice(c);
                 c_ulong::from_ne_bytes(b)
@@ -801,7 +853,7 @@ fn selection_notify(p: &mut Platform, se: &XSelectionEvent) {
     }
     let Some(source) = p.drag_source.take() else { return };
     if se.property != 0 {
-        let data = read_property(p.display, p.window, se.property);
+        let data = read_property(p.display, p.window, se.property, true);
         let text = String::from_utf8_lossy(&data);
         p.input.dropped.extend(crate::wayland::parse_uri_list(&text));
         p.dirty = true;
@@ -919,21 +971,23 @@ fn display_scale(display: *mut Display, screen: c_int) -> f32 {
             for line in text.lines() {
                 if let Some(v) = line.strip_prefix("Xft.dpi:") {
                     if let Ok(dpi) = v.trim().parse::<f32>() {
-                        return (dpi / 96.0 * 4.0).round() / 4.0;
+                        if dpi.is_finite() && dpi > 0.0 {
+                            return ((dpi / 96.0 * 4.0).round() / 4.0).clamp(0.5, 4.0);
+                        }
                     }
                 }
             }
         }
         if let Some(s) = std::env::var("GDK_SCALE").ok().and_then(|s| s.parse::<f32>().ok()) {
-            if s > 0.0 {
-                return s;
+            if s.is_finite() && s > 0.0 {
+                return s.clamp(0.5, 4.0);
             }
         }
         let (px, mm) = (XDisplayWidth(display, screen) as f32, XDisplayWidthMM(display, screen) as f32);
         if mm > 0.0 {
             let dpi = px / (mm / 25.4);
             if dpi >= 160.0 {
-                return (dpi / 96.0 * 2.0).round() / 2.0;
+                return ((dpi / 96.0 * 2.0).round() / 2.0).clamp(1.0, 4.0);
             }
         }
     }
@@ -941,12 +995,47 @@ fn display_scale(display: *mut Display, screen: c_int) -> f32 {
 }
 
 /// `_NET_WM_ICON`: width, height, then ARGB pixels (not premultiplied), each in a 32-bit
-/// cardinal, which on 64-bit Xlib means one `long` per value.
+/// cardinal, which on 64-bit Xlib means one `long` per value. Large icons are box-downscaled to
+/// at most 64×64 so `XChangeProperty` stays well below X11's max request size.
 fn set_icon(p: &Platform, w: usize, h: usize, px: &[u32]) {
-    let mut data: Vec<c_ulong> = Vec::with_capacity(2 + w * h);
-    data.push(w as c_ulong);
-    data.push(h as c_ulong);
-    for &v in px {
+    if w == 0 || h == 0 || px.len() < w.saturating_mul(h) {
+        return;
+    }
+    let (tw, th, src_owned): (usize, usize, Option<Vec<u32>>) = if w > 64 || h > 64 {
+        let scale = (w.max(h) as f32) / 64.0;
+        let tw = ((w as f32 / scale).round() as usize).clamp(1, 64);
+        let th = ((h as f32 / scale).round() as usize).clamp(1, 64);
+        let mut small = vec![0u32; tw * th];
+        for y in 0..th {
+            let sy0 = y * h / th;
+            let sy1 = ((y + 1) * h / th).max(sy0 + 1).min(h);
+            for x in 0..tw {
+                let sx0 = x * w / tw;
+                let sx1 = ((x + 1) * w / tw).max(sx0 + 1).min(w);
+                let (mut sa, mut sr, mut sg, mut sb, mut n) = (0u64, 0u64, 0u64, 0u64, 0u64);
+                for sy in sy0..sy1 {
+                    for sx in sx0..sx1 {
+                        let v = px[sy * w + sx] as u64;
+                        sa += (v >> 24) & 255;
+                        sr += (v >> 16) & 255;
+                        sg += (v >> 8) & 255;
+                        sb += v & 255;
+                        n += 1;
+                    }
+                }
+                let n = n.max(1);
+                small[y * tw + x] = (((sa / n) as u32) << 24) | (((sr / n) as u32) << 16) | (((sg / n) as u32) << 8) | ((sb / n) as u32);
+            }
+        }
+        (tw, th, Some(small))
+    } else {
+        (w, h, None)
+    };
+    let pixels = src_owned.as_deref().unwrap_or(px);
+    let mut data: Vec<c_ulong> = Vec::with_capacity(2 + tw * th);
+    data.push(tw as c_ulong);
+    data.push(th as c_ulong);
+    for &v in &pixels[..tw * th] {
         let a = (v >> 24) & 255;
         let un = |c: u32| (c * 255 + a / 2).checked_div(a).unwrap_or(0).min(255);
         data.push(((a << 24) | (un((v >> 16) & 255) << 16) | (un((v >> 8) & 255) << 8) | un(v & 255)) as c_ulong);
@@ -1034,6 +1123,7 @@ fn handle(p: &mut Platform, e: &XEvent) {
                 p.resized = true;
                 p.dirty = true;
             }
+            sync_origin(p);
         }
         PropertyNotify => {
             let prop: &XPropertyEvent = e.as_();
@@ -1054,7 +1144,8 @@ fn handle(p: &mut Platform, e: &XEvent) {
                 1 => {
                     p.input.down = true;
                     p.input.pressed = true;
-                    p.input.double = matches!(p.last_click, Some((t, x, y)) if b.time.wrapping_sub(t) < 400 && (x - b.x).abs() < 4 && (y - b.y).abs() < 4);
+                    let tol = (4.0 * p.scale).round().max(4.0) as c_int;
+                    p.input.double = matches!(p.last_click, Some((t, x, y)) if b.time.wrapping_sub(t) < 400 && (x - b.x).abs() < tol && (y - b.y).abs() < tol);
                     p.last_click = if p.input.double { None } else { Some((b.time, b.x, b.y)) };
                 }
                 3 => p.input.right = true,
@@ -1084,27 +1175,35 @@ fn handle(p: &mut Platform, e: &XEvent) {
         KeyPress => {
             let k: &XKeyEvent = e.as_();
             modifiers(p, k.state);
-            let mut buf = [0 as c_char; 64];
             let mut sym: KeySym = 0;
-            let n = unsafe {
+            let text = unsafe {
                 if p.ic.is_null() {
                     // No input method: Latin-1 from XLookupString.
+                    let mut buf = [0 as c_char; 64];
                     let n = XLookupString(k, buf.as_mut_ptr(), buf.len() as c_int, &mut sym, std::ptr::null_mut());
-                    let latin: String = buf[..n.max(0) as usize].iter().map(|&c| c as u8 as char).collect();
-                    let b = latin.as_bytes();
-                    let n = b.len().min(buf.len());
-                    for (d, &s) in buf.iter_mut().zip(b.iter()) {
-                        *d = s as c_char;
-                    }
-                    n as c_int
+                    buf[..n.max(0) as usize].iter().map(|&c| c as u8 as char).collect::<String>()
                 } else {
+                    let mut buf = [0 as c_char; 64];
                     let mut status: Status = 0;
                     let n = Xutf8LookupString(p.ic, k, buf.as_mut_ptr(), buf.len() as c_int, &mut sym, &mut status);
+                    let raw: Vec<u8> = if status == XBufferOverflow && n > 0 && n <= 65536 {
+                        let mut big = vec![0 as c_char; n as usize + 1];
+                        let n2 = Xutf8LookupString(p.ic, k, big.as_mut_ptr(), n, &mut sym, &mut status);
+                        if status == 3 || n2 <= 0 {
+                            Vec::new()
+                        } else {
+                            big[..n2 as usize].iter().map(|&c| c as u8).collect()
+                        }
+                    } else if status == 3 || n <= 0 {
+                        Vec::new()
+                    } else {
+                        buf[..(n as usize).min(buf.len())].iter().map(|&c| c as u8).collect()
+                    };
                     // XLookupKeySym = 3, XLookupBoth = 4 carry a keysym; XLookupChars = 2 only text.
                     if status != 3 && status != 4 {
                         sym = XLookupKeysym(k, 0);
                     }
-                    if status == 3 { 0 } else { n }
+                    String::from_utf8_lossy(&raw).into_owned()
                 }
             };
             if sym == XK_F11 {
@@ -1114,10 +1213,9 @@ fn handle(p: &mut Platform, e: &XEvent) {
             match key_for(sym) {
                 Some(key) => p.input.keys.push(key),
                 None => {
-                    let text: String = String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(buf.as_ptr() as *const u8, n.max(0) as usize) }).into_owned();
                     if p.input.command {
-                        // Ctrl + letter/digit/shortcut punctuation: the keysym names the key; the
-                        // text would be a control code or empty.
+                        // Ctrl + letter/digit/shortcut punctuation: route into `shortcuts` so
+                        // releasing Ctrl before paint can never leak it into text input.
                         let c = match sym {
                             0x61..=0x7a | 0x41..=0x5a => Some((sym as u8).to_ascii_lowercase() as char),
                             0x30..=0x39 => Some(sym as u8 as char),
@@ -1127,10 +1225,10 @@ fn handle(p: &mut Platform, e: &XEvent) {
                             _ => None,
                         };
                         if let Some(c) = c {
-                            if c == 'v' {
+                            if c == 'v' && !p.input.shift {
                                 p.input.paste = Some(paste(p));
                             }
-                            p.input.text.push(c);
+                            p.input.shortcuts.push((c, p.input.shift));
                         }
                     } else if text.chars().all(|c| c >= ' ' && c != '\u{7f}') {
                         p.input.text.push_str(&text);
@@ -1156,6 +1254,9 @@ fn handle(p: &mut Platform, e: &XEvent) {
             }
         }
         FocusOut => {
+            if !p.ic.is_null() {
+                unsafe { XUnsetICFocus(p.ic) };
+            }
             p.input.command = false;
             p.input.shift = false;
             p.input.option = false;
@@ -1234,18 +1335,19 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         XChangeProperty(display, window, atoms.xdnd_aware, XA_ATOM, 32, PropModeReplace, &version as *const c_ulong as *const u8, 1);
     }
     // An input context for composed and non-Latin text; without an input method, plain keys.
-    let ic = unsafe {
+    let (im, ic) = unsafe {
         let im = XOpenIM(display, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut());
         if im.is_null() {
-            std::ptr::null_mut()
+            (std::ptr::null_mut(), std::ptr::null_mut())
         } else {
-            XCreateIC(im, c"inputStyle".as_ptr(), XIMPreeditNothing | XIMStatusNothing, c"clientWindow".as_ptr(), window, std::ptr::null::<c_void>())
+            let ic = XCreateIC(im, c"inputStyle".as_ptr(), XIMPreeditNothing | XIMStatusNothing, c"clientWindow".as_ptr(), window, c"focusWindow".as_ptr(), window, std::ptr::null::<c_void>());
+            (im, ic)
         }
     };
     let cursors = unsafe { [XCreateFontCursor(display, XC_left_ptr), XCreateFontCursor(display, XC_hand2), XCreateFontCursor(display, XC_xterm), XCreateFontCursor(display, XC_sb_h_double_arrow), XCreateFontCursor(display, XC_fleur)] };
     let dark = dark_mode();
     let icon = app.icon_pixels();
-    let platform = Platform {
+    let mut platform = Platform {
         app,
         canvas: Canvas::new(1, 1, scale),
         text: Text::new(),
@@ -1256,6 +1358,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         gc: unsafe { XDefaultGC(display, screen) },
         visual: unsafe { XDefaultVisual(display, screen) },
         depth: unsafe { XDefaultDepth(display, screen) } as c_uint,
+        im,
         ic,
         atoms,
         started: std::time::Instant::now(),
@@ -1265,6 +1368,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         fullscreen: false,
         scale,
         size,
+        origin: (0, 0),
         cursor: None,
         cursors,
         clipboard: None,
@@ -1285,6 +1389,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         XMapWindow(display, window);
         XFlush(display);
     }
+    sync_origin(&mut platform);
     PLATFORM.with(|p| *p.borrow_mut() = Some(platform));
 
     // The loop: handle every pending event, draw a frame if one is due, then wait on the X
@@ -1339,8 +1444,21 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
             unsafe { poll(pfd.as_mut_ptr(), 2, wait.as_millis().max(1) as c_int) };
         }
     }
-    PLATFORM.with(|p| *p.borrow_mut() = None);
+    let cleanup = PLATFORM.with(|p| p.borrow_mut().take().map(|p| (p.ic, p.im, p.cursors)));
     unsafe {
+        if let Some((ic, im, cursors)) = cleanup {
+            if !ic.is_null() {
+                XDestroyIC(ic);
+            }
+            if !im.is_null() {
+                XCloseIM(im);
+            }
+            for c in cursors {
+                if c != 0 {
+                    XFreeCursor(display, c);
+                }
+            }
+        }
         XDestroyWindow(display, window);
         XSync(display, 0);
         XCloseDisplay(display);

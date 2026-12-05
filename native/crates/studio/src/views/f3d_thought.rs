@@ -225,6 +225,13 @@ impl View for Thought {
     fn busy(&self) -> bool {
         self.stream.is_some() || self.stage.flying()
     }
+    fn reset(&mut self) {
+        self.cols.clear();
+        self.stream = None;
+        self.error = None;
+        self.start_next = false;
+        self.stage = Stage::default();
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         self.summary() + &self.stage.stats()
     }

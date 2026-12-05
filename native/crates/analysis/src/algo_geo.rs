@@ -31,13 +31,13 @@ fn graham(i: &Input, t: &mut Tracer) -> Res {
     if p.len() < 3 {
         return hull_out(&p, (0..p.len()).collect());
     }
-    let s = (0..p.len()).min_by(|&a, &b| (p[a][1], p[a][0]).partial_cmp(&(p[b][1], p[b][0])).unwrap()).unwrap();
+    let s = (0..p.len()).min_by(|&a, &b| (p[a][1], p[a][0]).partial_cmp(&(p[b][1], p[b][0])).unwrap_or(std::cmp::Ordering::Equal)).unwrap();
     let mut o: Vec<usize> = (0..p.len()).filter(|&k| k != s).collect();
     o.sort_by(|&a, &b| {
         t.cmp();
         let c = cross(p[s], p[a], p[b]);
         if c.abs() < 1e-12 {
-            d2(p[s], p[a]).partial_cmp(&d2(p[s], p[b])).unwrap()
+            d2(p[s], p[a]).partial_cmp(&d2(p[s], p[b])).unwrap_or(std::cmp::Ordering::Equal)
         } else if c > 0.0 {
             std::cmp::Ordering::Less
         } else {
@@ -63,7 +63,7 @@ fn monotone(i: &Input, t: &mut Tracer) -> Res {
     let mut o: Vec<usize> = (0..p.len()).collect();
     o.sort_by(|&a, &b| {
         t.cmp();
-        p[a].partial_cmp(&p[b]).unwrap()
+        p[a].partial_cmp(&p[b]).unwrap_or(std::cmp::Ordering::Equal)
     });
     o.dedup_by(|a, b| p[*a] == p[*b]);
     if o.len() < 3 {
@@ -94,7 +94,7 @@ fn jarvis(i: &Input, t: &mut Tracer) -> Res {
     if n < 3 {
         return hull_out(&p, (0..n).collect());
     }
-    let start = (0..n).min_by(|&a, &b| p[a].partial_cmp(&p[b]).unwrap()).unwrap();
+    let start = (0..n).min_by(|&a, &b| p[a].partial_cmp(&p[b]).unwrap_or(std::cmp::Ordering::Equal)).unwrap();
     let mut h = Vec::new();
     let mut cur = start;
     loop {
@@ -122,8 +122,8 @@ fn quickhull(i: &Input, t: &mut Tracer) -> Res {
     if n < 3 {
         return hull_out(&p, (0..n).collect());
     }
-    let a = (0..n).min_by(|&x, &y| p[x].partial_cmp(&p[y]).unwrap()).unwrap();
-    let b = (0..n).max_by(|&x, &y| p[x].partial_cmp(&p[y]).unwrap()).unwrap();
+    let a = (0..n).min_by(|&x, &y| p[x].partial_cmp(&p[y]).unwrap_or(std::cmp::Ordering::Equal)).unwrap();
+    let b = (0..n).max_by(|&x, &y| p[x].partial_cmp(&p[y]).unwrap_or(std::cmp::Ordering::Equal)).unwrap();
     fn rec(p: &[P], a: usize, b: usize, set: &[usize], out: &mut Vec<usize>, t: &mut Tracer) {
         // Points strictly left of a→b.
         let left: Vec<usize> = set.iter().copied().filter(|&k| {
@@ -134,7 +134,7 @@ fn quickhull(i: &Input, t: &mut Tracer) -> Res {
             out.push(b);
             return;
         }
-        let far = *left.iter().max_by(|&&x, &&y| cross(p[a], p[b], p[x]).partial_cmp(&cross(p[a], p[b], p[y])).unwrap()).unwrap();
+        let far = *left.iter().max_by(|&&x, &&y| cross(p[a], p[b], p[x]).partial_cmp(&cross(p[a], p[b], p[y])).unwrap_or(std::cmp::Ordering::Equal)).unwrap();
         pf(t, || format!("farthest from {a}–{b} is {far}"), p, out, &[(a, b), (a, far), (far, b)], &[far]);
         rec(p, a, far, &left, out, t);
         rec(p, far, b, &left, out, t);
@@ -162,7 +162,7 @@ fn star(i: &Input) -> Vec<P> {
     let n = p.len().max(1) as f64;
     let c = [p.iter().map(|q| q[0]).sum::<f64>() / n, p.iter().map(|q| q[1]).sum::<f64>() / n];
     let mut s = p.clone();
-    s.sort_by(|a, b| (a[1] - c[1]).atan2(a[0] - c[0]).partial_cmp(&(b[1] - c[1]).atan2(b[0] - c[0])).unwrap());
+    s.sort_by(|a, b| (a[1] - c[1]).atan2(a[0] - c[0]).partial_cmp(&(b[1] - c[1]).atan2(b[0] - c[0])).unwrap_or(std::cmp::Ordering::Equal));
     s.dedup();
     s
 }
@@ -356,7 +356,7 @@ fn closest_dc(i: &Input, t: &mut Tracer) -> Res {
         return Err("needs two points".into());
     }
     let mut o: Vec<usize> = (0..p.len()).collect();
-    o.sort_by(|&a, &b| p[a][0].partial_cmp(&p[b][0]).unwrap());
+    o.sort_by(|&a, &b| p[a][0].partial_cmp(&p[b][0]).unwrap_or(std::cmp::Ordering::Equal));
     fn rec(p: &[P], o: &[usize], t: &mut Tracer) -> (f64, usize, usize) {
         if o.len() <= 3 {
             let mut best = (f64::INFINITY, o[0], o[0]);
@@ -377,7 +377,7 @@ fn closest_dc(i: &Input, t: &mut Tracer) -> Res {
         let r = rec(p, &o[mid..], t);
         let mut best = if l.0 < r.0 { l } else { r };
         let mut strip: Vec<usize> = o.iter().copied().filter(|&k| (p[k][0] - mx).powi(2) < best.0).collect();
-        strip.sort_by(|&a, &b| p[a][1].partial_cmp(&p[b][1]).unwrap());
+        strip.sort_by(|&a, &b| p[a][1].partial_cmp(&p[b][1]).unwrap_or(std::cmp::Ordering::Equal));
         for a in 0..strip.len() {
             for b in a + 1..strip.len() {
                 if (p[strip[b]][1] - p[strip[a]][1]).powi(2) >= best.0 {
@@ -435,7 +435,7 @@ fn shamos_hoey(i: &Input, t: &mut Tracer) -> Res {
     let s: Vec<(P, P)> = segments(i).into_iter().map(|(a, b)| if a <= b { (a, b) } else { (b, a) }).collect();
     let p: Vec<P> = s.iter().flat_map(|x| [x.0, x.1]).collect();
     let mut ev: Vec<(f64, u8, usize)> = s.iter().enumerate().flat_map(|(k, x)| [(x.0[0], 0u8, k), (x.1[0], 1u8, k)]).collect();
-    ev.sort_by(|a, b| (a.0, a.1).partial_cmp(&(b.0, b.1)).unwrap());
+    ev.sort_by(|a, b| (a.0, a.1).partial_cmp(&(b.0, b.1)).unwrap_or(std::cmp::Ordering::Equal));
     let y_at = |k: usize, x: f64| {
         let (a, b) = s[k];
         if (b[0] - a[0]).abs() < 1e-12 {
@@ -641,7 +641,7 @@ fn midpoint_circle(i: &Input, t: &mut Tracer) -> Res {
 
 fn douglas_peucker(i: &Input, t: &mut Tracer) -> Res {
     let mut p = pts(i);
-    p.sort_by(|a, b| a[0].partial_cmp(&b[0]).unwrap());
+    p.sort_by(|a, b| a[0].partial_cmp(&b[0]).unwrap_or(std::cmp::Ordering::Equal));
     let eps = i.p("epsilon", 10.0);
     let n = p.len();
     if n < 3 {
@@ -701,7 +701,7 @@ fn kd_tree(i: &Input, t: &mut Tracer) -> Res {
             return usize::MAX;
         }
         let ax = depth % 2;
-        idx.sort_by(|&a, &b| p[a][ax].partial_cmp(&p[b][ax]).unwrap());
+        idx.sort_by(|&a, &b| p[a][ax].partial_cmp(&p[b][ax]).unwrap_or(std::cmp::Ordering::Equal));
         t.op(idx.len() as u64);
         let m = idx.len() / 2;
         let me = nodes.len();

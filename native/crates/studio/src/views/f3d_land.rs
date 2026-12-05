@@ -466,6 +466,17 @@ impl View for Landscape {
     fn busy(&self) -> bool {
         self.stream.is_some()
     }
+    fn reset(&mut self) {
+        self.used = (String::new(), 1, true, String::new());
+        self.points.clear();
+        self.space.clear();
+        self.params = 0;
+        self.grid = 0;
+        self.stream = None;
+        self.error = None;
+        self.start_next = false;
+        self.stage = Stage::default();
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         self.summary() + &self.stage.stats()
     }

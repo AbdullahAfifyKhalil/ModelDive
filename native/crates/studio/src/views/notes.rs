@@ -54,7 +54,7 @@ pub fn poll(ctx: &mut Ctx) {
     let Ok(mut o) = OTHER.lock() else { return };
     if let Some(j) = o.as_mut() {
         if !j.running() {
-            match o.take().and_then(|j| j.result) {
+            match o.take().and_then(|mut j| j.result.take()) {
                 Some(Ok(m)) => ctx.other = Some(m),
                 Some(Err(e)) => ctx.notice = Some((e, 0.0)),
                 None => {}

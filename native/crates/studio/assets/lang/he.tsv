@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	תצוגות שבוחנות או מריצות מודל טעון — לחץ על כל אחת לתצוגה מקדימה ופתיחת מודל
 Welcome screen: open a model from disk, Hugging Face or Kaggle	מסך הפתיחה: פתח מודל מהדיסק, מ-Hugging Face או מ-Kaggle
 or drop a model on this window	או גרור מודל לחלון זה
+Could not save custom block: {}	לא ניתן לשמור בלוק מותאם אישית: {}
+Could not save {}: {}	לא ניתן לשמור את {}: {}
+Could not start a background thread: {}	לא ניתן להפעיל תהליכון רקע: {}
+Could not start session thread: {}	לא ניתן להפעיל תהליכון הפעלה: {}
+Could not write {}: {}	לא ניתן לכתוב אל {}: {}
+No candidate tokens were produced.	לא הופקו אסימונים מועמדים.
+No forecast to export yet.	אין עדיין תחזית לייצוא.
+No recurrent state recorded	לא תועד מצב חוזר
+The background task stopped unexpectedly	משימת הרקע נעצרה באופן בלתי צפוי
+The probe prompt produced no tokens.	פרומפט הבדיקה לא הפיק אסימונים.
+The prompt produced no tokens.	הפרומפט לא הפיק אסימונים.
+This layer reported no channel data.	שכבה זו לא דיווחה על נתוני ערוצים.

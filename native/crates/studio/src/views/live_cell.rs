@@ -551,9 +551,9 @@ fn draw_diff_expression(ui: &mut Ui, r: Rect, pred: &CellPrediction) {
             } else {
                 (px - tw - 4.0).max(inner.x + 2.0)
             };
-            let mut ly = (py - 6.0).clamp(inner.y, inner.bottom() - 12.0);
+            let mut ly = (py - 6.0).clamp(inner.y, (inner.bottom() - 12.0).max(inner.y));
             if placed.iter().any(|&(ox, oy)| (ox - lx).abs() < 42.0 && (oy - ly).abs() < 12.0) {
-                ly = (ly + 12.0).min(inner.bottom() - 12.0);
+                ly = (ly + 12.0).min((inner.bottom() - 12.0).max(inner.y));
             }
             if !placed.iter().any(|&(ox, oy)| (ox - lx).abs() < 42.0 && (oy - ly).abs() < 11.0) {
                 ui.label(Rect::new(lx, ly, tw + 4.0, 12.0), &e.gene, 8.5, Font::Mono, c(INK).with_alpha(0.88));

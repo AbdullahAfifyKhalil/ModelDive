@@ -113,12 +113,13 @@ fn parse_text(text: &str) -> Result<Vec<Layer>> {
             let Some((k, v)) = kv.split_once('=') else { continue };
             let Ok(id) = k.parse::<i32>() else { continue };
             if id <= -23300 {
+                let Some(key) = id.checked_neg().and_then(|v| v.checked_sub(23300)) else { continue };
                 let mut parts = v.split(',');
                 let count: usize = parts.next().and_then(|c| c.trim().parse().ok()).unwrap_or(0);
                 let vals: Vec<(u32, bool)> = parts.take(count.min(1 << 16)).filter_map(text_value).collect();
                 let float = vals.iter().any(|v| v.1);
                 let words = vals.iter().map(|&(w, f)| if float && !f { (w as i32 as f32).to_bits() } else { w }).collect();
-                p.0.insert(-id - 23300, PVal { words, float: Some(float), array: true });
+                p.0.insert(key, PVal { words, float: Some(float), array: true });
             } else if let Some((w, f)) = text_value(v) {
                 p.0.insert(id, PVal { words: vec![w], float: Some(f), array: false });
             }
@@ -160,12 +161,15 @@ fn parse_binary(b: &[u8]) -> Result<Vec<Layer>> {
                 break;
             }
             if id <= -23300 {
+                let Some(key) = id.checked_neg().and_then(|v| v.checked_sub(23300)) else {
+                    bail!("layer {i}: bad parameter id");
+                };
                 let n = word()? as usize;
                 if n > 1 << 20 {
                     bail!("layer {i}: parameter array too long");
                 }
                 let words = (0..n).map(|_| word()).collect::<Result<Vec<_>>>()?;
-                p.0.insert(-id - 23300, PVal { words, float: None, array: true });
+                p.0.insert(key, PVal { words, float: None, array: true });
             } else {
                 p.0.insert(id, PVal { words: vec![word()?], float: None, array: false });
             }

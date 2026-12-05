@@ -192,6 +192,15 @@ pub fn run(o: &Options, out: &Path, progress: &dyn Fn(f64, &str)) -> Result<Json
             }
         }
     }
+    if let Some(b) = &base {
+        let bname = o.base.as_deref().unwrap_or("base");
+        for t in first.tensors() {
+            let other = b.info(&t.name).map_err(|_| modeldive_core::Error::new(format!("{bname} has no tensor {} — the base model must share an architecture", t.name)))?;
+            if other.shape != t.shape {
+                bail!("{}: shape {:?} in model and {:?} in {bname}", t.name, t.shape, other.shape);
+            }
+        }
+    }
     let out = if out.extension().is_none() { out.join("model.safetensors") } else { out.to_path_buf() };
     let decls: Vec<Decl> = first.tensors().iter().map(|t| Decl::new(&t.name, &t.shape, o.dtype.unwrap_or_else(|| Dtype::like(&t.dtype)))).collect();
     let part = out.with_extension("safetensors.part");
@@ -229,7 +238,10 @@ pub fn run(o: &Options, out: &Path, progress: &dyn Fn(f64, &str)) -> Result<Json
         return Err(e);
     }
     let bytes = w.finish()?;
-    std::fs::rename(&part, &out)?;
+    if let Err(e) = std::fs::rename(&part, &out) {
+        std::fs::remove_file(&part).ok();
+        return Err(e.into());
+    }
     super::tools::copy_sidecars(&first.folder(), out.parent().unwrap_or(Path::new(".")));
     Ok(obj! { "file" => out.to_string_lossy().to_string(), "tensors" => decls.len() as i64, "bytes" => bytes as i64, "seconds" => started.elapsed().as_secs_f64() })
 }

@@ -117,17 +117,34 @@ impl Params {
             p.grad.iter_mut().for_each(|g| *g = 0.0);
         }
     }
-    /// Global gradient norm.
+    /// True when every trainable parameter's gradient is finite (no NaN or Inf).
+    pub fn grads_finite(&self) -> bool {
+        self.list.iter().filter(|p| p.trainable).all(|p| p.grad.iter().all(|g| g.is_finite()))
+    }
+    /// Global gradient norm. Returns NaN/Inf if any gradient is non-finite.
     pub fn grad_norm(&self) -> f32 {
-        self.list.iter().flat_map(|p| p.grad.iter()).map(|&g| (g as f64) * (g as f64)).sum::<f64>().sqrt() as f32
+        let mut sum = 0f64;
+        for g in self.list.iter().flat_map(|p| p.grad.iter()) {
+            if !g.is_finite() {
+                return if g.is_nan() { f32::NAN } else { f32::INFINITY };
+            }
+            sum += (*g as f64) * (*g as f64);
+        }
+        sum.sqrt() as f32
     }
     /// PyTorch's `clip_grad_norm_`: returns the norm before clipping.
+    /// Does not scale when the norm is non-finite (preventing `Inf * 0.0 -> NaN`).
     pub fn clip_grad_norm(&mut self, max: f32) -> f32 {
         let total = self.grad_norm();
-        let coef = (max / (total + 1e-6)).min(1.0);
-        if coef < 1.0 {
-            for p in &mut self.list {
-                p.grad.iter_mut().for_each(|g| *g *= coef);
+        if !total.is_finite() {
+            return total;
+        }
+        if max > 0.0 && max.is_finite() {
+            let coef = (max / (total + 1e-6)).min(1.0);
+            if coef < 1.0 {
+                for p in &mut self.list {
+                    p.grad.iter_mut().for_each(|g| *g *= coef);
+                }
             }
         }
         total

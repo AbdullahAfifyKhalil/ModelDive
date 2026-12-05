@@ -110,14 +110,20 @@ pub fn run(args: &[String]) -> Result<Json> {
         }
         "dla" => {
             let ids = encode(&text);
+            if ids.is_empty() {
+                return Err(Error::new("input produced no tokens"));
+            }
             let p = inspect::probe(&model, &ids, &Controls::default(), inspect::record_all())?;
             let last = ids.len() - 1;
-            let target = option(rest, "token").unwrap_or_else(|| inspect::argmax(&p.logits[last * model.vocab..]));
+            let row_start = last.checked_mul(model.vocab).ok_or_else(|| Error::new("logit offset overflow"))?;
+            let row = p.logits.get(row_start..row_start.saturating_add(model.vocab)).ok_or_else(|| Error::new("logits shorter than expected"))?;
+            let target = option(rest, "token").unwrap_or_else(|| inspect::argmax(row));
+            let logit = *row.get(target as usize).ok_or_else(|| Error::new(format!("token id {target} out of range (vocab {})", model.vocab)))?;
             let parts = inspect::direct_logit_attribution(&model, &p, last, target);
             let through = inspect::token_through_layers(&model, &p, last, target);
             Ok(obj! {
                 "token" => target, "text" => tok.decode(&[target], false),
-                "logit" => p.logits[last * model.vocab + target as usize],
+                "logit" => logit,
                 "attention" => Json::from(parts.iter().map(|x| x.0).collect::<Vec<f32>>()),
                 "feed_forward" => Json::from(parts.iter().map(|x| x.1).collect::<Vec<f32>>()),
                 "probability_by_layer" => Json::from(through),

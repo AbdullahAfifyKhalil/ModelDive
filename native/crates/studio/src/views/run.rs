@@ -311,7 +311,7 @@ impl View for Chat {
         let Some(engine) = need_engine(ui, ctx, r) else { return };
         // Snapshots and the API: hot-swap a PEFT adapter folder into the engine on arrival.
         if let Some(dir) = std::env::var_os("MODELDIVE_FT_ADAPTER").map(std::path::PathBuf::from) {
-            let mut active = crate::finetune_job::ACTIVE.lock().unwrap();
+            let mut active = crate::finetune_job::ACTIVE.lock().unwrap_or_else(|e| e.into_inner());
             if active.is_none() {
                 if let Some(path) = ctx.model.as_ref().map(|m| m.path.clone()) {
                     if crate::finetune_job::hot_swap(&engine.model, &path, Some(&dir)).is_ok() {
@@ -321,51 +321,58 @@ impl View for Chat {
             }
         }
         self.pump(&engine);
-        let (side, main) = ui.trail(r, 268.0);
+        let side_w = (r.w * 0.38).clamp(210.0, 268.0);
+        let (side, main) = ui.trail(r, side_w);
         let main = if ui.state.rtl { main.pad(16.0, 0.0, 0.0, 0.0) } else { main.pad(0.0, 0.0, 16.0, 0.0) };
 
-        // Settings.
+        // Settings (scrollable so compact 680x500 windows never overlap controls with the footer button).
         ui.card(side);
-        let mut y = side.y + 14.0;
-        let sx = side.x + 16.0;
-        let sw = side.w - 32.0;
-        ui.label(Rect::new(sx, y, sw, 20.0), &tr("Sampling"), 13.5, Font::Bold, t.ink);
-        y += 30.0;
-        let row = |ui: &mut Ui, y: &mut f32, label: &str, wid: &str, v: &mut f32, lo: f32, hi: f32, fmt: &dyn Fn(f32) -> String| {
-            ui.label(Rect::new(sx, *y, sw, 18.0), label, 12.0, Font::Regular, t.ink2);
-            ui.label_right(Rect::new(sx, *y, sw, 18.0), &fmt(*v), 12.0, Font::Mono, t.ink);
-            modeldive_ui::audit::bind("settings");
-            ui.slider(id(wid), Rect::new(sx, *y + 18.0, sw, 20.0), v, lo, hi);
-            *y += 46.0;
-        };
-        let s = &mut self.sampling;
-        row(ui, &mut y, &tr("Temperature"), "temp", &mut s.temperature, 0.0, 2.0, &|v| format!("{v:.2}"));
-        let mut tk = s.top_k as f32;
-        row(ui, &mut y, &tr("Top-k"), "topk", &mut tk, 0.0, 200.0, &|v| if v < 1.0 { tr("off") } else { format!("{}", v as usize) });
-        s.top_k = tk as usize;
-        row(ui, &mut y, &tr("Top-p"), "topp", &mut s.top_p, 0.05, 1.0, &|v| format!("{v:.2}"));
-        row(ui, &mut y, &tr("Min-p"), "minp", &mut s.min_p, 0.0, 0.5, &|v| format!("{v:.2}"));
-        row(ui, &mut y, &tr("Repetition penalty"), "rep", &mut s.repetition_penalty, 1.0, 2.0, &|v| format!("{v:.2}"));
-        row(ui, &mut y, &tr("Longest answer"), "max", &mut self.max_tokens, 16.0, 4096.0, &|v| trf("{} tokens", &[&(v as usize)]));
-        let mut seed = s.seed as f32;
-        row(ui, &mut y, &tr("Seed"), "seed", &mut seed, 1.0, 65535.0, &|v| format!("{}", v as u64));
-        s.seed = seed as u64;
-        modeldive_ui::audit::bind("settings");
-        ui.checkbox(Rect::new(sx, y, sw, 24.0), &tr("Colour tokens by confidence"), &mut self.confidence);
-        y += 30.0;
-        if engine.template.as_deref().is_some_and(|t| t.contains("enable_thinking")) {
-            modeldive_ui::audit::bind("settings");
-            ui.checkbox(Rect::new(sx, y, sw, 24.0), &tr("Let it think first"), &mut self.thinking);
+        let (foot, body) = side.take_bottom(52.0);
+        let has_thinking = engine.template.as_deref().is_some_and(|t| t.contains("enable_thinking"));
+        ui.scroll(id("chat-settings-scroll"), body.pad(12.0, 10.0, 12.0, 6.0), |ui, area| {
+            let mut y = area.y;
+            let sx = area.x;
+            let sw = area.w;
+            ui.label(Rect::new(sx, y, sw, 20.0), &tr("Sampling"), 13.5, Font::Bold, t.ink);
             y += 30.0;
-        }
-        y += 6.0;
-        ui.label(Rect::new(sx, y, sw, 18.0), &tr("System message"), 12.0, Font::Regular, t.ink2);
-        y += 22.0;
-        modeldive_ui::audit::bind("settings");
-        ui.text_area(id("chat-system"), Rect::new(sx, y, sw, (side.bottom() - y - 60.0).clamp(60.0, 140.0)), &mut self.system, &tr("Optional instructions for the model"));
-        let by = side.bottom() - 46.0;
+            let row = |ui: &mut Ui, y: &mut f32, label: &str, wid: &str, v: &mut f32, lo: f32, hi: f32, fmt: &dyn Fn(f32) -> String| {
+                ui.label(Rect::new(sx, *y, sw, 18.0), label, 12.0, Font::Regular, t.ink2);
+                ui.label_right(Rect::new(sx, *y, sw, 18.0), &fmt(*v), 12.0, Font::Mono, t.ink);
+                modeldive_ui::audit::bind("settings");
+                ui.slider(id(wid), Rect::new(sx, *y + 18.0, sw, 20.0), v, lo, hi);
+                *y += 46.0;
+            };
+            let s = &mut self.sampling;
+            row(ui, &mut y, &tr("Temperature"), "temp", &mut s.temperature, 0.0, 2.0, &|v| format!("{v:.2}"));
+            let mut tk = s.top_k as f32;
+            row(ui, &mut y, &tr("Top-k"), "topk", &mut tk, 0.0, 200.0, &|v| if v < 1.0 { tr("off") } else { format!("{}", v as usize) });
+            s.top_k = tk as usize;
+            row(ui, &mut y, &tr("Top-p"), "topp", &mut s.top_p, 0.05, 1.0, &|v| format!("{v:.2}"));
+            row(ui, &mut y, &tr("Min-p"), "minp", &mut s.min_p, 0.0, 0.5, &|v| format!("{v:.2}"));
+            row(ui, &mut y, &tr("Repetition penalty"), "rep", &mut s.repetition_penalty, 1.0, 2.0, &|v| format!("{v:.2}"));
+            row(ui, &mut y, &tr("Longest answer"), "max", &mut self.max_tokens, 16.0, 4096.0, &|v| trf("{} tokens", &[&(v as usize)]));
+            let mut seed = s.seed as f32;
+            row(ui, &mut y, &tr("Seed"), "seed", &mut seed, 1.0, 65535.0, &|v| format!("{}", v as u64));
+            s.seed = seed as u64;
+            modeldive_ui::audit::bind("settings");
+            ui.checkbox(Rect::new(sx, y, sw, 24.0), &tr("Colour tokens by confidence"), &mut self.confidence);
+            y += 30.0;
+            if has_thinking {
+                modeldive_ui::audit::bind("settings");
+                ui.checkbox(Rect::new(sx, y, sw, 24.0), &tr("Let it think first"), &mut self.thinking);
+                y += 30.0;
+            }
+            y += 6.0;
+            ui.label(Rect::new(sx, y, sw, 18.0), &tr("System message"), 12.0, Font::Regular, t.ink2);
+            y += 22.0;
+            modeldive_ui::audit::bind("settings");
+            let sys_h = (body.bottom() - y - 10.0).clamp(64.0, 140.0);
+            ui.text_area(id("chat-system"), Rect::new(sx, y, sw, sys_h), &mut self.system, &tr("Optional instructions for the model"));
+            y += sys_h + 8.0;
+            y - area.y
+        });
         modeldive_ui::audit::bind("clear");
-        if ui.button(Rect::new(sx, by, sw, 32.0), &tr("New conversation"), ButtonKind::Normal) {
+        if ui.button(Rect::new(foot.x + 12.0, foot.y + 8.0, (foot.w - 24.0).max(40.0), 32.0), &tr("New conversation"), ButtonKind::Normal) {
             if let Some(s) = &self.stream {
                 s.progress.cancel();
             }
@@ -379,7 +386,7 @@ impl View for Chat {
         if self.turns.is_empty() {
             let model_name = ctx.model.as_ref().map(|m| m.name()).unwrap_or_default();
             let mut sub = if engine.template.is_some() { trf("{} runs on this computer with ModelDive's own engine, using its own chat template.", &[&model_name]) } else { trf("{} runs on this computer with ModelDive's own engine.", &[&model_name]) };
-            if let Some(a) = crate::finetune_job::ACTIVE.lock().unwrap().as_ref() {
+            if let Some(a) = crate::finetune_job::ACTIVE.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
                 let name = a.parent().and_then(|p| p.file_name()).map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
                 sub = format!("{sub} {}", trf("A LoRA adapter is hot-swapped in: {}.", &[&name]));
             }
@@ -664,27 +671,30 @@ impl View for Perplexity {
 fn vlm_sampling(ui: &mut Ui, side: Rect, s: &mut Sampling, max_tokens: &mut f32) {
     let t = ui.theme.clone();
     ui.card(side);
-    let mut y = side.y + 14.0;
-    let sx = side.x + 16.0;
-    let sw = side.w - 32.0;
-    ui.label(Rect::new(sx, y, sw, 20.0), &tr("Sampling"), 13.5, Font::Bold, t.ink);
-    y += 30.0;
-    let mut row = |ui: &mut Ui, label: &str, wid: &str, v: &mut f32, lo: f32, hi: f32, fmt: &dyn Fn(f32) -> String| {
-        ui.label(Rect::new(sx, y, sw, 18.0), label, 12.0, Font::Regular, t.ink2);
-        ui.label_right(Rect::new(sx, y, sw, 18.0), &fmt(*v), 12.0, Font::Mono, t.ink);
-        modeldive_ui::audit::bind("settings");
-        ui.slider(id(wid), Rect::new(sx, y + 18.0, sw, 20.0), v, lo, hi);
-        y += 46.0;
-    };
-    row(ui, &tr("Temperature"), "vtemp", &mut s.temperature, 0.0, 2.0, &|v| format!("{v:.2}"));
-    let mut tk = s.top_k as f32;
-    row(ui, &tr("Top-k"), "vtopk", &mut tk, 0.0, 200.0, &|v| if v < 1.0 { tr("off") } else { format!("{}", v as usize) });
-    s.top_k = tk as usize;
-    row(ui, &tr("Top-p"), "vtopp", &mut s.top_p, 0.05, 1.0, &|v| format!("{v:.2}"));
-    row(ui, &tr("Min-p"), "vminp", &mut s.min_p, 0.0, 0.5, &|v| format!("{v:.2}"));
-    row(ui, &tr("Repetition penalty"), "vrep", &mut s.repetition_penalty, 1.0, 2.0, &|v| format!("{v:.2}"));
-    row(ui, &tr("Longest answer"), "vmax", max_tokens, 16.0, 1024.0, &|v| trf("{} tokens", &[&(v as usize)]));
-    let mut seed = s.seed as f32;
-    row(ui, &tr("Seed"), "vseed", &mut seed, 1.0, 65535.0, &|v| format!("{}", v as u64));
-    s.seed = seed as u64;
+    ui.scroll(id("vlm-sampling-scroll"), side.pad(12.0, 10.0, 12.0, 10.0), |ui, area| {
+        let mut y = area.y;
+        let sx = area.x;
+        let sw = area.w;
+        ui.label(Rect::new(sx, y, sw, 20.0), &tr("Sampling"), 13.5, Font::Bold, t.ink);
+        y += 30.0;
+        let row = |ui: &mut Ui, y: &mut f32, label: &str, wid: &str, v: &mut f32, lo: f32, hi: f32, fmt: &dyn Fn(f32) -> String| {
+            ui.label(Rect::new(sx, *y, sw, 18.0), label, 12.0, Font::Regular, t.ink2);
+            ui.label_right(Rect::new(sx, *y, sw, 18.0), &fmt(*v), 12.0, Font::Mono, t.ink);
+            modeldive_ui::audit::bind("settings");
+            ui.slider(id(wid), Rect::new(sx, *y + 18.0, sw, 20.0), v, lo, hi);
+            *y += 46.0;
+        };
+        row(ui, &mut y, &tr("Temperature"), "vtemp", &mut s.temperature, 0.0, 2.0, &|v| format!("{v:.2}"));
+        let mut tk = s.top_k as f32;
+        row(ui, &mut y, &tr("Top-k"), "vtopk", &mut tk, 0.0, 200.0, &|v| if v < 1.0 { tr("off") } else { format!("{}", v as usize) });
+        s.top_k = tk as usize;
+        row(ui, &mut y, &tr("Top-p"), "vtopp", &mut s.top_p, 0.05, 1.0, &|v| format!("{v:.2}"));
+        row(ui, &mut y, &tr("Min-p"), "vminp", &mut s.min_p, 0.0, 0.5, &|v| format!("{v:.2}"));
+        row(ui, &mut y, &tr("Repetition penalty"), "vrep", &mut s.repetition_penalty, 1.0, 2.0, &|v| format!("{v:.2}"));
+        row(ui, &mut y, &tr("Longest answer"), "vmax", max_tokens, 16.0, 1024.0, &|v| trf("{} tokens", &[&(v as usize)]));
+        let mut seed = s.seed as f32;
+        row(ui, &mut y, &tr("Seed"), "vseed", &mut seed, 1.0, 65535.0, &|v| format!("{}", v as u64));
+        s.seed = seed as u64;
+        y - area.y
+    });
 }

@@ -32,7 +32,15 @@ pub fn run(args: &[String]) -> Option<Result<Json>> {
                     a.insert(k, Json::Array(v.split(',').map(Json::from).collect()));
                 }
             }
-            modeldive_engine::weights::ops::run("parity", &a, &|k, m| eprint!("\r{:>3.0}% {m}   ", k * 100.0))
+            let r = modeldive_engine::weights::ops::run("parity", &a, &|k, m| {
+                if std::env::var_os("MODELDIVE_QUIET").is_none() {
+                    eprint!("\r{:>3.0}% {m}   ", k * 100.0);
+                }
+            });
+            if std::env::var_os("MODELDIVE_QUIET").is_none() {
+                eprintln!();
+            }
+            r
         })(),
         // modeldive runs PATH [tag=loss] [points]
         "runs" => (|| {

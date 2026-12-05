@@ -112,8 +112,16 @@ pub fn choose(ctx: &mut Ctx, mode: RunMode) {
     m.translator = None;
     m.listener = None;
     m.audio = None;
+    m.policy = None;
+    m.forecaster = None;
+    m.gnn = None;
+    m.rec = None;
+    m.generative = None;
     m.vision = None;
     m.vit = None;
     m.clip = None;
+    m.diffusion = None;
+    m.encoder = None;
     m.network = None;
+    m.vlm = None;
 }

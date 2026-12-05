@@ -30,7 +30,7 @@ pub fn need_engine(ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> Option<Arc<Engine>> {
             ui.progress(Rect::new(card.x + 20.0, card.y + 82.0, card.w - 40.0, 6.0), k);
             ui.state.animating = true;
         }
-        EngineState::Failed(e) if e == "Cancelled" => {
+        EngineState::Failed(e) if e == tr("Cancelled") || e == "Cancelled" => {
             // Loading was cancelled (jobs popover): offer to start again.
             ui.label(Rect::new(card.x + 20.0, card.y + 18.0, card.w - 40.0, 22.0), &tr("Loading was cancelled"), 15.0, Font::Bold, t.ink);
             let again = tr("Load again");

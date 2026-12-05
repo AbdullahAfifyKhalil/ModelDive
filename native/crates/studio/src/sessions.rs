@@ -291,7 +291,10 @@ impl Sessions {
         s.tx = Some(tx);
         s.set(Status::Loading, String::new());
         let (path, live, pause, stop, quit, slot) = (s.path.clone(), s.live.clone(), s.pause.clone(), s.stop.clone(), s.quit.clone(), s.engine.clone());
-        std::thread::Builder::new().name(format!("model-session-{}", s.id)).spawn(move || worker(path, live, pause, stop, quit, rx, slot)).ok();
+        if let Err(e) = std::thread::Builder::new().name(format!("model-session-{}", s.id)).spawn(move || worker(path, live, pause, stop, quit, rx, slot)) {
+            s.tx = None;
+            s.set(Status::Failed, trf("Could not start session thread: {}", &[&e]));
+        }
         self.rev += 1;
     }
 
@@ -453,13 +456,18 @@ fn worker(path: PathBuf, live: Arc<Mutex<Live>>, pause: Arc<AtomicBool>, stop: A
         }
     };
     let engine = {
-        let _one = LOADING.lock();
+        let _one = LOADING.lock().unwrap_or_else(|e| e.into_inner());
         if quit.load(Ordering::SeqCst) {
             return;
         }
+        let _stop = modeldive_engine::stop::install(quit.clone());
+        let progress = crate::jobs::Progress::with_cancel(quit.clone());
         let before = modeldive_ui::sys::memory_in_use().unwrap_or(0);
         let started = std::time::Instant::now();
-        let r = modeldive_engine::gguf::open(&path).map_err(|e| e.to_string()).and_then(|src| crate::load_engine(src.as_ref(), &crate::jobs::Progress::default()));
+        let r = modeldive_engine::gguf::open(&path).map_err(|e| e.to_string()).and_then(|src| crate::load_engine(src.as_ref(), &progress));
+        if quit.load(Ordering::SeqCst) {
+            return;
+        }
         match r {
             Ok(e) => {
                 let after = modeldive_ui::sys::memory_in_use().unwrap_or(0);

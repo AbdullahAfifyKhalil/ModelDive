@@ -21,6 +21,23 @@ pub fn sd_cmd(model: &std::path::Path, out: &str, rest: &[String]) -> Result<Jso
     let n = |k: &str| opts.get(k).and_then(Json::as_f64);
     let peak = Arc::new(AtomicU64::new(0));
     let done = Arc::new(AtomicBool::new(false));
+    struct SamplerGuard {
+        done: Arc<AtomicBool>,
+        handle: Option<std::thread::JoinHandle<()>>,
+    }
+    impl SamplerGuard {
+        fn stop(&mut self) {
+            self.done.store(true, Ordering::Relaxed);
+            if let Some(h) = self.handle.take() {
+                let _ = h.join();
+            }
+        }
+    }
+    impl Drop for SamplerGuard {
+        fn drop(&mut self) {
+            self.stop();
+        }
+    }
     let sampler = {
         let (peak, done) = (peak.clone(), done.clone());
         std::thread::spawn(move || {
@@ -32,6 +49,7 @@ pub fn sd_cmd(model: &std::path::Path, out: &str, rest: &[String]) -> Result<Jso
             }
         })
     };
+    let mut sampler_guard = SamplerGuard { done, handle: Some(sampler) };
     let t0 = std::time::Instant::now();
     // "lora": "file" or ["file", ...] with "lora_scale", or [["file", strength], ...].
     let mut adapters = Vec::new();
@@ -144,8 +162,7 @@ pub fn sd_cmd(model: &std::path::Path, out: &str, rest: &[String]) -> Result<Jso
             lap(format!("{stage:?}"));
         },
     );
-    done.store(true, Ordering::Relaxed);
-    let _ = sampler.join();
+    sampler_guard.stop();
     let output = output?;
     let px: Vec<u32> = output.rgb.chunks_exact(3).map(|c| 0xFF00_0000 | (c[0] as u32) << 16 | (c[1] as u32) << 8 | c[2] as u32).collect();
     std::fs::write(out, modeldive_ui::png::encode(&px, output.width, output.height))?;

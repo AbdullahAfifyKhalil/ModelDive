@@ -217,6 +217,14 @@ impl View for WhatIf {
     fn busy(&self) -> bool {
         self.stream.is_some()
     }
+    fn reset(&mut self) {
+        self.sides = Default::default();
+        self.probs = Default::default();
+        self.shift = None;
+        self.stream = None;
+        self.error = None;
+        self.start_next = false;
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         self.summary()
     }
@@ -545,6 +553,13 @@ impl View for RedTeam {
     }
     fn busy(&self) -> bool {
         self.stream.is_some()
+    }
+    fn reset(&mut self) {
+        self.rows.clear();
+        self.writing = None;
+        self.stream = None;
+        self.error = None;
+        self.start_next = false;
     }
     fn context(&self, _ctx: &Ctx) -> String {
         if self.rows.is_empty() {

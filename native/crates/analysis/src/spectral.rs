@@ -57,13 +57,14 @@ pub fn matrix_singular_values(source: &dyn Source, name: &str) -> Result<Vec<f64
 
 /// Fit p(x) ~ x^-alpha to the upper tail of `eigenvalues`, choosing the tail start by KS distance.
 pub fn fit_power_law(eigenvalues: &[f64], candidates: usize) -> Option<Json> {
-    let mut x: Vec<f64> = eigenvalues.iter().copied().filter(|&v| v > 0.0).collect();
-    x.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    if x.len() < 20 {
+    let mut x: Vec<f64> = eigenvalues.iter().copied().filter(|&v| v.is_finite() && v > 0.0).collect();
+    x.sort_by(f64::total_cmp);
+    if x.len() < 20 || candidates == 0 {
         return None;
     }
+    let denom = candidates.saturating_sub(1).max(1) as f64;
     let mut starts: Vec<usize> = (0..candidates)
-        .map(|i| ((x.len() - 10) as f64 * i as f64 / (candidates - 1) as f64) as usize)
+        .map(|i| (((x.len() - 10) as f64 * i as f64 / denom) as usize).min(x.len() - 10))
         .collect();
     starts.dedup();
     let mut best: Option<(f64, f64, f64, usize)> = None;
@@ -103,12 +104,27 @@ fn downsample(values: &[f64]) -> (Vec<usize>, Vec<f64>) {
 
 /// numpy.histogram with `bins` equal bins over the data's range.
 pub fn histogram(values: &[f64], bins: usize) -> (f64, f64, Vec<u64>) {
-    let lo = values.iter().copied().fold(f64::INFINITY, f64::min);
-    let hi = values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    if bins == 0 {
+        return (0.0, 0.0, vec![]);
+    }
+    let mut lo = f64::INFINITY;
+    let mut hi = f64::NEG_INFINITY;
+    for &v in values {
+        if v.is_finite() {
+            lo = lo.min(v);
+            hi = hi.max(v);
+        }
+    }
+    if !lo.is_finite() || !hi.is_finite() {
+        return (0.0, 1.0, vec![0; bins]);
+    }
     let (lo, hi) = if lo == hi { (lo - 0.5, hi + 0.5) } else { (lo, hi) };
     let mut counts = vec![0u64; bins];
     for &v in values {
-        let bin = (((v - lo) / (hi - lo) * bins as f64) as usize).min(bins - 1);
+        if !v.is_finite() {
+            continue;
+        }
+        let bin = (((v - lo) / (hi - lo) * bins as f64).max(0.0) as usize).min(bins - 1);
         counts[bin] += 1;
     }
     (lo, hi, counts)

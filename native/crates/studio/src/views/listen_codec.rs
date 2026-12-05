@@ -177,7 +177,7 @@ impl ListenCodec {
                     break;
                 }
                 let (lo, hi) = wave[s0..s1.min(wave.len())].iter().fold((0f32, 0f32), |(l, h), &v| (l.min(v), h.max(v)));
-                ui.canvas.fill_rect(Rect::new(a.x + x as f32, mid - hi / peak * a.h / 2.0, 1.0, ((hi - lo) / peak * a.h / 2.0).clamp(1.0, a.h)), col);
+                ui.canvas.fill_rect(Rect::new(a.x + x as f32, mid - hi / peak * a.h / 2.0, 1.0, ((hi - lo) / peak * a.h / 2.0).clamp(1.0, a.h.max(1.0))), col);
             }
         }
         let (grid_r, err_r) = rest.pad(0.0, 6.0, 0.0, 0.0).take_top(rest.h * 0.55);

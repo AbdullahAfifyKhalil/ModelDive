@@ -178,12 +178,19 @@ impl Drop for Guard {
 /// Run an analysis that reports through its own progress object: its progress is shown on the
 /// job, and cancelling the job cancels the analysis.
 pub fn with_analysis<R>(p: &Progress, f: impl FnOnce(&modeldive_analysis::progress::Progress) -> R) -> R {
+    struct DoneGuard(Arc<std::sync::atomic::AtomicBool>);
+    impl Drop for DoneGuard {
+        fn drop(&mut self) {
+            self.0.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
     let progress = modeldive_analysis::progress::Progress::new();
     let watcher = progress.clone();
     let pp = p.clone();
     let done = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let d2 = done.clone();
-    std::thread::spawn(move || {
+    let _done_guard = DoneGuard(done);
+    let _ = std::thread::Builder::new().spawn(move || {
         while !d2.load(std::sync::atomic::Ordering::Relaxed) {
             let (k, msg, _) = watcher.snapshot();
             pp.set(k as f32, msg);
@@ -193,9 +200,7 @@ pub fn with_analysis<R>(p: &Progress, f: impl FnOnce(&modeldive_analysis::progre
             std::thread::sleep(std::time::Duration::from_millis(100));
         }
     });
-    let r = f(&progress);
-    done.store(true, std::sync::atomic::Ordering::Relaxed);
-    r
+    f(&progress)
 }
 
 #[derive(Clone, Default)]
@@ -211,6 +216,10 @@ pub struct Progress {
 const EVENTS_KEPT: usize = 4096;
 
 impl Progress {
+    /// A progress handle backed by a caller-owned cancellation flag.
+    pub fn with_cancel(cancelled: Arc<std::sync::atomic::AtomicBool>) -> Self {
+        Self { cancelled, ..Self::default() }
+    }
     pub fn set(&self, fraction: f32, message: impl Into<String>) {
         let message = message.into();
         if let Ok(mut e) = self.events.lock() {
@@ -246,6 +255,12 @@ pub struct Job<T> {
     pub started: std::time::Instant,
 }
 
+impl<T> Drop for Job<T> {
+    fn drop(&mut self) {
+        self.progress.cancel();
+    }
+}
+
 impl<T: Send + 'static> Job<T> {
     pub fn spawn(f: impl FnOnce(&Progress) -> Result<T, String> + Send + 'static) -> Job<T> {
         let (tx, rx) = channel();
@@ -253,7 +268,7 @@ impl<T: Send + 'static> Job<T> {
         let p = progress.clone();
         let (label, guard) = register(&progress);
         let label_t = label.clone();
-        std::thread::Builder::new()
+        let spawned = std::thread::Builder::new()
             .stack_size(64 << 20)
             .spawn(move || {
                 let _guard = guard;
@@ -273,9 +288,12 @@ impl<T: Send + 'static> Job<T> {
                     }
                 }
                 let _ = tx.send(r);
-            })
-            .expect("a thread");
-        Job { rx, label, result: None, progress, started: std::time::Instant::now() }
+            });
+        let result = match spawned {
+            Ok(_) => None,
+            Err(e) => Some(Err(trf("Could not start a background thread: {}", &[&e]))),
+        };
+        Job { rx, label, result, progress, started: std::time::Instant::now() }
     }
 
     /// A job that runs the model: it waits its turn (one model job at a time) and does not start
@@ -300,8 +318,16 @@ impl<T: Send + 'static> Job<T> {
     /// Collect the result if it has arrived. True while still running.
     pub fn running(&mut self) -> bool {
         if self.result.is_none() {
-            if let Ok(r) = self.rx.try_recv() {
-                self.result = Some(r);
+            match self.rx.try_recv() {
+                Ok(r) => self.result = Some(r),
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.result = Some(Err(if self.progress.cancelled() {
+                        tr("Cancelled")
+                    } else {
+                        tr("The background task stopped unexpectedly")
+                    }));
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }
         }
         self.result.is_none()
@@ -336,23 +362,32 @@ pub struct Stream<T> {
     pub progress: Progress,
 }
 
+impl<T> Drop for Stream<T> {
+    fn drop(&mut self) {
+        self.progress.cancel();
+    }
+}
+
 impl<T: Send + 'static> Stream<T> {
     pub fn spawn(f: impl FnOnce(&dyn Fn(T) -> bool, &Progress) + Send + 'static) -> Stream<T> {
         let (tx, rx) = channel::<T>();
         let progress = Progress::default();
         let p = progress.clone();
         let (label, guard) = register(&progress);
-        std::thread::Builder::new()
+        let open = std::thread::Builder::new()
             .stack_size(64 << 20)
             .spawn(move || {
                 let _guard = guard;
                 modeldive_engine::pool::below_interface();
                 let _stop = modeldive_engine::stop::install(p.cancelled.clone());
                 let send = |v: T| tx.send(v).is_ok() && !p.cancelled();
-                f(&send, &p);
+                if let Err(e) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&send, &p))) {
+                    let msg = e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_else(|| "panic".into());
+                    crate::crash::log(crate::crash::Level::Warn, &format!("stream thread panicked: {msg}"));
+                }
             })
-            .expect("a thread");
-        Stream { rx, label, items: Vec::new(), open: true, progress }
+            .is_ok();
+        Stream { rx, label, items: Vec::new(), open, progress }
     }
 
     /// Name the task for the status bar.

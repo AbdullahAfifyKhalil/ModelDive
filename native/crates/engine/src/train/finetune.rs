@@ -625,7 +625,9 @@ pub fn pref_loss(kind: PrefLoss, pairs: &[PairLogps]) -> (f64, Vec<(f64, f64)>, 
             }
             PrefLoss::Orpo { lambda } => {
                 let l = lambda as f64;
-                let (ac, ar) = (p.pc / p.nc.max(1) as f64, p.pr / p.nr.max(1) as f64);
+                // Clamp log-probs away from 0.0 so `1.0 - exp(a)` never divides by zero or yields -Inf.
+                let ac = (p.pc / p.nc.max(1) as f64).min(-1e-6);
+                let ar = (p.pr / p.nr.max(1) as f64).min(-1e-6);
                 // log odds = log p − log(1 − p) with p = exp(mean log-prob).
                 let lo = (ac - (-ac.exp()).ln_1p()) - (ar - (-ar.exp()).ln_1p());
                 loss += -l * log_sigmoid(lo) / m;
@@ -943,7 +945,8 @@ impl<'m> Tuner<'m> {
         let state = self.opt.state_tensors(&self.adapter.params);
         let refs: Vec<(String, Vec<usize>, &[f32])> = state.iter().map(|(n, s, v)| (n.clone(), s.clone(), &v[..])).collect();
         crate::interp::write_safetensors(&dir.join("optimizer.safetensors"), &refs, &[])?;
-        std::fs::write(dir.join("trainer_state.json"), obj! { "step" => self.step, "recipe" => self.recipe.to_json() }.to_pretty())?;
+        let state_json = obj! { "step" => self.step, "recipe" => self.recipe.to_json() }.to_pretty();
+        crate::interp::write_atomic(&dir.join("trainer_state.json"), state_json.as_bytes())?;
         Ok(())
     }
 
@@ -968,6 +971,9 @@ impl<'m> Tuner<'m> {
     pub fn run(&mut self, train: &Dataset, val: &Dataset, control: &Control, on: &mut dyn FnMut(Event)) -> Result<()> {
         let started = Instant::now();
         let n = train.len();
+        if n == 0 {
+            bail!("The training dataset is empty");
+        }
         let per = self.recipe.per_step();
         let total = self.recipe.total_steps(n);
         let mut order: Vec<usize> = Vec::new();
@@ -1008,7 +1014,9 @@ impl<'m> Tuner<'m> {
             let st = self.grads(train, &items, self.step * per)?;
             let gn = if self.recipe.clip > 0.0 { self.adapter.params.clip_grad_norm(self.recipe.clip) } else { self.adapter.params.grad_norm() };
             let lr = self.recipe.opt.lr * self.recipe.schedule.factor(self.step, self.recipe.warmup, total);
-            self.opt.update(&mut self.adapter.params, lr);
+            if gn.is_finite() {
+                self.opt.update(&mut self.adapter.params, lr);
+            }
             self.step += 1;
             let norms = self.adapter.norms_by_role().into_iter().map(|(r, v)| (r.short().to_string(), v)).collect();
             on(Event::Step(StepEvent { step: self.step, loss: st.loss as f32, lr, grad_norm: gn, seconds: t0.elapsed().as_secs_f64(), tokens: st.tokens, peak_bytes: st.peak, rewards: st.rewards, norms }));

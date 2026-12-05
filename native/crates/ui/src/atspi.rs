@@ -419,10 +419,10 @@ impl Tree<'_> {
             (TEXT, _) => {
                 let text: Vec<char> = node.filter(|n| has_text(n)).map(text_of).unwrap_or_default().chars().collect();
                 let len = text.len() as i64;
-                let clamp = |x: i64| if x < 0 || x > len { len } else { x } as usize;
                 match member {
                     "GetText" => {
-                        let (a, b) = (clamp(arg_i(0)).min(len as usize), clamp(arg_i(1)));
+                        let a = arg_i(0).clamp(0, len) as usize;
+                        let b = if arg_i(1) < 0 { len as usize } else { arg_i(1).clamp(0, len) as usize };
                         ok(vec![Value::str(text[a.min(b)..b].iter().collect::<String>())])
                     }
                     "GetCharacterAtOffset" => ok(vec![Value::I32(text.get(arg_i(0).max(0) as usize).map(|c| *c as i32).unwrap_or(0))]),
@@ -577,6 +577,8 @@ mod tests {
         assert_eq!(call(&t, WINDOW, COMPONENT, "GetAccessibleAtPoint", vec![Value::I32(130), Value::I32(80), Value::U32(0)]).0.body, vec![Value::obj_ref(":1.9", "/org/a11y/atspi/accessible/n1")]);
         let p = "/org/a11y/atspi/accessible/n3";
         assert_eq!(call(&t, p, TEXT, "GetText", vec![Value::I32(0), Value::I32(-1)]).0.body, vec![Value::str("héllo")]);
+        assert_eq!(call(&t, p, TEXT, "GetText", vec![Value::I32(-1), Value::I32(-1)]).0.body, vec![Value::str("héllo")]);
+        assert_eq!(call(&t, p, TEXT, "GetText", vec![Value::I32(-5), Value::I32(2)]).0.body, vec![Value::str("hé")]);
         assert_eq!(call(&t, p, TEXT, "GetText", vec![Value::I32(1), Value::I32(3)]).0.body, vec![Value::str("él")]);
         assert_eq!(call(&t, p, PROPS, "Get", vec![Value::str(TEXT), Value::str("CharacterCount")]).0.body, vec![Value::variant(Value::I32(5))]);
     }

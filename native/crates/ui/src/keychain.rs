@@ -29,9 +29,13 @@ pub fn set(account: &str, value: &str) -> bool {
 
 #[cfg(not(target_os = "macos"))]
 mod file {
+    fn safe_name(account: &str) -> String {
+        let s: String = account.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect();
+        if s.is_empty() { "_".into() } else { s }
+    }
     fn path(account: &str) -> std::path::PathBuf {
         let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(std::path::PathBuf::from).unwrap_or_default();
-        home.join(".modeldive").join("secrets").join(account.replace(['/', '\\', ':'], "_"))
+        home.join(".modeldive").join("secrets").join(safe_name(account))
     }
     pub fn get(account: &str) -> Option<String> {
         std::fs::read_to_string(path(account)).ok().filter(|s| !s.is_empty())
@@ -39,13 +43,24 @@ mod file {
     pub fn set(account: &str, value: &str) -> bool {
         let p = path(account);
         if value.is_empty() {
-            return std::fs::remove_file(&p).is_ok();
+            return match std::fs::remove_file(&p) {
+                Ok(()) => true,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => true,
+                Err(_) => false,
+            };
         }
-        let _ = std::fs::create_dir_all(p.parent().unwrap());
+        if let Some(parent) = p.parent() {
+            let _ = std::fs::create_dir_all(parent);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = std::fs::set_permissions(parent, std::fs::Permissions::from_mode(0o700));
+            }
+        }
         #[cfg(unix)]
         {
-            use std::os::unix::fs::OpenOptionsExt;
             use std::io::Write;
+            use std::os::unix::fs::OpenOptionsExt;
             return std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&p).and_then(|mut f| f.write_all(value.as_bytes())).is_ok();
         }
         #[allow(unreachable_code)]
@@ -99,16 +114,33 @@ mod mac {
     pub fn get(account: &str) -> Option<String> {
         unsafe {
             let (service, acct) = (cfstr("ModelDive"), cfstr(account));
+            if service.is_null() || acct.is_null() {
+                if !service.is_null() {
+                    CFRelease(service);
+                }
+                if !acct.is_null() {
+                    CFRelease(acct);
+                }
+                return None;
+            }
             let query = dict(&[(kSecClass, kSecClassGenericPassword), (kSecAttrService, service), (kSecAttrAccount, acct), (kSecReturnData, kCFBooleanTrue), (kSecMatchLimit, kSecMatchLimitOne)]);
             let mut out: CFTypeRef = std::ptr::null();
-            let status = SecItemCopyMatching(query, &mut out);
-            CFRelease(query);
+            let status = if !query.is_null() { SecItemCopyMatching(query, &mut out) } else { -1 };
+            if !query.is_null() {
+                CFRelease(query);
+            }
             CFRelease(service);
             CFRelease(acct);
             if status != 0 || out.is_null() {
                 return None;
             }
-            let bytes = std::slice::from_raw_parts(CFDataGetBytePtr(out), CFDataGetLength(out) as usize).to_vec();
+            let len = CFDataGetLength(out);
+            let ptr = CFDataGetBytePtr(out);
+            let bytes = if len > 0 && !ptr.is_null() {
+                std::slice::from_raw_parts(ptr, len as usize).to_vec()
+            } else {
+                Vec::new()
+            };
             CFRelease(out);
             String::from_utf8(bytes).ok().filter(|s| !s.is_empty())
         }
@@ -117,22 +149,44 @@ mod mac {
     pub fn set(account: &str, value: &str) -> bool {
         unsafe {
             let (service, acct) = (cfstr("ModelDive"), cfstr(account));
+            if service.is_null() || acct.is_null() {
+                if !service.is_null() {
+                    CFRelease(service);
+                }
+                if !acct.is_null() {
+                    CFRelease(acct);
+                }
+                return false;
+            }
             let query = dict(&[(kSecClass, kSecClassGenericPassword), (kSecAttrService, service), (kSecAttrAccount, acct)]);
+            if query.is_null() {
+                CFRelease(service);
+                CFRelease(acct);
+                return false;
+            }
             let ok = if value.is_empty() {
                 let s = SecItemDelete(query);
                 s == 0 || s == -25300 // errSecItemNotFound
             } else {
                 let data = CFDataCreate(std::ptr::null(), value.as_ptr(), value.len() as isize);
-                let update = dict(&[(kSecValueData, data)]);
-                let mut s = SecItemUpdate(query, update);
-                if s == -25300 {
-                    let attrs = dict(&[(kSecClass, kSecClassGenericPassword), (kSecAttrService, service), (kSecAttrAccount, acct), (kSecValueData, data)]);
-                    s = SecItemAdd(attrs, std::ptr::null_mut());
-                    CFRelease(attrs);
+                if data.is_null() {
+                    false
+                } else {
+                    let update = dict(&[(kSecValueData, data)]);
+                    let mut s = if !update.is_null() { SecItemUpdate(query, update) } else { -1 };
+                    if s == -25300 {
+                        let attrs = dict(&[(kSecClass, kSecClassGenericPassword), (kSecAttrService, service), (kSecAttrAccount, acct), (kSecValueData, data)]);
+                        if !attrs.is_null() {
+                            s = SecItemAdd(attrs, std::ptr::null_mut());
+                            CFRelease(attrs);
+                        }
+                    }
+                    if !update.is_null() {
+                        CFRelease(update);
+                    }
+                    CFRelease(data);
+                    s == 0
                 }
-                CFRelease(update);
-                CFRelease(data);
-                s == 0
             };
             CFRelease(query);
             CFRelease(service);

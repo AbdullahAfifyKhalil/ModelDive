@@ -4,7 +4,7 @@
 
 use std::io::{BufRead, Write};
 use std::sync::atomic::Ordering;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
 use modeldive_core::Json;
@@ -13,6 +13,24 @@ use super::{error, Mcp, Session, PARSE_ERROR};
 
 /// Longest line accepted (bytes).
 const MAX_LINE: usize = 16 << 20;
+/// Maximum concurrent request worker threads on one stdio session.
+const MAX_WORKERS: usize = 16;
+
+enum LineError {
+    TooLong,
+    Io(std::io::Error),
+}
+
+struct WorkerGuard(Arc<(Mutex<usize>, Condvar)>);
+
+impl Drop for WorkerGuard {
+    fn drop(&mut self) {
+        let (lock, cvar) = &*self.0;
+        let mut count = lock.lock().unwrap_or_else(|e| e.into_inner());
+        *count = count.saturating_sub(1);
+        cvar.notify_one();
+    }
+}
 
 /// Serve one client over `input`/`output` until the input ends.
 pub fn serve(mcp: Arc<Mcp>, input: impl BufRead, output: impl Write + Send + 'static) {
@@ -33,7 +51,7 @@ pub fn serve(mcp: Arc<Mcp>, input: impl BufRead, output: impl Write + Send + 'st
         }
     };
     // Session notifications (list changes, resource updates, log messages).
-    {
+    let notifier = {
         let (session, send) = (session.clone(), send.clone());
         std::thread::spawn(move || {
             while !session.closed.load(Ordering::SeqCst) {
@@ -43,8 +61,10 @@ pub fn serve(mcp: Arc<Mcp>, input: impl BufRead, output: impl Write + Send + 'st
                     }
                 }
             }
-        });
-    }
+        })
+    };
+    let inflight = Arc::new((Mutex::new(0usize), Condvar::new()));
+    let mut workers: Vec<std::thread::JoinHandle<()>> = Vec::new();
     let mut reader = input;
     let mut buf = Vec::new();
     loop {
@@ -52,9 +72,15 @@ pub fn serve(mcp: Arc<Mcp>, input: impl BufRead, output: impl Write + Send + 'st
         match read_line_bounded(&mut reader, &mut buf) {
             Ok(0) => break,
             Ok(_) => {}
-            Err(_) => {
+            Err(LineError::TooLong) => {
                 send(&error(&Json::Null, PARSE_ERROR, "line too long"));
                 continue;
+            }
+            Err(LineError::Io(e)) => {
+                if e.kind() != std::io::ErrorKind::BrokenPipe {
+                    eprintln!("mcp stdio read error: {e}");
+                }
+                break;
             }
         }
         let line = String::from_utf8_lossy(&buf);
@@ -78,43 +104,83 @@ pub fn serve(mcp: Arc<Mcp>, input: impl BufRead, output: impl Write + Send + 'st
             }
         };
         if is_request {
-            std::thread::spawn(work);
+            let mut still = Vec::with_capacity(workers.len());
+            for h in workers.drain(..) {
+                if h.is_finished() {
+                    let _ = h.join();
+                } else {
+                    still.push(h);
+                }
+            }
+            workers = still;
+            {
+                let (lock, cvar) = &*inflight;
+                let mut count = lock.lock().unwrap_or_else(|e| e.into_inner());
+                while *count >= MAX_WORKERS {
+                    count = cvar.wait(count).unwrap_or_else(|e| e.into_inner());
+                }
+                *count += 1;
+            }
+            let guard = WorkerGuard(inflight.clone());
+            if let Ok(h) = std::thread::Builder::new().name("mcp-stdio-req".into()).spawn(move || {
+                let _guard = guard;
+                work();
+            }) {
+                workers.push(h);
+            }
         } else {
             work();
         }
     }
+    // Wait for every in-flight request to finish writing its response before closing stdin/stdout.
+    for h in workers {
+        let _ = h.join();
+    }
     session.close();
     mcp.remove(&session.id);
+    let _ = notifier.join();
 }
 
-fn read_line_bounded(r: &mut impl BufRead, buf: &mut Vec<u8>) -> std::io::Result<usize> {
-    let mut total = 0;
+fn read_line_bounded(r: &mut impl BufRead, buf: &mut Vec<u8>) -> Result<usize, LineError> {
+    let mut total = 0usize;
+    let mut overflow = false;
     loop {
         let (done, used) = {
-            let avail = r.fill_buf()?;
+            let avail = match r.fill_buf() {
+                Ok(a) => a,
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(e) => return Err(LineError::Io(e)),
+            };
             if avail.is_empty() {
+                if overflow {
+                    return Err(LineError::TooLong);
+                }
                 return Ok(total);
             }
             match avail.iter().position(|b| *b == b'\n') {
                 Some(i) => {
-                    if buf.len() + i < MAX_LINE {
+                    if !overflow && buf.len().saturating_add(i) <= MAX_LINE {
                         buf.extend_from_slice(&avail[..i]);
+                    } else {
+                        overflow = true;
                     }
                     (true, i + 1)
                 }
                 None => {
-                    if buf.len() + avail.len() < MAX_LINE {
+                    if !overflow && buf.len().saturating_add(avail.len()) <= MAX_LINE {
                         buf.extend_from_slice(avail);
+                    } else {
+                        overflow = true;
                     }
                     (false, avail.len())
                 }
             }
         };
         r.consume(used);
-        total += used;
+        total = total.saturating_add(used);
         if done {
-            if buf.len() >= MAX_LINE - 1 {
-                return Err(std::io::Error::other("too long"));
+            if overflow {
+                return Err(LineError::TooLong);
             }
             return Ok(total);
         }

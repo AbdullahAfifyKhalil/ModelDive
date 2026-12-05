@@ -45,10 +45,14 @@ thread_local! {
 /// 8-bit activation rounding): the arithmetic diffusers' GGUF loader does, at some speed cost
 /// for short inputs.
 pub fn with_exact_quant<R>(f: impl FnOnce() -> R) -> R {
-    let before = EXACT_QUANT.with(|e| e.replace(true));
-    let r = f();
-    EXACT_QUANT.with(|e| e.set(before));
-    r
+    struct Reset(bool);
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            EXACT_QUANT.with(|e| e.set(self.0));
+        }
+    }
+    let _guard = Reset(EXACT_QUANT.with(|e| e.replace(true)));
+    f()
 }
 
 fn quant_dot(type_id: u32) -> bool {
@@ -197,10 +201,15 @@ fn dot_f32(x: &[f32], w: &[f32]) -> f32 {
     sum
 }
 
-/// IEEE half to f32 without branches: exact for normal and subnormal values (weights are never
-/// infinite), and simple enough for the compiler to do many at once.
+/// IEEE half to f32: fast path for finite normal/subnormal values and exact IEEE handling for
+/// Inf/NaN (exponent `0x1F`).
 #[inline(always)]
 fn half_fast(h: u16) -> f32 {
+    if (h & 0x7C00) == 0x7C00 {
+        let sign = ((h & 0x8000) as u32) << 16;
+        let frac = ((h & 0x03FF) as u32) << 13;
+        return f32::from_bits(sign | 0x7F80_0000 | frac);
+    }
     let magnitude = f32::from_bits(((h & 0x7FFF) as u32) << 13) * f32::from_bits(0x7780_0000); // × 2^112
     f32::from_bits(magnitude.to_bits() | (((h & 0x8000) as u32) << 16))
 }
@@ -293,12 +302,25 @@ extern "C" {
 
 /// `out[t][r] = Σ_k x[t][k] · w[r][k]` for a tile of `rows` weight rows (row-major, `cols` wide).
 fn tile_product(x: &[f32], tokens: usize, w: &[f32], rows: usize, cols: usize, out: &mut [f32]) {
-    #[cfg(target_os = "macos")]
-    unsafe {
-        // Row-major: x is tokens × cols, w is rows × cols, out is tokens × rows.
-        cblas_sgemm(101, 111, 112, tokens as i32, rows as i32, cols as i32, 1.0, x.as_ptr(), cols as i32, w.as_ptr(), cols as i32, 0.0, out.as_mut_ptr(), rows as i32);
+    let x_req = tokens.checked_mul(cols).expect("tile_product x dimensions overflow");
+    let w_req = rows.checked_mul(cols).expect("tile_product w dimensions overflow");
+    let o_req = tokens.checked_mul(rows).expect("tile_product out dimensions overflow");
+    assert!(x.len() >= x_req && w.len() >= w_req && out.len() >= o_req);
+    if tokens == 0 || rows == 0 {
+        return;
     }
-    #[cfg(not(target_os = "macos"))]
+    if cols == 0 {
+        out[..o_req].fill(0.0);
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if tokens <= i32::MAX as usize && rows <= i32::MAX as usize && cols <= i32::MAX as usize {
+        unsafe {
+            // Row-major: x is tokens × cols, w is rows × cols, out is tokens × rows.
+            cblas_sgemm(101, 111, 112, tokens as i32, rows as i32, cols as i32, 1.0, x.as_ptr(), cols as i32, w.as_ptr(), cols as i32, 0.0, out.as_mut_ptr(), rows as i32);
+        }
+        return;
+    }
     for t in 0..tokens {
         let xt = &x[t * cols..(t + 1) * cols];
         for r in 0..rows {
@@ -528,6 +550,8 @@ impl Linear {
     }
 
     pub fn from_f32(rows: usize, cols: usize, data: Vec<f32>) -> Linear {
+        let expected = rows.checked_mul(cols).expect("Linear dimensions overflow");
+        assert_eq!(data.len(), expected, "Linear::from_f32 data length {} does not match {} × {}", data.len(), rows, cols);
         Linear { rows, cols, store: Store::F32(data), bias: None, tag: None }
     }
 
@@ -639,11 +663,27 @@ impl Linear {
     /// `y = x · Wᵀ (+ b)` for `tokens` input vectors laid out one after another (no adapter).
     pub fn forward_base(&self, x: &[f32], tokens: usize) -> Vec<f32> {
         let (rows, cols) = (self.rows, self.cols);
-        assert_eq!(x.len(), tokens * cols, "input does not fit the matrix ({} rows × {} cols, {} tokens)", rows, cols, tokens);
+        let x_req = tokens.checked_mul(cols).expect("Linear input dimensions overflow");
+        let y_req = tokens.checked_mul(rows).expect("Linear output dimensions overflow");
+        assert_eq!(x.len(), x_req, "input does not fit the matrix ({} rows × {} cols, {} tokens)", rows, cols, tokens);
         if TAP_ON.load(std::sync::atomic::Ordering::Relaxed) {
             if let (Some(tag), Some(tap)) = (&self.tag, TAP.read().unwrap().clone()) {
                 tap(tag, x, tokens);
             }
+        }
+        if tokens == 0 || rows == 0 {
+            return Vec::new();
+        }
+        if cols == 0 {
+            let mut y = vec![0f32; y_req];
+            if let Some(b) = &self.bias {
+                for t in 0..tokens {
+                    for (v, bb) in y[t * rows..(t + 1) * rows].iter_mut().zip(b) {
+                        *v += bb;
+                    }
+                }
+            }
+            return y;
         }
         let direct = match self.view() {
             View::Quant(_, t, _) if quant_dot(t) => 32,
@@ -656,7 +696,7 @@ impl Linear {
         if let View::F32(w) = self.view() {
             // Resident f32 weights: one Accelerate call for the whole product (it splits the work
             // across the cores itself, on the matrix units where there are some).
-            let mut y = vec![0f32; tokens * rows];
+            let mut y = vec![0f32; y_req];
             tile_product(x, tokens, w, rows, cols, &mut y);
             if let Some(b) = &self.bias {
                 for t in 0..tokens {
@@ -667,9 +707,9 @@ impl Linear {
             }
             return y;
         }
-        let mut y = vec![0f32; tokens * rows];
+        let mut y = vec![0f32; y_req];
         let tiles = rows.div_ceil(TILE);
-        let workers = threads().min(tiles).max(1);
+        let workers = threads().clamp(1, tiles);
         // Each worker produces whole tiles into its own buffer; results are scattered afterwards.
         let per_worker = tiles.div_ceil(workers);
         let parts: Vec<(usize, Vec<f32>)> = std::thread::scope(|s| {

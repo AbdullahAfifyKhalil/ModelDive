@@ -257,6 +257,9 @@ pub fn sample_jobs(view: &str, model: &str) {
             // none since the last look (a job that only sets its progress once).
             let evs = if evs.is_empty() { vec![(a.fraction, a.message.clone(), now)] } else { evs };
             for (fraction, message, at) in evs {
+                if !fraction.is_finite() {
+                    continue;
+                }
                 if l.rec.frames.last().is_some_and(|f| f.note == message && (f.fraction - fraction).abs() < 0.002) {
                     continue;
                 }
@@ -430,10 +433,15 @@ pub fn csv(r: &Recording) -> String {
 }
 
 fn csv_cell(s: &str) -> String {
-    if s.contains([',', '"', '\n']) {
-        format!("\"{}\"", s.replace('"', "\"\""))
+    let safe = if s.starts_with(['=', '+', '-', '@', '\t', '\r']) {
+        format!("'{s}")
     } else {
         s.to_string()
+    };
+    if safe.contains([',', '"', '\n', '\r']) {
+        format!("\"{}\"", safe.replace('"', "\"\""))
+    } else {
+        safe
     }
 }
 
@@ -441,6 +449,8 @@ const PALETTE: [[u8; 3]; 8] = [[250, 250, 252], [222, 224, 230], [40, 110, 220],
 
 /// The curves drawn forming, frame by frame, as an animated GIF (`w`×`h`, at most 60 frames).
 pub fn gif(r: &Recording, w: u16, h: u16) -> Vec<u8> {
+    let w = w.max(14);
+    let h = h.max(14);
     let frames = indexed_frames(r, w as usize, h as usize, 60);
     modeldive_engine::math::gif::encode(w, h, &PALETTE, &frames, 8)
 }
@@ -448,10 +458,13 @@ pub fn gif(r: &Recording, w: u16, h: u16) -> Vec<u8> {
 /// `count` pictures (palette indices into `PALETTE`) of the curves forming, each series scaled to
 /// its own range so a learning rate and a loss are both readable.
 fn indexed_frames(r: &Recording, ww: usize, hh: usize, count: usize) -> Vec<Vec<u8>> {
+    let pad = 6usize;
+    if ww < 2 * pad + 2 || hh < 2 * pad + 2 {
+        return vec![vec![0u8; ww.saturating_mul(hh)]];
+    }
     let names = r.value_names();
     let series: Vec<Vec<f64>> = names.iter().take(5).map(|n| r.series(n)).collect();
     let n = r.frames.len().max(1);
-    let pad = 6usize;
     let norm: Vec<(f64, f64)> = series
         .iter()
         .map(|s| {
@@ -526,6 +539,13 @@ pub fn mp4(r: &Recording, path: &std::path::Path) -> Result<std::path::PathBuf, 
 }
 
 fn line(px: &mut [u8], w: usize, h: usize, a: (i64, i64), b: (i64, i64), c: u8) {
+    if w == 0 || h == 0 {
+        return;
+    }
+    let max_x = w as i64 - 1;
+    let max_y = h as i64 - 1;
+    let a = (a.0.clamp(0, max_x), a.1.clamp(0, max_y));
+    let b = (b.0.clamp(0, max_x), b.1.clamp(0, max_y));
     let (mut x, mut y) = a;
     let (dx, dy) = ((b.0 - a.0).abs(), -(b.1 - a.1).abs());
     let (sx, sy) = (if a.0 < b.0 { 1 } else { -1 }, if a.1 < b.1 { 1 } else { -1 });

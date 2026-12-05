@@ -119,6 +119,9 @@ impl Circuits {
                 self.graph = Some(
                     Job::spawn_model(move |p| {
                         let ids = e.tokenizer.with_start(e.tokenizer.encode(&text));
+                        if ids.is_empty() {
+                            return Err(tr("The prompt produced no tokens."));
+                        }
                         let mut g = interp::contribution_graph(&e.model, &ids, &Controls::default(), None, 12).map_err(|x| x.to_string())?;
                         let mut corrupt_tokens = Vec::new();
                         let cids = e.tokenizer.with_start(e.tokenizer.encode(&corrupt));
@@ -147,9 +150,15 @@ impl Circuits {
                 self.attrib = Some(
                     Job::spawn_model(move |p| {
                         let ids = e.tokenizer.with_start(e.tokenizer.encode(&text));
+                        if ids.is_empty() {
+                            return Err(tr("The prompt produced no tokens."));
+                        }
                         let probe = modeldive_engine::inspect::probe(&e.model, &ids, &Controls::default(), Default::default()).map_err(|x| x.to_string())?;
                         let v = e.model.vocab;
                         let top = modeldive_engine::inspect::top_k(&softmax_vec(&probe.logits[(ids.len() - 1) * v..]), 2);
+                        if top.is_empty() {
+                            return Err(tr("No candidate tokens were produced."));
+                        }
                         let ta = if a.trim().is_empty() { top[0].0 } else { word_token(&e, &a).ok_or_else(|| tr("Type the token A."))? };
                         let tb = if b.trim().is_empty() { top.iter().map(|x| x.0).find(|&x| x != ta).unwrap_or(top[0].0) } else { word_token(&e, &b).ok_or_else(|| tr("Type the token B."))? };
                         let r = interp::contrastive(&e.model, &ids, &Controls::default(), ta, tb, 8, 0.1, &|f| p.set(f as f32, tr("Running the model with each token changed"))).map_err(|x| x.to_string())?;
@@ -163,6 +172,9 @@ impl Circuits {
                 self.comp = Some(
                     Job::spawn_model(move |_| {
                         let ids = e.tokenizer.with_start(e.tokenizer.encode(&text));
+                        if ids.is_empty() {
+                            return Err(tr("The prompt produced no tokens."));
+                        }
                         let (trace, _) = interp::full_trace(&e.model, &ids, &Controls::default()).map_err(|x| x.to_string())?;
                         let n = ids.len();
                         let rows = interp::component_lens(&e.model, &trace, layer, n - 1, 6).into_iter().map(|(p, top)| (p.label(), top.into_iter().map(|(id, q)| (piece(&e, id), q)).collect())).collect();
@@ -186,6 +198,9 @@ impl Circuits {
                 self.lens = Some(
                     Job::spawn_model(move |_| {
                         let ids = e.tokenizer.with_start(e.tokenizer.encode(&text));
+                        if ids.is_empty() {
+                            return Err(tr("The prompt produced no tokens."));
+                        }
                         let (plain_kl, tuned_kl) = interp::lens_kl(&e.model, &ids, tuned.as_deref()).map_err(|x| x.to_string())?;
                         let (trace, _) = interp::full_trace(&e.model, &ids, &Controls::default()).map_err(|x| x.to_string())?;
                         let (n, d) = (ids.len(), e.model.hidden);
@@ -257,6 +272,7 @@ impl View for Circuits {
         self.attrib = None;
         self.comp = None;
         self.lens = None;
+        self.train = None;
         self.tuned = None;
         self.tuned_path = None;
         self.run = true;
@@ -535,8 +551,11 @@ impl Circuits {
         for (k, (p, v)) in g.nodes.iter().enumerate() {
             let (x, y) = node_pos(k);
             let rr = Rect::new(x - 60.0, y - node_h * 0.42, 120.0, node_h * 0.84);
-            ui.canvas.fill_round_rect(rr, 5.0, sign(*v, 0.35 + 0.65 * v.abs() / max_n));
-            ui.label_center(rr, &format!("{}  {:+.2}", p.label(), v), 11.5f32.min(node_h * 0.5), Font::Mono, Color::WHITE);
+            let fill = sign(*v, 0.35 + 0.65 * v.abs() / max_n);
+            ui.canvas.fill_round_rect(rr, 5.0, fill);
+            let lum = 0.2126 * fill.r + 0.7152 * fill.g + 0.0722 * fill.b;
+            let ink = if !t.dark && lum > 0.52 { t.ink } else { Color::WHITE };
+            ui.label_center(rr, &format!("{}  {:+.2}", p.label(), v), 11.5f32.min(node_h * 0.5), Font::Mono, ink);
             if ui.hover(rr) {
                 ui.tip_here(trf("{} pushes “{}” by {} (direct effect on the logit). Click to open it in Heads.", &[&p.label(), &res.answer, &format!("{v:+.3}")]));
             }

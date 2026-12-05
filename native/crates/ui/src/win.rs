@@ -264,8 +264,8 @@ extern "system" {
     fn TranslateMessage(msg: *const MSG) -> BOOL;
     /// `LRESULT DispatchMessageW(const MSG *);`
     fn DispatchMessageW(msg: *const MSG) -> LRESULT;
-    /// `DWORD MsgWaitForMultipleObjects(DWORD nCount, const HANDLE *pHandles, BOOL fWaitAll, DWORD dwMilliseconds, DWORD dwWakeMask);`
-    fn MsgWaitForMultipleObjects(n: DWORD, handles: *const HANDLE, all: BOOL, ms: DWORD, mask: DWORD) -> DWORD;
+    /// `DWORD MsgWaitForMultipleObjectsEx(DWORD nCount, const HANDLE *pHandles, DWORD dwMilliseconds, DWORD dwWakeMask, DWORD dwFlags);`
+    fn MsgWaitForMultipleObjectsEx(n: DWORD, handles: *const HANDLE, ms: DWORD, mask: DWORD, flags: DWORD) -> DWORD;
     /// `void PostQuitMessage(int nExitCode);`
     fn PostQuitMessage(code: i32);
     /// `BOOL DestroyWindow(HWND);`
@@ -292,6 +292,8 @@ extern "system" {
     fn SetCursor(cursor: HCURSOR) -> HCURSOR;
     /// `UINT_PTR SetTimer(HWND, UINT_PTR nIDEvent, UINT uElapse, TIMERPROC);`
     fn SetTimer(hwnd: HWND, id: usize, ms: UINT, proc_: *const c_void) -> usize;
+    /// `BOOL KillTimer(HWND, UINT_PTR uIDEvent);`
+    fn KillTimer(hwnd: HWND, id: usize) -> BOOL;
     /// `SHORT GetKeyState(int nVirtKey);`
     fn GetKeyState(vk: i32) -> i16;
     /// `BOOL OpenClipboard(HWND hWndNewOwner);`
@@ -312,6 +314,8 @@ extern "system" {
     fn ScreenToClient(hwnd: HWND, p: *mut POINT) -> BOOL;
     /// `HICON CreateIconIndirect(PICONINFO);`
     fn CreateIconIndirect(info: *const ICONINFO) -> HICON;
+    /// `BOOL DestroyIcon(HICON);`
+    fn DestroyIcon(icon: HICON) -> BOOL;
     /// `LRESULT SendMessageW(HWND, UINT, WPARAM, LPARAM);`
     fn SendMessageW(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -> LRESULT;
     /// `BOOL GetGestureInfo(HGESTUREINFO, PGESTUREINFO);`
@@ -363,6 +367,8 @@ extern "system" {
     fn GetProcAddress(module: HINSTANCE, name: *const u8) -> *const c_void;
     /// `HGLOBAL GlobalAlloc(UINT uFlags, SIZE_T dwBytes);`
     fn GlobalAlloc(flags: UINT, bytes: usize) -> HGLOBAL;
+    /// `HGLOBAL GlobalFree(HGLOBAL);`
+    fn GlobalFree(mem: HGLOBAL) -> HGLOBAL;
     /// `LPVOID GlobalLock(HGLOBAL);`
     fn GlobalLock(mem: HGLOBAL) -> *mut c_void;
     /// `BOOL GlobalUnlock(HGLOBAL);`
@@ -395,6 +401,8 @@ extern "system" {
 extern "system" {
     /// `HRESULT CoInitializeEx(LPVOID pvReserved, DWORD dwCoInit);`
     fn CoInitializeEx(reserved: *mut c_void, init: DWORD) -> HRESULT;
+    /// `void CoUninitialize(void);`
+    fn CoUninitialize();
     /// `void CoTaskMemFree(LPVOID);`
     fn CoTaskMemFree(p: *mut c_void);
 }
@@ -415,6 +423,8 @@ extern "system" {
 extern "system" {
     /// `MMRESULT timeBeginPeriod(UINT uPeriod);` — 1 ms timer resolution so the frame wait is precise.
     fn timeBeginPeriod(ms: UINT) -> UINT;
+    /// `MMRESULT timeEndPeriod(UINT uPeriod);`
+    fn timeEndPeriod(ms: UINT) -> UINT;
 }
 
 // Message numbers and constants from winuser.h, wingdi.h, shellapi.h, commdlg.h.
@@ -444,16 +454,20 @@ const WM_RBUTTONDOWN: UINT = 0x0204;
 const WM_MOUSEWHEEL: UINT = 0x020A;
 const WM_MOUSEHWHEEL: UINT = 0x020E;
 const WM_CAPTURECHANGED: UINT = 0x0215;
+const WM_ENTERSIZEMOVE: UINT = 0x0231;
+const WM_EXITSIZEMOVE: UINT = 0x0232;
 const WM_DROPFILES: UINT = 0x0233;
 const WM_DPICHANGED: UINT = 0x02E0;
 const WM_QUIT: UINT = 0x0012;
 
 const CS_DBLCLKS: UINT = 0x0008;
 const WS_OVERLAPPEDWINDOW: DWORD = 0x00CF_0000;
+const WS_MAXIMIZE: DWORD = 0x0100_0000;
 const CW_USEDEFAULT: i32 = 0x8000_0000u32 as i32;
 const SW_SHOW: i32 = 5;
 const PM_REMOVE: UINT = 1;
 const QS_ALLINPUT: DWORD = 0x04FF;
+const MWMO_INPUTAVAILABLE: DWORD = 0x0004;
 const HTCLIENT: isize = 1;
 const GWL_STYLE: i32 = -16;
 const SIZE_MINIMIZED: WPARAM = 1;
@@ -493,8 +507,10 @@ const VK_BACK: usize = 0x08;
 const VK_TAB: usize = 0x09;
 const VK_RETURN: usize = 0x0D;
 const VK_SHIFT: i32 = 0x10;
-const VK_CONTROL: i32 = 0x11;
-const VK_MENU: i32 = 0x12;
+const VK_LCONTROL: i32 = 0xA2;
+const VK_RCONTROL: i32 = 0xA3;
+const VK_LMENU: i32 = 0xA4;
+const VK_RMENU: i32 = 0xA5;
 const VK_ESCAPE: usize = 0x1B;
 const VK_PRIOR: usize = 0x21;
 const VK_NEXT: usize = 0x22;
@@ -591,13 +607,25 @@ fn with<R>(f: impl FnOnce(&mut Platform) -> R) -> Option<R> {
 // ---------------------------------------------------------------------------------------------
 // Frames
 
+/// Side effects deferred until `PLATFORM` is unlocked and `EndPaint` has finished, so COM/Win32
+/// callbacks (`WM_GETTEXT`, UIA re-entrancy, clipboard messages) can never collide with a paint borrow.
+struct PaintPost {
+    a11y: Vec<crate::a11y::Node>,
+    focus: Option<u64>,
+    scale: f32,
+    size: (i32, i32),
+    clip: Option<String>,
+    title: Option<String>,
+    quit: bool,
+}
+
 /// Ask the app for a frame onto the canvas (sized to the client area) and blit it.
-fn paint(hwnd: HWND, hdc: HDC) {
+fn paint(hwnd: HWND, hdc: HDC) -> Option<PaintPost> {
     let mut r = RECT::default();
     unsafe { GetClientRect(hwnd, &mut r) };
     let (w, h) = ((r.right - r.left).max(0) as usize, (r.bottom - r.top).max(0) as usize);
     if w == 0 || h == 0 {
-        return;
+        return None;
     }
     let done = with(|p| {
         let dark = p.app.appearance().unwrap_or(p.dark);
@@ -618,17 +646,16 @@ fn paint(hwnd: HWND, hdc: HDC) {
             ui.finish();
         }
         p.state.frame_ms = began.elapsed().as_secs_f32() * 1000.0;
-        crate::uia_win::update(hwnd, &p.state.a11y_tree, p.state.focus, p.scale, (w as i32, h as i32));
         // Keep what lasts: pointer position and button state.
         p.input = Input { mouse: input.mouse, down: input.down, command: input.command, shift: input.shift, option: input.option, ..Default::default() };
-        if let Some(s) = p.state.clipboard_out.take() {
-            copy(hwnd, &s);
-        }
+        let clip = p.state.clipboard_out.take();
         let title = p.app.title();
-        if title != p.title {
-            unsafe { SetWindowTextW(hwnd, wide(&title).as_ptr()) };
-            p.title = title;
-        }
+        let new_title = if title != p.title {
+            p.title = title.clone();
+            Some(title)
+        } else {
+            None
+        };
         let id = match p.state.cursor.unwrap_or(Cursor::Arrow) {
             Cursor::Arrow => IDC_ARROW,
             Cursor::Hand => IDC_HAND,
@@ -648,9 +675,18 @@ fn paint(hwnd: HWND, hdc: HDC) {
         }
         p.dirty = p.state.animating || p.app.busy() || crate::probing();
         p.last_frame = std::time::Instant::now();
-        (p.canvas.px.as_ptr(), p.canvas.w, p.canvas.h)
+        let post = PaintPost {
+            a11y: p.state.a11y_tree.clone(),
+            focus: p.state.focus,
+            scale: p.scale,
+            size: (w as i32, h as i32),
+            clip,
+            title: new_title,
+            quit: false,
+        };
+        (p.canvas.px.as_ptr(), p.canvas.w, p.canvas.h, post)
     });
-    let Some((px, pw, ph)) = done else { return };
+    let (px, pw, ph, mut post) = done?;
     // A top-down 32-bit DIB: negative height, BI_RGB, our 0xAARRGGBB words are BGRA bytes in
     // memory, which is exactly the DIB layout.
     let info = BITMAPINFO {
@@ -673,9 +709,8 @@ fn paint(hwnd: HWND, hdc: HDC) {
         StretchDIBits(hdc, 0, 0, pw as i32, ph as i32, 0, 0, pw as i32, ph as i32, px as *const c_void, &info, DIB_RGB_COLORS, SRCCOPY);
     }
     crate::drawn_frame();
-    if crate::shown_frame() {
-        unsafe { PostQuitMessage(0) };
-    }
+    post.quit = crate::shown_frame();
+    Some(post)
 }
 
 /// Draw a frame now if one is wanted (events, animation or background work) and at least a
@@ -833,8 +868,12 @@ fn copy(hwnd: HWND, s: &str) {
             if !p.is_null() {
                 std::ptr::copy_nonoverlapping(w.as_ptr(), p, w.len());
                 GlobalUnlock(mem);
-                // The system owns the memory from here on.
-                SetClipboardData(CF_UNICODETEXT, mem);
+                // If SetClipboardData fails, we still own `mem` and must free it.
+                if SetClipboardData(CF_UNICODETEXT, mem).is_null() {
+                    GlobalFree(mem);
+                }
+            } else {
+                GlobalFree(mem);
             }
         }
         CloseClipboard();
@@ -881,7 +920,7 @@ fn toggle_fullscreen(hwnd: HWND) {
                     p.fullscreen = true;
                     p.dirty = true;
                 });
-                SetWindowLongW(hwnd, GWL_STYLE, (style & !WS_OVERLAPPEDWINDOW) as LONG);
+                SetWindowLongW(hwnd, GWL_STYLE, (style & !(WS_OVERLAPPEDWINDOW | WS_MAXIMIZE)) as LONG);
                 let m = mi.rcMonitor;
                 SetWindowPos(hwnd, std::ptr::null_mut(), m.left, m.top, m.right - m.left, m.bottom - m.top, SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
             }
@@ -896,6 +935,21 @@ fn toggle_fullscreen(hwnd: HWND) {
             }
             SetWindowPos(hwnd, std::ptr::null_mut(), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
         }
+    }
+}
+
+/// `AdjustWindowRectExForDpi` (Windows 10 1607+) when available, else `AdjustWindowRectEx`.
+fn adjust_window_rect(r: &mut RECT, style: DWORD, dpi: UINT) {
+    unsafe {
+        let user32 = GetModuleHandleW(wide("user32.dll").as_ptr());
+        let f = if user32.is_null() { std::ptr::null() } else { GetProcAddress(user32, c"AdjustWindowRectExForDpi".as_ptr() as *const u8) };
+        if !f.is_null() && dpi > 0 {
+            let adjust: unsafe extern "system" fn(*mut RECT, DWORD, BOOL, DWORD, UINT) -> BOOL = std::mem::transmute(f);
+            if adjust(r, style, 0, 0, dpi) != 0 {
+                return;
+            }
+        }
+        AdjustWindowRectEx(r, style, 0, 0);
     }
 }
 
@@ -988,9 +1042,15 @@ fn mouse_point(p: &Platform, l: LPARAM) -> (f32, f32) {
 
 fn modifiers(p: &mut Platform) {
     unsafe {
+        let lctrl = GetKeyState(VK_LCONTROL) < 0;
+        let rctrl = GetKeyState(VK_RCONTROL) < 0;
+        let lalt = GetKeyState(VK_LMENU) < 0;
+        let ralt = GetKeyState(VK_RMENU) < 0;
+        // On European layouts, AltGr arrives as LCtrl + RAlt: never treat it as Ctrl shortcut.
+        let altgr = lctrl && ralt && !rctrl;
         p.input.shift = GetKeyState(VK_SHIFT) < 0;
-        p.input.command = GetKeyState(VK_CONTROL) < 0;
-        p.input.option = GetKeyState(VK_MENU) < 0;
+        p.input.command = (lctrl || rctrl) && !altgr && !(lalt || ralt);
+        p.input.option = (lalt || ralt) && !altgr;
     }
 }
 
@@ -1020,8 +1080,20 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
         WM_PAINT => {
             let mut ps = PAINTSTRUCT { hdc: std::ptr::null_mut(), fErase: 0, rcPaint: RECT::default(), fRestore: 0, fIncUpdate: 0, rgbReserved: [0; 32] };
             let hdc = BeginPaint(hwnd, &mut ps);
-            paint(hwnd, hdc);
+            let post = paint(hwnd, hdc);
             EndPaint(hwnd, &ps);
+            if let Some(post) = post {
+                if let Some(s) = post.clip {
+                    copy(hwnd, &s);
+                }
+                if let Some(title) = post.title {
+                    SetWindowTextW(hwnd, wide(&title).as_ptr());
+                }
+                crate::uia_win::update(hwnd, &post.a11y, post.focus, post.scale, post.size);
+                if post.quit {
+                    PostQuitMessage(0);
+                }
+            }
             0
         }
         // The canvas covers everything; nothing to erase.
@@ -1154,10 +1226,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
                                 _ => None,
                             };
                             if let Some(c) = c {
-                                if c == 'v' {
+                                if c == 'v' && !p.input.shift {
                                     p.input.paste = Some(paste(hwnd));
                                 }
-                                p.input.text.push(c);
+                                p.input.shortcuts.push((c, p.input.shift));
                             }
                         }
                     }
@@ -1225,14 +1297,29 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
         WM_DPICHANGED => {
             // The new DPI is in wParam; lParam points at the rectangle Windows suggests.
             let dpi = (w & 0xFFFF) as f32;
-            let r = &*(l as *const RECT);
-            with(|p| {
-                p.scale = dpi / 96.0;
+            let fullscreen = with(|p| {
+                p.scale = (dpi / 96.0).max(0.5);
                 p.dirty = true;
-            });
-            SetWindowPos(hwnd, std::ptr::null_mut(), r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
-            InvalidateRect(hwnd, std::ptr::null(), 0);
-            UpdateWindow(hwnd);
+                p.fullscreen
+            })
+            .unwrap_or(false);
+            let before = with(|p| (p.canvas.w, p.canvas.h));
+            if fullscreen {
+                let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as DWORD, ..Default::default() };
+                let mon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+                if !mon.is_null() && GetMonitorInfoW(mon, &mut mi) != 0 {
+                    let m = mi.rcMonitor;
+                    SetWindowPos(hwnd, std::ptr::null_mut(), m.left, m.top, m.right - m.left, m.bottom - m.top, SWP_NOZORDER | SWP_NOACTIVATE);
+                }
+            } else {
+                let r = &*(l as *const RECT);
+                SetWindowPos(hwnd, std::ptr::null_mut(), r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
+            }
+            // Only repaint if SetWindowPos did not already trigger an immediate WM_SIZE paint.
+            if with(|p| (p.canvas.w, p.canvas.h)) == before {
+                InvalidateRect(hwnd, std::ptr::null(), 0);
+                UpdateWindow(hwnd);
+            }
             0
         }
         WM_SETTINGCHANGE => {
@@ -1247,16 +1334,34 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
             0
         }
         WM_GETMINMAXINFO => {
-            let scale = with(|p| p.scale).unwrap_or(1.0);
+            let scale = with(|p| p.scale).unwrap_or_else(|| window_scale(hwnd));
             let style = GetWindowLongW(hwnd, GWL_STYLE) as DWORD;
             let style = if style == 0 { WS_OVERLAPPEDWINDOW } else { style };
             let mut r = RECT { left: 0, top: 0, right: (680.0 * scale) as LONG, bottom: (500.0 * scale) as LONG };
-            AdjustWindowRectEx(&mut r, style, 0, 0);
+            adjust_window_rect(&mut r, style, (scale * 96.0).round() as UINT);
             let info = &mut *(l as *mut MINMAXINFO);
             info.ptMinTrackSize = POINT { x: r.right - r.left, y: r.bottom - r.top };
             0
         }
-        WM_KILLFOCUS | WM_CAPTURECHANGED => {
+        WM_ENTERSIZEMOVE => {
+            SetTimer(hwnd, 1, 16, std::ptr::null());
+            0
+        }
+        WM_EXITSIZEMOVE => {
+            KillTimer(hwnd, 1);
+            0
+        }
+        WM_CAPTURECHANGED => {
+            with(|p| {
+                if p.input.down {
+                    p.input.down = false;
+                    p.input.released = true;
+                    p.dirty = true;
+                }
+            });
+            0
+        }
+        WM_KILLFOCUS => {
             with(|p| {
                 p.input.command = false;
                 p.input.shift = false;
@@ -1271,6 +1376,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
             0
         }
         WM_DESTROY => {
+            KillTimer(hwnd, 1);
             crate::uia_win::on_destroy(hwnd);
             PostQuitMessage(0);
             0
@@ -1279,13 +1385,29 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
     }
 }
 
+struct WinRuntimeGuard {
+    com_init: bool,
+}
+
+impl Drop for WinRuntimeGuard {
+    fn drop(&mut self) {
+        unsafe {
+            if self.com_init {
+                CoUninitialize();
+            }
+            timeEndPeriod(1);
+        }
+    }
+}
+
 /// Open the window and run until it is closed.
 pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
     enable_dpi_awareness();
-    unsafe {
+    let _guard = unsafe {
         timeBeginPeriod(1);
-        CoInitializeEx(std::ptr::null_mut(), COINIT_APARTMENTTHREADED);
-    }
+        let hr = CoInitializeEx(std::ptr::null_mut(), COINIT_APARTMENTTHREADED);
+        WinRuntimeGuard { com_init: hr >= 0 }
+    };
     let instance = unsafe { GetModuleHandleW(std::ptr::null()) };
     let class_name = wide("ModelDiveWindow");
     let class = WNDCLASSEXW {
@@ -1307,10 +1429,11 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
     // The requested size is in logical units; the window is created at the primary screen's
     // scale and told its real DPI once it exists.
     let hdc = unsafe { GetDC(std::ptr::null_mut()) };
-    let screen_scale = unsafe { GetDeviceCaps(hdc, LOGPIXELSX) } as f32 / 96.0;
+    let screen_dpi = unsafe { GetDeviceCaps(hdc, LOGPIXELSX) }.max(96) as UINT;
+    let screen_scale = screen_dpi as f32 / 96.0;
     unsafe { ReleaseDC(std::ptr::null_mut(), hdc) };
     let mut r = RECT { left: 0, top: 0, right: (width as f32 * screen_scale) as LONG, bottom: (height as f32 * screen_scale) as LONG };
-    unsafe { AdjustWindowRectEx(&mut r, WS_OVERLAPPEDWINDOW, 0, 0) };
+    adjust_window_rect(&mut r, WS_OVERLAPPEDWINDOW, screen_dpi);
     let hwnd = unsafe {
         CreateWindowExW(0, class_name.as_ptr(), wide(title).as_ptr(), WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, std::ptr::null_mut(), std::ptr::null_mut(), instance, std::ptr::null_mut())
     };
@@ -1320,12 +1443,14 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
     }
     let dark = dark_mode();
     apply_dark_title(hwnd, app.appearance().unwrap_or(dark));
+    let mut owned_icons = Vec::new();
     if let Some((w, h, px)) = app.icon_pixels() {
         for (which, size) in [(ICON_BIG, 32), (ICON_SMALL, 16)] {
             let small = shrink(w, h, &px, size);
             let icon = make_icon(size, size, &small);
             if !icon.is_null() {
                 unsafe { SendMessageW(hwnd, WM_SETICON, which, icon as LPARAM) };
+                owned_icons.push(icon);
             }
         }
     }
@@ -1359,8 +1484,6 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
     unsafe {
         ShowWindow(hwnd, SW_SHOW);
         UpdateWindow(hwnd);
-        // The timer only matters inside the system's modal move/size loops.
-        SetTimer(hwnd, 1, 16, std::ptr::null());
     }
 
     // The loop: handle every pending message, draw a frame if one is due, then sleep until the
@@ -1377,7 +1500,10 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
             }
         }
         let wait = frame_if_due(hwnd);
-        unsafe { MsgWaitForMultipleObjects(0, std::ptr::null(), 0, wait.as_millis().max(1) as DWORD, QS_ALLINPUT) };
+        unsafe { MsgWaitForMultipleObjectsEx(0, std::ptr::null(), wait.as_millis().max(1) as DWORD, QS_ALLINPUT, MWMO_INPUTAVAILABLE) };
     }
     PLATFORM.with(|p| *p.borrow_mut() = None);
+    for icon in owned_icons {
+        unsafe { DestroyIcon(icon) };
+    }
 }

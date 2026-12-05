@@ -353,14 +353,17 @@ impl Compose {
         let Some(g) = g else { return };
         let (wave_r, spec_r) = rest.pad(0.0, 6.0, 0.0, 0.0).take_top(rest.h * 0.4);
         let a = panel(ui, wave_r, &tr("WAVEFORM · what EnCodec decoded from the tokens"));
-        let n = g.audio.len().max(1);
-        let cols = (a.w as usize).max(1);
-        let mid = a.y + a.h / 2.0;
-        let peak = g.audio.iter().fold(1e-6f32, |m, v| m.max(v.abs()));
-        for x in 0..cols {
-            let (s0, s1) = (x * n / cols, ((x + 1) * n / cols).clamp(x * n / cols + 1, n));
-            let (lo, hi) = g.audio[s0.min(n - 1)..s1.min(n)].iter().fold((0f32, 0f32), |(l, h), &v| (l.min(v), h.max(v)));
-            ui.canvas.fill_rect(Rect::new(a.x + x as f32, mid - hi / peak * a.h / 2.0, 1.0, ((hi - lo) / peak * a.h / 2.0).max(1.0)), c(BLUE).with_alpha(0.75));
+        if !g.audio.is_empty() {
+            let n = g.audio.len();
+            let cols = (a.w as usize).max(1);
+            let mid = a.y + a.h / 2.0;
+            let peak = g.audio.iter().fold(1e-6f32, |m, v| m.max(v.abs()));
+            for x in 0..cols {
+                let s0 = (x * n / cols).min(n - 1);
+                let s1 = ((x + 1) * n / cols).clamp(s0 + 1, n);
+                let (lo, hi) = g.audio[s0..s1].iter().fold((0f32, 0f32), |(l, h), &v| (l.min(v), h.max(v)));
+                ui.canvas.fill_rect(Rect::new(a.x + x as f32, mid - hi / peak * a.h / 2.0, 1.0, ((hi - lo) / peak * a.h / 2.0).max(1.0)), c(BLUE).with_alpha(0.75));
+            }
         }
         let a = panel(ui, spec_r.pad(0.0, 6.0, 0.0, 0.0), &tr("SPECTROGRAM · 128 bands, 10 ms frames"));
         if let Some((w, h, img)) = &self.spectrogram {

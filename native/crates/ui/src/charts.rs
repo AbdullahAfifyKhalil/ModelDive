@@ -144,8 +144,10 @@ pub fn line_chart(ui: &mut Ui, r: Rect, series: &[Series], xlabel: &dyn Fn(usize
         let mut tip = xlabel(k);
         for s in series {
             if let Some(&v) = s.values.get(k) {
-                ui.canvas.fill_circle(x, y_of(v), 4.5, t.surface);
-                ui.canvas.fill_circle(x, y_of(v), 3.5, s.color);
+                if v.is_finite() {
+                    ui.canvas.fill_circle(x, y_of(v), 4.5, t.surface);
+                    ui.canvas.fill_circle(x, y_of(v), 3.5, s.color);
+                }
                 tip.push_str(&format!("\n{}: {}", s.name, fmt(v)));
             }
         }
@@ -157,6 +159,10 @@ pub fn line_chart(ui: &mut Ui, r: Rect, series: &[Series], xlabel: &dyn Fn(usize
 
 /// Vertical bars, one per value. `colors` may give each bar its own colour.
 pub fn bar_chart(ui: &mut Ui, r: Rect, values: &[f32], label: &dyn Fn(usize) -> String, color: &dyn Fn(usize) -> Color) -> Option<usize> {
+    bar_chart_inner(ui, r, values, label, color, true)
+}
+
+fn bar_chart_inner(ui: &mut Ui, r: Rect, values: &[f32], label: &dyn Fn(usize) -> String, color: &dyn Fn(usize) -> Color, show_xlabels: bool) -> Option<usize> {
     {
         let (lo, hi) = range(values.iter().copied());
         let summary = format!("{} bars, {} to {}", values.len(), fmt(lo), fmt(hi));
@@ -177,12 +183,19 @@ pub fn bar_chart(ui: &mut Ui, r: Rect, values: &[f32], label: &dyn Fn(usize) -> 
     let zero = p.bottom() - (0.0 - lo) / (hi - lo) * p.h;
     let mut hovered = None;
     for (i, &v) in values.iter().enumerate() {
+        let hit = Rect::new(p.x + i as f32 * slot, p.y, slot, p.h);
+        let hover = ui.hover(hit);
+        if !v.is_finite() {
+            if hover {
+                hovered = Some(i);
+                ui.tip(format!("{}\n{}", label(i), fmt(v)), hit);
+            }
+            continue;
+        }
         let x = p.x + i as f32 * slot + gap / 2.0;
         let y = p.bottom() - (v - lo) / (hi - lo) * p.h;
         let (top, h) = if y < zero { (y, zero - y) } else { (zero, y - zero) };
         let bar = Rect::new(x, top, (slot - gap).max(1.0), h.max(1.0));
-        let hit = Rect::new(p.x + i as f32 * slot, p.y, slot, p.h);
-        let hover = ui.hover(hit);
         let c = color(i);
         ui.canvas.fill_round_rect(bar, if slot > 10.0 { 3.0 } else { 0.0 }, if hover { c.mix(t.ink, 0.15) } else { c });
         if hover {
@@ -190,7 +203,7 @@ pub fn bar_chart(ui: &mut Ui, r: Rect, values: &[f32], label: &dyn Fn(usize) -> 
             ui.tip(format!("{}\n{}", label(i), fmt(v)), bar);
         }
     }
-    if slot >= 28.0 {
+    if show_xlabels && slot >= 28.0 {
         for i in 0..n {
             let x = p.x + i as f32 * slot;
             ui.label_center(Rect::new(x, p.bottom() + 4.0, slot, 16.0), &label(i), 11.0, Font::Regular, t.muted);
@@ -204,7 +217,7 @@ pub fn histogram(ui: &mut Ui, r: Rect, counts: &[f32], lo: f32, hi: f32, color: 
     let n = counts.len().max(1);
     let w = (hi - lo) / n as f32;
     let label = |i: usize| format!("{} … {}", fmt(lo + i as f32 * w), fmt(lo + (i + 1) as f32 * w));
-    bar_chart(ui, r, counts, &label, &|_| color);
+    bar_chart_inner(ui, r, counts, &label, &|_| color, false);
     let t = ui.theme.clone();
     let p = plot_area(r);
     ui.label(Rect::new(p.x, p.bottom() + 4.0, 80.0, 16.0), &fmt(lo), 11.0, Font::Regular, t.muted);
@@ -228,7 +241,11 @@ pub fn heatmap_dir(ui: &mut Ui, r: Rect, values: &[f32], rows: usize, cols: usiz
         crate::a11y::chart(ui, r, "Heat map", &summary, cells);
     }
     let t = ui.theme.clone();
-    if rows == 0 || cols == 0 || values.len() < rows * cols {
+    let Some(total) = rows.checked_mul(cols) else {
+        ui.label_center(r, "No data", 13.0, Font::Regular, t.muted);
+        return None;
+    };
+    if rows == 0 || cols == 0 || values.len() < total {
         ui.label_center(r, "No data", 13.0, Font::Regular, t.muted);
         return None;
     }
@@ -297,6 +314,9 @@ pub fn scatter(ui: &mut Ui, r: Rect, points: &[(f32, f32)], color: &dyn Fn(usize
     let mut best_d = 64.0;
     let radius = if points.len() > 2000 { 1.6 } else { 3.0 };
     for (i, &q) in points.iter().enumerate() {
+        if !q.0.is_finite() || !q.1.is_finite() {
+            continue;
+        }
         let (x, y) = map(q);
         ui.canvas.fill_dot(x, y, radius, color(i).with_alpha(0.75));
         let d = (x - ui.input.mouse.0).powi(2) + (y - ui.input.mouse.1).powi(2);
@@ -339,6 +359,7 @@ pub struct CloudCache {
     box_px: (usize, usize, usize, usize),
     placed: Vec<(usize, f32, f32)>,
     age: u32,
+    last_mouse: (f32, f32),
 }
 
 /// Points in 3D (already centred, roughly unit size) drawn with depth shading. Returns hovered index.
@@ -357,21 +378,25 @@ pub fn cloud3d_cached(ui: &mut Ui, wid: u64, r: Rect, orbit: &mut Orbit, cache: 
     if ui.hover(r) {
         if ui.input.pressed {
             ui.state.active = Some(wid);
+            cache.last_mouse = ui.input.mouse;
             orbit.auto = false;
         }
-        orbit.zoom = (orbit.zoom * (1.0 + ui.input.scroll.1 * 0.004)).clamp(0.3, 8.0);
+        if ui.input.scroll.1 != 0.0 && !ui.state.scroll_consumed {
+            orbit.zoom = (orbit.zoom * (1.0 + ui.input.scroll.1 * 0.004)).clamp(0.3, 8.0);
+            ui.state.scroll_consumed = true;
+        }
         ui.set_cursor(Cursor::Grab);
     }
     if ui.state.active == Some(wid) {
         if ui.input.down {
-            let (dx, dy) = (ui.input.mouse.0 - ui.state.drag_start.0, ui.input.mouse.1 - ui.state.drag_start.1);
+            let (dx, dy) = (ui.input.mouse.0 - cache.last_mouse.0, ui.input.mouse.1 - cache.last_mouse.1);
             orbit.yaw += dx * 0.01;
             orbit.pitch = (orbit.pitch + dy * 0.01).clamp(-1.5, 1.5);
+            cache.last_mouse = ui.input.mouse;
         } else {
             ui.state.active = None;
         }
     }
-    ui.state.drag_start = ui.input.mouse;
     if orbit.auto {
         orbit.yaw += 0.004;
         ui.state.animating = true;
@@ -404,8 +429,13 @@ pub fn cloud3d_cached(ui: &mut Ui, wid: u64, r: Rect, orbit: &mut Orbit, cache: 
             ui.canvas.line(x0, y0, x1, y1, 1.0, t.axis);
             ui.label(Rect::new(x1 + 3.0, y1 - 8.0, 20.0, 16.0), name, 11.0, Font::Regular, t.muted);
         }
-        let mut order: Vec<(usize, (f32, f32, f32))> = points.iter().enumerate().map(|(i, &p)| (i, project(p))).collect();
-        order.sort_by(|a, b| b.1 .2.partial_cmp(&a.1 .2).unwrap_or(std::cmp::Ordering::Equal));
+        let mut order: Vec<(usize, (f32, f32, f32))> = points
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| p[0].is_finite() && p[1].is_finite() && p[2].is_finite())
+            .map(|(i, &p)| (i, project(p)))
+            .collect();
+        order.sort_by(|a, b| b.1 .2.total_cmp(&a.1 .2));
         let radius = if points.len() > 3000 { 1.5 } else if points.len() > 500 { 2.2 } else { 3.2 };
         cache.placed.clear();
         // While it moves, a large cloud is drawn with about 15,000 of its points (the eye cannot

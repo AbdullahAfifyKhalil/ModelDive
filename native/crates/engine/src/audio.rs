@@ -75,10 +75,13 @@ pub fn read_wav(bytes: &[u8]) -> Result<(Vec<f32>, u32)> {
             b"data" => data = Some(body),
             _ => {}
         }
-        pos += 8 + size + (size & 1);
+        pos = pos.saturating_add(8).saturating_add(size).saturating_add(size & 1);
     }
     let (Some((tag, channels, rate, bits)), Some(data)) = (format, data) else { bail!("The WAV file has no format or no sound data") };
-    let channels = channels.max(1) as usize;
+    if channels == 0 || channels > 64 {
+        bail!("The WAV file has an unsupported channel count ({channels})");
+    }
+    let channels = channels as usize;
     let width = (bits as usize).div_ceil(8);
     if width == 0 {
         bail!("The WAV file has 0-bit samples");
@@ -94,8 +97,14 @@ pub fn read_wav(bytes: &[u8]) -> Result<(Vec<f32>, u32)> {
             _ => return None,
         })
     };
-    let frame = width * channels;
-    let mut out = Vec::with_capacity(data.len() / frame.max(1));
+    let Some(frame) = width.checked_mul(channels) else {
+        bail!("The WAV frame size overflows");
+    };
+    const MAX_SAMPLES: usize = 200_000_000;
+    if data.len() / frame > MAX_SAMPLES {
+        bail!("The WAV file exceeds the {MAX_SAMPLES}-sample limit");
+    }
+    let mut out = Vec::with_capacity(data.len() / frame);
     for f in data.chunks_exact(frame) {
         let mut sum = 0.0;
         for c in 0..channels {
@@ -109,7 +118,7 @@ pub fn read_wav(bytes: &[u8]) -> Result<(Vec<f32>, u32)> {
 /// Change the sample rate with a windowed-sinc low-pass interpolator (Hann window, 32 taps each
 /// side), good enough that speech models cannot tell it from a studio resampler.
 pub fn resample(samples: &[f32], from: u32, to: u32) -> Vec<f32> {
-    if from == to || samples.is_empty() || from == 0 {
+    if from == to || samples.is_empty() || from == 0 || to == 0 {
         return samples.to_vec();
     }
     let ratio = to as f64 / from as f64;
@@ -223,14 +232,20 @@ mod mac {
         if ExtAudioFileGetProperty(file, FILE_DATA_FORMAT, &mut size, &mut stored as *mut _ as *mut c_void) != 0 {
             bail!("could not read the sound format");
         }
-        let channels = stored.channels_per_frame.max(1);
+        let channels = stored.channels_per_frame;
+        if !(1..=64).contains(&channels) {
+            bail!("unsupported channel count ({channels})");
+        }
+        let Some(bytes_per_frame) = 4u32.checked_mul(channels) else {
+            bail!("audio frame size overflow");
+        };
         let client = StreamDescription {
             sample_rate: super::SAMPLE_RATE as f64,
             format_id: LINEAR_PCM,
             format_flags: FLOAT_PACKED,
-            bytes_per_packet: 4 * channels,
+            bytes_per_packet: bytes_per_frame,
             frames_per_packet: 1,
-            bytes_per_frame: 4 * channels,
+            bytes_per_frame,
             channels_per_frame: channels,
             bits_per_channel: 32,
             reserved: 0,
@@ -239,12 +254,19 @@ mod mac {
         if status != 0 {
             bail!("could not convert the sound to 16 kHz (error {status})");
         }
+        const MAX_SAMPLES: usize = 200_000_000;
         let chunk = 16_384u32;
-        let mut buffer = vec![0f32; (chunk * channels) as usize];
+        let Some(chunk_samples) = (chunk as usize).checked_mul(channels as usize) else {
+            bail!("audio buffer size overflow");
+        };
+        let Some(chunk_bytes) = chunk.checked_mul(bytes_per_frame) else {
+            bail!("audio buffer byte size overflow");
+        };
+        let mut buffer = vec![0f32; chunk_samples];
         let mut out = Vec::new();
         loop {
             let mut frames = chunk;
-            let mut list = BufferList { count: 1, buffers: [Buffer { channels, bytes: chunk * 4 * channels, data: buffer.as_mut_ptr() as *mut c_void }] };
+            let mut list = BufferList { count: 1, buffers: [Buffer { channels, bytes: chunk_bytes, data: buffer.as_mut_ptr() as *mut c_void }] };
             let status = ExtAudioFileRead(file, &mut frames, &mut list);
             if status != 0 {
                 bail!("decoding failed (error {status})");
@@ -252,7 +274,16 @@ mod mac {
             if frames == 0 {
                 break;
             }
-            for f in buffer[..(frames * channels) as usize].chunks_exact(channels as usize) {
+            if frames > chunk {
+                bail!("audio decoder returned more frames than requested");
+            }
+            let Some(read_samples) = (frames as usize).checked_mul(channels as usize) else {
+                bail!("decoded audio frame count overflow");
+            };
+            if out.len().saturating_add(frames as usize) > MAX_SAMPLES {
+                bail!("sound file exceeds the {MAX_SAMPLES}-sample limit");
+            }
+            for f in buffer[..read_samples].chunks_exact(channels as usize) {
                 out.push(f.iter().sum::<f32>() / channels as f32);
             }
         }

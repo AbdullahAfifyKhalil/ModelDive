@@ -52,6 +52,9 @@ fn f16(v: f32) -> u16 {
 
 /// Write template `id` into `dir` (created) and return the path to open: a file or a folder.
 pub fn write(id: &str, dir: &Path) -> Result<PathBuf> {
+    if !TEMPLATES.iter().any(|(k, _)| *k == id) {
+        bail!("no template named {id}");
+    }
     std::fs::create_dir_all(dir)?;
     let mut rng = Rng(0x6d6f_6465_6c64_6976);
     let path = match id {

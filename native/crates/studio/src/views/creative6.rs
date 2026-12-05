@@ -311,6 +311,17 @@ impl View for Surgery {
     fn busy(&self) -> bool {
         self.job.is_some()
     }
+    fn reset(&mut self) {
+        self.steps.clear();
+        self.base.clear();
+        self.converted.clear();
+        self.before = None;
+        self.after = None;
+        self.parity = None;
+        self.job = None;
+        self.error = None;
+        self.asked = false;
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         self.summary()
     }

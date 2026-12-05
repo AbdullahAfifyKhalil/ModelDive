@@ -70,6 +70,9 @@ pub struct ShortConv {
 impl ShortConv {
     /// The output for `tokens` new tokens; `history` holds every earlier B·x row.
     fn forward(&self, x: &[f32], tokens: usize, width: usize, history: &mut Vec<f32>) -> Vec<f32> {
+        if tokens == 0 || width == 0 || self.kernel == 0 {
+            return vec![0f32; tokens * width];
+        }
         let bcx = self.in_proj.forward(x, tokens);
         let mut gated = vec![0f32; tokens * width];
         let before = history.len() / width;
@@ -126,7 +129,10 @@ impl DeltaNet {
     /// `history` keeps the pre-convolution rows; `state` the per-head matrices (value_heads × key_dim × value_dim).
     fn forward(&self, x: &[f32], tokens: usize, history: &mut Vec<f32>, state: &mut Vec<f32>) -> Vec<f32> {
         let (nk, nv, dk, dv) = (self.key_heads, self.value_heads, self.key_dim, self.value_dim);
-        let ratio = nv / nk.max(1);
+        if tokens == 0 || nk == 0 || nv == 0 || dk == 0 || dv == 0 || self.kernel == 0 || nv < nk || !nv.is_multiple_of(nk) {
+            return vec![0f32; tokens * self.out_proj.rows];
+        }
+        let ratio = nv / nk;
         let (kd, vd) = (nk * dk, nv * dv);
         let conv_dim = 2 * kd + vd;
         // Per token: q, k, v (to be convolved), z, b, a in plain head order.
@@ -251,14 +257,17 @@ pub struct Mamba {
 impl Mamba {
     /// Floats of recurrent state per layer: the convolution window and the SSM state.
     pub fn state_floats(&self) -> usize {
-        (self.kernel - 1) * self.inner + self.inner * self.state
+        self.kernel.saturating_sub(1) * self.inner + self.inner * self.state
     }
 
     fn forward(&self, x: &[f32], tokens: usize, history: &mut Vec<f32>, ssm: &mut Vec<f32>, record: bool) -> (Vec<f32>, Option<crate::recur::Memory>) {
         let (e, n, r) = (self.inner, self.state, self.dt_rank);
+        if tokens == 0 || e == 0 || n == 0 || self.kernel == 0 {
+            return (vec![0f32; tokens * self.out_proj.rows], None);
+        }
         let xz = self.in_proj.forward(x, tokens);
         // The window holds the last kernel − 1 inputs (zeros before the first token).
-        let keep = (self.kernel - 1) * e;
+        let keep = self.kernel.saturating_sub(1) * e;
         if history.len() != keep {
             *history = vec![0f32; keep];
         }
@@ -585,7 +594,7 @@ impl Block {
 }
 
 fn int(c: &Json, keys: &[&str]) -> Option<usize> {
-    keys.iter().find_map(|k| c.get(k).and_then(Json::as_i64)).map(|v| v as usize)
+    keys.iter().find_map(|k| c.get(k).and_then(Json::as_i64).filter(|&v| v >= 0)).map(|v| v as usize)
 }
 
 fn float(c: &Json, keys: &[&str]) -> Option<f64> {
@@ -764,14 +773,24 @@ impl Model {
             }
         }
 
-        let hidden = int(&c, &["hidden_size", "n_embd", "d_model", "dim"]).unwrap_or_else(|| source.info(&embed_name).map(|i| i.shape[1] as usize).unwrap_or(0));
+        let hidden = int(&c, &["hidden_size", "n_embd", "d_model", "dim"])
+            .unwrap_or_else(|| source.info(&embed_name).ok().and_then(|i| i.shape.get(1).copied()).unwrap_or(0) as usize);
         let heads = int(&c, &["num_attention_heads", "n_head", "n_heads", "num_heads"]).or_else(|| c.get("attn_config").and_then(|a| int(a, &["n_heads"]))).unwrap_or(1);
         let kv_heads = if model_type == "falcon" && flag(&c, "new_decoder_architecture") != Some(true) {
             if flag(&c, "multi_query").unwrap_or(true) { 1 } else { heads }
         } else {
             int(&c, &["num_key_value_heads", "num_kv_heads", "n_head_kv", "multi_query_group_num"]).unwrap_or(heads)
         };
-        let head_dim = int(&c, &["head_dim"]).unwrap_or(hidden / heads.max(1));
+        if hidden == 0 {
+            bail!("Model config has hidden_size = 0");
+        }
+        if heads == 0 || kv_heads == 0 || heads < kv_heads || !heads.is_multiple_of(kv_heads) {
+            bail!("Invalid attention head configuration: num_attention_heads={heads}, num_key_value_heads={kv_heads}");
+        }
+        let head_dim = int(&c, &["head_dim"]).unwrap_or(hidden / heads);
+        if head_dim == 0 {
+            bail!("Model config has head_dim = 0 (hidden_size={hidden}, heads={heads})");
+        }
         // A multimodal checkpoint's text_config may leave transformers' defaults out (llava-hf
         // configs saved by transformers 4.4x): these families are RMSNorm with eps 1e-6 by default.
         let rms_default = matches!(model_type.as_str(), "llama" | "mistral" | "mixtral" | "qwen2" | "qwen2_moe" | "qwen3" | "qwen3_moe" | "gemma" | "gemma2" | "gemma3_text");
@@ -842,7 +861,7 @@ impl Model {
             types.iter().map(|t| if t.as_str() == Some("sliding_attention") { window_size } else { None }).collect()
         } else if model_type == "gemma2" {
             (0..count).map(|i| if i % 2 == 0 { window_size } else { None }).collect()
-        } else if let (Some(pattern), true) = (int(&c, &["sliding_window_pattern"]), model_type.starts_with("gemma3")) {
+        } else if let (Some(pattern), true) = (int(&c, &["sliding_window_pattern"]).filter(|&p| p > 0), model_type.starts_with("gemma3")) {
             (0..count).map(|i| if (i + 1) % pattern != 0 { window_size } else { None }).collect()
         } else if flag(&c, "use_sliding_window") == Some(false) || (matches!(model_type.as_str(), "qwen2" | "qwen2_moe" | "qwen3" | "qwen3_moe") && flag(&c, "use_sliding_window") != Some(true)) {
             vec![None; count]
@@ -915,24 +934,41 @@ impl Model {
                 Some(lb) => {
                     let opt = |n: &str| -> Result<Option<Linear>> { if names.has(&format!("{lb}.{n}.weight")) { linear(source, &format!("{lb}.{n}")).map(Some) } else { Ok(None) } };
                     let conv_w = format!("{lb}.conv1d.weight");
+                    let kernel = source.info(&conv_w)?.shape.last().copied().unwrap_or(4) as usize;
+                    let key_heads = int(&c, &["linear_num_key_heads"]).unwrap_or(16);
+                    let value_heads = int(&c, &["linear_num_value_heads"]).unwrap_or(32);
+                    let key_dim = int(&c, &["linear_key_head_dim"]).unwrap_or(128);
+                    let value_dim = int(&c, &["linear_value_head_dim"]).unwrap_or(128);
+                    if kernel == 0 || key_heads == 0 || value_heads == 0 || key_dim == 0 || value_dim == 0 || value_heads < key_heads || !value_heads.is_multiple_of(key_heads) {
+                        bail!("Invalid DeltaNet dimensions in {lb}: kernel={kernel}, key_heads={key_heads}, value_heads={value_heads}, key_dim={key_dim}, value_dim={value_dim}");
+                    }
+                    let qkvz = opt("in_proj_qkvz")?;
+                    let ba = opt("in_proj_ba")?;
+                    let qkv = opt("in_proj_qkv")?;
+                    let z = opt("in_proj_z")?;
+                    let b = opt("in_proj_b")?;
+                    let a = opt("in_proj_a")?;
+                    if !(qkvz.is_some() && ba.is_some()) && !(qkv.is_some() && z.is_some() && b.is_some() && a.is_some()) {
+                        bail!("DeltaNet layer {lb} is missing required projection weights");
+                    }
                     Some(DeltaNet {
-                        qkvz: opt("in_proj_qkvz")?,
-                        ba: opt("in_proj_ba")?,
-                        qkv: opt("in_proj_qkv")?,
-                        z: opt("in_proj_z")?,
-                        b: opt("in_proj_b")?,
-                        a: opt("in_proj_a")?,
-                        kernel: source.info(&conv_w)?.shape.last().copied().unwrap_or(4) as usize,
+                        qkvz,
+                        ba,
+                        qkv,
+                        z,
+                        b,
+                        a,
+                        kernel,
                         conv: vector(source, &conv_w)?,
                         dt_bias: vector(source, &format!("{lb}.dt_bias"))?,
                         a_log: vector(source, &format!("{lb}.A_log"))?,
                         norm: vector(source, &format!("{lb}.norm.weight"))?,
                         eps,
                         out_proj: linear(source, &format!("{lb}.out_proj"))?,
-                        key_heads: int(&c, &["linear_num_key_heads"]).unwrap_or(16),
-                        value_heads: int(&c, &["linear_num_value_heads"]).unwrap_or(32),
-                        key_dim: int(&c, &["linear_key_head_dim"]).unwrap_or(128),
-                        value_dim: int(&c, &["linear_value_head_dim"]).unwrap_or(128),
+                        key_heads,
+                        value_heads,
+                        key_dim,
+                        value_dim,
                     })
                 }
                 None => None,
@@ -948,12 +984,15 @@ impl Model {
             };
             attention.alibi = alibi.clone();
             attention.window = window.get(i).copied().flatten();
-            attention.softcap = float(&c, &["attn_logit_softcapping"]).map(|v| v as f32);
+            attention.softcap = float(&c, &["attn_logit_softcapping"]).map(|v| v as f32).filter(|&v| v.is_finite() && v > 0.0);
             attention.scale = scale;
             attention.clip = clip;
             if model_type.starts_with("gemma4") {
                 // Head size and key/value heads differ between local and global layers: read them off the weights.
                 let hd = attention.q.rows / heads.max(1);
+                if hd == 0 {
+                    bail!("Gemma 4 layer {i} has head_dim = 0 (q rows = {}, heads = {heads})", attention.q.rows);
+                }
                 attention.head_dim = hd;
                 attention.v_dim = hd;
                 attention.scale = 1.0;
@@ -969,8 +1008,11 @@ impl Model {
                     let src = attention.share_from.and_then(|j| blocks.get(j)).map(|b: &Block| b.attention.kv_heads).unwrap_or(1);
                     attention.kv_heads = src;
                 } else {
-                    attention.kv_heads = attention.k.rows / hd.max(1);
+                    attention.kv_heads = (attention.k.rows / hd).max(1);
                     attention.v_is_k = attention.v.rows == 0;
+                }
+                if attention.kv_heads == 0 || attention.heads < attention.kv_heads || !attention.heads.is_multiple_of(attention.kv_heads) {
+                    bail!("Gemma 4 layer {i} has invalid attention heads ({}, kv_heads={})", attention.heads, attention.kv_heads);
                 }
                 let parameters_for = |sliding: bool| if sliding { local_parameters.clone() } else { global_parameters.clone() };
                 let sliding = window.get(i).copied().flatten().is_some();
@@ -1024,7 +1066,7 @@ impl Model {
             };
             let gemma_experts = if names.has(&format!("{base}router.proj.weight")) {
                 let gate_up = format!("{base}experts.gate_up_proj");
-                let count = source.info(&gate_up)?.shape[0] as usize;
+                let count = source.info(&gate_up)?.shape.first().copied().unwrap_or(0) as usize;
                 let mut list = Vec::with_capacity(count);
                 for e in 0..count {
                     let all = Linear::load_part(source, &gate_up, Some(e as u64), false)?;
@@ -1127,7 +1169,7 @@ impl Model {
             activation: s.activation,
             residual_scale: float(&c, &["residual_multiplier"]).unwrap_or(1.0) as f32,
             logit_scale,
-            final_softcap: float(&c, &["final_logit_softcapping"]).map(|v| v as f32),
+            final_softcap: float(&c, &["final_logit_softcapping"]).map(|v| v as f32).filter(|&v| v.is_finite() && v > 0.0),
             max_positions,
             bytes,
             experts: experts.map_or(0, |e| e.0),
@@ -1282,9 +1324,15 @@ fn load_feed_forward(source: &dyn Source, names: &Names, base: &str, s: &Setting
     if names.has(&stacked) {
         let gpt_oss = s.model_type == "gpt_oss";
         let shape = source.info(&stacked)?.shape.clone();
+        if shape.len() < 3 {
+            bail!("{stacked}: expected 3-D stacked experts tensor, got shape {shape:?}");
+        }
         let turned = shape[1] as usize == s.hidden;
         let down_name = format!("{ff}experts.down_proj");
         let down_shape = source.info(&down_name)?.shape.clone();
+        if down_shape.len() < 3 {
+            bail!("{down_name}: expected 3-D stacked experts tensor, got shape {down_shape:?}");
+        }
         let down_turned = down_shape[2] as usize == s.hidden;
         let bias = |name: &str, e: usize, width: usize| -> Result<Option<Vec<f32>>> {
             if names.has(name) {
@@ -1625,9 +1673,11 @@ impl Attention {
     }
 
     #[allow(clippy::too_many_arguments)]
-    #[allow(clippy::too_many_arguments)]
     fn forward(&self, x: &[f32], tokens: usize, start: usize, keys: &mut Vec<f32>, values: &mut Vec<f32>, record: bool, total_hint: usize, mpos: &[[usize; 3]], prefix: usize) -> (Vec<f32>, Vec<f32>) {
         let (nh, nk, hd, vd) = (self.heads, self.kv_heads, self.head_dim, self.v_dim);
+        if tokens == 0 || nh == 0 || nk == 0 || hd == 0 || vd == 0 || nh < nk || !nh.is_multiple_of(nk) {
+            return (vec![0f32; tokens * nh * vd], Vec::new());
+        }
         let (mut q, mut k, mut v) = match &self.latent {
             Some(l) => self.latent_projection(l, x, tokens, start, total_hint),
             None if self.share_from.is_some() => (self.q.forward(x, tokens), Vec::new(), Vec::new()),
@@ -1638,8 +1688,10 @@ impl Attention {
             }
         };
         if let Some(e) = self.v_norm {
-            let plain = Norm { kind: crate::ops::NormKind::Rms, weight: None, bias: None, offset: false, eps: e };
-            plain.apply(&mut v, hd);
+            if !v.is_empty() {
+                let plain = Norm { kind: crate::ops::NormKind::Rms, weight: None, bias: None, offset: false, eps: e };
+                plain.apply(&mut v, vd);
+            }
         }
         if let Some(c) = self.clip {
             for t in [&mut q, &mut k, &mut v] {
@@ -1674,7 +1726,7 @@ impl Attention {
             values.extend_from_slice(&v);
         }
         let total = start + tokens;
-        let group = nh / nk.max(1);
+        let group = nh / nk;
         let mut out = vec![0f32; tokens * nh * vd];
         let mut probs = if record { vec![0f32; nh * tokens * total] } else { Vec::new() };
         let (out_ptr, probs_ptr) = (SharedOut(out.as_mut_ptr()), SharedOut(probs.as_mut_ptr()));
@@ -1692,24 +1744,33 @@ impl Attention {
             for (j, s) in scores.iter_mut().enumerate().skip(first) {
                 let kvec = &keys[(j * nk + kv) * hd..(j * nk + kv + 1) * hd];
                 let mut dot: f32 = qv.iter().zip(kvec).map(|(a, b)| a * b).sum::<f32>() * self.scale;
-                if let Some(cap) = self.softcap {
+                if let Some(cap) = self.softcap.filter(|&c| c.is_finite() && c > 0.0) {
                     dot = (dot / cap).tanh() * cap;
                 }
                 if let Some(slopes) = &self.alibi {
-                    dot += alibi_bias(slopes[head], pos, j);
+                    if let Some(&slope) = slopes.get(head) {
+                        dot += alibi_bias(slope, pos, j);
+                    }
                 }
                 *s = dot;
             }
-            match &self.sinks {
-                Some(sinks) => {
-                    let sink = sinks[head];
-                    let max = scores.iter().copied().fold(sink, f32::max);
-                    let mut sum = (sink - max).exp();
-                    for s in scores.iter_mut() {
-                        *s = (*s - max).exp();
-                        sum += *s;
+            match self.sinks.as_deref().and_then(|s| s.get(head).copied()) {
+                Some(sink) => {
+                    let max = scores.iter().copied().filter(|v| v.is_finite()).fold(if sink.is_finite() { sink } else { f32::NEG_INFINITY }, f32::max);
+                    if max.is_finite() {
+                        let mut sum = if sink.is_finite() { (sink - max).exp() } else { 0.0 };
+                        for s in scores.iter_mut() {
+                            *s = if s.is_finite() { (*s - max).exp() } else { 0.0 };
+                            sum += *s;
+                        }
+                        if sum > 0.0 && sum.is_finite() {
+                            scores.iter_mut().for_each(|s| *s /= sum);
+                        } else {
+                            scores.fill(0.0);
+                        }
+                    } else {
+                        scores.fill(0.0);
                     }
-                    scores.iter_mut().for_each(|s| *s /= sum);
                 }
                 None => softmax(&mut scores),
             }
@@ -1746,9 +1807,16 @@ impl Model {
 
     pub fn forward(&self, ids: &[u32], cache: &mut Cache, controls: &Controls, record: Record, trace: &mut Trace) -> Result<Vec<f32>> {
         let (t, d) = (ids.len(), self.hidden);
+        if t == 0 {
+            return Ok(Vec::new());
+        }
         let clock = std::time::Instant::now();
         trace.times = Times { tokens: t, layers: Vec::with_capacity(self.blocks.len()), ..Default::default() };
         let start = cache.len;
+        let total_hint = start.checked_add(t).ok_or_else(|| Error::new("Sequence length overflow"))?;
+        if self.max_positions > 0 && total_hint > self.max_positions {
+            return Err(Error::new(format!("Sequence length {total_hint} exceeds the model's context window of {}", self.max_positions)));
+        }
         let mut h = vec![0f32; t * d];
         for (i, &id) in ids.iter().enumerate() {
             if id as usize >= self.embed.rows {
@@ -1768,10 +1836,12 @@ impl Model {
             h.iter_mut().for_each(|v| *v *= self.embed_scale);
         }
         if let Some((table, offset)) = &self.positions {
-            let mut row = vec![0f32; d];
-            for i in 0..t {
-                table.row((start + i + offset).min(table.rows - 1), &mut row);
-                add_scaled(&mut h[i * d..(i + 1) * d], &row, 1.0);
+            if table.rows > 0 {
+                let mut row = vec![0f32; d];
+                for i in 0..t {
+                    table.row((start + i + offset).min(table.rows - 1), &mut row);
+                    add_scaled(&mut h[i * d..(i + 1) * d], &row, 1.0);
+                }
             }
         }
         if let Some(n) = &self.embed_norm {
@@ -1787,7 +1857,9 @@ impl Model {
             let mut identity = vec![0f32; layers * w];
             let id_scale = (w as f32).sqrt();
             for (i, &id) in ids.iter().enumerate() {
-                p.embed.row((id as usize).min(p.embed.rows - 1), &mut identity);
+                if p.embed.rows > 0 {
+                    p.embed.row((id as usize).min(p.embed.rows - 1), &mut identity);
+                }
                 for k in 0..layers * w {
                     context[i * layers * w + k] = (context[i * layers * w + k] + identity[k] * id_scale) * std::f32::consts::FRAC_1_SQRT_2;
                 }
@@ -1797,7 +1869,6 @@ impl Model {
         if record.states {
             trace.states.push(h.clone());
         }
-        let total_hint = start + t;
         // M-RoPE positions for this call (empty: the ordinary rotary path).
         let mpos: Vec<[usize; 3]> = if controls.positions_3d.is_empty() && controls.position_shift == 0 {
             Vec::new()
@@ -1815,6 +1886,49 @@ impl Model {
                 v.resize(layers, Vec::new());
             }
         }
+        // Roll back KV-cache / recurrent state on early cancellation (`stop::check()?`), error, or panic.
+        struct CacheGuard<'a> {
+            cache: &'a mut Cache,
+            key_lens: Vec<usize>,
+            val_lens: Vec<usize>,
+            saved_recur: Vec<(usize, Vec<f32>, Vec<f32>, Vec<f32>)>,
+            committed: bool,
+        }
+        impl Drop for CacheGuard<'_> {
+            fn drop(&mut self) {
+                if !self.committed {
+                    for (i, (&kl, &vl)) in self.key_lens.iter().zip(&self.val_lens).enumerate() {
+                        if let Some(k) = self.cache.keys.get_mut(i) {
+                            k.truncate(kl);
+                        }
+                        if let Some(v) = self.cache.values.get_mut(i) {
+                            v.truncate(vl);
+                        }
+                    }
+                    for (i, k, v, e) in self.saved_recur.drain(..) {
+                        if let Some(slot) = self.cache.keys.get_mut(i) {
+                            *slot = k;
+                        }
+                        if let Some(slot) = self.cache.values.get_mut(i) {
+                            *slot = v;
+                        }
+                        if let Some(slot) = self.cache.extra.get_mut(i) {
+                            *slot = e;
+                        }
+                    }
+                }
+            }
+        }
+        let key_lens: Vec<usize> = cache.keys.iter().map(Vec::len).collect();
+        let val_lens: Vec<usize> = cache.values.iter().map(Vec::len).collect();
+        let saved_recur: Vec<(usize, Vec<f32>, Vec<f32>, Vec<f32>)> = self
+            .blocks
+            .iter()
+            .enumerate()
+            .filter(|(_, b)| b.mamba.is_some() || b.recur.is_some() || b.delta.is_some() || matches!(b.feed_forward, FeedForward::ChannelMix(_)))
+            .map(|(i, _)| (i, cache.keys[i].clone(), cache.values[i].clone(), cache.extra[i].clone()))
+            .collect();
+        let mut guard = CacheGuard { cache, key_lens, val_lens, saved_recur, committed: false };
         // RWKV 7: the first layer's values, mixed into every later layer's.
         let mut v_first: Vec<f32> = Vec::new();
         trace.times.embed = clock.elapsed().as_secs_f64();
@@ -1829,7 +1943,7 @@ impl Model {
             let source_layer = a.share_from.unwrap_or(li);
             let (mut mixed, probs) = match (&block.conv, &block.delta) {
                 _ if block.mamba.is_some() || block.recur.is_some() => {
-                    let (keys, values) = (&mut cache.keys[li], &mut cache.values[li]);
+                    let (keys, values) = (&mut guard.cache.keys[li], &mut guard.cache.values[li]);
                     let (out, memory) = match (&block.mamba, &block.recur) {
                         (Some(m), _) => m.forward(&x, t, keys, values, record.memory),
                         (None, Some(r)) => r.forward(&x, t, keys, values, &mut v_first, record.memory),
@@ -1841,18 +1955,14 @@ impl Model {
                     }
                     (out, Vec::new())
                 }
-                (Some(conv), _) => (conv.forward(&x, t, d, &mut cache.keys[li]), Vec::new()),
+                (Some(conv), _) => (conv.forward(&x, t, d, &mut guard.cache.keys[li]), Vec::new()),
                 (None, Some(dn)) => {
-                    let (keys, values) = (&mut cache.keys[li], &mut cache.values[li]);
+                    let (keys, values) = (&mut guard.cache.keys[li], &mut guard.cache.values[li]);
                     (dn.forward(&x, t, keys, values), Vec::new())
                 }
                 (None, None) => {
-                    let mut keys = std::mem::take(&mut cache.keys[source_layer]);
-                    let mut values = std::mem::take(&mut cache.values[source_layer]);
-                    let r = a.forward(&x, t, start, &mut keys, &mut values, record.attention, total_hint, &mpos, controls.bidirectional);
-                    cache.keys[source_layer] = keys;
-                    cache.values[source_layer] = values;
-                    r
+                    let (keys, values) = (&mut guard.cache.keys[source_layer], &mut guard.cache.values[source_layer]);
+                    a.forward(&x, t, start, keys, values, record.attention, total_hint, &mpos, controls.bidirectional)
                 }
             };
             if record.attention {
@@ -1867,8 +1977,8 @@ impl Model {
                 for i in 0..t {
                     let slot = &mut mixed[(i * a.heads + head) * hd..(i * a.heads + head + 1) * hd];
                     match usual {
-                        Some(u) => slot.copy_from_slice(&u[head * hd..(head + 1) * hd]),
-                        None => slot.fill(0.0),
+                        Some(u) if u.len() >= (head + 1) * hd => slot.copy_from_slice(&u[head * hd..(head + 1) * hd]),
+                        _ => slot.fill(0.0),
                     }
                 }
             }
@@ -1955,7 +2065,7 @@ impl Model {
                     if record.routing {
                         trace.routing.push(Vec::new());
                     }
-                    cm.forward(&y, t, &mut cache.extra[li])
+                    cm.forward(&y, t, &mut guard.cache.extra[li])
                 }
                 FeedForward::Nothing => {
                     if record.routing {
@@ -2006,7 +2116,7 @@ impl Model {
                 h.iter_mut().for_each(|v| *v *= block.layer_scalar);
             }
             if let Some((at, direction)) = &controls.steer {
-                if *at == li {
+                if *at == li && direction.len() == d {
                     for row in h.chunks_mut(d) {
                         add_scaled(row, direction, 1.0);
                     }
@@ -2031,8 +2141,11 @@ impl Model {
             let all = layer_start.elapsed().as_secs_f64();
             trace.times.layers.push([mixer_s, ff_s, (all - mixer_s - ff_s).max(0.0)]);
         }
-        cache.len += t;
-        trace.positions = cache.len;
+        guard.cache.len += t;
+        guard.committed = true;
+        let final_len = guard.cache.len;
+        drop(guard);
+        trace.positions = final_len;
         let head_start = std::time::Instant::now();
         let logits = self.logits(&h, t);
         trace.times.head = head_start.elapsed().as_secs_f64();
@@ -2060,7 +2173,7 @@ impl Model {
         if self.logit_scale != 1.0 {
             logits.iter_mut().for_each(|v| *v *= self.logit_scale);
         }
-        if let Some(cap) = self.final_softcap {
+        if let Some(cap) = self.final_softcap.filter(|&c| c.is_finite() && c > 0.0) {
             logits.iter_mut().for_each(|v| *v = (*v / cap).tanh() * cap);
         }
         logits
@@ -2080,12 +2193,12 @@ impl Model {
 
 fn fill_usual(x: &mut [f32], usual: Option<&Vec<f32>>, width: usize) {
     match usual {
-        Some(u) => {
-            for row in x.chunks_mut(width) {
+        Some(u) if width > 0 && u.len() == width => {
+            for row in x.chunks_exact_mut(width) {
                 row.copy_from_slice(u);
             }
         }
-        None => x.fill(0.0),
+        _ => x.fill(0.0),
     }
 }
 

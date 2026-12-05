@@ -9436,3 +9436,15 @@ This view inspects or runs an open model. Open a local model file, browse Huggin
 Views that inspect or run a loaded model — click any to preview and open a model	มุมมองสำหรับตรวจสอบหรือรันโมเดลที่โหลดไว้ — คลิกเพื่อดูตัวอย่างและเปิดโมเดล
 Welcome screen: open a model from disk, Hugging Face or Kaggle	หน้าต้อนรับ: เปิดโมเดลจากดิสก์, Hugging Face หรือ Kaggle
 or drop a model on this window	หรือลากโมเดลมาวางในหน้าต่างนี้
+Could not save custom block: {}	ไม่สามารถบันทึกบล็อกที่กำหนดเองได้: {}
+Could not save {}: {}	ไม่สามารถบันทึก {} ได้: {}
+Could not start a background thread: {}	ไม่สามารถเริ่มเธรดเบื้องหลังได้: {}
+Could not start session thread: {}	ไม่สามารถเริ่มเธรดเซสชันได้: {}
+Could not write {}: {}	ไม่สามารถเขียน {} ได้: {}
+No candidate tokens were produced.	ไม่มีโทเค็นตัวเลือกที่ถูกสร้างขึ้น
+No forecast to export yet.	ยังไม่มีการพยากรณ์ให้ส่งออก
+No recurrent state recorded	ไม่มีการบันทึกสถานะเวียนเกิด
+The background task stopped unexpectedly	งานเบื้องหลังหยุดทำงานโดยไม่คาดคิด
+The probe prompt produced no tokens.	พรอมต์ทดสอบไม่สร้างโทเค็นใดๆ
+The prompt produced no tokens.	พรอมต์ไม่สร้างโทเค็นใดๆ
+This layer reported no channel data.	เลเยอร์นี้ไม่ได้รายงานข้อมูลช่องสัญญาณ

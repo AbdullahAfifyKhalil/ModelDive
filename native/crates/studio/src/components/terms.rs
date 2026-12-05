@@ -18,7 +18,7 @@ type Found = Vec<(Range<usize>, &'static str)>;
 thread_local! {
     static HOVER: Cell<Option<(Rect, &'static str)>> = const { Cell::new(None) };
     static CLICKED: Cell<Option<&'static str>> = const { Cell::new(None) };
-    static FOUND: RefCell<HashMap<String, Found>> = RefCell::new(HashMap::new());
+    static FOUND: RefCell<HashMap<(&'static str, String), Found>> = RefCell::new(HashMap::new());
 }
 
 /// The term hovered this frame (and where), taken by the shell to draw its card.
@@ -37,12 +37,13 @@ fn forced() -> Option<String> {
 }
 
 fn terms_in(line: &str) -> Found {
+    let lang = crate::lang::code();
     FOUND.with(|f| {
         let mut f = f.borrow_mut();
         if f.len() > 4000 {
             f.clear();
         }
-        f.entry(line.to_string()).or_insert_with(|| glossary::find_terms(line)).clone()
+        f.entry((lang, line.to_string())).or_insert_with(|| glossary::find_terms(line)).clone()
     })
 }
 

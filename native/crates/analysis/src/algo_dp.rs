@@ -492,7 +492,7 @@ fn ivl_frame(iv: &[(f64, f64, f64)], chosen: &[usize]) -> Frame {
 
 fn weighted_intervals(i: &Input, t: &mut Tracer) -> Res {
     let mut iv = intervals(i);
-    iv.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap());
+    iv.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
     let n = iv.len();
     let mut d = vec![0.0; n + 1];
     for k in 1..=n {
@@ -657,7 +657,7 @@ fn tree_mis(i: &Input, t: &mut Tracer) -> Res {
 
 fn activity(i: &Input, t: &mut Tracer) -> Res {
     let mut iv = intervals(i);
-    iv.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap());
+    iv.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
     let mut chosen = Vec::new();
     let mut end = f64::NEG_INFINITY;
     for (k, &(s, e, _)) in iv.iter().enumerate() {
@@ -674,7 +674,7 @@ fn activity(i: &Input, t: &mut Tracer) -> Res {
 fn interval_partition(i: &Input, t: &mut Tracer) -> Res {
     let iv = intervals(i);
     let mut ev: Vec<(f64, i32)> = iv.iter().flat_map(|&(s, e, _)| [(s, 1), (e, -1)]).collect();
-    ev.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    ev.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     let (mut cur, mut best) = (0, 0);
     for (x, d) in ev {
         cur += d;
@@ -688,7 +688,7 @@ fn interval_partition(i: &Input, t: &mut Tracer) -> Res {
 fn fractional_knapsack(i: &Input, t: &mut Tracer) -> Res {
     let mut it = items(i);
     let mut cap = i.p("capacity", 50.0);
-    it.sort_by(|a, b| (b.1 / b.0 as f64).partial_cmp(&(a.1 / a.0 as f64)).unwrap());
+    it.sort_by(|a, b| (b.1 / b.0 as f64).partial_cmp(&(a.1 / a.0 as f64)).unwrap_or(std::cmp::Ordering::Equal));
     let mut val = 0.0;
     let mut took = Vec::new();
     for &(w, v) in &it {
@@ -708,7 +708,7 @@ fn fractional_knapsack(i: &Input, t: &mut Tracer) -> Res {
 fn job_sequencing(i: &Input, t: &mut Tracer) -> Res {
     // Jobs: profit = x, deadline = x mod 5 + 1; unit time each.
     let mut jobs: Vec<(f64, usize)> = i.nums.iter().map(|&x| (x.abs(), (x.abs() as usize) % 5 + 1)).collect();
-    jobs.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+    jobs.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
     let maxd = jobs.iter().map(|j| j.1).max().unwrap_or(0);
     let mut slot: Vec<Option<f64>> = vec![None; maxd + 1];
     for &(p, d) in &jobs {

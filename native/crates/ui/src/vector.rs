@@ -51,10 +51,13 @@ impl Shape {
 
     /// Fill the shape into a w×h pixel mask, the viewBox stretched to fit.
     pub fn mask(&self, w: usize, h: usize) -> Mask {
-        if w == 0 || h == 0 || self.view.2 <= 0.0 || self.view.3 <= 0.0 {
+        let Some(pixels) = w.checked_mul(h) else {
+            return Mask { w: 0, h: 0, data: Vec::new() };
+        };
+        if w == 0 || h == 0 || !(self.view.2.is_finite() && self.view.3.is_finite()) || self.view.2 <= 0.0 || self.view.3 <= 0.0 {
             return Mask { w: 0, h: 0, data: Vec::new() };
         }
-        let mut cover = vec![0f32; w * h];
+        let mut cover = vec![0f32; pixels];
         let (sx, sy) = (w as f32 / self.view.2, h as f32 / self.view.3);
         const SUB: usize = 5;
         for path in &self.paths {
@@ -154,37 +157,117 @@ fn span(row: &mut [f32], x0: f32, x1: f32, k: f32) {
 }
 
 fn attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
-    let key = format!(" {name}=");
-    let i = tag.find(&key)? + key.len();
-    let quote = tag[i..].chars().next()?;
-    let rest = &tag[i + 1..];
-    let end = rest.find(quote)?;
-    Some(&rest[..end])
+    let bytes = tag.as_bytes();
+    let nb = name.as_bytes();
+    let mut pos = 0;
+    while pos + nb.len() < bytes.len() {
+        let ws = bytes[pos].is_ascii_whitespace();
+        pos += 1;
+        if !ws {
+            continue;
+        }
+        if bytes.get(pos..pos + nb.len()) != Some(nb) {
+            continue;
+        }
+        let mut j = pos + nb.len();
+        while j < bytes.len() && bytes[j].is_ascii_whitespace() {
+            j += 1;
+        }
+        if bytes.get(j) != Some(&b'=') {
+            continue;
+        }
+        j += 1;
+        while j < bytes.len() && bytes[j].is_ascii_whitespace() {
+            j += 1;
+        }
+        let quote = tag.get(j..)?.chars().next()?;
+        if quote != '"' && quote != '\'' {
+            continue;
+        }
+        let rest = tag.get(j + quote.len_utf8()..)?;
+        let end = rest.find(quote)?;
+        return Some(&rest[..end]);
+    }
+    None
+}
+
+struct PathParser<'a> {
+    s: &'a str,
+    b: &'a [u8],
+    i: usize,
+}
+
+impl<'a> PathParser<'a> {
+    fn new(s: &'a str) -> Self {
+        Self { s, b: s.as_bytes(), i: 0 }
+    }
+    fn skip_sep(&mut self) {
+        while self.i < self.b.len() && (self.b[self.i].is_ascii_whitespace() || self.b[self.i] == b',') {
+            self.i += 1;
+        }
+    }
+    fn peek_cmd(&mut self) -> Option<char> {
+        self.skip_sep();
+        let c = *self.b.get(self.i)? as char;
+        (c.is_ascii_alphabetic() && c != 'e' && c != 'E').then_some(c)
+    }
+    fn next_num(&mut self) -> Option<f32> {
+        self.skip_sep();
+        let start = self.i;
+        let c = *self.b.get(self.i)? as char;
+        if !(c.is_ascii_digit() || c == '-' || c == '+' || c == '.') {
+            return None;
+        }
+        let mut seen_dot = c == '.';
+        let mut seen_e = false;
+        self.i += 1;
+        while self.i < self.b.len() {
+            let ch = self.b[self.i] as char;
+            if ch.is_ascii_digit() {
+                self.i += 1;
+            } else if ch == '.' && !seen_dot && !seen_e {
+                seen_dot = true;
+                self.i += 1;
+            } else if (ch == 'e' || ch == 'E') && !seen_e {
+                seen_e = true;
+                self.i += 1;
+                if self.i < self.b.len() && (self.b[self.i] == b'-' || self.b[self.i] == b'+') {
+                    self.i += 1;
+                }
+            } else {
+                break;
+            }
+        }
+        self.s[start..self.i].parse::<f32>().ok().filter(|v| v.is_finite())
+    }
+    /// SVG elliptical arc flag: a single `'0'` or `'1'` digit, which may be immediately followed
+    /// by the next flag or coordinate without whitespace (e.g. `A5 5 0 0110 10`).
+    fn next_flag(&mut self) -> Option<bool> {
+        self.skip_sep();
+        match self.b.get(self.i) {
+            Some(&b'0') => {
+                self.i += 1;
+                Some(false)
+            }
+            Some(&b'1') => {
+                self.i += 1;
+                Some(true)
+            }
+            _ => None,
+        }
+    }
 }
 
 /// Turn path data into closed polygons.
 fn flatten(d: &str) -> Vec<Vec<(f32, f32)>> {
-    let tokens = tokenize(d);
+    let mut p = PathParser::new(d);
     let mut rings: Vec<Vec<(f32, f32)>> = Vec::new();
     let mut ring: Vec<(f32, f32)> = Vec::new();
     let (mut cx, mut cy) = (0f32, 0f32);
     let (mut sx, mut sy) = (0f32, 0f32);
     let mut last_ctrl: Option<(f32, f32)> = None;
     let mut last_cmd = ' ';
-    let mut i = 0;
     let mut cmd = ' ';
-    let num = |i: &mut usize| -> f32 {
-        match tokens.get(*i) {
-            Some(Tok::Num(v)) => {
-                *i += 1;
-                *v
-            }
-            _ => {
-                *i += 1;
-                0.0
-            }
-        }
-    };
     let close = |ring: &mut Vec<(f32, f32)>, rings: &mut Vec<Vec<(f32, f32)>>| {
         if ring.len() > 2 {
             rings.push(std::mem::take(ring));
@@ -192,10 +275,13 @@ fn flatten(d: &str) -> Vec<Vec<(f32, f32)>> {
             ring.clear();
         }
     };
-    while i < tokens.len() {
-        if let Tok::Cmd(c) = tokens[i] {
+    while {
+        p.skip_sep();
+        p.i < p.b.len()
+    } {
+        if let Some(c) = p.peek_cmd() {
             cmd = c;
-            i += 1;
+            p.i += 1;
             if c == 'Z' || c == 'z' {
                 close(&mut ring, &mut rings);
                 cx = sx;
@@ -204,13 +290,15 @@ fn flatten(d: &str) -> Vec<Vec<(f32, f32)>> {
                 continue;
             }
         }
+        let before = p.i;
         let rel = cmd.is_ascii_lowercase();
         let (ox, oy) = if rel { (cx, cy) } else { (0.0, 0.0) };
         match cmd.to_ascii_uppercase() {
             'M' => {
+                let (Some(nx), Some(ny)) = (p.next_num(), p.next_num()) else { break };
                 close(&mut ring, &mut rings);
-                cx = ox + num(&mut i);
-                cy = oy + num(&mut i);
+                cx = ox + nx;
+                cy = oy + ny;
                 sx = cx;
                 sy = cy;
                 ring.push((cx, cy));
@@ -219,32 +307,37 @@ fn flatten(d: &str) -> Vec<Vec<(f32, f32)>> {
                 last_ctrl = None;
             }
             'L' => {
-                cx = ox + num(&mut i);
-                cy = oy + num(&mut i);
+                let (Some(nx), Some(ny)) = (p.next_num(), p.next_num()) else { break };
+                cx = ox + nx;
+                cy = oy + ny;
                 ring.push((cx, cy));
                 last_ctrl = None;
             }
             'H' => {
-                cx = ox + num(&mut i);
+                let Some(nx) = p.next_num() else { break };
+                cx = ox + nx;
                 ring.push((cx, cy));
                 last_ctrl = None;
             }
             'V' => {
-                cy = oy + num(&mut i);
+                let Some(ny) = p.next_num() else { break };
+                cy = oy + ny;
                 ring.push((cx, cy));
                 last_ctrl = None;
             }
             'C' | 'S' => {
                 let (x1, y1) = if cmd.eq_ignore_ascii_case(&'C') {
-                    (ox + num(&mut i), oy + num(&mut i))
+                    let (Some(a), Some(b)) = (p.next_num(), p.next_num()) else { break };
+                    (ox + a, oy + b)
                 } else {
                     match (last_ctrl, last_cmd.to_ascii_uppercase()) {
                         (Some((lx, ly)), 'C' | 'S') => (2.0 * cx - lx, 2.0 * cy - ly),
                         _ => (cx, cy),
                     }
                 };
-                let (x2, y2) = (ox + num(&mut i), oy + num(&mut i));
-                let (x, y) = (ox + num(&mut i), oy + num(&mut i));
+                let (Some(a2), Some(b2), Some(ax), Some(ay)) = (p.next_num(), p.next_num(), p.next_num(), p.next_num()) else { break };
+                let (x2, y2) = (ox + a2, oy + b2);
+                let (x, y) = (ox + ax, oy + ay);
                 cubic(&mut ring, (cx, cy), (x1, y1), (x2, y2), (x, y));
                 last_ctrl = Some((x2, y2));
                 cx = x;
@@ -252,14 +345,16 @@ fn flatten(d: &str) -> Vec<Vec<(f32, f32)>> {
             }
             'Q' | 'T' => {
                 let (x1, y1) = if cmd.eq_ignore_ascii_case(&'Q') {
-                    (ox + num(&mut i), oy + num(&mut i))
+                    let (Some(a), Some(b)) = (p.next_num(), p.next_num()) else { break };
+                    (ox + a, oy + b)
                 } else {
                     match (last_ctrl, last_cmd.to_ascii_uppercase()) {
                         (Some((lx, ly)), 'Q' | 'T') => (2.0 * cx - lx, 2.0 * cy - ly),
                         _ => (cx, cy),
                     }
                 };
-                let (x, y) = (ox + num(&mut i), oy + num(&mut i));
+                let (Some(ax), Some(ay)) = (p.next_num(), p.next_num()) else { break };
+                let (x, y) = (ox + ax, oy + ay);
                 // A quadratic is a cubic with its control points two thirds of the way along.
                 let c1 = (cx + 2.0 / 3.0 * (x1 - cx), cy + 2.0 / 3.0 * (y1 - cy));
                 let c2 = (x + 2.0 / 3.0 * (x1 - x), y + 2.0 / 3.0 * (y1 - y));
@@ -269,17 +364,21 @@ fn flatten(d: &str) -> Vec<Vec<(f32, f32)>> {
                 cy = y;
             }
             'A' => {
-                let (rx, ry, rot) = (num(&mut i), num(&mut i), num(&mut i));
-                let (large, sweep) = (num(&mut i) != 0.0, num(&mut i) != 0.0);
-                let (x, y) = (ox + num(&mut i), oy + num(&mut i));
+                let (Some(rx), Some(ry), Some(rot)) = (p.next_num(), p.next_num(), p.next_num()) else { break };
+                let (Some(large), Some(sweep)) = (p.next_flag(), p.next_flag()) else { break };
+                let (Some(ax), Some(ay)) = (p.next_num(), p.next_num()) else { break };
+                let (x, y) = (ox + ax, oy + ay);
                 arc(&mut ring, (cx, cy), rx, ry, rot, large, sweep, (x, y));
                 cx = x;
                 cy = y;
                 last_ctrl = None;
             }
             _ => {
-                i += 1;
+                p.i += 1;
             }
+        }
+        if p.i == before {
+            p.i += 1;
         }
         last_cmd = cmd;
     }
@@ -339,12 +438,14 @@ fn arc(ring: &mut Vec<(f32, f32)>, p0: (f32, f32), rx: f32, ry: f32, rot: f32, l
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[cfg(test)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 enum Tok {
     Cmd(char),
     Num(f32),
 }
 
+#[cfg(test)]
 fn tokenize(d: &str) -> Vec<Tok> {
     let mut out = Vec::new();
     let b = d.as_bytes();
@@ -405,6 +506,15 @@ mod tests {
     #[test]
     fn numbers_run_together() {
         let t = tokenize("M1.5.5-3e1L2,3");
-        assert_eq!(t.len(), 7);
+        assert_eq!(t, vec![Tok::Cmd('M'), Tok::Num(1.5), Tok::Num(0.5), Tok::Num(-30.0), Tok::Cmd('L'), Tok::Num(2.0), Tok::Num(3.0)]);
+    }
+
+    #[test]
+    fn packed_arc_flags_and_attr_boundaries() {
+        // SVG allows arc flags `01` / `10` without separating whitespace before the next coordinate.
+        let svg = r#"<svg data-viewBox="9 9 9 9" viewBox="0 0 20 20"><path d="M2 10A8 8 0 0118 10A8 8 0 012 10Z"/></svg>"#;
+        let m = Shape::from_svg(svg).mask(20, 20);
+        assert_eq!(m.data[10 * 20 + 10], 255, "packed arc circle center must be filled");
+        assert_eq!(m.data[0], 0, "corner outside circle must be empty");
     }
 }

@@ -590,6 +590,10 @@ impl View for CostMeter {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn reset(&mut self) {
+        self.runs.clear();
+        self.loaded_at = -10.0;
+    }
     fn context(&self, ctx: &Ctx) -> String {
         let i = self.inputs(ctx);
         let e = cost::estimate(&i);

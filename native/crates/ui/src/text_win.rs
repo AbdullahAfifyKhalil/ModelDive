@@ -139,22 +139,36 @@ fn wide(s: &str) -> Vec<u16> {
 
 /// The GDI font for a style at a pixel size (negative height = em size in pixels).
 fn font_for(font: Font, px: f32) -> HFONT {
-    let key = (font, (px * 4.0).round() as u32);
+    let key = (font, (px * 4.0).round().max(1.0) as u32);
     FONTS.with(|fonts| {
-        *fonts.borrow_mut().entry(key).or_insert_with(|| {
-            let (face, weight, size) = match font {
-                Font::Regular => ("Segoe UI", FW_NORMAL, px),
-                Font::Medium => ("Segoe UI Semibold", FW_SEMIBOLD, px),
-                Font::Bold => ("Segoe UI", FW_BOLD, px),
-                Font::Mono => ("Consolas", FW_NORMAL, px * 0.95),
-            };
-            unsafe { CreateFontW(-(size.round() as i32).max(1), 0, 0, 0, weight, 0, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, wide(face).as_ptr()) }
-        })
+        let mut map = fonts.borrow_mut();
+        if let Some(&h) = map.get(&key) {
+            return h;
+        }
+        if map.len() >= 256 {
+            for (_, h) in map.drain() {
+                if !h.is_null() {
+                    unsafe { DeleteObject(h) };
+                }
+            }
+        }
+        let (face, weight, size) = match font {
+            Font::Regular => ("Segoe UI", FW_NORMAL, px),
+            Font::Medium => ("Segoe UI Semibold", FW_SEMIBOLD, px),
+            Font::Bold => ("Segoe UI", FW_BOLD, px),
+            Font::Mono => ("Consolas", FW_NORMAL, px * 0.95),
+        };
+        let h = unsafe { CreateFontW(-(size.round() as i32).max(1), 0, 0, 0, weight, 0, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, wide(face).as_ptr()) };
+        if !h.is_null() {
+            map.insert(key, h);
+        }
+        h
     })
 }
 
 /// Render one line into an alpha mask with the same geometry as the CoreText path.
 pub fn render(s: &str, size: f32, font: Font, scale: f32) -> Line {
+    let scale = if scale.is_finite() && scale > 0.0 { scale.max(0.25) } else { 1.0 };
     let px = size * scale;
     // Drawn in visual order (Arabic in its contextual forms), each UTF-16 unit tagged with the
     // byte index of the character it came from.
@@ -170,6 +184,9 @@ pub fn render(s: &str, size: f32, font: Font, scale: f32) -> Line {
     }
     unsafe {
         let hdc = CreateCompatibleDC(std::ptr::null_mut());
+        if hdc.is_null() {
+            return Line { mask: Mask { w: 1, h: 1, data: vec![0] }, width: 0.0, ascent: size * 0.9, descent: size * 0.3, pad: 0, glyphs: Vec::new() };
+        }
         let hfont = font_for(font, px);
         let old_font = SelectObject(hdc, hfont);
         let mut tm = TEXTMETRICW::default();
@@ -179,17 +196,18 @@ pub fn render(s: &str, size: f32, font: Font, scale: f32) -> Line {
         let width = extent.cx.max(0) as f32;
         let (ascent, descent) = (tm.tmAscent.max(1), tm.tmDescent.max(0));
         let pad = 2i64;
-        let w = (width.ceil() as i64 + pad * 2).max(1) as usize;
-        let h = ((ascent + descent) as i64 + 2).max(1) as usize;
+        let w = (width.ceil() as i64 + pad * 2).clamp(1, 16384) as usize;
+        let h = ((ascent + descent) as i64 + 2).clamp(1, 4096) as usize;
 
         // A top-down 32-bit DIB to draw into; GDI needs a real surface for anti-aliasing.
         let info = BITMAPINFO { biSize: 40, biWidth: w as LONG, biHeight: -(h as LONG), biPlanes: 1, biBitCount: 32, biCompression: 0, biSizeImage: 0, biXPelsPerMeter: 0, biYPelsPerMeter: 0, biClrUsed: 0, biClrImportant: 0, bmiColors: [0] };
         let mut bits: *mut c_void = std::ptr::null_mut();
         let dib = CreateDIBSection(hdc, &info, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
-        let mut data = vec![0u8; w * h];
+        let pixels_len = w.saturating_mul(h);
+        let mut data = vec![0u8; pixels_len];
         if !dib.is_null() && !bits.is_null() {
             let old_bitmap = SelectObject(hdc, dib);
-            let pixels = std::slice::from_raw_parts_mut(bits as *mut u32, w * h);
+            let pixels = std::slice::from_raw_parts_mut(bits as *mut u32, pixels_len);
             pixels.fill(0);
             SetBkMode(hdc, TRANSPARENT);
             SetTextColor(hdc, 0x00FF_FFFF);
@@ -211,14 +229,21 @@ pub fn render(s: &str, size: f32, font: Font, scale: f32) -> Line {
         let mut glyphs = Vec::new();
         if measured {
             let mut left = 0i32;
-            for (k, &end) in ends.iter().enumerate() {
-                // A surrogate pair's second unit belongs to the glyph already placed.
-                if k > 0 && unit_byte[k] == unit_byte[k - 1] && (0xDC00..=0xDFFF).contains(&text[k]) {
-                    left = end;
-                    continue;
-                }
-                glyphs.push((unit_byte[k], left as f32 / scale, end as f32 / scale));
-                left = end;
+            let mut k = 0usize;
+            while k < ends.len() {
+                // For a UTF-16 surrogate pair, GDI reports the full pair's advance on the low surrogate (`ends[k + 1]`).
+                let (right, step) = if k + 1 < ends.len()
+                    && unit_byte[k + 1] == unit_byte[k]
+                    && (0xD800..=0xDBFF).contains(&text[k])
+                    && (0xDC00..=0xDFFF).contains(&text[k + 1])
+                {
+                    (ends[k + 1], 2)
+                } else {
+                    (ends[k], 1)
+                };
+                glyphs.push((unit_byte[k], left as f32 / scale, right as f32 / scale));
+                left = right;
+                k += step;
             }
         }
         SelectObject(hdc, old_font);

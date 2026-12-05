@@ -35,25 +35,52 @@ fn directions(chars: &[char], base: bool) -> Vec<bool> {
 /// The x of every caret position 0..=n (n = characters of `s`), measured from where the text
 /// starts drawing, as `s` is drawn (`s` is exactly the drawn string).
 pub fn caret_xs(text: &mut Text, s: &str, size: f32, font: Font, scale: f32, base: bool) -> Vec<f32> {
-    let chars: Vec<char> = s.chars().collect();
+    let char_starts: Vec<(usize, char)> = s.char_indices().collect();
+    let n = char_starts.len();
+    if n == 0 {
+        return vec![0.0];
+    }
+    let chars: Vec<char> = char_starts.iter().map(|&(_, c)| c).collect();
     let dirs = directions(&chars, base);
-    let mut boxes = Vec::with_capacity(chars.len());
-    let mut at = 0usize;
+    let mut resolved: Vec<Option<(f32, f32)>> = vec![None; n];
+    {
+        let glyphs = text.line_glyphs(s, size, font, scale);
+        if !glyphs.is_empty() {
+            let mut sorted: Vec<(usize, f32, f32)> = glyphs.to_vec();
+            sorted.sort_by(|a, b| a.1.total_cmp(&b.1));
+            let mut closed = vec![false; n];
+            let mut open_ci: Option<usize> = None;
+            for (b, l, r) in sorted {
+                let ci = char_starts.partition_point(|&(start, _)| start <= b).saturating_sub(1).min(n - 1);
+                if open_ci != Some(ci) && r > l {
+                    if let Some(prev) = open_ci {
+                        closed[prev] = true;
+                    }
+                    open_ci = Some(ci);
+                }
+                if !closed[ci] {
+                    resolved[ci] = Some(match resolved[ci] {
+                        Some((a, b2)) => (a, b2.max(r)),
+                        None => (l, r),
+                    });
+                }
+            }
+        }
+    }
+    let mut boxes = Vec::with_capacity(n);
     let mut run = 0.0f32;
-    for c in &chars {
+    for (i, &(at, c)) in char_starts.iter().enumerate() {
         let end = at + c.len_utf8();
-        let piece = text.span(s, at..end, size, font, scale).and_then(|p| p.first().copied());
-        let b = piece.unwrap_or_else(|| {
+        let b = resolved[i].unwrap_or_else(|| {
             let w = text.width(&s[at..end], size, font, scale);
             (run, run + w)
         });
         run = run.max(b.1);
         boxes.push(b);
-        at = end;
     }
-    let mut out = Vec::with_capacity(chars.len() + 1);
-    for i in 0..=chars.len() {
-        out.push(if i < chars.len() {
+    let mut out = Vec::with_capacity(n + 1);
+    for i in 0..=n {
+        out.push(if i < n {
             if dirs[i] { boxes[i].1 } else { boxes[i].0 }
         } else if let Some(&(a, b)) = boxes.last() {
             if dirs[i - 1] { a } else { b }
@@ -62,6 +89,48 @@ pub fn caret_xs(text: &mut Text, s: &str, size: f32, font: Font, scale: f32, bas
         });
     }
     out
+}
+
+/// Which wrapped visual line contains `caret`, placing soft-wrap boundary positions at the
+/// beginning of the following visual line.
+pub fn visual_line_of(lines: &[(String, usize, usize)], caret: usize) -> usize {
+    if lines.is_empty() {
+        return 0;
+    }
+    let mut found = lines.len() - 1;
+    for (idx, (_, start, end)) in lines.iter().enumerate() {
+        if caret >= *start && caret <= *end {
+            found = idx;
+            if caret < *end || idx + 1 >= lines.len() || lines[idx + 1].1 != caret {
+                break;
+            }
+        }
+    }
+    found
+}
+
+/// Move `caret` up or down one wrapped visual line while preserving column offset.
+pub fn move_visual_line(lines: &[(String, usize, usize)], caret: usize, up: bool) -> usize {
+    if lines.is_empty() {
+        return caret;
+    }
+    let li = visual_line_of(lines, caret);
+    let col = caret.saturating_sub(lines[li].1);
+    if up {
+        if li == 0 {
+            return 0;
+        }
+        let (_, ps, pe) = lines[li - 1];
+        let max_pos = if lines[li].1 == pe && pe > ps { pe - 1 } else { pe };
+        (ps + col).min(max_pos)
+    } else {
+        if li + 1 >= lines.len() {
+            return lines[li].2;
+        }
+        let (_, ns, ne) = lines[li + 1];
+        let max_pos = if li + 2 < lines.len() && lines[li + 2].1 == ne && ne > ns { ne - 1 } else { ne };
+        (ns + col).min(max_pos)
+    }
 }
 
 /// The caret position nearest to `x` (same origin as `caret_xs`).
@@ -207,12 +276,38 @@ pub fn edit_mode(
     }
     if let Some(p) = &input.paste {
         delete_selection(&mut chars, caret, anchor);
-        for c in p.chars().filter(|&c| c != '\r' && (multiline && c == '\n' || !c.is_control())) {
-            chars.insert(*caret, c);
-            *caret += 1;
+        let mut prev_cr = false;
+        for c in p.chars() {
+            if c == '\r' {
+                if !multiline {
+                    chars.insert(*caret, ' ');
+                    *caret += 1;
+                }
+                prev_cr = true;
+                continue;
+            }
+            if c == '\n' {
+                if multiline {
+                    chars.insert(*caret, '\n');
+                    *caret += 1;
+                } else if !prev_cr {
+                    chars.insert(*caret, ' ');
+                    *caret += 1;
+                }
+                prev_cr = false;
+                continue;
+            }
+            prev_cr = false;
+            if !c.is_control() {
+                chars.insert(*caret, c);
+                *caret += 1;
+            }
         }
     }
-    if !input.command {
+    if input.command_key('a') {
+        *anchor = Some(0);
+        *caret = chars.len();
+    } else if !input.command {
         let typed: Vec<char> = input
             .text
             .chars()
@@ -225,10 +320,11 @@ pub fn edit_mode(
                 *caret += 1;
             }
         }
-    } else if input.command_key('a') {
-        *anchor = Some(0);
-        *caret = chars.len();
     }
+    // Platform-native shortcuts: on macOS, Command jumps/deletes by line and Option by word;
+    // on Windows and Linux, Ctrl (`input.command`) jumps/deletes by word.
+    let word_mod = if cfg!(target_os = "macos") { input.option } else { input.command || input.option };
+    let line_mod = cfg!(target_os = "macos") && input.command;
     for k in &input.keys {
         let (back, forward) = if rtl { (Key::Right, Key::Left) } else { (Key::Left, Key::Right) };
         let moving = matches!(k, Key::Left | Key::Right | Key::Home | Key::End) || (multiline && matches!(k, Key::Up | Key::Down));
@@ -252,12 +348,12 @@ pub fn edit_mode(
                 if delete_selection(&mut chars, caret, anchor) || *caret == 0 {
                     continue;
                 }
-                if input.command {
+                if line_mod {
                     let ls = line_start(&chars, *caret);
                     let to = if ls < *caret { ls } else { *caret - 1 };
                     chars.drain(to..*caret);
                     *caret = to;
-                } else if input.option {
+                } else if word_mod {
                     let i = word_prev(&chars, *caret);
                     chars.drain(i..*caret);
                     *caret = i;
@@ -270,7 +366,7 @@ pub fn edit_mode(
                 if delete_selection(&mut chars, caret, anchor) || *caret >= chars.len() {
                     continue;
                 }
-                if input.option {
+                if word_mod {
                     let j = word_next(&chars, *caret);
                     chars.drain(*caret..j);
                 } else {
@@ -278,18 +374,18 @@ pub fn edit_mode(
                 }
             }
             k if *k == back => {
-                *caret = if input.command {
+                *caret = if line_mod {
                     line_start(&chars, *caret)
-                } else if input.option {
+                } else if word_mod {
                     word_prev(&chars, *caret)
                 } else {
                     caret.saturating_sub(1)
                 };
             }
             k if *k == forward => {
-                *caret = if input.command {
+                *caret = if line_mod {
                     line_end(&chars, *caret)
-                } else if input.option {
+                } else if word_mod {
                     word_next(&chars, *caret)
                 } else {
                     (*caret + 1).min(chars.len())
@@ -374,5 +470,21 @@ mod tests {
     fn carets_sit_on_the_correct_side_of_mixed_text() {
         let dirs = directions(&"ab مر".chars().collect::<Vec<_>>(), false);
         assert_eq!(dirs, vec![false, false, false, true, true]);
+    }
+
+    #[test]
+    fn shortcuts_fast_release_and_single_line_paste_sanitization() {
+        // Cmd/Ctrl released before paint: shortcut arrives via `shortcuts` with `command == false`,
+        // must select all without inserting 'a' into text.
+        let (mut v, mut caret, mut anchor) = ("hello".to_string(), 2, None);
+        let fast_cmd_a = Input { command: false, shortcuts: vec![('a', false)], ..Default::default() };
+        edit(&mut v, &mut caret, &mut anchor, &fast_cmd_a, false, false);
+        assert_eq!(v, "hello");
+        assert_eq!(selection(caret, anchor), Some((0, 5)));
+
+        // Single-line paste flattens embedded CR/LF into spaces.
+        let paste_in = Input { paste: Some("one\r\ntwo\nthree".into()), ..Default::default() };
+        edit(&mut v, &mut caret, &mut anchor, &paste_in, false, false);
+        assert_eq!(v, "one two three");
     }
 }

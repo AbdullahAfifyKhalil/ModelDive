@@ -419,13 +419,16 @@ impl View for Speak {
         let (align_r, bottom) = rest.pad(0.0, 6.0, 0.0, 0.0).take_top(54.0);
         // Waveform.
         let a = panel(ui, wave_r, &tr("WAVEFORM · what the decoder wrote"));
-        let n = sp.waveform.len().max(1);
-        let cols = (a.w as usize).max(1);
-        let mid = a.y + a.h / 2.0;
-        for x in 0..cols {
-            let (s0, s1) = (x * n / cols, ((x + 1) * n / cols).clamp(x * n / cols + 1, n));
-            let (lo, hi) = sp.waveform[s0..s1].iter().fold((0f32, 0f32), |(l, h), &v| (l.min(v), h.max(v)));
-            ui.canvas.fill_rect(Rect::new(a.x + x as f32, mid - hi * a.h / 2.0, 1.0, ((hi - lo) * a.h / 2.0).max(1.0)), c(BLUE).with_alpha(0.75));
+        if !sp.waveform.is_empty() {
+            let n = sp.waveform.len();
+            let cols = (a.w as usize).max(1);
+            let mid = a.y + a.h / 2.0;
+            for x in 0..cols {
+                let s0 = (x * n / cols).min(n - 1);
+                let s1 = ((x + 1) * n / cols).clamp(s0 + 1, n);
+                let (lo, hi) = sp.waveform[s0..s1].iter().fold((0f32, 0f32), |(l, h), &v| (l.min(v), h.max(v)));
+                ui.canvas.fill_rect(Rect::new(a.x + x as f32, mid - hi * a.h / 2.0, 1.0, ((hi - lo) * a.h / 2.0).max(1.0)), c(BLUE).with_alpha(0.75));
+            }
         }
         // Spectrogram.
         let a = panel(ui, spec_r, &tr("SPECTROGRAM · 128 bands, 10 ms frames"));

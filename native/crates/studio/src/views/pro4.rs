@@ -338,19 +338,29 @@ impl View for TrainingRuns {
         let (bar, plot) = panel.take_top(34.0);
         let opts: Vec<String> = tags.clone();
         let chosen = opts.iter().position(|x| *x == self.tag).unwrap_or(0);
+        let dd_w = 240.0f32.min(bar.w * 0.34);
         if !opts.is_empty() {
-            if let Some(k) = ui.dropdown(id("runs-tag"), ui.at(bar, 0.0, 240.0f32.min(bar.w * 0.4), bar.y, 28.0), &opts, chosen) {
+            if let Some(k) = ui.dropdown(id("runs-tag"), ui.at(bar, 0.0, dd_w, bar.y, 28.0), &opts, chosen) {
                 self.tag = opts[k].clone();
             }
         }
-        ui.label(ui.at(bar, 252.0, 80.0, bar.y + 5.0, 18.0), &tr("Smoothing"), 11.5, Font::Regular, th.muted);
+        let sm_lbl = tr("Smoothing");
+        let sm_lw = (ui.text_width(&sm_lbl, 11.5, Font::Regular) + 8.0).min(80.0);
+        let log_lbl = tr("Log scale");
+        let log_w = (ui.text_width(&log_lbl, 12.0, Font::Regular) + 28.0).min(120.0);
+        let x0 = dd_w + 10.0;
+        let val_w = 36.0;
+        let slider_w = (bar.w - x0 - sm_lw - val_w - log_w - 22.0).clamp(40.0, 140.0);
+        ui.label(ui.at(bar, x0, sm_lw, bar.y + 5.0, 18.0), &sm_lbl, 11.5, Font::Regular, th.muted);
         let mut sm = self.smoothing;
-        if ui.slider(id("runs-smooth"), ui.at(bar, 336.0, 140.0, bar.y + 1.0, 26.0), &mut sm, 0.0, 0.99) {
+        if ui.slider(id("runs-smooth"), ui.at(bar, x0 + sm_lw + 4.0, slider_w, bar.y + 1.0, 26.0), &mut sm, 0.0, 0.99) {
             self.smoothing = sm;
         }
-        ui.label(ui.at(bar, 480.0, 40.0, bar.y + 5.0, 18.0), &format!("{:.2}", self.smoothing), 11.5, Font::Mono, th.ink2);
+        let vx = x0 + sm_lw + 4.0 + slider_w + 4.0;
+        ui.label(ui.at(bar, vx, val_w, bar.y + 5.0, 18.0), &format!("{:.2}", self.smoothing), 11.5, Font::Mono, th.ink2);
+        let lx = (bar.w - log_w).max(vx + val_w + 4.0);
         let mut lg = self.log_y;
-        if ui.checkbox(ui.at(bar, 530.0, 120.0, bar.y + 4.0, 20.0), &tr("Log scale"), &mut lg) {
+        if ui.checkbox(ui.at(bar, lx, (bar.w - lx).max(0.0), bar.y + 4.0, 20.0), &log_lbl, &mut lg) {
             self.log_y = lg;
         }
         let series: Vec<(Vec<(f64, f64)>, Color, Option<Vec<(f64, f64)>>)> = self
@@ -588,6 +598,15 @@ impl View for DataLink {
     }
     fn busy(&self) -> bool {
         self.stream.is_some()
+    }
+    fn reset(&mut self) {
+        self.stream = None;
+        self.loss.clear();
+        self.cont.clear();
+        self.note.clear();
+        self.error = None;
+        self.started = false;
+        self.table = Default::default();
     }
     fn context(&self, ctx: &Ctx) -> String {
         let tr_on: Vec<String> = self.trained(ctx).into_iter().map(|(d, f)| format!("{d} ({f})")).collect();

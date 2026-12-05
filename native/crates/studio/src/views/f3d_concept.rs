@@ -392,6 +392,21 @@ impl View for Concept {
     fn busy(&self) -> bool {
         self.search.is_some() || self.writer.is_some()
     }
+    fn reset(&mut self) {
+        self.layer = None;
+        self.floors.clear();
+        self.words_up.clear();
+        self.words_down.clear();
+        self.texts_done = 0;
+        self.written.clear();
+        self.search = None;
+        self.writer = None;
+        self.error = None;
+        self.start_next = false;
+        self.write_next = false;
+        self.applied = f32::NAN;
+        self.stage = Stage::default();
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         self.summary() + &self.stage.stats()
     }

@@ -111,9 +111,13 @@ pub struct Geo {
 impl Geo {
     #[allow(clippy::too_many_arguments)]
     pub fn new(n: usize, c: usize, h: usize, w: usize, o: usize, k: (usize, usize), stride: (usize, usize), pad: (usize, usize), dil: (usize, usize), groups: usize) -> Geo {
-        let oh = (h + 2 * pad.0).saturating_sub(dil.0 * (k.0 - 1) + 1) / stride.0 + 1;
-        let ow = (w + 2 * pad.1).saturating_sub(dil.1 * (k.1 - 1) + 1) / stride.1 + 1;
-        Geo { n, c, h, w, o, kh: k.0, kw: k.1, sh: stride.0, sw: stride.1, ph: pad.0, pw: pad.1, dh: dil.0, dw: dil.1, groups, oh, ow }
+        let (kh, kw) = (k.0.max(1), k.1.max(1));
+        let (sh, sw) = (stride.0.max(1), stride.1.max(1));
+        let (dh, dw) = (dil.0.max(1), dil.1.max(1));
+        let groups = groups.max(1);
+        let oh = (h + 2 * pad.0).saturating_sub(dh * (kh - 1) + 1) / sh + 1;
+        let ow = (w + 2 * pad.1).saturating_sub(dw * (kw - 1) + 1) / sw + 1;
+        Geo { n, c, h, w, o, kh, kw, sh, sw, ph: pad.0, pw: pad.1, dh, dw, groups, oh, ow }
     }
 }
 
@@ -271,7 +275,7 @@ impl<'a> Tape<'a> {
     }
     pub fn sub(&mut self, a: Id, b: Id) -> Id {
         let (va, vb) = (self.vals[a].clone(), self.vals[b].clone());
-        assert!(va.len() % vb.len() == 0);
+        assert!(!vb.is_empty() && va.len().is_multiple_of(vb.len()));
         let n = vb.len();
         let out: Vec<f32> = va.iter().enumerate().map(|(i, x)| x - vb[i % n]).collect();
         let need = self.need2(a, b);
@@ -280,7 +284,7 @@ impl<'a> Tape<'a> {
     /// `a * b` elementwise, `b` broadcast as in `add`.
     pub fn mul(&mut self, a: Id, b: Id) -> Id {
         let (va, vb) = (self.vals[a].clone(), self.vals[b].clone());
-        assert!(va.len() % vb.len() == 0, "mul: shapes {:?} and {:?} do not broadcast", self.shapes[a], self.shapes[b]);
+        assert!(!vb.is_empty() && va.len().is_multiple_of(vb.len()), "mul: shapes {:?} and {:?} do not broadcast", self.shapes[a], self.shapes[b]);
         let n = vb.len();
         let out: Vec<f32> = va.iter().enumerate().map(|(i, x)| x * vb[i % n]).collect();
         let need = self.need2(a, b);
@@ -365,34 +369,49 @@ impl<'a> Tape<'a> {
     // Normalisation, softmax, losses
 
     pub fn softmax(&mut self, x: Id) -> Id {
-        let w = *self.shapes[x].last().unwrap();
+        let w = self.shapes[x].last().copied().unwrap_or(0);
         let mut y = self.vals[x].to_vec();
-        y.chunks_mut(w).for_each(softmax_row);
+        if w > 0 {
+            y.chunks_mut(w).for_each(softmax_row);
+        }
         self.push(y, self.shapes[x].clone(), Op::Softmax(x), self.need[x])
     }
     pub fn log_softmax(&mut self, x: Id) -> Id {
-        let w = *self.shapes[x].last().unwrap();
+        let w = self.shapes[x].last().copied().unwrap_or(0);
         let mut y = self.vals[x].to_vec();
-        for r in y.chunks_mut(w) {
-            let m = r.iter().fold(f32::NEG_INFINITY, |a, &b| a.max(b));
-            let lse = m + r.iter().map(|v| (v - m).exp()).sum::<f32>().ln();
-            r.iter_mut().for_each(|v| *v -= lse);
+        if w > 0 {
+            for r in y.chunks_mut(w) {
+                let m = r.iter().copied().filter(|v| v.is_finite()).fold(f32::NEG_INFINITY, f32::max);
+                if !m.is_finite() {
+                    r.fill(-(w as f32).ln());
+                    continue;
+                }
+                let s: f32 = r.iter().map(|v| (v - m).exp()).sum();
+                let lse = if s > 0.0 && s.is_finite() { m + s.ln() } else { m };
+                r.iter_mut().for_each(|v| *v -= lse);
+            }
         }
         self.push(y, self.shapes[x].clone(), Op::LogSoftmax(x), self.need[x])
     }
     /// Mean cross-entropy of logits `[.., C]` against class indices; targets < 0 are ignored.
     pub fn cross_entropy(&mut self, x: Id, targets: &[i64]) -> Id {
-        let c = *self.shapes[x].last().unwrap();
+        let c = self.shapes[x].last().copied().unwrap_or(0);
         let v = &self.vals[x];
+        if c == 0 {
+            return self.push(vec![0.0], vec![], Op::CrossEntropy { x, targets: targets.to_vec(), count: 0 }, self.need[x]);
+        }
         assert_eq!(v.len() / c, targets.len(), "cross entropy: {} rows, {} targets", v.len() / c, targets.len());
         let mut total = 0f64;
         let mut count = 0;
         for (r, &t) in v.chunks(c).zip(targets) {
-            if t < 0 {
+            if t < 0 || (t as usize) >= c {
                 continue;
             }
-            let m = r.iter().fold(f32::NEG_INFINITY, |a, &b| a.max(b));
-            let lse = m as f64 + r.iter().map(|x| ((x - m) as f64).exp()).sum::<f64>().ln();
+            let m = r.iter().copied().filter(|v| v.is_finite()).fold(f32::NEG_INFINITY, f32::max);
+            if !m.is_finite() {
+                continue;
+            }
+            let lse = m as f64 + r.iter().map(|x| ((x - m) as f64).exp()).sum::<f64>().max(1e-300).ln();
             total += lse - r[t as usize] as f64;
             count += 1;
         }
@@ -576,6 +595,10 @@ impl<'a> Tape<'a> {
         if !self.training || p <= 0.0 {
             return x;
         }
+        if p >= 1.0 {
+            let n = self.vals[x].len();
+            return self.push(vec![0.0; n], self.shapes[x].clone(), Op::Dropout { x, mask: vec![0.0; n] }, self.need[x]);
+        }
         let keep = 1.0 / (1.0 - p);
         let mut mask = Vec::with_capacity(self.vals[x].len());
         for _ in 0..self.vals[x].len() {
@@ -610,7 +633,7 @@ impl<'a> Tape<'a> {
                 }
             }
         }
-        y.iter_mut().for_each(|a| *a /= len as f32);
+        y.iter_mut().for_each(|a| *a /= len.max(1) as f32);
         let mut shape = s;
         shape.remove(axis);
         self.push(y, shape, Op::MeanAxis { x, outer, len, inner }, self.need[x])
@@ -888,11 +911,17 @@ impl<'a> Tape<'a> {
                     }
                     let k = gy[0] / *count as f32;
                     for ((gr, r), &t) in gx.chunks_mut(c).zip(xv.chunks(c)).zip(targets) {
-                        if t < 0 {
+                        if t < 0 || (t as usize) >= c {
                             continue;
                         }
-                        let m = r.iter().fold(f32::NEG_INFINITY, |a, &b| a.max(b));
+                        let m = r.iter().copied().filter(|v| v.is_finite()).fold(f32::NEG_INFINITY, f32::max);
+                        if !m.is_finite() {
+                            continue;
+                        }
                         let z: f32 = r.iter().map(|v| (v - m).exp()).sum();
+                        if z <= 0.0 || !z.is_finite() {
+                            continue;
+                        }
                         for i in 0..c {
                             gr[i] += k * ((r[i] - m).exp() / z - if i == t as usize { 1.0 } else { 0.0 });
                         }
@@ -1129,7 +1158,7 @@ impl<'a> Tape<'a> {
             }
             Op::MeanAxis { x, outer, len, inner } => {
                 if let Some(gx) = self.acc(g, *x) {
-                    let k = 1.0 / *len as f32;
+                    let k = 1.0 / (*len).max(1) as f32;
                     for o in 0..*outer {
                         for l in 0..*len {
                             for i in 0..*inner {
@@ -1144,13 +1173,24 @@ impl<'a> Tape<'a> {
 }
 
 fn softmax_row(r: &mut [f32]) {
-    let m = r.iter().fold(f32::NEG_INFINITY, |a, &b| a.max(b));
+    if r.is_empty() {
+        return;
+    }
+    let m = r.iter().copied().filter(|v| v.is_finite()).fold(f32::NEG_INFINITY, f32::max);
+    if !m.is_finite() {
+        r.fill(0.0);
+        return;
+    }
     let mut s = 0.0;
     for v in r.iter_mut() {
-        *v = (*v - m).exp();
+        *v = if v.is_finite() { (*v - m).exp() } else { 0.0 };
         s += *v;
     }
-    r.iter_mut().for_each(|v| *v /= s);
+    if s > 0.0 && s.is_finite() {
+        r.iter_mut().for_each(|v| *v /= s);
+    } else {
+        r.fill(0.0);
+    }
 }
 
 /// Permute the axes of a row-major tensor.
@@ -1269,6 +1309,9 @@ fn conv_forward(x: &[f32], w: &[f32], b: Option<&[f32]>, g: &Geo) -> Vec<f32> {
 
 /// Runs `f(sample, out_chunk)` over samples on a few threads.
 fn par_samples(y: &mut [f32], n: usize, each: usize, f: impl Fn(usize, &mut [f32]) + Sync) {
+    if n == 0 || each == 0 {
+        return;
+    }
     let workers = crate::linear::threads().clamp(1, 8).min(n.max(1));
     if workers <= 1 || n < 2 {
         for (i, c) in y.chunks_mut(each).enumerate() {
@@ -1372,7 +1415,7 @@ fn attn_forward(q: &[f32], k: &[f32], v: &[f32], g: &AttnGeo) -> (Vec<f32>, Vec<
             for i in 0..t {
                 let row = &mut p[i * s..(i + 1) * s];
                 if g.causal {
-                    let last = i + s - t;
+                    let last = (i + s).saturating_sub(t);
                     row.iter_mut().skip(last + 1).for_each(|x| *x = f32::NEG_INFINITY);
                 }
                 softmax_row(row);

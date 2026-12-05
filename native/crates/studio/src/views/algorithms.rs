@@ -204,9 +204,16 @@ impl Algorithms {
     /// when the measurement arrives.
     fn ensure_scaling(&mut self, x: &Entry) {
         if let Some((id, rx)) = &self.scaling_job {
-            if let Ok(pts) = rx.try_recv() {
-                self.scaling = Some((id.clone(), pts));
-                self.scaling_job = None;
+            match rx.try_recv() {
+                Ok(pts) => {
+                    self.scaling = Some((id.clone(), pts));
+                    self.scaling_job = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.scaling = Some((id.clone(), Vec::new()));
+                    self.scaling_job = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }
         }
         let have = self.scaling.as_ref().is_some_and(|s| s.0 == x.id);
@@ -214,10 +221,18 @@ impl Algorithms {
         if x.implemented() && !have && !pending {
             let (tx, rx) = std::sync::mpsc::channel();
             let (e, g) = (x.clone(), GENS[self.gen.min(GENS.len() - 1)]);
-            std::thread::spawn(move || {
-                let _ = tx.send(algo::scaling(&e, g, &crate::algos::sizes(&e)));
-            });
-            self.scaling_job = Some((x.id.clone(), rx));
+            if std::thread::Builder::new()
+                .spawn(move || {
+                    if let Ok(pts) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| algo::scaling(&e, g, &crate::algos::sizes(&e)))) {
+                        let _ = tx.send(pts);
+                    }
+                })
+                .is_ok()
+            {
+                self.scaling_job = Some((x.id.clone(), rx));
+            } else {
+                self.scaling = Some((x.id.clone(), Vec::new()));
+            }
         }
     }
 

@@ -194,7 +194,7 @@ impl SeeClip {
                     Ok(_) => {}
                     Err(e) => ctx.notice = Some((e.clone(), 0.0)),
                 }
-                if let Some(Ok(a)) = self.job.take().and_then(|j| j.result) {
+                if let Some(Ok(a)) = self.job.take().and_then(|mut j| j.result.take()) {
                     self.answer = Some(a);
                     self.scaled = None;
                 }

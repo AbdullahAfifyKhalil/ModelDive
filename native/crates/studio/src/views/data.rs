@@ -466,8 +466,8 @@ impl Datasets {
         }
         if let Some(job) = &mut self.load {
             if !job.running() {
-                let job = self.load.take().unwrap();
-                match job.result {
+                let mut job = self.load.take().unwrap();
+                match job.result.take() {
                     Some(Ok(l)) => {
                         let rows = Arc::new(l);
                         self.data = Some(rows.clone());
@@ -947,14 +947,16 @@ impl Datasets {
                         hists.push((label, h));
                     }
                 }
-                let gap = 16.0;
-                let hw = (w - gap * (hists.len() - 1) as f32) / hists.len() as f32;
-                for (k, (label, n)) in hists.iter().enumerate() {
-                    let x = k as f32 * (hw + gap);
-                    ui.label(ui.at(a, x, hw, y, 16.0), label, 10.0, Font::Bold, t.muted);
-                    draw_hist(ui, ui.at(a, x, hw, y + 20.0, 150.0), n, t.palette[k % 8]);
+                if !hists.is_empty() {
+                    let gap = 16.0;
+                    let hw = (w - gap * (hists.len() - 1) as f32) / hists.len() as f32;
+                    for (k, (label, n)) in hists.iter().enumerate() {
+                        let x = k as f32 * (hw + gap);
+                        ui.label(ui.at(a, x, hw, y, 16.0), label, 10.0, Font::Bold, t.muted);
+                        draw_hist(ui, ui.at(a, x, hw, y + 20.0, 150.0), n, t.palette[k % 8]);
+                    }
+                    y += 194.0;
                 }
-                y += 194.0;
                 let half = (w - 20.0) / 2.0;
                 ui.label(ui.at(a, 0.0, half, y, 16.0), &tr("TOP WORDS"), 10.0, Font::Bold, t.muted);
                 ui.label(ui.at(a, half + 20.0, half, y, 16.0), &tr("SCRIPT OR LANGUAGE"), 10.0, Font::Bold, t.muted);

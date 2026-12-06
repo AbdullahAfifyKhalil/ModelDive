@@ -1,0 +1,9 @@
+{
+ "expect": "rl-policy",
+ "config": {
+  "architectures": [
+   "DecisionTransformerModel"
+  ],
+  "model_type": "decision_transformer"
+ }
+}

@@ -1,0 +1,2099 @@
+//! Datasets: open a data file, a folder or a Hugging Face dataset and look at what is in it —
+//! its columns, its rows, statistics per column, and a few checks before training on it.
+
+use crate::lang::{mark, tr, tr_dyn, tr_s, trf};
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use modeldive_core::datasets::stats::{self, ChatShape, ColumnInfo, ColumnType, NumericStats, TextStats};
+use modeldive_core::datasets::{self, catalog, minhash, Dataset, Split};
+use modeldive_core::remote::kaggle::{self, DatasetHit};
+use modeldive_core::Json;
+use modeldive_ui::canvas::{Color, Rect};
+use modeldive_ui::charts;
+use modeldive_ui::{id, id2, ButtonKind, Font, Ui};
+
+use super::View;
+use crate::jobs::{Job, Progress};
+use crate::{util, Ctx, Engine, ModelKind};
+
+/// Ready Hugging Face datasets shown in the 1-click starter strip.
+const READY_HF_DATASETS: [(&str, &str); 5] = [
+    ("stanfordnlp/imdb", "https://huggingface.co/datasets/stanfordnlp/imdb"),
+    ("openai/gsm8k", "https://huggingface.co/datasets/openai/gsm8k"),
+    ("rajpurkar/squad", "https://huggingface.co/datasets/rajpurkar/squad"),
+    ("yahma/alpaca-cleaned", "https://huggingface.co/datasets/yahma/alpaca-cleaned"),
+    ("scikit-learn/iris", "https://huggingface.co/datasets/scikit-learn/iris"),
+];
+
+/// Quick Kaggle database searches shown when browsing Kaggle databases inline.
+const READY_KAGGLE_QUERIES: [(&str, &str, &str); 6] = [
+    (mark("Iris · UCI"), "iris", "https://www.kaggle.com/datasets/uciml/iris"),
+    (mark("Titanic"), "titanic", "https://www.kaggle.com/datasets?search=titanic"),
+    (mark("MNIST"), "mnist", "https://www.kaggle.com/datasets?search=mnist"),
+    (mark("IMDB Reviews"), "imdb", "https://www.kaggle.com/datasets?search=imdb"),
+    (mark("House Prices"), "house prices", "https://www.kaggle.com/datasets?search=house+prices"),
+    (mark("Credit Card Fraud"), "credit card fraud", "https://www.kaggle.com/datasets?search=credit+card+fraud"),
+];
+
+/// 40-row rich offline AI models & prompts CSV written on demand to `<settings>/demo_models_dataset.csv`.
+const DEMO_DATASET_CSV: &str = "\
+model,family,params_m,context_k,mmlu,tok_per_sec,license,prompt
+google/gemma-3-1b-it,Gemma,1000,32,48.6,184.2,Gemma,\"Explain why rotary positional embeddings extrapolate cleanly to longer context windows.\"
+google/gemma-3-4b-it,Gemma,4000,128,63.4,112.5,Gemma,\"Compare grouped-query attention with standard multi-head attention in terms of KV cache bytes.\"
+google/gemma-3-12b-it,Gemma,12000,128,74.8,58.1,Gemma,\"Write a concise Rust function that computes softmax with max-subtraction numerical stability.\"
+google/gemma-3-27b-it,Gemma,27000,128,79.2,29.4,Gemma,\"Design an ablation study to isolate which attention heads drive factual recall in transformers.\"
+google/gemma-2-2b-it,Gemma,2600,8,56.1,134.8,Gemma,\"Summarise the difference between sliding-window local attention and global attention layers.\"
+google/gemma-2-9b-it,Gemma,9200,8,71.3,68.7,Gemma,\"Walk through how logit soft-capping prevents attention score overflow during pretraining.\"
+google/paligemma2-3b-pt-224,PaliGemma,3000,8,58.4,96.0,Gemma,\"Describe the key structural regions visible in this protein contact map and highlight domains.\"
+google/siglip-base-patch16-224,SigLIP,203,1,42.0,420.5,Apache-2.0,\"Explain why pairwise sigmoid contrastive loss scales better than softmax CLIP at smaller batch sizes.\"
+google/flan-t5-small,T5,80,1,36.8,310.4,Apache-2.0,\"Translate the following machine learning abstract from English into crisp technical French.\"
+google/flan-t5-base,T5,250,1,44.2,215.0,Apache-2.0,\"Classify whether the customer review expresses positive, neutral, or negative product sentiment.\"
+Qwen/Qwen2.5-0.5B-Instruct,Qwen,494,32,47.5,245.6,Apache-2.0,\"List three practical checks to verify a fine-tuning dataset before starting a LoRA run.\"
+Qwen/Qwen2.5-1.5B-Instruct,Qwen,1540,32,60.9,164.3,Apache-2.0,\"Show how to estimate FP16 and Q4_K_M memory footprints for a 7B transformer with 8k context.\"
+Qwen/Qwen2.5-3B-Instruct,Qwen,3090,32,66.7,118.9,Apache-2.0,\"Explain activation patching and how causal mediation identifies critical MLP layers.\"
+Qwen/Qwen2.5-7B-Instruct,Qwen,7610,128,74.2,74.5,Apache-2.0,\"Draft a unit test that checks byte-level BPE round-trip encoding across Arabic and Japanese text.\"
+Qwen/Qwen2.5-14B-Instruct,Qwen,14700,128,79.7,44.2,Apache-2.0,\"Derive the exact rank-r LoRA parameter count for Q and V projections across 32 transformer layers.\"
+Qwen/Qwen2.5-Coder-7B-Instruct,Qwen,7610,128,72.8,76.1,Apache-2.0,\"Refactor a blocking file reader into a streaming memory-mapped parser with zero extra copies.\"
+Qwen/Qwen2-VL-2B-Instruct,Qwen,2200,32,57.3,128.4,Apache-2.0,\"Extract the axis labels and peak values from a spectrogram showing formant transitions.\"
+HuggingFaceTB/SmolLM2-135M-Instruct,SmolLM,135,8,31.4,485.0,Apache-2.0,\"Write a two-sentence plain-English explanation of cosine similarity between two weight vectors.\"
+HuggingFaceTB/SmolLM2-360M-Instruct,SmolLM,362,8,41.2,326.8,Apache-2.0,\"Explain why near-duplicate rows in a pretraining corpus distort validation perplexity.\"
+HuggingFaceTB/SmolLM2-1.7B-Instruct,SmolLM,1710,8,54.9,158.0,Apache-2.0,\"Create a five-item evaluation rubric for testing instruction following on edge devices.\"
+meta-llama/Llama-3.2-1B-Instruct,Llama,1240,128,49.3,192.4,Llama-3.2,\"Explain how RMSNorm differs from LayerNorm and why it reduces memory bandwidth pressure.\"
+meta-llama/Llama-3.2-3B-Instruct,Llama,3210,128,63.4,119.2,Llama-3.2,\"Outline how speculative decoding pairs a small draft model with a larger verifier without loss.\"
+meta-llama/Llama-3.1-8B-Instruct,Llama,8030,128,73.0,71.8,Llama-3.1,\"Diagnose why a quantised checkpoint exhibits perplexity spikes on rare numerical tokens.\"
+mistralai/Mistral-7B-Instruct-v0.3,Mistral,7250,32,64.8,78.4,Apache-2.0,\"Compare SwiGLU feed-forward blocks against classic GELU MLPs in modern decoder transformers.\"
+mistralai/Ministral-8B-Instruct,Mistral,8020,128,69.5,73.1,MRL,\"Explain how KV cache quantisation to INT8 impacts long-context needle-in-a-haystack recall.\"
+microsoft/Phi-3.5-mini-instruct,Phi,3820,128,69.0,104.6,MIT,\"Prove why low-rank matrix updates commute differently when merged into quantised weights.\"
+microsoft/Phi-4-mini-instruct,Phi,3840,128,71.8,101.2,MIT,\"Generate five synthetic math word problems graded from elementary arithmetic to linear algebra.\"
+deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B,DeepSeek,1540,128,59.4,162.0,MIT,\"Trace a step-by-step chain of thought for checking whether a directed graph contains a cycle.\"
+deepseek-ai/DeepSeek-R1-Distill-Qwen-7B,DeepSeek,7610,128,73.6,73.8,MIT,\"Explain how multi-head latent attention compresses KV states into a shared low-rank vector.\"
+allenai/OLMo-2-7B-Instruct,OLMo,7300,4,66.2,76.5,Apache-2.0,\"List the open training stages from web crawl filtering through mid-training and preference tuning.\"
+openai/whisper-tiny,Whisper,39,1,38.0,540.0,MIT,\"Transcribe noisy 16 kHz speech into timestamped segments and inspect encoder cross-attention.\"
+openai/whisper-base,Whisper,74,1,43.5,390.0,MIT,\"Measure word error rate differences across clean studio speech and reverberant room audio.\"
+openai/whisper-small,Whisper,244,1,51.2,210.5,MIT,\"Inspect log-Mel filterbank activations to see how Whisper separates voiced vowels from fricatives.\"
+sentence-transformers/all-MiniLM-L6-v2,Encoder,22,1,45.1,890.0,Apache-2.0,\"Embed product support tickets into 384-dimensional unit vectors for semantic deduplication.\"
+BAAI/bge-small-en-v1.5,Encoder,33,1,49.8,760.0,MIT,\"Cluster retrieval queries and compute silhouette scores across candidate UMAP projections.\"
+answerdotai/ModernBERT-base,Encoder,149,8,55.6,340.2,Apache-2.0,\"Compare bidirectional masked language modelling representations with causal decoder hidden states.\"
+nomic-ai/nomic-embed-text-v1.5,Encoder,137,8,53.9,365.4,Apache-2.0,\"Evaluate Matryoshka embedding truncation from 768 down to 128 dimensions on retrieval recall.\"
+facebook/esm2_t6_8M_UR50D,Protein,8,1,41.0,620.0,MIT,\"Predict residue-residue contacts from attention heads on a 76-residue ubiquitin sequence.\"
+EleutherAI/pythia-410m,Pythia,405,2,34.7,295.0,Apache-2.0,\"Compare checkpoint weights across training steps to measure induction-head formation.\"
+TinyLlama/TinyLlama-1.1B-Chat-v1.0,Llama,1100,2,42.3,205.8,Apache-2.0,\"Benchmark token generation latency with 4-bit versus 8-bit weight quantisation on laptop CPU.\"
+";
+
+/// Ensure the 40-row offline sample dataset exists at `<settings>/demo_models_dataset.csv`.
+fn ensure_demo_dataset() -> Result<PathBuf, String> {
+    let dir = crate::settings::dir();
+    let path = dir.join("demo_models_dataset.csv");
+    if std::fs::metadata(&path).is_ok_and(|m| m.is_file() && m.len() >= DEMO_DATASET_CSV.len() as u64) {
+        return Ok(path);
+    }
+    std::fs::create_dir_all(&dir).map_err(|e| format!("could not create settings folder: {e}"))?;
+    std::fs::write(&path, DEMO_DATASET_CSV).map_err(|e| format!("could not write sample dataset: {e}"))?;
+    Ok(path)
+}
+
+/// Rows shown on one page of the row browser.
+const PAGE: usize = 50;
+/// Rows fetched from the Hugging Face datasets-server per request (its maximum).
+const HUB_ROWS: usize = 100;
+
+/// Where the rows came from on the Hub, so other splits and searches can be fetched.
+#[derive(Clone)]
+struct Hub {
+    id: String,
+    config: String,
+    split: String,
+    /// Every (config, split) pair the dataset has.
+    pairs: Vec<(String, String)>,
+    query: String,
+}
+
+/// A dataset with everything that is cheap to know about it worked out once.
+struct Loaded {
+    ds: Dataset,
+    schema: Vec<ColumnInfo>,
+    chat: ChatShape,
+    labels: Vec<String>,
+    /// Every row's text, lower-cased, for the filter box.
+    texts: Vec<String>,
+    hub: Option<Hub>,
+}
+
+/// Statistics for one column (or for the conversations, when `column` is empty).
+#[derive(Default)]
+struct ColStats {
+    numeric: Option<NumericStats>,
+    text: Option<TextStats>,
+    longest: String,
+    shortest: String,
+    balance: Vec<(String, usize)>,
+    values: usize,
+    /// Histograms with whole-number bins when the values are small whole numbers:
+    /// numbers (or list lengths), characters, words, tokens.
+    hist: [Option<Hist>; 4],
+    /// Conversations by number of turns.
+    turns: Vec<(String, usize)>,
+}
+
+/// Bin counts over [lo, hi].
+#[derive(Clone)]
+struct Hist {
+    lo: f32,
+    hi: f32,
+    counts: Vec<f32>,
+    /// One bin per whole number, starting at `lo + 0.5`.
+    whole: bool,
+}
+
+/// A histogram; whole-number bins are labelled with their numbers.
+fn draw_hist(ui: &mut Ui, r: Rect, h: &Hist, color: Color) {
+    if !h.whole {
+        charts::histogram(ui, r, &h.counts, h.lo, h.hi, color);
+        return;
+    }
+    let first = (h.lo + 0.5) as i64;
+    let n = h.counts.len();
+    let label = |i: usize| (first + i as i64).to_string();
+    charts::bar_chart(ui, r, &h.counts, &label, &|_| color);
+    // The chart names every bar only when there is room; otherwise name the ends.
+    let p = r.pad(46.0, 8.0, 10.0, 24.0);
+    if p.w / n.max(1) as f32 >= 28.0 {
+        return;
+    }
+    let t = ui.theme.clone();
+    ui.label(Rect::new(p.x, p.bottom() + 4.0, 60.0, 16.0), &label(0), 11.0, Font::Regular, t.muted);
+    ui.label_right(Rect::new(p.right() - 60.0, p.bottom() + 4.0, 60.0, 16.0), &label(n - 1), 11.0, Font::Regular, t.muted);
+}
+
+/// One bin per value for small whole numbers, else the 24 bins of the summary.
+fn hist(values: &[f64], n: &NumericStats) -> Hist {
+    let whole = values.iter().all(|v| v.fract() == 0.0);
+    if whole && !values.is_empty() && n.max - n.min <= 30.0 {
+        let lo = n.min as i64;
+        let mut counts = vec![0f32; (n.max as i64 - lo + 1) as usize];
+        for v in values {
+            counts[(*v as i64 - lo) as usize] += 1.0;
+        }
+        return Hist { lo: n.min as f32 - 0.5, hi: n.max as f32 + 0.5, counts, whole: true };
+    }
+    Hist { lo: n.min as f32, hi: n.max as f32, counts: n.histogram.clone(), whole: false }
+}
+
+enum Media {
+    Image(usize, usize, Vec<u32>),
+    Wave(Vec<(f32, f32)>, f32),
+}
+
+/// Quick-sample benchmark questions found in the rows: (question, row).
+struct Contamination {
+    checked: usize,
+    found: Vec<(String, usize)>,
+}
+
+pub struct Datasets {
+    input: String,
+    table: crate::components::table::Table,
+    choosing: bool,
+    load: Option<Job<Loaded>>,
+    data: Option<Arc<Loaded>>,
+    error: Option<String>,
+    tab: usize,
+    filter: String,
+    applied: Option<String>,
+    matches: Vec<usize>,
+    page: usize,
+    selected: Option<usize>,
+    /// Column picked in the statistics tab; `usize::MAX` is the conversations.
+    column: usize,
+    columns: HashMap<(usize, bool), Job<ColStats>>,
+    media: HashMap<(usize, String), Job<Media>>,
+    contamination: Option<Job<Contamination>>,
+    export_csv: bool,
+    catalog: bool,
+    task: usize,
+    autostart: bool,
+    kaggle_browse: bool,
+    kaggle_query: String,
+    kaggle_search: Option<Job<Vec<DatasetHit>>>,
+    kaggle_hits: Vec<DatasetHit>,
+    kaggle_err: Option<String>,
+}
+
+impl Default for Datasets {
+    fn default() -> Self {
+        let tab = match std::env::var("MODELDIVE_DATA_TAB").unwrap_or_default().as_str() {
+            "columns" => 1,
+            "stats" => 2,
+            "checks" => 3,
+            "catalog" => 9,
+            _ => 0,
+        };
+        Datasets {
+            table: Default::default(),
+            input: std::env::var("MODELDIVE_FILE").unwrap_or_default(),
+            choosing: false,
+            load: None,
+            data: None,
+            error: None,
+            tab: if tab == 9 { 0 } else { tab },
+            filter: String::new(),
+            applied: None,
+            matches: Vec::new(),
+            page: 0,
+            selected: None,
+            column: 0,
+            columns: HashMap::new(),
+            media: HashMap::new(),
+            contamination: None,
+            export_csv: false,
+            catalog: tab == 9,
+            task: 0,
+            autostart: std::env::var_os("MODELDIVE_AUTOSTART").is_some(),
+            kaggle_browse: false,
+            kaggle_query: String::new(),
+            kaggle_search: None,
+            kaggle_hits: Vec::new(),
+            kaggle_err: None,
+        }
+    }
+}
+
+impl View for Datasets {
+    fn name(&self) -> &'static str {
+        mark("Datasets")
+    }
+    fn group(&self) -> &'static str {
+        mark("Data")
+    }
+    fn hint(&self) -> &'static str {
+        mark("Open JSONL, CSV, Parquet, Arrow or a Hugging Face dataset: its columns, rows, statistics, duplicates and overlap with benchmarks")
+    }
+    fn applies(&self, _kind: ModelKind) -> bool {
+        true
+    }
+    fn works_without_model(&self) -> bool {
+        true
+    }
+    fn busy(&self) -> bool {
+        self.load.as_ref().is_some_and(|j| j.result.is_none())
+            || self.columns.values().any(|j| j.result.is_none())
+            || self.media.values().any(|j| j.result.is_none())
+            || self.contamination.as_ref().is_some_and(|j| j.result.is_none())
+            || self.kaggle_search.as_ref().is_some_and(|j| j.result.is_none())
+    }
+    fn wants_path(&self) -> bool {
+        self.choosing
+    }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+    }
+    fn accepts_drop(&self, path: &str) -> bool {
+        let lower = path.to_ascii_lowercase();
+        matches!(std::path::Path::new(&lower).extension().and_then(|s| s.to_str()), Some("csv" | "tsv" | "json" | "jsonl" | "parquet" | "arrow" | "feather" | "ipc" | "txt"))
+    }
+    fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
+        self.choosing = false;
+        self.input = path.to_string();
+        self.open(path);
+    }
+    fn save_to(&mut self, ctx: &mut Ctx, path: &str) {
+        match self.export_rows(path) {
+            Ok(n) => ctx.notify(modeldive_ui::NoticeKind::Success, trf("Saved {} rows to {}", &[&n, &path])),
+            Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
+        }
+    }
+    fn context(&self, _ctx: &Ctx) -> String {
+        let Some(d) = &self.data else {
+            return "Datasets view. No dataset is open. The user can open a local file or folder (JSONL, JSON, CSV/TSV, Parquet, Arrow, text, images, audio) or a Hugging Face dataset id.".into();
+        };
+        let ds = &d.ds;
+        let mut s = format!("Datasets view. Open: {} ({}), format {}, split {}. ", ds.name, ds.source, ds.format, ds.split);
+        s.push_str(&format!("{} rows in memory", ds.rows.len()));
+        if let Some(n) = ds.total_rows {
+            s.push_str(&format!(" of {n} in the split"));
+        }
+        if ds.sampled {
+            s.push_str(" (a uniform sample)");
+        }
+        s.push_str(". Columns: ");
+        s.push_str(&d.schema.iter().map(|c| format!("{} {} ({:.0}% empty, {} distinct)", c.name, c.kind.name(), c.null_percent(), c.distinct)).collect::<Vec<_>>().join(", "));
+        s.push_str(". ");
+        if !d.chat.kind.is_empty() {
+            s.push_str(&format!("Chat format: {} in column {} — {} conversations, {:.1} turns on average, {} with a system prompt, roles {}. ", d.chat.kind, d.chat.column, d.chat.rows_with_chat, d.chat.turns.mean, d.chat.system_prompts, d.chat.roles.iter().map(|(r, n)| format!("{r} {n}")).collect::<Vec<_>>().join(", ")));
+        }
+        for l in &d.labels {
+            let b = stats::class_balance(&ds.rows, l);
+            s.push_str(&format!("Label column {l}: {}. ", b.iter().take(10).map(|(k, n)| format!("{k} {n}")).collect::<Vec<_>>().join(", ")));
+        }
+        if ds.splits.len() > 1 {
+            s.push_str(&format!("Splits: {}. ", ds.splits.iter().map(|sp| format!("{} {}", sp.name, sp.rows.map(|n| n.to_string()).unwrap_or("?".into()))).collect::<Vec<_>>().join(", ")));
+        }
+        for ((col, _), job) in &self.columns {
+            let Some(Ok(st)) = &job.result else { continue };
+            let name = if *col == usize::MAX { "conversations".to_string() } else { d.schema.get(*col).map(|c| c.name.clone()).unwrap_or_default() };
+            if let Some(n) = &st.numeric {
+                s.push_str(&format!("Column {name}: min {} max {} mean {:.3} std {:.3}. ", n.min, n.max, n.mean, n.std));
+            }
+            if let Some(tx) = &st.text {
+                s.push_str(&format!("Column {name} text: {:.0} characters and {:.0} words on average", tx.chars.mean, tx.words.mean));
+                if let Some(tk) = &tx.tokens {
+                    s.push_str(&format!(", {:.0} tokens", tk.mean));
+                }
+                s.push_str(&format!("; {} exact and {} near duplicates; languages {}; top words {}. ", tx.exact_duplicates, tx.near_duplicates, tx.languages.iter().take(4).map(|(l, n)| format!("{l} {n}")).collect::<Vec<_>>().join(", "), tx.top_words.iter().take(12).map(|(w, _)| w.as_str()).collect::<Vec<_>>().join(" ")));
+            }
+        }
+        if let Some(Some(Ok(c))) = self.contamination.as_ref().map(|j| &j.result) {
+            s.push_str(&format!("Contamination check: {} of {} built-in benchmark questions found in the rows. ", c.found.len(), c.checked));
+        }
+        if !self.filter.is_empty() {
+            s.push_str(&format!("Filter \"{}\" matches {} rows. ", self.filter, self.matches.len()));
+        }
+        if let Some(i) = self.selected {
+            if let Some(r) = ds.rows.get(i) {
+                s.push_str(&format!("Selected row {}: {}", i + 1, r.to_compact().chars().take(600).collect::<String>()));
+            }
+        }
+        s
+    }
+    fn actions(&self) -> Vec<super::ActionSpec> {
+        use super::ActionSpec as A;
+        vec![
+            A::new("open", mark("Open a dataset"), "Open a dataset file or folder (CSV, JSON lines, Parquet, Arrow…) or a Hugging Face dataset id, and profile it.").path("path", "A local file or folder.").str("hub", "A Hugging Face dataset id such as allenai/ai2_arc.").long(),
+            A::new("filter", mark("Filter the rows"), "Show only rows containing a text.").str("text", "The text (empty shows all)."),
+        ]
+    }
+    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+        match action {
+            "open" => {
+                let target = args.get("path").and_then(Json::as_str).map(String::from).or_else(|| args.get("hub").and_then(Json::as_str).map(|h| format!("hf:{h}")))?;
+                let display = target
+                    .strip_prefix("hf://datasets/")
+                    .or_else(|| target.strip_prefix("hf://"))
+                    .or_else(|| target.strip_prefix("hf:"))
+                    .unwrap_or(&target);
+                self.input = display.to_string();
+                self.open(&target);
+                Some(format!("Opening {}", self.input))
+            }
+            "filter" => {
+                self.filter = args.get("text").and_then(Json::as_str).unwrap_or("").to_string();
+                Some(format!("Filtering rows by \"{}\"", self.filter))
+            }
+            _ => None,
+        }
+    }
+
+    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let t = ui.theme.clone();
+        self.pump();
+        if self.autostart && !self.input.is_empty() && self.load.is_none() && self.data.is_none() {
+            self.autostart = false;
+            let input = self.input.clone();
+            self.open(&input);
+        }
+        let r = super::header(ui, r, &tr("Datasets"), &tr("Look at training or evaluation data before you use it: its columns, its rows, what the text is like, and whether it repeats itself or a benchmark."));
+
+        // The open bar.
+        let (bar, rest) = r.take_top(36.0);
+        let go_w = super::button_width(ui, &tr("Open"), 88.0).max(super::button_width(ui, &tr("Stop"), 88.0));
+        let common_w = super::button_width(ui, &tr("Common datasets"), 120.0);
+        let choose_w = super::button_width(ui, &tr("Choose…"), 88.0);
+        let folder_w = super::button_width(ui, &tr("Folder…"), 88.0);
+        let field_w = (bar.w - go_w - common_w - choose_w - folder_w - 32.0).max(160.0);
+        let entered = ui.text_field(id("ds-path"), ui.at(bar, 0.0, field_w, bar.y, 32.0), &mut self.input, &tr("A file or folder, or a Hugging Face dataset id such as allenai/ai2_arc"));
+        let mut x = field_w + 8.0;
+        if ui.button(ui.at(bar, x, choose_w, bar.y, 32.0), &tr("Choose…"), ButtonKind::Normal) {
+            self.choosing = true;
+            modeldive_ui::request_open(false);
+        }
+        x += choose_w + 8.0;
+        if ui.button(ui.at(bar, x, folder_w, bar.y, 32.0), &tr("Folder…"), ButtonKind::Normal) {
+            self.choosing = true;
+            modeldive_ui::request_open(true);
+        }
+        x += folder_w + 8.0;
+        let loading = self.load.as_ref().is_some_and(|j| j.result.is_none());
+        if loading {
+            if ui.button(ui.at(bar, x, go_w, bar.y, 32.0), &tr("Stop"), ButtonKind::Normal) {
+                if let Some(j) = &self.load {
+                    j.progress.cancel();
+                }
+                self.load = None;
+            }
+        } else if (ui.button_enabled(ui.at(bar, x, go_w, bar.y, 32.0), &tr("Open"), ButtonKind::Primary, !self.input.trim().is_empty()) || entered) && !self.input.trim().is_empty() {
+            let input = self.input.clone();
+            self.open(&input);
+        }
+        x += go_w + 8.0;
+        if ui.button(ui.at(bar, x, common_w, bar.y, 32.0), &tr("Common datasets"), if self.catalog { ButtonKind::Primary } else { ButtonKind::Normal }) {
+            self.catalog = !self.catalog;
+        }
+        let mut rest = rest.pad(0.0, 12.0, 0.0, 0.0);
+        if let Some(job) = &self.load {
+            if job.result.is_none() {
+                let (k, msg) = job.progress.get();
+                super::working(ui, Rect::new(rest.x, rest.y, rest.w, 40.0), &if msg.is_empty() { tr("Reading the rows") } else { tr_dyn(&msg) }, k);
+                ui.state.animating = true;
+                rest = rest.pad(0.0, 48.0, 0.0, 0.0);
+            }
+        }
+        if let Some(e) = self.error.clone() {
+            super::error(ui, rest, &e);
+            rest = rest.pad(0.0, 102.0, 0.0, 0.0);
+        }
+        let Some(data) = self.data.clone() else {
+            if !loading {
+                let body = self.draw_ready_bar(ui, rest);
+                if self.kaggle_browse {
+                    self.draw_kaggle_browse(ui, body);
+                } else {
+                    self.draw_catalog(ui, body);
+                }
+            }
+            return;
+        };
+        if self.catalog {
+            let body = self.draw_ready_bar(ui, rest);
+            if self.kaggle_browse {
+                self.draw_kaggle_browse(ui, body);
+            } else {
+                self.draw_catalog(ui, body);
+            }
+            return;
+        }
+        // Keep the filtered rows up to date.
+        if self.applied.as_deref() != Some(self.filter.as_str()) {
+            let words: Vec<String> = self.filter.to_lowercase().split_whitespace().map(String::from).collect();
+            self.matches = (0..data.ds.rows.len()).filter(|&i| words.iter().all(|w| data.texts[i].contains(w.as_str()))).collect();
+            self.applied = Some(self.filter.clone());
+            self.page = 0;
+            if self.selected.is_none_or(|s| !self.matches.contains(&s)) {
+                self.selected = self.matches.first().copied();
+            }
+        }
+
+        // What is open.
+        let ds = &data.ds;
+        let (top, rest) = rest.take_top(56.0);
+        let export_w = super::button_width(ui, &tr("Export…"), 96.0);
+        let prep_w = super::button_width(ui, &tr("Open in Data prep"), 120.0);
+        let fmt_w = 120.0;
+        let title_w = (top.w - export_w - prep_w - fmt_w - 28.0).max(200.0);
+        ui.label(ui.at(top, 0.0, title_w, top.y, 22.0), &ds.name, 16.0, Font::Bold, t.ink);
+        let mut meta = vec![tr_dyn(&ds.format)];
+        meta.push(match ds.total_rows {
+            Some(n) if n as usize != ds.rows.len() => trf("{} of {} rows", &[&util::thousands(ds.rows.len() as u64), &util::thousands(n)]),
+            _ => trf("{} rows", &[&util::thousands(ds.rows.len() as u64)]),
+        });
+        meta.push(trf("{} columns", &[&data.schema.len()]));
+        if ds.bytes > 0 {
+            meta.push(util::bytes(ds.bytes as f64));
+        }
+        if ds.sampled {
+            meta.push(tr("statistics use an even sample"));
+        }
+        ui.label(ui.at(top, 0.0, title_w, top.y + 26.0, 20.0), &meta.join("  ·  "), 12.5, Font::Regular, t.ink2);
+        if let Some(k) = super::segmented(ui, ui.at(top, title_w + 10.0, fmt_w, top.y + 4.0, 28.0), &[mark("JSONL"), mark("CSV")], self.export_csv as usize) {
+            self.export_csv = k == 1;
+        }
+        if ui.button(ui.at(top, title_w + fmt_w + 20.0, export_w, top.y + 4.0, 28.0), &tr("Export…"), ButtonKind::Normal) {
+            let stem = ds.name.split(['/', '.']).next_back().unwrap_or("rows").to_string();
+            modeldive_ui::request_save(&format!("{stem}-{}.{}", ds.split, if self.export_csv { "csv" } else { "jsonl" }));
+        }
+        // Hand-off: the same file in Data prep (profile, clean, transform, export).
+        if ui.button(ui.at(top, title_w + fmt_w + export_w + 28.0, prep_w, top.y + 4.0, 28.0), &tr("Open in Data prep"), ButtonKind::Normal) {
+            ctx.open_in(mark("Data prep"), crate::workspace::Target { action: Some(("open".into(), modeldive_core::obj! {"path" => ds.source.clone()})), ..Default::default() });
+        }
+
+        // Tabs, and the split picker for the Hub.
+        let (tabs_r, body) = rest.take_top(40.0);
+        let tabs = [mark("Rows"), mark("Columns"), mark("Statistics"), mark("Checks")];
+        if let Some(k) = super::segmented(ui, ui.at(tabs_r, 0.0, 420.0, tabs_r.y, 30.0), &tabs, self.tab) {
+            self.tab = k;
+        }
+        if let Some(hub) = &data.hub {
+            if hub.pairs.len() > 1 {
+                let options: Vec<String> = hub.pairs.iter().map(|(c, s)| format!("{c} · {s}")).collect();
+                let chosen = hub.pairs.iter().position(|(c, s)| *c == hub.config && *s == hub.split).unwrap_or(0);
+                let w = 260.0f32.min(tabs_r.w - 440.0).max(120.0);
+                if let Some(k) = ui.dropdown(id("ds-split"), ui.at(tabs_r, tabs_r.w - w, w, tabs_r.y, 30.0), &options, chosen) {
+                    let (c, s) = hub.pairs[k].clone();
+                    self.open_hub(hub.id.clone(), Some(c), Some(s), String::new());
+                }
+            }
+        }
+        let body = body.pad(0.0, 4.0, 0.0, 0.0);
+        match self.tab {
+            0 => self.draw_rows(ui, ctx, &data, body),
+            1 => self.draw_columns(ui, &data, body),
+            2 => self.draw_stats(ui, ctx, &data, body),
+            _ => self.draw_checks(ui, &data, body),
+        }
+    }
+}
+
+impl Datasets {
+    /// Export the currently matched rows to `path` (`.csv`, `.jsonl`, `.parquet`, `.arrow` or `.tar`).
+    fn export_rows(&self, path: &str) -> Result<usize, String> {
+        let Some(d) = &self.data else {
+            return Err(tr("Open a dataset first"));
+        };
+        let rows: Vec<Json> = if self.applied.is_some() {
+            self.matches.iter().filter_map(|&i| d.ds.rows.get(i).cloned()).collect()
+        } else {
+            d.ds.rows.clone()
+        };
+        let lower = path.to_lowercase();
+        if lower.ends_with(".parquet") || lower.ends_with(".arrow") || lower.ends_with(".tar") {
+            let frame = modeldive_core::datatk::Frame::from_rows(&rows);
+            modeldive_core::datatk::export::save(&frame, Path::new(path), &[], 1000).map_err(|e| e.to_string())?;
+        } else {
+            let text = if self.export_csv || lower.ends_with(".csv") { datasets::to_csv(&rows) } else { datasets::to_jsonl(&rows) };
+            std::fs::write(path, text).map_err(|e| e.to_string())?;
+        }
+        Ok(rows.len())
+    }
+
+    fn pump(&mut self) {
+        // Collect finished results so `busy` sees them, whichever tab is showing.
+        self.columns.values_mut().for_each(|j| {
+            j.running();
+        });
+        self.media.values_mut().for_each(|j| {
+            j.running();
+        });
+        if let Some(j) = &mut self.contamination {
+            j.running();
+        }
+        if let Some(job) = &mut self.kaggle_search {
+            if !job.running() {
+                let mut job = self.kaggle_search.take().unwrap();
+                match job.result.take() {
+                    Some(Ok(hits)) => {
+                        self.kaggle_hits = hits;
+                        self.kaggle_err = None;
+                    }
+                    Some(Err(e)) => self.kaggle_err = Some(e),
+                    None => {}
+                }
+            }
+        }
+        if let Some(job) = &mut self.load {
+            if !job.running() {
+                let mut job = self.load.take().unwrap();
+                match job.result.take() {
+                    Some(Ok(l)) => {
+                        let rows = Arc::new(l);
+                        self.data = Some(rows.clone());
+                        self.error = None;
+                        self.applied = None;
+                        self.selected = None;
+                        self.columns.clear();
+                        self.media.clear();
+                        self.catalog = false;
+                        self.kaggle_browse = false;
+                        self.column = if rows.chat.kind.is_empty() { first_interesting(&rows.schema) } else { usize::MAX };
+                        let d = rows.clone();
+                        self.contamination = Some(Job::spawn(move |p| Ok(contamination(&d, p))).named(&tr("Datasets")));
+                    }
+                    Some(Err(e)) => self.error = Some(e),
+                    None => {}
+                }
+            }
+        }
+    }
+
+    /// Open a path, a Kaggle dataset URI/link, or a Hugging Face id ("owner/name", "hf:owner/name", "hf://datasets/owner/name" or a dataset URL).
+    fn open(&mut self, target: &str) {
+        let target = target.trim();
+        if target.is_empty() {
+            return;
+        }
+        let expanded = if let Some(rest) = target.strip_prefix("~/") { std::env::var("HOME").map(|h| format!("{h}/{rest}")).unwrap_or(target.into()) } else { target.to_string() };
+        let path = PathBuf::from(&expanded);
+        if path.exists() {
+            self.error = None;
+            self.load = Some(
+                Job::spawn(move |p| {
+                    let progress = |k: f32, m: &str| {
+                        p.set(k, m.to_string());
+                        !p.cancelled()
+                    };
+                    let ds = datasets::open_with(&path, datasets::SAMPLE_LIMIT, &progress).map_err(|e| e.to_string())?;
+                    Ok(finish(ds, None))
+                })
+                .named(&tr("Datasets")),
+            );
+            return;
+        }
+        if let Some(spec) = kaggle::parse(target) {
+            self.error = None;
+            self.load = Some(
+                Job::spawn(move |p| {
+                    let progress = |k: f32, m: &str| {
+                        p.set(k * 0.6, m.to_string());
+                    };
+                    let path = kaggle::open_spec(&spec, &progress).map_err(|e| crate::remote::explain(&e))?;
+                    let ds_prog = |k: f32, m: &str| {
+                        p.set(0.6 + k * 0.4, m.to_string());
+                        !p.cancelled()
+                    };
+                    let ds = datasets::open_with(&path, datasets::SAMPLE_LIMIT, &ds_prog).map_err(|e| e.to_string())?;
+                    Ok(finish(ds, None))
+                })
+                .named(&tr("Datasets")),
+            );
+            return;
+        }
+        match hub_id(target) {
+            Some(id) => self.open_hub(id, None, None, String::new()),
+            None => self.error = Some(trf("There is no file or folder at {}, and it does not look like a Hugging Face id (owner/name).", &[&target])),
+        }
+    }
+
+    fn open_hub(&mut self, dataset: String, config: Option<String>, split: Option<String>, query: String) {
+        self.error = None;
+        self.load = Some(Job::spawn(move |p| hub_load(&dataset, config, split, &query, p)).named(&tr("Datasets")));
+    }
+
+    fn start_kaggle_search(&mut self) {
+        let q = self.kaggle_query.trim().to_string();
+        self.kaggle_err = None;
+        self.kaggle_search = Some(
+            Job::spawn(move |_| {
+                kaggle::search_datasets(&q, kaggle::DATASET_SORTS[0], kaggle::FILE_TYPES[0], kaggle::LICENCES[0], None, None, 1)
+                    .map_err(|e| crate::remote::explain(&e))
+            })
+            .named(&tr("Searching Kaggle")),
+        );
+    }
+
+    /// 1-click starter strip: instant offline 40-row sample database, ready Hugging Face datasets, and Kaggle databases.
+    fn draw_ready_bar(&mut self, ui: &mut Ui, r: Rect) -> Rect {
+        let t = ui.theme.clone();
+        let mut y = r.y;
+        ui.label(ui.at(r, 0.0, r.w, y, 18.0), &tr_s("Ready databases & datasets (1 click)").to_uppercase(), 10.5, Font::Bold, t.muted);
+        y += 22.0;
+
+        // Primary row: Instant offline sample database + Kaggle Databases browser toggle.
+        let sample_l = tr_s("Load sample database (Instant offline)");
+        let kaggle_l = tr_s("Open Kaggle datasets…");
+        let sw = (ui.button_width(sample_l) + 6.0).min(r.w);
+        let kw = (ui.button_width(kaggle_l) + 4.0).min(r.w);
+        let sample_r = ui.at(r, 0.0, sw, y, 30.0);
+        if ui.button(sample_r, sample_l, ButtonKind::Primary) {
+            match ensure_demo_dataset() {
+                Ok(path) => {
+                    let p = path.display().to_string();
+                    self.input = p.clone();
+                    self.catalog = false;
+                    self.kaggle_browse = false;
+                    self.open(&p);
+                }
+                Err(e) => self.error = Some(e),
+            }
+        }
+        if ui.hover(sample_r) {
+            ui.tooltip(sample_r, tr_s("Writes a 40-row offline AI models & prompts CSV locally and opens it immediately"));
+        }
+        let (kx, ky) = if sw + 8.0 + kw <= r.w { (sw + 8.0, y) } else { (0.0, y + 36.0) };
+        let kaggle_r = ui.at(r, kx, kw, ky, 30.0);
+        if ui.button(kaggle_r, kaggle_l, if self.kaggle_browse { ButtonKind::Primary } else { ButtonKind::Normal }) {
+            self.kaggle_browse = !self.kaggle_browse;
+            if self.kaggle_browse && self.kaggle_hits.is_empty() && self.kaggle_search.is_none() {
+                if self.kaggle_query.trim().is_empty() {
+                    self.kaggle_query = "iris".into();
+                }
+                self.start_kaggle_search();
+            }
+        }
+        if ui.hover(kaggle_r) {
+            ui.tooltip(kaggle_r, "https://www.kaggle.com/datasets");
+        }
+        y = ky + 38.0;
+
+        // Ready Hugging Face & Kaggle dataset pills (small rounded edges, 1 click).
+        let hf_l = tr_s("Ready Hugging Face datasets");
+        let hfw = ui.text_width(hf_l, 11.5, Font::Medium) + 10.0;
+        ui.label(ui.at(r, 0.0, hfw.min(r.w), y, 26.0), hf_l, 11.5, Font::Medium, t.muted);
+        let mut px = if hfw + 120.0 <= r.w { hfw + 4.0 } else { 0.0 };
+        let mut py = if px == 0.0 { y + 22.0 } else { y };
+        let mut pick_hf: Option<&'static str> = None;
+        let mut pick_kaggle: Option<&'static str> = None;
+        for &(ds_id, tip) in &READY_HF_DATASETS {
+            let pw = (ui.text_width(ds_id, 12.0, Font::Medium) + 18.0).min(r.w);
+            if px > 0.0 && px + pw > r.w {
+                px = 0.0;
+                py += 30.0;
+            }
+            let pr = ui.at(r, px, pw, py, 26.0);
+            let hov = ui.hover(pr);
+            ui.canvas.fill_round_rect(pr, 6.0, if hov { t.series.with_alpha(0.16) } else { t.wash });
+            if hov {
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                ui.tooltip(pr, tip);
+            }
+            ui.label_center(pr, ds_id, 12.0, Font::Medium, if hov { t.series_strong } else { t.ink2 });
+            if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, ds_id, false) {
+                pick_hf = Some(ds_id);
+            }
+            px += pw + 8.0;
+        }
+        let kg_iris_l = tr_s("Kaggle · UCI Iris");
+        let kpw = (ui.text_width(kg_iris_l, 12.0, Font::Medium) + 18.0).min(r.w);
+        if px > 0.0 && px + kpw > r.w {
+            px = 0.0;
+            py += 30.0;
+        }
+        let kpr = ui.at(r, px, kpw, py, 26.0);
+        let khov = ui.hover(kpr);
+        ui.canvas.fill_round_rect(kpr, 6.0, if khov { t.series.with_alpha(0.16) } else { t.wash });
+        if khov {
+            ui.set_cursor(modeldive_ui::Cursor::Hand);
+            ui.tooltip(kpr, "https://www.kaggle.com/datasets/uciml/iris");
+        }
+        ui.label_center(kpr, kg_iris_l, 12.0, Font::Medium, if khov { t.series_strong } else { t.ink2 });
+        if ui.clicked(kpr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, kpr, kg_iris_l, false) {
+            pick_kaggle = Some("kaggle://datasets/uciml/iris");
+        }
+
+        if let Some(ds_id) = pick_hf {
+            self.input = ds_id.to_string();
+            self.catalog = false;
+            self.kaggle_browse = false;
+            self.open_hub(ds_id.to_string(), None, None, String::new());
+        } else if let Some(uri) = pick_kaggle {
+            self.input = uri.to_string();
+            self.catalog = false;
+            self.kaggle_browse = false;
+            self.open(uri);
+        }
+
+        let end_y = py + 34.0;
+        ui.canvas.fill_rect(Rect::new(r.x, end_y, r.w, 1.0), t.border.with_alpha(0.45));
+        let used = (end_y + 12.0 - r.y).max(0.0);
+        Rect::new(r.x, r.y + used, r.w, (r.h - used).max(40.0))
+    }
+
+    /// Inline Kaggle dataset browser opened by the 1-click "Open Kaggle datasets…" starter button.
+    fn draw_kaggle_browse(&mut self, ui: &mut Ui, r: Rect) {
+        let t = ui.theme.clone();
+        let mut y = r.y;
+        let go_l = tr_s("Search");
+        let gw = (ui.button_width(go_l) + 6.0).min(r.w * 0.35);
+        let field_w = (r.w - gw - 8.0).max(120.0);
+        let enter = ui.text_field(id("ds-kaggle-q"), ui.at(r, 0.0, field_w, y, 30.0), &mut self.kaggle_query, tr_s("Search Kaggle databases (e.g. iris, titanic, mnist)"));
+        if enter || ui.button(ui.at(r, field_w + 8.0, gw, y, 30.0), go_l, ButtonKind::Primary) {
+            self.start_kaggle_search();
+        }
+        y += 38.0;
+        let mut px = 0.0f32;
+        let mut py = y;
+        let mut quick_q: Option<&'static str> = None;
+        for &(raw_lbl, q, tip) in &READY_KAGGLE_QUERIES {
+            let lbl = tr_s(raw_lbl);
+            let pw = (ui.text_width(lbl, 11.5, Font::Medium) + 16.0).min(r.w);
+            if px > 0.0 && px + pw > r.w {
+                px = 0.0;
+                py += 28.0;
+            }
+            let pr = ui.at(r, px, pw, py, 24.0);
+            let hov = ui.hover(pr);
+            ui.canvas.fill_round_rect(pr, 6.0, if hov { t.series.with_alpha(0.16) } else { t.wash });
+            if hov {
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                ui.tooltip(pr, tip);
+            }
+            ui.label_center(pr, lbl, 11.5, Font::Medium, if hov { t.series_strong } else { t.ink2 });
+            if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, lbl, false) {
+                quick_q = Some(q);
+            }
+            px += pw + 6.0;
+        }
+        if let Some(q) = quick_q {
+            self.kaggle_query = q.to_string();
+            self.start_kaggle_search();
+        }
+        let area = Rect::new(r.x, py + 32.0, r.w, (r.bottom() - (py + 32.0)).max(60.0));
+        if self.kaggle_search.as_ref().is_some_and(|j| j.result.is_none()) {
+            super::working(ui, Rect::new(area.x, area.y, area.w, 40.0), tr_s("Searching Kaggle"), 0.35);
+            ui.state.animating = true;
+            return;
+        }
+        if let Some(e) = self.kaggle_err.clone() {
+            super::error(ui, area, &e);
+            return;
+        }
+        if self.kaggle_hits.is_empty() {
+            super::empty(ui, area, tr_s("Nothing found on Kaggle"), tr_s("Pick one of the ready database links above or type a search term."));
+            return;
+        }
+        let mut chosen_handle: Option<String> = None;
+        let hits = self.kaggle_hits.clone();
+        ui.scroll(id("ds-kaggle-hits"), area, |ui, a| {
+            let mut ry = a.y;
+            for hit in &hits {
+                let row = Rect::new(a.x, ry, (a.w - 8.0).max(80.0), 34.0);
+                if row.bottom() < area.y || row.y > area.bottom() {
+                    ry += 38.0;
+                    continue;
+                }
+                let hov = ui.hover(row) && ui.hover(area);
+                ui.canvas.fill_round_rect(row, 6.0, if hov { t.series.with_alpha(0.12) } else { t.wash });
+                if hov {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    ui.tooltip(row, format!("https://www.kaggle.com/datasets/{}", hit.handle));
+                }
+                let meta = format!("{} · {} {}", util::bytes(hit.size as f64), util::count(hit.votes as f64), tr_s("votes"));
+                let mw = ui.text_width(&meta, 11.5, Font::Regular) + 16.0;
+                let title = if hit.title.is_empty() { hit.handle.clone() } else { format!("{}  ·  {}", hit.title, hit.handle) };
+                let tr_rect = ui.at(row, 10.0, (row.w - mw - 18.0).max(60.0), row.y, row.h);
+                ui.canvas.push_clip(tr_rect);
+                ui.label(tr_rect, &title, 12.5, Font::Medium, if hov { t.series_strong } else { t.ink });
+                ui.canvas.pop_clip();
+                ui.label_right(ui.at(row, row.w - mw - 6.0, mw, row.y, row.h), &meta, 11.5, Font::Regular, t.muted);
+                if hov && ui.clicked(row) {
+                    chosen_handle = Some(hit.handle.clone());
+                }
+                ry += 38.0;
+            }
+            (ry - a.y).max(0.0)
+        });
+        if let Some(handle) = chosen_handle {
+            let uri = format!("kaggle://datasets/{handle}");
+            self.input = uri.clone();
+            self.catalog = false;
+            self.kaggle_browse = false;
+            self.open(&uri);
+        }
+    }
+
+    fn draw_catalog(&mut self, ui: &mut Ui, r: Rect) {
+        let t = ui.theme.clone();
+        let tasks = catalog::tasks();
+        let (list, main) = ui.lead(r, 210.0);
+        let list = if ui.state.rtl { list.pad(14.0, 0.0, 0.0, 0.0) } else { list.pad(0.0, 0.0, 14.0, 0.0) };
+        ui.label(Rect::new(list.x + 4.0, list.y, list.w - 8.0, 16.0), &tr("COMMON DATASETS"), 10.0, Font::Bold, t.muted);
+        let mut y = list.y + 22.0;
+        for (i, task) in tasks.iter().enumerate() {
+            let row = Rect::new(list.x, y, list.w, 26.0);
+            let on = self.task == i;
+            if on {
+                ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(0.15));
+            } else if ui.hover(row) {
+                ui.canvas.fill_round_rect(row, 6.0, t.wash);
+            }
+            ui.label(row.pad(10.0, 0.0, 10.0, 0.0), &tr_dyn(task), 12.5, if on { Font::Medium } else { Font::Regular }, t.ink);
+            if ui.clicked(row) {
+                self.task = i;
+            }
+            y += 28.0;
+        }
+        let main = if ui.state.rtl { main.pad(0.0, 0.0, 10.0, 0.0) } else { main.pad(10.0, 0.0, 0.0, 0.0) };
+        let task = tasks.get(self.task).copied().unwrap_or("");
+        let entries = catalog::by_task(task);
+        ui.label(Rect::new(main.x, main.y, main.w, 22.0), &tr_dyn(task), 15.0, Font::Bold, t.ink);
+        ui.label(Rect::new(main.x, main.y + 24.0, main.w, 18.0), &tr("Pick one to read its first rows from Hugging Face. Licences and sizes are from memory; check the dataset page before you rely on them."), 12.0, Font::Regular, t.muted);
+        let area = main.pad(0.0, 50.0, 0.0, 0.0);
+        let mut pick = None;
+        ui.scroll(id2("ds-catalog", self.task), area, |ui, a| {
+            let mut y = a.y;
+            for e in &entries {
+                let text_w = a.w - 28.0;
+                let ch = ui.paragraph_height(text_w, e.columns, 12.0, Font::Regular);
+                let card = Rect::new(a.x, y, a.w - 8.0, 58.0 + ch);
+                // Cards scrolled out of sight cost nothing.
+                if card.bottom() < area.y || card.y > area.bottom() {
+                    y += card.h + 10.0;
+                    continue;
+                }
+                let hover = ui.hover(card) && ui.hover(area);
+                ui.card(card);
+                if hover {
+                    ui.canvas.fill_round_rect(card, t.radius, t.series.with_alpha(0.06));
+                }
+                ui.label(ui.at(card, 14.0, card.w - 28.0, card.y + 10.0, 20.0), e.id, 13.5, Font::Mono, t.ink);
+                ui.label(ui.at(card, 14.0, card.w - 28.0, card.y + 32.0, 18.0), &format!("{}  ·  {}", e.licence, e.size), 12.0, Font::Regular, t.ink2);
+                ui.paragraph(ui.at(card, 14.0, text_w - 14.0, card.y + 52.0, ch), e.columns, 12.0, Font::Regular, t.muted);
+                if hover && ui.clicked(card) {
+                    pick = Some(e.id.to_string());
+                }
+                y += card.h + 10.0;
+            }
+            y - a.y
+        });
+        if let Some(p) = pick {
+            self.input = p.clone();
+            self.catalog = false;
+            self.open_hub(p, None, None, String::new());
+        }
+    }
+
+    fn draw_rows(&mut self, ui: &mut Ui, ctx: &mut Ctx, data: &Arc<Loaded>, r: Rect) {
+        let t = ui.theme.clone();
+        let ds = &data.ds;
+        let (table_r, viewer_r) = ui.lead(r, (r.w * 0.56).max(420.0));
+        let table_r = if ui.state.rtl { table_r.pad(12.0, 0.0, 0.0, 0.0) } else { table_r.pad(0.0, 0.0, 12.0, 0.0) };
+        // Filter and pages.
+        let (ctl, list) = table_r.take_top(40.0);
+        let pages = self.matches.len().div_ceil(PAGE).max(1);
+        self.page = self.page.min(pages - 1);
+        let nav_w = 34.0;
+        let count = if self.matches.is_empty() { tr("no rows") } else { trf("{}–{} of {}", &[&(self.page * PAGE + 1), &((self.page + 1) * PAGE).min(self.matches.len()), &util::thousands(self.matches.len() as u64)]) };
+        let count_w = ui.text_width(&count, 12.0, Font::Regular) + 12.0;
+        let field_w = (ctl.w - count_w - nav_w * 2.0 - 16.0).max(140.0);
+        let placeholder = if data.hub.is_some() { tr("Filter these rows; press Enter to search the whole split") } else { tr("Filter rows by any text in them") };
+        let entered = ui.text_field(id("ds-filter"), ui.at(ctl, 0.0, field_w, ctl.y, 32.0), &mut self.filter, &placeholder);
+        if entered {
+            if let Some(hub) = &data.hub {
+                if self.filter.trim() != hub.query {
+                    self.open_hub(hub.id.clone(), Some(hub.config.clone()), Some(hub.split.clone()), self.filter.trim().to_string());
+                }
+            }
+        }
+        ui.label_center(ui.at(ctl, field_w + 4.0, count_w, ctl.y, 32.0), &count, 12.0, Font::Regular, t.ink2);
+        let (prev, next) = if ui.state.rtl { ("›", "‹") } else { ("‹", "›") };
+        if ui.button_enabled(ui.at(ctl, field_w + count_w + 8.0, nav_w, ctl.y, 32.0), prev, ButtonKind::Normal, self.page > 0) {
+            self.page -= 1;
+            ui.scroll_to_top(id("ds-rows"));
+        }
+        if ui.button_enabled(ui.at(ctl, field_w + count_w + 12.0 + nav_w, nav_w, ctl.y, 32.0), next, ButtonKind::Normal, self.page + 1 < pages) {
+            self.page += 1;
+            ui.scroll_to_top(id("ds-rows"));
+        }
+        if let Some(hub) = &data.hub {
+            if !hub.query.is_empty() {
+                let note = trf("Search results on Hugging Face for “{}”", &[&hub.query]);
+                ui.label(Rect::new(list.x, list.y, list.w, 18.0), &note, 11.5, Font::Regular, t.muted);
+            }
+        }
+        let list = if data.hub.as_ref().is_some_and(|h| !h.query.is_empty()) { list.pad(0.0, 22.0, 0.0, 0.0) } else { list };
+        ui.card(list);
+        let inner = list.inset(1.0);
+        // Columns: a row number, then as many columns as fit (resizable, sortable on this page).
+        use crate::components::table::{Column, Value};
+        let ncols = data.schema.len().min(((inner.w - 52.0) / 130.0).floor().max(1.0) as usize);
+        let mut cols = vec![Column::new("#", 52.0 / inner.w.max(1.0)).mono()];
+        cols.extend(data.schema.iter().take(ncols).map(|c| Column::named(&c.name, (1.0 - 52.0 / inner.w.max(1.0)) / ncols.max(1) as f32)));
+        let shown: Vec<usize> = self.matches.iter().skip(self.page * PAGE).take(PAGE).copied().collect();
+        let cell = |r: usize, c: usize| {
+            let i = shown[r];
+            if c == 0 {
+                return Value::Num(i as f64, (i + 1).to_string());
+            }
+            let v = ds.rows[i].get(&data.schema[c - 1].name).unwrap_or(&Json::Null);
+            match v {
+                Json::Null => Value::Text("—".to_string()),
+                Json::Int(n) => Value::Num(*n as f64, stats::brief(v, 60)),
+                Json::Float(x) => Value::Num(*x, stats::brief(v, 60)),
+                _ if stats::is_messages(v) => Value::Text(trf("{} messages", &[&v.as_array().map_or(0, |a| a.len())])),
+                _ => Value::Text(stats::brief(v, 60)),
+            }
+        };
+        // A row's prompt can go to the views that take one.
+        let choices = |r: usize| {
+            let i = shown[r];
+            let prompt = row_prompt(&ds.rows[i], &data.chat);
+            let target = crate::workspace::Target::new().prompt(&prompt).row(&ds.source, i);
+            [mark("Chat"), mark("Text to text"), mark("Generate"), mark("Live"), mark("Attribution"), mark("Benchmark")].into_iter().map(|v| (v, target.clone())).collect()
+        };
+        self.table.selected = self.selected.and_then(|s| shown.iter().position(|&i| i == s));
+        let ev = self.table.draw(ui, ctx, "ds-rows", inner, &cols, shown.len(), 30.0, &cell, Some(&choices));
+        if let Some(r) = ev.clicked {
+            self.selected = shown.get(r).copied();
+        }
+        let rows_r = inner;
+        if shown.is_empty() {
+            ui.label_center(rows_r, &tr("No row matches"), 13.0, Font::Regular, t.muted);
+        }
+
+        // The selected row, drawn for reading.
+        let Some(i) = self.selected.filter(|&i| i < ds.rows.len()) else {
+            super::empty(ui, viewer_r, &tr("Pick a row"), &tr("Click a row to read it here, with conversations as messages and pictures and sound shown."));
+            return;
+        };
+        self.draw_sample(ui, ctx, data, i, viewer_r);
+    }
+
+    fn draw_sample(&mut self, ui: &mut Ui, ctx: &mut Ctx, data: &Arc<Loaded>, i: usize, r: Rect) {
+        let t = ui.theme.clone();
+        ui.card(r);
+        let inner = r.inset(14.0);
+        ctx.ws.dataset = Some(data.ds.source.clone());
+        ctx.ws.row = Some(i);
+        ui.label(ui.at(inner, 0.0, inner.w - 120.0, inner.y, 20.0), &trf("Row {}", &[&(i + 1)]), 14.0, Font::Bold, t.ink);
+        // The row's prompt can be run in the views that take one.
+        let prompt = row_prompt(&data.ds.rows[i], &data.chat);
+        if !prompt.trim().is_empty() {
+            let target = crate::workspace::Target::new().prompt(&prompt).row(&data.ds.source, i);
+            let choices: Vec<crate::components::OpenIn> = [mark("Chat"), mark("Text to text"), mark("Generate"), mark("Live"), mark("Attribution"), mark("Benchmark")].into_iter().map(|v| (v, target.clone())).collect();
+            let ow = crate::components::open_in_width(ui);
+            crate::components::open_in_menu(ui, ctx, ui.at(inner, inner.w - ow, ow, inner.y - 1.0, 22.0), None, id("ds-open-in"), &choices);
+        }
+        let area = inner.pad(0.0, 28.0, 0.0, 0.0);
+        let row = data.ds.rows[i].clone();
+        let fields: Vec<(String, Json)> = match &row {
+            Json::Object(o) => o.clone(),
+            other => vec![(String::new(), other.clone())],
+        };
+        let base = Path::new(&data.ds.source).parent().map(Path::to_path_buf);
+        let base = if Path::new(&data.ds.source).is_dir() { Some(PathBuf::from(&data.ds.source)) } else { base };
+        // Media are decoded in the background, once per cell.
+        for (k, v) in &fields {
+            if let Some(kind) = media_of(v) {
+                let key = (i, k.clone());
+                self.media.entry(key).or_insert_with(|| {
+                    let (v, base) = (v.clone(), base.clone());
+                    Job::spawn(move |_| load_media(&v, base.as_deref(), kind))
+                });
+            }
+        }
+        let media = &mut self.media;
+        ui.scroll(id2("ds-sample", i), area, |ui, a| {
+            let w = a.w - 10.0;
+            let mut y = a.y;
+            for (k, v) in &fields {
+                if !k.is_empty() {
+                    ui.label(ui.at(a, 0.0, w, y, 16.0), k, 11.0, Font::Bold, t.muted);
+                    y += 20.0;
+                }
+                if stats::is_messages(v) {
+                    for m in v.as_array().unwrap_or(&[]) {
+                        let role = stats::message_role(m).unwrap_or("?").to_string();
+                        let text = clip(&stats::message_text(m), 6000);
+                        let user = matches!(role.as_str(), "user" | "human" | "prompter");
+                        let system = role == "system";
+                        let bw = w * 0.86;
+                        let dx = if user { w - bw } else { 0.0 };
+                        let th = ui.paragraph_height(bw - 24.0, &text, 12.5, Font::Regular).max(18.0);
+                        let bubble = ui.at(a, dx, bw, y, th + 34.0);
+                        let fill = if user { t.series.with_alpha(0.14) } else if system { t.wash.mix(t.muted, 0.1) } else { t.wash };
+                        ui.canvas.fill_round_rect(bubble, 10.0, fill);
+                        ui.label(ui.at(bubble, 12.0, bw - 24.0, bubble.y + 6.0, 16.0), &role, 10.5, Font::Bold, if user { t.series_strong } else { t.ink2 });
+                        ui.paragraph(ui.at(bubble, 12.0, bw - 24.0, bubble.y + 24.0, th), &text, 12.5, Font::Regular, if system { t.ink2 } else { t.ink });
+                        y += bubble.h + 8.0;
+                    }
+                } else if media_of(v).is_some() {
+                    let job = media.get_mut(&(i, k.clone()));
+                    match job.map(|j| j.done()) {
+                        Some(Some(Ok(Media::Image(iw, ih, px)))) => {
+                            let max_h = 280.0f32;
+                            let mut dw = w.min(*iw as f32 * 2.0);
+                            let mut dh = dw * *ih as f32 / *iw as f32;
+                            if dh > max_h {
+                                dh = max_h;
+                                dw = dh * *iw as f32 / *ih as f32;
+                            }
+                            let img = ui.at(a, 0.0, dw, y, dh);
+                            ui.canvas.draw_image(px, *iw, *ih, img, true);
+                            y += dh + 4.0;
+                            ui.label(ui.at(a, 0.0, w, y, 16.0), &format!("{iw} × {ih}  ·  {}", stats::brief(v, 60)), 11.0, Font::Regular, t.muted);
+                            y += 22.0;
+                        }
+                        Some(Some(Ok(Media::Wave(env, secs)))) => {
+                            let wave = ui.at(a, 0.0, w, y, 64.0);
+                            ui.canvas.fill_round_rect(wave, 6.0, t.wash);
+                            let n = env.len().max(1);
+                            let mid = wave.y + wave.h / 2.0;
+                            for (c, (lo, hi)) in env.iter().enumerate() {
+                                let x = wave.x + 4.0 + c as f32 / n as f32 * (wave.w - 8.0);
+                                let top = mid - hi.clamp(-1.0, 1.0) * (wave.h / 2.0 - 4.0);
+                                let bottom = mid - lo.clamp(-1.0, 1.0) * (wave.h / 2.0 - 4.0);
+                                ui.canvas.fill_rect(Rect::new(x, top, ((wave.w - 8.0) / n as f32).max(1.0), (bottom - top).max(1.0)), t.series);
+                            }
+                            y += 68.0;
+                            ui.label(ui.at(a, 0.0, w, y, 16.0), &format!("{secs:.2} s  ·  {}", stats::brief(v, 60)), 11.0, Font::Regular, t.muted);
+                            y += 22.0;
+                        }
+                        Some(Some(Err(e))) => {
+                            let e = e.clone();
+                            y += ui.paragraph(ui.at(a, 0.0, w, y, 40.0), &format!("{} — {e}", stats::brief(v, 80)), 12.0, Font::Regular, t.muted) + 6.0;
+                        }
+                        _ => {
+                            super::working(ui, ui.at(a, 0.0, w, y, 30.0), &tr("Decoding"), 0.0);
+                            ui.state.animating = true;
+                            y += 34.0;
+                        }
+                    }
+                } else {
+                    let (s, font, color) = match v {
+                        Json::Str(s) => (clip(s, 8000), Font::Regular, t.ink),
+                        Json::Null => ("—".to_string(), Font::Regular, t.muted),
+                        Json::Int(_) | Json::Float(_) | Json::Bool(_) => (v.to_compact(), Font::Mono, t.ink),
+                        other => (clip(&other.to_pretty(), 4000), Font::Mono, t.ink2),
+                    };
+                    let size = if font == Font::Mono { 11.5 } else { 12.5 };
+                    y += ui.paragraph(ui.at(a, 0.0, w, y, 20.0), &s, size, font, color).max(18.0) + 4.0;
+                }
+                y += 12.0;
+            }
+            y - a.y
+        });
+    }
+
+    fn draw_columns(&mut self, ui: &mut Ui, data: &Arc<Loaded>, r: Rect) {
+        let t = ui.theme.clone();
+        let mut r = r;
+        if !data.chat.kind.is_empty() {
+            let c = &data.chat;
+            let line = trf("Conversations found in “{}”: {} rows, {} turns on average, {} with a system prompt.", &[&c.column, &util::thousands(c.rows_with_chat as u64), &format!("{:.1}", c.turns.mean), &util::thousands(c.system_prompts as u64)]);
+            ui.label(Rect::new(r.x, r.y, r.w, 20.0), &line, 12.5, Font::Regular, t.ink2);
+            r = r.pad(0.0, 28.0, 0.0, 0.0);
+        }
+        let r = Rect::new(r.x, r.y, r.w, r.h.min(32.0 + data.schema.len() as f32 * 32.0));
+        ui.card(r);
+        let inner = r.inset(1.0);
+        let heads = [mark("Column"), mark("Type"), mark("Stored as"), mark("Empty"), mark("Distinct"), mark("Example")];
+        let widths = [0.18, 0.09, 0.13, 0.08, 0.09, 0.43];
+        let xs: Vec<f32> = widths.iter().scan(0.0, |acc, w| {
+            let x = *acc;
+            *acc += w;
+            Some(x)
+        }).collect();
+        let (head, rows_r) = inner.take_top(30.0);
+        ui.canvas.fill_rect(head, t.wash);
+        for (k, h) in heads.iter().enumerate() {
+            ui.label(ui.at(head, 12.0 + xs[k] * head.w, widths[k] * head.w - 14.0, head.y + 5.0, 20.0), &tr(h), 11.5, Font::Bold, t.ink2);
+        }
+        let declared: HashMap<&str, &str> = data.ds.declared.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+        let row_h = 32.0;
+        ui.scroll(id("ds-schema"), rows_r, |ui, a| {
+            for (n, c) in data.schema.iter().enumerate() {
+                let row = Rect::new(a.x, a.y + n as f32 * row_h, a.w, row_h);
+                let labels = data.labels.contains(&c.name);
+                let kind = if labels { format!("{} · {}", c.kind.name(), tr("label")) } else { c.kind.name().to_string() };
+                let cells = [c.name.clone(), kind, declared.get(c.name.as_str()).map(|s| s.to_string()).unwrap_or("—".into()), format!("{:.1}%", c.null_percent()), util::thousands(c.distinct as u64), c.example.clone()];
+                for (k, s) in cells.iter().enumerate() {
+                    let font = if k == 0 || k == 2 { Font::Mono } else { Font::Regular };
+                    let color = if k == 3 && c.null_percent() > 20.0 { t.warning } else if k == 5 { t.ink2 } else { t.ink };
+                    ui.label(ui.at(row, 12.0 + xs[k] * row.w, widths[k] * row.w - 14.0, row.y + 6.0, 20.0), s, 12.0, font, color);
+                }
+                ui.canvas.fill_rect(Rect::new(row.x, row.bottom() - 1.0, row.w, 1.0), t.grid);
+            }
+            data.schema.len() as f32 * row_h
+        });
+    }
+
+    fn draw_stats(&mut self, ui: &mut Ui, ctx: &mut Ctx, data: &Arc<Loaded>, r: Rect) {
+        let t = ui.theme.clone();
+        let (list, main) = ui.lead(r, 220.0);
+        let list = if ui.state.rtl { list.pad(14.0, 0.0, 0.0, 0.0) } else { list.pad(0.0, 0.0, 14.0, 0.0) };
+        let mut items: Vec<(usize, String, String)> = Vec::new();
+        if !data.chat.kind.is_empty() {
+            items.push((usize::MAX, tr("Conversations"), tr_dyn(&data.chat.kind)));
+        }
+        for (k, c) in data.schema.iter().enumerate() {
+            let kind = if data.labels.contains(&c.name) { tr("label") } else { c.kind.name().to_string() };
+            items.push((k, c.name.clone(), kind));
+        }
+        let mut pick = None;
+        let column = self.column;
+        ui.scroll(id("ds-stat-cols"), list, |ui, a| {
+            for (n, (k, name, kind)) in items.iter().enumerate() {
+                let row = Rect::new(a.x, a.y + n as f32 * 30.0, a.w - 6.0, 28.0);
+                let on = column == *k;
+                if on {
+                    ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(0.15));
+                } else if ui.hover(row) {
+                    ui.canvas.fill_round_rect(row, 6.0, t.wash);
+                }
+                ui.label(ui.at(row, 10.0, row.w - 80.0, row.y + 4.0, 20.0), name, 12.5, if on { Font::Medium } else { Font::Regular }, t.ink);
+                ui.label_right(row.pad(10.0, 4.0, 10.0, 4.0), kind, 11.0, Font::Regular, t.muted);
+                if ui.clicked(row) && ui.hover(list) {
+                    pick = Some(*k);
+                }
+            }
+            items.len() as f32 * 30.0
+        });
+        if let Some(p) = pick {
+            self.column = p;
+        }
+        let main = if ui.state.rtl { main.pad(0.0, 0.0, 6.0, 0.0) } else { main.pad(6.0, 0.0, 0.0, 0.0) };
+        let col = self.column;
+        let info = data.schema.get(col).cloned();
+        if col != usize::MAX && info.is_none() {
+            return;
+        }
+        // A text model's tokenizer counts tokens, when one is open.
+        let is_text = col == usize::MAX || info.as_ref().is_some_and(|c| c.kind == ColumnType::Text);
+        let engine: Option<Arc<Engine>> = if is_text { ctx.model.as_mut().filter(|m| matches!(m.kind, ModelKind::TextGeneration | ModelKind::Unknown)).and_then(|m| m.engine()) } else { None };
+        let key = (col, engine.is_some());
+        self.columns.entry(key).or_insert_with(|| {
+            let d = data.clone();
+            let label = info.as_ref().is_some_and(|c| data.labels.contains(&c.name));
+            let name = info.as_ref().map(|c| c.name.clone());
+            let kind = info.as_ref().map(|c| c.kind.clone());
+            Job::spawn(move |p| Ok(column_stats(&d, name.as_deref(), kind, label, engine, p))).named(&tr("Datasets"))
+        });
+        let title = if col == usize::MAX { tr("Conversations") } else { info.as_ref().map(|c| c.name.clone()).unwrap_or_default() };
+        ui.label(Rect::new(main.x, main.y, main.w, 22.0), &title, 15.0, Font::Bold, t.ink);
+        let area = main.pad(0.0, 30.0, 0.0, 0.0);
+        let job = self.columns.get_mut(&key).unwrap();
+        let st = match job.done() {
+            None => {
+                let (k, msg) = job.progress.get();
+                super::working(ui, area, &if msg.is_empty() { tr("Counting") } else { msg }, k);
+                ui.state.animating = true;
+                return;
+            }
+            Some(Err(e)) => {
+                let e = e.clone();
+                super::error(ui, area, &e);
+                return;
+            }
+            Some(Ok(s)) => s,
+        };
+        let chat = if col == usize::MAX { Some(data.chat.clone()) } else { None };
+        let has_tokenizer = key.1;
+        ui.scroll(id2("ds-stat", col), area, |ui, a| {
+            let w = a.w - 10.0;
+            let mut y = a.y;
+            if let Some(c) = &chat {
+                let cards = [(tr("conversations"), util::thousands(c.rows_with_chat as u64)), (tr("turns on average"), format!("{:.1}", c.turns.mean)), (tr("most turns"), format!("{:.0}", c.turns.max)), (tr("with a system prompt"), util::thousands(c.system_prompts as u64))];
+                y += stat_row(ui, a, y, w, &cards);
+                y += section(ui, a, y, w, &tr("MESSAGES BY ROLE"));
+                let total: usize = c.roles.iter().map(|r| r.1).sum();
+                y += bars(ui, ui.at(a, 0.0, w, y, 0.0), &c.roles, total, t.palette[1]) + 14.0;
+                if st.turns.len() > 1 {
+                    y += section(ui, a, y, w, &tr("TURNS PER CONVERSATION"));
+                    let shown: Vec<(String, usize)> = st.turns.iter().take(20).cloned().collect();
+                    y += bars(ui, ui.at(a, 0.0, w, y, 0.0), &shown, c.rows_with_chat, t.series) + 14.0;
+                }
+            }
+            if let Some(n) = &st.numeric {
+                let cards = [(tr("values"), util::thousands(n.count as u64)), (tr("min"), charts::fmt(n.min as f32)), (tr("max"), charts::fmt(n.max as f32)), (tr("mean"), charts::fmt(n.mean as f32)), (tr("std"), charts::fmt(n.std as f32))];
+                y += stat_row(ui, a, y, w, &cards);
+                y += section(ui, a, y, w, &tr("DISTRIBUTION"));
+                let h = st.hist[0].clone().unwrap_or(Hist { lo: n.min as f32, hi: n.max as f32, counts: n.histogram.clone(), whole: false });
+                draw_hist(ui, ui.at(a, 0.0, w.min(720.0), y, 200.0), &h, t.series);
+                y += 224.0;
+            }
+            if !st.balance.is_empty() {
+                y += section(ui, a, y, w, &tr("CLASS BALANCE"));
+                let total: usize = st.balance.iter().map(|b| b.1).sum();
+                let shown: Vec<(String, usize)> = st.balance.iter().take(30).cloned().collect();
+                y += bars(ui, ui.at(a, 0.0, w, y, 0.0), &shown, total, t.palette[2]) + 8.0;
+                if let (Some(most), Some(least)) = (st.balance.first(), st.balance.last()) {
+                    let ratio = most.1 as f32 / least.1.max(1) as f32;
+                    let note = if ratio > 3.0 { trf("The largest class has {}× the rows of the smallest: consider weighting or resampling.", &[&format!("{ratio:.1}")]) } else { tr("The classes are fairly even.") };
+                    y += ui.paragraph(ui.at(a, 0.0, w, y, 20.0), &note, 12.0, Font::Regular, if ratio > 3.0 { t.warning } else { t.ink2 }) + 14.0;
+                }
+            }
+            if let Some(tx) = &st.text {
+                let tokens = tx.tokens.as_ref().map(|k| format!("{:.0}", k.mean)).unwrap_or("—".into());
+                let cards = [(tr("characters on average"), format!("{:.0}", tx.chars.mean)), (tr("words on average"), format!("{:.0}", tx.words.mean)), (tr("tokens on average"), tokens), (tr("exact duplicates"), util::thousands(tx.exact_duplicates as u64)), (tr("near duplicates"), util::thousands(tx.near_duplicates as u64)), (tr("empty"), util::thousands(tx.empty as u64))];
+                y += stat_row(ui, a, y, w, &cards);
+                if !has_tokenizer {
+                    ui.label(ui.at(a, 0.0, w, y - 6.0, 16.0), &tr("Open a text model to count tokens with its tokenizer."), 11.5, Font::Regular, t.muted);
+                    y += 18.0;
+                }
+                let mut hists: Vec<(String, &Hist)> = Vec::new();
+                for (label, h) in [(tr("LENGTH IN CHARACTERS"), &st.hist[1]), (tr("LENGTH IN WORDS"), &st.hist[2]), (tr("LENGTH IN TOKENS"), &st.hist[3])] {
+                    if let Some(h) = h {
+                        hists.push((label, h));
+                    }
+                }
+                if !hists.is_empty() {
+                    let gap = 16.0;
+                    let hw = (w - gap * (hists.len() - 1) as f32) / hists.len() as f32;
+                    for (k, (label, n)) in hists.iter().enumerate() {
+                        let x = k as f32 * (hw + gap);
+                        ui.label(ui.at(a, x, hw, y, 16.0), label, 10.0, Font::Bold, t.muted);
+                        draw_hist(ui, ui.at(a, x, hw, y + 20.0, 150.0), n, t.palette[k % 8]);
+                    }
+                    y += 194.0;
+                }
+                let half = (w - 20.0) / 2.0;
+                ui.label(ui.at(a, 0.0, half, y, 16.0), &tr("TOP WORDS"), 10.0, Font::Bold, t.muted);
+                ui.label(ui.at(a, half + 20.0, half, y, 16.0), &tr("SCRIPT OR LANGUAGE"), 10.0, Font::Bold, t.muted);
+                y += 22.0;
+                let top: Vec<(String, usize)> = tx.top_words.iter().take(15).cloned().collect();
+                let h1 = bars(ui, ui.at(a, 0.0, half, y, 0.0), &top, 0, t.palette[0]);
+                let langs: Vec<(String, usize)> = tx.languages.iter().take(8).map(|(l, n)| (tr_dyn(l), *n)).collect();
+                let h2 = bars(ui, ui.at(a, half + 20.0, half, y, 0.0), &langs, st.values.max(1), t.palette[3]);
+                y += h1.max(h2) + 16.0;
+                for (label, s) in [(tr("LONGEST"), &st.longest), (tr("SHORTEST"), &st.shortest)] {
+                    y += section(ui, a, y, w, &label);
+                    let shown = clip(s, 600);
+                    let shown = if shown.trim().is_empty() { tr("(empty)") } else { shown };
+                    y += ui.paragraph(ui.at(a, 0.0, w, y, 20.0), &shown, 12.0, Font::Regular, t.ink2) + 14.0;
+                }
+            }
+            if st.numeric.is_none() && st.text.is_none() && st.balance.is_empty() && chat.is_none() {
+                ui.label(ui.at(a, 0.0, w, y, 20.0), &trf("{} values; nothing more to count for this kind of column.", &[&util::thousands(st.values as u64)]), 12.5, Font::Regular, t.ink2);
+                y += 24.0;
+            }
+            y - a.y + 10.0
+        });
+    }
+
+    fn draw_checks(&mut self, ui: &mut Ui, data: &Arc<Loaded>, r: Rect) {
+        let t = ui.theme.clone();
+        let ds = &data.ds;
+        let (left, right) = ui.lead(r, (r.w * 0.42).max(320.0));
+        let left = if ui.state.rtl { left.pad(8.0, 0.0, 0.0, 0.0) } else { left.pad(0.0, 0.0, 8.0, 0.0) };
+        let right = if ui.state.rtl { right.pad(0.0, 0.0, 8.0, 0.0) } else { right.pad(8.0, 0.0, 0.0, 0.0) };
+        // Splits.
+        let splits_h = (ds.splits.len() as f32 * 30.0 + 80.0).min(left.h);
+        let p = ui.panel(Rect::new(left.x, left.y, left.w, splits_h), &tr("Splits"));
+        let mut open = None;
+        let total: u64 = ds.splits.iter().filter_map(|s| s.rows).sum();
+        for (n, s) in ds.splits.iter().enumerate() {
+            let row = Rect::new(p.x, p.y + n as f32 * 30.0, p.w, 28.0);
+            let on = s.name == ds.split;
+            if on {
+                ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(0.12));
+            } else if ui.hover(row) {
+                ui.canvas.fill_round_rect(row, 6.0, t.wash);
+            }
+            ui.label(ui.at(row, 8.0, row.w * 0.4, row.y + 4.0, 20.0), &s.name, 12.5, if on { Font::Medium } else { Font::Regular }, t.ink);
+            let rows = s.rows.map(|n| trf("{} rows", &[&util::thousands(n)])).unwrap_or_else(|| tr("rows not counted"));
+            let share = match s.rows {
+                Some(n) if total > 0 => format!("  ·  {:.0}%", 100.0 * n as f64 / total as f64),
+                _ => String::new(),
+            };
+            let size = if s.bytes > 0 { format!("  ·  {}", util::bytes(s.bytes as f64)) } else { String::new() };
+            ui.label_right(row.pad(8.0, 4.0, 8.0, 4.0), &format!("{rows}{share}{size}"), 12.0, Font::Regular, t.ink2);
+            if ui.clicked(row) && !on {
+                open = Some(s.clone());
+            }
+        }
+        if let Some(s) = open {
+            if let Some(hub) = &data.hub {
+                self.open_hub(hub.id.clone(), Some(hub.config.clone()), Some(s.name.clone()), String::new());
+            } else if let Some(f) = s.files.first() {
+                let f = f.display().to_string();
+                self.input = f.clone();
+                self.open(&f);
+            }
+        }
+        // Notes from the reader.
+        let mut y = left.y + splits_h + 14.0;
+        let mut notes: Vec<String> = ds.notes.iter().map(|n| tr_dyn(n)).collect();
+        if ds.sampled {
+            notes.push(trf("Only {} rows are kept in memory; they are an even sample of the split, so the counts here are estimates.", &[&util::thousands(ds.rows.len() as u64)]));
+        }
+        if data.hub.is_some() && ds.total_rows.is_some_and(|n| n as usize > ds.rows.len()) {
+            notes.push(trf("These are the first {} rows the Hugging Face datasets-server gives; statistics describe them only.", &[&ds.rows.len()]));
+        }
+        for n in notes {
+            y += ui.paragraph(ui.at(left, 0.0, left.w, y, 20.0), &format!("• {n}"), 12.0, Font::Regular, t.ink2) + 6.0;
+        }
+
+        // Benchmark overlap.
+        let p = ui.panel(right, &tr("Overlap with benchmark questions"));
+        let intro = tr("Each question of the Benchmark tab's quick sample is looked for in these rows by runs of eight words, the way contamination checks are usually done.");
+        let mut y = p.y + ui.paragraph(Rect::new(p.x, p.y, p.w, 40.0), &intro, 12.0, Font::Regular, t.ink2) + 12.0;
+        match self.contamination.as_mut().map(|j| j.done()) {
+            Some(Some(Ok(c))) => {
+                let (msg, color) = if c.found.is_empty() { (trf("None of the {} questions appear in the rows.", &[&c.checked]), t.good) } else { (trf("{} of {} questions appear in the rows.", &[&c.found.len(), &c.checked]), t.warning) };
+                ui.label(ui.at(p, 0.0, p.w, y, 22.0), &msg, 13.5, Font::Bold, color);
+                y += 30.0;
+                for (q, row) in c.found.iter().take(12) {
+                    let line = trf("row {}: {}", &[&(row + 1), &clip(q, 160)]);
+                    y += ui.paragraph(ui.at(p, 0.0, p.w, y, 20.0), &line, 12.0, Font::Regular, t.ink) + 6.0;
+                }
+            }
+            Some(Some(Err(e))) => {
+                let e = e.clone();
+                ui.paragraph(ui.at(p, 0.0, p.w, y, 40.0), &e, 12.0, Font::Regular, t.critical);
+            }
+            _ => {
+                super::working(ui, ui.at(p, 0.0, p.w, y, 30.0), &tr("Looking for the questions"), 0.0);
+                ui.state.animating = true;
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Drawing helpers
+
+/// A row of small number cards; returns the height used.
+fn stat_row(ui: &mut Ui, a: Rect, y: f32, w: f32, cards: &[(String, String)]) -> f32 {
+    let per = ((w + 10.0) / cards.len() as f32 - 10.0).max(90.0);
+    let fit = (((w + 10.0) / (per + 10.0)).floor() as usize).max(1);
+    let lines = cards.len().div_ceil(fit);
+    for (k, (label, value)) in cards.iter().enumerate() {
+        let (col, line) = (k % fit, k / fit);
+        super::stat(ui, ui.at(a, col as f32 * (per + 10.0), per, y + line as f32 * 70.0, 62.0), label, value);
+    }
+    lines as f32 * 70.0 + 10.0
+}
+
+/// A small heading in capitals; returns the height used.
+fn section(ui: &mut Ui, a: Rect, y: f32, w: f32, title: &str) -> f32 {
+    let t = ui.theme.clone();
+    ui.label(ui.at(a, 0.0, w, y, 16.0), title, 10.0, Font::Bold, t.muted);
+    22.0
+}
+
+/// Horizontal bars with a name, a count and a share of `total`; returns the height used.
+fn bars(ui: &mut Ui, r: Rect, items: &[(String, usize)], total: usize, color: Color) -> f32 {
+    let t = ui.theme.clone();
+    let most = items.iter().map(|i| i.1).max().unwrap_or(1).max(1);
+    let name_w = (r.w * 0.34).min(180.0);
+    let num_w = 92.0;
+    let track = (r.w - name_w - num_w - 12.0).max(40.0);
+    for (k, (name, n)) in items.iter().enumerate() {
+        let y = r.y + k as f32 * 22.0;
+        ui.label(ui.at(r, 0.0, name_w - 8.0, y, 20.0), name, 12.0, Font::Regular, t.ink);
+        let bar_w = track * *n as f32 / most as f32;
+        let bar_x = if ui.state.rtl { r.right() - name_w - bar_w } else { r.x + name_w };
+        ui.canvas.fill_round_rect(Rect::new(bar_x, y + 5.0, bar_w.max(2.0), 11.0), 3.0, color);
+        let share = if total > 0 { format!("{}  {:.0}%", util::thousands(*n as u64), 100.0 * *n as f32 / total as f32) } else { util::thousands(*n as u64) };
+        ui.label_right(ui.at(r, r.w - num_w, num_w, y, 20.0), &share, 11.5, Font::Mono, t.ink2);
+    }
+    items.len() as f32 * 22.0
+}
+
+fn clip(s: &str, max: usize) -> String {
+    if s.chars().count() > max {
+        let cut: String = s.chars().take(max).collect();
+        format!("{cut}…")
+    } else {
+        s.to_string()
+    }
+}
+
+/// The first column worth showing statistics for: text, then numbers, then anything.
+fn first_interesting(schema: &[ColumnInfo]) -> usize {
+    schema.iter().position(|c| c.kind == ColumnType::Text && c.distinct > 1).or_else(|| schema.iter().position(|c| matches!(c.kind, ColumnType::Int | ColumnType::Float))).unwrap_or(0)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Work in the background
+
+fn finish(ds: Dataset, hub: Option<Hub>) -> Loaded {
+    let mut schema = stats::schema(&ds.rows);
+    // Declared Image and Audio features (the Hub's) are media even when they arrive as links.
+    for c in schema.iter_mut() {
+        if let Some((_, ty)) = ds.declared.iter().find(|(n, _)| *n == c.name) {
+            if ty.contains("Image") {
+                c.kind = ColumnType::Image;
+            } else if ty.contains("Audio") {
+                c.kind = ColumnType::Audio;
+            }
+        }
+    }
+    let chat = stats::chat_shape(&ds.rows, &schema);
+    let labels = stats::label_columns(&schema);
+    let texts = ds
+        .rows
+        .iter()
+        .map(|r| {
+            let mut s = String::new();
+            stats::row_text(r, &mut s);
+            for (_, v) in r.as_object().unwrap_or(&[]) {
+                if matches!(v, Json::Int(_) | Json::Float(_) | Json::Bool(_)) {
+                    s.push_str(&v.to_compact());
+                    s.push(' ');
+                }
+            }
+            s.to_lowercase()
+        })
+        .collect();
+    Loaded { ds, schema, chat, labels, texts, hub }
+}
+
+fn column_stats(d: &Loaded, column: Option<&str>, kind: Option<ColumnType>, label: bool, engine: Option<Arc<Engine>>, p: &Progress) -> ColStats {
+    let rows = &d.ds.rows;
+    let mut st = ColStats::default();
+    p.set(0.1, tr("Counting"));
+    let Some(name) = column else {
+        // The conversations: statistics over their whole text.
+        let texts: Vec<String> = rows.iter().filter(|r| r.get(&d.chat.column).is_some()).map(|r| conversation_text(r, &d.chat)).collect();
+        fill_text(&mut st, texts, engine, p);
+        if d.chat.kind == "messages" {
+            let mut by: std::collections::BTreeMap<usize, usize> = Default::default();
+            for r in rows {
+                if let Some(a) = r.get(&d.chat.column).and_then(Json::as_array) {
+                    *by.entry(a.len()).or_default() += 1;
+                }
+            }
+            st.turns = by.into_iter().map(|(k, n)| (k.to_string(), n)).collect();
+        }
+        return st;
+    };
+    st.values = rows.iter().filter(|r| r.get(name).is_some_and(|v| !v.is_null())).count();
+    if label {
+        st.balance = stats::class_balance(rows, name);
+    }
+    match kind {
+        Some(ColumnType::Int) | Some(ColumnType::Float) | Some(ColumnType::Bool) if !label || kind != Some(ColumnType::Bool) => {
+            let values: Vec<f64> = rows.iter().filter_map(|r| r.get(name)).filter_map(|v| v.as_f64().or_else(|| v.as_bool().map(|b| b as i32 as f64))).collect();
+            let n = stats::numeric(values.iter().copied());
+            st.hist[0] = Some(hist(&values, &n));
+            st.numeric = Some(n);
+        }
+        Some(ColumnType::Text) if !label => {
+            let texts: Vec<String> = rows.iter().filter_map(|r| r.get(name).and_then(Json::as_str)).map(String::from).collect();
+            fill_text(&mut st, texts, engine, p);
+        }
+        Some(ColumnType::List) => {
+            // Lists: their lengths, and messages as text.
+            let values: Vec<f64> = rows.iter().filter_map(|r| r.get(name).and_then(Json::as_array)).map(|a| a.len() as f64).collect();
+            let n = stats::numeric(values.iter().copied());
+            st.hist[0] = Some(hist(&values, &n));
+            st.numeric = Some(n);
+        }
+        _ => {}
+    }
+    st
+}
+
+/// What to send a model from a row: the first user message of a conversation, else the prompt
+/// column, else the row's main text.
+fn row_prompt(row: &Json, chat: &ChatShape) -> String {
+    if chat.kind == "messages" {
+        if let Some(m) = row.get(&chat.column).and_then(Json::as_array).and_then(|ms| ms.iter().find(|m| matches!(stats::message_role(m), Some("user" | "human" | "prompter")))) {
+            return stats::message_text(m);
+        }
+    }
+    if let Some(v) = row.get(&chat.column).and_then(Json::as_str) {
+        return v.to_string();
+    }
+    stats::main_text(row, &chat.column)
+}
+
+fn conversation_text(row: &Json, chat: &ChatShape) -> String {
+    if chat.kind == "messages" {
+        return stats::main_text(row, &chat.column);
+    }
+    let mut s = String::new();
+    for c in [&chat.column, &chat.response_column] {
+        if let Some(v) = row.get(c).and_then(Json::as_str) {
+            s.push_str(v);
+            s.push('\n');
+        }
+    }
+    s
+}
+
+fn fill_text(st: &mut ColStats, texts: Vec<String>, engine: Option<Arc<Engine>>, p: &Progress) {
+    st.values = texts.len();
+    p.set(0.3, tr("Looking for duplicates"));
+    let mut tx = stats::text(&texts);
+    let chars: Vec<f64> = texts.iter().map(|t| t.chars().count() as f64).collect();
+    let words: Vec<f64> = texts.iter().map(|t| t.split_whitespace().count() as f64).collect();
+    st.hist[1] = Some(hist(&chars, &tx.chars));
+    st.hist[2] = Some(hist(&words, &tx.words));
+    if let Some(e) = engine {
+        p.set(0.7, tr("Counting tokens"));
+        // Up to 4000 texts, each cut at 20 000 characters, keep it to a few seconds.
+        let counts: Vec<f64> = texts.iter().take(4000).map(|s| {
+            let cut: String = s.chars().take(20_000).collect();
+            e.tokenizer.encode(&cut).len() as f64
+        }).collect();
+        let n = stats::numeric(counts.iter().copied());
+        st.hist[3] = Some(hist(&counts, &n));
+        tx.tokens = Some(n);
+    }
+    st.longest = texts.get(tx.longest).cloned().unwrap_or_default();
+    st.shortest = texts.get(tx.shortest).cloned().unwrap_or_default();
+    st.text = Some(tx);
+}
+
+/// Look for the built-in benchmark questions in the rows by 8-word runs.
+fn contamination(d: &Loaded, p: &Progress) -> Contamination {
+    let items = crate::bench::builtin_items();
+    let n = 8;
+    let hash = |ws: &[String]| {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        ws.hash(&mut h);
+        h.finish()
+    };
+    // Every 8-word run of every question, pointing back at the question.
+    let mut grams: HashMap<u64, usize> = HashMap::new();
+    for (q, item) in items.iter().enumerate() {
+        let ws = minhash::words(&item.question);
+        if ws.len() < n {
+            if !ws.is_empty() {
+                grams.insert(hash(&ws), q);
+            }
+            continue;
+        }
+        for w in ws.windows(n) {
+            grams.insert(hash(w), q);
+        }
+    }
+    // Window lengths to try: eight, and the length of each shorter question.
+    let mut lengths: Vec<usize> = items.iter().map(|it| minhash::words(&it.question).len().min(n)).filter(|&l| l > 0).collect();
+    lengths.sort_unstable();
+    lengths.dedup();
+    let mut found: Vec<Option<usize>> = vec![None; items.len()];
+    for (i, text) in d.texts.iter().enumerate() {
+        if i % 500 == 0 {
+            p.set(i as f32 / d.texts.len().max(1) as f32, tr("Looking for the questions"));
+            if p.cancelled() {
+                break;
+            }
+        }
+        let ws = minhash::words(text);
+        for &len in &lengths {
+            for w in ws.windows(len) {
+                if let Some(&q) = grams.get(&hash(w)) {
+                    found[q].get_or_insert(i);
+                }
+            }
+        }
+    }
+    Contamination { checked: items.len(), found: found.iter().enumerate().filter_map(|(q, r)| r.map(|r| (items[q].question.clone(), r))).collect() }
+}
+
+#[derive(Clone, Copy)]
+enum MediaKind {
+    Image,
+    Audio,
+}
+
+/// Is this value a picture or a sound: a local one (path or bytes) or a Hub link?
+fn media_of(v: &Json) -> Option<MediaKind> {
+    match stats::media_kind(v) {
+        Some(ColumnType::Image) => return Some(MediaKind::Image),
+        Some(ColumnType::Audio) => return Some(MediaKind::Audio),
+        _ => {}
+    }
+    let first = v.as_array().and_then(|a| a.first()).unwrap_or(v);
+    let src = first.get("src").and_then(Json::as_str)?;
+    if !src.starts_with("http") {
+        return None;
+    }
+    let ty = first.get("type").and_then(Json::as_str).unwrap_or("");
+    if ty.starts_with("audio") || [".wav", ".mp3", ".flac", ".ogg"].iter().any(|e| src.split('?').next().unwrap_or("").ends_with(e)) {
+        Some(MediaKind::Audio)
+    } else {
+        Some(MediaKind::Image)
+    }
+}
+
+fn scratch_file(ext: &str) -> PathBuf {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static N: AtomicUsize = AtomicUsize::new(0);
+    let dir = std::env::temp_dir().join("modeldive-datasets");
+    let _ = std::fs::create_dir_all(&dir);
+    dir.join(format!("{}-{}.{ext}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)))
+}
+
+/// A picture or sound from a cell as something to draw.
+fn load_media(v: &Json, base: Option<&Path>, kind: MediaKind) -> Result<Media, String> {
+    let first = v.as_array().and_then(|a| a.first()).unwrap_or(v);
+    let path_str = first.get("path").and_then(Json::as_str).or_else(|| first.as_str()).unwrap_or("");
+    let ext = path_str.rsplit('.').next().filter(|e| e.len() <= 5 && !e.contains('/')).unwrap_or(match kind {
+        MediaKind::Image => "png",
+        MediaKind::Audio => "wav",
+    });
+    let mut temp = None;
+    let file: PathBuf = if let Some(src) = first.get("src").and_then(Json::as_str) {
+        let url_ext = src
+            .split('?')
+            .next()
+            .unwrap_or("")
+            .rsplit('.')
+            .next()
+            .filter(|e| e.len() <= 5 && e.chars().all(|c| c.is_ascii_alphanumeric()))
+            .unwrap_or(match kind {
+                MediaKind::Image => "png",
+                MediaKind::Audio => "wav",
+            });
+        let out = scratch_file(url_ext);
+        let code = crate::net::download(&crate::net::Request::get(src).timeout(30), &out)?;
+        if !(200..300).contains(&code) {
+            let _ = std::fs::remove_file(&out);
+            return Err(tr("Could not download it"));
+        }
+        temp = Some(out.clone());
+        out
+    } else if let Some(bytes) = v.get("bytes").and_then(datasets::bytes_of).filter(|b| !b.is_empty()) {
+        if matches!(kind, MediaKind::Audio) && bytes.starts_with(b"RIFF") {
+            let (samples, rate) = modeldive_engine::audio::read_wav(&bytes).map_err(|e| e.to_string())?;
+            return Ok(wave(&samples, rate));
+        }
+        let out = scratch_file(ext);
+        std::fs::write(&out, &bytes).map_err(|e| e.to_string())?;
+        temp = Some(out.clone());
+        out
+    } else if !path_str.is_empty() {
+        let p = PathBuf::from(path_str);
+        match base {
+            Some(b) if p.is_relative() && !p.exists() => b.join(p),
+            _ => p,
+        }
+    } else {
+        return Err(tr("No picture or sound in this cell"));
+    };
+    let result = match kind {
+        MediaKind::Image => modeldive_engine::image::open(&file).map_err(|e| e.to_string()).map(|img| {
+            let scale = (480.0 / img.width.max(img.height) as f32).min(1.0);
+            let img = if scale < 1.0 { img.resize(((img.width as f32 * scale) as usize).max(1), ((img.height as f32 * scale) as usize).max(1)) } else { img };
+            let px = img.rgb.chunks(3).map(|c| 0xFF00_0000 | ((c[0].clamp(0.0, 255.0) as u32) << 16) | ((c[1].clamp(0.0, 255.0) as u32) << 8) | c[2].clamp(0.0, 255.0) as u32).collect();
+            Media::Image(img.width, img.height, px)
+        }),
+        MediaKind::Audio => modeldive_engine::audio::load(&file).map_err(|e| e.to_string()).map(|s| wave(&s, modeldive_engine::audio::SAMPLE_RATE)),
+    };
+    if let Some(t) = temp {
+        let _ = std::fs::remove_file(t);
+    }
+    result
+}
+
+fn wave(samples: &[f32], rate: u32) -> Media {
+    let cols = 400;
+    let per = samples.len().div_ceil(cols).max(1);
+    let env = samples.chunks(per).map(|c| (c.iter().cloned().fold(0.0, f32::min), c.iter().cloned().fold(0.0, f32::max))).collect();
+    Media::Wave(env, samples.len() as f32 / rate.max(1) as f32)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Hugging Face datasets-server
+
+/// "owner/name", "hf:owner/name", "hf://datasets/owner/name" or a huggingface.co/datasets URL as a dataset id.
+fn hub_id(s: &str) -> Option<String> {
+    let s = s.trim().trim_end_matches('/');
+    let s = s
+        .strip_prefix("hf://datasets/")
+        .or_else(|| s.strip_prefix("hf://"))
+        .or_else(|| s.strip_prefix("hf:"))
+        .or_else(|| s.strip_prefix("https://huggingface.co/datasets/"))
+        .or_else(|| s.strip_prefix("huggingface.co/datasets/"))
+        .unwrap_or(s);
+    let parts: Vec<&str> = s.split('/').collect();
+    let ok = |p: &str| !p.is_empty() && p.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
+    if s.starts_with('.') || s.starts_with('~') || parts.len() > 2 || !parts.iter().all(|p| ok(p)) {
+        return None;
+    }
+    Some(s.to_string())
+}
+
+fn encode(s: &str) -> String {
+    s.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
+}
+
+fn hub_base() -> String {
+    match std::env::var("MODELDIVE_DATASETS_SERVER") {
+        Ok(s) if !s.trim().is_empty() => s.trim().trim_end_matches('/').to_string(),
+        _ => "https://datasets-server.huggingface.co".to_string(),
+    }
+}
+
+fn hub_get_from(base: &str, query: &str) -> Result<Json, String> {
+    let url = format!("{}/{query}", base.trim_end_matches('/'));
+    let (code, body) = crate::net::send(&crate::net::Request::get(&url))?;
+    if code != 200 {
+        let msg = Json::parse(&body).ok().and_then(|j| j.get("error").and_then(Json::as_str).map(String::from)).unwrap_or_else(|| body.chars().take(200).collect());
+        return Err(trf("Hugging Face answered {}: {}", &[&code, &msg]));
+    }
+    Json::parse(&body).map_err(|e| e.to_string())
+}
+
+fn hub_load(dataset: &str, config: Option<String>, split: Option<String>, query: &str, p: &Progress) -> Result<Loaded, String> {
+    hub_load_from(&hub_base(), dataset, config, split, query, p)
+}
+
+fn hub_load_from(base: &str, dataset: &str, config: Option<String>, split: Option<String>, query: &str, p: &Progress) -> Result<Loaded, String> {
+    p.set(0.1, trf("Asking Hugging Face about {}", &[&dataset]));
+    let j = hub_get_from(base, &format!("splits?dataset={}", encode(dataset)))?;
+    let pairs: Vec<(String, String)> = j.get("splits").and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(|s| Some((s.get("config")?.as_str()?.to_string(), s.get("split")?.as_str()?.to_string()))).collect();
+    if pairs.is_empty() {
+        return Err(tr("Hugging Face lists no splits for this dataset."));
+    }
+    let config = config.filter(|c| pairs.iter().any(|p| p.0 == *c)).unwrap_or_else(|| pairs.iter().find(|p| p.0 == "default").unwrap_or(&pairs[0]).0.clone());
+    let in_config: Vec<&(String, String)> = pairs.iter().filter(|p| p.0 == config).collect();
+    let split = split.filter(|s| in_config.iter().any(|p| p.1 == *s)).unwrap_or_else(|| in_config.iter().find(|p| p.1 == "train").unwrap_or(&in_config[0]).1.clone());
+    if p.cancelled() {
+        return Err(tr("Stopped"));
+    }
+    // Split sizes (best effort: not every dataset has them).
+    let mut splits: Vec<Split> = in_config.iter().map(|(_, s)| Split { name: s.clone(), rows: None, files: Vec::new(), bytes: 0 }).collect();
+    if let Ok(size) = hub_get_from(base, &format!("size?dataset={}", encode(dataset))) {
+        for s in size.at(&["size", "splits"]).and_then(Json::as_array).unwrap_or(&[]) {
+            if s.get("config").and_then(Json::as_str) != Some(config.as_str()) {
+                continue;
+            }
+            let name = s.get("split").and_then(Json::as_str).unwrap_or("");
+            if let Some(sp) = splits.iter_mut().find(|x| x.name == name) {
+                sp.rows = s.get("num_rows").and_then(Json::as_i64).map(|n| n as u64);
+                sp.bytes = s.get("num_bytes_parquet_files").and_then(Json::as_i64).unwrap_or(0) as u64;
+            }
+        }
+    }
+    p.set(0.5, trf("Fetching the first rows of {}", &[&split]));
+    let page = if query.is_empty() {
+        hub_get_from(base, &format!("rows?dataset={}&config={}&split={}&offset=0&length={HUB_ROWS}", encode(dataset), encode(&config), encode(&split)))?
+    } else {
+        hub_get_from(base, &format!("search?dataset={}&config={}&split={}&query={}&offset=0&length={HUB_ROWS}", encode(dataset), encode(&config), encode(&split), encode(query)))?
+    };
+    let rows: Vec<Json> = page.get("rows").and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(|r| r.get("row").cloned()).collect();
+    let declared: Vec<(String, String)> = page
+        .get("features")
+        .and_then(Json::as_array)
+        .unwrap_or(&[])
+        .iter()
+        .filter_map(|f| {
+            let name = f.get("name")?.as_str()?.to_string();
+            let ty = f.get("type")?;
+            let s = ty.get("dtype").and_then(Json::as_str).map(String::from).or_else(|| ty.get("_type").and_then(Json::as_str).map(String::from)).or_else(|| ty.as_array().map(|_| "list".to_string())).unwrap_or_else(|| "struct".into());
+            let s = if ty.get("_type").and_then(Json::as_str) == Some("ClassLabel") { "ClassLabel".into() } else { s };
+            Some((name, s))
+        })
+        .collect();
+    let split_rows = splits.iter().find(|s| s.name == split).and_then(|s| s.rows);
+    let total = if query.is_empty() { page.get("num_rows_total").and_then(Json::as_i64).map(|n| n as u64).or(split_rows) } else { page.get("num_rows_total").and_then(Json::as_i64).map(|n| n as u64) };
+    let bytes = splits.iter().map(|s| s.bytes).sum();
+    let ds = Dataset {
+        name: dataset.to_string(),
+        source: format!("https://huggingface.co/datasets/{dataset}"),
+        format: mark("Hugging Face").into(),
+        split: split.clone(),
+        splits,
+        sampled: false,
+        rows,
+        total_rows: total,
+        bytes,
+        declared,
+        notes: Vec::new(),
+    };
+    Ok(finish(ds, Some(Hub { id: dataset.to_string(), config, split, pairs, query: query.to_string() })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use modeldive_core::obj;
+
+    #[test]
+    fn hub_ids() {
+        assert_eq!(hub_id("allenai/ai2_arc").as_deref(), Some("allenai/ai2_arc"));
+        assert_eq!(hub_id("hf:squad").as_deref(), Some("squad"));
+        assert_eq!(hub_id("https://huggingface.co/datasets/openai/gsm8k/").as_deref(), Some("openai/gsm8k"));
+        assert_eq!(hub_id("/Users/me/data.jsonl"), None);
+        assert_eq!(hub_id("a/b/c"), None);
+        assert_eq!(encode("a b/c"), "a%20b%2Fc");
+    }
+
+    #[test]
+    fn finds_benchmark_questions() {
+        let q = crate::bench::builtin_items()[0].question.clone();
+        let rows = vec![obj! { "text" => format!("Some intro words. {q} And more after it.") }, obj! { "text" => "nothing to see here" }];
+        let ds = Dataset { name: "t".into(), source: String::new(), format: "jsonl".into(), split: "train".into(), splits: Vec::new(), rows, total_rows: None, sampled: false, bytes: 0, declared: Vec::new(), notes: Vec::new() };
+        let d = finish(ds, None);
+        let c = contamination(&d, &Progress::default());
+        assert_eq!(c.found.first().map(|f| f.1), Some(0));
+        assert!(c.found.iter().all(|f| f.1 == 0));
+    }
+
+    #[test]
+    fn hub_media_links() {
+        assert!(matches!(media_of(&obj! { "src" => "https://x/y.jpg", "height" => 3i64, "width" => 4i64 }), Some(MediaKind::Image)));
+        let audio = Json::Array(vec![obj! { "src" => "https://x/y.wav", "type" => "audio/wav" }]);
+        assert!(matches!(media_of(&audio), Some(MediaKind::Audio)));
+        assert!(media_of(&Json::Str("hello".into())).is_none());
+    }
+
+    #[test]
+    fn datasets_export_csv_jsonl_parquet_arrow_and_notices() {
+        let dir = std::env::temp_dir().join(format!("modeldive-ds-export-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+
+        let rows = vec![
+            obj! { "id" => 1i64, "label" => "cat", "score" => 0.92f64, "text" => "hello, world" },
+            obj! { "id" => 2i64, "label" => "dog", "score" => 0.41f64, "text" => "second row" },
+            obj! { "id" => 3i64, "label" => "bird", "score" => 0.85f64, "text" => "third row" },
+        ];
+        let ds = Dataset { name: "sample".into(), source: String::new(), format: "jsonl".into(), split: "train".into(), splits: Vec::new(), rows, total_rows: Some(3), sampled: false, bytes: 0, declared: Vec::new(), notes: Vec::new() };
+        let mut view = Datasets { data: Some(Arc::new(finish(ds, None))), matches: vec![0, 2], applied: Some("".into()), ..Default::default() };
+        let mut ctx = Ctx::new(crate::settings::Settings::default(), Vec::new());
+
+        // Export CSV via save_to (only filtered matches: rows 0 and 2) and verify Success notice + read-back.
+        let csv_path = dir.join("out.csv");
+        view.save_to(&mut ctx, &csv_path.display().to_string());
+        assert_eq!(ctx.notice_kind.as_ref().map(|(k, _)| *k), Some(modeldive_ui::NoticeKind::Success));
+        let back_csv = datasets::open(&csv_path, 100).expect("read exported csv");
+        assert_eq!(back_csv.rows.len(), 2);
+        assert_eq!(back_csv.rows[0].get("label").and_then(Json::as_str), Some("cat"));
+        assert_eq!(back_csv.rows[0].get("text").and_then(Json::as_str), Some("hello, world"));
+        assert_eq!(back_csv.rows[1].get("label").and_then(Json::as_str), Some("bird"));
+
+        // Export JSONL and read back.
+        let jsonl_path = dir.join("out.jsonl");
+        view.save_to(&mut ctx, &jsonl_path.display().to_string());
+        assert_eq!(ctx.notice_kind.as_ref().map(|(k, _)| *k), Some(modeldive_ui::NoticeKind::Success));
+        let back_jsonl = datasets::open(&jsonl_path, 100).expect("read exported jsonl");
+        assert_eq!(back_jsonl.rows.len(), 2);
+        assert_eq!(back_jsonl.rows[1].get("id").and_then(Json::as_i64), Some(3));
+
+        // Export Parquet and Arrow IPC and read both back cleanly via core::datasets::open.
+        let parquet_path = dir.join("out.parquet");
+        view.save_to(&mut ctx, &parquet_path.display().to_string());
+        assert_eq!(ctx.notice_kind.as_ref().map(|(k, _)| *k), Some(modeldive_ui::NoticeKind::Success));
+        let back_pq = datasets::open(&parquet_path, 100).expect("read exported parquet");
+        assert_eq!(back_pq.rows.len(), 2);
+        assert_eq!(back_pq.rows[0].get("label").and_then(Json::as_str), Some("cat"));
+        assert_eq!(back_pq.rows[1].get("label").and_then(Json::as_str), Some("bird"));
+
+        let arrow_path = dir.join("out.arrow");
+        view.save_to(&mut ctx, &arrow_path.display().to_string());
+        assert_eq!(ctx.notice_kind.as_ref().map(|(k, _)| *k), Some(modeldive_ui::NoticeKind::Success));
+        let back_arrow = datasets::open(&arrow_path, 100).expect("read exported arrow");
+        assert_eq!(back_arrow.rows.len(), 2);
+        assert_eq!(back_arrow.rows[0].get("label").and_then(Json::as_str), Some("cat"));
+
+        // Export WebDataset .tar shard and verify non-empty tar output.
+        let tar_path = dir.join("out.tar");
+        view.save_to(&mut ctx, &tar_path.display().to_string());
+        assert_eq!(ctx.notice_kind.as_ref().map(|(k, _)| *k), Some(modeldive_ui::NoticeKind::Success));
+        let shard0 = dir.join("out-000000.tar");
+        let tar_bytes = std::fs::read(if shard0.exists() { &shard0 } else { &tar_path }).expect("read tar shard");
+        assert!(tar_bytes.len() >= 1024);
+
+        // Unwritable destination produces NoticeKind::Error (never silently ignored).
+        let bad_path = dir.join("no-such-dir").join("fail.jsonl");
+        view.save_to(&mut ctx, &bad_path.display().to_string());
+        assert_eq!(ctx.notice_kind.as_ref().map(|(k, _)| *k), Some(modeldive_ui::NoticeKind::Error));
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn hub_media_preview_end_to_end_via_loopback_server() {
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+
+        // Build a tiny valid 4×4 red PNG and a valid 0.1 s 440 Hz 16-bit PCM WAV.
+        let mut c = modeldive_ui::Canvas::new(4, 4, 1.0);
+        c.clear(modeldive_ui::Color::rgb(220, 40, 60));
+        let png_bytes = modeldive_ui::png::encode(&c.px, 4, 4);
+
+        let sr = 16000u32;
+        let samples = 1600usize;
+        let data_bytes = (samples * 2) as u32;
+        let mut wav_bytes = Vec::with_capacity(44 + data_bytes as usize);
+        wav_bytes.extend_from_slice(b"RIFF");
+        wav_bytes.extend_from_slice(&(36 + data_bytes).to_le_bytes());
+        wav_bytes.extend_from_slice(b"WAVEfmt ");
+        wav_bytes.extend_from_slice(&16u32.to_le_bytes());
+        wav_bytes.extend_from_slice(&1u16.to_le_bytes()); // PCM
+        wav_bytes.extend_from_slice(&1u16.to_le_bytes()); // mono
+        wav_bytes.extend_from_slice(&sr.to_le_bytes());
+        wav_bytes.extend_from_slice(&(sr * 2).to_le_bytes());
+        wav_bytes.extend_from_slice(&2u16.to_le_bytes());
+        wav_bytes.extend_from_slice(&16u16.to_le_bytes());
+        wav_bytes.extend_from_slice(b"data");
+        wav_bytes.extend_from_slice(&data_bytes.to_le_bytes());
+        for i in 0..samples {
+            let v = ((i as f32 * 440.0 * std::f32::consts::TAU / sr as f32).sin() * 20000.0) as i16;
+            wav_bytes.extend_from_slice(&v.to_le_bytes());
+        }
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let base = format!("http://{addr}");
+        let base_srv = base.clone();
+        let handle = std::thread::spawn(move || {
+            for _ in 0..10 {
+                let Ok((mut stream, _)) = listener.accept() else { break };
+                let mut buf = [0u8; 4096];
+                let n = stream.read(&mut buf).unwrap_or(0);
+                let req = String::from_utf8_lossy(&buf[..n]);
+                let path = req.lines().next().and_then(|l| l.split_whitespace().nth(1)).unwrap_or("/");
+                let (status, ctype, body): (&str, &str, Vec<u8>) = if path.starts_with("/splits?dataset=acme%2Fmissing") {
+                    ("404 Not Found", "application/json", br#"{"error":"Dataset not found"}"#.to_vec())
+                } else if path.starts_with("/splits?") {
+                    ("200 OK", "application/json", br#"{"splits":[{"config":"default","split":"train"},{"config":"default","split":"test"}]}"#.to_vec())
+                } else if path.starts_with("/size?") {
+                    ("200 OK", "application/json", br#"{"size":{"splits":[{"config":"default","split":"train","num_rows":2,"num_bytes_parquet_files":2048}]}}"#.to_vec())
+                } else if path.starts_with("/rows?") {
+                    let j = format!(
+                        r#"{{"num_rows_total":2,"features":[{{"name":"image","type":{{"_type":"Image"}}}},{{"name":"audio","type":{{"_type":"Audio"}}}},{{"name":"caption","type":{{"dtype":"string"}}}}],"rows":[{{"row":{{"image":{{"src":"{base_srv}/assets/sample.png","width":4,"height":4}},"audio":[{{"src":"{base_srv}/assets/tone.wav","type":"audio/wav"}}],"caption":"red square cat"}}}},{{"row":{{"image":{{"src":"{base_srv}/assets/missing.png","width":4,"height":4}},"caption":"broken link"}}}}]}}"#
+                    );
+                    ("200 OK", "application/json", j.into_bytes())
+                } else if path.starts_with("/search?") {
+                    let j = r#"{"num_rows_total":1,"features":[{"name":"caption","type":{"dtype":"string"}}],"rows":[{"row":{"caption":"red square cat"}}]}"#.to_string();
+                    ("200 OK", "application/json", j.into_bytes())
+                } else if path == "/assets/sample.png" {
+                    ("200 OK", "image/png", png_bytes.clone())
+                } else if path == "/assets/tone.wav" {
+                    ("200 OK", "audio/wav", wav_bytes.clone())
+                } else {
+                    ("404 Not Found", "text/plain", b"not found".to_vec())
+                };
+                let head = format!("HTTP/1.1 {status}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
+                let _ = stream.write_all(head.as_bytes());
+                let _ = stream.write_all(&body);
+            }
+        });
+
+        let p = Progress::default();
+        let loaded = hub_load_from(&base, "acme/media-demo", None, None, "", &p).expect("hub_load_from");
+        assert_eq!(loaded.ds.rows.len(), 2);
+        assert_eq!(loaded.ds.total_rows, Some(2));
+        assert_eq!(loaded.ds.splits.len(), 2);
+        assert_eq!(loaded.ds.bytes, 2048);
+
+        // Image preview downloads and decodes the 4×4 PNG from the loopback server.
+        let img_cell = loaded.ds.rows[0].get("image").unwrap();
+        assert!(matches!(media_of(img_cell), Some(MediaKind::Image)));
+        match load_media(img_cell, None, MediaKind::Image).expect("load image media") {
+            Media::Image(w, h, px) => {
+                assert_eq!((w, h), (4, 4));
+                assert_eq!(px.len(), 16);
+                let r = (px[0] >> 16) & 255;
+                let g = (px[0] >> 8) & 255;
+                let b = px[0] & 255;
+                assert!(r > 200 && g < 60 && b < 80, "unexpected pixel ({r},{g},{b})");
+            }
+            _ => panic!("expected Media::Image"),
+        }
+
+        // Audio preview downloads and decodes the 440 Hz WAV into a waveform envelope.
+        let aud_cell = loaded.ds.rows[0].get("audio").unwrap();
+        assert!(matches!(media_of(aud_cell), Some(MediaKind::Audio)));
+        match load_media(aud_cell, None, MediaKind::Audio).expect("load audio media") {
+            Media::Wave(env, secs) => {
+                assert!(!env.is_empty());
+                assert!((secs - 0.1).abs() < 0.02, "unexpected duration {secs}");
+                let peak = env.iter().map(|(_, hi)| *hi).fold(0.0f32, f32::max);
+                assert!(peak > 0.3, "expected audible wave peak, got {peak}");
+            }
+            _ => panic!("expected Media::Wave"),
+        }
+
+        // HTTP 404 on broken media URL returns an error cleanly instead of trying to decode HTML.
+        let missing_cell = loaded.ds.rows[1].get("image").unwrap();
+        assert!(load_media(missing_cell, None, MediaKind::Image).is_err());
+
+        // Hub search endpoint works end-to-end.
+        let searched = hub_load_from(&base, "acme/media-demo", None, None, "cat", &p).expect("hub search");
+        assert_eq!(searched.ds.rows.len(), 1);
+        assert_eq!(searched.ds.rows[0].get("caption").and_then(Json::as_str), Some("red square cat"));
+
+        // Missing Hub dataset surfaces a clear error with HTTP 404 detail.
+        let err = hub_load_from(&base, "acme/missing", None, None, "", &p).err().expect("expected 404");
+        assert!(err.contains("404") && err.contains("Dataset not found"), "got: {err}");
+
+        let _ = handle.join();
+    }
+
+    #[test]
+    fn demo_dataset_csv_and_hub_id_parse_cleanly() {
+        assert_eq!(hub_id("hf://datasets/openai/gsm8k").as_deref(), Some("openai/gsm8k"));
+        assert_eq!(hub_id("hf://stanfordnlp/imdb").as_deref(), Some("stanfordnlp/imdb"));
+        assert_eq!(hub_id("https://huggingface.co/datasets/scikit-learn/iris").as_deref(), Some("scikit-learn/iris"));
+
+        let dir = std::env::temp_dir().join(format!("modeldive-demo-ds-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let csv_path = dir.join("demo_models_dataset.csv");
+        std::fs::write(&csv_path, DEMO_DATASET_CSV).unwrap();
+        let ds = datasets::open(&csv_path, 100).expect("open demo_models_dataset.csv");
+        assert_eq!(ds.rows.len(), 40, "expected exactly 40 demo rows");
+        for col in ["model", "family", "params_m", "context_k", "mmlu", "tok_per_sec", "license", "prompt"] {
+            assert!(ds.rows[0].get(col).is_some(), "missing column {col}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

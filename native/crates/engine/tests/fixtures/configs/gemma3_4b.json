@@ -1,0 +1,11 @@
+{
+ "expect": "vlm",
+ "config": {
+  "architectures": [
+   "Gemma3ForConditionalGeneration"
+  ],
+  "model_type": "gemma3",
+  "vision_config": {},
+  "text_config": {}
+ }
+}

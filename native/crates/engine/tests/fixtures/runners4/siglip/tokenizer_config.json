@@ -1,0 +1,1 @@
+{"tokenizer_class": "SiglipTokenizer", "model_max_length": 64, "eos_token": "</s>", "pad_token": "</s>", "unk_token": "<unk>", "do_lower_case": true}

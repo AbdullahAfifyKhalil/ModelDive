@@ -1,0 +1,7 @@
+{
+ "expect": "sdxl",
+ "tensors": [
+  "model.diffusion_model.input_blocks.0.0.weight",
+  "conditioner.embedders.1.model.ln_final.weight"
+ ]
+}

@@ -1,0 +1,6443 @@
+saved_model_schema_version: 1
+meta_graphs {
+  meta_info_def {
+    stripped_op_list {
+      op {
+        name: "AddV2"
+        input_arg {
+          name: "x"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "y"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "z"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_BFLOAT16
+              type: DT_HALF
+              type: DT_FLOAT
+              type: DT_DOUBLE
+              type: DT_UINT8
+              type: DT_UINT16
+              type: DT_UINT32
+              type: DT_UINT64
+              type: DT_INT8
+              type: DT_INT16
+              type: DT_INT32
+              type: DT_INT64
+              type: DT_COMPLEX64
+              type: DT_COMPLEX128
+            }
+          }
+        }
+        is_aggregate: true
+        is_commutative: true
+      }
+      op {
+        name: "AssignVariableOp"
+        input_arg {
+          name: "resource"
+          type: DT_RESOURCE
+        }
+        input_arg {
+          name: "value"
+          type_attr: "dtype"
+        }
+        attr {
+          name: "dtype"
+          type: "type"
+        }
+        attr {
+          name: "validate_shape"
+          type: "bool"
+          default_value {
+            b: false
+          }
+        }
+        is_stateful: true
+      }
+      op {
+        name: "BiasAdd"
+        input_arg {
+          name: "value"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "bias"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_FLOAT
+              type: DT_DOUBLE
+              type: DT_INT32
+              type: DT_UINT8
+              type: DT_INT16
+              type: DT_INT8
+              type: DT_COMPLEX64
+              type: DT_INT64
+              type: DT_QINT8
+              type: DT_QUINT8
+              type: DT_QINT32
+              type: DT_BFLOAT16
+              type: DT_QINT16
+              type: DT_QUINT16
+              type: DT_UINT16
+              type: DT_COMPLEX128
+              type: DT_HALF
+              type: DT_UINT32
+              type: DT_UINT64
+            }
+          }
+        }
+        attr {
+          name: "data_format"
+          type: "string"
+          default_value {
+            s: "NHWC"
+          }
+          allowed_values {
+            list {
+              s: "NHWC"
+              s: "NCHW"
+            }
+          }
+        }
+      }
+      op {
+        name: "Cast"
+        input_arg {
+          name: "x"
+          type_attr: "SrcT"
+        }
+        output_arg {
+          name: "y"
+          type_attr: "DstT"
+        }
+        attr {
+          name: "SrcT"
+          type: "type"
+        }
+        attr {
+          name: "DstT"
+          type: "type"
+        }
+        attr {
+          name: "Truncate"
+          type: "bool"
+          default_value {
+            b: false
+          }
+        }
+      }
+      op {
+        name: "ConcatV2"
+        input_arg {
+          name: "values"
+          type_attr: "T"
+          number_attr: "N"
+        }
+        input_arg {
+          name: "axis"
+          type_attr: "Tidx"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "N"
+          type: "int"
+          has_minimum: true
+          minimum: 2
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+        attr {
+          name: "Tidx"
+          type: "type"
+          default_value {
+            type: DT_INT32
+          }
+          allowed_values {
+            list {
+              type: DT_INT32
+              type: DT_INT64
+            }
+          }
+        }
+      }
+      op {
+        name: "Const"
+        output_arg {
+          name: "output"
+          type_attr: "dtype"
+        }
+        attr {
+          name: "value"
+          type: "tensor"
+        }
+        attr {
+          name: "dtype"
+          type: "type"
+        }
+      }
+      op {
+        name: "DisableCopyOnRead"
+        input_arg {
+          name: "resource"
+          type: DT_RESOURCE
+        }
+        is_stateful: true
+      }
+      op {
+        name: "Einsum"
+        input_arg {
+          name: "inputs"
+          type_attr: "T"
+          number_attr: "N"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "equation"
+          type: "string"
+        }
+        attr {
+          name: "N"
+          type: "int"
+          has_minimum: true
+          minimum: 1
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+      }
+      op {
+        name: "Erfc"
+        input_arg {
+          name: "x"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "y"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_BFLOAT16
+              type: DT_HALF
+              type: DT_FLOAT
+              type: DT_DOUBLE
+            }
+          }
+        }
+      }
+      op {
+        name: "ExpandDims"
+        input_arg {
+          name: "input"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "dim"
+          type_attr: "Tdim"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+        attr {
+          name: "Tdim"
+          type: "type"
+          default_value {
+            type: DT_INT32
+          }
+          allowed_values {
+            list {
+              type: DT_INT32
+              type: DT_INT64
+            }
+          }
+        }
+      }
+      op {
+        name: "GatherV2"
+        input_arg {
+          name: "params"
+          type_attr: "Tparams"
+        }
+        input_arg {
+          name: "indices"
+          type_attr: "Tindices"
+        }
+        input_arg {
+          name: "axis"
+          type_attr: "Taxis"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "Tparams"
+        }
+        attr {
+          name: "batch_dims"
+          type: "int"
+          default_value {
+            i: 0
+          }
+        }
+        attr {
+          name: "Tparams"
+          type: "type"
+        }
+        attr {
+          name: "Tindices"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_INT16
+              type: DT_INT32
+              type: DT_INT64
+            }
+          }
+        }
+        attr {
+          name: "Taxis"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_INT32
+              type: DT_INT64
+            }
+          }
+        }
+      }
+      op {
+        name: "Identity"
+        input_arg {
+          name: "input"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+      }
+      op {
+        name: "LeakyRelu"
+        input_arg {
+          name: "features"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "activations"
+          type_attr: "T"
+        }
+        attr {
+          name: "alpha"
+          type: "float"
+          default_value {
+            f: 0.2
+          }
+        }
+        attr {
+          name: "T"
+          type: "type"
+          default_value {
+            type: DT_FLOAT
+          }
+          allowed_values {
+            list {
+              type: DT_HALF
+              type: DT_BFLOAT16
+              type: DT_FLOAT
+              type: DT_DOUBLE
+            }
+          }
+        }
+      }
+      op {
+        name: "MatMul"
+        input_arg {
+          name: "a"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "b"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "product"
+          type_attr: "T"
+        }
+        attr {
+          name: "transpose_a"
+          type: "bool"
+          default_value {
+            b: false
+          }
+        }
+        attr {
+          name: "transpose_b"
+          type: "bool"
+          default_value {
+            b: false
+          }
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_BFLOAT16
+              type: DT_HALF
+              type: DT_FLOAT
+              type: DT_DOUBLE
+              type: DT_INT32
+              type: DT_INT64
+              type: DT_UINT8
+              type: DT_UINT16
+              type: DT_UINT32
+              type: DT_UINT64
+              type: DT_COMPLEX64
+              type: DT_COMPLEX128
+            }
+          }
+        }
+        attr {
+          name: "grad_a"
+          type: "bool"
+          default_value {
+            b: false
+          }
+        }
+        attr {
+          name: "grad_b"
+          type: "bool"
+          default_value {
+            b: false
+          }
+        }
+      }
+      op {
+        name: "Mean"
+        input_arg {
+          name: "input"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "reduction_indices"
+          type_attr: "Tidx"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "keep_dims"
+          type: "bool"
+          default_value {
+            b: false
+          }
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_FLOAT
+              type: DT_DOUBLE
+              type: DT_INT32
+              type: DT_UINT8
+              type: DT_INT16
+              type: DT_INT8
+              type: DT_COMPLEX64
+              type: DT_INT64
+              type: DT_QINT8
+              type: DT_QUINT8
+              type: DT_QINT32
+              type: DT_BFLOAT16
+              type: DT_QINT16
+              type: DT_QUINT16
+              type: DT_UINT16
+              type: DT_COMPLEX128
+              type: DT_HALF
+              type: DT_UINT32
+              type: DT_UINT64
+            }
+          }
+        }
+        attr {
+          name: "Tidx"
+          type: "type"
+          default_value {
+            type: DT_INT32
+          }
+          allowed_values {
+            list {
+              type: DT_INT32
+              type: DT_INT64
+            }
+          }
+        }
+      }
+      op {
+        name: "MergeV2Checkpoints"
+        input_arg {
+          name: "checkpoint_prefixes"
+          type: DT_STRING
+        }
+        input_arg {
+          name: "destination_prefix"
+          type: DT_STRING
+        }
+        attr {
+          name: "delete_old_dirs"
+          type: "bool"
+          default_value {
+            b: true
+          }
+        }
+        attr {
+          name: "allow_missing_files"
+          type: "bool"
+          default_value {
+            b: false
+          }
+        }
+        is_stateful: true
+      }
+      op {
+        name: "Mul"
+        input_arg {
+          name: "x"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "y"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "z"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_BFLOAT16
+              type: DT_HALF
+              type: DT_FLOAT
+              type: DT_DOUBLE
+              type: DT_UINT8
+              type: DT_INT8
+              type: DT_UINT16
+              type: DT_INT16
+              type: DT_INT32
+              type: DT_UINT32
+              type: DT_UINT64
+              type: DT_INT64
+              type: DT_COMPLEX64
+              type: DT_COMPLEX128
+            }
+          }
+        }
+        is_commutative: true
+      }
+      op {
+        name: "Neg"
+        input_arg {
+          name: "x"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "y"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_BFLOAT16
+              type: DT_HALF
+              type: DT_FLOAT
+              type: DT_DOUBLE
+              type: DT_INT8
+              type: DT_INT16
+              type: DT_INT32
+              type: DT_INT64
+              type: DT_COMPLEX64
+              type: DT_COMPLEX128
+            }
+          }
+        }
+      }
+      op {
+        name: "NoOp"
+      }
+      op {
+        name: "Pack"
+        input_arg {
+          name: "values"
+          type_attr: "T"
+          number_attr: "N"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "N"
+          type: "int"
+          has_minimum: true
+          minimum: 1
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+        attr {
+          name: "axis"
+          type: "int"
+          default_value {
+            i: 0
+          }
+        }
+      }
+      op {
+        name: "Pad"
+        input_arg {
+          name: "input"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "paddings"
+          type_attr: "Tpaddings"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+        attr {
+          name: "Tpaddings"
+          type: "type"
+          default_value {
+            type: DT_INT32
+          }
+          allowed_values {
+            list {
+              type: DT_INT32
+              type: DT_INT64
+            }
+          }
+        }
+      }
+      op {
+        name: "Placeholder"
+        output_arg {
+          name: "output"
+          type_attr: "dtype"
+        }
+        attr {
+          name: "dtype"
+          type: "type"
+        }
+        attr {
+          name: "shape"
+          type: "shape"
+          default_value {
+            shape {
+              unknown_rank: true
+            }
+          }
+        }
+      }
+      op {
+        name: "ReadVariableOp"
+        input_arg {
+          name: "resource"
+          type: DT_RESOURCE
+        }
+        output_arg {
+          name: "value"
+          type_attr: "dtype"
+        }
+        attr {
+          name: "dtype"
+          type: "type"
+        }
+        is_stateful: true
+      }
+      op {
+        name: "RealDiv"
+        input_arg {
+          name: "x"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "y"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "z"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_BFLOAT16
+              type: DT_HALF
+              type: DT_FLOAT
+              type: DT_DOUBLE
+              type: DT_UINT8
+              type: DT_INT8
+              type: DT_UINT16
+              type: DT_INT16
+              type: DT_INT32
+              type: DT_UINT32
+              type: DT_UINT64
+              type: DT_INT64
+              type: DT_COMPLEX64
+              type: DT_COMPLEX128
+            }
+          }
+        }
+      }
+      op {
+        name: "Reshape"
+        input_arg {
+          name: "tensor"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "shape"
+          type_attr: "Tshape"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+        attr {
+          name: "Tshape"
+          type: "type"
+          default_value {
+            type: DT_INT32
+          }
+          allowed_values {
+            list {
+              type: DT_INT32
+              type: DT_INT64
+            }
+          }
+        }
+      }
+      op {
+        name: "RestoreV2"
+        input_arg {
+          name: "prefix"
+          type: DT_STRING
+        }
+        input_arg {
+          name: "tensor_names"
+          type: DT_STRING
+        }
+        input_arg {
+          name: "shape_and_slices"
+          type: DT_STRING
+        }
+        output_arg {
+          name: "tensors"
+          type_list_attr: "dtypes"
+        }
+        attr {
+          name: "dtypes"
+          type: "list(type)"
+          has_minimum: true
+          minimum: 1
+        }
+        is_stateful: true
+      }
+      op {
+        name: "SaveV2"
+        input_arg {
+          name: "prefix"
+          type: DT_STRING
+        }
+        input_arg {
+          name: "tensor_names"
+          type: DT_STRING
+        }
+        input_arg {
+          name: "shape_and_slices"
+          type: DT_STRING
+        }
+        input_arg {
+          name: "tensors"
+          type_list_attr: "dtypes"
+        }
+        attr {
+          name: "dtypes"
+          type: "list(type)"
+          has_minimum: true
+          minimum: 1
+        }
+        is_stateful: true
+      }
+      op {
+        name: "Select"
+        input_arg {
+          name: "condition"
+          type: DT_BOOL
+        }
+        input_arg {
+          name: "t"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "e"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+      }
+      op {
+        name: "Selu"
+        input_arg {
+          name: "features"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "activations"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_HALF
+              type: DT_BFLOAT16
+              type: DT_FLOAT
+              type: DT_DOUBLE
+            }
+          }
+        }
+      }
+      op {
+        name: "ShardedFilename"
+        input_arg {
+          name: "basename"
+          type: DT_STRING
+        }
+        input_arg {
+          name: "shard"
+          type: DT_INT32
+        }
+        input_arg {
+          name: "num_shards"
+          type: DT_INT32
+        }
+        output_arg {
+          name: "filename"
+          type: DT_STRING
+        }
+      }
+      op {
+        name: "Sigmoid"
+        input_arg {
+          name: "x"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "y"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_BFLOAT16
+              type: DT_HALF
+              type: DT_FLOAT
+              type: DT_DOUBLE
+              type: DT_COMPLEX64
+              type: DT_COMPLEX128
+            }
+          }
+        }
+      }
+      op {
+        name: "Softmax"
+        input_arg {
+          name: "logits"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "softmax"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_HALF
+              type: DT_BFLOAT16
+              type: DT_FLOAT
+              type: DT_DOUBLE
+            }
+          }
+        }
+      }
+      op {
+        name: "Squeeze"
+        input_arg {
+          name: "input"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+        attr {
+          name: "squeeze_dims"
+          type: "list(int)"
+          default_value {
+            list {
+            }
+          }
+          has_minimum: true
+        }
+      }
+      op {
+        name: "StatefulPartitionedCall"
+        input_arg {
+          name: "args"
+          type_list_attr: "Tin"
+        }
+        output_arg {
+          name: "output"
+          type_list_attr: "Tout"
+        }
+        attr {
+          name: "Tin"
+          type: "list(type)"
+          has_minimum: true
+        }
+        attr {
+          name: "Tout"
+          type: "list(type)"
+          has_minimum: true
+        }
+        attr {
+          name: "f"
+          type: "func"
+        }
+        attr {
+          name: "config"
+          type: "string"
+          default_value {
+            s: ""
+          }
+        }
+        attr {
+          name: "config_proto"
+          type: "string"
+          default_value {
+            s: ""
+          }
+        }
+        attr {
+          name: "executor_type"
+          type: "string"
+          default_value {
+            s: ""
+          }
+        }
+        is_stateful: true
+        is_distributed_communication: true
+      }
+      op {
+        name: "StaticRegexFullMatch"
+        input_arg {
+          name: "input"
+          type: DT_STRING
+        }
+        output_arg {
+          name: "output"
+          type: DT_BOOL
+        }
+        attr {
+          name: "pattern"
+          type: "string"
+        }
+      }
+      op {
+        name: "StridedSlice"
+        input_arg {
+          name: "input"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "begin"
+          type_attr: "Index"
+        }
+        input_arg {
+          name: "end"
+          type_attr: "Index"
+        }
+        input_arg {
+          name: "strides"
+          type_attr: "Index"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+        attr {
+          name: "Index"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_INT16
+              type: DT_INT32
+              type: DT_INT64
+            }
+          }
+        }
+        attr {
+          name: "begin_mask"
+          type: "int"
+          default_value {
+            i: 0
+          }
+        }
+        attr {
+          name: "end_mask"
+          type: "int"
+          default_value {
+            i: 0
+          }
+        }
+        attr {
+          name: "ellipsis_mask"
+          type: "int"
+          default_value {
+            i: 0
+          }
+        }
+        attr {
+          name: "new_axis_mask"
+          type: "int"
+          default_value {
+            i: 0
+          }
+        }
+        attr {
+          name: "shrink_axis_mask"
+          type: "int"
+          default_value {
+            i: 0
+          }
+        }
+      }
+      op {
+        name: "StringJoin"
+        input_arg {
+          name: "inputs"
+          type: DT_STRING
+          number_attr: "N"
+        }
+        output_arg {
+          name: "output"
+          type: DT_STRING
+        }
+        attr {
+          name: "N"
+          type: "int"
+          has_minimum: true
+        }
+        attr {
+          name: "separator"
+          type: "string"
+          default_value {
+            s: ""
+          }
+        }
+      }
+      op {
+        name: "Sub"
+        input_arg {
+          name: "x"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "y"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "z"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_BFLOAT16
+              type: DT_HALF
+              type: DT_FLOAT
+              type: DT_DOUBLE
+              type: DT_UINT8
+              type: DT_INT8
+              type: DT_UINT16
+              type: DT_INT16
+              type: DT_INT32
+              type: DT_INT64
+              type: DT_COMPLEX64
+              type: DT_COMPLEX128
+              type: DT_UINT32
+              type: DT_UINT64
+            }
+          }
+        }
+      }
+      op {
+        name: "Tanh"
+        input_arg {
+          name: "x"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "y"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+          allowed_values {
+            list {
+              type: DT_BFLOAT16
+              type: DT_HALF
+              type: DT_FLOAT
+              type: DT_DOUBLE
+              type: DT_COMPLEX64
+              type: DT_COMPLEX128
+            }
+          }
+        }
+      }
+      op {
+        name: "Transpose"
+        input_arg {
+          name: "x"
+          type_attr: "T"
+        }
+        input_arg {
+          name: "perm"
+          type_attr: "Tperm"
+        }
+        output_arg {
+          name: "y"
+          type_attr: "T"
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+        attr {
+          name: "Tperm"
+          type: "type"
+          default_value {
+            type: DT_INT32
+          }
+          allowed_values {
+            list {
+              type: DT_INT32
+              type: DT_INT64
+            }
+          }
+        }
+      }
+      op {
+        name: "Unpack"
+        input_arg {
+          name: "value"
+          type_attr: "T"
+        }
+        output_arg {
+          name: "output"
+          type_attr: "T"
+          number_attr: "num"
+        }
+        attr {
+          name: "num"
+          type: "int"
+          has_minimum: true
+        }
+        attr {
+          name: "T"
+          type: "type"
+        }
+        attr {
+          name: "axis"
+          type: "int"
+          default_value {
+            i: 0
+          }
+        }
+      }
+      op {
+        name: "VarHandleOp"
+        output_arg {
+          name: "resource"
+          type: DT_RESOURCE
+        }
+        attr {
+          name: "container"
+          type: "string"
+          default_value {
+            s: ""
+          }
+        }
+        attr {
+          name: "shared_name"
+          type: "string"
+          default_value {
+            s: ""
+          }
+        }
+        attr {
+          name: "debug_name"
+          type: "string"
+          default_value {
+            s: ""
+          }
+        }
+        attr {
+          name: "dtype"
+          type: "type"
+        }
+        attr {
+          name: "shape"
+          type: "shape"
+        }
+        attr {
+          name: "allowed_devices"
+          type: "list(string)"
+          default_value {
+            list {
+            }
+          }
+        }
+        is_stateful: true
+      }
+    }
+    tags: "serve"
+    tensorflow_version: "2.21.0"
+    tensorflow_git_version: "v2.21.0-rc1-5-ga481b10260d"
+    stripped_default_attrs: true
+  }
+  graph_def {
+    node {
+      name: "e"
+      op: "VarHandleOp"
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+            }
+          }
+        }
+      }
+      attr {
+        key: "debug_name"
+        value {
+          s: "e/"
+        }
+      }
+      attr {
+        key: "dtype"
+        value {
+          type: DT_FLOAT
+        }
+      }
+      attr {
+        key: "shape"
+        value {
+          shape {
+            dim {
+              size: 6
+            }
+            dim {
+              size: 3
+            }
+          }
+        }
+      }
+      attr {
+        key: "shared_name"
+        value {
+          s: "e"
+        }
+      }
+    }
+    node {
+      name: "e/Read/ReadVariableOp"
+      op: "ReadVariableOp"
+      input: "e"
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+              dim {
+                size: 6
+              }
+              dim {
+                size: 3
+              }
+            }
+          }
+        }
+      }
+      attr {
+        key: "dtype"
+        value {
+          type: DT_FLOAT
+        }
+      }
+    }
+    node {
+      name: "w2"
+      op: "VarHandleOp"
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+            }
+          }
+        }
+      }
+      attr {
+        key: "debug_name"
+        value {
+          s: "w2/"
+        }
+      }
+      attr {
+        key: "dtype"
+        value {
+          type: DT_FLOAT
+        }
+      }
+      attr {
+        key: "shape"
+        value {
+          shape {
+            dim {
+              size: 6
+            }
+            dim {
+              size: 6
+            }
+          }
+        }
+      }
+      attr {
+        key: "shared_name"
+        value {
+          s: "w2"
+        }
+      }
+    }
+    node {
+      name: "w2/Read/ReadVariableOp"
+      op: "ReadVariableOp"
+      input: "w2"
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+              dim {
+                size: 6
+              }
+              dim {
+                size: 6
+              }
+            }
+          }
+        }
+      }
+      attr {
+        key: "dtype"
+        value {
+          type: DT_FLOAT
+        }
+      }
+    }
+    node {
+      name: "b1"
+      op: "VarHandleOp"
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+            }
+          }
+        }
+      }
+      attr {
+        key: "debug_name"
+        value {
+          s: "b1/"
+        }
+      }
+      attr {
+        key: "dtype"
+        value {
+          type: DT_FLOAT
+        }
+      }
+      attr {
+        key: "shape"
+        value {
+          shape {
+            dim {
+              size: 16
+            }
+          }
+        }
+      }
+      attr {
+        key: "shared_name"
+        value {
+          s: "b1"
+        }
+      }
+    }
+    node {
+      name: "b1/Read/ReadVariableOp"
+      op: "ReadVariableOp"
+      input: "b1"
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+              dim {
+                size: 16
+              }
+            }
+          }
+        }
+      }
+      attr {
+        key: "dtype"
+        value {
+          type: DT_FLOAT
+        }
+      }
+    }
+    node {
+      name: "w1"
+      op: "VarHandleOp"
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+            }
+          }
+        }
+      }
+      attr {
+        key: "debug_name"
+        value {
+          s: "w1/"
+        }
+      }
+      attr {
+        key: "dtype"
+        value {
+          type: DT_FLOAT
+        }
+      }
+      attr {
+        key: "shape"
+        value {
+          shape {
+            dim {
+              size: 10
+            }
+            dim {
+              size: 16
+            }
+          }
+        }
+      }
+      attr {
+        key: "shared_name"
+        value {
+          s: "w1"
+        }
+      }
+    }
+    node {
+      name: "w1/Read/ReadVariableOp"
+      op: "ReadVariableOp"
+      input: "w1"
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+              dim {
+                size: 10
+              }
+              dim {
+                size: 16
+              }
+            }
+          }
+        }
+      }
+      attr {
+        key: "dtype"
+        value {
+          type: DT_FLOAT
+        }
+      }
+    }
+    node {
+      name: "serving_default_x"
+      op: "Placeholder"
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+              dim {
+                size: 2
+              }
+              dim {
+                size: 10
+              }
+            }
+          }
+        }
+      }
+      attr {
+        key: "dtype"
+        value {
+          type: DT_FLOAT
+        }
+      }
+      attr {
+        key: "shape"
+        value {
+          shape {
+            dim {
+              size: 2
+            }
+            dim {
+              size: 10
+            }
+          }
+        }
+      }
+    }
+    node {
+      name: "StatefulPartitionedCall"
+      op: "StatefulPartitionedCall"
+      input: "serving_default_x"
+      input: "w1"
+      input: "b1"
+      input: "w2"
+      input: "e"
+      attr {
+        key: "Tin"
+        value {
+          list {
+            type: DT_FLOAT
+            type: DT_RESOURCE
+            type: DT_RESOURCE
+            type: DT_RESOURCE
+            type: DT_RESOURCE
+          }
+        }
+      }
+      attr {
+        key: "Tout"
+        value {
+          list {
+            type: DT_FLOAT
+            type: DT_FLOAT
+            type: DT_FLOAT
+          }
+        }
+      }
+      attr {
+        key: "_collective_manager_ids"
+        value {
+          list {
+          }
+        }
+      }
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+              dim {
+                size: 2
+              }
+              dim {
+                size: 3
+              }
+            }
+            shape {
+              dim {
+                size: 2
+              }
+              dim {
+                size: 2
+              }
+            }
+            shape {
+              dim {
+                size: 2
+              }
+            }
+          }
+        }
+      }
+      attr {
+        key: "_read_only_resource_inputs"
+        value {
+          list {
+            i: 1
+            i: 2
+            i: 3
+            i: 4
+          }
+        }
+      }
+      attr {
+        key: "config_proto"
+        value {
+          s: "\n\007\n\003CPU\020\001\n\007\n\003GPU\020\0002\002J\0008\001\202\001\000\222\001\002J\000"
+        }
+      }
+      attr {
+        key: "f"
+        value {
+          func {
+            name: "__inference_signature_wrapper___call___1351"
+          }
+        }
+      }
+    }
+    node {
+      name: "NoOp"
+      op: "NoOp"
+    }
+    node {
+      name: "Const"
+      op: "Const"
+      device: "/device:CPU:0"
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+            }
+          }
+        }
+      }
+      attr {
+        key: "dtype"
+        value {
+          type: DT_STRING
+        }
+      }
+      attr {
+        key: "value"
+        value {
+          tensor {
+            dtype: DT_STRING
+            tensor_shape {
+            }
+            string_val: "\nA\n\006\010\001\022\002w1\n\006\010\002\022\002b1\n\006\010\003\022\002w2\n\005\010\004\022\001e\n\014\010\005\022\010__call__\n\016\010\006\022\nsignatures*\002\010\001\n9\0223\n\016VARIABLE_VALUE\022\002w1\032\035w1/.ATTRIBUTES/VARIABLE_VALUE*\002\010\001\n9\0223\n\016VARIABLE_VALUE\022\002b1\032\035b1/.ATTRIBUTES/VARIABLE_VALUE*\002\010\001\n9\0223\n\016VARIABLE_VALUE\022\002w2\032\035w2/.ATTRIBUTES/VARIABLE_VALUE*\002\010\001\n7\0221\n\016VARIABLE_VALUE\022\001e\032\034e/.ATTRIBUTES/VARIABLE_VALUE*\002\010\001\n\017\n\013\010\007\022\007trace_0*\000\n\027\n\023\010\010\022\017serving_default*\000\n\002*\000\n\002*\000"
+          }
+        }
+      }
+    }
+    node {
+      name: "saver_filename"
+      op: "Placeholder"
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+            }
+          }
+        }
+      }
+      attr {
+        key: "dtype"
+        value {
+          type: DT_STRING
+        }
+      }
+      attr {
+        key: "shape"
+        value {
+          shape {
+          }
+        }
+      }
+    }
+    node {
+      name: "StatefulPartitionedCall_1"
+      op: "StatefulPartitionedCall"
+      input: "saver_filename"
+      input: "w1"
+      input: "b1"
+      input: "w2"
+      input: "e"
+      input: "Const"
+      attr {
+        key: "Tin"
+        value {
+          list {
+            type: DT_STRING
+            type: DT_RESOURCE
+            type: DT_RESOURCE
+            type: DT_RESOURCE
+            type: DT_RESOURCE
+            type: DT_STRING
+          }
+        }
+      }
+      attr {
+        key: "Tout"
+        value {
+          list {
+            type: DT_STRING
+          }
+        }
+      }
+      attr {
+        key: "_collective_manager_ids"
+        value {
+          list {
+          }
+        }
+      }
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+            }
+          }
+        }
+      }
+      attr {
+        key: "_read_only_resource_inputs"
+        value {
+          list {
+          }
+        }
+      }
+      attr {
+        key: "config_proto"
+        value {
+          s: "\n\007\n\003CPU\020\001\n\007\n\003GPU\020\0002\002J\0008\001\202\001\000\222\001\002J\000"
+        }
+      }
+      attr {
+        key: "f"
+        value {
+          func {
+            name: "__inference__traced_save_1399"
+          }
+        }
+      }
+    }
+    node {
+      name: "StatefulPartitionedCall_2"
+      op: "StatefulPartitionedCall"
+      input: "saver_filename"
+      input: "w1"
+      input: "b1"
+      input: "w2"
+      input: "e"
+      attr {
+        key: "Tin"
+        value {
+          list {
+            type: DT_STRING
+            type: DT_RESOURCE
+            type: DT_RESOURCE
+            type: DT_RESOURCE
+            type: DT_RESOURCE
+          }
+        }
+      }
+      attr {
+        key: "Tout"
+        value {
+          list {
+            type: DT_STRING
+          }
+        }
+      }
+      attr {
+        key: "_collective_manager_ids"
+        value {
+          list {
+          }
+        }
+      }
+      attr {
+        key: "_output_shapes"
+        value {
+          list {
+            shape {
+            }
+          }
+        }
+      }
+      attr {
+        key: "_read_only_resource_inputs"
+        value {
+          list {
+          }
+        }
+      }
+      attr {
+        key: "config_proto"
+        value {
+          s: "\n\007\n\003CPU\020\001\n\007\n\003GPU\020\0002\002J\0008\001\202\001\000\222\001\002J\000"
+        }
+      }
+      attr {
+        key: "f"
+        value {
+          func {
+            name: "__inference__traced_restore_1420"
+          }
+        }
+      }
+    }
+    library {
+      function {
+        signature {
+          name: "__inference_signature_wrapper___call___1351"
+          input_arg {
+            name: "x"
+            type: DT_FLOAT
+          }
+          input_arg {
+            name: "unknown"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 10
+                }
+                dim {
+                  size: 16
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "unknown_0"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 16
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "unknown_1"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 6
+                }
+                dim {
+                  size: 6
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "unknown_2"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 6
+                }
+                dim {
+                  size: 3
+                }
+              }
+            }
+          }
+          output_arg {
+            name: "identity"
+            type: DT_FLOAT
+          }
+          output_arg {
+            name: "identity_1"
+            type: DT_FLOAT
+          }
+          output_arg {
+            name: "identity_2"
+            type: DT_FLOAT
+          }
+          is_stateful: true
+          control_output: "StatefulPartitionedCall"
+        }
+        node_def {
+          name: "StatefulPartitionedCall"
+          op: "StatefulPartitionedCall"
+          input: "x"
+          input: "unknown"
+          input: "unknown_0"
+          input: "unknown_1"
+          input: "unknown_2"
+          attr {
+            key: "Tin"
+            value {
+              list {
+                type: DT_FLOAT
+                type: DT_RESOURCE
+                type: DT_RESOURCE
+                type: DT_RESOURCE
+                type: DT_RESOURCE
+              }
+            }
+          }
+          attr {
+            key: "Tout"
+            value {
+              list {
+                type: DT_FLOAT
+                type: DT_FLOAT
+                type: DT_FLOAT
+              }
+            }
+          }
+          attr {
+            key: "_collective_manager_ids"
+            value {
+              list {
+              }
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 3
+                  }
+                }
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 2
+                  }
+                }
+                shape {
+                  dim {
+                    size: 2
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "_read_only_resource_inputs"
+            value {
+              list {
+                i: 1
+                i: 2
+                i: 3
+                i: 4
+              }
+            }
+          }
+          attr {
+            key: "config_proto"
+            value {
+              s: "\n\007\n\003CPU\020\001\n\007\n\003GPU\020\0002\002J\0008\001\202\001\000\222\001\002J\000"
+            }
+          }
+          attr {
+            key: "f"
+            value {
+              func {
+                name: "__inference___call___1333"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity"
+          op: "Identity"
+          input: "StatefulPartitionedCall:output:0"
+          input: "^NoOp"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_1"
+          op: "Identity"
+          input: "StatefulPartitionedCall:output:1"
+          input: "^NoOp"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 2
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_2"
+          op: "Identity"
+          input: "StatefulPartitionedCall:output:2"
+          input: "^NoOp"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "NoOp"
+          op: "NoOp"
+          input: "^StatefulPartitionedCall"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+        }
+        ret {
+          key: "identity"
+          value: "Identity:output:0"
+        }
+        ret {
+          key: "identity_1"
+          value: "Identity_1:output:0"
+        }
+        ret {
+          key: "identity_2"
+          value: "Identity_2:output:0"
+        }
+        attr {
+          key: "_construction_context"
+          value {
+            s: "kEagerRuntime"
+          }
+        }
+        attr {
+          key: "_input_shapes"
+          value {
+            list {
+              shape {
+                dim {
+                  size: 2
+                }
+                dim {
+                  size: 10
+                }
+              }
+              shape {
+              }
+              shape {
+              }
+              shape {
+              }
+              shape {
+              }
+            }
+          }
+        }
+        control_ret {
+          key: "StatefulPartitionedCall"
+          value: "StatefulPartitionedCall"
+        }
+        arg_attr {
+          value {
+            attr {
+              key: "_output_shapes"
+              value {
+                list {
+                  shape {
+                    dim {
+                      size: 2
+                    }
+                    dim {
+                      size: 10
+                    }
+                  }
+                }
+              }
+            }
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "x"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 1
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "1337"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 2
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "1339"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 3
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "1341"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 4
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "1343"
+              }
+            }
+          }
+        }
+      }
+      function {
+        signature {
+          name: "__inference__traced_save_1399"
+          input_arg {
+            name: "file_prefix"
+            type: DT_STRING
+          }
+          input_arg {
+            name: "read_disablecopyonread_w1"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 10
+                }
+                dim {
+                  size: 16
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "read_1_disablecopyonread_b1"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 16
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "read_2_disablecopyonread_w2"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 6
+                }
+                dim {
+                  size: 6
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "read_3_disablecopyonread_e"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 6
+                }
+                dim {
+                  size: 3
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "savev2_const"
+            type: DT_STRING
+          }
+          output_arg {
+            name: "identity_9"
+            type: DT_STRING
+          }
+          is_stateful: true
+          control_output: "MergeV2Checkpoints"
+          control_output: "Read/DisableCopyOnRead"
+          control_output: "Read/ReadVariableOp"
+          control_output: "Read_1/DisableCopyOnRead"
+          control_output: "Read_1/ReadVariableOp"
+          control_output: "Read_2/DisableCopyOnRead"
+          control_output: "Read_2/ReadVariableOp"
+          control_output: "Read_3/DisableCopyOnRead"
+          control_output: "Read_3/ReadVariableOp"
+        }
+        node_def {
+          name: "StaticRegexFullMatch"
+          op: "StaticRegexFullMatch"
+          input: "file_prefix"
+          device: "/device:CPU:*"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "pattern"
+            value {
+              s: "^s3://.*"
+            }
+          }
+        }
+        node_def {
+          name: "Const"
+          op: "Const"
+          device: "/device:CPU:*"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_STRING
+                tensor_shape {
+                }
+                string_val: ".part"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Const_1"
+          op: "Const"
+          device: "/device:CPU:*"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_STRING
+                tensor_shape {
+                }
+                string_val: "_temp/part"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Select"
+          op: "Select"
+          input: "StaticRegexFullMatch:output:0"
+          input: "Const:output:0"
+          input: "Const_1:output:0"
+          device: "/device:CPU:*"
+          attr {
+            key: "T"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "StringJoin"
+          op: "StringJoin"
+          input: "file_prefix"
+          input: "Select:output:0"
+          device: "/device:CPU:*"
+          attr {
+            key: "N"
+            value {
+              i: 2
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Read/DisableCopyOnRead"
+          op: "DisableCopyOnRead"
+          input: "read_disablecopyonread_w1"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Read/ReadVariableOp"
+          op: "ReadVariableOp"
+          input: "read_disablecopyonread_w1"
+          input: "^Read/DisableCopyOnRead"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 10
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "Identity"
+          op: "Identity"
+          input: "Read/ReadVariableOp:value:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 10
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_1"
+          op: "Identity"
+          input: "Identity:output:0"
+          device: "/device:CPU:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 10
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Read_1/DisableCopyOnRead"
+          op: "DisableCopyOnRead"
+          input: "read_1_disablecopyonread_b1"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Read_1/ReadVariableOp"
+          op: "ReadVariableOp"
+          input: "read_1_disablecopyonread_b1"
+          input: "^Read_1/DisableCopyOnRead"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "Identity_2"
+          op: "Identity"
+          input: "Read_1/ReadVariableOp:value:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_3"
+          op: "Identity"
+          input: "Identity_2:output:0"
+          device: "/device:CPU:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Read_2/DisableCopyOnRead"
+          op: "DisableCopyOnRead"
+          input: "read_2_disablecopyonread_w2"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Read_2/ReadVariableOp"
+          op: "ReadVariableOp"
+          input: "read_2_disablecopyonread_w2"
+          input: "^Read_2/DisableCopyOnRead"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 6
+                  }
+                  dim {
+                    size: 6
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "Identity_4"
+          op: "Identity"
+          input: "Read_2/ReadVariableOp:value:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 6
+                  }
+                  dim {
+                    size: 6
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_5"
+          op: "Identity"
+          input: "Identity_4:output:0"
+          device: "/device:CPU:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 6
+                  }
+                  dim {
+                    size: 6
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Read_3/DisableCopyOnRead"
+          op: "DisableCopyOnRead"
+          input: "read_3_disablecopyonread_e"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Read_3/ReadVariableOp"
+          op: "ReadVariableOp"
+          input: "read_3_disablecopyonread_e"
+          input: "^Read_3/DisableCopyOnRead"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 6
+                  }
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "Identity_6"
+          op: "Identity"
+          input: "Read_3/ReadVariableOp:value:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 6
+                  }
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_7"
+          op: "Identity"
+          input: "Identity_6:output:0"
+          device: "/device:CPU:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 6
+                  }
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "num_shards"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                }
+                int_val: 1
+              }
+            }
+          }
+        }
+        node_def {
+          name: "ShardedFilename/shard"
+          op: "Const"
+          device: "/device:CPU:0"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                }
+                int_val: 0
+              }
+            }
+          }
+        }
+        node_def {
+          name: "ShardedFilename"
+          op: "ShardedFilename"
+          input: "StringJoin:output:0"
+          input: "ShardedFilename/shard:output:0"
+          input: "num_shards:output:0"
+          device: "/device:CPU:0"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "SaveV2/tensor_names"
+          op: "Const"
+          device: "/device:CPU:0"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 5
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_STRING
+                tensor_shape {
+                  dim {
+                    size: 5
+                  }
+                }
+                string_val: "w1/.ATTRIBUTES/VARIABLE_VALUE"
+                string_val: "b1/.ATTRIBUTES/VARIABLE_VALUE"
+                string_val: "w2/.ATTRIBUTES/VARIABLE_VALUE"
+                string_val: "e/.ATTRIBUTES/VARIABLE_VALUE"
+                string_val: "_CHECKPOINTABLE_OBJECT_GRAPH"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "SaveV2/shape_and_slices"
+          op: "Const"
+          device: "/device:CPU:0"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 5
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_STRING
+                tensor_shape {
+                  dim {
+                    size: 5
+                  }
+                }
+                string_val: ""
+                string_val: ""
+                string_val: ""
+                string_val: ""
+                string_val: ""
+              }
+            }
+          }
+        }
+        node_def {
+          name: "SaveV2"
+          op: "SaveV2"
+          input: "ShardedFilename:filename:0"
+          input: "SaveV2/tensor_names:output:0"
+          input: "SaveV2/shape_and_slices:output:0"
+          input: "Identity_1:output:0"
+          input: "Identity_3:output:0"
+          input: "Identity_5:output:0"
+          input: "Identity_7:output:0"
+          input: "savev2_const"
+          device: "/device:CPU:0"
+          attr {
+            key: "_has_manual_control_dependencies"
+            value {
+              b: true
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+          attr {
+            key: "dtypes"
+            value {
+              list {
+                type: DT_FLOAT
+                type: DT_FLOAT
+                type: DT_FLOAT
+                type: DT_FLOAT
+                type: DT_STRING
+              }
+            }
+          }
+        }
+        node_def {
+          name: "MergeV2Checkpoints/checkpoint_prefixes"
+          op: "Pack"
+          input: "ShardedFilename:filename:0"
+          input: "^SaveV2"
+          device: "/device:CPU:0"
+          attr {
+            key: "N"
+            value {
+              i: 1
+            }
+          }
+          attr {
+            key: "T"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 1
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "MergeV2Checkpoints"
+          op: "MergeV2Checkpoints"
+          input: "MergeV2Checkpoints/checkpoint_prefixes:output:0"
+          input: "file_prefix"
+          device: "/device:CPU:0"
+          attr {
+            key: "_has_manual_control_dependencies"
+            value {
+              b: true
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_8"
+          op: "Identity"
+          input: "file_prefix"
+          input: "^MergeV2Checkpoints"
+          device: "/device:CPU:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_9"
+          op: "Identity"
+          input: "Identity_8:output:0"
+          input: "^NoOp"
+          attr {
+            key: "T"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "NoOp"
+          op: "NoOp"
+          input: "^MergeV2Checkpoints"
+          input: "^Read/DisableCopyOnRead"
+          input: "^Read/ReadVariableOp"
+          input: "^Read_1/DisableCopyOnRead"
+          input: "^Read_1/ReadVariableOp"
+          input: "^Read_2/DisableCopyOnRead"
+          input: "^Read_2/ReadVariableOp"
+          input: "^Read_3/DisableCopyOnRead"
+          input: "^Read_3/ReadVariableOp"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+        }
+        ret {
+          key: "identity_9"
+          value: "Identity_9:output:0"
+        }
+        attr {
+          key: "_construction_context"
+          value {
+            s: "kEagerRuntime"
+          }
+        }
+        attr {
+          key: "_input_shapes"
+          value {
+            list {
+              shape {
+              }
+              shape {
+              }
+              shape {
+              }
+              shape {
+              }
+              shape {
+              }
+              shape {
+              }
+            }
+          }
+        }
+        control_ret {
+          key: "MergeV2Checkpoints"
+          value: "MergeV2Checkpoints"
+        }
+        control_ret {
+          key: "Read/DisableCopyOnRead"
+          value: "Read/DisableCopyOnRead"
+        }
+        control_ret {
+          key: "Read/ReadVariableOp"
+          value: "Read/ReadVariableOp"
+        }
+        control_ret {
+          key: "Read_1/DisableCopyOnRead"
+          value: "Read_1/DisableCopyOnRead"
+        }
+        control_ret {
+          key: "Read_1/ReadVariableOp"
+          value: "Read_1/ReadVariableOp"
+        }
+        control_ret {
+          key: "Read_2/DisableCopyOnRead"
+          value: "Read_2/DisableCopyOnRead"
+        }
+        control_ret {
+          key: "Read_2/ReadVariableOp"
+          value: "Read_2/ReadVariableOp"
+        }
+        control_ret {
+          key: "Read_3/DisableCopyOnRead"
+          value: "Read_3/DisableCopyOnRead"
+        }
+        control_ret {
+          key: "Read_3/ReadVariableOp"
+          value: "Read_3/ReadVariableOp"
+        }
+        arg_attr {
+          value {
+            attr {
+              key: "_output_shapes"
+              value {
+                list {
+                  shape {
+                  }
+                }
+              }
+            }
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "file_prefix"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 1
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "w1"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 2
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "b1"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 3
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "w2"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 4
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "e"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 5
+          value {
+            attr {
+              key: "_output_shapes"
+              value {
+                list {
+                  shape {
+                  }
+                }
+              }
+            }
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "Const"
+              }
+            }
+          }
+        }
+      }
+      function {
+        signature {
+          name: "__inference___call___1333"
+          input_arg {
+            name: "x"
+            type: DT_FLOAT
+          }
+          input_arg {
+            name: "matmul_readvariableop_resource"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 10
+                }
+                dim {
+                  size: 16
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "biasadd_readvariableop_resource"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 16
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "matmul_1_readvariableop_resource"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 6
+                }
+                dim {
+                  size: 6
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "einsum_einsum_readvariableop_resource"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 6
+                }
+                dim {
+                  size: 3
+                }
+              }
+            }
+          }
+          output_arg {
+            name: "identity"
+            type: DT_FLOAT
+          }
+          output_arg {
+            name: "identity_1"
+            type: DT_FLOAT
+          }
+          output_arg {
+            name: "identity_2"
+            type: DT_FLOAT
+          }
+          is_stateful: true
+          control_output: "BiasAdd/ReadVariableOp"
+          control_output: "MatMul/ReadVariableOp"
+          control_output: "MatMul_1/ReadVariableOp"
+          control_output: "einsum/Einsum/ReadVariableOp"
+        }
+        node_def {
+          name: "MatMul/ReadVariableOp"
+          op: "ReadVariableOp"
+          input: "matmul_readvariableop_resource"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 10
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "MatMul"
+          op: "MatMul"
+          input: "x"
+          input: "MatMul/ReadVariableOp:value:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "BiasAdd/ReadVariableOp"
+          op: "ReadVariableOp"
+          input: "biasadd_readvariableop_resource"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "BiasAdd"
+          op: "BiasAdd"
+          input: "MatMul:product:0"
+          input: "BiasAdd/ReadVariableOp:value:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Gelu/mul/x"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_FLOAT
+                tensor_shape {
+                }
+                float_val: 0.5
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Gelu/mul"
+          op: "Mul"
+          input: "Gelu/mul/x:output:0"
+          input: "BiasAdd:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Gelu/Neg"
+          op: "Neg"
+          input: "BiasAdd:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Gelu/Cast/x"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_FLOAT
+                tensor_shape {
+                }
+                float_val: 0.70710677
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Gelu/mul_1"
+          op: "Mul"
+          input: "Gelu/Neg:y:0"
+          input: "Gelu/Cast/x:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Gelu/Erfc"
+          op: "Erfc"
+          input: "Gelu/mul_1:z:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Gelu/mul_2"
+          op: "Mul"
+          input: "Gelu/mul:z:0"
+          input: "Gelu/Erfc:y:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Selu"
+          op: "Selu"
+          input: "BiasAdd:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "mul/y"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_FLOAT
+                tensor_shape {
+                }
+                float_val: 0.1
+              }
+            }
+          }
+        }
+        node_def {
+          name: "mul"
+          op: "Mul"
+          input: "Selu:activations:0"
+          input: "mul/y:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "add"
+          op: "AddV2"
+          input: "Gelu/mul_2:z:0"
+          input: "mul:z:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "LeakyRelu"
+          op: "LeakyRelu"
+          input: "BiasAdd:output:0"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "alpha"
+            value {
+              f: 0.3
+            }
+          }
+        }
+        node_def {
+          name: "add_1"
+          op: "AddV2"
+          input: "add:z:0"
+          input: "LeakyRelu:activations:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Sigmoid"
+          op: "Sigmoid"
+          input: "BiasAdd:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "truediv/y"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_FLOAT
+                tensor_shape {
+                }
+                float_val: 2.0
+              }
+            }
+          }
+        }
+        node_def {
+          name: "truediv"
+          op: "RealDiv"
+          input: "Sigmoid:y:0"
+          input: "truediv/y:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "sub"
+          op: "Sub"
+          input: "add_1:z:0"
+          input: "truediv:z:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 16
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Reshape/shape"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                  dim {
+                    size: 3
+                  }
+                }
+                tensor_content: "\002\000\000\000\004\000\000\000\004\000\000\000"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Reshape"
+          op: "Reshape"
+          input: "sub:z:0"
+          input: "Reshape/shape:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 4
+                  }
+                  dim {
+                    size: 4
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "transpose/perm"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                  dim {
+                    size: 3
+                  }
+                }
+                tensor_content: "\000\000\000\000\002\000\000\000\001\000\000\000"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "transpose"
+          op: "Transpose"
+          input: "Reshape:output:0"
+          input: "transpose/perm:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 4
+                  }
+                  dim {
+                    size: 4
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Tanh"
+          op: "Tanh"
+          input: "transpose:y:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 4
+                  }
+                  dim {
+                    size: 4
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "concat/axis"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                }
+                int_val: 2
+              }
+            }
+          }
+        }
+        node_def {
+          name: "concat"
+          op: "ConcatV2"
+          input: "transpose:y:0"
+          input: "Tanh:y:0"
+          input: "concat/axis:output:0"
+          attr {
+            key: "N"
+            value {
+              i: 2
+            }
+          }
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 4
+                  }
+                  dim {
+                    size: 8
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "strided_slice/stack"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                  dim {
+                    size: 3
+                  }
+                }
+                tensor_content: "\000\000\000\000\001\000\000\000\000\000\000\000"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "strided_slice/stack_1"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                  dim {
+                    size: 3
+                  }
+                }
+                tensor_content: "\000\000\000\000\003\000\000\000\000\000\000\000"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "strided_slice/stack_2"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                  dim {
+                    size: 3
+                  }
+                }
+                tensor_content: "\001\000\000\000\001\000\000\000\002\000\000\000"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "strided_slice"
+          op: "StridedSlice"
+          input: "concat:output:0"
+          input: "strided_slice/stack:output:0"
+          input: "strided_slice/stack_1:output:0"
+          input: "strided_slice/stack_2:output:0"
+          attr {
+            key: "Index"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 4
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "begin_mask"
+            value {
+              i: 5
+            }
+          }
+          attr {
+            key: "end_mask"
+            value {
+              i: 5
+            }
+          }
+        }
+        node_def {
+          name: "Mean/reduction_indices"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                }
+                int_val: 1
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Mean"
+          op: "Mean"
+          input: "strided_slice:output:0"
+          input: "Mean/reduction_indices:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 4
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Pad/paddings"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 2
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 2
+                  }
+                }
+                tensor_content: "\000\000\000\000\000\000\000\000\001\000\000\000\001\000\000\000"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Pad"
+          op: "Pad"
+          input: "Mean:output:0"
+          input: "Pad/paddings:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 6
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "mul_1/y"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_FLOAT
+                tensor_shape {
+                }
+                float_val: 2.0
+              }
+            }
+          }
+        }
+        node_def {
+          name: "mul_1"
+          op: "Mul"
+          input: "Pad:output:0"
+          input: "mul_1/y:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 6
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "stack"
+          op: "Pack"
+          input: "Pad:output:0"
+          input: "mul_1:z:0"
+          attr {
+            key: "N"
+            value {
+              i: 2
+            }
+          }
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 6
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "unstack"
+          op: "Unpack"
+          input: "stack:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 6
+                  }
+                }
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 6
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "num"
+            value {
+              i: 2
+            }
+          }
+        }
+        node_def {
+          name: "add_2"
+          op: "AddV2"
+          input: "unstack:output:0"
+          input: "unstack:output:1"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 6
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "MatMul_1/ReadVariableOp"
+          op: "ReadVariableOp"
+          input: "matmul_1_readvariableop_resource"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 6
+                  }
+                  dim {
+                    size: 6
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "MatMul_1"
+          op: "MatMul"
+          input: "add_2:z:0"
+          input: "MatMul_1/ReadVariableOp:value:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 6
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "einsum/Einsum/ReadVariableOp"
+          op: "ReadVariableOp"
+          input: "einsum_einsum_readvariableop_resource"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 6
+                  }
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "einsum/Einsum"
+          op: "Einsum"
+          input: "MatMul_1:product:0"
+          input: "einsum/Einsum/ReadVariableOp:value:0"
+          attr {
+            key: "N"
+            value {
+              i: 2
+            }
+          }
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "equation"
+            value {
+              s: "bi,ij->bj"
+            }
+          }
+        }
+        node_def {
+          name: "ExpandDims/dim"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                }
+                int_val: 1
+              }
+            }
+          }
+        }
+        node_def {
+          name: "ExpandDims"
+          op: "ExpandDims"
+          input: "einsum/Einsum:output:0"
+          input: "ExpandDims/dim:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 1
+                  }
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Squeeze"
+          op: "Squeeze"
+          input: "ExpandDims:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "squeeze_dims"
+            value {
+              list {
+                i: 1
+              }
+            }
+          }
+        }
+        node_def {
+          name: "GatherV2/indices"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                  dim {
+                    size: 2
+                  }
+                }
+                tensor_content: "\002\000\000\000\000\000\000\000"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "GatherV2/axis"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                }
+                int_val: 1
+              }
+            }
+          }
+        }
+        node_def {
+          name: "GatherV2"
+          op: "GatherV2"
+          input: "Squeeze:output:0"
+          input: "GatherV2/indices:output:0"
+          input: "GatherV2/axis:output:0"
+          attr {
+            key: "Taxis"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "Tindices"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "Tparams"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 2
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Softmax"
+          op: "Softmax"
+          input: "Squeeze:output:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Shape"
+          op: "Const"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_INT32
+                tensor_shape {
+                  dim {
+                    size: 2
+                  }
+                }
+                tensor_content: "\002\000\000\000\003\000\000\000"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Cast"
+          op: "Cast"
+          input: "Shape:output:0"
+          attr {
+            key: "DstT"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "SrcT"
+            value {
+              type: DT_INT32
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity"
+          op: "Identity"
+          input: "Softmax:softmax:0"
+          input: "^NoOp"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 3
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_1"
+          op: "Identity"
+          input: "GatherV2:output:0"
+          input: "^NoOp"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                  dim {
+                    size: 2
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_2"
+          op: "Identity"
+          input: "Cast:y:0"
+          input: "^NoOp"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 2
+                  }
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "NoOp"
+          op: "NoOp"
+          input: "^BiasAdd/ReadVariableOp"
+          input: "^MatMul/ReadVariableOp"
+          input: "^MatMul_1/ReadVariableOp"
+          input: "^einsum/Einsum/ReadVariableOp"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+        }
+        ret {
+          key: "identity"
+          value: "Identity:output:0"
+        }
+        ret {
+          key: "identity_1"
+          value: "Identity_1:output:0"
+        }
+        ret {
+          key: "identity_2"
+          value: "Identity_2:output:0"
+        }
+        attr {
+          key: "_construction_context"
+          value {
+            s: "kEagerRuntime"
+          }
+        }
+        attr {
+          key: "_input_shapes"
+          value {
+            list {
+              shape {
+                dim {
+                  size: 2
+                }
+                dim {
+                  size: 10
+                }
+              }
+              shape {
+              }
+              shape {
+              }
+              shape {
+              }
+              shape {
+              }
+            }
+          }
+        }
+        control_ret {
+          key: "BiasAdd/ReadVariableOp"
+          value: "BiasAdd/ReadVariableOp"
+        }
+        control_ret {
+          key: "MatMul/ReadVariableOp"
+          value: "MatMul/ReadVariableOp"
+        }
+        control_ret {
+          key: "MatMul_1/ReadVariableOp"
+          value: "MatMul_1/ReadVariableOp"
+        }
+        control_ret {
+          key: "einsum/Einsum/ReadVariableOp"
+          value: "einsum/Einsum/ReadVariableOp"
+        }
+        arg_attr {
+          value {
+            attr {
+              key: "_output_shapes"
+              value {
+                list {
+                  shape {
+                    dim {
+                      size: 2
+                    }
+                    dim {
+                      size: 10
+                    }
+                  }
+                }
+              }
+            }
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "x"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 1
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "resource"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 2
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "resource"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 3
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "resource"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 4
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "resource"
+              }
+            }
+          }
+        }
+      }
+      function {
+        signature {
+          name: "__inference__traced_restore_1420"
+          input_arg {
+            name: "file_prefix"
+            type: DT_STRING
+          }
+          input_arg {
+            name: "assignvariableop_w1"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 10
+                }
+                dim {
+                  size: 16
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "assignvariableop_1_b1"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 16
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "assignvariableop_2_w2"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 6
+                }
+                dim {
+                  size: 6
+                }
+              }
+            }
+          }
+          input_arg {
+            name: "assignvariableop_3_e"
+            type: DT_RESOURCE
+            handle_data {
+              dtype: DT_FLOAT
+              shape {
+                dim {
+                  size: 6
+                }
+                dim {
+                  size: 3
+                }
+              }
+            }
+          }
+          output_arg {
+            name: "identity_5"
+            type: DT_STRING
+          }
+          is_stateful: true
+          control_output: "AssignVariableOp"
+          control_output: "AssignVariableOp_1"
+          control_output: "AssignVariableOp_2"
+          control_output: "AssignVariableOp_3"
+        }
+        node_def {
+          name: "RestoreV2/tensor_names"
+          op: "Const"
+          device: "/device:CPU:0"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 5
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_STRING
+                tensor_shape {
+                  dim {
+                    size: 5
+                  }
+                }
+                string_val: "w1/.ATTRIBUTES/VARIABLE_VALUE"
+                string_val: "b1/.ATTRIBUTES/VARIABLE_VALUE"
+                string_val: "w2/.ATTRIBUTES/VARIABLE_VALUE"
+                string_val: "e/.ATTRIBUTES/VARIABLE_VALUE"
+                string_val: "_CHECKPOINTABLE_OBJECT_GRAPH"
+              }
+            }
+          }
+        }
+        node_def {
+          name: "RestoreV2/shape_and_slices"
+          op: "Const"
+          device: "/device:CPU:0"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  dim {
+                    size: 5
+                  }
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "value"
+            value {
+              tensor {
+                dtype: DT_STRING
+                tensor_shape {
+                  dim {
+                    size: 5
+                  }
+                }
+                string_val: ""
+                string_val: ""
+                string_val: ""
+                string_val: ""
+                string_val: ""
+              }
+            }
+          }
+        }
+        node_def {
+          name: "RestoreV2"
+          op: "RestoreV2"
+          input: "file_prefix"
+          input: "RestoreV2/tensor_names:output:0"
+          input: "RestoreV2/shape_and_slices:output:0"
+          device: "/device:CPU:0"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  unknown_rank: true
+                }
+                shape {
+                  unknown_rank: true
+                }
+                shape {
+                  unknown_rank: true
+                }
+                shape {
+                  unknown_rank: true
+                }
+                shape {
+                  unknown_rank: true
+                }
+              }
+            }
+          }
+          attr {
+            key: "dtypes"
+            value {
+              list {
+                type: DT_FLOAT
+                type: DT_FLOAT
+                type: DT_FLOAT
+                type: DT_FLOAT
+                type: DT_STRING
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity"
+          op: "Identity"
+          input: "RestoreV2:tensors:0"
+          device: "/device:CPU:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  unknown_rank: true
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "AssignVariableOp"
+          op: "AssignVariableOp"
+          input: "assignvariableop_w1"
+          input: "Identity:output:0"
+          device: "/device:CPU:0"
+          attr {
+            key: "_has_manual_control_dependencies"
+            value {
+              b: true
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "Identity_1"
+          op: "Identity"
+          input: "RestoreV2:tensors:1"
+          device: "/device:CPU:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  unknown_rank: true
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "AssignVariableOp_1"
+          op: "AssignVariableOp"
+          input: "assignvariableop_1_b1"
+          input: "Identity_1:output:0"
+          device: "/device:CPU:0"
+          attr {
+            key: "_has_manual_control_dependencies"
+            value {
+              b: true
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "Identity_2"
+          op: "Identity"
+          input: "RestoreV2:tensors:2"
+          device: "/device:CPU:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  unknown_rank: true
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "AssignVariableOp_2"
+          op: "AssignVariableOp"
+          input: "assignvariableop_2_w2"
+          input: "Identity_2:output:0"
+          device: "/device:CPU:0"
+          attr {
+            key: "_has_manual_control_dependencies"
+            value {
+              b: true
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "Identity_3"
+          op: "Identity"
+          input: "RestoreV2:tensors:3"
+          device: "/device:CPU:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_FLOAT
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                  unknown_rank: true
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "AssignVariableOp_3"
+          op: "AssignVariableOp"
+          input: "assignvariableop_3_e"
+          input: "Identity_3:output:0"
+          device: "/device:CPU:0"
+          attr {
+            key: "_has_manual_control_dependencies"
+            value {
+              b: true
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+          attr {
+            key: "dtype"
+            value {
+              type: DT_FLOAT
+            }
+          }
+        }
+        node_def {
+          name: "NoOp"
+          op: "NoOp"
+          device: "/device:CPU:0"
+          attr {
+            key: "_has_manual_control_dependencies"
+            value {
+              b: true
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_4"
+          op: "Identity"
+          input: "file_prefix"
+          input: "^AssignVariableOp"
+          input: "^AssignVariableOp_1"
+          input: "^AssignVariableOp_2"
+          input: "^AssignVariableOp_3"
+          input: "^NoOp"
+          device: "/device:CPU:0"
+          attr {
+            key: "T"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "Identity_5"
+          op: "Identity"
+          input: "Identity_4:output:0"
+          input: "^NoOp_1"
+          attr {
+            key: "T"
+            value {
+              type: DT_STRING
+            }
+          }
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+                shape {
+                }
+              }
+            }
+          }
+        }
+        node_def {
+          name: "NoOp_1"
+          op: "NoOp"
+          input: "^AssignVariableOp"
+          input: "^AssignVariableOp_1"
+          input: "^AssignVariableOp_2"
+          input: "^AssignVariableOp_3"
+          attr {
+            key: "_output_shapes"
+            value {
+              list {
+              }
+            }
+          }
+        }
+        ret {
+          key: "identity_5"
+          value: "Identity_5:output:0"
+        }
+        attr {
+          key: "_construction_context"
+          value {
+            s: "kEagerRuntime"
+          }
+        }
+        attr {
+          key: "_input_shapes"
+          value {
+            list {
+              shape {
+              }
+              shape {
+              }
+              shape {
+              }
+              shape {
+              }
+              shape {
+              }
+            }
+          }
+        }
+        control_ret {
+          key: "AssignVariableOp"
+          value: "AssignVariableOp"
+        }
+        control_ret {
+          key: "AssignVariableOp_1"
+          value: "AssignVariableOp_1"
+        }
+        control_ret {
+          key: "AssignVariableOp_2"
+          value: "AssignVariableOp_2"
+        }
+        control_ret {
+          key: "AssignVariableOp_3"
+          value: "AssignVariableOp_3"
+        }
+        arg_attr {
+          value {
+            attr {
+              key: "_output_shapes"
+              value {
+                list {
+                  shape {
+                  }
+                }
+              }
+            }
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "file_prefix"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 1
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "w1"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 2
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "b1"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 3
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "w2"
+              }
+            }
+          }
+        }
+        arg_attr {
+          key: 4
+          value {
+            attr {
+              key: "_user_specified_name"
+              value {
+                s: "e"
+              }
+            }
+          }
+        }
+      }
+    }
+    versions {
+      producer: 2474
+      min_consumer: 12
+    }
+  }
+  saver_def {
+    filename_tensor_name: "saver_filename:0"
+    save_tensor_name: "StatefulPartitionedCall_1:0"
+    restore_op_name: "StatefulPartitionedCall_2"
+    version: V2
+  }
+  collection_def {
+    key: "saved_model_main_op"
+    value {
+      node_list {
+        value: "NoOp"
+      }
+    }
+  }
+  signature_def {
+    key: "__saved_model_init_op"
+    value {
+      outputs {
+        key: "__saved_model_init_op"
+        value {
+          name: "NoOp"
+          tensor_shape {
+            unknown_rank: true
+          }
+        }
+      }
+    }
+  }
+  signature_def {
+    key: "serving_default"
+    value {
+      inputs {
+        key: "x"
+        value {
+          name: "serving_default_x:0"
+          dtype: DT_FLOAT
+          tensor_shape {
+            dim {
+              size: 2
+            }
+            dim {
+              size: 10
+            }
+          }
+        }
+      }
+      outputs {
+        key: "logits"
+        value {
+          name: "StatefulPartitionedCall:0"
+          dtype: DT_FLOAT
+          tensor_shape {
+            dim {
+              size: 2
+            }
+            dim {
+              size: 3
+            }
+          }
+        }
+      }
+      outputs {
+        key: "picked"
+        value {
+          name: "StatefulPartitionedCall:1"
+          dtype: DT_FLOAT
+          tensor_shape {
+            dim {
+              size: 2
+            }
+            dim {
+              size: 2
+            }
+          }
+        }
+      }
+      outputs {
+        key: "shape"
+        value {
+          name: "StatefulPartitionedCall:2"
+          dtype: DT_FLOAT
+          tensor_shape {
+            dim {
+              size: 2
+            }
+          }
+        }
+      }
+      method_name: "tensorflow/serving/predict"
+    }
+  }
+  object_graph_def {
+    nodes {
+      children {
+        node_id: 1
+        local_name: "w1"
+      }
+      children {
+        node_id: 2
+        local_name: "b1"
+      }
+      children {
+        node_id: 3
+        local_name: "w2"
+      }
+      children {
+        node_id: 4
+        local_name: "e"
+      }
+      children {
+        node_id: 5
+        local_name: "__call__"
+      }
+      children {
+        node_id: 6
+        local_name: "signatures"
+      }
+      user_object {
+        identifier: "_generic_user_object"
+        version {
+          producer: 1
+          min_consumer: 1
+        }
+      }
+    }
+    nodes {
+      variable {
+        dtype: DT_FLOAT
+        shape {
+          dim {
+            size: 10
+          }
+          dim {
+            size: 16
+          }
+        }
+        trainable: true
+        name: "w1"
+      }
+    }
+    nodes {
+      variable {
+        dtype: DT_FLOAT
+        shape {
+          dim {
+            size: 16
+          }
+        }
+        trainable: true
+        name: "b1"
+      }
+    }
+    nodes {
+      variable {
+        dtype: DT_FLOAT
+        shape {
+          dim {
+            size: 6
+          }
+          dim {
+            size: 6
+          }
+        }
+        trainable: true
+        name: "w2"
+      }
+    }
+    nodes {
+      variable {
+        dtype: DT_FLOAT
+        shape {
+          dim {
+            size: 6
+          }
+          dim {
+            size: 3
+          }
+        }
+        trainable: true
+        name: "e"
+      }
+    }
+    nodes {
+      children {
+        node_id: 7
+        local_name: "trace_0"
+      }
+      function {
+        concrete_functions: "__inference___call___1333"
+        function_spec {
+          fullargspec {
+            named_tuple_value {
+              name: "FullArgSpec"
+              values {
+                key: "args"
+                value {
+                  list_value {
+                    values {
+                      string_value: "x"
+                    }
+                  }
+                }
+              }
+              values {
+                key: "varargs"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "varkw"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "defaults"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "kwonlyargs"
+                value {
+                  list_value {
+                  }
+                }
+              }
+              values {
+                key: "kwonlydefaults"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "annotations"
+                value {
+                  dict_value {
+                  }
+                }
+              }
+            }
+          }
+          input_signature {
+            tuple_value {
+              values {
+                tensor_spec_value {
+                  name: "x"
+                  shape {
+                    dim {
+                      size: 2
+                    }
+                    dim {
+                      size: 10
+                    }
+                  }
+                  dtype: DT_FLOAT
+                }
+              }
+            }
+          }
+        }
+      }
+      dependencies {
+        node_id: 7
+        local_name: "trace_0"
+      }
+    }
+    nodes {
+      children {
+        node_id: 8
+        local_name: "serving_default"
+      }
+      user_object {
+        identifier: "signature_map"
+        version {
+          producer: 1
+          min_consumer: 1
+        }
+      }
+    }
+    nodes {
+      bare_concrete_function {
+        concrete_function_name: "__inference___call___1333"
+        argument_keywords: "x"
+        allowed_positional_arguments: 1
+        function_spec {
+          fullargspec {
+            named_tuple_value {
+              name: "FullArgSpec"
+              values {
+                key: "args"
+                value {
+                  list_value {
+                    values {
+                      string_value: "x"
+                    }
+                  }
+                }
+              }
+              values {
+                key: "varargs"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "varkw"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "defaults"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "kwonlyargs"
+                value {
+                  list_value {
+                  }
+                }
+              }
+              values {
+                key: "kwonlydefaults"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "annotations"
+                value {
+                  dict_value {
+                  }
+                }
+              }
+            }
+          }
+          input_signature {
+            none_value {
+            }
+          }
+        }
+      }
+    }
+    nodes {
+      bare_concrete_function {
+        concrete_function_name: "__inference_signature_wrapper___call___1351"
+        argument_keywords: "x"
+        allowed_positional_arguments: 1
+        function_spec {
+          fullargspec {
+            named_tuple_value {
+              name: "FullArgSpec"
+              values {
+                key: "args"
+                value {
+                  list_value {
+                  }
+                }
+              }
+              values {
+                key: "varargs"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "varkw"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "defaults"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "kwonlyargs"
+                value {
+                  list_value {
+                    values {
+                      string_value: "x"
+                    }
+                  }
+                }
+              }
+              values {
+                key: "kwonlydefaults"
+                value {
+                  none_value {
+                  }
+                }
+              }
+              values {
+                key: "annotations"
+                value {
+                  dict_value {
+                  }
+                }
+              }
+            }
+          }
+          input_signature {
+            none_value {
+            }
+          }
+        }
+      }
+    }
+    concrete_functions {
+      key: "__inference___call___1333"
+      value {
+        bound_inputs: 1
+        bound_inputs: 2
+        bound_inputs: 3
+        bound_inputs: 4
+        canonicalized_input_signature {
+          tuple_value {
+            values {
+              tuple_value {
+                values {
+                  tensor_spec_value {
+                    name: "x"
+                    shape {
+                      dim {
+                        size: 2
+                      }
+                      dim {
+                        size: 10
+                      }
+                    }
+                    dtype: DT_FLOAT
+                  }
+                }
+              }
+            }
+            values {
+              dict_value {
+              }
+            }
+          }
+        }
+        output_signature {
+          dict_value {
+            fields {
+              key: "logits"
+              value {
+                tensor_spec_value {
+                  name: "logits"
+                  shape {
+                    dim {
+                      size: 2
+                    }
+                    dim {
+                      size: 3
+                    }
+                  }
+                  dtype: DT_FLOAT
+                }
+              }
+            }
+            fields {
+              key: "picked"
+              value {
+                tensor_spec_value {
+                  name: "picked"
+                  shape {
+                    dim {
+                      size: 2
+                    }
+                    dim {
+                      size: 2
+                    }
+                  }
+                  dtype: DT_FLOAT
+                }
+              }
+            }
+            fields {
+              key: "shape"
+              value {
+                tensor_spec_value {
+                  name: "shape"
+                  shape {
+                    dim {
+                      size: 2
+                    }
+                  }
+                  dtype: DT_FLOAT
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    concrete_functions {
+      key: "__inference_signature_wrapper___call___1351"
+      value {
+        bound_inputs: 1
+        bound_inputs: 2
+        bound_inputs: 3
+        bound_inputs: 4
+        canonicalized_input_signature {
+          tuple_value {
+            values {
+              tuple_value {
+              }
+            }
+            values {
+              dict_value {
+                fields {
+                  key: "x"
+                  value {
+                    tensor_spec_value {
+                      name: "x"
+                      shape {
+                        dim {
+                          size: 2
+                        }
+                        dim {
+                          size: 10
+                        }
+                      }
+                      dtype: DT_FLOAT
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        output_signature {
+          dict_value {
+            fields {
+              key: "logits"
+              value {
+                tensor_spec_value {
+                  name: "logits"
+                  shape {
+                    dim {
+                      size: 2
+                    }
+                    dim {
+                      size: 3
+                    }
+                  }
+                  dtype: DT_FLOAT
+                }
+              }
+            }
+            fields {
+              key: "picked"
+              value {
+                tensor_spec_value {
+                  name: "picked"
+                  shape {
+                    dim {
+                      size: 2
+                    }
+                    dim {
+                      size: 2
+                    }
+                  }
+                  dtype: DT_FLOAT
+                }
+              }
+            }
+            fields {
+              key: "shape"
+              value {
+                tensor_spec_value {
+                  name: "shape"
+                  shape {
+                    dim {
+                      size: 2
+                    }
+                  }
+                  dtype: DT_FLOAT
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

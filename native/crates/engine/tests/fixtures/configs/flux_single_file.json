@@ -1,0 +1,7 @@
+{
+ "expect": "flux",
+ "tensors": [
+  "double_blocks.0.img_attn.qkv.weight",
+  "single_blocks.0.linear1.weight"
+ ]
+}

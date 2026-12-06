@@ -1,0 +1,32 @@
+{
+ "input": [
+  6
+ ],
+ "layers": [
+  {
+   "type": "linear",
+   "in": 6,
+   "out": 8
+  },
+  {
+   "type": "gelu"
+  },
+  {
+   "type": "layernorm",
+   "dim": 8
+  },
+  {
+   "type": "linear",
+   "in": 8,
+   "out": 8
+  },
+  {
+   "type": "sigmoid"
+  },
+  {
+   "type": "linear",
+   "in": 8,
+   "out": 3
+  }
+ ]
+}

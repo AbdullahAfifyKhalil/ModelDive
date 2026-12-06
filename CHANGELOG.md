@@ -1,0 +1,89 @@
+# Changelog
+
+All notable changes to ModelDive are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/).
+
+## [0.3.1] - 2026-12-06
+
+### Highlights
+
+- **Sub-Millisecond 120 Hz ProMotion Native Engine**: Zero-copy `IOSurface` rendering, ARM64 NEON
+  blenders, GCD parallel clears, single-probe text/icon caching, and `kCFRunLoopCommonModes`
+  display-link scheduling (`0.68–1.52 ms` p50 at `2880×1800` Retina), plus hardened native
+  Wayland/X11 on Linux and Win32/DirectWrite on Windows.
+- **Cross-Platform GPU & SIMD Acceleration**: Apple Metal `MPSMatrixMultiplication` and Accelerate
+  AMX on macOS; dynamic runtime-loaded NVIDIA CUDA `cuBLAS`, `OpenBLAS`, and `x86_64`
+  `AVX2/FMA/F16C` kernels on Windows and Linux.
+- **1-Click Instant Start & Ready Links Everywhere**: Built-in offline `<1 MB` Demo Transformer,
+  instant sample databases, Guided Goal Workflows, and 1-click ready links to Google DeepMind
+  (`Gemma 3`, `AlphaFold DB`, `SigLIP`, `Flan-T5`), Hugging Face, Kaggle, RCSB PDB, and UniProtKB.
+- **Seamless Studio UX & 1-Click Auto-Updater**: Drawn 5-layer logo intro, subtle rounded edges,
+  separate `↓ Import` and `↑ Export` buttons with portable `.modeldive.json` bundles and HTML /
+  Markdown research reports, `Basic | Advanced` progressive disclosure inside deep pro views,
+  Synced Split-Pane (`⌘\`), interactive App Tour, and SHA-256-verified 1-click **Install & Restart**.
+- **Prebuilt Desktop Installers**: macOS Universal `.dmg`, Windows `.msi` & portable `.zip`, Linux
+  `.AppImage`, `.deb`, and `.tar.gz`, plus `SHA256SUMS.txt`, Homebrew Cask, and Winget manifests.
+
+## [0.1.0] - 2026-11-27
+
+Initial public open-source release of ModelDive under the **MIT License**.
+
+### Highlights
+
+- **Zero-Dependency Native Application (`native/`)**: Single Rust workspace with zero external
+  crates (`core`, `analysis`, `engine`, `ui`, `studio`, `cli`), binding directly to native OS
+  frameworks on macOS, Windows, and Linux. Works 100% offline with zero telemetry.
+- **36 Model Formats & 100% Upstream Registry Coverage (2,029 / 2,029)**: Native memory-mapped
+  readers for Safetensors (all 22 dtypes), GGUF (little- & big-endian, all 36 tensor types, 180
+  architectures, 101 pre-tokenizers), legacy GGML, ONNX (`.onnx`, `.onnxtxt`, `.textproto`, all 211
+  operators, opset 29 / ML 5), ONNX Runtime (`.ort`), restricted non-executing PyTorch checkpoints
+  (including legacy pre-0.4 `.tar`), TensorFlow SavedModel/GraphDef/checkpoints, TFLite (all 23
+  types & 209 ops), Core ML (`.mlmodel` / `.mlpackage`), OpenVINO IR, ExecuTorch (`.pte` +
+  XNNPACK/CoreML/Vulkan delegates), Keras 3, HDF5 (v4 `EASB`/Zstd/Blosc/SZIP), Flax/JAX, Equinox,
+  Orbax (OCDBT B-tree + Zarr v2/v3), CTranslate2, XGBoost, LightGBM, CatBoost (`.cbm`/JSON incl.
+  categorical/CTR/text/embedding), scikit-learn, Caffe, Darknet, NCNN, MXNet, PaddlePaddle, MNN,
+  MATLAB `.mat`, NumPy `.npy`/`.npz`, TorchServe `.mar`, and `.zip`/`.tar.*` archives.
+- **13 Runnable Model Kinds**: Decoder LLMs (Llama, Qwen, Gemma, Mistral, DeepSeek, Mixtral MoE,
+  Mamba/Mamba-2, RWKV, and more), encoder-decoder translation, Whisper & wav2vec 2.0 speech,
+  text encoders/embedders/rerankers, vision encoders & VLMs, VITS/MMS-TTS, Stable Diffusion latent
+  diffusion, RL policies, time-series forecasters, PyTorch Geometric GNNs, GANs & normalising
+  flows, and recommenders.
+- **3-D Walk-Inside World, Model MRI & WebXR**: Interactive first-person 3-D model explorer with
+  live sampling controls, 3-D weight MRI flights, and local WebXR VR/AR streaming.
+- **Mechanistic Interpretability & Typeset LaTeX Math**: Live token galaxy with telemetry panels,
+  Logit Lens, Attention & Head views, Attribution, Activation Patching, Concept Steering, Circuits,
+  Sparse Features, Experts routing, Probes, Neuron Biographies, Thought Timeline, and live typeset
+  LaTeX equations checked numerically against the engine.
+- **1,041+ Interactive Algorithms & 1M+ Catalogue**: Step-by-step animated algorithm traces, live
+  operation counters, algorithm races, empirical complexity curve fitting, 3-D visualisations, and
+  a searchable bulk catalogue.
+- **Bioinformatics, DeepMind AlphaFold DB & CellGemma Suite**: Native zero-crate connectors (with
+  offline disk cache) for **DeepMind AlphaFold DB** (predicted mmCIF structures + PAE matrices +
+  pLDDT confidence/IDR profiling + PAE rigid domain segmentation), **UniProtKB** search/entries,
+  experimental **RCSB PDB** structures (with **TM-score / GDT-TS / RMSD / lDDT** superposition),
+  and **InterPro** domain annotations; native **Google DeepMind CellGemma (`google/cellgemma-e4b`)**
+  checkpoint detection, Stage 2 `ExpressionDecoder` MLP inference, AnnData `.h5ad` cell queries,
+  CLI (`modeldive bio cellgemma`), and a dedicated **Live CellGemma** real-time perturbation mode
+  (`Cell Response − Mean = Residual Response`, Diff. Expression, Perturbation Effects, Obs. vs.
+  Pred., and 3-D WebXR constellation); plus 33 traced biology algorithms (DSSP/Ramachandran,
+  Relative Contact Order, 3Di structural alphabet, Kyte–Doolittle/$pI$, Turner 2004 RNA folding)
+  and clean-room readers for FASTA, FASTQ, SAM, BAM, CRAM v3.0 & v3.1 (rANS Nx16, Adaptive
+  Arithmetic, FQZcomp v5, `tok3`, `.crai` slice-level streaming), VCF, BCF, GFF/GTF, BED, CSIv1
+  (`.csi` for >512 Mb chromosomes), PDB, mmCIF, Newick, AnnData (`.h5ad`), and mzML.
+- **Training, Fine-Tuning, Quantisation & Merging**: From-scratch model designer & pipeline canvas,
+  LoRA / QLoRA / DPO / SimPO / ORPO fine-tuning, GGUF K- & I-quants with `imatrix`, GPTQ, AWQ, HQQ,
+  EXL2, clean-room QuIP# E8P (with pure algebraic Paley/Williamson/Cooper–Wallis Hadamard matrices),
+  QuaRot offline Hadamard rotation, MLX export, and Linear / SLERP / Task Arithmetic / TIES / DARE
+  merging.
+- **Unified Automation (540+ Capabilities)**: Local `127.0.0.1` HTTP API (`/v1`, OpenAPI 3.1),
+  OpenAI-compatible inference routes, MCP server (stdio and Streamable HTTP) with scoped bearer
+  tokens, CLI (`modeldive call`), and an in-app assistant.
+- **25 Interface Languages, Native RTL & Packaging**: Built-in translations including full Arabic,
+  Hebrew, Persian, and Urdu RTL mirroring; WCAG AA light and dark themes; macOS `.app`/`.dmg`,
+  Windows `.zip`/`.msi`, and Linux `.deb`/AppImage packaging recipes; Finder file-association
+  opening; structured crash reports and versioned settings; deterministic reader fuzz suite.
+- **100% Pure MIT Licensing**: Clean-room QuIP#, algebraic Hadamard constructions, published-paper
+  model merging, pure-mathematical formant-synthesised `sample_speech.wav`, and self-contained
+  embedded data assets.

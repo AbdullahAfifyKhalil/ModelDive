@@ -1,0 +1,40 @@
+{
+ "input": [
+  2,
+  4,
+  4
+ ],
+ "layers": [
+  {
+   "type": "conv2d",
+   "in": 2,
+   "out": 3,
+   "k": 3,
+   "pad": 1
+  },
+  {
+   "type": "batchnorm2d",
+   "dim": 3
+  },
+  {
+   "type": "relu"
+  },
+  {
+   "type": "flatten"
+  },
+  {
+   "type": "linear",
+   "in": 48,
+   "out": 5
+  },
+  {
+   "type": "batchnorm1d",
+   "dim": 5
+  },
+  {
+   "type": "linear",
+   "in": 5,
+   "out": 2
+  }
+ ]
+}

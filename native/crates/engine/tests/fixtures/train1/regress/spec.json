@@ -1,0 +1,20 @@
+{
+ "input": [
+  5
+ ],
+ "layers": [
+  {
+   "type": "linear",
+   "in": 5,
+   "out": 7
+  },
+  {
+   "type": "relu"
+  },
+  {
+   "type": "linear",
+   "in": 7,
+   "out": 2
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "input": [
+  2,
+  8,
+  8
+ ],
+ "layers": [
+  {
+   "type": "conv2d",
+   "in": 2,
+   "out": 4,
+   "k": 3,
+   "bias": false
+  },
+  {
+   "type": "tanh"
+  },
+  {
+   "type": "avgpool",
+   "k": 2
+  },
+  {
+   "type": "conv2d",
+   "in": 4,
+   "out": 5,
+   "k": 1
+  },
+  {
+   "type": "global_avgpool"
+  },
+  {
+   "type": "linear",
+   "in": 5,
+   "out": 2
+  }
+ ]
+}

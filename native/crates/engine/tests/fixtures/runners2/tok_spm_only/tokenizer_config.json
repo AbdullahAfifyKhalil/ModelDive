@@ -1,0 +1,1 @@
+{"cls_token": "[CLS]", "sep_token": "[SEP]", "mask_token": "[MASK]", "pad_token": "<pad>", "do_lower_case": false}

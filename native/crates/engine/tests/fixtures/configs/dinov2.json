@@ -1,0 +1,10 @@
+{
+ "expect": "vision-encoder",
+ "config": {
+  "architectures": [
+   "Dinov2Model"
+  ],
+  "model_type": "dinov2"
+ },
+ "pipeline_tag": "image-feature-extraction"
+}

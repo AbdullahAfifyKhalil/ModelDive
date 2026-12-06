@@ -1,0 +1,1 @@
+{"model_cfg": {"embed_dim": 16, "quick_gelu": true, "vision_cfg": {"image_size": 32, "layers": 2, "width": 32, "patch_size": 8, "head_width": 8}, "text_cfg": {"context_length": 77, "vocab_size": 1114, "width": 24, "heads": 3, "layers": 2}}, "preprocess_cfg": {"mean": [0.48145466, 0.4578275, 0.40821073], "std": [0.26862954, 0.26130258, 0.27577711]}}

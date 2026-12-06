@@ -1,0 +1,5 @@
+{
+ "expect": "tabular",
+ "library": "tabpfn",
+ "pipeline_tag": "tabular-classification"
+}

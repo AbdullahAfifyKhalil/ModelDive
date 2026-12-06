@@ -1,0 +1,11 @@
+{
+ "expect": "asr",
+ "config": {
+  "architectures": [
+   "WhisperForConditionalGeneration"
+  ],
+  "model_type": "whisper",
+  "is_encoder_decoder": true
+ },
+ "pipeline_tag": "automatic-speech-recognition"
+}

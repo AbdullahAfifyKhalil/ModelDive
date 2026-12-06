@@ -1,0 +1,9 @@
+{
+ "expect": "clip",
+ "config": {
+  "architectures": [
+   "SiglipModel"
+  ],
+  "model_type": "siglip"
+ }
+}

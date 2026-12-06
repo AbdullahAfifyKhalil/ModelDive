@@ -1,0 +1,13 @@
+{
+ "expect": "vlm",
+ "config": {
+  "architectures": [
+   "Qwen2_5_VLForConditionalGeneration"
+  ],
+  "model_type": "qwen2_5_vl",
+  "vision_config": {
+   "depth": 32
+  }
+ },
+ "pipeline_tag": "image-text-to-text"
+}

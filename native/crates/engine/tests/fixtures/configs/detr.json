@@ -1,0 +1,10 @@
+{
+ "expect": "detection",
+ "config": {
+  "architectures": [
+   "DetrForObjectDetection"
+  ],
+  "model_type": "detr"
+ },
+ "pipeline_tag": "object-detection"
+}

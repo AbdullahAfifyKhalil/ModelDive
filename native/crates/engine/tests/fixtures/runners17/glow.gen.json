@@ -1,0 +1,9 @@
+{
+ "type": "glow",
+ "in_channel": 3,
+ "n_flow": 2,
+ "n_block": 2,
+ "affine": true,
+ "conv_lu": true,
+ "size": 8
+}

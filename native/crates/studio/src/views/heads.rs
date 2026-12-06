@@ -1,0 +1,366 @@
+//! Heads: what each attention head does, found with the classic probe.
+//!
+//! The model reads a run of random tokens twice over. Heads that look one token back are
+//! previous-token heads; heads that, in the repeat, look at the token right after the earlier
+//! copy of the current one are induction heads (they let a model continue patterns it has seen);
+//! heads that look at the earlier copy itself are duplicate-token heads; heads that pour their
+//! attention onto the first token are attention sinks (resting heads).
+
+use crate::lang::{mark, tr, trf};
+use std::sync::Arc;
+
+use modeldive_engine::inspect;
+use modeldive_ui::canvas::Rect;
+use modeldive_ui::{Font, Ui};
+
+use super::{error, working, View};
+use crate::jobs::Job;
+use crate::{Ctx, Engine};
+
+const KINDS: [&str; 4] = [mark("previous token"), mark("induction"), mark("duplicate token"), mark("attention sink")];
+
+/// The heading over each kind's strongest heads (whole phrases, so they translate cleanly).
+const STRONGEST: [&str; 4] = [mark("Strongest previous-token heads"), mark("Strongest induction heads"), mark("Strongest duplicate-token heads"), mark("Strongest attention-sink heads")];
+
+/// Scores per head: [previous, induction, duplicate, sink], each the mean attention (0–1).
+pub struct Scores {
+    layers: usize,
+    heads: usize,
+    s: Vec<[f32; 4]>,
+    length: usize,
+}
+
+fn classify(engine: &Engine, length: usize, p: &crate::jobs::Progress) -> Result<Scores, String> {
+    let model = &engine.model;
+    // Ordinary vocabulary tokens drawn with a fixed seed, so runs are repeatable.
+    let pool: Vec<u32> = engine.tokenizer.encode(" the of and to in is was for that on with as by at from his her they which are this be had not but have one were an all their there been has when who more no if out so said what up its about into than them can only other new some could time these two may first then do any like my now over such our man me even most made after also did many before must through back years where much your way well down should because each just those people how too little state good very make world still own see men work long get here between both life being under never day same another know while last might us great old year off come since against go came right used take three").into_iter().filter(|&t| (t as usize) < model.vocab).collect();
+    let mut rng = 0x2545F4914F6CDD1Du64;
+    let random: Vec<u32> = (0..length)
+        .map(|_| {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            pool[(rng % pool.len().max(1) as u64) as usize]
+        })
+        .collect();
+    let mut ids = Vec::with_capacity(2 * length + 1);
+    if let Some(b) = engine.tokenizer.start_token.or(engine.tokenizer.bos) {
+        ids.push(b);
+    }
+    let offset = ids.len();
+    ids.extend(&random);
+    ids.extend(&random);
+    p.set(0.2, tr("Reading random tokens twice"));
+    let probe = inspect::probe(model, &ids, &Default::default(), inspect::record_all()).map_err(|e| e.to_string())?;
+    p.set(0.8, tr("Scoring every head"));
+    let (layers, heads) = (model.layers(), model.heads());
+    let mut s = vec![[0f32; 4]; layers * heads];
+    for l in 0..layers {
+        for h in 0..heads {
+            let (mut prev, mut ind, mut dup, mut sink, mut n) = (0f32, 0f32, 0f32, 0f32, 0f32);
+            // The repeated half, where every kind of head can show itself.
+            for q in offset + length + 1..ids.len() {
+                let Some(row) = probe.attention_row(l, h, q) else { continue };
+                prev += row[q - 1];
+                dup += row[q - length];
+                ind += row[q - length + 1];
+                sink += row[0];
+                n += 1.0;
+            }
+            if n > 0.0 {
+                s[l * heads + h] = [prev / n, ind / n, dup / n, sink / n];
+            }
+        }
+    }
+    Ok(Scores { layers, heads, s, length })
+}
+
+/// The same probe on an encoder: random vocabulary words read twice between its special tokens.
+/// Attention runs both ways, so "previous token" and the rest are measured the same way, and the
+/// sink is the first special token ([CLS] / <s>).
+fn classify_encoder(enc: &modeldive_engine::encoder::Encoder, length: usize, p: &crate::jobs::Progress) -> Result<Scores, String> {
+    let tok = &enc.tokenizer;
+    let words: Vec<String> = "the of and to in is was for that on with as by at from his her they which are this be had not but have one were an all their there been has when who more no if out so said what up its about into than them can only other new some could time these two may first then do any like my now over such our man me even most made after also did many before must through back years where much your way well down should because each just those people how too little state good very make world still own see men work long get here between both life being under never day same another know while last might us great old year off come since against go came right used take three".split(' ').map(str::to_string).collect();
+    let mut rng = 0x2545F4914F6CDD1Du64;
+    let random: Vec<&str> = (0..length)
+        .map(|_| {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            words[(rng % words.len() as u64) as usize].as_str()
+        })
+        .collect();
+    let half = random.join(" ");
+    p.set(0.2, tr("Reading random tokens twice"));
+    let pass = enc.forward(&format!("{half} {half}"), None, true).map_err(|e| e.to_string())?;
+    p.set(0.8, tr("Scoring every head"));
+    let ids = &pass.encoding.ids;
+    let n = ids.len();
+    let offset = usize::from(tok.cls.is_some_and(|c| ids.first() == Some(&c)));
+    let body = n - offset - usize::from(tok.sep.is_some_and(|c| ids.last() == Some(&c)));
+    // Each half is the same text, so it has the same number of pieces.
+    let length = body / 2;
+    let (layers, heads) = (pass.attention.len(), enc.heads);
+    let mut s = vec![[0f32; 4]; layers * heads];
+    for (l, a) in pass.attention.iter().enumerate() {
+        for h in 0..heads {
+            let (mut prev, mut ind, mut dup, mut sink, mut count) = (0f32, 0f32, 0f32, 0f32, 0f32);
+            for q in offset + length + 1..offset + 2 * length {
+                let row = &a[(h * n + q) * n..(h * n + q + 1) * n];
+                prev += row[q - 1];
+                dup += row[q - length];
+                ind += row[q - length + 1];
+                sink += row[0];
+                count += 1.0;
+            }
+            if count > 0.0 {
+                s[l * heads + h] = [prev / count, ind / count, dup / count, sink / count];
+            }
+        }
+    }
+    Ok(Scores { layers, heads, s, length })
+}
+
+/// Mean scores over the repeated half of `n` positions: `offset` positions lead the first copy
+/// of `length` tokens. `a` is heads × n × n.
+fn score_layers(attention: &[Vec<f32>], heads: usize, n: usize, offset: usize, length: usize) -> Vec<[f32; 4]> {
+    let mut s = vec![[0f32; 4]; attention.len() * heads];
+    for (l, a) in attention.iter().enumerate() {
+        for h in 0..heads {
+            let (mut prev, mut ind, mut dup, mut sink, mut count) = (0f32, 0f32, 0f32, 0f32, 0f32);
+            for q in offset + length + 1..(offset + 2 * length).min(n) {
+                let Some(row) = a.get((h * n + q) * n..(h * n + q + 1) * n) else { continue };
+                prev += row[q - 1];
+                dup += row[q - length];
+                ind += row[q - length + 1];
+                sink += row[0];
+                count += 1.0;
+            }
+            if count > 0.0 {
+                s[l * heads + h] = [prev / count, ind / count, dup / count, sink / count];
+            }
+        }
+    }
+    s
+}
+
+/// The probe on an encoder–decoder model: random source words read twice by the encoder, or the
+/// same random tokens written twice by the decoder (teacher-forced after its start token).
+fn classify_s2s(m: &modeldive_engine::seq2seq::Seq2Seq, length: usize, decoder: bool, p: &crate::jobs::Progress) -> Result<Scores, String> {
+    let (_, pool) = m.tokenize("the of and to in is was for that on with as by at from his her they which are this be had not but have one were an all their there been has when who more no if out so said what up its about into than them can only other new some could time these two may first then do any like my now over such our man me even most made after also did many before must through back years where much your way well down should because each just those people how too little state good very make world still own see men work long get here");
+    let pool: Vec<u32> = pool.into_iter().filter(|&t| t != m.eos).collect();
+    if pool.is_empty() {
+        return Err(tr("The tokenizer gave no ordinary words to probe with."));
+    }
+    let mut rng = 0x2545F4914F6CDD1Du64;
+    let random: Vec<u32> = (0..length)
+        .map(|_| {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            pool[(rng % pool.len() as u64) as usize]
+        })
+        .collect();
+    let twice: Vec<u32> = random.iter().chain(&random).copied().collect();
+    p.set(0.2, tr("Reading random tokens twice"));
+    let heads = m.heads.max(1);
+    let (attention, n, offset) = if decoder {
+        // Source: the same tokens, so cross-attention has something to read.
+        let pass = super::probe::s2s_forced(m, &twice, twice.iter().map(|&t| m.token(t).to_string()).collect(), &twice)?;
+        let n = pass.target.len();
+        (pass.decoder, n, 1)
+    } else {
+        let enc = m.encode_ids(&twice, Vec::new()).map_err(|e| e.to_string())?;
+        (enc.attention, twice.len(), 0)
+    };
+    p.set(0.8, tr("Scoring every head"));
+    let layers = attention.len();
+    // Decoder positions: start, then the first copy (1..=length), then the second copy.
+    Ok(Scores { layers, heads, s: score_layers(&attention, heads, n, offset, length), length })
+}
+
+#[derive(Default)]
+pub struct Heads {
+    job: Option<Job<Arc<Scores>>>,
+    hover: Option<(usize, usize)>,
+    /// Encoder–decoder models: probe the decoder (else the encoder).
+    decoder: bool,
+}
+
+impl View for Heads {
+    fn name(&self) -> &'static str {
+        mark("Heads")
+    }
+    fn applies(&self, kind: crate::ModelKind) -> bool {
+        use crate::ModelKind::*;
+        matches!(kind, TextGeneration | Unknown | Encoder | Translation)
+    }
+    fn group(&self) -> &'static str {
+        mark("Look inside")
+    }
+    fn hint(&self) -> &'static str {
+        mark("Find previous-token, induction, duplicate-token and attention-sink heads")
+    }
+    fn reset(&mut self) {
+        self.job = None;
+    }
+    fn busy(&self) -> bool {
+        self.job.as_ref().is_some_and(|j| j.result.is_none())
+    }
+    fn actions(&self) -> Vec<super::ActionSpec> {
+        use super::ActionSpec as A;
+        vec![
+            A::new("part", mark("Probe the encoder or the decoder (encoder–decoder models)"), "Encoder-decoder models: probe the heads of the encoder or of the decoder.").choice("part", "Which stack.", &["encoder", "decoder"]).req().long(),
+        ]
+    }
+    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &modeldive_core::Json) -> Option<String> {
+        (action == "part").then(|| {
+            let decoder = args.get("part").and_then(modeldive_core::Json::as_str) == Some("decoder");
+            if decoder != self.decoder {
+                self.decoder = decoder;
+                self.job = None;
+            }
+            format!("probing the {}", if decoder { "decoder" } else { "encoder" })
+        })
+    }
+    fn context(&self, ctx: &Ctx) -> String {
+        let Some(Some(Ok(sc))) = self.job.as_ref().map(|j| j.result.as_ref()) else { return "Heads view: not run yet.".into() };
+        let mut out = String::new();
+        if let (Some(l), Some(h)) = (ctx.ws.layer, ctx.ws.head) {
+            out.push_str(&format!("Chosen head: L{l}.H{h}. "));
+        }
+        out += &format!("Heads view: {} layers × {} heads probed with {} random tokens read twice. Strongest heads of each kind (layer.head score): ", sc.layers, sc.heads, sc.length);
+        for (k, kind) in KINDS.iter().enumerate() {
+            let mut order: Vec<usize> = (0..sc.s.len()).collect();
+            order.sort_by(|a, b| sc.s[*b][k].total_cmp(&sc.s[*a][k]));
+            let top: Vec<String> = order.iter().take(5).map(|&i| format!("L{}.H{} {:.2}", i / sc.heads, i % sc.heads, sc.s[i][k])).collect();
+            out.push_str(&format!("{kind}: {}; ", top.join(", ")));
+        }
+        out
+    }
+
+    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let t = ui.theme.clone();
+        let r = super::header(ui, r, &tr("Heads"), &tr("Each attention head has a job. This probe reads a run of random tokens twice and measures, for every head, how much it looks one token back (previous token), at the token after the earlier copy (induction), at the earlier copy itself (duplicate), or at the very first token (a resting \"sink\")."));
+        let Some(probe) = super::probe::need_probe(ui, ctx, r) else { return };
+        let mut r = r;
+        if matches!(probe, super::probe::Probe::S2s(_)) {
+            let (bar, rest) = r.take_top(36.0);
+            let parts = [mark("Encoder self-attention"), mark("Decoder self-attention")];
+            if let Some(i) = crate::components::segmented(ui, Rect::new(bar.x, bar.y, 320.0f32.min(bar.w), 28.0), &parts, usize::from(self.decoder)) {
+                if (i == 1) != self.decoder {
+                    self.decoder = i == 1;
+                    self.job = None;
+                }
+            }
+            r = rest;
+        }
+        let decoder = self.decoder;
+        let job = self.job.get_or_insert_with(|| {
+            Job::spawn_model(move |p| match &probe {
+                super::probe::Probe::Llm(e) => classify(e, 48, p).map(Arc::new),
+                super::probe::Probe::Enc(enc) => classify_encoder(enc, 24, p).map(Arc::new),
+                super::probe::Probe::S2s(m) => classify_s2s(m, 16, decoder, p).map(Arc::new),
+            })
+            .named(&tr("Classifying heads"))
+        });
+        let sc = match job.done() {
+            None => {
+                let (k, m) = job.progress.get();
+                return working(ui, r, &m, k);
+            }
+            Some(Err(e)) => return error(ui, r, &e.clone()),
+            Some(Ok(s)) => s.clone(),
+        };
+        // Grid: layers down, heads across; colour by the head's strongest kind.
+        let colors = [t.palette[0], t.palette[1], t.palette[2], t.palette[6]];
+        let (legend, rest) = r.take_top(30.0);
+        let mut x = legend.x;
+        for (k, kind) in KINDS.iter().enumerate() {
+            ui.canvas.fill_round_rect(Rect::new(x, legend.y + 8.0, 12.0, 12.0), 3.0, colors[k]);
+            let kind = tr(kind);
+            let w = ui.text_width(&kind, 12.5, Font::Regular);
+            ui.label(Rect::new(x + 18.0, legend.y, w + 4.0, 28.0), &kind, 12.5, Font::Regular, t.ink2);
+            x += w + 40.0;
+        }
+        let (grid_r, side) = rest.take_left((rest.w * 0.62).max(300.0));
+        let grid = grid_r.pad(40.0, 26.0, 10.0, 10.0);
+        let cw = (grid.w / sc.heads as f32).min(40.0);
+        let ch = (grid.h / sc.layers as f32).min(28.0);
+        for h in (0..sc.heads).step_by((sc.heads / 16).max(1)) {
+            ui.label_center(Rect::new(grid.x + h as f32 * cw, grid.y - 20.0, cw, 16.0), &h.to_string(), 10.0, Font::Mono, t.muted);
+        }
+        let mut hover = None;
+        let chosen = ctx.ws.layer.zip(ctx.ws.head);
+        for l in 0..sc.layers {
+            if l % (sc.layers / 16).max(1) == 0 {
+                ui.label_right(Rect::new(grid_r.x, grid.y + l as f32 * ch, 34.0, ch), &format!("L{l}"), 10.0, Font::Mono, t.muted);
+            }
+            for h in 0..sc.heads {
+                let v = sc.s[l * sc.heads + h];
+                let (k, best) = v.iter().enumerate().fold((0, 0f32), |acc, (i, &x)| if x > acc.1 { (i, x) } else { acc });
+                let cell = Rect::new(grid.x + h as f32 * cw, grid.y + l as f32 * ch, cw - 2.0, ch - 2.0);
+                let base = t.inset;
+                ui.canvas.fill_round_rect(cell, 3.0, base.mix(colors[k], (best * 1.4).min(1.0)));
+                if ui.hover(cell) {
+                    hover = Some((l, h));
+                    ui.canvas.stroke_round_rect(cell, 3.0, 1.5, t.ink);
+                    if ui.input.pressed {
+                        ctx.ws.layer = Some(l);
+                        ctx.ws.head = Some(h);
+                    }
+                }
+                if chosen == Some((l, h)) {
+                    ui.canvas.stroke_round_rect(cell.inset(-1.5), 3.0, 2.5, t.series_strong);
+                }
+            }
+        }
+        if let Some((l, h)) = hover {
+            let v = sc.s[l * sc.heads + h];
+            let mut tip = trf("layer {}, head {}", &[&l, &h]);
+            for (k, kind) in KINDS.iter().enumerate() {
+                tip.push_str(&format!("\n{} {:.0}%", tr(kind), v[k] * 100.0));
+            }
+            ui.tip_here(tip);
+        }
+        self.hover = hover;
+        // Strongest heads of each kind, after the chosen head and where to take it.
+        let side = side.pad(20.0, 0.0, 0.0, 0.0);
+        let mut y = side.y;
+        if let Some((l, h)) = ctx.ws.layer.zip(ctx.ws.head).filter(|(l, h)| *l < sc.layers && *h < sc.heads) {
+            let v = sc.s[l * sc.heads + h];
+            let (k, best) = v.iter().enumerate().fold((0, 0f32), |acc, (i, &x)| if x > acc.1 { (i, x) } else { acc });
+            ui.label(ui.at(side, 0.0, side.w, y, 20.0), &trf("Chosen: layer {}, head {}", &[&l, &h]), 13.0, Font::Bold, t.series_strong);
+            y += 22.0;
+            ui.label(ui.at(side, 0.0, side.w, y, 18.0), &format!("{} {:.0}%", tr(KINDS[k]), best * 100.0), 12.0, Font::Regular, t.ink2);
+            let ow = crate::components::open_in_width(ui);
+            let choices: Vec<crate::components::OpenIn> = [mark("Attention"), mark("Logit lens"), mark("Patching"), mark("Live")].into_iter().map(|v| (v, crate::workspace::Target::new().layer(l).head(h))).collect();
+            crate::components::open_in_menu(ui, ctx, ui.at(side, side.w - ow, ow, y - 2.0, 22.0), None, modeldive_ui::id("heads-open-in"), &choices);
+            y += 34.0;
+        }
+        for (k, title) in STRONGEST.iter().enumerate() {
+            ui.label(Rect::new(side.x, y, side.w, 20.0), &tr(title), 13.0, Font::Bold, t.ink);
+            y += 24.0;
+            let mut order: Vec<usize> = (0..sc.s.len()).collect();
+            order.sort_by(|a, b| sc.s[*b][k].total_cmp(&sc.s[*a][k]));
+            for &i in order.iter().take(4) {
+                let v = sc.s[i][k];
+                let line = ui.at(side, 0.0, side.w, y, 20.0);
+                if ui.hover(line) {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                }
+                if ui.clicked(line) {
+                    ctx.ws.layer = Some(i / sc.heads);
+                    ctx.ws.head = Some(i % sc.heads);
+                }
+                ui.label(Rect::new(side.x, y, 90.0, 20.0), &format!("L{} · H{}", i / sc.heads, i % sc.heads), 12.0, Font::Mono, t.ink2);
+                let bar = Rect::new(side.x + 90.0, y + 6.0, (side.w - 150.0).max(40.0), 8.0);
+                ui.canvas.fill_round_rect(bar, 4.0, t.grid);
+                ui.canvas.fill_round_rect(Rect::new(bar.x, bar.y, bar.w * v, 8.0), 4.0, colors[k]);
+                ui.label(Rect::new(bar.right() + 8.0, y, 50.0, 20.0), &format!("{:.0}%", v * 100.0), 12.0, Font::Mono, t.ink2);
+                y += 22.0;
+            }
+            y += 12.0;
+        }
+    }
+}

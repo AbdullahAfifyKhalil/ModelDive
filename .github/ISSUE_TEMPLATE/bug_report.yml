@@ -1,0 +1,64 @@
+name: Bug Report
+description: Report a crash, parser error, visual glitch, or incorrect calculation in ModelDive
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug! Please fill in the fields below so we can reproduce and fix it quickly.
+        **Never attach private model weights, API keys, or secrets.**
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug and what you expected instead.
+      placeholder: Describe what occurred vs. what you expected...
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Exact clicks, CLI command, or API/MCP call that triggers the issue.
+      placeholder: |
+        1. Open model ...
+        2. Switch to view ...
+        3. Click / run ...
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model or file (optional)
+      description: Format, architecture, size, or public Hugging Face link.
+      placeholder: e.g. Qwen/Qwen2.5-1.5B-Instruct (safetensors) or example.pdb
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows (x86_64)
+        - Linux (x86_64)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ModelDive version
+      description: Output of `modeldive --version` or the About view.
+      placeholder: e.g. 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Crash report or relevant log output
+      description: |
+        If the app crashed, paste the relevant lines from `<settings>/logs/crash-*.log`
+        (macOS: `~/Library/Application Support/ModelDive/logs`, elsewhere `~/.modeldive/logs`).
+        Remove any private file paths first.
+      render: text

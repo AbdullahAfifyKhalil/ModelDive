@@ -1,0 +1,9 @@
+{
+ "expect": "depth",
+ "config": {
+  "architectures": [
+   "DepthAnythingForDepthEstimation"
+  ],
+  "model_type": "depth_anything"
+ }
+}

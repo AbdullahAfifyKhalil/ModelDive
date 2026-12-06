@@ -1,0 +1,35 @@
+{
+  "architectures": [
+    "ASTForAudioClassification"
+  ],
+  "attention_probs_dropout_prob": 0.0,
+  "dtype": "float32",
+  "frequency_stride": 10,
+  "hidden_act": "gelu",
+  "hidden_dropout_prob": 0.0,
+  "hidden_size": 32,
+  "id2label": {
+    "0": "speech",
+    "1": "music",
+    "2": "dog",
+    "3": "siren"
+  },
+  "initializer_range": 0.02,
+  "intermediate_size": 48,
+  "label2id": {
+    "dog": 2,
+    "music": 1,
+    "siren": 3,
+    "speech": 0
+  },
+  "layer_norm_eps": 1e-12,
+  "max_length": 64,
+  "model_type": "audio-spectrogram-transformer",
+  "num_attention_heads": 4,
+  "num_hidden_layers": 2,
+  "num_mel_bins": 128,
+  "patch_size": 16,
+  "qkv_bias": true,
+  "time_stride": 10,
+  "transformers_version": "5.19.0"
+}

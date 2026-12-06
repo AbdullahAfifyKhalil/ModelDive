@@ -1,0 +1,93 @@
+# ---------------------------------------------------------------------------
+# Native app (Rust workspace in native/)
+# ---------------------------------------------------------------------------
+# Build output and packaging artefacts.
+target/
+native/target/
+native/dist/
+# Scratch directories: snapshots, benchmarks, downloaded test models, local keys.
+native/.work/
+.work/
+# Stray outputs at the repo or native root from manual runs (docs/screenshots/ is tracked).
+/*.png
+/*.jpg
+/*.jpeg
+native/*.png
+native/*.jpg
+native/dark
+native/set_fake/
+native/y
+
+# ---------------------------------------------------------------------------
+# Secrets and personal settings (must never be committed)
+# ---------------------------------------------------------------------------
+**/realkey/
+**/secrets/
+settings.json
+settings.json.tmp
+settings.json.bad*
+*.key
+*.pem
+*.p12
+*.pfx
+*.token
+.env
+.env.*
+!.env.example
+kaggle.json
+credentials.json
+api-token
+
+# ---------------------------------------------------------------------------
+# Large model files and binary caches (use generated tiny fixtures instead)
+# ---------------------------------------------------------------------------
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.mlmodel
+!native/crates/**/tests/fixtures/**
+!native/crates/**/tests/codec_data/**
+
+# ---------------------------------------------------------------------------
+# Python prototype & local caches
+# ---------------------------------------------------------------------------
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+catboost_info/
+
+# UI: node packages and build output (rebuilt by `npm run build` and in CI)
+ui/node_modules/
+src/modeldive/server/static/
+
+# ---------------------------------------------------------------------------
+# OS & editor / local tooling files
+# ---------------------------------------------------------------------------
+.claude/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ---------------------------------------------------------------------------
+# Local research experiments (large models and checkpoints)
+# ---------------------------------------------------------------------------
+research/separation/checkpoints/
+research/separation/results/
+research/separation/models/
+research/test-models/*
+!research/test-models/*.py
+!research/test-models/*.md
+!research/test-models/*.txt
+!research/test-models/*.sh

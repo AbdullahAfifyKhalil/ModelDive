@@ -1,0 +1,3028 @@
+[
+{
+"id": "feature.overview",
+"kind": "feature",
+"title": "Overview",
+"what": "A one-page summary of the model, built from the file's header without reading any weights.",
+"meaning": "Start here to confirm you opened what you think you opened: the right architecture, size and precision.",
+"why": "Model files are opaque. Before analysing anything it is worth knowing how big the model is, what kind it is, and whether it has been quantised.",
+"how": "",
+"readings": [],
+"related": [
+"metric.parameters",
+"concept.model_kind",
+"concept.dtype",
+"concept.module_breakdown"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "feature.architecture",
+"kind": "feature",
+"title": "Architecture",
+"what": "How the model is built: its family, its dimensions, the techniques it uses, and the papers and documentation for each.",
+"meaning": "'How it is built' gives the blueprint and the model's key numbers. 'Techniques' lists each building block with the evidence it was found from: 'config' and 'weights' are things read from this model's own files, while 'typical' marks design choices that belong to the architecture but leave no trace in a file. 'Papers and documentation' links the sources.",
+"why": "A weights file tells you what a model's numbers are, not why it is shaped that way. This connects the tensors you see in the other tabs to the ideas behind them.",
+"how": "Nothing is looked up online. Techniques are recognised from the config, file metadata, tensor names and shapes, and the tokenizer; papers come from a built-in library and from any arXiv links in the model's own card.",
+"readings": [],
+"related": [
+"concept.model_kind",
+"concept.config",
+"technique.self_attention",
+"architecture.llama"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.tensor",
+"kind": "concept",
+"title": "Tensor",
+"what": "A named block of numbers: a vector, a matrix or a higher-dimensional array. A model's weights are stored as a few hundred to a few thousand tensors.",
+"meaning": "The name says where it sits in the network (for example layers.3.self_attn.q_proj.weight is the query projection of attention in layer 3) and the shape says how big it is.",
+"why": "Tensors are the unit everything else in ModelDive works on: each one can be inspected, measured and compared on its own.",
+"how": "",
+"readings": [],
+"related": [
+"metric.parameters",
+"metric.tensors",
+"feature.weights"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.parameters",
+"kind": "metric",
+"title": "Parameters",
+"what": "The total count of individual numbers the model has learned, summed over every tensor.",
+"meaning": "This is the usual measure of model size: 135M is tiny for a language model, 7B is a mid-sized one, and 70B and up is large. K, M and B mean thousand, million and billion.",
+"why": "Parameter count drives memory use, speed and, loosely, capability. It is also the quickest check that a file is the model its name claims.",
+"how": "Computed from tensor shapes in the file header, so it is exact and instant. Buffers stored alongside the weights (such as position indices) are counted too.",
+"readings": [],
+"related": [
+"metric.size",
+"metric.bits_per_weight"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.size",
+"kind": "metric",
+"title": "Size of weights",
+"what": "The bytes the tensor data takes up on disk, excluding headers, tokenizer and metadata.",
+"meaning": "Roughly the memory needed just to load the model. Divide by the parameter count to get bits per weight, which shows how much the model has been compressed.",
+"why": "It tells you whether a model will fit in your RAM or VRAM before you try to run it.",
+"how": "",
+"readings": [],
+"related": [
+"metric.parameters",
+"metric.bits_per_weight",
+"concept.quantization"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.tensors",
+"kind": "metric",
+"title": "Tensors",
+"what": "How many separately named tensors the file contains.",
+"meaning": "Mostly a function of depth: each layer contributes a fixed handful of tensors. Two files of the same architecture should have the same count.",
+"why": "A mismatch against the expected count is a quick sign of a missing layer, an extra adapter, or a partial download.",
+"how": "",
+"readings": [],
+"related": [
+"concept.tensor"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.model_kind",
+"kind": "concept",
+"title": "Model type",
+"what": "ModelDive's identification of what the model is for (language, vision, audio, video, multimodal or generation) and its architecture.",
+"meaning": "The line under the heading says what the call was based on. A config file or file metadata is reliable. A call marked 'heuristic' was guessed from tensor names and can be wrong.",
+"why": "The same analyses apply to every model, but knowing the type tells you what the tensors represent and which extra tools (such as the Probe tab) can be used.",
+"how": "Checked in order: a diffusers pipeline class, the config.json model_type, GGUF metadata, the inputs of an ONNX graph, and finally patterns in tensor names.",
+"readings": [],
+"related": [
+"concept.config",
+"concept.metadata"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.module_breakdown",
+"kind": "concept",
+"title": "Where the parameters are",
+"what": "The model's parameters grouped by top-level component, largest first.",
+"meaning": "In a language model most parameters sit in the stack of layers, with the token embedding table a large second. In small models the embeddings can dominate.",
+"why": "It shows what you are actually paying for in memory, and where pruning or quantisation would save the most.",
+"how": "Tensor names are split on dots and slashes and summed by their first component. A lone wrapper such as 'model' is skipped so the breakdown shows what is inside it.",
+"readings": [],
+"related": [
+"feature.weights",
+"metric.parameters"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.dtype",
+"kind": "concept",
+"title": "Data types",
+"what": "The numeric format each tensor is stored in, with how much of the model uses each one.",
+"meaning": "float32 is full precision. float16 and bfloat16 are half precision and the usual way models are shipped. Names like Q4_K or Q8_0 are quantised formats that pack each weight into a few bits. int64 entries are usually bookkeeping buffers, not learned weights.",
+"why": "The data type determines file size and how faithfully the stored weights match the originally trained ones.",
+"how": "",
+"readings": [],
+"related": [
+"metric.bits_per_weight",
+"concept.quantization",
+"concept.bfloat16"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.bits_per_weight",
+"kind": "metric",
+"title": "Bits per weight",
+"what": "The average number of bits used to store each parameter of a given data type.",
+"meaning": "Lower means more compression and more loss of precision.",
+"why": "It is the fairest single number for comparing how aggressively two files of the same model have been quantised.",
+"how": "Bytes times eight, divided by the number of parameters of that type.",
+"readings": [
+{
+"below": 3,
+"text": "Very aggressive quantisation. Expect a visible drop in output quality."
+},
+{
+"below": 5,
+"text": "Typical 4-bit quantisation: a large size saving for a small quality cost."
+},
+{
+"below": 9,
+"text": "Light quantisation (5 to 8 bit). Usually hard to tell from the original."
+},
+{
+"below": 17,
+"text": "Half precision (16-bit floats). The standard way models are distributed."
+},
+{
+"below": null,
+"text": "Full precision or wider. Nothing has been compressed."
+}
+],
+"related": [
+"concept.quantization",
+"concept.dtype",
+"metric.size"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.quantization",
+"kind": "concept",
+"title": "Quantisation",
+"what": "Storing weights with fewer bits than they were trained with, to make the model smaller and faster.",
+"meaning": "A scheme like Q4_K stores about 4.5 bits per weight by grouping weights into blocks that share a scale. ModelDive decodes these back to ordinary numbers before analysing them, so the statistics describe the values the model will actually compute with.",
+"why": "Quantisation is why a model that needs 14 GB at half precision can run in 4 GB. Looking at the dequantised values shows what that compression did to each layer.",
+"how": "ModelDive decodes all 36 GGUF quantisation schemes, MLX quantised arrays, GPTQ, AWQ, HQQ, EXL2, bitsandbytes, and QuIP# E8P natively in Rust with zero external dependencies.",
+"readings": [],
+"related": [
+"metric.bits_per_weight",
+"format.gguf",
+"format.mlx",
+"concept.dtype"
+],
+"links": [
+{
+"label": "GGUF quantisation types",
+"url": "https://huggingface.co/docs/hub/gguf#quantization-types"
+}
+],
+"group": ""
+},
+{
+"id": "concept.bfloat16",
+"kind": "concept",
+"title": "bfloat16",
+"what": "A 16-bit floating-point format that keeps float32's full range but with less precision (about three significant digits).",
+"meaning": "Functionally equivalent to float16 for inspection purposes. Values are converted to float32 exactly before any statistics are computed.",
+"why": "It is the default storage type for many recent models because it trains more stably than float16.",
+"how": "",
+"readings": [],
+"related": [
+"concept.dtype"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.onnx_graph",
+"kind": "concept",
+"title": "Computation graph",
+"what": "For ONNX files: the operations the model performs, counted by type, and its inputs and outputs.",
+"meaning": "The operator list is a fingerprint of the architecture: many MatMul and Softmax nodes mean a transformer, many Conv nodes a convolutional network. The input shapes say what the model expects to be fed; a name in place of a number is a dimension that can vary.",
+"why": "Unlike a bare weights file, an ONNX file contains the whole program, so this is the one format where ModelDive can describe the computation without running anything.",
+"how": "",
+"readings": [],
+"related": [
+"format.onnx",
+"feature.graph"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.metadata",
+"kind": "concept",
+"title": "File metadata",
+"what": "Key-value information stored in the weights file itself by whoever exported it.",
+"meaning": "In GGUF this is rich: architecture, context length, tokenizer and quantisation details. In safetensors it is usually just the framework name. Long arrays such as vocabularies are shown as a short preview.",
+"why": "It is the provenance of the file: what produced it and with what settings.",
+"how": "",
+"readings": [],
+"related": [
+"concept.config",
+"format.gguf"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.config",
+"kind": "concept",
+"title": "Model config",
+"what": "The config.json found next to the weights: the hyperparameters that define the architecture.",
+"meaning": "Fields like hidden_size, num_hidden_layers and num_attention_heads describe the network's dimensions; they should agree with the tensor shapes you see in the Weights tab.",
+"why": "The weights alone do not say how they are wired together. The config does, and it is what frameworks read to rebuild the model.",
+"how": "",
+"readings": [],
+"related": [
+"concept.metadata",
+"concept.model_kind",
+"format.directory"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "format.safetensors",
+"kind": "format",
+"title": "Safetensors",
+"what": "A simple, safe file format for model weights: a JSON header listing every tensor, followed by the raw numbers.",
+"meaning": "It holds weights only, with no code and no description of the architecture.",
+"why": "It is the standard format on Hugging Face because, unlike a PyTorch checkpoint, opening one cannot execute anything, and tensors can be read individually without loading the whole file.",
+"how": "",
+"readings": [],
+"related": [
+"format.pytorch",
+"format.directory"
+],
+"links": [
+{
+"label": "Safetensors documentation",
+"url": "https://huggingface.co/docs/safetensors"
+}
+],
+"group": ""
+},
+{
+"id": "format.gguf",
+"kind": "format",
+"title": "GGUF",
+"what": "The single-file format used by llama.cpp and tools built on it (Ollama, LM Studio). It bundles weights, tokenizer and settings.",
+"meaning": "GGUF files are usually quantised; the suffix in the file name (Q4_K_M, Q8_0) names the scheme. Different tensors in one file often use different schemes.",
+"why": "It is the most common format for running language models locally on a CPU or laptop GPU.",
+"how": "",
+"readings": [],
+"related": [
+"concept.quantization",
+"metric.bits_per_weight",
+"concept.metadata"
+],
+"links": [
+{
+"label": "GGUF specification",
+"url": "https://github.com/ggml-org/ggml/blob/master/docs/gguf.md"
+}
+],
+"group": ""
+},
+{
+"id": "format.onnx",
+"kind": "format",
+"title": "ONNX",
+"what": "An open format that stores a model as a graph of standard operations together with its weights.",
+"meaning": "ModelDive reads the weights (the graph's 'initializers') and summarises the graph. Large models keep their weights in a separate data file next to the .onnx file.",
+"why": "It is the usual interchange format for deploying models outside the framework they were trained in.",
+"how": "",
+"readings": [],
+"related": [
+"concept.onnx_graph",
+"feature.graph"
+],
+"links": [
+{
+"label": "ONNX",
+"url": "https://onnx.ai/"
+}
+],
+"group": ""
+},
+{
+"id": "format.pytorch",
+"kind": "format",
+"title": "PyTorch checkpoint",
+"what": "A .pt, .pth, .bin or .ckpt file saved by PyTorch: a zip archive containing a Python pickle and the raw tensor data.",
+"meaning": "ModelDive lists and reads the tensors without unpickling the file, so nothing in it is executed. Extra items a training script saved (such as the epoch number) appear as metadata.",
+"why": "Loading a checkpoint the normal way runs whatever code its author embedded in it, which makes files from untrusted sources dangerous. Inspecting one here is safe.",
+"how": "The pickle is walked with an unpickler that resolves no globals: tensors become references into the archive and everything else becomes an inert placeholder.",
+"readings": [],
+"related": [
+"format.safetensors"
+],
+"links": [
+{
+"label": "Pickle security",
+"url": "https://huggingface.co/docs/hub/security-pickle"
+}
+],
+"group": ""
+},
+{
+"id": "format.mlx",
+"kind": "format",
+"title": "MLX",
+"what": "A model saved for MLX, Apple's machine-learning framework for Apple silicon. It is a folder with a config and weights in safetensors (or, in older exports, a .npz archive).",
+"meaning": "MLX models are usually quantised. A quantised layer is stored as three tensors: the weight packed into a few bits per value, plus 'scales' and 'biases' holding one pair of numbers per group of weights. ModelDive shows the weight decoded to its real values, with a type such as MLX_Q4 (4-bit), and lists the scales and biases beside it.",
+"why": "MLX is the usual way to run models natively on a Mac, and the '4bit' or '8bit' in a model's name refers to this quantisation.",
+"how": "Each weight is decoded as its packed integer times its group's scale, plus the group's bias. The bit width and group size come from the model's config.json. Decoding was checked against MLX's own implementation.",
+"readings": [],
+"related": [
+"concept.quantization",
+"metric.bits_per_weight",
+"format.safetensors",
+"format.npz"
+],
+"links": [
+{
+"label": "MLX",
+"url": "https://github.com/ml-explore/mlx"
+}
+],
+"group": ""
+},
+{
+"id": "format.npz",
+"kind": "format",
+"title": "NumPy archive",
+"what": "A .npz file: a zip archive holding one NumPy array per entry.",
+"meaning": "It holds named arrays only, with no architecture. Entries that contain Python objects rather than numbers are listed but never loaded, because loading them could run code.",
+"why": "It is the simplest way to save arrays from Python, and was the weights format of early MLX models.",
+"how": "",
+"readings": [],
+"related": [
+"format.mlx",
+"format.safetensors"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "format.directory",
+"kind": "format",
+"title": "Model folder",
+"what": "A folder holding a model as several files: weight shards, a config and often a tokenizer.",
+"meaning": "Shards such as model-00001-of-00004 are merged into one list of tensors. In a diffusers pipeline each sub-folder (unet, vae, text_encoder) is a separate network and its tensors are prefixed with the folder name.",
+"why": "This is how models are laid out when downloaded from Hugging Face, so opening the folder shows the whole model rather than one piece of it.",
+"how": "When a folder has the same weights in several formats, only the safest one is read (safetensors before the others).",
+"readings": [],
+"related": [
+"concept.config",
+"format.safetensors"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "feature.weights",
+"kind": "feature",
+"title": "Weights",
+"what": "A browser for every tensor in the model, organised as a tree that follows the tensor names, with a detailed view of whichever one you select.",
+"meaning": "Folders are parts of the network and show how many parameters they contain; leaves are tensors and show their shape. Type in the filter to search by name.",
+"why": "It is the place to answer questions about one specific layer: what its values look like, whether it has structure, and how much of its capacity it uses.",
+"how": "",
+"readings": [],
+"related": [
+"concept.tensor",
+"concept.distribution",
+"chart.heatmap",
+"concept.spectrum"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.distribution",
+"kind": "concept",
+"title": "Distribution",
+"what": "Summary statistics and a histogram of all the values in the selected tensor.",
+"meaning": "A healthy trained weight matrix is usually bell-shaped, centred on zero, with tails somewhat heavier than a normal curve. Normalisation weights sit near one instead, and biases can look like anything.",
+"why": "It is the fastest way to spot a layer that is broken (all zeros, NaN, huge values) or unusual (pruned, clipped, quantised to a few levels).",
+"how": "Computed in two streaming passes over the memory-mapped tensor, so it is exact even for tensors larger than RAM. NaN and Inf values are counted separately and left out.",
+"readings": [],
+"related": [
+"metric.mean",
+"metric.std",
+"metric.kurtosis",
+"chart.histogram",
+"concept.nan_inf"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.mean",
+"kind": "metric",
+"title": "Mean",
+"what": "The average of all values in the tensor.",
+"meaning": "Weight matrices normally average very close to zero. A mean that is large relative to the standard deviation means the whole tensor is shifted, which is expected for normalisation scales (near 1) and some biases but unusual elsewhere.",
+"why": "A drifted mean in a weight matrix can indicate a training problem or an encoding mistake when the file was converted.",
+"how": "",
+"readings": [],
+"related": [
+"metric.std",
+"concept.distribution"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.std",
+"kind": "metric",
+"title": "Standard deviation",
+"what": "How spread out the values are around the mean.",
+"meaning": "There is no universally right value, because it depends on layer size and initialisation. What matters is consistency: layers of the same type should have similar spreads, so an outlier is worth a look.",
+"why": "It is the single best number for the scale of a layer. Collapsed (near zero) or exploded spreads are the classic signatures of dead or unstable layers.",
+"how": "",
+"readings": [],
+"related": [
+"chart.std_by_tensor",
+"metric.mean",
+"metric.l2_norm"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.min_max",
+"kind": "metric",
+"title": "Min and max",
+"what": "The smallest and largest values in the tensor.",
+"meaning": "Compare them with the standard deviation. Extremes many tens of standard deviations out mean a few outlier weights; extremes that are suspiciously round or symmetric (exactly -1 and 1, say) suggest clipping.",
+"why": "Outliers matter disproportionately: they dominate a layer's output and are what quantisation handles worst.",
+"how": "",
+"readings": [],
+"related": [
+"metric.kurtosis",
+"metric.quantiles"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.zeros",
+"kind": "metric",
+"title": "Zeros",
+"what": "The share of values that are exactly zero.",
+"meaning": "Hover the tile for the exact count.",
+"why": "Exact zeros almost never arise from ordinary training, so their presence tells you something was done to the tensor: pruning, masking, padding or a layer that never trained.",
+"how": "",
+"readings": [
+{
+"below": 1e-12,
+"text": "No exact zeros, which is normal for a trained dense layer."
+},
+{
+"below": 0.05,
+"text": "A few exact zeros: usually padding rows or an unused embedding entry."
+},
+{
+"below": 0.5,
+"text": "Noticeably sparse. The tensor may have been pruned or partly masked."
+},
+{
+"below": 1,
+"text": "Mostly zeros: heavily pruned, or a largely unused tensor."
+},
+{
+"below": null,
+"text": "Entirely zeros. This tensor contributes nothing, or was never initialised."
+}
+],
+"related": [
+"concept.health_findings"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.l2_norm",
+"kind": "metric",
+"title": "L2 norm",
+"what": "The overall magnitude of the tensor: the square root of the sum of all squared values. For a matrix this is the same as the Frobenius norm.",
+"meaning": "It grows with both the size of the values and the number of them, so compare it only between tensors of the same shape.",
+"why": "It is the natural yardstick for change: fine-tuning and weight decay are both described in terms of how far the norm moves.",
+"how": "",
+"readings": [],
+"related": [
+"metric.std",
+"metric.relative_change",
+"metric.spectral_norm"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.kurtosis",
+"kind": "metric",
+"title": "Excess kurtosis",
+"what": "A measure of how heavy the tails of the distribution are compared with a normal curve, which scores zero.",
+"meaning": "Higher means more of the tensor's energy is carried by rare, large weights.",
+"why": "Heavy tails are a sign of learned structure rather than noise, and they are also what makes a layer hard to quantise, since a few large values stretch the range the bits must cover.",
+"how": "The fourth standardised moment minus three.",
+"readings": [
+{
+"below": -0.5,
+"text": "Lighter tails than a normal curve: values are bounded or close to uniform. Typical of freshly initialised or clipped weights."
+},
+{
+"below": 1,
+"text": "Close to a normal distribution, like random initialisation."
+},
+{
+"below": 10,
+"text": "Moderately heavy tails. Typical of a trained weight matrix."
+},
+{
+"below": null,
+"text": "Very heavy tails: a small number of outlier weights dominate. Check the min and max, and expect this layer to be sensitive to quantisation."
+}
+],
+"related": [
+"metric.min_max",
+"chart.histogram",
+"metric.alpha"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.histogram",
+"kind": "chart",
+"title": "Histogram",
+"what": "The range of values split into 96 equal bins, with the height of each bar showing how many values fall in it.",
+"meaning": "Look at the shape: a single smooth bell is normal; a spike at zero means sparsity; several separate spikes mean the values are quantised to a few levels; a wall at either end means clipping. Switch on the log scale to see the tails, which are invisible otherwise.",
+"why": "Summary numbers can hide these patterns. Two tensors with the same mean and standard deviation can have completely different shapes.",
+"how": "",
+"readings": [],
+"related": [
+"concept.distribution",
+"metric.kurtosis",
+"metric.quantiles"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.quantiles",
+"kind": "metric",
+"title": "Median and central range",
+"what": "The middle value of the tensor, and the range that contains the central 98% of values.",
+"meaning": "Compare the central range with the min and max. If the extremes are far outside it, the histogram's axis is being stretched by a handful of outliers.",
+"why": "Unlike the min and max, these are not affected by a few extreme weights, so they describe where the bulk of the tensor really is.",
+"how": "Read off a 1,920-bin histogram, so they are accurate to about 0.05% of the value range.",
+"readings": [],
+"related": [
+"metric.min_max",
+"chart.histogram"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.nan_inf",
+"kind": "concept",
+"title": "NaN and Inf values",
+"what": "Values that are not real numbers: NaN ('not a number') and positive or negative infinity.",
+"meaning": "Any at all is a defect. A single NaN in a weight spreads to every output that depends on it, so the model will produce garbage.",
+"why": "They are the usual result of training that diverged or of a faulty conversion, and finding which tensor holds them is the first step in working out what went wrong.",
+"how": "",
+"readings": [],
+"related": [
+"feature.health",
+"concept.health_findings"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.heatmap",
+"kind": "chart",
+"title": "Heatmap",
+"what": "The tensor drawn as a picture: rows are its first dimension, columns everything else flattened.",
+"meaning": "Small tensors show every value, blue for negative and red for positive. Larger ones are reduced to blocks coloured by average magnitude, so darker means larger weights. Bright horizontal or vertical bands are rows or columns (neurons, or input features) that the layer leans on heavily; a blank band is one it ignores.",
+"why": "Structure that no summary statistic captures shows up at a glance: dead neurons, dominant features, block patterns left by pruning, or the grid of a convolution.",
+"how": "Blocks show the mean absolute value because the plain mean of signed weights cancels to almost nothing. Hover any cell for its value and position.",
+"readings": [],
+"related": [
+"concept.distribution",
+"concept.spectrum"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.surface3d",
+"kind": "chart",
+"title": "3D surface",
+"what": "The same picture as the heatmap, drawn as a landscape: rows and columns form the floor and each weight's value is the height.",
+"meaning": "Drag to rotate, scroll to zoom, hover for exact values. For a small tensor the height is the signed value, so the surface dips below zero. For a large one it is the average magnitude of each block, so ridges are rows or columns of large weights and flat plains are small ones. Isolated spikes are outliers.",
+"why": "Height shows differences in size that are hard to judge from colour alone, and rotating the surface makes ridges and outliers stand out.",
+"how": "It uses the same reduced grid as the heatmap, at most 128 by 128 points, drawn with Plotly.",
+"readings": [],
+"related": [
+"chart.heatmap",
+"metric.min_max",
+"feature.map"
+],
+"links": [
+{
+"label": "Plotly",
+"url": "https://github.com/plotly/plotly.js"
+}
+],
+"group": ""
+},
+{
+"id": "chart.embedding_space",
+"kind": "chart",
+"title": "Embedding space",
+"what": "Every row of the matrix drawn as a point in three dimensions, placed so that rows with similar values land near each other. For an embedding table each point is one token, so this is the model's own map of its vocabulary.",
+"meaning": "Drag to rotate and scroll to zoom. Clusters are tokens the model treats alike: numbers, names, word endings, tokens of one language. Colour shows each row's length (its norm), which for token embeddings tends to separate common tokens from rare ones. Use the search box to find a token, and click any point to list its nearest neighbours. Distances in the picture are approximate: the real space has hundreds of dimensions and three cannot hold it all.",
+"why": "It shows what a model has learned about the relations between its tokens before any layer runs, and makes oddities visible: unused tokens piled in one spot, or a group set apart from everything else.",
+"how": "PCA picks the three directions along which the rows vary most, and reports how much of the total variation they capture; it is exact and fast. UMAP, if installed, instead tries to keep each point's neighbours near it, which reveals clusters PCA flattens but distorts large distances. Neighbours are always computed by cosine similarity in the full space, not in the picture. At most 40,000 evenly spaced rows are drawn.",
+"readings": [],
+"related": [
+"concept.tokens",
+"chart.heatmap",
+"concept.spectrum",
+"technique.tied_embeddings"
+],
+"links": [
+{
+"label": "UMAP: Uniform Manifold Approximation and Projection (2018)",
+"url": "https://arxiv.org/abs/1802.03426"
+},
+{
+"label": "umap-learn",
+"url": "https://github.com/lmcinnes/umap"
+}
+],
+"group": ""
+},
+{
+"id": "concept.row_meaning",
+"kind": "concept",
+"title": "What a row means",
+"what": "An interpretation of one row of a matrix in terms of the model's own tokens, worked out from the token embedding table.",
+"meaning": "It depends on what the row is. A row of the embedding table is simply a token. A row as long as a token embedding is a direction in the model's working space: the tokens listed are those whose embeddings point most nearly the same way, and most nearly the opposite way. A row that is one of as many rows as an embedding has numbers is a single dimension of that space: the tokens listed are those with the largest and smallest values in that dimension. Coherent lists (all numbers, all place names, one language) suggest the row has a recognisable role; mixed lists mean it has none that tokens can describe.",
+"why": "Rows of a weight matrix are just numbers until they are tied to something the model reads or writes. Tokens are the one vocabulary every part of a language model shares, so they are the natural yardstick.",
+"how": "This is an approximation. It treats every layer as if it worked in the same space as the token embeddings, which holds only roughly and is weakest in the middle of the model. Scores for a direction are cosine similarities; scores for a dimension are the raw embedding values. If the model has no readable vocabulary, or the row's size matches nothing, no meaning is given.",
+"readings": [],
+"related": [
+"chart.embedding_space",
+"concept.vocabulary",
+"concept.logit_lens",
+"concept.tokens",
+"technique.residual"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.vocabulary",
+"kind": "concept",
+"title": "Vocabulary (tokenizer files)",
+"what": "The list that gives every token number its piece of text. It is stored apart from the weights: in tokenizer.json (or vocab.txt, or a SentencePiece file) beside a Hugging Face or MLX model, and inside the file itself for GGUF.",
+"meaning": "The weights only ever deal in token numbers. Without the vocabulary a model's shapes, statistics, spectra, experts and graph can all still be studied, but nothing can be shown as words: rows of the embedding table have no names, a row's meaning cannot be given, and text cannot be run through the model. ModelDive says so when the file is missing, when it is damaged (a download that stopped partway leaves a file that ends mid-sentence), or when it lists far fewer tokens than the model has.",
+"why": "A broken tokenizer is easy to miss and its symptoms mislead: predictions that are all empty, or a raw parsing error. Naming the cause saves hunting for a fault in the model itself.",
+"how": "The lasting fix is to download the tokenizer files again from the model's page. Meanwhile the vocabulary can be taken from another copy of the same model: a GGUF of it, another folder with a working tokenizer, or a tokenizer.json on its own. ModelDive checks that the number of tokens matches a table in the model before accepting it, and remembers the choice for next time. A vocabulary of the right size from a different model would be accepted and would name every row wrongly, so use a copy of the very same model.",
+"readings": [],
+"related": [
+"concept.tokens",
+"concept.row_meaning",
+"feature.live"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.spectrum",
+"kind": "concept",
+"title": "Spectrum",
+"what": "An analysis of the weight matrix through its singular values, which measure how strongly it stretches its input along each independent direction.",
+"meaning": "A matrix that spreads its strength evenly over all directions looks random. One that concentrates it in a few has learned low-dimensional structure. The tiles summarise that concentration in different ways.",
+"why": "This looks at what a layer does rather than what its individual numbers are. It can suggest how well trained a layer is and how compressible it would be, using nothing but the weights.",
+"how": "Tensors with more than two dimensions (such as convolutions) are flattened to a matrix first. Very wide or tall matrices are decomposed through their smaller Gram matrix.",
+"readings": [],
+"related": [
+"chart.singular_values",
+"metric.stable_rank",
+"metric.effective_rank",
+"metric.alpha"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.singular_values",
+"kind": "chart",
+"title": "Singular values",
+"what": "Every singular value of the matrix, sorted from largest to smallest, on log scales.",
+"meaning": "A flat line that falls off only at the end means all directions matter about equally, as in a random matrix. A steep early drop means a few directions dominate. A cliff at the far right means the matrix is not full rank.",
+"why": "The shape of this curve is what every other number in the Spectrum section summarises.",
+"how": "",
+"readings": [],
+"related": [
+"concept.spectrum",
+"metric.rank_90",
+"metric.condition_number"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.stable_rank",
+"kind": "metric",
+"title": "Stable rank",
+"what": "A smooth estimate of how many directions the matrix meaningfully uses, weighted towards the strongest ones.",
+"meaning": "It ranges from 1 (a single direction does everything) up to the full rank. Values far below the full rank mean the layer's effect is dominated by a few strong directions.",
+"why": "Unlike the exact rank it is not thrown off by tiny singular values, which makes it a reliable way to compare layers.",
+"how": "The squared Frobenius norm divided by the squared spectral norm.",
+"readings": [],
+"related": [
+"metric.effective_rank",
+"metric.spectral_norm",
+"metric.rank_90"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.effective_rank",
+"kind": "metric",
+"title": "Effective rank",
+"what": "Another estimate of how many directions the matrix uses, this one counting them by how evenly the singular values are spread.",
+"meaning": "It equals the full rank when all singular values are equal and falls towards 1 as they become unequal. It is usually much higher than the stable rank, because it gives weight to the many medium-sized directions the stable rank ignores.",
+"why": "Read together with the stable rank: a large gap between the two means a few very strong directions sitting on top of a broad base of weaker ones.",
+"how": "The exponential of the entropy of the normalised singular values.",
+"readings": [],
+"related": [
+"metric.stable_rank",
+"metric.rank_90"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.rank_90",
+"kind": "metric",
+"title": "Rank for 90% energy",
+"what": "How many of the strongest directions are needed to capture 90% of the matrix's total energy (its squared Frobenius norm), out of the full rank.",
+"meaning": "This is a direct estimate of compressibility: a low-rank approximation with this many components would keep 90% of the energy.",
+"why": "It indicates how much a layer could be shrunk by low-rank factorisation, and how much room a LoRA-style adapter of a given rank has to work with.",
+"how": "",
+"readings": [
+{
+"below": 0.1,
+"text": "Highly concentrated: under a tenth of the directions carry 90% of the energy. Strongly compressible."
+},
+{
+"below": 0.4,
+"text": "Fairly concentrated. A low-rank approximation would work reasonably well."
+},
+{
+"below": 0.7,
+"text": "Spread out. Typical of a dense, well-used layer."
+},
+{
+"below": null,
+"text": "Nearly flat spectrum, close to a random matrix. Not compressible by rank."
+}
+],
+"related": [
+"metric.stable_rank",
+"chart.singular_values"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.spectral_norm",
+"kind": "metric",
+"title": "Spectral norm",
+"what": "The largest singular value: the most the matrix can amplify any input.",
+"meaning": "A layer with spectral norm 17 can make some input 17 times larger. Compare across layers of the same type rather than reading the number in isolation.",
+"why": "Large spectral norms multiplied through many layers are what make a network unstable or sensitive to small input changes.",
+"how": "",
+"readings": [],
+"related": [
+"metric.condition_number",
+"metric.l2_norm",
+"metric.stable_rank"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.condition_number",
+"kind": "metric",
+"title": "Condition number",
+"what": "The ratio between the largest and smallest meaningful singular values.",
+"meaning": "It measures how unevenly the matrix treats different input directions.",
+"why": "An ill-conditioned layer nearly erases some directions of its input, which signals redundancy and makes the layer numerically fragile under low precision.",
+"how": "",
+"readings": [
+{
+"below": 1000.0,
+"text": "Well conditioned: every direction is passed through at a comparable strength."
+},
+{
+"below": 1000000.0,
+"text": "Moderately conditioned. Some directions are strongly attenuated; normal for trained layers."
+},
+{
+"below": null,
+"text": "Ill-conditioned: some directions are almost erased. The matrix is close to rank-deficient."
+}
+],
+"related": [
+"metric.spectral_norm",
+"chart.singular_values"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.alpha",
+"kind": "metric",
+"title": "Power-law alpha",
+"what": "The exponent of a power law fitted to the tail of the matrix's eigenvalue distribution. It measures how heavy-tailed the spectrum is.",
+"meaning": "Lower means a heavier tail: more of the layer's strength in a few directions. Hover the tile for the fit quality; a KS distance above about 0.1 means the power law fits poorly and the number should not be trusted.",
+"why": "Heavy-tailed self-regularisation theory shows that this power-law exponent, measured from weights alone with no test data, tracks how well a layer has been trained. It is a heuristic and works best for comparing layers or models.",
+"how": "Fitted natively in Rust by maximum likelihood to the eigenvalues of the correlation matrix, choosing the tail start that minimises the Kolmogorov-Smirnov distance.",
+"readings": [
+{
+"below": 2,
+"text": "Below 2: a very heavy tail. Under heavy-tailed self-regularisation theory this suggests the layer is over-fitted or dominated by a few directions."
+},
+{
+"below": 6,
+"text": "Between 2 and 6: the range associated with well-trained layers."
+},
+{
+"below": null,
+"text": "Above 6: a light tail, close to random. Suggests the layer is under-trained or has learned little structure."
+}
+],
+"related": [
+"concept.spectrum",
+"metric.kurtosis"
+],
+"links": [
+{
+"label": "Martin & Mahoney, Implicit Self-Regularization in Deep Neural Networks",
+"url": "https://arxiv.org/abs/1810.01075"
+}
+],
+"group": ""
+},
+{
+"id": "feature.map",
+"kind": "feature",
+"title": "Map",
+"what": "The whole model in one picture: every tensor drawn at once, instead of one at a time.",
+"meaning": "There are two layouts. The treemap arranges tensors by where they sit in the model and sizes them by the space they take. The layer grid lines the same kind of tensor up across layers. In both you choose what each tile shows: a small picture of the weights themselves, or a colour for one statistic.",
+"why": "Patterns that span the model are invisible when you look at tensors individually: which parts hold the parameters, how layers change with depth, and which one tensor does not look like its neighbours.",
+"how": "Building the map reads every tensor once, like the health scan, and keeps a 16 by 16 picture of each.",
+"readings": [],
+"related": [
+"chart.treemap",
+"chart.layer_grid",
+"chart.weight_picture",
+"concept.map_colour"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.treemap",
+"kind": "chart",
+"title": "Treemap",
+"what": "A rectangle for every tensor, nested inside rectangles for the modules that contain it. A tile's area is the space the tensor takes on disk.",
+"meaning": "The labelled strips are modules (a layer, an attention block); the gaps show deeper nesting. Big tiles are where the model's size goes: usually the embedding table and the feed-forward matrices. Tick 'Equal-size tiles' to give every tensor the same area, which makes small ones such as norms and biases visible.",
+"why": "It answers 'where is everything, and how big is it' at a glance, and makes it obvious when one module looks different from its repeats.",
+"how": "Laid out with the squarified treemap algorithm from the d3-hierarchy library.",
+"readings": [],
+"related": [
+"feature.map",
+"concept.module_breakdown",
+"chart.layer_grid"
+],
+"links": [
+{
+"label": "d3-hierarchy",
+"url": "https://github.com/d3/d3-hierarchy"
+}
+],
+"group": ""
+},
+{
+"id": "chart.layer_grid",
+"kind": "chart",
+"title": "Layer grid",
+"what": "A grid with one row for each kind of tensor (the query projection, a norm weight, and so on) and one column for each layer, in order of depth.",
+"meaning": "Read along a row to see how one kind of tensor changes from the first layer to the last. Colour is scaled within each row, so a row always uses the full range: compare cells in the same row, not across rows. A smooth drift with depth is normal; a single cell that breaks the pattern is the thing to click on.",
+"why": "Depth is the most informative axis of a deep network. Early, middle and late layers do different jobs, and that shows up as trends here that no single-tensor view can reveal.",
+"how": "Tensors are matched across layers by name, with the layer number ignored. Tensors that are not part of a repeated layer, such as embeddings, appear only in the treemap.",
+"readings": [],
+"related": [
+"feature.map",
+"chart.std_by_tensor",
+"chart.treemap"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.weight_picture",
+"kind": "chart",
+"title": "Weight picture",
+"what": "A thumbnail of the tensor itself: its values reduced to a 16 by 16 grid, where each cell is the average magnitude of the weights in that region.",
+"meaning": "Darker means larger weights. Each picture is stretched over its own range, from its smallest cell to its largest, so it shows the pattern inside a tensor, not how big it is overall, and even faint structure is drawn at full contrast. Stripes are rows or columns the layer relies on; a uniform tile has no visible structure at this resolution; a blank tile is all zeros.",
+"why": "It is the closest thing to seeing all the weights at once. Texture that repeats across layers, or one tile that looks unlike its neighbours, stands out immediately.",
+"how": "For the full-resolution version of any tile, click it and look at its heatmap.",
+"readings": [],
+"related": [
+"chart.heatmap",
+"feature.map",
+"concept.map_colour"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.map_colour",
+"kind": "concept",
+"title": "Colouring by a statistic",
+"what": "Each tile is coloured by one number computed from its tensor: its standard deviation, mean magnitude, largest value, share of zeros or tail heaviness.",
+"meaning": "Darker is higher. The scale runs between the 2nd and 98th percentile of all tensors, so one extreme tensor cannot wash out the rest; the ends of the scale are shown under the map. Statistics that span orders of magnitude are coloured by their logarithm. Grey tiles have no value.",
+"why": "Switching statistic turns the same map into a different question: where are the large weights, which tensors are sparse, which have outliers.",
+"how": "",
+"readings": [],
+"related": [
+"metric.std",
+"metric.zeros",
+"metric.kurtosis",
+"metric.min_max",
+"chart.weight_picture"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "feature.experts",
+"kind": "feature",
+"title": "Experts",
+"what": "For mixture-of-experts models: how many experts each layer has, how much of the model they hold, and how they compare with one another.",
+"meaning": "In such a model each layer has several feed-forward blocks, the experts, and a router that sends every token to only a few of them. 'Parameters in experts' is usually most of the model; 'Active for one token' is the much smaller part that actually runs for any single token, which is why these models are cheaper to run than their size suggests.",
+"why": "The experts are where a mixture-of-experts model keeps most of what it knows. Seeing how different they are, and how the router divides work between them, is the starting point for understanding what each one is for.",
+"how": "Experts are found from tensor names and shapes: either one set of tensors per expert, or all experts stacked in one tensor. Nothing is run. To see which experts fire for your own text, use the Live tab.",
+"readings": [],
+"related": [
+"technique.moe",
+"chart.expert_grid",
+"chart.expert_similarity",
+"concept.router"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.expert_grid",
+"kind": "chart",
+"title": "Expert grid",
+"what": "Every expert in the model as one square: a row for each layer, a column for each expert, coloured by the measure you choose.",
+"meaning": "'How unlike the others' is one minus an expert's average similarity to the rest of its layer: darker squares are experts that do something of their own. 'Size of its weights' shows experts that are much larger or smaller than their neighbours. A row of even colour means the layer's experts are interchangeable by that measure; a single odd square is worth opening. The line below plots each layer's average similarity, so you can see where in the model experts specialise most.",
+"why": "A model can have hundreds of experts. This shows all of them at once and points to the unusual ones.",
+"how": "Similarity is the cosine similarity of the experts' weights, taken over all of an expert's matrices together. Expert numbers have no meaning across layers: expert 3 of one layer is unrelated to expert 3 of the next.",
+"readings": [],
+"related": [
+"feature.experts",
+"chart.expert_similarity",
+"metric.cosine"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.expert_similarity",
+"kind": "chart",
+"title": "Experts against each other",
+"what": "A square table for one layer: each cell is how similar two of its experts are, by the cosine similarity of their weights.",
+"meaning": "The diagonal is always 1, an expert compared with itself. Off the diagonal, values near 0 mean two experts are unrelated, which is normal: experts start from different random weights and stay different. Clearly positive values mean two experts have learned overlapping things. A block of similar experts suggests redundancy, or experts that were initialised from one another.",
+"why": "It shows whether a layer's experts have truly specialised, and which ones could be merged or are duplicates.",
+"how": "",
+"readings": [],
+"related": [
+"chart.expert_grid",
+"metric.cosine",
+"concept.router"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.router",
+"kind": "concept",
+"title": "Router",
+"what": "The small layer in a mixture-of-experts block that decides, for every token, which experts process it.",
+"meaning": "It gives each expert a score for the token; the few with the highest scores run, and their outputs are blended in proportion to those scores. In the Experts tab its rows are compared: experts whose router rows are similar get chosen for similar tokens. In the Live tab you see its actual choices: each row is a token, each column an expert, darker for a higher score. Switching an expert off forbids the router from choosing it, so tokens go to the next-best experts instead.",
+"why": "The router is how the model divides its work. Which tokens go to which expert is the most direct evidence of what an expert specialises in, and switching one off tests how much the model depends on it.",
+"how": "In the weights the router is a matrix with one row per expert. Live routing is read directly from the router's outputs while ModelDive's native engine runs the model.",
+"readings": [],
+"related": [
+"technique.moe",
+"feature.experts",
+"concept.ablation",
+"feature.live"
+],
+"links": [
+{
+"label": "Mixtral of Experts (2024)",
+"url": "https://arxiv.org/abs/2401.04088"
+}
+],
+"group": ""
+},
+{
+"id": "feature.health",
+"kind": "feature",
+"title": "Health scan",
+"what": "A single pass over every tensor in the model that checks for values that should not be there.",
+"meaning": "'No problems found' means no tensor contains NaN or Inf, none is dead or constant, and none has extreme values. It does not mean the model is good, only that its weights are numerically sane.",
+"why": "Corrupt downloads, diverged training runs and bad conversions all leave marks in the weights. This finds them in seconds, without running the model.",
+"how": "Reads the whole model once, so the time taken scales with file size.",
+"readings": [],
+"related": [
+"concept.health_findings",
+"chart.std_by_tensor",
+"concept.nan_inf"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.health_findings",
+"kind": "concept",
+"title": "Findings",
+"what": "The list of tensors the scan flagged, most serious first. Click a name to open it.",
+"meaning": "Errors are NaN or Inf values, which break the model. Warnings are tensors that are all zeros, constant, or contain values above 10,000: these are suspicious but can be legitimate, since freshly added bias and padding tensors are often zero by design. Notes mark tensors that are more than half zeros.",
+"why": "It turns hundreds of tensors into a short list of the ones worth looking at.",
+"how": "",
+"readings": [],
+"related": [
+"concept.nan_inf",
+"metric.zeros",
+"feature.health"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.std_by_tensor",
+"kind": "chart",
+"title": "Spread of each tensor",
+"what": "The standard deviation of every tensor, in the order they appear in the file, on a log scale. Each dot is one tensor; hover for its name and click to open it.",
+"meaning": "Layers repeat the same set of tensor types, so the dots form horizontal bands, one per type. Look for a dot far from its band, or a band that drifts steadily with depth.",
+"why": "It is a profile of the whole network on one chart. A single layer that has collapsed or blown up stands out immediately.",
+"how": "",
+"readings": [],
+"related": [
+"metric.std",
+"feature.health"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "feature.compare",
+"kind": "feature",
+"title": "Compare checkpoints",
+"what": "A tensor-by-tensor comparison of two open models, matched by tensor name.",
+"meaning": "Tensors with the same name and shape are measured for how much they differ. Tensors present in only one model, or with different shapes, are listed separately.",
+"why": "It shows exactly what fine-tuning, merging or further training changed: which layers moved, which were frozen, and what was added or removed.",
+"how": "Compare files of the same kind. Different formats name tensors differently, so a safetensors file and a GGUF of the same model share no names.",
+"readings": [],
+"related": [
+"metric.relative_change",
+"metric.cosine",
+"concept.structural_diff"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.relative_change",
+"kind": "metric",
+"title": "Relative change",
+"what": "How far a tensor moved between the two models, as a fraction of its original size.",
+"meaning": "Hover a row for the cosine similarity and largest single difference.",
+"why": "Dividing by the original size makes large and small tensors comparable, so the ranking shows which layers were genuinely altered the most.",
+"how": "The L2 norm of the difference divided by the L2 norm of the tensor in the first model.",
+"readings": [
+{
+"below": 1e-12,
+"text": "Identical."
+},
+{
+"below": 0.01,
+"text": "Barely changed: under 1%. Consistent with rounding or a different precision."
+},
+{
+"below": 0.1,
+"text": "A light update, typical of fine-tuning."
+},
+{
+"below": 1,
+"text": "Substantially changed."
+},
+{
+"below": null,
+"text": "Changed by more than its own size: effectively a different tensor."
+}
+],
+"related": [
+"metric.cosine",
+"metric.max_abs_diff",
+"metric.l2_norm"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.cosine",
+"kind": "metric",
+"title": "Cosine similarity",
+"what": "Whether the two versions of a tensor point in the same direction, ignoring their overall scale. 1 is identical direction, 0 unrelated, -1 opposite.",
+"meaning": "High relative change with cosine near 1 means the tensor was mostly rescaled. A lower cosine means its content was actually rewritten.",
+"why": "It separates a change in size from a change in what the layer has learned.",
+"how": "",
+"readings": [
+{
+"below": 0.9,
+"text": "Substantially different in direction: the content was rewritten."
+},
+{
+"below": 0.999,
+"text": "Similar but clearly modified."
+},
+{
+"below": null,
+"text": "Almost exactly the same direction."
+}
+],
+"related": [
+"metric.relative_change"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "metric.max_abs_diff",
+"kind": "metric",
+"title": "Largest single difference",
+"what": "The biggest change in any one value of the tensor.",
+"meaning": "A large maximum with a small relative change means the edit was concentrated in a few weights rather than spread across the tensor.",
+"why": "Targeted edits (model editing, patched rows of an embedding table) show up here even when the tensor as a whole barely moved.",
+"how": "",
+"readings": [],
+"related": [
+"metric.relative_change"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.structural_diff",
+"kind": "concept",
+"title": "Structural differences",
+"what": "Tensors that could not be compared value by value: present in only one model, or with a different shape in each.",
+"meaning": "Extra tensors usually mean added components such as adapters or a new head. A changed shape, most often in the embedding table, usually means the vocabulary was resized.",
+"why": "These are changes to the architecture itself, which matter more than any change in values and would stop one model's weights loading into the other.",
+"how": "",
+"readings": [],
+"related": [
+"feature.compare",
+"metric.tensors"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "feature.graph",
+"kind": "feature",
+"title": "Graph",
+"what": "The model drawn as an interactive native diagram in ModelDive's Architecture Map.",
+"meaning": "For formats that store computation graphs (ONNX, TFLite, Core ML, TensorFlow, ExecuTorch, OpenVINO) you see real data flow: operations as nodes connected by tensors. For weights-only formats (Safetensors, GGUF, MLX, PyTorch checkpoints), ModelDive reconstructs the layer structure directly from config and tensor names.",
+"why": "A diagram is the quickest way to understand an unfamiliar architecture, when the file contains one.",
+"how": "Rendered directly by ModelDive's native 120 Hz canvas from memory-mapped metadata — zero browser views, zero external viewers, and instant opening even on 70B+ checkpoints.",
+"readings": [],
+"related": [
+"concept.onnx_graph",
+"format.onnx"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "feature.code",
+"kind": "feature",
+"title": "Code",
+"what": "The program that would produce this model: code that builds its architecture with fresh weights and trains it on data you supply, laid out in cells like a notebook.",
+"meaning": "A weights file is the result of training a model architecture on data. ModelDive reconstructs a clean, readable reference architecture from config metadata and tensor shapes so you can inspect every block, parameter count, and data-flow stage.",
+"why": "It answers 'how was this made?' in the most concrete form there is, and gives you a starting point to train the same architecture on your own data, change it, or shrink it.",
+"how": "Compares every reconstructed module and tensor shape directly against the open checkpoint in ModelDive's native analyser.",
+"readings": [],
+"related": [
+"feature.architecture",
+"format.safetensors"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "feature.generate",
+"kind": "feature",
+"title": "Generate",
+"what": "Runs an image or video generator on a prompt and shows what happens inside while the picture forms.",
+"meaning": "A generator does not write a picture from left to right. It begins with random noise and, over a number of steps, removes a little of the noise each time, steered by your prompt, until a picture remains. Three things can be watched while it does so: the picture taking shape step by step, which blocks of the generator do the most work at which step, and which parts of the picture each word of the prompt is drawn into. The work is done on latents, a small grid of numbers standing for the picture, which a separate model (the VAE) turns into pixels only at the end.",
+"why": "It makes visible what is otherwise only a result: when the layout is decided, when detail is added, which layers matter early and late, and whether a word in the prompt is actually being used.",
+"how": "Runs directly on ModelDive's native Rust diffusion engine (SD 1.x/2.x/XL, SD3/3.5, Flux, and single-file or diffusers folder checkpoints) with live step previews, cross-attention maps, and Metal MPS / CUDA cuBLAS / AVX2 acceleration.",
+"readings": [],
+"related": [
+"chart.denoising",
+"chart.block_work",
+"chart.prompt_attention",
+"technique.latent_diffusion",
+"technique.vae"
+],
+"links": [
+{
+"label": "Denoising Diffusion Probabilistic Models",
+"url": "https://arxiv.org/abs/2006.11239"
+},
+{
+"label": "High-Resolution Image Synthesis with Latent Diffusion Models",
+"url": "https://arxiv.org/abs/2112.10752"
+}
+],
+"group": ""
+},
+{
+"id": "chart.denoising",
+"kind": "chart",
+"title": "The picture forming",
+"what": "The state of the picture after each step of noise removal, from pure noise to the finished result.",
+"meaning": "Each small picture shows the latents at that step. Latents have more channels than a picture has colours and no fixed meaning as colours, so the three directions in which the final latents differ most are shown as red, green and blue: shapes and layout are faithful, colours are not. The finished picture beside them is the real one, decoded by the VAE. The line chart shows how far each step moved the latents: large moves early, when the overall layout is being settled, and small ones late, when only detail changes, is the usual pattern.",
+"why": "It shows when things are decided. If the composition is fixed after a third of the steps, later steps only refine it, which is why fewer steps often give nearly the same picture.",
+"how": "Drag the step slider or press Play. While a run is in progress the latest step is shown as it arrives. For a video the latents of the middle frame are shown.",
+"readings": [],
+"related": [
+"feature.generate",
+"technique.latent_diffusion",
+"technique.vae"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.block_work",
+"kind": "chart",
+"title": "Which blocks work when",
+"what": "A grid with one row per step and one column per block of the generator, coloured by how much that block changed the picture's representation at that step.",
+"meaning": "The value is the size of the change a block made to what it was given, relative to the size of what it was given. A dark column is a block that does a lot throughout; a dark patch in one corner is a block that matters only early (noisy) or only late (nearly clean). Blocks are found by their shape, as whatever contains an attention module, and are listed in the order the generator runs them.",
+"why": "It shows where the model's effort goes over the course of a generation, which is the first thing to know before pruning, caching or fine-tuning only part of a generator.",
+"how": "Hover a cell for the block's name and the exact value. When the generator runs twice per step (once following the prompt and once ignoring it, for guidance), the first run is the one recorded.",
+"readings": [],
+"related": [
+"feature.generate",
+"technique.diffusion_transformer",
+"technique.unet",
+"technique.residual"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.prompt_attention",
+"kind": "chart",
+"title": "What each word draws",
+"what": "For each word of the prompt, a map of the picture showing where the generator attended to that word.",
+"meaning": "The generator reads the prompt through attention: every patch of the picture looks at the prompt's tokens and takes more from some than others. A bright area on a word's map is where the picture drew on that word, so the map for 'cat' should light up where the cat is. Each map is stretched between that word's own lowest and highest value, so it shows where the word is used more than elsewhere even when the difference is small; the percentage beside a word says how much of the attention it took overall. Maps are averaged over the generator's attention layers and heads.",
+"why": "It shows whether and where a word is being used. A word whose map is flat or scattered is being ignored, which is the usual reason part of a prompt does not appear in the result.",
+"how": "Click a word to see its map over the finished picture, and move the step slider to see it change as the picture forms. In generators that mix text and picture in one attention (most recent transformer generators), the share among prompt tokens is worked out from the layer's own queries and keys without the positional rotation, so treat those maps as a good approximation. Token pieces, not whole words, are listed, because that is what the model reads.",
+"readings": [],
+"related": [
+"feature.generate",
+"technique.cross_attention",
+"concept.attention",
+"concept.tokens"
+],
+"links": [
+{
+"label": "Prompt-to-Prompt Image Editing with Cross Attention Control",
+"url": "https://arxiv.org/abs/2208.01626"
+},
+{
+"label": "What the DAAM: Interpreting Stable Diffusion Using Cross Attention",
+"url": "https://arxiv.org/abs/2210.04885"
+}
+],
+"group": ""
+},
+{
+"id": "feature.lab",
+"kind": "feature",
+"title": "Lab",
+"what": "A weight-only analysis laboratory: mathematics on the stored weights and the documented architecture, with the model never built or run.",
+"meaning": "Every other tab that shows behaviour does it by running the model. This one does not: no prompts, no activations, no outputs. It reads the checkpoint a slice at a time inside a memory budget and reports measurements (statistics, singular spectra), connected-weight circuits for supported architectures (the QK matching form and the OV writing map of each attention head, and the path from a source token through a head to the output vocabulary), composition between heads, and comparisons with declared patterns. Each result states its method, scope, assumptions and what it leaves out, and carries a status that keeps apart what was measured, approximated, undefined, unsupported or over budget. Labels such as 'association-like candidate' are research hypotheses with their counterevidence beside them, never probabilities.",
+"why": "It asks what can be learned about a model from its weights alone. That is a research question, and the laboratory is a way to test it reproducibly, not an answer to it. It does not measure intelligence or knowledge, and it does not say what can safely be removed.",
+"how": "Choose tensors with a pattern, or heads and source tokens with half-open ranges (0:2 means 0 and 1), set the memory budget, and run. A selection that matches nothing is an error; nothing is chosen in its place. Read 'Not analysed, and why' as carefully as the measurements. Head analyses need a recognised transformer architecture; other models get statistics and spectra only.",
+"readings": [],
+"related": [
+"feature.weights",
+"concept.spectrum",
+"concept.attention_head",
+"feature.architecture",
+"feature.compare"
+],
+"links": [
+{
+"label": "A Mathematical Framework for Transformer Circuits",
+"url": "https://transformer-circuits.pub/2021/framework/index.html"
+},
+{
+"label": "Editing Models with Task Arithmetic",
+"url": "https://arxiv.org/abs/2212.04089"
+},
+{
+"label": "Finding Structure with Randomness",
+"url": "https://arxiv.org/abs/0909.4061"
+}
+],
+"group": ""
+},
+{
+"id": "feature.logic",
+"kind": "feature",
+"title": "Logic",
+"what": "The story of how data became this model, one step at a time, told with this model's own numbers.",
+"meaning": "The Code tab gives the program; this tab says what the program does and why. Each step covers one stage on the way from raw data to the file you opened: cutting text into tokens, looking up a vector for each, passing the vectors through the layers, turning the result into a prediction, scoring it against the data, nudging every weight, and saving. Beside each step are the facts for this model (which table, how many layers, how many parameters), the code cell that carries it out, and the tabs where you can see the result for yourself. An image or video generator gets its own account, because it learns by removing noise, not by predicting tokens.",
+"why": "Every other tab shows a part. This one shows how the parts follow from one another, so that a number seen elsewhere, such as the shape of a table or the count of experts, has a place in the whole.",
+"how": "Read it top to bottom once, then use the links: each opens the tab, and where possible the exact tensor, that the step is about. The '?' beside a step opens the fuller explanation of each idea it uses. Facts marked unknown are ones the file does not record.",
+"readings": [],
+"related": [
+"feature.code",
+"feature.architecture",
+"feature.live",
+"concept.tokens"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "feature.probe",
+"kind": "feature",
+"title": "Probe",
+"what": "Runs a piece of text through the model and records what happens inside: which tokens each layer attends to, and what each layer would predict.",
+"meaning": "This is the only part of ModelDive that executes the model rather than reading its weights. Results depend on the text you enter, so try contrasting prompts.",
+"why": "Weights say what a model could do; a probe shows what it actually does with a specific input, which is where most interpretability work starts.",
+"how": "Runs prompts directly through ModelDive's native Rust runtime using local files only — no Python or external runtime required.",
+"readings": [],
+"related": [
+"concept.tokens",
+"concept.attention",
+"concept.logit_lens"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "feature.live",
+"kind": "feature",
+"title": "Live",
+"what": "Runs the model one token at a time, shows what happens inside at each step, and lets you change how it runs while you watch.",
+"meaning": "Type some text and look inside: you see the tokens the model is considering next, how that prediction builds up layer by layer, and which earlier tokens each attention head is reading. Then intervene: pick the next token yourself, switch heads or layers off, or steer the model towards a concept. Whenever a control is on, the prediction is shown next to what the unmodified model would have said, so the effect of each change is visible.",
+"why": "Reading weights shows what a model is; this shows what it does, and lets you test ideas about why. Switching a part off and seeing the answer change is the most direct evidence there is that the part matters.",
+"how": "Runs natively in ModelDive's zero-dependency Rust engine with Apple Metal MPS and Accelerate AMX on macOS, or runtime CUDA cuBLAS, OpenBLAS, and AVX2/FMA on Windows and Linux. Safetensors, GGUF, MLX, and ONNX models open directly from disk with KV-cache reuse and live per-layer hooks.",
+"readings": [],
+"related": [
+"concept.next_token",
+"concept.ablation",
+"concept.steering",
+"concept.logit_lens",
+"feature.probe"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.engine",
+"kind": "concept",
+"title": "Engine",
+"what": "ModelDive's built-in zero-dependency native Rust inference and compute engine.",
+"meaning": "ModelDive executes 13 model families (LLMs, VLMs, Mamba/RWKV, Diffusion/Flux, Speech, ViT, CellGemma, GNNs, RL, Time-Series, GANs, Recommenders, and ONNX/TFLite graphs) directly from memory-mapped checkpoints while exposing every layer, attention head, router, and residual stream for live inspection and intervention.",
+"why": "Running natively in one clean-room Rust binary avoids Python environments, browser wrappers, and black-box runtimes — letting you inspect and steer even quantised models at full hardware speed.",
+"how": "Automatically selects the fastest available hardware backend: Metal MPS + Accelerate AMX on Apple Silicon, and dynamic CUDA cuBLAS, OpenBLAS, or AVX2/FMA/F16C on Windows and Linux.",
+"readings": [],
+"related": [
+"feature.live",
+"format.gguf",
+"format.mlx",
+"concept.quantization"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.ablation",
+"kind": "concept",
+"title": "Switching parts off",
+"what": "Removing one component's contribution, a single attention head or a whole layer's attention or feed-forward block, and running the model without it. Researchers call this ablation.",
+"meaning": "Each square in the switchboard is one attention head; its shade shows how sharply that head is focused on a single earlier token right now. Click a square to switch the head off, or use the buttons at the end of a row for the whole layer. If the prediction barely moves, that part was not needed for this input. If it changes a lot, it was. Many parts are redundant, so switching off one head often does little.",
+"why": "It is a direct test of what a component does, in place of guessing from its attention pattern.",
+"how": "By default a switched-off part outputs its usual average, measured on a few plain sentences: this removes the information it would have added for your text while keeping the rest of the model in familiar territory. The alternative, outputting nothing (zeros), is blunter: zero is a value the following layers never saw in training, so part of any effect is the shock of the missing signal. Compare the two with the switch above the board.",
+"readings": [],
+"related": [
+"feature.live",
+"technique.self_attention",
+"concept.attention_head"
+],
+"links": [
+{
+"label": "Are Sixteen Heads Really Better than One? (2019)",
+"url": "https://arxiv.org/abs/1905.10650"
+}
+],
+"group": ""
+},
+{
+"id": "concept.steering",
+"kind": "concept",
+"title": "Steering",
+"what": "Pushing the model's internal state in a chosen direction while it runs, so its output shifts towards a concept without changing the prompt or the weights.",
+"meaning": "Give two short texts that differ in the quality you care about, such as 'I love this' and 'I hate this'. The difference between how the model represents them at one layer becomes a direction, which is then added at that layer on every step. Strength is measured against the model's own activations, so it means the same for every model and layer: 1 is a push as large as a typical activation, a negative value pushes the opposite way, and 0 is off. Around 0.25 to 0.75 changes the tone while keeping the text coherent; well above 1 the push overwhelms the prompt. Middle layers usually work best.",
+"why": "It shows that concepts exist as directions inside the model, and that behaviour can be changed by moving along them.",
+"how": "This is activation addition. The direction is taken at the last token of each text, after the chosen layer, and added at every position.",
+"readings": [],
+"related": [
+"feature.live",
+"concept.ablation",
+"technique.residual"
+],
+"links": [
+{
+"label": "Steering Language Models With Activation Engineering (2023)",
+"url": "https://arxiv.org/abs/2308.10248"
+}
+],
+"group": ""
+},
+{
+"id": "concept.temperature",
+"kind": "concept",
+"title": "Temperature",
+"what": "A setting that controls how the next token is picked from the model's predictions when text is continued automatically.",
+"meaning": "At 0 the most likely token is always chosen, so the same text always continues the same way. Higher values pick less likely tokens more often: around 0.7 gives varied but sensible text, above 1 it becomes erratic. It does not change the probabilities shown, only the choice.",
+"why": "It is the main knob behind how predictable or creative generated text is.",
+"how": "",
+"readings": [],
+"related": [
+"concept.next_token",
+"feature.live"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.tokens",
+"kind": "concept",
+"title": "Tokens",
+"what": "The pieces a language model splits text into before processing it: whole words, parts of words, punctuation and spaces.",
+"meaning": "A middle dot marks a leading space and a return arrow a line break, so '·capital' is the word with a space before it. The model never sees letters, only these pieces.",
+"why": "Everything in the Probe tab is per token: attention runs between tokens and predictions are made one token at a time.",
+"how": "",
+"readings": [],
+"related": [
+"concept.attention",
+"concept.logit_lens"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.attention",
+"kind": "concept",
+"title": "Attention",
+"what": "How much each token draws on every other token when a layer builds its representation.",
+"meaning": "Each row is a token and sums to 1. The columns show where that token's attention goes; darker is more. In a language model the upper-right triangle is always empty, because a token cannot look at tokens that come after it. A dark first column is common: many heads park their attention on the first token when they have nothing to do.",
+"why": "It is the most direct view of how information moves between positions, for example which earlier word a pronoun is linked to.",
+"how": "Attention shows where information could flow, not how much it mattered to the output, so treat it as a clue rather than an explanation.",
+"readings": [],
+"related": [
+"concept.attention_head",
+"concept.tokens",
+"feature.probe"
+],
+"links": [
+{
+"label": "Attention is not Explanation",
+"url": "https://arxiv.org/abs/1902.10186"
+}
+],
+"group": ""
+},
+{
+"id": "concept.attention_head",
+"kind": "concept",
+"title": "Layers and heads",
+"what": "Each layer of a transformer has several attention heads working in parallel, each with its own pattern.",
+"meaning": "The average over heads gives the overall picture for a layer; individual heads are sharper and often specialised. Early layers tend to attend to neighbouring tokens, later ones to more distant, meaning-related tokens.",
+"why": "Individual heads are where recognisable behaviours live, such as copying the previous token or linking a verb to its subject.",
+"how": "For large models only the per-layer average is returned, to keep the result small.",
+"readings": [],
+"related": [
+"concept.attention"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "chart.flow",
+"kind": "chart",
+"title": "The model at work, in 3D",
+"what": "A picture of the whole text passing through the model. Tokens run along one axis and layers rise along another, so each dot is one token's vector after one layer. An arc joins a token to an earlier token it is reading from in that layer.",
+"meaning": "A language model keeps one vector per token and rewrites it layer after layer; the only way information moves from one token to another is attention. So the arcs are the traffic: where they gather, a token is collecting what it needs, and the last token gathers the most because the next word is predicted from it. Arc thickness is the attention weight averaged over the layer's heads, and only each token's three strongest sources above 8% are drawn. Reads of the very first token are hidden unless you ask for them: almost every token attends to it heavily, as a neutral resting place, and those arcs bury the informative ones. Dot colour is how much the layer changed that token's vector relative to its size: dark bands across a level are layers doing a lot of work. The orange label beside the last token is what the model would say next if it stopped at the layer shown, so playing the layers shows the answer forming. In a mixture-of-experts model, hovering a dot also names the experts that token was sent to.",
+"why": "Tables of heads and layers show one token's view. This shows every token at once, which is what lets you see routes: a name read by a verb in an early layer, then both read by the last token later on.",
+"how": "Play the layers to watch one step build up, or drag the slider. Click a dot to follow a single token and hide every other arc. Watch it write lets the model add one token at a time and plays each step, so you see the picture grow as text is produced. Controls you set in the switchboard apply here too. It is drawn for texts up to 96 tokens. Averaging over heads hides what individual heads do, and attention says where a token looked, not what it took from there; use the switchboard to test whether a link matters.",
+"readings": [],
+"related": [
+"feature.live",
+"concept.attention",
+"concept.logit_lens",
+"technique.residual",
+"concept.ablation"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "concept.logit_lens",
+"kind": "concept",
+"title": "Logit lens",
+"what": "A view of the model's prediction at every layer, as if it had to answer after that layer instead of at the end.",
+"meaning": "Each column is a position in the prompt and each row a layer, final layer at the top. A cell shows the token that layer would predict to come next at that position; darker cells are more confident. Read a column from bottom to top to watch a prediction form. Early layers often show nonsense, which is expected.",
+"why": "It shows where in the network a prediction is decided: whether the answer appears early and is carried through, or emerges only in the last few layers.",
+"how": "Each layer's hidden state is passed through the model's final normalisation and output layer. This assumes all layers share one representation space, which holds only roughly, especially for early layers.",
+"readings": [],
+"related": [
+"concept.next_token",
+"concept.tokens",
+"feature.probe"
+],
+"links": [
+{
+"label": "Interpreting GPT: the logit lens",
+"url": "https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens"
+}
+],
+"group": ""
+},
+{
+"id": "concept.next_token",
+"kind": "concept",
+"title": "Most likely next tokens",
+"what": "The model's actual prediction: the five tokens it considers most likely to follow your prompt, with their probabilities.",
+"meaning": "This is the output of the final layer for the last position, the same distribution a text generator samples from.",
+"why": "It grounds the rest of the Probe tab: the logit lens above shows how the model arrived at this answer.",
+"how": "",
+"readings": [
+{
+"below": 0.2,
+"text": "A low top probability: the model is uncertain and several continuations are plausible."
+},
+{
+"below": 0.7,
+"text": "A clear favourite, with real alternatives."
+},
+{
+"below": null,
+"text": "The model is confident about what comes next."
+}
+],
+"related": [
+"concept.logit_lens"
+],
+"links": [],
+"group": ""
+},
+{
+"id": "technique.self_attention",
+"kind": "technique",
+"title": "Multi-head self-attention",
+"what": "Each token builds its new representation by looking at every other token, weighting them by relevance. Several 'heads' do this in parallel, each learning a different kind of relation.",
+"meaning": "In the weights it is four matrices per layer: query, key and value projections, which decide what to look for and what to pass on, and an output projection that merges the heads.",
+"why": "It lets any token use information from any other in a single step, which is what replaced recurrent networks and made today's language, vision and audio models possible.",
+"how": "",
+"readings": [],
+"related": [
+"concept.attention",
+"technique.gqa",
+"technique.cross_attention"
+],
+"links": [
+{
+"label": "Attention Is All You Need (2017)",
+"url": "https://arxiv.org/abs/1706.03762"
+}
+],
+"group": "Attention"
+},
+{
+"id": "technique.gqa",
+"kind": "technique",
+"title": "Grouped-query attention",
+"what": "Attention in which several query heads share one key head and one value head, instead of each head having its own.",
+"meaning": "The key and value projection matrices are smaller than the query projection: with 9 query heads and 3 key/value heads they have a third of the rows.",
+"why": "It shrinks the cache a model keeps while generating, cutting memory use and speeding up inference, for almost no loss in quality.",
+"how": "",
+"readings": [],
+"related": [
+"technique.self_attention",
+"technique.mqa"
+],
+"links": [
+{
+"label": "GQA: Training Generalized Multi-Query Transformer Models (2023)",
+"url": "https://arxiv.org/abs/2305.13245"
+}
+],
+"group": "Attention"
+},
+{
+"id": "technique.mqa",
+"kind": "technique",
+"title": "Multi-query attention",
+"what": "The extreme form of sharing: every query head uses the same single key head and value head.",
+"meaning": "The key and value projections have the width of one head, however many query heads there are.",
+"why": "It gives the smallest possible generation cache, at some cost in quality. Grouped-query attention was introduced as the middle ground.",
+"how": "",
+"readings": [],
+"related": [
+"technique.gqa",
+"technique.self_attention"
+],
+"links": [
+{
+"label": "Fast Transformer Decoding: One Write-Head is All You Need (2019)",
+"url": "https://arxiv.org/abs/1911.02150"
+}
+],
+"group": "Attention"
+},
+{
+"id": "technique.cross_attention",
+"kind": "technique",
+"title": "Cross-attention",
+"what": "Attention where one sequence looks at a different one: a decoder reading an encoder's output, or an image generator reading the text prompt.",
+"meaning": "It appears as a second set of attention matrices in each layer, alongside self-attention.",
+"why": "It is how a model is conditioned on something: the text to translate, the audio to transcribe, or the prompt to draw.",
+"how": "",
+"readings": [],
+"related": [
+"technique.self_attention"
+],
+"links": [
+{
+"label": "Attention Is All You Need (2017)",
+"url": "https://arxiv.org/abs/1706.03762"
+}
+],
+"group": "Attention"
+},
+{
+"id": "technique.sliding_window_attention",
+"kind": "technique",
+"title": "Sliding-window attention",
+"what": "Attention restricted to a fixed window of nearby tokens rather than the whole sequence.",
+"meaning": "It is a setting, not a weight: the config gives the window size. Stacking layers still lets information travel further than one window.",
+"why": "Full attention costs grow with the square of the sequence length; a window makes long inputs affordable.",
+"how": "",
+"readings": [],
+"related": [
+"technique.self_attention"
+],
+"links": [
+{
+"label": "Longformer: The Long-Document Transformer (2020)",
+"url": "https://arxiv.org/abs/2004.05150"
+}
+],
+"group": "Attention"
+},
+{
+"id": "technique.rope",
+"kind": "technique",
+"title": "Rotary position embeddings (RoPE)",
+"what": "A way of telling attention where tokens are by rotating the query and key vectors by an angle that depends on position.",
+"meaning": "It adds no weights at all: there is no position table in the file. It is visible only in the config, as a base frequency (rope_theta), and in the absence of position tensors.",
+"why": "It encodes relative distance directly in attention, generalises to longer sequences than learned tables, and has become the default in modern language models.",
+"how": "",
+"readings": [],
+"related": [
+"technique.learned_positions",
+"technique.self_attention"
+],
+"links": [
+{
+"label": "RoFormer: Enhanced Transformer with Rotary Position Embedding (2021)",
+"url": "https://arxiv.org/abs/2104.09864"
+}
+],
+"group": "Position"
+},
+{
+"id": "technique.learned_positions",
+"kind": "technique",
+"title": "Learned position embeddings",
+"what": "A table with one learned vector per position, added to the token embeddings.",
+"meaning": "It is a tensor with one row per position, so its first dimension is the longest input the model can accept.",
+"why": "It is the simplest scheme and was used by the original GPT and BERT models. Its weakness is that the model cannot go beyond the positions it was trained with.",
+"how": "",
+"readings": [],
+"related": [
+"technique.rope",
+"technique.sinusoidal_positions"
+],
+"links": [
+{
+"label": "BERT: Pre-training of Deep Bidirectional Transformers (2018)",
+"url": "https://arxiv.org/abs/1810.04805"
+}
+],
+"group": "Position"
+},
+{
+"id": "technique.sinusoidal_positions",
+"kind": "technique",
+"title": "Sinusoidal position encodings",
+"what": "Fixed position vectors made of sine and cosine waves of different frequencies.",
+"meaning": "They are computed, not learned, so they usually do not appear in the weights; when stored, the tensor shows smooth wave patterns in its heatmap.",
+"why": "The original transformer's scheme: no parameters, and defined for any position.",
+"how": "",
+"readings": [],
+"related": [
+"technique.learned_positions",
+"technique.rope"
+],
+"links": [
+{
+"label": "Attention Is All You Need (2017)",
+"url": "https://arxiv.org/abs/1706.03762"
+}
+],
+"group": "Position"
+},
+{
+"id": "technique.relative_position_bias",
+"kind": "technique",
+"title": "Relative position bias",
+"what": "A small learned table of biases added to attention scores according to how far apart two tokens are.",
+"meaning": "It is a small tensor, with a few dozen distance buckets by the number of heads, often stored only in the first layer and shared by the rest.",
+"why": "It gives attention a notion of distance without position vectors, and is the scheme used by T5 and its relatives.",
+"how": "",
+"readings": [],
+"related": [
+"technique.rope"
+],
+"links": [
+{
+"label": "Self-Attention with Relative Position Representations (2018)",
+"url": "https://arxiv.org/abs/1803.02155"
+},
+{
+"label": "Exploring the Limits of Transfer Learning with T5 (2019)",
+"url": "https://arxiv.org/abs/1910.10683"
+}
+],
+"group": "Position"
+},
+{
+"id": "technique.rmsnorm",
+"kind": "technique",
+"title": "RMSNorm",
+"what": "A normalisation layer that rescales a vector by its root-mean-square size, with a learned per-dimension gain and nothing else.",
+"meaning": "Each norm has a single weight vector and no bias. The weights sit near one, far from the zero-centred values of other tensors.",
+"why": "It is simpler and faster than LayerNorm and works as well, so most recent language models use it.",
+"how": "",
+"readings": [],
+"related": [
+"technique.layernorm",
+"technique.pre_norm"
+],
+"links": [
+{
+"label": "Root Mean Square Layer Normalization (2019)",
+"url": "https://arxiv.org/abs/1910.07467"
+}
+],
+"group": "Normalisation"
+},
+{
+"id": "technique.layernorm",
+"kind": "technique",
+"title": "Layer normalisation",
+"what": "A layer that shifts and rescales each vector to zero mean and unit variance, then applies a learned gain and bias.",
+"meaning": "Each norm has two vectors: a weight near one and a bias near zero.",
+"why": "It keeps activations in a stable range through a deep stack, which is what makes transformers trainable.",
+"how": "",
+"readings": [],
+"related": [
+"technique.rmsnorm",
+"technique.pre_norm"
+],
+"links": [
+{
+"label": "Layer Normalization (2016)",
+"url": "https://arxiv.org/abs/1607.06450"
+}
+],
+"group": "Normalisation"
+},
+{
+"id": "technique.batchnorm",
+"kind": "technique",
+"title": "Batch normalisation",
+"what": "A layer that normalises each channel using statistics gathered over training batches.",
+"meaning": "Besides a weight and bias it stores running_mean and running_var tensors, which are statistics, not learned weights, and often a num_batches_tracked counter.",
+"why": "It made deep convolutional networks trainable and is standard in CNNs such as ResNet.",
+"how": "",
+"readings": [],
+"related": [
+"technique.layernorm",
+"technique.convolution"
+],
+"links": [
+{
+"label": "Batch Normalization: Accelerating Deep Network Training (2015)",
+"url": "https://arxiv.org/abs/1502.03167"
+}
+],
+"group": "Normalisation"
+},
+{
+"id": "technique.groupnorm",
+"kind": "technique",
+"title": "Group normalisation",
+"what": "A layer that normalises channels in small groups, independently for each input.",
+"meaning": "It has a weight and bias per channel and, unlike batch normalisation, stores no running statistics.",
+"why": "It behaves the same at any batch size, which suits diffusion models trained with small batches.",
+"how": "",
+"readings": [],
+"related": [
+"technique.batchnorm",
+"technique.unet"
+],
+"links": [
+{
+"label": "Group Normalization (2018)",
+"url": "https://arxiv.org/abs/1803.08494"
+}
+],
+"group": "Normalisation"
+},
+{
+"id": "technique.pre_norm",
+"kind": "technique",
+"title": "Pre-normalisation",
+"what": "Placing the normalisation layer before attention and the feed-forward block, inside the residual branch, rather than after them.",
+"meaning": "It is a wiring choice, not a weight. A sign of it is one extra norm at the very end of the stack, needed because the residual stream itself is never normalised.",
+"why": "Gradients flow cleanly through the un-normalised residual path, so deep models train stably without careful warm-up.",
+"how": "",
+"readings": [],
+"related": [
+"technique.rmsnorm",
+"technique.layernorm",
+"technique.residual"
+],
+"links": [
+{
+"label": "On Layer Normalization in the Transformer Architecture (2020)",
+"url": "https://arxiv.org/abs/2002.04745"
+}
+],
+"group": "Normalisation"
+},
+{
+"id": "technique.swiglu",
+"kind": "technique",
+"title": "SwiGLU feed-forward",
+"what": "A feed-forward block with three matrices instead of two: one branch is passed through the SiLU (Swish) function and multiplies the other, acting as a learned gate.",
+"meaning": "Each layer has gate, up and down projections. The config names the activation as silu.",
+"why": "At the same parameter count it gives better quality than a plain two-matrix block, and is used by Llama and most models descended from it.",
+"how": "",
+"readings": [],
+"related": [
+"technique.gelu"
+],
+"links": [
+{
+"label": "GLU Variants Improve Transformer (2020)",
+"url": "https://arxiv.org/abs/2002.05202"
+},
+{
+"label": "Searching for Activation Functions (2017)",
+"url": "https://arxiv.org/abs/1710.05941"
+}
+],
+"group": "Feed-forward"
+},
+{
+"id": "technique.gelu",
+"kind": "technique",
+"title": "GELU activation",
+"what": "A smooth activation function that scales each value by the probability that a normal variable falls below it.",
+"meaning": "It is a setting in the config (gelu, gelu_new or gelu_pytorch_tanh) with no weights of its own. The feed-forward block around it has two matrices.",
+"why": "It trains better than ReLU in transformers and was the standard choice from BERT and GPT-2 until gated blocks took over.",
+"how": "",
+"readings": [],
+"related": [
+"technique.swiglu"
+],
+"links": [
+{
+"label": "Gaussian Error Linear Units (2016)",
+"url": "https://arxiv.org/abs/1606.08415"
+}
+],
+"group": "Feed-forward"
+},
+{
+"id": "technique.moe",
+"kind": "technique",
+"title": "Mixture of experts",
+"what": "Several feed-forward blocks ('experts') per layer, with a small router that sends each token to only a few of them.",
+"meaning": "Each layer holds many copies of the feed-forward matrices plus a gate. Most of the model's parameters are in the experts, but only a fraction run for any token.",
+"why": "It adds capacity without adding proportional compute: the model is large on disk but runs like a smaller one.",
+"how": "",
+"readings": [],
+"related": [
+"technique.swiglu"
+],
+"links": [
+{
+"label": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer (2017)",
+"url": "https://arxiv.org/abs/1701.06538"
+},
+{
+"label": "Mixtral of Experts (2024)",
+"url": "https://arxiv.org/abs/2401.04088"
+}
+],
+"group": "Feed-forward"
+},
+{
+"id": "technique.tied_embeddings",
+"kind": "technique",
+"title": "Tied input and output embeddings",
+"what": "Using one matrix both to turn tokens into vectors at the input and to turn vectors back into token scores at the output.",
+"meaning": "The file contains an embedding table but no separate output matrix of the same shape.",
+"why": "It removes one of the largest tensors in the model and tends to improve quality, especially in small models where the embedding table is a big share of the parameters.",
+"how": "",
+"readings": [],
+"related": [
+"concept.module_breakdown"
+],
+"links": [
+{
+"label": "Using the Output Embedding to Improve Language Models (2016)",
+"url": "https://arxiv.org/abs/1608.05859"
+}
+],
+"group": "Embeddings and tokens"
+},
+{
+"id": "technique.subword_tokenizer",
+"kind": "technique",
+"title": "Subword tokenisation",
+"what": "Splitting text into pieces smaller than words, chosen so that common words are one token and rare ones are built from several.",
+"meaning": "The tokenizer file names the algorithm: BPE (byte-pair encoding), WordPiece or Unigram. The size of its vocabulary is the first dimension of the embedding table.",
+"why": "A fixed vocabulary can then represent any text, including words never seen in training.",
+"how": "",
+"readings": [],
+"related": [
+"concept.tokens"
+],
+"links": [
+{
+"label": "Neural Machine Translation of Rare Words with Subword Units (2015)",
+"url": "https://arxiv.org/abs/1508.07909"
+},
+{
+"label": "SentencePiece: A simple and language independent subword tokenizer (2018)",
+"url": "https://arxiv.org/abs/1808.06226"
+}
+],
+"group": "Embeddings and tokens"
+},
+{
+"id": "technique.patch_embedding",
+"kind": "technique",
+"title": "Patch embedding",
+"what": "Cutting an image into a grid of small squares and turning each one into a vector, so a transformer can treat the image as a sequence.",
+"meaning": "It is a convolution whose kernel size equals its stride (16 by 16 is typical), usually the only convolution in the model.",
+"why": "It is the step that let the transformer, designed for text, be applied to images.",
+"how": "",
+"readings": [],
+"related": [
+"technique.convolution",
+"technique.self_attention"
+],
+"links": [
+{
+"label": "An Image is Worth 16x16 Words (2020)",
+"url": "https://arxiv.org/abs/2010.11929"
+}
+],
+"group": "Embeddings and tokens"
+},
+{
+"id": "technique.residual",
+"kind": "technique",
+"title": "Residual connections",
+"what": "Adding each block's output to its input, so every layer makes an adjustment to a running representation rather than replacing it.",
+"meaning": "It has no weights. It is the reason all layers of a transformer share one width: they all read from and write to the same stream.",
+"why": "It is what allows networks to be tens or hundreds of layers deep without the training signal fading.",
+"how": "",
+"readings": [],
+"related": [
+"technique.pre_norm"
+],
+"links": [
+{
+"label": "Deep Residual Learning for Image Recognition (2015)",
+"url": "https://arxiv.org/abs/1512.03385"
+}
+],
+"group": "Structure"
+},
+{
+"id": "technique.convolution",
+"kind": "technique",
+"title": "Convolution",
+"what": "A small filter slid across an image, audio signal or feature map, detecting the same pattern wherever it occurs.",
+"meaning": "Convolution weights have three or more dimensions: output channels, input channels, then the kernel size. Their heatmaps show the kernel grid.",
+"why": "Sharing one filter across all positions makes vision and audio models efficient and gives them a built-in sense of locality.",
+"how": "",
+"readings": [],
+"related": [
+"technique.batchnorm",
+"technique.patch_embedding"
+],
+"links": [
+{
+"label": "CS231n: Convolutional Neural Networks",
+"url": "https://cs231n.github.io/convolutional-networks/"
+}
+],
+"group": "Structure"
+},
+{
+"id": "technique.lora",
+"kind": "technique",
+"title": "LoRA adapters",
+"what": "A fine-tuning method that leaves the original weights frozen and learns a small low-rank update for each adapted matrix.",
+"meaning": "The file holds pairs of thin matrices, named lora_A and lora_B (or down and up), whose shared inner dimension is the rank. The file is tiny compared with the base model.",
+"why": "It makes fine-tuning cheap enough for one GPU and lets many adaptations of one base model be stored and swapped as small files.",
+"how": "",
+"readings": [],
+"related": [
+"metric.rank_90",
+"feature.compare"
+],
+"links": [
+{
+"label": "LoRA: Low-Rank Adaptation of Large Language Models (2021)",
+"url": "https://arxiv.org/abs/2106.09685"
+}
+],
+"group": "Compression and adapters"
+},
+{
+"id": "technique.gguf_quantization",
+"kind": "technique",
+"title": "GGUF quantisation",
+"what": "llama.cpp's family of compression schemes, which store weights in blocks that share a scale so that each weight needs only a few bits.",
+"meaning": "The scheme is the tensor's data type: Q4_K is about 4.5 bits per weight, Q8_0 about 8.5. Files usually mix schemes, keeping sensitive tensors at higher precision. An 'imatrix' entry in the metadata means the rounding was tuned on sample text.",
+"why": "It is what lets large language models run on ordinary CPUs and laptops.",
+"how": "",
+"readings": [],
+"related": [
+"concept.quantization",
+"format.gguf",
+"metric.bits_per_weight"
+],
+"links": [
+{
+"label": "GGUF quantisation types",
+"url": "https://huggingface.co/docs/hub/gguf#quantization-types"
+}
+],
+"group": "Compression and adapters"
+},
+{
+"id": "technique.mlx_quantization",
+"kind": "technique",
+"title": "MLX quantisation",
+"what": "MLX's compression scheme: each weight becomes a small integer, with one scale and one offset shared by every group of 64 weights.",
+"meaning": "A quantised layer is stored as three tensors (weight, scales, biases). ModelDive shows the weight decoded, with a type such as MLX_Q4.",
+"why": "It is how models are made small enough to run natively on Apple silicon.",
+"how": "",
+"readings": [],
+"related": [
+"format.mlx",
+"concept.quantization"
+],
+"links": [
+{
+"label": "MLX documentation",
+"url": "https://ml-explore.github.io/mlx/"
+}
+],
+"group": "Compression and adapters"
+},
+{
+"id": "technique.bitsandbytes",
+"kind": "technique",
+"title": "bitsandbytes quantisation",
+"what": "4-bit or 8-bit quantisation applied by the bitsandbytes library when a model is loaded or saved with transformers.",
+"meaning": "The config has a quantization_config block naming the scheme (NF4 is the usual 4-bit one).",
+"why": "It lets large models be loaded, and fine-tuned with LoRA, on a single consumer GPU.",
+"how": "",
+"readings": [],
+"related": [
+"technique.lora",
+"concept.quantization"
+],
+"links": [
+{
+"label": "QLoRA: Efficient Finetuning of Quantized LLMs (2023)",
+"url": "https://arxiv.org/abs/2305.14314"
+}
+],
+"group": "Compression and adapters"
+},
+{
+"id": "technique.integer_quantization",
+"kind": "technique",
+"title": "Integer quantisation",
+"what": "Storing weights as 8-bit integers with a scale and zero point, as produced by ONNX Runtime and similar tools.",
+"meaning": "Most of the model's parameters are int8 or uint8 tensors, with small float tensors beside them holding the scales.",
+"why": "It cuts a model to a quarter of its float32 size and speeds it up on CPUs.",
+"how": "",
+"readings": [],
+"related": [
+"concept.quantization",
+"format.onnx"
+],
+"links": [
+{
+"label": "ONNX Runtime quantisation",
+"url": "https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html"
+}
+],
+"group": "Compression and adapters"
+},
+{
+"id": "technique.latent_diffusion",
+"kind": "technique",
+"title": "Latent diffusion",
+"what": "Generating an image by starting from noise and removing it step by step, working in a small compressed 'latent' space instead of on pixels.",
+"meaning": "The model is a pipeline of separate networks: a denoiser (UNet or transformer), a VAE that converts between latents and pixels, and one or more text encoders.",
+"why": "Working in latent space made high-resolution image generation cheap enough to run on consumer hardware. It is the design behind Stable Diffusion.",
+"how": "",
+"readings": [],
+"related": [
+"technique.unet",
+"technique.vae",
+"technique.cross_attention"
+],
+"links": [
+{
+"label": "High-Resolution Image Synthesis with Latent Diffusion Models (2021)",
+"url": "https://arxiv.org/abs/2112.10752"
+},
+{
+"label": "Denoising Diffusion Probabilistic Models (2020)",
+"url": "https://arxiv.org/abs/2006.11239"
+}
+],
+"group": "Image, audio and video"
+},
+{
+"id": "technique.unet",
+"kind": "technique",
+"title": "U-Net",
+"what": "A convolutional network that shrinks its input through a series of down blocks, expands it back through up blocks, and links matching levels with skip connections.",
+"meaning": "Tensor names follow the shape: down_blocks, mid_block and up_blocks, with resnets and attention layers inside each.",
+"why": "The skip connections preserve fine detail, which is why it became the standard denoiser in diffusion models.",
+"how": "",
+"readings": [],
+"related": [
+"technique.latent_diffusion",
+"technique.groupnorm",
+"technique.convolution"
+],
+"links": [
+{
+"label": "U-Net: Convolutional Networks for Biomedical Image Segmentation (2015)",
+"url": "https://arxiv.org/abs/1505.04597"
+}
+],
+"group": "Image, audio and video"
+},
+{
+"id": "technique.vae",
+"kind": "technique",
+"title": "Variational autoencoder",
+"what": "A pair of networks: an encoder that compresses an image into a small latent grid and a decoder that reconstructs the image from it.",
+"meaning": "It is the pipeline component named vae, with encoder and decoder halves.",
+"why": "It defines the compressed space a latent diffusion model works in, and has a large effect on fine detail such as faces and text.",
+"how": "",
+"readings": [],
+"related": [
+"technique.latent_diffusion"
+],
+"links": [
+{
+"label": "Auto-Encoding Variational Bayes (2013)",
+"url": "https://arxiv.org/abs/1312.6114"
+}
+],
+"group": "Image, audio and video"
+},
+{
+"id": "technique.diffusion_transformer",
+"kind": "technique",
+"title": "Diffusion transformer",
+"what": "A diffusion model whose denoiser is a transformer working on patches of the latent image, instead of a U-Net.",
+"meaning": "The denoiser has transformer blocks and a patch embedding, with no down and up blocks.",
+"why": "It scales better with model size than a U-Net and is the basis of the newest image and video generators.",
+"how": "",
+"readings": [],
+"related": [
+"technique.latent_diffusion",
+"technique.patch_embedding"
+],
+"links": [
+{
+"label": "Scalable Diffusion Models with Transformers (2022)",
+"url": "https://arxiv.org/abs/2212.09748"
+}
+],
+"group": "Image, audio and video"
+},
+{
+"id": "technique.audio_frontend",
+"kind": "technique",
+"title": "Audio front end",
+"what": "The layers that turn sound into a sequence a transformer can read: either convolutions over the raw waveform, or a spectrogram followed by a couple of convolutions.",
+"meaning": "They are the first tensors in the model, three-dimensional convolution weights named conv or feature_extractor.",
+"why": "Audio arrives at thousands of samples per second; this stage reduces it to tens of frames per second while keeping what matters for speech.",
+"how": "",
+"readings": [],
+"related": [
+"technique.convolution"
+],
+"links": [
+{
+"label": "wav2vec 2.0: Self-Supervised Learning of Speech Representations (2020)",
+"url": "https://arxiv.org/abs/2006.11477"
+},
+{
+"label": "Robust Speech Recognition via Large-Scale Weak Supervision (2022)",
+"url": "https://arxiv.org/abs/2212.04356"
+}
+],
+"group": "Image, audio and video"
+},
+{
+"id": "architecture.llama",
+"kind": "architecture",
+"title": "Llama",
+"what": "Meta's family of open language models, and the design most open models now copy. A file marked 'llama' is often not a Meta model at all, but another model built to the same blueprint.",
+"meaning": "A decoder-only transformer: a token embedding, then a stack of identical blocks, each with self-attention followed by a gated feed-forward block, then a final norm and an output layer. It normalises before each sub-block with RMSNorm, encodes position with RoPE inside attention, and from Llama 2 onwards shares key/value heads between query heads.",
+"why": "Its combination of choices became the standard recipe, so understanding it explains most open language models released since 2023.",
+"how": "",
+"readings": [],
+"related": [
+"technique.rope",
+"technique.rmsnorm",
+"technique.swiglu",
+"technique.gqa",
+"technique.pre_norm"
+],
+"links": [
+{
+"label": "LLaMA: Open and Efficient Foundation Language Models (2023)",
+"url": "https://arxiv.org/abs/2302.13971"
+},
+{
+"label": "Llama 2: Open Foundation and Fine-Tuned Chat Models (2023)",
+"url": "https://arxiv.org/abs/2307.09288"
+},
+{
+"label": "The Llama 3 Herd of Models (2024)",
+"url": "https://arxiv.org/abs/2407.21783"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/llama"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.mistral",
+"kind": "architecture",
+"title": "Mistral",
+"what": "Mistral AI's language models, starting with Mistral 7B.",
+"meaning": "Built to the Llama blueprint (RoPE, RMSNorm, gated feed-forward, grouped-query attention) with the addition of sliding-window attention in the original release.",
+"why": "Mistral 7B showed that a carefully built 7-billion-parameter model could outperform much larger ones, and became one of the most fine-tuned bases.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.llama",
+"technique.sliding_window_attention",
+"technique.gqa"
+],
+"links": [
+{
+"label": "Mistral 7B (2023)",
+"url": "https://arxiv.org/abs/2310.06825"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/mistral"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.mixtral",
+"kind": "architecture",
+"title": "Mixtral",
+"what": "Mistral AI's mixture-of-experts language models.",
+"meaning": "A Mistral-style transformer in which each layer's feed-forward block is replaced by eight experts and a router that picks two of them for each token.",
+"why": "It has the knowledge capacity of a large model at the running cost of a much smaller one.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.mistral",
+"technique.moe"
+],
+"links": [
+{
+"label": "Mixtral of Experts (2024)",
+"url": "https://arxiv.org/abs/2401.04088"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/mixtral"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.gemma",
+"kind": "architecture",
+"title": "Gemma",
+"what": "Google's family of open language models, built from the same research as Gemini.",
+"meaning": "A decoder-only transformer along Llama lines (RoPE, RMSNorm, gated feed-forward) with a very large vocabulary, so the embedding table is an unusually big share of small Gemma models. Gemma 2 alternates local sliding-window attention with global attention.",
+"why": "It is the main open model line from Google and a common base for fine-tuning.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.llama",
+"technique.rope",
+"technique.rmsnorm"
+],
+"links": [
+{
+"label": "Gemma: Open Models Based on Gemini Research and Technology (2024)",
+"url": "https://arxiv.org/abs/2403.08295"
+},
+{
+"label": "Gemma 2: Improving Open Language Models at a Practical Size (2024)",
+"url": "https://arxiv.org/abs/2408.00118"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/gemma"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.qwen2",
+"kind": "architecture",
+"title": "Qwen",
+"what": "Alibaba's family of open language models.",
+"meaning": "A decoder-only transformer on the Llama blueprint: RoPE, RMSNorm, gated feed-forward and grouped-query attention. Unlike Llama, its attention projections have biases.",
+"why": "A widely used multilingual family with strong small models.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.llama",
+"technique.gqa"
+],
+"links": [
+{
+"label": "Qwen2 Technical Report (2024)",
+"url": "https://arxiv.org/abs/2407.10671"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/qwen2"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.phi3",
+"kind": "architecture",
+"title": "Phi",
+"what": "Microsoft's family of small language models designed to run on phones and laptops.",
+"meaning": "A compact decoder-only transformer on the Llama blueprint. Its distinguishing feature is the training data, heavily filtered and synthetic, more than the architecture.",
+"why": "It showed how capable a model of a few billion parameters can be with the right data.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.llama"
+],
+"links": [
+{
+"label": "Phi-3 Technical Report (2024)",
+"url": "https://arxiv.org/abs/2404.14219"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/phi3"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.gpt2",
+"kind": "architecture",
+"title": "GPT-2",
+"what": "OpenAI's 2019 language model, and the reference design for decoder-only transformers.",
+"meaning": "A stack of blocks with self-attention and a two-matrix GELU feed-forward block, LayerNorm before each sub-block, a learned position table (wpe) added to the token embeddings (wte), and an output layer tied to the input embeddings. Its linear layers are stored transposed compared with most later models.",
+"why": "Small, open and thoroughly studied, it is the model most interpretability research is done on, and the starting point every later design is compared with.",
+"how": "",
+"readings": [],
+"related": [
+"technique.learned_positions",
+"technique.gelu",
+"technique.layernorm",
+"technique.tied_embeddings"
+],
+"links": [
+{
+"label": "Language Models are Unsupervised Multitask Learners (2019)",
+"url": "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf"
+},
+{
+"label": "Attention Is All You Need (2017)",
+"url": "https://arxiv.org/abs/1706.03762"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/gpt2"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.bert",
+"kind": "architecture",
+"title": "BERT",
+"what": "Google's 2018 encoder model, which reads text in both directions to produce a representation of each token rather than to generate text.",
+"meaning": "An encoder-only transformer: token, position and segment embeddings summed together, then blocks of self-attention and a GELU feed-forward block, with LayerNorm applied after each sub-block (post-norm). Task heads sit on top.",
+"why": "It defined the pre-train-then-fine-tune approach and is still the basis of most embedding, search and classification models.",
+"how": "",
+"readings": [],
+"related": [
+"technique.learned_positions",
+"technique.layernorm",
+"technique.gelu"
+],
+"links": [
+{
+"label": "BERT: Pre-training of Deep Bidirectional Transformers (2018)",
+"url": "https://arxiv.org/abs/1810.04805"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/bert"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.roberta",
+"kind": "architecture",
+"title": "RoBERTa",
+"what": "A re-trained BERT from Facebook AI with the same architecture and a better training recipe.",
+"meaning": "Architecturally identical to BERT. The differences are in training: more data, longer, larger batches, no next-sentence task, and a byte-level BPE tokenizer.",
+"why": "It showed that BERT had been significantly under-trained, and replaced it as the default encoder.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.bert"
+],
+"links": [
+{
+"label": "RoBERTa: A Robustly Optimized BERT Pretraining Approach (2019)",
+"url": "https://arxiv.org/abs/1907.11692"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/roberta"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.distilbert",
+"kind": "architecture",
+"title": "DistilBERT",
+"what": "A smaller, faster BERT made by training a compact model to imitate the full one.",
+"meaning": "BERT with half the layers and no segment embeddings; the block design is unchanged.",
+"why": "It keeps most of BERT's accuracy at 60% of the size, and popularised knowledge distillation for language models.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.bert"
+],
+"links": [
+{
+"label": "DistilBERT, a distilled version of BERT (2019)",
+"url": "https://arxiv.org/abs/1910.01108"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/distilbert"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.deberta",
+"kind": "architecture",
+"title": "DeBERTa",
+"what": "Microsoft's improved BERT-style encoder.",
+"meaning": "An encoder in which content and position are kept as separate vectors and attention is computed between them in both directions ('disentangled attention'), using relative positions.",
+"why": "It is among the strongest encoders for classification and understanding tasks.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.bert",
+"technique.relative_position_bias"
+],
+"links": [
+{
+"label": "DeBERTa: Decoding-enhanced BERT with Disentangled Attention (2020)",
+"url": "https://arxiv.org/abs/2006.03654"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/deberta-v2"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.modernbert",
+"kind": "architecture",
+"title": "ModernBERT",
+"what": "A 2024 redesign of the BERT encoder using what has been learned from language models since.",
+"meaning": "An encoder with RoPE instead of a position table, pre-normalisation, gated feed-forward blocks, and alternating local and global attention for long inputs.",
+"why": "It brings encoders up to date: faster, with much longer inputs, than BERT-era models.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.bert",
+"technique.rope"
+],
+"links": [
+{
+"label": "Smarter, Better, Faster, Longer: A Modern Bidirectional Encoder (2024)",
+"url": "https://arxiv.org/abs/2412.13663"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/modernbert"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.t5",
+"kind": "architecture",
+"title": "T5",
+"what": "Google's encoder-decoder model that treats every task as turning one piece of text into another.",
+"meaning": "A full transformer with both halves: an encoder that reads the input and a decoder that writes the output while attending to the encoder through cross-attention. Position is encoded by a relative position bias, and one embedding table is shared by encoder, decoder and output.",
+"why": "It is the standard encoder-decoder design, and its encoder is widely reused as the text encoder in image generators.",
+"how": "",
+"readings": [],
+"related": [
+"technique.cross_attention",
+"technique.relative_position_bias"
+],
+"links": [
+{
+"label": "Exploring the Limits of Transfer Learning with T5 (2019)",
+"url": "https://arxiv.org/abs/1910.10683"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/t5"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.bart",
+"kind": "architecture",
+"title": "BART",
+"what": "Facebook AI's encoder-decoder model, trained to reconstruct text that has been corrupted.",
+"meaning": "A BERT-like encoder joined to a GPT-like decoder by cross-attention, with learned position tables and post-normalisation.",
+"why": "A standard base for summarisation and translation.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.t5",
+"technique.cross_attention"
+],
+"links": [
+{
+"label": "BART: Denoising Sequence-to-Sequence Pre-training (2019)",
+"url": "https://arxiv.org/abs/1910.13461"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/bart"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.vit",
+"kind": "architecture",
+"title": "Vision Transformer (ViT)",
+"what": "A transformer applied to images by cutting them into patches and treating the patches as a sequence.",
+"meaning": "A patch embedding (one convolution), a learned position table and a class token, then a standard encoder stack with LayerNorm before each sub-block and GELU feed-forward blocks.",
+"why": "It showed that transformers could match convolutional networks on images, and is the image encoder inside most multimodal models.",
+"how": "",
+"readings": [],
+"related": [
+"technique.patch_embedding",
+"technique.learned_positions"
+],
+"links": [
+{
+"label": "An Image is Worth 16x16 Words (2020)",
+"url": "https://arxiv.org/abs/2010.11929"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/vit"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.dinov2",
+"kind": "architecture",
+"title": "DINOv2",
+"what": "Meta's self-supervised vision transformer, trained without labels.",
+"meaning": "A ViT with small additions (layer scale, optional register tokens). What is distinctive is the training method, not the architecture.",
+"why": "Its features work well for many vision tasks without fine-tuning, so it is a common frozen image backbone.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.vit"
+],
+"links": [
+{
+"label": "DINOv2: Learning Robust Visual Features without Supervision (2023)",
+"url": "https://arxiv.org/abs/2304.07193"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/dinov2"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.clip",
+"kind": "architecture",
+"title": "CLIP",
+"what": "OpenAI's model that learns images and text together, placing matching pairs close in one shared space.",
+"meaning": "Two separate encoders, a vision transformer and a text transformer, each ending in a projection into the shared space, plus a single learned temperature (logit_scale).",
+"why": "It connects language and vision: it is the text encoder in Stable Diffusion and the image encoder in many vision-language models.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.vit",
+"technique.patch_embedding"
+],
+"links": [
+{
+"label": "Learning Transferable Visual Models From Natural Language Supervision (2021)",
+"url": "https://arxiv.org/abs/2103.00020"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/clip"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.siglip",
+"kind": "architecture",
+"title": "SigLIP",
+"what": "Google's successor to CLIP, trained with a simpler pairwise loss.",
+"meaning": "The same two-encoder layout as CLIP. The change is the training loss (sigmoid instead of softmax), which adds a learned bias alongside the temperature.",
+"why": "It trains better at smaller batch sizes and is the image encoder in PaliGemma and many recent vision-language models.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.clip"
+],
+"links": [
+{
+"label": "Sigmoid Loss for Language Image Pre-Training (2023)",
+"url": "https://arxiv.org/abs/2303.15343"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/siglip"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.llava",
+"kind": "architecture",
+"title": "LLaVA",
+"what": "A vision-language model made by connecting an image encoder to a language model.",
+"meaning": "Three parts: a frozen CLIP vision tower, a small projector that maps image features into the language model's embedding space, and a language model that reads them as if they were tokens.",
+"why": "It showed that a simple projector is enough to make a language model see, and set the pattern most open vision-language models follow.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.clip",
+"architecture.llama"
+],
+"links": [
+{
+"label": "Visual Instruction Tuning (2023)",
+"url": "https://arxiv.org/abs/2304.08485"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/llava"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.whisper",
+"kind": "architecture",
+"title": "Whisper",
+"what": "OpenAI's speech recognition and translation model.",
+"meaning": "An encoder-decoder transformer. Audio is turned into a log-mel spectrogram, passed through two convolutions, and encoded; the decoder writes text while attending to the audio through cross-attention. It uses sinusoidal positions in the encoder and learned ones in the decoder.",
+"why": "Trained on 680,000 hours of audio, it is robust to accents and noise and is the default open speech-to-text model.",
+"how": "",
+"readings": [],
+"related": [
+"technique.audio_frontend",
+"technique.cross_attention"
+],
+"links": [
+{
+"label": "Robust Speech Recognition via Large-Scale Weak Supervision (2022)",
+"url": "https://arxiv.org/abs/2212.04356"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/whisper"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.wav2vec2",
+"kind": "architecture",
+"title": "wav2vec 2.0",
+"what": "Facebook AI's speech model that learns from raw, unlabelled audio.",
+"meaning": "A stack of convolutions reads the raw waveform and feeds a transformer encoder. Position comes from a convolution rather than a table.",
+"why": "It made accurate speech recognition possible with very little labelled data.",
+"how": "",
+"readings": [],
+"related": [
+"technique.audio_frontend"
+],
+"links": [
+{
+"label": "wav2vec 2.0: Self-Supervised Learning of Speech Representations (2020)",
+"url": "https://arxiv.org/abs/2006.11477"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/wav2vec2"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.resnet",
+"kind": "architecture",
+"title": "ResNet",
+"what": "The convolutional network that introduced residual connections.",
+"meaning": "A stem convolution, then four stages of residual blocks (layer1 to layer4), each made of convolutions with batch normalisation, ending in a pooled linear classifier.",
+"why": "It made very deep networks trainable. Its residual connection is in every transformer.",
+"how": "",
+"readings": [],
+"related": [
+"technique.residual",
+"technique.batchnorm",
+"technique.convolution"
+],
+"links": [
+{
+"label": "Deep Residual Learning for Image Recognition (2015)",
+"url": "https://arxiv.org/abs/1512.03385"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/resnet"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.convnext",
+"kind": "architecture",
+"title": "ConvNeXt",
+"what": "A convolutional network redesigned using ideas from vision transformers.",
+"meaning": "Stages of blocks built from a large depthwise convolution, LayerNorm and a GELU feed-forward block, in place of ResNet's batch-normalised convolutions.",
+"why": "It showed that convolutional networks, modernised, remain competitive with transformers.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.resnet",
+"technique.convolution"
+],
+"links": [
+{
+"label": "A ConvNet for the 2020s (2022)",
+"url": "https://arxiv.org/abs/2201.03545"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/convnext"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.swin",
+"kind": "architecture",
+"title": "Swin Transformer",
+"what": "A vision transformer that works at several resolutions, like a convolutional network.",
+"meaning": "Attention is computed inside small windows that shift between layers, and patches are merged between stages to build a pyramid of feature maps. Position uses a relative bias table.",
+"why": "Its multi-scale features suit detection and segmentation, where plain ViTs are awkward.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.vit",
+"technique.relative_position_bias"
+],
+"links": [
+{
+"label": "Swin Transformer: Hierarchical Vision Transformer using Shifted Windows (2021)",
+"url": "https://arxiv.org/abs/2103.14030"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/swin"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.mamba",
+"kind": "architecture",
+"title": "Mamba",
+"what": "A sequence model built on selective state spaces instead of attention.",
+"meaning": "Blocks contain a convolution and a state-space mixer, with no attention matrices at all.",
+"why": "Its cost grows linearly with sequence length, where attention's grows quadratically.",
+"how": "",
+"readings": [],
+"related": [
+"technique.self_attention"
+],
+"links": [
+{
+"label": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces (2023)",
+"url": "https://arxiv.org/abs/2312.00752"
+},
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/mamba"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.stable_diffusion",
+"kind": "architecture",
+"title": "Stable Diffusion",
+"what": "The open latent diffusion image generator, and the layout most diffusion pipelines share.",
+"meaning": "A pipeline of separate networks in sub-folders: text encoders that read the prompt, a denoiser (a U-Net in versions 1, 2 and XL; a transformer in version 3 and Flux) that removes noise from a latent image while attending to the prompt, and a VAE that turns the result into pixels. A scheduler, with no weights, controls the steps.",
+"why": "It made high-quality image generation runnable on consumer hardware and open to modification.",
+"how": "",
+"readings": [],
+"related": [
+"technique.latent_diffusion",
+"technique.unet",
+"technique.vae",
+"technique.diffusion_transformer"
+],
+"links": [
+{
+"label": "High-Resolution Image Synthesis with Latent Diffusion Models (2021)",
+"url": "https://arxiv.org/abs/2112.10752"
+},
+{
+"label": "SDXL: Improving Latent Diffusion Models for High-Resolution Image Synthesis (2023)",
+"url": "https://arxiv.org/abs/2307.01952"
+},
+{
+"label": "Scaling Rectified Flow Transformers for High-Resolution Image Synthesis (2024)",
+"url": "https://arxiv.org/abs/2403.03206"
+},
+{
+"label": "Diffusers documentation",
+"url": "https://huggingface.co/docs/diffusers/index"
+}
+],
+"group": ""
+}
+]

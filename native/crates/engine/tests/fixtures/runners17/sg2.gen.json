@@ -1,0 +1,6 @@
+{
+ "type": "stylegan2",
+ "size": 16,
+ "style_dim": 8,
+ "n_mlp": 2
+}

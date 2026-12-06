@@ -1,0 +1,16 @@
+{
+ "kind": "train",
+ "task": "classify",
+ "recipe": {
+  "batch": 8,
+  "accumulation": 2,
+  "epochs": 3,
+  "seed": 11,
+  "optimizer": "adam",
+  "lr": 0.01,
+  "weight_decay": 0.01,
+  "schedule": "cosine",
+  "warmup": 3,
+  "clip": 0.3
+ }
+}

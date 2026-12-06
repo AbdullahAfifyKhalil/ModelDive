@@ -1,0 +1,6 @@
+{
+ "expect": "rwkv",
+ "gguf": {
+  "general.architecture": "rwkv7"
+ }
+}

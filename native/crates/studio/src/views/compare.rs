@@ -1,0 +1,450 @@
+//! Comparing two models tensor by tensor, and explaining how a model is trained, with code.
+
+use crate::lang::{mark, tr, tr_s, trf};
+use std::sync::Arc;
+
+use modeldive_core::{Json, Source};
+use modeldive_ui::canvas::Rect;
+use modeldive_ui::{id, ButtonKind, Font, Ui};
+
+use super::{empty, error, header, stat, working, View};
+use crate::jobs::Job;
+use crate::util::{self, arr, f, s};
+use crate::Ctx;
+
+const COMPARE_STARTERS: [(&str, &str, &str); 5] = [
+    (mark("DeepMind Gemma 3 1B"), "hf://google/gemma-3-1b-it", "https://huggingface.co/google/gemma-3-1b-it"),
+    (mark("HF Qwen2.5-0.5B"), "hf://Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
+    (mark("HF SmolLM2-360M"), "hf://HuggingFaceTB/SmolLM2-360M-Instruct", "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
+    (mark("DeepMind Flan-T5"), "hf://google/flan-t5-small", "https://huggingface.co/google/flan-t5-small"),
+    (mark("DeepMind SigLIP"), "hf://google/siglip-base-patch16-224", "https://huggingface.co/google/siglip-base-patch16-224"),
+];
+
+#[derive(Default)]
+pub struct Compare {
+    other: Option<String>,
+    other_input: String,
+    job: Option<Job<Json>>,
+    waiting: bool,
+    filter: String,
+    table: crate::components::table::Table,
+}
+
+impl View for Compare {
+    /// The run recorded while it formed, as curves in the headset (6p).
+    fn scene(&self, _ctx: &Ctx) -> Option<crate::xr::scene::Scene> {
+        crate::recordings::view_scene(self.name())
+    }
+    fn name(&self) -> &'static str {
+        mark("Compare")
+    }
+    fn group(&self) -> &'static str {
+        mark("Compare")
+    }
+    fn hint(&self) -> &'static str {
+        mark("Put two models side by side: which tensors changed, by how much, and which are the same")
+    }
+    fn context(&self, _ctx: &Ctx) -> String {
+        match (&self.other, self.job.as_ref().and_then(|j| j.result.as_ref())) {
+            (Some(o), Some(Ok(j))) => format!("Comparing with {o}: {}", j.to_compact().chars().take(1500).collect::<String>()),
+            (Some(o), _) => format!("Comparing with {o}: working."),
+            _ => "Compare view: no second model chosen.".into(),
+        }
+    }
+    fn reset(&mut self) {
+        self.job = None;
+    }
+    fn busy(&self) -> bool {
+        self.job.as_ref().is_some_and(|j| j.result.is_none())
+    }
+    fn wants_path(&self) -> bool {
+        self.waiting
+    }
+    fn cancel_path(&mut self) {
+        self.waiting = false;
+    }
+    fn actions(&self) -> Vec<super::ActionSpec> {
+        use super::ActionSpec as A;
+        let data = crate::catalog::spec::t("object", "other, changed, identical, only_in_a, only_in_b, sampled, filter, tensors [{name, relative_change, cosine, max_abs_diff}] (filtered, largest change first, at most 500).");
+        vec![
+            A::new("with", mark("Compare with a model"), "Compare the open model tensor by tensor with a second model (a fine-tune, merge or another checkpoint): a file, folder or hf://owner/repo.").path("path", "The second model.").req().long().returns("data", data.clone()),
+            A::new("filter", mark("Filter tensors"), "Only list tensors whose names contain these words.").str("text", "Words (empty: all).").req().returns("data", data.clone()),
+            A::new("read", mark("Read the comparison"), "The comparison's counts and the changed tensors, as data.").read_only().returns("data", data),
+            A::new("open", mark("Open a tensor elsewhere"), "Open one compared tensor in Tensors, Health or (for a layer) Attention.").str("tensor", "The tensor's name.").req().choice("view", "Where to open it.", &["Tensors", "Health", "Attention"]),
+        ]
+    }
+    fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+        match action {
+            "with" => {
+                let p = args.get("path").and_then(Json::as_str)?.to_string();
+                ctx.model.as_ref()?;
+                self.path_chosen(ctx, &p);
+                Some(format!("comparing with {p}"))
+            }
+            "filter" => {
+                self.filter = args.get("text").and_then(Json::as_str)?.to_string();
+                Some(format!("filter \"{}\"", self.filter))
+            }
+            "read" => Some("read".into()),
+            "open" => {
+                let name = args.get("tensor").and_then(Json::as_str)?.to_string();
+                let view = args.get("view").and_then(Json::as_str).unwrap_or("Tensors").to_string();
+                let mut target = crate::workspace::Target::new().tensor(&name);
+                target.layer = super::model::layer_of(&name);
+                ctx.open_in(&view, target);
+                Some(format!("opening {name} in {view}"))
+            }
+            _ => None,
+        }
+    }
+    fn data(&self, _ctx: &Ctx) -> Json {
+        use modeldive_core::obj;
+        let Some(Ok(j)) = self.job.as_ref().and_then(|j| j.result.as_ref()) else {
+            return obj! { "other" => self.other.clone(), "ready" => false, "filter" => self.filter.clone() };
+        };
+        let words: Vec<String> = self.filter.to_lowercase().split_whitespace().map(String::from).collect();
+        let mut rows: Vec<Json> = arr(j, "tensors").iter().filter(|r| words.iter().all(|w| s(r, "name").to_lowercase().contains(w))).cloned().collect();
+        rows.sort_by(|a, b| f(b, "relative_change").total_cmp(&f(a, "relative_change")));
+        rows.truncate(500);
+        obj! {
+            "other" => self.other.clone(), "ready" => true, "filter" => self.filter.clone(),
+            "changed" => f(j, "changed") as i64, "identical" => f(j, "identical") as i64,
+            "only_in_a" => Json::Array(arr(j, "only_in_a").to_vec()), "only_in_b" => Json::Array(arr(j, "only_in_b").to_vec()),
+            "sampled" => j.get("sampled").and_then(Json::as_bool).unwrap_or(false), "tensors" => Json::Array(rows),
+        }
+    }
+    fn path_chosen(&mut self, ctx: &mut Ctx, path: &str) {
+        self.waiting = false;
+        self.other = Some(path.to_string());
+        let Some(m) = ctx.model.as_ref() else { return };
+        let a = m.source.clone();
+        let path = path.to_string();
+        self.job = Some(Job::spawn(move |p| {
+            // The other model may be on Hugging Face too (hf://owner/repo or a Hub URL).
+            let path = match modeldive_core::remote::hub::resolve(&path, &|_, _| {}) {
+                Some(r) => r.map_err(|e| crate::remote::explain(&e))?,
+                None => std::path::PathBuf::from(&path),
+            };
+            let b: Arc<dyn Source> = Arc::from(modeldive_core::open(&path).map_err(|e| e.to_string())?);
+            crate::jobs::with_analysis(p, |progress| modeldive_analysis::scan::diff(a.as_ref(), b.as_ref(), progress).map_err(|e| e.to_string()))
+        }).named(&tr("Comparing two models")));
+    }
+
+    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        // MODELDIVE_COMPARE=path: compare with that model straight away (snapshots, tests).
+        if self.other.is_none() && ctx.model.is_some() {
+            if let Ok(p) = std::env::var("MODELDIVE_COMPARE") {
+                self.path_chosen(ctx, &p);
+            }
+        }
+        let t = ui.theme.clone();
+        let body = header(ui, r, &tr("Compare"), &tr("Choose a second model with the same tensors — a fine-tune, a merge, another checkpoint — to see what changed."));
+        let choose_l = tr_s(if self.other.is_some() { mark("Compare with another…") } else { mark("Choose a model to compare…") });
+        let choose_w = (ui.button_width(choose_l) + 6.0).max(196.0).min(body.w);
+        if ui.button(ui.at(body, 0.0, choose_w, body.y, 34.0), choose_l, ButtonKind::Primary) {
+            self.waiting = true;
+            modeldive_ui::request_open(true);
+        }
+        let mut bar_h = 48.0f32;
+        if let Some(o) = &self.other {
+            let demo_l = tr_s("Load built-in demo model");
+            let demo_w = ui.button_width(demo_l) + 4.0;
+            let mut x = choose_w + 10.0;
+            if x + demo_w + 120.0 < body.w {
+                let dr = ui.at(body, x, demo_w, body.y, 34.0);
+                if ui.button(dr, demo_l, ButtonKind::Normal) {
+                    match crate::demo_model::ensure() {
+                        Ok(dir) => {
+                            let p = dir.display().to_string();
+                            self.path_chosen(ctx, &p);
+                            return;
+                        }
+                        Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
+                    }
+                }
+                x += demo_w + 12.0;
+            }
+            ui.label(ui.at(body, x, (body.w - x).max(40.0), body.y, 34.0), o, 12.5, Font::Mono, t.ink2);
+        } else {
+            let demo_l = tr_s("Load built-in demo model");
+            let demo_w = (ui.button_width(demo_l) + 4.0).min(body.w);
+            let (dx, dy) = if choose_w + 10.0 + demo_w <= body.w {
+                (choose_w + 10.0, body.y)
+            } else {
+                bar_h = 88.0;
+                (0.0, body.y + 40.0)
+            };
+            let dr = ui.at(body, dx, demo_w, dy, 34.0);
+            if ui.button(dr, demo_l, ButtonKind::Normal) {
+                match crate::demo_model::ensure() {
+                    Ok(dir) => {
+                        let p = dir.display().to_string();
+                        self.path_chosen(ctx, &p);
+                        return;
+                    }
+                    Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
+                }
+            }
+            if ui.hover(dr) {
+                ui.tooltip(dr, tr_s("Compare against ModelDive's built-in instant <1 MB Transformer"));
+            }
+        }
+        let area = body.pad(0.0, bar_h, 0.0, 0.0);
+        if self.job.is_none() {
+            // 1-click starter links & direct Hugging Face / path input when model B is not chosen yet.
+            let inner_w = 660.0f32.min(area.w).max(200.0);
+            let mut y = area.y + 2.0;
+            let go_l = tr_s("Compare");
+            let gw = (ui.button_width(go_l) + 6.0).min(inner_w * 0.35);
+            let fw = (inner_w - gw - 8.0).max(120.0);
+            let enter = ui.text_field(
+                id("cmp-other-input"),
+                ui.at(area, 0.0, fw, y, 32.0),
+                &mut self.other_input,
+                tr_s("Paste a local path, hf://owner/repo, or huggingface.co link"),
+            );
+            let can_go = !self.other_input.trim().is_empty();
+            if (ui.button_enabled(ui.at(area, fw + 8.0, gw, y, 32.0), go_l, ButtonKind::Normal, can_go) || enter) && can_go {
+                let target = self.other_input.trim().to_string();
+                self.path_chosen(ctx, &target);
+                return;
+            }
+            y += 48.0;
+            ui.label(ui.at(area, 0.0, inner_w, y, 18.0), &tr_s("Ready Hugging Face & DeepMind links").to_uppercase(), 10.5, Font::Bold, t.muted);
+            y += 22.0;
+            let mut px = 0.0f32;
+            let mut py = y;
+            let mut pick: Option<&'static str> = None;
+            for &(raw_lbl, hf_uri, tip) in &COMPARE_STARTERS {
+                let lbl = tr_s(raw_lbl);
+                let pw = (ui.text_width(lbl, 12.0, Font::Medium) + 18.0).min(inner_w);
+                if px > 0.0 && px + pw > inner_w {
+                    px = 0.0;
+                    py += 32.0;
+                }
+                let pr = ui.at(area, px, pw, py, 26.0);
+                let hov = ui.hover(pr);
+                ui.canvas.fill_round_rect(pr, 6.0, if hov { t.series.with_alpha(0.16) } else { t.wash });
+                if hov {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    ui.tooltip(pr, tip);
+                }
+                ui.label_center(pr, lbl, 12.0, Font::Medium, if hov { t.series_strong } else { t.ink2 });
+                if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, lbl, false) {
+                    pick = Some(hf_uri);
+                }
+                px += pw + 8.0;
+            }
+            if let Some(uri) = pick {
+                self.other_input = uri.to_string();
+                self.path_chosen(ctx, uri);
+                return;
+            }
+            let tip_y = py + 38.0;
+            ui.paragraph(
+                ui.at(area, 0.0, inner_w, tip_y, 44.0),
+                tr_s("Compare a base model with its fine-tune, merge, or another checkpoint — remote Hugging Face repos stream header & sample tensors automatically."),
+                12.0,
+                Font::Regular,
+                t.muted,
+            );
+            return;
+        }
+        let Some(job) = self.job.as_mut() else { return };
+        let j = match job.done() {
+            None => {
+                let (k, msg) = job.progress.get();
+                return working(ui, area, &format!("{}…", if msg.is_empty() { tr("Comparing") } else { msg.clone() }), k);
+            }
+            Some(Err(e)) => return error(ui, area, &e.clone()),
+            Some(Ok(j)) => j.clone(),
+        };
+        let cards = Rect::new(area.x, area.y, area.w, 64.0).columns(4, 10.0);
+        stat(ui, cards[0], &tr("Changed tensors"), &util::thousands(f(&j, "changed") as u64));
+        stat(ui, cards[1], &tr("Identical"), &util::thousands(f(&j, "identical") as u64));
+        stat(ui, cards[2], &tr("Only in this model"), &arr(&j, "only_in_a").len().to_string());
+        stat(ui, cards[3], &tr("Only in the other"), &arr(&j, "only_in_b").len().to_string());
+        let mut list = area.pad(0.0, 78.0, 0.0, 0.0);
+        if j.get("sampled").and_then(Json::as_bool) == Some(true) {
+            let note = trf("A model is on Hugging Face: the first {} values of each tensor were compared, not every value.", &[&util::thousands(4096)]);
+            let (n, rest) = list.take_top(26.0);
+            ui.label(n, &note, 12.0, Font::Regular, t.warning);
+            list = rest;
+        }
+        let (search, list) = list.take_top(40.0);
+        ui.text_field(id("cmp-filter"), search.pad(0.0, 0.0, 0.0, 6.0), &mut self.filter, &tr("Filter tensors"));
+        let words: Vec<String> = self.filter.to_lowercase().split_whitespace().map(String::from).collect();
+        let rows: Vec<Json> = arr(&j, "tensors").iter().filter(|r| words.iter().all(|w| s(r, "name").to_lowercase().contains(w))).cloned().collect();
+        if rows.is_empty() {
+            return empty(ui, list, &tr("Nothing to list"), &tr("No shared tensor matches."));
+        }
+        ui.card(list);
+        use crate::components::table::{Column, Value};
+        let cols = [Column::new(mark("Tensor"), 0.5).mono(), Column::new(mark("Relative change"), 0.18), Column::new(mark("Cosine"), 0.14).mono(), Column::new(mark("Largest difference"), 0.18).mono()];
+        let cell = |r: usize, c: usize| {
+            let row = &rows[r];
+            match c {
+                0 => Value::Text(s(row, "name").to_string()),
+                1 => Value::Num(f(row, "relative_change"), format!("{:.3}%", f(row, "relative_change") * 100.0)),
+                2 => Value::Num(f(row, "cosine"), format!("{:.6}", f(row, "cosine"))),
+                _ => Value::Num(f(row, "max_abs_diff"), util::num(f(row, "max_abs_diff"))),
+            }
+        };
+        // A changed tensor can be looked at in Tensors and Health, and its layer elsewhere.
+        let choices = |r: usize| {
+            let name = s(&rows[r], "name");
+            let mut target = crate::workspace::Target::new().tensor(name);
+            target.layer = super::model::layer_of(name);
+            let mut out = vec![(mark("Tensors"), target.clone()), (mark("Health"), target.clone())];
+            if target.layer.is_some() {
+                out.push((mark("Attention"), target));
+            }
+            out
+        };
+        self.table.draw(ui, ctx, "cmp-table", list.inset(6.0), &cols, rows.len(), 28.0, &cell, Some(&choices));
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+
+#[derive(Default)]
+pub struct Code {
+    code: Option<Job<Json>>,
+    logic: Option<Job<Json>>,
+    tab: usize,
+}
+
+impl View for Code {
+    fn name(&self) -> &'static str {
+        mark("How it learns")
+    }
+    fn group(&self) -> &'static str {
+        mark("Compare")
+    }
+    fn hint(&self) -> &'static str {
+        mark("How a model like this one is trained, in plain words, and the code to train or fine-tune it")
+    }
+    fn context(&self, _ctx: &Ctx) -> String {
+        match self.code.as_ref().and_then(|j| j.result.as_ref()) {
+            Some(Ok(j)) => format!("How it learns: {}", j.to_compact().chars().take(1500).collect::<String>()),
+            _ => "How it learns: reading.".into(),
+        }
+    }
+    fn reset(&mut self) {
+        self.code = None;
+        self.logic = None;
+    }
+    fn busy(&self) -> bool {
+        self.code.as_ref().is_some_and(|j| j.result.is_none()) || self.logic.as_ref().is_some_and(|j| j.result.is_none())
+    }
+    fn actions(&self) -> Vec<super::ActionSpec> {
+        use super::ActionSpec as A;
+        let data = crate::catalog::spec::t("object", "tab, words (how a model like this learns, in plain words), code (training / fine-tuning code), each once ready.");
+        vec![
+            A::new("tab", mark("Words or code"), "Show how a model like this one learns in plain words, or the code to train or fine-tune it.").choice("tab", "Which.", &["words", "code"]).req().long().returns("data", data.clone()),
+            A::new("read", mark("Read the explanation"), "The explanation and the training code (what has been worked out), as data.").read_only().returns("data", data),
+        ]
+    }
+    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+        match action {
+            "tab" => {
+                self.tab = ["words", "code"].iter().position(|t| Some(*t) == args.get("tab").and_then(Json::as_str))?;
+                Some(format!("showing {}", if self.tab == 0 { "words" } else { "code" }))
+            }
+            "read" => Some("read".into()),
+            _ => None,
+        }
+    }
+    fn data(&self, _ctx: &Ctx) -> Json {
+        let get = |j: &Option<Job<Json>>| j.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()).cloned();
+        modeldive_core::obj! { "tab" => if self.tab == 0 { "words" } else { "code" }, "words" => get(&self.logic), "code" => get(&self.code) }
+    }
+
+    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let Some(m) = ctx.model.as_ref() else { return };
+        let t = ui.theme.clone();
+        let body = header(ui, r, &tr("How it learns"), "");
+        if let Some(k) = super::segmented(ui, Rect::new(body.x, body.y - 4.0, 300.0, 30.0), &[mark("In plain words"), mark("Training code")], self.tab) {
+            self.tab = k;
+        }
+        let area = body.pad(0.0, 40.0, 0.0, 0.0);
+        let source = m.source.clone();
+        let has_tokens = m.tokens.is_some();
+        if self.tab == 0 {
+            let job = self.logic.get_or_insert_with(|| Job::spawn(move |_| modeldive_analysis::logic::explain(source.as_ref(), has_tokens).map_err(|e| e.to_string())).named(&tr("Explaining the model's logic")));
+            let j = match job.done() {
+                None => return working(ui, area, &tr("Working it out"), 0.0),
+                Some(Err(e)) => return error(ui, area, &e.clone()),
+                Some(Ok(j)) => j.clone(),
+            };
+            ui.scroll(id("logic"), area, |ui, a| {
+                let w = a.w.min(860.0);
+                let mut y = a.y;
+                y += ui.paragraph(Rect::new(a.x, y, w, 60.0), s(&j, "summary"), 14.0, Font::Regular, t.ink) + 18.0;
+                for (i, step) in arr(&j, "steps").iter().enumerate() {
+                    let text_h = ui.paragraph_height(w - 70.0, s(step, "text"), 13.0, Font::Regular);
+                    let facts = arr(step, "facts");
+                    let h = 50.0 + text_h + if facts.is_empty() { 0.0 } else { 30.0 };
+                    let card = Rect::new(a.x, y, w, h);
+                    ui.card(card);
+                    let num = Rect::new(card.x + 16.0, card.y + 14.0, 26.0, 26.0);
+                    ui.canvas.fill_circle(num.x + 13.0, num.y + 13.0, 13.0, t.series.with_alpha(0.15));
+                    ui.label_center(num, &(i + 1).to_string(), 12.5, Font::Bold, t.series_strong);
+                    ui.label(Rect::new(card.x + 54.0, card.y + 14.0, w - 70.0, 24.0), s(step, "title"), 14.0, Font::Bold, t.ink);
+                    ui.paragraph(Rect::new(card.x + 54.0, card.y + 42.0, w - 70.0, text_h), s(step, "text"), 13.0, Font::Regular, t.ink2);
+                    let mut fx = card.x + 54.0;
+                    for fact in facts {
+                        let label = format!("{}: {}", s(fact, "label"), s(fact, "value"));
+                        if fx + 200.0 > card.right() {
+                            break;
+                        }
+                        fx += ui.badge(fx, card.y + 46.0 + text_h, &label, t.series_strong) + 8.0;
+                    }
+                    y += h + 12.0;
+                }
+                y - a.y
+            });
+        } else {
+            let job = self.code.get_or_insert_with(|| Job::spawn(move |_| modeldive_analysis::codegen::generate(source.as_ref()).map_err(|e| e.to_string())).named(&tr("Writing the model as code")));
+            let j = match job.done() {
+                None => return working(ui, area, &tr("Writing the code"), 0.0),
+                Some(Err(e)) => return error(ui, area, &e.clone()),
+                Some(Ok(j)) => j.clone(),
+            };
+            ui.scroll(id("code"), area, |ui, a| {
+                let w = a.w.min(980.0);
+                let mut y = a.y;
+                for note in arr(&j, "notes").iter().filter_map(Json::as_str) {
+                    y += ui.paragraph(Rect::new(a.x, y, w, 40.0), &format!("• {note}"), 12.5, Font::Regular, t.ink2) + 4.0;
+                }
+                y += 10.0;
+                for cell in arr(&j, "cells") {
+                    let code = s(cell, "code");
+                    let lines: Vec<&str> = code.lines().collect();
+                    let explain_h = ui.paragraph_height(w - 32.0, s(cell, "explain"), 12.5, Font::Regular);
+                    let code_h = lines.len() as f32 * 17.0 + 20.0;
+                    let h = 46.0 + explain_h + code_h + 14.0;
+                    let card = Rect::new(a.x, y, w, h);
+                    ui.card(card);
+                    ui.label(Rect::new(card.x + 16.0, card.y + 12.0, w - 120.0, 22.0), s(cell, "title"), 14.0, Font::Bold, t.ink);
+                    if ui.button(Rect::new(card.right() - 86.0, card.y + 10.0, 70.0, 26.0), &tr("Copy"), ButtonKind::Normal) {
+                        ui.state.clipboard_out = Some(code.to_string());
+                    }
+                    ui.paragraph(Rect::new(card.x + 16.0, card.y + 40.0, w - 32.0, explain_h), s(cell, "explain"), 12.5, Font::Regular, t.ink2);
+                    let cr = Rect::new(card.x + 16.0, card.y + 46.0 + explain_h, w - 32.0, code_h);
+                    ui.canvas.fill_round_rect(cr, 6.0, t.wash);
+                    for (k, line) in lines.iter().enumerate() {
+                        let ly = cr.y + 10.0 + k as f32 * 17.0;
+                        if ly > ui.canvas.clip_rect().bottom() || ly + 17.0 < ui.canvas.clip_rect().y {
+                            continue;
+                        }
+                        let color = if line.trim_start().starts_with('#') { t.muted } else { t.ink };
+                        ui.text.draw(ui.canvas, line, cr.x + 12.0, ly + 12.5, 12.0, Font::Mono, color);
+                    }
+                    y += h + 12.0;
+                }
+                y - a.y
+            });
+        }
+    }
+}

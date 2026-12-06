@@ -1,0 +1,21 @@
+{
+ "input": [
+  5,
+  4
+ ],
+ "layers": [
+  {
+   "type": "lstm",
+   "in": 4,
+   "hidden": 6
+  },
+  {
+   "type": "last"
+  },
+  {
+   "type": "linear",
+   "in": 6,
+   "out": 2
+  }
+ ]
+}

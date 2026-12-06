@@ -1,0 +1,14 @@
+{
+ "expect": "reranker",
+ "config": {
+  "architectures": [
+   "BertForSequenceClassification"
+  ],
+  "model_type": "bert",
+  "sentence_transformers": {
+   "activation_fn": "torch.nn.modules.activation.Sigmoid"
+  }
+ },
+ "pipeline_tag": "text-ranking",
+ "library": "sentence-transformers"
+}

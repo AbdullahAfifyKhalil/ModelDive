@@ -1,0 +1,8 @@
+{
+ "expect": "classical",
+ "library": "sklearn",
+ "files": [
+  "model.joblib"
+ ],
+ "pipeline_tag": "tabular-classification"
+}

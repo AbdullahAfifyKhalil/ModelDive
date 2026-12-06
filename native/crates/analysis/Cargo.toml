@@ -1,0 +1,13 @@
+[package]
+name = "modeldive-analysis"
+description = "What ModelDive measures in a model's weights: distributions, spectra, health, structure."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+modeldive-core = { path = "../core" }
+
+[lints]
+workspace = true

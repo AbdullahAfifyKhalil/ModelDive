@@ -1,0 +1,7 @@
+{
+ "expect": "sd3",
+ "model_index": {
+  "_class_name": "StableDiffusion3Pipeline"
+ },
+ "library": "diffusers"
+}

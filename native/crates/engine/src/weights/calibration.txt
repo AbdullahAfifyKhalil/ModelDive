@@ -1,0 +1,81 @@
+The harbour town woke slowly that spring. Fishing boats came in before dawn with their decks shining, and the market opened while the street lamps were still lit. Traders argued about the price of sardines, a baker carried trays of bread across the square, and a school bell rang twice, as it always did, to remind the children that the first lesson would start in ten minutes.
+
+A machine-learning model is a long list of numbers arranged in matrices. Each matrix turns one vector into another: a word becomes a direction in space, the direction is mixed with its neighbours, and after many layers the last vector is compared with every word in the vocabulary to decide what comes next. Quantising the model means storing those numbers with fewer bits. A block of thirty-two or two hundred and fifty-six weights shares one or two scales, and each weight keeps only a small integer. The trick is to choose the scales so that the weights that matter most are reproduced most faithfully.
+
+To measure what is lost, we run the original model and the quantised one on the same text and compare their predictions token by token. The Kullback-Leibler divergence says how far apart the two probability distributions are; the top-1 agreement says how often both models would pick the same next word; and perplexity summarises how surprised each model is by the text. If the divergence is small and the agreement is high, the smaller file is a faithful copy.
+
+In the mountains, the weather changes quickly. A clear morning can turn into a storm by noon, and hikers learn to carry a jacket even in summer. The old shepherd who lived near the pass used to say that the clouds tell the truth if you watch them long enough: thin streaks mean wind, a grey cap on the summit means rain, and a halo around the moon means the cold is coming.
+
+Recipes are a kind of program. Take two cups of flour, a pinch of salt and a spoon of yeast; add warm water slowly and knead the dough for ten minutes until it is smooth. Leave it covered for an hour. Then shape the loaves, bake them in a hot oven, and let them cool before cutting. Every step depends on the previous one, and skipping one changes the result, which is why careful cooks write everything down.
+
+Numbers have their own habits. One plus one is two, two times three is six, and the square root of one hundred and forty-four is twelve. A prime number such as seventeen or ninety-seven has no divisors other than one and itself. Engineers often round values to save space, but every rounding throws away a little information, and the errors can add up when the same calculation is repeated millions of times.
+
+The library on the corner kept its doors open late on Thursdays. Students came to read about history, physics and poetry; retired teachers played chess by the window; and a small group met every week to translate short stories from Arabic into English and back again, comparing how each language carried the same idea in a different shape.
+
+def mean(values):
+    total = 0.0
+    for v in values:
+        total += v
+    return total / len(values)
+
+print(mean([1.5, 2.5, 3.0, 4.0]))
+
+When the river flooded in autumn, the whole valley worked together. Farmers moved their animals to higher ground, volunteers filled sandbags along the banks, and the radio station repeated the warnings every half hour. By the time the water receded, the fields were covered in fresh silt, and the next year's harvest was the best anyone could remember.
+
+A good explanation starts with what the listener already knows. It introduces one new idea at a time, gives an example, and checks that the example was understood before moving on. Diagrams help, but only when every line in them means something. The same is true for software: a clear interface, a few honest names, and tests that show exactly what the code promises to do.
+
+Stars appear to move across the sky because the Earth turns. Over a year, the constellations visible at midnight change as the planet travels around the Sun. Ancient navigators used these patterns to find their way across open water, long before compasses and satellites, by remembering which stars rose where and when.
+The harbour town woke slowly that spring. Fishing boats came in before dawn with their decks shining, and the market opened while the street lamps were still lit. Traders argued about the price of sardines, a baker carried trays of bread across the square, and a school bell rang twice, as it always did, to remind the children that the first lesson would start in ten minutes.
+
+A machine-learning model is a long list of numbers arranged in matrices. Each matrix turns one vector into another: a word becomes a direction in space, the direction is mixed with its neighbours, and after many layers the last vector is compared with every word in the vocabulary to decide what comes next. Quantising the model means storing those numbers with fewer bits. A block of thirty-two or two hundred and fifty-six weights shares one or two scales, and each weight keeps only a small integer. The trick is to choose the scales so that the weights that matter most are reproduced most faithfully.
+
+To measure what is lost, we run the original model and the quantised one on the same text and compare their predictions token by token. The Kullback-Leibler divergence says how far apart the two probability distributions are; the top-1 agreement says how often both models would pick the same next word; and perplexity summarises how surprised each model is by the text. If the divergence is small and the agreement is high, the smaller file is a faithful copy.
+
+In the mountains, the weather changes quickly. A clear morning can turn into a storm by noon, and hikers learn to carry a jacket even in summer. The old shepherd who lived near the pass used to say that the clouds tell the truth if you watch them long enough: thin streaks mean wind, a grey cap on the summit means rain, and a halo around the moon means the cold is coming.
+
+Recipes are a kind of program. Take two cups of flour, a pinch of salt and a spoon of yeast; add warm water slowly and knead the dough for ten minutes until it is smooth. Leave it covered for an hour. Then shape the loaves, bake them in a hot oven, and let them cool before cutting. Every step depends on the previous one, and skipping one changes the result, which is why careful cooks write everything down.
+
+Numbers have their own habits. One plus one is two, two times three is six, and the square root of one hundred and forty-four is twelve. A prime number such as seventeen or ninety-seven has no divisors other than one and itself. Engineers often round values to save space, but every rounding throws away a little information, and the errors can add up when the same calculation is repeated millions of times.
+
+The library on the corner kept its doors open late on Thursdays. Students came to read about history, physics and poetry; retired teachers played chess by the window; and a small group met every week to translate short stories from Arabic into English and back again, comparing how each language carried the same idea in a different shape.
+
+def mean(values):
+    total = 0.0
+    for v in values:
+        total += v
+    return total / len(values)
+
+print(mean([1.5, 2.5, 3.0, 4.0]))
+
+When the river flooded in autumn, the whole valley worked together. Farmers moved their animals to higher ground, volunteers filled sandbags along the banks, and the radio station repeated the warnings every half hour. By the time the water receded, the fields were covered in fresh silt, and the next year's harvest was the best anyone could remember.
+
+A good explanation starts with what the listener already knows. It introduces one new idea at a time, gives an example, and checks that the example was understood before moving on. Diagrams help, but only when every line in them means something. The same is true for software: a clear interface, a few honest names, and tests that show exactly what the code promises to do.
+
+Stars appear to move across the sky because the Earth turns. Over a year, the constellations visible at midnight change as the planet travels around the Sun. Ancient navigators used these patterns to find their way across open water, long before compasses and satellites, by remembering which stars rose where and when.
+The harbour town woke slowly that spring. Fishing boats came in before dawn with their decks shining, and the market opened while the street lamps were still lit. Traders argued about the price of sardines, a baker carried trays of bread across the square, and a school bell rang twice, as it always did, to remind the children that the first lesson would start in ten minutes.
+
+A machine-learning model is a long list of numbers arranged in matrices. Each matrix turns one vector into another: a word becomes a direction in space, the direction is mixed with its neighbours, and after many layers the last vector is compared with every word in the vocabulary to decide what comes next. Quantising the model means storing those numbers with fewer bits. A block of thirty-two or two hundred and fifty-six weights shares one or two scales, and each weight keeps only a small integer. The trick is to choose the scales so that the weights that matter most are reproduced most faithfully.
+
+To measure what is lost, we run the original model and the quantised one on the same text and compare their predictions token by token. The Kullback-Leibler divergence says how far apart the two probability distributions are; the top-1 agreement says how often both models would pick the same next word; and perplexity summarises how surprised each model is by the text. If the divergence is small and the agreement is high, the smaller file is a faithful copy.
+
+In the mountains, the weather changes quickly. A clear morning can turn into a storm by noon, and hikers learn to carry a jacket even in summer. The old shepherd who lived near the pass used to say that the clouds tell the truth if you watch them long enough: thin streaks mean wind, a grey cap on the summit means rain, and a halo around the moon means the cold is coming.
+
+Recipes are a kind of program. Take two cups of flour, a pinch of salt and a spoon of yeast; add warm water slowly and knead the dough for ten minutes until it is smooth. Leave it covered for an hour. Then shape the loaves, bake them in a hot oven, and let them cool before cutting. Every step depends on the previous one, and skipping one changes the result, which is why careful cooks write everything down.
+
+Numbers have their own habits. One plus one is two, two times three is six, and the square root of one hundred and forty-four is twelve. A prime number such as seventeen or ninety-seven has no divisors other than one and itself. Engineers often round values to save space, but every rounding throws away a little information, and the errors can add up when the same calculation is repeated millions of times.
+
+The library on the corner kept its doors open late on Thursdays. Students came to read about history, physics and poetry; retired teachers played chess by the window; and a small group met every week to translate short stories from Arabic into English and back again, comparing how each language carried the same idea in a different shape.
+
+def mean(values):
+    total = 0.0
+    for v in values:
+        total += v
+    return total / len(values)
+
+print(mean([1.5, 2.5, 3.0, 4.0]))
+
+When the river flooded in autumn, the whole valley worked together. Farmers moved their animals to higher ground, volunteers filled sandbags along the banks, and the radio station repeated the warnings every half hour. By the time the water receded, the fields were covered in fresh silt, and the next year's harvest was the best anyone could remember.
+
+A good explanation starts with what the listener already knows. It introduces one new idea at a time, gives an example, and checks that the example was understood before moving on. Diagrams help, but only when every line in them means something. The same is true for software: a clear interface, a few honest names, and tests that show exactly what the code promises to do.
+
+Stars appear to move across the sky because the Earth turns. Over a year, the constellations visible at midnight change as the planet travels around the Sun. Ancient navigators used these patterns to find their way across open water, long before compasses and satellites, by remembering which stars rose where and when.

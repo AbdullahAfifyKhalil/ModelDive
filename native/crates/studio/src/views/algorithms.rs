@@ -1,0 +1,1235 @@
+//! Algorithms (ROADMAP 6u): a tab for algorithms, not models. The registry and the
+//! implementations live in `modeldive_analysis::algo` (built-ins, step-language samples and the
+//! user's `<settings>/algorithms/*.json`), shared with the CLI through `crate::algos`.
+//!
+//! Tabs: Run (live animation of the trace in a picture made for the data structure, scrubbing,
+//! counters, the complexity chart against the theoretical curve), Race (every algorithm of the
+//! same problem on the same input), Math (the key equation typeset with live counters and the
+//! fitted constant; the lesson), 3-D (a walk-inside room per data-structure kind through
+//! `f3d::Stage`, the same scene the headset gets), About (three levels of description,
+//! complexity, parameters, references, related algorithms).
+
+use modeldive_analysis::algo::{self, Entry, Input, Run, Shape, FAMILIES, GENS};
+use modeldive_core::{obj, Json};
+use modeldive_ui::canvas::Rect;
+use modeldive_ui::{id, ButtonKind, Font, Ui};
+
+use super::algo_draw;
+use super::f3d::{scene_spec, Stage};
+use super::math_tex;
+use super::{Section, View};
+use crate::catalog::spec::t;
+use crate::components::act;
+use crate::lang::{mark, tr, tr_dyn, trf};
+use crate::Ctx;
+
+type A = super::ActionSpec;
+
+const TABS: [&str; 5] = [mark("Run"), mark("Race"), mark("Math"), mark("3-D"), mark("About")];
+const TAB_KEYS: [&str; 5] = ["run", "race", "math", "3d", "about"];
+const GEN_WORDS: [&str; 6] = [mark("random"), mark("sorted"), mark("reversed"), mark("few unique"), mark("nearly sorted"), mark("adversarial")];
+const LEVELS: [&str; 3] = [mark("Plain words"), mark("How it works"), mark("Expert")];
+/// Family names, marked so every language must translate them.
+const FAMILY_WORDS: [&str; 44] = [
+    mark("sorting"),
+    mark("searching"),
+    mark("selection"),
+    mark("graphs"),
+    mark("strings"),
+    mark("dynamic programming"),
+    mark("greedy"),
+    mark("divide and conquer"),
+    mark("geometry"),
+    mark("number theory"),
+    mark("cryptography"),
+    mark("compression"),
+    mark("coding theory"),
+    mark("numerical"),
+    mark("signal processing"),
+    mark("optimisation"),
+    mark("probability and statistics"),
+    mark("machine learning"),
+    mark("data structures"),
+    mark("automata and parsing"),
+    mark("scheduling"),
+    mark("distributed"),
+    mark("simulation"),
+    mark("bioinformatics"),
+    mark("game search"),
+    mark("satisfiability"),
+    mark("constraint solving"),
+    mark("planning"),
+    mark("quantum"),
+    mark("streaming and sketching"),
+    mark("online algorithms"),
+    mark("approximation"),
+    mark("computer graphics"),
+    mark("image processing"),
+    mark("computational linguistics"),
+    mark("databases"),
+    mark("operating systems"),
+    mark("networking"),
+    mark("concurrency"),
+    mark("computational finance"),
+    mark("robotics"),
+    mark("control"),
+    mark("user"),
+    mark("other"),
+];
+const SPEEDS: [f32; 4] = [2.0, 8.0, 30.0, 120.0];
+/// Steps kept per run (the rest are counted).
+const KEEP: usize = 3000;
+
+struct AlgoListCache {
+    reg_ptr: usize,
+    cat_ptr: usize,
+    lang: &'static str,
+    query: String,
+    family: usize,
+    family_opts: Vec<String>,
+    indices: Vec<usize>,
+    ctotal: usize,
+    status: String,
+}
+
+pub struct Algorithms {
+    query: String,
+    family: usize,
+    scroll: usize,
+    sel: String,
+    tab: usize,
+    level: usize,
+    gen: usize,
+    size: f32,
+    seed: u64,
+    typed: String,
+    input: Option<(String, Input)>,
+    run: Option<Run>,
+    cursor: f32,
+    playing: bool,
+    speed: usize,
+    scaling: Option<(String, Vec<(usize, u64)>)>,
+    /// A scaling measurement running on a worker thread (id, receiver).
+    scaling_job: Option<(String, std::sync::mpsc::Receiver<Vec<(usize, u64)>>)>,
+    race: Option<(String, Vec<Run>)>,
+    stage: Stage,
+    msg: Option<String>,
+    env_done: bool,
+    recorded: Option<String>,
+    /// The theme of the last frame drawn (scene colours follow it, light or dark).
+    dark: bool,
+    /// The glossary term opened from the Math lesson (its card is drawn over the view).
+    term: Option<(&'static str, Rect)>,
+    /// Cached filtered algorithm indices & family dropdown labels (avoids cloning 1,041 entries/frame).
+    list_cache: Option<AlgoListCache>,
+}
+
+impl Default for Algorithms {
+    fn default() -> Self {
+        Algorithms {
+            query: String::new(),
+            family: 0,
+            scroll: 0,
+            sel: "quick-sort".into(),
+            tab: 0,
+            level: 0,
+            gen: 0,
+            size: 16.0,
+            seed: 7,
+            typed: String::new(),
+            input: None,
+            run: None,
+            cursor: 0.0,
+            playing: false,
+            speed: 1,
+            scaling: None,
+            scaling_job: None,
+            race: None,
+            stage: Stage::default(),
+            msg: None,
+            env_done: false,
+            recorded: None,
+            dark: false,
+            term: None,
+            list_cache: None,
+        }
+    }
+}
+
+fn fam_word(f: &str) -> String {
+    FAMILY_WORDS.iter().find(|w| **w == f).map(|w| tr_dyn(w)).unwrap_or_else(|| f.to_string())
+}
+
+fn not_runnable_msg(x: &Entry) -> String {
+    if x.source.starts_with("catalogue") {
+        tr("Catalogued, not runnable yet: add a step-language body to its line to run it.")
+    } else {
+        tr("Listed in the registry, not implemented yet.")
+    }
+}
+
+impl Algorithms {
+    fn entry(&self) -> Option<Entry> {
+        crate::algos::lookup(&self.sel)
+    }
+
+    /// The bulk-catalogue query for the current search (the family name joins the words).
+    fn cat_query(&self) -> String {
+        let fam = if self.family == 0 { "" } else { FAMILIES.get(self.family - 1).copied().unwrap_or("") };
+        format!("{} {}", self.query, fam)
+    }
+
+    fn filtered(&self) -> Vec<Entry> {
+        let r = crate::algos::registry();
+        let fam = if self.family == 0 { None } else { FAMILIES.get(self.family - 1).copied() };
+        let base: Vec<&Entry> = if self.query.trim().is_empty() { r.entries.iter().collect() } else { r.search(&self.query) };
+        base.into_iter().filter(|x| fam.is_none_or(|f| x.family == f)).cloned().collect()
+    }
+
+    fn select(&mut self, id: &str) -> Result<String, String> {
+        let x = crate::algos::lookup(id).ok_or_else(|| format!("No algorithm called {}", id))?;
+        self.sel = x.id.clone();
+        self.input = None;
+        self.run = None;
+        self.cursor = 0.0;
+        self.playing = false;
+        self.recorded = None;
+        self.typed.clear();
+        Ok(x.name.clone())
+    }
+
+    fn ensure_input(&mut self, x: &Entry) {
+        if self.input.as_ref().is_none_or(|(id, _)| *id != x.id) {
+            let i = algo::generate(x, GENS[self.gen.min(GENS.len() - 1)], self.size.max(1.0) as usize, self.seed);
+            self.input = Some((x.id.clone(), i));
+            self.run = None;
+        }
+    }
+
+    fn ensure_run(&mut self, x: &Entry) {
+        self.ensure_input(x);
+        if self.run.as_ref().is_none_or(|r| r.id != x.id) {
+            let i = &self.input.as_ref().unwrap().1;
+            self.run = Some(algo::run(x, i, KEEP));
+            self.cursor = 0.0;
+        }
+    }
+
+    /// Scaling runs on a worker thread so big inputs never stall the frame; the chart appears
+    /// when the measurement arrives.
+    fn ensure_scaling(&mut self, x: &Entry) {
+        if let Some((id, rx)) = &self.scaling_job {
+            match rx.try_recv() {
+                Ok(pts) => {
+                    self.scaling = Some((id.clone(), pts));
+                    self.scaling_job = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.scaling = Some((id.clone(), Vec::new()));
+                    self.scaling_job = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            }
+        }
+        let have = self.scaling.as_ref().is_some_and(|s| s.0 == x.id);
+        let pending = self.scaling_job.as_ref().is_some_and(|j| j.0 == x.id);
+        if x.implemented() && !have && !pending {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let (e, g) = (x.clone(), GENS[self.gen.min(GENS.len() - 1)]);
+            if std::thread::Builder::new()
+                .spawn(move || {
+                    if let Ok(pts) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| algo::scaling(&e, g, &crate::algos::sizes(&e)))) {
+                        let _ = tx.send(pts);
+                    }
+                })
+                .is_ok()
+            {
+                self.scaling_job = Some((x.id.clone(), rx));
+            } else {
+                self.scaling = Some((x.id.clone(), Vec::new()));
+            }
+        }
+    }
+
+    fn ensure_race(&mut self, x: &Entry) {
+        self.ensure_input(x);
+        if self.race.as_ref().is_none_or(|r| r.0 != x.id) {
+            let r = crate::algos::registry();
+            let rivals = r.problem(&x.problem);
+            let runs = algo::race(&rivals, &self.input.as_ref().unwrap().1, 600);
+            self.race = Some((x.id.clone(), runs));
+        }
+    }
+
+    fn step_index(&self) -> usize {
+        let n = self.run.as_ref().map(|r| r.steps.len()).unwrap_or(0);
+        (self.cursor as usize).min(n.saturating_sub(1))
+    }
+
+    fn set_input(&mut self, x: &Entry, args: &Json) -> Result<String, String> {
+        if let Some(g) = args.get("generator").and_then(Json::as_str) {
+            self.gen = GENS.iter().position(|&w| w == g).ok_or_else(|| format!("Unknown generator {}", g))?;
+        }
+        if let Some(n) = args.get("size").and_then(Json::as_f64) {
+            self.size = n.clamp(1.0, 100_000.0) as f32;
+        }
+        if let Some(s) = args.get("seed").and_then(Json::as_f64) {
+            self.seed = s.max(0.0) as u64;
+        }
+        let mut i = algo::generate(x, GENS[self.gen], self.size as usize, self.seed);
+        if let Some(text) = args.get("typed").and_then(Json::as_str) {
+            i = crate::algos::parse_typed(x, text, &i)?;
+            self.typed = text.to_string();
+        }
+        if args.get("input").is_some() || args.get("params").is_some() {
+            let mut a = args.clone();
+            a.remove("generator");
+            i = {
+                let base = crate::algos::input_from(x, &a);
+                // input_from starts from the sample; keep the generated input underneath.
+                let mut merged = i.clone();
+                let j = args.get("input").cloned().unwrap_or(Json::Null);
+                for k in ["nums", "text", "pattern", "words", "graph", "points", "labels", "matrix", "rhs", "target", "k"] {
+                    if j.get(k).is_some() {
+                        match k {
+                            "nums" => merged.nums = base.nums.clone(),
+                            "text" => merged.text = base.text.clone(),
+                            "pattern" => merged.pat = base.pat.clone(),
+                            "words" => merged.words = base.words.clone(),
+                            "graph" => merged.graph = base.graph.clone(),
+                            "points" => merged.pts = base.pts.clone(),
+                            "labels" => merged.labels = base.labels.clone(),
+                            "matrix" => merged.mat = base.mat.clone(),
+                            "rhs" => merged.rhs = base.rhs.clone(),
+                            "target" => merged.target = base.target,
+                            _ => merged.k = base.k,
+                        }
+                    }
+                }
+                for (k, v) in &base.params {
+                    if j.get("params").and_then(|p| p.get(k)).is_some() || args.get("params").and_then(|p| p.get(k)).is_some() {
+                        merged = merged.with(k, *v);
+                    }
+                }
+                merged
+            };
+        }
+        self.input = Some((x.id.clone(), i));
+        self.run = None;
+        self.race = None;
+        self.scaling = None;
+        self.recorded = None;
+        Ok("Input set".to_string())
+    }
+
+    /// Push the run's kept steps into the shared recordings (replayable in Recordings).
+    fn record(&mut self, x: &Entry) -> String {
+        self.ensure_run(x);
+        let Some(run) = self.run.as_ref() else { return "Nothing to record".to_string() };
+        let src = "Algorithms";
+        let n = run.steps.len().max(1);
+        let every = n.div_ceil(400).max(1);
+        for (k, s) in run.steps.iter().enumerate().step_by(every) {
+            let c = s.at;
+            crate::recordings::push(src, &x.name, "algorithms", k, k as f32 / n as f32, &s.note, &[("comparisons", c.cmp as f64), ("swaps", c.swap as f64), ("reads", c.read as f64), ("writes", c.write as f64), ("ops", c.ops as f64), ("total", c.total() as f64)]);
+        }
+        let id = crate::recordings::finish(src);
+        self.recorded = id.clone();
+        match id {
+            Some(id) => format!("Recorded {}", id),
+            None => "Nothing to record".to_string(),
+        }
+    }
+
+    fn apply_env(&mut self) {
+        if self.env_done {
+            return;
+        }
+        self.env_done = true;
+        if let Ok(id) = std::env::var("MODELDIVE_ALGO") {
+            let _ = self.select(&id);
+        }
+        if let Ok(q) = std::env::var("MODELDIVE_ALGO_QUERY") {
+            self.query = q;
+        }
+        if let Ok(t) = std::env::var("MODELDIVE_ALGO_TAB") {
+            if let Some(k) = TAB_KEYS.iter().position(|&k| k == t) {
+                self.tab = k;
+            }
+        }
+        if let Ok(l) = std::env::var("MODELDIVE_ALGO_LEVEL") {
+            self.level = l.parse::<usize>().unwrap_or(0).min(2);
+        }
+    }
+
+    fn scene_now(&self, x: &Entry, th: &modeldive_ui::Theme) -> Option<crate::xr::scene::Scene> {
+        let run = self.run.as_ref()?;
+        let s = run.steps.get(self.step_index())?;
+        let i = &self.input.as_ref()?.1;
+        Some(algo_draw::scene(&x.name, x.kind, &s.frame, i, th))
+    }
+
+    // ---------- drawing ----------
+
+    fn draw_list(&mut self, ui: &mut Ui, r: Rect) {
+        let th = ui.theme.clone();
+        let mut q = self.query.clone();
+        if act::text_field(ui, "search", id("algo-search"), Rect::new(r.x, r.y, r.w, 30.0), &mut q, &tr("Search algorithms")) || q != self.query {
+            self.query = q;
+            self.scroll = 0;
+        }
+        let reg = crate::algos::registry();
+        let cat = crate::algos::catalog();
+        let reg_ptr = std::sync::Arc::as_ptr(&reg) as usize;
+        let cat_ptr = std::sync::Arc::as_ptr(&cat) as usize;
+        let lang_code = crate::lang::code();
+        let cache_hit = self.list_cache.as_ref().is_some_and(|c| {
+            c.reg_ptr == reg_ptr && c.cat_ptr == cat_ptr && c.lang == lang_code && c.query == self.query && c.family == self.family
+        });
+        if !cache_hit {
+            let mut family_opts = Vec::with_capacity(FAMILIES.len() + 1);
+            family_opts.push(tr("All families"));
+            let table = reg.table();
+            for f in FAMILIES {
+                let (i, n) = table.iter().find(|t| t.0 == *f).map(|t| (t.1, t.2)).unwrap_or((0, 0));
+                family_opts.push(format!("{} ({i}/{n})", fam_word(f)));
+            }
+            let fam = if self.family == 0 { None } else { FAMILIES.get(self.family - 1).copied() };
+            let indices: Vec<usize> = if self.query.trim().is_empty() {
+                reg.entries.iter().enumerate().filter(|(_, x)| fam.is_none_or(|f| x.family == f)).map(|(i, _)| i).collect()
+            } else {
+                let hits = reg.search(&self.query);
+                let base_ptr = reg.entries.as_ptr() as usize;
+                let stride = std::mem::size_of::<Entry>().max(1);
+                hits.into_iter()
+                    .filter(|x| fam.is_none_or(|f| x.family == f))
+                    .filter_map(|x| {
+                        let p = (x as *const Entry) as usize;
+                        if p >= base_ptr {
+                            let idx = (p - base_ptr) / stride;
+                            (idx < reg.entries.len()).then_some(idx)
+                        } else {
+                            None
+                        }
+                    })
+                    .collect()
+            };
+            let cq = self.cat_query();
+            let (ctotal, _) = if cat.is_empty() { (0, vec![]) } else { cat.search(&cq, 0, 0) };
+            let total = indices.len() + ctotal;
+            let status = if cat.is_empty() {
+                trf("{} of {} implemented · {} shown", &[&reg.implemented(), &reg.entries.len(), &indices.len()])
+            } else {
+                trf("{} of {} implemented · {} catalogued · {} shown", &[&reg.implemented(), &reg.entries.len(), &cat.len(), &total])
+            };
+            self.list_cache = Some(AlgoListCache {
+                reg_ptr,
+                cat_ptr,
+                lang: lang_code,
+                query: self.query.clone(),
+                family: self.family,
+                family_opts,
+                indices,
+                ctotal,
+                status,
+            });
+        }
+        let mut family_pick = None;
+        if let Some(cache) = self.list_cache.as_ref() {
+            if let Some(k) = act::dropdown(ui, "family", id("algo-family"), Rect::new(r.x, r.y + 38.0, r.w, 30.0), &cache.family_opts, self.family) {
+                family_pick = Some(k);
+            }
+        }
+        if let Some(k) = family_pick {
+            self.family = k;
+            self.scroll = 0;
+        }
+        let (list_len, ctotal, total) = {
+            let cache = self.list_cache.as_ref().unwrap();
+            ui.label(Rect::new(r.x, r.y + 74.0, r.w, 16.0), &cache.status, 11.0, Font::Regular, th.muted);
+            (cache.indices.len(), cache.ctotal, cache.indices.len() + cache.ctotal)
+        };
+        let top = r.y + 94.0;
+        let rh = 30.0;
+        let pager = 30.0;
+        let rows = ((r.bottom() - top - pager) / rh).floor().max(1.0) as usize;
+        let lr = Rect::new(r.x, top, r.w, r.bottom() - top - pager);
+        if ui.hover(lr) && ui.input.scroll.1 != 0.0 {
+            let d = (-ui.input.scroll.1 / 30.0).round() as i64;
+            self.scroll = (self.scroll as i64 + if d == 0 { -ui.input.scroll.1.signum() as i64 } else { d }).clamp(0, total.saturating_sub(rows) as i64) as usize;
+        }
+        self.scroll = self.scroll.min(total.saturating_sub(rows));
+        // Visible rows: registry entries first (zero Entry clone!), then a page of the bulk catalogue.
+        let mut shown: Vec<(String, String, String, bool, bool)> = Vec::with_capacity(rows);
+        if let Some(cache) = self.list_cache.as_ref() {
+            for &idx in cache.indices.iter().skip(self.scroll).take(rows) {
+                let x = &reg.entries[idx];
+                shown.push((x.id.clone(), tr_dyn(&x.name), format!("{} · O({})", fam_word(&x.family), x.time), x.implemented(), false));
+            }
+        }
+        if shown.len() < rows && ctotal > 0 {
+            let cq = self.cat_query();
+            let off = self.scroll.saturating_sub(list_len);
+            let (_, page) = cat.search(&cq, off, rows - shown.len());
+            for rr in page {
+                shown.push((cat.id(rr).to_string(), tr_dyn(cat.name(rr)), format!("{} · {}", fam_word(cat.family(rr)), tr_dyn(cat.status(rr))), cat.runnable(rr), true));
+            }
+        }
+        let mut pick = None;
+        for (k, (xid, name, sub, imp, from_cat)) in shown.iter().enumerate() {
+            let y = top + k as f32 * rh;
+            let row = Rect::new(r.x, y, r.w, rh - 2.0);
+            let on = *xid == self.sel;
+            if on {
+                ui.canvas.fill_round_rect(row, 5.0, th.selection);
+            }
+            let label = if *imp || *from_cat { name.clone() } else { format!("{} · {}", name, tr("not implemented")) };
+            if act::button(ui, "select", row, "", ButtonKind::Ghost) {
+                pick = Some(xid.clone());
+            }
+            ui.label(ui.at(row, 8.0, row.w - 16.0, y + 3.0, 14.0), &label, 12.0, if on { Font::Medium } else { Font::Regular }, if *imp { th.ink } else { th.muted });
+            ui.label(ui.at(row, 8.0, row.w - 16.0, y + 16.0, 12.0), sub, 10.0, Font::Regular, th.muted);
+        }
+        // Pager: page k of n, previous / next.
+        let pages = total.div_ceil(rows).max(1);
+        let page = (self.scroll / rows).min(pages - 1);
+        let py = r.bottom() - pager + 4.0;
+        let pr = Rect::new(r.x, py, r.w, 24.0);
+        if act::button(ui, "page", ui.at(pr, 0.0, 34.0, py, 24.0), if ui.state.rtl { "›" } else { "‹" }, ButtonKind::Normal) && self.scroll > 0 {
+            self.scroll = self.scroll.saturating_sub(rows);
+        }
+        ui.label(Rect::new(r.x + 40.0, py + 5.0, r.w - 80.0, 14.0), &trf("Page {} of {}", &[&(page + 1), &pages]), 11.0, Font::Regular, th.muted);
+        if act::button(ui, "page", ui.at(pr, pr.w - 34.0, 34.0, py, 24.0), if ui.state.rtl { "‹" } else { "›" }, ButtonKind::Normal) && self.scroll + rows < total {
+            self.scroll = (self.scroll + rows).min(total.saturating_sub(rows));
+        }
+        if let Some(p) = pick {
+            let _ = self.select(&p);
+        }
+    }
+
+    fn draw_counters(&self, ui: &mut Ui, r: Rect) {
+        let th = ui.theme.clone();
+        let Some(run) = self.run.as_ref() else { return };
+        let c = run.steps.get(self.step_index()).map(|s| s.at).unwrap_or(run.counters);
+        let items = [(tr("comparisons"), c.cmp), (tr("swaps"), c.swap), (tr("reads"), c.read), (tr("writes"), c.write), (tr("other operations"), c.ops)];
+        let gap = 6.0;
+        let avail = (r.w - gap * (items.len().saturating_sub(1) as f32)).max(60.0);
+        let mins: Vec<f32> = items.iter().map(|(name, _)| (ui.text_width(name, 10.5, Font::Regular) + 18.0).max(64.0)).collect();
+        let sum_min: f32 = mins.iter().sum();
+        let mut x = 0.0;
+        for ((name, v), mw) in items.iter().zip(mins.iter()) {
+            let cw = if sum_min <= avail { mw + (avail - sum_min) / items.len() as f32 } else { avail * (mw / sum_min) };
+            let cell = ui.at(r, x, cw, r.y, r.h);
+            ui.canvas.fill_round_rect(cell, 6.0, th.wash);
+            ui.label(ui.at(cell, 8.0, (cell.w - 12.0).max(12.0), cell.y + 4.0, 14.0), name, 10.5, Font::Regular, th.muted);
+            ui.label(ui.at(cell, 8.0, (cell.w - 12.0).max(12.0), cell.y + 19.0, 18.0), &v.to_string(), 15.0, Font::Medium, th.ink);
+            x += cw + gap;
+        }
+    }
+
+    fn draw_run(&mut self, ui: &mut Ui, ctx: &mut Ctx, x: &Entry, r: Rect) {
+        let th = ui.theme.clone();
+        // Input row: generator, size, typed input, run, record.
+        let gens: Vec<String> = GEN_WORDS.iter().map(|g| tr_dyn(g)).collect();
+        let row = Rect::new(r.x, r.y, r.w, 30.0);
+        let gw = 150.0;
+        if let Some(k) = act::dropdown(ui, "input", id("algo-gen"), ui.at(row, 0.0, gw, row.y, 30.0), &gens, self.gen) {
+            self.gen = k;
+            let _ = self.set_input(x, &obj! {});
+        }
+        ui.label(ui.at(row, gw + 10.0, 40.0, row.y + 7.0, 16.0), &tr("Size"), 11.5, Font::Regular, th.ink2);
+        let mut sz = self.size;
+        if act::slider(ui, "input", id("algo-size"), ui.at(row, gw + 50.0, 130.0, row.y + 5.0, 20.0), &mut sz, 1.0, 256.0) {
+            self.size = sz.round();
+            let _ = self.set_input(x, &obj! {});
+        }
+        ui.label(ui.at(row, gw + 186.0, 40.0, row.y + 7.0, 16.0), &(self.size as usize).to_string(), 11.5, Font::Mono, th.ink);
+        let foff = gw + 230.0;
+        let fw = (row.w - foff - 200.0).max(120.0);
+        let mut typed = self.typed.clone();
+        let hint = match x.shape {
+            Shape::Nums | Shape::Params => tr("Numbers, e.g. 5 3 8 1"),
+            Shape::Text => tr("Text | pattern"),
+            Shape::Graph => tr("Edges, e.g. 0-1:4, 1-2:3"),
+            Shape::Points => tr("Points, e.g. 1,2; 3,4"),
+            Shape::Matrix => tr("Matrix rows, e.g. 4 1; 1 3"),
+        };
+        let enter = act::text_field(ui, "input", id("algo-typed"), ui.at(row, foff, fw, row.y, 30.0), &mut typed, &hint);
+        self.typed = typed;
+        if enter && !self.typed.trim().is_empty() {
+            let t2 = self.typed.clone();
+            match self.set_input(x, &obj! { "typed" => t2.as_str() }) {
+                Ok(_) => {}
+                Err(e) => ctx.notify(modeldive_ui::NoticeKind::Warning, e),
+            }
+        }
+        if act::button(ui, "run", ui.at(row, foff + fw + 8.0, 90.0, row.y, 30.0), &tr("Run"), ButtonKind::Primary) {
+            self.seed = self.seed.wrapping_add(1);
+            let _ = self.set_input(x, &obj! {});
+            self.playing = true;
+        }
+        if act::button(ui, "record", ui.at(row, foff + fw + 104.0, 92.0, row.y, 30.0), &tr("Record"), ButtonKind::Normal) {
+            let m = self.record(x);
+            ctx.notify(modeldive_ui::NoticeKind::Success, m);
+        }
+        if !x.implemented() {
+            ui.paragraph(Rect::new(r.x, r.y + 50.0, r.w, 60.0), &not_runnable_msg(x), 13.0, Font::Regular, th.ink2);
+            return;
+        }
+        self.ensure_run(x);
+        let run = self.run.as_ref().unwrap();
+        let total = run.steps.len();
+        // Playback.
+        if self.playing {
+            self.cursor += (1.0 / 60.0) * SPEEDS[self.speed];
+            if self.cursor >= total.saturating_sub(1) as f32 {
+                self.cursor = total.saturating_sub(1) as f32;
+                self.playing = false;
+            }
+        }
+        let body = Rect::new(r.x, r.y + 40.0, r.w, r.h - 40.0);
+        let (pic, side) = if ui.state.rtl {
+            let (s, p) = body.take_left((body.w * 0.36).min(body.w - 300.0).max(200.0));
+            (Rect::new(p.x + 12.0, p.y, p.w - 12.0, p.h), Rect::new(s.x, s.y, s.w - 4.0, s.h))
+        } else {
+            let (p, s) = body.take_left((body.w * 0.64).max(300.0));
+            (Rect::new(p.x, p.y, p.w - 12.0, p.h), Rect::new(s.x + 4.0, s.y, s.w - 4.0, s.h))
+        };
+        let k = self.step_index();
+        let note = run.steps.get(k).map(|s| s.note.clone()).unwrap_or_default();
+        let err = run.out.as_ref().err().cloned();
+        ui.canvas.fill_round_rect(pic, 8.0, th.surface);
+        ui.canvas.stroke_round_rect(pic, 8.0, 1.0, th.border);
+        ui.label(Rect::new(pic.x + 12.0, pic.y + 8.0, pic.w - 24.0, 16.0), &note, 12.0, Font::Medium, th.ink);
+        let area = Rect::new(pic.x + 12.0, pic.y + 30.0, pic.w - 24.0, pic.h - 30.0 - 92.0);
+        if let Some(s) = run.steps.get(k) {
+            let input = self.input.as_ref().map(|i| i.1.clone()).unwrap_or_default();
+            algo_draw::draw_frame(ui, area, &s.frame, &input, &th);
+        }
+        if let Some(e) = &err {
+            ui.label(Rect::new(pic.x + 12.0, area.bottom() + 2.0, pic.w - 24.0, 16.0), &trf("Stopped: {}", &[e]), 11.5, Font::Regular, th.critical);
+        }
+        self.draw_counters(ui, Rect::new(pic.x + 12.0, pic.bottom() - 88.0, pic.w - 24.0, 40.0));
+        use crate::components::playback::{transport, Event, Transport};
+        let speeds: Vec<String> = ["¼×", "1×", "4×", "16×"].iter().map(|s| s.to_string()).collect();
+        let dropped = if run.dropped > 0 { format!(" (+{})", run.dropped) } else { String::new() };
+        let bar = Transport { playing: self.playing, position: self.cursor, len: total.max(1), speeds: &speeds, speed: self.speed, start: true, ticks: None, segments: None, tip: None, count: format!("{} / {}{dropped}", (k + 1).min(total), total), extra_w: 70.0, ink: th.ink, accent: th.series };
+        let (events, _) = transport(ui, Rect::new(pic.x + 12.0, pic.bottom() - 42.0, pic.w - 24.0, 34.0), id("algo-transport"), &bar);
+        for e in events {
+            match e {
+                Event::Start => {
+                    self.cursor = 0.0;
+                    self.playing = false;
+                }
+                Event::Back => {
+                    self.playing = false;
+                    self.cursor = (self.cursor.floor() - 1.0).max(0.0);
+                }
+                Event::Toggle => {
+                    if !self.playing && self.cursor as usize + 1 >= total {
+                        self.cursor = 0.0;
+                    }
+                    self.playing = !self.playing;
+                }
+                Event::Next => {
+                    self.playing = false;
+                    self.cursor = (self.cursor.floor() + 1.0).min(total.saturating_sub(1) as f32);
+                }
+                Event::Speed(s) => self.speed = s.min(SPEEDS.len() - 1),
+                Event::Seek(p) => {
+                    self.cursor = p.min(total.saturating_sub(1) as f32);
+                    self.playing = false;
+                }
+            }
+        }
+        // Side: result and complexity.
+        let sp = ui.panel(Rect::new(side.x, side.y, side.w, 150.0), &tr("Result"));
+        let out = run.out.as_ref().map(|j| j.to_compact()).unwrap_or_else(|e| e.clone());
+        let out: String = out.chars().take(400).collect();
+        ui.paragraph(Rect::new(sp.x, sp.y, sp.w, sp.h), &out, 11.0, Font::Mono, th.ink2);
+        let cp = ui.panel(Rect::new(side.x, side.y + 160.0, side.w, side.h - 160.0), &tr("Complexity"));
+        self.ensure_scaling(x);
+        if let Some((_, pts)) = &self.scaling {
+            let f = |n: f64| algo::curve(&x.time, n);
+            let fit = algo::fit(pts, f);
+            let c = fit.map(|f| f.0).unwrap_or(0.0);
+            let fitted = move |n: f64| algo::curve(&x.time, n).map(|y| y * c);
+            ui.label(Rect::new(cp.x, cp.y, cp.w, 16.0), &trf("Time O({}), space O({})", &[&x.time, &x.space]), 12.0, Font::Medium, th.ink);
+            if let Some((c, r2)) = fit {
+                ui.label(Rect::new(cp.x, cp.y + 18.0, cp.w, 14.0), &trf("Fit: {} · f(n), R² = {}", &[&format!("{c:.3}"), &format!("{r2:.3}")]), 11.0, Font::Regular, th.ink2);
+            }
+            algo_draw::complexity_chart(ui, Rect::new(cp.x, cp.y + 38.0, cp.w, (cp.h - 40.0).max(80.0)), pts, &fitted, &th, (&tr("Measured operations"), &trf("Theory: c · {}", &[&x.time])));
+        }
+    }
+
+    fn draw_race(&mut self, ui: &mut Ui, x: &Entry, r: Rect) {
+        let th = ui.theme.clone();
+        if !x.implemented() {
+            ui.paragraph(Rect::new(r.x, r.y + 10.0, r.w, 60.0), &not_runnable_msg(x), 13.0, Font::Regular, th.ink2);
+            return;
+        }
+        if act::button(ui, "race", ui.at(r, 0.0, 150.0, r.y, 30.0), &tr("Run the race"), ButtonKind::Primary) {
+            self.race = None;
+            self.seed = self.seed.wrapping_add(1);
+            let _ = self.set_input(x, &obj! {});
+            self.cursor = 0.0;
+            self.playing = true;
+        }
+        self.ensure_race(x);
+        let Some((_, runs)) = self.race.as_ref() else { return };
+        ui.label(ui.at(r, 164.0, r.w - 170.0, r.y + 8.0, 16.0), &trf("{} algorithms for {} on the same input", &[&runs.len(), &tr_dyn(&x.problem)]), 12.0, Font::Regular, th.ink2);
+        let longest = runs.iter().map(|r| r.steps.len()).max().unwrap_or(1).max(1);
+        if self.playing {
+            self.cursor += (1.0 / 60.0) * SPEEDS[self.speed];
+            if self.cursor as usize >= longest {
+                self.playing = false;
+            }
+        }
+        let frac = (self.cursor / longest as f32).min(1.0);
+        let maxops = runs.iter().map(|r| r.counters.total()).max().unwrap_or(1).max(1) as f32;
+        let show = runs.len().min(8);
+        let cols = if show > 4 { 4 } else { show.max(1) };
+        let grid_rows = show.div_ceil(cols);
+        let area = Rect::new(r.x, r.y + 40.0, r.w, r.h - 40.0);
+        let bars_h = (runs.len().min(16) as f32 * 18.0 + 10.0).min(area.h * 0.4);
+        let cell_h = (area.h - bars_h - 10.0) / grid_rows.max(1) as f32;
+        let cw = area.w / cols as f32;
+        let input = self.input.as_ref().map(|i| i.1.clone()).unwrap_or_default();
+        for (k, run) in runs.iter().take(show).enumerate() {
+            let cell = ui.at(area, (k % cols) as f32 * cw, cw - 8.0, area.y + (k / cols) as f32 * cell_h, cell_h - 8.0);
+            ui.canvas.fill_round_rect(cell, 6.0, th.surface);
+            ui.canvas.stroke_round_rect(cell, 6.0, 1.0, if run.id == x.id { th.series_strong } else { th.border });
+            let name = crate::algos::registry().get(&run.id).map(|e| tr_dyn(&e.name)).unwrap_or_default();
+            ui.label(ui.at(cell, 8.0, cell.w - 16.0, cell.y + 4.0, 14.0), &format!("{}. {name}", k + 1), 11.0, Font::Medium, th.ink);
+            let at = ((frac * run.steps.len() as f32) as usize).min(run.steps.len().saturating_sub(1));
+            if let Some(s) = run.steps.get(at) {
+                algo_draw::draw_frame(ui, Rect::new(cell.x + 6.0, cell.y + 22.0, cell.w - 12.0, cell.h - 28.0), &s.frame, &input, &th);
+            }
+        }
+        let by = area.bottom() - bars_h;
+        let bar_rows = ((bars_h - 4.0) / 18.0).floor().max(1.0) as usize;
+        for (k, run) in runs.iter().take(bar_rows.min(16)).enumerate() {
+            let y = by + k as f32 * 18.0;
+            let name = crate::algos::registry().get(&run.id).map(|e| tr_dyn(&e.name)).unwrap_or_default();
+            ui.label(ui.at(area, 0.0, 220.0, y, 16.0), &name, 10.5, Font::Regular, th.ink2);
+            let w = (area.w - 330.0).max(40.0) * run.counters.total() as f32 / maxops;
+            ui.canvas.fill_round_rect(ui.at(area, 226.0, w.max(1.0), y + 3.0, 11.0), 3.0, if run.id == x.id { th.series_strong } else { th.series });
+            ui.label(ui.at(area, 232.0 + w, 100.0, y, 16.0), &run.counters.total().to_string(), 10.5, Font::Mono, th.muted);
+        }
+    }
+
+    fn draw_math(&mut self, ui: &mut Ui, x: &Entry, r: Rect) {
+        let th = ui.theme.clone();
+        let st = math_tex::Style { var: th.ink, ink: th.ink2, num: th.series_strong, op: th.ink2, sym: Box::new(|_: &str| th.ink), hot: None, glow: th.series.with_alpha(0.15) };
+        let mut y = r.y;
+        let mut hits = Vec::new();
+        ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("Key equation"), 13.0, Font::Medium, th.ink);
+        y += 26.0;
+        if !x.eq.is_empty() {
+            let bx = math_tex::formula(ui, &math_tex::parse(&x.eq), Rect::new(r.x, y, r.w, 48.0), 19.0, &st, 1.0, &mut hits);
+            y += bx.a + bx.d + 18.0;
+        } else {
+            ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("No equation recorded for this algorithm."), 12.0, Font::Regular, th.muted);
+            y += 26.0;
+        }
+        if x.implemented() {
+            self.ensure_run(x);
+            self.ensure_scaling(x);
+            let run = self.run.as_ref().unwrap();
+            let c = run.steps.get(self.step_index()).map(|s| s.at).unwrap_or(run.counters);
+            let n = self.input.as_ref().map(|(_, i)| size_of(x, i)).unwrap_or(1) as f64;
+            ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("Complexity, measured live"), 13.0, Font::Medium, th.ink);
+            y += 26.0;
+            let fit = self.scaling.as_ref().and_then(|(_, p)| algo::fit(p, |m| algo::curve(&x.time, m)));
+            let theory = algo::curve(&x.time, n).unwrap_or(0.0);
+            let lines = [
+                format!("T(n) = O({})", tex_of(&x.time)),
+                format!("C_{{\\mathrm{{cmp}}}} = {},\\quad C_{{\\mathrm{{swap}}}} = {},\\quad C_{{\\mathrm{{total}}}} = {}", c.cmp, c.swap, c.total()),
+                format!("n = {},\\quad f(n) = {}", n as u64, fmt_num(theory)),
+                match fit {
+                    Some((k, r2)) => format!("C_{{\\mathrm{{total}}}}(n) \\approx {:.3} \\cdot f(n),\\quad R^2 = {:.3}", k, r2),
+                    None => "C_{\\mathrm{total}}(n) \\approx c \\cdot f(n)".into(),
+                },
+                format!("\\frac{{C_{{\\mathrm{{total}}}}}}{{f(n)}} = {}", fmt_num(c.total() as f64 / theory.max(1e-9))),
+            ];
+            for l in lines {
+                let bx = math_tex::formula(ui, &math_tex::parse(&l), Rect::new(r.x + 12.0, y, r.w - 12.0, 30.0), 15.0, &st, 1.0, &mut hits);
+                y += bx.a + bx.d + 10.0;
+            }
+            if let Some((_, pts)) = &self.scaling {
+                let rows: Vec<String> = pts.iter().map(|(m, ops)| format!("n = {m}: {ops}")).collect();
+                ui.paragraph(Rect::new(r.x + 12.0, y, r.w - 12.0, 40.0), &rows.join("   "), 11.0, Font::Mono, th.ink2);
+                y += 40.0;
+            }
+        }
+        ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("Lesson"), 13.0, Font::Medium, th.ink);
+        y += 24.0;
+        for (k, text) in [tr_dyn(&x.about[0]), x.about[1].clone(), x.expert()].iter().enumerate() {
+            if text.is_empty() {
+                continue;
+            }
+            ui.label(ui.at(r, 12.0, r.w - 24.0, y, 14.0), &tr_dyn(LEVELS[k]), 11.0, Font::Medium, th.muted);
+            y += 16.0;
+            let h = ui.paragraph(ui.at(r, 12.0, r.w - 24.0, y, 60.0), text, 12.5, Font::Regular, th.ink);
+            y += h + 10.0;
+        }
+        // Glossary links: terms the lesson mentions, each opening its explanation card.
+        let text = format!("{} {} {} {}", x.about[0], x.about[1], x.about[2], x.name);
+        let mut terms: Vec<&'static str> = Vec::new();
+        for (_, id) in crate::glossary::find_terms(&text) {
+            if !terms.contains(&id) {
+                terms.push(id);
+            }
+        }
+        if !terms.is_empty() {
+            ui.label(ui.at(r, 0.0, 90.0, y, 18.0), &tr("Glossary"), 12.0, Font::Medium, th.ink2);
+            let mut off = 90.0;
+            for id in terms {
+                let Some(term) = crate::glossary::get(id) else { continue };
+                let name = crate::glossary::name(term);
+                let w = ui.button_width(&name).min(220.0);
+                if off + w > r.w {
+                    break;
+                }
+                let b = ui.at(r, off, w, y - 4.0, 26.0);
+                if act::button(ui, "term", b, &name, ButtonKind::Ghost) {
+                    self.term = if self.term.is_some_and(|t| t.0 == id) { None } else { Some((id, b)) };
+                }
+                off += w + 6.0;
+            }
+            y += 30.0;
+        }
+        self.draw_related(ui, x, Rect::new(r.x, y, r.w, 30.0));
+        if let Some((id, anchor)) = self.term {
+            if let Some(term) = crate::glossary::get(id) {
+                crate::glossary::term_card(ui, anchor, term, 1.0);
+            }
+        }
+    }
+
+    fn draw_related(&mut self, ui: &mut Ui, x: &Entry, r: Rect) {
+        let th = ui.theme.clone();
+        if x.related.is_empty() {
+            return;
+        }
+        ui.label(ui.at(r, 0.0, 90.0, r.y, 18.0), &tr("Related"), 12.0, Font::Medium, th.ink2);
+        let mut off = 90.0;
+        let reg = crate::algos::registry();
+        let mut go = None;
+        for rel in &x.related {
+            let name = reg.get(rel).map(|e| tr_dyn(&e.name)).unwrap_or_else(|| rel.clone());
+            let w = ui.button_width(&name).min(220.0);
+            if off + w > r.w {
+                break;
+            }
+            if act::button(ui, "select", ui.at(r, off, w, r.y - 4.0, 26.0), &name, ButtonKind::Normal) {
+                go = Some(rel.clone());
+            }
+            off += w + 6.0;
+        }
+        if let Some(g) = go {
+            let _ = self.select(&g);
+        }
+    }
+
+    fn draw_3d(&mut self, ui: &mut Ui, ctx: &mut Ctx, x: &Entry, r: Rect) {
+        let th = ui.theme.clone();
+        if !x.implemented() {
+            ui.paragraph(Rect::new(r.x, r.y + 10.0, r.w, 60.0), &not_runnable_msg(x), 13.0, Font::Regular, th.ink2);
+            return;
+        }
+        self.ensure_run(x);
+        if let Some(sc) = self.scene_now(x, &th) {
+            let key = format!("{}#{}", x.id, self.step_index());
+            self.stage.set(key, sc, ui.input.time);
+        }
+        let bar = Rect::new(r.x, r.bottom() - 38.0, r.w, 34.0);
+        self.stage.draw(ui, ctx, Rect::new(r.x, r.y, r.w, r.h - 44.0), &[bar], false);
+        let total = self.run.as_ref().map(|r| r.steps.len()).unwrap_or(1);
+        if self.playing {
+            self.cursor += (1.0 / 60.0) * SPEEDS[self.speed];
+            if self.cursor as usize + 1 >= total {
+                self.playing = false;
+            }
+        }
+        let mut c = self.cursor;
+        if act::slider(ui, "step", id("algo-3d-step"), ui.at(bar, 110.0, bar.w - 120.0, bar.y + 8.0, 20.0), &mut c, 0.0, total.saturating_sub(1) as f32) {
+            self.cursor = c.round();
+            self.playing = false;
+        }
+        if act::button(ui, "run", ui.at(bar, 0.0, 100.0, bar.y, 30.0), &if self.playing { tr("Pause") } else { tr("Play") }, ButtonKind::Normal) {
+            if !self.playing && self.cursor as usize + 1 >= total {
+                self.cursor = 0.0;
+            }
+            self.playing = !self.playing;
+        }
+    }
+
+    fn draw_about(&mut self, ui: &mut Ui, x: &Entry, r: Rect) {
+        let th = ui.theme.clone();
+        let lv: Vec<String> = LEVELS.iter().map(|l| tr_dyn(l)).collect();
+        let lr: Vec<&str> = lv.iter().map(String::as_str).collect();
+        if let Some(k) = act::tabs(ui, "describe", ui.at(r, 0.0, r.w.min(420.0), r.y, 28.0), &lr, self.level) {
+            self.level = k;
+        }
+        let mut y = r.y + 40.0;
+        let text = match self.level {
+            0 => tr_dyn(&x.about[0]),
+            1 => if x.about[1].is_empty() { tr_dyn(&x.about[0]) } else { x.about[1].clone() },
+            _ => x.expert(),
+        };
+        let h = ui.paragraph(Rect::new(r.x, y, r.w, 80.0), &text, 14.0, Font::Regular, th.ink);
+        y += h + 18.0;
+        let facts = [
+            (tr("Family"), fam_word(&x.family)),
+            (tr("Problem"), tr_dyn(&x.problem)),
+            (tr("Time"), format!("O({}) · {}: O({})", x.time, tr("worst"), if x.worst.is_empty() { &x.time } else { &x.worst })),
+            (tr("Space"), format!("O({})", x.space)),
+            (tr("Input"), tr_dyn(x.shape.name())),
+            (tr("Implementation"), tr_dyn(x.how())),
+            (tr("Source"), x.source.clone()),
+            (tr("Aliases"), x.aliases.join(", ")),
+        ];
+        for (k, v) in facts.iter() {
+            if v.is_empty() {
+                continue;
+            }
+            ui.label(ui.at(r, 0.0, 150.0, y, 16.0), k, 12.0, Font::Medium, th.ink2);
+            ui.label(ui.at(r, 156.0, r.w - 160.0, y, 16.0), v, 12.0, Font::Regular, th.ink);
+            y += 22.0;
+        }
+        if !x.params.is_empty() {
+            y += 6.0;
+            ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("Parameters"), 12.0, Font::Medium, th.ink2);
+            y += 20.0;
+            for p in &x.params {
+                ui.label(ui.at(r, 12.0, r.w - 12.0, y, 16.0), &format!("{} = {} ({} … {}): {}", p.name, p.default, p.min, p.max, p.about), 11.5, Font::Mono, th.ink);
+                y += 18.0;
+            }
+        }
+        if !x.refs.is_empty() {
+            y += 6.0;
+            ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("References"), 12.0, Font::Medium, th.ink2);
+            y += 20.0;
+            for rf in &x.refs {
+                ui.label(ui.at(r, 12.0, r.w - 12.0, y, 16.0), rf, 11.5, Font::Regular, th.ink);
+                y += 18.0;
+            }
+        }
+        y += 10.0;
+        self.draw_related(ui, x, Rect::new(r.x, y, r.w, 30.0));
+    }
+}
+
+fn size_of(x: &Entry, i: &Input) -> usize {
+    match x.shape {
+        Shape::Nums => i.nums.len(),
+        Shape::Text => i.text.chars().count(),
+        Shape::Graph => i.graph.n,
+        Shape::Points => i.pts.len(),
+        Shape::Matrix => i.mat.r,
+        Shape::Params => i.k.max(i.nums.len()),
+    }
+}
+
+fn fmt_num(v: f64) -> String {
+    if v.abs() >= 1e5 || (v != 0.0 && v.abs() < 1e-3) {
+        let e = v.abs().log10().floor();
+        format!("{:.3} \\times 10^{{{}}}", v / 10f64.powf(e), e as i64)
+    } else if v.fract() == 0.0 {
+        format!("{}", v as i64)
+    } else {
+        format!("{v:.3}")
+    }
+}
+
+/// "n log n" → "n \log n" for the typesetter.
+fn tex_of(time: &str) -> String {
+    time.replace("log^2", "\\log^2").replace("log ", "\\log ").replace("sqrt ", "\\sqrt ").replace("α", "\\alpha")
+}
+
+impl View for Algorithms {
+    fn name(&self) -> &'static str {
+        mark("Algorithms")
+    }
+    fn group(&self) -> &'static str {
+        mark("Learn")
+    }
+    fn section(&self) -> Section {
+        Section::Learn
+    }
+    fn hint(&self) -> &'static str {
+        "Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D"
+    }
+    fn applies(&self, _kind: crate::ModelKind) -> bool {
+        true
+    }
+    fn works_without_model(&self) -> bool {
+        true
+    }
+    fn busy(&self) -> bool {
+        false
+    }
+    fn reset(&mut self) {}
+    fn context(&self, _ctx: &Ctx) -> String {
+        let r = crate::algos::registry();
+        let x = r.get(&self.sel);
+        let run = self.run.as_ref().map(|r| format!("; run: {} steps kept ({} more counted), counters {}, output {}", r.steps.len(), r.dropped, r.counters.to_json().to_compact(), r.out.as_ref().map(|j| j.to_compact().chars().take(300).collect::<String>()).unwrap_or_else(|e| e.clone()))).unwrap_or_default();
+        format!(
+            "Algorithms view: {} of {} algorithms implemented. Selected: {}{}; tab {}; step {}{}.",
+            r.implemented(),
+            r.entries.len(),
+            x.map(|x| format!("{} ({}, {}, O({}))", x.name, x.family, x.problem, x.time)).unwrap_or_default(),
+            x.map(|x| format!(" — {}", x.about[0])).unwrap_or_default(),
+            TAB_KEYS[self.tab],
+            self.step_index(),
+            run
+        )
+    }
+    fn data(&self, _ctx: &Ctx) -> Json {
+        let r = crate::algos::registry();
+        let x = r.get(&self.sel);
+        let step = self.run.as_ref().and_then(|run| run.steps.get(self.step_index())).map(|s| obj! { "index" => self.step_index(), "note" => s.note.as_str(), "frame" => s.frame.to_json(), "counters" => s.at.to_json() }).unwrap_or(Json::Null);
+        obj! {
+            "selected" => x.map(Entry::to_json).unwrap_or(Json::Null),
+            "tab" => TAB_KEYS[self.tab],
+            "input" => self.input.as_ref().map(|i| i.1.to_json()).unwrap_or(Json::Null),
+            "run" => self.run.as_ref().map(|r| r.to_json(false)).unwrap_or(Json::Null),
+            "step" => step,
+            "scaling" => self.scaling.as_ref().map(|(_, p)| Json::Array(p.iter().map(|&(n, c)| Json::Array(vec![n.into(), c.into()])).collect())).unwrap_or(Json::Null),
+            "race" => self.race.as_ref().map(|(_, runs)| Json::Array(runs.iter().map(|r| obj! { "id" => r.id.as_str(), "total" => r.counters.total(), "ok" => r.out.is_ok() }).collect())).unwrap_or(Json::Null),
+            "families" => crate::algos::table_json(&r),
+            "implemented" => r.implemented(),
+            "total" => r.entries.len(),
+            "recorded" => self.recorded.clone().map(Json::from).unwrap_or(Json::Null),
+            "user_folder" => crate::algos::user_dir().display().to_string(),
+        }
+    }
+    fn actions(&self) -> Vec<A> {
+        let d = t("object", "selected (the registry entry), tab, input, run {ok, output, counters, steps}, step {index, note, frame, counters}, scaling [[n, operations]], race [{id, total}], families [{family, implemented, listed}], implemented, total, recorded, user_folder.");
+        vec![
+            A::new("select", "Choose an algorithm", "Show an algorithm by id, name or alias (bubble-sort, Dijkstra, KMP, SHA-256…).").str("id", "Algorithm id, name or alias.").req().returns("data", d.clone()),
+            A::new("search", "Search the algorithms", "List the algorithms whose names, family, problem or description contain every word of the query, optionally in one family.").str("query", "Words to find (empty lists all).").choice("family", "Only this family.", &FAMILIES).num("limit", "At most this many (default 50).").read_only().returns("data", t("object", "count, implemented, total, algorithms [{id, name, family, problem, time, implementation}], errors (broken user files).")),
+            A::new("family", "Filter by family", "Show only one family in the list (empty: all).").choice("family", "Family.", &FAMILIES).returns("data", d.clone()),
+            A::new("input", "Set the input", "Set the selected algorithm's input: a generator (random, sorted, reversed, few unique, nearly sorted, adversarial) with a size and seed, a typed line (numbers; text | pattern; edges 0-1:4, 1-2:3; points 1,2; 3,4; matrix rows 4 1; 1 3), or an input object {nums, text, pattern, words, graph {n, edges [[u, v, w]], directed}, points, labels, matrix, rhs, target, k, params}.").choice("generator", "Input generator.", &GENS).num("size", "Items (1–100000).").num("seed", "Random seed.").str("typed", "A typed input line.").any("input", "An input object.").any("params", "Parameter values {name: number}.").returns("data", d.clone()),
+            A::new("run", "Run the algorithm", "Run the selected algorithm (optionally another one by id) on the current input; the trace is kept for replay and the counters are returned.").str("id", "Algorithm (default: the selected one).").bool("play", "Animate the steps (default true).").bool("trace", "Return every kept step (frames and counters), not just the summary.").returns("data", d.clone()),
+            A::new("step", "Go to a step", "Move the replay to a step of the trace (0 = the first; negative counts from the end).").num("to", "Step index.").req().returns("data", d.clone()),
+            A::new("race", "Race the algorithms", "Run every implemented algorithm of the same problem on the same input and rank them by counted operations.").returns("data", t("object", "problem, ranking [{id, ok, total, counters, ms}].")),
+            A::new("scaling", "Measure the growth", "Run on generated inputs of growing size and fit c·f(n) to the operation counts (f from the stated time complexity).").str("id", "Algorithm (default: the selected one).").choice("generator", "Input generator.", &GENS).read_only().returns("data", t("object", "time, points [[n, operations]], constant, r2.")),
+            A::new("tab", "Switch tab", "Show a tab of the view.").choice("tab", "run, race, math, 3d or about.", &TAB_KEYS).req().returns("data", d.clone()),
+            A::new("describe", "Describe the algorithm", "The registry entry: names, family, problem, three levels of description, complexity, parameters, input, references, related algorithms, implementation.").str("id", "Algorithm (default: the selected one).").num("level", "Description level shown (0 plain, 1 how it works, 2 expert).").read_only().returns("data", t("object", "the entry (id, name, aliases, family, problem, about [3], time, worst, space, params, input, kind, refs, related, equation, implementation, source).")),
+            A::new("add", "Add an algorithm", "Add an algorithm as data to <settings>/algorithms/user.json: {id, name, family, problem, input, kind, time, space, about [plain, how, expert], refs, dsl (a step-language program over the array a), example {input, output}}. The program is parsed and its example checked before saving.").any("entry", "The algorithm as a JSON object.").req().returns("data", d.clone()),
+            A::new("record", "Record the run", "Save the current run's steps and counters as a recording (Recordings view: replay, export).").returns("data", d.clone()),
+            A::new("table", "Count by family", "Implemented and listed algorithms per family.").read_only().returns("data", t("object", "families [{family, implemented, listed}], implemented, total.")),
+            A::new("rooms", "List the 3-D rooms", "The walk-inside rooms of the connected 3-D world, one per data-structure kind, with algorithm counts and featured algorithms.").read_only().returns("data", t("array", "[{id, title, kind, algorithms, implemented, featured}].")),
+            A::new("term", "Open a glossary term", "Show (or hide) the glossary card of a term the Math lesson links to.").str("id", "Glossary term id (empty closes the card).").returns("data", t("object", "the term: id, name, short, long, formula.")),
+            A::new("page", "Page the list", "Move the algorithm list (registry entries, then the bulk catalogue) to a page.").num("to", "Page number from 0 (or use step).").num("step", "Pages to move: −1 previous, 1 next.").returns("data", t("object", "page, pages, shown.")),
+            A::new("catalog", "Search the bulk catalogue", "Page through the algorithms imported from .algocat files (names, aliases, family, problem; token-prefix search over millions of entries).").str("query", "Words to find (empty lists all).").num("page", "Page number from 0.").num("per_page", "Entries per page (default 50, at most 500).").read_only().returns("data", t("object", "total, page, pages, per_page, catalogued, search_ms, algorithms [{id, name, family, problem, status}], files, errors.")),
+            A::new("import", "Import a catalogue file", "Copy an .algocat file (one algorithm per line: id, name, aliases, family, problem, time, space, refs, description, optional step-language body; tab-separated) into <settings>/algorithms and reload.").str("path", "Path of the .algocat file.").req().returns("data", t("object", "message.")),
+            scene_spec("The 3-D room of the selected algorithm's data structure at the current step (array bars, graph nodes and edges, grid walls to walk between, string blocks, matrix, plane, tree, bits panel)."),
+        ]
+    }
+    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+        let s = |k: &str| args.get(k).and_then(Json::as_str).map(String::from);
+        let r = match action {
+            "select" => self.select(&s("id")?).map(|n| format!("Showing {}", n)).unwrap_or_else(|e| e),
+            "search" => {
+                self.query = s("query").unwrap_or_default();
+                if let Some(f) = s("family") {
+                    self.family = FAMILIES.iter().position(|&x| x == f).map(|k| k + 1).unwrap_or(0);
+                }
+                let reg = crate::algos::registry();
+                let fam = s("family").unwrap_or_default();
+                let lim = args.get("limit").and_then(Json::as_f64).unwrap_or(50.0) as usize;
+                let j = crate::algos::list_json(&reg, &self.query, &fam, lim);
+                return Some(j.to_compact());
+            }
+            "family" => {
+                let f = s("family").unwrap_or_default();
+                self.family = FAMILIES.iter().position(|&x| x == f).map(|k| k + 1).unwrap_or(0);
+                format!("{} algorithms", self.filtered().len())
+            }
+            "input" => {
+                let x = self.entry()?;
+                self.set_input(&x, args).unwrap_or_else(|e| e)
+            }
+            "run" => {
+                if let Some(id) = s("id") {
+                    if let Err(e) = self.select(&id) {
+                        return Some(e);
+                    }
+                }
+                let x = self.entry()?;
+                if !x.implemented() {
+                    return Some(format!("{} is listed but not implemented yet", x.name));
+                }
+                self.run = None;
+                self.ensure_run(&x);
+                self.playing = args.get("play").and_then(Json::as_bool).unwrap_or(true);
+                let run = self.run.as_ref().unwrap();
+                if args.get("trace").and_then(Json::as_bool).unwrap_or(false) {
+                    return Some(run.to_json(true).to_compact());
+                }
+                match &run.out {
+                    Ok(o) => format!("{}: {} steps, {} operations; {}", x.name, (run.steps.len() + run.dropped), run.counters.total(), o.to_compact().chars().take(200).collect::<String>()),
+                    Err(e) => trf("Stopped: {}", &[e]),
+                }
+            }
+            "step" => {
+                let x = self.entry()?;
+                self.ensure_run(&x);
+                let n = self.run.as_ref().map(|r| r.steps.len()).unwrap_or(0) as i64;
+                let to = args.get("to").and_then(Json::as_f64)? as i64;
+                let k = if to < 0 { (n + to).max(0) } else { to.min(n - 1).max(0) };
+                self.cursor = k as f32;
+                self.playing = false;
+                let note = self.run.as_ref().and_then(|r| r.steps.get(k as usize)).map(|s| s.note.clone()).unwrap_or_default();
+                format!("Step {}: {}", k, note)
+            }
+            "race" => {
+                let x = self.entry()?;
+                self.race = None;
+                self.ensure_race(&x);
+                self.tab = 1;
+                self.cursor = 0.0;
+                self.playing = true;
+                let reg = crate::algos::registry();
+                return Some(crate::algos::race_json(&reg, &x, &self.input.as_ref().unwrap().1).to_compact());
+            }
+            "scaling" => {
+                let reg = crate::algos::registry();
+                let x = match s("id") {
+                    Some(id) => reg.get(&id).cloned(),
+                    None => self.entry(),
+                }?;
+                if !x.implemented() {
+                    return Some(format!("{} is listed but not implemented yet", x.name));
+                }
+                return Some(crate::algos::scaling_json(&x, &s("generator").unwrap_or_else(|| "random".into())).to_compact());
+            }
+            "tab" => {
+                let t = s("tab")?;
+                self.tab = TAB_KEYS.iter().position(|&k| k == t)?;
+                tr_dyn(TABS[self.tab])
+            }
+            "describe" => {
+                if let Some(l) = args.get("level").and_then(Json::as_f64) {
+                    self.level = (l as usize).min(2);
+                    self.tab = 4;
+                }
+                let reg = crate::algos::registry();
+                let x = match s("id") {
+                    Some(id) => reg.get(&id).cloned(),
+                    None => self.entry(),
+                }?;
+                return Some(x.to_json().to_compact());
+            }
+            "add" => {
+                let e = args.get("entry")?;
+                match crate::algos::add_user(e) {
+                    Ok(id) => {
+                        let _ = self.select(&id);
+                        format!("Added {}", id)
+                    }
+                    Err(e) => e,
+                }
+            }
+            "record" => {
+                let x = self.entry()?;
+                self.record(&x)
+            }
+            "table" => {
+                let reg = crate::algos::registry();
+                return Some(obj! { "families" => crate::algos::table_json(&reg), "implemented" => reg.implemented(), "total" => reg.entries.len() }.to_compact());
+            }
+            "rooms" => return Some(crate::algos::rooms_json().to_compact()),
+            "term" => {
+                let id = s("id").unwrap_or_default();
+                let Some(term) = crate::glossary::get(&id) else {
+                    self.term = None;
+                    return Some("closed".into());
+                };
+                self.tab = 2;
+                self.term = Some((term.id, Rect::new(400.0, 300.0, 120.0, 26.0)));
+                return Some(obj! { "id" => term.id, "name" => crate::glossary::name(term), "short" => tr_dyn(term.short), "long" => tr_dyn(term.long), "formula" => term.formula }.to_compact());
+            }
+            "page" => {
+                let rows = 20usize;
+                let total = self.filtered().len() + crate::algos::catalog().search(&self.cat_query(), 0, 0).0;
+                let pages = total.div_ceil(rows).max(1);
+                let cur = self.scroll / rows;
+                let to = match (args.get("to").and_then(Json::as_f64), args.get("step").and_then(Json::as_f64)) {
+                    (Some(p), _) => p.max(0.0) as usize,
+                    (None, Some(d)) => (cur as i64 + d as i64).max(0) as usize,
+                    _ => cur,
+                }
+                .min(pages - 1);
+                self.scroll = to * rows;
+                return Some(obj! { "page" => to, "pages" => pages, "shown" => total }.to_compact());
+            }
+            "catalog" => {
+                let q = s("query").unwrap_or_default();
+                let page = args.get("page").and_then(Json::as_f64).unwrap_or(0.0).max(0.0) as usize;
+                let per = args.get("per_page").and_then(Json::as_f64).unwrap_or(50.0) as usize;
+                return Some(crate::algos::catalog_json(&q, page, per).to_compact());
+            }
+            "import" => {
+                let p = s("path")?;
+                match crate::algos::import_catalog(std::path::Path::new(&p)) {
+                    Ok(m) => m,
+                    Err(e) => e,
+                }
+            }
+            "scene" => {
+                let x = self.entry()?;
+                self.ensure_run(&x);
+                if let Some(sc) = self.scene_now(&x, &modeldive_ui::Theme::for_frame(self.dark)) {
+                    let key = format!("{}#{}", x.id, self.step_index());
+                    self.stage.set(key, sc, 0.0);
+                }
+                return self.stage.op(args);
+            }
+            _ => return None,
+        };
+        Some(r)
+    }
+    fn scene(&self, _ctx: &Ctx) -> Option<crate::xr::scene::Scene> {
+        let x = self.entry()?;
+        self.scene_now(&x, &modeldive_ui::Theme::for_frame(self.dark))
+    }
+    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        self.apply_env();
+        let th = ui.theme.clone();
+        self.dark = th.dark;
+        let x = self.entry();
+        let title = x.as_ref().map(|x| tr_dyn(&x.name)).unwrap_or_else(|| tr("Algorithms"));
+        let sub = x.as_ref().map(|x| format!("{} · {} · O({})", fam_word(&x.family), tr_dyn(&x.problem), x.time)).unwrap_or_default();
+        let r = crate::components::header::header(ui, r, &tr("Algorithms"), &format!("{title} — {sub}"));
+        let lw = (r.w * 0.26).clamp(240.0, 340.0);
+        let (lr, rr) = if ui.state.rtl {
+            let (l, rest) = r.take_right(lw);
+            (Rect::new(l.x + 14.0, l.y, l.w - 14.0, l.h), rest)
+        } else {
+            let (l, rest) = r.take_left(lw);
+            (Rect::new(l.x, l.y, l.w - 14.0, l.h), rest)
+        };
+        self.draw_list(ui, lr);
+        let Some(x) = x else { return };
+        let tabs: Vec<String> = TABS.iter().map(|s| tr_dyn(s)).collect();
+        let tr_: Vec<&str> = tabs.iter().map(String::as_str).collect();
+        if let Some(k) = act::tabs(ui, "tab", ui.at(rr, 0.0, rr.w.min(460.0), rr.y, 30.0), &tr_, self.tab) {
+            self.tab = k;
+        }
+        let body = Rect::new(rr.x, rr.y + 42.0, rr.w, rr.h - 42.0);
+        match self.tab {
+            0 => self.draw_run(ui, ctx, &x, body),
+            1 => self.draw_race(ui, &x, body),
+            2 => self.draw_math(ui, &x, body),
+            3 => self.draw_3d(ui, ctx, &x, body),
+            _ => self.draw_about(ui, &x, body),
+        }
+        if let Some(m) = self.msg.take() {
+            ui.label(Rect::new(body.x, body.bottom() - 16.0, body.w, 14.0), &m, 11.0, Font::Regular, th.muted);
+        }
+    }
+}

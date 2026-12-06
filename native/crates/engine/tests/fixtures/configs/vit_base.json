@@ -1,0 +1,10 @@
+{
+ "expect": "vision-encoder",
+ "config": {
+  "architectures": [
+   "ViTForImageClassification"
+  ],
+  "model_type": "vit"
+ },
+ "pipeline_tag": "image-classification"
+}

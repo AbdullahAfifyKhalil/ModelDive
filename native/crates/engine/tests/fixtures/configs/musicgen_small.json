@@ -1,0 +1,10 @@
+{
+ "expect": "audio-gen",
+ "config": {
+  "architectures": [
+   "MusicgenForConditionalGeneration"
+  ],
+  "model_type": "musicgen"
+ },
+ "pipeline_tag": "text-to-audio"
+}

@@ -1,0 +1,1 @@
+{"expect":"translation","config":{"architectures":["MarianMTModel"],"model_type":"marian","is_encoder_decoder":true},"tensors":["model.encoder.layers.0.self_attn.q_proj.weight","model.decoder.layers.0.encoder_attn.k_proj.weight","model.decoder.layers.0.self_attn.q_proj.weight"]}

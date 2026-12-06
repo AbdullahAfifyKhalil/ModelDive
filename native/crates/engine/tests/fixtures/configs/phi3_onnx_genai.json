@@ -1,0 +1,13 @@
+{
+ "expect": "causal-lm",
+ "onnx_ops": [
+  [
+   "GroupQueryAttention",
+   32
+  ],
+  [
+   "MatMulNBits",
+   128
+  ]
+ ]
+}

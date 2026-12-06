@@ -1,0 +1,7 @@
+{
+ "expect": "rwkv",
+ "tensors": [
+  "blocks.0.att.time_mix_k",
+  "blocks.0.ffn.key.weight"
+ ]
+}

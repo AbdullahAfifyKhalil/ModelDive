@@ -1,0 +1,15 @@
+{
+ "expect": "vlm",
+ "config": {
+  "architectures": [
+   "LlavaForConditionalGeneration"
+  ],
+  "model_type": "llava",
+  "vision_config": {
+   "model_type": "clip_vision_model"
+  },
+  "text_config": {
+   "model_type": "llama"
+  }
+ }
+}

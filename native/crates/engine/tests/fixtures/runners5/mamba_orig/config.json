@@ -1,0 +1,1 @@
+{"d_model": 32, "n_layer": 2, "vocab_size": 96, "ssm_cfg": {"d_state": 8}, "rms_norm": true, "residual_in_fp32": true, "fused_add_norm": true, "pad_vocab_size_multiple": 8}

@@ -1,0 +1,1047 @@
+//! The headset server: the WebXR page and its scripts, pairing, the scene as USDZ, and the
+//! WebSocket that keeps every viewer in step with the app.
+//!
+//! Two listeners: HTTPS on the local network (`lan_port`, every interface — the headset is
+//! another device), and plain HTTP on 127.0.0.1 (`local_port`) for this computer's browser and
+//! the USB cable (`adb reverse` makes the headset's `localhost:local_port` this one; `localhost`
+//! is a secure context, so WebXR works with no certificate). Every WebSocket starts with a
+//! `hello` carrying the device's token (made at pairing: a client token with the read and
+//! modify scopes, `catalog::clients`); what a device changes goes through the catalog (`Handle`)
+//! with that token's scopes and the window's confirmation, exactly like an API client.
+//! Requests from another site's page are refused (the `Origin` must be this server).
+
+use std::io::Write;
+use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use modeldive_core::{obj, Json};
+
+use super::hub::{Hub, Peer};
+use super::tls::{Acceptor, Conn};
+use super::ws::{self, Frame};
+use crate::catalog::clients::{Caller, Clients};
+use crate::catalog::confirm::Gate;
+use crate::catalog::owner::Handle;
+use crate::catalog::scopes::Scope;
+use crate::lang::mark;
+use crate::server::http;
+
+pub const MAX_CONNECTIONS: usize = 24;
+/// Pairing attempts with a wrong code before a new code is made.
+pub const MAX_FAILS: u32 = 5;
+/// Capabilities a paired headset may call without asking each time (it changes what is shown).
+pub const APPROVED: [&str; 4] = ["workspace.set", "views.open", "history.back", "history.forward"];
+/// What a paired headset holds (user decision 2026-11-25): it sees, changes what is shown and
+/// runs models. Files, network and admin stay with the window. Scopes can still be narrowed or
+/// the device removed in the app; every call re-reads them.
+/// Kept in a paired device's approvals: it came through headset pairing (not a capability name).
+pub const PAIRED_MARK: &str = "xr.paired";
+pub const HEADSET_SCOPES: [Scope; 3] = [Scope::Read, Scope::Modify, Scope::Run];
+
+/// Interactive model-inspection and room views whose local controls a paired headset may run
+/// without a per-call desktop confirmation. Privileged views (`plugins`, `script_console`,
+/// `edit`, `train`, `convert`, `pipeline_canvas`, `serve`, etc.) are deliberately excluded.
+const HEADSET_VIEWS: &[&str] = &[
+    "live", "live_network", "chat", "attention", "heads", "logit_lens", "neurons",
+    "embeddings", "space_3d", "embeddings_3d", "tokenizer", "tokenization", "sampling",
+    "math", "math_lab", "see", "listen", "speak", "generate", "translate", "encode",
+    "forecast", "graph", "recommend", "rl", "bio", "architecture_map", "datasets_3d",
+    "concepts_3d", "thought_3d", "landscape_3d", "probing", "circuits", "features",
+    "compare", "overview", "tensors", "layers", "weights", "architecture", "health",
+];
+
+/// View actions a paired headset may call without the window asking each time: running a model
+/// and intervening on it (the headset is where these are worked), and the model sessions. Every
+/// other call that changes something still asks in the window. Scopes are checked first, always.
+pub fn headset_approved(name: &str) -> bool {
+    let mut it = name.split('.');
+    match (it.next(), it.next(), it.next(), it.next()) {
+        (Some("view"), Some("models"), Some(a), None) => matches!(a, "add" | "run" | "pause" | "stop" | "unload" | "place" | "status"),
+        // The second row is round eight: what the rooms' consoles turn while you stand in them
+        // (the text being tokenized, the sampling rules, the patch a picture is asked from, a
+        // word looked up, a region walked to) — view-local, nothing is written or loaded.
+        (Some("view"), Some(view), Some(a), None) if HEADSET_VIEWS.contains(&view) => {
+            matches!(a, "run" | "stop" | "pause" | "intervene" | "options" | "gradient" | "quant" | "focus" | "scene")
+                || matches!(a, "tokenize" | "sample" | "look" | "find" | "analogy" | "go" | "slide" | "frame")
+        }
+        _ => false,
+    }
+}
+
+const INDEX: &str = include_str!("client/index.html");
+const SCRIPT: &str = include_str!("client/xr.js");
+const WORKER: &str = include_str!("client/sw.js");
+const MANIFEST: &str = include_str!("client/manifest.webmanifest");
+const ICON: &str = include_str!("client/icon.svg");
+
+/// The page's files: the built-in ones, or (for working on the page without rebuilding the app)
+/// the ones in the folder `MODELDIVE_XR_CLIENT` names, read on every request.
+fn client_file(name: &str, built_in: &'static str) -> std::borrow::Cow<'static, str> {
+    match std::env::var("MODELDIVE_XR_CLIENT").ok().and_then(|d| std::fs::read_to_string(std::path::Path::new(&d).join(name)).ok()) {
+        Some(t) => t.into(),
+        None => built_in.into(),
+    }
+}
+
+/// The page's words, in the app's language (`/strings.json`).
+pub const PAGE_STRINGS: &[&str] = &[
+    mark("Connecting…"), mark("Reconnecting…"), mark("Connected"), mark("Not paired"), mark("Enter VR"), mark("Enter passthrough AR"), mark("View in your room"),
+    mark("Pair this headset"), mark("Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code."), mark("Pair"), mark("Paired"), mark("Pairing failed"),
+    mark("The app said no"), mark("Could not start"), mark("This browser has no WebGL 2"), mark("This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR."),
+    mark("layer"), mark("head"), mark("token"), mark("unit"),
+    mark("Wi-Fi"), mark("Ethernet"), mark("Thunderbolt Bridge"), mark("Direct cable"), mark("USB cable"), mark("This computer"), mark("Network"),
+    // Round two: menus, panels, kinds and families.
+    mark("Menu"), mark("Models"), mark("Legend"), mark("Adding a live model"), mark("Live models: each runs on its own; the app checks memory first"), mark("Add the open model"), mark("Run all"), mark("Stop all"), mark("The same prompt for every model"), mark("This model's prompt"), mark("Pause"), mark("Resume"), mark("Unload"), mark("No extra models yet"), mark("Queued"), mark("Loading"), mark("Ready"), mark("Running"), mark("Paused"), mark("Refused"), mark("Failed"), mark("Unloaded"), mark("dataset"), mark("points"), mark("Tools"), mark("Find"), mark("Actions"), mark("Saved"), mark("Inspect"), mark("Actions of this view (the app asks to confirm when needed)"), mark("Bookmarked"), mark("Bookmarks"), mark("Bookmark"), mark("Choose something first"), mark("Compare off"), mark("Pin run A"), mark("Run A"), mark("Run A pinned: run again to compare"), mark("Filter"), mark("Layout saved"), mark("Layout"), mark("Layouts"), mark("Save layout"), mark("Point at a layer, head or token and press select"), mark("Prompt"), mark("Results"), mark("Run"), mark("Run again"), mark("Scene"), mark("Search layers, heads, tokens…"), mark("Sent"), mark("This view has no prompt to run"), mark("edges"), mark("nodes"), mark("Undo"), mark("Redo"), mark("Isolate"), mark("Hide"), mark("Show all"), mark("Expand / collapse"), mark("Detail"), mark("all"), mark("chosen"), mark("layers"), mark("◀ token"), mark("token ▶"), mark("star"), mark("panel"), mark("label"), mark("block"), mark("patch"), mark("map"), mark("point"), mark("expert"), mark("kv"), mark("logit"), mark("step"), mark("group"), mark("value"), mark("elements"), mark("stream"), mark("field"), mark("terrain"), mark("Theme"), mark("light"), mark("dark"), mark("Room"), mark("Rooms"), mark("now"), mark("Room name"), mark("Save room"), mark("Delete"), mark("Added to the shelf"), mark("The model is locked"), mark("Model locked in the room"), mark("Model unlocked"), mark("Point at a floor or table and press select"), mark("This headset has no hit test: move the model with the grip"), mark("Placed"), mark("Place on a surface"), mark("Size"), mark("desk"), mark("room"), mark("walk-in"), mark("Unlock model"), mark("Lock model"), mark("Unlock me"), mark("Lock me"), mark("Passthrough"), mark("Add to shelf"), mark("Shelf off/on"), mark("Clear shelf"), mark("Torn off: silenced"), mark("Put back: restored"), mark("No layers in this scene"), mark("Inside layer"), mark("Run a prompt first"), mark("Go inside"), mark("Layer up"), mark("Layer down"), mark("Ride the token"), mark("Overview"), mark("Seated mode"), mark("Comfort vignette"), mark("on"), mark("off"), mark("Quality"), mark("fast"), mark("high"), mark("selected"), mark("This view cannot intervene"), mark("Select by rule, e.g. kind:head layer:10-20 value<0.2"), mark("Select by rule"), mark("Select"), mark("Steer this channel"), mark("Bigger"), mark("Smaller"), mark("Hide selection"), mark("Isolate selection"), mark("Clear selection"), mark("Silence (re-run)"), mark("Clear interventions"), mark("text"), mark("diffusion"), mark("vision"), mark("cnn"), mark("graph"), mark("recurrent"), mark("vlm"), mark("audio"),
+    // Round six: room re-align, marker, links.
+    mark("Align in passthrough AR"), mark("No camera access here: touch two points instead"), mark("Look at the room marker"), mark("Touch the same two points as when the room was saved"), mark("Touch two points on the floor or a table"), mark("One more point"), mark("Room re-aligned"), mark("Reference points saved with the room"), mark("Now choose the part of another model to link"), mark("Link parts of two different models"), mark("Linked"), mark("Links"), mark("Room marker"), mark("Re-align"), mark("touch two points"), mark("room marker"), mark("Forget reference points"), mark("Link to another model"), mark("Clear links"),
+    // Round four: control tab, colour-by, keyboard, presets.
+    mark("Control"), mark("Colour"), mark("Colour by"), mark("default"), mark("activation"), mark("dla"), mark("gradient"), mark("quant"), mark("Gradient (backward)"), mark("Head ×0.5 (re-run)"), mark("Head ×2 (re-run)"), mark("Neuron +10 (re-run)"), mark("Neuron −10 (re-run)"), mark("This view cannot do that"), mark("Choose a head, neuron or layer first"), mark("Head scale"), mark("Neuron add"), mark("Channel add"), mark("Residual direction (words)"), mark("toward, e.g. Rome"), mark("away from, e.g. Paris"), mark("toward"), mark("away from"), mark("Direction strength"), mark("Patch from another run"), mark("The other prompt"), mark("Patch and re-run"), mark("Keyboard"), mark("space"), mark("Clear"), mark("neuron"),
+    // Round seven: the hall layout and the page's console.
+    mark("embedding"), mark("Output"), mark("Top-k next tokens"), mark("Logit lens"), mark("Heads"), mark("tokens"), mark("before:"), mark("after:"),
+    mark("hall"), mark("tower"), mark("Wall panels"), mark("Flow"),
+    mark("Embedding space"), mark("Tokenization"), mark("character"), mark("merge"), mark("token id"),
+    // Round eight: rooms, the world map, the live tokenization bar, the embedding tools, the lectern.
+    mark("(the replay differs from the tokenizer here)"), mark("Analogy"), mark("Asking the app…"), mark("Choose tokens first (find a word or lasso some)"), mark("Close"),
+    mark("Compare models"), mark("Console"), mark("Data"), mark("Direction"), mark("Draw a direction first"), mark("Draw a loop around tokens of the cloud"),
+    mark("Embedding tools"), mark("Go there"), mark("Grab and pull along the arrow to steer; push back to steer against it."),
+    mark("Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction."), mark("Inside the model"), mark("Lasso"),
+    mark("Lasso off"), mark("Neighbours"), mark("Path of a prompt"), mark("Portal"), mark("Runs"), mark("Steer (re-run)"), mark("Training"), mark("UMAP"),
+    mark("Vocabulary forest"), mark("Walk in"), mark("Weights and the file"), mark("World map"), mark("bytes"), mark("centre"), mark("chat"), mark("class"), mark("col"),
+    mark("cosine"), mark("file"), mark("forest"), mark("length"), mark("merge depth"), mark("merges"), mark("nearest by cosine"), mark("neighbours both models share (of 10)"),
+    mark("neighbours kept"), mark("no merge learned for"), mark("no merges (one piece of the vocabulary each)"), mark("not in its vocabulary"),
+    mark("other vocabulary pieces match"), mark("parts"), mark("prompt"), mark("row"), mark("steer"), mark("temperature"), mark("tightness"), mark("to"), mark("top_k"),
+    mark("top_p"), mark("vocabulary"), mark("word"),
+    // Round eight, second part: roles, the legend, focus and the command bar.
+    mark("A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored."),
+    mark("Below the floor: the vocabulary, every token where the embedding table puts it. In front of the entrance: what you are typing, split and merged into tokens."),
+    mark("Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction."),
+    mark("Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo"),
+    mark("Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size."),
+    mark("Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step."),
+    mark("Find a part"),
+    mark("Floor relief: where the query looked over the picture (or the feature map itself); higher and brighter = more."),
+    mark("Focus"),
+    mark("Focus on the chosen part"),
+    mark("Heads (the core): colour and proportions = what the head did on this text; size = its strongest weight."),
+    mark("Lens words beside the stage column: what the model would say if it stopped after that layer."),
+    mark("Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time."),
+    mark("No part matches"),
+    mark("One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals."),
+    mark("Pillars at the far end: the answer; height = probability."),
+    mark("Pin"),
+    mark("Pinned"),
+    mark("Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight."),
+    mark("Sizes, heights and colours are the values the app measured for this view; point at a part to read them."),
+    mark("Step in"),
+    mark("Step out"),
+    mark("The graph on the ground; each floor above is a layer, every node standing where that layer’s features put it. Colour = predicted class, red = wrong, size = confidence."),
+    mark("Time runs along the walk. The floor is the sound; each line on the left wall is one layer, its bumps the size of every frame; arcs join a frame to the frame it attended to most."),
+    mark("What am I looking at?"),
+    mark("Windows: one per head (or strongest channel) with its own map. Lanterns: one per head or channel, size = its strongest value. Beams: from a head to the patch it looked at most."),
+    mark("You walk from the input to the answer; each bay is one layer (or operator)."),
+    mark("diffuse"),
+    mark("direct logit attribution"),
+    mark("first token (sink)"),
+    mark("induction"),
+    mark("itself"),
+    mark("layer 14 head 3 · neuron 4480 · MLP 20 · token text"),
+    mark("not among the strongest neurons of this token"),
+    mark("one other token"),
+    mark("previous token"),
+    mark("reads"),
+    mark("same token earlier"),
+    mark("weights of this layer as terrain"),
+    mark("writes down"),
+    mark("writes up"),
+    // Round nine.
+    mark("Labels"),
+    mark("all"),
+    mark("on hover and selection"),
+    mark("among the strongest of this token"),
+    mark("double click: focus on this neuron"),
+    mark("distance between the two models"),
+    mark("shared tokens"),
+    mark("mean cosine after the turn"),
+    mark("closest"),
+    mark("furthest apart"),
+    mark("This model: the shared tokens on its own three main directions"),
+    mark("The comparison model: the same tokens, turned onto this model’s directions by the best rotation"),
+    mark("Structure"),
+    mark("Trunks in the core: the keys and values a pod of heads shares (grouped-query attention)."),
+    mark("Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band."),
+    mark("Thin rings in the core: norms — under a block when they come before it, over it when after."),
+    mark("Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights."),
+    mark("Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights."),
+    mark("A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not."),
+    mark("Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead."),
+    mark("copies"),
+    mark("suppresses"),
+    mark("same token"),
+    mark("From the weights"),
+    mark("Shares its keys and values with heads"),
+    mark("Attending to a token raises it most for"),
+    mark("and lowers it most for"),
+    mark("Position kernel"),
+    mark("peak"),
+    mark("range"),
+    mark("Reads earlier heads (composition)"),
+    mark("Read by later heads"),
+    mark("Working out its QK and OV matrices…"),
+    mark("District"),
+    mark("neurons"),
+    mark("Reading the corpus…"),
+    mark("Fires most on"),
+    mark("nothing in the corpus fired it"),
+    mark("MLP districts (neurons clustered by what they write)"),
+    mark("heads"),
+    mark("key/value groups"),
+    mark("rotary"),
+    mark("window"),
+    mark("sinks"),
+    mark("norm"),
+    mark("before"),
+    mark("after"),
+    mark("experts"),
+    mark("per token"),
+    mark("norm before the block"),
+    mark("norm after the block"),
+    mark("keys and values of group"),
+    mark("shared by heads"),
+    mark("not chosen for this token"),
+    mark("router"),
+    mark("experts per token"),
+    mark("state"),
+    mark("state channels"),
+    mark("all heads"),
+    mark("Rotary band"),
+    mark("one turn every"),
+    mark("QK energy"),
+    mark("back"),
+    mark("learned position row"),
+    mark("sink"),
+    mark("heads rest on the first token when they have nothing to read (attention sink)"),
+    mark("learned attention sink (an extra logit per head)"),
+    mark("promotes"),
+    mark("who it looks for"),
+    mark("QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels"),
+    mark("what attending writes"),
+    mark("OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying"),
+    mark("districts"),
+    mark("Choose a part, then focus on it"),
+    mark("Squeeze a part and pull it toward you, or pick it in the tree."),
+    mark("nothing smaller to step into"),
+    mark("Two clouds"),
+    mark("mamba"),
+    mark("convolution"),
+    mark("delta"),
+    mark("none"),
+    mark("channel mix"),
+    mark("dense+experts"),
+];
+
+fn page_strings() -> Json {
+    let mut s = Json::object();
+    for &k in PAGE_STRINGS {
+        s.insert(k, crate::lang::tr(k));
+    }
+    obj! { "lang" => crate::lang::code(), "dir" => if crate::lang::rtl() { "rtl" } else { "ltr" }, "strings" => s }
+}
+
+/// The one-time pairing secret (in the QR code's link) and the 4-digit code to type instead.
+pub struct Pairing {
+    inner: Mutex<PairInner>,
+}
+
+#[derive(Clone)]
+struct PairInner {
+    code: String,
+    secret: String,
+    made: Instant,
+    fails: u32,
+}
+
+/// Codes last ten minutes.
+pub const PAIR_TTL: Duration = Duration::from_secs(600);
+
+impl Pairing {
+    fn fresh() -> PairInner {
+        let r = crate::catalog::util::random_hex(4);
+        let n = u32::from_str_radix(&r, 16).unwrap_or(0) % 10000;
+        PairInner { code: format!("{n:04}"), secret: crate::catalog::util::random_hex(12), made: Instant::now(), fails: 0 }
+    }
+    pub fn new() -> Pairing {
+        Pairing { inner: Mutex::new(Pairing::fresh()) }
+    }
+    pub fn rotate(&self) {
+        if let Ok(mut i) = self.inner.lock() {
+            *i = Pairing::fresh();
+        }
+    }
+    /// (code, secret, seconds left); a new pair when the old one expired.
+    pub fn current(&self) -> (String, String, u64) {
+        let Ok(mut i) = self.inner.lock() else { return Default::default() };
+        if i.made.elapsed() > PAIR_TTL {
+            *i = Pairing::fresh();
+        }
+        (i.code.clone(), i.secret.clone(), PAIR_TTL.saturating_sub(i.made.elapsed()).as_secs())
+    }
+    /// Does this secret or code pair now? A match is used up (a new code is made).
+    pub fn check(&self, secret: Option<&str>, code: Option<&str>) -> bool {
+        let Ok(mut i) = self.inner.lock() else { return false };
+        if i.made.elapsed() > PAIR_TTL {
+            *i = Pairing::fresh();
+            return false;
+        }
+        let ok = secret.is_some_and(|s| !s.is_empty() && constant_eq(s, &i.secret)) || code.is_some_and(|c| c.len() == 4 && constant_eq(c, &i.code));
+        if ok {
+            *i = Pairing::fresh();
+        } else {
+            i.fails += 1;
+            if i.fails >= MAX_FAILS {
+                *i = Pairing::fresh();
+            }
+        }
+        ok
+    }
+}
+
+impl Default for Pairing {
+    fn default() -> Self {
+        Pairing::new()
+    }
+}
+
+fn constant_eq(a: &str, b: &str) -> bool {
+    a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
+}
+
+pub struct Options {
+    /// HTTPS (or HTTP without a certificate) on every interface; 0 = any free port; None = off.
+    pub lan_port: Option<u16>,
+    /// Plain HTTP on 127.0.0.1 (this computer, USB); 0 = any free port.
+    pub local_port: u16,
+    pub tls: Option<Acceptor>,
+    /// The CA certificate (PEM) offered at /ca.pem for devices that want to trust it.
+    pub ca_pem: Option<String>,
+}
+
+struct Shared {
+    hub: Arc<Hub>,
+    pairing: Arc<Pairing>,
+    clients: Arc<Clients>,
+    gate: Gate,
+    handle: Option<Handle>,
+    stop: Arc<AtomicBool>,
+    tls: Option<Arc<Acceptor>>,
+    ca_pem: Option<String>,
+    /// A USB forward is active (connections to 127.0.0.1 may be the headset).
+    pub usb: Arc<AtomicBool>,
+    tickets: Mutex<Vec<(String, Instant)>>,
+    open: AtomicUsize,
+    active_calls: Arc<AtomicUsize>,
+    /// Per-IP pairing failure backoff: IP → (consecutive failures, allowed_after).
+    pair_backoff: Mutex<std::collections::HashMap<std::net::IpAddr, (u32, Instant)>>,
+    host: String,
+}
+
+const MAX_ACTIVE_CALLS: usize = 32;
+
+struct SlotGuard<'a>(&'a AtomicUsize);
+impl Drop for SlotGuard<'_> {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+pub struct XrServer {
+    pub lan_port: Option<u16>,
+    pub local_port: u16,
+    pub https: bool,
+    pub hub: Arc<Hub>,
+    pub pairing: Arc<Pairing>,
+    pub usb: Arc<AtomicBool>,
+    stop: Arc<AtomicBool>,
+}
+
+/// The room marker: a QR code of `modeldive-room:NAME`, 4-module quiet zone, the room's name
+/// under it, sized to print at 12 cm.
+pub fn marker_svg(room: &str) -> Option<String> {
+    if room.trim().is_empty() {
+        return None;
+    }
+    let q = super::qr::Qr::encode(format!("modeldive-room:{room}").as_bytes())?;
+    let n = q.size + 8;
+    let mut d = String::new();
+    for y in 0..q.size {
+        for x in 0..q.size {
+            if q.dark(x, y) {
+                d.push_str(&format!("M{} {}h1v1h-1z", x + 4, y + 4));
+            }
+        }
+    }
+    let esc: String = room.chars().map(|c| match c { '<' => "&lt;".to_string(), '>' => "&gt;".into(), '&' => "&amp;".into(), '"' => "&quot;".into(), c => c.to_string() }).collect();
+    Some(format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120mm\" height=\"132mm\" viewBox=\"0 0 {n} {h}\"><rect width=\"{n}\" height=\"{h}\" fill=\"#fff\"/><path d=\"{d}\" fill=\"#000\"/><text x=\"{c}\" y=\"{t}\" font-family=\"sans-serif\" font-size=\"2.4\" text-anchor=\"middle\">{esc}</text></svg>", h = n + 4, c = n as f32 / 2.0, t = n + 2))
+}
+
+/// Bind, retrying for up to 1.5 s while the port is still held: a restart (HTTP ↔ HTTPS, new
+/// ports) drops the old server, whose accept thread lets go of the socket on its next poll.
+fn bind_retry(a: (&str, u16)) -> std::io::Result<TcpListener> {
+    let end = Instant::now() + Duration::from_millis(1500);
+    loop {
+        match TcpListener::bind(a) {
+            Err(e) if e.kind() == std::io::ErrorKind::AddrInUse && a.1 != 0 && Instant::now() < end => std::thread::sleep(Duration::from_millis(50)),
+            r => return r,
+        }
+    }
+}
+
+impl XrServer {
+    pub fn start(hub: Arc<Hub>, clients: Arc<Clients>, gate: Gate, handle: Option<Handle>, o: Options) -> Result<XrServer, String> {
+        let local = bind_retry(("127.0.0.1", o.local_port)).map_err(|e| crate::lang::trf("Could not listen on port {}: {}", &[&o.local_port, &e]))?;
+        let local_port = local.local_addr().map(|a| a.port()).unwrap_or(o.local_port);
+        let lan = match o.lan_port {
+            Some(p) => {
+                let l = bind_retry(("0.0.0.0", p)).map_err(|e| crate::lang::trf("Could not listen on port {}: {}", &[&p, &e]))?;
+                Some(l)
+            }
+            None => None,
+        };
+        let lan_port = lan.as_ref().and_then(|l| l.local_addr().ok()).map(|a| a.port());
+        let https = o.tls.is_some();
+        let stop = Arc::new(AtomicBool::new(false));
+        let usb = Arc::new(AtomicBool::new(false));
+        let pairing = Arc::new(Pairing::new());
+        let shared = Arc::new(Shared {
+            hub: hub.clone(),
+            pairing: pairing.clone(),
+            clients,
+            gate,
+            handle,
+            stop: stop.clone(),
+            tls: o.tls.map(Arc::new),
+            ca_pem: o.ca_pem,
+            usb: usb.clone(),
+            tickets: Mutex::new(Vec::new()),
+            open: AtomicUsize::new(0),
+            active_calls: Arc::new(AtomicUsize::new(0)),
+            pair_backoff: Mutex::new(std::collections::HashMap::new()),
+            host: super::links::host_name(),
+        });
+        listen(local, shared.clone(), false)?;
+        if let Some(l) = lan {
+            listen(l, shared, https)?;
+        }
+        Ok(XrServer { lan_port, local_port, https, hub, pairing, usb, stop })
+    }
+
+    pub fn stop(&self) {
+        self.stop.store(true, Ordering::Relaxed);
+        self.hub.close();
+    }
+}
+
+impl Drop for XrServer {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+fn listen(l: TcpListener, s: Arc<Shared>, tls: bool) -> Result<(), String> {
+    l.set_nonblocking(true).map_err(|e| e.to_string())?;
+    std::thread::Builder::new()
+        .name("modeldive-xr".into())
+        .spawn(move || {
+            while !s.stop.load(Ordering::Relaxed) {
+                match l.accept() {
+                    Ok((stream, _)) => {
+                        if s.open.fetch_add(1, Ordering::SeqCst) >= MAX_CONNECTIONS {
+                            s.open.fetch_sub(1, Ordering::SeqCst);
+                            continue;
+                        }
+                        let s2 = s.clone();
+                        let spawned = std::thread::Builder::new().name("modeldive-xr-conn".into()).spawn(move || {
+                            let _slot = SlotGuard(&s2.open);
+                            connection(stream, &s2, tls);
+                        });
+                        if spawned.is_err() {
+                            s.open.fetch_sub(1, Ordering::SeqCst);
+                        }
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(20)),
+                    Err(_) => std::thread::sleep(Duration::from_millis(100)),
+                }
+            }
+        })
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// Is `origin` this very server (the page we served), as reached through `host`?
+fn same_origin(origin: &str, host: &str) -> bool {
+    let o = origin.trim_end_matches('/');
+    o == format!("https://{host}") || o == format!("http://{host}")
+}
+
+fn connection(stream: TcpStream, s: &Shared, tls: bool) {
+    let _ = stream.set_nonblocking(false);
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(15)));
+    let _ = stream.set_nodelay(true);
+    let local = stream.local_addr().ok();
+    let peer_ip = stream.peer_addr().ok().map(|a| a.ip());
+    let remote = stream.peer_addr().map(|a| a.to_string()).unwrap_or_default();
+    let raw = match stream.try_clone() {
+        Ok(r) => r,
+        Err(_) => return,
+    };
+    let mut conn: Box<dyn Conn> = if tls {
+        match s.tls.as_ref().map(|a| a.accept(stream)) {
+            Some(Ok(c)) => c,
+            _ => return,
+        }
+    } else {
+        Box::new(stream)
+    };
+    // Keep-alive: a few requests per connection (page, script, manifest…).
+    for _ in 0..32 {
+        // A developer taking pictures of the page (`MODELDIVE_XR_SHOTS=<folder>`) posts whole frames.
+        let shots = std::env::var("MODELDIVE_XR_SHOTS").ok().filter(|d| !d.is_empty());
+        let req = match http::read_request(&mut conn, http::Limits { head: 16 << 10, headers: 64, body: if shots.is_some() { 48 << 20 } else { 64 << 10 } }) {
+            Ok(r) => r,
+            Err(http::ParseError::Closed) => return,
+            Err(e) => {
+                http::error(&mut conn, e.status(), "bad_request", e.message());
+                return;
+            }
+        };
+        let host = req.header("host").unwrap_or("").to_string();
+        if let Some(o) = req.header("origin") {
+            if !same_origin(o, &host) {
+                http::error(&mut conn, 403, "forbidden_origin", "requests from other sites are refused");
+                return;
+            }
+        }
+        let path = req.path.clone();
+        let sec = [("Cache-Control", "no-store".to_string()), ("X-Content-Type-Options", "nosniff".into()), ("Referrer-Policy", "no-referrer".into())];
+        match (req.method.as_str(), path.as_str()) {
+            ("GET", "/") | ("GET", "/index.html") => {
+                let mut h = sec.to_vec();
+                h.push(("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'".into()));
+                h.push(("Permissions-Policy", "xr-spatial-tracking=(self)".into()));
+                http::respond(&mut conn, 200, "text/html; charset=utf-8", &h, client_file("index.html", INDEX).as_bytes());
+            }
+            ("GET", "/xr.js") => {
+                http::respond(&mut conn, 200, "text/javascript; charset=utf-8", &sec, client_file("xr.js", SCRIPT).as_bytes());
+            }
+            ("GET", "/sw.js") => {
+                http::respond(&mut conn, 200, "text/javascript; charset=utf-8", &sec, WORKER.as_bytes());
+            }
+            ("GET", "/manifest.webmanifest") => {
+                http::respond(&mut conn, 200, "application/manifest+json", &sec, MANIFEST.as_bytes());
+            }
+            ("GET", "/icon.svg") => {
+                http::respond(&mut conn, 200, "image/svg+xml", &sec, ICON.as_bytes());
+            }
+            ("GET", "/marker.svg") => {
+                // A saved room's marker to print or show on a screen (round six): a QR code of
+                // the room's name; the page finds its three finder squares through the camera.
+                let room = req.query.iter().find(|(k, _)| k == "room").map(|(_, v)| v.chars().take(80).collect::<String>()).unwrap_or_default();
+                match marker_svg(&room) {
+                    Some(svg) => {
+                        http::respond(&mut conn, 200, "image/svg+xml", &sec, svg.as_bytes());
+                    }
+                    None => {
+                        http::error(&mut conn, 400, "bad_room", "give ?room=NAME");
+                    }
+                }
+            }
+            ("GET", "/strings.json") => {
+                http::json(&mut conn, 200, &page_strings(), &sec);
+            }
+            ("GET", "/health") => {
+                http::json(&mut conn, 200, &obj! { "status" => "ok", "protocol" => super::scene::PROTOCOL, "name" => s.host.as_str(), "https" => tls }, &sec);
+            }
+            ("GET", "/protocol") => {
+                http::json(&mut conn, 200, &super::protocol_doc(), &sec);
+            }
+            ("GET", "/ca.pem") => match &s.ca_pem {
+                Some(p) => {
+                    let mut h = sec.to_vec();
+                    h.push(("Content-Disposition", "attachment; filename=\"modeldive-local-authority.pem\"".into()));
+                    http::respond(&mut conn, 200, "application/x-x509-ca-cert", &h, p.as_bytes());
+                }
+                None => {
+                    http::error(&mut conn, 404, "not_found", "no certificate (HTTPS is off)");
+                }
+            },
+            ("POST", "/pair") => {
+                pair(&mut conn, &req, s, peer_ip, &sec);
+            }
+            // Development aid, off unless `MODELDIVE_XR_SHOTS` names a folder: the page's own
+            // picture of itself (`__modeldive.shot(name)`) saved there as `<name>.jpg|png`.
+            ("POST", "/dev/shot") if shots.is_some() => {
+                let name: String = req.query.iter().find(|(k, _)| k == "name").map(|(_, v)| v.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-').take(80).collect()).unwrap_or_default();
+                let ext = if req.body.starts_with(&[0x89, b'P', b'N', b'G']) { "png" } else { "jpg" };
+                let dir = std::path::PathBuf::from(shots.as_deref().unwrap_or(""));
+                if name.is_empty() || std::fs::write(dir.join(format!("{name}.{ext}")), &req.body).is_err() {
+                    http::error(&mut conn, 400, "bad_shot", "give ?name= and a folder that exists");
+                } else {
+                    http::json(&mut conn, 200, &obj! { "saved" => format!("{name}.{ext}"), "bytes" => req.body.len() }, &sec);
+                }
+            }
+            ("GET", "/scene.usdz") => {
+                let ok = req.param("ticket").is_some_and(|t| {
+                    let Ok(mut l) = s.tickets.lock() else { return false };
+                    l.retain(|(_, at)| at.elapsed() < Duration::from_secs(120));
+                    let found = l.iter().position(|(x, _)| constant_eq(x, t));
+                    found.map(|i| l.remove(i)).is_some()
+                });
+                if !ok {
+                    http::error(&mut conn, 401, "unauthorized", "ask for a ticket over the connection first");
+                } else {
+                    let bytes = super::usdz::usdz(&s.hub.scene());
+                    http::respond(&mut conn, 200, "model/vnd.usdz+zip", &sec, &bytes);
+                }
+            }
+            ("GET", "/ws") if req.header("upgrade").is_some_and(|u| u.eq_ignore_ascii_case("websocket")) => {
+                let Some(key) = req.header("sec-websocket-key").map(str::to_string) else {
+                    http::error(&mut conn, 400, "bad_request", "missing Sec-WebSocket-Key");
+                    return;
+                };
+                if ws::upgrade(&mut conn, &key).is_err() {
+                    return;
+                }
+                let is_local = local.is_some_and(|a| a.ip().is_loopback());
+                let link = super::links::link_of(local.map(|a| a.ip()).unwrap_or(std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST)), is_local && s.usb.load(Ordering::Relaxed));
+                let _ = raw.set_read_timeout(Some(Duration::from_millis(20)));
+                socket(conn, s, link, &remote, &req);
+                return;
+            }
+            _ => {
+                http::error(&mut conn, 404, "not_found", &format!("no route for {} {path}", req.method));
+            }
+        }
+        if req.header("connection").is_some_and(|c| c.eq_ignore_ascii_case("close")) {
+            return;
+        }
+    }
+}
+
+fn pair(w: &mut impl Write, req: &http::Request, s: &Shared, peer_ip: Option<std::net::IpAddr>, sec: &[(&str, String)]) {
+    if let Some(ip) = peer_ip {
+        if let Ok(mut b) = s.pair_backoff.lock() {
+            let now = Instant::now();
+            b.retain(|_, (_, until)| *until > now);
+            if let Some((_, until)) = b.get(&ip) {
+                if *until > now {
+                    http::error(w, 429, "rate_limited", "too many wrong pairing attempts; wait a moment and try again");
+                    return;
+                }
+            }
+        }
+    }
+    let Ok(body) = Json::parse(std::str::from_utf8(&req.body).unwrap_or("")) else {
+        http::error(w, 400, "bad_request", "send JSON: {\"secret\" or \"code\", \"name\"}");
+        return;
+    };
+    let secret = body.get("secret").and_then(Json::as_str);
+    let code = body.get("code").and_then(Json::as_str);
+    if !s.pairing.check(secret, code) {
+        if let Some(ip) = peer_ip {
+            if let Ok(mut b) = s.pair_backoff.lock() {
+                if b.len() > 1024 {
+                    b.clear();
+                }
+                let entry = b.entry(ip).or_insert((0, Instant::now()));
+                entry.0 = entry.0.saturating_add(1);
+                if entry.0 >= 3 {
+                    let secs = 1u64.checked_shl((entry.0 - 3).min(6)).unwrap_or(60).min(60);
+                    entry.1 = Instant::now() + Duration::from_secs(secs);
+                }
+            }
+        }
+        http::error(w, 403, "pairing_refused", "that code is wrong or has expired: look at the Headset view for the current one");
+        return;
+    }
+    if let Some(ip) = peer_ip {
+        if let Ok(mut b) = s.pair_backoff.lock() {
+            b.remove(&ip);
+        }
+    }
+    let raw_name: String = body.get("name").and_then(Json::as_str).unwrap_or("Headset").chars().filter(|c| !c.is_control()).take(48).collect();
+    let name = format!("Headset · {}", if raw_name.trim().is_empty() { "browser" } else { raw_name.trim() });
+    match s.clients.create(&name, HEADSET_SCOPES.to_vec(), None, Some(600)) {
+        Ok((c, token)) => {
+            for cap in APPROVED {
+                s.clients.approve(&c.id, cap);
+            }
+            s.clients.approve(&c.id, PAIRED_MARK);
+            s.hub.heard(obj! { "t" => "paired", "device" => name.as_str() });
+            http::json(w, 200, &obj! { "token" => token, "id" => c.id.as_str(), "device" => name.as_str() }, sec);
+        }
+        Err(e) => {
+            http::error(w, 500, "pairing_failed", &e);
+        }
+    }
+}
+
+/// What the connection loop sends after work finished on another thread (call results).
+type Outbox = Arc<Mutex<Vec<String>>>;
+
+fn send(conn: &mut Box<dyn Conn>, text: &str) -> bool {
+    ws::write(conn, &Frame::Text(text.to_string())).is_ok()
+}
+
+fn socket(mut conn: Box<dyn Conn>, s: &Shared, link: &'static str, remote: &str, req: &http::Request) {
+    let mut reader = ws::Reader::default();
+    // hello first, within ten seconds.
+    let started = Instant::now();
+    let hello = loop {
+        if started.elapsed() > Duration::from_secs(10) || s.stop.load(Ordering::Relaxed) {
+            return;
+        }
+        match reader.poll(&mut conn, true) {
+            Ok(Some(Frame::Text(t))) => break Json::parse(&t).unwrap_or_default(),
+            Ok(Some(Frame::Close)) | Err(_) => return,
+            _ => {}
+        }
+    };
+    if hello.get("t").and_then(Json::as_str) != Some("hello") {
+        let _ = send(&mut conn, &obj! { "t" => "bye", "reason" => "say hello first" }.to_compact());
+        return;
+    }
+    let caller = match s.clients.authenticate(hello.get("token").and_then(Json::as_str)) {
+        Ok(c) if c.scopes.contains(&Scope::Read) => c,
+        _ => {
+            let _ = send(&mut conn, &obj! { "t" => "bye", "reason" => "unpaired", "message" => "pair this device again (its token is unknown or revoked)" }.to_compact());
+            let _ = ws::write(&mut conn, &Frame::Close);
+            return;
+        }
+    };
+    let agent: String = hello.get("agent").and_then(Json::as_str).or(req.header("user-agent")).unwrap_or("").chars().take(200).collect();
+    let peer = Peer {
+        id: 0,
+        device: caller.name.clone(),
+        client: caller.id.clone(),
+        agent,
+        address: remote.to_string(),
+        link: link.to_string(),
+        rtt_ms: None,
+        fps: None,
+        mode: hello.get("mode").and_then(Json::as_str).unwrap_or("2d").to_string(),
+        inputs: String::new(),
+        caps: hello.get("caps").cloned().unwrap_or_default(),
+        since: Instant::now(),
+        head: None,
+    };
+    let me = s.hub.join(peer);
+    let welcome = obj! { "t" => "welcome", "protocol" => super::scene::PROTOCOL, "device" => caller.name.as_str(), "peer" => me, "link" => link, "server" => s.host.as_str(), "can_change" => caller.scopes.contains(&Scope::Modify) };
+    if !send(&mut conn, &welcome.to_compact()) {
+        s.hub.leave(me);
+        return;
+    }
+    // Resume where the client was, or start from the whole state.
+    let have = hello.get("have").and_then(Json::as_i64).map(|v| v.max(0) as u64);
+    let mut last = match have.and_then(|h| s.hub.since(h).map(|m| (h, m))) {
+        Some((h, msgs)) if h > 0 => {
+            let mut l = h;
+            for (seq, m) in msgs {
+                if !send(&mut conn, &m) {
+                    s.hub.leave(me);
+                    return;
+                }
+                l = seq;
+            }
+            l
+        }
+        _ => {
+            let (seq, full) = s.hub.full();
+            if !send(&mut conn, &full) {
+                s.hub.leave(me);
+                return;
+            }
+            seq
+        }
+    };
+    let outbox: Outbox = Default::default();
+    let origin = format!("headset [{}]", caller.label());
+    let opened = Instant::now();
+    let mut last_ping = Instant::now() - Duration::from_secs(10);
+    let mut last_auth = Instant::now();
+    let mut last_peers = Instant::now();
+    loop {
+        if s.stop.load(Ordering::Relaxed) || s.hub.closed() {
+            let _ = send(&mut conn, &obj! { "t" => "bye", "reason" => "stopped" }.to_compact());
+            let _ = ws::write(&mut conn, &Frame::Close);
+            break;
+        }
+        // Out: what changed since `last`.
+        match s.hub.since(last) {
+            Some(msgs) => {
+                let mut ok = true;
+                for (seq, m) in msgs {
+                    ok &= send(&mut conn, &m);
+                    last = seq;
+                }
+                if !ok {
+                    break;
+                }
+            }
+            None => {
+                let (seq, full) = s.hub.full();
+                if !send(&mut conn, &full) {
+                    break;
+                }
+                last = seq;
+            }
+        }
+        let done: Vec<String> = outbox.lock().map(|mut o| std::mem::take(&mut *o)).unwrap_or_default();
+        if done.iter().any(|m| !send(&mut conn, m)) {
+            break;
+        }
+        if last_ping.elapsed() > Duration::from_secs(2) {
+            last_ping = Instant::now();
+            if !send(&mut conn, &obj! { "t" => "ping", "ts" => opened.elapsed().as_secs_f64() * 1000.0 }.to_compact()) {
+                break;
+            }
+        }
+        // A revoked or expired device is dropped within seconds.
+        if last_auth.elapsed() > Duration::from_secs(3) {
+            last_auth = Instant::now();
+            let now = crate::catalog::clients::now();
+            if s.clients.get(&caller.id).is_none_or(|c| c.revoked || c.expired(now)) {
+                let _ = send(&mut conn, &obj! { "t" => "bye", "reason" => "unpaired", "message" => "this device was removed or expired in the app" }.to_compact());
+                let _ = ws::write(&mut conn, &Frame::Close);
+                break;
+            }
+        }
+        // In.
+        match reader.poll(&mut conn, true) {
+            Ok(Some(Frame::Text(t))) => {
+                let m = Json::parse(&t).unwrap_or_default();
+                if !inbound(&m, s, &caller, me, &origin, &outbox, opened, &mut last_peers, &mut conn, &mut last) {
+                    break;
+                }
+            }
+            Ok(Some(Frame::Ping(p))) => {
+                let _ = ws::write(&mut conn, &Frame::Pong(p));
+            }
+            Ok(Some(Frame::Close)) | Err(_) => break,
+            Ok(_) => {}
+        }
+    }
+    s.hub.leave(me);
+}
+
+/// One message from a client. Returns false to close.
+#[allow(clippy::too_many_arguments)]
+fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox: &Outbox, opened: Instant, last_peers: &mut Instant, conn: &mut Box<dyn Conn>, last: &mut u64) -> bool {
+    let kind = m.get("t").and_then(Json::as_str).unwrap_or("");
+    match kind {
+        "pong" => {
+            if let Some(ts) = m.get("ts").and_then(Json::as_f64) {
+                let rtt = (opened.elapsed().as_secs_f64() * 1000.0 - ts).max(0.0) as f32;
+                s.hub.update_peer(me, |p| p.rtt_ms = Some(rtt));
+                return send(conn, &obj! { "t" => "rtt", "ms" => rtt }.to_compact());
+            }
+        }
+        "ping" => {
+            return send(conn, &obj! { "t" => "pong", "ts" => m.get("ts").cloned().unwrap_or_default() }.to_compact());
+        }
+        "stats" => {
+            let head = m.get("head").and_then(Json::as_array).and_then(|a| Some([a.first()?.as_f64()? as f32, a.get(1)?.as_f64()? as f32, a.get(2)?.as_f64()? as f32]));
+            s.hub.update_peer(me, |p| {
+                p.fps = m.get("fps").and_then(Json::as_f64).map(|v| v as f32);
+                if let Some(x) = m.get("mode").and_then(Json::as_str) {
+                    p.mode = x.chars().take(24).collect();
+                }
+                if let Some(x) = m.get("inputs").and_then(Json::as_str) {
+                    p.inputs = x.chars().take(200).collect();
+                }
+                if head.is_some() {
+                    p.head = head;
+                }
+            });
+            if last_peers.elapsed() > Duration::from_millis(500) {
+                *last_peers = Instant::now();
+                s.hub.publish_peers();
+            }
+        }
+        "labels" => {
+            // The shared label setting (round nine): a view preference, changed by any device
+            // that may change the view; every page and the desktop follow through the state.
+            if !caller.scopes.contains(&Scope::Modify) {
+                return send(conn, &obj! { "t" => "labels", "ok" => false, "error" => "this device may not change the view" }.to_compact());
+            }
+            let set = super::labels::set(m.get("mode").and_then(Json::as_str).unwrap_or("next"));
+            send(conn, &obj! { "t" => "labels", "ok" => set.is_some(), "mode" => super::labels::name() }.to_compact());
+        }
+        "rooms" | "room_save" | "room_load" | "room_delete" | "room_rename" | "room_undo" => {
+            // Saved AR room layouts (files in the app's settings; the app is the single writer).
+            let name = m.get("name").and_then(Json::as_str).unwrap_or("");
+            let writes = kind != "rooms" && kind != "room_load";
+            if writes && !caller.scopes.contains(&Scope::Modify) {
+                return send(conn, &obj! { "t" => "rooms", "ok" => false, "error" => "this device may not change rooms" }.to_compact());
+            }
+            let r: Result<Option<Json>, String> = match kind {
+                "room_save" => super::rooms::save(name, m.get("room").unwrap_or(&Json::Null)).map(Some),
+                "room_load" => Ok(super::rooms::load(name)),
+                "room_delete" => super::rooms::delete(name).map(|_| None),
+                "room_rename" => super::rooms::rename(name, m.get("to").and_then(Json::as_str).unwrap_or("")).map(|_| None),
+                "room_undo" => super::rooms::undo(name).map(Some),
+                _ => Ok(None),
+            };
+            // Reopening a room pre-warms its models app-side (open, re-add sessions, place them,
+            // re-run what was running) within the device's own scopes; `warm: false` skips it.
+            if let (Ok(Some(room)), Some(h)) = (&r, s.handle.clone()) {
+                if kind == "room_load" && m.get("warm").and_then(Json::as_bool) != Some(false) {
+                    let room = room.clone();
+                    let fresh = s.clients.get(&caller.id).map(|c| c.scopes.clone()).unwrap_or_else(|| caller.scopes.clone());
+                    let (may_load, may_run) = (fresh.contains(&Scope::Modify), fresh.contains(&Scope::Run));
+                    let (out, origin) = (outbox.clone(), origin.to_string());
+                    let _ = std::thread::Builder::new().name("modeldive-xr-room".into()).spawn(move || {
+                        let wait = |name: &str, args: Json| h.call_wait(name, args, &origin, Duration::from_secs(300), &mut |_, _| true).map(|v| v.json);
+                        let open = wait("model.current", Json::object()).ok().and_then(|j| j.get("path").and_then(Json::as_str).map(str::to_string));
+                        let sessions: Vec<String> = wait("view.models.status", Json::object()).ok().and_then(|j| j.at(&["data", "sessions"]).and_then(Json::as_array).map(|a| a.iter().filter_map(|x| x.get("path").and_then(Json::as_str).map(str::to_string)).collect())).unwrap_or_default();
+                        let plan = super::rooms::restore_plan(&room, open.as_deref(), &sessions, may_load, may_run);
+                        let mut done = Vec::new();
+                        for (name, args) in plan {
+                            let ok = wait(&name, args).is_ok();
+                            done.push(obj! { "call" => name.as_str(), "ok" => ok });
+                        }
+                        if let Ok(mut o) = out.lock() {
+                            o.push(obj! { "t" => "room_warm", "name" => room.get("name").cloned().unwrap_or_default(), "calls" => Json::Array(done), "may_load" => may_load, "may_run" => may_run }.to_compact());
+                        }
+                    });
+                }
+            }
+            let mut out = obj! { "t" => "rooms", "ok" => r.is_ok(), "op" => kind, "rooms" => Json::Array(super::rooms::list()) };
+            match r {
+                Ok(Some(room)) => out.insert("room", room),
+                Ok(None) => {}
+                Err(e) => out.insert("error", e),
+            }
+            return send(conn, &out.to_compact());
+        }
+        "resync" => {
+            let (seq, full) = s.hub.full();
+            *last = seq;
+            return send(conn, &full);
+        }
+        "ticket" => {
+            let t = crate::catalog::util::random_hex(16);
+            if let Ok(mut l) = s.tickets.lock() {
+                l.push((t.clone(), Instant::now()));
+                let n = l.len();
+                if n > 16 {
+                    l.drain(..n - 16);
+                }
+            }
+            return send(conn, &obj! { "t" => "ticket", "url" => format!("/scene.usdz?ticket={t}") }.to_compact());
+        }
+        "select" | "open" | "call" => {
+            s.hub.heard(m.clone());
+            // Scopes as they are now (the user may have granted or removed some since this
+            // device connected), not as they were at hello.
+            let fresh = s.clients.get(&caller.id).map(|c| Caller { id: caller.id.clone(), name: caller.name.clone(), scopes: c.scopes.clone(), trusted: caller.trusted });
+            let caller = fresh.as_ref().unwrap_or(caller);
+            let (name, args) = match kind {
+                "select" => {
+                    let mut a = Json::object();
+                    for k in ["layer", "head", "token", "unit", "row"] {
+                        if let Some(v) = m.get(k).and_then(Json::as_i64).filter(|v| *v >= 0) {
+                            a.insert(k, v);
+                        }
+                    }
+                    ("workspace.set".to_string(), a)
+                }
+                "open" => ("views.open".to_string(), obj! { "view" => m.get("view").and_then(Json::as_str).unwrap_or("") }),
+                _ => (m.get("name").and_then(Json::as_str).unwrap_or("").to_string(), m.get("args").cloned().filter(|a| a.as_object().is_some()).unwrap_or_else(Json::object)),
+            };
+            let id = m.get("id").cloned().unwrap_or_default();
+            let Some(h) = s.handle.clone() else {
+                // No app behind this server (protocol tests): acknowledge only.
+                return send(conn, &obj! { "t" => "result", "id" => id, "ok" => true, "name" => name.as_str() }.to_compact());
+            };
+            let meta = h.meta();
+            if let Some(cap) = meta.find(&name) {
+                // Run / intervene are pre-approved for a device paired as a headset (marked at
+                // pairing); the gate still checks its scopes as they are now.
+                if headset_approved(&name) && s.clients.approved(&caller.id, PAIRED_MARK) && !s.clients.approved(&caller.id, &name) {
+                    s.clients.approve(&caller.id, &name);
+                }
+                if let Err(e) = s.gate.check(Some(caller), cap, &args) {
+                    h.log_refused(origin, &name, &args, &e);
+                    return send(conn, &obj! { "t" => "result", "id" => id, "ok" => false, "error" => e.to_json() }.to_compact());
+                }
+            }
+            let (out, origin) = (outbox.clone(), origin.to_string());
+            if s.active_calls.fetch_add(1, Ordering::SeqCst) >= MAX_ACTIVE_CALLS {
+                s.active_calls.fetch_sub(1, Ordering::SeqCst);
+                return send(conn, &obj! { "t" => "result", "id" => id, "ok" => false, "name" => name.as_str(), "error" => obj! { "code" => "busy", "message" => "too many concurrent headset requests" } }.to_compact());
+            }
+            let active = s.active_calls.clone();
+            // Calls may wait for the window's confirmation: off the connection's thread.
+            let spawned = std::thread::Builder::new().name("modeldive-xr-call".into()).spawn(move || {
+                let _guard = SlotGuard(&active);
+                let r = h.call_wait(&name, args, &origin, Duration::from_secs(300), &mut |_, _| true);
+                let msg = match r {
+                    Ok(v) => {
+                        let mut j = v.json.clone();
+                        j.remove("context");
+                        obj! { "t" => "result", "id" => id, "ok" => true, "name" => name.as_str(), "result" => j }
+                    }
+                    Err(e) => obj! { "t" => "result", "id" => id, "ok" => false, "name" => name.as_str(), "error" => e.to_json() },
+                };
+                if let Ok(mut o) = out.lock() {
+                    o.push(msg.to_compact());
+                }
+            });
+            if spawned.is_err() {
+                s.active_calls.fetch_sub(1, Ordering::SeqCst);
+            }
+        }
+        _ => {}
+    }
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pairing_codes() {
+        let p = Pairing::new();
+        let (code, secret, left) = p.current();
+        assert_eq!(code.len(), 4);
+        assert!(left > 500);
+        assert!(!p.check(Some("nope"), None));
+        assert!(p.check(Some(&secret), None));
+        // Used up: the same secret no longer pairs.
+        assert!(!p.check(Some(&secret), None));
+        let (code2, _, _) = p.current();
+        for _ in 0..MAX_FAILS {
+            p.check(None, Some("zzzz"));
+        }
+        // Too many wrong codes: a new code.
+        assert_ne!(p.current().0, code2);
+        let _ = code;
+    }
+
+    #[test]
+    fn room_marker() {
+        let svg = marker_svg("Living <room>").unwrap();
+        assert!(svg.starts_with("<svg") && svg.contains("Living &lt;room&gt;") && svg.matches('M').count() > 100);
+        assert!(marker_svg(" ").is_none());
+    }
+
+    #[test]
+    fn origins() {
+        assert!(same_origin("https://192.168.1.4:47800", "192.168.1.4:47800"));
+        assert!(same_origin("http://localhost:47801", "localhost:47801"));
+        assert!(!same_origin("https://evil.example", "192.168.1.4:47800"));
+    }
+}

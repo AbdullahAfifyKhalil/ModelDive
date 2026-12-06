@@ -1,0 +1,233 @@
+{
+ "cases": [
+  {
+   "name": "remove",
+   "edits": [
+    {
+     "kind": "remove_layers",
+     "layers": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "keep_heads",
+   "edits": [
+    {
+     "kind": "prune_heads",
+     "by": "magnitude",
+     "keep": 2
+    }
+   ]
+  },
+  {
+   "name": "keep_neurons",
+   "edits": [
+    {
+     "kind": "prune_neurons",
+     "by": "magnitude",
+     "keep": 32
+    }
+   ]
+  },
+  {
+   "name": "zero_heads",
+   "edits": [
+    {
+     "kind": "prune_heads",
+     "mode": "zero",
+     "list": [
+      [
+       0,
+       1
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "replace",
+   "edits": [
+    {
+     "kind": "replace_layer",
+     "layer": 1,
+     "from": "@model",
+     "from_layer": 2
+    }
+   ]
+  },
+  {
+   "name": "steer_bias",
+   "edits": [
+    {
+     "kind": "steer",
+     "layer": 1,
+     "towards": [
+      "the cat sat on the mat and it was happy",
+      "a good warm day in the sun"
+     ],
+     "away": [
+      "the war is over and the rain is cold",
+      "a bad and sad night alone"
+     ],
+     "strength": 3.0
+    }
+   ]
+  },
+  {
+   "name": "steer_llama",
+   "edits": [
+    {
+     "kind": "steer",
+     "layer": 2,
+     "towards": [
+      "the cat sat on the mat and it was happy",
+      "a good warm day in the sun"
+     ],
+     "away": [
+      "the war is over and the rain is cold",
+      "a bad and sad night alone"
+     ],
+     "strength": 2.0,
+     "llama_compatible": true
+    }
+   ]
+  },
+  {
+   "name": "ablate",
+   "edits": [
+    {
+     "kind": "direction",
+     "a": [
+      "the cat sat on the mat and it was happy",
+      "a good warm day in the sun",
+      "the cat sat on the mat and it was happy",
+      "a good warm day in the sun"
+     ],
+     "b": [
+      "the war is over and the rain is cold",
+      "a bad and sad night alone",
+      "the war is over and the rain is cold",
+      "a bad and sad night alone"
+     ],
+     "state": 2,
+     "op": "scale",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "amplify_norm",
+   "edits": [
+    {
+     "kind": "direction",
+     "a": [
+      "the cat sat on the mat and it was happy",
+      "a good warm day in the sun",
+      "the cat sat on the mat and it was happy",
+      "a good warm day in the sun"
+     ],
+     "b": [
+      "the war is over and the rain is cold",
+      "a bad and sad night alone",
+      "the war is over and the rain is cold",
+      "a bad and sad night alone"
+     ],
+     "state": 3,
+     "op": "scale",
+     "value": 2.0,
+     "keep_norm": true
+    }
+   ]
+  },
+  {
+   "name": "add_dir",
+   "edits": [
+    {
+     "kind": "direction",
+     "a": [
+      "the cat sat on the mat and it was happy",
+      "a good warm day in the sun",
+      "the cat sat on the mat and it was happy",
+      "a good warm day in the sun"
+     ],
+     "b": [
+      "the war is over and the rain is cold",
+      "a bad and sad night alone",
+      "the war is over and the rain is cold",
+      "a bad and sad night alone"
+     ],
+     "state": 2,
+     "op": "add",
+     "value": 1.5
+    }
+   ]
+  },
+  {
+   "name": "combo",
+   "edits": [
+    {
+     "kind": "prune_neurons",
+     "by": "magnitude",
+     "keep": 40
+    },
+    {
+     "kind": "direction",
+     "a": [
+      "the cat sat on the mat and it was happy",
+      "a good warm day in the sun",
+      "the cat sat on the mat and it was happy",
+      "a good warm day in the sun"
+     ],
+     "b": [
+      "the war is over and the rain is cold",
+      "a bad and sad night alone",
+      "the war is over and the rain is cold",
+      "a bad and sad night alone"
+     ],
+     "state": 1,
+     "op": "scale",
+     "value": 0.0,
+     "layers": [
+      0,
+      1,
+      2
+     ],
+     "embed": false
+    },
+    {
+     "kind": "remove_layers",
+     "layers": [
+      3
+     ]
+    }
+   ]
+  }
+ ],
+ "seqs": [
+  [
+   5,
+   17,
+   42,
+   99,
+   200,
+   3
+  ],
+  [
+   10,
+   11,
+   12,
+   250,
+   7,
+   8
+  ]
+ ],
+ "ridge": 0.01,
+ "lambda": 3.0
+}

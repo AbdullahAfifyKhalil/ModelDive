@@ -1,0 +1,10 @@
+{
+ "expect": "audio-encoder",
+ "config": {
+  "architectures": [
+   "HubertForSequenceClassification"
+  ],
+  "model_type": "hubert"
+ },
+ "pipeline_tag": "audio-classification"
+}

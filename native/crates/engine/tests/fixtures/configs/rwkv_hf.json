@@ -1,0 +1,9 @@
+{
+ "expect": "rwkv",
+ "config": {
+  "architectures": [
+   "RwkvForCausalLM"
+  ],
+  "model_type": "rwkv"
+ }
+}

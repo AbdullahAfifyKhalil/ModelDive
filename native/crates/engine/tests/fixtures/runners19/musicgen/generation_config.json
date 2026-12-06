@@ -1,0 +1,9 @@
+{
+  "bos_token_id": 16,
+  "decoder_start_token_id": 16,
+  "do_sample": false,
+  "guidance_scale": 3.0,
+  "max_length": 13,
+  "pad_token_id": 16,
+  "transformers_version": "5.19.0"
+}

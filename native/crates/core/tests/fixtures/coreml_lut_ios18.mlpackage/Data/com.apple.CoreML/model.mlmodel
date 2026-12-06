@@ -1,0 +1,78 @@
+	È
+
+x
+*
+ €R
+out
+*
+ €¢ ¢+
+$com.github.apple.coremltools.version9.0¢2
+#com.github.apple.coremltools.sourcemilinternal¢:
+,com.github.apple.coremltools.conversion_date
+2026-11-11²èã
+mainÚ
+
+x
+
+
+CoreML8µ
+CoreML8©out‘
+constexpr_lut_to_denseG
+indices<
+:8
+#
+
+*"
+@model_path/weights/weight.bin@P
+lutI
+GE
+
+
+
+
+*#
+@model_path/weights/weight.bin€-
+out_weight_0_palettized
+
+
+*-
+name%
+
+"
+out_weight_0_palettized
+const
+
+out_bias_0
+
+
+* 
+name
+
+"
+
+out_bias_0*:
+val3
+
+
+*#
+@model_path/weights/weight.bin€‰
+linear
+
+x
+
+x%
+weight
+
+out_weight_0_palettized
+bias
+
+
+out_bias_0
+out
+
+
+*
+name
+	
+"
+out

@@ -1,0 +1,236 @@
+# Automated ready-to-run desktop releases for macOS (Universal .dmg),
+# Windows (.msi installer + portable .zip), and Linux (.deb + .AppImage + .tar.gz),
+# with optional Apple Developer ID notarization, Windows Authenticode signing,
+# SHA-256 checksums, and stamped Homebrew Cask + Winget manifests.
+name: release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.3.0)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  macos:
+    name: macOS Universal (.dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain (Apple Silicon + Intel)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Import Apple Developer ID certificate (optional)
+        env:
+          APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+        run: |
+          if [ -n "${APPLE_CERTIFICATE_P12:-}" ] && [ -n "${APPLE_SIGN_IDENTITY:-}" ]; then
+            KEYCHAIN_PATH="${RUNNER_TEMP}/modeldive-signing.keychain-db"
+            KEYCHAIN_PASS="$(openssl rand -hex 24)"
+            CERT_PATH="${RUNNER_TEMP}/developer-id.p12"
+            echo "${APPLE_CERTIFICATE_P12}" | base64 --decode > "${CERT_PATH}"
+            security create-keychain -p "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            security set-keychain-settings -lut 21600 "${KEYCHAIN_PATH}"
+            security unlock-keychain -p "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            security import "${CERT_PATH}" -P "${APPLE_CERTIFICATE_PASSWORD:-}" -A -t cert -f pkcs12 -k "${KEYCHAIN_PATH}"
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            security list-keychains -d user -s "${KEYCHAIN_PATH}" login.keychain-db
+            rm -f "${CERT_PATH}"
+          else
+            echo "APPLE_CERTIFICATE_P12 / APPLE_SIGN_IDENTITY not set; building ad-hoc signed bundle."
+          fi
+      - name: Build Universal ModelDive.app and .dmg
+        env:
+          MODELDIVE_BUILD: ${{ inputs.tag || github.ref_name }}
+          UNIVERSAL: "1"
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+        run: native/packaging/macos/build_app.sh native/dist
+      - name: Notarize and staple macOS .dmg (optional)
+        env:
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          if [ -n "${APPLE_SIGN_IDENTITY:-}" ] && [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ] && [ -n "${APPLE_APP_PASSWORD:-}" ]; then
+            for dmg in native/dist/*.dmg; do
+              xcrun notarytool submit "${dmg}" \
+                --apple-id "${APPLE_ID}" \
+                --team-id "${APPLE_TEAM_ID}" \
+                --password "${APPLE_APP_PASSWORD}" \
+                --wait
+              xcrun stapler staple "${dmg}"
+            done
+          else
+            echo "Apple notarization secrets not fully configured; skipping notarytool."
+          fi
+      - name: Clean up temporary signing keychain
+        if: always()
+        run: |
+          KEYCHAIN_PATH="${RUNNER_TEMP}/modeldive-signing.keychain-db"
+          rm -f "${RUNNER_TEMP}/developer-id.p12"
+          if [ -f "${KEYCHAIN_PATH}" ]; then
+            security delete-keychain "${KEYCHAIN_PATH}" || true
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: native/dist/*.dmg
+
+  windows:
+    name: Windows (.msi + .zip)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain & WiX v4
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add x86_64-pc-windows-msvc
+          dotnet tool install --global wix --version 4.0.6
+          echo "$HOME\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Build Windows .zip and .msi installer
+        shell: pwsh
+        env:
+          MODELDIVE_BUILD: ${{ inputs.tag || github.ref_name }}
+          WINDOWS_SIGN_PFX_B64: ${{ secrets.WINDOWS_SIGN_PFX_B64 }}
+          WINDOWS_SIGN_PASSWORD: ${{ secrets.WINDOWS_SIGN_PASSWORD }}
+        run: |
+          $pfxPath = $null
+          try {
+            if ($env:WINDOWS_SIGN_PFX_B64 -and $env:WINDOWS_SIGN_PASSWORD) {
+              $pfxPath = Join-Path $env:RUNNER_TEMP "modeldive-signing.pfx"
+              [System.IO.File]::WriteAllBytes($pfxPath, [System.Convert]::FromBase64String($env:WINDOWS_SIGN_PFX_B64))
+              $env:WINDOWS_SIGN_PFX = $pfxPath
+            }
+            pwsh -NoProfile -File native/packaging/windows/build_zip.ps1 -Msi -Out native/dist
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            if ($pfxPath -and (Test-Path $pfxPath)) {
+              Remove-Item -Force $pfxPath -ErrorAction SilentlyContinue
+            }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: |
+            native/dist/*.zip
+            native/dist/*.msi
+
+  linux:
+    name: Linux (.deb + .AppImage + .tar.gz)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain, X11 headers & appimagetool
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          sudo apt-get update && sudo apt-get install -y libx11-dev dpkg-dev curl
+          curl -fSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          sudo mv /tmp/appimagetool /usr/local/bin/appimagetool
+      - name: Build Linux .deb, .AppImage and .tar.gz
+        env:
+          MODELDIVE_BUILD: ${{ inputs.tag || github.ref_name }}
+        run: native/packaging/linux/build_linux.sh all native/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: |
+            native/dist/*.deb
+            native/dist/*.AppImage
+            native/dist/*.tar.gz
+
+  publish:
+    name: Publish GitHub Release
+    needs: [macos, windows, linux]
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generate SHA-256 checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt
+      - name: Render stamped Homebrew Cask & Winget manifests
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          VERSION="${TAG#v}"
+          DMG_FILE="$(basename "$(ls dist/*-macos-universal.dmg | head -n 1)")"
+          MSI_FILE="$(basename "$(ls dist/*-windows-x64.msi | head -n 1)")"
+          MACOS_SHA256="$(awk -v f="${DMG_FILE}" '$2 == f { print $1 }' dist/SHA256SUMS.txt)"
+          WINDOWS_SHA256_UPPER="$(awk -v f="${MSI_FILE}" '$2 == f { print toupper($1) }' dist/SHA256SUMS.txt)"
+
+          sed -e "s|version \"[^\"]*\"|version \"${VERSION}\"|g" \
+              -e "s|REPLACE_WITH_MACOS_DMG_SHA256|${MACOS_SHA256}|g" \
+              -e "s|releases/download/v#{version}/ModelDive-#{version}-macos-universal.dmg|releases/download/${TAG}/${DMG_FILE}|g" \
+              native/packaging/homebrew/modeldive.rb > release-assets/modeldive.rb
+
+          sed -e "s|^PackageVersion: .*|PackageVersion: ${VERSION}|g" \
+              native/packaging/winget/Afify.ModelDive.yaml > release-assets/Afify.ModelDive.yaml
+
+          sed -e "s|^PackageVersion: .*|PackageVersion: ${VERSION}|g" \
+              -e "s|InstallerUrl: .*|InstallerUrl: https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/${TAG}/${MSI_FILE}|g" \
+              -e "s|REPLACE_WITH_WINDOWS_MSI_SHA256|${WINDOWS_SHA256_UPPER}|g" \
+              native/packaging/winget/Afify.ModelDive.installer.yaml > release-assets/Afify.ModelDive.installer.yaml
+
+          sed -e "s|^PackageVersion: .*|PackageVersion: ${VERSION}|g" \
+              -e "s|ReleaseNotesUrl: .*|ReleaseNotesUrl: https://github.com/AbdullahAfifyKhalil/ModelDive/releases/tag/${TAG}|g" \
+              native/packaging/winget/Afify.ModelDive.locale.en-US.yaml > release-assets/Afify.ModelDive.locale.en-US.yaml
+      - name: Compose release notes
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cat > release-notes.md <<'EOF'
+          ## Ready-to-Run Downloads
+
+          Zero-dependency native desktop installers — **no Python, no Rust, and no internet connection required** once downloaded. On first launch, ModelDive plays its animated intro and automatically opens the interactive 8-chapter **App Tour** so you can explore right away.
+
+          | Platform | Download | How to Install & Open |
+          | :--- | :--- | :--- |
+          | **macOS** *(Apple Silicon & Intel)* | `ModelDive-*-macos-universal.dmg` | Open the `.dmg`, drag **ModelDive.app** into **Applications**, and launch. *(First open on unsigned builds: run `xattr -dr com.apple.quarantine /Applications/ModelDive.app` or **Right-Click → Open**.)* |
+          | **Windows** *(64-bit Installer)* | `ModelDive-*-windows-x64.msi` | Double-click to install with Start Menu shortcut and model file associations. *(If SmartScreen prompts, click **More info → Run anyway**.)* |
+          | **Windows** *(Portable)* | `ModelDive-*-windows-x64.zip` | Extract anywhere and double-click `modeldive.exe`. |
+          | **Linux** *(Universal Portable)* | `ModelDive-*-x86_64.AppImage` | `chmod +x ModelDive-*.AppImage && ./ModelDive-*.AppImage` |
+          | **Linux** *(Debian / Ubuntu)* | `modeldive_*_amd64.deb` | `sudo apt install ./modeldive_*_amd64.deb` |
+          | **Linux** *(CLI / Standalone)* | `ModelDive-*-linux-x86_64.tar.gz` | Extract and run `./modeldive`. |
+
+          Verify downloads anytime with `sha256sum -c SHA256SUMS.txt`. Package manager manifests (`modeldive.rb` for Homebrew Cask and `Afify.ModelDive*.yaml` for Winget) are attached with pre-stamped version and SHA-256 digests.
+
+          ---
+          EOF
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" dist/* release-assets/* --clobber
+            gh release edit "${TAG}" --title "ModelDive ${TAG}" --notes-file release-notes.md
+          else
+            gh release create "${TAG}" dist/* release-assets/* \
+              --title "ModelDive ${TAG}" \
+              --notes-file release-notes.md \
+              --generate-notes
+          fi

@@ -1,0 +1,146 @@
+{
+ "cases": [
+  {
+   "name": "wide",
+   "prompt": "caption en",
+   "ids": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    2,
+    306,
+    320,
+    284,
+    203
+   ],
+   "pixels_shape": [
+    1,
+    3,
+    16,
+    16
+   ],
+   "greedy": [
+    0,
+    237,
+    15,
+    18,
+    89,
+    90,
+    79,
+    58
+   ],
+   "answer": "\ufffd+.uvkV",
+   "images": [
+    "wide.ppm"
+   ],
+   "question": "caption en",
+   "logit_rows": [
+    0,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "features_rows": 16,
+   "features_kept": 16,
+   "vocab": 330,
+   "pixels_count": 768
+  },
+  {
+   "name": "two",
+   "prompt": "answer en what is this",
+   "ids": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    2,
+    269,
+    318,
+    307,
+    284,
+    328,
+    282,
+    287,
+    203
+   ],
+   "pixels_shape": [
+    2,
+    3,
+    16,
+    16
+   ],
+   "greedy": [
+    179,
+    66,
+    327,
+    320,
+    320,
+    15,
+    18,
+    140
+   ],
+   "answer": "\ufffd^ bltiontion+.\ufffd",
+   "images": [
+    "small.ppm",
+    "tiny.ppm"
+   ],
+   "question": "answer en what is this",
+   "logit_rows": [
+    0,
+    16,
+    32,
+    37,
+    38,
+    39,
+    40
+   ],
+   "features_rows": 32,
+   "features_kept": 32,
+   "vocab": 330,
+   "pixels_count": 1536
+  }
+ ]
+}

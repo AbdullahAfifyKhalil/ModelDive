@@ -1,0 +1,65 @@
+{
+ "transformers_version": "5.19.0",
+ "architectures": [
+  "ChronosBoltModelForForecasting"
+ ],
+ "output_hidden_states": false,
+ "return_dict": true,
+ "dtype": null,
+ "chunk_size_feed_forward": 0,
+ "is_encoder_decoder": true,
+ "id2label": {
+  "0": "LABEL_0",
+  "1": "LABEL_1"
+ },
+ "label2id": {
+  "LABEL_0": 0,
+  "LABEL_1": 1
+ },
+ "problem_type": null,
+ "vocab_size": 2,
+ "d_model": 16,
+ "d_kv": 8,
+ "d_ff": 32,
+ "num_layers": 2,
+ "num_decoder_layers": 2,
+ "num_heads": 2,
+ "relative_attention_num_buckets": 8,
+ "relative_attention_max_distance": 16,
+ "dropout_rate": 0.0,
+ "layer_norm_epsilon": 1e-06,
+ "initializer_factor": 1.0,
+ "feed_forward_proj": "relu",
+ "use_cache": true,
+ "pad_token_id": 0,
+ "eos_token_id": 1,
+ "classifier_dropout": 0.0,
+ "is_decoder": false,
+ "dense_act_fn": "relu",
+ "is_gated_act": false,
+ "scale_decoder_outputs": true,
+ "tie_word_embeddings": true,
+ "_name_or_path": "",
+ "decoder_start_token_id": 0,
+ "model_type": "t5",
+ "output_attentions": false,
+ "reg_token_id": 1,
+ "chronos_config": {
+  "context_length": 24,
+  "input_patch_size": 4,
+  "input_patch_stride": 4,
+  "prediction_length": 6,
+  "quantiles": [
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9
+  ],
+  "use_reg_token": true
+ }
+}

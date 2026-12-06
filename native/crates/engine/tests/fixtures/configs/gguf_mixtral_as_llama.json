@@ -1,0 +1,7 @@
+{
+ "expect": "moe-lm",
+ "gguf": {
+  "general.architecture": "llama",
+  "llama.expert_count": 8
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "expect": "gnn",
+ "config": {
+  "architectures": [
+   "GraphormerForGraphClassification"
+  ],
+  "model_type": "graphormer"
+ }
+}

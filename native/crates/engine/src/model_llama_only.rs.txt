@@ -1,0 +1,406 @@
+//! A transformer language model, run step by step with everything inside it in view.
+
+use modeldive_core::{bail, Error, Json, Result, Source};
+
+use crate::config::{Activation, Config, Family, RopeScaling};
+use crate::linear::{vector, Linear};
+
+pub struct Layer {
+    pub q: Linear,
+    pub k: Linear,
+    pub v: Linear,
+    pub o: Linear,
+    pub gate: Linear,
+    pub up: Linear,
+    pub down: Linear,
+    pub input_norm: Vec<f32>,
+    pub post_attention_norm: Vec<f32>,
+    /// Gemma 2 and 3 normalise around the feed-forward block as well.
+    pub pre_ff_norm: Option<Vec<f32>>,
+    pub post_ff_norm: Option<Vec<f32>>,
+    pub q_norm: Option<Vec<f32>>,
+    pub k_norm: Option<Vec<f32>>,
+}
+
+pub struct Model {
+    pub config: Config,
+    pub embed: Linear,
+    pub layers: Vec<Layer>,
+    pub norm: Vec<f32>,
+    /// `None` when the output layer is the embedding table.
+    pub head: Option<Linear>,
+    /// Inverse frequencies for rotary positions: global layers, and local (sliding) layers.
+    inv_freq: Vec<f64>,
+    inv_freq_local: Vec<f64>,
+    pub bytes: usize,
+}
+
+/// What to change while the model runs.
+#[derive(Debug, Clone, Default)]
+pub struct Controls {
+    /// (layer, head) pairs whose attention output is removed.
+    pub silenced_heads: Vec<(usize, usize)>,
+    pub silenced_attention: Vec<usize>,
+    pub silenced_feed_forward: Vec<usize>,
+    /// Added to the residual stream after this layer, at every position.
+    pub steer: Option<(usize, Vec<f32>)>,
+}
+
+impl Controls {
+    pub fn active(&self) -> bool {
+        !self.silenced_heads.is_empty() || !self.silenced_attention.is_empty() || !self.silenced_feed_forward.is_empty() || self.steer.is_some()
+    }
+}
+
+/// What to record while the model runs.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Record {
+    pub states: bool,
+    pub attention: bool,
+}
+
+/// What was recorded during one forward pass over `tokens` new tokens.
+#[derive(Debug, Default)]
+pub struct Trace {
+    /// Every token's vector before the first layer and after each layer: (layers + 1) × tokens × hidden.
+    pub states: Vec<Vec<f32>>,
+    /// Per layer, per head, every new token's attention over all positions so far:
+    /// heads × tokens × positions.
+    pub attention: Vec<Vec<f32>>,
+    pub positions: usize,
+}
+
+/// The keys and values of everything read so far, per layer.
+#[derive(Default, Clone)]
+pub struct Cache {
+    pub keys: Vec<Vec<f32>>,
+    pub values: Vec<Vec<f32>>,
+    pub len: usize,
+}
+
+fn rms_norm(x: &mut [f32], weight: &[f32], eps: f32, gemma: bool) {
+    let n = weight.len();
+    for row in x.chunks_mut(n) {
+        let mean = row.iter().map(|v| v * v).sum::<f32>() / n as f32;
+        let scale = 1.0 / (mean + eps).sqrt();
+        for (v, w) in row.iter_mut().zip(weight) {
+            *v = *v * scale * if gemma { 1.0 + w } else { *w };
+        }
+    }
+}
+
+fn activate(x: f32, kind: Activation) -> f32 {
+    match kind {
+        Activation::Silu => x / (1.0 + (-x).exp()),
+        Activation::GeluTanh => 0.5 * x * (1.0 + (0.797_884_6 * (x + 0.044_715 * x * x * x)).tanh()),
+        Activation::Gelu => 0.5 * x * (1.0 + erf(x / std::f32::consts::SQRT_2)),
+    }
+}
+
+fn erf(x: f32) -> f32 {
+    // Abramowitz and Stegun 7.1.26, accurate to about 1e-7.
+    let t = 1.0 / (1.0 + 0.327_591_1 * x.abs());
+    let y = 1.0 - (((((1.061_405_4 * t - 1.453_152_1) * t) + 1.421_413_7) * t - 0.284_496_74) * t + 0.254_829_6) * t * (-x * x).exp();
+    y.copysign(x)
+}
+
+fn inverse_frequencies(dim: usize, theta: f64, scaling: &RopeScaling) -> Vec<f64> {
+    let mut inv: Vec<f64> = (0..dim / 2).map(|i| 1.0 / theta.powf(2.0 * i as f64 / dim as f64)).collect();
+    match *scaling {
+        RopeScaling::None => {}
+        RopeScaling::Linear(factor) => inv.iter_mut().for_each(|f| *f /= factor),
+        RopeScaling::Llama3 { factor, low, high, original } => {
+            let (low_wavelen, high_wavelen) = (original / low, original / high);
+            for f in inv.iter_mut() {
+                let wavelen = 2.0 * std::f64::consts::PI / *f;
+                if wavelen > low_wavelen {
+                    *f /= factor;
+                } else if wavelen >= high_wavelen {
+                    let smooth = (original / wavelen - low) / (high - low);
+                    *f = (1.0 - smooth) * *f / factor + smooth * *f;
+                }
+            }
+        }
+    }
+    inv
+}
+
+/// Rotate pairs (i, i + d/2) of every head by its position's angle.
+fn rope(x: &mut [f32], heads: usize, head_dim: usize, position: usize, inv_freq: &[f64]) {
+    let half = head_dim / 2;
+    for h in 0..heads {
+        let v = &mut x[h * head_dim..(h + 1) * head_dim];
+        for i in 0..half {
+            let angle = position as f64 * inv_freq[i];
+            let (sin, cos) = (angle.sin() as f32, angle.cos() as f32);
+            let (a, b) = (v[i], v[i + half]);
+            v[i] = a * cos - b * sin;
+            v[i + half] = b * cos + a * sin;
+        }
+    }
+}
+
+fn softmax(x: &mut [f32]) {
+    let max = x.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    let mut sum = 0.0;
+    for v in x.iter_mut() {
+        *v = (*v - max).exp();
+        sum += *v;
+    }
+    for v in x.iter_mut() {
+        *v /= sum;
+    }
+}
+
+/// Where the language model's tensors start: "model.", "model.language_model.", ...
+fn prefix(source: &dyn Source) -> Result<String> {
+    for info in source.tensors() {
+        if let Some(p) = info.name.strip_suffix("embed_tokens.weight") {
+            return Ok(p.to_string());
+        }
+    }
+    bail!("No token embedding table (embed_tokens) was found, so this does not look like a language model the engine can run.")
+}
+
+impl Model {
+    pub fn load(source: &dyn Source, progress: &dyn Fn(f64, &str)) -> Result<Model> {
+        let config = Config::from_json(&source.config())?;
+        let p = prefix(source)?;
+        let gemma = config.family == Family::Gemma;
+        let has = |name: &str| source.info(name).is_ok();
+        let embed = Linear::load(source, &format!("{p}embed_tokens.weight"), None)?;
+        let mut bytes = embed.bytes();
+        let mut layers = Vec::with_capacity(config.layers);
+        for i in 0..config.layers {
+            progress(i as f64 / config.layers as f64, &format!("Reading layer {} of {}", i + 1, config.layers));
+            let a = format!("{p}layers.{i}.self_attn.");
+            let m = format!("{p}layers.{i}.mlp.");
+            let l = format!("{p}layers.{i}.");
+            let lin = |name: &str, bias: bool| Linear::load(source, name, bias.then(|| name.replace(".weight", ".bias")).as_deref());
+            let optional = |name: String| -> Result<Option<Vec<f32>>> { if has(&name) { vector(source, &name).map(Some) } else { Ok(None) } };
+            let layer = Layer {
+                q: lin(&format!("{a}q_proj.weight"), true)?,
+                k: lin(&format!("{a}k_proj.weight"), true)?,
+                v: lin(&format!("{a}v_proj.weight"), true)?,
+                o: lin(&format!("{a}o_proj.weight"), true)?,
+                gate: lin(&format!("{m}gate_proj.weight"), false)?,
+                up: lin(&format!("{m}up_proj.weight"), false)?,
+                down: lin(&format!("{m}down_proj.weight"), false)?,
+                input_norm: vector(source, &format!("{l}input_layernorm.weight"))?,
+                post_attention_norm: vector(source, &format!("{l}post_attention_layernorm.weight"))?,
+                pre_ff_norm: optional(format!("{l}pre_feedforward_layernorm.weight"))?,
+                post_ff_norm: optional(format!("{l}post_feedforward_layernorm.weight"))?,
+                q_norm: optional(format!("{a}q_norm.weight"))?,
+                k_norm: optional(format!("{a}k_norm.weight"))?,
+            };
+            bytes += [&layer.q, &layer.k, &layer.v, &layer.o, &layer.gate, &layer.up, &layer.down].iter().map(|l| l.bytes()).sum::<usize>();
+            layers.push(layer);
+        }
+        let norm = vector(source, &format!("{p}norm.weight"))?;
+        let prefixed = format!("{p}lm_head.weight");
+        let head_name = ["lm_head.weight", prefixed.as_str()].into_iter().find(|n| has(n));
+        let head = match head_name {
+            Some(name) if !config.tie_embeddings || !gemma => Some(Linear::load(source, name, None)?),
+            _ => None,
+        };
+        if let Some(h) = &head {
+            bytes += h.bytes();
+        }
+        let inv_freq = inverse_frequencies(config.head_dim, config.rope_theta, &config.rope_scaling);
+        let inv_freq_local = config.rope_local_theta.map_or_else(|| inv_freq.clone(), |t| inverse_frequencies(config.head_dim, t, &RopeScaling::None));
+        Ok(Model { config, embed, layers, norm, head, inv_freq, inv_freq_local, bytes })
+    }
+
+    pub fn new_cache(&self) -> Cache {
+        Cache { keys: vec![Vec::new(); self.config.layers], values: vec![Vec::new(); self.config.layers], len: 0 }
+    }
+
+    /// Run `ids` (continuing from what `cache` holds) and return the logits of every new token.
+    pub fn forward(&self, ids: &[u32], cache: &mut Cache, controls: &Controls, record: Record, trace: &mut Trace) -> Result<Vec<f32>> {
+        let c = &self.config;
+        let gemma = c.family == Family::Gemma;
+        let (t, d) = (ids.len(), c.hidden);
+        let start = cache.len;
+        let mut h = vec![0f32; t * d];
+        for (i, &id) in ids.iter().enumerate() {
+            if id as usize >= self.embed.rows {
+                return Err(Error::new(format!("Token {id} is outside the embedding table")));
+            }
+            self.embed.row(id as usize, &mut h[i * d..(i + 1) * d]);
+        }
+        if gemma {
+            // Gemma scales the embedding by sqrt(hidden), rounded to the stored precision (bfloat16).
+            let scale = modeldive_core::dtype::bf16_to_f32(modeldive_core::dtype::f32_to_bf16((d as f32).sqrt()));
+            h.iter_mut().for_each(|v| *v *= scale);
+        }
+        if record.states {
+            trace.states.push(h.clone());
+        }
+        let (nh, nk, hd) = (c.heads, c.kv_heads, c.head_dim);
+        let group = nh / nk.max(1);
+        let scale = 1.0 / c.query_scale.sqrt();
+        for (li, layer) in self.layers.iter().enumerate() {
+            let mut x = h.clone();
+            rms_norm(&mut x, &layer.input_norm, c.eps, gemma);
+            let mut q = layer.q.forward(&x, t);
+            let mut k = layer.k.forward(&x, t);
+            let v = layer.v.forward(&x, t);
+            if let (Some(qn), Some(kn)) = (&layer.q_norm, &layer.k_norm) {
+                rms_norm(&mut q, qn, c.eps, gemma);
+                rms_norm(&mut k, kn, c.eps, gemma);
+            }
+            let window = c.window.get(li).copied().flatten();
+            let freqs = if window.is_some() { &self.inv_freq_local } else { &self.inv_freq };
+            for i in 0..t {
+                rope(&mut q[i * nh * hd..(i + 1) * nh * hd], nh, hd, start + i, freqs);
+                rope(&mut k[i * nk * hd..(i + 1) * nk * hd], nk, hd, start + i, freqs);
+            }
+            cache.keys[li].extend_from_slice(&k);
+            cache.values[li].extend_from_slice(&v);
+            let total = start + t;
+            let (keys, values) = (&cache.keys[li], &cache.values[li]);
+            let mut out = vec![0f32; t * nh * hd];
+            let mut probs_all = if record.attention { vec![0f32; nh * t * total] } else { Vec::new() };
+            let silenced_layer = controls.silenced_attention.contains(&li);
+            // Heads run in parallel.
+            let results: Vec<(usize, Vec<f32>, Vec<f32>)> = std::thread::scope(|s| {
+                let handles: Vec<_> = (0..nh)
+                    .map(|head| {
+                        let q = &q;
+                        s.spawn(move || {
+                            let kv = head / group;
+                            let mut head_out = vec![0f32; t * hd];
+                            let mut head_probs = vec![0f32; t * total];
+                            let mut scores = vec![0f32; total];
+                            for i in 0..t {
+                                let pos = start + i;
+                                let qv = &q[(i * nh + head) * hd..(i * nh + head + 1) * hd];
+                                let first = window.map_or(0, |w| (pos + 1).saturating_sub(w));
+                                for (j, s) in scores.iter_mut().enumerate().take(pos + 1) {
+                                    if j < first {
+                                        *s = f32::NEG_INFINITY;
+                                        continue;
+                                    }
+                                    let kvec = &keys[(j * nk + kv) * hd..(j * nk + kv + 1) * hd];
+                                    let mut dot: f32 = qv.iter().zip(kvec).map(|(a, b)| a * b).sum::<f32>() * scale;
+                                    if let Some(cap) = c.attn_softcap {
+                                        dot = (dot / cap).tanh() * cap;
+                                    }
+                                    *s = dot;
+                                }
+                                softmax(&mut scores[..=pos]);
+                                let o = &mut head_out[i * hd..(i + 1) * hd];
+                                for (j, &p) in scores.iter().enumerate().take(pos + 1) {
+                                    if p == 0.0 {
+                                        continue;
+                                    }
+                                    let vvec = &values[(j * nk + kv) * hd..(j * nk + kv + 1) * hd];
+                                    for (a, b) in o.iter_mut().zip(vvec) {
+                                        *a += p * b;
+                                    }
+                                }
+                                head_probs[i * total..i * total + pos + 1].copy_from_slice(&scores[..=pos]);
+                            }
+                            (head, head_out, head_probs)
+                        })
+                    })
+                    .collect();
+                handles.into_iter().map(|h| h.join().unwrap()).collect()
+            });
+            for (head, head_out, head_probs) in results {
+                let silenced = silenced_layer || controls.silenced_heads.contains(&(li, head));
+                if !silenced {
+                    for i in 0..t {
+                        out[(i * nh + head) * hd..(i * nh + head + 1) * hd].copy_from_slice(&head_out[i * hd..(i + 1) * hd]);
+                    }
+                }
+                if record.attention {
+                    probs_all[head * t * total..(head + 1) * t * total].copy_from_slice(&head_probs);
+                }
+            }
+            if record.attention {
+                trace.attention.push(probs_all);
+            }
+            let mut attn = layer.o.forward(&out, t);
+            // Gemma 2 and 3 normalise the attention output; Gemma 1 uses that norm before the feed-forward instead.
+            if gemma && layer.pre_ff_norm.is_some() {
+                rms_norm(&mut attn, &layer.post_attention_norm, c.eps, true);
+            }
+            for (a, b) in h.iter_mut().zip(&attn) {
+                *a += b;
+            }
+            if !controls.silenced_feed_forward.contains(&li) {
+                let mut x = h.clone();
+                let norm = if gemma { layer.pre_ff_norm.as_ref().unwrap_or(&layer.post_attention_norm) } else { &layer.post_attention_norm };
+                rms_norm(&mut x, norm, c.eps, gemma);
+                let gate = layer.gate.forward(&x, t);
+                let mut up = layer.up.forward(&x, t);
+                for (u, g) in up.iter_mut().zip(&gate) {
+                    *u *= activate(*g, c.activation);
+                }
+                let mut ff = layer.down.forward(&up, t);
+                if let Some(post) = &layer.post_ff_norm {
+                    rms_norm(&mut ff, post, c.eps, true);
+                }
+                for (a, b) in h.iter_mut().zip(&ff) {
+                    *a += b;
+                }
+            }
+            if let Some((at, direction)) = &controls.steer {
+                if *at == li {
+                    for row in h.chunks_mut(d) {
+                        for (a, b) in row.iter_mut().zip(direction) {
+                            *a += b;
+                        }
+                    }
+                }
+            }
+            if record.states {
+                trace.states.push(h.clone());
+            }
+        }
+        cache.len += t;
+        trace.positions = cache.len;
+        Ok(self.logits(&h, t))
+    }
+
+    /// The final norm and the output layer, for `tokens` vectors.
+    pub fn logits(&self, h: &[f32], tokens: usize) -> Vec<f32> {
+        let mut x = h.to_vec();
+        rms_norm(&mut x, &self.norm, self.config.eps, self.config.family == Family::Gemma);
+        self.unembed(&x, tokens)
+    }
+
+    /// The output layer alone, for vectors that are already normalised.
+    pub fn unembed(&self, x: &[f32], tokens: usize) -> Vec<f32> {
+        let mut logits = match &self.head {
+            Some(head) => head.forward(x, tokens),
+            None => self.embed.forward(x, tokens),
+        };
+        if let Some(cap) = self.config.final_softcap {
+            logits.iter_mut().for_each(|v| *v = (*v / cap).tanh() * cap);
+        }
+        logits
+    }
+
+    /// The final norm on its own, for reading intermediate layers through the output layer.
+    pub fn final_norm(&self, h: &[f32]) -> Vec<f32> {
+        let mut x = h.to_vec();
+        rms_norm(&mut x, &self.norm, self.config.eps, self.config.family == Family::Gemma);
+        x
+    }
+
+    pub fn describe(&self) -> Json {
+        let c = &self.config;
+        modeldive_core::obj! {
+            "model_type" => c.model_type.clone(), "layers" => c.layers, "hidden" => c.hidden, "heads" => c.heads,
+            "kv_heads" => c.kv_heads, "head_dim" => c.head_dim, "vocab" => c.vocab, "bytes_in_memory" => self.bytes,
+        }
+    }
+}
+
+pub fn softmax_vec(logits: &[f32]) -> Vec<f32> {
+    let mut p = logits.to_vec();
+    softmax(&mut p);
+    p
+}

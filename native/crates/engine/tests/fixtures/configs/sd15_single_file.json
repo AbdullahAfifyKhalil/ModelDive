@@ -1,0 +1,7 @@
+{
+ "expect": "sd1",
+ "tensors": [
+  "model.diffusion_model.input_blocks.0.0.weight",
+  "first_stage_model.decoder.conv_in.weight"
+ ]
+}

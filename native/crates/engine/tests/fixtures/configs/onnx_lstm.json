@@ -1,0 +1,13 @@
+{
+ "expect": "rnn",
+ "onnx_ops": [
+  [
+   "LSTM",
+   2
+  ],
+  [
+   "Gemm",
+   1
+  ]
+ ]
+}

@@ -1,0 +1,1 @@
+{"outputs": [[0.12070163418708105, 0.6818415757799434, 0.06720112002653542, 0.08349597735092358, 0.04675969265551646]], "library": "fixture (NumPy) + opencv 4.11.0 readNetFromDarknet on every layer before [yolo]", "model": "darknet_cls.cfg"}

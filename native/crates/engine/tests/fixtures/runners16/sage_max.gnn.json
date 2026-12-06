@@ -1,0 +1,1 @@
+{"layers": {"conv1": {"aggr": "max"}, "conv2": {"aggr": "sum"}}}

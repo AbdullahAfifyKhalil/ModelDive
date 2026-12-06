@@ -1,0 +1,51 @@
+<!-- WiX v4 recipe for an unsigned per-machine MSI. Built by build_zip.ps1 -Msi (not run here).
+     File associations register under OpenWithProgids so ModelDive offers itself in "Open with"
+     without hijacking default handlers for any extension. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="ModelDive" Manufacturer="Afify" Version="$(Version)" UpgradeCode="6f1c7d1e-5b52-4bd3-9b7a-2a0f6c3e9d41" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer ModelDive is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="AppIcon.exe" SourceFile="$(Stage)\ModelDive.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.exe" />
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="ModelDive">
+        <Component Id="MainExecutable" Guid="*">
+          <File Id="Exe" Source="$(Stage)\modeldive.exe" KeyPath="yes">
+            <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="ModelDive" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.exe" Advertise="yes" />
+          </File>
+        </Component>
+        <Component Id="AppIconFile" Guid="*">
+          <File Source="$(Stage)\ModelDive.ico" KeyPath="yes" />
+        </Component>
+        <Component Id="LicenseFile" Guid="*">
+          <File Source="$(Stage)\LICENSE.txt" KeyPath="yes" />
+        </Component>
+        <Component Id="FileAssociations" Guid="2c9a6f8e-4b3d-4c2a-9e1f-7b5d3a8c1e42">
+          <RegistryKey Root="HKLM" Key="Software\Classes\ModelDive.Model">
+            <RegistryValue Type="string" Value="Machine-learning model" KeyPath="yes" />
+            <RegistryKey Key="shell\open">
+              <RegistryValue Type="string" Value="Open with ModelDive" />
+              <RegistryKey Key="command">
+                <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]modeldive.exe&quot; &quot;%1&quot;" />
+              </RegistryKey>
+            </RegistryKey>
+          </RegistryKey>
+          <RegistryValue Root="HKLM" Key="Software\Classes\.safetensors\OpenWithProgids" Name="ModelDive.Model" Type="string" Value="" />
+          <RegistryValue Root="HKLM" Key="Software\Classes\.gguf\OpenWithProgids" Name="ModelDive.Model" Type="string" Value="" />
+          <RegistryValue Root="HKLM" Key="Software\Classes\.onnx\OpenWithProgids" Name="ModelDive.Model" Type="string" Value="" />
+          <RegistryValue Root="HKLM" Key="Software\Classes\.tflite\OpenWithProgids" Name="ModelDive.Model" Type="string" Value="" />
+          <RegistryValue Root="HKLM" Key="Software\Classes\.npz\OpenWithProgids" Name="ModelDive.Model" Type="string" Value="" />
+          <RegistryValue Root="HKLM" Key="Software\Classes\.mlmodel\OpenWithProgids" Name="ModelDive.Model" Type="string" Value="" />
+          <RegistryValue Root="HKLM" Key="Software\Classes\.modeldive\OpenWithProgids" Name="ModelDive.Model" Type="string" Value="" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Main">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="AppIconFile" />
+      <ComponentRef Id="LicenseFile" />
+      <ComponentRef Id="FileAssociations" />
+    </Feature>
+  </Package>
+</Wix>

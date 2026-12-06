@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ModelDive
+Comment=Look inside machine-learning models
+Exec=modeldive %f
+Icon=modeldive
+Terminal=false
+Categories=Development;Science;
+MimeType=application/x-safetensors;application/x-gguf;application/x-onnx;application/x-tflite;

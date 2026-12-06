@@ -1,0 +1,9 @@
+{
+ "expect": "time-series",
+ "config": {
+  "architectures": [
+   "PatchTSTForPrediction"
+  ],
+  "model_type": "patchtst"
+ }
+}

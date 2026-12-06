@@ -1,0 +1,13 @@
+{
+ "expect": "reranker",
+ "config": {
+  "architectures": [
+   "XLMRobertaForSequenceClassification"
+  ],
+  "model_type": "xlm-roberta"
+ },
+ "pipeline_tag": "text-ranking",
+ "tags": [
+  "reranker"
+ ]
+}

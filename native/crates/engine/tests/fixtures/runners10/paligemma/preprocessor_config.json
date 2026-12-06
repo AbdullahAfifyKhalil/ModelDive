@@ -1,0 +1,25 @@
+{
+ "image_processor_type": "SiglipImageProcessor",
+ "do_resize": true,
+ "size": {
+  "height": 16,
+  "width": 16
+ },
+ "resample": 3,
+ "do_rescale": true,
+ "rescale_factor": 0.00392156862745098,
+ "do_normalize": true,
+ "image_mean": [
+  0.5,
+  0.5,
+  0.5
+ ],
+ "image_std": [
+  0.5,
+  0.5,
+  0.5
+ ],
+ "do_convert_rgb": null,
+ "image_seq_length": 16,
+ "processor_class": "PaliGemmaProcessor"
+}

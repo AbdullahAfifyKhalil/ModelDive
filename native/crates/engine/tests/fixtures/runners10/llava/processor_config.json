@@ -1,0 +1,7 @@
+{
+ "patch_size": 4,
+ "vision_feature_select_strategy": "default",
+ "num_additional_image_tokens": 1,
+ "image_token": "<image>",
+ "processor_class": "LlavaProcessor"
+}

@@ -1,0 +1,9 @@
+{
+ "expect": "document",
+ "config": {
+  "architectures": [
+   "LayoutLMv3ForTokenClassification"
+  ],
+  "model_type": "layoutlmv3"
+ }
+}

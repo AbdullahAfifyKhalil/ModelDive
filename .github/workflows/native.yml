@@ -1,0 +1,104 @@
+# CI for the zero-dependency native Rust workspace in native/.
+name: native
+
+on:
+  push:
+    branches: [main]
+    paths: ["native/**", ".github/workflows/native.yml", "scripts/check_all.sh", "scripts/gen_readme_tables.py"]
+  pull_request:
+    paths: ["native/**", ".github/workflows/native.yml", "scripts/check_all.sh", "scripts/gen_readme_tables.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  MODELDIVE_SETTINGS_DIR: ${{ github.workspace }}/native/.work/ci-settings
+
+jobs:
+  readme-tables:
+    name: check README tables
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify native/README.md tables match code
+        run: python3 -I scripts/gen_readme_tables.py --check
+
+  build-test:
+    name: build + test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: native
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - name: Linux system libraries (X11, Wayland & headless test servers)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev weston xvfb
+      - uses: actions/cache@v4
+        with:
+          path: native/target
+          key: target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock') }}-
+      - name: Build (release, no warnings)
+        run: RUSTFLAGS="-D warnings" cargo build --release --workspace
+      - name: Tests
+        run: RUSTFLAGS="-D warnings" cargo test --release --workspace
+      - name: Clippy
+        run: cargo clippy --release --workspace --all-targets -- -D warnings
+      - name: Linux headless Wayland & X11 smoke test
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          chmod 0700 "$XDG_RUNTIME_DIR"
+          weston --backend=headless-backend.so --socket=wayland-ci --width=1280 --height=800 >/tmp/weston.log 2>&1 &
+          WESTON_PID=$!
+          trap 'kill "$WESTON_PID" 2>/dev/null || true; rm -rf "$XDG_RUNTIME_DIR"' EXIT
+          for _ in $(seq 1 50); do
+            [ -S "$XDG_RUNTIME_DIR/wayland-ci" ] && break
+            sleep 0.1
+          done
+          test -S "$XDG_RUNTIME_DIR/wayland-ci" || { cat /tmp/weston.log; exit 1; }
+          WL_OUT=$(env -u DISPLAY WAYLAND_DISPLAY=wayland-ci MODELDIVE_STARTUP_PROBE=3 MODELDIVE_STARTUP_PROBE_TIMEOUT=20 target/release/modeldive 2>&1)
+          echo "Wayland probe: $WL_OUT"
+          echo "$WL_OUT" | python3 -c 'import json, sys; lines = [l for l in sys.stdin if l.strip().startswith("{")]; assert lines, "missing Wayland JSON probe output"; d = json.loads(lines[-1]); assert d["frames"] == 3 and "first_frame_ms" in d, d'
+          X11_OUT=$(xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY MODELDIVE_STARTUP_PROBE=3 MODELDIVE_STARTUP_PROBE_TIMEOUT=20 target/release/modeldive 2>&1)
+          echo "X11 probe: $X11_OUT"
+          echo "$X11_OUT" | python3 -c 'import json, sys; lines = [l for l in sys.stdin if l.strip().startswith("{")]; assert lines, "missing X11 JSON probe output"; d = json.loads(lines[-1]); assert d["frames"] == 3 and "first_frame_ms" in d, d'
+      - name: Windows CLI & offscreen studio smoke test
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          VER=$(target/release/modeldive.exe --version)
+          echo "Windows version: $VER"
+          echo "$VER" | grep -q '^modeldive '
+          target/release/modeldive.exe capabilities --json >/dev/null
+          mkdir -p .work
+          target/release/modeldive.exe snapshot - welcome .work/ci-win-welcome.png 640x400
+          test -s .work/ci-win-welcome.png
+
+  cross-check:
+    name: cross-check from macOS
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: rustup target add x86_64-pc-windows-msvc x86_64-unknown-linux-gnu
+      - run: cargo check --release --workspace --target x86_64-pc-windows-msvc
+      - run: cargo check --release --workspace --target x86_64-unknown-linux-gnu

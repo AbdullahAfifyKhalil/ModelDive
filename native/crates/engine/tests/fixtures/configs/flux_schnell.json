@@ -1,0 +1,8 @@
+{
+ "expect": "flux",
+ "model_index": {
+  "_class_name": "FluxPipeline"
+ },
+ "library": "diffusers",
+ "pipeline_tag": "text-to-image"
+}

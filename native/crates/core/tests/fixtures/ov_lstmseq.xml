@@ -1,0 +1,160 @@
+<?xml version="1.0"?>
+<net name="lstmseq" version="11">
+	<layers>
+		<layer id="0" name="x" type="Parameter" version="opset1">
+			<data shape="1,4,3" element_type="f32" />
+			<output>
+				<port id="0" precision="FP32" names="x">
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>3</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="1" name="Constant_34251" type="Const" version="opset1">
+			<data element_type="f32" shape="1, 1, 5" offset="0" size="20" />
+			<output>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>5</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="2" name="Constant_34253" type="Const" version="opset1">
+			<data element_type="f32" shape="1, 1, 5" offset="0" size="20" />
+			<output>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>5</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="3" name="Constant_34255" type="Const" version="opset1">
+			<data element_type="i32" shape="1" offset="20" size="4" />
+			<output>
+				<port id="0" precision="I32">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="4" name="Constant_34257" type="Const" version="opset1">
+			<data element_type="f32" shape="1, 20, 3" offset="24" size="240" />
+			<output>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>20</dim>
+					<dim>3</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="5" name="Constant_34259" type="Const" version="opset1">
+			<data element_type="f32" shape="1, 20, 5" offset="264" size="400" />
+			<output>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>20</dim>
+					<dim>5</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="6" name="Constant_34261" type="Const" version="opset1">
+			<data element_type="f32" shape="1, 20" offset="664" size="80" />
+			<output>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>20</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="7" name="LSTMSequence_34262" type="LSTMSequence" version="opset5">
+			<data direction="forward" hidden_size="5" activations="sigmoid, tanh, tanh" activations_alpha="" activations_beta="" clip="0" />
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>3</dim>
+				</port>
+				<port id="1" precision="FP32">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>5</dim>
+				</port>
+				<port id="2" precision="FP32">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>5</dim>
+				</port>
+				<port id="3" precision="I32">
+					<dim>1</dim>
+				</port>
+				<port id="4" precision="FP32">
+					<dim>1</dim>
+					<dim>20</dim>
+					<dim>3</dim>
+				</port>
+				<port id="5" precision="FP32">
+					<dim>1</dim>
+					<dim>20</dim>
+					<dim>5</dim>
+				</port>
+				<port id="6" precision="FP32">
+					<dim>1</dim>
+					<dim>20</dim>
+				</port>
+			</input>
+			<output>
+				<port id="7" precision="FP32" names="Result_34263">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>5</dim>
+				</port>
+				<port id="8" precision="FP32" names="Result_34264">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>5</dim>
+				</port>
+				<port id="9" precision="FP32">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>5</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="8" name="Result_34263" type="Result" version="opset1" output_names="Result_34263">
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>5</dim>
+				</port>
+			</input>
+		</layer>
+		<layer id="9" name="Result_34264" type="Result" version="opset1" output_names="Result_34264">
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>5</dim>
+				</port>
+			</input>
+		</layer>
+	</layers>
+	<edges>
+		<edge from-layer="0" from-port="0" to-layer="7" to-port="0" />
+		<edge from-layer="1" from-port="0" to-layer="7" to-port="1" />
+		<edge from-layer="2" from-port="0" to-layer="7" to-port="2" />
+		<edge from-layer="3" from-port="0" to-layer="7" to-port="3" />
+		<edge from-layer="4" from-port="0" to-layer="7" to-port="4" />
+		<edge from-layer="5" from-port="0" to-layer="7" to-port="5" />
+		<edge from-layer="6" from-port="0" to-layer="7" to-port="6" />
+		<edge from-layer="7" from-port="7" to-layer="8" to-port="0" />
+		<edge from-layer="7" from-port="8" to-layer="9" to-port="0" />
+	</edges>
+	<rt_info>
+		<info name="OpenVINO Runtime" value="2026.4.1-22982-e213a147257-releases/2026/4" />
+	</rt_info>
+</net>

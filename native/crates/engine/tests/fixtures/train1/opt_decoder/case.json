@@ -1,0 +1,17 @@
+{
+ "kind": "train",
+ "task": "language",
+ "recipe": {
+  "optimizer": "adamw",
+  "lr": 0.01,
+  "weight_decay": 0.01,
+  "batch": 4,
+  "accumulation": 1,
+  "epochs": 2,
+  "seed": 3,
+  "schedule": "cosine",
+  "warmup": 1,
+  "clip": 1.0
+ },
+ "seq": 6
+}

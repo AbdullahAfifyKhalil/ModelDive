@@ -1,0 +1,9 @@
+{
+ "expect": "asr",
+ "config": {
+  "architectures": [
+   "Wav2Vec2ForCTC"
+  ],
+  "model_type": "wav2vec2"
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "expect": "sdxl",
+ "model_index": {
+  "_class_name": "StableDiffusionXLPipeline"
+ },
+ "library": "diffusers",
+ "pipeline_tag": "text-to-image"
+}

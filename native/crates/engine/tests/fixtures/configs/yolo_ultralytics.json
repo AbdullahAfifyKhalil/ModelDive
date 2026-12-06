@@ -1,0 +1,7 @@
+{
+ "expect": "detection",
+ "library": "ultralytics",
+ "files": [
+  "yolov8n.pt"
+ ]
+}

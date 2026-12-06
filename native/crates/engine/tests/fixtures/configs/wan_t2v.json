@@ -1,0 +1,8 @@
+{
+ "expect": "video-diffusion",
+ "model_index": {
+  "_class_name": "WanPipeline"
+ },
+ "library": "diffusers",
+ "pipeline_tag": "text-to-video"
+}

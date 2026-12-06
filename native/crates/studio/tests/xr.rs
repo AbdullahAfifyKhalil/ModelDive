@@ -229,10 +229,24 @@ fn headset_sync_both_ways() {
     }
 
     // Headset → app: a selection goes through the catalog to the Workspace, and comes back.
+    // The hub broadcast (`state`) and the RPC `result` can arrive in either order.
     c.send(obj! { "t" => "select", "id" => "s1", "layer" => 0, "head" => 1 });
-    let r = c.wait("result", 20, |m| m.get("id").and_then(Json::as_str) == Some("s1"));
-    assert_eq!(r.get("ok").and_then(Json::as_bool), Some(true), "{}", r.to_compact());
-    c.wait("state", 10, |m| m.at(&["state", "layer"]).and_then(Json::as_i64) == Some(0) && m.at(&["state", "head"]).and_then(Json::as_i64) == Some(1));
+    let end = Instant::now() + Duration::from_secs(20);
+    let (mut got_result, mut got_state) = (false, false);
+    while !(got_result && got_state) {
+        assert!(Instant::now() < end, "no result/state after select (result {got_result}, state {got_state})");
+        let m = c.next().expect("message");
+        match kind(&m) {
+            "result" if m.get("id").and_then(Json::as_str) == Some("s1") => {
+                assert_eq!(m.get("ok").and_then(Json::as_bool), Some(true), "{}", m.to_compact());
+                got_result = true;
+            }
+            "state" if m.at(&["state", "layer"]).and_then(Json::as_i64) == Some(0) && m.at(&["state", "head"]).and_then(Json::as_i64) == Some(1) => {
+                got_state = true;
+            }
+            _ => {}
+        }
+    }
     let ws_now = call(&h.handle, "workspace.get", Json::object());
     assert_eq!(ws_now.get("layer").and_then(Json::as_i64), Some(0), "{}", ws_now.to_compact());
     assert_eq!(ws_now.get("head").and_then(Json::as_i64), Some(1));
@@ -711,7 +725,10 @@ fn headset_sync_both_ways() {
         std::thread::sleep(Duration::from_millis(200));
     }
     // The same prompt for both (comparison); both run at the same moment.
-    call(&h.handle, "view.models.run", obj! { "prompt" => "The capital of France is", "max_tokens" => 40, "temperature" => 0.0 });
+    // When both sessions use tiny_lm (~25k+ tok/s), generate enough tokens (within the 2048
+    // action cap) so both threads reliably overlap in time even under CI scheduler jitter.
+    let cmp_tokens = if big == tiny { 2048 } else { 40 };
+    call(&h.handle, "view.models.run", obj! { "prompt" => "The capital of France is", "max_tokens" => cmp_tokens, "temperature" => 0.0 });
     // The tiny one writes far more tokens in the same time, so its run overlaps the big one's.
     if big != tiny {
         let ids: Vec<i64> = status(&h.handle).iter().filter_map(|m| m.get("id").and_then(Json::as_i64)).collect();
@@ -751,14 +768,25 @@ fn headset_sync_both_ways() {
     scene_until(&mut cm, &mut scene, &mut state, 60, "two live model towers", |s, st| s.nodes.iter().filter(|n| n.id.starts_with('S') && n.id.ends_with(".P") && n.info.contains("tok/s")).count() == 2 && st.get("models").and_then(Json::as_array).is_some_and(|a| a.len() == 2));
     let ids: Vec<i64> = state.get("models").and_then(Json::as_array).unwrap().iter().filter_map(|m| m.get("id").and_then(Json::as_i64)).collect();
     // From the headset: run the big one again, pause it, check, resume; unload the tiny one.
-    let run_tokens = if big == tiny { 4000 } else { 200 };
-    cm.send(obj! { "t" => "call", "id" => "mr", "name" => "view.models.run", "args" => obj! { "id" => ids[0], "prompt" => "Once upon a time", "max_tokens" => run_tokens } });
-    let r = cm.wait("result", 30, |m| m.get("id").and_then(Json::as_str) == Some("mr"));
-    assert_eq!(r.get("ok").and_then(Json::as_bool), Some(true), "{}", r.to_compact());
-    std::thread::sleep(Duration::from_millis(if big == tiny { 20 } else { 300 }));
-    cm.send(obj! { "t" => "call", "id" => "mp", "name" => "view.models.pause", "args" => obj! { "id" => ids[0], "on" => true } });
-    let r = cm.wait("result", 30, |m| m.get("id").and_then(Json::as_str) == Some("mp"));
-    assert_eq!(r.get("ok").and_then(Json::as_bool), Some(true), "{}", r.to_compact());
+    // `tiny_lm` can finish 2048 tokens in <50 ms on fast CPUs, so when `big == tiny` arm pause
+    // first so the worker deterministically pauses on token 1 (still testing headset pause/resume).
+    let run_tokens = if big == tiny { 2048 } else { 200 };
+    if big == tiny {
+        cm.send(obj! { "t" => "call", "id" => "mp", "name" => "view.models.pause", "args" => obj! { "id" => ids[0], "on" => true } });
+        let r = cm.wait("result", 30, |m| m.get("id").and_then(Json::as_str) == Some("mp"));
+        assert_eq!(r.get("ok").and_then(Json::as_bool), Some(true), "{}", r.to_compact());
+        cm.send(obj! { "t" => "call", "id" => "mr", "name" => "view.models.run", "args" => obj! { "id" => ids[0], "prompt" => "Once upon a time", "max_tokens" => run_tokens } });
+        let r = cm.wait("result", 30, |m| m.get("id").and_then(Json::as_str) == Some("mr"));
+        assert_eq!(r.get("ok").and_then(Json::as_bool), Some(true), "{}", r.to_compact());
+    } else {
+        cm.send(obj! { "t" => "call", "id" => "mr", "name" => "view.models.run", "args" => obj! { "id" => ids[0], "prompt" => "Once upon a time", "max_tokens" => run_tokens } });
+        let r = cm.wait("result", 30, |m| m.get("id").and_then(Json::as_str) == Some("mr"));
+        assert_eq!(r.get("ok").and_then(Json::as_bool), Some(true), "{}", r.to_compact());
+        std::thread::sleep(Duration::from_millis(300));
+        cm.send(obj! { "t" => "call", "id" => "mp", "name" => "view.models.pause", "args" => obj! { "id" => ids[0], "on" => true } });
+        let r = cm.wait("result", 30, |m| m.get("id").and_then(Json::as_str) == Some("mp"));
+        assert_eq!(r.get("ok").and_then(Json::as_bool), Some(true), "{}", r.to_compact());
+    }
     let end = Instant::now() + Duration::from_secs(30);
     while status(&h.handle).first().and_then(|m| m.get("status").and_then(Json::as_str).map(String::from)).as_deref() != Some("paused") {
         assert!(Instant::now() < end, "not paused: {}", Json::Array(status(&h.handle)).to_compact());

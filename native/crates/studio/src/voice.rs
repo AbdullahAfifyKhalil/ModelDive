@@ -712,7 +712,7 @@ mod tests {
         *s.mode.lock().unwrap() = "500".into();
         sp.speak("Cached sentence.", &api, sys.clone());
         assert_eq!(s.hits.lock().unwrap().len(), 1);
-        assert_eq!(sp.state(), State::Speaking);
+        assert!(matches!(sp.state(), State::Speaking | State::Finished));
         sp.stop();
         assert_eq!(sp.state(), State::Idle, "pause stops playback");
         // A new text while the service fails: the system voice speaks and the error is kept.

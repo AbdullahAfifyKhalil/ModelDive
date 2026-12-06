@@ -1,12 +1,16 @@
 //! Reading pictures as RGB values, and resizing them the way image processors do.
 //!
-//! On macOS any format ImageIO knows (JPEG, PNG, HEIC, TIFF, GIF, WebP...) is decoded through its
-//! C interface and drawn into an sRGB bitmap. Transparent pixels are laid over white, as
-//! transformers' image processors do. Binary PPM files (P6) are read by our own code everywhere.
+//! Binary PPM (P6) and 8-bit PNG files are decoded natively by our own zero-dependency code on
+//! every platform (macOS, Windows, and Linux). On macOS, additional formats ImageIO knows (JPEG,
+//! HEIC, TIFF, GIF, WebP, 16-bit/interlaced PNG...) are also decoded through ImageIO and drawn
+//! into an sRGB bitmap. Transparent pixels are laid over white, as transformers' image processors
+//! do.
 
 use std::path::Path;
 
 use modeldive_core::{bail, Error, Result};
+
+const PNG_SIG: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
 
 /// A picture: `width × height` pixels, row by row, three values (R, G, B) each, in 0..255.
 #[derive(Debug, Clone)]
@@ -24,14 +28,23 @@ pub fn load(path: &Path) -> Result<(usize, usize, Vec<f32>)> {
 
 /// Decode a picture file.
 pub fn open(path: &Path) -> Result<Image> {
-    let mut head = [0u8; 2];
-    {
+    let mut head = [0u8; 8];
+    let n = {
         use std::io::Read;
         let mut f = std::fs::File::open(path).map_err(|e| Error::new(format!("Could not open {}: {e}", path.display())))?;
-        let _ = f.read(&mut head);
-    }
-    if &head == b"P6" {
+        f.read(&mut head).unwrap_or(0)
+    };
+    if n >= 2 && &head[..2] == b"P6" {
         return read_ppm(&std::fs::read(path)?);
+    }
+    if n >= 8 && &head == PNG_SIG {
+        match read_png(&std::fs::read(path)?) {
+            Ok(img) => return Ok(img),
+            #[cfg(target_os = "macos")]
+            Err(_) => return mac::load(path),
+            #[cfg(not(target_os = "macos"))]
+            Err(e) => return Err(e),
+        }
     }
     #[cfg(target_os = "macos")]
     {
@@ -39,20 +52,154 @@ pub fn open(path: &Path) -> Result<Image> {
     }
     #[cfg(not(target_os = "macos"))]
     {
-        bail!("{} is not a PPM file; other picture formats are read through macOS", path.display())
+        bail!("{} is not a PNG or PPM file; other picture formats are read through macOS", path.display())
     }
 }
 
 /// A picture's alpha channel (255 = opaque), for masks drawn as transparency.
 pub fn alpha(path: &Path) -> Result<(usize, usize, Vec<u8>)> {
+    let mut head = [0u8; 8];
+    let n = {
+        use std::io::Read;
+        std::fs::File::open(path).ok().and_then(|mut f| f.read(&mut head).ok()).unwrap_or(0)
+    };
+    if n >= 8 && &head == PNG_SIG {
+        match read_png_rgba(&std::fs::read(path)?) {
+            Ok((w, h, rgba)) => return Ok((w, h, rgba.chunks_exact(4).map(|p| p[3]).collect())),
+            #[cfg(target_os = "macos")]
+            Err(_) => return mac::alpha(path),
+            #[cfg(not(target_os = "macos"))]
+            Err(e) => return Err(e),
+        }
+    }
     #[cfg(target_os = "macos")]
     {
         mac::alpha(path)
     }
     #[cfg(not(target_os = "macos"))]
     {
-        bail!("Reading the transparency of {} needs macOS", path.display())
+        bail!("Reading the transparency of {} requires a PNG file or macOS", path.display())
     }
+}
+
+/// Decode an 8-bit non-interlaced PNG (grey, RGB, indexed palette, grey+alpha, or RGBA) into
+/// straight RGBA bytes (`4 * width * height`).
+pub fn read_png_rgba(bytes: &[u8]) -> Result<(usize, usize, Vec<u8>)> {
+    if bytes.len() < 8 || &bytes[..8] != PNG_SIG {
+        bail!("Not a PNG file");
+    }
+    let (mut w, mut h, mut depth, mut kind, mut interlace) = (0usize, 0usize, 0u8, 0u8, 0u8);
+    let mut plte: Vec<u8> = Vec::new();
+    let mut trns: Vec<u8> = Vec::new();
+    let mut z: Vec<u8> = Vec::new();
+    let mut at: usize = 8;
+    while at.checked_add(8).is_some_and(|e| e <= bytes.len()) {
+        let len = u32::from_be_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]) as usize;
+        let name = &bytes[at + 4..at + 8];
+        let body_start = at + 8;
+        let Some(body_end) = body_start.checked_add(len) else { bail!("Truncated PNG chunk") };
+        let Some(body) = bytes.get(body_start..body_end) else { bail!("Truncated PNG chunk") };
+        match name {
+            b"IHDR" if body.len() >= 13 => {
+                w = u32::from_be_bytes([body[0], body[1], body[2], body[3]]) as usize;
+                h = u32::from_be_bytes([body[4], body[5], body[6], body[7]]) as usize;
+                depth = body[8];
+                kind = body[9];
+                interlace = body[12];
+            }
+            b"PLTE" => plte.extend_from_slice(body),
+            b"tRNS" => trns.extend_from_slice(body),
+            b"IDAT" => z.extend_from_slice(body),
+            b"IEND" => break,
+            _ => {}
+        }
+        let Some(next) = body_end.checked_add(4) else { bail!("Truncated PNG chunk") };
+        at = next;
+    }
+    if w == 0 || h == 0 || w > 16384 || h > 16384 {
+        bail!("Unsupported PNG dimensions {w}×{h}");
+    }
+    if depth != 8 || interlace != 0 {
+        bail!("Only 8-bit non-interlaced PNG files are supported natively");
+    }
+    let channels = match kind {
+        0 | 3 => 1,
+        2 => 3,
+        4 => 2,
+        6 => 4,
+        _ => bail!("Unsupported PNG colour type {kind}"),
+    };
+    let Some(stride) = w.checked_mul(channels) else { bail!("PNG dimensions overflow") };
+    let Some(expected) = stride.checked_add(1).and_then(|s| s.checked_mul(h)) else { bail!("PNG dimensions overflow") };
+    if z.len() < 2 {
+        bail!("Missing PNG image data");
+    }
+    let (cmf, flg) = (z[0], z[1]);
+    if (cmf & 0x0F) != 8 || !(((cmf as u16) << 8) | flg as u16).is_multiple_of(31) || (flg & 0x20) != 0 {
+        bail!("Invalid PNG zlib header");
+    }
+    let raw = modeldive_core::readers::inflate::inflate_max(&z[2..], expected, expected)?;
+    if raw.len() < expected {
+        bail!("Incomplete PNG image data");
+    }
+    let mut rows = vec![0u8; stride * h];
+    for y in 0..h {
+        let filter = raw[y * (stride + 1)];
+        let src = &raw[y * (stride + 1) + 1..(y + 1) * (stride + 1)];
+        for x in 0..stride {
+            let a = if x >= channels { rows[y * stride + x - channels] } else { 0 };
+            let b = if y > 0 { rows[(y - 1) * stride + x] } else { 0 };
+            let c = if y > 0 && x >= channels { rows[(y - 1) * stride + x - channels] } else { 0 };
+            let pred = match filter {
+                0 => 0,
+                1 => a,
+                2 => b,
+                3 => ((a as u16 + b as u16) / 2) as u8,
+                4 => {
+                    let p = a as i16 + b as i16 - c as i16;
+                    let (pa, pb, pc) = ((p - a as i16).abs(), (p - b as i16).abs(), (p - c as i16).abs());
+                    if pa <= pb && pa <= pc { a } else if pb <= pc { b } else { c }
+                }
+                _ => bail!("Unknown PNG scanline filter {filter}"),
+            };
+            rows[y * stride + x] = src[x].wrapping_add(pred);
+        }
+    }
+    let mut rgba = Vec::with_capacity(w * h * 4);
+    for p in rows.chunks_exact(channels) {
+        let px = match kind {
+            0 => [p[0], p[0], p[0], 255],
+            2 => [p[0], p[1], p[2], 255],
+            3 => {
+                let i = p[0] as usize;
+                let base = i * 3;
+                if base + 2 >= plte.len() {
+                    bail!("PNG palette index {i} out of bounds");
+                }
+                [plte[base], plte[base + 1], plte[base + 2], trns.get(i).copied().unwrap_or(255)]
+            }
+            4 => [p[0], p[0], p[0], p[1]],
+            _ => [p[0], p[1], p[2], p[3]],
+        };
+        rgba.extend_from_slice(&px);
+    }
+    Ok((w, h, rgba))
+}
+
+/// Decode an 8-bit PNG into an RGB `Image`, compositing transparent pixels over white.
+pub fn read_png(bytes: &[u8]) -> Result<Image> {
+    let (width, height, rgba) = read_png_rgba(bytes)?;
+    let mut rgb = Vec::with_capacity(width * height * 3);
+    for p in rgba.chunks_exact(4) {
+        if p[3] == 255 {
+            rgb.extend_from_slice(&[p[0] as f32, p[1] as f32, p[2] as f32]);
+        } else {
+            let a = p[3] as f32 / 255.0;
+            let inv = 255.0 * (1.0 - a);
+            rgb.extend_from_slice(&[p[0] as f32 * a + inv, p[1] as f32 * a + inv, p[2] as f32 * a + inv]);
+        }
+    }
+    Ok(Image { width, height, rgb })
 }
 
 /// A binary PPM (P6) picture with 8-bit values.
@@ -428,5 +575,63 @@ mod mac {
             CFRelease(image);
             Ok((width, height, pixels))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn make_png(w: u32, h: u32, kind: u8, rows: &[u8]) -> Vec<u8> {
+        fn crc32(data: &[u8]) -> u32 {
+            let mut c = !0u32;
+            for &b in data {
+                c ^= b as u32;
+                for _ in 0..8 {
+                    c = if c & 1 != 0 { (c >> 1) ^ 0xEDB8_8320 } else { c >> 1 };
+                }
+            }
+            !c
+        }
+        fn chunk(out: &mut Vec<u8>, tag: &[u8; 4], body: &[u8]) {
+            out.extend_from_slice(&(body.len() as u32).to_be_bytes());
+            let s = out.len();
+            out.extend_from_slice(tag);
+            out.extend_from_slice(body);
+            out.extend_from_slice(&crc32(&out[s..]).to_be_bytes());
+        }
+        let mut z = vec![0x78, 0x01, 0x01];
+        let len = rows.len() as u16;
+        z.extend_from_slice(&len.to_le_bytes());
+        z.extend_from_slice(&(!len).to_le_bytes());
+        z.extend_from_slice(rows);
+        let (mut a, mut b) = (1u32, 0u32);
+        for &x in rows {
+            a = (a + x as u32) % 65521;
+            b = (b + a) % 65521;
+        }
+        z.extend_from_slice(&((b << 16) | a).to_be_bytes());
+        let mut out = PNG_SIG.to_vec();
+        let mut ihdr = Vec::new();
+        ihdr.extend_from_slice(&w.to_be_bytes());
+        ihdr.extend_from_slice(&h.to_be_bytes());
+        ihdr.extend_from_slice(&[8, kind, 0, 0, 0]);
+        chunk(&mut out, b"IHDR", &ihdr);
+        chunk(&mut out, b"IDAT", &z);
+        chunk(&mut out, b"IEND", &[]);
+        out
+    }
+
+    #[test]
+    fn native_png_decoder_handles_rgba_and_alpha() {
+        // 2x1 RGBA PNG: pixel 0 = opaque red, pixel 1 = transparent black (composites to white).
+        let png = make_png(2, 1, 6, &[0, 220, 40, 30, 255, 0, 0, 0, 0]);
+        let (w, h, rgba) = read_png_rgba(&png).expect("read_png_rgba");
+        assert_eq!((w, h), (2, 1));
+        assert_eq!(&rgba, &[220, 40, 30, 255, 0, 0, 0, 0]);
+        let img = read_png(&png).expect("read_png");
+        assert_eq!((img.width, img.height), (2, 1));
+        assert_eq!(img.rgb, vec![220.0, 40.0, 30.0, 255.0, 255.0, 255.0]);
+        assert!(read_png(b"not a png").is_err());
     }
 }

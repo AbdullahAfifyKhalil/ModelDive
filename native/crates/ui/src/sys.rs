@@ -144,12 +144,62 @@ fn linux_page_size() -> u64 {
     if n > 0 { n as u64 } else { 4096 }
 }
 
-/// Show a file in Finder (or open a folder or link) with the system.
-pub fn reveal(path: &str) {
-    let target = if path.starts_with('-') && !path.contains("://") {
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum RevealTarget {
+    Url(String),
+    Local(String),
+}
+
+/// Validate and normalize a target passed to `reveal()`.
+/// Allows only `http://`/`https://` URLs or non-UNC local filesystem paths without control chars.
+fn validate_reveal_target(path: &str) -> Option<RevealTarget> {
+    if path.is_empty() || path.bytes().any(|b| b < 0x20 || b == 0x7f) {
+        return None;
+    }
+    let lower = path.to_ascii_lowercase();
+    if lower.starts_with("http://") || lower.starts_with("https://") {
+        // Reject whitespace or quotes inside URLs passed to system launchers.
+        if path.bytes().any(|b| b.is_ascii_whitespace() || b == b'"' || b == b'\'') {
+            return None;
+        }
+        return Some(RevealTarget::Url(path.to_string()));
+    }
+    // Reject all other URI schemes (file://, smb://, javascript:, ms-msdt:, etc.).
+    if path.contains("://") {
+        return None;
+    }
+    // Reject scheme:foo (colon before first path separator), except Windows drive letters like C:\ or C:/.
+    let first_sep = path.find(['/', '\\']).unwrap_or(path.len());
+    if let Some(colon) = path[..first_sep].find(':') {
+        let bytes = path.as_bytes();
+        let is_win_drive = colon == 1
+            && bytes[0].is_ascii_alphabetic()
+            && (bytes.len() == 2 || matches!(bytes[2], b'\\' | b'/'));
+        if !is_win_drive {
+            return None;
+        }
+    }
+    // Reject UNC and network share paths (`\\server\share`, `//server/share`, `\\?\UNC\...`).
+    if path.starts_with("\\\\") || path.starts_with("//") {
+        return None;
+    }
+    // Reject embedded double quotes (illegal on Windows and dangerous in explorer /select,).
+    #[cfg(target_os = "windows")]
+    if path.contains('"') {
+        return None;
+    }
+    let normalized = if path.starts_with('-') {
         format!("./{path}")
     } else {
         path.to_string()
+    };
+    Some(RevealTarget::Local(normalized))
+}
+
+/// Show a file in Finder (or open a folder or link) with the system.
+pub fn reveal(path: &str) {
+    let Some(target) = validate_reveal_target(path) else {
+        return;
     };
     let spawn_reaped = |mut cmd: std::process::Command| {
         if let Ok(mut child) = cmd.spawn() {
@@ -161,34 +211,130 @@ pub fn reveal(path: &str) {
     #[cfg(target_os = "macos")]
     {
         let mut cmd = std::process::Command::new("/usr/bin/open");
-        if std::path::Path::new(&target).is_file() {
-            cmd.args(["-R", "--", &target]);
-        } else {
-            cmd.args(["--", &target]);
+        match target {
+            RevealTarget::Url(url) => {
+                cmd.args(["--", &url]);
+            }
+            RevealTarget::Local(p) => {
+                if std::path::Path::new(&p).is_file() {
+                    cmd.args(["-R", "--", &p]);
+                } else {
+                    cmd.args(["--", &p]);
+                }
+            }
         }
         spawn_reaped(cmd);
     }
     #[cfg(target_os = "linux")]
     {
-        let mut cmd = std::process::Command::new("xdg-open");
-        cmd.arg(&target);
-        spawn_reaped(cmd);
+        let _ = spawn_reaped;
+        let _ = std::thread::Builder::new().name("reveal-linux".into()).spawn(move || {
+            let open_fallback = |arg: &str| {
+                // `gio open -- <arg>` handles `--`; fall back to `xdg-open <arg>` (never starts with `-`).
+                if let Ok(mut child) = std::process::Command::new("gio").args(["open", "--", arg]).spawn() {
+                    let _ = child.wait();
+                    return;
+                }
+                if let Ok(mut child) = std::process::Command::new("xdg-open").arg(arg).spawn() {
+                    let _ = child.wait();
+                }
+            };
+            match target {
+                RevealTarget::Url(url) => open_fallback(&url),
+                RevealTarget::Local(p) => {
+                    let path_obj = std::path::Path::new(&p);
+                    let abs = std::fs::canonicalize(path_obj).unwrap_or_else(|_| {
+                        if path_obj.is_absolute() {
+                            path_obj.to_path_buf()
+                        } else {
+                            std::env::current_dir().map(|d| d.join(path_obj)).unwrap_or_else(|_| path_obj.to_path_buf())
+                        }
+                    });
+                    let is_file = abs.is_file();
+                    let abs_str = abs.to_string_lossy().into_owned();
+                    let uri = crate::dbus::file_uri(&abs_str);
+                    if let Some(mut bus) = crate::dbus::session::SessionBus::connect(Some(std::time::Duration::from_secs(2))) {
+                        let method = if is_file { "ShowItems" } else { "ShowFolders" };
+                        let ok = bus
+                            .call(crate::dbus::Message::call(
+                                "org.freedesktop.FileManager1",
+                                "/org/freedesktop/FileManager1",
+                                "org.freedesktop.FileManager1",
+                                method,
+                                vec![
+                                    crate::dbus::Value::Array("s".into(), vec![crate::dbus::Value::str(&uri)]),
+                                    crate::dbus::Value::str(""),
+                                ],
+                            ))
+                            .is_some();
+                        if ok {
+                            return;
+                        }
+                    }
+                    let fallback_path = if is_file {
+                        abs.parent().map(|d| d.to_string_lossy().into_owned()).unwrap_or(abs_str)
+                    } else {
+                        abs_str
+                    };
+                    let safe = if fallback_path.starts_with('-') {
+                        format!("./{fallback_path}")
+                    } else {
+                        fallback_path
+                    };
+                    open_fallback(&safe);
+                }
+            }
+        });
     }
     #[cfg(target_os = "windows")]
     {
-        let mut cmd = std::process::Command::new("explorer");
-        cmd.arg(&target);
-        spawn_reaped(cmd);
+        use std::os::windows::process::CommandExt;
+        match target {
+            RevealTarget::Url(url) => {
+                #[link(name = "shell32")]
+                extern "system" {
+                    fn ShellExecuteW(
+                        hwnd: *mut std::ffi::c_void,
+                        op: *const u16,
+                        file: *const u16,
+                        params: *const u16,
+                        dir: *const u16,
+                        show: i32,
+                    ) -> isize;
+                }
+                let op: Vec<u16> = "open\0".encode_utf16().collect();
+                let file: Vec<u16> = url.encode_utf16().chain(std::iter::once(0)).collect();
+                unsafe {
+                    ShellExecuteW(std::ptr::null_mut(), op.as_ptr(), file.as_ptr(), std::ptr::null(), std::ptr::null(), 5);
+                }
+            }
+            RevealTarget::Local(p) => {
+                let win_p = p.replace('/', "\\");
+                let mut cmd = std::process::Command::new("explorer.exe");
+                if std::path::Path::new(&p).is_file() {
+                    cmd.raw_arg(format!("/select,\"{win_p}\""));
+                } else {
+                    cmd.arg(&win_p);
+                }
+                spawn_reaped(cmd);
+            }
+        }
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+    {
+        let _ = (target, spawn_reaped);
     }
 }
 
-/// Memory the system could give a new allocation right now (free, inactive, purgeable and
-/// speculative pages), in bytes.
+/// Memory the system could give a new allocation right now (free, inactive, and purgeable pages),
+/// in bytes. Note: on macOS `free_count` already includes `speculative_count`.
 pub fn memory_available() -> Option<u64> {
     #[cfg(target_os = "macos")]
     unsafe {
         extern "C" {
+            static mach_task_self_: u32;
             fn mach_host_self() -> u32;
+            fn mach_port_deallocate(task: u32, name: u32) -> i32;
             fn host_statistics64(host: u32, flavor: i32, info: *mut i32, count: *mut u32) -> i32;
             fn host_page_size(host: u32, out: *mut usize) -> i32;
         }
@@ -196,17 +342,19 @@ pub fn memory_available() -> Option<u64> {
         let mut info = [0i32; 64];
         let mut count: u32 = 38;
         let host = mach_host_self();
-        if host_statistics64(host, HOST_VM_INFO64, info.as_mut_ptr(), &mut count) != 0 {
-            return None;
-        }
+        let ok = host_statistics64(host, HOST_VM_INFO64, info.as_mut_ptr(), &mut count) == 0;
         let mut page = 0usize;
-        if host_page_size(host, &mut page) != 0 || page == 0 {
+        if ok && (host_page_size(host, &mut page) != 0 || page == 0) {
             page = 16384;
         }
+        mach_port_deallocate(mach_task_self_, host);
+        if !ok {
+            return None;
+        }
         // vm_statistics64: free(0) active(1) inactive(2) wire(3), nine u64 counters (words 4–21),
-        // purgeable(22) speculative(23)…
-        let (free, inactive, purgeable, speculative) = (info[0] as u32 as u64, info[2] as u32 as u64, info[22] as u32 as u64, info[23] as u32 as u64);
-        Some((free + inactive + purgeable + speculative) * page as u64)
+        // purgeable(22). `free_count` already includes `speculative_count`.
+        let (free, inactive, purgeable) = (info[0] as u32 as u64, info[2] as u32 as u64, info[22] as u32 as u64);
+        Some((free + inactive + purgeable) * page as u64)
     }
     #[cfg(target_os = "linux")]
     {
@@ -295,7 +443,33 @@ pub fn cpu_seconds() -> f64 {
         }
         0.0
     }
-    #[cfg(not(unix))]
+    #[cfg(target_os = "windows")]
+    unsafe {
+        #[repr(C)]
+        #[derive(Default, Copy, Clone)]
+        struct FileTime {
+            low: u32,
+            high: u32,
+        }
+        #[link(name = "kernel32")]
+        extern "system" {
+            fn GetCurrentProcess() -> *mut std::ffi::c_void;
+            fn GetProcessTimes(
+                process: *mut std::ffi::c_void,
+                creation: *mut FileTime,
+                exit: *mut FileTime,
+                kernel: *mut FileTime,
+                user: *mut FileTime,
+            ) -> i32;
+        }
+        let (mut c, mut e, mut k, mut u) = (FileTime::default(), FileTime::default(), FileTime::default(), FileTime::default());
+        if GetProcessTimes(GetCurrentProcess(), &mut c, &mut e, &mut k, &mut u) != 0 {
+            let ticks = |ft: FileTime| ((ft.high as u64) << 32) | (ft.low as u64);
+            return (ticks(k) + ticks(u)) as f64 * 1e-7;
+        }
+        0.0
+    }
+    #[cfg(not(any(unix, target_os = "windows")))]
     {
         0.0
     }
@@ -379,25 +553,130 @@ pub struct GpuInfo {
 }
 
 #[cfg(any(target_os = "linux", target_os = "windows"))]
-fn nvidia_smi_gpu() -> Option<GpuInfo> {
-    let out = std::process::Command::new("nvidia-smi")
-        .args(["--query-gpu=name,memory.total,memory.used", "--format=csv,noheader,nounits"])
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
+mod bg_gpu {
+    use super::GpuInfo;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{Mutex, OnceLock};
+    use std::time::{Duration, Instant};
+
+    struct State {
+        info: Option<GpuInfo>,
+        last_probe: Option<Instant>,
+        nvidia_missing: bool,
     }
-    let line = String::from_utf8_lossy(&out.stdout).lines().next()?.trim().to_string();
-    let mut parts = line.split(',').map(str::trim);
-    let name = parts.next()?.to_string();
-    let total_mib = parts.next()?.parse::<u64>().ok()?;
-    let used_mib = parts.next().and_then(|s| s.parse::<u64>().ok());
-    Some(GpuInfo {
-        name,
-        vram_total: total_mib.saturating_mul(1024 * 1024),
-        vram_used: used_mib.map(|u| u.saturating_mul(1024 * 1024)),
-        unified: false,
-    })
+
+    static CACHE: OnceLock<Mutex<State>> = OnceLock::new();
+    static PROBING: AtomicBool = AtomicBool::new(false);
+
+    fn cache() -> &'static Mutex<State> {
+        CACHE.get_or_init(|| Mutex::new(State { info: None, last_probe: None, nvidia_missing: false }))
+    }
+
+    fn nvidia_smi_gpu(nvidia_missing: &mut bool) -> Option<GpuInfo> {
+        if *nvidia_missing {
+            return None;
+        }
+        let mut cmd = std::process::Command::new("nvidia-smi");
+        cmd.args(["--query-gpu=name,memory.total,memory.used", "--format=csv,noheader,nounits"]);
+        #[cfg(target_os = "windows")]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
+        let out = match cmd.output() {
+            Ok(o) => o,
+            Err(e) => {
+                if e.kind() == std::io::ErrorKind::NotFound {
+                    *nvidia_missing = true;
+                }
+                return None;
+            }
+        };
+        if !out.status.success() {
+            return None;
+        }
+        let line = String::from_utf8_lossy(&out.stdout).lines().next()?.trim().to_string();
+        let mut parts = line.split(',').map(str::trim);
+        let name = parts.next()?.to_string();
+        let total_mib = parts.next()?.parse::<u64>().ok()?;
+        let used_mib = parts.next().and_then(|s| s.parse::<u64>().ok());
+        Some(GpuInfo {
+            name,
+            vram_total: total_mib.saturating_mul(1024 * 1024),
+            vram_used: used_mib.map(|u| u.saturating_mul(1024 * 1024)),
+            unified: false,
+        })
+    }
+
+    #[cfg(target_os = "linux")]
+    fn drm_sysfs_gpu() -> Option<GpuInfo> {
+        let entries = std::fs::read_dir("/sys/class/drm").ok()?;
+        for entry in entries.flatten() {
+            let dev = entry.path().join("device");
+            let total = std::fs::read_to_string(dev.join("mem_info_vram_total"))
+                .ok()
+                .and_then(|s| s.trim().parse::<u64>().ok());
+            if let Some(vram_total) = total.filter(|&v| v > 0) {
+                let vram_used = std::fs::read_to_string(dev.join("mem_info_vram_used"))
+                    .ok()
+                    .and_then(|s| s.trim().parse::<u64>().ok());
+                let name = std::fs::read_to_string(dev.join("product_name"))
+                    .ok()
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| "GPU".to_string());
+                return Some(GpuInfo { name, vram_total, vram_used, unified: false });
+            }
+        }
+        None
+    }
+
+    fn probe_once(nvidia_missing: &mut bool) -> Option<GpuInfo> {
+        #[cfg(target_os = "linux")]
+        if let Some(g) = drm_sysfs_gpu() {
+            return Some(g);
+        }
+        nvidia_smi_gpu(nvidia_missing)
+    }
+
+    pub fn trigger_refresh() {
+        if PROBING.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        let missing = cache().lock().ok().map(|s| s.nvidia_missing).unwrap_or(false);
+        let spawned = std::thread::Builder::new().name("gpu-probe".into()).spawn(move || {
+            let mut m = missing;
+            let info = probe_once(&mut m);
+            if let Ok(mut st) = cache().lock() {
+                st.info = info;
+                st.last_probe = Some(Instant::now());
+                st.nvidia_missing = m;
+            }
+            PROBING.store(false, Ordering::Release);
+        });
+        if spawned.is_err() {
+            PROBING.store(false, Ordering::Release);
+        }
+    }
+
+    pub fn info() -> Option<GpuInfo> {
+        let (cached, stale) = match cache().lock() {
+            Ok(st) => {
+                let interval = if st.info.is_some() { Duration::from_secs(2) } else { Duration::from_secs(30) };
+                let stale = match st.last_probe {
+                    None => true,
+                    Some(t) => t.elapsed() >= interval,
+                };
+                (st.info.clone(), stale)
+            }
+            Err(_) => (None, false),
+        };
+        if stale {
+            trigger_refresh();
+        }
+        cached
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -487,48 +766,61 @@ mod mac_gpu {
     }
 }
 
-/// Start one-time Metal GPU discovery off the main thread so Frame 1 never stalls waiting for
-/// `MTLCreateSystemDefaultDevice()`.
+/// Start one-time GPU discovery off the main thread so Frame 1 never stalls waiting for
+/// `MTLCreateSystemDefaultDevice()` or `nvidia-smi`.
 pub fn prewarm_gpu() {
     #[cfg(target_os = "macos")]
     mac_gpu::prewarm();
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    bg_gpu::trigger_refresh();
 }
 
-/// Query the primary GPU name and VRAM capacity / live allocation.
+/// Query the primary GPU name and VRAM capacity / live allocation without blocking the UI thread.
 pub fn gpu_info() -> Option<GpuInfo> {
     #[cfg(target_os = "macos")]
     {
         mac_gpu::info()
     }
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
     {
-        if let Ok(entries) = std::fs::read_dir("/sys/class/drm") {
-            for entry in entries.flatten() {
-                let dev = entry.path().join("device");
-                let total = std::fs::read_to_string(dev.join("mem_info_vram_total"))
-                    .ok()
-                    .and_then(|s| s.trim().parse::<u64>().ok());
-                if let Some(vram_total) = total.filter(|&v| v > 0) {
-                    let vram_used = std::fs::read_to_string(dev.join("mem_info_vram_used"))
-                        .ok()
-                        .and_then(|s| s.trim().parse::<u64>().ok());
-                    let name = std::fs::read_to_string(dev.join("product_name"))
-                        .ok()
-                        .map(|s| s.trim().to_string())
-                        .filter(|s| !s.is_empty())
-                        .unwrap_or_else(|| "GPU".to_string());
-                    return Some(GpuInfo { name, vram_total, vram_used, unified: false });
-                }
-            }
-        }
-        nvidia_smi_gpu()
-    }
-    #[cfg(target_os = "windows")]
-    {
-        nvidia_smi_gpu()
+        bg_gpu::info()
     }
     #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
     {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reveal_target_validation_rejects_dangerous_inputs() {
+        assert_eq!(
+            validate_reveal_target("https://afify.co/modeldive"),
+            Some(RevealTarget::Url("https://afify.co/modeldive".into()))
+        );
+        assert_eq!(
+            validate_reveal_target("http://localhost:8080/health"),
+            Some(RevealTarget::Url("http://localhost:8080/health".into()))
+        );
+        assert_eq!(validate_reveal_target("file:///etc/passwd"), None);
+        assert_eq!(validate_reveal_target("smb://evil/share"), None);
+        assert_eq!(validate_reveal_target("javascript:alert(1)"), None);
+        assert_eq!(validate_reveal_target("ms-msdt:/id"), None);
+        assert_eq!(validate_reveal_target("\\\\evil\\share\\a"), None);
+        assert_eq!(validate_reveal_target("//evil/share/a"), None);
+        assert_eq!(validate_reveal_target(""), None);
+        assert_eq!(validate_reveal_target("/tmp/foo\nbar"), None);
+        assert_eq!(validate_reveal_target("/tmp/foo\0bar"), None);
+        assert_eq!(
+            validate_reveal_target("-leading-dash.txt"),
+            Some(RevealTarget::Local("./-leading-dash.txt".into()))
+        );
+        assert_eq!(
+            validate_reveal_target("C:\\Users\\demo\\file.gguf"),
+            Some(RevealTarget::Local("C:\\Users\\demo\\file.gguf".into()))
+        );
     }
 }

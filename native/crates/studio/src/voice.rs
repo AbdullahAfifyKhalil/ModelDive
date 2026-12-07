@@ -106,7 +106,8 @@ impl Speaker {
         self.state
     }
 
-    /// Stop speaking (and forget any audio being fetched).
+    /// Stop speaking (and forget any audio being fetched). Reaps the killed child off the UI
+    /// thread so a hung audio process never freezes the window.
     pub fn stop(&mut self) {
         self.generation += 1;
         self.fetch = None;
@@ -114,10 +115,13 @@ impl Speaker {
         if let Ok(mut c) = self.child.lock() {
             if let Some(mut ch) = c.take() {
                 let running = matches!(ch.try_wait(), Ok(None));
+                let pid = ch.id();
                 let _ = ch.kill();
-                let _ = ch.wait();
+                std::thread::spawn(move || {
+                    let _ = ch.wait();
+                });
                 if running {
-                    record(&format!("stop pid={}", ch.id()));
+                    record(&format!("stop pid={pid}"));
                 }
             }
         }
@@ -281,19 +285,109 @@ fn pcm_to_wav(pcm: &[u8], sample_rate: u32) -> Vec<u8> {
     out
 }
 
+/// Maximum voice cache disk footprint (100 MiB).
+const MAX_CACHE_BYTES: u64 = 100 << 20;
+
+/// Strict loopback URL check (rejects `@` userinfo and prefix spoofs like `http://localhost.attacker.example`).
+fn is_local_url(url: &str) -> bool {
+    let rest = if let Some(r) = url.strip_prefix("http://") {
+        r
+    } else if let Some(r) = url.strip_prefix("https://") {
+        r
+    } else {
+        return false;
+    };
+    let authority = rest.split(&['/', '?', '#'][..]).next().unwrap_or("");
+    if authority.is_empty() || authority.contains('@') || authority.bytes().any(|b| b <= 0x20 || b == 0x7f) {
+        return false;
+    }
+    let host = if let Some(after) = authority.strip_prefix('[') {
+        let Some((ipv6, tail)) = after.split_once(']') else { return false };
+        if !tail.is_empty() {
+            let Some(port) = tail.strip_prefix(':') else { return false };
+            if port.is_empty() || port.parse::<u16>().is_err() {
+                return false;
+            }
+        }
+        ipv6
+    } else if let Some((h, port)) = authority.rsplit_once(':') {
+        if h.contains(':') || port.is_empty() || port.parse::<u16>().is_err() {
+            return false;
+        }
+        h
+    } else {
+        authority
+    };
+    let h = host.to_ascii_lowercase();
+    matches!(h.as_str(), "localhost" | "127.0.0.1" | "::1")
+}
+
+/// Percent-encode a single URL path segment (RFC 3986 unreserved characters pass through).
+fn percent_encode_segment(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~') {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{:02X}", b));
+        }
+    }
+    out
+}
+
+/// Unique temp path beside `file` so concurrent fetches never collide on one `.part` file.
+fn unique_part_path(file: &std::path::Path) -> PathBuf {
+    static PART_SEQ: AtomicU64 = AtomicU64::new(0);
+    let seq = PART_SEQ.fetch_add(1, Ordering::Relaxed);
+    file.with_extension(format!("part.{}.{}", std::process::id(), seq))
+}
+
+/// Evict oldest cached `.wav` files in `dir` until total size is at most `max_bytes`.
+fn prune_cache(dir: &std::path::Path, max_bytes: u64) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let mut entries: Vec<(std::time::SystemTime, u64, PathBuf)> = Vec::new();
+    let mut total: u64 = 0;
+    for e in rd.flatten() {
+        let p = e.path();
+        if p.extension().and_then(|x| x.to_str()) != Some("wav") {
+            continue;
+        }
+        if let Ok(m) = e.metadata() {
+            let len = m.len();
+            let ts = m.modified().or_else(|_| m.accessed()).unwrap_or(std::time::SystemTime::UNIX_EPOCH);
+            total = total.saturating_add(len);
+            entries.push((ts, len, p));
+        }
+    }
+    if total <= max_bytes {
+        return;
+    }
+    entries.sort_by_key(|(ts, _, _)| *ts);
+    for (_, len, p) in entries {
+        if total <= max_bytes {
+            break;
+        }
+        if std::fs::remove_file(&p).is_ok() {
+            total = total.saturating_sub(len);
+        }
+    }
+}
+
 fn fetch(base: &str, key: &str, voice: &str, text: &str, file: &std::path::Path) -> Result<PathBuf, String> {
-    let local = ["http://localhost", "http://127.0.0.1", "http://[::1]"].iter().any(|h| base.starts_with(h));
+    let local = is_local_url(base);
     if !local && (modeldive_core::remote::offline() || std::env::var_os("MODELDIVE_OFFLINE").is_some()) {
         return Err("offline mode".into());
     }
-    let _ = std::fs::create_dir_all(file.parent().unwrap_or(std::path::Path::new(".")));
-    let part = file.with_extension("part");
+    let parent = file.parent().unwrap_or(std::path::Path::new("."));
+    let _ = std::fs::create_dir_all(parent);
+    let part = unique_part_path(file);
     if is_elevenlabs(base) {
         let mut body = modeldive_core::Json::object();
         body.insert("text", text);
         body.insert("model_id", "eleven_multilingual_v2");
         record(&format!("request elevenlabs voice={voice} {} chars", text.chars().count()));
-        let url = format!("{}/text-to-speech/{voice}?output_format=pcm_24000", base.trim_end_matches('/'));
+        let encoded_voice = percent_encode_segment(voice);
+        let url = format!("{}/text-to-speech/{encoded_voice}?output_format=pcm_24000", base.trim_end_matches('/'));
         let req = crate::net::Request::post(&url, body.to_compact()).header("xi-api-key", key).timeout(45);
         let status = crate::net::download(&req, &part).inspect_err(|_| {
             let _ = std::fs::remove_file(&part);
@@ -301,7 +395,8 @@ fn fetch(base: &str, key: &str, voice: &str, text: &str, file: &std::path::Path)
         if (200..300).contains(&status) {
             let raw = std::fs::read(&part).map_err(|e| e.to_string())?;
             if raw.len() >= 12 && &raw[..4] == b"RIFF" && &raw[8..12] == b"WAVE" {
-                std::fs::rename(&part, file).map_err(|e| e.to_string())?;
+                modeldive_core::map::atomic_replace(&part, file).map_err(|e| e.to_string())?;
+                prune_cache(parent, MAX_CACHE_BYTES);
                 return Ok(file.to_path_buf());
             }
             if raw.len() < 4 || raw.len() % 2 != 0 || raw.starts_with(b"{") || raw.starts_with(b"<") {
@@ -310,7 +405,8 @@ fn fetch(base: &str, key: &str, voice: &str, text: &str, file: &std::path::Path)
             }
             let wrapped = pcm_to_wav(&raw, 24_000);
             std::fs::write(&part, &wrapped).map_err(|e| e.to_string())?;
-            std::fs::rename(&part, file).map_err(|e| e.to_string())?;
+            modeldive_core::map::atomic_replace(&part, file).map_err(|e| e.to_string())?;
+            prune_cache(parent, MAX_CACHE_BYTES);
             return Ok(file.to_path_buf());
         }
         let msg = std::fs::read_to_string(&part).unwrap_or_default();
@@ -338,7 +434,8 @@ fn fetch(base: &str, key: &str, voice: &str, text: &str, file: &std::path::Path)
                 let _ = std::fs::remove_file(&part);
                 return Err("the answer is not a WAV file".into());
             }
-            std::fs::rename(&part, file).map_err(|e| e.to_string())?;
+            modeldive_core::map::atomic_replace(&part, file).map_err(|e| e.to_string())?;
+            prune_cache(parent, MAX_CACHE_BYTES);
             return Ok(file.to_path_buf());
         }
         let msg = std::fs::read_to_string(&part).unwrap_or_default();
@@ -392,7 +489,14 @@ pub(crate) fn player(file: &std::path::Path) -> Option<Command> {
         Some(c)
     } else if cfg!(windows) {
         let mut c = Command::new("powershell");
-        c.args(["-NoProfile", "-Command", &format!("(New-Object Media.SoundPlayer '{}').PlaySync()", file.display().to_string().replace('\'', "''"))]);
+        // Pass path via environment variable (never string-interpolated into PowerShell code).
+        c.env("MODELDIVE_WAV", file);
+        c.args(["-NoProfile", "-NonInteractive", "-Command", "(New-Object Media.SoundPlayer $env:MODELDIVE_WAV).PlaySync()"]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            c.creation_flags(0x0800_0000);
+        }
         Some(c)
     } else {
         let program = ["paplay", "aplay"].into_iter().find(|p| have(p))?;
@@ -419,18 +523,28 @@ fn system_command(text: &str, voice: Option<&str>, rate: f32) -> Option<Command>
         c.arg("--").arg(text);
         Some(c)
     } else if cfg!(windows) {
-        // The text goes through a file, never through the command line's quoting.
-        let file = cache_dir().join("say.txt");
-        let _ = std::fs::create_dir_all(cache_dir());
-        std::fs::write(&file, text).ok()?;
+        // Text, file path, voice, and rate all pass through files/env vars — zero PowerShell
+        // string interpolation (eliminates Unicode quote synonym injection).
+        let dir = cache_dir();
+        let _ = std::fs::create_dir_all(&dir);
+        let file = dir.join("say.txt");
+        modeldive_core::map::atomic_write(&file, text.as_bytes()).ok()?;
         let rate = ((rate - 1.0) * 5.0).round().clamp(-10.0, 10.0) as i32;
-        let script = format!(
-            "Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Rate = {rate}; {}$s.Speak((Get-Content -Raw -Encoding UTF8 '{}'))",
-            voice.map(|v| format!("$s.SelectVoice('{}'); ", v.replace('\'', "''"))).unwrap_or_default(),
-            file.display().to_string().replace('\'', "''")
-        );
+        let script = "Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Rate = [int]$env:MODELDIVE_SAY_RATE; if ($env:MODELDIVE_SAY_VOICE) { $s.SelectVoice($env:MODELDIVE_SAY_VOICE) }; $s.Speak((Get-Content -Raw -Encoding UTF8 -LiteralPath $env:MODELDIVE_SAY_FILE))";
         let mut c = Command::new("powershell");
-        c.args(["-NoProfile", "-Command", &script]);
+        c.env("MODELDIVE_SAY_FILE", &file);
+        c.env("MODELDIVE_SAY_RATE", rate.to_string());
+        if let Some(v) = voice {
+            c.env("MODELDIVE_SAY_VOICE", v);
+        } else {
+            c.env_remove("MODELDIVE_SAY_VOICE");
+        }
+        c.args(["-NoProfile", "-NonInteractive", "-Command", script]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            c.creation_flags(0x0800_0000);
+        }
         Some(c)
     } else if have("spd-say") {
         let mut c = Command::new("spd-say");
@@ -808,5 +922,41 @@ mod tests {
     #[test]
     fn voices_are_parsed_for_the_language() {
         let _ = system_voices();
+    }
+
+    #[test]
+    fn local_url_rejects_prefix_and_userinfo_spoofs() {
+        assert!(is_local_url("http://localhost/v1"));
+        assert!(is_local_url("http://localhost:8080/v1"));
+        assert!(is_local_url("https://127.0.0.1:443/v1"));
+        assert!(is_local_url("http://[::1]:8000/v1"));
+        assert!(!is_local_url("http://localhost.attacker.example/v1"));
+        assert!(!is_local_url("http://localhost@attacker.example/v1"));
+        assert!(!is_local_url("http://127.0.0.1.evil.example/v1"));
+        assert!(!is_local_url("http://[::1]@evil.example/v1"));
+        assert!(!is_local_url("ftp://localhost/v1"));
+    }
+
+    #[test]
+    fn elevenlabs_voice_is_percent_encoded() {
+        assert_eq!(percent_encode_segment("Rachel"), "Rachel");
+        assert_eq!(percent_encode_segment("../admin?x=1#frag"), "..%2Fadmin%3Fx%3D1%23frag");
+        assert_eq!(percent_encode_segment("my voice"), "my%20voice");
+    }
+
+    #[test]
+    fn prune_cache_evicts_oldest_over_cap() {
+        let d = temp("prune");
+        let f1 = d.join("old.wav");
+        let f2 = d.join("mid.wav");
+        let f3 = d.join("new.wav");
+        std::fs::write(&f1, vec![1u8; 60]).unwrap();
+        std::thread::sleep(Duration::from_millis(25));
+        std::fs::write(&f2, vec![2u8; 60]).unwrap();
+        std::thread::sleep(Duration::from_millis(25));
+        std::fs::write(&f3, vec![3u8; 60]).unwrap();
+        prune_cache(&d, 100);
+        let remaining: Vec<_> = std::fs::read_dir(&d).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+        assert_eq!(remaining, vec!["new.wav"], "oldest files evicted until <= 100 bytes");
     }
 }

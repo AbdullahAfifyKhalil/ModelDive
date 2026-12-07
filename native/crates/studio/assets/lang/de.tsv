@@ -6452,7 +6452,6 @@ steered	gelenkt
 scaled	skaliert
 patched	gepatcht
 added	addiert
-away from	weg von
 channel	Kanal
 Bioinformatics	Bioinformatik
 Alignment	Alignment
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	Schreibt lokal eine 40-zeilige Offline-CSV mit KI-Modellen & Prompts und öffnet sie sofort
 Zero baseline	Null-Basislinie
 votes	Stimmen
+ · ETA {}	 · Restzeit {}
+ · domain {}	 · Domäne {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Erste Schritte\n- **Modell öffnen…**: Bindet lokale `GGUF`-, `Safetensors`-, `ONNX`-, `PyTorch`-, `MLX`- oder `CoreML`-Dateien in Millisekunden per mmap ein.\n- **Demo-Modell testen (Sofort)**: Erzeugt offline in 0,1 s einen echten 4-Schichten-Transformer (<1 MB), sodass jede Ansicht sofort funktioniert.\n- **Was möchtest du tun?**: Wähle ein Ziel, um eine Schritt-für-Schritt-Leiste durch genau die passenden Ansichten zu starten.\n> Drücke jederzeit `⌘K`, um per Suche zu jedem Werkzeug zu springen, oder `⌘V`, um eine Hugging-Face-URL einzufügen.
+0 Crates	0 Crates
+1,041 Algos	1.041 Algorithmen
+25 Langs	25 Sprachen
+25 Languages	25 Sprachen
+3-D & VR	3-D & VR
+36 Formats	36 Formate
+92 Views	92 Ansichten
+Activation patching needs non-empty prompts.	Activation Patching benötigt nicht-leere Prompts.
+Active RAM: {} MB	Aktives RAM: {} MB
+Algorithms (1,041)	Algorithmen (1.041)
+AlphaFold & Bio	AlphaFold & Bio
+AlphaFold 3-D Structure · pLDDT	AlphaFold 3-D-Struktur · pLDDT
+An example produced no tokens.	Ein Beispiel erzeugte keine Tokens.
+Animated CS + AlphaFold Bio	Animierte Informatik + AlphaFold Bio
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	Übernimmt Darstellung, Sprache, Layout und Sampling-Standards. Anbieter-URLs, Serverfreigaben und Keychain-API-Schlüssel bleiben unverändert.
+Attention · L{}	Attention · S{}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	Sichere oder teile deine Einstellungen, Notizen, Sitzungen, Rezepte, Berichte, Modelle und Datensätze.
+CellGemma Perturb	CellGemma-Perturbation
+Claude & agent tools	Claude & Agenten-Tools
+Collecting experiment history and notes	Experimentverlauf und Notizen werden gesammelt
+Complexity Curves	Komplexitätskurven
+Concept words	Konzeptwörter
+Could not decompress gzip file: {}	gzip-Datei konnte nicht entpackt werden: {}
+Counting workspace items	Arbeitsbereichselemente werden gezählt
+Decompressed file exceeds the 512 MB safety limit.	Entpackte Datei überschreitet das Sicherheitslimit von 512 MB.
+Entropy H(p)	Entropie H(p)
+Exporting bundle	Paket wird exportiert
+Exporting model summary	Modellzusammenfassung wird exportiert
+Exporting model summary…	Modellzusammenfassung wird exportiert…
+Exporting report	Bericht wird exportiert
+Exporting trust report	Vertrauensbericht wird exportiert
+Exporting workspace bundle…	Arbeitsbereichspaket wird exportiert…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	Gaußsches Rauschen
+Gene Token Shifts	Gen-Token-Verschiebungen
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	HTTP-206-Stream
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	Wie oft {} Label-Permutationen mindestens genauso gut waren (Bonferroni-korrigiert über Schichten). Exakter Binomialtest gegen Mehrheitsbasis: p = {}.
+Installing update…	Update wird installiert…
+Interpretability · MRI · Plots	Interpretierbarkeit · MRT · Diagramme
+Live Sort & Graph Visualiser	Live-Sortier- & Graph-Visualisierer
+LoRA Fine-Tune Loss	LoRA-Feintuning-Verlust
+Local Disk	Lokale Festplatte
+Logit Lens (L{})	Logit-Linse (S{})
+Loss: {}  ·  LoRA r=16	Verlust: {}  ·  LoRA r=16
+MCP Server	MCP-Server
+MRI Scan · WebXR Ready	MRT-Scan · WebXR-bereit
+Memory Footprint	Speicherbedarf
+Model size: {}	Modellgröße: {}
+Model weights: {}	Modellgewichte: {}
+Models & datasets	Modelle & Datensätze
+More actions	Weitere Aktionen
+Native RTL · Local API & MCP	Natives RTL · Lokale API & MCP
+Native RTL · العربية	Natives RTL · العربية
+No layer states were recorded.	Es wurden keine Schichtzustände aufgezeichnet.
+Opening bioinformatics file	Bioinformatik-Datei wird geöffnet
+Opening demo model	Demo-Modell wird geöffnet
+PDB comparison failed ({}): {}	PDB-Vergleich fehlgeschlagen ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	Portables Backup von Einstellungen, Notizen, Sitzungen & Rezepten — Geheimnisse und API-Schlüssel werden nie enthalten.
+Preparing demo model	Demo-Modell wird vorbereitet
+Press Enter again to confirm: {}	Zum Bestätigen erneut Enter drücken: {}
+Pure native Rust engine	Reine native Rust-Engine
+RAM {}	RAM {}
+Reading plugins	Plugins werden gelesen
+Report exported	Bericht exportiert
+Restore active workspace selection (prompt, layer, head, token)	Aktive Arbeitsbereichsauswahl wiederherstellen (Prompt, Schicht, Kopf, Token)
+Safety scan complete	Sicherheitsprüfung abgeschlossen
+Scanning model and building report…	Modell wird geprüft und Bericht erstellt…
+Scanning model files	Modelldateien werden geprüft
+Target token id is outside the model vocabulary.	Ziel-Token-ID liegt außerhalb des Modellvokabulars.
+Temperature: {}	Temperatur: {}
+The encoder could not align a repeated token sequence within its context window.	Der Encoder konnte keine wiederholte Token-Folge in seinem Kontextfenster ausrichten.
+This SAE has no features.	Dieser SAE hat keine Features.
+This model has no attention layers to classify.	Dieses Modell hat keine Attention-Schichten zum Klassifizieren.
+Top-5 Next Token	Top-5 Nächstes Token
+Update available (v{})	Update verfügbar (v{})
+Update cancelled.	Update abgebrochen.
+Video recording requires macOS	Videoaufnahme erfordert macOS
+View-aware assistant	Ansichtsbewusster Assistent
+Waiting for +GENE / −GENE tokens	Warte auf +GENE / −GENE-Tokens
+Walk-inside world · WebXR	Begehbare Welt · WebXR
+Writing report	Bericht wird geschrieben
+Zero-Copy Vault	Zero-Copy-Tresor
+attention received {}	empfangene Attention {}
+chain {} residue {} {} · {}	Kette {} Rest {} {} · {}
+coil	Schleife
+helix	Helix
+layer {} (no attention)	Schicht {} (keine Attention)
+mmap · zero-copy	mmap · Zero-Copy
+mutation sensitivity {} (mean |Δ log p|)	Mutationssensitivität {} (Mittel |Δ log p|)
+n < 2	n < 2
+strand	Strang
+workspace selection	Arbeitsbereichsauswahl
+{} background jobs are still running — close again within 5 s to quit anyway.	{} Hintergrundaufgaben laufen noch — innerhalb von 5 s erneut schließen, um trotzdem zu beenden.
+{} · {} residues	{} · {} Reste
+⚡ Opens in < 50 ms	⚡ Öffnet in < 50 ms
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (HTSAT + RoBERTa Zero-Shot Audio–Text) sowie wav2vec 2.0 / HuBERT / WavLM Klassifikation und Embeddings laufen nativ; BEATs und die Omni-Audiotürme noch nicht
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Ein Sprachmodell über Proteine, DNA oder Einzelzell-Genprogramme (ESM-2, Nucleotide Transformer, CellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	ESM-2-Proteinsprachmodelle (Masked-LM, Kontakte, Mutationsscan, Embeddings), DNA-/Gen-Encoder (DNABERT, Nucleotide Transformer, scBERT) und CellGemma-Einzelzell-Perturbationsmodelle laufen nativ; ESMFold, ESM-1b und Evo sind nur zur Inspektion

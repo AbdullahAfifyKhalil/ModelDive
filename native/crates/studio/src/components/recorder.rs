@@ -332,9 +332,9 @@ fn fmt(v: f64) -> String {
 /// live recording (or one finished this session) and opens it in Recordings.
 pub fn chip(ui: &mut Ui, ctx: &mut Ctx, r: Rect, source: &str) -> bool {
     let t = ui.theme.clone();
-    let live = recordings::live_for(source);
+    let live = recordings::live_summary_for(source);
     let label = match &live {
-        Some(l) => trf("● Recording · {} frames", &[&l.frames.len().to_string()]),
+        Some(l) => trf("● Recording · {} frames", &[&l.frames.to_string()]),
         None => tr("Replay last run"),
     };
     let hover = ui.hover(r);
@@ -360,11 +360,11 @@ pub const INLINE: [&str; 6] = ["Train", "Convert", "Benchmark", "Compare", "Edit
 /// when open, the replay panel of the view's run. `open` None = open while recording. Returns the
 /// area left for the view itself (all of it when the view has never recorded).
 pub fn strip(ui: &mut Ui, ctx: &mut Ctx, area: Rect, source: &str, st: &mut Replay, open: &mut Option<bool>) -> Rect {
-    let Some(rec) = recordings::latest_for(source) else { return area };
+    let Some(sum) = recordings::latest_summary_for(source) else { return area };
     let t = ui.theme.clone();
     // `MODELDIVE_REC_STRIP=1` opens every strip (snapshots of a finished run).
     static ALWAYS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    let is_open = open.unwrap_or(rec.live || *ALWAYS.get_or_init(|| std::env::var_os("MODELDIVE_REC_STRIP").is_some_and(|v| v == "1")));
+    let is_open = open.unwrap_or(sum.live || *ALWAYS.get_or_init(|| std::env::var_os("MODELDIVE_REC_STRIP").is_some_and(|v| v == "1")));
     let bar_h = 26.0;
     let panel_h = if is_open { (area.h * 0.38).clamp(150.0, 250.0) } else { 0.0 };
     if area.h < panel_h + bar_h + 160.0 {
@@ -375,35 +375,36 @@ pub fn strip(ui: &mut Ui, ctx: &mut Ctx, area: Rect, source: &str, st: &mut Repl
     ui.canvas.fill_round_rect(bar, 6.0, if hover { t.wash } else { t.surface });
     ui.canvas.stroke_round_rect(bar, 6.0, 1.0, t.border);
     let mut x = 10.0;
-    if rec.live {
+    if sum.live {
         let pulse = 0.55 + 0.45 * ((ui.input.time * 4.0).sin() as f32).abs();
         ui.canvas.fill_round_rect(ui.at(bar, x, 8.0, bar.y + 9.0, 8.0), 4.0, t.critical.with_alpha(pulse));
         x += 14.0;
         ui.state.animating = true;
     }
     let arrow = if is_open { "▾" } else if ui.state.rtl { "◂" } else { "▸" };
-    let label = format!("{arrow}  {} · {} · {}", if rec.live { tr("Recording") } else { tr("Last run") }, rec.title, trf("{} frames", &[&rec.frames.len().to_string()]));
+    let label = format!("{arrow}  {} · {} · {}", if sum.live { tr("Recording") } else { tr("Last run") }, sum.title, trf("{} frames", &[&sum.frames.to_string()]));
     let go = tr("Open in Recordings");
     let gw = ui.text_width(&go, 11.0, Font::Regular) + 16.0;
-    ui.label(ui.at(bar, x, bar.w - x - gw - 12.0, bar.y, bar_h), &label, 11.5, Font::Medium, if rec.live { t.critical } else { t.ink2 });
+    ui.label(ui.at(bar, x, bar.w - x - gw - 12.0, bar.y, bar_h), &label, 11.5, Font::Medium, if sum.live { t.critical } else { t.ink2 });
     let gr = ui.at(bar, bar.w - gw - 6.0, gw, bar.y + 3.0, bar_h - 6.0);
     let go_hover = ui.hover(gr);
     ui.label_center(gr, &go, 11.0, Font::Regular, if go_hover { t.series_strong } else { t.series });
     if ui.clicked(gr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, gr, &go, false) {
         let mut tg = crate::workspace::Target::new();
-        tg.action = Some(("open".into(), modeldive_core::obj! { "id" => rec.id.clone() }));
+        tg.action = Some(("open".into(), modeldive_core::obj! { "id" => sum.id.clone() }));
         ctx.open_in("Recordings", tg);
-    } else if (ui.clicked(bar) && !go_hover) | ui.a11y_control(modeldive_ui::a11y::Role::Button, Rect::new(bar.x, bar.y, bar.w - gw - 12.0, bar.h), &label, is_open) {
+    } else if (ui.clicked(bar) && !go_hover) | ui.a11y_control(modeldive_ui::a11y::Role::Button, ui.at(bar, 0.0, bar.w - gw - 12.0, bar.y, bar.h), &label, is_open) {
         *open = Some(!is_open);
     }
     if hover {
         ui.set_cursor(modeldive_ui::Cursor::Hand);
     }
     if is_open {
-        let pr = Rect::new(area.x, bar.y - panel_h - 4.0, area.w, panel_h);
-        panel(ui, ctx, pr, modeldive_ui::id(&format!("rec-inline-{source}")), &rec, st);
-        Rect::new(area.x, area.y, area.w, (pr.y - 8.0 - area.y).max(0.0))
-    } else {
-        Rect::new(area.x, area.y, area.w, (bar.y - 8.0 - area.y).max(0.0))
+        if let Some(rec) = recordings::latest_for(source) {
+            let pr = Rect::new(area.x, bar.y - panel_h - 4.0, area.w, panel_h);
+            panel(ui, ctx, pr, modeldive_ui::id(&format!("rec-inline-{source}")), &rec, st);
+            return Rect::new(area.x, area.y, area.w, (pr.y - 8.0 - area.y).max(0.0));
+        }
     }
+    Rect::new(area.x, area.y, area.w, (bar.y - 8.0 - area.y).max(0.0))
 }

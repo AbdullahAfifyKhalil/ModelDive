@@ -1,16 +1,49 @@
 {
 "model_types": {
 "llama": "architecture.llama",
+"llama4": "architecture.llama4",
+"llama4_text": "architecture.llama4",
 "mistral": "architecture.mistral",
+"mistral3": "architecture.mistral",
 "mixtral": "architecture.mixtral",
+"deepseek": "architecture.deepseek",
+"deepseek_v2": "architecture.deepseek",
+"deepseek_v3": "architecture.deepseek",
+"deepseek_r1": "architecture.deepseek",
 "gemma": "architecture.gemma",
-"gemma2": "architecture.gemma",
-"gemma3": "architecture.gemma",
-"gemma3_text": "architecture.gemma",
+"gemma2": "architecture.gemma2",
+"gemma3": "architecture.gemma3",
+"gemma3_text": "architecture.gemma3",
+"gemma3n": "architecture.gemma3",
+"gemma4": "architecture.gemma4",
+"gemma4_text": "architecture.gemma4",
+"paligemma": "architecture.paligemma",
 "qwen2": "architecture.qwen2",
-"qwen3": "architecture.qwen2",
-"phi": "architecture.phi3",
+"qwen2_moe": "architecture.qwen2",
+"qwen3": "architecture.qwen3",
+"qwen3_moe": "architecture.qwen3",
+"qwen3_next": "architecture.qwen3",
+"qwen2_vl": "architecture.qwen_vl",
+"qwen2_5_vl": "architecture.qwen_vl",
+"qwen3_vl": "architecture.qwen_vl",
+"qwen3_vl_moe": "architecture.qwen_vl",
+"phi": "architecture.phi",
 "phi3": "architecture.phi3",
+"phimoe": "architecture.phi3",
+"phi4": "architecture.phi4",
+"phi4_multimodal": "architecture.phi4",
+"smollm3": "architecture.smollm3",
+"olmo": "architecture.olmo",
+"olmo2": "architecture.olmo",
+"olmoe": "architecture.olmo",
+"cohere": "architecture.cohere",
+"cohere2": "architecture.cohere",
+"granite": "architecture.granite",
+"granitemoe": "architecture.granite",
+"granitemoeshared": "architecture.granite",
+"granitemoehybrid": "architecture.granite",
+"nemotron": "architecture.nemotron",
+"nemotron_h": "architecture.nemotron",
 "gpt2": "architecture.gpt2",
 "bert": "architecture.bert",
 "roberta": "architecture.roberta",
@@ -19,6 +52,9 @@
 "deberta": "architecture.deberta",
 "deberta-v2": "architecture.deberta",
 "modernbert": "architecture.modernbert",
+"esm": "architecture.esm",
+"esm2": "architecture.esm",
+"esmc": "architecture.esm",
 "t5": "architecture.t5",
 "mt5": "architecture.t5",
 "umt5": "architecture.t5",
@@ -29,6 +65,7 @@
 "dinov2": "architecture.dinov2",
 "clip": "architecture.clip",
 "siglip": "architecture.siglip",
+"siglip2": "architecture.siglip",
 "llava": "architecture.llava",
 "llava_next": "architecture.llava",
 "whisper": "architecture.whisper",
@@ -39,10 +76,22 @@
 "convnextv2": "architecture.convnext",
 "swin": "architecture.swin",
 "swinv2": "architecture.swin",
-"mamba": "architecture.mamba"
+"mamba": "architecture.mamba",
+"mamba2": "architecture.mamba2",
+"rwkv": "architecture.rwkv",
+"rwkv5": "architecture.rwkv",
+"rwkv6": "architecture.rwkv",
+"rwkv7": "architecture.rwkv",
+"jamba": "architecture.jamba",
+"flux": "architecture.flux",
+"sd3": "architecture.sd3"
 },
 "typical": {
 "architecture.llama": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.llama4": [
 "technique.pre_norm",
 "technique.residual"
 ],
@@ -54,7 +103,27 @@
 "technique.pre_norm",
 "technique.residual"
 ],
+"architecture.deepseek": [
+"technique.pre_norm",
+"technique.residual"
+],
 "architecture.gemma": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.gemma2": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.gemma3": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.gemma4": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.paligemma": [
 "technique.pre_norm",
 "technique.residual"
 ],
@@ -62,7 +131,43 @@
 "technique.pre_norm",
 "technique.residual"
 ],
+"architecture.qwen3": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.qwen_vl": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.phi": [
+"technique.pre_norm",
+"technique.residual"
+],
 "architecture.phi3": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.phi4": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.smollm3": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.olmo": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.cohere": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.granite": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.nemotron": [
 "technique.pre_norm",
 "technique.residual"
 ],
@@ -71,6 +176,10 @@
 "technique.residual"
 ],
 "architecture.modernbert": [
+"technique.pre_norm",
+"technique.residual"
+],
+"architecture.esm": [
 "technique.pre_norm",
 "technique.residual"
 ],
@@ -103,9 +212,41 @@
 "architecture.resnet": [
 "technique.residual"
 ],
+"architecture.mamba": [
+"technique.pre_norm",
+"technique.residual",
+"technique.ssm"
+],
+"architecture.mamba2": [
+"technique.pre_norm",
+"technique.residual",
+"technique.ssm"
+],
+"architecture.rwkv": [
+"technique.pre_norm",
+"technique.residual",
+"technique.rwkv"
+],
+"architecture.jamba": [
+"technique.pre_norm",
+"technique.residual",
+"technique.ssm"
+],
 "architecture.stable_diffusion": [
 "technique.groupnorm",
 "technique.residual"
+],
+"architecture.flux": [
+"technique.residual",
+"technique.diffusion_transformer"
+],
+"architecture.sd3": [
+"technique.residual",
+"technique.diffusion_transformer"
+],
+"architecture.video_diffusion": [
+"technique.residual",
+"technique.diffusion_transformer"
 ]
 }
 }

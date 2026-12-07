@@ -10,8 +10,9 @@
 //! with that token's scopes and the window's confirmation, exactly like an API client.
 //! Requests from another site's page are refused (the `Origin` must be this server).
 
-use std::io::Write;
-use std::net::{TcpListener, TcpStream};
+use std::collections::VecDeque;
+use std::io::{self, Read, Write};
+use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -288,6 +289,9 @@ impl Pairing {
         (i.code.clone(), i.secret.clone(), PAIR_TTL.saturating_sub(i.made.elapsed()).as_secs())
     }
     /// Does this secret or code pair now? A match is used up (a new code is made).
+    /// Failed attempts do NOT rotate the active code (preventing a LAN peer from DoS-resetting
+    /// the legitimate user's displayed pairing code); brute force is blocked by per-IP
+    /// exponential backoff from attempt #1 plus global rate limiting in `pair()`.
     pub fn check(&self, secret: Option<&str>, code: Option<&str>) -> bool {
         let Ok(mut i) = self.inner.lock() else { return false };
         if i.made.elapsed() > PAIR_TTL {
@@ -298,10 +302,7 @@ impl Pairing {
         if ok {
             *i = Pairing::fresh();
         } else {
-            i.fails += 1;
-            if i.fails >= MAX_FAILS {
-                *i = Pairing::fresh();
-            }
+            i.fails = i.fails.saturating_add(1);
         }
         ok
     }
@@ -341,12 +342,19 @@ struct Shared {
     tickets: Mutex<Vec<(String, Instant)>>,
     open: AtomicUsize,
     active_calls: Arc<AtomicUsize>,
-    /// Per-IP pairing failure backoff: IP → (consecutive failures, allowed_after).
-    pair_backoff: Mutex<std::collections::HashMap<std::net::IpAddr, (u32, Instant)>>,
+    /// Per-IP pairing failure backoff: IP → (consecutive failures, last_fail, blocked_until).
+    pair_backoff: Mutex<std::collections::HashMap<IpAddr, (u32, Instant, Instant)>>,
+    /// Global failed-pairing timestamps over the last 60 s (caps distributed LAN brute force).
+    pair_global_fails: Mutex<VecDeque<Instant>>,
     host: String,
+    local_port: u16,
+    lan_port: Option<u16>,
 }
 
 const MAX_ACTIVE_CALLS: usize = 32;
+const PAIR_BACKOFF_TTL: Duration = Duration::from_secs(600);
+const PAIR_GLOBAL_WINDOW: Duration = Duration::from_secs(60);
+const PAIR_GLOBAL_LIMIT: usize = 15;
 
 struct SlotGuard<'a>(&'a AtomicUsize);
 impl Drop for SlotGuard<'_> {
@@ -427,7 +435,10 @@ impl XrServer {
             open: AtomicUsize::new(0),
             active_calls: Arc::new(AtomicUsize::new(0)),
             pair_backoff: Mutex::new(std::collections::HashMap::new()),
+            pair_global_fails: Mutex::new(VecDeque::new()),
             host: super::links::host_name(),
+            local_port,
+            lan_port,
         });
         listen(local, shared.clone(), false)?;
         if let Some(l) = lan {
@@ -478,15 +489,98 @@ fn listen(l: TcpListener, s: Arc<Shared>, tls: bool) -> Result<(), String> {
     Ok(())
 }
 
-/// Is `origin` this very server (the page we served), as reached through `host`?
-fn same_origin(origin: &str, host: &str) -> bool {
+fn split_host_port(raw: &str) -> Option<(String, Option<u16>)> {
+    let raw = raw.trim();
+    if raw.is_empty() || raw.bytes().any(|b| b <= 0x20 || b == 0x7f || matches!(b, b'@' | b'/' | b'\\' | b'?' | b'#')) {
+        return None;
+    }
+    if let Some(rest) = raw.strip_prefix('[') {
+        let (addr, tail) = rest.split_once(']')?;
+        addr.parse::<std::net::Ipv6Addr>().ok()?;
+        if tail.is_empty() {
+            return Some((addr.to_ascii_lowercase(), None));
+        }
+        let p = tail.strip_prefix(':')?;
+        if p.is_empty() || !p.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        let port = p.parse::<u16>().ok()?;
+        return Some((addr.to_ascii_lowercase(), Some(port)));
+    }
+    if let Some((h, p)) = raw.rsplit_once(':') {
+        if h.is_empty() || h.contains(':') || p.is_empty() || !p.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        let port = p.parse::<u16>().ok()?;
+        return Some((h.to_ascii_lowercase(), Some(port)));
+    }
+    Some((raw.to_ascii_lowercase(), None))
+}
+
+/// Validates the HTTP `Host` header against this server's bound local/LAN addresses, `localhost`,
+/// and `.local` mDNS hostname (stopping DNS-rebinding attacks from external domains).
+fn valid_host_for(raw: &str, expected_port: Option<u16>, local_ip: Option<IpAddr>, host_name: &str, local_mdns: &str, lan_ips: &[std::net::Ipv4Addr], tls: bool) -> bool {
+    let Some((host, port)) = split_host_port(raw) else { return false };
+    let effective_port = port.unwrap_or(if tls { 443 } else { 80 });
+    if let Some(ep) = expected_port {
+        if effective_port != ep {
+            return false;
+        }
+    }
+    let h = host.trim_end_matches('.');
+    if matches!(h, "localhost" | "127.0.0.1" | "::1") {
+        return true;
+    }
+    if let Some(ip) = local_ip {
+        if h.eq_ignore_ascii_case(&ip.to_string()) {
+            return true;
+        }
+    }
+    if !host_name.is_empty() && h.eq_ignore_ascii_case(host_name.trim_end_matches('.')) {
+        return true;
+    }
+    if !local_mdns.is_empty() && h.eq_ignore_ascii_case(local_mdns.trim_end_matches('.')) {
+        return true;
+    }
+    lan_ips.iter().any(|ip| h == ip.to_string())
+}
+
+fn valid_host(raw: &str, local: Option<SocketAddr>, s: &Shared, tls: bool) -> bool {
+    let expected_port = local.map(|a| a.port()).or(if tls { s.lan_port } else { Some(s.local_port) });
+    let local_ip = local.map(|a| a.ip());
+    let mdns = super::links::local_name();
+    let lan_ips: Vec<std::net::Ipv4Addr> = super::links::addresses().into_iter().map(|a| a.ip).collect();
+    valid_host_for(raw, expected_port, local_ip, &s.host, &mdns, &lan_ips, tls)
+}
+
+/// Is `origin` this very server (the page we served), as reached through `host` with the exact
+/// scheme (`https://` when TLS is active, `http://` when plain HTTP)?
+fn same_origin(origin: &str, host: &str, tls: bool) -> bool {
     let o = origin.trim_end_matches('/');
-    o == format!("https://{host}") || o == format!("http://{host}")
+    let scheme = if tls { "https://" } else { "http://" };
+    let Some(rest) = o.strip_prefix(scheme) else { return false };
+    let (Some((oh, op)), Some((hh, hp))) = (split_host_port(rest), split_host_port(host)) else { return false };
+    let def = if tls { 443 } else { 80 };
+    oh == hh && op.unwrap_or(def) == hp.unwrap_or(def)
+}
+
+struct DeadlineRead<'a, R: ?Sized> {
+    inner: &'a mut R,
+    deadline: Instant,
+}
+
+impl<R: Read + ?Sized> Read for DeadlineRead<'_, R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        if Instant::now() >= self.deadline {
+            return Err(io::Error::new(io::ErrorKind::TimedOut, "request deadline exceeded"));
+        }
+        self.inner.read(buf)
+    }
 }
 
 fn connection(stream: TcpStream, s: &Shared, tls: bool) {
     let _ = stream.set_nonblocking(false);
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(15)));
     let _ = stream.set_nodelay(true);
     let local = stream.local_addr().ok();
@@ -508,17 +602,29 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool) {
     for _ in 0..32 {
         // A developer taking pictures of the page (`MODELDIVE_XR_SHOTS=<folder>`) posts whole frames.
         let shots = std::env::var("MODELDIVE_XR_SHOTS").ok().filter(|d| !d.is_empty());
-        let req = match http::read_request(&mut conn, http::Limits { head: 16 << 10, headers: 64, body: if shots.is_some() { 48 << 20 } else { 64 << 10 } }) {
-            Ok(r) => r,
-            Err(http::ParseError::Closed) => return,
-            Err(e) => {
-                http::error(&mut conn, e.status(), "bad_request", e.message());
-                return;
+        let limits = http::Limits { head: 16 << 10, headers: 64, body: if shots.is_some() { 48 << 20 } else { 64 << 10 } };
+        let req = {
+            let mut bounded = DeadlineRead { inner: &mut *conn, deadline: Instant::now() + Duration::from_secs(15) };
+            match http::read_request(&mut bounded, limits) {
+                Ok(r) => r,
+                Err(http::ParseError::Closed) => return,
+                Err(e) => {
+                    http::error(&mut conn, e.status(), "bad_request", e.message());
+                    return;
+                }
             }
         };
+        if req.header_values("host").count() != 1 || req.header_values("origin").count() > 1 {
+            http::error(&mut conn, 400, "bad_request", "missing or duplicate Host/Origin header");
+            return;
+        }
         let host = req.header("host").unwrap_or("").to_string();
+        if !valid_host(&host, local, s, tls) {
+            http::error(&mut conn, 403, "forbidden_host", "unknown Host header");
+            return;
+        }
         if let Some(o) = req.header("origin") {
-            if !same_origin(o, &host) {
+            if !same_origin(o, &host, tls) {
                 http::error(&mut conn, 403, "forbidden_origin", "requests from other sites are refused");
                 return;
             }
@@ -581,14 +687,20 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool) {
             }
             // Development aid, off unless `MODELDIVE_XR_SHOTS` names a folder: the page's own
             // picture of itself (`__modeldive.shot(name)`) saved there as `<name>.jpg|png`.
+            // Restricted to loopback or an authenticated client token.
             ("POST", "/dev/shot") if shots.is_some() => {
-                let name: String = req.query.iter().find(|(k, _)| k == "name").map(|(_, v)| v.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-').take(80).collect()).unwrap_or_default();
-                let ext = if req.body.starts_with(&[0x89, b'P', b'N', b'G']) { "png" } else { "jpg" };
-                let dir = std::path::PathBuf::from(shots.as_deref().unwrap_or(""));
-                if name.is_empty() || std::fs::write(dir.join(format!("{name}.{ext}")), &req.body).is_err() {
-                    http::error(&mut conn, 400, "bad_shot", "give ?name= and a folder that exists");
+                let allowed = peer_ip.is_some_and(|ip| ip.is_loopback()) || s.clients.authenticate(req.bearer()).is_ok();
+                if !allowed {
+                    http::error(&mut conn, 401, "unauthorized", "/dev/shot requires loopback or a valid client token");
                 } else {
-                    http::json(&mut conn, 200, &obj! { "saved" => format!("{name}.{ext}"), "bytes" => req.body.len() }, &sec);
+                    let name: String = req.query.iter().find(|(k, _)| k == "name").map(|(_, v)| v.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-').take(80).collect()).unwrap_or_default();
+                    let ext = if req.body.starts_with(&[0x89, b'P', b'N', b'G']) { "png" } else { "jpg" };
+                    let dir = std::path::PathBuf::from(shots.as_deref().unwrap_or(""));
+                    if name.is_empty() || std::fs::write(dir.join(format!("{name}.{ext}")), &req.body).is_err() {
+                        http::error(&mut conn, 400, "bad_shot", "give ?name= and a folder that exists");
+                    } else {
+                        http::json(&mut conn, 200, &obj! { "saved" => format!("{name}.{ext}"), "bytes" => req.body.len() }, &sec);
+                    }
                 }
             }
             ("GET", "/scene.usdz") => {
@@ -606,6 +718,12 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool) {
                 }
             }
             ("GET", "/ws") if req.header("upgrade").is_some_and(|u| u.eq_ignore_ascii_case("websocket")) => {
+                if req.header("sec-websocket-version").map(str::trim) != Some("13") {
+                    let mut h = sec.to_vec();
+                    h.push(("Sec-WebSocket-Version", "13".into()));
+                    http::respond(&mut conn, 426, "text/plain; charset=utf-8", &h, b"Sec-WebSocket-Version: 13 required");
+                    return;
+                }
                 let Some(key) = req.header("sec-websocket-key").map(str::to_string) else {
                     http::error(&mut conn, 400, "bad_request", "missing Sec-WebSocket-Key");
                     return;
@@ -629,18 +747,71 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool) {
     }
 }
 
-fn pair(w: &mut impl Write, req: &http::Request, s: &Shared, peer_ip: Option<std::net::IpAddr>, sec: &[(&str, String)]) {
+fn check_pair_rate_limit(
+    backoff: &Mutex<std::collections::HashMap<IpAddr, (u32, Instant, Instant)>>,
+    global: &Mutex<VecDeque<Instant>>,
+    peer_ip: Option<IpAddr>,
+    now: Instant,
+) -> bool {
     if let Some(ip) = peer_ip {
-        if let Ok(mut b) = s.pair_backoff.lock() {
-            let now = Instant::now();
-            b.retain(|_, (_, until)| *until > now);
-            if let Some((_, until)) = b.get(&ip) {
-                if *until > now {
-                    http::error(w, 429, "rate_limited", "too many wrong pairing attempts; wait a moment and try again");
-                    return;
+        if let Ok(mut b) = backoff.lock() {
+            b.retain(|_, (_, last_fail, _)| now.saturating_duration_since(*last_fail) < PAIR_BACKOFF_TTL);
+            if let Some((_, _, blocked_until)) = b.get(&ip) {
+                if *blocked_until > now {
+                    return false;
                 }
             }
         }
+    }
+    if let Ok(mut g) = global.lock() {
+        while g.front().is_some_and(|t| now.saturating_duration_since(*t) >= PAIR_GLOBAL_WINDOW) {
+            g.pop_front();
+        }
+        if g.len() >= PAIR_GLOBAL_LIMIT {
+            return false;
+        }
+    }
+    true
+}
+
+fn record_pair_failure(
+    backoff: &Mutex<std::collections::HashMap<IpAddr, (u32, Instant, Instant)>>,
+    global: &Mutex<VecDeque<Instant>>,
+    peer_ip: Option<IpAddr>,
+    now: Instant,
+) {
+    if let Ok(mut g) = global.lock() {
+        while g.front().is_some_and(|t| now.saturating_duration_since(*t) >= PAIR_GLOBAL_WINDOW) {
+            g.pop_front();
+        }
+        g.push_back(now);
+    }
+    if let Some(ip) = peer_ip {
+        if let Ok(mut b) = backoff.lock() {
+            b.retain(|_, (_, last_fail, _)| now.saturating_duration_since(*last_fail) < PAIR_BACKOFF_TTL);
+            if b.len() >= 1024 && !b.contains_key(&ip) {
+                // Evict oldest entries rather than clearing everyone's backoff state.
+                let mut oldest: Vec<(IpAddr, Instant)> = b.iter().map(|(k, (_, lf, _))| (*k, *lf)).collect();
+                oldest.sort_by_key(|(_, lf)| *lf);
+                for (k, _) in oldest.into_iter().take(256) {
+                    b.remove(&k);
+                }
+            }
+            let entry = b.entry(ip).or_insert((0, now, now));
+            entry.0 = entry.0.saturating_add(1);
+            entry.1 = now;
+            // Exponential backoff starting from attempt #1: 1s, 2s, 4s, 8s, 16s, 32s, 60s.
+            let secs = 1u64.checked_shl((entry.0 - 1).min(6)).unwrap_or(60).min(60);
+            entry.2 = now + Duration::from_secs(secs);
+        }
+    }
+}
+
+fn pair(w: &mut impl Write, req: &http::Request, s: &Shared, peer_ip: Option<IpAddr>, sec: &[(&str, String)]) {
+    let now = Instant::now();
+    if !check_pair_rate_limit(&s.pair_backoff, &s.pair_global_fails, peer_ip, now) {
+        http::error(w, 429, "rate_limited", "too many wrong pairing attempts; wait a moment and try again");
+        return;
     }
     let Ok(body) = Json::parse(std::str::from_utf8(&req.body).unwrap_or("")) else {
         http::error(w, 400, "bad_request", "send JSON: {\"secret\" or \"code\", \"name\"}");
@@ -649,19 +820,7 @@ fn pair(w: &mut impl Write, req: &http::Request, s: &Shared, peer_ip: Option<std
     let secret = body.get("secret").and_then(Json::as_str);
     let code = body.get("code").and_then(Json::as_str);
     if !s.pairing.check(secret, code) {
-        if let Some(ip) = peer_ip {
-            if let Ok(mut b) = s.pair_backoff.lock() {
-                if b.len() > 1024 {
-                    b.clear();
-                }
-                let entry = b.entry(ip).or_insert((0, Instant::now()));
-                entry.0 = entry.0.saturating_add(1);
-                if entry.0 >= 3 {
-                    let secs = 1u64.checked_shl((entry.0 - 3).min(6)).unwrap_or(60).min(60);
-                    entry.1 = Instant::now() + Duration::from_secs(secs);
-                }
-            }
-        }
+        record_pair_failure(&s.pair_backoff, &s.pair_global_fails, peer_ip, Instant::now());
         http::error(w, 403, "pairing_refused", "that code is wrong or has expired: look at the Headset view for the current one");
         return;
     }
@@ -894,27 +1053,51 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
                 _ => Ok(None),
             };
             // Reopening a room pre-warms its models app-side (open, re-add sessions, place them,
-            // re-run what was running) within the device's own scopes; `warm: false` skips it.
+            // re-run what was running) through the same gate, confirmation, and concurrency limits
+            // as every other headset call; `warm: false` skips it.
             if let (Ok(Some(room)), Some(h)) = (&r, s.handle.clone()) {
                 if kind == "room_load" && m.get("warm").and_then(Json::as_bool) != Some(false) {
-                    let room = room.clone();
-                    let fresh = s.clients.get(&caller.id).map(|c| c.scopes.clone()).unwrap_or_else(|| caller.scopes.clone());
-                    let (may_load, may_run) = (fresh.contains(&Scope::Modify), fresh.contains(&Scope::Run));
-                    let (out, origin) = (outbox.clone(), origin.to_string());
-                    let _ = std::thread::Builder::new().name("modeldive-xr-room".into()).spawn(move || {
-                        let wait = |name: &str, args: Json| h.call_wait(name, args, &origin, Duration::from_secs(300), &mut |_, _| true).map(|v| v.json);
-                        let open = wait("model.current", Json::object()).ok().and_then(|j| j.get("path").and_then(Json::as_str).map(str::to_string));
-                        let sessions: Vec<String> = wait("view.models.status", Json::object()).ok().and_then(|j| j.at(&["data", "sessions"]).and_then(Json::as_array).map(|a| a.iter().filter_map(|x| x.get("path").and_then(Json::as_str).map(str::to_string)).collect())).unwrap_or_default();
-                        let plan = super::rooms::restore_plan(&room, open.as_deref(), &sessions, may_load, may_run);
-                        let mut done = Vec::new();
-                        for (name, args) in plan {
-                            let ok = wait(&name, args).is_ok();
-                            done.push(obj! { "call" => name.as_str(), "ok" => ok });
+                    let now_ts = crate::catalog::clients::now();
+                    let fresh_caller = match s.clients.get(&caller.id) {
+                        Some(c) if !c.revoked && !c.expired(now_ts) => Some(Caller { id: caller.id.clone(), name: caller.name.clone(), scopes: c.scopes.clone(), trusted: caller.trusted }),
+                        Some(_) => None,
+                        None => Some(caller.clone()),
+                    };
+                    if let Some(fresh_caller) = fresh_caller {
+                        if s.active_calls.fetch_add(1, Ordering::SeqCst) < MAX_ACTIVE_CALLS {
+                            let room = room.clone();
+                            let (may_load, may_run) = (fresh_caller.scopes.contains(&Scope::Modify), fresh_caller.scopes.contains(&Scope::Run));
+                            let (out, origin) = (outbox.clone(), origin.to_string());
+                            let active = s.active_calls.clone();
+                            let gate = s.gate.clone();
+                            let clients = s.clients.clone();
+                            let spawned = std::thread::Builder::new().name("modeldive-xr-room".into()).spawn(move || {
+                                let _guard = SlotGuard(&active);
+                                let checked_call = |name: &str, args: Json| -> Result<Json, crate::catalog::CallError> {
+                                    if headset_approved(name) && clients.approved(&fresh_caller.id, PAIRED_MARK) && !clients.approved(&fresh_caller.id, name) {
+                                        clients.approve(&fresh_caller.id, name);
+                                    }
+                                    h.call_wait_checked(name, args, &origin, Some(fresh_caller.clone()), &gate, Duration::from_secs(300), &mut |_, _| true).map(|v| v.json)
+                                };
+                                let open = checked_call("model.current", Json::object()).ok().and_then(|j| j.get("path").and_then(Json::as_str).map(str::to_string));
+                                let sessions: Vec<String> = checked_call("view.models.status", Json::object()).ok().and_then(|j| j.at(&["data", "sessions"]).and_then(Json::as_array).map(|a| a.iter().filter_map(|x| x.get("path").and_then(Json::as_str).map(str::to_string)).collect())).unwrap_or_default();
+                                let plan = super::rooms::restore_plan(&room, open.as_deref(), &sessions, may_load, may_run);
+                                let mut done = Vec::new();
+                                for (name, args) in plan {
+                                    let ok = checked_call(&name, args).is_ok();
+                                    done.push(obj! { "call" => name.as_str(), "ok" => ok });
+                                }
+                                if let Ok(mut o) = out.lock() {
+                                    o.push(obj! { "t" => "room_warm", "name" => room.get("name").cloned().unwrap_or_default(), "calls" => Json::Array(done), "may_load" => may_load, "may_run" => may_run }.to_compact());
+                                }
+                            });
+                            if spawned.is_err() {
+                                s.active_calls.fetch_sub(1, Ordering::SeqCst);
+                            }
+                        } else {
+                            s.active_calls.fetch_sub(1, Ordering::SeqCst);
                         }
-                        if let Ok(mut o) = out.lock() {
-                            o.push(obj! { "t" => "room_warm", "name" => room.get("name").cloned().unwrap_or_default(), "calls" => Json::Array(done), "may_load" => may_load, "may_run" => may_run }.to_compact());
-                        }
-                    });
+                    }
                 }
             }
             let mut out = obj! { "t" => "rooms", "ok" => r.is_ok(), "op" => kind, "rooms" => Json::Array(super::rooms::list()) };
@@ -965,17 +1148,8 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
                 // No app behind this server (protocol tests): acknowledge only.
                 return send(conn, &obj! { "t" => "result", "id" => id, "ok" => true, "name" => name.as_str() }.to_compact());
             };
-            let meta = h.meta();
-            if let Some(cap) = meta.find(&name) {
-                // Run / intervene are pre-approved for a device paired as a headset (marked at
-                // pairing); the gate still checks its scopes as they are now.
-                if headset_approved(&name) && s.clients.approved(&caller.id, PAIRED_MARK) && !s.clients.approved(&caller.id, &name) {
-                    s.clients.approve(&caller.id, &name);
-                }
-                if let Err(e) = s.gate.check(Some(caller), cap, &args) {
-                    h.log_refused(origin, &name, &args, &e);
-                    return send(conn, &obj! { "t" => "result", "id" => id, "ok" => false, "error" => e.to_json() }.to_compact());
-                }
+            if headset_approved(&name) && s.clients.approved(&caller.id, PAIRED_MARK) && !s.clients.approved(&caller.id, &name) {
+                s.clients.approve(&caller.id, &name);
             }
             let (out, origin) = (outbox.clone(), origin.to_string());
             if s.active_calls.fetch_add(1, Ordering::SeqCst) >= MAX_ACTIVE_CALLS {
@@ -983,10 +1157,12 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
                 return send(conn, &obj! { "t" => "result", "id" => id, "ok" => false, "name" => name.as_str(), "error" => obj! { "code" => "busy", "message" => "too many concurrent headset requests" } }.to_compact());
             }
             let active = s.active_calls.clone();
-            // Calls may wait for the window's confirmation: off the connection's thread.
+            let caller_owned = caller.clone();
+            let gate = s.gate.clone();
+            // Calls (including preflight, gate/confirmation and dispatch) run off the WebSocket thread.
             let spawned = std::thread::Builder::new().name("modeldive-xr-call".into()).spawn(move || {
                 let _guard = SlotGuard(&active);
-                let r = h.call_wait(&name, args, &origin, Duration::from_secs(300), &mut |_, _| true);
+                let r = h.call_wait_checked(&name, args, &origin, Some(caller_owned), &gate, Duration::from_secs(300), &mut |_, _| true);
                 let msg = match r {
                     Ok(v) => {
                         let mut j = v.json.clone();
@@ -1024,11 +1200,37 @@ mod tests {
         assert!(!p.check(Some(&secret), None));
         let (code2, _, _) = p.current();
         for _ in 0..MAX_FAILS {
-            p.check(None, Some("zzzz"));
+            assert!(!p.check(None, Some("zzzz")));
         }
-        // Too many wrong codes: a new code.
-        assert_ne!(p.current().0, code2);
+        // Failed attempts must NOT rotate the user's displayed code (no LAN DoS reset).
+        assert_eq!(p.current().0, code2);
         let _ = code;
+    }
+
+    #[test]
+    fn pair_backoff_blocks_from_first_failure() {
+        let backoff = Mutex::new(std::collections::HashMap::new());
+        let global = Mutex::new(VecDeque::new());
+        let ip: IpAddr = "192.168.1.50".parse().unwrap();
+        let t0 = Instant::now();
+        assert!(check_pair_rate_limit(&backoff, &global, Some(ip), t0));
+        // Attempt #1 fails → blocked for 1 s immediately.
+        record_pair_failure(&backoff, &global, Some(ip), t0);
+        assert!(!check_pair_rate_limit(&backoff, &global, Some(ip), t0 + Duration::from_millis(500)));
+        assert!(check_pair_rate_limit(&backoff, &global, Some(ip), t0 + Duration::from_secs(2)));
+        // Attempt #2 fails → attempt count persisted (NOT wiped by retain) → blocked for 2 s.
+        let t2 = t0 + Duration::from_secs(2);
+        record_pair_failure(&backoff, &global, Some(ip), t2);
+        assert!(!check_pair_rate_limit(&backoff, &global, Some(ip), t2 + Duration::from_millis(1500)));
+        assert!(check_pair_rate_limit(&backoff, &global, Some(ip), t2 + Duration::from_secs(3)));
+        // Global cap blocks distributed LAN brute force across distinct IPs.
+        let t3 = t2 + Duration::from_secs(3);
+        for i in 0..PAIR_GLOBAL_LIMIT {
+            let other: IpAddr = format!("192.168.2.{}", i + 1).parse().unwrap();
+            record_pair_failure(&backoff, &global, Some(other), t3);
+        }
+        let fresh_ip: IpAddr = "192.168.2.200".parse().unwrap();
+        assert!(!check_pair_rate_limit(&backoff, &global, Some(fresh_ip), t3));
     }
 
     #[test]
@@ -1039,9 +1241,22 @@ mod tests {
     }
 
     #[test]
-    fn origins() {
-        assert!(same_origin("https://192.168.1.4:47800", "192.168.1.4:47800"));
-        assert!(same_origin("http://localhost:47801", "localhost:47801"));
-        assert!(!same_origin("https://evil.example", "192.168.1.4:47800"));
+    fn origins_and_hosts() {
+        assert!(same_origin("https://192.168.1.4:47800", "192.168.1.4:47800", true));
+        assert!(!same_origin("http://192.168.1.4:47800", "192.168.1.4:47800", true));
+        assert!(same_origin("http://localhost:47801", "localhost:47801", false));
+        assert!(!same_origin("https://localhost:47801", "localhost:47801", false));
+        assert!(!same_origin("https://evil.example", "192.168.1.4:47800", true));
+
+        let lan = ["192.168.1.4".parse().unwrap()];
+        assert!(valid_host_for("127.0.0.1:47801", Some(47801), None, "mymac", "mymac.local", &lan, false));
+        assert!(valid_host_for("localhost:47801", Some(47801), None, "mymac", "mymac.local", &lan, false));
+        assert!(valid_host_for("[::1]:47801", Some(47801), None, "mymac", "mymac.local", &lan, false));
+        assert!(valid_host_for("192.168.1.4:47800", Some(47800), None, "mymac", "mymac.local", &lan, true));
+        assert!(valid_host_for("mymac.local:47800", Some(47800), None, "mymac", "mymac.local", &lan, true));
+        // DNS rebinding domain and wrong port are rejected.
+        assert!(!valid_host_for("evil.example:47801", Some(47801), None, "mymac", "mymac.local", &lan, false));
+        assert!(!valid_host_for("127.0.0.1:9999", Some(47801), None, "mymac", "mymac.local", &lan, false));
+        assert!(!valid_host_for("user@localhost:47801", Some(47801), None, "mymac", "mymac.local", &lan, false));
     }
 }

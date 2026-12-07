@@ -74,3 +74,25 @@ fn tokens_meet_wcag_aa() {
     assert!(bad.is_empty(), "contrast below WCAG AA:\n{}", bad.join("\n"));
 }
 
+#[test]
+fn high_contrast_tokens_meet_wcag_aaa() {
+    let mut bad = Vec::new();
+    for t in [Theme::high_contrast(false), Theme::high_contrast(true)] {
+        let name = if t.dark { "hc-dark" } else { "hc-light" };
+        let grounds = [("page", t.page), ("surface", t.surface), ("chrome", t.chrome), ("inset", t.inset)];
+        for (g, bg) in grounds {
+            for (k, fg, min) in [("ink", t.ink, 7.0), ("ink2", t.ink2, 7.0), ("muted", t.muted, 4.5), ("series_strong", t.series_strong, 4.5), ("series", t.series, 4.5)] {
+                let r = contrast(fg, bg);
+                if r < min {
+                    bad.push(format!("{name}: {k} {} on {g} {}: {r:.2} < {min}", hex(fg), hex(bg)));
+                }
+            }
+            let r = contrast(t.focus_ring(), bg);
+            if r < 4.5 {
+                bad.push(format!("{name}: focus ring {} on {g}: {r:.2} < 4.5", hex(t.focus_ring())));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "high-contrast theme below threshold:\n{}", bad.join("\n"));
+}
+

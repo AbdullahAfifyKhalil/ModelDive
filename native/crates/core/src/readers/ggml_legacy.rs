@@ -35,6 +35,12 @@ pub fn type_name(t: u32) -> &'static str {
         7 => "Q5_1",
         8 => "Q8_0",
         9 => "Q8_1",
+        10 => "Q2_K",
+        11 => "Q3_K",
+        12 => "Q4_K",
+        13 => "Q5_K",
+        14 => "Q6_K",
+        15 => "Q8_K",
         _ => "ggml type ?",
     }
 }
@@ -107,6 +113,7 @@ fn i32s(c: &mut Cursor, n: usize) -> Result<Vec<i64>> {
     (0..n).map(|_| c.u32().map(|v| v as i32 as i64)).collect()
 }
 
+/// Maximum bytes read into RAM for the header + vocabulary (tensor payloads are streamed by offset).
 const MAX_HEADER: usize = 64 << 20;
 
 pub fn open(path: &Path) -> Result<PlainSource> {
@@ -134,36 +141,42 @@ pub fn open(path: &Path) -> Result<PlainSource> {
     if magic == GGJT && !(1..=3).contains(&version) || magic == GGMF && version != 1 {
         bail!("{name}: unknown {label}");
     }
-    // ggml/ggmf/ggjt v1 interleave nibbles; ggjt v2 splits them; v3 is today's block layout.
+    // ggml/ggmf/ggjt v1 interleave nibbles; ggjt v2 splits them; v3 is today's block layout (including K-quants).
     let layout = if magic == GGJT && version >= 3 { 3 } else if magic == GGJT && version == 2 { 2 } else { 1 };
     let aligned = magic == GGJT || magic == GGLA;
     let mut tokens = Vec::new();
-    if magic == GGLA {
+    let mut pos: u64 = if magic == GGLA {
         let h = i32s(&mut c, 2)?;
         meta.insert("lora_r", h[0]);
         meta.insert("lora_alpha", h[1]);
+        (head.len() - c.remaining()) as u64
     } else if let Some(t) = try_llama(&head, magic, &mut meta, &mut tokens)? {
-        c = Cursor::new(&head);
-        c.take(t)?;
+        t as u64
     } else {
-        let t = whisper(&head, &mut meta, &mut tokens)?;
-        c = Cursor::new(&head);
-        c.take(t)?;
-    }
+        whisper(&head, &mut meta, &mut tokens)? as u64
+    };
+    let max_type = if layout >= 3 { 15 } else { 9 };
     let mut count = 0;
-    while c.remaining() > 0 && count < 1_000_000 {
-        let at = head.len() - c.remaining();
-        let n_dims = c.u32()? as usize;
-        let name_len = c.u32()? as usize;
-        let ttype = c.u32()?;
-        if !(1..=4).contains(&n_dims) || name_len == 0 || name_len > 4096 || ttype > 9 {
+    while pos < blob.len() && count < 1_000_000 {
+        let at = pos;
+        let hdr_raw = blob.read(pos, 12)?;
+        let n_dims = u32::from_le_bytes(hdr_raw[0..4].try_into().unwrap()) as usize;
+        let name_len = u32::from_le_bytes(hdr_raw[4..8].try_into().unwrap()) as usize;
+        let ttype = u32::from_le_bytes(hdr_raw[8..12].try_into().unwrap());
+        if !(1..=4).contains(&n_dims) || name_len == 0 || name_len > 4096 || ttype > max_type {
             bail!("{name}: corrupt tensor record at byte {at}");
         }
-        let mut dims: Vec<u64> = (0..n_dims).map(|_| c.u32().map(u64::from)).collect::<Result<_>>()?;
-        let tname = String::from_utf8_lossy(c.take(name_len)?).into_owned();
-        let mut offset = (head.len() - c.remaining()) as u64;
+        pos += 12;
+        let rec_len = n_dims * 4 + name_len;
+        let rec = blob.read(pos, rec_len)?;
+        pos += rec_len as u64;
+        let mut dims: Vec<u64> = (0..n_dims)
+            .map(|i| u32::from_le_bytes(rec[4 * i..4 * i + 4].try_into().unwrap()) as u64)
+            .collect();
+        let tname = String::from_utf8_lossy(&rec[n_dims * 4..]).into_owned();
+        let mut offset = pos;
         if aligned {
-            offset = offset.div_ceil(32) * 32;
+            offset = offset.div_ceil(32).checked_mul(32).ok_or_else(|| Error::new(format!("{name}: offset overflow at byte {at}")))?;
         }
         dims.reverse();
         let enc = match ttype {
@@ -174,15 +187,11 @@ pub fn open(path: &Path) -> Result<PlainSource> {
         };
         src.add(tname, dims, enc, offset);
         let nbytes = src.tensors.last().map_or(0, |t| t.nbytes);
-        let next = offset + nbytes;
-        if next > blob.len() {
+        let Some(next) = offset.checked_add(nbytes) else { break };
+        if next > blob.len() || next <= at {
             break;
         }
-        if next as usize > head.len() {
-            bail!("{name}: tensor table longer than {MAX_HEADER} bytes of header");
-        }
-        c = Cursor::new(&head);
-        c.take(next as usize)?;
+        pos = next;
         count += 1;
     }
     meta.insert("tensor_count", count as u64);

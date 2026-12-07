@@ -165,8 +165,10 @@ fn t5_encoder(s: &dyn Source, folder: &Path, sub: &str, tsub: &str) -> Result<(O
     let p = crate::musicgen::Prefixed::new(s, &format!("{sub}/"));
     let bytes = p.tensors().iter().map(|t| t.nbytes as usize).sum();
     let weights = crate::s2s_arch::load(&p, &cfg)?;
-    let tok = crate::s2s_tok::S2sTokenizer::open(&folder.join(tsub), "t5", &cfg).ok();
-    Ok((Some(T5Text { weights, tok }), bytes))
+    let tok_dir = folder.join(tsub);
+    let tok = crate::s2s_tok::S2sTokenizer::open(&tok_dir, "t5", &cfg)
+        .map_err(|e| modeldive_core::Error::new(format!("Failed to open T5 tokenizer in {}: {e}", tok_dir.display())))?;
+    Ok((Some(T5Text { weights, tok: Some(tok) }), bytes))
 }
 
 pub fn open(path: &Path, adapters: &[crate::sd_lora::Adapter]) -> Result<Pipeline> {
@@ -241,17 +243,14 @@ pub fn from_parts(s: &dyn Source, folder: &Path, dit: Dit) -> Result<Pipeline> {
     Ok(p)
 }
 
-fn t5_ids(t5: &T5Text, text: &str, len: usize) -> (Vec<u32>, Vec<String>) {
-    let (mut pieces, mut ids) = match &t5.tok {
-        Some(t) => t.encode(text, None),
-        None => {
-            let v = t5.weights.vocab as u32;
-            let ids: Vec<u32> = text.bytes().map(|b| 2 + b as u32 % v.saturating_sub(2).max(1)).chain([1]).collect();
-            (ids.iter().map(|i| i.to_string()).collect(), ids)
-        }
-    };
-    let eos = t5.tok.as_ref().map_or(1, |t| t.eos);
-    let pad = t5.tok.as_ref().map_or(0, |t| t.pad);
+fn t5_ids(t5: &T5Text, text: &str, len: usize) -> Result<(Vec<u32>, Vec<String>)> {
+    let tok = t5
+        .tok
+        .as_ref()
+        .ok_or_else(|| modeldive_core::Error::new("T5 tokenizer is missing; cannot encode prompt for SD3 / Flux"))?;
+    let (mut pieces, mut ids) = tok.encode(text, None);
+    let eos = tok.eos;
+    let pad = tok.pad;
     if ids.len() > len {
         ids.truncate(len.saturating_sub(1));
         ids.push(eos);
@@ -265,7 +264,7 @@ fn t5_ids(t5: &T5Text, text: &str, len: usize) -> (Vec<u32>, Vec<String>) {
         "" => "▁".to_string(),
         s => s.to_string(),
     }).collect();
-    (ids, pieces)
+    Ok((ids, pieces))
 }
 
 /// Text states for one prompt: (`tokens × joint_dim`, pooled, readable tokens, tokens counted
@@ -275,7 +274,7 @@ pub fn encode_text(p: &Pipeline, f: &FlowParts, text: &str, t5_len: usize, no_t5
     let t5_states = |pieces: &mut Vec<String>| -> Result<Vec<f32>> {
         match (&f.t5, no_t5) {
             (Some(t5), false) => {
-                let (ids, pc) = t5_ids(t5, text, t5_len);
+                let (ids, pc) = t5_ids(t5, text, t5_len)?;
                 *pieces = pc;
                 let st = t5.weights.encode(&ids, false)?.states;
                 if st.len() != t5_len * jd {
@@ -583,7 +582,7 @@ pub fn fitting_precision(params: u64, rest: u64, budget: u64) -> Option<(&'stati
 pub fn prompt_tokens(p: &Pipeline, text: &str) -> Vec<String> {
     match (&p.flow, p.family) {
         (Some(f), Family::Flux) => match &f.t5 {
-            Some(t5) => t5_ids(t5, text, 512).1,
+            Some(t5) => t5_ids(t5, text, 512).map(|(_, p)| p).unwrap_or_default(),
             None => Vec::new(),
         },
         _ => {

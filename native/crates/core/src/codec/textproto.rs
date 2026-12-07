@@ -425,39 +425,68 @@ fn encode_value(out: &mut Vec<u8>, number: u32, kind: &Kind, v: &Value, depth: u
 /// The reverse of `encode`: a binary message as a text tree, for the fields `schema` names
 /// (numbers become tokens, enums their names). Lets one reader serve both encodings.
 pub fn decode(b: &[u8], schema: &[Field]) -> Message {
-    decode_at(b, schema, 0)
+    let mut budget = MAX_FIELDS;
+    decode_at(b, schema, 0, &mut budget)
 }
 
-fn decode_at(b: &[u8], schema: &[Field], depth: usize) -> Message {
+fn decode_at(b: &[u8], schema: &[Field], depth: usize, budget: &mut usize) -> Message {
     use crate::codec::proto::{Msg, Value as W};
     let mut m = Message::default();
-    if depth > MAX_DEPTH {
+    if depth > MAX_DEPTH || *budget == 0 {
         return m;
     }
     let raw = Msg::lenient(b);
     for (num, v) in &raw.fields {
+        if *budget == 0 {
+            break;
+        }
         let Some(fd) = schema.iter().find(|f| f.number == *num) else { continue };
         let name = fd.name.to_string();
-        let mut add = |val: Value| m.fields.push((name.clone(), val));
         match (&fd.kind, v) {
-            (Kind::Int, W::Varint(x)) => add(Value::Token((*x as i64).to_string())),
+            (Kind::Int, W::Varint(x)) => {
+                *budget -= 1;
+                m.fields.push((name, Value::Token((*x as i64).to_string())));
+            }
             (Kind::Int, W::Bytes(p)) => {
                 let one = Msg { fields: vec![(1, W::Bytes(p))] };
-                for x in one.uints(1).into_iter().take(1 << 20) {
-                    add(Value::Token((x as i64).to_string()));
+                let cap = (*budget).min(1 << 20);
+                for x in one.uints(1).into_iter().take(cap) {
+                    *budget -= 1;
+                    m.fields.push((name.clone(), Value::Token((x as i64).to_string())));
                 }
             }
-            (Kind::Bool, W::Varint(x)) => add(Value::Token(if *x != 0 { "true" } else { "false" }.into())),
-            (Kind::Enum(names), W::Varint(x)) => add(Value::Token(names.iter().find(|(_, n)| *n == *x as i64).map_or_else(|| x.to_string(), |(k, _)| k.to_string()))),
-            (Kind::Float, W::Fixed32(x)) => add(Value::Token(format!("{:?}", f32::from_bits(*x)))),
+            (Kind::Bool, W::Varint(x)) => {
+                *budget -= 1;
+                m.fields.push((name, Value::Token(if *x != 0 { "true" } else { "false" }.into())));
+            }
+            (Kind::Enum(names), W::Varint(x)) => {
+                *budget -= 1;
+                m.fields.push((name, Value::Token(names.iter().find(|(_, n)| *n == *x as i64).map_or_else(|| x.to_string(), |(k, _)| k.to_string()))));
+            }
+            (Kind::Float, W::Fixed32(x)) => {
+                *budget -= 1;
+                m.fields.push((name, Value::Token(format!("{:?}", f32::from_bits(*x)))));
+            }
             (Kind::Float, W::Bytes(p)) => {
-                for c in p.chunks_exact(4).take(1 << 20) {
-                    add(Value::Token(format!("{:?}", f32::from_le_bytes([c[0], c[1], c[2], c[3]]))));
+                let cap = (*budget).min(1 << 20);
+                for c in p.chunks_exact(4).take(cap) {
+                    *budget -= 1;
+                    m.fields.push((name.clone(), Value::Token(format!("{:?}", f32::from_le_bytes([c[0], c[1], c[2], c[3]])))));
                 }
             }
-            (Kind::Double, W::Fixed64(x)) => add(Value::Token(format!("{:?}", f64::from_bits(*x)))),
-            (Kind::Bytes, W::Bytes(p)) => add(Value::Bytes(p.to_vec())),
-            (Kind::Msg(s), W::Bytes(p)) => add(Value::Msg(decode_at(p, s, depth + 1))),
+            (Kind::Double, W::Fixed64(x)) => {
+                *budget -= 1;
+                m.fields.push((name, Value::Token(format!("{:?}", f64::from_bits(*x)))));
+            }
+            (Kind::Bytes, W::Bytes(p)) => {
+                *budget -= 1;
+                m.fields.push((name, Value::Bytes(p.to_vec())));
+            }
+            (Kind::Msg(s), W::Bytes(p)) => {
+                *budget -= 1;
+                let sub = decode_at(p, s, depth + 1, budget);
+                m.fields.push((name, Value::Msg(sub)));
+            }
             _ => {}
         }
     }

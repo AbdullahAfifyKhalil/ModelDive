@@ -85,14 +85,20 @@ pub fn parse(text: &str) -> Result<Element> {
             continue;
         }
         let rest = &text[i..];
-        if rest.starts_with("<!--") {
-            i += rest.find("-->").map_or(rest.len(), |e| e + 3);
-        } else if rest.starts_with("<![CDATA[") {
-            let end = rest.find("]]>").unwrap_or(rest.len());
+        if let Some(after_comment) = rest.strip_prefix("<!--") {
+            i += after_comment.find("-->").map_or(rest.len(), |e| e + 7);
+        } else if let Some(after_cdata) = rest.strip_prefix("<![CDATA[") {
+            let end = after_cdata.find("]]>").map_or(rest.len(), |e| e + 9);
             if let Some(top) = stack.last_mut() {
-                top.text.push_str(&rest[9..end.max(9)]);
+                if top.text.len() < 1 << 26 {
+                    let take = &rest[9..end];
+                    let rem = (1 << 26) - top.text.len();
+                    if take.len() <= rem {
+                        top.text.push_str(take);
+                    }
+                }
             }
-            i += (end + 3).min(rest.len());
+            i += end.saturating_add(3).min(rest.len());
         } else if rest.starts_with("<?") || rest.starts_with("<!") {
             i += rest.find('>').map_or(rest.len(), |e| e + 1);
         } else if rest.starts_with("</") {

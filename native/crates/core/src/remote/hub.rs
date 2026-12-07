@@ -29,11 +29,19 @@ pub struct Spec {
 }
 
 fn valid_part(s: &str) -> bool {
-    !s.is_empty() && s.len() <= 96 && s != "." && s != ".." && s.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
+    !s.is_empty()
+        && s.len() <= 96
+        && crate::map::validate_path_segment(s).is_ok()
+        && s.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
+}
+
+fn valid_repo(repo: &str) -> bool {
+    let mut parts = repo.split('/');
+    matches!((parts.next(), parts.next(), parts.next()), (Some(o), Some(r), None) if valid_part(o) && valid_part(r))
 }
 
 fn valid_path(p: &str) -> bool {
-    !p.is_empty() && p.len() < 1024 && !p.starts_with('/') && p.split('/').all(|c| !c.is_empty() && c != "." && c != "..") && !p.contains(['\\', '\0', '?', '#'])
+    !p.is_empty() && p.len() < 1024 && !p.contains(['?', '#']) && crate::map::validate_rel_path(p).is_ok()
 }
 
 /// Parse what the user typed or pasted: `owner/repo`, `hf://owner/repo@rev/path`, or a Hub URL
@@ -73,7 +81,7 @@ pub fn parse(text: &str) -> Option<Spec> {
             path = Some(tail.to_string());
         }
     }
-    if revision.is_empty() || revision.len() > 128 || revision.contains(['/', '\\', ' ', '?', '#']) {
+    if crate::map::validate_revision_or_sha(&revision).is_err() {
         return None;
     }
     if path.as_deref().is_some_and(|p| !valid_path(p)) {
@@ -158,10 +166,7 @@ pub fn api(url: &str) -> Result<(Json, bool), RemoteError> {
             let text = String::from_utf8_lossy(&r.body).to_string();
             let j = Json::parse(&text).map_err(|e| RemoteError::Corrupt(e.to_string()))?;
             let p = api_cache(url);
-            if let Some(d) = p.parent() {
-                let _ = std::fs::create_dir_all(d);
-            }
-            let _ = std::fs::write(&p, &text);
+            let _ = crate::map::atomic_write(&p, text.as_bytes());
             Ok((j, false))
         }
         Err(e @ (RemoteError::Offline(_) | RemoteError::Timeout | RemoteError::Network(_))) => cached().map(|j| (j, true)).ok_or(e),
@@ -199,10 +204,15 @@ pub fn info_from(j: &Json, revision: &str) -> RepoInfo {
     files.sort_by(|a, b| a.path.cmp(&b.path));
     let tags = strings(j.get("tags"));
     let license = j.at(&["cardData", "license"]).and_then(Json::as_str).map(str::to_string).or_else(|| tags.iter().find_map(|t| t.strip_prefix("license:").map(str::to_string)));
+    let raw_id = s("id").or_else(|| s("modelId")).unwrap_or_default();
+    let id = if valid_repo(&raw_id) { raw_id } else { String::new() };
+    let raw_sha = s("sha").unwrap_or_default();
+    let sha = if crate::map::validate_revision_or_sha(&raw_sha).is_ok() { raw_sha } else { String::new() };
+    let rev = if crate::map::validate_revision_or_sha(revision).is_ok() { revision.to_string() } else { "main".to_string() };
     RepoInfo {
-        id: s("id").or_else(|| s("modelId")).unwrap_or_default(),
-        revision: revision.into(),
-        sha: s("sha").unwrap_or_default(),
+        id,
+        revision: rev,
+        sha,
         pipeline_tag: s("pipeline_tag"),
         library: s("library_name"),
         tags,
@@ -423,15 +433,25 @@ pub fn choose_files(info: &RepoInfo, gguf: Option<usize>) -> Vec<String> {
     out
 }
 
-/// The folder a repository's revision is opened in.
+/// The folder a repository's revision is opened in. Always strictly inside `<root>/repos/`.
 pub fn stub_dir(info: &RepoInfo) -> PathBuf {
-    let commit = if info.sha.is_empty() { info.revision.clone() } else { info.sha.clone() };
-    super::root().join("repos").join(info.id.replace('/', "--")).join(commit)
+    let repo_seg = if valid_repo(&info.id) {
+        info.id.replace('/', "--")
+    } else {
+        format!("invalid-{}", super::cache::key_of(&info.id))
+    };
+    let raw_commit = if info.sha.is_empty() { info.revision.as_str() } else { info.sha.as_str() };
+    let commit = if crate::map::validate_revision_or_sha(raw_commit).is_ok() {
+        raw_commit.to_string()
+    } else {
+        format!("rev-{}", super::cache::key_of(raw_commit))
+    };
+    super::root().join("repos").join(repo_seg).join(commit)
 }
 
 /// Fetch a small file whole (cached on disk by its etag) and write it into the stub folder.
 fn fetch_small(info: &RepoInfo, f: &RepoFile, dir: &Path) -> Result<(), RemoteError> {
-    let out = dir.join(&f.path);
+    let out = crate::map::safe_rel_path(dir, &f.path).map_err(|e| RemoteError::Corrupt(e.0))?;
     if out.is_file() && std::fs::metadata(&out).map(|m| m.len()).ok() == Some(f.size) {
         return Ok(());
     }
@@ -441,22 +461,34 @@ fn fetch_small(info: &RepoInfo, f: &RepoFile, dir: &Path) -> Result<(), RemoteEr
     if f.size > 0 {
         rf.try_read_at(0, &mut buf)?;
     }
-    if let Some(p) = out.parent() {
-        std::fs::create_dir_all(p).map_err(|e| RemoteError::Io(e.to_string()))?;
-    }
-    std::fs::write(&out, buf).map_err(|e| RemoteError::Io(e.to_string()))
+    crate::map::verify_under(dir, &out).map_err(|e| RemoteError::Corrupt(e.0))?;
+    crate::map::atomic_write(&out, &buf).map_err(|e| RemoteError::Io(e.to_string()))
 }
 
 /// Open a repository (or one file of it) as a stub folder: small files fetched, weights left on
 /// the server as placeholders. Returns the path to open with `readers::open`.
 pub fn materialize(info: &RepoInfo, chosen: &[String], progress: &dyn Fn(f32, &str)) -> Result<PathBuf, RemoteError> {
+    if !valid_repo(&info.id) {
+        return Err(RemoteError::Corrupt(format!("invalid repository id '{}'", info.id)));
+    }
+    if !info.sha.is_empty() {
+        crate::map::validate_revision_or_sha(&info.sha).map_err(|e| RemoteError::Corrupt(e.0))?;
+    }
+    crate::map::validate_revision_or_sha(&info.revision).map_err(|e| RemoteError::Corrupt(e.0))?;
+    let root = super::root();
+    let _ = std::fs::create_dir_all(&root);
     let dir = stub_dir(info);
+    crate::map::verify_under(&root, &dir).map_err(|e| RemoteError::Corrupt(e.0))?;
     std::fs::create_dir_all(&dir).map_err(|e| RemoteError::Io(e.to_string()))?;
+    crate::map::verify_under(&root, &dir).map_err(|e| RemoteError::Corrupt(e.0))?;
     let rev = if info.sha.is_empty() { info.revision.as_str() } else { info.sha.as_str() };
     let mut entries = Vec::new();
     let mut small = Vec::new();
     for p in chosen {
         let Some(f) = info.file(p) else { continue };
+        if !valid_path(&f.path) {
+            continue;
+        }
         if is_weights(&f.path) || !is_small_file(f) {
             entries.push((f.path.clone(), resolve_url(&info.id, rev, &f.path), f.size, f.etag.clone()));
         } else {
@@ -489,7 +521,7 @@ pub fn materialize(info: &RepoInfo, chosen: &[String], progress: &dyn Fn(f32, &s
     // Opening one file: the path is that file; else the folder.
     let weights: Vec<&(String, String, u64, String)> = entries.iter().filter(|e| is_weights(&e.0)).collect();
     if weights.len() == 1 && !weights[0].0.contains('/') && info.file("model_index.json").is_none() && !weights[0].0.ends_with(".onnx_data") {
-        let p = dir.join(&weights[0].0);
+        let p = crate::map::safe_rel_path(&dir, &weights[0].0).map_err(|e| RemoteError::Corrupt(e.0))?;
         if p.extension().is_some_and(|e| e == "gguf" || e == "onnx") {
             return Ok(p);
         }
@@ -509,10 +541,19 @@ pub fn open_spec(spec: &Spec, gguf: Option<usize>, progress: &dyn Fn(f32, &str))
         Err(e @ (RemoteError::Offline(_) | RemoteError::Timeout | RemoteError::Network(_))) => {
             // A kept local copy of this revision opens as a normal folder.
             if let Some(snap) = super::local_copy::local_ref(&spec.repo, &spec.revision).map(|sha| super::local_copy::repo_dir(&spec.repo).join("snapshots").join(sha)).filter(|d| d.is_dir()) {
-                return Ok(spec.path.as_ref().map_or(snap.clone(), |p| snap.join(p)));
+                return match &spec.path {
+                    Some(p) => crate::map::safe_rel_path(&snap, p).map_err(|err| RemoteError::Corrupt(err.0)),
+                    None => Ok(snap),
+                };
             }
             // Never asked before offline: the newest stub folder still opens.
-            return cached_stub(&spec.repo).map(|d| spec.path.as_ref().map_or(d.clone(), |p| d.join(p))).ok_or(e);
+            return match cached_stub(&spec.repo) {
+                Some(d) => match &spec.path {
+                    Some(p) => crate::map::safe_rel_path(&d, p).map_err(|err| RemoteError::Corrupt(err.0)),
+                    None => Ok(d),
+                },
+                None => Err(e),
+            };
         }
         Err(e) => return Err(e),
     };
@@ -536,27 +577,31 @@ pub fn open_spec(spec: &Spec, gguf: Option<usize>, progress: &dyn Fn(f32, &str))
     // Kept earlier ("Keep a local copy"): the standard cache folder, no stub and no network.
     let want: Vec<(String, u64)> = chosen.iter().map(|p| (p.clone(), info.file(p).map_or(0, |f| f.size))).collect();
     if let Some(snap) = super::local_copy::local_snapshot(&info.id, &info.sha, &want) {
-        return Ok(spec.path.as_ref().map_or(snap.clone(), |p| snap.join(p)));
+        return match &spec.path {
+            Some(p) => crate::map::safe_rel_path(&snap, p).map_err(|err| RemoteError::Corrupt(err.0)),
+            None => Ok(snap),
+        };
     }
     let dir = materialize(&info, &chosen, progress)?;
-    Ok(match &spec.path {
-        Some(p) if is_weights(p) => stub_dir(&info).join(p),
-        _ => dir,
-    })
+    match &spec.path {
+        Some(p) if is_weights(p) => crate::map::safe_rel_path(&stub_dir(&info), p).map_err(|err| RemoteError::Corrupt(err.0)),
+        _ => Ok(dir),
+    }
 }
 
 /// A plain `https://…` file (not on the Hub): its size from a one-byte range request, then a
 /// stub folder holding just that file.
 pub fn open_url(url: &str) -> Result<PathBuf, RemoteError> {
     let name = url.split(['?', '#']).next().unwrap_or(url).rsplit('/').next().unwrap_or("file").to_string();
-    if !valid_path(&name) {
+    if crate::map::validate_path_segment(&name).is_err() || !valid_path(&name) {
         return Err(RemoteError::NotFound(url.into()));
     }
     let dir = super::root().join("urls").join(super::cache::key_of(url));
     let manifest = dir.join(super::MANIFEST);
     if super::offline() && manifest.is_file() {
-        return Ok(dir.join(&name));
+        return crate::map::safe_rel_path(&dir, &name).map_err(|e| RemoteError::Corrupt(e.0));
     }
+    super::conn::check_url_ssrf(url)?;
     let mut g = http::Get::new(url);
     g.range = Some((0, 0));
     g.max_time = 30;
@@ -564,14 +609,14 @@ pub fn open_url(url: &str) -> Result<PathBuf, RemoteError> {
         Ok(r) => r,
         Err(e @ (RemoteError::Offline(_) | RemoteError::Timeout | RemoteError::Network(_))) if manifest.is_file() => {
             let _ = e;
-            return Ok(dir.join(&name));
+            return crate::map::safe_rel_path(&dir, &name).map_err(|err| RemoteError::Corrupt(err.0));
         }
         Err(e) => return Err(e),
     };
     let size = r.total_size().ok_or_else(|| RemoteError::Corrupt(format!("{url}: the server does not support range requests")))?;
     let etag = r.header("etag").unwrap_or("").trim_matches('"').to_string();
     super::write_stub(&dir, obj! { "repo" => Json::Null, "url" => url, "total" => size }, &[(name.clone(), url.to_string(), size, etag)]).map_err(|e| RemoteError::Io(e.to_string()))?;
-    Ok(dir.join(name))
+    crate::map::safe_rel_path(&dir, &name).map_err(|e| RemoteError::Corrupt(e.0))
 }
 
 /// `hf://…`, a Hub URL or an `https://` file, opened as a stub path; `None` for local paths.
@@ -602,6 +647,9 @@ pub fn resolve(text: &str, progress: &dyn Fn(f32, &str)) -> Option<Result<PathBu
 
 /// The newest stub folder of a repository already on disk (to open it offline).
 pub fn cached_stub(repo: &str) -> Option<PathBuf> {
+    if !valid_repo(repo) {
+        return None;
+    }
     let base = super::root().join("repos").join(repo.replace('/', "--"));
     std::fs::read_dir(base).ok()?.flatten().filter(|e| e.path().join(super::MANIFEST).is_file()).max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok()).map(|e| e.path())
 }

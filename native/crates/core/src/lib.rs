@@ -32,5 +32,6 @@ pub mod tokens;
 pub use dtype::Storage;
 pub use error::{Error, Result};
 pub use json::Json;
+pub use map::{atomic_replace, atomic_write, safe_rel_path};
 pub use readers::open;
 pub use source::{Source, TensorInfo, Values};

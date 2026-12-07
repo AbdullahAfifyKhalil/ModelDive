@@ -122,27 +122,46 @@ impl FocusMode {
             FocusMode::All => mark("Show all 92 pro views in the sidebar"),
         }
     }
-    fn matches(self, name: &str) -> bool {
+    fn matches(self, name: &str, model_kind: Option<crate::ModelKind>) -> bool {
+        use crate::ModelKind;
         match self {
             FocusMode::All => true,
-            FocusMode::Simple => matches!(
-                name,
-                "Overview"
-                    | "Architecture map"
-                    | "Chat"
-                    | "Live"
-                    | "Logit lens"
-                    | "Attention"
-                    | "3-D world"
-                    | "Convert"
-                    | "Train"
-                    | "Benchmark"
-                    | "Hardware"
-                    | "Model zoo"
-                    | "Bioinformatics"
-                    | "Algorithms"
-                    | "Datasets"
-            ),
+            FocusMode::Simple => {
+                if matches!(
+                    name,
+                    "Overview"
+                        | "Architecture map"
+                        | "Chat"
+                        | "Live"
+                        | "Logit lens"
+                        | "Attention"
+                        | "3-D world"
+                        | "Convert"
+                        | "Train"
+                        | "Benchmark"
+                        | "Hardware"
+                        | "Model zoo"
+                        | "Bioinformatics"
+                        | "Algorithms"
+                        | "Datasets"
+                ) {
+                    return true;
+                }
+                match model_kind {
+                    Some(ModelKind::Translation) => matches!(name, "Text to text"),
+                    Some(ModelKind::SpeechToText) => matches!(name, "Listen"),
+                    Some(ModelKind::TextToSpeech) => matches!(name, "Speak"),
+                    Some(ModelKind::VisionEncoder) => matches!(name, "See" | "Chat" | "Live"),
+                    Some(ModelKind::Encoder) => matches!(name, "Encode" | "Embeddings" | "Embedding space"),
+                    Some(ModelKind::ImageGeneration) | Some(ModelKind::Generative) => matches!(name, "Generate"),
+                    Some(ModelKind::Network(_)) => matches!(name, "Live network"),
+                    Some(ModelKind::Policy) => matches!(name, "Live"),
+                    Some(ModelKind::Forecaster) => matches!(name, "Forecast"),
+                    Some(ModelKind::Gnn) => matches!(name, "Graph"),
+                    Some(ModelKind::Recommender) => matches!(name, "Recommend"),
+                    _ => false,
+                }
+            }
             FocusMode::Interp => matches!(
                 name,
                 "Overview"
@@ -316,6 +335,7 @@ impl Studio {
             }
         }
         let model = self.ctx.model.as_ref().map(|m| (m.kind, m.family.family));
+        let model_kind = model.map(|(k, _)| k);
         let matches_filter = |name: &'static str, label: &'static str, sec: Section| {
             if !filter.is_empty() {
                 fuzzy(filter, tr_s(label)).is_some()
@@ -324,7 +344,7 @@ impl Studio {
                     || fuzzy(filter, name).is_some()
                     || fuzzy(filter, tr_s(sec.title())).is_some()
             } else {
-                focus.matches(name)
+                focus.matches(name, model_kind)
             }
         };
         let (ready, model_only) = if let Some((k, f)) = model {
@@ -635,12 +655,11 @@ impl Studio {
                             let chev_x = if ui.state.rtl { head.right() - 9.0 } else { head.x + 9.0 };
                             let head_col = if hhover && allow_fold { t.ink } else { t.muted };
                             draw_chevron(ui, chev_x, head.y + head.h * 0.5, !closed, head_col);
-                            let display_sec = sec_tr.to_uppercase();
                             let count_s = crate::lang::digits(&sec_count.to_string());
                             let count_w = if sec_count > 1 || closed { (ui.text_width(&count_s, 10.0, Font::Medium) + 10.0).max(18.0) } else { 0.0 };
                             let title_r = ui.at(head, 19.0, (head.w - 24.0 - count_w).max(20.0), head.y, head.h);
                             ui.canvas.push_clip(title_r);
-                            ui.label(title_r, &display_sec, 10.5, Font::Bold, head_col);
+                            ui.label(title_r, sec_tr, 10.5, Font::Bold, head_col);
                             ui.canvas.pop_clip();
                             if count_w > 0.0 {
                                 let pill = ui.at(head, head.w - count_w - 4.0, count_w, head.y + 4.0, 16.0);
@@ -786,7 +805,9 @@ impl Studio {
             if active_focus == FocusMode::Simple && !searching {
                 y += 10.0;
                 let all_r = Rect::new(area.x + 12.0, y, area.w - 24.0, 28.0);
-                if ui.button(all_r, tr_s("Show all 92 pro tools →"), ButtonKind::Ghost) {
+                let raw_all = tr_s("Show all 92 pro tools →");
+                let all_lbl = if ui.state.rtl { raw_all.replace('→', "←") } else { raw_all.to_string() };
+                if ui.button(all_r, &all_lbl, ButtonKind::Ghost) {
                     show_all_clicked = true;
                 }
                 y += 32.0;
@@ -888,5 +909,19 @@ mod tests {
     fn no_section_repeats_its_own_view_label() {
         assert_ne!(display_name("Convert"), "Convert");
         assert_ne!(display_name("Train"), "Train");
+    }
+
+    #[test]
+    fn simple_focus_includes_active_model_kind_primary_views() {
+        use super::FocusMode;
+        use crate::ModelKind;
+        assert!(FocusMode::Simple.matches("Listen", Some(ModelKind::SpeechToText)));
+        assert!(FocusMode::Simple.matches("See", Some(ModelKind::VisionEncoder)));
+        assert!(FocusMode::Simple.matches("Text to text", Some(ModelKind::Translation)));
+        assert!(FocusMode::Simple.matches("Encode", Some(ModelKind::Encoder)));
+        assert!(FocusMode::Simple.matches("Generate", Some(ModelKind::ImageGeneration)));
+        assert!(FocusMode::Simple.matches("Forecast", Some(ModelKind::Forecaster)));
+        assert!(FocusMode::Simple.matches("Graph", Some(ModelKind::Gnn)));
+        assert!(FocusMode::Simple.matches("Recommend", Some(ModelKind::Recommender)));
     }
 }

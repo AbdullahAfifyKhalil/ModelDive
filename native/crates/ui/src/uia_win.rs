@@ -146,9 +146,15 @@ struct Snapshot {
 
 static SNAP: Mutex<Snapshot> = Mutex::new(Snapshot { nodes: Vec::new(), focus: None, origin: (0.0, 0.0), scale: 1.0, size: (0.0, 0.0) });
 static ACTIONS: Mutex<Vec<(u64, Action)>> = Mutex::new(Vec::new());
+static SET_VALUES: Mutex<Vec<(u64, String)>> = Mutex::new(Vec::new());
 static HWND_: AtomicUsize = AtomicUsize::new(0);
 /// A client has asked for our tree (WM_GETOBJECT), so events are worth raising.
 static ASKED: AtomicBool = AtomicBool::new(false);
+
+/// True when a UI Automation client has queried our window and is actively listening.
+pub fn is_active() -> bool {
+    ASKED.load(Ordering::Relaxed) && unsafe { UiaClientsAreListening() != 0 }
+}
 
 fn snap<R>(f: impl FnOnce(&Snapshot) -> R) -> R {
     f(&SNAP.lock().unwrap_or_else(|e| e.into_inner()))
@@ -166,9 +172,22 @@ fn queue(id: u64, a: Action) {
     }
 }
 
+fn queue_set_value(id: u64, val: String) {
+    SET_VALUES.lock().unwrap_or_else(|e| e.into_inner()).push((id, val));
+    let hwnd = HWND_.load(Ordering::Relaxed) as HWND;
+    if !hwnd.is_null() {
+        unsafe { InvalidateRect(hwnd, std::ptr::null(), 0) };
+    }
+}
+
 /// Actions screen readers asked for since the last frame.
 pub fn take_actions() -> Vec<(u64, Action)> {
     std::mem::take(&mut *ACTIONS.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+/// Text values written by UI Automation clients via `IValueProvider::SetValue`.
+pub fn take_set_values() -> Vec<(u64, String)> {
+    std::mem::take(&mut *SET_VALUES.lock().unwrap_or_else(|e| e.into_inner()))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -585,8 +604,24 @@ struct ValueVt {
     get_value: Out<BSTR>,
     get_is_read_only: Out<BOOL>,
 }
-unsafe extern "system" fn value_set(_: *mut c_void, _: *const u16) -> HRESULT {
-    UIA_E_INVALIDOPERATION // values are typed through the keyboard (IsReadOnly says so)
+unsafe extern "system" fn value_set(this: *mut c_void, val: *const u16) -> HRESULT {
+    let Some(n) = (*base::<S_VALUE>(this)).id.and_then(node) else {
+        return UIA_E_ELEMENTNOTAVAILABLE;
+    };
+    if uia::value_read_only(&n) {
+        return UIA_E_INVALIDOPERATION;
+    }
+    let text = if val.is_null() {
+        String::new()
+    } else {
+        let mut len = 0usize;
+        while len < 65_536 && *val.add(len) != 0 {
+            len += 1;
+        }
+        String::from_utf16_lossy(std::slice::from_raw_parts(val, len))
+    };
+    queue_set_value(n.id, text);
+    S_OK
 }
 unsafe extern "system" fn value_get(this: *mut c_void, out: *mut BSTR) -> HRESULT {
     with_node::<S_VALUE, _>(this, out, |n| bstr(&uia::value_text(n)))
@@ -740,6 +775,7 @@ pub fn on_destroy(hwnd: HWND) {
     s.nodes.clear();
     s.focus = None;
     ACTIONS.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    SET_VALUES.lock().unwrap_or_else(|e| e.into_inner()).clear();
 }
 
 /// After a frame: take the new tree and raise focus / property / structure events.

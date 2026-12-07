@@ -243,9 +243,11 @@ pub fn open(path: &Path) -> Result<MemorySource> {
             }
         }
         None => {
-            // One file per parameter, named after it.
+            // One file per parameter, named after it (strictly confined to `dir`).
             for v in &persist {
-                let f = dir.join(&v.name);
+                let Ok(f) = crate::map::safe_rel_path(&dir, &v.name) else {
+                    continue;
+                };
                 if !f.is_file() {
                     continue;
                 }

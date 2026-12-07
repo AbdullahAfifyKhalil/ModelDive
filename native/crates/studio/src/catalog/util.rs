@@ -122,23 +122,144 @@ pub fn output_path(path: &str) -> Result<PathBuf, CallError> {
     Ok(p)
 }
 
-/// Keys and tokens are never read or written through the API.
-fn refuse_private(p: &Path) -> Result<(), CallError> {
-    let secrets = crate::settings::dir().join("secrets");
-    let canon = |q: &Path| q.canonicalize().unwrap_or_else(|_| q.to_path_buf());
-    let full = canon(p);
-    let full = if full.exists() { full } else { p.parent().map(|d| canon(d).join(p.file_name().unwrap_or_default())).unwrap_or(full) };
-    let secrets_canon = canon(&secrets);
-    let in_secrets = if cfg!(any(target_os = "macos", windows)) {
-        let f = full.to_string_lossy().to_ascii_lowercase();
-        let s = secrets_canon.to_string_lossy().to_ascii_lowercase();
-        f == s || f.starts_with(&format!("{s}/")) || f.starts_with(&format!("{s}\\"))
+/// A path the caller wants the app to read as an existing directory (e.g. `record_folder`).
+pub fn readable_dir(path: &str) -> Result<PathBuf, CallError> {
+    if path.is_empty() || path.contains('\0') {
+        return Err(CallError::bad("the folder path is not valid"));
+    }
+    let p = PathBuf::from(path);
+    if !p.is_dir() {
+        return Err(CallError::new("not_found", format!("no folder at {path}")));
+    }
+    refuse_private(&p)?;
+    Ok(p)
+}
+
+/// Write `data` to `path` after verifying it is not private, using `create_new(!overwrite)` to
+/// avoid TOCTOU races between checking existence and creating the file.
+pub fn write_file_checked(path: &Path, data: &[u8], overwrite: bool) -> Result<(), CallError> {
+    use std::io::Write;
+    refuse_private(path)?;
+    if !overwrite {
+        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(path).map_err(|e| {
+            if e.kind() == std::io::ErrorKind::AlreadyExists {
+                CallError::new("refused", format!("{} exists; pass \"overwrite\": true to replace it", path.display()))
+            } else {
+                CallError::failed(e.to_string())
+            }
+        })?;
+        f.write_all(data).map_err(|e| CallError::failed(e.to_string()))
     } else {
-        full.starts_with(&secrets_canon)
-    };
-    let is_settings = full.file_name().is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case("settings.json"));
-    if in_secrets || is_settings {
+        // Re-check canonical target even if `path` is a symlink.
+        if let Ok(meta) = std::fs::symlink_metadata(path) {
+            if meta.file_type().is_symlink() {
+                refuse_private(path)?;
+            }
+        }
+        let mut f = std::fs::OpenOptions::new().write(true).create(true).truncate(true).open(path).map_err(|e| CallError::failed(e.to_string()))?;
+        f.write_all(data).map_err(|e| CallError::failed(e.to_string()))
+    }
+}
+
+/// Canonicalize `p` via its nearest existing ancestor so symlinked prefixes (like `/var` ->
+/// `/private/var`) resolve even when the leaf path or intermediate folder does not exist yet.
+fn canonicalize_best(p: &Path) -> PathBuf {
+    if let Ok(c) = p.canonicalize() {
+        return c;
+    }
+    let mut tail: Vec<std::ffi::OsString> = Vec::new();
+    let mut cur = p;
+    while let Some(name) = cur.file_name() {
+        tail.push(name.to_os_string());
+        let Some(parent) = cur.parent() else { break };
+        if parent.as_os_str().is_empty() {
+            break;
+        }
+        if let Ok(mut base) = parent.canonicalize() {
+            for seg in tail.into_iter().rev() {
+                base.push(seg);
+            }
+            return base;
+        }
+        cur = parent;
+    }
+    p.to_path_buf()
+}
+
+fn path_within(candidate: &Path, root: &Path) -> bool {
+    if cfg!(any(target_os = "macos", windows)) {
+        let f = candidate.to_string_lossy().to_ascii_lowercase().replace('\\', "/");
+        let s = root.to_string_lossy().to_ascii_lowercase().replace('\\', "/");
+        let s = s.trim_end_matches('/');
+        !s.is_empty() && (f == s || f.starts_with(&format!("{s}/")))
+    } else {
+        candidate.starts_with(root)
+    }
+}
+
+/// Keys, tokens, credentials, and sensitive user startup/shell/key locations are never read or
+/// written through the API.
+pub(crate) fn refuse_private(p: &Path) -> Result<(), CallError> {
+    let full = canonicalize_best(p);
+    let settings_dir = crate::settings::dir();
+    let secrets_canon = canonicalize_best(&settings_dir.join("secrets"));
+    let settings_file_canon = canonicalize_best(&settings_dir.join("settings.json"));
+    let is_settings_name = full.file_name().is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case("settings.json"));
+    if path_within(&full, &secrets_canon) || path_within(&full, &settings_file_canon) || is_settings_name {
         return Err(CallError::new("refused", "that path holds the app's private settings"));
+    }
+    // Block sensitive user credential, key, startup, and shell-init locations.
+    let home = crate::settings::home_dir();
+    if !home.as_os_str().is_empty() {
+        let blocked_dirs = [
+            home.join(".ssh"),
+            home.join(".gnupg"),
+            home.join(".aws"),
+            home.join(".kube"),
+            home.join(".docker"),
+            home.join(".config").join("gh"),
+            home.join("Library").join("LaunchAgents"),
+            home.join("Library").join("Keychains"),
+            home.join("AppData").join("Roaming").join("Microsoft").join("Windows").join("Start Menu").join("Programs").join("Startup"),
+        ];
+        for dir in &blocked_dirs {
+            let d_canon = canonicalize_best(dir);
+            if path_within(&full, &d_canon) {
+                return Err(CallError::new("refused", "that path is a protected user credential or startup location"));
+            }
+        }
+        let blocked_files = [
+            home.join(".bashrc"),
+            home.join(".bash_profile"),
+            home.join(".bash_login"),
+            home.join(".zshrc"),
+            home.join(".zprofile"),
+            home.join(".zshenv"),
+            home.join(".profile"),
+            home.join(".cshrc"),
+            home.join(".tcshrc"),
+            home.join(".kshrc"),
+            home.join(".netrc"),
+            home.join(".git-credentials"),
+            home.join(".npmrc"),
+            home.join(".pypirc"),
+            home.join(".config").join("fish").join("config.fish"),
+        ];
+        for f in &blocked_files {
+            let f_canon = canonicalize_best(f);
+            if path_within(&full, &f_canon) {
+                return Err(CallError::new("refused", "that path is a protected shell or credential file"));
+            }
+        }
+    }
+    // System-wide launch agents / daemons on macOS.
+    #[cfg(target_os = "macos")]
+    {
+        for sys_dir in ["/Library/LaunchAgents", "/Library/LaunchDaemons"] {
+            if path_within(&full, &canonicalize_best(Path::new(sys_dir))) {
+                return Err(CallError::new("refused", "that path is a protected system startup location"));
+            }
+        }
     }
     Ok(())
 }
@@ -160,5 +281,31 @@ mod tests {
         assert_eq!(super::base64_decode("SGVsbG8sIOS4lueVjA==").as_deref(), Some("Hello, 世界".as_bytes()));
         assert_eq!(super::base64_decode("Zm9vYmFy").as_deref(), Some(&b"foobar"[..]));
         assert!(super::base64_decode("a$b").is_none());
+    }
+
+    #[test]
+    fn refuse_private_blocks_secrets_and_user_creds_even_before_dir_exists() {
+        let secrets_child = crate::settings::dir().join("secrets").join("brand_new_not_created.key");
+        assert!(super::refuse_private(&secrets_child).is_err());
+        let home = crate::settings::home_dir();
+        if !home.as_os_str().is_empty() {
+            assert!(super::refuse_private(&home.join(".ssh").join("id_ed25519")).is_err());
+            assert!(super::refuse_private(&home.join(".aws").join("credentials")).is_err());
+            assert!(super::refuse_private(&home.join(".zshrc")).is_err());
+        }
+    }
+
+    #[test]
+    fn write_file_checked_prevents_overwrite_race() {
+        let dir = std::env::temp_dir().join(format!("modeldive-util-write-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let target = dir.join("out.txt");
+        super::write_file_checked(&target, b"first", false).unwrap();
+        assert!(super::write_file_checked(&target, b"second", false).is_err());
+        assert_eq!(std::fs::read(&target).unwrap(), b"first");
+        super::write_file_checked(&target, b"second", true).unwrap();
+        assert_eq!(std::fs::read(&target).unwrap(), b"second");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

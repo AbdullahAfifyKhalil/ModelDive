@@ -11,6 +11,8 @@
 //! A capability needs its base scope plus `files` when it writes and `network` when it is open
 //! world. The OpenAI-compatible routes need `run`.
 
+use modeldive_core::Json;
+
 use super::Capability;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -87,7 +89,21 @@ pub fn base(c: &Capability) -> Scope {
     }
 }
 
-/// Every scope a capability needs.
+/// Settings keys that alter server exposure, tool execution, or filesystem destinations:
+/// changing them through the API requires `Scope::Admin`.
+pub const ADMIN_SETTINGS_KEYS: &[&str] = &["api_enabled", "api_port", "api_open_model_routes", "assistant_tools", "record_folder"];
+
+/// Does a URI / path string reach out to a remote host (Hub, Kaggle, HTTP(S))?
+pub fn is_remote_uri(s: &str) -> bool {
+    let lower = s.trim().to_ascii_lowercase();
+    lower.starts_with("hf://")
+        || lower.starts_with("kaggle://")
+        || lower.starts_with("kaggle:")
+        || lower.starts_with("http://")
+        || lower.starts_with("https://")
+}
+
+/// Every scope a capability needs statically.
 pub fn required(c: &Capability) -> Vec<Scope> {
     let mut v = vec![base(c)];
     if c.writes && !v.contains(&Scope::Files) {
@@ -95,6 +111,47 @@ pub fn required(c: &Capability) -> Vec<Scope> {
     }
     if c.open_world && !v.contains(&Scope::Network) {
         v.push(Scope::Network);
+    }
+    v
+}
+
+/// Every scope a capability needs for these specific arguments (adds dynamic scopes when a
+/// capability performs network access, file writes, or security-sensitive mutations based on its
+/// arguments).
+pub fn required_for(c: &Capability, args: &Json) -> Vec<Scope> {
+    let mut v = required(c);
+    let mut add = |s: Scope| {
+        if !v.contains(&s) {
+            v.push(s);
+        }
+    };
+    match c.name.as_str() {
+        "model.open" => {
+            if args.get("path").and_then(Json::as_str).is_some_and(is_remote_uri) {
+                add(Scope::Network);
+            }
+        }
+        "snapshot.view" => {
+            if args.get("save_to").and_then(Json::as_str).is_some_and(|s| !s.is_empty()) {
+                add(Scope::Files);
+            }
+        }
+        "assistant.open" => {
+            if args.get("send").and_then(Json::as_bool) == Some(true) {
+                add(Scope::Network);
+            }
+            if args.get("image").and_then(Json::as_str).is_some_and(|s| !s.is_empty()) {
+                add(Scope::Network);
+                add(Scope::Files);
+            }
+            if args.get("confirm").and_then(Json::as_str).is_some_and(|a| matches!(a, "allow" | "always")) {
+                add(Scope::Admin);
+            }
+        }
+        "settings.set" if args.get("key").and_then(Json::as_str).is_some_and(|k| ADMIN_SETTINGS_KEYS.contains(&k)) => {
+            add(Scope::Admin);
+        }
+        _ => {}
     }
     v
 }
@@ -108,6 +165,23 @@ pub fn missing(need: &[Scope], have: &[Scope]) -> Vec<Scope> {
 /// that changes state, writes a file, reaches the network or is a long run.
 pub fn needs_confirmation(c: &Capability) -> bool {
     !c.read_only || c.writes || c.open_world
+}
+
+/// Dynamic confirmation check taking the call's arguments into account.
+pub fn needs_confirmation_for(c: &Capability, args: &Json) -> bool {
+    if needs_confirmation(c) {
+        return true;
+    }
+    match c.name.as_str() {
+        "snapshot.view" => args.get("save_to").and_then(Json::as_str).is_some_and(|s| !s.is_empty()),
+        "model.open" => args.get("path").and_then(Json::as_str).is_some_and(is_remote_uri),
+        "assistant.open" => {
+            args.get("send").and_then(Json::as_bool) == Some(true)
+                || args.get("image").and_then(Json::as_str).is_some_and(|s| !s.is_empty())
+                || args.get("confirm").and_then(Json::as_str).is_some_and(|a| matches!(a, "allow" | "always"))
+        }
+        _ => false,
+    }
 }
 
 #[cfg(test)]

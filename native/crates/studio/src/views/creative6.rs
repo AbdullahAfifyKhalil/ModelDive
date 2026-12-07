@@ -472,9 +472,9 @@ impl View for Surgery {
 pub fn step_title(tool: &str) -> String {
     let mut parts = tool.splitn(3, '.');
     if let (Some("view"), Some(slug), Some(a)) = (parts.next(), parts.next(), parts.next()) {
-        if let Some(v) = super::all().into_iter().find(|v| crate::catalog::slug(v.name()) == slug) {
-            let label = v.actions().iter().find(|x| x.name == a).map(|x| crate::lang::tr_dyn(x.label)).unwrap_or_else(|| a.to_string());
-            return format!("{} · {label}", crate::lang::tr_dyn(v.name()));
+        if let Some(m) = super::meta().iter().find(|m| m.slug == slug) {
+            let label = m.actions.iter().find(|(an, _)| *an == a).map(|(_, l)| crate::lang::tr_dyn(l)).unwrap_or_else(|| a.to_string());
+            return format!("{} · {label}", crate::lang::tr_dyn(m.name));
         }
     }
     tool.to_string()

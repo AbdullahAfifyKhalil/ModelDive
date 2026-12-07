@@ -175,6 +175,28 @@ pub fn standard() -> Vec<Capability> {
     build(&infos)
 }
 
+/// Cached full capability catalog across all views and model kinds (built once per process).
+pub fn all() -> &'static [Capability] {
+    static ALL: std::sync::OnceLock<Vec<Capability>> = std::sync::OnceLock::new();
+    ALL.get_or_init(standard)
+}
+
+/// Look up any capability in the full catalog by dot name (`settings.set`) or tool name
+/// (`settings_set`), regardless of whether a model is currently open.
+pub fn lookup_any(name: &str) -> Option<&'static Capability> {
+    static INDEX: std::sync::OnceLock<std::collections::HashMap<String, usize>> = std::sync::OnceLock::new();
+    let caps = all();
+    let idx = INDEX.get_or_init(|| {
+        let mut m = std::collections::HashMap::with_capacity(caps.len() * 2);
+        for (i, c) in caps.iter().enumerate() {
+            m.insert(c.name.clone(), i);
+            m.insert(c.tool_name(), i);
+        }
+        m
+    });
+    idx.get(name).and_then(|&i| caps.get(i))
+}
+
 /// Which kinds a view applies to, from its `applies`.
 pub fn view_kinds(v: &dyn crate::views::View) -> Vec<&'static str> {
     let all: Vec<&'static str> = KINDS.iter().filter(|(_, k)| v.applies(*k)).map(|(s, _)| *s).collect();

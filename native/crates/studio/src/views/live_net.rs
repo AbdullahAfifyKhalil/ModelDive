@@ -742,6 +742,9 @@ impl View for LiveNet {
     fn busy(&self) -> bool {
         self.stream.is_some()
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn reset(&mut self) {
         *self = LiveNet::default();
     }

@@ -180,6 +180,33 @@ pub const WP_CURSOR_SHAPE_NS_RESIZE: u32 = 25;
 pub const WP_CURSOR_SHAPE_NESW_RESIZE: u32 = 26;
 pub const WP_CURSOR_SHAPE_NWSE_RESIZE: u32 = 27;
 
+// wp_fractional_scale_manager_v1 / wp_fractional_scale_v1
+pub const WP_FRACTIONAL_SCALE_MANAGER_DESTROY: u16 = 0;
+pub const WP_FRACTIONAL_SCALE_MANAGER_GET_FRACTIONAL_SCALE: u16 = 1;
+pub const WP_FRACTIONAL_SCALE_DESTROY: u16 = 0;
+pub const WP_FRACTIONAL_SCALE_EV_PREFERRED_SCALE: u16 = 0;
+
+// wp_viewporter / wp_viewport
+pub const WP_VIEWPORTER_DESTROY: u16 = 0;
+pub const WP_VIEWPORTER_GET_VIEWPORT: u16 = 1;
+pub const WP_VIEWPORT_DESTROY: u16 = 0;
+pub const WP_VIEWPORT_SET_DESTINATION: u16 = 2;
+
+// zwp_text_input_manager_v3 / zwp_text_input_v3
+pub const ZWP_TEXT_INPUT_MANAGER_DESTROY: u16 = 0;
+pub const ZWP_TEXT_INPUT_MANAGER_GET_TEXT_INPUT: u16 = 1;
+pub const ZWP_TEXT_INPUT_DESTROY: u16 = 0;
+pub const ZWP_TEXT_INPUT_ENABLE: u16 = 1;
+pub const ZWP_TEXT_INPUT_DISABLE: u16 = 2;
+pub const ZWP_TEXT_INPUT_SET_CURSOR_RECTANGLE: u16 = 6;
+pub const ZWP_TEXT_INPUT_COMMIT: u16 = 7;
+pub const ZWP_TEXT_INPUT_EV_ENTER: u16 = 0;
+pub const ZWP_TEXT_INPUT_EV_LEAVE: u16 = 1;
+pub const ZWP_TEXT_INPUT_EV_PREEDIT_STRING: u16 = 2;
+pub const ZWP_TEXT_INPUT_EV_COMMIT_STRING: u16 = 3;
+pub const ZWP_TEXT_INPUT_EV_DELETE_SURROUNDING_TEXT: u16 = 4;
+pub const ZWP_TEXT_INPUT_EV_DONE: u16 = 5;
+
 /// Map our toolkit's cursor enum to `wp_cursor_shape_device_v1::shape`.
 pub fn cursor_shape(c: Cursor) -> u32 {
     match c {
@@ -356,9 +383,13 @@ impl<'a> Decoder<'a> {
     }
 
     pub fn string(&mut self) -> Option<String> {
+        self.opt_string().map(|o| o.unwrap_or_default())
+    }
+
+    pub fn opt_string(&mut self) -> Option<Option<String>> {
         let len = self.u32()? as usize;
         if len == 0 {
-            return Some(String::new());
+            return Some(None);
         }
         let padded = (len + 3) & !3;
         let bytes = self.data.get(self.pos..self.pos + padded)?;
@@ -366,7 +397,7 @@ impl<'a> Decoder<'a> {
         // Strip the protocol's trailing NUL byte when present.
         let s = &bytes[..len];
         let trimmed = s.strip_suffix(&[0]).unwrap_or(s);
-        Some(String::from_utf8_lossy(trimmed).into_owned())
+        Some(Some(String::from_utf8_lossy(trimmed).into_owned()))
     }
 
     pub fn array(&mut self) -> Option<Vec<u8>> {
@@ -649,6 +680,66 @@ pub fn req_data_offer_destroy(offer_id: u32) -> WireMsg {
     Encoder::new(offer_id, WL_DATA_OFFER_DESTROY).finish()
 }
 
+pub fn req_pointer_set_cursor(pointer_id: u32, serial: u32, surface_id: u32, hotspot_x: i32, hotspot_y: i32) -> WireMsg {
+    let mut e = Encoder::new(pointer_id, WL_POINTER_SET_CURSOR);
+    e.u32(serial).u32(surface_id).i32(hotspot_x).i32(hotspot_y);
+    e.finish()
+}
+
+pub fn req_fractional_scale_get(manager_id: u32, scale_id: u32, surface_id: u32) -> WireMsg {
+    let mut e = Encoder::new(manager_id, WP_FRACTIONAL_SCALE_MANAGER_GET_FRACTIONAL_SCALE);
+    e.u32(scale_id).u32(surface_id);
+    e.finish()
+}
+
+pub fn req_fractional_scale_destroy(scale_id: u32) -> WireMsg {
+    Encoder::new(scale_id, WP_FRACTIONAL_SCALE_DESTROY).finish()
+}
+
+pub fn req_viewporter_get_viewport(viewporter_id: u32, viewport_id: u32, surface_id: u32) -> WireMsg {
+    let mut e = Encoder::new(viewporter_id, WP_VIEWPORTER_GET_VIEWPORT);
+    e.u32(viewport_id).u32(surface_id);
+    e.finish()
+}
+
+pub fn req_viewport_set_destination(viewport_id: u32, width: i32, height: i32) -> WireMsg {
+    let mut e = Encoder::new(viewport_id, WP_VIEWPORT_SET_DESTINATION);
+    e.i32(width).i32(height);
+    e.finish()
+}
+
+pub fn req_viewport_destroy(viewport_id: u32) -> WireMsg {
+    Encoder::new(viewport_id, WP_VIEWPORT_DESTROY).finish()
+}
+
+pub fn req_text_input_manager_get(manager_id: u32, text_input_id: u32, seat_id: u32) -> WireMsg {
+    let mut e = Encoder::new(manager_id, ZWP_TEXT_INPUT_MANAGER_GET_TEXT_INPUT);
+    e.u32(text_input_id).u32(seat_id);
+    e.finish()
+}
+
+pub fn req_text_input_destroy(text_input_id: u32) -> WireMsg {
+    Encoder::new(text_input_id, ZWP_TEXT_INPUT_DESTROY).finish()
+}
+
+pub fn req_text_input_enable(text_input_id: u32) -> WireMsg {
+    Encoder::new(text_input_id, ZWP_TEXT_INPUT_ENABLE).finish()
+}
+
+pub fn req_text_input_disable(text_input_id: u32) -> WireMsg {
+    Encoder::new(text_input_id, ZWP_TEXT_INPUT_DISABLE).finish()
+}
+
+pub fn req_text_input_set_cursor_rectangle(text_input_id: u32, x: i32, y: i32, width: i32, height: i32) -> WireMsg {
+    let mut e = Encoder::new(text_input_id, ZWP_TEXT_INPUT_SET_CURSOR_RECTANGLE);
+    e.i32(x).i32(y).i32(width).i32(height);
+    e.finish()
+}
+
+pub fn req_text_input_commit(text_input_id: u32) -> WireMsg {
+    Encoder::new(text_input_id, ZWP_TEXT_INPUT_COMMIT).finish()
+}
+
 // ---------------------------------------------------------------------------------------------
 // Object table and decoded events
 
@@ -679,6 +770,12 @@ pub enum ObjectKind {
     ToplevelDecoration,
     CursorShapeManager,
     CursorShapeDevice,
+    FractionalScaleManager,
+    FractionalScale,
+    Viewporter,
+    Viewport,
+    TextInputManager,
+    TextInput,
 }
 
 /// Allocates client object IDs (`2..`) and remembers every live object's interface kind.
@@ -786,6 +883,13 @@ pub enum Event {
     DataOfferMime { offer: u32, mime: String },
     DataSourceSend { source: u32, mime: String, fd: i32 },
     DataSourceCancelled { source: u32 },
+    PreferredFractionalScale { scale_120: u32 },
+    TextInputEnter { surface: u32 },
+    TextInputLeave { surface: u32 },
+    TextInputPreedit { text: Option<String>, cursor_begin: i32, cursor_end: i32 },
+    TextInputCommit { text: Option<String> },
+    TextInputDeleteSurrounding { before: u32, after: u32 },
+    TextInputDone { serial: u32 },
     Ignored,
 }
 
@@ -853,6 +957,20 @@ pub fn decode_event(msg: &RawMessage, objects: &ObjectTable, fds: &mut VecDeque<
         (ObjectKind::DataOffer, WL_DATA_OFFER_EV_OFFER) => Event::DataOfferMime { offer: msg.object, mime: d.string()? },
         (ObjectKind::DataSource, WL_DATA_SOURCE_EV_SEND) => Event::DataSourceSend { source: msg.object, mime: d.string()?, fd: d.fd()? },
         (ObjectKind::DataSource, WL_DATA_SOURCE_EV_CANCELLED) => Event::DataSourceCancelled { source: msg.object },
+        (ObjectKind::FractionalScale, WP_FRACTIONAL_SCALE_EV_PREFERRED_SCALE) => Event::PreferredFractionalScale { scale_120: d.u32()? },
+        (ObjectKind::TextInput, ZWP_TEXT_INPUT_EV_ENTER) => Event::TextInputEnter { surface: d.u32()? },
+        (ObjectKind::TextInput, ZWP_TEXT_INPUT_EV_LEAVE) => Event::TextInputLeave { surface: d.u32()? },
+        (ObjectKind::TextInput, ZWP_TEXT_INPUT_EV_PREEDIT_STRING) => Event::TextInputPreedit {
+            text: d.opt_string()?,
+            cursor_begin: d.i32()?,
+            cursor_end: d.i32()?,
+        },
+        (ObjectKind::TextInput, ZWP_TEXT_INPUT_EV_COMMIT_STRING) => Event::TextInputCommit { text: d.opt_string()? },
+        (ObjectKind::TextInput, ZWP_TEXT_INPUT_EV_DELETE_SURROUNDING_TEXT) => Event::TextInputDeleteSurrounding {
+            before: d.u32()?,
+            after: d.u32()?,
+        },
+        (ObjectKind::TextInput, ZWP_TEXT_INPUT_EV_DONE) => Event::TextInputDone { serial: d.u32()? },
         _ => Event::Ignored,
     })
 }
@@ -1260,5 +1378,50 @@ mod tests {
         assert_eq!(req_xdg_toplevel_unset_maximized(top).bytes.len(), 8);
         assert_eq!(req_xdg_toplevel_set_fullscreen(top, 0).bytes.len(), 12);
         assert_eq!(req_xdg_toplevel_unset_fullscreen(top).bytes.len(), 8);
+    }
+
+    #[test]
+    fn fractional_scale_viewporter_and_text_input_v3_round_trip() {
+        let mut objs = ObjectTable::new();
+        let fs = objs.alloc(ObjectKind::FractionalScale);
+        let vp = objs.alloc(ObjectKind::Viewport);
+        let ti = objs.alloc(ObjectKind::TextInput);
+        let ptr = objs.alloc(ObjectKind::Pointer);
+        assert_eq!(req_viewport_set_destination(vp, 1280, 720).bytes.len(), 16);
+        assert_eq!(req_pointer_set_cursor(ptr, 7, 10, 2, 2).bytes.len(), 24);
+        assert_eq!(req_text_input_set_cursor_rectangle(ti, 10, 20, 2, 18).bytes.len(), 24);
+        assert_eq!(req_text_input_commit(ti).bytes.len(), 8);
+
+        let mut stream = Vec::new();
+        let mut e = Encoder::new(fs, WP_FRACTIONAL_SCALE_EV_PREFERRED_SCALE);
+        e.u32(180); // 1.5x
+        stream.extend_from_slice(&e.finish().bytes);
+        let mut e = Encoder::new(ti, ZWP_TEXT_INPUT_EV_PREEDIT_STRING);
+        e.string(Some("にほん")).i32(0).i32(9);
+        stream.extend_from_slice(&e.finish().bytes);
+        let mut e = Encoder::new(ti, ZWP_TEXT_INPUT_EV_COMMIT_STRING);
+        e.string(Some("日本"));
+        stream.extend_from_slice(&e.finish().bytes);
+        let mut e = Encoder::new(ti, ZWP_TEXT_INPUT_EV_DONE);
+        e.u32(42);
+        stream.extend_from_slice(&e.finish().bytes);
+
+        let mut fds = VecDeque::new();
+        assert_eq!(
+            decode_event(&pop_message(&mut stream).unwrap().unwrap(), &objs, &mut fds),
+            Some(Event::PreferredFractionalScale { scale_120: 180 })
+        );
+        assert_eq!(
+            decode_event(&pop_message(&mut stream).unwrap().unwrap(), &objs, &mut fds),
+            Some(Event::TextInputPreedit { text: Some("にほん".into()), cursor_begin: 0, cursor_end: 9 })
+        );
+        assert_eq!(
+            decode_event(&pop_message(&mut stream).unwrap().unwrap(), &objs, &mut fds),
+            Some(Event::TextInputCommit { text: Some("日本".into()) })
+        );
+        assert_eq!(
+            decode_event(&pop_message(&mut stream).unwrap().unwrap(), &objs, &mut fds),
+            Some(Event::TextInputDone { serial: 42 })
+        );
     }
 }

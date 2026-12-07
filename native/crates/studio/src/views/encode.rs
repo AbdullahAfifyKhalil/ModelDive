@@ -262,6 +262,9 @@ impl View for Encode {
     fn busy(&self) -> bool {
         self.job.is_some()
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn reset(&mut self) {
         *self = Encode::default();
     }

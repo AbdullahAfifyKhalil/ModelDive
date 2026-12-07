@@ -155,7 +155,7 @@ enum Op<'a> {
     MeanAxis { x: Id, outer: usize, len: usize, inner: usize },
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct AttnGeo {
     pub b: usize,
     pub t: usize,
@@ -165,6 +165,8 @@ pub struct AttnGeo {
     pub dim: usize,
     pub causal: bool,
     pub scale: f32,
+    /// Optional per-position document ids `[t]` for block-diagonal packed causal attention.
+    pub doc_ids: Option<Arc<Vec<u32>>>,
 }
 
 /// The tape. `'a` borrows frozen weights (use `Tape<'static>` when there are none).
@@ -177,6 +179,8 @@ pub struct Tape<'a> {
     pub param_of: Vec<Option<usize>>,
     /// Training mode: dropout is active.
     pub training: bool,
+    /// No-gradient mode (eval / generation): skips recording backward ops & intermediates.
+    pub no_grad: bool,
     rng: u64,
 }
 
@@ -204,7 +208,11 @@ impl Default for Tape<'_> {
 
 impl<'a> Tape<'a> {
     pub fn new() -> Tape<'a> {
-        Tape { vals: Vec::new(), shapes: Vec::new(), ops: Vec::new(), need: Vec::new(), param_of: Vec::new(), training: false, rng: 0x2545_f491_4f6c_dd1d }
+        Tape { vals: Vec::new(), shapes: Vec::new(), ops: Vec::new(), need: Vec::new(), param_of: Vec::new(), training: false, no_grad: false, rng: 0x2545_f491_4f6c_dd1d }
+    }
+    /// Forward-only tape that skips retaining backward ops and attention probability matrices.
+    pub fn no_grad() -> Tape<'a> {
+        Tape { vals: Vec::new(), shapes: Vec::new(), ops: Vec::new(), need: Vec::new(), param_of: Vec::new(), training: false, no_grad: true, rng: 0x2545_f491_4f6c_dd1d }
     }
     pub fn seed(&mut self, seed: u64) {
         self.rng = seed | 1;
@@ -233,8 +241,9 @@ impl<'a> Tape<'a> {
         debug_assert_eq!(val.len(), numel(&shape), "value does not fit its shape");
         self.vals.push(Arc::new(val));
         self.shapes.push(shape);
-        self.ops.push(op);
-        self.need.push(need);
+        let keep = need && !self.no_grad;
+        self.ops.push(if keep { op } else { Op::Leaf });
+        self.need.push(keep);
         self.param_of.push(None);
         self.vals.len() - 1
     }
@@ -252,7 +261,7 @@ impl<'a> Tape<'a> {
         self.vals.push(val);
         self.shapes.push(shape.to_vec());
         self.ops.push(Op::Leaf);
-        self.need.push(need);
+        self.need.push(need && !self.no_grad);
         self.param_of.push(index);
         self.vals.len() - 1
     }
@@ -726,15 +735,23 @@ impl<'a> Tape<'a> {
     /// (grouped-query when KV < H). Causal masking aligns the last query with the last key.
     #[allow(clippy::too_many_arguments)]
     pub fn attention(&mut self, q: Id, k: Id, v: Id, heads: usize, kv_heads: usize, causal: bool, scale: Option<f32>) -> Id {
+        self.attention_packed(q, k, v, heads, kv_heads, causal, scale, None)
+    }
+
+    /// Scaled dot-product attention with optional per-position `doc_ids` (`[T]`, `T == S`) for
+    /// block-diagonal packed sequence masking so tokens never attend across document boundaries.
+    #[allow(clippy::too_many_arguments)]
+    pub fn attention_packed(&mut self, q: Id, k: Id, v: Id, heads: usize, kv_heads: usize, causal: bool, scale: Option<f32>, doc_ids: Option<&[u32]>) -> Id {
         let qs = self.shapes[q].clone();
         let ks = self.shapes[k].clone();
         let (b, t, hd) = (qs[0], qs[1], qs[2]);
         let s = ks[1];
         let dim = hd / heads;
         assert_eq!(ks[2], kv_heads * dim, "attention: key width {} for {kv_heads} heads of {dim}", ks[2]);
-        let geo = AttnGeo { b, t, s, heads, kv_heads, dim, causal, scale: scale.unwrap_or(1.0 / (dim as f32).sqrt()) };
-        let (y, probs) = attn_forward(&self.vals[q], &self.vals[k], &self.vals[v], &geo);
-        let need = self.need[q] || self.need[k] || self.need[v];
+        let doc_ids = doc_ids.filter(|d| d.len() == t && t == s).map(|d| Arc::new(d.to_vec()));
+        let geo = AttnGeo { b, t, s, heads, kv_heads, dim, causal, scale: scale.unwrap_or(1.0 / (dim as f32).sqrt()), doc_ids };
+        let need = (self.need[q] || self.need[k] || self.need[v]) && !self.no_grad;
+        let (y, probs) = attn_forward(&self.vals[q], &self.vals[k], &self.vals[v], &geo, need);
         self.push(y, qs, Op::Attention { q, k, v, geo, probs }, need)
     }
 
@@ -742,15 +759,25 @@ impl<'a> Tape<'a> {
     /// dimensions of each head with the given inverse frequencies.
     #[allow(clippy::too_many_arguments)]
     pub fn rope(&mut self, x: Id, heads: usize, rot: usize, inv_freq: &[f64], scaling: f32, start: usize, style: RopeStyle) -> Id {
+        let t = self.shapes[x][1];
+        let positions: Vec<usize> = (start..start + t).collect();
+        self.rope_positions(x, heads, rot, inv_freq, scaling, &positions, style)
+    }
+
+    /// Rotary positions on `x` (`[B, T, H·D]`) with explicit per-token `positions` (`[T]`),
+    /// supporting per-document position resets in packed sequences.
+    #[allow(clippy::too_many_arguments)]
+    pub fn rope_positions(&mut self, x: Id, heads: usize, rot: usize, inv_freq: &[f64], scaling: f32, positions: &[usize], style: RopeStyle) -> Id {
         let s = self.shapes[x].clone();
         let (t, hd) = (s[1], s[2]);
+        assert_eq!(positions.len(), t, "rope_positions: {} positions for sequence length {t}", positions.len());
         let dim = hd / heads;
         let half = rot / 2;
         let mut cos = vec![0f32; t * half];
         let mut sin = vec![0f32; t * half];
-        for p in 0..t {
+        for (p, &pos) in positions.iter().enumerate() {
             for i in 0..half {
-                let a = (start + p) as f64 * inv_freq[i];
+                let a = pos as f64 * inv_freq[i];
                 cos[p * half + i] = a.cos() as f32 * scaling;
                 sin[p * half + i] = a.sin() as f32 * scaling;
             }
@@ -1221,18 +1248,17 @@ pub fn permute_data(v: &[f32], shape: &[usize], perm: &[usize]) -> (Vec<f32>, Ve
     (y, out_shape)
 }
 
-/// `dx += dy · W` for an engine matrix, rows decoded in blocks.
+/// `dx += dy · W` for an engine matrix, rows decoded in blocks with a reused scratch buffer.
 fn frozen_back(lin: &Linear, gy: &[f32], rows: usize, gx: &mut [f32]) {
     let (out, inp) = (lin.rows, lin.cols);
     const BLOCK: usize = 256;
     let mut w = vec![0f32; BLOCK * inp];
     let mut d = vec![0f32; rows * BLOCK];
+    let mut scratch = Vec::new();
     let mut r0 = 0;
     while r0 < out {
         let ch = BLOCK.min(out - r0);
-        for r in 0..ch {
-            lin.row(r0 + r, &mut w[r * inp..(r + 1) * inp]);
-        }
+        lin.rows_into(r0, ch, &mut scratch, &mut w[..ch * inp]);
         for t in 0..rows {
             d[t * ch..(t + 1) * ch].copy_from_slice(&gy[t * out + r0..t * out + r0 + ch]);
         }
@@ -1394,29 +1420,43 @@ fn head_rows(src: &[f32], b: usize, t: usize, width: usize, h: usize, dim: usize
     }
 }
 
-fn attn_forward(q: &[f32], k: &[f32], v: &[f32], g: &AttnGeo) -> (Vec<f32>, Vec<f32>) {
+fn attn_forward(q: &[f32], k: &[f32], v: &[f32], g: &AttnGeo, save_probs: bool) -> (Vec<f32>, Vec<f32>) {
     let (t, s, d) = (g.t, g.s, g.dim);
     let (qw, kw) = (g.heads * d, g.kv_heads * d);
     let mut y = vec![0f32; g.b * t * qw];
-    let mut probs = vec![0f32; g.b * g.heads * t * s];
+    let mut probs = if save_probs { vec![0f32; g.b * g.heads * t * s] } else { Vec::new() };
+    let mut head_p = if save_probs { Vec::new() } else { vec![0f32; t * s] };
     let group = g.heads / g.kv_heads;
     let mut qh = vec![0f32; t * d];
     let mut kh = vec![0f32; s * d];
     let mut vh = vec![0f32; s * d];
     let mut oh = vec![0f32; t * d];
+    let docs = g.doc_ids.as_deref();
     for b in 0..g.b {
         for h in 0..g.heads {
             let kvh = h / group;
             head_rows(q, b, t, qw, h, d, &mut qh);
             head_rows(k, b, s, kw, kvh, d, &mut kh);
             head_rows(v, b, s, kw, kvh, d, &mut vh);
-            let p = &mut probs[(b * g.heads + h) * t * s..(b * g.heads + h + 1) * t * s];
+            let p: &mut [f32] = if save_probs {
+                &mut probs[(b * g.heads + h) * t * s..(b * g.heads + h + 1) * t * s]
+            } else {
+                &mut head_p
+            };
             sgemm(false, true, t, s, d, g.scale, &qh, &kh, 0.0, p);
             for i in 0..t {
                 let row = &mut p[i * s..(i + 1) * s];
                 if g.causal {
                     let last = (i + s).saturating_sub(t);
                     row.iter_mut().skip(last + 1).for_each(|x| *x = f32::NEG_INFINITY);
+                }
+                if let Some(dids) = docs {
+                    let di = dids[i];
+                    for (j, x) in row.iter_mut().enumerate() {
+                        if dids[j] != di {
+                            *x = f32::NEG_INFINITY;
+                        }
+                    }
                 }
                 softmax_row(row);
             }

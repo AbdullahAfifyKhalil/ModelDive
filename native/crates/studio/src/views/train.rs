@@ -756,6 +756,9 @@ impl View for Train {
     fn works_without_model(&self) -> bool {
         true
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         (self.running() && !self.snapshot_hold()) || self.estimate.as_ref().is_some_and(|j| !j_done(j)) || (self.ft.busy() && !self.snapshot_hold())
     }

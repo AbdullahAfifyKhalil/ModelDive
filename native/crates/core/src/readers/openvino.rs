@@ -432,7 +432,7 @@ fn lower_layer(g: &mut G, source: &MemorySource, l: &Layer, ins: &[String], out:
         "PRelu" | "PReLU" => {
             let slope_rank = l.in_ports.get(1).map_or(0, |p| p.1.len());
             let r = rank_in(0);
-            if slope_rank == 1 && r > 2 {
+            if slope_rank == 1 && (3..=16).contains(&r) {
                 let mut shape = vec![-1i64];
                 shape.extend(std::iter::repeat_n(1, (r - 2) as usize));
                 let s = g.ints(&shape);
@@ -453,7 +453,11 @@ fn lower_layer(g: &mut G, source: &MemorySource, l: &Layer, ins: &[String], out:
                 bail!("{}: a filter of rank {}", l.name, ws.len());
             }
             let (w, groups) = if group {
-                let mut shape = vec![ws[0] * ws[1], ws[2]];
+                if ws[0] <= 0 || ws[1] <= 0 {
+                    bail!("{}: invalid GroupConvolution filter shape {:?}", l.name, ws);
+                }
+                let out_ch = ws[0].checked_mul(ws[1]).ok_or_else(|| Error::new(format!("{}: GroupConvolution channel overflow", l.name)))?;
+                let mut shape = vec![out_ch, ws[2]];
                 shape.extend_from_slice(&ws[3..]);
                 let s = g.ints(&shape);
                 let t = g.temp(&y);
@@ -663,7 +667,10 @@ fn lower_layer(g: &mut G, source: &MemorySource, l: &Layer, ins: &[String], out:
                     let r = rank_in(0);
                     let a = if axis < 0 { axis + r } else { axis };
                     let dim = l.in_ports.first().and_then(|p| p.1.get(a.max(0) as usize).copied()).filter(|&d| d >= 0).ok_or_else(|| Error::new(format!("{}: a split of a dynamic dimension", l.name)))?;
-                    let rest: i64 = sizes.iter().filter(|&&s| s >= 0).sum();
+                    let rest: i64 = sizes.iter().filter(|&&s| s >= 0).fold(0i64, |a, &b| a.saturating_add(b));
+                    if dim < rest {
+                        bail!("{}: split lengths exceed dimension {dim}", l.name);
+                    }
                     sizes[i] = dim - rest;
                 }
                 let s = g.ints(&sizes);
@@ -698,6 +705,9 @@ fn lower_layer(g: &mut G, source: &MemorySource, l: &Layer, ins: &[String], out:
             let lstm = l.kind == "LSTMSequence";
             let dir = l.attr("direction").unwrap_or("forward");
             let hidden = l.int("hidden_size", 0);
+            if !(1..=(1 << 16)).contains(&hidden) {
+                bail!("{}: invalid recurrent hidden_size {hidden}", l.name);
+            }
             if l.attr("activations").is_some_and(|a| a.replace(' ', "") != if lstm { "sigmoid,tanh,tanh" } else { "sigmoid,tanh" }) || l.float("clip", 0.0) != 0.0 {
                 bail!("{}: recurrent layers with custom activations or clipping are not lowered", l.name);
             }
@@ -728,6 +738,10 @@ fn lower_layer(g: &mut G, source: &MemorySource, l: &Layer, ins: &[String], out:
                 // [zr (W+R), hW, hR] -> W biases [z r hW], R biases [0 0 hR].
                 let bvals = bv.ok_or_else(|| Error::new(format!("{}: the bias must be a constant", l.name)))?;
                 let h = hidden as usize;
+                let need_len = dirs * 4 * h;
+                if bvals.len() < need_len {
+                    bail!("{}: GRU bias has {} values, expected at least {need_len}", l.name, bvals.len());
+                }
                 let mut full = Vec::with_capacity(dirs * 6 * h);
                 for d in 0..dirs {
                     let s = &bvals[d * 4 * h..(d + 1) * 4 * h];
@@ -738,7 +752,7 @@ fn lower_layer(g: &mut G, source: &MemorySource, l: &Layer, ins: &[String], out:
                 g.constant("gru_bias", vec![dirs as i64, 6 * hidden], full)
             } else {
                 let bb = reorder(g, b, hidden, 0);
-                let z = g.constant("zeros", vec![dirs as i64, gates * hidden], vec![0.0; dirs * (gates * hidden).max(0) as usize]);
+                let z = g.constant("zeros", vec![dirs as i64, gates * hidden], vec![0.0; dirs * (gates * hidden) as usize]);
                 let o = g.temp(b);
                 g.node("Concat", &[&bb, &z], &[&o], obj! { "axis" => 1 });
                 o

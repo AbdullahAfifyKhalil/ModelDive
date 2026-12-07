@@ -76,6 +76,9 @@ impl View for Lens {
     fn reset(&mut self) {
         self.job = None;
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
     }
@@ -276,6 +279,9 @@ impl View for Attention {
     }
     fn reset(&mut self) {
         self.job = None;
+    }
+    fn syncs_workspace(&self) -> bool {
+        true
     }
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
@@ -523,6 +529,9 @@ impl View for Attribution {
     fn reset(&mut self) {
         self.job = None;
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
     }
@@ -735,6 +744,9 @@ impl View for Routing {
     fn reset(&mut self) {
         self.job = None;
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
     }
@@ -822,7 +834,113 @@ impl View for Routing {
 
 // ---------------------------------------------------------------------------------------------
 
-type PatchResult = (Vec<String>, Vec<Vec<f32>>, String, String);
+/// `(dst_tokens, recovery_map, answer_label, wrong_label, dst_prompt)`
+type PatchResult = (Vec<String>, Vec<Vec<f32>>, String, String, String);
+
+/// Activation patching against an explicit input-embedding baseline (`Controls::inputs`, e.g.,
+/// true zero-embedding ablation or Gaussian embedding noise), copying clean residual states at
+/// each `(layer, pos)` back into the baseline run.
+fn patching_map_with_inputs(
+    model: &modeldive_engine::model::Model,
+    clean: &[u32],
+    base_inputs: &[(usize, Vec<f32>)],
+    answer: u32,
+    wrong: u32,
+    progress: &crate::jobs::Progress,
+) -> Result<Vec<Vec<f32>>, String> {
+    if clean.is_empty() {
+        return Err(tr("Activation patching needs non-empty prompts."));
+    }
+    let v = model.vocab;
+    if (answer as usize) >= v || (wrong as usize) >= v {
+        return Err(tr("Target token id is outside the model vocabulary."));
+    }
+    let n = clean.len();
+    let diff = |logits: &[f32]| logits[(n - 1) * v + answer as usize] - logits[(n - 1) * v + wrong as usize];
+    let clean_probe = inspect::probe(model, clean, &Controls::default(), modeldive_engine::model::Record { states: true, ..Default::default() })
+        .map_err(|x| x.to_string())?;
+    let clean_diff = diff(&clean_probe.logits);
+    let base_controls = Controls { inputs: base_inputs.to_vec(), ..Default::default() };
+    let corrupt_diff = diff(
+        &inspect::probe(model, clean, &base_controls, modeldive_engine::model::Record::default())
+            .map_err(|x| x.to_string())?
+            .logits,
+    );
+    let delta = clean_diff - corrupt_diff;
+    let span = delta.abs().max(1e-6) * if delta < 0.0 { -1.0 } else { 1.0 };
+    let layers = model.layers();
+    if layers == 0 {
+        return Ok(Vec::new());
+    }
+    let mut out = vec![vec![0f32; n]; layers];
+    for l in 0..layers {
+        for pos in 0..n {
+            if progress.cancelled() {
+                return Err(tr("Stopped."));
+            }
+            let controls = Controls {
+                inputs: base_inputs.to_vec(),
+                patches: vec![(l, pos, clean_probe.state(Some(l), pos).to_vec())],
+                ..Default::default()
+            };
+            let r = inspect::probe(model, clean, &controls, modeldive_engine::model::Record::default()).map_err(|x| x.to_string())?;
+            out[l][pos] = (diff(&r.logits) - corrupt_diff) / span;
+            progress.set((l * n + pos + 1) as f32 / (layers * n) as f32, tr("Patching"));
+        }
+    }
+    Ok(out)
+}
+
+/// Build Gaussian-noised embedding inputs (3 × empirical embedding σ, Meng et al. causal tracing)
+/// for non-BOS token positions using a deterministic Box-Muller PRNG.
+fn gaussian_noise_inputs(model: &modeldive_engine::model::Model, ids: &[u32], start_pos: usize) -> Vec<(usize, Vec<f32>)> {
+    let d = model.hidden;
+    let mut rows: Vec<(usize, Vec<f32>)> = Vec::new();
+    let mut sum_sq = 0.0f64;
+    let mut count = 0usize;
+    for (pos, &id) in ids.iter().enumerate() {
+        if pos < start_pos || (id as usize) >= model.embed.rows {
+            continue;
+        }
+        let mut row = vec![0f32; d];
+        model.embed.row(id as usize, &mut row);
+        for &v in &row {
+            sum_sq += (v as f64) * (v as f64);
+        }
+        count += d;
+        rows.push((pos, row));
+    }
+    let sigma = (sum_sq / count.max(1) as f64).sqrt().max(1e-4) as f32;
+    let noise_std = 3.0 * sigma;
+    let mut rng = 0x9E37_79B9_7F4A_7C15u64;
+    let mut next_u01 = || -> f32 {
+        rng ^= rng << 13;
+        rng ^= rng >> 7;
+        rng ^= rng << 17;
+        (((rng >> 11) as f64 + 0.5) / ((1u64 << 53) as f64)) as f32
+    };
+    for (_, row) in &mut rows {
+        let mut i = 0;
+        while i < row.len() {
+            let u1 = next_u01().max(1e-7);
+            let u2 = next_u01();
+            let mag = (-2.0 * u1.ln()).sqrt() * noise_std;
+            let theta = std::f32::consts::TAU * u2;
+            row[i] += mag * theta.cos();
+            if i + 1 < row.len() {
+                row[i + 1] += mag * theta.sin();
+            }
+            i += 2;
+        }
+    }
+    rows
+}
+
+/// Build true zero-embedding baseline inputs (`0.0` vectors) for all non-BOS token positions.
+fn zero_embedding_inputs(model: &modeldive_engine::model::Model, ids: &[u32], start_pos: usize) -> Vec<(usize, Vec<f32>)> {
+    let d = model.hidden;
+    (start_pos..ids.len()).map(|pos| (pos, vec![0.0f32; d])).collect()
+}
 
 pub struct Patching {
     clean: String,
@@ -866,6 +984,9 @@ impl View for Patching {
     fn reset(&mut self) {
         self.job = None;
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
     }
@@ -875,7 +996,7 @@ impl View for Patching {
         if let Some(l) = ctx.ws.layer {
             s.push_str(&format!("Layer {l} is selected. "));
         }
-        if let Some(Some(Ok((tokens, map, _, _)))) = self.job.as_ref().map(|j| j.result.as_ref()) {
+        if let Some(Some(Ok((tokens, map, _, _, _)))) = self.job.as_ref().map(|j| j.result.as_ref()) {
             let mut best = (0, 0, 0f32);
             for (l, row) in map.iter().enumerate() {
                 for (p, v) in row.iter().enumerate() {
@@ -917,10 +1038,15 @@ impl View for Patching {
         let t = ui.theme.clone();
         let body = header(ui, r, &tr("Activation patching"), &tr("Two prompts of the same length that differ in one fact. Each cell copies the clean run's state at that layer and position into the corrupted run; bright cells bring the clean answer back."));
         let Some(engine) = need_engine(ui, ctx, body) else { return };
-        // Top preset strip + Basic / Advanced toggle.
+        // Top preset strip + Basic / Advanced toggle (persisted across views).
+        self.advanced = ctx.settings.advanced_controls;
         let (strip, rest_body) = body.take_top(36.0);
         let dw = disclosure_width(ui).min(strip.w * 0.35);
         disclosure_toggle(ui, ui.at(strip, strip.w - dw, dw, strip.y + 1.0, 28.0), &mut self.advanced);
+        if self.advanced != ctx.settings.advanced_controls {
+            ctx.settings.advanced_controls = self.advanced;
+            ctx.settings.save_async();
+        }
         let avail_w = (strip.w - dw - 10.0).max(60.0);
         const PRESETS: [(&str, &str, &str, &str, &str); 3] = [
             (mark("Capital (Paris / Rome)"), "The Eiffel Tower is in the city of", "The Colosseum is in the city of", "Paris", "Rome"),
@@ -950,9 +1076,10 @@ impl View for Patching {
         let enc = |s: &str| engine.tokenizer.with_start(engine.tokenizer.encode(s));
         let (a, b) = (enc(&self.clean), enc(&self.corrupt));
         let same = a.len() == b.len();
+        let can_run = !a.is_empty() && (self.ablation_mode != 0 || same);
         let (na, nb) = (a.len(), b.len());
 
-        let mut trigger_run = self.run && same;
+        let mut trigger_run = self.run && can_run;
         let used_h: f32;
         if self.advanced {
             let rows = Rect::new(rest_body.x, rest_body.y, rest_body.w, 34.0 * 2.0 + 10.0).rows(2, 10.0);
@@ -966,17 +1093,17 @@ impl View for Patching {
             ui.text_field(id("patch-answer"), bottom[0], &mut self.answer, &tr("Clean answer"));
             modeldive_ui::audit::bind("run");
             ui.text_field(id("patch-wrong"), bottom[1], &mut self.wrong, &tr("Corrupted answer"));
-            if !running && crate::components::act::button_enabled(ui, "run", ui.at(bottom[2], 0.0, 120.0f32.min(bottom[2].w), bottom[2].y, 34.0), &tr("Patch"), ButtonKind::Primary, same) {
+            if !running && crate::components::act::button_enabled(ui, "run", ui.at(bottom[2], 0.0, 120.0f32.min(bottom[2].w), bottom[2].y, 34.0), &tr("Patch"), ButtonKind::Primary, can_run) {
                 trigger_run = true;
             }
-            if !same && bottom[2].w > 140.0 {
+            if !can_run && self.ablation_mode == 0 && bottom[2].w > 140.0 {
                 ui.label(ui.at(bottom[2], 130.0, bottom[2].w - 130.0, bottom[2].y, 34.0), &trf("{} vs {} tokens: make them equal", &[&na, &nb]), 12.0, Font::Regular, t.warning);
             }
             // Advanced row 3: ablation mode selector + recovery highlight threshold.
             let adv_y = rest_body.y + 88.0;
             let adv_r = Rect::new(rest_body.x, adv_y, rest_body.w, 28.0);
             let mut ax = 0.0f32;
-            for (k, lbl) in [(0usize, mark("Restore (clean → corrupt)")), (1, mark("Noise (corrupt → clean)")), (2, mark("Zero baseline"))] {
+            for (k, lbl) in [(0usize, mark("Restore (clean → corrupt)")), (1, mark("Gaussian noise")), (2, mark("Zero baseline"))] {
                 let s = tr(lbl);
                 let w = pill_width(ui, &s);
                 if ax + w > adv_r.w {
@@ -1004,10 +1131,10 @@ impl View for Patching {
             ui.text_field(id("patch-clean"), halves[0], &mut self.clean, &tr("Clean prompt"));
             modeldive_ui::audit::bind("run");
             ui.text_field(id("patch-corrupt"), halves[1], &mut self.corrupt, &tr("Corrupted prompt (same number of tokens)"));
-            if !running && crate::components::act::button_enabled(ui, "run", ui.at(rest_body, rest_body.w - btn_w, btn_w, rest_body.y, 34.0), &tr("Patch"), ButtonKind::Primary, same) {
+            if !running && crate::components::act::button_enabled(ui, "run", ui.at(rest_body, rest_body.w - btn_w, btn_w, rest_body.y, 34.0), &tr("Patch"), ButtonKind::Primary, can_run) {
                 trigger_run = true;
             }
-            if !same {
+            if !can_run && self.ablation_mode == 0 {
                 ui.label(ui.at(rest_body, 0.0, rest_body.w, rest_body.y + 38.0, 20.0), &trf("{} vs {} tokens: make them equal", &[&na, &nb]), 12.0, Font::Regular, t.warning);
                 used_h = 64.0;
             } else {
@@ -1019,27 +1146,33 @@ impl View for Patching {
             self.run = false;
             let e = engine.clone();
             let (answer, wrong) = (self.answer.clone(), self.wrong.clone());
-            let mode = if self.advanced { self.ablation_mode } else { 0 };
+            let (clean_prompt, corrupt_prompt) = (self.clean.clone(), self.corrupt.clone());
+            let mode = self.ablation_mode;
             self.job = Some(Job::spawn_model(move |p| {
                 let first = |w: &str| {
                     let s = e.tokenizer.encode(&format!(" {}", w.trim()));
                     s.first().copied().ok_or_else(|| tr("Give both answers"))
                 };
                 let (x, y) = (first(&answer)?, first(&wrong)?);
-                let (src, dst, tgt, alt) = match mode {
-                    1 => (b.clone(), a.clone(), y, x),
-                    2 => {
-                        let pad = e.tokenizer.encode(" ").first().copied().unwrap_or(0);
-                        let mut z = vec![pad; a.len()];
-                        if let Some(&first_tok) = a.first() {
-                            z[0] = first_tok;
-                        }
-                        (a.clone(), z, x, y)
+                let has_bos = e.tokenizer.start_token.or(e.tokenizer.bos).is_some_and(|bos| a.first() == Some(&bos));
+                let start_pos = usize::from(has_bos && a.len() > 1);
+                let (dst_tokens, dst_prompt, map) = match mode {
+                    1 => {
+                        let base_inputs = gaussian_noise_inputs(&e.model, &a, start_pos);
+                        let map = patching_map_with_inputs(&e.model, &a, &base_inputs, x, y, p)?;
+                        (token_texts(&e, &a), clean_prompt, map)
                     }
-                    _ => (a.clone(), b.clone(), x, y),
+                    2 => {
+                        let base_inputs = zero_embedding_inputs(&e.model, &a, start_pos);
+                        let map = patching_map_with_inputs(&e.model, &a, &base_inputs, x, y, p)?;
+                        (token_texts(&e, &a), clean_prompt, map)
+                    }
+                    _ => {
+                        let map = inspect::patching_map(&e.model, &a, &b, x, y, &|k| p.set(k as f32, tr("Patching"))).map_err(|x| x.to_string())?;
+                        (token_texts(&e, &b), corrupt_prompt, map)
+                    }
                 };
-                let map = inspect::patching_map(&e.model, &src, &dst, tgt, alt, &|k| p.set(k as f32, tr("Patching"))).map_err(|x| x.to_string())?;
-                Ok((token_texts(&e, &dst), map, util::visible(&e.tokenizer.decode(&[tgt], false)), util::visible(&e.tokenizer.decode(&[alt], false))))
+                Ok((dst_tokens, map, util::visible(&e.tokenizer.decode(&[x], false)), util::visible(&e.tokenizer.decode(&[y], false)), dst_prompt))
             }));
         }
         let area = rest_body.pad(0.0, used_h, 0.0, 0.0);
@@ -1053,14 +1186,13 @@ impl View for Patching {
                 working(ui, area, &trf("Running {} patched passes", &[&(engine.model.layers() * na)]), k);
             }
             Some(Err(e)) => error(ui, area, &e.clone()),
-            Some(Ok((tokens, map, x, y))) => {
-                let (tokens, map, x, y) = (tokens.clone(), map.clone(), x.clone(), y.clone());
+            Some(Ok((tokens, map, x, y, dst_prompt))) => {
+                let (tokens, map, x, y, dst_prompt) = (tokens.clone(), map.clone(), x.clone(), y.clone(), dst_prompt.clone());
                 let layers = map.len();
                 let n = tokens.len();
                 let flat: Vec<f32> = map.iter().rev().flatten().copied().collect();
                 let (row_r, area) = area.take_top(30.0);
-                let clean = self.clean.clone();
-                crate::components::tokens::token_row(ui, ctx, row_r, &tokens, &clean, "Patching");
+                crate::components::tokens::token_row(ui, ctx, row_r, &tokens, &dst_prompt, "Patching");
                 let card = Rect::new(area.x, area.y, area.w, area.h);
                 let inner = ui.panel(card, &trf("Share of “{}” over “{}” brought back (last layer at the top)", &[&x, &y]));
                 let (labels, rest) = inner.take_left(70.0);
@@ -1069,7 +1201,7 @@ impl View for Patching {
                 let hit = charts::heatmap_dir(ui, map_r, &flat, layers, n, true, rtl, &|r, c, v| trf("layer {}, “{}”: {}% recovered", &[&(layers - 1 - r), &tokens[c], &format!("{:.0}", v * 100.0)]));
                 let step = map_r.h / layers as f32;
                 let cw = map_r.w / n.max(1) as f32;
-                if self.advanced && self.threshold > 0.01 {
+                if self.threshold > 0.01 {
                     for (l, row) in map.iter().enumerate() {
                         for (c, &v) in row.iter().enumerate() {
                             if v >= self.threshold {
@@ -1156,6 +1288,9 @@ impl View for Steering {
     fn reset(&mut self) {
         self.job = None;
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn context(&self, ctx: &Ctx) -> String {
         let mut s = format!("Steering towards \"{}\" and away from \"{}\" at layer {}, strength {:.1}, prompt \"{}\". ", self.plus, self.minus, ctx.ws.layer.map_or("middle".to_string(), |l| l.to_string()), self.strength, self.prompt);
         if let Some(Some(Ok((plain, steered)))) = self.job.as_ref().map(|j| j.result.as_ref()) {
@@ -1190,10 +1325,15 @@ impl View for Steering {
         let Some(engine) = need_engine(ui, ctx, body) else { return };
         let layers = engine.model.layers();
         self.sync.pull(&ctx.ws, &mut self.prompt);
-        // Top preset strip + Basic / Advanced toggle.
+        // Top preset strip + Basic / Advanced toggle (persisted across views).
+        self.advanced = ctx.settings.advanced_controls;
         let (strip, rest_body) = body.take_top(36.0);
         let dw = disclosure_width(ui).min(strip.w * 0.35);
         disclosure_toggle(ui, ui.at(strip, strip.w - dw, dw, strip.y + 1.0, 28.0), &mut self.advanced);
+        if self.advanced != ctx.settings.advanced_controls {
+            ctx.settings.advanced_controls = self.advanced;
+            ctx.settings.save_async();
+        }
         let avail_w = (strip.w - dw - 10.0).max(60.0);
         const CONCEPTS: [(&str, &str, &str); 3] = [
             (mark("Positive / Negative"), "I love this, it is wonderful and makes me happy", "I hate this, it is awful and makes me angry"),
@@ -1287,20 +1427,27 @@ impl View for Steering {
             let e: Arc<Engine> = engine.clone();
             let (plus, minus, prompt) = (self.plus.clone(), self.minus.clone(), self.prompt.clone());
             let strength = self.strength;
-            let normalize_dir = self.advanced && self.normalize_dir;
-            let clamp_norm = self.advanced && self.clamp_norm;
-            let max_tok = if self.advanced { self.max_tokens.round().clamp(16.0, 128.0) as usize } else { 48 };
+            let normalize_dir = self.normalize_dir;
+            let clamp_norm = self.clamp_norm;
+            let max_tok = self.max_tokens.round().clamp(16.0, 128.0) as usize;
             self.job = Some(Job::spawn_model(move |_| {
                 let enc = |s: &str| e.tokenizer.with_start(e.tokenizer.encode(s));
                 let mut direction = inspect::steering_vector(&e.model, layer, &[enc(&plus)], &[enc(&minus)]).map_err(|x| x.to_string())?;
-                if normalize_dir || clamp_norm {
+                if normalize_dir {
                     let norm = direction.iter().map(|v| v * v).sum::<f32>().sqrt().max(1e-8);
-                    if normalize_dir {
-                        for v in &mut direction {
-                            *v /= norm;
-                        }
-                    } else if clamp_norm && norm > 4.0 {
-                        let scale = 4.0 / norm;
+                    for v in &mut direction {
+                        *v /= norm;
+                    }
+                }
+                // Apply strength first so norm clamping caps the actual steering perturbation
+                // `||strength * direction|| <= 4.0` rather than clamping before scaling.
+                for v in &mut direction {
+                    *v *= strength;
+                }
+                if clamp_norm {
+                    let eff_norm = direction.iter().map(|v| v * v).sum::<f32>().sqrt();
+                    if eff_norm > 4.0 {
+                        let scale = 4.0 / eff_norm;
                         for v in &mut direction {
                             *v *= scale;
                         }
@@ -1315,7 +1462,7 @@ impl View for Steering {
                     Ok(e.tokenizer.decode(&steps.iter().map(|s| s.token).collect::<Vec<_>>(), true))
                 };
                 let plain = write(Controls::default())?;
-                let steered = write(Controls { steering: vec![(layer, direction, strength)], ..Default::default() })?;
+                let steered = write(Controls { steering: vec![(layer, direction, 1.0)], ..Default::default() })?;
                 Ok((plain, steered))
             }));
         }

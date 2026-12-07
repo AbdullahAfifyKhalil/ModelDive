@@ -127,6 +127,8 @@ pub struct ModelSession {
     pause: Arc<AtomicBool>,
     stop: Arc<AtomicBool>,
     quit: Arc<AtomicBool>,
+    /// Set by the worker thread only after the `Engine` has actually been dropped (frees multi-GB RAM).
+    dropped: Arc<AtomicBool>,
     tx: Option<Sender<Msg>>,
     /// A run asked for while still queued or loading (sent once loaded).
     pending: Option<(String, usize, f32)>,
@@ -173,6 +175,8 @@ impl ModelSession {
 /// Every extra model session.
 pub struct Sessions {
     pub list: Vec<ModelSession>,
+    /// Sessions currently unloading whose worker thread has not yet dropped its `Engine`.
+    unloading: Vec<(u64, Arc<AtomicBool>)>,
     next: u64,
     /// Changes whenever something the headset shows changes (cheap check for the scene).
     pub rev: u64,
@@ -180,8 +184,26 @@ pub struct Sessions {
 
 impl Default for Sessions {
     fn default() -> Self {
-        Sessions { list: Vec::new(), next: 1, rev: 0 }
+        Sessions { list: Vec::new(), unloading: Vec::new(), next: 1, rev: 0 }
     }
+}
+
+/// 2-second TTL cache for OS memory queries so `Sessions::tick()` never calls OS syscalls at 120 Hz.
+fn cached_memory() -> (Option<u64>, Option<u64>) {
+    static CACHE: Mutex<Option<(std::time::Instant, Option<u64>, Option<u64>)>> = Mutex::new(None);
+    if let Ok(g) = CACHE.lock() {
+        if let Some((at, avail, in_use)) = *g {
+            if at.elapsed() < std::time::Duration::from_secs(2) {
+                return (avail, in_use);
+            }
+        }
+    }
+    let avail = modeldive_ui::sys::memory_available();
+    let in_use = modeldive_ui::sys::memory_in_use();
+    if let Ok(mut g) = CACHE.lock() {
+        *g = Some((std::time::Instant::now(), avail, in_use));
+    }
+    (avail, in_use)
 }
 
 /// One load at a time, so each session's measured memory is its own.
@@ -204,12 +226,7 @@ pub fn budget() -> u64 {
     (modeldive_ui::sys::memory_installed().unwrap_or(8 << 30) as f64 * 0.85) as u64
 }
 
-/// What running `path` needs, from the file alone: weights, a 2,048-token KV cache (f32 keys and
-/// values per layer, from the config) and one step's working memory.
-pub fn estimate(path: &Path) -> Result<(u64, String), String> {
-    let src = modeldive_engine::gguf::open(path).map_err(|e| e.to_string())?;
-    let weights: u64 = src.tensors().iter().map(|t| t.nbytes).sum();
-    let cfg = src.config();
+fn estimate_from_config(weights: u64, cfg: &Json) -> (u64, String) {
     let num = |keys: &[&str]| keys.iter().find_map(|k| cfg.get(k).or_else(|| cfg.at(&["text_config", k])).and_then(Json::as_f64)).unwrap_or(0.0);
     let layers = num(&["num_hidden_layers", "n_layer", "num_layers", "block_count"]).max(1.0);
     let heads = num(&["num_attention_heads", "n_head"]).max(1.0);
@@ -220,7 +237,47 @@ pub fn estimate(path: &Path) -> Result<(u64, String), String> {
     let kv = 2.0 * layers * kv_heads * head_dim * 4.0 * 2048.0;
     let step = (hidden * 16.0 + vocab) * 4.0 + heads * 4096.0 * 4.0;
     let need = weights as f64 + kv + step;
-    Ok((need as u64, cfg.get("model_type").and_then(Json::as_str).unwrap_or("").to_string()))
+    (need as u64, cfg.get("model_type").and_then(Json::as_str).unwrap_or("").to_string())
+}
+
+/// Fast, non-blocking estimate of what running `path` needs (filesystem sizes + `config.json`,
+/// never calling `gguf::open` on the UI thread; the worker verifies exact metadata off-thread).
+pub fn estimate(path: &Path) -> Result<(u64, String), String> {
+    if !path.exists() {
+        return Err(format!("not found: {}", path.display()));
+    }
+    if path.is_dir() {
+        let mut weights = 0u64;
+        if let Ok(rd) = std::fs::read_dir(path) {
+            for e in rd.flatten() {
+                let p = e.path();
+                if p.is_file() {
+                    let ext = p.extension().and_then(|x| x.to_str()).unwrap_or("").to_ascii_lowercase();
+                    if matches!(ext.as_str(), "safetensors" | "bin" | "gguf" | "pt" | "pth" | "onnx" | "mlmodel") {
+                        weights = weights.saturating_add(e.metadata().map(|m| m.len()).unwrap_or(0));
+                    }
+                }
+            }
+        }
+        let cfg = std::fs::read_to_string(path.join("config.json"))
+            .ok()
+            .and_then(|t| Json::parse(&t).ok())
+            .unwrap_or(Json::Null);
+        return Ok(estimate_from_config(weights, &cfg));
+    }
+    let meta = std::fs::metadata(path).map_err(|e| e.to_string())?;
+    let weights = meta.len();
+    let cfg = path
+        .parent()
+        .and_then(|d| std::fs::read_to_string(d.join("config.json")).ok())
+        .and_then(|t| Json::parse(&t).ok())
+        .unwrap_or(Json::Null);
+    if !matches!(cfg, Json::Null) {
+        return Ok(estimate_from_config(weights, &cfg));
+    }
+    // Single-file model (e.g. GGUF): fast heuristic overhead until worker reads exact header.
+    let overhead = (weights / 6).clamp(16 << 20, 2 << 30);
+    Ok((weights.saturating_add(overhead), String::new()))
 }
 
 impl Sessions {
@@ -231,9 +288,16 @@ impl Sessions {
         self.list.iter_mut().find(|s| s.id == id)
     }
 
-    /// Bytes held by sessions that are loading or loaded.
+    /// Bytes held by sessions that are loading, loaded, or still dropping their `Engine`.
     pub fn committed(&self) -> u64 {
-        self.list.iter().filter(|s| s.status().holds()).map(|s| s.need).sum()
+        let active: u64 = self.list.iter().filter(|s| s.status().holds()).map(|s| s.need).sum();
+        let dropping: u64 = self
+            .unloading
+            .iter()
+            .filter(|(_, d)| !d.load(Ordering::Acquire))
+            .map(|(n, _)| *n)
+            .sum();
+        active.saturating_add(dropping)
     }
 
     /// Add a model: estimate, then refuse, queue or start loading it. Returns its id and what happened.
@@ -243,7 +307,7 @@ impl Sessions {
         self.next += 1;
         let name = path.file_name().and_then(|f| f.to_str()).unwrap_or("model").to_string();
         let k = self.list.len() as f32 + 1.0;
-        let s = ModelSession { id, path: path.to_path_buf(), name, need, place: [1.8 * k, 0.0, 0.0], scale: 1.0, live: Arc::new(Mutex::new(Live::default())), pause: Arc::default(), stop: Arc::default(), quit: Arc::default(), tx: None, pending: None, engine: Arc::default() };
+        let s = ModelSession { id, path: path.to_path_buf(), name, need, place: [1.8 * k, 0.0, 0.0], scale: 1.0, live: Arc::new(Mutex::new(Live::default())), pause: Arc::default(), stop: Arc::default(), quit: Arc::default(), dropped: Arc::new(AtomicBool::new(false)), tx: None, pending: None, engine: Arc::default() };
         let budget = budget();
         let said = if need > budget {
             let why = trf("Refused: it needs about {} and this computer allows {} for models.", &[&util::bytes(need as f64), &util::bytes(budget as f64)]);
@@ -263,13 +327,15 @@ impl Sessions {
 
     /// Start queued sessions that now fit, hand pending runs to loaded ones. Call every frame.
     pub fn tick(&mut self) {
+        self.unloading.retain(|(_, d)| !d.load(Ordering::Acquire));
         let budget = budget();
+        let mut free_opt: Option<u64> = None;
         for i in 0..self.list.len() {
             if self.list[i].status() == Status::Queued && self.list[i].tx.is_none() {
                 let committed = self.committed();
-                let free = modeldive_ui::sys::memory_available().unwrap_or(u64::MAX);
+                let free = *free_opt.get_or_insert_with(|| cached_memory().0.unwrap_or(u64::MAX));
                 let need = self.list[i].need;
-                if committed + need <= budget && need <= free.saturating_add(need / 2) {
+                if committed.saturating_add(need) <= budget && need <= free.saturating_add(need / 2) {
                     self.start(i);
                 } else if need > free.saturating_add(need / 2) {
                     self.list[i].set(Status::Queued, trf("Queued: it needs about {}, and only {} of memory is free right now.", &[&util::bytes(need as f64), &util::bytes(free as f64)]));
@@ -290,9 +356,11 @@ impl Sessions {
         let (tx, rx) = channel();
         s.tx = Some(tx);
         s.set(Status::Loading, String::new());
-        let (path, live, pause, stop, quit, slot) = (s.path.clone(), s.live.clone(), s.pause.clone(), s.stop.clone(), s.quit.clone(), s.engine.clone());
-        if let Err(e) = std::thread::Builder::new().name(format!("model-session-{}", s.id)).spawn(move || worker(path, live, pause, stop, quit, rx, slot)) {
+        let (path, live, pause, stop, quit, dropped, slot) = (s.path.clone(), s.live.clone(), s.pause.clone(), s.stop.clone(), s.quit.clone(), s.dropped.clone(), s.engine.clone());
+        let dropped_w = dropped.clone();
+        if let Err(e) = std::thread::Builder::new().name(format!("model-session-{}", s.id)).stack_size(8 << 20).spawn(move || worker(path, live, pause, stop, quit, dropped_w, rx, slot)) {
             s.tx = None;
+            dropped.store(true, Ordering::Release);
             s.set(Status::Failed, trf("Could not start session thread: {}", &[&e]));
         }
         self.rev += 1;
@@ -349,14 +417,19 @@ impl Sessions {
         Ok(r)
     }
 
-    /// Free its memory (the thread drops the engine); the entry is removed.
+    /// Free its memory (the thread drops the engine); queued sessions wait until the engine
+    /// actually finishes dropping so peak memory does not spike into an OOM.
     pub fn unload(&mut self, id: u64) -> Result<String, String> {
         let i = self.list.iter().position(|s| s.id == id).ok_or_else(|| format!("no model session {id}"))?;
         let s = self.list.remove(i);
+        let had_worker = s.tx.is_some();
         s.quit.store(true, Ordering::SeqCst);
         s.stop.store(true, Ordering::SeqCst);
         s.pause.store(false, Ordering::SeqCst);
         drop(s.tx);
+        if had_worker && !s.dropped.load(Ordering::Acquire) {
+            self.unloading.push((s.need, s.dropped));
+        }
         self.rev += 1;
         self.tick();
         Ok(format!("{}: unloaded", s.name))
@@ -376,19 +449,21 @@ impl Sessions {
     }
 
     pub fn to_json(&self) -> Json {
+        let (avail, in_use) = cached_memory();
         obj! {
             "sessions" => Json::Array(self.list.iter().map(ModelSession::to_json).collect()),
             "budget_bytes" => budget() as i64, "committed_bytes" => self.committed() as i64,
-            "memory_available" => modeldive_ui::sys::memory_available().unwrap_or(0) as i64,
-            "memory_in_use" => modeldive_ui::sys::memory_in_use().unwrap_or(0) as i64,
+            "memory_available" => avail.unwrap_or(0) as i64,
+            "memory_in_use" => in_use.unwrap_or(0) as i64,
         }
     }
 
-    /// A fingerprint of what the headset shows (status, written count), to republish on change.
+    /// Lightweight fingerprint of what the headset shows (reads only `written` & `status`,
+    /// without cloning generated text or token vectors on every frame).
     pub fn key(&self) -> u64 {
         self.list.iter().fold(self.rev, |h, s| {
-            let l = s.snapshot();
-            h.wrapping_mul(31).wrapping_add(s.id * 1000 + l.written as u64 * 10 + l.status as u64)
+            let (written, status) = s.live.lock().map(|l| (l.written as u64, l.status as u64)).unwrap_or((0, Status::Failed as u64));
+            h.wrapping_mul(31).wrapping_add(s.id.wrapping_mul(1000).wrapping_add(written.wrapping_mul(10)).wrapping_add(status))
         })
     }
 
@@ -449,7 +524,17 @@ fn now() -> f64 {
 }
 
 /// The run thread of one session: load (one at a time), then wait for runs.
-fn worker(path: PathBuf, live: Arc<Mutex<Live>>, pause: Arc<AtomicBool>, stop: Arc<AtomicBool>, quit: Arc<AtomicBool>, rx: Receiver<Msg>, slot: Arc<Mutex<Option<Arc<crate::Engine>>>>) {
+#[allow(clippy::too_many_arguments)]
+fn worker(path: PathBuf, live: Arc<Mutex<Live>>, pause: Arc<AtomicBool>, stop: Arc<AtomicBool>, quit: Arc<AtomicBool>, dropped: Arc<AtomicBool>, rx: Receiver<Msg>, slot: Arc<Mutex<Option<Arc<crate::Engine>>>>) {
+    struct DropSignal(Arc<AtomicBool>);
+    impl Drop for DropSignal {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::Release);
+        }
+    }
+    // Dropped LAST when this worker function returns, guaranteeing `engine` and `slot` have
+    // already released their memory before `Sessions::tick()` allows a queued session to start.
+    let _drop_signal = DropSignal(dropped);
     let set = |f: &dyn Fn(&mut Live)| {
         if let Ok(mut l) = live.lock() {
             f(&mut l);
@@ -460,6 +545,7 @@ fn worker(path: PathBuf, live: Arc<Mutex<Live>>, pause: Arc<AtomicBool>, stop: A
         if quit.load(Ordering::SeqCst) {
             return;
         }
+        let _core_stop = modeldive_core::stop::install(quit.clone());
         let _stop = modeldive_engine::stop::install(quit.clone());
         let progress = crate::jobs::Progress::with_cancel(quit.clone());
         let before = modeldive_ui::sys::memory_in_use().unwrap_or(0);
@@ -527,6 +613,10 @@ fn worker(path: PathBuf, live: Arc<Mutex<Live>>, pause: Arc<AtomicBool>, stop: A
         let mut busy = 0.0f64;
         let mut written = 0usize;
         let mut out_ids: Vec<u32> = Vec::new();
+        // Incremental O(N) token decoding: commit stable prefixes every 16 tokens so decode never
+        // re-scans the entire history in O(N²).
+        let mut committed_text = String::new();
+        let mut committed_ids = 0usize;
         let r = session.generate(&ids, &sampling, max_tokens, &stop_ids, |step| {
             // Pausing holds the thread between tokens (the cache stays); time paused is not counted.
             busy += clock.elapsed().as_secs_f64();
@@ -544,7 +634,26 @@ fn worker(path: PathBuf, live: Arc<Mutex<Live>>, pause: Arc<AtomicBool>, stop: A
             written += 1;
             out_ids.push(step.token);
             let piece = util::visible(&engine.tokenizer.decode(&[step.token], false));
-            let text = engine.tokenizer.decode(&out_ids, true);
+            let window = &out_ids[committed_ids..];
+            let mut tail = engine.tokenizer.decode(window, true);
+            if window.len() >= 32 {
+                let split = 16;
+                let head = engine.tokenizer.decode(&window[..split], true);
+                let rest = engine.tokenizer.decode(&window[split..], true);
+                if !head.contains('\u{FFFD}') && !rest.contains('\u{FFFD}') && tail.len() == head.len() + rest.len() && tail.starts_with(&head) && tail.ends_with(&rest) {
+                    committed_text.push_str(&head);
+                    committed_ids += split;
+                    tail = rest;
+                }
+            }
+            let text = if committed_text.is_empty() {
+                tail
+            } else {
+                let mut full = String::with_capacity(committed_text.len() + tail.len());
+                full.push_str(&committed_text);
+                full.push_str(&tail);
+                full
+            };
             let cache = (ids.len() + written) as u64 * kv_per_token + state;
             let (w, b) = (written, busy);
             set(&|l| {
@@ -579,6 +688,7 @@ fn worker(path: PathBuf, live: Arc<Mutex<Live>>, pause: Arc<AtomicBool>, stop: A
     if let Ok(mut s) = slot.lock() {
         *s = None;
     }
+    drop(engine);
     set(&|l| l.status = Status::Unloaded);
 }
 
@@ -595,12 +705,18 @@ mod tests {
         let mut s = Sessions::default();
         let (a, said) = s.add(&tiny).unwrap();
         assert_eq!(s.get(a).unwrap().status(), Status::Loading, "{said}");
-        // A second copy does not fit beside the first: queued with a reason, started after unload.
+        // A second copy does not fit beside the first: queued with a reason, started after unload drops.
         let (b, said) = s.add(&tiny).unwrap();
         assert_eq!(s.get(b).unwrap().status(), Status::Queued, "{said}");
         assert!(said.contains("Queued"), "{said}");
         s.unload(a).unwrap();
-        assert_eq!(s.get(b).unwrap().status(), Status::Loading);
+        let wait_drop = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while s.get(b).unwrap().status() == Status::Queued {
+            assert!(std::time::Instant::now() < wait_drop, "queued session never started after unload");
+            s.tick();
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(matches!(s.get(b).unwrap().status(), Status::Loading | Status::Ready));
         TEST_BUDGET.store(1000, std::sync::atomic::Ordering::Relaxed);
         let (c, said) = s.add(&tiny).unwrap();
         assert_eq!(s.get(c).unwrap().status(), Status::Refused, "{said}");

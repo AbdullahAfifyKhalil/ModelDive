@@ -133,9 +133,14 @@ fn storage(data_type: i64) -> Option<Storage> {
         11 => Storage::F64,
         12 => Storage::U32,
         13 => Storage::U64,
+        14 => Storage::C64,
+        15 => Storage::C128,
         16 => Storage::BF16,
         17 => Storage::F8E4M3,
+        18 => Storage::F8E4M3FNUZ,
         19 => Storage::F8E5M2,
+        20 => Storage::F8E5M2FNUZ,
+        24 => Storage::F8E8M0,
         _ => return None,
     })
 }
@@ -143,13 +148,36 @@ fn storage(data_type: i64) -> Option<Storage> {
 fn data_type_name(data_type: i64) -> String {
     match data_type {
         8 => "string".into(),
-        14 => "complex64".into(),
-        15 => "complex128".into(),
-        18 => "float8e4m3fnuz".into(),
-        20 => "float8e5m2fnuz".into(),
         21 => "uint4".into(),
         22 => "int4".into(),
+        23 => "float4e2m1".into(),
+        25 => "uint2".into(),
+        26 => "int2".into(),
         other => storage(other).map_or_else(|| format!("type{other}"), |s| s.name().to_string()),
+    }
+}
+
+/// Bits per element for packed sub-byte ONNX opset 20–29 dtypes (UINT4, INT4, FLOAT4E2M1, UINT2, INT2).
+fn subbyte_bits(data_type: i64) -> Option<u64> {
+    match data_type {
+        21..=23 => Some(4),
+        25 | 26 => Some(2),
+        _ => None,
+    }
+}
+
+fn decode_subbyte(data_type: i64, raw: &[u8], numel: usize) -> Vec<f32> {
+    match data_type {
+        21 => crate::dtype::decode_int4_packed(raw, numel, false),
+        22 => crate::dtype::decode_int4_packed(raw, numel, true),
+        23 => {
+            let mut out = Vec::with_capacity(numel);
+            crate::dtype::decode_f4_packed(raw, 0, numel, &mut out);
+            out
+        }
+        25 => crate::dtype::decode_uint2_packed(raw, numel),
+        26 => crate::dtype::decode_int2_packed(raw, numel),
+        _ => Vec::new(),
     }
 }
 
@@ -295,6 +323,8 @@ fn tensor_json(t: &Message, limit: i64) -> Result<Json> {
         if let Some(raw) = f.iter().find_map(|(n, v)| match (n, v) { (9, Field::Bytes(r, _)) => Some(*r), _ => None }) {
             if let Some(s) = storage(data_type) {
                 s.decode(raw, &mut values)?;
+            } else if subbyte_bits(data_type).is_some() {
+                values = decode_subbyte(data_type, raw, numel.max(0) as usize);
             }
         } else {
             values = typed_values(&f, data_type)?;
@@ -419,25 +449,63 @@ impl OnnxSource {
             bail!("{name} is larger than an ONNX file can be");
         }
         let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-        // A large binary file on a server: parse a skeleton without its weights (they stay remote).
-        let raw_bytes = if blob.is_remote() && blob.len() > 2 << 20 && ext != "onnxtxt" && ext != "textproto" {
-            super::onnx_skim::skeleton(&blob, &name)?
-        } else {
-            blob.read(0, blob.len() as usize)?
-        };
-        let head = &raw_bytes[..raw_bytes.len().min(4096)];
-        let from_text = sniff_text(head, &ext);
-        let bytes = if from_text {
-            if is_dsl_text(&raw_bytes) {
-                parse_onnx_dsl(&raw_bytes).map_err(|e| Error::new(format!("Could not parse {name}: {e}")))?
+        // Memory-map local binary `.onnx` files to avoid copying multi-GB weights into heap RAM.
+        let mut owned_bytes: Vec<u8> = Vec::new();
+        let mut mapped_file: Option<std::sync::Arc<crate::map::Mapping>> = None;
+        let from_text: bool;
+        if blob.is_remote() && blob.len() > 2 << 20 && ext != "onnxtxt" && ext != "textproto" {
+            owned_bytes = super::onnx_skim::skeleton(&blob, &name)?;
+            from_text = false;
+        } else if !blob.is_remote() && ext != "onnxtxt" && ext != "textproto" {
+            if let Ok(map) = crate::map::Mapping::open(path) {
+                let head = &map.bytes()[..map.bytes().len().min(4096)];
+                if sniff_text(head, &ext) {
+                    from_text = true;
+                    owned_bytes = if is_dsl_text(map.bytes()) {
+                        parse_onnx_dsl(map.bytes()).map_err(|e| Error::new(format!("Could not parse {name}: {e}")))?
+                    } else {
+                        let tm = crate::codec::textproto::parse(map.bytes()).map_err(|e| Error::new(format!("Could not parse {name}: {e}")))?;
+                        encode_textproto_model(&tm)
+                    };
+                } else {
+                    from_text = false;
+                    mapped_file = Some(map);
+                }
             } else {
-                let tm = crate::codec::textproto::parse(&raw_bytes).map_err(|e| Error::new(format!("Could not parse {name}: {e}")))?;
-                encode_textproto_model(&tm)
+                let raw_bytes = blob.read(0, blob.len() as usize)?;
+                let head = &raw_bytes[..raw_bytes.len().min(4096)];
+                from_text = sniff_text(head, &ext);
+                owned_bytes = if from_text {
+                    if is_dsl_text(&raw_bytes) {
+                        parse_onnx_dsl(&raw_bytes).map_err(|e| Error::new(format!("Could not parse {name}: {e}")))?
+                    } else {
+                        let tm = crate::codec::textproto::parse(&raw_bytes).map_err(|e| Error::new(format!("Could not parse {name}: {e}")))?;
+                        encode_textproto_model(&tm)
+                    }
+                } else {
+                    raw_bytes
+                };
             }
         } else {
-            raw_bytes
+            let raw_bytes = blob.read(0, blob.len() as usize)?;
+            let head = &raw_bytes[..raw_bytes.len().min(4096)];
+            from_text = sniff_text(head, &ext);
+            owned_bytes = if from_text {
+                if is_dsl_text(&raw_bytes) {
+                    parse_onnx_dsl(&raw_bytes).map_err(|e| Error::new(format!("Could not parse {name}: {e}")))?
+                } else {
+                    let tm = crate::codec::textproto::parse(&raw_bytes).map_err(|e| Error::new(format!("Could not parse {name}: {e}")))?;
+                    encode_textproto_model(&tm)
+                }
+            } else {
+                raw_bytes
+            };
+        }
+        let bytes: &[u8] = match &mapped_file {
+            Some(m) => m.bytes(),
+            None => &owned_bytes,
         };
-        let model = Message { bytes: &bytes, base: 0 };
+        let model = Message { bytes, base: 0 };
         let mut metadata = Json::object();
         let mut opsets = Json::object();
         let mut producer = (String::new(), String::new());
@@ -518,16 +586,20 @@ impl OnnxSource {
                         Some(s) => {
                             let need = numel.checked_mul(s.size() as u64).ok_or_else(|| Error::new(format!("{name}: initializer {tensor_name} size overflows")))?;
                             let place = if external {
-                                let file = folder.join(ext.get("location").cloned().unwrap_or_default());
-                                let inside = file.canonicalize().ok().zip(folder.canonicalize().ok()).is_some_and(|(f, d)| f.starts_with(d));
+                                let loc = ext.get("location").map(String::as_str).unwrap_or("");
+                                let safe_file = crate::map::safe_rel_path(&folder, loc).ok();
                                 let length = ext.get("length").and_then(|o| o.parse::<u64>().ok());
                                 let offset = ext.get("offset").and_then(|o| o.parse::<u64>().ok()).unwrap_or(0);
-                                let fits = std::fs::metadata(&file).map(|m| m.len()).ok().or_else(|| crate::remote::lookup(&file).map(|r| r.size)).is_some_and(|n| offset.checked_add(need).is_some_and(|end| end <= n));
                                 if length.is_some_and(|l| l != need) {
                                     bail!("{name}: initializer {tensor_name} says its external data is {} bytes, but shape {dims:?} needs {need}", length.unwrap_or(0));
                                 }
-                                if inside && file.is_file() && (fits || crate::remote::lookup(&file).is_some()) {
-                                    Data::External { file, offset: ext.get("offset").and_then(|o| o.parse().ok()).unwrap_or(0) }
+                                if let Some(file) = safe_file {
+                                    let fits = std::fs::metadata(&file).map(|m| m.len()).ok().or_else(|| crate::remote::lookup(&file).map(|r| r.size)).is_some_and(|n| offset.checked_add(need).is_some_and(|end| end <= n));
+                                    if file.is_file() && (fits || crate::remote::lookup(&file).is_some()) {
+                                        Data::External { file, offset }
+                                    } else {
+                                        Data::Missing
+                                    }
                                 } else {
                                     Data::Missing
                                 }
@@ -549,6 +621,33 @@ impl OnnxSource {
                             }
                             tensors.push(info);
                             data.push((s, place));
+                        }
+                        None if subbyte_bits(data_type).is_some() => {
+                            let bits = subbyte_bits(data_type).unwrap();
+                            let need = numel.checked_mul(bits).map(|b| b.div_ceil(8)).ok_or_else(|| Error::new(format!("{name}: initializer {tensor_name} size overflows")))?;
+                            let decoded = if let Some((at, len)) = raw {
+                                if (len as u64) < need || numel > 1 << 28 {
+                                    None
+                                } else {
+                                    Some(decode_subbyte(data_type, &bytes[at..at + len], numel as usize))
+                                }
+                            } else {
+                                let v = typed_values(&fields, data_type)?;
+                                (v.len() as u64 == numel).then_some(v)
+                            };
+                            match decoded {
+                                Some(vals) => {
+                                    tensors.push(TensorInfo::new(&tensor_name, dims, data_type_name(data_type), need));
+                                    data.push((Storage::F32, Data::Decoded(vals)));
+                                }
+                                None => {
+                                    tensors.push(
+                                        TensorInfo::new(&tensor_name, dims, data_type_name(data_type), need)
+                                            .unreadable(format!("Sub-byte ONNX tensor {tensor_name} ({}) data is missing or truncated", data_type_name(data_type))),
+                                    );
+                                    data.push((Storage::U8, Data::Missing));
+                                }
+                            }
                         }
                         None => {
                             tensors.push(
@@ -604,7 +703,8 @@ impl OnnxSource {
             "nodes" => Json::Array(nodes),
             "shapes" => shapes,
         };
-        drop(bytes);
+        drop(owned_bytes);
+        drop(mapped_file);
         Ok(OnnxSource { config: sibling_config(path), path: path.to_path_buf(), blob, tensors, data, metadata, extras, graph })
     }
 }
@@ -638,6 +738,11 @@ fn typed_values(fields: &[(u32, Field)], data_type: i64) -> Result<Vec<f32>> {
             let decode = if data_type == 10 { crate::dtype::f16_to_f32 } else { crate::dtype::bf16_to_f32 };
             out.extend(ints(fields, 5)?.into_iter().map(|v| decode(v as u16)));
         }
+        17 => out.extend(ints(fields, 5)?.into_iter().map(|v| crate::dtype::f8e4m3_to_f32(v as u8))),
+        18 => out.extend(ints(fields, 5)?.into_iter().map(|v| crate::dtype::f8e4m3fnuz_to_f32(v as u8))),
+        19 => out.extend(ints(fields, 5)?.into_iter().map(|v| crate::dtype::f8e5m2_to_f32(v as u8))),
+        20 => out.extend(ints(fields, 5)?.into_iter().map(|v| crate::dtype::f8e5m2fnuz_to_f32(v as u8))),
+        24 => out.extend(ints(fields, 5)?.into_iter().map(|v| crate::dtype::f8e8m0_to_f32(v as u8))),
         _ => out.extend(ints(fields, 5)?.into_iter().map(|v| v as i32 as f32)),
     }
     Ok(out)
@@ -761,6 +866,10 @@ fn onnx_dtype_from_name(s: &str) -> Option<i64> {
         "FLOAT8E5M2FNUZ" => 20,
         "UINT4" => 21,
         "INT4" => 22,
+        "FLOAT4E2M1" => 23,
+        "FLOAT8E8M0" => 24,
+        "UINT2" => 25,
+        "INT2" => 26,
         _ => return None,
     })
 }
@@ -1254,6 +1363,14 @@ impl<'a> Dsl<'a> {
             9 => {
                 let v = i64::from(matches!(tok.as_str(), "true" | "True" | "1"));
                 pb_int(tb, 5, v);
+            }
+            10 => {
+                let v = crate::codec::textproto::parse_number(&tok).unwrap_or(0.0) as f32;
+                pb_int(tb, 5, i64::from(crate::dtype::f32_to_f16(v)));
+            }
+            16 => {
+                let v = crate::codec::textproto::parse_number(&tok).unwrap_or(0.0) as f32;
+                pb_int(tb, 5, i64::from(crate::dtype::f32_to_bf16(v)));
             }
             _ => {
                 let v = tok.parse::<i64>().unwrap_or_else(|_| crate::codec::textproto::parse_number(&tok).unwrap_or(0.0) as i64);

@@ -455,7 +455,7 @@ impl Studio {
             let mut cx = 0.0f32;
             let palette = [t.series, t.palette[2], t.palette[4]];
             for (i, &chip_key) in meta.chips.iter().enumerate() {
-                let text = tr(chip_key);
+                let text = crate::lang::shortcuts(&tr(chip_key));
                 let tw = ui.text_width(&text, 11.5, Font::Medium);
                 let cw = (tw + 32.0).min(copy.w - cx);
                 if cx + 48.0 > copy.w || cx + tw + 32.0 > copy.w + 2.0 {
@@ -684,12 +684,12 @@ fn draw_scene_overview(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     }
 
     let nodes: [(&str, &str, Color); 6] = [
-        ("36 Formats", "GGUF · Safetensors · ONNX · MLX", Color::hex(0x38bdf8)),
-        ("92 Views", "Interpretability · MRI · Plots", Color::hex(0x818cf8)),
-        ("0 Crates", "Pure native Rust engine", Color::hex(0xf59e0b)),
-        ("3-D & VR", "Walk-inside world · WebXR", Color::hex(0xc084fc)),
-        ("1,041 Algos", "Animated CS + AlphaFold Bio", Color::hex(0x2dd4bf)),
-        ("25 Langs", "Native RTL · Local API & MCP", Color::hex(0xf472b6)),
+        (mark("36 Formats"), mark("GGUF · Safetensors · ONNX · MLX"), Color::hex(0x38bdf8)),
+        (mark("92 Views"), mark("Interpretability · MRI · Plots"), Color::hex(0x818cf8)),
+        (mark("0 Crates"), mark("Pure native Rust engine"), Color::hex(0xf59e0b)),
+        (mark("3-D & VR"), mark("Walk-inside world · WebXR"), Color::hex(0xc084fc)),
+        (mark("1,041 Algos"), mark("Animated CS + AlphaFold Bio"), Color::hex(0x2dd4bf)),
+        (mark("25 Langs"), mark("Native RTL · Local API & MCP"), Color::hex(0xf472b6)),
     ];
 
     let mut hovered = None;
@@ -740,20 +740,21 @@ fn draw_scene_overview(ui: &mut Ui, r: Rect, tour: &mut Tour) {
 
     // Draw satellite pills on top of curves.
     for (i, &(nx, ny)) in positions.iter().enumerate() {
-        let (lbl, _, col) = nodes[i];
+        let (lbl_k, _, col) = nodes[i];
+        let lbl = tr(lbl_k);
         let hot = active == Some(i);
-        let w = (ui.text_width(lbl, 11.5, Font::Bold) + 22.0).max(78.0);
+        let w = (ui.text_width(&lbl, 11.5, Font::Bold) + 22.0).max(78.0);
         let pill = Rect::new(nx - w / 2.0, ny - 13.0, w, 26.0);
         ui.canvas.fill_round_rect(pill, 13.0, if hot { col.with_alpha(0.28) } else { Color::rgba(15, 23, 42, 0.90) });
         ui.canvas.stroke_round_rect(pill, 13.0, if hot { 1.6 } else { 1.0 }, col.with_alpha(if hot { 0.95 } else { 0.45 }));
         ui.canvas.fill_circle(pill.x + 10.0, ny, 3.0, col);
-        ui.label(Rect::new(pill.x + 16.0, pill.y, pill.w - 20.0, pill.h), lbl, 11.0, Font::Medium, Color::hex(0xf8fafc));
+        ui.label(Rect::new(pill.x + 16.0, pill.y, pill.w - 20.0, pill.h), &lbl, 11.0, Font::Medium, Color::hex(0xf8fafc));
     }
 
     // Bottom readout strip showing details of hovered/selected satellite (or auto-cycling highlight).
     let show_i = active.unwrap_or(((t / 2.4) as usize) % nodes.len());
-    let (lbl, detail, col) = nodes[show_i];
-    let cap = format!("{lbl}  ·  {detail}");
+    let (lbl_k, detail_k, col) = nodes[show_i];
+    let cap = format!("{}  ·  {}", tr(lbl_k), tr(detail_k));
     let cw = (ui.text_width(&cap, 11.5, Font::Medium) + 24.0).min(r.w - 24.0);
     let cr = Rect::new(cx - cw / 2.0, r.bottom() - 32.0, cw, 22.0);
     ui.canvas.fill_round_rect(cr, 11.0, Color::rgba(15, 23, 42, 0.85));
@@ -768,9 +769,9 @@ fn draw_scene_overview(ui: &mut Ui, r: Rect, tour: &mut Tour) {
 fn draw_scene_loading(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     let t = tour.elapsed;
     let sources: [(&str, &str, Color); 3] = [
-        ("Local Disk", "mmap · zero-copy", Color::hex(0x38bdf8)),
-        ("Hugging Face", "HTTP 206 stream", Color::hex(0xfacc15)),
-        ("Kaggle", "Models & datasets", Color::hex(0x2dd4bf)),
+        (mark("Local Disk"), mark("mmap · zero-copy"), Color::hex(0x38bdf8)),
+        ("Hugging Face", mark("HTTP 206 stream"), Color::hex(0xfacc15)),
+        ("Kaggle", mark("Models & datasets"), Color::hex(0x2dd4bf)),
     ];
 
     let left_x = r.x + 20.0;
@@ -814,15 +815,15 @@ fn draw_scene_loading(ui: &mut Ui, r: Rect, tour: &mut Tour) {
         ui.canvas.fill_round_rect(cr, 9.0, if active { col.with_alpha(0.20) } else { Color::rgba(15, 23, 42, 0.88) });
         ui.canvas.stroke_round_rect(cr, 9.0, if active { 1.6 } else { 1.0 }, col.with_alpha(if active { 0.95 } else if hover { 0.6 } else { 0.28 }));
         ui.canvas.fill_circle(cr.x + 12.0, cr.y + cr.h * 0.36, 3.2, *col);
-        ui.label(Rect::new(cr.x + 20.0, cr.y + 4.0, cr.w - 24.0, 18.0), name, 11.5, Font::Bold, Color::hex(0xf8fafc));
-        ui.label(Rect::new(cr.x + 20.0, cr.y + 21.0, cr.w - 24.0, 16.0), sub, 10.0, Font::Regular, Color::hex(0x94a3b8));
+        ui.label(Rect::new(cr.x + 20.0, cr.y + 4.0, cr.w - 24.0, 18.0), &crate::lang::tr_dyn(name), 11.5, Font::Bold, Color::hex(0xf8fafc));
+        ui.label(Rect::new(cr.x + 20.0, cr.y + 21.0, cr.w - 24.0, 16.0), &tr(sub), 10.0, Font::Regular, Color::hex(0x94a3b8));
     }
 
     // Tensor Vault card showing animated tensor blocks & format pills.
     let active_col = sources[tour.source_mode].2;
     ui.canvas.fill_round_rect(vault, 12.0, Color::rgba(15, 23, 42, 0.92));
     ui.canvas.stroke_round_rect(vault, 12.0, 1.5, active_col.with_alpha(0.65));
-    ui.label_center(Rect::new(vault.x, vault.y + 8.0, vault.w, 18.0), "Zero-Copy Vault", 11.5, Font::Bold, Color::hex(0xf8fafc));
+    ui.label_center(Rect::new(vault.x, vault.y + 8.0, vault.w, 18.0), &tr("Zero-Copy Vault"), 11.5, Font::Bold, Color::hex(0xf8fafc));
     let fmts = ["GGUF", "Safetensors", "PyTorch", "ONNX", "MLX", "CoreML"];
     let grid = vault.pad(10.0, 30.0, 10.0, 10.0);
     let cols = 2;
@@ -845,12 +846,12 @@ fn draw_scene_loading(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     let meter = Rect::new(right_x, vault.y, right_w, vault.h);
     ui.canvas.fill_round_rect(meter, 10.0, Color::rgba(15, 23, 42, 0.85));
     ui.canvas.stroke_round_rect(meter, 10.0, 1.0, Color::rgba(148, 184, 255, 0.2));
-    ui.label(Rect::new(meter.x + 10.0, meter.y + 8.0, meter.w - 20.0, 16.0), "Memory Footprint", 11.0, Font::Bold, Color::hex(0xf8fafc));
+    ui.label(Rect::new(meter.x + 10.0, meter.y + 8.0, meter.w - 20.0, 16.0), &tr("Memory Footprint"), 11.0, Font::Bold, Color::hex(0xf8fafc));
 
     // Model file size bar (14.2 GB).
     let bw = (meter.w - 20.0).max(40.0);
     let y1 = meter.y + 34.0;
-    ui.label(Rect::new(meter.x + 10.0, y1, bw, 14.0), "Model weights: 14.2 GB", 10.0, Font::Regular, Color::hex(0x94a3b8));
+    ui.label(Rect::new(meter.x + 10.0, y1, bw, 14.0), &trf("Model weights: {}", &[&"14.2 GB"]), 10.0, Font::Regular, Color::hex(0x94a3b8));
     ui.canvas.fill_round_rect(Rect::new(meter.x + 10.0, y1 + 16.0, bw, 10.0), 5.0, Color::rgba(255, 255, 255, 0.10));
     let fill1 = ease(Ease::OutCubic, phase(t, 0.1, 1.0, Ease::OutCubic));
     ui.canvas.fill_round_rect(Rect::new(meter.x + 10.0, y1 + 16.0, bw * 0.92 * fill1, 10.0), 5.0, Color::hex(0x64748b));
@@ -862,13 +863,13 @@ fn draw_scene_loading(ui: &mut Ui, r: Rect, tour: &mut Tour) {
         1 => 184,
         _ => 168,
     };
-    ui.label(Rect::new(meter.x + 10.0, y2, bw, 14.0), &format!("Active RAM: {ram_mb} MB"), 10.0, Font::Bold, Color::hex(0x4ade80));
+    ui.label(Rect::new(meter.x + 10.0, y2, bw, 14.0), &trf("Active RAM: {} MB", &[&ram_mb]), 10.0, Font::Bold, Color::hex(0x4ade80));
     ui.canvas.fill_round_rect(Rect::new(meter.x + 10.0, y2 + 16.0, bw, 10.0), 5.0, Color::rgba(255, 255, 255, 0.10));
     let ram_w = (bw * 0.14 + 3.0 * pulse(t, 2.0)).min(bw);
     ui.canvas.fill_round_rect(Rect::new(meter.x + 10.0, y2 + 16.0, ram_w, 10.0), 5.0, Color::hex(0x22c55e));
 
     let badge_y = meter.bottom() - 26.0;
-    ui.label(Rect::new(meter.x + 10.0, badge_y, bw, 16.0), "⚡ Opens in < 50 ms", 10.5, Font::Medium, Color::hex(0x38bdf8));
+    ui.label(Rect::new(meter.x + 10.0, badge_y, bw, 16.0), &tr("⚡ Opens in < 50 ms"), 10.5, Font::Medium, Color::hex(0x38bdf8));
 }
 
 // =================================================================================================
@@ -939,13 +940,13 @@ fn draw_scene_live(ui: &mut Ui, r: Rect, tour: &mut Tour) {
         if let Some(&(lx, ly)) = pts.last() {
             ui.canvas.fill_circle(lx, ly, 3.2, Color::hex(0x67e8f9));
         }
-        ui.label(Rect::new(spark.x + 8.0, spark.y + 3.0, spark.w - 16.0, 14.0), "Entropy H(p)", 9.5, Font::Medium, Color::hex(0x94a3b8));
+        ui.label(Rect::new(spark.x + 8.0, spark.y + 3.0, spark.w - 16.0, 14.0), &tr("Entropy H(p)"), 9.5, Font::Medium, Color::hex(0x94a3b8));
     }
 
     // Right panel: Live Top-5 Next-Token Probabilities computed dynamically from `tour.temperature`!
     ui.canvas.fill_round_rect(right, 10.0, Color::rgba(15, 23, 42, 0.85));
     ui.canvas.stroke_round_rect(right, 10.0, 1.0, Color::rgba(148, 184, 255, 0.22));
-    ui.label(Rect::new(right.x + 10.0, right.y + 7.0, right.w - 20.0, 16.0), "Top-5 Next Token", 11.0, Font::Bold, Color::hex(0xf8fafc));
+    ui.label(Rect::new(right.x + 10.0, right.y + 7.0, right.w - 20.0, 16.0), &tr("Top-5 Next Token"), 11.0, Font::Bold, Color::hex(0xf8fafc));
 
     let raw_logits: [(&str, f32); 5] = [
         ("clearly", 3.6 + 0.35 * wave(t, 4.0, 0.0)),
@@ -977,7 +978,7 @@ fn draw_scene_live(ui: &mut Ui, r: Rect, tour: &mut Tour) {
 
     // Bottom interactive Temperature slider inside the stage!
     let ctrl = Rect::new(r.x + pad, r.bottom() - 34.0, r.w - pad * 2.0, 24.0);
-    let label = format!("Temperature: {:.2}", tour.temperature);
+    let label = trf("Temperature: {}", &[&format!("{:.2}", tour.temperature)]);
     let lw = ui.text_width(&label, 11.0, Font::Mono) + 10.0;
     ui.label(Rect::new(ctrl.x, ctrl.y, lw, ctrl.h), &label, 11.0, Font::Mono, Color::hex(0x67e8f9));
     let track = Rect::new(ctrl.x + lw + 8.0, ctrl.y + 9.0, (ctrl.w - lw - 16.0).max(80.0), 6.0);
@@ -1039,7 +1040,7 @@ fn draw_scene_interpretability(ui: &mut Ui, r: Rect, tour: &mut Tour) {
         let col = Color::hex(0xa855f7);
         ui.canvas.fill_round_rect(lr, 6.0, if active { col.with_alpha(0.32) } else { Color::rgba(15, 23, 42, 0.85) });
         ui.canvas.stroke_round_rect(lr, 6.0, if active { 1.5 } else { 1.0 }, col.with_alpha(if active { 0.95 } else if hover { 0.55 } else { 0.22 }));
-        ui.label(Rect::new(lr.x + 8.0, lr.y, lr.w - 12.0, lr.h), &format!("Layer {l}"), 10.5, if active { Font::Bold } else { Font::Regular }, Color::hex(if active { 0xf8fafc } else { 0x94a3b8 }));
+        ui.label(Rect::new(lr.x + 8.0, lr.y, lr.w - 12.0, lr.h), &trf("Layer {}", &[&l]), 10.5, if active { Font::Bold } else { Font::Regular }, Color::hex(if active { 0xf8fafc } else { 0x94a3b8 }));
     }
 
     // Center: 6×6 Attention Head Heatmap for the active layer.
@@ -1050,7 +1051,7 @@ fn draw_scene_interpretability(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     ui.canvas.polyline(&conn, 1.8, Color::rgba(192, 132, 252, 0.72));
     motion::particles(ui.canvas, &Path::new(conn), t, 2, 0.9, 2.5, Color::hex(0xe879f9));
 
-    ui.label(Rect::new(heat.x, heat.y - 18.0, heat.w, 16.0), &format!("Attention · L{cur}"), 10.5, Font::Bold, Color::hex(0xe2e8f0));
+    ui.label(Rect::new(heat.x, heat.y - 18.0, heat.w, 16.0), &trf("Attention · L{}", &[&cur]), 10.5, Font::Bold, Color::hex(0xe2e8f0));
     ui.canvas.fill_round_rect(heat.inset(-3.0), 8.0, Color::rgba(15, 23, 42, 0.9));
     let cell_sz = heat.w / 6.0;
     for row in 0..6 {
@@ -1076,7 +1077,7 @@ fn draw_scene_interpretability(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     let lens = Rect::new(right_x, heat.y, right_w, heat.h * 0.58);
     ui.canvas.fill_round_rect(lens, 9.0, Color::rgba(15, 23, 42, 0.88));
     ui.canvas.stroke_round_rect(lens, 9.0, 1.0, Color::rgba(192, 132, 252, 0.35));
-    ui.label(Rect::new(lens.x + 10.0, lens.y + 6.0, lens.w - 20.0, 16.0), &format!("Logit Lens (L{cur})"), 10.5, Font::Bold, Color::hex(0xe879f9));
+    ui.label(Rect::new(lens.x + 10.0, lens.y + 6.0, lens.w - 20.0, 16.0), &trf("Logit Lens (L{})", &[&cur]), 10.5, Font::Bold, Color::hex(0xe879f9));
 
     let preds: [[(&str, f32); 2]; 6] = [
         [("the", 0.31), ("a", 0.19)],
@@ -1211,11 +1212,13 @@ fn draw_scene_3d(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     }
 
     // WebXR VR status pill in the bottom-left corner of the stage.
-    let xr_r = Rect::new(r.x + 14.0, r.bottom() - 32.0, 148.0, 22.0);
+    let xr_lbl = tr("MRI Scan · WebXR Ready");
+    let xr_w = (ui.text_width(&xr_lbl, 10.0, Font::Medium) + 32.0).clamp(136.0, (r.w - 28.0).max(136.0));
+    let xr_r = Rect::new(r.x + 14.0, r.bottom() - 32.0, xr_w, 22.0);
     ui.canvas.fill_round_rect(xr_r, 11.0, Color::rgba(15, 23, 42, 0.84));
     ui.canvas.stroke_round_rect(xr_r, 11.0, 1.0, Color::rgba(99, 102, 241, 0.48));
     ui.canvas.fill_circle(xr_r.x + 11.0, xr_r.y + 11.0, 3.2, Color::hex(0x22d3ee).with_alpha(0.55 + 0.45 * pulse(t, 1.4)));
-    ui.label(Rect::new(xr_r.x + 20.0, xr_r.y, xr_r.w - 24.0, xr_r.h), "MRI Scan · WebXR Ready", 10.0, Font::Medium, Color::hex(0xe2e8f0));
+    ui.label(Rect::new(xr_r.x + 20.0, xr_r.y, xr_r.w - 24.0, xr_r.h), &xr_lbl, 10.0, Font::Medium, Color::hex(0xe2e8f0));
 }
 
 // =================================================================================================
@@ -1225,10 +1228,11 @@ fn draw_scene_3d(ui: &mut Ui, r: Rect, tour: &mut Tour) {
 fn draw_scene_science(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     let t = tour.elapsed;
     // Interactive lab mode toggle pills top-left.
-    let modes = [("Algorithms (1,041)", 0usize), ("AlphaFold & Bio", 1usize)];
+    let modes = [(mark("Algorithms (1,041)"), 0usize), (mark("AlphaFold & Bio"), 1usize)];
     let mut mx = r.x + 14.0;
-    for (lbl, idx) in modes {
-        let w = ui.text_width(lbl, 10.5, Font::Bold) + 20.0;
+    for (lbl_k, idx) in modes {
+        let lbl = tr(lbl_k);
+        let w = ui.text_width(&lbl, 10.5, Font::Bold) + 20.0;
         let br = Rect::new(mx, r.y + 10.0, w, 22.0);
         let active = tour.lab_mode == idx;
         if ui.hover(br) {
@@ -1240,7 +1244,7 @@ fn draw_scene_science(ui: &mut Ui, r: Rect, tour: &mut Tour) {
         let col = if idx == 0 { Color::hex(0x14b8a6) } else { Color::hex(0x38bdf8) };
         ui.canvas.fill_round_rect(br, 11.0, if active { col.with_alpha(0.28) } else { Color::rgba(15, 23, 42, 0.80) });
         ui.canvas.stroke_round_rect(br, 11.0, 1.0, col.with_alpha(if active { 0.9 } else { 0.25 }));
-        ui.label_center(br, lbl, 10.5, Font::Medium, Color::hex(if active { 0xf8fafc } else { 0x94a3b8 }));
+        ui.label_center(br, &lbl, 10.5, Font::Medium, Color::hex(if active { 0xf8fafc } else { 0x94a3b8 }));
         mx += w + 8.0;
     }
 
@@ -1271,12 +1275,12 @@ fn draw_scene_science(ui: &mut Ui, r: Rect, tour: &mut Tour) {
             };
             ui.canvas.fill_round_rect(Rect::new(bx, by, bar_w.max(3.0), bh), 3.0, col);
         }
-        ui.label(Rect::new(left.x, left.y, left.w, 16.0), "Live Sort & Graph Visualiser", 10.5, Font::Bold, Color::hex(0x5eead4));
+        ui.label(Rect::new(left.x, left.y, left.w, 16.0), &tr("Live Sort & Graph Visualiser"), 10.5, Font::Bold, Color::hex(0x5eead4));
 
         // Complexity curve box on the right.
         ui.canvas.fill_round_rect(right, 9.0, Color::rgba(15, 23, 42, 0.85));
         ui.canvas.stroke_round_rect(right, 9.0, 1.0, Color::rgba(45, 212, 191, 0.25));
-        ui.label(Rect::new(right.x + 10.0, right.y + 6.0, right.w - 20.0, 16.0), "Complexity Curves", 10.5, Font::Bold, Color::hex(0xf8fafc));
+        ui.label(Rect::new(right.x + 10.0, right.y + 6.0, right.w - 20.0, 16.0), &tr("Complexity Curves"), 10.5, Font::Bold, Color::hex(0xf8fafc));
         let plot = right.pad(12.0, 28.0, 12.0, 16.0);
         let mut n2_pts = Vec::with_capacity(20);
         let mut nlog_pts = Vec::with_capacity(20);
@@ -1318,12 +1322,12 @@ fn draw_scene_science(ui: &mut Ui, r: Rect, tour: &mut Tour) {
             let col = if plddt > 0.75 { Color::hex(0x3b82f6) } else if plddt > 0.45 { Color::hex(0x38bdf8) } else { Color::hex(0xfacc15) };
             ui.canvas.fill_circle(x, y, 3.6 + (z + 1.0) * 1.5, col);
         }
-        ui.label(Rect::new(left.x, left.y, left.w, 16.0), "AlphaFold 3-D Structure · pLDDT", 10.5, Font::Bold, Color::hex(0x7dd3fc));
+        ui.label(Rect::new(left.x, left.y, left.w, 16.0), &tr("AlphaFold 3-D Structure · pLDDT"), 10.5, Font::Bold, Color::hex(0x7dd3fc));
 
         // CellGemma perturbation card on right.
         ui.canvas.fill_round_rect(right, 9.0, Color::rgba(15, 23, 42, 0.85));
         ui.canvas.stroke_round_rect(right, 9.0, 1.0, Color::rgba(56, 189, 248, 0.3));
-        ui.label(Rect::new(right.x + 10.0, right.y + 6.0, right.w - 20.0, 16.0), "CellGemma Perturb", 10.5, Font::Bold, Color::hex(0xf8fafc));
+        ui.label(Rect::new(right.x + 10.0, right.y + 6.0, right.w - 20.0, 16.0), &tr("CellGemma Perturb"), 10.5, Font::Bold, Color::hex(0xf8fafc));
         let genes = [("+TP53", 0.82, true), ("−MYC", 0.71, false), ("+SOX2", 0.54, true), ("−CDK2", 0.43, false)];
         let rh = ((right.h - 32.0) / 4.0).clamp(18.0, 28.0);
         for (i, (g, mag, up)) in genes.iter().enumerate() {
@@ -1352,7 +1356,7 @@ fn draw_scene_train_quant(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     // Left: Loss Landscape curve with rolling gradient-descent orb.
     ui.canvas.fill_round_rect(left, 10.0, Color::rgba(15, 23, 42, 0.84));
     ui.canvas.stroke_round_rect(left, 10.0, 1.0, Color::rgba(245, 158, 11, 0.28));
-    ui.label(Rect::new(left.x + 10.0, left.y + 7.0, left.w - 20.0, 16.0), "LoRA Fine-Tune Loss", 10.5, Font::Bold, Color::hex(0xfbbf24));
+    ui.label(Rect::new(left.x + 10.0, left.y + 7.0, left.w - 20.0, 16.0), &tr("LoRA Fine-Tune Loss"), 10.5, Font::Bold, Color::hex(0xfbbf24));
 
     let plot = left.pad(12.0, 28.0, 12.0, 24.0);
     let mut curve = Vec::with_capacity(32);
@@ -1368,7 +1372,7 @@ fn draw_scene_train_quant(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     ui.canvas.fill_circle(bx, by, 7.0, Color::rgba(251, 191, 36, 0.28));
     ui.canvas.fill_circle(bx, by, 3.8, Color::hex(0xfde68a));
     let cur_loss = lerp(2.42, 0.34, k);
-    ui.label(Rect::new(left.x + 10.0, left.bottom() - 20.0, left.w - 20.0, 16.0), &format!("Loss: {cur_loss:.2}  ·  LoRA r=16"), 10.0, Font::Mono, Color::hex(0xfde68a));
+    ui.label(Rect::new(left.x + 10.0, left.bottom() - 20.0, left.w - 20.0, 16.0), &trf("Loss: {}  ·  LoRA r=16", &[&format!("{cur_loss:.2}")]), 10.0, Font::Mono, Color::hex(0xfde68a));
 
     // Right: Interactive Quantisation Picker (BF16 / Q8_0 / Q4_K / 2-bit) + animated VRAM bar.
     ui.canvas.fill_round_rect(right, 10.0, Color::rgba(15, 23, 42, 0.84));
@@ -1418,7 +1422,7 @@ fn draw_scene_train_quant(ui: &mut Ui, r: Rect, tour: &mut Tour) {
 
     // VRAM footprint gauge at bottom of right card.
     let vy = right.bottom() - 34.0;
-    ui.label(Rect::new(right.x + 12.0, vy, right.w - 24.0, 14.0), &format!("Model size: {gb}"), 10.0, Font::Bold, col);
+    ui.label(Rect::new(right.x + 12.0, vy, right.w - 24.0, 14.0), &trf("Model size: {}", &[&gb]), 10.0, Font::Bold, col);
     let bw = (right.w - 24.0).max(40.0);
     ui.canvas.fill_round_rect(Rect::new(right.x + 12.0, vy + 16.0, bw, 9.0), 4.5, Color::rgba(255, 255, 255, 0.10));
     ui.canvas.fill_round_rect(Rect::new(right.x + 12.0, vy + 16.0, bw * ratio, 9.0), 4.5, col);
@@ -1435,11 +1439,11 @@ fn draw_scene_connected(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     let dx = (r.w * 0.33).min(210.0);
     let dy = (r.h * 0.27).min(66.0);
 
-    let endpoints: [(&str, &str, (f32, f32), Color); 4] = [
-        ("✦ Ask AI (⌘J)", "View-aware assistant", (cx - dx, cy - dy), Color::hex(0xf472b6)),
-        ("OpenAI /v1 API", "POST /v1/chat/completions", (cx + dx, cy - dy), Color::hex(0x38bdf8)),
-        ("MCP Server", "Claude & agent tools", (cx - dx, cy + dy), Color::hex(0xa855f7)),
-        ("25 Languages", "Native RTL · العربية", (cx + dx, cy + dy), Color::hex(0x2dd4bf)),
+    let endpoints: [(String, String, (f32, f32), Color); 4] = [
+        (format!("✦ {}", crate::lang::shortcuts(&tr("Ask AI (⌘J)"))), tr("View-aware assistant"), (cx - dx, cy - dy), Color::hex(0xf472b6)),
+        ("OpenAI /v1 API".into(), "POST /v1/chat/completions".into(), (cx + dx, cy - dy), Color::hex(0x38bdf8)),
+        (tr("MCP Server"), tr("Claude & agent tools"), (cx - dx, cy + dy), Color::hex(0xa855f7)),
+        (tr("25 Languages"), tr("Native RTL · العربية"), (cx + dx, cy + dy), Color::hex(0x2dd4bf)),
     ];
 
     let mut hovered = None;

@@ -568,10 +568,12 @@ pub fn contrastive(model: &Model, ids: &[u32], base: &Controls, a: u32, b: u32, 
     for i in 0..n {
         occlusion.push(full - metric(&|j| if j == i { 0.0 } else { 1.0 })?);
     }
-    // Exact gradients by back-propagation when the model's layers are covered (`MODELDIVE_INTERP_FD=1`
-    // forces finite differences).
+    // Exact gradients by back-propagation when the model's layers are covered AND `base` has no
+    // active interventions, custom inputs, or multimodal/prefix overrides (since `engine_grad` runs
+    // the unmodified causal forward pass). `MODELDIVE_INTERP_FD=1` forces finite differences.
     let fd_forced = std::env::var("MODELDIVE_INTERP_FD").is_ok_and(|v| v == "1");
-    if !fd_forced && crate::train::engine_grad::supported(model) {
+    let has_controls = base.active() || !base.inputs.is_empty() || !base.positions_3d.is_empty() || base.position_shift != 0 || base.bidirectional > 0;
+    if !fd_forced && !has_controls && crate::train::engine_grad::supported(model) {
         let flat: Vec<f32> = rows.iter().flatten().copied().collect();
         let dot = |g: &[f32], i: usize| -> f32 { g[i * d..(i + 1) * d].iter().zip(&rows[i]).map(|(a, b)| a * b).sum() };
         if let Some((_, g)) = crate::train::engine_grad::contrast_grad(model, &flat, n, a, b, 1.0)? {
@@ -591,6 +593,8 @@ pub fn contrastive(model: &Model, ids: &[u32], base: &Controls, a: u32, b: u32, 
             return Ok(Attribution { metric: full, baseline, occlusion, grad_input, integrated, forwards: count.get(), seconds: started.elapsed().as_secs_f64(), exact: true });
         }
     }
+    // Use a sane central-difference step (clamp oversized caller defaults such as 0.1 down to 1e-3).
+    let eps = if !eps.is_finite() || eps <= 0.0 || eps > 0.02 { 1e-3 } else { eps };
     let mut grad_input = Vec::with_capacity(n);
     for i in 0..n {
         let up = metric(&|j| if j == i { 1.0 + eps } else { 1.0 })?;

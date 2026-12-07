@@ -4,8 +4,18 @@
 //! would cost more than the work. `run(n, f)` calls `f(0..n)` across the pool and waits.
 
 use std::any::Any;
+use std::cell::Cell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
+
+thread_local! {
+    static IN_PARALLEL: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Returns `true` when the calling thread is currently executing inside a parallel worker section.
+pub fn in_parallel() -> bool {
+    IN_PARALLEL.with(Cell::get)
+}
 
 type Job = Box<dyn Fn(usize) + Send + Sync>;
 
@@ -14,6 +24,8 @@ struct State {
     next: usize,
     total: usize,
     active: usize,
+    /// Workers currently holding a local `Arc<Job>` clone for the current generation.
+    holders: usize,
     generation: u64,
     panic: Option<Box<dyn Any + Send>>,
 }
@@ -32,7 +44,7 @@ fn pool() -> &'static Pool {
         let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
         let size = std::env::var("MODELDIVE_THREADS").ok().and_then(|v| v.parse::<usize>().ok()).filter(|&n| n > 0).unwrap_or(cores).min(cores.max(1) * 2);
         let pool: &'static Pool = Box::leak(Box::new(Pool {
-            state: Mutex::new(State { job: None, next: 0, total: 0, active: 0, generation: 0, panic: None }),
+            state: Mutex::new(State { job: None, next: 0, total: 0, active: 0, holders: 0, generation: 0, panic: None }),
             work: Condvar::new(),
             finished: Condvar::new(),
             size,
@@ -59,6 +71,7 @@ pub fn below_interface() {
 
 fn worker(pool: &'static Pool) {
     below_interface();
+    IN_PARALLEL.with(|f| f.set(true));
     let mut seen = 0u64;
     loop {
         let job = {
@@ -70,9 +83,18 @@ fn worker(pool: &'static Pool) {
                 }
             }
             seen = s.generation;
+            s.holders += 1;
             s.job.clone().unwrap()
         };
         drain(pool, &job);
+        // Drop local `Arc<Job>` BEFORE decrementing `holders` so `run()` never returns while a
+        // worker still holds an `Arc<Job>` pointing at stack-borrowed closure state.
+        drop(job);
+        let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());
+        s.holders -= 1;
+        if s.holders == 0 {
+            pool.finished.notify_all();
+        }
     }
 }
 
@@ -119,18 +141,20 @@ pub fn run<F: Fn(usize) + Sync>(n: usize, f: F) {
         (0..n).for_each(f);
         return;
     }
-    struct BusyGuard;
+    struct BusyGuard(bool);
     impl Drop for BusyGuard {
         fn drop(&mut self) {
+            IN_PARALLEL.with(|flag| flag.set(self.0));
             BUSY.store(false, Ordering::Release);
         }
     }
-    let _busy = BusyGuard;
+    let prev_par = IN_PARALLEL.with(|flag| flag.replace(true));
+    let _busy = BusyGuard(prev_par);
 
     let boxed: Box<dyn Fn(usize) + Send + Sync + '_> = Box::new(&f);
     // SAFETY: Only the lifetime is erased from `'_` to `'static` (identical trait object vtable).
-    // `job` is cleared from `pool.state` and all workers have exited `job(task)` (`s.active == 0`)
-    // before `run` returns or unwinds, so `&f` outlives every invocation.
+    // `s.job` is cleared under the lock and we wait until `s.active == 0` AND `s.holders == 0`
+    // (every worker has dropped its `Arc<Job>` clone) before `run` returns or unwinds.
     let job: Job = unsafe { std::mem::transmute::<Box<dyn Fn(usize) + Send + Sync + '_>, Job>(boxed) };
     let job = Arc::new(job);
     {
@@ -150,8 +174,12 @@ pub fn run<F: Fn(usize) + Sync>(n: usize, f: F) {
             s = pool.finished.wait(s).unwrap_or_else(|e| e.into_inner());
         }
         s.job = None;
+        while s.holders > 0 {
+            s = pool.finished.wait(s).unwrap_or_else(|e| e.into_inner());
+        }
         s.panic.take()
     };
+    drop(job);
     drop(_busy);
     if let Some(payload) = panic {
         std::panic::resume_unwind(payload);
@@ -159,5 +187,10 @@ pub fn run<F: Fn(usize) + Sync>(n: usize, f: F) {
 }
 
 pub fn size() -> usize {
+    pool().size
+}
+
+/// Configured worker thread count (honors `MODELDIVE_THREADS`).
+pub fn threads() -> usize {
     pool().size
 }

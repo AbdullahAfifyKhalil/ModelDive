@@ -247,7 +247,7 @@ pub fn draw_frame(ui: &mut Ui, r: Rect, f: &Frame, input: &Input, th: &Theme) {
                 for b in 0..m.c {
                     let v = m.v[a * m.c + b];
                     let rr = Rect::new(ox + b as f32 * cs, oy + a as f32 * cs, cs - 1.0, cs - 1.0);
-                    ui.canvas.fill_rect(rr, th.diverging((v / mx) as f32 * 0.5 + 0.5));
+                    ui.canvas.fill_rect(rr, th.diverging((v / mx) as f32));
                     if h.contains(&(a, b)) {
                         ui.canvas.stroke_round_rect(rr, 2.0, 2.0, hi);
                     }
@@ -513,7 +513,7 @@ pub fn scene(title: &str, kind: Kind, f: &Frame, input: &Input, th: &Theme) -> S
                 for b in 0..m.c.min(24) {
                     let v = vals[a * m.c + b];
                     let h = (v.abs() / mx * 1.0).max(0.01);
-                    nodes.push(Node::cube(format!("m{a}_{b}"), "unit", [-2.0 + b as f32 * 4.0 / m.c.max(1) as f32, h / 2.0, -2.0 + a as f32 * 2.0 / m.r.max(1) as f32], [0.06, h / 2.0, 0.04], rgb(th.diverging(v / mx * 0.5 + 0.5))));
+                    nodes.push(Node::cube(format!("m{a}_{b}"), "unit", [-2.0 + b as f32 * 4.0 / m.c.max(1) as f32, h / 2.0, -2.0 + a as f32 * 2.0 / m.r.max(1) as f32], [0.06, h / 2.0, 0.04], rgb(th.diverging(v / mx))));
                 }
             }
         }

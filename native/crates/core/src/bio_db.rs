@@ -25,7 +25,39 @@ fn endpoint(var: &str, default: &str) -> String {
 }
 
 fn is_offline(offline: bool) -> bool {
-    offline || std::env::var_os("MODELDIVE_OFFLINE").is_some()
+    offline || crate::remote::offline() || std::env::var_os("MODELDIVE_OFFLINE").is_some()
+}
+
+/// Validate a URL returned by or targeting EBI / AlphaFold / RCSB / UniProt APIs.
+/// Requires `https://` and an allowlisted bioinformatics host (permitting loopback in `#[cfg(test)]`).
+fn validate_bio_url(url: &str) -> Result<(), String> {
+    if url.is_empty() || url.len() > 2048 || url.contains(['\r', '\n', '\0', '\\']) {
+        return Err(format!("invalid biology database URL '{url}'"));
+    }
+    let rest = url.split_once("://").map_or("", |(_, r)| r);
+    let auth = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if auth.contains('@') {
+        return Err(format!("userinfo is not allowed in URL '{url}'"));
+    }
+    let host = http::host_of(url);
+    if cfg!(test) && (host == "127.0.0.1" || host == "::1" || host == "localhost") && (url.starts_with("http://") || url.starts_with("https://")) {
+        return Ok(());
+    }
+    if !url.starts_with("https://") {
+        return Err(format!("refused non-HTTPS biology database URL '{url}'"));
+    }
+    let allowed = host == "alphafold.ebi.ac.uk"
+        || host == "www.ebi.ac.uk"
+        || host.ends_with(".ebi.ac.uk")
+        || host == "files.rcsb.org"
+        || host == "data.rcsb.org"
+        || host.ends_with(".rcsb.org")
+        || host == "rest.uniprot.org"
+        || host.ends_with(".uniprot.org");
+    if !allowed {
+        return Err(format!("refused biology database URL with disallowed host '{host}'"));
+    }
+    Ok(())
 }
 
 /// Sanitize a database accession or ID (alphanumeric, `_`, `-` only; no path traversal).
@@ -81,10 +113,7 @@ fn read_or_fetch(cache_path: &Path, url: &str, accept_json: bool, offline: bool)
         }
     }
     let bytes = fetch_bytes(url, accept_json, offline)?;
-    if let Some(parent) = cache_path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    let _ = std::fs::write(cache_path, &bytes);
+    let _ = crate::map::atomic_write(cache_path, &bytes);
     Ok((bytes, false))
 }
 
@@ -193,12 +222,11 @@ pub fn parse_alphafold_entries(query_acc: &str, json_bytes: &[u8]) -> Result<Alp
 
     let seq = s("uniprotSequence");
     let seq_end = u("sequenceEnd").max(seq.len());
+    let raw_acc = s("uniprotAccession");
+    let uniprot_accession = if raw_acc.is_empty() { sanitize_id(&q)? } else { sanitize_id(&raw_acc)? };
     Ok(AlphaFoldEntry {
         entry_id: s("entryId"),
-        uniprot_accession: {
-            let a = s("uniprotAccession");
-            if a.is_empty() { q } else { a }
-        },
+        uniprot_accession,
         uniprot_id: s("uniprotId"),
         gene: s("gene"),
         organism: s("organismScientificName"),
@@ -220,6 +248,9 @@ pub fn parse_alphafold_entries(query_acc: &str, json_bytes: &[u8]) -> Result<Alp
     })
 }
 
+const MAX_PAE_DIM: usize = 8_192;
+const MAX_PAE_CELLS: usize = 33_554_432;
+
 /// Parse an AlphaFold DB Predicted Aligned Error (PAE) JSON file (supports v4/v6 2-D
 /// `predicted_aligned_error`, 2-D `distance`, and v2/v3 flat `residue1`/`residue2`/`distance`).
 pub fn parse_pae_json(bytes: &[u8]) -> Result<PaeMatrix, String> {
@@ -233,13 +264,21 @@ pub fn parse_pae_json(bytes: &[u8]) -> Result<PaeMatrix, String> {
     };
 
     if let Some(Json::Array(rows)) = obj.get("predicted_aligned_error").or_else(|| obj.get("pae")) {
-        if rows.is_empty() {
-            return Err("PAE matrix is empty".into());
+        if rows.is_empty() || rows.len() > MAX_PAE_DIM {
+            return Err(format!("PAE matrix has invalid row count {}", rows.len()));
         }
         let mut values = Vec::with_capacity(rows.len());
         let mut max_v = 0.0f64;
+        let mut cells = 0usize;
         for row in rows {
             let arr = row.as_array().ok_or("PAE row is not an array")?;
+            if arr.len() > MAX_PAE_DIM {
+                return Err(format!("PAE row exceeds max dimension ({} > {MAX_PAE_DIM})", arr.len()));
+            }
+            cells = cells.saturating_add(arr.len());
+            if cells > MAX_PAE_CELLS {
+                return Err("PAE matrix exceeds maximum cell budget".into());
+            }
             let mut r = Vec::with_capacity(arr.len());
             for cell in arr {
                 let v = cell.as_f64().unwrap_or(0.0);
@@ -260,10 +299,21 @@ pub fn parse_pae_json(bytes: &[u8]) -> Result<PaeMatrix, String> {
         }
         // 2-D distance array
         if dist_arr[0].as_array().is_some() {
+            if dist_arr.len() > MAX_PAE_DIM {
+                return Err(format!("PAE distance matrix has invalid row count {}", dist_arr.len()));
+            }
             let mut values = Vec::with_capacity(dist_arr.len());
             let mut max_v = 0.0f64;
+            let mut cells = 0usize;
             for row in dist_arr {
                 let arr = row.as_array().ok_or("PAE distance row is not an array")?;
+                if arr.len() > MAX_PAE_DIM {
+                    return Err(format!("PAE distance row exceeds max dimension ({} > {MAX_PAE_DIM})", arr.len()));
+                }
+                cells = cells.saturating_add(arr.len());
+                if cells > MAX_PAE_CELLS {
+                    return Err("PAE distance matrix exceeds maximum cell budget".into());
+                }
                 let mut r = Vec::with_capacity(arr.len());
                 for cell in arr {
                     let v = cell.as_f64().unwrap_or(0.0);
@@ -281,7 +331,7 @@ pub fn parse_pae_json(bytes: &[u8]) -> Result<PaeMatrix, String> {
         let r1 = obj.get("residue1").and_then(Json::as_array).ok_or("PAE v2 missing residue1")?;
         let r2 = obj.get("residue2").and_then(Json::as_array).ok_or("PAE v2 missing residue2")?;
         let n_res = r1.iter().chain(r2.iter()).filter_map(Json::as_i64).max().unwrap_or(0).max(0) as usize;
-        if n_res == 0 || n_res > 20_000 {
+        if n_res == 0 || n_res > MAX_PAE_DIM || n_res.saturating_mul(n_res) > MAX_PAE_CELLS {
             return Err(format!("PAE v2 invalid residue count {n_res}"));
         }
         let mut values = vec![vec![0.0; n_res]; n_res];
@@ -311,16 +361,20 @@ pub fn fetch_alphafold(uniprot_id: &str, cache_dir: &Path, offline: bool) -> Res
     let dir = cache_dir.join("alphafold").join(&acc);
     let meta_path = dir.join(format!("AF-{acc}-metadata.json"));
     let api_url = format!("{base}/api/prediction/{acc}");
+    validate_bio_url(&api_url)?;
     let (meta_bytes, meta_cached) = read_or_fetch(&meta_path, &api_url, true, offline)?;
     let mut entry = parse_alphafold_entries(&acc, &meta_bytes)?;
+    let entry_acc = sanitize_id(&entry.uniprot_accession)?;
 
-    // Fetch mmCIF (preferred) or PDB fallback.
+    // Fetch mmCIF (preferred) or PDB fallback after validating API-supplied URLs.
     let (struct_bytes, struct_cached, struct_path, is_pdb) = if !entry.cif_url.is_empty() {
-        let p = dir.join(format!("AF-{}-model.cif", entry.uniprot_accession));
+        validate_bio_url(&entry.cif_url)?;
+        let p = dir.join(format!("AF-{entry_acc}-model.cif"));
         let (b, c) = read_or_fetch(&p, &entry.cif_url, false, offline)?;
         (b, c, p, false)
     } else if !entry.pdb_url.is_empty() {
-        let p = dir.join(format!("AF-{}-model.pdb", entry.uniprot_accession));
+        validate_bio_url(&entry.pdb_url)?;
+        let p = dir.join(format!("AF-{entry_acc}-model.pdb"));
         let (b, c) = read_or_fetch(&p, &entry.pdb_url, false, offline)?;
         (b, c, p, true)
     } else {
@@ -335,18 +389,23 @@ pub fn fetch_alphafold(uniprot_id: &str, cache_dir: &Path, offline: bool) -> Res
 
     // Fetch PAE JSON if present (non-fatal if unavailable or 404).
     let (pae, pae_path) = if !entry.pae_url.is_empty() {
-        let p = dir.join(format!("AF-{}-pae.json", entry.uniprot_accession));
-        match read_or_fetch(&p, &entry.pae_url, true, offline) {
-            Ok((b, _)) => match parse_pae_json(&b) {
-                Ok(m) => (Some(m), Some(p)),
+        if let Err(e) = validate_bio_url(&entry.pae_url) {
+            entry.warnings.push(format!("PAE matrix URL rejected: {e}"));
+            (None, None)
+        } else {
+            let p = dir.join(format!("AF-{entry_acc}-pae.json"));
+            match read_or_fetch(&p, &entry.pae_url, true, offline) {
+                Ok((b, _)) => match parse_pae_json(&b) {
+                    Ok(m) => (Some(m), Some(p)),
+                    Err(e) => {
+                        entry.warnings.push(format!("PAE matrix could not be parsed: {e}"));
+                        (None, None)
+                    }
+                },
                 Err(e) => {
-                    entry.warnings.push(format!("PAE matrix could not be parsed: {e}"));
+                    entry.warnings.push(format!("PAE matrix unavailable: {e}"));
                     (None, None)
                 }
-            },
-            Err(e) => {
-                entry.warnings.push(format!("PAE matrix unavailable: {e}"));
-                (None, None)
             }
         }
     } else {
@@ -591,18 +650,49 @@ impl InterProDomain {
     }
 }
 
-/// Fetch annotated InterPro / Pfam domain ranges for a UniProt accession.
+const MAX_INTERPRO_PAGES: usize = 16;
+
+/// Fetch annotated InterPro / Pfam domain ranges for a UniProt accession (following bounded `next`
+/// pagination links and caching the aggregated results atomically).
 pub fn fetch_interpro_domains(uniprot_id: &str, cache_dir: &Path, offline: bool) -> Result<Vec<InterProDomain>, String> {
     let acc = sanitize_id(uniprot_id)?;
     let base = endpoint("MODELDIVE_INTERPRO_ENDPOINT", DEFAULT_INTERPRO);
     let cache = cache_dir.join("interpro").join(format!("{acc}.json"));
-    let url = format!("{base}/entry/interpro/protein/uniprot/{acc}?format=json");
-    let (bytes, _) = read_or_fetch(&cache, &url, true, offline)?;
-    let text = std::str::from_utf8(&bytes).map_err(|_| "InterPro response is not UTF-8".to_string())?;
-    let val = Json::parse(text).map_err(|e| format!("InterPro JSON: {e}"))?;
+    let all_results: Vec<Json> = if let Ok(bytes) = std::fs::read(&cache) {
+        if !bytes.is_empty() {
+            let text = std::str::from_utf8(&bytes).map_err(|_| "InterPro cached response is not UTF-8".to_string())?;
+            let val = Json::parse(text).map_err(|e| format!("InterPro JSON: {e}"))?;
+            val.get("results").and_then(Json::as_array).map(<[Json]>::to_vec).unwrap_or_default()
+        } else {
+            Vec::new()
+        }
+    } else {
+        Vec::new()
+    };
+    let results = if !all_results.is_empty() {
+        all_results
+    } else {
+        let mut combined: Vec<Json> = Vec::new();
+        let mut next_url = format!("{base}/entry/interpro/protein/uniprot/{acc}?format=json");
+        for _ in 0..MAX_INTERPRO_PAGES {
+            validate_bio_url(&next_url)?;
+            let bytes = fetch_bytes(&next_url, true, offline)?;
+            let text = std::str::from_utf8(&bytes).map_err(|_| "InterPro response is not UTF-8".to_string())?;
+            let val = Json::parse(text).map_err(|e| format!("InterPro JSON: {e}"))?;
+            if let Some(arr) = val.get("results").and_then(Json::as_array) {
+                combined.extend(arr.iter().cloned());
+            }
+            match val.get("next").and_then(Json::as_str).filter(|s| !s.is_empty()) {
+                Some(n) if n != next_url => next_url = n.to_string(),
+                _ => break,
+            }
+        }
+        let cached_doc = obj! { "results" => Json::Array(combined.clone()) };
+        let _ = crate::map::atomic_write(&cache, cached_doc.to_compact().as_bytes());
+        combined
+    };
     let mut out = Vec::new();
-    let results = val.get("results").and_then(Json::as_array).unwrap_or(&[]);
-    for item in results {
+    for item in &results {
         let accession = item.at(&["metadata", "accession"]).and_then(Json::as_str).unwrap_or("").to_string();
         let name = item.at(&["metadata", "name"]).and_then(Json::as_str).unwrap_or("").to_string();
         let source_db = item.at(&["metadata", "source_database"]).and_then(Json::as_str).unwrap_or("interpro").to_string();

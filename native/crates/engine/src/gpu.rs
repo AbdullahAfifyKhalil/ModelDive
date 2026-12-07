@@ -21,10 +21,17 @@ fn env_disables_gpu(val: Option<&std::ffi::OsStr>) -> bool {
     }
 }
 
-/// Whether `MODELDIVE_NO_GPU` currently disables GPU offload.
+/// Whether `MODELDIVE_NO_GPU` disables GPU offload.
+/// Cached once via [`OnceLock`] so dispatch and [`backend_name`] always stay in sync.
 pub(crate) fn gpu_disabled() -> bool {
-    env_disables_gpu(std::env::var_os("MODELDIVE_NO_GPU").as_deref())
+    static DISABLED: OnceLock<bool> = OnceLock::new();
+    *DISABLED.get_or_init(|| env_disables_gpu(std::env::var_os("MODELDIVE_NO_GPU").as_deref()))
 }
+
+/// Maximum per-buffer scratch allocation kept cached across calls (64 MiB).
+/// Larger transient buffers (e.g. a single `lm_head` prefill) are released right after use so
+/// they never permanently pin hundreds of megabytes of unified memory or VRAM.
+const SCRATCH_KEEP_CAP: usize = 64 << 20;
 
 /// Human-readable description of the best active compute backend on this machine.
 ///
@@ -277,20 +284,33 @@ mod metal {
         fn init() -> Option<Self> {
             unsafe {
                 let _pool = AutoreleasePool::new();
+                let sel_release = sel_registerName(c"release".as_ptr());
+                let release_raw = |obj: Id| {
+                    if !obj.is_null() {
+                        let f: unsafe extern "C" fn(Id, Sel) = std::mem::transmute(objc_msgSend as *const c_void);
+                        f(obj, sel_release);
+                    }
+                };
                 let device = MTLCreateSystemDefaultDevice();
-                if device.is_null() || !MPSSupportsMTLDevice(device) {
+                if device.is_null() {
+                    return None;
+                }
+                if !MPSSupportsMTLDevice(device) {
+                    release_raw(device);
                     return None;
                 }
                 let cls_desc = objc_getClass(c"MPSMatrixDescriptor".as_ptr());
                 let cls_mat = objc_getClass(c"MPSMatrix".as_ptr());
                 let cls_mul = objc_getClass(c"MPSMatrixMultiplication".as_ptr());
                 if cls_desc.is_null() || cls_mat.is_null() || cls_mul.is_null() {
+                    release_raw(device);
                     return None;
                 }
                 let sel_new_queue = sel_registerName(c"newCommandQueue".as_ptr());
                 let f_queue: unsafe extern "C" fn(Id, Sel) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
                 let queue = f_queue(device, sel_new_queue);
                 if queue.is_null() {
+                    release_raw(device);
                     return None;
                 }
                 Some(Self {
@@ -300,7 +320,7 @@ mod metal {
                     cls_mat,
                     cls_mul,
                     sel_alloc: sel_registerName(c"alloc".as_ptr()),
-                    sel_release: sel_registerName(c"release".as_ptr()),
+                    sel_release,
                     sel_new_buf: sel_registerName(c"newBufferWithLength:options:".as_ptr()),
                     sel_contents: sel_registerName(c"contents".as_ptr()),
                     sel_cmd_buf: sel_registerName(c"commandBuffer".as_ptr()),
@@ -388,6 +408,14 @@ mod metal {
             OwnedObj::new(f(raw, self.sel_init_mul, self.device, false, true, m, n, k, 1.0f64, 0.0f64), self.sel_release)
         }
 
+        #[inline]
+        unsafe fn trim_slot(&self, slot: &mut (Id, usize)) {
+            if !slot.0.is_null() && slot.1 > super::SCRATCH_KEEP_CAP {
+                self.release(slot.0);
+                *slot = (std::ptr::null_mut(), 0);
+            }
+        }
+
         fn sgemm_nt(&self, m: usize, n: usize, k: usize, a: &[f32], b: &[f32], c: &mut [f32]) -> bool {
             let (Some(a_bytes), Some(b_bytes), Some(c_bytes)) =
                 (a.len().checked_mul(4), b.len().checked_mul(4), c.len().checked_mul(4))
@@ -403,65 +431,73 @@ mod metal {
             let mut scratch = self.scratch.lock().unwrap_or_else(|e| e.into_inner());
             unsafe {
                 let _pool = AutoreleasePool::new();
-                let Some(buf_a) = self.ensure_shared_buffer(&mut scratch.buf_a, a_bytes) else {
-                    return false;
+                let mut run = || -> bool {
+                    let Some(buf_a) = self.ensure_shared_buffer(&mut scratch.buf_a, a_bytes) else {
+                        return false;
+                    };
+                    let Some(buf_b) = self.ensure_shared_buffer(&mut scratch.buf_b, b_bytes) else {
+                        return false;
+                    };
+                    let Some(buf_c) = self.ensure_shared_buffer(&mut scratch.buf_c, c_bytes) else {
+                        return false;
+                    };
+
+                    let ptr_a = self.buffer_contents(buf_a) as *mut f32;
+                    let ptr_b = self.buffer_contents(buf_b) as *mut f32;
+                    let ptr_c = self.buffer_contents(buf_c) as *mut f32;
+                    if ptr_a.is_null() || ptr_b.is_null() || ptr_c.is_null() {
+                        return false;
+                    }
+                    std::ptr::copy_nonoverlapping(a.as_ptr(), ptr_a, a.len());
+                    std::ptr::copy_nonoverlapping(b.as_ptr(), ptr_b, b.len());
+
+                    let desc_a = self.make_descriptor(m, k, a_row_bytes);
+                    let desc_b = self.make_descriptor(n, k, b_row_bytes);
+                    let desc_c = self.make_descriptor(m, n, c_row_bytes);
+                    if desc_a.is_null() || desc_b.is_null() || desc_c.is_null() {
+                        return false;
+                    }
+
+                    let Some(mat_a) = self.make_matrix(buf_a, desc_a) else {
+                        return false;
+                    };
+                    let Some(mat_b) = self.make_matrix(buf_b, desc_b) else {
+                        return false;
+                    };
+                    let Some(mat_c) = self.make_matrix(buf_c, desc_c) else {
+                        return false;
+                    };
+                    let Some(mul) = self.make_matmul(m, n, k) else {
+                        return false;
+                    };
+
+                    let f_cmd: unsafe extern "C" fn(Id, Sel) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+                    let cmd = f_cmd(self.queue, self.sel_cmd_buf);
+                    if cmd.is_null() {
+                        return false;
+                    }
+
+                    let f_encode: unsafe extern "C" fn(Id, Sel, Id, Id, Id, Id) = std::mem::transmute(objc_msgSend as *const c_void);
+                    f_encode(mul.ptr, self.sel_encode, cmd, mat_a.ptr, mat_b.ptr, mat_c.ptr);
+
+                    let f_void: unsafe extern "C" fn(Id, Sel) = std::mem::transmute(objc_msgSend as *const c_void);
+                    f_void(cmd, self.sel_commit);
+                    f_void(cmd, self.sel_wait);
+
+                    let f_status: unsafe extern "C" fn(Id, Sel) -> usize = std::mem::transmute(objc_msgSend as *const c_void);
+                    if f_status(cmd, self.sel_status) != MTL_COMMAND_BUFFER_STATUS_COMPLETED {
+                        return false;
+                    }
+
+                    std::ptr::copy_nonoverlapping(ptr_c, c.as_mut_ptr(), c.len());
+                    true
                 };
-                let Some(buf_b) = self.ensure_shared_buffer(&mut scratch.buf_b, b_bytes) else {
-                    return false;
-                };
-                let Some(buf_c) = self.ensure_shared_buffer(&mut scratch.buf_c, c_bytes) else {
-                    return false;
-                };
-
-                let ptr_a = self.buffer_contents(buf_a) as *mut f32;
-                let ptr_b = self.buffer_contents(buf_b) as *mut f32;
-                let ptr_c = self.buffer_contents(buf_c) as *mut f32;
-                if ptr_a.is_null() || ptr_b.is_null() || ptr_c.is_null() {
-                    return false;
-                }
-                std::ptr::copy_nonoverlapping(a.as_ptr(), ptr_a, a.len());
-                std::ptr::copy_nonoverlapping(b.as_ptr(), ptr_b, b.len());
-
-                let desc_a = self.make_descriptor(m, k, a_row_bytes);
-                let desc_b = self.make_descriptor(n, k, b_row_bytes);
-                let desc_c = self.make_descriptor(m, n, c_row_bytes);
-                if desc_a.is_null() || desc_b.is_null() || desc_c.is_null() {
-                    return false;
-                }
-
-                let Some(mat_a) = self.make_matrix(buf_a, desc_a) else {
-                    return false;
-                };
-                let Some(mat_b) = self.make_matrix(buf_b, desc_b) else {
-                    return false;
-                };
-                let Some(mat_c) = self.make_matrix(buf_c, desc_c) else {
-                    return false;
-                };
-                let Some(mul) = self.make_matmul(m, n, k) else {
-                    return false;
-                };
-
-                let f_cmd: unsafe extern "C" fn(Id, Sel) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
-                let cmd = f_cmd(self.queue, self.sel_cmd_buf);
-                if cmd.is_null() {
-                    return false;
-                }
-
-                let f_encode: unsafe extern "C" fn(Id, Sel, Id, Id, Id, Id) = std::mem::transmute(objc_msgSend as *const c_void);
-                f_encode(mul.ptr, self.sel_encode, cmd, mat_a.ptr, mat_b.ptr, mat_c.ptr);
-
-                let f_void: unsafe extern "C" fn(Id, Sel) = std::mem::transmute(objc_msgSend as *const c_void);
-                f_void(cmd, self.sel_commit);
-                f_void(cmd, self.sel_wait);
-
-                let f_status: unsafe extern "C" fn(Id, Sel) -> usize = std::mem::transmute(objc_msgSend as *const c_void);
-                if f_status(cmd, self.sel_status) != MTL_COMMAND_BUFFER_STATUS_COMPLETED {
-                    return false;
-                }
-
-                std::ptr::copy_nonoverlapping(ptr_c, c.as_mut_ptr(), c.len());
-                true
+                let ok = run();
+                // Release oversized (> 64 MiB) transient scratch buffers after use.
+                self.trim_slot(&mut scratch.buf_a);
+                self.trim_slot(&mut scratch.buf_b);
+                self.trim_slot(&mut scratch.buf_c);
+                ok
             }
         }
     }
@@ -495,6 +531,7 @@ mod dynlib {
     extern "C" {
         fn dlopen(name: *const c_char, flags: std::ffi::c_int) -> *mut c_void;
         fn dlsym(handle: *mut c_void, symbol: *const c_char) -> *mut c_void;
+        fn dlclose(handle: *mut c_void) -> std::ffi::c_int;
     }
 
     #[cfg(windows)]
@@ -502,25 +539,39 @@ mod dynlib {
     extern "system" {
         fn LoadLibraryA(name: *const c_char) -> *mut c_void;
         fn GetProcAddress(module: *mut c_void, name: *const c_char) -> *mut c_void;
+        fn FreeLibrary(module: *mut c_void) -> i32;
     }
 
-    /// Try opening the first loadable library from `candidates`.
-    pub unsafe fn open_first(candidates: &[&CStr]) -> *mut c_void {
-        for &name in candidates {
-            #[cfg(unix)]
-            let handle = dlopen(name.as_ptr(), 2 /* RTLD_NOW */);
-            #[cfg(windows)]
-            let handle = LoadLibraryA(name.as_ptr());
-            #[cfg(not(any(unix, windows)))]
-            let handle: *mut c_void = {
-                let _ = name;
-                std::ptr::null_mut()
-            };
-            if !handle.is_null() {
-                return handle;
-            }
+    /// Open a single dynamic library by name.
+    pub unsafe fn open_one(name: &CStr) -> *mut c_void {
+        #[cfg(unix)]
+        {
+            dlopen(name.as_ptr(), 2 /* RTLD_NOW */)
         }
-        std::ptr::null_mut()
+        #[cfg(windows)]
+        {
+            LoadLibraryA(name.as_ptr())
+        }
+        #[cfg(not(any(unix, windows)))]
+        {
+            let _ = name;
+            std::ptr::null_mut()
+        }
+    }
+
+    /// Release a handle opened with [`open_one`].
+    pub unsafe fn close(handle: *mut c_void) {
+        if handle.is_null() {
+            return;
+        }
+        #[cfg(unix)]
+        {
+            let _ = dlclose(handle);
+        }
+        #[cfg(windows)]
+        {
+            let _ = FreeLibrary(handle);
+        }
     }
 
     /// Resolve a typed function pointer symbol from an open dynamic library handle.
@@ -605,53 +656,69 @@ mod cuda {
 
     impl CudaContext {
         fn init() -> Option<Self> {
+            // Always pair matching CUDA major versions so cublas and cudart never mismatch ABIs.
             #[cfg(unix)]
-            const CUBLAS_LIBS: &[&CStr] = &[c"libcublas.so.12", c"libcublas.so.11", c"libcublas.so"];
-            #[cfg(unix)]
-            const CUDART_LIBS: &[&CStr] = &[c"libcudart.so.12", c"libcudart.so.11", c"libcudart.so"];
+            const PAIRS: &[(u8, &CStr, &CStr)] = &[
+                (13, c"libcublas.so.13", c"libcudart.so.13"),
+                (12, c"libcublas.so.12", c"libcudart.so.12"),
+                (11, c"libcublas.so.11", c"libcudart.so.11"),
+                (0, c"libcublas.so", c"libcudart.so"),
+            ];
 
             #[cfg(windows)]
-            const CUBLAS_LIBS: &[&CStr] = &[c"cublas64_12.dll", c"cublas64_11.dll"];
-            #[cfg(windows)]
-            const CUDART_LIBS: &[&CStr] = &[c"cudart64_12.dll", c"cudart64_11.dll"];
+            const PAIRS: &[(u8, &CStr, &CStr)] = &[
+                (13, c"cublas64_13.dll", c"cudart64_13.dll"),
+                (12, c"cublas64_12.dll", c"cudart64_12.dll"),
+                (11, c"cublas64_11.dll", c"cudart64_110.dll"),
+            ];
 
             #[cfg(not(any(unix, windows)))]
-            const CUBLAS_LIBS: &[&CStr] = &[];
-            #[cfg(not(any(unix, windows)))]
-            const CUDART_LIBS: &[&CStr] = &[];
+            const PAIRS: &[(u8, &CStr, &CStr)] = &[];
 
-            unsafe {
-                let cublas_lib = dynlib::open_first(CUBLAS_LIBS);
-                if cublas_lib.is_null() {
-                    return None;
+            for &(_major, cublas_name, cudart_name) in PAIRS {
+                unsafe {
+                    let cublas_lib = dynlib::open_one(cublas_name);
+                    if cublas_lib.is_null() {
+                        continue;
+                    }
+                    let cudart_lib = dynlib::open_one(cudart_name);
+                    if cudart_lib.is_null() {
+                        dynlib::close(cublas_lib);
+                        continue;
+                    }
+                    let syms = (
+                        dynlib::symbol::<CublasCreateFn>(cublas_lib, c"cublasCreate_v2"),
+                        dynlib::symbol::<CublasSgemmFn>(cublas_lib, c"cublasSgemm_v2"),
+                        dynlib::symbol::<CudaMallocFn>(cudart_lib, c"cudaMalloc"),
+                        dynlib::symbol::<CudaMemcpyFn>(cudart_lib, c"cudaMemcpy"),
+                        dynlib::symbol::<CudaFreeFn>(cudart_lib, c"cudaFree"),
+                    );
+                    let (Some(cublas_create), Some(cublas_sgemm), Some(cuda_malloc), Some(cuda_memcpy), Some(cuda_free)) = syms else {
+                        dynlib::close(cudart_lib);
+                        dynlib::close(cublas_lib);
+                        continue;
+                    };
+                    let mut handle: *mut c_void = std::ptr::null_mut();
+                    if cublas_create(&mut handle) != CUBLAS_STATUS_SUCCESS || handle.is_null() {
+                        dynlib::close(cudart_lib);
+                        dynlib::close(cublas_lib);
+                        continue;
+                    }
+                    return Some(Self {
+                        cuda_malloc,
+                        cuda_memcpy,
+                        cuda_free,
+                        cublas_sgemm,
+                        state: Mutex::new(CudaScratch {
+                            handle,
+                            d_a: (std::ptr::null_mut(), 0),
+                            d_b: (std::ptr::null_mut(), 0),
+                            d_c: (std::ptr::null_mut(), 0),
+                        }),
+                    });
                 }
-                let cudart_lib = dynlib::open_first(CUDART_LIBS);
-                if cudart_lib.is_null() {
-                    return None;
-                }
-                let cublas_create: CublasCreateFn = dynlib::symbol(cublas_lib, c"cublasCreate_v2")?;
-                let cublas_sgemm: CublasSgemmFn = dynlib::symbol(cublas_lib, c"cublasSgemm_v2")?;
-                let cuda_malloc: CudaMallocFn = dynlib::symbol(cudart_lib, c"cudaMalloc")?;
-                let cuda_memcpy: CudaMemcpyFn = dynlib::symbol(cudart_lib, c"cudaMemcpy")?;
-                let cuda_free: CudaFreeFn = dynlib::symbol(cudart_lib, c"cudaFree")?;
-
-                let mut handle: *mut c_void = std::ptr::null_mut();
-                if cublas_create(&mut handle) != CUBLAS_STATUS_SUCCESS || handle.is_null() {
-                    return None;
-                }
-                Some(Self {
-                    cuda_malloc,
-                    cuda_memcpy,
-                    cuda_free,
-                    cublas_sgemm,
-                    state: Mutex::new(CudaScratch {
-                        handle,
-                        d_a: (std::ptr::null_mut(), 0),
-                        d_b: (std::ptr::null_mut(), 0),
-                        d_c: (std::ptr::null_mut(), 0),
-                    }),
-                })
             }
+            None
         }
 
         unsafe fn ensure_dev_buf(&self, slot: &mut (*mut c_void, usize), bytes: usize) -> Option<*mut c_void> {
@@ -672,6 +739,14 @@ mod cuda {
             Some(ptr)
         }
 
+        #[inline]
+        unsafe fn trim_slot(&self, slot: &mut (*mut c_void, usize)) {
+            if !slot.0.is_null() && slot.1 > super::SCRATCH_KEEP_CAP {
+                let _ = (self.cuda_free)(slot.0);
+                *slot = (std::ptr::null_mut(), 0);
+            }
+        }
+
         fn sgemm_nt(&self, m: usize, n: usize, k: usize, a: &[f32], b: &[f32], c: &mut [f32]) -> bool {
             if m > c_int::MAX as usize || n > c_int::MAX as usize || k > c_int::MAX as usize {
                 return false;
@@ -684,48 +759,56 @@ mod cuda {
 
             let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
             unsafe {
-                let Some(d_a) = self.ensure_dev_buf(&mut st.d_a, a_bytes) else {
-                    return false;
-                };
-                let Some(d_b) = self.ensure_dev_buf(&mut st.d_b, b_bytes) else {
-                    return false;
-                };
-                let Some(d_c) = self.ensure_dev_buf(&mut st.d_c, c_bytes) else {
-                    return false;
-                };
+                let mut run = || -> bool {
+                    let Some(d_a) = self.ensure_dev_buf(&mut st.d_a, a_bytes) else {
+                        return false;
+                    };
+                    let Some(d_b) = self.ensure_dev_buf(&mut st.d_b, b_bytes) else {
+                        return false;
+                    };
+                    let Some(d_c) = self.ensure_dev_buf(&mut st.d_c, c_bytes) else {
+                        return false;
+                    };
 
-                if (self.cuda_memcpy)(d_a, a.as_ptr() as *const c_void, a_bytes, CUDA_MEMCPY_HOST_TO_DEVICE) != CUDA_SUCCESS {
-                    return false;
-                }
-                if (self.cuda_memcpy)(d_b, b.as_ptr() as *const c_void, b_bytes, CUDA_MEMCPY_HOST_TO_DEVICE) != CUDA_SUCCESS {
-                    return false;
-                }
+                    if (self.cuda_memcpy)(d_a, a.as_ptr() as *const c_void, a_bytes, CUDA_MEMCPY_HOST_TO_DEVICE) != CUDA_SUCCESS {
+                        return false;
+                    }
+                    if (self.cuda_memcpy)(d_b, b.as_ptr() as *const c_void, b_bytes, CUDA_MEMCPY_HOST_TO_DEVICE) != CUDA_SUCCESS {
+                        return false;
+                    }
 
-                // Row-major C[m×n] = A[m×k] · B[n×k]ᵀ is equivalent in column-major storage to
-                // C_col[n×m] = B_col[k×n]ᵀ · A_col[k×m], with lda = k, ldb = k, ldc = n.
-                let alpha = 1.0f32;
-                let beta = 0.0f32;
-                let status = (self.cublas_sgemm)(
-                    st.handle,
-                    CUBLAS_OP_T,
-                    CUBLAS_OP_N,
-                    n as c_int,
-                    m as c_int,
-                    k as c_int,
-                    &alpha,
-                    d_b as *const f32,
-                    k as c_int,
-                    d_a as *const f32,
-                    k as c_int,
-                    &beta,
-                    d_c as *mut f32,
-                    n as c_int,
-                );
-                if status != CUBLAS_STATUS_SUCCESS {
-                    return false;
-                }
+                    // Row-major C[m×n] = A[m×k] · B[n×k]ᵀ is equivalent in column-major storage to
+                    // C_col[n×m] = B_col[k×n]ᵀ · A_col[k×m], with lda = k, ldb = k, ldc = n.
+                    let alpha = 1.0f32;
+                    let beta = 0.0f32;
+                    let status = (self.cublas_sgemm)(
+                        st.handle,
+                        CUBLAS_OP_T,
+                        CUBLAS_OP_N,
+                        n as c_int,
+                        m as c_int,
+                        k as c_int,
+                        &alpha,
+                        d_b as *const f32,
+                        k as c_int,
+                        d_a as *const f32,
+                        k as c_int,
+                        &beta,
+                        d_c as *mut f32,
+                        n as c_int,
+                    );
+                    if status != CUBLAS_STATUS_SUCCESS {
+                        return false;
+                    }
 
-                (self.cuda_memcpy)(c.as_mut_ptr() as *mut c_void, d_c as *const c_void, c_bytes, CUDA_MEMCPY_DEVICE_TO_HOST) == CUDA_SUCCESS
+                    (self.cuda_memcpy)(c.as_mut_ptr() as *mut c_void, d_c as *const c_void, c_bytes, CUDA_MEMCPY_DEVICE_TO_HOST) == CUDA_SUCCESS
+                };
+                let ok = run();
+                // Release oversized (> 64 MiB) VRAM scratch buffers after use.
+                self.trim_slot(&mut st.d_a);
+                self.trim_slot(&mut st.d_b);
+                self.trim_slot(&mut st.d_c);
+                ok
             }
         }
     }
@@ -754,7 +837,7 @@ mod cuda {
 #[cfg(not(target_os = "macos"))]
 mod blas {
     use std::ffi::{c_int, CStr};
-    use std::sync::OnceLock;
+    use std::sync::{Mutex, OnceLock};
 
     use super::dynlib;
 
@@ -778,49 +861,126 @@ mod blas {
         c: *mut f32,
         ldc: c_int,
     );
+    type SetThreadsFn = unsafe extern "C" fn(c_int);
+    type GetThreadsFn = unsafe extern "C" fn() -> c_int;
+    type MklSetThreadsLocalFn = unsafe extern "C" fn(c_int) -> c_int;
 
-    fn load_cblas_sgemm() -> Option<CblasSgemmFn> {
+    #[derive(Clone, Copy)]
+    struct BlasApi {
+        sgemm: CblasSgemmFn,
+        openblas_set_threads: Option<SetThreadsFn>,
+        openblas_get_threads: Option<GetThreadsFn>,
+        mkl_set_threads_local: Option<MklSetThreadsLocalFn>,
+    }
+
+    fn load_blas_api() -> Option<BlasApi> {
         #[cfg(unix)]
-        const LIBS: &[&CStr] = &[c"libopenblas.so.0", c"libopenblas.so", c"libmkl_rt.so", c"libcblas.so.3"];
+        const LIBS: &[&CStr] = &[
+            c"libopenblas.so.0",
+            c"libopenblas.so",
+            c"libmkl_rt.so.2",
+            c"libmkl_rt.so",
+            c"libcblas.so.3",
+            c"libcblas.so",
+        ];
 
         #[cfg(windows)]
-        const LIBS: &[&CStr] = &[c"libopenblas.dll", c"openblas.dll", c"mkl_rt.dll"];
+        const LIBS: &[&CStr] = &[c"libopenblas.dll", c"openblas.dll", c"mkl_rt.2.dll", c"mkl_rt.dll"];
 
         #[cfg(not(any(unix, windows)))]
         const LIBS: &[&CStr] = &[];
 
         for &lib_name in LIBS {
             unsafe {
-                let handle = dynlib::open_first(&[lib_name]);
+                let handle = dynlib::open_one(lib_name);
                 if handle.is_null() {
                     continue;
                 }
-                if let Some(sym) = dynlib::symbol::<CblasSgemmFn>(handle, c"cblas_sgemm") {
-                    return Some(sym);
+                if let Some(sgemm) = dynlib::symbol::<CblasSgemmFn>(handle, c"cblas_sgemm") {
+                    return Some(BlasApi {
+                        sgemm,
+                        openblas_set_threads: dynlib::symbol::<SetThreadsFn>(handle, c"openblas_set_num_threads"),
+                        openblas_get_threads: dynlib::symbol::<GetThreadsFn>(handle, c"openblas_get_num_threads"),
+                        mkl_set_threads_local: dynlib::symbol::<MklSetThreadsLocalFn>(handle, c"MKL_Set_Num_Threads_Local"),
+                    });
                 }
+                dynlib::close(handle);
             }
         }
         None
     }
 
-    fn fn_ptr() -> Option<CblasSgemmFn> {
-        static FN: OnceLock<Option<CblasSgemmFn>> = OnceLock::new();
-        *FN.get_or_init(load_cblas_sgemm)
+    fn api() -> Option<BlasApi> {
+        static API: OnceLock<Option<BlasApi>> = OnceLock::new();
+        *API.get_or_init(load_blas_api)
     }
 
     pub fn is_available() -> bool {
-        fn_ptr().is_some()
+        api().is_some()
     }
 
     pub fn sgemm_nt(m: usize, n: usize, k: usize, a: &[f32], b: &[f32], c: &mut [f32]) -> bool {
         if m > c_int::MAX as usize || n > c_int::MAX as usize || k > c_int::MAX as usize {
             return false;
         }
-        let Some(sgemm) = fn_ptr() else {
+        let Some(api) = api() else {
             return false;
         };
+        let in_worker = crate::pool::in_parallel();
         unsafe {
-            sgemm(
+            if in_worker {
+                if let Some(mkl_local) = api.mkl_set_threads_local {
+                    let prev = mkl_local(1);
+                    (api.sgemm)(
+                        CBLAS_ROW_MAJOR,
+                        CBLAS_NO_TRANS,
+                        CBLAS_TRANS,
+                        m as c_int,
+                        n as c_int,
+                        k as c_int,
+                        1.0,
+                        a.as_ptr(),
+                        k as c_int,
+                        b.as_ptr(),
+                        k as c_int,
+                        0.0,
+                        c.as_mut_ptr(),
+                        n as c_int,
+                    );
+                    let _ = mkl_local(prev);
+                    return true;
+                }
+                if let Some(set_t) = api.openblas_set_threads {
+                    // Prevent N×N OpenBLAS oversubscription when invoked inside parallel workers.
+                    static OB_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+                    let _g = OB_LOCK.get_or_init(|| Mutex::new(())).lock().unwrap_or_else(|e| e.into_inner());
+                    let prev = api.openblas_get_threads.map(|f| f());
+                    set_t(1);
+                    (api.sgemm)(
+                        CBLAS_ROW_MAJOR,
+                        CBLAS_NO_TRANS,
+                        CBLAS_TRANS,
+                        m as c_int,
+                        n as c_int,
+                        k as c_int,
+                        1.0,
+                        a.as_ptr(),
+                        k as c_int,
+                        b.as_ptr(),
+                        k as c_int,
+                        0.0,
+                        c.as_mut_ptr(),
+                        n as c_int,
+                    );
+                    if let Some(p) = prev {
+                        if p > 0 {
+                            set_t(p);
+                        }
+                    }
+                    return true;
+                }
+            }
+            (api.sgemm)(
                 CBLAS_ROW_MAJOR,
                 CBLAS_NO_TRANS,
                 CBLAS_TRANS,

@@ -68,14 +68,18 @@ pub struct ShortConv {
 }
 
 impl ShortConv {
-    /// The output for `tokens` new tokens; `history` holds every earlier B·x row.
+    /// The output for `tokens` new tokens; `history` keeps only the last `kernel - 1` B·x rows
+    /// (bounded O(`kernel * width`) ring buffer instead of unbounded context growth).
     fn forward(&self, x: &[f32], tokens: usize, width: usize, history: &mut Vec<f32>) -> Vec<f32> {
         if tokens == 0 || width == 0 || self.kernel == 0 {
             return vec![0f32; tokens * width];
         }
         let bcx = self.in_proj.forward(x, tokens);
         let mut gated = vec![0f32; tokens * width];
-        let before = history.len() / width;
+        let keep = self.kernel.saturating_sub(1) * width;
+        if history.len() != keep {
+            *history = vec![0f32; keep];
+        }
         for t in 0..tokens {
             let row = &bcx[t * 3 * width..(t + 1) * 3 * width];
             for c in 0..width {
@@ -83,20 +87,16 @@ impl ShortConv {
             }
         }
         for t in 0..tokens {
-            let pos = before + t;
             let row = &bcx[t * 3 * width..(t + 1) * 3 * width];
             for c in 0..width {
                 let mut acc = self.bias.as_ref().map_or(0.0, |b| b[c]);
                 for k in 0..self.kernel {
-                    // Tap k reads the input from (kernel - 1 - k) steps back.
-                    let back = self.kernel - 1 - k;
-                    if back <= pos {
-                        acc += self.weight[c * self.kernel + k] * history[(pos - back) * width + c];
-                    }
+                    acc += self.weight[c * self.kernel + k] * history[(t + k) * width + c];
                 }
                 gated[t * width + c] = row[width + c] * acc;
             }
         }
+        history.drain(..tokens * width);
         self.out_proj.forward(&gated, tokens)
     }
 }
@@ -164,7 +164,10 @@ impl DeltaNet {
             b = self.b.as_ref().unwrap().forward(x, tokens);
             a = self.a.as_ref().unwrap().forward(x, tokens);
         }
-        let before = history.len() / conv_dim;
+        let keep = self.kernel.saturating_sub(1) * conv_dim;
+        if history.len() != keep {
+            *history = vec![0f32; keep];
+        }
         history.extend_from_slice(&mixed);
         if state.is_empty() {
             *state = vec![0f32; nv * dk * dv];
@@ -174,17 +177,15 @@ impl DeltaNet {
             let inv = 1.0 / (v.iter().map(|x| x * x).sum::<f32>() + 1e-6).sqrt();
             v.iter_mut().for_each(|x| *x *= inv);
         };
+        let mut c = vec![0f32; conv_dim];
+        let mut memory = vec![0f32; dv];
+        let mut delta = vec![0f32; dv];
         for t in 0..tokens {
-            let pos = before + t;
-            // Causal depthwise convolution, then SiLU.
-            let mut c = vec![0f32; conv_dim];
+            // Causal depthwise convolution over the bounded `kernel - 1` window, then SiLU.
             for (ch, v) in c.iter_mut().enumerate() {
                 let mut acc = 0f32;
                 for k in 0..self.kernel {
-                    let back = self.kernel - 1 - k;
-                    if back <= pos {
-                        acc += self.conv[ch * self.kernel + k] * history[(pos - back) * conv_dim + ch];
-                    }
+                    acc += self.conv[ch * self.kernel + k] * history[(t + k) * conv_dim + ch];
                 }
                 *v = acc / (1.0 + (-acc).exp());
             }
@@ -206,13 +207,15 @@ impl DeltaNet {
                 let decay = (-self.a_log[h].exp() * softplus).exp();
                 let st = &mut state[h * dk * dv..(h + 1) * dk * dv];
                 st.iter_mut().for_each(|s| *s *= decay);
-                let mut memory = vec![0f32; dv];
+                memory.fill(0.0);
                 for i in 0..dk {
                     for j in 0..dv {
                         memory[j] += st[i * dv + j] * k[i];
                     }
                 }
-                let delta: Vec<f32> = (0..dv).map(|j| (v[j] - memory[j]) * beta).collect();
+                for j in 0..dv {
+                    delta[j] = (v[j] - memory[j]) * beta;
+                }
                 for i in 0..dk {
                     for j in 0..dv {
                         st[i * dv + j] += k[i] * delta[j];
@@ -233,6 +236,7 @@ impl DeltaNet {
                 }
             }
         }
+        history.drain(..tokens * conv_dim);
         self.out_proj.forward(&out, tokens)
     }
 }
@@ -335,6 +339,8 @@ pub struct Expert {
 pub enum Routing {
     /// Softmax over every expert, keep the top k (optionally rescaled to sum to one).
     SoftmaxTopK { renormalize: bool },
+    /// DeepSeek V2 group-limited-greedy softmax routing: keep top `groups_kept` of `groups` by max score.
+    GroupSoftmax { renormalize: bool, scale: f32, groups: usize, groups_kept: usize },
     /// Keep the top k logits, then softmax over those.
     TopKSoftmax,
     /// Sigmoid scores; experts chosen by score plus a learned bias, in groups (DeepSeek V3, LFM2-MoE).
@@ -565,6 +571,12 @@ pub struct Cache {
     pub len: usize,
     /// RWKV's channel-mix shift, one per layer.
     pub extra: Vec<Vec<f32>>,
+    /// Absolute starting token position currently retained in `keys[l]`/`values[l]` (non-zero when
+    /// sliding-window KV eviction has dropped tokens older than `window`).
+    pub kv_start: Vec<usize>,
+    /// Sequence length used for the last RoPE rotation stored in each layer's KV cache (so LongRoPE
+    /// and Dynamic NTK re-rotate cached keys cleanly if scaling changes across `original`).
+    pub rope_len: Vec<usize>,
 }
 
 impl Block {
@@ -849,11 +861,30 @@ impl Model {
         let theta = float(&c, &["rope_theta", "rotary_emb_base", "rope_base"]).or_else(|| global_parameters.as_ref().and_then(|p| float(p, &["rope_theta"]))).unwrap_or(10000.0);
         let max_positions = int(&c, &["max_position_embeddings", "n_positions", "max_seq_len", "seq_length"]).unwrap_or(4096);
         let rope_error = |e: String| Error::new(format!("This model uses {e}, which the engine does not support yet."));
-        let global_rope = if rotary { Some(Rope::new(head_dim, partial, theta, scaling.as_ref(), max_positions, style).map_err(rope_error)?) } else { None };
+        let mut global_rope = if rotary { Some(Rope::new(head_dim, partial, theta, scaling.as_ref(), max_positions, style).map_err(rope_error)?) } else { None };
         let local_theta = float(&c, &["rope_local_base_freq"]).or_else(|| local_parameters.as_ref().and_then(|p| float(p, &["rope_theta"])));
-        let local_rope = match (rotary, local_theta) {
+        let mut local_rope = match (rotary, local_theta) {
             (true, Some(t)) => Some(Rope::new(head_dim, partial, t, local_parameters.as_ref(), max_positions, style).map_err(rope_error)?),
             _ => global_rope.clone(),
+        };
+        // Llama 3 GGUF stores per-frequency RoPE scaling factors in `rope_freqs.weight`.
+        if let Some(rf_name) = [format!("{prefix}rope_freqs.weight"), "model.rope_freqs.weight".to_string(), "rope_freqs.weight".to_string()]
+            .into_iter()
+            .find(|n| names.has(n))
+        {
+            if let Ok(freqs) = vector(source, &rf_name) {
+                for rp in [global_rope.as_mut(), local_rope.as_mut()].into_iter().flatten() {
+                    for (inv, &f) in rp.inv_freq.iter_mut().zip(&freqs) {
+                        if f.is_finite() && f != 0.0 {
+                            *inv /= f as f64;
+                        }
+                    }
+                }
+            }
+        }
+        let layer_kv_heads: Vec<Option<usize>> = match c.get("modeldive_layer_kv_heads").and_then(Json::as_array) {
+            Some(arr) => arr.iter().map(|v| v.as_i64().filter(|&n| n > 0).map(|n| n as usize)).collect(),
+            None => Vec::new(),
         };
 
         let window_size = int(&c, &["sliding_window", "attention_window_size"]);
@@ -974,7 +1005,31 @@ impl Model {
                 None => None,
             };
             let attention_base = names.module(&base, &["self_attn", "attn", "attention", "self_attention"]).map(|b| format!("{b}.")).unwrap_or_else(|| base.clone());
-            let mut attention = if conv.is_some() || delta.is_some() || mamba.is_some() || recur.is_some() { placeholder_attention(&s) } else { load_attention(source, &names, &attention_base, &s)? };
+            let mut layer_s = Settings {
+                model_type: s.model_type.clone(),
+                hidden: s.hidden,
+                heads: s.heads,
+                kv_heads: layer_kv_heads.get(i).copied().flatten().unwrap_or(s.kv_heads),
+                head_dim: s.head_dim,
+                eps: s.eps,
+                norm_kind: s.norm_kind,
+                gemma: s.gemma,
+                activation: s.activation,
+                config: s.config.clone(),
+            };
+            let mut attention = if conv.is_some() || delta.is_some() || mamba.is_some() || recur.is_some() {
+                placeholder_attention(&layer_s)
+            } else {
+                let mut att = load_attention(source, &names, &attention_base, &layer_s)?;
+                if att.latent.is_none() && att.k.rows > 0 && att.head_dim > 0 && att.k.rows.is_multiple_of(att.head_dim) {
+                    let inferred_kv = att.k.rows / att.head_dim;
+                    if inferred_kv > 0 && att.heads.is_multiple_of(inferred_kv) {
+                        att.kv_heads = inferred_kv;
+                        layer_s.kv_heads = inferred_kv;
+                    }
+                }
+                att
+            };
             attention.rope = if no_rope.get(i).copied().unwrap_or(false) {
                 None
             } else if window.get(i).copied().flatten().is_some() {
@@ -1327,13 +1382,18 @@ fn load_feed_forward(source: &dyn Source, names: &Names, base: &str, s: &Setting
         if shape.len() < 3 {
             bail!("{stacked}: expected 3-D stacked experts tensor, got shape {shape:?}");
         }
-        let turned = shape[1] as usize == s.hidden;
+        let turned = shape[1] as usize == s.hidden && shape[2] as usize != s.hidden;
         let down_name = format!("{ff}experts.down_proj");
         let down_shape = source.info(&down_name)?.shape.clone();
         if down_shape.len() < 3 {
             bail!("{down_name}: expected 3-D stacked experts tensor, got shape {down_shape:?}");
         }
-        let down_turned = down_shape[2] as usize == s.hidden;
+        // Never mis-transpose square `[E, H, H]` down_proj tensors: mirror `turned` when square.
+        let down_turned = if down_shape[1] == down_shape[2] {
+            turned
+        } else {
+            down_shape[2] as usize == s.hidden
+        };
         let bias = |name: &str, e: usize, width: usize| -> Result<Option<Vec<f32>>> {
             if names.has(name) {
                 Ok(Some(source.read_range(name, (e * width) as u64, width as u64)?))
@@ -1377,12 +1437,22 @@ fn load_feed_forward(source: &dyn Source, names: &Names, base: &str, s: &Setting
         None => None,
     };
     let sigmoid = matches!(s.model_type.as_str(), "deepseek_v3" | "lfm2_moe" | "glm4_moe" | "kimi_k2" | "dots1") || c.get("scoring_func").and_then(Json::as_str) == Some("sigmoid");
+    let n_group = int(c, &["n_group"]).unwrap_or(1).max(1);
+    let topk_group = int(c, &["topk_group"]).unwrap_or(1).max(1);
+    let routed_scale = float(c, &["routed_scaling_factor"]).unwrap_or(1.0) as f32;
     let routing = if sigmoid {
         Routing::Sigmoid {
             renormalize: flag(c, "norm_topk_prob").unwrap_or(true),
-            scale: float(c, &["routed_scaling_factor"]).unwrap_or(1.0) as f32,
-            groups: int(c, &["n_group"]).unwrap_or(1).max(1),
-            groups_kept: int(c, &["topk_group"]).unwrap_or(1).max(1),
+            scale: routed_scale,
+            groups: n_group,
+            groups_kept: topk_group,
+        }
+    } else if n_group > 1 || (s.model_type == "deepseek_v2" && routed_scale != 1.0) {
+        Routing::GroupSoftmax {
+            renormalize: flag(c, "norm_topk_prob").unwrap_or(false),
+            scale: routed_scale,
+            groups: n_group,
+            groups_kept: topk_group,
         }
     } else {
         match s.model_type.as_str() {
@@ -1501,14 +1571,37 @@ impl Moe {
                         choice[f] = f32::NEG_INFINITY;
                     }
                 }
-                if groups > 1 {
-                    // Keep the groups whose two best experts score highest; the rest cannot be chosen.
+                if groups > 1 && n >= groups {
+                    // DeepSeek V3: keep the groups whose two best experts score highest.
                     let size = n / groups;
                     let mut group_scores: Vec<(usize, f32)> = (0..groups)
                         .map(|g| {
                             let mut v: Vec<f32> = choice[g * size..(g + 1) * size].to_vec();
                             v.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
                             (g, v.iter().take(2).sum())
+                        })
+                        .collect();
+                    group_scores.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+                    for &(g, _) in group_scores.iter().skip(groups_kept) {
+                        choice[g * size..(g + 1) * size].fill(f32::NEG_INFINITY);
+                    }
+                }
+            } else if let Routing::GroupSoftmax { groups, groups_kept, .. } = self.routing {
+                // DeepSeek V2 group-limited-greedy: softmax over experts, score each group by max prob.
+                softmax(&mut all);
+                choice = all.clone();
+                for &f in forbidden {
+                    if f < n {
+                        all[f] = 0.0;
+                        choice[f] = f32::NEG_INFINITY;
+                    }
+                }
+                if groups > 1 && n >= groups {
+                    let size = n / groups;
+                    let mut group_scores: Vec<(usize, f32)> = (0..groups)
+                        .map(|g| {
+                            let best = choice[g * size..(g + 1) * size].iter().copied().fold(f32::NEG_INFINITY, f32::max);
+                            (g, best)
                         })
                         .collect();
                     group_scores.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
@@ -1524,7 +1617,7 @@ impl Moe {
             order.sort_by(|&a, &b| choice[b].partial_cmp(&choice[a]).unwrap_or(std::cmp::Ordering::Equal));
             let chosen = &order[..self.top_k.min(n)];
             let weights: Vec<f32> = match self.routing {
-                Routing::Sigmoid { renormalize, scale, .. } => {
+                Routing::Sigmoid { renormalize, scale, .. } | Routing::GroupSoftmax { renormalize, scale, .. } => {
                     let w: Vec<f32> = chosen.iter().map(|&e| all[e]).collect();
                     let sum: f32 = w.iter().sum::<f32>() + 1e-20;
                     w.iter().map(|v| if renormalize { v / sum } else { *v } * scale).collect()
@@ -1630,6 +1723,10 @@ impl GemmaExperts {
 struct SharedOut(*mut f32);
 unsafe impl Sync for SharedOut {}
 
+thread_local! {
+    static ATTN_SCRATCH: std::cell::RefCell<(Vec<f32>, Vec<f32>)> = const { std::cell::RefCell::new((Vec::new(), Vec::new())) };
+}
+
 impl Attention {
     /// Queries, keys and values of latent attention, with the rotary part already applied.
     fn latent_projection(&self, l: &Latent, x: &[f32], tokens: usize, start: usize, total: usize) -> (Vec<f32>, Vec<f32>, Vec<f32>) {
@@ -1673,10 +1770,36 @@ impl Attention {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn forward(&self, x: &[f32], tokens: usize, start: usize, keys: &mut Vec<f32>, values: &mut Vec<f32>, record: bool, total_hint: usize, mpos: &[[usize; 3]], prefix: usize) -> (Vec<f32>, Vec<f32>) {
+    fn forward(
+        &self,
+        x: &[f32],
+        tokens: usize,
+        start: usize,
+        keys: &mut Vec<f32>,
+        values: &mut Vec<f32>,
+        kv_start: &mut usize,
+        rope_len: &mut usize,
+        can_evict: bool,
+        record: bool,
+        total_hint: usize,
+        mpos: &[[usize; 3]],
+        prefix: usize,
+    ) -> (Vec<f32>, Vec<f32>) {
         let (nh, nk, hd, vd) = (self.heads, self.kv_heads, self.head_dim, self.v_dim);
         if tokens == 0 || nh == 0 || nk == 0 || hd == 0 || vd == 0 || nh < nk || !nh.is_multiple_of(nk) {
             return (vec![0f32; tokens * nh * vd], Vec::new());
+        }
+        // Keep KV-cache RoPE phase consistent when LongRoPE or Dynamic NTK transitions across `original`.
+        if self.share_from.is_none() && self.latent.is_none() && start > 0 {
+            if let Some(rope) = &self.rope {
+                if (rope.long_inv_freq.is_some() || rope.dynamic.is_some()) && *rope_len > 0 && *rope_len != total_hint {
+                    let old_inv = rope.inv_freq_for(*rope_len);
+                    let new_inv = rope.inv_freq_for(total_hint);
+                    if *old_inv != *new_inv {
+                        rope.rerotate_cache(keys, nk, hd, *kv_start, &old_inv, &new_inv);
+                    }
+                }
+            }
         }
         let (mut q, mut k, mut v) = match &self.latent {
             Some(l) => self.latent_projection(l, x, tokens, start, total_hint),
@@ -1724,74 +1847,106 @@ impl Attention {
         if self.share_from.is_none() {
             keys.extend_from_slice(&k);
             values.extend_from_slice(&v);
+            *rope_len = total_hint;
         }
+        let kv_base = *kv_start;
         let total = start + tokens;
         let group = nh / nk;
         let mut out = vec![0f32; tokens * nh * vd];
         let mut probs = if record { vec![0f32; nh * tokens * total] } else { Vec::new() };
         let (out_ptr, probs_ptr) = (SharedOut(out.as_mut_ptr()), SharedOut(probs.as_mut_ptr()));
-        let (keys, values, q) = (&*keys, &*values, &q);
-        crate::pool::run(nh * tokens, |task| {
-            let (out_ptr, probs_ptr) = (&out_ptr, &probs_ptr);
-            let (head, i) = (task / tokens, task % tokens);
-            let kv = head / group;
-            let pos = start + i;
-            let qv = &q[(i * nh + head) * hd..(i * nh + head + 1) * hd];
-            let first = self.window.map_or(0, |w| (pos + 1).saturating_sub(w));
-            // Prefix-LM: a prefix token also sees the later prefix tokens.
-            let seen = if pos < prefix { prefix.min(total) } else { pos + 1 };
-            let mut scores = vec![f32::NEG_INFINITY; seen];
-            for (j, s) in scores.iter_mut().enumerate().skip(first) {
-                let kvec = &keys[(j * nk + kv) * hd..(j * nk + kv + 1) * hd];
-                let mut dot: f32 = qv.iter().zip(kvec).map(|(a, b)| a * b).sum::<f32>() * self.scale;
-                if let Some(cap) = self.softcap.filter(|&c| c.is_finite() && c > 0.0) {
-                    dot = (dot / cap).tanh() * cap;
-                }
-                if let Some(slopes) = &self.alibi {
-                    if let Some(&slope) = slopes.get(head) {
-                        dot += alibi_bias(slope, pos, j);
-                    }
-                }
-                *s = dot;
-            }
-            match self.sinks.as_deref().and_then(|s| s.get(head).copied()) {
-                Some(sink) => {
-                    let max = scores.iter().copied().filter(|v| v.is_finite()).fold(if sink.is_finite() { sink } else { f32::NEG_INFINITY }, f32::max);
-                    if max.is_finite() {
-                        let mut sum = if sink.is_finite() { (sink - max).exp() } else { 0.0 };
-                        for s in scores.iter_mut() {
-                            *s = if s.is_finite() { (*s - max).exp() } else { 0.0 };
-                            sum += *s;
+        {
+            let (keys_ref, values_ref, q_ref) = (&*keys, &*values, &q);
+            crate::pool::run(nh * tokens, |task| {
+                let (out_ptr, probs_ptr) = (&out_ptr, &probs_ptr);
+                let (head, i) = (task / tokens, task % tokens);
+                let kv = head / group;
+                let pos = start + i;
+                let qv = &q_ref[(i * nh + head) * hd..(i * nh + head + 1) * hd];
+                let first = self.window.map_or(kv_base, |w| (pos + 1).saturating_sub(w).max(kv_base));
+                // Prefix-LM: a prefix token also sees the later prefix tokens.
+                let seen = if pos < prefix { prefix.min(total) } else { pos + 1 };
+                ATTN_SCRATCH.with(|cell| {
+                    let mut guard = cell.borrow_mut();
+                    let (scores, o) = &mut *guard;
+                    let span = seen.saturating_sub(first);
+                    scores.clear();
+                    scores.resize(span, f32::NEG_INFINITY);
+                    for off in 0..span {
+                        let j = first + off;
+                        let lj = j - kv_base;
+                        let kvec = &keys_ref[(lj * nk + kv) * hd..(lj * nk + kv + 1) * hd];
+                        let mut dot: f32 = qv.iter().zip(kvec).map(|(a, b)| a * b).sum::<f32>() * self.scale;
+                        if let Some(cap) = self.softcap.filter(|&c| c.is_finite() && c > 0.0) {
+                            dot = (dot / cap).tanh() * cap;
                         }
-                        if sum > 0.0 && sum.is_finite() {
-                            scores.iter_mut().for_each(|s| *s /= sum);
-                        } else {
-                            scores.fill(0.0);
+                        if let Some(slopes) = &self.alibi {
+                            if let Some(&slope) = slopes.get(head) {
+                                dot += alibi_bias(slope, pos, j);
+                            }
                         }
-                    } else {
-                        scores.fill(0.0);
+                        scores[off] = dot;
                     }
+                    match self.sinks.as_deref().and_then(|s| s.get(head).copied()) {
+                        Some(sink) => {
+                            let max = scores.iter().copied().filter(|v| v.is_finite()).fold(if sink.is_finite() { sink } else { f32::NEG_INFINITY }, f32::max);
+                            if max.is_finite() {
+                                let mut sum = if sink.is_finite() { (sink - max).exp() } else { 0.0 };
+                                for s in scores.iter_mut() {
+                                    *s = if s.is_finite() { (*s - max).exp() } else { 0.0 };
+                                    sum += *s;
+                                }
+                                if sum > 0.0 && sum.is_finite() {
+                                    scores.iter_mut().for_each(|s| *s /= sum);
+                                } else {
+                                    scores.fill(0.0);
+                                }
+                            } else {
+                                scores.fill(0.0);
+                            }
+                        }
+                        None => softmax(scores),
+                    }
+                    o.clear();
+                    o.resize(vd, 0.0);
+                    for (off, &p) in scores.iter().enumerate() {
+                        if p == 0.0 {
+                            continue;
+                        }
+                        let lj = (first + off) - kv_base;
+                        let vvec = &values_ref[(lj * nk + kv) * vd..(lj * nk + kv + 1) * vd];
+                        for (a, b) in o.iter_mut().zip(vvec) {
+                            *a += p * b;
+                        }
+                    }
+                    // Every task writes its own head and token: no two tasks touch the same place.
+                    unsafe {
+                        std::ptr::copy_nonoverlapping(o.as_ptr(), out_ptr.0.add((i * nh + head) * vd), vd);
+                        if record {
+                            std::ptr::copy_nonoverlapping(scores.as_ptr(), probs_ptr.0.add(head * tokens * total + i * total + first), span);
+                        }
+                    }
+                    if scores.capacity() > 65_536 {
+                        scores.clear();
+                        scores.shrink_to_fit();
+                    }
+                });
+            });
+        }
+        // Evict sliding-window KV entries older than `window` so KV RAM stays O(window).
+        if can_evict && self.share_from.is_none() && prefix == 0 {
+            if let Some(w) = self.window {
+                let keep_from = total.saturating_sub(w);
+                if keep_from > *kv_start {
+                    let drop_n = keep_from - *kv_start;
+                    let k_drop = (drop_n * nk * hd).min(keys.len());
+                    let v_drop = (drop_n * nk * vd).min(values.len());
+                    keys.drain(..k_drop);
+                    values.drain(..v_drop);
+                    *kv_start = keep_from;
                 }
-                None => softmax(&mut scores),
             }
-            let mut o = vec![0f32; vd];
-            for (j, &p) in scores.iter().enumerate() {
-                if p == 0.0 {
-                    continue;
-                }
-                let vvec = &values[(j * nk + kv) * vd..(j * nk + kv + 1) * vd];
-                for (a, b) in o.iter_mut().zip(vvec) {
-                    *a += p * b;
-                }
-            }
-            // Every task writes its own head and token: no two tasks touch the same place.
-            unsafe {
-                std::ptr::copy_nonoverlapping(o.as_ptr(), out_ptr.0.add((i * nh + head) * vd), vd);
-                if record {
-                    std::ptr::copy_nonoverlapping(scores.as_ptr(), probs_ptr.0.add(head * tokens * total + i * total), seen);
-                }
-            }
-        });
+        }
         (out, probs)
     }
 }
@@ -1802,10 +1957,29 @@ impl Model {
     }
 
     pub fn new_cache(&self) -> Cache {
-        Cache { keys: vec![Vec::new(); self.blocks.len()], values: vec![Vec::new(); self.blocks.len()], len: 0, extra: vec![Vec::new(); self.blocks.len()] }
+        let n = self.blocks.len();
+        Cache {
+            keys: vec![Vec::new(); n],
+            values: vec![Vec::new(); n],
+            len: 0,
+            extra: vec![Vec::new(); n],
+            kv_start: vec![0; n],
+            rope_len: vec![0; n],
+        }
     }
 
+    /// Run `ids` through the model and compute logits for EVERY token (`[ids.len(), vocab]`).
     pub fn forward(&self, ids: &[u32], cache: &mut Cache, controls: &Controls, record: Record, trace: &mut Trace) -> Result<Vec<f32>> {
+        self.forward_inner(ids, cache, controls, record, trace, false)
+    }
+
+    /// Run `ids` through the model and compute logits ONLY for the last token (`[1, vocab]`).
+    /// Eliminates O(T × vocab) `lm_head` matmul and GB-scale logit buffers during prompt prefill.
+    pub fn forward_last(&self, ids: &[u32], cache: &mut Cache, controls: &Controls, record: Record, trace: &mut Trace) -> Result<Vec<f32>> {
+        self.forward_inner(ids, cache, controls, record, trace, true)
+    }
+
+    fn forward_inner(&self, ids: &[u32], cache: &mut Cache, controls: &Controls, record: Record, trace: &mut Trace, last_only: bool) -> Result<Vec<f32>> {
         let (t, d) = (ids.len(), self.hidden);
         if t == 0 {
             return Ok(Vec::new());
@@ -1886,11 +2060,29 @@ impl Model {
                 v.resize(layers, Vec::new());
             }
         }
+        if cache.kv_start.len() < layers {
+            cache.kv_start.resize(layers, 0);
+        }
+        if cache.rope_len.len() < layers {
+            cache.rope_len.resize(layers, 0);
+        }
+        // Layers whose KV cache is shared by a later layer must not evict before the sharer reads.
+        let mut shared_sources = vec![false; layers];
+        for b in &self.blocks {
+            if let Some(src) = b.attention.share_from {
+                if src < layers {
+                    shared_sources[src] = true;
+                }
+            }
+        }
+        let tracing = record.states || record.attention || record.routing || record.parts || record.memory;
         // Roll back KV-cache / recurrent state on early cancellation (`stop::check()?`), error, or panic.
         struct CacheGuard<'a> {
             cache: &'a mut Cache,
             key_lens: Vec<usize>,
             val_lens: Vec<usize>,
+            kv_starts: Vec<usize>,
+            rope_lens: Vec<usize>,
             saved_recur: Vec<(usize, Vec<f32>, Vec<f32>, Vec<f32>)>,
             committed: bool,
         }
@@ -1905,6 +2097,8 @@ impl Model {
                             v.truncate(vl);
                         }
                     }
+                    self.cache.kv_start = self.kv_starts.clone();
+                    self.cache.rope_len = self.rope_lens.clone();
                     for (i, k, v, e) in self.saved_recur.drain(..) {
                         if let Some(slot) = self.cache.keys.get_mut(i) {
                             *slot = k;
@@ -1921,14 +2115,20 @@ impl Model {
         }
         let key_lens: Vec<usize> = cache.keys.iter().map(Vec::len).collect();
         let val_lens: Vec<usize> = cache.values.iter().map(Vec::len).collect();
-        let saved_recur: Vec<(usize, Vec<f32>, Vec<f32>, Vec<f32>)> = self
-            .blocks
-            .iter()
-            .enumerate()
-            .filter(|(_, b)| b.mamba.is_some() || b.recur.is_some() || b.delta.is_some() || matches!(b.feed_forward, FeedForward::ChannelMix(_)))
-            .map(|(i, _)| (i, cache.keys[i].clone(), cache.values[i].clone(), cache.extra[i].clone()))
-            .collect();
-        let mut guard = CacheGuard { cache, key_lens, val_lens, saved_recur, committed: false };
+        let kv_starts = cache.kv_start.clone();
+        let rope_lens = cache.rope_len.clone();
+        // Skip expensive per-token deep clones of multi-MB recurrent states when tracing is off.
+        let saved_recur: Vec<(usize, Vec<f32>, Vec<f32>, Vec<f32>)> = if tracing {
+            self.blocks
+                .iter()
+                .enumerate()
+                .filter(|(_, b)| b.mamba.is_some() || b.recur.is_some() || b.delta.is_some() || b.conv.is_some() || matches!(b.feed_forward, FeedForward::ChannelMix(_)))
+                .map(|(i, _)| (i, cache.keys[i].clone(), cache.values[i].clone(), cache.extra[i].clone()))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let mut guard = CacheGuard { cache, key_lens, val_lens, kv_starts, rope_lens, saved_recur, committed: false };
         // RWKV 7: the first layer's values, mixed into every later layer's.
         let mut v_first: Vec<f32> = Vec::new();
         trace.times.embed = clock.elapsed().as_secs_f64();
@@ -1961,8 +2161,11 @@ impl Model {
                     (dn.forward(&x, t, keys, values), Vec::new())
                 }
                 (None, None) => {
+                    let can_evict = !tracing && !shared_sources[source_layer];
                     let (keys, values) = (&mut guard.cache.keys[source_layer], &mut guard.cache.values[source_layer]);
-                    a.forward(&x, t, start, keys, values, record.attention, total_hint, &mpos, controls.bidirectional)
+                    let kv_start = &mut guard.cache.kv_start[source_layer];
+                    let rope_len = &mut guard.cache.rope_len[source_layer];
+                    a.forward(&x, t, start, keys, values, kv_start, rope_len, can_evict, record.attention, total_hint, &mpos, controls.bidirectional)
                 }
             };
             if record.attention {
@@ -2006,11 +2209,12 @@ impl Model {
             for p in controls.projections.iter().filter(|p| p.layers.contains(&li) && p.dir.len() == d) {
                 p.apply(&mut attn);
             }
-            if record.parts {
-                trace.attention_out.push(attn.clone());
-            }
             if let Some(n) = &block.post_attn_norm {
                 n.apply(&mut attn, d);
+            }
+            if record.parts {
+                let recorded = if self.residual_scale == 1.0 { attn.clone() } else { attn.iter().map(|v| v * self.residual_scale).collect() };
+                trace.attention_out.push(recorded);
             }
             let mixer_s = layer_start.elapsed().as_secs_f64();
             let mut y = if block.parallel {
@@ -2089,11 +2293,12 @@ impl Model {
             for p in controls.projections.iter().filter(|p| p.layers.contains(&li) && p.dir.len() == d) {
                 p.apply(&mut ff);
             }
-            if record.parts {
-                trace.feed_forward_out.push(ff.clone());
-            }
             if let Some(n) = &block.post_ff_norm {
                 n.apply(&mut ff, d);
+            }
+            if record.parts {
+                let recorded = if self.residual_scale == 1.0 { ff.clone() } else { ff.iter().map(|v| v * self.residual_scale).collect() };
+                trace.feed_forward_out.push(recorded);
             }
             if block.parallel {
                 add_scaled(&mut h, &attn, self.residual_scale);
@@ -2114,6 +2319,14 @@ impl Model {
             }
             if block.layer_scalar != 1.0 {
                 h.iter_mut().for_each(|v| *v *= block.layer_scalar);
+                if record.parts {
+                    if let Some(last_a) = trace.attention_out.last_mut() {
+                        last_a.iter_mut().for_each(|v| *v *= block.layer_scalar);
+                    }
+                    if let Some(last_f) = trace.feed_forward_out.last_mut() {
+                        last_f.iter_mut().for_each(|v| *v *= block.layer_scalar);
+                    }
+                }
             }
             if let Some((at, direction)) = &controls.steer {
                 if *at == li && direction.len() == d {
@@ -2147,7 +2360,11 @@ impl Model {
         drop(guard);
         trace.positions = final_len;
         let head_start = std::time::Instant::now();
-        let logits = self.logits(&h, t);
+        let logits = if last_only {
+            self.logits(&h[(t - 1) * d..t * d], 1)
+        } else {
+            self.logits(&h, t)
+        };
         trace.times.head = head_start.elapsed().as_secs_f64();
         trace.times.total = clock.elapsed().as_secs_f64();
         Ok(logits)

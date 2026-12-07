@@ -1443,6 +1443,74 @@ fn census_of(flat: &Flattener) -> Json {
 
 /// Resolve `HashTableV2` / `HashTable` lookup tables populated by `LookupTableImportV2` or
 /// `InitializeTableFromTextFileV2` (either in the top-level graph or in inlined initializer functions).
+const MAX_TF_ASSET_BYTES: u64 = 16 << 20;
+
+/// Resolve a SavedModel lookup-table asset path strictly inside `<savedmodel_dir>/assets/`.
+/// Rejects absolute paths, `..`, backslashes, drive prefixes, symlinks (at any path component),
+/// special files (FIFOs/sockets/devices), and files larger than 16 MiB.
+fn safe_tf_asset(base_dir: Option<&Path>, raw: &str) -> Option<PathBuf> {
+    let dir = base_dir?;
+    if raw.is_empty() || raw.starts_with('/') || raw.starts_with('\\') || Path::new(raw).is_absolute() {
+        return None;
+    }
+    let rel = raw.strip_prefix("assets/").unwrap_or(raw);
+    let rel_pb = crate::map::validate_rel_path(rel).ok()?;
+    let assets_dir = dir.join("assets");
+    let assets_meta = std::fs::symlink_metadata(&assets_dir).ok()?;
+    if assets_meta.file_type().is_symlink() || !assets_meta.is_dir() {
+        return None;
+    }
+    let assets_canon = assets_dir.canonicalize().ok()?;
+    // Walk every component from `assets/` downward and reject any symlink.
+    let mut cur = assets_dir.clone();
+    for comp in rel_pb.components() {
+        cur.push(comp);
+        let m = std::fs::symlink_metadata(&cur).ok()?;
+        if m.file_type().is_symlink() {
+            return None;
+        }
+    }
+    let meta = std::fs::symlink_metadata(&cur).ok()?;
+    if !meta.file_type().is_file() || meta.len() > MAX_TF_ASSET_BYTES {
+        return None;
+    }
+    let canon = cur.canonicalize().ok()?;
+    if !canon.starts_with(&assets_canon) {
+        return None;
+    }
+    Some(canon)
+}
+
+fn read_tf_asset_text(base_dir: Option<&Path>, cand: &Path) -> Option<String> {
+    use std::io::Read;
+    let dir = base_dir?;
+    let assets_dir = dir.join("assets");
+    let assets_meta = std::fs::symlink_metadata(&assets_dir).ok()?;
+    if assets_meta.file_type().is_symlink() || !assets_meta.is_dir() {
+        return None;
+    }
+    let assets_canon = assets_dir.canonicalize().ok()?;
+    let meta = std::fs::symlink_metadata(cand).ok()?;
+    if meta.file_type().is_symlink() || !meta.file_type().is_file() || meta.len() > MAX_TF_ASSET_BYTES {
+        return None;
+    }
+    let canon = cand.canonicalize().ok()?;
+    if !canon.starts_with(&assets_canon) {
+        return None;
+    }
+    let f = std::fs::File::open(&canon).ok()?;
+    let fmeta = f.metadata().ok()?;
+    if !fmeta.file_type().is_file() || fmeta.len() > MAX_TF_ASSET_BYTES {
+        return None;
+    }
+    let mut buf = Vec::new();
+    f.take(MAX_TF_ASSET_BYTES + 1).read_to_end(&mut buf).ok()?;
+    if buf.len() as u64 > MAX_TF_ASSET_BYTES {
+        return None;
+    }
+    String::from_utf8(buf).ok()
+}
+
 fn collect_tables(flat: &Flattener, assets: &[(String, PathBuf)], base_dir: Option<&Path>) -> HashMap<String, TableEntries> {
     let mut consts: HashMap<String, Constant> = HashMap::new();
     let mut asset_paths: HashMap<String, PathBuf> = HashMap::new();
@@ -1500,22 +1568,10 @@ fn collect_tables(flat: &Flattener, assets: &[(String, PathBuf)], base_dir: Opti
                 let path = asset_paths
                     .get(&fv)
                     .cloned()
-                    .or_else(|| {
-                        consts.get(&fv).and_then(|c| c.strings.first()).map(|s| {
-                            let p = PathBuf::from(s);
-                            if p.is_file() {
-                                p
-                            } else if let Some(dir) = base_dir {
-                                let cand = dir.join("assets").join(p.file_name().unwrap_or_default());
-                                if cand.is_file() { cand } else { dir.join(s) }
-                            } else {
-                                p
-                            }
-                        })
-                    })
+                    .or_else(|| consts.get(&fv).and_then(|c| c.strings.first()).and_then(|s| safe_tf_asset(base_dir, s)))
                     .or_else(|| (assets.len() == 1).then(|| assets[0].1.clone()));
                 let Some(path) = path else { continue };
-                let Ok(text) = std::fs::read_to_string(&path) else { continue };
+                let Some(text) = read_tf_asset_text(base_dir, &path) else { continue };
                 let key_index = n.def.int("key_index", -2);
                 let val_index = n.def.int("value_index", -1);
                 let delim = {
@@ -1655,7 +1711,7 @@ pub fn open_graph_def(path: &Path) -> Result<MemorySource> {
     if let Some(v) = graph.msg(4) {
         source.metadata.insert("producer", v.int(1));
     }
-    build(&mut source, &graph, HashMap::new(), HashMap::new(), None, &[], path.parent())?;
+    build(&mut source, &graph, HashMap::new(), HashMap::new(), None, &[], None)?;
     Ok(source)
 }
 
@@ -1781,7 +1837,7 @@ pub fn open_saved_model(path: &Path) -> Result<MemorySource> {
         .filter_map(|a| {
             let tname = a.msg(1).map(|ti| ti.string(1)).unwrap_or_default();
             let fname = a.string(2);
-            (!fname.is_empty()).then(|| (tname, dir.join("assets").join(fname)))
+            safe_tf_asset(Some(&dir), &fname).map(|p| (tname, p))
         })
         .collect();
     let graph = meta.msg(2).unwrap_or_default();

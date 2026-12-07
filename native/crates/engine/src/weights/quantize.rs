@@ -238,7 +238,8 @@ pub fn plan(input: &Input, opts: &Options) -> Vec<Planned> {
                     why = "attn_v bump";
                     i_wv += 1;
                 } else if n.contains("ffn_down") {
-                    if i_down < n_down / 8 {
+                    let li = layer_of(n).unwrap_or(i_down);
+                    if li < n_down / 8 {
                         to = if s_or_m { QType::IQ3S } else { QType::Q2K };
                         why = "ffn_down bump";
                     }

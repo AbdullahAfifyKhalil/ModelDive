@@ -740,10 +740,10 @@ fn pigeonhole(i: &Input, t: &mut Tracer) -> Res {
     }
     let lo = *v.iter().min().unwrap();
     let hi = *v.iter().max().unwrap();
-    if hi - lo > 10_000_000 {
-        return Err("range too large".into());
+    if hi.abs_diff(lo) > 100_000 {
+        return Err("range too large (max 100,000 for pigeonhole sort)".into());
     }
-    let mut holes: Vec<Vec<i64>> = vec![Vec::new(); (hi - lo + 1) as usize];
+    let mut holes: Vec<Vec<i64>> = vec![Vec::new(); hi.abs_diff(lo) as usize + 1];
     for &x in &v {
         s.t.op(1);
         holes[(x - lo) as usize].push(x);

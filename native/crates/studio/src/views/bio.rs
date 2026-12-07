@@ -36,11 +36,108 @@ struct AfFetch {
     plddt: bio4::PlddtReport,
     pae_report: Option<bio4::PaeReport>,
     interpro: Vec<bio_db::InterProDomain>,
+    compare: Option<Result<(String, bio4::StructCompare), String>>,
 }
 
 struct PdbFetch {
     bundle: bio_db::PdbBundle,
     compare: bool,
+}
+
+enum OpenOutcome {
+    Indexed {
+        path: String,
+        kind: &'static str,
+        size: u64,
+    },
+    Whole {
+        path: String,
+        kind: &'static str,
+        raw: Vec<u8>,
+        data: Vec<u8>,
+        opened: Opened,
+        summary: Option<Json>,
+    },
+}
+
+const MAX_WHOLE_BIO: u64 = 256 * 1024 * 1024;
+const MAX_GUNZIP_BYTES: usize = 512 * 1024 * 1024;
+
+/// Capped gunzip check: verifies gzip magic (`0x1f 0x8b`), caps expanded output at 512 MiB, and
+/// always surfaces decompression errors instead of silently returning empty bytes.
+fn safe_gunzip(data: &[u8]) -> Result<Vec<u8>, String> {
+    if data.len() >= 2 && data[0] == 0x1f && data[1] == 0x8b {
+        let out = bio::gunzip(data).map_err(|e| trf("Could not decompress gzip file: {}", &[&e]))?;
+        if out.len() > MAX_GUNZIP_BYTES {
+            return Err(tr("Decompressed file exceeds the 512 MB safety limit."));
+        }
+        Ok(out)
+    } else {
+        Ok(data.to_vec())
+    }
+}
+
+fn load_bio_file(path: &str, refs: &[(String, String)], cancelled: &dyn Fn() -> bool) -> Result<OpenOutcome, String> {
+    if cancelled() {
+        return Err(tr("Cancelled"));
+    }
+    if let Some(k) = indexed_kind(path) {
+        let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+        let has_idx = [".bai", ".csi", ".tbi", ".crai"].iter().any(|x| std::path::Path::new(&format!("{path}{x}")).exists())
+            || path.strip_suffix(".bam").map(|p| std::path::Path::new(&format!("{p}.bai")).exists() || std::path::Path::new(&format!("{p}.csi")).exists()).unwrap_or(false)
+            || path.strip_suffix(".cram").map(|p| std::path::Path::new(&format!("{p}.crai")).exists()).unwrap_or(false);
+        if size > BIG_FILE || (has_idx && std::env::var("MODELDIVE_BIO_WHOLE").is_err()) {
+            return Ok(OpenOutcome::Indexed { path: path.to_string(), kind: k, size });
+        }
+    }
+    if let Ok(meta) = std::fs::metadata(path) {
+        if meta.len() > MAX_WHOLE_BIO {
+            return Err(trf("File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.", &[&crate::util::bytes(meta.len() as f64)]));
+        }
+    }
+    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    if cancelled() {
+        return Err(tr("Cancelled"));
+    }
+    let raw = safe_gunzip(&data)?;
+    if cancelled() {
+        return Err(tr("Cancelled"));
+    }
+    let Some(kind) = bio::sniff(path, &raw) else {
+        return Err(tr("Not a recognised bioinformatics file"));
+    };
+    let mut cram_summary: Option<Json> = None;
+    let opened: Opened = match kind {
+        "fasta" => bio::read_fasta(&raw).map(|v| Opened::Seqs(bio::qc(&v), false))?,
+        "fastq" => bio::read_fastq(&raw).map(|v| Opened::Seqs(bio::qc(&v), true))?,
+        "sam" => bio::read_sam(&raw).map(Opened::Sam)?,
+        "bam" => bio::read_bam(&data).map(Opened::Sam)?,
+        "cram" => bio::read_cram_with_refs(&data, refs).map(|c| {
+            let mapped = c.sam.recs.iter().filter(|rec| rec.flag & 4 == 0).count();
+            cram_summary = Some(obj! {
+                "format" => "CRAM",
+                "version" => format!("{}.{}", c.major, c.minor),
+                "references" => Json::Array(c.sam.refs.iter().map(|(n, l)| obj! { "name" => n.as_str(), "length" => *l }).collect()),
+                "records" => c.sam.recs.len(),
+                "mapped" => mapped,
+                "missing_reference" => c.missing_ref_slices > 0,
+                "embedded_reference" => c.used_embedded_ref,
+                "codecs" => c.codecs_used.join(", "),
+            });
+            Opened::Sam(c.sam)
+        })?,
+        "vcf" => bio::read_vcf(&raw).map(|v| Opened::Vcf(v.vars))?,
+        "bcf" => modeldive_core::bio_bin::read_bcf(&data).map(|v| Opened::Vcf(v.vars))?,
+        "gff" => bio::read_gff(&raw).map(Opened::Features)?,
+        "bed" => bio::read_bed(&raw).map(Opened::Features)?,
+        "pdb" => bio::read_pdb(&raw).map(Opened::Structure)?,
+        "h5ad" => modeldive_core::bio_h5ad::read_h5ad(&data).map(|a| Opened::Cells(Box::new(cells_of(&a))))?,
+        "mzml" => modeldive_core::bio_mzml::read_mzml(&raw).map(|s| Opened::Spectra(s, 0))?,
+        "mmcif" => bio::read_mmcif(&raw).map(Opened::Structure)?,
+        _ => bio::read_newick(&String::from_utf8_lossy(&raw)).map(Opened::Tree)?,
+    };
+    let summary = cram_summary.or_else(|| bio::summarize(path, &data).ok());
+    Ok(OpenOutcome::Whole { path: path.to_string(), kind, raw, data, opened, summary })
 }
 
 #[derive(Default)]
@@ -118,6 +215,7 @@ pub struct Bio {
     flat: bool,
     /// Native DeepMind AlphaFold DB / UniProtKB / RCSB PDB / InterPro state.
     db_query: String,
+    open_job: Option<Job<Box<OpenOutcome>>>,
     af_job: Option<Job<Arc<AfFetch>>>,
     uniprot_job: Option<Job<Arc<Vec<bio_db::UniProtHit>>>>,
     pdb_job: Option<Job<Arc<PdbFetch>>>,
@@ -128,6 +226,8 @@ pub struct Bio {
     plddt_report: Option<bio4::PlddtReport>,
     interpro: Vec<bio_db::InterProDomain>,
     struct_compare: Option<(String, bio4::StructCompare)>,
+    /// Cached flattened contact matrix `(path, n_residues, has_esm, values)` so drawing never rebuilds O(L²) per frame.
+    contact_cache: Option<(String, usize, bool, Vec<f32>)>,
     show_pae: bool,
     algo_scroll: f32,
     advanced: bool,
@@ -173,6 +273,7 @@ impl Default for Bio {
             stage_down: None,
             flat: std::env::var("MODELDIVE_BIO_FLAT").is_ok(),
             db_query: "P04637".into(),
+            open_job: None,
             af_job: None,
             uniprot_job: None,
             pdb_job: None,
@@ -183,6 +284,7 @@ impl Default for Bio {
             plddt_report: None,
             interpro: Vec::new(),
             struct_compare: None,
+            contact_cache: None,
             show_pae: false,
             algo_scroll: 0.0,
             advanced: false,
@@ -194,82 +296,26 @@ impl Default for Bio {
 }
 
 impl Bio {
-    pub fn open(&mut self, path: &str) {
-        self.path = path.to_string();
-        self.error = None;
-        // Big BAM / CRAM / bgzip VCF-GFF-BED (or any with an index next to it): read through the index.
-        if let Some(k) = indexed_kind(path) {
-            let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
-            let has_idx = [".bai", ".csi", ".tbi", ".crai"].iter().any(|x| std::path::Path::new(&format!("{path}{x}")).exists())
-                || path.strip_suffix(".bam").map(|p| std::path::Path::new(&format!("{p}.bai")).exists() || std::path::Path::new(&format!("{p}.csi")).exists()).unwrap_or(false)
-                || path.strip_suffix(".cram").map(|p| std::path::Path::new(&format!("{p}.crai")).exists()).unwrap_or(false);
-            if size > BIG_FILE || (has_idx && std::env::var("MODELDIVE_BIO_WHOLE").is_err()) {
-                match self.genome.open_indexed(k, path) {
+    fn apply_open_outcome(&mut self, out: OpenOutcome) {
+        self.contact_cache = None;
+        match out {
+            OpenOutcome::Indexed { path, kind, size } => {
+                self.path = path.clone();
+                match self.genome.open_indexed(kind, &path) {
                     Ok(m) => {
-                        self.summary = Some(obj! { "file" => path, "format" => k, "bytes" => size as f64, "opened" => m, "genome" => self.genome.data() });
+                        self.summary = Some(obj! { "file" => path, "format" => kind, "bytes" => size as f64, "opened" => m, "genome" => self.genome.data() });
                         self.opened = Opened::None;
                         self.tab = 6;
                     }
                     Err(e) => self.error = Some(e),
                 }
-                return;
             }
-        }
-        const MAX_WHOLE_BIO: u64 = 256 * 1024 * 1024;
-        if let Ok(meta) = std::fs::metadata(path) {
-            if meta.len() > MAX_WHOLE_BIO {
-                self.error = Some(trf("File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.", &[&crate::util::bytes(meta.len() as f64)]));
-                return;
-            }
-        }
-        let data = match std::fs::read(path) {
-            Ok(d) => d,
-            Err(e) => {
-                self.error = Some(e.to_string());
-                return;
-            }
-        };
-        let raw = bio::gunzip(&data).unwrap_or_default();
-        let kind = bio::sniff(path, &raw);
-        if let Some(k) = kind {
-            if let Err(e) = self.genome.add_file(k, &raw, &data) {
-                self.error = Some(e);
-            }
-        }
-        let mut cram_summary: Option<Json> = None;
-        let r: Result<Opened, String> = match kind {
-            Some("fasta") => bio::read_fasta(&raw).map(|v| Opened::Seqs(bio::qc(&v), false)),
-            Some("fastq") => bio::read_fastq(&raw).map(|v| Opened::Seqs(bio::qc(&v), true)),
-            Some("sam") => bio::read_sam(&raw).map(Opened::Sam),
-            Some("bam") => bio::read_bam(&data).map(Opened::Sam),
-            Some("cram") => bio::read_cram_with_refs(&data, &self.genome.refs).map(|c| {
-                let mapped = c.sam.recs.iter().filter(|rec| rec.flag & 4 == 0).count();
-                cram_summary = Some(obj! {
-                    "format" => "CRAM",
-                    "version" => format!("{}.{}", c.major, c.minor),
-                    "references" => Json::Array(c.sam.refs.iter().map(|(n, l)| obj! { "name" => n.as_str(), "length" => *l }).collect()),
-                    "records" => c.sam.recs.len(),
-                    "mapped" => mapped,
-                    "missing_reference" => c.missing_ref_slices > 0,
-                    "embedded_reference" => c.used_embedded_ref,
-                    "codecs" => c.codecs_used.join(", "),
-                });
-                Opened::Sam(c.sam)
-            }),
-            Some("vcf") => bio::read_vcf(&raw).map(|v| Opened::Vcf(v.vars)),
-            Some("bcf") => modeldive_core::bio_bin::read_bcf(&data).map(|v| Opened::Vcf(v.vars)),
-            Some("gff") => bio::read_gff(&raw).map(Opened::Features),
-            Some("bed") => bio::read_bed(&raw).map(Opened::Features),
-            Some("pdb") => bio::read_pdb(&raw).map(Opened::Structure),
-            Some("h5ad") => modeldive_core::bio_h5ad::read_h5ad(&data).map(|a| Opened::Cells(Box::new(cells_of(&a)))),
-            Some("mzml") => modeldive_core::bio_mzml::read_mzml(&raw).map(|s| Opened::Spectra(s, 0)),
-            Some("mmcif") => bio::read_mmcif(&raw).map(Opened::Structure),
-            Some(_) => bio::read_newick(&String::from_utf8_lossy(&raw)).map(Opened::Tree),
-            None => Err(tr("Not a recognised bioinformatics file")),
-        };
-        match r {
-            Ok(o) => {
-                if let Opened::Structure(s) = &o {
+            OpenOutcome::Whole { path, kind, raw, data, opened, summary } => {
+                self.path = path;
+                if let Err(e) = self.genome.add_file(kind, &raw, &data) {
+                    self.error = Some(e);
+                }
+                if let Opened::Structure(s) = &opened {
                     self.structure = Some(s.clone());
                     self.af_entry = None;
                     self.pae = None;
@@ -285,16 +331,41 @@ impl Bio {
                     }
                     self.tab = 2;
                 }
-                if let Opened::Tree(t) = &o {
+                if let Opened::Tree(t) = &opened {
                     self.tree = Some(t.clone());
                     self.tree_demo = false;
                     self.tab = 3;
                 }
-                self.summary = cram_summary.or_else(|| bio::summarize(path, &data).ok());
-                self.opened = o;
+                self.summary = summary;
+                self.opened = opened;
             }
+        }
+    }
+
+    /// Synchronous open helper (used by tests & scripted env startup).
+    pub fn open(&mut self, path: &str) {
+        self.path = path.to_string();
+        self.error = None;
+        let refs = self.genome.refs.clone();
+        match load_bio_file(path, &refs, &|| false) {
+            Ok(out) => self.apply_open_outcome(out),
             Err(e) => self.error = Some(e),
         }
+    }
+
+    /// Non-blocking cancellable open on a worker thread (used by interactive UI & catalog actions).
+    pub fn start_open(&mut self, path: &str) {
+        self.path = path.to_string();
+        self.error = None;
+        let p_owned = path.to_string();
+        let refs = self.genome.refs.clone();
+        self.open_job = Some(
+            Job::spawn(move |prog| {
+                prog.set(0.15, trf("Opening {}", &[&p_owned]));
+                load_bio_file(&p_owned, &refs, &|| prog.cancelled()).map(Box::new)
+            })
+            .named(&tr("Opening bioinformatics file")),
+        );
     }
 
     fn bio_cache_dir() -> std::path::PathBuf {
@@ -303,6 +374,7 @@ impl Bio {
 
     fn apply_alphafold(&mut self, res: AfFetch) {
         self.error = None;
+        self.contact_cache = None;
         self.path = format!("alphafold:{}", res.bundle.entry.uniprot_accession);
         self.structure = Some(res.bundle.structure.clone());
         self.af_entry = Some(res.bundle.entry.clone());
@@ -311,6 +383,12 @@ impl Bio {
         self.pae_report = res.pae_report;
         self.interpro = res.interpro;
         self.struct_compare = None;
+        if let Some(cmp_res) = res.compare {
+            match cmp_res {
+                Ok(pair) => self.struct_compare = Some(pair),
+                Err(e) => self.error = Some(e),
+            }
+        }
         self.color_mode = super::bio_mol3d::ColorMode::Plddt;
         if self.pae.is_some() {
             self.show_pae = true;
@@ -334,6 +412,10 @@ impl Bio {
     }
 
     fn start_alphafold(&mut self, uniprot_id: &str) {
+        self.start_alphafold_with_compare(uniprot_id, None);
+    }
+
+    fn start_alphafold_with_compare(&mut self, uniprot_id: &str, compare_pdb: Option<String>) {
         let acc = uniprot_id.trim().to_string();
         if acc.is_empty() {
             self.error = Some(tr("Enter a UniProt accession (for example P04637)"));
@@ -341,32 +423,47 @@ impl Bio {
         }
         self.error = None;
         let cache = Self::bio_cache_dir();
+        let offline = modeldive_core::remote::offline();
         self.af_job = Some(
             Job::spawn(move |p| {
                 p.set(0.15, trf("Fetching AlphaFold DB structure {}", &[&acc]));
-                let bundle = bio_db::fetch_alphafold(&acc, &cache, false)?;
-                p.set(0.65, tr("Analysing pLDDT confidence and PAE domains"));
+                let bundle = bio_db::fetch_alphafold(&acc, &cache, offline)?;
+                p.set(0.60, tr("Analysing pLDDT confidence and PAE domains"));
                 let plddt = bio4::analyze_plddt(&bundle.structure.ca_plddt());
                 let pae_report = bundle.pae.as_ref().map(|m| bio4::analyze_pae(&m.values));
-                p.set(0.85, tr("Fetching InterPro domains"));
-                let interpro = bio_db::fetch_interpro_domains(&bundle.entry.uniprot_accession, &cache, false).unwrap_or_default();
-                Ok(Arc::new(AfFetch { bundle, plddt, pae_report, interpro }))
+                p.set(0.80, tr("Fetching InterPro domains"));
+                let interpro = bio_db::fetch_interpro_domains(&bundle.entry.uniprot_accession, &cache, offline).unwrap_or_default();
+                let compare = compare_pdb.map(|pid| {
+                    p.set(0.90, trf("Fetching RCSB PDB structure {}", &[&pid]));
+                    bio_db::fetch_pdb(&pid, &cache, offline)
+                        .map(|exp| {
+                            let cmp = bio4::compare_structures(&bundle.structure, &exp.structure);
+                            (exp.pdb_id, cmp)
+                        })
+                        .map_err(|e| trf("PDB comparison failed ({}): {}", &[&pid, &e]))
+                });
+                Ok(Arc::new(AfFetch { bundle, plddt, pae_report, interpro, compare }))
             })
             .named(&tr("AlphaFold DB")),
         );
     }
 
     fn start_uniprot(&mut self, query: &str) {
+        self.start_uniprot_limit(query, 6);
+    }
+
+    fn start_uniprot_limit(&mut self, query: &str, limit: usize) {
         let q = query.trim().to_string();
         if q.is_empty() {
             self.error = Some(tr("Enter a gene, protein name or UniProt ID"));
             return;
         }
         self.error = None;
+        let offline = modeldive_core::remote::offline();
         self.uniprot_job = Some(
             Job::spawn(move |p| {
                 p.set(0.25, trf("Searching UniProtKB for {}", &[&q]));
-                bio_db::search_uniprot(&q, 6, false).map(Arc::new)
+                bio_db::search_uniprot(&q, limit, offline).map(Arc::new)
             })
             .named(&tr("UniProtKB")),
         );
@@ -380,10 +477,11 @@ impl Bio {
         }
         self.error = None;
         let cache = Self::bio_cache_dir();
+        let offline = modeldive_core::remote::offline();
         self.pdb_job = Some(
             Job::spawn(move |p| {
                 p.set(0.25, trf("Fetching RCSB PDB structure {}", &[&id]));
-                let bundle = bio_db::fetch_pdb(&id, &cache, false)?;
+                let bundle = bio_db::fetch_pdb(&id, &cache, offline)?;
                 Ok(Arc::new(PdbFetch { bundle, compare }))
             })
             .named(&tr("RCSB PDB")),
@@ -391,6 +489,18 @@ impl Bio {
     }
 
     fn poll_db_jobs(&mut self, ui: &mut Ui) {
+        if let Some(job) = self.open_job.as_mut() {
+            if job.done().is_some() {
+                if let Some(res) = self.open_job.take().and_then(|mut j| j.result.take()) {
+                    match res {
+                        Ok(out) => self.apply_open_outcome(*out),
+                        Err(e) => self.error = Some(e),
+                    }
+                }
+            } else {
+                ui.state.animating = true;
+            }
+        }
         if let Some(job) = self.af_job.as_mut() {
             match job.done() {
                 None => ui.state.animating = true,
@@ -400,6 +510,7 @@ impl Bio {
                         plddt: res.plddt.clone(),
                         pae_report: res.pae_report.clone(),
                         interpro: res.interpro.clone(),
+                        compare: res.compare.clone(),
                     };
                     self.af_job = None;
                     self.apply_alphafold(out);
@@ -435,6 +546,7 @@ impl Bio {
                         let cmp = bio4::compare_structures(&cur, &b.structure);
                         self.struct_compare = Some((b.pdb_id.clone(), cmp));
                     } else {
+                        self.contact_cache = None;
                         self.path = format!("pdb:{}", b.pdb_id);
                         self.structure = Some(b.structure.clone());
                         self.af_entry = None;
@@ -462,11 +574,21 @@ impl Bio {
         let (m_sc, mm_sc, gap_sc) = (self.aln_match, self.aln_mismatch, self.aln_gap);
         let mut t = algo::Tracer::new(1);
         let a = balgo::nw(&self.a, &self.b, m_sc, mm_sc, gap_sc, None, &mut t);
-        let (n, m) = (self.a.len(), self.b.len());
+        // Single O(nm) Needleman-Wunsch DP pass over chars (replaces O(n²m²) nested nw calls).
+        let ac: Vec<char> = self.a.chars().collect();
+        let bc: Vec<char> = self.b.chars().collect();
+        let (n, m) = (ac.len(), bc.len());
         let mut dp = vec![vec![0.0; m + 1]; n + 1];
         for (i, row) in dp.iter_mut().enumerate() {
-            for (j, c) in row.iter_mut().enumerate() {
-                *c = balgo::nw(&self.a[..i], &self.b[..j], m_sc, mm_sc, gap_sc, None, &mut algo::Tracer::quiet()).score;
+            row[0] = i as f64 * gap_sc;
+        }
+        for (j, cell) in dp[0].iter_mut().enumerate() {
+            *cell = j as f64 * gap_sc;
+        }
+        for i in 1..=n {
+            for j in 1..=m {
+                let sub = if ac[i - 1] == bc[j - 1] { m_sc } else { mm_sc };
+                dp[i][j] = (dp[i - 1][j - 1] + sub).max(dp[i - 1][j] + gap_sc).max(dp[i][j - 1] + gap_sc);
             }
         }
         self.dp = dp;
@@ -476,6 +598,7 @@ impl Bio {
     /// Load a built-in offline protein structure, DNA alignment pair, and demo genome immediately.
     fn load_offline_demo(&mut self) {
         self.error = None;
+        self.contact_cache = None;
         let demo = demo_structure();
         self.path = "demo:helix-turn-helix (offline)".into();
         self.structure = Some(demo.clone());
@@ -652,6 +775,7 @@ impl Bio {
         }
         let scan = m.mutation_scan(&self.esm_seq);
         self.esm = Some((c, scan));
+        self.contact_cache = None;
         Ok(trf("Ran the protein model on {} residues", &[&self.esm_seq.len()]))
     }
 
@@ -767,6 +891,34 @@ fn draw_matrix(ui: &mut Ui, r: Rect, m: &[Vec<f32>], hi: &[(usize, usize)]) {
         ui.canvas.stroke_round_rect(Rect::new(r.x + j as f32 * s, r.y + i as f32 * s, s, s), 1.0, 1.5, t.critical);
     }
     ui.canvas.stroke_round_rect(Rect::new(r.x, r.y, c as f32 * s, n as f32 * s), 0.0, 1.0, t.border);
+}
+
+/// Draw a flattened square contact matrix (`n × n`, downsampled to ≤96×96 for large proteins).
+fn draw_matrix_flat(ui: &mut Ui, r: Rect, n: usize, flat: &[f32], pick: Option<usize>) {
+    let t = ui.theme.clone();
+    if n == 0 || flat.len() < n * n {
+        return;
+    }
+    let grid = n.min(96);
+    let side = r.w.min(r.h).max(40.0);
+    let s = side / grid as f32;
+    let (lo, hi_v) = flat.iter().fold((f32::INFINITY, f32::NEG_INFINITY), |a, &x| (a.0.min(x), a.1.max(x)));
+    let span = (hi_v - lo).max(1e-6);
+    for gi in 0..grid {
+        let i = gi * n / grid;
+        let row_off = i * n;
+        for gj in 0..grid {
+            let j = gj * n / grid;
+            let v = flat[row_off + j];
+            ui.canvas.fill_rect(Rect::new(r.x + gj as f32 * s, r.y + gi as f32 * s, (s - 0.4).max(0.5), (s - 0.4).max(0.5)), heat(&t, (v - lo) / span));
+        }
+    }
+    if let Some(p) = pick.filter(|&p| p < n) {
+        let frac = p as f32 / n as f32 * side;
+        ui.canvas.line(r.x, r.y + frac, r.x + side, r.y + frac, 1.5, t.critical);
+        ui.canvas.line(r.x + frac, r.y, r.x + frac, r.y + side, 1.5, t.critical);
+    }
+    ui.canvas.stroke_round_rect(Rect::new(r.x, r.y, side, side), 0.0, 1.0, t.border);
 }
 
 /// AlphaFold Predicted Aligned Error (PAE) matrix: 0 Å = deep green (#00763C), ≥30 Å = surface/white.
@@ -1094,6 +1246,9 @@ impl View for Bio {
     fn works_without_model(&self) -> bool {
         true
     }
+    fn busy(&self) -> bool {
+        self.open_job.is_some() || self.af_job.is_some() || self.uniprot_job.is_some() || self.pdb_job.is_some()
+    }
     fn wants_path(&self) -> bool {
         self.choosing
     }
@@ -1104,7 +1259,7 @@ impl View for Bio {
         let lower = path.to_ascii_lowercase();
         matches!(
             std::path::Path::new(&lower).extension().and_then(|s| s.to_str()),
-            Some("fa" | "fasta" | "fna" | "faa" | "fq" | "fastq" | "vcf" | "gff" | "gff3" | "gtf" | "bed" | "sam" | "bam" | "pdb" | "cif" | "mmcif" | "nwk" | "newick" | "gz" | "bgz")
+            Some("fa" | "fasta" | "fna" | "faa" | "fq" | "fastq" | "vcf" | "bcf" | "gff" | "gff3" | "gtf" | "bed" | "sam" | "bam" | "cram" | "pdb" | "cif" | "mmcif" | "nwk" | "newick" | "h5ad" | "mzml" | "gz" | "bgz")
         )
     }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
@@ -1112,11 +1267,12 @@ impl View for Bio {
         if self.tab == 5 && std::path::Path::new(path).is_dir() {
             self.esm_path = path.to_string();
         } else {
-            self.open(path);
+            self.start_open(path);
         }
     }
 
-    fn draw(&mut self, ui: &mut Ui, _ctx: &mut Ctx, r: Rect) {
+    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        self.advanced = ctx.settings.advanced_controls;
         self.poll_db_jobs(ui);
         if self.path.is_empty() && self.summary.is_none() && self.error.is_none() {
             if let Ok(rf) = std::env::var("MODELDIVE_BIO_REF") {
@@ -1153,7 +1309,9 @@ impl View for Bio {
         if let Some(k) = segmented_fit(ui, ui.at(bar, 0.0, tabs_w, bar.y, 32.0), &TABS, self.tab) {
             self.tab = k;
         }
-        disclosure_toggle(ui, ui.at(bar, bar.w - dw, dw, bar.y + 2.0, 28.0), &mut self.advanced);
+        if disclosure_toggle(ui, ui.at(bar, bar.w - dw, dw, bar.y + 2.0, 28.0), &mut self.advanced) {
+            ctx.settings.advanced_controls = self.advanced;
+        }
         let body = body.inset(4.0);
         let body = if let Some(e) = &self.error {
             ui.label(Rect::new(body.x, body.y, body.w, 20.0), &format!("⚠ {e}"), 12.5, Font::Regular, t.critical);
@@ -1190,12 +1348,12 @@ impl View for Bio {
                     let w = ui.button_width(&l);
                     if rx + w <= body.w && ui.button(ui.at(body, rx, w, body.y, 32.0), &l, ButtonKind::Normal) {
                         match self.hand_off() {
-                            Ok(t) => _ctx.go = Some(t),
+                            Ok(t) => ctx.go = Some(t),
                             Err(e) => self.error = Some(e),
                         }
                     }
                 }
-                if self.af_job.is_some() || self.uniprot_job.is_some() || self.pdb_job.is_some() {
+                if self.busy() {
                     let load_w = (body.w - rx).max(0.0);
                     if load_w > 60.0 {
                         ui.label(ui.at(body, rx, load_w, body.y + 6.0, 20.0), &tr("Loading…"), 12.0, Font::Medium, t.series);
@@ -1284,13 +1442,13 @@ impl View for Bio {
                 let clear_w = ui.button_width(&clear_l);
                 let align_w = 96.0;
                 let w = ((body.w - align_w - clear_w - 30.0) / 2.0).max(80.0);
-                ui.text_field(id("bio-a"), Rect::new(body.x, body.y, w, 32.0), &mut self.a, &tr("Sequence A"));
-                ui.text_field(id("bio-b"), Rect::new(body.x + w + 10.0, body.y, w, 32.0), &mut self.b, &tr("Sequence B"));
+                ui.text_field(id("bio-a"), ui.at(body, 0.0, w, body.y, 32.0), &mut self.a, &tr("Sequence A"));
+                ui.text_field(id("bio-b"), ui.at(body, w + 10.0, w, body.y, 32.0), &mut self.b, &tr("Sequence B"));
                 let al = tr("Align");
-                let ax = body.right() - align_w - clear_w - 8.0;
-                if ui.button(Rect::new(ax, body.y, align_w, 32.0), &al, ButtonKind::Primary) || (self.aln.is_none() && !self.a.is_empty() && !self.b.is_empty()) {
-                    self.a.truncate(200);
-                    self.b.truncate(200);
+                if ui.button(ui.at(body, body.w - align_w - clear_w - 8.0, align_w, body.y, 32.0), &al, ButtonKind::Primary) || (self.aln.is_none() && !self.a.is_empty() && !self.b.is_empty()) {
+                    // UTF-8 safe truncation by character count (never panics on multibyte chars).
+                    self.a = self.a.chars().take(200).collect();
+                    self.b = self.b.chars().take(200).collect();
                     if !self.a.is_empty() && !self.b.is_empty() {
                         self.align();
                     } else {
@@ -1298,7 +1456,7 @@ impl View for Bio {
                         self.dp.clear();
                     }
                 }
-                if ui.button(Rect::new(body.right() - clear_w, body.y, clear_w, 32.0), &clear_l, ButtonKind::Ghost) {
+                if ui.button(ui.at(body, body.w - clear_w, clear_w, body.y, 32.0), &clear_l, ButtonKind::Ghost) {
                     if self.a.is_empty() && self.b.is_empty() {
                         self.a = "GATTACA".into();
                         self.b = "GCATGCU".into();
@@ -1439,7 +1597,8 @@ impl View for Bio {
                     }
                     bx += cmp_w + 6.0;
                     if bx + 20.0 <= db_bar.w {
-                        crate::components::help::info_at(ui, db_bar.x + bx, db_bar.y + 6.0, &tr("AlphaFold & PDB Metrics"), || {
+                        let ir = ui.at(db_bar, bx, 16.0, db_bar.y + 6.0, 16.0);
+                        crate::components::help::info_at(ui, ir.x, ir.y, &tr("AlphaFold & PDB Metrics"), || {
                             "### Structure Confidence & Benchmarking\n- **pLDDT (0–100)**: Per-residue local confidence — **>90** Very High (blue), **70–90** Confident (cyan), **50–70** Low (yellow), **<50** Disordered (orange).\n- **PAE (Å)**: Predicted Aligned Error between residue pairs — dark diagonal blocks reveal rigid structural domains.\n- **Compare PDB**: Superposes an experimental RCSB crystal structure to compute `TM-score`, `GDT-TS`, `RMSD`, and `lDDT`.".into()
                         });
                         bx += 24.0;
@@ -1561,9 +1720,11 @@ impl View for Bio {
                         }
                     }
                     let stage_area = Rect::new(left.x, oy + 32.0, left.w, left.bottom() - 22.0 - oy - 32.0);
-                    if let Some(sc) = self.structure_scene() {
-                        let key = format!("{}|{}|{}|{:?}|{}|{}", self.path, self.mol.key(), self.color_mode.key(), self.pick, self.esm_attn.len(), self.esm.is_some());
-                        self.stage.set(key, sc, ui.input.time);
+                    let key = format!("{}|{}|{}|{:?}|{}|{}", self.path, self.mol.key(), self.color_mode.key(), self.pick, self.esm_attn.len(), self.esm.is_some());
+                    if self.stage.needs_key(&key) {
+                        if let Some(sc) = self.structure_scene() {
+                            self.stage.set(key, sc, ui.input.time);
+                        }
                     }
                     let nav_rects = self.stage.draw_controls_rects(stage_area);
                     ctl.extend(nav_rects.iter().copied());
@@ -1572,7 +1733,7 @@ impl View for Bio {
                     if ui.input.pressed && ui.hover(stage_area) && !on_ctl {
                         self.stage_down = Some((mx, my));
                     }
-                    self.stage.draw(ui, _ctx, stage_area, &ctl, false);
+                    self.stage.draw(ui, ctx, stage_area, &ctl, false);
                     self.stage.draw_controls(ui, stage_area);
                     if ui.input.released {
                         if let Some((px, py)) = self.stage_down.take() {
@@ -1649,10 +1810,16 @@ impl View for Bio {
                         Some(e) => trf("AlphaFold {} ({}) · mean pLDDT {} · {} IDR", &[&e.uniprot_accession, &e.gene, &format!("{:.1}", rep.mean), &rep.idr_regions.len()]),
                         None => trf("pLDDT mean {} · ≥90 {}% · <50 {}%", &[&format!("{:.1}", rep.mean), &format!("{:.0}", rep.frac_very_high * 100.0), &format!("{:.0}", rep.frac_very_low * 100.0)]),
                     };
-                    ui.label(Rect::new(right.x, ry, right.w, 16.0), &af_head, 11.5, Font::Bold, t.ink);
+                    ui.label(ui.at(right, 0.0, right.w, ry, 16.0), &af_head, 11.5, Font::Bold, t.ink);
                     ry += 18.0;
                     draw_plddt_bar(ui, Rect::new(right.x, ry, right.w, 10.0), rep);
                     ry += 14.0;
+                    if let Some(e) = &self.af_entry {
+                        for w in e.warnings.iter().take(2) {
+                            ui.label(ui.at(right, 0.0, right.w, ry, 15.0), &format!("⚠ {w}"), 10.5, Font::Regular, t.warning);
+                            ry += 16.0;
+                        }
+                    }
                     if self.advanced {
                         let mut badges = Vec::new();
                         if let Some(pr) = &self.pae_report {
@@ -1663,7 +1830,7 @@ impl View for Bio {
                             badges.push(format!("InterPro: {}", names.join(" · ")));
                         }
                         if !badges.is_empty() {
-                            ui.label(Rect::new(right.x, ry, right.w, 15.0), &badges.join(" · "), 10.5, Font::Regular, t.ink2);
+                            ui.label(ui.at(right, 0.0, right.w, ry, 15.0), &badges.join(" · "), 10.5, Font::Regular, t.ink2);
                             ry += 17.0;
                         }
                     }
@@ -1671,7 +1838,7 @@ impl View for Bio {
                 if self.advanced {
                     if let Some((pdb_id, cmp)) = &self.struct_compare {
                         let line = trf("vs PDB {}: TM-score {} · GDT-TS {} · RMSD {} Å · lDDT {}", &[pdb_id, &format!("{:.3}", cmp.tm_score), &format!("{:.3}", cmp.gdt_ts), &format!("{:.2}", cmp.rmsd), &format!("{:.3}", cmp.lddt)]);
-                        ui.label(Rect::new(right.x, ry, right.w, 16.0), &line, 11.0, Font::Mono, t.series);
+                        ui.label(ui.at(right, 0.0, right.w, ry, 16.0), &line, 11.0, Font::Mono, t.series);
                         ry += 18.0;
                     }
                 }
@@ -1697,22 +1864,34 @@ impl View for Bio {
                     }
                 } else {
                     let l = s.ca().len();
-                    let mut m = vec![vec![0.0f32; l]; l];
-                    for &(i, j, d) in &contacts {
-                        m[i][j] = (8.0 - d as f32) / 8.0;
-                        m[j][i] = m[i][j];
-                    }
-                    if let Some((c, _)) = &self.esm {
-                        if c.len() == l {
-                            for i in 0..l {
-                                for j in 0..i {
-                                    m[i][j] = c[i][j];
+                    let has_esm = self.esm.as_ref().is_some_and(|(c, _)| c.len() == l);
+                    let need_rebuild = match &self.contact_cache {
+                        Some((p, cached_l, cached_esm, _)) => p != &self.path || *cached_l != l || *cached_esm != has_esm,
+                        None => true,
+                    };
+                    if need_rebuild {
+                        let mut flat = vec![0.0f32; l * l];
+                        for &(i, j, d) in &contacts {
+                            if i < l && j < l {
+                                let v = ((8.0 - d as f32) / 8.0).max(0.0);
+                                flat[i * l + j] = v;
+                                flat[j * l + i] = v;
+                            }
+                        }
+                        if let Some((c, _)) = &self.esm {
+                            if c.len() == l {
+                                for i in 0..l {
+                                    for j in 0..i {
+                                        flat[i * l + j] = c[i][j];
+                                    }
                                 }
                             }
                         }
+                        self.contact_cache = Some((self.path.clone(), l, has_esm, flat));
                     }
-                    let hi: Vec<(usize, usize)> = self.pick.filter(|&p| p < l).map(|p| (0..l).map(|j| (p, j)).collect()).unwrap_or_default();
-                    draw_matrix(ui, ui.at(right, 0.0, side, ry, side), &m, &hi);
+                    if let Some((_, n, _, flat)) = &self.contact_cache {
+                        draw_matrix_flat(ui, ui.at(right, 0.0, side, ry, side), *n, flat, self.pick);
+                    }
                 }
             }
             3 => {
@@ -1810,13 +1989,13 @@ impl View for Bio {
                 let w = (body.w - go_w - ch_w - 28.0).max(160.0);
                 let path_w = (w * 0.45).max(80.0);
                 let seq_w = (w - path_w - 10.0).max(80.0);
-                let enter1 = ui.text_field(id("bio-esm-path"), Rect::new(body.x, body.y, path_w, 32.0), &mut self.esm_path, &tr("ESM model folder"));
-                if ui.button(Rect::new(body.x + path_w + 6.0, body.y, ch_w, 32.0), &choose, ButtonKind::Normal) {
+                let enter1 = ui.text_field(id("bio-esm-path"), ui.at(body, 0.0, path_w, body.y, 32.0), &mut self.esm_path, &tr("ESM model folder"));
+                if ui.button(ui.at(body, path_w + 6.0, ch_w, body.y, 32.0), &choose, ButtonKind::Normal) {
                     self.choosing = true;
                     modeldive_ui::request_open_dir();
                 }
-                let enter2 = ui.text_field(id("bio-esm-seq"), Rect::new(body.x + path_w + ch_w + 16.0, body.y, seq_w, 32.0), &mut self.esm_seq, &tr("Protein sequence"));
-                if ui.button(Rect::new(body.right() - go_w, body.y, go_w, 32.0), &go, ButtonKind::Primary) || enter1 || enter2 {
+                let enter2 = ui.text_field(id("bio-esm-seq"), ui.at(body, path_w + ch_w + 16.0, seq_w, body.y, 32.0), &mut self.esm_seq, &tr("Protein sequence"));
+                if ui.button(ui.at(body, body.w - go_w, go_w, body.y, 32.0), &go, ButtonKind::Primary) || enter1 || enter2 {
                     if let Err(e) = self.run_esm() {
                         self.error = Some(e);
                     }
@@ -1898,84 +2077,39 @@ impl View for Bio {
         let r: Result<String, String> = match action {
             "open" => {
                 let p = s("path")?;
-                self.open(&p);
-                match &self.error {
-                    Some(e) => Err(e.clone()),
-                    None => Ok(trf("Opened {}", &[&p])),
-                }
+                self.start_open(&p);
+                Ok(trf("Opening {}", &[&p]))
             }
             "alphafold" => {
                 let acc = s("uniprot")?;
                 self.db_query = acc.clone();
-                let cache = Self::bio_cache_dir();
-                let bundle = bio_db::fetch_alphafold(&acc, &cache, false);
-                match bundle {
-                    Ok(bundle) => {
-                        let plddt = bio4::analyze_plddt(&bundle.structure.ca_plddt());
-                        let pae_report = bundle.pae.as_ref().map(|m| bio4::analyze_pae(&m.values));
-                        let interpro = bio_db::fetch_interpro_domains(&bundle.entry.uniprot_accession, &cache, false).unwrap_or_default();
-                        self.apply_alphafold(AfFetch { bundle, plddt, pae_report, interpro });
-                        if let Some(pdb_id) = s("compare_pdb") {
-                            if let Ok(exp) = bio_db::fetch_pdb(&pdb_id, &cache, false) {
-                                let cur = self.structure_or_demo();
-                                self.struct_compare = Some((exp.pdb_id.clone(), bio4::compare_structures(&cur, &exp.structure)));
-                            }
-                        }
-                        Ok(self.data(_ctx).to_compact())
-                    }
-                    Err(e) => {
-                        self.error = Some(e.clone());
-                        Err(e)
-                    }
+                self.tab = 2;
+                self.start_alphafold_with_compare(&acc, s("compare_pdb"));
+                match &self.error {
+                    Some(e) => Err(e.clone()),
+                    None => Ok(trf("Fetching AlphaFold DB structure {}", &[&acc])),
                 }
             }
             "uniprot" => {
                 let q = s("query")?;
                 self.db_query = q.clone();
                 let lim = args.get("limit").and_then(Json::as_i64).unwrap_or(6).clamp(1, 25) as usize;
-                match bio_db::search_uniprot(&q, lim, false) {
-                    Ok(hits) => {
-                        self.uniprot_hits = hits;
-                        self.tab = 2;
-                        Ok(self.data(_ctx).to_compact())
-                    }
-                    Err(e) => {
-                        self.error = Some(e.clone());
-                        Err(e)
-                    }
+                self.tab = 2;
+                self.start_uniprot_limit(&q, lim);
+                match &self.error {
+                    Some(e) => Err(e.clone()),
+                    None => Ok(trf("Searching UniProtKB for {}", &[&q])),
                 }
             }
             "pdb" => {
                 let pdb_id = s("pdb_id")?;
                 self.db_query = pdb_id.clone();
                 let compare = args.get("compare").and_then(Json::as_bool).unwrap_or(false);
-                let cache = Self::bio_cache_dir();
-                match bio_db::fetch_pdb(&pdb_id, &cache, false) {
-                    Ok(b) => {
-                        if compare {
-                            let cur = self.structure_or_demo();
-                            self.struct_compare = Some((b.pdb_id.clone(), bio4::compare_structures(&cur, &b.structure)));
-                        } else {
-                            self.path = format!("pdb:{}", b.pdb_id);
-                            self.structure = Some(b.structure.clone());
-                            self.af_entry = None;
-                            self.pae = None;
-                            self.pae_report = None;
-                            self.plddt_report = None;
-                            self.interpro.clear();
-                            self.struct_compare = None;
-                            self.show_pae = false;
-                            self.color_mode = super::bio_mol3d::ColorMode::Chain;
-                            self.summary = Some(b.to_json());
-                            self.opened = Opened::Structure(b.structure);
-                        }
-                        self.tab = 2;
-                        Ok(self.data(_ctx).to_compact())
-                    }
-                    Err(e) => {
-                        self.error = Some(e.clone());
-                        Err(e)
-                    }
+                self.tab = 2;
+                self.start_pdb(&pdb_id, compare);
+                match &self.error {
+                    Some(e) => Err(e.clone()),
+                    None => Ok(trf("Fetching RCSB PDB structure {}", &[&pdb_id])),
                 }
             }
             "tab" => {

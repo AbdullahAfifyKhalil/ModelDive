@@ -7,6 +7,10 @@ use std::io::{self, Read, Write};
 pub const MAX_MESSAGE: usize = 1 << 20;
 /// What a client accepts from the server (whole dense scenes of big models are a few MB).
 pub const MAX_SERVER_MESSAGE: usize = 64 << 20;
+/// Maximum continuation fragments allowed in a single fragmented WebSocket message.
+pub const MAX_FRAGMENTS: usize = 64;
+/// RFC 6455 §5.5: maximum payload length for control frames (Close, Ping, Pong).
+const MAX_CONTROL_LEN: u64 = 125;
 
 const GUID: &str = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
@@ -77,6 +81,8 @@ pub fn write_masked(w: &mut impl Write, f: &Frame, mask: Option<[u8; 4]>) -> io:
 pub fn read(r: &mut impl Read, need_mask: bool) -> io::Result<Frame> {
     let mut message: Vec<u8> = Vec::new();
     let mut kind = 0u8;
+    let mut fragments = 0usize;
+    let limit = if need_mask { MAX_MESSAGE } else { MAX_SERVER_MESSAGE };
     loop {
         let mut h = [0u8; 2];
         r.read_exact(&mut h)?;
@@ -84,6 +90,10 @@ pub fn read(r: &mut impl Read, need_mask: bool) -> io::Result<Frame> {
         let op = h[0] & 0x0f;
         if h[0] & 0x70 != 0 {
             return Err(io::Error::new(io::ErrorKind::InvalidData, "reserved bits set"));
+        }
+        let is_control = op & 0x08 != 0;
+        if is_control && !fin {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "control frames must not be fragmented"));
         }
         let masked = h[1] & 0x80 != 0;
         if need_mask && !masked {
@@ -99,8 +109,10 @@ pub fn read(r: &mut impl Read, need_mask: bool) -> io::Result<Frame> {
             r.read_exact(&mut b)?;
             len = u64::from_be_bytes(b);
         }
-        let limit = if need_mask { MAX_MESSAGE } else { MAX_SERVER_MESSAGE };
-        if len as usize > limit || message.len() + len as usize > limit {
+        if is_control && len > MAX_CONTROL_LEN {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "control frame too large"));
+        }
+        if len > limit as u64 || message.len().checked_add(len as usize).is_none_or(|n| n > limit) {
             return Err(io::Error::new(io::ErrorKind::InvalidData, "message too large"));
         }
         let mut key = [0u8; 4];
@@ -118,9 +130,16 @@ pub fn read(r: &mut impl Read, need_mask: bool) -> io::Result<Frame> {
             8 => return Ok(Frame::Close),
             9 => return Ok(Frame::Ping(data)),
             10 => return Ok(Frame::Pong(data)),
-            0 if kind != 0 => message.extend_from_slice(&data),
+            0 if kind != 0 => {
+                fragments += 1;
+                if fragments > MAX_FRAGMENTS {
+                    return Err(io::Error::new(io::ErrorKind::InvalidData, "too many fragments"));
+                }
+                message.extend_from_slice(&data);
+            }
             1 | 2 if kind == 0 => {
                 kind = op;
+                fragments = 1;
                 message = data;
             }
             _ => return Err(io::Error::new(io::ErrorKind::InvalidData, "bad opcode")),
@@ -136,8 +155,8 @@ pub fn read(r: &mut impl Read, need_mask: bool) -> io::Result<Frame> {
 #[derive(Default)]
 pub struct Reader {
     buf: Vec<u8>,
-    /// A fragmented message being joined: (opcode, data).
-    partial: Option<(u8, Vec<u8>)>,
+    /// A fragmented message being joined: (opcode, data, fragment_count).
+    partial: Option<(u8, Vec<u8>, usize)>,
 }
 
 /// One frame from the start of `b`: (fin, opcode, unmasked data, bytes used), or None if more
@@ -149,11 +168,17 @@ fn parse_one(b: &[u8], need_mask: bool) -> io::Result<Option<(bool, u8, Vec<u8>,
     if b[0] & 0x70 != 0 {
         return Err(io::Error::new(io::ErrorKind::InvalidData, "reserved bits set"));
     }
+    let fin = b[0] & 0x80 != 0;
+    let op = b[0] & 0x0f;
+    let is_control = op & 0x08 != 0;
+    if is_control && !fin {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "control frames must not be fragmented"));
+    }
     let masked = b[1] & 0x80 != 0;
     if need_mask && !masked {
         return Err(io::Error::new(io::ErrorKind::InvalidData, "client frames must be masked"));
     }
-    let mut at = 2;
+    let mut at: usize = 2;
     let mut len = (b[1] & 0x7f) as u64;
     if len == 126 {
         if b.len() < 4 {
@@ -168,14 +193,18 @@ fn parse_one(b: &[u8], need_mask: bool) -> io::Result<Option<(bool, u8, Vec<u8>,
         len = u64::from_be_bytes(b[2..10].try_into().unwrap_or([0xff; 8]));
         at = 10;
     }
-    if len > MAX_MESSAGE as u64 {
+    if is_control && len > MAX_CONTROL_LEN {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "control frame too large"));
+    }
+    let limit = if need_mask { MAX_MESSAGE } else { MAX_SERVER_MESSAGE };
+    if len > limit as u64 {
         return Err(io::Error::new(io::ErrorKind::InvalidData, "message too large"));
     }
     let key_at = at;
     if masked {
         at += 4;
     }
-    let end = at + len as usize;
+    let end = at.checked_add(len as usize).ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "message too large"))?;
     if b.len() < end {
         return Ok(None);
     }
@@ -185,7 +214,7 @@ fn parse_one(b: &[u8], need_mask: bool) -> io::Result<Option<(bool, u8, Vec<u8>,
             *x ^= b[key_at + i % 4];
         }
     }
-    Ok(Some((b[0] & 0x80 != 0, b[0] & 0x0f, data, end)))
+    Ok(Some((fin, op, data, end)))
 }
 
 impl Reader {
@@ -201,13 +230,15 @@ impl Reader {
             Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut | io::ErrorKind::Interrupted) => return Ok(None),
             Err(e) => return Err(e),
         }
-        if self.buf.len() > MAX_MESSAGE + 64 {
+        let limit = if need_mask { MAX_MESSAGE } else { MAX_SERVER_MESSAGE };
+        if self.buf.len() > limit + 64 {
             return Err(io::Error::new(io::ErrorKind::InvalidData, "message too large"));
         }
         self.take(need_mask)
     }
 
     fn take(&mut self, need_mask: bool) -> io::Result<Option<Frame>> {
+        let limit = if need_mask { MAX_MESSAGE } else { MAX_SERVER_MESSAGE };
         loop {
             let Some((fin, op, data, used)) = parse_one(&self.buf, need_mask)? else { return Ok(None) };
             self.buf.drain(..used);
@@ -219,18 +250,22 @@ impl Reader {
                     if fin {
                         return Ok(Some(message(op, data)?));
                     }
-                    self.partial = Some((op, data));
+                    self.partial = Some((op, data, 1));
                 }
                 0 if self.partial.is_some() => {
-                    let (k, mut m) = self.partial.take().unwrap_or_default();
-                    if m.len() + data.len() > MAX_MESSAGE {
+                    let (k, mut m, count) = self.partial.take().unwrap_or_default();
+                    let next_count = count + 1;
+                    if next_count > MAX_FRAGMENTS {
+                        return Err(io::Error::new(io::ErrorKind::InvalidData, "too many fragments"));
+                    }
+                    if m.len().checked_add(data.len()).is_none_or(|n| n > limit) {
                         return Err(io::Error::new(io::ErrorKind::InvalidData, "message too large"));
                     }
                     m.extend_from_slice(&data);
                     if fin {
                         return Ok(Some(message(k, m)?));
                     }
-                    self.partial = Some((k, m));
+                    self.partial = Some((k, m, next_count));
                 }
                 _ => return Err(io::Error::new(io::ErrorKind::InvalidData, "bad opcode")),
             }
@@ -316,5 +351,44 @@ mod tests {
             }
         }
         assert_eq!(got, vec![Frame::Text("a".repeat(300)), Frame::Pong(vec![1])]);
+    }
+
+    #[test]
+    fn enforces_rfc6455_control_and_fragment_limits() {
+        // Fragmented control frame (FIN=0 Ping) must be rejected.
+        let frag_ping = [0x09u8, 0x81, 0, 0, 0, 0, b'x'];
+        assert!(read(&mut &frag_ping[..], true).is_err());
+        let mut rdr = Reader::default();
+        assert!(rdr.poll(&mut &frag_ping[..], true).is_err());
+
+        // Control frame with payload > 125 bytes (126-byte Ping) must be rejected.
+        let mut big_ping = Vec::new();
+        write_masked(&mut big_ping, &Frame::Ping(vec![b'p'; 126]), Some([1, 2, 3, 4])).unwrap();
+        assert!(read(&mut &big_ping[..], true).is_err());
+        let mut rdr = Reader::default();
+        assert!(rdr.poll(&mut &big_ping[..], true).is_err());
+
+        // More than MAX_FRAGMENTS continuation frames must be rejected.
+        let mut many = Vec::new();
+        many.extend_from_slice(&[0x01u8, 0x81, 0, 0, 0, 0, b'a']);
+        for _ in 0..MAX_FRAGMENTS {
+            many.extend_from_slice(&[0x00u8, 0x81, 0, 0, 0, 0, b'a']);
+        }
+        many.extend_from_slice(&[0x80u8, 0x81, 0, 0, 0, 0, b'a']);
+        assert!(read(&mut &many[..], true).is_err());
+        let mut rdr = Reader::default();
+        assert!(rdr.poll(&mut &many[..], true).is_err());
+
+        // Server message > MAX_MESSAGE (within MAX_SERVER_MESSAGE) is accepted when !need_mask.
+        let big_server_msg = "s".repeat(MAX_MESSAGE + 128);
+        let mut buf = Vec::new();
+        write(&mut buf, &Frame::Text(big_server_msg.clone())).unwrap();
+        let mut slice = &buf[..];
+        let mut rdr = Reader::default();
+        let mut got = None;
+        while got.is_none() {
+            got = rdr.poll(&mut slice, false).unwrap();
+        }
+        assert_eq!(got, Some(Frame::Text(big_server_msg)));
     }
 }

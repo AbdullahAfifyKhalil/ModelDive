@@ -25,71 +25,79 @@ fn sort_out(t: &mut Tracer, a: &[f64], orig: &[f64]) -> Res {
 // ---------- sorting ----------
 
 /// Ford–Johnson merge insertion (comparison-optimal for small n).
-fn ford_johnson_rec(v: Vec<f64>, t: &mut Tracer) -> Vec<f64> {
+fn ford_johnson_rec(v: Vec<(f64, usize)>, t: &mut Tracer) -> Vec<(f64, usize)> {
     let n = v.len();
     if n <= 1 {
         return v;
     }
-    // Pair up, order each pair (big, small), sort the bigs recursively carrying their partner.
-    let mut pairs: Vec<(f64, f64)> = v.chunks(2).filter(|c| c.len() == 2).map(|c| {
-        t.cmp();
-        if c[0] > c[1] { (c[0], c[1]) } else { (c[1], c[0]) }
-    }).collect();
+    // Pair up, order each pair (big, small), sort the bigs recursively carrying their pair index.
+    let pairs: Vec<((f64, usize), (f64, usize))> = v
+        .chunks(2)
+        .filter(|c| c.len() == 2)
+        .map(|c| {
+            t.cmp();
+            if c[0].0 > c[1].0 { (c[0], c[1]) } else { (c[1], c[0]) }
+        })
+        .collect();
     let straggler = if n % 2 == 1 { Some(v[n - 1]) } else { None };
-    let bigs = ford_johnson_rec(pairs.iter().map(|p| p.0).collect(), t);
-    // Re-pair: match each sorted big with its small (stable for equal bigs).
-    let mut used = vec![false; pairs.len()];
-    let smalls: Vec<f64> = bigs.iter().map(|&b| {
-        let k = (0..pairs.len()).find(|&k| !used[k] && pairs[k].0 == b).unwrap();
-        used[k] = true;
-        pairs[k].1
-    }).collect();
-    pairs.clear();
-    let mut chain = bigs.clone();
-    chain.insert(0, smalls[0]);
-    // Insert the remaining smalls in Jacobsthal order, each bounded by its partner's position.
-    let mut pend: Vec<f64> = smalls[1..].to_vec();
+    let big_keys: Vec<(f64, usize)> = pairs.iter().enumerate().map(|(idx, p)| (p.0.0, idx)).collect();
+    let sorted_bigs = ford_johnson_rec(big_keys, t);
+    let mut chain: Vec<(f64, usize)> = Vec::with_capacity(n);
+    let p_len = sorted_bigs.len();
+    // smalls[0] <= bigs[0], so insert b_1 at the front with zero comparisons.
+    chain.push(pairs[sorted_bigs[0].1].1);
+    for &(_, idx) in &sorted_bigs {
+        chain.push(pairs[idx].0);
+    }
+    // Remaining pending elements b_2..=b_p (paired with a_2..=a_p) plus optional straggler.
+    // Track each pending element's partner index in `chain` (`None` for the unpaired straggler).
+    let mut pend: Vec<(f64, usize)> = sorted_bigs[1..].iter().map(|&(_, idx)| pairs[idx].1).collect();
+    let mut partner_pos: Vec<Option<usize>> = (0..p_len.saturating_sub(1)).map(|k| Some(k + 2)).collect();
     if let Some(s) = straggler {
         pend.push(s);
+        partner_pos.push(None);
     }
     let m = pend.len();
-    let mut order = Vec::new();
-    let (mut j0, mut j1) = (1usize, 1usize);
+    // Exact Jacobsthal group order: t_k = 1, 3, 5, 11, 21, 43, ...; insert b_{t_k} down to b_{t_{k-1}+1}.
+    // In 0-based `pend` (where `pend[k]` is `b_{k+2}`), each group is `start = prev_t - 1` .. `end = (cur_t - 1).min(m)`.
+    let mut order = Vec::with_capacity(m);
+    let (mut prev_t, mut cur_t) = (1usize, 3usize);
     while order.len() < m {
-        let nj = j1 + 2 * j0;
-        let hi = nj.min(m);
-        for k in (j1..hi).rev() {
+        let start = prev_t - 1;
+        let end = (cur_t - 1).min(m);
+        for k in (start..end).rev() {
             order.push(k);
         }
-        if hi == m && order.len() < m {
-            for k in (0..j1.min(m)).rev() {
-                if !order.contains(&k) {
-                    order.push(k);
-                }
-            }
-        }
-        j0 = j1;
-        j1 = nj;
+        let next_t = cur_t + 2 * prev_t;
+        prev_t = cur_t;
+        cur_t = next_t;
     }
     for k in order {
-        let x = pend[k];
-        let (mut lo, mut hi) = (0usize, chain.len());
+        let item = pend[k];
+        // Binary search strictly before this element's paired larger element in `chain`.
+        let (mut lo, mut hi) = (0usize, partner_pos[k].unwrap_or(chain.len()));
         while lo < hi {
             let mid = (lo + hi) / 2;
             t.cmp();
-            if chain[mid] < x { lo = mid + 1 } else { hi = mid }
+            if chain[mid].0 < item.0 { lo = mid + 1 } else { hi = mid }
         }
-        chain.insert(lo, x);
+        chain.insert(lo, item);
+        for pos in partner_pos.iter_mut().flatten() {
+            if *pos >= lo {
+                *pos += 1;
+            }
+        }
     }
     chain
 }
 
 fn ford_johnson(i: &Input, t: &mut Tracer) -> Res {
-    let out = ford_johnson_rec(i.nums.clone(), t);
+    let indexed: Vec<(f64, usize)> = i.nums.iter().copied().enumerate().map(|(idx, x)| (x, idx)).collect();
+    let out: Vec<f64> = ford_johnson_rec(indexed, t).into_iter().map(|(x, _)| x).collect();
     // Known worst-case bound F(n) = Σ ⌈log₂(3k/4)⌉.
     let n = i.nums.len();
     let bound: u64 = (1..=n).map(|k| ((3.0 * k as f64 / 4.0).log2().ceil().max(0.0)) as u64).sum();
-    let ok = out == sorted(&i.nums) && t.c.cmp <= bound + n as u64;
+    let ok = out == sorted(&i.nums) && t.c.cmp <= bound;
     fin(t, format!("{} comparisons (Ford–Johnson bound {bound})", t.c.cmp), Frame::arr(&out, &[], &[]));
     Ok(obj! { "sorted" => nums_json(&out), "comparisons" => t.c.cmp, "bound" => bound, "verified" => ok })
 }
@@ -110,7 +118,10 @@ fn slowsort_r(a: &mut [f64], i: usize, j: usize, t: &mut Tracer) {
 }
 
 fn slowsort(i: &Input, t: &mut Tracer) -> Res {
-    let mut a: Vec<f64> = i.nums.iter().take(14).copied().collect();
+    if i.nums.len() > 14 {
+        return Err(format!("slowsort is capped at n <= 14 (got {})", i.nums.len()));
+    }
+    let mut a = i.nums.clone();
     let orig = a.clone();
     if !a.is_empty() {
         let n = a.len();

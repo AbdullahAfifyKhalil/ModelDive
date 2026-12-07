@@ -125,10 +125,14 @@ pub fn decompress(data: &[u8], limit: usize) -> Result<Vec<u8>> {
             bail!("Corrupt bzip2 header");
         }
         let max_block = (level - b'0' as u32) as usize * 100_000;
+        let mut combined_crc = 0u32;
         loop {
             let magic = bits.get48()?;
             if magic == 0x1772_4538_5090 {
-                bits.get(32)?;
+                let stored_combined = bits.get(32)?;
+                if stored_combined != combined_crc {
+                    bail!("Corrupt bzip2 data (stream checksum mismatch)");
+                }
                 bits.align();
                 break;
             }
@@ -146,6 +150,7 @@ pub fn decompress(data: &[u8], limit: usize) -> Result<Vec<u8>> {
             if !c != crc {
                 bail!("Corrupt bzip2 data (block checksum mismatch)");
             }
+            combined_crc = combined_crc.rotate_left(1) ^ crc;
         }
         streams += 1;
     }

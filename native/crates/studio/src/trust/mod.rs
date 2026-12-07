@@ -15,39 +15,74 @@ pub(crate) fn safety_rel(root: &Path, p: &Path) -> String {
     p.strip_prefix(root).ok().filter(|r| !r.as_os_str().is_empty()).unwrap_or(p).display().to_string()
 }
 
-/// The scan started when a model opened: (path, result once done).
-static ON_OPEN: Mutex<Option<(PathBuf, Option<Json>, bool)>> = Mutex::new(None);
+struct OnOpenScan {
+    path: PathBuf,
+    job: Option<crate::jobs::Job<Json>>,
+    result: Option<Json>,
+    alerted: bool,
+}
 
-/// Start the safety scan for a newly opened local model (a background thread; cheap: only
-/// pickles and small text files are read). Remote models are not scanned here.
+/// The scan started when a model opened.
+static ON_OPEN: Mutex<Option<OnOpenScan>> = Mutex::new(None);
+
+fn poll_locked(slot: &mut OnOpenScan) {
+    if slot.result.is_none() {
+        if let Some(j) = slot.job.as_mut() {
+            if let Some(res) = j.done() {
+                if let Ok(val) = res {
+                    slot.result = Some(val.clone());
+                }
+                slot.job = None;
+            }
+        }
+    }
+}
+
+/// Start the safety scan for a newly opened local model as a cancellable background `Job`
+/// (cancelling any previous on-open scan immediately). Remote models are not scanned here.
 pub fn scan_on_open(path: &Path, metadata: Json) {
     if std::env::var("MODELDIVE_NO_SAFETY_SCAN").is_ok() || !path.exists() {
         return;
     }
     let p = path.to_path_buf();
-    *ON_OPEN.lock().unwrap_or_else(|e| e.into_inner()) = Some((p.clone(), None, false));
-    std::thread::spawn(move || {
-        let j = safety::scan(&p, Some(&metadata), &|| false);
-        if let Some(slot) = ON_OPEN.lock().unwrap_or_else(|e| e.into_inner()).as_mut().filter(|s| s.0 == p) {
-            slot.1 = Some(j);
+    let p_bg = p.clone();
+    let job = crate::jobs::Job::spawn(move |prog| {
+        prog.set(0.1, crate::lang::tr("Scanning model files"));
+        let j = safety::scan(&p_bg, Some(&metadata), &|| prog.cancelled());
+        if prog.cancelled() {
+            return Err(crate::lang::tr("Cancelled"));
         }
-    });
+        prog.set(1.0, crate::lang::tr("Safety scan complete"));
+        Ok(j)
+    })
+    .named(&crate::lang::tr("Safety scan"));
+    // Replacing the previous `OnOpenScan` drops its `Job`, which cancels it automatically.
+    *ON_OPEN.lock().unwrap_or_else(|e| e.into_inner()) = Some(OnOpenScan { path: p, job: Some(job), result: None, alerted: false });
+}
+
+/// Cancel any in-flight on-open safety scan (called when closing a model).
+pub fn cancel_on_open() {
+    *ON_OPEN.lock().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
 /// The on-open scan's result for this path, if it finished.
 pub fn on_open_result(path: &Path) -> Option<Json> {
-    ON_OPEN.lock().unwrap_or_else(|e| e.into_inner()).as_ref().filter(|s| s.0 == path).and_then(|s| s.1.clone())
+    let mut g = ON_OPEN.lock().unwrap_or_else(|e| e.into_inner());
+    let slot = g.as_mut().filter(|s| s.path == path)?;
+    poll_locked(slot);
+    slot.result.clone()
 }
 
 /// Once per model: the words for a notice when the on-open scan found something to look at.
 pub fn take_alert() -> Option<String> {
     let mut g = ON_OPEN.lock().unwrap_or_else(|e| e.into_inner());
     let slot = g.as_mut()?;
-    let j = slot.1.as_ref()?;
-    if slot.2 {
+    poll_locked(slot);
+    let j = slot.result.as_ref()?;
+    if slot.alerted {
         return None;
     }
-    slot.2 = true;
+    slot.alerted = true;
     let n = |k: &str| j.get(k).and_then(Json::as_i64).unwrap_or(0);
     match j.get("verdict").and_then(Json::as_str) {
         Some("danger") => Some(crate::lang::trf("Safety scan: {} findings could run code when this model is loaded elsewhere. See Trust.", &[&n("danger")])),

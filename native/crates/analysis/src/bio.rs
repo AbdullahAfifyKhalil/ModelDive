@@ -283,7 +283,92 @@ pub fn minimizers(s: &str, k: usize, w: usize) -> Vec<usize> {
     out
 }
 
-/// Suffix array, BWT and FM-index over `text$`.
+const MAX_FM_LEN: usize = 2_000_000;
+const OCC_STEP: usize = 64;
+
+/// O(n log n) prefix-doubling suffix sort with counting sort, matching `text[i..].cmp(&text[j..])`.
+fn build_suffix_array(text: &[u8]) -> Vec<usize> {
+    let n = text.len();
+    if n == 0 {
+        return Vec::new();
+    }
+    if n == 1 {
+        return vec![0];
+    }
+    let mut sa = vec![0usize; n];
+    let mut rank = vec![0usize; n];
+    let mut tmp = vec![0usize; n];
+    let mut order = vec![0usize; n];
+    // Initial counting sort on single bytes (1-based ranks so 0 is strictly smaller for out-of-bounds).
+    let mut cnt = vec![0usize; 257];
+    for &b in text {
+        cnt[b as usize + 1] += 1;
+    }
+    for i in 1..257 {
+        cnt[i] += cnt[i - 1];
+    }
+    for (i, &b) in text.iter().enumerate().rev() {
+        let k = b as usize + 1;
+        cnt[k] -= 1;
+        sa[cnt[k]] = i;
+    }
+    let mut classes = 1usize;
+    rank[sa[0]] = 1;
+    for p in 1..n {
+        if text[sa[p]] != text[sa[p - 1]] {
+            classes += 1;
+        }
+        rank[sa[p]] = classes;
+    }
+    let mut k = 1usize;
+    while k < n && classes < n {
+        // Sort suffixes by second half (rank[i + k], or 0 when i + k >= n).
+        let mut idx = 0usize;
+        for i in n - k..n {
+            order[idx] = i;
+            idx += 1;
+        }
+        for &pos in &sa {
+            if pos >= k {
+                order[idx] = pos - k;
+                idx += 1;
+            }
+        }
+        // Stable counting sort of `order` by first half `rank[i]` (values in 1..=classes).
+        cnt.clear();
+        cnt.resize(classes + 2, 0);
+        for &i in &order {
+            cnt[rank[i]] += 1;
+        }
+        for c in 1..=classes {
+            cnt[c] += cnt[c - 1];
+        }
+        for &i in order.iter().rev() {
+            let r = rank[i];
+            cnt[r] -= 1;
+            sa[cnt[r]] = i;
+        }
+        // Recompute equivalence classes.
+        tmp[sa[0]] = 1;
+        let mut next_classes = 1usize;
+        for p in 1..n {
+            let cur = sa[p];
+            let prev = sa[p - 1];
+            let cur2 = if cur + k < n { rank[cur + k] } else { 0 };
+            let prev2 = if prev + k < n { rank[prev + k] } else { 0 };
+            if rank[cur] != rank[prev] || cur2 != prev2 {
+                next_classes += 1;
+            }
+            tmp[cur] = next_classes;
+        }
+        std::mem::swap(&mut rank, &mut tmp);
+        classes = next_classes;
+        k <<= 1;
+    }
+    sa
+}
+
+/// Suffix array, BWT and FM-index over `text$` with checkpointed occurrence table (sampled every 64).
 pub struct Fm {
     pub text: Vec<u8>,
     pub sa: Vec<usize>,
@@ -295,34 +380,68 @@ pub struct Fm {
 
 impl Fm {
     pub fn new(s: &str) -> Fm {
-        let mut text = s.as_bytes().to_vec();
+        let raw = s.as_bytes();
+        let take = raw.len().min(MAX_FM_LEN);
+        let mut text = Vec::with_capacity(take + 1);
+        text.extend_from_slice(&raw[..take]);
         text.push(b'$');
-        let mut sa: Vec<usize> = (0..text.len()).collect();
-        sa.sort_by(|&i, &j| text[i..].cmp(&text[j..]));
-        let bwt: Vec<u8> = sa.iter().map(|&i| text[(i + text.len() - 1) % text.len()]).collect();
-        let mut alpha: Vec<u8> = text.clone();
-        alpha.sort_unstable();
-        alpha.dedup();
-        let mut c = vec![0; alpha.len()];
-        for (k, &a) in alpha.iter().enumerate() {
-            c[k] = text.iter().filter(|&&x| x < a).count();
+        let sa = build_suffix_array(&text);
+        let n = text.len();
+        let bwt: Vec<u8> = sa.iter().map(|&i| text[(i + n - 1) % n]).collect();
+        let mut counts = [0usize; 256];
+        for &b in &text {
+            counts[b as usize] += 1;
         }
-        let mut occ = vec![vec![0usize; bwt.len() + 1]; alpha.len()];
-        for (k, &a) in alpha.iter().enumerate() {
-            for i in 0..bwt.len() {
-                occ[k][i + 1] = occ[k][i] + usize::from(bwt[i] == a);
+        let mut alpha = Vec::new();
+        let mut c = Vec::new();
+        let mut sym_idx = [usize::MAX; 256];
+        let mut prefix = 0usize;
+        for (byte, &cnt) in counts.iter().enumerate() {
+            if cnt > 0 {
+                sym_idx[byte] = alpha.len();
+                alpha.push(byte as u8);
+                c.push(prefix);
+                prefix += cnt;
+            }
+        }
+        let n_ckpts = bwt.len() / OCC_STEP + 1;
+        let mut occ = vec![vec![0usize; n_ckpts]; alpha.len()];
+        let mut running = vec![0usize; alpha.len()];
+        for (i, &b) in bwt.iter().enumerate() {
+            if i % OCC_STEP == 0 {
+                let blk = i / OCC_STEP;
+                for k in 0..alpha.len() {
+                    occ[k][blk] = running[k];
+                }
+            }
+            running[sym_idx[b as usize]] += 1;
+        }
+        if bwt.len().is_multiple_of(OCC_STEP) {
+            let blk = bwt.len() / OCC_STEP;
+            for k in 0..alpha.len() {
+                occ[k][blk] = running[k];
             }
         }
         Fm { text, sa, bwt, alpha, c, occ }
+    }
+    #[inline]
+    fn occ_at(&self, k: usize, pos: usize) -> usize {
+        let ch = self.alpha[k];
+        let blk = pos / OCC_STEP;
+        let mut cnt = self.occ[k][blk];
+        for &b in &self.bwt[blk * OCC_STEP..pos] {
+            cnt += usize::from(b == ch);
+        }
+        cnt
     }
     /// Backward search: the SA interval [lo, hi) of `p`.
     pub fn range(&self, p: &str, t: &mut Tracer) -> (usize, usize) {
         let (mut lo, mut hi) = (0, self.bwt.len());
         for (step, &ch) in p.as_bytes().iter().rev().enumerate() {
             t.op(2);
-            let Some(k) = self.alpha.iter().position(|&a| a == ch) else { return (0, 0) };
-            lo = self.c[k] + self.occ[k][lo];
-            hi = self.c[k] + self.occ[k][hi];
+            let Ok(k) = self.alpha.binary_search(&ch) else { return (0, 0) };
+            lo = self.c[k] + self.occ_at(k, lo);
+            hi = self.c[k] + self.occ_at(k, hi);
             let (l, h) = (lo, hi);
             t.lazy(
                 || format!("suffix '{}' -> rows [{l}, {h})", String::from_utf8_lossy(&p.as_bytes()[p.len() - step - 1..])),
@@ -1058,7 +1177,12 @@ fn jacobi4(mut a: [[f64; 4]; 4]) -> ([f64; 4], [[f64; 4]; 4]) {
 /// Optimal superposition of `p` onto `q` (Kabsch problem, solved with Horn's quaternion method):
 /// returns (rotation R, translation t, RMSD) with q ≈ R p + t.
 pub fn kabsch(p: &[[f64; 3]], q: &[[f64; 3]], t: &mut Tracer) -> ([[f64; 3]; 3], [f64; 3], f64) {
-    let n = p.len().min(q.len()).max(1) as f64;
+    let m = p.len().min(q.len());
+    if m == 0 {
+        return ([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], [0.0; 3], 0.0);
+    }
+    let (p, q) = (&p[..m], &q[..m]);
+    let n = m as f64;
     let cen = |x: &[[f64; 3]]| {
         let mut c = [0.0; 3];
         for a in x {
@@ -1684,6 +1808,16 @@ mod tests {
         let j = r_kabsch(&Input::default(), &mut t).unwrap();
         assert!(j.get("rmsd").and_then(Json::as_f64).unwrap() < 1e-6);
         assert!(j.get("rmsd_before").and_then(Json::as_f64).unwrap() > 1.0);
+        // Unequal-length slices must compute centroids over the common prefix `..min(p.len(), q.len())` only.
+        let p = vec![[1.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 0.0, 3.0], [100.0, 100.0, 100.0], [200.0, 200.0, 200.0]];
+        let q_pts = vec![[1.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 0.0, 3.0]];
+        let (_, _, r) = kabsch(&p, &q_pts, &mut q());
+        assert!(r < 1e-9, "unequal-length kabsch rmsd={r}");
+        // Repetitive string suffix sort + checkpointed occurrence table (> 64 bytes).
+        let rep = format!("{}GCTA{}GCTA", "A".repeat(200), "A".repeat(200));
+        let fm = Fm::new(&rep);
+        assert_eq!(fm.locate("GCTA", &mut q()), vec![200, 404]);
+        assert!(fm.occ[0].len() <= rep.len() / OCC_STEP + 2);
     }
 
     #[test]

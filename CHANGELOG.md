@@ -5,6 +5,26 @@ All notable changes to ModelDive are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security & Hardening
+
+- **SSRF, Path-Traversal & Auth Lockdown**: Blocked private-IP/redirect SSRF and path traversal across Hugging Face Hub, Kaggle, local file copy, archive extraction (with depth cap and RAII cleanup), HDF5/ONNX/TensorFlow/CoreML/Paddle/bio readers, and remote HTTP fetches (`net.rs`, `voice.rs`); closed capability scope & confirmation bypasses across `pipeline.run*`, `plugins`, `assistant`, `snapshot.view`, `settings.set`, and `script_console.run`; enforced per-IP auth backoff, cross-process atomic `clients.json` locking, task ownership checks, HTTP Slowloris/SSE slot limits, WebXR pairing/Host/RFC 6455 hardening, TLS key permission tightening (`0700`/`0600`), and fail-closed architecture-aware updater verification with SemVer pre-release ordering and rollback.
+- **Zero-Panic Parser & Codec Bounds**: Eliminated OOM/integer-overflow/panic edge cases across UBJSON, HDF5 (`inflate_max`, dense `0x15` attributes, BF16 vs FP16, `fletcher32`), Blosc (`BLOSC_DELTA`), SZIP, XZ (CRC64), Zstd, Bzip2, Deflate, ZIP, Pickle, SSTable, XGBoost, LightGBM, GGUF/GGML, ONNX, TFLite, CoreML, Keras, PyTorch, MATLAB, ExecuTorch, `.h5ad`, `.mzML`, BAM/BGZF/BAI/BCF, and CRAM v3.1.
+- **MCP & OpenAI API Protocol Compliance**: Resolved MCP `2026-07-28` version-negotiation deadlock, added `session.initialized` and non-blocking stdio cancellation, enforced per-client session caps and revocation checks, and aligned OpenAI streaming `delta.role`, usage timestamps, `500 server_error`, legacy `logprobs`, and `GET /v1/models/{id}`.
+
+### Cross-Platform Parity (Zero External Crates)
+
+- **Windows Native Parity**: Implemented zero-dependency Win32 `CreateFileMappingW`/`MapViewOfFile` memory mapping and `MoveFileExW` atomic replacement, DirectWrite COM text shaping, WIC image decoding, Media Foundation audio decoding, Win32 Credential Manager keychain, COM `IFileOpenDialog`/`IFileSaveDialog`, `DwmFlush` vsync, dynamic DWM dark titlebar, `CREATE_NO_WINDOW` subprocess spawning, and MSI `PATH` registration.
+- **Linux Native Parity**: Implemented async XDG Desktop Portal (`FileChooser` & `Settings`), Secret Service D-Bus (`org.freedesktop.secrets`), color emoji rasterisation via FreeType, Wayland `wp_fractional_scale_manager_v1`, `ShmCursor`, `zwp_text_input_v3`/XKB compose IME, X11 `INCR` clipboard & modifier fixes, pure-Rust PNG / JPEG / FLAC decoders, and an `ubuntu-22.04` glibc 2.35 release baseline.
+- **UI Safety, Accessibility & i18n/RTL**: Fixed Wayland alignment, Win32 DIB/clipboard borrow bounds, canvas row assertions, parallel-clear deadlock, OS handle leaks, and GPU telemetry caching; added High-Contrast and Reduced-Motion modes, modal focus traps, BiDi/RTL ligature caret interpolation & mirroring across all surfaces, native macOS/Windows locale detection, and completed all 106 missing translation keys across all 24 language tables.
+
+### Engine, Analysis & Scientific Accuracy
+
+- **Accelerated Kernels & Runners**: Unified `sgemm` across `analysis` and `engine` (runtime-loaded OpenBLAS/MKL + cache-blocked AVX2/NEON SIMD), fixed CUDA DLL pairing and GPU tile lock contention, added dynamic NTK/LongRoPE KV re-rotation, sliding-window KV eviction, MLA GGUF, `O(L log L)` BPE/NFC/NFKC/Unigram/WordPiece tokenizers, exact `FrozenRead` DLA, streaming sharded `hfquant`/`merge`, real `u16` `half_ckpt`, per-pair DPO/SimPO/ORPO, sequence-packing block-diagonal masks, and Stockham FFT Whisper decoding.
+- **Honest Scientific & Algorithmic Analysis**: Fixed CellGemma (no fabricated LFC/self-correlation, real LayerNorm, unbounded genes), CASP GDT-TS & full `L_target` TM-score, DSSP Proline/chain/π-helix handling, Leiden graph PAE domain segmentation, Turner 2004 `tstackh`/`int21`, Bjellqvist pKa, `O(n log n)` FM-index, Welford 4th-order stats, true spectral condition numbers, honest algorithm complexity $R^2$ fitting, and expanded 2025/2026 architecture detection.
+- **Packaging, CI & CLI Hardening**: Split `[profile.release]` vs `[profile.dist]` LTO profiles, pinned `appimagetool 1.9.1` by SHA-256, scoped workflow permissions (`contents: read`), added macOS entitlements and inside-out signing/stapling, added CLI `--help`, unknown-flag rejection, `--json -`/`@file`, `token forget`, `kaggle://`, signal handling, and standardized exit codes.
+
 ## [0.3.1] - 2026-12-06
 
 ### Highlights

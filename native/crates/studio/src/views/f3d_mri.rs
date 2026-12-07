@@ -283,6 +283,16 @@ impl View for Mri {
     fn busy(&self) -> bool {
         self.stream.is_some() || self.stage.flying()
     }
+    fn reset(&mut self) {
+        if let Some(s) = &self.stream {
+            s.progress.cancel();
+        }
+        self.stream = None;
+        self.slices.clear();
+        self.error = None;
+        self.model.clear();
+        self.stage.reset();
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         self.summary() + &self.stage.stats()
     }
@@ -351,8 +361,19 @@ impl View for Mri {
         for (i, l) in labels.iter().enumerate() {
             let w = super::button_width(ui, l, 110.0);
             let action = if i == 0 { "scan" } else { "fly" };
-            let enabled = if i == 0 { !running } else { !self.slices.is_empty() && !self.stage.flying() };
-            pressed[i] = crate::components::act::button_enabled(ui, action, ui.at(body, x, w, y, 30.0), l, if i == 0 { ButtonKind::Primary } else { ButtonKind::Normal }, enabled);
+            let video_supported = cfg!(target_os = "macos");
+            let enabled = if i == 0 {
+                !running
+            } else if i == 2 && !video_supported {
+                false
+            } else {
+                !self.slices.is_empty() && !self.stage.flying()
+            };
+            let br = ui.at(body, x, w, y, 30.0);
+            pressed[i] = crate::components::act::button_enabled(ui, action, br, l, if i == 0 { ButtonKind::Primary } else { ButtonKind::Normal }, enabled);
+            if i == 2 && !video_supported && ui.hover(br) {
+                ui.tooltip(br, tr("Video recording requires macOS"));
+            }
             x += w + 8.0;
         }
         if (pressed[0] || std::mem::take(&mut self.start_next)) && !running {

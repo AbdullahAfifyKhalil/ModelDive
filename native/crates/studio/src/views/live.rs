@@ -791,6 +791,9 @@ impl View for LiveView {
         }
         *self = LiveView::default();
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn applies(&self, kind: crate::ModelKind) -> bool {
         use crate::ModelKind::*;
         matches!(kind, TextGeneration | Unknown | Translation | VisionEncoder | ImageGeneration | SpeechToText | TextToSpeech | Policy | Forecaster | Gnn | Generative | Recommender)

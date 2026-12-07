@@ -42,7 +42,16 @@ pub fn layer_role(name: &str) -> (Option<u64>, String) {
 }
 
 fn is_float(dtype: &str) -> bool {
-    matches!(dtype, "float16" | "float32" | "float64" | "bfloat16") || (dtype.chars().any(|c| c.is_ascii_uppercase()) && !dtype.chars().any(|c| c.is_ascii_lowercase()))
+    let up = dtype.to_ascii_uppercase();
+    if matches!(
+        up.as_str(),
+        "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" | "BOOL"
+            | "INT8" | "INT16" | "INT32" | "INT64" | "UINT8" | "UINT16" | "UINT32" | "UINT64"
+    ) {
+        return false;
+    }
+    matches!(dtype, "float16" | "float32" | "float64" | "bfloat16" | "float8_e4m3fn" | "float8_e5m2")
+        || (dtype.chars().any(|c| c.is_ascii_uppercase()) && !dtype.chars().any(|c| c.is_ascii_lowercase()))
 }
 
 /// A tiny picture: mean |w| per block, stretched to 0-255 over its own range (so structure shows).
@@ -105,8 +114,9 @@ fn issues(row: &Json, float: bool) -> Vec<(&'static str, String)> {
         found.push(("info", format!("{:.0}% zeros (sparse or pruned)", zero_fraction * 100.0)));
     }
     let (lo, hi) = (get("min").unwrap_or(0.0), get("max").unwrap_or(0.0));
-    if float && lo.abs().max(hi.abs()) > 1e4 {
-        found.push(("warning", format!("Very large values (up to {})", short3(hi))));
+    let extreme = if lo.abs() > hi.abs() { lo } else { hi };
+    if float && extreme.abs() > 1e4 {
+        found.push(("warning", format!("Very large values (up to {})", short3(extreme))));
     }
     found
 }
@@ -305,5 +315,16 @@ mod tests {
         assert_eq!(short(0.5), "0.5");
         assert_eq!(short(123456789.0), "1.23457e+08");
         assert_eq!(thousands(1234567), "1,234,567");
+        // Integer/bool dtypes (including uppercase safetensors tags) must not be classified as floats.
+        for d in ["I8", "I16", "I32", "I64", "U8", "U16", "U32", "U64", "BOOL", "int8", "uint8", "bool"] {
+            assert!(!is_float(d), "{d} should not be float");
+        }
+        for d in ["float16", "float32", "bfloat16", "F16", "F32", "BF16", "F8_E4M3", "Q4_K"] {
+            assert!(is_float(d), "{d} should be float");
+        }
+        // Negative extreme values must format the actual signed extreme, not `hi`.
+        let row = obj! { "std" => 100.0, "numel" => 100, "zero_fraction" => 0.0, "min" => -50000.0, "max" => 0.5 };
+        let iss = issues(&row, true);
+        assert!(iss.iter().any(|(_, m)| m.contains("-5e+04")), "got {iss:?}");
     }
 }

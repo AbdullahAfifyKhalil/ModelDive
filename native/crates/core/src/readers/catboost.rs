@@ -447,7 +447,7 @@ pub fn open(path: &Path) -> Result<MemorySource> {
     let mut t = Trees::default();
     for (k, (splits, leaves)) in m.trees.iter().enumerate() {
         let depth = splits.len();
-        if depth > 16 || leaves.len() != (1usize << depth) * m.dim {
+        if depth > 16 || (1usize << depth).checked_mul(m.dim) != Some(leaves.len()) {
             bail!("tree {k}: {} leaf values for depth {depth} and {} dimensions", leaves.len(), m.dim);
         }
         let branches = (1usize << depth) - 1;
@@ -982,7 +982,20 @@ fn from_json(j: &Json) -> Result<Model> {
     };
     let loss = j.at(&["model_info", "params", "loss_function", "type"]).and_then(Json::as_str).unwrap_or("RMSE").to_string();
     let leaf_dim = general.first().and_then(|n: &Vec<GNode>| n.iter().find_map(|g| if let GNode::Leaf(v) = g { Some(v.len()) } else { None }));
-    let dim = trees.first().map(|(s, l): &(Vec<SplitRef>, Vec<f64>)| (l.len() >> s.len()).max(1)).or(leaf_dim).unwrap_or(1);
+    let dim = trees
+        .first()
+        .map(|(s, l): &(Vec<SplitRef>, Vec<f64>)| {
+            if s.len() > 16 {
+                0
+            } else {
+                (l.len() >> s.len()).max(1)
+            }
+        })
+        .or(leaf_dim)
+        .unwrap_or(1);
+    if dim == 0 || dim > 1 << 16 {
+        bail!("CatBoost model has invalid output dimension {dim}");
+    }
     let mut names: Vec<(usize, String)> = j
         .at(&["features_info", "float_features"])
         .and_then(Json::as_array)
@@ -1386,9 +1399,12 @@ fn parse_cbm_ctr_tables(trailer: &[u8]) -> Result<(Vec<CtrTable>, HashMap<CtrBas
         return Ok((tables, index, 0));
     }
     let n_tables = u32::from_le_bytes(trailer[0..4].try_into().unwrap()) as usize;
+    if n_tables > trailer.len() / 4 {
+        bail!("CatBoost CTR table count {n_tables} exceeds trailer size");
+    }
     let mut pos = 4usize;
     for _ in 0..n_tables {
-        let Some(sz_bytes) = trailer.get(pos..pos + 4) else {
+        let Some(sz_bytes) = trailer.get(pos..pos.saturating_add(4)) else {
             bail!("truncated CatBoost CTR table header");
         };
         let sz = u32::from_le_bytes(sz_bytes.try_into().unwrap()) as usize;
@@ -1409,6 +1425,9 @@ fn parse_cbm_ctr_tables(trailer: &[u8]) -> Result<(Vec<CtrTable>, HashMap<CtrBas
         let blob = tb.bytes(2).unwrap_or(&[]);
         let counter_denominator = tb.i32(3, 0);
         let target_classes_count = tb.i32(4, 0);
+        if matches!(ctr_type, CTR_BORDERS | CTR_BUCKETS) && target_classes_count > 1 << 16 {
+            bail!("CatBoost CTR table has unreasonable target_classes_count {target_classes_count}");
+        }
         let mut keys = Vec::new();
         let mut values = Vec::new();
         let mut mean_sums = Vec::new();
@@ -1527,10 +1546,10 @@ fn parse_text_process_v2(
             let skip_empty = data[pos + 1] != 0;
             pos += 2;
             let tt_n = read_u32_le(data, &mut pos)? as usize;
-            pos = pos.checked_add(tt_n.saturating_mul(4)).ok_or_else(|| crate::Error::new("TokenizerV1 overflow"))?;
+            pos = pos.checked_add(tt_n.saturating_mul(4)).filter(|&p| p <= data.len()).ok_or_else(|| crate::Error::new("TokenizerV1 overflow"))?;
             let _sub_tokens_policy = read_u32_le(data, &mut pos)?;
             let lang_n = read_u32_le(data, &mut pos)? as usize;
-            pos = pos.checked_add(lang_n.saturating_mul(4)).ok_or_else(|| crate::Error::new("TokenizerV1 overflow"))?;
+            pos = pos.checked_add(lang_n.saturating_mul(4)).filter(|&p| p <= data.len()).ok_or_else(|| crate::Error::new("TokenizerV1 overflow"))?;
             toks_by_guid.insert(
                 guid,
                 TextTokenizer { lowercasing, separator_type, delimiter, split_by_set, skip_empty, number_process_policy, number_token },
@@ -1580,6 +1599,9 @@ fn parse_text_process_v2(
                     let class_docs: Vec<u32> = imp.i32s(4).into_iter().map(|v| v as u32).collect();
                     let class_total_tokens: Vec<u64> = imp.i64s(5).into_iter().map(|v| v as u64).collect();
                     let nc = read_u32_le(data, &mut pos)? as usize;
+                    if nc > 1 << 16 || nc > data.len().saturating_sub(pos) / 28 {
+                        bail!("CatBoost NaiveBayes calcer claims {nc} frequency tables");
+                    }
                     let mut freqs = Vec::with_capacity(nc);
                     for _ in 0..nc {
                         freqs.push(read_dense_hash_u32(data, &mut pos)?);
@@ -1603,6 +1625,9 @@ fn parse_text_process_v2(
                     let total_tokens = imp.u64(4, 0);
                     let class_total_tokens: Vec<u64> = imp.i64s(5).into_iter().map(|v| v as u64).collect();
                     let nc = read_u32_le(data, &mut pos)? as usize;
+                    if nc > 1 << 16 || nc > data.len().saturating_sub(pos) / 28 {
+                        bail!("CatBoost BM25 calcer claims {nc} frequency tables");
+                    }
                     let mut freqs = Vec::with_capacity(nc);
                     for _ in 0..nc {
                         freqs.push(read_dense_hash_u32(data, &mut pos)?);
@@ -1791,6 +1816,9 @@ fn from_cbm(bytes: &[u8]) -> Result<Model> {
     let Some(core) = flatbuf::root(core_slice) else { bail!("corrupt CatBoost model header") };
     let Some(mt) = core.table(1) else { bail!("the CatBoost model has no trees") };
     let dim = mt.i32(0, 1).max(1) as usize;
+    if dim > 1 << 16 {
+        bail!("CatBoost model has unreasonable output dimension {dim}");
+    }
     // TFloatFeature: HasNans 0, Index 1, FlatIndex 2, Borders 3, FeatureId 4, NanValueTreatment 5 (cb_features.fbs).
     let mut names: Vec<(usize, String)> = mt
         .tables(5)
@@ -1977,7 +2005,8 @@ fn from_cbm(bytes: &[u8]) -> Result<Model> {
         }
     }
 
-    // Global border index order: FloatFeatures -> OneHotFeatures -> CtrFeatures -> EstimatedFeatures.
+    // Global border index order (CatBoost `TModelTrees::CalcBinFeatures`):
+    // FloatFeatures -> EstimatedFeatures -> OneHotFeatures -> CtrFeatures.
     let flat = build_flat_splits(&floats, &onehot_splits, &ctrs, &estimated);
     let (splits, sizes, starts) = (mt.i32s(1), mt.i32s(2), mt.i32s(3));
     let leaves = mt.f64s(8);
@@ -2002,12 +2031,15 @@ fn from_cbm(bytes: &[u8]) -> Result<Model> {
             at = end;
         }
     } else {
-        trees.reserve(sizes.len());
+        trees.reserve(sizes.len().min(1 << 16));
         let (mut at, mut leaf_at) = (0usize, 0usize);
-        for &d in &sizes {
-            let d = d.clamp(0, 16) as usize;
+        for &raw_d in &sizes {
+            if !(0..=16).contains(&raw_d) {
+                bail!("CatBoost tree depth {raw_d} out of supported range 0..=16");
+            }
+            let d = raw_d as usize;
             let mut s = Vec::with_capacity(d);
-            for &i in splits.get(at..at + d).unwrap_or(&[]) {
+            for &i in splits.get(at..at.saturating_add(d)).unwrap_or(&[]) {
                 let Some(&sr) = usize::try_from(i).ok().and_then(|u| flat.get(u)) else {
                     bail!("a CatBoost tree split points outside the borders");
                 };
@@ -2016,11 +2048,12 @@ fn from_cbm(bytes: &[u8]) -> Result<Model> {
             if s.len() != d {
                 bail!("a CatBoost tree split points outside the borders");
             }
-            let n = (1usize << d) * dim;
-            let l = leaves.get(leaf_at..leaf_at + n).ok_or_else(|| crate::Error::new("CatBoost leaf values end early"))?.to_vec();
+            let n = (1usize << d).checked_mul(dim).ok_or_else(|| crate::Error::new("CatBoost leaf count overflow"))?;
+            let end = leaf_at.checked_add(n).ok_or_else(|| crate::Error::new("CatBoost leaf offset overflow"))?;
+            let l = leaves.get(leaf_at..end).ok_or_else(|| crate::Error::new("CatBoost leaf values end early"))?.to_vec();
             trees.push((s, l));
             at += d;
-            leaf_at += n;
+            leaf_at = end;
         }
     }
     let mut info = Json::object();

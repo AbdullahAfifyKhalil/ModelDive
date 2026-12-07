@@ -41,10 +41,19 @@ pub fn has_hadamard(n: usize) -> bool {
     n > 0 && had_k(n).is_some()
 }
 
+/// Maximum weight matrix elements allowed in QuIP# dequantization (512M elements = 2 GiB f32).
+const MAX_QUIP_ELEMS: usize = 1 << 29;
+
 /// Apply the normalised orthogonal Hadamard transform $H_n / \sqrt{n}$ (or its transpose
 /// $H_n^T / \sqrt{n}$ when `transpose` is `true`) in place to every row of length `n` in `x`.
+/// Does nothing if `n` is not a supported Hadamard order or `x` has fewer than `n` elements.
 pub fn had_u(x: &mut [f32], n: usize, transpose: bool) {
-    let (k, base) = had_k(n).expect("unsupported Hadamard order");
+    let Some((k, base)) = had_k(n) else {
+        return;
+    };
+    if x.len() < n {
+        return;
+    }
     let inv_sqrt_n = 1.0 / (n as f32).sqrt();
     let rows = x.len() / n;
     let transform_row = |row: &mut [f32]| {
@@ -88,9 +97,10 @@ pub fn had_u(x: &mut [f32], n: usize, transpose: bool) {
     std::thread::scope(|scope| {
         let threads = std::thread::available_parallelism().map(|v| v.get()).unwrap_or(4).min(rows.max(1));
         let per_thread = rows.div_ceil(threads.max(1)).max(1);
-        for chunk in x.chunks_mut(per_thread * n) {
+        let chunk_len = per_thread.saturating_mul(n).max(n);
+        for chunk in x[..rows * n].chunks_mut(chunk_len) {
             scope.spawn(move || {
-                for row in chunk.chunks_mut(n) {
+                for row in chunk.chunks_exact_mut(n) {
                     transform_row(row);
                 }
             });
@@ -207,11 +217,21 @@ impl E8p {
 /// Each 64-bit word holds a 2×2 tile of four 16-bit codes: 4 basis bytes in the low 32 bits
 /// and 4 bit-interleaved sign bytes in the high 32 bits.
 pub fn unpack_idxs(packed: &[u64], m: usize, n8: usize) -> Vec<u16> {
-    let mut out = vec![0u16; m * n8];
+    if m == 0 || n8 == 0 || !m.is_multiple_of(16) || !n8.is_multiple_of(8) {
+        return Vec::new();
+    }
+    let Some(total) = m.checked_mul(n8) else {
+        return Vec::new();
+    };
+    if total > MAX_QUIP_ELEMS || packed.len() < total / 4 {
+        return Vec::new();
+    }
+    let mut out = vec![0u16; total];
     let tiles_n = n8 / 8;
     for tr in 0..m / 2 {
         for tc in 0..n8 / 2 {
-            let word = packed[((tr / 8) * tiles_n + (tc / 4)) * 32 + (tr % 8) * 4 + (tc % 4)];
+            let idx = ((tr / 8) * tiles_n + (tc / 4)) * 32 + (tr % 8) * 4 + (tc % 4);
+            let word = packed.get(idx).copied().unwrap_or(0);
             let basis_bytes = (word & 0xFFFF_FFFF) as u32;
             let sign_bits = (word >> 32) as u32;
             for sub in 0..4 {
@@ -230,7 +250,16 @@ pub fn unpack_idxs(packed: &[u64], m: usize, n8: usize) -> Vec<u16> {
 
 /// Pack `[m, n8]` 16-bit codes into tiled 64-bit words (inverse of [`unpack_idxs`]).
 pub fn pack_idxs(idx: &[u16], m: usize, n8: usize) -> Vec<u64> {
-    let mut out = vec![0u64; m * n8 / 4];
+    if m == 0 || n8 == 0 || !m.is_multiple_of(16) || !n8.is_multiple_of(8) {
+        return Vec::new();
+    }
+    let Some(total) = m.checked_mul(n8) else {
+        return Vec::new();
+    };
+    if total > MAX_QUIP_ELEMS || idx.len() < total {
+        return Vec::new();
+    }
+    let mut out = vec![0u64; total / 4];
     let tiles_n = n8 / 8;
     for tr in 0..m / 2 {
         for tc in 0..n8 / 2 {
@@ -254,27 +283,36 @@ pub fn pack_idxs(idx: &[u16], m: usize, n8: usize) -> Vec<u64> {
 /// Reconstruct an `m × n` weight matrix from E8P codes and incoherence sign/scale vectors:
 /// $\hat{W} = \operatorname{diag}(S_V) \, H_m \, \hat{W}_R \, H_n^T \, \operatorname{diag}(S_U)$.
 pub fn dequantize(idx: &[u16], su: &[f32], sv: &[f32], m: usize, n: usize) -> Vec<f32> {
+    if m == 0 || n == 0 || !n.is_multiple_of(8) || !has_hadamard(m) || !has_hadamard(n) {
+        return Vec::new();
+    }
+    let Some(total) = m.checked_mul(n) else {
+        return Vec::new();
+    };
+    if total > MAX_QUIP_ELEMS || idx.len() < total / 8 || su.len() < n || sv.len() < m {
+        return Vec::new();
+    }
     let cb = e8p();
-    let mut w = vec![0f32; m * n];
-    for (block, &code) in idx.iter().enumerate() {
+    let mut w = vec![0f32; total];
+    for (block, &code) in idx.iter().take(total / 8).enumerate() {
         w[block * 8..block * 8 + 8].copy_from_slice(&cb.decode(code));
     }
     // Right Hadamard transform & column signs SU.
     had_u(&mut w, n, false);
-    for row in w.chunks_mut(n) {
+    for row in w.chunks_exact_mut(n) {
         for (v, &s) in row.iter_mut().zip(su) {
             *v *= s;
         }
     }
     // Left Hadamard transform & row scales SV via transpose.
-    let mut wt = vec![0f32; n * m];
+    let mut wt = vec![0f32; total];
     for r in 0..m {
         for c in 0..n {
             wt[c * m + r] = w[r * n + c];
         }
     }
     had_u(&mut wt, m, false);
-    for col in wt.chunks_mut(m) {
+    for col in wt.chunks_exact_mut(m) {
         for (v, &s) in col.iter_mut().zip(sv) {
             *v *= s;
         }

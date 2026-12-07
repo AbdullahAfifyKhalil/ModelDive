@@ -19,10 +19,10 @@ const TASK_KEYS: [&str; 7] = ["", "text-generation", "feature-extraction", "auto
 const LIBS: [&str; 7] = ["Any library", "transformers", "GGUF", "ONNX", "diffusers", "sentence-transformers", "timm"];
 const LIB_KEYS: [&str; 7] = ["", "transformers", "gguf", "onnx", "diffusers", "sentence-transformers", "timm"];
 const READY_LINKS: [(&str, &str, &str); 7] = [
-    (mark("DeepMind Gemma 3 1B"), "google/gemma-3-1b-it", "https://huggingface.co/google/gemma-3-1b-it"),
+    (mark("Qwen2.5-0.5B"), "Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
     (mark("DeepMind SigLIP"), "google/siglip-base-patch16-224", "https://huggingface.co/google/siglip-base-patch16-224"),
     (mark("DeepMind Flan-T5"), "google/flan-t5-small", "https://huggingface.co/google/flan-t5-small"),
-    (mark("Qwen2.5-0.5B"), "Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
+    (mark("Google ViT Base"), "google/vit-base-patch16-224", "https://huggingface.co/google/vit-base-patch16-224"),
     (mark("SmolLM2-360M"), "HuggingFaceTB/SmolLM2-360M-Instruct", "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
     (mark("Whisper Tiny"), "openai/whisper-tiny", "https://huggingface.co/openai/whisper-tiny"),
     (mark("MiniLM"), "sentence-transformers/all-MiniLM-L6-v2", "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2"),

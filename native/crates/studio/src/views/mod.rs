@@ -214,6 +214,11 @@ pub trait View {
     fn works_without_model(&self) -> bool {
         false
     }
+    /// Whether this view actively syncs shared workspace coordinates (`layer`, `head`, `token`,
+    /// `prompt`, or `tensor` via `ctx.ws`) so the Split-Pane `"Synced"` badge is truthful.
+    fn syncs_workspace(&self) -> bool {
+        false
+    }
     /// What this view is showing, in words and numbers, for the assistant.
     fn context(&self, _ctx: &Ctx) -> String {
         String::new()
@@ -262,6 +267,30 @@ pub trait View {
     /// Arrived here from another view (or back/forward). The workspace already holds the target's
     /// selection; a view reacts to what is not in it (a term to show, a prompt to run now).
     fn apply(&mut self, _ctx: &mut Ctx, _target: &Target) {}
+}
+
+/// Cached lightweight metadata for every registered view (computed once via `OnceLock`, never
+/// instantiating all 92 views per frame).
+pub struct ViewMeta {
+    pub name: &'static str,
+    pub slug: String,
+    pub actions: Vec<(&'static str, &'static str)>,
+}
+
+/// Static cached view metadata for lookup by name/slug/action without calling `all()`.
+pub fn meta() -> &'static [ViewMeta] {
+    static META: std::sync::OnceLock<Vec<ViewMeta>> = std::sync::OnceLock::new();
+    META.get_or_init(|| {
+        all()
+            .into_iter()
+            .map(|v| {
+                let name = v.name();
+                let slug = crate::catalog::slug(name);
+                let actions = v.actions().into_iter().map(|a| (a.name, a.label)).collect();
+                ViewMeta { name, slug, actions }
+            })
+            .collect()
+    })
 }
 
 pub fn all() -> Vec<Box<dyn View>> {

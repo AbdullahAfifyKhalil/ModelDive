@@ -6452,7 +6452,6 @@ steered	направлен
 scaled	масштабирована
 patched	подменён
 added	добавлено
-away from	прочь от
 channel	канал
 Bioinformatics	Биоинформатика
 Alignment	Выравнивание
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	Создаёт локальный офлайн-CSV из 40 строк с моделями и промптами ИИ и сразу открывает его
 Zero baseline	Нулевая база
 votes	голосов
+ · ETA {}	 · осталось {}
+ · domain {}	 · домен {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Начало работы\n- **Открыть модель…**: Мгновенно отображает в память локальные файлы `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` или `CoreML`.\n- **Демо-модель (мгновенно)**: За 0,1 с офлайн создаёт настоящий 4-слойный трансформер (<1 МБ), чтобы сразу работали все экраны.\n- **Что вы хотите сделать?**: Выберите цель, чтобы запустить пошаговую панель именно по нужным экранам.\n> Нажмите `⌘K` в любой момент для перехода к нужному инструменту или `⌘V`, чтобы вставить ссылку Hugging Face.
+0 Crates	0 крейтов
+1,041 Algos	1 041 алгоритм
+25 Langs	25 языков
+25 Languages	25 языков
+3-D & VR	3-D и VR
+36 Formats	36 форматов
+92 Views	92 экрана
+Activation patching needs non-empty prompts.	Для патчинга активаций нужны непустые запросы.
+Active RAM: {} MB	Активная ОЗУ: {} МБ
+Algorithms (1,041)	Алгоритмы (1 041)
+AlphaFold & Bio	AlphaFold и био
+AlphaFold 3-D Structure · pLDDT	3-D структура AlphaFold · pLDDT
+An example produced no tokens.	Один из примеров не дал ни одного токена.
+Animated CS + AlphaFold Bio	Анимация алгоритмов + AlphaFold Био
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	Применяет тему, язык, макет и параметры сэмплирования. URL провайдеров, настройки сервера и ключи API в связке ключей не изменяются.
+Attention · L{}	Внимание · С{}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	Создавайте резервные копии или делитесь настройками, заметками, сессиями, рецептами, отчётами, моделями и датасетами.
+CellGemma Perturb	Возмущения CellGemma
+Claude & agent tools	Инструменты Claude и агентов
+Collecting experiment history and notes	Сбор истории экспериментов и заметок
+Complexity Curves	Кривые сложности
+Concept words	Слова концепта
+Could not decompress gzip file: {}	Не удалось распаковать файл gzip: {}
+Counting workspace items	Подсчёт элементов рабочей области
+Decompressed file exceeds the 512 MB safety limit.	Распакованный файл превышает предел безопасности 512 МБ.
+Entropy H(p)	Энтропия H(p)
+Exporting bundle	Экспорт пакета
+Exporting model summary	Экспорт сводки модели
+Exporting model summary…	Экспорт сводки модели…
+Exporting report	Экспорт отчёта
+Exporting trust report	Экспорт отчёта доверия
+Exporting workspace bundle…	Экспорт пакета рабочей области…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	Гауссов шум
+Gene Token Shifts	Сдвиги токенов генов
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	Поток HTTP 206
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	Как часто {} перестановок меток давали результат не хуже (поправка Бонферрони по слоям). Точный биномиальный тест против мажоритарного класса: p = {}.
+Installing update…	Установка обновления…
+Interpretability · MRI · Plots	Интерпретируемость · МРТ · Графики
+Live Sort & Graph Visualiser	Живой визуализатор сортировок и графов
+LoRA Fine-Tune Loss	Потери дообучения LoRA
+Local Disk	Локальный диск
+Logit Lens (L{})	Логит-линза (С{})
+Loss: {}  ·  LoRA r=16	Потери: {}  ·  LoRA r=16
+MCP Server	Сервер MCP
+MRI Scan · WebXR Ready	МРТ-скан · Поддержка WebXR
+Memory Footprint	Потребление памяти
+Model size: {}	Размер модели: {}
+Model weights: {}	Веса модели: {}
+Models & datasets	Модели и датасеты
+More actions	Ещё действия
+Native RTL · Local API & MCP	Нативный RTL · Локальный API и MCP
+Native RTL · العربية	Нативный RTL · العربية
+No layer states were recorded.	Состояния слоёв не были записаны.
+Opening bioinformatics file	Открытие файла биоинформатики
+Opening demo model	Открытие демо-модели
+PDB comparison failed ({}): {}	Ошибка сравнения PDB ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	Переносимая копия настроек, заметок, сессий и рецептов — секреты и ключи API никогда не включаются.
+Preparing demo model	Подготовка демо-модели
+Press Enter again to confirm: {}	Нажмите Enter ещё раз для подтверждения: {}
+Pure native Rust engine	Чисто нативный движок Rust
+RAM {}	ОЗУ {}
+Reading plugins	Чтение плагинов
+Report exported	Отчёт экспортирован
+Restore active workspace selection (prompt, layer, head, token)	Восстановить активный выбор рабочей области (промпт, слой, голова, токен)
+Safety scan complete	Проверка безопасности завершена
+Scanning model and building report…	Сканирование модели и сборка отчёта…
+Scanning model files	Сканирование файлов модели
+Target token id is outside the model vocabulary.	ID целевого токена вне словаря модели.
+Temperature: {}	Температура: {}
+The encoder could not align a repeated token sequence within its context window.	Энкодеру не удалось выровнять повторяющуюся последовательность токенов в окне контекста.
+This SAE has no features.	В этом SAE нет признаков.
+This model has no attention layers to classify.	В этой модели нет слоёв внимания для классификации.
+Top-5 Next Token	Топ-5 следующих токенов
+Update available (v{})	Доступно обновление (v{})
+Update cancelled.	Обновление отменено.
+Video recording requires macOS	Запись видео требует macOS
+View-aware assistant	Ассистент в контексте экрана
+Waiting for +GENE / −GENE tokens	Ожидание токенов +GENE / −GENE
+Walk-inside world · WebXR	Интерактивный 3-D мир · WebXR
+Writing report	Запись отчёта
+Zero-Copy Vault	Хранилище zero-copy
+attention received {}	полученное внимание {}
+chain {} residue {} {} · {}	цепь {} остаток {} {} · {}
+coil	петля
+helix	спираль
+layer {} (no attention)	слой {} (без внимания)
+mmap · zero-copy	mmap · zero-copy
+mutation sensitivity {} (mean |Δ log p|)	чувствительность к мутациям {} (среднее |Δ log p|)
+n < 2	n < 2
+strand	тяж
+workspace selection	выбор рабочей области
+{} background jobs are still running — close again within 5 s to quit anyway.	Ещё выполняется {} фоновых задач — закройте снова в течение 5 с, чтобы выйти принудительно.
+{} · {} residues	{} · {} остатков
+⚡ Opens in < 50 ms	⚡ Открывается за < 50 мс
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (zero-shot аудио–текст HTSAT + RoBERTa), а также классификация и эмбеддинги wav2vec 2.0 / HuBERT / WavLM работают нативно; BEATs и универсальные аудиобашни пока нет
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Языковая модель для белков, ДНК или одноклеточных генных программ (ESM-2, Nucleotide Transformer, CellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	Белковые языковые модели ESM-2 (маскированная LM, контакты, скан мутаций, эмбеддинги), энкодеры ДНК/генов (DNABERT, Nucleotide Transformer, scBERT) и одноклеточные модели возмущений CellGemma работают нативно; ESMFold, ESM-1b и Evo доступны только для инспекции

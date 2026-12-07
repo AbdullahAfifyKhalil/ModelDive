@@ -20,7 +20,7 @@ use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::f3d::{mix, model_name, rgb, scene_spec, short, Stage};
 use super::{ActionSpec, View};
-use crate::jobs::Stream;
+use crate::jobs::{Job, Stream};
 use crate::lang::{mark, tr, trf};
 use crate::xr::scene::{Edge, Node, Pick, Scene};
 use crate::{Ctx, Engine};
@@ -90,31 +90,103 @@ fn dot(a: &[f32], b: &[f32]) -> f32 {
 }
 
 /// Measure one layer from the texts' mean states (`pos` first, then `neg`).
+///
+/// Fisher separation and classification accuracy are computed with Leave-One-Out
+/// cross-validation (when each class has at least 2 texts) so high-dimensional
+/// residual streams (`d >> n`) cannot inflate separation by in-sample overfitting.
+/// The returned `dir`, `norm`, and `xy` use the full sample for 3-D display and steering.
 pub fn floor(states: &[&[f32]], n_pos: usize) -> Floor {
     let d = states.first().map_or(0, |s| s.len());
-    let mean = |r: std::ops::Range<usize>| {
-        let mut m = vec![0f32; d];
-        let n = r.len().max(1) as f32;
-        for s in &states[r] {
-            m.iter_mut().zip(s.iter()).for_each(|(a, b)| *a += b / n);
+    let n_total = states.len();
+    let n_pos = n_pos.min(n_total);
+    let n_neg = n_total - n_pos;
+    let sum_range = |r: std::ops::Range<usize>| {
+        let mut s = vec![0f32; d];
+        for row in &states[r] {
+            s.iter_mut().zip(row.iter()).for_each(|(a, b)| *a += *b);
         }
-        m
+        s
     };
-    let (mp, mn) = (mean(0..n_pos), mean(n_pos..states.len()));
+    let sum_pos = sum_range(0..n_pos);
+    let sum_neg = sum_range(n_pos..n_total);
+    let inv_pos = 1.0 / n_pos.max(1) as f32;
+    let inv_neg = 1.0 / n_neg.max(1) as f32;
+    let mp: Vec<f32> = sum_pos.iter().map(|v| v * inv_pos).collect();
+    let mn: Vec<f32> = sum_neg.iter().map(|v| v * inv_neg).collect();
     let dir: Vec<f32> = mp.iter().zip(&mn).map(|(a, b)| a - b).collect();
     let norm = dot(&dir, &dir).sqrt().max(1e-12);
     let unit: Vec<f32> = dir.iter().map(|v| v / norm).collect();
-    let proj: Vec<f32> = states.iter().map(|s| dot(s, &unit)).collect();
+    let proj_full: Vec<f32> = states.iter().map(|s| dot(s, &unit)).collect();
     let stats = |p: &[f32]| {
         let m = p.iter().sum::<f32>() / p.len().max(1) as f32;
         (m, p.iter().map(|x| (x - m).powi(2)).sum::<f32>() / p.len().max(1) as f32)
     };
-    let ((a, va), (b, vb)) = (stats(&proj[..n_pos]), stats(&proj[n_pos..]));
-    let fisher = (a - b).powi(2) / (va + vb).max(1e-12);
-    let mid = (a + b) / 2.0;
-    let correct = proj.iter().enumerate().filter(|(i, p)| (*i < n_pos) == (**p > mid)).count();
+    let (a_full, _) = stats(&proj_full[..n_pos]);
+    let (b_full, _) = stats(&proj_full[n_pos..]);
+    let mid_full = (a_full + b_full) / 2.0;
+
+    // Leave-One-Out cross-validated Fisher separation and midpoint accuracy.
+    let (fisher, correct) = if n_pos >= 2 && n_neg >= 2 {
+        let mut loo_proj = Vec::with_capacity(n_total);
+        let mut correct = 0usize;
+        let inv_pos_loo = 1.0 / (n_pos - 1) as f32;
+        let inv_neg_loo = 1.0 / (n_neg - 1) as f32;
+        let mut dir_i = vec![0f32; d];
+        for (i, s_i) in states.iter().enumerate() {
+            let is_pos = i < n_pos;
+            let mut norm_sq = 0.0f32;
+            if is_pos {
+                for j in 0..d {
+                    let mp_j = (sum_pos[j] - s_i[j]) * inv_pos_loo;
+                    let dj = mp_j - mn[j];
+                    dir_i[j] = dj;
+                    norm_sq += dj * dj;
+                }
+            } else {
+                for j in 0..d {
+                    let mn_j = (sum_neg[j] - s_i[j]) * inv_neg_loo;
+                    let dj = mp[j] - mn_j;
+                    dir_i[j] = dj;
+                    norm_sq += dj * dj;
+                }
+            }
+            let inv_n = 1.0 / norm_sq.sqrt().max(1e-12);
+            let mut p_i = 0.0f32;
+            let mut mid_i = 0.0f32;
+            if is_pos {
+                for j in 0..d {
+                    let u = dir_i[j] * inv_n;
+                    let mp_j = (sum_pos[j] - s_i[j]) * inv_pos_loo;
+                    p_i += s_i[j] * u;
+                    mid_i += 0.5 * (mp_j + mn[j]) * u;
+                }
+            } else {
+                for j in 0..d {
+                    let u = dir_i[j] * inv_n;
+                    let mn_j = (sum_neg[j] - s_i[j]) * inv_neg_loo;
+                    p_i += s_i[j] * u;
+                    mid_i += 0.5 * (mp[j] + mn_j) * u;
+                }
+            }
+            if is_pos == (p_i > mid_i) {
+                correct += 1;
+            }
+            loo_proj.push(p_i);
+        }
+        let ((la, lva), (lb, lvb)) = (stats(&loo_proj[..n_pos]), stats(&loo_proj[n_pos..]));
+        // Signed Fisher: if LOO means invert (la <= lb), separation is 0 rather than inflated by (-x)^2.
+        let diff = (la - lb).max(0.0);
+        (diff * diff / (lva + lvb).max(1e-12), correct)
+    } else {
+        let ((a, va), (b, vb)) = (stats(&proj_full[..n_pos]), stats(&proj_full[n_pos..]));
+        let fisher = (a - b).powi(2) / (va + vb).max(1e-12);
+        let correct = proj_full.iter().enumerate().filter(|(i, p)| (*i < n_pos) == (**p > mid_full)).count();
+        (fisher, correct)
+    };
+
     // Second axis: the strongest direction of the centred states with the concept removed.
-    let all = mean(0..states.len());
+    let inv_all = 1.0 / n_total.max(1) as f32;
+    let all: Vec<f32> = sum_pos.iter().zip(&sum_neg).map(|(a, b)| (a + b) * inv_all).collect();
     let rest: Vec<Vec<f32>> = states
         .iter()
         .map(|s| {
@@ -133,12 +205,23 @@ pub fn floor(states: &[&[f32]], n_pos: usize) -> Floor {
         let l = dot(&nv, &nv).sqrt().max(1e-12);
         v = nv.iter().map(|x| x / l).collect();
     }
-    let xy = states.iter().zip(&rest).map(|(s, r)| (dot(s, &unit) - mid, dot(r, &v))).collect();
+    let xy = states.iter().zip(&rest).map(|(s, r)| (dot(s, &unit) - mid_full, dot(r, &v))).collect();
     Floor { dir, norm, fisher, correct, xy }
 }
 
+fn direction_words(e: &Engine, f: &Floor) -> (Vec<(String, f32)>, Vec<(String, f32)>) {
+    let unit: Vec<f32> = f.dir.iter().map(|v| v / f.norm.max(1e-12)).collect();
+    let logits = e.model.logits(&unit, 1);
+    let mut idx: Vec<usize> = (0..logits.len()).collect();
+    idx.sort_by(|a, b| logits[*b].total_cmp(&logits[*a]));
+    let w = |i: &usize| (e.tokenizer.decode(&[*i as u32], false), logits[*i]);
+    let up = idx.iter().take(10).map(w).collect();
+    let down = idx.iter().rev().take(10).map(w).collect();
+    (up, down)
+}
+
 enum Msg {
-    Floors(Vec<Floor>, Vec<(String, f32)>, Vec<(String, f32)>),
+    Floors(Vec<Floor>, usize, usize, Vec<(String, f32)>, Vec<(String, f32)>),
     Progress(usize),
     Text(f32, String),
     Failed(String),
@@ -151,9 +234,13 @@ pub struct Concept {
     strength: f32,
     /// Chosen layer (None = the best).
     layer: Option<usize>,
+    /// Number of positive texts captured when `floors` was computed (independent of later edits).
+    n_pos: usize,
     floors: Vec<Floor>,
+    words_layer: Option<usize>,
     words_up: Vec<(String, f32)>,
     words_down: Vec<(String, f32)>,
+    words_job: Option<Job<(usize, Vec<(String, f32)>, Vec<(String, f32)>)>>,
     texts_done: usize,
     /// (strength, text) of the slider runs, newest last.
     written: Vec<(f32, String)>,
@@ -168,7 +255,7 @@ pub struct Concept {
 
 impl Default for Concept {
     fn default() -> Self {
-        Concept { pos: POS.into(), neg: NEG.into(), test: "Today I went to the market and".into(), strength: 0.0, layer: None, floors: Vec::new(), words_up: Vec::new(), words_down: Vec::new(), texts_done: 0, written: Vec::new(), search: None, writer: None, error: None, start_next: false, write_next: false, applied: f32::NAN, stage: Stage::default() }
+        Concept { pos: POS.into(), neg: NEG.into(), test: "Today I went to the market and".into(), strength: 0.0, layer: None, n_pos: 0, floors: Vec::new(), words_layer: None, words_up: Vec::new(), words_down: Vec::new(), words_job: None, texts_done: 0, written: Vec::new(), search: None, writer: None, error: None, start_next: false, write_next: false, applied: f32::NAN, stage: Stage::default() }
     }
 }
 
@@ -248,21 +335,27 @@ impl Concept {
                     }
                     crate::recordings::finish(SOURCE);
                     let best = (0..layers).max_by(|a, b| floors[*a].fisher.total_cmp(&floors[*b].fisher)).unwrap_or(0);
-                    let unit: Vec<f32> = floors[best].dir.iter().map(|v| v / floors[best].norm).collect();
-                    let logits = e.model.logits(&unit, 1);
-                    let mut idx: Vec<usize> = (0..logits.len()).collect();
-                    idx.sort_by(|a, b| logits[*b].total_cmp(&logits[*a]));
-                    let w = |i: &usize| (e.tokenizer.decode(&[*i as u32], false), logits[*i]);
-                    let up = idx.iter().take(10).map(w).collect();
-                    let down = idx.iter().rev().take(10).map(w).collect();
+                    let (up, down) = direction_words(&e, &floors[best]);
                     let mut rec = crate::results::Record::new("concept-search", &model, &format!("best layer {}", best + 1), vec![("best layer".into(), best as f64), ("fisher".into(), floors[best].fisher as f64)]);
                     rec.detail = obj! { "fisher" => Json::Array(floors.iter().map(|f| Json::from(f.fisher as f64)).collect()) };
                     crate::results::append(&rec);
-                    send(Msg::Floors(floors, up, down));
+                    send(Msg::Floors(floors, pos.len(), best, up, down));
                 },
                 Msg::Failed,
             )
             .named(&tr("Concept search")),
+        );
+    }
+
+    fn refresh_words(&mut self, e: Arc<Engine>, layer: usize) {
+        let Some(floor) = self.floors.get(layer).cloned() else { return };
+        self.words_layer = Some(layer);
+        self.words_job = Some(
+            Job::spawn_model(move |_| {
+                let (up, down) = direction_words(&e, &floor);
+                Ok((layer, up, down))
+            })
+            .named(&tr("Concept words")),
         );
     }
 
@@ -294,15 +387,33 @@ impl Concept {
     }
 
     fn pump(&mut self) {
+        let finished_words = if let Some(job) = self.words_job.as_mut() {
+            job.done().cloned()
+        } else {
+            None
+        };
+        if let Some(res) = finished_words {
+            self.words_job = None;
+            if let Ok((layer, up, down)) = res {
+                if self.chosen() == Some(layer) {
+                    self.words_layer = Some(layer);
+                    self.words_up = up;
+                    self.words_down = down;
+                }
+            }
+        }
         for slot in [&mut self.search, &mut self.writer] {
             let Some(s) = slot.as_mut() else { continue };
             let open = s.pump();
             for m in std::mem::take(&mut s.items) {
                 match m {
-                    Msg::Floors(f, u, d) => {
+                    Msg::Floors(f, n_pos, best, u, d) => {
                         self.floors = f;
+                        self.n_pos = n_pos;
+                        self.words_layer = Some(best);
                         self.words_up = u;
                         self.words_down = d;
+                        self.words_job = None;
                         self.write_next = true;
                     }
                     Msg::Progress(k) => self.texts_done = k,
@@ -324,7 +435,7 @@ impl Concept {
         let th = ui.theme;
         let mut nodes = Vec::new();
         let mut edges = Vec::new();
-        let n_pos = lines(&self.pos).len();
+        let n_pos = self.n_pos;
         let chosen = self.chosen();
         let layers = self.floors.len().max(1);
         let dy = (1.6 / layers as f32).min(0.08);
@@ -363,7 +474,12 @@ impl Concept {
     }
 
     fn summary(&self) -> String {
-        let mut s = format!("Concept search: {} texts with, {} without.\n", lines(&self.pos).len(), lines(&self.neg).len());
+        let (n_pos, n_neg) = if let Some(first) = self.floors.first() {
+            (self.n_pos, first.xy.len().saturating_sub(self.n_pos))
+        } else {
+            (lines(&self.pos).len(), lines(&self.neg).len())
+        };
+        let mut s = format!("Concept search: {n_pos} texts with, {n_neg} without.\n");
         if let Some(b) = self.best() {
             s += &format!("Best layer {} (Fisher {:.2}, {} of {} sorted right). Chosen layer {}.\n", b + 1, self.floors[b].fisher, self.floors[b].correct, self.floors[b].xy.len(), self.chosen().map_or(0, |l| l + 1));
             s += &format!("Per layer Fisher: {}\n", self.floors.iter().map(|f| format!("{:.2}", f.fisher)).collect::<Vec<_>>().join(" "));
@@ -390,13 +506,16 @@ impl View for Concept {
         matches!(kind, crate::ModelKind::TextGeneration | crate::ModelKind::Unknown)
     }
     fn busy(&self) -> bool {
-        self.search.is_some() || self.writer.is_some()
+        self.search.is_some() || self.writer.is_some() || self.words_job.as_ref().is_some_and(|j| j.result.is_none())
     }
     fn reset(&mut self) {
         self.layer = None;
+        self.n_pos = 0;
         self.floors.clear();
+        self.words_layer = None;
         self.words_up.clear();
         self.words_down.clear();
+        self.words_job = None;
         self.texts_done = 0;
         self.written.clear();
         self.search = None;
@@ -495,6 +614,12 @@ impl View for Concept {
         y += 20.0;
         crate::components::act::slider(ui, "slide", id("concept-strength"), ui.at(side, 0.0, side.w, y, 22.0), &mut self.strength, -8.0, 8.0);
         y += 30.0;
+        // Refresh promoted/suppressed words whenever the chosen layer changes.
+        if let Some(l) = self.chosen() {
+            if self.words_layer != Some(l) && self.search.is_none() {
+                self.refresh_words(engine.clone(), l);
+            }
+        }
         // Re-write when the slider settles on a new value.
         if !self.floors.is_empty() && !ui.input.down && self.strength != self.applied && self.writer.is_none() {
             self.write_next = true;
@@ -554,5 +679,22 @@ mod tests {
         assert_eq!(f.correct, 8);
         assert!(f.fisher > 1000.0);
         assert!((f.dir[0] - 2.03).abs() < 1e-4 && f.dir[2].abs() < 1e-6);
+    }
+
+    #[test]
+    fn floor_loo_avoids_high_dim_overfit() {
+        // 8 mutually orthogonal unit basis vectors split arbitrarily 4 vs 4:
+        // in-sample mean-difference gets 100% accuracy and huge Fisher, whereas LOO must NOT.
+        let vecs: Vec<Vec<f32>> = (0..8)
+            .map(|i| {
+                let mut v = vec![0.0f32; 64];
+                v[i] = 1.0;
+                v
+            })
+            .collect();
+        let all: Vec<&[f32]> = vecs.iter().map(|v| &v[..]).collect();
+        let f = floor(&all, 4);
+        assert_eq!(f.correct, 0, "orthogonal vectors have zero out-of-sample separation");
+        assert!(f.fisher < 1e-6, "LOO Fisher must not inflate on noise: got {}", f.fisher);
     }
 }

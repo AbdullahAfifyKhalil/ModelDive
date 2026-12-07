@@ -59,6 +59,9 @@ impl View for Models {
     fn busy(&self) -> bool {
         self.busy
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn context(&self, ctx: &Ctx) -> String {
         let s = &ctx.sessions;
         let mut out = format!("Models view: {} model session(s); {} of {} budget committed. ", s.list.len(), util::bytes(s.committed() as f64), util::bytes(crate::sessions::budget() as f64));

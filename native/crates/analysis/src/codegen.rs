@@ -8,7 +8,9 @@
 //! declared with its exact shape and the forward pass is left to the user.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use modeldive_core::{bail, obj, Error, Json, Result, Source, TensorInfo};
 
@@ -67,7 +69,9 @@ fn py_str(s: &str) -> String {
         match c {
             '\\' => out.push_str("\\\\"),
             '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\x{:02x}", c as u32)),
             c if c == quote => {
                 out.push('\\');
                 out.push(c);
@@ -82,10 +86,10 @@ fn py_str(s: &str) -> String {
 /// Python's `repr` of a float: shortest round-trip digits, exponent form outside 1e-4 .. 1e16.
 pub fn py_float(f: f64) -> String {
     if f.is_nan() {
-        return "nan".into();
+        return "float('nan')".into();
     }
     if f.is_infinite() {
-        return if f > 0.0 { "inf".into() } else { "-inf".into() };
+        return if f > 0.0 { "float('inf')".into() } else { "float('-inf')".into() };
     }
     if f == 0.0 {
         return if f.is_sign_negative() { "-0.0".into() } else { "0.0".into() };
@@ -399,7 +403,13 @@ pub fn skeleton(tensors: &[TensorInfo], root_name: &str) -> String {
 
 /// (the class to build, what it is trained to do) for a transformers configuration.
 pub fn task(config: &Json) -> (String, &'static str) {
-    let name = config.get("architectures").and_then(Json::as_array).and_then(|a| a.first()).and_then(Json::as_str).unwrap_or("");
+    let name = config
+        .get("architectures")
+        .and_then(Json::as_array)
+        .and_then(|a| a.first())
+        .and_then(Json::as_str)
+        .filter(|s| is_identifier(s))
+        .unwrap_or("");
     if name.is_empty() {
         return ("AutoModel".into(), "other");
     }
@@ -487,7 +497,16 @@ fn library_cells(source: &dyn Source) -> Vec<Json> {
     let mut config = source.config();
     config.remove("_name_or_path");
     config.remove("transformers_version");
+    config.remove("quantization_config");
+    if let Json::Object(entries) = &mut config {
+        for (k, v) in entries.iter_mut() {
+            if k == "text_config" || k == "vision_config" {
+                v.remove("quantization_config");
+            }
+        }
+    }
     let (cls, kind) = task(&config);
+    let ctor = if cls.starts_with("AutoModel") { format!("{cls}.from_config") } else { cls.clone() };
     let limit = context(&config);
     let text = matches!(kind, "causal" | "masked" | "seq2seq");
     let mut cells = vec![
@@ -496,7 +515,7 @@ fn library_cells(source: &dyn Source) -> Vec<Json> {
             "architecture",
             "2. The architecture",
             &format!("Builds {cls} from the model's own configuration, with new random weights. This is the cell ModelDive can check against the file."),
-            &fill(t::LIBRARY_ARCHITECTURE, &[("config", literal(&config)), ("cls", cls.clone())]),
+            &fill(t::LIBRARY_ARCHITECTURE, &[("config", literal(&config)), ("cls", ctor)]),
         ),
         cell("create", "3. Create the model", "An untrained copy of the architecture, moved to your hardware.", t::CREATE),
     ];
@@ -623,6 +642,38 @@ fn python() -> String {
     std::env::var("MODELDIVE_PYTHON").unwrap_or_else(|_| "python3".into())
 }
 
+struct TempDirGuard(PathBuf);
+
+impl Drop for TempDirGuard {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn create_unique_temp_dir() -> Result<TempDirGuard> {
+    static SEQ: AtomicU64 = AtomicU64::new(0);
+    let base = std::env::temp_dir();
+    let pid = std::process::id();
+    for _ in 0..32 {
+        let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+        let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+        let folder = base.join(format!("modeldive-code-{pid}-{nanos}-{seq}"));
+        #[cfg_attr(not(unix), allow(unused_mut))]
+        let mut builder = std::fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        match builder.create(&folder) {
+            Ok(()) => return Ok(TempDirGuard(folder)),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.into()),
+        }
+    }
+    bail!("Failed to create a unique temporary directory for code verification.")
+}
+
 /// Run the architecture cell and compare the parameters it creates with those in the file.
 /// This needs Python with PyTorch (and transformers, for the library approach) on the computer.
 pub fn check(source: &dyn Source) -> Result<Json> {
@@ -637,12 +688,11 @@ pub fn check(source: &dyn Source) -> Result<Json> {
         .and_then(|c| c.get("code").and_then(Json::as_str))
         .unwrap_or("")
         .to_string();
-    let folder = std::env::temp_dir().join(format!("modeldive-code-{}", std::process::id()));
-    std::fs::create_dir_all(&folder)?;
-    let script = folder.join("architecture.py");
+    let folder = create_unique_temp_dir()?;
+    let script = folder.0.join("architecture.py");
     std::fs::write(&script, code + t::HARNESS)?;
-    let run = std::process::Command::new(python()).arg(&script).current_dir(&folder).output();
-    let _ = std::fs::remove_dir_all(&folder);
+    let run = std::process::Command::new(python()).arg(&script).current_dir(&folder.0).output();
+    drop(folder);
     let run = run.map_err(|e| Error::new(format!("Checking the code needs Python with PyTorch installed ({e}).")))?;
     let stdout = String::from_utf8_lossy(&run.stdout);
     let marker = stdout.lines().find(|l| l.starts_with("MODELDIVE-CHECK"));
@@ -690,4 +740,104 @@ pub fn check(source: &dyn Source) -> Result<Json> {
         "different" => Json::Array(different.iter().take(50).map(|n| obj! { "name" => n.as_str(), "file" => theirs[*n].clone(), "code" => mine[*n].clone() }).collect()),
         "counts" => obj! { "missing" => missing.len(), "extra" => extra.len(), "different" => different.len() },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct MockSource {
+        cfg: Json,
+        infos: Vec<TensorInfo>,
+    }
+
+    impl Source for MockSource {
+        fn path(&self) -> &Path {
+            Path::new("mock.safetensors")
+        }
+        fn format(&self) -> String {
+            "safetensors".into()
+        }
+        fn config(&self) -> Json {
+            self.cfg.clone()
+        }
+        fn tensors(&self) -> &[TensorInfo] {
+            &self.infos
+        }
+        fn read_range(&self, _: &str, _: u64, _: u64) -> Result<Vec<f32>> {
+            unreachable!()
+        }
+    }
+
+    fn dummy_tensors() -> Vec<TensorInfo> {
+        vec![TensorInfo::new("model.embed_tokens.weight", vec![100, 16], "bfloat16", 3200)]
+    }
+
+    fn cell_code(out: &Json, id: &str) -> String {
+        out.get("cells")
+            .and_then(Json::as_array)
+            .and_then(|c| c.iter().find(|x| x.get("id").and_then(Json::as_str) == Some(id)))
+            .and_then(|c| c.get("code").and_then(Json::as_str))
+            .unwrap_or("")
+            .to_string()
+    }
+
+    #[test]
+    fn py_float_and_py_str_emit_valid_python_literals() {
+        assert_eq!(py_float(f64::NAN), "float('nan')");
+        assert_eq!(py_float(f64::INFINITY), "float('inf')");
+        assert_eq!(py_float(f64::NEG_INFINITY), "float('-inf')");
+        assert_eq!(py_str("line1\r\nline2\0"), "'line1\\r\\nline2\\x00'");
+    }
+
+    #[test]
+    fn automodel_uses_from_config_and_strips_quantization_config() {
+        let src = MockSource {
+            cfg: obj! {
+                "model_type" => "llama",
+                "hidden_size" => 64,
+                "quantization_config" => obj! { "quant_method" => "fp8" },
+                "text_config" => obj! { "hidden_size" => 64, "quantization_config" => obj! { "quant_method" => "awq" } },
+            },
+            infos: dummy_tensors(),
+        };
+        let out = generate(&src).unwrap();
+        let arch = cell_code(&out, "architecture");
+        assert!(arch.contains("transformers.AutoModel.from_config(config)"), "arch={arch}");
+        assert!(!arch.contains("quantization_config"), "quantization_config should be stripped: {arch}");
+    }
+
+    #[test]
+    fn masked_batch_checks_mask_token_and_uses_80_10_10_and_train_flushes_trailing() {
+        let src = MockSource {
+            cfg: obj! {
+                "model_type" => "bert",
+                "architectures" => vec!["BertForMaskedLM"],
+                "vocab_size" => 30522,
+                "max_position_embeddings" => 512,
+            },
+            infos: dummy_tensors(),
+        };
+        let out = generate(&src).unwrap();
+        let arch = cell_code(&out, "architecture");
+        assert!(arch.contains("transformers.BertForMaskedLM(config)"), "arch={arch}");
+        let data = cell_code(&out, "data");
+        assert!(data.contains("tokenizer.mask_token_id is None"), "missing mask_token_id guard");
+        assert!(data.contains("roll < 0.8") && data.contains("roll < 0.9"), "missing 80/10/10 BERT masking");
+        let train = cell_code(&out, "train");
+        assert!(train.contains("torch.cuda.is_bf16_supported()"), "missing safe bf16 autocast guard");
+        assert!(train.contains("if pending > 0:") && train.contains("ACCUMULATE / pending"), "missing trailing grad-accum flush");
+    }
+
+    #[test]
+    fn unique_temp_dir_creates_distinct_and_cleans_up() {
+        let a = create_unique_temp_dir().unwrap();
+        let b = create_unique_temp_dir().unwrap();
+        assert_ne!(a.0, b.0);
+        assert!(a.0.is_dir() && b.0.is_dir());
+        let pa = a.0.clone();
+        drop(a);
+        drop(b);
+        assert!(!pa.exists());
+    }
 }

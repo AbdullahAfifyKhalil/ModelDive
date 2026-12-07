@@ -11,7 +11,7 @@ use std::path::Path;
 
 use modeldive_core::{bail, obj, Json, Result, Source};
 
-use super::st_write::{Decl, Dtype, StWriter};
+use super::st_write::{Decl, Dtype, ShardedStWriter, MAX_SHARD_BYTES};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Method {
@@ -92,16 +92,23 @@ pub fn slerp(t: f32, a: &[f32], b: &[f32]) -> Vec<f32> {
     a.iter().zip(b).map(|(&x, &y)| (s0 * x as f64 + s1 * y as f64) as f32).collect()
 }
 
-/// Magnitude trim mask (Yadav et al. 2023): keep the top `density` fraction of entries by $|d_i|$.
+/// Magnitude trim mask (Yadav et al. 2023): keep the top `density` fraction of entries by $|d_i|$
+/// in expected $O(n)$ time via partial selection (`select_nth_unstable_by`).
 pub fn magnitude_mask(d: &[f32], density: f32) -> Vec<bool> {
     if density >= 1.0 {
         return vec![true; d.len()];
     }
-    let k = (density as f64 * d.len() as f64) as usize;
+    let k = ((density as f64).max(0.0) * d.len() as f64) as usize;
+    if k == 0 {
+        return vec![false; d.len()];
+    }
+    if k >= d.len() {
+        return vec![true; d.len()];
+    }
     let mut idx: Vec<usize> = (0..d.len()).collect();
-    idx.sort_by(|&a, &b| d[b].abs().total_cmp(&d[a].abs()).then(a.cmp(&b)));
+    idx.select_nth_unstable_by(k - 1, |&a, &b| d[b].abs().total_cmp(&d[a].abs()).then(a.cmp(&b)));
     let mut m = vec![false; d.len()];
-    for &i in &idx[..k.min(d.len())] {
+    for &i in &idx[..k] {
         m[i] = true;
     }
     m
@@ -169,7 +176,200 @@ pub fn merge_tensor(o: &Options, name: &str, xs: &[Vec<f32>], base: Option<&[f32
     }
 }
 
-/// Merge whole models into safetensors at `out` (a folder or a .safetensors path).
+/// Stream-merge one tensor directly into `w` in bounded chunks so large 70B tensors never
+/// accumulate multi-GB intermediate buffers.
+#[allow(clippy::too_many_arguments)]
+fn stream_merge_tensor(
+    o: &Options,
+    name: &str,
+    numel: u64,
+    dt: Dtype,
+    sources: &[Box<dyn Source>],
+    base: Option<&dyn Source>,
+    w: &mut ShardedStWriter,
+) -> Result<()> {
+    // 4M floats = 16 MiB per chunk buffer.
+    const CHUNK: u64 = 4_194_304;
+    let weights: Vec<f32> = o.models.iter().map(|m| m.1).collect();
+    let mut bytes = Vec::new();
+    match o.method {
+        Method::Linear => {
+            let sw: f32 = weights.iter().sum();
+            let div = if o.normalize && sw != 0.0 { sw } else { 1.0 };
+            let mut off = 0u64;
+            let mut acc = Vec::new();
+            while off < numel {
+                modeldive_core::stop::check()?;
+                let n = CHUNK.min(numel - off);
+                acc.clear();
+                acc.resize(n as usize, 0.0f32);
+                for (s, &wi) in sources.iter().zip(&weights) {
+                    let v = s.read_range(name, off, n)?;
+                    for (a, &x) in acc.iter_mut().zip(&v) {
+                        *a += x * wi;
+                    }
+                }
+                if div != 1.0 {
+                    acc.iter_mut().for_each(|a| *a /= div);
+                }
+                bytes.clear();
+                dt.encode(&acc, &mut bytes);
+                w.part(&bytes)?;
+                off += n;
+            }
+            w.end()
+        }
+        Method::Slerp => {
+            // Two-pass streaming SLERP: pass 1 computes norms & dot over chunks, pass 2 streams output.
+            let (mut na2, mut nb2, mut dot_raw) = (0f64, 0f64, 0f64);
+            let mut off = 0u64;
+            while off < numel {
+                modeldive_core::stop::check()?;
+                let n = CHUNK.min(numel - off);
+                let a = sources[0].read_range(name, off, n)?;
+                let b = sources[1].read_range(name, off, n)?;
+                for (&x, &y) in a.iter().zip(&b) {
+                    let (xf, yf) = (x as f64, y as f64);
+                    na2 += xf * xf;
+                    nb2 += yf * yf;
+                    dot_raw += xf * yf;
+                }
+                off += n;
+            }
+            let (na, nb) = (na2.sqrt(), nb2.sqrt());
+            let (sa, sb) = (if na > 1e-8 { 1.0 / na } else { 1.0 }, if nb > 1e-8 { 1.0 / nb } else { 1.0 });
+            let dot = dot_raw * sa * sb;
+            let t = o.t as f64;
+            let (s0, s1) = if dot.abs() > 0.9995 {
+                (1.0 - t, t)
+            } else {
+                let theta0 = dot.clamp(-1.0, 1.0).acos();
+                let s0t = theta0.sin();
+                let th = theta0 * t;
+                ((theta0 - th).sin() / s0t, th.sin() / s0t)
+            };
+            let mut off = 0u64;
+            let mut out = Vec::new();
+            while off < numel {
+                modeldive_core::stop::check()?;
+                let n = CHUNK.min(numel - off);
+                let a = sources[0].read_range(name, off, n)?;
+                let b = sources[1].read_range(name, off, n)?;
+                out.clear();
+                out.extend(a.iter().zip(&b).map(|(&x, &y)| (s0 * x as f64 + s1 * y as f64) as f32));
+                bytes.clear();
+                dt.encode(&out, &mut bytes);
+                w.part(&bytes)?;
+                off += n;
+            }
+            w.end()
+        }
+        Method::TaskArithmetic | Method::DareLinear => {
+            let base = base.expect("task methods need a base");
+            let mut rngs: Vec<Rng> = (0..sources.len()).map(|mi| Rng::new(o.seed.wrapping_add(mi as u64), name)).collect();
+            let keep = o.density.clamp(1e-6, 1.0);
+            let is_dare = o.method == Method::DareLinear;
+            let sw: f32 = weights.iter().sum();
+            let div = if o.normalize { if sw.abs() < 1e-8 { 1.0 } else { sw } } else { 1.0 };
+            let mut off = 0u64;
+            let mut acc = Vec::new();
+            while off < numel {
+                modeldive_core::stop::check()?;
+                let n = CHUNK.min(numel - off);
+                let bv = base.read_range(name, off, n)?;
+                acc.clear();
+                acc.resize(n as usize, 0.0f32);
+                for (mi, (s, &wi)) in sources.iter().zip(&weights).enumerate() {
+                    let v = s.read_range(name, off, n)?;
+                    if is_dare {
+                        let r = &mut rngs[mi];
+                        for ((a, &x), &b) in acc.iter_mut().zip(&v).zip(&bv) {
+                            let d = if r.next_f32() < keep { (x - b) / keep } else { 0.0 };
+                            *a += d * wi;
+                        }
+                    } else {
+                        for ((a, &x), &b) in acc.iter_mut().zip(&v).zip(&bv) {
+                            *a += (x - b) * wi;
+                        }
+                    }
+                }
+                for (a, &b) in acc.iter_mut().zip(&bv) {
+                    *a = b + *a / div;
+                }
+                bytes.clear();
+                dt.encode(&acc, &mut bytes);
+                w.part(&bytes)?;
+                off += n;
+            }
+            w.end()
+        }
+        Method::Ties | Method::DareTies => {
+            // Stream-accumulate consensus sign sums across models one model at a time (never
+            // holding both raw `xs` AND `deltas` AND `weighted` simultaneously).
+            let base = base.expect("task methods need a base");
+            let bv = base.read_range(name, 0, numel)?;
+            let n = bv.len();
+            let sgn = |v: f32| if v > 0.0 { 1.0f32 } else if v < 0.0 { -1.0 } else { 0.0 };
+            let mut weighted: Vec<Vec<f32>> = Vec::with_capacity(sources.len());
+            let mut sum_signs = vec![0f32; n];
+            let keep = o.density.clamp(1e-6, 1.0);
+            for (mi, (s, &wi)) in sources.iter().zip(&weights).enumerate() {
+                modeldive_core::stop::check()?;
+                let mut d = s.read_range(name, 0, numel)?;
+                for (v, &b) in d.iter_mut().zip(&bv) {
+                    *v -= b;
+                }
+                if o.method == Method::Ties {
+                    let mask = magnitude_mask(&d, o.density);
+                    for (v, keep_i) in d.iter_mut().zip(mask) {
+                        if !keep_i {
+                            *v = 0.0;
+                        }
+                    }
+                } else {
+                    let mut r = Rng::new(o.seed.wrapping_add(mi as u64), name);
+                    for v in d.iter_mut() {
+                        *v = if r.next_f32() < keep { *v / keep } else { 0.0 };
+                    }
+                }
+                for (v, ss) in d.iter_mut().zip(sum_signs.iter_mut()) {
+                    *v *= wi;
+                    *ss += *v;
+                }
+                weighted.push(d);
+            }
+            let mut out = vec![0f32; n];
+            for i in 0..n {
+                let sign = sgn(sum_signs[i]);
+                let (mut mixed, mut div) = (0f32, 0f32);
+                for (k, d) in weighted.iter().enumerate() {
+                    if sgn(d[i]) == sign {
+                        mixed += d[i];
+                        div += weights[k];
+                    }
+                }
+                if o.normalize {
+                    if div == 0.0 {
+                        div = 1.0;
+                    }
+                    mixed /= div;
+                }
+                out[i] = bv[i] + mixed;
+            }
+            drop(weighted);
+            drop(sum_signs);
+            drop(bv);
+            for chunk in out.chunks(CHUNK as usize) {
+                bytes.clear();
+                dt.encode(chunk, &mut bytes);
+                w.part(&bytes)?;
+            }
+            w.end()
+        }
+    }
+}
+
+/// Merge whole models into sharded safetensors (`<= 4.5 GB` per shard) at `out` (a folder or a `.safetensors` path).
 pub fn run(o: &Options, out: &Path, progress: &dyn Fn(f64, &str)) -> Result<Json> {
     let started = std::time::Instant::now();
     if o.models.is_empty() || (o.method == Method::Slerp && o.models.len() != 2) {
@@ -201,47 +401,33 @@ pub fn run(o: &Options, out: &Path, progress: &dyn Fn(f64, &str)) -> Result<Json
             }
         }
     }
-    let out = if out.extension().is_none() { out.join("model.safetensors") } else { out.to_path_buf() };
+    let (out_dir, single_file) = if out.extension().is_none() {
+        (out.to_path_buf(), Some(out.join("model.safetensors")))
+    } else {
+        (out.parent().unwrap_or(Path::new(".")).to_path_buf(), Some(out.to_path_buf()))
+    };
     let decls: Vec<Decl> = first.tensors().iter().map(|t| Decl::new(&t.name, &t.shape, o.dtype.unwrap_or_else(|| Dtype::like(&t.dtype)))).collect();
-    let part = out.with_extension("safetensors.part");
+    let groups: Vec<Vec<Decl>> = decls.iter().cloned().map(|d| vec![d]).collect();
     let meta = vec![("format".to_string(), "pt".to_string()), ("merge_method".into(), format!("{:?}", o.method).to_lowercase())];
-    let mut w = StWriter::create(&part, decls.clone(), &meta)?;
+    let mut w = ShardedStWriter::create(&out_dir, single_file.as_deref(), groups, meta, MAX_SHARD_BYTES)?;
     let total: u64 = first.tensors().iter().map(|t| t.numel()).sum();
     let mut done = 0u64;
-    let r = (|| -> Result<()> {
-        for (t, d) in first.tensors().iter().zip(&decls) {
-            modeldive_core::stop::check()?;
-            let numel = t.numel();
-            let dt = Dtype::from_name(&d.dtype).unwrap_or(Dtype::F32);
-            // Whole tensors: TIES ranks magnitudes and SLERP normalises over the full tensor.
-            let xs: Vec<Vec<f32>> = sources.iter().map(|s| s.read_range(&t.name, 0, numel)).collect::<Result<_>>()?;
-            let b = match &base {
-                Some(b) => Some(b.read_range(&t.name, 0, numel)?),
-                None => None,
-            };
-            let y = if t.shape.len() < 2 && o.method == Method::Slerp {
-                slerp(o.t, &xs[0], &xs[1])
-            } else {
-                merge_tensor(o, &t.name, &xs, b.as_deref())
-            };
-            let mut bytes = Vec::with_capacity(y.len() * dt.size());
-            dt.encode(&y, &mut bytes);
-            w.tensor(&bytes)?;
-            done += numel;
-            progress(done as f64 / total.max(1) as f64, &t.name);
-        }
-        Ok(())
-    })();
-    if let Err(e) = r {
-        drop(w);
-        std::fs::remove_file(&part).ok();
-        return Err(e);
+    for (t, d) in first.tensors().iter().zip(&decls) {
+        modeldive_core::stop::check()?;
+        let numel = t.numel();
+        let dt = Dtype::from_name(&d.dtype).unwrap_or(Dtype::F32);
+        stream_merge_tensor(o, &t.name, numel, dt, &sources, base.as_deref(), &mut w)?;
+        done += numel;
+        progress(done as f64 / total.max(1) as f64, &t.name);
     }
-    let bytes = w.finish()?;
-    if let Err(e) = std::fs::rename(&part, &out) {
-        std::fs::remove_file(&part).ok();
-        return Err(e.into());
-    }
-    super::tools::copy_sidecars(&first.folder(), out.parent().unwrap_or(Path::new(".")));
-    Ok(obj! { "file" => out.to_string_lossy().to_string(), "tensors" => decls.len() as i64, "bytes" => bytes as i64, "seconds" => started.elapsed().as_secs_f64() })
+    let (bytes, files) = w.finish()?;
+    super::tools::copy_sidecars(&first.folder(), &out_dir);
+    let primary = files.first().cloned().unwrap_or_else(|| out_dir.join("model.safetensors").to_string_lossy().to_string());
+    Ok(obj! {
+        "file" => primary,
+        "files" => Json::Array(files.into_iter().map(Json::Str).collect()),
+        "tensors" => decls.len() as i64,
+        "bytes" => bytes as i64,
+        "seconds" => started.elapsed().as_secs_f64(),
+    })
 }

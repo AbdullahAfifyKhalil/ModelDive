@@ -1093,7 +1093,12 @@ impl View for Convert {
             self.output_custom = false;
             self.output = self.default_output();
         }
+        self.advanced = ctx.settings.advanced_controls;
         disclosure_toggle(ui, ui.at(body, body.w - dw, dw, body.y + 1.0, 28.0), &mut self.advanced);
+        if self.advanced != ctx.settings.advanced_controls {
+            ctx.settings.advanced_controls = self.advanced;
+            ctx.settings.save_async();
+        }
         let y = body.y + 44.0;
         // The running job (any tab) sits on top with its progress and Cancel.
         let mut top = y;
@@ -1854,7 +1859,7 @@ impl Convert {
         if output != self.output {
             self.choose_output(output);
         }
-        match if self.advanced { self.file_op } else { 0 } {
+        match self.file_op {
             0 | 1 => {
                 if let Some(k) = segmented(ui, Rect::new(r.x, y, 240.0, 30.0), &DTYPES, self.dtype) {
                     self.dtype = k;

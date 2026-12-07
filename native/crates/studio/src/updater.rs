@@ -1,8 +1,10 @@
 //! Zero-dependency in-app auto-updater: queries GitHub Releases for newer ModelDive desktop
-//! builds, selects the right installer for the running OS, verifies its SHA-256 digest against
-//! `SHA256SUMS.txt` when available, and performs a 1-click in-app install & restart when running
-//! from an installed desktop bundle (or opens the downloaded installer directly otherwise).
+//! builds, selects the right installer for the running OS & CPU architecture, strictly verifies
+//! its SHA-256 digest against `SHA256SUMS.txt` (fail-closed) from trusted GitHub hosts, and
+//! performs a 1-click in-app install & restart with rollback when running from an installed
+//! desktop bundle (or opens the verified installer directly otherwise).
 
+use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -31,21 +33,132 @@ pub struct ReleaseInfo {
     pub html_url: String,
     pub asset_name: Option<String>,
     pub asset_url: Option<String>,
+    pub asset_size: Option<u64>,
     pub checksums_url: Option<String>,
     pub notes: String,
 }
 
-fn parse_semver(raw: &str) -> Option<(u64, u64, u64)> {
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct SemVer {
+    major: u64,
+    minor: u64,
+    patch: u64,
+    pre: Vec<PreIdent>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum PreIdent {
+    Num(u64),
+    Alpha(String),
+}
+
+impl Ord for PreIdent {
+    fn cmp(&self, other: &Self) -> Ordering {
+        match (self, other) {
+            (PreIdent::Num(a), PreIdent::Num(b)) => a.cmp(b),
+            // SemVer 2.0.0 §11.4.3: numeric identifiers always have lower precedence than non-numeric.
+            (PreIdent::Num(_), PreIdent::Alpha(_)) => Ordering::Less,
+            (PreIdent::Alpha(_), PreIdent::Num(_)) => Ordering::Greater,
+            (PreIdent::Alpha(a), PreIdent::Alpha(b)) => a.cmp(b),
+        }
+    }
+}
+
+impl PartialOrd for PreIdent {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for SemVer {
+    fn cmp(&self, other: &Self) -> Ordering {
+        (self.major, self.minor, self.patch)
+            .cmp(&(other.major, other.minor, other.patch))
+            .then_with(|| match (self.pre.is_empty(), other.pre.is_empty()) {
+                // SemVer 2.0.0 §11.3: a normal version has higher precedence than a pre-release version.
+                (true, true) => Ordering::Equal,
+                (true, false) => Ordering::Greater,
+                (false, true) => Ordering::Less,
+                (false, false) => {
+                    for (a, b) in self.pre.iter().zip(other.pre.iter()) {
+                        let c = a.cmp(b);
+                        if c != Ordering::Equal {
+                            return c;
+                        }
+                    }
+                    self.pre.len().cmp(&other.pre.len())
+                }
+            })
+    }
+}
+
+impl PartialOrd for SemVer {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+fn parse_pre_ident(raw: &str) -> Vec<PreIdent> {
+    // Split `rc1` into `[Alpha("rc"), Num(1)]` as well as dot-separated identifiers so
+    // `0.3.0-rc10 > 0.3.0-rc2` and `0.3.0-rc.2 > 0.3.0-rc.1`.
+    let mut out = Vec::new();
+    for seg in raw.split('.').filter(|s| !s.is_empty()) {
+        if let Ok(n) = seg.parse::<u64>() {
+            out.push(PreIdent::Num(n));
+        } else {
+            let mut cur = String::new();
+            let mut in_num: Option<bool> = None;
+            for ch in seg.chars() {
+                let d = ch.is_ascii_digit();
+                if in_num.is_some_and(|prev| prev != d) && !cur.is_empty() {
+                    if in_num == Some(true) {
+                        if let Ok(n) = cur.parse::<u64>() {
+                            out.push(PreIdent::Num(n));
+                        } else {
+                            out.push(PreIdent::Alpha(cur.to_ascii_lowercase()));
+                        }
+                    } else {
+                        out.push(PreIdent::Alpha(cur.to_ascii_lowercase()));
+                    }
+                    cur.clear();
+                }
+                cur.push(ch);
+                in_num = Some(d);
+            }
+            if !cur.is_empty() {
+                if in_num == Some(true) {
+                    if let Ok(n) = cur.parse::<u64>() {
+                        out.push(PreIdent::Num(n));
+                    } else {
+                        out.push(PreIdent::Alpha(cur.to_ascii_lowercase()));
+                    }
+                } else {
+                    out.push(PreIdent::Alpha(cur.to_ascii_lowercase()));
+                }
+            }
+        }
+    }
+    out
+}
+
+fn parse_semver(raw: &str) -> Option<SemVer> {
     let trimmed = raw.trim().trim_start_matches(['v', 'V']);
-    let core = trimmed.split(['-', '+']).next().unwrap_or(trimmed);
+    // Strip build metadata (+...) which does not affect precedence (SemVer §10).
+    let no_build = trimmed.split('+').next().unwrap_or(trimmed);
+    let (core, pre_str) = match no_build.split_once('-') {
+        Some((c, p)) => (c, Some(p)),
+        None => (no_build, None),
+    };
     let mut parts = core.split('.');
     let major = parts.next()?.parse::<u64>().ok()?;
     let minor = parts.next().unwrap_or("0").parse::<u64>().ok()?;
     let patch = parts.next().unwrap_or("0").parse::<u64>().ok()?;
-    Some((major, minor, patch))
+    let pre = pre_str.map(parse_pre_ident).unwrap_or_default();
+    Some(SemVer { major, minor, patch, pre })
 }
 
-/// True when `remote` is strictly newer than `current` (e.g. `"v0.3.0"` > `"0.2.0"`).
+/// True when `remote` is strictly newer than `current` under SemVer 2.0.0
+/// (e.g. `"v0.3.0"` > `"0.3.0-rc1"` > `"0.2.0"`).
 pub fn is_newer(remote: &str, current: &str) -> bool {
     match (parse_semver(remote), parse_semver(current)) {
         (Some(r), Some(c)) => r > c,
@@ -53,14 +166,62 @@ pub fn is_newer(remote: &str, current: &str) -> bool {
     }
 }
 
-/// Pick the preferred ready-to-install desktop artifact for `os` (`"macos"`, `"windows"`, `"linux"`).
-pub fn select_asset_for_os(assets: &[Json], os: &str) -> Option<(String, String)> {
-    let pairs: Vec<(String, String)> = assets
+/// True when `url` is a trusted HTTPS GitHub release URL (rejecting `@` userinfo and non-GitHub hosts).
+pub fn is_trusted_release_url(url: &str) -> bool {
+    if !url.starts_with("https://") {
+        return false;
+    }
+    let rest = &url["https://".len()..];
+    let auth = rest.split(['/', '?', '#', '\\']).next().unwrap_or("");
+    if auth.contains('@') || auth.is_empty() {
+        return false;
+    }
+    let host = http::host_of(url);
+    match host.as_str() {
+        "github.com" => {
+            let path = rest.split_once('/').map_or("", |(_, p)| p);
+            path.starts_with("AbdullahAfifyKhalil/ModelDive/releases/")
+        }
+        "objects.githubusercontent.com" | "release-assets.githubusercontent.com" => true,
+        _ => false,
+    }
+}
+
+fn asset_matches_arch(name: &str, os: &str, arch: &str) -> bool {
+    let low = name.to_ascii_lowercase();
+    let has_arm = low.contains("arm64") || low.contains("aarch64");
+    let has_x64 = low.contains("x86_64") || low.contains("x64") || low.contains("amd64") || low.contains("intel");
+    let is_universal = low.contains("universal");
+    if os == "macos" && is_universal {
+        return matches!(arch, "aarch64" | "x86_64");
+    }
+    match arch {
+        "aarch64" => has_arm || (!has_x64 && !has_arm && os == "macos"),
+        "x86_64" => has_x64 || (!has_arm && !has_x64),
+        _ => !has_arm && !has_x64,
+    }
+}
+
+fn asset_matches_os_hint(name: &str, os: &str) -> bool {
+    let low = name.to_ascii_lowercase();
+    let other_os = match os {
+        "macos" => low.contains("windows") || low.contains("win64") || low.contains("linux"),
+        "windows" => low.contains("macos") || low.contains("darwin") || low.contains("linux"),
+        "linux" => low.contains("macos") || low.contains("darwin") || low.contains("windows") || low.contains("win64"),
+        _ => false,
+    };
+    !other_os
+}
+
+/// Pick the preferred ready-to-install desktop artifact for `(os, arch)`.
+pub fn select_asset_for_os_arch(assets: &[Json], os: &str, arch: &str) -> Option<(String, String, Option<u64>)> {
+    let items: Vec<(String, String, Option<u64>)> = assets
         .iter()
         .filter_map(|a| {
             let name = a.get("name")?.as_str()?.to_string();
             let url = a.get("browser_download_url")?.as_str()?.to_string();
-            Some((name, url))
+            let size = a.get("size").and_then(Json::as_f64).filter(|v| *v > 0.0).map(|v| v as u64);
+            Some((name, url, size))
         })
         .collect();
     let prefs: &[&str] = match os {
@@ -69,16 +230,26 @@ pub fn select_asset_for_os(assets: &[Json], os: &str) -> Option<(String, String)
         "linux" => &[".AppImage", ".deb", ".tar.gz"],
         _ => &[],
     };
+    // First pass: exact arch match (or macOS universal).
     for ext in prefs {
-        if let Some(hit) = pairs.iter().find(|(n, _)| n.ends_with(ext)) {
+        if let Some(hit) = items.iter().find(|(n, _, _)| {
+            n.to_ascii_lowercase().ends_with(&ext.to_ascii_lowercase())
+                && asset_matches_os_hint(n, os)
+                && asset_matches_arch(n, os, arch)
+        }) {
             return Some(hit.clone());
         }
     }
     None
 }
 
-pub fn select_asset_for_platform(assets: &[Json]) -> Option<(String, String)> {
-    select_asset_for_os(assets, std::env::consts::OS)
+/// Pick the preferred ready-to-install desktop artifact for `os` matching the running CPU architecture.
+pub fn select_asset_for_os(assets: &[Json], os: &str) -> Option<(String, String)> {
+    select_asset_for_os_arch(assets, os, std::env::consts::ARCH).map(|(n, u, _)| (n, u))
+}
+
+pub fn select_asset_for_platform(assets: &[Json]) -> Option<(String, String, Option<u64>)> {
+    select_asset_for_os_arch(assets, std::env::consts::OS, std::env::consts::ARCH)
 }
 
 fn find_checksums_url(assets: &[Json]) -> Option<String> {
@@ -119,10 +290,7 @@ fn record_check_now() {
         .map(|d| d.as_secs())
         .unwrap_or(0);
     let p = stamp_path();
-    if let Some(parent) = p.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    let _ = std::fs::write(p, now.to_string());
+    let _ = modeldive_core::map::atomic_write(&p, now.to_string().as_bytes());
 }
 
 /// Check GitHub Releases for a version newer than `env!("CARGO_PKG_VERSION")`.
@@ -152,34 +320,42 @@ pub fn check_latest() -> Result<Option<ReleaseInfo>, String> {
     let html_url = j
         .get("html_url")
         .and_then(Json::as_str)
-        .filter(|u| u.starts_with("https://"))
+        .filter(|u| u.starts_with("https://github.com/AbdullahAfifyKhalil/ModelDive/"))
         .unwrap_or(RELEASES_PAGE)
         .to_string();
     let assets = j.get("assets").and_then(Json::as_array).unwrap_or(&[]);
-    let (asset_name, asset_url) = match select_asset_for_platform(assets) {
-        Some((n, u)) => (Some(n), Some(u)),
-        None => (None, None),
+    let (asset_name, asset_url, asset_size) = match select_asset_for_platform(assets) {
+        Some((n, u, sz)) => (Some(n), Some(u), sz),
+        None => (None, None, None),
     };
     let checksums_url = find_checksums_url(assets);
     let notes = j.get("body").and_then(Json::as_str).unwrap_or("").chars().take(1200).collect();
-    Ok(Some(ReleaseInfo { version, tag, html_url, asset_name, asset_url, checksums_url, notes }))
+    Ok(Some(ReleaseInfo { version, tag, html_url, asset_name, asset_url, asset_size, checksums_url, notes }))
 }
 
-fn downloads_dir() -> PathBuf {
-    let home = crate::settings::home_dir();
-    let dl = home.join("Downloads");
-    if dl.is_dir() {
-        dl
-    } else {
-        std::env::temp_dir()
+/// Private `0700` staging directory inside ModelDive's settings folder (never shared `/tmp`).
+fn update_dir() -> Result<PathBuf, String> {
+    let dir = crate::settings::dir().join("updates");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Could not create update folder: {e}"))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700))
+            .map_err(|e| format!("Could not secure update folder: {e}"))?;
     }
+    Ok(dir)
 }
 
 fn expected_sha256(sums_text: &str, asset_name: &str) -> Option<String> {
     for line in sums_text.lines() {
-        let mut parts = line.split_whitespace();
-        let digest = parts.next()?;
-        let name = parts.next()?.trim_start_matches('*');
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        let mut parts = trimmed.split_whitespace();
+        let Some(digest) = parts.next() else { continue };
+        let Some(raw_name) = parts.next() else { continue };
+        let name = raw_name.trim_start_matches('*');
         let base = Path::new(name).file_name().and_then(|n| n.to_str()).unwrap_or(name);
         if base == asset_name && digest.len() == 64 && digest.chars().all(|c| c.is_ascii_hexdigit()) {
             return Some(digest.to_ascii_lowercase());
@@ -188,55 +364,104 @@ fn expected_sha256(sums_text: &str, asset_name: &str) -> Option<String> {
     None
 }
 
-/// Download the platform installer for `info` into Downloads, verify SHA-256 against
-/// `SHA256SUMS.txt` when published, and return the local file path.
+/// Download the platform installer for `info` into a private `0700` directory, strictly verify
+/// SHA-256 against `SHA256SUMS.txt` (fail-closed), and return the verified local file path.
 pub fn download_and_verify(info: &ReleaseInfo, progress: &Progress) -> Result<PathBuf, String> {
-    let (Some(name), Some(url)) = (&info.asset_name, &info.asset_url) else {
-        return Err("No installer artifact found for this operating system; opening releases page instead.".into());
-    };
-    if !url.starts_with("https://github.com/") && !url.starts_with("https://objects.githubusercontent.com/") {
-        return Err("Refused non-GitHub download URL".into());
+    if progress.cancelled() {
+        return Err("Cancelled".into());
     }
+    let (Some(name), Some(url)) = (&info.asset_name, &info.asset_url) else {
+        return Err("No installer artifact found for this operating system and architecture; open the releases page instead.".into());
+    };
+    if !is_trusted_release_url(url) {
+        return Err("Refused untrusted release download URL".into());
+    }
+    let sums_url = info
+        .checksums_url
+        .as_deref()
+        .ok_or_else(|| "Release is missing SHA256SUMS.txt; refusing unverified update.".to_string())?;
+    if !is_trusted_release_url(sums_url) {
+        return Err("Refused untrusted SHA256SUMS.txt URL".into());
+    }
+
     // Sanitize asset filename to basename only (prevents any path traversal).
     let clean_name = Path::new(name)
         .file_name()
         .and_then(|n| n.to_str())
-        .filter(|n| !n.is_empty() && !n.contains(".."))
+        .filter(|n| !n.is_empty() && !n.contains("..") && !n.contains(['/', '\\', '\0']))
         .ok_or_else(|| "Invalid release filename".to_string())?;
-    let dest = downloads_dir().join(clean_name);
-    let part = dest.with_extension(format!(
-        "{}.incomplete",
-        dest.extension().and_then(|e| e.to_str()).unwrap_or("bin")
-    ));
-    progress.set(0.05, format!("Downloading {clean_name}…"));
-    http::download_with_progress(url, None, &part, clean_name, 0, &|got| {
-        let mb = got as f64 / (1024.0 * 1024.0);
-        progress.set(0.5, format!("Downloading {clean_name} ({mb:.1} MB)…"));
-    })
-    .map_err(|e| e.to_string())?;
 
-    if let Some(sums_url) = &info.checksums_url {
-        progress.set(0.85, "Verifying SHA-256 checksum…");
-        let mut sreq = http::Get::new(sums_url);
-        sreq.max_time = 20;
-        if let Ok(resp) = http::get(&sreq) {
-            if resp.status == 200 {
-                let sums_text = String::from_utf8_lossy(&resp.body);
-                if let Some(want) = expected_sha256(&sums_text, clean_name) {
-                    let actual = hash::file(&part, &mut |_| !progress.cancelled())
-                        .map_err(|e| e.to_string())?
-                        .ok_or_else(|| "Cancelled".to_string())?;
-                    if actual != want {
-                        let _ = std::fs::remove_file(&part);
-                        return Err(format!("Checksum mismatch for {clean_name} (expected {want}, got {actual})"));
-                    }
-                }
-            }
-        }
+    let dir = update_dir()?;
+    let dest = dir.join(clean_name);
+    let part = dir.join(format!("{clean_name}.{}.incomplete", std::process::id()));
+    let _ = std::fs::remove_file(&part);
+
+    // Fetch SHA256SUMS.txt first (fail-closed before spending bandwidth on the binary).
+    progress.set(0.02, "Fetching SHA-256 checksums…");
+    let mut sreq = http::Get::new(sums_url);
+    sreq.max_time = 20;
+    let sresp = http::get(&sreq).map_err(|e| format!("Could not fetch SHA256SUMS.txt: {e}"))?;
+    if sresp.status != 200 {
+        return Err(format!("Could not fetch SHA256SUMS.txt (HTTP {})", sresp.status));
     }
-    let _ = std::fs::remove_file(&dest);
-    std::fs::rename(&part, &dest).map_err(|e| e.to_string())?;
-    progress.set(1.0, format!("Downloaded {clean_name}"));
+    if progress.cancelled() {
+        return Err("Cancelled".into());
+    }
+    let sums_text = String::from_utf8_lossy(&sresp.body);
+    let want_sha = expected_sha256(&sums_text, clean_name)
+        .ok_or_else(|| format!("No SHA-256 entry for {clean_name} in SHA256SUMS.txt; refusing unverified update."))?;
+
+    let expected_size = info.asset_size.unwrap_or(0);
+    progress.set(0.05, format!("Downloading {clean_name}…"));
+    let dl_res = http::download_with_progress(url, None, &part, clean_name, expected_size, &|got| {
+        if progress.cancelled() {
+            return;
+        }
+        let mb = got as f64 / (1024.0 * 1024.0);
+        let frac = if expected_size > 0 {
+            0.05 + 0.80 * (got as f64 / expected_size as f64).clamp(0.0, 1.0) as f32
+        } else {
+            0.05 + 0.75 * (1.0 - 1.0 / (1.0 + mb / 25.0)) as f32
+        };
+        let label = if expected_size > 0 {
+            let tot_mb = expected_size as f64 / (1024.0 * 1024.0);
+            format!("Downloading {clean_name} ({mb:.1} / {tot_mb:.1} MB)…")
+        } else {
+            format!("Downloading {clean_name} ({mb:.1} MB)…")
+        };
+        progress.set(frac, label);
+    });
+    if let Err(e) = dl_res {
+        let _ = std::fs::remove_file(&part);
+        return Err(if progress.cancelled() { "Cancelled".into() } else { e.to_string() });
+    }
+    if progress.cancelled() {
+        let _ = std::fs::remove_file(&part);
+        return Err("Cancelled".into());
+    }
+
+    progress.set(0.87, "Verifying SHA-256 checksum…");
+    let actual = match hash::file(&part, &mut |_| !progress.cancelled()) {
+        Ok(Some(digest)) => digest,
+        Ok(None) => {
+            let _ = std::fs::remove_file(&part);
+            return Err("Cancelled".into());
+        }
+        Err(e) => {
+            let _ = std::fs::remove_file(&part);
+            return Err(format!("Could not verify SHA-256 checksum: {e}"));
+        }
+    };
+    if actual != want_sha {
+        let _ = std::fs::remove_file(&part);
+        return Err(format!("Checksum mismatch for {clean_name} (expected {want_sha}, got {actual})"));
+    }
+
+    modeldive_core::map::atomic_replace(&part, &dest).map_err(|e| {
+        let _ = std::fs::remove_file(&part);
+        e.to_string()
+    })?;
+    progress.set(1.0, format!("Verified {clean_name}"));
     Ok(dest)
 }
 
@@ -264,14 +489,79 @@ pub fn detect_app_bundle_path(exe: &Path) -> Option<PathBuf> {
 fn parse_hdiutil_mount_point(stdout: &str) -> Option<PathBuf> {
     for line in stdout.lines().rev() {
         let candidate = line.rsplit('\t').next()?.trim();
-        if candidate.starts_with("/Volumes/")
-            || candidate.starts_with("/tmp/")
-            || candidate.starts_with("/private/tmp/")
-        {
+        if candidate.starts_with('/') && !candidate.starts_with("/dev/") {
             return Some(PathBuf::from(candidate));
         }
     }
     None
+}
+
+#[cfg(target_os = "macos")]
+fn read_bundle_executable(app_bundle: &Path) -> String {
+    let plist = app_bundle.join("Contents/Info.plist");
+    if let Ok(text) = std::fs::read_to_string(&plist) {
+        if let Some(pos) = text.find("<key>CFBundleExecutable</key>") {
+            let after = &text[pos + "<key>CFBundleExecutable</key>".len()..];
+            if let Some(s) = after.find("<string>") {
+                let val_start = s + "<string>".len();
+                if let Some(e) = after[val_start..].find("</string>") {
+                    let name = after[val_start..val_start + e].trim();
+                    if !name.is_empty() && !name.contains(['/', '\\', '\0']) && !name.contains("..") {
+                        return name.to_string();
+                    }
+                }
+            }
+        }
+    }
+    #[cfg(target_os = "macos")]
+    if let Ok(out) = Command::new("/usr/bin/plutil")
+        .args(["-extract", "CFBundleExecutable", "raw", "-o", "-"])
+        .arg(&plist)
+        .output()
+    {
+        if out.status.success() {
+            let name = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if !name.is_empty() && !name.contains(['/', '\\', '\0']) && !name.contains("..") {
+                return name;
+            }
+        }
+    }
+    "modeldive".to_string()
+}
+
+#[cfg(target_os = "macos")]
+struct MountGuard(Option<PathBuf>);
+
+#[cfg(target_os = "macos")]
+impl MountGuard {
+    fn detach_now(&mut self) {
+        if let Some(mp) = self.0.take() {
+            let ok = Command::new("/usr/bin/hdiutil")
+                .args(["detach", "-quiet"])
+                .arg(&mp)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()
+                .is_ok_and(|s| s.success());
+            if !ok {
+                let _ = Command::new("/usr/bin/hdiutil")
+                    .args(["detach", "-force", "-quiet"])
+                    .arg(&mp)
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .status();
+            }
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
+impl Drop for MountGuard {
+    fn drop(&mut self) {
+        self.detach_now();
+    }
 }
 
 #[cfg(unix)]
@@ -289,9 +579,9 @@ fn is_dir_writable(dir: &Path) -> bool {
     }
 }
 
-/// Install a downloaded release package seamlessly in-place when running from a writable
-/// installed app bundle (macOS `.dmg` -> `.app`, Linux `.AppImage`, Windows `.msi`), or open
-/// the downloaded installer directly otherwise.
+/// Install a verified release package seamlessly in-place when running from a writable
+/// installed app bundle (macOS `.dmg` -> `.app`, Linux `.AppImage`, Windows `.msi`/`.zip`),
+/// or open the downloaded installer directly otherwise.
 pub fn install_and_restart(downloaded: &Path) -> Result<InstallOutcome, String> {
     if !downloaded.exists() {
         return Err("Downloaded installer file was not found".into());
@@ -311,8 +601,15 @@ pub fn install_and_restart(downloaded: &Path) -> Result<InstallOutcome, String> 
             .filter(|app| app.is_dir() && app.parent().is_some_and(is_dir_writable));
 
         if let Some(target_app) = target_app {
+            let mnt_root = update_dir()?.join("mounts");
+            std::fs::create_dir_all(&mnt_root).map_err(|e| format!("Could not create mount folder: {e}"))?;
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = std::fs::set_permissions(&mnt_root, std::fs::Permissions::from_mode(0o700));
+            }
             let attach = Command::new("/usr/bin/hdiutil")
-                .args(["attach", "-nobrowse", "-readonly", "-mountrandom", "/tmp"])
+                .args(["attach", "-nobrowse", "-readonly", "-mountrandom"])
+                .arg(&mnt_root)
                 .arg(downloaded)
                 .output()
                 .map_err(|e| format!("Could not launch hdiutil: {e}"))?;
@@ -327,40 +624,23 @@ pub fn install_and_restart(downloaded: &Path) -> Result<InstallOutcome, String> 
             let stdout = String::from_utf8_lossy(&attach.stdout);
             let mount_point = parse_hdiutil_mount_point(&stdout)
                 .ok_or_else(|| "Could not determine mounted disk image location".to_string())?;
-            let detach = |mp: &Path| {
-                let _ = Command::new("/usr/bin/hdiutil")
-                    .args(["detach", "-quiet"])
-                    .arg(mp)
-                    .stdin(Stdio::null())
-                    .stdout(Stdio::null())
-                    .stderr(Stdio::null())
-                    .status();
-            };
+            let mut mount_guard = MountGuard(Some(mount_point.clone()));
 
             let preferred = mount_point.join("ModelDive.app");
             let source_app = if preferred.is_dir() {
                 preferred
             } else {
-                let found = std::fs::read_dir(&mount_point)
+                std::fs::read_dir(&mount_point)
                     .ok()
                     .and_then(|entries| {
                         entries
                             .filter_map(|e| e.ok().map(|d| d.path()))
                             .find(|p| p.is_dir() && p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("app")))
-                    });
-                match found {
-                    Some(p) => p,
-                    None => {
-                        detach(&mount_point);
-                        return Err("No ModelDive.app bundle found inside disk image".into());
-                    }
-                }
+                    })
+                    .ok_or_else(|| "No ModelDive.app bundle found inside disk image".to_string())?
             };
 
-            let Some(parent) = target_app.parent() else {
-                detach(&mount_point);
-                return Err("Invalid target app bundle path".into());
-            };
+            let parent = target_app.parent().ok_or_else(|| "Invalid target app bundle path".to_string())?;
             let bundle_name = target_app.file_name().and_then(|n| n.to_str()).unwrap_or("ModelDive.app");
             let staged = parent.join(format!(".{bundle_name}.new"));
             let backup = parent.join(format!(".{bundle_name}.bak"));
@@ -372,12 +652,13 @@ pub fn install_and_restart(downloaded: &Path) -> Result<InstallOutcome, String> 
                 .output()
                 .map_err(|e| {
                     let _ = std::fs::remove_dir_all(&staged);
-                    detach(&mount_point);
                     format!("Could not stage updated app bundle: {e}")
                 })?;
+            // Detach the DMG immediately after copying out of it (also covered by RAII Drop).
+            mount_guard.detach_now();
+
             if !ditto.status.success() {
                 let _ = std::fs::remove_dir_all(&staged);
-                detach(&mount_point);
                 let err = String::from_utf8_lossy(&ditto.stderr).trim().to_string();
                 return Err(if err.is_empty() {
                     "Could not copy updated app bundle".into()
@@ -385,37 +666,63 @@ pub fn install_and_restart(downloaded: &Path) -> Result<InstallOutcome, String> 
                     format!("Could not copy updated app bundle: {err}")
                 });
             }
-            if !staged.join("Contents/MacOS/modeldive").is_file() {
+
+            let exec_name = read_bundle_executable(&staged);
+            if !staged.join("Contents/MacOS").join(&exec_name).is_file() {
                 let _ = std::fs::remove_dir_all(&staged);
-                detach(&mount_point);
-                return Err("Staged app bundle is missing Contents/MacOS/modeldive".into());
+                return Err(format!("Staged app bundle is missing Contents/MacOS/{exec_name}"));
             }
 
+            // Verify the staged app bundle's macOS code signature before replacing the installed app.
+            let verify = Command::new("/usr/bin/codesign")
+                .args(["--verify", "--deep", "--strict"])
+                .arg(&staged)
+                .output()
+                .map_err(|e| {
+                    let _ = std::fs::remove_dir_all(&staged);
+                    format!("Could not run codesign verification: {e}")
+                })?;
+            if !verify.status.success() {
+                let _ = std::fs::remove_dir_all(&staged);
+                let err = String::from_utf8_lossy(&verify.stderr).trim().to_string();
+                return Err(if err.is_empty() {
+                    "Updated app bundle failed macOS code signature verification".into()
+                } else {
+                    format!("Updated app bundle failed code signature verification: {err}")
+                });
+            }
+
+            // Swap target -> backup, staged -> target, launch new app, and keep backup until
+            // relaunch is verified (rolling back automatically if launch fails).
             let script = r#"trap '' HUP
 pid="$1"
 target="$2"
 staged="$3"
 backup="$4"
-mount="$5"
+exec_name="$5"
 i=0
-while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 150 ]; do
+while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 200 ]; do
     sleep 0.1
     i=$((i + 1))
 done
 rm -rf "$backup"
 if mv "$target" "$backup"; then
     if mv "$staged" "$target"; then
-        rm -rf "$backup"
-        /usr/bin/hdiutil detach -quiet "$mount" 2>/dev/null || true
-        /usr/bin/open -n "$target"
+        if /usr/bin/open -n "$target"; then
+            sleep 2
+            if pgrep -f "$target/Contents/MacOS/$exec_name" >/dev/null 2>&1; then
+                rm -rf "$backup"
+            fi
+        else
+            rm -rf "$target"
+            mv "$backup" "$target" 2>/dev/null || true
+        fi
     else
         mv "$backup" "$target" 2>/dev/null || true
         rm -rf "$staged"
-        /usr/bin/hdiutil detach -quiet "$mount" 2>/dev/null || true
     fi
 else
     rm -rf "$staged"
-    /usr/bin/hdiutil detach -quiet "$mount" 2>/dev/null || true
 fi"#;
             let spawn_res = Command::new("/bin/sh")
                 .arg("-c")
@@ -425,7 +732,7 @@ fi"#;
                 .arg(&target_app)
                 .arg(&staged)
                 .arg(&backup)
-                .arg(&mount_point)
+                .arg(&exec_name)
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
@@ -433,7 +740,6 @@ fi"#;
                 .spawn();
             if let Err(e) = spawn_res {
                 let _ = std::fs::remove_dir_all(&staged);
-                detach(&mount_point);
                 return Err(format!("Could not launch updater helper: {e}"));
             }
             return Ok(InstallOutcome::RestartNow);
@@ -451,25 +757,56 @@ fi"#;
 
     #[cfg(target_os = "windows")]
     {
-        let is_msi = downloaded
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+        let ext = downloaded
             .extension()
             .and_then(|e| e.to_str())
-            .is_some_and(|e| e.eq_ignore_ascii_case("msi"));
-        if is_msi {
-            Command::new("msiexec")
-                .arg("/i")
-                .arg(downloaded)
-                .arg("/passive")
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        let cur_exe = std::env::current_exe().unwrap_or_default();
+
+        if ext == "msi" {
+            // Pass all dynamic paths/PID via environment variables (zero string interpolation or cmd.exe).
+            let ps = r#"$ErrorActionPreference='SilentlyContinue'; Wait-Process -Id ([int]$env:MD_UPD_PID) -Timeout 30; $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/i', $env:MD_UPD_INSTALLER, '/passive') -Wait -PassThru; if ($p -and $p.ExitCode -eq 0 -and $env:MD_UPD_EXE -and (Test-Path -LiteralPath $env:MD_UPD_EXE)) { Start-Process -FilePath $env:MD_UPD_EXE }"#;
+            Command::new("powershell.exe")
+                .args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", ps])
+                .env("MD_UPD_PID", std::process::id().to_string())
+                .env("MD_UPD_INSTALLER", downloaded)
+                .env("MD_UPD_EXE", &cur_exe)
+                .creation_flags(CREATE_NO_WINDOW)
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .spawn()
-                .map_err(|e| format!("Could not launch Windows Installer: {e}"))?;
+                .map_err(|e| format!("Could not launch Windows Installer helper: {e}"))?;
             return Ok(InstallOutcome::RestartNow);
         }
-        Command::new("cmd")
-            .args(["/C", "start", ""])
-            .arg(downloaded)
+
+        if ext == "zip" {
+            let exe_dir = cur_exe.parent().map(Path::to_path_buf).unwrap_or_default();
+            let ps = r#"$ErrorActionPreference='Stop'; try { Wait-Process -Id ([int]$env:MD_UPD_PID) -Timeout 30 -ErrorAction SilentlyContinue; $tmp = Join-Path $env:MD_UPD_DIR ('.update-' + $env:MD_UPD_PID); if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }; Expand-Archive -LiteralPath $env:MD_UPD_INSTALLER -DestinationPath $tmp -Force; $srcExe = Get-ChildItem -LiteralPath $tmp -Filter 'modeldive.exe' -Recurse | Select-Object -First 1; if ($srcExe) { $bak = $env:MD_UPD_EXE + '.bak'; if (Test-Path -LiteralPath $bak) { Remove-Item -LiteralPath $bak -Force }; Move-Item -LiteralPath $env:MD_UPD_EXE -Destination $bak -Force; try { Copy-Item -LiteralPath $srcExe.FullName -Destination $env:MD_UPD_EXE -Force; Start-Process -FilePath $env:MD_UPD_EXE; Remove-Item -LiteralPath $bak -Force -ErrorAction SilentlyContinue } catch { if (Test-Path -LiteralPath $bak) { Move-Item -LiteralPath $bak -Destination $env:MD_UPD_EXE -Force } } }; Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue } catch {}"#;
+            Command::new("powershell.exe")
+                .args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", ps])
+                .env("MD_UPD_PID", std::process::id().to_string())
+                .env("MD_UPD_INSTALLER", downloaded)
+                .env("MD_UPD_EXE", &cur_exe)
+                .env("MD_UPD_DIR", &exe_dir)
+                .creation_flags(CREATE_NO_WINDOW)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .map_err(|e| format!("Could not launch Windows ZIP updater: {e}"))?;
+            return Ok(InstallOutcome::RestartNow);
+        }
+
+        // Open other verified installer via PowerShell Start-Process with env var (no cmd /C start).
+        Command::new("powershell.exe")
+            .args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", "Start-Process -FilePath $env:MD_UPD_INSTALLER"])
+            .env("MD_UPD_INSTALLER", downloaded)
+            .creation_flags(CREATE_NO_WINDOW)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -495,15 +832,26 @@ pid="$1"
 src="$2"
 target="$3"
 new="$target.new"
+bak="$target.bak"
 i=0
-while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 150 ]; do
+while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 200 ]; do
     sleep 0.1
     i=$((i + 1))
 done
-if cp -f "$src" "$new" && chmod +x "$new" && mv -f "$new" "$target"; then
-    "$target" >/dev/null 2>&1 &
+if cp -f "$target" "$bak" && cp -f "$src" "$new" && chmod +x "$new" && mv -f "$new" "$target"; then
+    env -u APPDIR -u APPIMAGE -u LD_LIBRARY_PATH -u OWD "$target" >/dev/null 2>&1 &
+    child="$!"
+    sleep 1
+    if kill -0 "$child" 2>/dev/null; then
+        rm -f "$bak"
+    else
+        mv -f "$bak" "$target" 2>/dev/null || true
+    fi
 else
     rm -f "$new"
+    if [ ! -f "$target" ] && [ -f "$bak" ]; then
+        mv -f "$bak" "$target" 2>/dev/null || true
+    fi
 fi"#;
                     Command::new("/bin/sh")
                         .arg("-c")
@@ -546,29 +894,63 @@ mod tests {
         assert!(!is_newer("v0.2.0", "0.2.0"));
         assert!(!is_newer("0.1.9", "0.2.0"));
         assert!(is_newer("v0.3.0-rc1", "0.2.0"));
+        // SemVer 2.0.0 prerelease precedence: final > prerelease, rc10 > rc2 > rc1 > beta.
+        assert!(is_newer("0.3.0", "0.3.0-rc1"));
+        assert!(!is_newer("0.3.0-rc1", "0.3.0"));
+        assert!(is_newer("0.3.0-rc2", "0.3.0-rc1"));
+        assert!(is_newer("0.3.0-rc10", "0.3.0-rc2"));
+        assert!(is_newer("0.3.0-rc1", "0.3.0-beta.2"));
+        assert!(!is_newer("0.3.0+build5", "0.3.0"));
     }
 
     #[test]
-    fn selects_correct_installer_per_os() {
+    fn selects_correct_installer_per_os_and_arch() {
         let assets = vec![
-            obj! { "name" => "ModelDive-0.3.0-macos-universal.dmg", "browser_download_url" => "https://github.com/x/mac.dmg" },
-            obj! { "name" => "ModelDive-0.3.0-windows-x64.msi", "browser_download_url" => "https://github.com/x/win.msi" },
-            obj! { "name" => "ModelDive-0.3.0-windows-x64.zip", "browser_download_url" => "https://github.com/x/win.zip" },
-            obj! { "name" => "ModelDive-0.3.0-linux-x64.AppImage", "browser_download_url" => "https://github.com/x/linux.AppImage" },
-            obj! { "name" => "SHA256SUMS.txt", "browser_download_url" => "https://github.com/x/SHA256SUMS.txt" },
+            obj! { "name" => "ModelDive-0.3.0-macos-universal.dmg", "browser_download_url" => "https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/mac.dmg", "size" => 42_000_000i64 },
+            obj! { "name" => "ModelDive-0.3.0-windows-x64.msi", "browser_download_url" => "https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/win.msi" },
+            obj! { "name" => "ModelDive-0.3.0-windows-arm64.msi", "browser_download_url" => "https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/win-arm64.msi" },
+            obj! { "name" => "ModelDive-0.3.0-windows-x64.zip", "browser_download_url" => "https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/win.zip" },
+            obj! { "name" => "ModelDive-0.3.0-linux-x64.AppImage", "browser_download_url" => "https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/linux-x64.AppImage" },
+            obj! { "name" => "ModelDive-0.3.0-linux-arm64.AppImage", "browser_download_url" => "https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/linux-arm64.AppImage" },
+            obj! { "name" => "SHA256SUMS.txt", "browser_download_url" => "https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/SHA256SUMS.txt" },
         ];
-        assert_eq!(select_asset_for_os(&assets, "macos").unwrap().0, "ModelDive-0.3.0-macos-universal.dmg");
-        assert_eq!(select_asset_for_os(&assets, "windows").unwrap().0, "ModelDive-0.3.0-windows-x64.msi");
-        assert_eq!(select_asset_for_os(&assets, "linux").unwrap().0, "ModelDive-0.3.0-linux-x64.AppImage");
-        assert_eq!(find_checksums_url(&assets).as_deref(), Some("https://github.com/x/SHA256SUMS.txt"));
+        assert_eq!(select_asset_for_os_arch(&assets, "macos", "aarch64").unwrap().0, "ModelDive-0.3.0-macos-universal.dmg");
+        assert_eq!(select_asset_for_os_arch(&assets, "macos", "x86_64").unwrap().0, "ModelDive-0.3.0-macos-universal.dmg");
+        assert_eq!(select_asset_for_os_arch(&assets, "windows", "x86_64").unwrap().0, "ModelDive-0.3.0-windows-x64.msi");
+        assert_eq!(select_asset_for_os_arch(&assets, "windows", "aarch64").unwrap().0, "ModelDive-0.3.0-windows-arm64.msi");
+        assert_eq!(select_asset_for_os_arch(&assets, "linux", "x86_64").unwrap().0, "ModelDive-0.3.0-linux-x64.AppImage");
+        assert_eq!(select_asset_for_os_arch(&assets, "linux", "aarch64").unwrap().0, "ModelDive-0.3.0-linux-arm64.AppImage");
+        assert_eq!(find_checksums_url(&assets).as_deref(), Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/SHA256SUMS.txt"));
     }
 
     #[test]
-    fn parses_sha256sums_lines() {
+    fn parses_sha256sums_lines_with_blank_lines_and_comments() {
         let digest = "a".repeat(64);
-        let sums = format!("{digest}  ModelDive-0.3.0-macos-universal.dmg\n");
+        let sums = format!("\n# release checksums\n\n{digest}  *ModelDive-0.3.0-macos-universal.dmg\n\n");
         assert_eq!(expected_sha256(&sums, "ModelDive-0.3.0-macos-universal.dmg").as_deref(), Some(digest.as_str()));
         assert_eq!(expected_sha256(&sums, "other.dmg"), None);
+    }
+
+    #[test]
+    fn validates_trusted_github_urls_and_fails_closed_without_checksums() {
+        assert!(is_trusted_release_url("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/SHA256SUMS.txt"));
+        assert!(is_trusted_release_url("https://objects.githubusercontent.com/github-production-release-asset/foo"));
+        assert!(!is_trusted_release_url("https://github.com/evil/repo/releases/download/v1/SHA256SUMS.txt"));
+        assert!(!is_trusted_release_url("https://github.com@evil.example/AbdullahAfifyKhalil/ModelDive/releases/x"));
+        assert!(!is_trusted_release_url("http://github.com/AbdullahAfifyKhalil/ModelDive/releases/x"));
+
+        let missing_sums = ReleaseInfo {
+            version: "9.9.9".into(),
+            tag: "v9.9.9".into(),
+            html_url: RELEASES_PAGE.into(),
+            asset_name: Some("ModelDive-9.9.9-macos-universal.dmg".into()),
+            asset_url: Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v9.9.9/ModelDive-9.9.9-macos-universal.dmg".into()),
+            asset_size: None,
+            checksums_url: None,
+            notes: String::new(),
+        };
+        let err = download_and_verify(&missing_sums, &Progress::default()).unwrap_err();
+        assert!(err.contains("SHA256SUMS.txt"), "{err}");
     }
 
     #[test]

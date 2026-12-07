@@ -441,7 +441,9 @@ fn regression(model: &Element, cx: &Ctx, classifier: bool, labels: Json, source:
     if tables.is_empty() {
         bail!("RegressionModel without a RegressionTable");
     }
-    let mut coef = vec![0f64; tables.len() * f];
+    const MAX_COEF: usize = 1 << 24;
+    let coef_len = tables.len().checked_mul(f).filter(|&n| n <= MAX_COEF).ok_or_else(|| crate::Error::new("RegressionModel coefficient matrix too large"))?;
+    let mut coef = vec![0f64; coef_len];
     let mut icp = Vec::new();
     let mut order = Vec::new();
     for (r, table) in tables.iter().enumerate() {
@@ -466,7 +468,8 @@ fn regression(model: &Element, cx: &Ctx, classifier: bool, labels: Json, source:
     }
     // Reorder the tables to class order.
     let classes = cx.classes.len();
-    let mut c2 = vec![0f64; classes * f];
+    let c2_len = classes.checked_mul(f).filter(|&n| n <= MAX_COEF).ok_or_else(|| crate::Error::new("RegressionModel class coefficient matrix too large"))?;
+    let mut c2 = vec![0f64; c2_len];
     let mut i2 = vec![0f64; classes];
     for (r, &c) in order.iter().enumerate() {
         if c < classes {

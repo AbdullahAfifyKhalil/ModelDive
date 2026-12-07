@@ -302,6 +302,9 @@ impl View for Translate {
     fn reset(&mut self) {
         *self = Translate::default();
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         if self.tokens.is_empty() {
             return "Translate view: nothing translated yet.".into();
@@ -815,6 +818,9 @@ impl View for Listen {
     fn reset(&mut self) {
         *self = Listen::default();
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn wants_path(&self) -> bool {
         self.choosing
     }
@@ -1252,6 +1258,9 @@ impl View for See {
     }
     fn hint(&self) -> &'static str {
         mark("Show the model a picture and watch each layer: which patches it attends to, and how its features grow")
+    }
+    fn syncs_workspace(&self) -> bool {
+        true
     }
     fn scene(&self, ctx: &Ctx) -> Option<crate::xr::scene::Scene> {
         use crate::xr::families::{map_stack, stats, MapLayer};

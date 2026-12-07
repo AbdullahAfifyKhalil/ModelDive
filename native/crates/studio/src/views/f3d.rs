@@ -77,11 +77,31 @@ pub fn scene_spec(what: &'static str) -> ActionSpec {
 }
 
 impl Stage {
+    /// True if `set(key, ...)` would actually rebuild/upload the scene (lets callers skip
+    /// expensive scene construction every frame when nothing changed).
+    pub fn needs_key(&self, key: &str) -> bool {
+        key != self.s3.key || self.s3.scene.is_none()
+    }
+
     /// Take a new scene when its key changed (parts morph from where they were).
     pub fn set(&mut self, key: String, scene: Scene, now: f64) {
-        if key != self.s3.key || self.s3.scene.is_none() {
+        if self.needs_key(&key) {
             self.s3.set_scene(key, scene, now);
         }
+    }
+
+    /// Finalize/abort any active recording and clear scene/flight state on model switch or reset.
+    pub fn reset(&mut self) {
+        #[cfg(target_os = "macos")]
+        if let Some(v) = self.video.take() {
+            let _ = v.finish();
+        }
+        self.fly = None;
+        self.video_path = None;
+        self.video_error = None;
+        self.s3.scene = None;
+        self.s3.key.clear();
+        self.scripted = false;
     }
 
     pub fn scene(&self) -> Option<Scene> {
@@ -191,7 +211,7 @@ impl Stage {
             }
             if fl::CHANGED.swap(false, Ordering::Relaxed) {
                 ctx.settings.legend_shown = fl::legend();
-                ctx.settings.save();
+                ctx.settings.save_async();
             }
         }
         #[cfg(target_os = "macos")]
@@ -260,6 +280,15 @@ impl Stage {
     /// Frame time and parts drawn, for `context` and the status line.
     pub fn stats(&self) -> String {
         self.s3.stats()
+    }
+}
+
+impl Drop for Stage {
+    fn drop(&mut self) {
+        #[cfg(target_os = "macos")]
+        if let Some(v) = self.video.take() {
+            let _ = v.finish();
+        }
     }
 }
 

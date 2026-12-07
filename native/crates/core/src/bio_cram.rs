@@ -21,9 +21,15 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 
-use crate::bio::{crc32, gunzip, gzip_stored, ref_span, Sam, SamRec};
+use crate::bio::{crc32, gunzip, gzip_stored, ref_span, MateInfo, Sam, SamRec};
 
 const MAX_BLOCK_BYTES: usize = 256 << 20;
+const MAX_RECORDS: usize = 2_000_000;
+const MAX_READ_LEN: usize = 16_000_000;
+const MAX_FEATS: usize = 1_000_000;
+const MAX_HUFF_SYMS: usize = 65_536;
+const MAX_MAP_ENTRIES: usize = 65_536;
+const MAX_ENCODING_DEPTH: u8 = 16;
 const RANS_BYTE_L: u32 = 1 << 23;
 const RANS_TOTFREQ_BITS: u32 = 12;
 const RANS_TOTFREQ: usize = 1 << RANS_TOTFREQ_BITS;
@@ -84,6 +90,8 @@ const TOK_END: u8 = 13;
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CramRead {
     pub sam: Sam,
+    /// Per-record mate-pair info (`RNEXT`, `PNEXT`, `TLEN`), aligned with `sam.recs`.
+    pub mates: Vec<MateInfo>,
     pub major: u8,
     pub minor: u8,
     /// Number of reference-compressed slices whose reference contig was absent (reference-matched
@@ -127,8 +135,9 @@ pub fn read_cram_with_refs(data: &[u8], ext_refs: &[(String, String)]) -> Result
             break;
         }
         let body_len = usize::try_from(ch.length).map_err(|_| "CRAM: negative container length")?;
-        let body = data.get(pos..pos + body_len).ok_or("CRAM: truncated container body")?;
-        pos += body_len;
+        let body_end = pos.checked_add(body_len).ok_or("CRAM: container length overflow")?;
+        let body = data.get(pos..body_end).ok_or("CRAM: truncated container body")?;
+        pos = body_end;
 
         if body.is_empty() {
             continue;
@@ -200,6 +209,7 @@ pub fn read_cram_with_refs(data: &[u8], ext_refs: &[(String, String)]) -> Result
                 &out.sam.refs,
                 &rg_ids,
                 &mut out.sam.recs,
+                &mut out.mates,
                 &mut slice_missing_ref,
             )?;
             if slice_missing_ref {
@@ -221,21 +231,122 @@ fn read_u8(data: &[u8], pos: &mut usize) -> Result<u8, String> {
 }
 
 fn read_u16_le(data: &[u8], pos: &mut usize) -> Result<u16, String> {
-    let s = data.get(*pos..*pos + 2).ok_or("CRAM: unexpected EOF (u16)")?;
-    *pos += 2;
+    let end = pos.checked_add(2).ok_or("CRAM: unexpected EOF (u16)")?;
+    let s = data.get(*pos..end).ok_or("CRAM: unexpected EOF (u16)")?;
+    *pos = end;
     Ok(u16::from_le_bytes([s[0], s[1]]))
 }
 
 fn read_i32_le(data: &[u8], pos: &mut usize) -> Result<i32, String> {
-    let s = data.get(*pos..*pos + 4).ok_or("CRAM: unexpected EOF (i32)")?;
-    *pos += 4;
+    let end = pos.checked_add(4).ok_or("CRAM: unexpected EOF (i32)")?;
+    let s = data.get(*pos..end).ok_or("CRAM: unexpected EOF (i32)")?;
+    *pos = end;
     Ok(i32::from_le_bytes([s[0], s[1], s[2], s[3]]))
 }
 
 fn read_u32_le(data: &[u8], pos: &mut usize) -> Result<u32, String> {
-    let s = data.get(*pos..*pos + 4).ok_or("CRAM: unexpected EOF (u32)")?;
-    *pos += 4;
+    let end = pos.checked_add(4).ok_or("CRAM: unexpected EOF (u32)")?;
+    let s = data.get(*pos..end).ok_or("CRAM: unexpected EOF (u32)")?;
+    *pos = end;
     Ok(u32::from_le_bytes([s[0], s[1], s[2], s[3]]))
+}
+
+fn slice_checked<'a>(data: &'a [u8], pos: &mut usize, len: usize, msg: &str) -> Result<&'a [u8], String> {
+    let end = pos.checked_add(len).ok_or_else(|| msg.to_string())?;
+    let s = data.get(*pos..end).ok_or_else(|| msg.to_string())?;
+    *pos = end;
+    Ok(s)
+}
+
+/// RFC 1321 MD5 digest (used to verify CRAM slice reference MD5 checksums).
+fn md5(data: &[u8]) -> [u8; 16] {
+    const S: [u32; 64] = [
+        7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+        5,  9, 14, 20, 5,  9, 14, 20, 5,  9, 14, 20, 5,  9, 14, 20,
+        4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+        6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+    ];
+    const K: [u32; 64] = [
+        0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+        0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+        0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+        0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+        0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c, 0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+        0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05, 0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+        0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039, 0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+        0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1, 0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391,
+    ];
+    let mut a0 = 0x6745_2301u32;
+    let mut b0 = 0xefcd_ab89u32;
+    let mut c0 = 0x98ba_dcfeu32;
+    let mut d0 = 0x1032_5476u32;
+    let bit_len = (data.len() as u64).wrapping_mul(8);
+    let mut msg = data.to_vec();
+    msg.push(0x80);
+    while msg.len() % 64 != 56 {
+        msg.push(0);
+    }
+    msg.extend_from_slice(&bit_len.to_le_bytes());
+    for chunk in msg.chunks_exact(64) {
+        let mut m = [0u32; 16];
+        for (i, w) in m.iter_mut().enumerate() {
+            *w = u32::from_le_bytes([chunk[4 * i], chunk[4 * i + 1], chunk[4 * i + 2], chunk[4 * i + 3]]);
+        }
+        let (mut a, mut b, mut c, mut d) = (a0, b0, c0, d0);
+        for i in 0..64 {
+            let (f, g) = match i {
+                0..=15 => ((b & c) | ((!b) & d), i),
+                16..=31 => ((d & b) | ((!d) & c), (5 * i + 1) % 16),
+                32..=47 => (b ^ c ^ d, (3 * i + 5) % 16),
+                _ => (c ^ (b | (!d)), (7 * i) % 16),
+            };
+            let temp = d;
+            d = c;
+            c = b;
+            b = b.wrapping_add(a.wrapping_add(f).wrapping_add(K[i]).wrapping_add(m[g]).rotate_left(S[i]));
+            a = temp;
+        }
+        a0 = a0.wrapping_add(a);
+        b0 = b0.wrapping_add(b);
+        c0 = c0.wrapping_add(c);
+        d0 = d0.wrapping_add(d);
+    }
+    let mut out = [0u8; 16];
+    out[0..4].copy_from_slice(&a0.to_le_bytes());
+    out[4..8].copy_from_slice(&b0.to_le_bytes());
+    out[8..12].copy_from_slice(&c0.to_le_bytes());
+    out[12..16].copy_from_slice(&d0.to_le_bytes());
+    out
+}
+
+fn adler32(data: &[u8]) -> u32 {
+    const MOD: u32 = 65_521;
+    let (mut s1, mut s2) = (1u32, 0u32);
+    for chunk in data.chunks(5552) {
+        for &b in chunk {
+            s1 += b as u32;
+            s2 += s1;
+        }
+        s1 %= MOD;
+        s2 %= MOD;
+    }
+    (s2 << 16) | s1
+}
+
+fn zlib_decompress(data: &[u8], expected: usize) -> Result<Vec<u8>, String> {
+    if data.len() < 6 {
+        return Err("CRAM zlib: truncated stream".into());
+    }
+    let (cmf, flg) = (data[0], data[1]);
+    if (cmf & 0x0f) != 8 || (cmf >> 4) > 7 || ((u16::from(cmf) * 256 + u16::from(flg)) % 31) != 0 || (flg & 0x20) != 0 {
+        return Err("CRAM zlib: invalid header".into());
+    }
+    let want_adler = u32::from_be_bytes([data[data.len() - 4], data[data.len() - 3], data[data.len() - 2], data[data.len() - 1]]);
+    let out = crate::readers::inflate::inflate_max(&data[2..data.len() - 4], expected.min(MAX_BLOCK_BYTES), MAX_BLOCK_BYTES).map_err(|e| e.to_string())?;
+    if adler32(&out) != want_adler {
+        return Err("CRAM zlib: Adler-32 mismatch".into());
+    }
+    Ok(out)
 }
 
 /// Decode one unsigned LEB128 variable-length 32-bit integer (`htscodecs/varint.h`, CRAM v3.1).
@@ -767,8 +878,7 @@ fn decode_rans16_o1_raw(buf: &[u8], out_sz: usize, n_lanes: usize) -> Result<Vec
         if u_size > MAX_BLOCK_BYTES {
             return Err("CRAM rANS Nx16 O1: compressed table size exceeds limit".into());
         }
-        let c_slice = buf.get(pos..pos + c_size).ok_or("CRAM rANS Nx16 O1: truncated compressed table")?;
-        pos += c_size;
+        let c_slice = slice_checked(buf, &mut pos, c_size, "CRAM rANS Nx16 O1: truncated compressed table")?;
         let raw_tab = decode_rans16_o0_raw(c_slice, u_size, 4)?;
         let mut tpos = 0usize;
         parse_rans16_o1_tables(&raw_tab, &mut tpos, shift)?
@@ -841,8 +951,7 @@ fn rans_nx16_decompress_inner(data: &[u8], expected_size: Option<usize>, depth: 
         let mut out = vec![0u8; out_sz];
         for (j, clen) in clens.into_iter().enumerate() {
             let ulen = out_sz / n_stripes + usize::from(j < out_sz % n_stripes);
-            let sub = data.get(pos..pos + clen).ok_or("CRAM rANS Nx16 STRIPE: truncated sub-stream")?;
-            pos += clen;
+            let sub = slice_checked(data, &mut pos, clen, "CRAM rANS Nx16 STRIPE: truncated sub-stream")?;
             let (dec, _) = rans_nx16_decompress_inner(sub, Some(ulen), depth + 1)?;
             if dec.len() != ulen {
                 return Err(format!("CRAM rANS Nx16 STRIPE: stripe {j} decoded to {} B, expected {ulen} B", dec.len()));
@@ -860,8 +969,7 @@ fn rans_nx16_decompress_inner(data: &[u8], expected_size: Option<usize>, depth: 
         if nsym == 0 || nsym > 16 {
             return Err(format!("CRAM rANS Nx16 PACK: invalid symbol count {nsym}"));
         }
-        let pmap = data.get(pos..pos + nsym).ok_or("CRAM rANS Nx16 PACK: truncated alphabet")?.to_vec();
-        pos += nsym;
+        let pmap = slice_checked(data, &mut pos, nsym, "CRAM rANS Nx16 PACK: truncated alphabet")?.to_vec();
         let packed_sz = read_var_u32(data, &mut pos)? as usize;
         if packed_sz > MAX_BLOCK_BYTES {
             return Err("CRAM rANS Nx16 PACK: packed size exceeds limit".into());
@@ -877,17 +985,14 @@ fn rans_nx16_decompress_inner(data: &[u8], expected_size: Option<usize>, depth: 
         let meta_flag = read_var_u32(data, &mut pos)? as usize;
         let meta = if meta_flag & 1 != 0 {
             let mlen = meta_flag >> 1;
-            let m = data.get(pos..pos + mlen).ok_or("CRAM rANS Nx16 RLE: truncated raw meta")?.to_vec();
-            pos += mlen;
-            m
+            slice_checked(data, &mut pos, mlen, "CRAM rANS Nx16 RLE: truncated raw meta")?.to_vec()
         } else {
             let u_len = meta_flag >> 1;
             let c_len = read_var_u32(data, &mut pos)? as usize;
             if u_len > MAX_BLOCK_BYTES {
                 return Err("CRAM rANS Nx16 RLE: meta size exceeds limit".into());
             }
-            let c = data.get(pos..pos + c_len).ok_or("CRAM rANS Nx16 RLE: truncated compressed meta")?;
-            pos += c_len;
+            let c = slice_checked(data, &mut pos, c_len, "CRAM rANS Nx16 RLE: truncated compressed meta")?;
             decode_rans16_o0_raw(c, u_len, 4)?
         };
         let lit_sz = read_var_u32(data, &mut pos)? as usize;
@@ -1108,8 +1213,7 @@ fn arith_decompress_inner(data: &[u8], expected_size: Option<usize>, depth: u8) 
         let mut out = vec![0u8; out_sz];
         for (j, clen) in clens.into_iter().enumerate() {
             let ulen = out_sz / n_stripes + usize::from(j < out_sz % n_stripes);
-            let sub = data.get(pos..pos + clen).ok_or("CRAM arith STRIPE: truncated sub-stream")?;
-            pos += clen;
+            let sub = slice_checked(data, &mut pos, clen, "CRAM arith STRIPE: truncated sub-stream")?;
             let (dec, _) = arith_decompress_inner(sub, Some(ulen), depth + 1)?;
             if dec.len() != ulen {
                 return Err(format!("CRAM arith STRIPE: stripe {j} decoded to {} B, expected {ulen} B", dec.len()));
@@ -1127,8 +1231,7 @@ fn arith_decompress_inner(data: &[u8], expected_size: Option<usize>, depth: u8) 
         if nsym == 0 || nsym > 16 {
             return Err(format!("CRAM arith PACK: invalid symbol count {nsym}"));
         }
-        let pmap = data.get(pos..pos + nsym).ok_or("CRAM arith PACK: truncated alphabet")?.to_vec();
-        pos += nsym;
+        let pmap = slice_checked(data, &mut pos, nsym, "CRAM arith PACK: truncated alphabet")?.to_vec();
         let packed_sz = read_var_u32(data, &mut pos)? as usize;
         if packed_sz > MAX_BLOCK_BYTES {
             return Err("CRAM arith PACK: packed size exceeds limit".into());
@@ -1144,17 +1247,14 @@ fn arith_decompress_inner(data: &[u8], expected_size: Option<usize>, depth: u8) 
         let meta_flag = read_var_u32(data, &mut pos)? as usize;
         let meta = if meta_flag & 1 != 0 {
             let mlen = meta_flag >> 1;
-            let m = data.get(pos..pos + mlen).ok_or("CRAM arith RLE: truncated raw meta")?.to_vec();
-            pos += mlen;
-            m
+            slice_checked(data, &mut pos, mlen, "CRAM arith RLE: truncated raw meta")?.to_vec()
         } else {
             let u_len = meta_flag >> 1;
             let c_len = read_var_u32(data, &mut pos)? as usize;
             if u_len > MAX_BLOCK_BYTES {
                 return Err("CRAM arith RLE: meta size exceeds limit".into());
             }
-            let c = data.get(pos..pos + c_len).ok_or("CRAM arith RLE: truncated compressed meta")?;
-            pos += c_len;
+            let c = slice_checked(data, &mut pos, c_len, "CRAM arith RLE: truncated compressed meta")?;
             decode_arith_o0_raw(c, u_len)?
         };
         let lit_sz = read_var_u32(data, &mut pos)? as usize;
@@ -1173,6 +1273,18 @@ fn arith_decompress_inner(data: &[u8], expected_size: Option<usize>, depth: u8) 
     } else if order & ARITH_EXT != 0 {
         if rest.starts_with(b"BZh") {
             crate::codec::bzip2::decompress(rest, stage_sz.saturating_add(1)).map_err(|e| format!("CRAM arith EXT bzip2: {e}"))?
+        } else if rest.starts_with(&[0x1f, 0x8b]) {
+            gunzip(rest).map_err(|e| format!("CRAM arith EXT gzip: {e}"))?
+        } else if crate::codec::xz::sniff_xz(rest) {
+            crate::codec::xz::decompress_xz(rest, stage_sz.saturating_add(1)).map_err(|e| format!("CRAM arith EXT xz: {e}"))?
+        } else if rest.starts_with(&[0x28, 0xb5, 0x2f, 0xfd]) {
+            crate::codec::zstd::decompress(rest, stage_sz.saturating_add(1)).map_err(|e| format!("CRAM arith EXT zstd: {e}"))?
+        } else if let Ok(z) = zlib_decompress(rest, stage_sz) {
+            if z.len() == stage_sz {
+                z
+            } else {
+                rans_nx16_decompress(rest, Some(stage_sz))?.0
+            }
         } else {
             rans_nx16_decompress(rest, Some(stage_sz))?.0
         }
@@ -1237,7 +1349,23 @@ fn fqz_read_array(data: &[u8], pos: &mut usize, len: usize) -> Result<Vec<u8>, S
 }
 
 /// Decompress a CRAM v3.1 Method 7 (**FQZcomp**) quality score block payload.
+/// Uses canonical GA4GH CRAM v3.1 / `htscodecs` encoding (RLE 256-entry `stab` and countdown
+/// `ptab[min(1023, rlen - i)]`).
 pub fn fqzcomp_decompress(data: &[u8]) -> Result<Vec<u8>, String> {
+    match fqzcomp_decompress_inner(data, true, true) {
+        Ok(out) => Ok(out),
+        Err(primary_err) => {
+            // Compatibility fallback for legacy raw-selector-table test vectors when GFLAG_HAVE_SFLAG is set.
+            if let Ok(out) = fqzcomp_decompress_inner(data, false, false) {
+                Ok(out)
+            } else {
+                Err(primary_err)
+            }
+        }
+    }
+}
+
+fn fqzcomp_decompress_inner(data: &[u8], rle_stab: bool, countdown_ptab: bool) -> Result<Vec<u8>, String> {
     let mut pos = 0usize;
     let vers = read_u8(data, &mut pos)?;
     if vers != 5 {
@@ -1256,16 +1384,25 @@ pub fn fqzcomp_decompress(data: &[u8]) -> Result<Vec<u8>, String> {
     if nparam == 0 {
         return Err("CRAM FQZcomp: zero parameter blocks".into());
     }
-    let stab: Vec<u8> = if gflags & FQZ_GFLAG_HAVE_SFLAG != 0 {
+    let (stab, n_sel_syms): (Vec<u8>, usize) = if gflags & FQZ_GFLAG_HAVE_SFLAG != 0 {
         let max_sel = read_u8(data, &mut pos)? as usize;
-        if max_sel == 0 {
-            return Err("CRAM FQZcomp: empty selector table".into());
+        if rle_stab {
+            // GA4GH CRAM v3.1 / htscodecs fqzcomp_qual.c: 256-entry RLE selector table.
+            let s = fqz_read_array(data, &mut pos, 256)?;
+            let n_sel = (max_sel + 1).min(256);
+            if s[..n_sel].iter().any(|&p| (p as usize) >= nparam) {
+                return Err("CRAM FQZcomp: selector table entry exceeds parameter count".into());
+            }
+            (s, n_sel)
+        } else {
+            if max_sel == 0 {
+                return Err("CRAM FQZcomp: empty selector table".into());
+            }
+            let s = slice_checked(data, &mut pos, max_sel, "CRAM FQZcomp: truncated selector table")?.to_vec();
+            (s, max_sel)
         }
-        let s = data.get(pos..pos + max_sel).ok_or("CRAM FQZcomp: truncated selector table")?.to_vec();
-        pos += max_sel;
-        s
     } else {
-        (0..nparam as u8).collect()
+        ((0..nparam as u8).collect(), nparam)
     };
 
     let mut params = Vec::with_capacity(nparam);
@@ -1292,9 +1429,7 @@ pub fn fqzcomp_decompress(data: &[u8]) -> Result<Vec<u8>, String> {
         }
         let fixed_len = if !do_len { read_var_u32(data, &mut pos)? as usize } else { 0 };
         let qmap = if pflags & FQZ_PFLAG_HAVE_QMAP != 0 {
-            let m = data.get(pos..pos + nsym).ok_or("CRAM FQZcomp: truncated qmap")?.to_vec();
-            pos += nsym;
-            m
+            slice_checked(data, &mut pos, nsym, "CRAM FQZcomp: truncated qmap")?.to_vec()
         } else {
             (0..nsym).map(|i| i as u8).collect()
         };
@@ -1322,8 +1457,8 @@ pub fn fqzcomp_decompress(data: &[u8]) -> Result<Vec<u8>, String> {
         params.push(FqzParam { context, nsym, qbits, qshift, qloc, sloc, ploc, dloc, fixed_len, do_dedup, do_len, do_sel, do_pos, do_delta, qmap, qtab, ptab, dtab });
     }
 
-    let mut rc = RangeDecoder::new(&data[pos..]);
-    let mut model_sel = SimpleModel::new(stab.len().max(1), 0x3fff, 8);
+    let mut rc = RangeDecoder::new(data.get(pos..).ok_or("CRAM FQZcomp: truncated arithmetic stream")?);
+    let mut model_sel = SimpleModel::new(n_sel_syms.max(1), 0x3fff, 8);
     let mut model_len = [
         SimpleModel::new(256, 0x3fff, 8),
         SimpleModel::new(256, 0x3fff, 8),
@@ -1334,7 +1469,7 @@ pub fn fqzcomp_decompress(data: &[u8]) -> Result<Vec<u8>, String> {
     let mut model_dup = SimpleModel::new(2, 0x3fff, 8);
     let mut model_qual: Vec<Option<Box<SimpleModel>>> = (0..65536).map(|_| None).collect();
 
-    let mut out = Vec::with_capacity(out_sz);
+    let mut out = Vec::with_capacity(out_sz.min(65_536));
     let mut prev_read: Vec<u8> = Vec::new();
     let mut read_guard = 0usize;
 
@@ -1372,19 +1507,21 @@ pub fn fqzcomp_decompress(data: &[u8]) -> Result<Vec<u8>, String> {
             let mut qctx = 0u32;
             let mut delta = 0u32;
             let mut prev_q = 0u8;
-            let qmask = (1u32 << p.qbits) - 1;
-            let mut decoded = Vec::with_capacity(rlen);
+            let qmask = (1u32 << (p.qbits as u32)) - 1;
+            let mut decoded = Vec::with_capacity(rlen.min(65_536));
             for i in 0..rlen {
                 let mut ctx = p.context as u32;
-                ctx = ctx.wrapping_add((qctx & qmask) << p.qloc);
+                ctx = ctx.wrapping_add((qctx & qmask).wrapping_shl(p.qloc as u32));
                 if p.do_sel || any_sel {
-                    ctx = ctx.wrapping_add((sel as u32) << p.sloc);
+                    ctx = ctx.wrapping_add((sel as u32).wrapping_shl(p.sloc as u32));
                 }
                 if p.do_pos {
-                    ctx = ctx.wrapping_add((p.ptab[i.min(1023)] as u32) << p.ploc);
+                    // Canonical htscodecs counts position down from rlen..=1 (`x = len; ...; x--`).
+                    let p_idx = if countdown_ptab { (rlen - i).min(1023) } else { i.min(1023) };
+                    ctx = ctx.wrapping_add((p.ptab[p_idx] as u32).wrapping_shl(p.ploc as u32));
                 }
                 if p.do_delta {
-                    ctx = ctx.wrapping_add((p.dtab[delta.min(255) as usize] as u32) << p.dloc);
+                    ctx = ctx.wrapping_add((p.dtab[delta.min(255) as usize] as u32).wrapping_shl(p.dloc as u32));
                 }
                 let ctx16 = (ctx & 0xffff) as usize;
                 let m = model_qual[ctx16].get_or_insert_with(|| Box::new(SimpleModel::new(p.nsym, 0x3fff, 8)));
@@ -1476,7 +1613,7 @@ impl TokStreams {
 }
 
 /// Decompress a CRAM v3.1 Method 8 (**tok3 Name Tokeniser**) block payload over rANS Nx16 or
-/// adaptive arithmetic token sub-streams.
+/// adaptive arithmetic token sub-streams (supporting multi-block concatenated token streams).
 pub fn tok3_decompress(data: &[u8]) -> Result<Vec<u8>, String> {
     let mut pos = 0usize;
     let out_sz = read_u32_le(data, &mut pos)? as usize;
@@ -1485,11 +1622,15 @@ pub fn tok3_decompress(data: &[u8]) -> Result<Vec<u8>, String> {
     if out_sz > MAX_BLOCK_BYTES {
         return Err(format!("CRAM tok3: uncompressed size {out_sz} exceeds limit"));
     }
+    if nreads > MAX_RECORDS || nreads > out_sz.saturating_add(1) {
+        return Err(format!("CRAM tok3: read count {nreads} exceeds limit"));
+    }
     if nreads == 0 || out_sz == 0 {
         return Ok(Vec::new());
     }
 
     let mut streams = TokStreams::new();
+    let mut total_stream_bytes = 0usize;
     while pos < data.len() {
         let t_raw = read_u8(data, &mut pos)?;
         let t_type = t_raw & 0x7f;
@@ -1501,22 +1642,30 @@ pub fn tok3_decompress(data: &[u8]) -> Result<Vec<u8>, String> {
             streams.map.insert((t_col, t_type), src_idx);
         } else {
             let clen = read_var_u32(data, &mut pos)? as usize;
-            let sub = data.get(pos..pos + clen).ok_or("CRAM tok3: truncated sub-stream")?;
-            pos += clen;
+            let sub = slice_checked(data, &mut pos, clen, "CRAM tok3: truncated sub-stream")?;
             let decoded = if use_arith != 0 {
                 arith_decompress(sub, None)?.0
             } else {
                 rans_nx16_decompress(sub, None)?.0
             };
-            let idx = streams.bufs.len();
-            streams.bufs.push((decoded, 0));
-            streams.map.insert((t_col, t_type), idx);
+            total_stream_bytes = total_stream_bytes.saturating_add(decoded.len());
+            if total_stream_bytes > MAX_BLOCK_BYTES.saturating_mul(2) {
+                return Err("CRAM tok3: total decoded sub-stream bytes exceed limit".into());
+            }
+            // Multi-block tok3: subsequent chunks for the same (col, type) append to the stream.
+            if let Some(&existing_idx) = streams.map.get(&(t_col, t_type)) {
+                streams.bufs[existing_idx].0.extend_from_slice(&decoded);
+            } else {
+                let idx = streams.bufs.len();
+                streams.bufs.push((decoded, 0));
+                streams.map.insert((t_col, t_type), idx);
+            }
         }
     }
 
-    let mut out = Vec::with_capacity(out_sz);
-    let mut prev_names: Vec<Vec<u8>> = Vec::with_capacity(nreads);
-    let mut prev_tokens: Vec<Vec<TokVal>> = Vec::with_capacity(nreads);
+    let mut out = Vec::with_capacity(out_sz.min(65_536));
+    let mut prev_names: Vec<Vec<u8>> = Vec::with_capacity(nreads.min(65_536));
+    let mut prev_tokens: Vec<Vec<TokVal>> = Vec::with_capacity(nreads.min(65_536));
 
     for i in 0..nreads {
         let mut base = i.saturating_sub(1);
@@ -1611,6 +1760,9 @@ pub fn tok3_decompress(data: &[u8]) -> Result<Vec<u8>, String> {
             col = col.checked_add(1).ok_or("CRAM tok3: column count overflow (>255)")?;
         }
 
+        if out.len().saturating_add(name.len()) > out_sz {
+            return Err("CRAM tok3: decoded output exceeds expected size".into());
+        }
         out.extend_from_slice(&name);
         if out.len() < out_sz {
             out.push(0);
@@ -1673,11 +1825,10 @@ fn read_block(data: &[u8], pos: &mut usize, codecs_seen: &mut BTreeSet<String>) 
     let content_id = read_itf8(data, pos)?;
     let comp_size = usize::try_from(read_itf8(data, pos)?).map_err(|_| "CRAM: negative block compressed size")?;
     let raw_size = usize::try_from(read_itf8(data, pos)?).map_err(|_| "CRAM: negative block raw size")?;
-    if raw_size > MAX_BLOCK_BYTES {
-        return Err(format!("CRAM: block raw size {raw_size} exceeds limit"));
+    if raw_size > MAX_BLOCK_BYTES || comp_size > MAX_BLOCK_BYTES {
+        return Err(format!("CRAM: block size ({comp_size}/{raw_size}) exceeds limit"));
     }
-    let payload = data.get(*pos..*pos + comp_size).ok_or("CRAM: truncated block payload")?;
-    *pos += comp_size;
+    let payload = slice_checked(data, pos, comp_size, "CRAM: truncated block payload")?;
     let block_end = *pos;
     let stored_crc = read_u32_le(data, pos)?;
     let computed_crc = crc32(&data[start..block_end]);
@@ -1788,10 +1939,16 @@ enum Encoding {
 }
 
 fn parse_encoding(data: &[u8], pos: &mut usize) -> Result<Encoding, String> {
+    parse_encoding_depth(data, pos, 0)
+}
+
+fn parse_encoding_depth(data: &[u8], pos: &mut usize, depth: u8) -> Result<Encoding, String> {
+    if depth > MAX_ENCODING_DEPTH {
+        return Err("CRAM: encoding nesting depth exceeded".into());
+    }
     let codec_id = read_itf8(data, pos)?;
     let plen = usize::try_from(read_itf8(data, pos)?).map_err(|_| "CRAM: negative encoding params length")?;
-    let pdata = data.get(*pos..*pos + plen).ok_or("CRAM: truncated encoding params")?;
-    *pos += plen;
+    let pdata = slice_checked(data, pos, plen, "CRAM: truncated encoding params")?;
     let mut pp = 0usize;
     match codec_id {
         0 => Ok(Encoding::Null),
@@ -1806,7 +1963,10 @@ fn parse_encoding(data: &[u8], pos: &mut usize) -> Result<Encoding, String> {
         }
         3 => {
             let nsym = usize::try_from(read_itf8(pdata, &mut pp)?).map_err(|_| "CRAM Huffman: negative symbol count")?;
-            let mut syms = Vec::with_capacity(nsym);
+            if nsym > MAX_HUFF_SYMS {
+                return Err(format!("CRAM Huffman: symbol count {nsym} exceeds limit"));
+            }
+            let mut syms = Vec::with_capacity(nsym.min(4096));
             for _ in 0..nsym {
                 syms.push(read_itf8(pdata, &mut pp)?);
             }
@@ -1814,13 +1974,16 @@ fn parse_encoding(data: &[u8], pos: &mut usize) -> Result<Encoding, String> {
             if nlen != nsym {
                 return Err(format!("CRAM Huffman: symbol count {nsym} != bit-length count {nlen}"));
             }
-            let mut pairs = Vec::with_capacity(nsym);
+            let mut pairs = Vec::with_capacity(nsym.min(4096));
             for sym in syms {
                 let len = u32::try_from(read_itf8(pdata, &mut pp)?).map_err(|_| "CRAM Huffman: negative bit length")?;
-                if len > 32 {
-                    return Err(format!("CRAM Huffman: bit length {len} > 32"));
+                if len >= 32 {
+                    return Err(format!("CRAM Huffman: bit length {len} >= 32"));
                 }
                 pairs.push((len, sym));
+            }
+            if pairs.len() > 1 && pairs.iter().any(|&(len, _)| len == 0) {
+                return Err("CRAM Huffman: zero bit length in multi-symbol alphabet".into());
             }
             // Canonical Huffman (CRAM v3.0 §11.3): sort by (bit_len, symbol) ascending.
             pairs.sort_by_key(|&(len, sym)| (len, sym));
@@ -1830,9 +1993,9 @@ fn parse_encoding(data: &[u8], pos: &mut usize) -> Result<Encoding, String> {
             let mut max_len = 0u32;
             for (len, sym) in pairs {
                 if len > 0 {
-                    code <<= len - prev_len;
+                    code = code.checked_shl(len - prev_len).ok_or("CRAM Huffman: canonical code overflow")?;
                     entries.push(HuffmanEntry { sym, len, code });
-                    code = code.wrapping_add(1);
+                    code = code.checked_add(1).ok_or("CRAM Huffman: canonical code overflow")?;
                     prev_len = len;
                     max_len = max_len.max(len);
                 } else {
@@ -1842,8 +2005,8 @@ fn parse_encoding(data: &[u8], pos: &mut usize) -> Result<Encoding, String> {
             Ok(Encoding::Huffman { entries, max_len })
         }
         4 => {
-            let len = Box::new(parse_encoding(pdata, &mut pp)?);
-            let val = Box::new(parse_encoding(pdata, &mut pp)?);
+            let len = Box::new(parse_encoding_depth(pdata, &mut pp, depth + 1)?);
+            let val = Box::new(parse_encoding_depth(pdata, &mut pp, depth + 1)?);
             Ok(Encoding::ByteArrayLen { len, val })
         }
         5 => {
@@ -1862,11 +2025,17 @@ fn parse_encoding(data: &[u8], pos: &mut usize) -> Result<Encoding, String> {
         7 => {
             let offset = read_itf8(pdata, &mut pp)?;
             let k = u32::try_from(read_itf8(pdata, &mut pp)?).map_err(|_| "CRAM SUBEXP: negative k")?;
+            if k > 31 {
+                return Err(format!("CRAM SUBEXP: invalid k={k}"));
+            }
             Ok(Encoding::Subexp { offset, k })
         }
         8 => {
             let offset = read_itf8(pdata, &mut pp)?;
             let log2_m = u32::try_from(read_itf8(pdata, &mut pp)?).map_err(|_| "CRAM GOLOMB_RICE: negative log2_m")?;
+            if log2_m > 31 {
+                return Err(format!("CRAM GOLOMB_RICE: invalid log2_m={log2_m}"));
+            }
             Ok(Encoding::GolombRice { offset, log2_m })
         }
         9 => Ok(Encoding::Gamma { offset: read_itf8(pdata, &mut pp)? }),
@@ -1894,9 +2063,13 @@ impl<'a> ExtStreams<'a> {
     }
 
     fn read_bytes(&mut self, id: i32, len: usize) -> Result<Vec<u8>, String> {
+        if len > MAX_BLOCK_BYTES {
+            return Err(format!("CRAM: external read length {len} exceeds limit"));
+        }
         let (buf, pos) = self.streams.get_mut(&id).ok_or_else(|| format!("CRAM: missing external block {id}"))?;
-        let s = buf.get(*pos..*pos + len).ok_or_else(|| format!("CRAM: external block {id} truncated"))?;
-        *pos += len;
+        let end = pos.checked_add(len).ok_or_else(|| format!("CRAM: external block {id} length overflow"))?;
+        let s = buf.get(*pos..end).ok_or_else(|| format!("CRAM: external block {id} truncated"))?;
+        *pos = end;
         Ok(s.to_vec())
     }
 
@@ -2012,10 +2185,13 @@ impl Encoding {
             Encoding::ByteArrayStop { stop, ext_id } => exts.read_until(*ext_id, *stop),
             Encoding::ByteArrayLen { len, val } => {
                 let n = usize::try_from(len.read_int(core, exts)?).map_err(|_| "CRAM: negative byte array length")?;
+                if n > MAX_READ_LEN {
+                    return Err(format!("CRAM: byte array length {n} exceeds limit"));
+                }
                 match val.as_ref() {
                     Encoding::External(id) => exts.read_bytes(*id, n),
                     other => {
-                        let mut v = Vec::with_capacity(n);
+                        let mut v = Vec::with_capacity(n.min(4096));
                         for _ in 0..n {
                             v.push(other.read_byte(core, exts)?);
                         }
@@ -2073,10 +2249,12 @@ fn parse_compression_header(data: &[u8]) -> Result<CompressionHeader, String> {
 
     // 1. Preservation map.
     let pmap_len = usize::try_from(read_itf8(data, &mut pos)?).map_err(|_| "CRAM: bad preservation map size")?;
-    let pmap = data.get(pos..pos + pmap_len).ok_or("CRAM: truncated preservation map")?;
-    pos += pmap_len;
+    let pmap = slice_checked(data, &mut pos, pmap_len, "CRAM: truncated preservation map")?;
     let mut pp = 0usize;
     let pcount = usize::try_from(read_itf8(pmap, &mut pp)?).map_err(|_| "CRAM: bad preservation map count")?;
+    if pcount > MAX_MAP_ENTRIES {
+        return Err("CRAM: preservation map entry count exceeds limit".into());
+    }
     for _ in 0..pcount {
         let key = [read_u8(pmap, &mut pp)?, read_u8(pmap, &mut pp)?];
         match &key {
@@ -2084,14 +2262,12 @@ fn parse_compression_header(data: &[u8]) -> Result<CompressionHeader, String> {
             b"AP" => ch.ap_delta = read_u8(pmap, &mut pp)? != 0,
             b"RR" => ch.rr_required = read_u8(pmap, &mut pp)? != 0,
             b"SM" => {
-                let s = pmap.get(pp..pp + 5).ok_or("CRAM: truncated SM")?;
-                pp += 5;
+                let s = slice_checked(pmap, &mut pp, 5, "CRAM: truncated SM")?;
                 ch.sub_matrix = decode_sub_matrix(&[s[0], s[1], s[2], s[3], s[4]]);
             }
             b"TD" => {
                 let td_len = usize::try_from(read_itf8(pmap, &mut pp)?).map_err(|_| "CRAM: bad TD length")?;
-                let td_bytes = pmap.get(pp..pp + td_len).ok_or("CRAM: truncated TD")?;
-                pp += td_len;
+                let td_bytes = slice_checked(pmap, &mut pp, td_len, "CRAM: truncated TD")?;
                 let mut start = 0usize;
                 for (idx, &b) in td_bytes.iter().enumerate() {
                     if b == 0 {
@@ -2114,10 +2290,12 @@ fn parse_compression_header(data: &[u8]) -> Result<CompressionHeader, String> {
 
     // 2. Data series encoding map.
     let ds_len = usize::try_from(read_itf8(data, &mut pos)?).map_err(|_| "CRAM: bad DS map size")?;
-    let ds_buf = data.get(pos..pos + ds_len).ok_or("CRAM: truncated DS map")?;
-    pos += ds_len;
+    let ds_buf = slice_checked(data, &mut pos, ds_len, "CRAM: truncated DS map")?;
     let mut dp = 0usize;
     let dcount = usize::try_from(read_itf8(ds_buf, &mut dp)?).map_err(|_| "CRAM: bad DS map count")?;
+    if dcount > MAX_MAP_ENTRIES {
+        return Err("CRAM: DS map entry count exceeds limit".into());
+    }
     for _ in 0..dcount {
         let key = [read_u8(ds_buf, &mut dp)?, read_u8(ds_buf, &mut dp)?];
         let enc = parse_encoding(ds_buf, &mut dp)?;
@@ -2126,9 +2304,12 @@ fn parse_compression_header(data: &[u8]) -> Result<CompressionHeader, String> {
 
     // 3. Tag encoding map.
     let tag_len = usize::try_from(read_itf8(data, &mut pos)?).map_err(|_| "CRAM: bad tag map size")?;
-    let tag_buf = data.get(pos..pos + tag_len).ok_or("CRAM: truncated tag map")?;
+    let tag_buf = slice_checked(data, &mut pos, tag_len, "CRAM: truncated tag map")?;
     let mut tp = 0usize;
     let tcount = usize::try_from(read_itf8(tag_buf, &mut tp)?).map_err(|_| "CRAM: bad tag map count")?;
+    if tcount > MAX_MAP_ENTRIES {
+        return Err("CRAM: tag map entry count exceeds limit".into());
+    }
     for _ in 0..tcount {
         let key = read_itf8(tag_buf, &mut tp)?;
         let enc = parse_encoding(tag_buf, &mut tp)?;
@@ -2154,6 +2335,7 @@ struct SliceHeader {
     record_counter: i64,
     num_blocks: i32,
     embedded_ref_block_id: i32,
+    ref_md5: [u8; 16],
 }
 
 fn parse_slice_header(data: &[u8]) -> Result<SliceHeader, String> {
@@ -2165,15 +2347,18 @@ fn parse_slice_header(data: &[u8]) -> Result<SliceHeader, String> {
     let record_counter = read_ltf8(data, &mut pos)?;
     let num_blocks = read_itf8(data, &mut pos)?;
     let n_cids = usize::try_from(read_itf8(data, &mut pos)?).map_err(|_| "CRAM: bad slice content_ids count")?;
+    if n_cids > MAX_MAP_ENTRIES {
+        return Err("CRAM: slice content_ids count exceeds limit".into());
+    }
     for _ in 0..n_cids {
         let _ = read_itf8(data, &mut pos)?;
     }
     let embedded_ref_block_id = read_itf8(data, &mut pos)?;
     // 16-byte reference MD5 (followed by optional slice tags).
-    if pos + 16 > data.len() {
-        return Err("CRAM: slice header truncated before ref MD5".into());
-    }
-    Ok(SliceHeader { ref_seq_id, alignment_start, alignment_span, num_records, record_counter, num_blocks, embedded_ref_block_id })
+    let md5_slice = slice_checked(data, &mut pos, 16, "CRAM: slice header truncated before ref MD5")?;
+    let mut ref_md5 = [0u8; 16];
+    ref_md5.copy_from_slice(md5_slice);
+    Ok(SliceHeader { ref_seq_id, alignment_start, alignment_span, num_records, record_counter, num_blocks, embedded_ref_block_id, ref_md5 })
 }
 
 fn base_to_sm_idx(b: u8) -> usize {
@@ -2221,17 +2406,51 @@ fn decode_slice(
     sam_refs: &[(String, u64)],
     rg_ids: &[String],
     out_recs: &mut Vec<SamRec>,
+    out_mates: &mut Vec<MateInfo>,
     slice_missing_ref: &mut bool,
 ) -> Result<(), String> {
     let nrec = usize::try_from(slice.num_records).map_err(|_| "CRAM: negative record count")?;
+    if nrec > MAX_RECORDS {
+        return Err(format!("CRAM: slice record count {nrec} exceeds limit ({MAX_RECORDS})"));
+    }
+
+    // Verify slice reference MD5 (CRAM v3.0 §8.5) whenever a reference sequence is available.
+    if slice.ref_seq_id >= 0 && slice.alignment_start >= 1 && slice.alignment_span > 0 && slice.ref_md5 != [0u8; 16] {
+        let span = slice.alignment_span as usize;
+        let start0 = (slice.alignment_start - 1) as usize;
+        let check_md5 = |rs: &[u8]| -> bool {
+            let upper: Vec<u8> = rs.iter().map(|b| b.to_ascii_uppercase()).collect();
+            md5(&upper) == slice.ref_md5
+        };
+        if let Some(emb) = embedded_ref {
+            let end = span.min(emb.len());
+            if !check_md5(&emb[..end]) && !(end + 1 == emb.len() && check_md5(emb)) {
+                return Err("CRAM: slice reference MD5 mismatch (embedded reference does not match CRAM)".into());
+            }
+        } else if let Some(r) = sam_refs
+            .get(slice.ref_seq_id as usize)
+            .and_then(|(name, _)| ref_map.get(name.as_str()).copied())
+        {
+            if start0 < r.len() {
+                let end = start0.saturating_add(span).min(r.len());
+                let matched = check_md5(&r[start0..end]) || (end + 1 == r.len() && check_md5(&r[start0..r.len()]));
+                if !matched {
+                    return Err("CRAM: slice reference MD5 mismatch (reference sequence does not match CRAM)".into());
+                }
+            }
+        }
+    }
+
     let mut core = BitReader::new(core_data);
     let mut exts = ExtStreams::new(ext_blocks);
 
     let mut prev_pos = slice.alignment_start;
-    let mut recs: Vec<SamRec> = Vec::with_capacity(nrec);
+    let mut recs: Vec<SamRec> = Vec::with_capacity(nrec.min(65_536));
+    let mut mates: Vec<MateInfo> = Vec::with_capacity(nrec.min(65_536));
     // Track in-slice downstream mate links: (rec_idx, nf_distance).
     let mut mate_links: Vec<(usize, usize)> = Vec::new();
-    let mut has_explicit_name: Vec<bool> = Vec::with_capacity(nrec);
+    let mut has_explicit_name: Vec<bool> = Vec::with_capacity(nrec.min(65_536));
+    let mut total_slice_bases = 0usize;
 
     for rec_i in 0..nrec {
         let bf = comp.enc(b"BF")?.read_int(&mut core, &mut exts)? as u16;
@@ -2242,6 +2461,13 @@ fn decode_slice(
             slice.ref_seq_id
         };
         let rl = usize::try_from(comp.enc(b"RL")?.read_int(&mut core, &mut exts)?).map_err(|_| "CRAM: negative read length")?;
+        if rl > MAX_READ_LEN {
+            return Err(format!("CRAM: read length {rl} exceeds limit"));
+        }
+        total_slice_bases = total_slice_bases.saturating_add(rl);
+        if total_slice_bases > MAX_BLOCK_BYTES {
+            return Err("CRAM: total slice read bases exceed limit".into());
+        }
         let ap = comp.enc(b"AP")?.read_int(&mut core, &mut exts)?;
         let align_pos = if comp.ap_delta && slice.ref_seq_id != -2 {
             prev_pos = prev_pos.wrapping_add(ap);
@@ -2261,8 +2487,9 @@ fn decode_slice(
         };
 
         let mut flag = bf;
+        let mut mate = MateInfo::default();
         if cf & 0x02 != 0 {
-            // Detached mate.
+            // Detached mate: preserve RNEXT (NS), PNEXT (NP), and TLEN (TS).
             let mf = comp.enc(b"MF")?.read_int(&mut core, &mut exts)?;
             if mf & 0x01 != 0 {
                 flag |= 0x20;
@@ -2275,9 +2502,16 @@ fn decode_slice(
                 qname = String::from_utf8_lossy(&rn_bytes).trim_end_matches('\0').to_string();
                 *has_explicit_name.last_mut().unwrap() = true;
             }
-            let _ns = comp.enc(b"NS")?.read_int(&mut core, &mut exts)?;
-            let _np = comp.enc(b"NP")?.read_int(&mut core, &mut exts)?;
-            let _ts = comp.enc(b"TS")?.read_int(&mut core, &mut exts)?;
+            let ns = comp.enc(b"NS")?.read_int(&mut core, &mut exts)?;
+            let np = comp.enc(b"NP")?.read_int(&mut core, &mut exts)?;
+            let ts = comp.enc(b"TS")?.read_int(&mut core, &mut exts)?;
+            mate.rnext = if ns >= 0 {
+                sam_refs.get(ns as usize).map(|r| r.0.clone()).unwrap_or_else(|| "*".into())
+            } else {
+                "*".into()
+            };
+            mate.pnext = if np <= 0 { 0 } else { np as u64 };
+            mate.tlen = ts as i64;
         } else if cf & 0x04 != 0 {
             let nf = comp.enc(b"NF")?.read_int(&mut core, &mut exts)?;
             if nf >= 0 {
@@ -2311,13 +2545,16 @@ fn decode_slice(
         };
 
         let mut cigar = Vec::new();
-        let mut seq_bytes = Vec::with_capacity(rl);
+        let mut seq_bytes = Vec::with_capacity(rl.min(65_536));
         let mut qual = Vec::new();
         let mapq: u8;
 
         if flag & 0x04 == 0 {
             // Mapped read.
             let fn_count = usize::try_from(comp.enc(b"FN")?.read_int(&mut core, &mut exts)?).map_err(|_| "CRAM: negative feature count")?;
+            if fn_count > MAX_FEATS {
+                return Err(format!("CRAM: read feature count {fn_count} exceeds limit"));
+            }
             enum Feat {
                 Sub(u8),
                 BaseQual(u8, u8),
@@ -2332,7 +2569,7 @@ fn decode_slice(
                 Qual(u8),
                 Quals(Vec<u8>),
             }
-            let mut feats = Vec::with_capacity(fn_count);
+            let mut feats = Vec::with_capacity(fn_count.min(4096));
             let mut fpos = 0i32;
             for _ in 0..fn_count {
                 let fc = comp.enc(b"FC")?.read_byte(&mut core, &mut exts)?;
@@ -2528,11 +2765,14 @@ fn decode_slice(
             qual,
             tags,
         });
+        mates.push(mate);
     }
 
     // Resolve in-slice downstream mate links (`NF`).
     for (i, dist) in mate_links {
-        let j = i + dist + 1;
+        let Some(j) = i.checked_add(dist).and_then(|v| v.checked_add(1)) else {
+            continue;
+        };
         if j < recs.len() {
             let fi = recs[i].flag;
             let fj = recs[j].flag;
@@ -2551,10 +2791,26 @@ fn decode_slice(
             if !has_explicit_name[j] {
                 recs[j].qname = recs[i].qname.clone();
             }
+            mates[i].rnext = recs[j].rname.clone();
+            mates[i].pnext = recs[j].pos;
+            mates[j].rnext = recs[i].rname.clone();
+            mates[j].pnext = recs[i].pos;
+            if (fi & 0x04) == 0 && (fj & 0x04) == 0 && recs[i].rname == recs[j].rname && recs[i].rname != "*" {
+                let s1 = recs[i].pos as i64;
+                let e1 = s1 + ref_span(&recs[i].cigar).max(1) as i64 - 1;
+                let s2 = recs[j].pos as i64;
+                let e2 = s2 + ref_span(&recs[j].cigar).max(1) as i64 - 1;
+                let left = s1.min(s2);
+                let right = e1.max(e2);
+                let tlen = right - left + 1;
+                mates[i].tlen = if s1 <= s2 { tlen } else { -tlen };
+                mates[j].tlen = -mates[i].tlen;
+            }
         }
     }
 
     out_recs.extend(recs);
+    out_mates.extend(mates);
     Ok(())
 }
 
@@ -2704,8 +2960,8 @@ fn read_block_header_file(file: &mut File) -> Result<BlockHeaderRaw, String> {
     let _content_id = read_file_itf8(file, &mut raw_bytes)?;
     let comp_size = usize::try_from(read_file_itf8(file, &mut raw_bytes)?).map_err(|_| "CRAM: negative block compressed size")?;
     let raw_size = usize::try_from(read_file_itf8(file, &mut raw_bytes)?).map_err(|_| "CRAM: negative block raw size")?;
-    if raw_size > MAX_BLOCK_BYTES {
-        return Err(format!("CRAM: block raw size {raw_size} exceeds limit"));
+    if raw_size > MAX_BLOCK_BYTES || comp_size > MAX_BLOCK_BYTES {
+        return Err(format!("CRAM: block size ({comp_size}/{raw_size}) exceeds limit"));
     }
     Ok(BlockHeaderRaw { content_type, comp_size, raw_bytes })
 }
@@ -2971,6 +3227,7 @@ impl IndexedCram {
 
                 let mut slice_missing_ref = false;
                 let mut slice_recs = Vec::new();
+                let mut slice_mates = Vec::new();
                 decode_slice(
                     &comp,
                     &slice_hdr,
@@ -2981,6 +3238,7 @@ impl IndexedCram {
                     &self.header.refs,
                     &self.rg_ids,
                     &mut slice_recs,
+                    &mut slice_mates,
                     &mut slice_missing_ref,
                 )?;
                 self.slices_decoded += 1;

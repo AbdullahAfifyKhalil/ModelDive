@@ -10,6 +10,7 @@ use crate::{Error, Result};
 const BLOSC_DOSHUFFLE: u8 = 0x01;
 const BLOSC_MEMCPYED: u8 = 0x02;
 const BLOSC_DOBITSHUFFLE: u8 = 0x04;
+const BLOSC_DELTA: u8 = 0x08;
 const BLOSC_NON_SPLIT: u8 = 0x10;
 
 const MAX_OUT_CAP: usize = 1 << 29; // 512 MiB safety cap
@@ -70,10 +71,12 @@ pub fn decompress(input: &[u8], max_out: usize) -> Result<Vec<u8>> {
     let codec = flags >> 5;
     let do_shuffle = flags & BLOSC_DOSHUFFLE != 0;
     let do_bitshuffle = flags & BLOSC_DOBITSHUFFLE != 0;
+    let do_delta = flags & BLOSC_DELTA != 0;
     let split_block = flags & BLOSC_NON_SPLIT == 0;
 
     let mut out = vec![0u8; nbytes];
-    let mut tmp = Vec::with_capacity(blocksize);
+    let mut tmp = Vec::with_capacity(blocksize.min(nbytes));
+    let mut dref: Vec<u8> = Vec::new();
 
     for bi in 0..nblocks {
         let is_leftover = bi + 1 == nblocks && leftover != 0;
@@ -111,7 +114,21 @@ pub fn decompress(input: &[u8], max_out: usize) -> Result<Vec<u8>> {
             }
         }
 
+        // C-Blosc1 `BLOSC_DELTA`: block 0 is stored as the reference; subsequent blocks are XORed
+        // against the reference block prior to unshuffling.
+        if do_delta {
+            if bi == 0 {
+                dref = tmp.clone();
+            } else {
+                for (dst_b, &ref_b) in tmp.iter_mut().zip(dref.iter()) {
+                    *dst_b ^= ref_b;
+                }
+            }
+        }
+
         let out_slice = &mut out[bi * blocksize..bi * blocksize + bsize];
+        // C-Blosc1 (`blosc.c`) only applies bitshuffle when `bsize` is a multiple of `8 * typesize`;
+        // shorter leftover blocks are stored unshuffled verbatim.
         if do_bitshuffle && typesize >= 1 && bsize.is_multiple_of(8 * typesize) {
             bitunshuffle(&tmp, out_slice, typesize);
         } else if do_shuffle && typesize > 1 {
@@ -128,8 +145,8 @@ fn decompress_stream(codec: u8, src: &[u8], dst: &mut [u8]) -> Result<()> {
     match codec {
         0 => blosclz_decompress(src, dst),
         1 => {
-            let mut dec = Vec::with_capacity(want);
-            crate::datasets::compress::lz4_block(src, &mut dec)?;
+            let mut dec = Vec::with_capacity(want.min(1 << 22));
+            crate::datasets::compress::lz4_block_max(src, &mut dec, want)?;
             if dec.len() != want {
                 return Err(err(&format!("LZ4 stream decoded to {} bytes, expected {want}", dec.len())));
             }

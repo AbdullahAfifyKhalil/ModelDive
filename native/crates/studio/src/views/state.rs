@@ -84,6 +84,9 @@ impl View for StateView {
     fn reset(&mut self) {
         self.job = None;
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
     }

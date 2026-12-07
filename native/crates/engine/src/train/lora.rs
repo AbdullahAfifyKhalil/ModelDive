@@ -161,10 +161,37 @@ pub fn permute_rows(m: &[f32], heads: usize, cols: usize, to_gguf: bool) -> Vec<
     out
 }
 
-/// Whether a model opened from `path` keeps q/k rows in llama.cpp's order: a GGUF of a
-/// Llama-family model (interleaved rotary pairs).
+/// Whether a model opened from `path` keeps q/k rows in llama.cpp's order: a GGUF (file or
+/// split-GGUF folder) of a model with interleaved rotary pairs.
 pub fn qk_permuted(model: &Model, path: &Path) -> bool {
-    path.extension().is_some_and(|e| e == "gguf") && model.blocks.first().and_then(|b| b.attention.rope.as_ref()).is_some_and(|r| r.style == crate::ops::RopeStyle::Interleaved)
+    let is_gguf = path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("gguf"))
+        || (path.is_dir()
+            && std::fs::read_dir(path)
+                .ok()
+                .into_iter()
+                .flatten()
+                .flatten()
+                .any(|e| e.path().extension().and_then(|x| x.to_str()).is_some_and(|x| x.eq_ignore_ascii_case("gguf"))));
+    is_gguf && model.blocks.iter().any(|b| b.attention.rope.as_ref().is_some_and(|r| r.style == crate::ops::RopeStyle::Interleaved))
+}
+
+fn layer_qk_interleaved(model: &Model, layer: usize) -> bool {
+    model.blocks.get(layer).and_then(|b| b.attention.rope.as_ref()).is_some_and(|r| r.style == crate::ops::RopeStyle::Interleaved)
+}
+
+fn pattern_lookup(pat: &Json, layer: usize, role: Role) -> Option<f32> {
+    let obj = pat.as_object()?;
+    let full = format!("model.layers.{layer}.{}", role.module());
+    let short = role.short();
+    let suffix = format!(".{}", role.module());
+    let short_suffix = format!(".{short}");
+    for (k, v) in obj {
+        let Some(val) = v.as_f64() else { continue };
+        if k == &full || k == role.module() || k == short || full.ends_with(&format!(".{k}")) || (k.contains('*') && (glob(k, &full) || glob(k, short))) || k.ends_with(&suffix) || k.ends_with(&short_suffix) {
+            return Some(val as f32);
+        }
+    }
+    None
 }
 
 /// A set of LoRA adapters for one model.
@@ -174,6 +201,8 @@ pub struct Adapter {
     /// lora_A `[r, in]` and lora_B `[out, r]` per adapted module, named as PEFT saves them.
     pub params: Params,
     pub slots: BTreeMap<(usize, Role), (usize, usize)>,
+    /// Optional per-module alpha overrides from PEFT `alpha_pattern`.
+    slot_alpha: BTreeMap<(usize, Role), f32>,
     /// Off = the frozen base (the DPO reference).
     pub enabled: bool,
     /// The model's q/k rows are in llama.cpp order (a Llama GGUF): B rows are permuted on save/load.
@@ -205,11 +234,28 @@ impl Adapter {
         if slots.is_empty() {
             bail!("No module matches the target modules {:?}", cfg.targets);
         }
-        Ok(Adapter { cfg, params, slots, enabled: true, qk_permuted: false })
+        Ok(Adapter { cfg, params, slots, slot_alpha: BTreeMap::new(), enabled: true, qk_permuted: false })
     }
 
     pub fn trainable(&self) -> usize {
         self.params.trainable_count()
+    }
+
+    fn slot_rank(&self, a: usize) -> usize {
+        self.params.list[a].shape.first().copied().unwrap_or(self.cfg.r)
+    }
+
+    fn slot_scale(&self, key: (usize, Role), a: usize) -> f32 {
+        let r = self.slot_rank(a);
+        if r == 0 {
+            return 0.0;
+        }
+        let alpha = self.slot_alpha.get(&key).copied().unwrap_or(self.cfg.alpha);
+        if self.cfg.rslora {
+            alpha / (r as f32).sqrt()
+        } else {
+            alpha / r as f32
+        }
     }
 
     /// The adapted projection on the tape.
@@ -221,18 +267,18 @@ impl Adapter {
         let pb = self.params.on(tape, b);
         let m = tape.linear(xd, pa, None);
         let d = tape.linear(m, pb, None);
-        let d = tape.scale(d, self.cfg.scale());
+        let d = tape.scale(d, self.slot_scale((layer, role), a));
         tape.add(base, d)
     }
 
     /// ‖s·B·A‖_F per adapted module (through the r×r Gram matrices; no full matrix).
     pub fn norms(&self) -> Vec<((usize, Role), f32)> {
-        let s = self.cfg.scale() as f64;
         self.slots
             .iter()
             .map(|(&k, &(a, b))| {
                 let (av, bv) = (&self.params.list[a].value, &self.params.list[b].value);
-                let r = self.cfg.r;
+                let r = self.slot_rank(a);
+                let s = self.slot_scale(k, a) as f64;
                 if r == 0 {
                     return (k, 0.0);
                 }
@@ -281,19 +327,33 @@ impl Adapter {
     pub fn save_peft(&self, model: &Model, dir: &Path, base: &str) -> Result<()> {
         std::fs::create_dir_all(dir)?;
         let mut tensors: Vec<(String, Vec<usize>, Vec<f32>)> = Vec::new();
+        let mut rank_pat = Json::object();
+        let mut alpha_pat = Json::object();
         for (&(l, role), &(a, b)) in &self.slots {
             let pa = &self.params.list[a];
             let pb = &self.params.list[b];
+            let r = self.slot_rank(a);
+            if r != self.cfg.r {
+                rank_pat.insert(format!("model.layers.{l}.{}", role.module()), r);
+            }
+            if let Some(&al) = self.slot_alpha.get(&(l, role)) {
+                if (al - self.cfg.alpha).abs() > 1e-6 {
+                    alpha_pat.insert(format!("model.layers.{l}.{}", role.module()), al as f64);
+                }
+            }
             let mut bv = pb.value.to_vec();
-            if self.qk_permuted && matches!(role, Role::Q | Role::K) {
-                bv = permute_rows(&bv, Self::heads_for(model, l, role), self.cfg.r, false);
+            if self.qk_permuted && matches!(role, Role::Q | Role::K) && layer_qk_interleaved(model, l) {
+                bv = permute_rows(&bv, Self::heads_for(model, l, role), r, false);
             }
             tensors.push((pa.name.clone(), pa.shape.clone(), pa.value.to_vec()));
             tensors.push((pb.name.clone(), pb.shape.clone(), bv));
         }
         let refs: Vec<(String, Vec<usize>, &[f32])> = tensors.iter().map(|(n, s, v)| (n.clone(), s.clone(), &v[..])).collect();
         crate::interp::write_safetensors(&dir.join("adapter_model.safetensors"), &refs, &[("format", "pt")])?;
-        crate::interp::write_atomic(&dir.join("adapter_config.json"), self.cfg.peft_json(base).to_pretty().as_bytes())?;
+        let mut cfg_json = self.cfg.peft_json(base);
+        cfg_json.insert("rank_pattern", rank_pat);
+        cfg_json.insert("alpha_pattern", alpha_pat);
+        crate::interp::write_atomic(&dir.join("adapter_config.json"), cfg_json.to_pretty().as_bytes())?;
         Ok(())
     }
 
@@ -301,10 +361,13 @@ impl Adapter {
     pub fn load_peft(model: &Model, path: &Path, qk_permuted: bool) -> Result<Adapter> {
         let (dir, file) = if path.is_dir() { (path.to_path_buf(), path.join("adapter_model.safetensors")) } else { (path.parent().unwrap_or(Path::new(".")).to_path_buf(), path.to_path_buf()) };
         let cfg_json = std::fs::read_to_string(dir.join("adapter_config.json")).ok().and_then(|s| Json::parse(&s).ok()).unwrap_or_else(Json::object);
+        let has_cfg_r = cfg_json.get("r").or_else(|| cfg_json.get("rank")).and_then(Json::as_i64).is_some();
         let mut cfg = LoraConfig::from_json(&cfg_json);
+        let alpha_pat = cfg_json.get("alpha_pattern").cloned().unwrap_or_else(Json::object);
         let tensors = read_all(&file)?;
         let mut params = Params::default();
         let mut found: BTreeMap<(usize, Role), (Option<usize>, Option<usize>)> = BTreeMap::new();
+        let mut first_r: Option<usize> = None;
         for (name, shape, v) in tensors {
             let Some((l, role, is_b)) = parse_name(&name) else { continue };
             if l >= model.blocks.len() {
@@ -318,10 +381,14 @@ impl Adapter {
             if (is_b && rows != w.rows) || (!is_b && cols != w.cols) {
                 bail!("{name}: shape {shape:?} does not fit the model's {}×{}", w.rows, w.cols);
             }
-            if !is_b {
-                cfg.r = rows;
+            if !is_b && first_r.is_none() {
+                first_r = Some(rows);
             }
-            let v = if is_b && qk_permuted && matches!(role, Role::Q | Role::K) { permute_rows(&v, Self::heads_for(model, l, role), cols, true) } else { v };
+            let v = if is_b && qk_permuted && matches!(role, Role::Q | Role::K) && layer_qk_interleaved(model, l) {
+                permute_rows(&v, Self::heads_for(model, l, role), cols, true)
+            } else {
+                v
+            };
             let i = params.add(&tensor_name(l, role, is_b), &shape, v);
             params.list[i].no_decay = false;
             let e = found.entry((l, role)).or_default();
@@ -331,11 +398,29 @@ impl Adapter {
                 e.0 = Some(i);
             }
         }
-        let slots: BTreeMap<_, _> = found.into_iter().filter_map(|(k, (a, b))| Some((k, (a?, b?)))).collect();
+        if !has_cfg_r {
+            if let Some(r) = first_r {
+                cfg.r = r;
+            }
+        }
+        let mut slots = BTreeMap::new();
+        let mut slot_alpha = BTreeMap::new();
+        for (k, (a, b)) in found {
+            let (Some(a), Some(b)) = (a, b) else { continue };
+            let ra = params.list[a].shape[0];
+            let rb = params.list[b].shape[1];
+            if ra != rb {
+                bail!("LoRA rank mismatch for layer {} {}: lora_A has rank {ra}, lora_B has rank {rb}", k.0, k.1.module());
+            }
+            if let Some(al) = pattern_lookup(&alpha_pat, k.0, k.1) {
+                slot_alpha.insert(k, al);
+            }
+            slots.insert(k, (a, b));
+        }
         if slots.is_empty() {
             bail!("{}: no LoRA tensors found", file.display());
         }
-        Ok(Adapter { cfg, params, slots, enabled: true, qk_permuted })
+        Ok(Adapter { cfg, params, slots, slot_alpha, enabled: true, qk_permuted })
     }
 
     /// The adapters as inference deltas keyed by the model's matrices (`Linear::key`).
@@ -343,7 +428,9 @@ impl Adapter {
         let mut m = HashMap::new();
         for (&(l, role), &(a, b)) in &self.slots {
             let Some(w) = linear_of(model, l, role) else { continue };
-            m.insert(w.key(), Arc::new(LoraDelta { a: self.params.list[a].value.to_vec(), b: self.params.list[b].value.to_vec(), r: self.cfg.r, scale: self.cfg.scale() }));
+            let r = self.slot_rank(a);
+            let scale = self.slot_scale((l, role), a);
+            m.insert(w.key(), Arc::new(LoraDelta { a: self.params.list[a].value.to_vec(), b: self.params.list[b].value.to_vec(), r, scale }));
         }
         m
     }

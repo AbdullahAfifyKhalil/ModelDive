@@ -50,11 +50,19 @@ fn valid_digest(d: &str) -> bool {
 /// Every model in the local Ollama library.
 pub fn library() -> Vec<OllamaModel> {
     let root = models_dir();
+    if root.as_os_str().is_empty() || root == Path::new(".ollama/models") {
+        return Vec::new();
+    }
     let manifests = root.join("manifests");
+    let blobs_dir = root.join("blobs");
     let mut files = Vec::new();
     walk(&manifests, 0, &mut files);
     let mut found = Vec::new();
     for manifest in files {
+        let ok_len = std::fs::metadata(&manifest).is_ok_and(|m| m.is_file() && m.len() <= (1 << 20));
+        if !ok_len {
+            continue;
+        }
         let Some(data) = std::fs::read_to_string(&manifest).ok().and_then(|t| Json::parse(&t).ok()) else { continue };
         let digest = data
             .get("layers")
@@ -64,7 +72,7 @@ pub fn library() -> Vec<OllamaModel> {
             .find(|l| l.get("mediaType").and_then(Json::as_str) == Some(MODEL_LAYER))
             .and_then(|l| l.get("digest").and_then(Json::as_str).map(str::to_string));
         let Some(digest) = digest.filter(|d| valid_digest(d)) else { continue };
-        let blob = root.join("blobs").join(digest.replace(':', "-"));
+        let Ok(blob) = crate::map::safe_rel_path(&blobs_dir, &digest.replace(':', "-")) else { continue };
         let Ok(meta) = std::fs::metadata(&blob) else { continue };
         let Ok(relative) = manifest.strip_prefix(&manifests) else { continue };
         let parts: Vec<String> = relative.iter().map(|p| p.to_string_lossy().into_owned()).collect();

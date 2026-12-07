@@ -632,11 +632,13 @@ pub struct Probes {
     /// Shuffles done, and the finished permutation test at the best layer.
     shuffled: usize,
     permutation: Option<probe_fit::Permutation>,
+    /// Majority-class accuracy baseline for the last run's label balance.
+    baseline: f64,
 }
 
 impl Default for Probes {
     fn default() -> Self {
-        Probes { name: "positive sentiment".into(), yes: POSITIVE.into(), no: NEGATIVE.into(), stream: None, fits: Vec::new(), read: (0, 0), layers: 0, error: None, start_next: false, hover: None, shuffled: 0, permutation: None }
+        Probes { name: "positive sentiment".into(), yes: POSITIVE.into(), no: NEGATIVE.into(), stream: None, fits: Vec::new(), read: (0, 0), layers: 0, error: None, start_next: false, hover: None, shuffled: 0, permutation: None, baseline: 0.5 }
     }
 }
 
@@ -645,6 +647,9 @@ pub fn states_of(e: &Engine, texts: &[String], each: &mut dyn FnMut(usize) -> bo
     let mut out = Vec::new();
     for (i, text) in texts.iter().enumerate() {
         let ids = e.tokenizer.with_start(e.tokenizer.encode(text));
+        if ids.is_empty() {
+            return Err(tr("An example produced no tokens."));
+        }
         let p = modeldive_engine::inspect::probe(&e.model, &ids, &Controls::default(), Rec { states: true, ..Default::default() }).map_err(|x| x.to_string())?;
         let last = ids.len() - 1;
         out.push((0..=p.layers).map(|l| p.state(l.checked_sub(1), last).to_vec()).collect());
@@ -667,6 +672,8 @@ impl Probes {
         self.shuffled = 0;
         self.permutation = None;
         self.layers = e.model.layers() + 1;
+        let total_n = yes.len() + no.len();
+        self.baseline = yes.len().max(no.len()) as f64 / total_n.max(1) as f64;
         let name = self.name.clone();
         self.stream = Some(
             Stream::spawn_model(
@@ -674,6 +681,7 @@ impl Probes {
                     let texts: Vec<String> = yes.iter().chain(&no).cloned().collect();
                     let labels: Vec<bool> = (0..texts.len()).map(|i| i < yes.len()).collect();
                     let n = texts.len();
+                    let baseline = probe_fit::majority_baseline(&labels);
                     let states = match states_of(&e, &texts, &mut |i| {
                         p.set(0.5 * (i + 1) as f32 / n as f32, trf("Reading hidden states: {} of {}", &[&(i + 1), &n]));
                         send(ProbeMsg::Read(i + 1, n))
@@ -685,6 +693,10 @@ impl Probes {
                         }
                     };
                     let layers = states.first().map_or(0, |s| s.len());
+                    if layers == 0 {
+                        send(ProbeMsg::Failed(tr("No layer states were recorded.")));
+                        return;
+                    }
                     let mut best = (0usize, probe_fit::Fit::default());
                     for l in 0..layers {
                         p.set(0.5 + 0.3 * (l + 1) as f32 / layers as f32, trf("Training the probe at layer {} of {}", &[&l, &(layers - 1)]));
@@ -697,23 +709,27 @@ impl Probes {
                             return;
                         }
                     }
-                    // Is the best layer's accuracy more than luck? Refit with shuffled labels.
+                    // Is the best layer's accuracy more than luck? Refit with shuffled labels and
+                    // Bonferroni-correct for selecting the maximum over `layers` candidate layers.
                     let xs: Vec<&[f32]> = states.iter().map(|s| s[best.0].as_slice()).collect();
-                    let perm = probe_fit::permutation_test(&xs, &labels, 5, 1.0, PERMUTATIONS, 0xC0FFEE, &mut |i| {
+                    let mut perm = probe_fit::permutation_test(&xs, &labels, 5, 1.0, PERMUTATIONS, 0xC0FFEE, &mut |i| {
                         p.set(0.8 + 0.2 * i as f32 / PERMUTATIONS as f32, trf("Permutation test: {} of {} shuffles", &[&i, &PERMUTATIONS]));
                         send(ProbeMsg::Shuffled(i))
                     });
                     if perm.null.len() < PERMUTATIONS {
                         return;
                     }
-                    let binom = probe_fit::binomial_p(best.1.correct, best.1.total);
+                    let raw_perm_p = perm.p;
+                    perm.p = (raw_perm_p * layers as f64).min(1.0);
+                    let raw_binom = probe_fit::binomial_p_with_baseline(best.1.correct, best.1.total, baseline);
+                    let binom = (raw_binom * layers as f64).min(1.0);
                     send(ProbeMsg::Permutation(perm.clone()));
-                    let mut rec = crate::results::Record::new("probe", &model, &name, vec![("best layer".into(), best.0 as f64), ("held-out accuracy".into(), best.1.held_out_accuracy), ("interval low".into(), best.1.low), ("interval high".into(), best.1.high), ("control accuracy".into(), best.1.control_accuracy), ("examples".into(), n as f64), ("correct".into(), best.1.correct as f64), ("permutation p".into(), perm.p), ("binomial p".into(), binom)]);
+                    let mut rec = crate::results::Record::new("probe", &model, &name, vec![("best layer".into(), best.0 as f64), ("held-out accuracy".into(), best.1.held_out_accuracy), ("interval low".into(), best.1.low), ("interval high".into(), best.1.high), ("control accuracy".into(), best.1.control_accuracy), ("majority baseline".into(), baseline), ("examples".into(), n as f64), ("correct".into(), best.1.correct as f64), ("permutation p".into(), perm.p), ("binomial p".into(), binom)]);
                     // The probe's direction in the residual space (weights over the standardised
                     // features, divided back by the scale), for the 3-D world's features room.
                     let full = probe_fit::train(&xs, &labels, 1.0);
                     let dir: Vec<Json> = full.scale.iter().zip(&full.weights).map(|(s, w)| Json::from(((w / s.max(1e-12)) as f32) as f64)).collect();
-                    rec.detail = obj! { "property" => name.clone(), "folds" => 5, "lambda" => 1.0, "permutations" => PERMUTATIONS, "null" => Json::Array(perm.null.iter().map(|&v| Json::from(v)).collect()), "direction" => Json::Array(dir) };
+                    rec.detail = obj! { "property" => name.clone(), "folds" => 5, "lambda" => 1.0, "layers_tested" => layers as i64, "majority_baseline" => baseline, "permutations" => PERMUTATIONS, "raw_permutation_p" => raw_perm_p, "raw_binomial_p" => raw_binom, "null" => Json::Array(perm.null.iter().map(|&v| Json::from(v)).collect()), "direction" => Json::Array(dir) };
                     crate::results::append(&rec);
                 },
                 ProbeMsg::Failed,
@@ -741,6 +757,11 @@ impl Probes {
 
     fn best(&self) -> Option<&(usize, probe_fit::Fit)> {
         self.fits.iter().max_by(|a, b| a.1.held_out_accuracy.partial_cmp(&b.1.held_out_accuracy).unwrap_or(std::cmp::Ordering::Equal).then(b.0.cmp(&a.0)))
+    }
+
+    fn best_binomial_p(&self, f: &probe_fit::Fit) -> f64 {
+        let m = self.fits.len().max(self.layers).max(1) as f64;
+        (probe_fit::binomial_p_with_baseline(f.correct, f.total, self.baseline) * m).min(1.0)
     }
 }
 
@@ -784,18 +805,19 @@ impl View for Probes {
             s += &format!(" {}: {:.0}% [{:.0}–{:.0}%], control {:.0}%.", layer_name(*l), f.held_out_accuracy * 100.0, f.low * 100.0, f.high * 100.0, f.control_accuracy * 100.0);
         }
         if let Some((l, f)) = self.best() {
-            s += &format!(" Best: {} at {:.1}%; exact binomial p against guessing {}.", layer_name(*l), f.held_out_accuracy * 100.0, p_value(probe_fit::binomial_p(f.correct, f.total)));
+            s += &format!(" Best: {} at {:.1}%; Bonferroni-adjusted binomial p against majority baseline ({:.0}%): {}.", layer_name(*l), f.held_out_accuracy * 100.0, self.baseline * 100.0, p_value(self.best_binomial_p(f)));
         }
         if let Some(p) = &self.permutation {
-            s += &format!(" Permutation test at the best layer ({} label shuffles): p = {}.", p.null.len(), p_value(p.p));
+            s += &format!(" Permutation test at the best layer ({} label shuffles, Bonferroni-adjusted across {} layers): p = {}.", p.null.len(), self.fits.len().max(1), p_value(p.p));
         }
         s
     }
     fn data(&self, _ctx: &Ctx) -> Json {
         obj! {
             "property" => self.name.clone(), "running" => self.stream.is_some(), "error" => self.error.clone(),
+            "majority_baseline" => self.baseline,
             "best_layer" => self.best().map(|b| Json::from(b.0 as i64)).unwrap_or(Json::Null),
-            "binomial_p" => self.best().map(|b| Json::from(probe_fit::binomial_p(b.1.correct, b.1.total))).unwrap_or(Json::Null),
+            "binomial_p" => self.best().map(|b| Json::from(self.best_binomial_p(&b.1))).unwrap_or(Json::Null),
             "permutation" => self.permutation.as_ref().map(|p| obj! { "p" => p.p, "shuffles" => p.null.len(), "observed" => p.observed, "null" => Json::Array(p.null.iter().map(|&v| Json::from(v)).collect()) }).unwrap_or(Json::Null),
             "layers" => Json::Array(self.fits.iter().map(|(l, f)| obj! { "layer" => *l as i64, "name" => layer_name(*l), "held_out_accuracy" => f.held_out_accuracy, "correct" => f.correct, "total" => f.total, "interval_95" => Json::Array(vec![Json::from(f.low), Json::from(f.high)]), "train_accuracy" => f.train_accuracy, "control_accuracy" => f.control_accuracy }).collect()),
         }
@@ -883,7 +905,7 @@ impl View for Probes {
                 None => "—".into(),
             };
             stat(ui, tiles[4], &tr("Permutation test"), &perm);
-            ui.tooltip(tiles[4], trf("How often {} shuffles of the labels did at least as well: p = (1 + that many) / (1 + shuffles). Exact binomial test against guessing: p = {}.", &[&PERMUTATIONS, &p_value(probe_fit::binomial_p(f.correct, f.total))]));
+            ui.tooltip(tiles[4], trf("How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.", &[&PERMUTATIONS, &p_value(self.best_binomial_p(&f))]));
         }
         y += 76.0;
         let chart_r = Rect::new(body.x, y, body.w, (body.bottom() - y - 30.0).clamp(160.0, 340.0));
@@ -1017,6 +1039,12 @@ pub fn readme_sections(text: &str) -> Vec<(&'static str, bool)> {
 /// `summary`: the opened model's summary; `provenance`: `trust::provenance::card`; `readme`: README.md
 /// text if any; `results`: this model's records from the results history.
 pub fn build_card(summary: &Json, provenance: &Json, readme: Option<&str>, results: &[crate::results::Record], bandwidth: Option<f64>) -> Card {
+    build_card_for_source(None, summary, provenance, readme, results, bandwidth)
+}
+
+/// Like [`build_card`], but uses MoE-aware active parameters and active weight bytes when `source`
+/// is available.
+pub fn build_card_for_source(source: Option<&dyn modeldive_core::Source>, summary: &Json, provenance: &Json, readme: Option<&str>, results: &[crate::results::Record], bandwidth: Option<f64>) -> Card {
     let s = |k: &str| summary.get(k).and_then(Json::as_str).unwrap_or("").to_string();
     let name = s("name");
     let mut card = Card { title: if name.is_empty() { "Model".into() } else { name.clone() }, sections: Vec::new() };
@@ -1106,11 +1134,14 @@ pub fn build_card(summary: &Json, provenance: &Json, readme: Option<&str>, resul
         claims.push(line(mark("Model card (README.md)"), String::new(), Source::Missing, ""));
     }
     card.sections.push((mark("Claims").into(), claims));
-    // Cost estimate.
+    // Cost estimate (MoE-aware active parameters & weight bytes when Source is available).
     let gens: Vec<(f64, f64)> = results.iter().filter(|r| r.kind == "generation").filter_map(|r| Some((r.metric("tokens")?, r.metric("tokens")? / r.metric("tokens per second").filter(|v| *v > 0.0)?))).collect();
     let measured_tps = (!gens.is_empty()).then(|| gens.iter().map(|g| g.0).sum::<f64>() / gens.iter().map(|g| g.1).sum::<f64>().max(1e-9));
     let i = cost::Inputs { params, weight_bytes: bytes, tokens_per_s: measured_tps, bandwidth_gbs: bandwidth, ..cost::Inputs::default() };
-    let e = cost::estimate(&i);
+    let e = match source {
+        Some(src) => cost::estimate_source(src, i),
+        None => cost::estimate(&i),
+    };
     card.sections.push((
         mark("Running cost").into(),
         vec![
@@ -1171,7 +1202,7 @@ pub fn card_for_path(path: &Path) -> modeldive_core::Result<Card> {
     let name = modeldive_core::source::display_name(path);
     let results: Vec<crate::results::Record> = crate::results::load("").into_iter().filter(|r| r.model == name).collect();
     let readme = readme_text(path);
-    Ok(build_card(&summary, &prov, readme.as_deref(), &results, modeldive_ui::sys::machine().bandwidth))
+    Ok(build_card_for_source(Some(src.as_ref()), &summary, &prov, readme.as_deref(), &results, modeldive_ui::sys::machine().bandwidth))
 }
 
 fn readme_text(path: &Path) -> Option<String> {
@@ -1205,7 +1236,7 @@ impl ModelCard {
         let name = modeldive_core::source::display_name(&m.path);
         let prov = crate::trust::provenance::card(&m.path, &m.source.metadata(), &m.source.config(), &m.source.format());
         let results: Vec<crate::results::Record> = crate::results::load("").into_iter().filter(|r| r.model == name).collect();
-        self.card = Some(build_card(&m.summary, &prov, readme_text(&m.path).as_deref(), &results, modeldive_ui::sys::machine().bandwidth));
+        self.card = Some(build_card_for_source(Some(m.source.as_ref()), &m.summary, &prov, readme_text(&m.path).as_deref(), &results, modeldive_ui::sys::machine().bandwidth));
         self.made_for = path;
         self.made_at = now;
     }

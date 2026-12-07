@@ -15,7 +15,6 @@ pub mod clap;
 pub mod clip;
 pub mod clip_text;
 pub mod clip_tok;
-pub mod config;
 pub mod edit;
 pub mod enc_attn;
 pub mod enc_deberta;

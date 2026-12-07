@@ -2,7 +2,7 @@
 //! listed view (the current view's first), every plugin action, and back / forward, matched loosely as you type, in
 //! the user's language. ↑ ↓ choose, Return runs, Escape closes.
 
-use crate::lang::{mark, tr};
+use crate::lang::{mark, shortcuts, tr, trf};
 
 use modeldive_core::Json;
 use modeldive_ui::canvas::{Color, Rect};
@@ -19,6 +19,13 @@ pub struct Palette {
     pub cursor: usize,
     /// Cached plugin actions refreshed when the palette opens (avoids disk walks at 60 FPS).
     plugins_cache: Vec<(Command, String, String)>,
+    /// Cached full command list built once per palette open session.
+    all_cache: Option<Vec<(Command, String, String)>>,
+    /// Cached filtered matches keyed by query so idle frames do zero work.
+    filtered_query: String,
+    filtered_cache: Vec<(Command, String, String)>,
+    /// Two-step confirmation for destructive zero-arg actions (e.g. "Settings · Reset settings").
+    confirm: Option<(Command, String)>,
 }
 
 impl Palette {
@@ -26,6 +33,10 @@ impl Palette {
         self.open = !self.open;
         self.query.clear();
         self.cursor = 0;
+        self.all_cache = None;
+        self.filtered_query.clear();
+        self.filtered_cache.clear();
+        self.confirm = None;
         if self.open {
             self.plugins_cache = crate::pro::plugins::list()
                 .into_iter()
@@ -38,6 +49,23 @@ impl Palette {
                 .collect();
         }
         ui.state.focus = if self.open { Some(id("palette")) } else { None };
+    }
+}
+
+/// True if running this palette command without extra arguments has destructive or hard-to-undo effects.
+pub fn is_destructive(c: &Command) -> bool {
+    match c {
+        Command::Act(view, action) => {
+            let a = action.to_ascii_lowercase();
+            (*view == "Settings" && a == "reset")
+                || a.contains("reset")
+                || a.contains("delete")
+                || a.contains("remove")
+                || a.contains("wipe")
+                || a.contains("purge")
+                || a == "clear_all"
+        }
+        _ => false,
     }
 }
 
@@ -65,7 +93,7 @@ impl Studio {
     pub fn commands(&self) -> Vec<(Command, String, String)> {
         let mut out = Vec::new();
         let model = self.ctx.model.as_ref().map(|m| (m.kind, m.family.family));
-        out.push((Command::AskAi, format!("✦ {}", tr(mark("Ask AI"))), "⌘J".into()));
+        out.push((Command::AskAi, format!("✦ {}", tr(mark("Ask AI"))), shortcuts("⌘J")));
         if model.is_some() {
             out.push((Command::AskView, format!("✦ {}", tr(mark("Ask about this view"))), tr(self.current())));
         }
@@ -107,21 +135,20 @@ impl Studio {
         }
         out.push((Command::Hub, tr(mark("Open from Hugging Face…")), "Hugging Face".into()));
         out.push((Command::Kaggle, tr(mark("Open from Kaggle…")), "Kaggle".into()));
-        out.push((Command::Import, format!("⇅ {}", tr(mark("Import…"))), "⇧⌘I".into()));
-        out.push((Command::Export, format!("⇅ {}", tr(mark("Export…"))), "⇧⌘E".into()));
+        out.push((Command::Import, format!("⇅ {}", tr(mark("Import…"))), shortcuts("⇧⌘I")));
+        out.push((Command::Export, format!("⇅ {}", tr(mark("Export…"))), shortcuts("⇧⌘E")));
         out.push((Command::Tour, format!("▶ {}", tr(mark("Take the app tour"))), tr(mark("Tour"))));
         out.push((Command::ReplayIntro, format!("✦ {}", tr(mark("Replay launch intro"))), "ModelDive".into()));
         if self.history.can_back() {
-            out.push((Command::Back, tr(mark("Back")), "⌘[".into()));
+            out.push((Command::Back, tr(mark("Back")), shortcuts("⌘[")));
         }
         if self.history.can_forward() {
-            out.push((Command::Forward, tr(mark("Forward")), "⌘]".into()));
+            out.push((Command::Forward, tr(mark("Forward")), shortcuts("⌘]")));
         }
         out
     }
 
-    /// The commands matching `query`, best first (exact > prefix > substring > fuzzy, views before actions on ties).
-    pub fn matching(&self, query: &str) -> Vec<(Command, String, String)> {
+    fn filter_commands(commands: &[(Command, String, String)], query: &str) -> Vec<(Command, String, String)> {
         let q = query.trim().to_lowercase();
         let rank = |text: &str| -> Option<(u8, usize, usize)> {
             if q.is_empty() {
@@ -139,9 +166,8 @@ impl Studio {
             }
             fuzzy(&q, text).map(|s| (3, s, low.len()))
         };
-        let mut list: Vec<((u8, u8, usize, usize), (Command, String, String))> = self
-            .commands()
-            .into_iter()
+        let mut list: Vec<((u8, u8, usize, usize), (Command, String, String))> = commands
+            .iter()
             .filter_map(|c| {
                 let english = match &c.0 {
                     Command::View(n) => *n,
@@ -163,11 +189,17 @@ impl Studio {
                     Command::Act(_, _) => 3,
                     Command::Plugin(_, _) => 4,
                 };
-                Some(((tier, kind_rank, pos, extra), c))
+                Some(((tier, kind_rank, pos, extra), c.clone()))
             })
             .collect();
         list.sort_by_key(|(s, _)| *s);
         list.into_iter().map(|(_, c)| c).collect()
+    }
+
+    /// The commands matching `query`, best first (exact > prefix > substring > fuzzy, views before actions on ties).
+    pub fn matching(&self, query: &str) -> Vec<(Command, String, String)> {
+        let all = self.commands();
+        Self::filter_commands(&all, query)
     }
 
     pub fn run_command(&mut self, c: Command) {
@@ -209,49 +241,101 @@ impl Studio {
         }
         let t = ui.theme.clone();
         ui.canvas.fill_rect(all, Color::rgba(0, 0, 0, 0.28));
+        if self.palette.all_cache.is_none() {
+            let cmds = self.commands();
+            self.palette.filtered_cache = Self::filter_commands(&cmds, &self.palette.query);
+            self.palette.filtered_query = self.palette.query.clone();
+            self.palette.all_cache = Some(cmds);
+        }
         let w = 560.0f32.min(all.w - 40.0);
-        let card = Rect::new(all.x + (all.w - w) / 2.0, all.y + all.h * 0.14, w, 0.0);
-        let list = self.matching(&self.palette.query.clone());
-        let shown = list.len().min(10);
-        let card = Rect::new(card.x, card.y, card.w, 60.0 + shown as f32 * 34.0 + 10.0);
+        let max_rows_h = ((all.h * 0.62) - 96.0).clamp(170.0, 340.0);
+        let total = self.palette.filtered_cache.len();
+        let list_h = (total as f32 * 34.0).min(max_rows_h);
+        let confirm_h = if self.palette.confirm.is_some() { 34.0 } else { 0.0 };
+        let card = Rect::new(all.x + (all.w - w) / 2.0, all.y + all.h * 0.14, w, 60.0 + list_h + confirm_h + 10.0);
         ui.canvas.fill_round_rect(Rect::new(card.x, card.y + 4.0, card.w, card.h), 12.0, Color::rgba(0, 0, 0, 0.2));
         ui.canvas.fill_round_rect(card, 12.0, t.surface);
         ui.canvas.stroke_round_rect(card, 12.0, 1.0, t.border);
         let pid = id("palette");
         ui.state.focus = Some(pid);
+        let prev_query = self.palette.query.clone();
         let enter = ui.text_field(pid, Rect::new(card.x + 12.0, card.y + 12.0, card.w - 24.0, 38.0), &mut self.palette.query, &tr("Go to a view or run an action…"));
-        if shown == 0 {
+        if self.palette.query != prev_query {
+            self.palette.confirm = None;
+            self.palette.cursor = 0;
+            if let Some(cmds) = self.palette.all_cache.as_deref() {
+                self.palette.filtered_cache = Self::filter_commands(cmds, &self.palette.query);
+                self.palette.filtered_query = self.palette.query.clone();
+            }
+        }
+        let total = self.palette.filtered_cache.len();
+        if total == 0 {
             self.palette.cursor = 0;
         } else {
             if ui.input.key(Key::Down) {
-                self.palette.cursor = (self.palette.cursor + 1).min(shown - 1);
+                self.palette.cursor = (self.palette.cursor + 1).min(total - 1);
+                self.palette.confirm = None;
             }
             if ui.input.key(Key::Up) {
                 self.palette.cursor = self.palette.cursor.saturating_sub(1);
+                self.palette.confirm = None;
             }
-            self.palette.cursor = self.palette.cursor.min(shown - 1);
+            self.palette.cursor = self.palette.cursor.min(total - 1);
         }
-        let mut run = None;
-        for (i, (c, label, detail)) in list.iter().take(shown).enumerate() {
-            let row = Rect::new(card.x + 8.0, card.y + 58.0 + i as f32 * 34.0, card.w - 16.0, 32.0);
-            let on = i == self.palette.cursor;
-            if on || ui.hover(row) {
-                ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(if on { 0.16 } else { 0.08 }));
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
+        let list_r = Rect::new(card.x + 8.0, card.y + 58.0, card.w - 16.0, list_h.max(0.0));
+        let mut chosen: Option<(Command, String)> = None;
+        let cursor = self.palette.cursor;
+        let vis_top = list_r.y - 34.0;
+        let vis_bot = list_r.bottom() + 34.0;
+        ui.scroll(id("palette-list"), list_r, |ui, area| {
+            for (i, (c, label, detail)) in self.palette.filtered_cache.iter().enumerate() {
+                let y = area.y + i as f32 * 34.0;
+                if y + 32.0 < vis_top || y > vis_bot {
+                    continue;
+                }
+                let row = Rect::new(area.x, y, area.w, 32.0);
+                let on = i == cursor;
+                if on || ui.hover(row) {
+                    ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(if on { 0.16 } else { 0.08 }));
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                }
+                ui.label(ui.at(row, 12.0, row.w * 0.65, row.y, row.h), label, 13.5, if on { Font::Medium } else { Font::Regular }, t.ink);
+                let dw = ui.text_width(detail, 11.5, Font::Regular) + 4.0;
+                ui.label(ui.at(row, row.w - dw - 12.0, dw, row.y, row.h), detail, 11.5, Font::Regular, t.muted);
+                if ui.clicked(row) {
+                    chosen = Some((c.clone(), label.clone()));
+                }
             }
-            ui.label(ui.at(row, 12.0, row.w * 0.65, row.y, row.h), label, 13.5, if on { Font::Medium } else { Font::Regular }, t.ink);
-            let dw = ui.text_width(detail, 11.5, Font::Regular) + 4.0;
-            ui.label(ui.at(row, row.w - dw - 12.0, dw, row.y, row.h), detail, 11.5, Font::Regular, t.muted);
-            if ui.clicked(row) {
-                run = Some(c.clone());
-            }
+            self.palette.filtered_cache.len() as f32 * 34.0
+        });
+        if let Some((_, ref lbl)) = self.palette.confirm {
+            let cr = Rect::new(card.x + 12.0, list_r.bottom() + 4.0, card.w - 24.0, 28.0);
+            ui.canvas.fill_round_rect(cr, 6.0, t.warning.with_alpha(0.16));
+            ui.label_center(cr, &trf("Press Enter again to confirm: {}", &[lbl]), 12.0, Font::Medium, t.warning);
         }
         if enter {
-            run = list.get(self.palette.cursor).map(|c| c.0.clone());
+            if let Some((c, label, _)) = self.palette.filtered_cache.get(self.palette.cursor) {
+                chosen = Some((c.clone(), label.clone()));
+            }
+        }
+        let mut run = None;
+        if let Some((cmd, lbl)) = chosen {
+            if is_destructive(&cmd) {
+                if self.palette.confirm.as_ref().is_some_and(|(prev, _)| *prev == cmd) {
+                    self.palette.confirm = None;
+                    run = Some(cmd);
+                } else {
+                    self.palette.confirm = Some((cmd, lbl));
+                }
+            } else {
+                run = Some(cmd);
+            }
         }
         let outside = ui.input.pressed && !ui.hover(card);
         if run.is_some() || ui.input.key(Key::Escape) || outside {
             self.palette.open = false;
+            self.palette.confirm = None;
+            self.palette.all_cache = None;
             ui.state.focus = None;
         }
         if let Some(c) = run {

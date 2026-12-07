@@ -44,6 +44,29 @@ impl Example {
     pub fn scored(&self) -> usize {
         self.labels.iter().skip(1).filter(|&&l| l >= 0).count()
     }
+    /// Document ids and per-document RoPE positions when the sequence contains packed
+    /// document boundaries (marked by `labels[j] == -1` for `j > 0`). Returns `None` for
+    /// single-document sequences.
+    pub fn doc_layout(&self) -> Option<(Vec<u32>, Vec<usize>)> {
+        if !self.labels.iter().skip(1).any(|&l| l == -1) {
+            return None;
+        }
+        let n = self.ids.len();
+        let mut doc_ids = Vec::with_capacity(n);
+        let mut positions = Vec::with_capacity(n);
+        let mut doc = 0u32;
+        let mut pos = 0usize;
+        for i in 0..n {
+            if i > 0 && self.labels.get(i).copied() == Some(-1) {
+                doc += 1;
+                pos = 0;
+            }
+            doc_ids.push(doc);
+            positions.push(pos);
+            pos += 1;
+        }
+        Some((doc_ids, positions))
+    }
     fn truncate(&mut self, n: usize) {
         self.ids.truncate(n);
         self.labels.truncate(n);
@@ -327,15 +350,44 @@ impl Default for DataOpts {
     }
 }
 
-/// Wrapped packing: examples concatenated (labels kept) and cut into `seq_len` windows.
+/// Wrapped packing: examples concatenated and cut into `seq_len` windows. Each internal
+/// document boundary (`j > 0`) has `labels[j] = -1` so the cross-document transition is never
+/// scored and `pass` applies a block-diagonal document attention mask plus per-document RoPE
+/// position resets.
 pub fn pack(examples: &[Example], seq_len: usize) -> Vec<Example> {
+    let seq_len = seq_len.max(2);
     let mut ids = Vec::new();
     let mut labels = Vec::new();
+    let mut starts = Vec::new();
     for e in examples {
-        ids.extend(&e.ids);
-        labels.extend(&e.labels);
+        if e.ids.is_empty() {
+            continue;
+        }
+        for (j, (&id, &lbl)) in e.ids.iter().zip(&e.labels).enumerate() {
+            ids.push(id);
+            labels.push(lbl);
+            starts.push(j == 0);
+        }
     }
-    ids.chunks(seq_len).zip(labels.chunks(seq_len)).map(|(i, l)| Example { ids: i.to_vec(), labels: l.to_vec() }).filter(|e| e.ids.len() >= 2).collect()
+    let mut out = Vec::new();
+    let mut off = 0;
+    while off < ids.len() {
+        let end = (off + seq_len).min(ids.len());
+        if end - off >= 2 {
+            let mut l = labels[off..end].to_vec();
+            for j in 1..l.len() {
+                if starts[off + j] {
+                    l[j] = -1;
+                }
+            }
+            if l[0] == -1 {
+                l[0] = -100;
+            }
+            out.push(Example { ids: ids[off..end].to_vec(), labels: l });
+        }
+        off = end;
+    }
+    out
 }
 
 /// A dataset file → training and validation sets.
@@ -405,17 +457,52 @@ fn layer_seed(seed: u64, l: usize) -> u64 {
     (seed ^ ((l as u64 + 1).wrapping_mul(0x9e37_79b9_7f4a_7c15))) | 1
 }
 
-fn bf16_round(v: &mut [f32]) {
-    for x in v {
-        let b = x.to_bits();
-        let r = b.wrapping_add(0x7fff + ((b >> 16) & 1)) & 0xffff_0000;
-        *x = f32::from_bits(r);
+fn f32_to_bf16(v: &[f32]) -> Vec<u16> {
+    v.iter()
+        .map(|&x| {
+            let b = x.to_bits();
+            if (b & 0x7fff_ffff) > 0x7f80_0000 {
+                return ((b >> 16) | 0x0040) as u16;
+            }
+            (b.wrapping_add(0x7fff + ((b >> 16) & 1)) >> 16) as u16
+        })
+        .collect()
+}
+
+fn bf16_to_f32(v: &[u16]) -> Vec<f32> {
+    v.iter().map(|&u| f32::from_bits((u as u32) << 16)).collect()
+}
+
+enum SavedAct {
+    F32(Vec<f32>),
+    Bf16(Vec<u16>),
+}
+
+impl SavedAct {
+    fn from_f32(v: Vec<f32>, half: bool) -> SavedAct {
+        if half {
+            SavedAct::Bf16(f32_to_bf16(&v))
+        } else {
+            SavedAct::F32(v)
+        }
+    }
+    fn to_f32(&self) -> Vec<f32> {
+        match self {
+            SavedAct::F32(v) => v.clone(),
+            SavedAct::Bf16(v) => bf16_to_f32(v),
+        }
+    }
+    fn bytes(&self) -> usize {
+        match self {
+            SavedAct::F32(v) => v.len() * 4,
+            SavedAct::Bf16(v) => v.len() * 2,
+        }
     }
 }
 
 enum Kind<'a> {
     Full { tape: Tape<'a>, loss: Id },
-    Ckpt { hs: Vec<Vec<f32>>, tail: Tape<'a>, hin: Id, loss: Id },
+    Ckpt { hs: Vec<SavedAct>, doc_layout: Option<(Vec<u32>, Vec<usize>)>, tail: Tape<'a>, hin: Id, loss: Id },
 }
 
 /// One sequence through the model with its tape (or checkpoints) kept for the backward pass.
@@ -448,6 +535,9 @@ pub fn pass<'a>(model: &'a Model, ad: &Adapter, ex: &Example, o: PassOpts) -> Re
     let d = model.hidden;
     let targets = ex.targets();
     let n = targets.iter().filter(|&&v| v >= 0).count();
+    let doc_layout = ex.doc_layout();
+    let doc_ids = doc_layout.as_ref().map(|(d, _)| d.as_slice());
+    let positions = doc_layout.as_ref().map(|(_, p)| p.as_slice());
     let rows = llm::embed_rows(model, &ex.ids);
     let mut hook = hook_for(ad, o.adapter);
     let unsupported = || Error::new("A layer of this model is not covered by the training tape (sliding window shorter than the sequence?)");
@@ -455,10 +545,10 @@ pub fn pass<'a>(model: &'a Model, ad: &Adapter, ex: &Example, o: PassOpts) -> Re
         let mut tape = Tape::new();
         tape.training = o.train;
         let r = tape.input(rows, &[t, d]);
-        let mut h = llm::prelude(&mut tape, model, r, t);
+        let mut h = llm::prelude_packed(&mut tape, model, r, t, positions);
         for l in 0..model.blocks.len() {
             tape.seed(layer_seed(o.seed, l));
-            h = llm::block(&mut tape, model, l, h, t, &mut hook).ok_or_else(unsupported)?;
+            h = llm::block_packed(&mut tape, model, l, h, t, positions, doc_ids, &mut hook).ok_or_else(unsupported)?;
         }
         let logits = llm::tail(&mut tape, model, h);
         let loss = tape.cross_entropy(logits, &targets);
@@ -466,43 +556,43 @@ pub fn pass<'a>(model: &'a Model, ad: &Adapter, ex: &Example, o: PassOpts) -> Re
         let peak = tape.bytes();
         return Ok(Pass { model, ids_len: t, opts: o, logp, n, peak, block_bytes: 0, tail_bytes: 0, held_bytes: 0, kind: Kind::Full { tape, loss } });
     }
-    let mut hs: Vec<Vec<f32>> = Vec::with_capacity(model.blocks.len() + 1);
+    let mut hs: Vec<SavedAct> = Vec::with_capacity(model.blocks.len() + 1);
     let mut peak = 0usize;
-    {
-        let mut tape = Tape::new();
+    let mut cur: Vec<f32> = {
+        let mut tape = Tape::no_grad();
         let r = tape.input(rows, &[t, d]);
-        let h = llm::prelude(&mut tape, model, r, t);
-        let mut v = tape.value(h).to_vec();
-        if o.half {
-            bf16_round(&mut v);
-        }
-        hs.push(v);
-    }
+        let h = llm::prelude_packed(&mut tape, model, r, t, positions);
+        let v = tape.value(h).to_vec();
+        let saved = SavedAct::from_f32(v, o.half);
+        let next = saved.to_f32();
+        hs.push(saved);
+        next
+    };
     for l in 0..model.blocks.len() {
-        let mut tape = Tape::new();
+        let mut tape = Tape::no_grad();
         tape.training = o.train;
         tape.seed(layer_seed(o.seed, l));
-        let x = tape.input(hs[l].clone(), &[t, d]);
-        let y = llm::block(&mut tape, model, l, x, t, &mut hook).ok_or_else(unsupported)?;
+        let x = tape.input(cur, &[t, d]);
+        let y = llm::block_packed(&mut tape, model, l, x, t, positions, doc_ids, &mut hook).ok_or_else(unsupported)?;
         peak = peak.max(tape.bytes());
-        let mut v = tape.value(y).to_vec();
-        if o.half {
-            bf16_round(&mut v);
+        let v = tape.value(y).to_vec();
+        let saved = SavedAct::from_f32(v, o.half);
+        cur = saved.to_f32();
+        if l + 1 < model.blocks.len() {
+            hs.push(saved);
         }
-        hs.push(v);
     }
-    let last = hs.pop().unwrap();
     let mut tail = Tape::new();
     tail.training = o.train;
-    let hin = tail.var(last, &[t, d]);
+    let hin = tail.var(cur, &[t, d]);
     let logits = llm::tail(&mut tail, model, hin);
     let loss = tail.cross_entropy(logits, &targets);
     let logp = -(tail.scalar(loss) as f64) * n as f64;
-    let held: usize = hs.iter().map(|v| v.len() * if o.half { 2 } else { 4 }).sum();
+    let held: usize = hs.iter().map(SavedAct::bytes).sum();
     let block_bytes = peak;
     let tail_bytes = tail.bytes();
     peak = held + peak.max(tail_bytes);
-    Ok(Pass { model, ids_len: t, opts: o, logp, n, peak, block_bytes, tail_bytes, held_bytes: held, kind: Kind::Ckpt { hs, tail, hin, loss } })
+    Ok(Pass { model, ids_len: t, opts: o, logp, n, peak, block_bytes, tail_bytes, held_bytes: held, kind: Kind::Ckpt { hs, doc_layout, tail, hin, loss } })
 }
 
 impl Pass<'_> {
@@ -518,8 +608,10 @@ impl Pass<'_> {
                 let mut g = tape.backward_with(loss, vec![seed]);
                 ad.params.accumulate(&tape, &mut g, 1.0);
             }
-            Kind::Ckpt { hs, tail, hin, loss } => {
+            Kind::Ckpt { hs, doc_layout, tail, hin, loss } => {
                 let (model, t, d, o) = (self.model, self.ids_len, self.model.hidden, self.opts);
+                let doc_ids = doc_layout.as_ref().map(|(d, _)| d.as_slice());
+                let positions = doc_layout.as_ref().map(|(_, p)| p.as_slice());
                 let mut g = tail.backward_with(loss, vec![seed]);
                 let mut dh = g.take(hin).unwrap_or_else(|| vec![0.0; t * d]);
                 drop(tail);
@@ -527,10 +619,11 @@ impl Pass<'_> {
                     let mut tape = Tape::new();
                     tape.training = o.train;
                     tape.seed(layer_seed(o.seed, l));
-                    let x = if l == 0 { tape.input(hs[l].clone(), &[t, d]) } else { tape.var(hs[l].clone(), &[t, d]) };
+                    let h_in = hs[l].to_f32();
+                    let x = if l == 0 { tape.input(h_in, &[t, d]) } else { tape.var(h_in, &[t, d]) };
                     let y = {
                         let mut hook = hook_for(ad, o.adapter);
-                        llm::block(&mut tape, model, l, x, t, &mut hook).ok_or_else(|| Error::new("unsupported block"))?
+                        llm::block_packed(&mut tape, model, l, x, t, positions, doc_ids, &mut hook).ok_or_else(|| Error::new("unsupported block"))?
                     };
                     let mut g = tape.backward_with(y, dh);
                     ad.params.accumulate(&tape, &mut g, 1.0);
@@ -544,8 +637,37 @@ impl Pass<'_> {
 
 /// Σ log p and the count without keeping anything (evaluation, the DPO reference).
 pub fn logp_only(model: &Model, ad: &Adapter, ex: &Example, adapter: bool) -> Result<(f64, usize)> {
-    let p = pass(model, ad, ex, PassOpts { ckpt: true, half: false, train: false, adapter, seed: 1 })?;
-    Ok((p.logp, p.n))
+    if !super::engine_grad::supported(model) {
+        bail!("This model's layer kinds are not covered by the training tape yet");
+    }
+    let t = ex.ids.len();
+    let d = model.hidden;
+    let targets = ex.targets();
+    let n = targets.iter().filter(|&&v| v >= 0).count();
+    let doc_layout = ex.doc_layout();
+    let doc_ids = doc_layout.as_ref().map(|(d, _)| d.as_slice());
+    let positions = doc_layout.as_ref().map(|(_, p)| p.as_slice());
+    let rows = llm::embed_rows(model, &ex.ids);
+    let mut hook = hook_for(ad, adapter);
+    let unsupported = || Error::new("A layer of this model is not covered by the training tape (sliding window shorter than the sequence?)");
+    let mut cur: Vec<f32> = {
+        let mut tape = Tape::no_grad();
+        let r = tape.input(rows, &[t, d]);
+        let h = llm::prelude_packed(&mut tape, model, r, t, positions);
+        tape.value(h).to_vec()
+    };
+    for l in 0..model.blocks.len() {
+        let mut tape = Tape::no_grad();
+        let x = tape.input(cur, &[t, d]);
+        let y = llm::block_packed(&mut tape, model, l, x, t, positions, doc_ids, &mut hook).ok_or_else(unsupported)?;
+        cur = tape.value(y).to_vec();
+    }
+    let mut tail = Tape::no_grad();
+    let hin = tail.input(cur, &[t, d]);
+    let logits = llm::tail(&mut tail, model, hin);
+    let loss = tail.cross_entropy(logits, &targets);
+    let logp = -(tail.scalar(loss) as f64) * n as f64;
+    Ok((logp, n))
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -596,52 +718,56 @@ pub struct PairLogps {
     pub rr: f64,
 }
 
+fn pref_pair(kind: PrefLoss, p: PairLogps, m: f64, nc_total: usize) -> (f64, (f64, f64), (f64, f64)) {
+    match kind {
+        PrefLoss::Dpo { beta } => {
+            let b = beta as f64;
+            let z = b * ((p.pc - p.rc) - (p.pr - p.rr));
+            let loss = -log_sigmoid(z) / m;
+            let k = -b * sigmoid(-z) / m;
+            (loss, (k, -k), (b * (p.pc - p.rc), b * (p.pr - p.rr)))
+        }
+        PrefLoss::Simpo { beta, gamma } => {
+            let (b, g) = (beta as f64, gamma as f64);
+            let (ac, ar) = (p.pc / p.nc.max(1) as f64, p.pr / p.nr.max(1) as f64);
+            let z = b * (ac - ar) - g;
+            let loss = -log_sigmoid(z) / m;
+            let k = -b * sigmoid(-z) / m;
+            (loss, (k / p.nc.max(1) as f64, -k / p.nr.max(1) as f64), (b * ac, b * ar))
+        }
+        PrefLoss::Orpo { lambda } => {
+            let l = lambda as f64;
+            const CLAMP: f64 = -1e-6;
+            let raw_ac = p.pc / p.nc.max(1) as f64;
+            let raw_ar = p.pr / p.nr.max(1) as f64;
+            // Clamp log-probs away from 0.0 so `1.0 - exp(a)` never divides by zero or yields -Inf.
+            let ac = raw_ac.min(CLAMP);
+            let ar = raw_ar.min(CLAMP);
+            // log odds = log p − log(1 − p) with p = exp(mean log-prob).
+            let lo = (ac - (-ac.exp()).ln_1p()) - (ar - (-ar.exp()).ln_1p());
+            let loss = -l * log_sigmoid(lo) / m - p.pc / nc_total.max(1) as f64;
+            let k = -l * sigmoid(-lo) / m;
+            // Subgradient of `min(a, CLAMP)` is 0 when clamped, preventing 1/(1-exp(-1e-6)) ≈ 1e6 spikes.
+            let dc = if raw_ac >= CLAMP { 0.0 } else { k / (1.0 - ac.exp()) / p.nc.max(1) as f64 };
+            let dr = if raw_ar >= CLAMP { 0.0 } else { -k / (1.0 - ar.exp()) / p.nr.max(1) as f64 };
+            (loss, (dc - 1.0 / nc_total.max(1) as f64, dr), (l * ac, l * ar))
+        }
+    }
+}
+
 /// Loss over a batch of pairs and ∂L/∂(Σ log p) for each pair's chosen and rejected sequence,
 /// plus (chosen reward, rejected reward) per pair (TRL's `rewards/*`).
 pub fn pref_loss(kind: PrefLoss, pairs: &[PairLogps]) -> (f64, Vec<(f64, f64)>, Vec<(f64, f64)>) {
     let m = pairs.len().max(1) as f64;
-    let mut loss = 0.0;
-    let mut coefs = Vec::new();
-    let mut rewards = Vec::new();
     let nc_total: usize = pairs.iter().map(|p| p.nc).sum();
-    for p in pairs {
-        match kind {
-            PrefLoss::Dpo { beta } => {
-                let b = beta as f64;
-                let z = b * ((p.pc - p.rc) - (p.pr - p.rr));
-                loss += -log_sigmoid(z) / m;
-                let k = -b * sigmoid(-z) / m;
-                coefs.push((k, -k));
-                rewards.push((b * (p.pc - p.rc), b * (p.pr - p.rr)));
-            }
-            PrefLoss::Simpo { beta, gamma } => {
-                let (b, g) = (beta as f64, gamma as f64);
-                let (ac, ar) = (p.pc / p.nc.max(1) as f64, p.pr / p.nr.max(1) as f64);
-                let z = b * (ac - ar) - g;
-                loss += -log_sigmoid(z) / m;
-                let k = -b * sigmoid(-z) / m;
-                coefs.push((k / p.nc.max(1) as f64, -k / p.nr.max(1) as f64));
-                rewards.push((b * ac, b * ar));
-            }
-            PrefLoss::Orpo { lambda } => {
-                let l = lambda as f64;
-                // Clamp log-probs away from 0.0 so `1.0 - exp(a)` never divides by zero or yields -Inf.
-                let ac = (p.pc / p.nc.max(1) as f64).min(-1e-6);
-                let ar = (p.pr / p.nr.max(1) as f64).min(-1e-6);
-                // log odds = log p − log(1 − p) with p = exp(mean log-prob).
-                let lo = (ac - (-ac.exp()).ln_1p()) - (ar - (-ar.exp()).ln_1p());
-                loss += -l * log_sigmoid(lo) / m;
-                let k = -l * sigmoid(-lo) / m;
-                let dc = k / (1.0 - ac.exp()) / p.nc.max(1) as f64;
-                let dr = -k / (1.0 - ar.exp()) / p.nr.max(1) as f64;
-                coefs.push((dc - 1.0 / nc_total.max(1) as f64, dr));
-                rewards.push((l * ac, l * ar));
-            }
-        }
-    }
-    if let PrefLoss::Orpo { .. } = kind {
-        let nll: f64 = -pairs.iter().map(|p| p.pc).sum::<f64>() / nc_total.max(1) as f64;
-        loss += nll;
+    let mut loss = 0.0;
+    let mut coefs = Vec::with_capacity(pairs.len());
+    let mut rewards = Vec::with_capacity(pairs.len());
+    for &p in pairs {
+        let (l, c, r) = pref_pair(kind, p, m, nc_total);
+        loss += l;
+        coefs.push(c);
+        rewards.push(r);
     }
     (loss, coefs, rewards)
 }
@@ -781,7 +907,7 @@ pub enum Event {
 pub fn generate(model: &Model, prompt: &[u32], n: usize, eos: &[u32]) -> Result<Vec<u32>> {
     let mut cache = model.new_cache();
     let mut trace = Trace::default();
-    let mut logits = model.forward(prompt, &mut cache, &Controls::default(), Record::default(), &mut trace)?;
+    let mut logits = model.forward_last(prompt, &mut cache, &Controls::default(), Record::default(), &mut trace)?;
     let mut out = Vec::new();
     while out.len() < n {
         let v = model.vocab;
@@ -791,7 +917,7 @@ pub fn generate(model: &Model, prompt: &[u32], n: usize, eos: &[u32]) -> Result<
             break;
         }
         out.push(next);
-        logits = model.forward(&[next], &mut cache, &Controls::default(), Record::default(), &mut trace)?;
+        logits = model.forward_last(&[next], &mut cache, &Controls::default(), Record::default(), &mut trace)?;
     }
     Ok(out)
 }
@@ -858,8 +984,11 @@ impl<'m> Tuner<'m> {
             }
             Dataset::Pref(pairs) => {
                 let kind = self.recipe.pref().unwrap_or(PrefLoss::Dpo { beta: self.recipe.beta });
-                let mut lp = Vec::new();
-                let mut passes = Vec::new();
+                let m = items.len().max(1) as f64;
+                // Exact chosen-token total is known up front so ORPO (like DPO/SimPO) can backprop
+                // each pair immediately and drop its [T, vocab] logits tape before the next pair.
+                let nc_total: usize = items.iter().map(|&i| pairs[i].chosen.scored()).sum();
+                let mut rewards = Vec::with_capacity(items.len());
                 for (k, &i) in items.iter().enumerate() {
                     let pr = &pairs[i];
                     let (rc, rr) = if kind.needs_reference() {
@@ -872,19 +1001,17 @@ impl<'m> Tuner<'m> {
                     let prj = pass(self.model, &self.adapter, &pr.rejected, PassOpts { seed: o.seed ^ 0xabc, ..o })?;
                     st.tokens += pr.chosen.ids.len() + pr.rejected.ids.len();
                     st.peak = st.peak.max(pc.peak + prj.peak);
-                    lp.push(PairLogps { pc: pc.logp, pr: prj.logp, nc: pc.n, nr: prj.n, rc, rr });
-                    passes.push((pc, prj));
-                }
-                let (loss, coefs, rewards) = pref_loss(kind, &lp);
-                st.loss = loss;
-                for ((pc, prj), (kc, kr)) in passes.into_iter().zip(coefs) {
+                    let pl = PairLogps { pc: pc.logp, pr: prj.logp, nc: pc.n, nr: prj.n, rc, rr };
+                    let (pair_loss, (kc, kr), rew) = pref_pair(kind, pl, m, nc_total);
+                    st.loss += pair_loss;
+                    rewards.push(rew);
                     pc.backward(&mut self.adapter, kc as f32)?;
                     prj.backward(&mut self.adapter, kr as f32)?;
                 }
-                let m = rewards.len().max(1) as f32;
-                let c = rewards.iter().map(|r| r.0 as f32).sum::<f32>() / m;
-                let r = rewards.iter().map(|r| r.1 as f32).sum::<f32>() / m;
-                let acc = rewards.iter().filter(|r| r.0 > r.1).count() as f32 / m;
+                let mf = rewards.len().max(1) as f32;
+                let c = rewards.iter().map(|r| r.0 as f32).sum::<f32>() / mf;
+                let r = rewards.iter().map(|r| r.1 as f32).sum::<f32>() / mf;
+                let acc = rewards.iter().filter(|r| r.0 > r.1).count() as f32 / mf;
                 st.rewards = Some((c, r, acc));
             }
         }

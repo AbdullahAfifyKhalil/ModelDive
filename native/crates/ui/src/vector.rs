@@ -17,8 +17,12 @@ pub struct Shape {
     paths: Vec<Path>,
     /// The viewBox: x, y, width, height.
     pub view: (f32, f32, f32, f32),
-    cache: RefCell<Option<((usize, usize), Mask)>>,
+    cache: RefCell<Vec<((usize, usize), Mask)>>,
 }
+
+const MAX_MASK_SIDE: usize = 4096;
+const MAX_MASK_PIXELS: usize = 4 * 1024 * 1024;
+const MAX_CACHED_SIZES: usize = 8;
 
 impl Shape {
     /// Read the paths of an SVG document.
@@ -41,7 +45,7 @@ impl Shape {
             }
             rest = &rest[tag_end..];
         }
-        Shape { paths, view, cache: RefCell::new(None) }
+        Shape { paths, view, cache: RefCell::new(Vec::new()) }
     }
 
     /// Width over height.
@@ -54,7 +58,15 @@ impl Shape {
         let Some(pixels) = w.checked_mul(h) else {
             return Mask { w: 0, h: 0, data: Vec::new() };
         };
-        if w == 0 || h == 0 || !(self.view.2.is_finite() && self.view.3.is_finite()) || self.view.2 <= 0.0 || self.view.3 <= 0.0 {
+        if w == 0
+            || h == 0
+            || w > MAX_MASK_SIDE
+            || h > MAX_MASK_SIDE
+            || pixels > MAX_MASK_PIXELS
+            || !(self.view.2.is_finite() && self.view.3.is_finite())
+            || self.view.2 <= 0.0
+            || self.view.3 <= 0.0
+        {
             return Mask { w: 0, h: 0, data: Vec::new() };
         }
         let mut cover = vec![0f32; pixels];
@@ -113,18 +125,28 @@ impl Shape {
 
     /// Draw the shape fitted inside `r` (keeping its proportions), in one colour.
     pub fn draw(&self, canvas: &mut Canvas, r: Rect, color: Color) {
+        if !(r.w.is_finite() && r.h.is_finite() && r.w > 0.0 && r.h > 0.0) {
+            return;
+        }
         let s = canvas.scale;
         let (mut w, mut h) = (r.w, r.w / self.aspect());
         if h > r.h {
             h = r.h;
             w = h * self.aspect();
         }
-        let (pw, ph) = ((w * s).round().max(1.0) as usize, (h * s).round().max(1.0) as usize);
+        let (pw, ph) = ((w * s).round().clamp(1.0, MAX_MASK_SIDE as f32) as usize, (h * s).round().clamp(1.0, MAX_MASK_SIDE as f32) as usize);
         let mut cache = self.cache.borrow_mut();
-        if cache.as_ref().map(|c| c.0) != Some((pw, ph)) {
-            *cache = Some(((pw, ph), self.mask(pw, ph)));
-        }
-        let mask = &cache.as_ref().unwrap().1;
+        let idx = if let Some(pos) = cache.iter().position(|c| c.0 == (pw, ph)) {
+            pos
+        } else {
+            let m = self.mask(pw, ph);
+            if cache.len() >= MAX_CACHED_SIZES {
+                cache.remove(0);
+            }
+            cache.push(((pw, ph), m));
+            cache.len() - 1
+        };
+        let mask = &cache[idx].1;
         let x = ((r.x + (r.w - w) / 2.0) * s).round() as i64;
         let y = ((r.y + (r.h - h) / 2.0) * s).round() as i64;
         canvas.draw_mask_px(mask, x, y, color);

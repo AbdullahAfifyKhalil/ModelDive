@@ -101,10 +101,8 @@ impl AuthError {
     pub fn message(&self) -> &'static str {
         match self {
             AuthError::Missing => "send Authorization: Bearer <token> (make a client token in Settings → API clients, or `modeldive token create NAME`)",
-            AuthError::Unknown => "the token is wrong",
-            AuthError::Revoked => "this client token was revoked",
-            AuthError::Expired => "this client token has expired",
-            AuthError::RateLimited => "this client made too many calls in the last minute; slow down",
+            AuthError::Unknown | AuthError::Revoked | AuthError::Expired => "unauthorized (invalid, expired, or revoked token)",
+            AuthError::RateLimited => "too many requests or failed auth attempts; slow down",
         }
     }
     pub fn status(&self) -> u16 {
@@ -123,6 +121,9 @@ impl AuthError {
     }
 }
 
+/// Consecutive failed token attempts from one IP before exponential backoff engages.
+const IP_FAIL_THRESHOLD: u32 = 5;
+
 pub struct Clients {
     path: Option<PathBuf>,
     list: Mutex<Vec<Client>>,
@@ -130,6 +131,8 @@ pub struct Clients {
     /// `token create`, a second window) may change it, and the next check reloads it.
     stamp: Mutex<Option<std::time::SystemTime>>,
     recent: Mutex<HashMap<String, VecDeque<Instant>>>,
+    /// Per-IP failed-authentication backoff: IP -> (consecutive failures, last_fail, blocked_until).
+    ip_backoff: Mutex<HashMap<std::net::IpAddr, (u32, Instant, Instant)>>,
 }
 
 fn stamp(p: &std::path::Path) -> Option<std::time::SystemTime> {
@@ -174,13 +177,24 @@ impl Clients {
         if !app_token.is_empty() {
             list.insert(0, Client { id: "app".into(), name: "ModelDive app token".into(), hash: sha256::hex(app_token.as_bytes()), scopes: scopes::ALL.to_vec(), created: 0, expires: None, last_used: None, revoked: false, rate: 1200, approved: Vec::new(), builtin: true });
         }
-        Clients { path, list: Mutex::new(list), stamp: Mutex::new(None), recent: Mutex::new(HashMap::new()) }
+        Clients { path, list: Mutex::new(list), stamp: Mutex::new(None), recent: Mutex::new(HashMap::new()), ip_backoff: Mutex::new(HashMap::new()) }
+    }
+
+    /// Replace (or clear) the builtin `"app"` token hash immediately without needing a server restart.
+    pub fn set_app_token(&self, token: &str) {
+        if let Ok(mut l) = self.list.lock() {
+            l.retain(|c| c.id != "app");
+            if !token.is_empty() {
+                l.insert(0, Client { id: "app".into(), name: "ModelDive app token".into(), hash: sha256::hex(token.as_bytes()), scopes: scopes::ALL.to_vec(), created: 0, expires: None, last_used: None, revoked: false, rate: 1200, approved: Vec::new(), builtin: true });
+            }
+        }
     }
 
     fn save(&self, list: &[Client]) {
         let Some(p) = &self.path else { return };
         let arr: Vec<Json> = list.iter().filter(|c| !c.builtin).map(Client::stored).collect();
-        let _ = crate::settings::write_private(p, &obj! { "version" => 1, "clients" => Json::Array(arr) }.to_pretty());
+        let data = obj! { "version" => 1, "clients" => Json::Array(arr) }.to_pretty();
+        let _ = write_private_atomic_locked(p, data.as_bytes());
         if let Ok(mut s) = self.stamp.lock() {
             *s = stamp(p);
         }
@@ -299,10 +313,42 @@ impl Clients {
     /// Check a bearer token: who it is, or why not. Counts the call against the rate limit and
     /// records the last-used time.
     pub fn authenticate(&self, token: Option<&str>) -> Result<Caller, AuthError> {
+        self.authenticate_from(token, None)
+    }
+
+    /// Check a bearer token with per-IP failure backoff against brute-force probing.
+    pub fn authenticate_from(&self, token: Option<&str>, ip: Option<std::net::IpAddr>) -> Result<Caller, AuthError> {
+        if let Some(ip) = ip {
+            if let Ok(mut b) = self.ip_backoff.lock() {
+                let now = Instant::now();
+                b.retain(|_, (_, last_fail, _)| now.duration_since(*last_fail) < Duration::from_secs(600));
+                if let Some((_, _, blocked_until)) = b.get(&ip) {
+                    if *blocked_until > now {
+                        return Err(AuthError::RateLimited);
+                    }
+                }
+            }
+        }
         let token = token.filter(|t| !t.is_empty()).ok_or(AuthError::Missing)?;
         let h = sha256::hex(token.as_bytes());
         let n = now();
         self.refresh();
+        let record_fail = |ip: Option<std::net::IpAddr>| {
+            let Some(ip) = ip else { return };
+            if let Ok(mut b) = self.ip_backoff.lock() {
+                if b.len() > 2048 {
+                    b.clear();
+                }
+                let now = Instant::now();
+                let entry = b.entry(ip).or_insert((0, now, now));
+                entry.0 = entry.0.saturating_add(1);
+                entry.1 = now;
+                if entry.0 >= IP_FAIL_THRESHOLD {
+                    let secs = 1u64.checked_shl((entry.0 - IP_FAIL_THRESHOLD).min(6)).unwrap_or(60).min(60);
+                    entry.2 = now + Duration::from_secs(secs);
+                }
+            }
+        };
         let (caller, rate) = {
             let Ok(mut l) = self.list.lock() else { return Err(AuthError::Unknown) };
             // Compare with every hash so the time does not say which one matched.
@@ -312,11 +358,20 @@ impl Clients {
                     found = Some(i);
                 }
             }
-            let c = &mut l[found.ok_or(AuthError::Unknown)?];
+            let Some(idx) = found else {
+                drop(l);
+                record_fail(ip);
+                return Err(AuthError::Unknown);
+            };
+            let c = &mut l[idx];
             if c.revoked {
+                drop(l);
+                record_fail(ip);
                 return Err(AuthError::Revoked);
             }
             if c.expired(n) {
+                drop(l);
+                record_fail(ip);
                 return Err(AuthError::Expired);
             }
             let save = c.last_used.is_none_or(|t| n >= t + 60) && !c.builtin;
@@ -327,6 +382,11 @@ impl Clients {
             }
             out
         };
+        if let Some(ip) = ip {
+            if let Ok(mut b) = self.ip_backoff.lock() {
+                b.remove(&ip);
+            }
+        }
         if !self.rate_ok(&caller.id, rate) {
             return Err(AuthError::RateLimited);
         }
@@ -345,6 +405,75 @@ impl Clients {
         }
         q.push_back(now);
         true
+    }
+}
+
+/// Cross-process lockfile + private (`0600` on Unix) atomic replacement for `clients.json`.
+fn write_private_atomic_locked(dst: &std::path::Path, data: &[u8]) -> std::io::Result<()> {
+    if let Some(parent) = dst.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent)?;
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = std::fs::set_permissions(parent, std::fs::Permissions::from_mode(0o700));
+            }
+        }
+    }
+    let lock_path = dst.with_extension("json.lock");
+    struct LockGuard(PathBuf);
+    impl Drop for LockGuard {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.0);
+        }
+    }
+    let mut acquired = false;
+    let deadline = Instant::now() + Duration::from_secs(2);
+    while Instant::now() < deadline {
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&lock_path) {
+            Ok(_) => {
+                acquired = true;
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                // Reclaim locks older than 30 s left by a crashed process.
+                if let Ok(m) = std::fs::metadata(&lock_path) {
+                    if m.modified().ok().and_then(|t| t.elapsed().ok()).is_some_and(|age| age > Duration::from_secs(30)) {
+                        let _ = std::fs::remove_file(&lock_path);
+                        continue;
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(_) => break,
+        }
+    }
+    let _guard = acquired.then_some(LockGuard(lock_path));
+    // Write to a sibling temp file created 0600 (Unix) before placing any bytes, then atomically replace.
+    #[cfg(unix)]
+    {
+        use std::io::Write;
+        use std::os::unix::fs::OpenOptionsExt;
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let base = dst.file_name().and_then(|n| n.to_str()).unwrap_or("clients.json");
+        let tmp_name = format!(".{base}.{}.{seq}.tmp", std::process::id());
+        let tmp = dst.parent().map(|p| p.join(&tmp_name)).unwrap_or_else(|| PathBuf::from(&tmp_name));
+        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&tmp)?;
+        if let Err(e) = f.write_all(data).and_then(|_| f.sync_all()) {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e);
+        }
+        drop(f);
+        if let Err(e) = modeldive_core::map::atomic_replace(&tmp, dst) {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e);
+        }
+        Ok(())
+    }
+    #[cfg(not(unix))]
+    {
+        modeldive_core::map::atomic_write(dst, data)
     }
 }
 
@@ -397,5 +526,25 @@ mod tests {
         let (c, _) = cs.create("round", vec![Scope::Read, Scope::Files], Some(2.0), Some(5)).expect("create");
         let back = Client::from_stored(&c.stored()).expect("parse");
         assert_eq!(back, c);
+    }
+
+    #[test]
+    fn set_app_token_rotates_and_unifies_auth_errors_and_ip_backoff() {
+        let cs = Clients::memory("md_old_app_token_0000000000000000000");
+        assert!(cs.authenticate(Some("md_old_app_token_0000000000000000000")).is_ok());
+        cs.set_app_token("md_new_app_token_1111111111111111111");
+        assert_eq!(cs.authenticate(Some("md_old_app_token_0000000000000000000")), Err(AuthError::Unknown));
+        assert!(cs.authenticate(Some("md_new_app_token_1111111111111111111")).is_ok());
+
+        // Unified message across Unknown / Revoked / Expired prevents token-state oracle.
+        assert_eq!(AuthError::Unknown.message(), AuthError::Revoked.message());
+        assert_eq!(AuthError::Unknown.message(), AuthError::Expired.message());
+
+        // Per-IP failure backoff kicks in after IP_FAIL_THRESHOLD consecutive failures.
+        let ip: std::net::IpAddr = "127.0.0.1".parse().unwrap();
+        for _ in 0..IP_FAIL_THRESHOLD {
+            assert_eq!(cs.authenticate_from(Some("mdc_wrong"), Some(ip)), Err(AuthError::Unknown));
+        }
+        assert_eq!(cs.authenticate_from(Some("mdc_wrong"), Some(ip)), Err(AuthError::RateLimited));
     }
 }

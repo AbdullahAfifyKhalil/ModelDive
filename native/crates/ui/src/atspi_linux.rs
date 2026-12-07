@@ -154,7 +154,10 @@ fn connect() -> Option<Bus> {
         _ => ("org.a11y.atspi.Registry".into(), atspi::ROOT.into()),
     };
     s.set_nonblocking(true).ok()?;
-    Some(Bus { stream: s, inbuf: deferred, outbuf: Vec::new(), serial, name, desktop, app_id: 0, last: Vec::new(), last_focus: None })
+    let mut bus = Bus { stream: s, inbuf: deferred, outbuf: Vec::new(), serial, name, desktop, app_id: 0, last: Vec::new(), last_focus: None };
+    bus.send(atspi::window_activate(true));
+    let _ = bus.flush();
+    Some(bus)
 }
 
 /// Start connecting in the background; the bus arrives on the channel (or never).
@@ -265,6 +268,12 @@ impl Bus {
         for e in ev {
             self.send(e);
         }
+        self.flush()
+    }
+
+    /// Announce window focus activation/deactivation.
+    pub fn set_active(&mut self, active: bool) -> bool {
+        self.send(atspi::window_activate(active));
         self.flush()
     }
 }

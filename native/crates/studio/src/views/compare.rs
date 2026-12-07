@@ -13,11 +13,11 @@ use crate::util::{self, arr, f, s};
 use crate::Ctx;
 
 const COMPARE_STARTERS: [(&str, &str, &str); 5] = [
-    (mark("DeepMind Gemma 3 1B"), "hf://google/gemma-3-1b-it", "https://huggingface.co/google/gemma-3-1b-it"),
     (mark("HF Qwen2.5-0.5B"), "hf://Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
     (mark("HF SmolLM2-360M"), "hf://HuggingFaceTB/SmolLM2-360M-Instruct", "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
     (mark("DeepMind Flan-T5"), "hf://google/flan-t5-small", "https://huggingface.co/google/flan-t5-small"),
     (mark("DeepMind SigLIP"), "hf://google/siglip-base-patch16-224", "https://huggingface.co/google/siglip-base-patch16-224"),
+    (mark("HF ViT Base"), "hf://google/vit-base-patch16-224", "https://huggingface.co/google/vit-base-patch16-224"),
 ];
 
 #[derive(Default)]
@@ -210,7 +210,7 @@ impl View for Compare {
                 return;
             }
             y += 48.0;
-            ui.label(ui.at(area, 0.0, inner_w, y, 18.0), &tr_s("Ready Hugging Face & DeepMind links").to_uppercase(), 10.5, Font::Bold, t.muted);
+            ui.label(ui.at(area, 0.0, inner_w, y, 18.0), tr_s("Ready Hugging Face & DeepMind links"), 11.0, Font::Bold, t.muted);
             y += 22.0;
             let mut px = 0.0f32;
             let mut py = y;
@@ -377,33 +377,119 @@ impl View for Code {
                 Some(Err(e)) => return error(ui, area, &e.clone()),
                 Some(Ok(j)) => j.clone(),
             };
+            let mut open_req: Option<(String, Option<String>)> = None;
+            let mut switch_to_code = false;
+            let kb = modeldive_analysis::knowledge::knowledge();
             ui.scroll(id("logic"), area, |ui, a| {
                 let w = a.w.min(860.0);
                 let mut y = a.y;
                 y += ui.paragraph(Rect::new(a.x, y, w, 60.0), s(&j, "summary"), 14.0, Font::Regular, t.ink) + 18.0;
                 for (i, step) in arr(&j, "steps").iter().enumerate() {
-                    let text_h = ui.paragraph_height(w - 70.0, s(step, "text"), 13.0, Font::Regular);
+                    let inner_w = (w - 70.0).max(120.0);
+                    let text_h = ui.paragraph_height(inner_w, s(step, "text"), 13.0, Font::Regular);
                     let facts = arr(step, "facts");
-                    let h = 50.0 + text_h + if facts.is_empty() { 0.0 } else { 30.0 };
+                    let links = arr(step, "links");
+                    let knowledge: Vec<&str> = arr(step, "knowledge").iter().filter_map(Json::as_str).collect();
+                    let facts_h = if facts.is_empty() { 0.0 } else { 30.0 };
+                    let links_h = if links.is_empty() { 0.0 } else { 28.0 * links.len() as f32 + 4.0 };
+                    let know_h = if knowledge.is_empty() { 0.0 } else { 28.0 };
+                    let h = 50.0 + text_h + facts_h + links_h + know_h;
                     let card = Rect::new(a.x, y, w, h);
                     ui.card(card);
                     let num = Rect::new(card.x + 16.0, card.y + 14.0, 26.0, 26.0);
                     ui.canvas.fill_circle(num.x + 13.0, num.y + 13.0, 13.0, t.series.with_alpha(0.15));
                     ui.label_center(num, &(i + 1).to_string(), 12.5, Font::Bold, t.series_strong);
-                    ui.label(Rect::new(card.x + 54.0, card.y + 14.0, w - 70.0, 24.0), s(step, "title"), 14.0, Font::Bold, t.ink);
-                    ui.paragraph(Rect::new(card.x + 54.0, card.y + 42.0, w - 70.0, text_h), s(step, "text"), 13.0, Font::Regular, t.ink2);
-                    let mut fx = card.x + 54.0;
-                    for fact in facts {
-                        let label = format!("{}: {}", s(fact, "label"), s(fact, "value"));
-                        if fx + 200.0 > card.right() {
-                            break;
+                    ui.label(Rect::new(card.x + 54.0, card.y + 14.0, inner_w, 24.0), s(step, "title"), 14.0, Font::Bold, t.ink);
+                    ui.paragraph(Rect::new(card.x + 54.0, card.y + 42.0, inner_w, text_h), s(step, "text"), 13.0, Font::Regular, t.ink2);
+                    let mut sy = card.y + 46.0 + text_h;
+                    if !facts.is_empty() {
+                        let mut fx = card.x + 54.0;
+                        for fact in facts {
+                            let label = format!("{}: {}", s(fact, "label"), s(fact, "value"));
+                            if fx + 200.0 > card.right() {
+                                break;
+                            }
+                            fx += ui.badge(fx, sy, &label, t.series_strong) + 8.0;
                         }
-                        fx += ui.badge(fx, card.y + 46.0 + text_h, &label, t.series_strong) + 8.0;
+                        sy += facts_h;
+                    }
+                    if !links.is_empty() {
+                        for link in links {
+                            let tab = s(link, "tab");
+                            let lbl = s(link, "label");
+                            let tensor = link.get("tensor").and_then(Json::as_str).map(str::to_string);
+                            let arrow = if ui.state.rtl { "←" } else { "→" };
+                            let text = format!("{arrow} {lbl}");
+                            let lw = (ui.text_width(&text, 12.0, Font::Medium) + 16.0).min(inner_w);
+                            let lr = Rect::new(card.x + 54.0, sy, lw, 22.0);
+                            let hov = ui.hover(lr);
+                            ui.canvas.fill_round_rect(lr, 5.0, if hov { t.series.with_alpha(0.18) } else { t.wash });
+                            if hov {
+                                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                            }
+                            ui.label_center(lr, &text, 12.0, Font::Medium, if hov { t.series_strong } else { t.ink2 });
+                            if ui.clicked(lr) {
+                                if tab == "code" {
+                                    switch_to_code = true;
+                                } else {
+                                    open_req = Some((tab.to_string(), tensor));
+                                }
+                            }
+                            sy += 28.0;
+                        }
+                        sy += 4.0;
+                    }
+                    if !knowledge.is_empty() {
+                        let mut kx = card.x + 54.0;
+                        for kid in knowledge {
+                            let entry = kb.get(kid);
+                            let title = entry.and_then(|e| e.get("title")).and_then(Json::as_str).unwrap_or(kid);
+                            let kw = (ui.text_width(title, 11.0, Font::Medium) + 14.0).min(inner_w);
+                            if kx + kw > card.right() - 12.0 {
+                                break;
+                            }
+                            let kr = Rect::new(kx, sy, kw, 20.0);
+                            let hov = ui.hover(kr);
+                            ui.canvas.fill_round_rect(kr, 10.0, if hov { t.series.with_alpha(0.16) } else { t.inset });
+                            ui.canvas.stroke_round_rect(kr, 10.0, 1.0, t.border);
+                            ui.label_center(kr, title, 11.0, Font::Medium, t.ink2);
+                            if hov {
+                                if let Some(e) = entry {
+                                    let what = e.get("what").and_then(Json::as_str).unwrap_or("");
+                                    let meaning = e.get("meaning").and_then(Json::as_str).unwrap_or("");
+                                    let tip = if meaning.is_empty() { what.to_string() } else { format!("{what}\n\n{meaning}") };
+                                    if !tip.is_empty() {
+                                        ui.tooltip(kr, &tip);
+                                    }
+                                }
+                            }
+                            kx += kw + 6.0;
+                        }
                     }
                     y += h + 12.0;
                 }
                 y - a.y
             });
+            if switch_to_code {
+                self.tab = 1;
+            } else if let Some((tab, tensor)) = open_req {
+                let view = match tab.as_str() {
+                    "overview" => "Overview",
+                    "architecture" => "Architecture",
+                    "weights" => "Tensors",
+                    "health" => "Health",
+                    "map" => "Weight map",
+                    "experts" => "Experts",
+                    "live" => "Live",
+                    _ => "Overview",
+                };
+                let mut target = crate::workspace::Target::new();
+                if let Some(tn) = tensor {
+                    target.layer = super::model::layer_of(&tn);
+                    target = target.tensor(&tn);
+                }
+                ctx.open_in(view, target);
+            }
         } else {
             let job = self.code.get_or_insert_with(|| Job::spawn(move |_| modeldive_analysis::codegen::generate(source.as_ref()).map_err(|e| e.to_string())).named(&tr("Writing the model as code")));
             let j = match job.done() {

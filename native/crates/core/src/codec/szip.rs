@@ -67,38 +67,46 @@ impl<'a> Bits<'a> {
     }
 }
 
+const MAX_SZIP_BYTES: usize = 1 << 28; // 256 MiB safety cap
+
 /// Invert CCSDS-121 triangular pairing `m = (a + b) * (a + b + 1) / 2 + b`.
 #[inline]
 fn unpair_second_ext(m: u64) -> (u64, u64) {
     // Integer floor((sqrt(8*m + 1) - 1) / 2) using exact integer square root.
     let disc = (m as u128).saturating_mul(8).saturating_add(1);
     let mut r = (disc as f64).sqrt() as u128;
-    while (r + 1) * (r + 1) <= disc {
+    while (r + 1).saturating_mul(r + 1) <= disc {
         r += 1;
     }
-    while r * r > disc {
+    while r.saturating_mul(r) > disc {
         r -= 1;
     }
-    let s = ((r - 1) / 2) as u64;
-    let b = m - s * (s + 1) / 2;
-    let a = s - b;
+    let s = ((r.saturating_sub(1)) / 2) as u64;
+    let tri = (s as u128).saturating_mul((s as u128) + 1) / 2;
+    let b = m.saturating_sub(tri as u64);
+    let a = s.saturating_sub(b);
     (a, b)
 }
 
 #[inline]
-fn unmap_nn(prev: u64, d: u64, xmax: u64) -> u64 {
+fn unmap_nn(prev: u64, d: u64, xmax: u64) -> Result<u64> {
+    if prev > xmax || d > xmax {
+        return Err(err("NN delta exceeds sample range"));
+    }
     let theta = prev.min(xmax - prev);
-    if d <= 2 * theta {
+    let two_theta = theta.saturating_mul(2);
+    let val = if d <= two_theta {
         if d & 1 == 0 {
-            prev + (d >> 1)
+            prev.wrapping_add(d >> 1)
         } else {
-            prev - ((d + 1) >> 1)
+            prev.wrapping_sub((d >> 1).wrapping_add(1))
         }
     } else if theta == prev {
         d
     } else {
-        xmax - d
-    }
+        xmax.wrapping_sub(d)
+    };
+    Ok(val & xmax)
 }
 
 fn decode_plane(
@@ -110,7 +118,7 @@ fn decode_plane(
     nn: bool,
     allow_k13: bool,
 ) -> Result<Vec<u64>> {
-    if !(1..=32).contains(&bpp) || ppb == 0 || ppb > 64 || pps == 0 {
+    if !(1..=32).contains(&bpp) || ppb == 0 || ppb > 64 || pps == 0 || n_pixels > MAX_SZIP_BYTES {
         return Err(err("invalid CCSDS-121 parameters"));
     }
     let id_len = if allow_k13 && bpp <= 4 {
@@ -123,21 +131,25 @@ fn decode_plane(
         5
     };
     let max_id = (1u64 << id_len) - 1;
-    let xmax = if bpp == 64 { u64::MAX } else { (1u64 << bpp) - 1 };
+    let xmax = (1u64 << bpp) - 1;
     let blocks_per_scan = pps.div_ceil(ppb);
 
-    let mut out = Vec::with_capacity(n_pixels.saturating_add(ppb));
+    let mut out = Vec::with_capacity(n_pixels.min(1 << 20));
     let mut scan_pos = 0usize;
     let mut prev = 0u64;
 
-    let emit = |out: &mut Vec<u64>, prev: &mut u64, d: u64| {
+    let emit = |out: &mut Vec<u64>, prev: &mut u64, d: u64| -> Result<()> {
         if nn {
-            let x = unmap_nn(*prev, d, xmax);
+            let x = unmap_nn(*prev, d, xmax)?;
             *prev = x;
             out.push(x);
         } else {
+            if d > xmax {
+                return Err(err("sample exceeds bits_per_pixel range"));
+            }
             out.push(d);
         }
+        Ok(())
     };
 
     while out.len() < n_pixels {
@@ -150,13 +162,15 @@ fn decode_plane(
                 let ref_val = if is_ref { Some(bits.read_bits(bpp)?) } else { None };
                 let fs = bits.read_fs()? as usize;
                 let blk_in_scan = scan_pos / ppb;
-                let n_zblk = if fs == 4 {
+                let rem_blocks = n_pixels.saturating_sub(out.len()).div_ceil(ppb);
+                let n_zblk = (if fs == 4 {
                     blocks_per_scan.saturating_sub(blk_in_scan).max(1)
                 } else if fs < 4 {
                     fs + 1
                 } else {
                     fs
-                };
+                })
+                .min(rem_blocks);
                 for zb in 0..n_zblk {
                     for k in 0..ppb {
                         if zb == 0 && k == 0 {
@@ -166,9 +180,9 @@ fn decode_plane(
                                 continue;
                             }
                         }
-                        emit(&mut out, &mut prev, 0);
+                        emit(&mut out, &mut prev, 0)?;
                     }
-                    scan_pos += ppb;
+                    scan_pos = scan_pos.saturating_add(ppb);
                     if scan_pos >= pps {
                         scan_pos = 0;
                     }
@@ -186,17 +200,17 @@ fn decode_plane(
                 let m = bits.read_fs()?;
                 let (_, b) = unpair_second_ext(m);
                 if ppb > 1 {
-                    emit(&mut out, &mut prev, b);
+                    emit(&mut out, &mut prev, b)?;
                 }
                 rem = ppb.saturating_sub(2);
             }
             while rem > 0 {
                 let m = bits.read_fs()?;
                 let (a, b) = unpair_second_ext(m);
-                emit(&mut out, &mut prev, a);
+                emit(&mut out, &mut prev, a)?;
                 rem -= 1;
                 if rem > 0 {
-                    emit(&mut out, &mut prev, b);
+                    emit(&mut out, &mut prev, b)?;
                     rem -= 1;
                 }
             }
@@ -207,17 +221,20 @@ fn decode_plane(
                 out.push(prev);
                 for _ in 1..ppb {
                     let d = bits.read_bits(bpp)?;
-                    emit(&mut out, &mut prev, d);
+                    emit(&mut out, &mut prev, d)?;
                 }
             } else {
                 for _ in 0..ppb {
                     let d = bits.read_bits(bpp)?;
-                    emit(&mut out, &mut prev, d);
+                    emit(&mut out, &mut prev, d)?;
                 }
             }
         } else {
             // Split-sample Rice coding with k = cid - 1 split bits.
             let k = (cid - 1) as usize;
+            if k >= bpp {
+                return Err(err("split parameter k exceeds bits_per_pixel"));
+            }
             let n_d = if is_ref {
                 prev = bits.read_bits(bpp)?;
                 out.push(prev);
@@ -231,10 +248,11 @@ fn decode_plane(
             }
             for f in fss {
                 let lsb = if k > 0 { bits.read_bits(k)? } else { 0 };
-                emit(&mut out, &mut prev, (f << k) | lsb);
+                let hi = f.checked_shl(k as u32).ok_or_else(|| err("split-sample shift overflow"))?;
+                emit(&mut out, &mut prev, hi | lsb)?;
             }
         }
-        scan_pos += ppb;
+        scan_pos = scan_pos.saturating_add(ppb);
         if scan_pos >= pps {
             scan_pos = 0;
         }
@@ -257,9 +275,10 @@ pub fn decompress_ccsds121(
     allow_k13: bool,
 ) -> Result<Vec<u8>> {
     let b_pix = if bpp <= 8 { 1 } else if bpp <= 16 { 2 } else { 4 };
+    let total_bytes = n_pixels.checked_mul(b_pix).filter(|&b| b <= MAX_SZIP_BYTES).ok_or_else(|| err("output size exceeds cap"))?;
     let mut bits = Bits::new(src);
     let vals = decode_plane(&mut bits, n_pixels, bpp, ppb, pps, nn, allow_k13)?;
-    let mut out = Vec::with_capacity(n_pixels.saturating_mul(b_pix));
+    let mut out = Vec::with_capacity(total_bytes.min(1 << 22));
     for v in vals {
         match (b_pix, msb) {
             (1, _) => out.push(v as u8),
@@ -279,6 +298,9 @@ pub fn decompress_hdf5(src: &[u8], cd_values: &[u32], expected_bytes: usize) -> 
     if cd_values.len() < 4 {
         return Err(err("HDF5 SZIP filter requires 4 cd_values"));
     }
+    if expected_bytes > MAX_SZIP_BYTES {
+        return Err(err("expected SZIP output exceeds cap"));
+    }
     let mask = cd_values[0];
     let ppb = cd_values[1] as usize;
     let bpp = cd_values[2] as usize;
@@ -290,27 +312,40 @@ pub fn decompress_hdf5(src: &[u8], cd_values: &[u32], expected_bytes: usize) -> 
     let msb = (mask & SZ_MSB_OPTION_MASK != 0) && (mask & SZ_LSB_OPTION_MASK == 0);
     let allow_k13 = mask & SZ_ALLOW_K13_OPTION_MASK != 0;
 
-    // HDF5 / libsz / libaec split 32-bit and 64-bit pixels into 4 or 8 sequential 8-bit planes.
+    // HDF5 / libsz (and libaec's `SZ_BufftoBuffCompress` compatibility layer) splits 32-bit
+    // and 64-bit pixels into 4 or 8 sequential 8-bit CCSDS-121 planes. Try that layout first,
+    // and if decoding fails (e.g. a native single-stream 32-bit libaec payload), fall back to
+    // single-stream 32-bit CCSDS-121 decoding (splitting 64-bit into two 32-bit pixels).
     if bpp == 32 || bpp == 64 {
         let n_planes = bpp / 8;
         if !expected_bytes.is_multiple_of(n_planes) {
             return Err(err("expected byte size not divisible by pixel byte width"));
         }
         let n_pixels = expected_bytes / n_planes;
-        let mut bits = Bits::new(src);
-        let mut planes = Vec::with_capacity(n_planes);
-        for _ in 0..n_planes {
-            planes.push(decode_plane(&mut bits, n_pixels, 8, ppb, pps, nn, allow_k13)?);
-        }
-        let mut out = vec![0u8; expected_bytes];
-        for (p_idx, pl) in planes.iter().enumerate() {
-            for (i, &v) in pl.iter().enumerate() {
-                out[i * n_planes + p_idx] = v as u8;
+        let plane_attempt = (|| -> Result<Vec<u8>> {
+            let mut bits = Bits::new(src);
+            let mut planes = Vec::with_capacity(n_planes);
+            for _ in 0..n_planes {
+                planes.push(decode_plane(&mut bits, n_pixels, 8, ppb, pps, nn, allow_k13)?);
             }
+            let mut out = vec![0u8; expected_bytes];
+            for (p_idx, pl) in planes.iter().enumerate() {
+                for (i, &v) in pl.iter().enumerate() {
+                    out[i * n_planes + p_idx] = v as u8;
+                }
+            }
+            Ok(out)
+        })();
+        if let Ok(out) = plane_attempt {
+            return Ok(out);
         }
-        return Ok(out);
+        let n32 = expected_bytes / 4;
+        let pps32 = if bpp == 64 { pps.saturating_mul(2) } else { pps };
+        return decompress_ccsds121(src, n32, 32, ppb, pps32, nn, msb, allow_k13);
     }
-
+    if bpp > 32 {
+        return Err(err("unsupported bits_per_pixel"));
+    }
     let b_pix = if bpp <= 8 { 1 } else if bpp <= 16 { 2 } else { 4 };
     if !expected_bytes.is_multiple_of(b_pix) {
         return Err(err("expected byte size not divisible by pixel storage size"));

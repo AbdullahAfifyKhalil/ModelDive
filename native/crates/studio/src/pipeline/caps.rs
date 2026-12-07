@@ -7,9 +7,9 @@ use std::time::Duration;
 
 use modeldive_core::{obj, Json};
 
-use super::exec::{self, HandleCaller, Opts, Report, RunState, Shared, Status, Target};
+use super::exec::{self, CheckedHandleCaller, HandleCaller, Opts, Report, RunState, Shared, Status, Target};
 use super::{script, templates, Pipeline};
-use crate::catalog::owner::{Handle, Outcome};
+use crate::catalog::owner::{CallContext, Handle, Outcome};
 use crate::catalog::pending::JobWait;
 use crate::catalog::spec::{t, ActionSpec};
 use crate::catalog::{CallError, Capability, Value, VERSION};
@@ -120,6 +120,36 @@ pub fn catalog_of(handle: &Handle) -> Vec<Capability> {
     caps
 }
 
+fn is_external_origin(origin: &str) -> bool {
+    origin.starts_with("http")
+        || origin.starts_with("mcp")
+        || origin.starts_with("headset")
+        || origin.starts_with("xr")
+        || origin.starts_with("plugin:")
+        || origin.starts_with("assistant")
+}
+
+/// Build the nested caller for a `pipeline.run` or `pipeline.run_script` invocation, threading the
+/// invoking caller's identity/scopes/gate or failing closed if an external call lacks context.
+fn pipeline_caller(handle: Handle, cancel: Arc<AtomicBool>, origin: &str, ctx: Option<CallContext>) -> Result<Box<dyn exec::Caller + Send>, CallError> {
+    match ctx {
+        Some(CallContext { caller, gate: Some(gate) }) => Ok(Box::new(CheckedHandleCaller {
+            handle,
+            cancel,
+            origin: if origin.is_empty() { "pipeline".into() } else { format!("{origin} -> pipeline") },
+            caller,
+            gate,
+        })),
+        Some(CallContext { caller: Some(_), gate: None }) => {
+            Err(CallError::new("forbidden", "missing authorization gate for pipeline execution"))
+        }
+        None | Some(CallContext { caller: None, gate: None }) if is_external_origin(origin) => {
+            Err(CallError::new("forbidden", "missing caller authorization context for external pipeline execution"))
+        }
+        _ => Ok(Box::new(HandleCaller { handle, cancel, origin: if origin.is_empty() { "pipeline".into() } else { origin.to_string() } })),
+    }
+}
+
 /// Run a pipeline through a catalog handle (the window's or a headless owner's) on this thread;
 /// stores the run unless `store` is false. Returns the report and the record id.
 pub fn run_with_handle(p: &Pipeline, handle: &Handle, opts: &Opts, state: &Shared, store: bool) -> (Report, Option<String>) {
@@ -168,8 +198,9 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
             let text = script::export(&p, &calls, dry);
             let mut out = obj! { "script" => text.clone(), "calls" => calls.len(), "dry" => dry };
             if let Some(path) = args.get("save_to").and_then(Json::as_str) {
-                let path = crate::catalog::util::writable(path, args.get("overwrite").and_then(Json::as_bool).unwrap_or(false))?;
-                std::fs::write(&path, &text).map_err(|e| CallError::failed(e.to_string()))?;
+                let overwrite = args.get("overwrite").and_then(Json::as_bool).unwrap_or(false);
+                let path = crate::catalog::util::writable(path, overwrite)?;
+                crate::catalog::util::write_file_checked(&path, text.as_bytes(), overwrite)?;
                 out.insert("written", path.display().to_string());
             }
             done(out)
@@ -186,8 +217,12 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
             let store = args.get("store").and_then(Json::as_bool).unwrap_or(true);
             let over = overrides(args);
             let cache = st.ctx.pipeline_cache.clone();
+            let ctx = crate::catalog::owner::current_context();
+            let origin = crate::catalog::owner::current_origin();
+            // Fail closed synchronously if caller context is missing/invalid for an external call.
+            let cancel = Arc::new(AtomicBool::new(false));
+            let mut nested_caller = pipeline_caller(handle.clone(), cancel.clone(), &origin, ctx)?;
             Ok(Outcome::Pending(Box::new(JobWait::plain("Pipeline", move |prog, sink| {
-                let cancel = Arc::new(AtomicBool::new(false));
                 let state: Shared = Default::default();
                 let finished = Arc::new(AtomicBool::new(false));
                 // Watch the job's cancel and the run's progress from beside it.
@@ -214,7 +249,9 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
                     }
                 });
                 let opts = Opts { target, overrides: over, cache, cancel };
-                let (report, rec) = run_with_handle(&p, &handle, &opts, &state, store);
+                let caps = catalog_of(&handle);
+                let model = handle.meta().model.unwrap_or_default();
+                let (report, rec) = run_with_caller(&p, &caps, nested_caller.as_mut(), &opts, &state, store, &model);
                 finished.store(true, Ordering::SeqCst);
                 let _ = watcher.join();
                 if report.cancelled {
@@ -233,9 +270,11 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
             };
             script::parse(&text).map_err(|e| CallError::bad(e.to_string()))?;
             let Some(handle) = st.api_handle() else { return Err(CallError::new("unavailable", "the catalog is not running")) };
+            let ctx = crate::catalog::owner::current_context();
+            let origin = crate::catalog::owner::current_origin();
+            let mut nested_caller = pipeline_caller(handle, Default::default(), &origin, ctx)?;
             Ok(Outcome::Pending(Box::new(JobWait::plain("Pipeline script", move |prog, _| {
-                let mut caller = HandleCaller { handle, cancel: Default::default(), origin: "pipeline".into() };
-                let calls = script::run(&text, &mut caller, &mut |i, n, name| prog.set(i as f32 / n.max(1) as f32, name.to_string())).map_err(|e| e.to_string())?;
+                let calls = script::run(&text, nested_caller.as_mut(), &mut |i, n, name| prog.set(i as f32 / n.max(1) as f32, name.to_string())).map_err(|e| e.to_string())?;
                 let ok = calls.iter().all(|c| c.ok);
                 Ok(Value::json(obj! { "ok" => ok, "calls" => Json::Array(calls.into_iter().map(|c| obj! { "name" => c.name, "args" => c.args, "ok" => c.ok, "result" => c.result }).collect()) }))
             }))))

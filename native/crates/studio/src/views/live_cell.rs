@@ -9,10 +9,12 @@
 //!   animated particle spline fibers, displaying `Cell Response − Mean = Residual Response` and
 //!   the live streamed `+GENE` / `−GENE` residual tokens.
 //! - Right column: three live biological readouts updated token-by-token:
-//!   1. **Diff. Expression** (volcano / residual LFC vs. confidence)
+//!   1. **Diff. Expression** (volcano: residual LFC vs. token confidence `−ln(1 − p)`)
 //!   2. **Perturbation Effects** (gene × effect matrix heatmap)
-//!   3. **Obs. vs. Pred.** (scatter with live Pearson r and R²)
+//!   3. **Gene Token Shifts** (ranked Stage 1 / decoder shifts & probabilities, or true **Obs. vs. Pred.** when observed ground truth is loaded)
 
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 use std::path::Path;
 
 use modeldive_core::{obj, Json};
@@ -66,7 +68,11 @@ pub struct LiveCell {
     model_folder: Option<std::path::PathBuf>,
     pub auto_activated: bool,
     pub last_prediction: CellPrediction,
-    cached_key: (usize, usize, Option<usize>),
+    /// Optional real observed post-perturbation expression `(gene, observed_expression)` when
+    /// ground truth has been loaded. When `None`, panel 3 displays Stage 1 / decoder token shifts
+    /// without fabricating an `Obs. vs. Pred.` correlation.
+    pub observed: Option<Vec<(String, f32)>>,
+    cached_key: Option<u64>,
 }
 
 impl Default for LiveCell {
@@ -82,7 +88,8 @@ impl Default for LiveCell {
             model_folder: None,
             auto_activated: false,
             last_prediction: pred,
-            cached_key: (0, 0, None),
+            observed: None,
+            cached_key: None,
         }
     }
 }
@@ -104,12 +111,12 @@ impl LiveCell {
         self.selected_decoder = None;
         self.decoder_loaded = None;
         self.decoder_error = None;
-        self.cached_key = (usize::MAX, usize::MAX, None);
+        self.cached_key = None;
     }
 
     pub fn select_preset(&mut self, ctx: CellContext, kind: PerturbKind) {
         self.query = CellQuery::preset(ctx, kind);
-        self.cached_key = (usize::MAX, usize::MAX, None);
+        self.cached_key = None;
     }
 
     pub fn select_decoder_by_name(&mut self, name: Option<&str>) -> Result<String, String> {
@@ -117,7 +124,7 @@ impl LiveCell {
             self.selected_decoder = None;
             self.decoder_loaded = None;
             self.decoder_error = None;
-            self.cached_key = (usize::MAX, usize::MAX, None);
+            self.cached_key = None;
             return Ok("Stage 1 only".into());
         };
         let Some(idx) = self.available_decoders.iter().position(|d| d.eq_ignore_ascii_case(name)) else {
@@ -140,7 +147,7 @@ impl LiveCell {
                 self.decoder_loaded = Some((name, dec));
                 self.selected_decoder = Some(idx);
                 self.decoder_error = None;
-                self.cached_key = (usize::MAX, usize::MAX, None);
+                self.cached_key = None;
                 Ok(())
             }
             Err(e) => {
@@ -153,11 +160,23 @@ impl LiveCell {
     /// Recompute live residual prediction from the streamed generated tokens `(text, prob)`.
     pub fn update(&mut self, generated: &[(String, f32)], shown: usize) {
         let n = shown.min(generated.len());
-        let key = (n, self.query.perturbation.len() ^ (self.query.context as usize * 31) ^ (self.query.perturb_kind as usize * 7), self.selected_decoder);
-        if key == self.cached_key {
+        let mut h = DefaultHasher::new();
+        n.hash(&mut h);
+        (self.query.context as u8).hash(&mut h);
+        self.query.context_detail.hash(&mut h);
+        (self.query.perturb_kind as u8).hash(&mut h);
+        self.query.perturbation.hash(&mut h);
+        self.query.smiles_or_target.hash(&mut h);
+        self.selected_decoder.hash(&mut h);
+        for (tok, prob) in &generated[..n] {
+            tok.hash(&mut h);
+            prob.to_bits().hash(&mut h);
+        }
+        let key = h.finish();
+        if self.cached_key == Some(key) {
             return;
         }
-        self.cached_key = key;
+        self.cached_key = Some(key);
         let stage1 = bio_cellgemma::parse_residual_stream(&generated[..n], &self.query);
         self.last_prediction = match &self.decoder_loaded {
             Some((_, dec)) if self.selected_decoder.is_some() => dec.decode(&stage1, &self.query),
@@ -172,6 +191,7 @@ impl LiveCell {
             "perturbation" => self.query.perturbation.as_str(),
             "decoders" => Json::Array(self.available_decoders.iter().map(|d| Json::from(d.as_str())).collect()),
             "selected_decoder" => self.selected_decoder.and_then(|i| self.available_decoders.get(i)).map(|s| Json::from(s.as_str())).unwrap_or(Json::Null),
+            "has_observed" => self.observed.is_some(),
             "prediction" => self.last_prediction.to_json(),
         }
     }
@@ -182,18 +202,21 @@ impl LiveCell {
             .effects
             .iter()
             .take(8)
-            .map(|e| format!("{}{} (resid {:+.2}, pred {:+.2})", if e.residual_lfc >= 0.0 { "+" } else { "−" }, e.gene, e.residual_lfc, e.predicted_lfc))
+            .map(|e| format!("{}{} (resid {:+.2}, pred {:+.2}, prob {:.0}%)", if e.residual_lfc >= 0.0 { "+" } else { "−" }, e.gene, e.residual_lfc, e.predicted_lfc, e.confidence * 100.0))
             .collect();
+        let obs_note = match self.observed.as_deref().and_then(|o| observed_correlation(&self.last_prediction, o)) {
+            Some((r, r2, n)) => format!("Obs vs Pred ({n} genes) r={r:.2} (R²={r2:.2})"),
+            None => "no observed ground truth loaded".into(),
+        };
         format!(
-            "CellGemma Live mode · context {} ({}) · perturbation [{}] {} · up {} / down {} · Obs vs Pred r={:.2} (R²={:.2}). Top effects: {}.",
+            "CellGemma Live mode · context {} ({}) · perturbation [{}] {} · up {} / down {} · {}. Top effects: {}.",
             self.query.context.title(),
             self.query.context_detail,
             self.query.perturb_kind.title(),
             self.query.perturbation,
             self.last_prediction.up_count,
             self.last_prediction.down_count,
-            self.last_prediction.obs_pred_r,
-            self.last_prediction.obs_pred_r2,
+            obs_note,
             top.join(", ")
         )
     }
@@ -327,7 +350,7 @@ impl LiveCell {
                     None => {
                         self.selected_decoder = None;
                         self.decoder_loaded = None;
-                        self.cached_key = (usize::MAX, usize::MAX, None);
+                        self.cached_key = None;
                     }
                 }
             }
@@ -391,7 +414,7 @@ impl LiveCell {
         // ---- Draw the 3 right biological readout panels ----
         draw_diff_expression(ui, p_diff, &self.last_prediction);
         draw_perturbation_heatmap(ui, p_heat, &self.last_prediction);
-        draw_obs_vs_pred(ui, p_obs, &self.last_prediction);
+        draw_obs_vs_pred(ui, p_obs, &self.last_prediction, self.observed.as_deref());
 
         action
     }
@@ -521,7 +544,8 @@ fn draw_panel_shell(ui: &mut Ui, r: Rect, title: &str, right_tag: &str) -> Rect 
     r.pad(10.0, 26.0, 10.0, 8.0)
 }
 
-/// Panel 1: Differential Expression volcano scatter (residual LFC vs confidence significance).
+/// Panel 1: Differential Expression volcano scatter (X = residual LFC, Y = token confidence −ln(1 − p)).
+/// Y depends strictly on token confidence and never mixes X (`lfc`) into Y.
 fn draw_diff_expression(ui: &mut Ui, r: Rect, pred: &CellPrediction) {
     let tag = format!("+{} / −{}", pred.up_count, pred.down_count);
     let inner = draw_panel_shell(ui, r, &tr("Diff. Expression"), &tag);
@@ -532,15 +556,16 @@ fn draw_diff_expression(ui: &mut Ui, r: Rect, pred: &CellPrediction) {
     ui.canvas.line(mid_x, inner.y, mid_x, inner.bottom(), 1.0, white(0.14));
     ui.canvas.line(inner.x, inner.bottom(), inner.right(), inner.bottom(), 1.0, white(0.14));
     let max_lfc = pred.effects.iter().map(|e| e.residual_lfc.abs().max(e.predicted_lfc.abs())).fold(1.8f32, f32::max);
+    let neg_log = |conf: f32| (-(1.0 - conf.clamp(0.01, 0.999)).ln()).clamp(0.0, 6.9);
+    let max_y = pred.effects.iter().map(|e| neg_log(e.confidence)).fold(3.0f32, f32::max);
     let mouse = ui.input.mouse;
     let mut placed: Vec<(f32, f32)> = Vec::new();
     for (k, e) in pred.effects.iter().enumerate() {
         let lfc = if e.residual_lfc.abs() > 1e-4 { e.residual_lfc } else { e.predicted_lfc };
-        let conf_y = (-(1.0 - e.confidence.clamp(0.05, 0.995)).ln()).clamp(0.0, 5.5) / 5.5;
-        let mag_y = (lfc.abs() / max_lfc).clamp(0.0, 1.0);
-        let sig = (conf_y * 0.55 + mag_y * 0.45).clamp(0.08, 0.94);
+        let conf_score = neg_log(e.confidence);
+        let y_frac = (conf_score / max_y).clamp(0.04, 0.96);
         let px = mid_x + (lfc / max_lfc) * (inner.w * 0.43);
-        let py = inner.bottom() - 6.0 - sig * (inner.h - 18.0);
+        let py = inner.bottom() - 6.0 - y_frac * (inner.h - 18.0);
         let col = if lfc >= 0.0 { c(CYAN) } else { c(CORAL) };
         ui.canvas.fill_circle(px, py, 5.2, col.with_alpha(0.24));
         ui.canvas.fill_circle(px, py, 2.9, col);
@@ -561,7 +586,7 @@ fn draw_diff_expression(ui: &mut Ui, r: Rect, pred: &CellPrediction) {
             }
         }
         if (mouse.0 - px).hypot(mouse.1 - py) < 7.0 {
-            ui.tip_here(format!("{} · residual {:+.2} · pred {:+.2} · conf {:.0}%", e.gene, e.residual_lfc, e.predicted_lfc, e.confidence * 100.0));
+            ui.tip_here(format!("{} · residual {:+.2} · pred {:+.2} · conf {:.0}% (−ln(1−p)={:.2})", e.gene, e.residual_lfc, e.predicted_lfc, e.confidence * 100.0, conf_score));
         }
     }
 }
@@ -614,34 +639,114 @@ fn draw_perturbation_heatmap(ui: &mut Ui, r: Rect, pred: &CellPrediction) {
     }
 }
 
-/// Panel 3: Observed/Mean vs Predicted expression scatter with identity diagonal and live r / R².
-fn draw_obs_vs_pred(ui: &mut Ui, r: Rect, pred: &CellPrediction) {
-    let tag = format!("r={:.2} · R²={:.2}", pred.obs_pred_r, pred.obs_pred_r2);
-    let inner = draw_panel_shell(ui, r, &tr("Obs. vs. Pred."), &tag);
-    if inner.w < 20.0 || inner.h < 20.0 {
+/// Pearson `r` and `R²` between real loaded observed expression and predicted expression.
+/// Returns `None` when fewer than two overlapping genes exist.
+fn observed_correlation(pred: &CellPrediction, observed: &[(String, f32)]) -> Option<(f32, f32, usize)> {
+    let mut xs = Vec::new();
+    let mut ys = Vec::new();
+    for e in &pred.effects {
+        if let Some((_, obs_val)) = observed.iter().find(|(g, _)| g.eq_ignore_ascii_case(&e.gene)) {
+            xs.push(*obs_val);
+            ys.push((e.baseline + e.predicted_lfc).max(0.0));
+        }
+    }
+    let n = xs.len();
+    if n < 2 {
+        return None;
+    }
+    let mx = xs.iter().sum::<f32>() / n as f32;
+    let my = ys.iter().sum::<f32>() / n as f32;
+    let (mut num, mut dx, mut dy) = (0.0f64, 0.0f64, 0.0f64);
+    for i in 0..n {
+        let a = (xs[i] - mx) as f64;
+        let b = (ys[i] - my) as f64;
+        num += a * b;
+        dx += a * a;
+        dy += b * b;
+    }
+    if dx * dy < 1e-12 {
+        return None;
+    }
+    let r = (num / (dx * dy).sqrt()).clamp(-1.0, 1.0) as f32;
+    Some((r, r * r, n))
+}
+
+/// Panel 3: True `Obs. vs. Pred.` scatter ONLY when real observed ground-truth data is loaded;
+/// otherwise shows honest Stage 1 / decoder gene token shifts and token probabilities without
+/// fabricating a correlation against baseline+mean.
+fn draw_obs_vs_pred(ui: &mut Ui, r: Rect, pred: &CellPrediction, observed: Option<&[(String, f32)]>) {
+    if let Some(obs_data) = observed {
+        let corr = observed_correlation(pred, obs_data);
+        let tag = match corr {
+            Some((r_val, r2, _)) => format!("r={r_val:.2} · R²={r2:.2}"),
+            None => tr("n < 2"),
+        };
+        let inner = draw_panel_shell(ui, r, &tr("Obs. vs. Pred."), &tag);
+        if inner.w < 20.0 || inner.h < 20.0 {
+            return;
+        }
+        ui.canvas.line(inner.x, inner.bottom(), inner.right(), inner.bottom(), 1.0, white(0.14));
+        ui.canvas.line(inner.x, inner.y, inner.x, inner.bottom(), 1.0, white(0.14));
+        ui.canvas.line(inner.x + 4.0, inner.bottom() - 4.0, inner.right() - 4.0, inner.y + 4.0, 1.0, white(0.22));
+        let pairs: Vec<(&modeldive_engine::bio_cellgemma::GeneEffect, f32, f32)> = pred
+            .effects
+            .iter()
+            .filter_map(|e| {
+                let (_, obs_val) = obs_data.iter().find(|(g, _)| g.eq_ignore_ascii_case(&e.gene))?;
+                Some((e, obs_val.max(0.0), (e.baseline + e.predicted_lfc).max(0.0)))
+            })
+            .collect();
+        let hi_v = pairs.iter().fold(1.0f32, |m, &(_, o, p)| m.max(o).max(p));
+        let scale_x = (inner.w - 12.0) / hi_v;
+        let scale_y = (inner.h - 12.0) / hi_v;
+        let mouse = ui.input.mouse;
+        for (e, obs, prd) in pairs {
+            let px = inner.x + 6.0 + obs * scale_x;
+            let py = inner.bottom() - 6.0 - prd * scale_y;
+            let lfc = if e.residual_lfc.abs() > 1e-4 { e.residual_lfc } else { e.predicted_lfc };
+            let col = if lfc > 0.05 { c(CYAN) } else if lfc < -0.05 { c(CORAL) } else { c(GOLD) };
+            ui.canvas.fill_circle(px, py, 3.0, col);
+            if (mouse.0 - px).hypot(mouse.1 - py) < 6.0 {
+                ui.tip_here(format!("{} · obs {:.2} vs pred {:.2}", e.gene, obs, prd));
+            }
+        }
         return;
     }
-    // Axes and identity diagonal.
-    ui.canvas.line(inner.x, inner.bottom(), inner.right(), inner.bottom(), 1.0, white(0.14));
-    ui.canvas.line(inner.x, inner.y, inner.x, inner.bottom(), 1.0, white(0.14));
-    ui.canvas.line(inner.x + 4.0, inner.bottom() - 4.0, inner.right() - 4.0, inner.y + 4.0, 1.0, white(0.22));
-    let mut hi_v = 1.0f32;
-    for e in &pred.effects {
-        hi_v = hi_v.max((e.baseline + e.mean_lfc).max(0.0)).max((e.baseline + e.predicted_lfc).max(0.0));
+
+    // No observed ground truth loaded: display honest Stage 1 / decoder gene token shifts & probabilities.
+    let tag = pred.decoder_used.as_deref().unwrap_or("Stage 1 · no obs.");
+    let inner = draw_panel_shell(ui, r, &tr("Gene Token Shifts"), tag);
+    if inner.w < 40.0 || inner.h < 20.0 {
+        return;
     }
-    let scale_x = (inner.w - 12.0) / hi_v;
-    let scale_y = (inner.h - 12.0) / hi_v;
-    let mouse = ui.input.mouse;
-    for e in &pred.effects {
-        let obs = (e.baseline + e.mean_lfc).max(0.0);
-        let prd = (e.baseline + e.predicted_lfc).max(0.0);
-        let px = inner.x + 6.0 + obs * scale_x;
-        let py = inner.bottom() - 6.0 - prd * scale_y;
+    let rows = pred.effects.len().min(((inner.h - 4.0) / 14.0).floor().max(1.0) as usize).min(8);
+    if rows == 0 {
+        ui.label_center(inner, &tr("Waiting for +GENE / −GENE tokens"), 10.0, Font::Regular, c(MUTED));
+        return;
+    }
+    let max_lfc = pred.effects.iter().take(rows).map(|e| e.residual_lfc.abs().max(e.predicted_lfc.abs())).fold(1.0f32, f32::max);
+    let lab_w = 54.0f32;
+    let prob_w = 34.0f32;
+    let bar_x = inner.x + lab_w;
+    let bar_w = (inner.w - lab_w - prob_w - 6.0).max(24.0);
+    let mid_x = bar_x + bar_w * 0.5;
+    ui.canvas.line(mid_x, inner.y, mid_x, inner.bottom(), 1.0, white(0.14));
+    let rh = inner.h / rows as f32;
+    for (i, e) in pred.effects.iter().take(rows).enumerate() {
+        let y = inner.y + i as f32 * rh;
         let lfc = if e.residual_lfc.abs() > 1e-4 { e.residual_lfc } else { e.predicted_lfc };
-        let col = if lfc > 0.05 { c(CYAN) } else if lfc < -0.05 { c(CORAL) } else { c(GOLD) };
-        ui.canvas.fill_circle(px, py, 3.0, col);
-        if (mouse.0 - px).hypot(mouse.1 - py) < 6.0 {
-            ui.tip_here(format!("{} · base+mean {:.2} vs pred {:.2}", e.gene, obs, prd));
+        let col = if lfc >= 0.0 { c(CYAN) } else { c(CORAL) };
+        ui.label(Rect::new(inner.x, y, lab_w - 4.0, rh), &e.gene, 8.5, Font::Mono, c(INK).with_alpha(0.88));
+        let half = ((lfc.abs() / max_lfc).clamp(0.0, 1.0) * (bar_w * 0.48)).max(2.0);
+        let br = if lfc >= 0.0 {
+            Rect::new(mid_x, y + 2.5, half, (rh - 5.0).max(3.0))
+        } else {
+            Rect::new(mid_x - half, y + 2.5, half, (rh - 5.0).max(3.0))
+        };
+        ui.canvas.fill_round_rect(br, 2.0, col.with_alpha(0.82));
+        ui.label_right(Rect::new(bar_x + bar_w + 2.0, y, prob_w, rh), &format!("{:.0}%", e.confidence * 100.0), 8.5, Font::Mono, c(MUTED));
+        if ui.hover(Rect::new(inner.x, y, inner.w, rh)) {
+            ui.tip_here(format!("{} · residual {:+.2} · pred {:+.2} · token prob {:.0}%", e.gene, e.residual_lfc, e.predicted_lfc, e.confidence * 100.0));
         }
     }
 }
@@ -662,5 +767,13 @@ mod tests {
         assert!(sc.nodes.iter().any(|n| n.id == "cellgemma_core"));
         assert!(sc.nodes.iter().any(|n| n.kind == "gene"));
         assert!(lc.context_text().contains("CellGemma"));
+        assert!(lc.context_text().contains("no observed ground truth loaded"));
+        assert!(!lc.context_text().contains("Obs vs Pred r="));
+
+        // Changing generated tokens of the same length must invalidate the cache.
+        let stream2 = vec![("+TP53".into(), 0.91), ("-BCL2".into(), 0.85), ("+BAX".into(), 0.78)];
+        lc.update(&stream2, stream2.len());
+        assert!(lc.last_prediction.effects.iter().any(|e| e.gene == "TP53" && e.residual_lfc > 0.0));
+        assert!(!lc.last_prediction.effects.iter().any(|e| e.gene == "GPNMB" && e.residual_lfc > 0.0));
     }
 }

@@ -16,6 +16,7 @@ pub const SIGNATURE: &[u8; 8] = b"\x89HDF\r\n\x1a\n";
 const UNDEF: u64 = u64::MAX;
 const MAX_DEPTH: usize = 64;
 const MAX_ELEMENTS: u64 = 1 << 30;
+const MAX_CHUNK: usize = 1 << 28; // 256 MiB per chunk cap
 
 fn err(what: &str) -> Error {
     Error::new(format!("HDF5: {what}"))
@@ -33,6 +34,8 @@ pub struct Dtype {
     pub size: usize,
     pub signed: bool,
     pub big_endian: bool,
+    /// True for 16-bit BFloat16 floating-point types (8-bit exponent, 7-bit mantissa).
+    pub is_bf16: bool,
     /// For variable-length types: true for strings.
     pub vlen_string: bool,
     /// For enums: the base type.
@@ -42,6 +45,7 @@ pub struct Dtype {
 impl Dtype {
     pub fn name(&self) -> String {
         match (self.class, self.size, self.signed) {
+            (1, 2, _) if self.is_bf16 => "bfloat16".into(),
             (1, 2, _) => "float16".into(),
             (1, 4, _) => "float32".into(),
             (1, 8, _) => "float64".into(),
@@ -122,6 +126,8 @@ pub struct Object {
     pub dense_links: bool,
     /// Dense link storage: (fractal heap, name index v2 B-tree).
     pub dense: Option<(u64, u64)>,
+    /// Dense attribute storage (`0x15` AINFO): (fractal heap, name index v2 B-tree).
+    pub dense_attrs: Option<(u64, u64)>,
 }
 
 impl Object {
@@ -318,6 +324,11 @@ impl<'a> File<'a> {
                 }
             }
         }
+        if let Some((heap, names)) = obj.dense_attrs {
+            if let Ok(extra) = self.dense_attributes(heap, names) {
+                obj.attributes.extend(extra);
+            }
+        }
         Ok(obj)
     }
 
@@ -331,6 +342,19 @@ impl<'a> File<'a> {
             0x0C => {
                 let (name, value) = self.attribute(&mut c)?;
                 obj.attributes.push((name, value));
+            }
+            0x15 => {
+                // Attribute Info (`AINFO`): dense attribute storage in fractal heap + B-tree v2.
+                let _version = c.u8()?;
+                let flags = c.u8()?;
+                if flags & 1 != 0 {
+                    c.skip(2)?; // max creation index
+                }
+                let heap = c.uint(self.so)?;
+                let names = c.uint(self.so)?;
+                if heap != UNDEF && names != UNDEF {
+                    obj.dense_attrs = Some((heap, names));
+                }
             }
             0x11 => {
                 let bt = c.uint(self.so)?;
@@ -393,7 +417,11 @@ impl<'a> File<'a> {
             }
             1 => {
                 t.big_endian = bits[0] & 1 != 0;
-                c.skip(12)?;
+                let props = c.take(12)?;
+                // Float properties: bit_offset(2), bit_precision(2), exp_loc(1), exp_size(1), mant_loc(1), mant_size(1), exp_bias(4).
+                let exp_size = props[5];
+                let mant_size = props[7];
+                t.is_bf16 = size == 2 && exp_size == 8 && mant_size == 7;
             }
             8 => {
                 t.base = Some(Box::new(self.datatype(c)?));
@@ -767,7 +795,7 @@ impl<'a> File<'a> {
         let npages = count.div_ceil(page_size);
         let bitmap = d.take(npages.div_ceil(8))?;
         d.skip(4)?; // data block header checksum
-        let mut out = Vec::with_capacity(count);
+        let mut out = Vec::with_capacity(count.min(1 << 16));
         for page in 0..npages {
             let nel = if page + 1 == npages { count - page * page_size } else { page_size };
             // HDF5 H5VM_bit_set stores page-init bitmap MSB-first (bit 7 = page 0).
@@ -1018,7 +1046,10 @@ impl<'a> File<'a> {
             return Err(err("bad v2 B-tree internal node"));
         }
         let mut l = Cur::new(self.b, q + 6);
-        let mut records = Vec::with_capacity(nrec);
+        if nrec > 1 << 16 {
+            return Err(err("v2 B-tree node has too many records"));
+        }
+        let mut records = Vec::with_capacity(nrec.min(4096));
         for _ in 0..nrec {
             records.push(l.take(rec)?.to_vec());
         }
@@ -1038,9 +1069,9 @@ impl<'a> File<'a> {
         Ok(())
     }
 
-    /// Links kept in dense storage: the name-index v2 B-tree's heap IDs, resolved in the
-    /// fractal heap and parsed as link messages.
-    fn dense_links(&self, heap: u64, names: u64) -> Result<Vec<(String, u64)>> {
+    /// Resolve heap-ID records from a v2 B-tree inside a fractal heap (`id_offset` is 4 for
+    /// dense link records and 0 for dense attribute records). Supports both managed and tiny objects.
+    fn fractal_heap_objects(&self, heap: u64, names: u64, id_offset: usize) -> Result<Vec<Vec<u8>>> {
         let p = self.pos(heap)?;
         if self.b.get(p..p + 4) != Some(b"FRHP") {
             return Err(err("bad fractal heap header"));
@@ -1063,7 +1094,7 @@ impl<'a> File<'a> {
         if filter_len != 0 {
             return Err(err("filtered fractal heaps are not supported"));
         }
-        if width == 0 || start == 0 || !start.is_power_of_two() || width > 1 << 16 {
+        if id_len == 0 || id_len > 64 || width == 0 || start == 0 || !start.is_power_of_two() || width > 1 << 16 || max_heap_bits > 64 {
             return Err(err("bad fractal heap table"));
         }
         let off_bytes = max_heap_bits.div_ceil(8);
@@ -1071,18 +1102,23 @@ impl<'a> File<'a> {
         // Direct blocks of the root: (block start offset in the heap, address, size).
         let mut blocks: Vec<(usize, u64, usize)> = Vec::new();
         if rows == 0 {
-            blocks.push((0, root, start));
+            if root != UNDEF {
+                blocks.push((0, root, start));
+            }
         } else {
             let q = self.pos(root)?;
             if self.b.get(q..q + 4) != Some(b"FHIB") {
                 return Err(err("bad fractal heap indirect block"));
             }
             let mut ib = Cur::new(self.b, q + 5 + self.so + off_bytes);
-            let max_direct_rows = (max_direct.max(start).trailing_zeros() - start.trailing_zeros()) as usize + 2;
+            let max_direct_rows = (max_direct.max(start).ilog2().saturating_sub(start.ilog2())) as usize + 2;
             let mut offset = 0usize;
-            for r in 0..rows.min(max_direct_rows) {
-                let size = if r < 2 { start } else { start << (r - 1) };
+            for r in 0..rows.min(max_direct_rows).min(64) {
+                let Some(size) = (if r < 2 { Some(start) } else { start.checked_shl((r - 1) as u32) }) else { break };
                 for _ in 0..width {
+                    if blocks.len() >= 1 << 16 {
+                        break;
+                    }
                     let a = ib.uint(self.so)?;
                     if a != UNDEF {
                         blocks.push((offset, a, size));
@@ -1093,24 +1129,58 @@ impl<'a> File<'a> {
         }
         let mut out = Vec::new();
         for rec in self.btree2(names)? {
-            // Name index record: hash (4) + heap ID.
-            let id = rec.get(4..4 + id_len).ok_or_else(|| err("bad link record"))?;
-            if id.first().is_none_or(|b| (b >> 4) & 3 != 0) {
-                continue; // huge/tiny objects: not used for link names in practice
+            let Some(id_end) = id_offset.checked_add(id_len) else { continue };
+            let Some(id) = rec.get(id_offset..id_end) else { continue };
+            let Some(&hdr) = id.first() else { continue };
+            match (hdr >> 4) & 3 {
+                0 => {
+                    // Managed object in a direct block.
+                    let mut ic = Cur::new(id, 1);
+                    let off = ic.uint(off_bytes)? as usize;
+                    let len_bytes = id_len.saturating_sub(1 + off_bytes).min(8);
+                    let len = ic.uint(len_bytes)? as usize;
+                    let Some(&(bstart, baddr, bsize)) = blocks.iter().find(|(s, _, n)| off >= *s && off < s.saturating_add(*n)) else { continue };
+                    let within = off - bstart;
+                    if within < block_header || within.checked_add(len).is_none_or(|e| e > bsize) {
+                        continue;
+                    }
+                    let q = self.pos(baddr)?;
+                    let Some(m_start) = q.checked_add(within) else { continue };
+                    let Some(m_end) = m_start.checked_add(len) else { continue };
+                    let msg = self.b.get(m_start..m_end).ok_or_else(|| err("fractal heap object past end of file"))?;
+                    out.push(msg.to_vec());
+                }
+                2 => {
+                    // Tiny object stored inline in the heap ID itself.
+                    let tlen = (hdr & 0x0f) as usize + 1;
+                    if let Some(msg) = id.get(1..1 + tlen) {
+                        out.push(msg.to_vec());
+                    }
+                }
+                _ => {}
             }
-            let mut ic = Cur::new(id, 1);
-            let off = ic.uint(off_bytes)? as usize;
-            let len_bytes = id_len.saturating_sub(1 + off_bytes).min(8);
-            let len = ic.uint(len_bytes)? as usize;
-            let Some(&(bstart, baddr, bsize)) = blocks.iter().find(|(s, _, n)| off >= *s && off < s + n) else { continue };
-            let within = off - bstart;
-            if within < block_header || within + len > bsize {
-                continue;
-            }
-            let q = self.pos(baddr)?;
-            let msg = self.b.get(q + within..q + within + len).ok_or_else(|| err("link past the end of the file"))?;
-            if let Some(l) = self.link(&mut Cur::new(msg, 0))? {
+        }
+        Ok(out)
+    }
+
+    /// Links kept in dense storage: the name-index v2 B-tree's heap IDs, resolved in the
+    /// fractal heap and parsed as link messages.
+    fn dense_links(&self, heap: u64, names: u64) -> Result<Vec<(String, u64)>> {
+        let mut out = Vec::new();
+        for msg in self.fractal_heap_objects(heap, names, 4)? {
+            if let Some(l) = self.link(&mut Cur::new(&msg, 0))? {
                 out.push(l);
+            }
+        }
+        Ok(out)
+    }
+
+    /// Attributes kept in dense storage (`0x15` AINFO): B-tree v2 type 8 records (heap ID at byte 0).
+    fn dense_attributes(&self, heap: u64, names: u64) -> Result<Vec<(String, Value)>> {
+        let mut out = Vec::new();
+        for msg in self.fractal_heap_objects(heap, names, 0)? {
+            if let Ok(attr) = self.attribute(&mut Cur::new(&msg, 0)) {
+                out.push(attr);
             }
         }
         Ok(out)
@@ -1121,6 +1191,13 @@ impl<'a> File<'a> {
         let dtype = obj.dtype.as_ref().ok_or_else(|| err("dataset without a datatype"))?;
         let t = dtype.numeric().ok_or_else(|| err(&format!("{} datasets are not numeric", dtype.name())))?;
         decode(t, &self.dataset_bytes(obj)?)
+    }
+
+    /// An integer or numeric dataset's values as exact `i64` (preserving full precision for indices > 2^24).
+    pub fn dataset_i64(&self, obj: &Object) -> Result<Vec<i64>> {
+        let dtype = obj.dtype.as_ref().ok_or_else(|| err("dataset without a datatype"))?;
+        let t = dtype.numeric().ok_or_else(|| err(&format!("{} datasets are not numeric", dtype.name())))?;
+        decode_i64(t, &self.dataset_bytes(obj)?)
     }
 
     /// A string dataset's values.
@@ -1203,8 +1280,38 @@ fn filters(c: &mut Cur) -> Result<Vec<(u16, Vec<u32>)>> {
     Ok(out)
 }
 
+/// HDF5 `H5_checksum_fletcher32` (big-endian 16-bit words, one's-complement reduction).
+fn fletcher32(data: &[u8]) -> u32 {
+    let mut sum1: u32 = 0;
+    let mut sum2: u32 = 0;
+    let mut i = 0usize;
+    let words = data.len() / 2;
+    let mut rem_words = words;
+    while rem_words > 0 {
+        let tlen = rem_words.min(360);
+        rem_words -= tlen;
+        for _ in 0..tlen {
+            sum1 += ((data[i] as u32) << 8) | (data[i + 1] as u32);
+            sum2 += sum1;
+            i += 2;
+        }
+        sum1 = (sum1 & 0xffff) + (sum1 >> 16);
+        sum2 = (sum2 & 0xffff) + (sum2 >> 16);
+    }
+    if i < data.len() {
+        sum1 += (data[i] as u32) << 8;
+        sum2 += sum1;
+        sum1 = (sum1 & 0xffff) + (sum1 >> 16);
+        sum2 = (sum2 & 0xffff) + (sum2 >> 16);
+    }
+    sum1 = (sum1 & 0xffff) + (sum1 >> 16);
+    sum2 = (sum2 & 0xffff) + (sum2 >> 16);
+    (sum2 << 16) | sum1
+}
+
 /// Undo the filter pipeline (applied in reverse order), skipping filters masked off.
 fn unfilter(raw: &[u8], filters: &[(u16, Vec<u32>)], mask: u32, expected: usize) -> Result<Vec<u8>> {
+    let cap = expected.min(MAX_CHUNK);
     let mut data = raw.to_vec();
     for (i, (id, vals)) in filters.iter().enumerate().rev() {
         if mask & (1 << i) != 0 {
@@ -1212,23 +1319,31 @@ fn unfilter(raw: &[u8], filters: &[(u16, Vec<u32>)], mask: u32, expected: usize)
         }
         data = match id {
             1 => {
-                // zlib: 2-byte header, deflate stream, adler32.
+                // zlib: 2-byte header, deflate stream, 4-byte Adler-32.
                 let body = data.get(2..).ok_or_else(|| err("short deflate chunk"))?;
-                crate::readers::inflate::inflate(body, expected.min(1 << 28))?
+                crate::readers::inflate::inflate_max(body, cap, cap)?
             }
             2 => {
                 let size = vals.first().copied().unwrap_or(1).max(1) as usize;
                 unshuffle(&data, size)
             }
             3 => {
-                let n = data.len().saturating_sub(4);
+                if data.len() < 4 {
+                    return Err(err("fletcher32 chunk shorter than 4-byte checksum"));
+                }
+                let n = data.len() - 4;
+                let stored = u32::from_le_bytes([data[n], data[n + 1], data[n + 2], data[n + 3]]);
+                let actual = fletcher32(&data[..n]);
+                if stored != actual {
+                    return Err(err("fletcher32 checksum mismatch"));
+                }
                 data.truncate(n);
                 data
             }
-            32000 => lzf(&data, expected)?,
-            32015 => crate::codec::zstd::decompress(&data, expected.saturating_add(64).min(1 << 28))?,
-            4 => crate::codec::szip::decompress_hdf5(&data, vals, expected)?,
-            32001 => crate::codec::blosc::decompress(&data, expected.saturating_add(64).min(1 << 28))?,
+            32000 => lzf(&data, cap)?,
+            32015 => crate::codec::zstd::decompress(&data, cap.saturating_add(64).min(MAX_CHUNK))?,
+            4 => crate::codec::szip::decompress_hdf5(&data, vals, cap)?,
+            32001 => crate::codec::blosc::decompress(&data, cap.saturating_add(64).min(MAX_CHUNK))?,
             32004 => return Err(err("LZ4-compressed (filter 32004): not decoded")),
             other => return Err(err(&format!("filter {other} is not supported"))),
         };
@@ -1291,9 +1406,17 @@ fn copy_chunk(out: &mut [u8], chunk: &[u8], shape: &[u64], cdims: &[u64], offset
         out[..n].copy_from_slice(&chunk[..n]);
         return;
     }
-    let cd: Vec<usize> = cdims.iter().map(|&d| d as usize).collect();
+    if cdims.len() < rank || offsets.len() < rank || esize == 0 {
+        return;
+    }
+    let cd: Vec<usize> = cdims[..rank].iter().map(|&d| d as usize).collect();
     let sh: Vec<usize> = shape.iter().map(|&d| d as usize).collect();
-    let total: usize = cd.iter().product();
+    if cd.contains(&0) || sh.contains(&0) {
+        return;
+    }
+    let Some(total) = cd.iter().try_fold(1usize, |a, &d| a.checked_mul(d)) else { return };
+    let max_chunk_elems = chunk.len() / esize;
+    let total = total.min(max_chunk_elems);
     let mut idx = vec![0usize; rank];
     for k in 0..total {
         let mut rest = k;
@@ -1304,17 +1427,25 @@ fn copy_chunk(out: &mut [u8], chunk: &[u8], shape: &[u64], cdims: &[u64], offset
         let mut flat = 0usize;
         let mut inside = true;
         for d in 0..rank {
-            let g = offsets[d] as usize + idx[d];
+            let Some(g) = (offsets[d] as usize).checked_add(idx[d]) else {
+                inside = false;
+                break;
+            };
             if g >= sh[d] {
                 inside = false;
                 break;
             }
-            flat = flat * sh[d] + g;
+            let Some(next) = flat.checked_mul(sh[d]).and_then(|v| v.checked_add(g)) else {
+                inside = false;
+                break;
+            };
+            flat = next;
         }
         if inside {
-            let (src, dst) = (k * esize, flat * esize);
-            if let (Some(s), true) = (chunk.get(src..src + esize), dst + esize <= out.len()) {
-                out[dst..dst + esize].copy_from_slice(s);
+            let (Some(src), Some(dst)) = (k.checked_mul(esize), flat.checked_mul(esize)) else { continue };
+            let (Some(src_end), Some(dst_end)) = (src.checked_add(esize), dst.checked_add(esize)) else { continue };
+            if let (Some(s), true) = (chunk.get(src..src_end), dst_end <= out.len()) {
+                out[dst..dst_end].copy_from_slice(s);
             }
         }
     }
@@ -1336,6 +1467,7 @@ pub fn decode(t: &Dtype, raw: &[u8]) -> Result<Vec<f32>> {
             }
             let u = u64::from_le_bytes(b);
             match (t.class, size, t.signed) {
+                (1, 2, _) if t.is_bf16 => crate::dtype::bf16_to_f32(u as u16),
                 (1, 2, _) => crate::dtype::f16_to_f32(u as u16),
                 (1, 4, _) => f32::from_bits(u as u32),
                 (1, 8, _) => f64::from_bits(u) as f32,
@@ -1344,6 +1476,37 @@ pub fn decode(t: &Dtype, raw: &[u8]) -> Result<Vec<f32>> {
                 (_, 4, true) => u as u32 as i32 as f32,
                 (_, 8, true) => u as i64 as f32,
                 _ => u as f32,
+            }
+        })
+        .collect())
+}
+
+/// Exact integer decoding (or rounded float fallback) to `i64` without 24-bit `f32` precision loss.
+pub fn decode_i64(t: &Dtype, raw: &[u8]) -> Result<Vec<i64>> {
+    let size = t.size;
+    if !matches!(size, 1 | 2 | 4 | 8) {
+        return Err(err("unsupported number size"));
+    }
+    Ok(raw
+        .chunks_exact(size)
+        .map(|s| {
+            let mut b = [0u8; 8];
+            b[..size].copy_from_slice(s);
+            if t.big_endian {
+                b[..size].reverse();
+            }
+            let u = u64::from_le_bytes(b);
+            match (t.class, size, t.signed) {
+                (1, 2, _) if t.is_bf16 => crate::dtype::bf16_to_f32(u as u16) as i64,
+                (1, 2, _) => crate::dtype::f16_to_f32(u as u16) as i64,
+                (1, 4, _) => f32::from_bits(u as u32) as i64,
+                (1, 8, _) => f64::from_bits(u) as i64,
+                (_, 1, true) => u as u8 as i8 as i64,
+                (_, 2, true) => u as u16 as i16 as i64,
+                (_, 4, true) => u as u32 as i32 as i64,
+                (_, 8, true) => u as i64,
+                (_, 8, false) => i64::try_from(u).unwrap_or(i64::MAX),
+                _ => u as i64,
             }
         })
         .collect())

@@ -82,6 +82,15 @@ pub fn phase(t: f32, start: f32, dur: f32, e: Ease) -> f32 {
     ease(e, (t - start) / dur)
 }
 
+/// Reduced-motion variant of `phase`: jumps straight to the settled value when `reduced` is true.
+pub fn phase_reduced(t: f32, start: f32, dur: f32, e: Ease, reduced: bool) -> f32 {
+    if reduced {
+        if t >= start { 1.0 } else { 0.0 }
+    } else {
+        phase(t, start, dur, e)
+    }
+}
+
 /// Fade in over `[a, a + d]` and out over `[b - d, b]`.
 pub fn window(t: f32, a: f32, b: f32, d: f32) -> f32 {
     phase(t, a, d, Ease::Smooth) * (1.0 - phase(t, b - d, d, Ease::Smooth))
@@ -181,6 +190,9 @@ impl Spring {
     }
     /// Advance by `dt` seconds (in small steps, so long frames stay stable). True while moving.
     pub fn step(&mut self, dt: f32) -> bool {
+        if !dt.is_finite() {
+            return false;
+        }
         let mut left = dt.clamp(0.0, 0.25);
         while left > 0.0 {
             let h = left.min(1.0 / 120.0);
@@ -195,6 +207,16 @@ impl Spring {
             self.vel = 0.0;
         }
         moving
+    }
+
+    /// Advance by `dt` seconds, snapping directly to `target` when `reduced_motion` is enabled.
+    pub fn step_with(&mut self, dt: f32, reduced_motion: bool) -> bool {
+        if reduced_motion {
+            self.pos = self.target;
+            self.vel = 0.0;
+            return false;
+        }
+        self.step(dt)
     }
 }
 

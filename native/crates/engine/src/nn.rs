@@ -52,14 +52,31 @@ unsafe fn gemm(m: usize, n: usize, k: usize, alpha: f32, a: *const f32, lda: usi
         cblas_sgemm(101, 111, if b_transposed { 112 } else { 111 }, m as i32, n as i32, k as i32, alpha, a, lda as i32, b, ldb as i32, 0.0, c, ldc as i32);
         return;
     }
-    for i in 0..m {
-        for j in 0..n {
-            let mut sum = 0f32;
-            for p in 0..k {
-                let bv = if b_transposed { *b.add(j * ldb + p) } else { *b.add(p * ldb + j) };
-                sum += *a.add(i * lda + p) * bv;
-            }
-            *c.add(i * ldc + j) = alpha * sum;
+    // Non-macOS (or oversized dims): route through `modeldive_analysis::linalg::sgemm`
+    // (runtime-loaded CBLAS + tiled AVX2/NEON SIMD), packing only when leading dims are strided.
+    let a_pack: Vec<f32>;
+    let a_slice: &[f32] = if lda == k {
+        std::slice::from_raw_parts(a, m * k)
+    } else {
+        a_pack = (0..m).flat_map(|i| std::slice::from_raw_parts(a.add(i * lda), k).iter().copied()).collect();
+        &a_pack
+    };
+    let (b_rows, b_cols) = if b_transposed { (n, k) } else { (k, n) };
+    let b_pack: Vec<f32>;
+    let b_slice: &[f32] = if ldb == b_cols {
+        std::slice::from_raw_parts(b, b_rows * b_cols)
+    } else {
+        b_pack = (0..b_rows).flat_map(|i| std::slice::from_raw_parts(b.add(i * ldb), b_cols).iter().copied()).collect();
+        &b_pack
+    };
+    if ldc == n {
+        let c_slice = std::slice::from_raw_parts_mut(c, m * n);
+        modeldive_analysis::linalg::sgemm(false, b_transposed, m, n, k, alpha, a_slice, b_slice, 0.0, c_slice);
+    } else {
+        let mut c_buf = vec![0f32; m * n];
+        modeldive_analysis::linalg::sgemm(false, b_transposed, m, n, k, alpha, a_slice, b_slice, 0.0, &mut c_buf);
+        for i in 0..m {
+            std::ptr::copy_nonoverlapping(c_buf.as_ptr().add(i * n), c.add(i * ldc), n);
         }
     }
 }
@@ -75,17 +92,25 @@ pub fn matmul_nt(a: &[f32], m: usize, k: usize, b: &[f32], n: usize) -> Vec<f32>
     if m == 0 || n == 0 || k == 0 {
         return c;
     }
-    // Rows of A are spread over the cores in blocks; each block is one product.
-    let blocks = (crate::pool::size() * 2).clamp(1, m);
-    let step = m.div_ceil(blocks).max(1);
-    let out = SharedOut(c.as_mut_ptr());
-    crate::pool::run(m.div_ceil(step), |i| {
-        let out = &out;
-        let (first, last) = (i * step, ((i + 1) * step).min(m));
-        // Each task writes its own rows of C.
-        unsafe { gemm(last - first, n, k, 1.0, a.as_ptr().add(first * k), k, b.as_ptr(), k, true, out.0.add(first * n), n) };
-    });
-    c
+    #[cfg(not(target_os = "macos"))]
+    {
+        modeldive_analysis::linalg::sgemm(false, true, m, n, k, 1.0, &a[..a_req], &b[..b_req], 0.0, &mut c);
+        return c;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        // Rows of A are spread over the cores in blocks; each block is one product.
+        let blocks = (crate::pool::size() * 2).clamp(1, m);
+        let step = m.div_ceil(blocks).max(1);
+        let out = SharedOut(c.as_mut_ptr());
+        crate::pool::run(m.div_ceil(step), |i| {
+            let out = &out;
+            let (first, last) = (i * step, ((i + 1) * step).min(m));
+            // Each task writes its own rows of C.
+            unsafe { gemm(last - first, n, k, 1.0, a.as_ptr().add(first * k), k, b.as_ptr(), k, true, out.0.add(first * n), n) };
+        });
+        c
+    }
 }
 
 /// Which keys each query may see.

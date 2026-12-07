@@ -80,8 +80,19 @@ impl Optimizer {
     /// One update at learning rate `lr` (the schedule's value) from the stored gradients.
     /// Skips the step without modifying weights or moments if `lr` or any trainable gradient is non-finite.
     pub fn update(&mut self, params: &mut Params, lr: f32) {
+        let _ = self.update_with_norms(params, lr);
+    }
+
+    /// One update at learning rate `lr`, returning per-parameter `(‖Δw‖², ‖w_before‖²)` computed
+    /// in-place without cloning model weights.
+    pub fn update_with_norms(&mut self, params: &mut Params, lr: f32) -> Vec<(f64, f64)> {
+        let mut norms = vec![(0f64, 0f64); params.list.len()];
         if !lr.is_finite() || !params.grads_finite() {
-            return;
+            for (i, p) in params.list.iter().enumerate() {
+                let w2: f64 = p.value.iter().map(|&v| (v as f64) * (v as f64)).sum();
+                norms[i] = (0.0, w2);
+            }
+            return norms;
         }
         self.step += 1;
         let c = self.cfg.clone();
@@ -91,11 +102,14 @@ impl Optimizer {
         let eps = if c.eps.is_finite() && c.eps > 0.0 { c.eps } else { 1e-8 };
         for (i, p) in params.list.iter_mut().enumerate() {
             if !p.trainable || p.grad.len() != p.value.len() {
+                let w2: f64 = p.value.iter().map(|&v| (v as f64) * (v as f64)).sum();
+                norms[i] = (0.0, w2);
                 continue;
             }
             let wd = if c.skip_1d_decay && p.no_decay { 0.0 } else { c.weight_decay };
             let w = std::sync::Arc::make_mut(&mut p.value);
             let g = &p.grad;
+            let (mut d2, mut w2) = (0f64, 0f64);
             match c.kind {
                 Kind::Sgd => {
                     let buf = &mut self.m[i];
@@ -104,7 +118,8 @@ impl Optimizer {
                         *buf = vec![0.0; w.len()];
                     }
                     for j in 0..w.len() {
-                        let mut d = g[j] + wd * w[j];
+                        let old = w[j];
+                        let mut d = g[j] + wd * old;
                         if c.momentum != 0.0 {
                             if fresh {
                                 buf[j] = d;
@@ -113,7 +128,10 @@ impl Optimizer {
                             }
                             d = if c.nesterov { d + c.momentum * buf[j] } else { buf[j] };
                         }
-                        w[j] -= lr * d;
+                        w[j] = old - lr * d;
+                        let dw = (w[j] - old) as f64;
+                        d2 += dw * dw;
+                        w2 += (old as f64) * (old as f64);
                     }
                 }
                 Kind::Adam | Kind::AdamW => {
@@ -128,16 +146,22 @@ impl Optimizer {
                     let bc2_sqrt = bc2.sqrt();
                     let decoupled = c.kind == Kind::AdamW;
                     for j in 0..w.len() {
+                        let old = w[j];
                         let mut gj = g[j];
+                        let mut wj = old;
                         if decoupled {
-                            w[j] *= 1.0 - lr * wd;
+                            wj *= 1.0 - lr * wd;
                         } else {
-                            gj += wd * w[j];
+                            gj += wd * wj;
                         }
                         m[j] = beta1 * m[j] + (1.0 - beta1) * gj;
                         v[j] = beta2 * v[j] + (1.0 - beta2) * gj * gj;
                         let denom = v[j].max(0.0).sqrt() / bc2_sqrt + eps;
-                        w[j] -= step_size * m[j] / denom;
+                        wj -= step_size * m[j] / denom;
+                        w[j] = wj;
+                        let dw = (wj - old) as f64;
+                        d2 += dw * dw;
+                        w2 += (old as f64) * (old as f64);
                     }
                 }
                 Kind::Lion => {
@@ -146,14 +170,21 @@ impl Optimizer {
                         *m = vec![0.0; w.len()];
                     }
                     for j in 0..w.len() {
+                        let old = w[j];
                         let u = beta1 * m[j] + (1.0 - beta1) * g[j];
-                        w[j] *= 1.0 - lr * wd;
-                        w[j] -= lr * if u > 0.0 { 1.0 } else if u < 0.0 { -1.0 } else { 0.0 };
+                        let mut wj = old * (1.0 - lr * wd);
+                        wj -= lr * if u > 0.0 { 1.0 } else if u < 0.0 { -1.0 } else { 0.0 };
+                        w[j] = wj;
                         m[j] = beta2 * m[j] + (1.0 - beta2) * g[j];
+                        let dw = (wj - old) as f64;
+                        d2 += dw * dw;
+                        w2 += (old as f64) * (old as f64);
                     }
                 }
             }
+            norms[i] = (d2, w2);
         }
+        norms
     }
 
     /// The state as named tensors for a checkpoint (`optim.m.<name>`, `optim.v.<name>`).
@@ -212,11 +243,12 @@ impl Schedule {
             Schedule::Cosine => "cosine",
         }
     }
-    /// The multiplier for optimiser step `step` (0-based), as transformers'
-    /// `get_{constant,linear,cosine}_schedule_with_warmup` compute it.
+    /// The multiplier for optimiser step `step` (0-based): linear warmup over
+    /// `1/warmup .. warmup/warmup` so step 0 is non-zero (no wasted step), followed by
+    /// constant, linear, or cosine decay.
     pub fn factor(self, step: usize, warmup: usize, total: usize) -> f32 {
         if step < warmup {
-            return step as f32 / warmup.max(1) as f32;
+            return (step + 1) as f32 / warmup.max(1) as f32;
         }
         match self {
             Schedule::Constant => 1.0,

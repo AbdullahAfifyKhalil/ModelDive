@@ -259,24 +259,53 @@ pub fn pooling_type(folder: &Path) -> Option<u32> {
 }
 
 /// How many embedding rows Gemma 3's converter keeps: the SentencePiece vocabulary as padded to
-/// `vocab_size`, or tokenizer.json's vocabulary plus its added tokens.
+/// `vocab_size`, or tokenizer.json's vocabulary plus any added tokens not already in `model.vocab`.
 pub fn gemma3_vocab_rows(path: &Path, config: &Json) -> Option<usize> {
     let folder = if path.is_dir() { path } else { path.parent()? };
     if folder.join("tokenizer.model").is_file() {
-        let n = config.get("vocab_size").and_then(Json::as_i64).map(|v| v as usize);
+        let n = config.get("vocab_size").and_then(Json::as_i64).filter(|&v| v > 0).map(|v| v as usize);
         return n.or_else(|| sentencepiece_pieces(&std::fs::read(folder.join("tokenizer.model")).ok()?).ok().map(|p| p.len()));
     }
     let tok = read_json(&folder.join("tokenizer.json"))?;
+    let mut seen = std::collections::HashSet::<String>::new();
+    let mut max_id = 0usize;
     let vocab = match tok.get("model")?.get("vocab")? {
-        Json::Object(v) => v.len(),
-        Json::Array(v) => v.len(),
+        Json::Object(v) => {
+            for (k, id) in v {
+                seen.insert(k.clone());
+                if let Some(i) = id.as_i64().filter(|&x| x >= 0) {
+                    max_id = max_id.max(i as usize + 1);
+                }
+            }
+            v.len()
+        }
+        Json::Array(v) => {
+            for (i, item) in v.iter().enumerate() {
+                if let Some(s) = item.as_array().and_then(|a| a.first()).and_then(Json::as_str) {
+                    seen.insert(s.to_string());
+                }
+                max_id = max_id.max(i + 1);
+            }
+            v.len()
+        }
         _ => return None,
     };
-    let added = match tok.get("added_tokens") {
-        Some(Json::Array(a)) => a.len(),
-        _ => 0,
-    };
-    Some(vocab + added)
+    let mut extra = 0usize;
+    if let Some(Json::Array(a)) = tok.get("added_tokens") {
+        for item in a {
+            let content = item.get("content").and_then(Json::as_str);
+            let id = item.get("id").and_then(Json::as_i64).filter(|&x| x >= 0).map(|x| x as usize);
+            if let Some(i) = id {
+                max_id = max_id.max(i + 1);
+            }
+            if let Some(c) = content {
+                if seen.insert(c.to_string()) {
+                    extra += 1;
+                }
+            }
+        }
+    }
+    Some((vocab + extra).max(max_id))
 }
 
 /// Phi-3's long-context factors (`Phi3MiniModel.generate_extra_tensors`): `rope_factors_long`
@@ -351,17 +380,29 @@ pub fn sentencepiece_pieces(b: &[u8]) -> Result<Vec<Piece>> {
             match wire {
                 0 => varint(b, at).map(|_| 0..0),
                 1 => {
-                    *at += 8;
+                    let end = at.checked_add(8)?;
+                    if end > b.len() {
+                        return None;
+                    }
+                    *at = end;
                     Some(0..0)
                 }
                 2 => {
-                    let n = varint(b, at)? as usize;
-                    let r = *at..*at + n;
-                    *at += n;
-                    (r.end <= b.len()).then_some(r)
+                    let n = usize::try_from(varint(b, at)?).ok()?;
+                    let end = at.checked_add(n)?;
+                    if end > b.len() {
+                        return None;
+                    }
+                    let r = *at..end;
+                    *at = end;
+                    Some(r)
                 }
                 5 => {
-                    *at += 4;
+                    let end = at.checked_add(4)?;
+                    if end > b.len() {
+                        return None;
+                    }
+                    *at = end;
                     Some(0..0)
                 }
                 _ => None,
@@ -378,24 +419,42 @@ pub fn sentencepiece_pieces(b: &[u8]) -> Result<Vec<Piece>> {
             let k = varint(m, &mut i).ok_or_else(bad)?;
             match (k >> 3, k & 7) {
                 (1, 2) => {
-                    let n = varint(m, &mut i).ok_or_else(bad)? as usize;
-                    p.piece = String::from_utf8_lossy(m.get(i..i + n).ok_or_else(bad)?).to_string();
-                    i += n;
+                    let n = usize::try_from(varint(m, &mut i).ok_or_else(bad)?).map_err(|_| bad())?;
+                    let end = i.checked_add(n).ok_or_else(bad)?;
+                    p.piece = String::from_utf8_lossy(m.get(i..end).ok_or_else(bad)?).to_string();
+                    i = end;
                 }
                 (2, 5) => {
-                    p.score = f32::from_le_bytes(m.get(i..i + 4).ok_or_else(bad)?.try_into().unwrap());
-                    i += 4;
+                    let end = i.checked_add(4).ok_or_else(bad)?;
+                    p.score = f32::from_le_bytes(m.get(i..end).ok_or_else(bad)?.try_into().unwrap());
+                    i = end;
                 }
                 (3, 0) => p.kind = varint(m, &mut i).ok_or_else(bad)? as u32,
                 (_, 0) => {
                     varint(m, &mut i).ok_or_else(bad)?;
                 }
                 (_, 2) => {
-                    let n = varint(m, &mut i).ok_or_else(bad)? as usize;
-                    i += n;
+                    let n = usize::try_from(varint(m, &mut i).ok_or_else(bad)?).map_err(|_| bad())?;
+                    let end = i.checked_add(n).ok_or_else(bad)?;
+                    if end > m.len() {
+                        return Err(bad());
+                    }
+                    i = end;
                 }
-                (_, 5) => i += 4,
-                (_, 1) => i += 8,
+                (_, 5) => {
+                    let end = i.checked_add(4).ok_or_else(bad)?;
+                    if end > m.len() {
+                        return Err(bad());
+                    }
+                    i = end;
+                }
+                (_, 1) => {
+                    let end = i.checked_add(8).ok_or_else(bad)?;
+                    if end > m.len() {
+                        return Err(bad());
+                    }
+                    i = end;
+                }
                 _ => return Err(bad()),
             }
         }

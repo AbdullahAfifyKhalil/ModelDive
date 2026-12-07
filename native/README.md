@@ -52,12 +52,13 @@ Windows, and Linux, works fully offline, and sends nothing anywhere unless you e
 - **Evaluate**: benchmarks for every model kind, calibration, failure clustering, Arena Elo
   battles, profiler, red-team bench, memorisation & privacy, agent / trace lab, comparisons.
 - **Learn & Science**: 1,041+ interactive algorithms with live traces, races, complexity curve
-  fitting, and a 1M+ catalogue; full **Bioinformatics & DeepMind AlphaFold DB** suite (native
-  AlphaFold DB predicted structures + PAE domain segmentation + pLDDT confidence & IDR profiling,
-  UniProtKB search, experimental RCSB PDB fetch & TM-score/GDT-TS/lDDT comparison, InterPro domain
-  annotations, FASTA/FASTQ, SAM/BAM/CRAM v3.0 & v3.1 + `.crai`, VCF/BCF, GFF/GTF, BED, `.csi`
-  >512 Mb indexing, PDB/mmCIF 3-D structures & contact maps, Newick, AnnData `.h5ad`, mzML,
-  DSSP/Ramachandran, 3Di structural alphabet, Turner 2004 RNA folding, genome browser).
+  fitting, and indexed `.algocat` custom catalogues; full **Bioinformatics & DeepMind AlphaFold DB**
+  suite (native AlphaFold DB predicted structures + Leiden PAE domain segmentation + pLDDT
+  confidence & IDR profiling, UniProtKB search, experimental RCSB PDB fetch & TM-score/GDT-TS/lDDT
+  comparison, InterPro domain annotations, FASTA/FASTQ, SAM/BAM/CRAM v3.0 & v3.1 + `.crai`,
+  VCF/BCF, GFF/GTF, BED, `.csi` >512 Mb indexing, PDB/mmCIF 3-D structures & contact maps, Newick,
+  AnnData `.h5ad`, mzML, DSSP/Ramachandran, 3Di-inspired local-frame structural alphabet, compact
+  Turner 2004 RNA folding, genome browser).
 - **Data**: datasets (JSONL / CSV / Parquet / Arrow / Hub / Kaggle), data-prep toolkit, interactive
   3-D datasets.
 - **Build & Train**: design a model from scratch, pipeline canvas, training, fine-tuning
@@ -159,12 +160,14 @@ cargo build --release
 
 Per platform:
 
-- **macOS** (Apple silicon or Intel): no extra packages. Uses AppKit, CoreText, Accelerate, and
-  Keychain for secrets.
-- **Windows** (x86_64, MSVC toolchain): no extra packages. Uses Win32, DirectWrite, GDI, and Media
-  Foundation.
-- **Linux** (x86_64): needs the X11 development library (`libx11-dev` on Debian/Ubuntu,
-  `libX11-devel` on Fedora).
+- **macOS** (Apple silicon or Intel): no extra packages. Uses AppKit, Metal, CoreText, Accelerate,
+  AVFoundation, and Keychain for secrets.
+- **Windows** (x86_64, MSVC toolchain): no extra packages. Uses Win32 (`MapViewOfFile` mmap,
+  `DwmFlush` vsync), DirectWrite, WIC, Media Foundation, COM file dialogs, Win32 Credential Manager,
+  and UI Automation.
+- **Linux** (x86_64): needs X11 development headers at compile time (`libx11-dev` on Debian/Ubuntu,
+  `libX11-devel` on Fedora). Wayland, XKB, FreeType, HarfBuzz, fontconfig, XDG Desktop Portal,
+  Secret Service D-Bus, OpenSSL, and PulseAudio/ALSA are loaded dynamically at runtime.
 
 Settings live in `~/Library/Application Support/ModelDive` (macOS) or `~/.modeldive` (elsewhere);
 set `MODELDIVE_SETTINGS_DIR` to use another folder. Crash reports and logs are written to its

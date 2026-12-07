@@ -548,6 +548,7 @@ pub fn derive_model(m: &Model, dtypes: &dyn Fn(&str) -> String) -> Derivation {
                 let k = moe.top_k;
                 let rule = match moe.routing {
                     Routing::SoftmaxTopK { renormalize } => format!("p = \\operatorname{{softmax}}(\\sym{{Wr}}{{W_r}} x),\\quad \\mathcal{{T}} = \\operatorname{{top}}_{{{k}}}(p){}", if renormalize { ",\\quad w_e = \\frac{p_e}{\\sum_{j \\in \\mathcal{T}} p_j}" } else { ",\\quad w_e = p_e" }),
+                    Routing::GroupSoftmax { groups, groups_kept, scale, .. } => format!("p = \\operatorname{{softmax}}(\\sym{{Wr}}{{W_r}} x),\\quad \\mathcal{{T}} = \\operatorname{{top}}_{{{k}}}(p)\\ \\text{{in {groups_kept} of {groups} groups}},\\quad w_e = {}\\,p_e", num(scale as f64)),
                     Routing::TopKSoftmax => format!("\\mathcal{{T}} = \\operatorname{{top}}_{{{k}}}(\\sym{{Wr}}{{W_r}} x),\\quad w = \\operatorname{{softmax}}_{{\\mathcal{{T}}}}(W_r x)"),
                     Routing::Sigmoid { groups, groups_kept, scale, .. } => format!("s = \\sigma(\\sym{{Wr}}{{W_r}} x),\\quad \\mathcal{{T}} = \\operatorname{{top}}_{{{k}}}(s + b)\\ \\text{{in {groups_kept} of {groups} groups}},\\quad w_e = {}\\,\\frac{{s_e}}{{\\sum s}}", num(scale as f64)),
                 };

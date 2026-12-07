@@ -39,7 +39,7 @@ impl Default for Hardware {
     fn default() -> Self {
         Hardware {
             machine: sys::machine(),
-            gpu: sys::gpu_info(),
+            gpu: None,
             memory: Vec::new(),
             cpu: Vec::new(),
             vram: Vec::new(),
@@ -47,7 +47,7 @@ impl Default for Hardware {
             avail: sys::memory_available().unwrap_or(0),
             pressure: sys::memory_pressure(),
             last_cpu: sys::cpu_seconds(),
-            last_tick: 0.0,
+            last_tick: -1.0,
             clock: std::time::Instant::now(),
             context: 4096.0,
         }
@@ -446,28 +446,23 @@ impl View for Hardware {
         let t = ui.theme.clone();
         // Sample twice a second (and wake on a 0.5 s timer instead of spinning at 120 Hz while idle).
         let now = self.clock.elapsed().as_secs_f64();
-        if now - self.last_tick >= 0.5 || self.gpu.is_none() {
-            let dt = (now - self.last_tick).max(1e-3);
-            let ticked = now - self.last_tick >= 0.5;
-            if ticked {
-                self.last_tick = now;
-                let cpu = sys::cpu_seconds();
-                self.cpu.push(((cpu - self.last_cpu) / dt / self.machine.cores as f64 * 100.0).clamp(0.0, 100.0) as f32);
-                self.last_cpu = cpu;
-                self.used = sys::memory_in_use().unwrap_or(0);
-                self.avail = sys::memory_available().unwrap_or(0);
-                self.pressure = sys::memory_pressure();
-                self.memory.push(self.used as f32 / (1u64 << 30) as f32);
-            }
+        if self.last_tick < 0.0 || now - self.last_tick >= 0.5 {
+            let dt = if self.last_tick < 0.0 { 0.5 } else { (now - self.last_tick).max(1e-3) };
+            self.last_tick = now;
+            let cpu = sys::cpu_seconds();
+            self.cpu.push(((cpu - self.last_cpu) / dt / self.machine.cores as f64 * 100.0).clamp(0.0, 100.0) as f32);
+            self.last_cpu = cpu;
+            self.used = sys::memory_in_use().unwrap_or(0);
+            self.avail = sys::memory_available().unwrap_or(0);
+            self.pressure = sys::memory_pressure();
+            self.memory.push(self.used as f32 / (1u64 << 30) as f32);
             self.gpu = sys::gpu_info();
-            if ticked {
-                let vram_gb = self.gpu.as_ref().and_then(|g| g.vram_used).unwrap_or(0) as f32 / (1u64 << 30) as f32;
-                self.vram.push(vram_gb);
-                if self.memory.len() > HISTORY {
-                    self.memory.remove(0);
-                    self.cpu.remove(0);
-                    self.vram.remove(0);
-                }
+            let vram_gb = self.gpu.as_ref().and_then(|g| g.vram_used).unwrap_or(0) as f32 / (1u64 << 30) as f32;
+            self.vram.push(vram_gb);
+            if self.memory.len() > HISTORY {
+                self.memory.remove(0);
+                self.cpu.remove(0);
+                self.vram.remove(0);
             }
         }
         ui.wake_in(0.5);

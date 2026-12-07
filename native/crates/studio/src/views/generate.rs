@@ -66,6 +66,8 @@ pub struct Generate {
     flow_defaults: bool,
     flow_shift: Option<f32>,
     no_t5: bool,
+    /// Queued by `act("generate")` when the pipeline is still loading; triggered once ready in `draw`.
+    pending_generate: bool,
 }
 
 /// Flow-scheduler shifts the sampler button cycles through (None = the model's own).
@@ -120,6 +122,7 @@ impl Default for Generate {
             flow_defaults: false,
             flow_shift: None,
             no_t5: false,
+            pending_generate: false,
         }
     }
 }
@@ -489,7 +492,10 @@ impl View for Generate {
         self.stream.is_some() && super::sd_run::snapshot_ready(self.frames.len())
     }
     fn busy(&self) -> bool {
-        self.gan.busy() || (self.stream.is_some() && !super::sd_run::snapshot_ready(self.frames.len())) || self.extras.recording()
+        self.gan.busy() || self.pending_generate || (self.stream.is_some() && !super::sd_run::snapshot_ready(self.frames.len())) || self.extras.recording()
+    }
+    fn syncs_workspace(&self) -> bool {
+        true
     }
     fn reset(&mut self) {
         if let Some(s) = &self.stream {
@@ -508,6 +514,7 @@ impl View for Generate {
         let pipe = match self.pipeline(ctx) {
             Some(Ok(p)) => p,
             Some(Err(e)) => {
+                self.pending_generate = false;
                 super::error(ui, r, &e);
                 return;
             }
@@ -534,6 +541,10 @@ impl View for Generate {
         }
         let (ctl, rest) = r.take_top(136.0);
         let mut start = self.controls(ui, ctx, ctl, &pipe);
+        if self.pending_generate {
+            self.pending_generate = false;
+            start = true;
+        }
         if !self.autostarted && std::env::var_os("MODELDIVE_AUTOSTART").is_some() {
             self.autostarted = true;
             start = true;
@@ -724,16 +735,23 @@ impl View for Generate {
                         self.act(ctx, k, args.get(k).unwrap_or(&Json::Null));
                     }
                 }
-                // Wait for the pipeline: loading is short next to a generation.
-                let pipe = loop {
-                    match self.pipeline(ctx) {
-                        Some(Ok(p)) => break p,
-                        Some(Err(e)) => return Some(e),
-                        None => std::thread::sleep(std::time::Duration::from_millis(50)),
+                // Non-blocking: start immediately if the pipeline is ready, otherwise queue it
+                // for `draw()` as soon as the background load `Job` finishes (never sleep on UI thread!).
+                match self.pipeline(ctx) {
+                    Some(Ok(pipe)) => {
+                        self.pending_generate = false;
+                        self.start(ctx, pipe);
+                        Some(format!("Generating {:?}.", self.prompt))
                     }
-                };
-                self.start(ctx, pipe);
-                Some(format!("Generating {:?}.", self.prompt))
+                    Some(Err(e)) => {
+                        self.pending_generate = false;
+                        Some(e)
+                    }
+                    None => {
+                        self.pending_generate = true;
+                        Some(format!("Loading the pipeline; queued generation for {:?}.", self.prompt))
+                    }
+                }
             }
             "tab" => {
                 // Look at another tab / step / token without generating again.

@@ -1,15 +1,43 @@
 //! Writing a canvas as a PNG file (for snapshots and exports). Uncompressed deflate blocks keep the
 //! encoder tiny; the files are larger than they could be, which does not matter here.
 
+const CRC_TABLE: [u32; 256] = {
+    let mut table = [0u32; 256];
+    let mut i = 0;
+    while i < 256 {
+        let mut c = i as u32;
+        let mut k = 0;
+        while k < 8 {
+            c = if (c & 1) != 0 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
+            k += 1;
+        }
+        table[i] = c;
+        i += 1;
+    }
+    table
+};
+
 fn crc32(data: &[u8], mut crc: u32) -> u32 {
     crc = !crc;
     for &b in data {
-        crc ^= b as u32;
-        for _ in 0..8 {
-            crc = if crc & 1 != 0 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
-        }
+        crc = CRC_TABLE[((crc ^ b as u32) & 0xFF) as usize] ^ (crc >> 8);
     }
     !crc
+}
+
+fn adler32(data: &[u8]) -> u32 {
+    const MOD: u32 = 65521;
+    let (mut a, mut b) = (1u32, 0u32);
+    // Process in chunks of 5552 bytes before modulo to avoid overflow while minimising divisions.
+    for chunk in data.chunks(5552) {
+        for &x in chunk {
+            a += x as u32;
+            b += a;
+        }
+        a %= MOD;
+        b %= MOD;
+    }
+    (b << 16) | a
 }
 
 fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], body: &[u8]) {
@@ -46,12 +74,7 @@ pub fn encode(px: &[u32], w: usize, h: usize) -> Vec<u8> {
     if raw.is_empty() {
         z.extend_from_slice(&[1, 0, 0, 0xFF, 0xFF]);
     }
-    let (mut a, mut b) = (1u32, 0u32);
-    for &x in &raw {
-        a = (a + x as u32) % 65521;
-        b = (b + a) % 65521;
-    }
-    z.extend_from_slice(&((b << 16) | a).to_be_bytes());
+    z.extend_from_slice(&adler32(&raw).to_be_bytes());
     let mut out = b"\x89PNG\r\n\x1a\n".to_vec();
     let mut ihdr = Vec::new();
     ihdr.extend_from_slice(&(w as u32).to_be_bytes());
@@ -66,68 +89,122 @@ pub fn encode(px: &[u32], w: usize, h: usize) -> Vec<u8> {
 // ---------------------------------------------------------------------------------------------
 // Decoding (for window icons on Windows and Linux, which take raw pixels rather than a file)
 
+const MAX_DECODE_PIXELS: usize = 64_000_000;
+
 /// Decode a PNG into premultiplied BGRA pixels (our canvas layout). Handles 8-bit grey, grey +
-/// alpha, RGB and RGBA images without interlacing, which covers everything ModelDive writes.
+/// alpha, RGB, RGBA, and indexed-palette (`PLTE` + optional `tRNS`, 1/2/4/8-bit) images without
+/// interlacing, verifying chunk CRC32 and zlib Adler-32 checksums.
 pub fn decode(bytes: &[u8]) -> Option<(usize, usize, Vec<u32>)> {
     if bytes.len() < 8 || &bytes[..8] != b"\x89PNG\r\n\x1a\n" {
         return None;
     }
     let (mut w, mut h, mut depth, mut kind, mut interlace) = (0usize, 0usize, 0u8, 0u8, 0u8);
+    let mut palette: Vec<[u8; 3]> = Vec::new();
+    let mut trns: Vec<u8> = Vec::new();
     let mut z = Vec::new();
+    let mut seen_ihdr = false;
+    let mut seen_iend = false;
     let mut at: usize = 8;
-    while at.checked_add(8).is_some_and(|e| e <= bytes.len()) {
+    while at.checked_add(12).is_some_and(|e| e <= bytes.len()) {
         let len = u32::from_be_bytes(bytes[at..at + 4].try_into().ok()?) as usize;
         let name = &bytes[at + 4..at + 8];
         let body_start = at.checked_add(8)?;
         let body_end = body_start.checked_add(len)?;
+        let crc_end = body_end.checked_add(4)?;
         let body = bytes.get(body_start..body_end)?;
+        let stored_crc = u32::from_be_bytes(bytes.get(body_end..crc_end)?.try_into().ok()?);
+        if crc32(&bytes[at + 4..body_end], 0) != stored_crc {
+            return None;
+        }
         match name {
-            b"IHDR" if body.len() >= 13 => {
+            b"IHDR" if body.len() == 13 => {
                 w = u32::from_be_bytes(body[0..4].try_into().ok()?) as usize;
                 h = u32::from_be_bytes(body[4..8].try_into().ok()?) as usize;
                 depth = body[8];
                 kind = body[9];
                 interlace = body[12];
+                seen_ihdr = true;
             }
-            b"IDAT" => z.extend_from_slice(body),
-            b"IEND" => break,
+            b"PLTE" => {
+                if !body.len().is_multiple_of(3) || body.is_empty() || body.len() > 256 * 3 {
+                    return None;
+                }
+                palette = body.chunks_exact(3).map(|c| [c[0], c[1], c[2]]).collect();
+            }
+            b"tRNS" => {
+                trns = body.to_vec();
+            }
+            b"IDAT" => {
+                if z.len().saturating_add(body.len()) > MAX_DECODE_PIXELS * 4 {
+                    return None;
+                }
+                z.extend_from_slice(body);
+            }
+            b"IEND" => {
+                seen_iend = true;
+                break;
+            }
             _ => {}
         }
-        at = body_end.checked_add(4)?;
+        at = crc_end;
     }
-    if w == 0 || h == 0 || w > 16384 || h > 16384 || depth != 8 || interlace != 0 {
+    if !seen_ihdr || !seen_iend || w == 0 || h == 0 || w > 16384 || h > 16384 || interlace != 0 {
         return None;
     }
-    let channels = match kind {
-        0 => 1,
-        2 => 3,
-        4 => 2,
-        6 => 4,
+    let pixel_count = w.checked_mul(h)?;
+    if pixel_count > MAX_DECODE_PIXELS {
+        return None;
+    }
+    let (channels, filter_bpp, stride) = match kind {
+        0 | 2 | 4 | 6 => {
+            if depth != 8 {
+                return None;
+            }
+            let ch = match kind {
+                0 => 1,
+                2 => 3,
+                4 => 2,
+                _ => 4,
+            };
+            (ch, ch, w.checked_mul(ch)?)
+        }
+        3 => {
+            if palette.is_empty() || !matches!(depth, 1 | 2 | 4 | 8) {
+                return None;
+            }
+            let row_bits = w.checked_mul(depth as usize)?;
+            (1, 1, row_bits.div_ceil(8))
+        }
         _ => return None,
     };
-    let stride = w.checked_mul(channels)?;
     let expected = stride.checked_add(1)?.checked_mul(h)?;
-    // zlib: two header bytes (CM=8 deflate, FCHECK divisible by 31, no preset FDICT), then deflate stream.
-    if z.len() < 2 {
+    // zlib: two header bytes (CM=8 deflate, FCHECK divisible by 31, no preset FDICT), then deflate stream + 4-byte Adler-32.
+    if z.len() < 6 {
         return None;
     }
     let (cmf, flg) = (z[0], z[1]);
     if (cmf & 0x0F) != 8 || !(((cmf as u16) << 8) | flg as u16).is_multiple_of(31) || (flg & 0x20) != 0 {
         return None;
     }
-    let raw = inflate_limited(&z[2..], expected)?;
-    if raw.len() < expected {
+    let (raw, consumed) = inflate_limited_with_pos(&z[2..], expected)?;
+    if raw.len() != expected {
+        return None;
+    }
+    let trailer_start = 2usize.checked_add(consumed)?;
+    let trailer = z.get(trailer_start..trailer_start.checked_add(4)?)?;
+    let want_adler = u32::from_be_bytes(trailer.try_into().ok()?);
+    if adler32(&raw) != want_adler {
         return None;
     }
     // Undo the per-row filters, each row depending on the one above.
-    let mut rows = vec![0u8; stride * h];
+    let mut rows = vec![0u8; stride.checked_mul(h)?];
     for y in 0..h {
         let filter = raw[y * (stride + 1)];
         let src = &raw[y * (stride + 1) + 1..(y + 1) * (stride + 1)];
         for x in 0..stride {
-            let a = if x >= channels { rows[y * stride + x - channels] } else { 0 };
+            let a = if x >= filter_bpp { rows[y * stride + x - filter_bpp] } else { 0 };
             let b = if y > 0 { rows[(y - 1) * stride + x] } else { 0 };
-            let c = if y > 0 && x >= channels { rows[(y - 1) * stride + x - channels] } else { 0 };
+            let c = if y > 0 && x >= filter_bpp { rows[(y - 1) * stride + x - filter_bpp] } else { 0 };
             let predicted = match filter {
                 0 => 0,
                 1 => a,
@@ -143,16 +220,35 @@ pub fn decode(bytes: &[u8]) -> Option<(usize, usize, Vec<u32>)> {
             rows[y * stride + x] = src[x].wrapping_add(predicted);
         }
     }
-    let mut px = Vec::with_capacity(w * h);
-    for p in rows.chunks(channels) {
-        let (r, g, b, a) = match channels {
-            1 => (p[0], p[0], p[0], 255),
-            2 => (p[0], p[0], p[0], p[1]),
-            3 => (p[0], p[1], p[2], 255),
-            _ => (p[0], p[1], p[2], p[3]),
-        };
+    let mut px = Vec::with_capacity(pixel_count);
+    let push_premul = |px: &mut Vec<u32>, r: u8, g: u8, b: u8, a: u8| {
         let pre = |c: u8| (c as u32 * a as u32 + 127) / 255;
         px.push(((a as u32) << 24) | (pre(r) << 16) | (pre(g) << 8) | pre(b));
+    };
+    if kind == 3 {
+        let mask = ((1u16 << depth) - 1) as u8;
+        let ppb = 8 / depth as usize;
+        for y in 0..h {
+            let row = &rows[y * stride..(y + 1) * stride];
+            for x in 0..w {
+                let byte = row[x / ppb];
+                let shift = 8 - depth as usize * (x % ppb + 1);
+                let idx = ((byte >> shift) & mask) as usize;
+                let rgb = *palette.get(idx)?;
+                let a = trns.get(idx).copied().unwrap_or(255);
+                push_premul(&mut px, rgb[0], rgb[1], rgb[2], a);
+            }
+        }
+    } else {
+        for p in rows.chunks_exact(channels) {
+            let (r, g, b, a) = match channels {
+                1 => (p[0], p[0], p[0], 255),
+                2 => (p[0], p[0], p[0], p[1]),
+                3 => (p[0], p[1], p[2], 255),
+                _ => (p[0], p[1], p[2], p[3]),
+            };
+            push_premul(&mut px, r, g, b, a);
+        }
     }
     Some((w, h, px))
 }
@@ -252,6 +348,10 @@ pub fn inflate(data: &[u8]) -> Option<Vec<u8>> {
 
 /// Decompress a raw deflate stream, aborting if output would exceed `max_out` bytes.
 pub fn inflate_limited(data: &[u8], max_out: usize) -> Option<Vec<u8>> {
+    inflate_limited_with_pos(data, max_out).map(|(out, _)| out)
+}
+
+fn inflate_limited_with_pos(data: &[u8], max_out: usize) -> Option<(Vec<u8>, usize)> {
     let mut bits = Bits { data, pos: 0, bit: 0 };
     let mut out = Vec::new();
     loop {
@@ -331,7 +431,8 @@ pub fn inflate_limited(data: &[u8], max_out: usize) -> Option<Vec<u8>> {
             _ => return None,
         }
         if last {
-            return Some(out);
+            bits.align();
+            return Some((out, bits.pos));
         }
     }
 }
@@ -410,5 +511,60 @@ mod tests {
         bytes[pos] = 0x78;
         bytes[pos + 1] = 0x3f;
         assert!(decode(&bytes).is_none(), "PNG with zlib FDICT must be rejected");
+    }
+
+    #[test]
+    fn palette_png_crc_adler_and_64mp_cap() {
+        // Build a valid 2x1 palette PNG (kind == 3) with PLTE + tRNS.
+        let mut raw = vec![0u8, 0, 1]; // filter=0, indices 0 and 1
+        let mut z = vec![0x78, 0x01, 1];
+        z.extend_from_slice(&(raw.len() as u16).to_le_bytes());
+        z.extend_from_slice(&(!(raw.len() as u16)).to_le_bytes());
+        z.extend_from_slice(&raw);
+        z.extend_from_slice(&adler32(&raw).to_be_bytes());
+        let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
+        let mut ihdr = Vec::new();
+        ihdr.extend_from_slice(&2u32.to_be_bytes());
+        ihdr.extend_from_slice(&1u32.to_be_bytes());
+        ihdr.extend_from_slice(&[8, 3, 0, 0, 0]);
+        chunk(&mut png, b"IHDR", &ihdr);
+        chunk(&mut png, b"PLTE", &[255, 0, 0, 0, 255, 0]);
+        chunk(&mut png, b"tRNS", &[255, 128]);
+        chunk(&mut png, b"IDAT", &z);
+        chunk(&mut png, b"IEND", &[]);
+        let (w, h, px) = decode(&png).expect("palette PNG must decode");
+        assert_eq!((w, h), (2, 1));
+        assert_eq!(px[0], 0xFFFF_0000); // opaque red
+        assert_eq!(px[1] >> 24, 128);  // half-transparent green
+        assert!(((px[1] >> 8) & 0xFF) == 128);
+
+        // Corrupt a single byte in PLTE -> CRC check must fail.
+        let mut bad_crc = png.clone();
+        let plte = bad_crc.windows(4).position(|w| w == b"PLTE").unwrap();
+        bad_crc[plte + 4] ^= 1;
+        assert!(decode(&bad_crc).is_none(), "corrupted chunk CRC must be rejected");
+
+        // Valid chunk CRC but corrupted Adler-32 -> Adler check must fail.
+        raw[1] = 0;
+        let mut bad_z = z.clone();
+        let last = bad_z.len() - 1;
+        bad_z[last] ^= 0xFF;
+        let mut bad_adler = b"\x89PNG\r\n\x1a\n".to_vec();
+        chunk(&mut bad_adler, b"IHDR", &ihdr);
+        chunk(&mut bad_adler, b"PLTE", &[255, 0, 0, 0, 255, 0]);
+        chunk(&mut bad_adler, b"IDAT", &bad_z);
+        chunk(&mut bad_adler, b"IEND", &[]);
+        assert!(decode(&bad_adler).is_none(), "corrupted Adler-32 must be rejected");
+
+        // > 64 MP header (10000 x 10000 = 100 MP) must be rejected before allocation.
+        let mut big = b"\x89PNG\r\n\x1a\n".to_vec();
+        let mut big_ihdr = Vec::new();
+        big_ihdr.extend_from_slice(&10000u32.to_be_bytes());
+        big_ihdr.extend_from_slice(&10000u32.to_be_bytes());
+        big_ihdr.extend_from_slice(&[8, 6, 0, 0, 0]);
+        chunk(&mut big, b"IHDR", &big_ihdr);
+        chunk(&mut big, b"IDAT", &z);
+        chunk(&mut big, b"IEND", &[]);
+        assert!(decode(&big).is_none(), ">64 MP PNG must be rejected");
     }
 }

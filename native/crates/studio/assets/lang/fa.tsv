@@ -6452,7 +6452,6 @@ steered	هدایت‌شده
 scaled	مقیاس‌شده
 patched	وصله‌شده
 added	افزوده
-away from	دور از
 channel	کانال
 Bioinformatics	بیوانفورماتیک
 Alignment	هم‌ترازی
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	یک فایل CSV آفلاین ۴۰ ردیفی از مدل‌ها و پرامپت‌های هوش مصنوعی می‌سازد و فوراً باز می‌کند
 Zero baseline	مبنای صفر
 votes	رأی
+ · ETA {}	 · زمان باقی‌مانده {}
+ · domain {}	 · دامنه {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### شروع کار\n- **باز کردن مدل…**: فایل‌های محلی `GGUF`، `Safetensors`، `ONNX`، `PyTorch`، `MLX` یا `CoreML` را در چند میلی‌ثانیه به حافظه نگاشت می‌کند.\n- **آزمایش مدل نمونه (فوری)**: یک ترنسفورمر واقعی ۴ لایه (<1 مگابایت) را در 0.1 ثانیه آفلاین می‌سازد تا همه نماها فوراً کار کنند.\n- **چه کاری می‌خواهید انجام دهید؟**: هر هدفی را انتخاب کنید تا نوار راهنمای گام‌به‌گام دقیقاً روی نماهای مورد نیاز باز شود.\n> هر زمان `⌘K` را بزنید تا با جستجوی ساده به هر ابزاری بروید، یا `⌘V` برای چسباندن نشانی Hugging Face.
+0 Crates	۰ بسته خارجی
+1,041 Algos	۱٬۰۴۱ الگوریتم
+25 Langs	۲۵ زبان
+25 Languages	۲۵ زبان
+3-D & VR	سه‌بعدی و VR
+36 Formats	۳۶ قالب
+92 Views	۹۲ نما
+Activation patching needs non-empty prompts.	پچ کردن فعال‌سازی به پرامپت‌های غیرخالی نیاز دارد.
+Active RAM: {} MB	رم فعال: {} مگابایت
+Algorithms (1,041)	الگوریتم‌ها (۱٬۰۴۱)
+AlphaFold & Bio	AlphaFold و زیست‌شناسی
+AlphaFold 3-D Structure · pLDDT	ساختار سه‌بعدی AlphaFold · pLDDT
+An example produced no tokens.	یکی از نمونه‌ها هیچ توکنی تولید نکرد.
+Animated CS + AlphaFold Bio	علوم رایانه پویا + AlphaFold
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	تنظیمات ظاهر، زبان، چیدمان و نمونه‌برداری را اعمال می‌کند. نشانی ارائه‌دهندگان، دسترسی سرور و کلیدهای Keychain دست‌نخورده می‌مانند.
+Attention · L{}	توجه · لایه {}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	از تنظیمات، یادداشت‌ها، نشست‌ها، دستورها، گزارش‌ها، مدل‌ها و داده‌ها پشتیبان بگیرید یا آن‌ها را به اشتراک بگذارید.
+CellGemma Perturb	اختلال CellGemma
+Claude & agent tools	ابزارهای Claude و عامل‌ها
+Collecting experiment history and notes	در حال گردآوری تاریخچه آزمایش‌ها و یادداشت‌ها
+Complexity Curves	منحنی‌های پیچیدگی
+Concept words	واژگان مفهوم
+Could not decompress gzip file: {}	باز کردن فایل فشرده gzip ناموفق بود: {}
+Counting workspace items	در حال شمارش موارد فضای کاری
+Decompressed file exceeds the 512 MB safety limit.	فایل بازشده از حد ایمنی ۵۱۲ مگابایت بیشتر است.
+Entropy H(p)	آنتروپی H(p)
+Exporting bundle	در حال برون‌ریزی بسته
+Exporting model summary	در حال برون‌ریزی خلاصه مدل
+Exporting model summary…	در حال برون‌ریزی خلاصه مدل…
+Exporting report	در حال برون‌ریزی گزارش
+Exporting trust report	در حال برون‌ریزی گزارش اعتماد
+Exporting workspace bundle…	در حال برون‌ریزی بسته فضای کاری…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	پردازنده گرافیکی {}
+GPU {} / {}	پردازنده گرافیکی {} / {}
+Gaussian noise	نویز گاوسی
+Gene Token Shifts	تغییرات توکن‌های ژن
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	جریان HTTP 206
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	چند بار {} جابه‌جایی تصادفی برچسب‌ها دست‌کم همین دقت را داد (تصحیح بونفرونی بین لایه‌ها). آزمون دوجمله‌ای دقیق نسبت به اکثریت: p = {}.
+Installing update…	در حال نصب به‌روزرسانی…
+Interpretability · MRI · Plots	تفسیرپذیری · MRI · نمودارها
+Live Sort & Graph Visualiser	نمایشگر زنده مرتب‌سازی و گراف
+LoRA Fine-Tune Loss	خطای تنظیم دقیق LoRA
+Local Disk	دیسک محلی
+Logit Lens (L{})	عدسی لاجیت (لایه {})
+Loss: {}  ·  LoRA r=16	خطا: {}  ·  LoRA r=16
+MCP Server	سرور MCP
+MRI Scan · WebXR Ready	اسکن MRI · آماده WebXR
+Memory Footprint	مصرف حافظه
+Model size: {}	اندازه مدل: {}
+Model weights: {}	وزن‌های مدل: {}
+Models & datasets	مدل‌ها و مجموعه‌داده‌ها
+More actions	اقدامات بیشتر
+Native RTL · Local API & MCP	RTL بومی · API محلی و MCP
+Native RTL · العربية	RTL بومی · العربية
+No layer states were recorded.	هیچ وضعیت لایه‌ای ثبت نشد.
+Opening bioinformatics file	در حال باز کردن فایل بیوانفورماتیک
+Opening demo model	در حال باز کردن مدل نمونه
+PDB comparison failed ({}): {}	مقایسه PDB ناموفق بود ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	پشتیبان قابل‌حمل از تنظیمات، یادداشت‌ها، نشست‌ها و دستورها — اسرار و کلیدهای API هرگز گنجانده نمی‌شوند.
+Preparing demo model	در حال آماده‌سازی مدل نمونه
+Press Enter again to confirm: {}	برای تأیید دوباره Enter را بزنید: {}
+Pure native Rust engine	موتور تمام‌اصیل Rust
+RAM {}	رم {}
+Reading plugins	در حال خواندن افزونه‌ها
+Report exported	گزارش برون‌ریزی شد
+Restore active workspace selection (prompt, layer, head, token)	بازیابی انتخاب فعال فضای کاری (پرامپت، لایه، سر، توکن)
+Safety scan complete	اسکن ایمنی کامل شد
+Scanning model and building report…	در حال اسکن مدل و ساخت گزارش…
+Scanning model files	در حال اسکن فایل‌های مدل
+Target token id is outside the model vocabulary.	شناسه توکن هدف خارج از واژگان مدل است.
+Temperature: {}	دما: {}
+The encoder could not align a repeated token sequence within its context window.	رمزگذار نتوانست دنباله توکن تکراری را درون پنجره بافت تراز کند.
+This SAE has no features.	این SAE هیچ ویژگی‌ای ندارد.
+This model has no attention layers to classify.	این مدل لایه توجهی برای دسته‌بندی ندارد.
+Top-5 Next Token	۵ توکن بعدی برتر
+Update available (v{})	به‌روزرسانی موجود است (v{})
+Update cancelled.	به‌روزرسانی لغو شد.
+Video recording requires macOS	ضبط ویدیو به macOS نیاز دارد
+View-aware assistant	دستیار آگاه به نما
+Waiting for +GENE / −GENE tokens	در انتظار توکن‌های +GENE / −GENE
+Walk-inside world · WebXR	دنیای تعاملی سه‌بعدی · WebXR
+Writing report	در حال نوشتن گزارش
+Zero-Copy Vault	مخزن بدون کپی
+attention received {}	توجه دریافتی {}
+chain {} residue {} {} · {}	زنجیره {} ریشه {} {} · {}
+coil	پیچش
+helix	مارپیچ
+layer {} (no attention)	لایه {} (بدون توجه)
+mmap · zero-copy	mmap · بدون کپی
+mutation sensitivity {} (mean |Δ log p|)	حساسیت جهش {} (میانگین |Δ log p|)
+n < 2	n < 2
+strand	رشته بتا
+workspace selection	انتخاب فضای کاری
+{} background jobs are still running — close again within 5 s to quit anyway.	{} کار پس‌زمینه هنوز در حال اجراست — برای خروج در هر حال، ظرف ۵ ثانیه دوباره ببندید.
+{} · {} residues	{} · {} ریشه
+⚡ Opens in < 50 ms	⚡ باز شدن در کمتر از ۵۰ میلی‌ثانیه
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	مدل‌های AST، CLAP (صدا–متن بدون آموزش HTSAT + RoBERTa) و دسته‌بندی و جاسازی‌های wav2vec 2.0 / HuBERT / WavLM به‌صورت بومی اجرا می‌شوند؛ BEATs و برج‌های صوتی اُمنی هنوز پشتیبانی نمی‌شوند
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	یک مدل زبانی روی پروتئین‌ها، DNA یا برنامه‌های ژنی تک‌سلولی (ESM-2، Nucleotide Transformer، CellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	مدل‌های زبانی پروتئین ESM-2 (مدل نقاب‌دار، تماس‌ها، اسکن جهش، جاسازی‌ها)، رمزگذارهای DNA/ژن (DNABERT، Nucleotide Transformer، scBERT) و مدل‌های اختلال تک‌سلولی CellGemma به‌صورت بومی اجرا می‌شوند؛ مدل‌های ESMFold، ESM-1b و Evo فقط برای بررسی هستند

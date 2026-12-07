@@ -6452,7 +6452,6 @@ steered	引导
 scaled	缩放
 patched	修补
 added	加
-away from	远离
 channel	通道
 Bioinformatics	生物信息学
 Alignment	比对
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	在本地生成 40 行离线 AI 模型与提示词 CSV 并立即打开
 Zero baseline	零基线
 votes	票
+ · ETA {}	 · 剩余 {}
+ · domain {}	 · 结构域 {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### 快速开始\n- **打开模型…**：在毫秒内将本地 `GGUF`、`Safetensors`、`ONNX`、`PyTorch`、`MLX` 或 `CoreML` 文件内存映射加载。\n- **试用演示模型（即时）**：离线在 0.1 秒内生成真实的 4 层 Transformer（<1 MB），让所有视图立即可用。\n- **你想做什么？**：选择任意目标，沿所需视图开启逐步引导条。\n> 随时按 `⌘K` 输入自然语言直达任意工具，或按 `⌘V` 粘贴 Hugging Face 链接。
+0 Crates	0 外部依赖
+1,041 Algos	1,041 算法
+25 Langs	25 种语言
+25 Languages	25 种语言
+3-D & VR	3-D 与 VR
+36 Formats	36 种格式
+92 Views	92 个视图
+Activation patching needs non-empty prompts.	激活修补需要非空提示词。
+Active RAM: {} MB	活跃内存：{} MB
+Algorithms (1,041)	算法 (1,041)
+AlphaFold & Bio	AlphaFold 与生物
+AlphaFold 3-D Structure · pLDDT	AlphaFold 3-D 结构 · pLDDT
+An example produced no tokens.	有一个示例未生成任何词元。
+Animated CS + AlphaFold Bio	动画算法 + AlphaFold 生物
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	应用外观、语言、布局与采样默认值。提供方 URL、服务器暴露设置和钥匙串 API 密钥保持不变。
+Attention · L{}	注意力 · L{}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	备份或分享你的设置、笔记、会话、配方、报告、模型和数据集。
+CellGemma Perturb	CellGemma 扰动
+Claude & agent tools	Claude 与智能体工具
+Collecting experiment history and notes	正在收集实验历史和笔记
+Complexity Curves	复杂度曲线
+Concept words	概念词
+Could not decompress gzip file: {}	无法解压 gzip 文件：{}
+Counting workspace items	正在统计工作区项目
+Decompressed file exceeds the 512 MB safety limit.	解压后的文件超过 512 MB 安全上限。
+Entropy H(p)	熵 H(p)
+Exporting bundle	正在导出数据包
+Exporting model summary	正在导出模型摘要
+Exporting model summary…	正在导出模型摘要…
+Exporting report	正在导出报告
+Exporting trust report	正在导出可信报告
+Exporting workspace bundle…	正在导出工作区数据包…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	高斯噪声
+Gene Token Shifts	基因词元偏移
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	HTTP 206 流
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	{} 次标签置换中达到至少同样精度的比例（跨层 Bonferroni 校正）。相对多数类基线的精确二项检验：p = {}。
+Installing update…	正在安装更新…
+Interpretability · MRI · Plots	可解释性 · MRI · 图表
+Live Sort & Graph Visualiser	实时排序与图算法可视化
+LoRA Fine-Tune Loss	LoRA 微调损失
+Local Disk	本地磁盘
+Logit Lens (L{})	Logit 透镜 (L{})
+Loss: {}  ·  LoRA r=16	损失：{}  ·  LoRA r=16
+MCP Server	MCP 服务器
+MRI Scan · WebXR Ready	MRI 扫描 · 支持 WebXR
+Memory Footprint	内存占用
+Model size: {}	模型大小：{}
+Model weights: {}	模型权重：{}
+Models & datasets	模型与数据集
+More actions	更多操作
+Native RTL · Local API & MCP	原生 RTL · 本地 API 与 MCP
+Native RTL · العربية	原生 RTL · العربية
+No layer states were recorded.	未记录到任何层状态。
+Opening bioinformatics file	正在打开生物信息文件
+Opening demo model	正在打开演示模型
+PDB comparison failed ({}): {}	PDB 比较失败 ({})：{}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	设置、笔记、会话与配方的便携备份 — 绝不包含密钥与 API 凭证。
+Preparing demo model	正在准备演示模型
+Press Enter again to confirm: {}	再按一次 Enter 确认：{}
+Pure native Rust engine	纯原生 Rust 引擎
+RAM {}	内存 {}
+Reading plugins	正在读取插件
+Report exported	报告已导出
+Restore active workspace selection (prompt, layer, head, token)	恢复活动工作区选择（提示词、层、注意力头、词元）
+Safety scan complete	安全扫描完成
+Scanning model and building report…	正在扫描模型并生成报告…
+Scanning model files	正在扫描模型文件
+Target token id is outside the model vocabulary.	目标词元 ID 超出模型词表范围。
+Temperature: {}	温度：{}
+The encoder could not align a repeated token sequence within its context window.	编码器无法在其上下文窗口内对齐重复的词元序列。
+This SAE has no features.	该 SAE 不包含任何特征。
+This model has no attention layers to classify.	该模型没有可供分类的注意力层。
+Top-5 Next Token	前 5 下一词元
+Update available (v{})	有可用更新 (v{})
+Update cancelled.	更新已取消。
+Video recording requires macOS	视频录制需要 macOS
+View-aware assistant	视图感知助手
+Waiting for +GENE / −GENE tokens	等待 +GENE / −GENE 词元
+Walk-inside world · WebXR	沉浸式 3-D 世界 · WebXR
+Writing report	正在写入报告
+Zero-Copy Vault	零拷贝保险库
+attention received {}	接收到的注意力 {}
+chain {} residue {} {} · {}	链 {} 残基 {} {} · {}
+coil	无规卷曲
+helix	螺旋
+layer {} (no attention)	层 {}（无注意力）
+mmap · zero-copy	mmap · 零拷贝
+mutation sensitivity {} (mean |Δ log p|)	突变敏感度 {}（均值 |Δ log p|）
+n < 2	n < 2
+strand	折叠链
+workspace selection	工作区选择
+{} background jobs are still running — close again within 5 s to quit anyway.	仍有 {} 个后台任务正在运行 — 5 秒内再次关闭可强制退出。
+{} · {} residues	{} · {} 个残基
+⚡ Opens in < 50 ms	⚡ < 50 ms 打开
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST、CLAP（HTSAT + RoBERTa 零样本音频–文本）以及 wav2vec 2.0 / HuBERT / WavLM 的分类与嵌入均原生运行；BEATs 与全模态音频塔暂不支持
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	面向蛋白质、DNA 或单细胞基因程序的语言模型（ESM-2、Nucleotide Transformer、CellGemma）。
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	ESM-2 蛋白质语言模型（掩码语言模型、接触图、突变扫描、嵌入）、DNA/基因编码器（DNABERT、Nucleotide Transformer、scBERT）以及 CellGemma 单细胞扰动模型均原生运行；ESMFold、ESM-1b 与 Evo 仅支持检查

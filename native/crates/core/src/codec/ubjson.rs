@@ -4,10 +4,12 @@
 use crate::{Error, Json, Result};
 
 const MAX_DEPTH: usize = 128;
+const MAX_ITEMS: usize = 8_000_000;
 
 struct P<'a> {
     b: &'a [u8],
     p: usize,
+    items: usize,
 }
 
 fn err() -> Error {
@@ -15,6 +17,13 @@ fn err() -> Error {
 }
 
 impl P<'_> {
+    fn bump(&mut self) -> Result<()> {
+        self.items += 1;
+        if self.items > MAX_ITEMS {
+            return Err(err());
+        }
+        Ok(())
+    }
     fn take(&mut self, n: usize) -> Result<&[u8]> {
         let end = self.p.checked_add(n).filter(|&e| e <= self.b.len()).ok_or_else(err)?;
         let s = &self.b[self.p..end];
@@ -42,19 +51,24 @@ impl P<'_> {
     fn length(&mut self) -> Result<usize> {
         let t = self.byte()?;
         let n = self.number(t)?.as_i64().ok_or_else(err)?;
-        usize::try_from(n).ok().filter(|&n| n <= self.b.len().saturating_mul(8).max(16)).ok_or_else(err)
+        usize::try_from(n).ok().filter(|&n| n <= self.b.len().saturating_mul(8).clamp(16, MAX_ITEMS)).ok_or_else(err)
     }
     fn string(&mut self) -> Result<String> {
         let n = self.length()?;
         Ok(String::from_utf8_lossy(self.take(n)?).into_owned())
     }
-    fn value(&mut self, t: u8, depth: usize) -> Result<Json> {
+    fn value(&mut self, mut t: u8, depth: usize) -> Result<Json> {
         if depth > MAX_DEPTH {
             return Err(err());
         }
+        // Skip No-Op ('N') markers iteratively so long runs of 'N' cannot overflow the stack.
+        while t == b'N' {
+            self.bump()?;
+            t = self.byte()?;
+        }
+        self.bump()?;
         Ok(match t {
             b'Z' => Json::Null,
-            b'N' => return self.value_next(depth),
             b'T' => Json::Bool(true),
             b'F' => Json::Bool(false),
             b'S' | b'H' => Json::Str(self.string()?),
@@ -72,7 +86,13 @@ impl P<'_> {
         let mut count = None;
         if self.peek() == Some(b'$') {
             self.p += 1;
-            typ = Some(self.byte()?);
+            let ty = self.byte()?;
+            // UBJSON spec: an optimized type marker (`$`) MUST be immediately followed by `#` (count),
+            // and `$N` (no-op) is illegal as a container element type.
+            if ty == b'N' || self.peek() != Some(b'#') {
+                return Err(err());
+            }
+            typ = Some(ty);
         }
         if self.peek() == Some(b'#') {
             self.p += 1;
@@ -91,6 +111,11 @@ impl P<'_> {
                 None if self.peek().is_none() => return Err(err()),
                 _ => {}
             }
+            if count.is_none() && self.peek() == Some(b'N') {
+                self.bump()?;
+                self.p += 1;
+                continue;
+            }
             let key = if object { Some(self.string()?) } else { None };
             let t = match typ {
                 Some(t) => t,
@@ -108,6 +133,6 @@ impl P<'_> {
 }
 
 pub fn parse(bytes: &[u8]) -> Result<Json> {
-    let mut p = P { b: bytes, p: 0 };
+    let mut p = P { b: bytes, p: 0, items: 0 };
     p.value_next(0)
 }

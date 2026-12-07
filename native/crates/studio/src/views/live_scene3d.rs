@@ -159,6 +159,7 @@ pub struct Scene3d {
     offsets: HashMap<String, ([f32; 3], [f32; 3])>,
     grab: Option<Grab>,
     drag: Option<(f32, f32)>,
+    pan: Option<(f32, f32)>,
     hover: Option<String>,
     /// Last frame's projected nodes for picking: (index, x, y, radius).
     picks: Vec<(usize, f32, f32, f32)>,
@@ -236,6 +237,7 @@ impl Default for Scene3d {
             offsets: HashMap::new(),
             grab: None,
             drag: None,
+            pan: None,
             hover: None,
             picks: Vec::new(),
             requests: Vec::new(),
@@ -951,30 +953,57 @@ impl Scene3d {
             }
             if ui.input.double && !self.double_focus {
                 let _ = self.op("reset", &modeldive_core::Json::object());
+            } else if ui.input.right {
+                self.pan = Some((mx, my));
             } else if ui.input.pressed {
                 self.pressed_at = Some(Instant::now());
                 if ui.input.event_time > 0.0 {
                     self.lat_pending = Some((ui.input.event_time, self.frame_no));
                 }
-                self.dense_hit = if self.hover.is_none() && !self.dense_pts.is_empty() { self.pick_dense(cam, mx, my).map(|t| (t, (mx, my))) } else { None };
-                if let Some(h) = self.hover.clone() {
-                    // Click selects (shift adds); dragging a part grabs it.
-                    self.push();
-                    if ui.input.shift {
-                        if let Some(p) = self.edit.selected.iter().position(|x| *x == h) {
-                            self.edit.selected.remove(p);
-                        } else {
-                            self.edit.selected.push(h.clone());
-                        }
-                    } else {
-                        self.edit.selected = vec![h.clone()];
-                    }
-                    let base = self.node(&h).map(|n| n.p).unwrap_or_default();
-                    let z = cam.at(base).map_or(1.0, |p| p.2);
-                    self.grab = Some(Grab { id: h, from: (mx, my), scale: z / cam.focal, base });
+                if ui.input.option || (ui.input.shift && self.hover.is_none()) {
+                    // Alt/Option-drag or Shift-drag on empty space pans the camera target/eye.
+                    self.pan = Some((mx, my));
                 } else {
-                    self.drag = Some((mx, my));
+                    self.dense_hit = if self.hover.is_none() && !self.dense_pts.is_empty() { self.pick_dense(cam, mx, my).map(|t| (t, (mx, my))) } else { None };
+                    if let Some(h) = self.hover.clone() {
+                        // Click selects (shift adds); dragging a part grabs it.
+                        self.push();
+                        if ui.input.shift {
+                            if let Some(p) = self.edit.selected.iter().position(|x| *x == h) {
+                                self.edit.selected.remove(p);
+                            } else {
+                                self.edit.selected.push(h.clone());
+                            }
+                        } else {
+                            self.edit.selected = vec![h.clone()];
+                        }
+                        let base = self.node(&h).map(|n| n.p).unwrap_or_default();
+                        let z = cam.at(base).map_or(1.0, |p| p.2);
+                        self.grab = Some(Grab { id: h, from: (mx, my), scale: z / cam.focal, base });
+                    } else {
+                        self.drag = Some((mx, my));
+                    }
                 }
+            }
+        }
+        if let Some((lx, ly)) = self.pan {
+            if !ui.input.down && !ui.input.right {
+                self.pan = None;
+            } else {
+                let (dx, dy) = (mx - lx, my - ly);
+                let scale = (if self.first_person { 1.5 } else { self.dist }) / cam.focal.max(1.0);
+                let shift = [0, 1, 2].map(|k| -cam.right[k] * dx * scale + cam.up[k] * dy * scale);
+                if self.first_person {
+                    for k in 0..3 {
+                        self.eye[k] += shift[k];
+                    }
+                } else {
+                    for k in 0..3 {
+                        self.target[k] += shift[k];
+                    }
+                }
+                self.pan = Some((mx, my));
+                ui.set_cursor(Cursor::Grab);
             }
         }
         if let Some(g) = &self.grab {
@@ -1022,7 +1051,7 @@ impl Scene3d {
     }
 
     pub fn animating(&self) -> bool {
-        self.morph < 1.0 || !self.offsets.is_empty() || self.drag.is_some() || self.grab.is_some() || self.spin != 0.0 || self.lat_pending.is_some()
+        self.morph < 1.0 || !self.offsets.is_empty() || self.drag.is_some() || self.pan.is_some() || self.grab.is_some() || self.spin != 0.0 || self.lat_pending.is_some()
     }
 
     /// Draw the scene in `r`. `controls` are overlay rects the pointer does not steer through.

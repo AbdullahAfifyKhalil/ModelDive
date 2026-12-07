@@ -28,6 +28,7 @@ impl NoticeKind {
 #[derive(Debug, Clone)]
 pub struct Theme {
     pub dark: bool,
+    pub high_contrast: bool,
     pub page: Color,
     pub surface: Color,
     pub ink: Color,
@@ -63,6 +64,7 @@ impl Theme {
     pub fn light() -> Theme {
         Theme {
             dark: false,
+            high_contrast: false,
             page: Color::hex(0xf9f9f7),
             surface: Color::hex(0xfcfcfb),
             ink: Color::hex(0x0b0b0b),
@@ -101,6 +103,7 @@ impl Theme {
     pub fn dark() -> Theme {
         Theme {
             dark: true,
+            high_contrast: false,
             page: Color::hex(0x0d0d0d),
             surface: Color::hex(0x1a1a19),
             ink: Color::hex(0xffffff),
@@ -136,6 +139,86 @@ impl Theme {
         }
     }
 
+    /// High-contrast theme (OS "Increase Contrast" / High Contrast mode): stronger borders,
+    /// backgrounds and ≥ 7:1 text contrast on both light and dark surfaces.
+    pub fn high_contrast(dark: bool) -> Theme {
+        if dark {
+            Theme {
+                dark: true,
+                high_contrast: true,
+                page: Color::hex(0x000000),
+                surface: Color::hex(0x0d0d0d),
+                ink: Color::hex(0xffffff),
+                ink2: Color::hex(0xe8e8e4),
+                muted: Color::hex(0xc8c8c0),
+                grid: Color::hex(0x4a4a46),
+                axis: Color::hex(0x8a8a82),
+                border: Color::rgba(255, 255, 255, 0.65),
+                wash: Color::rgba(255, 255, 255, 0.14),
+                series: Color::hex(0x52a6ff),
+                series_strong: Color::hex(0xa6d4ff),
+                track: Color::hex(0x134a8a),
+                good: Color::hex(0x45e045),
+                warning: Color::hex(0xffcc33),
+                critical: Color::hex(0xff6b6b),
+                palette: [
+                    Color::hex(0x63b3ff),
+                    Color::hex(0xffa64d),
+                    Color::hex(0x4ce0c5),
+                    Color::hex(0xff7ec7),
+                    Color::hex(0xb39bff),
+                    Color::hex(0xc7dc4b),
+                    Color::hex(0xff6b6b),
+                    Color::hex(0xb8c4d4),
+                ],
+                chrome: Color::hex(0x050505),
+                inset: Color::hex(0x101010),
+                on_accent: Color::hex(0x000000),
+                selection: Color::rgba(99, 179, 255, 0.40),
+                diverge: [Color::hex(0x63b3ff), Color::hex(0xff965a)],
+                radius: 8.0,
+                size: 13.0,
+            }
+        } else {
+            Theme {
+                dark: false,
+                high_contrast: true,
+                page: Color::hex(0xffffff),
+                surface: Color::hex(0xffffff),
+                ink: Color::hex(0x000000),
+                ink2: Color::hex(0x1f1f1d),
+                muted: Color::hex(0x3b3b37),
+                grid: Color::hex(0x8c8c84),
+                axis: Color::hex(0x4f4f4a),
+                border: Color::rgba(0, 0, 0, 0.60),
+                wash: Color::rgba(0, 0, 0, 0.10),
+                series: Color::hex(0x004ec2),
+                series_strong: Color::hex(0x00378a),
+                track: Color::hex(0xb5d6ff),
+                good: Color::hex(0x006600),
+                warning: Color::hex(0x8a5300),
+                critical: Color::hex(0xa80000),
+                palette: [
+                    Color::hex(0x004ec2),
+                    Color::hex(0x8f3f00),
+                    Color::hex(0x006655),
+                    Color::hex(0x941664),
+                    Color::hex(0x4e2ea6),
+                    Color::hex(0x4a5700),
+                    Color::hex(0xa80000),
+                    Color::hex(0x333c47),
+                ],
+                chrome: Color::hex(0xf5f5f2),
+                inset: Color::hex(0xf0f0ec),
+                on_accent: Color::hex(0xffffff),
+                selection: Color::rgba(0, 78, 194, 0.25),
+                diverge: [Color::hex(0x0044a8), Color::hex(0x9c3300)],
+                radius: 8.0,
+                size: 13.0,
+            }
+        }
+    }
+
     /// A sequential colour for t in 0..1 (light to strong, one hue).
     pub fn sequential(&self, t: f32) -> Color {
         let t = t.clamp(0.0, 1.0);
@@ -162,14 +245,31 @@ impl Theme {
 
     /// The theme for a frame about to be drawn on this thread (also sets the stage palette).
     pub fn for_frame(dark: bool) -> Theme {
+        Self::for_frame_with(dark, false)
+    }
+
+    /// The theme for a frame with explicit high-contrast accessibility flag.
+    pub fn for_frame_with(dark: bool, high_contrast: bool) -> Theme {
         crate::scene::set_dark(dark);
-        if dark { Theme::dark() } else { Theme::light() }
+        if high_contrast {
+            Theme::high_contrast(dark)
+        } else if dark {
+            Theme::dark()
+        } else {
+            Theme::light()
+        }
     }
 
     /// The keyboard focus ring: a strong blue that stands off both pages (≥ 3:1 on page and
     /// surface in each theme, WCAG 2.2 focus appearance).
     pub fn focus_ring(&self) -> Color {
-        if self.dark { Color::hex(0x7ab8ff) } else { Color::hex(0x0b57d0) }
+        if self.high_contrast {
+            if self.dark { Color::hex(0xffd500) } else { Color::hex(0x00378a) }
+        } else if self.dark {
+            Color::hex(0x7ab8ff)
+        } else {
+            Color::hex(0x0b57d0)
+        }
     }
 
     /// The fill and text colour of a transient notice (toast) of this kind. Text on fill is
@@ -228,6 +328,8 @@ pub struct Input {
     /// True when `scroll` comes from a pixel-precise device (trackpad); false for discrete mouse wheel ticks.
     pub scroll_precise: bool,
     pub text: String,
+    /// Active IME preedit / marked composition text (drawn underlined at the caret before commit).
+    pub preedit: Option<String>,
     pub keys: Vec<Key>,
     /// Command/Ctrl shortcut characters `(ascii_lowercase, shift)` captured at key-down time,
     /// kept separate from `text` so releasing Command/Ctrl within the same frame never leaks a
@@ -301,9 +403,24 @@ pub struct UiState {
     pub a11y_tree: Vec<Node>,
     /// Requests from the screen reader, applied by the widgets on the next frame.
     pub a11y_actions: Vec<(u64, Action)>,
+    /// Value updates sent by assistive tech (e.g. Windows UIA `IValueProvider::SetValue`).
+    pub a11y_set_values: Vec<(u64, String)>,
     /// When true (live desktop frame with no assistive client attached), skip building `Node`
     /// strings and chart/table summaries while keeping keyboard focus & actions fully active.
     pub a11y_skip: bool,
+    /// OS High-Contrast accessibility preference.
+    pub high_contrast: bool,
+    /// OS Reduced-Motion accessibility preference (disables hover/pill/orbit/spinner motion).
+    pub reduced_motion: bool,
+    /// True on Wayland compositors without server-side decorations (e.g. GNOME Mutter), signalling
+    /// that the app shell should draw client-side window controls (Close/Min/Max).
+    pub needs_csd_controls: bool,
+    /// Set for one frame after keyboard/a11y focus changes so `Ui::scroll` brings the focused widget into view.
+    pub focus_just_moved: bool,
+    /// Preserved horizontal visual coordinate `x` during consecutive Up/Down arrows in `text_area`.
+    pub caret_goal_x: HashMap<u64, f32>,
+    /// Active scrollbar thumb drag `(scroll_wid, grab_offset_px)`.
+    pub scroll_drag: Option<(u64, f32)>,
     /// Bounding rect of the currently focused widget (for IME candidate placement even when `a11y_skip` is true).
     pub focus_rect: Option<Rect>,
     /// The last label drawn: names an unlabelled control after it (sliders, drop-downs, tab
@@ -380,6 +497,9 @@ pub struct UiState {
 pub struct EditHistory {
     pub undo: Vec<(String, usize)>,
     pub redo: Vec<(String, usize)>,
+    pub last_time: f64,
+    /// 0 = other/boundary, 1 = contiguous typing insert, 2 = contiguous delete.
+    pub last_kind: u8,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -442,11 +562,12 @@ impl<'a> Ui<'a> {
     }
 
     /// Smoothly ease a widget's hover state in `0.0..=1.0`. Sparse: entries are removed once
-    /// unhovered and settled, keeping idle CPU at 0%. Snaps immediately when `dt == 0.0`.
+    /// unhovered and settled, keeping idle CPU at 0%. Snaps immediately when `dt == 0.0` or
+    /// `reduced_motion` is enabled.
     pub fn animate_hover(&mut self, wid: u64, hovered: bool) -> f32 {
         let target = if hovered { 1.0 } else { 0.0 };
         let dt = self.dt();
-        if dt == 0.0 {
+        if dt == 0.0 || self.state.reduced_motion {
             if hovered {
                 if self.state.hover_anim.len() > 256 && !self.state.hover_anim.contains_key(&wid) {
                     self.state.hover_anim.clear();
@@ -528,9 +649,23 @@ impl<'a> Ui<'a> {
         base ^ (k as u64 + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15)
     }
 
+    /// True when `r` sits underneath a modal overlay or open popup blocking interaction.
+    fn is_blocked(&self, r: Rect) -> bool {
+        self.blocked.is_some_and(|b| b.contains(r.x + r.w * 0.5, r.y + r.h * 0.5))
+    }
+
+    fn take_set_value(&mut self, wid: u64) -> Option<String> {
+        let idx = self.state.a11y_set_values.iter().position(|(w, _)| *w == wid)?;
+        Some(self.state.a11y_set_values.remove(idx).1)
+    }
+
     /// Make `wid` a Tab stop at `r`; returns whether it has keyboard focus. Draws the focus ring
     /// when focus came from the keyboard. A press outside a non-text widget takes focus away.
+    /// Widgets occluded by `self.blocked` (modal focus trap) are skipped from focus order.
     pub fn focus_stop(&mut self, wid: u64, r: Rect, text: bool) -> bool {
+        if self.is_blocked(r) {
+            return false;
+        }
         self.state.focusables.push(wid);
         if text {
             self.state.fields.push(wid);
@@ -538,6 +673,7 @@ impl<'a> Ui<'a> {
         if self.take_action(wid, Action::Focus) {
             self.state.focus = Some(wid);
             self.state.focus_visible = true;
+            self.state.focus_just_moved = true;
         }
         let mut focused = self.state.focus == Some(wid);
         if focused && !text && self.input.pressed && !self.hover(r) {
@@ -561,6 +697,9 @@ impl<'a> Ui<'a> {
 
     /// Space or Enter on the focused widget (no Command), or a screen-reader press on it.
     pub fn activated(&mut self, wid: u64, focused: bool) -> bool {
+        if self.blocked.is_some_and(|b| b.w >= 1e5 && b.h >= 1e5) {
+            return false;
+        }
         let key = focused && !self.input.command && (self.input.key(Key::Enter) || self.input.text == " ");
         self.take_action(wid, Action::Press) || key
     }
@@ -996,7 +1135,7 @@ impl<'a> Ui<'a> {
             let dt = self.dt();
             let resized = self.state.floats.get(&krw).is_none_or(|&prev_rw| (prev_rw - r.w).abs() > 0.5);
             self.state.floats.insert(krw, r.w);
-            let (cur_rx, cur_w) = if dt == 0.0 || resized {
+            let (cur_rx, cur_w) = if dt == 0.0 || resized || self.state.reduced_motion {
                 (target_rx, target_w)
             } else {
                 let prev_rx = self.state.floats.get(&kx).copied().unwrap_or(target_rx);
@@ -1166,6 +1305,7 @@ impl<'a> Ui<'a> {
         let do_redo = self.input.command_exact_key('z', true) || (!cfg!(target_os = "macos") && self.input.command_exact_key('y', false));
         if do_undo {
             if let Some(hist) = self.state.edit_history.get_mut(&wid) {
+                hist.last_kind = 0;
                 if let Some((prev, prev_caret)) = hist.undo.pop() {
                     hist.redo.push((value.clone(), *caret));
                     if hist.redo.len() > 64 {
@@ -1180,6 +1320,7 @@ impl<'a> Ui<'a> {
         }
         if do_redo {
             if let Some(hist) = self.state.edit_history.get_mut(&wid) {
+                hist.last_kind = 0;
                 if let Some((next, next_caret)) = hist.redo.pop() {
                     hist.undo.push((value.clone(), *caret));
                     if hist.undo.len() > 64 {
@@ -1195,12 +1336,41 @@ impl<'a> Ui<'a> {
         false
     }
 
-    fn record_undo(&mut self, wid: u64, before: String, before_caret: usize) {
-        let hist = self.state.edit_history.entry(wid).or_default();
-        hist.undo.push((before, before_caret));
-        if hist.undo.len() > 64 {
-            hist.undo.remove(0);
+    fn undo_kind(&self) -> u8 {
+        if self.input.paste.is_some() || !self.input.shortcuts.is_empty() || self.input.command {
+            return 0;
         }
+        if self.input.keys.is_empty() && !self.input.text.is_empty() {
+            if self.input.text.chars().any(|c| c.is_whitespace()) {
+                return 0;
+            }
+            return 1;
+        }
+        if self.input.text.is_empty()
+            && !self.input.keys.is_empty()
+            && self.input.keys.iter().all(|k| matches!(k, Key::Backspace | Key::Delete))
+        {
+            return 2;
+        }
+        0
+    }
+
+    fn record_undo(&mut self, wid: u64, before: String, before_caret: usize, kind: u8) {
+        let now = self.input.time;
+        let hist = self.state.edit_history.entry(wid).or_default();
+        let coalesce = kind != 0
+            && hist.last_kind == kind
+            && !hist.undo.is_empty()
+            && now >= hist.last_time
+            && (now - hist.last_time) < 0.75;
+        if !coalesce {
+            hist.undo.push((before, before_caret));
+            if hist.undo.len() > 64 {
+                hist.undo.remove(0);
+            }
+        }
+        hist.last_time = now;
+        hist.last_kind = kind;
         hist.redo.clear();
     }
 
@@ -1210,9 +1380,10 @@ impl<'a> Ui<'a> {
     pub fn text_field(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str) -> bool {
         crate::audit::record("text field", placeholder);
         use crate::textedit;
+        let blocked = self.is_blocked(r);
         self.focus_stop(wid, r, true);
         let t = self.theme.clone();
-        let focused = self.state.focus == Some(wid);
+        let focused = !blocked && self.state.focus == Some(wid);
         let hover = self.hover(r);
         if hover {
             self.set_cursor(Cursor::Text);
@@ -1280,43 +1451,113 @@ impl<'a> Ui<'a> {
             }
         }
         let mut submitted = false;
-        if self.state.focus == Some(wid) {
-            let mut caret = self.state.caret.get(&wid).copied().unwrap_or(usize::MAX).min(value.chars().count());
-            let mut anchor = self.state.anchor.get(&wid).copied();
-            if !self.apply_undo_redo(wid, value, &mut caret, &mut anchor) {
+        if let Some(new_val) = self.take_set_value(wid) {
+            if new_val != *value {
                 let before = value.clone();
-                let before_caret = caret;
-                let rtl = textedit::base_rtl(value, self.state.rtl);
-                let (sent, copy) = textedit::edit_mode(value, &mut caret, &mut anchor, self.input, false, true, rtl, true);
-                submitted = sent;
-                if *value != before {
-                    self.record_undo(wid, before, before_caret);
-                }
-                if copy.is_some() {
-                    self.state.clipboard_out = copy;
-                }
+                let before_caret = self.state.caret.get(&wid).copied().unwrap_or(0);
+                *value = new_val;
+                self.record_undo(wid, before, before_caret, 0);
             }
-            self.state.caret.insert(wid, caret);
-            match anchor {
-                Some(a) => self.state.anchor.insert(wid, a),
-                None => self.state.anchor.remove(&wid),
-            };
+            let n = value.chars().count();
+            self.state.caret.insert(wid, n);
+            self.state.anchor.remove(&wid);
         }
-        let focused = self.state.focus == Some(wid);
-        let mut node = Node::new(wid, Role::TextField, placeholder, r);
-        node.value = Some(value.clone());
-        self.a11y_node(node);
+        if !blocked && self.state.focus == Some(wid) {
+            let has_edit_input = !self.input.text.is_empty()
+                || !self.input.keys.is_empty()
+                || !self.input.shortcuts.is_empty()
+                || self.input.paste.is_some();
+            if has_edit_input {
+                let char_len = value.chars().count();
+                let mut caret = self.state.caret.get(&wid).copied().unwrap_or(usize::MAX).min(char_len);
+                let mut anchor = self.state.anchor.get(&wid).copied().map(|a| a.min(char_len));
+                if !self.apply_undo_redo(wid, value, &mut caret, &mut anchor) {
+                    let before = value.clone();
+                    let before_caret = caret;
+                    let kind = self.undo_kind();
+                    let rtl = textedit::base_rtl(value, self.state.rtl);
+                    let visual_xs = if !value.is_empty()
+                        && !self.input.command
+                        && !self.input.option
+                        && self.input.keys.iter().any(|k| matches!(k, Key::Left | Key::Right))
+                    {
+                        let shown = self.based(value).into_owned();
+                        let skip = shown.chars().count() - char_len;
+                        let xs = textedit::caret_xs(self.text, &shown, size, Font::Regular, scale, rtl);
+                        Some(xs[skip.min(xs.len())..].to_vec())
+                    } else {
+                        None
+                    };
+                    let (sent, copy) = textedit::edit_with_visual(
+                        value,
+                        &mut caret,
+                        &mut anchor,
+                        self.input,
+                        false,
+                        true,
+                        rtl,
+                        true,
+                        visual_xs.as_deref(),
+                    );
+                    submitted = sent;
+                    if *value != before {
+                        self.record_undo(wid, before, before_caret, kind);
+                    }
+                    if copy.is_some() {
+                        self.state.clipboard_out = copy;
+                    }
+                }
+                self.state.caret.insert(wid, caret);
+                match anchor {
+                    Some(a) => self.state.anchor.insert(wid, a),
+                    None => self.state.anchor.remove(&wid),
+                };
+            }
+        }
+        let focused = !blocked && self.state.focus == Some(wid);
+        let char_len = value.chars().count();
+        let caret_clamped = self.state.caret.get(&wid).copied().unwrap_or(0).min(char_len);
+        let anchor_clamped = self.state.anchor.get(&wid).copied().map(|a| a.min(char_len));
+        if !self.state.a11y_skip {
+            let mut node = Node::new(wid, Role::TextField, placeholder, r);
+            node.value = Some(value.clone());
+            node.caret = Some(caret_clamped);
+            node.selection = textedit::selection(caret_clamped, anchor_clamped);
+            self.a11y_node(node);
+        }
         self.canvas.fill_round_rect(r, 6.0, t.surface);
         self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
-        let (shown, xs, total_w) = if value.is_empty() {
-            (String::new(), vec![if self.state.rtl { inner.right() - 1.5 } else { inner.x }], 0.0)
+        // Compose IME preedit visually at the caret without mutating `value` until commit.
+        let preedit = if focused {
+            self.input.preedit.as_deref().filter(|p| !p.is_empty())
         } else {
-            place(self, value, sx)
+            None
         };
+        let (display_val, pre_range): (std::borrow::Cow<'_, str>, Option<(usize, usize)>) = if let Some(pre) = preedit {
+            let byte_at = value.char_indices().nth(caret_clamped).map_or(value.len(), |(b, _)| b);
+            let mut s = String::with_capacity(value.len() + pre.len());
+            s.push_str(&value[..byte_at]);
+            s.push_str(pre);
+            s.push_str(&value[byte_at..]);
+            let pre_chars = pre.chars().count();
+            (std::borrow::Cow::Owned(s), Some((caret_clamped, caret_clamped + pre_chars)))
+        } else {
+            (std::borrow::Cow::Borrowed(value.as_str()), None)
+        };
+        let draw_caret = pre_range.map_or(caret_clamped, |(_, pe)| pe);
+        let (shown, xs, total_w) = if display_val.is_empty() {
+            (String::new(), vec![if self.state.rtl { inner.right() - 1.5 } else { inner.x }], 0.0)
+        } else if focused {
+            place(self, &display_val, sx)
+        } else {
+            (String::new(), Vec::new(), 0.0)
+        };
+        let mut caret_screen_x = if self.state.rtl { inner.right() - 1.5 } else { inner.x };
         if focused {
-            let caret = self.state.caret.get(&wid).copied().unwrap_or(0).min(xs.len().saturating_sub(1));
-            let cx = xs.get(caret).copied().unwrap_or(inner.x);
+            let c_idx = draw_caret.min(xs.len().saturating_sub(1));
+            let cx = xs.get(c_idx).copied().unwrap_or(inner.x);
             let max_sx = (total_w - inner.w + 4.0).max(0.0);
+            let prev_sx = sx;
             if total_w <= inner.w {
                 sx = 0.0;
             } else {
@@ -1328,6 +1569,8 @@ impl<'a> Ui<'a> {
                 sx = sx.clamp(0.0, max_sx);
             }
             self.state.text_scroll.insert(wid, (sx, 0.0));
+            caret_screen_x = (cx - (sx - prev_sx)).clamp(inner.x, (inner.right() - 1.5).max(inner.x));
+            self.state.focus_rect = Some(Rect::new(caret_screen_x, r.y + 4.0, 2.0, (r.h - 8.0).max(12.0)));
         } else {
             sx = 0.0;
             self.state.text_scroll.remove(&wid);
@@ -1338,10 +1581,9 @@ impl<'a> Ui<'a> {
             inner.x - sx
         };
         self.canvas.push_clip(inner);
-        if focused && !value.is_empty() {
-            let caret = self.state.caret.get(&wid).copied().unwrap_or(0);
-            if let Some((a, b)) = textedit::selection(caret, self.state.anchor.get(&wid).copied()) {
-                let skip = shown.chars().count() - value.chars().count();
+        if focused && !value.is_empty() && pre_range.is_none() {
+            if let Some((a, b)) = textedit::selection(caret_clamped, anchor_clamped) {
+                let skip = shown.chars().count() - char_len;
                 let byte = |i: usize| shown.char_indices().nth(i + skip).map_or(shown.len(), |(k, _)| k);
                 let pieces = self.text.span(&shown, byte(a)..byte(b), size, Font::Regular, scale).unwrap_or_default();
                 for (x0, x1) in pieces {
@@ -1349,23 +1591,24 @@ impl<'a> Ui<'a> {
                 }
             }
         }
-        if value.is_empty() {
+        if display_val.is_empty() {
             self.label(inner, placeholder, size, Font::Regular, t.muted);
         } else if focused {
             let baseline = inner.y + inner.h / 2.0 + size * 0.36;
             self.text.draw(self.canvas, &shown, draw_x, baseline, size, Font::Regular, t.ink);
+            if let Some((ps, pe)) = pre_range {
+                let skip = shown.chars().count() - display_val.chars().count();
+                let byte = |i: usize| shown.char_indices().nth(i + skip).map_or(shown.len(), |(k, _)| k);
+                let pieces = self.text.span(&shown, byte(ps)..byte(pe), size, Font::Regular, scale).unwrap_or_default();
+                for (x0, x1) in pieces {
+                    self.canvas.fill_rect(Rect::new(draw_x + x0, baseline + 2.0, (x1 - x0).max(2.0), 1.5), t.series);
+                }
+            }
         } else {
             self.label(inner, value, size, Font::Regular, t.ink);
         }
         if focused && blink(self.input.time) {
-            let caret = self.state.caret.get(&wid).copied().unwrap_or(0);
-            let x = if value.is_empty() {
-                if self.state.rtl { inner.right() - 1.5 } else { inner.x }
-            } else {
-                let (_, xs2, _) = place(self, value, sx);
-                xs2.get(caret).copied().unwrap_or(inner.x)
-            };
-            self.canvas.fill_rect(Rect::new(x.clamp(inner.x, (inner.right() - 1.5).max(inner.x)), r.y + 7.0, 1.5, r.h - 14.0), t.series);
+            self.canvas.fill_rect(Rect::new(caret_screen_x, r.y + 7.0, 1.5, r.h - 14.0), t.series);
         }
         self.canvas.pop_clip();
         if focused {
@@ -1378,13 +1621,10 @@ impl<'a> Ui<'a> {
     pub fn secret_field(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str) -> bool {
         crate::audit::record("secret field", placeholder);
         use crate::textedit;
+        let blocked = self.is_blocked(r);
         self.focus_stop(wid, r, true);
-        // The value is never exposed (only that something is typed).
-        let mut node = Node::new(wid, Role::SecureTextField, placeholder, r);
-        node.value = Some("•".repeat(value.chars().count().min(64)));
-        self.a11y_node(node);
         let t = self.theme.clone();
-        let focused = self.state.focus == Some(wid);
+        let focused = !blocked && self.state.focus == Some(wid);
         self.canvas.fill_round_rect(r, 6.0, t.surface);
         self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
         let hover = self.hover(r);
@@ -1423,22 +1663,44 @@ impl<'a> Ui<'a> {
                 self.state.active = None;
             }
         }
+        if let Some(new_val) = self.take_set_value(wid) {
+            *value = new_val;
+            let n = value.chars().count();
+            self.state.caret.insert(wid, n);
+            self.state.anchor.remove(&wid);
+        }
         let mut submitted = false;
-        if self.state.focus == Some(wid) {
-            let mut caret = self.state.caret.get(&wid).copied().unwrap_or(usize::MAX).min(value.chars().count());
-            let mut anchor = self.state.anchor.get(&wid).copied();
-            let (sent, _) = textedit::edit_mode(value, &mut caret, &mut anchor, self.input, false, true, false, false);
-            submitted = sent;
-            self.state.caret.insert(wid, caret);
-            match anchor {
-                Some(a) => self.state.anchor.insert(wid, a),
-                None => self.state.anchor.remove(&wid),
-            };
+        if !blocked && self.state.focus == Some(wid) {
+            let has_edit_input = !self.input.text.is_empty()
+                || !self.input.keys.is_empty()
+                || !self.input.shortcuts.is_empty()
+                || self.input.paste.is_some();
+            if has_edit_input {
+                let n = value.chars().count();
+                let mut caret = self.state.caret.get(&wid).copied().unwrap_or(usize::MAX).min(n);
+                let mut anchor = self.state.anchor.get(&wid).copied().map(|a| a.min(n));
+                let (sent, _) = textedit::edit_mode(value, &mut caret, &mut anchor, self.input, false, true, false, false);
+                submitted = sent;
+                self.state.caret.insert(wid, caret);
+                match anchor {
+                    Some(a) => self.state.anchor.insert(wid, a),
+                    None => self.state.anchor.remove(&wid),
+                };
+            }
             self.wake_in(0.42);
         }
-        let focused = self.state.focus == Some(wid);
+        let focused = !blocked && self.state.focus == Some(wid);
         let n = value.chars().count();
         let caret = self.state.caret.get(&wid).copied().unwrap_or(0).min(n);
+        let anchor = self.state.anchor.get(&wid).copied().map(|a| a.min(n));
+        if !self.state.a11y_skip {
+            // The value is never exposed (only that something is typed).
+            let mut node = Node::new(wid, Role::SecureTextField, placeholder, r);
+            node.value = Some("•".repeat(n.min(64)));
+            node.caret = Some(caret);
+            node.selection = textedit::selection(caret, anchor);
+            self.a11y_node(node);
+        }
         let total_w = n as f32 * dot_w;
         if focused {
             let cx = inner.x - sx + caret as f32 * dot_w;
@@ -1460,7 +1722,7 @@ impl<'a> Ui<'a> {
         }
         self.canvas.push_clip(inner);
         if focused && n > 0 {
-            if let Some((a, b)) = textedit::selection(caret, self.state.anchor.get(&wid).copied()) {
+            if let Some((a, b)) = textedit::selection(caret, anchor) {
                 let x0 = inner.x - sx + a as f32 * dot_w;
                 let x1 = inner.x - sx + b as f32 * dot_w;
                 self.canvas.fill_round_rect(Rect::new(x0, r.y + 6.0, (x1 - x0).max(0.0), r.h - 12.0), 3.0, t.series.with_alpha(0.25));
@@ -1494,9 +1756,10 @@ impl<'a> Ui<'a> {
     fn text_area_inner(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str, enter_submits: bool) -> bool {
         crate::audit::record("text area", placeholder);
         use crate::textedit;
+        let blocked = self.is_blocked(r);
         self.focus_stop(wid, r, true);
         let t = self.theme.clone();
-        let focused = self.state.focus == Some(wid);
+        let focused = !blocked && self.state.focus == Some(wid);
         let hover = self.hover(r);
         if hover {
             self.set_cursor(Cursor::Text);
@@ -1504,20 +1767,25 @@ impl<'a> Ui<'a> {
         let inner = r.pad(10.0, 8.0, 10.0, 8.0);
         let (size, lh, scale) = (13.0f32, 19.5f32, self.canvas.scale);
         let mut sy = self.state.text_scroll.get(&wid).copied().unwrap_or((0.0, 0.0)).1;
-        // Map each wrapped visual line to its exact contiguous character range `(start, end)` in `value`.
+        // Map each wrapped visual line to its exact contiguous character range `(start, end)` in `value`,
+        // using the cached `wrap_preserving_shared` so idle frames never re-wrap paragraphs.
         let layout_lines = |ui: &mut Ui, val: &str| -> Vec<(String, usize, usize)> {
             let mut out = Vec::new();
             let mut base = 0usize;
             for para in val.split('\n') {
                 let pc_len = para.chars().count();
-                let wrapped = if para.is_empty() { vec![String::new()] } else { ui.text.wrap_preserving(para, inner.w, size, Font::Regular, scale) };
-                let mut pos = 0usize;
-                for wline in wrapped {
-                    let lc_len = wline.chars().count();
-                    let start = base + pos;
-                    let end = base + (pos + lc_len).min(pc_len);
-                    pos = (pos + lc_len).min(pc_len);
-                    out.push((wline, start, end));
+                if para.is_empty() {
+                    out.push((String::new(), base, base));
+                } else {
+                    let wrapped = ui.text.wrap_preserving_shared(para, inner.w, size, Font::Regular, scale);
+                    let mut pos = 0usize;
+                    for wline in wrapped.iter() {
+                        let lc_len = wline.chars().count();
+                        let start = base + pos;
+                        let end = base + (pos + lc_len).min(pc_len);
+                        pos = (pos + lc_len).min(pc_len);
+                        out.push((wline.clone(), start, end));
+                    }
                 }
                 base += pc_len + 1;
             }
@@ -1554,6 +1822,7 @@ impl<'a> Ui<'a> {
                 let lines_now = layout_lines(self, value);
                 let at = click_index(self, &lines_now, sy, self.input.mouse.0, self.input.mouse.1);
                 self.state.focus = Some(wid);
+                self.state.caret_goal_x.remove(&wid);
                 if self.input.double {
                     let (a, b) = textedit::word_bounds(value, at);
                     self.state.anchor.insert(wid, a);
@@ -1595,60 +1864,131 @@ impl<'a> Ui<'a> {
         }
         let mut submitted = false;
         let mut edited = false;
-        if self.state.focus == Some(wid) {
-            let before = value.clone();
-            let mut caret = self.state.caret.get(&wid).copied().unwrap_or(value.chars().count()).min(value.chars().count());
-            let prev_caret = caret;
-            let mut anchor = self.state.anchor.get(&wid).copied();
-            if self.apply_undo_redo(wid, value, &mut caret, &mut anchor) {
-                edited = *value != before || caret != prev_caret;
-            } else {
-                // Visual-line Up/Down moves across wrapped lines rather than raw `\n` paragraphs.
-                let has_visual_ud = !self.input.command && self.input.keys.iter().any(|k| matches!(k, Key::Up | Key::Down));
-                if has_visual_ud {
-                    let cur_lines = layout_lines(self, value);
-                    for k in &self.input.keys {
-                        if matches!(k, Key::Up | Key::Down) {
-                            if self.input.shift {
-                                anchor.get_or_insert(caret);
-                            } else {
-                                anchor = None;
+        if let Some(new_val) = self.take_set_value(wid) {
+            if new_val != *value {
+                let before = value.clone();
+                let before_caret = self.state.caret.get(&wid).copied().unwrap_or(0);
+                *value = new_val;
+                self.record_undo(wid, before, before_caret, 0);
+                edited = true;
+            }
+            let n = value.chars().count();
+            self.state.caret.insert(wid, n);
+            self.state.anchor.remove(&wid);
+            self.state.caret_goal_x.remove(&wid);
+        }
+        if !blocked && self.state.focus == Some(wid) {
+            let has_edit_input = !self.input.text.is_empty()
+                || !self.input.keys.is_empty()
+                || !self.input.shortcuts.is_empty()
+                || self.input.paste.is_some();
+            if has_edit_input {
+                let char_len = value.chars().count();
+                let mut caret = self.state.caret.get(&wid).copied().unwrap_or(char_len).min(char_len);
+                let prev_caret = caret;
+                let mut anchor = self.state.anchor.get(&wid).copied().map(|a| a.min(char_len));
+                let before = value.clone();
+                if self.apply_undo_redo(wid, value, &mut caret, &mut anchor) {
+                    edited = *value != before || caret != prev_caret;
+                    self.state.caret_goal_x.remove(&wid);
+                } else {
+                    // Visual-line Up/Down preserves horizontal pixel `x` across wrapped lines.
+                    let has_visual_ud = !self.input.command && self.input.keys.iter().any(|k| matches!(k, Key::Up | Key::Down));
+                    let has_non_ud = !self.input.text.is_empty()
+                        || self.input.paste.is_some()
+                        || !self.input.shortcuts.is_empty()
+                        || self.input.keys.iter().any(|k| !matches!(k, Key::Up | Key::Down));
+                    if has_visual_ud {
+                        let cur_lines = layout_lines(self, value);
+                        let base_rtl = textedit::base_rtl(value, self.state.rtl);
+                        let mut goal_x = self.state.caret_goal_x.get(&wid).copied();
+                        for k in &self.input.keys {
+                            if matches!(k, Key::Up | Key::Down) {
+                                if self.input.shift {
+                                    anchor.get_or_insert(caret);
+                                } else {
+                                    anchor = None;
+                                }
+                                let (nc, nx) = textedit::move_visual_line_x(
+                                    self.text,
+                                    &cur_lines,
+                                    caret,
+                                    goal_x,
+                                    *k == Key::Up,
+                                    size,
+                                    Font::Regular,
+                                    scale,
+                                    base_rtl,
+                                );
+                                caret = nc;
+                                goal_x = Some(nx);
                             }
-                            caret = textedit::move_visual_line(&cur_lines, caret, *k == Key::Up);
+                        }
+                        if let Some(gx) = goal_x {
+                            self.state.caret_goal_x.insert(wid, gx);
                         }
                     }
+                    if has_non_ud {
+                        self.state.caret_goal_x.remove(&wid);
+                        let kind = self.undo_kind();
+                        let rtl = textedit::base_rtl(value, self.state.rtl);
+                        let (sent, copy) = if has_visual_ud {
+                            let mut filtered = self.input.clone();
+                            filtered.keys.retain(|k| !matches!(k, Key::Up | Key::Down));
+                            textedit::edit_mode(value, &mut caret, &mut anchor, &filtered, true, enter_submits, rtl, true)
+                        } else {
+                            textedit::edit_mode(value, &mut caret, &mut anchor, self.input, true, enter_submits, rtl, true)
+                        };
+                        submitted = sent;
+                        if *value != before {
+                            self.record_undo(wid, before.clone(), prev_caret, kind);
+                        }
+                        if copy.is_some() {
+                            self.state.clipboard_out = copy;
+                        }
+                    }
+                    edited = *value != before || caret != prev_caret;
                 }
-                let rtl = textedit::base_rtl(value, self.state.rtl);
-                let (sent, copy) = if has_visual_ud {
-                    let mut filtered = self.input.clone();
-                    filtered.keys.retain(|k| !matches!(k, Key::Up | Key::Down));
-                    textedit::edit_mode(value, &mut caret, &mut anchor, &filtered, true, enter_submits, rtl, true)
-                } else {
-                    textedit::edit_mode(value, &mut caret, &mut anchor, self.input, true, enter_submits, rtl, true)
+                self.state.caret.insert(wid, caret);
+                match anchor {
+                    Some(a) => self.state.anchor.insert(wid, a),
+                    None => self.state.anchor.remove(&wid),
                 };
-                submitted = sent;
-                edited = *value != before || caret != prev_caret;
-                if *value != before {
-                    self.record_undo(wid, before, prev_caret);
-                }
-                if copy.is_some() {
-                    self.state.clipboard_out = copy;
-                }
             }
-            self.state.caret.insert(wid, caret);
-            match anchor {
-                Some(a) => self.state.anchor.insert(wid, a),
-                None => self.state.anchor.remove(&wid),
-            };
             self.wake_in(0.42);
         }
-        let focused = self.state.focus == Some(wid);
-        let mut node = Node::new(wid, Role::TextArea, placeholder, r);
-        node.value = Some(value.clone());
-        self.a11y_node(node);
+        let focused = !blocked && self.state.focus == Some(wid);
+        let char_len = value.chars().count();
+        let caret = self.state.caret.get(&wid).copied().unwrap_or(char_len).min(char_len);
+        let anchor_clamped = self.state.anchor.get(&wid).copied().map(|a| a.min(char_len));
+        if !self.state.a11y_skip {
+            let mut node = Node::new(wid, Role::TextArea, placeholder, r);
+            node.value = Some(value.clone());
+            node.caret = Some(caret);
+            node.selection = textedit::selection(caret, anchor_clamped);
+            self.a11y_node(node);
+        }
         self.canvas.fill_round_rect(r, 6.0, t.surface);
         self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
-        let lines = layout_lines(self, value);
+        // Compose IME preedit visually at caret without mutating `value`.
+        let preedit = if focused {
+            self.input.preedit.as_deref().filter(|p| !p.is_empty())
+        } else {
+            None
+        };
+        let (display_val, pre_range): (std::borrow::Cow<'_, str>, Option<(usize, usize)>) = if let Some(pre) = preedit {
+            let byte_at = value.char_indices().nth(caret).map_or(value.len(), |(b, _)| b);
+            let mut s = String::with_capacity(value.len() + pre.len());
+            s.push_str(&value[..byte_at]);
+            s.push_str(pre);
+            s.push_str(&value[byte_at..]);
+            let pre_chars = pre.chars().count();
+            (std::borrow::Cow::Owned(s), Some((caret, caret + pre_chars)))
+        } else {
+            (std::borrow::Cow::Borrowed(value.as_str()), None)
+        };
+        let draw_caret = pre_range.map_or(caret, |(_, pe)| pe);
+        let lines = layout_lines(self, &display_val);
         let total_h = lines.len() as f32 * lh;
         if self.state.scroll_depth > 0 && total_h > inner.h {
             let vis = r.intersect(&self.canvas.clip_rect());
@@ -1657,9 +1997,8 @@ impl<'a> Ui<'a> {
             }
         }
         let max_sy = (total_h - inner.h).max(0.0);
-        let caret = self.state.caret.get(&wid).copied().unwrap_or(value.chars().count()).min(value.chars().count());
-        let caret_line = textedit::visual_line_of(&lines, caret);
-        if focused && edited {
+        let caret_line = textedit::visual_line_of(&lines, draw_caret);
+        if focused && (edited || pre_range.is_some()) {
             let cy = caret_line as f32 * lh;
             if cy + lh > sy + inner.h {
                 sy = (cy + lh - inner.h).max(0.0);
@@ -1670,8 +2009,8 @@ impl<'a> Ui<'a> {
         sy = sy.clamp(0.0, max_sy);
         self.state.text_scroll.insert(wid, (0.0, sy));
         self.canvas.push_clip(inner);
-        if focused && !value.is_empty() {
-            if let Some((a, b)) = textedit::selection(caret, self.state.anchor.get(&wid).copied()) {
+        if focused && !value.is_empty() && pre_range.is_none() {
+            if let Some((a, b)) = textedit::selection(caret, anchor_clamped) {
                 for (li, (line, start, end)) in lines.iter().enumerate() {
                     let y = inner.y + li as f32 * lh - sy;
                     if y + lh < inner.y || y > inner.bottom() {
@@ -1694,32 +2033,47 @@ impl<'a> Ui<'a> {
                 }
             }
         }
-        if value.is_empty() {
+        if display_val.is_empty() {
             self.paragraph(inner, placeholder, size, Font::Regular, t.muted);
         } else {
-            for (li, (line, _, _)) in lines.iter().enumerate() {
+            for (li, (line, start, end)) in lines.iter().enumerate() {
                 let y = inner.y + li as f32 * lh - sy;
                 if y + lh < inner.y || y > inner.bottom() {
                     continue;
                 }
                 if !line.is_empty() {
                     let shown = self.based(line).into_owned();
-                    let x = if self.state.rtl { inner.right() - self.text.width(&shown, size, Font::Regular, scale) } else { inner.x };
-                    self.text.draw(self.canvas, &shown, x, y + size * 1.1, size, Font::Regular, t.ink);
+                    let w = self.text.width(&shown, size, Font::Regular, scale);
+                    let x = if self.state.rtl { inner.right() - w } else { inner.x };
+                    let baseline = y + size * 1.1;
+                    self.text.draw(self.canvas, &shown, x, baseline, size, Font::Regular, t.ink);
+                    if let Some((ps, pe)) = pre_range {
+                        let (s0, s1) = (ps.max(*start), pe.min(*end));
+                        if s0 < s1 {
+                            let skip = shown.chars().count() - line.chars().count();
+                            let byte = |i: usize| shown.char_indices().nth(i + skip).map_or(shown.len(), |(k, _)| k);
+                            for (x0, x1) in self.text.span(&shown, byte(s0 - *start)..byte(s1 - *start), size, Font::Regular, scale).unwrap_or_default() {
+                                self.canvas.fill_rect(Rect::new(x + x0, baseline + 2.0, (x1 - x0).max(2.0), 1.5), t.series);
+                            }
+                        }
+                    }
                 }
             }
         }
-        if focused && blink(self.input.time) {
+        if focused {
             let (line, start, _) = &lines[caret_line];
-            let col = caret.saturating_sub(*start).min(line.chars().count());
+            let col = draw_caret.saturating_sub(*start).min(line.chars().count());
             let shown = self.based(line).into_owned();
             let skip = shown.chars().count() - line.chars().count();
             let w = self.text.width(&shown, size, Font::Regular, scale);
             let origin = if self.state.rtl { inner.right() - w } else { inner.x };
             let xs = textedit::caret_xs(self.text, &shown, size, Font::Regular, scale, textedit::base_rtl(line, self.state.rtl));
-            let x = origin + xs.get(col + skip).copied().unwrap_or(0.0);
+            let x = (origin + xs.get(col + skip).copied().unwrap_or(0.0)).clamp(inner.x, (inner.right() - 1.5).max(inner.x));
             let y = inner.y + caret_line as f32 * lh - sy;
-            self.canvas.fill_rect(Rect::new(x.clamp(inner.x, (inner.right() - 1.5).max(inner.x)), y + 2.0, 1.5, 16.0), t.series);
+            self.state.focus_rect = Some(Rect::new(x, y, 2.0, lh));
+            if blink(self.input.time) {
+                self.canvas.fill_rect(Rect::new(x, y + 2.0, 1.5, 16.0), t.series);
+            }
         }
         self.canvas.pop_clip();
         if total_h > inner.h && inner.h > 8.0 {
@@ -1774,12 +2128,38 @@ impl<'a> Ui<'a> {
 
         let mut pre_applied = false;
         let mut wheel_used = false;
+        let mut bar_dragging = false;
         let last_max_sy = (last_height - r.h).max(0.0);
-        if !want_bottom && last_height > r.h {
+        let reduced = self.state.reduced_motion;
+        if !want_bottom && last_height > r.h && r.h > 8.0 {
+            let max_b = (r.h - 4.0).max(4.0);
+            let bar_h = (r.h * r.h / last_height).clamp(16.0f32.min(max_b), max_b);
+            let bar_y = r.y + (r.h - bar_h) * (sy / last_max_sy.max(1.0));
+            let track = Rect::new(if self.state.rtl { r.x } else { r.right() - 10.0 }, r.y, 10.0, r.h);
+            if self.input.pressed && !self.is_blocked(track) && track.contains(mx, my) {
+                let grab = if my >= bar_y && my <= bar_y + bar_h { my - bar_y } else { bar_h * 0.5 };
+                self.state.scroll_drag = Some((wid, grab));
+            }
+            if let Some((dw, grab)) = self.state.scroll_drag {
+                if dw == wid {
+                    if self.input.down {
+                        let travel = (r.h - bar_h).max(1.0);
+                        let frac = ((my - grab - r.y) / travel).clamp(0.0, 1.0);
+                        sy = frac * last_max_sy;
+                        ty = sy;
+                        bar_dragging = true;
+                        self.state.cursor = Some(Cursor::Hand);
+                    } else {
+                        self.state.scroll_drag = None;
+                    }
+                }
+            }
+        }
+        if !want_bottom && !bar_dragging && last_height > r.h {
             if hovered && !self.state.scroll_consumed && has_wheel && !blocked_by_child {
                 pre_applied = true;
                 wheel_used = true;
-                if self.input.scroll_precise || dt == 0.0 {
+                if self.input.scroll_precise || dt == 0.0 || reduced {
                     sx = (sx - dx).max(0.0);
                     sy = (sy - dy).clamp(0.0, last_max_sy);
                     tx = sx;
@@ -1789,7 +2169,7 @@ impl<'a> Ui<'a> {
                     ty = (ty - dy).clamp(0.0, last_max_sy);
                 }
             }
-            if dt == 0.0 {
+            if dt == 0.0 || reduced {
                 sx = tx.max(0.0);
                 sy = ty.clamp(0.0, last_max_sy);
                 tx = sx;
@@ -1802,6 +2182,8 @@ impl<'a> Ui<'a> {
         }
 
         let (sx_drawn, sy_drawn) = (sx, sy);
+        let focusables_before = self.state.focusables.len();
+        let fields_before = self.state.fields.len();
         self.state.scroll_depth += 1;
         self.canvas.push_clip(r);
         let h = content(self, Rect::new(r.x, r.y - sy_drawn, r.w, r.h));
@@ -1821,7 +2203,7 @@ impl<'a> Ui<'a> {
                 sy = orig_sy;
                 tx = orig_tx;
                 ty = orig_ty;
-                if dt == 0.0 {
+                if dt == 0.0 || reduced {
                     sx = tx;
                     sy = ty;
                 } else {
@@ -1832,10 +2214,10 @@ impl<'a> Ui<'a> {
             } else if h > r.h {
                 self.state.scroll_consumed = true;
             }
-        } else if !want_bottom && hovered && !child_consumed && has_wheel && h > r.h {
+        } else if !want_bottom && !bar_dragging && hovered && !child_consumed && has_wheel && h > r.h {
             // First frame (`last_height == 0.0`) or `blocked_by_child` fallback where no child consumed it.
             self.state.scroll_consumed = true;
-            if self.input.scroll_precise || dt == 0.0 {
+            if self.input.scroll_precise || dt == 0.0 || reduced {
                 sx = (sx - dx).max(0.0);
                 sy = (sy - dy).clamp(0.0, max_sy);
                 tx = sx;
@@ -1846,6 +2228,38 @@ impl<'a> Ui<'a> {
                 let alpha = 1.0 - (-20.0 * dt).exp();
                 sx = ease_axis(sx, tx, alpha);
                 sy = ease_axis(sy, ty, alpha);
+            }
+        }
+
+        // Keyboard PageUp/PageDown and scroll-focused-widget-into-view.
+        let focused_in_scroll = self.state.focus.is_some_and(|f| self.state.focusables[focusables_before..].contains(&f));
+        let text_focused_in_scroll = self.state.focus.is_some_and(|f| self.state.fields[fields_before..].contains(&f));
+        if h > r.h && self.state.focus_just_moved && focused_in_scroll {
+            if let Some(fr) = self.state.focus_rect {
+                let pad = 4.0f32.min(r.h * 0.1);
+                if fr.bottom() > r.bottom() - pad {
+                    sy = (sy_drawn + fr.bottom() - (r.bottom() - pad)).clamp(0.0, max_sy);
+                    ty = sy;
+                } else if fr.y < r.y + pad {
+                    sy = (sy_drawn - ((r.y + pad) - fr.y)).clamp(0.0, max_sy);
+                    ty = sy;
+                }
+            }
+        }
+        let kb_scroll_target = (focused_in_scroll && !text_focused_in_scroll)
+            || (hovered && !blocked_by_child && self.state.focus.is_none());
+        if !want_bottom && !bar_dragging && h > r.h && self.state.popup.is_none() && !self.is_blocked(r) && kb_scroll_target {
+            let page = (r.h - 24.0).max(r.h * 0.5);
+            if self.input.key(Key::PageDown) {
+                ty = (ty + page).clamp(0.0, max_sy);
+                if dt == 0.0 || reduced {
+                    sy = ty;
+                }
+            } else if self.input.key(Key::PageUp) {
+                ty = (ty - page).clamp(0.0, max_sy);
+                if dt == 0.0 || reduced {
+                    sy = ty;
+                }
             }
         }
 
@@ -1861,7 +2275,7 @@ impl<'a> Ui<'a> {
         tx = tx.max(0.0);
 
         let drawn_mismatch = (sy - sy_drawn).abs() > 1e-4 || (sx - sx_drawn).abs() > 1e-4 || (want_bottom && (h - last_height).abs() > 1e-4);
-        let settling = dt > 0.0 && ((ty - sy).abs() >= 0.25 || (tx - sx).abs() >= 0.25);
+        let settling = dt > 0.0 && !reduced && ((ty - sy).abs() >= 0.25 || (tx - sx).abs() >= 0.25);
         if drawn_mismatch || settling {
             self.state.animating = true;
         }
@@ -1874,8 +2288,14 @@ impl<'a> Ui<'a> {
             let bar_h = (r.h * r.h / h).clamp(16.0f32.min(max_b), max_b);
             let y = r.y + (r.h - bar_h) * (sy / max_sy.max(1.0));
             let bx = if self.state.rtl { r.x + 1.5 } else { r.right() - 6.5 };
+            let track = Rect::new(if self.state.rtl { r.x } else { r.right() - 10.0 }, r.y, 10.0, r.h);
+            let over_track = !self.is_blocked(track) && track.contains(mx, my);
+            if over_track {
+                self.state.cursor = Some(Cursor::Hand);
+            }
+            let alpha = if bar_dragging { 0.45 } else if over_track { 0.35 } else if hovered { 0.25 } else { 0.12 };
             let bar = Rect::new(bx, y + 2.0, 5.0, (bar_h - 4.0).max(4.0));
-            self.canvas.fill_round_rect(bar, 3.0, t.ink.with_alpha(if hovered { 0.25 } else { 0.12 }));
+            self.canvas.fill_round_rect(bar, 3.0, t.ink.with_alpha(alpha));
         }
     }
 
@@ -1900,13 +2320,15 @@ impl<'a> Ui<'a> {
     /// A spinning arc, for work in progress.
     pub fn spinner(&mut self, x: f32, y: f32, radius: f32) {
         let t = self.theme.clone();
-        let phase = (self.input.time * 4.0) as f32;
+        let phase = if self.state.reduced_motion { 0.0 } else { (self.input.time * 4.0) as f32 };
         for i in 0..8 {
             let a = phase + i as f32 * std::f32::consts::TAU / 8.0;
             let alpha = (i as f32 + 1.0) / 8.0;
             self.canvas.fill_circle(x + a.cos() * radius, y + a.sin() * radius, radius * 0.22, t.series.with_alpha(alpha));
         }
-        self.state.animating = true;
+        if !self.state.reduced_motion {
+            self.state.animating = true;
+        }
     }
 
     pub fn badge(&mut self, x: f32, y: f32, s: &str, color: Color) -> f32 {
@@ -1925,6 +2347,9 @@ impl<'a> Ui<'a> {
             self.state.popup = None;
         }
         self.state.last_canvas_size = cur_size;
+        if !self.input.down {
+            self.state.scroll_drag = None;
+        }
         // Keyboard navigation: Tab / Shift-Tab moves focus to the next / previous control drawn
         // this frame (wrapping). When the previously focused widget unmounted, fall back to the
         // first (or last for Shift-Tab) stop rather than stranding keyboard focus.
@@ -1932,6 +2357,7 @@ impl<'a> Ui<'a> {
         let stops = std::mem::take(&mut self.state.focusables);
         self.state.auto_ids.clear();
         self.state.tab_move = None;
+        self.state.focus_just_moved = false;
         let tab = self.input.key(Key::Tab) && !self.input.command && !self.input.option;
         if tab && !std::mem::take(&mut self.state.tab_claimed) && self.state.popup.is_none() && !stops.is_empty() {
             let back = self.input.shift;
@@ -1948,6 +2374,7 @@ impl<'a> Ui<'a> {
             if let Some(to) = to {
                 self.state.focus = Some(to);
                 self.state.focus_visible = true;
+                self.state.focus_just_moved = true;
                 if fields.contains(&to) {
                     self.state.caret.insert(to, usize::MAX);
                     self.state.anchor.insert(to, 0);
@@ -2004,7 +2431,7 @@ impl<'a> Ui<'a> {
             let menu = p.wid ^ 0x005E_ED0F_1157;
             let mut mn = Node::new(menu, Role::Menu, "", r);
             mn.parent = Some(p.wid);
-            self.state.a11y.push(mn);
+            self.a11y_node(mn);
             let mut chosen_by_reader = false;
             self.canvas.fill_round_rect(Rect::new(r.x, r.y + 3.0, r.w, r.h), 8.0, Color::rgba(0, 0, 0, 0.18));
             self.canvas.fill_round_rect(r, 8.0, t.surface);
@@ -2045,7 +2472,7 @@ impl<'a> Ui<'a> {
                 let mut it = Node::new(item, Role::ListItem, o, pill);
                 it.parent = Some(menu);
                 it.selected = i == p.chosen;
-                self.state.a11y.push(it);
+                self.a11y_node(it);
                 if over && self.input.pressed {
                     self.state.picked = Some((p.wid, i));
                 } else if self.take_action(item, Action::Press) {
@@ -2078,6 +2505,7 @@ impl<'a> Ui<'a> {
         }
         self.state.a11y_tree = tree;
         self.state.a11y_actions.clear();
+        self.state.a11y_set_values.clear();
         self.state.a11y_context.clear();
         let (bounds, avoid) = (self.state.tooltip_bounds.take(), self.state.tooltip_avoid.take());
         if let Some((s, (mx, my))) = self.state.tooltip.take() {
@@ -2197,5 +2625,101 @@ mod tip_tests {
         // Right-to-left prefers the leading (left) side.
         let r = place_tip((400.0, 100.0), (150.0, 40.0), None, area, true);
         assert!(r.right() <= 400.0, "{r:?}");
+    }
+
+    #[test]
+    fn modal_focus_trap_skips_blocked_widgets() {
+        let (mut canvas, mut text, mut state) = (Canvas::new(400, 300, 1.0), Text::new(), UiState::default());
+        let theme = Theme::for_frame(false);
+        let mut bg_clicked = false;
+        let mut modal_clicked = false;
+        let tab = Input { keys: vec![Key::Tab], ..Input::default() };
+        {
+            let mut ui = Ui {
+                canvas: &mut canvas,
+                text: &mut text,
+                input: &tab,
+                theme: &theme,
+                state: &mut state,
+                blocked: Some(Rect::new(-1e6, -1e6, 2e6, 2e6)),
+            };
+            if ui.button(Rect::new(10.0, 10.0, 80.0, 28.0), "Background", ButtonKind::Normal) {
+                bg_clicked = true;
+            }
+            ui.blocked = None;
+            if ui.button(Rect::new(100.0, 100.0, 80.0, 28.0), "Modal OK", ButtonKind::Primary) {
+                modal_clicked = true;
+            }
+            ui.finish();
+        }
+        assert!(!bg_clicked && !modal_clicked);
+        let modal_id = state.a11y_tree.iter().find(|n| n.label == "Modal OK").map(|n| n.id);
+        assert!(modal_id.is_some());
+        assert_eq!(state.focus, modal_id, "Tab must trap focus inside unblocked modal controls");
+    }
+
+    #[test]
+    fn scroll_moves_focused_widget_into_view_and_supports_pagedown() {
+        let (mut canvas, mut text, mut state) = (Canvas::new(300, 200, 1.0), Text::new(), UiState::default());
+        let theme = Theme::for_frame(false);
+        let view = Rect::new(0.0, 0.0, 300.0, 100.0);
+        let mut draw = |state: &mut UiState, input: &Input| {
+            let mut ui = Ui { canvas: &mut canvas, text: &mut text, input, theme: &theme, state, blocked: None };
+            ui.scroll(500, view, |ui, area| {
+                ui.button(Rect::new(area.x + 8.0, area.y + 8.0, 120.0, 28.0), "Top", ButtonKind::Normal);
+                ui.button(Rect::new(area.x + 8.0, area.y + 240.0, 120.0, 28.0), "Bottom", ButtonKind::Normal);
+                320.0
+            });
+            ui.finish();
+        };
+        // Initial frame to discover auto widget IDs.
+        draw(&mut state, &Input::default());
+        let top_id = state.a11y_tree.iter().find(|n| n.label == "Top").unwrap().id;
+        let bot_id = state.a11y_tree.iter().find(|n| n.label == "Bottom").unwrap().id;
+        // Frame 1: focus Top, press Tab -> moves focus to Bottom at y=240.
+        state.focus = Some(top_id);
+        draw(&mut state, &Input { keys: vec![Key::Tab], ..Input::default() });
+        assert_eq!(state.focus, Some(bot_id));
+        // Frame 2: scroll detects focus_just_moved and scrolls Bottom into view.
+        draw(&mut state, &Input::default());
+        let (_, sy) = state.scroll.get(&500).copied().unwrap_or((0.0, 0.0));
+        assert!(sy >= 160.0, "expected scroll to reveal focused widget at y=240..268, got sy={sy}");
+        // PageUp scrolls back up when focused widget is non-text.
+        draw(&mut state, &Input { keys: vec![Key::PageUp], ..Input::default() });
+        let (_, sy2) = state.scroll.get(&500).copied().unwrap_or((0.0, 0.0));
+        assert!(sy2 < sy, "PageUp should scroll up: before={sy}, after={sy2}");
+    }
+
+    #[test]
+    fn text_field_coalesces_typing_undo_and_handles_a11y_set_value() {
+        let (mut canvas, mut text, mut state) = (Canvas::new(400, 200, 1.0), Text::new(), UiState::default());
+        let theme = Theme::for_frame(false);
+        let mut val = String::new();
+        state.focus = Some(77);
+        for (i, ch) in ["a", "b", "c"].into_iter().enumerate() {
+            let inp = Input { text: ch.into(), time: 1.0 + i as f64 * 0.1, ..Input::default() };
+            let mut ui = Ui { canvas: &mut canvas, text: &mut text, input: &inp, theme: &theme, state: &mut state, blocked: None };
+            ui.text_field(77, Rect::new(10.0, 10.0, 200.0, 28.0), &mut val, "p");
+            ui.finish();
+        }
+        assert_eq!(val, "abc");
+        // Single Cmd+Z should undo the entire coalesced burst ("abc" -> "").
+        let undo = Input { command: true, shortcuts: vec![('z', false)], time: 1.5, ..Input::default() };
+        {
+            let mut ui = Ui { canvas: &mut canvas, text: &mut text, input: &undo, theme: &theme, state: &mut state, blocked: None };
+            ui.text_field(77, Rect::new(10.0, 10.0, 200.0, 28.0), &mut val, "p");
+            ui.finish();
+        }
+        assert_eq!(val, "", "rapid contiguous typing should coalesce into a single undo step");
+        // Assistive-tech SetValue updates the field and clears the pending queue.
+        state.a11y_set_values.push((77, "from-uia".into()));
+        {
+            let inp = Input::default();
+            let mut ui = Ui { canvas: &mut canvas, text: &mut text, input: &inp, theme: &theme, state: &mut state, blocked: None };
+            ui.text_field(77, Rect::new(10.0, 10.0, 200.0, 28.0), &mut val, "p");
+            ui.finish();
+        }
+        assert_eq!(val, "from-uia");
+        assert!(state.a11y_set_values.is_empty());
     }
 }

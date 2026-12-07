@@ -119,16 +119,32 @@ pub fn train(xs: &[&[f32]], ys: &[bool], lambda: f64) -> Probe {
         }
     }
     let y: Vec<f64> = ys.iter().map(|&b| if b { 1.0 } else { -1.0 }).collect();
-    // Newton in α: f = Kα; at the optimum λα = −∂ℓ/∂f. Step: (W K + λ I) Δ = −(g + λ α).
+    let lambda = lambda.max(1e-12);
+    let softplus = |x: f64| -> f64 {
+        if x > 35.0 { x } else if x < -35.0 { x.exp() } else { x.exp().ln_1p() }
+    };
+    let sigmoid_neg = |z: f64| -> f64 {
+        if z >= 0.0 {
+            let ez = (-z).exp();
+            ez / (1.0 + ez)
+        } else {
+            1.0 / (1.0 + z.exp())
+        }
+    };
+    // Damped Newton in α with Armijo backtracking line search:
+    // f = Kα; J(α) = Σ log(1 + exp(-y_i f_i)) + (λ/2) αᵀ K α; step: (W K + λ I) Δ = -(g + λ α).
     let mut alpha = vec![0.0; n];
-    for _ in 0..50 {
-        let f: Vec<f64> = (0..n).map(|i| (0..n).map(|j| k[i * n + j] * alpha[j]).sum()).collect();
+    let mut f = vec![0.0; n];
+    for _ in 0..80 {
         let mut g = vec![0.0; n];
         let mut w = vec![0.0; n];
+        let mut obj0 = 0.0;
         for i in 0..n {
-            let s = 1.0 / (1.0 + (y[i] * f[i]).exp());
+            let z = y[i] * f[i];
+            let s = sigmoid_neg(z);
             g[i] = -y[i] * s;
             w[i] = s * (1.0 - s);
+            obj0 += softplus(-z) + 0.5 * lambda * alpha[i] * f[i];
         }
         let rhs: Vec<f64> = (0..n).map(|i| -(g[i] + lambda * alpha[i])).collect();
         let norm: f64 = rhs.iter().map(|v| v * v).sum::<f64>().sqrt();
@@ -143,7 +159,35 @@ pub fn train(xs: &[&[f32]], ys: &[bool], lambda: f64) -> Probe {
             a[i * n + i] += lambda;
         }
         let delta = solve(a, rhs, n);
-        alpha.iter_mut().zip(&delta).for_each(|(a, d)| *a += d);
+        if delta.iter().any(|v| !v.is_finite()) {
+            break;
+        }
+        // Compute k_delta = K * delta once so each backtracking trial evaluates J(α + tΔ) in O(n).
+        let k_delta: Vec<f64> = (0..n).map(|i| (0..n).map(|j| k[i * n + j] * delta[j]).sum()).collect();
+        let dir_deriv: f64 = (0..n).map(|i| k_delta[i] * (g[i] + lambda * alpha[i])).sum();
+        let a_f: f64 = (0..n).map(|i| alpha[i] * f[i]).sum();
+        let a_kd_plus_d_f: f64 = (0..n).map(|i| alpha[i] * k_delta[i] + delta[i] * f[i]).sum();
+        let d_kd: f64 = (0..n).map(|i| delta[i] * k_delta[i]).sum();
+
+        let mut step = 1.0;
+        let mut accepted = false;
+        for _ in 0..30 {
+            let reg = 0.5 * lambda * (a_f + step * a_kd_plus_d_f + step * step * d_kd);
+            let loss: f64 = (0..n).map(|i| softplus(-y[i] * (f[i] + step * k_delta[i]))).sum();
+            let obj_try = loss + reg;
+            if obj_try.is_finite() && obj_try <= obj0 + 1e-4 * step * dir_deriv.min(0.0) + 1e-14 * (1.0 + obj0.abs()) {
+                for i in 0..n {
+                    alpha[i] += step * delta[i];
+                    f[i] += step * k_delta[i];
+                }
+                accepted = true;
+                break;
+            }
+            step *= 0.5;
+        }
+        if !accepted {
+            break;
+        }
     }
     let mut weights = vec![0.0; d + 1];
     for i in 0..n {
@@ -193,19 +237,42 @@ fn shuffle(v: &mut [bool], s: &mut u64) {
     }
 }
 
-/// One-sided exact binomial test against chance: P(X ≥ k) for X ~ Binomial(n, ½).
-/// The chance of getting `k` or more of `n` held-out examples right by guessing.
-pub fn binomial_p(k: usize, n: usize) -> f64 {
+/// Majority-class accuracy baseline for a binary label set (0.5 if empty).
+pub fn majority_baseline(ys: &[bool]) -> f64 {
+    if ys.is_empty() {
+        return 0.5;
+    }
+    let pos = ys.iter().filter(|&&y| y).count();
+    let maj = pos.max(ys.len() - pos);
+    maj as f64 / ys.len() as f64
+}
+
+/// One-sided exact binomial test against a baseline accuracy `p0`: P(X ≥ k) for X ~ Binomial(n, p0).
+pub fn binomial_p_with_baseline(k: usize, n: usize, p0: f64) -> f64 {
     if k == 0 {
         return 1.0;
     }
     if k > n {
         return 0.0;
     }
-    // ln C(n, i) − n ln 2, summed from the largest term down for accuracy.
+    let p0 = p0.clamp(0.0, 1.0);
+    if p0 == 0.0 {
+        return 0.0;
+    }
+    if p0 == 1.0 {
+        return 1.0;
+    }
+    let ln_p = p0.ln();
+    let ln_q = (1.0 - p0).ln();
     let ln_fact: Vec<f64> = std::iter::once(0.0).chain((1..=n).scan(0.0, |a, i| { *a += (i as f64).ln(); Some(*a) })).collect();
-    let term = |i: usize| (ln_fact[n] - ln_fact[i] - ln_fact[n - i] - n as f64 * std::f64::consts::LN_2).exp();
-    (k..=n).map(term).sum::<f64>().min(1.0)
+    let term = |i: usize| (ln_fact[n] - ln_fact[i] - ln_fact[n - i] + i as f64 * ln_p + (n - i) as f64 * ln_q).exp();
+    (k..=n).map(term).sum::<f64>().clamp(0.0, 1.0)
+}
+
+/// One-sided exact binomial test against 50% chance: P(X ≥ k) for X ~ Binomial(n, ½).
+/// For imbalanced classes, use [`binomial_p_with_baseline`] with [`majority_baseline`].
+pub fn binomial_p(k: usize, n: usize) -> f64 {
+    binomial_p_with_baseline(k, n, 0.5)
 }
 
 /// A permutation test of a probe's held-out accuracy.
@@ -265,6 +332,27 @@ mod tests {
         assert!((binomial_p(32, 32) - 2f64.powi(-32)).abs() < 1e-20);
         assert!((binomial_p(25, 32) - 0.0010512007866).abs() < 1e-12, "{}", binomial_p(25, 32));
         assert_eq!(binomial_p(0, 5), 1.0);
+        // Under 80% class imbalance, 8/10 right is NOT significant against p0=0.8 (p ≈ 0.6778).
+        let p_imb = binomial_p_with_baseline(8, 10, 0.8);
+        assert!((p_imb - 0.6777995264).abs() < 1e-9, "p_imb={p_imb}");
+        assert!((majority_baseline(&[true, true, true, true, false]) - 0.8).abs() < 1e-12);
+    }
+
+    #[test]
+    fn damped_newton_converges_on_small_lambda_separable_data() {
+        let xs_owned: Vec<Vec<f32>> = (0..20)
+            .map(|i| {
+                let sign = if i % 2 == 0 { 1.0 } else { -1.0 };
+                vec![sign * (5.0 + i as f32 * 0.1), sign * 3.0, (i as f32).sin()]
+            })
+            .collect();
+        let ys: Vec<bool> = (0..20).map(|i| i % 2 == 0).collect();
+        let refs: Vec<&[f32]> = xs_owned.iter().map(Vec::as_slice).collect();
+        let p = train(&refs, &ys, 1e-5);
+        assert!(p.weights.iter().all(|w| w.is_finite()), "weights diverged: {:?}", p.weights);
+        for (x, &y) in refs.iter().zip(&ys) {
+            assert_eq!(p.score(x) > 0.0, y);
+        }
     }
 
     #[test]

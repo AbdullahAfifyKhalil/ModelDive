@@ -135,7 +135,7 @@ fn decode_frame(input: &[u8], mut pos: usize, out: &mut Vec<u8>, max_out: usize)
         window_size = fcs.unwrap_or(0);
     }
     if let Some(sz) = fcs {
-        if frame_start as u64 + sz > max_out as u64 {
+        if (frame_start as u64).checked_add(sz).is_none_or(|t| t > max_out as u64) {
             return Err(err(&format!("frame content size {sz} exceeds output limit {max_out}")));
         }
         out.reserve((sz as usize).min(1 << 22));
@@ -151,7 +151,7 @@ fn decode_frame(input: &[u8], mut pos: usize, out: &mut Vec<u8>, max_out: usize)
     let mut literals = Vec::new();
 
     loop {
-        if pos + 3 > input.len() {
+        if pos.checked_add(3).is_none_or(|e| e > input.len()) {
             return Err(err("truncated block header"));
         }
         let bh = (input[pos] as u32) | ((input[pos + 1] as u32) << 8) | ((input[pos + 2] as u32) << 16);
@@ -166,14 +166,12 @@ fn decode_frame(input: &[u8], mut pos: usize, out: &mut Vec<u8>, max_out: usize)
                 if block_size > BLOCK_MAX_SIZE {
                     return Err(err("raw block exceeds 128 KiB"));
                 }
-                if pos + block_size > input.len() {
-                    return Err(err("truncated raw block"));
-                }
-                if out.len() + block_size > max_out {
+                let end = pos.checked_add(block_size).filter(|&e| e <= input.len()).ok_or_else(|| err("truncated raw block"))?;
+                if out.len().checked_add(block_size).is_none_or(|e| e > max_out) {
                     return Err(err("output exceeds max limit"));
                 }
-                out.extend_from_slice(&input[pos..pos + block_size]);
-                pos += block_size;
+                out.extend_from_slice(&input[pos..end]);
+                pos = end;
             }
             1 => {
                 // RLE_Block
@@ -182,24 +180,20 @@ fn decode_frame(input: &[u8], mut pos: usize, out: &mut Vec<u8>, max_out: usize)
                 }
                 let byte = *input.get(pos).ok_or_else(|| err("truncated RLE block"))?;
                 pos += 1;
-                if out.len() + block_size > max_out {
-                    return Err(err("output exceeds max limit"));
-                }
-                out.resize(out.len() + block_size, byte);
+                let new_len = out.len().checked_add(block_size).filter(|&e| e <= max_out).ok_or_else(|| err("output exceeds max limit"))?;
+                out.resize(new_len, byte);
             }
             2 => {
                 // Compressed_Block
                 if block_size > BLOCK_MAX_SIZE {
                     return Err(err("compressed block exceeds 128 KiB"));
                 }
-                if pos + block_size > input.len() {
-                    return Err(err("truncated compressed block"));
-                }
-                let block = &input[pos..pos + block_size];
-                pos += block_size;
+                let end = pos.checked_add(block_size).filter(|&e| e <= input.len()).ok_or_else(|| err("truncated compressed block"))?;
+                let block = &input[pos..end];
+                pos = end;
                 let before = out.len();
                 decode_compressed_block(block, &mut state, &mut literals, out, frame_start, eff_window, max_out)?;
-                if out.len() - before > block_max.max(BLOCK_MAX_SIZE) {
+                if out.len() - before > block_max.min(BLOCK_MAX_SIZE) {
                     return Err(err("decompressed block exceeds maximum block size"));
                 }
             }
@@ -850,14 +844,12 @@ fn decode_compressed_block(
         }
 
         // Copy literals.
-        if lit_pos + lit_len > literals.len() {
-            return Err(err("sequence literal length exceeds literals buffer"));
-        }
-        if out.len() + lit_len + match_len > max_out {
+        let lit_end = lit_pos.checked_add(lit_len).filter(|&e| e <= literals.len()).ok_or_else(|| err("sequence literal length exceeds literals buffer"))?;
+        if out.len().checked_add(lit_len).and_then(|v| v.checked_add(match_len)).is_none_or(|e| e > max_out) {
             return Err(err("output exceeds max limit"));
         }
-        out.extend_from_slice(&literals[lit_pos..lit_pos + lit_len]);
-        lit_pos += lit_len;
+        out.extend_from_slice(&literals[lit_pos..lit_end]);
+        lit_pos = lit_end;
 
         // Resolve offset (with repeat offsets per RFC 8878 §3.1.1.5).
         let offset = if of_code > 1 {

@@ -5,11 +5,21 @@
 //! a command line: headers and the body are handed to curl in files only this user can read,
 //! deleted as soon as the request ends.
 
-use crate::lang::{trf};
+use crate::lang::trf;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
-const STATUS: &str = "__MODELDIVE_STATUS__";
+fn status_sentinel() -> String {
+    format!("__MODELDIVE_STATUS_{}__", crate::catalog::util::random_hex(12))
+}
+
+fn has_auth_header(headers: &[(String, String)]) -> bool {
+    headers.iter().any(|(k, _)| {
+        k.eq_ignore_ascii_case("authorization")
+            || k.eq_ignore_ascii_case("x-api-key")
+            || k.eq_ignore_ascii_case("xi-api-key")
+    })
+}
 
 pub struct Request {
     pub url: String,
@@ -77,8 +87,8 @@ fn quote(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
-fn command(req: &Request, scratch: &Scratch, stream: bool) -> Result<Command, String> {
-    command_to(req, scratch, stream, None)
+fn command(req: &Request, scratch: &Scratch, stream: bool, sentinel: &str) -> Result<Command, String> {
+    command_to(req, scratch, stream, None, sentinel)
 }
 
 fn check_clean(s: &str, what: &str) -> Result<(), String> {
@@ -88,7 +98,7 @@ fn check_clean(s: &str, what: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn command_to(req: &Request, scratch: &Scratch, stream: bool, output: Option<&std::path::Path>) -> Result<Command, String> {
+fn command_to(req: &Request, scratch: &Scratch, stream: bool, output: Option<&std::path::Path>, sentinel: &str) -> Result<Command, String> {
     check_clean(&req.url, "URL")?;
     if !(req.url.starts_with("https://") || req.url.starts_with("http://")) {
         return Err(format!("unsupported URL scheme: {}", req.url));
@@ -114,12 +124,24 @@ fn command_to(req: &Request, scratch: &Scratch, stream: bool, output: Option<&st
         let p = scratch.write("body.json", body).map_err(|e| e.to_string())?;
         config.push_str(&format!("data-binary = {}\n", quote(&format!("@{}", p.display()))));
     }
-    config.push_str(&format!("write-out = {}\n", quote(&format!("\\n{STATUS}%{{http_code}}\\n"))));
+    config.push_str(&format!("write-out = {}\n", quote(&format!("\\n{sentinel}%{{http_code}}\\n"))));
     let cfg = scratch.write("curl.cfg", &config).map_err(|e| e.to_string())?;
     let mut c = Command::new(if cfg!(windows) { "curl.exe" } else { "curl" });
-    c.arg("--silent").arg("--show-error").arg("--location").arg("--connect-timeout").arg("15").arg("--max-time").arg(req.max_time.to_string()).arg("--config").arg(cfg);
+    c.arg("--silent").arg("--show-error").arg("--proto").arg("=http,https");
+    // Never follow redirects when authentication/API-key headers are present (curl forwards
+    // custom headers like x-api-key / xi-api-key across hosts on redirects).
+    if !has_auth_header(&req.headers) {
+        c.arg("--location").arg("--proto-redir").arg("=http,https").arg("--max-redirs").arg("5");
+    }
+    c.arg("--connect-timeout").arg("15").arg("--max-time").arg(req.max_time.to_string()).arg("--config").arg(cfg);
     if stream {
         c.arg("--no-buffer").arg("--speed-limit").arg("1").arg("--speed-time").arg("60");
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // CREATE_NO_WINDOW: prevent console window flash on Windows GUI builds.
+        c.creation_flags(0x0800_0000);
     }
     c.stdout(Stdio::piped()).stderr(Stdio::piped()).stdin(Stdio::null());
     Ok(c)
@@ -128,11 +150,12 @@ fn command_to(req: &Request, scratch: &Scratch, stream: bool, output: Option<&st
 /// Send a request and wait for the whole answer: (HTTP status, body).
 pub fn send(req: &Request) -> Result<(u16, String), String> {
     let scratch = Scratch::new().map_err(|e| e.to_string())?;
-    let out = command(req, &scratch, false)?.output().map_err(|e| trf("could not run curl: {}", &[&e]))?;
+    let sentinel = status_sentinel();
+    let out = command(req, &scratch, false, &sentinel)?.output().map_err(|e| trf("could not run curl: {}", &[&e]))?;
     let text = String::from_utf8_lossy(&out.stdout).into_owned();
-    match text.rfind(STATUS) {
+    match text.rfind(&sentinel) {
         Some(i) => {
-            let code = text[i + STATUS.len()..].trim().parse().unwrap_or(0);
+            let code = text[i + sentinel.len()..].trim().parse().unwrap_or(0);
             if code == 0 {
                 let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
                 return Err(if err.is_empty() { "connection failed".into() } else { err });
@@ -147,11 +170,12 @@ pub fn send(req: &Request) -> Result<(u16, String), String> {
 /// Gives the HTTP status; the file holds the error body when the status is not 2xx.
 pub fn download(req: &Request, out: &std::path::Path) -> Result<u16, String> {
     let scratch = Scratch::new().map_err(|e| e.to_string())?;
-    let o = command_to(req, &scratch, false, Some(out))?.output().map_err(|e| trf("could not run curl: {}", &[&e]))?;
+    let sentinel = status_sentinel();
+    let o = command_to(req, &scratch, false, Some(out), &sentinel)?.output().map_err(|e| trf("could not run curl: {}", &[&e]))?;
     let text = String::from_utf8_lossy(&o.stdout).into_owned();
-    match text.rfind(STATUS) {
+    match text.rfind(&sentinel) {
         Some(i) => {
-            let code = text[i + STATUS.len()..].trim().parse().unwrap_or(0);
+            let code = text[i + sentinel.len()..].trim().parse().unwrap_or(0);
             if code == 0 {
                 let err = String::from_utf8_lossy(&o.stderr).trim().to_string();
                 return Err(if err.is_empty() { "connection failed".into() } else { err });
@@ -166,7 +190,8 @@ pub fn download(req: &Request, out: &std::path::Path) -> Result<u16, String> {
 /// Return false from `line` to stop early. Gives the HTTP status and, on errors, the body.
 pub fn stream(req: &Request, mut line: impl FnMut(&str) -> bool) -> Result<u16, String> {
     let scratch = Scratch::new().map_err(|e| e.to_string())?;
-    let mut child = command(req, &scratch, true)?.spawn().map_err(|e| trf("could not run curl: {}", &[&e]))?;
+    let sentinel = status_sentinel();
+    let mut child = command(req, &scratch, true, &sentinel)?.spawn().map_err(|e| trf("could not run curl: {}", &[&e]))?;
     let stdout = child.stdout.take().ok_or("no output")?;
     let child_pid = child.id();
     let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -187,7 +212,7 @@ pub fn stream(req: &Request, mut line: impl FnMut(&str) -> bool) -> Result<u16, 
     let mut status = 0u16;
     for l in BufReader::new(stdout).lines() {
         let Ok(l) = l else { break };
-        if let Some(code) = l.strip_prefix(STATUS) {
+        if let Some(code) = l.strip_prefix(&sentinel) {
             status = code.trim().parse().unwrap_or(0);
             continue;
         }
@@ -222,7 +247,28 @@ fn kill_pid(pid: u32) {
     }
 }
 
-#[cfg(not(unix))]
+#[cfg(windows)]
+fn kill_pid(pid: u32) {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn OpenProcess(access: u32, inherit: i32, pid: u32) -> *mut std::ffi::c_void;
+        fn TerminateProcess(handle: *mut std::ffi::c_void, exit_code: u32) -> i32;
+        fn CloseHandle(handle: *mut std::ffi::c_void) -> i32;
+    }
+    const PROCESS_TERMINATE: u32 = 0x0001;
+    if pid > 0 {
+        // SAFETY: OpenProcess/TerminateProcess/CloseHandle on the spawned child PID.
+        unsafe {
+            let h = OpenProcess(PROCESS_TERMINATE, 0, pid);
+            if !h.is_null() {
+                let _ = TerminateProcess(h, 1);
+                let _ = CloseHandle(h);
+            }
+        }
+    }
+}
+
+#[cfg(not(any(unix, windows)))]
 fn kill_pid(_pid: u32) {}
 
 #[cfg(test)]
@@ -231,5 +277,30 @@ mod tests {
     #[test]
     fn quoting_escapes() {
         assert_eq!(quote(r#"a"b\c"#), r#""a\"b\\c""#);
+    }
+
+    #[test]
+    fn redirects_disabled_with_auth_headers_and_sentinel_is_random() {
+        let scratch = Scratch::new().unwrap();
+        let s1 = status_sentinel();
+        let s2 = status_sentinel();
+        assert_ne!(s1, s2);
+        assert!(s1.starts_with("__MODELDIVE_STATUS_"));
+
+        let req_pub = Request::get("https://example.com/file");
+        let cmd_pub = command(&req_pub, &scratch, false, &s1).unwrap();
+        let args_pub: Vec<String> = cmd_pub.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
+        assert!(args_pub.contains(&"--location".to_string()));
+        assert!(args_pub.contains(&"--proto".to_string()));
+        assert!(args_pub.contains(&"--proto-redir".to_string()));
+        assert!(args_pub.contains(&"--max-redirs".to_string()));
+
+        for hdr in ["Authorization", "x-api-key", "XI-API-KEY"] {
+            let req_auth = Request::get("https://api.example.com/v1").header(hdr, "secret");
+            let cmd_auth = command(&req_auth, &scratch, false, &s1).unwrap();
+            let args_auth: Vec<String> = cmd_auth.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
+            assert!(!args_auth.contains(&"--location".to_string()), "must not follow redirects when {hdr} is set");
+            assert!(args_auth.contains(&"--proto".to_string()));
+        }
     }
 }

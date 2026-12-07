@@ -278,7 +278,7 @@ impl EncoderTokenizer {
         let pre = if bpe { None } else { data.get("pre_tokenizer").map(PreTokenizer::from_json).transpose()?.flatten() };
         let post = data.get("post_processor").cloned().unwrap_or(Json::Null);
         let (single, pair) = post_template(&post, &named).unwrap_or_else(|| (vec![Item::Seq(false, 0)], vec![Item::Seq(false, 0), Item::Seq(true, 1)]));
-        let inner_template = bpe && post.get("type").and_then(Json::as_str) == Some("TemplateProcessing");
+        let inner_template = matches!(&model, Model::Bpe(t) if t.has_template());
         let first_special = |items: &[Item], last: bool| {
             let mut it: Vec<&Item> = items.iter().collect();
             if last {

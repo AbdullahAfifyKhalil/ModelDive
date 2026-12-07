@@ -317,11 +317,14 @@ impl Input {
         match (&self.kind, &t.src) {
             (Kind::Gguf { file, handle }, Src::Gguf(i)) => {
                 let e = &file.tensors[*i];
-                let rb = super::gguf_file::type_bytes(e.type_id, cols as u64) as usize;
-                let mut buf = vec![0u8; rb * n];
+                let rb = super::gguf_file::try_type_bytes(e.type_id, cols as u64)
+                    .ok_or_else(|| Error::new(format!("Tensor {} has unsupported or invalid ggml type {} for row width {cols}", e.name, e.type_id)))? as usize;
+                let total_bytes = rb.checked_mul(n).ok_or_else(|| Error::new(format!("Tensor {} row buffer size overflow", e.name)))?;
+                let mut buf = vec![0u8; total_bytes];
                 {
                     let mut f = handle.lock().unwrap();
-                    f.seek(SeekFrom::Start(file.data_start + e.offset + (rb * row0) as u64))?;
+                    let off = (rb as u64).checked_mul(row0 as u64).and_then(|o| file.data_start.checked_add(e.offset)?.checked_add(o)).ok_or_else(|| Error::new(format!("Tensor {} offset overflow", e.name)))?;
+                    f.seek(SeekFrom::Start(off))?;
                     f.read_exact(&mut buf).map_err(|_| Error::new(format!("The file ends inside tensor {}", e.name)))?;
                 }
                 let mut out = Vec::with_capacity(cols * n);
@@ -382,10 +385,13 @@ impl Input {
     pub fn raw_rows(&self, t: &InTensor, row0: usize, n: usize) -> Result<Option<Vec<u8>>> {
         let (Kind::Gguf { file, handle }, Src::Gguf(i)) = (&self.kind, &t.src) else { return Ok(None) };
         let e = &file.tensors[*i];
-        let rb = super::gguf_file::type_bytes(e.type_id, t.cols() as u64) as usize;
-        let mut buf = vec![0u8; rb * n];
+        let rb = super::gguf_file::try_type_bytes(e.type_id, t.cols() as u64)
+            .ok_or_else(|| Error::new(format!("Tensor {} has unsupported or invalid ggml type {} for row width {}", e.name, e.type_id, t.cols())))? as usize;
+        let total_bytes = rb.checked_mul(n).ok_or_else(|| Error::new(format!("Tensor {} row buffer size overflow", e.name)))?;
+        let mut buf = vec![0u8; total_bytes];
         let mut f = handle.lock().unwrap();
-        f.seek(SeekFrom::Start(file.data_start + e.offset + (rb * row0) as u64))?;
+        let off = (rb as u64).checked_mul(row0 as u64).and_then(|o| file.data_start.checked_add(e.offset)?.checked_add(o)).ok_or_else(|| Error::new(format!("Tensor {} offset overflow", e.name)))?;
+        f.seek(SeekFrom::Start(off))?;
         f.read_exact(&mut buf)?;
         Ok(Some(buf))
     }

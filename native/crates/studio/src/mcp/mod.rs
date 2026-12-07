@@ -16,11 +16,12 @@ pub mod stdio;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use modeldive_core::{obj, Json};
 
-use crate::catalog::owner::{Handle, Started};
+use crate::catalog::owner::{CallContext, Handle, Started};
+use crate::catalog::scopes::Scope;
 use crate::catalog::{CallError, Capability, Value};
 
 /// The newest legacy (initialize-based) revision, the default for `initialize`.
@@ -140,10 +141,16 @@ pub struct Session {
     /// 2025-11-25 GET stream: the last events sent (id, message), bounded, for `Last-Event-ID`
     /// replay when the client reconnects.
     pub sent: Mutex<(u64, VecDeque<(u64, Json)>)>,
+    /// When this session was created (for deterministic oldest-first eviction).
+    pub created: Instant,
 }
 
 /// Events kept for replay per session.
 pub const REPLAY: usize = 256;
+/// Maximum concurrent MCP sessions per authenticated client.
+const MAX_SESSIONS_PER_CLIENT: usize = 8;
+/// Maximum concurrent MCP sessions overall.
+const MAX_SESSIONS: usize = 64;
 
 impl Session {
     pub fn new(transport: &'static str) -> Arc<Session> {
@@ -164,6 +171,7 @@ impl Session {
             listens: Mutex::new(Vec::new()),
             legacy: AtomicBool::new(false),
             sent: Mutex::new((0, VecDeque::new())),
+            created: Instant::now(),
         })
     }
 
@@ -182,7 +190,9 @@ impl Session {
                     .collect()
             })
             .unwrap_or_default();
-        let legacy = self.legacy.load(Ordering::SeqCst) || method == "notifications/message";
+        // Per MCP Lifecycle spec: legacy server-initiated list/resource notifications wait for
+        // `notifications/initialized` (logging notifications are always permitted).
+        let legacy = (self.legacy.load(Ordering::SeqCst) && self.initialized.load(Ordering::SeqCst)) || method == "notifications/message";
         if let Ok(mut o) = self.outbox.lock() {
             o.extend(tagged);
             if legacy {
@@ -347,10 +357,35 @@ impl Mcp {
 
     pub fn add(self: &Arc<Self>, s: Arc<Session>) {
         if let Ok(mut m) = self.sessions.lock() {
-            // Forget closed sessions; keep at most 64.
+            // Forget closed sessions; cap sessions per-client and globally so one client cannot
+            // evict another client's active sessions.
             m.retain(|_, v| !v.closed.load(Ordering::SeqCst));
-            if m.len() >= 64 {
-                if let Some(k) = m.keys().next().cloned() {
+            let owner = s.caller().map(|c| c.id);
+            let same_owner: Vec<(String, Instant)> = m
+                .iter()
+                .filter(|(_, v)| v.caller().map(|c| c.id) == owner)
+                .map(|(k, v)| (k.clone(), v.created))
+                .collect();
+            if same_owner.len() >= MAX_SESSIONS_PER_CLIENT {
+                if let Some((oldest_key, _)) = same_owner.into_iter().min_by_key(|(_, t)| *t) {
+                    if let Some(old) = m.remove(&oldest_key) {
+                        old.close();
+                    }
+                }
+            }
+            if m.len() >= MAX_SESSIONS {
+                // Evict the oldest session from whichever client currently holds the most sessions.
+                let mut counts: HashMap<Option<String>, usize> = HashMap::new();
+                for v in m.values() {
+                    *counts.entry(v.caller().map(|c| c.id)).or_insert(0) += 1;
+                }
+                let heaviest = counts.into_iter().max_by_key(|(_, n)| *n).map(|(k, _)| k);
+                let victim = m
+                    .iter()
+                    .filter(|(_, v)| heaviest.as_ref().is_none_or(|h| &v.caller().map(|c| c.id) == h))
+                    .min_by_key(|(_, v)| v.created)
+                    .map(|(k, _)| k.clone());
+                if let Some(k) = victim {
                     if let Some(old) = m.remove(&k) {
                         old.close();
                     }
@@ -390,13 +425,43 @@ impl Mcp {
             let mut tick = crate::catalog::events::now();
             while !s.closed.load(Ordering::SeqCst) {
                 tick = crate::catalog::events::wait(tick, Duration::from_secs(5));
+                if s.closed.load(Ordering::SeqCst) {
+                    break;
+                }
+                // Check token revocation / expiry / live scopes so revoked clients stop streaming immediately.
+                let mut can_read = true;
+                if let (Some(caller), Some(clients)) = (s.caller(), me.gate.clients.as_deref()) {
+                    if !caller.trusted {
+                        let now = crate::catalog::clients::now();
+                        match clients.get(&caller.id) {
+                            Some(c) if !c.revoked && !c.expired(now) => {
+                                can_read = c.scopes.contains(&Scope::Read);
+                            }
+                            _ => {
+                                s.close();
+                                me.remove(&s.id);
+                                break;
+                            }
+                        }
+                    } else {
+                        can_read = caller.scopes.contains(&Scope::Read);
+                    }
+                }
                 // Let a burst of changes settle into one check (at most four a second).
                 std::thread::sleep(Duration::from_millis(250));
+                if s.closed.load(Ordering::SeqCst) {
+                    break;
+                }
                 let g = me.handle.meta().generation;
                 if g != generation {
                     generation = g;
                     s.notify("notifications/tools/list_changed", Json::object());
-                    s.notify("notifications/resources/list_changed", Json::object());
+                    if can_read {
+                        s.notify("notifications/resources/list_changed", Json::object());
+                    }
+                }
+                if !can_read {
+                    continue;
                 }
                 let subs: Vec<String> = s.subscriptions.lock().map(|x| x.iter().cloned().collect()).unwrap_or_default();
                 for uri in subs {
@@ -430,9 +495,11 @@ impl Mcp {
         }
         if method == "initialize" {
             session.legacy.store(true, Ordering::SeqCst);
+        } else if method != "ping" && !session.initialized.load(Ordering::SeqCst) && !session.legacy.load(Ordering::SeqCst) {
+            return Some(error(id, INVALID_REQUEST, "session not initialized; send initialize first"));
         }
         if method.starts_with("resources/") {
-            if let Some(c) = session.caller().filter(|c| !c.scopes.contains(&crate::catalog::scopes::Scope::Read)) {
+            if let Some(c) = session.caller().filter(|c| !c.scopes.contains(&Scope::Read)) {
                 return Some(error(id, INVALID_REQUEST, &format!("client \"{}\" lacks the read scope needed for resources", c.name)));
             }
         }
@@ -634,13 +701,28 @@ impl Mcp {
     }
 
     fn call_tool(&self, session: &Session, id: &Json, params: &Json, progress: &mut dyn FnMut(Json) -> bool) -> Option<Json> {
+        self.call_tool_inner(session, id, params, progress, true)
+    }
+
+    fn call_tool_inner(&self, session: &Session, id: &Json, params: &Json, progress: &mut dyn FnMut(Json) -> bool, allow_structured: bool) -> Option<Json> {
         use crate::assistant::deferred;
         let Some(name) = params.get("name").and_then(Json::as_str) else { return Some(error(id, INVALID_PARAMS, "name is missing")) };
-        // The deferred-loading pair: search answers here; a generic call becomes the call it
-        // names (same gate, scopes and confirmations).
+        let caller = session.caller();
+        let origin = match &caller {
+            Some(c) => format!("mcp:{} [{}]", session.client.lock().map(|c| c.clone()).unwrap_or_default(), c.label()),
+            None => format!("mcp:{}", session.client.lock().map(|c| c.clone()).unwrap_or_default()),
+        };
+        // The deferred-loading pair: search requires Scope::Read; a generic call unwraps into
+        // the capability it names (same preflight, gate, scopes and confirmations).
         if name == deferred::SEARCH {
+            if let Some(c) = caller.as_ref().filter(|c| !c.scopes.contains(&Scope::Read)) {
+                let e = CallError::new("forbidden", format!("client \"{}\" lacks the read scope needed for tools_search", c.name));
+                self.handle.log_refused(&origin, deferred::SEARCH, params.get("arguments").unwrap_or(&Json::Null), &e);
+                return Some(response(id, tool_result_for(Err(e), false)));
+            }
             let args = params.get("arguments").cloned().unwrap_or_else(Json::object);
-            return Some(response(id, tool_result(Ok(Value { json: deferred::search(&self.tools(), &args, &|_| None), png: None }))));
+            // `tools_search` declares no `outputSchema`, so omit `structuredContent` per MCP spec.
+            return Some(response(id, tool_result_for(Ok(Value { json: deferred::search(&self.tools(), &args, &|_| None), png: None }), false)));
         }
         if name == deferred::CALL {
             let c = deferred::inner(&crate::assistant::Call { id: String::new(), name: name.to_string(), args: params.get("arguments").cloned().unwrap_or_else(Json::object) });
@@ -650,28 +732,43 @@ impl Mcp {
             let mut p = params.clone();
             p.insert("name", c.name);
             p.insert("arguments", c.args);
-            return self.call_tool(session, id, &p, progress);
+            // `tools_call` declares no `outputSchema`, so omit `structuredContent` per MCP spec.
+            return self.call_tool_inner(session, id, &p, progress, false);
         }
         let meta = self.handle.meta();
         let Some(cap) = meta.find(name).cloned() else { return Some(error(id, INVALID_PARAMS, &format!("Unknown tool: {name}"))) };
+        let has_output_schema = allow_structured && !cap.output.is_null();
         let args = match params.get("arguments") {
             None | Some(Json::Null) => Json::object(),
             Some(a) => a.clone(),
         };
         let token = params.at(&["_meta", "progressToken"]).cloned();
         let key = id.to_compact();
-        let caller = session.caller();
-        let origin = match &caller {
-            Some(c) => format!("mcp:{} [{}]", session.client.lock().map(|c| c.clone()).unwrap_or_default(), c.label()),
-            None => format!("mcp:{}", session.client.lock().map(|c| c.clone()).unwrap_or_default()),
-        };
+        // Run spec::validate & check_paths BEFORE Gate::check / Confirmer::ask.
+        if let Err(e) = self.handle.preflight(&cap.name, &args) {
+            return Some(response(id, tool_result_for(Err(e), has_output_schema)));
+        }
         if let Err(e) = self.gate.check(caller.as_ref(), &cap, &args) {
             self.handle.log_refused(&origin, &cap.name, &args, &e);
             session.log("warning", obj! { "tool" => cap.tool_name(), "ok" => false, "denied" => e.code });
-            return Some(response(id, tool_result(Err(e))));
+            return Some(response(id, tool_result_for(Err(e), has_output_schema)));
+        }
+        // Check if cancelled before dispatch (and remove the cancelled id once handled).
+        let cancelled_early = session
+            .cancelled
+            .lock()
+            .map(|mut c| {
+                let before = c.len();
+                c.retain(|x| x != &key);
+                c.len() != before
+            })
+            .unwrap_or(false);
+        if cancelled_early {
+            return None;
         }
         let started = std::time::Instant::now();
-        let r = match self.handle.call(&cap.name, args, &origin) {
+        let ctx = CallContext { caller: caller.clone(), gate: Some(self.gate.clone()) };
+        let r = match self.handle.call_with_ctx(&cap.name, args, &origin, Some(ctx)) {
             Ok(Started::Done(v)) => Ok(v),
             Ok(Started::Task(task)) => {
                 let already_cancelled = {
@@ -728,7 +825,7 @@ impl Mcp {
         }
         Some(match r {
             Err(e) if e.code == "not_found" && meta.find(name).is_none() => error(id, INVALID_PARAMS, &e.message),
-            r => response(id, tool_result(r)),
+            r => response(id, tool_result_for(r, has_output_schema)),
         })
     }
 }
@@ -770,9 +867,13 @@ pub fn tool_json(c: &Capability) -> Json {
     }
 }
 
-/// A call's outcome as a `tools/call` result: structured content, its JSON as text, and the
-/// picture as an image block; failures are tool errors the model can read.
+/// A call's outcome as a `tools/call` result: structured content (when `outputSchema` is declared),
+/// its JSON as text, and the picture as an image block; failures are tool errors the model can read.
 pub fn tool_result(r: Result<Value, CallError>) -> Json {
+    tool_result_for(r, true)
+}
+
+pub fn tool_result_for(r: Result<Value, CallError>, has_output_schema: bool) -> Json {
     match r {
         Ok(v) => {
             let structured = match &v.json {
@@ -787,7 +888,11 @@ pub fn tool_result(r: Result<Value, CallError>) -> Json {
             if let Some(png) = &v.png {
                 content.push(obj! { "type" => "image", "data" => crate::catalog::util::base64(png), "mimeType" => "image/png" });
             }
-            obj! { "content" => Json::Array(content), "structuredContent" => structured, "isError" => false }
+            let mut out = obj! { "content" => Json::Array(content), "isError" => false };
+            if has_output_schema {
+                out.insert("structuredContent", structured);
+            }
+            out
         }
         Err(e) => obj! { "content" => Json::Array(vec![obj! { "type" => "text", "text" => format!("{}: {}", e.code, e.message) }]), "isError" => true },
     }
@@ -818,6 +923,12 @@ mod tests {
         let s = Session::new("test");
         assert!(mcp.tools().len() > 100);
         let rpc = |id: i64, method: &str, params: Json| obj! { "jsonrpc" => "2.0", "id" => id, "method" => method, "params" => params };
+        // Uninitialized session rejects tools/list (allows ping and initialize).
+        let uninit = mcp.handle(&s, &rpc(0, "tools/list", Json::object()), &mut |_| true).expect("err");
+        assert_eq!(uninit.at(&["error", "code"]).and_then(Json::as_i64), Some(INVALID_REQUEST));
+        assert!(mcp.handle(&s, &rpc(0, "ping", Json::object()), &mut |_| true).and_then(|r| r.get("result").cloned()).is_some());
+        assert!(mcp.handle(&s, &rpc(0, "initialize", obj! { "protocolVersion" => PROTOCOL }), &mut |_| true).and_then(|r| r.get("result").cloned()).is_some());
+        mcp.handle(&s, &obj! { "jsonrpc" => "2.0", "method" => "notifications/initialized" }, &mut |_| true);
         let list = |p: Json| mcp.handle(&s, &rpc(1, "tools/list", p), &mut |_| true).and_then(|r| r.get("result").cloned()).expect("result");
         let all = list(Json::object());
         let n_all = all.get("tools").and_then(Json::as_array).map_or(0, |t| t.len());

@@ -84,17 +84,38 @@ fn lin(src: &dyn Source, p: &str) -> Result<Lin, String> {
 }
 
 impl Lin {
-    fn f(&self, x: &[f32]) -> Vec<f32> {
-        (0..self.o).map(|r| self.b[r] + self.w[r * self.i..(r + 1) * self.i].iter().zip(x).map(|(a, b)| a * b).sum::<f32>()).collect()
+    /// Batched linear projection `Y [tokens, o] = X [tokens, i] · Wᵀ + b` via BLAS/SIMD `sgemm`.
+    fn forward_batch(&self, x: &[f32], tokens: usize) -> Vec<f32> {
+        if tokens == 0 || self.o == 0 {
+            return Vec::new();
+        }
+        let mut y = vec![0.0f32; tokens * self.o];
+        modeldive_analysis::linalg::sgemm(false, true, tokens, self.o, self.i, 1.0, x, &self.w, 0.0, &mut y);
+        for row in y.chunks_exact_mut(self.o) {
+            for (v, &b) in row.iter_mut().zip(&self.b) {
+                *v += b;
+            }
+        }
+        y
     }
 }
 
-fn layer_norm(x: &[f32], p: &(Vec<f32>, Vec<f32>), eps: f32) -> Vec<f32> {
-    let n = x.len() as f32;
+fn layer_norm_slice(x: &[f32], p: &(Vec<f32>, Vec<f32>), eps: f32, out: &mut [f32]) {
+    let n = x.len().max(1) as f32;
     let m = x.iter().sum::<f32>() / n;
     let v = x.iter().map(|a| (a - m) * (a - m)).sum::<f32>() / n;
     let s = 1.0 / (v + eps).sqrt();
-    x.iter().enumerate().map(|(i, a)| (a - m) * s * p.0[i] + p.1[i]).collect()
+    for (i, &a) in x.iter().enumerate() {
+        out[i] = (a - m) * s * p.0[i] + p.1[i];
+    }
+}
+
+fn layer_norm_batch(x: &[f32], n: usize, h: usize, p: &(Vec<f32>, Vec<f32>), eps: f32) -> Vec<f32> {
+    let mut out = vec![0.0f32; n * h];
+    for t in 0..n {
+        layer_norm_slice(&x[t * h..(t + 1) * h], p, eps, &mut out[t * h..(t + 1) * h]);
+    }
+    out
 }
 
 fn gelu(x: f32) -> f32 {
@@ -126,8 +147,8 @@ impl Esm {
             return Err("only rotary ESM (ESM-2 style) is supported; ESM-1b absolute positions are a gap".into());
         }
         let g = |k: &str, d: f64| cfg.get(k).and_then(Json::as_f64).unwrap_or(d);
-        let st = if path.is_file() { path.to_path_buf() } else { dir.join("model.safetensors") };
-        let src = modeldive_core::open(&st).map_err(|e| e.to_string())?;
+        // Pass `path` directly so `modeldive_core::open` handles sharded checkpoints (3B / 15B) as well as single files.
+        let src = modeldive_core::open(path).map_err(|e| e.to_string())?;
         let src = src.as_ref();
         let pre = if src.tensors().iter().any(|t| t.name.starts_with("esm.")) { "esm." } else { "" };
         let layers = g("num_hidden_layers", 0.0) as usize;
@@ -188,76 +209,133 @@ impl Esm {
 
     pub fn forward(&self, ids: &[usize]) -> EsmOut {
         let (h, nh, n) = (self.hidden, self.heads, ids.len());
+        if n == 0 || h == 0 || nh == 0 {
+            return EsmOut { tokens: ids.to_vec(), logits: Vec::new(), hidden: Vec::new(), attn: Vec::new() };
+        }
         let dh = h / nh;
-        let nmask = ids.iter().filter(|&&i| i == self.mask_id).count() as f32;
-        let scale = if self.token_dropout { (1.0 - 0.15 * 0.8) / (1.0 - nmask / n as f32) } else { 1.0 };
-        let mut x: Vec<Vec<f32>> = ids.iter().map(|&i| if self.token_dropout && i == self.mask_id { vec![0.0; h] } else { self.emb[i * h..(i + 1) * h].iter().map(|v| v * scale).collect() }).collect();
-        let inv: Vec<f32> = (0..dh / 2).map(|k| 1.0 / self.theta.powf(2.0 * k as f32 / dh as f32)).collect();
-        let rope = |v: &mut [f32], pos: usize| {
-            for hd in 0..nh {
-                let s = &mut v[hd * dh..(hd + 1) * dh];
-                let half = dh / 2;
-                for k in 0..half {
-                    let a = pos as f32 * inv[k];
-                    let (c, sn) = (a.cos(), a.sin());
-                    let (x1, x2) = (s[k], s[k + half]);
-                    s[k] = x1 * c - x2 * sn;
-                    s[k + half] = x2 * c + x1 * sn;
-                }
+        let vocab_rows = self.emb.len() / h;
+        let nmask = ids.iter().filter(|&&i| i == self.mask_id).count();
+        // Guard `nmask < n` so all-masked sequences never divide by zero.
+        let scale = if self.token_dropout && nmask < n { (1.0 - 0.15 * 0.8) / (1.0 - nmask as f32 / n as f32) } else { 1.0 };
+        let mut x = vec![0.0f32; n * h];
+        for (t, &id) in ids.iter().enumerate() {
+            if self.token_dropout && id == self.mask_id {
+                continue;
             }
-        };
-        let mut attn_all = Vec::new();
-        for b in &self.blocks {
-            let ln: Vec<Vec<f32>> = x.iter().map(|r| layer_norm(r, &b.ln1, self.eps)).collect();
-            let sc = 1.0 / (dh as f32).sqrt();
-            let q: Vec<Vec<f32>> = ln.iter().enumerate().map(|(p, r)| { let mut v: Vec<f32> = b.q.f(r).into_iter().map(|a| a * sc).collect(); rope(&mut v, p); v }).collect();
-            let k: Vec<Vec<f32>> = ln.iter().enumerate().map(|(p, r)| { let mut v = b.k.f(r); rope(&mut v, p); v }).collect();
-            let v: Vec<Vec<f32>> = ln.iter().map(|r| b.v.f(r)).collect();
-            let mut ctx = vec![vec![0.0f32; h]; n];
-            let mut att = Vec::new();
-            for hd in 0..nh {
-                let r = hd * dh..(hd + 1) * dh;
-                let mut a = vec![vec![0.0f32; n]; n];
-                for i in 0..n {
-                    let s: Vec<f32> = (0..n).map(|j| q[i][r.clone()].iter().zip(&k[j][r.clone()]).map(|(x, y)| x * y).sum()).collect();
-                    let m = s.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
-                    let e: Vec<f32> = s.iter().map(|z| (z - m).exp()).collect();
-                    let z: f32 = e.iter().sum();
-                    for j in 0..n {
-                        a[i][j] = e[j] / z;
-                        for d in r.clone() {
-                            ctx[i][d] += a[i][j] * v[j][d];
-                        }
-                    }
-                }
-                att.push(a);
-            }
-            attn_all.push(att);
-            for i in 0..n {
-                let o = b.o.f(&ctx[i]);
-                for d in 0..h {
-                    x[i][d] += o[d];
-                }
-                let l2 = layer_norm(&x[i], &b.ln2, self.eps);
-                let up: Vec<f32> = b.up.f(&l2).into_iter().map(gelu).collect();
-                let dn = b.down.f(&up);
-                for d in 0..h {
-                    x[i][d] += dn[d];
+            if id < vocab_rows {
+                for (dst, &src) in x[t * h..(t + 1) * h].iter_mut().zip(&self.emb[id * h..(id + 1) * h]) {
+                    *dst = src * scale;
                 }
             }
         }
-        let hidden: Vec<Vec<f32>> = x.iter().map(|r| layer_norm(r, &self.ln_after, self.eps)).collect();
+        let half = dh / 2;
+        let inv: Vec<f32> = (0..half).map(|k| 1.0 / self.theta.powf(2.0 * k as f32 / dh as f32)).collect();
+        // Hoist RoPE (cos, sin) tables outside layers & heads.
+        let mut cos_tab = vec![0.0f32; n * half];
+        let mut sin_tab = vec![0.0f32; n * half];
+        for pos in 0..n {
+            for k in 0..half {
+                let a = pos as f32 * inv[k];
+                cos_tab[pos * half + k] = a.cos();
+                sin_tab[pos * half + k] = a.sin();
+            }
+        }
+        let apply_rope = |buf: &mut [f32]| {
+            for pos in 0..n {
+                let cs = &cos_tab[pos * half..(pos + 1) * half];
+                let sn = &sin_tab[pos * half..(pos + 1) * half];
+                let row = &mut buf[pos * h..(pos + 1) * h];
+                for hd in 0..nh {
+                    let s = &mut row[hd * dh..(hd + 1) * dh];
+                    for k in 0..half {
+                        let (x1, x2) = (s[k], s[k + half]);
+                        s[k] = x1 * cs[k] - x2 * sn[k];
+                        s[k + half] = x2 * cs[k] + x1 * sn[k];
+                    }
+                }
+            }
+        };
+        let sc = 1.0 / (dh as f32).sqrt();
+        let mut attn_all = Vec::with_capacity(self.blocks.len());
+        for b in &self.blocks {
+            let ln = layer_norm_batch(&x, n, h, &b.ln1, self.eps);
+            let mut q = b.q.forward_batch(&ln, n);
+            q.iter_mut().for_each(|v| *v *= sc);
+            apply_rope(&mut q);
+            let mut k = b.k.forward_batch(&ln, n);
+            apply_rope(&mut k);
+            let v = b.v.forward_batch(&ln, n);
+
+            // Parallelise multi-head attention across heads using `crate::pool::run`.
+            let mut att: Vec<Vec<Vec<f32>>> = vec![Vec::new(); nh];
+            let mut ctx = vec![0.0f32; n * h];
+            let att_ptr = SharedAttn(att.as_mut_ptr());
+            let ctx_ptr = SharedF32(ctx.as_mut_ptr());
+            let (ap, cp) = (&att_ptr, &ctx_ptr);
+            crate::pool::run(nh, |hd| {
+                let off = hd * dh;
+                let mut a = vec![vec![0.0f32; n]; n];
+                let mut s = vec![0.0f32; n];
+                for i in 0..n {
+                    let qi = &q[i * h + off..i * h + off + dh];
+                    let mut m = f32::NEG_INFINITY;
+                    for j in 0..n {
+                        let kj = &k[j * h + off..j * h + off + dh];
+                        let dot: f32 = qi.iter().zip(kj).map(|(x, y)| x * y).sum();
+                        s[j] = dot;
+                        if dot > m {
+                            m = dot;
+                        }
+                    }
+                    let mut z = 0.0f32;
+                    for val in &mut s {
+                        *val = (*val - m).exp();
+                        z += *val;
+                    }
+                    let inv_z = if z > 0.0 { 1.0 / z } else { 0.0 };
+                    let dst = unsafe { std::slice::from_raw_parts_mut(cp.0.add(i * h + off), dh) };
+                    for j in 0..n {
+                        let w = s[j] * inv_z;
+                        a[i][j] = w;
+                        let vj = &v[j * h + off..j * h + off + dh];
+                        for (d_val, &v_val) in dst.iter_mut().zip(vj) {
+                            *d_val += w * v_val;
+                        }
+                    }
+                }
+                unsafe { *ap.0.add(hd) = a };
+            });
+            attn_all.push(att);
+
+            let o = b.o.forward_batch(&ctx, n);
+            for (dst, src) in x.iter_mut().zip(&o) {
+                *dst += *src;
+            }
+            let l2 = layer_norm_batch(&x, n, h, &b.ln2, self.eps);
+            let mut up = b.up.forward_batch(&l2, n);
+            up.iter_mut().for_each(|v| *v = gelu(*v));
+            let dn = b.down.forward_batch(&up, n);
+            for (dst, src) in x.iter_mut().zip(&dn) {
+                *dst += *src;
+            }
+        }
+        let hidden_flat = layer_norm_batch(&x, n, h, &self.ln_after, self.eps);
         let logits = match &self.lm {
-            Some(lm) => hidden
-                .iter()
-                .map(|r| {
-                    let y: Vec<f32> = lm.dense.f(r).into_iter().map(gelu).collect();
-                    let y = layer_norm(&y, &lm.ln, self.eps);
-                    (0..lm.bias.len()).map(|t| lm.bias[t] + self.emb[t * h..(t + 1) * h].iter().zip(&y).map(|(a, b)| a * b).sum::<f32>()).collect()
-                })
-                .collect(),
+            Some(lm) => {
+                let mut y = lm.dense.forward_batch(&hidden_flat, n);
+                y.iter_mut().for_each(|v| *v = gelu(*v));
+                let y = layer_norm_batch(&y, n, h, &lm.ln, self.eps);
+                let vlen = lm.bias.len();
+                let mut out_lg = vec![0.0f32; n * vlen];
+                modeldive_analysis::linalg::sgemm(false, true, n, vlen, h, 1.0, &y, &self.emb[..vlen * h], 0.0, &mut out_lg);
+                out_lg
+                    .chunks_exact(vlen)
+                    .map(|row| row.iter().zip(&lm.bias).map(|(&a, &b)| a + b).collect())
+                    .collect()
+            }
             None => Vec::new(),
         };
+        let hidden = hidden_flat.chunks_exact(h).map(|r| r.to_vec()).collect();
         EsmOut { tokens: ids.to_vec(), logits, hidden, attn: attn_all }
     }
 
@@ -266,6 +344,9 @@ impl Esm {
     pub fn contacts(&self, out: &EsmOut) -> Vec<Vec<f32>> {
         let n = out.tokens.len();
         let l = n.saturating_sub(2);
+        if l == 0 {
+            return Vec::new();
+        }
         let mut feats: Vec<Vec<Vec<f32>>> = Vec::new();
         for layer in &out.attn {
             for a in layer {
@@ -277,9 +358,11 @@ impl Esm {
                 }
                 let rs: Vec<f32> = s.iter().map(|r| r.iter().sum()).collect();
                 let tot: f32 = rs.iter().sum();
-                for i in 0..l {
-                    for j in 0..l {
-                        s[i][j] -= rs[i] * rs[j] / tot;
+                if tot > 1e-12 {
+                    for i in 0..l {
+                        for j in 0..l {
+                            s[i][j] -= rs[i] * rs[j] / tot;
+                        }
                     }
                 }
                 feats.push(s);
@@ -302,36 +385,68 @@ impl Esm {
 
     /// Masked-marginal mutation scan: for every residue, mask it and score each amino acid as
     /// log p(aa) − log p(wild type). Rows = positions, columns = [`AMINO`].
+    /// Returns empty when the checkpoint has no LM head (`EsmModel`).
     pub fn mutation_scan(&self, seq: &str) -> Vec<Vec<f32>> {
+        if self.lm.is_none() {
+            return Vec::new();
+        }
+        let len = seq.chars().count();
+        if len == 0 {
+            return Vec::new();
+        }
         let ids = self.encode(seq);
-        (0..seq.chars().count())
-            .map(|p| {
-                let mut m = ids.clone();
-                m[p + 1] = self.mask_id;
-                let o = self.forward(&m);
-                let lg = &o.logits[p + 1];
-                let mx = lg.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
-                let lse = mx + lg.iter().map(|x| (x - mx).exp()).sum::<f32>().ln();
-                let wt = lg[ids[p + 1]] - lse;
-                AMINO.chars().map(|a| lg[self.id(&a.to_string())] - lse - wt).collect()
-            })
-            .collect()
+        let aa_ids: Vec<usize> = AMINO.chars().map(|a| self.id(&a.to_string())).collect();
+        let mut rows: Vec<Vec<f32>> = vec![Vec::new(); len];
+        let ptr = SharedRows(rows.as_mut_ptr());
+        let sp = &ptr;
+        crate::pool::run(len, |p| {
+            let mut m = ids.clone();
+            m[p + 1] = self.mask_id;
+            let o = self.forward(&m);
+            let lg = &o.logits[p + 1];
+            let mx = lg.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
+            let lse = mx + lg.iter().map(|x| (x - mx).exp()).sum::<f32>().ln();
+            let wt = lg[ids[p + 1]] - lse;
+            let row: Vec<f32> = aa_ids.iter().map(|&aid| lg[aid] - lse - wt).collect();
+            unsafe { *sp.0.add(p) = row };
+        });
+        rows
     }
 
     /// Pseudo-log-likelihood of a sequence (sum over masked marginals of the true residue).
+    /// Returns `f32::NAN` when the checkpoint has no LM head.
     pub fn pseudo_ll(&self, seq: &str) -> f32 {
+        if self.lm.is_none() {
+            return f32::NAN;
+        }
         let ids = self.encode(seq);
-        (1..ids.len() - 1)
-            .map(|p| {
-                let mut m = ids.clone();
-                m[p] = self.mask_id;
-                let lg = &self.forward(&m).logits[p];
-                let mx = lg.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
-                lg[ids[p]] - mx - lg.iter().map(|x| (x - mx).exp()).sum::<f32>().ln()
-            })
-            .sum()
+        let n = ids.len().saturating_sub(2);
+        if n == 0 {
+            return 0.0;
+        }
+        let mut scores = vec![0.0f32; n];
+        let ptr = SharedF32(scores.as_mut_ptr());
+        let sp = &ptr;
+        crate::pool::run(n, |idx| {
+            let p = idx + 1;
+            let mut m = ids.clone();
+            m[p] = self.mask_id;
+            let o = self.forward(&m);
+            let lg = &o.logits[p];
+            let mx = lg.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
+            let val = lg[ids[p]] - mx - lg.iter().map(|x| (x - mx).exp()).sum::<f32>().ln();
+            unsafe { *sp.0.add(idx) = val };
+        });
+        scores.iter().sum()
     }
 }
+
+struct SharedF32(*mut f32);
+unsafe impl Sync for SharedF32 {}
+struct SharedRows(*mut Vec<f32>);
+unsafe impl Sync for SharedRows {}
+struct SharedAttn(*mut Vec<Vec<f32>>);
+unsafe impl Sync for SharedAttn {}
 
 pub const AMINO: &str = "ACDEFGHIKLMNPQRSTVWY";
 const DEFAULT_VOCAB: &str = "<cls> <pad> <eos> <unk> L A G V S E R T I D P K Q N F Y M H W C X B U Z O . - <null_1> <mask>";

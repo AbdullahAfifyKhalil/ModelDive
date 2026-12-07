@@ -163,6 +163,10 @@ pub struct Node {
     pub enabled: bool,
     pub focused: bool,
     pub selected: bool,
+    /// Character caret offset (for text controls), used by VoiceOver / AT-SPI2 / UIA.
+    pub caret: Option<usize>,
+    /// Character selection range `(start, end)` (for text controls).
+    pub selection: Option<(usize, usize)>,
 }
 
 /// What a screen reader (or a test) asks a node to do.
@@ -178,7 +182,7 @@ pub enum Action {
 
 impl Node {
     pub fn new(id: u64, role: Role, label: &str, rect: Rect) -> Node {
-        Node { id, parent: None, role, label: label.to_string(), value: None, range: None, rect, enabled: true, focused: false, selected: false }
+        Node { id, parent: None, role, label: label.to_string(), value: None, range: None, rect, enabled: true, focused: false, selected: false, caret: None, selection: None }
     }
 }
 

@@ -19,14 +19,11 @@
 
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use super::netbuild::Net;
 use super::plain::{Enc, PlainSource};
 use crate::codec::flatbuf::{self, Table};
 use crate::{bail, obj, Json, Result, Source, Storage};
-
-static TMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 pub fn sniff(head: &[u8]) -> bool {
     head.get(4..8) == Some(b"ET12")
@@ -1343,76 +1340,57 @@ fn parse_coreml_delegate(payload: &[u8]) -> (Option<CoreMlParsed>, Json) {
         mlmodel_bytes = Some(payload.to_vec());
         detected_fmt = "Core ML .mlmodel protobuf";
     } else if payload.starts_with(b"PK\x03\x04") {
-        // Scan ZIP entries for `.mlmodel` and `weight.bin` using our native zip reader.
-        let mut dir_tmp = std::env::temp_dir();
-        let seq = TMP_COUNTER.fetch_add(1, Ordering::Relaxed);
-        dir_tmp.push(format!("modeldive_et_zip_{}_{seq}.zip", std::process::id()));
-        if std::fs::write(&dir_tmp, payload).is_ok() {
-            if let Ok(zblob) = crate::blob::Blob::open(&dir_tmp) {
-                if let Ok(z) = super::zip::Zip::open(&zblob) {
-                    for entry in &z.entries {
-                        if entry.name.ends_with(".mlmodel") && mlmodel_bytes.is_none() {
-                            if let Ok(b) = entry.read_all(&zblob) {
-                                mlmodel_bytes = Some(b);
-                                detected_fmt = "Core ML .mlpackage ZIP";
-                            }
-                        } else if entry.name.ends_with("weight.bin") && weight_bytes.is_none() {
-                            if let Ok(b) = entry.read_all(&zblob) {
-                                weight_bytes = Some(b);
-                            }
-                        }
+        // Scan ZIP entries in memory (no temporary files on disk) for `.mlmodel` and `weight.bin`.
+        let zblob = crate::blob::Blob::from_memory("coreml_delegate.zip", payload.to_vec());
+        if let Ok(z) = super::zip::Zip::open(&zblob) {
+            for entry in &z.entries {
+                if entry.name.ends_with(".mlmodel") && mlmodel_bytes.is_none() {
+                    if let Ok(b) = entry.read_all(&zblob) {
+                        mlmodel_bytes = Some(b);
+                        detected_fmt = "Core ML .mlpackage ZIP";
+                    }
+                } else if entry.name.ends_with("weight.bin") && weight_bytes.is_none() {
+                    if let Ok(b) = entry.read_all(&zblob) {
+                        weight_bytes = Some(b);
                     }
                 }
             }
-            let _ = std::fs::remove_file(&dir_tmp);
         }
     }
 
     if let Some(spec) = mlmodel_bytes {
-        let mut dir = std::env::temp_dir();
-        let seq = TMP_COUNTER.fetch_add(1, Ordering::Relaxed);
-        dir.push(format!("modeldive_et_cml_{}_{seq}", std::process::id()));
-        if std::fs::create_dir_all(&dir).is_ok() {
-            let model_path = dir.join("model.mlmodel");
-            let write_ok = std::fs::write(&model_path, &spec).is_ok()
-                && match &weight_bytes {
-                    Some(w) => std::fs::create_dir_all(dir.join("weights")).is_ok() && std::fs::write(dir.join("weights").join("weight.bin"), w).is_ok(),
-                    None => true,
-                };
-            let opened = if write_ok { super::coreml::open(&model_path).ok() } else { None };
-            let _ = std::fs::remove_dir_all(&dir);
-            if let Some(cml) = opened {
-                let mut info = obj! {
-                    "payload_format" => detected_fmt,
-                    "coreml_kind" => cml.metadata.get("model_type").or_else(|| cml.metadata.get("kind")).and_then(Json::as_str).unwrap_or("mlmodel"),
-                    "specification_version" => cml.metadata.get("specification_version").and_then(Json::as_i64).unwrap_or(0),
-                    "tensors" => cml.tensors().len() as u64,
-                };
-                if let Some(ins) = cml.metadata.get("inputs") {
-                    info.insert("inputs", ins.clone());
-                }
-                if let Some(outs) = cml.metadata.get("outputs") {
-                    info.insert("outputs", outs.clone());
-                }
-                if let Some(ops) = cml.extras.get("operators") {
-                    info.insert("operators", ops.clone());
-                }
-                if let Some(graph) = cml.graph.clone() {
-                    let mut consts = Vec::new();
-                    for (ti, t) in cml.tensors.iter().enumerate() {
-                        if let Some(vals) = cml.values.get(ti).filter(|v| !v.is_empty()) {
-                            let sh: Vec<i64> = t.shape.iter().map(|&d| d as i64).collect();
-                            consts.push((t.name.clone(), sh, vals.clone()));
-                        }
-                    }
-                    info.insert("lowered", true);
-                    return (Some(CoreMlParsed { graph, consts }), info);
-                }
-                if let Some(note) = cml.metadata.get("graph_note").and_then(Json::as_str) {
-                    info.insert("graph_note", note);
-                }
-                return (None, info);
+        let opened = super::coreml::open_bytes(Path::new("model.mlmodel"), &spec, weight_bytes).ok();
+        if let Some(cml) = opened {
+            let mut info = obj! {
+                "payload_format" => detected_fmt,
+                "coreml_kind" => cml.metadata.get("model_type").or_else(|| cml.metadata.get("kind")).and_then(Json::as_str).unwrap_or("mlmodel"),
+                "specification_version" => cml.metadata.get("specification_version").and_then(Json::as_i64).unwrap_or(0),
+                "tensors" => cml.tensors().len() as u64,
+            };
+            if let Some(ins) = cml.metadata.get("inputs") {
+                info.insert("inputs", ins.clone());
             }
+            if let Some(outs) = cml.metadata.get("outputs") {
+                info.insert("outputs", outs.clone());
+            }
+            if let Some(ops) = cml.extras.get("operators") {
+                info.insert("operators", ops.clone());
+            }
+            if let Some(graph) = cml.graph.clone() {
+                let mut consts = Vec::new();
+                for (ti, t) in cml.tensors.iter().enumerate() {
+                    if let Some(vals) = cml.values.get(ti).filter(|v| !v.is_empty()) {
+                        let sh: Vec<i64> = t.shape.iter().map(|&d| d as i64).collect();
+                        consts.push((t.name.clone(), sh, vals.clone()));
+                    }
+                }
+                info.insert("lowered", true);
+                return (Some(CoreMlParsed { graph, consts }), info);
+            }
+            if let Some(note) = cml.metadata.get("graph_note").and_then(Json::as_str) {
+                info.insert("graph_note", note);
+            }
+            return (None, info);
         }
     }
 

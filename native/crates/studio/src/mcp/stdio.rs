@@ -2,6 +2,7 @@
 //! written to stdout; logs go to stderr). Each request runs on its own thread so a
 //! `notifications/cancelled` can arrive while it works.
 
+use std::collections::VecDeque;
 use std::io::{BufRead, Write};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Condvar, Mutex};
@@ -9,12 +10,14 @@ use std::time::Duration;
 
 use modeldive_core::Json;
 
-use super::{error, Mcp, Session, PARSE_ERROR};
+use super::{error, Mcp, Session, INTERNAL_ERROR, PARSE_ERROR};
 
 /// Longest line accepted (bytes).
 const MAX_LINE: usize = 16 << 20;
 /// Maximum concurrent request worker threads on one stdio session.
 const MAX_WORKERS: usize = 16;
+/// Maximum pending requests queued behind saturated workers (never blocks stdin reading).
+const MAX_QUEUED: usize = 64;
 
 enum LineError {
     TooLong,
@@ -64,7 +67,60 @@ pub fn serve(mcp: Arc<Mcp>, input: impl BufRead, output: impl Write + Send + 'st
         })
     };
     let inflight = Arc::new((Mutex::new(0usize), Condvar::new()));
-    let mut workers: Vec<std::thread::JoinHandle<()>> = Vec::new();
+    let queue: Arc<(Mutex<(VecDeque<Json>, bool)>, Condvar)> = Arc::new((Mutex::new((VecDeque::new(), false)), Condvar::new()));
+    // Dispatcher thread: drains queued requests into bounded worker threads so the stdin reader
+    // NEVER blocks when all 16 workers are busy — `notifications/cancelled` and `ping` always
+    // process immediately on the reader thread.
+    let dispatcher = {
+        let (mcp, session, send, queue, inflight) = (mcp.clone(), session.clone(), send.clone(), queue.clone(), inflight.clone());
+        std::thread::Builder::new().name("mcp-stdio-dispatch".into()).spawn(move || {
+            let mut workers: Vec<std::thread::JoinHandle<()>> = Vec::new();
+            loop {
+                let msg = {
+                    let (lock, cvar) = &*queue;
+                    let mut st = lock.lock().unwrap_or_else(|e| e.into_inner());
+                    while st.0.is_empty() && !st.1 {
+                        st = cvar.wait(st).unwrap_or_else(|e| e.into_inner());
+                    }
+                    match st.0.pop_front() {
+                        Some(m) => m,
+                        None => break,
+                    }
+                };
+                let mut still = Vec::with_capacity(workers.len());
+                for h in workers.drain(..) {
+                    if h.is_finished() {
+                        let _ = h.join();
+                    } else {
+                        still.push(h);
+                    }
+                }
+                workers = still;
+                {
+                    let (lock, cvar) = &*inflight;
+                    let mut count = lock.lock().unwrap_or_else(|e| e.into_inner());
+                    while *count >= MAX_WORKERS {
+                        count = cvar.wait(count).unwrap_or_else(|e| e.into_inner());
+                    }
+                    *count += 1;
+                }
+                let guard = WorkerGuard(inflight.clone());
+                let (mcp, session, send) = (mcp.clone(), session.clone(), send.clone());
+                if let Ok(h) = std::thread::Builder::new().name("mcp-stdio-req".into()).spawn(move || {
+                    let _guard = guard;
+                    let mut progress = |n: Json| send(&n);
+                    if let Some(r) = mcp.handle(&session, &msg, &mut progress) {
+                        send(&r);
+                    }
+                }) {
+                    workers.push(h);
+                }
+            }
+            for h in workers {
+                let _ = h.join();
+            }
+        })
+    };
     let mut reader = input;
     let mut buf = Vec::new();
     loop {
@@ -95,46 +151,37 @@ pub fn serve(mcp: Arc<Mcp>, input: impl BufRead, output: impl Write + Send + 'st
                 continue;
             }
         };
-        let (mcp, session, send) = (mcp.clone(), session.clone(), send.clone());
         let is_request = msg.get("id").is_some() && msg.get("method").is_some();
-        let work = move || {
+        let is_fast_inline = !is_request || msg.get("method").and_then(Json::as_str) == Some("ping");
+        if is_fast_inline {
+            // Handle notifications (including `notifications/cancelled`) and `ping` directly on
+            // the reader thread without waiting for busy workers.
             let mut progress = |n: Json| send(&n);
             if let Some(r) = mcp.handle(&session, &msg, &mut progress) {
                 send(&r);
             }
-        };
-        if is_request {
-            let mut still = Vec::with_capacity(workers.len());
-            for h in workers.drain(..) {
-                if h.is_finished() {
-                    let _ = h.join();
-                } else {
-                    still.push(h);
-                }
-            }
-            workers = still;
-            {
-                let (lock, cvar) = &*inflight;
-                let mut count = lock.lock().unwrap_or_else(|e| e.into_inner());
-                while *count >= MAX_WORKERS {
-                    count = cvar.wait(count).unwrap_or_else(|e| e.into_inner());
-                }
-                *count += 1;
-            }
-            let guard = WorkerGuard(inflight.clone());
-            if let Ok(h) = std::thread::Builder::new().name("mcp-stdio-req".into()).spawn(move || {
-                let _guard = guard;
-                work();
-            }) {
-                workers.push(h);
-            }
         } else {
-            work();
+            let (lock, cvar) = &*queue;
+            let mut st = lock.lock().unwrap_or_else(|e| e.into_inner());
+            if st.0.len() >= MAX_QUEUED {
+                let id = msg.get("id").cloned().unwrap_or(Json::Null);
+                drop(st);
+                send(&error(&id, INTERNAL_ERROR, "too many queued requests; retry later"));
+            } else {
+                st.0.push_back(msg);
+                cvar.notify_one();
+            }
         }
     }
-    // Wait for every in-flight request to finish writing its response before closing stdin/stdout.
-    for h in workers {
-        let _ = h.join();
+    // Signal EOF to dispatcher and wait for every in-flight request to finish writing its response.
+    {
+        let (lock, cvar) = &*queue;
+        let mut st = lock.lock().unwrap_or_else(|e| e.into_inner());
+        st.1 = true;
+        cvar.notify_all();
+    }
+    if let Ok(d) = dispatcher {
+        let _ = d.join();
     }
     session.close();
     mcp.remove(&session.id);

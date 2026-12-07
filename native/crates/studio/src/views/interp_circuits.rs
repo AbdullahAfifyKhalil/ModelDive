@@ -285,6 +285,9 @@ impl View for Circuits {
         self.tuned_path = None;
         self.run = true;
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         [self.graph.as_ref().map(|j| j.result.is_none()), self.attrib.as_ref().map(|j| j.result.is_none()), self.comp.as_ref().map(|j| j.result.is_none()), self.lens.as_ref().map(|j| j.result.is_none()), self.train.as_ref().map(|j| j.result.is_none())].contains(&Some(true))
     }
@@ -408,7 +411,12 @@ impl View for Circuits {
                 self.run = !self.has_job();
             }
         }
+        self.advanced = ctx.settings.advanced_controls;
         disclosure_toggle(ui, ui.at(tabs_r, tabs_r.w - dw, dw, tabs_r.y + 1.0, 28.0), &mut self.advanced);
+        if self.advanced != ctx.settings.advanced_controls {
+            ctx.settings.advanced_controls = self.advanced;
+            ctx.settings.save_async();
+        }
         let running = self.job_running();
         let (prompt_r, rest) = rest.take_top(42.0);
         let changed = prompt_box(ui, Rect::new(prompt_r.x, prompt_r.y, prompt_r.w, 34.0), ("circuits-text", &tr("Look")), &mut ctx.ws, &mut self.sync, &mut self.text, running);
@@ -602,7 +610,7 @@ impl Circuits {
         let n = res.tokens.len();
         let rtl = ui.state.rtl;
         let col = |k: f32| if rtl { graph_r.right() - graph_r.w * k } else { graph_r.x + graph_r.w * k };
-        let keep_part = |p: &Part| match if self.advanced { self.part_filter } else { 0 } {
+        let keep_part = |p: &Part| match self.part_filter {
             1 => matches!(p, Part::Head(..)),
             2 => !matches!(p, Part::Head(..)),
             _ => true,
@@ -616,8 +624,8 @@ impl Circuits {
         let out_pos = (col(0.9), graph_r.y + graph_r.h * 0.5);
         let max_e = g.edges.iter().map(|e| e.2.abs()).fold(1e-6f32, f32::max);
         let max_n = shown_nodes.iter().map(|(_, n)| n.1.abs()).fold(1e-6f32, f32::max);
-        let prune = if self.advanced { self.edge_prune } else { 0.0 };
-        let sign = |v: f32, a: f32| if v >= 0.0 { t.diverging(0.5 + 0.5 * a) } else { t.diverging(0.5 - 0.5 * a) };
+        let prune = self.edge_prune;
+        let sign = |v: f32, a: f32| if v >= 0.0 { t.diverging(a) } else { t.diverging(-a) };
         for &(i, k, w) in &g.edges {
             let Some(&slot) = node_slot.get(&k) else { continue };
             let s = w.abs() / max_e;
@@ -696,7 +704,7 @@ impl Circuits {
         };
         ui.label(Rect::new(area.x, area.y + 20.0, area.w, 18.0), &how, 11.5, Font::Regular, t.muted);
         let methods: [(&str, &Vec<f32>); 3] = [(mark("Occlusion (zero the token's embedding)"), &r.occlusion), (mark("Gradient × input"), &r.grad_input), (mark("Integrated gradients (8 steps from zero)"), &r.integrated)];
-        let selected_method = if self.advanced { self.attrib_method } else { 3 };
+        let selected_method = self.attrib_method;
         let mut y = area.y + 48.0;
         for (idx, (name, vals)) in methods.iter().enumerate() {
             if selected_method != 0 && selected_method != idx + 1 {
@@ -706,7 +714,7 @@ impl Circuits {
             y += 22.0;
             let m = vals.iter().map(|v| v.abs()).fold(1e-9f32, f32::max);
             let tip = |i: usize| trf("“{}”: {} toward “{}”", &[&crate::components::tokens::plain(&res.tokens[i]), &format!("{:+.3}", vals[i]), &res.a]);
-            let fill = |i: usize| t.diverging(0.5 + 0.5 * (vals[i] / m));
+            let fill = |i: usize| t.diverging(vals[i] / m);
             let (_, h) = chips(ui, Rect::new(area.x, y, area.w, 200.0), &res.tokens, &fill, None, None, &tip);
             y += h + 14.0;
         }
@@ -726,7 +734,7 @@ impl Circuits {
         let rows: Vec<(String, Vec<(String, f32)>)> = res
             .rows
             .iter()
-            .filter(|(name, _)| match if self.advanced { self.part_filter } else { 0 } {
+            .filter(|(name, _)| match self.part_filter {
                 1 => name.contains('H') || name.contains("head"),
                 2 => name.contains("MLP") || name.contains("mlp"),
                 _ => true,
@@ -792,7 +800,7 @@ impl Circuits {
         let tuned_name = tr("tuned");
         let mut series = vec![Series { name: &plain_name, values: &plain, color: t.series }];
         if has_tuned {
-            series.push(Series { name: &tuned_name, values: &tuned, color: t.diverging(0.15) });
+            series.push(Series { name: &tuned_name, values: &tuned, color: t.diverging(-0.75) });
         }
         charts::line_chart(ui, Rect::new(chart.x, chart.y + 22.0, chart.w, (chart.h - 60.0).min(320.0)), &series, &|i| if i == 0 { tr("embed") } else { format!("{}", i - 1) });
         if !res.note.is_empty() {

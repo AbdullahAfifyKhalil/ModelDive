@@ -23,6 +23,10 @@ pub struct Entry {
 pub struct Imatrix {
     /// Keyed by the GGUF tensor name (blk.0.attn_q.weight, …).
     pub entries: HashMap<String, Entry>,
+    /// Per-expert token counts for stacked MoE expert tensors (`blk.L.ffn_*_exps.weight`).
+    /// When present with length `n_exp > 1`, `entries[name].sums` holds `n_exp * cols` values and
+    /// each expert slice `e` is normalised by `expert_counts[name][e]` independently.
+    pub expert_counts: HashMap<String, Vec<u64>>,
     pub chunks: usize,
     pub chunk_size: usize,
     pub dataset: String,
@@ -31,6 +35,30 @@ pub struct Imatrix {
 /// The GGUF name for a tensor name as the engine sees it (Hugging Face names).
 fn gguf_name(engine_name: &str) -> String {
     super::input::gguf_name(engine_name).unwrap_or_else(|| engine_name.to_string())
+}
+
+/// Parses an MoE expert tag (either `...#{e}` from stacked `Linear::load_part` or
+/// `model.layers.{l}.*.experts.{e}.{proj}.weight`) into `(stacked_gguf_name, expert_index)`.
+fn parse_moe_tag(tag: &str) -> Option<(String, usize)> {
+    if let Some((base, idx_s)) = tag.rsplit_once('#') {
+        let e: usize = idx_s.parse().ok()?;
+        return Some((gguf_name(base), e));
+    }
+    let rest = tag.strip_prefix("model.layers.")?;
+    let (l_s, after_l) = rest.split_once('.')?;
+    let l: usize = l_s.parse().ok()?;
+    let exp_pos = after_l.find("experts.")?;
+    let after_exp = &after_l[exp_pos + "experts.".len()..];
+    let (e_s, proj) = after_exp.split_once('.')?;
+    let e: usize = e_s.parse().ok()?;
+    let role = match proj {
+        "gate_proj.weight" | "w1.weight" => "ffn_gate_exps.weight",
+        "up_proj.weight" | "w3.weight" => "ffn_up_exps.weight",
+        "down_proj.weight" | "w2.weight" => "ffn_down_exps.weight",
+        "gate_up_proj.weight" => "ffn_gate_up_exps.weight",
+        _ => return None,
+    };
+    Some((format!("blk.{l}.{role}"), e))
 }
 
 #[derive(Clone, Debug)]
@@ -57,17 +85,47 @@ pub fn compute(model: &Model, ids: &[u32], dataset: &str, opts: &Options, progre
     if opts.max_chunks > 0 {
         n_chunks = n_chunks.min(opts.max_chunks);
     }
-    let acc: Arc<Mutex<HashMap<String, Entry>>> = Arc::new(Mutex::new(HashMap::new()));
+    let n_experts = model.experts;
+    let acc: Arc<Mutex<(HashMap<String, Entry>, HashMap<String, Vec<u64>>)>> = Arc::new(Mutex::new((HashMap::new(), HashMap::new())));
     let sink = acc.clone();
     let process_output = opts.process_output;
     let tap: Arc<crate::linear::Tap> = Arc::new(move |name: &str, x: &[f32], tokens: usize| {
+        if tokens == 0 {
+            return;
+        }
+        let cols = x.len() / tokens;
+        if cols == 0 {
+            return;
+        }
+        if let Some((stacked, ex)) = parse_moe_tag(name) {
+            let n_exp = n_experts.max(ex + 1);
+            let mut guard = sink.lock().unwrap();
+            let (m, ec) = &mut *guard;
+            let cts = ec.entry(stacked.clone()).or_insert_with(|| vec![0u64; n_exp]);
+            if cts.len() <= ex {
+                cts.resize(ex + 1, 0);
+            }
+            let cur_n = cts.len();
+            let e = m.entry(stacked).or_insert_with(|| Entry { sums: vec![0.0; cur_n * cols], count: 0 });
+            if e.sums.len() < cur_n * cols {
+                e.sums.resize(cur_n * cols, 0.0);
+            }
+            let slice = &mut e.sums[ex * cols..(ex + 1) * cols];
+            for t in 0..tokens {
+                for (s, v) in slice.iter_mut().zip(&x[t * cols..(t + 1) * cols]) {
+                    *s += v * v;
+                }
+            }
+            cts[ex] += tokens as u64;
+            e.count += tokens as u64;
+            return;
+        }
         let g = gguf_name(name);
         if !process_output && (g == "output.weight" || g == "token_embd.weight") {
             return;
         }
-        let cols = x.len() / tokens.max(1);
-        let mut m = sink.lock().unwrap();
-        let e = m.entry(g).or_insert_with(|| Entry { sums: vec![0.0; cols], count: 0 });
+        let mut guard = sink.lock().unwrap();
+        let e = guard.0.entry(g).or_insert_with(|| Entry { sums: vec![0.0; cols], count: 0 });
         if e.sums.len() != cols {
             return;
         }
@@ -88,20 +146,33 @@ pub fn compute(model: &Model, ids: &[u32], dataset: &str, opts: &Options, progre
         progress((c + 1) as f64 / n_chunks as f64, &format!("chunk {} of {n_chunks}", c + 1));
     }
     drop(_guard);
-    let entries = std::mem::take(&mut *acc.lock().unwrap());
-    Ok(Imatrix { entries, chunks: n_chunks, chunk_size: chunk, dataset: dataset.to_string() })
+    let (entries, expert_counts) = std::mem::take(&mut *acc.lock().unwrap());
+    Ok(Imatrix { entries, expert_counts, chunks: n_chunks, chunk_size: chunk, dataset: dataset.to_string() })
 }
 
 impl Imatrix {
+    fn normalized_values(&self, k: &str, e: &Entry) -> Vec<f32> {
+        if let Some(cts) = self.expert_counts.get(k).filter(|c| c.len() > 1 && e.sums.len().is_multiple_of(c.len())) {
+            let cols = e.sums.len() / cts.len();
+            let mut out = Vec::with_capacity(e.sums.len());
+            for (ex, &cnt) in cts.iter().enumerate() {
+                let slice = &e.sums[ex * cols..(ex + 1) * cols];
+                if cnt == 0 {
+                    out.extend(std::iter::repeat_n(1.0f32, cols));
+                } else {
+                    let c = cnt as f32;
+                    out.extend(slice.iter().map(|&s| s / c));
+                }
+            }
+            return out;
+        }
+        let c = e.count.max(1) as f32;
+        e.sums.iter().map(|s| if e.count == 0 { 1.0 } else { s / c }).collect()
+    }
+
     /// Mean squared activation per column (what the quantisers weight by).
     pub fn weights(&self) -> HashMap<String, Vec<f32>> {
-        self.entries
-            .iter()
-            .map(|(k, e)| {
-                let c = e.count.max(1) as f32;
-                (k.clone(), e.sums.iter().map(|s| if e.count == 0 { 1.0 } else { s / c }).collect())
-            })
-            .collect()
+        self.entries.iter().map(|(k, e)| (k.clone(), self.normalized_values(k, e))).collect()
     }
 
     pub fn save(&self, path: &Path) -> Result<()> {
@@ -116,19 +187,19 @@ impl Imatrix {
         let ncall = self.chunks.max(1) as i32;
         for n in names {
             let e = &self.entries[n];
+            let norm = self.normalized_values(n, e);
             out.extend((n.len() as i32).to_le_bytes());
             out.extend(n.as_bytes());
             out.extend(ncall.to_le_bytes());
-            out.extend((e.sums.len() as i32).to_le_bytes());
-            for s in &e.sums {
-                let (v, c) = if e.count == 0 { (1.0, 1.0) } else { (*s, e.count as f32) };
-                out.extend(((v / c) * ncall as f32).to_le_bytes());
+            out.extend((norm.len() as i32).to_le_bytes());
+            for v in norm {
+                out.extend((v * ncall as f32).to_le_bytes());
             }
         }
         out.extend((self.chunks as i32).to_le_bytes());
         out.extend((self.dataset.len() as i32).to_le_bytes());
         out.extend(self.dataset.as_bytes());
-        std::fs::write(path, out)?;
+        modeldive_core::map::atomic_write(path, &out)?;
         Ok(())
     }
 
@@ -144,16 +215,39 @@ impl Imatrix {
         let mut decl = Vec::new();
         for n in &names {
             let e = &self.entries[*n];
-            decl.push((format!("{n}.in_sum2"), vec![e.sums.len() as u64, 1], 0));
-            decl.push((format!("{n}.counts"), vec![1, 1], 0));
+            if let Some(cts) = self.expert_counts.get(*n).filter(|c| c.len() > 1 && e.sums.len().is_multiple_of(c.len())) {
+                let cols = (e.sums.len() / cts.len()) as u64;
+                let nexp = cts.len() as u64;
+                decl.push((format!("{n}.in_sum2"), vec![cols, nexp], 0));
+                decl.push((format!("{n}.counts"), vec![1, nexp], 0));
+            } else {
+                decl.push((format!("{n}.in_sum2"), vec![e.sums.len() as u64, 1], 0));
+                decl.push((format!("{n}.counts"), vec![1, 1], 0));
+            }
         }
-        let mut w = Writer::create(path, &kvs, &decl)?;
-        for n in names {
-            let e = &self.entries[n];
-            w.write_tensor(&e.sums.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>())?;
-            w.write_tensor(&(e.count as f32).to_le_bytes())?;
+        let part = path.with_extension(format!("gguf.{}.part", std::process::id()));
+        let mut w = Writer::create(&part, &kvs, &decl)?;
+        let res = (|| -> Result<()> {
+            for n in &names {
+                let e = &self.entries[*n];
+                w.write_tensor(&e.sums.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>())?;
+                if let Some(cts) = self.expert_counts.get(*n).filter(|c| c.len() > 1 && e.sums.len().is_multiple_of(c.len())) {
+                    w.write_tensor(&cts.iter().flat_map(|&c| (c as f32).to_le_bytes()).collect::<Vec<u8>>())?;
+                } else {
+                    w.write_tensor(&(e.count as f32).to_le_bytes())?;
+                }
+            }
+            w.finish()?;
+            Ok(())
+        })();
+        if let Err(e) = res {
+            std::fs::remove_file(&part).ok();
+            return Err(e);
         }
-        w.finish()?;
+        if let Err(e) = modeldive_core::map::atomic_replace(&part, path) {
+            std::fs::remove_file(&part).ok();
+            return Err(e.into());
+        }
         Ok(())
     }
 
@@ -163,6 +257,7 @@ impl Imatrix {
             let g = GgufFile::open(path)?;
             let mut f = std::fs::File::open(path)?;
             let mut entries = HashMap::new();
+            let mut expert_counts = HashMap::new();
             for t in &g.tensors {
                 if let Some(base) = t.name.strip_suffix(".in_sum2") {
                     let data = g.read_tensor(&mut f, t)?;
@@ -171,7 +266,14 @@ impl Imatrix {
                     let count = match ct {
                         Some(ct) => {
                             let d = g.read_tensor(&mut f, ct)?;
-                            d.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).sum::<f32>() as u64
+                            let cts: Vec<u64> = d.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]).max(0.0).round() as u64).collect();
+                            if cts.len() > 1 {
+                                let sum = cts.iter().sum();
+                                expert_counts.insert(base.to_string(), cts);
+                                sum
+                            } else {
+                                cts.first().copied().unwrap_or(1)
+                            }
                         }
                         None => 1,
                     };
@@ -184,7 +286,7 @@ impl Imatrix {
                 Some(Value::Array(_, v)) => v.first().and_then(Value::as_str).unwrap_or("").to_string(),
                 _ => String::new(),
             };
-            return Ok(Imatrix { entries, chunks, chunk_size, dataset });
+            return Ok(Imatrix { entries, expert_counts, chunks, chunk_size, dataset });
         }
         let mut at = 0usize;
         fn rd(b: &[u8], at: &mut usize) -> Result<i32> {
@@ -214,7 +316,7 @@ impl Imatrix {
             Ok(l) if l > 0 => bytes.get(at..at + l as usize).map(|b| String::from_utf8_lossy(b).into_owned()).unwrap_or_default(),
             _ => String::new(),
         };
-        Ok(Imatrix { entries, chunks, chunk_size: 0, dataset })
+        Ok(Imatrix { entries, expert_counts: HashMap::new(), chunks, chunk_size: 0, dataset })
     }
 
     pub fn summary(&self) -> Json {

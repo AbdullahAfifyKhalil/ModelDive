@@ -453,6 +453,9 @@ impl View for DesignView {
     fn works_without_model(&self) -> bool {
         true
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.running() || self.data_job.as_ref().is_some_and(|j| j.result.is_none())
     }
@@ -734,6 +737,7 @@ impl View for DesignView {
             }
             _ => {}
         }
+        self.advanced = ctx.settings.advanced_controls;
         let show_all_tabs = self.advanced || self.tab >= 3;
         let tab_slice: &[&str] = if show_all_tabs { &TABS } else { &TABS[..3] };
         let names: Vec<String> = tab_slice.iter().map(|t| tr(t)).collect();
@@ -744,6 +748,10 @@ impl View for DesignView {
             self.tab = k;
         }
         disclosure_toggle(ui, ui.at(body, body.w - dw, dw, body.y + 1.0, 28.0), &mut self.advanced);
+        if self.advanced != ctx.settings.advanced_controls {
+            ctx.settings.advanced_controls = self.advanced;
+            ctx.settings.save_async();
+        }
         let inner = Rect::new(body.x, body.y + 40.0, body.w, body.h - 40.0);
         match self.tab {
             0 => self.draw_design(ui, ctx, inner),

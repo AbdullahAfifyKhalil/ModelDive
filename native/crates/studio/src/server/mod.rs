@@ -32,6 +32,46 @@ use crate::Engine;
 pub use openai::LogLine;
 
 pub const MAX_CONNECTIONS: usize = 32;
+/// Separate pool for long-lived SSE streams so idle event listeners never starve short RPC workers.
+pub const MAX_SSE_CONNECTIONS: usize = 32;
+
+/// Tracks whether a connection currently occupies an RPC worker slot or a long-lived SSE slot.
+pub struct ConnSlot<'a> {
+    rpc: &'a AtomicUsize,
+    sse: &'a AtomicUsize,
+    in_sse: bool,
+}
+
+impl<'a> ConnSlot<'a> {
+    fn new(rpc: &'a AtomicUsize, sse: &'a AtomicUsize) -> Self {
+        Self { rpc, sse, in_sse: false }
+    }
+
+    /// Move this connection from the short-RPC worker pool into the SSE pool. Returns `false` if
+    /// the SSE pool is already full (leaving the connection in the RPC pool to return 503).
+    pub fn promote_to_sse(&mut self) -> bool {
+        if self.in_sse {
+            return true;
+        }
+        if self.sse.fetch_add(1, Ordering::SeqCst) >= MAX_SSE_CONNECTIONS {
+            self.sse.fetch_sub(1, Ordering::SeqCst);
+            return false;
+        }
+        self.rpc.fetch_sub(1, Ordering::SeqCst);
+        self.in_sse = true;
+        true
+    }
+}
+
+impl Drop for ConnSlot<'_> {
+    fn drop(&mut self) {
+        if self.in_sse {
+            self.sse.fetch_sub(1, Ordering::SeqCst);
+        } else {
+            self.rpc.fetch_sub(1, Ordering::SeqCst);
+        }
+    }
+}
 
 /// The engine the OpenAI routes use (set when the open model's engine is ready).
 pub type EngineSlot = Arc<Mutex<Option<(Arc<Engine>, String)>>>;
@@ -82,6 +122,7 @@ struct Shared {
     busy: Mutex<()>,
     stop: Arc<AtomicBool>,
     open: AtomicUsize,
+    sse_open: AtomicUsize,
     port: u16,
     cors: Option<String>,
 }
@@ -116,6 +157,7 @@ impl Server {
             busy: Mutex::new(()),
             stop: stop.clone(),
             open: AtomicUsize::new(0),
+            sse_open: AtomicUsize::new(0),
             port,
             cors: std::env::var("MODELDIVE_API_CORS").ok().filter(|o| !o.is_empty()),
         });
@@ -137,15 +179,9 @@ impl Server {
                             }
                             let s_err = s.clone();
                             let spawned = std::thread::Builder::new().name("modeldive-conn".into()).spawn(move || {
-                                struct OpenGuard<'a>(&'a AtomicUsize);
-                                impl Drop for OpenGuard<'_> {
-                                    fn drop(&mut self) {
-                                        self.0.fetch_sub(1, Ordering::SeqCst);
-                                    }
-                                }
-                                let _slot = OpenGuard(&s.open);
+                                let mut slot = ConnSlot::new(&s.open, &s.sse_open);
                                 modeldive_engine::pool::below_interface();
-                                connection(stream, &s);
+                                connection(stream, &s, &mut slot);
                             });
                             if spawned.is_err() {
                                 s_err.open.fetch_sub(1, Ordering::SeqCst);
@@ -231,11 +267,11 @@ fn local_origin(o: &str) -> bool {
     local_host(authority)
 }
 
-fn connection(mut stream: TcpStream, s: &Shared) {
+fn connection(mut stream: TcpStream, s: &Shared, slot: &mut ConnSlot<'_>) {
     let _ = stream.set_nonblocking(false);
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(60)));
-    let req = match http::read_request(&mut stream, http::LIMITS) {
+    let peer_ip = stream.peer_addr().ok().map(|a| a.ip());
+    let req = match http::read_request_tcp(&mut stream, http::LIMITS) {
         Ok(r) => r,
         Err(http::ParseError::Closed) => return,
         Err(e) => {
@@ -243,13 +279,14 @@ fn connection(mut stream: TcpStream, s: &Shared) {
             return;
         }
     };
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
     let hosts: Vec<&str> = req.header_values("host").collect();
     if hosts.len() > 1 {
         http::error(&mut stream, 400, "bad_request", "duplicate Host header");
         return;
     }
-    if req.version == "HTTP/1.1" && hosts.is_empty() {
-        http::error(&mut stream, 400, "bad_request", "HTTP/1.1 requests require a Host header");
+    if hosts.is_empty() {
+        http::error(&mut stream, 400, "bad_request", "missing Host header");
         return;
     }
     if hosts.first().is_some_and(|h| !local_host(h)) {
@@ -304,7 +341,7 @@ fn connection(mut stream: TcpStream, s: &Shared) {
         }
         None
     } else {
-        match s.access.clients.authenticate(req.bearer()) {
+        match s.access.clients.authenticate_from(req.bearer(), peer_ip) {
             Ok(mut c) => {
                 if let Some(max) = &s.access.ceiling {
                     c.scopes.retain(|x| max.contains(x));
@@ -363,9 +400,13 @@ fn connection(mut stream: TcpStream, s: &Shared) {
         return;
     }
     if path == "/mcp" {
-        mcp_http::handle(&mut stream, &req, &s.mcp, &s.stop, caller, &cors);
+        if req.method == "GET" && !slot.promote_to_sse() {
+            http::error_with(&mut stream, 503, "busy", "too many SSE connections", &cors);
+            return;
+        }
+        mcp_http::handle(&mut stream, &req, &s.mcp, &s.stop, caller, &cors, slot);
     } else {
-        api::handle(&mut stream, &req, &s.handle, s.port, &cors, &s.stop, &api::Who { caller, gate: &s.gate });
+        api::handle(&mut stream, &req, &s.handle, s.port, &cors, &s.stop, &api::Who { caller, gate: &s.gate }, Some(slot));
     }
 }
 

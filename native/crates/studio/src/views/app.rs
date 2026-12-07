@@ -60,6 +60,9 @@ impl View for Settings {
     fn works_without_model(&self) -> bool {
         true
     }
+    fn busy(&self) -> bool {
+        self.models.is_some() || self.test.is_some()
+    }
     fn wants_path(&self) -> bool {
         self.choosing_folder
     }
@@ -103,6 +106,7 @@ impl View for Settings {
             }
             "reset" => {
                 ctx.settings = settings::Settings::default();
+                ctx.settings.language = crate::lang::system().to_string();
                 crate::lang::set(&ctx.settings.language);
                 crate::lang::set_western_digits(ctx.settings.western_digits);
                 ctx.settings.apply_hub();
@@ -159,7 +163,7 @@ impl View for Settings {
                     let c = row(ui, &mut y, area, &tr("Automatic updates"), &tr("Check GitHub Releases once a day for newer desktop versions of ModelDive."), 24.0);
                     ui.checkbox(ui.at(c, 0.0, c.w.min(360.0), c.y, 24.0), &tr("Check for updates automatically"), &mut s.auto_update_check);
                     let c = row(ui, &mut y, area, &tr("Keyboard"), "", 24.0);
-                    let kh = ui.paragraph(ui.at(c, 0.0, c.w, c.y + 3.0, 120.0), &tr("⌘O open a model · ⌘K search everything · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant"), 12.5, Font::Regular, t.ink2);
+                    let kh = ui.paragraph(ui.at(c, 0.0, c.w, c.y + 3.0, 120.0), &crate::lang::shortcuts(&tr("⌘O open a model · ⌘K search everything · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant")), 12.5, Font::Regular, t.ink2);
                     (y + kh) - area.y + 12.0
                 });
             }
@@ -326,13 +330,14 @@ impl View for Settings {
                     let c = row(ui, &mut y, area, &tr("Start over"), &tr("Put every setting back to its default (keys are not touched)."), 30.0);
                     if ui.button(ui.at(c, 0.0, 160.0f32.min(c.w), c.y, 30.0), &tr("Reset settings"), ButtonKind::Normal) {
                         *s = settings::Settings::default();
+                        s.language = crate::lang::system().to_string();
                         crate::lang::set(&s.language);
                         crate::lang::set_western_digits(s.western_digits);
                         s.apply_hub();
                         reset_cache = true;
                         msg = Some((tr("Settings reset."), false));
                     }
-                    let ph = ui.paragraph(Rect::new(area.x, y, area.w.min(700.0), 80.0), &tr("ModelDive sends nothing anywhere on its own. The assistant talks only to the provider you pick, and only when you ask it something."), 12.5, Font::Regular, t.muted);
+                    let ph = ui.paragraph(ui.at(area, 0.0, area.w.min(700.0), y, 80.0), &tr("ModelDive sends nothing anywhere on its own. The assistant talks only to the provider you pick, and only when you ask it something."), 12.5, Font::Regular, t.muted);
                     (y + ph) - area.y + 12.0
                 });
                 if reset_cache {
@@ -350,12 +355,20 @@ impl View for Settings {
 }
 
 impl Settings {
-    fn refresh_key_cache(&mut self, s: &settings::Settings) {
+    fn refresh_key_cache(&mut self, s: &mut settings::Settings) {
+        s.ensure_provider_ids();
         let valid = self.key_cache.as_ref().is_some_and(|(kc, rows)| {
-            *kc == s.keys_in_keychain && rows.len() == s.providers.len() && rows.iter().zip(s.providers.iter()).all(|((n, _), p)| n == &p.name)
+            *kc == s.keys_in_keychain
+                && rows.len() == s.providers.len()
+                && rows.iter().enumerate().all(|(i, (sid, _))| *sid == s.provider_stable_id(i))
         });
         if !valid {
-            let rows = s.providers.iter().map(|p| (p.name.clone(), p.needs_key && !p.key(s).is_empty())).collect();
+            let rows = s
+                .providers
+                .iter()
+                .enumerate()
+                .map(|(i, p)| (s.provider_stable_id(i), p.needs_key && !p.key(s).is_empty()))
+                .collect();
             self.key_cache = Some((s.keys_in_keychain, rows));
         }
     }
@@ -363,6 +376,7 @@ impl Settings {
     fn assistant(&mut self, ui: &mut Ui, body: Rect, s: &mut settings::Settings) {
         if s.providers.is_empty() {
             s.providers = settings::presets();
+            s.provider_key_ids = vec![String::new(); s.providers.len()];
             s.provider = 0;
         }
         s.provider = s.provider.min(s.providers.len() - 1);
@@ -395,10 +409,10 @@ impl Settings {
                     ui.canvas.fill_round_rect(rr, 6.0, t.wash);
                 }
                 let has_key = key_flags.get(i).copied().unwrap_or(false);
-                let right_pad = if has_key { 52.0 } else { 8.0 };
-                ui.label(rr.pad(10.0, 0.0, right_pad, 0.0), &crate::lang::tr_dyn(&p.name), 13.0, if on { Font::Medium } else { Font::Regular }, t.ink);
+                let right_pad = if has_key { 54.0 } else { 10.0 };
+                ui.label(ui.at(rr, 10.0, (rr.w - 10.0 - right_pad).max(20.0), rr.y, rr.h), &crate::lang::tr_dyn(&p.name), 13.0, if on { Font::Medium } else { Font::Regular }, t.ink);
                 if has_key {
-                    ui.label_right(rr.pad(0.0, 0.0, 10.0, 0.0), &tr("key ✓"), 11.0, Font::Regular, t.good);
+                    ui.label_right(ui.at(rr, (rr.w - 50.0).max(0.0), 42.0f32.min(rr.w), rr.y, rr.h), &tr("key ✓"), 11.0, Font::Regular, t.good);
                 }
                 if ui.clicked(rr) {
                     chosen = Some(i);
@@ -422,8 +436,8 @@ impl Settings {
             while s.providers.iter().any(|p| p.name == format!("Custom {n}")) {
                 n += 1;
             }
-            s.providers.push(Provider { name: format!("Custom {n}"), kind: ApiKind::OpenAi, base_url: "http://localhost:8000/v1".into(), model: String::new(), needs_key: false });
-            s.provider = s.providers.len() - 1;
+            let new_idx = s.add_custom_provider(Provider { name: format!("Custom {n}"), kind: ApiKind::OpenAi, base_url: "http://localhost:8000/v1".into(), model: String::new(), needs_key: false });
+            s.provider = new_idx;
             self.key_draft.clear();
             self.model_list.clear();
             self.models = None;
@@ -435,6 +449,7 @@ impl Settings {
         let idx = s.provider;
         let p = s.providers[idx].clone();
         let custom = !settings::is_preset_provider(&p.name);
+        let url_locked = !custom && settings::canonical_preset_url(&p.name).is_some();
         let has_saved_key = key_flags.get(idx).copied().unwrap_or(false);
         let mut name = p.name.clone();
         let mut kind = p.kind;
@@ -478,7 +493,11 @@ impl Settings {
             }
             if kind != ApiKind::Local {
                 let rr = field(ui, &mut y, &tr("Address"));
-                ui.text_field(id("prov-url"), rr, &mut base, "https://…/v1");
+                if url_locked {
+                    ui.label(rr, &base, 12.5, Font::Mono, t.ink2);
+                } else {
+                    ui.text_field(id("prov-url"), rr, &mut base, "https://…/v1");
+                }
                 let rr = field(ui, &mut y, &tr("Model"));
                 let bw = ui.button_width(&tr("List models")).max(92.0).min(rr.w * 0.45);
                 ui.text_field(id("prov-model"), ui.at(rr, 0.0, (rr.w - bw - 8.0).max(60.0), rr.y, 30.0), &mut model, &tr("model name"));
@@ -547,7 +566,7 @@ impl Settings {
                     }
                 }
             } else {
-                let ph = ui.paragraph(Rect::new(area.x, y, area.w.min(560.0), 80.0), &tr("The assistant runs on the model you have open, on this computer: private and free, but small models know less and cannot use the app's tools."), 12.5, Font::Regular, t.ink2);
+                let ph = ui.paragraph(ui.at(area, 0.0, area.w.min(560.0), y, 80.0), &tr("The assistant runs on the model you have open, on this computer: private and free, but small models know less and cannot use the app's tools."), 12.5, Font::Regular, t.ink2);
                 y += ph + 8.0;
                 if custom && ui.button(ui.at(area, 0.0, 100.0f32.min(area.w), y, 30.0), &tr("Remove"), ButtonKind::Ghost) {
                     do_remove = true;
@@ -614,8 +633,7 @@ impl Settings {
             }
         }
         if do_remove && custom {
-            s.providers.remove(idx);
-            s.provider = idx.min(s.providers.len().saturating_sub(1));
+            s.remove_provider(idx);
             self.models = None;
             self.test = None;
             self.model_list.clear();
@@ -627,7 +645,9 @@ impl Settings {
                 np.name = name;
             }
             np.kind = kind;
-            np.base_url = base;
+            if !url_locked {
+                np.base_url = base;
+            }
             np.model = model;
             np.needs_key = needs_key;
         }
@@ -640,11 +660,6 @@ impl Settings {
 pub struct About {
     logo: Shape,
     icon: Option<(Vec<u32>, usize)>,
-    update_check: Option<Job<Option<crate::updater::ReleaseInfo>>>,
-    update_download: Option<Job<crate::updater::InstallOutcome>>,
-    update_info: Option<crate::updater::ReleaseInfo>,
-    update_status: Option<String>,
-    restart_at: Option<f64>,
 }
 
 impl Default for About {
@@ -652,11 +667,6 @@ impl Default for About {
         About {
             logo: Shape::from_svg(include_str!("../../assets/afify_company.svg")),
             icon: None,
-            update_check: None,
-            update_download: None,
-            update_info: None,
-            update_status: None,
-            restart_at: None,
         }
     }
 }
@@ -697,59 +707,6 @@ impl View for About {
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        if let Some(j) = self.update_check.as_mut() {
-            if let Some(res) = j.done() {
-                match res {
-                    Ok(Some(info)) => {
-                        self.update_status = Some(trf("ModelDive {} is available!", &[&info.version]));
-                        self.update_info = Some(info.clone());
-                    }
-                    Ok(None) => {
-                        self.update_status = Some(trf("You are on the latest version ({}).", &[&env!("CARGO_PKG_VERSION")]));
-                    }
-                    Err(e) => {
-                        self.update_status = Some(trf("Update check failed: {}", &[e]));
-                    }
-                }
-                self.update_check = None;
-            } else {
-                ui.state.animating = true;
-            }
-        }
-        if let Some(at) = self.restart_at {
-            if ui.input.time >= at {
-                std::process::exit(0);
-            }
-            ui.state.animating = true;
-        }
-        if let Some(j) = self.update_download.as_mut() {
-            if let Some(res) = j.done() {
-                match res {
-                    Ok(crate::updater::InstallOutcome::RestartNow) => {
-                        let msg = tr("Update installed — restarting ModelDive…");
-                        self.update_status = Some(msg.clone());
-                        ctx.notify(modeldive_ui::NoticeKind::Success, msg);
-                        self.restart_at = Some(ui.input.time + 0.20);
-                        ui.state.animating = true;
-                    }
-                    Ok(crate::updater::InstallOutcome::OpenedInstaller(path)) => {
-                        let fname = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-                        let msg = trf("Downloaded & verified {}", &[&fname]);
-                        self.update_status = Some(msg.clone());
-                        ctx.notify(modeldive_ui::NoticeKind::Success, msg);
-                        modeldive_ui::sys::reveal(&path.display().to_string());
-                    }
-                    Err(e) => {
-                        let msg = trf("Update download failed: {}", &[e]);
-                        self.update_status = Some(msg.clone());
-                        ctx.notify(modeldive_ui::NoticeKind::Error, msg);
-                    }
-                }
-                self.update_download = None;
-            } else {
-                ui.state.animating = true;
-            }
-        }
         let t = ui.theme.clone();
         crate::components::header::ask_chip(ui, Rect::new(r.x, r.y, r.w, 28.0));
         let size = 128.0;
@@ -759,12 +716,15 @@ impl View for About {
         }
         let icon = self.icon.as_ref();
         let logo = &self.logo;
-        let checking = self.update_check.is_some();
-        let downloading = self.update_download.is_some();
-        let update_info = self.update_info.clone();
-        let update_status = self.update_status.clone();
+        let checking = ctx.update.check.is_some();
+        let downloading = ctx.update.download.is_some();
+        let restarting = ctx.update.restart_at.is_some();
+        let dl_prog = ctx.update.download.as_ref().map(|j| j.progress.get());
+        let update_info = ctx.update.info.clone();
+        let update_status = ctx.update.status.clone();
         let mut start_check = false;
         let mut start_download: Option<crate::updater::ReleaseInfo> = None;
+        let mut cancel_download = false;
         ui.scroll(id("about-scroll"), r.pad(0.0, 28.0, 0.0, 0.0), |ui, area| {
             let w = area.w.min(620.0);
             let x = area.x + (area.w - w) / 2.0;
@@ -846,12 +806,12 @@ impl View for About {
             // Seamless Software Updates strip between clean hairline dividers (no heavy box).
             ui.divider_h(x, x + w, y);
             y += 14.0;
-            let ucard_h = if update_info.is_some() { 84.0 } else { 48.0 };
+            let ucard_h = if downloading { 96.0 } else if update_info.is_some() { 84.0 } else { 48.0 };
             let ucard = Rect::new(x, y, w, ucard_h);
             let status_txt = if checking {
                 tr("Checking GitHub Releases…")
-            } else if downloading {
-                tr("Downloading & verifying installer…")
+            } else if let Some((_, ref note)) = dl_prog {
+                if note.is_empty() { tr("Downloading & verifying installer…") } else { note.clone() }
             } else if let Some(s) = &update_status {
                 s.clone()
             } else {
@@ -859,20 +819,29 @@ impl View for About {
             };
             let chk_lbl = tr("Check for updates");
             let chk_w = ui.button_width(&chk_lbl).clamp(124.0, 180.0);
-            ui.label(Rect::new(ucard.x, ucard.y + 2.0, (ucard.w - chk_w - 16.0).max(80.0), 20.0), &tr("Software updates"), 13.0, Font::Bold, t.ink);
-            ui.label(Rect::new(ucard.x, ucard.y + 24.0, (ucard.w - chk_w - 16.0).max(80.0), 18.0), &status_txt, 12.0, Font::Regular, if update_info.is_some() { t.good } else { t.muted });
-            if ui.button_enabled(Rect::new(ucard.right() - chk_w, ucard.y + 8.0, chk_w, 30.0), &chk_lbl, ButtonKind::Ghost, !checking && !downloading) {
+            let info_w = (ucard.w - chk_w - 16.0).max(80.0);
+            ui.label(ui.at(ucard, 0.0, info_w, ucard.y + 2.0, 20.0), &tr("Software updates"), 13.0, Font::Bold, t.ink);
+            ui.label(ui.at(ucard, 0.0, info_w, ucard.y + 24.0, 18.0), &status_txt, 12.0, Font::Regular, if update_info.is_some() { t.good } else { t.muted });
+            if ui.button_enabled(ui.at(ucard, ucard.w - chk_w, chk_w, ucard.y + 8.0, 30.0), &chk_lbl, ButtonKind::Ghost, !checking && !downloading && !restarting) {
                 start_check = true;
             }
-            if let Some(rel) = &update_info {
+            if let Some((frac, _)) = &dl_prog {
+                let bar_w = (ucard.w - 96.0).max(120.0);
+                ui.progress(ui.at(ucard, 0.0, bar_w, ucard.y + 56.0, 6.0), *frac);
+                let c_lbl = tr("Cancel");
+                let cw = ui.button_width(&c_lbl).clamp(72.0, 96.0);
+                if ui.button(ui.at(ucard, ucard.w - cw, cw, ucard.y + 46.0, 28.0), &c_lbl, ButtonKind::Ghost) {
+                    cancel_download = true;
+                }
+            } else if let Some(rel) = &update_info {
                 let dl_lbl = trf("Install & restart v{}", &[&rel.version]);
                 let dl_w = ui.button_width(&dl_lbl).clamp(150.0, 260.0);
-                if ui.button_enabled(Rect::new(ucard.x, ucard.y + 48.0, dl_w, 28.0), &dl_lbl, ButtonKind::Primary, !downloading) {
+                if ui.button_enabled(ui.at(ucard, 0.0, dl_w, ucard.y + 48.0, 28.0), &dl_lbl, ButtonKind::Primary, !downloading && !restarting) {
                     start_download = Some(rel.clone());
                 }
                 let notes_lbl = tr("Release notes");
                 let nw = ui.button_width(&notes_lbl).clamp(96.0, 140.0);
-                if ui.button(Rect::new(ucard.x + dl_w + 8.0, ucard.y + 48.0, nw, 28.0), &notes_lbl, ButtonKind::Ghost) {
+                if ui.button(ui.at(ucard, dl_w + 8.0, nw, ucard.y + 48.0, 28.0), &notes_lbl, ButtonKind::Ghost) {
                     modeldive_ui::sys::reveal(&rel.html_url);
                 }
             }
@@ -911,18 +880,17 @@ impl View for About {
             y - area.y + 30.0
         });
         if start_check {
-            self.update_status = None;
-            self.update_check = Some(Job::spawn(|_| crate::updater::check_latest()).named(&tr("Checking for updates")));
+            ctx.update.request_check = true;
         }
         if let Some(rel) = start_download {
-            self.update_download = Some(
-                Job::spawn(move |p| {
-                    let path = crate::updater::download_and_verify(&rel, p)?;
-                    p.set(0.95, "Installing update…");
-                    crate::updater::install_and_restart(&path)
-                })
-                .named(&tr("Installing ModelDive update")),
-            );
+            ctx.update.request_download = Some(rel);
+        }
+        if cancel_download {
+            if let Some(job) = &ctx.update.download {
+                job.cancel();
+            }
+            ctx.update.download = None;
+            ctx.update.status = Some(tr("Update cancelled."));
         }
     }
 }

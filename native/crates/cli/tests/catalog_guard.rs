@@ -64,6 +64,8 @@ fn every_view_action_is_everywhere() {
     let h = catalog::headless::spawn(None, false).expect("owner");
     let mcp = modeldive_studio::mcp::Mcp::new(h.handle.clone());
     let session = modeldive_studio::mcp::Session::new("test");
+    assert!(mcp.handle(&session, &obj! { "jsonrpc" => "2.0", "id" => 0, "method" => "initialize", "params" => obj! { "protocolVersion" => modeldive_studio::mcp::PROTOCOL } }, &mut |_| true).is_some());
+    mcp.handle(&session, &obj! { "jsonrpc" => "2.0", "method" => "notifications/initialized" }, &mut |_| true);
     // Let the owner build the catalog once.
     h.handle.call_wait("app.info", Json::object(), "test", Duration::from_secs(30), &mut |_, _| true).expect("app.info");
     let mut listed = HashSet::new();

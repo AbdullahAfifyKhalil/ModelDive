@@ -136,7 +136,7 @@ pub fn identify(head: &[u8], name: &str) -> Identified {
         return Identified::Known("matlab");
     }
     if matlab::sniff_v73(head) {
-        return Identified::Known("hdf5");
+        return Identified::Known("matlab");
     }
     if flax::sniff_eqx(head, name) {
         return Identified::Known("equinox");
@@ -199,11 +199,30 @@ pub fn identify(head: &[u8], name: &str) -> Identified {
         return Identified::Known("hdf5");
     }
     if head.starts_with(b"PK\x03\x04") {
-        return Identified::Known(match ext {
-            "npz" => "npz",
-            "keras" => "keras",
-            _ => "pytorch",
-        });
+        let first_name = if head.len() >= 30 {
+            let nlen = u16::from_le_bytes([head[26], head[27]]) as usize;
+            head.get(30..30 + nlen).and_then(|s| std::str::from_utf8(s).ok()).unwrap_or("")
+        } else {
+            ""
+        };
+        if matches!(ext, "npz") || (ext.is_empty() && first_name.ends_with(".npy")) {
+            return Identified::Known("npz");
+        }
+        if matches!(ext, "keras") {
+            return Identified::Known("keras");
+        }
+        let looks_torch = first_name == "data.pkl"
+            || first_name == "version"
+            || first_name == "byteorder"
+            || first_name.ends_with("/data.pkl")
+            || first_name.ends_with("/version")
+            || first_name.ends_with("/byteorder")
+            || first_name.ends_with("/constants.pkl")
+            || first_name.contains("/data/");
+        if looks_torch || matches!(ext, "pt" | "pth" | "ckpt" | "bin" | "pkl" | "model" | "weights" | "") {
+            return Identified::Known("pytorch");
+        }
+        return Identified::Unknown;
     }
     if head.len() >= 9 && head[8] == b'{' && u64::from_le_bytes(head[..8].try_into().unwrap_or([0; 8])) < (100 << 20) {
         return Identified::Known("safetensors");

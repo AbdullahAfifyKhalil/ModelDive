@@ -193,22 +193,24 @@ impl WorkflowState {
         ui.canvas.fill_rect(Rect::new(r.x, r.bottom() - 1.0, r.w, 1.0), t.border.with_alpha(0.5));
 
         let mut action: Option<WorkflowAction> = None;
-        let mut x = r.x + 14.0;
+        let mut lead_x = 14.0f32;
 
-        // Right-anchored controls: Split pair (when step suggests one), Next -> / Finish, x.
+        // Trailing-edge controls: Split pair (when step suggests one), Next -> / Finish, ×.
         let close_w = 26.0;
-        let close_r = Rect::new(r.right() - close_w - 8.0, r.y + (r.h - 24.0) * 0.5, close_w, 24.0);
+        let close_r = ui.at(r, r.w - close_w - 8.0, close_w, r.y + (r.h - 24.0) * 0.5, 24.0);
         let is_last = step_idx + 1 >= wf.steps.len();
-        let next_lbl = if is_last { tr_s("Finish") } else { tr_s("Next step →") };
-        let next_w = ui.button_width(next_lbl).clamp(72.0, 128.0);
-        let next_r = Rect::new(close_r.x - next_w - 6.0, r.y + (r.h - 24.0) * 0.5, next_w, 24.0);
+        let next_raw = if is_last { tr_s("Finish") } else { tr_s("Next step →") };
+        let next_lbl = if ui.state.rtl { next_raw.replace('→', "←") } else { next_raw.to_string() };
+        let next_w = ui.button_width(&next_lbl).clamp(72.0, 128.0);
+        let next_off = r.w - close_w - 8.0 - next_w - 6.0;
+        let next_r = ui.at(r, next_off, next_w, r.y + (r.h - 24.0) * 0.5, 24.0);
 
-        let mut right_edge = next_r.x - 8.0;
+        let mut trail_limit = next_off - 8.0;
         if let Some(comp) = cur.companion {
             let sp_lbl = tr_s("Split pair");
             let sp_w = ui.button_width(sp_lbl).clamp(72.0, 114.0);
-            if right_edge - sp_w > x + 220.0 {
-                let sp_r = Rect::new(right_edge - sp_w, r.y + (r.h - 24.0) * 0.5, sp_w, 24.0);
+            if trail_limit - sp_w > lead_x + 220.0 {
+                let sp_r = ui.at(r, trail_limit - sp_w, sp_w, r.y + (r.h - 24.0) * 0.5, 24.0);
                 if ui.button(sp_r, sp_lbl, ButtonKind::Ghost) {
                     action = Some(WorkflowAction {
                         view: cur.view,
@@ -217,11 +219,11 @@ impl WorkflowState {
                         needs_model: wf.needs_model,
                     });
                 }
-                right_edge = sp_r.x - 8.0;
+                trail_limit -= sp_w + 8.0;
             }
         }
 
-        if ui.button(next_r, next_lbl, ButtonKind::Primary) {
+        if ui.button(next_r, &next_lbl, ButtonKind::Primary) {
             if is_last {
                 self.close();
                 return None;
@@ -241,11 +243,11 @@ impl WorkflowState {
             return None;
         }
 
-        // Left: quiet step counter + borderless clickable steps (underline on active) + concise guide.
+        // Leading: quiet step counter + borderless clickable steps (underline on active) + concise guide.
         let badge = trf("Step {}/{}", &[&(step_idx + 1), &wf.steps.len()]);
         let bw = ui.text_width(&badge, 11.5, Font::Bold) + 8.0;
-        ui.label(Rect::new(x, r.y, bw, r.h), &badge, 11.5, Font::Bold, t.series_strong);
-        x += bw + 8.0;
+        ui.label(ui.at(r, lead_x, bw, r.y, r.h), &badge, 11.5, Font::Bold, t.series_strong);
+        lead_x += bw + 8.0;
 
         for (i, st) in wf.steps.iter().enumerate() {
             let done = i < step_idx;
@@ -256,10 +258,10 @@ impl WorkflowState {
                 format!("{}. {}", i + 1, tr_s(st.label))
             };
             let pw = ui.text_width(&txt, 12.0, if active { Font::Medium } else { Font::Regular }) + 12.0;
-            if x + pw > right_edge {
+            if lead_x + pw > trail_limit {
                 break;
             }
-            let pr = Rect::new(x, r.y + 4.0, pw, r.h - 8.0);
+            let pr = ui.at(r, lead_x, pw, r.y + 4.0, r.h - 8.0);
             let hov = ui.hover(pr);
             if hov && !active {
                 ui.canvas.fill_round_rect(pr, 5.0, t.wash);
@@ -281,13 +283,13 @@ impl WorkflowState {
                     needs_model: wf.needs_model,
                 });
             }
-            x = pr.right() + 4.0;
+            lead_x += pw + 4.0;
         }
 
         // Concise guidance text if horizontal space remains.
-        let guide_w = right_edge - x - 6.0;
+        let guide_w = trail_limit - lead_x - 6.0;
         if guide_w >= 140.0 {
-            ui.label(Rect::new(x + 4.0, r.y, guide_w, r.h), tr_s(cur.guide), 11.5, Font::Regular, t.ink2);
+            ui.label(ui.at(r, lead_x + 4.0, guide_w, r.y, r.h), tr_s(cur.guide), 11.5, Font::Regular, t.ink2);
         }
 
         action

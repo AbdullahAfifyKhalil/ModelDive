@@ -91,6 +91,46 @@ impl Value {
             v => v.as_i64().map(|x| x as f64),
         }
     }
+    pub fn as_bool(&self) -> Option<bool> {
+        match self {
+            Value::Bool(b) => Some(*b),
+            Value::Variant(v) => v.as_bool(),
+            _ => None,
+        }
+    }
+    pub fn as_bytes(&self) -> Option<Vec<u8>> {
+        match self {
+            Value::Array(sig, items) if sig == "y" => {
+                let mut out = Vec::with_capacity(items.len());
+                for item in items {
+                    if let Value::Byte(b) = item {
+                        out.push(*b);
+                    } else {
+                        return None;
+                    }
+                }
+                Some(out)
+            }
+            Value::Variant(v) => v.as_bytes(),
+            _ => None,
+        }
+    }
+    pub fn dict_get(&self, key: &str) -> Option<&Value> {
+        match self {
+            Value::Array(_, items) => {
+                for item in items {
+                    if let Value::Entry(k, v) = item {
+                        if k.as_str() == Some(key) {
+                            return Some(v);
+                        }
+                    }
+                }
+                None
+            }
+            Value::Variant(v) => v.dict_get(key),
+            _ => None,
+        }
+    }
 }
 
 /// Alignment of the first type in a signature.
@@ -580,6 +620,251 @@ fn unescape(s: &str) -> String {
         i += 1;
     }
     String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Encode a POSIX file path as a `file://` URI with RFC 3986 percent-encoding.
+pub fn file_uri(path: &str) -> String {
+    let mut out = String::from("file://");
+    for &b in path.as_bytes() {
+        let safe = b.is_ascii_alphanumeric() || matches!(b, b'/' | b'-' | b'_' | b'.' | b'~');
+        if safe {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// Decode a `file://` URI back into a local path string (percent-decoding `%XX`).
+pub fn decode_file_uri(uri: &str) -> Option<String> {
+    let rest = uri.strip_prefix("file://")?;
+    if rest.starts_with('/') {
+        return Some(unescape(rest));
+    }
+    let after_host = rest.strip_prefix("localhost/")?;
+    Some(format!("/{}", unescape(after_host)))
+}
+
+/// Linux D-Bus session-bus client built directly on `crate::dbus` over `UnixStream`.
+#[cfg(target_os = "linux")]
+pub mod session {
+    use super::{Message, Value};
+    use std::collections::VecDeque;
+    use std::io::{Read, Write};
+    use std::os::unix::io::AsRawFd;
+    use std::os::unix::net::UnixStream;
+    use std::time::{Duration, Instant};
+
+    extern "C" {
+        fn getuid() -> u32;
+    }
+
+    const MAX_INBUF: usize = 16 * 1024 * 1024;
+
+    pub struct SessionBus {
+        stream: UnixStream,
+        inbuf: Vec<u8>,
+        serial: u32,
+        unique_name: String,
+        queued_signals: VecDeque<Message>,
+    }
+
+    fn read_line(s: &mut UnixStream) -> Option<String> {
+        let mut out = Vec::new();
+        let mut b = [0u8; 1];
+        while !out.ends_with(b"\r\n") {
+            if s.read(&mut b).ok()? == 0 || out.len() > 4096 {
+                return None;
+            }
+            out.push(b[0]);
+        }
+        String::from_utf8(out).ok()
+    }
+
+    fn connect_addr(addr: &str, timeout: Option<Duration>) -> Option<UnixStream> {
+        let (path, abstract_ns) = super::unix_address(addr)?;
+        let stream = if abstract_ns {
+            use std::os::linux::net::SocketAddrExt;
+            let a = std::os::unix::net::SocketAddr::from_abstract_name(path.as_bytes()).ok()?;
+            UnixStream::connect_addr(&a).ok()?
+        } else {
+            UnixStream::connect(&path).ok()?
+        };
+        let _ = stream.set_read_timeout(timeout);
+        let _ = stream.set_write_timeout(timeout);
+        let mut s = stream;
+        s.write_all(b"\0").ok()?;
+        s.write_all(super::auth_external(unsafe { getuid() }).as_bytes()).ok()?;
+        let line = read_line(&mut s)?;
+        super::auth_ok(&line)?;
+        s.write_all(b"BEGIN\r\n").ok()?;
+        Some(s)
+    }
+
+    impl SessionBus {
+        pub fn connect(timeout: Option<Duration>) -> Option<Self> {
+            let addr = match std::env::var("DBUS_SESSION_BUS_ADDRESS") {
+                Ok(a) if !a.is_empty() => a,
+                _ => {
+                    let dir = std::env::var("XDG_RUNTIME_DIR").ok()?;
+                    format!("unix:path={dir}/bus")
+                }
+            };
+            let stream = connect_addr(&addr, timeout)?;
+            let mut bus = Self {
+                stream,
+                inbuf: Vec::new(),
+                serial: 0,
+                unique_name: String::new(),
+                queued_signals: VecDeque::new(),
+            };
+            let reply = bus.call(Message::call(
+                "org.freedesktop.DBus",
+                "/org/freedesktop/DBus",
+                "org.freedesktop.DBus",
+                "Hello",
+                vec![],
+            ))?;
+            bus.unique_name = reply.body.first()?.as_str()?.to_string();
+            Some(bus)
+        }
+
+        pub fn unique_name(&self) -> &str {
+            &self.unique_name
+        }
+
+        pub fn fd(&self) -> i32 {
+            self.stream.as_raw_fd()
+        }
+
+        pub fn set_nonblocking(&self, nonblocking: bool) -> bool {
+            self.stream.set_nonblocking(nonblocking).is_ok()
+        }
+
+        pub fn set_read_timeout(&self, timeout: Option<Duration>) -> bool {
+            self.stream.set_read_timeout(timeout).is_ok()
+        }
+
+        pub fn send(&mut self, mut msg: Message) -> Option<u32> {
+            self.serial = self.serial.wrapping_add(1).max(1);
+            msg.serial = self.serial;
+            self.stream.write_all(&msg.encode()).ok()?;
+            Some(self.serial)
+        }
+
+        pub fn call(&mut self, msg: Message) -> Option<Message> {
+            let serial = self.send(msg)?;
+            loop {
+                while let Some(r) = super::frame_len(&self.inbuf) {
+                    let n = r.ok()?;
+                    let decoded = Message::decode(&self.inbuf[..n]).ok();
+                    self.inbuf.drain(..n);
+                    if let Some(m) = decoded {
+                        if m.reply_serial == Some(serial) {
+                            return (m.kind == super::METHOD_RETURN).then_some(m);
+                        }
+                        if m.kind == super::SIGNAL {
+                            self.queued_signals.push_back(m);
+                        }
+                    }
+                }
+                let mut buf = [0u8; 4096];
+                let n = self.stream.read(&mut buf).ok()?;
+                if n == 0 || self.inbuf.len().saturating_add(n) > MAX_INBUF {
+                    return None;
+                }
+                self.inbuf.extend_from_slice(&buf[..n]);
+            }
+        }
+
+        pub fn add_match(&mut self, rule: &str) -> bool {
+            self.call(Message::call(
+                "org.freedesktop.DBus",
+                "/org/freedesktop/DBus",
+                "org.freedesktop.DBus",
+                "AddMatch",
+                vec![Value::str(rule)],
+            ))
+            .is_some()
+        }
+
+        /// Wait for a matching signal (up to `timeout`). Checks already-buffered signals first.
+        pub fn wait_signal(&mut self, timeout: Duration, pred: impl Fn(&Message) -> bool) -> Option<Message> {
+            let mut i = 0;
+            while i < self.queued_signals.len() {
+                if pred(&self.queued_signals[i]) {
+                    return self.queued_signals.remove(i);
+                }
+                i += 1;
+            }
+            let deadline = Instant::now() + timeout;
+            loop {
+                while let Some(r) = super::frame_len(&self.inbuf) {
+                    let n = r.ok()?;
+                    let decoded = Message::decode(&self.inbuf[..n]).ok();
+                    self.inbuf.drain(..n);
+                    if let Some(m) = decoded {
+                        if m.kind == super::SIGNAL {
+                            if pred(&m) {
+                                return Some(m);
+                            }
+                            self.queued_signals.push_back(m);
+                        }
+                    }
+                }
+                let rem = deadline.saturating_duration_since(Instant::now());
+                if rem.is_zero() {
+                    return None;
+                }
+                let _ = self.stream.set_read_timeout(Some(rem));
+                let mut buf = [0u8; 4096];
+                match self.stream.read(&mut buf) {
+                    Ok(0) => return None,
+                    Ok(n) => {
+                        if self.inbuf.len().saturating_add(n) > MAX_INBUF {
+                            return None;
+                        }
+                        self.inbuf.extend_from_slice(&buf[..n]);
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                    Err(_) => return None,
+                }
+            }
+        }
+
+        /// Drain any signals already available on a non-blocking session bus socket.
+        /// Returns `None` if the connection closed or errored fatally.
+        pub fn poll_signals(&mut self) -> Option<Vec<Message>> {
+            let mut out: Vec<Message> = self.queued_signals.drain(..).collect();
+            let mut buf = [0u8; 8192];
+            loop {
+                match self.stream.read(&mut buf) {
+                    Ok(0) => return None,
+                    Ok(n) => {
+                        if self.inbuf.len().saturating_add(n) > MAX_INBUF {
+                            return None;
+                        }
+                        self.inbuf.extend_from_slice(&buf[..n]);
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => break,
+                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                    Err(_) => return None,
+                }
+            }
+            while let Some(r) = super::frame_len(&self.inbuf) {
+                let n = r.ok()?;
+                let decoded = Message::decode(&self.inbuf[..n]).ok();
+                self.inbuf.drain(..n);
+                if let Some(m) = decoded {
+                    if m.kind == super::SIGNAL {
+                        out.push(m);
+                    }
+                }
+            }
+            Some(out)
+        }
+    }
 }
 
 #[cfg(test)]

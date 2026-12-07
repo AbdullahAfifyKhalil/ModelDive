@@ -188,7 +188,7 @@ impl Xr {
         let server = server::XrServer::start(hub::Hub::new(), clients.clone(), gate, handle, server::Options { lan_port: s.lan.then_some(s.lan_port), local_port: s.local_port, tls: acceptor, ca_pem })?;
         let usb = links::UsbWatch::start(server.local_port);
         if usb.adb.is_none() {
-            notes.push("USB: adb was not found (Android platform tools); the cable link needs it once to forward the port.".into());
+            notes.push("USB: adb reverse is off by default (set MODELDIVE_ADB=1 to opt in to USB forwarding with Android platform tools).".into());
         }
         let port = server.lan_port.unwrap_or(server.local_port);
         let local = server.local_port.to_string();
@@ -395,7 +395,7 @@ pub fn protocol_doc() -> Json {
         },
         "node" => "{id, k: star|token|layer|head|unit|block|panel|label, p: [x,y,z] metres (y up), s: radius, b?: [hx,hy,hz] box half extents, c: #rrggbb, a?: alpha, l?: label, t?: {layer, head, token, unit} (what picking it selects)}",
         "edge" => "{id, a: node id, b: node id, w: 0..1, c: #rrggbb, h?: arc height (metres)}",
-        "pairing" => "POST /pair {secret (from the QR link's #pair=) | code (4 digits), name} → {token, id, device}. The token is a client token (read + modify) the app can revoke; the page keeps it (localStorage) and reconnects by itself.",
+        "pairing" => "POST /pair {secret (from the QR link's #pair=) | code (4 digits), name} → {token, id, device}. The token is a client token (read + modify) the app can revoke; the page keeps it in sessionStorage and reconnects by itself.",
         "conflicts" => "The app is the single writer: viewers send intentions (select/open/call); the app applies them in arrival order and broadcasts the resulting state; the last applied wins and every viewer converges on it.",
     }
 }

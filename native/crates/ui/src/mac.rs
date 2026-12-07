@@ -588,6 +588,8 @@ thread_local! {
     static IN_RENDER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Cached system dark-mode state `(is_dark, last_checked)` so `render_frame` avoids ObjC/NSString allocs every frame.
     static DARK_CACHE: std::cell::Cell<Option<(bool, std::time::Instant)>> = const { std::cell::Cell::new(None) };
+    /// Cached OS accessibility display preferences `(high_contrast, reduced_motion, last_checked)`.
+    static A11Y_PREFS_CACHE: std::cell::Cell<Option<(bool, bool, std::time::Instant)>> = const { std::cell::Cell::new(None) };
     /// IME composition state for `NSTextInputClient` (dead keys, CJK/Arabic/accent composition).
     static IME_MARKED: RefCell<String> = const { RefCell::new(String::new()) };
     static IME_HANDLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -1023,11 +1025,15 @@ extern "C" fn ime_set_marked_text(this: Id, _: Sel, string: Id, _selected: NsRan
     let text = ime_string(string);
     IME_MARKED.with(|m| *m.borrow_mut() = text);
     IME_HANDLED.with(|h| h.set(true));
+    with(|p| p.dirty = true);
     flush_input(this);
 }
 
-extern "C" fn ime_unmark_text(_this: Id, _: Sel) {
+extern "C" fn ime_unmark_text(this: Id, _: Sel) {
+    let _pool = Pool::new();
     IME_MARKED.with(|m| m.borrow_mut().clear());
+    with(|p| p.dirty = true);
+    redraw(this);
 }
 
 extern "C" fn ime_has_marked_text(_this: Id, _: Sel) -> bool {
@@ -1046,6 +1052,10 @@ extern "C" fn ime_marked_range(_this: Id, _: Sel) -> NsRange {
 }
 
 extern "C" fn ime_selected_range(_this: Id, _: Sel) -> NsRange {
+    let marked_len = IME_MARKED.with(|m| m.borrow().encode_utf16().count());
+    if marked_len > 0 {
+        return NsRange { location: marked_len, length: 0 };
+    }
     NsRange { location: 0, length: 0 }
 }
 
@@ -1105,6 +1115,60 @@ extern "C" fn ime_do_command(this: Id, _: Sel, cmd: Sel) {
     }
 }
 
+/// Physical macOS ANSI keycode -> ASCII shortcut key for non-Latin keyboard layouts when Cmd is held.
+fn ansi_keycode_char(code: u16) -> Option<char> {
+    Some(match code {
+        0 => 'a',
+        11 => 'b',
+        8 => 'c',
+        2 => 'd',
+        14 => 'e',
+        3 => 'f',
+        5 => 'g',
+        4 => 'h',
+        34 => 'i',
+        38 => 'j',
+        40 => 'k',
+        37 => 'l',
+        46 => 'm',
+        45 => 'n',
+        31 => 'o',
+        35 => 'p',
+        12 => 'q',
+        15 => 'r',
+        1 => 's',
+        17 => 't',
+        32 => 'u',
+        9 => 'v',
+        13 => 'w',
+        7 => 'x',
+        16 => 'y',
+        6 => 'z',
+        29 => '0',
+        18 => '1',
+        19 => '2',
+        20 => '3',
+        21 => '4',
+        23 => '5',
+        22 => '6',
+        26 => '7',
+        28 => '8',
+        25 => '9',
+        24 => '=',
+        27 => '-',
+        33 => '[',
+        30 => ']',
+        42 => '\\',
+        41 => ';',
+        39 => '\'',
+        43 => ',',
+        47 => '.',
+        44 => '/',
+        50 => '`',
+        _ => return None,
+    })
+}
+
 extern "C" fn key_down(this: Id, _: Sel, event: Id) {
     let _pool = Pool::new();
     let code = msg!(u16; event, "keyCode");
@@ -1148,7 +1212,24 @@ extern "C" fn key_down(this: Id, _: Sel, event: Id) {
     }
     if cmd {
         let shift = flags & (1 << 17) != 0;
-        let cmd_chars: Vec<char> = raw_chars.chars().filter(|&c| !('\u{F700}'..='\u{F8FF}').contains(&c)).map(|c| c.to_ascii_lowercase()).collect();
+        let mut cmd_chars: Vec<char> = raw_chars
+            .chars()
+            .filter(|&c| c.is_ascii_graphic())
+            .map(|c| c.to_ascii_lowercase())
+            .collect();
+        // Non-Latin keyboard layouts (Arabic, Russian, Hebrew, Thai, Greek, etc.): map physical ANSI keycode.
+        if cmd_chars.is_empty() {
+            if let Some(c) = ansi_keycode_char(code) {
+                cmd_chars.push(c);
+            } else {
+                cmd_chars.extend(
+                    raw_chars
+                        .chars()
+                        .filter(|&c| !('\u{F700}'..='\u{F8FF}').contains(&c))
+                        .map(|c| c.to_ascii_lowercase()),
+                );
+            }
+        }
         let pasted = (cmd_chars.len() == 1 && cmd_chars[0] == 'v').then(paste);
         with(|p| {
             modifiers(p, event);
@@ -1200,8 +1281,9 @@ extern "C" fn key_equivalent(this: Id, s: Sel, event: Id) -> bool {
     let opt = flags & (1 << 19) != 0;
     let code = msg!(u16; event, "keyCode");
     let chars = rust_string(msg!(Id; event, "charactersIgnoringModifiers")).to_ascii_lowercase();
-    // Let system App/Window shortcuts (Cmd+Q/W/M/H, by char OR physical ANSI keyCode for non-Latin layouts) reach the menu bar.
-    if ctrl || opt || matches!(chars.as_str(), "q" | "w" | "m" | "h") || matches!(code, 12 | 13 | 46 | 4) {
+    // Let system App/Window shortcuts (Cmd+Q/W/M/H and Cmd+` window cycling, by char OR physical
+    // ANSI keyCode for non-Latin layouts) reach the menu bar / AppKit.
+    if ctrl || opt || matches!(chars.as_str(), "q" | "w" | "m" | "h" | "`" | "~") || matches!(code, 12 | 13 | 46 | 4 | 50) {
         return false;
     }
     key_down(this, s, event);
@@ -1248,6 +1330,37 @@ extern "C" fn view_did_change_backing_properties(this: Id, _: Sel) {
         p.dirty = true;
     });
     redraw(this);
+}
+
+extern "C" fn view_did_change_effective_appearance(this: Id, _: Sel) {
+    let _pool = Pool::new();
+    let mut sup = ObjcSuper { receiver: this, super_class: class("NSView") };
+    unsafe {
+        let f: unsafe extern "C" fn(*mut ObjcSuper, Sel) = std::mem::transmute(objc_msgSendSuper as *const c_void);
+        f(&mut sup, sel("viewDidChangeEffectiveAppearance"));
+    }
+    DARK_CACHE.with(|c| c.set(None));
+    A11Y_PREFS_CACHE.with(|c| c.set(None));
+    with(|p| {
+        p.last_bg = None;
+        p.dirty = true;
+    });
+    redraw(this);
+}
+
+extern "C" fn accessibility_options_changed(this: Id, _: Sel, _note: Id) {
+    let _pool = Pool::new();
+    A11Y_PREFS_CACHE.with(|c| c.set(None));
+    with(|p| {
+        p.last_bg = None;
+        p.dirty = true;
+    });
+    redraw(this);
+}
+
+extern "C" fn window_should_close(_this: Id, _: Sel, _sender: Id) -> bool {
+    let _pool = Pool::new();
+    with(|p| p.app.should_close()).unwrap_or(true)
 }
 
 fn send_cmd_char(view: Id, ch: char, shift: bool) {
@@ -1405,7 +1518,7 @@ extern "C" fn window_did_exit_full_screen(this: Id, _: Sel, _note: Id) {
         }
     }
     let bounds = msg_rect!(this, "bounds");
-    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor") };
+    let scale = if window.is_null() { 2.0 } else { msg!(f64; window, "backingScaleFactor").max(1.0) };
     let (w, h) = ((bounds.size.w * scale).ceil() as usize, (bounds.size.h * scale).ceil() as usize);
     CARVEOUTS.with(|c| {
         if let Ok(mut c) = c.try_borrow_mut() {
@@ -1655,6 +1768,13 @@ fn teardown_platform() {
         .unwrap_or((std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut()));
     if !view.is_null() {
         msg!((); class("NSObject"), "cancelPreviousPerformRequestsWithTarget:", view => Id);
+        let ws = msg!(Id; class("NSWorkspace"), "sharedWorkspace");
+        if !ws.is_null() {
+            let nc = msg!(Id; ws, "notificationCenter");
+            if !nc.is_null() {
+                msg!((); nc, "removeObserver:", view => Id);
+            }
+        }
     }
     if !window.is_null() {
         msg!((); window, "setDelegate:", std::ptr::null_mut::<c_void>() => Id);
@@ -1679,6 +1799,11 @@ fn teardown_platform() {
                     msg!((); el, "release");
                 }
             }
+        }
+    });
+    AX_TEXT.with(|t| {
+        if let Ok(mut t) = t.try_borrow_mut() {
+            t.clear();
         }
     });
     AX_LAST.with(|l| {
@@ -1752,6 +1877,26 @@ fn dark_mode() -> bool {
     dark
 }
 
+/// System High-Contrast (`Increase Contrast`) and Reduced-Motion preferences from `NSWorkspace`.
+fn a11y_display_prefs() -> (bool, bool) {
+    let now = std::time::Instant::now();
+    if let Some((hc, rm, at)) = A11Y_PREFS_CACHE.with(|c| c.get()) {
+        if now.duration_since(at) < std::time::Duration::from_millis(1000) {
+            return (hc, rm);
+        }
+    }
+    let ws = msg!(Id; class("NSWorkspace"), "sharedWorkspace");
+    let (hc, rm) = if ws.is_null() {
+        (false, false)
+    } else {
+        let hc = msg!(bool; ws, "accessibilityDisplayShouldIncreaseContrast");
+        let rm = msg!(bool; ws, "accessibilityDisplayShouldReduceMotion");
+        (hc, rm)
+    };
+    A11Y_PREFS_CACHE.with(|c| c.set(Some((hc, rm, now))));
+    (hc, rm)
+}
+
 extern "C" fn update_layer(this: Id, _: Sel) {
     let _pool = Pool::new();
     render_frame(this, true);
@@ -1822,6 +1967,7 @@ fn render_frame(this: Id, displaying: bool) {
     };
     let layer = if displaying { msg!(Id; this, "layer") } else { std::ptr::null_mut() };
     let dark = dark_mode();
+    let (high_contrast, reduced_motion) = a11y_display_prefs();
     let pre_us = t_frame.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1e6);
     let effects = with(|p| {
         let dark = p.app.appearance().unwrap_or(dark);
@@ -1848,7 +1994,11 @@ fn render_frame(this: Id, displaying: bool) {
             }
         }
         p.input.time = p.started.elapsed().as_secs_f64();
-        let theme = Theme::for_frame(dark);
+        p.input.preedit = IME_MARKED.with(|m| {
+            let s = m.borrow();
+            if s.is_empty() { None } else { Some(s.clone()) }
+        });
+        let theme = Theme::for_frame_with(dark, high_contrast);
         // Match the native NSWindow backing color to the page so ultra-fast drags never flash.
         let bg = [(theme.page.r * 255.0).round() as u8, (theme.page.g * 255.0).round() as u8, (theme.page.b * 255.0).round() as u8];
         let set_bg = if p.last_bg != Some(bg) && !p.window.is_null() {
@@ -1857,6 +2007,8 @@ fn render_frame(this: Id, displaying: bool) {
         } else {
             None
         };
+        p.state.high_contrast = high_contrast;
+        p.state.reduced_motion = reduced_motion;
         p.state.fullscreen = fullscreen;
         p.state.titlebar = None;
         p.state.cursor = None;
@@ -2212,15 +2364,21 @@ fn hooks(view: Id) {
     let Some(path) = std::env::var_os("MODELDIVE_GESTURES") else { return };
     // Keep checking even while nothing redraws: a thread asks the main thread to tick.
     thread_local!(static TICKER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
-    if !TICKER.with(|t| t.replace(true)) {
+    if !view.is_null() && !TICKER.with(|t| t.replace(true)) {
+        // Retain `view` across the background thread's lifetime so closing the window can never
+        // deallocate the NSView before `performSelectorOnMainThread:` runs.
+        msg!(Id; view, "retain");
         let target = view as usize;
-        std::thread::spawn(move || while GESTURES_ALIVE.load(std::sync::atomic::Ordering::Acquire) {
-            std::thread::sleep(std::time::Duration::from_millis(40));
-            if !GESTURES_ALIVE.load(std::sync::atomic::Ordering::Acquire) {
-                break;
-            }
+        std::thread::spawn(move || {
             let v = target as Id;
-            msg!((); v, "performSelectorOnMainThread:withObject:waitUntilDone:", sel("tick:") => Sel, std::ptr::null_mut::<c_void>() => Id, false => bool);
+            while GESTURES_ALIVE.load(std::sync::atomic::Ordering::Acquire) {
+                std::thread::sleep(std::time::Duration::from_millis(40));
+                if !GESTURES_ALIVE.load(std::sync::atomic::Ordering::Acquire) {
+                    break;
+                }
+                msg!((); v, "performSelectorOnMainThread:withObject:waitUntilDone:", sel("tick:") => Sel, std::ptr::null_mut::<c_void>() => Id, false => bool);
+            }
+            msg!((); v, "performSelectorOnMainThread:withObject:waitUntilDone:", sel("release") => Sel, std::ptr::null_mut::<c_void>() => Id, false => bool);
         });
     }
     let Ok(script) = std::fs::read_to_string(&path) else {
@@ -2453,6 +2611,7 @@ fn menu_sep(menu: Id) {
 
 /// Open the window and run until it is closed.
 pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
+    GESTURES_ALIVE.store(true, std::sync::atomic::Ordering::Release);
     let ns_app = msg!(Id; class("NSApplication"), "sharedApplication");
     {
         let _setup_pool = Pool::new();
@@ -2578,6 +2737,9 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
                 add(cls, "wakeTimer:", wake_timer_fired as *const c_void, "v@:@");
                 add(cls, "viewDidEndLiveResize", did_end_live_resize as *const c_void, "v@:");
                 add(cls, "viewDidChangeBackingProperties", view_did_change_backing_properties as *const c_void, "v@:");
+                add(cls, "viewDidChangeEffectiveAppearance", view_did_change_effective_appearance as *const c_void, "v@:");
+                add(cls, "accessibilityOptionsChanged:", accessibility_options_changed as *const c_void, "v@:@");
+                add(cls, "windowShouldClose:", window_should_close as *const c_void, "B@:@");
                 add(cls, "windowDidResize:", window_did_resize as *const c_void, "v@:@");
                 add(cls, "windowWillMove:", window_will_move as *const c_void, "v@:@");
                 add(cls, "windowDidMove:", window_did_move as *const c_void, "v@:@");
@@ -2720,6 +2882,17 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         msg!((); view, "registerForDraggedTypes:", types => Id);
         msg!((); window, "registerForDraggedTypes:", types => Id);
         msg!((); ns_app, "setDelegate:", view => Id);
+        let ws = msg!(Id; class("NSWorkspace"), "sharedWorkspace");
+        if !ws.is_null() {
+            let nc = msg!(Id; ws, "notificationCenter");
+            if !nc.is_null() {
+                msg!((); nc, "addObserver:selector:name:object:",
+                    view => Id,
+                    sel("accessibilityOptionsChanged:") => Sel,
+                    ns_string("NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification") => Id,
+                    std::ptr::null_mut::<c_void>() => Id);
+            }
+        }
 
         // A tick in step with the display (60 or 120 times a second) for animations and finished
         // background work; paused automatically when idle so idle CPU stays near 0%.
@@ -2850,6 +3023,7 @@ pub mod video {
     impl Recorder {
         /// Start a recording of `width`×`height` output pixels (made even) at up to `fps`.
         pub fn start(path: &std::path::Path, width: usize, height: usize, fps: usize, half: bool) -> Result<Recorder, String> {
+            let _pool = Pool::new();
             super::surface::capturing();
             let (width, height) = (width & !1, height & !1);
             if width < 16 || height < 16 {
@@ -2896,6 +3070,7 @@ pub mod video {
 
         /// Add the part of the canvas inside `region` (logical units) as the frame at `seconds`.
         pub fn frame(&mut self, canvas: &Canvas, region: Rect, seconds: f64) {
+            let _pool = Pool::new();
             let start = *self.started.get_or_insert(seconds);
             let t = seconds - start;
             if self.frames > 0 && t - self.last < 0.9 / self.fps {
@@ -2920,34 +3095,49 @@ pub mod video {
                 let base = CVPixelBufferGetBaseAddress(pb);
                 let stride = CVPixelBufferGetBytesPerRow(pb);
                 let pb_h = CVPixelBufferGetHeight(pb);
-                let writable = !base.is_null() && stride >= self.width.saturating_mul(4) && pb_h >= self.height;
+                let min_stride = self.width.checked_mul(4);
+                let total_bytes = self.height.checked_mul(stride);
+                let writable = !base.is_null()
+                    && (base as usize).is_multiple_of(4)
+                    && stride.is_multiple_of(4)
+                    && min_stride.is_some_and(|ms| stride >= ms)
+                    && total_bytes.is_some()
+                    && pb_h >= self.height;
                 if writable {
-                    let s = canvas.scale;
-                    let (x0, y0) = ((region.x * s).round().max(0.0) as usize, (region.y * s).round().max(0.0) as usize);
-                    let k = if self.half { 2 } else { 1 };
+                    let s = if canvas.scale.is_finite() && canvas.scale > 0.0 { canvas.scale } else { 1.0 };
+                    let rx = if region.x.is_finite() { (region.x * s).round().max(0.0) } else { 0.0 };
+                    let ry = if region.y.is_finite() { (region.y * s).round().max(0.0) } else { 0.0 };
+                    let x0 = (rx as usize).min(canvas.w);
+                    let y0 = (ry as usize).min(canvas.h);
+                    let k = if self.half { 2usize } else { 1usize };
                     for y in 0..self.height {
                         let row = std::slice::from_raw_parts_mut(base.add(y * stride) as *mut u32, self.width);
+                        let sy_opt = y.checked_mul(k).and_then(|dy| y0.checked_add(dy));
                         for (x, out) in row.iter_mut().enumerate() {
-                            let (sx, sy) = (x0 + x * k, y0 + y * k);
-                            *out = if sx + k <= canvas.w && sy + k <= canvas.h {
-                                if k == 1 {
-                                    canvas.row(sy)[sx] | 0xFF00_0000
-                                } else {
-                                    // Average a 2×2 block.
-                                    let mut acc = [0u32; 3];
-                                    for dy in 0..2 {
-                                        let srow = canvas.row(sy + dy);
-                                        for dx in 0..2 {
-                                            let v = srow[sx + dx];
-                                            acc[0] += (v >> 16) & 255;
-                                            acc[1] += (v >> 8) & 255;
-                                            acc[2] += v & 255;
+                            let sx_opt = x.checked_mul(k).and_then(|dx| x0.checked_add(dx));
+                            *out = match (sx_opt, sy_opt) {
+                                (Some(sx), Some(sy))
+                                    if sx.checked_add(k).is_some_and(|ex| ex <= canvas.w)
+                                        && sy.checked_add(k).is_some_and(|ey| ey <= canvas.h) =>
+                                {
+                                    if k == 1 {
+                                        canvas.row(sy)[sx] | 0xFF00_0000
+                                    } else {
+                                        // Average a 2×2 block.
+                                        let mut acc = [0u32; 3];
+                                        for dy in 0..2 {
+                                            let srow = canvas.row(sy + dy);
+                                            for dx in 0..2 {
+                                                let v = srow[sx + dx];
+                                                acc[0] += (v >> 16) & 255;
+                                                acc[1] += (v >> 8) & 255;
+                                                acc[2] += v & 255;
+                                            }
                                         }
+                                        0xFF00_0000 | ((acc[0] / 4) << 16) | ((acc[1] / 4) << 8) | (acc[2] / 4)
                                     }
-                                    0xFF00_0000 | ((acc[0] / 4) << 16) | ((acc[1] / 4) << 8) | (acc[2] / 4)
                                 }
-                            } else {
-                                0xFF00_0000
+                                _ => 0xFF00_0000,
                             };
                         }
                     }
@@ -2969,8 +3159,103 @@ pub mod video {
             super::surface::capturing();
         }
 
-        /// Close the file; returns its path once it is complete.
+        /// Close the file without blocking the UI thread for multi-second AVFoundation flushes.
+        /// On a background thread waits until writing finishes; on the main thread waits up to
+        /// 150 ms and hands off any remaining flush to a worker thread that retains the writer
+        /// handles until `AVAssetWriter` completes.
         pub fn finish(mut self) -> Result<std::path::PathBuf, String> {
+            let _pool = Pool::new();
+            self.begin_finish();
+            let is_main = msg!(bool; class("NSThread"), "isMainThread");
+            let wait_limit = if is_main {
+                std::time::Duration::from_millis(150)
+            } else {
+                std::time::Duration::from_secs(20)
+            };
+            let t0 = std::time::Instant::now();
+            // AVAssetWriterStatusWriting = 1; transitions atomically to 2 (Completed), 3 (Failed), or 4 (Cancelled).
+            while msg!(isize; self.writer, "status") == 1 && t0.elapsed() < wait_limit {
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+            let status = msg!(isize; self.writer, "status");
+            if is_main && status == 1 && self.frames > 0 {
+                // Still flushing: hand ownership of the ObjC handles to a background finalizer
+                // thread so the UI thread never freezes while AVFoundation finishes writing moov.
+                let w = std::mem::replace(&mut self.writer, std::ptr::null_mut()) as usize;
+                let i = std::mem::replace(&mut self.input, std::ptr::null_mut()) as usize;
+                let a = std::mem::replace(&mut self.adaptor, std::ptr::null_mut()) as usize;
+                let path = std::mem::take(&mut self.path);
+                std::thread::spawn(move || {
+                    let _pool = Pool::new();
+                    let writer = w as Id;
+                    let input = i as Id;
+                    let adaptor = a as Id;
+                    let bg_start = std::time::Instant::now();
+                    while !writer.is_null() && msg!(isize; writer, "status") == 1 && bg_start.elapsed().as_secs() < 20 {
+                        std::thread::sleep(std::time::Duration::from_millis(10));
+                    }
+                    if !adaptor.is_null() {
+                        msg!((); adaptor, "release");
+                    }
+                    if !input.is_null() {
+                        msg!((); input, "release");
+                    }
+                    if !writer.is_null() {
+                        msg!((); writer, "release");
+                    }
+                });
+                return Ok(path);
+            }
+            self.release_handles();
+            // AVAssetWriterStatusCompleted = 2
+            if status == 2 && self.frames > 0 {
+                Ok(std::mem::take(&mut self.path))
+            } else {
+                Err(format!("The video could not be finished (status {status}, {} frames).", self.frames))
+            }
+        }
+
+        /// Finalize the recording asynchronously on a background thread and send the result once
+        /// the file is fully flushed to disk.
+        pub fn finish_async(mut self) -> std::sync::mpsc::Receiver<Result<std::path::PathBuf, String>> {
+            let _pool = Pool::new();
+            self.begin_finish();
+            let w = std::mem::replace(&mut self.writer, std::ptr::null_mut()) as usize;
+            let i = std::mem::replace(&mut self.input, std::ptr::null_mut()) as usize;
+            let a = std::mem::replace(&mut self.adaptor, std::ptr::null_mut()) as usize;
+            let frames = self.frames;
+            let path = std::mem::take(&mut self.path);
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let _pool = Pool::new();
+                let writer = w as Id;
+                let input = i as Id;
+                let adaptor = a as Id;
+                let t0 = std::time::Instant::now();
+                while !writer.is_null() && msg!(isize; writer, "status") == 1 && t0.elapsed().as_secs() < 20 {
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                }
+                let status = if writer.is_null() { 3 } else { msg!(isize; writer, "status") };
+                if !adaptor.is_null() {
+                    msg!((); adaptor, "release");
+                }
+                if !input.is_null() {
+                    msg!((); input, "release");
+                }
+                if !writer.is_null() {
+                    msg!((); writer, "release");
+                }
+                let res = if status == 2 && frames > 0 {
+                    Ok(path)
+                } else {
+                    Err(format!("The video could not be finished (status {status}, {frames} frames)."))
+                };
+                let _ = tx.send(res);
+            });
+            rx
+        }
+
+        fn begin_finish(&mut self) {
             extern "C" fn finished(_block: *const c_void) {}
             #[repr(C)]
             struct Descriptor {
@@ -2998,19 +3283,6 @@ pub mod video {
             };
             msg!((); self.input, "markAsFinished");
             msg!((); self.writer, "finishWritingWithCompletionHandler:", &BLOCK as *const Block as Id => Id);
-            let t0 = std::time::Instant::now();
-            // AVAssetWriterStatusWriting = 1; transitions atomically to 2 (Completed), 3 (Failed), or 4 (Cancelled).
-            while msg!(isize; self.writer, "status") == 1 && t0.elapsed().as_secs() < 20 {
-                std::thread::sleep(std::time::Duration::from_millis(10));
-            }
-            let status = msg!(isize; self.writer, "status");
-            self.release_handles();
-            // AVAssetWriterStatusCompleted = 2
-            if status == 2 && self.frames > 0 {
-                Ok(std::mem::take(&mut self.path))
-            } else {
-                Err(format!("The video could not be finished (status {status}, {} frames).", self.frames))
-            }
         }
 
         fn release_handles(&mut self) {
@@ -3100,11 +3372,17 @@ extern "C" {
     fn NSAccessibilityPostNotification(element: Id, notification: Id);
     static NSAccessibilityFocusedUIElementChangedNotification: Id;
     static NSAccessibilityValueChangedNotification: Id;
+    static NSAccessibilitySelectedTextChangedNotification: Id;
 }
 
 thread_local! {
     /// One element per node id, kept across frames so VoiceOver's cursor stays on its element.
     static AX: RefCell<std::collections::HashMap<u64, Id>> = RefCell::new(std::collections::HashMap::new());
+    /// Per-node text snapshot `(value, caret_char_idx, selection_char_range)` for VoiceOver text APIs.
+    static AX_TEXT: RefCell<std::collections::HashMap<u64, (String, Option<usize>, Option<(usize, usize)>)>> =
+        RefCell::new(std::collections::HashMap::new());
+    /// True while `ax_sync` is pushing state into elements (prevents `setAccessibilityValue:` recursion).
+    static AX_SYNCING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// The tree the elements were last updated from, and the focus last announced.
     static AX_LAST: RefCell<(Vec<Node>, Option<u64>)> = const { RefCell::new((Vec::new(), None)) };
     static AX_ACTIVE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -3112,6 +3390,23 @@ thread_local! {
     static AX_CLASS: std::cell::Cell<Id> = const { std::cell::Cell::new(std::ptr::null_mut()) };
     /// Requests made without a window (tests): drained by `take_ax_actions`.
     static AX_QUEUE: RefCell<Vec<(u64, Action)>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Run `f` inside a fresh autorelease pool and return an autoreleased `Id` safely into the caller's pool.
+fn ax_autoreleased(f: impl FnOnce() -> Id) -> Id {
+    let retained = {
+        let _pool = Pool::new();
+        let obj = f();
+        if !obj.is_null() {
+            msg!(Id; obj, "retain");
+        }
+        obj
+    };
+    if retained.is_null() {
+        retained
+    } else {
+        msg!(Id; retained, "autorelease")
+    }
 }
 
 fn ax_id(el: Id) -> Option<u64> {
@@ -3132,27 +3427,137 @@ fn ax_queue(el: Id, a: Action) -> bool {
     true
 }
 
+fn char_idx_to_utf16(s: &str, idx: usize) -> usize {
+    s.chars().take(idx).map(char::len_utf16).sum()
+}
+
+fn slice_utf16(s: &str, range: NsRange) -> String {
+    let units: Vec<u16> = s.encode_utf16().collect();
+    let start = range.location.min(units.len());
+    let end = start.saturating_add(range.length).min(units.len());
+    String::from_utf16_lossy(&units[start..end])
+}
+
 /// Requests made through elements while no window runs (for tests).
 pub fn take_ax_actions() -> Vec<(u64, Action)> {
     AX_QUEUE.with(|q| std::mem::take(&mut *q.borrow_mut()))
 }
 
 extern "C" fn ax_press(this: Id, _: Sel) -> bool {
+    let _pool = Pool::new();
     ax_queue(this, Action::Press)
 }
 extern "C" fn ax_increment(this: Id, _: Sel) -> bool {
+    let _pool = Pool::new();
     ax_queue(this, Action::Increment)
 }
 extern "C" fn ax_decrement(this: Id, _: Sel) -> bool {
+    let _pool = Pool::new();
     ax_queue(this, Action::Decrement)
 }
 extern "C" fn ax_set_focused(this: Id, _: Sel, on: bool) {
+    let _pool = Pool::new();
     if on {
         ax_queue(this, Action::Focus);
     }
 }
 extern "C" fn ax_is_focused(this: Id, _: Sel) -> bool {
-    ax_id(this).is_some() && ax_id(this) == AX_FOCUS.with(|f| f.get())
+    let _pool = Pool::new();
+    let id = ax_id(this);
+    id.is_some() && id == AX_FOCUS.with(|f| f.get())
+}
+
+extern "C" fn ax_set_value(this: Id, _: Sel, val: Id) {
+    let _pool = Pool::new();
+    let mut sup = ObjcSuper { receiver: this, super_class: class("NSAccessibilityElement") };
+    unsafe {
+        let f: unsafe extern "C" fn(*mut ObjcSuper, Sel, Id) = std::mem::transmute(objc_msgSendSuper as *const c_void);
+        f(&mut sup, sel("setAccessibilityValue:"), val);
+    }
+    if AX_SYNCING.with(|s| s.get()) {
+        return;
+    }
+    if !val.is_null() && msg!(bool; val, "isKindOfClass:", class("NSString") => Id) {
+        if let Some(id) = ax_id(this) {
+            let s = rust_string(val);
+            let view = with(|p| {
+                p.state.a11y_set_values.push((id, s));
+                p.dirty = true;
+                p.view
+            });
+            if let Some(v) = view {
+                redraw(v);
+            }
+        }
+    }
+}
+
+extern "C" fn ax_num_chars(this: Id, _: Sel) -> isize {
+    let _pool = Pool::new();
+    let Some(id) = ax_id(this) else { return 0 };
+    AX_TEXT.with(|t| {
+        t.borrow()
+            .get(&id)
+            .map_or(0, |(s, _, _)| s.encode_utf16().count() as isize)
+    })
+}
+
+extern "C" fn ax_selected_text_range(this: Id, _: Sel) -> NsRange {
+    let _pool = Pool::new();
+    let Some(id) = ax_id(this) else { return NsRange { location: 0, length: 0 } };
+    AX_TEXT.with(|t| {
+        let map = t.borrow();
+        let Some((s, caret, sel_range)) = map.get(&id) else {
+            return NsRange { location: 0, length: 0 };
+        };
+        if let Some((a, b)) = *sel_range {
+            let u0 = char_idx_to_utf16(s, a);
+            let u1 = char_idx_to_utf16(s, b);
+            NsRange { location: u0, length: u1.saturating_sub(u0) }
+        } else if let Some(c) = *caret {
+            NsRange { location: char_idx_to_utf16(s, c), length: 0 }
+        } else {
+            NsRange { location: 0, length: 0 }
+        }
+    })
+}
+
+extern "C" fn ax_visible_char_range(this: Id, _: Sel) -> NsRange {
+    let _pool = Pool::new();
+    let Some(id) = ax_id(this) else { return NsRange { location: 0, length: 0 } };
+    AX_TEXT.with(|t| {
+        t.borrow()
+            .get(&id)
+            .map_or(NsRange { location: 0, length: 0 }, |(s, _, _)| NsRange {
+                location: 0,
+                length: s.encode_utf16().count(),
+            })
+    })
+}
+
+extern "C" fn ax_selected_text(this: Id, _: Sel) -> Id {
+    ax_autoreleased(|| {
+        let Some(id) = ax_id(this) else { return ns_string("") };
+        let s = AX_TEXT.with(|t| {
+            let map = t.borrow();
+            let Some((text, _, Some((a, b)))) = map.get(&id) else {
+                return String::new();
+            };
+            text.chars().skip(*a).take(b.saturating_sub(*a)).collect()
+        });
+        ns_string(&s)
+    })
+}
+
+extern "C" fn ax_string_for_range(this: Id, _: Sel, range: NsRange) -> Id {
+    ax_autoreleased(|| {
+        let Some(id) = ax_id(this) else { return ns_string("") };
+        let s = AX_TEXT.with(|t| {
+            let map = t.borrow();
+            map.get(&id).map_or_else(String::new, |(text, _, _)| slice_utf16(text, range))
+        });
+        ns_string(&s)
+    })
 }
 
 fn ax_class() -> Id {
@@ -3165,6 +3570,12 @@ fn ax_class() -> Id {
             add(cls, "accessibilityPerformDecrement", ax_decrement as *const c_void, "B@:");
             add(cls, "setAccessibilityFocused:", ax_set_focused as *const c_void, "v@:B");
             add(cls, "isAccessibilityFocused", ax_is_focused as *const c_void, "B@:");
+            add(cls, "setAccessibilityValue:", ax_set_value as *const c_void, "v@:@");
+            add(cls, "accessibilityNumberOfCharacters", ax_num_chars as *const c_void, "q@:");
+            add(cls, "accessibilitySelectedTextRange", ax_selected_text_range as *const c_void, "{_NSRange=QQ}@:");
+            add(cls, "accessibilityVisibleCharacterRange", ax_visible_char_range as *const c_void, "{_NSRange=QQ}@:");
+            add(cls, "accessibilitySelectedText", ax_selected_text as *const c_void, "@@:");
+            add(cls, "accessibilityStringForRange:", ax_string_for_range as *const c_void, "@@:{_NSRange=QQ}");
             unsafe { objc_registerClassPair(cls) };
             c.set(cls);
         }
@@ -3243,6 +3654,24 @@ fn ax_sync(view: Id, nodes: &[Node], focus: Option<u64>) -> Vec<Id> {
             msg!((); el, "release");
         }
     }
+    AX_TEXT.with(|t| {
+        if let Ok(mut t) = t.try_borrow_mut() {
+            t.clear();
+            for (_, _, _, n) in &prepared {
+                if matches!(n.role, Role::TextField | Role::TextArea) {
+                    t.insert(n.id, (n.value.clone().unwrap_or_default(), n.caret, n.selection));
+                }
+            }
+        }
+    });
+    struct SyncGuard;
+    impl Drop for SyncGuard {
+        fn drop(&mut self) {
+            AX_SYNCING.with(|s| s.set(false));
+        }
+    }
+    AX_SYNCING.with(|s| s.set(true));
+    let _sync_guard = SyncGuard;
     for (el, parent, kids, n) in prepared {
         let (role, sub) = n.role.ax_role();
         set_str(el, "setAccessibilityRole:", role);
@@ -3295,44 +3724,54 @@ fn ax_tree(view: Id) -> (Vec<Node>, Option<u64>) {
 }
 
 extern "C" fn view_ax_children(this: Id, _: Sel) -> Id {
-    AX_ACTIVE.with(|a| a.set(true));
-    let (nodes, focus) = ax_tree(this);
-    let top = ax_sync(this, &nodes, focus);
-    AX_LAST.with(|l| *l.borrow_mut() = (nodes, focus));
-    ns_array(&top)
+    ax_autoreleased(|| {
+        AX_ACTIVE.with(|a| a.set(true));
+        let (nodes, focus) = ax_tree(this);
+        let top = ax_sync(this, &nodes, focus);
+        AX_LAST.with(|l| *l.borrow_mut() = (nodes, focus));
+        ns_array(&top)
+    })
 }
 
 extern "C" fn view_ax_role(_: Id, _: Sel) -> Id {
-    ns_string("AXGroup")
+    ax_autoreleased(|| ns_string("AXGroup"))
 }
 
 extern "C" fn view_ax_label(_: Id, _: Sel) -> Id {
-    let title = with(|p| p.title.clone()).unwrap_or_default();
-    ns_string(&title)
+    ax_autoreleased(|| {
+        let title = with(|p| p.title.clone()).unwrap_or_default();
+        ns_string(&title)
+    })
 }
 
 extern "C" fn view_ax_focused(this: Id, _: Sel) -> Id {
-    AX_ACTIVE.with(|a| a.set(true));
-    let (nodes, focus) = ax_tree(this);
-    if AX.with(|m| m.borrow().is_empty()) {
-        ax_sync(this, &nodes, focus);
-    }
-    focus.and_then(|f| AX.with(|m| m.borrow().get(&f).copied())).unwrap_or(this)
+    ax_autoreleased(|| {
+        AX_ACTIVE.with(|a| a.set(true));
+        let (nodes, focus) = ax_tree(this);
+        if AX.with(|m| m.borrow().is_empty()) {
+            ax_sync(this, &nodes, focus);
+        }
+        focus.and_then(|f| AX.with(|m| m.borrow().get(&f).copied())).unwrap_or(this)
+    })
 }
 
 extern "C" fn view_ax_hit(this: Id, _: Sel, screen: Point) -> Id {
-    AX_ACTIVE.with(|a| a.set(true));
-    let window = msg!(Id; this, "window");
-    if window.is_null() {
-        return this;
-    }
-    let r = msg_rect!(window, "convertRectFromScreen:", NsRect { origin: screen, size: Size::default() } => NsRect);
-    let local = msg!(Point; this, "convertPoint:fromView:", r.origin => Point, std::ptr::null_mut::<c_void>() => Id);
-    let (nodes, focus) = ax_tree(this);
-    if AX.with(|m| m.borrow().is_empty()) {
-        ax_sync(this, &nodes, focus);
-    }
-    crate::a11y::hit(&nodes, local.x as f32, local.y as f32).and_then(|n| AX.with(|m| m.borrow().get(&n.id).copied())).unwrap_or(this)
+    ax_autoreleased(|| {
+        AX_ACTIVE.with(|a| a.set(true));
+        let window = msg!(Id; this, "window");
+        if window.is_null() {
+            return this;
+        }
+        let r = msg_rect!(window, "convertRectFromScreen:", NsRect { origin: screen, size: Size::default() } => NsRect);
+        let local = msg!(Point; this, "convertPoint:fromView:", r.origin => Point, std::ptr::null_mut::<c_void>() => Id);
+        let (nodes, focus) = ax_tree(this);
+        if AX.with(|m| m.borrow().is_empty()) {
+            ax_sync(this, &nodes, focus);
+        }
+        crate::a11y::hit(&nodes, local.x as f32, local.y as f32)
+            .and_then(|n| AX.with(|m| m.borrow().get(&n.id).copied()))
+            .unwrap_or(this)
+    })
 }
 
 /// Register the view's NSAccessibility methods.
@@ -3342,24 +3781,31 @@ fn add_ax_methods(cls: Id) {
     add(cls, "accessibilityLabel", view_ax_label as *const c_void, "@@:");
     add(cls, "accessibilityFocusedUIElement", view_ax_focused as *const c_void, "@@:");
     add(cls, "accessibilityHitTest:", view_ax_hit as *const c_void, "@@:{CGPoint=dd}");
-    add(cls, "isAccessibilityElement", yes as *const c_void, "B@:");
+    // Container view exposes its child `ModelDiveAXElement`s directly instead of acting as an opaque leaf.
+    add(cls, "isAccessibilityElement", no as *const c_void, "B@:");
 }
 
 /// After a frame: once a screen reader has asked for the elements, keep them current and announce
-/// focus and value changes. Costs nothing while no assistive app is listening.
+/// focus, value, and text-selection changes. Costs nothing while no assistive app is listening.
 fn ax_after_frame(view: Id) {
     if !AX_ACTIVE.with(|a| a.get()) {
         return;
     }
+    let _pool = Pool::new();
     let (nodes, focus) = ax_tree(view);
-    let (changed, focus_moved, value_of) = AX_LAST.with(|l| {
+    let (changed, focus_moved, value_of, sel_of) = AX_LAST.with(|l| {
         let l = l.borrow();
         let value_changed = focus.and_then(|f| {
             let now = nodes.iter().find(|n| n.id == f)?;
             let was = l.0.iter().find(|n| n.id == f)?;
             (now.value != was.value).then_some(f)
         });
-        (l.0 != nodes, l.1 != focus, value_changed)
+        let sel_changed = focus.and_then(|f| {
+            let now = nodes.iter().find(|n| n.id == f)?;
+            let was = l.0.iter().find(|n| n.id == f)?;
+            (now.caret != was.caret || now.selection != was.selection).then_some(f)
+        });
+        (l.0 != nodes, l.1 != focus, value_changed, sel_changed)
     });
     if !changed && !focus_moved {
         return;
@@ -3374,6 +3820,9 @@ fn ax_after_frame(view: Id) {
     }
     if let Some(e) = value_of.and_then(el) {
         unsafe { NSAccessibilityPostNotification(e, NSAccessibilityValueChangedNotification) };
+    }
+    if let Some(e) = sel_of.and_then(el) {
+        unsafe { NSAccessibilityPostNotification(e, NSAccessibilitySelectedTextChangedNotification) };
     }
 }
 
@@ -3457,8 +3906,12 @@ mod ax_tests {
         t1.selected = true;
         let mut t2 = Node::new(5, Role::Tab, "Look", Rect::new(110.0, 70.0, 100.0, 24.0));
         t2.parent = Some(3);
-        let top = ax_sync(std::ptr::null_mut(), &[ok, sl, tabs, t1, t2], Some(1));
-        assert_eq!(top.len(), 3);
+        let mut tf = Node::new(6, Role::TextField, "Prompt", Rect::new(10.0, 100.0, 200.0, 28.0));
+        tf.value = Some("hello 🌍".into());
+        tf.caret = Some(7);
+        tf.selection = Some((6, 7));
+        let top = ax_sync(std::ptr::null_mut(), &[ok, sl, tabs, t1, t2, tf], Some(1));
+        assert_eq!(top.len(), 4);
         let mut s = String::new();
         for e in &top {
             ax_dump(*e, 0, &mut s);
@@ -3468,6 +3921,15 @@ mod ax_tests {
         assert!(s.contains("AXTabGroup") && s.contains("  AXRadioButton/AXTabButton \"Chat\" = \"1\""), "{s}");
         assert!(msg!(bool; top[0], "accessibilityPerformPress"));
         assert_eq!(take_ax_actions(), vec![(1, Action::Press)]);
+        // Text range properties use UTF-16 code units ("hello " = 6, 🌍 = 2 -> total 8).
+        let tf_el = top[3];
+        assert_eq!(msg!(isize; tf_el, "accessibilityNumberOfCharacters"), 8);
+        let sel_r = msg!(NsRange; tf_el, "accessibilitySelectedTextRange");
+        assert_eq!((sel_r.location, sel_r.length), (6, 2));
+        assert_eq!(rust_string(msg!(Id; tf_el, "accessibilitySelectedText")), "🌍");
+        assert_eq!(rust_string(msg!(Id; tf_el, "accessibilityStringForRange:", NsRange { location: 0, length: 5 } => NsRange)), "hello");
+        assert_eq!(ansi_keycode_char(9), Some('v'));
+        assert_eq!(ansi_keycode_char(50), Some('`'));
         msg!((); pool, "drain");
     }
 }

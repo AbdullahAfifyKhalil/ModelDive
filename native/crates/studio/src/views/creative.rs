@@ -538,18 +538,27 @@ pub struct CostMeter {
     loaded_at: f64,
     clock: std::time::Instant,
     bandwidth: Option<f64>,
+    cached_model: String,
+    cached_active: Option<cost::ActiveSize>,
 }
 
 impl Default for CostMeter {
     fn default() -> Self {
         let d = cost::Inputs::default();
-        CostMeter { watts: d.watts as f32, price: d.price_kwh as f32, grams: d.grams_kwh as f32, tflops: d.train_tflops as f32, train_log: 9.0, runs: Vec::new(), loaded_at: -10.0, clock: std::time::Instant::now(), bandwidth: modeldive_ui::sys::machine().bandwidth }
+        CostMeter { watts: d.watts as f32, price: d.price_kwh as f32, grams: d.grams_kwh as f32, tflops: d.train_tflops as f32, train_log: 9.0, runs: Vec::new(), loaded_at: -10.0, clock: std::time::Instant::now(), bandwidth: modeldive_ui::sys::machine().bandwidth, cached_model: String::new(), cached_active: None }
     }
 }
 
 impl CostMeter {
     fn inputs(&self, ctx: &Ctx) -> cost::Inputs {
-        let (params, bytes) = ctx.model.as_ref().map_or((0.0, 0.0), |m| (util::f(&m.summary, "params"), util::f(&m.summary, "bytes")));
+        let (params, bytes) = match (&self.cached_active, ctx.model.as_ref()) {
+            (Some(sz), Some(m)) if m.path.to_string_lossy() == self.cached_model => (sz.active_params as f64, sz.active_bytes as f64),
+            (_, Some(m)) => {
+                let sz = cost::active_size(m.source.as_ref());
+                (sz.active_params as f64, sz.active_bytes as f64)
+            }
+            (_, None) => (0.0, 0.0),
+        };
         let measured = (!self.runs.is_empty()).then(|| {
             let (t, s) = self.runs.iter().fold((0.0, 0.0), |a, r| (a.0 + r.0, a.1 + r.1));
             t / s.max(1e-9)
@@ -559,6 +568,16 @@ impl CostMeter {
     /// The open model's finished generations (tokens, seconds), reread every two seconds so
     /// the meter climbs while text is written elsewhere.
     fn refresh(&mut self, ctx: &Ctx) {
+        if let Some(m) = ctx.model.as_ref() {
+            let path = m.path.to_string_lossy();
+            if self.cached_active.is_none() || self.cached_model != path {
+                self.cached_model = path.into_owned();
+                self.cached_active = Some(cost::active_size(m.source.as_ref()));
+            }
+        } else {
+            self.cached_model.clear();
+            self.cached_active = None;
+        }
         let now = self.clock.elapsed().as_secs_f64();
         if now - self.loaded_at < 2.0 {
             return;
@@ -593,6 +612,8 @@ impl View for CostMeter {
     fn reset(&mut self) {
         self.runs.clear();
         self.loaded_at = -10.0;
+        self.cached_model.clear();
+        self.cached_active = None;
     }
     fn context(&self, ctx: &Ctx) -> String {
         let i = self.inputs(ctx);

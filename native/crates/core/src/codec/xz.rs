@@ -131,6 +131,10 @@ struct Lzma {
 
 impl Lzma {
     fn new(props: u8) -> Result<Lzma> {
+        Self::new_with_cap(props, 12)
+    }
+
+    fn new_with_cap(props: u8, max_lclp: u32) -> Result<Lzma> {
         let mut d = props as u32;
         if d >= 9 * 5 * 5 {
             bail!("Corrupt LZMA properties");
@@ -139,6 +143,9 @@ impl Lzma {
         d /= 9;
         let lp = d % 5;
         let pb = d / 5;
+        if lc + lp > max_lclp {
+            bail!("Corrupt LZMA properties (lc + lp exceeds {max_lclp})");
+        }
         Ok(Lzma {
             lc,
             lp,
@@ -322,23 +329,17 @@ pub fn lzma2(data: &[u8], out: &mut Vec<u8>, limit: usize) -> Result<usize> {
         if reset >= 2 {
             let p = *data.get(pos).ok_or_else(|| Error::new("LZMA2 data ends early"))?;
             pos += 1;
-            let d = Lzma::new(p)?;
-            if d.lc + d.lp > 4 {
-                bail!("Corrupt LZMA2 properties");
-            }
-            dec = Some(d);
+            dec = Some(Lzma::new_with_cap(p, 4)?);
         } else if reset == 1 {
             dec.as_mut().ok_or_else(|| Error::new("Corrupt LZMA2 data (no properties)"))?.reset_state()?;
         }
         let d = dec.as_mut().ok_or_else(|| Error::new("Corrupt LZMA2 data (no properties)"))?;
-        let chunk = data.get(pos..pos + packed).ok_or_else(|| Error::new("LZMA2 data ends early"))?;
+        let chunk_end = pos.checked_add(packed).ok_or_else(|| Error::new("LZMA2 offset overflow"))?;
+        let chunk = data.get(pos..chunk_end).ok_or_else(|| Error::new("LZMA2 data ends early"))?;
         let mut rc = Range::new(chunk)?;
-        let target = out.len() + unpacked;
-        if target > limit {
-            bail!("LZMA2 data expands past {limit} bytes");
-        }
+        let target = out.len().checked_add(unpacked).filter(|&t| t <= limit).ok_or_else(|| Error::new(format!("LZMA2 data expands past {limit} bytes")))?;
         d.run(&mut rc, out, dict_start, Some(target), limit)?;
-        pos += packed;
+        pos = chunk_end;
     }
 }
 
@@ -368,6 +369,27 @@ pub fn sniff_lzma(data: &[u8]) -> bool {
         || data.len() >= 13 && data[0] == 0x5d && data[1..5] == [0, 0, 0x80, 0]
 }
 
+/// ECMA-182 CRC-64 (reflected polynomial `0xC96C5795D7870F42`), the default `.xz` integrity check.
+pub fn crc64(data: &[u8]) -> u64 {
+    static T: std::sync::OnceLock<[u64; 256]> = std::sync::OnceLock::new();
+    let t = T.get_or_init(|| {
+        let mut tbl = [0u64; 256];
+        for (i, slot) in tbl.iter_mut().enumerate() {
+            let mut c = i as u64;
+            for _ in 0..8 {
+                c = if c & 1 != 0 { 0xc96c_5795_d787_0f42 ^ (c >> 1) } else { c >> 1 };
+            }
+            *slot = c;
+        }
+        tbl
+    });
+    let mut c = u64::MAX;
+    for &b in data {
+        c = t[((c ^ b as u64) & 0xff) as usize] ^ (c >> 8);
+    }
+    !c
+}
+
 /// Decompress an `.xz` file (every stream it holds), at most `limit` bytes.
 pub fn decompress_xz(data: &[u8], limit: usize) -> Result<Vec<u8>> {
     let mut out = Vec::new();
@@ -378,7 +400,7 @@ pub fn decompress_xz(data: &[u8], limit: usize) -> Result<Vec<u8>> {
             pos += 4;
             continue;
         }
-        if !sniff_xz(&data[pos..]) || data.len() < pos + 12 {
+        if !sniff_xz(&data[pos..]) || data.len().saturating_sub(pos) < 12 {
             if pos == 0 {
                 bail!("Not xz data");
             }
@@ -401,9 +423,10 @@ pub fn decompress_xz(data: &[u8], limit: usize) -> Result<Vec<u8>> {
                 break;
             }
             let header_len = (size_byte as usize + 1) * 4;
-            let header = data.get(pos..pos + header_len).ok_or_else(|| Error::new("xz data ends early"))?;
+            let header_end = pos.checked_add(header_len).ok_or_else(|| Error::new("xz block header overflow"))?;
+            let header = data.get(pos..header_end).ok_or_else(|| Error::new("xz data ends early"))?;
             let flags = header[1];
-            let mut h = 2;
+            let mut h = 2usize;
             if flags & 0x40 != 0 {
                 varint(header, &mut h)?;
             }
@@ -414,8 +437,8 @@ pub fn decompress_xz(data: &[u8], limit: usize) -> Result<Vec<u8>> {
             let mut lzma2_seen = false;
             for _ in 0..filters {
                 let id = varint(header, &mut h)?;
-                let props = varint(header, &mut h)? as usize;
-                h += props;
+                let props = usize::try_from(varint(header, &mut h)?).map_err(|_| Error::new("Corrupt xz block header"))?;
+                h = h.checked_add(props).filter(|&end| end <= header_len).ok_or_else(|| Error::new("Corrupt xz block header"))?;
                 if id == 0x21 {
                     lzma2_seen = true;
                 } else {
@@ -425,16 +448,26 @@ pub fn decompress_xz(data: &[u8], limit: usize) -> Result<Vec<u8>> {
             if !lzma2_seen || h > header_len {
                 bail!("Corrupt xz block header");
             }
-            pos += header_len;
+            pos = header_end;
             let start = out.len();
             let used = lzma2(data.get(pos..).unwrap_or(&[]), &mut out, limit)?;
-            pos += used;
-            pos = pos.div_ceil(4) * 4;
-            let stored = data.get(pos..pos + check_len).ok_or_else(|| Error::new("xz data ends early"))?;
-            if check == 1 && crate::readers::zip::crc32(&out[start..]).to_le_bytes() != stored {
-                bail!("Corrupt xz data (checksum mismatch)");
+            pos = pos.checked_add(used).ok_or_else(|| Error::new("xz offset overflow"))?;
+            pos = pos.div_ceil(4).checked_mul(4).ok_or_else(|| Error::new("xz offset overflow"))?;
+            let check_end = pos.checked_add(check_len).ok_or_else(|| Error::new("xz checksum overflow"))?;
+            let stored = data.get(pos..check_end).ok_or_else(|| Error::new("xz data ends early"))?;
+            match check {
+                1 if crate::readers::zip::crc32(&out[start..]).to_le_bytes() != stored => {
+                    bail!("Corrupt xz data (CRC32 checksum mismatch)");
+                }
+                4 if crc64(&out[start..]).to_le_bytes() != stored => {
+                    bail!("Corrupt xz data (CRC64 checksum mismatch)");
+                }
+                10 if crate::remote::local_copy::sha256(&out[start..]).as_slice() != stored => {
+                    bail!("Corrupt xz data (SHA-256 checksum mismatch)");
+                }
+                _ => {}
             }
-            pos += check_len;
+            pos = check_end;
         }
         // Index: indicator, count, records, padding, CRC32; then the 12-byte footer.
         pos += 1;
@@ -443,7 +476,7 @@ pub fn decompress_xz(data: &[u8], limit: usize) -> Result<Vec<u8>> {
             varint(data, &mut pos)?;
             varint(data, &mut pos)?;
         }
-        pos = pos.div_ceil(4) * 4 + 4 + 12;
+        pos = pos.div_ceil(4).saturating_mul(4).saturating_add(4 + 12);
     }
     Ok(out)
 }

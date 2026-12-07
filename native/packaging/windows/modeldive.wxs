@@ -2,7 +2,10 @@
      File associations register under OpenWithProgids so ModelDive offers itself in "Open with"
      without hijacking default handlers for any extension. -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="ModelDive" Manufacturer="Afify" Version="$(Version)" UpgradeCode="6f1c7d1e-5b52-4bd3-9b7a-2a0f6c3e9d41" Scope="perMachine">
+  <?ifndef ProductCode?>
+    <?define ProductCode = "*" ?>
+  <?endif?>
+  <Package Name="ModelDive" Manufacturer="Afify" Version="$(Version)" ProductCode="$(ProductCode)" UpgradeCode="{6F1C7D1E-5B52-4BD3-9B7A-2A0F6C3E9D41}" Scope="perMachine">
     <MajorUpgrade DowngradeErrorMessage="A newer ModelDive is already installed." />
     <MediaTemplate EmbedCab="yes" />
     <Icon Id="AppIcon.exe" SourceFile="$(Stage)\ModelDive.ico" />
@@ -14,6 +17,7 @@
           <File Id="Exe" Source="$(Stage)\modeldive.exe" KeyPath="yes">
             <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="ModelDive" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.exe" Advertise="yes" />
           </File>
+          <Environment Id="ModelDivePath" Name="PATH" Value="[INSTALLFOLDER]" Permanent="no" Part="last" Action="set" System="no" />
         </Component>
         <Component Id="AppIconFile" Guid="*">
           <File Source="$(Stage)\ModelDive.ico" KeyPath="yes" />

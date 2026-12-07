@@ -6452,7 +6452,6 @@ steered	ชี้นำ
 scaled	ปรับสเกล
 patched	แพตช์
 added	เพิ่ม
-away from	ห่างจาก
 channel	ช่อง
 Bioinformatics	ชีวสารสนเทศ
 Alignment	การจัดเรียง
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	สร้างไฟล์ CSV ออฟไลน์ 40 แถวของโมเดลและพรอมต์ AI ในเครื่องแล้วเปิดทันที
 Zero baseline	ฐานศูนย์
 votes	โหวต
+ · ETA {}	 · เหลือ {}
+ · domain {}	 · โดเมน {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### เริ่มต้นใช้งาน\n- **เปิดโมเดล…**: แมปไฟล์ `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` หรือ `CoreML` บนเครื่องเข้าสู่หน่วยความจำในไม่กี่มิลลิวินาที\n- **ลองโมเดลตัวอย่าง (ทันที)**: สร้าง Transformer จริง 4 ชั้น (<1 MB) แบบออฟไลน์ใน 0.1 วินาที เพื่อให้ทุกมุมมองใช้งานได้ทันที\n- **คุณต้องการทำอะไร?**: เลือกเป้าหมายเพื่อเปิดแถบแนะนำทีละขั้นไปยังมุมมองที่ต้องการโดยตรง\n> กด `⌘K` ได้ทุกเมื่อเพื่อค้นหาและข้ามไปยังเครื่องมือใดก็ได้ หรือ `⌘V` เพื่อวางลิงก์ Hugging Face
+0 Crates	0 คราต
+1,041 Algos	1,041 อัลกอริทึม
+25 Langs	25 ภาษา
+25 Languages	25 ภาษา
+3-D & VR	3-D และ VR
+36 Formats	36 รูปแบบ
+92 Views	92 มุมมอง
+Activation patching needs non-empty prompts.	การแพตช์แอ็กทิเวชันต้องใช้พรอมต์ที่ไม่ว่างเปล่า
+Active RAM: {} MB	RAM ที่ใช้งาน: {} MB
+Algorithms (1,041)	อัลกอริทึม (1,041)
+AlphaFold & Bio	AlphaFold และชีววิทยา
+AlphaFold 3-D Structure · pLDDT	โครงสร้าง 3-D AlphaFold · pLDDT
+An example produced no tokens.	มีตัวอย่างที่ไม่สร้างโทเค็นใดเลย
+Animated CS + AlphaFold Bio	วิทยาการคอมพิวเตอร์ภาพเคลื่อนไหว + AlphaFold
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	ปรับใช้ค่าเริ่มต้นของรูปลักษณ์ ภาษา เลย์เอาต์ และการสุ่มตัวอย่าง URL ผู้ให้บริการ การเปิดเซิร์ฟเวอร์ และคีย์ API ใน Keychain จะไม่ถูกเปลี่ยนแปลง
+Attention · L{}	ความสนใจ · ชั้น {}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	สำรองหรือแชร์การตั้งค่า บันทึก เซสชัน สูตร รายงาน โมเดล และชุดข้อมูลของคุณ
+CellGemma Perturb	การรบกวน CellGemma
+Claude & agent tools	เครื่องมือ Claude และเอเจนต์
+Collecting experiment history and notes	กำลังรวบรวมประวัติการทดลองและบันทึก
+Complexity Curves	กราฟความซับซ้อน
+Concept words	คำแนวคิด
+Could not decompress gzip file: {}	ไม่สามารถแตกไฟล์ gzip ได้: {}
+Counting workspace items	กำลังนับรายการในพื้นที่ทำงาน
+Decompressed file exceeds the 512 MB safety limit.	ไฟล์หลังแตกเกินขีดจำกัดความปลอดภัย 512 MB
+Entropy H(p)	เอนโทรปี H(p)
+Exporting bundle	กำลังส่งออกชุดข้อมูล
+Exporting model summary	กำลังส่งออกสรุปโมเดล
+Exporting model summary…	กำลังส่งออกสรุปโมเดล…
+Exporting report	กำลังส่งออกรายงาน
+Exporting trust report	กำลังส่งออกรายงานความเชื่อมั่น
+Exporting workspace bundle…	กำลังส่งออกชุดพื้นที่ทำงาน…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	สัญญาณรบกวนเกาส์เซียน
+Gene Token Shifts	การเปลี่ยนแปลงโทเค็นยีน
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	สตรีม HTTP 206
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	ความถี่ที่การสลับป้ายกำกับ {} ครั้งทำได้ดีเท่ากันหรือดีกว่า (ปรับบอนเฟอร์โรนีข้ามชั้น) การทดสอบทวินามแม่นตรงเทียบกับคลาสส่วนใหญ่: p = {}
+Installing update…	กำลังติดตั้งอัปเดต…
+Interpretability · MRI · Plots	การตีความ · MRI · กราฟ
+Live Sort & Graph Visualiser	ตัวแสดงผลการเรียงลำดับและกราฟแบบสด
+LoRA Fine-Tune Loss	ค่าสูญเสีย LoRA Fine-Tune
+Local Disk	ดิสก์ในเครื่อง
+Logit Lens (L{})	เลนส์ลอจิต (ชั้น {})
+Loss: {}  ·  LoRA r=16	ค่าสูญเสีย: {}  ·  LoRA r=16
+MCP Server	เซิร์ฟเวอร์ MCP
+MRI Scan · WebXR Ready	สแกน MRI · พร้อมใช้ WebXR
+Memory Footprint	การใช้หน่วยความจำ
+Model size: {}	ขนาดโมเดล: {}
+Model weights: {}	น้ำหนักโมเดล: {}
+Models & datasets	โมเดลและชุดข้อมูล
+More actions	การดำเนินการเพิ่มเติม
+Native RTL · Local API & MCP	RTL เนทีฟ · API ในเครื่องและ MCP
+Native RTL · العربية	RTL เนทีฟ · العربية
+No layer states were recorded.	ไม่มีสถานะของชั้นใดถูกบันทึกไว้
+Opening bioinformatics file	กำลังเปิดไฟล์ชีวสารสนเทศ
+Opening demo model	กำลังเปิดโมเดลตัวอย่าง
+PDB comparison failed ({}): {}	การเปรียบเทียบ PDB ล้มเหลว ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	ชุดสำรองพกพาของการตั้งค่า บันทึก เซสชัน และสูตร — ไม่รวมความลับและคีย์ API โดยเด็ดขาด
+Preparing demo model	กำลังเตรียมโมเดลตัวอย่าง
+Press Enter again to confirm: {}	กด Enter อีกครั้งเพื่อยืนยัน: {}
+Pure native Rust engine	เอนจิน Rust เนทีฟล้วน
+RAM {}	RAM {}
+Reading plugins	กำลังอ่านปลั๊กอิน
+Report exported	ส่งออกรายงานแล้ว
+Restore active workspace selection (prompt, layer, head, token)	คืนค่าตัวเลือกพื้นที่ทำงานที่ใช้งานอยู่ (พรอมต์ ชั้น หัว โทเค็น)
+Safety scan complete	สแกนความปลอดภัยเสร็จสิ้น
+Scanning model and building report…	กำลังสแกนโมเดลและสร้างรายงาน…
+Scanning model files	กำลังสแกนไฟล์โมเดล
+Target token id is outside the model vocabulary.	รหัสโทเค็นเป้าหมายอยู่นอกคลังคำศัพท์ของโมเดล
+Temperature: {}	อุณหภูมิ: {}
+The encoder could not align a repeated token sequence within its context window.	ตัวเข้ารหัสไม่สามารถจัดแนวลำดับโทเค็นที่ซ้ำกันภายในหน้าต่างบริบทได้
+This SAE has no features.	SAE นี้ไม่มีฟีเจอร์
+This model has no attention layers to classify.	โมเดลนี้ไม่มีชั้นความสนใจให้จำแนก
+Top-5 Next Token	โทเค็นถัดไป 5 อันดับแรก
+Update available (v{})	มีอัปเดตใหม่ (v{})
+Update cancelled.	ยกเลิกการอัปเดตแล้ว
+Video recording requires macOS	การบันทึกวิดีโอต้องใช้ macOS
+View-aware assistant	ผู้ช่วยที่เข้าใจมุมมองปัจจุบัน
+Waiting for +GENE / −GENE tokens	กำลังรอโทเค็น +GENE / −GENE
+Walk-inside world · WebXR	โลก 3-D เดินสำรวจได้ · WebXR
+Writing report	กำลังเขียนรายงาน
+Zero-Copy Vault	ห้องเก็บข้อมูล Zero-Copy
+attention received {}	ความสนใจที่ได้รับ {}
+chain {} residue {} {} · {}	สาย {} เรซิดิว {} {} · {}
+coil	ขด
+helix	เกลียว
+layer {} (no attention)	ชั้น {} (ไม่มีความสนใจ)
+mmap · zero-copy	mmap · zero-copy
+mutation sensitivity {} (mean |Δ log p|)	ความไวต่อการกลายพันธุ์ {} (ค่าเฉลี่ย |Δ log p|)
+n < 2	n < 2
+strand	เส้นเบตา
+workspace selection	ตัวเลือกพื้นที่ทำงาน
+{} background jobs are still running — close again within 5 s to quit anyway.	ยังมีงานพื้นหลัง {} รายการกำลังทำงานอยู่ — ปิดอีกครั้งภายใน 5 วินาทีเพื่อออกทันที
+{} · {} residues	{} · {} เรซิดิว
+⚡ Opens in < 50 ms	⚡ เปิดใน < 50 ms
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (เสียง–ข้อความแบบ zero-shot ด้วย HTSAT + RoBERTa) รวมถึงการจำแนกและเอ็มเบ็ดดิงของ wav2vec 2.0 / HuBERT / WavLM ทำงานแบบเนทีฟ ส่วน BEATs และหอคอยเสียงแบบออมนิยังไม่รองรับ
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	โมเดลภาษาสำหรับโปรตีน ดีเอ็นเอ หรือโปรแกรมยีนระดับเซลล์เดี่ยว (ESM-2, Nucleotide Transformer, CellGemma)
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	โมเดลภาษาโปรตีน ESM-2 (masked-LM, คอนแทกต์, สแกนการกลายพันธุ์, เอ็มเบ็ดดิง), ตัวเข้ารหัส DNA/ยีน (DNABERT, Nucleotide Transformer, scBERT) และโมเดลการรบกวนระดับเซลล์เดี่ยว CellGemma ทำงานแบบเนทีฟ ส่วน ESMFold, ESM-1b และ Evo ใช้ตรวจสอบเท่านั้น

@@ -193,14 +193,37 @@ pub const HQQ_KEYS: [&str; 20] = [
     "W_q", "nbits", "group_size", "shape", "scale", "zero", "axis", "packing", "unpack_view_dtype", "view_as_float", "quant_scale", "quant_zero", "compute_dtype", "offload_meta", "encoded_state_dict", "stores_quant_config", "channel_wise", "optimize", "round_zero", "zero_scale",
 ];
 
+/// Upper bound on decoded weight elements per layer (512M elements = 2 GiB f32).
+const MAX_DEQUANT_ELEMS: usize = 1 << 29;
+
 /// hqq `Quantizer.dequantize`: unpack (u8 slices, first slice in the high bits; 3 bits as ten
 /// slices of an int32), keep the first `rows·cols/group` code rows (axis 1) or `group` (axis 0),
 /// then `(q − zero) · scale` with each operation rounded to the compute dtype.
 #[allow(clippy::too_many_arguments)]
 pub fn decode_hqq(wq: &[u8], prow: usize, pcol: usize, bits: u32, scale: &[f32], zero: &[f32], rows: usize, cols: usize, axis: u32, round: Round) -> Vec<f32> {
-    let n = rows * cols;
-    let (urows, ucols) = if axis == 1 { (n / pcol.max(1), pcol) } else { (n / pcol.max(1), pcol) };
-    let mut codes = vec![0u8; urows * ucols];
+    if rows == 0 || cols == 0 || prow == 0 || pcol == 0 || !matches!(bits, 1 | 2 | 3 | 4 | 8) {
+        return Vec::new();
+    }
+    let Some(n) = rows.checked_mul(cols) else { return Vec::new() };
+    if n > MAX_DEQUANT_ELEMS {
+        return Vec::new();
+    }
+    let (urows, ucols) = (n / pcol, pcol);
+    let Some(code_len) = urows.checked_mul(ucols) else { return Vec::new() };
+    if code_len == 0 || code_len > MAX_DEQUANT_ELEMS {
+        return Vec::new();
+    }
+    let Some(packed_elems) = prow.checked_mul(pcol) else { return Vec::new() };
+    let need_bytes = if bits == 3 {
+        let Some(b) = packed_elems.checked_mul(4) else { return Vec::new() };
+        b
+    } else {
+        packed_elems
+    };
+    if wq.len() < need_bytes {
+        return Vec::new();
+    }
+    let mut codes = vec![0u8; code_len];
     if bits == 3 {
         for r in 0..prow {
             for c in 0..pcol {
@@ -236,7 +259,9 @@ pub fn decode_hqq(wq: &[u8], prow: usize, pcol: usize, bits: u32, scale: &[f32],
         .map(|(i, &q)| {
             // axis 1: one scale per code row; axis 0: one per code column.
             let g = if axis == 1 { i / ucols } else { i % ucols };
-            round.apply(round.apply(q as f32 - zero[g]) * scale[g])
+            let z = zero.get(g).copied().unwrap_or(0.0);
+            let s = scale.get(g).copied().unwrap_or(1.0);
+            round.apply(round.apply(q as f32 - z) * s)
         })
         .collect()
 }
@@ -312,19 +337,33 @@ pub fn wrap(source: Box<dyn Source>) -> Box<dyn Source> {
         let n = t.name.as_str();
         if let Some(p) = n.strip_suffix(".qweight") {
             let (Some(qw), Some(sc)) = (shape(n), shape(&format!("{p}.scales"))) else { continue };
-            if qw.len() != 2 || sc.len() != 2 {
+            if qw.len() != 2 || sc.len() != 2 || qw[0] == 0 || qw[1] == 0 || sc[1] == 0 {
                 continue;
             }
             let qz = shape(&format!("{p}.qzeros"));
             let awq_like = method == "awq" || (method != "gptq" && sc[1] != qw[1]);
             let (rows, cols, scheme) = if awq_like {
                 let out = sc[1];
-                let bits = (qw[1] * 32 / out.max(1)) as u32;
+                let Some(bits_u64) = qw[1].checked_mul(32).map(|v| v / out) else { continue };
+                let Ok(bits) = u32::try_from(bits_u64) else { continue };
+                if bits == 0 || bits > 8 || !32u32.is_multiple_of(bits) {
+                    continue;
+                }
                 (out, qw[0], Scheme::Awq { bits })
             } else {
                 let out = qw[1];
-                let bits = int(q, "bits").map(|b| b as u32).unwrap_or_else(|| qz.as_ref().map(|z| (z[1] * 32 / out.max(1)) as u32).unwrap_or(4));
-                (out, qw[0] * 32 / bits as u64, Scheme::Gptq { bits, v2 })
+                let bits = int(q, "bits")
+                    .and_then(|b| u32::try_from(b).ok())
+                    .or_else(|| qz.as_ref().filter(|z| z.len() >= 2).and_then(|z| z[1].checked_mul(32)).and_then(|v| u32::try_from(v / out).ok()))
+                    .unwrap_or(4);
+                if bits == 0 || bits > 8 {
+                    continue;
+                }
+                let Some(cols) = qw[0].checked_mul(32).map(|v| v / bits as u64) else { continue };
+                if cols == 0 {
+                    continue;
+                }
+                (out, cols, Scheme::Gptq { bits, v2 })
             };
             for s in ["qweight", "qzeros", "scales", "g_idx"] {
                 hidden.insert(format!("{p}.{s}"));
@@ -332,7 +371,7 @@ pub fn wrap(source: Box<dyn Source>) -> Box<dyn Source> {
             layers.insert(format!("{p}.weight"), Layer { prefix: p.into(), scheme, rows, cols });
         } else if let Some(p) = n.strip_suffix(".q_weight") {
             let (Some(qw), Some(ip)) = (shape(n), shape(&format!("{p}.q_invperm"))) else { continue };
-            if qw.len() != 2 || shape(&format!("{p}.q_scale_max")).is_none() {
+            if qw.len() != 2 || ip.is_empty() || qw[1] == 0 || ip[0] == 0 || shape(&format!("{p}.q_scale_max")).is_none() {
                 continue;
             }
             for s in EXL2_KEYS {
@@ -341,16 +380,26 @@ pub fn wrap(source: Box<dyn Source>) -> Box<dyn Source> {
             layers.insert(format!("{p}.weight"), Layer { prefix: p.into(), scheme: Scheme::Exl2, rows: qw[1], cols: ip[0] });
         } else if let Some(p) = n.strip_suffix(".codebooks") {
             let (Some(cb), Some(codes)) = (shape(n), shape(&format!("{p}.codes"))) else { continue };
-            if cb.len() != 4 || codes.len() != 3 {
+            if cb.len() != 4 || codes.len() != 3 || cb[1] == 0 {
                 continue;
             }
             let nbits = (cb[1] as f64).log2().round() as u32;
+            if nbits == 0 || nbits > 16 {
+                continue;
+            }
+            let (Some(rows), Some(cols)) = (codes[0].checked_mul(cb[2]), codes[1].checked_mul(cb[3])) else { continue };
+            if rows == 0 || cols == 0 {
+                continue;
+            }
             for s in AQLM_KEYS {
                 hidden.insert(format!("{p}.{s}"));
             }
-            layers.insert(format!("{p}.weight"), Layer { prefix: p.into(), scheme: Scheme::Aqlm { nbits }, rows: codes[0] * cb[2], cols: codes[1] * cb[3] });
+            layers.insert(format!("{p}.weight"), Layer { prefix: p.into(), scheme: Scheme::Aqlm { nbits }, rows, cols });
         } else if let Some(p) = n.strip_suffix(".Qidxs") {
             let (Some(su), Some(sv)) = (shape(&format!("{p}.SU")), shape(&format!("{p}.SV"))) else { continue };
+            if su.is_empty() || sv.is_empty() || su[0] == 0 || sv[0] == 0 {
+                continue;
+            }
             // Only the E8P12 codebook (id 7) and the unfused, unpacked-out layout.
             if let Some(cb) = by_name.get(format!("{p}.codebook_id").as_str()) {
                 if source.read_range(&cb.name, 0, 1).ok().and_then(|v| v.first().copied()) != Some(7.0) {
@@ -364,7 +413,8 @@ pub fn wrap(source: Box<dyn Source>) -> Box<dyn Source> {
         } else if let Some(p) = n.strip_suffix(".W_q") {
             let int = |k: &str| -> Option<i64> {
                 let t = by_name.get(format!("{p}.{k}").as_str())?;
-                let b = source.read_bytes(&t.name, 0, t.shape.iter().product::<u64>().max(1)).ok()?;
+                let numel = t.shape.iter().try_fold(1u64, |a, &d| a.checked_mul(d))?.clamp(1, 16);
+                let b = source.read_bytes(&t.name, 0, numel).ok()?;
                 Some(match t.dtype.as_str() {
                     "int64" => i64::from_le_bytes(b.get(..8)?.try_into().ok()?),
                     "int32" => i32::from_le_bytes(b.get(..4)?.try_into().ok()?) as i64,
@@ -376,10 +426,17 @@ pub fn wrap(source: Box<dyn Source>) -> Box<dyn Source> {
             if sb.len() < 16 {
                 continue;
             }
-            let rows = i64::from_le_bytes(sb[..8].try_into().unwrap()) as u64;
-            let cols = i64::from_le_bytes(sb[8..16].try_into().unwrap()) as u64;
-            let bits = int("nbits").unwrap_or(4) as u32;
-            let axis = int("axis").unwrap_or(1) as u32;
+            let raw_rows = i64::from_le_bytes(sb[..8].try_into().unwrap());
+            let raw_cols = i64::from_le_bytes(sb[8..16].try_into().unwrap());
+            if raw_rows <= 0 || raw_cols <= 0 {
+                continue;
+            }
+            let (rows, cols) = (raw_rows as u64, raw_cols as u64);
+            let bits = int("nbits").and_then(|v| u32::try_from(v).ok()).unwrap_or(4);
+            let axis = int("axis").and_then(|v| u32::try_from(v).ok()).unwrap_or(1);
+            if !matches!(bits, 1 | 2 | 3 | 4 | 8) || axis > 1 {
+                continue;
+            }
             // Quantised scale/zero (quant_scale / quant_zero) and offloaded meta are not read.
             if int("quant_scale").unwrap_or(0) != 0 || int("quant_zero").unwrap_or(0) != 0 || int("offload_meta").unwrap_or(0) != 0 || int("view_as_float").unwrap_or(0) != 0 {
                 continue;
@@ -393,19 +450,23 @@ pub fn wrap(source: Box<dyn Source>) -> Box<dyn Source> {
         } else if let Some(p) = n.strip_suffix(".weight_packed") {
             let Some(ws) = by_name.get(format!("{p}.weight_shape").as_str()) else { continue };
             let dims = source.read_range(&ws.name, 0, 2).unwrap_or_default();
-            if dims.len() != 2 {
+            if dims.len() != 2 || !dims[0].is_finite() || !dims[1].is_finite() || dims[0] < 1.0 || dims[1] < 1.0 {
                 continue;
             }
             let (rows, cols) = (dims[0] as u64, dims[1] as u64);
             let packed = shape(n).unwrap_or_default();
-            let bits = (packed.get(1).copied().unwrap_or(0) * 32 / cols.max(1)) as u32;
+            let Some(bits_u64) = packed.get(1).copied().unwrap_or(0).checked_mul(32).map(|v| v / cols.max(1)) else { continue };
+            let Ok(bits) = u32::try_from(bits_u64) else { continue };
+            if bits == 0 || bits > 8 || !32u32.is_multiple_of(bits) {
+                continue;
+            }
             for s in ["weight_packed", "weight_scale", "weight_zero_point", "weight_shape", "weight_g_idx"] {
                 hidden.insert(format!("{p}.{s}"));
             }
             layers.insert(format!("{p}.weight"), Layer { prefix: p.into(), scheme: Scheme::Packed { bits }, rows, cols });
         } else if let Some(p) = n.strip_suffix(".SCB") {
             let Some(w) = by_name.get(format!("{p}.weight").as_str()) else { continue };
-            if w.shape.len() != 2 {
+            if w.shape.len() != 2 || w.shape[0] == 0 || w.shape[1] == 0 {
                 continue;
             }
             hidden.insert(n.into());
@@ -414,17 +475,36 @@ pub fn wrap(source: Box<dyn Source>) -> Box<dyn Source> {
         } else if let Some(w) = n.strip_suffix(".absmax") {
             // `<p>.weight.absmax`: the quant state's JSON tells the shape.
             let Some(state) = source.tensors().iter().find(|s| s.name.starts_with(&format!("{w}.quant_state.bitsandbytes__"))) else { continue };
+            if state.nbytes > 1 << 20 {
+                continue;
+            }
             let Ok(bytes) = source.read_bytes(&state.name, 0, state.nbytes) else { continue };
             let Some(js) = std::str::from_utf8(&bytes).ok().and_then(|s| Json::parse(s).ok()) else { continue };
-            let dims: Vec<u64> = js.get("shape").and_then(Json::as_array).map(|a| a.iter().filter_map(Json::as_i64).map(|d| d as u64).collect()).unwrap_or_default();
+            let dims: Vec<u64> = js
+                .get("shape")
+                .and_then(Json::as_array)
+                .map(|a| a.iter().filter_map(Json::as_i64).filter(|&d| d > 0).map(|d| d as u64).collect())
+                .unwrap_or_default();
             if dims.is_empty() {
                 continue;
             }
             let cols = *dims.last().unwrap();
-            let rows = dims.iter().product::<u64>() / cols.max(1);
+            let Some(total) = dims.iter().try_fold(1u64, |a, &d| a.checked_mul(d)) else { continue };
+            let rows = total / cols.max(1);
+            if rows == 0 || cols == 0 {
+                continue;
+            }
             let fp4 = state.name.ends_with("fp4");
-            let block = js.get("blocksize").and_then(Json::as_i64).unwrap_or(64) as usize;
-            let nested = js.get("nested_blocksize").and_then(Json::as_i64).map(|b| (b as usize, js.get("nested_offset").and_then(Json::as_f64).unwrap_or(0.0) as f32));
+            let raw_block = js.get("blocksize").and_then(Json::as_i64).unwrap_or(64);
+            if raw_block <= 0 {
+                continue;
+            }
+            let block = raw_block as usize;
+            let nested = match js.get("nested_blocksize").and_then(Json::as_i64) {
+                Some(b) if b > 0 => Some((b as usize, js.get("nested_offset").and_then(Json::as_f64).unwrap_or(0.0) as f32)),
+                Some(_) => continue,
+                None => None,
+            };
             for s in ["absmax", "quant_map", "nested_absmax", "nested_quant_map"] {
                 hidden.insert(format!("{w}.{s}"));
             }
@@ -433,7 +513,7 @@ pub fn wrap(source: Box<dyn Source>) -> Box<dyn Source> {
             layers.insert(w.into(), Layer { prefix: p.into(), scheme: Scheme::Bnb4 { fp4, block, nested }, rows, cols });
         } else if let Some(p) = n.strip_suffix(".weight_scale_inv").or_else(|| n.strip_suffix(".weight_scale")) {
             let Some(w) = by_name.get(format!("{p}.weight").as_str()) else { continue };
-            if w.shape.len() != 2 || !matches!(w.dtype.as_str(), "float8_e4m3" | "float8_e5m2" | "int8") {
+            if w.shape.len() != 2 || w.shape[0] == 0 || w.shape[1] == 0 || !matches!(w.dtype.as_str(), "float8_e4m3" | "float8_e5m2" | "int8") {
                 continue;
             }
             hidden.insert(n.into());
@@ -473,7 +553,7 @@ fn stored_bytes(l: &Layer, s: &dyn Source) -> u64 {
 
 fn decoded_info(name: &str, l: &Layer, s: &dyn Source) -> TensorInfo {
     let bytes = stored_bytes(l, s);
-    let bpw = bytes as f64 * 8.0 / (l.rows * l.cols).max(1) as f64;
+    let bpw = bytes as f64 * 8.0 / l.rows.saturating_mul(l.cols).max(1) as f64;
     let (label, what) = match &l.scheme {
         Scheme::Gptq { bits, .. } => (format!("GPTQ_INT{bits}"), format!("GPTQ {bits}-bit")),
         Scheme::Awq { bits } => (format!("AWQ_INT{bits}"), format!("AWQ {bits}-bit (GEMM)")),
@@ -502,11 +582,30 @@ pub const AQLM_KEYS: [&str; 3] = ["codes", "codebooks", "scales"];
 /// storage, taken mod 2^nbits), codebooks `[codebooks, size, out group, in group]`, scales per
 /// out group. The sum of the codebook vectors times the scale, in the codebooks' dtype.
 pub fn decode_aqlm(codes: &[i64], cshape: &[u64], book: &[f32], bshape: &[u64], scales: &[f32], nbits: u32, round: Round) -> Vec<f32> {
-    let (og, ig, nc) = (cshape[0] as usize, cshape[1] as usize, cshape[2] as usize);
-    let (size, ogs, igs) = (bshape[1] as usize, bshape[2] as usize, bshape[3] as usize);
-    let (rows, cols) = (og * ogs, ig * igs);
+    if cshape.len() < 3 || bshape.len() < 4 || nbits == 0 || nbits > 16 {
+        return Vec::new();
+    }
+    let (Ok(og), Ok(ig), Ok(nc)) = (usize::try_from(cshape[0]), usize::try_from(cshape[1]), usize::try_from(cshape[2])) else {
+        return Vec::new();
+    };
+    let (Ok(size), Ok(ogs), Ok(igs)) = (usize::try_from(bshape[1]), usize::try_from(bshape[2]), usize::try_from(bshape[3])) else {
+        return Vec::new();
+    };
+    if og == 0 || ig == 0 || nc == 0 || size == 0 || ogs == 0 || igs == 0 {
+        return Vec::new();
+    }
+    let (Some(rows), Some(cols)) = (og.checked_mul(ogs), ig.checked_mul(igs)) else { return Vec::new() };
+    let Some(total) = rows.checked_mul(cols) else { return Vec::new() };
+    if total > MAX_DEQUANT_ELEMS {
+        return Vec::new();
+    }
+    let Some(need_codes) = og.checked_mul(ig).and_then(|v| v.checked_mul(nc)) else { return Vec::new() };
+    let Some(need_book) = nc.checked_mul(size).and_then(|v| v.checked_mul(ogs)).and_then(|v| v.checked_mul(igs)) else { return Vec::new() };
+    if codes.len() < need_codes || book.len() < need_book {
+        return Vec::new();
+    }
     let m = 1i64 << nbits;
-    let mut w = vec![0f32; rows * cols];
+    let mut w = vec![0f32; total];
     for o in 0..og {
         for i in 0..ig {
             for a in 0..ogs {
@@ -514,9 +613,11 @@ pub fn decode_aqlm(codes: &[i64], cshape: &[u64], book: &[f32], bshape: &[u64], 
                     let mut s = 0f32;
                     for c in 0..nc {
                         let code = codes[(o * ig + i) * nc + c].rem_euclid(m) as usize;
-                        s += book[((c * size + code) * ogs + a) * igs + b];
+                        if code < size {
+                            s += book[((c * size + code) * ogs + a) * igs + b];
+                        }
                     }
-                    let k = scales.get(o * scales.len() / og.max(1)).copied().unwrap_or(1.0);
+                    let k = scales.get(o * scales.len() / og).copied().unwrap_or(1.0);
                     w[(o * ogs + a) * cols + i * igs + b] = round.apply(round.apply(s) * k);
                 }
             }
@@ -536,36 +637,74 @@ pub const EXL2_KEYS: [&str; 6] = ["q_weight", "q_invperm", "q_perm", "q_scale", 
 /// packed row) pairs, `q_invperm` `[in]`. Half arithmetic as the CUDA kernel: scale =
 /// f16((qs+1)²)·f16(q_scale_max/256), weight = f16((q − 2^(b−1))·scale). Returns `[out, in]`.
 pub fn decode_exl2(qw: &[u32], qs: &[u32], qmax: &[f32], qgroups: &[i32], invperm: &[i32], out: usize, inp: usize) -> Vec<f32> {
+    if out == 0 || inp == 0 {
+        return Vec::new();
+    }
+    let Some(total) = out.checked_mul(inp) else { return Vec::new() };
+    if total > MAX_DEQUANT_ELEMS {
+        return Vec::new();
+    }
     let h = Round::F16;
     let g = qmax.len();
-    let qrows_total = qw.len() / out.max(1);
-    let mut perm_rows = vec![0f32; inp * out];
+    if g == 0 || qw.is_empty() || qgroups.len() < g.saturating_mul(2) {
+        return Vec::new();
+    }
+    let qrows_total = qw.len() / out;
+    let qs_stride = out / 8;
+    let mut perm_rows = vec![0f32; total];
     let mut row = 0usize;
     for gi in 0..g {
-        let bits = qgroups[2 * gi] as usize;
-        let start = qgroups[2 * gi + 1] as usize;
-        let end = if gi + 1 < g { qgroups[2 * gi + 3] as usize } else { qrows_total };
-        let n = ((end - start) * 32 / bits.max(1)).min(inp - row);
+        let raw_bits = qgroups[2 * gi];
+        let raw_start = qgroups[2 * gi + 1];
+        if !(1..=16).contains(&raw_bits) || raw_start < 0 {
+            break;
+        }
+        let bits = raw_bits as usize;
+        let start = raw_start as usize;
+        let end = if gi + 1 < g {
+            let raw_end = qgroups[2 * gi + 3];
+            if raw_end < 0 {
+                break;
+            }
+            (raw_end as usize).min(qrows_total)
+        } else {
+            qrows_total
+        };
+        if end < start || row >= inp {
+            continue;
+        }
+        let n = ((end - start).saturating_mul(32) / bits).min(inp - row);
         let ms = h.apply(h.apply(qmax[gi]) * h.apply(1.0 / 256.0));
         let zero = (1u32 << (bits - 1)) as f32;
         let mask = (1u64 << bits) - 1;
         for c in 0..out {
-            let code = (qs[gi * (out / 8) + c / 8] >> ((c % 8) * 4)) & 15;
+            let qs_word = qs.get(gi.saturating_mul(qs_stride).saturating_add(c / 8)).copied().unwrap_or(0);
+            let code = (qs_word >> ((c % 8) * 4)) & 15;
             let s = h.apply(h.apply(((code + 1) * (code + 1)) as f32) * ms);
             for i in 0..n {
                 let bit = i * bits;
                 let (wi, sh) = (start + bit / 32, bit % 32);
-                let lo = qw[wi * out + c] as u64;
-                let hi = if sh + bits > 32 { qw[(wi + 1) * out + c] as u64 } else { 0 };
+                let lo = qw.get(wi.saturating_mul(out).saturating_add(c)).copied().unwrap_or(0) as u64;
+                let hi = if sh + bits > 32 {
+                    qw.get(wi.saturating_add(1).saturating_mul(out).saturating_add(c)).copied().unwrap_or(0) as u64
+                } else {
+                    0
+                };
                 let q = (((lo | (hi << 32)) >> sh) & mask) as f32;
                 perm_rows[(row + i) * out + c] = h.apply((q - zero) * s);
             }
         }
         row += n;
     }
-    let mut w = vec![0f32; out * inp];
-    for (i, &k) in invperm.iter().enumerate() {
+    let mut w = vec![0f32; total];
+    for (i, &k) in invperm.iter().take(inp).enumerate() {
+        if k < 0 {
+            continue;
+        }
         let k = k as usize;
+        if k >= inp {
+            continue;
+        }
         for o in 0..out {
             w[o * inp + i] = perm_rows[k * out + o];
         }
@@ -575,9 +714,13 @@ pub fn decode_exl2(qw: &[u32], qs: &[u32], qmax: &[f32], qgroups: &[i32], invper
 
 /// Unpack `bits`-wide fields from little-endian i32 words, lowest bits first.
 fn fields(words: &[u8], bits: u32) -> Vec<u32> {
+    if bits == 0 || bits > 32 {
+        return Vec::new();
+    }
     let per = 32 / bits as usize;
-    let mask = (1u64 << bits) - 1;
-    let mut out = Vec::with_capacity(words.len() / 4 * per);
+    let mask = if bits == 32 { u32::MAX as u64 } else { (1u64 << bits) - 1 };
+    let cap = (words.len() / 4).saturating_mul(per).min(MAX_DEQUANT_ELEMS);
+    let mut out = Vec::with_capacity(cap);
     for w in words.chunks_exact(4) {
         let v = u32::from_le_bytes([w[0], w[1], w[2], w[3]]) as u64;
         for k in 0..per {
@@ -592,27 +735,50 @@ fn fields(words: &[u8], bits: u32) -> Vec<u32> {
 /// stores `zero − 1` (GPTQModel decodes, adds one and wraps per field).
 #[allow(clippy::too_many_arguments)]
 pub fn decode_gptq(qweight: &[u8], qzeros: &[u8], scales: &[f32], g_idx: Option<&[i32]>, rows: usize, cols: usize, bits: u32, v2: bool) -> Vec<f32> {
+    if rows == 0 || cols == 0 || bits == 0 || bits > 16 {
+        return Vec::new();
+    }
+    let Some(total) = rows.checked_mul(cols) else { return Vec::new() };
+    if total > MAX_DEQUANT_ELEMS {
+        return Vec::new();
+    }
     let maxq = (1u32 << bits) - 1;
-    let word = |b: &[u8], k: usize| -> u64 { b.get(4 * k..4 * k + 4).map(|w| u32::from_le_bytes([w[0], w[1], w[2], w[3]]) as u64).unwrap_or(0) };
+    let word = |b: &[u8], k: usize| -> u64 {
+        let Some(off) = k.checked_mul(4) else { return 0 };
+        let Some(end) = off.checked_add(4) else { return 0 };
+        b.get(off..end).map(|w| u32::from_le_bytes([w[0], w[1], w[2], w[3]]) as u64).unwrap_or(0)
+    };
     // Field `i` of a little-endian bit stream whose words are `stride` apart starting at `base`
     // (3-bit fields straddle words, as AutoGPTQ packs them).
     let field = |b: &[u8], base: usize, stride: usize, i: usize| -> u32 {
-        let bit = i * bits as usize;
-        let lo = word(b, base + (bit / 32) * stride);
-        let v = if bit % 32 + bits as usize > 32 { lo | (word(b, base + (bit / 32 + 1) * stride) << 32) } else { lo };
+        let bit = i.saturating_mul(bits as usize);
+        let lo = word(b, base.saturating_add((bit / 32).saturating_mul(stride)));
+        let v = if bit % 32 + bits as usize > 32 {
+            lo | (word(b, base.saturating_add((bit / 32 + 1).saturating_mul(stride))) << 32)
+        } else {
+            lo
+        };
         ((v >> (bit % 32)) & maxq as u64) as u32
     };
-    let groups = scales.len() / rows.max(1);
-    let zwords = rows * bits as usize / 32;
-    let mut out = vec![0f32; rows * cols];
+    let groups = scales.len() / rows;
+    if groups == 0 {
+        return vec![0f32; total];
+    }
+    let zwords = rows.saturating_mul(bits as usize) / 32;
+    let mut out = vec![0f32; total];
     for i in 0..cols {
-        let g = g_idx.map(|g| g[i] as usize).unwrap_or(i * groups / cols.max(1)).min(groups.saturating_sub(1));
+        let g = g_idx
+            .and_then(|g| g.get(i).copied())
+            .map(|v| if v < 0 { 0 } else { v as usize })
+            .unwrap_or_else(|| i.saturating_mul(groups) / cols)
+            .min(groups - 1);
         for o in 0..rows {
             // qweight [in·bits/32, out]: column o's stream runs down the rows.
             let qv = field(qweight, o, rows, i);
-            let zs = field(qzeros, g * zwords, 1, o);
+            let zs = field(qzeros, g.saturating_mul(zwords), 1, o);
             let zero = if v2 { zs } else { (zs + 1) & maxq };
-            out[o * cols + i] = scales[g * rows + o] * (qv as f32 - zero as f32);
+            let sc = scales.get(g * rows + o).copied().unwrap_or(0.0);
+            out[o * cols + i] = sc * (qv as f32 - zero as f32);
         }
     }
     out
@@ -621,26 +787,41 @@ pub fn decode_gptq(qweight: &[u8], qzeros: &[u8], scales: &[f32], g_idx: Option<
 /// AWQ GEMM: qweight `[in, out/8]`, qzeros `[in/group, out/8]`, scales `[in/group, out]`, nibbles
 /// in AutoAWQ's order; `w[o][i] = (q − z) · s`.
 pub fn decode_awq(qweight: &[u8], qzeros: &[u8], scales: &[f32], rows: usize, cols: usize, bits: u32) -> Vec<f32> {
+    if rows == 0 || cols == 0 || bits == 0 || bits > 32 || !32u32.is_multiple_of(bits) {
+        return Vec::new();
+    }
+    let Some(total) = rows.checked_mul(cols) else { return Vec::new() };
+    if total > MAX_DEQUANT_ELEMS {
+        return Vec::new();
+    }
     let per = (32 / bits) as usize;
     let unorder = |f: &[u32]| -> Vec<u32> {
         let mut v = vec![0u32; f.len()];
         for (w, chunk) in f.chunks(per).enumerate() {
             for (k, &x) in chunk.iter().enumerate() {
                 let at = if per == 8 { AWQ_ORDER[k] } else { k };
-                v[w * per + at] = x;
+                if let Some(slot) = v.get_mut(w * per + at) {
+                    *slot = x;
+                }
             }
         }
         v
     };
     let q = unorder(&fields(qweight, bits)); // [in][out]
     let z = unorder(&fields(qzeros, bits)); // [groups][out]
-    let groups = scales.len() / rows.max(1);
-    let group = cols / groups.max(1);
-    let mut out = vec![0f32; rows * cols];
+    let groups = scales.len() / rows;
+    if groups == 0 {
+        return vec![0f32; total];
+    }
+    let group = (cols / groups).max(1);
+    let mut out = vec![0f32; total];
     for i in 0..cols {
-        let g = i / group.max(1);
+        let g = (i / group).min(groups - 1);
         for o in 0..rows {
-            out[o * cols + i] = (q[i * rows + o] as f32 - z[g * rows + o] as f32) * scales[g * rows + o];
+            let qv = q.get(i.saturating_mul(rows).saturating_add(o)).copied().unwrap_or(0) as f32;
+            let zv = z.get(g.saturating_mul(rows).saturating_add(o)).copied().unwrap_or(0) as f32;
+            let sv = scales.get(g.saturating_mul(rows).saturating_add(o)).copied().unwrap_or(0.0);
+            out[o * cols + i] = (qv - zv) * sv;
         }
     }
     out
@@ -648,6 +829,12 @@ pub fn decode_awq(qweight: &[u8], qzeros: &[u8], scales: &[f32], rows: usize, co
 
 /// bitsandbytes 4-bit: two codes per byte, high nibble first; `w = code[nibble] · absmax[block]`.
 pub fn decode_bnb4(packed: &[u8], absmax: &[f32], code: &[f32], block: usize, n: usize) -> Vec<f32> {
+    if block == 0 || code.len() < 16 || n > MAX_DEQUANT_ELEMS {
+        return Vec::new();
+    }
+    if packed.len() < n.div_ceil(2) || absmax.len() < n.div_ceil(block) {
+        return Vec::new();
+    }
     let mut out = Vec::with_capacity(n);
     for i in 0..n {
         let b = packed[i / 2];
@@ -660,19 +847,35 @@ pub fn decode_bnb4(packed: &[u8], absmax: &[f32], code: &[f32], block: usize, n:
 impl HfQuantSource {
     fn floats(&self, name: &str) -> Result<Vec<f32>> {
         let t = self.inner.info(name)?;
-        self.inner.read_range(name, 0, t.shape.iter().product::<u64>().max(1))
+        let count = t.shape.iter().try_fold(1u64, |a, &d| a.checked_mul(d)).ok_or_else(|| Error::new(format!("Tensor {name} shape overflow")))?.max(1);
+        if count > MAX_DEQUANT_ELEMS as u64 {
+            return Err(Error::new(format!("Tensor {name} has {count} elements, exceeding dequantization cap")));
+        }
+        self.inner.read_range(name, 0, count)
     }
 
     fn ints(&self, name: &str) -> Result<Vec<u8>> {
         let t = self.inner.info(name)?;
-        self.inner.read_bytes(name, 0, t.shape.iter().product::<u64>().max(1))
+        let count = t.shape.iter().try_fold(1u64, |a, &d| a.checked_mul(d)).ok_or_else(|| Error::new(format!("Tensor {name} shape overflow")))?.max(1);
+        if count > MAX_DEQUANT_ELEMS as u64 {
+            return Err(Error::new(format!("Tensor {name} has {count} elements, exceeding dequantization cap")));
+        }
+        self.inner.read_bytes(name, 0, count)
     }
 
     fn decode(&self, l: &Layer) -> Result<Vec<f32>> {
         let p = &l.prefix;
-        let (rows, cols) = (l.rows as usize, l.cols as usize);
-        Ok(match &l.scheme {
+        let rows = usize::try_from(l.rows).map_err(|_| Error::new("Quantized layer rows overflow"))?;
+        let cols = usize::try_from(l.cols).map_err(|_| Error::new("Quantized layer cols overflow"))?;
+        let expected = rows.checked_mul(cols).ok_or_else(|| Error::new("Quantized layer shape overflow"))?;
+        if expected == 0 || expected > MAX_DEQUANT_ELEMS {
+            return Err(Error::new(format!("Quantized layer {p} shape {rows}x{cols} exceeds cap")));
+        }
+        let out = match &l.scheme {
             Scheme::Gptq { bits, v2 } => {
+                if *bits == 0 || *bits > 8 {
+                    return Err(Error::new(format!("Unsupported GPTQ bit-width {bits}")));
+                }
                 let g_idx = match self.inner.info(&format!("{p}.g_idx")) {
                     Ok(_) => Some(self.floats(&format!("{p}.g_idx"))?.into_iter().map(|v| v as i32).collect::<Vec<i32>>()),
                     Err(_) => None,
@@ -682,18 +885,23 @@ impl HfQuantSource {
                     Err(_) => Vec::new(),
                 };
                 let sc = self.floats(&format!("{p}.scales"))?;
+                if sc.len() < rows {
+                    return Err(Error::new(format!("GPTQ layer {p} scales too short")));
+                }
                 let qz = if qz.is_empty() {
                     // Symmetric without stored zeros: the middle code.
-                    let mid = 1u32 << (bits - 1);
+                    let mid = 1u32 << (*bits - 1);
                     let stored = if *v2 { mid } else { mid - 1 };
-                    let n = sc.len() * *bits as usize;
+                    let n = sc.len().checked_mul(*bits as usize).ok_or_else(|| Error::new("GPTQ qzeros size overflow"))?;
                     let mut w = vec![0u32; n.div_ceil(32)];
                     for i in 0..sc.len() {
                         let bit = i * *bits as usize;
                         let wide = (stored as u64) << (bit % 32);
                         w[bit / 32] |= wide as u32;
                         if bit % 32 + *bits as usize > 32 {
-                            w[bit / 32 + 1] |= (wide >> 32) as u32;
+                            if let Some(hi) = w.get_mut(bit / 32 + 1) {
+                                *hi |= (wide >> 32) as u32;
+                            }
                         }
                     }
                     w.iter().flat_map(|x| x.to_le_bytes()).collect()
@@ -702,57 +910,98 @@ impl HfQuantSource {
                 };
                 decode_gptq(&self.ints(&format!("{p}.qweight"))?, &qz, &sc, g_idx.as_deref(), rows, cols, *bits, *v2)
             }
-            Scheme::Awq { bits } => decode_awq(&self.ints(&format!("{p}.qweight"))?, &self.ints(&format!("{p}.qzeros"))?, &self.floats(&format!("{p}.scales"))?, rows, cols, *bits),
+            Scheme::Awq { bits } => {
+                if *bits == 0 || *bits > 8 || !32u32.is_multiple_of(*bits) {
+                    return Err(Error::new(format!("Unsupported AWQ bit-width {bits}")));
+                }
+                decode_awq(&self.ints(&format!("{p}.qweight"))?, &self.ints(&format!("{p}.qzeros"))?, &self.floats(&format!("{p}.scales"))?, rows, cols, *bits)
+            }
             Scheme::Bnb4 { fp4, block, nested } => {
+                if *block == 0 {
+                    return Err(Error::new(format!("Invalid bitsandbytes blocksize 0 in {p}")));
+                }
                 let w = format!("{p}.weight");
                 let code = match self.inner.info(&format!("{w}.quant_map")) {
                     Ok(_) => self.floats(&format!("{w}.quant_map"))?,
                     Err(_) => if *fp4 { FP4.to_vec() } else { NF4.to_vec() },
                 };
+                if code.len() < 16 {
+                    return Err(Error::new(format!("bitsandbytes quant_map too short in {p}")));
+                }
                 let mut absmax = self.floats(&format!("{w}.absmax"))?;
                 if let Some((nb, offset)) = nested {
+                    if *nb == 0 {
+                        return Err(Error::new(format!("Invalid nested_blocksize 0 in {p}")));
+                    }
                     let raw = self.ints(&format!("{w}.absmax"))?;
                     let nq = self.floats(&format!("{w}.nested_quant_map"))?;
                     let na = self.floats(&format!("{w}.nested_absmax"))?;
-                    absmax = raw.iter().enumerate().map(|(i, &c)| nq[c as usize] * na[i / nb] + offset).collect();
+                    if nq.is_empty() || na.len() < raw.len().div_ceil(*nb) {
+                        return Err(Error::new(format!("bitsandbytes nested absmax tables truncated in {p}")));
+                    }
+                    absmax = raw
+                        .iter()
+                        .enumerate()
+                        .map(|(i, &c)| nq.get(c as usize).copied().unwrap_or(0.0) * na[i / *nb] + offset)
+                        .collect();
                 }
-                decode_bnb4(&self.ints(&w)?, &absmax, &code, *block, rows * cols)
+                let packed = self.ints(&w)?;
+                if packed.len() < expected.div_ceil(2) || absmax.len() < expected.div_ceil(*block) {
+                    return Err(Error::new(format!("bitsandbytes 4-bit buffers truncated in {p}")));
+                }
+                decode_bnb4(&packed, &absmax, &code, *block, expected)
             }
             Scheme::Bnb8 => {
                 let scb = self.floats(&format!("{p}.SCB"))?;
                 let w = self.floats(&format!("{p}.weight"))?;
+                if w.len() != expected || scb.len() < rows {
+                    return Err(Error::new(format!("bitsandbytes 8-bit buffers mismatched in {p}")));
+                }
                 w.iter().enumerate().map(|(i, &q)| q * scb[i / cols] / 127.0).collect()
             }
             Scheme::Scaled { scale } => {
                 let w = self.floats(&format!("{p}.weight"))?;
+                if w.len() != expected {
+                    return Err(Error::new(format!("Scaled layer {p} weight length mismatch")));
+                }
                 let st = self.inner.info(scale)?.shape.clone();
                 let s = self.floats(scale)?;
                 apply_scale(&w, &s, &st, rows, cols)
             }
             Scheme::Packed { bits } => {
+                if *bits == 0 || *bits > 8 || !32u32.is_multiple_of(*bits) {
+                    return Err(Error::new(format!("Unsupported compressed-tensors bit-width {bits}")));
+                }
                 let q = fields(&self.ints(&format!("{p}.weight_packed"))?, *bits);
                 let s = self.floats(&format!("{p}.weight_scale"))?;
-                let groups = s.len() / rows.max(1);
-                let group = cols / groups.max(1);
+                let groups = s.len() / rows;
+                if groups == 0 {
+                    return Err(Error::new(format!("Packed layer {p} weight_scale too short")));
+                }
+                let group = (cols / groups).max(1);
+                let mid = 1i64 << (*bits - 1);
                 let zp: Option<Vec<u32>> = match self.inner.info(&format!("{p}.weight_zero_point")) {
                     Ok(zi) if zi.dtype == "int32" && zi.shape.first() != Some(&(rows as u64)) => Some(fields(&self.ints(&zi.name)?, *bits)),
-                    Ok(zi) => Some(self.floats(&zi.name)?.into_iter().map(|v| (v as i64 + (1i64 << (bits - 1))) as u32).collect()),
+                    Ok(zi) => Some(self.floats(&zi.name)?.into_iter().map(|v| (v as i64 + mid) as u32).collect()),
                     Err(_) => None,
                 };
-                let per_row = q.len() / rows.max(1);
-                let mid = 1i64 << (bits - 1);
-                let mut out = vec![0f32; rows * cols];
+                let per_row = q.len() / rows;
+                if per_row < cols {
+                    return Err(Error::new(format!("Packed layer {p} weight_packed too short")));
+                }
+                let per = (32 / *bits) as usize;
+                let mut out = vec![0f32; expected];
                 for o in 0..rows {
                     for i in 0..cols {
-                        let g = o * groups + i / group.max(1);
+                        let g = o * groups + (i / group).min(groups - 1);
                         // Stored unsigned with an offset of 2^(bits-1); the zero point is signed.
                         let v = q[o * per_row + i] as i64 - mid;
                         let z = match &zp {
                             // Packed along the output dimension: [ceil(rows·bits/32), groups].
-                            Some(z) => {
-                                let per = (32 / bits) as usize;
-                                z.get((o / per) * groups * per + (i / group.max(1)) * per + o % per).map(|&x| x as i64 - mid).unwrap_or(0)
-                            }
+                            Some(z) => z
+                                .get((o / per) * groups * per + (i / group).min(groups - 1) * per + o % per)
+                                .map(|&x| x as i64 - mid)
+                                .unwrap_or(0),
                             None => 0,
                         };
                         out[o * cols + i] = (v - z) as f32 * s[g];
@@ -770,16 +1019,26 @@ impl HfQuantSource {
                 decode_aqlm(&codes, &ci.shape, &book, &bi.shape, &sc, *nbits, round)
             }
             Scheme::Quip => {
+                if !cols.is_multiple_of(64) || !rows.is_multiple_of(16) || !crate::quip::has_hadamard(rows) || !crate::quip::has_hadamard(cols) {
+                    return Err(Error::new(format!("QuIP# layer {p} has unsupported Hadamard/tile shape {rows}x{cols}")));
+                }
                 let raw = self.ints(&format!("{p}.Qidxs"))?;
                 let words: Vec<u64> = raw.chunks_exact(8).map(|c| u64::from_le_bytes(c.try_into().unwrap())).collect();
                 let idx = crate::quip::unpack_idxs(&words, rows, cols / 8);
+                if idx.len() != expected / 8 {
+                    return Err(Error::new(format!("QuIP# layer {p} Qidxs buffer truncated")));
+                }
+                let su = self.floats(&format!("{p}.SU"))?;
                 let mut sv = self.floats(&format!("{p}.SV"))?;
+                if su.len() < cols || sv.len() < rows {
+                    return Err(Error::new(format!("QuIP# layer {p} SU/SV vectors truncated")));
+                }
                 // Legacy checkpoints keep Wscale apart (QuantizedLinear fuses it at load).
                 if let Ok(ws) = self.floats(&format!("{p}.Wscale")) {
                     let k = ws.first().copied().unwrap_or(1.0);
                     sv.iter_mut().for_each(|v| *v = Round::F16.apply(*v * k));
                 }
-                crate::quip::dequantize(&idx, &self.floats(&format!("{p}.SU"))?, &sv, rows, cols)
+                crate::quip::dequantize(&idx, &su, &sv, rows, cols)
             }
             Scheme::Exl2 => {
                 let words = |b: Vec<u8>| -> Vec<u32> { b.chunks_exact(4).map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect() };
@@ -792,32 +1051,58 @@ impl HfQuantSource {
             }
             Scheme::Hqq { bits, axis, round } => {
                 let wi = self.inner.info(&format!("{p}.W_q"))?;
+                if wi.shape.is_empty() {
+                    return Err(Error::new(format!("HQQ layer {p}.W_q has empty shape")));
+                }
                 let (prow, pcol) = (wi.shape[0] as usize, wi.shape.get(1).copied().unwrap_or(1) as usize);
                 let wq = self.ints(&wi.name)?;
                 decode_hqq(&wq, prow, pcol, *bits, &self.floats(&format!("{p}.scale"))?, &self.floats(&format!("{p}.zero"))?, rows, cols, *axis, *round)
             }
-        })
+        };
+        if out.len() != expected {
+            return Err(Error::new(format!("Quantized layer {p} decoded to {} values, expected {expected}", out.len())));
+        }
+        Ok(out)
     }
 }
 
 /// `w · scale`, the scale per tensor `[1]`/`[]`, per row `[rows, 1]`, per group `[rows, groups]`
 /// or per 2-D block `[ceil(rows/bh), ceil(cols/bw)]` (block sizes inferred from the shape).
 pub fn apply_scale(w: &[f32], s: &[f32], shape: &[u64], rows: usize, cols: usize) -> Vec<f32> {
-    let numel: usize = shape.iter().product::<u64>().max(1) as usize;
+    if rows == 0 || cols == 0 || s.is_empty() {
+        return w.to_vec();
+    }
+    let numel = shape.iter().try_fold(1u64, |a, &d| a.checked_mul(d)).unwrap_or(u64::MAX).max(1);
     if numel <= 1 {
         let k = s.first().copied().unwrap_or(1.0);
         return w.iter().map(|v| v * k).collect();
     }
-    let (a, b) = if shape.len() >= 2 { (shape[0] as usize, shape[1] as usize) } else { (shape[0] as usize, 1) };
+    let (a, b) = if shape.len() >= 2 {
+        (shape[0] as usize, shape[1] as usize)
+    } else if !shape.is_empty() {
+        (shape[0] as usize, 1)
+    } else {
+        (1, 1)
+    };
+    if a == 0 || b == 0 {
+        return w.to_vec();
+    }
     if a == rows && b == 1 {
-        return w.iter().enumerate().map(|(i, v)| v * s[i / cols]).collect();
+        return w.iter().enumerate().map(|(i, v)| v * s.get(i / cols).copied().unwrap_or(1.0)).collect();
     }
     if a == rows {
-        let group = cols.div_ceil(b);
-        return w.iter().enumerate().map(|(i, v)| v * s[(i / cols) * b + (i % cols) / group]).collect();
+        let group = cols.div_ceil(b).max(1);
+        return w
+            .iter()
+            .enumerate()
+            .map(|(i, v)| v * s.get((i / cols) * b + (i % cols) / group).copied().unwrap_or(1.0))
+            .collect();
     }
-    let (bh, bw) = (rows.div_ceil(a), cols.div_ceil(b));
-    w.iter().enumerate().map(|(i, v)| v * s[((i / cols) / bh) * b + (i % cols) / bw]).collect()
+    let (bh, bw) = (rows.div_ceil(a).max(1), cols.div_ceil(b).max(1));
+    w.iter()
+        .enumerate()
+        .map(|(i, v)| v * s.get(((i / cols) / bh) * b + (i % cols) / bw).copied().unwrap_or(1.0))
+        .collect()
 }
 
 impl Source for HfQuantSource {
@@ -868,16 +1153,19 @@ impl Source for HfQuantSource {
         let Some(l) = self.layers.get(name) else { return self.inner.read_range(name, start, count) };
         let info = self.tensors.iter().find(|t| t.name == name).ok_or_else(|| Error::new(format!("No tensor named {name:?}")))?;
         check_range(info, start, count)?;
-        let cached = self.cache.lock().unwrap().as_ref().filter(|c| c.0 == name).map(|c| c.1.clone());
+        let cached = self.cache.lock().unwrap_or_else(|e| e.into_inner()).as_ref().filter(|c| c.0 == name).map(|c| c.1.clone());
         let all = match cached {
             Some(v) => v,
             None => {
                 let v = std::sync::Arc::new(self.decode(l)?);
-                *self.cache.lock().unwrap() = Some((name.to_string(), v.clone()));
+                *self.cache.lock().unwrap_or_else(|e| e.into_inner()) = Some((name.to_string(), v.clone()));
                 v
             }
         };
-        Ok(all[start as usize..(start + count) as usize].to_vec())
+        let s = usize::try_from(start).map_err(|_| Error::new("range start overflow"))?;
+        let c = usize::try_from(count).map_err(|_| Error::new("range count overflow"))?;
+        let e = s.checked_add(c).ok_or_else(|| Error::new("range end overflow"))?;
+        all.get(s..e).map(<[f32]>::to_vec).ok_or_else(|| Error::new(format!("Decoded layer {name} shorter than expected")))
     }
 }
 

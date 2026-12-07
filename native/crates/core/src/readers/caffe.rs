@@ -805,7 +805,7 @@ fn lower_layer(g: &mut Net, source: &mut MemorySource, l: &Layer, ins: &[String]
             let (wxh_s, wxh_v) = blob(0)?.clone();
             let (_, bh_v) = blob(1)?.clone();
             let h = p.int("num_output", wxh_s.first().copied().unwrap_or(0));
-            if h <= 0 || wxh_v.is_empty() || wxh_v.len() % (h as usize) != 0 {
+            if !(1..=(1 << 16)).contains(&h) || wxh_v.is_empty() || wxh_v.len() % (h as usize) != 0 {
                 return Err(format!("invalid RNN W_xh shape {wxh_s:?} for hidden size {h}"));
             }
             let in_dim = (wxh_v.len() / (h as usize)) as i64;
@@ -846,8 +846,11 @@ fn lower_layer(g: &mut Net, source: &mut MemorySource, l: &Layer, ins: &[String]
             rin.push(String::new()); // 7: P
             rin.push(cont); // 8: cont
             if let (Some(xs_in), Some((_, ws_v))) = (x_static, static_blob) {
+                if ws_v.is_empty() || ws_v.len() % (h as usize) != 0 {
+                    return Err("RNN W_xh_static blob size mismatch".into());
+                }
                 let is_dim = (ws_v.len() / (h as usize)) as i64;
-                let ws_t = transpose_2d(&ws_v, h as usize, is_dim as usize);
+                let ws_t = transpose_2d(&ws_v, h as usize, is_dim as usize)?;
                 let ws_name = g.weight(source, &format!("{}.W_xh_static_T", l.name), vec![is_dim, h], ws_t);
                 let (xs_flat, sb) = (g.temp(&out), g.temp(&out));
                 g.reshape(xs_in, &[-1, is_dim], &xs_flat);
@@ -861,7 +864,7 @@ fn lower_layer(g: &mut Net, source: &mut MemorySource, l: &Layer, ins: &[String]
             let (h_seq, proj, pre_o) = (g.temp(&out), g.temp(&out), g.temp(&out));
             let ax1 = g.ints(&[1]);
             g.node("Squeeze", &[&y4d, &ax1], &[&h_seq], Json::object());
-            let who_t = transpose_2d(&who_v, h as usize, h as usize);
+            let who_t = transpose_2d(&who_v, h as usize, h as usize)?;
             let who_name = g.weight(source, &format!("{}.W_ho_T", l.name), vec![h, h], who_t);
             let bo_name = g.weight(source, &format!("{}.b_o", l.name), vec![h], bo_v);
             g.bin("MatMul", &h_seq, &who_name, &proj);
@@ -896,7 +899,7 @@ fn lower_layer(g: &mut Net, source: &mut MemorySource, l: &Layer, ins: &[String]
             let (wxc_s, wxc_v) = blob(0)?.clone();
             let (_, bc_v) = blob(1)?.clone();
             let h = p.int("num_output", wxc_s.first().copied().unwrap_or(0) / 4);
-            if h <= 0 || wxc_v.is_empty() || wxc_v.len() % (4 * h as usize) != 0 {
+            if !(1..=(1 << 16)).contains(&h) || wxc_v.is_empty() || wxc_v.len() % (4 * h as usize) != 0 {
                 return Err(format!("invalid LSTM W_xc shape {wxc_s:?} for hidden size {h}"));
             }
             let in_dim = (wxc_v.len() / (4 * h as usize)) as i64;
@@ -913,9 +916,9 @@ fn lower_layer(g: &mut Net, source: &mut MemorySource, l: &Layer, ins: &[String]
                 return Err("LSTM weight/bias blob size mismatch".into());
             }
             // Reorder gates from Caffe [i, f, o, g] -> ONNX [i, o, f, g]
-            let wxc_onnx = reorder_ifog_to_iofg(&wxc_v, h as usize, in_dim as usize);
-            let whc_onnx = reorder_ifog_to_iofg(&whc_v, h as usize, h as usize);
-            let mut b_full = reorder_ifog_to_iofg(&bc_v, h as usize, 1);
+            let wxc_onnx = reorder_ifog_to_iofg(&wxc_v, h as usize, in_dim as usize)?;
+            let whc_onnx = reorder_ifog_to_iofg(&whc_v, h as usize, h as usize)?;
+            let mut b_full = reorder_ifog_to_iofg(&bc_v, h as usize, 1)?;
             b_full.extend(vec![0f32; 4 * h as usize]);
             let w_name = g.weight(source, &format!("{}.W_xc", l.name), vec![1, 4 * h, in_dim], wxc_onnx);
             let r_name = g.weight(source, &format!("{}.W_hc", l.name), vec![1, 4 * h, h], whc_onnx);
@@ -944,9 +947,12 @@ fn lower_layer(g: &mut Net, source: &mut MemorySource, l: &Layer, ins: &[String]
             rin.push(String::new()); // 7: P
             rin.push(cont); // 8: cont
             if let (Some(xs_in), Some((_, ws_v))) = (x_static, static_blob) {
+                if ws_v.is_empty() || ws_v.len() % (4 * h as usize) != 0 {
+                    return Err("LSTM W_xc_static blob size mismatch".into());
+                }
                 let is_dim = (ws_v.len() / (4 * h as usize)) as i64;
-                let ws_onnx = reorder_ifog_to_iofg(&ws_v, h as usize, is_dim as usize);
-                let ws_t = transpose_2d(&ws_onnx, (4 * h) as usize, is_dim as usize);
+                let ws_onnx = reorder_ifog_to_iofg(&ws_v, h as usize, is_dim as usize)?;
+                let ws_t = transpose_2d(&ws_onnx, (4 * h) as usize, is_dim as usize)?;
                 let ws_name = g.weight(source, &format!("{}.W_xc_static_T", l.name), vec![is_dim, 4 * h], ws_t);
                 let (xs_flat, sb) = (g.temp(&out), g.temp(&out));
                 g.reshape(xs_in, &[-1, is_dim], &xs_flat);
@@ -973,23 +979,31 @@ fn lower_layer(g: &mut Net, source: &mut MemorySource, l: &Layer, ins: &[String]
 }
 
 /// Reorder a `[4*H, cols]` matrix/vector from Caffe gate order `[i, f, o, g]` to ONNX `[i, o, f, g]`.
-fn reorder_ifog_to_iofg(src: &[f32], h: usize, cols: usize) -> Vec<f32> {
-    let chunk = h * cols;
-    let mut out = Vec::with_capacity(4 * chunk);
+fn reorder_ifog_to_iofg(src: &[f32], h: usize, cols: usize) -> std::result::Result<Vec<f32>, String> {
+    let chunk = h.checked_mul(cols).ok_or_else(|| "recurrent gate matrix size overflow".to_string())?;
+    let total = chunk.checked_mul(4).ok_or_else(|| "recurrent gate matrix size overflow".to_string())?;
+    if src.len() < total {
+        return Err(format!("recurrent gate matrix too short: {} < {total}", src.len()));
+    }
+    let mut out = Vec::with_capacity(total);
     for g in [0usize, 2, 1, 3] {
         out.extend_from_slice(&src[g * chunk..(g + 1) * chunk]);
     }
-    out
+    Ok(out)
 }
 
-fn transpose_2d(src: &[f32], rows: usize, cols: usize) -> Vec<f32> {
-    let mut out = vec![0f32; rows * cols];
+fn transpose_2d(src: &[f32], rows: usize, cols: usize) -> std::result::Result<Vec<f32>, String> {
+    let total = rows.checked_mul(cols).ok_or_else(|| "transpose matrix size overflow".to_string())?;
+    if src.len() < total {
+        return Err(format!("transpose matrix too short: {} < {total}", src.len()));
+    }
+    let mut out = vec![0f32; total];
     for r in 0..rows {
         for c in 0..cols {
             out[c * rows + r] = src[r * cols + c];
         }
     }
-    out
+    Ok(out)
 }
 
 /// A per-channel parameter [C] as [C, 1, 1] so it broadcasts over NCHW (and [C] for 2-D inputs: rank-agnostic via

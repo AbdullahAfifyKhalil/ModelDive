@@ -31,7 +31,7 @@ audio-gen: musicgen musicgen_melody encodec dac mimi pop2piano xcodec moshi higg
 gnn: graphormer\n\
 time-series: time_series_transformer informer autoformer patchtst patchtsmixer timesfm chronos timesfm2_5\n\
 rl-policy: decision_transformer trajectory_transformer pi0 pi05\n\
-bio: esm esmfold nucleotide_transformer evollamodel esmc esmfold2\n\
+bio: esm esmfold nucleotide_transformer evollamodel esmc esmfold2 cellgemma\n\
 tabular: tabpfn\n\
 vae: chameleon_vqgan emu3_vqgan flava_image_codebook glm_image_vqmodel janus_vqgan apertus1p5_vision_tokenizer\n\
 ";

@@ -123,7 +123,8 @@ pub fn line_chart(ui: &mut Ui, r: Rect, series: &[Series], xlabel: &dyn Fn(usize
     let (lo, hi) = (lo - if lo == 0.0 { 0.0 } else { pad }, hi + pad);
     axes(ui, p, lo, hi, &|i| Some(xlabel(i)), n);
     let x_of = |i: usize| p.x + if n > 1 { i as f32 / (n - 1) as f32 * p.w } else { p.w / 2.0 };
-    let y_of = |v: f32| p.bottom() - (v - lo) / (hi - lo) * p.h;
+    let yspan = (hi - lo).max(1e-12);
+    let y_of = |v: f32| p.bottom() - (v - lo) / yspan * p.h;
     for s in series {
         let pts: Vec<(f32, f32)> = s.values.iter().enumerate().filter(|(_, v)| v.is_finite()).map(|(i, &v)| (x_of(i), y_of(v))).collect();
         if series.len() == 1 {
@@ -180,7 +181,8 @@ fn bar_chart_inner(ui: &mut Ui, r: Rect, values: &[f32], label: &dyn Fn(usize) -
     axes(ui, p, lo, hi, &|_| None, n);
     let slot = p.w / n as f32;
     let gap = if slot > 6.0 { (slot * 0.2).min(6.0) } else { 0.0 };
-    let zero = p.bottom() - (0.0 - lo) / (hi - lo) * p.h;
+    let yspan = (hi - lo).max(1e-12);
+    let zero = p.bottom() - (0.0 - lo) / yspan * p.h;
     let mut hovered = None;
     for (i, &v) in values.iter().enumerate() {
         let hit = Rect::new(p.x + i as f32 * slot, p.y, slot, p.h);
@@ -193,7 +195,7 @@ fn bar_chart_inner(ui: &mut Ui, r: Rect, values: &[f32], label: &dyn Fn(usize) -
             continue;
         }
         let x = p.x + i as f32 * slot + gap / 2.0;
-        let y = p.bottom() - (v - lo) / (hi - lo) * p.h;
+        let y = p.bottom() - (v - lo) / yspan * p.h;
         let (top, h) = if y < zero { (y, zero - y) } else { (zero, y - zero) };
         let bar = Rect::new(x, top, (slot - gap).max(1.0), h.max(1.0));
         let c = color(i);
@@ -310,7 +312,9 @@ pub fn scatter(ui: &mut Ui, r: Rect, points: &[(f32, f32)], color: &dyn Fn(usize
     let p = r.inset(10.0);
     let (xlo, xhi) = range(points.iter().map(|p| p.0));
     let (ylo, yhi) = range(points.iter().map(|p| p.1));
-    let map = |(x, y): (f32, f32)| (p.x + (x - xlo) / (xhi - xlo) * p.w, p.bottom() - (y - ylo) / (yhi - ylo) * p.h);
+    let xspan = (xhi - xlo).max(1e-12);
+    let yspan = (yhi - ylo).max(1e-12);
+    let map = |(x, y): (f32, f32)| (p.x + (x - xlo) / xspan * p.w, p.bottom() - (y - ylo) / yspan * p.h);
     let mut best = None;
     let mut best_d = 64.0;
     let radius = if points.len() > 2000 { 1.6 } else { 3.0 };
@@ -361,6 +365,7 @@ pub struct CloudCache {
     placed: Vec<(usize, f32, f32)>,
     age: u32,
     last_mouse: (f32, f32),
+    last_time: f64,
 }
 
 /// Points in 3D (already centred, roughly unit size) drawn with depth shading. Returns hovered index.
@@ -373,7 +378,9 @@ pub fn cloud3d(ui: &mut Ui, wid: u64, r: Rect, orbit: &mut Orbit, points: &[[f32
 /// it redraws every third frame (a slow drift), at once when dragged or zoomed.
 #[allow(clippy::too_many_arguments)]
 pub fn cloud3d_cached(ui: &mut Ui, wid: u64, r: Rect, orbit: &mut Orbit, cache: &mut CloudCache, version: u64, points: &[[f32; 3]], color: &dyn Fn(usize) -> Color, label: &dyn Fn(usize) -> String) -> Option<usize> {
-    crate::a11y::chart(ui, r, "3-D point cloud", &format!("{} points", points.len()), points.iter().enumerate().map(|(i, p)| format!("{}: {}, {}, {}", label(i), fmt(p[0]), fmt(p[1]), fmt(p[2]))));
+    if !ui.state.a11y_skip {
+        crate::a11y::chart(ui, r, "3-D point cloud", &format!("{} points", points.len()), points.iter().enumerate().map(|(i, p)| format!("{}: {}, {}, {}", label(i), fmt(p[0]), fmt(p[1]), fmt(p[2]))));
+    }
     let t = ui.theme.clone();
     let before = *orbit;
     if ui.hover(r) {
@@ -398,8 +405,15 @@ pub fn cloud3d_cached(ui: &mut Ui, wid: u64, r: Rect, orbit: &mut Orbit, cache: 
             ui.state.active = None;
         }
     }
-    if orbit.auto {
-        orbit.yaw += 0.004;
+    let now = ui.input.time;
+    let dt = if cache.last_time > 0.0 && now >= cache.last_time {
+        (now - cache.last_time).clamp(0.0, 0.1) as f32
+    } else {
+        1.0 / 60.0
+    };
+    cache.last_time = now;
+    if orbit.auto && !ui.state.reduced_motion {
+        orbit.yaw += 0.24 * dt;
         ui.state.animating = true;
     }
     let moved_by_user = before.pitch != orbit.pitch || before.zoom != orbit.zoom || (!before.auto || !orbit.auto) && before.yaw != orbit.yaw;

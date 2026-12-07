@@ -6452,7 +6452,6 @@ steered	спрямовано
 scaled	масштабовано
 patched	підмінено
 added	додано
-away from	геть від
 channel	канал
 Bioinformatics	Біоінформатика
 Alignment	Вирівнювання
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	Створює локальний офлайн-CSV із 40 рядків із моделями та промптами ШІ й одразу відкриває його
 Zero baseline	Нульова база
 votes	голосів
+ · ETA {}	 · залишилось {}
+ · domain {}	 · домен {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Початок роботи\n- **Відкрити модель…**: За мілісекунди відображає в пам'ять локальні файли `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` або `CoreML`.\n- **Спробувати демо-модель (Миттєво)**: Офлайн за 0,1 с створює справжній 4-шаровий трансформер (<1 МБ), щоб одразу працювали всі подання.\n- **Що ви хочете зробити?**: Оберіть мету, щоб запустити покрокову панель саме потрібних подань.\n> Натисніть `⌘K` будь-коли, щоб перейти до потрібного інструмента, або `⌘V`, щоб вставити URL Hugging Face.
+0 Crates	0 крейтів
+1,041 Algos	1 041 алгоритм
+25 Langs	25 мов
+25 Languages	25 мов
+3-D & VR	3-D та VR
+36 Formats	36 форматів
+92 Views	92 подання
+Activation patching needs non-empty prompts.	Патчинг активацій потребує непорожніх запитів.
+Active RAM: {} MB	Активна ОЗП: {} МБ
+Algorithms (1,041)	Алгоритми (1 041)
+AlphaFold & Bio	AlphaFold і біо
+AlphaFold 3-D Structure · pLDDT	3-D структура AlphaFold · pLDDT
+An example produced no tokens.	Один із прикладів не дав жодного токена.
+Animated CS + AlphaFold Bio	Анімована інформатика + AlphaFold Біо
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	Застосовує оформлення, мову, макет і налаштування семплінгу. URL провайдерів, доступ сервера та ключі API у зв'язці ключів залишаються незмінними.
+Attention · L{}	Увага · Ш{}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	Резервуйте або діліться налаштуваннями, нотатками, сесіями, рецептами, звітами, моделями й наборами даних.
+CellGemma Perturb	Збурення CellGemma
+Claude & agent tools	Інструменти Claude і агентів
+Collecting experiment history and notes	Збір історії експериментів і нотаток
+Complexity Curves	Криві складності
+Concept words	Слова концепту
+Could not decompress gzip file: {}	Не вдалося розпакувати файл gzip: {}
+Counting workspace items	Підрахунок елементів робочої області
+Decompressed file exceeds the 512 MB safety limit.	Розпакований файл перевищує ліміт безпеки 512 МБ.
+Entropy H(p)	Ентропія H(p)
+Exporting bundle	Експорт пакета
+Exporting model summary	Експорт зведення моделі
+Exporting model summary…	Експорт зведення моделі…
+Exporting report	Експорт звіту
+Exporting trust report	Експорт звіту довіри
+Exporting workspace bundle…	Експорт пакета робочої області…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	Гауссів шум
+Gene Token Shifts	Зсуви токенів генів
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	Потік HTTP 206
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	Як часто {} перетасовувань міток давали не гірший результат (поправка Бонферроні між шарами). Точний біноміальний тест проти більшості: p = {}.
+Installing update…	Встановлення оновлення…
+Interpretability · MRI · Plots	Інтерпретованість · МРТ · Графіки
+Live Sort & Graph Visualiser	Живий візуалізатор сортування та графів
+LoRA Fine-Tune Loss	Втрати донавчання LoRA
+Local Disk	Локальний диск
+Logit Lens (L{})	Логіт-лінза (Ш{})
+Loss: {}  ·  LoRA r=16	Втрати: {}  ·  LoRA r=16
+MCP Server	Сервер MCP
+MRI Scan · WebXR Ready	МРТ-скан · Готово для WebXR
+Memory Footprint	Споживання пам'яті
+Model size: {}	Розмір моделі: {}
+Model weights: {}	Ваги моделі: {}
+Models & datasets	Моделі та датасети
+More actions	Інші дії
+Native RTL · Local API & MCP	Нативний RTL · Локальний API та MCP
+Native RTL · العربية	Нативний RTL · العربية
+No layer states were recorded.	Не зафіксовано жодного стану шарів.
+Opening bioinformatics file	Відкриття біоінформатичного файлу
+Opening demo model	Відкриття демо-моделі
+PDB comparison failed ({}): {}	Помилка порівняння PDB ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	Портативна копія налаштувань, нотаток, сесій і рецептів — секрети та ключі API ніколи не додаються.
+Preparing demo model	Підготовка демо-моделі
+Press Enter again to confirm: {}	Натисніть Enter ще раз для підтвердження: {}
+Pure native Rust engine	Чисто нативний рушій Rust
+RAM {}	ОЗП {}
+Reading plugins	Читання плагінів
+Report exported	Звіт експортовано
+Restore active workspace selection (prompt, layer, head, token)	Відновити активний вибір робочої області (запит, шар, голова, токен)
+Safety scan complete	Перевірку безпеки завершено
+Scanning model and building report…	Сканування моделі та формування звіту…
+Scanning model files	Сканування файлів моделі
+Target token id is outside the model vocabulary.	ID цільового токена поза словником моделі.
+Temperature: {}	Температура: {}
+The encoder could not align a repeated token sequence within its context window.	Енкодер не зміг вирівняти повторювану послідовність токенів у вікні контексту.
+This SAE has no features.	Цей SAE не має ознак.
+This model has no attention layers to classify.	У цій моделі немає шарів уваги для класифікації.
+Top-5 Next Token	Топ-5 наступних токенів
+Update available (v{})	Доступне оновлення (v{})
+Update cancelled.	Оновлення скасовано.
+Video recording requires macOS	Запис відео потребує macOS
+View-aware assistant	Асистент із контекстом подання
+Waiting for +GENE / −GENE tokens	Очікування токенів +GENE / −GENE
+Walk-inside world · WebXR	Інтерактивний 3-D світ · WebXR
+Writing report	Запис звіту
+Zero-Copy Vault	Сховище zero-copy
+attention received {}	отримана увага {}
+chain {} residue {} {} · {}	ланцюг {} залишок {} {} · {}
+coil	петля
+helix	спіраль
+layer {} (no attention)	шар {} (без уваги)
+mmap · zero-copy	mmap · zero-copy
+mutation sensitivity {} (mean |Δ log p|)	чутливість до мутацій {} (середнє |Δ log p|)
+n < 2	n < 2
+strand	тяж
+workspace selection	вибір робочої області
+{} background jobs are still running — close again within 5 s to quit anyway.	Ще виконується {} фонових завдань — закрийте ще раз протягом 5 с, щоб вийти попри це.
+{} · {} residues	{} · {} залишків
+⚡ Opens in < 50 ms	⚡ Відкривається за < 50 мс
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (zero-shot аудіо–текст HTSAT + RoBERTa), а також класифікація та ембедінги wav2vec 2.0 / HuBERT / WavLM працюють нативно; BEATs і універсальні аудіовежі ще ні
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Мовна модель для білків, ДНК або одноклітинних генних програм (ESM-2, Nucleotide Transformer, CellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	Білкові мовні моделі ESM-2 (маскована LM, контакти, скан мутацій, ембедінги), енкодери ДНК/генів (DNABERT, Nucleotide Transformer, scBERT) та одноклітинні моделі збурень CellGemma працюють нативно; ESMFold, ESM-1b і Evo лише для інспекції

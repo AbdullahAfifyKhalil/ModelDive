@@ -23,6 +23,20 @@ const TEXT: &str = "org.a11y.atspi.Text";
 const PROPS: &str = "org.freedesktop.DBus.Properties";
 const EVENT_OBJECT: &str = "org.a11y.atspi.Event.Object";
 const EVENT_FOCUS: &str = "org.a11y.atspi.Event.Focus";
+const EVENT_WINDOW: &str = "org.a11y.atspi.Event.Window";
+
+/// Current process locale from `LC_ALL` / `LC_MESSAGES` / `LANG`, falling back to `en_US.UTF-8`.
+fn system_locale() -> String {
+    for var in ["LC_ALL", "LC_MESSAGES", "LANG"] {
+        if let Ok(v) = std::env::var(var) {
+            let v = v.trim();
+            if !v.is_empty() && v != "C" && v != "POSIX" {
+                return v.to_string();
+            }
+        }
+    }
+    "en_US.UTF-8".to_string()
+}
 
 // AtspiStateType bits.
 pub const STATE_ACTIVE: u32 = 1;
@@ -260,7 +274,7 @@ impl Tree<'_> {
             (ACCESSIBLE, "Description") => Value::str(self.description(o)),
             (ACCESSIBLE, "Parent") => self.parent(o),
             (ACCESSIBLE, "ChildCount") => Value::I32(self.children(o).len() as i32),
-            (ACCESSIBLE, "Locale") => Value::str("en_US.UTF-8"),
+            (ACCESSIBLE, "Locale") => Value::str(system_locale()),
             (ACCESSIBLE, "AccessibleId") => Value::str(match o {
                 Obj::Node(id) => format!("md-{id}"),
                 Obj::Window => "md-window".into(),
@@ -285,7 +299,14 @@ impl Tree<'_> {
                 }
             }
             (TEXT, "CharacterCount") => Value::I32(n.filter(|n| has_text(n)).map(|n| text_of(n).chars().count()).unwrap_or(0) as i32),
-            (TEXT, "CaretOffset") => Value::I32(n.filter(|n| has_text(n)).map(|n| text_of(n).chars().count()).unwrap_or(0) as i32),
+            (TEXT, "CaretOffset") => Value::I32(
+                n.filter(|n| has_text(n))
+                    .map(|n| {
+                        let len = text_of(n).chars().count();
+                        n.caret.map_or(len, |c| c.min(len))
+                    })
+                    .unwrap_or(0) as i32,
+            ),
             _ => return None,
         })
     }
@@ -324,7 +345,29 @@ impl Tree<'_> {
             return ok(vec![Value::str("<node/>")]);
         }
         if path == "/org/a11y/atspi/cache" && member == "GetItems" {
-            return ok(vec![Value::Array("((so)(so)(so)iiassusau)".into(), vec![])]);
+            let mut items = Vec::with_capacity(self.nodes.len() + 2);
+            let mut push_item = |o: Obj, node: Option<&Node>| {
+                let ifaces = interfaces(o, node).into_iter().map(Value::str).collect();
+                let st = self.state(o);
+                items.push(Value::Struct(vec![
+                    self.r(o),
+                    self.r(Obj::App),
+                    self.parent(o),
+                    Value::I32(self.index_in_parent(o)),
+                    Value::I32(self.children(o).len() as i32),
+                    Value::Array("s".into(), ifaces),
+                    Value::str(self.name(o)),
+                    Value::U32(self.role(o).0),
+                    Value::str(self.description(o)),
+                    Value::Array("u".into(), vec![Value::U32(st[0]), Value::U32(st[1])]),
+                ]));
+            };
+            push_item(Obj::App, None);
+            push_item(Obj::Window, None);
+            for n in self.nodes {
+                push_item(Obj::Node(n.id), Some(n));
+            }
+            return ok(vec![Value::Array("((so)(so)(so)iiassusau)".into(), items)]);
         }
         let Some(o) = obj_of(path) else { return m.error_to("org.freedesktop.DBus.Error.UnknownObject", path) };
         let node = match o {
@@ -367,7 +410,7 @@ impl Tree<'_> {
             (ACCESSIBLE, "GetAttributes") => ok(vec![Value::Array("{ss}".into(), vec![Value::Entry(Box::new(Value::str("toolkit")), Box::new(Value::str("ModelDive")))])]),
             (ACCESSIBLE, "GetApplication") => ok(vec![self.r(Obj::App)]),
             (ACCESSIBLE, "GetInterfaces") => ok(vec![Value::Array("s".into(), interfaces(o, node).into_iter().map(Value::str).collect())]),
-            (APPLICATION, "GetLocale") => ok(vec![Value::str("en_US.UTF-8")]),
+            (APPLICATION, "GetLocale") => ok(vec![Value::str(system_locale())]),
             (COMPONENT, "GetExtents") => {
                 let (x, y, w, h) = self.extents(o, arg_i(0) as u32);
                 ok(vec![Value::Struct(vec![Value::I32(x), Value::I32(y), Value::I32(w), Value::I32(h)])])
@@ -419,6 +462,16 @@ impl Tree<'_> {
             (TEXT, _) => {
                 let text: Vec<char> = node.filter(|n| has_text(n)).map(text_of).unwrap_or_default().chars().collect();
                 let len = text.len() as i64;
+                let caret = node
+                    .filter(|n| has_text(n))
+                    .and_then(|n| n.caret)
+                    .map(|c| (c as i64).min(len))
+                    .unwrap_or(len);
+                let sel = node.filter(|n| has_text(n)).and_then(|n| n.selection).map(|(a, b)| {
+                    let a = (a as i64).min(len);
+                    let b = (b as i64).min(len);
+                    (a.min(b), a.max(b))
+                });
                 match member {
                     "GetText" => {
                         let a = arg_i(0).clamp(0, len) as usize;
@@ -427,8 +480,12 @@ impl Tree<'_> {
                     }
                     "GetCharacterAtOffset" => ok(vec![Value::I32(text.get(arg_i(0).max(0) as usize).map(|c| *c as i32).unwrap_or(0))]),
                     "GetStringAtOffset" => ok(vec![Value::str(text.iter().collect::<String>()), Value::I32(0), Value::I32(len as i32)]),
-                    "GetCaretOffset" => ok(vec![Value::I32(len as i32)]),
-                    "GetNSelections" => ok(vec![Value::I32(0)]),
+                    "GetCaretOffset" => ok(vec![Value::I32(caret as i32)]),
+                    "GetNSelections" => ok(vec![Value::I32(if sel.is_some() { 1 } else { 0 })]),
+                    "GetSelection" => match sel {
+                        Some((a, b)) if arg_i(0) == 0 => ok(vec![Value::I32(a as i32), Value::I32(b as i32)]),
+                        _ => ok(vec![Value::I32(0), Value::I32(0)]),
+                    },
                     "GetAttributeRun" => ok(vec![Value::Array("{ss}".into(), vec![]), Value::I32(0), Value::I32(len as i32)]),
                     _ => unknown(),
                 }
@@ -481,6 +538,11 @@ pub fn events(t: &Tree, old: &[Node], old_focus: Option<u64>) -> Vec<Message> {
             out.push(event(&path, EVENT_OBJECT, "StateChanged", "sensitive", n.enabled as i32, 0, Value::I32(0)));
             out.push(event(&path, EVENT_OBJECT, "StateChanged", "enabled", n.enabled as i32, 0, Value::I32(0)));
         }
+        if has_text(n) && o.caret != n.caret {
+            if let Some(c) = n.caret {
+                out.push(event(&path, EVENT_OBJECT, "TextCaretMoved", "", c as i32, 0, Value::I32(0)));
+            }
+        }
     }
     if t.focus != old_focus {
         if let Some(f) = old_focus.filter(|f| uia::find(t.nodes, *f).is_some()) {
@@ -493,6 +555,12 @@ pub fn events(t: &Tree, old: &[Node], old_focus: Option<u64>) -> Vec<Message> {
         }
     }
     out
+}
+
+/// Announce window activation/deactivation (`window:activate` / `window:deactivate`) so Orca
+/// tracks ModelDive as the active foreground frame.
+pub fn window_activate(active: bool) -> Message {
+    event(WINDOW, EVENT_WINDOW, if active { "Activate" } else { "Deactivate" }, "", 0, 0, Value::I32(0))
 }
 
 /// The `Embed` call that registers our root with the registry.
@@ -622,5 +690,21 @@ mod tests {
         assert!(ev.iter().all(|m| Message::decode(&Message { serial: 1, ..m.clone() }.encode()).is_ok()));
         assert!(events(&tree(&old), &old, Some(3)).is_empty());
         assert_eq!(embed(":1.9").signature(), "(so)");
+
+        // Real CaretOffset, Cache::GetItems, and window_activate.
+        let mut n2 = nodes();
+        n2[2].caret = Some(2);
+        n2[2].selection = Some((1, 4));
+        let t2 = tree(&n2);
+        let p = "/org/a11y/atspi/accessible/n3";
+        assert_eq!(call(&t2, p, TEXT, "GetCaretOffset", vec![]).0.body, vec![Value::I32(2)]);
+        assert_eq!(call(&t2, p, TEXT, "GetNSelections", vec![]).0.body, vec![Value::I32(1)]);
+        assert_eq!(call(&t2, p, TEXT, "GetSelection", vec![Value::I32(0)]).0.body, vec![Value::I32(1), Value::I32(4)]);
+        let (cache_r, _) = call(&t2, "/org/a11y/atspi/cache", "org.a11y.atspi.Cache", "GetItems", vec![]);
+        let Value::Array(_, cached_items) = &cache_r.body[0] else { panic!() };
+        assert_eq!(cached_items.len(), n2.len() + 2);
+        let wa = window_activate(true);
+        assert_eq!(wa.interface.as_deref(), Some(EVENT_WINDOW));
+        assert_eq!(wa.member.as_deref(), Some("Activate"));
     }
 }

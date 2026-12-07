@@ -156,31 +156,45 @@ pub fn discover_decoders(folder: &Path) -> Vec<String> {
 }
 
 /// Detect whether `path` / `config` is a Google DeepMind CellGemma checkpoint.
+/// Requires genuine transformer config metadata (`num_hidden_layers > 0`, `hidden_size > 0`) plus
+/// explicit CellGemma configuration or Gemma-family metadata paired with signed gene-vocab tokens
+/// or valid `decoders/<dataset>/` checkpoints — never matching an arbitrary folder name alone.
 pub fn detect(path: &Path, config: &Json) -> Option<CellGemmaInfo> {
+    let layers = config.get("num_hidden_layers").and_then(Json::as_i64).unwrap_or(0);
+    let hidden_size = config.get("hidden_size").and_then(Json::as_i64).unwrap_or(0);
+    if layers <= 0 || hidden_size <= 0 {
+        return None;
+    }
     let folder = if path.is_dir() { path } else { path.parent().unwrap_or(path) };
-    let name_hit = path.to_string_lossy().to_ascii_lowercase().contains("cellgemma")
-        || config.get("_name_or_path").and_then(Json::as_str).is_some_and(|s| s.to_ascii_lowercase().contains("cellgemma"))
-        || config.get("model_type").and_then(Json::as_str).is_some_and(|s| s.to_ascii_lowercase().contains("cellgemma"))
-        || config.get("cellgemma_config").is_some();
+    let mt = config.get("model_type").and_then(Json::as_str).unwrap_or("").to_ascii_lowercase();
+    let arch_gemma = config
+        .get("architectures")
+        .and_then(Json::as_array)
+        .is_some_and(|a| a.iter().filter_map(Json::as_str).any(|s| s.to_ascii_lowercase().contains("gemma")));
+    let is_gemma_family = mt.contains("gemma") || arch_gemma;
+    let explicit_meta = config.get("cellgemma_config").is_some()
+        || mt.contains("cellgemma")
+        || (is_gemma_family && config.get("_name_or_path").and_then(Json::as_str).is_some_and(|s| s.to_ascii_lowercase().contains("cellgemma")));
     let decoders = discover_decoders(folder);
     let gene_vocab_detected = has_gene_vocab_markers(folder);
 
-    if !name_hit && decoders.is_empty() && !gene_vocab_detected {
+    if !explicit_meta && !(is_gemma_family && (!decoders.is_empty() || gene_vocab_detected)) {
         return None;
     }
-    let layers = config.get("num_hidden_layers").and_then(Json::as_i64).unwrap_or(0).max(0) as usize;
-    let hidden_size = config.get("hidden_size").and_then(Json::as_i64).unwrap_or(0).max(0) as usize;
     let vocab_size = config.get("vocab_size").and_then(Json::as_i64).unwrap_or(0).max(0) as usize;
-    Some(CellGemmaInfo { layers, hidden_size, vocab_size, decoders, gene_vocab_detected })
+    Some(CellGemmaInfo { layers: layers as usize, hidden_size: hidden_size as usize, vocab_size, decoders, gene_vocab_detected })
 }
 
 fn has_gene_vocab_markers(folder: &Path) -> bool {
-    let p = folder.join("added_tokens.json");
-    let Ok(txt) = std::fs::read_to_string(&p) else {
+    let txt = std::fs::read_to_string(folder.join("added_tokens.json"))
+        .or_else(|_| std::fs::read_to_string(folder.join("tokenizer.json")))
+        .unwrap_or_default();
+    if txt.is_empty() {
         return false;
-    };
-    let markers = ["+TP53", "-TP53", "+MYC", "-MYC", "+GPNMB", "GAPDH", "ACTB", "CDKN1A"];
-    markers.iter().filter(|&&m| txt.contains(m)).count() >= 3
+    }
+    // Require signed residual perturbation gene tokens (`+GENE` / `-GENE`), not common housekeeping strings.
+    let signed_markers = ["\"+TP53\"", "\"-TP53\"", "\"+MYC\"", "\"-MYC\"", "\"+GPNMB\"", "\"-GPNMB\"", "\"+CDKN1A\"", "\"-CDKN1A\""];
+    signed_markers.iter().filter(|&&m| txt.contains(m)).count() >= 3
 }
 
 /// A structured single-cell perturbation request for CellGemma.
@@ -317,46 +331,107 @@ pub struct GeneEffect {
     pub gene: String,
     /// +1.0 upregulated, -1.0 downregulated.
     pub sign: f32,
-    /// Residual shift predicted by CellGemma Stage 1 (or Stage 2 decoder delta).
+    /// Stage 2: quantitative residual LFC (`decoder_lfc - mean_lfc`).
+    /// Stage 1 (no ExpressionDecoder): honest signed token probability (`sign * confidence` in `[-1, 1]`),
+    /// NOT a fabricated quantitative log-fold change (check `CellPrediction::quantitative_lfc`).
     pub residual_lfc: f32,
     /// Dataset population mean shift.
     pub mean_lfc: f32,
-    /// Total predicted log-fold change (`mean_lfc + residual_lfc`).
+    /// Stage 2: quantitative predicted LFC (`mean_lfc + residual_lfc`).
+    /// Stage 1: dataset mean shift (no fabricated LFC added).
     pub predicted_lfc: f32,
     /// Baseline expression level (log1p counts).
     pub baseline: f32,
-    /// Token probability / confidence in `[0, 1]`.
+    /// Stage 1 token probability in `[0, 1]` (or `0.0` if not emitted in Stage 1).
     pub confidence: f32,
     /// Generation step index (0-based).
     pub step: usize,
 }
 
 /// Parsed live or completed CellGemma residual prediction summary.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct CellPrediction {
     pub effects: Vec<GeneEffect>,
     pub up_count: usize,
     pub down_count: usize,
-    /// Pearson correlation r between mean/baseline and predicted post-perturbation values.
+    /// Pearson correlation `r` against true caller-supplied observed values (`f32::NAN` when no
+    /// observed measurements were provided; use `observed_r` for `Option<f32>`).
     pub obs_pred_r: f32,
+    /// Coefficient of determination `r²` against true observed values (`f32::NAN` when unavailable).
     pub obs_pred_r2: f32,
+    /// Honest `Option` Pearson `r` (`None` unless true observed values were supplied via `with_observed`).
+    pub observed_r: Option<f32>,
+    /// Honest `Option` `r²` (`None` unless true observed values were supplied via `with_observed`).
+    pub observed_r2: Option<f32>,
+    /// `true` only when a Stage 2 `ExpressionDecoder` produced quantitative LFCs; `false` for Stage 1
+    /// ranked token-probability outputs.
+    pub quantitative_lfc: bool,
     pub decoder_used: Option<String>,
 }
 
+impl Default for CellPrediction {
+    fn default() -> Self {
+        CellPrediction {
+            effects: Vec::new(),
+            up_count: 0,
+            down_count: 0,
+            obs_pred_r: f32::NAN,
+            obs_pred_r2: f32::NAN,
+            observed_r: None,
+            observed_r2: None,
+            quantitative_lfc: false,
+            decoder_used: None,
+        }
+    }
+}
+
 impl CellPrediction {
+    /// Evaluate Pearson `r` and `r²` against genuine observed `(gene, observed_value)` measurements.
+    /// Returns `None` (leaving `observed_r = None`, `obs_pred_r = f32::NAN`) when fewer than 2
+    /// overlapping genes exist or either series has near-zero variance.
+    pub fn with_observed(mut self, observed: &[(String, f32)]) -> CellPrediction {
+        let obs_map: std::collections::HashMap<String, f32> = observed.iter().map(|(g, v)| (g.to_ascii_uppercase(), *v)).collect();
+        let (mut xs, mut ys) = (Vec::new(), Vec::new());
+        for e in &self.effects {
+            if let Some(&obs_v) = obs_map.get(&e.gene) {
+                let pred_v = if self.quantitative_lfc { e.predicted_lfc } else { e.sign * e.confidence };
+                if obs_v.is_finite() && pred_v.is_finite() {
+                    xs.push(obs_v);
+                    ys.push(pred_v);
+                }
+            }
+        }
+        if let Some(r) = pearson_r(&xs, &ys) {
+            self.observed_r = Some(r);
+            self.observed_r2 = Some(r * r);
+            self.obs_pred_r = r;
+            self.obs_pred_r2 = r * r;
+        } else {
+            self.observed_r = None;
+            self.observed_r2 = None;
+            self.obs_pred_r = f32::NAN;
+            self.obs_pred_r2 = f32::NAN;
+        }
+        self
+    }
+
     pub fn to_json(&self) -> Json {
+        let quant = self.quantitative_lfc;
         obj! {
+            "stage" => if quant { "stage2_expression_decoder" } else { "stage1_ranked_tokens" },
+            "quantitative_lfc" => quant,
             "up_count" => self.up_count,
             "down_count" => self.down_count,
-            "obs_pred_r" => self.obs_pred_r as f64,
-            "obs_pred_r2" => self.obs_pred_r2 as f64,
+            "obs_pred_r" => self.observed_r.map(|v| Json::Float(v as f64)).unwrap_or(Json::Null),
+            "obs_pred_r2" => self.observed_r2.map(|v| Json::Float(v as f64)).unwrap_or(Json::Null),
             "decoder" => self.decoder_used.as_deref().map(Json::from).unwrap_or(Json::Null),
             "effects" => Json::Array(self.effects.iter().map(|e| obj! {
                 "gene" => e.gene.as_str(),
                 "sign" => if e.sign >= 0.0 { "+" } else { "-" },
-                "residual_lfc" => e.residual_lfc as f64,
+                "signed_token_prob" => (e.sign * e.confidence) as f64,
+                "residual_lfc" => if quant { Json::Float(e.residual_lfc as f64) } else { Json::Null },
                 "mean_lfc" => e.mean_lfc as f64,
-                "predicted_lfc" => e.predicted_lfc as f64,
+                "predicted_lfc" => if quant { Json::Float(e.predicted_lfc as f64) } else { Json::Null },
                 "baseline" => e.baseline as f64,
                 "confidence" => e.confidence as f64,
                 "step" => e.step,
@@ -374,7 +449,8 @@ fn is_gene_symbol(s: &str) -> bool {
 }
 
 /// Parse streamed Stage 1 tokens `(token_text, probability)` into ranked residual gene effects
-/// (`Cell Response - Mean = Residual Response`), merging baseline & mean-shift context.
+/// (`Cell Response - Mean = Residual Response`), surfacing honest Stage 1 token probabilities
+/// without fabricating quantitative log-fold changes.
 pub fn parse_residual_stream(tokens: &[(String, f32)], query: &CellQuery) -> CellPrediction {
     use std::collections::HashMap;
     let base_map: HashMap<String, f32> = query.baseline_genes.iter().map(|(g, v)| (g.to_ascii_uppercase(), *v)).collect();
@@ -385,7 +461,7 @@ pub fn parse_residual_stream(tokens: &[(String, f32)], query: &CellQuery) -> Cel
     let mut pending_sign: Option<f32> = None;
 
     for (step, (raw, prob)) in tokens.iter().enumerate() {
-        let p = prob.clamp(0.01, 0.9999);
+        let p = if prob.is_finite() { prob.clamp(0.0, 1.0) } else { 0.0 };
         for part in raw.split(|c: char| c.is_whitespace() || c == ',' || c == ';') {
             let tok = part.trim().trim_matches(|c| c == '.' || c == ':' || c == '(' || c == ')');
             if tok.is_empty() {
@@ -415,18 +491,17 @@ pub fn parse_residual_stream(tokens: &[(String, f32)], query: &CellQuery) -> Cel
                 pending_sign = None;
                 if is_gene_symbol(&upper) && !seen.contains_key(&upper) {
                     let rank = effects.len();
-                    // Rank-decayed residual magnitude weighted by Stage 1 token confidence.
-                    let mag = (1.65 / (1.0 + 0.14 * rank as f32)) * (0.45 + 0.55 * p);
-                    let residual_lfc = sgn * mag;
+                    // Honest Stage 1 signed token probability (no fabricated rank-decay LFC).
+                    let signed_prob = sgn * p;
                     let mean_lfc = mean_map.get(&upper).copied().unwrap_or(0.0);
-                    let baseline = base_map.get(&upper).copied().unwrap_or(2.0);
+                    let baseline = base_map.get(&upper).copied().unwrap_or(0.0);
                     seen.insert(upper.clone(), rank);
                     effects.push(GeneEffect {
                         gene: upper,
                         sign: sgn,
-                        residual_lfc,
+                        residual_lfc: signed_prob,
                         mean_lfc,
-                        predicted_lfc: mean_lfc + residual_lfc,
+                        predicted_lfc: mean_lfc,
                         baseline,
                         confidence: p,
                         step,
@@ -436,13 +511,12 @@ pub fn parse_residual_stream(tokens: &[(String, f32)], query: &CellQuery) -> Cel
         }
     }
 
-    // Also include mean-shift genes not explicitly emitted as residuals (residual = 0) when Stage 1
-    // produced at least some tokens or to show baseline response context.
+    // Include dataset mean-shift context genes not emitted in Stage 1 (zero residual, confidence 0).
     for (g, m) in &query.mean_shift {
         let m = *m;
         let up = g.to_ascii_uppercase();
         if !seen.contains_key(&up) {
-            let baseline = base_map.get(&up).copied().unwrap_or(2.0);
+            let baseline = base_map.get(&up).copied().unwrap_or(0.0);
             effects.push(GeneEffect {
                 gene: up,
                 sign: if m >= 0.0 { 1.0 } else { -1.0 },
@@ -450,44 +524,59 @@ pub fn parse_residual_stream(tokens: &[(String, f32)], query: &CellQuery) -> Cel
                 mean_lfc: m,
                 predicted_lfc: m,
                 baseline,
-                confidence: 0.5,
+                confidence: 0.0,
                 step: tokens.len(),
             });
         }
     }
 
-    finalize_prediction(effects, None)
+    finalize_prediction(effects, None, false)
 }
 
-fn pearson_r(xs: &[f32], ys: &[f32]) -> f32 {
+fn pearson_r(xs: &[f32], ys: &[f32]) -> Option<f32> {
     let n = xs.len().min(ys.len());
     if n < 2 {
-        return 1.0;
+        return None;
     }
-    let mx = xs[..n].iter().sum::<f32>() / n as f32;
-    let my = ys[..n].iter().sum::<f32>() / n as f32;
+    let mx = xs[..n].iter().map(|&v| v as f64).sum::<f64>() / n as f64;
+    let my = ys[..n].iter().map(|&v| v as f64).sum::<f64>() / n as f64;
     let (mut num, mut dx, mut dy) = (0.0f64, 0.0f64, 0.0f64);
     for i in 0..n {
-        let a = (xs[i] - mx) as f64;
-        let b = (ys[i] - my) as f64;
+        let a = xs[i] as f64 - mx;
+        let b = ys[i] as f64 - my;
         num += a * b;
         dx += a * a;
         dy += b * b;
     }
-    if dx * dy < 1e-12 {
-        1.0
+    let denom = (dx * dy).sqrt();
+    if denom < 1e-12 || !denom.is_finite() {
+        None
     } else {
-        (num / (dx * dy).sqrt()).clamp(-1.0, 1.0) as f32
+        Some((num / denom).clamp(-1.0, 1.0) as f32)
     }
 }
 
-fn finalize_prediction(effects: Vec<GeneEffect>, decoder_used: Option<String>) -> CellPrediction {
-    let up_count = effects.iter().filter(|e| e.predicted_lfc > 0.05).count();
-    let down_count = effects.iter().filter(|e| e.predicted_lfc < -0.05).count();
-    let xs: Vec<f32> = effects.iter().map(|e| (e.baseline + e.mean_lfc).max(0.0)).collect();
-    let ys: Vec<f32> = effects.iter().map(|e| (e.baseline + e.predicted_lfc).max(0.0)).collect();
-    let r = pearson_r(&xs, &ys);
-    CellPrediction { effects, up_count, down_count, obs_pred_r: r, obs_pred_r2: r * r, decoder_used }
+fn finalize_prediction(effects: Vec<GeneEffect>, decoder_used: Option<String>, quantitative_lfc: bool) -> CellPrediction {
+    let up_count = effects
+        .iter()
+        .filter(|e| if quantitative_lfc { e.predicted_lfc > 0.05 } else { e.confidence > 0.0 && e.sign > 0.0 })
+        .count();
+    let down_count = effects
+        .iter()
+        .filter(|e| if quantitative_lfc { e.predicted_lfc < -0.05 } else { e.confidence > 0.0 && e.sign < 0.0 })
+        .count();
+    // Never fabricate self-correlated r / R² without true observed ground-truth measurements.
+    CellPrediction {
+        effects,
+        up_count,
+        down_count,
+        obs_pred_r: f32::NAN,
+        obs_pred_r2: f32::NAN,
+        observed_r: None,
+        observed_r2: None,
+        quantitative_lfc,
+        decoder_used,
+    }
 }
 
 // ---------------------------------------------------------------- Stage 2: ExpressionDecoder MLP
@@ -537,7 +626,7 @@ impl ExpressionDecoder {
     }
 
     fn from_source(name: String, cfg: &Json, activation: &str, gene_names: Vec<String>, src: &dyn Source) -> Result<ExpressionDecoder, String> {
-        // Collect all 2-D weight tensors in numeric index order (e.g., net.0.weight, net.2.weight, layers.0.weight, fc1.weight).
+        // Collect all 2-D linear weight tensors in numeric index order (e.g., net.0.weight, net.2.weight, layers.0.weight, fc1.weight).
         let mut weights: Vec<(usize, String, usize, usize)> = Vec::new();
         for t in src.tensors() {
             if t.shape.len() == 2 && t.name.ends_with(".weight") {
@@ -555,19 +644,88 @@ impl ExpressionDecoder {
             return Err(format!("ExpressionDecoder '{name}': no 2-D linear layers found"));
         }
 
-        let mut layers = Vec::with_capacity(weights.len());
-        for (_, wname, out_dim, in_dim) in &weights {
+        // Collect all 1-D LayerNorm candidates so real norm weights (`ln_w`, `ln_b`) are loaded.
+        let mut norms_1d: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+        for t in src.tensors() {
+            if t.shape.len() == 1 && (t.name.ends_with(".weight") || t.name.ends_with(".gamma")) {
+                norms_1d.insert(t.name.clone(), t.shape[0] as usize);
+            }
+        }
+
+        let mut layers: Vec<MlpLayer> = Vec::with_capacity(weights.len());
+        for (layer_idx, (ord, wname, out_dim, in_dim)) in weights.iter().enumerate() {
+            if *out_dim == 0 || *in_dim == 0 {
+                return Err(format!("ExpressionDecoder '{name}': layer '{wname}' has zero dimension ({out_dim}×{in_dim})"));
+            }
+            if layer_idx > 0 && layers[layer_idx - 1].out_dim != *in_dim {
+                return Err(format!(
+                    "ExpressionDecoder '{name}': layer shape mismatch between layer {} (out={}) and '{}' (in={in_dim})",
+                    layer_idx - 1,
+                    layers[layer_idx - 1].out_dim,
+                    wname
+                ));
+            }
             let weight = src.read(wname).map_err(|e| e.to_string())?.data;
+            if weight.len() != out_dim * in_dim {
+                return Err(format!("ExpressionDecoder '{name}': '{wname}' has {} values, expected {}", weight.len(), out_dim * in_dim));
+            }
             let prefix = wname.trim_end_matches(".weight");
             let bname = format!("{prefix}.bias");
-            let bias = if src.info(&bname).is_ok() { src.read(&bname).map_err(|e| e.to_string())?.data } else { vec![0.0; *out_dim] };
-            // Optional matching LayerNorm immediately following this linear layer (norm.<k> or ln.<k>).
-            let ln_w = None;
-            let ln_b = None;
+            let bias = if src.info(&bname).is_ok() {
+                let bv = src.read(&bname).map_err(|e| e.to_string())?.data;
+                if bv.len() != *out_dim {
+                    return Err(format!("ExpressionDecoder '{name}': '{bname}' length {} != out_dim {out_dim}", bv.len()));
+                }
+                bv
+            } else {
+                vec![0.0; *out_dim]
+            };
+            // Match real LayerNorm immediately following this linear layer across common PyTorch naming patterns:
+            // Sequential (`net.{ord+1}.weight`), named (`norm.{layer_idx}.weight`, `ln.{layer_idx}.weight`,
+            // `ln{layer_idx+1}.weight`, `{prefix}_norm.weight`, `{parent}.norm.weight`, `{parent}.ln.weight`).
+            let parent = prefix.rsplit_once('.').map(|x| x.0).unwrap_or("");
+            let mut ln_candidates = Vec::new();
+            if !parent.is_empty() {
+                ln_candidates.push(format!("{parent}.{}.weight", ord + 1));
+                ln_candidates.push(format!("{parent}.norm.weight"));
+                ln_candidates.push(format!("{parent}.ln.weight"));
+            }
+            ln_candidates.push(format!("{prefix}_norm.weight"));
+            ln_candidates.push(format!("norm.{layer_idx}.weight"));
+            ln_candidates.push(format!("ln.{layer_idx}.weight"));
+            ln_candidates.push(format!("ln{}.weight", layer_idx + 1));
+            ln_candidates.push(format!("layer_norm.{layer_idx}.weight"));
+            let (mut ln_w, mut ln_b) = (None, None);
+            for cand in &ln_candidates {
+                if norms_1d.get(cand).copied() == Some(*out_dim) {
+                    let wv = src.read(cand).map_err(|e| e.to_string())?.data;
+                    let bn = cand.trim_end_matches(".weight").to_string() + ".bias";
+                    let bv = if src.info(&bn).is_ok() {
+                        let b = src.read(&bn).map_err(|e| e.to_string())?.data;
+                        if b.len() != *out_dim {
+                            return Err(format!("ExpressionDecoder '{name}': LayerNorm bias '{bn}' length {} != {out_dim}", b.len()));
+                        }
+                        Some(b)
+                    } else {
+                        None
+                    };
+                    ln_w = Some(wv);
+                    ln_b = bv;
+                    break;
+                }
+            }
             layers.push(MlpLayer { weight, bias, out_dim: *out_dim, in_dim: *in_dim, ln_w, ln_b });
         }
-        let input_dim = cfg.get("input_dim").and_then(Json::as_i64).map(|v| v as usize).unwrap_or(layers[0].in_dim);
-        let output_dim = cfg.get("output_dim").and_then(Json::as_i64).map(|v| v as usize).unwrap_or(layers.last().unwrap().out_dim);
+        let first_in = layers[0].in_dim;
+        let last_out = layers.last().unwrap().out_dim;
+        let input_dim = cfg.get("input_dim").and_then(Json::as_i64).map(|v| v as usize).unwrap_or(first_in);
+        let output_dim = cfg.get("output_dim").and_then(Json::as_i64).map(|v| v as usize).unwrap_or(last_out);
+        if input_dim != first_in {
+            return Err(format!("ExpressionDecoder '{name}': config input_dim ({input_dim}) != first layer in_dim ({first_in})"));
+        }
+        if output_dim != last_out {
+            return Err(format!("ExpressionDecoder '{name}': config output_dim ({output_dim}) != final layer out_dim ({last_out})"));
+        }
         Ok(ExpressionDecoder { name, input_dim, output_dim, activation: activation.to_string(), gene_names, layers })
     }
 
@@ -606,31 +764,62 @@ impl ExpressionDecoder {
         h
     }
 
-    /// Decode a Stage 1 [`CellPrediction`] into continuous post-perturbation LFC values.
+    /// Decode a Stage 1 [`CellPrediction`] into continuous post-perturbation LFC values, mapping
+    /// both Stage 1 gene signals and baseline expression by vocabulary index (with no 64-gene cap).
     pub fn decode(&self, stage1: &CellPrediction, query: &CellQuery) -> CellPrediction {
+        use std::collections::HashMap;
+        let base_map: HashMap<String, f32> = query.baseline_genes.iter().map(|(g, v)| (g.to_ascii_uppercase(), *v)).collect();
+        let mean_map: HashMap<String, f32> = query.mean_shift.iter().map(|(g, v)| (g.to_ascii_uppercase(), *v)).collect();
+        let s1_map: HashMap<String, &GeneEffect> = stage1.effects.iter().map(|e| (e.gene.to_ascii_uppercase(), e)).collect();
+
         let mut feat = vec![0.0f32; self.input_dim];
-        for (i, e) in stage1.effects.iter().enumerate() {
-            if i < feat.len() {
-                feat[i] = e.residual_lfc;
+        if !self.gene_names.is_empty() {
+            let n_genes = self.gene_names.len();
+            let vocab_idx: HashMap<String, usize> = self.gene_names.iter().enumerate().map(|(i, g)| (g.to_ascii_uppercase(), i)).collect();
+            let split_two_halves = self.input_dim >= 2 * n_genes;
+            let base_offset = if split_two_halves { n_genes } else { self.input_dim / 2 };
+            for e in &stage1.effects {
+                if let Some(&idx) = vocab_idx.get(&e.gene.to_ascii_uppercase()) {
+                    if idx < feat.len() {
+                        feat[idx] = e.sign * e.confidence;
+                    }
+                }
+            }
+            for (g, v) in &query.baseline_genes {
+                if let Some(&idx) = vocab_idx.get(&g.to_ascii_uppercase()) {
+                    if split_two_halves && base_offset + idx < feat.len() {
+                        feat[base_offset + idx] = *v;
+                    } else if !split_two_halves && idx < feat.len() && feat[idx] == 0.0 {
+                        feat[idx] = *v;
+                    }
+                }
+            }
+        } else {
+            let half = feat.len() / 2;
+            for (i, e) in stage1.effects.iter().enumerate() {
+                if i < half.max(feat.len()) && i < feat.len() {
+                    feat[i] = e.sign * e.confidence;
+                }
+            }
+            for (i, (_, v)) in query.baseline_genes.iter().enumerate() {
+                if half + i < feat.len() {
+                    feat[half + i] = *v;
+                }
             }
         }
-        let half = feat.len() / 2;
-        for (i, (_, v)) in query.baseline_genes.iter().enumerate() {
-            if half + i < feat.len() {
-                feat[half + i] = *v;
-            }
-        }
+
         let out = self.forward(&feat);
-        let mut effects = Vec::with_capacity(out.len().min(64));
-        for (i, &lfc) in out.iter().take(64).enumerate() {
+        let mut effects = Vec::with_capacity(out.len());
+        for (i, &lfc) in out.iter().enumerate() {
             let gene = self
                 .gene_names
                 .get(i)
-                .cloned()
+                .map(|g| g.to_ascii_uppercase())
                 .or_else(|| stage1.effects.get(i).map(|e| e.gene.clone()))
                 .unwrap_or_else(|| format!("GENE{}", i + 1));
-            let base = query.baseline_genes.iter().find(|(g, _)| g.eq_ignore_ascii_case(&gene)).map(|(_, v)| *v).unwrap_or(2.0);
-            let mean = query.mean_shift.iter().find(|(g, _)| g.eq_ignore_ascii_case(&gene)).map(|(_, v)| *v).unwrap_or(0.0);
+            let base = base_map.get(&gene).copied().unwrap_or(0.0);
+            let mean = mean_map.get(&gene).copied().unwrap_or(0.0);
+            let conf = s1_map.get(&gene).map(|e| e.confidence).unwrap_or(0.0);
             effects.push(GeneEffect {
                 gene,
                 sign: if lfc >= 0.0 { 1.0 } else { -1.0 },
@@ -638,11 +827,11 @@ impl ExpressionDecoder {
                 mean_lfc: mean,
                 predicted_lfc: lfc,
                 baseline: base,
-                confidence: stage1.effects.get(i).map(|e| e.confidence).unwrap_or(0.85),
+                confidence: conf,
                 step: i,
             });
         }
-        finalize_prediction(effects, Some(self.name.clone()))
+        finalize_prediction(effects, Some(self.name.clone()), true)
     }
 }
 
@@ -686,14 +875,18 @@ mod tests {
             ("STAT5A".into(), 0.85),
         ];
         let pred = parse_residual_stream(&stream, &q);
-        assert!(pred.effects.iter().any(|e| e.gene == "GPNMB" && e.residual_lfc > 0.5));
-        assert!(pred.effects.iter().any(|e| e.gene == "MYC" && e.residual_lfc < -0.5));
-        assert!(pred.effects.iter().any(|e| e.gene == "STAT5A" && e.residual_lfc < -0.5));
-        // Cell Response - Mean = Residual Response identity holds exactly for every gene.
-        for e in &pred.effects {
-            assert!(((e.predicted_lfc - e.mean_lfc) - e.residual_lfc).abs() < 1e-6);
-        }
-        assert!(pred.obs_pred_r.is_finite());
+        assert!(!pred.quantitative_lfc, "Stage 1 stream must not claim quantitative LFCs");
+        assert_eq!(pred.observed_r, None, "must not fabricate obs_pred_r without true observed data");
+        assert!(pred.obs_pred_r.is_nan());
+        let gpnmb = pred.effects.iter().find(|e| e.gene == "GPNMB").unwrap();
+        assert!((gpnmb.residual_lfc - 0.92).abs() < 1e-6, "Stage 1 surfaces honest signed token probability");
+        let myc = pred.effects.iter().find(|e| e.gene == "MYC").unwrap();
+        assert!((myc.residual_lfc - (-0.88)).abs() < 1e-6);
+        let stat5a = pred.effects.iter().find(|e| e.gene == "STAT5A").unwrap();
+        assert!((stat5a.residual_lfc - (-0.85)).abs() < 1e-6);
+        // Supplying genuine observed values computes real Pearson r.
+        let evaled = pred.with_observed(&[("GPNMB".into(), 1.0), ("MYC".into(), -1.0), ("CDKN1A".into(), 0.8), ("STAT5A".into(), -0.9)]);
+        assert!(evaled.observed_r.is_some_and(|r| r > 0.95));
     }
 
     #[test]
@@ -704,6 +897,10 @@ mod tests {
         std::fs::create_dir_all(&dec_dir).unwrap();
 
         let cfg = Json::parse(r#"{"model_type":"gemma4_text","architectures":["Gemma4ForCausalLM"],"num_hidden_layers":42,"hidden_size":2560,"vocab_size":280000}"#).unwrap();
+        // Empty config / arbitrary non-Gemma model in a "cellgemma" path must NOT falsely trigger.
+        let fake_cfg = Json::parse(r#"{"model_type":"llama","num_hidden_layers":16,"hidden_size":512}"#).unwrap();
+        assert!(detect(Path::new("/tmp/cellgemma_fake"), &fake_cfg).is_none());
+
         std::fs::write(dec_dir.join("config.json"), r#"{"input_dim":4,"hidden_dims":[2],"output_dim":2,"activation":"relu","gene_names":["GPNMB","MYC"]}"#).unwrap();
         // Layer 0 (2x4): row0=[1,0,0,0], row1=[0,1,0,0], bias=[0.5, -0.5]
         // Layer 2 (2x2): row0=[2, 0], row1=[0, -3], bias=[0.1, 0.2]
@@ -717,7 +914,7 @@ mod tests {
             ],
         );
 
-        let info = detect(&dir, &cfg).expect("must detect CellGemma via decoders/");
+        let info = detect(&dir, &cfg).expect("must detect CellGemma via Gemma4 config + decoders/");
         assert_eq!(info.layers, 42);
         assert_eq!(info.decoders, vec!["tahoe"]);
 
@@ -727,9 +924,32 @@ mod tests {
         assert!((out[0] - 3.1).abs() < 1e-6, "got {:?}", out);
         assert!((out[1] - (-4.3)).abs() < 1e-6, "got {:?}", out);
 
+        // Verify LayerNorm loading & execution (`net.1.weight`/`net.1.bias` after `net.0`).
+        let ln_dir = dir.join("decoders").join("with_ln");
+        std::fs::create_dir_all(&ln_dir).unwrap();
+        std::fs::write(ln_dir.join("config.json"), r#"{"input_dim":4,"output_dim":2,"activation":"relu","gene_names":["GPNMB","MYC"]}"#).unwrap();
+        write_safetensors(
+            &ln_dir.join("model.safetensors"),
+            &[
+                ("net.0.weight", &[2, 4], &[1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0]),
+                ("net.0.bias", &[2], &[0.0, 0.0]),
+                ("net.1.weight", &[2], &[2.0, 2.0]),
+                ("net.1.bias", &[2], &[1.0, 1.0]),
+                ("net.3.weight", &[2, 2], &[1.0, 0.0, 0.0, 1.0]),
+                ("net.3.bias", &[2], &[0.0, 0.0]),
+            ],
+        );
+        let dec_ln = ExpressionDecoder::open(&ln_dir).unwrap();
+        assert!(dec_ln.layers[0].ln_w.is_some());
+        // input [3.0, 1.0] -> mean=2, std≈1 -> norm=[1, -1] -> *2 + 1 = [3, -1] -> relu = [3, 0]
+        let out_ln = dec_ln.forward(&[3.0, 1.0, 0.0, 0.0]);
+        assert!((out_ln[0] - 3.0).abs() < 1e-3 && out_ln[1].abs() < 1e-3, "got {out_ln:?}");
+
         let q = CellQuery::preset(CellContext::CellLines, PerturbKind::Chemical);
         let s1 = parse_residual_stream(&[("+GPNMB".into(), 0.9), ("-MYC".into(), 0.9)], &q);
         let s2 = dec.decode(&s1, &q);
+        assert!(s2.quantitative_lfc);
+        assert_eq!(s2.observed_r, None);
         assert_eq!(s2.decoder_used.as_deref(), Some("tahoe"));
         assert_eq!(s2.effects[0].gene, "GPNMB");
 

@@ -6452,7 +6452,6 @@ steered	lái
 scaled	nhân tỉ lệ
 patched	vá
 added	cộng
-away from	tránh xa
 channel	kênh
 Bioinformatics	Tin sinh học
 Alignment	Căn chỉnh
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	Tạo tệp CSV ngoại tuyến 40 dòng gồm mô hình & câu lệnh AI cục bộ và mở ngay lập tức
 Zero baseline	Đường cơ sở 0
 votes	lượt bình chọn
+ · ETA {}	 · còn lại {}
+ · domain {}	 · miền {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Bắt đầu\n- **Mở mô hình…**: Ánh xạ bộ nhớ các tệp `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` hoặc `CoreML` cục bộ trong vài mili giây.\n- **Thử mô hình mẫu (Tức thì)**: Tạo ngoại tuyến một Transformer 4 lớp thật (<1 MB) trong 0,1 giây để mọi chế độ xem hoạt động ngay.\n- **Bạn muốn làm gì?**: Chọn bất kỳ mục tiêu nào để mở thanh hướng dẫn từng bước qua đúng các chế độ xem cần thiết.\n> Nhấn `⌘K` bất cứ lúc nào để chuyển nhanh tới mọi công cụ, hoặc `⌘V` để dán URL Hugging Face.
+0 Crates	0 crate
+1,041 Algos	1.041 thuật toán
+25 Langs	25 ngôn ngữ
+25 Languages	25 ngôn ngữ
+3-D & VR	3-D & VR
+36 Formats	36 định dạng
+92 Views	92 chế độ xem
+Activation patching needs non-empty prompts.	Vá kích hoạt yêu cầu lời nhắc không trống.
+Active RAM: {} MB	RAM đang dùng: {} MB
+Algorithms (1,041)	Thuật toán (1.041)
+AlphaFold & Bio	AlphaFold & Sinh học
+AlphaFold 3-D Structure · pLDDT	Cấu trúc 3-D AlphaFold · pLDDT
+An example produced no tokens.	Một ví dụ không tạo ra token nào.
+Animated CS + AlphaFold Bio	KHMT trực quan + AlphaFold Sinh học
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	Áp dụng giao diện, ngôn ngữ, bố cục và mặc định lấy mẫu. URL nhà cung cấp, cấu hình máy chủ và khóa API Keychain không thay đổi.
+Attention · L{}	Chú ý · L{}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	Sao lưu hoặc chia sẻ cài đặt, ghi chú, phiên, công thức, báo cáo, mô hình và tập dữ liệu của bạn.
+CellGemma Perturb	Nhiễu loạn CellGemma
+Claude & agent tools	Công cụ Claude & tác tử
+Collecting experiment history and notes	Đang thu thập lịch sử thử nghiệm và ghi chú
+Complexity Curves	Đường cong độ phức tạp
+Concept words	Từ khóa khái niệm
+Could not decompress gzip file: {}	Không thể giải nén tệp gzip: {}
+Counting workspace items	Đang đếm các mục trong không gian làm việc
+Decompressed file exceeds the 512 MB safety limit.	Tệp sau giải nén vượt quá giới hạn an toàn 512 MB.
+Entropy H(p)	Entropy H(p)
+Exporting bundle	Đang xuất gói
+Exporting model summary	Đang xuất tóm tắt mô hình
+Exporting model summary…	Đang xuất tóm tắt mô hình…
+Exporting report	Đang xuất báo cáo
+Exporting trust report	Đang xuất báo cáo tin cậy
+Exporting workspace bundle…	Đang xuất gói không gian làm việc…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	Nhiễu Gauss
+Gene Token Shifts	Dịch chuyển Token Gen
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	Luồng HTTP 206
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	Tần suất {} lần xáo trộn nhãn đạt kết quả tốt tương đương trở lên (hiệu chỉnh Bonferroni theo lớp). Kiểm định nhị thức chính xác so với lớp đa số: p = {}.
+Installing update…	Đang cài đặt bản cập nhật…
+Interpretability · MRI · Plots	Khả năng diễn giải · MRI · Biểu đồ
+Live Sort & Graph Visualiser	Trực quan hóa sắp xếp & đồ thị trực tiếp
+LoRA Fine-Tune Loss	Hàm mất mát tinh chỉnh LoRA
+Local Disk	Ổ đĩa cục bộ
+Logit Lens (L{})	Thấu kính Logit (L{})
+Loss: {}  ·  LoRA r=16	Mất mát: {}  ·  LoRA r=16
+MCP Server	Máy chủ MCP
+MRI Scan · WebXR Ready	Quét MRI · Sẵn sàng WebXR
+Memory Footprint	Dấu chân bộ nhớ
+Model size: {}	Kích thước mô hình: {}
+Model weights: {}	Trọng số mô hình: {}
+Models & datasets	Mô hình & tập dữ liệu
+More actions	Thao tác khác
+Native RTL · Local API & MCP	RTL gốc · API cục bộ & MCP
+Native RTL · العربية	RTL gốc · العربية
+No layer states were recorded.	Không có trạng thái lớp nào được ghi nhận.
+Opening bioinformatics file	Đang mở tệp tin sinh học
+Opening demo model	Đang mở mô hình mẫu
+PDB comparison failed ({}): {}	So sánh PDB thất bại ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	Bản sao lưu di động gồm cài đặt, ghi chú, phiên & công thức — không bao giờ bao gồm bí mật và khóa API.
+Preparing demo model	Đang chuẩn bị mô hình mẫu
+Press Enter again to confirm: {}	Nhấn Enter lần nữa để xác nhận: {}
+Pure native Rust engine	Động cơ Rust gốc thuần túy
+RAM {}	RAM {}
+Reading plugins	Đang đọc plugin
+Report exported	Đã xuất báo cáo
+Restore active workspace selection (prompt, layer, head, token)	Khôi phục lựa chọn không gian làm việc đang hoạt động (lời nhắc, lớp, đầu chú ý, token)
+Safety scan complete	Hoàn tất quét an toàn
+Scanning model and building report…	Đang quét mô hình và tạo báo cáo…
+Scanning model files	Đang quét tệp mô hình
+Target token id is outside the model vocabulary.	ID token mục tiêu nằm ngoài từ vựng mô hình.
+Temperature: {}	Nhiệt độ: {}
+The encoder could not align a repeated token sequence within its context window.	Bộ mã hóa không thể căn chỉnh chuỗi token lặp lại trong cửa sổ ngữ cảnh của nó.
+This SAE has no features.	SAE này không có đặc trưng nào.
+This model has no attention layers to classify.	Mô hình này không có lớp chú ý để phân loại.
+Top-5 Next Token	Top-5 token tiếp theo
+Update available (v{})	Có bản cập nhật (v{})
+Update cancelled.	Đã hủy cập nhật.
+Video recording requires macOS	Quay video yêu cầu macOS
+View-aware assistant	Trợ lý nhận biết chế độ xem
+Waiting for +GENE / −GENE tokens	Đang chờ token +GENE / −GENE
+Walk-inside world · WebXR	Thế giới 3-D khám phá · WebXR
+Writing report	Đang ghi báo cáo
+Zero-Copy Vault	Kho Zero-Copy
+attention received {}	chú ý nhận được {}
+chain {} residue {} {} · {}	chuỗi {} gốc axit amin {} {} · {}
+coil	vòng cuộn
+helix	xoắn ốc
+layer {} (no attention)	lớp {} (không có chú ý)
+mmap · zero-copy	mmap · zero-copy
+mutation sensitivity {} (mean |Δ log p|)	độ nhạy đột biến {} (trung bình |Δ log p|)
+n < 2	n < 2
+strand	sợi beta
+workspace selection	lựa chọn không gian làm việc
+{} background jobs are still running — close again within 5 s to quit anyway.	Vẫn còn {} tác vụ nền đang chạy — đóng lại trong vòng 5 giây để thoát ngay.
+{} · {} residues	{} · {} gốc
+⚡ Opens in < 50 ms	⚡ Mở trong < 50 ms
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (âm thanh–văn bản zero-shot HTSAT + RoBERTa) cùng phân loại và nhúng của wav2vec 2.0 / HuBERT / WavLM chạy gốc; BEATs và các tháp âm thanh đa phương thức thì chưa
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Một mô hình ngôn ngữ cho protein, DNA hoặc chương trình gen đơn bào (ESM-2, Nucleotide Transformer, CellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	Các mô hình ngôn ngữ protein ESM-2 (LM che khuất, tiếp xúc, quét đột biến, nhúng), bộ mã hóa DNA/gen (DNABERT, Nucleotide Transformer, scBERT) và mô hình nhiễu loạn đơn bào CellGemma chạy gốc; ESMFold, ESM-1b và Evo chỉ hỗ trợ kiểm tra

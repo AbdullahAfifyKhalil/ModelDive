@@ -373,6 +373,11 @@ fn same_pad(input: i64, kernel: i64, stride: i64, dilation: i64) -> (i64, i64) {
 }
 
 pub fn open(path: &Path) -> Result<MemorySource> {
+    if let Ok(map) = crate::map::Mapping::open(path) {
+        if (map.bytes().len() as u64) <= super::memory::MAX_MEMORY_FILE {
+            return parse(path, map.bytes());
+        }
+    }
     let bytes = read_file(path)?;
     parse(path, &bytes)
 }
@@ -405,11 +410,14 @@ pub fn parse(path: &Path, bytes: &[u8]) -> Result<MemorySource> {
         (offset > 1 && size > 0).then(|| bytes.get(offset as usize..(offset as usize).checked_add(size as usize)?)).flatten()
     };
     let mut tensors = Vec::new();
+    // Names must be unique for both `source` constants and the graph; TFLite allows repeats.
+    let mut seen = std::collections::HashSet::new();
     for (i, t) in graph.tables(0).iter().enumerate() {
         let shape: Vec<i64> = t.i32s(0).into_iter().map(i64::from).collect();
         let type_code = t.u8(1, 0);
         let (dtype, storage) = tensor_type(type_code);
-        let tname = t.string(3).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("tensor_{i}"));
+        let raw_name = t.string(3).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("tensor_{i}"));
+        let tname = if seen.insert(raw_name.clone()) { raw_name } else { format!("{raw_name}#{i}") };
         let q = t.table(4);
         let scale = q.map(|q| q.f32s(2)).unwrap_or_default();
         let zero = q.map(|q| q.i64s(3)).unwrap_or_default();
@@ -445,13 +453,6 @@ pub fn parse(path: &Path, bytes: &[u8]) -> Result<MemorySource> {
             }
         }
         tensors.push(Tensor { name: tname, shape, dtype, constant, scale, zero, qdim, imag });
-    }
-    // Names must be unique for the graph; TFLite allows repeats.
-    let mut seen = std::collections::HashSet::new();
-    for (i, t) in tensors.iter_mut().enumerate() {
-        if !seen.insert(t.name.clone()) {
-            t.name = format!("{}#{i}", t.name);
-        }
     }
     let census: Vec<String> = graph.tables(3).iter().map(|op| codes.get(op.u32(0, 0) as usize).map_or_else(|| "?".into(), |(c, custom)| custom.clone().unwrap_or_else(|| builtin_name(*c)))).collect();
     let mut counts: Vec<(String, i64)> = Vec::new();
@@ -693,7 +694,26 @@ fn lower(graph: &Table, codes: &[(i32, Option<String>)], tensors: &[Tensor], sou
                 let axis = opts.map_or(0, |o| o.i32(0, 0));
                 l.node("Gather", &[&x, &input_name(i(1))], &[&out], obj! { "axis" => axis });
             }
-            126 => l.node("MatMul", &[&x, &input_name(i(1))], &[&out], Json::object()),
+            126 => {
+                // BatchMatMulOptions: slot 0 = adj_x, slot 1 = adj_y.
+                let adj_x = opts.is_some_and(|o| o.bool(0));
+                let adj_y = opts.is_some_and(|o| o.bool(1));
+                let mut a = x.clone();
+                let mut b = input_name(i(1));
+                if adj_x {
+                    let r = shape(i(0)).len().max(2);
+                    let mut perm: Vec<i64> = (0..r as i64).collect();
+                    perm.swap(r - 1, r - 2);
+                    a = l.transpose(&a, &perm);
+                }
+                if adj_y {
+                    let r = shape(i(1)).len().max(2);
+                    let mut perm: Vec<i64> = (0..r as i64).collect();
+                    perm.swap(r - 1, r - 2);
+                    b = l.transpose(&b, &perm);
+                }
+                l.node("MatMul", &[&a, &b], &[&out], Json::object());
+            }
             // IMAG (133), REAL (134), COMPLEX_ABS (135).
             133..=135 => {
                 let in_t = get_t(i(0));

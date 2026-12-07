@@ -820,7 +820,7 @@ impl MathView {
                 if (target - *v).abs() > 1e-3 {
                     moving = true;
                 }
-                ui.canvas.fill_rect(Rect::new(cells.x + j as f32 * cwid, cells.y, cwid - 1.0, cells.h), t.diverging(*v * 0.5 + 0.5));
+                ui.canvas.fill_rect(Rect::new(cells.x + j as f32 * cwid, cells.y, cwid - 1.0, cells.h), t.diverging(*v));
             }
             off += k;
             let (txt, col) = match s.engine_err {
@@ -997,10 +997,10 @@ impl MathView {
                 let v = tile.w[i * n + j] / m;
                 let c = Rect::new(x0 + j as f32 * size, y0 + i as f32 * size, size - 1.0, size - 1.0);
                 let on = i * n + j < filled;
-                ui.canvas.fill_rect(c, if on { t.diverging(v * 0.5 + 0.5) } else { t.wash });
+                ui.canvas.fill_rect(c, if on { t.diverging(v) } else { t.wash });
             }
             let xv = tile.x[i] / mx;
-            ui.canvas.fill_rect(Rect::new(x0 + (n as f32 + 0.5) * size, y0 + i as f32 * size, size - 1.0, size - 1.0), t.diverging(xv * 0.5 + 0.5));
+            ui.canvas.fill_rect(Rect::new(x0 + (n as f32 + 0.5) * size, y0 + i as f32 * size, size - 1.0, size - 1.0), t.diverging(xv));
             if (i + 1) * n <= filled {
                 ui.label(Rect::new(x0 + (n as f32 + 1.8) * size, y0 + i as f32 * size, 70.0, size), &format!("{:+.3}", tile.y[i]), 10.0, Font::Mono, t.ink2);
             }
@@ -1341,6 +1341,9 @@ impl View for MathView {
     }
     fn reset(&mut self) {
         *self = MathView::default();
+    }
+    fn syncs_workspace(&self) -> bool {
+        true
     }
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none()) || self.whole_job.as_ref().is_some_and(|j| j.result.is_none() && self.tab == 2)

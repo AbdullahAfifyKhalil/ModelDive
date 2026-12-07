@@ -276,6 +276,9 @@ impl View for Datasets {
     fn works_without_model(&self) -> bool {
         true
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.load.as_ref().is_some_and(|j| j.result.is_none())
             || self.columns.values().any(|j| j.result.is_none())

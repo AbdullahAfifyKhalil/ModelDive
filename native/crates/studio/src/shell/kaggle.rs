@@ -467,8 +467,8 @@ impl KaggleBrowser {
         }
     }
 
-    /// "Keep a local copy" status (or the button).
-    fn keep_button(&mut self, ui: &mut Ui, r: Rect, x: f32, by: f32, enabled: bool, start: impl FnOnce() -> Job<std::path::PathBuf>) {
+    /// "Keep a local copy" status (or the button); returns `true` on the frame the user clicks it.
+    fn keep_button_ui(&mut self, ui: &mut Ui, r: Rect, x: f32, by: f32, enabled: bool) -> bool {
         let t = ui.theme.clone();
         let avail = (r.w - x).max(0.0);
         let running = self.keep.as_mut().is_some_and(|j| j.running());
@@ -477,6 +477,7 @@ impl KaggleBrowser {
                 let k = j.progress.get().0;
                 ui.label(ui.at(r, x, avail, by, 32.0), &trf("Keeping a local copy… {}%", &[&((k * 100.0) as i32)]), 12.0, Font::Regular, t.muted);
                 ui.state.animating = true;
+                false
             }
             Some(j) => {
                 let msg = match j.done() {
@@ -485,13 +486,12 @@ impl KaggleBrowser {
                     None => String::new(),
                 };
                 ui.label(ui.at(r, x, avail, by, 32.0), &msg, 12.0, Font::Regular, t.muted);
+                false
             }
             None => {
                 let label = tr("Keep a local copy");
                 let w = (ui.button_width(&label) + 6.0).min(avail);
-                if ui.button_enabled(ui.at(r, x, w, by, 32.0), &label, ButtonKind::Normal, enabled) {
-                    self.keep = Some(start().named(&tr("Keeping a local copy")));
-                }
+                ui.button_enabled(ui.at(r, x, w, by, 32.0), &label, ButtonKind::Normal, enabled)
             }
         }
     }
@@ -519,15 +519,17 @@ impl KaggleBrowser {
     fn file_table(ui: &mut Ui, ctx: &mut Ctx, table: &mut Table, key: &str, r: Rect, files: &[KFile], chosen: &mut Vec<String>, checks: bool) {
         let cols_c = [Column::new("Open", 0.5), Column::new("File", 5.0), Column::new("Size", 1.2)];
         let cols_n = [Column::new("File", 5.0), Column::new("Size", 1.2)];
-        let picked = chosen.clone();
-        let ev = table.draw(ui, ctx, key, r, if checks { &cols_c } else { &cols_n }, files.len(), 26.0, &|row, col| {
-            let f = &files[row];
-            match (checks, col) {
-                (true, 0) => Value::Check(picked.contains(&f.path)),
-                (true, 1) | (false, 0) => Value::Text(f.path.clone()),
-                _ => Value::Num(f.size as f64, util::bytes(f.size as f64)),
-            }
-        }, None);
+        let ev = {
+            let picked: &[String] = chosen;
+            table.draw(ui, ctx, key, r, if checks { &cols_c } else { &cols_n }, files.len(), 26.0, &|row, col| {
+                let f = &files[row];
+                match (checks, col) {
+                    (true, 0) => Value::Check(picked.iter().any(|p| p == &f.path)),
+                    (true, 1) | (false, 0) => Value::Text(f.path.clone()),
+                    _ => Value::Num(f.size as f64, util::bytes(f.size as f64)),
+                }
+            }, None)
+        };
         if !checks {
             return;
         }
@@ -582,7 +584,6 @@ impl KaggleBrowser {
         };
         let top_r = Rect::new(r.x, r.y, r.w, (r.h - foot - 6.0).max(60.0));
         let mut action = None;
-        let mut keep_start: Option<(Spec, u32, Vec<KFile>)> = None;
         let mut keep_enabled = false;
         let mut fetch: Option<(Spec, u32, Vec<KFile>, bool)> = None;
         let mut switch_spec: Option<Spec> = None;
@@ -645,23 +646,25 @@ impl KaggleBrowser {
                     y += table_h + 8.0;
                     y - a.y
                 });
-                let picked: Vec<KFile> = info.files.iter().filter(|f| chosen.contains(&f.path)).cloned().collect();
+                let has_picked = info.files.iter().any(|f| chosen.iter().any(|c| c == &f.path));
                 let l1 = tr("Open in Datasets");
                 let l2 = tr("Open in Datasets 3-D");
                 let w1 = (ui.button_width(&l1) + 6.0).min(r.w);
                 let w2 = (ui.button_width(&l2) + 6.0).min(r.w);
                 let mut bx = 0.0;
                 let mut by = r.bottom() - foot + 6.0;
-                if ui.button_enabled(ui.at(r, bx, w1, by, 32.0), &l1, ButtonKind::Primary, !picked.is_empty()) {
-                    fetch = Some((spec.clone(), info.version, picked.clone(), false));
+                if ui.button_enabled(ui.at(r, bx, w1, by, 32.0), &l1, ButtonKind::Primary, has_picked) {
+                    let picked: Vec<KFile> = info.files.iter().filter(|f| chosen.iter().any(|c| c == &f.path)).cloned().collect();
+                    fetch = Some((spec.clone(), info.version, picked, false));
                 }
                 bx += w1 + 8.0;
                 if bx + w2 > r.w {
                     bx = 0.0;
                     by += 36.0;
                 }
-                if ui.button_enabled(ui.at(r, bx, w2, by, 32.0), &l2, ButtonKind::Normal, !picked.is_empty()) {
-                    fetch = Some((spec.clone(), info.version, picked.clone(), true));
+                if ui.button_enabled(ui.at(r, bx, w2, by, 32.0), &l2, ButtonKind::Normal, has_picked) {
+                    let picked: Vec<KFile> = info.files.iter().filter(|f| chosen.iter().any(|c| c == &f.path)).cloned().collect();
+                    fetch = Some((spec.clone(), info.version, picked, true));
                 }
                 bx += w2 + 8.0;
                 if bx + keep_w > r.w {
@@ -670,7 +673,6 @@ impl KaggleBrowser {
                 }
                 keep_pos = (bx, by);
                 keep_enabled = !info.files.is_empty();
-                keep_start = Some((Spec { path: None, ..spec.clone() }, info.version, info.files.clone()));
             }
             Page::Competition { spec, job, files, chosen } => {
                 let list_files = job.result.as_ref()?.as_ref().ok()?.clone();
@@ -687,11 +689,12 @@ impl KaggleBrowser {
                     y += table_h + 8.0;
                     y - a.y
                 });
-                let picked: Vec<KFile> = list_files.iter().filter(|f| chosen.contains(&f.path)).cloned().collect();
+                let has_picked = list_files.iter().any(|f| chosen.iter().any(|c| c == &f.path));
                 let l1 = tr("Open in Datasets");
                 let w1 = (ui.button_width(&l1) + 6.0).min(r.w);
                 let mut by = r.bottom() - foot + 6.0;
-                if ui.button_enabled(ui.at(r, 0.0, w1, by, 32.0), &l1, ButtonKind::Primary, !picked.is_empty()) {
+                if ui.button_enabled(ui.at(r, 0.0, w1, by, 32.0), &l1, ButtonKind::Primary, has_picked) {
+                    let picked: Vec<KFile> = list_files.iter().filter(|f| chosen.iter().any(|c| c == &f.path)).cloned().collect();
                     fetch = Some((spec.clone(), 0, picked, false));
                 }
                 let mut bx = w1 + 8.0;
@@ -701,7 +704,6 @@ impl KaggleBrowser {
                 }
                 keep_pos = (bx, by);
                 keep_enabled = !list_files.is_empty();
-                keep_start = Some((spec.clone(), 0, list_files.clone()));
             }
             Page::Model { spec, job, variations, at, files, file_table } => {
                 let info = job.result.as_ref()?.as_ref().ok()?.clone();
@@ -783,10 +785,8 @@ impl KaggleBrowser {
                     by += 36.0;
                 }
                 keep_pos = (bx, by);
-                if let Some((i, fl)) = ready {
-                    let version = spec.version.unwrap_or(i.version).max(1);
+                if ready.is_some() {
                     keep_enabled = true;
-                    keep_start = Some((Spec { framework: i.framework.clone(), variation: i.variation.clone(), version: Some(version), path: None, ..spec.clone() }, version, fl));
                 }
             }
         }
@@ -794,8 +794,24 @@ impl KaggleBrowser {
             self.go(s);
             return None;
         }
-        if let Some((s, v, fl)) = keep_start {
-            self.keep_button(ui, r, keep_pos.0, keep_pos.1, keep_enabled, move || Job::spawn(move |p| kaggle::keep(&s, v, &fl, &|d, t, f| p.set(d as f32 / t.max(1) as f32, f.to_string())).map_err(|e| crate::remote::explain(&e))));
+        if self.keep_button_ui(ui, r, keep_pos.0, keep_pos.1, keep_enabled) {
+            let keep_args: Option<(Spec, u32, Vec<KFile>)> = match self.page.as_ref() {
+                Some(Page::Dataset { spec, job, .. }) => job.result.as_ref().and_then(|r| r.as_ref().ok()).map(|info| (Spec { path: None, ..spec.clone() }, info.version, info.files.clone())),
+                Some(Page::Competition { spec, job, .. }) => job.result.as_ref().and_then(|r| r.as_ref().ok()).map(|fl| (spec.clone(), 0, fl.clone())),
+                Some(Page::Model { spec, job, at, files, .. }) => job.result.as_ref().and_then(|r| r.as_ref().ok()).and_then(|info| {
+                    let i = at.and_then(|idx| info.instances.get(idx))?;
+                    let fl = files.as_ref()?.result.as_ref()?.as_ref().ok()?.clone();
+                    let version = spec.version.unwrap_or(i.version).max(1);
+                    Some((Spec { framework: i.framework.clone(), variation: i.variation.clone(), version: Some(version), path: None, ..spec.clone() }, version, fl))
+                }),
+                None => None,
+            };
+            if let Some((s, v, fl)) = keep_args {
+                self.keep = Some(
+                    Job::spawn(move |p| kaggle::keep(&s, v, &fl, &|d, t, f| p.set(d as f32 / t.max(1) as f32, f.to_string())).map_err(|e| crate::remote::explain(&e)))
+                        .named(&tr("Keeping a local copy")),
+                );
+            }
         }
         if let Some((s, v, fl, three_d)) = fetch {
             ctx.settings.kaggle_opened(&s.uri());

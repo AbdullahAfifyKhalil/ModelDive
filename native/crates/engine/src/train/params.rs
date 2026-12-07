@@ -117,6 +117,12 @@ impl Params {
             p.grad.iter_mut().for_each(|g| *g = 0.0);
         }
     }
+    /// Multiplies every stored gradient by `scale`.
+    pub fn scale_grads(&mut self, scale: f32) {
+        for p in &mut self.list {
+            p.grad.iter_mut().for_each(|g| *g *= scale);
+        }
+    }
     /// True when every trainable parameter's gradient is finite (no NaN or Inf).
     pub fn grads_finite(&self) -> bool {
         self.list.iter().filter(|p| p.trainable).all(|p| p.grad.iter().all(|g| g.is_finite()))

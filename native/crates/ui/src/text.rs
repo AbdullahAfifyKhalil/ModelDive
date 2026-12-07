@@ -72,6 +72,9 @@ pub fn shaping_font(s: &str, font: Font) -> Font {
 /// One line of text, rendered at a pixel size.
 pub struct Line {
     pub mask: Mask,
+    /// Optional premultiplied BGRA color layer (`mask.w * mask.h`) for color emoji / COLR glyphs,
+    /// composited in true color on top of `mask` without tinting.
+    pub(crate) color: Option<Vec<u32>>,
     /// Logical width of the text.
     pub width: f32,
     pub ascent: f32,
@@ -82,6 +85,12 @@ pub struct Line {
     /// string, left x, right x) in logical units from the line's start. Empty when the text
     /// engine does not report positions (then spans are measured from prefixes).
     pub(crate) glyphs: Vec<(usize, f32, f32)>,
+}
+
+impl Line {
+    fn mem_bytes(&self) -> usize {
+        self.mask.data.len() + self.color.as_ref().map_or(0, |c| c.len() * 4)
+    }
 }
 
 struct CachedLine {
@@ -155,7 +164,7 @@ impl<'a> Borrow<dyn LineKey + 'a> for LineKeyOwned {
 }
 
 trait WrapKey {
-    fn key(&self) -> (&str, u32, u32, u16, Font);
+    fn key(&self) -> (&str, u32, u32, u16, Font, bool);
 }
 
 struct WrapKeyOwned {
@@ -164,6 +173,7 @@ struct WrapKeyOwned {
     px: u32,
     sc: u16,
     font: Font,
+    preserve: bool,
 }
 
 struct WrapKeyRef<'a> {
@@ -172,17 +182,18 @@ struct WrapKeyRef<'a> {
     px: u32,
     sc: u16,
     font: Font,
+    preserve: bool,
 }
 
 impl WrapKey for WrapKeyOwned {
-    fn key(&self) -> (&str, u32, u32, u16, Font) {
-        (&self.s, self.w, self.px, self.sc, self.font)
+    fn key(&self) -> (&str, u32, u32, u16, Font, bool) {
+        (&self.s, self.w, self.px, self.sc, self.font, self.preserve)
     }
 }
 
 impl WrapKey for WrapKeyRef<'_> {
-    fn key(&self) -> (&str, u32, u32, u16, Font) {
-        (self.s, self.w, self.px, self.sc, self.font)
+    fn key(&self) -> (&str, u32, u32, u16, Font, bool) {
+        (self.s, self.w, self.px, self.sc, self.font, self.preserve)
     }
 }
 
@@ -255,7 +266,7 @@ impl Text {
                     break;
                 }
                 if let Some(removed) = self.cache.remove(&k) {
-                    self.cache_bytes = self.cache_bytes.saturating_sub(removed.line.mask.data.len());
+                    self.cache_bytes = self.cache_bytes.saturating_sub(removed.line.mem_bytes());
                 }
             }
         }
@@ -269,7 +280,7 @@ impl Text {
         let lookup = LineKeyRef { s, px, sc, font };
         if !self.cache.contains_key(&lookup as &dyn LineKey) {
             let line = render(s, px as f32 / 4.0 / scale, font, scale);
-            self.cache_bytes = self.cache_bytes.saturating_add(line.mask.data.len());
+            self.cache_bytes = self.cache_bytes.saturating_add(line.mem_bytes());
             let key = LineKeyOwned { s: s.to_string(), px, sc, font };
             self.cache.insert(key, CachedLine { line, used: self.frame });
         }
@@ -278,7 +289,7 @@ impl Text {
         &mut entry.line
     }
 
-    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    #[cfg_attr(any(target_os = "macos", target_os = "windows", target_os = "linux"), allow(dead_code))]
     fn line(&mut self, s: &str, size: f32, font: Font, scale: f32) -> &Line {
         self.line_mut(s, size, font, scale)
     }
@@ -325,7 +336,11 @@ impl Text {
         }
         #[cfg(target_os = "macos")]
         let w = mac_width(s, px as f32 / 4.0 / scale, font, scale);
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(target_os = "windows")]
+        let w = crate::text_win::width(s, px as f32 / 4.0 / scale, font, scale);
+        #[cfg(target_os = "linux")]
+        let w = crate::text_linux::width(s, px as f32 / 4.0 / scale, font, scale).unwrap_or_else(|| self.line(s, size, font, scale).width);
+        #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
         let w = self.line(s, size, font, scale).width;
         if self.widths.len() > 8000 {
             self.widths.clear();
@@ -383,14 +398,20 @@ impl Text {
             let top = ((baseline - entry.line.ascent) * raw_scale).round() as i64;
             let left = (x * raw_scale).round() as i64 - entry.line.pad;
             canvas.draw_mask_px(&entry.line.mask, left, top, color);
+            if let Some(ref cpx) = entry.line.color {
+                canvas.draw_color_px(cpx, entry.line.mask.w, entry.line.mask.h, left, top, color.a);
+            }
             return entry.line.width;
         }
         let line = render(s, px as f32 / 4.0 / scale, font, scale);
-        self.cache_bytes = self.cache_bytes.saturating_add(line.mask.data.len());
+        self.cache_bytes = self.cache_bytes.saturating_add(line.mem_bytes());
         let top = ((baseline - line.ascent) * raw_scale).round() as i64;
         let left = (x * raw_scale).round() as i64 - line.pad;
         let w = line.width;
         canvas.draw_mask_px(&line.mask, left, top, color);
+        if let Some(ref cpx) = line.color {
+            canvas.draw_color_px(cpx, line.mask.w, line.mask.h, left, top, color.a);
+        }
         let key = LineKeyOwned { s: s.to_string(), px, sc, font };
         self.cache.insert(key, CachedLine { line, used: self.frame });
         w
@@ -425,13 +446,16 @@ impl Text {
                 let top = ((baseline - entry.line.ascent) * raw_scale).round() as i64;
                 let left = (x * raw_scale).round() as i64 - entry.line.pad;
                 canvas.draw_mask_px(&entry.line.mask, left, top, color);
+                if let Some(ref cpx) = entry.line.color {
+                    canvas.draw_color_px(cpx, entry.line.mask.w, entry.line.mask.h, left, top, color.a);
+                }
                 return;
             }
         }
         // Cached ellipsisation fast path: avoids re-running binary search & String allocs every
         // frame for truncated table cells, sidebar labels, and file paths.
         let w_key = (r.w * 4.0).max(0.0) as u32;
-        let fit_lookup = WrapKeyRef { s, w: w_key, px, sc, font: shaped_font };
+        let fit_lookup = WrapKeyRef { s, w: w_key, px, sc, font: shaped_font, preserve: false };
         if let Some((fitted, w)) = self.fits.get(&fit_lookup as &dyn WrapKey) {
             if fitted.is_empty() {
                 return;
@@ -444,6 +468,9 @@ impl Text {
                 let top = ((baseline - entry.line.ascent) * raw_scale).round() as i64;
                 let left = (x * raw_scale).round() as i64 - entry.line.pad;
                 canvas.draw_mask_px(&entry.line.mask, left, top, color);
+                if let Some(ref cpx) = entry.line.color {
+                    canvas.draw_color_px(cpx, entry.line.mask.w, entry.line.mask.h, left, top, color.a);
+                }
                 return;
             }
             let fitted_owned = fitted.clone();
@@ -455,7 +482,7 @@ impl Text {
             if self.fits.len() > 2500 {
                 self.fits.clear();
             }
-            self.fits.insert(WrapKeyOwned { s: s.to_string(), w: w_key, px, sc, font: shaped_font }, (fitted.as_ref().to_string(), w));
+            self.fits.insert(WrapKeyOwned { s: s.to_string(), w: w_key, px, sc, font: shaped_font, preserve: false }, (fitted.as_ref().to_string(), w));
         }
         if fitted.is_empty() {
             return;
@@ -521,7 +548,7 @@ impl Text {
         let sc = (scale * 16.0).round().clamp(1.0, u16::MAX as f32) as u16;
         let w = (width * 4.0).max(0.0) as u32;
         let px = (size * scale * 4.0).round().max(1.0) as u32;
-        let lookup = WrapKeyRef { s, w, px, sc, font };
+        let lookup = WrapKeyRef { s, w, px, sc, font, preserve: false };
         if let Some(v) = self.wraps.get(&lookup as &dyn WrapKey) {
             return Arc::clone(v);
         }
@@ -540,7 +567,7 @@ impl Text {
             }
         }
         let shared: Arc<[String]> = Arc::from(out);
-        self.wraps.insert(WrapKeyOwned { s: s.to_string(), w, px, sc, font }, Arc::clone(&shared));
+        self.wraps.insert(WrapKeyOwned { s: s.to_string(), w, px, sc, font, preserve: false }, Arc::clone(&shared));
         shared
     }
 
@@ -551,22 +578,36 @@ impl Text {
         self.wrap_shared(s, width, size, font, scale).to_vec()
     }
 
+    /// Cached shared variant of `wrap_preserving`.
+    pub(crate) fn wrap_preserving_shared(&mut self, para: &str, width: f32, size: f32, font: Font, scale: f32) -> Arc<[String]> {
+        let scale = safe_scale(scale);
+        let sc = (scale * 16.0).round().clamp(1.0, u16::MAX as f32) as u16;
+        let w = (width * 4.0).max(0.0) as u32;
+        let px = (size * scale * 4.0).round().max(1.0) as u32;
+        let lookup = WrapKeyRef { s: para, w, px, sc, font, preserve: true };
+        if let Some(v) = self.wraps.get(&lookup as &dyn WrapKey) {
+            return Arc::clone(v);
+        }
+        if self.wraps.len() > 3000 {
+            self.wraps.clear();
+        }
+        #[cfg(target_os = "macos")]
+        let out = mac_wrap(para, width, size, font, scale, false);
+        #[cfg(not(target_os = "macos"))]
+        let out = self.wrap_simple(para, width, size, font, scale, false);
+        let shared: Arc<[String]> = Arc::from(out);
+        self.wraps.insert(WrapKeyOwned { s: para.to_string(), w, px, sc, font, preserve: true }, Arc::clone(&shared));
+        shared
+    }
+
     /// Like `wrap`, but preserves every character (including trailing spaces) so each wrapped
     /// line maps contiguously back to character offsets in editable multi-line text.
     pub fn wrap_preserving(&mut self, para: &str, width: f32, size: f32, font: Font, scale: f32) -> Vec<String> {
-        let scale = safe_scale(scale);
-        #[cfg(target_os = "macos")]
-        {
-            mac_wrap(para, width, size, font, scale, false)
-        }
-        #[cfg(not(target_os = "macos"))]
-        {
-            self.wrap_simple(para, width, size, font, scale, false)
-        }
+        self.wrap_preserving_shared(para, width, size, font, scale).to_vec()
     }
 
     /// Breaks at spaces and between CJK characters, measuring as it goes; a piece longer than
-    /// the line is cut by characters.
+    /// the line is cut by grapheme clusters (never splitting combining marks or ZWJ sequences).
     #[cfg_attr(target_os = "macos", allow(dead_code))]
     fn wrap_simple(&mut self, para: &str, width: f32, size: f32, font: Font, scale: f32, trim: bool) -> Vec<String> {
         if para.is_empty() {
@@ -617,8 +658,26 @@ impl Text {
                         hi = mid - 1;
                     }
                 }
-                out.push(chars[..lo].iter().collect());
-                line = chars[lo..].iter().collect();
+                // Back up off cluster continuations / ZWJ so we never split a grapheme cluster.
+                let mut cut = lo;
+                while cut > 0 && cut < chars.len() && is_cluster_continuation(chars[cut]) {
+                    cut -= 1;
+                }
+                while cut > 0 && chars[cut - 1] == '\u{200D}' {
+                    cut -= 1;
+                }
+                // If the very first cluster alone exceeds `width`, take the whole first cluster.
+                if cut == 0 {
+                    cut = 1;
+                    while cut < chars.len() && (is_cluster_continuation(chars[cut]) || chars[cut - 1] == '\u{200D}') {
+                        cut += 1;
+                    }
+                    if cut >= chars.len() {
+                        break;
+                    }
+                }
+                out.push(chars[..cut].iter().collect());
+                line = chars[cut..].iter().collect();
             }
         }
         out.push(if trim { line.trim_end().to_string() } else { line });
@@ -630,7 +689,7 @@ fn safe_scale(scale: f32) -> f32 {
     if scale.is_finite() && scale > 0.0 { scale.max(0.25) } else { 1.0 }
 }
 
-fn is_cluster_continuation(c: char) -> bool {
+pub(crate) fn is_cluster_continuation(c: char) -> bool {
     matches!(
         c as u32,
         0x0300..=0x036F
@@ -651,6 +710,11 @@ fn is_cluster_continuation(c: char) -> bool {
             | 0x093A..=0x094F
             | 0x0951..=0x0957
             | 0x0962..=0x0963
+            | 0x0981..=0x0983
+            | 0x09BC
+            | 0x09BE..=0x09CD
+            | 0x09D7
+            | 0x09E2..=0x09E3
             | 0x0E31
             | 0x0E34..=0x0E3A
             | 0x0E47..=0x0E4E
@@ -660,6 +724,7 @@ fn is_cluster_continuation(c: char) -> bool {
             | 0x20D0..=0x20FF
             | 0xFE00..=0xFE0F
             | 0xFE20..=0xFE2F
+            | 0x1F3FB..=0x1F3FF
     )
 }
 
@@ -754,6 +819,93 @@ fn mac_width(s: &str, size: f32, font: Font, scale: f32) -> f32 {
     }
 }
 
+#[cfg(target_os = "macos")]
+struct CachedFonts(FastMap<(Font, u32), (usize, usize, usize)>);
+
+#[cfg(target_os = "macos")]
+impl Drop for CachedFonts {
+    fn drop(&mut self) {
+        unsafe {
+            for &(f, dd, md) in self.0.values() {
+                if dd != 0 {
+                    sys::CFRelease(dd as sys::CFTypeRef);
+                }
+                if md != 0 {
+                    sys::CFRelease(md as sys::CFTypeRef);
+                }
+                if f != 0 {
+                    sys::CFRelease(f as sys::CFTypeRef);
+                }
+            }
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
+struct CachedColorSpace(std::cell::Cell<usize>);
+
+#[cfg(target_os = "macos")]
+impl Drop for CachedColorSpace {
+    fn drop(&mut self) {
+        let p = self.0.get();
+        if p != 0 {
+            unsafe { sys::CFRelease(p as sys::CFTypeRef) };
+        }
+    }
+}
+
+/// Create a system UI font at `px` with genuine `Font::Medium` weight (`kCTFontWeightTrait = 0.23`),
+/// distinct from both `Font::Regular` and `Font::Bold`.
+#[cfg(target_os = "macos")]
+unsafe fn mac_medium_font(px: f64) -> sys::CFTypeRef {
+    use sys::*;
+    let base = CTFontCreateUIFontForLanguage(2, px, std::ptr::null());
+    if base.is_null() {
+        return std::ptr::null();
+    }
+    let base_desc = CTFontCopyFontDescriptor(base);
+    if base_desc.is_null() {
+        return base;
+    }
+    let weight: f64 = 0.23; // Apple NSFontWeightMedium / UIFontWeightMedium
+    const K_CF_NUMBER_FLOAT64_TYPE: isize = 6;
+    let w_num = CFNumberCreate(std::ptr::null(), K_CF_NUMBER_FLOAT64_TYPE, &weight as *const f64 as *const _);
+    if w_num.is_null() {
+        CFRelease(base_desc);
+        return base;
+    }
+    let traits_keys = [kCTFontWeightTrait];
+    let traits_vals = [w_num];
+    let traits_dict = CFDictionaryCreate(std::ptr::null(), traits_keys.as_ptr(), traits_vals.as_ptr(), 1, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    CFRelease(w_num);
+    if traits_dict.is_null() {
+        CFRelease(base_desc);
+        return base;
+    }
+    let attr_keys = [kCTFontTraitsAttribute];
+    let attr_vals = [traits_dict];
+    let attr_dict = CFDictionaryCreate(std::ptr::null(), attr_keys.as_ptr(), attr_vals.as_ptr(), 1, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    CFRelease(traits_dict);
+    if attr_dict.is_null() {
+        CFRelease(base_desc);
+        return base;
+    }
+    let med_desc = CTFontDescriptorCreateCopyWithAttributes(base_desc, attr_dict);
+    CFRelease(attr_dict);
+    CFRelease(base_desc);
+    if med_desc.is_null() {
+        return base;
+    }
+    let med = CTFontCreateCopyWithAttributes(base, px, std::ptr::null(), med_desc);
+    CFRelease(med_desc);
+    if med.is_null() {
+        base
+    } else {
+        CFRelease(base);
+        med
+    }
+}
+
 /// Return cached `(attrs_draw, attrs_measure)` CoreFoundation dictionaries for `(font, px)` so
 /// shaping and rasterising never recreate `CTFont` or `CFDictionary` per string.
 #[cfg(target_os = "macos")]
@@ -761,14 +913,15 @@ unsafe fn cached_font_attrs(font: Font, px: f64) -> (sys::CFTypeRef, sys::CFType
     use std::cell::RefCell;
     use sys::*;
     thread_local! {
-        static FONTS: RefCell<FastMap<(Font, u32), (usize, usize, usize)>> = RefCell::new(FastMap::default());
+        static FONTS: RefCell<CachedFonts> = RefCell::new(CachedFonts(FastMap::default()));
     }
     if !px.is_finite() || px <= 0.0 {
         return (std::ptr::null(), std::ptr::null());
     }
     let key = (font, (px * 4.0).round() as u32);
     FONTS.with(|m| {
-        let mut m = m.borrow_mut();
+        let mut guard = m.borrow_mut();
+        let m = &mut guard.0;
         if let Some(&(_, draw_d, meas_d)) = m.get(&key) {
             return (draw_d as CFTypeRef, meas_d as CFTypeRef);
         }
@@ -788,7 +941,8 @@ unsafe fn cached_font_attrs(font: Font, px: f64) -> (sys::CFTypeRef, sys::CFType
         }
         let f = match font {
             Font::Regular => CTFontCreateUIFontForLanguage(2, px, std::ptr::null()),
-            Font::Medium | Font::Bold => CTFontCreateUIFontForLanguage(3, px, std::ptr::null()),
+            Font::Medium => mac_medium_font(px),
+            Font::Bold => CTFontCreateUIFontForLanguage(3, px, std::ptr::null()),
             Font::Mono => {
                 let name = CFStringCreateWithBytes(std::ptr::null(), b"Menlo".as_ptr(), 5, 0x0800_0100, 0);
                 if name.is_null() {
@@ -817,16 +971,34 @@ unsafe fn cached_font_attrs(font: Font, px: f64) -> (sys::CFTypeRef, sys::CFType
 #[cfg(target_os = "macos")]
 unsafe fn cached_gray_space() -> sys::CFTypeRef {
     thread_local! {
-        static GRAY: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+        static GRAY: CachedColorSpace = const { CachedColorSpace(std::cell::Cell::new(0)) };
     }
     GRAY.with(|g| {
-        let p = g.get();
+        let p = g.0.get();
         if p != 0 {
             return p as sys::CFTypeRef;
         }
         let s = sys::CGColorSpaceCreateDeviceGray();
         if !s.is_null() {
-            g.set(s as usize);
+            g.0.set(s as usize);
+        }
+        s
+    })
+}
+
+#[cfg(target_os = "macos")]
+unsafe fn cached_rgb_space() -> sys::CFTypeRef {
+    thread_local! {
+        static RGB: CachedColorSpace = const { CachedColorSpace(std::cell::Cell::new(0)) };
+    }
+    RGB.with(|g| {
+        let p = g.0.get();
+        if p != 0 {
+            return p as sys::CFTypeRef;
+        }
+        let s = sys::CGColorSpaceCreateDeviceRGB();
+        if !s.is_null() {
+            g.0.set(s as usize);
         }
         s
     })
@@ -857,7 +1029,9 @@ mod sys {
     #[link(name = "CoreFoundation", kind = "framework")]
     extern "C" {
         pub fn CFStringCreateWithBytes(alloc: CFTypeRef, bytes: *const u8, len: isize, encoding: u32, external: u8) -> CFTypeRef;
+        pub fn CFNumberCreate(alloc: CFTypeRef, the_type: isize, value_ptr: *const c_void) -> CFTypeRef;
         pub fn CFDictionaryCreate(alloc: CFTypeRef, keys: *const CFTypeRef, values: *const CFTypeRef, n: isize, kcb: *const c_void, vcb: *const c_void) -> CFTypeRef;
+        pub fn CFDictionaryGetValue(dict: CFTypeRef, key: CFTypeRef) -> CFTypeRef;
         pub fn CFAttributedStringCreate(alloc: CFTypeRef, s: CFTypeRef, attrs: CFTypeRef) -> CFTypeRef;
         pub fn CFRelease(v: CFTypeRef);
         pub fn CFArrayGetCount(a: CFTypeRef) -> isize;
@@ -870,6 +1044,10 @@ mod sys {
     extern "C" {
         pub fn CTFontCreateUIFontForLanguage(kind: u32, size: f64, lang: CFTypeRef) -> CFTypeRef;
         pub fn CTFontCreateWithName(name: CFTypeRef, size: f64, matrix: *const c_void) -> CFTypeRef;
+        pub fn CTFontCopyFontDescriptor(font: CFTypeRef) -> CFTypeRef;
+        pub fn CTFontDescriptorCreateCopyWithAttributes(original: CFTypeRef, attrs: CFTypeRef) -> CFTypeRef;
+        pub fn CTFontCreateCopyWithAttributes(font: CFTypeRef, size: f64, matrix: *const c_void, attrs: CFTypeRef) -> CFTypeRef;
+        pub fn CTFontGetSymbolicTraits(font: CFTypeRef) -> u32;
         pub fn CTLineCreateWithAttributedString(s: CFTypeRef) -> CFTypeRef;
         pub fn CTLineGetTypographicBounds(line: CFTypeRef, ascent: *mut f64, descent: *mut f64, leading: *mut f64) -> f64;
         pub fn CTLineDraw(line: CFTypeRef, ctx: CFTypeRef);
@@ -877,15 +1055,20 @@ mod sys {
         pub fn CTTypesetterSuggestLineBreak(ts: CFTypeRef, start: isize, width: f64) -> isize;
         pub fn CTLineGetGlyphRuns(line: CFTypeRef) -> CFTypeRef;
         pub fn CTRunGetGlyphCount(run: CFTypeRef) -> isize;
+        pub fn CTRunGetAttributes(run: CFTypeRef) -> CFTypeRef;
+        pub fn CTRunDraw(run: CFTypeRef, ctx: CFTypeRef, range: CFRange);
         pub fn CTRunGetStringIndices(run: CFTypeRef, range: CFRange, buffer: *mut isize);
         pub fn CTRunGetPositions(run: CFTypeRef, range: CFRange, buffer: *mut CGPoint);
         pub fn CTRunGetAdvances(run: CFTypeRef, range: CFRange, buffer: *mut CGSize);
         pub static kCTFontAttributeName: CFTypeRef;
         pub static kCTForegroundColorFromContextAttributeName: CFTypeRef;
+        pub static kCTFontTraitsAttribute: CFTypeRef;
+        pub static kCTFontWeightTrait: CFTypeRef;
     }
     #[link(name = "CoreGraphics", kind = "framework")]
     extern "C" {
         pub fn CGColorSpaceCreateDeviceGray() -> CFTypeRef;
+        pub fn CGColorSpaceCreateDeviceRGB() -> CFTypeRef;
         pub fn CGBitmapContextCreate(data: *mut c_void, w: usize, h: usize, bits: usize, row: usize, space: CFTypeRef, info: u32) -> CFTypeRef;
         pub fn CGContextSetGrayFillColor(ctx: CFTypeRef, gray: f64, alpha: f64);
         pub fn CGContextSetTextPosition(ctx: CFTypeRef, x: f64, y: f64);
@@ -907,7 +1090,7 @@ fn render(s: &str, size: f32, font: Font, scale: f32) -> Line {
             if !text.is_null() {
                 CFRelease(text);
             }
-            return Line { mask: Mask { w: 1, h: 1, data: vec![0] }, width: 0.0, ascent: size * 0.9, descent: size * 0.3, pad: 0, glyphs: Vec::new() };
+            return Line { mask: Mask { w: 1, h: 1, data: vec![0] }, color: None, width: 0.0, ascent: size * 0.9, descent: size * 0.3, pad: 0, glyphs: Vec::new() };
         }
         let attributed = CFAttributedStringCreate(std::ptr::null(), text, attrs_draw);
         let line = if !attributed.is_null() { CTLineCreateWithAttributedString(attributed) } else { std::ptr::null() };
@@ -916,7 +1099,7 @@ fn render(s: &str, size: f32, font: Font, scale: f32) -> Line {
                 CFRelease(attributed);
             }
             CFRelease(text);
-            return Line { mask: Mask { w: 1, h: 1, data: vec![0] }, width: 0.0, ascent: size * 0.9, descent: size * 0.3, pad: 0, glyphs: Vec::new() };
+            return Line { mask: Mask { w: 1, h: 1, data: vec![0] }, color: None, width: 0.0, ascent: size * 0.9, descent: size * 0.3, pad: 0, glyphs: Vec::new() };
         }
         let (mut ascent, mut descent, mut leading) = (0f64, 0f64, 0f64);
         let width = CTLineGetTypographicBounds(line, &mut ascent, &mut descent, &mut leading);
@@ -924,27 +1107,98 @@ fn render(s: &str, size: f32, font: Font, scale: f32) -> Line {
         let w = (width.ceil() as i64 + pad * 2).clamp(1, 16384) as usize;
         let h = ((ascent + descent).ceil() as i64 + 2).clamp(1, 4096) as usize;
         let mut data = vec![0u8; w.saturating_mul(h)];
-        let space = cached_gray_space();
-        if !space.is_null() {
-            let ctx = CGBitmapContextCreate(data.as_mut_ptr() as *mut _, w, h, 8, w, space, 0);
-            if !ctx.is_null() {
-                CGContextSetAllowsFontSmoothing(ctx, false);
-                CGContextSetShouldSmoothFonts(ctx, false);
-                CGContextSetGrayFillColor(ctx, 1.0, 1.0);
-                // CoreGraphics counts y upwards from the bottom; the baseline sits `descent` above it.
-                CGContextSetTextPosition(ctx, pad as f64, descent.ceil() + 1.0);
-                CTLineDraw(line, ctx);
-                CGContextRelease(ctx);
+        let baseline_y = descent.ceil() + 1.0;
+
+        // Check whether any run uses a color glyph font (e.g. Apple Color Emoji, kCTFontColorGlyphsTrait = 1 << 13).
+        const K_CT_FONT_COLOR_GLYPHS_TRAIT: u32 = 1 << 13;
+        let runs = CTLineGetGlyphRuns(line);
+        let run_count = if runs.is_null() { 0 } else { CFArrayGetCount(runs) };
+        let mut has_color = false;
+        let run_is_color = |run: CFTypeRef| -> bool {
+            if run.is_null() {
+                return false;
+            }
+            let attrs = CTRunGetAttributes(run);
+            if attrs.is_null() {
+                return false;
+            }
+            let rf = CFDictionaryGetValue(attrs, kCTFontAttributeName);
+            !rf.is_null() && (CTFontGetSymbolicTraits(rf) & K_CT_FONT_COLOR_GLYPHS_TRAIT) != 0
+        };
+        for r in 0..run_count {
+            if run_is_color(CFArrayGetValueAtIndex(runs, r)) {
+                has_color = true;
+                break;
+            }
+        }
+
+        let mut color_layer: Option<Vec<u32>> = None;
+        if !has_color {
+            let space = cached_gray_space();
+            if !space.is_null() {
+                let ctx = CGBitmapContextCreate(data.as_mut_ptr() as *mut _, w, h, 8, w, space, 0);
+                if !ctx.is_null() {
+                    CGContextSetAllowsFontSmoothing(ctx, false);
+                    CGContextSetShouldSmoothFonts(ctx, false);
+                    CGContextSetGrayFillColor(ctx, 1.0, 1.0);
+                    CGContextSetTextPosition(ctx, pad as f64, baseline_y);
+                    CTLineDraw(line, ctx);
+                    CGContextRelease(ctx);
+                }
+            }
+        } else {
+            let gray_space = cached_gray_space();
+            let rgb_space = cached_rgb_space();
+            let mut color_px = vec![0u32; w.saturating_mul(h)];
+            let gray_ctx = if !gray_space.is_null() {
+                CGBitmapContextCreate(data.as_mut_ptr() as *mut _, w, h, 8, w, gray_space, 0)
+            } else {
+                std::ptr::null()
+            };
+            // Premultiplied BGRA (kCGBitmapByteOrder32Little = 2 << 12 | kCGImageAlphaPremultipliedFirst = 2 -> 0x2002)
+            let color_ctx = if !rgb_space.is_null() {
+                CGBitmapContextCreate(color_px.as_mut_ptr() as *mut _, w, h, 8, w * 4, rgb_space, 0x2002)
+            } else {
+                std::ptr::null()
+            };
+            if !gray_ctx.is_null() {
+                CGContextSetAllowsFontSmoothing(gray_ctx, false);
+                CGContextSetShouldSmoothFonts(gray_ctx, false);
+                CGContextSetGrayFillColor(gray_ctx, 1.0, 1.0);
+                CGContextSetTextPosition(gray_ctx, pad as f64, baseline_y);
+            }
+            if !color_ctx.is_null() {
+                CGContextSetAllowsFontSmoothing(color_ctx, false);
+                CGContextSetShouldSmoothFonts(color_ctx, false);
+                CGContextSetTextPosition(color_ctx, pad as f64, baseline_y);
+            }
+            let all = CFRange { location: 0, length: 0 };
+            for r in 0..run_count {
+                let run = CFArrayGetValueAtIndex(runs, r);
+                if run.is_null() {
+                    continue;
+                }
+                if run_is_color(run) {
+                    if !color_ctx.is_null() {
+                        CTRunDraw(run, color_ctx, all);
+                    }
+                } else if !gray_ctx.is_null() {
+                    CTRunDraw(run, gray_ctx, all);
+                }
+            }
+            if !gray_ctx.is_null() {
+                CGContextRelease(gray_ctx);
+            }
+            if !color_ctx.is_null() {
+                CGContextRelease(color_ctx);
+                color_layer = Some(color_px);
             }
         }
         CFRelease(line);
         CFRelease(attributed);
         CFRelease(text);
-        // Rows come out top row first in memory, which is what the canvas expects.
-        // Per-glyph boxes are computed lazily on demand in `mac_glyph_boxes` when editable text
-        // or selection spans query them, avoiding 4 Vec allocs + 3 CoreText calls per static label.
         let asc = ((h as f64) - descent.ceil() - 1.0) as f32;
-        Line { mask: Mask { w, h, data }, width: (width as f32 / scale).max(0.0), ascent: asc / scale, descent: descent as f32 / scale, pad, glyphs: Vec::new() }
+        Line { mask: Mask { w, h, data }, color: color_layer, width: (width as f32 / scale).max(0.0), ascent: asc / scale, descent: descent as f32 / scale, pad, glyphs: Vec::new() }
     }
 }
 
@@ -1054,12 +1308,32 @@ pub(crate) fn placeholder(s: &str, size: f32, scale: f32) -> Line {
             }
         }
     }
-    Line { mask: Mask { w, h, data }, width: w as f32 / scale, ascent: size * 0.9, descent: size * 0.3, pad: 0, glyphs: Vec::new() }
+    Line { mask: Mask { w, h, data }, color: None, width: w as f32 / scale, ascent: size * 0.9, descent: size * 0.3, pad: 0, glyphs: Vec::new() }
 }
 
 #[cfg(all(test, target_os = "macos"))]
 mod span_tests {
     use super::*;
+
+    #[test]
+    fn mac_medium_weight_and_color_emoji_render() {
+        let reg = render("ModelDive", 20.0, Font::Regular, 2.0);
+        let med = render("ModelDive", 20.0, Font::Medium, 2.0);
+        let bold = render("ModelDive", 20.0, Font::Bold, 2.0);
+        assert_ne!(med.mask.data, bold.mask.data, "Font::Medium must differ from Font::Bold on macOS");
+        assert_ne!(med.mask.data, reg.mask.data, "Font::Medium must differ from Font::Regular on macOS");
+
+        let emoji_line = render("Hello 🚀", 20.0, Font::Regular, 2.0);
+        let color = emoji_line.color.as_ref().expect("color emoji line must carry RGBA color layer");
+        assert!(color.iter().any(|&p| {
+            let a = (p >> 24) & 0xFF;
+            let r = (p >> 16) & 0xFF;
+            let g = (p >> 8) & 0xFF;
+            let b = p & 0xFF;
+            a > 0 && (r != g || g != b)
+        }), "color emoji layer must contain non-grayscale colored pixels");
+        assert!(emoji_line.mask.data.iter().any(|&v| v > 128), "monochrome text beside emoji must still populate mask");
+    }
 
     #[test]
     fn latin_word_in_an_rtl_line_is_found_where_it_is_drawn() {

@@ -86,7 +86,7 @@ impl Studio {
             let s = if mem_total > 0 {
                 trf("RAM {} of {}", &[&util::mem_bytes(used as f64), &util::mem_bytes(mem_total as f64)])
             } else {
-                format!("RAM {}", util::mem_bytes(used as f64))
+                trf("RAM {}", &[&util::mem_bytes(used as f64)])
             };
             let w = ui.text_width(&s, 11.5, mono) + 4.0;
             let k = if mem_total > 0 { used as f32 / mem_total as f32 } else { 0.0 };
@@ -104,8 +104,8 @@ impl Studio {
             if let Some(gpu) = &gpu_opt {
                 if gpu.vram_total > 0 {
                     let s = match gpu.vram_used {
-                        Some(u) if u > 0 => format!("GPU {} / {}", util::mem_bytes(u as f64), util::mem_bytes(gpu.vram_total as f64)),
-                        _ => format!("GPU {}", util::mem_bytes(gpu.vram_total as f64)),
+                        Some(u) if u > 0 => trf("GPU {} / {}", &[&util::mem_bytes(u as f64), &util::mem_bytes(gpu.vram_total as f64)]),
+                        _ => trf("GPU {}", &[&util::mem_bytes(gpu.vram_total as f64)]),
                     };
                     let w = ui.text_width(&s, 11.5, mono) + 4.0;
                     if right - w > inner.x + 260.0 {
@@ -210,9 +210,9 @@ impl Studio {
             }
         }
 
-        // Recording chip if live-recording this view.
-        if let Some(live) = crate::recordings::live_for(self.current()) {
-            let label = trf("● Recording · {} frames", &[&live.frames.len().to_string()]);
+        // Recording chip if live-recording this view (O(1) summary without cloning frames).
+        if let Some(live) = crate::recordings::live_summary_for(self.current()) {
+            let label = trf("● Recording · {} frames", &[&live.frames.to_string()]);
             let w = ui.text_width(&label, 11.0, Font::Medium) + 18.0;
             let a = flip(Rect::new(right - w, r.y + 3.0, w, r.h - 6.0));
             let src = self.current();
@@ -338,14 +338,15 @@ impl Studio {
                 ui.canvas.stroke_round_rect(box_r, 6.0, 1.0, t.series.with_alpha(0.35));
                 let pause_lbl = if info.paused { tr_s("Resume") } else { tr_s("Pause") };
                 let pw = ui.button_width(pause_lbl).clamp(64.0, 92.0);
-                ui.label(Rect::new(box_r.x + 10.0, box_r.y + 7.0, (box_r.w - pw - 26.0).max(60.0), 18.0), &info.file, 12.5, Font::Medium, t.ink);
+                let text_w = (box_r.w - pw - 26.0).max(60.0);
+                ui.label(ui.at(box_r, 10.0, text_w, box_r.y + 7.0, 18.0), &info.file, 12.5, Font::Medium, t.ink);
                 let speed_s = if info.paused {
                     tr("Paused — resumes right where it stopped")
                 } else {
                     let rate = if info.bps > 0.0 { format!("{}/s", util::bytes(info.bps)) } else { "—".into() };
                     let eta = if info.want > info.got && info.bps > 1.0 {
                         let e = format_eta((info.want - info.got) as f64 / info.bps);
-                        if e.is_empty() { String::new() } else { format!(" · ETA {e}") }
+                        if e.is_empty() { String::new() } else { trf(" · ETA {}", &[&e]) }
                     } else {
                         String::new()
                     };
@@ -355,10 +356,10 @@ impl Studio {
                         format!("{} · {rate}", util::bytes(info.got as f64))
                     }
                 };
-                ui.label(Rect::new(box_r.x + 10.0, box_r.y + 27.0, (box_r.w - pw - 26.0).max(60.0), 16.0), &speed_s, 11.0, Font::Mono, t.ink2);
+                ui.label(ui.at(box_r, 10.0, text_w, box_r.y + 27.0, 16.0), &speed_s, 11.0, Font::Mono, t.ink2);
                 let frac = if info.want > 0 { (info.got as f32 / info.want as f32).clamp(0.0, 1.0) } else { 0.0 };
-                ui.progress(Rect::new(box_r.x + 10.0, box_r.y + 50.0, (box_r.w - 20.0).max(40.0), 4.0), frac);
-                if ui.button(Rect::new(box_r.right() - pw - 10.0, box_r.y + 12.0, pw, 26.0), pause_lbl, ButtonKind::Normal) {
+                ui.progress(ui.at(box_r, 10.0, (box_r.w - 20.0).max(40.0), box_r.y + 50.0, 4.0), frac);
+                if ui.button(ui.at(box_r, box_r.w - pw - 10.0, pw, box_r.y + 12.0, 26.0), pause_lbl, ButtonKind::Normal) {
                     modeldive_core::remote::set_paused(!info.paused);
                 }
                 y += 74.0;

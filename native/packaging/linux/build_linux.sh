@@ -7,7 +7,9 @@
 # Needs: Rust stable, X11/FreeType/fontconfig development packages are NOT needed (the app
 # loads them at run time), dpkg-deb for the .deb, appimagetool on PATH for the AppImage
 # (https://github.com/AppImage/appimagetool; not downloaded by this script).
-# Runtime dependencies: libx11-6, libfreetype6, libfontconfig1; optional libpulse0 / libasound2.
+# Runtime dependencies: libc6, libx11-6, libxkbcommon0, libfontconfig1, libfreetype6,
+# libharfbuzz0b, libssl3 | libssl1.1, curl, openssl;
+# recommended: zenity | kdialog, xdg-utils, alsa-utils | pulseaudio-utils.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 NATIVE=$(cd "$HERE/../.." && pwd)
@@ -48,17 +50,19 @@ esac
 ICONS=""
 DEB_STAGE=""
 APPDIR=""
+TAR_STAGE=""
 cleanup() {
     if [ -n "$ICONS" ]; then rm -rf "$ICONS"; fi
     if [ -n "$DEB_STAGE" ]; then rm -rf "$DEB_STAGE"; fi
     if [ -n "$APPDIR" ]; then rm -rf "$APPDIR"; fi
+    if [ -n "$TAR_STAGE" ]; then rm -rf "$TAR_STAGE"; fi
 }
 trap cleanup EXIT HUP INT TERM
 
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' "$NATIVE/Cargo.toml" | head -1)
 export MODELDIVE_BUILD=${MODELDIVE_BUILD:-$(date -u +%Y%m%d.%H%M)}
-(cd "$NATIVE" && CARGO_TARGET_DIR="$TARGET" cargo build --release -p modeldive-cli)
-BIN="$TARGET/release/modeldive"
+(cd "$NATIVE" && CARGO_TARGET_DIR="$TARGET" cargo build --profile dist -p modeldive-cli)
+BIN="$TARGET/dist/modeldive"
 [ -x "$BIN" ] || { echo "no binary at $BIN" >&2; exit 1; }
 "$BIN" --version
 ICONS=$(mktemp -d)
@@ -85,8 +89,8 @@ Version: $VERSION
 Section: devel
 Priority: optional
 Architecture: $DEB_ARCH
-Depends: libx11-6, libfreetype6, libfontconfig1
-Recommends: libpulse0 | libasound2
+Depends: libc6, libx11-6, libxkbcommon0, libfontconfig1, libfreetype6, libharfbuzz0b, libssl3 | libssl1.1, curl, openssl
+Recommends: zenity | kdialog, xdg-utils, alsa-utils | pulseaudio-utils
 Maintainer: Afify Enterprises <hello@afify.co>
 Description: Look inside machine-learning models
  Reads model files in place and runs them with its own zero-dependency engine.

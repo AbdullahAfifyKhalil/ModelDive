@@ -101,7 +101,7 @@ impl BlockCache {
         static PART_N: AtomicU64 = AtomicU64::new(0);
         let tmp = path.with_extension(format!("{}.{}.part", std::process::id(), PART_N.fetch_add(1, Ordering::Relaxed)));
         if std::fs::write(&tmp, data.as_slice()).is_ok() {
-            if std::fs::rename(&tmp, &path).is_ok() {
+            if crate::map::atomic_replace(&tmp, &path).is_ok() {
                 self.note(key, index, Some(data.len() as u64));
                 let over = {
                     let mut used = self.used.lock().ok();
@@ -157,7 +157,7 @@ impl BlockCache {
             for line in text.lines() {
                 let mut f = line.split('\t');
                 let (Some(k), Some(i), Some(n), Some(t)) = (f.next(), f.next(), f.next(), f.next()) else { continue };
-                if k.len() < 2 || k.contains(['/', '\\', '.']) {
+                if k.len() < 2 || k.contains(['/', '\\', '.', ':']) {
                     continue;
                 }
                 if let (Ok(i), Ok(n), Ok(t)) = (i.parse(), n.parse(), t.parse()) {
@@ -188,7 +188,7 @@ impl BlockCache {
         let _ = std::fs::create_dir_all(&self.dir);
         static IDX_N: AtomicU64 = AtomicU64::new(0);
         let tmp = self.dir.join(format!("index.{}.{}.part", std::process::id(), IDX_N.fetch_add(1, Ordering::Relaxed)));
-        if std::fs::write(&tmp, text).is_ok() && std::fs::rename(&tmp, self.index_path()).is_err() {
+        if std::fs::write(&tmp, text).is_ok() && crate::map::atomic_replace(&tmp, &self.index_path()).is_err() {
             let _ = std::fs::remove_file(&tmp);
         }
     }

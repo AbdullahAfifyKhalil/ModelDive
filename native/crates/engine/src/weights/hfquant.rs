@@ -20,7 +20,7 @@ use modeldive_core::{bail, obj, Error, Json, Result, Source};
 
 use super::f16::{f16_bits, f16_value};
 use super::quants::bf16_bits;
-use super::st_write::{Decl, Dtype, StWriter};
+use super::st_write::{Decl, Dtype, ShardedStWriter, MAX_SHARD_BYTES};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Method {
@@ -1208,7 +1208,7 @@ pub fn bnb_double(absmax: &[f32]) -> (Vec<u8>, Vec<f32>, f32) {
         let am = blk.iter().fold(0f32, |a, v| a.max(v.abs()));
         nested.push(am);
         for &v in blk {
-            let n = v / am;
+            let n = if am > 0.0 { v / am } else { 0.0 };
             let mut idx = code.partition_point(|c| *c <= n).saturating_sub(1);
             if idx < 255 && (n - code[idx + 1]).abs() < (n - code[idx]).abs() {
                 idx += 1;
@@ -1309,95 +1309,333 @@ pub fn table_hadamard(n: usize, seed: u64) -> Vec<f32> {
     h
 }
 
-/// `a · Q` for row-major `a` with `cols` = n columns.
-fn times_q(a: &[f32], q: &[f32], n: usize) -> Vec<f32> {
-    let rows = a.len() / n;
-    let mut out = vec![0f32; a.len()];
-    modeldive_analysis::linalg::sgemm(false, false, rows, n, n, 1.0, a, q, 0.0, &mut out);
-    out
+/// Streaming in-place $O(n \log n)$ orthogonal Hadamard operator $Q = \text{diag}(s) \cdot H_n$:
+/// stores only $O(n + m^2)$ parameters instead of a dense $n \times n$ matrix, matching
+/// `random_hadamard(n, seed)` identically while applying right-multiply ($A \cdot Q$) and
+/// left-transpose multiply ($Q^\top \cdot W$) in place.
+enum HadamardKind {
+    Pow2,
+    Table,
+    Factor { k: usize, m: usize, r: Vec<f32> },
 }
 
-/// Rotated tensors of a Llama-style decoder (RMSNorm, `model.layers.N.{self_attn,mlp}`): norms
-/// fused into the linears that read them (weights set to 1), embeddings and the input side of
-/// q/k/v/gate/up/lm_head times Q, the output side of o_proj/down_proj (and their biases) times
-/// Qᵀ. The function is unchanged in exact arithmetic; the engine runs the result as a plain
-/// model. Returns the new tensors, the untied head (if the head was tied) and, per calibration
-/// key, the norm weight that was fused (so statistics can follow).
-#[allow(clippy::type_complexity)]
-fn rotate_model(shapes: &HashMap<String, Vec<u64>>, read: &dyn Fn(&str) -> Result<Vec<f32>>, config: &Json, seed: u64, progress: &dyn Fn(f64, &str)) -> Result<(HashMap<String, Vec<f32>>, bool, Vec<f32>, HashMap<String, Vec<f32>>)> {
-    let mt = config.get("model_type").and_then(Json::as_str).unwrap_or("");
-    if mt.starts_with("gemma") || !shapes.contains_key("model.embed_tokens.weight") || !shapes.contains_key("model.norm.weight") {
-        bail!("Hadamard rotation supports Llama-style decoders with RMSNorm (model.embed_tokens, model.layers.N, model.norm); this model is {mt}");
-    }
-    let n = shapes["model.embed_tokens.weight"][1] as usize;
-    let q = random_hadamard(n, seed);
-    let mut out: HashMap<String, Vec<f32>> = HashMap::new();
-    let mut gammas: HashMap<String, Vec<f32>> = HashMap::new();
-    progress(0.0, "rotating embeddings");
-    out.insert("model.embed_tokens.weight".into(), times_q(&read("model.embed_tokens.weight")?, &q, n));
-    let layers = (0..).take_while(|i| shapes.contains_key(&format!("model.layers.{i}.input_layernorm.weight"))).count();
-    for l in 0..layers {
-        modeldive_core::stop::check()?;
-        progress(l as f64 / layers.max(1) as f64, &format!("rotating layer {l}"));
-        let pre = format!("model.layers.{l}");
-        for (norm, group) in [("input_layernorm", ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj"].as_slice()), ("post_attention_layernorm", ["mlp.gate_proj", "mlp.up_proj"].as_slice())] {
-            let nn = format!("{pre}.{norm}.weight");
-            if shapes.contains_key(&format!("{pre}.{norm}.bias")) {
-                bail!("Hadamard rotation needs RMSNorm (found a norm bias in {pre})");
+struct HadamardOp {
+    n: usize,
+    signs: Vec<f32>,
+    kind: HadamardKind,
+}
+
+impl HadamardOp {
+    fn new(n: usize, seed: u64) -> HadamardOp {
+        if !n.is_power_of_two() && modeldive_core::quip::has_hadamard(n) {
+            return HadamardOp { n, signs: super::quip::signs(n, seed ^ 0x51A7), kind: HadamardKind::Table };
+        }
+        let mut k = 1usize;
+        while n > 0 && n.is_multiple_of(k * 2) {
+            k *= 2;
+        }
+        let m = n / k.max(1);
+        let mut rng = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
+        let mut next = move || {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            rng
+        };
+        let mut gauss = || {
+            let u1 = ((next() >> 11) as f64 + 0.5) / (1u64 << 53) as f64;
+            let u2 = ((next() >> 11) as f64) / (1u64 << 53) as f64;
+            (-2.0 * u1.ln()).sqrt() * (std::f64::consts::TAU * u2).cos()
+        };
+        let mut r = vec![0f64; m * m];
+        if m == 1 {
+            r[0] = 1.0;
+        } else {
+            for i in 0..m {
+                let mut v: Vec<f64> = (0..m).map(|_| gauss()).collect();
+                for j in 0..i {
+                    let d: f64 = (0..m).map(|c| v[c] * r[j * m + c]).sum();
+                    (0..m).for_each(|c| v[c] -= d * r[j * m + c]);
+                }
+                let nrm = v.iter().map(|x| x * x).sum::<f64>().sqrt().max(1e-30);
+                (0..m).for_each(|c| r[i * m + c] = v[c] / nrm);
             }
-            let g = read(&nn)?;
-            for lin in group {
+        }
+        let signs: Vec<f32> = (0..n).map(|_| if gauss() < 0.0 { -1.0 } else { 1.0 }).collect();
+        let kind = if m == 1 {
+            HadamardKind::Pow2
+        } else {
+            HadamardKind::Factor { k, m, r: r.into_iter().map(|v| v as f32).collect() }
+        };
+        HadamardOp { n, signs, kind }
+    }
+
+    fn fwht_pow2(row: &mut [f32]) {
+        let n = row.len();
+        let mut step = 1usize;
+        while step < n {
+            let pair = step * 2;
+            let mut base = 0;
+            while base < n {
+                for off in 0..step {
+                    let a = row[base + off];
+                    let b = row[base + off + step];
+                    row[base + off] = a + b;
+                    row[base + off + step] = a - b;
+                }
+                base += pair;
+            }
+            step = pair;
+        }
+        let inv = 1.0 / (n as f32).sqrt();
+        row.iter_mut().for_each(|v| *v *= inv);
+    }
+
+    /// In-place `A ← A · Q` for row-major `A` (`rows × n`).
+    fn apply_right(&self, a: &mut [f32]) {
+        let n = self.n;
+        if n == 0 || a.is_empty() {
+            return;
+        }
+        match &self.kind {
+            HadamardKind::Pow2 => {
+                for row in a.chunks_exact_mut(n) {
+                    for (x, &s) in row.iter_mut().zip(&self.signs) {
+                        *x *= s;
+                    }
+                    Self::fwht_pow2(row);
+                }
+            }
+            HadamardKind::Table => {
+                for row in a.chunks_exact_mut(n) {
+                    for (x, &s) in row.iter_mut().zip(&self.signs) {
+                        *x *= s;
+                    }
+                    modeldive_core::quip::had_u(row, n, true);
+                }
+            }
+            HadamardKind::Factor { k, m, r } => {
+                let (k, m) = (*k, *m);
+                let inv = 1.0 / (k as f32).sqrt();
+                let mut tmp = vec![0f32; m];
+                for row in a.chunks_exact_mut(n) {
+                    for (x, &s) in row.iter_mut().zip(&self.signs) {
+                        *x *= s;
+                    }
+                    // FWHT across the `k` chunks of width `m`.
+                    let mut step = 1usize;
+                    while step < k {
+                        let pair = step * 2;
+                        let mut base = 0;
+                        while base < k {
+                            for off in 0..step {
+                                let (ca, cb) = ((base + off) * m, (base + off + step) * m);
+                                for j in 0..m {
+                                    let u = row[ca + j];
+                                    let v = row[cb + j];
+                                    row[ca + j] = u + v;
+                                    row[cb + j] = u - v;
+                                }
+                            }
+                            base += pair;
+                        }
+                        step = pair;
+                    }
+                    // Multiply each width-`m` chunk on the right by `R_m` and scale by `1/√k`.
+                    for chunk in row.chunks_exact_mut(m) {
+                        for j in 0..m {
+                            let mut acc = 0f32;
+                            for i in 0..m {
+                                acc += chunk[i] * r[i * m + j];
+                            }
+                            tmp[j] = acc * inv;
+                        }
+                        chunk.copy_from_slice(&tmp);
+                    }
+                }
+            }
+        }
+    }
+
+    /// In-place `W ← Qᵀ · W` for row-major `W` (`n × cols`).
+    fn apply_left_t(&self, w: &mut [f32], cols: usize) {
+        let n = self.n;
+        if n == 0 || cols == 0 || w.is_empty() {
+            return;
+        }
+        if matches!(self.kind, HadamardKind::Pow2) {
+            for (r, &s) in self.signs.iter().enumerate() {
+                if s < 0.0 {
+                    w[r * cols..(r + 1) * cols].iter_mut().for_each(|v| *v = -*v);
+                }
+            }
+            // Cache-sequential row butterflies along axis 0 (zero transpose!).
+            let mut step = 1usize;
+            while step < n {
+                let pair = step * 2;
+                let mut base = 0;
+                while base < n {
+                    for off in 0..step {
+                        let (ra, rb) = (base + off, base + off + step);
+                        let (lo, hi) = w.split_at_mut(rb * cols);
+                        let row_a = &mut lo[ra * cols..(ra + 1) * cols];
+                        let row_b = &mut hi[..cols];
+                        for (x, y) in row_a.iter_mut().zip(row_b.iter_mut()) {
+                            let (u, v) = (*x, *y);
+                            *x = u + v;
+                            *y = u - v;
+                        }
+                    }
+                    base += pair;
+                }
+                step = pair;
+            }
+            let inv = 1.0 / (n as f32).sqrt();
+            w.iter_mut().for_each(|v| *v *= inv);
+            return;
+        }
+        // Tiled column-to-row transform (64 columns at a time -> <= 2 MiB scratch).
+        const TILE: usize = 64;
+        let mut buf = vec![0f32; TILE * n];
+        let mut c0 = 0;
+        while c0 < cols {
+            let ch = TILE.min(cols - c0);
+            for r in 0..n {
+                for j in 0..ch {
+                    buf[j * n + r] = w[r * cols + c0 + j];
+                }
+            }
+            self.apply_right(&mut buf[..ch * n]);
+            for r in 0..n {
+                for j in 0..ch {
+                    w[r * cols + c0 + j] = buf[j * n + r];
+                }
+            }
+            c0 += ch;
+        }
+    }
+
+    /// Calibration statistics of a rotated input: `x' = (x / γ) · Q`, so `H' = Qᵀ Γ⁻¹ H Γ⁻¹ Q`.
+    fn apply_stat(&self, st: &mut Stat, g: &[f32]) {
+        let n = g.len();
+        let inv: Vec<f32> = g.iter().map(|v| if *v != 0.0 { 1.0 / v } else { 0.0 }).collect();
+        if !st.h.is_empty() {
+            for i in 0..n {
+                let ii = inv[i];
+                for j in 0..n {
+                    st.h[i * n + j] *= ii * inv[j];
+                }
+            }
+            self.apply_right(&mut st.h);
+            self.apply_left_t(&mut st.h, n);
+        }
+        if !st.x.is_empty() {
+            st.x.chunks_mut(n).for_each(|row| row.iter_mut().zip(&inv).for_each(|(v, k)| *v *= k));
+            self.apply_right(&mut st.x);
+        }
+    }
+}
+
+/// Lightweight streaming plan for QuaRot Hadamard rotation (stores only tensor name rules +
+/// `O(n)` FWHT operator, never copying the model's weights into RAM).
+struct RotationPlan {
+    n: usize,
+    op: HadamardOp,
+    untied: bool,
+    /// Matrix name → preceding RMSNorm weight tensor name fused into its input columns.
+    input_norm: HashMap<String, String>,
+    /// Calibration input key → preceding RMSNorm weight tensor name.
+    stat_norm: HashMap<String, String>,
+    /// Matrix names whose output rows are left-multiplied by `Qᵀ` (`o_proj`, `down_proj`).
+    output_rot: HashSet<String>,
+    /// Bias names right-multiplied by `Q`.
+    bias_rot: HashSet<String>,
+    /// Norm names fused away (replaced by all-1 vectors on read).
+    fused_norms: HashSet<String>,
+}
+
+impl RotationPlan {
+    fn plan(shapes: &HashMap<String, Vec<u64>>, config: &Json, seed: u64) -> Result<RotationPlan> {
+        let mt = config.get("model_type").and_then(Json::as_str).unwrap_or("");
+        if mt.starts_with("gemma") || !shapes.contains_key("model.embed_tokens.weight") || !shapes.contains_key("model.norm.weight") {
+            bail!("Hadamard rotation supports Llama-style decoders with RMSNorm (model.embed_tokens, model.layers.N, model.norm); this model is {mt}");
+        }
+        let n = shapes["model.embed_tokens.weight"][1] as usize;
+        let op = HadamardOp::new(n, seed);
+        let mut input_norm = HashMap::new();
+        let mut stat_norm = HashMap::new();
+        let mut output_rot = HashSet::new();
+        let mut bias_rot = HashSet::new();
+        let mut fused_norms = HashSet::new();
+        let layers = (0..).take_while(|i| shapes.contains_key(&format!("model.layers.{i}.input_layernorm.weight"))).count();
+        for l in 0..layers {
+            let pre = format!("model.layers.{l}");
+            for (norm, group) in [("input_layernorm", ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj"].as_slice()), ("post_attention_layernorm", ["mlp.gate_proj", "mlp.up_proj"].as_slice())] {
+                let nn = format!("{pre}.{norm}.weight");
+                if shapes.contains_key(&format!("{pre}.{norm}.bias")) {
+                    bail!("Hadamard rotation needs RMSNorm (found a norm bias in {pre})");
+                }
+                for lin in group {
+                    let wn = format!("{pre}.{lin}.weight");
+                    if !shapes.contains_key(&wn) {
+                        bail!("Hadamard rotation: {wn} missing (Llama-style layers only)");
+                    }
+                    input_norm.insert(wn, nn.clone());
+                }
+                stat_norm.insert(format!("{pre}.{}.weight", group[0]), nn.clone());
+                fused_norms.insert(nn);
+            }
+            for lin in ["self_attn.o_proj", "mlp.down_proj"] {
                 let wn = format!("{pre}.{lin}.weight");
-                let Some(sh) = shapes.get(&wn) else { bail!("Hadamard rotation: {wn} missing (Llama-style layers only)") };
-                let mut w = read(&wn)?;
-                w.chunks_mut(sh[1] as usize).for_each(|row| row.iter_mut().zip(&g).for_each(|(v, k)| *v *= k));
-                out.insert(wn, times_q(&w, &q, n));
-            }
-            gammas.insert(format!("{pre}.{}.weight", group[0]), g);
-            out.insert(nn, vec![1.0; n]);
-        }
-        for lin in ["self_attn.o_proj", "mlp.down_proj"] {
-            let wn = format!("{pre}.{lin}.weight");
-            let Some(sh) = shapes.get(&wn) else { bail!("Hadamard rotation: {wn} missing") };
-            let (rows, cols) = (sh[0] as usize, sh[1] as usize);
-            let w = read(&wn)?;
-            let mut r = vec![0f32; rows * cols];
-            modeldive_analysis::linalg::sgemm(true, false, n, cols, n, 1.0, &q, &w, 0.0, &mut r);
-            out.insert(wn, r);
-            let bn = format!("{pre}.{lin}.bias");
-            if shapes.contains_key(&bn) {
-                out.insert(bn.clone(), times_q(&read(&bn)?, &q, n));
+                if !shapes.contains_key(&wn) {
+                    bail!("Hadamard rotation: {wn} missing");
+                }
+                output_rot.insert(wn);
+                let bn = format!("{pre}.{lin}.bias");
+                if shapes.contains_key(&bn) {
+                    bias_rot.insert(bn);
+                }
             }
         }
+        let untied = !shapes.contains_key("lm_head.weight");
+        input_norm.insert("lm_head.weight".into(), "model.norm.weight".into());
+        fused_norms.insert("model.norm.weight".into());
+        Ok(RotationPlan { n, op, untied, input_norm, stat_norm, output_rot, bias_rot, fused_norms })
     }
-    let g = read("model.norm.weight")?;
-    let tied = !shapes.contains_key("lm_head.weight");
-    let mut head = if tied { read("model.embed_tokens.weight")? } else { read("lm_head.weight")? };
-    head.chunks_mut(n).for_each(|row| row.iter_mut().zip(&g).for_each(|(v, k)| *v *= k));
-    out.insert("lm_head.weight".into(), times_q(&head, &q, n));
-    out.insert("model.norm.weight".into(), vec![1.0; n]);
-    Ok((out, tied, q, gammas))
-}
 
-/// Calibration statistics of a rotated input: x' = (x / γ) · Q, so H' = Qᵀ Γ⁻¹ H Γ⁻¹ Q.
-fn rotate_stat(st: &mut Stat, q: &[f32], g: &[f32]) {
-    let n = g.len();
-    let inv: Vec<f32> = g.iter().map(|v| if *v != 0.0 { 1.0 / v } else { 0.0 }).collect();
-    if !st.h.is_empty() {
-        let mut h = st.h.clone();
-        for i in 0..n {
-            for j in 0..n {
-                h[i * n + j] *= inv[i] * inv[j];
-            }
+    /// Reads one tensor from `read_src` and applies its QuaRot Hadamard rotation on the fly.
+    fn read_rotated(&self, name: &str, shapes: &HashMap<String, Vec<u64>>, read_src: &dyn Fn(&str) -> Result<Vec<f32>>) -> Result<Vec<f32>> {
+        if self.fused_norms.contains(name) {
+            return Ok(vec![1.0; self.n]);
         }
-        let hq = times_q(&h, q, n);
-        let mut out = vec![0f32; n * n];
-        modeldive_analysis::linalg::sgemm(true, false, n, n, n, 1.0, q, &hq, 0.0, &mut out);
-        st.h = out;
-    }
-    if !st.x.is_empty() {
-        st.x.chunks_mut(n).for_each(|row| row.iter_mut().zip(&inv).for_each(|(v, k)| *v *= k));
-        st.x = times_q(&st.x, q, n);
+        if name == "model.embed_tokens.weight" {
+            let mut w = read_src(name)?;
+            self.op.apply_right(&mut w);
+            return Ok(w);
+        }
+        if let Some(nn) = self.input_norm.get(name) {
+            let g = read_src(nn)?;
+            let mut w = if name == "lm_head.weight" && self.untied {
+                read_src("model.embed_tokens.weight")?
+            } else {
+                read_src(name)?
+            };
+            w.chunks_mut(self.n).for_each(|row| row.iter_mut().zip(&g).for_each(|(v, k)| *v *= k));
+            self.op.apply_right(&mut w);
+            return Ok(w);
+        }
+        if self.output_rot.contains(name) {
+            let cols = shapes.get(name).and_then(|s| s.get(1)).copied().unwrap_or(0) as usize;
+            let mut w = read_src(name)?;
+            self.op.apply_left_t(&mut w, cols);
+            return Ok(w);
+        }
+        if self.bias_rot.contains(name) {
+            let mut b = read_src(name)?;
+            self.op.apply_right(&mut b);
+            return Ok(b);
+        }
+        read_src(name)
     }
 }
 
@@ -1650,9 +1888,10 @@ fn quant_config(o: &HqOptions, d: Dtype, kept: &[String]) -> Json {
             "desc_act" => o.act_order,
             "sym" => o.sym,
             "damp_percent" => o.damp,
-            "true_sequential" => true,
+            "true_sequential" => o.true_sequential,
             "static_groups" => false,
             "lm_head" => false,
+            "modules_to_not_convert" => not_converted,
             "checkpoint_format" => "gptq",
             "format" => "gptq",
             "pack_dtype" => "int32",
@@ -1664,7 +1903,7 @@ fn quant_config(o: &HqOptions, d: Dtype, kept: &[String]) -> Json {
             "group_size" => o.group as i64,
             "zero_point" => true,
             "version" => "gemm",
-            "modules_to_not_convert" => Json::Null,
+            "modules_to_not_convert" => not_converted,
         },
         Method::Fp8 if o.hf_fp8 => obj! {
             "quant_method" => "fp8",
@@ -1805,8 +2044,162 @@ fn floats(name: &str, shape: &[u64], d: Dtype, x: &[f32]) -> (Decl, Vec<u8>) {
     raw(name, shape, d.code(), b)
 }
 
+const BNB_STATE_PAD: usize = 256;
+
+fn decl_only(name: &str, shape: &[u64], dtype: &str, elem_bytes: u64) -> Decl {
+    Decl { name: name.into(), shape: shape.to_vec(), dtype: dtype.into(), bytes: shape.iter().product::<u64>() * elem_bytes }
+}
+
+/// Deterministic Pass-1 safetensors declarations for one quantised matrix (exact byte sizes
+/// computed without loading weights or running quantisation).
+fn plan_decls_for_matrix(name: &str, rows: usize, cols: usize, d: Dtype, o: &HqOptions) -> Vec<Decl> {
+    let p = name.trim_end_matches(".weight");
+    let (r, c) = (rows as u64, cols as u64);
+    let ds = d.size() as u64;
+    let dc = d.code();
+    match o.method {
+        Method::Gptq | Method::Rtn => {
+            let g = cols.checked_div(o.group).unwrap_or(1) as u64;
+            let b = o.bits as u64;
+            vec![
+                decl_only(&format!("{p}.qweight"), &[c * b / 32, r], "I32", 4),
+                decl_only(&format!("{p}.qzeros"), &[g, r * b / 32], "I32", 4),
+                decl_only(&format!("{p}.scales"), &[g, r], "F16", 2),
+                decl_only(&format!("{p}.g_idx"), &[c], "I32", 4),
+            ]
+        }
+        Method::Awq => {
+            let g = (cols / o.group) as u64;
+            vec![
+                decl_only(&format!("{p}.qweight"), &[c, r / 8], "I32", 4),
+                decl_only(&format!("{p}.qzeros"), &[g, r / 8], "I32", 4),
+                decl_only(&format!("{p}.scales"), &[g, r], "F16", 2),
+            ]
+        }
+        Method::Fp8 => {
+            let sd = if o.hf_fp8 { Dtype::F32 } else { d };
+            let scale_name = if o.hf_fp8 { format!("{p}.weight_scale_inv") } else { format!("{p}.weight_scale") };
+            let scale_shape: Vec<u64> = match o.fp8_scheme {
+                Fp8Scheme::Tensor => vec![],
+                Fp8Scheme::Channel => vec![r, 1],
+                Fp8Scheme::Block => vec![r.div_ceil(128), c.div_ceil(128)],
+            };
+            vec![
+                decl_only(name, &[r, c], if o.e5m2 { "F8_E5M2" } else { "F8_E4M3" }, 1),
+                decl_only(&scale_name, &scale_shape, sd.code(), sd.size() as u64),
+            ]
+        }
+        Method::Nf4 | Method::Fp4 => {
+            let kind = if o.method == Method::Fp4 { "fp4" } else { "nf4" };
+            let numel = r * c;
+            let packed_len = numel.div_ceil(2);
+            let absmax_len = numel.div_ceil(o.bnb_block.max(1) as u64);
+            let mut out = vec![decl_only(name, &[packed_len, 1], "U8", 1)];
+            if o.double_quant {
+                let nested_len = absmax_len.div_ceil(256);
+                out.push(decl_only(&format!("{name}.absmax"), &[absmax_len], "U8", 1));
+                out.push(decl_only(&format!("{name}.quant_map"), &[16], "F32", 4));
+                out.push(decl_only(&format!("{name}.nested_absmax"), &[nested_len], "F32", 4));
+                out.push(decl_only(&format!("{name}.nested_quant_map"), &[256], "F32", 4));
+            } else {
+                out.push(decl_only(&format!("{name}.absmax"), &[absmax_len], "F32", 4));
+                out.push(decl_only(&format!("{name}.quant_map"), &[16], "F32", 4));
+            }
+            out.push(decl_only(&format!("{name}.quant_state.bitsandbytes__{kind}"), &[BNB_STATE_PAD as u64], "U8", 1));
+            out
+        }
+        Method::Int8 => vec![
+            decl_only(name, &[r, c], "I8", 1),
+            decl_only(&format!("{p}.SCB"), &[r], "F32", 4),
+        ],
+        Method::PackQuantized => {
+            let g = if o.group == 0 { cols } else { o.group };
+            let per = (32 / o.bits) as u64;
+            vec![
+                decl_only(&format!("{p}.weight_packed"), &[r, c / per], "I32", 4),
+                decl_only(&format!("{p}.weight_scale"), &[r, (cols / g) as u64], dc, ds),
+                decl_only(&format!("{p}.weight_shape"), &[2], "I64", 8),
+            ]
+        }
+        Method::SmoothQuant => vec![
+            decl_only(name, &[r, c], "I8", 1),
+            decl_only(&format!("{p}.weight_scale"), &[r, 1], dc, ds),
+        ],
+        Method::Exl2 => {
+            let qp = o.exl2_plan.get(name).cloned().unwrap_or_else(|| {
+                let (slot, mlp) = super::exl2::module_of(name).map(|m| (m.1, m.2)).unwrap_or((0, false));
+                super::exl2::fixed_option(o.bpw, cols, rows, slot, mlp)
+            });
+            let bg = qp.groups(cols);
+            let mut g_count = 0u64;
+            let mut out_row = 0u64;
+            let mut b = 0usize;
+            for (bi, &bits) in qp.bits.iter().enumerate() {
+                for _ in 0..bg[bi] {
+                    let a = b;
+                    b = (a + qp.group[bi]).min(cols);
+                    if a >= b {
+                        break;
+                    }
+                    g_count += 1;
+                    out_row += ((b - a) * bits as usize).div_ceil(32) as u64;
+                }
+            }
+            vec![
+                decl_only(&format!("{p}.q_invperm"), &[c], "I32", 4),
+                decl_only(&format!("{p}.q_scale_max"), &[g_count], "F16", 2),
+                decl_only(&format!("{p}.q_groups"), &[2 * g_count], "I16", 2),
+                decl_only(&format!("{p}.q_scale"), &[g_count, r / 8], "I32", 4),
+                decl_only(&format!("{p}.q_weight"), &[out_row, r], "I32", 4),
+            ]
+        }
+        Method::Quip => vec![
+            decl_only(&format!("{p}.Qidxs"), &[r, c / 32], "I64", 8),
+            decl_only(&format!("{p}.codebook_id"), &[], "I64", 8),
+            decl_only(&format!("{p}.SU"), &[c], "F16", 2),
+            decl_only(&format!("{p}.SV"), &[r], "F16", 2),
+            decl_only(&format!("{p}.Wscale"), &[], "F32", 4),
+        ],
+        Method::Hqq => {
+            let n_groups = (rows * cols) / o.group;
+            let (prow, pdt, pdt_sz) = if o.bits == 3 {
+                (n_groups.div_ceil(10), "I32", 4u64)
+            } else {
+                let parts = (8 / o.bits) as usize;
+                (if parts <= 1 { n_groups } else { n_groups / parts }, "U8", 1u64)
+            };
+            let n = n_groups as u64;
+            let compute = format!("torch.{}", dtype_name(d));
+            let pack_s = hqq_packing(o.bits);
+            let unpack_s = if o.bits == 3 { "torch.int32" } else { "torch.uint8" };
+            vec![
+                decl_only(&format!("{p}.W_q"), &[prow as u64, o.group as u64], pdt, pdt_sz),
+                decl_only(&format!("{p}.nbits"), &[], "I32", 4),
+                decl_only(&format!("{p}.group_size"), &[], "I32", 4),
+                decl_only(&format!("{p}.shape"), &[2], "I64", 8),
+                decl_only(&format!("{p}.scale"), &[n, 1], dc, ds),
+                decl_only(&format!("{p}.zero"), &[n, 1], dc, ds),
+                decl_only(&format!("{p}.axis"), &[], "I32", 4),
+                decl_only(&format!("{p}.packing"), &[pack_s.len() as u64], "U8", 1),
+                decl_only(&format!("{p}.unpack_view_dtype"), &[unpack_s.len() as u64], "U8", 1),
+                decl_only(&format!("{p}.view_as_float"), &[], "U8", 1),
+                decl_only(&format!("{p}.quant_scale"), &[], "U8", 1),
+                decl_only(&format!("{p}.quant_zero"), &[], "U8", 1),
+                decl_only(&format!("{p}.compute_dtype"), &[compute.len() as u64], "U8", 1),
+                decl_only(&format!("{p}.offload_meta"), &[], "U8", 1),
+                decl_only(&format!("{p}.encoded_state_dict"), &[], "U8", 1),
+                decl_only(&format!("{p}.stores_quant_config"), &[], "U8", 1),
+                decl_only(&format!("{p}.channel_wise"), &[], "U8", 1),
+                decl_only(&format!("{p}.optimize"), &[], "U8", 1),
+                decl_only(&format!("{p}.round_zero"), &[], "U8", 1),
+            ]
+        }
+    }
+}
+
 /// Quantise one matrix into its stored tensors; returns them and the dequantised error stats.
-fn encode_matrix(name: &str, w: &[f32], rows: usize, cols: usize, d: Dtype, o: &HqOptions, h: Option<&[f32]>) -> Result<Out> {
+#[allow(clippy::too_many_arguments)]
+fn encode_matrix(name: &str, w: &[f32], rows: usize, cols: usize, d: Dtype, o: &HqOptions, h: Option<&[f32]>, exl2_prep: Option<&super::exl2::Prepared>) -> Result<Out> {
     let p = name.trim_end_matches(".weight");
     let (r, c) = (rows as u64, cols as u64);
     Ok(match o.method {
@@ -1857,7 +2250,10 @@ fn encode_matrix(name: &str, w: &[f32], rows: usize, cols: usize, d: Dtype, o: &
                 out.push(floats(&format!("{name}.absmax"), &[absmax.len() as u64], Dtype::F32, &absmax));
                 out.push(floats(&format!("{name}.quant_map"), &[16], Dtype::F32, if fp4 { &FP4 } else { &NF4 }));
             }
-            let js = state.to_compact().into_bytes();
+            let mut js = state.to_compact().into_bytes();
+            if js.len() < BNB_STATE_PAD {
+                js.resize(BNB_STATE_PAD, b' ');
+            }
             out.push(raw(&format!("{name}.quant_state.bitsandbytes__{kind}"), &[js.len() as u64], "U8", js));
             out
         }
@@ -1893,9 +2289,16 @@ fn encode_matrix(name: &str, w: &[f32], rows: usize, cols: usize, d: Dtype, o: &
                 let (slot, mlp) = super::exl2::module_of(name).map(|m| (m.1, m.2)).unwrap_or((0, false));
                 super::exl2::fixed_option(o.bpw, cols, rows, slot, mlp)
             });
-            let prep = super::exl2::prepare(w, rows, cols, h)?;
-            let m = super::exl2::quantize(&prep, &qp);
-            super::exl2::pack(&prep, &m).into_iter().map(|(k, shape, dt, b)| raw(&format!("{p}.{k}"), &shape, dt, b)).collect()
+            let owned;
+            let prep = match exl2_prep {
+                Some(pr) => pr,
+                None => {
+                    owned = super::exl2::prepare(w, rows, cols, h)?;
+                    &owned
+                }
+            };
+            let m = super::exl2::quantize(prep, &qp);
+            super::exl2::pack(prep, &m)?.into_iter().map(|(k, shape, dt, b)| raw(&format!("{p}.{k}"), &shape, dt, b)).collect()
         }
         Method::Quip => {
             let seed = name.bytes().fold(o.seed ^ 0xC0DE, |a, b| a.wrapping_mul(0x100000001B3).wrapping_add(b as u64));
@@ -1955,6 +2358,18 @@ struct AwqGroup {
     prev: Option<String>,
 }
 
+/// Extracts the layer prefix (e.g. `model.layers.0`, `transformer.h.0`, `transformer.blocks.0`)
+/// regardless of nesting depth inside MoE expert modules.
+fn layer_prefix(name: &str) -> String {
+    let parts: Vec<&str> = name.split('.').collect();
+    if let Some(i) = parts.iter().position(|p| p.parse::<usize>().is_ok()) {
+        return parts[..=i].join(".");
+    }
+    let base = name.rsplit_once('.').map(|x| x.0).unwrap_or(name);
+    let parent = base.rsplit_once('.').map(|x| x.0).unwrap_or("");
+    parent.rsplit_once('.').map(|x| x.0).unwrap_or("").to_string()
+}
+
 fn awq_groups(names: &[String], all: &HashMap<String, Vec<u64>>) -> Vec<AwqGroup> {
     let mut out = Vec::new();
     let mut done = HashSet::new();
@@ -1967,21 +2382,55 @@ fn awq_groups(names: &[String], all: &HashMap<String, Vec<u64>>) -> Vec<AwqGroup
         members.iter().for_each(|m| {
             done.insert(m.clone());
         });
-        let base = n.rsplit_once('.').map(|x| x.0).unwrap_or(n);
-        let parent = base.rsplit_once('.').map(|x| x.0).unwrap_or("");
-        let layer = parent.rsplit_once('.').map(|x| x.0).unwrap_or("");
-        let find = |c: &str| -> Option<String> { all.contains_key(c).then(|| c.to_string()) };
-        let prev = if key.contains("q_proj.") {
-            find(&format!("{layer}.input_layernorm.weight"))
-        } else if key.contains("gate_proj.") {
-            find(&format!("{layer}.post_attention_layernorm.weight"))
+        let layer = layer_prefix(n);
+        let find_any = |cands: &[String]| -> Option<String> { cands.iter().find(|c| all.contains_key(*c)).cloned() };
+        let prev = if key.contains("q_proj.") || key.contains("qkv_proj.") || key.contains("c_attn.") || key.contains("query_key_value.") || key.contains(".query.") {
+            // Attention input projections: Llama/Qwen/Mistral/Gemma/Phi-3 (`input_layernorm`),
+            // GPT-2/Falcon (`ln_1`/`ln_attn`), OPT/RoBERTa (`self_attn_layer_norm`), Phi-2 (`input_layernorm`).
+            find_any(&[
+                format!("{layer}.input_layernorm.weight"),
+                format!("{layer}.ln_1.weight"),
+                format!("{layer}.ln_attn.weight"),
+                format!("{layer}.self_attn_layer_norm.weight"),
+            ])
+        } else if key.contains("gate_proj.")
+            || key.contains("gate_up_proj.")
+            || key.contains(".w1.")
+            || key.contains(".fc1.")
+            || key.contains(".c_fc.")
+            || key.contains("dense_h_to_4h.")
+        {
+            // MLP / MoE expert input projections: Gemma 2/3 (`pre_feedforward_layernorm`),
+            // Llama/Qwen/Mistral/Mixtral/Phi-3 (`post_attention_layernorm`), GPT-2 (`ln_2`),
+            // Falcon (`ln_mlp` or `input_layernorm` for parallel blocks), OPT (`final_layer_norm`).
+            find_any(&[
+                format!("{layer}.pre_feedforward_layernorm.weight"),
+                format!("{layer}.post_attention_layernorm.weight"),
+                format!("{layer}.ln_2.weight"),
+                format!("{layer}.ln_mlp.weight"),
+                format!("{layer}.final_layer_norm.weight"),
+                format!("{layer}.input_layernorm.weight"),
+            ])
         } else if n.contains("down_proj.") {
-            find(&n.replace("down_proj.", "up_proj."))
+            let up = n.replace("down_proj.", "up_proj.");
+            let gate_up = n.replace("down_proj.", "gate_up_proj.");
+            match (all.get(&up), all.get(&gate_up), all.get(n)) {
+                (Some(us), _, Some(ds)) if us.len() == 2 && ds.len() == 2 && us[0] == ds[1] => Some(up),
+                (_, Some(gus), Some(ds)) if gus.len() == 2 && ds.len() == 2 && gus[0] == 2 * ds[1] => Some(gate_up),
+                _ => None,
+            }
+        } else if n.contains(".w2.") {
+            let w3 = n.replace(".w2.", ".w3.");
+            match (all.get(&w3), all.get(n)) {
+                (Some(ws), Some(ds)) if ws.len() == 2 && ds.len() == 2 && ws[0] == ds[1] => Some(w3),
+                _ => None,
+            }
         } else if n.contains("o_proj.") {
-            // Only when v_proj's output matches o_proj's input (no grouped-query sharing).
+            // Only when v_proj's output dimension matches o_proj's input dimension (`vs[0] == os[1]`),
+            // allowing non-square o_proj (e.g. Gemma 2/3, Qwen3) while still rejecting GQA sharing.
             let v = n.replace("o_proj.", "v_proj.");
             match (all.get(&v), all.get(n)) {
-                (Some(vs), Some(os)) if vs == os => Some(v),
+                (Some(vs), Some(os)) if vs.len() == 2 && os.len() == 2 && vs[0] == os[1] => Some(v),
                 _ => None,
             }
         } else {
@@ -1992,7 +2441,8 @@ fn awq_groups(names: &[String], all: &HashMap<String, Vec<u64>>) -> Vec<AwqGroup
     out
 }
 
-/// Quantise `src` into a Hugging Face quantised folder at `out_dir`.
+/// Quantise `src` into a Hugging Face quantised folder at `out_dir`, streaming tensor-by-tensor
+/// in two passes into sharded `<= 4.5 GB` safetensors (zero whole-model RAM accumulation).
 pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &str)) -> Result<Json> {
     let started = std::time::Instant::now();
     o.check()?;
@@ -2003,6 +2453,8 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
     if modeldive_core::readers::hfquant::is_hf_quant(source.as_ref()) || modeldive_core::readers::mlx::is_mlx(source.as_ref()) {
         // Quantising an already quantised model works from its dequantised values; say so.
     }
+    let src_config = source.config();
+    let is_gemma = src_config.get("model_type").and_then(Json::as_str).is_some_and(|m| m.starts_with("gemma"));
     let mut picks = plan_picks(source.as_ref(), o);
     let mut shapes: HashMap<String, Vec<u64>> = picks.iter().map(|p| (p.name.clone(), p.shape.clone())).collect();
     let qnames: Vec<String> = picks.iter().filter(|p| p.quant).map(|p| p.name.clone()).collect();
@@ -2010,20 +2462,13 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
         bail!("No weight matrix of this model fits {} (shapes, group size or the skip list rule them all out)", o.method.name());
     }
     let model_dtype = picks.iter().find(|p| p.quant).map(|p| p.dtype).unwrap_or(Dtype::BF16);
-    let read_src = |n: &str| -> Result<Vec<f32>> {
-        let numel: u64 = shapes.get(n).map(|s| s.iter().product()).unwrap_or(0);
-        source.read_range(n, 0, numel)
+    // Streaming Hadamard rotation plan (`O(n)` RAM, zero weight copy!).
+    let rotation: Option<RotationPlan> = if o.rotate {
+        Some(RotationPlan::plan(&shapes, &src_config, o.seed)?)
+    } else {
+        None
     };
-    // Rotation first: every later step sees the rotated tensors.
-    let mut changed: HashMap<String, Vec<f32>> = HashMap::new();
-    let mut rotation: Option<(Vec<f32>, HashMap<String, Vec<f32>>)> = None;
-    let mut untied = false;
-    if o.rotate {
-        let (t, tied, q, gammas) = rotate_model(&shapes, &read_src, &source.config(), o.seed, &|f, m| progress(0.05 * f, m))?;
-        changed = t;
-        rotation = Some((q, gammas));
-        untied = tied;
-    }
+    let untied = rotation.as_ref().is_some_and(|r| r.untied);
     if untied {
         let e = &shapes["model.embed_tokens.weight"];
         picks.push(Pick { name: "lm_head.weight".into(), shape: e.clone(), dtype: model_dtype, quant: false });
@@ -2032,9 +2477,15 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
         shapes.extend(picks.iter().map(|p| (p.name.clone(), p.shape.clone())));
         shapes
     };
-    let read = |n: &str| -> Result<Vec<f32>> {
+    let read_raw = |n: &str| -> Result<Vec<f32>> {
         let numel: u64 = shapes.get(n).map(|s| s.iter().product()).unwrap_or(0);
         source.read_range(n, 0, numel)
+    };
+    let read_eff = |n: &str| -> Result<Vec<f32>> {
+        match &rotation {
+            Some(rot) => rot.read_rotated(n, &shapes, &read_raw),
+            None => read_raw(n),
+        }
     };
     // Calibration: only for methods that use it, and only where the engine runs the model on text.
     let mut calibration = "none".to_string();
@@ -2109,11 +2560,10 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
         let sequential = o.sequential && model.is_some() && matches!(o.method, Method::Gptq | Method::Awq);
         for (_, names) in by_layer {
             if sequential {
-                // One layer per pass: its statistics come after the earlier layers are quantised.
                 if !cur.is_empty() {
                     passes.push(std::mem::take(&mut cur));
                 }
-                if o.true_sequential {
+                if o.true_sequential && o.method != Method::Awq {
                     // Module order inside the layer: attention inputs, attention output, MLP inputs, MLP output.
                     let rank = |n: &str| ["q_proj", "o_proj", "gate_proj", "down_proj"].iter().position(|k| input_key(n).contains(k)).unwrap_or(4);
                     let mut groups: Vec<(usize, Vec<String>)> = Vec::new();
@@ -2145,22 +2595,89 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
     }
     let mut o_plan = o.clone();
     let mut exl2_report = Json::Null;
+    let mut exl2_cached: HashMap<String, super::exl2::Prepared> = HashMap::new();
     if o.method == Method::Exl2 {
-        exl2_report = exl2_measure(&mut o_plan, out_dir, &passes, &qnames, &shapes, &read, &|pass| match &model {
-            Some(m) => collect(m, &ids, o, &pass.iter().cloned().collect(), &|_, _| {}, 0.0, 0.0),
-            None => Ok(HashMap::new()),
-        }, progress)?;
+        let (rep, cached) = exl2_measure(
+            &mut o_plan,
+            out_dir,
+            &passes,
+            &qnames,
+            &shapes,
+            &read_eff,
+            &|pass| match &model {
+                Some(m) => collect(m, &ids, o, &pass.iter().cloned().collect(), &|_, _| {}, 0.0, 0.0),
+                None => Ok(HashMap::new()),
+            },
+            progress,
+        )?;
+        exl2_report = rep;
+        exl2_cached = cached;
     }
     let o = &o_plan;
-    let n_passes = passes.len() as f64;
+
+    // Pass 1: Plan deterministic emission order & safetensors shard layout (`<= 4.5 GB` per shard).
+    // Attach each layer's unquantised tensors (norms, biases) to the last pass touching that layer
+    // so AWQ/SmoothQuant folding finishes before they stream out; global tensors stream at the end.
+    let mut last_pass_for_layer: HashMap<usize, usize> = HashMap::new();
+    for (pi, pass) in passes.iter().enumerate() {
+        for n in pass {
+            if let Some(l) = layer_of(n) {
+                last_pass_for_layer.insert(l, pi);
+            }
+        }
+    }
+    let mut flush_after_pass: Vec<Vec<usize>> = vec![Vec::new(); passes.len()];
+    let mut trailing_unquant: Vec<usize> = Vec::new();
+    for (idx, p) in picks.iter().enumerate() {
+        if p.quant {
+            continue;
+        }
+        if let Some(pi) = layer_of(&p.name).and_then(|l| last_pass_for_layer.get(&l).copied()) {
+            flush_after_pass[pi].push(idx);
+        } else {
+            trailing_unquant.push(idx);
+        }
+    }
+    // Pre-compute each pass's exact quantisation emission order so Pass 1 decls and Pass 2 writes match 1-to-1.
+    let pass_orders: Vec<Vec<String>> = passes
+        .iter()
+        .map(|pass| {
+            if matches!(o.method, Method::Awq | Method::SmoothQuant) {
+                awq_groups(pass, &shapes).into_iter().flat_map(|g| g.linears).collect()
+            } else {
+                pass.clone()
+            }
+        })
+        .collect();
+    let mut decl_groups: Vec<Vec<Decl>> = Vec::new();
+    for (pi, order_names) in pass_orders.iter().enumerate() {
+        for n in order_names {
+            let (rows, cols) = (shapes[n][0] as usize, shapes[n][1] as usize);
+            decl_groups.push(plan_decls_for_matrix(n, rows, cols, model_dtype, o));
+        }
+        for &idx in &flush_after_pass[pi] {
+            let p = &picks[idx];
+            decl_groups.push(vec![Decl::new(&p.name, &p.shape, p.dtype)]);
+        }
+    }
+    for &idx in &trailing_unquant {
+        let p = &picks[idx];
+        decl_groups.push(vec![Decl::new(&p.name, &p.shape, p.dtype)]);
+    }
+    std::fs::create_dir_all(out_dir)?;
+    let mut writer = ShardedStWriter::create(out_dir, Some(&out_dir.join("model.safetensors")), decl_groups, vec![("format".into(), "pt".into())], MAX_SHARD_BYTES)?;
+
+    // Pass 2: Stream each pass's quantised & layer-local unquantised tensors directly to disk.
+    let n_passes = passes.len().max(1) as f64;
     let total_q: u64 = qnames.iter().map(|n| shapes[n].iter().product::<u64>()).sum();
     let mut done_q = 0u64;
-    let mut encoded: HashMap<String, Out> = HashMap::new();
-    // AWQ changes neighbouring float tensors (norms, previous linears) by its scales (`changed`).
+    // Only holds layer-local AWQ/SmoothQuant modified tensors for the CURRENT pass (flushed & dropped right after).
+    let mut changed: HashMap<String, Vec<f32>> = HashMap::new();
     let mut errors: Vec<Json> = Vec::new();
     let mut deq_pass: HashMap<String, Vec<f32>> = HashMap::new();
     let mut seq_updates = 0usize;
     let mut block_groups: Vec<Json> = Vec::new();
+    let mut q_written_bytes = 0u64;
     for (pi, pass) in passes.iter().enumerate() {
         let base = 0.9 * pi as f64 / n_passes;
         let span = 0.9 / n_passes;
@@ -2171,22 +2688,20 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
                 None => HashMap::new(),
             },
         };
-        if let Some((q, gammas)) = &rotation {
-            // The model ran unrotated; carry its statistics into the rotated basis.
+        if let Some(rot) = &rotation {
             for (k, st) in stats.iter_mut() {
-                if let Some(g) = gammas.get(k) {
-                    rotate_stat(st, q, g);
+                if let Some(nn) = rot.stat_norm.get(k) {
+                    let g = read_raw(nn)?;
+                    rot.op.apply_stat(st, &g);
                 }
             }
         }
-        let mut order: Vec<Vec<String>> = Vec::new();
         if o.method == Method::Awq {
-            // Scale search per group (in model order), clipping, then codes.
             for g in awq_groups(pass, &shapes) {
                 modeldive_core::stop::check()?;
                 let key = input_key(&g.linears[0]);
                 let cols = shapes[&g.linears[0]][1] as usize;
-                let mut ws: Vec<Vec<f32>> = g.linears.iter().map(|n| changed.remove(n).map(Ok).unwrap_or_else(|| read(n))).collect::<Result<_>>()?;
+                let mut ws: Vec<Vec<f32>> = g.linears.iter().map(|n| changed.remove(n).map(Ok).unwrap_or_else(|| read_eff(n))).collect::<Result<_>>()?;
                 if let Some(st) = stats.get(&key).filter(|s| s.tokens > 0) {
                     let tokens = st.tokens;
                     let mut x = st.x.clone();
@@ -2194,8 +2709,8 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
                         let rows: Vec<usize> = g.linears.iter().map(|n| shapes[n][0] as usize).collect();
                         let lin: Vec<(&[f32], usize)> = ws.iter().zip(&rows).map(|(w, &r)| (w.as_slice(), r)).collect();
                         let blk = if o.awq_block_loss {
-                            let cur = |n: &str| -> Result<Vec<f32>> { changed.get(n).cloned().map(Ok).unwrap_or_else(|| read(n)) };
-                            awq_block(&g.linears, &shapes, &cur, &source.config(), o.chunk.max(8).min(model.as_ref().map(|m| m.max_positions.max(8)).unwrap_or(usize::MAX)))
+                            let cur = |n: &str| -> Result<Vec<f32>> { changed.get(n).cloned().map(Ok).unwrap_or_else(|| read_eff(n)) };
+                            awq_block(&g.linears, &shapes, &cur, &src_config, o.chunk.max(8).min(model.as_ref().map(|m| m.max_positions.max(8)).unwrap_or(usize::MAX)))
                         } else {
                             None
                         };
@@ -2210,13 +2725,17 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
                         for w in ws.iter_mut() {
                             w.iter_mut().enumerate().for_each(|(i, v)| *v *= s[i % cols]);
                         }
-                        let mut pv = changed.remove(prev).map(Ok).unwrap_or_else(|| read(prev))?;
+                        let mut pv = changed.remove(prev).map(Ok).unwrap_or_else(|| read_eff(prev))?;
                         let pshape = &shapes[prev];
                         if pshape.len() == 1 {
-                            pv.iter_mut().zip(&s).for_each(|(v, k)| *v /= k);
+                            if is_gemma {
+                                pv.iter_mut().zip(&s).for_each(|(v, k)| *v = (1.0 + *v) / k - 1.0);
+                            } else {
+                                pv.iter_mut().zip(&s).for_each(|(v, k)| *v /= k);
+                            }
                             let bias = prev.replace(".weight", ".bias");
                             if shapes.contains_key(&bias) {
-                                let mut b = changed.remove(&bias).map(Ok).unwrap_or_else(|| read(&bias))?;
+                                let mut b = changed.remove(&bias).map(Ok).unwrap_or_else(|| read_eff(&bias))?;
                                 b.iter_mut().zip(&s).for_each(|(v, k)| *v /= k);
                                 changed.insert(bias, b);
                             }
@@ -2229,7 +2748,7 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
                             }
                             let bias = prev.replace(".weight", ".bias");
                             if shapes.contains_key(&bias) {
-                                let mut b = changed.remove(&bias).map(Ok).unwrap_or_else(|| read(&bias))?;
+                                let mut b = changed.remove(&bias).map(Ok).unwrap_or_else(|| read_eff(&bias))?;
                                 b[off..].iter_mut().zip(&s).for_each(|(v, k)| *v /= k);
                                 changed.insert(bias, b);
                             }
@@ -2247,28 +2766,29 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
                 for (n, w) in g.linears.iter().zip(ws) {
                     changed.insert(n.clone(), w);
                 }
-                order.push(g.linears.clone());
             }
         } else if o.method == Method::SmoothQuant {
-            // llm-compressor's default mappings: q/k/v ← input_layernorm, gate/up ←
-            // post_attention_layernorm (norm-preceded groups only).
             for g in awq_groups(pass, &shapes) {
                 modeldive_core::stop::check()?;
                 let key = input_key(&g.linears[0]);
                 let cols = shapes[&g.linears[0]][1] as usize;
                 if let (Some(prev), Some(st)) = (g.prev.as_ref().filter(|p| shapes[*p].len() == 1), stats.get(&key).filter(|s| !s.amax.is_empty())) {
-                    let mut ws: Vec<Vec<f32>> = g.linears.iter().map(|n| changed.remove(n).map(Ok).unwrap_or_else(|| read(n))).collect::<Result<_>>()?;
+                    let mut ws: Vec<Vec<f32>> = g.linears.iter().map(|n| changed.remove(n).map(Ok).unwrap_or_else(|| read_eff(n))).collect::<Result<_>>()?;
                     let s = smooth_scales(&st.amax, &ws.iter().map(|w| w.as_slice()).collect::<Vec<_>>(), cols, o.alpha as f32);
                     let round = |v: f32| round_to(v, model_dtype);
                     for w in ws.iter_mut() {
                         w.iter_mut().enumerate().for_each(|(i, v)| *v = round(*v * s[i % cols]));
                     }
-                    let mut pv = changed.remove(prev).map(Ok).unwrap_or_else(|| read(prev))?;
-                    pv.iter_mut().zip(&s).for_each(|(v, k)| *v = round(*v / k));
+                    let mut pv = changed.remove(prev).map(Ok).unwrap_or_else(|| read_eff(prev))?;
+                    if is_gemma {
+                        pv.iter_mut().zip(&s).for_each(|(v, k)| *v = round((1.0 + *v) / k - 1.0));
+                    } else {
+                        pv.iter_mut().zip(&s).for_each(|(v, k)| *v = round(*v / k));
+                    }
                     changed.insert(prev.clone(), pv);
                     let bias = prev.replace(".weight", ".bias");
                     if shapes.contains_key(&bias) {
-                        let mut b = changed.remove(&bias).map(Ok).unwrap_or_else(|| read(&bias))?;
+                        let mut b = changed.remove(&bias).map(Ok).unwrap_or_else(|| read_eff(&bias))?;
                         b.iter_mut().zip(&s).for_each(|(v, k)| *v = round(*v / k));
                         changed.insert(bias, b);
                     }
@@ -2276,98 +2796,74 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
                         changed.insert(n.clone(), w);
                     }
                 }
-                order.push(g.linears.clone());
             }
-        } else {
-            order = pass.iter().map(|n| vec![n.clone()]).collect();
         }
-        for names in order {
-            for n in names {
-                modeldive_core::stop::check()?;
-                let (rows, cols) = (shapes[&n][0] as usize, shapes[&n][1] as usize);
-                let w = changed.remove(&n).map(Ok).unwrap_or_else(|| read(&n))?;
-                let h = stats.get(&input_key(&n)).filter(|s| !s.h.is_empty()).map(|s| s.h.as_slice());
-                let enc = encode_matrix(&n, &w, rows, cols, model_dtype, o, h)?;
-                // Live fidelity: the relative error of this matrix (dequantised through the reader's decoder).
-                let deq = dequant_out(&n, &enc, rows, cols);
-                let err = rel_err(&w, &deq);
-                errors.push(obj! { "name" => n.as_str(), "rel_err" => err });
-                done_q += (rows * cols) as u64;
-                progress(base + span * (0.3 + 0.7 * done_q as f64 / total_q.max(1) as f64 * n_passes / (pi as f64 + 1.0)).min(span), &format!("{} {n} · error {:.4}", o.method.name(), err));
-                if o.sequential {
-                    deq_pass.insert(n.clone(), deq);
-                }
-                encoded.insert(n, enc);
+        // Encode and immediately stream each quantised matrix to disk (zero whole-model HashMap!).
+        for n in &pass_orders[pi] {
+            modeldive_core::stop::check()?;
+            let (rows, cols) = (shapes[n][0] as usize, shapes[n][1] as usize);
+            let w = changed.remove(n).map(Ok).unwrap_or_else(|| read_eff(n))?;
+            let h = stats.get(&input_key(n)).filter(|s| !s.h.is_empty()).map(|s| s.h.as_slice());
+            let prep = exl2_cached.remove(n);
+            let enc = encode_matrix(n, &w, rows, cols, model_dtype, o, h, prep.as_ref())?;
+            let deq = dequant_out(n, &enc, rows, cols);
+            let err = rel_err(&w, &deq);
+            errors.push(obj! { "name" => n.as_str(), "rel_err" => err });
+            done_q += (rows * cols) as u64;
+            progress(base + span * (0.3 + 0.7 * done_q as f64 / total_q.max(1) as f64 * n_passes / (pi as f64 + 1.0)).min(span), &format!("{} {n} · error {:.4}", o.method.name(), err));
+            if o.sequential {
+                deq_pass.insert(n.clone(), deq);
+            }
+            for (_, b) in enc {
+                q_written_bytes += b.len() as u64;
+                writer.tensor(&b)?;
             }
         }
         if let (true, Some(m)) = (o.sequential, model.as_mut()) {
-            // Later layers now see this layer quantised (and AWQ's rescaled norms).
-            let norms: HashMap<String, Vec<f32>> = changed.iter().filter(|(k, _)| k.contains("layernorm")).map(|(k, v)| (k.clone(), v.clone())).collect();
+            let norms: HashMap<String, Vec<f32>> = changed.iter().filter(|(k, _)| k.contains("norm") || k.contains("ln_")).map(|(k, v)| (k.clone(), v.clone())).collect();
             seq_updates += m.replace_weights(&|name| deq_pass.get(name).cloned().or_else(|| norms.get(name).cloned()));
             deq_pass.clear();
         }
+        // Immediately stream layer-local unquantised tensors (norms, biases) and drop them from `changed`.
+        for &idx in &flush_after_pass[pi] {
+            modeldive_core::stop::check()?;
+            let p = &picks[idx];
+            let x = match changed.remove(&p.name) {
+                Some(v) => v,
+                None => read_eff(&p.name)?,
+            };
+            let mut b = Vec::with_capacity(x.len() * p.dtype.size());
+            p.dtype.encode(&x, &mut b);
+            writer.tensor(&b)?;
+        }
     }
     drop(model);
-    // Write: source order, quantised tensors replaced by their stored pieces.
-    std::fs::create_dir_all(out_dir)?;
-    let path = out_dir.join("model.safetensors");
-    let part = path.with_extension("safetensors.part");
-    let mut decls = Vec::new();
-    for p in &picks {
-        match encoded.get(&p.name) {
-            Some(e) => decls.extend(e.iter().map(|x| x.0.clone())),
-            None => decls.push(Decl::new(&p.name, &p.shape, p.dtype)),
-        }
+    // Stream trailing global unquantised tensors (embeddings, final norm, lm_head).
+    for (i, &idx) in trailing_unquant.iter().enumerate() {
+        modeldive_core::stop::check()?;
+        let p = &picks[idx];
+        progress(0.9 + 0.1 * i as f64 / trailing_unquant.len().max(1) as f64, &format!("writing {}", p.name));
+        let x = match changed.remove(&p.name) {
+            Some(v) => v,
+            None => read_eff(&p.name)?,
+        };
+        let mut b = Vec::with_capacity(x.len() * p.dtype.size());
+        p.dtype.encode(&x, &mut b);
+        writer.tensor(&b)?;
     }
-    let metadata = vec![("format".to_string(), "pt".to_string())];
-    let mut w = StWriter::create(&part, decls, &metadata)?;
-    let r = (|| -> Result<()> {
-        for (i, p) in picks.iter().enumerate() {
-            modeldive_core::stop::check()?;
-            progress(0.9 + 0.1 * i as f64 / picks.len() as f64, &format!("writing {}", p.name));
-            match encoded.remove(&p.name) {
-                Some(e) => {
-                    for (_, b) in e {
-                        w.tensor(&b)?;
-                    }
-                }
-                None => {
-                    let x = match changed.remove(&p.name) {
-                        Some(v) => v,
-                        None => read(&p.name)?,
-                    };
-                    let mut b = Vec::with_capacity(x.len() * p.dtype.size());
-                    p.dtype.encode(&x, &mut b);
-                    w.tensor(&b)?;
-                }
-            }
-        }
-        Ok(())
-    })();
-    let written = match r {
-        Ok(()) => w.finish()?,
-        Err(e) => {
-            drop(w);
-            std::fs::remove_file(&part).ok();
-            return Err(e);
-        }
-    };
-    if let Err(e) = std::fs::rename(&part, &path) {
-        std::fs::remove_file(&part).ok();
-        return Err(e.into());
-    }
+    let (written, files) = writer.finish()?;
     let src_dir = source.folder();
     super::tools::copy_sidecars(&src_dir, out_dir);
     let mut config = match std::fs::read_to_string(src_dir.join("config.json")).ok().and_then(|t| Json::parse(&t).ok()) {
         Some(c) => c,
-        None => source.config(),
+        None => src_config,
     };
     let mut kept: Vec<String> = picks.iter().filter(|p| !p.quant && p.shape.len() == 2 && p.name.ends_with(".weight")).map(|p| p.name.trim_end_matches(".weight").to_string()).collect();
-    // A tied output head has no tensor of its own but is a Linear the loaders would convert.
     if !kept.iter().any(|k| k == "lm_head") {
         kept.push("lm_head".into());
     }
     config.remove("quantization");
+    config.remove("modeldive_interleaved_rope");
     if untied {
         config.insert("tie_word_embeddings", false);
     }
@@ -2375,10 +2871,10 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
     if config.get("torch_dtype").is_none() && config.get("dtype").is_none() {
         config.insert("torch_dtype", dtype_name(model_dtype));
     }
-    std::fs::write(out_dir.join("config.json"), config.to_pretty())?;
+    modeldive_core::map::atomic_write(&out_dir.join("config.json"), config.to_pretty().as_bytes())?;
     let qbytes: u64 = picks.iter().filter(|p| p.quant).map(|p| p.shape.iter().product::<u64>()).sum();
     let mean_err = errors.iter().filter_map(|e| e.get("rel_err").and_then(Json::as_f64)).sum::<f64>() / errors.len().max(1) as f64;
-    let qstored = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(written) - picks.iter().filter(|p| !p.quant).map(|p| p.shape.iter().product::<u64>() * p.dtype.size() as u64).sum::<u64>();
+    let qstored = q_written_bytes;
     // A Hessian X·Xᵀ from fewer tokens than input columns is rank deficient: GPTQ then fits the
     // calibration text instead of the model (the part-B2 sequential row used 2.6 k tokens).
     let widest = qnames.iter().map(|n| shapes[n][1] as usize).max().unwrap_or(0);
@@ -2392,6 +2888,7 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
         "format" => format_name(o),
         "method" => o.method.name(),
         "output" => out_dir.to_string_lossy().to_string(),
+        "files" => Json::Array(files.into_iter().map(Json::Str).collect()),
         "bytes" => written as i64,
         "in_bytes" => source.tensors().iter().map(|t| t.nbytes).sum::<u64>() as i64,
         "quantised" => qnames.len() as i64,
@@ -2602,9 +3099,12 @@ fn exl2_measure(
     read: &dyn Fn(&str) -> Result<Vec<f32>>,
     stats_for: &dyn Fn(&[String]) -> Result<HashMap<String, Stat>>,
     progress: &dyn Fn(f64, &str),
-) -> Result<Json> {
+) -> Result<(Json, HashMap<String, super::exl2::Prepared>)> {
     use super::exl2;
     let started = std::time::Instant::now();
+    let mut cached: HashMap<String, exl2::Prepared> = HashMap::new();
+    let mut cached_bytes = 0u64;
+    let cache_budget = o.stats_budget.max(128 << 20);
     let measurement: Json = match &o.measurement {
         Some(p) => {
             let j = Json::parse(&std::fs::read_to_string(p).map_err(|e| Error::new(format!("{p}: {e}")))?).map_err(|e| Error::new(format!("{p}: {}", e.0)))?;
@@ -2635,6 +3135,11 @@ fn exl2_measure(
                         let (e, base) = exl2::output_error(&prep, &m);
                         measured.insert(qp.desc(), (e, base, qp.total_bits(cols, rows, bias)));
                     }
+                    let prep_bytes = ((prep.wt.len() + prep.hinv.len() + prep.hp.len()) * 4) as u64;
+                    if cached_bytes.saturating_add(prep_bytes) <= cache_budget {
+                        cached_bytes += prep_bytes;
+                        cached.insert(n.clone(), prep);
+                    }
                     progress(0.45 * done as f64 / total.max(1) as f64, &format!("EXL2 measuring {n} ({} options)", measured.len()));
                     match modules.iter_mut().find(|m| m.0 == module) {
                         Some(m) => {
@@ -2653,7 +3158,10 @@ fn exl2_measure(
     };
     let measure_seconds = started.elapsed().as_secs_f64();
     std::fs::create_dir_all(out_dir)?;
-    std::fs::write(out_dir.join("measurement.json"), obj! { "measurement" => measurement.clone(), "modeldive" => obj! { "error" => "Hessian-weighted output error of each module's linears", "seconds" => measure_seconds } }.to_pretty())?;
+    modeldive_core::map::atomic_write(
+        &out_dir.join("measurement.json"),
+        obj! { "measurement" => measurement.clone(), "modeldive" => obj! { "error" => "Hessian-weighted output error of each module's linears", "seconds" => measure_seconds } }.to_pretty().as_bytes(),
+    )?;
     // Slots in model order; the budget covers the matrices of measured modules.
     let mut keys: Vec<String> = Vec::new();
     let mut numel = 0u64;
@@ -2694,14 +3202,17 @@ fn exl2_measure(
         }
         strategy.push(obj! { "module" => k.as_str(), "option" => i as i64, "accuracy" => r.get("accuracy").cloned().unwrap_or(Json::Null), "total_bits" => r.get("total_bits").cloned().unwrap_or(Json::Null) });
     }
-    Ok(obj! {
-        "target_bpw" => o.bpw,
-        "planned_bpw" => bits_total as f64 / numel.max(1) as f64,
-        "modules" => keys.len() as i64,
-        "measured" => o.measurement.is_none(),
-        "measure_seconds" => measure_seconds,
-        "strategy" => Json::Array(strategy),
-    })
+    Ok((
+        obj! {
+            "target_bpw" => o.bpw,
+            "planned_bpw" => bits_total as f64 / numel.max(1) as f64,
+            "modules" => keys.len() as i64,
+            "measured" => o.measurement.is_none(),
+            "measure_seconds" => measure_seconds,
+            "strategy" => Json::Array(strategy),
+        },
+        cached,
+    ))
 }
 
 /// The block an AWQ group is scored on (AutoAWQ `module2inspect`), for Llama / Qwen2 / Mistral
@@ -2922,13 +3433,19 @@ mod tests {
         assert!(rel_err(&w, &d) < 0.15);
         for scheme in [Fp8Scheme::Tensor, Fp8Scheme::Channel, Fp8Scheme::Block] {
             let o = HqOptions { method: Method::Fp8, fp8_scheme: scheme, ..Default::default() };
-            let enc = encode_matrix("a.weight", &w, rows, cols, Dtype::F32, &o, None).unwrap();
+            let enc = encode_matrix("a.weight", &w, rows, cols, Dtype::F32, &o, None, None).unwrap();
+            let planned = plan_decls_for_matrix("a.weight", rows, cols, Dtype::F32, &o);
+            assert_eq!(planned.len(), enc.len());
+            for (pd, (ed, eb)) in planned.iter().zip(&enc) {
+                assert_eq!(pd.name, ed.name);
+                assert_eq!(pd.bytes, eb.len() as u64);
+            }
             assert!(rel_err(&w, &dequant_out("a.weight", &enc, rows, cols)) < 0.05);
         }
         assert_eq!(from_e5m2(to_e5m2(1.5)), 1.5);
         assert_eq!(from_e5m2(to_e5m2(57344.0)), 57344.0);
         let o = HqOptions { method: Method::Int8, ..Default::default() };
-        let enc = encode_matrix("a.weight", &w, rows, cols, Dtype::F32, &o, None).unwrap();
+        let enc = encode_matrix("a.weight", &w, rows, cols, Dtype::F32, &o, None, None).unwrap();
         assert!(rel_err(&w, &dequant_out("a.weight", &enc, rows, cols)) < 0.02);
     }
 
@@ -2947,6 +3464,24 @@ mod tests {
                 }
             }
         }
+        // Streaming O(n log n) HadamardOp must match dense `random_hadamard` on Pow2, Table, and Factor widths.
+        for n in [64usize, 48, 20, 24] {
+            let q = random_hadamard(n, 7);
+            let op = HadamardOp::new(n, 7);
+            let a = sample(5, n, 11);
+            let mut fast_r = a.clone();
+            op.apply_right(&mut fast_r);
+            let mut ref_r = vec![0f32; a.len()];
+            modeldive_analysis::linalg::sgemm(false, false, 5, n, n, 1.0, &a, &q, 0.0, &mut ref_r);
+            assert!(rel_err(&ref_r, &fast_r) < 1e-5, "apply_right mismatch for n={n}");
+
+            let w = sample(n, 7, 13);
+            let mut fast_l = w.clone();
+            op.apply_left_t(&mut fast_l, 7);
+            let mut ref_l = vec![0f32; w.len()];
+            modeldive_analysis::linalg::sgemm(true, false, n, 7, n, 1.0, &q, &w, 0.0, &mut ref_l);
+            assert!(rel_err(&ref_l, &fast_l) < 1e-5, "apply_left_t mismatch for n={n}");
+        }
     }
 
     #[test]
@@ -2956,7 +3491,13 @@ mod tests {
         for (method, limit) in [(Method::Exl2, 0.12), (Method::Quip, 0.45)] {
             let o = HqOptions { method, bpw: 4.0, tune_iters: 1, ..Default::default() };
             assert!(quantisable("model.layers.0.mlp.up_proj.weight", &[rows as u64, cols as u64], &o));
-            let enc = encode_matrix("model.layers.0.mlp.up_proj.weight", &w, rows, cols, Dtype::F32, &o, None).unwrap();
+            let enc = encode_matrix("model.layers.0.mlp.up_proj.weight", &w, rows, cols, Dtype::F32, &o, None, None).unwrap();
+            let planned = plan_decls_for_matrix("model.layers.0.mlp.up_proj.weight", rows, cols, Dtype::F32, &o);
+            assert_eq!(planned.len(), enc.len());
+            for (pd, (ed, eb)) in planned.iter().zip(&enc) {
+                assert_eq!(pd.name, ed.name);
+                assert_eq!(pd.bytes, eb.len() as u64);
+            }
             let e = rel_err(&w, &dequant_out("model.layers.0.mlp.up_proj.weight", &enc, rows, cols));
             assert!(e < limit, "{method:?} error {e}");
         }
@@ -2966,9 +3507,25 @@ mod tests {
     fn new_layouts_round_trip() {
         let (rows, cols) = (64, 128);
         let w = sample(rows, cols, 7);
-        for (method, bits, double) in [(Method::Hqq, 4, false), (Method::Hqq, 3, false), (Method::Hqq, 2, false), (Method::Rtn, 3, false), (Method::SmoothQuant, 8, false), (Method::PackQuantized, 4, false), (Method::Nf4, 4, true)] {
+        for (method, bits, double) in [
+            (Method::Hqq, 4, false),
+            (Method::Hqq, 3, false),
+            (Method::Hqq, 2, false),
+            (Method::Rtn, 3, false),
+            (Method::Awq, 4, false),
+            (Method::SmoothQuant, 8, false),
+            (Method::PackQuantized, 4, false),
+            (Method::Nf4, 4, true),
+            (Method::Nf4, 4, false),
+        ] {
             let o = HqOptions { method, bits, group: 64, double_quant: double, ..Default::default() };
-            let enc = encode_matrix("a.weight", &w, rows, cols, Dtype::F32, &o, None).unwrap();
+            let enc = encode_matrix("a.weight", &w, rows, cols, Dtype::F32, &o, None, None).unwrap();
+            let planned = plan_decls_for_matrix("a.weight", rows, cols, Dtype::F32, &o);
+            assert_eq!(planned.len(), enc.len(), "{method:?} decl count mismatch");
+            for (pd, (ed, eb)) in planned.iter().zip(&enc) {
+                assert_eq!(pd.name, ed.name);
+                assert_eq!(pd.bytes, eb.len() as u64, "{method:?} {} bytes mismatch", pd.name);
+            }
             let e = rel_err(&w, &dequant_out("a.weight", &enc, rows, cols));
             let limit = match bits { 8 => 0.01, 4 => 0.15, 3 => 0.3, _ => 0.6 };
             assert!(e < limit, "{method:?} {bits}: {e}");

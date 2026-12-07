@@ -6452,7 +6452,6 @@ steered	gestuurd
 scaled	geschaald
 patched	gepatcht
 added	opgeteld
-away from	weg van
 channel	kanaal
 Bioinformatics	Bio-informatica
 Alignment	Uitlijning
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	Schrijft lokaal een offline CSV van 40 rijen met AI-modellen & prompts en opent deze direct
 Zero baseline	Nul-basislijn
 votes	stemmen
+ · ETA {}	 · resterend {}
+ · domain {}	 · domein {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Aan de slag\n- **Model openen…**: Koppelt lokale `GGUF`-, `Safetensors`-, `ONNX`-, `PyTorch`-, `MLX`- of `CoreML`-bestanden in milliseconden aan geheugen.\n- **Demomodel proberen (Direct)**: Genereert offline in 0,1 s een echte 4-laags Transformer (<1 MB) zodat elke weergave direct werkt.\n- **Wat wil je doen?**: Kies een doel om een stapsgewijze balk te openen langs precies de juiste weergaven.\n> Druk op elk moment op `⌘K` om naar een tool te springen, of `⌘V` om een Hugging Face-URL te plakken.
+0 Crates	0 crates
+1,041 Algos	1.041 algoritmen
+25 Langs	25 talen
+25 Languages	25 talen
+3-D & VR	3-D & VR
+36 Formats	36 formaten
+92 Views	92 weergaven
+Activation patching needs non-empty prompts.	Activeringspatching vereist niet-lege prompts.
+Active RAM: {} MB	Actief RAM: {} MB
+Algorithms (1,041)	Algoritmen (1.041)
+AlphaFold & Bio	AlphaFold & Bio
+AlphaFold 3-D Structure · pLDDT	AlphaFold 3-D-structuur · pLDDT
+An example produced no tokens.	Een voorbeeld leverde geen tokens op.
+Animated CS + AlphaFold Bio	Geanimeerde CS + AlphaFold Bio
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	Past uiterlijk, taal, indeling en samplingstandaarden toe. Provider-URL's, servertoegang en Sleutelhanger-API-sleutels blijven ongewijzigd.
+Attention · L{}	Aandacht · L{}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	Maak een back-up van of deel je instellingen, notities, sessies, recepten, rapporten, modellen en datasets.
+CellGemma Perturb	CellGemma-perturbatie
+Claude & agent tools	Claude & agenttools
+Collecting experiment history and notes	Experimentgeschiedenis en notities verzamelen
+Complexity Curves	Complexiteitscurven
+Concept words	Conceptwoorden
+Could not decompress gzip file: {}	Kan gzip-bestand niet uitpakken: {}
+Counting workspace items	Werkruimte-items tellen
+Decompressed file exceeds the 512 MB safety limit.	Uitgepakt bestand overschrijdt de veiligheidslimiet van 512 MB.
+Entropy H(p)	Entropie H(p)
+Exporting bundle	Bundel exporteren
+Exporting model summary	Modelsamenvatting exporteren
+Exporting model summary…	Modelsamenvatting exporteren…
+Exporting report	Rapport exporteren
+Exporting trust report	Vertrouwensrapport exporteren
+Exporting workspace bundle…	Werkruimtebundel exporteren…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	Gaussische ruis
+Gene Token Shifts	Gen-tokenverschuivingen
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	HTTP 206-stream
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	Hoe vaak {} labelpermutaties minstens even goed scoorden (Bonferroni-gecorrigeerd over lagen). Exacte binomiaaltoets tegen meerderheidsbasis: p = {}.
+Installing update…	Update installeren…
+Interpretability · MRI · Plots	Interpreteerbaarheid · MRI · Grafieken
+Live Sort & Graph Visualiser	Live sorteer- & graafvisualisator
+LoRA Fine-Tune Loss	LoRA-finetuningverlies
+Local Disk	Lokale schijf
+Logit Lens (L{})	Logit-lens (L{})
+Loss: {}  ·  LoRA r=16	Verlies: {}  ·  LoRA r=16
+MCP Server	MCP-server
+MRI Scan · WebXR Ready	MRI-scan · WebXR-gereed
+Memory Footprint	Geheugenvoetafdruk
+Model size: {}	Modelgrootte: {}
+Model weights: {}	Modelgewichten: {}
+Models & datasets	Modellen & datasets
+More actions	Meer acties
+Native RTL · Local API & MCP	Native RTL · Lokale API & MCP
+Native RTL · العربية	Native RTL · العربية
+No layer states were recorded.	Er zijn geen laagtoestanden vastgelegd.
+Opening bioinformatics file	Bio-informaticabestand openen
+Opening demo model	Demomodel openen
+PDB comparison failed ({}): {}	PDB-vergelijking mislukt ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	Draagbare back-up van instellingen, notities, sessies en recepten — geheimen en API-sleutels worden nooit opgenomen.
+Preparing demo model	Demomodel voorbereiden
+Press Enter again to confirm: {}	Druk opnieuw op Enter om te bevestigen: {}
+Pure native Rust engine	Puur native Rust-engine
+RAM {}	RAM {}
+Reading plugins	Plug-ins lezen
+Report exported	Rapport geëxporteerd
+Restore active workspace selection (prompt, layer, head, token)	Actieve werkruimteselectie herstellen (prompt, laag, kop, token)
+Safety scan complete	Veiligheidsscan voltooid
+Scanning model and building report…	Model scannen en rapport opbouwen…
+Scanning model files	Modelbestanden scannen
+Target token id is outside the model vocabulary.	Doeltoken-ID valt buiten het modelvocabulaire.
+Temperature: {}	Temperatuur: {}
+The encoder could not align a repeated token sequence within its context window.	De encoder kon geen herhaalde tokenreeks uitlijnen binnen zijn contextvenster.
+This SAE has no features.	Deze SAE heeft geen kenmerken.
+This model has no attention layers to classify.	Dit model heeft geen aandachtslagen om te classificeren.
+Top-5 Next Token	Top-5 volgende token
+Update available (v{})	Update beschikbaar (v{})
+Update cancelled.	Update geannuleerd.
+Video recording requires macOS	Video-opname vereist macOS
+View-aware assistant	Weergavebewuste assistent
+Waiting for +GENE / −GENE tokens	Wachten op +GENE / −GENE-tokens
+Walk-inside world · WebXR	Beloopbare 3-D-wereld · WebXR
+Writing report	Rapport schrijven
+Zero-Copy Vault	Zero-Copy-kluis
+attention received {}	ontvangen aandacht {}
+chain {} residue {} {} · {}	keten {} residu {} {} · {}
+coil	lus
+helix	helix
+layer {} (no attention)	laag {} (geen aandacht)
+mmap · zero-copy	mmap · zero-copy
+mutation sensitivity {} (mean |Δ log p|)	mutatiegevoeligheid {} (gem. |Δ log p|)
+n < 2	n < 2
+strand	streng
+workspace selection	werkruimteselectie
+{} background jobs are still running — close again within 5 s to quit anyway.	{} achtergrondtaken lopen nog — sluit binnen 5 s opnieuw om toch af te sluiten.
+{} · {} residues	{} · {} residuen
+⚡ Opens in < 50 ms	⚡ Opent in < 50 ms
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (HTSAT + RoBERTa zero-shot audio–tekst) en classificatie en embeddings van wav2vec 2.0 / HuBERT / WavLM draaien native; BEATs en de omni-audiotorens nog niet
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Een taalmodel voor eiwitten, DNA of enkelcel-genprogramma's (ESM-2, Nucleotide Transformer, CellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	ESM-2-eiwittaalmodellen (masked-LM, contacten, mutatiescan, embeddings), DNA-/gen-encoders (DNABERT, Nucleotide Transformer, scBERT) en CellGemma-enkelcelperturbatiemodellen draaien native; ESMFold, ESM-1b en Evo zijn alleen voor inspectie

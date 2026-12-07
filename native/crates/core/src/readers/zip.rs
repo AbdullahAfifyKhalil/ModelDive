@@ -10,6 +10,7 @@ pub struct Entry {
     pub method: u16,
     pub compressed: u64,
     pub size: u64,
+    crc: u32,
     header_offset: u64,
 }
 
@@ -77,7 +78,8 @@ impl Zip {
             }
             c.take(6)?;
             let method = c.u16()?;
-            c.take(8)?;
+            c.take(4)?;
+            let crc = c.u32()?;
             let mut compressed = c.u32()? as u64;
             let mut size = c.u32()? as u64;
             let name_len = c.u16()? as usize;
@@ -107,7 +109,7 @@ impl Zip {
                     }
                 }
             }
-            entries.push(Entry { name: entry_name, method, compressed, size, header_offset });
+            entries.push(Entry { name: entry_name, method, compressed, size, crc, header_offset });
         }
         Ok(Zip { entries })
     }
@@ -118,6 +120,11 @@ impl Zip {
 }
 
 impl Entry {
+    /// The entry's expected CRC-32 checksum.
+    pub fn crc(&self) -> u32 {
+        self.crc
+    }
+
     /// Where the entry's local header begins in the archive.
     pub fn header_offset(&self) -> u64 {
         self.header_offset
@@ -148,11 +155,18 @@ impl Entry {
         let start = self.data_offset(blob)?;
         let comp = usize::try_from(self.compressed).map_err(|_| crate::Error::new(format!("{} in {} is too large", self.name, blob.name())))?;
         let raw = blob.read(start, comp)?;
-        match self.method {
-            0 => Ok(raw),
-            8 => super::inflate::inflate_max(&raw, self.size as usize, self.size as usize),
+        let out = match self.method {
+            0 => raw,
+            8 => super::inflate::inflate_max(&raw, self.size as usize, self.size as usize)?,
             other => bail!("{} in {} uses zip compression method {other}, which is not supported", self.name, blob.name()),
+        };
+        if out.len() as u64 != self.size {
+            bail!("{} in {} decompressed to {} bytes, expected {}", self.name, blob.name(), out.len(), self.size);
         }
+        if crc32(&out) != self.crc {
+            bail!("{} in {} failed CRC-32 verification", self.name, blob.name());
+        }
+        Ok(out)
     }
 }
 

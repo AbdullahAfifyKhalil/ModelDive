@@ -1,7 +1,9 @@
-//! Physics-informed models, built and run locally (no downloads): a PINN for the 1-D heat
-//! equation, a Fourier neural operator layer that is an exact spectral heat solver, and a
-//! Hamiltonian network for a spring. Each has its governing equation, its live residual or
-//! conserved quantity, and a reference solution to compare with.
+//! Physics-informed models and analytical baselines built and run locally (no downloads):
+//! - A **trained PINN** (multi-unit tanh MLP optimized via Adam) for the 1-D heat equation.
+//! - An **analytical FNO spectral heat baseline** (fixed exact semigroup multipliers `R_k = exp(-α (2πk)² Δt)`, `W = 0`, `σ = id` — not a trained neural operator).
+//! - A **closed-form quadratic Hamiltonian baseline** (`H = ½ zᵀ A z`, `A` solved by OLS on true spring derivatives — not a multi-layer neural network).
+//!
+//! Each has its governing equation, its live residual or conserved quantity, and a reference solution to compare with.
 
 use super::{Block, Derivation, EqB, Family, Paradigm};
 
@@ -266,15 +268,15 @@ pub fn derive() -> Derivation {
             .levels("The network is punished wherever it breaks the heat law, the starting curve or the cold ends.".into(), "Derivatives of the network are exact: ∂_t u = Σ a v (1−s²), ∂_xx u = Σ a w² (−2s(1−s²)).".into(), "Minimising the residual norm is a least-squares collocation method; λ weights trade PDE vs boundary fidelity.".into())
             .code("crates/engine/src/math/physics.rs pinn_loss").done(),
     ];
-    let fno = vec![EqB::new("fno", "Fourier neural operator layer", "v' = \\sigma\\left(W v + \\mathcal{F}^{-1}\\left(\\sym{R}{R_k} \\cdot \\mathcal{F}v\\right)\\right),\\quad R_k = e^{-\\alpha (2\\pi k)^2 \\Delta t}".into(), Paradigm::Signal)
-        .sym("R", "R_k", None, "learned per-mode multipliers; here the exact heat propagator", Paradigm::Signal)
+    let fno = vec![EqB::new("fno", "Fourier operator layer (analytical spectral heat baseline)", "v' = \\sigma\\left(W v + \\mathcal{F}^{-1}\\left(\\sym{R}{R_k} \\cdot \\mathcal{F}v\\right)\\right),\\quad R_k = e^{-\\alpha (2\\pi k)^2 \\Delta t}".into(), Paradigm::Signal)
+        .sym("R", "R_k", None, "analytical heat-semigroup multipliers (fixed closed-form baseline, not gradient-trained)", Paradigm::Signal)
         .paper("Li et al. 2020, Fourier Neural Operator", "https://arxiv.org/abs/2010.08895")
-        .levels("The signal is split into waves, each wave is scaled, and they are added back.".into(), "Convolution in space is multiplication in frequency, so a Fourier layer is a global convolution kernel learned per mode.".into(), "With R_k = e^{−αk²Δt}, W = 0, σ = id, the layer is the exact semigroup of the heat equation: a spectral solver. Mass (mode 0) is conserved since R_0 = 1.".into())
+        .levels("The signal is split into waves, each wave is scaled by the exact analytical decay factor, and they are added back.".into(), "This analytical baseline sets W = 0, σ = id, and fixes R_k to the exact heat propagator rather than training neural weights.".into(), "With R_k = e^{−α(2πk)²Δt}, W = 0, σ = id, the layer is the exact semigroup of the heat equation: a spectral solver baseline. Mass (mode 0) is conserved since R_0 = 1.".into())
         .code("crates/engine/src/math/physics.rs Fno::step").done()];
-    let hnn = vec![EqB::new("hamilton", "Hamiltonian network", "\\dot q = \\frac{\\partial H_\\theta}{\\partial p},\\quad \\dot p = -\\frac{\\partial H_\\theta}{\\partial q},\\quad H_\\theta = \\tfrac{1}{2} z^{\\top} \\sym{A}{A} z".into(), Paradigm::Mechanics)
-        .sym("A", "A", None, "the learned quadratic form (≈ diag(k, 1/m) for a spring)", Paradigm::Mechanics)
+    let hnn = vec![EqB::new("hamilton", "Hamiltonian quadratic baseline (closed-form OLS fit)", "\\dot q = \\frac{\\partial H}{\\partial p},\\quad \\dot p = -\\frac{\\partial H}{\\partial q},\\quad H = \\tfrac{1}{2} z^{\\top} \\sym{A}{A} z".into(), Paradigm::Mechanics)
+        .sym("A", "A", None, "2×2 quadratic form fitted by closed-form least squares (analytical baseline, not an MLP)", Paradigm::Mechanics)
         .paper("Greydanus, Dzamba & Yosinski 2019, Hamiltonian Neural Networks", "https://arxiv.org/abs/1906.01563")
-        .levels("The network learns an energy; motion follows the energy's slopes, so energy is kept.".into(), "Hamilton's equations make dH/dt = 0 exactly; a symplectic integrator (leapfrog) keeps the energy error bounded, explicit Euler lets it grow.".into(), "Noether: time-translation symmetry of H ⇔ energy conservation. Symplectic maps preserve phase-space volume (Liouville).".into())
+        .levels("A quadratic energy H = ½ zᵀ A z is fitted directly by least squares; motion follows its slopes, so energy stays bounded.".into(), "This analytical baseline fits a 2×2 symmetric matrix A via closed-form OLS on Hamilton's equations (rather than training a multi-layer MLP) to demonstrate symplectic vs Euler integration.".into(), "Noether: time-translation symmetry of H ⇔ energy conservation. Symplectic maps preserve phase-space volume (Liouville).".into())
         .code("crates/engine/src/math/physics.rs Hnn").done()];
-    Derivation { family: Family::Physics, title: "Physics fixtures: PINN (heat), FNO, HNN".into(), facts: vec![("alpha".into(), format!("{ALPHA}"))], blocks: vec![Block { index: None, title: "PINN".into(), eqs: pinn }, Block { index: None, title: "FNO".into(), eqs: fno }, Block { index: None, title: "HNN".into(), eqs: hnn }] }
+    Derivation { family: Family::Physics, title: "Physics fixtures: trained PINN (heat) + analytical FNO & quadratic HNN baselines".into(), facts: vec![("alpha".into(), format!("{ALPHA}"))], blocks: vec![Block { index: None, title: "PINN (trained)".into(), eqs: pinn }, Block { index: None, title: "FNO (analytical baseline)".into(), eqs: fno }, Block { index: None, title: "HNN (quadratic OLS baseline)".into(), eqs: hnn }] }
 }

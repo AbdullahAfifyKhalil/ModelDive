@@ -113,11 +113,11 @@ impl Studio {
                 ui.set_cursor(modeldive_ui::Cursor::Hand);
             }
             ui.label_center(exp_r, &exp_lbl, 12.5, Font::Medium, if exp_on { t.series_strong } else if exp_hov { t.ink } else { t.ink2 });
-            let exp_tip = lang::tr_s("Export report, workspace bundle, notes or recipes (⇧⌘E)");
+            let exp_tip = lang::shortcuts(lang::tr_s("Export report, workspace bundle, notes or recipes (⇧⌘E)"));
             if exp_hov {
-                ui.tooltip(exp_r, exp_tip);
+                ui.tooltip(exp_r, exp_tip.clone());
             }
-            if ui.clicked(exp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, exp_r, exp_tip, exp_on) {
+            if ui.clicked(exp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, exp_r, &exp_tip, exp_on) {
                 self.port.show(super::port::Tab::Export);
             }
             exclude.push(exp_r);
@@ -137,11 +137,11 @@ impl Studio {
                 ui.set_cursor(modeldive_ui::Cursor::Hand);
             }
             ui.label_center(imp_r, &imp_lbl, 12.5, Font::Medium, if imp_on { t.series_strong } else if imp_hov { t.ink } else { t.ink2 });
-            let imp_tip = lang::tr_s("Import workspace bundle, model, notes or recipes (⇧⌘I)");
+            let imp_tip = lang::shortcuts(lang::tr_s("Import workspace bundle, model, notes or recipes (⇧⌘I)"));
             if imp_hov {
-                ui.tooltip(imp_r, imp_tip);
+                ui.tooltip(imp_r, imp_tip.clone());
             }
-            if ui.clicked(imp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, imp_r, imp_tip, imp_on) {
+            if ui.clicked(imp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, imp_r, &imp_tip, imp_on) {
                 self.port.show(super::port::Tab::Import);
             }
             exclude.push(imp_r);
@@ -164,18 +164,21 @@ impl Studio {
                     ui.set_cursor(modeldive_ui::Cursor::Hand);
                 }
                 let sp_col = if split_on { t.series_strong } else if sphov { t.ink } else { t.ink2 };
-                let gx = if show_txt { sp_r.x + 8.0 } else { sp_r.x + (sp_r.w - icon_w) * 0.5 };
-                let gy = sp_r.y + (sp_r.h - 10.0) * 0.5;
-                ui.canvas.stroke_round_rect(Rect::new(gx, gy, icon_w, 10.0), 2.0, 1.2, sp_col);
-                ui.canvas.fill_rect(Rect::new((gx + icon_w * 0.5).round(), gy + 1.0, 1.0, 8.0), sp_col);
+                let glyph_r = if show_txt {
+                    ui.at(sp_r, 8.0, icon_w, sp_r.y + (sp_r.h - 10.0) * 0.5, 10.0)
+                } else {
+                    Rect::new(sp_r.x + (sp_r.w - icon_w) * 0.5, sp_r.y + (sp_r.h - 10.0) * 0.5, icon_w, 10.0)
+                };
+                ui.canvas.stroke_round_rect(glyph_r, 2.0, 1.2, sp_col);
+                ui.canvas.fill_rect(Rect::new((glyph_r.x + icon_w * 0.5).round(), glyph_r.y + 1.0, 1.0, 8.0), sp_col);
                 if show_txt {
-                    ui.label(Rect::new(gx + icon_w + 5.0, sp_r.y, txt_w + 2.0, sp_r.h), sp_txt, 12.5, Font::Medium, sp_col);
+                    ui.label(ui.at(sp_r, 8.0 + icon_w + 5.0, txt_w + 2.0, sp_r.y, sp_r.h), sp_txt, 12.5, Font::Medium, sp_col);
                 }
-                let sptip = lang::tr_s("Open a synced side-by-side companion view (⌘\\)");
+                let sptip = lang::shortcuts(lang::tr_s("Open a synced side-by-side companion view (⌘\\)"));
                 if sphov {
-                    ui.tooltip(sp_r, sptip);
+                    ui.tooltip(sp_r, sptip.clone());
                 }
-                if ui.clicked(sp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, sp_r, sptip, split_on) {
+                if ui.clicked(sp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, sp_r, &sptip, split_on) {
                     self.toggle_split();
                 }
                 exclude.push(sp_r);
@@ -184,15 +187,15 @@ impl Studio {
 
             // Quiet borderless "Search ⌘K" trigger on roomy windows so users can find any tool in plain English.
             if r.w >= 1120.0 {
-                let search_lbl = format!("{} ⌘K", lang::tr_s("Search"));
-                let sw = (ui.text_width(&search_lbl, 12.0, Font::Regular) + 18.0).clamp(72.0, 124.0);
+                let search_lbl = format!("{} {}K", lang::tr_s("Search"), lang::MOD);
+                let sw = (ui.text_width(&search_lbl, 12.0, Font::Regular) + 18.0).clamp(72.0, 136.0);
                 let (s_slot, r_after) = ui.trail(rest_next, sw + 4.0);
                 let s_r = Rect::new(if ui.state.rtl { s_slot.x + 4.0 } else { s_slot.x }, r.y + (r.h - 28.0) / 2.0, sw, 28.0);
                 let shov = ui.hover(s_r);
                 if shov {
                     ui.canvas.fill_round_rect(s_r, 6.0, t.wash);
                     ui.set_cursor(modeldive_ui::Cursor::Hand);
-                    ui.tooltip(s_r, lang::tr("Search all views, workflows, and actions (⌘K)"));
+                    ui.tooltip(s_r, lang::shortcuts(&lang::tr("Search all views, workflows, and actions (⌘K)")));
                 }
                 ui.label_center(s_r, &search_lbl, 12.0, Font::Regular, if shov { t.ink } else { t.muted });
                 if ui.clicked(s_r) {
@@ -203,7 +206,7 @@ impl Studio {
             }
 
             // Quiet green update notice only when a newer GitHub Release exists.
-            if let Some(rel) = self.update_available.clone() {
+            if let Some(rel) = self.ctx.update.info.clone() {
                 if r.w >= 960.0 {
                     let ulbl = format!("↑ v{}", rel.version);
                     let uw = (ui.text_width(&ulbl, 12.0, Font::Medium) + 16.0).clamp(62.0, 118.0);
@@ -223,9 +226,32 @@ impl Studio {
                     rest_next = r_after;
                 }
             }
+            self.topbar_overflow = false;
             rest_next
         } else {
-            rest
+            // Narrow window (< 760 pt): expose Tour, Import, Export, Split, Search & Update inside a compact `⋯` overflow menu.
+            let more_w = 32.0;
+            let (m_slot, rest2) = ui.trail(rest, more_w + 4.0);
+            let more_r = Rect::new(if ui.state.rtl { m_slot.x + 4.0 } else { m_slot.x }, r.y + (r.h - 28.0) / 2.0, more_w, 28.0);
+            let mhov = ui.hover(more_r);
+            if mhov || self.topbar_overflow {
+                ui.canvas.fill_round_rect(more_r, 6.0, if self.topbar_overflow { t.series.with_alpha(0.16) } else { t.wash });
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+            }
+            ui.label_center(more_r, "⋯", 16.0, Font::Bold, if self.topbar_overflow { t.series_strong } else if mhov { t.ink } else { t.ink2 });
+            if self.ctx.update.info.is_some() {
+                ui.canvas.fill_circle(more_r.right() - 5.0, more_r.y + 6.0, 3.0, t.good);
+            }
+            let more_tip = lang::tr("More actions");
+            if mhov {
+                ui.tooltip(more_r, more_tip.clone());
+            }
+            if ui.clicked(more_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, more_r, &more_tip, self.topbar_overflow) {
+                self.topbar_overflow = !self.topbar_overflow;
+            }
+            TOPBAR_MORE.with(|c| c.set(Some(more_r)));
+            exclude.push(more_r);
+            rest2
         };
         // Always keep the empty top bar acting as a native macOS titlebar (drag to move / expand
         // to full screen at the top edge, double-click to Fill) so WindowServer never drops the
@@ -242,8 +268,16 @@ impl Studio {
             let _ = k;
         } else if let Some(m) = self.ctx.model.as_mut() {
             let name = m.name();
-            let w = ui.text_width(&name, 14.0, Font::Medium);
-            ui.label(Rect::new(mid.x, mid.y, mid.w, mid.h), &name, 14.0, Font::Medium, t.ink);
+            let full_w = ui.text_width(&name, 14.0, Font::Medium);
+            let max_name_w = (mid.w - 64.0).max(40.0).min(mid.w);
+            let w = full_w.min(max_name_w);
+            let name_r = ui.at(mid, 0.0, w, mid.y, mid.h);
+            ui.canvas.push_clip(name_r);
+            ui.label(name_r, &name, 14.0, Font::Medium, t.ink);
+            ui.canvas.pop_clip();
+            if full_w > w && ui.hover(name_r) {
+                ui.tooltip(name_r, name.clone());
+            }
             let rtl = ui.state.rtl;
             let mut x = if rtl { mid.right() - w - 12.0 } else { mid.x + w + 12.0 };
             let params = m.summary.get("params").and_then(Json::as_f64).unwrap_or(0.0);
@@ -259,7 +293,7 @@ impl Studio {
                 n.parent = Some(group);
                 ui.a11y_node(n);
             };
-            text_node(ui, Rect::new(if rtl { mid.right() - w } else { mid.x }, mid.y, w, mid.h), &name, 0);
+            text_node(ui, name_r, &name, 0);
             for (k, (s, c)) in [(util::count(params), t.series_strong), (lang::tr_dyn(&fmt.to_uppercase()), t.ink2), (lang::tr_dyn(&label), t.ink2)].into_iter().enumerate() {
                 if s.is_empty() {
                     continue;
@@ -278,7 +312,7 @@ impl Studio {
                     x += bw + 6.0;
                 }
             }
-            match m.engine_state() {
+            match m.status_state() {
                 EngineState::Loading(k, msg) if (rtl && x > mid.x + 200.0) || (!rtl && x < mid.right() - 200.0) => {
                     let pr = ui.at(mid, mid.w - 180.0, 120.0, mid.y + mid.h / 2.0 - 2.0, 4.0);
                     ui.progress(pr, k);
@@ -298,6 +332,82 @@ impl Studio {
         }
     }
 
+    /// Popover menu anchored under the narrow-window Topbar `⋯` button so every toolbar command
+    /// remains reachable below 760 pt.
+    pub(crate) fn topbar_overflow_popover(&mut self, ui: &mut Ui, top: Rect, allow_escape: bool) {
+        if !self.topbar_overflow {
+            return;
+        }
+        let t = ui.theme.clone();
+        let anchor = TOPBAR_MORE.with(|c| c.get()).unwrap_or(Rect::new(top.right() - 40.0, top.y, 32.0, top.h));
+        let has_split = !self.showing_welcome || self.ctx.model.is_some();
+        let update_ver = self.ctx.update.info.as_ref().map(|r| r.version.clone());
+        let rows = 4usize + usize::from(has_split) + usize::from(update_ver.is_some());
+        let mw = 216.0f32.min(top.w - 24.0);
+        let mh = 12.0 + rows as f32 * 30.0;
+        let mx = if ui.state.rtl {
+            anchor.x.clamp(top.x + 8.0, (top.right() - mw - 8.0).max(top.x + 8.0))
+        } else {
+            (anchor.right() - mw).clamp(top.x + 8.0, (top.right() - mw - 8.0).max(top.x + 8.0))
+        };
+        let card = Rect::new(mx, top.bottom() + 4.0, mw, mh);
+        ui.canvas.fill_round_rect(Rect::new(card.x, card.y + 3.0, card.w, card.h), 8.0, modeldive_ui::canvas::Color::rgba(0, 0, 0, 0.2));
+        ui.canvas.fill_round_rect(card, 8.0, t.surface);
+        ui.canvas.stroke_round_rect(card, 8.0, 1.0, t.border);
+
+        let mut y = card.y + 6.0;
+        let mut clicked_any = false;
+        let mut item = |ui: &mut Ui, label: &str, col: modeldive_ui::canvas::Color| -> bool {
+            let r = Rect::new(card.x + 6.0, y, card.w - 12.0, 28.0);
+            y += 30.0;
+            let hov = ui.hover(r);
+            if hov {
+                ui.canvas.fill_round_rect(r, 5.0, t.wash);
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+            }
+            ui.label(ui.at(r, 10.0, r.w - 20.0, r.y, r.h), label, 12.5, Font::Regular, if hov { t.ink } else { col });
+            ui.clicked(r)
+        };
+
+        let search_l = format!("{} ({}K)", lang::tr_s("Search"), lang::MOD);
+        if item(ui, &search_l, t.ink2) {
+            self.palette.toggle(ui);
+            clicked_any = true;
+        }
+        let imp_l = format!("↓ {}", lang::tr_s("Import"));
+        if item(ui, &imp_l, t.ink2) {
+            self.port.show(super::port::Tab::Import);
+            clicked_any = true;
+        }
+        let exp_l = format!("↑ {}", lang::tr_s("Export"));
+        if item(ui, &exp_l, t.ink2) {
+            self.port.show(super::port::Tab::Export);
+            clicked_any = true;
+        }
+        if has_split {
+            let sp_l = format!("{} ({}\\)", lang::tr_s("Split"), lang::MOD);
+            if item(ui, &sp_l, t.ink2) {
+                self.toggle_split();
+                clicked_any = true;
+            }
+        }
+        let tour_l = format!("▶ {}", lang::tr("Tour"));
+        if item(ui, &tour_l, t.ink2) {
+            self.open_tour(0);
+            clicked_any = true;
+        }
+        if let Some(ver) = update_ver {
+            let ul = lang::trf("Update available (v{})", &[&ver]);
+            if item(ui, &ul, t.good) {
+                self.go(crate::workspace::Target { view: "About".into(), ..Default::default() });
+                clicked_any = true;
+            }
+        }
+
+        if clicked_any || (allow_escape && ui.input.key(modeldive_ui::Key::Escape)) || (ui.input.pressed && !ui.hover(card) && !ui.hover(anchor)) {
+            self.topbar_overflow = false;
+        }
+    }
 }
 
 static PREWARM_ICON_48: std::sync::OnceLock<Vec<u32>> = std::sync::OnceLock::new();
@@ -316,6 +426,7 @@ pub(crate) fn prewarm_icon() {
 thread_local! {
     static TOPBAR_ASK: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
     static TOPBAR_OPEN: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
+    static TOPBAR_MORE: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
     static TOPBAR_ICON: std::cell::RefCell<Option<(Vec<u32>, usize)>> = const { std::cell::RefCell::new(None) };
 }
 

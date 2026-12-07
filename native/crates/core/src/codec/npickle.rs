@@ -93,28 +93,58 @@ fn scalar(d: &str, b: &[u8]) -> Option<f64> {
     })
 }
 
+const MAX_DEPTH: usize = 64;
+
+fn value_ptr(v: &Value) -> Option<usize> {
+    match v {
+        Value::Dict(d) => Some(std::rc::Rc::as_ptr(d) as usize),
+        Value::List(l) => Some(std::rc::Rc::as_ptr(l) as usize),
+        _ => None,
+    }
+}
+
 /// A `numpy.dtype` stand-in: (descr, fields, itemsize).
 pub fn dtype(v: &Value) -> Option<(String, Vec<Field>, usize)> {
-    let args = lookup(v, ARGS_KEY)?.items()?;
-    let base = args.first()?.as_str()?.to_string();
-    let state = lookup(v, STATE_KEY).and_then(|s| s.items()).unwrap_or_default();
-    let order = state.get(1).and_then(|o| o.as_str()).unwrap_or("<").to_string();
-    let mut fields = Vec::new();
-    if let (Some(names), Some(Value::Dict(map))) = (state.get(3).and_then(Value::items), state.get(4)) {
-        for name in names.iter().filter_map(Value::as_str) {
-            let entry = map.borrow().iter().find(|(k, _)| k.as_str() == Some(name)).map(|(_, v)| v.clone());
-            let Some(parts) = entry.and_then(|e| e.items()) else { continue };
-            let Some((d, _, _)) = parts.first().and_then(dtype) else { continue };
-            let offset = parts.get(1).and_then(Value::as_int).unwrap_or(-1);
-            if offset >= 0 {
-                fields.push(Field { name: name.to_string(), descr: d, offset: offset as usize });
-            }
+    let mut seen = std::collections::HashSet::new();
+    dtype_inner(v, 0, &mut seen)
+}
+
+fn dtype_inner(v: &Value, depth: usize, seen: &mut std::collections::HashSet<usize>) -> Option<(String, Vec<Field>, usize)> {
+    if depth > MAX_DEPTH {
+        return None;
+    }
+    let ptr = value_ptr(v);
+    if let Some(p) = ptr {
+        if !seen.insert(p) {
+            return None;
         }
     }
-    let itemsize = state.get(5).and_then(Value::as_int).filter(|&s| s > 0).map(|s| s as usize);
-    let descr = if base.starts_with(['<', '>', '|', '=']) || base == "O" || base.starts_with('V') { base.clone() } else { format!("{order}{base}") };
-    let itemsize = itemsize.or_else(|| if let Some(n) = base.strip_prefix('V') { n.parse().ok() } else { elem_size(&descr) }).unwrap_or(0);
-    Some((descr, fields, itemsize))
+    let res = (|| {
+        let args = lookup(v, ARGS_KEY)?.items()?;
+        let base = args.first()?.as_str()?.to_string();
+        let state = lookup(v, STATE_KEY).and_then(|s| s.items()).unwrap_or_default();
+        let order = state.get(1).and_then(|o| o.as_str()).unwrap_or("<").to_string();
+        let mut fields = Vec::new();
+        if let (Some(names), Some(Value::Dict(map))) = (state.get(3).and_then(Value::items), state.get(4)) {
+            for name in names.iter().filter_map(Value::as_str) {
+                let entry = map.borrow().iter().find(|(k, _)| k.as_str() == Some(name)).map(|(_, v)| v.clone());
+                let Some(parts) = entry.and_then(|e| e.items()) else { continue };
+                let Some((d, _, _)) = parts.first().and_then(|f| dtype_inner(f, depth + 1, seen)) else { continue };
+                let offset = parts.get(1).and_then(Value::as_int).unwrap_or(-1);
+                if offset >= 0 {
+                    fields.push(Field { name: name.to_string(), descr: d, offset: offset as usize });
+                }
+            }
+        }
+        let itemsize = state.get(5).and_then(Value::as_int).filter(|&s| s > 0).map(|s| s as usize);
+        let descr = if base.starts_with(['<', '>', '|', '=']) || base == "O" || base.starts_with('V') { base.clone() } else { format!("{order}{base}") };
+        let itemsize = itemsize.or_else(|| if let Some(n) = base.strip_prefix('V') { n.parse().ok() } else { elem_size(&descr) }).unwrap_or(0);
+        Some((descr, fields, itemsize))
+    })();
+    if let Some(p) = ptr {
+        seen.remove(&p);
+    }
+    res
 }
 
 fn shape_of(v: &Value) -> Option<Vec<usize>> {
@@ -122,6 +152,9 @@ fn shape_of(v: &Value) -> Option<Vec<usize>> {
         Value::Int(i) => return usize::try_from(*i).ok().map(|n| vec![n]),
         other => other.items()?,
     };
+    if items.len() > 64 {
+        return None;
+    }
     items.iter().map(|d| usize::try_from(d.as_int()?).ok()).collect()
 }
 
@@ -146,13 +179,27 @@ fn build(shape: Vec<usize>, (descr, fields, itemsize): (String, Vec<Field>, usiz
         return Some(a);
     }
     let mut values: Vec<f64> = bytes[..need].chunks(itemsize).map(|c| scalar(&descr, c)).collect::<Option<_>>()?;
-    if fortran && a.shape.len() == 2 {
-        // Column-major on disk: make it row-major.
-        let (r, c) = (a.shape[0], a.shape[1]);
+    if fortran && a.shape.len() >= 2 && count > 0 {
+        // Column-major (Fortran) on disk for arbitrary N-D arrays: transpose to row-major (C order).
+        let rank = a.shape.len();
+        let mut f_strides = vec![1usize; rank];
+        for d in 1..rank {
+            f_strides[d] = f_strides[d - 1].checked_mul(a.shape[d - 1])?;
+        }
         let mut t = vec![0.0; values.len()];
-        for i in 0..r {
-            for j in 0..c {
-                t[i * c + j] = values[j * r + i];
+        let mut coords = vec![0usize; rank];
+        for dst in &mut t {
+            let mut fi = 0usize;
+            for d in 0..rank {
+                fi += coords[d] * f_strides[d];
+            }
+            *dst = values[fi];
+            for d in (0..rank).rev() {
+                coords[d] += 1;
+                if coords[d] < a.shape[d] {
+                    break;
+                }
+                coords[d] = 0;
             }
         }
         values = t;
@@ -163,35 +210,55 @@ fn build(shape: Vec<usize>, (descr, fields, itemsize): (String, Vec<Field>, usiz
 
 /// The array a pickled value stands for, if it is one (numbers, records or objects).
 pub fn array(v: &Value) -> Option<Array> {
-    let class = class_of(v);
-    if class.ends_with("multiarray._reconstruct") {
-        let st = lookup(v, STATE_KEY)?.items()?;
-        let (shape, dt, fortran, data) = (st.get(1)?, st.get(2)?, st.get(3)?, st.get(4)?);
-        return build(shape_of(shape)?, dtype(dt)?, data, matches!(fortran, Value::Bool(true)) || fortran.as_int() == Some(1));
+    let mut seen = std::collections::HashSet::new();
+    array_inner(v, 0, &mut seen)
+}
+
+fn array_inner(v: &Value, depth: usize, seen: &mut std::collections::HashSet<usize>) -> Option<Array> {
+    if depth > MAX_DEPTH {
+        return None;
     }
-    if class.ends_with("numeric._frombuffer") {
-        let args = lookup(v, ARGS_KEY)?.items()?;
-        let data = match args.first()? {
-            Value::Bytes(_) => args[0].clone(),
-            other => lookup(other, ARGS_KEY).and_then(|a| a.items()).and_then(|a| a.into_iter().next()).unwrap_or(Value::None),
-        };
-        let fortran = args.get(3).and_then(Value::as_str) == Some("F");
-        return build(shape_of(args.get(2)?)?, dtype(args.get(1)?)?, &data, fortran);
-    }
-    if class == "joblib.numpy_pickle.NumpyArrayWrapper" {
-        let shape = shape_of(&lookup(v, "shape")?)?;
-        let dt = dtype(&lookup(v, "dtype")?)?;
-        let fortran = lookup(v, "order").and_then(|o| o.as_str().map(|s| s == "F")).unwrap_or(false);
-        // Object arrays are pickled inline right after the wrapper (stored under STATE_KEY or as
-        // the next value): only number arrays carry DATA_KEY bytes.
-        let data = lookup(v, DATA_KEY)?;
-        if !matches!(data, Value::Bytes(_)) {
-            // An object array, pickled whole after the wrapper.
-            return array(&data).filter(|a| a.shape == shape);
+    let ptr = value_ptr(v);
+    if let Some(p) = ptr {
+        if !seen.insert(p) {
+            return None;
         }
-        return build(shape, dt, &data, fortran);
     }
-    None
+    let res = (|| {
+        let class = class_of(v);
+        if class.ends_with("multiarray._reconstruct") {
+            let st = lookup(v, STATE_KEY)?.items()?;
+            let (shape, dt, fortran, data) = (st.get(1)?, st.get(2)?, st.get(3)?, st.get(4)?);
+            return build(shape_of(shape)?, dtype(dt)?, data, matches!(fortran, Value::Bool(true)) || fortran.as_int() == Some(1));
+        }
+        if class.ends_with("numeric._frombuffer") {
+            let args = lookup(v, ARGS_KEY)?.items()?;
+            let data = match args.first()? {
+                Value::Bytes(_) => args[0].clone(),
+                other => lookup(other, ARGS_KEY).and_then(|a| a.items()).and_then(|a| a.into_iter().next()).unwrap_or(Value::None),
+            };
+            let fortran = args.get(3).and_then(Value::as_str) == Some("F");
+            return build(shape_of(args.get(2)?)?, dtype(args.get(1)?)?, &data, fortran);
+        }
+        if class == "joblib.numpy_pickle.NumpyArrayWrapper" {
+            let shape = shape_of(&lookup(v, "shape")?)?;
+            let dt = dtype(&lookup(v, "dtype")?)?;
+            let fortran = lookup(v, "order").and_then(|o| o.as_str().map(|s| s == "F")).unwrap_or(false);
+            // Object arrays are pickled inline right after the wrapper (stored under STATE_KEY or as
+            // the next value): only number arrays carry DATA_KEY bytes.
+            let data = lookup(v, DATA_KEY)?;
+            if !matches!(data, Value::Bytes(_)) {
+                // An object array, pickled whole after the wrapper.
+                return array_inner(&data, depth + 1, seen).filter(|a| a.shape == shape);
+            }
+            return build(shape, dt, &data, fortran);
+        }
+        None
+    })();
+    if let Some(p) = ptr {
+        seen.remove(&p);
+    }
+    res
 }
 
 /// A plain number: an int/float, a NumPy scalar, or a one-element array.

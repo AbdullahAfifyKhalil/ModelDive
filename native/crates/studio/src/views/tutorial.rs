@@ -1608,6 +1608,9 @@ impl View for Tutorial {
         self.speaker.stop();
         *self = Tutorial::default();
     }
+    fn busy(&self) -> bool {
+        self.measure.as_ref().is_some_and(|(_, j)| j.result.is_none())
+    }
 
     fn context(&self, _ctx: &Ctx) -> String {
         let Some((_, f, lessons)) = self.built.as_ref() else { return "Tutorial view: the course is being prepared.".into() };

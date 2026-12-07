@@ -499,7 +499,7 @@ fn reference(m: &Model, li: usize, h_in: &[f32], t: usize, token: usize, w: Weig
                 if let Routing::Sigmoid { groups, groups_kept, .. } = moe.routing {
                     p = l.iter().map(|&v| 1.0 / (1.0 + (-v).exp())).collect();
                     rank = p.iter().enumerate().map(|(e, &v)| v + moe.selection_bias.as_ref().map_or(0.0, |b| b[e])).collect();
-                    if groups > 1 {
+                    if groups > 1 && n >= groups {
                         // A group's score is the sum of its two best experts (DeepSeek-V3).
                         let size = n / groups;
                         let mut gs: Vec<(usize, f32)> = (0..groups)
@@ -514,6 +514,19 @@ fn reference(m: &Model, li: usize, h_in: &[f32], t: usize, token: usize, w: Weig
                             rank[g * size..(g + 1) * size].fill(f32::NEG_INFINITY);
                         }
                     }
+                } else if let Routing::GroupSoftmax { groups, groups_kept, .. } = moe.routing {
+                    softmax(&mut p);
+                    rank = p.clone();
+                    if groups > 1 && n >= groups {
+                        let size = n / groups;
+                        let mut gs: Vec<(usize, f32)> = (0..groups)
+                            .map(|g| (g, rank[g * size..(g + 1) * size].iter().copied().fold(f32::NEG_INFINITY, f32::max)))
+                            .collect();
+                        gs.sort_by(|a, b| b.1.total_cmp(&a.1));
+                        for &(g, _) in gs.iter().skip(groups_kept) {
+                            rank[g * size..(g + 1) * size].fill(f32::NEG_INFINITY);
+                        }
+                    }
                 } else {
                     softmax(&mut p);
                 }
@@ -521,7 +534,7 @@ fn reference(m: &Model, li: usize, h_in: &[f32], t: usize, token: usize, w: Weig
                 order.sort_by(|&x, &y| rank[y].partial_cmp(&rank[x]).unwrap_or(std::cmp::Ordering::Equal));
                 let chosen: Vec<usize> = order[..moe.top_k.min(n)].to_vec();
                 let weights: Vec<f32> = match moe.routing {
-                    Routing::Sigmoid { renormalize, scale, .. } => {
+                    Routing::Sigmoid { renormalize, scale, .. } | Routing::GroupSoftmax { renormalize, scale, .. } => {
                         let wv: Vec<f32> = chosen.iter().map(|&e| p[e]).collect();
                         let s: f32 = wv.iter().sum::<f32>() + 1e-20;
                         wv.iter().map(|v| if renormalize { v / s } else { *v } * scale).collect()

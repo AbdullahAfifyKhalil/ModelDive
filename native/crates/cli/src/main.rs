@@ -150,16 +150,39 @@ Usage:
   modeldive gen PATH [seed=S] [z=SPEC] [psi=P] [x=SPEC] [eps=SPEC] [values] [time=N]
                                   A GAN (DCGAN, StyleGAN2) or flow (Glow, RealNVP): sample, encode, log-likelihood
   modeldive clip-tokens FOLDER TEXTS.txt   Token ids of each line (CLIP / SigLIP tokenizers)
+  modeldive audio transcribe|classify|embed PATH AUDIO …   Speech & audio models (Whisper, Wav2Vec2, AST)
+  modeldive sd PATH PROMPT [OUT.png] …                     Diffusion / flow image generation (SD, SD3, Flux)
+  modeldive rl PATH …                                      Reinforcement-learning policy inspection
+  modeldive forecast PATH SERIES …                         Time-series forecasting (Chronos, PatchTST, …)
+  modeldive encode PATH TEXT …                             Text encoder embeddings (BERT, RoBERTa, …)
+  modeldive score PATH QUERY DOC …                         Cross-encoder / reranker / NLI scoring
+  modeldive t2t PATH TEXT …                                Seq2seq / encoder-decoder generation (T5, BART)
+  modeldive hub search|info|files|pull|cache …             Hugging Face Hub browser and cache tools
+  modeldive kaggle search|info|files|pull|cache …          Kaggle Models browser and cache tools
+  modeldive algo list|run|fit …                            Built-in algorithm catalog and complexity fitting
+  modeldive pipeline list|show|run|export …                Visual & scripted capability pipelines (.mdpipe)
+  modeldive snapshot [MODEL] [VIEW] [OUT.png] [--theme light|dark|system] [WxH]
+                                  Render a Studio view off-screen to a PNG file
+  modeldive bench PATH SUITE [N] [hf|FILE]                 Run a built-in benchmark suite on a model
+  modeldive ask BASE_URL MODEL QUESTION [anthropic] [tools]
+                                  Send one assistant test prompt (API key from $MODELDIVE_KEY)
   modeldive capabilities [--json|--markdown] [--model PATH]
                                   Every capability of the app (API, MCP tools, assistant)
-  modeldive call CAPABILITY [--json '{...}'] [--model PATH] [--out FILE.png] [--events]
+  modeldive call CAPABILITY [--json '{...}'|-|@FILE] [--model PATH] [--out FILE.png] [--events]
                                   Call one capability (e.g. model.current, view.attention.select)
-  modeldive mcp [--model PATH]    An MCP server on stdin/stdout (for Claude Desktop/Code and others)
-  modeldive serve [MODEL] [PORT] [--show-token]
+  modeldive mcp [--model PATH] [--allow SCOPES]
+                                  An MCP server on stdin/stdout (for Claude Desktop/Code and others)
+  modeldive serve [MODEL] [PORT] [--show-token] [--allow SCOPES] [--open-model-routes]
                                   OpenAI routes + the HTTP API (/v1) + MCP (/mcp) on 127.0.0.1
-  modeldive token [--new]         The HTTP API / MCP bearer token
+  modeldive xr [MODEL] [--port N] [--local-port N] [--no-network] [--http]
+                                  Headless WebXR headset server (LAN HTTPS + localhost/USB HTTP)
+  modeldive token [--new] [--json]
+  modeldive token list|create|rename|scopes|revoke|forget …
+                                  Manage the app bearer token and scoped client tokens
+  modeldive inspect|interp|edit …
+                                  Interpretability, probing, circuits and weight editing (see below)
   modeldive quantize|imatrix|kld|merge|lora|cast|meta|spectra …
-                                  Weights tools (see `modeldive help`)
+                                  Weights tools (see below)
 ";
 
 fn run(args: &[String]) -> Result<Json> {
@@ -196,7 +219,14 @@ fn run(args: &[String]) -> Result<Json> {
                         let valid = modeldive_core::layout::templates::TEMPLATES.iter().map(|(k, _)| *k).collect::<Vec<_>>().join(", ");
                         return Err(modeldive_core::Error::new(format!("unknown template {id:?} (one of: {valid})")));
                     }
-                    modeldive_core::layout::templates::write(id, &std::env::temp_dir().join("modeldive-map-templates").join(id))?
+                    let base = modeldive_studio::settings::dir().join("tmp").join("map-templates");
+                    std::fs::create_dir_all(&base)?;
+                    #[cfg(unix)]
+                    {
+                        use std::os::unix::fs::PermissionsExt;
+                        let _ = std::fs::set_permissions(&base, std::fs::Permissions::from_mode(0o700));
+                    }
+                    modeldive_core::layout::templates::write(id, &base.join(id))?
                 }
                 None => path(1)?,
             };
@@ -944,11 +974,6 @@ fn run(args: &[String]) -> Result<Json> {
             .map_err(modeldive_core::Error::new)?;
             Ok(obj! { "suite" => run.suite.clone(), "task" => run.task.clone(), "config" => run.config.clone(), "seconds" => run.seconds, "metrics" => Json::Array(run.metrics.iter().map(|m| Json::from(format!("{}: {}", m.name, m.show()))).collect()) })
         }
-        // modeldive serve [MODEL] [PORT]: OpenAI routes + the HTTP API + MCP.
-        Some("serve") => api_cmd::serve(args),
-        Some("call") => api_cmd::call(args),
-        // modeldive xr [MODEL] [--port N] [--local-port N] [--no-network] [--http]: headset mode, headless.
-        Some("xr") => api_cmd::xr(args),
         Some("fingerprint") => creative_cmd::fingerprint(args),
         Some("zoo") => creative_cmd::zoo(args),
         Some("cost") => creative_cmd::cost(args),
@@ -962,7 +987,6 @@ fn run(args: &[String]) -> Result<Json> {
         Some("what-if") | Some("whatif") => creative6_cmd::what_if(args),
         Some("red-team") | Some("redteam") => creative6_cmd::red_team(args),
         Some("replay") => creative6_cmd::replay(args),
-        Some("mcp") => api_cmd::mcp(args),
         Some("ask") => {
             // modeldive ask BASE_URL MODEL QUESTION [anthropic] [tools]: test an assistant provider (key from $MODELDIVE_KEY).
             let kind = if args.iter().any(|a| a == "anthropic") { modeldive_studio::settings::ApiKind::Anthropic } else { modeldive_studio::settings::ApiKind::OpenAi };
@@ -992,15 +1016,137 @@ fn run(args: &[String]) -> Result<Json> {
     }
 }
 
+fn looks_like_flag(s: &str) -> bool {
+    if s.starts_with("--") {
+        return true;
+    }
+    let mut chars = s.chars();
+    matches!((chars.next(), chars.next()), (Some('-'), Some(c)) if c.is_ascii_alphabetic() || c == '?')
+}
+
+/// Extract help lines relevant to `cmd` (falling back to full `help_text()`).
+fn subcommand_help(cmd: &str) -> String {
+    match cmd {
+        "serve" => return api_cmd::SERVE_USAGE.into(),
+        "mcp" => return api_cmd::MCP_USAGE.into(),
+        "xr" => return api_cmd::XR_USAGE.into(),
+        "call" => return api_cmd::CALL_USAGE.into(),
+        "capabilities" => return api_cmd::CAPS_USAGE.into(),
+        "token" => return api_cmd::TOKEN_USAGE.into(),
+        "inspect" => return inspect_cmd::HELP.into(),
+        "interp" => return interp_cmd::HELP.into(),
+        "edit" => return edit_cmd::HELP.into(),
+        "quantize" | "mlx" | "hfquant" | "vision-fidelity" | "audio-fidelity" | "imatrix" | "kld" | "merge" | "lora" | "cast" | "meta" | "spectra" | "estimate" => {
+            return format!("{}\n", weights_cmd::USAGE);
+        }
+        _ => {}
+    }
+    let full = help_text();
+    let needle = format!("  modeldive {cmd}");
+    let lines: Vec<&str> = full.lines().collect();
+    let mut matched = Vec::new();
+    let mut i = 0;
+    while i < lines.len() {
+        let l = lines[i];
+        if l.starts_with(&needle) && matches!(l.as_bytes().get(needle.len()), None | Some(b' ' | b'|')) {
+            matched.push(l);
+            i += 1;
+            while i < lines.len() && lines[i].starts_with("      ") {
+                matched.push(lines[i]);
+                i += 1;
+            }
+            continue;
+        }
+        i += 1;
+    }
+    if matched.is_empty() {
+        full
+    } else {
+        format!("Usage:\n{}\n", matched.join("\n"))
+    }
+}
+
+/// Validate `-h`/`--help` and unknown flags for subcommands outside `api_cmd`.
+/// Returns `Ok(Some(help))` when help was requested, `Ok(None)` to continue executing,
+/// or `Err` on unknown flags.
+fn check_subcommand_flags(args: &[String]) -> Result<Option<String>> {
+    let cmd = args.first().map(String::as_str).unwrap_or("");
+    let (val_flags, bool_flags): (&[&str], &[&str]) = match cmd {
+        "upstream" => (&["--write", "--roadmap"], &["--text"]),
+        "snapshot" => (&["--theme"], &[]),
+        "classify" => (&["--pixels"], &[]),
+        "watch" => (&["--model"], &[]),
+        "pipeline" => (&["--template", "--out", "--set", "--target", "--node", "--script"], &["--json", "--no-store"]),
+        "clip" => (&["--image", "--pixels", "--text", "--ids", "--tokens"], &[]),
+        _ => (&[], &[]),
+    };
+    let mut i = 1;
+    while i < args.len() {
+        let a = args[i].as_str();
+        if a == "--" {
+            break;
+        }
+        if a == "-h" || a == "--help" {
+            return Ok(Some(subcommand_help(cmd)));
+        }
+        if val_flags.contains(&a) {
+            if a == "--pixels" {
+                i += 4;
+            } else if matches!(a, "--write" | "--roadmap") {
+                // Optional path value: advance past value only if next arg is not a flag.
+                i += if args.get(i + 1).is_some_and(|v| !looks_like_flag(v)) { 2 } else { 1 };
+            } else {
+                i += 2;
+            }
+            continue;
+        }
+        if bool_flags.contains(&a) {
+            i += 1;
+            continue;
+        }
+        if looks_like_flag(a) {
+            return Err(modeldive_core::Error::new(format!("unknown flag: {a}")));
+        }
+        i += 1;
+    }
+    Ok(None)
+}
+
 fn dispatch(args: &[String]) -> Result<CliOut> {
     match args.first().map(String::as_str) {
-        Some("upstream") => upstream_cmd::run(args),
-        Some("watch") => creative6_cmd::watch(args),
-        Some("pipeline") => pipeline_cmd::run(args),
+        Some("serve") => api_cmd::serve(args),
+        Some("call") => api_cmd::call(args),
+        Some("xr") => api_cmd::xr(args),
+        Some("mcp") => api_cmd::mcp(args),
         Some("capabilities") => api_cmd::capabilities(args),
         Some("token") => api_cmd::token(args),
-        _ => run(args).map(CliOut::Json),
+        Some(_) => {
+            if let Some(help) = check_subcommand_flags(args)? {
+                return Ok(CliOut::Raw(help));
+            }
+            match args.first().map(String::as_str) {
+                Some("upstream") => upstream_cmd::run(args),
+                Some("watch") => creative6_cmd::watch(args),
+                Some("pipeline") => pipeline_cmd::run(args),
+                _ => run(args).map(CliOut::Json),
+            }
+        }
+        None => Err(modeldive_core::Error::new(USAGE)),
     }
+}
+
+fn is_usage_error(msg: &str) -> bool {
+    let m = msg.trim_start();
+    m == USAGE.trim_start()
+        || m.starts_with("usage:")
+        || m.starts_with("Usage:")
+        || m.starts_with("unknown flag:")
+        || m.starts_with("unknown command:")
+        || m.starts_with("unknown: ")
+        || m.starts_with("invalid port")
+        || m.contains(" requires a value")
+        || m.contains(" takes a number")
+        || m.contains(" takes calls per minute")
 }
 
 fn is_subcommand(s: &str) -> bool {
@@ -1273,9 +1419,10 @@ fn main() -> ExitCode {
     modeldive_ui::mark_process_start();
     modeldive_studio::crash::install();
     let mut args: Vec<String> = std::env::args().skip(1).collect();
-    // Explicit Linux backend escape hatch: `modeldive --x11 [PATH]`.
-    if let Some(pos) = args.iter().position(|a| a == "--x11") {
-        args.remove(pos);
+    // Explicit Linux backend escape hatch: ONLY consume `--x11` as a leading top-level flag
+    // (never strip `--x11` from inside subcommand arguments or JSON values).
+    if args.first().map(String::as_str) == Some("--x11") {
+        args.remove(0);
         std::env::set_var("MODELDIVE_X11", "1");
     }
     if matches!(args.first().map(String::as_str), Some("--version" | "-V" | "version")) {
@@ -1283,11 +1430,22 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if matches!(args.first().map(String::as_str), Some("--help" | "-h" | "help")) {
-        print!("{}", help_text());
+        if let Some(sub) = args.get(1).filter(|s| is_subcommand(s)) {
+            print!("{}", subcommand_help(sub));
+        } else {
+            print!("{}", help_text());
+        }
         return ExitCode::SUCCESS;
     }
-    // With no command (or a path that is not a known subcommand), open the app window.
-    let remote_spec = |a: &str| a.starts_with("hf://") || a.contains("://huggingface.co/") || a.contains("://hf.co/");
+    // With no command (or a path/remote spec that is not a known subcommand), open the app window.
+    let remote_spec = |a: &str| {
+        a.starts_with("hf://")
+            || a.contains("://huggingface.co/")
+            || a.contains("://hf.co/")
+            || a.starts_with("kaggle://")
+            || a.contains("://kaggle.com/")
+            || a.contains("://www.kaggle.com/")
+    };
     if args.is_empty() || (args.len() == 1 && !is_subcommand(&args[0]) && (std::path::Path::new(&args[0]).exists() || remote_spec(&args[0]))) {
         detach_own_console();
         let mut studio = modeldive_studio::Studio::new(args.first().map(PathBuf::from));
@@ -1298,6 +1456,16 @@ fn main() -> ExitCode {
         studio.prepare_desktop_launch();
         modeldive_ui::run(Box::new(studio), "ModelDive", 1440.0, 900.0);
         return ExitCode::SUCCESS;
+    }
+    if let Some(first) = args.first() {
+        if looks_like_flag(first) {
+            eprintln!("unknown flag: {first}\nRun 'modeldive --help' for usage.");
+            return ExitCode::from(2);
+        }
+        if !is_subcommand(first) {
+            eprintln!("unknown command: {first}\nRun 'modeldive --help' for usage.");
+            return ExitCode::from(2);
+        }
     }
     match dispatch(&args) {
         Ok(CliOut::Json(value)) => {
@@ -1310,8 +1478,13 @@ fn main() -> ExitCode {
         }
         Ok(CliOut::Silent) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("{e}");
-            ExitCode::FAILURE
+            let msg = e.to_string();
+            eprintln!("{msg}");
+            if is_usage_error(&msg) {
+                ExitCode::from(2)
+            } else {
+                ExitCode::FAILURE
+            }
         }
     }
 }

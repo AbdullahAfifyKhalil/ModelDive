@@ -5,7 +5,63 @@
 //! second; a token costs about 2·N floating-point operations to run and 6·N to train (Kaplan et
 //! al. 2020); decode speed, when not measured, is memory-bound: bandwidth ÷ weight bytes × 0.6.
 
-use modeldive_core::{obj, Json};
+use modeldive_core::{obj, Json, Source};
+
+/// Active (per-token) vs total parameter and byte footprint of a model, accounting for sparse MoE
+/// routing (`top_k / experts`) when present.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ActiveSize {
+    pub total_params: u64,
+    pub active_params: u64,
+    pub total_bytes: u64,
+    pub active_bytes: u64,
+    pub is_moe: bool,
+    pub experts: Option<u64>,
+    pub top_k: Option<u64>,
+}
+
+/// Inspect `source` via [`crate::experts::find`] and compute active parameters and active weight
+/// bytes per token. Dense models return `active == total`; sparse MoE models scale expert weights
+/// by `top_k / experts` while keeping shared/non-expert weights 100% active.
+pub fn active_size(source: &dyn Source) -> ActiveSize {
+    let total_params: u64 = source.tensors().iter().map(|t| t.numel()).sum();
+    let total_bytes: u64 = source.tensors().iter().map(|t| t.nbytes).sum();
+    let moe = crate::experts::find(source);
+    let is_moe = moe.get("is_moe").and_then(Json::as_bool) == Some(true);
+    let experts = moe.get("experts").and_then(Json::as_i64).filter(|&v| v > 0).map(|v| v as u64);
+    let top_k = moe.get("top_k").and_then(Json::as_i64).filter(|&v| v > 0).map(|v| v as u64);
+    if !is_moe {
+        return ActiveSize { total_params, active_params: total_params, total_bytes, active_bytes: total_bytes, is_moe: false, experts, top_k };
+    }
+    let active_params = moe.get("active_params").and_then(Json::as_i64).map(|v| v.max(0) as u64).unwrap_or_else(|| {
+        let ep = moe.get("expert_params").and_then(Json::as_i64).unwrap_or(0).max(0) as f64;
+        match (experts, top_k) {
+            (Some(e), Some(k)) if e > 0 => (total_params as f64 - ep * (1.0 - (k as f64 / e as f64).clamp(0.0, 1.0))).round() as u64,
+            _ => total_params,
+        }
+    });
+    let active_bytes = moe.get("active_bytes").and_then(Json::as_i64).map(|v| v.max(0) as u64).unwrap_or_else(|| {
+        let eb = moe.get("expert_bytes").and_then(Json::as_i64).unwrap_or(0).max(0) as f64;
+        match (experts, top_k) {
+            (Some(e), Some(k)) if e > 0 => (total_bytes as f64 - eb * (1.0 - (k as f64 / e as f64).clamp(0.0, 1.0))).round() as u64,
+            _ => total_bytes,
+        }
+    });
+    ActiveSize { total_params, active_params, total_bytes, active_bytes, is_moe: true, experts, top_k }
+}
+
+/// Populate [`Inputs::params`] and [`Inputs::weight_bytes`] with per-token active counts for `source`.
+pub fn inputs_for_source(source: &dyn Source, mut base: Inputs) -> Inputs {
+    let sz = active_size(source);
+    base.params = sz.active_params as f64;
+    base.weight_bytes = sz.active_bytes as f64;
+    base
+}
+
+/// Cost and carbon estimate for `source`, using MoE active parameters and active weight bytes when applicable.
+pub fn estimate_source(source: &dyn Source, base: Inputs) -> Estimate {
+    estimate(&inputs_for_source(source, base))
+}
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Inputs {
@@ -123,5 +179,39 @@ mod tests {
         assert!((estimated_speed(1e9, 100.0) - 60.0).abs() < 1e-9);
         let (t, j, _, _) = session(&[(100.0, 5.0), (50.0, 5.0)], &i);
         assert_eq!((t, j), (150.0, 400.0));
+    }
+
+    #[test]
+    fn moe_active_params_and_bytes_scale_by_top_k_over_experts() {
+        use modeldive_core::{Result, TensorInfo};
+        use std::path::Path;
+
+        struct MockMoe {
+            cfg: Json,
+            infos: Vec<TensorInfo>,
+        }
+        impl Source for MockMoe {
+            fn path(&self) -> &Path { Path::new("moe.safetensors") }
+            fn format(&self) -> String { "safetensors".into() }
+            fn config(&self) -> Json { self.cfg.clone() }
+            fn tensors(&self) -> &[TensorInfo] { &self.infos }
+            fn read_range(&self, _: &str, _: u64, _: u64) -> Result<Vec<f32>> { unreachable!() }
+        }
+
+        // 1 shared embedding (1000 params, 2000 B) + 8 experts (each 1000 params, 1000 B) with top_k=2.
+        let mut infos = vec![TensorInfo::new("model.embed_tokens.weight", vec![10, 100], "float16", 2000)];
+        for e in 0..8 {
+            infos.push(TensorInfo::new(format!("model.layers.0.mlp.experts.{e}.w1.weight"), vec![10, 100], "uint8", 1000));
+        }
+        let src = MockMoe { cfg: obj! { "num_local_experts" => 8, "num_experts_per_tok" => 2 }, infos };
+        let sz = active_size(&src);
+        assert!(sz.is_moe);
+        assert_eq!(sz.total_params, 9000);
+        assert_eq!(sz.active_params, 3000); // 1000 shared + 2/8 * 8000 = 3000
+        assert_eq!(sz.total_bytes, 10000);
+        assert_eq!(sz.active_bytes, 4000); // 2000 shared + 2/8 * 8000 = 4000
+        let est = estimate_source(&src, Inputs { bandwidth_gbs: Some(100.0), ..Inputs::default() });
+        assert!((est.flops_per_token - 6000.0).abs() < 1e-9);
+        assert!((est.tokens_per_s - estimated_speed(4000.0, 100.0)).abs() < 1e-6);
     }
 }

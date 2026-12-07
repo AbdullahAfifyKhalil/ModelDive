@@ -3024,5 +3024,728 @@
 }
 ],
 "group": ""
+},
+{
+"id": "technique.geglu",
+"kind": "technique",
+"title": "GeGLU",
+"what": "A gated feed-forward block that multiplies a GELU-activated gate projection with an up projection before projecting back down.",
+"meaning": "Each MLP block stores gate, up and down projections (or a fused gate_up projection) with a GELU activation instead of SiLU.",
+"why": "Like SwiGLU, the multiplicative gate improves quality per parameter; Gemma and T5 v1.1 use GeGLU.",
+"how": "",
+"readings": [],
+"related": [
+"technique.swiglu",
+"technique.gelu",
+"architecture.gemma"
+],
+"links": [
+{
+"label": "GLU Variants Improve Transformer (2020)",
+"url": "https://arxiv.org/abs/2002.05202"
+}
+],
+"group": "Feed-forward"
+},
+{
+"id": "technique.mla",
+"kind": "technique",
+"title": "Multi-head latent attention",
+"what": "Attention that compresses keys and values into a small shared latent vector before caching, then expands them per head during computation.",
+"meaning": "Attention layers store low-rank projection matrices such as kv_a_proj_with_mqa and kv_b_proj alongside a kv_lora_rank setting.",
+"why": "It shrinks the KV cache dramatically compared with standard multi-head or grouped-query attention while keeping full head expressivity.",
+"how": "",
+"readings": [],
+"related": [
+"technique.self_attention",
+"technique.gqa",
+"architecture.deepseek"
+],
+"links": [
+{
+"label": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model (2024)",
+"url": "https://arxiv.org/abs/2405.04434"
+}
+],
+"group": "Attention"
+},
+{
+"id": "technique.qk_norm",
+"kind": "technique",
+"title": "QK-Norm",
+"what": "Applying normalisation to query and key vectors before computing attention scores.",
+"meaning": "Attention blocks contain dedicated q_norm and k_norm (or q_layernorm and k_layernorm) weight vectors.",
+"why": "It prevents attention logits from growing uncontrollably at large scale and stabilises training across Qwen 3, Gemma 3/4, OLMo 2 and Cohere.",
+"how": "",
+"readings": [],
+"related": [
+"technique.self_attention",
+"technique.rmsnorm"
+],
+"links": [
+{
+"label": "Scaling Vision Transformers to 22 Billion Parameters (2023)",
+"url": "https://arxiv.org/abs/2302.05442"
+}
+],
+"group": "Attention"
+},
+{
+"id": "technique.fp8_quantization",
+"kind": "technique",
+"title": "FP8 quantisation",
+"what": "Storing and multiplying weights in 8-bit floating point (E4M3 or E5M2) with per-tensor, per-channel or blockwise scale factors.",
+"meaning": "Weights use float8 dtypes or quantization_config specifies fp8 / finegrained_fp8 alongside scale_inv tensors.",
+"why": "It halves memory bandwidth relative to BF16 with minimal accuracy loss and runs natively on Hopper/Ada/Blackwell tensor cores.",
+"how": "",
+"readings": [],
+"related": [
+"concept.quantization",
+"architecture.deepseek"
+],
+"links": [
+{
+"label": "FP8 Formats for Deep Learning (2022)",
+"url": "https://arxiv.org/abs/2209.05433"
+}
+],
+"group": "Compression and adapters"
+},
+{
+"id": "technique.awq",
+"kind": "technique",
+"title": "AWQ quantisation",
+"what": "Activation-aware weight quantisation that protects the small fraction of salient weight channels by per-channel scaling before 4-bit integer packing.",
+"meaning": "The config sets quant_method to awq and stores packed qweight, qzeros and scales tensors.",
+"why": "Preserving salient channels keeps 4-bit LLM accuracy close to 16-bit without back-propagation during calibration.",
+"how": "",
+"readings": [],
+"related": [
+"concept.quantization",
+"technique.gptq"
+],
+"links": [
+{
+"label": "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration (2023)",
+"url": "https://arxiv.org/abs/2306.00978"
+}
+],
+"group": "Compression and adapters"
+},
+{
+"id": "technique.gptq",
+"kind": "technique",
+"title": "GPTQ quantisation",
+"what": "Post-training low-bit quantisation using approximate second-order Hessian error compensation across weight columns.",
+"meaning": "The config sets quant_method to gptq and stores packed low-bit weights with group scales, zero points and optional g_idx column ordering.",
+"why": "Second-order compensation lets large models run in 4-bit or 3-bit integers with small perplexity degradation.",
+"how": "",
+"readings": [],
+"related": [
+"concept.quantization",
+"technique.awq"
+],
+"links": [
+{
+"label": "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers (2022)",
+"url": "https://arxiv.org/abs/2210.17323"
+}
+],
+"group": "Compression and adapters"
+},
+{
+"id": "technique.compressed_tensors",
+"kind": "technique",
+"title": "compressed-tensors quantisation",
+"what": "A unified quantisation and sparsity storage format used by vLLM and LLM Compressor for INT4, INT8, FP8 and mixed-precision checkpoints.",
+"meaning": "The config specifies quant_method as compressed-tensors with per-group quantisation rules and packed tensors or scale tensors.",
+"why": "It standardises how mixed weight/activation quantisation schemes are saved and loaded directly by serving engines.",
+"how": "",
+"readings": [],
+"related": [
+"concept.quantization",
+"technique.fp8_quantization"
+],
+"links": [
+{
+"label": "compressed-tensors",
+"url": "https://github.com/vllm-project/compressed-tensors"
+}
+],
+"group": "Compression and adapters"
+},
+{
+"id": "technique.mxfp4",
+"kind": "technique",
+"title": "MXFP4 / FP4 microscaling",
+"what": "4-bit floating-point weights sharing a compact exponent scale over small blocks (typically 16 or 32 values), following the OCP Microscaling standard.",
+"meaning": "The config or tensor dtypes indicate mxfp4, nvfp4 or fp4 with block-level shared exponents.",
+"why": "Block microscaling preserves dynamic range far better than uniform 4-bit integers and is supported directly in newer GPU hardware.",
+"how": "",
+"readings": [],
+"related": [
+"concept.quantization",
+"technique.fp8_quantization"
+],
+"links": [
+{
+"label": "Microscaling Data Formats for Deep Learning (2023)",
+"url": "https://arxiv.org/abs/2310.10537"
+}
+],
+"group": "Compression and adapters"
+},
+{
+"id": "technique.ssm",
+"kind": "technique",
+"title": "Selective state space",
+"what": "A linear-time recurrent sequence mixer whose state transition and input projections depend dynamically on the current token.",
+"meaning": "Layers store state-space parameters such as A_log, D, dt_proj or conv1d alongside input/output projections, either alone or interleaved with attention.",
+"why": "It processes arbitrarily long sequences in O(n) time and constant memory per token, avoiding attention's quadratic cost.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.mamba",
+"architecture.mamba2",
+"architecture.jamba"
+],
+"links": [
+{
+"label": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces (2023)",
+"url": "https://arxiv.org/abs/2312.00752"
+}
+],
+"group": "Structure"
+},
+{
+"id": "technique.rwkv",
+"kind": "technique",
+"title": "RWKV linear recurrence",
+"what": "A Receptance-Weighted Key-Value sequence mixer that trains in parallel like a transformer and runs inference as a constant-memory RNN.",
+"meaning": "Blocks contain time-mixing and channel-mixing parameters (time_decay, time_mix / time_maa, receptance, key, value) instead of softmax attention.",
+"why": "It removes the growing KV cache completely so decoding speed and memory stay constant at any context length.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.rwkv",
+"technique.ssm"
+],
+"links": [
+{
+"label": "RWKV: Reinventing RNNs for the Transformer Era (2023)",
+"url": "https://arxiv.org/abs/2305.13048"
+}
+],
+"group": "Structure"
+},
+{
+"id": "architecture.llama4",
+"kind": "architecture",
+"title": "Llama 4",
+"what": "Meta's natively multimodal Mixture-of-Experts Llama generation (Scout and Maverick), pairing a vision encoder with interleaved chunked/global attention and sparse MoE blocks.",
+"meaning": "A multimodal wrapper around a llama4_text decoder with shared plus routed experts, RoPE/NoPE layer interleaving, QK normalisation and long-context chunked attention.",
+"why": "It scales total capacity via sparse MoE while keeping active parameters per token small and unifying image and text tokens natively.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.llama",
+"technique.moe",
+"technique.gqa",
+"technique.rope"
+],
+"links": [
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/llama4"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.deepseek",
+"kind": "architecture",
+"title": "DeepSeek V2 / V3 / R1",
+"what": "DeepSeek's sparse Mixture-of-Experts language model family combining Multi-Head Latent Attention (MLA) with fine-grained routed and shared experts.",
+"meaning": "Decoder blocks compress keys and values through a low-rank latent bottleneck (kv_lora_rank) and route tokens across many small experts alongside shared experts, often distributed in blockwise FP8.",
+"why": "MLA cuts KV cache memory dramatically and fine-grained MoE achieves frontier quality at a fraction of dense training and serving cost.",
+"how": "",
+"readings": [],
+"related": [
+"technique.mla",
+"technique.moe",
+"technique.fp8_quantization",
+"technique.swiglu"
+],
+"links": [
+{
+"label": "DeepSeek-V2 (2024)",
+"url": "https://arxiv.org/abs/2405.04434"
+},
+{
+"label": "DeepSeek-V3 Technical Report (2024)",
+"url": "https://arxiv.org/abs/2412.19437"
+},
+{
+"label": "DeepSeek-R1 (2025)",
+"url": "https://arxiv.org/abs/2501.12948"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.gemma2",
+"kind": "architecture",
+"title": "Gemma 2",
+"what": "Google's second-generation open language model family using alternating local sliding-window and global attention, soft-capped logits and GeGLU feed-forward blocks.",
+"meaning": "A decoder-only transformer with both pre- and post-sublayer RMSNorm, GeGLU MLPs, grouped-query attention and tied embeddings.",
+"why": "Alternating local/global attention and double RMSNorm stabilise training and distillation from much larger teacher models.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.gemma",
+"technique.geglu",
+"technique.sliding_window_attention",
+"technique.rmsnorm"
+],
+"links": [
+{
+"label": "Gemma 2: Improving Open Language Models at a Practical Size (2024)",
+"url": "https://arxiv.org/abs/2408.00118"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.gemma3",
+"kind": "architecture",
+"title": "Gemma 3",
+"what": "Google's multimodal third-generation Gemma family pairing a SigLIP vision encoder with a long-context GeGLU decoder using 5:1 local-to-global attention and QK-Norm.",
+"meaning": "Multimodal checkpoints wrap text_config and vision_config; text layers use QK-Norm, GeGLU, pre/post RMSNorm and alternating sliding-window and global RoPE attention.",
+"why": "Increasing the ratio of local to global layers cuts KV cache growth dramatically for 128K-token contexts while adding native vision input.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.gemma2",
+"architecture.siglip",
+"technique.geglu",
+"technique.qk_norm"
+],
+"links": [
+{
+"label": "Gemma 3 Technical Report (2025)",
+"url": "https://arxiv.org/abs/2503.19786"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.gemma4",
+"kind": "architecture",
+"title": "Gemma 4",
+"what": "Google's fourth-generation open multimodal Gemma family featuring GeGLU feed-forward blocks, QK-Norm, hybrid sliding/global attention and optional per-layer embeddings or MoE variants.",
+"meaning": "Built around separate text and multimodal encoders with pre/post RMSNorm, GeGLU blocks, QK-Norm and dual-base RoPE.",
+"why": "Extends the Gemma architecture to stronger multimodal reasoning and long-context efficiency across edge and server sizes.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.gemma3",
+"technique.geglu",
+"technique.qk_norm",
+"technique.sliding_window_attention"
+],
+"links": [
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.paligemma",
+"kind": "architecture",
+"title": "PaliGemma",
+"what": "Google's vision-language model combining a SigLIP vision encoder with a Gemma text decoder via a linear multimodal projector.",
+"meaning": "Its config nests vision_config (SigLIP) and text_config (Gemma) with image tokens prefixed directly before text tokens.",
+"why": "Designed as a clean, transfer-friendly VLM backbone for captioning, VQA, detection and segmentation fine-tuning.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.gemma",
+"architecture.siglip",
+"technique.geglu"
+],
+"links": [
+{
+"label": "PaliGemma: A versatile 3B VLM for transfer (2024)",
+"url": "https://arxiv.org/abs/2407.07726"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.qwen3",
+"kind": "architecture",
+"title": "Qwen 3",
+"what": "Alibaba's third-generation dense and Mixture-of-Experts language model family adding QK-Norm and hybrid thinking/non-thinking capabilities.",
+"meaning": "A RoPE + RMSNorm + SwiGLU decoder with per-head QK-Norm (q_norm and k_norm) and, in MoE variants, fine-grained routed experts.",
+"why": "QK-Norm stabilises high-learning-rate scaling across dense and MoE variants spanning sub-1B to 235B+ parameters.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.qwen2",
+"technique.qk_norm",
+"technique.moe",
+"technique.swiglu"
+],
+"links": [
+{
+"label": "Qwen3 Technical Report (2025)",
+"url": "https://arxiv.org/abs/2505.09388"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.qwen_vl",
+"kind": "architecture",
+"title": "Qwen-VL (2 / 2.5 / 3)",
+"what": "Alibaba's vision-language family combining a dynamic-resolution ViT encoder with a Qwen language backbone using multimodal 3D RoPE (M-RoPE).",
+"meaning": "Processes arbitrary image resolutions and video frames into variable-length visual token streams aligned with text tokens through M-RoPE.",
+"why": "Native dynamic resolution avoids distorting text-dense documents and videos while reusing the Qwen LLM stack.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.qwen2",
+"architecture.qwen3",
+"technique.rope",
+"technique.patch_embedding"
+],
+"links": [
+{
+"label": "Qwen2.5-VL Technical Report (2025)",
+"url": "https://arxiv.org/abs/2502.13923"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.phi",
+"kind": "architecture",
+"title": "Phi-1 / Phi-2",
+"what": "Microsoft's early compact transformer family (1.3B–2.7B) using parallel attention and GELU MLP blocks with LayerNorm and partial RoPE.",
+"meaning": "Unlike Phi-3/4, Phi-1 and Phi-2 use standard LayerNorm with biases, non-gated GELU MLPs and parallel residual branches.",
+"why": "Demonstrated how high-quality curated textbook and synthetic data can dramatically improve small models.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.phi3",
+"technique.layernorm",
+"technique.gelu",
+"technique.rope"
+],
+"links": [
+{
+"label": "Textbooks Are All You Need (2023)",
+"url": "https://arxiv.org/abs/2306.11644"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.phi4",
+"kind": "architecture",
+"title": "Phi-4",
+"what": "Microsoft's fourth-generation small language and multimodal model family built on a modern RMSNorm + SwiGLU + GQA + RoPE decoder.",
+"meaning": "Uses fused qkv_proj and gate_up_proj weights (like Phi-3) or unfused projections, with optional vision/audio adapters in Phi-4-multimodal.",
+"why": "Combines modern Llama-like efficiency with synthetic reasoning data to punch far above its parameter count.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.phi3",
+"technique.swiglu",
+"technique.gqa",
+"technique.rope"
+],
+"links": [
+{
+"label": "Phi-4 Technical Report (2024)",
+"url": "https://arxiv.org/abs/2412.08905"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.smollm3",
+"kind": "architecture",
+"title": "SmolLM 3",
+"what": "Hugging Face's compact open language model combining grouped-query attention, SwiGLU and NoPE (removing RoPE from selected layers) for long-context generalisation.",
+"meaning": "A decoder-only transformer with RMSNorm, GQA, SwiGLU and interleaved RoPE/NoPE attention layers.",
+"why": "Interleaving NoPE layers improves length extrapolation while keeping the model compact and fully open.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.llama",
+"technique.gqa",
+"technique.swiglu",
+"technique.rope"
+],
+"links": [
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/smollm3"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.olmo",
+"kind": "architecture",
+"title": "OLMo / OLMo 2 / OLMoE",
+"what": "AI2's fully open language model family (open weights, data, code and training logs), evolving from LayerNorm to RMSNorm, QK-Norm, post-layer norms and sparse MoE.",
+"meaning": "A decoder-only transformer family spanning dense OLMo/OLMo 2 (with QK-Norm and post-norm residual stability) and sparse OLMoE.",
+"why": "Fully open artefacts make OLMo a standard scientific testbed for studying training dynamics and interpretability.",
+"how": "",
+"readings": [],
+"related": [
+"technique.qk_norm",
+"technique.rmsnorm",
+"technique.moe",
+"technique.swiglu"
+],
+"links": [
+{
+"label": "OLMo: Accelerating the Science of Language Models (2024)",
+"url": "https://arxiv.org/abs/2402.00838"
+},
+{
+"label": "2 OLMo 2 Furious (2024)",
+"url": "https://arxiv.org/abs/2501.00656"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.cohere",
+"kind": "architecture",
+"title": "Cohere Command (R / A)",
+"what": "Cohere's enterprise language model family featuring parallel attention/MLP blocks, QK-Norm, grouped-query attention and (in Cohere 2) alternating sliding-window and global layers.",
+"meaning": "Decoder blocks often apply attention and SwiGLU MLP in parallel with QK-Norm, RoPE and tied embeddings.",
+"why": "Optimised for long-context retrieval-augmented generation, multilingual performance and tool use.",
+"how": "",
+"readings": [],
+"related": [
+"technique.qk_norm",
+"technique.gqa",
+"technique.sliding_window_attention",
+"technique.swiglu"
+],
+"links": [
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/cohere2"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.granite",
+"kind": "architecture",
+"title": "IBM Granite",
+"what": "IBM's open enterprise language model family spanning dense transformers, fine-grained MoE and hybrid Mamba-2/Transformer models.",
+"meaning": "Uses muP-style residual, embedding and attention multipliers alongside RMSNorm, GQA, SwiGLU and optional shared/routed experts or SSM blocks.",
+"why": "Explicit scaling multipliers transfer hyperparameters reliably across model sizes and hybrid architectures.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.llama",
+"technique.moe",
+"technique.ssm",
+"technique.gqa"
+],
+"links": [
+{
+"label": "Hugging Face documentation",
+"url": "https://huggingface.co/docs/transformers/model_doc/granite"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.nemotron",
+"kind": "architecture",
+"title": "NVIDIA Nemotron",
+"what": "NVIDIA's language model family spanning dense squared-ReLU/SwiGLU transformers and Nemotron-H hybrid Mamba-2 + Attention models.",
+"meaning": "Nemotron-H interleaves Mamba-2 state-space layers with sparse self-attention and MLP layers to speed up long-context decoding.",
+"why": "Replacing most attention layers with Mamba-2 slashes KV cache size and boosts inference throughput on long reasoning traces.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.mamba2",
+"technique.ssm",
+"technique.gqa"
+],
+"links": [
+{
+"label": "Nemotron-H: A Family of Accurate and Efficient Hybrid Mamba-Transformer Models (2025)",
+"url": "https://arxiv.org/abs/2504.03624"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.esm",
+"kind": "architecture",
+"title": "ESM / ESM-2 / ESMC",
+"what": "Evolutionary Scale Modeling protein language models: bidirectional masked transformers trained on millions of amino-acid sequences.",
+"meaning": "A small amino-acid token vocabulary (~33 tokens) feeds a bidirectional transformer with RoPE and LayerNorm/RMSNorm, predicting masked residues and contact/structure representations.",
+"why": "Attention maps and hidden states capture co-evolutionary signals directly predictive of 3D protein folding and variant effects.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.roberta",
+"technique.rope",
+"technique.self_attention"
+],
+"links": [
+{
+"label": "Evolutionary-scale prediction of atomic-level protein structure with a language model (2023)",
+"url": "https://www.science.org/doi/10.1126/science.ade2574"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.mamba2",
+"kind": "architecture",
+"title": "Mamba-2",
+"what": "Second-generation selective state-space model using State Space Duality (SSD) to formulate recurrence as structured matrix multiplications.",
+"meaning": "Uses multi-head scalar-diagonal state transitions that map cleanly onto GPU tensor cores while keeping O(n) sequence scaling.",
+"why": "Runs dramatically faster than Mamba-1 on modern GPUs and scales easily to larger state dimensions and hybrid LLMs.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.mamba",
+"technique.ssm"
+],
+"links": [
+{
+"label": "Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality (2024)",
+"url": "https://arxiv.org/abs/2405.21060"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.rwkv",
+"kind": "architecture",
+"title": "RWKV",
+"what": "A linear-complexity recurrent language model family (RWKV-4 through RWKV-7) replacing softmax attention with data-dependent time-mixing and channel-mixing recurrences.",
+"meaning": "Stores time_mix / time_maa, time_decay, receptance, key and value projections per layer instead of Q/K/V attention heads.",
+"why": "Inference uses constant memory regardless of sequence length while training still parallelises across tokens.",
+"how": "",
+"readings": [],
+"related": [
+"technique.rwkv",
+"architecture.mamba"
+],
+"links": [
+{
+"label": "RWKV: Reinventing RNNs for the Transformer Era (2023)",
+"url": "https://arxiv.org/abs/2305.13048"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.jamba",
+"kind": "architecture",
+"title": "Jamba",
+"what": "AI21's hybrid Mamba-Transformer Mixture-of-Experts architecture interleaving selective state-space blocks with periodic attention and MoE layers.",
+"meaning": "Most layers are Mamba SSM blocks with constant state memory, punctuated by transformer attention layers for sharp in-context recall.",
+"why": "Hybridising SSM and attention combines long-context throughput with strong retrieval accuracy.",
+"how": "",
+"readings": [],
+"related": [
+"architecture.mamba",
+"technique.ssm",
+"technique.moe",
+"technique.gqa"
+],
+"links": [
+{
+"label": "Jamba: A Hybrid Transformer-Mamba Language Model (2024)",
+"url": "https://arxiv.org/abs/2403.19887"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.flux",
+"kind": "architecture",
+"title": "FLUX",
+"what": "Black Forest Labs' rectified-flow image generation pipeline using a hybrid multimodal + single-stream Diffusion Transformer (FluxTransformer2DModel).",
+"meaning": "Pairs dual text encoders (CLIP + T5-XXL) and a 16-channel VAE with a rectified-flow DiT denoiser featuring parallel double-stream and single-stream transformer blocks with RoPE.",
+"why": "Rectified flow trajectories and large DiT blocks dramatically improve typography, anatomy and prompt adherence over UNet-based diffusion.",
+"how": "",
+"readings": [],
+"related": [
+"technique.diffusion_transformer",
+"technique.latent_diffusion",
+"technique.vae",
+"technique.rope"
+],
+"links": [
+{
+"label": "Diffusers FLUX documentation",
+"url": "https://huggingface.co/docs/diffusers/api/pipelines/flux"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.sd3",
+"kind": "architecture",
+"title": "Stable Diffusion 3",
+"what": "Stability AI's Multimodal Diffusion Transformer (MMDiT) image generator trained with rectified flow matching.",
+"meaning": "Uses separate weight streams for image patches and text embeddings that exchange information inside joint attention blocks, fed by CLIP and T5 encoders plus a 16-channel VAE.",
+"why": "Separate text and image streams inside joint attention allow bidirectional conditioning and sharp prompt/text rendering.",
+"how": "",
+"readings": [],
+"related": [
+"technique.diffusion_transformer",
+"technique.latent_diffusion",
+"technique.vae",
+"architecture.stable_diffusion"
+],
+"links": [
+{
+"label": "Scaling Rectified Flow Transformers for High-Resolution Image Synthesis (2024)",
+"url": "https://arxiv.org/abs/2403.03206"
+}
+],
+"group": ""
+},
+{
+"id": "architecture.video_diffusion",
+"kind": "architecture",
+"title": "Video diffusion / flow pipeline",
+"what": "A latent video generation pipeline using a 3D spatiotemporal VAE and a 3D Diffusion Transformer (such as Wan, CogVideoX, HunyuanVideo, Mochi or LTX-Video).",
+"meaning": "Compresses video clips across both space and time via a 3D VAE, then denoises spatiotemporal latent patches conditioned on text or reference frames.",
+"why": "3D latent compression and spacetime transformers let open models synthesise coherent multi-second motion.",
+"how": "",
+"readings": [],
+"related": [
+"technique.diffusion_transformer",
+"technique.latent_diffusion",
+"technique.vae"
+],
+"links": [
+{
+"label": "Diffusers video generation documentation",
+"url": "https://huggingface.co/docs/diffusers/using-diffusers/text-img2vid"
+}
+],
+"group": ""
 }
 ]

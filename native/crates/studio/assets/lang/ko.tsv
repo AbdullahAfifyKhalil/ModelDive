@@ -6452,7 +6452,6 @@ steered	조향
 scaled	스케일
 patched	패치
 added	더함
-away from	에서 멀리
 channel	채널
 Bioinformatics	생물정보학
 Alignment	정렬
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	40행짜리 오프라인 AI 모델 및 프롬프트 CSV를 로컬에 저장하고 즉시 엽니다
 Zero baseline	제로 기준선
 votes	투표
+ · ETA {}	 · 남은 시간 {}
+ · domain {}	 · 도메인 {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### 시작하기\n- **모델 열기…**: 로컬 `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, `CoreML` 파일을 밀리초 단위로 메모리 매핑합니다.\n- **데모 모델 체험(즉시)**: 오프라인에서 0.1초 만에 실제 4층 Transformer(<1 MB)를 생성해 모든 뷰를 바로 실행합니다.\n- **무엇을 하시겠습니까?**: 목표를 선택하면 필요한 뷰만 차례대로 안내하는 단계별 바가 열립니다.\n> 언제든 `⌘K`로 원하는 도구로 이동하거나 `⌘V`로 Hugging Face URL을 붙여넣으세요.
+0 Crates	0 크레이트
+1,041 Algos	1,041 알고리즘
+25 Langs	25개 언어
+25 Languages	25개 언어
+3-D & VR	3-D 및 VR
+36 Formats	36개 포맷
+92 Views	92개 뷰
+Activation patching needs non-empty prompts.	활성화 패칭에는 비어 있지 않은 프롬프트가 필요합니다.
+Active RAM: {} MB	활성 RAM: {} MB
+Algorithms (1,041)	알고리즘 (1,041)
+AlphaFold & Bio	AlphaFold 및 바이오
+AlphaFold 3-D Structure · pLDDT	AlphaFold 3-D 구조 · pLDDT
+An example produced no tokens.	예제 중 토큰이 생성되지 않은 항목이 있습니다.
+Animated CS + AlphaFold Bio	애니메이션 CS + AlphaFold 바이오
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	외관, 언어, 레이아웃 및 샘플링 기본값을 적용합니다. 공급자 URL, 서버 노출 및 키체인 API 키는 변경되지 않습니다.
+Attention · L{}	어텐션 · L{}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	설정, 메모, 세션, 레시피, 보고서, 모델 및 데이터셋을 백업하거나 공유합니다.
+CellGemma Perturb	CellGemma 섭동
+Claude & agent tools	Claude 및 에이전트 도구
+Collecting experiment history and notes	실험 기록 및 메모 수집 중
+Complexity Curves	복잡도 곡선
+Concept words	개념 단어
+Could not decompress gzip file: {}	gzip 파일 압축을 풀 수 없습니다: {}
+Counting workspace items	작업 공간 항목 집계 중
+Decompressed file exceeds the 512 MB safety limit.	압축 해제된 파일이 512 MB 안전 한도를 초과합니다.
+Entropy H(p)	엔트로피 H(p)
+Exporting bundle	번들 내보내는 중
+Exporting model summary	모델 요약 내보내는 중
+Exporting model summary…	모델 요약 내보내는 중…
+Exporting report	보고서 내보내는 중
+Exporting trust report	신뢰 보고서 내보내는 중
+Exporting workspace bundle…	작업 공간 번들 내보내는 중…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	가우시안 잡음
+Gene Token Shifts	유전자 토큰 변화
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	HTTP 206 스트림
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	{}회 레이블 셔플에서 동등 이상의 정확도가 나온 비율(층별 본페로니 보정). 다수 클래스 기준 정확 이항 검정: p = {}.
+Installing update…	업데이트 설치 중…
+Interpretability · MRI · Plots	해석 가능성 · MRI · 플롯
+Live Sort & Graph Visualiser	실시간 정렬 및 그래프 시각화
+LoRA Fine-Tune Loss	LoRA 파인튜닝 손실
+Local Disk	로컬 디스크
+Logit Lens (L{})	로짓 렌즈 (L{})
+Loss: {}  ·  LoRA r=16	손실: {}  ·  LoRA r=16
+MCP Server	MCP 서버
+MRI Scan · WebXR Ready	MRI 스캔 · WebXR 지원
+Memory Footprint	메모리 사용량
+Model size: {}	모델 크기: {}
+Model weights: {}	모델 가중치: {}
+Models & datasets	모델 및 데이터셋
+More actions	추가 작업
+Native RTL · Local API & MCP	네이티브 RTL · 로컬 API 및 MCP
+Native RTL · العربية	네이티브 RTL · العربية
+No layer states were recorded.	기록된 층 상태가 없습니다.
+Opening bioinformatics file	생물정보학 파일 여는 중
+Opening demo model	데모 모델 여는 중
+PDB comparison failed ({}): {}	PDB 비교 실패 ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	설정, 메모, 세션 및 레시피의 휴대용 백업 — 비밀 값과 API 키는 포함되지 않습니다.
+Preparing demo model	데모 모델 준비 중
+Press Enter again to confirm: {}	확인하려면 Enter를 다시 누르세요: {}
+Pure native Rust engine	순수 네이티브 Rust 엔진
+RAM {}	RAM {}
+Reading plugins	플러그인 읽는 중
+Report exported	보고서 내보내기 완료
+Restore active workspace selection (prompt, layer, head, token)	활성 작업 공간 선택 복원 (프롬프트, 층, 헤드, 토큰)
+Safety scan complete	안전 스캔 완료
+Scanning model and building report…	모델 스캔 및 보고서 작성 중…
+Scanning model files	모델 파일 스캔 중
+Target token id is outside the model vocabulary.	대상 토큰 ID가 모델 어휘 범위를 벗어났습니다.
+Temperature: {}	온도: {}
+The encoder could not align a repeated token sequence within its context window.	인코더가 컨텍스트 창 내에서 반복 토큰 시퀀스를 정렬할 수 없었습니다.
+This SAE has no features.	이 SAE에는 특징이 없습니다.
+This model has no attention layers to classify.	이 모델에는 분류할 어텐션 층이 없습니다.
+Top-5 Next Token	상위 5개 다음 토큰
+Update available (v{})	업데이트 가능 (v{})
+Update cancelled.	업데이트가 취소되었습니다.
+Video recording requires macOS	동영상 녹화에는 macOS가 필요합니다
+View-aware assistant	뷰 인식 어시스턴트
+Waiting for +GENE / −GENE tokens	+GENE / −GENE 토큰 대기 중
+Walk-inside world · WebXR	탐험형 3-D 공간 · WebXR
+Writing report	보고서 작성 중
+Zero-Copy Vault	제로 카피 볼트
+attention received {}	수신 어텐션 {}
+chain {} residue {} {} · {}	사슬 {} 잔기 {} {} · {}
+coil	코일
+helix	나선
+layer {} (no attention)	층 {} (어텐션 없음)
+mmap · zero-copy	mmap · 제로 카피
+mutation sensitivity {} (mean |Δ log p|)	돌연변이 민감도 {} (평균 |Δ log p|)
+n < 2	n < 2
+strand	가닥
+workspace selection	작업 공간 선택
+{} background jobs are still running — close again within 5 s to quit anyway.	백그라운드 작업 {}개가 실행 중입니다 — 그대로 종료하려면 5초 안에 다시 닫으세요.
+{} · {} residues	{} · {}개 잔기
+⚡ Opens in < 50 ms	⚡ 50 ms 미만으로 열림
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP(HTSAT + RoBERTa 제로샷 오디오–텍스트) 및 wav2vec 2.0 / HuBERT / WavLM 분류·임베딩은 네이티브 실행됩니다. BEATs와 옴니 오디오 타워는 아직 지원되지 않습니다
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	단백질, DNA 또는 단일 세포 유전자 프로그램을 다루는 언어 모델(ESM-2, Nucleotide Transformer, CellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	ESM-2 단백질 언어 모델(마스크 LM, 접촉, 돌연변이 스캔, 임베딩), DNA/유전자 인코더(DNABERT, Nucleotide Transformer, scBERT) 및 CellGemma 단일 세포 섭동 모델은 네이티브 실행됩니다. ESMFold, ESM-1b, Evo 모델은 검사 전용입니다

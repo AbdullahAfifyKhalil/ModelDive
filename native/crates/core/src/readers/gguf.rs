@@ -437,11 +437,11 @@ pub fn swap_quant_blocks(type_id: u32, raw: &mut [u8]) {
                     swap2(b, 260 + 2 * k);
                 }
             }
-            // IQ2_XXS: f16 d [0..2], 8 × (4 grid-index bytes, u32 signs+scale).
+            // IQ2_XXS: f16 d [0..2], u16 qs[32] [2..66] (`block_iq2_xxs`).
             16 => {
                 swap2(b, 0);
-                for ib in 0..8 {
-                    swap4(b, 6 + 8 * ib);
+                for k in 0..32 {
+                    swap2(b, 2 + 2 * k);
                 }
             }
             // IQ2_XS: f16 d [0..2], u16 qs[32] [2..66].
@@ -488,10 +488,14 @@ pub fn swap_quant_blocks(type_id: u32, raw: &mut [u8]) {
 
 impl GgufSource {
     fn map_entry(&self, index: usize) -> Option<crate::map::Mapped> {
+        if !self.tensors.get(index)?.readable {
+            return None;
+        }
         let mapping = self.mapping.get_or_init(|| crate::map::Mapping::open(&self.path).ok()).clone()?;
-        let offset = (self.data_start + self.entries[index].1) as usize;
-        let len = self.tensors[index].nbytes as usize;
-        (offset + len <= mapping.bytes().len()).then(|| crate::map::Mapped { mapping, offset, len })
+        let offset = usize::try_from(self.data_start.checked_add(self.entries[index].1)?).ok()?;
+        let len = usize::try_from(self.tensors[index].nbytes).ok()?;
+        offset.checked_add(len).filter(|&end| end <= mapping.bytes().len())?;
+        Some(crate::map::Mapped { mapping, offset, len })
     }
 }
 
@@ -544,7 +548,13 @@ impl Source for GgufSource {
         let (type_id, offset) = self.entries[index];
         let storage = plain(type_id).ok_or_else(|| Error::new(format!("{name} is quantised; its raw bytes are blocks, not values")))?;
         let size = storage.size() as u64;
-        let mut bytes = self.blob.read(self.data_start + offset + start * size, (count * size) as usize)?;
+        let byte_start = self
+            .data_start
+            .checked_add(offset)
+            .and_then(|b| start.checked_mul(size).and_then(|s| b.checked_add(s)))
+            .ok_or_else(|| Error::new(format!("{name}: offset overflow")))?;
+        let byte_len = count.checked_mul(size).and_then(|n| usize::try_from(n).ok()).ok_or_else(|| Error::new(format!("{name}: range size overflow")))?;
+        let mut bytes = self.blob.read(byte_start, byte_len)?;
         if self.big_endian && storage.size() > 1 {
             for chunk in bytes.chunks_exact_mut(storage.size()) {
                 chunk.reverse();
@@ -562,11 +572,13 @@ impl Source for GgufSource {
         let info = &self.tensors[index];
         check_range(info, start, count)?;
         let (type_id, offset) = self.entries[index];
-        let begin = self.data_start + offset;
+        let begin = self.data_start.checked_add(offset).ok_or_else(|| Error::new(format!("{name}: offset overflow")))?;
         if let Some(storage) = plain(type_id) {
             if self.big_endian && storage.size() > 1 {
                 let sz = storage.size();
-                let mut bytes = self.blob.read(begin + start * sz as u64, (count * sz as u64) as usize)?;
+                let byte_start = start.checked_mul(sz as u64).and_then(|s| begin.checked_add(s)).ok_or_else(|| Error::new(format!("{name}: offset overflow")))?;
+                let byte_len = count.checked_mul(sz as u64).and_then(|n| usize::try_from(n).ok()).ok_or_else(|| Error::new(format!("{name}: range size overflow")))?;
+                let mut bytes = self.blob.read(byte_start, byte_len)?;
                 for chunk in bytes.chunks_exact_mut(sz) {
                     chunk.reverse();
                 }
@@ -576,16 +588,26 @@ impl Source for GgufSource {
             }
             return read_plain(&self.blob, begin, storage, start, count);
         }
-        let (per, bytes) = quant::block_layout(type_id).expect("readable quantised type");
+        if !quant::can_decode(type_id) {
+            bail!("{name} uses unsupported GGUF quantisation type {}", type_name(type_id));
+        }
+        let Some((per, bytes)) = quant::block_layout(type_id) else {
+            bail!("{name} uses unsupported GGUF quantisation type {}", type_name(type_id));
+        };
         let first_block = start / per as u64;
-        let last_block = (start + count).div_ceil(per as u64);
-        let mut raw = self.blob.read(begin + first_block * bytes as u64, ((last_block - first_block) * bytes as u64) as usize)?;
+        let last_block = start.checked_add(count).ok_or_else(|| Error::new(format!("{name}: range overflow")))?.div_ceil(per as u64);
+        let blocks = last_block.saturating_sub(first_block);
+        let raw_start = first_block.checked_mul(bytes as u64).and_then(|s| begin.checked_add(s)).ok_or_else(|| Error::new(format!("{name}: block offset overflow")))?;
+        let raw_len = blocks.checked_mul(bytes as u64).and_then(|n| usize::try_from(n).ok()).ok_or_else(|| Error::new(format!("{name}: block length overflow")))?;
+        let mut raw = self.blob.read(raw_start, raw_len)?;
         if self.big_endian {
             swap_quant_blocks(type_id, &mut raw);
         }
-        let mut values = Vec::with_capacity(((last_block - first_block) * per as u64) as usize);
+        let decoded_cap = blocks.checked_mul(per as u64).and_then(|n| usize::try_from(n).ok()).ok_or_else(|| Error::new(format!("{name}: decoded size overflow")))?;
+        let mut values = Vec::with_capacity(decoded_cap);
         quant::decode(type_id, &raw, &mut values);
         let skip = (start - first_block * per as u64) as usize;
-        Ok(values[skip..skip + count as usize].to_vec())
+        let end = skip.checked_add(count as usize).ok_or_else(|| Error::new(format!("{name}: range overflow")))?;
+        values.get(skip..end).map(<[f32]>::to_vec).ok_or_else(|| Error::new(format!("{name}: decoded quantised block shorter than expected")))
     }
 }

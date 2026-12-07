@@ -146,8 +146,19 @@ impl Reader {
             Some(o) => format!("{o}.{own}"),
             None => own,
         };
-        let numel: u64 = dims.iter().product();
+        let numel: u64 = dims.iter().try_fold(1u64, |acc, &d| acc.checked_mul(d)).ok_or_else(|| Error::new("MAT-file dimensions overflow"))?;
         let cname = CLASS.get(class).copied().unwrap_or("?");
+        let elem_bytes: u64 = if logical {
+            1
+        } else {
+            match class {
+                6 | 14 | 15 => 8,
+                7 | 12 | 13 => 4,
+                10 | 11 => 2,
+                8 | 9 => 1,
+                _ => 8,
+            }
+        };
         match class {
             1 => {
                 for i in 0..numel.min(100_000) {
@@ -194,13 +205,14 @@ impl Reader {
                     bail!("{name}: {} values for dimensions {dims:?}", real.len());
                 }
                 let dtype = if logical { "bool" } else { cname };
+                let nbytes = numel.saturating_mul(elem_bytes);
                 if complex {
-                    self.src.push_unreadable(name.clone(), dims.clone(), &format!("complex {dtype}"), numel * 16, "Complex values: the real part is shown as NAME.real");
+                    self.src.push_unreadable(name.clone(), dims.clone(), &format!("complex {dtype}"), nbytes.saturating_mul(2), "Complex values: the real part is shown as NAME.real");
                     let values = row_major(&real, &dims);
-                    self.src.push(format!("{name}.real"), dims, dtype, numel * 8, values);
+                    self.src.push(format!("{name}.real"), dims, dtype, nbytes, values);
                 } else {
                     let values = row_major(&real, &dims);
-                    self.src.push(name, dims, dtype, numel * 8, values);
+                    self.src.push(name, dims, dtype, nbytes, values);
                 }
             }
             _ => self.src.push_unreadable(name, dims, cname, 0, "This MATLAB class is not decoded"),
@@ -238,6 +250,43 @@ fn row_major(v: &[f64], dims: &[u64]) -> Vec<f32> {
     out
 }
 
+/// Open a MATLAB v7.3 (HDF5-backed) file, reversing HDF5's Fortran-ordered dimensions and
+/// transposing values back to row-major MATLAB shape.
+fn open_v73(path: &Path, bytes: &[u8]) -> Result<MemorySource> {
+    let file = crate::codec::hdf5::File::open(bytes)?;
+    let mut source = MemorySource::new(path, "matlab");
+    let header = String::from_utf8_lossy(&bytes[..bytes.len().min(116)]).trim_end().to_string();
+    source.metadata = obj! {
+        "header" => header,
+        "version" => "Level 7.3 MAT-file (HDF5)",
+    };
+    for (name, obj) in file.datasets(100_000)? {
+        if name.starts_with("#refs#/") || name.starts_with("#subsystem#/") {
+            continue;
+        }
+        let mut shape = obj.shape.clone().unwrap_or_default();
+        // MATLAB stores v7.3 datasets in HDF5 with reversed dimensions (column-major).
+        shape.reverse();
+        let dtype = obj.dtype.as_ref().map_or("?".into(), crate::codec::hdf5::Dtype::name);
+        let size = obj.dtype.as_ref().map_or(0, |d| d.size) as u64;
+        let numel: u64 = shape.iter().try_fold(1u64, |acc, &d| acc.checked_mul(d)).unwrap_or(u64::MAX);
+        let nbytes = numel.saturating_mul(size);
+        match file.dataset_values(&obj) {
+            Ok(v) => {
+                let values = if shape.len() >= 2 && v.len() as u64 == numel {
+                    let f64s: Vec<f64> = v.iter().map(|&x| f64::from(x)).collect();
+                    row_major(&f64s, &shape)
+                } else {
+                    v
+                };
+                source.push(name, shape, &dtype, nbytes, values);
+            }
+            Err(e) => source.push_unreadable(name, shape, &dtype, nbytes, &e.0),
+        }
+    }
+    Ok(source)
+}
+
 pub fn open(path: &Path) -> Result<MemorySource> {
     let blob = Blob::open(path)?;
     if blob.len() > MAX_MEMORY_FILE {
@@ -245,7 +294,7 @@ pub fn open(path: &Path) -> Result<MemorySource> {
     }
     let bytes = blob.read(0, blob.len() as usize)?;
     if sniff_v73(&bytes) {
-        bail!("{} is a MATLAB v7.3 file (HDF5)", blob.name());
+        return open_v73(path, &bytes);
     }
     if !sniff(&bytes) {
         bail!("{} is not a MATLAB level 5 MAT-file", blob.name());

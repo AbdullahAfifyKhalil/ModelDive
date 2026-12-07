@@ -15,13 +15,22 @@ pub fn is_model(j: &Json) -> bool {
     j.at(&["learner", "gradient_booster"]).is_some()
 }
 
+/// Strip an optional UTF-8 BOM and leading ASCII whitespace for JSON detection.
+fn strip_bom_ws(b: &[u8]) -> &[u8] {
+    let s = b.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(b);
+    let i = s.iter().position(|c| !c.is_ascii_whitespace()).unwrap_or(s.len());
+    &s[i..]
+}
+
 /// A JSON text or UBJSON document with a "learner" key, by its first bytes.
 pub fn sniff(head: &[u8]) -> bool {
     if legacy_start(head).is_some() {
         return true;
     }
-    let text = String::from_utf8_lossy(&head[..head.len().min(256)]).to_string();
-    (head.first() == Some(&b'{') && text.contains("\"learner\"")) || (head.first() == Some(&b'{') && head.windows(7).take(64).any(|w| w == b"learner"))
+    let trimmed = strip_bom_ws(head);
+    let text = String::from_utf8_lossy(&trimmed[..trimmed.len().min(256)]).to_string();
+    (trimmed.first() == Some(&b'{') && text.contains("\"learner\""))
+        || (head.first() == Some(&b'{') && head.windows(7).take(64).any(|w| w == b"learner"))
 }
 
 /// Parse a number that XGBoost may store as "5E-1" or "[5E-1,...]".
@@ -137,10 +146,11 @@ fn legacy_to_json(b: &[u8], start: usize) -> Result<Json> {
 
 pub fn open(path: &Path) -> Result<MemorySource> {
     let bytes = read_file(path)?;
+    let trimmed = strip_bom_ws(&bytes);
     let j = if let Some(start) = legacy_start(&bytes) {
         legacy_to_json(&bytes, start)?
-    } else if bytes.first() == Some(&b'{') && bytes.get(1).is_some_and(|b| b.is_ascii_whitespace() || *b == b'"') {
-        Json::parse(&String::from_utf8_lossy(&bytes))?
+    } else if trimmed.first() == Some(&b'{') && trimmed.get(1).is_some_and(|b| b.is_ascii_whitespace() || *b == b'"' || *b == b'}') {
+        Json::parse(&String::from_utf8_lossy(trimmed))?
     } else {
         crate::codec::ubjson::parse(&bytes)?
     };
@@ -158,8 +168,11 @@ pub fn from_json(path: &Path, j: &Json) -> Result<MemorySource> {
     }
     .ok_or_else(|| crate::Error::new("XGBoost model without trees"))?;
     let params = learner.get("learner_model_param");
-    let num_feature = params.and_then(|p| numbers(p.get("num_feature")).first().copied()).unwrap_or(0.0) as usize;
-    let num_class = params.and_then(|p| numbers(p.get("num_class")).first().copied()).unwrap_or(0.0) as usize;
+    let num_feature = params.and_then(|p| numbers(p.get("num_feature")).first().copied()).unwrap_or(0.0).max(0.0) as usize;
+    let num_class = params.and_then(|p| numbers(p.get("num_class")).first().copied()).unwrap_or(0.0).max(0.0) as usize;
+    if num_class > 1 << 16 {
+        bail!("XGBoost model claims {num_class} classes");
+    }
     let base = params.map(|p| numbers(p.get("base_score"))).unwrap_or_default();
     let objective = learner.at(&["objective", "name"]).and_then(Json::as_str).unwrap_or("reg:squarederror").to_string();
     let tree_info = ints(model.get("tree_info"));
@@ -173,23 +186,69 @@ pub fn from_json(path: &Path, j: &Json) -> Result<MemorySource> {
         let cond = numbers(tree.get("split_conditions"));
         let default_left = ints(tree.get("default_left"));
         let gain = numbers(tree.get("loss_changes"));
+        let split_type = ints(tree.get("split_type"));
+        let cat_nodes = ints(tree.get("categories_nodes"));
+        let cat_segs = ints(tree.get("categories_segments"));
+        let cat_sizes = ints(tree.get("categories_sizes"));
+        let cat_pool = ints(tree.get("categories"));
         let n = left.len();
         if right.len() != n || split.len() != n || cond.len() != n {
             bail!("XGBoost tree {t} has arrays of different lengths");
         }
+        let mut node_cats: std::collections::HashMap<usize, Vec<i64>> = std::collections::HashMap::new();
+        for ((&nid, &seg), &sz) in cat_nodes.iter().zip(&cat_segs).zip(&cat_sizes) {
+            if nid < 0 || seg < 0 || sz < 0 {
+                continue;
+            }
+            let beg = seg as usize;
+            let len = sz as usize;
+            if len > 4096 {
+                bail!("XGBoost tree {t} node {nid} has {len} categorical split entries");
+            }
+            let end = beg.saturating_add(len).min(cat_pool.len());
+            if beg <= end {
+                node_cats.insert(nid as usize, cat_pool[beg..end].to_vec());
+            }
+        }
         let class = tree_info.get(t).copied().unwrap_or(0).max(0) as usize;
         let scale = weights.get(t).copied().unwrap_or(1.0);
+        let mut extra = n;
         for i in 0..n {
             if left[i] < 0 {
                 trees.leaf(t, i, &[(class, cond[i] * scale)]);
             } else {
-                let (l, r) = (left[i] as usize, right[i].max(0) as usize);
+                if right[i] < 0 {
+                    bail!("XGBoost tree {t} has a negative right child on internal node {i}");
+                }
+                let (l, r) = (left[i] as usize, right[i] as usize);
                 if l >= n || r >= n {
                     bail!("XGBoost tree {t} has a child outside the tree");
                 }
                 let f = split[i].max(0) as usize;
                 features = features.max(f + 1);
-                trees.branch(t, i, f, cond[i], "BRANCH_LT", l, r, default_left.get(i).copied().unwrap_or(0) != 0, gain.get(i).copied().unwrap_or(0.0));
+                let dleft = default_left.get(i).copied().unwrap_or(0) != 0;
+                let g = gain.get(i).copied().unwrap_or(0.0);
+                if split_type.get(i).copied().unwrap_or(0) == 1 {
+                    // XGBoost partition-based categorical split: categories in `cats` go RIGHT;
+                    // everything else goes LEFT; NaN follows `default_left`.
+                    let cats = node_cats.get(&i).map(Vec::as_slice).unwrap_or(&[]);
+                    if cats.is_empty() {
+                        trees.branch(t, i, f, -0.5, "BRANCH_EQ", r, l, !dleft, g);
+                    } else {
+                        let mut ids = Vec::with_capacity(cats.len());
+                        ids.push(i);
+                        for _ in 1..cats.len() {
+                            ids.push(extra);
+                            extra += 1;
+                        }
+                        for (k, &cat) in cats.iter().enumerate() {
+                            let next = ids.get(k + 1).copied().unwrap_or(l);
+                            trees.branch(t, ids[k], f, cat as f64, "BRANCH_EQ", r, next, !dleft, if k == 0 { g } else { 0.0 });
+                        }
+                    }
+                } else {
+                    trees.branch(t, i, f, cond[i], "BRANCH_LT", l, r, dleft, g);
+                }
             }
         }
     }

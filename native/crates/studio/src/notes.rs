@@ -120,14 +120,8 @@ fn load_from(p: &Path) -> Vec<Note> {
 }
 
 fn save_to(p: &Path, notes: &[Note]) -> Result<(), String> {
-    if let Some(d) = p.parent() {
-        std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
-    }
     let j = obj! { "version" => 1, "notes" => Json::Array(notes.iter().map(Note::to_json).collect()) };
-    // Written beside and renamed, so a crash never leaves half a file.
-    let tmp = p.with_extension("json.part");
-    std::fs::write(&tmp, j.to_pretty()).map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, p).map_err(|e| e.to_string())
+    modeldive_core::map::atomic_write(p, j.to_pretty().as_bytes()).map_err(|e| e.to_string())
 }
 
 /// Every note of every model.
@@ -137,7 +131,7 @@ pub fn all() -> Vec<Note> {
 }
 
 /// Merge imported notes non-destructively (skipping duplicates by `id` or identical content).
-/// Returns the number of newly added notes.
+/// Preserves text-less highlights. Returns the number of newly added notes.
 pub fn import_notes(incoming: &[Note]) -> Result<usize, String> {
     if incoming.is_empty() {
         return Ok(0);
@@ -145,17 +139,34 @@ pub fn import_notes(incoming: &[Note]) -> Result<usize, String> {
     let mut added = 0usize;
     change(|notes| {
         for n in incoming {
-            if n.text.trim().is_empty() || n.target.trim().is_empty() {
+            let kind = if n.kind.trim().is_empty() { "note" } else { n.kind.trim() };
+            if !TARGETS.contains(&n.target.as_str()) || n.key.trim().is_empty() {
+                continue;
+            }
+            if kind != "highlight" && n.text.trim().is_empty() {
                 continue;
             }
             let dup = notes.iter().any(|e| {
                 (!n.id.is_empty() && e.id == n.id)
-                    || (e.model == n.model && e.target == n.target && e.key == n.key && e.text == n.text)
+                    || (e.model == n.model
+                        && e.target == n.target
+                        && e.key == n.key
+                        && e.kind == kind
+                        && e.text == n.text
+                        && e.color == n.color)
             });
             if !dup {
                 let mut copy = n.clone();
+                copy.kind = kind.to_string();
+                if copy.kind == "highlight" && copy.color.is_empty() {
+                    copy.color = "yellow".into();
+                }
                 if copy.id.is_empty() {
-                    copy.id = format!("imp-{}-{:x}", notes.len() + 1, modeldive_ui::id(&format!("{}:{}:{}", copy.model, copy.key, copy.text)) & 0xffff_ffff);
+                    copy.id = format!(
+                        "imp-{}-{:x}",
+                        notes.len() + 1,
+                        modeldive_ui::id(&format!("{}:{}:{}:{}", copy.model, copy.key, copy.kind, copy.text)) & 0xffff_ffff
+                    );
                 }
                 notes.push(copy);
                 added += 1;
@@ -585,10 +596,7 @@ pub fn save_session(s: &SessionFile) -> Result<PathBuf, String> {
     s.extra = s.extra.iter().map(|m| absolute_model_path(m, &base)).collect();
     let s = &s;
     let p = session_path(&s.name);
-    std::fs::create_dir_all(sessions_dir()).map_err(|e| e.to_string())?;
-    let tmp = p.with_extension("json.part");
-    std::fs::write(&tmp, s.to_json().to_pretty()).map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, &p).map_err(|e| e.to_string())?;
+    modeldive_core::map::atomic_write(&p, s.to_json().to_pretty().as_bytes()).map_err(|e| e.to_string())?;
     crate::catalog::events::bump();
     Ok(p)
 }
@@ -736,6 +744,29 @@ mod tests {
             set_after_open("/m/a.gguf", "Attention", w);
             assert!(take_after_open(Path::new("/elsewhere/b.gguf")).is_none());
             assert_eq!(take_after_open(Path::new("/m/a.gguf")).map(|x| x.0), Some("Attention".into()));
+        });
+    }
+
+    #[test]
+    fn import_preserves_textless_highlights() {
+        with_dir(|| {
+            let hl = Note {
+                id: "hl-test-1".into(),
+                model: "/models/hl.gguf".into(),
+                target: "head".into(),
+                key: "4.2".into(),
+                kind: "highlight".into(),
+                text: String::new(),
+                color: "blue".into(),
+                about: String::new(),
+                created: "2026-12-07".into(),
+            };
+            let added = import_notes(std::slice::from_ref(&hl)).unwrap();
+            assert_eq!(added, 1);
+            assert!(for_model("/models/hl.gguf").iter().any(|n| n.id == "hl-test-1" && n.kind == "highlight" && n.color == "blue"));
+            // Second import deduplicates cleanly.
+            assert_eq!(import_notes(&[hl]).unwrap(), 0);
+            let _ = remove("hl-test-1");
         });
     }
 }

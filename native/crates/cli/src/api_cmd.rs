@@ -1,9 +1,156 @@
-//! The capability catalog from the command line: `call`, `capabilities`, `mcp`, `serve`, `token`.
+//! The capability catalog from the command line: `call`, `capabilities`, `mcp`, `serve`, `token`, `xr`.
 
+use std::io::Read;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use modeldive_core::{obj, Error, Json, Result};
 use modeldive_studio::catalog::headless;
+
+static STOP_REQUESTED: AtomicBool = AtomicBool::new(false);
+
+fn install_signal_handlers() {
+    STOP_REQUESTED.store(false, Ordering::SeqCst);
+    #[cfg(unix)]
+    {
+        extern "C" fn on_signal(_sig: i32) {
+            STOP_REQUESTED.store(true, Ordering::SeqCst);
+        }
+        extern "C" {
+            fn signal(sig: i32, handler: extern "C" fn(i32)) -> usize;
+        }
+        const SIGINT: i32 = 2;
+        const SIGTERM: i32 = 15;
+        // SAFETY: async-signal-safe atomic store inside signal handler.
+        unsafe {
+            signal(SIGINT, on_signal);
+            signal(SIGTERM, on_signal);
+        }
+    }
+    #[cfg(windows)]
+    {
+        extern "system" fn on_ctrl(_ctrl_type: u32) -> i32 {
+            STOP_REQUESTED.store(true, Ordering::SeqCst);
+            1
+        }
+        #[link(name = "kernel32")]
+        extern "system" {
+            fn SetConsoleCtrlHandler(handler: extern "system" fn(u32) -> i32, add: i32) -> i32;
+        }
+        // SAFETY: async-safe atomic store inside Windows console control handler.
+        unsafe {
+            let _ = SetConsoleCtrlHandler(on_ctrl, 1);
+        }
+    }
+}
+
+pub(crate) const CALL_USAGE: &str = "\
+Usage: modeldive call CAPABILITY [--json '{...}'|-|@FILE] [--model PATH] [--out FILE.png] [--events]
+
+Call one catalog capability (e.g. model.current, view.attention.select).
+  --json VALUE   JSON arguments inline, '-' to read stdin, or '@FILE' to read a JSON file
+  --model PATH   Open a model before running the capability
+  --out FILE     Write PNG image output (e.g. snapshot.view) to FILE
+  --events       Stream progress events to stderr as compact JSON
+  -h, --help     Show this help
+";
+
+pub(crate) const CAPS_USAGE: &str = "\
+Usage: modeldive capabilities [--json] [--markdown] [--model PATH]
+
+List every capability of the app (API, MCP tools, assistant).
+  --json         Emit structured JSON metadata
+  --markdown     Emit plain Markdown reference
+  --model PATH   Include capabilities for the given model
+  -h, --help     Show this help
+";
+
+pub(crate) const MCP_USAGE: &str = "\
+Usage: modeldive mcp [--model PATH] [--allow SCOPES]
+
+Run an MCP server on stdin/stdout (for Claude Desktop/Code and other clients).
+  --model PATH    Open a model on startup
+  --allow SCOPES  Comma-separated scope ceiling (read,modify,run,files,network,admin)
+  -h, --help      Show this help
+";
+
+pub(crate) const SERVE_USAGE: &str = "\
+Usage: modeldive serve [MODEL] [PORT] [--show-token] [--allow SCOPES] [--open-model-routes]
+
+Serve OpenAI-compatible routes (/v1), the HTTP API (/v1/call) and MCP (/mcp) on 127.0.0.1.
+  --show-token         Print the app's bearer token on startup
+  --allow SCOPES       Cap scopes any token may exercise (read,modify,run,files,network,admin)
+  --open-model-routes  Allow OpenAI /v1/chat/completions & /v1/models without a bearer token
+  -h, --help           Show this help
+";
+
+pub(crate) const TOKEN_USAGE: &str = "\
+Usage:
+  modeldive token [--new] [--json]
+  modeldive token list
+  modeldive token create NAME [--scopes read,run] [--expires DAYS] [--rate N]
+  modeldive token rename ID NAME
+  modeldive token scopes ID LIST
+  modeldive token revoke ID
+  modeldive token forget ID
+";
+
+pub(crate) const XR_USAGE: &str = "\
+Usage: modeldive xr [MODEL] [--port N] [--local-port N] [--no-network] [--http]
+
+Start headless WebXR headset mode (page, pairing QR code, live 3-D scene).
+  --port N        LAN HTTPS/HTTP port (default 47800)
+  --local-port N  Loopback HTTP port for this computer / USB (default 47801)
+  --no-network    Listen on 127.0.0.1 only (no LAN listener)
+  --http          Disable HTTPS on the LAN listener
+  -h, --help      Show this help
+";
+
+/// True if `s` looks like a CLI flag (not `-` alone, not a negative number).
+fn looks_like_flag(s: &str) -> bool {
+    if s.starts_with("--") {
+        return true;
+    }
+    let mut chars = s.chars();
+    matches!((chars.next(), chars.next()), (Some('-'), Some(c)) if c.is_ascii_alphabetic() || c == '?')
+}
+
+/// Validate flags in `args[start..]`.
+/// Returns `Ok(true)` if `-h`/`--help` was passed, `Ok(false)` if all flags are valid,
+/// or `Err` on unknown flags or missing flag values.
+fn check_flags(args: &[String], start: usize, value_flags: &[&str], bool_flags: &[&str]) -> Result<bool> {
+    let mut i = start;
+    while i < args.len() {
+        let a = args[i].as_str();
+        if a == "-h" || a == "--help" {
+            return Ok(true);
+        }
+        if value_flags.contains(&a) {
+            let next = args.get(i + 1).map(String::as_str);
+            // Allow "-" (stdin) for `--json -`, but reject missing value or another `--flag`.
+            let missing = match next {
+                None => true,
+                Some(v) if v.starts_with("--") => true,
+                Some("-h") => true,
+                _ => false,
+            };
+            if missing {
+                return Err(Error::new(format!("{a} requires a value")));
+            }
+            i += 2;
+            continue;
+        }
+        if bool_flags.contains(&a) {
+            i += 1;
+            continue;
+        }
+        if looks_like_flag(a) {
+            return Err(Error::new(format!("unknown flag: {a}")));
+        }
+        i += 1;
+    }
+    Ok(false)
+}
 
 fn flag<'a>(args: &'a [String], name: &str) -> Result<Option<&'a str>> {
     let Some(i) = args.iter().position(|a| a == name) else {
@@ -11,7 +158,7 @@ fn flag<'a>(args: &'a [String], name: &str) -> Result<Option<&'a str>> {
     };
     let val = args
         .get(i + 1)
-        .filter(|v| !v.starts_with("--"))
+        .filter(|v| !v.starts_with("--") && v.as_str() != "-h")
         .map(String::as_str)
         .ok_or_else(|| Error::new(format!("{name} requires a value")))?;
     Ok(Some(val))
@@ -28,6 +175,24 @@ fn parse_port(s: &str) -> Result<u16> {
         .ok_or_else(|| Error::new(format!("invalid port \"{s}\" (expected 1..=65535)")))
 }
 
+/// Collect positional arguments from `args[start..]`, skipping known flags and their values.
+fn positionals<'a>(args: &'a [String], start: usize, value_flags: &[&str], bool_flags: &[&str]) -> Vec<&'a str> {
+    let mut out = Vec::new();
+    let mut i = start;
+    while i < args.len() {
+        let a = args[i].as_str();
+        if value_flags.contains(&a) {
+            i += 2;
+        } else if bool_flags.contains(&a) {
+            i += 1;
+        } else {
+            out.push(a);
+            i += 1;
+        }
+    }
+    out
+}
+
 /// A headless app with `model` opened through the catalog (`model.open`).
 fn start(model: Option<&str>, load_engine: bool) -> Result<headless::Headless> {
     let h = headless::spawn(None, load_engine).map_err(Error::new)?;
@@ -37,11 +202,36 @@ fn start(model: Option<&str>, load_engine: bool) -> Result<headless::Headless> {
     Ok(h)
 }
 
-/// `modeldive call CAPABILITY [--json '{…}'] [--model PATH] [--out FILE.png] [--events]`
-pub fn call(args: &[String]) -> Result<Json> {
-    let name = args.get(1).filter(|a| !a.starts_with("--")).ok_or_else(|| Error::new("usage: modeldive call CAPABILITY [--json '{...}'] [--model PATH] [--out FILE.png] [--events]"))?;
+/// Parse `--json` input: inline JSON, `-` (stdin), or `@PATH` (file).
+fn parse_json_arg(raw: &str) -> Result<Json> {
+    if raw == "-" {
+        let mut buf = String::new();
+        std::io::stdin().read_to_string(&mut buf)?;
+        return Json::parse(&buf);
+    }
+    if let Some(path) = raw.strip_prefix('@') {
+        if path.is_empty() {
+            return Err(Error::new("usage: --json @FILE requires a file path"));
+        }
+        let text = std::fs::read_to_string(path)?;
+        return Json::parse(&text);
+    }
+    Json::parse(raw)
+}
+
+/// `modeldive call CAPABILITY [--json '{…}'|-|@FILE] [--model PATH] [--out FILE.png] [--events]`
+pub fn call(args: &[String]) -> Result<crate::CliOut> {
+    const VALS: &[&str] = &["--json", "--model", "--out"];
+    const BOOLS: &[&str] = &["--events"];
+    if check_flags(args, 1, VALS, BOOLS)? {
+        return Ok(crate::CliOut::Raw(CALL_USAGE.into()));
+    }
+    let pos = positionals(args, 1, VALS, BOOLS);
+    let [name] = pos.as_slice() else {
+        return Err(Error::new("usage: modeldive call CAPABILITY [--json '{...}'|-|@FILE] [--model PATH] [--out FILE.png] [--events]"));
+    };
     let json = match flag(args, "--json")? {
-        Some(t) => Json::parse(t)?,
+        Some(t) => parse_json_arg(t)?,
         None => Json::object(),
     };
     let model = flag(args, "--model")?;
@@ -67,11 +257,20 @@ pub fn call(args: &[String]) -> Result<Json> {
             None => out.insert("image_bytes", png.len()),
         }
     }
-    Ok(out)
+    Ok(crate::CliOut::Json(out))
 }
 
 /// `modeldive capabilities [--json] [--markdown] [--model PATH]`
 pub fn capabilities(args: &[String]) -> Result<crate::CliOut> {
+    const VALS: &[&str] = &["--model"];
+    const BOOLS: &[&str] = &["--json", "--markdown"];
+    if check_flags(args, 1, VALS, BOOLS)? {
+        return Ok(crate::CliOut::Raw(CAPS_USAGE.into()));
+    }
+    let pos = positionals(args, 1, VALS, BOOLS);
+    if !pos.is_empty() {
+        return Err(Error::new("usage: modeldive capabilities [--json] [--markdown] [--model PATH]"));
+    }
     let (caps, kind) = match flag(args, "--model")? {
         Some(m) => {
             let h = start(Some(m), false)?;
@@ -87,40 +286,31 @@ pub fn capabilities(args: &[String]) -> Result<crate::CliOut> {
     if has(args, "--json") {
         return Ok(crate::CliOut::Json(obj! { "version" => modeldive_studio::catalog::VERSION, "count" => caps.len(), "capabilities" => Json::Array(caps.iter().map(|c| c.to_json(kind)).collect()) }));
     }
-    let lines: Vec<Json> = caps.iter().map(|c| Json::from(format!("{:<34} {}{}", c.name, if c.long { "[long] " } else { "" }, c.title))).collect();
-    Ok(crate::CliOut::Json(Json::Array(lines)))
+    // Clean human-readable plain text table.
+    let mut text = String::new();
+    for c in &caps {
+        text.push_str(&format!("{:<34} {}{}\n", c.name, if c.long { "[long] " } else { "" }, c.title));
+    }
+    Ok(crate::CliOut::Raw(text))
 }
 
-/// `modeldive mcp [--model PATH] [--allow SCOPES]`: an MCP server on stdin/stdout. Never returns.
-pub fn mcp(args: &[String]) -> ! {
-    let model = match flag(args, "--model") {
-        Ok(m) => m,
-        Err(e) => {
-            eprintln!("{e}");
-            std::process::exit(2);
-        }
+/// `modeldive mcp [--model PATH] [--allow SCOPES]`: an MCP server on stdin/stdout.
+pub fn mcp(args: &[String]) -> Result<crate::CliOut> {
+    const VALS: &[&str] = &["--model", "--allow"];
+    const BOOLS: &[&str] = &[];
+    if check_flags(args, 1, VALS, BOOLS)? {
+        return Ok(crate::CliOut::Raw(MCP_USAGE.into()));
+    }
+    let pos = positionals(args, 1, VALS, BOOLS);
+    if !pos.is_empty() {
+        return Err(Error::new("usage: modeldive mcp [--model PATH] [--allow SCOPES]"));
+    }
+    let model = flag(args, "--model")?;
+    let scopes = match flag(args, "--allow")? {
+        Some(list) => Some(modeldive_studio::catalog::scopes::parse_list(list).map_err(|e| Error::new(format!("usage: --allow: {e}")))?),
+        None => None,
     };
-    let scopes = match flag(args, "--allow") {
-        Ok(Some(list)) => match modeldive_studio::catalog::scopes::parse_list(list) {
-            Ok(sc) => Some(sc),
-            Err(e) => {
-                eprintln!("{e}");
-                std::process::exit(2);
-            }
-        },
-        Ok(None) => None,
-        Err(e) => {
-            eprintln!("{e}");
-            std::process::exit(2);
-        }
-    };
-    let h = match start(model, false) {
-        Ok(h) => h,
-        Err(e) => {
-            eprintln!("{e}");
-            std::process::exit(1);
-        }
-    };
+    let h = start(model, false)?;
     eprintln!("ModelDive MCP server (protocols {}) on stdio", modeldive_studio::mcp::SUPPORTED.join(", "));
     let mcp = modeldive_studio::mcp::Mcp::new(h.handle.clone());
     // stdio is the local user's own process: no token; `--allow` narrows what it may do.
@@ -129,33 +319,28 @@ pub fn mcp(args: &[String]) -> ! {
     }
     let stdin = std::io::stdin();
     modeldive_studio::mcp::stdio::serve(mcp, stdin.lock(), std::io::stdout());
-    std::process::exit(0);
+    Ok(crate::CliOut::Silent)
 }
 
 /// `modeldive serve [MODEL] [PORT] [--show-token] [--allow SCOPES] [--open-model-routes]`:
 /// OpenAI routes, the HTTP API and MCP. Headless: no confirmation prompts; scopes decide, and
 /// `--allow` caps what any token may do here.
-pub fn serve(args: &[String]) -> Result<Json> {
+pub fn serve(args: &[String]) -> Result<crate::CliOut> {
+    const VALS: &[&str] = &["--allow"];
+    const BOOLS: &[&str] = &["--show-token", "--open-model-routes"];
+    if check_flags(args, 1, VALS, BOOLS)? {
+        return Ok(crate::CliOut::Raw(SERVE_USAGE.into()));
+    }
     let ceiling = match flag(args, "--allow")? {
-        Some(l) => Some(modeldive_studio::catalog::scopes::parse_list(l).map_err(Error::new)?),
+        Some(l) => Some(modeldive_studio::catalog::scopes::parse_list(l).map_err(|e| Error::new(format!("usage: --allow: {e}")))?),
         None => None,
     };
-    let mut rest: Vec<&String> = Vec::new();
-    let mut skip = false;
-    for a in args.iter().skip(1) {
-        if skip {
-            skip = false;
-        } else if a == "--allow" {
-            skip = true;
-        } else if !a.starts_with("--") {
-            rest.push(a);
-        }
-    }
+    let rest = positionals(args, 1, VALS, BOOLS);
     let (model, port) = match rest.as_slice() {
         [] => (None, 8765u16),
         [one] if one.bytes().all(|b| b.is_ascii_digit()) && !std::path::Path::new(one).exists() => (None, parse_port(one)?),
-        [one] => (Some(one.as_str()), 8765u16),
-        [m, p] => (Some(m.as_str()), parse_port(p)?),
+        [one] => (Some(*one), 8765u16),
+        [m, p] => (Some(*m), parse_port(p)?),
         _ => return Err(Error::new("usage: modeldive serve [MODEL] [PORT] [--show-token] [--allow SCOPES] [--open-model-routes]")),
     };
     let settings = modeldive_studio::settings::Settings::load();
@@ -177,16 +362,25 @@ pub fn serve(args: &[String]) -> Result<Json> {
         eprintln!("  Tokens       `modeldive token create NAME --scopes read,run` (Authorization: Bearer <token>); `modeldive token` is the app's own");
     }
     eprintln!("Ctrl-C to stop.");
-    loop {
-        std::thread::sleep(Duration::from_secs(3600));
+    install_signal_handlers();
+    while !STOP_REQUESTED.load(Ordering::SeqCst) {
+        std::thread::sleep(Duration::from_millis(100));
     }
+    eprintln!("\nStopping server…");
+    server.stop();
+    drop(server);
+    drop(h);
+    Ok(crate::CliOut::Silent)
 }
 
 /// `modeldive token [--new] [--json]`: the app's own bearer token (every scope).
 /// `token list` · `token create NAME [--scopes read,run] [--expires DAYS] [--rate N]` ·
-/// `token rename ID NAME` · `token scopes ID LIST` · `token revoke ID`: client tokens.
+/// `token rename ID NAME` · `token scopes ID LIST` · `token revoke ID` · `token forget ID`: client tokens.
 pub fn token(args: &[String]) -> Result<crate::CliOut> {
     use modeldive_studio::catalog::{clients::Clients, scopes};
+    if args[1..].iter().any(|a| a == "-h" || a == "--help") {
+        return Ok(crate::CliOut::Raw(TOKEN_USAGE.into()));
+    }
     let s = modeldive_studio::settings::Settings::load();
     if args[1..].iter().all(|a| matches!(a.as_str(), "--new" | "--json")) {
         let tok = if has(args, "--new") { s.new_api_token() } else { s.api_token() };
@@ -197,34 +391,86 @@ pub fn token(args: &[String]) -> Result<crate::CliOut> {
         });
     }
     let sub = args.get(1).map(String::as_str);
-    let need = |i: usize, what: &str| args.get(i).filter(|a| !a.starts_with("--")).cloned().ok_or_else(|| Error::new(format!("usage: modeldive token {what}")));
+    if let Some(a) = sub.filter(|a| looks_like_flag(a)) {
+        return Err(Error::new(format!("unknown flag: {a}")));
+    }
     let cs = || Clients::load(&s.api_token());
     let json = match sub {
-        Some("list") => Json::Array(cs().list().iter().map(|c| c.to_json()).collect()),
+        Some("list") => {
+            check_flags(args, 2, &[], &[])?;
+            if !positionals(args, 2, &[], &[]).is_empty() {
+                return Err(Error::new("usage: modeldive token list"));
+            }
+            Json::Array(cs().list().iter().map(|c| c.to_json()).collect())
+        }
         Some("create") => {
-            let name = need(2, "create NAME [--scopes read,run] [--expires DAYS] [--rate N]")?;
-            let sc = scopes::parse_list(flag(args, "--scopes")?.unwrap_or("read,run")).map_err(Error::new)?;
+            const VALS: &[&str] = &["--scopes", "--expires", "--rate"];
+            check_flags(args, 2, VALS, &[])?;
+            let pos = positionals(args, 2, VALS, &[]);
+            let [name] = pos.as_slice() else {
+                return Err(Error::new("usage: modeldive token create NAME [--scopes read,run] [--expires DAYS] [--rate N]"));
+            };
+            let sc = scopes::parse_list(flag(args, "--scopes")?.unwrap_or("read,run")).map_err(|e| Error::new(format!("usage: --scopes: {e}")))?;
             let days = flag(args, "--expires")?.map(|d| d.parse::<f64>().map_err(|_| Error::new("--expires takes a number of days"))).transpose()?;
             let rate = flag(args, "--rate")?.map(|d| d.parse::<u32>().map_err(|_| Error::new("--rate takes calls per minute"))).transpose()?;
-            let (c, token) = cs().create(&name, sc, days, rate).map_err(Error::new)?;
+            let (c, token) = cs().create(name, sc, days, rate).map_err(Error::new)?;
             obj! { "client" => c.to_json(), "token" => token, "note" => "shown once: only its hash is kept" }
         }
-        Some("rename") => cs().rename(&need(2, "rename ID NAME")?, &need(3, "rename ID NAME")?).map(|c| c.to_json()).map_err(Error::new)?,
-        Some("scopes") => cs().set_scopes(&need(2, "scopes ID LIST")?, scopes::parse_list(&need(3, "scopes ID LIST")?).map_err(Error::new)?).map(|c| c.to_json()).map_err(Error::new)?,
-        Some("revoke") => cs().revoke(&need(2, "revoke ID")?).map(|c| c.to_json()).map_err(Error::new)?,
-        Some(other) => return Err(Error::new(format!("unknown: token {other} (list, create, rename, scopes, revoke, --new)"))),
+        Some("rename") => {
+            check_flags(args, 2, &[], &[])?;
+            let pos = positionals(args, 2, &[], &[]);
+            let [id, name] = pos.as_slice() else {
+                return Err(Error::new("usage: modeldive token rename ID NAME"));
+            };
+            cs().rename(id, name).map(|c| c.to_json()).map_err(Error::new)?
+        }
+        Some("scopes") => {
+            check_flags(args, 2, &[], &[])?;
+            let pos = positionals(args, 2, &[], &[]);
+            let [id, list] = pos.as_slice() else {
+                return Err(Error::new("usage: modeldive token scopes ID LIST"));
+            };
+            cs().set_scopes(id, scopes::parse_list(list).map_err(|e| Error::new(format!("usage: {e}")))?).map(|c| c.to_json()).map_err(Error::new)?
+        }
+        Some("revoke") => {
+            check_flags(args, 2, &[], &[])?;
+            let pos = positionals(args, 2, &[], &[]);
+            let [id] = pos.as_slice() else {
+                return Err(Error::new("usage: modeldive token revoke ID"));
+            };
+            cs().revoke(id).map(|c| c.to_json()).map_err(Error::new)?
+        }
+        Some("forget") => {
+            check_flags(args, 2, &[], &[])?;
+            let pos = positionals(args, 2, &[], &[]);
+            let [id] = pos.as_slice() else {
+                return Err(Error::new("usage: modeldive token forget ID"));
+            };
+            cs().forget(id).map_err(Error::new)?;
+            obj! { "forgotten" => *id }
+        }
+        Some(other) => return Err(Error::new(format!("unknown: token {other} (list, create, rename, scopes, revoke, forget, --new)"))),
         None => unreachable!(),
     };
     Ok(crate::CliOut::Json(json))
 }
 
-
 /// `modeldive xr [MODEL] [--port N] [--local-port N] [--no-network] [--http]`: headset mode
 /// without the window — the WebXR page, pairing (QR code in the terminal) and the live scene.
-pub fn xr(args: &[String]) -> Result<Json> {
+pub fn xr(args: &[String]) -> Result<crate::CliOut> {
+    const VALS: &[&str] = &["--port", "--local-port"];
+    const BOOLS: &[&str] = &["--no-network", "--http"];
+    if check_flags(args, 1, VALS, BOOLS)? {
+        return Ok(crate::CliOut::Raw(XR_USAGE.into()));
+    }
     let port = flag(args, "--port")?.map(parse_port).transpose()?;
     let local_port = flag(args, "--local-port")?.map(parse_port).transpose()?;
-    let model = args.iter().skip(1).find(|a| !a.starts_with("--") && flag_value_of(args, a).is_none()).map(String::as_str);
+    let pos = positionals(args, 1, VALS, BOOLS);
+    let model = match pos.as_slice() {
+        [] => None,
+        [m] => Some(*m),
+        _ => return Err(Error::new("usage: modeldive xr [MODEL] [--port N] [--local-port N] [--no-network] [--http]")),
+    };
     std::env::set_var("MODELDIVE_XR", "1");
     if let Some(p) = port {
         std::env::set_var("MODELDIVE_XR_PORT", p.to_string());
@@ -239,8 +485,9 @@ pub fn xr(args: &[String]) -> Result<Json> {
         std::env::set_var("MODELDIVE_XR_HTTPS", "0");
     }
     let h = start(model, false)?;
+    install_signal_handlers();
     let mut shown = String::new();
-    loop {
+    while !STOP_REQUESTED.load(Ordering::SeqCst) {
         let r = h.handle.call_wait("view.headset.status", Json::object(), "cli", Duration::from_secs(60), &mut |_, _| true).map_err(|e| Error::new(e.message))?;
         if let Some(e) = r.json.at(&["data", "error"]).and_then(Json::as_str) {
             return Err(Error::new(e.to_string()));
@@ -254,7 +501,7 @@ pub fn xr(args: &[String]) -> Result<Json> {
                 for u in &urls {
                     eprintln!("{u}");
                 }
-                eprintln!("  {:<12} {} (USB: adb reverse, or this computer's browser)", "localhost", run.get("local_url").and_then(Json::as_str).unwrap_or(""));
+                eprintln!("  {:<12} {} (USB: set MODELDIVE_ADB=1 for adb reverse, or this computer's browser)", "localhost", run.get("local_url").and_then(Json::as_str).unwrap_or(""));
                 if let Some(first) = run.get("urls").and_then(Json::as_array).and_then(|a| a.first()).and_then(|u| u.get("url")).and_then(Json::as_str) {
                     // The pairing link itself is not in the status (it carries a secret); the code is.
                     if let Some(q) = modeldive_studio::xr::qr::Qr::encode(first.as_bytes()) {
@@ -267,14 +514,16 @@ pub fn xr(args: &[String]) -> Result<Json> {
                 }
             }
         }
-        std::thread::sleep(Duration::from_secs(2));
+        for _ in 0..20 {
+            if STOP_REQUESTED.load(Ordering::SeqCst) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
     }
-}
-
-fn flag_value_of(args: &[String], a: &String) -> Option<()> {
-    let i = args.iter().position(|x| std::ptr::eq(x, a))?;
-    let prev = args.get(i.checked_sub(1)?)?;
-    matches!(prev.as_str(), "--port" | "--local-port").then_some(())
+    eprintln!("\nStopping headset mode…");
+    drop(h);
+    Ok(crate::CliOut::Silent)
 }
 
 /// A QR code with half-block characters (two rows per line), dark on light.

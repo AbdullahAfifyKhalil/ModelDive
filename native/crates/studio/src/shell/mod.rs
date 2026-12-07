@@ -54,6 +54,11 @@ impl Studio {
                     self.open_kaggle_browser(pasted);
                     return;
                 }
+                // Refuse UNC / SMB network paths (`\\server\share` or `//server/share`) so pasting
+                // a remote path cannot trigger implicit SMB/NTLM authentication or freeze the UI.
+                if pasted.starts_with("\\\\") || pasted.starts_with("//") {
+                    return;
+                }
                 let p = std::path::Path::new(pasted);
                 if p.exists() {
                     if port::is_bundle_path(p) {

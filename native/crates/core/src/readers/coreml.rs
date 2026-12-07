@@ -498,8 +498,8 @@ fn lower_nn(g: &mut G, nn: &Msg, inputs: &[Feature], prefix: &str) -> Result<Vec
                 let bidir = kind == "biDirectionalLSTM";
                 let lstm = kind != "gru";
                 let (i_size, h_size) = (p.int(1), p.int(2));
-                if i_size <= 0 || h_size <= 0 {
-                    bail!("layer {lname}: recurrent sizes missing");
+                if i_size <= 0 || h_size <= 0 || i_size > 1 << 16 || h_size > 1 << 16 {
+                    bail!("layer {lname}: recurrent sizes missing or out of range");
                 }
                 let parse_acts = |msgs: &[Msg]| -> (Vec<String>, Vec<(f32, f32)>) {
                     let names = msgs
@@ -872,7 +872,7 @@ fn mil_value(v: &Msg, blob: Option<&[u8]>) -> Result<MilValue> {
                 _ => Vec::new(),
             };
         }
-        out.nbytes = n * storage.map_or(4, |s| s.size() as u64);
+        out.nbytes = n.saturating_mul(storage.map_or(4, |s| s.size() as u64));
         return Ok(out);
     }
     if let Some(bf) = v.msg(5) {
@@ -955,11 +955,22 @@ fn lower_block(g: &mut G, block: &Msg, depth: usize) -> Result<()> {
     if depth > MAX_DEPTH {
         bail!("blocks nest too deeply");
     }
+    let mut first_err: Option<Error> = None;
     for m in block.msgs(3) {
         let op = Op::parse(&m);
-        lower_op(g, &op)?;
+        if first_err.is_some() && op.kind != "const" {
+            continue;
+        }
+        if let Err(e) = lower_op(g, &op) {
+            if first_err.is_none() {
+                first_err = Some(e);
+            }
+        }
     }
-    Ok(())
+    match first_err {
+        Some(e) => Err(e),
+        None => Ok(()),
+    }
 }
 
 fn lower_op(g: &mut G, op: &Op) -> Result<()> {
@@ -1172,8 +1183,11 @@ fn lower_op(g: &mut G, op: &Op) -> Result<()> {
         }
         "batch_norm" => {
             let c = g.shapes.get(&arg("mean").unwrap_or_default()).and_then(|s| s.first().copied()).unwrap_or(1);
-            let gamma = match arg("gamma") { Some(v) => v, None => g.constant("ones", vec![c], vec![1.0; c.max(1) as usize]) };
-            let beta = match arg("beta") { Some(v) => v, None => g.constant("zeros", vec![c], vec![0.0; c.max(1) as usize]) };
+            if c <= 0 || c > 1 << 20 {
+                bail!("{out}: batch_norm channel count {c} out of range");
+            }
+            let gamma = match arg("gamma") { Some(v) => v, None => g.constant("ones", vec![c], vec![1.0; c as usize]) };
+            let beta = match arg("beta") { Some(v) => v, None => g.constant("zeros", vec![c], vec![0.0; c as usize]) };
             g.node("BatchNormalization", &[&x, &gamma, &beta, &arg("mean").unwrap_or_default(), &arg("variance").unwrap_or_default()], &[&out], obj! { "epsilon" => scalar(g, "epsilon", 1e-5) });
         }
         "layer_norm" | "instance_norm" => {
@@ -2109,6 +2123,11 @@ fn build(path: &Path, format: &str, spec: &[u8], blob: Option<Vec<u8>>) -> Resul
     Ok(source)
 }
 
+/// Parse a `.mlmodel` protobuf (and optional `weight.bin` blob) directly from memory.
+pub(crate) fn open_bytes(path: &Path, spec: &[u8], blob: Option<Vec<u8>>) -> Result<MemorySource> {
+    build(path, "coreml", spec, blob)
+}
+
 /// A `.mlmodel` file.
 pub fn open(path: &Path) -> Result<MemorySource> {
     let bytes = read_file(path)?;
@@ -2123,10 +2142,7 @@ fn package_spec(dir: &Path) -> Result<PathBuf> {
     let j = Json::parse(&manifest)?;
     let root = j.get("rootModelIdentifier").and_then(Json::as_str).unwrap_or("");
     let entry = j.at(&["itemInfoEntries", root]).and_then(|e| e.get("path")).and_then(Json::as_str).unwrap_or("com.apple.CoreML/model.mlmodel");
-    if entry.split('/').any(|c| c == ".." || c.is_empty()) || entry.starts_with('/') {
-        bail!("the package manifest points outside the package");
-    }
-    Ok(dir.join("Data").join(entry))
+    crate::map::safe_rel_path(&dir.join("Data"), entry).map_err(|_| Error::new("the package manifest points outside the package"))
 }
 
 /// A `.mlpackage` folder.

@@ -99,21 +99,23 @@ fn half(bytes: &[u8], at: usize) -> f32 {
     f16_to_f32(u16::from_le_bytes([bytes[at], bytes[at + 1]]))
 }
 
-/// ggml's `ggml_ue4m3_to_fp32`: unsigned E4M3 (bias 7, 0x00 and 0x7F -> 0.0), halved for the
-/// doubled `MXFP4` E2M1 table.
+/// NVFP4 block scale (`E4M3FN` / `UE4M3`, bias 7, `0x00`/`0x80`/`0x7F`/`0xFF` -> `0.0`),
+/// preserving the sign bit if present and halved for the doubled `MXFP4` E2M1 table.
 #[inline]
 fn ue4m3_to_fp32_half(x: u8) -> f32 {
-    if x == 0 || x == 0x7F {
+    let mag = x & 0x7F;
+    if mag == 0 || mag == 0x7F {
         return 0.0;
     }
-    let exp = ((x >> 3) & 0x0F) as i32;
-    let man = (x & 0x07) as f32;
+    let exp = ((mag >> 3) & 0x0F) as i32;
+    let man = (mag & 0x07) as f32;
     let raw = if exp == 0 {
         man * 2f32.powi(-9)
     } else {
         (1.0 + man / 8.0) * 2f32.powi(exp - 7)
     };
-    raw * 0.5
+    let half = raw * 0.5;
+    if x & 0x80 != 0 { -half } else { half }
 }
 
 const IQ4NL: [i8; 16] = [-127, -104, -83, -65, -49, -35, -22, -10, 1, 13, 25, 38, 53, 69, 89, 113];
@@ -216,8 +218,8 @@ pub fn decode(type_id: u32, data: &[u8], out: &mut Vec<f32>) {
                 }
             }
             39 => {
-                // The scale is a bare power of two (E8M0); the table holds values doubled.
-                let d = 2f32.powi(b[0] as i32 - 127) * 0.5;
+                // The scale is a bare power of two (E8M0, 0xFF = NaN); the table holds values doubled.
+                let d = if b[0] == 0xFF { f32::NAN } else { 2f32.powi(b[0] as i32 - 127) * 0.5 };
                 let qs = &b[1..17];
                 out.extend(qs.iter().map(|&q| MXFP4[(q & 0xF) as usize] as f32 * d));
                 out.extend(qs.iter().map(|&q| MXFP4[(q >> 4) as usize] as f32 * d));

@@ -98,14 +98,24 @@ pub const CAUSAL_BATCH: &str = r#"def batches():
 "#;
 
 pub const MASKED_BATCH: &str = r#"def batches():
+    if tokenizer.mask_token_id is None:
+        raise ValueError("Tokenizer has no mask_token_id; provide a masked-LM tokenizer.")
+    vocab = getattr(tokenizer, "vocab_size", None) or len(tokenizer)
     order = list(range(len(dataset)))
     random.shuffle(order)
     for at in range(0, len(order) - BATCH_SIZE + 1, BATCH_SIZE):
         ids = torch.stack([dataset[i] for i in order[at : at + BATCH_SIZE]]).to(device)
-        # Masked-token prediction: hide 15% of the tokens and ask for them back.
+        # BERT masked-LM recipe: select 15% of tokens (80% [MASK], 10% random token, 10% unchanged).
         hidden = torch.rand(ids.shape, device=device) < 0.15
         labels = ids.masked_fill(~hidden, -100)
-        yield {"input_ids": ids.masked_fill(hidden, tokenizer.mask_token_id), "labels": labels}
+        masked = ids.clone()
+        roll = torch.rand(ids.shape, device=device)
+        replace_mask = hidden & (roll < 0.8)
+        replace_rand = hidden & (roll >= 0.8) & (roll < 0.9)
+        masked[replace_mask] = tokenizer.mask_token_id
+        if replace_rand.any():
+            masked[replace_rand] = torch.randint(vocab, ids.shape, device=device, dtype=ids.dtype)[replace_rand]
+        yield {"input_ids": masked, "labels": labels}
 "#;
 
 pub const OTHER_BATCH: &str = r#"def batches():
@@ -148,7 +158,8 @@ optimizer = torch.optim.AdamW(
     [{{"params": decayed, "weight_decay": WEIGHT_DECAY}}, {{"params": plain, "weight_decay": 0.0}}],
     lr=LEARNING_RATE, betas=(0.9, 0.95),
 )
-total_steps = max(EPOCHS * len(dataset) // (BATCH_SIZE * ACCUMULATE), 1)
+batches_per_epoch = max(len(dataset) // BATCH_SIZE, 1)
+total_steps = max(EPOCHS * math.ceil(batches_per_epoch / ACCUMULATE), 1)
 
 
 def learning_rate(step):
@@ -159,22 +170,45 @@ def learning_rate(step):
     return LEARNING_RATE * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * min(done, 1.0))))
 
 
+use_amp = device == "cuda" and torch.cuda.is_bf16_supported()
+amp_device = "cuda" if use_amp else "cpu"
+amp_dtype = torch.bfloat16 if use_amp else torch.float32
+
+
+def finish_step(epoch, step, last_loss, pending):
+    if pending < ACCUMULATE:
+        scale = ACCUMULATE / pending
+        for p in model.parameters():
+            if p.grad is not None:
+                p.grad.mul_(scale)
+    torch.nn.utils.clip_grad_norm_(model.parameters(), CLIP)
+    for group in optimizer.param_groups:
+        group["lr"] = learning_rate(step)
+    optimizer.step()
+    optimizer.zero_grad(set_to_none=True)
+    step += 1
+    if step % 50 == 0:
+        print(f"epoch {{epoch + 1}}  step {{step:,}} of {{total_steps:,}}  loss {{last_loss:.4f}}")
+    return step
+
+
 model.train()
+optimizer.zero_grad(set_to_none=True)
 step = 0
 for epoch in range(EPOCHS):
-    for count, batch in enumerate(batches(), start=1):
-        with torch.autocast(device_type=device, dtype=torch.bfloat16, enabled=device == "cuda"):
+    pending = 0
+    last_loss = 0.0
+    for batch in batches():
+        with torch.autocast(device_type=amp_device, dtype=amp_dtype, enabled=use_amp):
             loss = {loss}
         (loss / ACCUMULATE).backward()
-        if count % ACCUMULATE == 0:
-            torch.nn.utils.clip_grad_norm_(model.parameters(), CLIP)
-            for group in optimizer.param_groups:
-                group["lr"] = learning_rate(step)
-            optimizer.step()
-            optimizer.zero_grad(set_to_none=True)
-            step += 1
-            if step % 50 == 0:
-                print(f"epoch {{epoch + 1}}  step {{step:,}} of {{total_steps:,}}  loss {{loss.item():.4f}}")
+        pending += 1
+        last_loss = loss.item()
+        if pending == ACCUMULATE:
+            step = finish_step(epoch, step, last_loss, pending)
+            pending = 0
+    if pending > 0:
+        step = finish_step(epoch, step, last_loss, pending)
 "#;
 
 pub const LIBRARY_SAVE: &str = r#"model.eval()

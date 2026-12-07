@@ -11,18 +11,41 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v0.3.0)"
+        description: "Release tag (e.g. v0.3.1)"
         required: true
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  verify-version:
+    name: Verify tag matches workspace version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assert native/Cargo.toml workspace version == Git tag
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          CARGO_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' native/Cargo.toml | head -n 1)"
+          if [ -z "${CARGO_VERSION}" ]; then
+            echo "::error::Could not extract workspace version from native/Cargo.toml"
+            exit 1
+          fi
+          EXPECTED_TAG="v${CARGO_VERSION}"
+          if [ "${TAG}" != "${EXPECTED_TAG}" ]; then
+            echo "::error::Version mismatch: Git tag '${TAG}' does not match native/Cargo.toml workspace version '${CARGO_VERSION}' (expected '${EXPECTED_TAG}')"
+            exit 1
+          fi
+          echo "Verified tag ${TAG} matches native/Cargo.toml workspace version ${CARGO_VERSION}"
+
   macos:
     name: macOS Universal (.dmg)
+    needs: [verify-version]
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,10 +75,72 @@ jobs:
           else
             echo "APPLE_CERTIFICATE_P12 / APPLE_SIGN_IDENTITY not set; building ad-hoc signed bundle."
           fi
-      - name: Build Universal ModelDive.app and .dmg
+      - name: Build Universal ModelDive.app
         env:
           MODELDIVE_BUILD: ${{ inputs.tag || github.ref_name }}
           UNIVERSAL: "1"
+          NO_DMG: "1"
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+        run: native/packaging/macos/build_app.sh native/dist
+      - name: Verify macOS ModelDive.app bundle sanity
+        run: |
+          set -euo pipefail
+          APP="native/dist/ModelDive.app"
+          BIN="${APP}/Contents/MacOS/modeldive"
+          plutil -lint "${APP}/Contents/Info.plist"
+          MIN_OS="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "${APP}/Contents/Info.plist")"
+          echo "LSMinimumSystemVersion: ${MIN_OS}"
+          test "${MIN_OS}" = "12.0"
+          ARCHES="$(lipo -info "${BIN}")"
+          echo "Binary architectures: ${ARCHES}"
+          echo "${ARCHES}" | grep -q 'arm64'
+          echo "${ARCHES}" | grep -q 'x86_64'
+          for arch in arm64 x86_64; do
+            MINOS="$(otool -l -arch "${arch}" "${BIN}" | awk '
+              /cmd LC_BUILD_VERSION/ { in_bv=1; next }
+              /cmd LC_VERSION_MIN_MACOSX/ { in_vm=1; next }
+              in_bv && $1 == "minos" { print $2; exit }
+              in_vm && $1 == "version" { print $2; exit }
+            ')"
+            echo "Mach-O ${arch} minos: ${MINOS}"
+            test "${MINOS}" = "12.0"
+          done
+          codesign --verify --strict --verbose=2 "${APP}"
+          ENTS="$(codesign -d --entitlements - --xml "${BIN}" 2>/dev/null)"
+          echo "${ENTS}" | grep -q 'com.apple.security.device.audio-input'
+          echo "${ENTS}" | grep -q 'com.apple.security.device.camera'
+          VER="$("${BIN}" --version)"
+          echo "Version: ${VER}"
+          echo "${VER}" | grep -q '^modeldive '
+          "${BIN}" capabilities --json >/dev/null
+      - name: Notarize and staple ModelDive.app before creating .dmg (optional)
+        env:
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${APPLE_SIGN_IDENTITY:-}" ] && [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ] && [ -n "${APPLE_APP_PASSWORD:-}" ]; then
+            APP_ZIP="${RUNNER_TEMP}/ModelDive-app.zip"
+            rm -f "${APP_ZIP}"
+            ditto -c -k --keepParent native/dist/ModelDive.app "${APP_ZIP}"
+            xcrun notarytool submit "${APP_ZIP}" \
+              --apple-id "${APPLE_ID}" \
+              --team-id "${APPLE_TEAM_ID}" \
+              --password "${APPLE_APP_PASSWORD}" \
+              --wait
+            rm -f "${APP_ZIP}"
+            xcrun stapler staple native/dist/ModelDive.app
+            xcrun stapler validate native/dist/ModelDive.app
+          else
+            echo "Apple notarization secrets not fully configured; skipping .app notarytool."
+          fi
+      - name: Package Universal .dmg from ModelDive.app
+        env:
+          MODELDIVE_BUILD: ${{ inputs.tag || github.ref_name }}
+          UNIVERSAL: "1"
+          PACK_DMG_ONLY: "1"
           APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
         run: native/packaging/macos/build_app.sh native/dist
       - name: Notarize and staple macOS .dmg (optional)
@@ -65,6 +150,7 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
         run: |
+          set -euo pipefail
           if [ -n "${APPLE_SIGN_IDENTITY:-}" ] && [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ] && [ -n "${APPLE_APP_PASSWORD:-}" ]; then
             for dmg in native/dist/*.dmg; do
               xcrun notarytool submit "${dmg}" \
@@ -73,15 +159,22 @@ jobs:
                 --password "${APPLE_APP_PASSWORD}" \
                 --wait
               xcrun stapler staple "${dmg}"
+              xcrun stapler validate "${dmg}"
             done
           else
-            echo "Apple notarization secrets not fully configured; skipping notarytool."
+            echo "Apple notarization secrets not fully configured; skipping .dmg notarytool."
           fi
+      - name: Verify macOS .dmg sanity
+        run: |
+          set -euo pipefail
+          DMG="$(ls native/dist/*-macos-universal.dmg | head -n 1)"
+          test -s "${DMG}"
+          hdiutil verify "${DMG}"
       - name: Clean up temporary signing keychain
         if: always()
         run: |
           KEYCHAIN_PATH="${RUNNER_TEMP}/modeldive-signing.keychain-db"
-          rm -f "${RUNNER_TEMP}/developer-id.p12"
+          rm -f "${RUNNER_TEMP}/developer-id.p12" "${RUNNER_TEMP}/ModelDive-app.zip"
           if [ -f "${KEYCHAIN_PATH}" ]; then
             security delete-keychain "${KEYCHAIN_PATH}" || true
           fi
@@ -92,6 +185,7 @@ jobs:
 
   windows:
     name: Windows (.msi + .zip)
+    needs: [verify-version]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -124,6 +218,46 @@ jobs:
               Remove-Item -Force $pfxPath -ErrorAction SilentlyContinue
             }
           }
+      - name: Verify Windows .zip and .msi packaging sanity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $zip = Get-ChildItem -Path native/dist -Filter "ModelDive-*-windows-x64.zip" | Select-Object -First 1
+          $msi = Get-ChildItem -Path native/dist -Filter "ModelDive-*-windows-x64.msi" | Select-Object -First 1
+          if (-not $zip -or $zip.Length -le 0) { throw "Missing or empty Windows .zip artifact" }
+          if (-not $msi -or $msi.Length -le 1024) { throw "Missing or empty Windows .msi artifact" }
+          Write-Host "Found ZIP ($($zip.Length) bytes): $($zip.Name)"
+          Write-Host "Found MSI ($($msi.Length) bytes): $($msi.Name)"
+
+          # Verify OLE Compound Document header for MSI.
+          $magic = [System.IO.File]::ReadAllBytes($msi.FullName)[0..7]
+          $expectedMagic = [byte[]](0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1)
+          if (Compare-Object $magic $expectedMagic) { throw "MSI does not have a valid OLE compound header" }
+
+          # Extract ZIP and verify modeldive.exe executes cleanly.
+          $zipDir = Join-Path $env:RUNNER_TEMP "verify-zip"
+          Remove-Item -Recurse -Force $zipDir -ErrorAction SilentlyContinue
+          Expand-Archive -Path $zip.FullName -DestinationPath $zipDir -Force
+          $zipExe = Join-Path $zipDir "modeldive.exe"
+          if (-not (Test-Path $zipExe)) { throw "modeldive.exe missing from ZIP" }
+          if (-not (Test-Path (Join-Path $zipDir "LICENSE.txt"))) { throw "LICENSE.txt missing from ZIP" }
+          $ver = & $zipExe --version
+          if ($LASTEXITCODE -ne 0 -or $ver -notmatch '^modeldive ') { throw "Unexpected --version output from ZIP: $ver" }
+          Write-Host "ZIP binary version: $ver"
+          & $zipExe capabilities --json | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "capabilities --json failed from ZIP binary" }
+
+          # Administrative extract of MSI to validate embedded CAB and executable.
+          $msiDir = Join-Path $env:RUNNER_TEMP "verify-msi"
+          Remove-Item -Recurse -Force $msiDir -ErrorAction SilentlyContinue
+          $proc = Start-Process -FilePath "msiexec.exe" -ArgumentList @("/a", "`"$($msi.FullName)`"", "/qn", "TARGETDIR=`"$msiDir`"") -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "msiexec /a verification failed with exit code $($proc.ExitCode)" }
+          $msiExe = Get-ChildItem -Path $msiDir -Recurse -Filter "modeldive.exe" | Select-Object -First 1
+          if (-not $msiExe) { throw "modeldive.exe missing from extracted MSI" }
+          $msiVer = & $msiExe.FullName --version
+          if ($LASTEXITCODE -ne 0 -or $msiVer -notmatch '^modeldive ') { throw "Unexpected --version output from MSI: $msiVer" }
+          Write-Host "MSI binary version: $msiVer"
+          Remove-Item -Recurse -Force $zipDir, $msiDir -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         with:
           name: release-windows
@@ -133,21 +267,77 @@ jobs:
 
   linux:
     name: Linux (.deb + .AppImage + .tar.gz)
-    runs-on: ubuntu-latest
+    needs: [verify-version]
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - name: Rust toolchain, X11 headers & appimagetool
+      - name: Rust toolchain, X11 headers & pinned appimagetool
         run: |
+          set -euo pipefail
           rustup toolchain install stable --profile minimal
           rustup default stable
-          sudo apt-get update && sudo apt-get install -y libx11-dev dpkg-dev curl
-          curl -fSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev dpkg-dev curl
+          APPIMAGETOOL_VERSION="1.9.1"
+          APPIMAGETOOL_SHA256="ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
+          curl -fsSL -o /tmp/appimagetool "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_VERSION}/appimagetool-x86_64.AppImage"
+          echo "${APPIMAGETOOL_SHA256}  /tmp/appimagetool" | sha256sum -c -
           chmod +x /tmp/appimagetool
           sudo mv /tmp/appimagetool /usr/local/bin/appimagetool
       - name: Build Linux .deb, .AppImage and .tar.gz
         env:
           MODELDIVE_BUILD: ${{ inputs.tag || github.ref_name }}
         run: native/packaging/linux/build_linux.sh all native/dist
+      - name: Verify Linux .deb, .AppImage and .tar.gz packaging sanity
+        run: |
+          set -euo pipefail
+          DEB="$(ls native/dist/modeldive_*_amd64.deb | head -n 1)"
+          APPIMAGE="$(ls native/dist/ModelDive-*-x86_64.AppImage | head -n 1)"
+          TARBALL="$(ls native/dist/ModelDive-*-linux-x86_64.tar.gz | head -n 1)"
+          test -s "${DEB}"
+          test -s "${APPIMAGE}"
+          test -s "${TARBALL}"
+
+          # Verify .deb metadata and payload contents.
+          DEB_INFO="$(dpkg-deb --info "${DEB}")"
+          echo "${DEB_INFO}"
+          echo "${DEB_INFO}" | grep -q 'Package: modeldive'
+          for dep in libc6 libx11-6 libxkbcommon0 libfontconfig1 libfreetype6 libharfbuzz0b libssl3 curl openssl; do
+            echo "${DEB_INFO}" | grep -q "${dep}"
+          done
+          DEB_CONTENTS="$(dpkg-deb --contents "${DEB}")"
+          echo "${DEB_CONTENTS}" | grep -q '/usr/bin/modeldive'
+          echo "${DEB_CONTENTS}" | grep -q '/usr/share/applications/modeldive.desktop'
+          echo "${DEB_CONTENTS}" | grep -q '/usr/share/mime/packages/modeldive.xml'
+
+          # Verify .AppImage extracts and runs cleanly, and respects glibc <= 2.35 baseline.
+          TMP_VERIFY="$(mktemp -d)"
+          trap 'rm -rf "${TMP_VERIFY}"' EXIT
+          chmod +x "${APPIMAGE}"
+          (cd "${TMP_VERIFY}" && "$(realpath "${APPIMAGE}")" --appimage-extract >/dev/null)
+          test -x "${TMP_VERIFY}/squashfs-root/usr/bin/modeldive"
+          grep -q 'application/x-modeldive-bundle;' "${TMP_VERIFY}/squashfs-root/modeldive.desktop"
+          APP_VER="$("${TMP_VERIFY}/squashfs-root/usr/bin/modeldive" --version)"
+          echo "AppImage binary version: ${APP_VER}"
+          echo "${APP_VER}" | grep -q '^modeldive '
+          "${TMP_VERIFY}/squashfs-root/usr/bin/modeldive" capabilities --json >/dev/null
+          MAX_GLIBC="$(objdump -T "${TMP_VERIFY}/squashfs-root/usr/bin/modeldive" | grep -oE 'GLIBC_[0-9]+\.[0-9]+' | sort -Vu | tail -n 1 || true)"
+          echo "Max required GLIBC symbol: ${MAX_GLIBC:-none}"
+          if [ -n "${MAX_GLIBC}" ]; then
+            python3 -c '
+          import sys
+          ver = tuple(int(x) for x in sys.argv[1].removeprefix("GLIBC_").split("."))
+          assert ver[:2] <= (2, 35), f"Binary requires {sys.argv[1]} > GLIBC_2.35"
+          ' "${MAX_GLIBC}"
+          fi
+
+          # Verify .tar.gz extracts and runs cleanly.
+          mkdir -p "${TMP_VERIFY}/tar"
+          tar -xzf "${TARBALL}" -C "${TMP_VERIFY}/tar"
+          TAR_BIN="$(find "${TMP_VERIFY}/tar" -maxdepth 2 -name modeldive -type f | head -n 1)"
+          test -x "${TAR_BIN}"
+          TAR_VER="$("${TAR_BIN}" --version)"
+          echo "Tarball binary version: ${TAR_VER}"
+          echo "${TAR_VER}" | grep -q '^modeldive '
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux
@@ -158,11 +348,23 @@ jobs:
 
   publish:
     name: Publish GitHub Release
-    needs: [macos, windows, linux]
+    needs: [verify-version, macos, windows, linux]
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: Pre-publish version-sync assertion
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          CARGO_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' native/Cargo.toml | head -n 1)"
+          if [ "${TAG}" != "v${CARGO_VERSION}" ]; then
+            echo "::error::Pre-publish version mismatch: tag '${TAG}' != v${CARGO_VERSION}"
+            exit 1
+          fi
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -181,6 +383,7 @@ jobs:
           MSI_FILE="$(basename "$(ls dist/*-windows-x64.msi | head -n 1)")"
           MACOS_SHA256="$(awk -v f="${DMG_FILE}" '$2 == f { print $1 }' dist/SHA256SUMS.txt)"
           WINDOWS_SHA256_UPPER="$(awk -v f="${MSI_FILE}" '$2 == f { print toupper($1) }' dist/SHA256SUMS.txt)"
+          WINDOWS_PRODUCT_CODE="$(python3 -c 'import sys, uuid; print("{" + str(uuid.uuid5(uuid.UUID("6f1c7d1e-5b52-4bd3-9b7a-2a0f6c3e9d41"), "ModelDive:" + sys.argv[1])).upper() + "}")' "${VERSION}")"
 
           sed -e "s|version \"[^\"]*\"|version \"${VERSION}\"|g" \
               -e "s|REPLACE_WITH_MACOS_DMG_SHA256|${MACOS_SHA256}|g" \
@@ -191,6 +394,7 @@ jobs:
               native/packaging/winget/Afify.ModelDive.yaml > release-assets/Afify.ModelDive.yaml
 
           sed -e "s|^PackageVersion: .*|PackageVersion: ${VERSION}|g" \
+              -e "s|^ProductCode: .*|ProductCode: \"${WINDOWS_PRODUCT_CODE}\"|g" \
               -e "s|InstallerUrl: .*|InstallerUrl: https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/${TAG}/${MSI_FILE}|g" \
               -e "s|REPLACE_WITH_WINDOWS_MSI_SHA256|${WINDOWS_SHA256_UPPER}|g" \
               native/packaging/winget/Afify.ModelDive.installer.yaml > release-assets/Afify.ModelDive.installer.yaml
@@ -198,6 +402,17 @@ jobs:
           sed -e "s|^PackageVersion: .*|PackageVersion: ${VERSION}|g" \
               -e "s|ReleaseNotesUrl: .*|ReleaseNotesUrl: https://github.com/AbdullahAfifyKhalil/ModelDive/releases/tag/${TAG}|g" \
               native/packaging/winget/Afify.ModelDive.locale.en-US.yaml > release-assets/Afify.ModelDive.locale.en-US.yaml
+
+          if grep -q 'REPLACE_WITH_' release-assets/modeldive.rb release-assets/Afify.ModelDive*.yaml; then
+            echo "::error::Unreplaced placeholder remained in stamped release manifests"
+            exit 1
+          fi
+          if command -v ruby >/dev/null 2>&1; then
+            ruby -c release-assets/modeldive.rb >/dev/null
+            ruby -ryaml -e 'Dir.glob("release-assets/Afify.ModelDive*.yaml").sort.each { |f| YAML.safe_load(File.read(f)) }'
+          elif python3 -c 'import yaml' 2>/dev/null; then
+            python3 -c 'import glob, yaml; [yaml.safe_load(open(p, encoding="utf-8")) for p in sorted(glob.glob("release-assets/Afify.ModelDive*.yaml"))]'
+          fi
       - name: Compose release notes
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
@@ -209,8 +424,8 @@ jobs:
 
           | Platform | Download | How to Install & Open |
           | :--- | :--- | :--- |
-          | **macOS** *(Apple Silicon & Intel)* | `ModelDive-*-macos-universal.dmg` | Open the `.dmg`, drag **ModelDive.app** into **Applications**, and launch. *(First open on unsigned builds: run `xattr -dr com.apple.quarantine /Applications/ModelDive.app` or **Right-Click → Open**.)* |
-          | **Windows** *(64-bit Installer)* | `ModelDive-*-windows-x64.msi` | Double-click to install with Start Menu shortcut and model file associations. *(If SmartScreen prompts, click **More info → Run anyway**.)* |
+          | **macOS** *(Apple Silicon & Intel)* | `ModelDive-*-macos-universal.dmg` | Open the `.dmg`, drag **ModelDive.app** into **Applications**, and launch. *(First open on unsigned builds, including macOS 15 Sequoia: open once, then go to **System Settings → Privacy & Security → Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/ModelDive.app`.)* |
+          | **Windows** *(64-bit Installer)* | `ModelDive-*-windows-x64.msi` | Double-click to install with Start Menu shortcut, `modeldive` CLI on `PATH`, and model file associations. *(If SmartScreen prompts, click **More info → Run anyway**.)* |
           | **Windows** *(Portable)* | `ModelDive-*-windows-x64.zip` | Extract anywhere and double-click `modeldive.exe`. |
           | **Linux** *(Universal Portable)* | `ModelDive-*-x86_64.AppImage` | `chmod +x ModelDive-*.AppImage && ./ModelDive-*.AppImage` |
           | **Linux** *(Debian / Ubuntu)* | `modeldive_*_amd64.deb` | `sudo apt install ./modeldive_*_amd64.deb` |

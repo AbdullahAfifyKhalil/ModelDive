@@ -370,10 +370,9 @@ pub fn optimise_delta<'m>(model: &'m Model, tok: &Tokenizer, l: usize, req: &Req
             let (_, g) = run(&essence, epos, &delta, None)?;
             grad.iter_mut().zip(&g).for_each(|(a, b)| *a += o.kl_factor * b);
         }
-        // ROME's decay: weight_decay · ‖δ‖ / ‖v₀‖² (its gradient points along δ).
-        let dn = delta.iter().map(|x| (*x as f64).powi(2)).sum::<f64>().sqrt();
-        if dn > 0.0 {
-            let wd = (o.weight_decay as f64 / v0_norm.max(1e-6).powi(2) / dn) as f32;
+        // ROME's L2 weight decay: (weight_decay / 2) · ‖δ‖² / ‖v₀‖², whose gradient is (weight_decay / ‖v₀‖²) · δ.
+        if o.weight_decay > 0.0 {
+            let wd = (o.weight_decay as f64 / v0_norm.max(1e-6).powi(2)) as f32;
             grad.iter_mut().zip(&delta).for_each(|(a, b)| *a += wd * b);
         }
         let t = (step + 1) as i32;
@@ -451,6 +450,20 @@ pub fn install(model: &Model, updates: &[(usize, Vec<f32>, Vec<f32>, usize)]) ->
 pub fn memit(model: &Model, tok: &Tokenizer, layers: &[usize], reqs: &[Request], texts: &[Vec<u32>], o: &Options, progress: &dyn Fn(f64, &str)) -> Result<(Vec<(usize, Vec<f32>, Vec<f32>)>, Json)> {
     let d = model.hidden;
     let last = *layers.last().ok_or_else(|| modeldive_core::Error::new("MEMIT needs at least one layer"))?;
+    if (model.residual_scale - 1.0).abs() > 1e-6 {
+        bail!("MEMIT requires unit residual scaling (this model has residual_scale = {}); post-scaled residuals break linear down_proj updates", model.residual_scale);
+    }
+    for &l in layers {
+        let Some(b) = model.blocks.get(l) else {
+            bail!("MEMIT layer {l} is out of range ({} layers)", model.blocks.len());
+        };
+        if b.post_ff_norm.is_some() {
+            bail!("MEMIT cannot edit layer {l} because this model applies a post-feedforward norm after down_proj (non-linear residual write)");
+        }
+        if (b.layer_scalar - 1.0).abs() > 1e-6 {
+            bail!("MEMIT cannot edit layer {l} because this model applies layer_scalar = {} after down_proj", b.layer_scalar);
+        }
+    }
     let n = reqs.len();
     // Target residuals z_i at the last layer's output: current + optimised δ_i.
     let mut z = vec![0f32; n * d];

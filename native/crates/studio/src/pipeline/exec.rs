@@ -630,6 +630,9 @@ impl Env<'_> {
     }
 
     fn caller_call(&mut self, name: &str, args: Json, progress: &mut dyn FnMut(f32, &str)) -> Result<Value, CallError> {
+        if is_blocked_in_pipeline(name) {
+            return Err(CallError::new("forbidden", format!("{name} cannot be invoked from inside a pipeline")));
+        }
         self.caller.call(name, args, progress)
     }
 
@@ -692,6 +695,16 @@ pub fn run(p: &Pipeline, caps: &[Capability], caller: &mut dyn Caller, opts: &Op
     env.report
 }
 
+/// Capabilities that may never be invoked recursively from inside a pipeline or pipeline script
+/// (prevents meta-executor recursion and privilege/confirmation bypass).
+pub fn is_blocked_in_pipeline(name: &str) -> bool {
+    let norm = name.replace('.', "_");
+    norm.starts_with("pipeline_")
+        || norm.starts_with("view_script_console_")
+        || norm.starts_with("view_plugins_")
+        || norm == "assistant_open"
+}
+
 /// The app's caller: through a catalog `Handle`, waiting for long calls as tasks and passing
 /// their progress on; cancel stops the task in flight.
 pub struct HandleCaller {
@@ -709,6 +722,9 @@ impl Caller for HandleCaller {
         self.handle.meta().path
     }
     fn call(&mut self, name: &str, args: Json, progress: &mut dyn FnMut(f32, &str)) -> Result<Value, CallError> {
+        if is_blocked_in_pipeline(name) {
+            return Err(CallError::new("forbidden", format!("{name} cannot be invoked from inside a pipeline")));
+        }
         let cancel = self.cancel.clone();
         self.handle.call_wait(name, args, &self.origin, Duration::from_secs(48 * 3600), &mut |_, ev| {
             if ev.get("type").and_then(Json::as_str) == Some("progress") {
@@ -716,6 +732,52 @@ impl Caller for HandleCaller {
             }
             !cancel.load(Ordering::SeqCst)
         })
+    }
+}
+
+/// Authorization-enforcing pipeline caller: every nested capability step (including implicit
+/// `model.open` and parallel forked branches) runs `preflight` + `Gate::check` under the original
+/// invoking caller's identity, scopes, ceiling, and confirmer.
+pub struct CheckedHandleCaller {
+    pub handle: crate::catalog::owner::Handle,
+    pub cancel: Arc<AtomicBool>,
+    pub origin: String,
+    pub caller: Option<crate::catalog::clients::Caller>,
+    pub gate: crate::catalog::confirm::Gate,
+}
+
+impl Caller for CheckedHandleCaller {
+    fn fork(&self) -> Option<Box<dyn Caller + Send>> {
+        Some(Box::new(CheckedHandleCaller {
+            handle: self.handle.clone(),
+            cancel: self.cancel.clone(),
+            origin: self.origin.clone(),
+            caller: self.caller.clone(),
+            gate: self.gate.clone(),
+        }))
+    }
+    fn current_model(&mut self) -> Option<String> {
+        self.handle.meta().path
+    }
+    fn call(&mut self, name: &str, args: Json, progress: &mut dyn FnMut(f32, &str)) -> Result<Value, CallError> {
+        if is_blocked_in_pipeline(name) {
+            return Err(CallError::new("forbidden", format!("{name} cannot be invoked from inside a pipeline")));
+        }
+        let cancel = self.cancel.clone();
+        self.handle.call_wait_checked(
+            name,
+            args,
+            &self.origin,
+            self.caller.clone(),
+            &self.gate,
+            Duration::from_secs(48 * 3600),
+            &mut |_, ev| {
+                if ev.get("type").and_then(Json::as_str) == Some("progress") {
+                    progress(ev.get("progress").and_then(Json::as_f64).unwrap_or(0.0) as f32, ev.get("message").and_then(Json::as_str).unwrap_or(""));
+                }
+                !cancel.load(Ordering::SeqCst)
+            },
+        )
     }
 }
 
@@ -1045,5 +1107,25 @@ pub mod tests {
         assert_eq!(s.blocks[&q].output("result").and_then(Json::as_array).map(|a| a.len()), Some(2));
         assert!(matches!(s.status(yes), Status::Skipped(_)));
         assert_eq!(s.status(no), Status::Done);
+    }
+
+    #[test]
+    fn blocks_recursive_meta_executors_inside_pipelines() {
+        for bad in [
+            "pipeline.run",
+            "pipeline_run",
+            "pipeline.run_script",
+            "pipeline_run_script",
+            "view.script_console.run",
+            "view_script_console_run",
+            "view.plugins.run",
+            "view_plugins_run",
+            "assistant.open",
+            "assistant_open",
+        ] {
+            assert!(is_blocked_in_pipeline(bad), "{bad} must be blocked in pipelines");
+        }
+        assert!(!is_blocked_in_pipeline("workspace.get"));
+        assert!(!is_blocked_in_pipeline("view.convert.quantize"));
     }
 }

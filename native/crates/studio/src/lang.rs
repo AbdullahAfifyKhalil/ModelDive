@@ -117,13 +117,33 @@ fn unescape(s: &str) -> String {
     out
 }
 
+/// Platform primary command-modifier glyph (`⌘` on macOS, `Ctrl+` on Windows & Linux).
+#[cfg(target_os = "macos")]
+pub const MOD: &str = "⌘";
+#[cfg(not(target_os = "macos"))]
+pub const MOD: &str = "Ctrl+";
+
+/// Adapt translated or static shortcut hints to the running OS (`⌘` → `Ctrl+`, `⇧⌘` → `Ctrl+Shift+`
+/// on Windows and Linux; unchanged on macOS).
+pub fn shortcuts(s: &str) -> String {
+    #[cfg(target_os = "macos")]
+    {
+        s.to_string()
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        s.replace("⇧⌘", "Ctrl+Shift+").replace('⌘', "Ctrl+")
+    }
+}
+
 fn parse(text: &str) -> HashMap<String, String> {
     text.lines()
-        .filter(|l| !l.starts_with('#'))
+        .filter(|l| !l.starts_with('#') || l.contains('\t'))
         .filter_map(|l| {
             let (k, v) = l.split_once('\t')?;
-            let v = v.trim();
-            (!v.is_empty()).then(|| (unescape(k), unescape(v)))
+            // Preserve intentional leading/trailing spaces (e.g. " · {} new") while ignoring empty values.
+            let v = v.trim_end_matches('\r');
+            (!v.trim().is_empty()).then(|| (unescape(k), unescape(v)))
         })
         .collect()
 }
@@ -138,17 +158,86 @@ pub fn set(code: &str) {
     LANG_IDX.store(idx, Ordering::Release);
 }
 
+fn match_locale_tag(tag: &str) -> Option<&'static str> {
+    let tag = tag.trim();
+    if tag.is_empty() || tag.eq_ignore_ascii_case("C") || tag.eq_ignore_ascii_case("POSIX") {
+        return None;
+    }
+    let code: String = tag.chars().take_while(|c| c.is_ascii_alphabetic()).collect::<String>().to_ascii_lowercase();
+    LANGUAGES.iter().find(|l| l.code == code).map(|l| l.code)
+}
+
+#[cfg(target_os = "macos")]
+fn macos_preferred_language() -> Option<&'static str> {
+    use std::ffi::c_void;
+    const UTF8: u32 = 0x0800_0100;
+    #[link(name = "CoreFoundation", kind = "framework")]
+    extern "C" {
+        fn CFLocaleCopyPreferredLanguages() -> *const c_void;
+        fn CFArrayGetCount(arr: *const c_void) -> isize;
+        fn CFArrayGetValueAtIndex(arr: *const c_void, idx: isize) -> *const c_void;
+        fn CFStringGetCString(s: *const c_void, buf: *mut u8, size: isize, encoding: u32) -> u8;
+        fn CFRelease(cf: *const c_void);
+    }
+    unsafe {
+        let arr = CFLocaleCopyPreferredLanguages();
+        if arr.is_null() {
+            return None;
+        }
+        let n = CFArrayGetCount(arr);
+        let mut found = None;
+        let mut buf = [0u8; 128];
+        for i in 0..n {
+            let item = CFArrayGetValueAtIndex(arr, i);
+            if !item.is_null() && CFStringGetCString(item, buf.as_mut_ptr(), buf.len() as isize, UTF8) != 0 {
+                let len = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
+                if let Ok(tag) = std::str::from_utf8(&buf[..len]) {
+                    if let Some(code) = match_locale_tag(tag) {
+                        found = Some(code);
+                        break;
+                    }
+                }
+            }
+        }
+        CFRelease(arr);
+        found
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn windows_preferred_language() -> Option<&'static str> {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetUserDefaultLocaleName(lp_locale_name: *mut u16, cch_locale_name: i32) -> i32;
+    }
+    let mut buf = [0u16; 85];
+    let n = unsafe { GetUserDefaultLocaleName(buf.as_mut_ptr(), buf.len() as i32) };
+    if n <= 1 {
+        return None;
+    }
+    let len = (n as usize).saturating_sub(1).min(buf.len());
+    let tag = String::from_utf16_lossy(&buf[..len]);
+    match_locale_tag(&tag)
+}
+
 /// The system's language, as a code we know, for the first launch.
 pub fn system() -> &'static str {
-    let from_env = std::env::var("LANG").or_else(|_| std::env::var("LC_ALL")).unwrap_or_default();
+    for var in ["LC_ALL", "LC_MESSAGES", "LANG"] {
+        if let Ok(val) = std::env::var(var) {
+            if let Some(code) = match_locale_tag(&val) {
+                return code;
+            }
+        }
+    }
     #[cfg(target_os = "macos")]
-    let from_env = if from_env.is_empty() {
-        std::process::Command::new("defaults").args(["read", "-g", "AppleLocale"]).output().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default()
-    } else {
-        from_env
-    };
-    let code: String = from_env.chars().take_while(|c| c.is_ascii_alphabetic()).collect::<String>().to_lowercase();
-    LANGUAGES.iter().find(|l| l.code == code).map(|l| l.code).unwrap_or("en")
+    if let Some(code) = macos_preferred_language() {
+        return code;
+    }
+    #[cfg(target_os = "windows")]
+    if let Some(code) = windows_preferred_language() {
+        return code;
+    }
+    "en"
 }
 
 #[inline]
@@ -359,7 +448,7 @@ mod tests {
                     walk(&path, out);
                 } else if path.extension().is_some_and(|e| e == "rs") && path.file_name().is_some_and(|n| n != "lang.rs") {
                     let src = std::fs::read_to_string(&path).unwrap_or_default();
-                    for call in ["tr(", "tr_s(", "trf(", "tr_dyn(", "tr_dyn_cow(", "mark("] {
+                    for call in ["tr(", "tr_s(", "trf(", "tr_dyn(", "tr_dyn_cow(", "mark(", "Column::new("] {
                         let mut rest = src.as_str();
                         while let Some(at) = rest.find(call) {
                             let before = rest[..at].chars().next_back();
@@ -374,7 +463,10 @@ mod tests {
                             while end < bytes.len() && bytes[end] != b'"' {
                                 end += if bytes[end] == b'\\' { 2 } else { 1 };
                             }
-                            out.push(literal(&body[..end]));
+                            let s = literal(&body[..end]);
+                            if s.chars().any(char::is_alphabetic) {
+                                out.push(s);
+                            }
                         }
                     }
                 }
@@ -457,6 +549,24 @@ mod tests {
                 assert_eq!(slots(&k), slots(&v), "{code}: placeholders differ in {k:?}");
             }
         }
+    }
+
+    #[test]
+    fn no_duplicate_keys_in_tsv() {
+        for (code, text) in FILES {
+            let mut seen = std::collections::HashSet::new();
+            for line in text.lines() {
+                if let Some((k, _)) = line.split_once('\t') {
+                    assert!(seen.insert(k), "{code}.tsv has duplicate key {k:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn leading_space_survives_parse() {
+        let map = parse(" · ETA {}\t · متبقي {}\n");
+        assert_eq!(map.get(" · ETA {}").map(String::as_str), Some(" · متبقي {}"));
     }
 
     #[test]

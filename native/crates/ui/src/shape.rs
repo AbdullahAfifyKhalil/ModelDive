@@ -83,28 +83,70 @@ const LETTERS: &[Letter] = &[
     right(0x0648, 0xFEED),
     right(0x0649, 0xFEEF),
     dual(0x064A, 0xFEF1),
-    // Persian / Urdu (Presentation Forms-A, verified against Unicode decomposition data).
+    // Persian / Urdu / Kurdish / Sindhi / Pashto (Presentation Forms-A, verified against Unicode).
     right(0x0671, 0xFB50), // Alef Wasla
+    Letter { code: 0x0677, joining: Joining::Right, forms: [0xFBDD; 4] }, // U with Hamza Above
     dual(0x0679, 0xFB66),  // Tteh (Urdu)
-    dual(0x067E, 0xFB56),  // Peh (Persian / Urdu)
-    dual(0x0686, 0xFB7A),  // Tcheh (Persian / Urdu)
+    dual(0x067A, 0xFB5E),  // Tteheh (Sindhi)
+    dual(0x067B, 0xFB52),  // Beeh (Sindhi)
+    Letter { code: 0x067C, joining: Joining::Dual, forms: [0x067C; 4] }, // Teh with Ring (Pashto)
+    dual(0x067E, 0xFB56),  // Peh (Persian / Urdu / Kurdish)
+    dual(0x067F, 0xFB62),  // Teheh (Sindhi)
+    dual(0x0680, 0xFB5A),  // Beheh (Sindhi)
+    Letter { code: 0x0681, joining: Joining::Dual, forms: [0x0681; 4] }, // Hah with Hamza Above
+    dual(0x0683, 0xFB76),  // Nyeh (Sindhi)
+    dual(0x0684, 0xFB72),  // Dyeh (Sindhi)
+    Letter { code: 0x0685, joining: Joining::Dual, forms: [0x0685; 4] }, // Hah with Three Dots Above
+    dual(0x0686, 0xFB7A),  // Tcheh (Persian / Urdu / Kurdish)
+    dual(0x0687, 0xFB7E),  // Tcheheh (Sindhi)
     right(0x0688, 0xFB88), // Ddal (Urdu)
+    Letter { code: 0x0689, joining: Joining::Right, forms: [0x0689; 4] }, // Dal with Ring
+    Letter { code: 0x068A, joining: Joining::Right, forms: [0x068A; 4] }, // Dal with Dot Below (Sindhi)
+    right(0x068C, 0xFB84), // Dahal (Sindhi)
+    right(0x068D, 0xFB82), // Ddahal (Sindhi)
+    right(0x068E, 0xFB86), // Dul
+    Letter { code: 0x068F, joining: Joining::Right, forms: [0x068F; 4] }, // Dal with Three Dots (Sindhi)
     right(0x0691, 0xFB8C), // Rreh (Urdu)
-    right(0x0698, 0xFB8A), // Jeh (Persian / Urdu)
+    Letter { code: 0x0693, joining: Joining::Right, forms: [0x0693; 4] }, // Reh with Ring
+    Letter { code: 0x0695, joining: Joining::Right, forms: [0x0695; 4] }, // Reh with Small V Below (Kurdish)
+    Letter { code: 0x0696, joining: Joining::Right, forms: [0x0696; 4] }, // Reh with Dot Below/Above
+    right(0x0698, 0xFB8A), // Jeh (Persian / Urdu / Kurdish)
+    Letter { code: 0x0699, joining: Joining::Right, forms: [0x0699; 4] }, // Reh with Four Dots (Sindhi)
+    Letter { code: 0x069A, joining: Joining::Dual, forms: [0x069A; 4] }, // Seen with Dot Below/Above
     dual(0x06A4, 0xFB6A),  // Veh
-    dual(0x06A9, 0xFB8E),  // Keheh (Persian / Urdu)
-    dual(0x06AF, 0xFB92),  // Gaf (Persian / Urdu)
+    dual(0x06A6, 0xFB6E),  // Peheh (Sindhi)
+    dual(0x06A9, 0xFB8E),  // Keheh (Persian / Urdu / Kurdish)
+    Letter { code: 0x06AA, joining: Joining::Dual, forms: [0x06AA; 4] }, // Swash Kaf (Sindhi)
+    Letter { code: 0x06AB, joining: Joining::Dual, forms: [0x06AB; 4] }, // Kaf with Ring
+    dual(0x06AD, 0xFBD3),  // Ng
+    dual(0x06AF, 0xFB92),  // Gaf (Persian / Urdu / Kurdish)
+    dual(0x06B1, 0xFB9A),  // Ngoeh (Sindhi)
+    dual(0x06B3, 0xFB96),  // Gueh (Sindhi)
+    Letter { code: 0x06B5, joining: Joining::Dual, forms: [0x06B5; 4] }, // Lam with Small V (Kurdish)
     right(0x06BA, 0xFB9E), // Noon Ghunna (Urdu)
+    dual(0x06BB, 0xFBA0),  // Rnoon (Sindhi)
+    Letter { code: 0x06BC, joining: Joining::Dual, forms: [0x06BC; 4] }, // Noon with Ring
     dual(0x06BE, 0xFBAA),  // Heh Doachashmee (Urdu)
     right(0x06C0, 0xFBA4), // Heh with Yeh above
     dual(0x06C1, 0xFBA6),  // Heh Goal (Urdu)
-    // Heh Goal with Hamza Above (Urdu): right-joining without a PF-A codepoint; keeps itself
-    // while allowing a preceding dual letter to join into it.
+    // Heh Goal with Hamza Above / Teh Marbuta Goal (Urdu): right-joining without PF-A codepoints.
     Letter { code: 0x06C2, joining: Joining::Right, forms: [0x06C2; 4] },
-    dual(0x06CC, 0xFBFC),  // Farsi Yeh (Persian / Urdu)
+    Letter { code: 0x06C3, joining: Joining::Right, forms: [0x06C3; 4] },
+    Letter { code: 0x06C4, joining: Joining::Right, forms: [0x06C4; 4] }, // Waw with Ring
+    right(0x06C5, 0xFBE0), // Kirghiz Oe
+    right(0x06C6, 0xFBD9), // Oe (Kurdish)
+    right(0x06C7, 0xFBD7), // U
+    right(0x06C8, 0xFBDB), // Yu
+    right(0x06C9, 0xFBE2), // Kirghiz Yu
+    right(0x06CB, 0xFBDE), // Ve
+    dual(0x06CC, 0xFBFC),  // Farsi Yeh (Persian / Urdu / Kurdish)
+    Letter { code: 0x06CD, joining: Joining::Right, forms: [0x06CD; 4] }, // Yeh with Tail
+    Letter { code: 0x06CE, joining: Joining::Dual, forms: [0x06CE; 4] }, // Yeh with Small V (Kurdish)
+    Letter { code: 0x06CF, joining: Joining::Right, forms: [0x06CF; 4] }, // Waw with Dot Above
     dual(0x06D0, 0xFBE4),  // E
     right(0x06D2, 0xFBAE), // Yeh Barree (Urdu)
     right(0x06D3, 0xFBB0), // Yeh Barree with Hamza Above (Urdu)
+    Letter { code: 0x06D5, joining: Joining::Right, forms: [0x06D5; 4] }, // Ae (Kurdish / Uyghur)
 ];
 
 /// Lam followed by one of these alefs becomes a ligature: (alef, isolated form, final form).
@@ -281,6 +323,12 @@ pub fn script_lang(c: char) -> Option<&'static str> {
 enum Dir {
     L,
     R,
+    /// European digits (`0-9`) and Extended Arabic-Indic Persian digits (`۰-۹`).
+    EN,
+    /// Arabic-Indic digits (`٠-٩`).
+    AN,
+    /// European number terminators (`%`, `$`, `€`, `£`, `¥`, `₹`, `#`, `+`, `-`, `°`, `‰`, `٪`).
+    ET,
     /// Spaces, punctuation and symbols: they take the direction of what surrounds them.
     Neutral,
 }
@@ -293,14 +341,55 @@ fn is_num_sep(c: char) -> bool {
     matches!(c, '.' | ',' | '\u{066B}' | '\u{066C}' | '\u{202F}' | ':' | '/')
 }
 
+fn is_et(c: char) -> bool {
+    matches!(c, '%' | '$' | '€' | '£' | '¥' | '₹' | '#' | '+' | '-' | '−' | '°' | '‰' | '\u{066A}')
+}
+
+fn bracket_close(c: char) -> Option<char> {
+    match c {
+        '(' => Some(')'),
+        '[' => Some(']'),
+        '{' => Some('}'),
+        '«' => Some('»'),
+        '‹' => Some('›'),
+        _ => None,
+    }
+}
+
+fn bracket_open(c: char) -> Option<char> {
+    match c {
+        ')' => Some('('),
+        ']' => Some('['),
+        '}' => Some('{'),
+        '»' => Some('«'),
+        '›' => Some('‹'),
+        _ => None,
+    }
+}
+
 fn base_dir(c: char) -> Dir {
+    let u = c as u32;
     if c == '\u{200F}' || is_rtl(c) {
         Dir::R
-    } else if c == '\u{200E}' || is_arabic_digit(c) || c.is_alphanumeric() {
-        // Letters of other scripts and all digits (numbers read left to right in Arabic too).
+    } else if (0x0660..=0x0669).contains(&u) {
+        Dir::AN
+    } else if c.is_ascii_digit() || (0x06F0..=0x06F9).contains(&u) {
+        Dir::EN
+    } else if is_et(c) {
+        Dir::ET
+    } else if c == '\u{200E}' || c.is_alphanumeric() {
         Dir::L
     } else {
         Dir::Neutral
+    }
+}
+
+/// Strong direction for UAX #9 N0/N1 resolution (EN/AN behave as R for neutral/bracket resolution).
+fn strong_for_neutral(d: Dir) -> Option<Dir> {
+    match d {
+        Dir::L => Some(Dir::L),
+        Dir::R | Dir::EN | Dir::AN => Some(Dir::R),
+        Dir::ET | Dir::Neutral => None,
     }
 }
 
@@ -364,7 +453,13 @@ fn order_runs(tagged: &[(usize, char)], forced_dir: Option<Dir>) -> Vec<Run> {
         Atom::Char(_, c) => base_dir(*c),
         Atom::Isolate(_) => Dir::Neutral,
     };
-    let paragraph = forced_dir.unwrap_or_else(|| atoms.iter().map(atom_dir).find(|&d| d != Dir::Neutral).unwrap_or(Dir::L));
+    let paragraph = forced_dir.unwrap_or_else(|| {
+        atoms
+            .iter()
+            .map(atom_dir)
+            .find(|&d| matches!(d, Dir::L | Dir::R))
+            .unwrap_or(Dir::L)
+    });
 
     let mut dirs: Vec<Dir> = atoms.iter().map(atom_dir).collect();
 
@@ -376,35 +471,97 @@ fn order_runs(tagged: &[(usize, char)], forced_dir: Option<Dir>) -> Vec<Run> {
             }
         }
     }
-    // Numeric separators (`.` `,` `٫` `٬` `:` `/`) directly between digits stay LTR so numbers
-    // like `١٢٬٣٤٥٫٦` and `1,024` never split or reverse inside an RTL sentence.
+    // Numeric separators (`.` `,` `٫` `٬` `:` `/`) directly between digits inherit the number's
+    // class (`EN` or `AN`) so numbers like `١٢٬٣٤٥٫٦` and `1,024` never split inside RTL text.
     for k in 1..atoms.len().saturating_sub(1) {
         if let Atom::Char(_, c) = atoms[k] {
             if is_num_sep(c) {
                 let prev_d = matches!(atoms[k - 1], Atom::Char(_, p) if is_digit(p));
                 let next_d = matches!(atoms[k + 1], Atom::Char(_, n) if is_digit(n));
                 if prev_d && next_d {
-                    dirs[k] = Dir::L;
+                    dirs[k] = if dirs[k - 1] == Dir::AN || dirs[k + 1] == Dir::AN { Dir::AN } else { Dir::EN };
                 }
             }
         }
     }
-    // Leading sign before a digit inside a number (`-5`, `−2`, `+10`) stays with the number when
-    // preceded by whitespace or punctuation (or at start of line).
-    for k in 0..atoms.len().saturating_sub(1) {
-        if let Atom::Char(_, c) = atoms[k] {
-            if matches!(c, '-' | '−' | '+') {
-                let next_d = matches!(atoms[k + 1], Atom::Char(_, n) if is_digit(n));
-                let prev_sep = k == 0 || matches!(atoms[k - 1], Atom::Char(_, p) if !p.is_alphanumeric() && !is_rtl(p));
-                if next_d && prev_sep {
-                    dirs[k] = Dir::L;
-                }
+    // UAX #9 W5/W6: European terminators (`%`, `$`, `€`, `+`, `-`, `٪`, …) adjacent to `EN` or `AN`
+    // join that numeric run; remaining terminators become `Neutral`.
+    let mut k = 0;
+    while k < dirs.len() {
+        if dirs[k] != Dir::ET {
+            k += 1;
+            continue;
+        }
+        let end = dirs[k..].iter().position(|&d| d != Dir::ET).map(|n| k + n).unwrap_or(dirs.len());
+        let before = if k > 0 { Some(dirs[k - 1]) } else { None };
+        let after = dirs.get(end).copied();
+        let resolved = if before == Some(Dir::EN) || after == Some(Dir::EN) {
+            Dir::EN
+        } else if before == Some(Dir::AN) || after == Some(Dir::AN) {
+            Dir::AN
+        } else {
+            Dir::Neutral
+        };
+        for d in &mut dirs[k..end] {
+            *d = resolved;
+        }
+        k = end;
+    }
+
+    // UAX #9 N0: Paired bracket resolution (`()`, `[]`, `{}`, `«»`, `‹›`).
+    let mut stack: Vec<(usize, char)> = Vec::new();
+    let mut pairs: Vec<(usize, usize)> = Vec::new();
+    for (idx, atom) in atoms.iter().enumerate() {
+        let Atom::Char(_, c) = *atom else { continue };
+        if let Some(expected_close) = bracket_close(c) {
+            if stack.len() < 63 {
+                stack.push((idx, expected_close));
             }
+        } else if bracket_open(c).is_some() {
+            if let Some(pos) = stack.iter().rposition(|&(_, want)| want == c) {
+                let (open_idx, _) = stack[pos];
+                stack.truncate(pos);
+                pairs.push((open_idx, idx));
+            }
+        }
+    }
+    pairs.sort_by_key(|&(open_idx, _)| open_idx);
+    let opposite = if paragraph == Dir::R { Dir::L } else { Dir::R };
+    for (open_idx, close_idx) in pairs {
+        if dirs[open_idx] != Dir::Neutral || dirs[close_idx] != Dir::Neutral {
+            continue;
+        }
+        let mut saw_embed = false;
+        let mut saw_opp = false;
+        for &d in &dirs[open_idx + 1..close_idx] {
+            match strong_for_neutral(d) {
+                Some(sd) if sd == paragraph => {
+                    saw_embed = true;
+                    break;
+                }
+                Some(sd) if sd == opposite => saw_opp = true,
+                _ => {}
+            }
+        }
+        let resolved = if saw_embed {
+            Some(paragraph)
+        } else if saw_opp {
+            let ctx = dirs[..open_idx]
+                .iter()
+                .rev()
+                .find_map(|&d| strong_for_neutral(d))
+                .unwrap_or(paragraph);
+            Some(if ctx == opposite { opposite } else { paragraph })
+        } else {
+            None
+        };
+        if let Some(r) = resolved {
+            dirs[open_idx] = r;
+            dirs[close_idx] = r;
         }
     }
 
-    // Resolve remaining neutrals: between two runs of the same direction they take it; otherwise
-    // they take the paragraph direction.
+    // UAX #9 N1/N2: Resolve remaining neutrals; `EN` and `AN` act as `R` against adjacent neutrals.
     let mut k = 0;
     while k < dirs.len() {
         if dirs[k] != Dir::Neutral {
@@ -412,8 +569,8 @@ fn order_runs(tagged: &[(usize, char)], forced_dir: Option<Dir>) -> Vec<Run> {
             continue;
         }
         let end = dirs[k..].iter().position(|&d| d != Dir::Neutral).map(|n| k + n).unwrap_or(dirs.len());
-        let before = if k > 0 { Some(dirs[k - 1]) } else { None };
-        let after = dirs.get(end).copied();
+        let before = if k > 0 { strong_for_neutral(dirs[k - 1]) } else { None };
+        let after = dirs.get(end).copied().and_then(strong_for_neutral);
         let resolved = match before {
             Some(d) if after == Some(d) => d,
             _ => paragraph,
@@ -424,10 +581,9 @@ fn order_runs(tagged: &[(usize, char)], forced_dir: Option<Dir>) -> Vec<Run> {
         k = end;
     }
 
-    // Group into contiguous directional runs (isolates split runs so their pre-resolved visual
-    // order stays intact when the outer paragraph reverses).
+    // Group into contiguous directional runs (`EN` and `AN` always render left-to-right).
     enum Chunk {
-        Chars(Dir, Vec<(usize, char)>),
+        Chars(bool, Vec<(usize, char)>),
         Isolate(Vec<Run>),
     }
     let mut chunks: Vec<Chunk> = Vec::new();
@@ -438,9 +594,10 @@ fn order_runs(tagged: &[(usize, char)], forced_dir: Option<Dir>) -> Vec<Run> {
                 if is_bidi_control(c) {
                     continue;
                 }
+                let is_r = d == Dir::R;
                 match chunks.last_mut() {
-                    Some(Chunk::Chars(cd, v)) if *cd == d => v.push((b, c)),
-                    _ => chunks.push(Chunk::Chars(d, vec![(b, c)])),
+                    Some(Chunk::Chars(cd, v)) if *cd == is_r => v.push((b, c)),
+                    _ => chunks.push(Chunk::Chars(is_r, vec![(b, c)])),
                 }
             }
         }
@@ -450,9 +607,9 @@ fn order_runs(tagged: &[(usize, char)], forced_dir: Option<Dir>) -> Vec<Run> {
     let mut out = Vec::new();
     for chunk in ordered {
         match chunk {
-            Chunk::Chars(d, chars) => {
+            Chunk::Chars(rtl, chars) => {
                 if !chars.is_empty() {
-                    out.push(Run { rtl: d == Dir::R, chars });
+                    out.push(Run { rtl, chars });
                 }
             }
             Chunk::Isolate(runs) => out.extend(runs),
@@ -685,5 +842,24 @@ mod tests {
         assert_eq!(script_lang('Я'), Some("ru"));
         assert_eq!(script_lang('Ω'), Some("el"));
         assert_eq!(script_lang('A'), None);
+    }
+
+    #[test]
+    fn kurdish_sindhi_et_an_and_brackets_shape_correctly() {
+        // Kurdish Oe (06C6) right-joins with preceding Beh; Sindhi Beeh (067B) dual-joins.
+        let ku = arabic_forms(&['\u{0628}', '\u{06C6}']);
+        assert_eq!(codes(&ku), vec![0xFE91, 0xFBDA]);
+        let sd = arabic_forms(&['\u{067B}', '\u{067B}']);
+        assert_eq!(codes(&sd), vec![0xFB54, 0xFB53]);
+
+        // ET (`%`, `$`, `٪`) stays attached to adjacent digits in RTL text.
+        let pct: String = visual("نسبة 50%").into_iter().collect();
+        assert!(pct.starts_with("50% "), "got: {pct:?}");
+        let ar_pct: String = visual("نسبة ١٠٠٪").into_iter().collect();
+        assert!(ar_pct.starts_with("١٠٠٪ "), "got: {ar_pct:?}");
+
+        // Paired brackets around LTR word inside RTL sentence resolve to RTL and mirror cleanly.
+        let br: String = visual("مرحبا (hello) عالم").into_iter().collect();
+        assert!(br.contains("(hello)"), "brackets should surround hello visually: {br:?}");
     }
 }

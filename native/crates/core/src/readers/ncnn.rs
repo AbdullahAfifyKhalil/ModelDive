@@ -132,8 +132,9 @@ fn parse_text(text: &str) -> Result<Vec<Layer>> {
 fn parse_binary(b: &[u8]) -> Result<Vec<Layer>> {
     let mut pos = 0usize;
     let mut word = || -> Result<u32> {
-        let s = b.get(pos..pos + 4).ok_or_else(|| crate::Error::new("the binary param ends early"))?;
-        pos += 4;
+        let end = pos.checked_add(4).ok_or_else(|| crate::Error::new("the binary param ends early"))?;
+        let s = b.get(pos..end).ok_or_else(|| crate::Error::new("the binary param ends early"))?;
+        pos = end;
         Ok(u32::from_le_bytes([s[0], s[1], s[2], s[3]]))
     };
     if word()? != MAGIC {
@@ -202,24 +203,24 @@ impl ModelBin<'_> {
         let tag = self.skip(4)?;
         let (f0, tagv) = (tag[0], u32::from_le_bytes([tag[0], tag[1], tag[2], tag[3]]));
         let flag: u32 = tag.iter().map(|&x| u32::from(x)).sum();
-        let pad4 = |x: usize| x.div_ceil(4) * 4;
+        let pad4 = |x: usize| x.checked_add(3).map(|v| (v / 4) * 4);
         match tagv {
             0x0130_6B47 => {
-                let s = self.skip(pad4(n.checked_mul(2)?))?;
+                let s = self.skip(pad4(n.checked_mul(2)?)?)?;
                 Some((s.chunks_exact(2).take(n).map(|c| f16(u16::from_le_bytes([c[0], c[1]]))).collect(), "float16"))
             }
             0x0134_8B83 => {
-                let s = self.skip(pad4(n.checked_mul(2)?))?;
+                let s = self.skip(pad4(n.checked_mul(2)?)?)?;
                 Some((s.chunks_exact(2).take(n).map(|c| f32::from_bits(u32::from(u16::from_le_bytes([c[0], c[1]])) << 16)).collect(), "bfloat16"))
             }
             0x000D_4B38 => {
-                let v: Vec<f32> = self.skip(pad4(n))?.iter().take(n).map(|&v| f32::from(v as i8)).collect();
+                let v: Vec<f32> = self.skip(pad4(n)?)?.iter().take(n).map(|&v| f32::from(v as i8)).collect();
                 Some((v, "int8"))
             }
             0x0002_C056 => self.raw(n).map(|v| (v, "float32")),
             _ if flag != 0 => {
                 let table = self.raw(256)?;
-                let idx = self.skip(pad4(n))?;
+                let idx = self.skip(pad4(n)?)?;
                 Some((idx.iter().take(n).map(|&i| table[i as usize]).collect(), "uint8 table"))
             }
             _ if f0 == 0 => self.raw(n).map(|v| (v, "float32")),

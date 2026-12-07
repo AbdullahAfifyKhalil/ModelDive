@@ -245,6 +245,24 @@ struct XSizeHints {
     win_gravity: c_int,
 }
 
+/// Prefix of `XImage` (Xlib.h, 64-bit layout) up to `data` so we can detach our borrowed pixel
+/// buffer before calling `XDestroyImage` (freeing both the struct and any `obdata`).
+#[repr(C)]
+struct XImage {
+    width: c_int,
+    height: c_int,
+    xoffset: c_int,
+    format: c_int,
+    data: *mut c_char,
+}
+
+/// `typedef struct { short x, y; } XPoint;`
+#[repr(C)]
+struct XPoint {
+    x: i16,
+    y: i16,
+}
+
 /// `struct pollfd { int fd; short events; short revents; };`
 #[repr(C)]
 struct PollFd {
@@ -302,10 +320,12 @@ extern "C" {
     fn XSync(d: *mut Display, discard: Bool) -> c_int;
     /// `XImage *XCreateImage(Display *, Visual *, unsigned int depth, int format, int offset, char *data,
     /// unsigned int width, unsigned int height, int bitmap_pad, int bytes_per_line);`
-    fn XCreateImage(d: *mut Display, v: *mut Visual, depth: c_uint, format: c_int, offset: c_int, data: *mut c_char, w: c_uint, h: c_uint, pad: c_int, bytes_per_line: c_int) -> *mut c_void;
+    fn XCreateImage(d: *mut Display, v: *mut Visual, depth: c_uint, format: c_int, offset: c_int, data: *mut c_char, w: c_uint, h: c_uint, pad: c_int, bytes_per_line: c_int) -> *mut XImage;
     /// `int XPutImage(Display *, Drawable, GC, XImage *, int src_x, int src_y, int dest_x, int dest_y,
     /// unsigned int width, unsigned int height);`
-    fn XPutImage(d: *mut Display, w: Drawable, gc: GC, img: *mut c_void, sx: c_int, sy: c_int, dx: c_int, dy: c_int, width: c_uint, height: c_uint) -> c_int;
+    fn XPutImage(d: *mut Display, w: Drawable, gc: GC, img: *mut XImage, sx: c_int, sy: c_int, dx: c_int, dy: c_int, width: c_uint, height: c_uint) -> c_int;
+    /// `int XDestroyImage(XImage *);`
+    fn XDestroyImage(img: *mut XImage) -> c_int;
     /// `int XFree(void *data);`
     fn XFree(p: *mut c_void) -> c_int;
     /// `Bool XTranslateCoordinates(Display *, Window src_w, Window dest_w, int src_x, int src_y,
@@ -354,6 +374,10 @@ extern "C" {
     fn XCloseIM(im: XIM) -> Status;
     /// `XIC XCreateIC(XIM, ...);` (name/value pairs ending with NULL)
     fn XCreateIC(im: XIM, ...) -> XIC;
+    /// `char *XSetICValues(XIC, ...);`
+    fn XSetICValues(ic: XIC, ...) -> *mut c_char;
+    /// `XVaNestedList XVaCreateNestedList(int unused_arg, ...);`
+    fn XVaCreateNestedList(dummy: c_int, ...) -> *mut c_void;
     /// `void XDestroyIC(XIC);`
     fn XDestroyIC(ic: XIC);
     /// `void XSetICFocus(XIC);`
@@ -371,6 +395,14 @@ extern "C" {
     fn setlocale(category: c_int, locale: *const c_char) -> *mut c_char;
     /// `int poll(struct pollfd *fds, nfds_t nfds, int timeout);`
     fn poll(fds: *mut PollFd, n: c_ulong, timeout: c_int) -> c_int;
+    /// `int pipe2(int pipefd[2], int flags);`
+    fn pipe2(fds: *mut c_int, flags: c_int) -> c_int;
+    /// `ssize_t read(int fd, void *buf, size_t count);`
+    fn read(fd: c_int, buf: *mut c_void, count: usize) -> isize;
+    /// `ssize_t write(int fd, const void *buf, size_t count);`
+    fn write(fd: c_int, buf: *const c_void, count: usize) -> isize;
+    /// `int close(int fd);`
+    fn close(fd: c_int) -> c_int;
 }
 
 // Event types, masks and constants from X.h / Xlib.h / Xutil.h.
@@ -417,6 +449,58 @@ const XA_CARDINAL: Atom = 6;
 const XA_STRING: Atom = 31;
 const POLLIN: i16 = 1;
 const POLLOUT: i16 = 4;
+const O_CLOEXEC: c_int = 0x80000;
+const O_NONBLOCK: c_int = 0x800;
+const PropertyNewValue: c_int = 0;
+
+/// Non-blocking self-pipe shared by Linux background threads (Portal Settings, Portal FileChooser)
+/// so the Wayland / X11 `poll()` loop wakes immediately without periodic polling.
+pub(crate) struct WakePipe {
+    rfd: c_int,
+    wfd: c_int,
+}
+
+impl WakePipe {
+    pub(crate) fn new() -> std::sync::Arc<Self> {
+        let mut fds = [-1 as c_int; 2];
+        if unsafe { pipe2(fds.as_mut_ptr(), O_CLOEXEC | O_NONBLOCK) } == 0 {
+            std::sync::Arc::new(Self { rfd: fds[0], wfd: fds[1] })
+        } else {
+            std::sync::Arc::new(Self { rfd: -1, wfd: -1 })
+        }
+    }
+
+    pub(crate) fn read_fd(&self) -> c_int {
+        self.rfd
+    }
+
+    pub(crate) fn notify(&self) {
+        if self.wfd >= 0 {
+            let b = [1u8];
+            let _ = unsafe { write(self.wfd, b.as_ptr() as *const c_void, 1) };
+        }
+    }
+
+    pub(crate) fn drain(&self) {
+        if self.rfd >= 0 {
+            let mut buf = [0u8; 64];
+            while unsafe { read(self.rfd, buf.as_mut_ptr() as *mut c_void, buf.len()) } > 0 {}
+        }
+    }
+}
+
+impl Drop for WakePipe {
+    fn drop(&mut self) {
+        unsafe {
+            if self.rfd >= 0 {
+                close(self.rfd);
+            }
+            if self.wfd >= 0 {
+                close(self.wfd);
+            }
+        }
+    }
+}
 
 // Input method styles (XIMPreeditNothing | XIMStatusNothing) and lookup status.
 const XIMPreeditNothing: c_long = 0x0008;
@@ -461,6 +545,7 @@ struct Atoms {
     clipboard: Atom,
     utf8: Atom,
     targets: Atom,
+    incr: Atom,
     clip_property: Atom,
     net_wm_icon: Atom,
     net_wm_name: Atom,
@@ -492,6 +577,7 @@ struct Platform {
     depth: c_uint,
     im: XIM,
     ic: XIC,
+    last_ime_spot: Option<(i16, i16)>,
     atoms: Atoms,
     started: std::time::Instant,
     title: String,
@@ -505,14 +591,19 @@ struct Platform {
     origin: (c_int, c_int),
     cursor: Option<Cursor>,
     cursors: [XCursor; 5],
+    /// Left/right modifier key bitmask (`Shift_L/R`, `Control_L/R`, `Alt_L/R`).
+    mods_held: u8,
     /// What we last put on the clipboard; served to whoever asks while we own the selection.
     clipboard: Option<String>,
     /// The previous button press, to recognise a double click.
     last_click: Option<(Time, c_int, c_int)>,
     /// The source window of a drag in progress, if it offers files.
     drag_source: Option<Window>,
-    dark: bool,
-    last_dark_check: std::time::Instant,
+    settings: DesktopSettings,
+    settings_rx: Option<std::sync::mpsc::Receiver<DesktopSettings>>,
+    dialog_rx: Option<std::sync::mpsc::Receiver<DialogResult>>,
+    wake: std::sync::Arc<WakePipe>,
+    next_wake_at: Option<std::time::Instant>,
     last_frame: std::time::Instant,
     /// The screen root, to place the window on screen for the screen reader.
     root: Window,
@@ -564,13 +655,17 @@ fn paint(p: &mut Platform) {
     if w == 0 || h == 0 {
         return;
     }
-    let dark = p.app.appearance().unwrap_or(p.dark);
+    let dark = p.app.appearance().unwrap_or(p.settings.dark);
     p.canvas.resize(w, h, p.scale);
     p.input.time = p.started.elapsed().as_secs_f64();
-    let theme = Theme::for_frame(dark);
+    let theme = Theme::for_frame_with(dark, p.settings.high_contrast);
+    p.state.high_contrast = p.settings.high_contrast;
+    p.state.reduced_motion = p.settings.reduced_motion;
     p.state.fullscreen = p.fullscreen;
     p.state.cursor = None;
     p.state.animating = false;
+    p.state.next_wake = None;
+    p.state.focus_rect = None;
     p.text.next_frame();
     let input = std::mem::take(&mut p.input);
     let began = std::time::Instant::now();
@@ -581,6 +676,24 @@ fn paint(p: &mut Platform) {
         ui.finish();
     }
     p.state.frame_ms = began.elapsed().as_secs_f32() * 1000.0;
+    // Update XIM candidate spot location when a text field is focused.
+    if !p.ic.is_null() {
+        if let Some(fr) = p.state.focus_rect {
+            let sx = (fr.x * p.scale).round().clamp(0.0, i16::MAX as f32) as i16;
+            let sy = (fr.bottom() * p.scale).round().clamp(0.0, i16::MAX as f32) as i16;
+            if p.last_ime_spot != Some((sx, sy)) {
+                p.last_ime_spot = Some((sx, sy));
+                let spot = XPoint { x: sx, y: sy };
+                unsafe {
+                    let list = XVaCreateNestedList(0, c"spotLocation".as_ptr(), &spot as *const XPoint, std::ptr::null::<c_void>());
+                    if !list.is_null() {
+                        let _ = XSetICValues(p.ic, c"preeditAttributes".as_ptr(), list, std::ptr::null::<c_void>());
+                        XFree(list);
+                    }
+                }
+            }
+        }
+    }
     // Keep what lasts: pointer position and button state.
     p.input = Input { mouse: input.mouse, down: input.down, command: input.command, shift: input.shift, option: input.option, ..Default::default() };
     if let Some(s) = p.state.clipboard_out.take() {
@@ -603,9 +716,11 @@ fn paint(p: &mut Platform) {
         unsafe { XDefineCursor(p.display, p.window, p.cursors[i]) };
         p.cursor = Some(cursor);
     }
+    let now = std::time::Instant::now();
     p.dirty = p.state.animating || p.app.busy() || crate::probing();
+    p.next_wake_at = p.state.next_wake.map(|secs| now + std::time::Duration::from_secs_f64(secs.clamp(0.01, 10.0)));
     p.resized = false;
-    p.last_frame = std::time::Instant::now();
+    p.last_frame = now;
     blit(p);
     crate::drawn_frame();
     if crate::shown_frame() {
@@ -628,10 +743,18 @@ fn atspi_window(p: &Platform) -> crate::atspi_linux::Window<'_> {
 
 /// Take the AT-SPI connection when it is ready and answer what the screen reader asked.
 fn atspi_pump(p: &mut Platform) {
-    if let Some(bus) = p.atspi_rx.as_ref().and_then(|rx| rx.try_recv().ok()) {
-        p.atspi = Some(bus);
-        p.atspi_rx = None;
-        p.dirty = true;
+    if let Some(rx) = p.atspi_rx.as_ref() {
+        match rx.try_recv() {
+            Ok(bus) => {
+                p.atspi = Some(bus);
+                p.atspi_rx = None;
+                p.dirty = true;
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                p.atspi_rx = None;
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => {}
+        }
     }
     let Some(mut bus) = p.atspi.take() else { return };
     // None: the bus went away; screen-reader support stays off until restart.
@@ -695,8 +818,10 @@ fn blit(p: &mut Platform) {
             return;
         }
         XPutImage(p.display, p.window, p.gc, image, 0, 0, 0, 0, w as c_uint, h as c_uint);
-        // The image borrows our pixels; free only the structure (XDestroyImage would free both).
-        XFree(image);
+        // Detach our borrowed Rust buffer before `XDestroyImage` so Xlib frees `XImage` and
+        // any attached `obdata` without freeing `data_ptr`.
+        (*image).data = std::ptr::null_mut();
+        XDestroyImage(image);
         XFlush(p.display);
     }
 }
@@ -710,14 +835,63 @@ fn set_title(p: &Platform, title: &str) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Clipboard: the CLIPBOARD selection, as UTF8_STRING
+// Clipboard: the CLIPBOARD selection, as UTF8_STRING with XA_STRING and INCR fallback
 
 fn copy(p: &mut Platform, s: String) {
     p.clipboard = Some(s);
     unsafe { XSetSelectionOwner(p.display, p.atoms.clipboard, p.window, CurrentTime) };
 }
 
-/// Ask the selection owner for text and wait briefly for the answer.
+/// Request `target` (e.g. `UTF8_STRING` or `XA_STRING`) and read either direct or `INCR` chunks.
+unsafe fn paste_target(p: &mut Platform, target: Atom) -> Option<String> {
+    XDeleteProperty(p.display, p.window, p.atoms.clip_property);
+    XConvertSelection(p.display, p.atoms.clipboard, target, p.atoms.clip_property, p.window, CurrentTime);
+    XFlush(p.display);
+    let t0 = std::time::Instant::now();
+    let mut e = XEvent { data: [0; 24] };
+    while t0.elapsed().as_millis() < 500 {
+        if XCheckTypedWindowEvent(p.display, p.window, SelectionNotify, &mut e) != 0 {
+            let prop = e.as_::<XSelectionEvent>().property;
+            if prop == 0 {
+                return None;
+            }
+            let (kind, bytes) = read_property_typed(p.display, p.window, prop, true);
+            if kind == p.atoms.incr {
+                // Incremental transfer: deleting the property tells the owner to send chunks.
+                let mut acc = Vec::new();
+                let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+                while std::time::Instant::now() < deadline && acc.len() < 16 * 1024 * 1024 {
+                    if XCheckTypedWindowEvent(p.display, p.window, PropertyNotify, &mut e) != 0 {
+                        let pe: &XPropertyEvent = e.as_();
+                        if pe.atom == prop && pe.state == PropertyNewValue {
+                            let (_, chunk) = read_property_typed(p.display, p.window, prop, true);
+                            if chunk.is_empty() {
+                                break;
+                            }
+                            acc.extend_from_slice(&chunk);
+                        }
+                    } else {
+                        std::thread::sleep(std::time::Duration::from_millis(2));
+                    }
+                }
+                return Some(if target == XA_STRING {
+                    acc.iter().map(|&b| b as char).collect()
+                } else {
+                    String::from_utf8_lossy(&acc).into_owned()
+                });
+            }
+            return Some(if target == XA_STRING {
+                bytes.iter().map(|&b| b as char).collect()
+            } else {
+                String::from_utf8_lossy(&bytes).into_owned()
+            });
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    None
+}
+
+/// Ask the selection owner for text (`UTF8_STRING` first, falling back to `XA_STRING` and `INCR`).
 fn paste(p: &mut Platform) -> String {
     unsafe {
         let owner = XGetSelectionOwner(p.display, p.atoms.clipboard);
@@ -727,30 +901,19 @@ fn paste(p: &mut Platform) -> String {
         if owner == p.window {
             return p.clipboard.clone().unwrap_or_default();
         }
-        XDeleteProperty(p.display, p.window, p.atoms.clip_property);
-        XConvertSelection(p.display, p.atoms.clipboard, p.atoms.utf8, p.atoms.clip_property, p.window, CurrentTime);
-        XFlush(p.display);
-        let t0 = std::time::Instant::now();
-        let mut e = XEvent { data: [0; 24] };
-        while t0.elapsed().as_millis() < 500 {
-            if XCheckTypedWindowEvent(p.display, p.window, SelectionNotify, &mut e) != 0 {
-                let se: &XSelectionEvent = e.as_();
-                if se.property == 0 {
-                    return String::new();
-                }
-                return String::from_utf8_lossy(&read_property(p.display, p.window, se.property, true)).into_owned();
-            }
-            std::thread::sleep(std::time::Duration::from_millis(5));
+        if let Some(s) = paste_target(p, p.atoms.utf8) {
+            return s;
         }
-        String::new()
+        paste_target(p, XA_STRING).unwrap_or_default()
     }
 }
 
-/// Read a whole property as bytes (8-bit data), optionally deleting it on our own window.
-fn read_property(display: *mut Display, window: Window, property: Atom, delete: bool) -> Vec<u8> {
+/// Read a whole property as bytes alongside its actual `Atom` type, optionally deleting it.
+fn read_property_typed(display: *mut Display, window: Window, property: Atom, delete: bool) -> (Atom, Vec<u8>) {
     let mut out = Vec::new();
+    let mut kind: Atom = 0;
     unsafe {
-        let (mut kind, mut format, mut n, mut after) = (0 as Atom, 0 as c_int, 0 as c_ulong, 0 as c_ulong);
+        let (mut format, mut n, mut after) = (0 as c_int, 0 as c_ulong, 0 as c_ulong);
         let mut data: *mut u8 = std::ptr::null_mut();
         // Up to 16 MB in one go; AnyPropertyType is 0.
         if XGetWindowProperty(display, window, property, 0, 1 << 22, delete as Bool, 0, &mut kind, &mut format, &mut n, &mut after, &mut data) == 0 && !data.is_null() {
@@ -763,7 +926,12 @@ fn read_property(display: *mut Display, window: Window, property: Atom, delete: 
             XFree(data as *mut c_void);
         }
     }
-    out
+    (kind, out)
+}
+
+/// Read a whole property as bytes (8-bit data), optionally deleting it on our own window.
+fn read_property(display: *mut Display, window: Window, property: Atom, delete: bool) -> Vec<u8> {
+    read_property_typed(display, window, property, delete).1
 }
 
 /// Another client asked for our clipboard text.
@@ -806,7 +974,7 @@ fn selection_request(p: &Platform, req: &XSelectionRequestEvent) {
 fn client_message(p: &mut Platform, m: &XClientMessageEvent) {
     let a = &p.atoms;
     if m.message_type == a.wm_protocols {
-        if m.data[0] as Atom == a.wm_delete {
+        if m.data[0] as Atom == a.wm_delete && p.app.should_close() {
             p.dirty = false;
             QUIT.with(|q| q.set(true));
         }
@@ -877,31 +1045,124 @@ fn send_client(p: &Platform, to: Window, kind: Atom, data: [c_long; 5]) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Dialogs, appearance and scale
+// Dialogs (XDG Desktop Portal FileChooser + zenity/kdialog fallback), async Portal Settings
 
-/// A file or folder chooser through `zenity` or `kdialog`, whichever the desktop has.
-pub(crate) fn choose(folders: bool, save: Option<&str>) -> Option<String> {
-    let has = |name: &str| std::env::var_os("PATH").map(|p| std::env::split_paths(&p).any(|d| d.join(name).is_file())).unwrap_or(false);
+/// Result of a non-blocking file/folder dialog running on a background thread.
+pub(crate) struct DialogResult {
+    pub path: Option<String>,
+    pub is_save: bool,
+}
+
+/// Try `org.freedesktop.portal.FileChooser` over the session D-Bus.
+/// Returns `Some(Ok(path))` if a path was chosen, `Some(Err(()))` if the user cancelled the portal
+/// dialog (so we do not pop up a second zenity/kdialog dialog), or `None` if the portal service is
+/// unavailable and we should fall back to `zenity`/`kdialog`.
+fn portal_choose(directory: bool, save: Option<&str>, open_title: &str) -> Option<Result<String, ()>> {
+    use crate::dbus::{decode_file_uri, session::SessionBus, Message, Value};
+    static TOKEN_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+    let mut bus = SessionBus::connect(Some(std::time::Duration::from_secs(5)))?;
+    let seq = TOKEN_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let token = format!("modeldive_{}_{seq}", std::process::id());
+    let sender = bus.unique_name().trim_start_matches(':').replace('.', "_");
+    let expected_path = format!("/org/freedesktop/portal/desktop/request/{sender}/{token}");
+    let _ = bus.add_match(&format!(
+        "type='signal',interface='org.freedesktop.portal.Request',member='Response',path='{expected_path}'"
+    ));
+
+    let entry = |k: &str, v: Value| Value::Entry(Box::new(Value::str(k)), Box::new(Value::variant(v)));
+    let mut opts: Vec<Value> = vec![
+        entry("handle_token", Value::str(token)),
+        entry("modal", Value::Bool(true)),
+    ];
+    let (method, title) = if let Some(name) = save {
+        opts.push(entry("current_name", Value::str(name)));
+        ("SaveFile", "Save")
+    } else {
+        opts.push(entry("directory", Value::Bool(directory)));
+        ("OpenFile", if directory { "Choose a folder" } else { open_title })
+    };
+    let reply = bus.call(Message::call(
+        "org.freedesktop.portal.Desktop",
+        "/org/freedesktop/portal/desktop",
+        "org.freedesktop.portal.FileChooser",
+        method,
+        vec![
+            Value::str(""),
+            Value::str(title),
+            Value::Array("{sv}".into(), opts),
+        ],
+    ))?;
+    let req_path = reply
+        .body
+        .first()
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
+        .unwrap_or(expected_path.clone());
+    if req_path != expected_path {
+        let _ = bus.add_match(&format!(
+            "type='signal',interface='org.freedesktop.portal.Request',member='Response',path='{req_path}'"
+        ));
+    }
+    let sig = bus.wait_signal(std::time::Duration::from_secs(600), |m| {
+        m.interface.as_deref() == Some("org.freedesktop.portal.Request")
+            && m.member.as_deref() == Some("Response")
+            && m.path.as_deref() == Some(req_path.as_str())
+    })?;
+    let response = sig.body.first().and_then(|v| v.as_i64()).unwrap_or(2);
+    if response != 0 {
+        return Some(Err(()));
+    }
+    let results = sig.body.get(1)?;
+    let uris = results.dict_get("uris")?;
+    let mut uris_inner = uris;
+    while let Value::Variant(inner) = uris_inner {
+        uris_inner = inner;
+    }
+    let first_uri = match uris_inner {
+        Value::Array(_, items) => items.first().and_then(|v| v.as_str()),
+        _ => None,
+    }?;
+    let path = decode_file_uri(first_uri)?;
+    if path.is_empty() {
+        Some(Err(()))
+    } else {
+        Some(Ok(path))
+    }
+}
+
+/// Blocking file/folder chooser (always called from a background thread via `spawn_dialog`).
+/// Prefers `org.freedesktop.portal.FileChooser` over D-Bus, falling back to `zenity`/`kdialog`.
+fn choose_blocking(directory: bool, save: Option<&str>, open_title: &str) -> Option<String> {
+    if let Some(res) = portal_choose(directory, save, open_title) {
+        return res.ok();
+    }
+    let has = |name: &str| {
+        std::env::var_os("PATH")
+            .map(|p| std::env::split_paths(&p).any(|d| d.join(name).is_file()))
+            .unwrap_or(false)
+    };
     let output = if has("zenity") {
         let mut c = std::process::Command::new("zenity");
-        c.arg("--file-selection");
-        if folders {
+        c.arg("--file-selection").arg(format!("--title={open_title}"));
+        if directory && save.is_none() {
             c.arg("--directory");
         }
         if let Some(name) = save {
-            c.arg("--save").arg(format!("--filename={name}"));
+            c.arg("--save").arg("--confirm-overwrite").arg(format!("--filename={name}"));
         }
         c.output().ok()?
     } else if has("kdialog") {
         let mut c = std::process::Command::new("kdialog");
-        match (folders, save) {
+        c.arg("--title").arg(open_title);
+        match (directory, save) {
             (_, Some(name)) => c.arg("--getsavefilename").arg(name),
             (true, None) => c.arg("--getexistingdirectory").arg("."),
             (false, None) => c.arg("--getopenfilename").arg("."),
         };
         c.output().ok()?
     } else {
-        eprintln!("No file dialog is available: install zenity or kdialog, or drop the file onto the window.");
+        eprintln!("No file dialog is available: install xdg-desktop-portal, zenity, or kdialog, or drop the file onto the window.");
         return None;
     };
     if !output.status.success() {
@@ -911,54 +1172,253 @@ pub(crate) fn choose(folders: bool, save: Option<&str>) -> Option<String> {
     (!path.is_empty()).then_some(path)
 }
 
-fn run_requests(p: &mut Platform) {
-    let requests: Vec<Request> = REQUESTS.with(|r| r.borrow_mut().drain(..).collect());
-    for req in requests {
-        let picked = match req {
-            Request::Open { folders } => choose(folders, None),
-            Request::OpenDir => choose(true, None),
-            Request::Save(name) => choose(false, Some(&name)).map(|s| format!("save:{s}")),
+/// Launch a non-blocking file/folder dialog on a worker thread so Wayland `ping`/`pong` and X11
+/// `Expose` events stay responsive while the dialog is open.
+pub(crate) fn spawn_dialog(req: Request, wake: std::sync::Arc<WakePipe>) -> std::sync::mpsc::Receiver<DialogResult> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let _ = std::thread::Builder::new().name("md-file-dialog".into()).spawn(move || {
+        let (directory, save, is_save, open_title) = match &req {
+            // `request_open(true)` opens model files cleanly (never forces `--directory` on Linux).
+            Request::Open { folders } => (false, None, false, if *folders { "Choose a model file" } else { "Open" }),
+            Request::OpenDir => (true, None, false, "Choose a folder"),
+            Request::Save(name) => (false, Some(name.as_str()), true, "Save"),
         };
-        if let Some(path) = picked {
-            p.input.dropped.push(path);
-            p.dirty = true;
-        } else {
-            p.input.dialog_cancelled = true;
-            p.dirty = true;
+        let path = choose_blocking(directory, save, open_title);
+        let _ = tx.send(DialogResult { path, is_save });
+        wake.notify();
+    });
+    rx
+}
+
+fn run_requests(p: &mut Platform) {
+    // Check if an in-flight dialog finished.
+    if let Some(rx) = p.dialog_rx.as_ref() {
+        match rx.try_recv() {
+            Ok(res) => {
+                p.dialog_rx = None;
+                if let Some(path) = res.path.filter(|s| !s.is_empty()) {
+                    p.input.dropped.push(if res.is_save { format!("save:{path}") } else { path });
+                } else {
+                    p.input.dialog_cancelled = true;
+                }
+                p.dirty = true;
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                p.dialog_rx = None;
+                p.input.dialog_cancelled = true;
+                p.dirty = true;
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => return,
         }
+    }
+    // At most one modal dialog at a time.
+    if let Some(req) = drain_requests().into_iter().next() {
+        p.dialog_rx = Some(spawn_dialog(req, std::sync::Arc::clone(&p.wake)));
     }
 }
 
-/// Dark mode from the desktop: GNOME's colour scheme, then the GTK theme name, then the GTK
-/// settings file.
-pub(crate) fn dark_mode() -> bool {
-    let gsettings = |key: &str| std::process::Command::new("gsettings").args(["get", "org.gnome.desktop.interface", key]).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).to_lowercase());
-    if let Some(scheme) = gsettings("color-scheme") {
-        if scheme.contains("prefer-dark") {
-            return true;
-        }
-        if scheme.contains("prefer-light") {
-            return false;
-        }
-    }
-    if let Some(theme) = gsettings("gtk-theme") {
-        if theme.contains("dark") {
-            return true;
-        }
-    }
+/// Desktop appearance & accessibility preferences monitored asynchronously via
+/// `org.freedesktop.portal.Settings`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) struct DesktopSettings {
+    pub dark: bool,
+    pub high_contrast: bool,
+    pub reduced_motion: bool,
+}
+
+/// Fast, file-only initial preference read (zero subprocess fork on the UI thread).
+fn gtk_ini_settings() -> DesktopSettings {
+    let mut s = DesktopSettings::default();
     let home = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_default();
     for file in ["gtk-4.0/settings.ini", "gtk-3.0/settings.ini"] {
         if let Ok(text) = std::fs::read_to_string(home.join(".config").join(file)) {
-            let text = text.to_lowercase();
-            if text.contains("gtk-application-prefer-dark-theme=1") || text.contains("gtk-application-prefer-dark-theme = 1") {
-                return true;
+            let lower = text.to_lowercase();
+            if lower.contains("gtk-application-prefer-dark-theme=1") || lower.contains("gtk-application-prefer-dark-theme = 1") {
+                s.dark = true;
             }
-            if text.lines().any(|l| l.trim_start().starts_with("gtk-theme-name") && l.contains("dark")) {
-                return true;
+            if lower.lines().any(|l| l.trim_start().starts_with("gtk-theme-name") && l.contains("dark")) {
+                s.dark = true;
             }
+            if lower.lines().any(|l| l.trim_start().starts_with("gtk-theme-name") && l.contains("highcontrast")) {
+                s.high_contrast = true;
+            }
+            if lower.contains("gtk-enable-animations=0")
+                || lower.contains("gtk-enable-animations = 0")
+                || lower.contains("gtk-enable-animations=false")
+                || lower.contains("gtk-enable-animations = false")
+            {
+                s.reduced_motion = true;
+            }
+            break;
         }
     }
-    false
+    s
+}
+
+fn portal_read_setting(bus: &mut crate::dbus::session::SessionBus, ns: &str, key: &str) -> Option<crate::dbus::Value> {
+    use crate::dbus::{Message, Value};
+    let reply = bus.call(Message::call(
+        "org.freedesktop.portal.Desktop",
+        "/org/freedesktop/portal/desktop",
+        "org.freedesktop.portal.Settings",
+        "Read",
+        vec![Value::str(ns), Value::str(key)],
+    ))?;
+    // Portal `Read` returns `v` wrapping a `v` (or direct `v`); unwrap variants cleanly.
+    let mut v = reply.body.into_iter().next()?;
+    while let Value::Variant(inner) = v {
+        v = *inner;
+    }
+    Some(v)
+}
+
+fn apply_portal_setting(s: &mut DesktopSettings, ns: &str, key: &str, val: &crate::dbus::Value) -> bool {
+    let prev = *s;
+    match (ns, key) {
+        ("org.freedesktop.appearance", "color-scheme") => {
+            if let Some(code) = val.as_i64() {
+                // 0 = No preference, 1 = Prefer dark, 2 = Prefer light.
+                if code == 1 {
+                    s.dark = true;
+                } else if code == 2 {
+                    s.dark = false;
+                }
+            }
+        }
+        ("org.freedesktop.appearance", "contrast") => {
+            if let Some(code) = val.as_i64() {
+                s.high_contrast = code == 1;
+            }
+        }
+        ("org.freedesktop.appearance", "reduced-motion") => {
+            if let Some(code) = val.as_i64() {
+                s.reduced_motion = code == 1;
+            }
+        }
+        ("org.gnome.desktop.interface", "enable-animations") => {
+            if let Some(en) = val.as_bool() {
+                s.reduced_motion = !en;
+            }
+        }
+        ("org.gnome.desktop.interface", "color-scheme") => {
+            if let Some(t) = val.as_str() {
+                let l = t.to_lowercase();
+                if l.contains("prefer-dark") {
+                    s.dark = true;
+                } else if l.contains("prefer-light") {
+                    s.dark = false;
+                }
+            }
+        }
+        _ => {}
+    }
+    *s != prev
+}
+
+/// Start an async background monitor on `org.freedesktop.portal.Settings` D-Bus (never forks
+/// `gsettings` on the UI thread). Returns an immediate file-only snapshot plus a receiver that
+/// delivers live system dark-mode, high-contrast, and reduced-motion updates.
+pub(crate) fn start_settings_monitor(wake: std::sync::Arc<WakePipe>) -> (DesktopSettings, std::sync::mpsc::Receiver<DesktopSettings>) {
+    let initial = gtk_ini_settings();
+    let (tx, rx) = std::sync::mpsc::channel();
+    let _ = std::thread::Builder::new().name("md-portal-settings".into()).spawn(move || {
+        use crate::dbus::session::SessionBus;
+        let mut cur = initial;
+        if let Some(mut bus) = SessionBus::connect(Some(std::time::Duration::from_secs(3))) {
+            let mut portal_ok = false;
+            for (ns, key) in [
+                ("org.freedesktop.appearance", "color-scheme"),
+                ("org.freedesktop.appearance", "contrast"),
+                ("org.freedesktop.appearance", "reduced-motion"),
+                ("org.gnome.desktop.interface", "enable-animations"),
+            ] {
+                if let Some(val) = portal_read_setting(&mut bus, ns, key) {
+                    portal_ok = true;
+                    apply_portal_setting(&mut cur, ns, key, &val);
+                }
+            }
+            if cur != initial {
+                if tx.send(cur).is_err() {
+                    return;
+                }
+                wake.notify();
+            }
+            if portal_ok {
+                let _ = bus.add_match("type='signal',interface='org.freedesktop.portal.Settings',member='SettingChanged'");
+                bus.set_nonblocking(true);
+                let mut pfd = PollFd { fd: bus.fd(), events: POLLIN, revents: 0 };
+                loop {
+                    let r = unsafe { poll(&mut pfd, 1, 1000) };
+                    if r < 0 {
+                        continue;
+                    }
+                    if r == 0 {
+                        // Exit thread cleanly once window/receiver is dropped.
+                        if tx.send(cur).is_err() {
+                            break;
+                        }
+                        continue;
+                    }
+                    let Some(msgs) = bus.poll_signals() else { break };
+                    let mut changed = false;
+                    for m in msgs {
+                        if m.kind == crate::dbus::SIGNAL
+                            && m.interface.as_deref() == Some("org.freedesktop.portal.Settings")
+                            && m.member.as_deref() == Some("SettingChanged")
+                            && m.body.len() >= 3
+                        {
+                            if let (Some(ns), Some(key)) = (m.body[0].as_str(), m.body[1].as_str()) {
+                                let mut val = &m.body[2];
+                                while let crate::dbus::Value::Variant(inner) = val {
+                                    val = inner;
+                                }
+                                if apply_portal_setting(&mut cur, ns, key, val) {
+                                    changed = true;
+                                }
+                            }
+                        }
+                    }
+                    if changed {
+                        if tx.send(cur).is_err() {
+                            break;
+                        }
+                        wake.notify();
+                    }
+                }
+                return;
+            }
+        }
+        // Fallback when Portal Settings D-Bus service is unavailable: one-shot background `gsettings`.
+        let gsettings = |key: &str| {
+            std::process::Command::new("gsettings")
+                .args(["get", "org.gnome.desktop.interface", key])
+                .output()
+                .ok()
+                .filter(|o| o.status.success())
+                .map(|o| String::from_utf8_lossy(&o.stdout).to_lowercase())
+        };
+        if let Some(scheme) = gsettings("color-scheme") {
+            if scheme.contains("prefer-dark") {
+                cur.dark = true;
+            } else if scheme.contains("prefer-light") {
+                cur.dark = false;
+            }
+        } else if let Some(theme) = gsettings("gtk-theme") {
+            if theme.contains("dark") {
+                cur.dark = true;
+            }
+        }
+        if let Some(anim) = gsettings("enable-animations") {
+            if anim.contains("false") {
+                cur.reduced_motion = true;
+            }
+        }
+        if cur != initial {
+            let _ = tx.send(cur);
+            wake.notify();
+        }
+    });
+    (initial, rx)
 }
 
 /// The window scale: `Xft.dpi` from the resource database, else `GDK_SCALE`, else the screen's
@@ -1206,6 +1666,26 @@ fn handle(p: &mut Platform, e: &XEvent) {
                     String::from_utf8_lossy(&raw).into_owned()
                 }
             };
+            // Track left and right modifier keys individually so releasing one doesn't clear the other.
+            let raw_sym = unsafe { XLookupKeysym(k, 0) };
+            match raw_sym {
+                0xffe1 => p.mods_held |= 1 << 0,
+                0xffe2 => p.mods_held |= 1 << 1,
+                0xffe3 => p.mods_held |= 1 << 2,
+                0xffe4 => p.mods_held |= 1 << 3,
+                0xffe9 => p.mods_held |= 1 << 4,
+                0xffea => p.mods_held |= 1 << 5,
+                _ => {}
+            }
+            if p.mods_held & 0b00_0011 != 0 {
+                p.input.shift = true;
+            }
+            if p.mods_held & 0b00_1100 != 0 {
+                p.input.command = true;
+            }
+            if p.mods_held & 0b11_0000 != 0 {
+                p.input.option = true;
+            }
             if sym == XK_F11 {
                 toggle_fullscreen(p);
                 return;
@@ -1216,14 +1696,20 @@ fn handle(p: &mut Platform, e: &XEvent) {
                     if p.input.command {
                         // Ctrl + letter/digit/shortcut punctuation: route into `shortcuts` so
                         // releasing Ctrl before paint can never leak it into text input.
-                        let c = match sym {
-                            0x61..=0x7a | 0x41..=0x5a => Some((sym as u8).to_ascii_lowercase() as char),
-                            0x30..=0x39 => Some(sym as u8 as char),
+                        // On non-Latin XKB groups, fall back to group-0 base keysym (`raw_sym`).
+                        let map_sym = |s: KeySym| match s {
+                            0x61..=0x7a | 0x41..=0x5a => Some((s as u8).to_ascii_lowercase() as char),
+                            0x30..=0x39 => Some(s as u8 as char),
                             0x2c => Some(','),
+                            0x2d => Some('-'),
+                            0x2f => Some('/'),
+                            0x3d => Some('='),
                             0x5b => Some('['),
+                            0x5c => Some('\\'),
                             0x5d => Some(']'),
                             _ => None,
                         };
+                        let c = map_sym(sym).or_else(|| map_sym(raw_sym));
                         if let Some(c) = c {
                             if c == 'v' && !p.input.shift {
                                 p.input.paste = Some(paste(p));
@@ -1240,11 +1726,33 @@ fn handle(p: &mut Platform, e: &XEvent) {
         KeyRelease => {
             let k: &XKeyEvent = e.as_();
             modifiers(p, k.state);
-            // X11's `k.state` reflects modifiers BEFORE this release; clear the released modifier.
+            // X11's `k.state` reflects modifiers BEFORE this release; clear only the released side
+            // so releasing Shift_L while Shift_R is still held keeps Shift active.
             match unsafe { XLookupKeysym(k, 0) } {
-                0xffe1 | 0xffe2 => p.input.shift = false,
-                0xffe3 | 0xffe4 => p.input.command = false,
-                0xffe9 | 0xffea => p.input.option = false,
+                0xffe1 => {
+                    p.mods_held &= !(1 << 0);
+                    p.input.shift = (p.mods_held & 0b00_0011) != 0;
+                }
+                0xffe2 => {
+                    p.mods_held &= !(1 << 1);
+                    p.input.shift = (p.mods_held & 0b00_0011) != 0;
+                }
+                0xffe3 => {
+                    p.mods_held &= !(1 << 2);
+                    p.input.command = (p.mods_held & 0b00_1100) != 0;
+                }
+                0xffe4 => {
+                    p.mods_held &= !(1 << 3);
+                    p.input.command = (p.mods_held & 0b00_1100) != 0;
+                }
+                0xffe9 => {
+                    p.mods_held &= !(1 << 4);
+                    p.input.option = (p.mods_held & 0b11_0000) != 0;
+                }
+                0xffea => {
+                    p.mods_held &= !(1 << 5);
+                    p.input.option = (p.mods_held & 0b11_0000) != 0;
+                }
                 _ => {}
             }
         }
@@ -1252,11 +1760,22 @@ fn handle(p: &mut Platform, e: &XEvent) {
             if !p.ic.is_null() {
                 unsafe { XSetICFocus(p.ic) };
             }
+            if let Some(mut bus) = p.atspi.take() {
+                if bus.set_active(true) {
+                    p.atspi = Some(bus);
+                }
+            }
         }
         FocusOut => {
             if !p.ic.is_null() {
                 unsafe { XUnsetICFocus(p.ic) };
             }
+            if let Some(mut bus) = p.atspi.take() {
+                if bus.set_active(false) {
+                    p.atspi = Some(bus);
+                }
+            }
+            p.mods_held = 0;
             p.input.command = false;
             p.input.shift = false;
             p.input.option = false;
@@ -1308,6 +1827,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         clipboard: atom("CLIPBOARD"),
         utf8: atom("UTF8_STRING"),
         targets: atom("TARGETS"),
+        incr: atom("INCR"),
         clip_property: atom("MODELDIVE_SELECTION"),
         net_wm_icon: atom("_NET_WM_ICON"),
         net_wm_name: atom("_NET_WM_NAME"),
@@ -1348,7 +1868,8 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         }
     };
     let cursors = unsafe { [XCreateFontCursor(display, XC_left_ptr), XCreateFontCursor(display, XC_hand2), XCreateFontCursor(display, XC_xterm), XCreateFontCursor(display, XC_sb_h_double_arrow), XCreateFontCursor(display, XC_fleur)] };
-    let dark = dark_mode();
+    let wake = WakePipe::new();
+    let (settings, settings_rx) = start_settings_monitor(std::sync::Arc::clone(&wake));
     let icon = app.icon_pixels();
     let mut platform = Platform {
         app,
@@ -1363,6 +1884,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         depth: unsafe { XDefaultDepth(display, screen) } as c_uint,
         im,
         ic,
+        last_ime_spot: None,
         atoms,
         started: std::time::Instant::now(),
         title: title.to_string(),
@@ -1374,11 +1896,15 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         origin: (0, 0),
         cursor: None,
         cursors,
+        mods_held: 0,
         clipboard: None,
         last_click: None,
         drag_source: None,
-        dark,
-        last_dark_check: std::time::Instant::now(),
+        settings,
+        settings_rx: Some(settings_rx),
+        dialog_rx: None,
+        wake,
+        next_wake_at: None,
         last_frame: std::time::Instant::now() - std::time::Duration::from_secs(1),
         root,
         atspi: None,
@@ -1396,7 +1922,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
     PLATFORM.with(|p| *p.borrow_mut() = Some(platform));
 
     // The loop: handle every pending event, draw a frame if one is due, then wait on the X
-    // connection until the next frame is due or an event arrives.
+    // connection, AT-SPI socket, and self-pipe until the next wakeup or event arrives.
     const INTERVAL: std::time::Duration = std::time::Duration::from_micros(16_667);
     let fd = unsafe { XConnectionNumber(display) };
     let mut e = XEvent { data: [0; 24] };
@@ -1411,40 +1937,79 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
                 with(|p| handle(p, &e));
             }
         }
-        let wait = with(|p| {
+        let wait_ms = with(|p| {
+            p.wake.drain();
             atspi_pump(p);
             run_requests(p);
-            if p.last_dark_check.elapsed().as_secs() >= 10 {
-                p.last_dark_check = std::time::Instant::now();
-                let dark = dark_mode();
-                if dark != p.dark {
-                    p.dark = dark;
-                    p.dirty = true;
+            if let Some(rx) = p.settings_rx.as_ref() {
+                let mut disconnected = false;
+                loop {
+                    match rx.try_recv() {
+                        Ok(s) => {
+                            if s != p.settings {
+                                p.settings = s;
+                                p.dirty = true;
+                            }
+                        }
+                        Err(std::sync::mpsc::TryRecvError::Empty) => break,
+                        Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                            disconnected = true;
+                            break;
+                        }
+                    }
+                }
+                if disconnected {
+                    p.settings_rx = None;
                 }
             }
+            let now = std::time::Instant::now();
+            if p.next_wake_at.is_some_and(|at| now >= at) {
+                p.dirty = true;
+                p.next_wake_at = None;
+            }
             if !(p.dirty || p.app.busy()) {
-                return std::time::Duration::from_millis(250);
+                let mut timeout: Option<std::time::Duration> = p.next_wake_at.map(|at| at.saturating_duration_since(now));
+                if p.atspi_rx.is_some() {
+                    timeout = Some(timeout.map_or(std::time::Duration::from_millis(250), |t| t.min(std::time::Duration::from_millis(250))));
+                }
+                return match timeout {
+                    Some(d) => d.as_millis().clamp(1, 60_000) as c_int,
+                    None => -1,
+                };
             }
             let since = p.last_frame.elapsed();
             if p.resized || since >= INTERVAL {
                 paint(p);
-                INTERVAL
+                let still_active = p.dirty || p.app.busy();
+                if still_active {
+                    INTERVAL.as_millis() as c_int
+                } else {
+                    let mut timeout = p.next_wake_at.map(|at| at.saturating_duration_since(std::time::Instant::now()));
+                    if p.atspi_rx.is_some() {
+                        timeout = Some(timeout.map_or(std::time::Duration::from_millis(250), |t| t.min(std::time::Duration::from_millis(250))));
+                    }
+                    match timeout {
+                        Some(d) => d.as_millis().clamp(1, 60_000) as c_int,
+                        None => -1,
+                    }
+                }
             } else {
-                INTERVAL - since
+                (INTERVAL - since).as_millis().max(1) as c_int
             }
         })
-        .unwrap_or(INTERVAL);
+        .unwrap_or(16);
         if unsafe { XPending(display) } == 0 {
-            // The X connection, and the AT-SPI socket once connected (while it is still
-            // connecting, wake every 250 ms to pick it up).
             let bus = with(|p| p.atspi.as_ref().map(|b| (b.fd(), b.wants_write()))).flatten();
-            let connecting = with(|p| p.atspi_rx.is_some()).unwrap_or(false);
-            let mut pfd = [PollFd { fd, events: POLLIN, revents: 0 }, PollFd { fd: -1, events: POLLIN, revents: 0 }];
+            let wake_fd = with(|p| p.wake.read_fd()).unwrap_or(-1);
+            let mut pfd = [
+                PollFd { fd, events: POLLIN, revents: 0 },
+                PollFd { fd: -1, events: POLLIN, revents: 0 },
+                PollFd { fd: wake_fd, events: POLLIN, revents: 0 },
+            ];
             if let Some((bfd, w)) = bus {
                 pfd[1] = PollFd { fd: bfd, events: POLLIN | if w { POLLOUT } else { 0 }, revents: 0 };
             }
-            let wait = if connecting { wait.min(std::time::Duration::from_millis(250)) } else { wait };
-            unsafe { poll(pfd.as_mut_ptr(), 2, wait.as_millis().max(1) as c_int) };
+            unsafe { poll(pfd.as_mut_ptr(), 3, wait_ms) };
         }
     }
     let cleanup = PLATFORM.with(|p| p.borrow_mut().take().map(|p| (p.ic, p.im, p.cursors)));

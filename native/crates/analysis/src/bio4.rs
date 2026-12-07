@@ -1,13 +1,16 @@
 //! Structural & protein bioinformatics algorithms (DeepMind AlphaFold DB & protein structure
-//! analysis): pLDDT confidence & IDR profiling, PAE rigid domain segmentation, TM-score + GDT-TS
-//! iterative structural superposition (Zhang & Skolnick 2004), superposition-free lDDT (Mariani et
-//! al. 2013), DSSP-style backbone secondary structure & Ramachandran dihedrals (Kabsch & Sander
-//! 1983), Relative Contact Order & radius of gyration (Plaxco et al. 1998), 3Di-style local
-//! tertiary structural alphabet + alignment, and protein physicochemistry (Kyte–Doolittle
-//! hydropathy, exact bisection isoelectric point, molecular weight, extinction coefficient).
+//! analysis): pLDDT confidence & IDR profiling, Leiden graph PAE rigid domain segmentation
+//! (contiguous & discontinuous domains), TM-score + independent-cutoff CASP GDT-TS iterative
+//! structural superposition (Zhang & Skolnick 2004; Zemla 2003), superposition-free lDDT (Mariani
+//! et al. 2013), DSSP backbone secondary structure (`H`/`G`/`I`/`E`/`B`/`T`/`C`) & Ramachandran
+//! dihedrals (Kabsch & Sander 1983), Relative Contact Order & radius of gyration (Plaxco et al.
+//! 1998), a local-frame 3Di-inspired 20-state geometric structural alphabet + matrix alignment,
+//! and protein physicochemistry (Kyte–Doolittle hydropathy, Bjellqvist/ExPASy terminal-pKa
+//! isoelectric point, molecular weight, extinction coefficient).
 
 use crate::algo::{e, Entry, Frame, Input, Kind, Mat, Res, Shape, Tracer};
-use crate::bio::{kabsch, sw};
+use crate::bio::{kabsch, nw};
+use crate::bio3::{leiden, WGraph};
 use modeldive_core::bio::{self, BackboneRes, Structure};
 use modeldive_core::{obj, Json};
 
@@ -134,9 +137,11 @@ pub fn plddt_profile(plddt: &[f64], win: usize, t: &mut Tracer) -> PlddtReport {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct PaeDomain {
-    /// 1-based inclusive residue start and end.
+    /// 1-based inclusive residue span start and end.
     pub start: usize,
     pub end: usize,
+    /// 1-based inclusive contiguous segments making up this domain (multiple entries for discontinuous domains).
+    pub segments: Vec<(usize, usize)>,
     pub mean_intra_pae: f64,
 }
 
@@ -164,15 +169,41 @@ impl PaeReport {
             "max_pae" => self.max_pae,
             "confident_pair_pct" => self.confident_pair_pct,
             "sub_domains" => Json::Array(self.sub_domains.iter().map(|&(a, b)| Json::Array(vec![a.into(), b.into()])).collect()),
-            "domains" => Json::Array(self.domains.iter().map(|d| obj! { "start" => d.start, "end" => d.end, "length" => d.end.saturating_sub(d.start) + 1, "mean_intra_pae" => d.mean_intra_pae }).collect()),
+            "domains" => Json::Array(self.domains.iter().map(|d| {
+                let len: usize = d.segments.iter().map(|&(a, b)| b.saturating_sub(a) + 1).sum();
+                obj! {
+                    "start" => d.start,
+                    "end" => d.end,
+                    "segments" => Json::Array(d.segments.iter().map(|&(a, b)| Json::Array(vec![a.into(), b.into()])).collect()),
+                    "length" => len,
+                    "mean_intra_pae" => d.mean_intra_pae,
+                }
+            }).collect()),
             "inter_domain_pae" => Json::Array(self.inter_domain_pae.iter().map(|&(a, b, p)| obj! { "a" => a + 1, "b" => b + 1, "mean_pae" => p }).collect()),
         }
     }
 }
 
-/// Segment an N×N AlphaFold PAE matrix into rigid structural domains.
+/// Segment an N×N AlphaFold PAE matrix into rigid structural domains (including discontinuous/inserted
+/// domains) using Leiden graph community detection.
 pub fn analyze_pae(pae: &[Vec<f64>]) -> PaeReport {
     analyze_pae_traced(pae, 7.0, 15.0, &mut Tracer::quiet())
+}
+
+fn contiguous_segments(sorted_zero_based: &[usize]) -> Vec<(usize, usize)> {
+    let mut segs = Vec::new();
+    let mut i = 0;
+    while i < sorted_zero_based.len() {
+        let st = sorted_zero_based[i];
+        let mut en = st;
+        while i + 1 < sorted_zero_based.len() && sorted_zero_based[i + 1] == en + 1 {
+            i += 1;
+            en = sorted_zero_based[i];
+        }
+        segs.push((st + 1, en + 1));
+        i += 1;
+    }
+    segs
 }
 
 pub fn analyze_pae_traced(pae: &[Vec<f64>], sub_cutoff: f64, merge_cutoff: f64, t: &mut Tracer) -> PaeReport {
@@ -196,84 +227,99 @@ pub fn analyze_pae_traced(pae: &[Vec<f64>], sub_cutoff: f64, merge_cutoff: f64, 
     let confident_pair_pct = conf as f64 / total * 100.0;
 
     // Adapt minimum domain size for short synthetic test matrices while using AlphaFold standard (40 / 50) for full proteins.
-    let (min_sub, min_global, win_cap) = if n >= 100 { (40, 50, 20) } else { ((n / 5).max(6), (n / 4).max(8), 10) };
+    let (min_sub, min_global) = if n >= 100 { (40, 50) } else { ((n / 5).max(6), (n / 4).max(8)) };
 
-    let mut sub_domains: Vec<(usize, usize)> = Vec::new();
-    let mut cur: Vec<usize> = Vec::new();
-    for i in 0..n {
-        if cur.is_empty() {
-            cur.push(i);
-            continue;
-        }
-        let w = cur.len().min(win_cap);
-        let recent = &cur[cur.len() - w..];
-        let s: f64 = recent.iter().map(|&r| pae[r][i] + pae[i][r]).sum();
-        t.op((w * 2) as u64);
-        let avg = s / (2.0 * w as f64);
-        if avg < sub_cutoff {
-            cur.push(i);
-        } else {
-            if cur.len() >= min_sub {
-                sub_domains.push((cur[0] + 1, *cur.last().unwrap() + 1));
-            }
-            cur.clear();
-            cur.push(i);
-        }
-    }
-    if cur.len() >= min_sub {
-        sub_domains.push((cur[0] + 1, *cur.last().unwrap() + 1));
-    }
-
-    // Merge adjacent sub-domains whose interface PAE stays below merge_cutoff.
-    let mut merged: Vec<(usize, usize)> = Vec::new();
-    for &(st, en) in &sub_domains {
-        if let Some(prev) = merged.last_mut() {
-            let p_end = prev.1 - 1;
-            let c_start = st - 1;
-            let lb = p_end.saturating_sub(30).max(prev.0 - 1);
-            let lf = (c_start + 30).min(en - 1);
-            let (mut s, mut cnt) = (0.0, 0usize);
-            for r1 in lb..=p_end {
-                for r2 in c_start..=lf {
-                    s += pae[r1][r2] + pae[r2][r1];
-                    cnt += 2;
-                }
-            }
-            t.op(cnt as u64);
-            if cnt > 0 && (s / cnt as f64) < merge_cutoff {
-                prev.1 = en;
+    // Build weighted undirected residue affinity graph (edge when symmetric PAE < sub_cutoff).
+    // For large proteins (n > 256), combine a local window with strided long-range contacts so
+    // discontinuous domains stay densely linked in O(n) edges.
+    let mut adj: WGraph = vec![Vec::new(); n];
+    let stride = if n > 256 { (n / 128).max(1) } else { 1 };
+    for r in 0..n {
+        for c in (r + 1)..n {
+            if stride > 1 && c - r > 24 && (c % stride != 0) && (r % stride != 0) {
                 continue;
             }
+            let p = 0.5 * (pae[r][c] + pae[c][r]);
+            t.op(1);
+            if p < sub_cutoff {
+                let w = 1.0 / (p.max(0.5) * p.max(0.5));
+                adj[r].push((c, w));
+                adj[c].push((r, w));
+            }
         }
-        merged.push((st, en));
     }
 
-    let mut domains = Vec::new();
-    let mut residue_domain = vec![None; n];
-    for &(st, en) in &merged {
-        if en - st + 1 >= min_global {
-            let (mut s, mut cnt) = (0.0, 0usize);
-            for r1 in (st - 1)..en {
-                for r2 in (st - 1)..en {
-                    s += pae[r1][r2];
-                    cnt += 1;
+    let (com, _) = leiden(&adj, 1.0, &mut Tracer::quiet());
+    let n_com = com.iter().copied().max().map(|m| m + 1).unwrap_or(0);
+    let mut groups: Vec<Vec<usize>> = vec![Vec::new(); n_com];
+    for (r, &cid) in com.iter().enumerate() {
+        groups[cid].push(r);
+    }
+    // Keep communities meeting min_sub and record their initial contiguous sub-domain segments.
+    let mut active: Vec<Vec<usize>> = groups.into_iter().filter(|g| g.len() >= min_sub).collect();
+    for g in &mut active {
+        g.sort_unstable();
+    }
+    let mut sub_domains: Vec<(usize, usize)> = active.iter().flat_map(|g| contiguous_segments(g)).collect();
+    sub_domains.sort_unstable();
+
+    // Iteratively merge any pair of communities (adjacent or discontinuous) whose mean inter-PAE < merge_cutoff.
+    let mean_inter = |a: &[usize], b: &[usize]| -> f64 {
+        let step_a = (a.len() / 64).max(1);
+        let step_b = (b.len() / 64).max(1);
+        let (mut s, mut cnt) = (0.0, 0usize);
+        for &r1 in a.iter().step_by(step_a) {
+            for &r2 in b.iter().step_by(step_b) {
+                s += pae[r1][r2] + pae[r2][r1];
+                cnt += 2;
+            }
+        }
+        if cnt > 0 { s / cnt as f64 } else { f64::INFINITY }
+    };
+    loop {
+        let mut best: Option<(usize, usize, f64)> = None;
+        for a in 0..active.len() {
+            for b in (a + 1)..active.len() {
+                let p = mean_inter(&active[a], &active[b]);
+                t.op(1);
+                if p < merge_cutoff && best.is_none_or(|(_, _, bp)| p < bp) {
+                    best = Some((a, b, p));
                 }
             }
-            let did = domains.len();
-            for slot in residue_domain.iter_mut().take(en).skip(st - 1) {
-                *slot = Some(did);
-            }
-            domains.push(PaeDomain { start: st, end: en, mean_intra_pae: s / cnt.max(1) as f64 });
         }
+        let Some((a, b, _)) = best else { break };
+        let other = active.remove(b);
+        active[a].extend(other);
+        active[a].sort_unstable();
+    }
+
+    // Filter to domains meeting min_global and order by first residue.
+    active.retain(|g| g.len() >= min_global);
+    active.sort_by_key(|g| g[0]);
+
+    let mut domains = Vec::with_capacity(active.len());
+    let mut residue_domain = vec![None; n];
+    for (did, members) in active.iter().enumerate() {
+        let (mut s, mut cnt) = (0.0, 0usize);
+        for &r1 in members {
+            residue_domain[r1] = Some(did);
+            for &r2 in members {
+                s += pae[r1][r2];
+                cnt += 1;
+            }
+        }
+        let segments = contiguous_segments(members);
+        let start = segments[0].0;
+        let end = segments.last().unwrap().1;
+        domains.push(PaeDomain { start, end, segments, mean_intra_pae: s / cnt.max(1) as f64 });
     }
 
     let mut inter_domain_pae = Vec::new();
-    for a in 0..domains.len() {
-        for b in a + 1..domains.len() {
-            let (da, db) = (&domains[a], &domains[b]);
+    for a in 0..active.len() {
+        for b in (a + 1)..active.len() {
             let (mut s, mut cnt) = (0.0, 0usize);
-            for r1 in (da.start - 1)..da.end {
-                for r2 in (db.start - 1)..db.end {
+            for &r1 in &active[a] {
+                for &r2 in &active[b] {
                     s += pae[r1][r2] + pae[r2][r1];
                     cnt += 2;
                 }
@@ -294,10 +340,12 @@ pub fn analyze_pae_traced(pae: &[Vec<f64>], sub_cutoff: f64, merge_cutoff: f64, 
         }
     }
     for d in &domains {
-        let a = (d.start - 1) * side / n;
-        let b = (d.end - 1) * side / n;
-        hi.push((a, a));
-        hi.push((b, b));
+        for &(st, en) in &d.segments {
+            let a = (st - 1) * side / n;
+            let b = (en - 1) * side / n;
+            hi.push((a, a));
+            hi.push((b, b));
+        }
     }
     t.step(format!("PAE mean {:.2} Å · {} rigid domain(s)", mean_pae, domains.len()), Frame::Matrix { m, hi });
 
@@ -382,23 +430,33 @@ pub fn lddt_coords(model: &[[f64; 3]], reference: &[[f64; 3]], radius: f64, t: &
     (global, per_res)
 }
 
-/// Iterative Kabsch superposition maximizing TM-score (Zhang & Skolnick 2004) plus GDT-TS & lDDT.
+/// Iterative Kabsch superposition maximizing TM-score (Zhang & Skolnick 2004), independent-cutoff
+/// CASP GDT-TS (Zemla 2003, 1/2/4/8 Å), and lDDT, normalized by `reference.len()`.
 pub fn tm_align_coords(model: &[[f64; 3]], reference: &[[f64; 3]], t: &mut Tracer) -> StructCompare {
+    tm_align_coords_norm(model, reference, reference.len(), t)
+}
+
+/// Like [`tm_align_coords`] with an explicit full target length `l_target` for TM-score / GDT-TS
+/// length normalization (preventing fragment-length inflation when aligning subsets of a chain).
+pub fn tm_align_coords_norm(model: &[[f64; 3]], reference: &[[f64; 3]], l_target: usize, t: &mut Tracer) -> StructCompare {
     let n = model.len().min(reference.len());
     if n == 0 {
         return StructCompare::default();
     }
-    let d0 = tm_d0(n);
+    let l_norm = l_target.max(n);
+    let d0 = tm_d0(l_norm);
     let d0_sq = d0 * d0;
-    let score_rt = |r: &[[f64; 3]; 3], tr: [f64; 3]| -> (f64, Vec<f64>) {
+    let dists_rt = |r: &[[f64; 3]; 3], tr: [f64; 3]| -> Vec<f64> {
         let mut ds = Vec::with_capacity(n);
-        let mut tm = 0.0;
         for i in 0..n {
-            let d = bio::dist(apply_rt(r, tr, model[i]), reference[i]);
-            tm += 1.0 / (1.0 + (d * d) / d0_sq);
-            ds.push(d);
+            ds.push(bio::dist(apply_rt(r, tr, model[i]), reference[i]));
         }
-        (tm / n as f64, ds)
+        ds
+    };
+    let score_rt = |r: &[[f64; 3]; 3], tr: [f64; 3]| -> (f64, Vec<f64>) {
+        let ds = dists_rt(r, tr);
+        let tm: f64 = ds.iter().map(|&d| 1.0 / (1.0 + (d * d) / d0_sq)).sum();
+        (tm / l_norm as f64, ds)
     };
 
     let (r0, tr0, full_rmsd) = kabsch(&model[..n], &reference[..n], &mut Tracer::quiet());
@@ -416,8 +474,10 @@ pub fn tm_align_coords(model: &[[f64; 3]], reference: &[[f64; 3]], t: &mut Trace
             st += step;
         }
     }
-    for (st, en) in seeds {
+    let mut seed_rts: Vec<([[f64; 3]; 3], [f64; 3])> = Vec::with_capacity(seeds.len() + 1);
+    for &(st, en) in &seeds {
         let (mut r, mut tr, _) = kabsch(&model[st..en], &reference[st..en], &mut Tracer::quiet());
+        seed_rts.push((r, tr));
         for iter in 0..6 {
             let (tm, ds) = score_rt(&r, tr);
             if tm > best_tm {
@@ -444,14 +504,52 @@ pub fn tm_align_coords(model: &[[f64; 3]], reference: &[[f64; 3]], t: &mut Trace
             tr = ntr;
         }
     }
-    let _ = (best_r, best_tr);
+    seed_rts.push((best_r, best_tr));
 
-    // GDT-TS: average fraction within 1, 2, 4, 8 Å under the optimal superposition.
-    let gdt_ts = [1.0, 2.0, 4.0, 8.0]
-        .iter()
-        .map(|&cut| best_ds.iter().filter(|&&d| d <= cut).count() as f64 / n as f64)
-        .sum::<f64>()
-        / 4.0;
+    // True CASP GDT-TS (Zemla 2003): independent optimal rigid superposition for each cutoff 1, 2, 4, 8 Å.
+    let mut gdt_sum = 0.0;
+    for cut in [1.0f64, 2.0, 4.0, 8.0] {
+        let mut best_hits = best_ds.iter().filter(|&&d| d <= cut).count();
+        if best_hits < n {
+            for &(r_init, tr_init) in &seed_rts {
+                let (mut r, mut tr) = (r_init, tr_init);
+                let mut prev_mask = Vec::new();
+                for iter in 0..6 {
+                    let ds = dists_rt(&r, tr);
+                    let hits = ds.iter().filter(|&&d| d <= cut).count();
+                    if hits > best_hits {
+                        best_hits = hits;
+                        if best_hits == n {
+                            break;
+                        }
+                    }
+                    let grow_cut = if iter == 0 && hits < 3 { (cut * 1.5).max(cut + 1.0) } else { cut };
+                    let mut mask = Vec::new();
+                    for (i, &d) in ds.iter().enumerate() {
+                        if d <= grow_cut {
+                            mask.push(i);
+                        }
+                    }
+                    if mask.len() < 3 || mask == prev_mask {
+                        break;
+                    }
+                    let sub_m: Vec<[f64; 3]> = mask.iter().map(|&i| model[i]).collect();
+                    let sub_r: Vec<[f64; 3]> = mask.iter().map(|&i| reference[i]).collect();
+                    t.op(sub_m.len() as u64);
+                    let (nr, ntr, _) = kabsch(&sub_m, &sub_r, &mut Tracer::quiet());
+                    r = nr;
+                    tr = ntr;
+                    prev_mask = mask;
+                }
+                if best_hits == n {
+                    break;
+                }
+            }
+        }
+        gdt_sum += best_hits as f64 / l_norm as f64;
+    }
+    let gdt_ts = gdt_sum / 4.0;
+
     let (lddt, per_residue_lddt) = lddt_coords(&model[..n], &reference[..n], 15.0, &mut Tracer::quiet());
     let xy: Vec<[f64; 2]> = best_ds.iter().enumerate().map(|(i, &y)| [(i + 1) as f64, y]).collect();
     t.step(
@@ -461,7 +559,20 @@ pub fn tm_align_coords(model: &[[f64; 3]], reference: &[[f64; 3]], t: &mut Trace
     StructCompare { n_aligned: n, rmsd: full_rmsd, tm_score: best_tm, gdt_ts, lddt, per_residue_lddt, per_residue_dist: best_ds }
 }
 
-/// Compare a predicted structure against an experimental structure by matching residue indices on the first chain.
+fn aa3_to_1(res: &str) -> char {
+    match res.trim().to_ascii_uppercase().as_str() {
+        "ALA" => 'A', "ARG" => 'R', "ASN" => 'N', "ASP" => 'D', "CYS" => 'C',
+        "GLN" => 'Q', "GLU" => 'E', "GLY" => 'G', "HIS" | "HID" | "HIE" | "HIP" => 'H',
+        "ILE" => 'I', "LEU" => 'L', "LYS" => 'K', "MET" | "MSE" => 'M', "PHE" => 'F',
+        "PRO" => 'P', "SER" => 'S', "THR" => 'T', "TRP" => 'W', "TYR" => 'Y', "VAL" => 'V',
+        _ => 'X',
+    }
+}
+
+/// Compare a predicted structure against an experimental structure on the first chain.
+/// Matches by residue sequence number when numbering and identities align cleanly, and falls back
+/// to Needleman–Wunsch sequence alignment before pairing coordinates; TM-score and GDT-TS are
+/// normalized by the full experimental chain length `L_target`.
 pub fn compare_structures(pred: &Structure, exp: &Structure) -> StructCompare {
     let ca_p = pred.ca();
     let ca_e = exp.ca();
@@ -470,25 +581,60 @@ pub fn compare_structures(pred: &Structure, exp: &Structure) -> StructCompare {
     }
     let ch_p = ca_p[0].0;
     let ch_e = ca_e[0].0;
-    let p_chain: Vec<(i32, [f64; 3])> = ca_p.iter().filter(|x| x.0 == ch_p).map(|x| (x.1, x.3)).collect();
-    let e_chain: Vec<(i32, [f64; 3])> = ca_e.iter().filter(|x| x.0 == ch_e).map(|x| (x.1, x.3)).collect();
+    let p_chain: Vec<(i32, char, [f64; 3])> = ca_p.iter().filter(|x| x.0 == ch_p).map(|x| (x.1, aa3_to_1(x.2), x.3)).collect();
+    let e_chain: Vec<(i32, char, [f64; 3])> = ca_e.iter().filter(|x| x.0 == ch_e).map(|x| (x.1, aa3_to_1(x.2), x.3)).collect();
+    let l_target = e_chain.len();
 
-    // First try matching by residue sequence number; fall back to positional prefix overlap if numbering differs.
+    // First try matching by residue sequence number when numbering and identities agree cleanly.
     use std::collections::HashMap;
-    let e_map: HashMap<i32, [f64; 3]> = e_chain.iter().copied().collect();
+    let e_map: HashMap<i32, (char, [f64; 3])> = e_chain.iter().map(|&(seq, aa, xyz)| (seq, (aa, xyz))).collect();
     let (mut pm, mut er) = (Vec::new(), Vec::new());
-    for &(seq, xyz) in &p_chain {
-        if let Some(&ex) = e_map.get(&seq) {
+    let (mut ident, mut known) = (0usize, 0usize);
+    for &(seq, aa_p, xyz) in &p_chain {
+        if let Some(&(aa_e, ex)) = e_map.get(&seq) {
             pm.push(xyz);
             er.push(ex);
+            if aa_p != 'X' && aa_e != 'X' {
+                known += 1;
+                if aa_p == aa_e {
+                    ident += 1;
+                }
+            }
         }
     }
-    if pm.len() < 4 {
-        let n = p_chain.len().min(e_chain.len());
-        pm = p_chain[..n].iter().map(|x| x.1).collect();
-        er = e_chain[..n].iter().map(|x| x.1).collect();
+    let min_len = p_chain.len().min(e_chain.len());
+    let num_match_clean = pm.len() >= 4 && pm.len() * 2 >= min_len && (known == 0 || ident * 2 >= known);
+    if !num_match_clean {
+        // Align sequences with Needleman–Wunsch so numbering offsets, missing loops, or tags pair correctly.
+        let seq_p: String = p_chain.iter().map(|x| x.1).collect();
+        let seq_e: String = e_chain.iter().map(|x| x.1).collect();
+        let band = if p_chain.len().max(e_chain.len()) > 600 { Some(128) } else { None };
+        let aln = nw(&seq_p, &seq_e, 2.0, -1.0, -2.0, band, &mut Tracer::quiet());
+        pm.clear();
+        er.clear();
+        let (mut pi, mut ei) = (0usize, 0usize);
+        for (ca, cb) in aln.a.chars().zip(aln.b.chars()) {
+            match (ca != '-', cb != '-') {
+                (true, true) => {
+                    if pi < p_chain.len() && ei < e_chain.len() {
+                        pm.push(p_chain[pi].2);
+                        er.push(e_chain[ei].2);
+                    }
+                    pi += 1;
+                    ei += 1;
+                }
+                (true, false) => pi += 1,
+                (false, true) => ei += 1,
+                (false, false) => {}
+            }
+        }
+        if pm.len() < 3 {
+            let n = min_len;
+            pm = p_chain[..n].iter().map(|x| x.2).collect();
+            er = e_chain[..n].iter().map(|x| x.2).collect();
+        }
     }
-    tm_align_coords(&pm, &er, &mut Tracer::quiet())
+    tm_align_coords_norm(&pm, &er, l_target, &mut Tracer::quiet())
 }
 
 // ---------------------------------------------------------------- DSSP & Ramachandran Dihedrals
@@ -523,7 +669,7 @@ pub fn dihedral_deg(p0: [f64; 3], p1: [f64; 3], p2: [f64; 3], p3: [f64; 3]) -> f
     y.atan2(x).to_degrees()
 }
 
-/// DSSP-style backbone secondary structure (`H`, `G`, `E`, `T`, `C`) and Ramachandran $(\phi, \psi)$ angles.
+/// DSSP backbone secondary structure (`H`, `G`, `I`, `E`, `B`, `T`, `C`) and Ramachandran $(\phi, \psi)$ angles.
 pub fn dssp_backbone(res: &[BackboneRes], t: &mut Tracer) -> (Vec<char>, Vec<(Option<f64>, Option<f64>)>) {
     let n = res.len();
     let mut ss = vec!['C'; n];
@@ -531,6 +677,12 @@ pub fn dssp_backbone(res: &[BackboneRes], t: &mut Tracer) -> (Vec<char>, Vec<(Op
     if n == 0 {
         return (ss, rama);
     }
+
+    let same_chain = |a: usize, b: usize| -> bool {
+        let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
+        let ch = &res[lo].chain;
+        (lo..=hi).all(|k| &res[k].chain == ch)
+    };
 
     // 1. Compute exact Ramachandran (phi, psi) dihedrals wherever full backbone (N, CA, C) is present.
     let mut has_full_bb = false;
@@ -563,8 +715,12 @@ pub fn dssp_backbone(res: &[BackboneRes], t: &mut Tracer) -> (Vec<char>, Vec<(Op
     }
 
     // 2. Estimate amide H positions along C=O of previous residue (Kabsch & Sander 1983) and test H-bonds E < -0.5 kcal/mol.
+    //    Proline (`PRO`) lacks an amide hydrogen and cannot donate a backbone H-bond.
     let mut h_pos: Vec<Option<[f64; 3]>> = vec![None; n];
     for i in 1..n {
+        if res[i].res_name.trim().eq_ignore_ascii_case("PRO") {
+            continue;
+        }
         if res[i - 1].chain == res[i].chain {
             if let (Some(cm), Some(om), Some(ni)) = (res[i - 1].c, res[i - 1].o, res[i].n) {
                 let co = sub3(cm, om);
@@ -578,7 +734,7 @@ pub fn dssp_backbone(res: &[BackboneRes], t: &mut Tracer) -> (Vec<char>, Vec<(Op
     }
 
     let hbond = |donor: usize, acc: usize| -> f64 {
-        if donor == acc || donor.abs_diff(acc) < 2 {
+        if donor == acc || (res[donor].chain == res[acc].chain && donor.abs_diff(acc) < 2) {
             return 0.0;
         }
         let (Some(ni), Some(hi), Some(cj), Some(oj)) = (res[donor].n, h_pos[donor], res[acc].c, res[acc].o) else {
@@ -593,29 +749,97 @@ pub fn dssp_backbone(res: &[BackboneRes], t: &mut Tracer) -> (Vec<char>, Vec<(Op
 
     let mut hbond_found = false;
     if has_full_bb {
-        // 4-turns -> alpha-helix (H), 3-turns -> 3_10 helix (G), antiparallel/parallel beta bridges -> E.
-        let mut turn4 = vec![false; n];
+        // 4-turns -> alpha-helix (H), 3-turns -> 3_10 helix (G), 5-turns -> pi-helix (I),
+        // antiparallel/parallel beta bridges -> isolated bridge (B) vs >=2-bridge ladder (E).
         let mut turn3 = vec![false; n];
+        let mut turn4 = vec![false; n];
+        let mut turn5 = vec![false; n];
         for i in 0..n {
-            if i + 4 < n && hbond(i + 4, i) < -0.5 {
-                turn4[i] = true;
-                hbond_found = true;
-            }
-            if i + 3 < n && hbond(i + 3, i) < -0.5 {
+            if i + 3 < n && same_chain(i, i + 3) && hbond(i + 3, i) < -0.5 {
                 turn3[i] = true;
                 hbond_found = true;
             }
-            t.op(2);
+            if i + 4 < n && same_chain(i, i + 4) && hbond(i + 4, i) < -0.5 {
+                turn4[i] = true;
+                hbond_found = true;
+            }
+            if i + 5 < n && same_chain(i, i + 5) && hbond(i + 5, i) < -0.5 {
+                turn5[i] = true;
+                hbond_found = true;
+            }
+            t.op(3);
         }
+        // Alpha-helices ('H'): two consecutive 4-turns on the same chain.
         for i in 1..n.saturating_sub(4) {
-            if turn4[i - 1] && turn4[i] {
+            if turn4[i - 1] && turn4[i] && same_chain(i - 1, i + 4) {
                 for slot in ss.iter_mut().skip(i).take(4) {
                     *slot = 'H';
                 }
             }
         }
+        // Collect all parallel & antiparallel beta-bridges (requiring chain continuity across i-1..=i+1 and j-1..=j+1).
+        let mut bridges: Vec<(usize, usize, bool)> = Vec::new();
+        for i in 1..n.saturating_sub(1) {
+            let same_i = res[i - 1].chain == res[i].chain && res[i].chain == res[i + 1].chain;
+            for j in i + 3..n.saturating_sub(1) {
+                let same_j = res[j - 1].chain == res[j].chain && res[j].chain == res[j + 1].chain;
+                let anti = (hbond(i, j) < -0.5 && hbond(j, i) < -0.5)
+                    || (same_i && same_j && hbond(j + 1, i - 1) < -0.5 && hbond(i + 1, j - 1) < -0.5);
+                let para = same_i
+                    && same_j
+                    && ((hbond(j, i - 1) < -0.5 && hbond(i + 1, j) < -0.5)
+                        || (hbond(i, j - 1) < -0.5 && hbond(j + 1, i) < -0.5));
+                if anti {
+                    hbond_found = true;
+                    bridges.push((i, j, false));
+                }
+                if para {
+                    hbond_found = true;
+                    bridges.push((i, j, true));
+                }
+            }
+        }
+        // Group bridges into ladders (consecutive bridges or standard DSSP beta-bulges up to 1×4).
+        let mut in_ladder = vec![false; bridges.len()];
+        for a in 0..bridges.len() {
+            let (i1, j1, par1) = bridges[a];
+            for b in (a + 1)..bridges.len() {
+                let (i2, j2, par2) = bridges[b];
+                if par1 != par2 || res[i1].chain != res[i2].chain || res[j1].chain != res[j2].chain {
+                    continue;
+                }
+                let linked = if par1 {
+                    i2 > i1 && j2 > j1 && ((i2 - i1 == 1 && j2 - j1 == 1) || (i2 - i1 <= 2 && j2 - j1 <= 5) || (i2 - i1 <= 5 && j2 - j1 <= 2))
+                } else {
+                    i2 > i1 && j2 < j1 && ((i2 - i1 == 1 && j1 - j2 == 1) || (i2 - i1 <= 2 && j1 - j2 <= 5) || (i2 - i1 <= 5 && j1 - j2 <= 2))
+                };
+                if linked {
+                    in_ladder[a] = true;
+                    in_ladder[b] = true;
+                }
+            }
+        }
+        // Extended strands ('E') have priority over isolated bridges ('B'); both yield to 'H'.
+        for (idx, &(i, j, _)) in bridges.iter().enumerate() {
+            if in_ladder[idx] {
+                if ss[i] != 'H' {
+                    ss[i] = 'E';
+                }
+                if ss[j] != 'H' {
+                    ss[j] = 'E';
+                }
+            } else {
+                if ss[i] == 'C' {
+                    ss[i] = 'B';
+                }
+                if ss[j] == 'C' {
+                    ss[j] = 'B';
+                }
+            }
+        }
+        // 3_10 helices ('G'): two consecutive 3-turns on the same chain.
         for i in 1..n.saturating_sub(3) {
-            if turn3[i - 1] && turn3[i] {
+            if turn3[i - 1] && turn3[i] && same_chain(i - 1, i + 3) {
                 for slot in ss.iter_mut().skip(i).take(3) {
                     if *slot == 'C' {
                         *slot = 'G';
@@ -623,23 +847,18 @@ pub fn dssp_backbone(res: &[BackboneRes], t: &mut Tracer) -> (Vec<char>, Vec<(Op
                 }
             }
         }
-        for i in 1..n.saturating_sub(1) {
-            for j in i + 3..n.saturating_sub(1) {
-                let antiparallel = (hbond(i, j) < -0.5 && hbond(j, i) < -0.5) || (hbond(j + 1, i - 1) < -0.5 && hbond(i + 1, j - 1) < -0.5);
-                let parallel = (hbond(j, i - 1) < -0.5 && hbond(i + 1, j) < -0.5) || (hbond(i, j - 1) < -0.5 && hbond(j + 1, i) < -0.5);
-                if antiparallel || parallel {
-                    hbond_found = true;
-                    if ss[i] == 'C' {
-                        ss[i] = 'E';
-                    }
-                    if ss[j] == 'C' {
-                        ss[j] = 'E';
+        // Pi-helices ('I'): two consecutive 5-turns on the same chain.
+        for i in 1..n.saturating_sub(5) {
+            if turn5[i - 1] && turn5[i] && same_chain(i - 1, i + 5) {
+                for slot in ss.iter_mut().skip(i).take(5) {
+                    if *slot == 'C' {
+                        *slot = 'I';
                     }
                 }
             }
         }
         for i in 0..n {
-            if ss[i] == 'C' && (turn4[i] || turn3[i]) {
+            if ss[i] == 'C' && (turn4[i] || turn3[i] || turn5[i]) {
                 ss[i] = 'T';
             }
         }
@@ -654,7 +873,7 @@ pub fn dssp_backbone(res: &[BackboneRes], t: &mut Tracer) -> (Vec<char>, Vec<(Op
                 } else if (-175.0..=-70.0).contains(&phi) && (80.0..=180.0).contains(&psi) {
                     ss[i] = 'E';
                 }
-            } else if i + 4 < n && (0..2).all(|k| (4.6..6.0).contains(&bio::dist(res[i + k].ca, res[i + k + 3].ca))) {
+            } else if i + 4 < n && same_chain(i, i + 4) && (0..2).all(|k| (4.6..6.0).contains(&bio::dist(res[i + k].ca, res[i + k + 3].ca))) {
                 for slot in ss.iter_mut().skip(i).take(5) {
                     *slot = 'H';
                 }
@@ -663,9 +882,9 @@ pub fn dssp_backbone(res: &[BackboneRes], t: &mut Tracer) -> (Vec<char>, Vec<(Op
     }
 
     let pts: Vec<[f64; 2]> = rama.iter().filter_map(|&(a, b)| Some([a?, b?])).collect();
-    let label: Vec<f64> = ss.iter().zip(&rama).filter(|(_, &(a, b))| a.is_some() && b.is_some()).map(|(&c, _)| match c { 'H' | 'G' => 0.0, 'E' => 1.0, _ => 2.0 }).collect();
-    let hh = ss.iter().filter(|&&c| c == 'H' || c == 'G').count();
-    let ee = ss.iter().filter(|&&c| c == 'E').count();
+    let label: Vec<f64> = ss.iter().zip(&rama).filter(|(_, &(a, b))| a.is_some() && b.is_some()).map(|(&c, _)| match c { 'H' | 'G' | 'I' => 0.0, 'E' | 'B' => 1.0, _ => 2.0 }).collect();
+    let hh = ss.iter().filter(|&&c| matches!(c, 'H' | 'G' | 'I')).count();
+    let ee = ss.iter().filter(|&&c| matches!(c, 'E' | 'B')).count();
     t.step(
         format!("DSSP: {hh} helix · {ee} strand · {} coil/turn", n.saturating_sub(hh + ee)),
         Frame::Points { pts, path: vec![], segs: vec![], hi: vec![], label },
@@ -705,12 +924,73 @@ pub fn contact_order(ca: &[[f64; 3]], cut: f64, min_sep: usize, t: &mut Tracer) 
     (rco, rg, count, end_to_end)
 }
 
-// ---------------------------------------------------------------- 3Di-Style Structural Alphabet
+// ---------------------------------------------------------------- Local-Frame 3Di-Inspired Structural Alphabet
 
 const ALPHA_3DI: &[u8; 20] = b"ACDEFGHIKLMNPQRSTVWY";
 
-/// Encode a C-alpha trace into a 20-letter rotation-invariant local tertiary structural alphabet
-/// based on nearest non-sequential neighbor geometry in the local backbone frame.
+/// Build a right-handed orthonormal local backbone frame `(u, nv, w)` at residue `i` (`n >= 3`),
+/// using `(ca[0], ca[1], ca[2])` at the N-terminus and `(ca[n-3], ca[n-2], ca[n-1])` at the
+/// C-terminus so terminal frames never collapse to `[0, 0, 0]`.
+fn local_backbone_frame(ca: &[[f64; 3]], i: usize) -> ([f64; 3], [f64; 3], [f64; 3]) {
+    let n = ca.len();
+    let (a, b, c) = if i == 0 {
+        (ca[0], ca[1], ca[2])
+    } else if i + 1 == n {
+        (ca[n - 3], ca[n - 2], ca[n - 1])
+    } else {
+        (ca[i - 1], ca[i], ca[i + 1])
+    };
+    let u_raw = if i == 0 {
+        sub3(b, a)
+    } else if i + 1 == n {
+        sub3(c, b)
+    } else {
+        sub3(c, a)
+    };
+    let un = norm3(u_raw).max(1e-9);
+    let u = [u_raw[0] / un, u_raw[1] / un, u_raw[2] / un];
+
+    let mut n_raw = cross3(u, sub3(c, b));
+    if norm3(n_raw) < 1e-6 {
+        n_raw = cross3(u, sub3(b, a));
+    }
+    if norm3(n_raw) < 1e-6 {
+        // Collinear local triplet: find nearest non-collinear C-alpha to preserve rigid-motion invariance.
+        for delta in 2..n {
+            for cand in [i.checked_add(delta), i.checked_sub(delta)].into_iter().flatten() {
+                if cand < n {
+                    let try_n = cross3(u, sub3(ca[cand], ca[i]));
+                    if norm3(try_n) >= 1e-6 {
+                        n_raw = try_n;
+                        break;
+                    }
+                }
+            }
+            if norm3(n_raw) >= 1e-6 {
+                break;
+            }
+        }
+    }
+    let nn = norm3(n_raw);
+    let nv = if nn >= 1e-9 {
+        [n_raw[0] / nn, n_raw[1] / nn, n_raw[2] / nn]
+    } else {
+        // Entire chain is a degenerate straight line: construct an arbitrary perpendicular unit vector.
+        let ref_v = if u[0].abs() < 0.9 { [1.0, 0.0, 0.0] } else { [0.0, 1.0, 0.0] };
+        let tmp = cross3(u, ref_v);
+        let tn = norm3(tmp).max(1e-9);
+        [tmp[0] / tn, tmp[1] / tn, tmp[2] / tn]
+    };
+    let w_raw = cross3(nv, u);
+    let wn = norm3(w_raw).max(1e-9);
+    let w = [w_raw[0] / wn, w_raw[1] / wn, w_raw[2] / wn];
+    (u, nv, w)
+}
+
+/// Encode a C-alpha trace into a 20-letter rotation- and translation-invariant local-frame
+/// 3Di-inspired geometric structural alphabet (5 tertiary distance bins × 4 local-frame angular
+/// quadrants; a geometric local-frame discretization inspired by Foldseek's 3Di, not Foldseek's
+/// trained VQ-VAE encoder).
 pub fn foldseek_3di_encode(ca: &[[f64; 3]], t: &mut Tracer) -> String {
     let n = ca.len();
     if n < 4 {
@@ -718,18 +998,8 @@ pub fn foldseek_3di_encode(ca: &[[f64; 3]], t: &mut Tracer) -> String {
     }
     let mut out = String::with_capacity(n);
     for i in 0..n {
-        // Local orthonormal frame from (CA[i-1], CA[i], CA[i+1]).
-        let p_prev = ca[i.saturating_sub(1)];
         let p_cur = ca[i];
-        let p_next = ca[(i + 1).min(n - 1)];
-        let u_raw = sub3(p_next, p_prev);
-        let un = norm3(u_raw).max(1e-6);
-        let u = [u_raw[0] / un, u_raw[1] / un, u_raw[2] / un];
-        let v_raw = sub3(p_next, p_cur);
-        let n_raw = cross3(u, v_raw);
-        let nn = norm3(n_raw).max(1e-6);
-        let nv = [n_raw[0] / nn, n_raw[1] / nn, n_raw[2] / nn];
-        let w = cross3(nv, u);
+        let (u, _nv, w) = local_backbone_frame(ca, i);
 
         // Nearest tertiary partner with |j - i| >= 2.
         let mut best_j = None;
@@ -760,14 +1030,101 @@ pub fn foldseek_3di_encode(ca: &[[f64; 3]], t: &mut Tracer) -> String {
         };
         out.push(code);
     }
-    t.step(format!("Encoded {} residues into 3Di structural alphabet", out.len()), Frame::Text { text: out.clone(), pat: String::new(), at: 0, hi: vec![], table: vec![] });
+    t.step(format!("Encoded {} residues into local-frame 3Di-inspired structural alphabet", out.len()), Frame::Text { text: out.clone(), pat: String::new(), at: 0, hi: vec![], table: vec![] });
     out
 }
 
-/// Local structural Smith–Waterman alignment over two 3Di strings.
+/// Symmetric 20×20 log-odds-style substitution score for the local-frame 3Di-inspired structural
+/// alphabet (`state = d_bin * 4 + a_bin`, negative expected random score for local Smith–Waterman).
+pub fn structural_3di_score(a: u8, b: u8) -> f64 {
+    let idx = |ch: u8| ALPHA_3DI.iter().position(|&x| x == ch.to_ascii_uppercase());
+    let (Some(ia), Some(ib)) = (idx(a), idx(b)) else {
+        return -2.0;
+    };
+    let (d1, a1) = (ia / 4, ia % 4);
+    let (d2, a2) = (ib / 4, ib % 4);
+    let dd = d1.abs_diff(d2);
+    let da = (a1 ^ a2).count_ones();
+    match (dd, da) {
+        (0, 0) => 6.0,
+        (0, 1) => 2.0,
+        (0, 2) => -2.0,
+        (1, 0) => 3.0,
+        (1, 1) => 0.0,
+        (1, 2) => -3.0,
+        (2, 0) => -1.0,
+        (2, 1) => -3.0,
+        (2, 2) => -5.0,
+        (3, 0) => -3.0,
+        (3, 1) => -4.0,
+        (3, 2) => -6.0,
+        (4, 0) => -5.0,
+        (4, 1) => -6.0,
+        _ => -7.0,
+    }
+}
+
+/// Local structural Smith–Waterman alignment over two local-frame 3Di-inspired strings using the
+/// 20×20 geometric-state substitution matrix (`gap = -4.0`).
 pub fn foldseek_3di_align(a: &str, b: &str, t: &mut Tracer) -> (f64, String, String) {
-    let aln = sw(a, b, 2.0, -1.0, -2.0, t);
-    (aln.score, aln.a, aln.b)
+    let (xa, xb) = (a.as_bytes(), b.as_bytes());
+    let (n, m) = (xa.len(), xb.len());
+    let gap = -4.0f64;
+    let mut h = vec![vec![0.0f64; m + 1]; n + 1];
+    let mut bt = vec![vec![0u8; m + 1]; n + 1]; // 0=stop, 1=diag, 2=up, 3=left
+    let (mut best_s, mut bi, mut bj) = (0.0f64, 0usize, 0usize);
+    for i in 1..=n {
+        for j in 1..=m {
+            let d = h[i - 1][j - 1] + structural_3di_score(xa[i - 1], xb[j - 1]);
+            let u = h[i - 1][j] + gap;
+            let l = h[i][j - 1] + gap;
+            let (v, dir) = if d >= u && d >= l && d > 0.0 {
+                (d, 1)
+            } else if u >= l && u > 0.0 {
+                (u, 2)
+            } else if l > 0.0 {
+                (l, 3)
+            } else {
+                (0.0, 0)
+            };
+            h[i][j] = v;
+            bt[i][j] = dir;
+            if v > best_s {
+                best_s = v;
+                bi = i;
+                bj = j;
+            }
+            t.op(1);
+        }
+    }
+    let (mut aa, mut bb) = (Vec::new(), Vec::new());
+    let (mut i, mut j) = (bi, bj);
+    while i > 0 && j > 0 && bt[i][j] != 0 {
+        match bt[i][j] {
+            1 => {
+                aa.push(xa[i - 1]);
+                bb.push(xb[j - 1]);
+                i -= 1;
+                j -= 1;
+            }
+            2 => {
+                aa.push(xa[i - 1]);
+                bb.push(b'-');
+                i -= 1;
+            }
+            _ => {
+                aa.push(b'-');
+                bb.push(xb[j - 1]);
+                j -= 1;
+            }
+        }
+    }
+    aa.reverse();
+    bb.reverse();
+    let sa = String::from_utf8_lossy(&aa).into_owned();
+    let sb = String::from_utf8_lossy(&bb).into_owned();
+    t.step(format!("Local 3Di-inspired alignment score {best_s:.1}"), Frame::Text { text: sa.clone(), pat: sb.clone(), at: i, hi: vec![], table: vec![] });
+    (best_s, sa, sb)
 }
 
 // ---------------------------------------------------------------- Protein Physicochemistry
@@ -800,22 +1157,49 @@ fn aa_props(c: char) -> (f64, f64) {
     }
 }
 
-/// Net charge at a given pH using standard Henderson–Hasselbalch pKa values (Bjellqvist / ExPASy).
+/// Net charge at a given pH using Bjellqvist / ExPASy ProtParam residue-specific N- and C-terminal
+/// pKa values (Bjellqvist et al. 1993/1994) and Henderson–Hasselbalch side-chain equilibria.
 pub fn net_charge_at_ph(seq: &str, ph: f64) -> f64 {
-    let mut pos = 1.0 / (1.0 + 10f64.powf(ph - 8.0)); // N-terminus
-    let mut neg = 1.0 / (1.0 + 10f64.powf(3.1 - ph)); // C-terminus
-    for c in seq.chars() {
-        match c.to_ascii_uppercase() {
-            'K' => pos += 1.0 / (1.0 + 10f64.powf(ph - 10.0)),
-            'R' => pos += 1.0 / (1.0 + 10f64.powf(ph - 12.0)),
-            'H' => pos += 1.0 / (1.0 + 10f64.powf(ph - 6.0)),
-            'D' => neg += 1.0 / (1.0 + 10f64.powf(4.05 - ph)),
-            'E' => neg += 1.0 / (1.0 + 10f64.powf(4.45 - ph)),
-            'C' => neg += 1.0 / (1.0 + 10f64.powf(9.0 - ph)),
-            'Y' => neg += 1.0 / (1.0 + 10f64.powf(10.0 - ph)),
-            _ => {}
-        }
+    let mut residues = seq.chars().filter(|c| c.is_ascii_alphabetic()).map(|c| c.to_ascii_uppercase());
+    let Some(first) = residues.next() else {
+        return 0.0;
+    };
+    let mut last = first;
+    // Residue-specific N-terminal pKa (Bjellqvist / ExPASy).
+    let pk_n = match first {
+        'A' => 7.59,
+        'M' => 7.00,
+        'S' => 6.93,
+        'P' => 8.36,
+        'T' => 6.82,
+        'V' => 7.44,
+        'E' => 7.70,
+        _ => 7.50,
+    };
+    let mut pos = 1.0 / (1.0 + 10f64.powf(ph - pk_n));
+    let mut neg = 0.0;
+    let mut add_side = |c: char| match c {
+        'K' => pos += 1.0 / (1.0 + 10f64.powf(ph - 10.0)),
+        'R' => pos += 1.0 / (1.0 + 10f64.powf(ph - 12.0)),
+        'H' => pos += 1.0 / (1.0 + 10f64.powf(ph - 5.98)),
+        'D' => neg += 1.0 / (1.0 + 10f64.powf(4.05 - ph)),
+        'E' => neg += 1.0 / (1.0 + 10f64.powf(4.45 - ph)),
+        'C' => neg += 1.0 / (1.0 + 10f64.powf(9.0 - ph)),
+        'Y' => neg += 1.0 / (1.0 + 10f64.powf(10.0 - ph)),
+        _ => {}
+    };
+    add_side(first);
+    for c in residues {
+        add_side(c);
+        last = c;
     }
+    // Residue-specific C-terminal pKa (Bjellqvist / ExPASy).
+    let pk_c = match last {
+        'D' => 4.55,
+        'E' => 4.75,
+        _ => 3.55,
+    };
+    neg += 1.0 / (1.0 + 10f64.powf(pk_c - ph));
     pos - neg
 }
 
@@ -977,8 +1361,8 @@ fn r_dssp(i: &Input, t: &mut Tracer) -> Res {
     let bb = demo_helix_backbone(n);
     let (ss, _) = dssp_backbone(&bb, t);
     let s: String = ss.into_iter().collect();
-    let h = s.chars().filter(|&c| c == 'H' || c == 'G').count();
-    let e_cnt = s.chars().filter(|&c| c == 'E').count();
+    let h = s.chars().filter(|&c| matches!(c, 'H' | 'G' | 'I')).count();
+    let e_cnt = s.chars().filter(|&c| matches!(c, 'E' | 'B')).count();
     Ok(obj! { "ss" => s, "helix" => h, "strand" => e_cnt, "coil" => n.saturating_sub(h + e_cnt) })
 }
 
@@ -1027,8 +1411,8 @@ pub fn entries() -> Vec<Entry> {
             .param("n", 36.0, 16.0, 120.0, "residues")
             .param("sub_cutoff", 7.0, 2.0, 15.0, "sub-domain PAE cutoff (Å)")
             .param("merge_cutoff", 15.0, 5.0, 25.0, "inter-domain merge cutoff (Å)")
-            .about("Detects rigidly folded protein domains directly from an AlphaFold Predicted Aligned Error (PAE) matrix. | Groups residues with low mutual sliding-window PAE into sub-domains, then merges domains with confident interfaces. | Separates rigid domains from flexible linkers.")
-            .refs("Varadi et al. 2022, NAR 50:D439; Jumper et al. 2021, Nature 596:583")
+            .about("Detects rigidly folded protein domains (including discontinuous/inserted domains) from an AlphaFold Predicted Aligned Error (PAE) matrix. | Builds a weighted residue-affinity graph from low mutual PAE pairs, clusters communities via Leiden, and merges domains with confident interfaces. | Separates rigid contiguous or discontinuous domains from flexible linkers.")
+            .refs("Varadi et al. 2022, NAR 50:D439; Jumper et al. 2021, Nature 596:583; Croll 2022")
             .related("bio.plddt_confidence,bio.contact_order")
             .eq("\\mathrm{PAE}_{i,j} = \\mathbb{E}[\\|\\mathbf{x}_j^{\\text{pred}} - \\mathbf{x}_j^{\\text{true}}\\|_{T_i}]"),
         e("bio.tm_score", "TM-score & GDT-TS structural alignment", F, "structure alignment", Series, SP, "O(n)", "O(n)", r_tm)
@@ -1058,10 +1442,10 @@ pub fn entries() -> Vec<Entry> {
             .refs("Plaxco, Simons & Baker 1998, J Mol Biol 277:985")
             .related("bio.pae_domains,bio.dssp_ss")
             .eq("\\mathrm{RCO} = \\frac{1}{L\\cdot N_c}\\sum_{(i,j)\\in C} |i-j|"),
-        e("bio.foldseek_3di", "3Di structural alphabet & alignment", F, "structure search", Text, SP, "O(n²)", "O(n²)", r_3di)
+        e("bio.foldseek_3di", "Local-frame 3Di-inspired structural alphabet", F, "structure search", Text, SP, "O(n²)", "O(n²)", r_3di)
             .param("n", 20.0, 8.0, 80.0, "residues")
-            .about("Turns a 3-D protein backbone into a 20-letter rotation-invariant structural sequence and aligns it locally. | Encodes each residue's nearest non-sequential 3-D partner in the local backbone frame, enabling sequence-speed structural search. | Local backbone-frame 3Di encoding.")
-            .refs("van Kempen et al. 2024, Nature Biotechnology 42:243")
+            .about("Turns a 3-D protein backbone into a 20-letter rotation-invariant geometric structural sequence and aligns it locally with a 20×20 state substitution matrix. | Quantizes each residue's nearest non-sequential 3-D partner into 5 distance bins × 4 local backbone-frame angular quadrants (inspired by Foldseek's 3Di, not Foldseek's trained VQ-VAE neural encoder). | Local-frame 3Di-inspired geometric alphabet.")
+            .refs("van Kempen et al. 2024, Nature Biotechnology 42:243 (3Di concept)")
             .related("bio.tm_score,bio.smith_waterman")
             .eq("s_i = Q\\bigl(d_{i,j^*},\\,\\cos\\theta_u,\\,\\cos\\theta_w\\bigr)\\in\\Sigma_{20}"),
         e("bio.protein_physicochem", "Protein hydropathy, MW & isoelectric point", F, "sequence physicochemistry", Series, ST, "O(n)", "O(n)", r_phys)
@@ -1143,5 +1527,177 @@ mod tests {
         assert!(pd.get("pi").and_then(Json::as_f64).unwrap() < 3.5);
         assert!(pk.get("charge_ph74").and_then(Json::as_f64).unwrap() > 8.0);
         assert!(pd.get("charge_ph74").and_then(Json::as_f64).unwrap() < -8.0);
+        // Bjellqvist / ExPASy residue-specific N- and C-terminal pKa differentiation:
+        // N-terminal Pro (pKa 8.36) is more positively charged at pH 7.4 than N-terminal Thr (pKa 6.82).
+        assert!(net_charge_at_ph("PAAA", 7.4) > net_charge_at_ph("TAAA", 7.4) + 0.5);
+        // C-terminal Glu (pKa 4.75) is less negatively charged at pH 4.0 than C-terminal Ala (pKa 3.55).
+        assert!(net_charge_at_ph("AAAE", 4.0) > net_charge_at_ph("AAAA", 4.0) + 0.3);
+        assert_eq!(net_charge_at_ph("", 7.4), 0.0);
+    }
+
+    #[test]
+    fn pae_leiden_detects_discontinuous_inserted_domains() {
+        // Domain A = residues 0..15 U 35..50 (inserted Domain B = 17..33), linkers at 15..17 and 33..35.
+        let n = 50;
+        let mut pae = vec![vec![24.0; n]; n];
+        for r in 0..n {
+            for c in 0..n {
+                let in_a = |i: usize| !(15..35).contains(&i);
+                let in_b = |i: usize| (17..33).contains(&i);
+                if (in_a(r) && in_a(c)) || (in_b(r) && in_b(c)) {
+                    pae[r][c] = 1.6;
+                }
+            }
+        }
+        let rep = analyze_pae(&pae);
+        assert_eq!(rep.domains.len(), 2, "got {:?}", rep.domains);
+        assert_eq!(rep.domains[0].segments, vec![(1, 15), (36, 50)]);
+        assert_eq!(rep.domains[1].segments, vec![(18, 33)]);
+        assert_eq!(rep.residue_domain[0], Some(0));
+        assert_eq!(rep.residue_domain[49], Some(0));
+        assert_eq!(rep.residue_domain[20], Some(1));
+        assert_eq!(rep.residue_domain[15], None);
+        assert!(rep.domains[0].mean_intra_pae < 3.0);
+        assert!(rep.inter_domain_pae[0].2 > 20.0);
+    }
+
+    #[test]
+    fn gdt_ts_independent_cutoffs_l_target_and_nw_alignment() {
+        // Full 60-res reference vs 15-res exact fragment: TM-score must normalize by L_target=60 (not 15).
+        let full = demo_helix_backbone(60);
+        let full_ca: Vec<[f64; 3]> = full.iter().map(|r| r.ca).collect();
+        let frag = &full_ca[..15];
+        let cmp = tm_align_coords(frag, &full_ca, &mut Tracer::quiet());
+        assert!(cmp.tm_score < 0.35, "fragment TM-score should be normalized by L_target=60, got {}", cmp.tm_score);
+        assert!(cmp.gdt_ts <= 0.25 + 1e-6, "fragment GDT-TS should be <= 15/60, got {}", cmp.gdt_ts);
+
+        // Two-domain hinge movement: 1 Å superposition aligns Domain 1 tightly, while 8 Å can capture both.
+        let mut ref_pts = Vec::new();
+        let mut mod_pts = Vec::new();
+        for i in 0..20 {
+            let a = i as f64 * 1.1;
+            let p = [3.0 * a.cos(), 3.0 * a.sin(), 1.5 * i as f64];
+            ref_pts.push(p);
+            mod_pts.push(p);
+        }
+        for i in 0..20 {
+            let a = i as f64 * 1.1;
+            let p = [3.0 * a.cos(), 3.0 * a.sin(), 35.0 + 1.5 * i as f64];
+            ref_pts.push(p);
+            // Translate second domain by 5 Å -> outside 1/2/4 Å when domain 1 is aligned, but within 8 Å if balanced!
+            mod_pts.push([p[0] + 5.0, p[1], p[2]]);
+        }
+        let hinge = tm_align_coords(&mod_pts, &ref_pts, &mut Tracer::quiet());
+        assert!(hinge.gdt_ts > 0.65, "independent-cutoff GDT-TS should capture both domains at 8 Å, got {}", hinge.gdt_ts);
+
+        // compare_structures with offset residue numbering falls back to NW alignment cleanly.
+        let make_struct = |offset: i32, shift: f64| -> Structure {
+            let seq = ["ALA", "CYS", "ASP", "GLU", "PHE", "GLY", "HIS", "ILE", "LYS", "LEU", "MET", "ASN", "PRO", "GLN", "ARG", "SER"];
+            let mut s = Structure::default();
+            for (i, &rn) in seq.iter().enumerate() {
+                let a = i as f64 * 1.74;
+                s.atoms.push(bio::Atom {
+                    serial: i as u32 + 1,
+                    name: "CA".into(),
+                    res_name: rn.into(),
+                    chain: "A".into(),
+                    res_seq: offset + i as i32,
+                    xyz: [2.3 * a.cos() + shift, 2.3 * a.sin(), 1.5 * i as f64],
+                    element: "C".into(),
+                    b: 90.0,
+                    hetero: false,
+                });
+            }
+            s
+        };
+        let s_pred = make_struct(1, 5.0);
+        let s_exp = make_struct(101, 0.0);
+        let sc = compare_structures(&s_pred, &s_exp);
+        assert_eq!(sc.n_aligned, 16);
+        assert!((sc.tm_score - 1.0).abs() < 1e-6, "NW-paired tm={}", sc.tm_score);
+    }
+
+    #[test]
+    fn dssp_proline_chain_breaks_and_3di_terminal_frames() {
+        // Proline inside an alpha helix lacks amide H -> breaks turn4 donors at those residues.
+        let mut bb = demo_helix_backbone(20);
+        for r in &mut bb[8..13] {
+            r.res_name = "PRO".into();
+        }
+        let (ss_pro, _) = dssp_backbone(&bb, &mut Tracer::quiet());
+        assert_eq!(ss_pro[3], 'H', "N-terminal ALA helix remains H: {ss_pro:?}");
+        assert_ne!(ss_pro[9], 'H', "PRO-broken core must not be H: {ss_pro:?}");
+
+        // Chain break at residue 8 prevents helices from bridging across A->B.
+        let mut bb_break = demo_helix_backbone(16);
+        for r in bb_break.iter_mut().skip(8) {
+            r.chain = "B".into();
+        }
+        let (ss_br, _) = dssp_backbone(&bb_break, &mut Tracer::quiet());
+        assert_ne!(ss_br[7], 'H', "last residue of chain A cannot bridge into chain B: {ss_br:?}");
+        assert_ne!(ss_br[8], 'H', "first residue of chain B cannot bridge from chain A: {ss_br:?}");
+
+        // Synthetic isolated antiparallel beta-bridge -> 'B'; two consecutive bridges -> 'E'.
+        let make_res = |idx: i32, c: [f64; 3], o: [f64; 3], n: [f64; 3]| BackboneRes {
+            chain: "A".into(),
+            res_seq: idx,
+            res_name: "ALA".into(),
+            n: Some(n),
+            ca: [n[0], n[1], n[2] + 1.0],
+            c: Some(c),
+            o: Some(o),
+            plddt: 95.0,
+        };
+        let mut bridge_bb: Vec<BackboneRes> = (0..12)
+            .map(|k| make_res(k + 1, [k as f64 * 20.0, 0.0, 0.0], [k as f64 * 20.0, 1.23, 0.0], [k as f64 * 20.0 + 1.0, 0.0, 0.0]))
+            .collect();
+        // Place residue 2 (C=O pointing +y, H pointing -y) opposite residue 8 (C=O pointing -y, H pointing +y) at ~2.9 Å N..O.
+        bridge_bb[1].c = Some([0.0, 0.0, 0.0]);
+        bridge_bb[1].o = Some([0.0, 1.23, 0.0]);
+        bridge_bb[2].n = Some([0.0, 2.9, 0.0]); // H along C1-O1 = (0, -1, 0) -> H2 at (0, 1.89, 0)
+        bridge_bb[2].c = Some([3.0, 2.9, 0.0]);
+        bridge_bb[2].o = Some([3.0, 1.67, 0.0]);
+        bridge_bb[7].c = Some([3.0, 0.0, 0.0]);
+        bridge_bb[7].o = Some([3.0, -1.23, 0.0]);
+        bridge_bb[8].n = Some([3.0, -1.2, 0.0]); // H8 along C7-O7 = (0, +1, 0) -> H8 at (3, -0.19, 0) -> donor to O2(3, 1.67)
+        bridge_bb[8].c = Some([0.0, -1.2, 0.0]);
+        bridge_bb[8].o = Some([0.0, 0.03, 0.0]); // acceptor for H2(0, 1.89)
+        let (ss_b, _) = dssp_backbone(&bridge_bb, &mut Tracer::quiet());
+        assert_eq!(ss_b[2], 'B', "isolated single bridge should be 'B', got {ss_b:?}");
+        assert_eq!(ss_b[8], 'B', "isolated single bridge partner should be 'B', got {ss_b:?}");
+
+        // Synthetic ideal pi-helix (4.4 res/turn, i+5 -> i H-bond) -> 'I'.
+        let pi_bb: Vec<BackboneRes> = (0..16)
+            .map(|i| {
+                let a = i as f64 * (82.0f64).to_radians();
+                let z = 1.15 * i as f64;
+                let ca = [2.8 * a.cos(), 2.8 * a.sin(), z];
+                let a_n = a - 0.42;
+                let a_c = a + 0.44;
+                BackboneRes {
+                    chain: "A".into(),
+                    res_seq: i + 1,
+                    res_name: "ALA".into(),
+                    n: Some([2.1 * a_n.cos(), 2.1 * a_n.sin(), z - 0.45]),
+                    ca,
+                    c: Some([2.2 * a_c.cos(), 2.2 * a_c.sin(), z + 0.50]),
+                    o: Some([2.25 * (a_c + 0.05).cos(), 2.25 * (a_c + 0.05).sin(), z + 1.73]),
+                    plddt: 95.0,
+                }
+            })
+            .collect();
+        let (ss_pi, _) = dssp_backbone(&pi_bb, &mut Tracer::quiet());
+        assert!(ss_pi.contains(&'I'), "5-turn pi-helix should assign 'I', got {ss_pi:?}");
+
+        // Terminal local frames (i=0 and i=n-1) must be unit orthonormal (never [0,0,0]).
+        let ca: Vec<[f64; 3]> = demo_helix_backbone(12).iter().map(|r| r.ca).collect();
+        for i in [0, 1, ca.len() - 2, ca.len() - 1] {
+            let (u, nv, w) = local_backbone_frame(&ca, i);
+            assert!((norm3(u) - 1.0).abs() < 1e-6 && (norm3(nv) - 1.0).abs() < 1e-6 && (norm3(w) - 1.0).abs() < 1e-6, "degenerate frame at i={i}");
+            assert!(dot3(u, nv).abs() < 1e-6 && dot3(u, w).abs() < 1e-6 && dot3(nv, w).abs() < 1e-6);
+        }
+        // Substitution matrix: exact match > adjacent state > distant state.
+        assert!(structural_3di_score(b'A', b'A') > structural_3di_score(b'A', b'C'));
+        assert!(structural_3di_score(b'A', b'C') > structural_3di_score(b'A', b'Y'));
     }
 }

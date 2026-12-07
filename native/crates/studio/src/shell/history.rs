@@ -9,11 +9,24 @@ use crate::lang::{tr, tr_dyn, trf};
 use crate::results::{self, Record};
 use crate::Studio;
 
+/// Cached per-row display summary so opening History with hundreds of records does zero JSON
+/// serialization or Vec<Record> clones per frame.
+struct RowSummary {
+    id: String,
+    what: String,
+    right: String,
+    traceable: bool,
+    ask_label: String,
+    ask_data: String,
+}
+
 /// The popover's state, kept by the studio.
 #[derive(Default)]
 pub struct History {
     pub open: bool,
     records: Vec<Record>,
+    summaries: Vec<RowSummary>,
+    summary_lang: &'static str,
     /// Ids of the ticked runs (at most two).
     picked: Vec<String>,
 }
@@ -25,7 +38,33 @@ impl History {
             self.records = results::load("");
             self.records.reverse();
             self.picked.retain(|p| self.records.iter().any(|r| &r.id == p));
+            self.rebuild_summaries();
         }
+    }
+
+    fn rebuild_summaries(&mut self) {
+        self.summary_lang = crate::lang::code();
+        self.summaries = self
+            .records
+            .iter()
+            .map(|rec| {
+                let what = format!("{} · {} · {}", tr_dyn(&rec.kind), rec.model, rec.title);
+                let first = rec.metrics.first().map(|(k, v)| format!("{} {}", tr_dyn(k), crate::util::num(*v))).unwrap_or_default();
+                let right = format!("{first}  ·  {}", rec.when);
+                let traceable = crate::agentlab::traceable(rec);
+                let metrics: Vec<String> = rec.metrics.iter().map(|(k, v)| format!("{k}: {}", crate::util::num(*v))).collect();
+                let detail_short: String = rec.detail.to_compact().chars().take(3000).collect();
+                let ask_data = format!("result kind: {}\nmodel: {}\nwhat: {}\nwhen: {}\nmetrics: {}\ndetail: {}", rec.kind, rec.model, rec.title, rec.when, metrics.join(", "), detail_short);
+                RowSummary {
+                    id: rec.id.clone(),
+                    what,
+                    right,
+                    traceable,
+                    ask_label: trf("result {}", &[&rec.title]),
+                    ask_data,
+                }
+            })
+            .collect();
     }
 
     /// Tick or untick a run; a run of another kind than the ticked one starts a new pair.
@@ -96,41 +135,45 @@ impl Studio {
         if self.results.records.is_empty() {
             ui.label(list, &tr("Nothing yet: benchmarks, generations in Live and perplexity measurements appear here."), 12.0, Font::Regular, t.muted);
         }
-        let records = self.results.records.clone();
+        if self.results.summary_lang != crate::lang::code() || self.results.summaries.len() != self.results.records.len() {
+            self.results.rebuild_summaries();
+        }
         let mut clicked = None;
         let mut trace_pick: Option<String> = None;
-        let picked = self.results.picked.clone();
+        let summaries = &self.results.summaries;
+        let picked = &self.results.picked;
+        let ask_w = crate::components::ask::width(ui);
+        let ask_q = tr("What does this result tell me?");
+        let trace_lbl = tr("Trace");
+        let trace_tip = tr("Open this run as a trace in Agent lab");
+        let tw = ui.text_width(&trace_lbl, 11.0, Font::Medium) + 16.0;
+        let vis_top = list.y - 30.0;
+        let vis_bot = list.bottom() + 30.0;
         ui.scroll(id("results-history"), list, |ui, a| {
-            for (i, rec) in records.iter().enumerate() {
+            for (i, sum) in summaries.iter().enumerate() {
                 let y = a.y + i as f32 * 30.0;
+                if y + 28.0 < vis_top || y > vis_bot {
+                    continue;
+                }
                 let row = Rect::new(a.x, y, a.w, 28.0);
-                let mut on = picked.contains(&rec.id);
+                let mut on = picked.iter().any(|p| p == &sum.id);
                 if ui.checkbox(ui.at(row, 0.0, 22.0, y, 28.0), "", &mut on) {
                     clicked = Some(i);
                 }
-                let what = format!("{} · {} · {}", tr_dyn(&rec.kind), rec.model, rec.title);
-                ui.label(ui.at(row, 28.0, row.w * 0.62 - 28.0, y + 5.0, 18.0), &what, 12.0, Font::Regular, t.ink);
-                let first = rec.metrics.first().map(|(k, v)| format!("{} {}", tr_dyn(k), crate::util::num(*v))).unwrap_or_default();
-                let ask_w = crate::components::ask::width(ui);
-                // Runs made of steps (pipelines, investigations, model surgery) open as a trace.
-                let trace = crate::agentlab::traceable(rec);
-                let tl = tr("Trace");
-                let tw = if trace { ui.text_width(&tl, 11.0, Font::Medium) + 16.0 } else { 0.0 };
-                if trace {
+                ui.label(ui.at(row, 28.0, row.w * 0.62 - 28.0, y + 5.0, 18.0), &sum.what, 12.0, Font::Regular, t.ink);
+                if sum.traceable {
                     let tr_r = ui.at(row, row.w - ask_w - tw - 6.0, tw, y + 4.0, 20.0);
-                    if ui.button(tr_r, &tl, ButtonKind::Ghost) {
-                        trace_pick = Some(rec.id.clone());
+                    if ui.button(tr_r, &trace_lbl, ButtonKind::Ghost) {
+                        trace_pick = Some(sum.id.clone());
                     }
-                    ui.tooltip(tr_r, tr("Open this run as a trace in Agent lab"));
+                    ui.tooltip(tr_r, trace_tip.clone());
                 }
-                let right_w = ask_w + if trace { tw + 6.0 } else { 0.0 };
-                ui.label_right(ui.at(row, row.w * 0.62, (row.w * 0.38 - right_w - 6.0).max(20.0), y + 5.0, 18.0), &format!("{first}  ·  {}", rec.when), 11.0, Font::Regular, t.muted);
-                let metrics: Vec<String> = rec.metrics.iter().map(|(k, v)| format!("{k}: {}", crate::util::num(*v))).collect();
-                let data = format!("result kind: {}\nmodel: {}\nwhat: {}\nwhen: {}\nmetrics: {}\ndetail: {}", rec.kind, rec.model, rec.title, rec.when, metrics.join(", "), rec.detail.to_compact().chars().take(3000).collect::<String>());
-                crate::components::ask::pill(ui, ui.at(row, row.w - ask_w, ask_w, y + 4.0, 20.0), &tr("What does this result tell me?"), &trf("result {}", &[&rec.title]), &data);
+                let right_w = ask_w + if sum.traceable { tw + 6.0 } else { 0.0 };
+                ui.label_right(ui.at(row, row.w * 0.62, (row.w * 0.38 - right_w - 6.0).max(20.0), y + 5.0, 18.0), &sum.right, 11.0, Font::Regular, t.muted);
+                crate::components::ask::pill(ui, ui.at(row, row.w - ask_w, ask_w, y + 4.0, 20.0), &ask_q, &sum.ask_label, &sum.ask_data);
                 ui.canvas.fill_rect(Rect::new(row.x, row.bottom(), row.w, 1.0), t.grid);
             }
-            records.len() as f32 * 30.0
+            summaries.len() as f32 * 30.0
         });
         if let Some(id) = trace_pick {
             crate::agentlab::request_open(&format!("result:{id}"));
@@ -138,8 +181,8 @@ impl Studio {
             self.go(crate::workspace::Target { view: "Agent lab".into(), ..Default::default() });
         }
         if let Some(i) = clicked {
-            if let Some(r) = records.get(i) {
-                self.results.pick(r);
+            if let Some(r) = self.results.records.get(i).cloned() {
+                self.results.pick(&r);
             }
         }
         if let Some((a, b)) = self.results.pair() {

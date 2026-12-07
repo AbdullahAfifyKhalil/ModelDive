@@ -82,6 +82,11 @@ pub trait App {
     fn appearance(&self) -> Option<bool> {
         None
     }
+    /// Called when the user clicks the window close button (or presses Cmd-W / Alt-F4).
+    /// Return `false` to cancel closing (e.g. to prompt about unsaved work).
+    fn should_close(&mut self) -> bool {
+        true
+    }
     /// The application icon as PNG bytes, shown in the Dock, the taskbar or the title bar.
     fn icon(&self) -> Option<Vec<u8>> {
         None
@@ -219,7 +224,7 @@ pub fn render_offscreen_with(app: &mut dyn App, w: f32, h: f32, scale: f32, dark
     let mut canvas = Canvas::new((w * scale) as usize, (h * scale) as usize, scale);
     let mut text = Text::new();
     let dark = app.appearance().unwrap_or(dark);
-    let theme = Theme::for_frame(dark);
+    let theme = Theme::for_frame_with(dark, state.high_contrast);
     let default = [Input::default()];
     let inputs = if inputs.is_empty() { &default[..] } else { inputs };
     for input in inputs {

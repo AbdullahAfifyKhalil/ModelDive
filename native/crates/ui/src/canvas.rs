@@ -165,7 +165,17 @@ fn pack8(c: Color, coverage: f32) -> u32 {
     ((a * 255.0 + 0.5).clamp(0.0, 255.0) as u32) << 24 | q(c.r) << 16 | q(c.g) << 8 | q(c.b)
 }
 
-/// `blend` in integers, two channels at a time (within one step of it).
+/// Per-channel saturating addition of two packed 4×u8 pixels (matches NEON `vqaddq_u8`).
+#[inline(always)]
+fn add_sat_u8x4(a: u32, b: u32) -> u32 {
+    let lo = (a & 0x00FF_00FF) + (b & 0x00FF_00FF);
+    let hi = ((a >> 8) & 0x00FF_00FF) + ((b >> 8) & 0x00FF_00FF);
+    let lo_sat = (lo & 0x00FF_00FF) | (((lo & 0x0100_0100) >> 8).wrapping_mul(0xFF));
+    let hi_sat = (hi & 0x00FF_00FF) | (((hi & 0x0100_0100) >> 8).wrapping_mul(0xFF));
+    lo_sat | (hi_sat << 8)
+}
+
+/// `blend` in integers, two channels at a time (within one step of it), saturating per channel.
 #[inline]
 fn blend8(dst: &mut u32, src: u32) {
     if src == 0 {
@@ -182,7 +192,7 @@ fn blend8(dst: &mut u32, src: u32) {
         let t = v * inv + 0x0080_0080;
         ((t + ((t >> 8) & 0x00FF_00FF)) >> 8) & 0x00FF_00FF
     };
-    *dst = (mul(d & 0x00FF_00FF) | (mul((d >> 8) & 0x00FF_00FF) << 8)).wrapping_add(src);
+    *dst = add_sat_u8x4(mul(d & 0x00FF_00FF) | (mul((d >> 8) & 0x00FF_00FF) << 8), src);
 }
 
 /// Blend a constant premultiplied pixel `src` over a contiguous slice `dst`.
@@ -233,7 +243,7 @@ fn blend_row(dst: &mut [u32], src: u32) {
             let r0 = ((t0 + ((t0 >> 8) & 0x00FF_00FF)) >> 8) & 0x00FF_00FF;
             let t1 = ((d >> 8) & 0x00FF_00FF) * inv + 0x0080_0080;
             let r1 = ((t1 + ((t1 >> 8) & 0x00FF_00FF)) >> 8) & 0x00FF_00FF;
-            *p = (r0 | (r1 << 8)).wrapping_add(src);
+            *p = add_sat_u8x4(r0 | (r1 << 8), src);
         }
     }
 }
@@ -252,7 +262,7 @@ fn blend_mask_px(dst: &mut u32, rb_col: u32, ag_col: u32, sa: u32) {
     let o_rb = ((d_rb + ((d_rb >> 8) & 0x00FF_00FF)) >> 8) & 0x00FF_00FF;
     let d_ag = ((d >> 8) & 0x00FF_00FF) * inv + 0x0080_0080;
     let o_ag = ((d_ag + ((d_ag >> 8) & 0x00FF_00FF)) >> 8) & 0x00FF_00FF;
-    *dst = (o_rb | (o_ag << 8)).wrapping_add(src);
+    *dst = add_sat_u8x4(o_rb | (o_ag << 8), src);
 }
 
 /// Blend an alpha mask row `src_row` tinted with `solid` / `(rb_col, ag_col)` and opacity `ca`
@@ -539,8 +549,8 @@ mod par_clear {
 
     #[cfg(not(target_os = "macos"))]
     struct Pool {
-        workers: usize,
-        stripes: usize,
+        workers: AtomicUsize,
+        stripes: AtomicUsize,
         ptr: AtomicUsize,
         stride: AtomicUsize,
         x0: AtomicUsize,
@@ -563,11 +573,11 @@ mod par_clear {
     #[cfg(not(target_os = "macos"))]
     fn pool() -> &'static Pool {
         POOL.get_or_init(|| {
-            let stripes = std::thread::available_parallelism().map_or(4, |n| n.get().clamp(2, 4));
-            let workers = stripes - 1;
+            let want_stripes = std::thread::available_parallelism().map_or(4, |n| n.get().clamp(2, 4));
+            let want_workers = want_stripes - 1;
             let p: &'static Pool = Box::leak(Box::new(Pool {
-                workers,
-                stripes,
+                workers: AtomicUsize::new(0),
+                stripes: AtomicUsize::new(1),
                 ptr: AtomicUsize::new(0),
                 stride: AtomicUsize::new(0),
                 x0: AtomicUsize::new(0),
@@ -581,8 +591,10 @@ mod par_clear {
                 mu: Mutex::new(0),
                 cv: Condvar::new(),
             }));
-            for idx in 1..=workers {
-                let _ = std::thread::Builder::new().name(format!("canvas-fill-{idx}")).spawn(move || {
+            let mut spawned = 0usize;
+            for _ in 0..want_workers {
+                let idx = spawned + 1;
+                let res = std::thread::Builder::new().name(format!("canvas-fill-{idx}")).spawn(move || {
                     let mut last_gen = 0u64;
                     loop {
                         let mut cur = p.gen.load(Ordering::Acquire);
@@ -613,13 +625,19 @@ mod par_clear {
                         let base_y = p.y0.load(Ordering::Relaxed);
                         let h = p.h.load(Ordering::Relaxed);
                         let val = p.val.load(Ordering::Relaxed) as u32;
-                        let ry0 = base_y + h * idx / p.stripes;
-                        let ry1 = base_y + h * (idx + 1) / p.stripes;
+                        let stripes = p.stripes.load(Ordering::Acquire).max(1);
+                        let ry0 = base_y + h * idx / stripes;
+                        let ry1 = base_y + h * (idx + 1) / stripes;
                         unsafe { fill_stripe(ptr, stride, x0, w, ry0, ry1, val) };
                         p.done.fetch_add(1, Ordering::Release);
                     }
                 });
+                if res.is_ok() {
+                    spawned += 1;
+                }
             }
+            p.workers.store(spawned, Ordering::Release);
+            p.stripes.store(spawned + 1, Ordering::Release);
             p
         })
     }
@@ -646,11 +664,13 @@ mod par_clear {
         }
         #[cfg(not(target_os = "macos"))]
         {
-            if BUSY.swap(true, Ordering::Acquire) {
+            let p = pool();
+            let workers = p.workers.load(Ordering::Acquire);
+            if workers == 0 || BUSY.swap(true, Ordering::Acquire) {
                 fill_stripe(ptr, stride, x0, w, y0, y1, val);
                 return;
             }
-            let p = pool();
+            let stripes = workers + 1;
             p.ptr.store(ptr as usize, Ordering::Relaxed);
             p.stride.store(stride, Ordering::Relaxed);
             p.x0.store(x0, Ordering::Relaxed);
@@ -667,9 +687,15 @@ mod par_clear {
                 *guard = next;
                 p.cv.notify_all();
             }
-            fill_stripe(ptr, stride, x0, w, y0, y0 + h / p.stripes, val);
-            while p.done.load(Ordering::Acquire) < p.workers {
-                std::hint::spin_loop();
+            fill_stripe(ptr, stride, x0, w, y0, y0 + h / stripes, val);
+            let mut spins = 0u32;
+            while p.done.load(Ordering::Acquire) < workers {
+                if spins < 512 {
+                    std::hint::spin_loop();
+                    spins += 1;
+                } else {
+                    std::thread::yield_now();
+                }
             }
             BUSY.store(false, Ordering::Release);
         }
@@ -720,7 +746,7 @@ impl Canvas {
     /// Row `y` of the active pixel surface (owned `px` or attached external surface).
     #[inline(always)]
     pub fn row(&self, y: usize) -> &[u32] {
-        debug_assert!(y < self.h);
+        assert!(y < self.h, "Canvas::row y={y} out of bounds (h={})", self.h);
         if self.ext_ptr.is_null() {
             let start = y * self.w;
             &self.px[start..start + self.w]
@@ -732,7 +758,7 @@ impl Canvas {
     /// Mutable row `y` of the active pixel surface (owned `px` or attached external surface).
     #[inline(always)]
     pub fn row_mut(&mut self, y: usize) -> &mut [u32] {
-        debug_assert!(y < self.h);
+        assert!(y < self.h, "Canvas::row_mut y={y} out of bounds (h={})", self.h);
         if self.ext_ptr.is_null() {
             let start = y * self.w;
             &mut self.px[start..start + self.w]
@@ -755,6 +781,9 @@ impl Canvas {
                 self.px.reserve(target.saturating_sub(self.px.len()));
             }
             self.px.resize(n, 0);
+            if self.px.capacity() > n.saturating_mul(4).max(65_536) {
+                self.px.shrink_to(n.saturating_add(n / 2));
+            }
         }
         self.scale = scale;
         self.clip.clear();
@@ -917,9 +946,13 @@ impl Canvas {
         }
         let s = self.scale;
         let n = (size * s).clamp(1.0, 256.0) as usize;
-        let (px, py) = ((x * s) as usize, (y * s) as usize);
+        let px = ((x * s).max(0.0) as usize).min(self.w);
+        let py = ((y * s).max(0.0) as usize).min(self.h);
         let packed = pack8(c, 1.0);
         let x1 = px.saturating_add(n).min(self.w);
+        if px >= x1 {
+            return;
+        }
         for yy in py..py.saturating_add(n).min(self.h) {
             let row = self.row_mut(yy);
             for p in &mut row[px..x1] {
@@ -1334,6 +1367,45 @@ impl Canvas {
         }
     }
 
+    /// Draw a premultiplied BGRA pixel buffer (e.g. color emoji glyphs) whose top-left lands at
+    /// device pixel `(x, y)`, respecting the active clip rectangle and `alpha` (`0.0..=1.0`).
+    pub fn draw_color_px(&mut self, src: &[u32], sw: usize, sh: usize, x: i64, y: i64, alpha: f32) {
+        let Some(need) = sw.checked_mul(sh) else { return };
+        if sw == 0 || sh == 0 || src.len() < need {
+            return;
+        }
+        let a_u8 = (clamp01(alpha) * 255.0 + 0.5) as u32;
+        if a_u8 == 0 {
+            return;
+        }
+        let clip = self.clip_rect();
+        let s = self.scale;
+        let cx0 = ((clip.x * s).floor() as i64).max(0);
+        let cy0 = ((clip.y * s).floor() as i64).max(0);
+        let cx1 = ((clip.right() * s).ceil() as i64).min(self.w as i64);
+        let cy1 = ((clip.bottom() * s).ceil() as i64).min(self.h as i64);
+        if cx0 >= cx1 || cy0 >= cy1 {
+            return;
+        }
+        let my0 = cy0.saturating_sub(y).max(0);
+        let my1 = cy1.saturating_sub(y).min(sh as i64);
+        let mx0 = cx0.saturating_sub(x).max(0);
+        let mx1 = cx1.saturating_sub(x).min(sw as i64);
+        if my0 >= my1 || mx0 >= mx1 {
+            return;
+        }
+        let dx0 = (x + mx0) as usize;
+        let dx1 = (x + mx1) as usize;
+        let sx0 = mx0 as usize;
+        let sx1 = mx1 as usize;
+        for my in my0..my1 {
+            let py = (y + my) as usize;
+            let dst_row = &mut self.row_mut(py)[dx0..dx1];
+            let src_row = &src[my as usize * sw + sx0..my as usize * sw + sx1];
+            blend_image_row(dst_row, src_row, a_u8);
+        }
+    }
+
     /// Draw an image (premultiplied BGRA, `iw`×`ih`) stretched into a logical rectangle.
     /// `smooth` interpolates; otherwise each source pixel becomes a sharp block (heatmaps).
     /// Copy the pixels under a logical rectangle (for caching a finished region).
@@ -1420,10 +1492,24 @@ impl Canvas {
             }
             return;
         }
+        // Cheap metadata + strided pixel fingerprint (O(1) bounded work per frame instead of
+        // hashing every pixel of multi-megapixel images on every redraw).
         let mut key = 0xcbf2_9ce4_8422_2325u64;
-        for v in img.iter().chain(&[iw as u32, ih as u32, x0 as u32, y0 as u32, x1 as u32, y1 as u32, rx.to_bits(), ry.to_bits(), rw.to_bits(), rh.to_bits()]) {
-            key = (key ^ *v as u64).wrapping_mul(0x0100_0000_01b3);
+        let mix = |k: &mut u64, v: u64| {
+            *k = (*k ^ v).wrapping_mul(0x0100_0000_01b3);
+        };
+        mix(&mut key, img.as_ptr() as usize as u64);
+        mix(&mut key, img.len() as u64);
+        for v in [iw as u32, ih as u32, x0 as u32, y0 as u32, x1 as u32, y1 as u32, rx.to_bits(), ry.to_bits(), rw.to_bits(), rh.to_bits()] {
+            mix(&mut key, v as u64);
         }
+        let step = (need / 128).max(1);
+        let mut idx = 0usize;
+        while idx < need {
+            mix(&mut key, img[idx] as u64);
+            idx += step;
+        }
+        mix(&mut key, img[need - 1] as u64);
         let bw = x1 - x0;
         let bh = y1 - y0;
         let Some(expected_len) = bw.checked_mul(bh) else { return };
@@ -1698,5 +1784,23 @@ mod tests {
             }
             assert_eq!(fast, scalar, "mask blend mismatch at ca={ca}");
         }
+    }
+
+    #[test]
+    fn saturating_blend_never_wraps_channels_and_point_clamps() {
+        assert_eq!(add_sat_u8x4(0xFFFF_FFFF, 0x0101_0101), 0xFFFF_FFFF);
+        assert_eq!(add_sat_u8x4(0x00FF_00FF, 0x0002_0003), 0x00FF_00FF);
+        let mut px = 0xFFFF_FFFFu32;
+        blend8(&mut px, 0x8080_8080);
+        assert_eq!(px, 0xFFFF_FFFF);
+        // Point near exact edge must not panic.
+        let mut c = Canvas::new(10, 10, 1.0);
+        c.point(9.999999, 9.999999, 2.0, Color::WHITE);
+        c.point(10.0, 10.0, 2.0, Color::WHITE);
+        // Resize down shrinks excessive capacity.
+        let mut big = Canvas::new(1000, 1000, 1.0);
+        let cap_big = big.px.capacity();
+        big.resize(100, 100, 1.0);
+        assert!(big.px.capacity() < cap_big);
     }
 }

@@ -69,7 +69,7 @@ fn specs(views: &[ViewInfo]) -> Vec<App> {
                 .returns("image", t("string", "The PNG, base64 (MCP: an image content block; HTTP: GET /v1/snapshot/{view}.png gives raw bytes).")),
             needs_model: false,
             open_world: false,
-            writes: true,
+            writes: false,
         },
         app(ActionSpec::new("assistant.open", "Open the assistant", "Show or hide the window's assistant panel; optionally put a question in its input (editable), attach the current view's context (what its \"Ask AI\" button does), and send it.")
             .bool("open", "Show (default) or hide the panel.").str("question", "A question to put in the input.").path("image", "Path to a local picture (PNG, JPEG, GIF, BMP or WebP) to attach.").bool("clear_images", "Remove pending attached pictures.").bool("about_view", "Attach the current view's context, as the view header's Ask AI does.").bool("send", "Send the question at once.").bool("stop", "Stop the answer being written, as the panel's Stop button does.").choice("confirm", "Answer the assistant's held tool calls (those that write files, use the network or change settings), as its Allow / Always / Deny buttons do.", &["allow", "always", "deny"])),
@@ -281,15 +281,28 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
             done(ws.to_json())
         }
         "jobs.list" => {
+            let caller = super::owner::current_context().and_then(|c| c.caller);
             let jobs: Vec<Json> = crate::jobs::active().iter().map(|a| obj! { "id" => a.id.to_string(), "label" => a.label.clone(), "progress" => a.fraction as f64, "message" => a.message.clone(), "seconds" => a.seconds }).collect();
-            let tasks: Vec<Json> = st.ctx.api.clone().map(|h| h.tasks.list().iter().rev().map(|t| t.to_json()).collect()).unwrap_or_default();
+            let tasks: Vec<Json> = st
+                .ctx
+                .api
+                .clone()
+                .map(|h| h.tasks.list().iter().rev().filter(|t| t.can_access(caller.as_ref())).map(|t| t.to_json()).collect())
+                .unwrap_or_default();
             done(obj! { "jobs" => Json::Array(jobs), "tasks" => Json::Array(tasks) })
         }
         "jobs.get" => {
+            let caller = super::owner::current_context().and_then(|c| c.caller);
             let id = s(args, "id").unwrap_or_default();
             let task = if id.starts_with('t') { super::tasks::parse_id(&id).and_then(|i| st.ctx.api.clone().and_then(|h| h.tasks.get(i))) } else { None };
             match task {
-                Some(t) => done(t.to_json()),
+                Some(t) => {
+                    if !t.can_access(caller.as_ref()) {
+                        Err(CallError::new("forbidden", format!("task {id} belongs to another client")))
+                    } else {
+                        done(t.to_json())
+                    }
+                }
                 None => match crate::jobs::active().into_iter().find(|a| a.id.to_string() == id) {
                     Some(a) => done(obj! { "id" => a.id.to_string(), "label" => a.label, "progress" => a.fraction as f64, "message" => a.message, "status" => "running" }),
                     None => Err(CallError::new("not_found", format!("no job {id}"))),
@@ -297,9 +310,17 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
             }
         }
         "jobs.cancel" => {
+            let caller = super::owner::current_context().and_then(|c| c.caller);
             let id = s(args, "id").unwrap_or_default();
             if id.starts_with('t') {
-                let ok = super::tasks::parse_id(&id).is_some_and(|i| st.ctx.api.clone().is_some_and(|h| h.tasks.cancel(i)));
+                let parsed = super::tasks::parse_id(&id);
+                let task = parsed.and_then(|i| st.ctx.api.clone().and_then(|h| h.tasks.get(i)));
+                if let Some(t) = &task {
+                    if !t.can_access(caller.as_ref()) {
+                        return Some(Err(CallError::new("forbidden", format!("task {id} belongs to another client"))));
+                    }
+                }
+                let ok = parsed.is_some_and(|i| st.ctx.api.clone().is_some_and(|h| h.tasks.cancel(i)));
                 if ok {
                     done(obj! { "cancelled" => id })
                 } else {
@@ -350,6 +371,16 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
         }
         "settings.get" => done(settings_json(&st.ctx.settings)),
         "assistant.open" => {
+            if let Some(a) = s(args, "confirm") {
+                if matches!(a.as_str(), "allow" | "always") {
+                    let caller = super::owner::current_context().and_then(|c| c.caller);
+                    let origin = super::owner::current_origin();
+                    let external_origin = origin.starts_with("http") || origin.starts_with("mcp") || origin.starts_with("headset") || origin.starts_with("plugin:");
+                    if caller.as_ref().is_some_and(|c| !c.trusted) || (caller.is_none() && external_origin) {
+                        return Some(Err(CallError::new("forbidden", "external callers cannot approve assistant tool confirmations; confirm in the ModelDive window")));
+                    }
+                }
+            }
             let open = args.get("open").and_then(Json::as_bool).unwrap_or(true);
             st.ctx.settings.assistant_open = open;
             if open {
@@ -367,7 +398,11 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
                     st.assistant.clear_images();
                 }
                 if let Some(img) = s(args, "image") {
-                    if let Err(e) = st.assistant.attach_image(std::path::Path::new(&img)) {
+                    let p = match super::util::readable(&img) {
+                        Ok(p) => p,
+                        Err(e) => return Some(Err(e)),
+                    };
+                    if let Err(e) = st.assistant.attach_image(&p) {
                         return Some(Err(CallError::failed(e)));
                     }
                 }
@@ -477,6 +512,13 @@ pub fn theme_json(st: &Studio) -> Json {
 }
 
 fn set_setting(st: &mut Studio, key: &str, v: &Json) -> Result<(), CallError> {
+    if super::scopes::ADMIN_SETTINGS_KEYS.contains(&key) {
+        if let Some(caller) = super::owner::current_context().and_then(|c| c.caller) {
+            if !caller.trusted && !caller.scopes.contains(&super::scopes::Scope::Admin) {
+                return Err(CallError::new("forbidden", format!("changing setting \"{key}\" requires the admin scope")));
+            }
+        }
+    }
     let s = &mut st.ctx.settings;
     let num = || v.as_f64().ok_or_else(|| CallError::bad(format!("{key} needs a number")));
     let flag = || v.as_bool().ok_or_else(|| CallError::bad(format!("{key} needs true or false")));
@@ -489,7 +531,7 @@ fn set_setting(st: &mut Studio, key: &str, v: &Json) -> Result<(), CallError> {
         "live_guesses" => s.live_guesses = num()?.clamp(0.0, 2.0) as usize,
         "record_fps" => s.record_fps = num()?.clamp(10.0, 60.0) as usize,
         "record_scale" => s.record_scale = num()?.clamp(0.0, 1.0) as usize,
-        "record_folder" => s.record_folder = super::util::readable(v.as_str().ok_or_else(|| CallError::bad("record_folder needs a folder path"))?)?.display().to_string(),
+        "record_folder" => s.record_folder = super::util::readable_dir(v.as_str().ok_or_else(|| CallError::bad("record_folder needs a folder path"))?)?.display().to_string(),
         "assistant_tools" => s.assistant_tools = flag()?,
         "assistant_sees_view" => s.assistant_sees_view = flag()?,
         "recent_limit" => s.recent_limit = num()?.clamp(1.0, 50.0) as usize,
@@ -577,8 +619,9 @@ fn snapshot(st: &mut Studio, args: &Json) -> Result<Value, CallError> {
     crate::lang::set(lang_before);
     let png = modeldive_ui::png::encode(&canvas.px, canvas.w, canvas.h);
     if let Some(p) = &save {
-        let p = super::util::writable(p, args.get("overwrite").and_then(Json::as_bool).unwrap_or(false))?;
-        std::fs::write(&p, &png).map_err(|e| CallError::failed(e.to_string()))?;
+        let overwrite = args.get("overwrite").and_then(Json::as_bool).unwrap_or(false);
+        let p = super::util::writable(p, overwrite)?;
+        super::util::write_file_checked(&p, &png, overwrite)?;
     }
     let jobs: Vec<Json> = crate::jobs::active().iter().map(|j| Json::from(j.id as i64)).collect();
     let mut json = obj! { "view" => view, "width" => canvas.w, "height" => canvas.h, "bytes" => png.len(), "saved_to" => save, "settled" => !still };

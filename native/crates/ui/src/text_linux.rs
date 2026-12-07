@@ -59,6 +59,16 @@ struct FT_BBox {
     yMax: FT_Pos,
 }
 
+/// `typedef struct FT_Bitmap_Size_ { FT_Short height; FT_Short width; FT_Pos size; FT_Pos x_ppem; FT_Pos y_ppem; } FT_Bitmap_Size;`
+#[repr(C)]
+struct FT_Bitmap_Size {
+    height: i16,
+    width: i16,
+    size: FT_Pos,
+    x_ppem: FT_Pos,
+    y_ppem: FT_Pos,
+}
+
 /// The start of `FT_FaceRec`: `FT_Long num_faces; FT_Long face_index; FT_Long face_flags;
 /// FT_Long style_flags; FT_Long num_glyphs; FT_String *family_name; FT_String *style_name;
 /// FT_Int num_fixed_sizes; FT_Bitmap_Size *available_sizes; FT_Int num_charmaps; FT_CharMap *charmaps;
@@ -75,7 +85,7 @@ struct FT_FaceRec {
     family_name: *mut c_char,
     style_name: *mut c_char,
     num_fixed_sizes: c_int,
-    available_sizes: *mut c_void,
+    available_sizes: *mut FT_Bitmap_Size,
     num_charmaps: c_int,
     charmaps: *mut c_void,
     generic: FT_Generic,
@@ -164,7 +174,10 @@ struct FT_GlyphSlotRec {
     bitmap_top: c_int,
 }
 
+const FT_LOAD_DEFAULT: i32 = 0;
 const FT_LOAD_RENDER: i32 = 1 << 2;
+const FT_LOAD_COLOR: i32 = 1 << 20;
+const FT_FACE_FLAG_SCALABLE: c_long = 1 << 0;
 const FT_FACE_FLAG_KERNING: c_long = 1 << 6;
 const FT_PIXEL_MODE_MONO: u8 = 1;
 const FT_PIXEL_MODE_GRAY: u8 = 2;
@@ -242,10 +255,16 @@ unsafe fn sym<T: Copy>(lib: *mut c_void, name: &str) -> Option<T> {
 struct FreeType {
     /// `FT_Error FT_Init_FreeType(FT_Library *alibrary);`
     init: unsafe extern "C" fn(*mut FT_Library) -> c_int,
+    /// `FT_Error FT_Done_FreeType(FT_Library library);`
+    done_library: Option<unsafe extern "C" fn(FT_Library) -> c_int>,
     /// `FT_Error FT_New_Face(FT_Library, const char *filepathname, FT_Long face_index, FT_Face *aface);`
     new_face: unsafe extern "C" fn(FT_Library, *const c_char, c_long, *mut *mut FT_FaceRec) -> c_int,
+    /// `FT_Error FT_Done_Face(FT_Face face);`
+    done_face: Option<unsafe extern "C" fn(*mut FT_FaceRec) -> c_int>,
     /// `FT_Error FT_Set_Pixel_Sizes(FT_Face, FT_UInt pixel_width, FT_UInt pixel_height);`
     set_pixel_sizes: unsafe extern "C" fn(*mut FT_FaceRec, c_uint, c_uint) -> c_int,
+    /// `FT_Error FT_Select_Size(FT_Face, FT_Int strike_index);`
+    select_size: Option<unsafe extern "C" fn(*mut FT_FaceRec, c_int) -> c_int>,
     /// `FT_UInt FT_Get_Char_Index(FT_Face, FT_ULong charcode);`
     char_index: unsafe extern "C" fn(*mut FT_FaceRec, c_ulong) -> c_uint,
     /// `FT_Error FT_Load_Glyph(FT_Face, FT_UInt glyph_index, FT_Int32 load_flags);`
@@ -298,6 +317,8 @@ struct HarfBuzz {
     face_create: unsafe extern "C" fn(*mut HbBlob, c_uint) -> *mut HbFace,
     /// `hb_font_t *hb_font_create(hb_face_t *face);`
     font_create: unsafe extern "C" fn(*mut HbFace) -> *mut HbFont,
+    /// `void hb_font_destroy(hb_font_t *font);`
+    font_destroy: Option<unsafe extern "C" fn(*mut HbFont)>,
     /// `void hb_ot_font_set_funcs(hb_font_t *font);`
     ot_font_set_funcs: unsafe extern "C" fn(*mut HbFont),
     /// `void hb_font_set_scale(hb_font_t *font, int x_scale, int y_scale);`
@@ -314,6 +335,12 @@ struct HarfBuzz {
     buffer_destroy: unsafe extern "C" fn(*mut HbBuffer),
     /// `void hb_buffer_set_direction(hb_buffer_t *buffer, hb_direction_t direction);`
     buffer_set_direction: unsafe extern "C" fn(*mut HbBuffer, c_int),
+    /// `void hb_buffer_set_script(hb_buffer_t *buffer, hb_script_t script);`
+    buffer_set_script: Option<unsafe extern "C" fn(*mut HbBuffer, u32)>,
+    /// `void hb_buffer_set_language(hb_buffer_t *buffer, hb_language_t language);`
+    buffer_set_language: Option<unsafe extern "C" fn(*mut HbBuffer, *const c_void)>,
+    /// `hb_language_t hb_language_from_string(const char *str, int len);`
+    language_from_string: Option<unsafe extern "C" fn(*const c_char, c_int) -> *const c_void>,
     /// `void hb_buffer_add_utf8(hb_buffer_t *buffer, const char *text, int text_length, unsigned int item_offset, int item_length);`
     buffer_add_utf8: unsafe extern "C" fn(*mut HbBuffer, *const c_char, c_int, c_uint, c_int),
     /// `void hb_buffer_guess_segment_properties(hb_buffer_t *buffer);`
@@ -334,8 +361,11 @@ fn load_freetype() -> Option<FreeType> {
         }
         Some(FreeType {
             init: sym(lib, "FT_Init_FreeType")?,
+            done_library: sym(lib, "FT_Done_FreeType"),
             new_face: sym(lib, "FT_New_Face")?,
+            done_face: sym(lib, "FT_Done_Face"),
             set_pixel_sizes: sym(lib, "FT_Set_Pixel_Sizes")?,
+            select_size: sym(lib, "FT_Select_Size"),
             char_index: sym(lib, "FT_Get_Char_Index")?,
             load_glyph: sym(lib, "FT_Load_Glyph")?,
             kerning: sym(lib, "FT_Get_Kerning")?,
@@ -382,6 +412,7 @@ fn load_harfbuzz() -> Option<HarfBuzz> {
             blob_create: sym(lib, "hb_blob_create")?,
             face_create: sym(lib, "hb_face_create")?,
             font_create: sym(lib, "hb_font_create")?,
+            font_destroy: sym(lib, "hb_font_destroy"),
             ot_font_set_funcs: sym(lib, "hb_ot_font_set_funcs")?,
             font_set_scale: sym(lib, "hb_font_set_scale")?,
             font_set_ppem: sym(lib, "hb_font_set_ppem")?,
@@ -390,6 +421,9 @@ fn load_harfbuzz() -> Option<HarfBuzz> {
             buffer_create: sym(lib, "hb_buffer_create")?,
             buffer_destroy: sym(lib, "hb_buffer_destroy")?,
             buffer_set_direction: sym(lib, "hb_buffer_set_direction")?,
+            buffer_set_script: sym(lib, "hb_buffer_set_script"),
+            buffer_set_language: sym(lib, "hb_buffer_set_language"),
+            language_from_string: sym(lib, "hb_language_from_string"),
             buffer_add_utf8: sym(lib, "hb_buffer_add_utf8")?,
             buffer_guess: sym(lib, "hb_buffer_guess_segment_properties")?,
             shape: sym(lib, "hb_shape")?,
@@ -402,11 +436,13 @@ fn load_harfbuzz() -> Option<HarfBuzz> {
 // ---------------------------------------------------------------------------------------------
 // Faces and glyphs
 
-/// One rendered glyph: its coverage, where it sits relative to the pen, and the advance.
+/// One rendered glyph: its coverage (or premultiplied BGRA color pixels for color emoji), where
+/// it sits relative to the pen, and the advance.
 struct Glyph {
     w: usize,
     h: usize,
     data: Vec<u8>,
+    color: Option<Vec<u32>>,
     left: i32,
     top: i32,
     /// Horizontal advance in pixels (26.6 fixed point turned into a float).
@@ -416,7 +452,19 @@ struct Glyph {
 /// One cached HarfBuzz font plus the backing font file bytes kept alive for its `hb_blob_t`.
 struct HbEntry {
     font: *mut HbFont,
+    destroy: Option<unsafe extern "C" fn(*mut HbFont)>,
     _bytes: Rc<[u8]>,
+}
+
+impl Drop for HbEntry {
+    fn drop(&mut self) {
+        if !self.font.is_null() {
+            if let Some(destroy) = self.destroy {
+                unsafe { destroy(self.font) };
+            }
+            self.font = std::ptr::null_mut();
+        }
+    }
 }
 
 /// The faces fontconfig suggests for one style, best first; opened on demand.
@@ -455,6 +503,111 @@ struct Engine {
     glyphs: HashMap<(Font, usize, u32, c_uint), Glyph>,
     /// Which face in a style's list has a character (face index), by (font, char).
     coverage: HashMap<(Font, char), Option<usize>>,
+}
+
+impl Drop for Engine {
+    fn drop(&mut self) {
+        // Destroy HarfBuzz fonts first (before dropping backing bytes / FreeType faces).
+        for style in self.styles.values_mut() {
+            style.hb_fonts.clear();
+            if let Some(done_face) = self.ft.done_face {
+                for face in style.faces.drain(..) {
+                    if let Some(f) = face {
+                        if !f.is_null() {
+                            unsafe { done_face(f) };
+                        }
+                    }
+                }
+            }
+        }
+        self.styles.clear();
+        if !self.library.is_null() {
+            if let Some(done_lib) = self.ft.done_library {
+                unsafe { done_lib(self.library) };
+            }
+            self.library = std::ptr::null_mut();
+        }
+    }
+}
+
+/// 4-byte ISO 15924 script tag as HarfBuzz expects (`HB_TAG`).
+const fn hb_tag(a: u8, b: u8, c: u8, d: u8) -> u32 {
+    ((a as u32) << 24) | ((b as u32) << 16) | ((c as u32) << 8) | (d as u32)
+}
+
+const SCRIPT_COMMON: u32 = hb_tag(b'Z', b'y', b'y', b'y');
+
+/// ISO 15924 script tag for HarfBuzz script run splitting (returns `SCRIPT_COMMON` for neutral/shared chars).
+fn char_script(c: char) -> u32 {
+    match c as u32 {
+        0x0041..=0x005A | 0x0061..=0x007A | 0x00C0..=0x024F | 0x1E00..=0x1EFF => hb_tag(b'L', b'a', b't', b'n'),
+        0x0370..=0x03FF | 0x1F00..=0x1FFF => hb_tag(b'G', b'r', b'e', b'k'),
+        0x0400..=0x052F => hb_tag(b'C', b'y', b'r', b'l'),
+        0x0590..=0x05FF | 0xFB1D..=0xFB4F => hb_tag(b'H', b'e', b'b', b'r'),
+        0x0600..=0x06FF | 0x0750..=0x077F | 0x08A0..=0x08FF | 0xFB50..=0xFDFF | 0xFE70..=0xFEFF => hb_tag(b'A', b'r', b'a', b'b'),
+        0x0900..=0x097F => hb_tag(b'D', b'e', b'v', b'a'),
+        0x0980..=0x09FF => hb_tag(b'B', b'e', b'n', b'g'),
+        0x0E00..=0x0E7F => hb_tag(b'T', b'h', b'a', b'i'),
+        0x1100..=0x11FF | 0x3130..=0x318F | 0xAC00..=0xD7AF => hb_tag(b'H', b'a', b'n', b'g'),
+        0x3040..=0x309F => hb_tag(b'H', b'i', b'r', b'a'),
+        0x30A0..=0x30FF | 0x31F0..=0x31FF => hb_tag(b'K', b'a', b'n', b'a'),
+        0x2E80..=0x2FFF | 0x3400..=0x4DBF | 0x4E00..=0x9FFF | 0xF900..=0xFAFF | 0x20000..=0x2FFFF => hb_tag(b'H', b'a', b'n', b'i'),
+        _ => SCRIPT_COMMON,
+    }
+}
+
+fn script_default_lang(script: u32) -> &'static str {
+    match script {
+        s if s == hb_tag(b'A', b'r', b'a', b'b') => "ar",
+        s if s == hb_tag(b'H', b'e', b'b', b'r') => "he",
+        s if s == hb_tag(b'D', b'e', b'v', b'a') => "hi",
+        s if s == hb_tag(b'B', b'e', b'n', b'g') => "bn",
+        s if s == hb_tag(b'T', b'h', b'a', b'i') => "th",
+        s if s == hb_tag(b'H', b'a', b'n', b'g') => "ko",
+        s if s == hb_tag(b'H', b'i', b'r', b'a') || s == hb_tag(b'K', b'a', b'n', b'a') => "ja",
+        s if s == hb_tag(b'H', b'a', b'n', b'i') => "zh-cn",
+        s if s == hb_tag(b'C', b'y', b'r', b'l') => "ru",
+        s if s == hb_tag(b'G', b'r', b'e', b'k') => "el",
+        _ => "en",
+    }
+}
+
+/// Downscale a premultiplied BGRA bitmap by `scale` using box/bilinear sampling (for fixed-strike
+/// color emoji fonts such as NotoColorEmoji whose strike is e.g. 109 px).
+fn scale_bgra(src: &[u32], sw: usize, sh: usize, scale: f32) -> (usize, usize, Vec<u32>) {
+    let dw = ((sw as f32 * scale).round() as usize).clamp(1, 512);
+    let dh = ((sh as f32 * scale).round() as usize).clamp(1, 512);
+    if dw == sw && dh == sh {
+        return (sw, sh, src.to_vec());
+    }
+    let mut dst = vec![0u32; dw * dh];
+    for dy in 0..dh {
+        let sy0 = (dy as f32 / dh as f32 * sh as f32).floor() as usize;
+        let sy1 = (((dy + 1) as f32 / dh as f32 * sh as f32).ceil() as usize).min(sh).max(sy0 + 1);
+        for dx in 0..dw {
+            let sx0 = (dx as f32 / dw as f32 * sw as f32).floor() as usize;
+            let sx1 = (((dx + 1) as f32 / dw as f32 * sw as f32).ceil() as usize).min(sw).max(sx0 + 1);
+            let (mut ba, mut br, mut bg, mut bb, mut cnt) = (0u32, 0u32, 0u32, 0u32, 0u32);
+            for sy in sy0..sy1.min(sh) {
+                for sx in sx0..sx1.min(sw) {
+                    let p = src[sy * sw + sx];
+                    ba += (p >> 24) & 0xFF;
+                    br += (p >> 16) & 0xFF;
+                    bg += (p >> 8) & 0xFF;
+                    bb += p & 0xFF;
+                    cnt += 1;
+                }
+            }
+            if cnt > 0 {
+                let half = cnt / 2;
+                dst[dy * dw + dx] = (((ba + half) / cnt) << 24)
+                    | (((br + half) / cnt) << 16)
+                    | (((bg + half) / cnt) << 8)
+                    | ((bb + half) / cnt);
+            }
+        }
+    }
+    (dw, dh, dst)
 }
 
 thread_local! {
@@ -640,7 +793,7 @@ impl Engine {
             f
         };
         if let Some(style) = self.styles.get_mut(&font) {
-            style.hb_fonts[index] = Some(Some(HbEntry { font: hb_font, _bytes: bytes }));
+            style.hb_fonts[index] = Some(Some(HbEntry { font: hb_font, destroy: hb.font_destroy, _bytes: bytes }));
         }
         Some(hb_font)
     }
@@ -694,6 +847,63 @@ impl Engine {
         found
     }
 
+    /// Configure `face` to `px` pixels. For fixed-size bitmap fonts (e.g. `NotoColorEmoji`),
+    /// selects the nearest bitmap strike via `FT_Select_Size` and returns the scale ratio needed
+    /// to resize bitmaps/metrics to `px`; scalable faces return `1.0`.
+    unsafe fn set_face_size(&self, face: *mut FT_FaceRec, px: f32) -> Option<f32> {
+        let target = px.round().max(1.0) as c_uint;
+        if ((*face).face_flags & FT_FACE_FLAG_SCALABLE) != 0 {
+            if (self.ft.set_pixel_sizes)(face, 0, target) == 0 {
+                return Some(1.0);
+            }
+        }
+        let n_fixed = (*face).num_fixed_sizes;
+        if n_fixed > 0 && !(*face).available_sizes.is_null() {
+            if let Some(select_size) = self.ft.select_size {
+                let strikes = std::slice::from_raw_parts((*face).available_sizes, n_fixed as usize);
+                let mut best_idx = 0usize;
+                let mut best_diff = f32::MAX;
+                let mut best_px = px;
+                for (i, st) in strikes.iter().enumerate() {
+                    let s_px = if st.y_ppem > 0 { st.y_ppem as f32 / 64.0 } else { (st.height as f32).max(1.0) };
+                    let diff = (s_px - px).abs();
+                    if diff < best_diff {
+                        best_diff = diff;
+                        best_idx = i;
+                        best_px = s_px;
+                    }
+                }
+                if select_size(face, best_idx as c_int) == 0 {
+                    return Some((px / best_px.max(1.0)).clamp(0.05, 4.0));
+                }
+            }
+        }
+        if (self.ft.set_pixel_sizes)(face, 0, target) == 0 {
+            Some(1.0)
+        } else {
+            None
+        }
+    }
+
+    /// Measure a single glyph's advance without rasterizing its bitmap (`FT_LOAD_DEFAULT`).
+    fn glyph_advance(&mut self, font: Font, face_index: usize, px: f32, glyph: c_uint) -> f32 {
+        let key = (font, face_index, (px * 4.0).round() as u32, glyph);
+        if let Some(g) = self.glyphs.get(&key) {
+            return g.advance;
+        }
+        let Some(face) = self.face(font, face_index) else { return 0.0 };
+        unsafe {
+            let Some(scale_ratio) = self.set_face_size(face, px) else { return 0.0 };
+            if (self.ft.load_glyph)(face, glyph, FT_LOAD_DEFAULT | FT_LOAD_COLOR) != 0 {
+                return 0.0;
+            }
+            if (*face).glyph.is_null() {
+                return 0.0;
+            }
+            ((*(*face).glyph).advance.x as f32 / 64.0) * scale_ratio
+        }
+    }
+
     /// Render (or fetch) a glyph at a pixel size.
     fn glyph(&mut self, font: Font, face_index: usize, px: f32, glyph: c_uint) -> Option<&Glyph> {
         let key = (font, face_index, (px * 4.0).round() as u32, glyph);
@@ -703,8 +913,11 @@ impl Engine {
             }
             let face = self.face(font, face_index)?;
             unsafe {
-                (self.ft.set_pixel_sizes)(face, 0, px.round().max(1.0) as c_uint);
-                if (self.ft.load_glyph)(face, glyph, FT_LOAD_RENDER) != 0 {
+                let scale_ratio = self.set_face_size(face, px)?;
+                if (self.ft.load_glyph)(face, glyph, FT_LOAD_RENDER | FT_LOAD_COLOR) != 0 {
+                    return None;
+                }
+                if (*face).glyph.is_null() {
                     return None;
                 }
                 let slot = &*(*face).glyph;
@@ -715,6 +928,11 @@ impl Engine {
                 }
                 let len = w.checked_mul(h)?;
                 let mut data = vec![0u8; len];
+                let mut color: Option<Vec<u32>> = None;
+                let mut out_w = w;
+                let mut out_h = h;
+                let mut out_left = slot.bitmap_left;
+                let mut out_top = slot.bitmap_top;
                 let abs_pitch = b.pitch.unsigned_abs() as usize;
                 if !b.buffer.is_null() && w > 0 && h > 0 && abs_pitch > 0 {
                     // FreeType bitmaps with negative `pitch` store rows bottom-up, with `buffer`
@@ -747,25 +965,99 @@ impl Engine {
                             }
                         }
                         FT_PIXEL_MODE_BGRA if abs_pitch >= w.saturating_mul(4) => {
-                            // Color/emoji bitmap: extract alpha coverage safely.
+                            // Color/emoji bitmap (FreeType already delivers premultiplied BGRA bytes).
+                            let mut bgra = vec![0u32; len];
                             for y in 0..h {
                                 let row = row_ptr(y);
                                 for x in 0..w {
-                                    data[y * w + x] = *row.add(x * 4 + 3);
+                                    let bl = *row.add(x * 4) as u32;
+                                    let gr = *row.add(x * 4 + 1) as u32;
+                                    let rd = *row.add(x * 4 + 2) as u32;
+                                    let al = *row.add(x * 4 + 3) as u32;
+                                    bgra[y * w + x] = (al << 24) | (rd << 16) | (gr << 8) | bl;
                                 }
+                            }
+                            data.clear();
+                            if (scale_ratio - 1.0).abs() > 0.02 {
+                                let (dw, dh, scaled) = scale_bgra(&bgra, w, h, scale_ratio);
+                                out_w = dw;
+                                out_h = dh;
+                                out_left = (slot.bitmap_left as f32 * scale_ratio).round() as i32;
+                                out_top = (slot.bitmap_top as f32 * scale_ratio).round() as i32;
+                                color = Some(scaled);
+                            } else {
+                                color = Some(bgra);
                             }
                         }
                         _ => {}
                     }
                 }
-                self.glyphs.insert(key, Glyph { w, h, data, left: slot.bitmap_left, top: slot.bitmap_top, advance: slot.advance.x as f32 / 64.0 });
+                let advance = (slot.advance.x as f32 / 64.0) * scale_ratio;
+                self.glyphs.insert(key, Glyph { w: out_w, h: out_h, data, color, left: out_left, top: out_top, advance });
             }
         }
         self.glyphs.get(&key)
     }
 
-    /// Shape a line with HarfBuzz (OpenType GSUB/GPOS across bidirectional runs and script faces).
-    /// Returns `None` if HarfBuzz is unavailable or any segment's font could not be opened.
+    /// Fallback shaper for one segment when HarfBuzz cannot open or shape a specific face
+    /// (e.g. a fixed-strike bitmap emoji font or unreadable font file).
+    fn shape_segment_freetype(&mut self, font: Font, face_index: usize, items: &[(usize, char)], rtl: bool, px: f32, pen: &mut f32, out: &mut Vec<ShapedGlyph>) {
+        let Some(face) = self.face(font, face_index) else { return };
+        let ordered: Vec<(usize, char)> = if rtl {
+            let shaped = shape::arabic_forms_tagged(items);
+            let mut rev = Vec::with_capacity(shaped.len());
+            let mut i = 0;
+            let mut clusters = Vec::new();
+            while i < shaped.len() {
+                let s = i;
+                i += 1;
+                while i < shaped.len() && shape::is_combining_mark(shaped[i].1) {
+                    i += 1;
+                }
+                clusters.push((s, i));
+            }
+            for (s, e) in clusters.into_iter().rev() {
+                for &(b, c) in &shaped[s..e] {
+                    if !shape::is_invisible_format(c) {
+                        rev.push((b, c));
+                    }
+                }
+            }
+            rev
+        } else {
+            items.iter().copied().filter(|&(_, c)| !shape::is_invisible_format(c)).collect()
+        };
+        let mut prev_glyph: Option<c_uint> = None;
+        let mut last_base_adv = 0.0f32;
+        for &(src_byte, c) in &ordered {
+            let glyph_id = unsafe { (self.ft.char_index)(face, c as c_ulong) };
+            if let Some(pg) = prev_glyph {
+                if !shape::is_combining_mark(c) {
+                    unsafe {
+                        if (*face).face_flags & FT_FACE_FLAG_KERNING != 0 && self.set_face_size(face, px).is_some() {
+                            let mut k = FT_Vector::default();
+                            (self.ft.kerning)(face, pg, glyph_id, 0, &mut k);
+                            *pen += k.x as f32 / 64.0;
+                        }
+                    }
+                }
+            }
+            let raw_adv = self.glyph_advance(font, face_index, px, glyph_id);
+            if shape::is_combining_mark(c) {
+                let x_off = if raw_adv > 0.5 && last_base_adv > 0.0 { -(last_base_adv + raw_adv) * 0.5 } else { 0.0 };
+                out.push(ShapedGlyph { face_index, glyph_id, src_byte, pen_x: *pen, x_off, y_off: 0.0, advance: 0.0 });
+            } else {
+                out.push(ShapedGlyph { face_index, glyph_id, src_byte, pen_x: *pen, x_off: 0.0, y_off: 0.0, advance: raw_adv });
+                *pen += raw_adv;
+                last_base_adv = raw_adv;
+                prev_glyph = Some(glyph_id);
+            }
+        }
+    }
+
+    /// Shape a line with HarfBuzz (OpenType GSUB/GPOS across bidirectional runs, faces and scripts).
+    /// Falls back per-segment to FreeType (e.g. for bitmap-only emoji faces) rather than discarding
+    /// HarfBuzz shaping for the entire line.
     fn shape_harfbuzz(&mut self, s: &str, font: Font, px: f32) -> Option<(Vec<ShapedGlyph>, f32)> {
         let hb = self.hb?;
         let runs = shape::visual_runs(s);
@@ -775,10 +1067,11 @@ impl Engine {
         let ppem = px.round().max(1.0) as c_uint;
 
         for run in runs {
-            // Assign each character to a face, keeping combining marks and ZWNJ/ZWJ with their
-            // preceding base character's face whenever that face supports them.
-            let mut assigned: Vec<(usize, usize, char)> = Vec::with_capacity(run.chars.len());
+            // Assign each character to a face and script, keeping combining marks and ZWNJ/ZWJ
+            // with their preceding base character's face/script.
+            let mut assigned: Vec<(usize, u32, usize, char)> = Vec::with_capacity(run.chars.len());
             let mut prev_face: Option<usize> = None;
+            let mut cur_script = SCRIPT_COMMON;
             for &(src_byte, ch) in &run.chars {
                 let face_index = match prev_face {
                     Some(fi) if ch == '\u{200C}' || ch == '\u{200D}' => fi,
@@ -788,42 +1081,79 @@ impl Engine {
                 if !shape::is_combining_mark(ch) && ch != '\u{200C}' && ch != '\u{200D}' {
                     prev_face = Some(face_index);
                 }
-                assigned.push((face_index, src_byte, ch));
+                let sc = char_script(ch);
+                if sc != SCRIPT_COMMON {
+                    cur_script = sc;
+                }
+                assigned.push((face_index, cur_script, src_byte, ch));
+            }
+            // Backfill leading Common characters with the first concrete script in the run.
+            if let Some(first_sc) = assigned.iter().find(|x| x.1 != SCRIPT_COMMON).map(|x| x.1) {
+                for item in &mut assigned {
+                    if item.1 == SCRIPT_COMMON {
+                        item.1 = first_sc;
+                    } else {
+                        break;
+                    }
+                }
             }
 
-            // Shape each contiguous face segment in visual order: for an RTL run, face segments
-            // themselves sit right-to-left (so the last logical segment is drawn leftmost).
-            let mut segments: Vec<(usize, Vec<(usize, char)>)> = Vec::new();
-            for (fi, src_byte, ch) in assigned {
+            // Split into contiguous `(face_index, script)` segments in visual order: for an RTL
+            // run, segments sit right-to-left (last logical segment drawn leftmost).
+            let mut segments: Vec<(usize, u32, Vec<(usize, char)>)> = Vec::new();
+            for (fi, sc, src_byte, ch) in assigned {
                 match segments.last_mut() {
-                    Some((last_fi, items)) if *last_fi == fi => items.push((src_byte, ch)),
-                    _ => segments.push((fi, vec![(src_byte, ch)])),
+                    Some((last_fi, last_sc, items)) if *last_fi == fi && *last_sc == sc => items.push((src_byte, ch)),
+                    _ => segments.push((fi, sc, vec![(src_byte, ch)])),
                 }
             }
             if run.rtl {
                 segments.reverse();
             }
 
-            for (face_index, items) in segments {
-                let hb_font = self.hb_font(font, face_index)?;
+            for (face_index, script, items) in segments {
+                // Non-scalable bitmap-only faces (like NotoColorEmoji) scale via FreeType strikes.
+                let is_scalable = self.face(font, face_index).is_some_and(|f| unsafe { ((*f).face_flags & FT_FACE_FLAG_SCALABLE) != 0 });
+                let hb_font = if is_scalable { self.hb_font(font, face_index) } else { None };
+                let Some(hb_font) = hb_font else {
+                    self.shape_segment_freetype(font, face_index, &items, run.rtl, px, &mut pen, &mut out);
+                    continue;
+                };
                 let mut text = String::with_capacity(items.len() * 2);
                 let mut byte_to_src: Vec<usize> = Vec::with_capacity(items.len() * 2);
+                let mut seg_lang: Option<&'static str> = None;
                 for &(src_byte, ch) in &items {
+                    if seg_lang.is_none() {
+                        seg_lang = shape::script_lang(ch);
+                    }
                     let len = ch.len_utf8();
                     text.push(ch);
                     for _ in 0..len {
                         byte_to_src.push(src_byte);
                     }
                 }
+                let lang_str = seg_lang.unwrap_or_else(|| script_default_lang(script));
                 unsafe {
                     (hb.font_set_scale)(hb_font, scale_26_6, scale_26_6);
                     (hb.font_set_ppem)(hb_font, ppem, ppem);
                     let buf = (hb.buffer_create)();
                     if buf.is_null() {
-                        return None;
+                        self.shape_segment_freetype(font, face_index, &items, run.rtl, px, &mut pen, &mut out);
+                        continue;
                     }
                     (hb.buffer_add_utf8)(buf, text.as_ptr() as *const c_char, text.len() as c_int, 0, text.len() as c_int);
                     (hb.buffer_set_direction)(buf, if run.rtl { HB_DIRECTION_RTL } else { HB_DIRECTION_LTR });
+                    if script != SCRIPT_COMMON {
+                        if let Some(set_script) = hb.buffer_set_script {
+                            set_script(buf, script);
+                        }
+                    }
+                    if let (Some(set_lang), Some(lang_from)) = (hb.buffer_set_language, hb.language_from_string) {
+                        let lang_ptr = lang_from(lang_str.as_ptr() as *const c_char, lang_str.len() as c_int);
+                        if !lang_ptr.is_null() {
+                            set_lang(buf, lang_ptr);
+                        }
+                    }
                     (hb.buffer_guess)(buf);
                     (hb.shape)(hb_font, buf, std::ptr::null(), 0);
                     let mut count: c_uint = 0;
@@ -856,7 +1186,7 @@ impl Engine {
 
     /// Fallback shaper when HarfBuzz is not installed: uses `shape::visual_indexed` (Arabic,
     /// Persian and Urdu contextual forms, lam-alef ligatures, RTL bidi ordering, cluster-safe
-    /// combining marks) plus FreeType per-face kerning.
+    /// combining marks) plus FreeType per-face kerning. Does not rasterize glyph bitmaps.
     fn shape_freetype(&mut self, s: &str, font: Font, px: f32) -> Option<(Vec<ShapedGlyph>, f32)> {
         let visual = shape::visual_indexed(s);
         let mut placed: Vec<(usize, c_uint, usize, char)> = Vec::with_capacity(visual.len());
@@ -882,8 +1212,7 @@ impl Engine {
             if i > 0 && placed[i - 1].0 == face_index && !shape::is_combining_mark(c) {
                 if let Some(face) = self.face(font, face_index) {
                     unsafe {
-                        if (*face).face_flags & FT_FACE_FLAG_KERNING != 0 {
-                            (self.ft.set_pixel_sizes)(face, 0, px.round().max(1.0) as c_uint);
+                        if (*face).face_flags & FT_FACE_FLAG_KERNING != 0 && self.set_face_size(face, px).is_some() {
                             let mut k = FT_Vector::default();
                             (self.ft.kerning)(face, placed[i - 1].1, glyph_id, 0, &mut k);
                             pen += k.x as f32 / 64.0;
@@ -891,10 +1220,8 @@ impl Engine {
                     }
                 }
             }
-            let raw_adv = self.glyph(font, face_index, px, glyph_id).map(|g| g.advance).unwrap_or(0.0);
+            let raw_adv = self.glyph_advance(font, face_index, px, glyph_id);
             if shape::is_combining_mark(c) {
-                // Keep combining marks anchored on the preceding base glyph even when a fallback
-                // font gives the mark a non-zero advance.
                 let x_off = if raw_adv > 0.5 && last_base_adv > 0.0 { -(last_base_adv + raw_adv) * 0.5 } else { 0.0 };
                 out.push(ShapedGlyph { face_index, glyph_id, src_byte, pen_x: pen, x_off, y_off: 0.0, advance: 0.0 });
             } else {
@@ -906,6 +1233,14 @@ impl Engine {
         Some((out, pen.max(0.0)))
     }
 
+    fn measure_width(&mut self, s: &str, size: f32, font: Font, scale: f32) -> Option<f32> {
+        let scale = if scale.is_finite() && scale > 0.0 { scale.clamp(0.25, 8.0) } else { 1.0 };
+        let size = if size.is_finite() && size > 0.0 { size.clamp(1.0, 512.0) } else { 12.0 };
+        let px = size * scale * if font == Font::Mono { 0.95 } else { 1.0 };
+        let (_, width) = self.shape_harfbuzz(s, font, px).or_else(|| self.shape_freetype(s, font, px))?;
+        Some((width / scale).max(0.0))
+    }
+
     fn render(&mut self, s: &str, size: f32, font: Font, scale: f32) -> Option<Line> {
         let scale = if scale.is_finite() && scale > 0.0 { scale.clamp(0.25, 8.0) } else { 1.0 };
         let size = if size.is_finite() && size > 0.0 { size.clamp(1.0, 512.0) } else { 12.0 };
@@ -915,9 +1250,13 @@ impl Engine {
         // Line metrics from the main face at this size.
         let main = self.face(font, (0..self.styles[&font].files.len()).find(|&i| !self.styles[&font].files[i].0.is_empty())?)?;
         let (ascent, descent) = unsafe {
-            (self.ft.set_pixel_sizes)(main, 0, px.round().max(1.0) as c_uint);
-            let m = &(*(*main).size).metrics;
-            (((m.ascender as f32) / 64.0).ceil().max(1.0), ((-m.descender) as f32 / 64.0).ceil().max(0.0))
+            let ratio = self.set_face_size(main, px).unwrap_or(1.0);
+            if (*main).size.is_null() {
+                ((px * 0.85).ceil().max(1.0), (px * 0.25).ceil().max(0.0))
+            } else {
+                let m = &(*(*main).size).metrics;
+                (((m.ascender as f32 * ratio) / 64.0).ceil().max(1.0), ((-m.descender as f32 * ratio) / 64.0).ceil().max(0.0))
+            }
         };
 
         // Where each glyph landed, with the byte index of its character, in logical units.
@@ -926,28 +1265,59 @@ impl Engine {
         let w = (width.ceil() as i64 + pad * 2).clamp(1, 16384) as usize;
         let h = ((ascent + descent) as i64 + 2).clamp(1, 4096) as usize;
         let baseline = ascent as i64 + 1;
-        let mut data = vec![0u8; w.checked_mul(h)?];
+        let total = w.checked_mul(h)?;
+        let mut data = vec![0u8; total];
+        let mut color_layer: Option<Vec<u32>> = None;
         for sg in &shaped {
             let Some(g) = self.glyph(font, sg.face_index, px, sg.glyph_id) else { continue };
             let x0 = pad + (sg.pen_x + sg.x_off).round() as i64 + g.left as i64;
             let y0 = baseline - sg.y_off.round() as i64 - g.top as i64;
-            for gy in 0..g.h as i64 {
-                let y = y0 + gy;
-                if y < 0 || y >= h as i64 {
-                    continue;
-                }
-                for gx in 0..g.w as i64 {
-                    let xx = x0 + gx;
-                    if xx < 0 || xx >= w as i64 {
+            if let Some(ref cpx) = g.color {
+                let dst = color_layer.get_or_insert_with(|| vec![0u32; total]);
+                for gy in 0..g.h as i64 {
+                    let y = y0 + gy;
+                    if y < 0 || y >= h as i64 {
                         continue;
                     }
-                    let d = &mut data[y as usize * w + xx as usize];
-                    *d = (*d).max(g.data[gy as usize * g.w + gx as usize]);
+                    for gx in 0..g.w as i64 {
+                        let xx = x0 + gx;
+                        if xx < 0 || xx >= w as i64 {
+                            continue;
+                        }
+                        let sp = cpx[gy as usize * g.w + gx as usize];
+                        if sp != 0 {
+                            dst[y as usize * w + xx as usize] = sp;
+                        }
+                    }
+                }
+            } else {
+                for gy in 0..g.h as i64 {
+                    let y = y0 + gy;
+                    if y < 0 || y >= h as i64 {
+                        continue;
+                    }
+                    for gx in 0..g.w as i64 {
+                        let xx = x0 + gx;
+                        if xx < 0 || xx >= w as i64 {
+                            continue;
+                        }
+                        let d = &mut data[y as usize * w + xx as usize];
+                        *d = (*d).max(g.data[gy as usize * g.w + gx as usize]);
+                    }
                 }
             }
         }
-        Some(Line { mask: Mask { w, h, data }, width: width / scale, ascent: (ascent + 1.0) / scale, descent: descent / scale, pad, glyphs })
+        Some(Line { mask: Mask { w, h, data }, color: color_layer, width: width / scale, ascent: (ascent + 1.0) / scale, descent: descent / scale, pad, glyphs })
     }
+}
+
+/// Measure a single line's logical width without rasterising bitmaps; None if FreeType/fontconfig missing.
+pub fn width(s: &str, size: f32, font: Font, scale: f32) -> Option<f32> {
+    ENGINE.with(|e| {
+        let mut e = e.borrow_mut();
+        let engine = e.get_or_insert_with(open_engine);
+        engine.as_mut()?.measure_width(s, size, font, scale)
+    })
 }
 
 /// Render one line; None when FreeType or fontconfig is not installed.

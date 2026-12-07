@@ -257,8 +257,6 @@ pub struct Assistant {
     /// change settings), and the tools allowed for the rest of this conversation.
     confirming: Option<Vec<Call>>,
     allowed: std::collections::HashSet<String>,
-    /// Tool names that need the user's yes (from the catalog's flags).
-    risky: std::collections::HashSet<String>,
 }
 
 impl Default for Assistant {
@@ -295,7 +293,6 @@ impl Default for Assistant {
             in_flight: Arc::new(std::sync::Mutex::new((Usage::default(), false))),
             confirming: None,
             allowed: Default::default(),
-            risky: Default::default(),
         }
     }
 }
@@ -515,7 +512,26 @@ impl Assistant {
             "error" => self.error.clone().map(Json::from).unwrap_or(Json::Null), "welcome" => self.welcome,
             "suggestions" => Json::Array(self.suggested.as_ref().map(|s| s.1.iter().map(|q| Json::from(q.clone())).collect()).unwrap_or_default()),
             "turns" => Json::Array(turns),
-            "confirm" => Json::Array(self.confirming.iter().flatten().filter(|c| self.risky.contains(&c.name) && !self.allowed.contains(&c.name)).map(|c| obj! { "name" => c.name.clone(), "arguments" => c.args.clone(), "step" => steps::line(c, &self.names).0 }).collect()),
+            "confirm" => Json::Array(
+                self.confirming
+                    .iter()
+                    .flatten()
+                    .filter(|c| self.held(c))
+                    .map(|c| {
+                        let inner = deferred::inner(c);
+                        let mut item = obj! {
+                            "name" => inner.name.clone(),
+                            "arguments" => inner.args.clone(),
+                            "step" => steps::line(c, &self.names).0,
+                        };
+                        if c.name == deferred::CALL {
+                            item.insert("wrapped", true);
+                            item.insert("outer", c.name.clone());
+                        }
+                        item
+                    })
+                    .collect(),
+            ),
             "usage" => obj! { "requests" => self.usage.requests, "input_tokens" => self.usage.input, "output_tokens" => self.usage.output, "cache_write_tokens" => self.usage.cache_write, "cache_read_tokens" => self.usage.cache_read, "estimated_output" => self.usage_estimated, "model" => self.usage_model.clone(), "cost_usd" => self.usage.cost(&self.usage_model).map(Json::from).unwrap_or(Json::Null), "line" => if self.usage.requests > 0 { Json::from(self.usage.line_estimated(&self.usage_model, self.usage_estimated)) } else { Json::Null } },
         }
     }
@@ -545,9 +561,6 @@ impl Assistant {
         let images = std::mem::take(&mut self.images);
         for c in &snap.tools {
             self.names.entry(c.tool_name()).or_insert_with(|| (c.title.clone(), c.view.map(|v| v.0)));
-            if needs_yes(c) {
-                self.risky.insert(c.tool_name());
-            }
         }
         self.welcome = false;
         self.input.clear();
@@ -682,8 +695,8 @@ impl Assistant {
             "allow" => Default::default(),
             "always" => {
                 for c in &calls {
-                    let name = deferred::inner(c).name;
-                    if self.risky.contains(&name) {
+                    if call_needs_yes(c) {
+                        let name = deferred::inner(c).name;
                         self.allowed.insert(name);
                     }
                 }
@@ -695,11 +708,18 @@ impl Assistant {
         true
     }
 
-    /// Does this call wait for the user's yes? A `tools_call` is judged by the capability it
-    /// names, exactly as a direct call to it.
+    /// Does this call wait for the user's yes? A `tools_call` is judged dynamically against the
+    /// full catalog (`catalog::all()`) by the capability it names and its arguments, defaulting
+    /// to confirm for any unknown tool.
     fn held(&self, c: &Call) -> bool {
-        let name = deferred::inner(c).name;
-        self.risky.contains(&name) && !self.allowed.contains(&name)
+        if c.name == deferred::SEARCH {
+            return false;
+        }
+        let inner = deferred::inner(c);
+        if inner.name.is_empty() {
+            return false;
+        }
+        call_needs_yes(c) && !self.allowed.contains(&inner.name)
     }
 
     /// Hand a round of tool calls to the app, unless some need the user's yes first.
@@ -915,17 +935,55 @@ fn system_prompt(snap: &Snapshot, settings: &Settings) -> String {
     s
 }
 
-/// Tools the assistant runs only after the user says yes: they write files, reach the network
-/// or change the app's settings. Opening views and running the model need no question (that is
-/// what the assistant is for, and the user sees each step).
+/// Tools the assistant runs only after the user says yes: they write files, reach the network,
+/// execute scripts/pipelines/plugins, or change the app's settings.
 pub fn needs_yes(c: &crate::catalog::Capability) -> bool {
     // Actions that write files without an `overwrite` argument (so the catalog does not flag
     // them `writes`): quantise, cast, merge, export, save, write, record.
     let action = c.name.rsplit('.').next().unwrap_or("");
     let writes_by_name = !c.read_only && ["save", "export", "write", "quantize", "cast", "merge", "record", "ft_export"].iter().any(|w| action == *w || action.starts_with(&format!("{w}_")) || action.ends_with(&format!("_{w}")));
-    // Model surgery, script execution and plugins always ask first.
-    let surgery = ["view.franken_model.build", "view.edit.apply", "view.convert.lora", "view.convert.imatrix", "view.script_console.run", "view.plugins.run"].contains(&c.name.as_str());
+    // Model surgery, script/pipeline execution and plugins always ask first.
+    let surgery = [
+        "view.franken_model.build",
+        "view.edit.apply",
+        "view.convert.lora",
+        "view.convert.imatrix",
+        "view.script_console.run",
+        "view.plugins.run",
+        "pipeline.run",
+        "pipeline.run_script",
+    ]
+    .contains(&c.name.as_str());
     c.writes || c.open_world || writes_by_name || surgery || c.name.starts_with("settings.") || c.name.starts_with("tokens.")
+}
+
+/// Argument-aware confirmation check: covers dynamic network/file-writing forms such as remote
+/// `model.open` (`hf://`/`kaggle://`/`http(s)://`) and `snapshot.view` with `save_to`.
+pub fn needs_yes_for(c: &crate::catalog::Capability, args: &Json) -> bool {
+    if needs_yes(c) {
+        return true;
+    }
+    match c.name.as_str() {
+        "model.open" => args.get("path").and_then(Json::as_str).is_some_and(crate::catalog::scopes::is_remote_uri),
+        "snapshot.view" => args.get("save_to").and_then(Json::as_str).is_some_and(|s| !s.is_empty()),
+        _ => false,
+    }
+}
+
+/// Evaluate confirmation requirement dynamically against the full catalog (default-confirm any
+/// unknown tool).
+fn call_needs_yes(c: &Call) -> bool {
+    if c.name == deferred::SEARCH {
+        return false;
+    }
+    let inner = deferred::inner(c);
+    if inner.name.is_empty() {
+        return false;
+    }
+    match crate::catalog::lookup_any(&inner.name) {
+        Some(cap) => needs_yes_for(cap, &inner.args),
+        None => true,
+    }
 }
 
 /// The tools, in a neutral form (name, description, JSON-schema parameters): the capability
@@ -971,7 +1029,20 @@ fn run_tool(c: &Call, snap: &Snapshot) -> String {
         Json::Null => Json::object(),
         a => a.clone(),
     };
-    match h.call_wait(&c.name, args, "assistant", std::time::Duration::from_secs(900), &mut |_, _| true) {
+    let assistant_caller = crate::catalog::clients::Caller {
+        id: "assistant".into(),
+        name: "Assistant".into(),
+        scopes: vec![
+            crate::catalog::scopes::Scope::Read,
+            crate::catalog::scopes::Scope::Run,
+            crate::catalog::scopes::Scope::Modify,
+            crate::catalog::scopes::Scope::Files,
+            crate::catalog::scopes::Scope::Network,
+        ],
+        trusted: true,
+    };
+    let gate = crate::catalog::confirm::Gate::default();
+    match h.call_wait_checked(&c.name, args, "assistant", Some(assistant_caller), &gate, std::time::Duration::from_secs(900), &mut |_, _| true) {
         Ok(v) => {
             let mut j = v.json;
             if let Some(p) = &v.png {
@@ -1090,13 +1161,31 @@ fn run_remote(p: &Provider, key: &str, system: &str, tools: &Json, history: Vec<
 }
 
 fn is_local_url(url: &str) -> bool {
-    let rest = url.strip_prefix("http://").or_else(|| url.strip_prefix("https://")).unwrap_or("");
-    let auth = rest.split(['/', '?', '#']).next().unwrap_or("");
-    let host = if auth.starts_with('[') {
-        auth.split(']').next().map(|h| format!("{h}]")).unwrap_or_default()
-    } else {
-        auth.split(':').next().unwrap_or("").to_string()
+    let Some(rest) = url.strip_prefix("http://").or_else(|| url.strip_prefix("https://")) else {
+        return false;
     };
+    let auth = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if auth.is_empty() || auth.contains('@') || auth.bytes().any(|b| b <= b' ' || b >= 127 || b == b'\\') {
+        return false;
+    }
+    let (host, port) = if let Some(after_open) = auth.strip_prefix('[') {
+        let Some((addr, after_close)) = after_open.split_once(']') else { return false };
+        let port = if after_close.is_empty() {
+            None
+        } else if let Some(p) = after_close.strip_prefix(':') {
+            Some(p)
+        } else {
+            return false;
+        };
+        (format!("[{addr}]"), port)
+    } else if let Some((h, p)) = auth.split_once(':') {
+        (h.to_string(), Some(p))
+    } else {
+        (auth.to_string(), None)
+    };
+    if port.is_some_and(|p| p.is_empty() || !p.bytes().all(|b| b.is_ascii_digit()) || p.parse::<u16>().ok().is_none_or(|n| n == 0)) {
+        return false;
+    }
     matches!(host.to_ascii_lowercase().as_str(), "localhost" | "127.0.0.1" | "[::1]")
 }
 
@@ -1712,18 +1801,36 @@ mod usage_and_confirm_tests {
     #[test]
     fn generic_calls_keep_their_confirmations() {
         let mut a = Assistant::default();
-        a.risky.insert("settings_set".into());
         let wrapped = Call { id: "1".into(), name: deferred::CALL.into(), args: obj! { "name" => "settings.set", "arguments" => obj! { "key" => "x" } } };
         let plan = Call { id: "2".into(), name: deferred::CALL.into(), args: obj! { "name" => "view_convert_plan" } };
         let direct = Call { id: "3".into(), name: "settings_set".into(), args: Json::object() };
+        let pipe = Call { id: "4".into(), name: "pipeline_run".into(), args: Json::object() };
+        let remote_open = Call { id: "5".into(), name: "model_open".into(), args: obj! { "path" => "hf://org/repo" } };
+        let local_open = Call { id: "6".into(), name: "model_open".into(), args: obj! { "path" => "/tmp/model" } };
+        let unknown = Call { id: "7".into(), name: "no_such_tool_ever".into(), args: Json::object() };
         assert!(a.held(&wrapped) && a.held(&direct) && !a.held(&plan));
+        assert!(a.held(&pipe) && a.held(&remote_open) && !a.held(&local_open) && a.held(&unknown));
         a.confirming = Some(vec![wrapped.clone(), plan.clone()]);
         assert_eq!(a.to_confirm().len(), 1);
+        // state_json() surfaces unwrapped metadata for wrapped tools_call confirmations.
+        let state = a.state_json();
+        let confirms = state.get("confirm").and_then(Json::as_array).expect("confirm array");
+        assert_eq!(confirms.len(), 1);
+        assert_eq!(confirms[0].get("name").and_then(Json::as_str), Some("settings_set"));
+        assert_eq!(confirms[0].get("wrapped").and_then(Json::as_bool), Some(true));
         a.allowed.insert(deferred::inner(&wrapped).name);
         assert!(!a.held(&wrapped) && !a.held(&direct));
         let mut names = std::collections::HashMap::new();
         names.insert("view_convert_plan".to_string(), ("Plan".to_string(), Some("Convert")));
         assert_eq!(steps::line(&plan, &names).1.as_deref(), Some("Convert"));
+        // Offline localhost URL check rejects @ userinfo and malformed IPv6 brackets.
+        assert!(is_local_url("http://127.0.0.1:11434/v1"));
+        assert!(is_local_url("http://[::1]:8080/v1"));
+        assert!(is_local_url("https://localhost/v1"));
+        assert!(!is_local_url("http://localhost@evil.example/v1"));
+        assert!(!is_local_url("http://[::1]@evil.example/v1"));
+        assert!(!is_local_url("http://[::1]evil.example/v1"));
+        assert!(!is_local_url("http://localhost.evil.example/v1"));
     }
 }
 

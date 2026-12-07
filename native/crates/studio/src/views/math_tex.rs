@@ -17,7 +17,8 @@ pub enum Node {
     Atom(String, Kind),
     Frac(Box<Node>, Box<Node>),
     Scripts(Box<Node>, Option<Box<Node>>, Option<Box<Node>>),
-    Sqrt(Box<Node>),
+    /// `(optional_root_index, radicand)`, e.g. `\sqrt{x}` or `\sqrt[n]{x}`.
+    Sqrt(Option<Box<Node>>, Box<Node>),
     Big(String, Option<Box<Node>>, Option<Box<Node>>),
     Matrix(Vec<Vec<Node>>),
     Delim(String, Box<Node>, String),
@@ -127,22 +128,46 @@ impl<'a> P<'a> {
                 _ => {}
             }
             let Some(n) = self.item() else { break };
-            // Scripts bind to the item before.
-            let (mut sup, mut sub) = (None, None);
+            // Scripts bind to the item before. Multiple primes and `^` superscripts combine
+            // instead of overwriting one another (e.g. `f''`, `f'^2`).
+            let (mut sup, mut sub): (Option<Box<Node>>, Option<Box<Node>>) = (None, None);
+            let append_sup = |slot: &mut Option<Box<Node>>, extra: Node| {
+                match slot.take() {
+                    None => *slot = Some(Box::new(extra)),
+                    Some(prev) => match *prev {
+                        Node::Seq(mut items) => {
+                            items.push(extra);
+                            *slot = Some(Box::new(Node::Seq(items)));
+                        }
+                        other => *slot = Some(Box::new(Node::Seq(vec![other, extra]))),
+                    },
+                }
+            };
             loop {
                 self.ws();
                 match self.peek() {
                     Some(b'^') => {
                         self.i += 1;
-                        sup = Some(Box::new(self.arg()));
+                        let a = self.arg();
+                        append_sup(&mut sup, a);
                     }
                     Some(b'_') => {
                         self.i += 1;
                         sub = Some(Box::new(self.arg()));
                     }
                     Some(b'\'') => {
-                        self.i += 1;
-                        sup = Some(Box::new(Node::Atom("′".into(), Kind::Op)));
+                        let mut count = 0usize;
+                        while self.peek() == Some(b'\'') {
+                            self.i += 1;
+                            count += 1;
+                        }
+                        let glyph = match count {
+                            1 => "′".to_string(),
+                            2 => "″".to_string(),
+                            3 => "‴".to_string(),
+                            k => "′".repeat(k),
+                        };
+                        append_sup(&mut sup, Node::Atom(glyph, Kind::Op));
                     }
                     _ => break,
                 }
@@ -178,7 +203,20 @@ impl<'a> P<'a> {
                         let b = self.arg();
                         Node::Delim("(".into(), Box::new(Node::Matrix(vec![vec![a], vec![b]])), ")".into())
                     }
-                    "sqrt" => Node::Sqrt(Box::new(self.arg())),
+                    "sqrt" => {
+                        self.ws();
+                        let root = if self.peek() == Some(b'[') {
+                            self.i += 1;
+                            let r = self.seq(b"]");
+                            if self.peek() == Some(b']') {
+                                self.i += 1;
+                            }
+                            Some(Box::new(r))
+                        } else {
+                            None
+                        };
+                        Node::Sqrt(root, Box::new(self.arg()))
+                    }
                     "sum" => Node::Big("∑".into(), None, None),
                     "prod" => Node::Big("∏".into(), None, None),
                     "int" => Node::Big("∫".into(), None, None),
@@ -407,9 +445,17 @@ pub fn measure(ui: &mut Ui, n: &Node, size: f32) -> Bx {
             let dn = sub.as_ref().map(|x| measure(ui, x, s)).unwrap_or_default();
             Bx { w: b.w + up.w.max(dn.w) + size * 0.05, a: b.a.max(if sup.is_some() { size * 0.45 + up.a } else { 0.0 }), d: b.d.max(if sub.is_some() { size * 0.25 + dn.d + dn.a * 0.5 } else { 0.0 }) }
         }
-        Node::Sqrt(x) => {
+        Node::Sqrt(root, x) => {
             let m = measure(ui, x, size);
-            Bx { w: m.w + size * 0.75, a: m.a + size * 0.2, d: m.d + 1.0 }
+            let (extra_w, extra_a) = match root {
+                Some(r) => {
+                    let rs = (size * 0.55).max(7.0);
+                    let rm = measure(ui, r, rs);
+                    ((rm.w - size * 0.22).max(0.0), rm.a + rm.d + size * 0.36)
+                }
+                None => (0.0, 0.0),
+            };
+            Bx { w: extra_w + m.w + size * 0.75, a: (m.a + size * 0.2).max(extra_a), d: m.d + 1.0 }
         }
         Node::Big(s, sup, sub) => {
             let big = size * 1.5;
@@ -502,16 +548,28 @@ pub fn draw(ui: &mut Ui, n: &Node, x: f32, y: f32, size: f32, st: &Style<'_>, hi
                 draw(ui, d, sx, y + size * 0.25, s, st, hits, color);
             }
         }
-        Node::Sqrt(inner) => {
+        Node::Sqrt(root, inner) => {
             let im = measure(ui, inner, size);
             let c = color.unwrap_or(st.ink);
             let lw = (size / 16.0).max(1.0);
+            let lead = if let Some(r) = root {
+                let rs = (size * 0.55).max(7.0);
+                let rm = measure(ui, r, rs);
+                let lead = (rm.w - size * 0.22).max(0.0);
+                let rx = x + lead + size * 0.22 - rm.w;
+                let ry = y - size * 0.36 - rm.d;
+                draw(ui, r, rx, ry, rs, st, hits, color);
+                lead
+            } else {
+                0.0
+            };
+            let rx0 = x + lead;
             let (top, bot) = (y - im.a - size * 0.12, y + im.d);
-            ui.canvas.line(x, y - size * 0.25, x + size * 0.2, y - size * 0.32, lw, c);
-            ui.canvas.line(x + size * 0.2, y - size * 0.32, x + size * 0.38, bot, lw, c);
-            ui.canvas.line(x + size * 0.38, bot, x + size * 0.62, top, lw, c);
-            ui.canvas.line(x + size * 0.62, top, x + m.w, top, lw, c);
-            draw(ui, inner, x + size * 0.7, y, size, st, hits, color);
+            ui.canvas.line(rx0, y - size * 0.25, rx0 + size * 0.2, y - size * 0.32, lw, c);
+            ui.canvas.line(rx0 + size * 0.2, y - size * 0.32, rx0 + size * 0.38, bot, lw, c);
+            ui.canvas.line(rx0 + size * 0.38, bot, rx0 + size * 0.62, top, lw, c);
+            ui.canvas.line(rx0 + size * 0.62, top, x + m.w, top, lw, c);
+            draw(ui, inner, rx0 + size * 0.7, y, size, st, hits, color);
         }
         Node::Big(s, sup, sub) => {
             let big = size * 1.5;
@@ -703,6 +761,49 @@ mod tests {
                 }
             }
             other => panic!("expected Delim for cases, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn primes_and_nth_sqrt_parse_cleanly() {
+        let unwrap_one = |n: Node| match n {
+            Node::Seq(mut v) if v.len() == 1 => v.pop().unwrap(),
+            other => other,
+        };
+        // Double prime must not overwrite to a single prime.
+        match unwrap_one(parse("f''")) {
+            Node::Scripts(_, Some(sup), None) => match *sup {
+                Node::Atom(s, _) => assert_eq!(s, "″"),
+                other => panic!("expected double prime atom, got {other:?}"),
+            },
+            other => panic!("expected Scripts for f'', got {other:?}"),
+        }
+        // Prime combined with superscript `f'^2` must preserve both.
+        match unwrap_one(parse("f'^2")) {
+            Node::Scripts(_, Some(sup), None) => match *sup {
+                Node::Seq(items) => assert_eq!(items.len(), 2),
+                other => panic!("expected combined Seq sup for f'^2, got {other:?}"),
+            },
+            other => panic!("expected Scripts for f'^2, got {other:?}"),
+        }
+        // `\sqrt[n]{x}` must parse both optional root index and radicand.
+        match unwrap_one(parse(r"\sqrt[3]{x + 1}")) {
+            Node::Sqrt(Some(root), inner) => {
+                match unwrap_one(*root) {
+                    Node::Atom(s, _) => assert_eq!(s, "3"),
+                    other => panic!("expected root 3, got {other:?}"),
+                }
+                match *inner {
+                    Node::Seq(items) => assert_eq!(items.len(), 3),
+                    other => panic!("expected radicand Seq, got {other:?}"),
+                }
+            }
+            other => panic!("expected Sqrt with root, got {other:?}"),
+        }
+        // Plain `\sqrt{x}` still parses with `None` root.
+        match unwrap_one(parse(r"\sqrt{x}")) {
+            Node::Sqrt(None, _) => {}
+            other => panic!("expected Sqrt(None, _), got {other:?}"),
         }
     }
 }

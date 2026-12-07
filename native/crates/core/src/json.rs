@@ -256,6 +256,7 @@ impl Parser<'_> {
             Some(b'"') => self.string().map(Json::Str),
             Some(b'[') => self.array(),
             Some(b'{') => self.object(),
+            Some(b'-') if self.bytes[self.pos..].starts_with(b"-Infinity") => self.eat("-Infinity").map(|_| Json::Null),
             Some(b'-' | b'0'..=b'9') => self.number(),
             // Python's json writes these for non-finite floats; treat them as missing.
             Some(b'N') => self.eat("NaN").map(|_| Json::Null),
@@ -384,13 +385,21 @@ impl Parser<'_> {
                         b'r' => out.push('\r'),
                         b't' => out.push('\t'),
                         b'u' => {
-                            let mut code = self.hex4()?;
+                            let code = self.hex4()?;
                             if (0xD800..0xDC00).contains(&code) && self.bytes[self.pos..].starts_with(b"\\u") {
+                                let saved = self.pos;
                                 self.pos += 2;
                                 let low = self.hex4()?;
-                                code = 0x10000 + ((code - 0xD800) << 10) + (low.wrapping_sub(0xDC00) & 0x3FF);
+                                if (0xDC00..=0xDFFF).contains(&low) {
+                                    let combined = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00);
+                                    out.push(char::from_u32(combined).unwrap_or('\u{FFFD}'));
+                                } else {
+                                    self.pos = saved;
+                                    out.push('\u{FFFD}');
+                                }
+                            } else {
+                                out.push(char::from_u32(code).unwrap_or('\u{FFFD}'));
                             }
-                            out.push(char::from_u32(code).unwrap_or('\u{FFFD}'));
                         }
                         _ => return Err(self.error("unknown escape")),
                     }

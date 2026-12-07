@@ -146,6 +146,9 @@ fn int_const(g: &mut Net, name: &str, shape: Vec<i64>, values: Vec<i64>) {
     g.nodes.push(obj! { "name" => format!("const_{name}"), "op" => "Constant", "inputs" => Json::Array(vec![]), "outputs" => vec![name.to_string()], "attrs" => obj! { "value" => obj! { "tensor" => shape, "dtype" => "int64", "values" => values } } });
 }
 
+const MAX_IDST_WEIGHTS: usize = 64 << 20;
+const MAX_IDST_CONST_WEIGHTS: usize = 4 << 20;
+
 fn decode_idst_quan(qp: &Table, out_c: usize, expected_w: Option<usize>) -> std::result::Result<Vec<f32>, String> {
     let buf = qp.bytes(0).ok_or("IDSTQuan missing buffer")?;
     let alpha = qp.f32s(1);
@@ -163,10 +166,13 @@ fn decode_idst_quan(qp: &Table, out_c: usize, expected_w: Option<usize>) -> std:
     match qtype {
         3 => {
             // FP16 raw weights stored in `buffer`.
-            if buf.len() % 2 != 0 {
+            if !buf.len().is_multiple_of(2) {
                 return Err("IDSTQuan FP16 buffer has odd length".into());
             }
             let n = buf.len() / 2;
+            if n > MAX_IDST_WEIGHTS {
+                return Err(format!("IDSTQuan FP16 buffer has {n} weights, exceeding cap"));
+            }
             let mut out = Vec::with_capacity(n);
             for c in buf.chunks_exact(2) {
                 out.push(crate::dtype::f16_to_f32(u16::from_le_bytes([c[0], c[1]])));
@@ -190,20 +196,24 @@ fn decode_idst_quan(qp: &Table, out_c: usize, expected_w: Option<usize>) -> std:
             } else if let Some(ew) = expected_w {
                 ew
             } else if a_max_or_bits == 4 {
-                buf.len() * 2
+                buf.len().saturating_mul(2)
             } else {
                 buf.len()
             };
-            let is_4bit = a_max_or_bits == 4 || (target_n > buf.len() && buf.len() * 2 >= target_n);
+            let is_4bit = a_max_or_bits == 4 || (target_n > buf.len() && buf.len().saturating_mul(2) >= target_n);
+            let max_from_buf = if is_4bit { buf.len().saturating_mul(2) } else { buf.len() };
+            if target_n > MAX_IDST_WEIGHTS || target_n > max_from_buf {
+                return Err(format!("IDSTQuan type=4 target size {target_n} exceeds buffer capacity {max_from_buf}"));
+            }
             let mut q = Vec::with_capacity(target_n);
             if is_4bit {
                 let offset = if a_min != 0 { a_min } else { -8 };
                 for &b in buf {
                     if q.len() < target_n {
-                        q.push(((b >> 4) as i32) + offset);
+                        q.push(((b >> 4) as i32).wrapping_add(offset));
                     }
                     if q.len() < target_n {
-                        q.push(((b & 0x0F) as i32) + offset);
+                        q.push(((b & 0x0F) as i32).wrapping_add(offset));
                     }
                 }
             } else {
@@ -229,14 +239,14 @@ fn decode_idst_header(buf: &[u8], shape_i32: bool) -> std::result::Result<(usize
     let mut total = 1usize;
     for _ in 0..ndims {
         let d = if shape_i32 {
-            if pos + 4 > buf.len() {
+            if pos.checked_add(4).is_none_or(|e| e > buf.len()) {
                 return Err("IDSTQuan truncated i32 shape".into());
             }
             let v = u32::from_le_bytes(buf[pos..pos + 4].try_into().unwrap()) as usize;
             pos += 4;
             v
         } else {
-            if pos + 2 > buf.len() {
+            if pos.checked_add(2).is_none_or(|e| e > buf.len()) {
                 return Err("IDSTQuan truncated u16 shape".into());
             }
             let v = u16::from_le_bytes(buf[pos..pos + 2].try_into().unwrap()) as usize;
@@ -244,6 +254,9 @@ fn decode_idst_header(buf: &[u8], shape_i32: bool) -> std::result::Result<(usize
             v
         };
         total = total.checked_mul(d).ok_or("IDSTQuan shape overflow")?;
+        if total > MAX_IDST_WEIGHTS {
+            return Err(format!("IDSTQuan shape product {total} exceeds cap"));
+        }
     }
     if pos >= buf.len() {
         return Err("IDSTQuan missing sample table length".into());
@@ -253,7 +266,7 @@ fn decode_idst_header(buf: &[u8], shape_i32: bool) -> std::result::Result<(usize
         n => n,
     };
     pos += 1;
-    if pos + sample_len > buf.len() {
+    if pos.checked_add(sample_len).is_none_or(|e| e > buf.len()) {
         return Err("IDSTQuan truncated sample table".into());
     }
     let samples: Vec<i32> = buf[pos..pos + sample_len].iter().map(|&b| b as i8 as i32).collect();
@@ -264,17 +277,22 @@ fn decode_idst_header(buf: &[u8], shape_i32: bool) -> std::result::Result<(usize
 fn decode_idst_dense_buf(buf: &[u8], shape_i32: bool) -> std::result::Result<Vec<i32>, String> {
     let (total, samples, mut pos) = decode_idst_header(buf, shape_i32)?;
     if samples.len() == 1 {
+        if total > MAX_IDST_CONST_WEIGHTS {
+            return Err(format!("IDSTQuan constant tensor size {total} exceeds cap"));
+        }
         return Ok(vec![samples[0]; total]);
     }
     let mut bits = 1usize;
     while (1usize << bits) < samples.len() {
         bits += 1;
     }
+    let avail_bytes = buf.len().saturating_sub(pos);
+    let need_bytes = total.checked_mul(bits).map(|b| b.div_ceil(8)).ok_or("IDSTQuan packed size overflow")?;
+    if need_bytes > avail_bytes {
+        return Err("IDSTQuan truncated packed indices".into());
+    }
     let mut out = Vec::with_capacity(total);
     if bits == 8 {
-        if pos + total > buf.len() {
-            return Err("IDSTQuan truncated 8-bit indices".into());
-        }
         for &b in &buf[pos..pos + total] {
             let idx = b as usize;
             if idx >= samples.len() {
@@ -308,9 +326,15 @@ fn decode_idst_sparse_buf(buf: &[u8], shape_i32: bool) -> std::result::Result<Ve
     let (total, samples, mut pos) = decode_idst_header(buf, shape_i32)?;
     let idx_bits = *buf.get(pos).ok_or("IDSTQuan sparse missing index bitwidth")? as usize;
     pos += 1;
+    if idx_bits > 32 {
+        return Err(format!("IDSTQuan sparse invalid index bitwidth {idx_bits}"));
+    }
     let mut val_bits = 1usize;
     while (1usize << val_bits) < samples.len() {
         val_bits += 1;
+    }
+    if total > MAX_IDST_CONST_WEIGHTS && total > buf.len().saturating_sub(pos).saturating_mul(256) {
+        return Err(format!("IDSTQuan sparse tensor size {total} exceeds expansion cap"));
     }
     let mut out = vec![0i32; total];
     let mut bit_buf = 0u64;
@@ -326,12 +350,14 @@ fn decode_idst_sparse_buf(buf: &[u8], shape_i32: bool) -> std::result::Result<Ve
             bit_cnt += 8;
         }
         bit_cnt -= n;
-        Some(((bit_buf >> bit_cnt) & ((1u64 << n) - 1)) as usize)
+        let mask = if n >= 64 { u64::MAX } else { (1u64 << n) - 1 };
+        Some(((bit_buf >> bit_cnt) & mask) as usize)
     };
     let mut wi = 0usize;
     while wi < total {
         let Some(gap) = read_bits(idx_bits) else { break };
-        wi += gap;
+        let Some(next) = wi.checked_add(gap) else { break };
+        wi = next;
         if wi >= total {
             break;
         }
@@ -362,7 +388,7 @@ fn dequant_idst(q: &[i32], alpha: &[f32], read_type: i32, a_min: i32, q_scale: f
             let mn = alpha[2 * b];
             let sc = alpha[2 * b + 1];
             for &v in slice {
-                out.push(((v - a_min) as f32 * sc + mn) * q_scale);
+                out.push(((i64::from(v) - i64::from(a_min)) as f32 * sc + mn) * q_scale);
             }
         } else {
             let sc = alpha[b];
@@ -434,7 +460,14 @@ fn lower_op(
             let o = c.i32(10, 0) as i64;
             let in_c = c.i32(11, 0) as i64;
             let group = c.i32(9, 1).max(1) as i64;
-            let expected_w = if o > 0 && in_c > 0 && group > 0 { Some((o * (in_c / group) * ky * kx) as usize) } else { None };
+            let expected_w = if o > 0 && in_c > 0 && group > 0 {
+                o.checked_mul(in_c / group)
+                    .and_then(|v| v.checked_mul(ky))
+                    .and_then(|v| v.checked_mul(kx))
+                    .and_then(|v| usize::try_from(v).ok())
+            } else {
+                None
+            };
             let mut w = t.f32s(1);
             if w.is_empty() {
                 if let Some(qp) = t.table(3) {
@@ -448,10 +481,14 @@ fn lower_op(
                 }
             }
             let b = t.f32s(2);
-            if o < 1 || w.is_empty() || w.len() as i64 % (o * kx * ky) != 0 {
+            let denom = o.checked_mul(kx).and_then(|v| v.checked_mul(ky)).filter(|&v| v > 0);
+            let Some(denom) = denom else {
+                return Err("weights do not match the output count and kernel".into());
+            };
+            if o < 1 || w.is_empty() || (w.len() as i64) % denom != 0 {
                 return Err("weights do not match the output count and kernel".into());
             }
-            let inner = w.len() as i64 / (o * kx * ky);
+            let inner = w.len() as i64 / denom;
             let wn = g.weight(source, &format!("{lname}.weight"), vec![o, inner, ky, kx], w);
             let mut attrs = obj! { "kernel_shape" => vec![ky, kx], "strides" => vec![c.i32(5, 1) as i64, c.i32(4, 1) as i64], "dilations" => vec![c.i32(7, 1) as i64, c.i32(6, 1) as i64], "group" => group };
             match c.u8(8, 0) {

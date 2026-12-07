@@ -1,9 +1,10 @@
 //! Bioinformatics algorithms, round two continued: Leiden community detection (local moving,
 //! refinement, aggregation on the refined partition — Traag, Waltman & van Eck 2019) and a Zuker
-//! minimum-free-energy fold with full Turner 2004 / Mathews et al. 2004 (NNDB) nearest-neighbour
-//! parameters at 37 °C (6×6 WC + G·U stacks, `TSTACKH`/`TSTACKM`/`TSTACKI`, special triloops /
-//! tetraloops / hexaloops, `INT11`/`INT21`/`INT22` lookup tables, and flush + mismatch-mediated
-//! coaxial stacking in multiloops and exterior loops).
+//! minimum-free-energy fold using a compact nearest-neighbour parameter model at 37 °C based on
+//! Turner 2004 / Mathews et al. 2004 (NNDB): exact 6×6 WC + G·U stacks, `TSTACKH`/`TSTACKM`/
+//! `TSTACKI`, special triloops / tetraloops / hexaloops, compact rule-generated `INT11`/`INT21`/
+//! `INT22` interior-loop tables anchored on measured symmetric motifs, and flush + mismatch-mediated
+//! coaxial stacking in multiloops and exterior loops.
 
 use crate::algo::{e, Entry, Frame, Input, Kind, Res, Shape, Tracer};
 use modeldive_core::{obj, Json};
@@ -368,17 +369,19 @@ const TSTACKM: [[[f64; 4]; 4]; 6] = [
     ],
 ];
 
-/// Complete Turner 2004 hairpin terminal mismatch table (`TSTACKH`, 6×4×4): `TSTACKM` plus the
-/// Mathews et al. 2004 hairpin first-mismatch bonuses (`UU -0.9`, `GA -0.9`, `GG -0.8`).
+/// Hairpin terminal mismatch energy (`TSTACKH`, 6×4×4): `TSTACKM` plus the Mathews et al. 2004
+/// hairpin first-mismatch bonuses (`UU -0.9`, `GA -0.9`, `GG -0.8`), avoiding double-counting on
+/// `CG`+`GA` (`-1.5`) and `CG`+`UU` (`-1.2`) where `TSTACKM[CG]` already carries the stabilized value.
 pub fn tstackh(a: u8, b: u8, x: u8, y: u8) -> f64 {
     let (p, ix, iy) = (ptype(a, b), bi(x), bi(y));
     if p >= 6 || ix >= 4 || iy >= 4 {
         return 0.0;
     }
-    let bonus = match (ix, iy) {
-        (3, 3) => -0.9,
-        (2, 0) => -0.9,
-        (2, 2) => -0.8,
+    let bonus = match (p, ix, iy) {
+        (0, 3, 3) | (0, 2, 0) => 0.0,
+        (_, 3, 3) => -0.9,
+        (_, 2, 0) => -0.9,
+        (_, 2, 2) => -0.8,
         _ => 0.0,
     };
     TSTACKM[p][ix][iy] + bonus
@@ -558,7 +561,9 @@ fn interior_init(l: usize) -> f64 {
 
 // ---------------------------------------------------------------- INT11, INT21, INT22 lookup tables
 
-/// Precomputed Turner 2004 / Mathews et al. 2004 interior-loop lookup tables:
+/// Compact nearest-neighbour interior-loop tables (anchored on measured Turner 2004 / Mathews et
+/// al. 2004 symmetric motifs and NNDB averaging/stacking rules, rather than raw 12k-entry optical
+/// tables):
 /// - `int11[p1][p2][x][y]` (576 entries): 1×1 loops `5'-a x c-3' / 3'-b y d-5'`
 /// - `int21[p1][p2][x][y1][y2]` (2,304 entries): 1×2 loops `5'-a x c-3' / 3'-b y1 y2 d-5'`
 /// - `int22[p1][p2][x1][x2][y1][y2]` (9,216 entries): 2×2 loops `5'-a x1 x2 c-3' / 3'-b y1 y2 d-5'`
@@ -695,27 +700,22 @@ fn int_tables() -> &'static IntTables {
                 }
             }
         }
-        // INT21 (1×2 loops: 5'-a x c-3' / 3'-b y1 y2 d-5'): Schroeder & Turner (2000/2001) & Mathews et al. (2004):
-        // initiation (1.6) + asymmetry (0.6) = 2.2 baseline + 0.7 per AU/GU closure + terminal mismatch
-        // stabilization adjacent to each closing pair (GA/AG/UU/GG).
+        // Compact nearest-neighbour INT21 (1×2 loops: 5'-a x c-3' / 3'-b y1 y2 d-5'):
+        // Combines closing-pair-dependent 1×1 mismatch energies at P1 (x, y1) and inverted P2 (y2, x)
+        // with asymmetric 5'/3' dangling-base stacking (DANGLE5 on P1, DANGLE3 on P2^1) plus a
+        // sheared G·A bonus on GC/CG closures, capturing orientation asymmetry and negative-energy loops.
         let mut int21 = Box::new([[[[[0.0f64; 4]; 4]; 4]; 6]; 6]);
-        let fm21 = |a: usize, b: usize| match (a, b) {
-            (2, 0) => -0.8,
-            (0, 2) => -0.5,
-            (3, 3) => -0.5,
-            (2, 2) => -0.4,
-            _ => 0.0,
-        };
         for p1 in 0..6 {
             for p2 in 0..6 {
-                let au_pen = if p1 >= 2 { 0.7 } else { 0.0 } + if p2 >= 2 { 0.7 } else { 0.0 };
+                let p2r = p2 ^ 1;
                 for x in 0..4 {
                     for y1 in 0..4 {
                         for y2 in 0..4 {
-                            // Stabilizing mismatch adjacent to P1 is (x, y1) and adjacent to P2 (seen inverted) is (y2, x).
-                            let m1 = fm21(x, y1);
-                            let m2 = fm21(y2, x);
-                            int21[p1][p2][x][y1][y2] = 2.2 + au_pen + 0.5 * (m1 + m2);
+                            let base = 1.6 + 0.5 * (sym11(p1, x, y1) + sym11(p2r, y2, x));
+                            let stack_asym = 0.5 * (DANGLE5[p1][y1] + DANGLE3[p2r][y2]);
+                            let ga_bonus = (if p1 < 2 && (x, y1) == (2, 0) { -0.5 } else { 0.0 })
+                                + (if p2r < 2 && (y2, x) == (2, 0) { -0.5 } else { 0.0 });
+                            int21[p1][p2][x][y1][y2] = base + stack_asym + ga_bonus;
                         }
                     }
                 }
@@ -725,7 +725,7 @@ fn int_tables() -> &'static IntTables {
     })
 }
 
-/// Direct lookup into Turner 2004 1×1 internal loop table (`5'-a x c-3' / 3'-b y d-5'`).
+/// Compact nearest-neighbour 1×1 internal loop energy (`5'-a x c-3' / 3'-b y d-5'`).
 pub fn int11(a: u8, b: u8, c: u8, d: u8, x: u8, y: u8) -> f64 {
     let (p1, p2, ix, iy) = (ptype(a, b), ptype(c, d), bi(x), bi(y));
     if p1 < 6 && p2 < 6 && ix < 4 && iy < 4 {
@@ -735,7 +735,7 @@ pub fn int11(a: u8, b: u8, c: u8, d: u8, x: u8, y: u8) -> f64 {
     }
 }
 
-/// Direct lookup into Turner 2004 1×2 internal loop table (`5'-a x c-3' / 3'-b y1 y2 d-5'`).
+/// Compact nearest-neighbour 1×2 internal loop energy (`5'-a x c-3' / 3'-b y1 y2 d-5'`).
 pub fn int21(a: u8, b: u8, c: u8, d: u8, x: u8, y1: u8, y2: u8) -> f64 {
     let (p1, p2, ix, iy1, iy2) = (ptype(a, b), ptype(c, d), bi(x), bi(y1), bi(y2));
     if p1 < 6 && p2 < 6 && ix < 4 && iy1 < 4 && iy2 < 4 {
@@ -745,7 +745,7 @@ pub fn int21(a: u8, b: u8, c: u8, d: u8, x: u8, y1: u8, y2: u8) -> f64 {
     }
 }
 
-/// Direct lookup into Turner 2004 2×2 internal loop table (`5'-a x1 x2 c-3' / 3'-b y1 y2 d-5'`).
+/// Compact nearest-neighbour 2×2 internal loop energy (`5'-a x1 x2 c-3' / 3'-b y1 y2 d-5'`).
 #[allow(clippy::too_many_arguments)]
 pub fn int22(a: u8, b: u8, c: u8, d: u8, x1: u8, x2: u8, y1: u8, y2: u8) -> f64 {
     let (p1, p2, ix1, ix2, iy1, iy2) = (ptype(a, b), ptype(c, d), bi(x1), bi(x2), bi(y1), bi(y2));
@@ -1345,8 +1345,8 @@ pub fn entries() -> Vec<Entry> {
             .param("groups", 4.0, 2.0, 10.0, "planted groups").param("p_in", 0.4, 0.05, 1.0, "edge probability inside").param("p_out", 0.03, 0.0, 0.5, "edge probability across").param("gamma", 1.0, 0.1, 5.0, "resolution γ")
             .about("Splits a network into tightly knit groups, the clustering step of single-cell analysis. | Move nodes greedily, then refine each group from singletons so it stays connected, aggregate and repeat. | Deterministic greedy refinement (the paper samples merges randomly).")
             .refs("Traag, Waltman & van Eck 2019, Sci Rep 9:5233").related("bio.single_cell"),
-        e("bio.zuker_turner", "Zuker MFE (Turner 2004 rules)", F, "RNA secondary structure", Matrix, ST, "O(n³)", "O(n²)", r_turner)
-            .about("Folds an RNA to its lowest free energy with measured nearest-neighbour energies. | Loop-decomposition DP; every loop scored from Turner 2004 parameters. | Complete 6×6 WC + G·U stacks, TSTACKH/TSTACKM/TSTACKI, NNDB triloops/tetraloops/hexaloops, INT11/INT21/INT22 lookup tables, d2 dangles, and flush + mismatch-mediated coaxial stacking in multiloops and exterior loops.")
+        e("bio.zuker_turner", "Zuker MFE (Turner-style nearest-neighbour)", F, "RNA secondary structure", Matrix, ST, "O(n³)", "O(n²)", r_turner)
+            .about("Folds an RNA to its lowest free energy using a compact Turner-2004-based nearest-neighbour model. | Loop-decomposition DP scoring stacks, hairpins, bulges, interior loops, multiloops, and coaxial stacks. | Exact 6×6 WC + G·U stacks, TSTACKH/TSTACKM/TSTACKI, NNDB triloops/tetraloops/hexaloops, compact nearest-neighbour INT11/INT21/INT22 models anchored on measured symmetric motifs, d2 dangles, and flush + mismatch-mediated coaxial stacking.")
             .refs("Mathews et al. 2004, PNAS 101:7287; Turner & Mathews 2010, NAR 38:D280 (NNDB)").related("bio.zuker,bio.nussinov"),
     ]
 }
@@ -1468,12 +1468,23 @@ mod tests {
         // Measured 2×2 sheared tandem G·A (5'-CGAG/3'-GAGC = -1.3) vs iminated A·G (-0.5).
         assert!((int22(b'C', b'G', b'G', b'C', b'G', b'A', b'A', b'G') - (-1.3)).abs() < 1e-9);
         assert!((int22(b'C', b'G', b'G', b'C', b'A', b'G', b'G', b'A') - (-0.5)).abs() < 1e-9);
-        // 1×2 vs 180°-rotated 2×1 exact agreement:
-        // s12: (0,10)=CG, (2,7)=GC, l1=1 (A at 1), l2=2 (C at 8, U at 9 -> 3'->5': U next to G10, C next to C7)
-        // s21: (0,10)=CG, (3,8)=GC, l1=2 (C at 1, U at 2), l2=1 (A at 9) -> exact 180° rotation of s12!
+        // 1×2 vs exact 180°-rotated 2×1 agreement, plus orientation asymmetry & negative-energy support:
+        // s12: (0,10)=CG, (2,7)=GC, l1=1 (A at 1), l2=2 (C at 9 next to G10, U at 8 next to C7) -> 5'-C A G / 3'-G C U C
+        // s21_rot: (0,10)=CG, (3,8)=GC, l1=2 (U at 1 next to C0, C at 2 next to G3), l2=1 (A at 9) -> exact 180° rotation of s12!
+        // s21_swapped: 5'-C C U G / 3'-G A C -> non-equivalent orientation (swapped y1/y2), must differ!
         let s12 = b"CAGAAAACUCG";
-        let s21 = b"CCUGAAAACAG";
-        assert!((loop2(s12, 0, 10, 2, 7) - loop2(s21, 0, 10, 3, 8)).abs() < 1e-12, "1x2 vs 2x1 rotation");
+        let s21_rot = b"CUCGAAAACAG";
+        let s21_swapped = b"CCUGAAAACAG";
+        assert!((loop2(s12, 0, 10, 2, 7) - loop2(s21_rot, 0, 10, 3, 8)).abs() < 1e-12, "1x2 vs 2x1 exact rotation");
+        assert!((loop2(s12, 0, 10, 2, 7) - loop2(s21_swapped, 0, 10, 3, 8)).abs() > 1e-6, "int21 must be orientation-asymmetric");
+        // Stabilizing GC..CG / CG..GC G·G 1×2 loops support negative energies and distinguish CG vs GC closure.
+        let e_cg_gg = int21(b'C', b'G', b'G', b'C', b'G', b'G', b'G');
+        let e_gc_gg = int21(b'G', b'C', b'C', b'G', b'G', b'G', b'G');
+        assert!(e_cg_gg < 0.0 && e_gc_gg < 0.0 && (e_cg_gg - e_gc_gg).abs() > 0.1, "cg={e_cg_gg} gc={e_gc_gg}");
+        // tstackh avoids double-counting -0.9 on CG+GA and CG+UU.
+        assert!((tstackh(b'C', b'G', b'G', b'A') - (-1.5)).abs() < 1e-12);
+        assert!((tstackh(b'C', b'G', b'U', b'U') - (-1.2)).abs() < 1e-12);
+        assert!((tstackh(b'G', b'C', b'U', b'U') - (-1.5)).abs() < 1e-12);
 
         // Tandem G·U thermodynamic ordering (He et al. 1991 / Mathews et al. 1999):
         // 5'-GUGC/3'-CGUG (-2.51 + 0.30 - 2.51 = -4.72) is much more stable than 5'-CGUG/3'-GUGC (-1.41 + 1.29 - 1.41 = -1.53).

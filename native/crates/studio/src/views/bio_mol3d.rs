@@ -10,6 +10,7 @@
 
 use modeldive_core::bio::{self, Structure};
 
+use crate::lang::{tr, trf};
 use crate::xr::scene::{Edge, Node, Pick, Scene};
 
 /// Scene metres per ångström (a 30 Å domain is about 1.2 m: big enough to walk into).
@@ -221,12 +222,12 @@ pub fn structure_scene(s: &Structure, st: MolStyle, ov: &Overlays, source: &str)
     };
 
     let res_info = |i: usize, chain: &str, seq: i32, res: &str, ssn: &str| -> String {
-        let mut s = format!("chain {chain} residue {seq} {res} · {ssn}");
+        let mut s = trf("chain {} residue {} {} · {}", &[&chain, &seq, &res, &ssn]);
         if let Some(&p) = ov.plddt.get(i) {
-            s.push_str(&format!(" · pLDDT {p:.1}"));
+            s.push_str(&trf(" · pLDDT {}", &[&format!("{p:.1}")]));
         }
         if let Some(Some(d)) = ov.domains.get(i) {
-            s.push_str(&format!(" · domain {}", d + 1));
+            s.push_str(&trf(" · domain {}", &[&(d + 1)]));
         }
         s
     };
@@ -237,11 +238,11 @@ pub fn structure_scene(s: &Structure, st: MolStyle, ov: &Overlays, source: &str)
         let rad = if on { 0.03 } else if st.ribbon || st.sticks { 0.009 } else { 0.022 };
         let col = if on { [250, 210, 40] } else { res_color(i, ss[i], false) };
         let ssn = match ss[i] {
-            'H' => "helix",
-            'E' => "strand",
-            _ => "coil",
+            'H' => tr("helix"),
+            'E' => tr("strand"),
+            _ => tr("coil"),
         };
-        nodes.push(Node::sphere(format!("ca{i}"), "residue", place(a.3), rad, col).label(format!("{}{}", bio::three_to_one(a.2), a.1)).pick(res_pick(i)).info(res_info(i, a.0, a.1, a.2, ssn)));
+        nodes.push(Node::sphere(format!("ca{i}"), "residue", place(a.3), rad, col).label(format!("{}{}", bio::three_to_one(a.2), a.1)).pick(res_pick(i)).info(res_info(i, a.0, a.1, a.2, &ssn)));
         if i > 0 && !st.ribbon && ca[i - 1].0 == a.0 {
             edges.push(Edge::new(format!("bb{i}"), format!("ca{}", i - 1), format!("ca{i}"), 0.8, [120, 130, 150]));
         }
@@ -269,13 +270,13 @@ pub fn structure_scene(s: &Structure, st: MolStyle, ov: &Overlays, source: &str)
                     _ => 1.0,
                 };
                 let ssn = match kind {
-                    'H' => "helix",
-                    'E' => "strand",
-                    _ => "coil",
+                    'H' => tr("helix"),
+                    'E' => tr("strand"),
+                    _ => tr("coil"),
                 };
                 let id = format!("rib{k}");
                 let node = if kind == 'E' { Node::cube(id.clone(), "ribbon", place(q), [0.016, 0.005, 0.016], col) } else { Node::sphere(id.clone(), "ribbon", place(q), if kind == 'H' { 0.016 } else { 0.007 }, col) };
-                nodes.push(node.pick(res_pick(idx)).info(res_info(idx, ca[idx].0, ca[idx].1, ca[idx].2, ssn)));
+                nodes.push(node.pick(res_pick(idx)).info(res_info(idx, ca[idx].0, ca[idx].1, ca[idx].2, &ssn)));
                 if let Some(p) = &prev {
                     edges.push(Edge::new(format!("rb{k}"), p.clone(), id.clone(), w, col));
                 }
@@ -342,7 +343,7 @@ pub fn structure_scene(s: &Structure, st: MolStyle, ov: &Overlays, source: &str)
     if st.attention && ov.attention.len() == ca.len() {
         for (i, a) in ca.iter().enumerate() {
             let v = ov.attention[i].clamp(0.0, 1.0);
-            nodes.push(Node::sphere(format!("att{i}"), "attention", place(a.3), 0.02 + 0.05 * v, [(90.0 + 160.0 * v) as u8, (120.0 - 40.0 * v) as u8, (220.0 - 180.0 * v) as u8]).alpha(0.25 + 0.5 * v).pick(res_pick(i)).info(format!("attention received {v:.2}")));
+            nodes.push(Node::sphere(format!("att{i}"), "attention", place(a.3), 0.02 + 0.05 * v, [(90.0 + 160.0 * v) as u8, (120.0 - 40.0 * v) as u8, (220.0 - 180.0 * v) as u8]).alpha(0.25 + 0.5 * v).pick(res_pick(i)).info(trf("attention received {}", &[&format!("{v:.2}")])));
         }
     }
     if st.mutations && ov.scan.len() == ca.len() {
@@ -352,11 +353,11 @@ pub fn structure_scene(s: &Structure, st: MolStyle, ov: &Overlays, source: &str)
             let h = sens[i] / mx;
             let mut p = place(a.3);
             p[1] += 0.03 + 0.06 * h;
-            nodes.push(Node::cube(format!("mut{i}"), "mutation", p, [0.006, 0.03 + 0.06 * h, 0.006], [230, (200.0 - 150.0 * h) as u8, 70]).pick(res_pick(i)).info(format!("mutation sensitivity {:.2} (mean |Δ log p|)", sens[i])));
+            nodes.push(Node::cube(format!("mut{i}"), "mutation", p, [0.006, 0.03 + 0.06 * h, 0.006], [230, (200.0 - 150.0 * h) as u8, 70]).pick(res_pick(i)).info(trf("mutation sensitivity {} (mean |Δ log p|)", &[&format!("{:.2}", sens[i])])));
         }
     }
     let top_y = ca.iter().map(|a| place(a.3)[1]).fold(CENTRE[1], f32::max);
-    nodes.push(Node::sphere("title", "label", [CENTRE[0], top_y + 0.14, CENTRE[2]], 0.004, [130, 140, 155]).label(format!("{} · {} residues", s.title, ca.len())).info(format!("{} · color={}", st.key(), ov.color_mode.key())));
+    nodes.push(Node::sphere("title", "label", [CENTRE[0], top_y + 0.14, CENTRE[2]], 0.004, [130, 140, 155]).label(trf("{} · {} residues", &[&s.title, &ca.len()])).info(format!("{} · color={}", st.key(), ov.color_mode.key())));
     Scene { source: source.into(), style: "world".into(), title: s.title.clone(), family: "dataset".into(), nodes, edges, timeline: None }
 }
 

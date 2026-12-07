@@ -40,12 +40,18 @@ fn store(st: &mut Studio) -> std::sync::Arc<Clients> {
 }
 
 fn scope_list(args: &Json, default: Option<Vec<scopes::Scope>>) -> Result<Vec<scopes::Scope>, CallError> {
-    match args.get("scopes").and_then(Json::as_array) {
-        Some(a) => {
-            let names: Vec<&str> = a.iter().filter_map(Json::as_str).collect();
+    match args.get("scopes") {
+        Some(Json::Array(a)) => {
+            let mut names = Vec::with_capacity(a.len());
+            for item in a {
+                let s = item.as_str().ok_or_else(|| CallError::bad("each scope must be a string"))?;
+                names.push(s);
+            }
             scopes::parse_list(&names.join(",")).map_err(CallError::bad)
         }
-        None => default.ok_or_else(|| CallError::bad("scopes is missing")),
+        Some(Json::Str(s)) => scopes::parse_list(&s.replace(['\r', '\n'], ",")).map_err(CallError::bad),
+        None | Some(Json::Null) => default.ok_or_else(|| CallError::bad("scopes is missing")),
+        Some(_) => Err(CallError::bad("scopes must be a list of scope names or a comma-separated string")),
     }
 }
 

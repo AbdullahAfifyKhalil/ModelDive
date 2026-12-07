@@ -86,12 +86,18 @@ pub fn embed_rows(model: &Model, ids: &[u32]) -> Vec<f32> {
 
 /// Embedding scale, learned positions and embedding norm on `[T, D]` rows.
 pub fn prelude<'a>(tape: &mut Tape<'a>, model: &'a Model, rows: Id, t: usize) -> Id {
+    prelude_packed(tape, model, rows, t, None)
+}
+
+/// Embedding scale, learned positions (with optional per-document resets) and embedding norm.
+pub fn prelude_packed<'a>(tape: &mut Tape<'a>, model: &'a Model, rows: Id, t: usize, positions: Option<&[usize]>) -> Id {
     let d = model.hidden;
     let mut h = if model.embed_scale != 1.0 { tape.scale(rows, model.embed_scale) } else { rows };
     if let Some((table, offset)) = &model.positions {
         let mut pos = vec![0f32; t * d];
         for i in 0..t {
-            table.row((i + offset).min(table.rows - 1), &mut pos[i * d..(i + 1) * d]);
+            let p = positions.map_or(i, |ps| ps[i]);
+            table.row((p + offset).min(table.rows - 1), &mut pos[i * d..(i + 1) * d]);
         }
         let p = tape.input(pos, &[t, d]);
         h = tape.add(h, p);
@@ -105,6 +111,22 @@ pub fn prelude<'a>(tape: &mut Tape<'a>, model: &'a Model, rows: Id, t: usize) ->
 /// Block `layer` on the residual stream `h` (`[T, D]`). None when unsupported (sliding window
 /// shorter than the sequence, a layer kind outside the family).
 pub fn block<'a>(tape: &mut Tape<'a>, model: &'a Model, layer: usize, h: Id, t: usize, hook: &mut Hook<'_, 'a>) -> Option<Id> {
+    block_packed(tape, model, layer, h, t, None, None, hook)
+}
+
+/// Block `layer` with optional packed-sequence `positions` (RoPE reset per document) and
+/// `doc_ids` (block-diagonal causal attention mask).
+#[allow(clippy::too_many_arguments)]
+pub fn block_packed<'a>(
+    tape: &mut Tape<'a>,
+    model: &'a Model,
+    layer: usize,
+    h: Id,
+    t: usize,
+    positions: Option<&[usize]>,
+    doc_ids: Option<&[u32]>,
+    hook: &mut Hook<'_, 'a>,
+) -> Option<Id> {
     let d = model.hidden;
     let act = act_of(model.activation)?;
     let block = &model.blocks[layer];
@@ -127,20 +149,21 @@ pub fn block<'a>(tape: &mut Tape<'a>, model: &'a Model, layer: usize, h: Id, t: 
     let q3 = tape.reshape(q, &[1, t, nh * hd]);
     let k3 = tape.reshape(k, &[1, t, nk * hd]);
     let v3 = tape.reshape(v, &[1, t, nk * hd]);
+    let max_span = positions.and_then(|ps| ps.iter().copied().max().map(|m| m + 1)).unwrap_or(t);
     let (q3, k3) = match &a.rope {
         Some(r) => {
-            let inv = match &r.long_inv_freq {
-                Some((from, long)) if t > *from => long,
-                _ => &r.inv_freq,
-            };
-            (tape.rope(q3, nh, r.dims, inv, r.scaling, 0, r.style), tape.rope(k3, nk, r.dims, inv, r.scaling, 0, r.style))
+            let inv = r.inv_freq_for(max_span);
+            match positions {
+                Some(ps) => (tape.rope_positions(q3, nh, r.dims, &inv, r.scaling, ps, r.style), tape.rope_positions(k3, nk, r.dims, &inv, r.scaling, ps, r.style)),
+                None => (tape.rope(q3, nh, r.dims, &inv, r.scaling, 0, r.style), tape.rope(k3, nk, r.dims, &inv, r.scaling, 0, r.style)),
+            }
         }
         None => (q3, k3),
     };
-    if a.window.is_some_and(|w| w < t) {
+    if a.window.is_some_and(|w| w < max_span) {
         return None;
     }
-    let mixed = tape.attention(q3, k3, v3, nh, nk, true, Some(a.scale));
+    let mixed = tape.attention_packed(q3, k3, v3, nh, nk, true, Some(a.scale), doc_ids);
     let mixed = tape.reshape(mixed, &[t, nh * hd]);
     let mut attn = hook(tape, layer, Role::O, mixed, &a.o);
     if let Some(n) = &block.post_attn_norm {

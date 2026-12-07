@@ -235,7 +235,10 @@ impl View for Serve {
         let dw = disclosure_width(ui).min(r.w * 0.35);
         let status_w = (r.w - sx - dw - 10.0).max(40.0);
         ui.label(ui.at(r, sx, status_w, y, 30.0), &status.0, 13.0, Font::Medium, status.1);
-        disclosure_toggle(ui, ui.at(r, r.w - dw, dw, y + 1.0, 28.0), &mut self.advanced);
+        self.advanced = ctx.settings.advanced_controls;
+        if disclosure_toggle(ui, ui.at(r, r.w - dw, dw, y + 1.0, 28.0), &mut self.advanced) {
+            ctx.settings.advanced_controls = self.advanced;
+        }
         y += 40.0;
         // Endpoints (and the token row in Advanced), grouped in a clean card.
         let card_h = if self.advanced { 138.0 } else { 108.0 };
@@ -279,7 +282,9 @@ impl View for Serve {
             x += cw + 6.0;
             let nw = ui.button_width(&tr("New token")).max(90.0);
             if x + nw <= ci.w && ui.button(ui.at(ci, x, nw, cy - 1.0, 24.0), &tr("New token"), ButtonKind::Ghost) {
-                self.token = Some(ctx.settings.new_api_token());
+                let fresh = ctx.settings.new_api_token();
+                self.token = Some(fresh.clone());
+                ctx.token_rotated = Some(fresh);
                 ctx.notify(modeldive_ui::NoticeKind::Info, tr("A new token was made; restart the server for it to take effect and give clients the new one."));
             }
         }

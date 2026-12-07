@@ -86,7 +86,38 @@ impl ParseError {
     }
 }
 
+const HEAD_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 const BODY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// Wrapper around `&mut TcpStream` that tightens `SO_RCVTIMEO` to the remaining total deadline
+/// before every `read()`, defeating Slowloris (0-byte stall or 1-byte-per-second trickle).
+struct DeadlineTcp<'a> {
+    stream: &'a mut std::net::TcpStream,
+    deadline: std::time::Instant,
+}
+
+impl Read for DeadlineTcp<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let rem = self.deadline.saturating_duration_since(std::time::Instant::now());
+        if rem.is_zero() {
+            return Err(std::io::Error::new(std::io::ErrorKind::TimedOut, "deadline exceeded"));
+        }
+        let _ = self.stream.set_read_timeout(Some(rem));
+        self.stream.read(buf)
+    }
+}
+
+/// Read one HTTP request from a `TcpStream` enforcing strict total deadlines on both header
+/// arrival (5 s) and body arrival (30 s).
+pub fn read_request_tcp(stream: &mut std::net::TcpStream, limits: Limits) -> Result<Request, ParseError> {
+    let head_deadline = std::time::Instant::now() + HEAD_TIMEOUT;
+    let mut head_reader = DeadlineTcp { stream, deadline: head_deadline };
+    let (mut req, rest) = read_head(&mut head_reader, limits, head_deadline)?;
+    let body_deadline = std::time::Instant::now() + BODY_TIMEOUT;
+    let mut body_reader = DeadlineTcp { stream: head_reader.stream, deadline: body_deadline };
+    read_body(&mut body_reader, &mut req, rest, limits, body_deadline)?;
+    Ok(req)
+}
 
 fn io_err(e: std::io::Error) -> ParseError {
     match e.kind() {
@@ -119,7 +150,14 @@ fn clean_header(s: &str) -> String {
 
 /// Read one request.
 pub fn read_request(r: &mut impl Read, limits: Limits) -> Result<Request, ParseError> {
-    let head_deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let head_deadline = std::time::Instant::now() + HEAD_TIMEOUT;
+    let (mut req, rest) = read_head(r, limits, head_deadline)?;
+    let body_deadline = std::time::Instant::now() + BODY_TIMEOUT;
+    read_body(r, &mut req, rest, limits, body_deadline)?;
+    Ok(req)
+}
+
+fn read_head(r: &mut impl Read, limits: Limits, head_deadline: std::time::Instant) -> Result<(Request, Vec<u8>), ParseError> {
     let mut buf: Vec<u8> = Vec::with_capacity(2048);
     let mut chunk = [0u8; 4096];
     let end = loop {
@@ -174,8 +212,13 @@ pub fn read_request(r: &mut impl Read, limits: Limits) -> Result<Request, ParseE
         let (k, v) = p.split_once('=').unwrap_or((p, ""));
         (decode(k, true), decode(v, true))
     });
-    let mut req = Request { method: method.to_string(), version: version.to_string(), path: decode(path, false), query: query.collect(), headers, body: Vec::new() };
-    let mut rest = buf[end + 4..].to_vec();
+    let req = Request { method: method.to_string(), version: version.to_string(), path: decode(path, false), query: query.collect(), headers, body: Vec::new() };
+    let rest = buf[end + 4..].to_vec();
+    Ok((req, rest))
+}
+
+fn read_body(r: &mut impl Read, req: &mut Request, mut rest: Vec<u8>, limits: Limits, body_deadline: std::time::Instant) -> Result<(), ParseError> {
+    let mut chunk = [0u8; 4096];
     let lengths: Vec<&str> = req.header_values("content-length").collect();
     let tes: Vec<String> = req.header_values("transfer-encoding").map(|t| t.to_ascii_lowercase()).collect();
     let is_chunked = match tes.as_slice() {
@@ -183,7 +226,6 @@ pub fn read_request(r: &mut impl Read, limits: Limits) -> Result<Request, ParseE
         [one] if one == "chunked" => true,
         _ => return Err(ParseError::Bad("unsupported transfer encoding")),
     };
-    let body_deadline = std::time::Instant::now() + BODY_TIMEOUT;
     match (lengths.as_slice(), is_chunked) {
         ([_, ..], true) => return Err(ParseError::Bad("both content-length and chunked")),
         ([], true) => req.body = read_chunked(r, rest, limits.body, body_deadline)?,
@@ -212,7 +254,7 @@ pub fn read_request(r: &mut impl Read, limits: Limits) -> Result<Request, ParseE
         }
         _ => return Err(ParseError::Bad("several content-length headers")),
     }
-    Ok(req)
+    Ok(())
 }
 
 fn read_chunked(r: &mut impl Read, mut have: Vec<u8>, max: usize, deadline: std::time::Instant) -> Result<Vec<u8>, ParseError> {

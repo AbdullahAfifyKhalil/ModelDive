@@ -193,19 +193,20 @@ impl<'m> Session<'m> {
         self.ids.clear();
     }
 
-    /// Feed tokens; returns the logits after the last one.
+    /// Feed tokens; returns the logits after the last one (uses `forward_last` to avoid
+    /// computing and allocating unused logits for earlier prompt positions).
     pub fn feed(&mut self, ids: &[u32]) -> Result<Vec<f32>> {
         if ids.is_empty() {
             return Err(modeldive_core::Error::new("Cannot feed an empty token slice."));
         }
         let mut trace = Trace::default();
-        let all = self.model.forward(ids, &mut self.cache, &self.controls, Record::default(), &mut trace)?;
+        let last = self.model.forward_last(ids, &mut self.cache, &self.controls, Record::default(), &mut trace)?;
         self.ids.extend_from_slice(ids);
         let v = self.model.vocab;
-        if v == 0 || all.len() < v {
+        if v == 0 || last.len() < v {
             return Err(modeldive_core::Error::new("Model produced no logits."));
         }
-        Ok(all[all.len() - v..].to_vec())
+        Ok(last[last.len() - v..].to_vec())
     }
 
     /// Feed `prompt`, then write up to `max_tokens`, calling `each` after every token.
@@ -330,13 +331,16 @@ fn sample_even(v: &[f32], n: usize) -> Vec<f32> {
 }
 
 /// The residual-stream direction that raises `token`'s logit, through the final norm with its
-/// scale held at the value it had for `last` (the usual linear reading): `gain ⊙ unembed / rms`.
+/// scale held at the value it had for `last` (exact `FrozenRead` Jacobian: avoids `y / x`
+/// division-by-zero blowup on LayerNorm models and handles Gemma `1 + w` and `logit_scale`).
 pub fn logit_direction(model: &Model, last: &[f32], token: u32) -> Vec<f32> {
-    let d = model.hidden;
-    let rms = (last.iter().map(|v| v * v).sum::<f32>() / d as f32 + 1e-6).sqrt();
-    let normed = model.final_norm(last);
-    let direction = unembed_row(model, token);
-    last.iter().zip(&normed).zip(&direction).map(|((x, y), w)| if x.abs() > 1e-12 { y / x * w } else { w / rms }).collect()
+    let fr = crate::interp::FrozenRead::new(model, last, token);
+    if !fr.centre || fr.u.is_empty() {
+        return fr.u;
+    }
+    // For LayerNorm, Σ (v_i − mean(v)) · u_i = Σ v_i · (u_i − mean(u)).
+    let mean_u = fr.u.iter().sum::<f32>() / fr.u.len() as f32;
+    fr.u.into_iter().map(|u| u - mean_u).collect()
 }
 
 /// Direct logit attribution of every head and of the captured neurons to `token`, from the
@@ -760,22 +764,16 @@ pub fn token_through_layers(model: &Model, p: &Probe, position: usize, token: u3
 // Direct logit attribution
 
 /// How much each layer's attention and feed-forward output pushed `token`'s logit at `position`,
-/// reading each part through the output head with the final norm's scale held fixed (the usual
-/// linear approximation). Returns (attention, feed_forward) per layer.
+/// reading each part through the output head with the final norm's scale held fixed (exact
+/// `FrozenRead` linearisation). Returns (attention, feed_forward) per layer.
 pub fn direct_logit_attribution(model: &Model, p: &Probe, position: usize, token: u32) -> Vec<(f32, f32)> {
     let d = p.hidden;
     let last = p.states.last().map(|s| &s[position * d..(position + 1) * d]).unwrap_or(&[]);
-    // The final norm divides by the root mean square of the whole stream; hold that fixed.
-    let rms = (last.iter().map(|v| v * v).sum::<f32>() / d as f32 + 1e-6).sqrt();
-    let normed_last = model.final_norm(last);
-    // The norm's per-feature weight: normed / (x / rms).
-    let gain: Vec<f32> = last.iter().zip(&normed_last).map(|(x, y)| if x.abs() > 1e-12 { y * rms / x } else { 1.0 }).collect();
-    let direction = unembed_row(model, token);
-    let read = |part: &[f32]| -> f32 { part.iter().zip(&gain).zip(&direction).map(|((v, g), w)| v / rms * g * w).sum() };
+    let fr = crate::interp::FrozenRead::new(model, last, token);
     (0..p.layers)
         .map(|l| {
-            let a = p.attention_out.get(l).map(|v| read(&v[position * d..(position + 1) * d])).unwrap_or(0.0);
-            let f = p.feed_forward_out.get(l).map(|v| read(&v[position * d..(position + 1) * d])).unwrap_or(0.0);
+            let a = p.attention_out.get(l).map(|v| fr.read(&v[position * d..(position + 1) * d])).unwrap_or(0.0);
+            let f = p.feed_forward_out.get(l).map(|v| fr.read(&v[position * d..(position + 1) * d])).unwrap_or(0.0);
             (a, f)
         })
         .collect()

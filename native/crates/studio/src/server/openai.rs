@@ -5,14 +5,21 @@
 
 use std::io::Write;
 use std::net::TcpStream;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
+use std::time::Duration;
 
 use modeldive_core::{obj, Json};
 use modeldive_engine::inspect::{Flow, Sampling, Session};
 use modeldive_engine::template::Message;
 
 use crate::Engine;
+
+static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+
+fn next_id(prefix: &str) -> String {
+    format!("{prefix}-{}-{}", now(), NEXT_ID.fetch_add(1, Ordering::Relaxed))
+}
 
 /// One request as the log shows it.
 #[derive(Debug, Clone)]
@@ -25,16 +32,51 @@ pub struct LogLine {
     pub seconds: f64,
 }
 
+enum ApiErr {
+    BadRequest { message: String, param: Option<&'static str>, code: Option<&'static str> },
+    ServerError(String),
+}
+
+impl ApiErr {
+    fn bad(message: impl Into<String>) -> Self {
+        ApiErr::BadRequest { message: message.into(), param: None, code: None }
+    }
+    fn bad_param(message: impl Into<String>, param: &'static str, code: Option<&'static str>) -> Self {
+        ApiErr::BadRequest { message: message.into(), param: Some(param), code }
+    }
+    fn server(message: impl Into<String>) -> Self {
+        ApiErr::ServerError(message.into())
+    }
+}
+
 fn respond(stream: &mut TcpStream, status: u16, body: &str, cors: &[(&str, String)]) {
     super::http::respond(stream, status, "application/json", cors, body.as_bytes());
 }
 
+fn error_typed(stream: &mut TcpStream, status: u16, message: &str, ty: &str, param: Option<&str>, code: Option<&str>, cors: &[(&str, String)]) {
+    let err = obj! {
+        "message" => message,
+        "type" => ty,
+        "param" => param.map(Json::from).unwrap_or(Json::Null),
+        "code" => code.map(Json::from).unwrap_or(Json::Null),
+    };
+    respond(stream, status, &obj! { "error" => err }.to_compact(), cors);
+}
+
 fn error(stream: &mut TcpStream, status: u16, message: &str, cors: &[(&str, String)]) {
-    respond(stream, status, &obj! { "error" => obj! { "message" => message, "type" => "invalid_request_error" } }.to_compact(), cors);
+    error_typed(stream, status, message, if status >= 500 { "server_error" } else { "invalid_request_error" }, None, None, cors);
 }
 
 fn sse_error(stream: &mut TcpStream, message: &str) {
-    let body = obj! { "error" => obj! { "message" => message, "type" => "server_error" } }.to_compact();
+    let body = obj! {
+        "error" => obj! {
+            "message" => message,
+            "type" => "server_error",
+            "param" => Json::Null,
+            "code" => "server_error",
+        }
+    }
+    .to_compact();
     let _ = write!(stream, "data: {body}\n\ndata: [DONE]\n\n").and_then(|_| stream.flush());
 }
 
@@ -42,9 +84,60 @@ fn now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
+fn model_id_param(path: &str) -> Option<&str> {
+    let rest = path.strip_prefix("/v1/models/").or_else(|| path.strip_prefix("/models/"))?;
+    if rest.is_empty() || rest == "current" || rest.contains('/') {
+        None
+    } else {
+        Some(rest)
+    }
+}
+
 /// Is this one of the OpenAI-compatible routes?
 pub fn is_route(method: &str, path: &str) -> bool {
     matches!((method, path), ("GET", "/v1/models" | "/models") | ("POST", "/tokenize" | "/detokenize" | "/v1/chat/completions" | "/v1/completions" | "/chat/completions" | "/completions"))
+        || (method == "GET" && model_id_param(path).is_some())
+}
+
+fn model_card(name: &str) -> Json {
+    obj! { "id" => name, "object" => "model", "created" => now() as i64, "owned_by" => "modeldive" }
+}
+
+fn serve_model_by_id(stream: &mut TcpStream, requested: &str, loaded: &str, cors: &[(&str, String)]) -> u16 {
+    if requested == loaded {
+        respond(stream, 200, &model_card(loaded).to_compact(), cors);
+        200
+    } else {
+        error_typed(stream, 404, &format!("The model '{requested}' does not exist"), "invalid_request_error", Some("model"), Some("model_not_found"), cors);
+        404
+    }
+}
+
+/// Reject unsupported `tools` / `functions` parameters explicitly instead of silently ignoring them.
+fn check_supported_params(j: &Json) -> Result<(), ApiErr> {
+    if j.get("tools").is_some_and(|v| !matches!(v, Json::Null) && !matches!(v, Json::Array(a) if a.is_empty())) {
+        return Err(ApiErr::bad_param("tool calling ('tools') is not supported on this local model route", "tools", Some("unsupported_parameter")));
+    }
+    if j.get("functions").is_some_and(|v| !matches!(v, Json::Null) && !matches!(v, Json::Array(a) if a.is_empty())) {
+        return Err(ApiErr::bad_param("function calling ('functions') is not supported on this local model route", "functions", Some("unsupported_parameter")));
+    }
+    Ok(())
+}
+
+/// Parse an optional finite numeric parameter in `[lo, hi]`.
+fn opt_finite(j: &Json, key: &'static str, lo: f64, hi: f64) -> Result<Option<f64>, ApiErr> {
+    match j.get(key) {
+        None | Some(Json::Null) => Ok(None),
+        Some(v) => {
+            let Some(x) = v.as_f64() else {
+                return Err(ApiErr::bad_param(format!("{key} must be a number"), key, Some("invalid_type")));
+            };
+            if !x.is_finite() || x < lo || x > hi {
+                return Err(ApiErr::bad_param(format!("{key} must be a finite number between {lo} and {hi}"), key, Some("invalid_value")));
+            }
+            Ok(Some(x))
+        }
+    }
 }
 
 /// Answer an OpenAI-compatible request with the open model's engine.
@@ -55,7 +148,10 @@ pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engin
     let path = req.path.trim_end_matches('/').to_string();
     let body = String::from_utf8_lossy(&req.body).into_owned();
     match (req.method.as_str(), path.as_str()) {
-        ("GET", "/v1/models") | ("GET", "/models") => respond(stream, 200, &obj! { "object" => "list", "data" => Json::Array(vec![obj! { "id" => name, "object" => "model", "created" => now() as i64, "owned_by" => "modeldive" }]) }.to_compact(), cors),
+        ("GET", "/v1/models") | ("GET", "/models") => respond(stream, 200, &obj! { "object" => "list", "data" => Json::Array(vec![model_card(name)]) }.to_compact(), cors),
+        ("GET", p) if model_id_param(p).is_some() => {
+            line.status = serve_model_by_id(stream, model_id_param(p).unwrap_or(""), name, cors);
+        }
         ("POST", "/tokenize") => match Json::parse(&body) {
             Ok(j) => {
                 let text = j.get("content").or_else(|| j.get("text")).and_then(Json::as_str).unwrap_or("");
@@ -89,12 +185,24 @@ pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engin
             let mut sse_started = false;
             let r = complete(stream, engine, name, &j, chat, &mut line, stop, cors, &mut sse_started);
             if let Err(e) = r {
-                if sse_started {
-                    sse_error(stream, &e);
-                    line.status = 500;
-                } else {
-                    error(stream, 400, &e, cors);
-                    line.status = 400;
+                match e {
+                    ApiErr::ServerError(msg) => {
+                        if sse_started {
+                            sse_error(stream, &msg);
+                        } else {
+                            error_typed(stream, 500, &msg, "server_error", None, Some("server_error"), cors);
+                        }
+                        line.status = 500;
+                    }
+                    ApiErr::BadRequest { message, param, code } => {
+                        if sse_started {
+                            sse_error(stream, &message);
+                            line.status = 500;
+                        } else {
+                            error_typed(stream, 400, &message, "invalid_request_error", param, code, cors);
+                            line.status = 400;
+                        }
+                    }
                 }
             }
         }
@@ -103,13 +211,14 @@ pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engin
     line
 }
 
-fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat: bool, line: &mut LogLine, stop: &AtomicBool, cors: &[(&str, String)], sse_started: &mut bool) -> Result<(), String> {
-    let num = |k: &str| j.get(k).and_then(Json::as_f64);
+#[allow(clippy::too_many_arguments)]
+fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat: bool, line: &mut LogLine, stop: &AtomicBool, cors: &[(&str, String)], sse_started: &mut bool) -> Result<(), ApiErr> {
+    check_supported_params(j)?;
     let ids = if chat {
         let messages: Vec<Message> = j
             .get("messages")
             .and_then(Json::as_array)
-            .ok_or("messages is missing")?
+            .ok_or_else(|| ApiErr::bad_param("messages is missing", "messages", None))?
             .iter()
             .map(|m| {
                 let content = match m.get("content") {
@@ -126,15 +235,22 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
         let text = match j.get("prompt") {
             Some(Json::Str(s)) => s.clone(),
             Some(Json::Array(a)) => a.first().and_then(Json::as_str).unwrap_or("").to_string(),
-            _ => return Err("prompt is missing".into()),
+            _ => return Err(ApiErr::bad_param("prompt is missing", "prompt", None)),
         };
         engine.tokenizer.with_start(engine.tokenizer.encode(&text))
     };
-    let max = num("max_tokens").or_else(|| num("max_completion_tokens")).unwrap_or(512.0).clamp(1.0, 32768.0) as usize;
-    let sampling = sampling_of(j);
+    let max_val = match opt_finite(j, "max_tokens", 1.0, 32768.0)? {
+        Some(v) => Some(v),
+        None => opt_finite(j, "max_completion_tokens", 1.0, 32768.0)?,
+    };
+    let max = max_val.unwrap_or(512.0) as usize;
+    let sampling = sampling_of(j)?;
     let want_logprobs = j.get("logprobs").is_some_and(|v| v.as_bool().unwrap_or(false) || v.as_i64().is_some_and(|n| n > 0));
-    let top_logprobs = num("top_logprobs").or_else(|| j.get("logprobs").and_then(Json::as_i64).map(|v| v as f64)).unwrap_or(0.0) as usize;
+    let top_logprobs = opt_finite(j, "top_logprobs", 0.0, 20.0)?
+        .or_else(|| j.get("logprobs").and_then(Json::as_i64).map(|v| (v as f64).clamp(0.0, 20.0)))
+        .unwrap_or(0.0) as usize;
     let stream_out = j.get("stream").and_then(Json::as_bool).unwrap_or(false);
+    let include_usage = j.at(&["stream_options", "include_usage"]).and_then(Json::as_bool).unwrap_or(false);
     let mut stop_ids = crate::views::run::stop_tokens(engine);
     let stop_texts: Vec<String> = match j.get("stop") {
         Some(Json::Str(s)) if !s.is_empty() => vec![s.clone()],
@@ -144,25 +260,49 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
     let hold = stop_texts.iter().map(String::len).max().unwrap_or(0).saturating_sub(1);
     stop_ids.sort_unstable();
     line.prompt_tokens = ids.len();
-    let id = format!("{}-{}", if chat { "chatcmpl" } else { "cmpl" }, now());
+    let id = next_id(if chat { "chatcmpl" } else { "cmpl" });
     let object = if chat { "chat.completion.chunk" } else { "text_completion" };
     if stream_out {
+        // Short per-chunk write timeout so slow/stalled readers cannot wedge `busy.lock()`.
+        let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
         *sse_started = true;
         if !super::http::sse_start(stream, cors) {
             return Ok(());
+        }
+        if chat {
+            let role_chunk = obj! {
+                "id" => id.clone(),
+                "object" => object,
+                "created" => now() as i64,
+                "model" => name,
+                "choices" => Json::Array(vec![obj! {
+                    "index" => 0i64,
+                    "delta" => obj! { "role" => "assistant", "content" => "" },
+                    "finish_reason" => Json::Null,
+                }]),
+            };
+            if write!(stream, "data: {}\n\n", role_chunk.to_compact()).and_then(|_| stream.flush()).is_err() {
+                return Ok(());
+            }
         }
     }
     let mut out: Vec<u32> = Vec::new();
     let mut text_sent = 0usize;
     let mut stop_cut: Option<usize> = None;
-    let mut logprobs: Vec<Json> = Vec::new();
+    let mut chat_logprobs: Vec<Json> = Vec::new();
+    // Legacy /v1/completions logprobs arrays: tokens, token_logprobs, top_logprobs, text_offset.
+    let mut legacy_tokens: Vec<Json> = Vec::new();
+    let mut legacy_lps: Vec<Json> = Vec::new();
+    let mut legacy_tops: Vec<Json> = Vec::new();
+    let mut legacy_offsets: Vec<Json> = Vec::new();
+    let mut text_offset = 0usize;
     let mut finish = "length";
     let mut session = Session::new(&engine.model);
     let mut broken = false;
-    let send_chunk = |stream: &mut TcpStream, delta: &str, lp: Option<Json>, finish: Option<&str>| -> bool {
+    let send_chunk = |stream: &mut TcpStream, delta: &str, lp_field: Option<Json>, finish: Option<&str>| -> bool {
         let mut choice = if chat { obj! { "index" => 0i64, "delta" => if delta.is_empty() { Json::object() } else { obj! { "content" => delta } } } } else { obj! { "index" => 0i64, "text" => delta } };
-        if let Some(lp) = lp {
-            choice.insert("logprobs", obj! { "content" => Json::Array(vec![lp]) });
+        if let Some(lp) = lp_field {
+            choice.insert("logprobs", lp);
         }
         choice.insert("finish_reason", finish.map(Json::from).unwrap_or(Json::Null));
         let chunk = obj! { "id" => id.clone(), "object" => object, "created" => now() as i64, "model" => name, "choices" => Json::Array(vec![choice]) };
@@ -190,20 +330,42 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
                 text_sent = cut;
                 return Flow::Stop;
             }
-            let lp = want_logprobs.then(|| {
-                let tops: Vec<Json> = st.alternatives.iter().take(top_logprobs).map(|(t, p)| obj! { "token" => engine.tokenizer.decode(&[*t], false), "logprob" => (p.max(1e-30) as f64).ln() }).collect();
-                obj! { "token" => engine.tokenizer.decode(&[st.token], false), "logprob" => (st.probability.max(1e-30) as f64).ln(), "top_logprobs" => Json::Array(tops) }
-            });
-            if let Some(l) = &lp {
-                logprobs.push(l.clone());
-            }
+            let chunk_lp = if want_logprobs {
+                let tok_str = engine.tokenizer.decode(&[st.token], false);
+                let tok_lp = (st.probability.max(1e-30) as f64).ln();
+                if chat {
+                    let tops: Vec<Json> = st.alternatives.iter().take(top_logprobs).map(|(t, p)| obj! { "token" => engine.tokenizer.decode(&[*t], false), "logprob" => (p.max(1e-30) as f64).ln() }).collect();
+                    let entry = obj! { "token" => tok_str, "logprob" => tok_lp, "top_logprobs" => Json::Array(tops) };
+                    chat_logprobs.push(entry.clone());
+                    Some(obj! { "content" => Json::Array(vec![entry]) })
+                } else {
+                    let mut top_map = Json::object();
+                    for (t, p) in st.alternatives.iter().take(top_logprobs) {
+                        top_map.insert(engine.tokenizer.decode(&[*t], false), (p.max(1e-30) as f64).ln());
+                    }
+                    let off = text_offset as i64;
+                    text_offset += tok_str.len();
+                    legacy_tokens.push(Json::from(tok_str.clone()));
+                    legacy_lps.push(Json::from(tok_lp));
+                    legacy_tops.push(top_map.clone());
+                    legacy_offsets.push(Json::from(off));
+                    Some(obj! {
+                        "tokens" => Json::Array(vec![Json::from(tok_str)]),
+                        "token_logprobs" => Json::Array(vec![Json::from(tok_lp)]),
+                        "top_logprobs" => Json::Array(vec![top_map]),
+                        "text_offset" => Json::Array(vec![Json::from(off)]),
+                    })
+                }
+            } else {
+                None
+            };
             // Send only whole characters and hold back enough trailing bytes so multi-token stop prefixes do not leak.
             if stream_out {
                 let safe_limit = text.trim_end_matches('\u{fffd}').len().min(text.len().saturating_sub(hold));
                 let to = (0..=safe_limit).rev().find(|&i| text.is_char_boundary(i)).unwrap_or(0);
                 if to > text_sent {
                     let from = (0..=text_sent.min(to)).rev().find(|&i| text.is_char_boundary(i)).unwrap_or(0);
-                    if to > from && !send_chunk(stream, &text[from..to], lp, None) {
+                    if to > from && !send_chunk(stream, &text[from..to], chunk_lp, None) {
                         broken = true;
                         return Flow::Stop;
                     }
@@ -215,7 +377,7 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
             }
             Flow::Continue
         })
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| ApiErr::server(e.to_string()))?;
     line.tokens = out.len();
     let text = engine.tokenizer.decode(&out, true);
     // A stop string cut the text short (including cut == 0).
@@ -234,13 +396,29 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
             }
             if !broken {
                 send_chunk(stream, "", None, Some(finish));
-                let _ = write!(stream, "data: {}\n\ndata: [DONE]\n\n", obj! { "id" => id.clone(), "object" => object, "model" => name, "choices" => Json::Array(Vec::new()), "usage" => usage }.to_compact()).and_then(|_| stream.flush());
+                if include_usage {
+                    let uchunk = obj! { "id" => id.clone(), "object" => object, "created" => now() as i64, "model" => name, "choices" => Json::Array(Vec::new()), "usage" => usage };
+                    let _ = write!(stream, "data: {}\n\n", uchunk.to_compact()).and_then(|_| stream.flush());
+                }
+                let _ = write!(stream, "data: [DONE]\n\n").and_then(|_| stream.flush());
             }
         }
     } else {
         let mut choice = if chat { obj! { "index" => 0i64, "message" => obj! { "role" => "assistant", "content" => final_text } } } else { obj! { "index" => 0i64, "text" => final_text } };
         if want_logprobs {
-            choice.insert("logprobs", obj! { "content" => Json::Array(logprobs) });
+            if chat {
+                choice.insert("logprobs", obj! { "content" => Json::Array(chat_logprobs) });
+            } else {
+                choice.insert(
+                    "logprobs",
+                    obj! {
+                        "tokens" => Json::Array(legacy_tokens),
+                        "token_logprobs" => Json::Array(legacy_lps),
+                        "top_logprobs" => Json::Array(legacy_tops),
+                        "text_offset" => Json::Array(legacy_offsets),
+                    },
+                );
+            }
         }
         choice.insert("finish_reason", finish);
         let body = obj! { "id" => id, "object" => if chat { "chat.completion" } else { "text_completion" }, "created" => now() as i64, "model" => name, "choices" => Json::Array(vec![choice]), "usage" => usage };
@@ -249,20 +427,17 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
     Ok(())
 }
 
-/// The request's sampling fields (OpenAI's defaults: temperature 1, top-p 1).
-fn sampling_of(j: &Json) -> Sampling {
-    let num = |k: &str| j.get(k).and_then(Json::as_f64);
-    Sampling {
-        temperature: num("temperature").unwrap_or(1.0) as f32,
-        top_p: num("top_p").unwrap_or(1.0) as f32,
-        top_k: num("top_k").unwrap_or(0.0) as usize,
-        min_p: num("min_p").unwrap_or(0.0) as f32,
-        seed: num("seed").map(|s| s as u64).unwrap_or_else(now),
-        frequency_penalty: num("frequency_penalty").unwrap_or(0.0) as f32,
-        presence_penalty: num("presence_penalty").unwrap_or(0.0) as f32,
-        repetition_penalty: num("repetition_penalty").unwrap_or(1.0) as f32,
-        ..Sampling::default()
-    }
+/// The request's sampling fields (OpenAI's defaults: temperature 1, top-p 1), validated for finiteness and range.
+fn sampling_of(j: &Json) -> Result<Sampling, ApiErr> {
+    let temperature = opt_finite(j, "temperature", 0.0, 5.0)?.unwrap_or(1.0) as f32;
+    let top_p = opt_finite(j, "top_p", 1e-6, 1.0)?.unwrap_or(1.0) as f32;
+    let top_k = opt_finite(j, "top_k", 0.0, 1_000_000.0)?.unwrap_or(0.0) as usize;
+    let min_p = opt_finite(j, "min_p", 0.0, 1.0)?.unwrap_or(0.0) as f32;
+    let seed = opt_finite(j, "seed", 0.0, 9.0e15)?.map(|s| s as u64).unwrap_or_else(now);
+    let frequency_penalty = opt_finite(j, "frequency_penalty", -2.0, 2.0)?.unwrap_or(0.0) as f32;
+    let presence_penalty = opt_finite(j, "presence_penalty", -2.0, 2.0)?.unwrap_or(0.0) as f32;
+    let repetition_penalty = opt_finite(j, "repetition_penalty", 0.01, 10.0)?.unwrap_or(1.0) as f32;
+    Ok(Sampling { temperature, top_p, top_k, min_p, seed, frequency_penalty, presence_penalty, repetition_penalty, ..Sampling::default() })
 }
 
 /// One picture from an `image_url` part: a `data:` URL (base64), or — with the files scope —
@@ -329,7 +504,10 @@ pub fn handle_vlm(stream: &mut TcpStream, req: &super::http::Request, vlm: &mode
         line.status = status;
     };
     match (req.method.as_str(), path.as_str()) {
-        ("GET", "/v1/models") | ("GET", "/models") => respond(stream, 200, &obj! { "object" => "list", "data" => Json::Array(vec![obj! { "id" => name, "object" => "model", "created" => now() as i64, "owned_by" => "modeldive" }]) }.to_compact(), cors),
+        ("GET", "/v1/models") | ("GET", "/models") => respond(stream, 200, &obj! { "object" => "list", "data" => Json::Array(vec![model_card(name)]) }.to_compact(), cors),
+        ("GET", p) if model_id_param(p).is_some() => {
+            line.status = serve_model_by_id(stream, model_id_param(p).unwrap_or(""), name, cors);
+        }
         ("POST", p) if p.ends_with("chat/completions") => {
             let body = String::from_utf8_lossy(&req.body).into_owned();
             match Json::parse(&body) {
@@ -338,11 +516,24 @@ pub fn handle_vlm(stream: &mut TcpStream, req: &super::http::Request, vlm: &mode
                     let _guard = busy.lock().unwrap_or_else(|e| e.into_inner());
                     let mut sse_started = false;
                     if let Err(e) = complete_vlm(stream, vlm, name, &j, &mut line, stop, files, cors, &mut sse_started) {
-                        if sse_started {
-                            sse_error(stream, &e);
-                            line.status = 500;
-                        } else {
-                            fail(stream, &mut line, 400, &e);
+                        match e {
+                            ApiErr::ServerError(msg) => {
+                                if sse_started {
+                                    sse_error(stream, &msg);
+                                } else {
+                                    error_typed(stream, 500, &msg, "server_error", None, Some("server_error"), cors);
+                                }
+                                line.status = 500;
+                            }
+                            ApiErr::BadRequest { message, param, code } => {
+                                if sse_started {
+                                    sse_error(stream, &message);
+                                    line.status = 500;
+                                } else {
+                                    error_typed(stream, 400, &message, "invalid_request_error", param, code, cors);
+                                    line.status = 400;
+                                }
+                            }
                         }
                     }
                 }
@@ -354,10 +545,12 @@ pub fn handle_vlm(stream: &mut TcpStream, req: &super::http::Request, vlm: &mode
     line
 }
 
-fn complete_vlm(stream: &mut TcpStream, vlm: &modeldive_engine::vlm::Vlm, name: &str, j: &Json, line: &mut LogLine, stop: &AtomicBool, files: bool, cors: &[(&str, String)], sse_started: &mut bool) -> Result<(), String> {
+#[allow(clippy::too_many_arguments)]
+fn complete_vlm(stream: &mut TcpStream, vlm: &modeldive_engine::vlm::Vlm, name: &str, j: &Json, line: &mut LogLine, stop: &AtomicBool, files: bool, cors: &[(&str, String)], sse_started: &mut bool) -> Result<(), ApiErr> {
+    check_supported_params(j)?;
     let mut turns: Vec<(String, usize, String)> = Vec::new();
     let mut images = Vec::new();
-    for m in j.get("messages").and_then(Json::as_array).ok_or("messages is missing")? {
+    for m in j.get("messages").and_then(Json::as_array).ok_or_else(|| ApiErr::bad_param("messages is missing", "messages", None))? {
         let role = m.get("role").and_then(Json::as_str).unwrap_or("user").to_string();
         let mut text = Vec::new();
         let mut n = 0;
@@ -368,10 +561,10 @@ fn complete_vlm(stream: &mut TcpStream, vlm: &modeldive_engine::vlm::Vlm, name: 
                     match p.get("type").and_then(Json::as_str).unwrap_or("text") {
                         "image_url" | "image" => {
                             if images.len() >= 8 {
-                                return Err("at most 8 pictures per request".into());
+                                return Err(ApiErr::bad("at most 8 pictures per request"));
                             }
-                            let url = p.get("image_url").and_then(|u| u.get("url").and_then(Json::as_str).or_else(|| u.as_str())).or_else(|| p.get("image").and_then(Json::as_str)).ok_or("an image_url part has no url")?;
-                            images.push(picture(url, files)?);
+                            let url = p.get("image_url").and_then(|u| u.get("url").and_then(Json::as_str).or_else(|| u.as_str())).or_else(|| p.get("image").and_then(Json::as_str)).ok_or_else(|| ApiErr::bad("an image_url part has no url"))?;
+                            images.push(picture(url, files).map_err(ApiErr::bad)?);
                             n += 1;
                         }
                         _ => {
@@ -387,24 +580,44 @@ fn complete_vlm(stream: &mut TcpStream, vlm: &modeldive_engine::vlm::Vlm, name: 
         turns.push((role, n, text.join("\n")));
     }
     if images.len() > 8 {
-        return Err("at most 8 pictures per request".into());
+        return Err(ApiErr::bad("at most 8 pictures per request"));
     }
-    let max = j.get("max_tokens").or_else(|| j.get("max_completion_tokens")).and_then(Json::as_f64).unwrap_or(256.0).clamp(1.0, 4096.0) as usize;
-    let sampling = sampling_of(j);
+    let max_val = match opt_finite(j, "max_tokens", 1.0, 4096.0)? {
+        Some(v) => Some(v),
+        None => opt_finite(j, "max_completion_tokens", 1.0, 4096.0)?,
+    };
+    let max = max_val.unwrap_or(256.0) as usize;
+    let sampling = sampling_of(j)?;
     let stream_out = j.get("stream").and_then(Json::as_bool).unwrap_or(false);
+    let include_usage = j.at(&["stream_options", "include_usage"]).and_then(Json::as_bool).unwrap_or(false);
     let stop_texts: Vec<String> = match j.get("stop") {
         Some(Json::Str(s)) if !s.is_empty() => vec![s.clone()],
         Some(Json::Array(a)) => a.iter().filter_map(Json::as_str).filter(|s| !s.is_empty()).map(String::from).collect(),
         _ => Vec::new(),
     };
     let hold = stop_texts.iter().map(String::len).max().unwrap_or(0).saturating_sub(1);
-    let text = vlm.chat_text(&turns).map_err(|e| e.to_string())?;
-    let prompt = vlm.prepare(&text, &images).map_err(|e| e.to_string())?;
+    let text = vlm.chat_text(&turns).map_err(|e| ApiErr::server(e.to_string()))?;
+    let prompt = vlm.prepare(&text, &images).map_err(|e| ApiErr::server(e.to_string()))?;
     line.prompt_tokens = prompt.ids.len();
-    let id = format!("chatcmpl-{}", now());
+    let id = next_id("chatcmpl");
     if stream_out {
+        let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
         *sse_started = true;
         if !super::http::sse_start(stream, cors) {
+            return Ok(());
+        }
+        let role_chunk = obj! {
+            "id" => id.clone(),
+            "object" => "chat.completion.chunk",
+            "created" => now() as i64,
+            "model" => name,
+            "choices" => Json::Array(vec![obj! {
+                "index" => 0i64,
+                "delta" => obj! { "role" => "assistant", "content" => "" },
+                "finish_reason" => Json::Null,
+            }]),
+        };
+        if write!(stream, "data: {}\n\n", role_chunk.to_compact()).and_then(|_| stream.flush()).is_err() {
             return Ok(());
         }
     }
@@ -448,7 +661,7 @@ fn complete_vlm(stream: &mut TcpStream, vlm: &modeldive_engine::vlm::Vlm, name: 
             }
             !broken && !stop.load(Ordering::Relaxed)
         })
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| ApiErr::server(e.to_string()))?;
     if finish != "stop" && answer.ids.len() < max {
         finish = "stop";
     }
@@ -464,7 +677,11 @@ fn complete_vlm(stream: &mut TcpStream, vlm: &modeldive_engine::vlm::Vlm, name: 
             }
             if !broken {
                 chunk(stream, "", Some(finish));
-                let _ = write!(stream, "data: {}\n\ndata: [DONE]\n\n", obj! { "id" => id.clone(), "object" => "chat.completion.chunk", "model" => name, "choices" => Json::Array(Vec::new()), "usage" => usage }.to_compact()).and_then(|_| stream.flush());
+                if include_usage {
+                    let uchunk = obj! { "id" => id.clone(), "object" => "chat.completion.chunk", "created" => now() as i64, "model" => name, "choices" => Json::Array(Vec::new()), "usage" => usage };
+                    let _ = write!(stream, "data: {}\n\n", uchunk.to_compact()).and_then(|_| stream.flush());
+                }
+                let _ = write!(stream, "data: [DONE]\n\n").and_then(|_| stream.flush());
             }
         }
     } else {
@@ -473,4 +690,32 @@ fn complete_vlm(stream: &mut TcpStream, vlm: &modeldive_engine::vlm::Vlm, name: 
         respond(stream, 200, &obj! { "id" => id, "object" => "chat.completion", "created" => now() as i64, "model" => name, "choices" => Json::Array(vec![choice]), "usage" => usage }.to_compact(), cors);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn monotonic_ids_and_model_id_routing() {
+        let a = next_id("chatcmpl");
+        let b = next_id("chatcmpl");
+        assert_ne!(a, b);
+        assert!(a.starts_with("chatcmpl-"));
+        assert_eq!(model_id_param("/v1/models/my-model"), Some("my-model"));
+        assert_eq!(model_id_param("/v1/models/current"), None);
+        assert_eq!(model_id_param("/v1/models/"), None);
+        assert_eq!(model_id_param("/v1/models/a/b"), None);
+    }
+
+    #[test]
+    fn sampling_validation_rejects_bad_numbers_and_tools() {
+        assert!(sampling_of(&obj! { "temperature" => 0.7, "top_p" => 0.9 }).is_ok());
+        assert!(sampling_of(&obj! { "temperature" => -1.0 }).is_err());
+        assert!(sampling_of(&obj! { "top_p" => 1.5 }).is_err());
+        assert!(sampling_of(&obj! { "frequency_penalty" => 3.0 }).is_err());
+        assert!(check_supported_params(&obj! { "tools" => Json::Array(vec![obj! { "type" => "function" }]) }).is_err());
+        assert!(check_supported_params(&obj! { "functions" => Json::Array(vec![obj! { "name" => "f" }]) }).is_err());
+        assert!(check_supported_params(&obj! { "tools" => Json::Array(Vec::new()) }).is_ok());
+    }
 }

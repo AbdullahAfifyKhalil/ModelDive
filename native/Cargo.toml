@@ -13,12 +13,19 @@ repository = "https://github.com/AbdullahAfifyKhalil/ModelDive"
 keywords = ["ai", "llm", "interpretability", "gguf", "bioinformatics"]
 categories = ["science", "visualization", "development-tools"]
 
+# Fast optimized release profile for local dev and CI (parallel codegen, no LTO).
 [profile.release]
 opt-level = 3
-lto = "thin"
-codegen-units = 1
+lto = false
 debug = false
 strip = false
+
+# Distribution profile used by release packaging scripts (thin LTO + stripped symbols).
+[profile.dist]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
 
 [profile.dev]
 opt-level = 1

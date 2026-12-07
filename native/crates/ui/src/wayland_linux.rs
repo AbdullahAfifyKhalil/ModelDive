@@ -25,7 +25,7 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use crate::canvas::Canvas;
-use crate::linux::{choose, dark_mode, drain_requests, Request};
+use crate::linux::{drain_requests, spawn_dialog, start_settings_monitor, DesktopSettings, DialogResult, WakePipe};
 use crate::text::Text;
 use crate::ui::{Cursor, Input, Theme, Ui, UiState};
 use crate::wayland::{self as wl, Event, ObjectKind, ObjectTable, WireMsg};
@@ -39,6 +39,7 @@ const SOCK_STREAM: c_int = 1;
 const SOCK_CLOEXEC: c_int = 0x80000;
 const SOL_SOCKET: c_int = 1;
 const SCM_RIGHTS: c_int = 1;
+const MSG_CTRUNC: c_int = 0x08;
 const MSG_DONTWAIT: c_int = 0x40;
 const MSG_NOSIGNAL: c_int = 0x4000;
 const MSG_CMSG_CLOEXEC: c_int = 0x4000_0000;
@@ -164,8 +165,12 @@ fn last_errno() -> c_int {
     unsafe { *__errno_location() }
 }
 
+/// 8-byte aligned ancillary control buffer for `msghdr::msg_control` (`cmsghdr` alignment).
+#[repr(C, align(8))]
+struct CMsgBuf<const N: usize>([u8; N]);
+
 // ---------------------------------------------------------------------------------------------
-// Optional runtime libxkbcommon.so.0 for full international keyboard layout support
+// Optional runtime libxkbcommon.so.0 for full international keyboard layout & dead-key support
 
 #[derive(Clone, Copy)]
 struct XkbLib {
@@ -174,12 +179,21 @@ struct XkbLib {
     keymap_new_from_string: unsafe extern "C" fn(*mut c_void, *const c_char, c_int, c_int) -> *mut c_void,
     keymap_new_from_buffer: Option<unsafe extern "C" fn(*mut c_void, *const c_char, usize, c_int, c_int) -> *mut c_void>,
     keymap_unref: unsafe extern "C" fn(*mut c_void),
+    keymap_key_get_syms_by_level: Option<unsafe extern "C" fn(*mut c_void, u32, u32, u32, *mut *const u32) -> c_int>,
     state_new: unsafe extern "C" fn(*mut c_void) -> *mut c_void,
     state_unref: unsafe extern "C" fn(*mut c_void),
     state_update_mask: unsafe extern "C" fn(*mut c_void, u32, u32, u32, u32, u32, u32) -> c_int,
     state_key_get_one_sym: unsafe extern "C" fn(*mut c_void, u32) -> u32,
     state_key_get_utf8: unsafe extern "C" fn(*mut c_void, u32, *mut c_char, usize) -> c_int,
     state_mod_name_is_active: unsafe extern "C" fn(*mut c_void, *const c_char, c_int) -> c_int,
+    compose_table_new_from_locale: Option<unsafe extern "C" fn(*mut c_void, *const c_char, c_int) -> *mut c_void>,
+    compose_table_unref: Option<unsafe extern "C" fn(*mut c_void)>,
+    compose_state_new: Option<unsafe extern "C" fn(*mut c_void, c_int) -> *mut c_void>,
+    compose_state_unref: Option<unsafe extern "C" fn(*mut c_void)>,
+    compose_state_feed: Option<unsafe extern "C" fn(*mut c_void, u32) -> c_int>,
+    compose_state_get_status: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
+    compose_state_get_utf8: Option<unsafe extern "C" fn(*mut c_void, *mut c_char, usize) -> c_int>,
+    compose_state_reset: Option<unsafe extern "C" fn(*mut c_void)>,
 }
 
 unsafe fn dlsym_fn<T: Copy>(lib: *mut c_void, name: &str) -> Option<T> {
@@ -206,12 +220,21 @@ fn load_xkb() -> Option<XkbLib> {
             keymap_new_from_string: dlsym_fn(lib, "xkb_keymap_new_from_string")?,
             keymap_new_from_buffer: dlsym_fn(lib, "xkb_keymap_new_from_buffer"),
             keymap_unref: dlsym_fn(lib, "xkb_keymap_unref")?,
+            keymap_key_get_syms_by_level: dlsym_fn(lib, "xkb_keymap_key_get_syms_by_level"),
             state_new: dlsym_fn(lib, "xkb_state_new")?,
             state_unref: dlsym_fn(lib, "xkb_state_unref")?,
             state_update_mask: dlsym_fn(lib, "xkb_state_update_mask")?,
             state_key_get_one_sym: dlsym_fn(lib, "xkb_state_key_get_one_sym")?,
             state_key_get_utf8: dlsym_fn(lib, "xkb_state_key_get_utf8")?,
             state_mod_name_is_active: dlsym_fn(lib, "xkb_state_mod_name_is_active")?,
+            compose_table_new_from_locale: dlsym_fn(lib, "xkb_compose_table_new_from_locale"),
+            compose_table_unref: dlsym_fn(lib, "xkb_compose_table_unref"),
+            compose_state_new: dlsym_fn(lib, "xkb_compose_state_new"),
+            compose_state_unref: dlsym_fn(lib, "xkb_compose_state_unref"),
+            compose_state_feed: dlsym_fn(lib, "xkb_compose_state_feed"),
+            compose_state_get_status: dlsym_fn(lib, "xkb_compose_state_get_status"),
+            compose_state_get_utf8: dlsym_fn(lib, "xkb_compose_state_get_utf8"),
+            compose_state_reset: dlsym_fn(lib, "xkb_compose_state_reset"),
         })
     }
 }
@@ -221,6 +244,8 @@ struct XkbState {
     ctx: *mut c_void,
     keymap: *mut c_void,
     state: *mut c_void,
+    compose_table: *mut c_void,
+    compose_state: *mut c_void,
 }
 
 impl XkbState {
@@ -263,7 +288,28 @@ impl XkbState {
                 (lib.context_unref)(ctx);
                 return None;
             }
-            Some(Self { lib, ctx, keymap, state })
+            // Optional dead-key compose table/state (`libxkbcommon` compose API).
+            let mut compose_table = std::ptr::null_mut();
+            let mut compose_state = std::ptr::null_mut();
+            if let (Some(new_tbl), Some(new_st)) = (lib.compose_table_new_from_locale, lib.compose_state_new) {
+                let locale_str = std::env::var("LC_ALL")
+                    .or_else(|_| std::env::var("LC_CTYPE"))
+                    .or_else(|_| std::env::var("LANG"))
+                    .unwrap_or_else(|_| "C".into());
+                if let Ok(c_loc) = CString::new(locale_str) {
+                    let tbl = new_tbl(ctx, c_loc.as_ptr(), 0);
+                    if !tbl.is_null() {
+                        let st = new_st(tbl, 0);
+                        if !st.is_null() {
+                            compose_table = tbl;
+                            compose_state = st;
+                        } else if let Some(unref_tbl) = lib.compose_table_unref {
+                            unref_tbl(tbl);
+                        }
+                    }
+                }
+            }
+            Some(Self { lib, ctx, keymap, state, compose_table, compose_state })
         }
     }
 
@@ -284,10 +330,56 @@ impl XkbState {
         }
     }
 
-    fn translate(&self, evdev_code: u32) -> (u32, String) {
+    /// Layout group-0, level-0 keysym for non-Latin `Ctrl` shortcut fallback.
+    fn group0_sym(&self, evdev_code: u32) -> Option<u32> {
+        let f = self.lib.keymap_key_get_syms_by_level?;
+        let kc = evdev_code.saturating_add(8);
+        let mut syms: *const u32 = std::ptr::null();
+        let n = unsafe { f(self.keymap, kc, 0, 0, &mut syms) };
+        if n > 0 && !syms.is_null() {
+            Some(unsafe { *syms })
+        } else {
+            None
+        }
+    }
+
+    fn translate(&self, evdev_code: u32, ctrl: bool) -> (u32, String) {
         let kc = evdev_code.saturating_add(8);
         unsafe {
             let sym = (self.lib.state_key_get_one_sym)(self.state, kc);
+            // Feed dead-key compose state machine when Ctrl is not held.
+            if !ctrl && !self.compose_state.is_null() {
+                if let (Some(feed), Some(status_fn), Some(get_utf8), Some(reset)) = (
+                    self.lib.compose_state_feed,
+                    self.lib.compose_state_get_status,
+                    self.lib.compose_state_get_utf8,
+                    self.lib.compose_state_reset,
+                ) {
+                    // XKB_COMPOSE_FEED_ACCEPTED = 1
+                    if feed(self.compose_state, sym) == 1 {
+                        // 0 = NOTHING, 1 = COMPOSING, 2 = COMPOSED, 3 = CANCELLED
+                        match status_fn(self.compose_state) {
+                            1 => return (sym, String::new()),
+                            2 => {
+                                let mut buf = [0u8; 64];
+                                let n = get_utf8(self.compose_state, buf.as_mut_ptr() as *mut c_char, buf.len());
+                                reset(self.compose_state);
+                                let text = if n > 0 {
+                                    String::from_utf8_lossy(&buf[..(n as usize).min(buf.len() - 1)]).into_owned()
+                                } else {
+                                    String::new()
+                                };
+                                return (sym, text);
+                            }
+                            3 => {
+                                reset(self.compose_state);
+                                return (sym, String::new());
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+            }
             let mut buf = [0u8; 64];
             let n = (self.lib.state_key_get_utf8)(self.state, kc, buf.as_mut_ptr() as *mut c_char, buf.len());
             let text = if n > 0 { String::from_utf8_lossy(&buf[..(n as usize).min(buf.len() - 1)]).into_owned() } else { String::new() };
@@ -299,6 +391,16 @@ impl XkbState {
 impl Drop for XkbState {
     fn drop(&mut self) {
         unsafe {
+            if !self.compose_state.is_null() {
+                if let Some(f) = self.lib.compose_state_unref {
+                    f(self.compose_state);
+                }
+            }
+            if !self.compose_table.is_null() {
+                if let Some(f) = self.lib.compose_table_unref {
+                    f(self.compose_table);
+                }
+            }
             (self.lib.state_unref)(self.state);
             (self.lib.keymap_unref)(self.keymap);
             (self.lib.context_unref)(self.ctx);
@@ -364,25 +466,30 @@ impl WlConn {
     fn flush(&mut self) -> bool {
         while let Some(front) = self.out_queue.front() {
             let mut iov = IoVec { iov_base: front.bytes.as_ptr() as *mut c_void, iov_len: front.bytes.len() };
-            let mut cbuf = [0u8; 128];
+            let mut cbuf = CMsgBuf([0u8; 128]);
             let mut hdr = MsgHdr { msg_name: std::ptr::null_mut(), msg_namelen: 0, msg_iov: &mut iov, msg_iovlen: 1, msg_control: std::ptr::null_mut(), msg_controllen: 0, msg_flags: 0 };
             if !front.fds.is_empty() {
-                let data_len = front.fds.len() * std::mem::size_of::<c_int>();
-                let space = cmsg_align(CMSG_HDR_LEN + data_len);
-                if space <= cbuf.len() {
-                    let cmsg = cbuf.as_mut_ptr() as *mut CMsgHdr;
-                    unsafe {
-                        (*cmsg).cmsg_len = CMSG_HDR_LEN + data_len;
-                        (*cmsg).cmsg_level = SOL_SOCKET;
-                        (*cmsg).cmsg_type = SCM_RIGHTS;
-                        let dst = cbuf.as_mut_ptr().add(CMSG_HDR_LEN) as *mut c_int;
-                        for (i, &fd) in front.fds.iter().enumerate() {
-                            *dst.add(i) = fd;
-                        }
-                    }
-                    hdr.msg_control = cbuf.as_mut_ptr() as *mut c_void;
-                    hdr.msg_controllen = space;
+                let Some(data_len) = front.fds.len().checked_mul(std::mem::size_of::<c_int>()) else {
+                    return false;
+                };
+                let Some(cmsg_len) = CMSG_HDR_LEN.checked_add(data_len) else {
+                    return false;
+                };
+                let space = cmsg_align(cmsg_len);
+                if space > cbuf.0.len() {
+                    log_display_error("Wayland sendmsg control overflow", &format!("cannot attach {} fds ({space} > {})", front.fds.len(), cbuf.0.len()));
+                    return false;
                 }
+                let cmsg_hdr = CMsgHdr { cmsg_len, cmsg_level: SOL_SOCKET, cmsg_type: SCM_RIGHTS };
+                unsafe {
+                    std::ptr::write_unaligned(cbuf.0.as_mut_ptr() as *mut CMsgHdr, cmsg_hdr);
+                    let dst = cbuf.0.as_mut_ptr().add(CMSG_HDR_LEN);
+                    for (i, &fd) in front.fds.iter().enumerate() {
+                        std::ptr::write_unaligned(dst.add(i * std::mem::size_of::<c_int>()) as *mut c_int, fd);
+                    }
+                }
+                hdr.msg_control = cbuf.0.as_mut_ptr() as *mut c_void;
+                hdr.msg_controllen = space;
             }
             let n = unsafe { sendmsg(self.fd, &hdr, MSG_NOSIGNAL | MSG_DONTWAIT) };
             if n < 0 {
@@ -415,10 +522,10 @@ impl WlConn {
 
     fn read_available(&mut self) -> bool {
         let mut buf = [0u8; 8192];
-        let mut cbuf = [0u8; 512];
+        let mut cbuf = CMsgBuf([0u8; 512]);
         loop {
             let mut iov = IoVec { iov_base: buf.as_mut_ptr() as *mut c_void, iov_len: buf.len() };
-            let mut hdr = MsgHdr { msg_name: std::ptr::null_mut(), msg_namelen: 0, msg_iov: &mut iov, msg_iovlen: 1, msg_control: cbuf.as_mut_ptr() as *mut c_void, msg_controllen: cbuf.len(), msg_flags: 0 };
+            let mut hdr = MsgHdr { msg_name: std::ptr::null_mut(), msg_namelen: 0, msg_iov: &mut iov, msg_iovlen: 1, msg_control: cbuf.0.as_mut_ptr() as *mut c_void, msg_controllen: cbuf.0.len(), msg_flags: 0 };
             let n = unsafe { recvmsg(self.fd, &mut hdr, MSG_DONTWAIT | MSG_CMSG_CLOEXEC) };
             if n < 0 {
                 let err = last_errno();
@@ -433,19 +540,24 @@ impl WlConn {
             if n == 0 {
                 return false;
             }
+            if hdr.msg_flags & MSG_CTRUNC != 0 {
+                log_display_error("Wayland recvmsg control overflow", "ancillary fd buffer truncated (MSG_CTRUNC)");
+                return false;
+            }
             self.in_bytes.extend_from_slice(&buf[..n as usize]);
             // Collect any SCM_RIGHTS file descriptors attached to this read.
             let mut off = 0usize;
             while off + CMSG_HDR_LEN <= hdr.msg_controllen {
-                let cmsg = unsafe { &*(cbuf.as_ptr().add(off) as *const CMsgHdr) };
+                let cmsg = unsafe { std::ptr::read_unaligned(cbuf.0.as_ptr().add(off) as *const CMsgHdr) };
                 if cmsg.cmsg_len < CMSG_HDR_LEN || off + cmsg.cmsg_len > hdr.msg_controllen {
                     break;
                 }
                 if cmsg.cmsg_level == SOL_SOCKET && cmsg.cmsg_type == SCM_RIGHTS {
                     let count = (cmsg.cmsg_len - CMSG_HDR_LEN) / std::mem::size_of::<c_int>();
-                    let ptr = unsafe { cbuf.as_ptr().add(off + CMSG_HDR_LEN) as *const c_int };
+                    let ptr = unsafe { cbuf.0.as_ptr().add(off + CMSG_HDR_LEN) };
                     for i in 0..count {
-                        self.in_fds.push_back(unsafe { *ptr.add(i) });
+                        let fd = unsafe { std::ptr::read_unaligned(ptr.add(i * std::mem::size_of::<c_int>()) as *const c_int) };
+                        self.in_fds.push_back(fd);
                     }
                 }
                 let step = cmsg_align(cmsg.cmsg_len);
@@ -606,6 +718,146 @@ impl Drop for ShmPool {
     }
 }
 
+/// Fallback `wl_shm` cursor surface when `wp_cursor_shape_manager_v1` is not advertised.
+struct ShmCursor {
+    surface_id: u32,
+    pool_id: u32,
+    buffer_id: u32,
+    fd: c_int,
+    ptr: *mut u32,
+    bytes: usize,
+}
+
+impl ShmCursor {
+    const SIZE: usize = 24;
+
+    fn create(conn: &mut WlConn, compositor_id: u32, shm_id: u32) -> Option<Self> {
+        let bytes = Self::SIZE * Self::SIZE * 4;
+        let fd = create_shm_fd(bytes)?;
+        let ptr = unsafe { mmap(std::ptr::null_mut(), bytes, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0) };
+        if ptr == !0usize as *mut c_void {
+            unsafe { close(fd) };
+            return None;
+        }
+        let surface_id = conn.objects.alloc(ObjectKind::Surface);
+        let pool_id = conn.objects.alloc(ObjectKind::ShmPool);
+        let buffer_id = conn.objects.alloc(ObjectKind::Buffer);
+        conn.queue(wl::req_compositor_create_surface(compositor_id, surface_id));
+        conn.queue(wl::req_shm_create_pool(shm_id, pool_id, fd, bytes as i32));
+        conn.queue(wl::req_shm_pool_create_buffer(
+            pool_id,
+            buffer_id,
+            0,
+            Self::SIZE as i32,
+            Self::SIZE as i32,
+            (Self::SIZE * 4) as i32,
+            wl::WL_SHM_FORMAT_ARGB8888,
+        ));
+        Some(Self { surface_id, pool_id, buffer_id, fd, ptr: ptr as *mut u32, bytes })
+    }
+
+    /// Rasterize a clean 24×24 premultiplied ARGB8888 glyph for `shape`, returning `(hotspot_x, hotspot_y)`.
+    fn draw(&mut self, shape: u32) -> (i32, i32) {
+        const S: usize = ShmCursor::SIZE;
+        let px = unsafe { std::slice::from_raw_parts_mut(self.ptr, S * S) };
+        px.fill(0);
+        let mut dot = |x: i32, y: i32, c: u32| {
+            if (0..S as i32).contains(&x) && (0..S as i32).contains(&y) {
+                px[y as usize * S + x as usize] = c;
+            }
+        };
+        let white = 0xFFFF_FFFFu32;
+        let black = 0xFF18_1818u32;
+        match shape {
+            wl::WP_CURSOR_SHAPE_TEXT => {
+                // Crisp I-beam centered at (12, 12).
+                for y in 4..=20 {
+                    dot(11, y, white);
+                    dot(12, y, black);
+                    dot(13, y, white);
+                }
+                for x in 9..=15 {
+                    dot(x, 4, black);
+                    dot(x, 5, white);
+                    dot(x, 19, white);
+                    dot(x, 20, black);
+                }
+                (12, 12)
+            }
+            wl::WP_CURSOR_SHAPE_EW_RESIZE => {
+                for x in 4..=20 {
+                    dot(x, 11, white);
+                    dot(x, 12, black);
+                    dot(x, 13, white);
+                }
+                for d in 0..=4 {
+                    dot(4 + d, 12 - d, black);
+                    dot(4 + d, 12 + d, black);
+                    dot(20 - d, 12 - d, black);
+                    dot(20 - d, 12 + d, black);
+                }
+                (12, 12)
+            }
+            wl::WP_CURSOR_SHAPE_NS_RESIZE => {
+                for y in 4..=20 {
+                    dot(11, y, white);
+                    dot(12, y, black);
+                    dot(13, y, white);
+                }
+                for d in 0..=4 {
+                    dot(12 - d, 4 + d, black);
+                    dot(12 + d, 4 + d, black);
+                    dot(12 - d, 20 - d, black);
+                    dot(12 + d, 20 - d, black);
+                }
+                (12, 12)
+            }
+            wl::WP_CURSOR_SHAPE_POINTER | wl::WP_CURSOR_SHAPE_GRAB => {
+                // Simple outlined diamond/pointer tip at (8, 3).
+                for y in 3..=17 {
+                    for x in 6..=14 {
+                        let finger = y <= 10 && (7..=9).contains(&x);
+                        let palm = y > 9 && (6..=14).contains(&x) && y <= 17;
+                        if finger || palm {
+                            let edge = (finger && (x == 7 || x == 9 || y == 3))
+                                || (palm && (x == 6 || x == 14 || y == 17 || (y == 10 && x > 9)));
+                            dot(x, y, if edge { black } else { white });
+                        }
+                    }
+                }
+                (8, 3)
+            }
+            _ => {
+                // Classic outlined arrow with hotspot at (1, 1).
+                for y in 1..=16 {
+                    let w = (y - 1).min(11);
+                    for x in 1..=(1 + w) {
+                        let edge = x == 1 || x == 1 + w || y == 16;
+                        dot(x, y, if edge { white } else { black });
+                    }
+                }
+                (1, 1)
+            }
+        }
+    }
+
+    fn destroy(self, conn: &mut WlConn) {
+        conn.queue(wl::req_buffer_destroy(self.buffer_id));
+        conn.queue(wl::req_shm_pool_destroy(self.pool_id));
+        conn.queue(wl::req_surface_destroy(self.surface_id));
+        drop(self);
+    }
+}
+
+impl Drop for ShmCursor {
+    fn drop(&mut self) {
+        unsafe {
+            munmap(self.ptr as *mut c_void, self.bytes);
+            close(self.fd);
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Wayland globals and application state
 
@@ -618,6 +870,9 @@ struct Globals {
     data_device_manager: Option<(u32, u32)>,
     decoration_manager: Option<(u32, u32)>,
     cursor_shape_manager: Option<(u32, u32)>,
+    fractional_scale_manager: Option<(u32, u32)>,
+    viewporter: Option<(u32, u32)>,
+    text_input_manager: Option<(u32, u32)>,
     outputs: Vec<(u32, u32)>,
 }
 
@@ -629,6 +884,8 @@ struct WaylandApp {
     state: UiState,
     input: Input,
     // Bound object IDs
+    registry_id: u32,
+    compositor_id: u32,
     compositor_ver: u32,
     shm_id: u32,
     surface_id: u32,
@@ -642,6 +899,16 @@ struct WaylandApp {
     ddm_ver: u32,
     data_device_id: Option<u32>,
     cursor_shape_device_id: Option<u32>,
+    shm_cursor: Option<ShmCursor>,
+    fractional_scale_id: Option<u32>,
+    viewport_id: Option<u32>,
+    text_input_id: Option<u32>,
+    text_input_enabled: bool,
+    ti_pending_preedit: Option<String>,
+    ti_pending_commit: Option<String>,
+    ime_preedit: Option<String>,
+    last_cursor_rect: Option<(i32, i32, i32, i32)>,
+    output_globals: HashMap<u32, u32>,
     // Sizing, scaling and frame pacing
     logical_size: (usize, usize),
     windowed_size: (usize, usize),
@@ -656,6 +923,7 @@ struct WaylandApp {
     size_changed: bool,
     scale: i32,
     preferred_scale: Option<i32>,
+    fractional_scale_120: Option<u32>,
     output_scales: HashMap<u32, i32>,
     surface_outputs: Vec<u32>,
     pool: Option<ShmPool>,
@@ -667,20 +935,25 @@ struct WaylandApp {
     repeat_rate: i32,
     repeat_delay: i32,
     held_key: Option<(u32, Instant)>,
-    last_serial: u32,
+    /// Serial from explicit pointer button / keyboard key input only (required by `set_selection`).
+    last_input_serial: u32,
     pointer_enter_serial: u32,
     last_click: Option<(u32, f32, f32)>,
     cursor_shape: Option<u32>,
     offer_mimes: HashMap<u32, Vec<String>>,
+    pending_offers: Vec<u32>,
     selection_offer: Option<u32>,
     dnd_offer: Option<u32>,
     clipboard_source: Option<u32>,
     clipboard_text: Option<String>,
-    // Lifecycle
+    // Lifecycle, async settings & dialogs
     started: Instant,
     last_frame: Instant,
-    last_dark_check: Instant,
-    dark: bool,
+    next_wake_at: Option<Instant>,
+    settings: DesktopSettings,
+    settings_rx: Option<std::sync::mpsc::Receiver<DesktopSettings>>,
+    dialog_rx: Option<std::sync::mpsc::Receiver<DialogResult>>,
+    wake: std::sync::Arc<WakePipe>,
     title: String,
     dirty: bool,
     quit: bool,
@@ -721,6 +994,15 @@ fn drain_pending_display_error(conn: &mut WlConn) -> Option<String> {
 }
 
 impl WaylandApp {
+    fn scale_f32(&self) -> f32 {
+        if let (Some(s120), Some(_)) = (self.fractional_scale_120, self.viewport_id) {
+            if s120 >= 60 {
+                return s120 as f32 / 120.0;
+            }
+        }
+        self.scale.max(1) as f32
+    }
+
     fn sync_scale(&mut self) {
         let best = if self.compositor_ver < 3 {
             1
@@ -740,9 +1022,32 @@ impl WaylandApp {
         if self.cursor_shape != Some(shape) {
             if let Some(dev) = self.cursor_shape_device_id {
                 self.conn.queue(wl::req_cursor_shape_set(dev, self.pointer_enter_serial, shape));
+            } else if let Some(ptr_id) = self.pointer_id {
+                // Fallback wl_shm cursor when wp_cursor_shape_manager_v1 is not advertised.
+                if self.shm_cursor.is_none() {
+                    self.shm_cursor = ShmCursor::create(&mut self.conn, self.compositor_id, self.shm_id);
+                }
+                if let Some(cur) = self.shm_cursor.as_mut() {
+                    let (hx, hy) = cur.draw(shape);
+                    let (surf, buf) = (cur.surface_id, cur.buffer_id);
+                    self.conn.queue(wl::req_surface_attach(surf, buf, 0, 0));
+                    self.conn.queue(wl::req_surface_damage(surf, 0, 0, ShmCursor::SIZE as i32, ShmCursor::SIZE as i32));
+                    self.conn.queue(wl::req_surface_commit(surf));
+                    self.conn.queue(wl::req_pointer_set_cursor(ptr_id, self.pointer_enter_serial, surf, hx, hy));
+                }
             }
             self.cursor_shape = Some(shape);
         }
+    }
+
+    fn destroy_offer(&mut self, offer: u32) {
+        if offer == 0 {
+            return;
+        }
+        self.conn.queue(wl::req_data_offer_destroy(offer));
+        self.conn.objects.remove_server(offer);
+        self.offer_mimes.remove(&offer);
+        self.pending_offers.retain(|&o| o != offer);
     }
 
     fn resize_edges(&self, mx: f32, my: f32) -> u32 {
@@ -838,7 +1143,7 @@ impl WaylandApp {
         self.conn.queue(wl::req_data_source_offer(src, "text/plain;charset=utf-8"));
         self.conn.queue(wl::req_data_source_offer(src, "UTF8_STRING"));
         self.conn.queue(wl::req_data_source_offer(src, "text/plain"));
-        self.conn.queue(wl::req_data_device_set_selection(dev, src, self.last_serial));
+        self.conn.queue(wl::req_data_device_set_selection(dev, src, self.last_input_serial));
         self.clipboard_source = Some(src);
         self.clipboard_text = Some(text);
     }
@@ -864,6 +1169,22 @@ impl WaylandApp {
             }
             Event::DisplayDeleteId { id } => {
                 self.conn.objects.delete(id);
+            }
+            Event::RegistryGlobal { name, interface, version } => {
+                // Bind hotplugged monitors dynamically so moving windows to newly connected HiDPI
+                // outputs picks up their scale factor.
+                if interface == "wl_output" && !self.output_globals.contains_key(&name) {
+                    let oid = self.conn.objects.alloc(ObjectKind::Output);
+                    self.conn.queue(wl::req_registry_bind(self.registry_id, name, "wl_output", version.min(2), oid));
+                    self.output_globals.insert(name, oid);
+                }
+            }
+            Event::RegistryGlobalRemove { name } => {
+                if let Some(oid) = self.output_globals.remove(&name) {
+                    self.output_scales.remove(&oid);
+                    self.surface_outputs.retain(|&o| o != oid);
+                    self.sync_scale();
+                }
             }
             Event::FrameDone { id, .. } => {
                 if self.frame_cb == Some(id) {
@@ -908,6 +1229,13 @@ impl WaylandApp {
                 self.preferred_scale = Some(scale.max(1));
                 self.sync_scale();
             }
+            Event::PreferredFractionalScale { scale_120 } => {
+                if scale_120 >= 60 && self.fractional_scale_120 != Some(scale_120) {
+                    self.fractional_scale_120 = Some(scale_120);
+                    self.size_changed = true;
+                    self.dirty = true;
+                }
+            }
             Event::OutputScale { output, scale } => {
                 self.output_scales.insert(output, scale.max(1));
                 self.sync_scale();
@@ -950,8 +1278,10 @@ impl WaylandApp {
                 self.dirty = true;
             }
             Event::XdgToplevelClose => {
-                self.user_closed = true;
-                self.quit = true;
+                if self.app.should_close() {
+                    self.user_closed = true;
+                    self.quit = true;
+                }
             }
             Event::SeatCapabilities { caps } => {
                 if let Some(seat_id) = self.seat_id {
@@ -969,12 +1299,13 @@ impl WaylandApp {
             }
             Event::PointerEnter { serial, x, y, .. } => {
                 self.pointer_enter_serial = serial;
-                self.last_serial = serial;
                 self.input.mouse = (x, y);
                 self.cursor_shape = None; // re-apply cursor shape on enter
                 let edges = self.resize_edges(x, y);
                 if edges != 0 {
                     self.set_cursor_shape(wl::resize_edge_cursor_shape(edges));
+                } else {
+                    self.set_cursor_shape(wl::WP_CURSOR_SHAPE_DEFAULT);
                 }
                 self.dirty = true;
             }
@@ -983,11 +1314,49 @@ impl WaylandApp {
                 self.cursor_shape = None;
                 self.dirty = true;
             }
+            Event::KeyboardEnter { .. } => {
+                if let Some(mut bus) = self.atspi.take() {
+                    if bus.set_active(true) {
+                        self.atspi = Some(bus);
+                    }
+                }
+                self.dirty = true;
+            }
             Event::KeyboardLeave { .. } => {
+                if let Some(mut bus) = self.atspi.take() {
+                    if bus.set_active(false) {
+                        self.atspi = Some(bus);
+                    }
+                }
                 self.input.command = false;
                 self.input.shift = false;
                 self.input.option = false;
                 self.held_key = None;
+                self.ime_preedit = None;
+                self.dirty = true;
+            }
+            Event::TextInputLeave { .. } => {
+                self.ti_pending_preedit = None;
+                self.ti_pending_commit = None;
+                self.ime_preedit = None;
+                self.text_input_enabled = false;
+                self.dirty = true;
+            }
+            Event::TextInputPreedit { text, .. } => {
+                self.ti_pending_preedit = text.filter(|s| !s.is_empty());
+            }
+            Event::TextInputCommit { text } => {
+                self.ti_pending_commit = text.filter(|s| !s.is_empty());
+            }
+            Event::TextInputDone { .. } => {
+                if let Some(committed) = self.ti_pending_commit.take() {
+                    for c in committed.chars() {
+                        if c >= ' ' && c != '\u{7f}' {
+                            self.input.text.push(c);
+                        }
+                    }
+                }
+                self.ime_preedit = self.ti_pending_preedit.take();
                 self.dirty = true;
             }
             Event::PointerMotion { x, y, .. } => {
@@ -1001,7 +1370,7 @@ impl WaylandApp {
                 self.dirty = true;
             }
             Event::PointerButton { serial, time, button, pressed } => {
-                self.last_serial = serial;
+                self.last_input_serial = serial;
                 match button {
                     wl::BTN_LEFT => {
                         if pressed {
@@ -1091,7 +1460,7 @@ impl WaylandApp {
                 }
             }
             Event::KeyboardKey { serial, key, pressed, .. } => {
-                self.last_serial = serial;
+                self.last_input_serial = serial;
                 if !pressed {
                     if self.held_key.is_some_and(|(k, _)| k == key) {
                         self.held_key = None;
@@ -1111,21 +1480,34 @@ impl WaylandApp {
             Event::DataDeviceOffer { offer } => {
                 self.conn.objects.register_server(offer, ObjectKind::DataOffer);
                 self.offer_mimes.insert(offer, Vec::new());
+                self.pending_offers.push(offer);
+                // Reap any orphaned unclaimed offers if a compositor spams unattached offers.
+                while self.pending_offers.len() > 8 {
+                    let orphan = self.pending_offers.remove(0);
+                    if Some(orphan) != self.selection_offer && Some(orphan) != self.dnd_offer {
+                        self.destroy_offer(orphan);
+                    }
+                }
             }
             Event::DataOfferMime { offer, mime } => {
                 self.offer_mimes.entry(offer).or_default().push(mime);
             }
             Event::DataDeviceSelection { offer } => {
                 if let Some(old) = self.selection_offer.take() {
-                    if old != offer {
-                        self.conn.queue(wl::req_data_offer_destroy(old));
-                        self.conn.objects.remove_server(old);
-                        self.offer_mimes.remove(&old);
+                    if old != offer && Some(old) != self.dnd_offer {
+                        self.destroy_offer(old);
                     }
                 }
+                self.pending_offers.retain(|&o| o != offer);
                 self.selection_offer = (offer != 0).then_some(offer);
             }
             Event::DataDeviceEnter { serial, offer } => {
+                if let Some(old) = self.dnd_offer.take() {
+                    if old != offer && Some(old) != self.selection_offer {
+                        self.destroy_offer(old);
+                    }
+                }
+                self.pending_offers.retain(|&o| o != offer);
                 self.dnd_offer = (offer != 0).then_some(offer);
                 if offer != 0 {
                     let has_uri = self.offer_mimes.get(&offer).is_some_and(|m| m.iter().any(|x| x == "text/uri-list"));
@@ -1137,9 +1519,9 @@ impl WaylandApp {
             }
             Event::DataDeviceLeave => {
                 if let Some(old) = self.dnd_offer.take() {
-                    self.conn.queue(wl::req_data_offer_destroy(old));
-                    self.conn.objects.remove_server(old);
-                    self.offer_mimes.remove(&old);
+                    if Some(old) != self.selection_offer {
+                        self.destroy_offer(old);
+                    }
                 }
             }
             Event::DataDeviceDrop => {
@@ -1151,9 +1533,9 @@ impl WaylandApp {
                     if self.ddm_ver >= 3 {
                         self.conn.queue(wl::req_data_offer_finish(offer));
                     }
-                    self.conn.queue(wl::req_data_offer_destroy(offer));
-                    self.conn.objects.remove_server(offer);
-                    self.offer_mimes.remove(&offer);
+                    if Some(offer) != self.selection_offer {
+                        self.destroy_offer(offer);
+                    }
                 }
             }
             Event::DataSourceSend { fd, .. } => {
@@ -1194,7 +1576,7 @@ impl WaylandApp {
     /// the key was consumed by a window-level action (e.g. F11 fullscreen) and must not repeat.
     fn dispatch_key(&mut self, key: u32, is_repeat: bool) -> bool {
         if let Some(xkb) = &self.xkb {
-            let (sym, text) = xkb.translate(key);
+            let (sym, text) = xkb.translate(key, self.input.command);
             if sym == 0xffc8 || key == 87 {
                 if !is_repeat {
                     self.toggle_fullscreen();
@@ -1204,14 +1586,23 @@ impl WaylandApp {
             match wl::keysym_to_key(sym).or_else(|| wl::evdev_to_key(key)) {
                 Some(k) => self.input.keys.push(k),
                 None if self.input.command => {
-                    let c = match sym {
-                        0x61..=0x7a | 0x41..=0x5a => Some((sym as u8).to_ascii_lowercase() as char),
-                        0x30..=0x39 => Some(sym as u8 as char),
+                    let map_sym = |s: u32| match s {
+                        0x61..=0x7a | 0x41..=0x5a => Some((s as u8).to_ascii_lowercase() as char),
+                        0x30..=0x39 => Some(s as u8 as char),
                         0x2c => Some(','),
+                        0x2d => Some('-'),
+                        0x2f => Some('/'),
+                        0x3d => Some('='),
                         0x5b => Some('['),
+                        0x5c => Some('\\'),
                         0x5d => Some(']'),
                         _ => None,
                     };
+                    // Fall back to XKB group-0 Latin keysym and then physical evdev key for
+                    // non-Latin keyboard layouts when Ctrl is held.
+                    let c = map_sym(sym)
+                        .or_else(|| xkb.group0_sym(key).and_then(map_sym))
+                        .or_else(|| wl::evdev_to_ascii(key, false).map(|ch| ch.to_ascii_lowercase()));
                     if let Some(c) = c {
                         if c == 'v' && !self.input.shift {
                             self.input.paste = Some(self.paste_clipboard());
@@ -1254,14 +1645,29 @@ impl WaylandApp {
     }
 
     fn atspi_window(&self) -> crate::atspi_linux::Window<'_> {
-        crate::atspi_linux::Window { nodes: &self.state.a11y_tree, focus: self.state.focus, title: &self.title, origin: (0, 0), scale: self.scale as f32, size: (self.logical_size.0 as f32, self.logical_size.1 as f32) }
+        crate::atspi_linux::Window {
+            nodes: &self.state.a11y_tree,
+            focus: self.state.focus,
+            title: &self.title,
+            origin: (0, 0),
+            scale: self.scale_f32(),
+            size: (self.logical_size.0 as f32, self.logical_size.1 as f32),
+        }
     }
 
     fn atspi_pump(&mut self) {
-        if let Some(bus) = self.atspi_rx.as_ref().and_then(|rx| rx.try_recv().ok()) {
-            self.atspi = Some(bus);
-            self.atspi_rx = None;
-            self.dirty = true;
+        if let Some(rx) = self.atspi_rx.as_ref() {
+            match rx.try_recv() {
+                Ok(bus) => {
+                    self.atspi = Some(bus);
+                    self.atspi_rx = None;
+                    self.dirty = true;
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.atspi_rx = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            }
         }
         let Some(mut bus) = self.atspi.take() else { return };
         if let Some(acts) = bus.pump(&self.atspi_window()) {
@@ -1281,19 +1687,27 @@ impl WaylandApp {
     }
 
     fn run_requests(&mut self) {
-        for req in drain_requests() {
-            let picked = match req {
-                Request::Open { folders } => choose(folders, None),
-                Request::OpenDir => choose(true, None),
-                Request::Save(name) => choose(false, Some(&name)).map(|s| format!("save:{s}")),
-            };
-            if let Some(path) = picked {
-                self.input.dropped.push(path);
-                self.dirty = true;
-            } else {
-                self.input.dialog_cancelled = true;
-                self.dirty = true;
+        if let Some(rx) = self.dialog_rx.as_ref() {
+            match rx.try_recv() {
+                Ok(res) => {
+                    self.dialog_rx = None;
+                    if let Some(path) = res.path.filter(|s| !s.is_empty()) {
+                        self.input.dropped.push(if res.is_save { format!("save:{path}") } else { path });
+                    } else {
+                        self.input.dialog_cancelled = true;
+                    }
+                    self.dirty = true;
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.dialog_rx = None;
+                    self.input.dialog_cancelled = true;
+                    self.dirty = true;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => return,
             }
+        }
+        if let Some(req) = drain_requests().into_iter().next() {
+            self.dialog_rx = Some(spawn_dialog(req, std::sync::Arc::clone(&self.wake)));
         }
     }
 
@@ -1301,9 +1715,16 @@ impl WaylandApp {
         if !self.configured {
             return;
         }
-        let scale = self.scale.max(1);
-        let px_w = self.logical_size.0.saturating_mul(scale as usize);
-        let px_h = self.logical_size.1.saturating_mul(scale as usize);
+        let use_fractional = self.fractional_scale_120.is_some_and(|s| s >= 60) && self.viewport_id.is_some();
+        let (px_w, px_h, scale_f) = if use_fractional {
+            let s120 = self.fractional_scale_120.unwrap() as f64;
+            let pw = ((self.logical_size.0 as f64 * s120) / 120.0).round().max(1.0) as usize;
+            let ph = ((self.logical_size.1 as f64 * s120) / 120.0).round().max(1.0) as usize;
+            (pw, ph, (s120 / 120.0) as f32)
+        } else {
+            let s = self.scale.max(1);
+            (self.logical_size.0.saturating_mul(s as usize), self.logical_size.1.saturating_mul(s as usize), s as f32)
+        };
         if px_w == 0 || px_h == 0 {
             return;
         }
@@ -1325,14 +1746,20 @@ impl WaylandApp {
             return;
         };
 
-        let dark = self.app.appearance().unwrap_or(self.dark);
-        self.canvas.resize(px_w, px_h, scale as f32);
+        let dark = self.app.appearance().unwrap_or(self.settings.dark);
+        self.canvas.resize(px_w, px_h, scale_f);
         self.input.time = self.started.elapsed().as_secs_f64();
-        let theme = Theme::for_frame(dark);
+        self.input.preedit = self.ime_preedit.clone();
+        let theme = Theme::for_frame_with(dark, self.settings.high_contrast);
+        self.state.high_contrast = self.settings.high_contrast;
+        self.state.reduced_motion = self.settings.reduced_motion;
+        self.state.needs_csd_controls = !self.server_decorated && !self.fullscreen;
         self.state.fullscreen = self.fullscreen;
         self.state.titlebar = None;
         self.state.cursor = None;
         self.state.animating = false;
+        self.state.next_wake = None;
+        self.state.focus_rect = None;
         self.text.next_frame();
         let input = std::mem::take(&mut self.input);
         let began = Instant::now();
@@ -1344,6 +1771,40 @@ impl WaylandApp {
         }
         self.state.frame_ms = began.elapsed().as_secs_f32() * 1000.0;
         self.input = Input { mouse: input.mouse, down: input.down, command: input.command, shift: input.shift, option: input.option, ..Default::default() };
+
+        // Sync Wayland `zwp_text_input_v3` enabled state and caret rectangle for IME candidate popups.
+        if let Some(ti) = self.text_input_id {
+            let want_ime = self.state.focus.is_some() && self.state.focus_rect.is_some();
+            let rect_i = self.state.focus_rect.map(|fr| {
+                (
+                    fr.x.round().max(0.0) as i32,
+                    fr.y.round().max(0.0) as i32,
+                    fr.w.round().max(1.0) as i32,
+                    fr.h.round().max(1.0) as i32,
+                )
+            });
+            let mut commit_ti = false;
+            if want_ime && !self.text_input_enabled {
+                self.conn.queue(wl::req_text_input_enable(ti));
+                self.text_input_enabled = true;
+                commit_ti = true;
+            } else if !want_ime && self.text_input_enabled {
+                self.conn.queue(wl::req_text_input_disable(ti));
+                self.text_input_enabled = false;
+                self.last_cursor_rect = None;
+                commit_ti = true;
+            }
+            if want_ime && rect_i != self.last_cursor_rect {
+                if let Some((rx, ry, rw, rh)) = rect_i {
+                    self.conn.queue(wl::req_text_input_set_cursor_rectangle(ti, rx, ry, rw, rh));
+                    self.last_cursor_rect = rect_i;
+                    commit_ti = true;
+                }
+            }
+            if commit_ti {
+                self.conn.queue(wl::req_text_input_commit(ti));
+            }
+        }
 
         if let Some(s) = self.state.clipboard_out.take() {
             self.copy_clipboard(s);
@@ -1374,8 +1835,15 @@ impl WaylandApp {
             self.conn.queue(wl::req_xdg_surface_ack_configure(self.xdg_surface_id, serial));
             self.conn.queue(wl::req_xdg_surface_set_window_geometry(self.xdg_surface_id, 0, 0, self.logical_size.0 as i32, self.logical_size.1 as i32));
         }
-        if self.compositor_ver >= 3 {
-            self.conn.queue(wl::req_surface_set_buffer_scale(self.surface_id, scale));
+        if use_fractional {
+            if self.compositor_ver >= 3 {
+                self.conn.queue(wl::req_surface_set_buffer_scale(self.surface_id, 1));
+            }
+            if let Some(vp) = self.viewport_id {
+                self.conn.queue(wl::req_viewport_set_destination(vp, self.logical_size.0 as i32, self.logical_size.1 as i32));
+            }
+        } else if self.compositor_ver >= 3 {
+            self.conn.queue(wl::req_surface_set_buffer_scale(self.surface_id, self.scale.max(1)));
         }
         self.conn.queue(wl::req_surface_attach(self.surface_id, buf_id, 0, 0));
         if self.compositor_ver >= 4 {
@@ -1383,7 +1851,9 @@ impl WaylandApp {
         } else {
             self.conn.queue(wl::req_surface_damage(self.surface_id, 0, 0, self.logical_size.0 as i32, self.logical_size.1 as i32));
         }
+        let now = Instant::now();
         self.dirty = self.state.animating || self.app.busy() || crate::probing();
+        self.next_wake_at = self.state.next_wake.map(|secs| now + Duration::from_secs_f64(secs.clamp(0.01, 10.0)));
         self.size_changed = false;
         if self.dirty && self.frame_cb.is_none() {
             let cb = self.conn.objects.alloc(ObjectKind::FrameCallback);
@@ -1392,7 +1862,7 @@ impl WaylandApp {
         }
         self.conn.queue(wl::req_surface_commit(self.surface_id));
         self.conn.flush();
-        self.last_frame = Instant::now();
+        self.last_frame = now;
         crate::drawn_frame();
         if crate::shown_frame() {
             self.user_closed = true;
@@ -1452,6 +1922,9 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
                     "wl_data_device_manager" => globals.data_device_manager = Some((name, version)),
                     "zxdg_decoration_manager_v1" => globals.decoration_manager = Some((name, version)),
                     "wp_cursor_shape_manager_v1" => globals.cursor_shape_manager = Some((name, version)),
+                    "wp_fractional_scale_manager_v1" => globals.fractional_scale_manager = Some((name, version)),
+                    "wp_viewporter" => globals.viewporter = Some((name, version)),
+                    "zwp_text_input_manager_v3" => globals.text_input_manager = Some((name, version)),
                     "wl_output" => globals.outputs.push((name, version)),
                     _ => {}
                 },
@@ -1494,9 +1967,11 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
     let xdg_wm_base_id = conn.objects.alloc(ObjectKind::XdgWmBase);
     conn.queue(wl::req_registry_bind(reg_id, wm_name, "xdg_wm_base", wm_ver.min(2), xdg_wm_base_id));
 
+    let mut output_globals = HashMap::new();
     for (out_name, out_ver) in globals.outputs {
         let oid = conn.objects.alloc(ObjectKind::Output);
         conn.queue(wl::req_registry_bind(reg_id, out_name, "wl_output", out_ver.min(2), oid));
+        output_globals.insert(out_name, oid);
     }
 
     let seat_id = globals.seat.map(|(n, v)| {
@@ -1548,6 +2023,35 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         mgr
     });
 
+    // Optional crisp fractional scaling (`wp_fractional_scale_manager_v1` + `wp_viewporter`).
+    let (fractional_scale_id, viewport_id) = match (globals.fractional_scale_manager, globals.viewporter) {
+        (Some((fn_, fv)), Some((vn, vv))) => {
+            let fm = conn.objects.alloc(ObjectKind::FractionalScaleManager);
+            let fs = conn.objects.alloc(ObjectKind::FractionalScale);
+            conn.queue(wl::req_registry_bind(reg_id, fn_, "wp_fractional_scale_manager_v1", fv.min(1), fm));
+            conn.queue(wl::req_fractional_scale_get(fm, fs, surface_id));
+
+            let vm = conn.objects.alloc(ObjectKind::Viewporter);
+            let vp = conn.objects.alloc(ObjectKind::Viewport);
+            conn.queue(wl::req_registry_bind(reg_id, vn, "wp_viewporter", vv.min(1), vm));
+            conn.queue(wl::req_viewporter_get_viewport(vm, vp, surface_id));
+            (Some(fs), Some(vp))
+        }
+        _ => (None, None),
+    };
+
+    // Optional native Wayland IME (`zwp_text_input_manager_v3`).
+    let text_input_id = match (globals.text_input_manager, seat_id) {
+        (Some((n, v)), Some(seat)) => {
+            let mgr = conn.objects.alloc(ObjectKind::TextInputManager);
+            let ti = conn.objects.alloc(ObjectKind::TextInput);
+            conn.queue(wl::req_registry_bind(reg_id, n, "zwp_text_input_manager_v3", v.min(1), mgr));
+            conn.queue(wl::req_text_input_manager_get(mgr, ti, seat));
+            Some(ti)
+        }
+        _ => None,
+    };
+
     // Initial empty commit triggers the compositor's initial xdg_surface.configure.
     conn.queue(wl::req_surface_commit(surface_id));
     conn.flush();
@@ -1555,6 +2059,8 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
     // Avoid SIGPIPE killing the process if a clipboard peer closes its pipe early.
     unsafe { signal(SIGPIPE, SIG_IGN) };
 
+    let wake = WakePipe::new();
+    let (settings, settings_rx) = start_settings_monitor(std::sync::Arc::clone(&wake));
     let init_logical = ((width as usize).max(1), (height as usize).max(1));
     let mut state = WaylandApp {
         conn,
@@ -1563,6 +2069,8 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         text: Text::new(),
         state: UiState::default(),
         input: Input::default(),
+        registry_id: reg_id,
+        compositor_id: comp_id,
         compositor_ver: comp_ver,
         shm_id,
         surface_id,
@@ -1576,6 +2084,16 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         ddm_ver,
         data_device_id,
         cursor_shape_device_id: None,
+        shm_cursor: None,
+        fractional_scale_id,
+        viewport_id,
+        text_input_id,
+        text_input_enabled: false,
+        ti_pending_preedit: None,
+        ti_pending_commit: None,
+        ime_preedit: None,
+        last_cursor_rect: None,
+        output_globals,
         logical_size: init_logical,
         windowed_size: init_logical,
         pending_size: None,
@@ -1589,6 +2107,7 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         size_changed: false,
         scale: 1,
         preferred_scale: None,
+        fractional_scale_120: None,
         output_scales: HashMap::new(),
         surface_outputs: Vec::new(),
         pool: None,
@@ -1599,19 +2118,23 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         repeat_rate: 25,
         repeat_delay: 400,
         held_key: None,
-        last_serial: 0,
+        last_input_serial: 0,
         pointer_enter_serial: 0,
         last_click: None,
         cursor_shape: None,
         offer_mimes: HashMap::new(),
+        pending_offers: Vec::new(),
         selection_offer: None,
         dnd_offer: None,
         clipboard_source: None,
         clipboard_text: None,
         started: Instant::now(),
         last_frame: Instant::now() - Duration::from_secs(1),
-        last_dark_check: Instant::now(),
-        dark: dark_mode(),
+        next_wake_at: None,
+        settings,
+        settings_rx: Some(settings_rx),
+        dialog_rx: None,
+        wake,
         title: title.to_string(),
         dirty: true,
         quit: false,
@@ -1621,8 +2144,8 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         atspi_rx: Some(crate::atspi_linux::start()),
     };
 
-    const INTERVAL: Duration = Duration::from_micros(16_667);
     while !state.quit {
+        state.wake.drain();
         let read_ok = state.conn.read_available();
         loop {
             match state.conn.next_event() {
@@ -1667,32 +2190,65 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         }
         state.atspi_pump();
         state.run_requests();
-        if state.last_dark_check.elapsed().as_secs() >= 10 {
-            state.last_dark_check = Instant::now();
-            let d = dark_mode();
-            if d != state.dark {
-                state.dark = d;
-                state.dirty = true;
+        // Drain asynchronous Portal Settings updates (dark mode, high contrast, reduced motion).
+        if let Some(rx) = state.settings_rx.as_ref() {
+            let mut disconnected = false;
+            loop {
+                match rx.try_recv() {
+                    Ok(s) => {
+                        if s != state.settings {
+                            state.settings = s;
+                            state.dirty = true;
+                        }
+                    }
+                    Err(std::sync::mpsc::TryRecvError::Empty) => break,
+                    Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                        disconnected = true;
+                        break;
+                    }
+                }
+            }
+            if disconnected {
+                state.settings_rx = None;
             }
         }
+        let now = Instant::now();
+        if state.next_wake_at.is_some_and(|at| now >= at) {
+            state.dirty = true;
+            state.next_wake_at = None;
+        }
 
+        // Frame pacing driven natively by `wl_surface.frame` (no artificial 60 Hz cap on
+        // 120/144/240 Hz monitors), with a 50 ms fallback if a frame callback is delayed.
         let want_draw = state.configured && (state.dirty || state.size_changed || state.app.busy() || crate::probing());
-        let mut wait = if !want_draw {
-            Duration::from_millis(250)
-        } else if !state.size_changed && !state.resizing && state.frame_cb.is_some() && state.last_frame.elapsed() < Duration::from_millis(50) {
-            // Wait for the compositor's wl_surface.frame callback (capped at 50 ms).
-            Duration::from_millis(16)
-        } else {
-            let since = state.last_frame.elapsed();
-            if state.size_changed || since >= INTERVAL {
+        let mut timeout: Option<Duration> = None;
+        if want_draw {
+            let frame_ready = state.frame_cb.is_none()
+                || state.size_changed
+                || state.resizing
+                || state.last_frame.elapsed() >= Duration::from_millis(50);
+            if frame_ready {
                 state.paint();
-                INTERVAL
+                if state.dirty || state.app.busy() {
+                    // Compositor will wake us immediately via `wl_surface.frame`; 50 ms safety cap.
+                    timeout = Some(Duration::from_millis(50));
+                }
             } else {
-                INTERVAL - since
+                let rem = Duration::from_millis(50).saturating_sub(state.last_frame.elapsed()).max(Duration::from_millis(1));
+                timeout = Some(rem);
             }
-        };
+        }
+        if let Some(at) = state.next_wake_at {
+            let d = at.saturating_duration_since(Instant::now()).max(Duration::from_millis(1));
+            timeout = Some(timeout.map_or(d, |t| t.min(d)));
+        }
         if let Some((_, next_at)) = state.held_key {
-            wait = wait.min(next_at.saturating_duration_since(Instant::now()).max(Duration::from_millis(1)));
+            let d = next_at.saturating_duration_since(Instant::now()).max(Duration::from_millis(1));
+            timeout = Some(timeout.map_or(d, |t| t.min(d)));
+        }
+        if state.atspi_rx.is_some() {
+            let d = Duration::from_millis(250);
+            timeout = Some(timeout.map_or(d, |t| t.min(d)));
         }
 
         if !state.conn.flush() {
@@ -1710,14 +2266,33 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
             break;
         }
         let wl_events = POLLIN | if state.conn.out_queue.is_empty() { 0 } else { POLLOUT };
-        let mut pfds = [PollFd { fd: state.conn.fd, events: wl_events, revents: 0 }, PollFd { fd: -1, events: POLLIN, revents: 0 }];
+        let mut pfds = [
+            PollFd { fd: state.conn.fd, events: wl_events, revents: 0 },
+            PollFd { fd: -1, events: POLLIN, revents: 0 },
+            PollFd { fd: state.wake.read_fd(), events: POLLIN, revents: 0 },
+        ];
         if let Some(bus) = &state.atspi {
             pfds[1] = PollFd { fd: bus.fd(), events: POLLIN | if bus.wants_write() { POLLOUT } else { 0 }, revents: 0 };
         }
-        let wait = if state.atspi_rx.is_some() { wait.min(Duration::from_millis(250)) } else { wait };
-        unsafe { poll(pfds.as_mut_ptr(), 2, wait.as_millis().max(1) as c_int) };
+        let poll_ms: c_int = match timeout {
+            Some(d) => d.as_millis().clamp(1, 60_000) as c_int,
+            None => -1,
+        };
+        unsafe { poll(pfds.as_mut_ptr(), 3, poll_ms) };
     }
 
+    if let Some(cur) = state.shm_cursor.take() {
+        cur.destroy(&mut state.conn);
+    }
+    if let Some(ti) = state.text_input_id.take() {
+        state.conn.queue(wl::req_text_input_destroy(ti));
+    }
+    if let Some(fs) = state.fractional_scale_id.take() {
+        state.conn.queue(wl::req_fractional_scale_destroy(fs));
+    }
+    if let Some(vp) = state.viewport_id.take() {
+        state.conn.queue(wl::req_viewport_destroy(vp));
+    }
     for pool in state.retired_pools.drain(..) {
         pool.destroy(&mut state.conn);
     }

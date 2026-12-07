@@ -283,8 +283,15 @@ fn detect_kind(path: &Path) -> Detected {
         let what = if crate::bb::supports(&config) { "Image backbone" } else { "Image transformer" };
         return detected(ModelKind::VisionEncoder, format!("{what} ({arch}{labels})"));
     }
-    if model_type == "whisper" {
-        return detected(ModelKind::Unknown, "Whisper in transformers format; ModelDive runs Whisper from CTranslate2 (faster-whisper) folders");
+    if model_type == "esm" {
+        if config.get("is_folding_model").and_then(Json::as_bool) == Some(true) {
+            return detected(ModelKind::Unknown, "ESMFold protein structure prediction (inspect only)");
+        }
+        let layers = int(&config, "num_hidden_layers").unwrap_or(0);
+        if config.get("position_embedding_type").and_then(Json::as_str) == Some("rotary") {
+            return detected(ModelKind::Encoder, format!("ESM-2 protein language model ({layers} layers; masked-LM, contacts, mutation scan, embeddings)"));
+        }
+        return detected(ModelKind::Unknown, format!("ESM-1b protein language model ({layers} layers, absolute positions; inspect only)"));
     }
     if crate::encoder::supports(&config) {
         let head = architectures.first().cloned().unwrap_or_else(|| model_type.clone());

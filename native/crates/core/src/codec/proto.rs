@@ -46,10 +46,11 @@ impl<'a> Msg<'a> {
         let mut pos = 0;
         while pos < b.len() {
             let key = varint(b, &mut pos)?;
-            let number = (key >> 3) as u32;
-            if number == 0 {
-                bail!("protobuf field number 0");
+            let raw_num = key >> 3;
+            if raw_num == 0 || raw_num > 536_870_911 {
+                bail!("protobuf field number out of range");
             }
+            let number = raw_num as u32;
             let value = match key & 7 {
                 0 => Value::Varint(varint(b, &mut pos)?),
                 1 => Value::Fixed64(u64::from_le_bytes(take(b, &mut pos, 8)?.try_into().unwrap_or([0; 8]))),

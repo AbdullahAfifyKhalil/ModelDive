@@ -379,8 +379,12 @@ pub fn output_error(p: &Prepared, m: &Exl2Mat) -> (f64, f64) {
 }
 
 /// The stored tensors (`AdaptiveGPTQ.pack`), as (suffix, shape, dtype, bytes).
-pub fn pack(p: &Prepared, m: &Exl2Mat) -> Vec<(String, Vec<u64>, &'static str, Vec<u8>)> {
+/// Returns an error if `cols` (output channels) is not divisible by 8 (4-bit `q_scale` packs 8 per i32).
+pub fn pack(p: &Prepared, m: &Exl2Mat) -> Result<Vec<(String, Vec<u64>, &'static str, Vec<u8>)>> {
     let (rows, cols) = (p.rows, p.cols);
+    if !cols.is_multiple_of(8) {
+        return Err(Error::new(format!("EXL2 requires output dimension divisible by 8 for 4-bit q_scale packing (got {cols})")));
+    }
     let mut invperm = vec![0i32; rows];
     for (j, &q) in p.perm.iter().enumerate() {
         invperm[q] = j as i32;
@@ -421,13 +425,13 @@ pub fn pack(p: &Prepared, m: &Exl2Mat) -> Vec<(String, Vec<u64>, &'static str, V
             qs.extend(word.to_le_bytes());
         }
     }
-    vec![
+    Ok(vec![
         ("q_invperm".into(), vec![rows as u64], "I32", invperm.iter().flat_map(|v| v.to_le_bytes()).collect()),
         ("q_scale_max".into(), vec![g as u64], "F16", m.qscale_max.iter().flat_map(|&v| f16_bits(v).to_le_bytes()).collect()),
         ("q_groups".into(), vec![2 * g as u64], "I16", qgroups),
         ("q_scale".into(), vec![g as u64, cols as u64 / 8], "I32", qs),
         ("q_weight".into(), vec![out_row as u64, cols as u64], "I32", qw.iter().flat_map(|v| v.to_le_bytes()).collect()),
-    ]
+    ])
 }
 
 /// The module a linear belongs to for measurement: ("model.layers.N.self_attn", slot) or ("…mlp", slot).
@@ -523,43 +527,62 @@ fn sim_anneal(slots: &[Vec<(u64, f32)>], max_cost: u64, norm: f32, rng: &mut Rng
     (idx, sum, cost as u64, max_err)
 }
 
-/// `optimize.py`: three annealing stages over the error norm, then spend any budget left over.
+/// `optimize.py`: three parallelised annealing stages over the error norm, then spend any budget left over.
 pub fn optimize(slots: &[Vec<(u64, f32)>], budget: u64, seed: u64, progress: &dyn Fn(f64, &str)) -> Vec<usize> {
     let (samples, stages) = (80usize, 3usize);
     let (na, nb) = (1.5f32, 3.5f32);
-    let mut rng = Rng(seed ^ 0x5EED);
-    let (mut m, mut p) = (f32::INFINITY, f32::INFINITY);
+    let run_stage = |stage: usize, norms: &[f32]| -> Vec<(Vec<usize>, f32, u64, f32)> {
+        let mut results: Vec<Option<(Vec<usize>, f32, u64, f32)>> = (0..norms.len()).map(|_| None).collect();
+        let ptr = SharedOpt(results.as_mut_ptr());
+        let sp = &ptr;
+        crate::pool::run(norms.len(), |i| {
+            let idx = stage * samples + i;
+            let mut rng = Rng(seed ^ 0x5EED ^ (idx as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let res = sim_anneal(slots, budget, norms[i], &mut rng);
+            unsafe { *sp.0.add(i) = Some(res) };
+        });
+        results.into_iter().map(Option::unwrap).collect()
+    };
+    let mut best_m = f32::INFINITY;
     let mut bestnorm = 2.5f32;
-    let (mut norm_a, mut norm_b) = (0f32, 0f32);
-    let mut best: Option<(Vec<usize>, u64)> = None;
-    for i in 0..samples * stages {
-        if i % 20 == 0 {
-            progress(i as f64 / (samples * stages) as f64, &format!("EXL2 optimising {}/{}", i + 1, samples * stages));
+    // Stage 0: coarse sweep over [na, nb].
+    progress(0.0, &format!("EXL2 optimising stage 1/{stages}"));
+    let norms0: Vec<f32> = (0..samples).map(|i| {
+        let t = i as f32 / (samples - 1) as f32;
+        (1.0 - t) * na + t * nb
+    }).collect();
+    for (&norm, (_, _, _, m_)) in norms0.iter().zip(run_stage(0, &norms0)) {
+        if m_ < best_m {
+            best_m = m_;
+            bestnorm = norm;
         }
-        let norm = if i < samples {
-            let t = i as f32 / (samples - 1) as f32;
-            (1.0 - t) * na + t * nb
-        } else if i < samples * 2 {
-            if i == samples {
-                norm_a = bestnorm - 0.15 / 2.0;
-                norm_b = bestnorm + 0.15 / 2.0;
-            }
-            let t = i as f32 / (samples - 1) as f32 - 1.0;
-            (1.0 - t) * norm_a + t * norm_b
-        } else {
-            bestnorm
-        };
-        let (si, p_, c_, m_) = sim_anneal(slots, budget, norm, &mut rng);
-        if i < samples * 2 {
-            if m_ < m {
-                m = m_;
-                bestnorm = norm;
-            }
-        } else if p_ < p {
-            p = p_;
+    }
+    // Stage 1: refined sweep around `bestnorm`.
+    progress(1.0 / 3.0, &format!("EXL2 optimising stage 2/{stages}"));
+    let norm_a = bestnorm - 0.15 / 2.0;
+    let norm_b = bestnorm + 0.15 / 2.0;
+    let norms1: Vec<f32> = (0..samples).map(|i| {
+        let t = i as f32 / (samples - 1) as f32;
+        (1.0 - t) * norm_a + t * norm_b
+    }).collect();
+    for (&norm, (_, _, _, m_)) in norms1.iter().zip(run_stage(1, &norms1)) {
+        if m_ < best_m {
+            best_m = m_;
+            bestnorm = norm;
+        }
+    }
+    // Stage 2: optimise total error at `bestnorm`.
+    progress(2.0 / 3.0, &format!("EXL2 optimising stage 3/{stages}"));
+    let norms2 = vec![bestnorm; samples];
+    let mut best_p = f32::INFINITY;
+    let mut best: Option<(Vec<usize>, u64)> = None;
+    for (si, p_, c_, _) in run_stage(2, &norms2) {
+        if p_ < best_p {
+            best_p = p_;
             best = Some((si, c_));
         }
     }
+    progress(1.0, "EXL2 optimising complete");
     let (mut si, mut c) = best.unwrap_or_else(|| (vec![0; slots.len()], slots.iter().map(|s| s[0].0).sum()));
     loop {
         let mut repeat = false;
@@ -579,3 +602,6 @@ pub fn optimize(slots: &[Vec<(u64, f32)>], budget: u64, seed: u64, progress: &dy
     }
     si
 }
+
+struct SharedOpt(*mut Option<(Vec<usize>, f32, u64, f32)>);
+unsafe impl Sync for SharedOpt {}

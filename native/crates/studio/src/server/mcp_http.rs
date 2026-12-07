@@ -25,18 +25,33 @@ fn rpc_error(w: &mut impl Write, status: u16, message: &str, cors: &[(&str, Stri
     http::json(w, status, &mcp::error(&Json::Null, mcp::INVALID_REQUEST, message), cors);
 }
 
+/// Resolve the effective capability name for a `tools/call` message, unwrapping `tools_call`.
+pub(super) fn resolved_tool_name(msg: &Json) -> &str {
+    let tool = msg.at(&["params", "name"]).and_then(Json::as_str).unwrap_or("");
+    if tool == crate::assistant::deferred::CALL {
+        msg.at(&["params", "arguments", "name"]).and_then(Json::as_str).unwrap_or(tool)
+    } else {
+        tool
+    }
+}
+
 /// `caller`: who the bearer token says is calling; a session belongs to the client that made it.
-pub fn handle(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, stop: &AtomicBool, caller: Option<Caller>, cors: &[(&str, String)]) {
+pub fn handle(
+    w: &mut impl Write,
+    req: &Request,
+    m: &Arc<Mcp>,
+    stop: &AtomicBool,
+    caller: Option<Caller>,
+    cors: &[(&str, String)],
+    slot: &mut super::ConnSlot<'_>,
+) {
     // 2026-07-28: a POST whose body declares its version in `_meta` (stateless).
     if req.method == "POST" {
         if let Ok(msg) = Json::parse(&String::from_utf8_lossy(&req.body)) {
             if let Some(v) = mcp::modern_version(&msg).map(str::to_string) {
-                return super::mcp_modern::post(w, req, m, &msg, &v, caller, stop, cors);
+                return super::mcp_modern::post(w, req, m, &msg, &v, caller, stop, cors, slot);
             }
         }
-    }
-    if let Some(v) = req.header("mcp-protocol-version").filter(|v| *v == mcp::MODERN) {
-        return rpc_error(w, 400, &format!("MCP-Protocol-Version {v} requests carry the version in params._meta[\"{}\"]", mcp::META_VERSION), cors);
     }
     if let Some(v) = req.header("mcp-protocol-version").filter(|v| !mcp::SUPPORTED.contains(v)) {
         return rpc_error(w, 400, &format!("unsupported MCP-Protocol-Version {v}; this server speaks {}", mcp::SUPPORTED.join(", ")), cors);
@@ -49,7 +64,7 @@ pub fn handle(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, stop: &AtomicBool
         (s, _) => s,
     };
     match req.method.as_str() {
-        "POST" => post(w, req, m, session_id, caller, cors),
+        "POST" => post(w, req, m, session_id, caller, cors, slot),
         "GET" => {
             if !req.accepts("text/event-stream") {
                 http::error_with(w, 406, "not_acceptable", "GET /mcp needs Accept: text/event-stream", cors);
@@ -60,6 +75,10 @@ pub fn handle(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, stop: &AtomicBool
             };
             if let Ok(mut c) = s.caller.lock() {
                 *c = caller;
+            }
+            if !slot.promote_to_sse() {
+                http::error_with(w, 503, "busy", "too many open event streams; try again shortly", cors);
+                return;
             }
             let last = req.header("last-event-id").and_then(|v| v.strip_prefix("g-")).and_then(|v| v.parse().ok());
             listen(w, &s, stop, last, cors);
@@ -79,7 +98,15 @@ pub fn handle(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, stop: &AtomicBool
     }
 }
 
-fn post(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, session_id: Option<String>, caller: Option<Caller>, cors: &[(&str, String)]) {
+fn post(
+    w: &mut impl Write,
+    req: &Request,
+    m: &Arc<Mcp>,
+    session_id: Option<String>,
+    caller: Option<Caller>,
+    cors: &[(&str, String)],
+    slot: &mut super::ConnSlot<'_>,
+) {
     let text = String::from_utf8_lossy(&req.body);
     let Ok(msg) = Json::parse(&text) else {
         http::json(w, 400, &mcp::error(&Json::Null, mcp::PARSE_ERROR, "not valid JSON"), cors);
@@ -117,9 +144,14 @@ fn post(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, session_id: Option<Stri
         return;
     }
     // Stream when the call may take a while and the client can read a stream.
-    let tool = msg.at(&["params", "name"]).and_then(Json::as_str).unwrap_or("");
-    let long = msg.get("method").and_then(Json::as_str) == Some("tools/call") && (msg.at(&["params", "_meta", "progressToken"]).is_some() || m.handle.meta().find(tool).is_some_and(|c| c.long));
+    let tool = resolved_tool_name(&msg);
+    let long = msg.get("method").and_then(Json::as_str) == Some("tools/call")
+        && (msg.at(&["params", "_meta", "progressToken"]).is_some() || m.handle.meta().find(tool).is_some_and(|c| c.long));
     if long && req.accepts("text/event-stream") {
+        if !slot.promote_to_sse() {
+            http::error_with(w, 503, "busy", "too many open event streams; try again shortly", &sid);
+            return;
+        }
         if !http::sse_start(w, &sid) {
             return;
         }

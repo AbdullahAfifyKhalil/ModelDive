@@ -157,6 +157,9 @@ pub fn open(path: &Path) -> Result<MemorySource> {
 }
 
 fn lower(source: &mut MemorySource, net: &Section, layers: &[Section], mut w: Option<&mut Weights>) -> std::result::Result<Json, String> {
+    if layers.len() > 1 << 16 {
+        return Err(format!("too many layers ({})", layers.len()));
+    }
     let mut g = Net::default();
     let (c0, h0, w0) = (net.int("channels", 3), net.int("height", 416), net.int("width", 416));
     if !(1..=4096).contains(&c0) || !(1..=16384).contains(&h0) || !(1..=16384).contains(&w0) {
@@ -216,17 +219,25 @@ fn lower(source: &mut MemorySource, net: &Section, layers: &[Section], mut w: Op
                     g.node("Conv", &[&x, &wn, &bname], &[&conv_out], attrs);
                     g.activation(&s.act(), &conv_out, &out, 0.1).map_err(|a| format!("layer {i}: activation {a}"))?;
                 }
-                let span = |v: i64, st: i64| (v + 2 * pad - dil * (size - 1) - 1) / st + 1;
-                shape = [n, span(h, sy), span(wd, sx)];
+                let span = |v: i64, st: i64| -> std::result::Result<i64, String> {
+                    let eff = dil.checked_mul(size - 1).and_then(|d| v.checked_add(pad.checked_mul(2)?)?.checked_sub(d)?.checked_sub(1)).ok_or_else(|| format!("layer {i}: output spatial size overflow"))?;
+                    let out_dim = eff / st + 1;
+                    if out_dim <= 0 || out_dim > 1 << 20 {
+                        return Err(format!("layer {i}: invalid convolution output size {out_dim}"));
+                    }
+                    Ok(out_dim)
+                };
+                shape = [n, span(h, sy)?, span(wd, sx)?];
             }
             "connected" => {
                 let n = s.int("output", 1);
-                let inputs = c * h * wd;
-                if n < 1 {
-                    return Err(format!("layer {i}: bad output count"));
+                let inputs = c.checked_mul(h).and_then(|v| v.checked_mul(wd)).ok_or_else(|| format!("layer {i}: connected input size overflow"))?;
+                if n < 1 || inputs < 1 {
+                    return Err(format!("layer {i}: bad connected layer dimensions ({n}, {inputs})"));
                 }
                 let bias = read(n as u64, "biases", i)?;
-                let wv = read(n as u64 * inputs as u64, "weights", i)?;
+                let w_numel = (n as u64).checked_mul(inputs as u64).ok_or_else(|| format!("layer {i}: connected weight count overflow"))?;
+                let wv = read(w_numel, "weights", i)?;
                 let bn = s.int("batch_normalize", 0) != 0;
                 let bnp = if bn { Some((read(n as u64, "scales", i)?, read(n as u64, "rolling mean", i)?, read(n as u64, "rolling variance", i)?)) } else { None };
                 let wn = g.weight(source, &format!("fc_{i}.weight"), vec![n, inputs], wv);
@@ -254,8 +265,14 @@ fn lower(source: &mut MemorySource, net: &Section, layers: &[Section], mut w: Op
                 let padding = s.int("padding", size - 1).max(0);
                 let (a, b) = (padding / 2, padding - padding / 2);
                 g.node("MaxPool", &[&x], &[&out], obj! { "kernel_shape" => vec![size, size], "strides" => vec![stride, stride], "pads" => vec![a, a, b, b] });
-                let span = |v: i64| (v + padding - size) / stride + 1;
-                shape = [c, span(h), span(wd)];
+                let span = |v: i64| -> std::result::Result<i64, String> {
+                    let out_dim = v.checked_add(padding).and_then(|x| x.checked_sub(size)).ok_or_else(|| format!("layer {i}: maxpool size overflow"))? / stride + 1;
+                    if out_dim <= 0 || out_dim > 1 << 20 {
+                        return Err(format!("layer {i}: invalid maxpool output size {out_dim}"));
+                    }
+                    Ok(out_dim)
+                };
+                shape = [c, span(h)?, span(wd)?];
             }
             "avgpool" | "avg" => {
                 g.un("GlobalAveragePool", &x, &out);

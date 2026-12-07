@@ -70,7 +70,7 @@ impl Huffman {
             code |= bits.get(1)? as i32;
             let count = self.counts[len] as i32;
             if code - count < first {
-                return Ok(self.symbols[(index + (code - first)) as usize]);
+                return self.symbols.get((index + (code - first)) as usize).copied().ok_or_else(|| crate::Error::new("Corrupt compressed data"));
             }
             index += count;
             first += count;
@@ -111,7 +111,12 @@ pub fn inflate_used(data: &[u8], expected: usize, limit: usize) -> Result<(Vec<u
             0 => {
                 bits.align();
                 let header = bits.pos.checked_add(4).and_then(|e| data.get(bits.pos..e)).ok_or_else(|| crate::Error::new("Compressed data ends early"))?;
-                let len = u16::from_le_bytes([header[0], header[1]]) as usize;
+                let len_u16 = u16::from_le_bytes([header[0], header[1]]);
+                let nlen_u16 = u16::from_le_bytes([header[2], header[3]]);
+                if len_u16 != !nlen_u16 {
+                    bail!("Corrupt stored DEFLATE block (LEN/NLEN mismatch)");
+                }
+                let len = len_u16 as usize;
                 bits.pos += 4;
                 if out.len().saturating_add(len) > limit {
                     bail!("Compressed data expands past {limit} bytes");

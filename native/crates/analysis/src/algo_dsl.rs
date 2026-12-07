@@ -28,48 +28,64 @@ enum Tok {
     Op(String),
 }
 
-fn lex(s: &str) -> Result<Vec<Tok>, String> {
+#[derive(Debug, Clone, PartialEq)]
+struct SpTok {
+    tok: Tok,
+    space_before: bool,
+    space_after: bool,
+}
+
+fn lex(s: &str) -> Result<Vec<SpTok>, String> {
     let c: Vec<char> = s.chars().collect();
     let mut i = 0;
-    let mut v = Vec::new();
+    let mut v: Vec<SpTok> = Vec::new();
+    let mut saw_space = false;
     while i < c.len() {
         let ch = c[i];
         if ch.is_whitespace() {
+            saw_space = true;
             i += 1;
         } else if ch == '#' {
             break;
-        } else if ch.is_ascii_digit() || (ch == '.' && c.get(i + 1).is_some_and(|d| d.is_ascii_digit())) {
-            let st = i;
-            while i < c.len() && (c[i].is_ascii_digit() || c[i] == '.') {
-                i += 1;
-            }
-            let t: String = c[st..i].iter().collect();
-            v.push(Tok::Num(t.parse().map_err(|_| format!("bad number {t}"))?));
-        } else if ch.is_alphabetic() || ch == '_' {
-            let st = i;
-            while i < c.len() && (c[i].is_alphanumeric() || c[i] == '_') {
-                i += 1;
-            }
-            v.push(Tok::Id(c[st..i].iter().collect()));
-        } else if ch == '"' {
-            let st = i + 1;
-            i += 1;
-            while i < c.len() && c[i] != '"' {
-                i += 1;
-            }
-            v.push(Tok::Str(c[st..i.min(c.len())].iter().collect()));
-            i += 1;
         } else {
-            let two: String = c[i..(i + 2).min(c.len())].iter().collect();
-            if ["<=", ">=", "==", "!="].contains(&two.as_str()) {
-                v.push(Tok::Op(two));
-                i += 2;
-            } else if "+-*/%<>()[],=".contains(ch) {
-                v.push(Tok::Op(ch.to_string()));
+            let space_before = saw_space;
+            saw_space = false;
+            let tok = if ch.is_ascii_digit() || (ch == '.' && c.get(i + 1).is_some_and(|d| d.is_ascii_digit())) {
+                let st = i;
+                while i < c.len() && (c[i].is_ascii_digit() || c[i] == '.') {
+                    i += 1;
+                }
+                let t: String = c[st..i].iter().collect();
+                Tok::Num(t.parse().map_err(|_| format!("bad number {t}"))?)
+            } else if ch.is_alphabetic() || ch == '_' {
+                let st = i;
+                while i < c.len() && (c[i].is_alphanumeric() || c[i] == '_') {
+                    i += 1;
+                }
+                Tok::Id(c[st..i].iter().collect())
+            } else if ch == '"' {
+                let st = i + 1;
                 i += 1;
+                while i < c.len() && c[i] != '"' {
+                    i += 1;
+                }
+                let s = c[st..i.min(c.len())].iter().collect();
+                i += 1;
+                Tok::Str(s)
             } else {
-                return Err(format!("unexpected character '{ch}'"));
-            }
+                let two: String = c[i..(i + 2).min(c.len())].iter().collect();
+                if ["<=", ">=", "==", "!="].contains(&two.as_str()) {
+                    i += 2;
+                    Tok::Op(two)
+                } else if "+-*/%<>()[],=".contains(ch) {
+                    i += 1;
+                    Tok::Op(ch.to_string())
+                } else {
+                    return Err(format!("unexpected character '{ch}'"));
+                }
+            };
+            let space_after = c.get(i).is_some_and(|ch| ch.is_whitespace());
+            v.push(SpTok { tok, space_before, space_after });
         }
     }
     Ok(v)
@@ -87,16 +103,17 @@ enum Ex {
 }
 
 struct P<'a> {
-    t: &'a [Tok],
+    t: &'a [SpTok],
     i: usize,
+    split_unary_minus: bool,
 }
 
 impl P<'_> {
     fn peek_op(&self, o: &str) -> bool {
-        matches!(self.t.get(self.i), Some(Tok::Op(x)) if x == o)
+        matches!(self.t.get(self.i).map(|s| &s.tok), Some(Tok::Op(x)) if x == o)
     }
     fn peek_id(&self, o: &str) -> bool {
-        matches!(self.t.get(self.i), Some(Tok::Id(x)) if x == o)
+        matches!(self.t.get(self.i).map(|s| &s.tok), Some(Tok::Id(x)) if x == o)
     }
     fn eat(&mut self, o: &str) -> Result<(), String> {
         if self.peek_op(o) {
@@ -142,6 +159,14 @@ impl P<'_> {
     fn add(&mut self) -> Result<Ex, String> {
         let mut l = self.mul()?;
         while self.peek_op("+") || self.peek_op("-") {
+            if self.split_unary_minus && self.peek_op("-") {
+                let sp = &self.t[self.i];
+                // In space-separated argument lists (e.g. `mark a -1`), a `-` preceded by whitespace
+                // and attached directly to the next token starts the next unary argument.
+                if sp.space_before && !sp.space_after {
+                    break;
+                }
+            }
             let o = if self.peek_op("+") { "+" } else { "-" };
             self.i += 1;
             l = Ex::Bin(o.into(), Box::new(l), Box::new(self.mul()?));
@@ -151,7 +176,7 @@ impl P<'_> {
     fn mul(&mut self) -> Result<Ex, String> {
         let mut l = self.un()?;
         while self.peek_op("*") || self.peek_op("/") || self.peek_op("%") {
-            let o = match &self.t[self.i] {
+            let o = match &self.t[self.i].tok {
                 Tok::Op(o) => o.clone(),
                 _ => unreachable!(),
             };
@@ -168,20 +193,26 @@ impl P<'_> {
         self.atom()
     }
     fn atom(&mut self) -> Result<Ex, String> {
-        match self.t.get(self.i).cloned() {
+        match self.t.get(self.i).map(|s| s.tok.clone()) {
             Some(Tok::Num(x)) => {
                 self.i += 1;
                 Ok(Ex::Num(x))
             }
             Some(Tok::Id(id)) => {
                 self.i += 1;
-                if self.peek_op("[") {
+                let attached = self.t.get(self.i).is_some_and(|s| !s.space_before);
+                if self.peek_op("[") && attached {
                     self.i += 1;
+                    let saved = self.split_unary_minus;
+                    self.split_unary_minus = false;
                     let e = self.expr()?;
+                    self.split_unary_minus = saved;
                     self.eat("]")?;
                     Ok(Ex::Idx(id, Box::new(e)))
-                } else if self.peek_op("(") {
+                } else if self.peek_op("(") && attached {
                     self.i += 1;
+                    let saved = self.split_unary_minus;
+                    self.split_unary_minus = false;
                     let mut args = Vec::new();
                     if !self.peek_op(")") {
                         args.push(self.expr()?);
@@ -190,6 +221,7 @@ impl P<'_> {
                             args.push(self.expr()?);
                         }
                     }
+                    self.split_unary_minus = saved;
                     self.eat(")")?;
                     Ok(Ex::Call(id, args))
                 } else {
@@ -198,7 +230,10 @@ impl P<'_> {
             }
             Some(Tok::Op(o)) if o == "(" => {
                 self.i += 1;
+                let saved = self.split_unary_minus;
+                self.split_unary_minus = false;
                 let e = self.expr()?;
+                self.split_unary_minus = saved;
                 self.eat(")")?;
                 Ok(e)
             }
@@ -221,8 +256,8 @@ enum St {
     Return(Ex),
 }
 
-fn expr_of(toks: &[Tok]) -> Result<Ex, String> {
-    let mut p = P { t: toks, i: 0 };
+fn expr_of(toks: &[SpTok]) -> Result<Ex, String> {
+    let mut p = P { t: toks, i: 0, split_unary_minus: false };
     let e = p.expr()?;
     if p.i != toks.len() {
         return Err("extra words after the expression".into());
@@ -230,42 +265,75 @@ fn expr_of(toks: &[Tok]) -> Result<Ex, String> {
     Ok(e)
 }
 
-/// Expressions written one after another ("j j+1"): each the longest prefix that parses.
-fn exprs(toks: &[Tok]) -> Result<Vec<Ex>, String> {
+/// Expressions written one after another ("j j+1", "a -1", "a (b)", or comma-separated "a, -1").
+fn exprs(toks: &[SpTok]) -> Result<Vec<Ex>, String> {
+    // Support explicit top-level comma delimiters first.
+    let mut depth = 0i32;
+    let mut commas = Vec::new();
+    for (idx, s) in toks.iter().enumerate() {
+        match &s.tok {
+            Tok::Op(o) if o == "(" || o == "[" => depth += 1,
+            Tok::Op(o) if o == ")" || o == "]" => depth -= 1,
+            Tok::Op(o) if o == "," && depth == 0 => commas.push(idx),
+            _ => {}
+        }
+    }
+    if !commas.is_empty() {
+        let mut out = Vec::with_capacity(commas.len() + 1);
+        let mut start = 0;
+        for c in commas {
+            out.push(expr_of(&toks[start..c])?);
+            start = c + 1;
+        }
+        out.push(expr_of(&toks[start..])?);
+        return Ok(out);
+    }
+    let mut p = P { t: toks, i: 0, split_unary_minus: true };
     let mut out = Vec::new();
-    let mut s = 0;
-    while s < toks.len() {
-        let cut = (s + 1..=toks.len()).rev().find(|&c| expr_of(&toks[s..c]).is_ok()).ok_or("cannot read the expressions")?;
-        out.push(expr_of(&toks[s..cut])?);
-        s = cut;
+    while p.i < toks.len() {
+        let before = p.i;
+        let e = p.expr().map_err(|_| "cannot read the expressions".to_string())?;
+        if p.i == before {
+            return Err("cannot read the expressions".into());
+        }
+        out.push(e);
     }
     Ok(out)
 }
 
 /// Parse lines into a block, stopping at `end` / `else` (returned as the terminator).
-fn block(lines: &[(usize, Vec<Tok>)], i: &mut usize) -> Result<(Vec<St>, Option<String>), String> {
+fn block(lines: &[(usize, Vec<SpTok>)], i: &mut usize) -> Result<(Vec<St>, Option<String>), String> {
     let mut out = Vec::new();
     while *i < lines.len() {
         let (ln, t) = &lines[*i];
         *i += 1;
         let err = |m: String| format!("line {ln}: {m}");
-        let head = match t.first() {
+        let head = match t.first().map(|s| &s.tok) {
             Some(Tok::Id(h)) => h.as_str(),
             _ => return Err(err("a line starts with a word".into())),
         };
         match head {
             "end" | "else" => return Ok((out, Some(head.to_string()))),
             "let" => {
-                let Some(Tok::Id(v)) = t.get(1) else { return Err(err("let needs a name".into())) };
-                if t.get(2) != Some(&Tok::Op("=".into())) {
+                let Some(Tok::Id(v)) = t.get(1).map(|s| &s.tok) else { return Err(err("let needs a name".into())) };
+                if t.get(2).map(|s| &s.tok) != Some(&Tok::Op("=".into())) {
                     return Err(err("let x = …".into()));
                 }
                 out.push(St::Let(v.clone(), expr_of(&t[3..]).map_err(err)?));
             }
             "swap" => {
                 let rest = &t[1..];
-                let rest: Vec<Tok> = if rest.first() == Some(&Tok::Id("a".into())) { rest[1..].to_vec() } else { rest.to_vec() };
-                let v = exprs(&rest).map_err(err)?;
+                // Accept both `swap i j` and `swap a i j` (only treat leading `a` as the optional
+                // array name when the remaining tokens parse as two index expressions; otherwise
+                // keep `a` as an index variable, e.g. `swap a (b)`).
+                let v = if rest.first().map(|s| &s.tok) == Some(&Tok::Id("a".into())) {
+                    match exprs(&rest[1..]) {
+                        Ok(two) if two.len() == 2 => two,
+                        _ => exprs(rest).map_err(err)?,
+                    }
+                } else {
+                    exprs(rest).map_err(err)?
+                };
                 let done = if v.len() == 2 { Some(St::Swap(v[0].clone(), v[1].clone())) } else { None };
                 out.push(done.ok_or_else(|| err("swap i j".into()))?);
             }
@@ -294,9 +362,12 @@ fn block(lines: &[(usize, Vec<Tok>)], i: &mut usize) -> Result<(Vec<St>, Option<
                 out.push(St::While(c, body));
             }
             "for" => {
-                let Some(Tok::Id(v)) = t.get(1) else { return Err(err("for i = s to e".into())) };
-                let to = t.iter().position(|x| *x == Tok::Id("to".into()) || *x == Tok::Id("downto".into())).ok_or_else(|| err("for needs to/downto".into()))?;
-                let down = t[to] == Tok::Id("downto".into());
+                let Some(Tok::Id(v)) = t.get(1).map(|s| &s.tok) else { return Err(err("for i = s to e".into())) };
+                let to = t
+                    .iter()
+                    .position(|x| x.tok == Tok::Id("to".into()) || x.tok == Tok::Id("downto".into()))
+                    .ok_or_else(|| err("for needs to/downto".into()))?;
+                let down = t[to].tok == Tok::Id("downto".into());
                 let s = expr_of(&t[3..to]).map_err(err)?;
                 let e = expr_of(&t[to + 1..]).map_err(err)?;
                 let (body, term) = block(lines, i)?;
@@ -310,17 +381,17 @@ fn block(lines: &[(usize, Vec<Tok>)], i: &mut usize) -> Result<(Vec<St>, Option<
                 let v = exprs(&t[1..]).map_err(err)?;
                 out.push(St::Mark(v));
             }
-            "step" => out.push(St::Step(match t.get(1) {
+            "step" => out.push(St::Step(match t.get(1).map(|s| &s.tok) {
                 Some(Tok::Str(s)) => s.clone(),
                 _ => String::new(),
             })),
             "return" => out.push(St::Return(expr_of(&t[1..]).map_err(err)?)),
             _ => {
                 // x = e  or  a[e] = e
-                if let Some(eq) = t.iter().position(|x| *x == Tok::Op("=".into())) {
+                if let Some(eq) = t.iter().position(|x| x.tok == Tok::Op("=".into())) {
                     if eq == 1 {
                         out.push(St::Let(head.to_string(), expr_of(&t[2..]).map_err(err)?));
-                    } else if t.get(1) == Some(&Tok::Op("[".into())) && t.get(eq - 1) == Some(&Tok::Op("]".into())) {
+                    } else if t.get(1).map(|s| &s.tok) == Some(&Tok::Op("[".into())) && t.get(eq - 1).map(|s| &s.tok) == Some(&Tok::Op("]".into())) {
                         out.push(St::SetIdx(head.to_string(), expr_of(&t[2..eq - 1]).map_err(err)?, expr_of(&t[eq + 1..]).map_err(err)?));
                     } else {
                         return Err(err("cannot read this assignment".into()));
@@ -426,7 +497,12 @@ impl M<'_> {
                     ("max", [x, y]) => x.max(*y),
                     ("abs", [x]) => x.abs(),
                     ("floor", [x]) => x.floor(),
-                    ("sqrt", [x]) => x.sqrt(),
+                    ("sqrt", [x]) => {
+                        if *x < 0.0 {
+                            return Err("sqrt of negative number".into());
+                        }
+                        x.sqrt()
+                    }
                     _ => return Err(format!("unknown function {f}/{}", v.len())),
                 }
             }
@@ -446,8 +522,18 @@ impl M<'_> {
                     "+" => x + y,
                     "-" => x - y,
                     "*" => x * y,
-                    "/" => x / y,
-                    "%" => x % y,
+                    "/" => {
+                        if y == 0.0 {
+                            return Err("division by zero".into());
+                        }
+                        x / y
+                    }
+                    "%" => {
+                        if y == 0.0 {
+                            return Err("modulo by zero".into());
+                        }
+                        x % y
+                    }
                     "<" => (x < y) as i32 as f64,
                     "<=" => (x <= y) as i32 as f64,
                     ">" => (x > y) as i32 as f64,
@@ -531,8 +617,17 @@ impl M<'_> {
                 }
                 St::For(v, s, e, down, body) => {
                     let (s, e) = (self.ev(s)?, self.ev(e)?);
+                    if !s.is_finite() || !e.is_finite() {
+                        return Err("for-loop bounds must be finite".into());
+                    }
+                    let max_iters = self.t.budget.min(10_000_000);
+                    let mut iters = 0u64;
                     let mut x = s;
                     while if *down { x >= e } else { x < e } {
+                        iters += 1;
+                        if iters > max_iters {
+                            return Err("stopped: for-loop exceeded iteration limit".into());
+                        }
                         self.setv(v, x);
                         self.exec(body)?;
                         if self.brk {
@@ -542,7 +637,11 @@ impl M<'_> {
                         if self.ret.is_some() {
                             break;
                         }
-                        x = self.var(v)? + if *down { -1.0 } else { 1.0 };
+                        let next = self.var(v)? + if *down { -1.0 } else { 1.0 };
+                        if !next.is_finite() || next == x {
+                            return Err("stopped: for-loop counter lost floating-point precision".into());
+                        }
+                        x = next;
                         self.t.op(1);
                         if self.t.over() {
                             return Err("stopped: the operation budget ran out".into());
@@ -581,9 +680,10 @@ pub fn run(src: &str, i: &Input, t: &mut Tracer) -> Res {
     let mut o = obj! { "array" => super::nums_json(&a) };
     if let Some(r) = m.ret {
         o.insert("result", r);
+    } else if a.windows(2).all(|w| w[0] <= w[1]) {
+        // Emit "sorted" only when no scalar result was returned and the array is actually sorted.
+        o.insert("sorted", super::nums_json(&a));
     }
-    // A sort written in the step language is checked like the built-in ones.
-    o.insert("sorted", super::nums_json(&a));
     Ok(o)
 }
 
@@ -720,5 +820,22 @@ mod tests {
         assert!(run("while 1\n let x = 1\nend", &Input::default(), &mut t).is_err());
         let mut t = Tracer::new(10);
         assert!(run("a[5] = 1", &Input::nums(&[1.0]), &mut t).is_err());
+        // Zero-division guards on / and %.
+        let mut t = Tracer::new(10);
+        assert!(run("return 1 / 0", &Input::nums(&[1.0]), &mut t).is_err());
+        let mut t = Tracer::new(10);
+        assert!(run("return 5 % 0", &Input::nums(&[1.0]), &mut t).is_err());
+        // Float precision loss in for-loop terminates cleanly with Err.
+        let mut t = Tracer::new(10);
+        assert!(run("for i = 100000000000000000 to 100000000000000010\n  let x = i\nend", &Input::nums(&[1.0]), &mut t).is_err());
+        // Argument delimiter parsing: `mark a -1` and `swap a (b)`.
+        assert!(parse("let x = 0\nmark x -1\nstep \"m\"").is_ok());
+        let mut t = Tracer::new(10);
+        let out = run("let x = 0\nlet y = 1\nswap x (y)", &Input::nums(&[10.0, 20.0]), &mut t).unwrap();
+        assert_eq!(out.get("array").and_then(Json::as_array).unwrap()[0].as_f64(), Some(20.0));
+        // Unsorted array with scalar return must NOT emit "sorted".
+        let mut t = Tracer::new(10);
+        let out = run("return a[0]", &Input::nums(&[9.0, 1.0, 5.0]), &mut t).unwrap();
+        assert!(out.get("sorted").is_none());
     }
 }

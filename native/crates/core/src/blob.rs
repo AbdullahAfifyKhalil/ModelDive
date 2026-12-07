@@ -29,6 +29,17 @@ impl Blob {
         Ok(Blob { file: Some(file), remote: None, member: None, path: path.to_path_buf(), len })
     }
 
+    /// Wrap an in-memory buffer as a `Blob` (no temporary files on disk).
+    pub(crate) fn from_memory(name: &str, bytes: Vec<u8>) -> Blob {
+        let len = bytes.len();
+        let member = std::sync::Arc::new(crate::readers::archive::Member::Memory {
+            bytes: std::sync::Arc::new(bytes),
+            offset: 0,
+            len,
+        });
+        Blob { file: None, remote: None, member: Some(member), path: PathBuf::from(name), len: len as u64 }
+    }
+
     pub fn len(&self) -> u64 {
         self.len
     }

@@ -53,6 +53,31 @@ function Find-SignTool {
     return $null
 }
 
+function Get-DeterministicProductCode {
+    param([Parameter(Mandatory = $true)][string]$Version)
+    # RFC 4122 UUIDv5 derived from fixed UpgradeCode namespace (6f1c7d1e-5b52-4bd3-9b7a-2a0f6c3e9d41)
+    # and "ModelDive:<Version>" so each version gets a stable, distinct MSI ProductCode matching Winget.
+    $nsHex = "6f1c7d1e5b524bd39b7a2a0f6c3e9d41"
+    $nsBytes = New-Object byte[] 16
+    for ($i = 0; $i -lt 16; $i++) {
+        $nsBytes[$i] = [System.Convert]::ToByte($nsHex.Substring($i * 2, 2), 16)
+    }
+    $nameBytes = [System.Text.Encoding]::UTF8.GetBytes("ModelDive:$Version")
+    $buf = New-Object byte[] ($nsBytes.Length + $nameBytes.Length)
+    [System.Buffer]::BlockCopy($nsBytes, 0, $buf, 0, $nsBytes.Length)
+    [System.Buffer]::BlockCopy($nameBytes, 0, $buf, $nsBytes.Length, $nameBytes.Length)
+    $sha1 = [System.Security.Cryptography.SHA1]::Create()
+    try {
+        $hash = $sha1.ComputeHash($buf)
+    } finally {
+        $sha1.Dispose()
+    }
+    $hash[6] = [byte](($hash[6] -band 0x0F) -bor 0x50)
+    $hash[8] = [byte](($hash[8] -band 0x3F) -bor 0x80)
+    $hex = ([System.BitConverter]::ToString($hash, 0, 16) -replace '-', '').ToUpperInvariant()
+    return "{$($hex.Substring(0,8))-$($hex.Substring(8,4))-$($hex.Substring(12,4))-$($hex.Substring(16,4))-$($hex.Substring(20,12))}"
+}
+
 function Invoke-CodeSign {
     param([Parameter(Mandatory = $true)][string]$TargetPath)
     if (-not $env:WINDOWS_SIGN_PFX -or -not $env:WINDOWS_SIGN_PASSWORD) { return }
@@ -69,8 +94,8 @@ function Invoke-CodeSign {
         "/f", $env:WINDOWS_SIGN_PFX,
         "/p", $env:WINDOWS_SIGN_PASSWORD,
         "/fd", "SHA256",
-        "/tr", "http://timestamp.digicert.com",
-        "/td", "SHA256",
+        "/tr", "https://timestamp.digicert.com",
+        "/td", "sha256",
         $TargetPath
     ) -Label "signtool ($(Split-Path -Leaf $TargetPath))"
 }
@@ -90,12 +115,12 @@ Push-Location $Native
 try {
     $prevTarget = $env:CARGO_TARGET_DIR
     $env:CARGO_TARGET_DIR = $TargetDir
-    Invoke-Native -FilePath "cargo" -Arguments @("build", "--release", "-p", "modeldive-cli", "--target", "x86_64-pc-windows-msvc") -Label "cargo build"
+    Invoke-Native -FilePath "cargo" -Arguments @("build", "--profile", "dist", "-p", "modeldive-cli", "--target", "x86_64-pc-windows-msvc") -Label "cargo build"
 } finally {
     $env:CARGO_TARGET_DIR = $prevTarget
     Pop-Location
 }
-$Bin = Join-Path $TargetDir "x86_64-pc-windows-msvc\release\modeldive.exe"
+$Bin = Join-Path $TargetDir "x86_64-pc-windows-msvc\dist\modeldive.exe"
 if (-not (Test-Path $Bin)) { throw "no binary at $Bin" }
 $Stage = Join-Path $Out "ModelDive-$Version-windows-x64"
 Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
@@ -114,6 +139,8 @@ Invoke-CodeSign -TargetPath "$Stage\modeldive.exe"
 Compress-Archive -Force -Path "$Stage\*" -DestinationPath "$Out\ModelDive-$Version-windows-x64.zip"
 if ($Msi) {
     $MsiPath = "$Out\ModelDive-$Version-windows-x64.msi"
-    Invoke-Native -FilePath "wix" -Arguments @("build", "$PSScriptRoot\modeldive.wxs", "-d", "Version=$Version", "-d", "Stage=$Stage", "-o", $MsiPath) -Label "wix build"
+    $ProductCode = Get-DeterministicProductCode -Version $Version
+    Write-Host "Building MSI ($Version, ProductCode=$ProductCode)..."
+    Invoke-Native -FilePath "wix" -Arguments @("build", "$PSScriptRoot\modeldive.wxs", "-d", "Version=$Version", "-d", "ProductCode=$ProductCode", "-d", "Stage=$Stage", "-o", $MsiPath) -Label "wix build"
     Invoke-CodeSign -TargetPath $MsiPath
 }

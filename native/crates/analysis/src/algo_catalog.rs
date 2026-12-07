@@ -8,10 +8,11 @@
 //!
 //! ```text
 //! #algocat 1
-//! id  name  aliases;…  family  problem  time  space  refs;…  description  [step-language body]
+//! id  name  aliases;…  family  problem  time  space  refs;…  description  [step-language body]  [kind]  [shape]
 //! ```
 //!
-//! Trailing fields may be left out. In the body, `\n` stands for a newline and `\t` for a tab.
+//! Trailing fields may be left out (columns 10–11 default to `array` / `numbers`). In the body, `\n`
+//! stands for a newline and `\t` for a tab.
 //!
 //! Storage is one text arena plus fixed-size row records (no per-entry heap objects), and the
 //! search index is a sorted vocabulary of token slices with flat posting lists, so a million
@@ -19,7 +20,7 @@
 
 use super::{e, Entry, Imp, Kind, Shape};
 
-const FIELDS: usize = 10;
+const FIELDS: usize = 12;
 
 #[derive(Clone, Copy)]
 struct Row {
@@ -30,6 +31,8 @@ struct Row {
 pub struct Catalog {
     buf: String,
     rows: Vec<Row>,
+    /// Row indices sorted lexicographically by exact ID (field 0) for O(log N) exact `find()`.
+    id_order: Vec<u32>,
     /// Sorted unique tokens as (offset, length) into `buf`.
     vocab: Vec<(u32, u16)>,
     /// postings[start[k]..start[k + 1]] = sorted rows containing token k.
@@ -45,7 +48,7 @@ fn is_tok(c: char) -> bool {
 
 impl Catalog {
     pub fn empty() -> Catalog {
-        Catalog { buf: String::new(), rows: vec![], vocab: vec![], start: vec![0], postings: vec![], sources: vec![], errors: vec![] }
+        Catalog { buf: String::new(), rows: vec![], id_order: vec![], vocab: vec![], start: vec![0], postings: vec![], sources: vec![], errors: vec![] }
     }
 
     pub fn len(&self) -> usize {
@@ -57,7 +60,12 @@ impl Catalog {
 
     /// Bytes held (arena, rows, index).
     pub fn memory_bytes(&self) -> usize {
-        self.buf.capacity() + self.rows.capacity() * std::mem::size_of::<Row>() + self.vocab.capacity() * 8 + self.start.capacity() * 4 + self.postings.capacity() * 4
+        self.buf.capacity()
+            + self.rows.capacity() * std::mem::size_of::<Row>()
+            + self.id_order.capacity() * 4
+            + self.vocab.capacity() * 8
+            + self.start.capacity() * 4
+            + self.postings.capacity() * 4
     }
 
     fn field(&self, r: usize, f: usize) -> &str {
@@ -94,7 +102,7 @@ impl Catalog {
             let off = self.buf.len() as u32;
             let mut len = [0u16; FIELDS];
             for (k, f) in fs.iter().enumerate() {
-                let f = if k < 9 { f.trim() } else { f };
+                let f = if k != 9 { f.trim() } else { f };
                 self.buf.push_str(f);
                 len[k] = f.len() as u16;
             }
@@ -160,6 +168,18 @@ impl Catalog {
         if last.is_some() {
             self.start.push(self.postings.len() as u32);
         }
+        // Build exact sorted-ID index for O(log N) `Catalog::find`.
+        let buf = self.buf.as_bytes();
+        let rows = &self.rows;
+        self.id_order = (0..rows.len() as u32).collect();
+        self.id_order.sort_unstable_by(|&a, &b| {
+            let ra = rows[a as usize];
+            let rb = rows[b as usize];
+            let sa = &buf[ra.off as usize..ra.off as usize + ra.len[0] as usize];
+            let sb = &buf[rb.off as usize..rb.off as usize + rb.len[0] as usize];
+            sa.cmp(sb).then(a.cmp(&b))
+        });
+        self.id_order.shrink_to_fit();
         self.vocab.shrink_to_fit();
         self.postings.shrink_to_fit();
         self.buf.shrink_to_fit();
@@ -243,19 +263,59 @@ impl Catalog {
         (total, first.into_iter().skip(offset).take(limit).map(|r| r as usize).collect())
     }
 
+    /// Exact lookup by algorithm ID using binary search over sorted IDs.
     pub fn find(&self, id: &str) -> Option<usize> {
-        let (_, v) = self.search(id, 0, 64);
-        v.into_iter().find(|&r| self.field(r, 0) == id)
+        if self.id_order.len() != self.rows.len() {
+            return (0..self.rows.len()).find(|&r| self.field(r, 0) == id);
+        }
+        let idx = self.id_order.binary_search_by(|&r| self.field(r as usize, 0).cmp(id)).ok()?;
+        Some(self.id_order[idx] as usize)
     }
 
     pub fn runnable(&self, r: usize) -> bool {
         !self.field(r, 9).trim().is_empty()
     }
 
+    /// Encode an `Entry` into a single `.algocat` tab-separated line preserving `kind` and `shape`.
+    pub fn encode_entry(x: &Entry) -> String {
+        let clean = |s: &str| s.replace('\t', " ").replace(['\r', '\n'], " ");
+        let body = match &x.imp {
+            Imp::Dsl(b) => b.replace('\t', "\\t").replace('\r', "").replace('\n', "\\n"),
+            _ => String::new(),
+        };
+        format!(
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            clean(&x.id),
+            clean(&x.name),
+            clean(&x.aliases.join(";")),
+            clean(&x.family),
+            clean(&x.problem),
+            clean(&x.time),
+            clean(&x.space),
+            clean(&x.refs.join(";")),
+            clean(&x.about[0]),
+            body,
+            x.kind.name(),
+            x.shape.name(),
+        )
+    }
+
     /// The row as a registry entry: step-language body → runnable, otherwise catalogued only.
     pub fn entry(&self, r: usize) -> Entry {
         let s = |f: usize| self.field(r, f).to_string();
-        let mut x = e(self.field(r, 0), self.field(r, 1), if s(3).is_empty() { "other" } else { self.field(r, 3) }, self.field(r, 4), Kind::Array, Shape::Nums, if s(5).is_empty() { "?" } else { self.field(r, 5) }, if s(6).is_empty() { "?" } else { self.field(r, 6) }, |_, _| Err("catalogued, not runnable yet".into()));
+        let kind = Kind::parse(self.field(r, 10)).unwrap_or(Kind::Array);
+        let shape = Shape::parse(self.field(r, 11)).unwrap_or(Shape::Nums);
+        let mut x = e(
+            self.field(r, 0),
+            self.field(r, 1),
+            if s(3).is_empty() { "other" } else { self.field(r, 3) },
+            self.field(r, 4),
+            kind,
+            shape,
+            if s(5).is_empty() { "?" } else { self.field(r, 5) },
+            if s(6).is_empty() { "?" } else { self.field(r, 6) },
+            |_, _| Err("catalogued, not runnable yet".into()),
+        );
         x = x.alias(&s(2).replace(';', ",")).refs(&s(7));
         x.about = [s(8), String::new(), String::new()];
         let body = self.field(r, 9).replace("\\n", "\n").replace("\\t", "\t");
@@ -328,6 +388,30 @@ mod tests {
         assert_eq!(r.out.unwrap().get("result").and_then(modeldive_core::Json::as_f64), Some(9.0));
         assert_eq!(c.entry(0).aliases, vec!["foosort", "fs"]);
         assert_eq!(c.find("bar-tree"), Some(1));
+    }
+
+    #[test]
+    fn find_exact_binary_search_and_kind_shape_roundtrip() {
+        // 120 IDs sharing the exact prefix "sort" (would fail a 64-entry prefix scan).
+        let mut text = String::from("#algocat 1\n");
+        for i in 0..120 {
+            text.push_str(&format!("sort-{i:03}\tSort {i}\t\tsorting\tsort\tn log n\tn\t\tDesc {i}\t\tgraph\tgraph\n"));
+        }
+        text.push_str("sort\tExact Sort\t\tsorting\tsort\tn log n\tn\t\tExact id\t\tplane\tpoints\n");
+        let c = Catalog::parse(&text, "colliding.algocat");
+        assert_eq!(c.find("sort"), Some(120));
+        assert_eq!(c.find("sort-119"), Some(119));
+        assert_eq!(c.find("sort-missing"), None);
+        let e120 = c.entry(120);
+        assert_eq!(e120.kind, Kind::Points);
+        assert_eq!(e120.shape, Shape::Points);
+        // Round-trip via encode_entry preserves kind & shape.
+        let encoded = format!("#algocat 1\n{}\n", Catalog::encode_entry(&e120));
+        let c2 = Catalog::parse(&encoded, "rt.algocat");
+        let rt = c2.entry(0);
+        assert_eq!(rt.id, "sort");
+        assert_eq!(rt.kind, Kind::Points);
+        assert_eq!(rt.shape, Shape::Points);
     }
 
     #[test]

@@ -48,11 +48,17 @@ fn load_h5(path: &Path, bytes: &[u8], format: &str) -> Result<(MemorySource, hdf
 
 /// Open an HDF5 file: a Keras model when it carries a Keras config or layer list, else plain.
 pub fn open_h5(path: &Path) -> Result<MemorySource> {
-    let bytes = read_file(path)?;
-    let file = File::open(&bytes)?;
+    let mapped = crate::map::Mapping::open(path).ok().filter(|m| (m.bytes().len() as u64) <= super::memory::MAX_MEMORY_FILE);
+    let owned = if mapped.is_none() { Some(read_file(path)?) } else { None };
+    let bytes: &[u8] = match (&mapped, &owned) {
+        (Some(m), _) => m.bytes(),
+        (_, Some(v)) => v.as_slice(),
+        _ => &[],
+    };
+    let file = File::open(bytes)?;
     let root = file.object(file.root())?;
     let keras = root.attr("model_config").is_some() || root.attr("layer_names").is_some() || root.attr("keras_version").is_some();
-    let (mut source, root) = load_h5(path, &bytes, if keras { "keras" } else { "hdf5" })?;
+    let (mut source, root) = load_h5(path, bytes, if keras { "keras" } else { "hdf5" })?;
     if !keras {
         return Ok(source);
     }
@@ -95,24 +101,46 @@ pub fn open_keras(path: &Path) -> Result<MemorySource> {
     if let Some(meta) = zip.find("metadata.json").and_then(|e| e.read_all(&blob).ok()).and_then(|t| Json::parse(&String::from_utf8_lossy(&t)).ok()) {
         source.metadata = meta;
     }
-    // Weights live under layers/<name>/vars/<i> (functional) or _layer_checkpoint_dependencies.
+    // Weights live under layers/<name>/vars/<i> or nested layers/<parent>/<sublayer>/vars/<i>.
+    // Key by the full relative path before `/vars` so identically named sublayers (e.g.
+    // `mha_0/query_dense` vs `mha_1/query_dense`) never collide, while top-level `layers/<name>`
+    // also remains accessible by `<name>`.
     let mut per_layer: HashMap<String, Vec<(usize, String)>> = HashMap::new();
     for t in &source.tensors {
         let parts: Vec<&str> = t.name.split('/').collect();
         if let Some(v) = parts.iter().position(|p| *p == "vars") {
             if v >= 1 {
-                let layer = parts[v - 1].to_string();
                 let index = parts.get(v + 1).and_then(|i| i.parse().ok()).unwrap_or(0);
-                per_layer.entry(layer).or_default().push((index, t.name.clone()));
+                let full_key = parts[..v].join("/");
+                per_layer.entry(full_key.clone()).or_default().push((index, t.name.clone()));
+                if let Some(rel) = full_key.strip_prefix("layers/") {
+                    per_layer.entry(rel.to_string()).or_default().push((index, t.name.clone()));
+                } else if v == 1 {
+                    per_layer.entry(parts[0].to_string()).or_default().push((index, t.name.clone()));
+                }
             }
         }
     }
-    let per_layer: HashMap<String, Vec<String>> = per_layer.into_iter().map(|(k, mut v)| {
-        v.sort();
-        (k, v.into_iter().map(|(_, n)| n).collect())
-    }).collect();
+    let per_layer: HashMap<String, Vec<String>> = per_layer
+        .into_iter()
+        .map(|(k, mut v)| {
+            v.sort();
+            v.dedup();
+            (k, v.into_iter().map(|(_, n)| n).collect())
+        })
+        .collect();
     source.config = config.clone();
-    match lower(&config, &|layer: &str| per_layer.get(layer).cloned().unwrap_or_default(), &source) {
+    match lower(
+        &config,
+        &|layer: &str| {
+            per_layer
+                .get(&format!("layers/{layer}"))
+                .or_else(|| per_layer.get(layer))
+                .cloned()
+                .unwrap_or_default()
+        },
+        &source,
+    ) {
         Ok(g) => source.graph = Some(g),
         Err(e) => source.metadata.insert("graph_note", e.0),
     }
@@ -197,7 +225,8 @@ fn cfg_str<'a>(c: &'a Json, key: &str) -> &'a str {
 }
 fn cfg_ints(c: &Json, key: &str, n: usize, default: i64) -> Vec<i64> {
     match c.get(key) {
-        Some(Json::Array(a)) => a.iter().map(|v| v.as_i64().unwrap_or(default)).collect(),
+        Some(Json::Array(a)) if !a.is_empty() => a.iter().map(|v| v.as_i64().unwrap_or(default)).collect(),
+        Some(Json::Array(_)) => vec![default; n],
         Some(v) => vec![v.as_i64().unwrap_or(default); n],
         None => vec![default; n],
     }
@@ -310,9 +339,9 @@ pub fn lower(config: &Json, weights: &dyn Fn(&str) -> Vec<String>, source: &Memo
                     let (h, wd, ch, m) = (ks.first().copied().unwrap_or(1), ks.get(1).copied().unwrap_or(1), ks.get(2).copied().unwrap_or(1), ks.get(3).copied().unwrap_or(1));
                     (b.reshape(&t, &[ch * m, 1, h, wd]), ch)
                 } else if one_d {
-                    (b.transpose(&kernel, &[2, 1, 0]), cfg_ints(&c, "groups", 1, 1)[0])
+                    (b.transpose(&kernel, &[2, 1, 0]), cfg_ints(&c, "groups", 1, 1).first().copied().unwrap_or(1))
                 } else {
-                    (b.transpose(&kernel, &[3, 2, 0, 1]), cfg_ints(&c, "groups", 1, 1)[0])
+                    (b.transpose(&kernel, &[3, 2, 0, 1]), cfg_ints(&c, "groups", 1, 1).first().copied().unwrap_or(1))
                 };
                 let k: Vec<i64> = if one_d { vec![ks.first().copied().unwrap_or(1)] } else { vec![ks.first().copied().unwrap_or(1), ks.get(1).copied().unwrap_or(1)] };
                 let mut attrs = obj! { "strides" => cfg_ints(&c, "strides", rank, 1), "dilations" => cfg_ints(&c, "dilation_rate", rank, 1), "kernel_shape" => k, "group" => group };
@@ -435,7 +464,10 @@ pub fn lower(config: &Json, weights: &dyn Fn(&str) -> Vec<String>, source: &Memo
                 let (top, bottom, left, right) = match p.len() {
                     4 => (p[0], p[1], p[2], p[3]),
                     2 => (p[0], p[0], p[1], p[1]),
-                    _ => (p[0], p[0], p[0], p[0]),
+                    _ => {
+                        let d = p.first().copied().unwrap_or(1);
+                        (d, d, d, d)
+                    }
                 };
                 let pads = b.constant("pads", vec![8], vec![0.0, top as f32, left as f32, 0.0, 0.0, bottom as f32, right as f32, 0.0]);
                 b.binary("Pad", &x, &pads)

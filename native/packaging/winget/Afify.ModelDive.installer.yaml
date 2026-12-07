@@ -1,9 +1,9 @@
 # ModelDive Windows Package Manager (winget) installer manifest.
-# Auto-stamped with release version and MSI SHA-256 during GitHub Release publishing.
+# Auto-stamped with release version, ProductCode, and MSI SHA-256 during GitHub Release publishing.
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 
 PackageIdentifier: Afify.ModelDive
-PackageVersion: 0.3.0
+PackageVersion: 0.3.1
 InstallerLocale: en-US
 Platform:
   - Windows.Desktop
@@ -15,6 +15,7 @@ InstallModes:
   - silent
   - silentWithProgress
 UpgradeBehavior: install
+ProductCode: "{4E136A44-4C54-5B1F-A460-29157C86354D}"
 FileExtensions:
   - safetensors
   - gguf
@@ -25,7 +26,7 @@ FileExtensions:
   - modeldive
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/ModelDive-0.3.0-windows-x64.msi
+    InstallerUrl: https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.1/ModelDive-0.3.1-windows-x64.msi
     InstallerSha256: REPLACE_WITH_WINDOWS_MSI_SHA256
 ManifestType: installer
 ManifestVersion: 1.6.0

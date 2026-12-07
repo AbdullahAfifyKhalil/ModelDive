@@ -125,7 +125,8 @@ impl Sae {
         let (d_in, d_sae) = if torch { (shape[1] as usize, shape[0] as usize) } else { (shape[0] as usize, shape[1] as usize) };
         let w_enc = if torch { transpose(&w_enc, d_in, d_sae) } else { w_enc };
         let (w_dec, dshape) = read_all(src.as_ref(), &["W_dec", "w_dec", "decoder.weight"])?.ok_or_else(|| Error::new("No W_dec in this file."))?;
-        let w_dec = if dshape.first().copied() == Some(d_sae as u64) { w_dec } else { transpose(&w_dec, d_sae, d_in) };
+        let torch_dec = src.tensors().iter().any(|t| t.name == "decoder.weight");
+        let w_dec = if torch_dec || dshape.first().copied() != Some(d_sae as u64) { transpose(&w_dec, d_sae, d_in) } else { w_dec };
         let b_enc = read_all(src.as_ref(), &["b_enc", "encoder.bias"])?.map(|v| v.0).unwrap_or_else(|| vec![0.0; d_sae]);
         let b_dec = read_all(src.as_ref(), &["b_dec", "decoder.bias"])?.map(|v| v.0).unwrap_or_else(|| vec![0.0; d_in]);
         let threshold = read_all(src.as_ref(), &["threshold", "log_threshold"])?.map(|(v, _)| if src.tensors().iter().any(|t| t.name == "log_threshold") { v.iter().map(|x| x.exp()).collect() } else { v });
@@ -366,6 +367,11 @@ impl Adam {
 /// Train an SAE on activations `x` (n × d). `each` sees every logged point (every 10 steps and
 /// the last); returning false stops early. Inputs are not normalised; b_dec starts at the mean.
 pub fn train(x: &[f32], n: usize, d: usize, hook: Hook, cfg: &TrainConfig, mut each: impl FnMut(&Point) -> bool) -> Result<(Sae, Vec<Point>)> {
+    if matches!(cfg.activation, Activation::JumpRelu) {
+        return Err(Error::new(
+            "SAE training supports ReLU (with L1 sparsity) and TopK activations; JumpReLU threshold training via straight-through estimators is not implemented — choose TopK or ReLU.",
+        ));
+    }
     if n < cfg.batch.max(2) {
         return Err(Error::new(format!("Training needs at least {} activations; there are {n}.", cfg.batch.max(2))));
     }
@@ -389,10 +395,6 @@ pub fn train(x: &[f32], n: usize, d: usize, hook: Hook, cfg: &TrainConfig, mut e
             *b += v / n as f32;
         }
     }
-    let var_total: f32 = {
-        let s: f64 = x.chunks(d).map(|row| row.iter().zip(&b_dec).map(|(v, m)| ((v - m) as f64).powi(2)).sum::<f64>()).sum();
-        (s / n as f64) as f32
-    };
     let (mut a_we, mut a_be, mut a_wd, mut a_bd) = (Adam::new(d * f), Adam::new(f), Adam::new(f * d), Adam::new(d));
     let mut last_fired = vec![0usize; f];
     let mut points = Vec::new();
@@ -548,7 +550,18 @@ pub fn train(x: &[f32], n: usize, d: usize, hook: Hook, cfg: &TrainConfig, mut e
         }
         if step % 10 == 0 || step == cfg.steps || step == 1 {
             let mse = (err2 / (b * d) as f64) as f32;
-            let p = Point { step, mse, l0: active as f32 / b as f32, explained: 1.0 - mse * d as f32 / var_total.max(1e-30), dead: dead.len() as f32 / f as f32, resampled };
+            let mut mean_b = vec![0f64; d];
+            for row in xb.chunks_exact(d) {
+                for (m, &v) in mean_b.iter_mut().zip(row) {
+                    *m += v as f64 / b as f64;
+                }
+            }
+            let var_batch: f64 = xb
+                .chunks_exact(d)
+                .map(|row| row.iter().zip(&mean_b).map(|(&v, &m)| (v as f64 - m).powi(2)).sum::<f64>())
+                .sum::<f64>();
+            let explained = (1.0 - err2 / var_batch.max(1e-30)) as f32;
+            let p = Point { step, mse, l0: active as f32 / b as f32, explained, dead: dead.len() as f32 / f as f32, resampled };
             points.push(p);
             if !each(&p) {
                 break;

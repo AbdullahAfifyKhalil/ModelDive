@@ -59,7 +59,7 @@ impl Credentials {
         let ok = !u.is_empty() && !k.is_empty() && u.len() < 200 && k.len() < 400 && !u.contains([':', '\n', '\r']) && !k.contains(['\n', '\r']);
         ok.then(|| Credentials { username: u.into(), key: k.into() })
     }
-    fn pair(&self) -> String {
+    pub(crate) fn pair(&self) -> String {
         format!("{}:{}", self.username, self.key)
     }
 }
@@ -174,11 +174,14 @@ impl Spec {
 }
 
 fn ok_part(p: &str) -> bool {
-    !p.is_empty() && p.len() < 200 && p != "." && p != ".." && p.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
+    !p.is_empty()
+        && p.len() < 200
+        && crate::map::validate_path_segment(p).is_ok()
+        && p.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
 }
 
 fn valid_path(p: &str) -> bool {
-    !p.is_empty() && p.len() < 1024 && !p.starts_with('/') && p.split('/').all(|c| !c.is_empty() && c != "." && c != "..") && !p.contains(['\\', '\0', '?', '#'])
+    !p.is_empty() && p.len() < 1024 && !p.contains(['?', '#']) && crate::map::validate_rel_path(p).is_ok()
 }
 
 /// Parse what the user typed or pasted. Plain `owner/name` is left to Hugging Face: Kaggle
@@ -192,7 +195,7 @@ pub fn parse(text: &str) -> Option<Spec> {
         let r = r.strip_prefix("www.").unwrap_or(r);
         let r = r.strip_prefix("kaggle.com/")?;
         let r = r.split(['?', '#']).next().unwrap_or("");
-        // Links: /datasets/o/s[/versions/N|/data], /models/o/m/Framework/var[/N], /competitions/slug[/data], /c/slug.
+        // Links: /datasets/o/s[/versions/N|/data], /models/o/m/Framework/var[/N|/code|/data], /competitions/slug[/data], /c/slug.
         let mut parts: Vec<&str> = r.split('/').filter(|p| !p.is_empty()).collect();
         if parts.first() == Some(&"c") {
             parts[0] = "competitions";
@@ -203,14 +206,20 @@ pub fn parse(text: &str) -> Option<Spec> {
             }
             return Some(Spec { kind: Kind::Dataset, handle: format!("{}/{}", parts[1], parts[2]), framework: String::new(), variation: String::new(), version: parts[4].parse().ok(), path: None });
         }
+        // Only strip Kaggle tab suffixes positionally, never owner/model/slug names like "data" or "code".
         let keep = match parts.first() {
             Some(&"datasets") => 3,
-            Some(&"models") => 6,
+            Some(&"models") => {
+                if parts.len() > 5 && matches!(parts[5], "data" | "code") {
+                    5
+                } else {
+                    6
+                }
+            }
             Some(&"competitions") => 2,
             _ => return None,
         };
         parts.truncate(keep);
-        parts.retain(|p| *p != "data" && *p != "code");
         parts.join("/")
     };
     let rest = rest.trim_matches('/');
@@ -327,10 +336,7 @@ pub fn api(url: &str, gate: Gate) -> Result<(Json, bool), RemoteError> {
                 return Err(meaning(if code == 404 { RemoteError::NotFound(m) } else if code == 401 || code == 403 { RemoteError::Unauthorized(m) } else { RemoteError::Http(code as u16, m) }, gate));
             }
             let p = api_cache(url);
-            if let Some(d) = p.parent() {
-                let _ = std::fs::create_dir_all(d);
-            }
-            let _ = std::fs::write(&p, &text);
+            let _ = crate::map::atomic_write(&p, text.as_bytes());
             Ok((j, false))
         }
         Err(e @ (RemoteError::Offline(_) | RemoteError::Timeout | RemoteError::Network(_))) => cached().map(|j| (j, true)).ok_or(e),
@@ -740,7 +746,7 @@ pub fn download(api_url: &str, gate: Gate, out: &Path, expected: u64) -> Result<
     if size > 0 && got != size {
         return Err(RemoteError::Corrupt(format!("got {got} of {size} bytes")));
     }
-    std::fs::rename(&part, out).map_err(|e| RemoteError::Io(e.to_string()))?;
+    crate::map::atomic_replace(&part, out).map_err(|e| RemoteError::Io(e.to_string()))?;
     Ok(got)
 }
 
@@ -810,12 +816,13 @@ pub const PREVIEW_BYTES: u64 = 32 << 20;
 /// Returns the file (one chosen) or the folder.
 pub fn fetch_for_datasets(spec: &Spec, version: u32, files: &[KFile], full: bool, progress: &dyn Fn(f32, &str)) -> Result<PathBuf, RemoteError> {
     if let Some(local) = local_copy(spec, version) {
-        return Ok(match files {
-            [one] => local.join(&one.path),
-            _ => local,
-        });
+        return match files {
+            [one] => crate::map::safe_rel_path(&local, &one.path).map_err(|e| RemoteError::Corrupt(e.0)),
+            _ => Ok(local),
+        };
     }
     let dir = work_dir(spec, version);
+    std::fs::create_dir_all(&dir).map_err(|e| RemoteError::Io(e.to_string()))?;
     let gate = gate_of(spec.kind);
     let mut opened = Vec::new();
     for (i, f) in files.iter().enumerate() {
@@ -823,17 +830,14 @@ pub fn fetch_for_datasets(spec: &Spec, version: u32, files: &[KFile], full: bool
         let url = download_url(spec, version, &f.path);
         if !full && f.size > PREVIEW_BYTES && is_table(&f.path) {
             let (ext, stem) = match f.path.rsplit_once('.') { Some((s, e)) => (e.to_string(), s.to_string()), None => (String::new(), f.path.clone()) };
-            let out = dir.join(format!("{stem}.preview.{ext}"));
+            let out = crate::map::safe_rel_path(&dir, &format!("{stem}.preview.{ext}")).map_err(|e| RemoteError::Corrupt(e.0))?;
             if !out.is_file() {
                 let (bytes, _) = head(&url, gate, PREVIEW_BYTES)?;
-                if let Some(d) = out.parent() {
-                    std::fs::create_dir_all(d).map_err(|e| RemoteError::Io(e.to_string()))?;
-                }
-                std::fs::write(&out, bytes).map_err(|e| RemoteError::Io(e.to_string()))?;
+                crate::map::atomic_write(&out, &bytes).map_err(|e| RemoteError::Io(e.to_string()))?;
             }
             opened.push(out);
         } else {
-            let out = dir.join(&f.path);
+            let out = crate::map::safe_rel_path(&dir, &f.path).map_err(|e| RemoteError::Corrupt(e.0))?;
             download(&url, gate, &out, f.size)?;
             opened.push(out);
         }
@@ -852,23 +856,34 @@ fn fetch_whole(f: &KFile) -> bool {
 /// copy opens as a normal folder instead.
 pub fn materialize_model(spec: &Spec, version: u32, files: &[KFile], licence: &str, progress: &dyn Fn(f32, &str)) -> Result<PathBuf, RemoteError> {
     if let Some(local) = local_copy(spec, version) {
-        return Ok(spec.path.as_ref().map_or(local.clone(), |p| local.join(p)));
+        return match &spec.path {
+            Some(p) => crate::map::safe_rel_path(&local, p).map_err(|e| RemoteError::Corrupt(e.0)),
+            None => Ok(local),
+        };
     }
     let dir = work_dir(spec, version);
+    let root = super::root();
+    let _ = std::fs::create_dir_all(&root);
+    crate::map::verify_under(&root, &dir).map_err(|e| RemoteError::Corrupt(e.0))?;
     std::fs::create_dir_all(&dir).map_err(|e| RemoteError::Io(e.to_string()))?;
     let mut entries = Vec::new();
     let mut whole = Vec::new();
     for f in files.iter().take(2000) {
+        if !valid_path(&f.path) {
+            continue;
+        }
         if fetch_whole(f) { whole.push(f) } else { entries.push(f) }
     }
     let mut placeholders = Vec::new();
     let steps = (entries.len() + whole.len()).max(1) as f32;
     for (i, f) in entries.iter().enumerate() {
         progress(i as f32 / steps, &f.path);
-        let (url, size, etag) = resolve(&download_url(spec, version, &f.path), Gate::Licence)?;
-        // The signed URL changes on every resolve; the cache key is its path plus a stable id.
+        let api_url = download_url(spec, version, &f.path);
+        let (_signed_url, size, etag) = resolve(&api_url, Gate::Licence)?;
+        // Persist the canonical Kaggle API URL (never the expiring signed GCS URL) so future
+        // sessions and expired-signature 400/403 responses re-resolve transparently.
         let id = if etag.is_empty() { format!("kaggle:{}:{version}:{}", spec.uri(), f.path) } else { etag };
-        placeholders.push((f.path.clone(), url, if size > 0 { size } else { f.size }, id));
+        placeholders.push((f.path.clone(), api_url, if size > 0 { size } else { f.size }, id));
     }
     let manifest = obj! {
         "source" => "kaggle",
@@ -885,39 +900,43 @@ pub fn materialize_model(spec: &Spec, version: u32, files: &[KFile], licence: &s
     super::write_stub(&dir, manifest, &placeholders).map_err(|e| RemoteError::Io(e.to_string()))?;
     for (i, f) in whole.iter().enumerate() {
         progress((entries.len() + i) as f32 / steps, &f.path);
-        download(&download_url(spec, version, &f.path), Gate::Licence, &dir.join(&f.path), f.size)?;
+        let out = crate::map::safe_rel_path(&dir, &f.path).map_err(|e| RemoteError::Corrupt(e.0))?;
+        download(&download_url(spec, version, &f.path), Gate::Licence, &out, f.size)?;
     }
-    Ok(match &spec.path {
-        Some(p) => dir.join(p),
-        None => dir,
-    })
+    match &spec.path {
+        Some(p) => crate::map::safe_rel_path(&dir, p).map_err(|e| RemoteError::Corrupt(e.0)),
+        None => Ok(dir),
+    }
 }
 
 /// "Keep a local copy" of a whole version into kagglehub's cache layout, with its `.complete`
 /// marker. Files already in the app's working folder are copied, the rest downloaded (resumable).
 pub fn keep(spec: &Spec, version: u32, files: &[KFile], progress: &dyn Fn(u64, u64, &str)) -> Result<PathBuf, RemoteError> {
     let dest = layout_dir(&kagglehub_cache(), spec, version);
+    std::fs::create_dir_all(&dest).map_err(|e| RemoteError::Io(e.to_string()))?;
     let work = work_dir(spec, version);
     let total: u64 = files.iter().map(|f| f.size).sum();
     let mut done = 0;
     let gate = gate_of(spec.kind);
     for f in files {
         progress(done, total, &f.path);
-        let out = dest.join(&f.path);
-        let have = work.join(&f.path);
-        let real = std::fs::metadata(&have).map(|m| m.len()).ok() == Some(f.size) && super::lookup(&have).is_none();
+        let out = crate::map::safe_rel_path(&dest, &f.path).map_err(|e| RemoteError::Corrupt(e.0))?;
+        let have = crate::map::safe_rel_path(&work, &f.path).ok();
+        let real = have.as_ref().is_some_and(|h| std::fs::metadata(h).map(|m| m.len()).ok() == Some(f.size) && super::lookup(h).is_none());
         if real && !out.is_file() {
             if let Some(d) = out.parent() {
                 std::fs::create_dir_all(d).map_err(|e| RemoteError::Io(e.to_string()))?;
             }
-            std::fs::copy(&have, &out).map_err(|e| RemoteError::Io(e.to_string()))?;
+            if let Some(h) = have {
+                std::fs::copy(&h, &out).map_err(|e| RemoteError::Io(e.to_string()))?;
+            }
         } else {
             download(&download_url(spec, version, &f.path), gate, &out, f.size)?;
         }
         done += f.size;
     }
     progress(total, total, "");
-    std::fs::write(marker(&dest), "").map_err(|e| RemoteError::Io(e.to_string()))?;
+    crate::map::atomic_write(&marker(&dest), b"").map_err(|e| RemoteError::Io(e.to_string()))?;
     Ok(dest)
 }
 

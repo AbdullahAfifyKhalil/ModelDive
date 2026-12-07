@@ -559,6 +559,29 @@ impl View for EmbedSpace {
     fn busy(&self) -> bool {
         self.stream.is_some()
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
+    fn reset(&mut self) {
+        if let Some(s) = &self.stream {
+            s.progress.cancel();
+        }
+        self.stream = None;
+        self.galaxy = None;
+        self.path = None;
+        self.found = None;
+        self.analogy = None;
+        self.layout = None;
+        self.layout_kind = 0;
+        self.steer = None;
+        self.steered = None;
+        self.compare = None;
+        self.clock_token = None;
+        self.error = None;
+        self.model.clear();
+        self.start_next = false;
+        self.stage.reset();
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         let mut s = String::from("Embedding space. ");
         if let Some(g) = &self.galaxy {

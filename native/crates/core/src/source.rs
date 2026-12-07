@@ -187,14 +187,18 @@ pub trait Source: Send + Sync {
     fn for_each_chunk(&self, name: &str, visit: &mut dyn FnMut(&[f32])) -> Result<()> {
         let info = self.info(name)?;
         let numel = info.numel();
+        if numel == 0 {
+            return Ok(());
+        }
         // A large tensor kept on a server (and not streamed): statistics from evenly spaced
         // chunks (about 16 MB), so a view never pulls the whole tensor over the network.
         if info.nbytes > crate::remote::SAMPLE_ABOVE && crate::remote::sampling(self.path()) {
             crate::remote::mark_sampled();
-            let pieces = 16u64;
+            let pieces = 16u64.min(numel);
             let count = (CHUNK / 4).min(numel / pieces).max(1);
+            let span = numel.saturating_sub(count);
             for i in 0..pieces {
-                let start = (numel - count) / (pieces - 1) * i;
+                let start = if pieces > 1 { span / (pieces - 1) * i } else { 0 };
                 visit(&self.read_range(name, start, count)?);
             }
             return Ok(());

@@ -6452,7 +6452,6 @@ steered	styrd
 scaled	skalad
 patched	patchad
 added	adderat
-away from	bort från
 channel	kanal
 Bioinformatics	Bioinformatik
 Alignment	Linjering
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	Skriver en lokal offline-CSV med 40 rader AI-modeller & prompter och öppnar den direkt
 Zero baseline	Nollbaslinje
 votes	röster
+ · ETA {}	 · återstår {}
+ · domain {}	 · domän {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Kom igång\n- **Öppna en modell…**: Minnesmappar lokala `GGUF`-, `Safetensors`-, `ONNX`-, `PyTorch`-, `MLX`- eller `CoreML`-filer på millisekunder.\n- **Prova demomodell (Direkt)**: Genererar offline på 0,1 s en riktig 4-lagers Transformer (<1 MB) så att varje vy fungerar direkt.\n- **Vad vill du göra?**: Välj ett mål för att starta en steg-för-steg-guide genom exakt de vyer du behöver.\n> Tryck `⌘K` när som helst för att hoppa till valfritt verktyg, eller `⌘V` för att klistra in en Hugging Face-URL.
+0 Crates	0 crates
+1,041 Algos	1 041 algoritmer
+25 Langs	25 språk
+25 Languages	25 språk
+3-D & VR	3-D & VR
+36 Formats	36 format
+92 Views	92 vyer
+Activation patching needs non-empty prompts.	Aktiveringspatchning kräver icke-tomma prompter.
+Active RAM: {} MB	Aktivt RAM: {} MB
+Algorithms (1,041)	Algoritmer (1 041)
+AlphaFold & Bio	AlphaFold & Bio
+AlphaFold 3-D Structure · pLDDT	AlphaFold 3-D-struktur · pLDDT
+An example produced no tokens.	Ett exempel gav inga token.
+Animated CS + AlphaFold Bio	Animerad CS + AlphaFold Bio
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	Tillämpar utseende, språk, layout och samplingsstandarder. Leverantörs-URL:er, serverexponering och API-nycklar i Nyckelhanteraren förblir orörda.
+Attention · L{}	Uppmärksamhet · L{}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	Säkerhetskopiera eller dela inställningar, anteckningar, sessioner, recept, rapporter, modeller och dataset.
+CellGemma Perturb	CellGemma-perturbation
+Claude & agent tools	Claude & agentverktyg
+Collecting experiment history and notes	Samlar experimenthistorik och anteckningar
+Complexity Curves	Komplexitetskurvor
+Concept words	Begreppsord
+Could not decompress gzip file: {}	Kunde inte packa upp gzip-fil: {}
+Counting workspace items	Räknar arbetsyteobjekt
+Decompressed file exceeds the 512 MB safety limit.	Uppackad fil överstiger säkerhetsgränsen på 512 MB.
+Entropy H(p)	Entropi H(p)
+Exporting bundle	Exporterar paket
+Exporting model summary	Exporterar modellsammanfattning
+Exporting model summary…	Exporterar modellsammanfattning…
+Exporting report	Exporterar rapport
+Exporting trust report	Exporterar förtroenderapport
+Exporting workspace bundle…	Exporterar arbetsytepaket…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	Gaussiskt brus
+Gene Token Shifts	Gentokenskift
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	HTTP 206-ström
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	Hur ofta {} slumpningar av etiketterna presterade minst lika bra (Bonferroni-justerat över lager). Exakt binomialtest mot majoritetsbaslinje: p = {}.
+Installing update…	Installerar uppdatering…
+Interpretability · MRI · Plots	Tolkningsbarhet · MRI · Diagram
+Live Sort & Graph Visualiser	Live-visualiserare för sortering & grafer
+LoRA Fine-Tune Loss	LoRA-finjusteringsförlust
+Local Disk	Lokal disk
+Logit Lens (L{})	Logit-lins (L{})
+Loss: {}  ·  LoRA r=16	Förlust: {}  ·  LoRA r=16
+MCP Server	MCP-server
+MRI Scan · WebXR Ready	MRI-skanning · Redo för WebXR
+Memory Footprint	Minnesavtryck
+Model size: {}	Modellstorlek: {}
+Model weights: {}	Modellvikter: {}
+Models & datasets	Modeller & dataset
+More actions	Fler åtgärder
+Native RTL · Local API & MCP	Inbyggt RTL · Lokalt API & MCP
+Native RTL · العربية	Inbyggt RTL · العربية
+No layer states were recorded.	Inga lagertillstånd registrerades.
+Opening bioinformatics file	Öppnar bioinformatikfil
+Opening demo model	Öppnar demomodell
+PDB comparison failed ({}): {}	PDB-jämförelse misslyckades ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	Portabel säkerhetskopia av inställningar, anteckningar, sessioner och recept — hemligheter och API-nycklar inkluderas aldrig.
+Preparing demo model	Förbereder demomodell
+Press Enter again to confirm: {}	Tryck Enter igen för att bekräfta: {}
+Pure native Rust engine	Ren inbyggd Rust-motor
+RAM {}	RAM {}
+Reading plugins	Läser tillägg
+Report exported	Rapport exporterad
+Restore active workspace selection (prompt, layer, head, token)	Återställ aktivt arbetsyteval (prompt, lager, huvud, token)
+Safety scan complete	Säkerhetsskanning klar
+Scanning model and building report…	Skannar modell och skapar rapport…
+Scanning model files	Skannar modellfiler
+Target token id is outside the model vocabulary.	Måltoken-ID ligger utanför modellens vokabulär.
+Temperature: {}	Temperatur: {}
+The encoder could not align a repeated token sequence within its context window.	Kodaren kunde inte justera en upprepad tokensekvens inom sitt kontextfönster.
+This SAE has no features.	Denna SAE saknar särdrag.
+This model has no attention layers to classify.	Denna modell har inga uppmärksamhetslager att klassificera.
+Top-5 Next Token	Topp-5 nästa token
+Update available (v{})	Uppdatering tillgänglig (v{})
+Update cancelled.	Uppdatering avbruten.
+Video recording requires macOS	Videoinspelning kräver macOS
+View-aware assistant	Vymedveten assistent
+Waiting for +GENE / −GENE tokens	Väntar på +GENE / −GENE-token
+Walk-inside world · WebXR	Gå-in-värld · WebXR
+Writing report	Skriver rapport
+Zero-Copy Vault	Zero-Copy-valv
+attention received {}	mottagen uppmärksamhet {}
+chain {} residue {} {} · {}	kedja {} aminosyra {} {} · {}
+coil	slinga
+helix	helix
+layer {} (no attention)	lager {} (ingen uppmärksamhet)
+mmap · zero-copy	mmap · zero-copy
+mutation sensitivity {} (mean |Δ log p|)	mutationskänslighet {} (medel |Δ log p|)
+n < 2	n < 2
+strand	sträng
+workspace selection	arbetsyteval
+{} background jobs are still running — close again within 5 s to quit anyway.	{} bakgrundsjobb körs fortfarande — stäng igen inom 5 s för att avsluta ändå.
+{} · {} residues	{} · {} aminosyror
+⚡ Opens in < 50 ms	⚡ Öppnas på < 50 ms
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (HTSAT + RoBERTa zero-shot ljud–text) samt klassificering och inbäddningar för wav2vec 2.0 / HuBERT / WavLM körs inbyggt; BEATs och omni-ljudtornen ännu inte
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	En språkmodell över proteiner, DNA eller encells-genprogram (ESM-2, Nucleotide Transformer, CellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	ESM-2-proteinspråkmodeller (maskerad LM, kontakter, mutationsskanning, inbäddningar), DNA-/genkodare (DNABERT, Nucleotide Transformer, scBERT) och CellGemma encellsperturbationsmodeller körs inbyggt; ESMFold, ESM-1b och Evo är endast för inspektion

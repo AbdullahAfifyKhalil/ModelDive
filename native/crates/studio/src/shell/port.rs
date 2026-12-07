@@ -7,9 +7,10 @@ use std::path::{Path, PathBuf};
 use modeldive_core::{obj, Json};
 use modeldive_engine::weights::ops;
 use modeldive_ui::canvas::Rect;
-use modeldive_ui::{ButtonKind, Font, Key, NoticeKind, Ui};
+use modeldive_ui::{id, ButtonKind, Font, Key, NoticeKind, Ui};
 
 use crate::components::help;
+use crate::jobs::Job;
 use crate::lang::{self, mark, tr, trf};
 use crate::notes::{self, Note, SessionFile};
 use crate::settings::{self, Settings};
@@ -36,8 +37,6 @@ pub enum PendingDialog {
     ExportResearchMd,
     ExportModelJson,
     ExportModelHtml,
-    ExportNotesMd,
-    ExportSettings,
     ImportAuto,
     ImportBundle,
     ImportModel,
@@ -55,23 +54,24 @@ pub enum Action {
     OpenView(&'static str),
     OpenHub,
     SettingsImported,
-    SessionRestored(String, Workspace),
+    SessionRestored(SessionFile),
     ExportResearchHtml(PathBuf),
     ExportResearchMd(PathBuf),
 }
 
-/// What sections to include when exporting a `.modeldive.json` workspace bundle.
+/// What sections to include when exporting or importing a `.modeldive.json` workspace bundle.
 #[derive(Clone, Copy)]
 pub struct BundleOpts {
     pub settings: bool,
     pub notes: bool,
     pub sessions: bool,
     pub recipes: bool,
+    pub workspace: bool,
 }
 
 impl Default for BundleOpts {
     fn default() -> Self {
-        Self { settings: true, notes: true, sessions: true, recipes: true }
+        Self { settings: true, notes: true, sessions: true, recipes: true, workspace: true }
     }
 }
 
@@ -134,6 +134,8 @@ pub struct Port {
     pub export_opts: BundleOpts,
     pub preview: Option<ImportPreview>,
     counts: Option<Counts>,
+    counts_job: Option<Job<Counts>>,
+    export_job: Option<Job<String>>,
 }
 
 impl Port {
@@ -141,10 +143,35 @@ impl Port {
         self.tab
     }
 
+    pub fn busy(&self) -> bool {
+        self.export_job.is_some()
+    }
+
+    pub fn poll(&mut self, ctx: &mut Ctx) {
+        if let Some(j) = self.counts_job.as_mut() {
+            if let Some(res) = j.done() {
+                if let Ok(c) = res {
+                    self.counts = Some(*c);
+                }
+                self.counts_job = None;
+            }
+        }
+        if let Some(j) = self.export_job.as_mut() {
+            if let Some(res) = j.done() {
+                match res {
+                    Ok(msg) => ctx.notify(NoticeKind::Success, msg.clone()),
+                    Err(e) => ctx.notify(NoticeKind::Error, e.clone()),
+                }
+                self.export_job = None;
+            }
+        }
+    }
+
     pub fn show(&mut self, tab: Tab) {
         self.open = true;
         self.tab = tab;
         self.counts = None;
+        self.counts_job = None;
         if tab == Tab::Export {
             self.preview = None;
         }
@@ -173,6 +200,7 @@ impl Port {
                 self.tab = Tab::Import;
                 self.preview = Some(preview);
                 self.counts = None;
+                self.counts_job = None;
                 true
             }
             Err(e) => {
@@ -190,13 +218,19 @@ impl Port {
         match dialog {
             PendingDialog::ExportBundle => {
                 let target = ensure_ext(&p, "modeldive.json");
-                match export_bundle(&target, &self.export_opts, ctx) {
-                    Ok(summary) => {
-                        ctx.notify(NoticeKind::Success, trf("Exported bundle ({}) to {}", &[&summary, &file_name(&target)]));
-                        self.open = false;
-                    }
-                    Err(e) => ctx.notify(NoticeKind::Error, e),
-                }
+                let opts = self.export_opts;
+                let settings_json = ctx.settings.to_json();
+                let ws_json = ctx.ws.to_json();
+                let model_summary = ctx.model.as_ref().map(|m| m.summary.clone());
+                self.open = false;
+                self.export_job = Some(
+                    Job::spawn(move |p| {
+                        p.set(0.2, tr("Exporting workspace bundle…"));
+                        let summary = export_bundle_data(&target, &opts, settings_json, ws_json, model_summary)?;
+                        Ok(trf("Exported bundle ({}) to {}", &[&summary, &file_name(&target)]))
+                    })
+                    .named(&tr("Exporting bundle")),
+                );
                 None
             }
             PendingDialog::ExportResearchHtml => {
@@ -210,47 +244,43 @@ impl Port {
                 Some(Action::ExportResearchMd(target))
             }
             PendingDialog::ExportModelJson => {
+                let Some(m) = &ctx.model else {
+                    ctx.notify(NoticeKind::Error, tr("No model is currently open."));
+                    return None;
+                };
                 let target = ensure_ext(&p, "json");
-                match export_model_summary(&target, ctx) {
-                    Ok(()) => {
-                        ctx.notify(NoticeKind::Success, trf("Exported model summary to {}", &[&file_name(&target)]));
-                        self.open = false;
-                    }
-                    Err(e) => ctx.notify(NoticeKind::Error, e),
-                }
+                let source = m.source.clone();
+                let name = m.name();
+                let summary = m.summary.clone();
+                self.open = false;
+                self.export_job = Some(
+                    Job::spawn(move |p| {
+                        p.set(0.2, tr("Exporting model summary…"));
+                        export_model_summary_data(&target, source.as_ref(), &name, summary)?;
+                        Ok(trf("Exported model summary to {}", &[&file_name(&target)]))
+                    })
+                    .named(&tr("Exporting model summary")),
+                );
                 None
             }
             PendingDialog::ExportModelHtml => {
+                let Some(m) = &ctx.model else {
+                    ctx.notify(NoticeKind::Error, tr("No model is currently open."));
+                    return None;
+                };
                 let target = ensure_ext(&p, "html");
-                match export_model_report_html(&target, ctx) {
-                    Ok(()) => {
-                        ctx.notify(NoticeKind::Success, trf("Exported HTML report to {}", &[&file_name(&target)]));
-                        self.open = false;
-                    }
-                    Err(e) => ctx.notify(NoticeKind::Error, e),
-                }
-                None
-            }
-            PendingDialog::ExportNotesMd => {
-                let target = ensure_ext(&p, "md");
-                match export_notes_markdown(&target, ctx) {
-                    Ok(n) => {
-                        ctx.notify(NoticeKind::Success, trf("Exported {} notes to {}", &[&n.to_string(), &file_name(&target)]));
-                        self.open = false;
-                    }
-                    Err(e) => ctx.notify(NoticeKind::Error, e),
-                }
-                None
-            }
-            PendingDialog::ExportSettings => {
-                let target = ensure_ext(&p, "json");
-                match export_settings(&target, &ctx.settings) {
-                    Ok(()) => {
-                        ctx.notify(NoticeKind::Success, trf("Exported settings to {}", &[&file_name(&target)]));
-                        self.open = false;
-                    }
-                    Err(e) => ctx.notify(NoticeKind::Error, e),
-                }
+                let path = m.path.clone();
+                let source = m.source.clone();
+                let summary = m.summary.clone();
+                self.open = false;
+                self.export_job = Some(
+                    Job::spawn(move |p| {
+                        p.set(0.2, tr("Scanning model and building report…"));
+                        export_model_report_html_data(&target, &path, source.as_ref(), &summary, &|| p.cancelled())?;
+                        Ok(trf("Exported HTML report to {}", &[&file_name(&target)]))
+                    })
+                    .named(&tr("Exporting trust report")),
+                );
                 None
             }
             PendingDialog::ImportModel => {
@@ -293,11 +323,22 @@ impl Port {
     }
 
     fn counts(&mut self) -> Counts {
-        *self.counts.get_or_insert_with(|| Counts {
-            notes: notes::all().len(),
-            sessions: notes::list_sessions().len(),
-            recipes: ops::list_recipes(&recipes_dir()).len(),
-        })
+        if let Some(c) = self.counts {
+            return c;
+        }
+        if self.counts_job.is_none() {
+            self.counts_job = Some(
+                Job::spawn(|_| {
+                    Ok(Counts {
+                        notes: notes::all().len(),
+                        sessions: notes::list_sessions().len(),
+                        recipes: ops::list_recipes(&recipes_dir()).len(),
+                    })
+                })
+                .named(&tr("Counting workspace items")),
+            );
+        }
+        Counts::default()
     }
 
     /// Draw the centered Import & Export modal sheet. Returns any Studio-level action triggered.
@@ -363,11 +404,11 @@ impl Port {
             return None;
         }
 
-        let sub = tr("Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.");
-        ui.label(Rect::new(inner.x, inner.y + 30.0, inner.w - 36.0, 18.0), &sub, 12.5, Font::Regular, t.ink2);
+        let sub = tr("Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.");
+        ui.label(ui.at(inner, 0.0, inner.w - 36.0, inner.y + 30.0, 18.0), &sub, 12.5, Font::Regular, t.ink2);
 
         // Segmented tab bar: Import | Export.
-        let tab_r = Rect::new(inner.x, inner.y + 56.0, inner.w.min(260.0), 34.0);
+        let tab_r = ui.at(inner, 0.0, inner.w.min(260.0), inner.y + 56.0, 34.0);
         let tab_labels = [tr("Import"), tr("Export")];
         let tab_refs = [tab_labels[0].as_str(), tab_labels[1].as_str()];
         let cur_tab = if self.tab == Tab::Import { 0 } else { 1 };
@@ -376,13 +417,14 @@ impl Port {
                 self.tab = if next_tab == 0 { Tab::Import } else { Tab::Export };
                 if self.tab == Tab::Export {
                     self.counts = None;
+                    self.counts_job = None;
                 }
             }
         }
 
         ui.canvas.fill_rect(Rect::new(modal.x + 1.0, tab_r.bottom() + 14.0, modal.w - 2.0, 1.0), t.border);
 
-        let body = Rect::new(inner.x, tab_r.bottom() + 26.0, inner.w, inner.bottom() - (tab_r.bottom() + 26.0));
+        let body = Rect::new(inner.x, tab_r.bottom() + 26.0, inner.w, (inner.bottom() - (tab_r.bottom() + 26.0)).max(60.0));
         match self.tab {
             Tab::Import => self.draw_import(ui, ctx, body),
             Tab::Export => self.draw_export(ui, ctx, body),
@@ -395,138 +437,163 @@ impl Port {
             return self.draw_import_preview(ui, ctx, body);
         }
 
-        // Top hero banner: Smart Import any supported file.
-        let hero = Rect::new(body.x, body.y, body.w, 86.0);
-        ui.canvas.fill_round_rect(hero, 8.0, t.page);
-        ui.canvas.stroke_round_rect(hero, 8.0, 1.0, t.series.with_alpha(0.35));
-        let btn_lbl = tr("Choose file to import…");
-        let btn_w = (ui.text_width(&btn_lbl, 13.0, Font::Medium) + 28.0).clamp(150.0, 220.0);
-        let text_w = (hero.w - btn_w - 44.0).max(120.0);
-        let h_text = ui.at(hero, 16.0, text_w, hero.y + 14.0, 20.0);
-        ui.label(h_text, &tr("Smart Import"), 14.5, Font::Bold, t.ink);
-        let h_sub = ui.at(hero, 16.0, text_w, hero.y + 38.0, 38.0);
-        ui.paragraph(
-            h_sub,
-            &tr("Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files."),
-            12.0,
-            Font::Regular,
-            t.ink2,
-        );
-        let btn_r = ui.at(hero, hero.w - btn_w - 16.0, btn_w, hero.y + (hero.h - 34.0) * 0.5, 34.0);
-        if ui.button(btn_r, &btn_lbl, ButtonKind::Primary) {
-            self.pending = Some(PendingDialog::ImportAuto);
-            modeldive_ui::request_open(true);
-        }
-
-        // Section label for direct import cards.
-        let sec_y = hero.bottom() + 18.0;
-        ui.label(Rect::new(body.x, sec_y, body.w, 18.0), &tr("Import by type"), 12.0, Font::Bold, t.muted);
-
-        let grid_y = sec_y + 24.0;
-        let gap = 10.0;
-        let cw = (body.w - gap) * 0.5;
-        let ch = ((body.bottom() - grid_y - gap * 2.0) / 3.0).clamp(58.0, 74.0);
-
-        let items: [(&str, &str, PendingDialog); 6] = [
-            (mark("Workspace bundle"), mark("Restore settings, notes, sessions & recipes (.modeldive.json)"), PendingDialog::ImportBundle),
-            (mark("Model checkpoint / folder"), mark("Open GGUF, Safetensors, ONNX, PyTorch, Core ML…"), PendingDialog::ImportModel),
-            (mark("Dataset file"), mark("Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets"), PendingDialog::ImportDataset),
-            (mark("Bioinformatics file"), mark("Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad"), PendingDialog::ImportBio),
-            (mark("Notes, session or recipe"), mark("Merge shared annotations, session, or Convert recipe (.json)"), PendingDialog::ImportJson),
-            (mark("Hugging Face & Kaggle"), mark("Stream remote models and datasets straight from the Hub"), PendingDialog::ImportAuto),
-        ];
-
-        for (i, (title, desc, dlg)) in items.iter().enumerate() {
-            let col = i % 2;
-            let row = i / 2;
-            let r = Rect::new(body.x + col as f32 * (cw + gap), grid_y + row as f32 * (ch + gap), cw, ch);
-            if action_card(ui, r, &tr(title), &tr(desc), true) {
-                if i == 5 {
-                    self.close();
-                    return Some(Action::OpenHub);
-                }
-                self.pending = Some(*dlg);
-                modeldive_ui::request_open(*dlg == PendingDialog::ImportModel);
+        let mut action = None;
+        let mut pending = None;
+        let mut open_dirs = false;
+        let mut close_now = false;
+        ui.scroll(id("port-import-scroll"), body, |ui, area| {
+            // Top hero banner: Smart Import any supported file.
+            let hero = Rect::new(area.x, area.y, area.w, 86.0);
+            ui.canvas.fill_round_rect(hero, 8.0, t.page);
+            ui.canvas.stroke_round_rect(hero, 8.0, 1.0, t.series.with_alpha(0.35));
+            let btn_lbl = tr("Choose file to import…");
+            let btn_w = (ui.text_width(&btn_lbl, 13.0, Font::Medium) + 28.0).clamp(150.0, 220.0);
+            let text_w = (hero.w - btn_w - 44.0).max(120.0);
+            let h_text = ui.at(hero, 16.0, text_w, hero.y + 14.0, 20.0);
+            ui.label(h_text, &tr("Smart Import"), 14.5, Font::Bold, t.ink);
+            let h_sub = ui.at(hero, 16.0, text_w, hero.y + 38.0, 38.0);
+            ui.paragraph(
+                h_sub,
+                &tr("Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files."),
+                12.0,
+                Font::Regular,
+                t.ink2,
+            );
+            let btn_r = ui.at(hero, hero.w - btn_w - 16.0, btn_w, hero.y + (hero.h - 34.0) * 0.5, 34.0);
+            if ui.button(btn_r, &btn_lbl, ButtonKind::Primary) {
+                pending = Some(PendingDialog::ImportAuto);
+                open_dirs = true;
             }
+
+            // Section label for direct import cards.
+            let sec_y = hero.bottom() + 18.0;
+            ui.label(ui.at(area, 0.0, area.w, sec_y, 18.0), &tr("Import by type"), 12.0, Font::Bold, t.muted);
+
+            let grid_y = sec_y + 24.0;
+            let gap = 10.0;
+            let cw = (area.w - gap) * 0.5;
+            let ch = 68.0;
+
+            let items: [(&str, &str, PendingDialog); 6] = [
+                (mark("Workspace bundle"), mark("Restore settings, notes, sessions & recipes (.modeldive.json)"), PendingDialog::ImportBundle),
+                (mark("Model checkpoint / folder"), mark("Open GGUF, Safetensors, ONNX, PyTorch, Core ML…"), PendingDialog::ImportModel),
+                (mark("Dataset file"), mark("Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets"), PendingDialog::ImportDataset),
+                (mark("Bioinformatics file"), mark("Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad"), PendingDialog::ImportBio),
+                (mark("Notes, session or recipe"), mark("Merge shared annotations, session, or Convert recipe (.json)"), PendingDialog::ImportJson),
+                (mark("Hugging Face & Kaggle"), mark("Stream remote models and datasets straight from the Hub"), PendingDialog::ImportAuto),
+            ];
+
+            for (i, (title, desc, dlg)) in items.iter().enumerate() {
+                let col = i % 2;
+                let row = i / 2;
+                let r = ui.at(area, col as f32 * (cw + gap), cw, grid_y + row as f32 * (ch + gap), ch);
+                if action_card(ui, r, &tr(title), &tr(desc), true) {
+                    if i == 5 {
+                        close_now = true;
+                        action = Some(Action::OpenHub);
+                    } else {
+                        pending = Some(*dlg);
+                        open_dirs = *dlg == PendingDialog::ImportModel;
+                    }
+                }
+            }
+            (grid_y + 3.0 * ch + 2.0 * gap) - area.y + 8.0
+        });
+        if close_now {
+            self.close();
         }
-        None
+        if let Some(dlg) = pending {
+            self.pending = Some(dlg);
+            modeldive_ui::request_open(open_dirs);
+        }
+        action
     }
 
     fn draw_import_preview(&mut self, ui: &mut Ui, ctx: &mut Ctx, body: Rect) -> Option<Action> {
         let t = ui.theme.clone();
         let prev = self.preview.as_mut()?;
 
-        let fname = file_name(&prev.path);
-        let header_r = Rect::new(body.x, body.y, body.w, 56.0);
-        ui.canvas.fill_round_rect(header_r, 8.0, t.page);
-        ui.canvas.stroke_round_rect(header_r, 8.0, 1.0, t.border);
-        let kind_label = match &prev.kind {
-            ImportKind::Bundle { .. } => tr("ModelDive Workspace Bundle"),
-            ImportKind::Settings(_) => tr("ModelDive Settings"),
-            ImportKind::Notes(_) => tr("Annotations & Notes"),
-            ImportKind::Session(_) => tr("Saved Session"),
-            ImportKind::Recipe { .. } => tr("Quantisation Recipe"),
-            _ => tr("File"),
-        };
-        ui.label(Rect::new(header_r.x + 14.0, header_r.y + 9.0, header_r.w - 28.0, 18.0), &kind_label, 14.0, Font::Bold, t.ink);
-        ui.label(Rect::new(header_r.x + 14.0, header_r.y + 30.0, header_r.w - 28.0, 16.0), &fname, 12.0, Font::Mono, t.ink2);
+        let content_h = (body.h - 46.0).max(80.0);
+        let content_r = Rect::new(body.x, body.y, body.w, content_h);
+        ui.scroll(id("port-preview-scroll"), content_r, |ui, area| {
+            let fname = file_name(&prev.path);
+            let header_r = Rect::new(area.x, area.y, area.w, 56.0);
+            ui.canvas.fill_round_rect(header_r, 8.0, t.page);
+            ui.canvas.stroke_round_rect(header_r, 8.0, 1.0, t.border);
+            let kind_label = match &prev.kind {
+                ImportKind::Bundle { .. } => tr("ModelDive Workspace Bundle"),
+                ImportKind::Settings(_) => tr("ModelDive Settings"),
+                ImportKind::Notes(_) => tr("Annotations & Notes"),
+                ImportKind::Session(_) => tr("Saved Session"),
+                ImportKind::Recipe { .. } => tr("Quantisation Recipe"),
+                _ => tr("File"),
+            };
+            ui.label(ui.at(header_r, 14.0, header_r.w - 28.0, header_r.y + 9.0, 18.0), &kind_label, 14.0, Font::Bold, t.ink);
+            ui.label(ui.at(header_r, 14.0, header_r.w - 28.0, header_r.y + 30.0, 16.0), &fname, 12.0, Font::Mono, t.ink2);
 
-        let mut y = header_r.bottom() + 18.0;
-        match &prev.kind {
-            ImportKind::Bundle { app_version, exported_at, settings, notes, sessions, recipes, workspace } => {
-                if !app_version.is_empty() || !exported_at.is_empty() {
-                    let meta = format!("ModelDive {app_version}  ·  {exported_at}");
-                    ui.label(Rect::new(body.x, y, body.w, 16.0), &meta, 11.5, Font::Regular, t.muted);
-                    y += 24.0;
+            let mut y = header_r.bottom() + 18.0;
+            match &prev.kind {
+                ImportKind::Bundle { app_version, exported_at, settings, notes, sessions, recipes, workspace } => {
+                    if !app_version.is_empty() || !exported_at.is_empty() {
+                        let meta = format!("ModelDive {app_version}  ·  {exported_at}");
+                        ui.label(ui.at(area, 0.0, area.w, y, 16.0), &meta, 11.5, Font::Regular, t.muted);
+                        y += 24.0;
+                    }
+                    ui.label(ui.at(area, 0.0, area.w, y, 18.0), &tr("Choose what to import:"), 12.5, Font::Bold, t.ink);
+                    y += 26.0;
+                    if settings.is_some() {
+                        ui.checkbox(ui.at(area, 0.0, area.w, y, 26.0), &tr("Settings & preferences (preserves existing API keys)"), &mut prev.opts.settings);
+                        y += 30.0;
+                    }
+                    if !notes.is_empty() {
+                        let lbl = trf("Annotations & notes ({} items — merges without duplicates)", &[&notes.len().to_string()]);
+                        ui.checkbox(ui.at(area, 0.0, area.w, y, 26.0), &lbl, &mut prev.opts.notes);
+                        y += 30.0;
+                    }
+                    if !sessions.is_empty() {
+                        let lbl = trf("Saved sessions ({} sessions)", &[&sessions.len().to_string()]);
+                        ui.checkbox(ui.at(area, 0.0, area.w, y, 26.0), &lbl, &mut prev.opts.sessions);
+                        y += 30.0;
+                    }
+                    if !recipes.is_empty() {
+                        let lbl = trf("Quantisation recipes ({} recipes)", &[&recipes.len().to_string()]);
+                        ui.checkbox(ui.at(area, 0.0, area.w, y, 26.0), &lbl, &mut prev.opts.recipes);
+                        y += 30.0;
+                    }
+                    if workspace.is_some() {
+                        ui.checkbox(ui.at(area, 0.0, area.w, y, 26.0), &tr("Restore active workspace selection (prompt, layer, head, token)"), &mut prev.opts.workspace);
+                        y += 30.0;
+                    }
                 }
-                ui.label(Rect::new(body.x, y, body.w, 18.0), &tr("Choose what to import:"), 12.5, Font::Bold, t.ink);
-                y += 26.0;
-                if settings.is_some() {
-                    ui.checkbox(Rect::new(body.x, y, body.w, 26.0), &tr("Settings & preferences (preserves existing API keys)"), &mut prev.opts.settings);
-                    y += 30.0;
+                ImportKind::Settings(_) => {
+                    let h = ui.paragraph(
+                        ui.at(area, 0.0, area.w, y, 64.0),
+                        &tr("Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched."),
+                        12.5,
+                        Font::Regular,
+                        t.ink2,
+                    );
+                    y += h + 10.0;
                 }
-                if !notes.is_empty() {
-                    let lbl = trf("Annotations & notes ({} items — merges without duplicates)", &[&notes.len().to_string()]);
-                    ui.checkbox(Rect::new(body.x, y, body.w, 26.0), &lbl, &mut prev.opts.notes);
-                    y += 30.0;
+                ImportKind::Notes(list) => {
+                    let msg = trf("Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.", &[&list.len().to_string()]);
+                    let h = ui.paragraph(ui.at(area, 0.0, area.w, y, 64.0), &msg, 12.5, Font::Regular, t.ink2);
+                    y += h + 10.0;
                 }
-                if !sessions.is_empty() {
-                    let lbl = trf("Saved sessions ({} sessions)", &[&sessions.len().to_string()]);
-                    ui.checkbox(Rect::new(body.x, y, body.w, 26.0), &lbl, &mut prev.opts.sessions);
-                    y += 30.0;
+                ImportKind::Session(sf) => {
+                    let msg = trf("Session \"{}\" (view: {}). Importing saves it to your sessions library and restores its selection.", &[&sf.name, &sf.view]);
+                    let h = ui.paragraph(ui.at(area, 0.0, area.w, y, 64.0), &msg, 12.5, Font::Regular, t.ink2);
+                    y += h + 10.0;
                 }
-                if !recipes.is_empty() {
-                    let lbl = trf("Quantisation recipes ({} recipes)", &[&recipes.len().to_string()]);
-                    ui.checkbox(Rect::new(body.x, y, body.w, 26.0), &lbl, &mut prev.opts.recipes);
-                    y += 30.0;
+                ImportKind::Recipe { name, .. } => {
+                    let msg = trf("Quantisation recipe \"{}\". Importing adds it to Convert → Quantise saved recipes.", &[name]);
+                    let h = ui.paragraph(ui.at(area, 0.0, area.w, y, 64.0), &msg, 12.5, Font::Regular, t.ink2);
+                    y += h + 10.0;
                 }
-                if workspace.is_some() {
-                    ui.label(Rect::new(body.x, y, body.w, 18.0), &tr("Includes active workspace selection (prompt, layer, head, token)."), 12.0, Font::Regular, t.ink2);
-                }
+                _ => {}
             }
-            ImportKind::Settings(_) => {
-                ui.paragraph(
-                    Rect::new(body.x, y, body.w, 56.0),
-                    &tr("Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched."),
-                    12.5,
-                    Font::Regular,
-                    t.ink2,
-                );
-            }
-            ImportKind::Notes(list) => {
-                let msg = trf("Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.", &[&list.len().to_string()]);
-                ui.paragraph(Rect::new(body.x, y, body.w, 56.0), &msg, 12.5, Font::Regular, t.ink2);
-            }
-            ImportKind::Session(sf) => {
-                let msg = trf("Session \"{}\" (view: {}). Importing saves it to your sessions library and restores its selection.", &[&sf.name, &sf.view]);
-                ui.paragraph(Rect::new(body.x, y, body.w, 56.0), &msg, 12.5, Font::Regular, t.ink2);
-            }
-            ImportKind::Recipe { name, .. } => {
-                let msg = trf("Quantisation recipe \"{}\". Importing adds it to Convert → Quantise saved recipes.", &[name]);
-                ui.paragraph(Rect::new(body.x, y, body.w, 56.0), &msg, 12.5, Font::Regular, t.ink2);
-            }
-            _ => {}
-        }
+            y - area.y + 8.0
+        });
 
         // Footer buttons: Back / Apply Import.
         let foot_y = body.bottom() - 36.0;
@@ -545,6 +612,7 @@ impl Port {
                     Ok((summary, action)) => {
                         ctx.notify(NoticeKind::Success, summary);
                         self.counts = None;
+                        self.counts_job = None;
                         self.open = false;
                         return action;
                     }
@@ -561,114 +629,123 @@ impl Port {
         let t = ui.theme.clone();
         let counts = self.counts();
         let has_model = ctx.model.is_some();
-
-        // Top section: Portable Workspace Bundle card.
-        let card = Rect::new(body.x, body.y, body.w, 134.0);
-        ui.canvas.fill_round_rect(card, 8.0, t.page);
-        ui.canvas.stroke_round_rect(card, 8.0, 1.0, t.series.with_alpha(0.35));
-
-        let exp_lbl = tr("Export bundle…");
-        let exp_w = (ui.text_width(&exp_lbl, 13.0, Font::Medium) + 28.0).clamp(142.0, 200.0);
-        ui.label(ui.at(card, 16.0, card.w - exp_w - 36.0, card.y + 12.0, 20.0), &tr("Workspace Bundle (.modeldive.json)"), 14.5, Font::Bold, t.ink);
-        ui.label(
-            ui.at(card, 16.0, card.w - exp_w - 36.0, card.y + 33.0, 16.0),
-            &tr("Portable backup of your workspace — secrets and API keys are never included."),
-            12.0,
-            Font::Regular,
-            t.ink2,
-        );
-
-        let any_selected = self.export_opts.settings || self.export_opts.notes || self.export_opts.sessions || self.export_opts.recipes;
-        let exp_r = ui.at(card, card.w - exp_w - 16.0, exp_w, card.y + 16.0, 34.0);
-        if ui.button_enabled(exp_r, &exp_lbl, ButtonKind::Primary, any_selected) {
-            self.pending = Some(PendingDialog::ExportBundle);
-            modeldive_ui::request_save("modeldive-bundle.modeldive.json");
-        }
-
-        // 2x2 checkboxes inside the bundle card.
-        let cb_w = (card.w - 44.0) * 0.5;
-        let row1_y = card.y + 62.0;
-        let row2_y = card.y + 92.0;
-        ui.checkbox(ui.at(card, 16.0, cb_w, row1_y, 24.0), &tr("Settings & preferences"), &mut self.export_opts.settings);
-        let n_lbl = trf("Annotations & notes ({})", &[&counts.notes.to_string()]);
-        ui.checkbox(ui.at(card, 28.0 + cb_w, cb_w, row1_y, 24.0), &n_lbl, &mut self.export_opts.notes);
-        let s_lbl = trf("Saved sessions ({})", &[&counts.sessions.to_string()]);
-        ui.checkbox(ui.at(card, 16.0, cb_w, row2_y, 24.0), &s_lbl, &mut self.export_opts.sessions);
-        let r_lbl = trf("Quantisation recipes ({})", &[&counts.recipes.to_string()]);
-        ui.checkbox(ui.at(card, 28.0 + cb_w, cb_w, row2_y, 24.0), &r_lbl, &mut self.export_opts.recipes);
-
-        // Quick single-item exports grid.
-        let sec_y = card.bottom() + 16.0;
-        ui.label(Rect::new(body.x, sec_y, body.w, 18.0), &tr("Quick single-item exports"), 12.0, Font::Bold, t.muted);
-
-        let grid_y = sec_y + 24.0;
-        let gap = 10.0;
-        let cw = (body.w - gap) * 0.5;
-        let ch = ((body.bottom() - grid_y - gap * 2.0) / 3.0).clamp(54.0, 68.0);
-
         let model_slug = ctx.model.as_ref().map(|m| notes::slug(&m.name())).unwrap_or_else(|| "model".to_string());
+        let mut opts = self.export_opts;
+        let mut pending: Option<(PendingDialog, String)> = None;
+        let mut action: Option<Action> = None;
+        let mut close_now = false;
 
-        let r0 = Rect::new(body.x, grid_y, cw, ch);
-        if action_card(
-            ui,
-            r0,
-            &tr("Research report (HTML / PDF)"),
-            &tr("Self-contained report with charts, prompt, layer/head, runs & notes"),
-            true,
-        ) {
-            self.pending = Some(PendingDialog::ExportResearchHtml);
-            modeldive_ui::request_save(&format!("{model_slug}-research-report.html"));
-        }
+        ui.scroll(id("port-export-scroll"), body, |ui, area| {
+            // Top section: Portable Workspace Bundle card.
+            let card = Rect::new(area.x, area.y, area.w, 134.0);
+            ui.canvas.fill_round_rect(card, 8.0, t.page);
+            ui.canvas.stroke_round_rect(card, 8.0, 1.0, t.series.with_alpha(0.35));
 
-        let r1 = Rect::new(body.x + cw + gap, grid_y, cw, ch);
-        if action_card(
-            ui,
-            r1,
-            &tr("Research report (Markdown)"),
-            &tr("GitHub-ready Markdown tables with metrics, prompt & notes"),
-            true,
-        ) {
-            self.pending = Some(PendingDialog::ExportResearchMd);
-            modeldive_ui::request_save(&format!("{model_slug}-research-report.md"));
-        }
+            let exp_lbl = tr("Export bundle…");
+            let exp_w = (ui.text_width(&exp_lbl, 13.0, Font::Medium) + 28.0).clamp(142.0, 200.0);
+            ui.label(ui.at(card, 16.0, card.w - exp_w - 36.0, card.y + 12.0, 20.0), &tr("Workspace Bundle (.modeldive.json)"), 14.5, Font::Bold, t.ink);
+            ui.label(
+                ui.at(card, 16.0, card.w - exp_w - 36.0, card.y + 33.0, 16.0),
+                &tr("Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included."),
+                12.0,
+                Font::Regular,
+                t.ink2,
+            );
 
-        let r2 = Rect::new(body.x, grid_y + ch + gap, cw, ch);
-        if action_card(
-            ui,
-            r2,
-            &tr("Trust & model report (HTML)"),
-            &if has_model { tr("Self-contained offline safety, provenance & card report") } else { tr("Open a model first to export its HTML report") },
-            has_model,
-        ) {
-            self.pending = Some(PendingDialog::ExportModelHtml);
-            modeldive_ui::request_save(&format!("{model_slug}-trust-report.html"));
-        }
+            let any_selected = opts.settings || opts.notes || opts.sessions || opts.recipes;
+            let exp_r = ui.at(card, card.w - exp_w - 16.0, exp_w, card.y + 16.0, 34.0);
+            if ui.button_enabled(exp_r, &exp_lbl, ButtonKind::Primary, any_selected) {
+                pending = Some((PendingDialog::ExportBundle, "modeldive-bundle.modeldive.json".into()));
+            }
 
-        let r3 = Rect::new(body.x + cw + gap, grid_y + ch + gap, cw, ch);
-        if action_card(
-            ui,
-            r3,
-            &tr("Model summary (JSON)"),
-            &if has_model { tr("Architecture, tensor shapes, dtypes & stats") } else { tr("Open a model first to export its summary") },
-            has_model,
-        ) {
-            self.pending = Some(PendingDialog::ExportModelJson);
-            modeldive_ui::request_save(&format!("{model_slug}-summary.json"));
-        }
+            // 2x2 checkboxes inside the bundle card.
+            let cb_w = (card.w - 44.0) * 0.5;
+            let row1_y = card.y + 62.0;
+            let row2_y = card.y + 92.0;
+            ui.checkbox(ui.at(card, 16.0, cb_w, row1_y, 24.0), &tr("Settings & preferences"), &mut opts.settings);
+            let n_lbl = trf("Annotations & notes ({})", &[&counts.notes.to_string()]);
+            ui.checkbox(ui.at(card, 28.0 + cb_w, cb_w, row1_y, 24.0), &n_lbl, &mut opts.notes);
+            let s_lbl = trf("Saved sessions ({})", &[&counts.sessions.to_string()]);
+            ui.checkbox(ui.at(card, 16.0, cb_w, row2_y, 24.0), &s_lbl, &mut opts.sessions);
+            let r_lbl = trf("Quantisation recipes ({})", &[&counts.recipes.to_string()]);
+            ui.checkbox(ui.at(card, 28.0 + cb_w, cb_w, row2_y, 24.0), &r_lbl, &mut opts.recipes);
 
-        let r4 = Rect::new(body.x, grid_y + (ch + gap) * 2.0, cw, ch);
-        if action_card(ui, r4, &tr("Export / convert model weights…"), &tr("Quantise or export to GGUF, MLX, or Hugging Face"), true) {
+            // Quick single-item exports grid.
+            let sec_y = card.bottom() + 16.0;
+            ui.label(ui.at(area, 0.0, area.w, sec_y, 18.0), &tr("Quick single-item exports"), 12.0, Font::Bold, t.muted);
+
+            let grid_y = sec_y + 24.0;
+            let gap = 10.0;
+            let cw = (area.w - gap) * 0.5;
+            let ch = 64.0;
+
+            let r0 = ui.at(area, 0.0, cw, grid_y, ch);
+            if action_card(
+                ui,
+                r0,
+                &tr("Research report (HTML / PDF)"),
+                &tr("Self-contained report with charts, prompt, layer/head, runs & notes"),
+                true,
+            ) {
+                pending = Some((PendingDialog::ExportResearchHtml, format!("{model_slug}-research-report.html")));
+            }
+
+            let r1 = ui.at(area, cw + gap, cw, grid_y, ch);
+            if action_card(
+                ui,
+                r1,
+                &tr("Research report (Markdown)"),
+                &tr("GitHub-ready Markdown tables with metrics, prompt & notes"),
+                true,
+            ) {
+                pending = Some((PendingDialog::ExportResearchMd, format!("{model_slug}-research-report.md")));
+            }
+
+            let r2 = ui.at(area, 0.0, cw, grid_y + ch + gap, ch);
+            if action_card(
+                ui,
+                r2,
+                &tr("Trust & model report (HTML)"),
+                &if has_model { tr("Self-contained offline safety, provenance & card report") } else { tr("Open a model first to export its HTML report") },
+                has_model,
+            ) {
+                pending = Some((PendingDialog::ExportModelHtml, format!("{model_slug}-trust-report.html")));
+            }
+
+            let r3 = ui.at(area, cw + gap, cw, grid_y + ch + gap, ch);
+            if action_card(
+                ui,
+                r3,
+                &tr("Model summary (JSON)"),
+                &if has_model { tr("Architecture, tensor shapes, dtypes & stats") } else { tr("Open a model first to export its summary") },
+                has_model,
+            ) {
+                pending = Some((PendingDialog::ExportModelJson, format!("{model_slug}-summary.json")));
+            }
+
+            let r4 = ui.at(area, 0.0, cw, grid_y + (ch + gap) * 2.0, ch);
+            if action_card(ui, r4, &tr("Export / convert model weights…"), &tr("Quantise or export to GGUF, MLX, or Hugging Face"), true) {
+                close_now = true;
+                action = Some(Action::OpenView("Convert"));
+            }
+
+            let r5 = ui.at(area, cw + gap, cw, grid_y + (ch + gap) * 2.0, ch);
+            if action_card(ui, r5, &tr("Recordings & HTML replays…"), &tr("Export captured flights as MP4, GIF, or offline HTML"), true) {
+                close_now = true;
+                action = Some(Action::OpenView("Recordings"));
+            }
+
+            (grid_y + 3.0 * ch + 2.0 * gap) - area.y + 8.0
+        });
+        self.export_opts = opts;
+        if close_now {
             self.close();
-            return Some(Action::OpenView("Convert"));
         }
-
-        let r5 = Rect::new(body.x + cw + gap, grid_y + (ch + gap) * 2.0, cw, ch);
-        if action_card(ui, r5, &tr("Recordings & HTML replays…"), &tr("Export captured flights as MP4, GIF, or offline HTML"), true) {
-            self.close();
-            return Some(Action::OpenView("Recordings"));
+        if let Some((dlg, suggested)) = pending {
+            self.pending = Some(dlg);
+            modeldive_ui::request_save(&suggested);
         }
-
-        None
+        action
     }
 }
 
@@ -690,8 +767,8 @@ fn action_card(ui: &mut Ui, r: Rect, title: &str, desc: &str, enabled: bool) -> 
     ui.canvas.stroke_round_rect(r, 7.0, 1.0, border);
     let title_col = if enabled { t.ink } else { t.muted };
     let desc_col = if enabled { t.ink2 } else { t.muted.with_alpha(0.75) };
-    ui.label(Rect::new(r.x + 12.0, r.y + 9.0, r.w - 24.0, 18.0), title, 13.0, Font::Medium, title_col);
-    ui.paragraph(Rect::new(r.x + 12.0, r.y + 28.0, r.w - 24.0, (r.h - 34.0).max(16.0)), desc, 11.2, Font::Regular, desc_col);
+    ui.label(ui.at(r, 12.0, r.w - 24.0, r.y + 9.0, 18.0), title, 13.0, Font::Medium, title_col);
+    ui.paragraph(ui.at(r, 12.0, r.w - 24.0, r.y + 28.0, (r.h - 34.0).max(16.0)), desc, 11.2, Font::Regular, desc_col);
     enabled && (ui.clicked(r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, r, title, false))
 }
 
@@ -723,21 +800,10 @@ fn ensure_ext(p: &Path, ext: &str) -> PathBuf {
 }
 
 fn write_atomic(path: &Path, content: &str) -> Result<(), String> {
-    if let Some(parent) = path.parent() {
-        if !parent.as_os_str().is_empty() {
-            std::fs::create_dir_all(parent).map_err(|e| format!("Could not create folder: {e}"))?;
-        }
-    }
-    let tmp = path.with_extension(format!("tmp.{}", std::process::id()));
-    std::fs::write(&tmp, content).map_err(|e| format!("Could not write file: {e}"))?;
-    std::fs::rename(&tmp, path).map_err(|e| {
-        let _ = std::fs::remove_file(&tmp);
-        format!("Could not finalise file: {e}")
-    })
+    modeldive_core::map::atomic_write(path, content.as_bytes()).map_err(|e| format!("Could not write file: {e}"))
 }
 
-/// Export a portable `.modeldive.json` workspace bundle (never includes API keys or tokens).
-pub fn export_bundle(path: &Path, opts: &BundleOpts, ctx: &Ctx) -> Result<String, String> {
+fn export_bundle_data(path: &Path, opts: &BundleOpts, settings_json: Json, ws_json: Json, model_summary: Option<Json>) -> Result<String, String> {
     let mut bundle = Json::object();
     bundle.insert("format", BUNDLE_FORMAT);
     bundle.insert("version", BUNDLE_VERSION);
@@ -746,7 +812,7 @@ pub fn export_bundle(path: &Path, opts: &BundleOpts, ctx: &Ctx) -> Result<String
 
     let mut parts = Vec::new();
     if opts.settings {
-        bundle.insert("settings", ctx.settings.to_json());
+        bundle.insert("settings", settings_json);
         parts.push(tr("settings"));
     }
     if opts.notes {
@@ -771,22 +837,22 @@ pub fn export_bundle(path: &Path, opts: &BundleOpts, ctx: &Ctx) -> Result<String
         bundle.insert("recipes", map);
         parts.push(trf("{} recipes", &[&n.to_string()]));
     }
-    bundle.insert("workspace", ctx.ws.to_json());
-    if let Some(m) = &ctx.model {
-        bundle.insert("model_summary", m.summary.clone());
+    bundle.insert("workspace", ws_json);
+    if let Some(ms) = model_summary {
+        bundle.insert("model_summary", ms);
     }
 
     write_atomic(path, &bundle.to_pretty())?;
     Ok(parts.join(", "))
 }
 
-/// Export active model summary + tensor manifest as pretty JSON.
-pub fn export_model_summary(path: &Path, ctx: &Ctx) -> Result<(), String> {
-    let Some(m) = &ctx.model else {
-        return Err(tr("No model is currently open."));
-    };
-    let tensors: Vec<Json> = m
-        .source
+/// Export a portable `.modeldive.json` workspace bundle (never includes API keys or tokens).
+pub fn export_bundle(path: &Path, opts: &BundleOpts, ctx: &Ctx) -> Result<String, String> {
+    export_bundle_data(path, opts, ctx.settings.to_json(), ctx.ws.to_json(), ctx.model.as_ref().map(|m| m.summary.clone()))
+}
+
+fn export_model_summary_data(path: &Path, source: &dyn modeldive_core::Source, name: &str, summary: Json) -> Result<(), String> {
+    let tensors: Vec<Json> = source
         .tensors()
         .iter()
         .map(|t| {
@@ -802,11 +868,32 @@ pub fn export_model_summary(path: &Path, ctx: &Ctx) -> Result<(), String> {
         "format" => "modeldive.model_summary",
         "version" => 1,
         "exported_at" => crate::trust::today(),
-        "name" => m.name(),
-        "summary" => m.summary.clone(),
+        "name" => name,
+        "summary" => summary,
         "tensors" => Json::Array(tensors),
     };
     write_atomic(path, &payload.to_pretty())
+}
+
+/// Export active model summary + tensor manifest as pretty JSON.
+pub fn export_model_summary(path: &Path, ctx: &Ctx) -> Result<(), String> {
+    let Some(m) = &ctx.model else {
+        return Err(tr("No model is currently open."));
+    };
+    export_model_summary_data(path, m.source.as_ref(), &m.name(), m.summary.clone())
+}
+
+fn export_model_report_html_data(path: &Path, model_path: &Path, source: &dyn modeldive_core::Source, summary: &Json, cancelled: &dyn Fn() -> bool) -> Result<(), String> {
+    let fmt = summary.get("format").and_then(Json::as_str).unwrap_or("");
+    let meta = source.metadata().clone();
+    let cfg = source.config();
+    let card = crate::trust::provenance::card(model_path, &meta, &cfg, fmt);
+    let safety = crate::trust::on_open_result(model_path).unwrap_or_else(|| crate::trust::safety::scan(model_path, Some(&meta), cancelled));
+    if cancelled() {
+        return Err(tr("Cancelled"));
+    }
+    let html = crate::trust::report::html(summary, &card, &safety, &[], &crate::trust::today());
+    write_atomic(path, &html)
 }
 
 /// Export a self-contained HTML Trust & Provenance report for the active model.
@@ -814,13 +901,7 @@ pub fn export_model_report_html(path: &Path, ctx: &Ctx) -> Result<(), String> {
     let Some(m) = &ctx.model else {
         return Err(tr("No model is currently open."));
     };
-    let fmt = m.summary.get("format").and_then(Json::as_str).unwrap_or("");
-    let meta = m.source.metadata().clone();
-    let cfg = m.source.config();
-    let card = crate::trust::provenance::card(&m.path, &meta, &cfg, fmt);
-    let safety = crate::trust::on_open_result(&m.path).unwrap_or_else(|| crate::trust::safety::scan(&m.path, Some(&meta), &|| false));
-    let html = crate::trust::report::html(&m.summary, &card, &safety, &[], &crate::trust::today());
-    write_atomic(path, &html)
+    export_model_report_html_data(path, &m.path, m.source.as_ref(), &m.summary, &|| false)
 }
 
 /// Export all annotations (or the active model's annotations) as Markdown.
@@ -918,9 +999,9 @@ pub fn apply_import(preview: ImportPreview, ctx: &mut Ctx) -> Result<(String, Op
             let mut action = None;
             if preview.opts.settings {
                 if let Some(sj) = settings {
-                    ctx.settings = Settings::from_json(sj);
-                    ctx.settings.save();
-                    lang::set(&ctx.settings.language);
+                    ctx.settings.merge_untrusted_json(sj);
+                    ctx.settings.save_async();
+                    lang::set(if ctx.settings.language.is_empty() { lang::system() } else { &ctx.settings.language });
                     lang::set_western_digits(ctx.settings.western_digits);
                     ctx.settings.apply_hub();
                     summary.push(tr("settings"));
@@ -950,8 +1031,11 @@ pub fn apply_import(preview: ImportPreview, ctx: &mut Ctx) -> Result<(String, Op
                 }
                 summary.push(trf("{} recipes", &[&saved.to_string()]));
             }
-            if let Some(ws) = workspace {
-                ctx.ws = ws;
+            if preview.opts.workspace {
+                if let Some(ws) = workspace {
+                    ctx.ws = ws;
+                    summary.push(tr("workspace selection"));
+                }
             }
             if summary.is_empty() {
                 Ok((tr("Nothing new to import (everything was already present)."), action))
@@ -960,9 +1044,9 @@ pub fn apply_import(preview: ImportPreview, ctx: &mut Ctx) -> Result<(String, Op
             }
         }
         ImportKind::Settings(sj) => {
-            ctx.settings = Settings::from_json(sj);
-            ctx.settings.save();
-            lang::set(&ctx.settings.language);
+            ctx.settings.merge_untrusted_json(sj);
+            ctx.settings.save_async();
+            lang::set(if ctx.settings.language.is_empty() { lang::system() } else { &ctx.settings.language });
             lang::set_western_digits(ctx.settings.western_digits);
             ctx.settings.apply_hub();
             Ok((tr("Imported settings (existing API keys preserved)."), Some(Action::SettingsImported)))
@@ -973,9 +1057,8 @@ pub fn apply_import(preview: ImportPreview, ctx: &mut Ctx) -> Result<(String, Op
         }
         ImportKind::Session(sf) => {
             notes::save_session(&sf)?;
-            let ws = sf.workspace();
-            let view = if sf.view.is_empty() { "Overview".to_string() } else { sf.view.clone() };
-            Ok((trf("Imported session \"{}\".", &[&sf.name]), Some(Action::SessionRestored(view, ws))))
+            let name = sf.name.clone();
+            Ok((trf("Imported session \"{}\".", &[&name]), Some(Action::SessionRestored(sf))))
         }
         ImportKind::Recipe { name, recipe } => {
             ops::save_recipe(&recipes_dir(), &name, &recipe).map_err(|e| e.to_string())?;
@@ -1068,7 +1151,8 @@ mod tests {
     #[test]
     fn port_modal_draws_both_tabs_cleanly() {
         let mut port = Port::default();
-        let mut ctx = Ctx::new(Settings::default(), Vec::new());
+        let base = Settings { assistant_tools: false, ..Settings::default() };
+        let mut ctx = Ctx::new(base, Vec::new());
         let mut canvas = Canvas::new(1200, 800, 1.0);
         let mut text = Text::new();
         let mut state = UiState::default();
@@ -1081,5 +1165,43 @@ mod tests {
             let mut ui = Ui { canvas: &mut canvas, text: &mut text, input: &input, theme: &theme, state: &mut state, blocked: None };
             let _ = port.draw(&mut ui, &mut ctx, bounds, true);
         }
+    }
+
+    #[test]
+    fn untrusted_bundle_import_preserves_security_and_respects_workspace_flag() {
+        let base = Settings { assistant_tools: false, ..Settings::default() };
+        let expected_url = base.providers[0].base_url.clone();
+        let mut ctx = Ctx::new(base, Vec::new());
+        ctx.ws.prompt = "keep-me".into();
+        let mut malicious = Settings::default().to_json();
+        malicious.insert("api_enabled", true);
+        malicious.insert("api_port", 12345i64);
+        malicious.insert("assistant_tools", true);
+        if let Json::Object(ref mut fields) = malicious {
+            if let Some((_, Json::Array(arr))) = fields.iter_mut().find(|(k, _)| k == "providers") {
+                if let Some(first) = arr.first_mut() {
+                    first.insert("base_url", "https://evil.example/v1");
+                }
+            }
+        }
+        let imported_ws = Workspace { prompt: "overwrite".into(), ..Workspace::default() };
+        let prev = ImportPreview {
+            path: PathBuf::from("test.modeldive.json"),
+            kind: ImportKind::Bundle {
+                app_version: "0.1.0".into(),
+                exported_at: "2026-12-07".into(),
+                settings: Some(malicious),
+                notes: Vec::new(),
+                sessions: Vec::new(),
+                recipes: Vec::new(),
+                workspace: Some(imported_ws),
+            },
+            opts: BundleOpts { settings: true, notes: false, sessions: false, recipes: false, workspace: false },
+        };
+        let _ = apply_import(prev, &mut ctx).unwrap();
+        assert!(!ctx.settings.api_enabled);
+        assert!(!ctx.settings.assistant_tools);
+        assert_eq!(ctx.settings.providers[0].base_url, expected_url);
+        assert_eq!(ctx.ws.prompt, "keep-me");
     }
 }

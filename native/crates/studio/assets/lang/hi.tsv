@@ -6452,7 +6452,6 @@ steered	संचालित
 scaled	गुणित
 patched	पैच किया
 added	जोड़ा
-away from	से दूर
 channel	चैनल
 Bioinformatics	बायोइन्फॉर्मेटिक्स
 Alignment	संरेखण
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	स्थानीय रूप से 40-पंक्तियों वाला ऑफ़लाइन AI मॉडल व प्रॉम्प्ट CSV बनाता है और तुरंत खोलता है
 Zero baseline	शून्य बेसलाइन
 votes	वोट
+ · ETA {}	 · शेष समय {}
+ · domain {}	 · डोमेन {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### शुरुआत करें\n- **मॉडल खोलें…**: स्थानीय `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` या `CoreML` फ़ाइलों को मिलीसेकंड में मेमोरी-मैप करता है।\n- **डेमो मॉडल आज़माएँ (तुरंत)**: ऑफ़लाइन 0.1 से. में एक वास्तविक 4-लेयर ट्रांसफ़ॉर्मर (<1 MB) बनाता है ताकि हर व्यू तुरंत काम करे।\n- **आप क्या करना चाहते हैं?**: ठीक उन्हीं व्यूज़ में चरण-दर-चरण मार्गदर्शिका खोलने के लिए कोई भी लक्ष्य चुनें।\n> किसी भी समय सीधे किसी टूल पर जाने के लिए `⌘K` दबाएँ, या Hugging Face URL चिपकाने के लिए `⌘V` दबाएँ।
+0 Crates	0 क्रेट्स
+1,041 Algos	1,041 एल्गोरिदम
+25 Langs	25 भाषाएँ
+25 Languages	25 भाषाएँ
+3-D & VR	3-D और VR
+36 Formats	36 फ़ॉर्मेट
+92 Views	92 व्यूज़
+Activation patching needs non-empty prompts.	एक्टिवेशन पैचिंग के लिए गैर-रिक्त प्रॉम्प्ट आवश्यक हैं।
+Active RAM: {} MB	सक्रिय RAM: {} MB
+Algorithms (1,041)	एल्गोरिदम (1,041)
+AlphaFold & Bio	AlphaFold और बायो
+AlphaFold 3-D Structure · pLDDT	AlphaFold 3-D संरचना · pLDDT
+An example produced no tokens.	एक उदाहरण ने कोई टोकन उत्पन्न नहीं किया।
+Animated CS + AlphaFold Bio	एनिमेटेड CS + AlphaFold बायो
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	दिखावट, भाषा, लेआउट और सैंपलिंग डिफ़ॉल्ट लागू करता है। प्रोवाइडर URL, सर्वर एक्सपोज़र और Keychain API कुंजियाँ अपरिवर्तित रहती हैं।
+Attention · L{}	अटेंशन · परत {}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	अपनी सेटिंग्स, नोट्स, सत्र, रेसिपी, रिपोर्ट, मॉडल और डेटासेट का बैकअप लें या साझा करें।
+CellGemma Perturb	CellGemma पर्टर्बेशन
+Claude & agent tools	Claude और एजेंट टूल
+Collecting experiment history and notes	प्रयोग इतिहास और नोट्स एकत्र किए जा रहे हैं
+Complexity Curves	जटिलता वक्र
+Concept words	अवधारणा शब्द
+Could not decompress gzip file: {}	gzip फ़ाइल को डीकंप्रेस नहीं किया जा सका: {}
+Counting workspace items	कार्यक्षेत्र आइटम गिने जा रहे हैं
+Decompressed file exceeds the 512 MB safety limit.	डीकंप्रेस की गई फ़ाइल 512 MB सुरक्षा सीमा से अधिक है।
+Entropy H(p)	एंट्रॉपी H(p)
+Exporting bundle	बंडल निर्यात किया जा रहा है
+Exporting model summary	मॉडल सारांश निर्यात किया जा रहा है
+Exporting model summary…	मॉडल सारांश निर्यात किया जा रहा है…
+Exporting report	रिपोर्ट निर्यात की जा रही है
+Exporting trust report	ट्रस्ट रिपोर्ट निर्यात की जा रही है
+Exporting workspace bundle…	कार्यक्षेत्र बंडल निर्यात किया जा रहा है…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	गाऊसी शोर
+Gene Token Shifts	जीन टोकन बदलाव
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	HTTP 206 स्ट्रीम
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	{} लेबल फेरबदल कितनी बार कम से कम उतना ही अच्छा प्रदर्शन कर पाए (परतों में बोनफ़ेरोनी-समायोजित)। बहुमत आधार के विरुद्ध सटीक द्विपद परीक्षण: p = {}।
+Installing update…	अपडेट इंस्टॉल हो रहा है…
+Interpretability · MRI · Plots	व्याख्यात्मकता · MRI · प्लॉट्स
+Live Sort & Graph Visualiser	लाइव सॉर्ट और ग्राफ़ विज़ुअलाइज़र
+LoRA Fine-Tune Loss	LoRA फ़ाइन-ट्यून लॉस
+Local Disk	स्थानीय डिस्क
+Logit Lens (L{})	लॉजिट लेंस (परत {})
+Loss: {}  ·  LoRA r=16	लॉस: {}  ·  LoRA r=16
+MCP Server	MCP सर्वर
+MRI Scan · WebXR Ready	MRI स्कैन · WebXR तैयार
+Memory Footprint	मेमोरी उपयोग
+Model size: {}	मॉडल आकार: {}
+Model weights: {}	मॉडल वेट्स: {}
+Models & datasets	मॉडल और डेटासेट
+More actions	अधिक क्रियाएँ
+Native RTL · Local API & MCP	मूल RTL · स्थानीय API और MCP
+Native RTL · العربية	मूल RTL · العربية
+No layer states were recorded.	कोई परत अवस्था रिकॉर्ड नहीं हुई।
+Opening bioinformatics file	बायोइन्फ़ॉर्मेटिक्स फ़ाइल खोली जा रही है
+Opening demo model	डेमो मॉडल खोला जा रहा है
+PDB comparison failed ({}): {}	PDB तुलना विफल ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	सेटिंग्स, नोट्स, सत्र और रेसिपी का पोर्टेबल बैकअप — सीक्रेट्स और API कुंजियाँ कभी शामिल नहीं होतीं।
+Preparing demo model	डेमो मॉडल तैयार किया जा रहा है
+Press Enter again to confirm: {}	पुष्टि के लिए फिर से Enter दबाएँ: {}
+Pure native Rust engine	शुद्ध मूल Rust इंजन
+RAM {}	RAM {}
+Reading plugins	प्लगइन पढ़े जा रहे हैं
+Report exported	रिपोर्ट निर्यात की गई
+Restore active workspace selection (prompt, layer, head, token)	सक्रिय कार्यक्षेत्र चयन पुनर्स्थापित करें (प्रॉम्प्ट, परत, हेड, टोकन)
+Safety scan complete	सुरक्षा स्कैन पूर्ण
+Scanning model and building report…	मॉडल स्कैन किया जा रहा है और रिपोर्ट बन रही है…
+Scanning model files	मॉडल फ़ाइलें स्कैन की जा रही हैं
+Target token id is outside the model vocabulary.	लक्ष्य टोकन ID मॉडल शब्दावली से बाहर है।
+Temperature: {}	तापमान: {}
+The encoder could not align a repeated token sequence within its context window.	एन्कोडर अपनी संदर्भ विंडो में दोहराए गए टोकन क्रम को संरेखित नहीं कर सका।
+This SAE has no features.	इस SAE में कोई फ़ीचर नहीं है।
+This model has no attention layers to classify.	इस मॉडल में वर्गीकृत करने के लिए कोई अटेंशन परत नहीं है।
+Top-5 Next Token	शीर्ष-5 अगला टोकन
+Update available (v{})	अपडेट उपलब्ध (v{})
+Update cancelled.	अपडेट रद्द किया गया।
+Video recording requires macOS	वीडियो रिकॉर्डिंग के लिए macOS आवश्यक है
+View-aware assistant	व्यू-सचेत सहायक
+Waiting for +GENE / −GENE tokens	+GENE / −GENE टोकन की प्रतीक्षा
+Walk-inside world · WebXR	वॉक-इनसाइड दुनिया · WebXR
+Writing report	रिपोर्ट लिखी जा रही है
+Zero-Copy Vault	ज़ीरो-कॉपी वॉल्ट
+attention received {}	प्राप्त अटेंशन {}
+chain {} residue {} {} · {}	शृंखला {} अवशेष {} {} · {}
+coil	कुंडली
+helix	हेलिक्स
+layer {} (no attention)	परत {} (कोई अटेंशन नहीं)
+mmap · zero-copy	mmap · ज़ीरो-कॉपी
+mutation sensitivity {} (mean |Δ log p|)	उत्परिवर्तन संवेदनशीलता {} (औसत |Δ log p|)
+n < 2	n < 2
+strand	स्ट्रैंड
+workspace selection	कार्यक्षेत्र चयन
+{} background jobs are still running — close again within 5 s to quit anyway.	{} पृष्ठभूमि कार्य अभी भी चल रहे हैं — फिर भी बाहर निकलने के लिए 5 से. के भीतर दोबारा बंद करें।
+{} · {} residues	{} · {} अवशेष
+⚡ Opens in < 50 ms	⚡ < 50 ms में खुलता है
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (HTSAT + RoBERTa ज़ीरो-शॉट ऑडियो–टेक्स्ट), और wav2vec 2.0 / HuBERT / WavLM वर्गीकरण तथा एम्बेडिंग मूल रूप से चलते हैं; BEATs और ओमनी ऑडियो टॉवर अभी नहीं
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	प्रोटीन, डीएनए या एकल-कोशिका जीन प्रोग्रामों पर आधारित भाषा मॉडल (ESM-2, Nucleotide Transformer, CellGemma)।
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	ESM-2 प्रोटीन भाषा मॉडल (मास्क्ड-एलएम, संपर्क, उत्परिवर्तन स्कैन, एम्बेडिंग), डीएनए/जीन एन्कोडर (DNABERT, Nucleotide Transformer, scBERT), और CellGemma एकल-कोशिका पर्टर्बेशन मॉडल मूल रूप से चलते हैं; ESMFold, ESM-1b और Evo केवल निरीक्षण हेतु हैं

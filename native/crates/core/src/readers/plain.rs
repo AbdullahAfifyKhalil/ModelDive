@@ -68,7 +68,7 @@ impl PlainSource {
         let fits = offset.checked_add(nbytes).is_some_and(|e| e <= self.blob.len());
         let decodable = match enc {
             Enc::Ggml(t) => t <= 1 || super::quant::can_decode(t) && numel.is_multiple_of(layout(enc).map_or(1, |l| l.0 as u64)),
-            Enc::GgmlLegacy(_) => numel.is_multiple_of(32),
+            Enc::GgmlLegacy(_) => numel.is_multiple_of(layout(enc).map_or(32, |l| l.0 as u64)),
             _ => true,
         };
         if !fits {

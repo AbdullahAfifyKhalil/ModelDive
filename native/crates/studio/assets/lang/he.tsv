@@ -6452,7 +6452,6 @@ steered	הוטה
 scaled	הוכפל
 patched	הוחלף
 added	נוסף
-away from	הרחק מ
 channel	ערוץ
 Bioinformatics	ביואינפורמטיקה
 Alignment	יישור
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	יוצר מקומית קובץ CSV לא מקוון בן 40 שורות של מודלי AI ופרומפטים ופותח אותו מיד
 Zero baseline	קו בסיס אפס
 votes	הצבעות
+ · ETA {}	 · נותר {}
+ · domain {}	 · תחום {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### התחלה מהירה\n- **פתח מודל…**: ממפה לזיכרון קבצי `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` או `CoreML` מקומיים תוך אלפיות שנייה.\n- **נסה מודל הדגמה (מיידי)**: יוצר ללא חיבור טרנספורמר אמיתי בן 4 שכבות (<1 MB) תוך 0.1 שנ׳ כדי שכל התצוגות יעבדו מיד.\n- **מה ברצונך לעשות?**: בחר יעד להפעלת סרגל מודרך צעד אחר צעד בדיוק על התצוגות הנחוצות.\n> לחץ `⌘K` בכל עת כדי לקפוץ לכל כלי בחיפוש חופשי, או `⌘V` להדבקת כתובת Hugging Face.
+0 Crates	0 חבילות
+1,041 Algos	1,041 אלגוריתמים
+25 Langs	25 שפות
+25 Languages	25 שפות
+3-D & VR	תלת-ממד ו-VR
+36 Formats	36 פורמטים
+92 Views	92 תצוגות
+Activation patching needs non-empty prompts.	הטלאת אקטיבציות דורשת פרומפטים לא ריקים.
+Active RAM: {} MB	זיכרון פעיל: {} MB
+Algorithms (1,041)	אלגוריתמים (1,041)
+AlphaFold & Bio	AlphaFold וביולוגיה
+AlphaFold 3-D Structure · pLDDT	מבנה תלת-ממד AlphaFold · pLDDT
+An example produced no tokens.	דוגמה אחת לא יצרה טוקנים.
+Animated CS + AlphaFold Bio	מדעי המחשב מונפשים + AlphaFold
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	מחיל ברירות מחדל למראה, שפה, פריסה ודגימה. כתובות ספקים, חשיפת שרת ומפתחות API ב-Keychain אינם משתנים.
+Attention · L{}	קשב · שכבה {}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	גבה או שתף את ההגדרות, ההערות, הסשנים, המתכונים, הדוחות, המודלים ומאגרי הנתונים שלך.
+CellGemma Perturb	הפרעת CellGemma
+Claude & agent tools	כלי Claude וסוכנים
+Collecting experiment history and notes	אוסף היסטוריית ניסויים והערות
+Complexity Curves	עקומות סיבוכיות
+Concept words	מילות מושג
+Could not decompress gzip file: {}	לא ניתן היה לחלץ קובץ gzip: {}
+Counting workspace items	סופר פריטי סביבת עבודה
+Decompressed file exceeds the 512 MB safety limit.	הקובץ המחולץ חורג ממגבלת הבטיחות של 512 MB.
+Entropy H(p)	אנטרופיה H(p)
+Exporting bundle	מייצא חבילה
+Exporting model summary	מייצא סיכום מודל
+Exporting model summary…	מייצא סיכום מודל…
+Exporting report	מייצא דוח
+Exporting trust report	מייצא דוח אמון
+Exporting workspace bundle…	מייצא חבילת סביבת עבודה…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	רעש גאוסי
+Gene Token Shifts	הסטות טוקני גנים
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	הזרמת HTTP 206
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	כמה פעמים {} ערבובי תוויות הגיעו לפחות לאותה תוצאה (תיקון בונפרוני בין שכבות). מבחן בינומי מדויק מול בסיס הרוב: p = {}.
+Installing update…	מתקין עדכון…
+Interpretability · MRI · Plots	פרשנות · MRI · תרשימים
+Live Sort & Graph Visualiser	מדגים חי למיון וגרפים
+LoRA Fine-Tune Loss	הפסד כוונון עדין LoRA
+Local Disk	דיסק מקומי
+Logit Lens (L{})	עדשת לוגיטים (שכבה {})
+Loss: {}  ·  LoRA r=16	הפסד: {}  ·  LoRA r=16
+MCP Server	שרת MCP
+MRI Scan · WebXR Ready	סריקת MRI · מוכן ל-WebXR
+Memory Footprint	טביעת זיכרון
+Model size: {}	גודל מודל: {}
+Model weights: {}	משקולות מודל: {}
+Models & datasets	מודלים ומאגרי נתונים
+More actions	פעולות נוספות
+Native RTL · Local API & MCP	RTL טבעי · API מקומי ו-MCP
+Native RTL · العربية	RTL טבעי · العربية
+No layer states were recorded.	לא תועדו מצבי שכבות.
+Opening bioinformatics file	פותח קובץ ביואינפורמטיקה
+Opening demo model	פותח מודל הדגמה
+PDB comparison failed ({}): {}	השוואת PDB נכשלה ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	גיבוי נייד של הגדרות, הערות, סשנים ומתכונים — סודות ומפתחות API אינם נכללים לעולם.
+Preparing demo model	מכין מודל הדגמה
+Press Enter again to confirm: {}	לחץ Enter שוב לאישור: {}
+Pure native Rust engine	מנוע Rust טבעי טהור
+RAM {}	RAM {}
+Reading plugins	קורא תוספים
+Report exported	הדוח יוצא
+Restore active workspace selection (prompt, layer, head, token)	שחזור בחירת סביבת העבודה הפעילה (פרומפט, שכבה, ראש, טוקן)
+Safety scan complete	סריקת הבטיחות הושלמה
+Scanning model and building report…	סורק מודל ובונה דוח…
+Scanning model files	סורק קובצי מודל
+Target token id is outside the model vocabulary.	מזהה טוקן היעד מחוץ לאוצר המילים של המודל.
+Temperature: {}	טמפרטורה: {}
+The encoder could not align a repeated token sequence within its context window.	המקודד לא הצליח ליישר רצף טוקנים חוזר בתוך חלון ההקשר שלו.
+This SAE has no features.	ל-SAE זה אין מאפיינים.
+This model has no attention layers to classify.	למודל זה אין שכבות קשב לסיווג.
+Top-5 Next Token	5 הטוקנים הבאים המובילים
+Update available (v{})	עדכון זמין (v{})
+Update cancelled.	העדכון בוטל.
+Video recording requires macOS	הקלטת וידאו דורשת macOS
+View-aware assistant	עוזר מודע לתצוגה
+Waiting for +GENE / −GENE tokens	ממתין לטוקני +GENE / −GENE
+Walk-inside world · WebXR	עולם תלת-ממד אינטראקטיבי · WebXR
+Writing report	כותב דוח
+Zero-Copy Vault	כספת ללא העתקה
+attention received {}	קשב שהתקבל {}
+chain {} residue {} {} · {}	שרשרת {} שייר {} {} · {}
+coil	לולאה
+helix	סליל
+layer {} (no attention)	שכבה {} (ללא קשב)
+mmap · zero-copy	mmap · ללא העתקה
+mutation sensitivity {} (mean |Δ log p|)	רגישות למוטציה {} (ממוצע |Δ log p|)
+n < 2	n < 2
+strand	גדיל
+workspace selection	בחירת סביבת העבודה
+{} background jobs are still running — close again within 5 s to quit anyway.	{} משימות רקע עדיין פועלות — סגור שוב תוך 5 שנ׳ כדי לצאת בכל זאת.
+{} · {} residues	{} · {} שיירים
+⚡ Opens in < 50 ms	⚡ נפתח תוך < 50 מ״ש
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (אודיו–טקסט אפס-דוגמאות עם HTSAT + RoBERTa) וכן סיווג והטמעות של wav2vec 2.0 / HuBERT / WavLM רצים באופן טבעי; BEATs ומגדלי האודיו הכלליים עדיין לא
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	מודל שפה על חלבונים, DNA או תוכניות גנים של תא בודד (ESM-2, Nucleotide Transformer, CellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	מודלי שפת החלבון ESM-2 (מודל ממוסך, מגעים, סריקת מוטציות, הטמעות), מקודדי DNA/גנים (DNABERT, Nucleotide Transformer, scBERT) ומודלי הפרעת תא בודד CellGemma רצים באופן טבעי; ESMFold, ESM-1b ו-Evo הם לבחינה בלבד

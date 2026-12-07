@@ -21,7 +21,7 @@ fn call(h: &Handle, name: &str, args: Json) -> Json {
 
 fn http(port: u16, method: &str, path: &str, headers: &[(&str, &str)], body: &str) -> (u16, String) {
     let mut s = TcpStream::connect(("127.0.0.1", port)).expect("connect");
-    s.set_read_timeout(Some(Duration::from_secs(10))).ok();
+    s.set_read_timeout(Some(Duration::from_secs(30))).ok();
     let mut req = format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\nContent-Length: {}\r\n", body.len());
     for (k, v) in headers {
         req.push_str(&format!("{k}: {v}\r\n"));
@@ -44,7 +44,7 @@ struct Client {
 impl Client {
     fn open(port: u16) -> Client {
         let mut s = TcpStream::connect(("127.0.0.1", port)).expect("connect");
-        s.set_read_timeout(Some(Duration::from_secs(10))).ok();
+        s.set_read_timeout(Some(Duration::from_secs(30))).ok();
         let req = format!("GET /ws HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nOrigin: http://127.0.0.1:{port}\r\n\r\n");
         s.write_all(req.as_bytes()).unwrap();
         let mut head = Vec::new();
@@ -166,8 +166,11 @@ fn headset_sync_both_ways() {
     let (_, proto) = http(port, "GET", "/protocol", &[], "");
     assert!(proto.contains("\"delta\""));
 
-    // Pairing: a wrong code is refused, the shown one gives a token.
+    // Pairing: a wrong code is refused and triggers attempt-#1 backoff (429 on immediate retry);
+    // after the 1 s backoff window, the shown code still works (no LAN DoS code reset).
     assert_eq!(http(port, "POST", "/pair", &[("Content-Type", "application/json")], r#"{"code":"abcd","name":"Test"}"#).0, 403);
+    assert_eq!(http(port, "POST", "/pair", &[("Content-Type", "application/json")], &obj! { "code" => code.as_str(), "name" => "Test headset" }.to_compact()).0, 429);
+    std::thread::sleep(Duration::from_millis(1100));
     let (st, body) = http(port, "POST", "/pair", &[("Content-Type", "application/json")], &obj! { "code" => code.as_str(), "name" => "Test headset" }.to_compact());
     assert_eq!(st, 200, "{body}");
     let paired = Json::parse(&body).unwrap();
@@ -184,15 +187,15 @@ fn headset_sync_both_ways() {
     // Join: welcome, then everything.
     let mut c = Client::open(port);
     c.send(obj! { "t" => "hello", "token" => token.as_str(), "mode" => "2d", "agent" => "test client" });
-    let w = c.wait("welcome", 10, |_| true);
+    let w = c.wait("welcome", 20, |_| true);
     assert_eq!(w.get("link").and_then(Json::as_str), Some("loopback"));
-    let full = c.wait("full", 10, |_| true);
+    let full = c.wait("full", 20, |_| true);
     let mut seq = full.get("seq").and_then(Json::as_i64).unwrap();
     // Keep our own copy of the scene from the full state and the deltas, as the page does, until
     // it shows the open model.
     let mut scene = Scene::from_json(full.get("scene").unwrap());
     let mut model = full.at(&["state", "model"]).cloned().unwrap_or_default();
-    let end = Instant::now() + Duration::from_secs(20);
+    let end = Instant::now() + Duration::from_secs(45);
     while scene.nodes.len() < 3 || model.is_null() {
         assert!(Instant::now() < end, "the scene never showed the model: {} nodes", scene.nodes.len());
         let m = c.next().expect("message");

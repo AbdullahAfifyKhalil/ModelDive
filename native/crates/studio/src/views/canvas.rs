@@ -623,7 +623,12 @@ impl Canvas {
         let t = ui.theme.clone();
         let dw = disclosure_width(ui).min(r.w * 0.35);
         let avail_w = (r.w - dw - 8.0).max(80.0);
+        self.advanced = ctx.settings.advanced_controls;
         disclosure_toggle(ui, ui.at(r, r.w - dw, dw, r.y + 1.0, (r.h - 2.0).max(24.0)), &mut self.advanced);
+        if self.advanced != ctx.settings.advanced_controls {
+            ctx.settings.advanced_controls = self.advanced;
+            ctx.settings.save_async();
+        }
 
         let mut dx = 0.0f32;
         let running = self.running();

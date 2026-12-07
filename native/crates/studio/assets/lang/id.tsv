@@ -6452,7 +6452,6 @@ steered	diarahkan
 scaled	diskalakan
 patched	ditambal
 added	ditambahkan
-away from	menjauhi
 channel	kanal
 Bioinformatics	Bioinformatika
 Alignment	Penjajaran
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	Menulis CSV offline 40 baris berisi model & prompt AI secara lokal dan langsung membukanya
 Zero baseline	Baseline nol
 votes	suara
+ · ETA {}	 · ETA {}
+ · domain {}	 · domain {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Memulai\n- **Buka model…**: Memetakan file lokal `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, atau `CoreML` ke memori dalam milidetik.\n- **Coba Model Demo (Instan)**: Membuat Transformer 4 lapis nyata (<1 MB) secara luring dalam 0,1 dtk agar semua tampilan langsung bekerja.\n- **Apa yang ingin Anda lakukan?**: Pilih tujuan apa pun untuk meluncurkan panduan langkah demi langkah pada tampilan yang tepat.\n> Tekan `⌘K` kapan saja untuk melompat ke alat mana pun, atau `⌘V` untuk menempelkan URL Hugging Face.
+0 Crates	0 crate
+1,041 Algos	1.041 algoritme
+25 Langs	25 bahasa
+25 Languages	25 bahasa
+3-D & VR	3-D & VR
+36 Formats	36 format
+92 Views	92 tampilan
+Activation patching needs non-empty prompts.	Patching aktivasi memerlukan prompt yang tidak kosong.
+Active RAM: {} MB	RAM aktif: {} MB
+Algorithms (1,041)	Algoritme (1.041)
+AlphaFold & Bio	AlphaFold & Bio
+AlphaFold 3-D Structure · pLDDT	Struktur 3-D AlphaFold · pLDDT
+An example produced no tokens.	Satu contoh tidak menghasilkan token.
+Animated CS + AlphaFold Bio	CS Animasi + AlphaFold Bio
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	Menerapkan tampilan, bahasa, tata letak, dan default sampling. URL penyedia, paparan server, dan kunci API Keychain tidak diubah.
+Attention · L{}	Perhatian · L{}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	Cadangkan atau bagikan pengaturan, catatan, sesi, resep, laporan, model, dan dataset Anda.
+CellGemma Perturb	Perturbasi CellGemma
+Claude & agent tools	Alat Claude & agen
+Collecting experiment history and notes	Mengumpulkan riwayat eksperimen dan catatan
+Complexity Curves	Kurva kompleksitas
+Concept words	Kata konsep
+Could not decompress gzip file: {}	Gagal mendekompresi file gzip: {}
+Counting workspace items	Menghitung item ruang kerja
+Decompressed file exceeds the 512 MB safety limit.	File hasil dekompresi melebihi batas keamanan 512 MB.
+Entropy H(p)	Entropi H(p)
+Exporting bundle	Mengekspor bundel
+Exporting model summary	Mengekspor ringkasan model
+Exporting model summary…	Mengekspor ringkasan model…
+Exporting report	Mengekspor laporan
+Exporting trust report	Mengekspor laporan kepercayaan
+Exporting workspace bundle…	Mengekspor bundel ruang kerja…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	Derau Gaussian
+Gene Token Shifts	Pergeseran Token Gen
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	Aliran HTTP 206
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	Seberapa sering {} pengacakan label mencapai hasil setidaknya sama baiknya (penyesuaian Bonferroni antar lapisan). Uji binomial eksak terhadap baseline mayoritas: p = {}.
+Installing update…	Memasang pembaruan…
+Interpretability · MRI · Plots	Interpretabilitas · MRI · Grafik
+Live Sort & Graph Visualiser	Visualisator Urut & Graf Langsung
+LoRA Fine-Tune Loss	Loss Fine-Tune LoRA
+Local Disk	Disk lokal
+Logit Lens (L{})	Lensa Logit (L{})
+Loss: {}  ·  LoRA r=16	Loss: {}  ·  LoRA r=16
+MCP Server	Server MCP
+MRI Scan · WebXR Ready	Pemindaian MRI · Siap WebXR
+Memory Footprint	Jejak memori
+Model size: {}	Ukuran model: {}
+Model weights: {}	Bobot model: {}
+Models & datasets	Model & dataset
+More actions	Tindakan lainnya
+Native RTL · Local API & MCP	RTL asli · API Lokal & MCP
+Native RTL · العربية	RTL asli · العربية
+No layer states were recorded.	Tidak ada status lapisan yang direkam.
+Opening bioinformatics file	Membuka file bioinformatika
+Opening demo model	Membuka model demo
+PDB comparison failed ({}): {}	Perbandingan PDB gagal ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	Cadangan portabel pengaturan, catatan, sesi & resep — rahasia dan kunci API tidak pernah disertakan.
+Preparing demo model	Menyiapkan model demo
+Press Enter again to confirm: {}	Tekan Enter lagi untuk konfirmasi: {}
+Pure native Rust engine	Mesin Rust asli murni
+RAM {}	RAM {}
+Reading plugins	Membaca plugin
+Report exported	Laporan diekspor
+Restore active workspace selection (prompt, layer, head, token)	Pulihkan pilihan ruang kerja aktif (prompt, lapisan, kepala, token)
+Safety scan complete	Pemindaian keamanan selesai
+Scanning model and building report…	Memindai model dan menyusun laporan…
+Scanning model files	Memindai file model
+Target token id is outside the model vocabulary.	ID token target berada di luar kosakata model.
+Temperature: {}	Suhu: {}
+The encoder could not align a repeated token sequence within its context window.	Encoder tidak dapat menyelaraskan urutan token berulang dalam jendela konteksnya.
+This SAE has no features.	SAE ini tidak memiliki fitur.
+This model has no attention layers to classify.	Model ini tidak memiliki lapisan perhatian untuk diklasifikasikan.
+Top-5 Next Token	5 Token Berikutnya Teratas
+Update available (v{})	Pembaruan tersedia (v{})
+Update cancelled.	Pembaruan dibatalkan.
+Video recording requires macOS	Perekaman video memerlukan macOS
+View-aware assistant	Asisten sadar tampilan
+Waiting for +GENE / −GENE tokens	Menunggu token +GENE / −GENE
+Walk-inside world · WebXR	Dunia jelajah 3-D · WebXR
+Writing report	Menulis laporan
+Zero-Copy Vault	Brankas Zero-Copy
+attention received {}	perhatian diterima {}
+chain {} residue {} {} · {}	rantai {} residu {} {} · {}
+coil	kumparan
+helix	heliks
+layer {} (no attention)	lapisan {} (tanpa perhatian)
+mmap · zero-copy	mmap · zero-copy
+mutation sensitivity {} (mean |Δ log p|)	sensitivitas mutasi {} (rata-rata |Δ log p|)
+n < 2	n < 2
+strand	untai
+workspace selection	pilihan ruang kerja
+{} background jobs are still running — close again within 5 s to quit anyway.	{} tugas latar belakang masih berjalan — tutup lagi dalam 5 dtk untuk tetap keluar.
+{} · {} residues	{} · {} residu
+⚡ Opens in < 50 ms	⚡ Terbuka dalam < 50 ms
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (audio–teks zero-shot HTSAT + RoBERTa), serta klasifikasi dan embedding wav2vec 2.0 / HuBERT / WavLM berjalan secara asli; BEATs dan menara audio omni belum
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Model bahasa untuk protein, DNA, atau program gen sel tunggal (ESM-2, Nucleotide Transformer, CellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	Model bahasa protein ESM-2 (masked-LM, kontak, pemindaian mutasi, embedding), encoder DNA/gen (DNABERT, Nucleotide Transformer, scBERT), dan model perturbasi sel tunggal CellGemma berjalan secara asli; ESMFold, ESM-1b, dan Evo hanya untuk inspeksi

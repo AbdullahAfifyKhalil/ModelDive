@@ -148,6 +148,11 @@ impl View for Profiler {
     fn busy(&self) -> bool {
         self.pending || self.job.as_ref().is_some_and(|j| j.result.is_none())
     }
+    fn reset(&mut self) {
+        self.job = None;
+        self.pending = false;
+        self.started = false;
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         let Some(r) = self.result() else { return "Profiler: not run yet.".into() };
         let d = r.get("decode").cloned().unwrap_or(Json::Null);

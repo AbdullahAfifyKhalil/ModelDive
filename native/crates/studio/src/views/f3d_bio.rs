@@ -150,30 +150,109 @@ fn top_tokens(e: &Engine, v: &[f32], k: usize, largest: bool) -> Vec<(String, f3
     idx.into_iter().take(k).map(|i| (e.tokenizer.decode(&[i as u32], false), v[i])).collect()
 }
 
+/// Linearized direct logit effect of a residual-stream direction `dir`:
+/// applies the model's `final_norm` linear gain (and LayerNorm centering, if applicable)
+/// before unembedding through `head` (or tied `embed`) with `logit_scale` and `final_softcap`.
+pub(crate) fn direct_logit_effect(m: &Model, dir: &[f32]) -> Vec<f32> {
+    let mut x = dir.to_vec();
+    if let Some(norm) = &m.final_norm {
+        if norm.kind == modeldive_engine::ops::NormKind::Layer && !x.is_empty() {
+            let mean = x.iter().sum::<f32>() / x.len() as f32;
+            for v in &mut x {
+                *v -= mean;
+            }
+        }
+        if let Some(w) = &norm.weight {
+            for (v, &wi) in x.iter_mut().zip(w.iter()) {
+                *v *= if norm.offset { 1.0 + wi } else { wi };
+            }
+        }
+    }
+    m.unembed(&x, 1)
+}
+
+/// Insert `(act, text_idx, tok_idx)` into a bounded descending top-K list.
+fn push_top_k(top: &mut Vec<(f32, u32, u16)>, item: (f32, u32, u16), k: usize) {
+    if k == 0 {
+        return;
+    }
+    if top.len() == k && item.0 <= top[k - 1].0 {
+        return;
+    }
+    let pos = top.iter().position(|x| item.0 > x.0).unwrap_or(top.len());
+    top.insert(pos, item);
+    if top.len() > k {
+        top.truncate(k);
+    }
+}
+
 /// The biography of `neuron` (None = the layer's most active) at `layer` over `texts`.
+/// Streams top-K activations per neuron in bounded memory rather than retaining the full
+/// `tokens × width` activation matrix across the corpus.
 pub fn biography(e: &Engine, layer: usize, neuron: Option<usize>, texts: &[String], probe: &str, live: &dyn Fn(usize, &[f32]) -> bool) -> Result<Bio, String> {
+    const TOP_K: usize = 12;
     let m = &e.model;
-    let mut fields: Vec<(Vec<u32>, Vec<f32>)> = Vec::new();
+    let mut all_ids: Vec<Vec<u32>> = Vec::with_capacity(texts.len());
     let mut peaks: Vec<f32> = Vec::new();
-    let mut width = 0;
+    let mut width = 0usize;
+    // When `neuron` is specified we only need its own acts & top-K; otherwise we stream a
+    // compact top-K buffer per neuron plus a bounded token sample for the winning neuron's histogram.
+    let mut chosen_acts: Vec<f32> = Vec::new();
+    let mut chosen_top: Vec<(f32, u32, u16)> = Vec::new();
+    let mut per_neuron_top: Vec<Vec<(f32, u32, u16)>> = Vec::new();
+    let mut sample_rows: Vec<Vec<f32>> = Vec::new();
+    let mut sample_cap = 0usize;
+    let mut tokens_seen = 0usize;
+
     for (i, text) in texts.iter().enumerate() {
         let ids = e.tokenizer.with_start(e.tokenizer.encode(text));
         let ids: Vec<u32> = ids.into_iter().take(128).collect();
         if ids.is_empty() {
             continue;
         }
+        let ti = all_ids.len() as u32;
         let mut cache = m.new_cache();
         let mut tr_ = Trace::default();
         m.forward(&ids, &mut cache, &Controls::default(), Record { states: true, parts: true, ..Default::default() }, &mut tr_).map_err(|x| x.to_string())?;
         let (inner, w) = layer_neurons(m, layer, &tr_.states, &tr_.attention_out, ids.len())?;
-        width = w;
-        peaks.resize(w, 0.0);
-        for row in inner.chunks(w) {
+        if width == 0 {
+            width = w;
+            peaks.resize(w, 0.0);
+            if let Some(j) = neuron {
+                if j >= w {
+                    return Err(trf("This layer has {} neurons.", &[&w]));
+                }
+            } else {
+                per_neuron_top = vec![Vec::with_capacity(TOP_K); w];
+                // Cap retained full rows for histogram sampling to <= ~8 MiB.
+                sample_cap = (2_000_000 / w.max(1)).clamp(16, 512);
+            }
+        }
+        for (tok_idx, row) in inner.chunks(w).enumerate() {
             for (p, &a) in peaks.iter_mut().zip(row) {
                 *p = p.max(a.abs());
             }
+            if let Some(j) = neuron {
+                let a = row[j];
+                chosen_acts.push(a);
+                push_top_k(&mut chosen_top, (a, ti, tok_idx as u16), TOP_K);
+            } else {
+                for (n_idx, &a) in row.iter().enumerate() {
+                    push_top_k(&mut per_neuron_top[n_idx], (a, ti, tok_idx as u16), TOP_K);
+                }
+                if sample_rows.len() < sample_cap {
+                    sample_rows.push(row.to_vec());
+                } else if sample_cap > 0 {
+                    // Deterministic reservoir replacement so large corpora keep a balanced histogram sample.
+                    let slot = (tokens_seen.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407) >> 32) % (tokens_seen + 1);
+                    if slot < sample_cap {
+                        sample_rows[slot].copy_from_slice(row);
+                    }
+                }
+            }
+            tokens_seen += 1;
         }
-        fields.push((ids, inner));
+        all_ids.push(ids);
         if !live(i + 1, &peaks) {
             return Err(tr("Stopped."));
         }
@@ -186,19 +265,30 @@ pub fn biography(e: &Engine, layer: usize, neuron: Option<usize>, texts: &[Strin
         Some(_) => return Err(trf("This layer has {} neurons.", &[&width])),
         None => (0..width).max_by(|a, b| peaks[*a].total_cmp(&peaks[*b])).unwrap_or(0),
     };
-    let mut hits = Vec::new();
-    let mut acts = Vec::new();
-    for (ti, (ids, inner)) in fields.iter().enumerate() {
-        for t in 0..ids.len() {
-            let a = inner[t * width + j];
-            acts.push(a);
+    let top_entries = if neuron.is_some() { chosen_top } else { std::mem::take(&mut per_neuron_top[j]) };
+    let acts = if neuron.is_some() {
+        chosen_acts
+    } else {
+        sample_rows.iter().map(|row| row[j]).collect()
+    };
+    let hits: Vec<Hit> = top_entries
+        .into_iter()
+        .map(|(act, ti, tok)| {
+            let ti = ti as usize;
+            let t = tok as usize;
+            let ids = &all_ids[ti];
             let from = t.saturating_sub(6);
-            hits.push(Hit { text: ti, token: t, act: a, before: e.tokenizer.decode(&ids[from..t], true), word: e.tokenizer.decode(&ids[t..t + 1], false), after: e.tokenizer.decode(&ids[t + 1..(t + 4).min(ids.len())], true) });
-        }
-    }
-    hits.sort_by(|a, b| b.act.total_cmp(&a.act));
-    hits.truncate(12);
-    // What it writes: column j of the down projection, through the output head.
+            Hit {
+                text: ti,
+                token: t,
+                act,
+                before: e.tokenizer.decode(&ids[from..t], true),
+                word: e.tokenizer.decode(&ids[t..t + 1], false),
+                after: e.tokenizer.decode(&ids[t + 1..(t + 4).min(ids.len())], true),
+            }
+        })
+        .collect();
+    // What it writes: column j of the down projection, through final_norm gain and the output head.
     let FeedForward::Dense(ff) = &m.blocks[layer].feed_forward else { return Err(tr("This layer has no dense MLP (mixture of experts or none).")) };
     let mut col = vec![0f32; m.hidden];
     let mut row = vec![0f32; ff.down.cols];
@@ -206,7 +296,7 @@ pub fn biography(e: &Engine, layer: usize, neuron: Option<usize>, texts: &[Strin
         ff.down.row(r, &mut row);
         *c = row[j];
     }
-    let logits = m.unembed(&col, 1);
+    let logits = direct_logit_effect(m, &col);
     let promotes = top_tokens(e, &logits, 8, true);
     let suppresses = top_tokens(e, &logits, 8, false);
     // Drive it: raise the neuron by twice its corpus peak on the probe prompt.

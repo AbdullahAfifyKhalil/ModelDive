@@ -18,16 +18,29 @@ const MAX_DEPTH: usize = 24;
 
 fn storage(kind: &str) -> Option<Storage> {
     Some(match kind {
-        "FloatStorage" => Storage::F32,
-        "DoubleStorage" => Storage::F64,
-        "HalfStorage" => Storage::F16,
-        "BFloat16Storage" => Storage::BF16,
-        "LongStorage" => Storage::I64,
-        "IntStorage" => Storage::I32,
-        "ShortStorage" => Storage::I16,
-        "CharStorage" => Storage::I8,
-        "ByteStorage" => Storage::U8,
-        "BoolStorage" => Storage::Bool,
+        "FloatStorage" | "float32" | "float" => Storage::F32,
+        "DoubleStorage" | "float64" | "double" => Storage::F64,
+        "HalfStorage" | "float16" | "half" => Storage::F16,
+        "BFloat16Storage" | "bfloat16" => Storage::BF16,
+        "ComplexFloatStorage" | "complex64" | "cfloat" => Storage::C64,
+        "ComplexDoubleStorage" | "complex128" | "cdouble" => Storage::C128,
+        "Float8_e4m3fnStorage" | "float8_e4m3fn" => Storage::F8E4M3,
+        "Float8_e5m2Storage" | "float8_e5m2" => Storage::F8E5M2,
+        "Float8_e4m3fnuzStorage" | "float8_e4m3fnuz" => Storage::F8E4M3FNUZ,
+        "Float8_e5m2fnuzStorage" | "float8_e5m2fnuz" => Storage::F8E5M2FNUZ,
+        "Float8_e8m0fnuStorage" | "float8_e8m0fnu" => Storage::F8E8M0,
+        "LongStorage" | "int64" | "long" => Storage::I64,
+        "IntStorage" | "int32" | "int" => Storage::I32,
+        "ShortStorage" | "int16" | "short" => Storage::I16,
+        "CharStorage" | "int8" => Storage::I8,
+        "ByteStorage" | "uint8" => Storage::U8,
+        "UInt16Storage" | "uint16" => Storage::U16,
+        "UInt32Storage" | "uint32" => Storage::U32,
+        "UInt64Storage" | "uint64" => Storage::U64,
+        "BoolStorage" | "bool" => Storage::Bool,
+        "QInt8Storage" | "qint8" => Storage::I8,
+        "QUInt8Storage" | "quint8" => Storage::U8,
+        "QInt32Storage" | "qint32" => Storage::I32,
         _ => return None,
     })
 }
@@ -39,6 +52,58 @@ struct TensorRef {
     offset: u64,
     shape: Vec<u64>,
     stride: Vec<u64>,
+    /// Optional per-tensor affine quantization `(scale, zero_point)` from `_rebuild_qtensor`.
+    qparams: Option<(f32, f32)>,
+}
+
+/// Extract `(storage_kind, key)` from a PyTorch storage argument (either a direct Persistent ID
+/// or a PyTorch 2.0+ `TypedStorage` wrapper around `UntypedStorage`).
+fn extract_storage(val: &Value) -> Option<(String, String)> {
+    match val {
+        Value::Persistent(pid) => {
+            let pid = pid.items()?;
+            let storage_kind = match pid.get(1)? {
+                Value::Global(_, name) => name.clone(),
+                Value::Str(s) => s.clone(),
+                _ => "UnknownStorage".into(),
+            };
+            let key = match pid.get(2)? {
+                Value::Str(s) => s.clone(),
+                Value::Int(i) => i.to_string(),
+                _ => return None,
+            };
+            Some((storage_kind, key))
+        }
+        Value::Call(_, args) => {
+            let (mut kind, key) = args.first().and_then(extract_storage)?;
+            if kind == "UntypedStorage" {
+                if let Some(dt) = args.get(1).and_then(dtype_from_value) {
+                    kind = dt;
+                }
+            }
+            Some((kind, key))
+        }
+        Value::Dict(entries) => {
+            let e = entries.borrow();
+            let args = e.iter().find(|(k, _)| k.as_str() == Some(pickle::ARGS_KEY)).and_then(|(_, v)| v.items())?;
+            let (mut kind, key) = args.first().and_then(extract_storage)?;
+            if kind == "UntypedStorage" {
+                if let Some(dt) = args.get(1).and_then(dtype_from_value) {
+                    kind = dt;
+                }
+            }
+            Some((kind, key))
+        }
+        _ => None,
+    }
+}
+
+fn dtype_from_value(v: &Value) -> Option<String> {
+    match v {
+        Value::Global(_, name) => Some(name.clone()),
+        Value::Str(s) => Some(s.strip_prefix("torch.").unwrap_or(s).to_string()),
+        _ => None,
+    }
 }
 
 /// If `value` is a recorded tensor rebuild, the tensor it describes.
@@ -48,32 +113,50 @@ fn tensor_ref(value: &Value) -> Option<TensorRef> {
     if module != "torch._utils" {
         return None;
     }
-    let args = match name.as_str() {
-        "_rebuild_tensor_v2" | "_rebuild_tensor" | "_rebuild_tensor_v3" => args.clone(),
+    let (args, is_v3, is_qtensor) = match name.as_str() {
+        "_rebuild_tensor_v2" | "_rebuild_tensor" => (args.clone(), false, false),
+        "_rebuild_tensor_v3" => (args.clone(), true, false),
+        "_rebuild_qtensor" => (args.clone(), false, true),
         // A tensor subclass: (function, type, function arguments, state).
         "_rebuild_from_type_v2" => return args.get(2).and_then(Value::items).and_then(|inner| tensor_ref(&Value::Call(Box::new(args[0].clone()), inner))),
         _ => return None,
     };
-    // The storage is a persistent id: ('storage', storage class, key, location, numel).
-    let Value::Persistent(pid) = args.first()? else { return None };
-    let pid = pid.items()?;
-    let storage_kind = match pid.get(1)? {
-        Value::Global(_, name) => name.clone(),
-        Value::Str(s) => s.clone(),
-        _ => "UnknownStorage".into(),
-    };
-    let key = match pid.get(2)? {
-        Value::Str(s) => s.clone(),
-        Value::Int(i) => i.to_string(),
-        _ => return None,
-    };
+    let (mut storage_kind, key) = extract_storage(args.first()?)?;
+    if storage_kind == "UntypedStorage" {
+        // `_rebuild_tensor_v3(..., dtype)` carries the dtype at arg 6 (or arg 4 for some wrappers).
+        let dtype_hint = if is_v3 {
+            args.get(6).and_then(dtype_from_value)
+        } else {
+            args.get(6).or_else(|| args.get(4)).and_then(dtype_from_value)
+        };
+        if let Some(dt) = dtype_hint {
+            storage_kind = dt;
+        }
+    }
     let offset = u64::try_from(args.get(1)?.as_int()?).ok()?;
     let shape: Vec<u64> = args.get(2)?.items()?.iter().map(|v| u64::try_from(v.as_int()?).ok()).collect::<Option<_>>()?;
     let stride: Vec<u64> = args.get(3)?.items()?.iter().map(|v| u64::try_from(v.as_int()?).ok()).collect::<Option<_>>()?;
     if stride.len() != shape.len() {
         return None;
     }
-    Some(TensorRef { storage_kind, key, offset, shape, stride })
+    let qparams = if is_qtensor {
+        args.get(4).and_then(Value::items).and_then(|qp| {
+            let scale = match qp.get(1)? {
+                Value::Float(f) => *f as f32,
+                Value::Int(i) => *i as f32,
+                _ => return None,
+            };
+            let zp = match qp.get(2)? {
+                Value::Int(i) => *i as f32,
+                Value::Float(f) => *f as f32,
+                _ => return None,
+            };
+            Some((scale, zp))
+        })
+    } else {
+        None
+    };
+    Some(TensorRef { storage_kind, key, offset, shape, stride, qparams })
 }
 
 fn key_text(key: &Value) -> String {
@@ -427,7 +510,15 @@ impl Source for TorchSource {
         let info = &self.tensors[index];
         check_range(info, start, count)?;
         let r = &self.refs[index];
-        let s = storage(&r.storage_kind).expect("readable");
+        let s = storage(&r.storage_kind).ok_or_else(|| Error::new(format!("Unsupported storage type {}", r.storage_kind)))?;
+        let apply_q = |mut v: Vec<f32>| -> Vec<f32> {
+            if let Some((scale, zp)) = r.qparams {
+                for x in &mut v {
+                    *x = (*x - zp) * scale;
+                }
+            }
+            v
+        };
         let size = s.size() as u64;
         if r.stride.len() != r.shape.len() {
             bail!("Tensor {name} has mismatched shape and stride lengths");
@@ -440,12 +531,12 @@ impl Source for TorchSource {
             let start_off = at.checked_add(byte_offset).ok_or_else(|| Error::new(format!("Storage offset overflow for {name}")))?;
             let contiguous = r.shape.is_empty() || r.stride == contiguous_strides(&r.shape);
             if contiguous {
-                return super::common::read_plain(&self.blob, start_off, s, start, count);
+                return super::common::read_plain(&self.blob, start_off, s, start, count).map(apply_q);
             }
             let raw = self.blob.read(start_off, extent_bytes)?;
             let mut values = Vec::new();
             s.decode(&raw, &mut values)?;
-            return gather_strided(&values, &r.shape, &r.stride, start, count);
+            return gather_strided(&values, &r.shape, &r.stride, start, count).map(apply_q);
         }
         let entry = self.storage_entry(&r.key)?;
         let contiguous = contiguous_strides(&r.shape);
@@ -458,7 +549,7 @@ impl Source for TorchSource {
 
         if is_contiguous {
             if let Some(base) = base {
-                return super::common::read_plain(&self.blob, base, s, start, count);
+                return super::common::read_plain(&self.blob, base, s, start, count).map(apply_q);
             }
         }
         // Compressed, or a strided view: gather the elements the view touches.
@@ -476,9 +567,9 @@ impl Source for TorchSource {
         if is_contiguous {
             let a = start as usize;
             let b = a.checked_add(count as usize).ok_or_else(|| Error::new(format!("Range overflow for {name}")))?;
-            return Ok(values.get(a..b).ok_or_else(|| Error::new(format!("Storage for {name} is truncated")))?.to_vec());
+            return Ok(apply_q(values.get(a..b).ok_or_else(|| Error::new(format!("Storage for {name} is truncated")))?.to_vec()));
         }
-        gather_strided(&values, &r.shape, &r.stride, start, count)
+        gather_strided(&values, &r.shape, &r.stride, start, count).map(apply_q)
     }
 }
 
@@ -788,7 +879,7 @@ fn legacy_tar(
         let offset = i64::from_le_bytes(tn_bytes[tpos..tpos + 8].try_into().unwrap()).max(0) as u64;
         tpos += 8;
         let storage_kind = storage_meta.get(&skey).map(|(k, _)| k.clone()).unwrap_or_else(|| "UnknownStorage".into());
-        tar_tensors.insert(tkey, TensorRef { storage_kind, key: skey, offset, shape, stride });
+        tar_tensors.insert(tkey, TensorRef { storage_kind, key: skey, offset, shape, stride, qparams: None });
     }
 
     // 3. Parse `pickle`: Python object graph referencing tensor IDs via PERSID/BINPERSID.

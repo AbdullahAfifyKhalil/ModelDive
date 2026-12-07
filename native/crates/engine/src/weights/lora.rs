@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use modeldive_analysis::linalg::{accumulate_gram, eigh, Matrix};
 use modeldive_core::{bail, obj, Error, Json, Result};
 
-use super::st_write::{Decl, Dtype, StWriter};
+use super::st_write::{Decl, Dtype, ShardedStWriter, StWriter, MAX_SHARD_BYTES};
 
 pub const DEFAULT_TARGETS: &[&str] = &["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"];
 
@@ -91,12 +91,32 @@ pub fn load(path: &Path) -> Result<Adapter> {
     Ok(Adapter { r, alpha, rslora, pairs, config })
 }
 
-/// Merge an adapter into its base model; writes safetensors (base dtype kept).
+fn unpermute_heads(config: &Json, name: &str) -> Option<usize> {
+    if config.get("modeldive_interleaved_rope").and_then(Json::as_bool) != Some(true) {
+        return None;
+    }
+    let heads = config.get("num_attention_heads").and_then(Json::as_i64).unwrap_or(0) as usize;
+    let kv_heads = config.get("num_key_value_heads").and_then(Json::as_i64).map(|v| v as usize).unwrap_or(heads);
+    if name.ends_with("self_attn.q_proj.weight") || name.ends_with("self_attn.q_proj.bias") {
+        (heads > 0).then_some(heads)
+    } else if name.ends_with("self_attn.k_proj.weight") || name.ends_with("self_attn.k_proj.bias") {
+        (kv_heads > 0).then_some(kv_heads)
+    } else {
+        None
+    }
+}
+
+/// Merge an adapter into its base model; writes sharded safetensors (`<= 4.5 GB` per shard, base dtype kept).
 pub fn merge(base: &Path, adapter: &Path, out: &Path, progress: &dyn Fn(f64, &str)) -> Result<Json> {
     let started = std::time::Instant::now();
     let ad = load(adapter)?;
     let src = crate::gguf::open(base)?;
-    let out = if out.extension().is_none() { out.join("model.safetensors") } else { out.to_path_buf() };
+    let config = src.config();
+    let (out_dir, single_file) = if out.extension().is_none() {
+        (out.to_path_buf(), Some(out.join("model.safetensors")))
+    } else {
+        (out.parent().unwrap_or(Path::new(".")).to_path_buf(), Some(out.to_path_buf()))
+    };
     let decls: Vec<Decl> = src.tensors().iter().map(|t| Decl::new(&t.name, &t.shape, Dtype::like(&t.dtype))).collect();
     let mut used = 0;
     for k in ad.pairs.keys() {
@@ -104,42 +124,50 @@ pub fn merge(base: &Path, adapter: &Path, out: &Path, progress: &dyn Fn(f64, &st
             bail!("The adapter changes {k}, which the base model does not have");
         }
     }
-    let part = out.with_extension("safetensors.part");
-    let mut w = StWriter::create(&part, decls.clone(), &[("format".into(), "pt".into())])?;
+    let groups: Vec<Vec<Decl>> = decls.iter().cloned().map(|d| vec![d]).collect();
+    let mut w = ShardedStWriter::create(&out_dir, single_file.as_deref(), groups, vec![("format".into(), "pt".into())], MAX_SHARD_BYTES)?;
     let total = decls.len();
-    let r = (|| -> Result<()> {
-        for (i, (t, d)) in src.tensors().iter().zip(&decls).enumerate() {
-            modeldive_core::stop::check()?;
-            let mut x = src.read_range(&t.name, 0, t.numel())?;
-            if let Some((a, b, r, cin, cout)) = ad.pairs.get(&t.name) {
-                let (rows, cols) = t.matrix_shape();
-                if rows as usize != *cout || cols as usize != *cin {
-                    bail!("{}: the adapter is {cout}×{cin}, the weight {rows}×{cols}", t.name);
-                }
-                let s = ad.scale(*r) as f32;
-                add_product(&mut x, b, a, *cout, *r, *cin, s);
-                used += 1;
-            }
-            let dt = Dtype::from_name(&d.dtype).unwrap_or(Dtype::F32);
-            let mut bytes = Vec::new();
-            dt.encode(&x, &mut bytes);
-            w.tensor(&bytes)?;
-            progress((i + 1) as f64 / total as f64, &t.name);
+    for (i, (t, d)) in src.tensors().iter().zip(&decls).enumerate() {
+        modeldive_core::stop::check()?;
+        let mut x = src.read_range(&t.name, 0, t.numel())?;
+        // Un-interleave Llama-style GGUF Q/K rows to standard Hugging Face half-split order before
+        // adding the HF-ordered PEFT LoRA delta and saving safetensors.
+        if let Some(h) = unpermute_heads(&config, &t.name) {
+            let cols = if t.shape.len() >= 2 { t.shape[1] as usize } else { 1 };
+            x = crate::train::lora::permute_rows(&x, h, cols, false);
         }
-        Ok(())
-    })();
-    if let Err(e) = r {
-        drop(w);
-        std::fs::remove_file(&part).ok();
-        return Err(e);
+        if let Some((a, b, r, cin, cout)) = ad.pairs.get(&t.name) {
+            let (rows, cols) = t.matrix_shape();
+            if rows as usize != *cout || cols as usize != *cin {
+                bail!("{}: the adapter is {cout}×{cin}, the weight {rows}×{cols}", t.name);
+            }
+            let s = ad.scale(*r) as f32;
+            add_product(&mut x, b, a, *cout, *r, *cin, s);
+            used += 1;
+        }
+        let dt = Dtype::from_name(&d.dtype).unwrap_or(Dtype::F32);
+        let mut bytes = Vec::with_capacity(x.len() * dt.size());
+        dt.encode(&x, &mut bytes);
+        w.tensor(&bytes)?;
+        progress((i + 1) as f64 / total.max(1) as f64, &t.name);
     }
-    let bytes = w.finish()?;
-    if let Err(e) = std::fs::rename(&part, &out) {
-        std::fs::remove_file(&part).ok();
-        return Err(e.into());
+    let (bytes, files) = w.finish()?;
+    super::tools::copy_sidecars(&src.folder(), &out_dir);
+    if !out_dir.join("config.json").exists() {
+        let mut c = config;
+        c.remove("modeldive_interleaved_rope");
+        modeldive_core::map::atomic_write(&out_dir.join("config.json"), c.to_pretty().as_bytes())?;
     }
-    super::tools::copy_sidecars(&src.folder(), out.parent().unwrap_or(Path::new(".")));
-    Ok(obj! { "file" => out.to_string_lossy().to_string(), "merged_matrices" => used as i64, "bytes" => bytes as i64, "rank" => ad.r as i64, "scale" => ad.scale(ad.r), "seconds" => started.elapsed().as_secs_f64() })
+    let primary = files.first().cloned().unwrap_or_else(|| out_dir.join("model.safetensors").to_string_lossy().to_string());
+    Ok(obj! {
+        "file" => primary,
+        "files" => Json::Array(files.into_iter().map(Json::Str).collect()),
+        "merged_matrices" => used as i64,
+        "bytes" => bytes as i64,
+        "rank" => ad.r as i64,
+        "scale" => ad.scale(ad.r),
+        "seconds" => started.elapsed().as_secs_f64(),
+    })
 }
 
 /// x (out×in) += s · B (out×r) · A (r×in).
@@ -171,14 +199,194 @@ pub fn add_product(x: &mut [f32], b: &[f32], a: &[f32], out: usize, r: usize, ci
 struct SharedF32(*mut f32);
 unsafe impl Sync for SharedF32 {}
 
+/// Thin QR factorisation (modified Gram–Schmidt with re-orthogonalisation) of a row-major
+/// `m × k` matrix `mat` (`m >= k`): returns `(Q [m × k], R [k × k])` in f64 with `Qᵀ Q = I`
+/// and `mat = Q · R`.
+fn thin_qr(mat: &[f64], m: usize, k: usize) -> (Vec<f64>, Vec<f64>) {
+    let mut q = vec![0f64; m * k];
+    let mut r = vec![0f64; k * k];
+    // Store columns contiguously during orthogonalisation for cache locality.
+    let mut cols: Vec<Vec<f64>> = (0..k).map(|j| (0..m).map(|i| mat[i * k + j]).collect()).collect();
+    for j in 0..k {
+        for _pass in 0..2 {
+            for i in 0..j {
+                let dot: f64 = cols[i].iter().zip(&cols[j]).map(|(a, b)| a * b).sum();
+                r[i * k + j] += dot;
+                let ci = cols[i].clone();
+                for (v, &u) in cols[j].iter_mut().zip(&ci) {
+                    *v -= dot * u;
+                }
+            }
+        }
+        let nrm = cols[j].iter().map(|v| v * v).sum::<f64>().sqrt();
+        r[j * k + j] = nrm;
+        if nrm > 1e-15 {
+            let inv = 1.0 / nrm;
+            cols[j].iter_mut().for_each(|v| *v *= inv);
+        } else {
+            cols[j].fill(0.0);
+        }
+    }
+    for i in 0..m {
+        for j in 0..k {
+            q[i * k + j] = cols[j][i];
+        }
+    }
+    (q, r)
+}
+
+/// Exact low-rank re-factorisation of `s · B (out × r0) · A (r0 × cin)` into rank `r` via thin
+/// QR of `B` and `Aᵀ` followed by an exact `r0 × r0` SVD (`O((out + cin) r0² + r0³)` instead of
+/// forming the dense `out × cin` matrix or running `O(side³)` `eigh`).
+fn resize_low_rank(a: &[f32], b: &[f32], out: usize, cin: usize, r0: usize, scale: f64, r_new: usize) -> (Vec<f32>, Vec<f32>, f64) {
+    let r = r_new.min(r0).min(out).min(cin).max(1);
+    let bf: Vec<f64> = b.iter().map(|&v| v as f64).collect();
+    let mut at = vec![0f64; cin * r0];
+    for k in 0..r0 {
+        for c in 0..cin {
+            at[c * r0 + k] = a[k * cin + c] as f64;
+        }
+    }
+    let (qb, rb) = thin_qr(&bf, out, r0);
+    let (qa, ra) = thin_qr(&at, cin, r0);
+    // M = scale · R_b · R_aᵀ  (r0 × r0)
+    let mut m = vec![0f64; r0 * r0];
+    for i in 0..r0 {
+        for j in 0..r0 {
+            let s: f64 = (0..r0).map(|k| rb[i * r0 + k] * ra[j * r0 + k]).sum();
+            m[i * r0 + j] = scale * s;
+        }
+    }
+    // Exact SVD of tiny r0 × r0 matrix M via Mᵀ M eigendecomposition.
+    let mut mtm = vec![0f64; r0 * r0];
+    for i in 0..r0 {
+        for j in 0..r0 {
+            mtm[i * r0 + j] = (0..r0).map(|k| m[k * r0 + i] * m[k * r0 + j]).sum();
+        }
+    }
+    let (vals, vvecs) = eigh(&Matrix { rows: r0, cols: r0, data: mtm }, true);
+    let vvecs = vvecs.unwrap();
+    let sv: Vec<f64> = vals.iter().map(|&v| v.max(0.0).sqrt()).collect();
+    let total: f64 = sv.iter().map(|s| s * s).sum();
+    let kept: f64 = sv[..r].iter().map(|s| s * s).sum();
+    let err = ((total - kept).max(0.0) / total.max(1e-30)).sqrt();
+    let mut na = vec![0f32; r * cin];
+    let mut nb = vec![0f32; out * r];
+    for k in 0..r {
+        let s = sv[k];
+        if s <= 1e-15 {
+            continue;
+        }
+        let v = vvecs.row(k); // length r0
+        let rs = s.sqrt();
+        // u_m = (M · v) / s
+        let mut um = vec![0f64; r0];
+        for i in 0..r0 {
+            um[i] = (0..r0).map(|j| m[i * r0 + j] * v[j]).sum::<f64>() / s;
+        }
+        // B_new[:, k] = (Q_b · u_m) * sqrt(s)
+        for o in 0..out {
+            let val: f64 = (0..r0).map(|j| qb[o * r0 + j] * um[j]).sum();
+            nb[o * r + k] = (val * rs) as f32;
+        }
+        // A_new[k, :] = sqrt(s) * (Q_a · v)ᵀ
+        for c in 0..cin {
+            let val: f64 = (0..r0).map(|j| qa[c * r0 + j] * v[j]).sum();
+            na[k * cin + c] = (val * rs) as f32;
+        }
+    }
+    (na, nb, err)
+}
+
+/// Randomized subspace-iteration SVD (Halko–Martinsson–Tropp, q=2 power iterations) for large
+/// matrices (`min(out, cin) > 256` and `r + 16 < min(out, cin)`): `O(out · cin · (r + 16))` instead
+/// of `O(min(out, cin)³)`.
+fn randomized_low_rank(d: &[f32], out: usize, cin: usize, r: usize, total: f64) -> (Vec<f32>, Vec<f32>, Vec<f64>, f64) {
+    let k = (r + 16).min(out).min(cin);
+    // Deterministic Gaussian sketch Ω [cin × k]
+    let mut st = 0x9E37_79B9_7F4A_7C15u64 ^ ((out as u64) << 32) ^ (cin as u64);
+    let mut next_u = || {
+        st = st.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = st;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+    };
+    let mut omega = vec![0f32; cin * k];
+    for chunk in omega.chunks_mut(2) {
+        let u1 = next_u().max(1e-12);
+        let u2 = next_u();
+        let mag = (-2.0 * u1.ln()).sqrt();
+        chunk[0] = (mag * (std::f64::consts::TAU * u2).cos()) as f32;
+        if chunk.len() > 1 {
+            chunk[1] = (mag * (std::f64::consts::TAU * u2).sin()) as f32;
+        }
+    }
+    // Y = D · Ω  [out × k]
+    let mut y = vec![0f32; out * k];
+    modeldive_analysis::linalg::sgemm(false, false, out, k, cin, 1.0, d, &omega, 0.0, &mut y);
+    let mut qf64: Vec<f64> = y.iter().map(|&v| v as f64).collect();
+    let (mut q, _) = thin_qr(&qf64, out, k);
+    let mut q32: Vec<f32> = q.iter().map(|&v| v as f32).collect();
+    // 2 power iterations: Z = Dᵀ Q -> QR -> Y = D Z -> QR
+    let mut z32 = vec![0f32; cin * k];
+    for _ in 0..2 {
+        modeldive_analysis::linalg::sgemm(true, false, cin, k, out, 1.0, d, &q32, 0.0, &mut z32);
+        let zf64: Vec<f64> = z32.iter().map(|&v| v as f64).collect();
+        let (qz, _) = thin_qr(&zf64, cin, k);
+        let qz32: Vec<f32> = qz.iter().map(|&v| v as f32).collect();
+        modeldive_analysis::linalg::sgemm(false, false, out, k, cin, 1.0, d, &qz32, 0.0, &mut y);
+        qf64 = y.iter().map(|&v| v as f64).collect();
+        q = thin_qr(&qf64, out, k).0;
+        q32 = q.iter().map(|&v| v as f32).collect();
+    }
+    // B_proj = Qᵀ D  [k × cin]
+    let mut bproj = vec![0f32; k * cin];
+    modeldive_analysis::linalg::sgemm(true, false, k, cin, out, 1.0, &q32, d, 0.0, &mut bproj);
+    // Exact eigendecomposition of tiny k × k Gram B_proj · B_projᵀ
+    let mut gram = vec![0f64; k * k];
+    accumulate_gram(&bproj, k, cin, false, &mut gram);
+    let (vals, uvecs) = eigh(&Matrix { rows: k, cols: k, data: gram }, true);
+    let uvecs = uvecs.unwrap();
+    let sv: Vec<f64> = vals.iter().map(|&v| v.max(0.0).sqrt()).collect();
+    let mut a = vec![0f32; r * cin];
+    let mut b = vec![0f32; out * r];
+    for j in 0..r {
+        let s = sv[j];
+        if s <= 1e-15 {
+            continue;
+        }
+        let u_small = uvecs.row(j); // length k
+        let rs = s.sqrt();
+        // B[:, j] = (Q · u_small) * sqrt(s)
+        for o in 0..out {
+            let val: f64 = (0..k).map(|p| q[o * k + p] * u_small[p]).sum();
+            b[o * r + j] = (val * rs) as f32;
+        }
+        // A[j, :] = (u_smallᵀ · B_proj) / sqrt(s)
+        for c in 0..cin {
+            let val: f64 = (0..k).map(|p| u_small[p] * bproj[p * cin + c] as f64).sum();
+            a[j * cin + c] = (val / rs) as f32;
+        }
+    }
+    let kept: f64 = sv[..r].iter().map(|s| s * s).sum();
+    let err = ((total - kept).max(0.0) / total.max(1e-30)).sqrt();
+    (a, b, sv, err)
+}
+
 /// Best rank-`r` factors of a matrix d (out×in): returns (A: r×in, B: out×r, singular values,
 /// relative Frobenius error of the approximation). B·A ≈ d, split evenly (B = U√S, A = √S·Vᵀ).
+/// Uses randomized subspace iteration on large matrices (`min(out, cin) > 256`) and exact Gram
+/// eigendecomposition on smaller matrices.
 pub fn low_rank(d: &[f32], out: usize, cin: usize, r: usize) -> (Vec<f32>, Vec<f32>, Vec<f64>, f64) {
     let r = r.min(out).min(cin).max(1);
     let total: f64 = d.iter().map(|&v| (v as f64).powi(2)).sum();
+    let side = out.min(cin);
+    if side > 256 && r + 16 < side {
+        return randomized_low_rank(d, out, cin, r, total);
+    }
     // Eigen-decompose the Gram matrix of the smaller side.
     let small_in = cin <= out;
-    let side = if small_in { cin } else { out };
     let mut g = vec![0f64; side * side];
     accumulate_gram(d, out, cin, small_in, &mut g);
     let (vals, vecs) = eigh(&Matrix { rows: side, cols: side, data: g }, true);
@@ -247,7 +455,7 @@ fn write_adapter(out: &Path, factors: &[(String, Vec<f32>, Vec<f32>, usize, usiz
         w.tensor(&bytes)?;
     }
     let size = w.finish()?;
-    if let Err(e) = std::fs::rename(&part_st, &final_st) {
+    if let Err(e) = modeldive_core::map::atomic_replace(&part_st, &final_st) {
         std::fs::remove_file(&part_st).ok();
         return Err(e.into());
     }
@@ -276,6 +484,8 @@ pub fn extract(base: &Path, tuned: &Path, out: &Path, r: usize, targets: &[Strin
     let started = std::time::Instant::now();
     let sb = crate::gguf::open(base)?;
     let st = crate::gguf::open(tuned)?;
+    let cfg_b = sb.config();
+    let cfg_t = st.config();
     let names: Vec<String> = sb.tensors().iter().filter(|t| t.shape.len() == 2 && targeted(&t.name, targets)).map(|t| t.name.clone()).collect();
     if names.is_empty() {
         bail!("No matrices match the target modules {targets:?}");
@@ -290,8 +500,14 @@ pub fn extract(base: &Path, tuned: &Path, out: &Path, r: usize, targets: &[Strin
             bail!("{n} has different shapes in the two models");
         }
         let (out_d, cin) = (info.shape[0] as usize, info.shape[1] as usize);
-        let wb = sb.read_range(n, 0, info.numel())?;
-        let wt = st.read_range(n, 0, info.numel())?;
+        let mut wb = sb.read_range(n, 0, info.numel())?;
+        let mut wt = st.read_range(n, 0, info.numel())?;
+        if let Some(h) = unpermute_heads(&cfg_b, n) {
+            wb = crate::train::lora::permute_rows(&wb, h, cin, false);
+        }
+        if let Some(h) = unpermute_heads(&cfg_t, n) {
+            wt = crate::train::lora::permute_rows(&wt, h, cin, false);
+        }
         let d: Vec<f32> = wt.iter().zip(&wb).map(|(a, b)| a - b).collect();
         if d.iter().all(|&v| v == 0.0) {
             continue;
@@ -311,7 +527,7 @@ pub fn extract(base: &Path, tuned: &Path, out: &Path, r: usize, targets: &[Strin
     Ok(obj! { "folder" => out.to_string_lossy().to_string(), "rank" => r as i64, "matrices" => factors.len() as i64, "bytes" => bytes as i64, "mean_rel_error" => mean, "errors" => Json::Array(errs), "seconds" => started.elapsed().as_secs_f64() })
 }
 
-/// Change an adapter's rank (alpha becomes the new rank, so the scale is 1).
+/// Change an adapter's rank via thin QR + `r0 × r0` SVD (alpha becomes the new rank, so scale is 1).
 pub fn resize(adapter: &Path, out: &Path, r: usize, progress: &dyn Fn(f64, &str)) -> Result<Json> {
     if r == 0 {
         bail!("LoRA rank r must be at least 1");
@@ -325,9 +541,7 @@ pub fn resize(adapter: &Path, out: &Path, r: usize, progress: &dyn Fn(f64, &str)
     for (i, n) in names.iter().enumerate() {
         modeldive_core::stop::check()?;
         let (a, b, rr, cin, cout) = &ad.pairs[*n];
-        let mut d = vec![0f32; cout * cin];
-        add_product(&mut d, b, a, *cout, *rr, *cin, ad.scale(*rr) as f32);
-        let (na, nb, _, err) = low_rank(&d, *cout, *cin, r);
+        let (na, nb, err) = resize_low_rank(a, b, *cout, *cin, *rr, ad.scale(*rr), r);
         let k = na.len() / cin;
         errs.push(err);
         factors.push(((*n).clone(), na, nb, k, *cin, *cout));

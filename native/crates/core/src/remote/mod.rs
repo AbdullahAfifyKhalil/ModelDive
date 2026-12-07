@@ -326,9 +326,12 @@ impl RemoteFile {
         let mut g = http::Get::new(&self.url);
         g.range = Some((a, b));
         g.token = token();
+        if http::kaggle_allowed(&self.url) {
+            g.basic = kaggle::credentials().map(|c| c.0.pair());
+        }
         g.max_time = 600;
         let r = http::get(&g)?;
-        if !r.effective_url.is_empty() && r.effective_url != self.url && r.status == 206 && r.effective_url.starts_with("https://") {
+        if !r.effective_url.is_empty() && r.effective_url != self.url && r.status == 206 && (r.effective_url.starts_with("https://") || cfg!(test)) {
             if let Ok(mut d) = self.direct.lock() {
                 *d = Some((r.effective_url.clone(), std::time::Instant::now()));
             }
@@ -703,13 +706,11 @@ pub fn load_manifest(dir: &Path) -> Json {
     let j = std::fs::read_to_string(dir.join(MANIFEST)).ok().and_then(|t| Json::parse(&t).ok()).unwrap_or_default();
     for f in j.get("files").and_then(Json::as_array).unwrap_or(&[]) {
         let (Some(p), Some(url)) = (f.get("path").and_then(Json::as_str), f.get("url").and_then(Json::as_str)) else { continue };
-        // Paths in the manifest are relative and must stay inside the folder.
-        if p.split('/').any(|c| c == ".." || c.is_empty()) || p.starts_with('/') {
-            continue;
-        }
+        // Paths in the manifest are relative and must stay strictly inside the folder.
+        let Ok(joined) = crate::map::safe_rel_path(dir, p) else { continue };
         let size = f.get("size").and_then(Json::as_f64).unwrap_or(0.0).max(0.0) as u64;
         let etag = f.get("etag").and_then(Json::as_str).unwrap_or("");
-        register_if_absent(&dir.join(p), Arc::new(RemoteFile::new(url, size, etag, p)));
+        register_if_absent(&joined, Arc::new(RemoteFile::new(url, size, etag, p)));
     }
     j
 }
@@ -746,13 +747,18 @@ pub fn set_stream(dir: &Path, on: bool) {
 
 /// Write a manifest and the sparse placeholders it lists.
 pub fn write_stub(dir: &Path, info: Json, entries: &[(String, String, u64, String)]) -> std::io::Result<()> {
+    let r = root();
+    let _ = std::fs::create_dir_all(&r);
+    crate::map::verify_under(&r, dir).map_err(|e| std::io::Error::new(std::io::ErrorKind::PermissionDenied, e.0))?;
     std::fs::create_dir_all(dir)?;
+    crate::map::verify_under(&r, dir).map_err(|e| std::io::Error::new(std::io::ErrorKind::PermissionDenied, e.0))?;
     let mut list = Vec::new();
     for (path, url, size, etag) in entries {
-        let p = dir.join(path);
+        let p = crate::map::safe_rel_path(dir, path).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e.0))?;
         if let Some(parent) = p.parent() {
             std::fs::create_dir_all(parent)?;
         }
+        crate::map::verify_under(dir, &p).map_err(|e| std::io::Error::new(std::io::ErrorKind::PermissionDenied, e.0))?;
         // A sparse file of the real size: sizes are right everywhere, no disk is used.
         let f = std::fs::OpenOptions::new().create(true).write(true).truncate(false).open(&p)?;
         if f.metadata()?.len() != *size {
@@ -763,7 +769,7 @@ pub fn write_stub(dir: &Path, info: Json, entries: &[(String, String, u64, Strin
     }
     let mut info = info;
     info.insert("files", Json::Array(list));
-    std::fs::write(dir.join(MANIFEST), info.to_compact())
+    crate::map::atomic_write(&dir.join(MANIFEST), info.to_compact().as_bytes())
 }
 
 #[cfg(test)]

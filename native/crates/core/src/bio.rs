@@ -72,14 +72,27 @@ pub fn gunzip(data: &[u8]) -> Result<Vec<u8>, String> {
             pos = end;
             continue;
         };
-        let end = pos.saturating_add(bs).min(data.len());
-        if p > end.saturating_sub(8) {
-            return Err("truncated gzip member".into());
+        let end = pos.checked_add(bs).filter(|&e| e <= data.len()).ok_or("truncated BGZF block")?;
+        if bs < 18 || p.checked_add(8).is_none_or(|e| e > end) {
+            return Err("truncated BGZF block".into());
         }
+        let expected_crc = u32::from_le_bytes([data[end - 8], data[end - 7], data[end - 6], data[end - 5]]);
         let isize = u32::from_le_bytes([data[end - 4], data[end - 3], data[end - 2], data[end - 1]]) as usize;
         if isize > 0 {
             let budget = LIMIT.saturating_sub(out.len());
-            out.extend(inflate_max(&data[p..end - 8], isize.min(budget), budget).map_err(|e| e.to_string())?);
+            if isize > budget {
+                return Err("BGZF stream exceeds decompression limit".into());
+            }
+            let block = inflate_max(&data[p..end - 8], isize, budget).map_err(|e| e.to_string())?;
+            if block.len() != isize {
+                return Err("BGZF block size mismatch".into());
+            }
+            if crc32(&block) != expected_crc {
+                return Err("BGZF block CRC32 mismatch".into());
+            }
+            out.extend(block);
+        } else if expected_crc != 0 {
+            return Err("BGZF empty block CRC32 mismatch".into());
         }
         pos = end;
     }
@@ -187,7 +200,20 @@ pub fn read_fastq(data: &[u8]) -> Result<Vec<Record>, String> {
 pub fn write_fastq(recs: &[Record]) -> String {
     let mut s = String::new();
     for r in recs {
-        s.push_str(&format!("@{}{}{}\n{}\n+\n{}\n", r.id, if r.desc.is_empty() { "" } else { " " }, r.desc, r.seq, r.qual.iter().map(|&q| (q + 33) as char).collect::<String>()));
+        let seq_len = r.seq.len();
+        let mut qstr = String::with_capacity(seq_len);
+        for i in 0..seq_len {
+            let q = r.qual.get(i).copied().unwrap_or(0).min(93);
+            qstr.push((q + 33) as char);
+        }
+        s.push_str(&format!(
+            "@{}{}{}\n{}\n+\n{}\n",
+            r.id,
+            if r.desc.is_empty() { "" } else { " " },
+            r.desc,
+            r.seq,
+            qstr
+        ));
     }
     s
 }
@@ -294,6 +320,23 @@ pub fn revcomp(s: &str) -> String {
 
 // ---------------------------------------------------------------- alignments
 
+/// Mate-pair fields (`RNEXT`, `PNEXT`, `TLEN`) for a SAM / BAM / CRAM alignment record.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MateInfo {
+    /// Reference sequence name of the mate/next read (`"*"` when unavailable).
+    pub rnext: String,
+    /// 1-based leftmost position of the mate/next read (`0` when unavailable).
+    pub pnext: u64,
+    /// Observed signed template length (`TLEN` / `TS`).
+    pub tlen: i64,
+}
+
+impl Default for MateInfo {
+    fn default() -> Self {
+        Self { rnext: "*".into(), pnext: 0, tlen: 0 }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct SamRec {
     pub qname: String,
@@ -349,8 +392,14 @@ pub fn ref_span(c: &[(u32, char)]) -> u64 {
 }
 
 pub fn read_sam(data: &[u8]) -> Result<Sam, String> {
+    Ok(read_sam_with_mates(data)?.0)
+}
+
+/// Read SAM text while also preserving per-record `RNEXT`, `PNEXT`, and `TLEN` mate fields.
+pub fn read_sam_with_mates(data: &[u8]) -> Result<(Sam, Vec<MateInfo>), String> {
     let t = text(data)?;
     let mut s = Sam::default();
+    let mut mates = Vec::new();
     for (i, line) in t.lines().enumerate() {
         if line.is_empty() {
             continue;
@@ -368,10 +417,14 @@ pub fn read_sam(data: &[u8]) -> Result<Sam, String> {
             return Err(format!("SAM line {}: {} fields, need 11", i + 1, f.len()));
         }
         let num = |x: &str, w: &str| x.parse::<u64>().map_err(|_| format!("SAM line {}: bad {w} '{x}'", i + 1));
+        let rname = f[2].to_string();
+        let rnext = if f[6] == "=" { rname.clone() } else { f[6].to_string() };
+        let pnext = num(f[7], "PNEXT")?;
+        let tlen = f[8].parse::<i64>().map_err(|_| format!("SAM line {}: bad TLEN '{}'", i + 1, f[8]))?;
         s.recs.push(SamRec {
             qname: f[0].into(),
             flag: num(f[1], "FLAG")? as u16,
-            rname: f[2].into(),
+            rname,
             pos: num(f[3], "POS")?,
             mapq: num(f[4], "MAPQ")?.min(255) as u8,
             cigar: parse_cigar(f[5]).map_err(|e| format!("SAM line {}: {e}", i + 1))?,
@@ -379,27 +432,54 @@ pub fn read_sam(data: &[u8]) -> Result<Sam, String> {
             qual: if f[10] == "*" { Vec::new() } else { f[10].bytes().map(|b| b.saturating_sub(33)).collect() },
             tags: f[11..].iter().map(|x| x.to_string()).collect(),
         });
+        mates.push(MateInfo { rnext, pnext, tlen });
     }
-    Ok(s)
+    Ok((s, mates))
 }
 
 pub fn write_sam(s: &Sam) -> String {
+    write_sam_with_mates(s, &[])
+}
+
+/// Write SAM text, optionally emitting `RNEXT`, `PNEXT`, and `TLEN` from `mates`.
+pub fn write_sam_with_mates(s: &Sam, mates: &[MateInfo]) -> String {
     let mut o = String::new();
     for h in &s.header {
         o.push_str(h);
         o.push('\n');
     }
-    for r in &s.recs {
+    for (idx, r) in s.recs.iter().enumerate() {
+        let (rnext, pnext, tlen) = match mates.get(idx) {
+            Some(m) => {
+                let rn = if m.rnext.is_empty() || m.rnext == "*" {
+                    "*"
+                } else if m.rnext == r.rname && r.rname != "*" {
+                    "="
+                } else {
+                    m.rnext.as_str()
+                };
+                (rn, m.pnext, m.tlen)
+            }
+            None => ("*", 0u64, 0i64),
+        };
+        let qstr = if r.qual.is_empty() || r.qual.iter().all(|&q| q == 255) {
+            "*".to_string()
+        } else {
+            r.qual.iter().map(|&q| (q.min(93) + 33) as char).collect()
+        };
         o.push_str(&format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t*\t0\t0\t{}\t{}{}\n",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}{}\n",
             r.qname,
             r.flag,
             r.rname,
             r.pos,
             r.mapq,
             cigar_string(&r.cigar),
+            rnext,
+            pnext,
+            tlen,
             if r.seq.is_empty() { "*" } else { &r.seq },
-            if r.qual.is_empty() { "*".into() } else { r.qual.iter().map(|&q| (q + 33) as char).collect::<String>() },
+            qstr,
             r.tags.iter().map(|t| format!("\t{t}")).collect::<String>()
         ));
     }
@@ -408,11 +488,18 @@ pub fn write_sam(s: &Sam) -> String {
 
 /// BAM (BGZF-compressed binary SAM): header, references and the core fields of each record.
 pub fn read_bam(data: &[u8]) -> Result<Sam, String> {
+    Ok(read_bam_with_mates(data)?.0)
+}
+
+/// Read BAM while also preserving per-record `RNEXT`, `PNEXT`, and `TLEN` mate fields and
+/// resolving SAMv1 §4.2.2 `CG:B,I` long CIGARs (>65,535 operations).
+pub fn read_bam_with_mates(data: &[u8]) -> Result<(Sam, Vec<MateInfo>), String> {
     let d = gunzip(data)?;
     let mut p = 0usize;
     let get = |p: &mut usize, n: usize| -> Result<&[u8], String> {
-        let s = d.get(*p..*p + n).ok_or("BAM: ends early")?;
-        *p += n;
+        let end = p.checked_add(n).ok_or("BAM: size overflow")?;
+        let s = d.get(*p..end).ok_or("BAM: ends early")?;
+        *p = end;
         Ok(s)
     };
     let i32_ = |b: &[u8]| i32::from_le_bytes([b[0], b[1], b[2], b[3]]);
@@ -423,6 +510,9 @@ pub fn read_bam(data: &[u8]) -> Result<Sam, String> {
     let htext = String::from_utf8_lossy(get(&mut p, lt)?).trim_end_matches('\0').to_string();
     let mut s = Sam { header: htext.lines().map(String::from).collect(), ..Default::default() };
     let nref = i32_(get(&mut p, 4)?).max(0) as usize;
+    if nref > 1_000_000 {
+        return Err(format!("BAM: reference count {nref} exceeds limit"));
+    }
     for _ in 0..nref {
         let ln = i32_(get(&mut p, 4)?).max(0) as usize;
         let name = String::from_utf8_lossy(get(&mut p, ln)?).trim_end_matches('\0').to_string();
@@ -430,6 +520,7 @@ pub fn read_bam(data: &[u8]) -> Result<Sam, String> {
         let l = u32::from_le_bytes([lb[0], lb[1], lb[2], lb[3]]) as u64;
         s.refs.push((name, l));
     }
+    let mut mates = Vec::new();
     while p + 4 <= d.len() {
         let bs = i32_(get(&mut p, 4)?).max(0) as usize;
         let b = get(&mut p, bs)?;
@@ -443,14 +534,22 @@ pub fn read_bam(data: &[u8]) -> Result<Sam, String> {
         let ncig = u16::from_le_bytes([b[12], b[13]]) as usize;
         let flag = u16::from_le_bytes([b[14], b[15]]);
         let lseq = i32_(&b[16..20]).max(0) as usize;
-        let mut q = 32;
-        let need = q + lrn + 4 * ncig + lseq.div_ceil(2) + lseq;
+        let next_refid = i32_(&b[20..24]);
+        let next_pos = i32_(&b[24..28]);
+        let tlen = i32_(&b[28..32]) as i64;
+        let mut q = 32usize;
+        let need = q
+            .checked_add(lrn)
+            .and_then(|v| v.checked_add(ncig.checked_mul(4)?))
+            .and_then(|v| v.checked_add(lseq.div_ceil(2)))
+            .and_then(|v| v.checked_add(lseq))
+            .ok_or("BAM: record field size overflow")?;
         if b.len() < need {
             return Err("BAM: record fields exceed block size".into());
         }
         let qname = String::from_utf8_lossy(&b[q..q + lrn]).trim_end_matches('\0').to_string();
         q += lrn;
-        let mut cigar = Vec::new();
+        let mut cigar = Vec::with_capacity(ncig);
         for k in 0..ncig {
             let x = u32::from_le_bytes([b[q + 4 * k], b[q + 4 * k + 1], b[q + 4 * k + 2], b[q + 4 * k + 3]]);
             cigar.push((x >> 4, *b"MIDNSHP=X".get((x & 15) as usize).unwrap_or(&b'?') as char));
@@ -458,25 +557,67 @@ pub fn read_bam(data: &[u8]) -> Result<Sam, String> {
         q += 4 * ncig;
         let seq: String = (0..lseq).map(|k| b"=ACMGRSVTWYHKDBN"[((b[q + k / 2] >> if k % 2 == 0 { 4 } else { 0 }) & 15) as usize] as char).collect();
         q += lseq.div_ceil(2);
-        let qual: Vec<u8> = if lseq > 0 && b[q] == 255 { Vec::new() } else { b[q..q + lseq].to_vec() };
-        let tags = crate::bio_bin::decode_aux(&b[q + lseq..])?;
+        let qual: Vec<u8> = if lseq > 0 && b[q..q + lseq].iter().all(|&x| x == 255) {
+            Vec::new()
+        } else {
+            b[q..q + lseq].to_vec()
+        };
+        let mut tags = crate::bio_bin::decode_aux(&b[q + lseq..])?;
+        // SAMv1 §4.2.2: resolve long CIGAR stored in `CG:B,I` (when core CIGAR is `<l_seq>S<spanN>`).
+        if cigar.len() == 2 && cigar[0] == (lseq as u32, 'S') && cigar[1].1 == 'N' {
+            if let Some(cg_idx) = tags.iter().position(|t| t.starts_with("CG:B:I,") || t.starts_with("CG:B:i,")) {
+                let mut long_cig = Vec::new();
+                let body = &tags[cg_idx][7..];
+                let mut ok = true;
+                for part in body.split(',') {
+                    if let Ok(x) = part.parse::<i64>() {
+                        let u = x as u32;
+                        long_cig.push((u >> 4, *b"MIDNSHP=X".get((u & 15) as usize).unwrap_or(&b'?') as char));
+                    } else {
+                        ok = false;
+                        break;
+                    }
+                }
+                if ok && !long_cig.is_empty() {
+                    cigar = long_cig;
+                    tags.remove(cg_idx);
+                }
+            }
+        }
+        let rname = if refid >= 0 {
+            s.refs.get(refid as usize).map(|r| r.0.clone()).unwrap_or_else(|| "*".into())
+        } else {
+            "*".into()
+        };
+        let rnext = if next_refid >= 0 {
+            s.refs.get(next_refid as usize).map(|r| r.0.clone()).unwrap_or_else(|| "*".into())
+        } else {
+            "*".into()
+        };
+        let pnext = if next_pos < 0 { 0 } else { (next_pos as i64 + 1) as u64 };
         s.recs.push(SamRec {
             qname,
             flag,
-            rname: if refid >= 0 { s.refs.get(refid as usize).map(|r| r.0.clone()).unwrap_or("*".into()) } else { "*".into() },
-            pos: (pos + 1).max(0) as u64,
+            rname,
+            pos: if pos < 0 { 0 } else { (pos as i64 + 1) as u64 },
             mapq,
             cigar,
             seq,
             qual,
             tags,
         });
+        mates.push(MateInfo { rnext, pnext, tlen });
     }
-    Ok(s)
+    Ok((s, mates))
 }
 
 /// BAM writer (core fields; BGZF with stored blocks + EOF marker) — used for round-trip tests.
 pub fn write_bam(s: &Sam) -> Vec<u8> {
+    write_bam_with_mates(s, &[])
+}
+
+/// Write BAM with per-record `RNEXT`/`PNEXT`/`TLEN` mate fields and SAMv1 §4.2.2 `CG:B,I` support.
+pub fn write_bam_with_mates(s: &Sam, mates: &[MateInfo]) -> Vec<u8> {
     let mut d = b"BAM\x01".to_vec();
     let h = s.header.join("\n") + if s.header.is_empty() { "" } else { "\n" };
     d.extend((h.len() as i32).to_le_bytes());
@@ -488,23 +629,45 @@ pub fn write_bam(s: &Sam) -> Vec<u8> {
         d.push(0);
         d.extend((*l as i32).to_le_bytes());
     }
-    for r in &s.recs {
+    for (idx, r) in s.recs.iter().enumerate() {
         let mut b = Vec::new();
         let rid = s.refs.iter().position(|x| x.0 == r.rname).map(|i| i as i32).unwrap_or(-1);
+        let pos0 = if r.pos == 0 { -1i32 } else { (r.pos - 1).min(i32::MAX as u64) as i32 };
+        let qn_bytes = &r.qname.as_bytes()[..r.qname.len().min(254)];
+        let (next_rid, next_pos0, tlen) = match mates.get(idx) {
+            Some(m) => {
+                let nrid = if m.rnext.is_empty() || m.rnext == "*" {
+                    -1
+                } else if m.rnext == "=" {
+                    rid
+                } else {
+                    s.refs.iter().position(|x| x.0 == m.rnext).map(|i| i as i32).unwrap_or(-1)
+                };
+                let npos = if m.pnext == 0 { -1i32 } else { (m.pnext - 1).min(i32::MAX as u64) as i32 };
+                (nrid, npos, m.tlen.clamp(i32::MIN as i64, i32::MAX as i64) as i32)
+            }
+            None => (-1i32, -1i32, 0i32),
+        };
+        let long_cigar = r.cigar.len() > u16::MAX as usize;
+        let core_cigar: Vec<(u32, char)> = if long_cigar {
+            vec![(r.seq.len() as u32, 'S'), (ref_span(&r.cigar).min(u32::MAX as u64) as u32, 'N')]
+        } else {
+            r.cigar.clone()
+        };
         b.extend(rid.to_le_bytes());
-        b.extend((r.pos as i32 - 1).to_le_bytes());
-        b.push(r.qname.len() as u8 + 1);
+        b.extend(pos0.to_le_bytes());
+        b.push(qn_bytes.len() as u8 + 1);
         b.push(r.mapq);
         b.extend(4680u16.to_le_bytes());
-        b.extend((r.cigar.len() as u16).to_le_bytes());
+        b.extend((core_cigar.len() as u16).to_le_bytes());
         b.extend(r.flag.to_le_bytes());
         b.extend((r.seq.len() as i32).to_le_bytes());
-        b.extend((-1i32).to_le_bytes());
-        b.extend((-1i32).to_le_bytes());
-        b.extend(0i32.to_le_bytes());
-        b.extend(r.qname.as_bytes());
+        b.extend(next_rid.to_le_bytes());
+        b.extend(next_pos0.to_le_bytes());
+        b.extend(tlen.to_le_bytes());
+        b.extend(qn_bytes);
         b.push(0);
-        for (n, o) in &r.cigar {
+        for (n, o) in &core_cigar {
             b.extend((n << 4 | "MIDNSHP=X".find(*o).unwrap_or(0) as u32).to_le_bytes());
         }
         let code = |c: u8| b"=ACMGRSVTWYHKDBN".iter().position(|&x| x == c.to_ascii_uppercase()).unwrap_or(15) as u8;
@@ -514,9 +677,19 @@ pub fn write_bam(s: &Sam) -> Vec<u8> {
         if r.qual.is_empty() {
             b.extend(std::iter::repeat_n(255u8, r.seq.len()));
         } else {
-            b.extend(&r.qual);
+            for k in 0..r.seq.len() {
+                b.push(r.qual.get(k).copied().unwrap_or(255));
+            }
         }
         b.extend(crate::bio_bin::encode_aux(&r.tags));
+        if long_cigar {
+            // Encode full CIGAR as BAM `CG:B:I` auxiliary array (SAMv1 §4.2.2).
+            b.extend_from_slice(b"CGBI");
+            b.extend((r.cigar.len() as u32).to_le_bytes());
+            for (n, o) in &r.cigar {
+                b.extend((n << 4 | "MIDNSHP=X".find(*o).unwrap_or(0) as u32).to_le_bytes());
+            }
+        }
         d.extend((b.len() as i32).to_le_bytes());
         d.extend(b);
     }
@@ -714,7 +887,21 @@ pub fn read_bed(data: &[u8]) -> Result<Vec<Feature>, String> {
 }
 
 pub fn write_bed(fs: &[Feature]) -> String {
-    fs.iter().map(|f| format!("{}\t{}\t{}\t{}\t{}\t{}\n", f.seqid, f.start - 1, f.end, f.attr("Name").or(f.attr("ID")).unwrap_or("."), f.score.map(|s| s.to_string()).unwrap_or("0".into()), f.strand)).collect()
+    fs.iter()
+        .map(|f| {
+            let beg = f.start.saturating_sub(1);
+            let end = f.end.max(beg);
+            format!(
+                "{}\t{}\t{}\t{}\t{}\t{}\n",
+                f.seqid,
+                beg,
+                end,
+                f.attr("Name").or(f.attr("ID")).unwrap_or("."),
+                f.score.map(|s| s.to_string()).unwrap_or_else(|| "0".into()),
+                f.strand
+            )
+        })
+        .collect()
 }
 
 // ---------------------------------------------------------------- structures
@@ -738,6 +925,10 @@ pub struct Structure {
     pub atoms: Vec<Atom>,
     /// Helix / strand ranges: (chain, start, end, 'H' | 'E').
     pub ss: Vec<(String, i32, i32, char)>,
+    /// Per-atom PDB/mmCIF alternate location indicator (`' '` when absent), aligned with `atoms`.
+    pub atom_alt_loc: Vec<char>,
+    /// Per-atom PDB/mmCIF residue insertion code (`' '` when absent), aligned with `atoms`.
+    pub atom_icode: Vec<char>,
 }
 
 /// Backbone atoms (N, CA, C, O) and B-factor / pLDDT for one residue.
@@ -768,6 +959,8 @@ pub fn read_pdb(data: &[u8]) -> Result<Structure, String> {
                 let f = |a, b| col(a, b).parse::<f64>().map_err(|_| format!("PDB: bad coordinate in '{line}'"));
                 let name = col(12, 16).to_string();
                 let el = col(76, 78);
+                let alt = line.as_bytes().get(16).map(|&b| b as char).unwrap_or(' ');
+                let icode = line.as_bytes().get(26).map(|&b| b as char).unwrap_or(' ');
                 s.atoms.push(Atom {
                     serial: col(6, 11).parse().unwrap_or(0),
                     element: if el.is_empty() { name.chars().find(|c| c.is_ascii_alphabetic()).map(String::from).unwrap_or_default() } else { el.into() },
@@ -779,6 +972,8 @@ pub fn read_pdb(data: &[u8]) -> Result<Structure, String> {
                     b: col(60, 66).parse().unwrap_or(0.0),
                     hetero: r == "HETATM",
                 });
+                s.atom_alt_loc.push(alt);
+                s.atom_icode.push(icode);
             }
             _ => {}
         }
@@ -788,17 +983,20 @@ pub fn read_pdb(data: &[u8]) -> Result<Structure, String> {
 
 pub fn write_pdb(s: &Structure) -> String {
     let mut o = String::new();
-    for a in &s.atoms {
+    for (idx, a) in s.atoms.iter().enumerate() {
         let nm = if a.name.len() < 4 { format!(" {:<3}", a.name) } else { a.name.clone() };
+        let alt = s.alt_loc(idx);
+        let icode = s.icode(idx);
         o.push_str(&format!(
-            "{:<6}{:>5} {}{}{:>3} {:1}{:>4}    {:>8.3}{:>8.3}{:>8.3}{:>6.2}{:>6.2}          {:>2}\n",
+            "{:<6}{:>5} {}{}{:>3} {:1}{:>4}{}   {:>8.3}{:>8.3}{:>8.3}{:>6.2}{:>6.2}          {:>2}\n",
             if a.hetero { "HETATM" } else { "ATOM" },
             a.serial,
             nm,
-            " ",
+            alt,
             a.res_name,
             a.chain,
             a.res_seq,
+            icode,
             a.xyz[0],
             a.xyz[1],
             a.xyz[2],
@@ -811,115 +1009,183 @@ pub fn write_pdb(s: &Structure) -> String {
     o
 }
 
-/// mmCIF: the `_atom_site` loop (first model), with quoted tokens.
+enum CifTok {
+    Keyword(String),
+    Tag(String),
+    Val(String),
+}
+
+fn cif_tokenize(text: &str) -> Vec<CifTok> {
+    let mut out = Vec::new();
+    let b = text.as_bytes();
+    let n = b.len();
+    let mut i = 0usize;
+    while i < n {
+        // Semicolon-delimited multiline text field at column 0.
+        if b[i] == b';' && (i == 0 || b[i - 1] == b'\n') {
+            i += 1;
+            let start = i;
+            let mut end = n;
+            while i < n {
+                if b[i] == b'\n' && b.get(i + 1) == Some(&b';') {
+                    end = if i > start && b[i - 1] == b'\r' { i - 1 } else { i };
+                    i += 2;
+                    break;
+                }
+                i += 1;
+            }
+            out.push(CifTok::Val(text[start..end].to_string()));
+            continue;
+        }
+        if b[i].is_ascii_whitespace() {
+            i += 1;
+            continue;
+        }
+        if b[i] == b'#' {
+            while i < n && b[i] != b'\n' {
+                i += 1;
+            }
+            continue;
+        }
+        if b[i] == b'\'' || b[i] == b'"' {
+            let q = b[i];
+            i += 1;
+            let start = i;
+            while i < n && !(b[i] == q && (i + 1 == n || b[i + 1].is_ascii_whitespace())) {
+                i += 1;
+            }
+            out.push(CifTok::Val(text[start..i].to_string()));
+            if i < n {
+                i += 1;
+            }
+            continue;
+        }
+        let start = i;
+        while i < n && !b[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        let tok = &text[start..i];
+        let lower = tok.to_ascii_lowercase();
+        if lower == "loop_" || lower.starts_with("data_") || lower.starts_with("save_") || lower == "stop_" || lower == "global_" {
+            out.push(CifTok::Keyword(lower));
+        } else if tok.starts_with('_') {
+            out.push(CifTok::Tag(tok.to_string()));
+        } else {
+            out.push(CifTok::Val(tok.to_string()));
+        }
+    }
+    out
+}
+
+/// mmCIF: the `_atom_site` loop (first model), supporting quoted tokens, `;...;` multiline fields,
+/// wrapped multi-line rows, `label_alt_id` (`altLoc`), and `pdbx_PDB_ins_code` (`iCode`).
 pub fn read_mmcif(data: &[u8]) -> Result<Structure, String> {
     let t = text(data)?;
     let mut s = Structure::default();
-    let lines: Vec<&str> = t.lines().collect();
-    let mut i = 0;
-    while i < lines.len() {
-        if lines[i].trim() == "loop_" && lines.get(i + 1).is_some_and(|l| l.trim_start().starts_with("_atom_site.")) {
-            let mut cols = Vec::new();
-            i += 1;
-            while i < lines.len() && lines[i].trim_start().starts_with("_atom_site.") {
-                cols.push(lines[i].trim().trim_start_matches("_atom_site.").to_string());
-                i += 1;
-            }
-            let ix = |k: &str| cols.iter().position(|c| c == k);
-            let (x, y, z) = (ix("Cartn_x").ok_or("mmCIF: no Cartn_x")?, ix("Cartn_y").ok_or("mmCIF: no Cartn_y")?, ix("Cartn_z").ok_or("mmCIF: no Cartn_z")?);
-            let mut model0 = None;
-            while i < lines.len() {
-                let l = lines[i].trim();
-                if l.is_empty() || l.starts_with('#') || l.starts_with('_') || l == "loop_" {
-                    break;
-                }
-                let tok = cif_tokens(l);
-                i += 1;
-                if tok.len() < cols.len() {
-                    continue;
-                }
-                let g = |k: &str| ix(k).map(|j| tok[j].as_str()).unwrap_or("");
-                let m = g("pdbx_PDB_model_num").to_string();
-                if *model0.get_or_insert(m.clone()) != m {
-                    continue;
-                }
-                let f = |j: usize| tok[j].parse::<f64>().map_err(|_| format!("mmCIF: bad coordinate '{}'", tok[j]));
-                let pick = |a: &str, b: &str| if g(a).is_empty() || g(a) == "?" || g(a) == "." { g(b).to_string() } else { g(a).to_string() };
-                s.atoms.push(Atom {
-                    serial: g("id").parse().unwrap_or(0),
-                    name: pick("auth_atom_id", "label_atom_id").trim_matches('"').into(),
-                    res_name: pick("auth_comp_id", "label_comp_id"),
-                    chain: pick("auth_asym_id", "label_asym_id"),
-                    res_seq: pick("auth_seq_id", "label_seq_id").parse().unwrap_or(0),
-                    xyz: [f(x)?, f(y)?, f(z)?],
-                    b: g("B_iso_or_equiv").parse().unwrap_or(0.0),
-                    element: g("type_symbol").into(),
-                    hetero: g("group_PDB") == "HETATM",
-                });
-            }
-            continue;
+    let toks = cif_tokenize(&t);
+    let mut i = 0usize;
+    let cif_char = |v: &str| -> char {
+        if v.is_empty() || v == "." || v == "?" {
+            ' '
+        } else {
+            v.chars().next().unwrap_or(' ')
         }
-        if lines[i].trim() == "loop_" && lines.get(i + 1).is_some_and(|l| l.trim_start().starts_with("_struct_conf.")) {
-            let mut cols = Vec::new();
-            i += 1;
-            while i < lines.len() && lines[i].trim_start().starts_with("_struct_conf.") {
-                cols.push(lines[i].trim().trim_start_matches("_struct_conf.").to_string());
+    };
+    while i < toks.len() {
+        match &toks[i] {
+            CifTok::Tag(tag) if tag == "_struct.title" => {
                 i += 1;
-            }
-            let ix = |k: &str| cols.iter().position(|c| c == k);
-            while i < lines.len() {
-                let l = lines[i].trim();
-                if l.is_empty() || l.starts_with('#') || l.starts_with('_') || l == "loop_" {
-                    break;
+                if let Some(CifTok::Val(v)) = toks.get(i) {
+                    s.title = v.trim().to_string();
+                    i += 1;
                 }
-                let tok = cif_tokens(l);
+            }
+            CifTok::Keyword(kw) if kw == "loop_" => {
                 i += 1;
-                if tok.len() < cols.len() {
+                let mut tags = Vec::new();
+                while let Some(CifTok::Tag(tag)) = toks.get(i) {
+                    tags.push(tag.as_str());
+                    i += 1;
+                }
+                if tags.is_empty() {
                     continue;
                 }
-                let g = |k: &str| ix(k).map(|j| tok[j].as_str()).unwrap_or("");
-                let pick = |a: &str, b: &str| if g(a).is_empty() || g(a) == "?" || g(a) == "." { g(b) } else { g(a) };
-                let kind = g("conf_type_id");
-                if kind.starts_with("HELX") {
-                    let ch = pick("beg_auth_asym_id", "beg_label_asym_id").to_string();
-                    if let (Ok(a), Ok(b)) = (pick("beg_auth_seq_id", "beg_label_seq_id").parse::<i32>(), pick("end_auth_seq_id", "end_label_seq_id").parse::<i32>()) {
-                        s.ss.push((ch, a, b, 'H'));
+                let ncols = tags.len();
+                let mut vals: Vec<&str> = Vec::new();
+                while let Some(CifTok::Val(v)) = toks.get(i) {
+                    vals.push(v.as_str());
+                    i += 1;
+                }
+                if tags[0].starts_with("_atom_site.") {
+                    let cols: Vec<&str> = tags.iter().map(|t| t.trim_start_matches("_atom_site.")).collect();
+                    let ix = |k: &str| cols.iter().position(|&c| c == k);
+                    let (x, y, z) = (
+                        ix("Cartn_x").ok_or("mmCIF: no Cartn_x")?,
+                        ix("Cartn_y").ok_or("mmCIF: no Cartn_y")?,
+                        ix("Cartn_z").ok_or("mmCIF: no Cartn_z")?,
+                    );
+                    let mut model0: Option<String> = None;
+                    for row in vals.chunks_exact(ncols) {
+                        let g = |k: &str| ix(k).map(|j| row[j]).unwrap_or("");
+                        let m = g("pdbx_PDB_model_num").to_string();
+                        if *model0.get_or_insert(m.clone()) != m {
+                            continue;
+                        }
+                        let f = |j: usize| row[j].parse::<f64>().map_err(|_| format!("mmCIF: bad coordinate '{}'", row[j]));
+                        let pick = |a: &str, b: &str| {
+                            let va = g(a);
+                            if va.is_empty() || va == "?" || va == "." { g(b).to_string() } else { va.to_string() }
+                        };
+                        let alt = cif_char(g("label_alt_id"));
+                        let icode = cif_char(g("pdbx_PDB_ins_code"));
+                        s.atoms.push(Atom {
+                            serial: g("id").parse().unwrap_or(0),
+                            name: pick("auth_atom_id", "label_atom_id").trim_matches('"').into(),
+                            res_name: pick("auth_comp_id", "label_comp_id"),
+                            chain: pick("auth_asym_id", "label_asym_id"),
+                            res_seq: pick("auth_seq_id", "label_seq_id").parse().unwrap_or(0),
+                            xyz: [f(x)?, f(y)?, f(z)?],
+                            b: g("B_iso_or_equiv").parse().unwrap_or(0.0),
+                            element: g("type_symbol").into(),
+                            hetero: g("group_PDB") == "HETATM",
+                        });
+                        s.atom_alt_loc.push(alt);
+                        s.atom_icode.push(icode);
+                    }
+                } else if tags[0].starts_with("_struct_conf.") {
+                    let cols: Vec<&str> = tags.iter().map(|t| t.trim_start_matches("_struct_conf.")).collect();
+                    let ix = |k: &str| cols.iter().position(|&c| c == k);
+                    for row in vals.chunks_exact(ncols) {
+                        let g = |k: &str| ix(k).map(|j| row[j]).unwrap_or("");
+                        let pick = |a: &str, b: &str| {
+                            let va = g(a);
+                            if va.is_empty() || va == "?" || va == "." { g(b) } else { va }
+                        };
+                        if g("conf_type_id").starts_with("HELX") {
+                            let ch = pick("beg_auth_asym_id", "beg_label_asym_id").to_string();
+                            if let (Ok(a), Ok(b)) = (pick("beg_auth_seq_id", "beg_label_seq_id").parse::<i32>(), pick("end_auth_seq_id", "end_label_seq_id").parse::<i32>()) {
+                                s.ss.push((ch, a, b, 'H'));
+                            }
+                        }
+                    }
+                } else if tags[0].starts_with("_struct_sheet_range.") {
+                    let cols: Vec<&str> = tags.iter().map(|t| t.trim_start_matches("_struct_sheet_range.")).collect();
+                    let ix = |k: &str| cols.iter().position(|&c| c == k);
+                    for row in vals.chunks_exact(ncols) {
+                        let g = |k: &str| ix(k).map(|j| row[j]).unwrap_or("");
+                        let pick = |a: &str, b: &str| {
+                            let va = g(a);
+                            if va.is_empty() || va == "?" || va == "." { g(b) } else { va }
+                        };
+                        let ch = pick("beg_auth_asym_id", "beg_label_asym_id").to_string();
+                        if let (Ok(a), Ok(b)) = (pick("beg_auth_seq_id", "beg_label_seq_id").parse::<i32>(), pick("end_auth_seq_id", "end_label_seq_id").parse::<i32>()) {
+                            s.ss.push((ch, a, b, 'E'));
+                        }
                     }
                 }
             }
-            continue;
+            _ => i += 1,
         }
-        if lines[i].trim() == "loop_" && lines.get(i + 1).is_some_and(|l| l.trim_start().starts_with("_struct_sheet_range.")) {
-            let mut cols = Vec::new();
-            i += 1;
-            while i < lines.len() && lines[i].trim_start().starts_with("_struct_sheet_range.") {
-                cols.push(lines[i].trim().trim_start_matches("_struct_sheet_range.").to_string());
-                i += 1;
-            }
-            let ix = |k: &str| cols.iter().position(|c| c == k);
-            while i < lines.len() {
-                let l = lines[i].trim();
-                if l.is_empty() || l.starts_with('#') || l.starts_with('_') || l == "loop_" {
-                    break;
-                }
-                let tok = cif_tokens(l);
-                i += 1;
-                if tok.len() < cols.len() {
-                    continue;
-                }
-                let g = |k: &str| ix(k).map(|j| tok[j].as_str()).unwrap_or("");
-                let pick = |a: &str, b: &str| if g(a).is_empty() || g(a) == "?" || g(a) == "." { g(b) } else { g(a) };
-                let ch = pick("beg_auth_asym_id", "beg_label_asym_id").to_string();
-                if let (Ok(a), Ok(b)) = (pick("beg_auth_seq_id", "beg_label_seq_id").parse::<i32>(), pick("end_auth_seq_id", "end_label_seq_id").parse::<i32>()) {
-                    s.ss.push((ch, a, b, 'E'));
-                }
-            }
-            continue;
-        }
-        if let Some(r) = lines[i].strip_prefix("_struct.title") {
-            s.title = r.trim().trim_matches('\'').trim_matches('"').into();
-        }
-        i += 1;
     }
     if s.atoms.is_empty() {
         return Err("mmCIF: no _atom_site loop".into());
@@ -927,41 +1193,62 @@ pub fn read_mmcif(data: &[u8]) -> Result<Structure, String> {
     Ok(s)
 }
 
-fn cif_tokens(l: &str) -> Vec<String> {
-    let mut v = Vec::new();
-    let b = l.as_bytes();
-    let mut i = 0;
-    while i < b.len() {
-        if b[i].is_ascii_whitespace() {
-            i += 1;
-        } else if b[i] == b'\'' || b[i] == b'"' {
-            let q = b[i];
-            let st = i + 1;
-            i += 1;
-            while i < b.len() && !(b[i] == q && (i + 1 == b.len() || b[i + 1].is_ascii_whitespace())) {
-                i += 1;
-            }
-            v.push(l[st..i.min(b.len())].to_string());
-            i += 1;
-        } else {
-            let st = i;
-            while i < b.len() && !b[i].is_ascii_whitespace() {
-                i += 1;
-            }
-            v.push(l[st..i].to_string());
-        }
-    }
-    v
-}
-
 impl Structure {
+    /// Alternate location indicator (`altLoc` / `label_alt_id`) for atom `idx`, or `' '`.
+    pub fn alt_loc(&self, idx: usize) -> char {
+        self.atom_alt_loc.get(idx).copied().unwrap_or(' ')
+    }
+    /// Insertion code (`iCode` / `pdbx_PDB_ins_code`) for atom `idx`, or `' '`.
+    pub fn icode(&self, idx: usize) -> char {
+        self.atom_icode.get(idx).copied().unwrap_or(' ')
+    }
+    fn primary_indices(&self) -> Vec<usize> {
+        use std::collections::HashMap;
+        // For each `(chain, res_seq, icode, atom_name)`, prefer blank altLoc, then `'A'`, then first seen.
+        let mut chosen: HashMap<(&str, i32, char, &str), (usize, u8)> = HashMap::new();
+        for (idx, a) in self.atoms.iter().enumerate() {
+            if a.hetero {
+                continue;
+            }
+            let alt = self.alt_loc(idx);
+            let prio = match alt {
+                ' ' => 2u8,
+                'A' => 1u8,
+                _ => 0u8,
+            };
+            let key = (a.chain.as_str(), a.res_seq, self.icode(idx), a.name.as_str());
+            match chosen.get_mut(&key) {
+                Some(entry) => {
+                    if prio > entry.1 {
+                        *entry = (idx, prio);
+                    }
+                }
+                None => {
+                    chosen.insert(key, (idx, prio));
+                }
+            }
+        }
+        let mut keep: Vec<usize> = chosen.into_values().map(|(i, _)| i).collect();
+        keep.sort_unstable();
+        keep
+    }
     /// C-alpha trace: (chain, residue number, residue name, xyz).
     pub fn ca(&self) -> Vec<(&str, i32, &str, [f64; 3])> {
-        self.atoms.iter().filter(|a| a.name == "CA" && !a.hetero).map(|a| (a.chain.as_str(), a.res_seq, a.res_name.as_str(), a.xyz)).collect()
+        self.primary_indices()
+            .into_iter()
+            .map(|i| &self.atoms[i])
+            .filter(|a| a.name == "CA")
+            .map(|a| (a.chain.as_str(), a.res_seq, a.res_name.as_str(), a.xyz))
+            .collect()
     }
     /// Per-residue B-factor / AlphaFold pLDDT on each C-alpha atom (same order as [`Self::ca`]).
     pub fn ca_plddt(&self) -> Vec<f64> {
-        self.atoms.iter().filter(|a| a.name == "CA" && !a.hetero).map(|a| a.b).collect()
+        self.primary_indices()
+            .into_iter()
+            .map(|i| &self.atoms[i])
+            .filter(|a| a.name == "CA")
+            .map(|a| a.b)
+            .collect()
     }
     /// Heuristic check: true when the title names AlphaFold or C-alpha B-factors look like 0–100 pLDDT scores.
     pub fn looks_like_alphafold(&self) -> bool {
@@ -981,15 +1268,14 @@ impl Structure {
     /// Ordered backbone residues (N, CA, C, O + B-factor/pLDDT) along the C-alpha trace.
     pub fn backbone(&self) -> Vec<BackboneRes> {
         use std::collections::HashMap;
+        let primary = self.primary_indices();
         let mut out = Vec::new();
-        let mut idx: HashMap<(&str, i32), usize> = HashMap::new();
-        for a in &self.atoms {
-            if a.hetero {
-                continue;
-            }
+        let mut idx: HashMap<(&str, i32, char), usize> = HashMap::new();
+        for &ai in &primary {
+            let a = &self.atoms[ai];
             if a.name == "CA" {
                 let k = out.len();
-                idx.insert((a.chain.as_str(), a.res_seq), k);
+                idx.insert((a.chain.as_str(), a.res_seq, self.icode(ai)), k);
                 out.push(BackboneRes {
                     chain: a.chain.clone(),
                     res_seq: a.res_seq,
@@ -1002,11 +1288,9 @@ impl Structure {
                 });
             }
         }
-        for a in &self.atoms {
-            if a.hetero {
-                continue;
-            }
-            if let Some(&k) = idx.get(&(a.chain.as_str(), a.res_seq)) {
+        for &ai in &primary {
+            let a = &self.atoms[ai];
+            if let Some(&k) = idx.get(&(a.chain.as_str(), a.res_seq, self.icode(ai))) {
                 match a.name.as_str() {
                     "N" => out[k].n = Some(a.xyz),
                     "C" => out[k].c = Some(a.xyz),
@@ -1065,7 +1349,29 @@ impl Tree {
         (0..self.nodes.len()).filter(|&i| self.children(i).is_empty()).map(|i| self.nodes[i].0.clone()).collect()
     }
     pub fn to_newick(&self) -> String {
-        fn go(t: &Tree, i: usize, s: &mut String) {
+        fn push_label(name: &str, s: &mut String) {
+            if name.is_empty() {
+                return;
+            }
+            let needs_quote = name.chars().any(|c| c.is_whitespace() || matches!(c, '(' | ')' | ',' | ':' | ';' | '[' | ']' | '\''));
+            if needs_quote {
+                s.push('\'');
+                for c in name.chars() {
+                    if c == '\'' {
+                        s.push_str("''");
+                    } else {
+                        s.push(c);
+                    }
+                }
+                s.push('\'');
+            } else {
+                s.push_str(name);
+            }
+        }
+        fn go(t: &Tree, i: usize, s: &mut String, depth: usize) {
+            if depth > 4096 || i >= t.nodes.len() {
+                return;
+            }
             let ch = t.children(i);
             if !ch.is_empty() {
                 s.push('(');
@@ -1073,18 +1379,18 @@ impl Tree {
                     if k > 0 {
                         s.push(',');
                     }
-                    go(t, c, s);
+                    go(t, c, s, depth + 1);
                 }
                 s.push(')');
             }
-            s.push_str(&t.nodes[i].0);
+            push_label(&t.nodes[i].0, s);
             if t.nodes[i].2.is_some() {
                 s.push_str(&format!(":{}", fmt_len(t.nodes[i].1)));
             }
         }
         let mut s = String::new();
         if !self.nodes.is_empty() {
-            go(self, 0, &mut s);
+            go(self, 0, &mut s, 0);
         }
         s.push(';');
         s
@@ -1110,20 +1416,30 @@ pub fn read_newick(s: &str) -> Result<Tree, String> {
     let mut stack: Vec<usize> = Vec::new();
     let mut cur = 0usize;
     let mut i = 0;
-    let label = |i: &mut usize| {
-        let st = *i;
+    let label = |i: &mut usize| -> Result<String, String> {
         if b.get(*i) == Some(&'\'') {
             *i += 1;
-            while *i < b.len() && b[*i] != '\'' {
+            let mut out = String::new();
+            while *i < b.len() {
+                if b[*i] == '\'' {
+                    if b.get(*i + 1) == Some(&'\'') {
+                        out.push('\'');
+                        *i += 2;
+                        continue;
+                    }
+                    *i += 1;
+                    return Ok(out);
+                }
+                out.push(b[*i]);
                 *i += 1;
             }
-            *i += 1;
-            return b[st + 1..*i - 1].iter().collect::<String>();
+            return Err("Newick: unterminated quoted label".into());
         }
+        let st = *i;
         while *i < b.len() && !"(),:;".contains(b[*i]) {
             *i += 1;
         }
-        b[st..*i].iter().collect::<String>().trim().to_string()
+        Ok(b[st..*i].iter().collect::<String>().trim().to_string())
     };
     while i < b.len() {
         match b[i] {
@@ -1153,7 +1469,7 @@ pub fn read_newick(s: &str) -> Result<Tree, String> {
             }
             ';' => break,
             c if c.is_whitespace() => i += 1,
-            _ => t.nodes[cur].0 = label(&mut i),
+            _ => t.nodes[cur].0 = label(&mut i)?,
         }
     }
     if !stack.is_empty() {
@@ -1379,7 +1695,8 @@ mod tests {
     fn newick() {
         let t = read_newick("((A:0.1,B:0.2)AB:0.3,'C d':0.4);").unwrap();
         assert_eq!(t.leaves(), vec!["A", "B", "C d"]);
-        assert_eq!(t.to_newick(), "((A:0.1,B:0.2)AB:0.3,C d:0.4);");
+        assert_eq!(t.to_newick(), "((A:0.1,B:0.2)AB:0.3,'C d':0.4);");
+        assert_eq!(read_newick(&t.to_newick()).unwrap(), t);
         let d = t.depths();
         let b = t.nodes.iter().position(|n| n.0 == "B").unwrap();
         assert!((d[b] - 0.5).abs() < 1e-12);

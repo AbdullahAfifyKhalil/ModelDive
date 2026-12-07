@@ -6,4 +6,4 @@ Exec=modeldive %f
 Icon=modeldive
 Terminal=false
 Categories=Development;Science;
-MimeType=application/x-safetensors;application/x-gguf;application/x-onnx;application/x-tflite;
+MimeType=application/x-safetensors;application/x-gguf;application/x-onnx;application/x-tflite;application/x-modeldive-bundle;

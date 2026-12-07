@@ -123,12 +123,12 @@ enum StarterKind {
 }
 
 const WELCOME_STARTERS: [(&str, StarterKind, &str); 12] = [
-    (mark("DeepMind Gemma 3 1B"), StarterKind::Hub("google/gemma-3-1b-it"), "https://huggingface.co/google/gemma-3-1b-it"),
+    (mark("HF Qwen2.5-0.5B"), StarterKind::Hub("Qwen/Qwen2.5-0.5B-Instruct"), "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
     (mark("DeepMind AlphaFold p53"), StarterKind::AlphaFold("P04637"), "https://alphafold.ebi.ac.uk/entry/P04637"),
     (mark("DeepMind SigLIP"), StarterKind::Hub("google/siglip-base-patch16-224"), "https://huggingface.co/google/siglip-base-patch16-224"),
     (mark("DeepMind Flan-T5"), StarterKind::Hub("google/flan-t5-small"), "https://huggingface.co/google/flan-t5-small"),
-    (mark("HF Qwen2.5-0.5B"), StarterKind::Hub("Qwen/Qwen2.5-0.5B-Instruct"), "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
     (mark("HF SmolLM2-360M"), StarterKind::Hub("HuggingFaceTB/SmolLM2-360M-Instruct"), "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
+    (mark("HF MiniLM Embeddings"), StarterKind::Hub("sentence-transformers/all-MiniLM-L6-v2"), "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2"),
     (mark("HF Whisper Tiny"), StarterKind::Hub("openai/whisper-tiny"), "https://huggingface.co/openai/whisper-tiny"),
     (mark("RCSB PDB 1UBQ"), StarterKind::Pdb("1UBQ"), "https://www.rcsb.org/structure/1UBQ"),
     (mark("HF Dataset · GSM8K"), StarterKind::Dataset("openai/gsm8k"), "https://huggingface.co/datasets/openai/gsm8k"),
@@ -140,26 +140,26 @@ const WELCOME_STARTERS: [(&str, StarterKind, &str); 12] = [
 fn ready_links_for(view_name: &'static str) -> &'static [(&'static str, &'static str, &'static str)] {
     const AUDIO: &[(&str, &str, &str)] = &[
         (mark("HF Whisper Tiny"), "openai/whisper-tiny", "https://huggingface.co/openai/whisper-tiny"),
-        (mark("DeepMind Gemma 3 1B"), "google/gemma-3-1b-it", "https://huggingface.co/google/gemma-3-1b-it"),
         (mark("HF Qwen2.5-0.5B"), "Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
+        (mark("HF SmolLM2-360M"), "HuggingFaceTB/SmolLM2-360M-Instruct", "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
     ];
     const VISION: &[(&str, &str, &str)] = &[
         (mark("DeepMind SigLIP"), "google/siglip-base-patch16-224", "https://huggingface.co/google/siglip-base-patch16-224"),
-        (mark("DeepMind PaliGemma 2"), "google/paligemma2-3b-pt-224", "https://huggingface.co/google/paligemma2-3b-pt-224"),
+        (mark("Google ViT Base"), "google/vit-base-patch16-224", "https://huggingface.co/google/vit-base-patch16-224"),
         (mark("HF MiniLM Embeddings"), "sentence-transformers/all-MiniLM-L6-v2", "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2"),
         (mark("HF Qwen2.5-0.5B"), "Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
     ];
     const SEQ2SEQ: &[(&str, &str, &str)] = &[
         (mark("DeepMind Flan-T5"), "google/flan-t5-small", "https://huggingface.co/google/flan-t5-small"),
-        (mark("DeepMind Gemma 3 1B"), "google/gemma-3-1b-it", "https://huggingface.co/google/gemma-3-1b-it"),
         (mark("HF Qwen2.5-0.5B"), "Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
+        (mark("HF SmolLM2-360M"), "HuggingFaceTB/SmolLM2-360M-Instruct", "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
     ];
     const GENERAL: &[(&str, &str, &str)] = &[
-        (mark("DeepMind Gemma 3 1B"), "google/gemma-3-1b-it", "https://huggingface.co/google/gemma-3-1b-it"),
         (mark("HF Qwen2.5-0.5B"), "Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
         (mark("HF SmolLM2-360M"), "HuggingFaceTB/SmolLM2-360M-Instruct", "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
         (mark("DeepMind Flan-T5"), "google/flan-t5-small", "https://huggingface.co/google/flan-t5-small"),
         (mark("DeepMind SigLIP"), "google/siglip-base-patch16-224", "https://huggingface.co/google/siglip-base-patch16-224"),
+        (mark("HF MiniLM Embeddings"), "sentence-transformers/all-MiniLM-L6-v2", "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2"),
     ];
     match view_name {
         "Listen" | "Speak" | "Sound of the model" => AUDIO,
@@ -170,16 +170,9 @@ fn ready_links_for(view_name: &'static str) -> &'static [(&'static str, &'static
 }
 
 impl Studio {
-    /// Generate (if needed) and open the built-in instant <1 MB Qwen2 demo transformer.
+    /// Generate (if needed) and open the built-in instant <1 MB Qwen2 demo transformer off the UI thread.
     pub(crate) fn open_demo_model(&mut self) {
-        match crate::demo_model::ensure() {
-            Ok(dir) => {
-                self.ctx.opening = Some(open(dir));
-            }
-            Err(e) => {
-                self.ctx.notify(modeldive_ui::NoticeKind::Error, e);
-            }
-        }
+        self.ctx.opening = Some(crate::open_demo());
     }
 
     pub(crate) fn welcome(&mut self, ui: &mut Ui, r: Rect) {
@@ -283,7 +276,9 @@ impl Studio {
                 ui.at(inner, title_w + 8.0, 16.0, inner.y + 9.0, 16.0),
                 title,
                 || {
-                    "### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.".into()
+                    lang::shortcuts(&lang::tr(
+                        "### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.",
+                    ))
                 },
             );
             let h = ui.paragraph(Rect::new(inner.x, inner.y + 42.0, inner.w, intro_h + 12.0), intro, 14.0, Font::Regular, t.ink2);
@@ -299,14 +294,14 @@ impl Studio {
                 act = Some(Act::Hub);
             }
             let sub_y = by + primary_h + 10.0;
-            ui.label(ui.at(inner, 0.0, inner.w, sub_y, 20.0), tr_s("Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL"), 12.0, Font::Regular, t.muted);
+            ui.label(ui.at(inner, 0.0, inner.w, sub_y, 20.0), &lang::shortcuts(tr_s("Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL")), 12.0, Font::Regular, t.muted);
 
             let mut y = sub_y + 32.0;
             ui.canvas.fill_rect(Rect::new(inner.x, y, inner.w, 1.0), t.border.with_alpha(0.45));
             y += 18.0;
 
             // Goal-driven "What do you want to do?" seamless 2x2 editorial grid (zero nested cards).
-            ui.label(Rect::new(inner.x, y, inner.w, 18.0), &tr_s("What do you want to do?").to_uppercase(), 10.5, Font::Bold, t.muted);
+            ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), tr_s("What do you want to do?"), 11.0, Font::Bold, t.muted);
             y += 20.0;
             for (idx, wf) in super::workflows::WORKFLOWS.iter().enumerate() {
                 let col = if wf_cols == 2 { idx % 2 } else { 0 };
@@ -342,7 +337,7 @@ impl Studio {
             y += wf_grid_h + 20.0;
 
             // Ready Google DeepMind, Hugging Face, database & workspace starter pills (small rounded edges).
-            ui.label(Rect::new(inner.x, y, inner.w, 18.0), &tr_s("Ready links & instant demos").to_uppercase(), 10.5, Font::Bold, t.muted);
+            ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), tr_s("Ready links & instant demos"), 11.0, Font::Bold, t.muted);
             y += 22.0;
             for (&(raw_label, kind, tip), &(lx, ly, lw)) in WELCOME_STARTERS.iter().zip(&link_pos) {
                 let label = tr_s(raw_label);
@@ -374,7 +369,7 @@ impl Studio {
                 y += 16.0;
                 ui.canvas.fill_rect(Rect::new(inner.x, y, inner.w, 1.0), t.border.with_alpha(0.45));
                 y += 16.0;
-                ui.label(Rect::new(inner.x, y, inner.w, 18.0), &tr_s("Found on this computer").to_uppercase(), 10.5, Font::Bold, t.muted);
+                ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), tr_s("Found on this computer"), 11.0, Font::Bold, t.muted);
                 y += 24.0;
                 for (raw, name, src, size_s) in &local_models {
                     let row = Rect::new(inner.x - 8.0, y, inner.w + 16.0, 30.0);
@@ -406,7 +401,7 @@ impl Studio {
                     ui.canvas.fill_rect(Rect::new(inner.x, y, inner.w, 1.0), t.border.with_alpha(0.45));
                     y += 16.0;
                 }
-                ui.label(Rect::new(inner.x, y, inner.w, 18.0), &tr_s("Recent").to_uppercase(), 10.5, Font::Bold, t.muted);
+                ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), tr_s("Recent"), 11.0, Font::Bold, t.muted);
                 y += 24.0;
                 let name_col = (inner.w * 0.34).clamp(110.0, 200.0);
                 for (raw, name, display) in recent.iter().take(shown_recent) {
@@ -465,7 +460,7 @@ impl Studio {
     /// Shown when the user opens a model-only view while no model is loaded yet — offers a 1-click
     /// instant built-in Demo Model and view-tailored Hugging Face & Google DeepMind links so every
     /// deep interpretability & training view works effortlessly.
-    pub(crate) fn model_needed(&mut self, ui: &mut Ui, r: Rect, name: &'static str, hint: &'static str) {
+    pub(crate) fn model_needed(&mut self, ui: &mut Ui, r: Rect, name: &'static str, hint: &'static str, pane: &str) {
         enum Act {
             DemoModel,
             OpenFile,
@@ -480,7 +475,8 @@ impl Studio {
         let recent = clean_recent(&self.ctx.recent);
         let ready = ready_links_for(name);
         let mut act: Option<Act> = None;
-        ui.scroll(modeldive_ui::id("model-needed-scroll"), body, |ui, a| {
+        let scroll_id = modeldive_ui::id(&format!("model-needed-scroll-{pane}"));
+        ui.scroll(scroll_id, body, |ui, a| {
             let inner_w = 660.0f32.min(a.w).max(200.0);
             let inner = ui.at(a, 0.0, inner_w, a.y + 4.0, a.h);
             let desc = tr_s("Try this view immediately with ModelDive's built-in tiny Transformer (<1 MB, instant & offline), or open any local or Hugging Face model.");
@@ -527,7 +523,7 @@ impl Studio {
             let mut y = by + btn_h + 20.0;
 
             // View-tailored ready Hugging Face & Google DeepMind starter pills (small rounded edges).
-            ui.label(Rect::new(inner.x, y, inner.w, 18.0), &tr_s("Ready Hugging Face & DeepMind links").to_uppercase(), 10.5, Font::Bold, t.muted);
+            ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), tr_s("Ready Hugging Face & DeepMind links"), 11.0, Font::Bold, t.muted);
             y += 22.0;
             let mut px = 0.0f32;
             let mut py = y;
@@ -556,7 +552,7 @@ impl Studio {
             if shown_recent > 0 {
                 ui.canvas.fill_rect(Rect::new(inner.x, y, inner.w, 1.0), t.border.with_alpha(0.45));
                 y += 16.0;
-                ui.label(Rect::new(inner.x, y, inner.w, 18.0), &tr_s("Recent").to_uppercase(), 10.5, Font::Bold, t.muted);
+                ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), tr_s("Recent"), 11.0, Font::Bold, t.muted);
                 y += 24.0;
                 let name_col = (inner.w * 0.34).clamp(110.0, 200.0);
                 for (raw, mname, display) in recent.iter().take(shown_recent) {

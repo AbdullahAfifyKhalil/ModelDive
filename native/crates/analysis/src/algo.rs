@@ -391,6 +391,10 @@ pub struct Step {
     pub at: Counters,
 }
 
+/// Internal unwind token used to abort runaway native implementations immediately when the op
+/// budget is exceeded, without triggering the global panic hook.
+struct BudgetExceeded;
+
 /// Counts operations and keeps up to `limit` steps (later ones are counted, not kept).
 pub struct Tracer {
     pub c: Counters,
@@ -399,6 +403,7 @@ pub struct Tracer {
     pub dropped: usize,
     /// Operations allowed before the run stops with an error (guards user programs and huge inputs).
     pub budget: u64,
+    abort_on_budget: bool,
 }
 
 impl Default for Tracer {
@@ -409,26 +414,42 @@ impl Default for Tracer {
 
 impl Tracer {
     pub fn new(limit: usize) -> Tracer {
-        Tracer { c: Counters::default(), steps: Vec::new(), limit, dropped: 0, budget: 200_000_000 }
+        Tracer { c: Counters::default(), steps: Vec::new(), limit, dropped: 0, budget: 200_000_000, abort_on_budget: false }
     }
     /// A tracer that keeps no steps (scaling runs, races on big inputs).
     pub fn quiet() -> Tracer {
         Tracer::new(0)
     }
+    /// Configure whether crossing `budget` unwinds immediately during `op`/`cmp`/`swap`/`read`/`write`.
+    pub fn with_budget_abort(mut self, abort: bool) -> Tracer {
+        self.abort_on_budget = abort;
+        self
+    }
+    #[inline]
+    fn check_budget(&self) {
+        if self.abort_on_budget && self.c.total() > self.budget {
+            std::panic::resume_unwind(Box::new(BudgetExceeded));
+        }
+    }
     pub fn cmp(&mut self) {
-        self.c.cmp += 1;
+        self.c.cmp = self.c.cmp.saturating_add(1);
+        self.check_budget();
     }
     pub fn swap(&mut self) {
-        self.c.swap += 1;
+        self.c.swap = self.c.swap.saturating_add(1);
+        self.check_budget();
     }
     pub fn read(&mut self) {
-        self.c.read += 1;
+        self.c.read = self.c.read.saturating_add(1);
+        self.check_budget();
     }
     pub fn write(&mut self) {
-        self.c.write += 1;
+        self.c.write = self.c.write.saturating_add(1);
+        self.check_budget();
     }
     pub fn op(&mut self, n: u64) {
-        self.c.ops += n;
+        self.c.ops = self.c.ops.saturating_add(n);
+        self.check_budget();
     }
     /// Is a step wanted now? (Lets callers skip building a frame.)
     pub fn want(&mut self) -> bool {
@@ -566,6 +587,57 @@ impl Entry {
             "implementation" => self.how(), "source" => self.source.as_str(),
         }
     }
+    /// True when the declared time complexity evaluates to a constant independent of `n`.
+    pub fn is_constant_complexity(&self) -> bool {
+        match (curve(&self.time, 8.0), curve(&self.time, 64.0)) {
+            (Some(a), Some(b)) => (a - b).abs() <= 1e-9 * (1.0 + a.abs() + b.abs()),
+            _ => false,
+        }
+    }
+    /// Empirically probes whether this entry emits multi-frame animation and whether its counted
+    /// operations actually scale with input size `n`.
+    pub fn probe_behavior(&self) -> BehaviorProbe {
+        probe_behavior(self)
+    }
+}
+
+/// Measured runtime behavior of an algorithm entry on small vs larger generated inputs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BehaviorProbe {
+    /// Total trace frames emitted on the larger probe input (kept + dropped).
+    pub frames: usize,
+    /// True when the entry emits more than one trace frame (multi-step animation, not a single static frame).
+    pub is_animated: bool,
+    /// True when operation counts change with input size `n` (or when the algorithm is genuinely O(1)).
+    pub scales_with_n: bool,
+    pub ops_small: u64,
+    pub ops_large: u64,
+}
+
+/// Empirically inspect an entry's animation frame count and input-size scaling behavior.
+pub fn probe_behavior(x: &Entry) -> BehaviorProbe {
+    if !x.implemented() {
+        return BehaviorProbe { frames: 0, is_animated: false, scales_with_n: false, ops_small: 0, ops_large: 0 };
+    }
+    let (n_small, n_large) = match x.id.as_str() {
+        "slowsort" => (5, 10),
+        "bogosort" => (3, 5),
+        _ => match x.shape {
+            Shape::Nums => (6, 18),
+            Shape::Text => (12, 36),
+            Shape::Graph => (5, 11),
+            Shape::Points => (8, 24),
+            Shape::Matrix => (3, 6),
+            Shape::Params => (8, 24),
+        },
+    };
+    let r_small = run(x, &generate(x, "random", n_small, 7), 64);
+    let r_large = run(x, &generate(x, "random", n_large, 7), 64);
+    let frames = r_large.steps.len() + r_large.dropped;
+    let ops_small = r_small.counters.total();
+    let ops_large = r_large.counters.total();
+    let scales_with_n = ops_large != ops_small || x.is_constant_complexity();
+    BehaviorProbe { frames, is_animated: frames > 1, scales_with_n, ops_small, ops_large }
 }
 
 /// A new built-in entry.
@@ -811,14 +883,30 @@ impl Run {
 }
 
 pub fn run(x: &Entry, input: &Input, limit: usize) -> Run {
+    run_with_budget(x, input, limit, 200_000_000)
+}
+
+/// Run an entry with an explicit operation budget; native implementations abort immediately when
+/// `t.op()`/`t.cmp()`/`t.swap()`/`t.read()`/`t.write()` cross `budget`.
+pub fn run_with_budget(x: &Entry, input: &Input, limit: usize, budget: u64) -> Run {
     let mut t = Tracer::new(limit);
+    t.budget = budget;
     let t0 = std::time::Instant::now();
     let out = match &x.imp {
         // A panicking implementation becomes an error for this run, not a crash of the app.
-        Imp::Native(f) => match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(input, &mut t))) {
-            Ok(r) => r,
-            Err(_) => Err("the implementation crashed on this input".into()),
-        },
+        Imp::Native(f) => {
+            t.abort_on_budget = true;
+            match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(input, &mut t))) {
+                Ok(r) => r,
+                Err(payload) => {
+                    if payload.is::<BudgetExceeded>() || t.over() {
+                        Err("stopped: the operation budget ran out".into())
+                    } else {
+                        Err("the implementation crashed on this input".into())
+                    }
+                }
+            }
+        }
         Imp::Dsl(p) => dsl::run(p, input, &mut t),
         Imp::Stub => Err(format!("{} is listed but not implemented yet", x.name)),
     };
@@ -1011,7 +1099,19 @@ pub fn generate(x: &Entry, gen: &str, n: usize, seed: u64) -> Input {
 
 /// The default input the view starts with (small enough to watch).
 pub fn sample(x: &Entry) -> Input {
-    generate(x, "random", match x.shape { Shape::Nums => 16, Shape::Text => 24, Shape::Graph => 8, Shape::Points => 16, Shape::Matrix => 4, Shape::Params => 24 }, 7)
+    let n = match x.id.as_str() {
+        "slowsort" => 10,
+        "bogosort" => 6,
+        _ => match x.shape {
+            Shape::Nums => 16,
+            Shape::Text => 24,
+            Shape::Graph => 8,
+            Shape::Points => 16,
+            Shape::Matrix => 4,
+            Shape::Params => 24,
+        },
+    };
+    generate(x, "random", n, 7)
 }
 
 // ---------- complexity curves ----------
@@ -1036,6 +1136,8 @@ pub fn curve(o: &str, n: f64) -> Option<f64> {
         }
         None => o,
     };
+    // Strip trailing English qualifiers like "per query", "per bit", "amortised".
+    let inner = inner.split(" per ").next().unwrap_or(inner);
     let s = inner
         .replace('Σ', " ")
         .to_lowercase()
@@ -1094,8 +1196,19 @@ pub fn curve(o: &str, n: f64) -> Option<f64> {
     if s.is_empty() || s == "?" {
         return None;
     }
+    // Check whether a primary problem-size variable (n, v, m, e) appears so auxiliary parameters
+    // (p, b, d, w, k, …) stay fixed constants instead of collapsing ratios like O(n/p) to 1.0.
+    let has_primary = s.split(|c: char| !c.is_alphabetic() && c != '_').any(|tok| {
+        matches!(tok, "n" | "v" | "m" | "e" | "nm" | "mn" | "ve" | "ev" | "nv" | "vn" | "nk" | "kn" | "ne" | "en")
+    });
     let m = 3.0 * n;
     let lg = |x: f64| x.max(2.0).log2();
+    let is_qualifier = |v: &str| {
+        matches!(
+            v,
+            "amortised" | "amortized" | "query" | "queries" | "per" | "site" | "pass" | "bit" | "hashes" | "gates" | "request" | "qubits" | "expected" | "average" | "worst"
+        )
+    };
     let mut sum = 0.0;
     for term in s.split('+') {
         let mut prod = 1.0;
@@ -1113,16 +1226,28 @@ pub fn curve(o: &str, n: f64) -> Option<f64> {
                 i += 1;
                 continue;
             }
-            let var = |v: &str| -> Option<f64> {
+            let var = |v: &str, in_denom: bool| -> Option<f64> {
                 let v = v.trim_matches(|c| matches!(c, '(' | ')' | '|'));
+                if is_qualifier(v) {
+                    return Some(1.0);
+                }
                 Some(match v {
-                    "n" | "v" | "w" | "k" | "l" | "d" | "s" | "t" | "f" | "c" | "z" | "r" | "h" | "b" | "q" | "p" | "i" | "j" | "x" | "y" => n,
-                    "m" | "e" | "nm" => m,
+                    "n" | "v" => n,
+                    "m" | "e" => if in_denom && has_primary { 4.0 } else { m },
+                    "nm" => m,
                     "ε" | "epsilon" => 0.1,
                     "loss" => 0.2,
+                    "phi" => (1.0 + 5.0_f64.sqrt()) * 0.5,
                     "1" => 1.0,
-                    // Any other identifier (σ, A, S, e_i, q_i…) is read as n.
-                    _ if !v.is_empty() && v.chars().all(|c| c.is_alphabetic() || c == '_') => n,
+                    // Secondary parameters stay fixed when a primary size (n/v/m/e) is present,
+                    // preventing multi-parameter formulas like O(n/p) or O(n/b) from collapsing to O(1).
+                    "w" => if has_primary { 8.0 } else { n },
+                    "p" | "b" | "d" | "k" | "l" | "s" | "t" | "f" | "c" | "z" | "r" | "h" | "q" | "i" | "j" | "x" | "y" | "g" => {
+                        if has_primary { 4.0 } else { n }
+                    }
+                    _ if !v.is_empty() && v.chars().all(|c| c.is_alphabetic() || c == '_') => {
+                        if has_primary { 4.0 } else { n }
+                    }
                     _ => v.parse::<f64>().ok()?,
                 })
             };
@@ -1130,7 +1255,7 @@ pub fn curve(o: &str, n: f64) -> Option<f64> {
                 let p = t.strip_prefix("log^").and_then(|p| p.parse::<f64>().ok()).unwrap_or(1.0);
                 let arg = toks.get(i + 1).map(|a| a.trim_matches(|c| matches!(c, '(' | ')' | '|'))).unwrap_or("n");
                 i += 2;
-                lg(var(arg).unwrap_or(n)).powf(p)
+                lg(var(arg, false).unwrap_or(n)).powf(p)
             } else if t.starts_with('α') {
                 // Inverse Ackermann: at most 4 for any real input.
                 i += 1;
@@ -1138,27 +1263,27 @@ pub fn curve(o: &str, n: f64) -> Option<f64> {
             } else {
                 i += 1;
                 if let Some(a) = t.strip_prefix("log(").or_else(|| t.strip_prefix("log")) {
-                    lg(var(a.trim_end_matches(')')).unwrap_or(n))
+                    lg(var(a.trim_end_matches(')'), false).unwrap_or(n))
                 } else if let Some(a) = t.strip_prefix("sqrt").or_else(|| t.strip_prefix('√')) {
-                    var(a.trim_matches(|c| matches!(c, '(' | ')' | '|'))).unwrap_or(n).sqrt()
+                    var(a.trim_matches(|c| matches!(c, '(' | ')' | '|')), div).unwrap_or(n).sqrt()
                 } else if t.ends_with('!') {
-                    let k = var(t.trim_end_matches('!')).unwrap_or(n).min(20.0);
+                    let k = var(t.trim_end_matches('!'), false).unwrap_or(n).min(20.0);
                     (1..=k as u64).map(|x| x as f64).product::<f64>()
                 } else if let Some((b, e)) = t.split_once('^') {
                     let e = e.trim_matches(|c| matches!(c, '(' | ')' | '|'));
                     let ex = match e.split_once('/') {
-                        Some((x, d)) => var(x)? / d.parse::<f64>().ok()?,
-                        None => var(e)?,
+                        Some((x, d)) => var(x, false)? / d.parse::<f64>().ok()?,
+                        None => var(e, false)?,
                     };
-                    var(b)?.powf(ex.min(60.0))
+                    var(b, div)?.powf(ex.min(60.0))
                 } else if t == "nm" || t == "mn" {
                     n * n
                 } else if t == "ve" {
                     n * m
                 } else if t.len() == 2 && t.chars().all(|c| "nmvek".contains(c)) {
-                    t.chars().map(|c| var(&c.to_string()).unwrap_or(n)).product::<f64>()
+                    t.chars().map(|c| var(&c.to_string(), false).unwrap_or(n)).product::<f64>()
                 } else {
-                    var(t)?
+                    var(t, div)?
                 }
             };
             if div {
@@ -1186,6 +1311,8 @@ pub fn scaling(x: &Entry, gen: &str, sizes: &[usize]) -> Vec<(usize, u64)> {
 }
 
 /// Fit c·f(n) to the measured points (least squares through the origin); (c, R²).
+/// When measured operation counts are constant (`ss <= 1e-12`), returns `R² = 1.0` only for
+/// constant `O(1)` curves and `0.0` for any non-constant curve.
 pub fn fit(points: &[(usize, u64)], f: impl Fn(f64) -> Option<f64>) -> Option<(f64, f64)> {
     let xs: Vec<(f64, f64)> = points.iter().filter_map(|&(n, y)| Some((f(n as f64)?, y as f64))).collect();
     if xs.len() < 2 {
@@ -1195,7 +1322,20 @@ pub fn fit(points: &[(usize, u64)], f: impl Fn(f64) -> Option<f64>) -> Option<(f
     let mean = xs.iter().map(|p| p.1).sum::<f64>() / xs.len() as f64;
     let ss = xs.iter().map(|p| (p.1 - mean).powi(2)).sum::<f64>();
     let res = xs.iter().map(|p| (p.1 - c * p.0).powi(2)).sum::<f64>();
-    Some((c, if ss > 0.0 { 1.0 - res / ss } else { 1.0 }))
+    let r2 = if ss > 1e-12 {
+        1.0 - res / ss
+    } else {
+        let x_mean = xs.iter().map(|p| p.0).sum::<f64>() / xs.len() as f64;
+        let x_ss = xs.iter().map(|p| (p.0 - x_mean).powi(2)).sum::<f64>();
+        let x_scale = x_mean * x_mean * xs.len() as f64 + 1.0;
+        let y_scale = mean * mean * xs.len() as f64 + 1.0;
+        if x_ss <= 1e-12 * x_scale && res <= 1e-12 * y_scale {
+            1.0
+        } else {
+            0.0
+        }
+    };
+    Some((c, r2))
 }
 
 /// Race: run each entry on the same input; ranked by total operations.
@@ -1262,7 +1402,11 @@ mod tests {
         let mut bad = Vec::new();
         for x in round2() {
             for (gen, n, seed) in [("random", 0usize, 1u64), ("random", 1, 2), ("few unique", 0, 3), ("sorted", 1, 4), ("random", 2, 5)] {
-                let size = match x.shape { Shape::Nums => [16, 37, 100][n], Shape::Text => [24, 50, 90][n], Shape::Graph => [7, 9, 12][n], Shape::Points => [12, 20, 30][n], Shape::Matrix => [3, 5, 8][n], Shape::Params => [12, 24, 40][n] };
+                let size = match x.id.as_str() {
+                    "slowsort" => [6, 10, 14][n],
+                    "bogosort" => [4, 5, 6][n],
+                    _ => match x.shape { Shape::Nums => [16, 37, 100][n], Shape::Text => [24, 50, 90][n], Shape::Graph => [7, 9, 12][n], Shape::Points => [12, 20, 30][n], Shape::Matrix => [3, 5, 8][n], Shape::Params => [12, 24, 40][n] },
+                };
                 let i = generate(&x, gen, size, seed);
                 let r = run(&x, &i, 50);
                 match r.out {
@@ -1344,12 +1488,7 @@ mod tests {
             }
             assert!(out.steps.len() <= 500);
         }
-        // Entries contributed by other modules (bio.*) are reported, not failed here.
-        let (theirs, ours): (Vec<String>, Vec<String>) = failed.into_iter().partition(|f| f.starts_with("bio."));
-        if !theirs.is_empty() {
-            eprintln!("bio entries failing on their generated sample: {theirs:#?}");
-        }
-        assert!(ours.is_empty(), "failed: {ours:#?}");
+        assert!(failed.is_empty(), "failed: {failed:#?}");
     }
 
     #[test]
@@ -1380,5 +1519,45 @@ mod tests {
         let x = r.get("merge-sort").unwrap();
         let pts = scaling(x, "random", &[32, 64, 128, 256, 512]);
         assert!(fit(&pts, |n| curve(&x.time, n)).unwrap().1 > 0.98);
+    }
+
+    #[test]
+    fn fit_constant_ops_and_multiparam_curves_are_honest() {
+        // Constant measured ops must get R² = 0.0 against non-O(1) curves, and 1.0 against O(1).
+        let flat = [(10usize, 5u64), (20, 5), (40, 5), (80, 5)];
+        assert_eq!(fit(&flat, |n| curve("O(n)", n)).unwrap().1, 0.0);
+        assert_eq!(fit(&flat, |n| curve("O(n log n)", n)).unwrap().1, 0.0);
+        assert_eq!(fit(&flat, |n| curve("O(n^2)", n)).unwrap().1, 0.0);
+        assert!((fit(&flat, |n| curve("O(1)", n)).unwrap().1 - 1.0).abs() < 1e-12);
+
+        // Multi-parameter denominators must not alias to n and collapse O(n/p) -> 1.0.
+        let a = curve("O(n / p)", 10.0).unwrap();
+        let b = curve("O(n / p)", 100.0).unwrap();
+        assert!(((b / a) - 10.0).abs() < 1e-9, "O(n/p) collapsed: a={a}, b={b}");
+        let c = curve("O(n / b)", 10.0).unwrap();
+        let d = curve("O(n / b)", 100.0).unwrap();
+        assert!(((d / c) - 10.0).abs() < 1e-9, "O(n/b) collapsed: c={c}, d={d}");
+        assert!((curve("log n amortised", 16.0).unwrap() - 4.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn budget_aborts_runaway_native_during_execution() {
+        fn runaway(_: &Input, t: &mut Tracer) -> Res {
+            loop {
+                t.cmp();
+                t.op(1);
+            }
+        }
+        let entry = e("test-runaway", "Runaway", "other", "test", Kind::Array, Shape::Nums, "n", "1", runaway);
+        let r = run_with_budget(&entry, &Input::default(), 10, 500);
+        assert!(r.out.is_err());
+        assert!(r.counters.total() <= 502, "did not abort promptly: {}", r.counters.total());
+    }
+
+    #[test]
+    fn behavior_probe_reports_animation_and_scaling() {
+        let r = Registry::load(None);
+        let p = r.get("merge-sort").unwrap().probe_behavior();
+        assert!(p.is_animated && p.scales_with_n && p.ops_large > p.ops_small);
     }
 }

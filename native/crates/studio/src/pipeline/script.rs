@@ -136,7 +136,11 @@ pub fn run(text: &str, caller: &mut dyn Caller, progress: &mut dyn FnMut(usize, 
     let total = calls.len();
     for (i, (name, args)) in calls.into_iter().enumerate() {
         progress(i, total, &name);
-        let r = caller.call(&name, args.clone(), &mut |_, _| {});
+        let r = if exec::is_blocked_in_pipeline(&name) {
+            Err(CallError::new("forbidden", format!("{name} cannot be invoked from inside a pipeline script")))
+        } else {
+            caller.call(&name, args.clone(), &mut |_, _| {})
+        };
         let ok = r.is_ok();
         let result = match r {
             Ok(v) => v.json,

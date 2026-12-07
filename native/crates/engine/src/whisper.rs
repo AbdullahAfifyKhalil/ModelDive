@@ -11,6 +11,7 @@
 //! `config.json`, `tokenizer.json`), kept in their stored half precision.
 
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use modeldive_core::{bail, Error, Json, Result, Source};
 
@@ -68,6 +69,166 @@ pub fn mel_filters(bins: usize, sample_rate: f64) -> Vec<f32> {
     out
 }
 
+/// Complex f32 helper for the fixed 400-point mixed-radix Stockham FFT (`400 = 4 × 4 × 5 × 5`).
+#[derive(Clone, Copy, Default)]
+struct C32(f32, f32);
+
+impl C32 {
+    #[inline(always)]
+    fn add(self, o: Self) -> Self { Self(self.0 + o.0, self.1 + o.1) }
+    #[inline(always)]
+    fn sub(self, o: Self) -> Self { Self(self.0 - o.0, self.1 - o.1) }
+    #[inline(always)]
+    fn mul(self, o: Self) -> Self { Self(self.0 * o.0 - self.1 * o.1, self.0 * o.1 + self.1 * o.0) }
+    #[inline(always)]
+    fn scale(self, s: f32) -> Self { Self(self.0 * s, self.1 * s) }
+    #[inline(always)]
+    fn norm2(self) -> f32 { self.0 * self.0 + self.1 * self.1 }
+}
+
+/// Precomputed Hann window and Stockham FFT twiddle tables for `N_FFT = 400 = 4 × 4 × 5 × 5`.
+struct Fft400Plan {
+    window: [f32; N_FFT],
+    tw2: [[C32; 3]; 4],
+    tw3: [[C32; 4]; 16],
+    tw4: [[C32; 4]; 80],
+}
+
+fn fft400_plan() -> &'static Fft400Plan {
+    static PLAN: OnceLock<Fft400Plan> = OnceLock::new();
+    PLAN.get_or_init(|| {
+        let tau = 2.0 * std::f64::consts::PI;
+        let tw = |n: usize, k: usize| -> C32 {
+            let a = -tau * (k % n) as f64 / n as f64;
+            C32(a.cos() as f32, a.sin() as f32)
+        };
+        let mut window = [0f32; N_FFT];
+        for (i, w) in window.iter_mut().enumerate() {
+            *w = (0.5 - 0.5 * (tau * i as f64 / N_FFT as f64).cos()) as f32;
+        }
+        let mut tw2 = [[C32::default(); 3]; 4];
+        for (q, row) in tw2.iter_mut().enumerate() {
+            for (u, slot) in row.iter_mut().enumerate() {
+                *slot = tw(16, (u + 1) * q);
+            }
+        }
+        let mut tw3 = [[C32::default(); 4]; 16];
+        for (q, row) in tw3.iter_mut().enumerate() {
+            for (u, slot) in row.iter_mut().enumerate() {
+                *slot = tw(80, (u + 1) * q);
+            }
+        }
+        let mut tw4 = [[C32::default(); 4]; 80];
+        for (q, row) in tw4.iter_mut().enumerate() {
+            for (u, slot) in row.iter_mut().enumerate() {
+                *slot = tw(400, (u + 1) * q);
+            }
+        }
+        Fft400Plan { window, tw2, tw3, tw4 }
+    })
+}
+
+/// Exact 400-point real-input power spectrum (`201` non-negative frequencies) via a 4-stage
+/// Stockham FFT (`4 × 4 × 5 × 5`), running entirely in L1 stack buffers.
+fn rfft400_power(x: &[f32; N_FFT], plan: &Fft400Plan, out: &mut [f32]) {
+    const C1: f32 = 0.309_017; // cos(2*pi/5)
+    const S1: f32 = 0.951_056_54; // sin(2*pi/5)
+    const C2: f32 = -0.809_017; // cos(4*pi/5)
+    const S2: f32 = 0.587_785_24; // sin(4*pi/5)
+
+    let mut a = [C32::default(); N_FFT];
+    let mut b = [C32::default(); N_FFT];
+
+    // Stage 1: radix-4, s = 1, m = 400 -> m' = 100, s' = 4 (real inputs, twiddle = 1).
+    for p in 0..100 {
+        let x0 = x[p];
+        let x1 = x[p + 100];
+        let x2 = x[p + 200];
+        let x3 = x[p + 300];
+        let t0 = x0 + x2;
+        let t1 = x0 - x2;
+        let t2 = x1 + x3;
+        let t3 = x1 - x3;
+        b[p] = C32(t0 + t2, 0.0);
+        b[100 + p] = C32(t1, -t3);
+        b[200 + p] = C32(t0 - t2, 0.0);
+        b[300 + p] = C32(t1, t3);
+    }
+
+    // Stage 2: radix-4, s = 4, m = 100 -> m' = 25, s' = 16.
+    for q in 0..4 {
+        let [w1, w2, w3] = plan.tw2[q];
+        let base_in = q * 100;
+        for p in 0..25 {
+            let a0 = b[base_in + p];
+            let a1 = b[base_in + p + 25].mul(w1);
+            let a2 = b[base_in + p + 50].mul(w2);
+            let a3 = b[base_in + p + 75].mul(w3);
+            let t0 = a0.add(a2);
+            let t1 = a0.sub(a2);
+            let t2 = a1.add(a3);
+            let t3 = a1.sub(a3);
+            a[q * 25 + p] = t0.add(t2);
+            a[(q + 4) * 25 + p] = C32(t1.0 + t3.1, t1.1 - t3.0);
+            a[(q + 8) * 25 + p] = t0.sub(t2);
+            a[(q + 12) * 25 + p] = C32(t1.0 - t3.1, t1.1 + t3.0);
+        }
+    }
+
+    // Stage 3: radix-5, s = 16, m = 25 -> m' = 5, s' = 80.
+    for q in 0..16 {
+        let [w1, w2, w3, w4] = plan.tw3[q];
+        let base_in = q * 25;
+        for p in 0..5 {
+            let a0 = a[base_in + p];
+            let a1 = a[base_in + p + 5].mul(w1);
+            let a2 = a[base_in + p + 10].mul(w2);
+            let a3 = a[base_in + p + 15].mul(w3);
+            let a4 = a[base_in + p + 20].mul(w4);
+            let t1 = a1.add(a4);
+            let t2 = a2.add(a3);
+            let t3 = a1.sub(a4);
+            let t4 = a2.sub(a3);
+            let m1 = a0.add(t1.scale(C1)).add(t2.scale(C2));
+            let m2 = a0.add(t1.scale(C2)).add(t2.scale(C1));
+            let n1 = t3.scale(S1).add(t4.scale(S2));
+            let n2 = t3.scale(S2).sub(t4.scale(S1));
+            b[q * 5 + p] = a0.add(t1).add(t2);
+            b[(q + 16) * 5 + p] = C32(m1.0 + n1.1, m1.1 - n1.0);
+            b[(q + 32) * 5 + p] = C32(m2.0 + n2.1, m2.1 - n2.0);
+            b[(q + 48) * 5 + p] = C32(m2.0 - n2.1, m2.1 + n2.0);
+            b[(q + 64) * 5 + p] = C32(m1.0 - n1.1, m1.1 + n1.0);
+        }
+    }
+
+    // Stage 4: radix-5, s = 80, m = 5 -> m' = 1, s' = 400. Emit power for k in 0..=200.
+    for q in 0..80 {
+        let [w1, w2, w3, w4] = plan.tw4[q];
+        let base_in = q * 5;
+        let a0 = b[base_in];
+        let a1 = b[base_in + 1].mul(w1);
+        let a2 = b[base_in + 2].mul(w2);
+        let a3 = b[base_in + 3].mul(w3);
+        let a4 = b[base_in + 4].mul(w4);
+        let t1 = a1.add(a4);
+        let t2 = a2.add(a3);
+        let t3 = a1.sub(a4);
+        let t4 = a2.sub(a3);
+        let y0 = a0.add(t1).add(t2);
+        out[q] = y0.norm2();
+        let m1 = a0.add(t1.scale(C1)).add(t2.scale(C2));
+        let n1 = t3.scale(S1).add(t4.scale(S2));
+        let y1 = C32(m1.0 + n1.1, m1.1 - n1.0);
+        out[q + 80] = y1.norm2();
+        if q <= 40 {
+            let m2 = a0.add(t1.scale(C2)).add(t2.scale(C1));
+            let n2 = t3.scale(S2).sub(t4.scale(S1));
+            let y2 = C32(m2.0 + n2.1, m2.1 - n2.0);
+            out[q + 160] = y2.norm2();
+        }
+    }
+}
+
 /// Whisper's input: the log-mel spectrogram of one 30-second window (`samples` is padded with
 /// silence or cut to fit), `bins × FRAMES`, row per band. As Whisper computes it: a periodic Hann
 /// window of 400 samples every 160, reflect-padded at the edges, power spectrum, mel filters,
@@ -78,37 +239,42 @@ pub fn log_mel(samples: &[f32], bins: usize) -> Vec<f32> {
     audio[..n].copy_from_slice(&samples[..n]);
     let pad = N_FFT / 2;
     let len = audio.len();
-    let at = |i: isize| -> f32 {
-        // Reflect without repeating the edge sample, as numpy's "reflect".
-        let j = if i < 0 { -i } else if i as usize >= len { 2 * (len as isize - 1) - i } else { i };
-        audio[j as usize]
-    };
-    let window: Vec<f32> = (0..N_FFT).map(|i| (0.5 - 0.5 * (2.0 * std::f64::consts::PI * i as f64 / N_FFT as f64).cos()) as f32).collect();
-    // Frames × samples, windowed.
-    let mut frames = vec![0f32; FRAMES * N_FFT];
-    for f in 0..FRAMES {
-        for (i, w) in window.iter().enumerate() {
-            frames[f * N_FFT + i] = at((f * HOP + i) as isize - pad as isize) * w;
-        }
-    }
-    // The discrete Fourier transform as one matrix product: cosines then sines for each bin.
     let freqs = N_FFT / 2 + 1;
-    let mut basis = vec![0f32; 2 * freqs * N_FFT];
-    for k in 0..freqs {
-        for i in 0..N_FFT {
-            let angle = 2.0 * std::f64::consts::PI * ((k * i) % N_FFT) as f64 / N_FFT as f64;
-            basis[k * N_FFT + i] = angle.cos() as f32;
-            basis[(freqs + k) * N_FFT + i] = angle.sin() as f32;
-        }
-    }
-    let spectrum = nn::matmul_nt(&frames, FRAMES, N_FFT, &basis, 2 * freqs);
+    let plan = fft400_plan();
+
     let mut power = vec![0f32; FRAMES * freqs];
-    for f in 0..FRAMES {
-        for k in 0..freqs {
-            let (re, im) = (spectrum[f * 2 * freqs + k], spectrum[f * 2 * freqs + freqs + k]);
-            power[f * freqs + k] = re * re + im * im;
+    let chunk_frames = 64;
+    let n_chunks = FRAMES.div_ceil(chunk_frames);
+    let power_addr = power.as_mut_ptr() as usize;
+    let audio_ref = &audio;
+    crate::pool::run(n_chunks, |ci| {
+        let f_start = ci * chunk_frames;
+        let rows = (FRAMES - f_start).min(chunk_frames);
+        // SAFETY: each task `ci` writes exclusively to its disjoint row range `[f_start..f_start+rows)`.
+        let out_slice = unsafe {
+            std::slice::from_raw_parts_mut((power_addr as *mut f32).add(f_start * freqs), rows * freqs)
+        };
+        let mut frame = [0f32; N_FFT];
+        for r in 0..rows {
+            let f = f_start + r;
+            let origin = (f * HOP) as isize - pad as isize;
+            if origin >= 0 && (origin as usize + N_FFT) <= len {
+                let src = &audio_ref[origin as usize..origin as usize + N_FFT];
+                for i in 0..N_FFT {
+                    frame[i] = src[i] * plan.window[i];
+                }
+            } else {
+                for i in 0..N_FFT {
+                    let idx = origin + i as isize;
+                    // Reflect without repeating the edge sample, as numpy's "reflect".
+                    let j = if idx < 0 { -idx } else if idx as usize >= len { 2 * (len as isize - 1) - idx } else { idx };
+                    frame[i] = audio_ref[j as usize] * plan.window[i];
+                }
+            }
+            rfft400_power(&frame, plan, &mut out_slice[r * freqs..(r + 1) * freqs]);
         }
-    }
+    });
+
     let filters = mel_filters(bins, crate::audio::SAMPLE_RATE as f64);
     // frames × bins, then turned to bins × frames.
     let mel = nn::matmul_nt(&power, FRAMES, freqs, &filters, bins);
@@ -838,16 +1004,20 @@ impl Whisper {
         }
     }
 
-    /// Transcribe 16 kHz mono `samples`, 30 seconds at a time, reporting the spectrogram, each
-    /// encoder layer, the language and every token through `on_event` (which can stop it).
+    /// Transcribe 16 kHz mono `samples` in 30-second windows, advancing by decoded segment
+    /// timestamps when `options.timestamps` is enabled so long audio is never chopped mid-word
+    /// at arbitrary 30-second boundaries. Reports the spectrogram, each encoder layer, the
+    /// language and every token through `on_event` (which can stop it).
     pub fn transcribe_live(&self, samples: &[f32], options: &Options, mut on_event: impl FnMut(&Event) -> Flow) -> Result<Transcript> {
         let mut transcript = Transcript { text: String::new(), language: String::new(), language_probability: 0.0, ids: Vec::new(), steps: Vec::new(), segments: Vec::new(), words: Vec::new() };
         let mut rng = Rng::new(options.sampling.seed);
-        let windows = samples.len().div_ceil(WINDOW_SAMPLES).max(1);
         let mut language: Option<u32> = None;
         let mut word_probs: Vec<f32> = Vec::new();
-        'windows: for w in 0..windows {
-            let piece = &samples[(w * WINDOW_SAMPLES).min(samples.len())..((w + 1) * WINDOW_SAMPLES).min(samples.len())];
+        let mut seek: usize = 0;
+        let mut w: usize = 0;
+        'windows: while seek < samples.len() || w == 0 {
+            let end = (seek + WINDOW_SAMPLES).min(samples.len());
+            let piece = &samples[seek..end];
             let mel = log_mel(piece, self.mel_bins);
             let audio_frames = piece.len().div_ceil(HOP).min(FRAMES);
             if matches!(on_event(&Event::Mel { window: w, mel: &mel, bins: self.mel_bins, frames: FRAMES, audio_frames }), Flow::Stop) {
@@ -925,7 +1095,8 @@ impl Whisper {
             let mut logits = self.decode(&prompt, &mut cache, Some(&mut live))?;
             live.seconds = started.elapsed().as_secs_f64();
             let mut written: Vec<u32> = Vec::new();
-            let offset = (w * WINDOW_SAMPLES) as f32 / crate::audio::SAMPLE_RATE as f32;
+            let mut word_counts: Vec<usize> = Vec::new();
+            let offset = seek as f32 / crate::audio::SAMPLE_RATE as f32;
             let ts = self.timestamp_begin as usize;
             let limit = options.max_tokens.min(self.max_positions().saturating_sub(prompt.len()));
             for i in 0..limit {
@@ -951,6 +1122,7 @@ impl Whisper {
                 let token = sample(&logits, &options.sampling, &mut rng);
                 let step = Step { token, probability: probs[token as usize], entropy: entropy_bits(&probs), alternatives: top_k(&softmax_vec(&raw), 8) };
                 if token != self.eot {
+                    word_counts.push(transcript.words.len());
                     written.push(token);
                 }
                 if (token as usize) < ts && token != self.eot {
@@ -985,13 +1157,66 @@ impl Whisper {
                 logits = self.decode(&[token], &mut cache, Some(&mut live))?;
                 live.seconds = started.elapsed().as_secs_f64();
             }
+            let advance = if end >= samples.len() {
+                WINDOW_SAMPLES
+            } else if options.timestamps {
+                let (keep_len, adv) = timestamp_seek_plan(&written, self.timestamp_begin, self.eot);
+                if keep_len < written.len() {
+                    written.truncate(keep_len);
+                    transcript.words.truncate(word_counts[keep_len]);
+                }
+                adv
+            } else {
+                WINDOW_SAMPLES
+            };
             transcript.ids.extend(&written);
             transcript.text.push_str(&self.tokenizer.decode(&written.iter().copied().filter(|&t| (t as usize) < ts).collect::<Vec<_>>(), true));
             self.segments(&written, offset, &mut transcript.segments);
+            if end >= samples.len() {
+                break;
+            }
+            seek = seek.saturating_add(advance);
+            w += 1;
         }
         transcript.text = transcript.text.trim().to_string();
         Ok(transcript)
     }
+}
+
+/// Decide how much of `written` to commit and how many samples to advance `seek` for the next
+/// 30-second window when `options.timestamps` is enabled and audio remains beyond this window.
+///
+/// - If the window ends with an unclosed trailing segment after at least one completed segment,
+///   discard the unclosed tail and seek to its start timestamp so the next window decodes it whole.
+/// - If all segments in the window closed cleanly before 30 s, seek to the last closing timestamp.
+/// - Always advances by at least `HOP` (and falls back to `WINDOW_SAMPLES` if no positive
+///   timestamp was emitted) to guarantee strict forward progress.
+fn timestamp_seek_plan(written: &[u32], timestamp_begin: u32, eot: u32) -> (usize, usize) {
+    let ts_pos: Vec<(usize, usize)> = written
+        .iter()
+        .enumerate()
+        .filter(|&(_, &t)| t >= timestamp_begin)
+        .map(|(idx, &t)| (idx, (t - timestamp_begin) as usize))
+        .collect();
+    if ts_pos.is_empty() {
+        return (written.len(), WINDOW_SAMPLES);
+    }
+    let samples_per_tick = WINDOW_SAMPLES / (FRAMES / 2); // 320 samples = 20 ms at 16 kHz
+    if ts_pos.len() % 2 == 1 {
+        let (cut_idx, start_tick) = ts_pos[ts_pos.len() - 1];
+        if ts_pos.len() >= 3 && start_tick > 0 {
+            let adv = (start_tick * samples_per_tick).clamp(HOP, WINDOW_SAMPLES);
+            return (cut_idx, adv);
+        }
+        return (written.len(), WINDOW_SAMPLES);
+    }
+    let has_text = written.iter().any(|&t| t < eot);
+    let (_, end_tick) = ts_pos[ts_pos.len() - 1];
+    if has_text && end_tick > 0 && end_tick < FRAMES / 2 {
+        let adv = (end_tick * samples_per_tick).clamp(HOP, WINDOW_SAMPLES);
+        return (written.len(), adv);
+    }
+    (written.len(), WINDOW_SAMPLES)
 }
 
 /// The decoder's memory while writing one window: its own keys and values per layer, and the
@@ -1013,4 +1238,75 @@ fn peak(v: &[f32]) -> usize {
 /// Open a Whisper model.
 pub fn open(path: &Path) -> Result<Whisper> {
     Whisper::open(path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fast_rfft400_matches_naive_dft() {
+        let plan = fft400_plan();
+        let mut x = [0f32; N_FFT];
+        for (i, v) in x.iter_mut().enumerate() {
+            let t = i as f32 / 16_000.0;
+            *v = (0.6 * (2.0 * std::f32::consts::PI * 440.0 * t).sin()
+                + 0.35 * (2.0 * std::f32::consts::PI * 1230.0 * t).cos()
+                - 0.2 * (2.0 * std::f32::consts::PI * 3700.0 * t).sin())
+                * plan.window[i];
+        }
+        let freqs = N_FFT / 2 + 1;
+        let mut fast = vec![0f32; freqs];
+        rfft400_power(&x, plan, &mut fast);
+
+        let mut max_err = 0f64;
+        for (k, &fp) in fast.iter().enumerate() {
+            let (mut re, mut im) = (0f64, 0f64);
+            for (n, &xn) in x.iter().enumerate() {
+                let a = 2.0 * std::f64::consts::PI * ((k * n) % N_FFT) as f64 / N_FFT as f64;
+                re += xn as f64 * a.cos();
+                im -= xn as f64 * a.sin();
+            }
+            let exact = re * re + im * im;
+            max_err = max_err.max((fp as f64 - exact).abs());
+        }
+        assert!(max_err < 1e-3, "rfft400_power max abs error = {max_err}");
+    }
+
+    #[test]
+    fn log_mel_matches_reference_dft() {
+        // Multi-tone 2-second test signal.
+        let samples: Vec<f32> = (0..32_000)
+            .map(|i| {
+                let t = i as f32 / 16_000.0;
+                0.5 * (2.0 * std::f32::consts::PI * 300.0 * t).sin()
+                    + 0.25 * (2.0 * std::f32::consts::PI * 1800.0 * t).sin()
+            })
+            .collect();
+        let mel = log_mel(&samples, 80);
+        assert_eq!(mel.len(), 80 * FRAMES);
+        assert!(mel.iter().all(|v| v.is_finite()));
+        // Peak value after `(max - 8 .. max) + 4 / 4` normalization sits cleanly in [-1.5, 2.5].
+        let top = mel.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        let bot = mel.iter().copied().fold(f32::INFINITY, f32::min);
+        assert!((top - bot - 2.0).abs() < 1e-4, "dynamic range should be 8/4 = 2.0, got {}", top - bot);
+    }
+
+    #[test]
+    fn timestamp_seek_plan_handles_closed_and_unclosed_segments() {
+        let ts = 50_364u32;
+        let eot = 50_257u32;
+        // Closed segment ending at 24.00 s (1200 ticks): keep all and seek to 24.00 s.
+        let closed = vec![ts, 100, 101, ts + 1200];
+        assert_eq!(timestamp_seek_plan(&closed, ts, eot), (4, 1200 * 320));
+        // Completed segment [0..14s] + unclosed trailing [14s..partial]: trim tail, seek to 14.00 s.
+        let unclosed = vec![ts, 100, ts + 700, ts + 700, 200, 201];
+        assert_eq!(timestamp_seek_plan(&unclosed, ts, eot), (3, 700 * 320));
+        // Single unclosed segment starting at 0s: keep all and advance full 30s window.
+        let single_open = vec![ts, 100, 101];
+        assert_eq!(timestamp_seek_plan(&single_open, ts, eot), (3, WINDOW_SAMPLES));
+        // Zero-length or no-text window: advance full 30s to prevent infinite loops.
+        let empty = vec![ts, ts];
+        assert_eq!(timestamp_seek_plan(&empty, ts, eot), (2, WINDOW_SAMPLES));
+    }
 }

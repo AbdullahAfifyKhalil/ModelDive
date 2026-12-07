@@ -529,6 +529,25 @@ pub enum EngineState {
     Failed(String),
 }
 
+/// Shared in-app software update state owned by `Ctx` so `Studio::poll`, the Topbar badge, and
+/// the `About` view always stay 100% in sync (even when navigating away during a download).
+#[derive(Default)]
+pub struct UpdateState {
+    pub check: Option<Job<Option<updater::ReleaseInfo>>>,
+    pub download: Option<Job<updater::InstallOutcome>>,
+    pub info: Option<updater::ReleaseInfo>,
+    pub status: Option<String>,
+    pub restart_at: Option<std::time::Instant>,
+    pub request_check: bool,
+    pub request_download: Option<updater::ReleaseInfo>,
+}
+
+impl UpdateState {
+    pub fn busy(&self) -> bool {
+        self.check.is_some() || self.download.is_some() || self.restart_at.is_some()
+    }
+}
+
 pub struct Ctx {
     pub model: Option<Opened>,
     pub opening: Option<Job<Opened>>,
@@ -558,6 +577,9 @@ pub struct Ctx {
     pub server_error: Option<String>,
     /// Client tokens (Settings API-clients tab and Serve manage them; the server checks them).
     pub clients: Option<Arc<catalog::clients::Clients>>,
+    /// Set by Serve when the user rotates the app API token so `Studio::server_tick` refreshes
+    /// `clients` and the running server immediately.
+    pub token_rotated: Option<String>,
     /// Set by views that actually render client tokens (e.g. Settings → API clients), so opening
     /// Settings → General never touches the OS Keychain for the API token.
     pub need_clients: bool,
@@ -573,6 +595,8 @@ pub struct Ctx {
     pub xr: xr::XrCtx,
     /// Extra models running beside the open one (the Models view; headset live towers).
     pub sessions: sessions::Sessions,
+    /// Shared software update state (polled by `Studio::poll`, rendered by Topbar & About).
+    pub update: UpdateState,
 }
 
 /// What the Serve view shows about the running server.
@@ -609,7 +633,7 @@ impl Ctx {
 
     /// A Ctx with nothing open (tests, and the start of the app).
     pub fn new(settings: settings::Settings, recent: Vec<String>) -> Ctx {
-        let mut ctx = Ctx { model: None, opening: None, recent, other: None, notice: None, notice_kind: None, settings, ask: None, ask_draft: None, ws: workspace::Workspace::default(), go: None, views_here: Vec::new(), api: None, server: None, server_error: None, clients: None, need_clients: false, confirm: None, new_token: None, pipeline_cache: Default::default(), to_canvas: None, xr: Default::default(), sessions: Default::default() };
+        let mut ctx = Ctx { model: None, opening: None, recent, other: None, notice: None, notice_kind: None, settings, ask: None, ask_draft: None, ws: workspace::Workspace::default(), go: None, views_here: Vec::new(), api: None, server: None, server_error: None, clients: None, token_rotated: None, need_clients: false, confirm: None, new_token: None, pipeline_cache: Default::default(), to_canvas: None, xr: Default::default(), sessions: Default::default(), update: UpdateState::default() };
         // MODELDIVE_NOTICE=kind:text shows a notice from the first frame (snapshots of the kinds).
         if let Some((k, m)) = std::env::var("MODELDIVE_NOTICE").ok().as_deref().and_then(|v| v.split_once(':')) {
             let kind = match k {
@@ -626,6 +650,16 @@ impl Ctx {
 
 pub fn open(path: PathBuf) -> Job<Opened> {
     Job::spawn(move |p| open_now(path, p)).named(&tr("Opening"))
+}
+
+/// Generate (if needed) and open the built-in instant <1 MB demo Transformer off the UI thread.
+pub fn open_demo() -> Job<Opened> {
+    Job::spawn(move |p| {
+        p.set(0.1, tr("Preparing demo model"));
+        let dir = crate::demo_model::ensure()?;
+        open_now(dir, p)
+    })
+    .named(&tr("Opening demo model"))
 }
 
 /// Open chosen files of a Hub repository (weights stay on the server).
@@ -738,6 +772,8 @@ pub struct Studio {
     palette: shell::palette::Palette,
     /// The status bar's list of running jobs is open.
     jobs_open: bool,
+    /// Narrow-window Topbar `⋯` overflow menu is open.
+    pub(crate) topbar_overflow: bool,
     /// The results history popover.
     results: shell::history::History,
     /// "Open from Hugging Face…".
@@ -764,11 +800,14 @@ pub struct Studio {
     pub(crate) split_view: Option<usize>,
     split_ratio: f32,
     split_dragging: bool,
+    /// Cached companion dropdown list keyed by `(primary_idx, split_idx, has_model, lang_code)`.
+    split_dd_cache: Option<((usize, usize, bool, &'static str), Vec<usize>, Vec<String>)>,
     /// Active Goal-Driven Guided Workflow stepper pinned under the top bar.
     pub(crate) workflow: shell::workflows::WorkflowState,
-    /// Quiet daily background GitHub Releases update check.
-    update_check: Option<jobs::Job<Option<updater::ReleaseInfo>>>,
-    pub(crate) update_available: Option<updater::ReleaseInfo>,
+    /// Background research report export job (avoids blocking UI thread on `results.jsonl` / I/O).
+    report_job: Option<jobs::Job<String>>,
+    /// Timestamp of first close attempt while jobs were running (second click within 5 s closes).
+    close_warned_at: Option<std::time::Instant>,
     /// Each view's own recorder strip (Live everywhere): playhead and open/closed (None = open
     /// while the view records, closed otherwise).
     pub(crate) rec_inline: std::collections::HashMap<&'static str, (components::recorder::Replay, Option<bool>)>,
@@ -808,7 +847,7 @@ impl Studio {
         }
         modeldive_ui::sys::prewarm_gpu();
         shell::topbar::prewarm_icon();
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history: workspace::History::default(), sidebar_state: Default::default(), palette: Default::default(), jobs_open: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, workflow: Default::default(), update_check: None, update_available: None, rec_inline: Default::default(), xr: None };
+        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history: workspace::History::default(), sidebar_state: Default::default(), palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();
@@ -876,8 +915,8 @@ impl Studio {
                     self.ctx.settings.tour_seen = true;
                 }
             }
-            if self.ctx.settings.auto_update_check && self.update_check.is_none() && updater::should_auto_check() {
-                self.update_check = Some(jobs::Job::spawn(|_| updater::check_latest()));
+            if self.ctx.settings.auto_update_check && self.ctx.update.check.is_none() && updater::should_auto_check() {
+                self.ctx.update.check = Some(jobs::Job::spawn(|_| updater::check_latest()));
             }
         }
     }
@@ -918,6 +957,7 @@ impl Studio {
     }
 
     fn apply_workflow_action(&mut self, act: shell::workflows::WorkflowAction) {
+        let had_split = self.split_view;
         if act.needs_model && self.ctx.model.is_none() && self.ctx.opening.is_none() {
             self.open_demo_model();
         }
@@ -933,6 +973,14 @@ impl Studio {
         if let Some(comp) = act.companion {
             if let Some(i) = self.views.iter().position(|v| v.name() == comp && v.name() != act.view) {
                 self.split_view = Some(i);
+            }
+        } else if let Some(prev) = had_split {
+            // Preserve the user's open split pane across workflow steps; if the new primary matches
+            // the previous companion, swap in a sensible companion instead of silently closing split.
+            if prev == self.section {
+                self.split_view = self.views.iter().position(|v| v.name() != act.view && v.syncs_workspace());
+            } else {
+                self.split_view = Some(prev);
             }
         }
     }
@@ -951,37 +999,43 @@ impl Studio {
             None => (None, None),
         };
         let prompt = self.ctx.ws.prompt.clone();
-        let results_list = results::load("");
-        let notes_title = if model_name.is_empty() { "ModelDive Workspace" } else { model_name.as_str() };
-        let notes_md = notes::markdown(notes_title, &notes::all());
-        let input = report::ReportInput {
-            model_name: &model_name,
-            model_path: &model_path,
-            model_summary,
-            active_view,
-            active_data,
-            companion_view,
-            companion_data,
-            prompt: &prompt,
-            layer: self.ctx.ws.layer.unwrap_or(0),
-            head: self.ctx.ws.head.unwrap_or(0),
-            token: self.ctx.ws.token.unwrap_or(0),
-            results: results_list,
-            notes_md,
-        };
-        let res = if html {
-            report::export_html(&input, path)
-        } else {
-            report::export_markdown(&input, path)
-        };
-        let fname = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-        match res {
-            Ok(()) => self.ctx.notify(
-                modeldive_ui::NoticeKind::Success,
-                lang::trf("Exported research report to {}", &[&fname]),
-            ),
-            Err(e) => self.ctx.notify(modeldive_ui::NoticeKind::Error, e),
-        }
+        let layer = self.ctx.ws.layer.unwrap_or(0);
+        let head = self.ctx.ws.head.unwrap_or(0);
+        let token = self.ctx.ws.token.unwrap_or(0);
+        let out_path = path.to_path_buf();
+        let fname = out_path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        self.report_job = Some(
+            jobs::Job::spawn(move |p| {
+                p.set(0.2, lang::tr("Collecting experiment history and notes"));
+                let results_list = results::load("");
+                let notes_title = if model_name.is_empty() { "ModelDive Workspace" } else { model_name.as_str() };
+                let notes_md = notes::markdown(notes_title, &notes::all());
+                let input = report::ReportInput {
+                    model_name: &model_name,
+                    model_path: &model_path,
+                    model_summary,
+                    active_view,
+                    active_data,
+                    companion_view,
+                    companion_data,
+                    prompt: &prompt,
+                    layer,
+                    head,
+                    token,
+                    results: results_list,
+                    notes_md,
+                };
+                p.set(0.7, lang::tr("Writing report"));
+                if html {
+                    report::export_html(&input, &out_path)?;
+                } else {
+                    report::export_markdown(&input, &out_path)?;
+                }
+                p.set(1.0, lang::tr("Report exported"));
+                Ok(lang::trf("Exported research report to {}", &[&fname]))
+            })
+            .named(&lang::tr("Exporting report")),
+        );
     }
 
     /// Draw in this theme whatever the setting says (None: follow the setting again).
@@ -1136,6 +1190,7 @@ impl Studio {
 
     /// Close the open model (the views forget it).
     pub fn close_model(&mut self) {
+        trust::cancel_on_open();
         self.ctx.model = None;
         self.ctx.other = None;
         self.ctx.opening = None;
@@ -1145,6 +1200,8 @@ impl Studio {
         self.saved_ws = self.ctx.ws.clone();
         self.history = workspace::History::default();
         self.section = 0;
+        self.split_view = None;
+        self.split_dd_cache = None;
         self.showing_welcome = true;
         self.hub.open = false;
         self.kaggle.open = false;
@@ -1195,10 +1252,62 @@ impl Studio {
                 self.saved = self.ctx.settings.clone();
                 self.settings_dirty_at = None;
             }
-            shell::port::Action::SessionRestored(view, ws) => {
-                self.ctx.ws = ws;
-                if !view.is_empty() {
-                    self.select(&view);
+            shell::port::Action::SessionRestored(sf) => {
+                self.ctx.settings.assistant_open = sf.assistant_open;
+                let ws = sf.workspace();
+                let view = if sf.view.is_empty() { "Overview".to_string() } else { sf.view.clone() };
+                let mut candidates: Vec<PathBuf> = self.ctx.recent.iter().map(PathBuf::from).collect();
+                candidates.push(notes::sessions_dir());
+                let mut skipped: Vec<String> = Vec::new();
+                // Restore comparison model (`other`) if present and locatable.
+                if let Some(other) = sf.other.as_deref().filter(|s| !s.is_empty()) {
+                    match notes::locate_model(other, &candidates) {
+                        Ok(loc) => {
+                            if let Ok(m) = open_now(PathBuf::from(loc), &jobs::Progress::default()) {
+                                self.ctx.other = Some(m);
+                            }
+                        }
+                        Err(why) => skipped.push(why),
+                    }
+                }
+                // Restore extra parallel model sessions (`sf.extra`).
+                for ex in &sf.extra {
+                    if ex.is_empty() {
+                        continue;
+                    }
+                    match notes::locate_model(ex, &candidates) {
+                        Ok(loc) => {
+                            let _ = self.ctx.sessions.add(std::path::Path::new(&loc));
+                        }
+                        Err(why) => skipped.push(why),
+                    }
+                }
+                // Restore primary model (`sf.model`), or apply workspace & view directly when already open.
+                let mut opened_new = false;
+                if let Some(mp) = sf.model.as_deref().filter(|s| !s.is_empty()) {
+                    let already = self
+                        .ctx
+                        .model
+                        .as_ref()
+                        .is_some_and(|m| m.path.display().to_string() == mp || notes::same_model(mp, &m.path.display().to_string()));
+                    if !already {
+                        match notes::locate_model(mp, &candidates) {
+                            Ok(loc) => {
+                                notes::set_after_open(&loc, &view, ws.clone());
+                                self.ctx.opening = Some(open(PathBuf::from(loc)));
+                                opened_new = true;
+                            }
+                            Err(why) => skipped.push(why),
+                        }
+                    }
+                }
+                if !opened_new {
+                    self.ctx.ws = ws;
+                    let target = self.ctx.ws.target(&view);
+                    self.navigate(target);
+                }
+                if !skipped.is_empty() {
+                    self.ctx.notify(modeldive_ui::NoticeKind::Warning, skipped.join(" · "));
                 }
             }
             shell::port::Action::ExportResearchHtml(path) => {
@@ -1219,6 +1328,8 @@ impl Studio {
         if self.ctx.confirm.is_none() {
             let secs = std::env::var("MODELDIVE_CONFIRM_SECONDS").ok().and_then(|v| v.parse().ok()).unwrap_or(60u64).clamp(1, 3600);
             let c = catalog::confirm::Confirmer::new(std::time::Duration::from_secs(secs));
+            // Set window presence once from `!self.headless` (never flipped to `false` during snapshots).
+            c.set_window(!self.headless);
             // Snapshots of the sheet: a sample question nobody waits for.
             if let Ok(demo) = std::env::var("MODELDIVE_CONFIRM_DEMO") {
                 c.demo(&demo);
@@ -1238,16 +1349,23 @@ impl Studio {
     /// Start or stop the local server as the settings say, and give the OpenAI routes the
     /// open language model's engine once it is loaded (never loads it by itself).
     pub fn server_tick(&mut self) {
-        if self.headless {
+        if self.headless || self.in_snapshot {
             return;
+        }
+        // Apply immediate app-token rotation from Serve so the old token is invalidated right away
+        // and the new token works immediately without restarting the application.
+        if let Some(rotated) = self.ctx.token_rotated.take() {
+            self.api_token = Some(rotated.clone());
+            self.ctx.clients = Some(Arc::new(catalog::clients::Clients::load(&rotated)));
+            if let Some(s) = self.server.take() {
+                s.stop();
+            }
+            self.server_error = None;
         }
         let want = self.ctx.settings.api_enabled;
         let port = self.ctx.settings.api_port;
         if self.ctx.clients.is_none() && (self.current() == "Serve" || self.ctx.need_clients) {
             self.ensure_clients();
-        }
-        if let Some(c) = &self.ctx.confirm {
-            c.set_window(!self.in_snapshot || std::env::var_os("MODELDIVE_CONFIRM_IN_SNAPSHOT").is_some());
         }
         if self.server.as_ref().is_some_and(|s| !want || s.port != port || s.open_model_routes != self.ctx.settings.api_open_model_routes) {
             if let Some(s) = self.server.take() {
@@ -1311,15 +1429,105 @@ impl Studio {
         recordings::sample_download(self.ctx.opening.is_some(), &model);
     }
 
+    /// Flush persistent settings, workspace, recordings, and cleanly stop background servers
+    /// before exiting for an in-place software update restart (never skipping cleanup).
+    fn graceful_shutdown_and_exit(&mut self) -> ! {
+        if !self.in_snapshot {
+            self.ctx.settings.save();
+            self.saved = self.ctx.settings.clone();
+            if let Some(m) = &self.ctx.model {
+                self.ctx.ws.save(&m.path);
+            }
+            self.saved_ws = self.ctx.ws.clone();
+        }
+        recordings::finish_all();
+        if let Some(s) = self.server.take() {
+            s.stop();
+        }
+        self.xr = None;
+        for v in &mut self.views {
+            v.reset();
+        }
+        self.ctx.model = None;
+        self.ctx.other = None;
+        self.ctx.opening = None;
+        std::process::exit(0);
+    }
+
     fn poll(&mut self) {
-        if let Some(j) = self.update_check.as_mut() {
+        // Shared software-update lifecycle (Topbar + About stay 100% in sync even if user navigates away).
+        if self.ctx.update.request_check {
+            self.ctx.update.request_check = false;
+            self.ctx.update.status = None;
+            self.ctx.update.check = Some(Job::spawn(|_| updater::check_latest()).named(&tr("Checking for updates")));
+        }
+        if let Some(rel) = self.ctx.update.request_download.take() {
+            self.ctx.update.download = Some(
+                Job::spawn(move |p| {
+                    let path = updater::download_and_verify(&rel, p)?;
+                    p.set(0.95, tr("Installing update…"));
+                    updater::install_and_restart(&path)
+                })
+                .named(&tr("Installing ModelDive update")),
+            );
+        }
+        if let Some(j) = self.ctx.update.check.as_mut() {
             if let Some(res) = j.done() {
-                if let Ok(Some(info)) = res {
-                    self.update_available = Some(info.clone());
+                match res {
+                    Ok(Some(info)) => {
+                        self.ctx.update.status = Some(trf("ModelDive {} is available!", &[&info.version]));
+                        self.ctx.update.info = Some(info.clone());
+                    }
+                    Ok(None) => {
+                        self.ctx.update.status = Some(trf("You are on the latest version ({}).", &[&env!("CARGO_PKG_VERSION")]));
+                    }
+                    Err(e) => {
+                        self.ctx.update.status = Some(trf("Update check failed: {}", &[e]));
+                    }
                 }
-                self.update_check = None;
+                self.ctx.update.check = None;
             }
         }
+        if let Some(j) = self.ctx.update.download.as_mut() {
+            if let Some(res) = j.done() {
+                match res {
+                    Ok(updater::InstallOutcome::RestartNow) => {
+                        let msg = tr("Update installed — restarting ModelDive…");
+                        self.ctx.update.status = Some(msg.clone());
+                        self.ctx.notify(modeldive_ui::NoticeKind::Success, msg);
+                        self.ctx.update.restart_at = Some(std::time::Instant::now() + std::time::Duration::from_millis(250));
+                    }
+                    Ok(updater::InstallOutcome::OpenedInstaller(path)) => {
+                        // `install_and_restart` already opened the installer directly — no duplicate `sys::reveal`.
+                        let fname = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                        let msg = trf("Downloaded & verified {}", &[&fname]);
+                        self.ctx.update.status = Some(msg.clone());
+                        self.ctx.notify(modeldive_ui::NoticeKind::Success, msg);
+                    }
+                    Err(e) => {
+                        let msg = trf("Update download failed: {}", &[e]);
+                        self.ctx.update.status = Some(msg.clone());
+                        self.ctx.notify(modeldive_ui::NoticeKind::Error, msg);
+                    }
+                }
+                self.ctx.update.download = None;
+            }
+        }
+        if let Some(at) = self.ctx.update.restart_at {
+            if std::time::Instant::now() >= at {
+                self.graceful_shutdown_and_exit();
+            }
+        }
+        if let Some(j) = self.report_job.as_mut() {
+            if let Some(res) = j.done() {
+                match res {
+                    Ok(msg) => self.ctx.notify(modeldive_ui::NoticeKind::Success, msg.clone()),
+                    Err(e) => self.ctx.notify(modeldive_ui::NoticeKind::Error, e.clone()),
+                }
+                self.report_job = None;
+            }
+        }
+        self.port.poll(&mut self.ctx);
         views::notes::poll(&mut self.ctx);
         if let Some(alert) = trust::take_alert() {
             self.ctx.notify(modeldive_ui::NoticeKind::Warning, alert);
@@ -1357,6 +1565,15 @@ impl Studio {
                         if self.current() == "Model zoo" || self.views.get(self.section).is_none_or(|v| !shell::sidebar::listed(v.as_ref(), kind, fam)) {
                             self.section = 0;
                         }
+                        // Revalidate split companion view against the newly opened model's kind/family.
+                        if let Some(ci) = self.split_view {
+                            let valid = ci != self.section
+                                && self.views.get(ci).is_some_and(|v| shell::sidebar::listed(v.as_ref(), kind, fam));
+                            if !valid {
+                                self.split_view = None;
+                            }
+                        }
+                        self.split_dd_cache = None;
                         for v in &mut self.views {
                             v.reset();
                         }
@@ -1450,7 +1667,7 @@ impl Studio {
                 warm_str(ui, &tour, 12.5, Font::Medium);
                 let port = format!("⇅ {}", lang::tr_s("Import / Export"));
                 warm_str(ui, &port, 12.5, Font::Medium);
-                let search = format!("{} ⌘K", lang::tr_s("Search"));
+                let search = format!("{} {}K", lang::tr_s("Search"), lang::MOD);
                 warm_str(ui, &search, 12.0, Font::Regular);
             }
             12 => {
@@ -1465,9 +1682,9 @@ impl Studio {
                 for l in &lines {
                     warm_str(ui, l, 14.0, Font::Regular);
                 }
-                warm_str(ui, lang::tr_s("Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL"), 12.0, Font::Regular);
-                let hdr = lang::tr_s("What do you want to do?").to_uppercase();
-                warm_str(ui, &hdr, 10.5, Font::Bold);
+                let drop_hint = lang::shortcuts(lang::tr_s("Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL"));
+                warm_str(ui, &drop_hint, 12.0, Font::Regular);
+                warm_str(ui, lang::tr_s("What do you want to do?"), 11.0, Font::Bold);
             }
             14..=17 => {
                 if let Some(wf) = shell::workflows::WORKFLOWS.get((step - 14) as usize) {
@@ -1508,7 +1725,44 @@ impl modeldive_ui::App for Studio {
             let jobs: Vec<String> = jobs::active().iter().map(|a| a.label.clone()).collect();
             modeldive_core::log::diag(&format!("busy: api {} opening {} view {} assistant {} jobs {:?} hold {}", self.api_active(), self.ctx.opening.is_some(), self.views.get(self.section).is_some_and(|v| v.busy()), self.assistant.busy(), jobs, self.views.get(self.section).is_some_and(|v| v.snapshot_hold())));
         }
-        self.intro.is_animating() || self.api_active() || self.ctx.opening.is_some() || self.views.get(self.section).is_some_and(|v| v.busy()) || self.split_view.and_then(|i| self.views.get(i)).is_some_and(|v| v.busy()) || self.assistant.busy() || self.xr.as_ref().is_some_and(|x| !x.hub().peers().is_empty()) || (!jobs::active().is_empty() && !self.views.get(self.section).is_some_and(|v| v.snapshot_hold()))
+        self.intro.is_animating() || self.ctx.update.busy() || self.report_job.is_some() || self.port.busy() || self.api_active() || self.ctx.opening.is_some() || self.views.get(self.section).is_some_and(|v| v.busy()) || self.split_view.and_then(|i| self.views.get(i)).is_some_and(|v| v.busy()) || self.assistant.busy() || self.xr.as_ref().is_some_and(|x| !x.hub().peers().is_empty()) || (!jobs::active().is_empty() && !self.views.get(self.section).is_some_and(|v| v.snapshot_hold()))
+    }
+
+    fn should_close(&mut self) -> bool {
+        if self.in_snapshot || self.headless || modeldive_ui::probing() || self.ctx.update.restart_at.is_some() {
+            return true;
+        }
+        let active_jobs = jobs::active();
+        if !active_jobs.is_empty() {
+            let recently_warned = self
+                .close_warned_at
+                .is_some_and(|at| at.elapsed() < std::time::Duration::from_secs(5));
+            if !recently_warned {
+                self.close_warned_at = Some(std::time::Instant::now());
+                self.ctx.notify(
+                    modeldive_ui::NoticeKind::Warning,
+                    lang::trf("{} background jobs are still running — close again within 5 s to quit anyway.", &[&active_jobs.len()]),
+                );
+                return false;
+            }
+        }
+        // Flush state cleanly right before window closes.
+        if self.ctx.settings != self.saved {
+            self.ctx.settings.save();
+            self.saved = self.ctx.settings.clone();
+        }
+        if self.ctx.ws != self.saved_ws {
+            if let Some(m) = &self.ctx.model {
+                self.ctx.ws.save(&m.path);
+            }
+            self.saved_ws = self.ctx.ws.clone();
+        }
+        recordings::finish_all();
+        if let Some(s) = self.server.take() {
+            s.stop();
+        }
+        self.xr = None;
+        true
     }
 
     fn appearance(&self) -> Option<bool> {
@@ -1550,8 +1804,15 @@ impl modeldive_ui::App for Studio {
         if ui.input.dialog_cancelled {
             if self.port.wants_path() {
                 self.port.cancel_path();
-            } else if let Some(v) = self.views.get_mut(self.section) {
-                v.cancel_path();
+            } else {
+                if let Some(v) = self.views.get_mut(self.section) {
+                    v.cancel_path();
+                }
+                if let Some(ci) = self.split_view.filter(|&i| i != self.section) {
+                    if let Some(cv) = self.views.get_mut(ci) {
+                        cv.cancel_path();
+                    }
+                }
             }
         }
         let showing_view = !self.kaggle.open
@@ -1561,13 +1822,19 @@ impl modeldive_ui::App for Studio {
                 && (self.ctx.opening.is_some()
                     || self.showing_welcome
                     || self.views.get(self.section).is_some_and(|v| !v.works_without_model())));
+        let split_companion = self.split_view.filter(|&i| i != self.section && !self.kaggle.open && !self.hub.open && !self.port.open);
         for path in ui.input.dropped.clone() {
             if self.port.wants_path() {
                 if let Some(act) = self.port.path_chosen(&path, &mut self.ctx) {
                     self.apply_port_action(act);
                 }
             } else if let Some(p) = path.strip_prefix("save:") {
-                if let Some(v) = self.views.get_mut(self.section) {
+                let comp_wants = split_companion.is_some_and(|ci| self.views.get(ci).is_some_and(|v| v.wants_path()));
+                if comp_wants {
+                    if let Some(cv) = split_companion.and_then(|ci| self.views.get_mut(ci)) {
+                        cv.save_to(&mut self.ctx, p);
+                    }
+                } else if let Some(v) = self.views.get_mut(self.section) {
                     v.save_to(&mut self.ctx, p);
                 }
             } else if shell::port::is_bundle_path(std::path::Path::new(&path)) {
@@ -1575,6 +1842,10 @@ impl modeldive_ui::App for Studio {
             } else if showing_view && self.views.get(self.section).is_some_and(|v| v.wants_path() || v.accepts_drop(&path)) {
                 if let Some(v) = self.views.get_mut(self.section) {
                     v.path_chosen(&mut self.ctx, &path);
+                }
+            } else if let Some(ci) = split_companion.filter(|&ci| self.views.get(ci).is_some_and(|v| v.wants_path() || v.accepts_drop(&path))) {
+                if let Some(cv) = self.views.get_mut(ci) {
+                    cv.path_chosen(&mut self.ctx, &path);
                 }
             } else {
                 self.ctx.opening = Some(open(PathBuf::from(path)));
@@ -1716,11 +1987,13 @@ impl modeldive_ui::App for Studio {
         } else if self.ctx.model.is_none() && self.showing_welcome {
             self.welcome(ui, content);
         } else {
-            // Compute primary & optional companion split pane rectangles + draggable divider.
+            // Compute primary & optional companion split pane rectangles + RTL-aware draggable divider.
             let (primary_r, companion_r) = if split_idx.is_some() {
                 let div_w = 12.0;
-                let left_w = ((content.w - div_w) * self.split_ratio).clamp(260.0, (content.w - div_w - 260.0).max(260.0));
-                let div_r = Rect::new(content.x + left_w, content.y, div_w, content.h);
+                let lead_w = ((content.w - div_w) * self.split_ratio).clamp(260.0, (content.w - div_w - 260.0).max(260.0));
+                let rtl = ui.state.rtl;
+                let div_x = if rtl { content.right() - lead_w - div_w } else { content.x + lead_w };
+                let div_r = Rect::new(div_x, content.y, div_w, content.h);
                 if ui.hover(div_r) || self.split_dragging {
                     ui.set_cursor(modeldive_ui::Cursor::ResizeH);
                 }
@@ -1731,13 +2004,24 @@ impl modeldive_ui::App for Studio {
                     self.split_dragging = false;
                 }
                 if self.split_dragging {
-                    let next_ratio = ((ui.input.mouse.0 - content.x) / (content.w - div_w).max(1.0)).clamp(0.28, 0.72);
-                    self.split_ratio = next_ratio;
+                    let raw = if rtl {
+                        (content.right() - ui.input.mouse.0) / (content.w - div_w).max(1.0)
+                    } else {
+                        (ui.input.mouse.0 - content.x) / (content.w - div_w).max(1.0)
+                    };
+                    self.split_ratio = raw.clamp(0.28, 0.72);
                 }
                 let lx = div_r.x + div_w * 0.5;
                 ui.canvas.fill_rect(Rect::new(lx - 0.5, div_r.y, 1.0, div_r.h), if self.split_dragging || ui.hover(div_r) { t.series } else { t.border });
-                let p_r = Rect::new(content.x, content.y, left_w - 4.0, content.h);
-                let c_r = Rect::new(div_r.right() + 4.0, content.y, (content.right() - div_r.right() - 4.0).max(200.0), content.h);
+                let (p_r, c_r) = if rtl {
+                    let p_r = Rect::new(div_r.right() + 4.0, content.y, (content.right() - div_r.right() - 4.0).max(200.0), content.h);
+                    let c_r = Rect::new(content.x, content.y, (div_r.x - content.x - 4.0).max(200.0), content.h);
+                    (p_r, c_r)
+                } else {
+                    let p_r = Rect::new(content.x, content.y, (lead_w - 4.0).max(200.0), content.h);
+                    let c_r = Rect::new(div_r.right() + 4.0, content.y, (content.right() - div_r.right() - 4.0).max(200.0), content.h);
+                    (p_r, c_r)
+                };
                 (p_r, Some(c_r))
             } else {
                 (content, None)
@@ -1750,7 +2034,7 @@ impl modeldive_ui::App for Studio {
                 if companion_r.is_some() {
                     ui.canvas.push_clip(primary_r);
                 }
-                self.model_needed(ui, primary_r, name, hint);
+                self.model_needed(ui, primary_r, name, hint, "primary");
                 if companion_r.is_some() {
                     ui.canvas.pop_clip();
                 }
@@ -1799,49 +2083,57 @@ impl modeldive_ui::App for Studio {
                 modeldive_ui::audit::in_view(false);
             }
 
-            // Optional synced side-by-side companion pane.
+            // Optional side-by-side companion pane.
             if let (Some(sec_idx), Some(comp_r)) = (split_idx, companion_r) {
                 ui.state.rtl = lang::rtl();
                 let (bar_r, comp_body) = comp_r.take_top(34.0);
                 ui.canvas.fill_round_rect(Rect::new(bar_r.x, bar_r.y, bar_r.w, 28.0), 7.0, t.surface);
                 ui.canvas.stroke_round_rect(Rect::new(bar_r.x, bar_r.y, bar_r.w, 28.0), 7.0, 1.0, t.border);
 
-                // Companion switcher choices (common investigation & inspection companions, excluding primary).
-                let cur_primary = self.views.get(self.section).map(|v| v.name()).unwrap_or("");
-                let comp_candidates: Vec<(usize, String)> = self
-                    .views
-                    .iter()
-                    .enumerate()
-                    .filter(|(i, v)| {
-                        *i != self.section
+                // Cached companion dropdown choices (avoids allocating 90 translated strings twice/frame).
+                let cache_key = (self.section, sec_idx, self.ctx.model.is_some(), lang::code());
+                if self.split_dd_cache.as_ref().is_none_or(|(k, _, _)| *k != cache_key) {
+                    let cur_primary = self.views.get(self.section).map(|v| v.name()).unwrap_or("");
+                    let mut indices = Vec::new();
+                    let mut labels = Vec::new();
+                    for (i, v) in self.views.iter().enumerate() {
+                        if i != self.section
                             && v.name() != cur_primary
                             && !shell::sidebar::is_footer_view(v.name())
-                            && (self.ctx.model.is_some() || v.works_without_model() || *i == sec_idx)
-                    })
-                    .map(|(i, v)| (i, lang::tr(shell::sidebar::display_name(v.name()))))
-                    .collect();
-                let cur_pos = comp_candidates.iter().position(|(i, _)| *i == sec_idx).unwrap_or(0);
-                let opts: Vec<String> = comp_candidates.iter().map(|(_, s)| s.clone()).collect();
-                let dd_w = (bar_r.w * 0.44).clamp(110.0, 196.0);
-                if let Some(pick) = ui.dropdown(modeldive_ui::id("split-companion-dd"), Rect::new(bar_r.x + 2.0, bar_r.y + 1.0, dd_w, 26.0), &opts, cur_pos) {
-                    if let Some((new_i, _)) = comp_candidates.get(pick) {
-                        self.split_view = Some(*new_i);
+                            && (self.ctx.model.is_some() || v.works_without_model() || i == sec_idx)
+                        {
+                            indices.push(i);
+                            labels.push(lang::tr(shell::sidebar::display_name(v.name())));
+                        }
                     }
+                    self.split_dd_cache = Some((cache_key, indices, labels));
                 }
-                // Live workspace sync badge (`Synced · L2 H1 · #4`).
-                let sync_txt = format!(
-                    "● {} · L{} H{} · #{}",
-                    lang::tr_s("Synced"),
-                    self.ctx.ws.layer.unwrap_or(0),
-                    self.ctx.ws.head.unwrap_or(0),
-                    self.ctx.ws.token.unwrap_or(0)
-                );
-                let close_r = Rect::new(bar_r.right() - 26.0, bar_r.y + 2.0, 24.0, 24.0);
-                let swap_r = Rect::new(close_r.x - 28.0, bar_r.y + 2.0, 24.0, 24.0);
-                let sync_x = bar_r.x + dd_w + 10.0;
-                let sync_w = (swap_r.x - sync_x - 6.0).max(0.0);
-                if sync_w >= 86.0 {
-                    ui.label(Rect::new(sync_x, bar_r.y, sync_w, 28.0), &sync_txt, 11.0, modeldive_ui::Font::Mono, t.good);
+                let (_, cand_indices, opts) = self.split_dd_cache.as_ref().unwrap();
+                let cur_pos = cand_indices.iter().position(|&i| i == sec_idx).unwrap_or(0);
+                let dd_w = (bar_r.w * 0.44).clamp(110.0, 196.0);
+                let dd_r = ui.at(bar_r, 2.0, dd_w, bar_r.y + 1.0, 26.0);
+                let picked_next = ui.dropdown(modeldive_ui::id("split-companion-dd"), dd_r, opts, cur_pos).and_then(|p| cand_indices.get(p).copied());
+                if let Some(new_i) = picked_next {
+                    self.split_view = Some(new_i);
+                }
+
+                // Truthful workspace sync badge: only shown when BOTH panes actively sync `ctx.ws`.
+                let active_sec = self.split_view.unwrap_or(sec_idx);
+                let both_sync = self.views.get(self.section).is_some_and(|v| v.syncs_workspace())
+                    && self.views.get(active_sec).is_some_and(|v| v.syncs_workspace());
+                let close_r = ui.at(bar_r, bar_r.w - 26.0, 24.0, bar_r.y + 2.0, 24.0);
+                let swap_r = ui.at(bar_r, bar_r.w - 54.0, 24.0, bar_r.y + 2.0, 24.0);
+                let sync_off = dd_w + 10.0;
+                let sync_w = (bar_r.w - sync_off - 60.0).max(0.0);
+                if both_sync && sync_w >= 86.0 {
+                    let sync_txt = format!(
+                        "● {} · L{} H{} · #{}",
+                        lang::tr_s("Synced"),
+                        self.ctx.ws.layer.unwrap_or(0),
+                        self.ctx.ws.head.unwrap_or(0),
+                        self.ctx.ws.token.unwrap_or(0)
+                    );
+                    ui.label(ui.at(bar_r, sync_off, sync_w, bar_r.y, 28.0), &sync_txt, 11.0, modeldive_ui::Font::Mono, t.good);
                 }
                 let mut do_swap = false;
                 let mut do_close = false;
@@ -1855,16 +2147,15 @@ impl modeldive_ui::App for Studio {
                     do_close = true;
                 }
                 if ui.hover(close_r) {
-                    ui.tooltip(close_r, lang::tr("Close split view (⌘\\)"));
+                    ui.tooltip(close_r, lang::shortcuts(&lang::tr("Close split view (⌘\\)")));
                 }
 
                 // Draw companion view clipped cleanly to `comp_body`.
-                let active_sec = self.split_view.unwrap_or(sec_idx);
                 if self.ctx.model.is_none() && self.views.get(active_sec).is_some_and(|v| !v.works_without_model()) {
                     let (cname, chint) = self.views.get(active_sec).map(|v| (v.name(), v.hint())).unwrap_or(("", ""));
                     components::header::begin_view();
                     ui.canvas.push_clip(comp_body);
-                    self.model_needed(ui, comp_body, cname, chint);
+                    self.model_needed(ui, comp_body, cname, chint, "companion");
                     ui.canvas.pop_clip();
                     if components::header::take_ask() {
                         ask_override_view = Some(cname);
@@ -1954,12 +2245,14 @@ impl modeldive_ui::App for Studio {
                     close_drawer = true;
                 }
             }
-            let mut settings = self.ctx.settings.clone();
+            let info = self.assistant_info();
+            // Move `Settings` out with a zero-allocation placeholder instead of cloning `Settings`
+            // and `Vec<Provider>` every frame while the assistant panel is open.
+            let mut settings = std::mem::replace(&mut self.ctx.settings, settings::Settings::empty_placeholder());
             if let Some(q) = self.ctx.ask.take() {
                 let snap = self.snapshot();
                 self.assistant.ask(&q, &settings, snap);
             }
-            let info = self.assistant_info();
             let mut assistant = std::mem::take(&mut self.assistant);
             let actions = {
                 let me = std::cell::RefCell::new(&mut *self);
@@ -2018,6 +2311,7 @@ impl modeldive_ui::App for Studio {
         if let Some(tab) = shell::port::take_open() {
             self.port.show(tab);
         }
+        self.topbar_overflow_popover(ui, top, esc_target == EscTarget::Popover || !self.modal_open());
         self.status_popovers(ui, status, esc_target == EscTarget::Popover);
         if !self.intro.active {
             self.tour_frame(ui, all, esc_target == EscTarget::Tour);
@@ -2036,16 +2330,18 @@ impl modeldive_ui::App for Studio {
             self.ctx.settings.tour_seen = true;
             ui.state.animating = true;
         }
-        // Calls from the API, MCP and the assistant, then the server's on/off switch.
-        self.api_tick();
-        self.server_tick();
-        self.xr_tick();
+        // Calls from the API, MCP and the assistant, then the server's on/off switch (skipped in snapshots).
+        if !self.in_snapshot {
+            self.api_tick();
+            self.server_tick();
+            self.xr_tick();
+        }
         if self.ctx.settings != self.saved && !self.in_snapshot {
             let now = std::time::Instant::now();
             let since = *self.settings_dirty_at.get_or_insert(now);
-            // Debounce fsync writes while dragging sliders or resizing the assistant edge.
+            // Debounce and flush settings asynchronously off the UI thread while dragging sliders.
             if !ui.input.down || since.elapsed() >= std::time::Duration::from_millis(400) {
-                self.ctx.settings.save();
+                self.ctx.settings.save_async();
                 self.saved = self.ctx.settings.clone();
                 self.settings_dirty_at = None;
             }
@@ -2056,11 +2352,28 @@ impl modeldive_ui::App for Studio {
         if let Some((msg, since)) = self.ctx.notice.clone() {
             let since = if since == 0.0 { ui.input.time } else { since };
             self.ctx.notice = Some((msg.clone(), since));
-            let tw = ui.text_width(&msg, 13.0, Font::Regular).min(w - 120.0);
-            let r = Rect::new((w - tw - 40.0) / 2.0, h - 64.0, tw + 40.0, 40.0);
+            let max_tw = (w - 120.0).max(160.0);
+            let single_w = ui.text_width(&msg, 13.0, Font::Regular);
+            let tw = single_w.min(max_tw);
+            let wrapped_h = if single_w > max_tw {
+                ui.paragraph_height(tw, &msg, 13.0, Font::Regular).min(66.0)
+            } else {
+                18.0
+            };
+            let th = (wrapped_h + 22.0).max(40.0);
+            let r = Rect::new((w - tw - 40.0) / 2.0, (h - 24.0 - th).max(60.0), tw + 40.0, th);
             let (fill, ink) = t.notice(self.ctx.notice_kind_of(&msg));
             ui.canvas.fill_round_rect(r, 10.0, fill);
-            ui.label_center(r, &msg, 13.0, Font::Regular, ink);
+            if single_w > max_tw {
+                ui.canvas.push_clip(r.inset(8.0));
+                ui.paragraph(Rect::new(r.x + 20.0, r.y + 11.0, tw, th - 16.0), &msg, 13.0, Font::Regular, ink);
+                ui.canvas.pop_clip();
+                if ui.hover(r) {
+                    ui.tooltip(r, msg.clone());
+                }
+            } else {
+                ui.label_center(r, &msg, 13.0, Font::Regular, ink);
+            }
             if ui.input.time - since > 6.0 || ui.clicked(r) {
                 self.ctx.notice = None;
                 self.ctx.notice_kind = None;

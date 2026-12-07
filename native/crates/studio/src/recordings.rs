@@ -197,6 +197,55 @@ pub fn push(source: &str, title: &str, model: &str, step: usize, fraction: f32, 
     l.rec.add(Frame { t, step, fraction, note: note.to_string(), values: values.iter().filter(|(_, v)| v.is_finite()).map(|(k, v)| (k.to_string(), *v)).collect() });
 }
 
+/// Lightweight metadata for a recording (used by UI bars/chips every frame without cloning frames).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Summary {
+    pub id: String,
+    pub source: String,
+    pub title: String,
+    pub live: bool,
+    pub frames: usize,
+}
+
+fn persist_record_async(rec: Recording) {
+    static TX: std::sync::OnceLock<std::sync::mpsc::Sender<Recording>> = std::sync::OnceLock::new();
+    let tx = TX.get_or_init(|| {
+        let (tx, rx) = std::sync::mpsc::channel::<Recording>();
+        let _ = std::thread::Builder::new()
+            .name("recordings-persist".into())
+            .stack_size(4 << 20)
+            .spawn(move || {
+                while let Ok(r) = rx.recv() {
+                    crate::results::append(&r.to_record());
+                }
+            });
+        tx
+    });
+    if tx.send(rec.clone()).is_err() {
+        crate::results::append(&rec.to_record());
+    }
+}
+
+/// Finish every currently active live recording (used during graceful shutdown).
+pub fn finish_all() {
+    let keys: Vec<String> = LIVE
+        .lock()
+        .map(|l| l.iter().map(|x| x.key.clone()).collect())
+        .unwrap_or_default();
+    for k in keys {
+        if let Some(l) = LIVE.lock().ok().and_then(|mut live| {
+            let i = live.iter().position(|x| x.key == k)?;
+            Some(live.remove(i))
+        }) {
+            let mut rec = l.rec;
+            rec.live = false;
+            if !rec.frames.is_empty() && PERSIST.load(std::sync::atomic::Ordering::Relaxed) {
+                crate::results::append(&rec.to_record());
+            }
+        }
+    }
+}
+
 /// End the view's live recording: keep it (results store) and return its id.
 pub fn finish(source: &str) -> Option<String> {
     finish_key(&view_key(source), 1)
@@ -214,7 +263,7 @@ fn finish_key(key: &str, min_frames: usize) -> Option<String> {
         return None;
     }
     if PERSIST.load(std::sync::atomic::Ordering::Relaxed) {
-        crate::results::append(&rec.to_record());
+        persist_record_async(rec.clone());
     }
     let id = rec.id.clone();
     if let Ok(mut d) = DONE.lock() {
@@ -315,6 +364,37 @@ pub fn live_for(source: &str) -> Option<Recording> {
     LIVE.lock().ok()?.iter().rev().find(|l| l.rec.source == source).map(|l| l.rec.clone())
 }
 
+/// Lightweight summary of a live recording for `source` (zero frame cloning).
+pub fn live_summary_for(source: &str) -> Option<Summary> {
+    LIVE.lock().ok()?.iter().rev().find(|l| l.rec.source == source).map(|l| Summary {
+        id: l.rec.id.clone(),
+        source: l.rec.source.clone(),
+        title: l.rec.title.clone(),
+        live: l.rec.live,
+        frames: l.rec.frames.len(),
+    })
+}
+
+/// Lightweight summary of the latest recording for `source` (live, session-done, or cached stored)
+/// without cloning frame vectors every frame.
+pub fn latest_summary_for(source: &str) -> Option<Summary> {
+    if let Some(s) = live_summary_for(source) {
+        return Some(s);
+    }
+    if let Ok(d) = DONE.lock() {
+        if let Some(r) = d.iter().rev().find(|r| r.source == source) {
+            return Some(Summary {
+                id: r.id.clone(),
+                source: r.source.clone(),
+                title: r.title.clone(),
+                live: r.live,
+                frames: r.frames.len(),
+            });
+        }
+    }
+    stored_summary_for(source)
+}
+
 /// Every recording: live ones first, then stored ones newest first (stored and this session's
 /// merged by id).
 pub fn all() -> Vec<Recording> {
@@ -345,33 +425,83 @@ pub fn latest_for(source: &str) -> Option<Recording> {
     live_for(source).or_else(|| DONE.lock().ok()?.iter().rev().find(|r| r.source == source).cloned()).or_else(|| stored_for(source))
 }
 
-/// The newest saved recording of a view (from the results file), cached by results file
-/// `(mtime, size)` and refreshed outside the cache lock so the UI never stalls.
-fn stored_for(source: &str) -> Option<Recording> {
-    type Cache = Vec<(String, std::time::Instant, Option<(u64, u64)>, Option<Recording>)>;
-    static CACHE: Mutex<Cache> = Mutex::new(Vec::new());
+struct StoredCache {
+    sig: Option<(u64, u64)>,
+    checked_at: std::time::Instant,
+    loading: bool,
+    by_source: std::collections::HashMap<String, Recording>,
+}
+
+fn stored_cache() -> &'static Mutex<StoredCache> {
+    static CACHE: std::sync::OnceLock<Mutex<StoredCache>> = std::sync::OnceLock::new();
+    CACHE.get_or_init(|| {
+        Mutex::new(StoredCache {
+            sig: None,
+            checked_at: std::time::Instant::now() - std::time::Duration::from_secs(60),
+            loading: false,
+            by_source: std::collections::HashMap::new(),
+        })
+    })
+}
+
+/// Trigger an asynchronous refresh of the `results.jsonl` recording cache when the file changes
+/// so the UI thread never blocks on reading or parsing `results.jsonl`.
+fn maybe_refresh_stored_async() {
     let file_sig = std::fs::metadata(crate::settings::dir().join("results.jsonl")).ok().map(|m| {
         let secs = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs());
         (secs, m.len())
     });
-    if let Ok(c) = CACHE.lock() {
-        if let Some((_, at, sig, r)) = c.iter().find(|(s, _, _, _)| s == source) {
-            if *sig == file_sig || at.elapsed().as_secs() < 5 {
-                return r.clone();
-            }
+    let should_spawn = if let Ok(mut c) = stored_cache().lock() {
+        if c.loading || (c.sig == file_sig && c.checked_at.elapsed().as_secs() < 5) {
+            false
+        } else if file_sig.is_none() {
+            c.sig = None;
+            c.checked_at = std::time::Instant::now();
+            c.by_source.clear();
+            false
+        } else {
+            c.loading = true;
+            c.checked_at = std::time::Instant::now();
+            true
         }
-    }
-    // Read & parse outside `CACHE.lock()` so other threads never block on disk I/O.
-    let r = if file_sig.is_some() {
-        crate::results::load("recording").iter().rev().filter_map(|x| Recording::from_json(&x.detail)).find(|x| x.source == source)
     } else {
-        None
+        false
     };
-    if let Ok(mut c) = CACHE.lock() {
-        c.retain(|(s, _, _, _)| s != source);
-        c.push((source.to_string(), std::time::Instant::now(), file_sig, r.clone()));
+    if should_spawn {
+        let _ = std::thread::Builder::new()
+            .name("recordings-load".into())
+            .stack_size(4 << 20)
+            .spawn(move || {
+                let mut map = std::collections::HashMap::new();
+                for x in crate::results::load("recording").iter().rev() {
+                    if let Some(r) = Recording::from_json(&x.detail) {
+                        map.entry(r.source.clone()).or_insert(r);
+                    }
+                }
+                if let Ok(mut c) = stored_cache().lock() {
+                    c.sig = file_sig;
+                    c.checked_at = std::time::Instant::now();
+                    c.by_source = map;
+                    c.loading = false;
+                }
+            });
     }
-    r
+}
+
+fn stored_for(source: &str) -> Option<Recording> {
+    maybe_refresh_stored_async();
+    stored_cache().lock().ok()?.by_source.get(source).cloned()
+}
+
+fn stored_summary_for(source: &str) -> Option<Summary> {
+    maybe_refresh_stored_async();
+    stored_cache().lock().ok()?.by_source.get(source).map(|r| Summary {
+        id: r.id.clone(),
+        source: r.source.clone(),
+        title: r.title.clone(),
+        live: r.live,
+        frames: r.frames.len(),
+    })
 }
 
 /// A request the local server answered (Serve: the request flow as it happens): tokens in and
@@ -387,22 +517,37 @@ pub fn serve_request(model: &str, n: usize, line: &crate::server::LogLine) {
 pub fn sample_download(opening: bool, model: &str) {
     let (fetched, cached, total, requests) = modeldive_core::remote::stats();
     if !opening {
-        if live_for("Hub").is_some() {
+        let has_live = LIVE.lock().is_ok_and(|l| l.iter().any(|x| x.rec.source == "Hub"));
+        if has_live {
             finish("Hub");
         }
         return;
     }
-    if (fetched + cached == 0 || modeldive_core::remote::in_flight().is_none()) && live_for("Hub").is_none() {
-        return;
-    }
-    let file = modeldive_core::remote::in_flight().map(|(f, got, of)| format!("{f} {got}/{of}")).unwrap_or_default();
+    let in_flight = modeldive_core::remote::in_flight();
     let mb = |b: u64| b as f64 / 1_048_576.0;
-    let last = live_for("Hub");
     let vals = [("fetched MB", mb(fetched)), ("cached MB", mb(cached)), ("requests", requests as f64)];
-    if last.as_ref().and_then(|r| r.frames.last()).is_some_and(|f| f.values.iter().map(|(_, v)| *v).eq(vals.iter().map(|(_, v)| *v))) {
+    let (has_live, unchanged, step) = if let Ok(live) = LIVE.lock() {
+        match live.iter().rev().find(|l| l.rec.source == "Hub") {
+            Some(l) => {
+                let same = l
+                    .rec
+                    .frames
+                    .last()
+                    .is_some_and(|f| f.values.iter().map(|(_, v)| *v).eq(vals.iter().map(|(_, v)| *v)));
+                (true, same, l.rec.frames.len())
+            }
+            None => (false, false, 0),
+        }
+    } else {
+        (false, false, 0)
+    };
+    if !has_live && (fetched + cached == 0 || in_flight.is_none()) {
         return;
     }
-    let step = last.map_or(0, |r| r.frames.len());
+    if unchanged {
+        return;
+    }
+    let file = in_flight.map(|(f, got, of)| format!("{f} {got}/{of}")).unwrap_or_default();
     let frac = if total > 0 { ((fetched + cached) as f64 / total as f64).min(1.0) as f32 } else { -1.0 };
     push("Hub", "download", model, step, frac, &file, &vals);
 }

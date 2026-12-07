@@ -2,9 +2,82 @@
 //! order and drawn where the glyphs really are, so right-to-left and mixed text place them
 //! correctly. Arrow keys move the way the text reads on screen.
 
-use crate::text::Text;
+use crate::text::{is_cluster_continuation, Text};
 use crate::ui::{Input, Key};
 use crate::Font;
+
+fn is_regional_indicator(c: char) -> bool {
+    (0x1F1E6..=0x1F1FF).contains(&(c as u32))
+}
+
+/// Invisible BiDi override/isolate/BOM controls stripped from pasted & typed text to prevent
+/// Trojan-Source spoofing and invisible caret traps.
+fn is_stripped_bidi_control(c: char) -> bool {
+    matches!(c as u32, 0x202A..=0x202E | 0x2066..=0x2069 | 0xFEFF)
+}
+
+/// Previous grapheme-cluster boundary before `from` (respects combining marks, variation
+/// selectors, skin-tone modifiers, ZWJ emoji sequences, and regional-indicator flag pairs).
+pub fn prev_cluster(chars: &[char], from: usize) -> usize {
+    let mut i = from.min(chars.len());
+    if i == 0 {
+        return 0;
+    }
+    i -= 1;
+    // Walk back over combining marks / variation selectors / skin-tone modifiers / ZWJ chains.
+    loop {
+        while i > 0 && is_cluster_continuation(chars[i]) {
+            i -= 1;
+        }
+        // If preceded by ZWJ, include the base before the ZWJ and keep walking.
+        if i >= 2 && chars[i - 1] == '\u{200D}' {
+            i -= 2;
+            continue;
+        }
+        break;
+    }
+    // Pair regional indicators from the start of the contiguous RI run.
+    if is_regional_indicator(chars[i]) {
+        let mut run_start = i;
+        while run_start > 0 && is_regional_indicator(chars[run_start - 1]) {
+            run_start -= 1;
+        }
+        if (i - run_start) % 2 == 1 {
+            i -= 1;
+        }
+    }
+    i
+}
+
+/// Next grapheme-cluster boundary after `from`.
+pub fn next_cluster(chars: &[char], from: usize) -> usize {
+    let n = chars.len();
+    let mut i = from.min(n);
+    if i >= n {
+        return n;
+    }
+    let start = i;
+    i += 1;
+    // Regional indicator pair (e.g. country flag).
+    if is_regional_indicator(chars[start]) && i < n && is_regional_indicator(chars[i]) {
+        let mut run_start = start;
+        while run_start > 0 && is_regional_indicator(chars[run_start - 1]) {
+            run_start -= 1;
+        }
+        if (start - run_start).is_multiple_of(2) {
+            i += 1;
+        }
+    }
+    while i < n && is_cluster_continuation(chars[i]) {
+        if chars[i] == '\u{200D}' && i + 1 < n {
+            // Consume ZWJ and the joined following base character.
+            i += 2;
+            continue;
+        }
+        i += 1;
+    }
+    i.min(n)
+}
 
 /// Strong right-to-left letters (Hebrew, Arabic, Syriac, Thaana, N'Ko and their presentation forms).
 pub fn is_rtl(c: char) -> bool {
@@ -34,6 +107,10 @@ fn directions(chars: &[char], base: bool) -> Vec<bool> {
 
 /// The x of every caret position 0..=n (n = characters of `s`), measured from where the text
 /// starts drawing, as `s` is drawn (`s` is exactly the drawn string).
+///
+/// Combining marks share their base character's box, and multi-character ligatures (e.g. `لا`,
+/// `fi`) linearly interpolate caret positions across their constituent base characters so the
+/// caret never teleports across the line.
 pub fn caret_xs(text: &mut Text, s: &str, size: f32, font: Font, scale: f32, base: bool) -> Vec<f32> {
     let char_starts: Vec<(usize, char)> = s.char_indices().collect();
     let n = char_starts.len();
@@ -43,9 +120,11 @@ pub fn caret_xs(text: &mut Text, s: &str, size: f32, font: Font, scale: f32, bas
     let chars: Vec<char> = char_starts.iter().map(|&(_, c)| c).collect();
     let dirs = directions(&chars, base);
     let mut resolved: Vec<Option<(f32, f32)>> = vec![None; n];
+    let mut had_glyphs = false;
     {
         let glyphs = text.line_glyphs(s, size, font, scale);
         if !glyphs.is_empty() {
+            had_glyphs = true;
             let mut sorted: Vec<(usize, f32, f32)> = glyphs.to_vec();
             sorted.sort_by(|a, b| a.1.total_cmp(&b.1));
             let mut closed = vec![false; n];
@@ -67,17 +146,68 @@ pub fn caret_xs(text: &mut Text, s: &str, size: f32, font: Font, scale: f32, bas
             }
         }
     }
-    let mut boxes = Vec::with_capacity(n);
-    let mut run = 0.0f32;
-    for (i, &(at, c)) in char_starts.iter().enumerate() {
-        let end = at + c.len_utf8();
-        let b = resolved[i].unwrap_or_else(|| {
-            let w = text.width(&s[at..end], size, font, scale);
-            (run, run + w)
-        });
-        run = run.max(b.1);
-        boxes.push(b);
+
+    let mut boxes: Vec<(f32, f32)> = vec![(0.0, 0.0); n];
+    if !had_glyphs {
+        // Text engine did not report glyph positions: measure cumulative prefixes.
+        let mut prev_w = 0.0f32;
+        for (i, &(at, c)) in char_starts.iter().enumerate() {
+            let end = at + c.len_utf8();
+            let w = text.width(&s[..end], size, font, scale);
+            boxes[i] = (prev_w, w.max(prev_w));
+            prev_w = w.max(prev_w);
+        }
+    } else {
+        // Fill resolved boxes, interpolating multi-base ligatures and attaching combining marks
+        // to their base character without introducing bogus widths.
+        let mut i = 0;
+        let mut last_box = (0.0f32, 0.0f32);
+        while i < n {
+            if let Some(b) = resolved[i] {
+                // Collect any immediately following unresolved characters in the same direction
+                // (combining marks + ligature tail characters).
+                let mut end = i + 1;
+                while end < n && resolved[end].is_none() && dirs[end] == dirs[i] {
+                    end += 1;
+                }
+                // Count non-continuation base chars inside i..end (e.g. 2 for Lam+Alef or f+i).
+                let base_indices: Vec<usize> = (i..end)
+                    .filter(|&k| k == i || (!is_cluster_continuation(chars[k]) && chars[k.saturating_sub(1)] != '\u{200D}'))
+                    .collect();
+                let parts = base_indices.len().max(1);
+                let span = b.1 - b.0;
+                for (seg_idx, &bi) in base_indices.iter().enumerate() {
+                    let next_bi = base_indices.get(seg_idx + 1).copied().unwrap_or(end);
+                    let f0 = seg_idx as f32 / parts as f32;
+                    let f1 = (seg_idx + 1) as f32 / parts as f32;
+                    let seg_box = if dirs[i] {
+                        // RTL ligature: logical first char sits on the right half, second on the left.
+                        (b.1 - span * f1, b.1 - span * f0)
+                    } else {
+                        (b.0 + span * f0, b.0 + span * f1)
+                    };
+                    for slot in &mut boxes[bi..next_bi] {
+                        *slot = seg_box;
+                    }
+                    last_box = seg_box;
+                }
+                i = end;
+            } else {
+                // Leading unresolved char (e.g. stripped bidi control or leading mark): reuse
+                // neighbor's edge rather than adding a fresh measurement.
+                let next_box = resolved[i + 1..].iter().flatten().next().copied();
+                let b = if let Some((nl, nr)) = next_box {
+                    if dirs[i] { (nr, nr) } else { (nl, nl) }
+                } else {
+                    last_box
+                };
+                boxes[i] = b;
+                last_box = b;
+                i += 1;
+            }
+        }
     }
+
     let mut out = Vec::with_capacity(n + 1);
     for i in 0..=n {
         out.push(if i < n {
@@ -89,6 +219,90 @@ pub fn caret_xs(text: &mut Text, s: &str, size: f32, font: Font, scale: f32, bas
         });
     }
     out
+}
+
+/// Move `caret` one grapheme cluster visually left (`move_right == false`) or right
+/// (`move_right == true`) using the line's visual caret coordinates `xs` (length `chars.len() + 1`).
+pub fn step_visual(xs: &[f32], chars: &[char], caret: usize, move_right: bool) -> usize {
+    let n = chars.len();
+    if n == 0 || xs.len() != n + 1 {
+        return caret.min(n);
+    }
+    // Collect valid grapheme-cluster boundary indices `0..=n`.
+    let mut stops = Vec::with_capacity(n + 1);
+    let mut pos = 0usize;
+    stops.push(0);
+    while pos < n {
+        let next = next_cluster(chars, pos);
+        if next <= pos {
+            break;
+        }
+        stops.push(next);
+        pos = next;
+    }
+    let cur = caret.min(n);
+    let cur_x = xs[cur];
+    const EPS: f32 = 0.25;
+    let mut best: Option<(usize, f32)> = None;
+    for &idx in &stops {
+        if idx == cur {
+            continue;
+        }
+        let dx = xs[idx] - cur_x;
+        let ok = if move_right { dx > EPS } else { dx < -EPS };
+        if ok {
+            let dist = dx.abs();
+            if best.is_none_or(|(_, bd)| dist < bd - 0.01) {
+                best = Some((idx, dist));
+            }
+        }
+    }
+    best.map_or(cur, |(idx, _)| idx)
+}
+
+/// Move `caret` up or down one wrapped visual line while preserving horizontal pixel coordinate
+/// `desired_x`, returning `(new_caret, new_desired_x)`.
+#[allow(clippy::too_many_arguments)]
+pub fn move_visual_line_x(
+    text: &mut Text,
+    lines: &[(String, usize, usize)],
+    caret: usize,
+    desired_x: Option<f32>,
+    up: bool,
+    size: f32,
+    font: Font,
+    scale: f32,
+    base: bool,
+) -> (usize, f32) {
+    if lines.is_empty() {
+        return (caret, desired_x.unwrap_or(0.0));
+    }
+    let li = visual_line_of(lines, caret);
+    let cur_x = desired_x.unwrap_or_else(|| {
+        let xs = caret_xs(text, &lines[li].0, size, font, scale, base);
+        let col = caret.saturating_sub(lines[li].1).min(xs.len().saturating_sub(1));
+        xs[col]
+    });
+    let target_li = if up {
+        if li == 0 {
+            return (0, cur_x);
+        }
+        li - 1
+    } else {
+        if li + 1 >= lines.len() {
+            return (lines[li].2, cur_x);
+        }
+        li + 1
+    };
+    let (ref tline, ts, te) = lines[target_li];
+    let xs = caret_xs(text, tline, size, font, scale, base);
+    let max_col = if target_li + 1 < lines.len() && lines[target_li + 1].1 == te && te > ts {
+        (te - ts).saturating_sub(1)
+    } else {
+        te - ts
+    };
+    let col = index_at(&xs[..=max_col.min(xs.len().saturating_sub(1))], cur_x);
+    (ts + col, cur_x)
 }
 
 /// Which wrapped visual line contains `caret`, placing soft-wrap boundary positions at the
@@ -244,17 +458,36 @@ pub fn edit_mode(
     rtl: bool,
     allow_copy: bool,
 ) -> (bool, Option<String>) {
+    edit_with_visual(value, caret, anchor, input, multiline, enter_submits, rtl, allow_copy, None)
+}
+
+/// Like `edit_mode`, also accepting optional visual caret coordinates `visual_xs` (for single-line
+/// mixed-BiDi fields) so Left/Right arrows always move visually across direction boundaries.
+#[allow(clippy::too_many_arguments)]
+pub fn edit_with_visual(
+    value: &mut String,
+    caret: &mut usize,
+    anchor: &mut Option<usize>,
+    input: &Input,
+    multiline: bool,
+    enter_submits: bool,
+    rtl: bool,
+    allow_copy: bool,
+    visual_xs: Option<&[f32]>,
+) -> (bool, Option<String>) {
     let mut chars: Vec<char> = value.chars().collect();
     *caret = (*caret).min(chars.len());
     *anchor = anchor.map(|a| a.min(chars.len()));
     let mut submit = false;
     let mut copy = None;
-    let delete_selection = |chars: &mut Vec<char>, caret: &mut usize, anchor: &mut Option<usize>| -> bool {
+    let mut mutated = false;
+    let delete_selection = |chars: &mut Vec<char>, caret: &mut usize, anchor: &mut Option<usize>, mutated: &mut bool| -> bool {
         match selection(*caret, *anchor) {
             Some((a, b)) => {
                 chars.drain(a..b);
                 *caret = a;
                 *anchor = None;
+                *mutated = true;
                 true
             }
             None => {
@@ -271,37 +504,37 @@ pub fn edit_mode(
                 chars.drain(a..b);
                 *caret = a;
                 *anchor = None;
+                mutated = true;
             }
         }
     }
     if let Some(p) = &input.paste {
-        delete_selection(&mut chars, caret, anchor);
+        delete_selection(&mut chars, caret, anchor, &mut mutated);
+        let mut inserted: Vec<char> = Vec::with_capacity(p.len());
         let mut prev_cr = false;
         for c in p.chars() {
             if c == '\r' {
-                if !multiline {
-                    chars.insert(*caret, ' ');
-                    *caret += 1;
-                }
+                inserted.push(if multiline { '\n' } else { ' ' });
                 prev_cr = true;
                 continue;
             }
             if c == '\n' {
-                if multiline {
-                    chars.insert(*caret, '\n');
-                    *caret += 1;
-                } else if !prev_cr {
-                    chars.insert(*caret, ' ');
-                    *caret += 1;
+                if !prev_cr {
+                    inserted.push(if multiline { '\n' } else { ' ' });
                 }
                 prev_cr = false;
                 continue;
             }
             prev_cr = false;
-            if !c.is_control() {
-                chars.insert(*caret, c);
-                *caret += 1;
+            if !c.is_control() && !is_stripped_bidi_control(c) {
+                inserted.push(c);
             }
+        }
+        if !inserted.is_empty() {
+            let n = inserted.len();
+            chars.splice(*caret..*caret, inserted);
+            *caret += n;
+            mutated = true;
         }
     }
     if input.command_key('a') {
@@ -311,14 +544,14 @@ pub fn edit_mode(
         let typed: Vec<char> = input
             .text
             .chars()
-            .filter(|&c| !c.is_control() && !('\u{F700}'..='\u{F8FF}').contains(&c))
+            .filter(|&c| !c.is_control() && !is_stripped_bidi_control(c) && !('\u{F700}'..='\u{F8FF}').contains(&c))
             .collect();
         if !typed.is_empty() {
-            delete_selection(&mut chars, caret, anchor);
-            for c in typed {
-                chars.insert(*caret, c);
-                *caret += 1;
-            }
+            delete_selection(&mut chars, caret, anchor, &mut mutated);
+            let n = typed.len();
+            chars.splice(*caret..*caret, typed);
+            *caret += n;
+            mutated = true;
         }
     }
     // Platform-native shortcuts: on macOS, Command jumps/deletes by line and Option by word;
@@ -345,12 +578,12 @@ pub fn edit_mode(
         }
         match k {
             Key::Backspace => {
-                if delete_selection(&mut chars, caret, anchor) || *caret == 0 {
+                if delete_selection(&mut chars, caret, anchor, &mut mutated) || *caret == 0 {
                     continue;
                 }
                 if line_mod {
                     let ls = line_start(&chars, *caret);
-                    let to = if ls < *caret { ls } else { *caret - 1 };
+                    let to = if ls < *caret { ls } else { prev_cluster(&chars, *caret) };
                     chars.drain(to..*caret);
                     *caret = to;
                 } else if word_mod {
@@ -358,28 +591,34 @@ pub fn edit_mode(
                     chars.drain(i..*caret);
                     *caret = i;
                 } else {
-                    chars.remove(*caret - 1);
-                    *caret -= 1;
+                    let i = prev_cluster(&chars, *caret);
+                    chars.drain(i..*caret);
+                    *caret = i;
                 }
+                mutated = true;
             }
             Key::Delete => {
-                if delete_selection(&mut chars, caret, anchor) || *caret >= chars.len() {
+                if delete_selection(&mut chars, caret, anchor, &mut mutated) || *caret >= chars.len() {
                     continue;
                 }
                 if word_mod {
                     let j = word_next(&chars, *caret);
                     chars.drain(*caret..j);
                 } else {
-                    chars.remove(*caret);
+                    let j = next_cluster(&chars, *caret);
+                    chars.drain(*caret..j);
                 }
+                mutated = true;
             }
             k if *k == back => {
                 *caret = if line_mod {
                     line_start(&chars, *caret)
                 } else if word_mod {
                     word_prev(&chars, *caret)
+                } else if let Some(xs) = visual_xs.filter(|_| !mutated) {
+                    step_visual(xs, &chars, *caret, *k == Key::Right)
                 } else {
-                    caret.saturating_sub(1)
+                    prev_cluster(&chars, *caret)
                 };
             }
             k if *k == forward => {
@@ -387,8 +626,10 @@ pub fn edit_mode(
                     line_end(&chars, *caret)
                 } else if word_mod {
                     word_next(&chars, *caret)
+                } else if let Some(xs) = visual_xs.filter(|_| !mutated) {
+                    step_visual(xs, &chars, *caret, *k == Key::Right)
                 } else {
-                    (*caret + 1).min(chars.len())
+                    next_cluster(&chars, *caret)
                 };
             }
             Key::Up if multiline => {
@@ -403,18 +644,20 @@ pub fn edit_mode(
                 if multiline {
                     if enter_submits {
                         if !input.command && input.shift {
-                            delete_selection(&mut chars, caret, anchor);
+                            delete_selection(&mut chars, caret, anchor, &mut mutated);
                             chars.insert(*caret, '\n');
                             *caret += 1;
+                            mutated = true;
                         } else {
                             submit = true;
                         }
                     } else if input.command {
                         submit = true;
                     } else {
-                        delete_selection(&mut chars, caret, anchor);
+                        delete_selection(&mut chars, caret, anchor, &mut mutated);
                         chars.insert(*caret, '\n');
                         *caret += 1;
+                        mutated = true;
                     }
                 } else {
                     submit = true;
@@ -423,7 +666,9 @@ pub fn edit_mode(
             _ => {}
         }
     }
-    *value = chars.into_iter().collect();
+    if mutated {
+        *value = chars.into_iter().collect();
+    }
     (submit, copy)
 }
 
@@ -486,5 +731,39 @@ mod tests {
         let paste_in = Input { paste: Some("one\r\ntwo\nthree".into()), ..Default::default() };
         edit(&mut v, &mut caret, &mut anchor, &paste_in, false, false);
         assert_eq!(v, "one two three");
+    }
+
+    #[test]
+    fn grapheme_clusters_bidi_strip_and_cr_normalization() {
+        // ZWJ family emoji moves/deletes as one cluster instead of splitting codepoints.
+        let fam = "a👨\u{200D}👩\u{200D}👧b";
+        let chars: Vec<char> = fam.chars().collect();
+        assert_eq!(next_cluster(&chars, 1), 6);
+        assert_eq!(prev_cluster(&chars, 6), 1);
+
+        let (mut v, mut caret, mut anchor) = (fam.to_string(), 6, None);
+        edit(&mut v, &mut caret, &mut anchor, &keys(&[Key::Backspace], false), false, false);
+        assert_eq!(v, "ab");
+        assert_eq!(caret, 1);
+
+        // Paste strips BiDi overrides/isolates/BOM and normalizes bare `\r` to `\n` in multiline.
+        let (mut m, mut mc, mut ma) = (String::new(), 0, None);
+        let p = Input { paste: Some("\u{FEFF}a\u{202E}b\u{2066}c\rd\r\ne".into()), ..Default::default() };
+        edit(&mut m, &mut mc, &mut ma, &p, true, false);
+        assert_eq!(m, "abc\nd\ne");
+    }
+
+    #[test]
+    fn caret_xs_interpolates_ligatures_and_combining_marks_monotonically() {
+        let mut t = Text::new();
+        // Arabic Lam-Alef ligature ("لا"): caret 0 (right) > caret 1 (middle) > caret 2 (left).
+        let xs = caret_xs(&mut t, "لا", 16.0, Font::Regular, 2.0, true);
+        assert_eq!(xs.len(), 3);
+        assert!(xs[0] >= xs[1] && xs[1] >= xs[2] && xs[0] > xs[2], "unexpected RTL ligature xs: {xs:?}");
+
+        // Combining acute accent ("e\u{0301}x"): combining mark must not teleport caret past `x`.
+        let xs2 = caret_xs(&mut t, "e\u{0301}x", 16.0, Font::Regular, 2.0, false);
+        assert_eq!(xs2.len(), 4);
+        assert!(xs2[1] <= xs2[2] + 0.5 && xs2[2] < xs2[3], "unexpected combining mark xs: {xs2:?}");
     }
 }

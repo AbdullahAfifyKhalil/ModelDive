@@ -38,8 +38,15 @@ struct Op {
 
 /// An attribute value as plain JSON: arrays of typed scalars become arrays of numbers.
 fn plain(at: &Json) -> Json {
+    plain_at(at, 0)
+}
+
+fn plain_at(at: &Json, depth: usize) -> Json {
+    if depth >= 32 {
+        return Json::Null;
+    }
     match at.get("D") {
-        Some(Json::Array(a)) if a.iter().all(|v| v.get("#").is_some()) => Json::Array(a.iter().map(plain).collect()),
+        Some(Json::Array(a)) if a.iter().all(|v| v.get("#").is_some()) => Json::Array(a.iter().map(|v| plain_at(v, depth + 1)).collect()),
         Some(d) => d.clone(),
         None => Json::Null,
     }
@@ -190,6 +197,11 @@ fn lower(ops: &[Op], values: &HashMap<i64, Value>, params: &[(String, i64)]) -> 
         let out = name(&names, out_id);
         let dims = |id: i64| values.get(&id).map(|v| v.dims.clone()).unwrap_or_default();
         let x = || ins.first().cloned().ok_or_else(|| format!("{kind} without inputs"));
+        let x2 = || -> std::result::Result<(String, String), String> {
+            let a = ins.first().cloned().ok_or_else(|| format!("{kind} missing first input"))?;
+            let b = ins.get(1).cloned().ok_or_else(|| format!("{kind} missing second input"))?;
+            Ok((a, b))
+        };
         if op.kind == "0.split" {
             // builtin.split: the parts of a vector value.
             let src = op.inputs.first().and_then(|i| splits.get(i)).cloned().ok_or("split of a value that is not a split result")?;
@@ -236,15 +248,23 @@ fn lower(ops: &[Op], values: &HashMap<i64, Value>, params: &[(String, i64)]) -> 
                 let v = op.float("value", 0.0);
                 scalars.insert(out_id, v);
                 let shape: Vec<i64> = op.ints("shape");
-                let n: i64 = shape.iter().product::<i64>().max(1);
-                let c = g.constant("full", shape, vec![v; n as usize]);
+                let n = shape
+                    .iter()
+                    .try_fold(1usize, |acc, &d| usize::try_from(d).ok().and_then(|u| acc.checked_mul(u)))
+                    .ok_or_else(|| "full op has invalid or overflowing shape".to_string())?
+                    .max(1);
+                if n > 1 << 20 {
+                    return Err(format!("full op constant size {n} exceeds limit"));
+                }
+                let c = g.constant("full", shape, vec![v; n]);
                 names.insert(out_id, c);
             }
             "combine" => {
                 lists.insert(out_id, op.inputs.clone());
             }
             "conv2d" | "depthwise_conv2d" => {
-                let wd = dims(op.inputs[1]);
+                let (in0, in1) = x2()?;
+                let wd = dims(*op.inputs.get(1).ok_or_else(|| format!("{kind} missing filter input"))?);
                 if wd.len() != 4 {
                     return Err(format!("{kind}: the filter is not 4-D"));
                 }
@@ -253,7 +273,7 @@ fn lower(ops: &[Op], values: &HashMap<i64, Value>, params: &[(String, i64)]) -> 
                 }
                 let mut attrs = obj! { "kernel_shape" => wd[2..].to_vec(), "strides" => op.ints("strides"), "dilations" => op.ints("dilations"), "group" => op.int("groups", 1).max(1) };
                 pad_attrs(op, &mut attrs);
-                g.node("Conv", &[&ins[0], &ins[1]], &[&out], attrs);
+                g.node("Conv", &[&in0, &in1], &[&out], attrs);
             }
             "batch_norm" => {
                 // PIR order: x, mean, variance, scale, bias.
@@ -263,10 +283,11 @@ fn lower(ops: &[Op], values: &HashMap<i64, Value>, params: &[(String, i64)]) -> 
                 g.node("BatchNormalization", &[&ins[0], &ins[3], &ins[4], &ins[1], &ins[2]], &[&out], obj! { "epsilon" => op.float("epsilon", 1e-5) });
             }
             "pool2d" => {
+                let in0 = x()?;
                 let k = op.inputs.get(1).and_then(|i| int_consts.get(i)).cloned().unwrap_or_default();
                 let max = op.string("pooling_type") != "avg";
                 if op.flag("global_pooling", false) || op.flag("adaptive", false) && k.iter().all(|&v| v == 1) {
-                    g.un(if max { "GlobalMaxPool" } else { "GlobalAveragePool" }, &ins[0], &out);
+                    g.un(if max { "GlobalMaxPool" } else { "GlobalAveragePool" }, &in0, &out);
                 } else {
                     if op.flag("adaptive", false) {
                         return Err("adaptive pooling to a size other than 1".into());
@@ -276,10 +297,11 @@ fn lower(ops: &[Op], values: &HashMap<i64, Value>, params: &[(String, i64)]) -> 
                     if !max {
                         attrs.insert("count_include_pad", i64::from(!op.flag("exclusive", true)));
                     }
-                    g.node(if max { "MaxPool" } else { "AveragePool" }, &[&ins[0]], &[&out], attrs);
+                    g.node(if max { "MaxPool" } else { "AveragePool" }, &[&in0], &[&out], attrs);
                 }
             }
             "add" | "subtract" | "multiply" | "divide" | "maximum" | "minimum" | "elementwise_pow" => {
+                let (in0, in1) = x2()?;
                 let o = match kind {
                     "add" => "Add",
                     "subtract" => "Sub",
@@ -289,9 +311,10 @@ fn lower(ops: &[Op], values: &HashMap<i64, Value>, params: &[(String, i64)]) -> 
                     "minimum" => "Min",
                     _ => "Pow",
                 };
-                g.bin(o, &ins[0], &ins[1], &out);
+                g.bin(o, &in0, &in1, &out);
             }
             "relu" | "sigmoid" | "tanh" | "exp" | "sqrt" | "abs" | "silu" | "swish" | "hardswish" | "floor" | "erf" | "log" | "rsqrt" => {
+                let in0 = x()?;
                 let o = match kind {
                     "relu" => "Relu",
                     "sigmoid" => "Sigmoid",
@@ -306,37 +329,42 @@ fn lower(ops: &[Op], values: &HashMap<i64, Value>, params: &[(String, i64)]) -> 
                     "log" => "Log",
                     _ => {
                         let t = g.temp(&out);
-                        g.un("Sqrt", &ins[0], &t);
+                        g.un("Sqrt", &in0, &t);
                         g.un("Reciprocal", &t, &out);
                         continue;
                     }
                 };
-                g.un(o, &ins[0], &out);
+                g.un(o, &in0, &out);
             }
             "gelu" => {
+                let in0 = x()?;
                 let approx = op.flag("approximate", false);
-                g.node("Gelu", &[&ins[0]], &[&out], obj! { "approximate" => if approx { "tanh" } else { "none" } });
+                g.node("Gelu", &[&in0], &[&out], obj! { "approximate" => if approx { "tanh" } else { "none" } });
             }
-            "relu6" => g.clip(&ins[0], &out, 0.0, 6.0),
-            "leaky_relu" => g.node("LeakyRelu", &[&ins[0]], &[&out], obj! { "alpha" => op.float("negative_slope", 0.01) }),
-            "hardsigmoid" => g.node("HardSigmoid", &[&ins[0]], &[&out], obj! { "alpha" => op.float("slope", 0.1666667), "beta" => op.float("offset", 0.5) }),
-            "softmax" | "log_softmax" => g.node(if kind == "softmax" { "Softmax" } else { "LogSoftmax" }, &[&ins[0]], &[&out], obj! { "axis" => op.int("axis", -1) }),
+            "relu6" => g.clip(&x()?, &out, 0.0, 6.0),
+            "leaky_relu" => g.node("LeakyRelu", &[&x()?], &[&out], obj! { "alpha" => op.float("negative_slope", 0.01) }),
+            "hardsigmoid" => g.node("HardSigmoid", &[&x()?], &[&out], obj! { "alpha" => op.float("slope", 0.1666667), "beta" => op.float("offset", 0.5) }),
+            "softmax" | "log_softmax" => g.node(if kind == "softmax" { "Softmax" } else { "LogSoftmax" }, &[&x()?], &[&out], obj! { "axis" => op.int("axis", -1) }),
             "scale" => {
+                let in0 = x()?;
                 // out = x · s + b (or (x + b) · s).
                 let s = op.inputs.get(1).and_then(|i| scalars.get(i)).copied().unwrap_or_else(|| op.float("scale", 1.0));
                 let b = op.float("bias", 0.0);
                 let (sn, bn) = (g.scalar(s), g.scalar(b));
                 let t = g.temp(&out);
                 if op.flag("bias_after_scale", true) {
-                    g.bin("Mul", &ins[0], &sn, &t);
+                    g.bin("Mul", &in0, &sn, &t);
                     g.bin("Add", &t, &bn, &out);
                 } else {
-                    g.bin("Add", &ins[0], &bn, &t);
+                    g.bin("Add", &in0, &bn, &t);
                     g.bin("Mul", &t, &sn, &out);
                 }
             }
             "matmul" => {
-                let (mut a, mut b) = (ins[0].clone(), ins[1].clone());
+                let (mut a, mut b) = x2()?;
+                if op.inputs.len() < 2 {
+                    return Err("matmul missing input ids".into());
+                }
                 for (flag, v, id) in [("transpose_x", &mut a, op.inputs[0]), ("transpose_y", &mut b, op.inputs[1])] {
                     if op.flag(flag, false) {
                         let r = dims(id).len().max(2) as i64;
@@ -350,6 +378,7 @@ fn lower(ops: &[Op], values: &HashMap<i64, Value>, params: &[(String, i64)]) -> 
                 g.bin("MatMul", &a, &b, &out);
             }
             "reshape" | "flatten" | "squeeze" | "unsqueeze" => {
+                let in0 = x()?;
                 // The output type has the static dims: reshape to them (batch kept by 0).
                 let mut d = dims(out_id);
                 if kind == "reshape" {
@@ -360,9 +389,9 @@ fn lower(ops: &[Op], values: &HashMap<i64, Value>, params: &[(String, i64)]) -> 
                 if d.iter().filter(|&&v| v < 0).count() > 1 {
                     return Err(format!("{kind}: more than one unknown dimension"));
                 }
-                g.reshape(&ins[0], &d, &out);
+                g.reshape(&in0, &d, &out);
             }
-            "transpose" => g.transpose(&ins[0], &op.ints("perm"), &out),
+            "transpose" => g.transpose(&x()?, &op.ints("perm"), &out),
             "concat" => {
                 let parts = op.inputs.first().and_then(|i| lists.get(i)).cloned().ok_or("concat without a combined input")?;
                 let axis = op.inputs.get(1).and_then(|i| scalars.get(i)).map_or(0, |v| *v as i64);
@@ -371,17 +400,18 @@ fn lower(ops: &[Op], values: &HashMap<i64, Value>, params: &[(String, i64)]) -> 
                 g.node("Concat", &refs, &[&out], obj! { "axis" => axis });
             }
             "mean" | "sum" => {
+                let in0 = x()?;
                 let axes = op.inputs.get(1).and_then(|i| int_consts.get(i)).cloned().unwrap_or_else(|| op.ints("axis"));
                 let keep = op.flag("keepdim", false);
                 let o = if kind == "mean" { "ReduceMean" } else { "ReduceSum" };
                 if axes.is_empty() {
-                    g.node(o, &[&ins[0]], &[&out], obj! { "keepdims" => i64::from(keep) });
+                    g.node(o, &[&in0], &[&out], obj! { "keepdims" => i64::from(keep) });
                 } else {
                     let a = g.ints(&axes);
-                    g.node(o, &[&ins[0], &a], &[&out], obj! { "keepdims" => i64::from(keep) });
+                    g.node(o, &[&in0, &a], &[&out], obj! { "keepdims" => i64::from(keep) });
                 }
             }
-            "dropout" | "assign" | "share_data" => g.un("Identity", &ins[0], &out),
+            "dropout" | "assign" | "share_data" => g.un("Identity", &x()?, &out),
             "shadow_output" => {}
             other => return Err(format!("operator {other} is not lowered yet")),
         }

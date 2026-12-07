@@ -33,6 +33,8 @@ fn model_type(arch: &str) -> &str {
         "gemma3" => "gemma3_text",
         "qwen2moe" => "qwen2_moe",
         "qwen3moe" => "qwen3_moe",
+        "deepseek2" => "deepseek_v2",
+        "deepseek3" => "deepseek_v3",
         "command-r" | "cohere2" => "cohere",
         "gptneox" => "gpt_neox",
         "mistral3" => "mistral",
@@ -42,7 +44,7 @@ fn model_type(arch: &str) -> &str {
 
 /// Architectures whose query/key rows llama.cpp reorders for its interleaved rotary layout.
 fn interleaved_rope(arch: &str) -> bool {
-    matches!(arch, "llama" | "mistral" | "mistral3" | "granite" | "granitemoe" | "mixtral" | "deci" | "minicpm" | "baichuan" | "orion" | "xverse")
+    matches!(arch, "llama" | "mistral" | "mistral3" | "granite" | "granitemoe" | "mixtral" | "deci" | "minicpm" | "baichuan" | "orion" | "xverse" | "falcon" | "deepseek2" | "deepseek3")
 }
 
 fn layer_part(rest: &str, gemma_norms: bool) -> Option<String> {
@@ -62,6 +64,13 @@ fn layer_part(rest: &str, gemma_norms: bool) -> Option<String> {
             "attn_qkv.bias" => "self_attn.qkv_proj.bias",
             "attn_q_norm.weight" => "self_attn.q_norm.weight",
             "attn_k_norm.weight" => "self_attn.k_norm.weight",
+            // DeepSeek V2/V3 Multi-Head Latent Attention (MLA).
+            "attn_q_a.weight" => "self_attn.q_a_proj.weight",
+            "attn_q_a_norm.weight" => "self_attn.q_a_layernorm.weight",
+            "attn_q_b.weight" => "self_attn.q_b_proj.weight",
+            "attn_kv_a_mqa.weight" => "self_attn.kv_a_proj_with_mqa.weight",
+            "attn_kv_a_norm.weight" => "self_attn.kv_a_layernorm.weight",
+            "attn_kv_b.weight" => "self_attn.kv_b_proj.weight",
             "attn_sinks.weight" => "self_attn.sinks",
             "post_attention_norm.weight" => "post_attention_layernorm.weight",
             "ffn_norm.weight" if gemma_norms => "pre_feedforward_layernorm.weight",
@@ -129,6 +138,7 @@ impl GgufModel {
                 "output_norm.bias" => Some("model.norm.bias".to_string()),
                 "output.weight" => Some("lm_head.weight".to_string()),
                 "position_embd.weight" => Some("model.embed_positions.weight".to_string()),
+                "rope_freqs.weight" => Some("model.rope_freqs.weight".to_string()),
                 _ => None,
             };
             if let Some(name) = top {
@@ -144,6 +154,7 @@ impl GgufModel {
                     "ffn_gate" => "gate_proj",
                     "ffn_up" => "up_proj",
                     "ffn_down" => "down_proj",
+                    "ffn_gate_up" => "gate_up_proj",
                     _ => continue,
                 };
                 if info.shape.len() != 3 {
@@ -177,6 +188,12 @@ impl GgufModel {
             "max_position_embeddings" => int("context_length").unwrap_or(4096),
             "tie_word_embeddings" => inner.info("output.weight").is_err(),
         };
+        if let Some(Json::Array(arr)) = key("attention.head_count_kv") {
+            c.insert("modeldive_layer_kv_heads", Json::Array(arr));
+        }
+        if let Some(Json::Array(arr)) = key("feed_forward_length") {
+            c.insert("modeldive_layer_ff_len", Json::Array(arr));
+        }
         if let Some(e) = num("attention.layer_norm_rms_epsilon") {
             c.insert("rms_norm_eps", e);
         }
@@ -191,11 +208,40 @@ impl GgufModel {
                 c.insert("partial_rotary_factor", d as f64 / head_dim as f64);
             }
         }
+        // DeepSeek MLA metadata.
+        if let Some(rank) = int("attention.kv_lora_rank") {
+            c.insert("kv_lora_rank", rank);
+            let rope_dim = int("rope.dimension_count").unwrap_or(64);
+            let key_len = int("attention.key_length_mla").or_else(|| int("attention.key_length")).unwrap_or(128 + rope_dim);
+            c.insert("qk_rope_head_dim", rope_dim);
+            c.insert("qk_nope_head_dim", (key_len - rope_dim).max(0));
+            if let Some(v_len) = int("attention.value_length_mla").or_else(|| int("attention.value_length")) {
+                c.insert("v_head_dim", v_len);
+            }
+            if let Some(q_rank) = int("attention.q_lora_rank") {
+                c.insert("q_lora_rank", q_rank);
+            }
+        }
         if let Some(kind) = key("rope.scaling.type").and_then(|v| v.as_str().map(String::from)) {
             if kind != "none" {
                 let mut s = obj! { "rope_type" => kind.as_str(), "type" => kind.as_str(), "factor" => num("rope.scaling.factor").unwrap_or(1.0) };
                 if let Some(o) = int("rope.scaling.original_context_length") {
                     s.insert("original_max_position_embeddings", o);
+                }
+                if let Some(v) = num("rope.scaling.attn_factor").or_else(|| num("rope.scaling.yarn_attn_factor")) {
+                    s.insert("attention_factor", v);
+                }
+                if let Some(v) = num("rope.scaling.yarn_beta_fast") {
+                    s.insert("beta_fast", v);
+                }
+                if let Some(v) = num("rope.scaling.yarn_beta_slow") {
+                    s.insert("beta_slow", v);
+                }
+                if let Some(v) = num("rope.scaling.yarn_log_multiplier") {
+                    s.insert("mscale_all_dim", v);
+                }
+                if let Some(v) = num("rope.scaling.yarn_ext_factor") {
+                    s.insert("extrapolation_factor", v);
                 }
                 c.insert("rope_scaling", s);
             }
@@ -210,6 +256,22 @@ impl GgufModel {
             }
             if let Some(f) = int("expert_shared_feed_forward_length") {
                 c.insert("shared_expert_intermediate_size", f);
+            }
+            if let Some(g) = int("expert_group_count") {
+                c.insert("n_group", g);
+            }
+            if let Some(gk) = int("expert_group_used_count") {
+                c.insert("topk_group", gk);
+            }
+            if let Some(sc) = num("expert_weights_scale") {
+                c.insert("routed_scaling_factor", sc);
+            }
+            if let Some(gf) = int("expert_gating_func") {
+                if gf == 2 {
+                    c.insert("scoring_func", "sigmoid");
+                } else if gf == 1 {
+                    c.insert("scoring_func", "softmax");
+                }
             }
         }
         if let Some(w) = int("attention.sliding_window") {

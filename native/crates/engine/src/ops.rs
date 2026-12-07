@@ -121,6 +121,8 @@ pub struct Rope {
     pub inv_freq: Vec<f64>,
     /// Used past `long_from` positions (LongRoPE switches to long factors there).
     pub long_inv_freq: Option<(usize, Vec<f64>)>,
+    /// Dynamic NTK scaling parameters: `(theta, factor, original_max_positions)`.
+    pub dynamic: Option<(f64, f64, usize)>,
     pub style: RopeStyle,
     /// Multiplies cos and sin (YaRN and LongRoPE's attention factor).
     pub scaling: f32,
@@ -139,7 +141,7 @@ impl Rope {
         let mut dims = ((head_dim as f64 * partial) as usize).max(2);
         dims -= dims % 2;
         let base: Vec<f64> = (0..dims / 2).map(|i| 1.0 / theta.powf(2.0 * i as f64 / dims as f64)).collect();
-        let mut rope = Rope { dims, inv_freq: base.clone(), long_inv_freq: None, style, scaling: 1.0, sections: Vec::new() };
+        let mut rope = Rope { dims, inv_freq: base.clone(), long_inv_freq: None, dynamic: None, style, scaling: 1.0, sections: Vec::new() };
         let Some(s) = scaling else { return Ok(rope) };
         let kind = s.get("rope_type").or_else(|| s.get("type")).and_then(Json::as_str).unwrap_or("default");
         let factor = float(s, "factor").unwrap_or(1.0);
@@ -160,7 +162,10 @@ impl Rope {
         match kind {
             "default" | "" | "mrope" => {}
             "linear" => rope.inv_freq.iter_mut().for_each(|f| *f /= factor),
-            "dynamic" => {} // NTK scaling only changes anything past the trained length.
+            "dynamic" => {
+                let original = float(s, "original_max_position_embeddings").unwrap_or(max_positions as f64).max(1.0) as usize;
+                rope.dynamic = Some((theta, factor.max(1.0), original));
+            }
             "llama3" => {
                 let low = float(s, "low_freq_factor").unwrap_or(1.0);
                 let high = float(s, "high_freq_factor").unwrap_or(4.0);
@@ -258,25 +263,110 @@ impl Rope {
         }
     }
 
-    /// Rotate the first `dims` dimensions of every head of one token's vector.
-    pub fn apply(&self, x: &mut [f32], heads: usize, head_dim: usize, position: usize, total: usize) {
-        let inv = match &self.long_inv_freq {
-            Some((from, long)) if total > *from => long,
-            _ => &self.inv_freq,
-        };
+    /// Effective inverse frequencies for sequence length `total` (handling Dynamic NTK and LongRoPE).
+    pub fn inv_freq_for(&self, total: usize) -> std::borrow::Cow<'_, [f64]> {
+        if let Some((theta, factor, orig)) = self.dynamic {
+            if total > orig && orig > 0 {
+                let scale = ((factor * total as f64 / orig as f64) - (factor - 1.0)).max(1e-6);
+                let exp = self.dims as f64 / (self.dims as f64 - 2.0).max(1.0);
+                let base = theta * scale.powf(exp);
+                let half = self.dims / 2;
+                let inv: Vec<f64> = (0..half).map(|i| 1.0 / base.powf(2.0 * i as f64 / self.dims as f64)).collect();
+                return std::borrow::Cow::Owned(inv);
+            }
+        }
+        if let Some((from, ref long)) = self.long_inv_freq {
+            if total > from {
+                return std::borrow::Cow::Borrowed(long);
+            }
+        }
+        std::borrow::Cow::Borrowed(&self.inv_freq)
+    }
+
+    /// Re-rotate already-cached keys in-place from `old_inv` to `new_inv` so KV cache phases stay
+    /// 100% consistent when LongRoPE or Dynamic NTK transitions across `original_max_position_embeddings`.
+    pub fn rerotate_cache(&self, keys: &mut [f32], kv_heads: usize, head_dim: usize, start_pos: usize, old_inv: &[f64], new_inv: &[f64]) {
         let half = self.dims / 2;
+        if half == 0 || kv_heads == 0 || head_dim < self.dims {
+            return;
+        }
+        let stride = kv_heads * head_dim;
+        let tokens = keys.len() / stride;
+        let mut angles = [(0f32, 1f32); 128];
+        let mut heap_angles = Vec::new();
+        for t in 0..tokens {
+            let pos = (start_pos + t) as f64;
+            let pairs: &mut [(f32, f32)] = if half <= angles.len() {
+                &mut angles[..half]
+            } else {
+                heap_angles.resize(half, (0.0, 1.0));
+                &mut heap_angles
+            };
+            for i in 0..half {
+                let delta = pos * (new_inv[i] - old_inv[i]);
+                pairs[i] = (delta.sin() as f32, delta.cos() as f32);
+            }
+            let row = &mut keys[t * stride..(t + 1) * stride];
+            for h in 0..kv_heads {
+                let v = &mut row[h * head_dim..h * head_dim + self.dims];
+                match self.style {
+                    RopeStyle::Half => {
+                        for (i, &(sin, cos)) in pairs.iter().enumerate() {
+                            let (a, b) = (v[i], v[i + half]);
+                            v[i] = a * cos - b * sin;
+                            v[i + half] = b * cos + a * sin;
+                        }
+                    }
+                    RopeStyle::Interleaved => {
+                        for (i, &(sin, cos)) in pairs.iter().enumerate() {
+                            let (a, b) = (v[2 * i], v[2 * i + 1]);
+                            v[2 * i] = a * cos - b * sin;
+                            v[2 * i + 1] = b * cos + a * sin;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Rotate the first `dims` dimensions of every head of one token's vector.
+    /// Precomputes `(sin, cos)` once per token outside the head loop (eliminating 32–128× redundant trig calls).
+    pub fn apply(&self, x: &mut [f32], heads: usize, head_dim: usize, position: usize, total: usize) {
+        let inv = self.inv_freq_for(total);
+        let half = (self.dims / 2).min(inv.len());
+        if half == 0 || heads == 0 {
+            return;
+        }
+        let mut stack = [(0f32, 1f32); 128];
+        let mut heap = Vec::new();
+        let angles: &mut [(f32, f32)] = if half <= stack.len() {
+            &mut stack[..half]
+        } else {
+            heap.resize(half, (0.0, 1.0));
+            &mut heap
+        };
+        let pos = position as f64;
+        for (i, &f) in inv.iter().enumerate().take(half) {
+            let angle = pos * f;
+            angles[i] = ((angle.sin() as f32) * self.scaling, (angle.cos() as f32) * self.scaling);
+        }
         for h in 0..heads {
             let v = &mut x[h * head_dim..h * head_dim + self.dims];
-            for (i, &f) in inv.iter().enumerate().take(half) {
-                let angle = position as f64 * f;
-                let (sin, cos) = ((angle.sin() as f32) * self.scaling, (angle.cos() as f32) * self.scaling);
-                let (a_at, b_at) = match self.style {
-                    RopeStyle::Half => (i, i + half),
-                    RopeStyle::Interleaved => (2 * i, 2 * i + 1),
-                };
-                let (a, b) = (v[a_at], v[b_at]);
-                v[a_at] = a * cos - b * sin;
-                v[b_at] = b * cos + a * sin;
+            match self.style {
+                RopeStyle::Half => {
+                    for (i, &(sin, cos)) in angles.iter().enumerate() {
+                        let (a, b) = (v[i], v[i + half]);
+                        v[i] = a * cos - b * sin;
+                        v[i + half] = b * cos + a * sin;
+                    }
+                }
+                RopeStyle::Interleaved => {
+                    for (i, &(sin, cos)) in angles.iter().enumerate() {
+                        let (a, b) = (v[2 * i], v[2 * i + 1]);
+                        v[2 * i] = a * cos - b * sin;
+                        v[2 * i + 1] = b * cos + a * sin;
+                    }
+                }
             }
         }
     }

@@ -7,6 +7,8 @@ use std::time::{Duration, Instant};
 
 use modeldive_core::{obj, Json};
 
+use super::clients::Caller;
+use super::scopes::Scope;
 use super::{CallError, Value};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,6 +35,8 @@ pub struct Task {
     pub id: u64,
     pub name: String,
     pub origin: String,
+    /// Client id that started this task (None for trusted local GUI/CLI tasks).
+    pub owner_client_id: Option<String>,
     pub status: Status,
     pub progress: f32,
     pub message: String,
@@ -48,6 +52,16 @@ pub struct Task {
 }
 
 impl Task {
+    /// Whether `caller` may read, stream events from, or cancel this task:
+    /// trusted/local callers (`None` or `trusted`), `Scope::Admin` callers, or the owning client.
+    pub fn can_access(&self, caller: Option<&Caller>) -> bool {
+        let Some(c) = caller else { return true };
+        if c.trusted || c.scopes.contains(&Scope::Admin) {
+            return true;
+        }
+        self.owner_client_id.as_deref() == Some(c.id.as_str())
+    }
+
     pub fn to_json(&self) -> Json {
         let mut j = obj! {
             "id" => format!("t{}", self.id), "capability" => self.name.clone(), "origin" => self.origin.clone(), "status" => self.status.name(),
@@ -82,10 +96,14 @@ impl Tasks {
     }
 
     pub fn start(&self, name: &str, origin: &str) -> u64 {
+        self.start_owned(name, origin, None)
+    }
+
+    pub fn start_owned(&self, name: &str, origin: &str, owner_client_id: Option<String>) -> u64 {
         let Ok(mut g) = self.list.lock() else { return 0 };
         g.0 += 1;
         let id = g.0;
-        g.1.push(Task { id, name: name.to_string(), origin: origin.to_string(), status: Status::Running, progress: 0.0, message: String::new(), events: VecDeque::new(), next_seq: 0, result: None, started: Instant::now(), finished: None, cancel: false, jobs: Vec::new() });
+        g.1.push(Task { id, name: name.to_string(), origin: origin.to_string(), owner_client_id, status: Status::Running, progress: 0.0, message: String::new(), events: VecDeque::new(), next_seq: 0, result: None, started: Instant::now(), finished: None, cancel: false, jobs: Vec::new() });
         // Forget the oldest finished ones.
         let finished = g.1.iter().filter(|t| t.status != Status::Running).count();
         if finished > KEEP_FINISHED {

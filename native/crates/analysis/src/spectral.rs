@@ -153,7 +153,14 @@ pub fn analyze(source: &dyn Source, name: &str) -> Result<Json> {
     let entropy: f64 = sv.iter().map(|v| v / sum).filter(|&p| p > 0.0).map(|p| -p * p.ln()).sum();
     let tolerance = top * rows.max(cols) as f64 * f32::EPSILON as f64;
     let numerical_rank = sv.iter().filter(|&&v| v > tolerance).count();
-    let smallest = sv[numerical_rank.max(1) - 1];
+    let smallest_nonzero = sv[numerical_rank.max(1) - 1];
+    let effective_condition_number = top / smallest_nonzero;
+    let smallest_full = sv[(small as usize).min(sv.len()) - 1];
+    let condition_number = if numerical_rank < small as usize || smallest_full <= tolerance {
+        f64::INFINITY
+    } else {
+        top / smallest_full
+    };
     let (index, values) = downsample(&sv);
     let log_eigen: Vec<f64> = energy.iter().filter(|&&e| e > 0.0).map(|e| e.log10()).collect();
     let (log_lo, log_hi, counts) = histogram(&log_eigen, (log_eigen.len() / 8).clamp(10, 60));
@@ -171,10 +178,54 @@ pub fn analyze(source: &dyn Source, name: &str) -> Result<Json> {
         "effective_rank" => entropy.exp(),
         "numerical_rank" => numerical_rank,
         "full_rank" => small,
-        "condition_number" => top / smallest,
+        "condition_number" => condition_number,
+        "effective_condition_number" => effective_condition_number,
         "rank_for_90pct_energy" => rank90.map_or(sv.len(), |i| i + 1),
         "singular_values" => obj! { "index" => index, "value" => values },
         "esd" => obj! { "log10_min" => log_lo, "log10_max" => log_hi, "counts" => counts },
         "power_law" => fit_power_law(&energy, 200),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use modeldive_core::TensorInfo;
+    use std::path::Path;
+
+    struct MemSource {
+        infos: Vec<TensorInfo>,
+        data: Vec<f32>,
+    }
+    impl Source for MemSource {
+        fn path(&self) -> &Path { Path::new("mem.safetensors") }
+        fn format(&self) -> String { "safetensors".into() }
+        fn tensors(&self) -> &[TensorInfo] { &self.infos }
+        fn read_range(&self, _name: &str, start: u64, count: u64) -> Result<Vec<f32>> {
+            Ok(self.data[start as usize..(start + count) as usize].to_vec())
+        }
+    }
+
+    #[test]
+    fn condition_number_distinguishes_rank_deficient_from_well_conditioned() {
+        // Rank-1 4×4 matrix: sv = [4, 0, 0, 0] -> condition_number = inf, effective_condition_number = 1.0.
+        let src_r1 = MemSource {
+            infos: vec![TensorInfo::new("w", vec![4, 4], "float32", 64)],
+            data: vec![1.0; 16],
+        };
+        let out_r1 = analyze(&src_r1, "w").unwrap();
+        assert_eq!(out_r1.get("numerical_rank").and_then(Json::as_i64), Some(1));
+        assert!(out_r1.get("condition_number").and_then(Json::as_f64).unwrap().is_infinite());
+        assert!((out_r1.get("effective_condition_number").and_then(Json::as_f64).unwrap() - 1.0).abs() < 1e-6);
+
+        // Full-rank diag(4, 2, 1): condition_number = 4.0, effective_condition_number = 4.0.
+        let src_full = MemSource {
+            infos: vec![TensorInfo::new("w", vec![3, 3], "float32", 36)],
+            data: vec![4.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 1.0],
+        };
+        let out_full = analyze(&src_full, "w").unwrap();
+        assert_eq!(out_full.get("numerical_rank").and_then(Json::as_i64), Some(3));
+        assert!((out_full.get("condition_number").and_then(Json::as_f64).unwrap() - 4.0).abs() < 1e-5);
+        assert!((out_full.get("effective_condition_number").and_then(Json::as_f64).unwrap() - 4.0).abs() < 1e-5);
+    }
 }

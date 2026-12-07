@@ -126,9 +126,43 @@ impl Source for DirectorySource {
             .map(|(_, s)| Json::from(s.path().strip_prefix(&self.path).unwrap_or(s.path()).to_string_lossy().replace('\\', "/")))
             .collect();
         let mut merged = crate::obj! { "files" => Json::Array(files) };
-        // Keep what every file agrees on (for shards, typically just the framework).
         let all: Vec<Json> = self.parts.iter().map(|(_, s)| s.metadata()).collect();
-        if let Some(Json::Object(first)) = all.first() {
+        let same_folder_shards = self.parts.iter().all(|(p, _)| p.is_empty());
+        let all_gguf = !self.parts.is_empty() && self.parts.iter().all(|(_, s)| s.format() == "gguf");
+        if same_folder_shards && all_gguf {
+            // Split GGUF stores architecture, hyper-parameters and tokenizer metadata only in the
+            // primary shard (`split.no == 0`, or the shard with the most KV entries).
+            let primary = all
+                .iter()
+                .position(|m| m.get("split.no").and_then(Json::as_i64) == Some(0))
+                .or_else(|| {
+                    all.iter()
+                        .enumerate()
+                        .max_by_key(|(_, m)| m.as_object().map_or(0, |o| o.len()))
+                        .map(|(i, _)| i)
+                })
+                .unwrap_or(0);
+            if let Some(Json::Object(fields)) = all.get(primary) {
+                for (k, v) in fields {
+                    if k != "split.no" {
+                        merged.insert(k.clone(), v.clone());
+                    }
+                }
+            }
+            for (i, m) in all.iter().enumerate() {
+                if i == primary {
+                    continue;
+                }
+                if let Json::Object(fields) = m {
+                    for (k, v) in fields {
+                        if k != "split.no" && merged.get(k).is_none() {
+                            merged.insert(k.clone(), v.clone());
+                        }
+                    }
+                }
+            }
+        } else if let Some(Json::Object(first)) = all.first() {
+            // Keep what every file agrees on (for shards, typically the framework / shared header).
             for (k, v) in first {
                 if all[1..].iter().all(|m| m.get(k) == Some(v)) {
                     merged.insert(k.clone(), v.clone());
@@ -158,6 +192,9 @@ impl Source for DirectorySource {
     fn embedded_tokens(&self) -> Option<Vec<String>> {
         self.parts.iter().find_map(|(_, s)| s.embedded_tokens())
     }
+    fn tokenizer_entries(&self) -> Option<Json> {
+        self.parts.iter().find_map(|(_, s)| s.tokenizer_entries())
+    }
 
     fn read_range(&self, name: &str, start: u64, count: u64) -> Result<Vec<f32>> {
         let (index, inner) = self.owner.get(name).ok_or_else(|| Error::new(format!("No tensor named {name:?}")))?;
@@ -166,6 +203,14 @@ impl Source for DirectorySource {
     fn mapped(&self, name: &str) -> Option<crate::map::Mapped> {
         let (index, inner) = self.owner.get(name)?;
         self.parts[*index].1.mapped(inner)
+    }
+    fn quantized(&self, name: &str) -> Option<(u32, crate::map::Mapped)> {
+        let (index, inner) = self.owner.get(name)?;
+        self.parts[*index].1.quantized(inner)
+    }
+    fn first_group(&self, name: &str) -> Option<(u32, usize, f32, f32)> {
+        let (index, inner) = self.owner.get(name)?;
+        self.parts[*index].1.first_group(inner)
     }
     fn read_bytes(&self, name: &str, start: u64, count: u64) -> Result<Vec<u8>> {
         let (index, inner) = self.owner.get(name).ok_or_else(|| Error::new(format!("No tensor named {name:?}")))?;

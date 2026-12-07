@@ -67,6 +67,9 @@ impl View for Embeddings {
     fn hint(&self) -> &'static str {
         mark("Every token as a point: tokens the model treats alike sit close together")
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         format!("Embeddings of {}; {} rows near the focus.", self.table.as_deref().unwrap_or("the embedding table"), self.focus.map_or("no row chosen".to_string(), |f| format!("row {f} chosen,")))
     }
@@ -319,6 +322,9 @@ impl View for Tokenizer {
     fn reset(&mut self) {
         self.ids.clear();
         self.last.clear();
+    }
+    fn syncs_workspace(&self) -> bool {
+        true
     }
     fn context(&self, _ctx: &Ctx) -> String {
         format!("Tokenizer: \"{}\" is {} tokens.", self.text.chars().take(500).collect::<String>(), self.ids.len())

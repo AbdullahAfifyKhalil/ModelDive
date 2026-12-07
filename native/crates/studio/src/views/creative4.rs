@@ -122,54 +122,69 @@ impl Explanation {
     }
 }
 
+#[derive(Default)]
 pub struct Explain {
     /// The view explained (English name; empty = the one shown before this one).
     target: String,
     audience: usize,
-    /// The answer from the catalog (`views.explain`), shared with its thread.
-    answer: Arc<Mutex<Option<Result<Json, String>>>>,
+    /// Latest accepted answer from the catalog (`views.explain`).
+    answer: Option<Result<Json, String>>,
+    /// Cancellable background lookup tagged with a monotonic `request_id`.
+    job: Option<crate::jobs::Job<(u64, Result<Json, String>)>>,
+    request_id: u64,
     asked: Option<(String, usize)>,
-    waiting: bool,
     asked_at: Option<std::time::Instant>,
 }
 
-impl Default for Explain {
-    fn default() -> Self {
-        Explain { target: String::new(), audience: 0, answer: Arc::new(Mutex::new(None)), asked: None, waiting: false, asked_at: None }
-    }
-}
-
 impl Explain {
+    /// Poll the background catalog job, discarding stale responses after a reset/target switch.
+    fn poll_job(&mut self) {
+        if let Some(j) = self.job.as_mut() {
+            if let Some(done) = j.done() {
+                match done {
+                    Ok((id, res)) if *id == self.request_id => {
+                        self.answer = Some(res.clone());
+                    }
+                    Ok(_) => {}
+                    Err(e) => {
+                        self.answer = Some(Err(e.clone()));
+                    }
+                }
+                self.job = None;
+            }
+        }
+    }
+
     /// Ask the catalog for the explanation (again every 3 s, so it follows a running view).
     fn request(&mut self, ctx: &Ctx) {
+        self.poll_job();
         let key = (self.target.clone(), self.audience);
         let stale = self.asked_at.is_none_or(|t| t.elapsed().as_secs_f64() > 3.0);
-        if self.waiting || (self.asked.as_ref() == Some(&key) && !stale) {
+        if self.job.is_some() || (self.asked.as_ref() == Some(&key) && !stale) {
             return;
         }
         let Some(h) = ctx.api.clone() else {
-            *self.answer.lock().unwrap_or_else(|e| e.into_inner()) = Some(Err(tr("The app's call queue is not available here.")));
+            self.answer = Some(Err(tr("The app's call queue is not available here.")));
             return;
         };
         let mut args = obj! { "audience" => AUDIENCE_KEYS[self.audience] };
         if !self.target.is_empty() {
             args.insert("view", self.target.clone());
         }
-        self.waiting = true;
+        self.request_id = self.request_id.wrapping_add(1);
+        let req_id = self.request_id;
         self.asked = Some(key);
         self.asked_at = Some(std::time::Instant::now());
-        let out = self.answer.clone();
-        std::thread::spawn(move || {
-            let r = h.call_wait("views.explain", args, "explain", std::time::Duration::from_secs(20), &mut |_, _| true).map(|v| v.json).map_err(|e| e.message);
-            *out.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
-        });
-    }
-    fn current(&mut self) -> Option<Result<Json, String>> {
-        let a = self.answer.lock().unwrap_or_else(|e| e.into_inner()).clone();
-        if a.is_some() {
-            self.waiting = false;
-        }
-        a
+        self.job = Some(
+            crate::jobs::Job::spawn(move |p| {
+                let r = h
+                    .call_wait("views.explain", args, "explain", std::time::Duration::from_secs(20), &mut |_, _| !p.cancelled())
+                    .map(|v| v.json)
+                    .map_err(|e| e.message);
+                Ok((req_id, r))
+            })
+            .named(&tr("Reading the screen")),
+        );
     }
 }
 
@@ -187,18 +202,24 @@ impl View for Explain {
         true
     }
     fn busy(&self) -> bool {
-        self.waiting
+        self.job.is_some()
+    }
+    fn reset(&mut self) {
+        self.request_id = self.request_id.wrapping_add(1);
+        self.job = None;
+        self.answer = None;
+        self.asked = None;
+        self.asked_at = None;
     }
     fn context(&self, _ctx: &Ctx) -> String {
-        let a = self.answer.lock().unwrap_or_else(|e| e.into_inner()).clone();
-        match a {
+        match &self.answer {
             Some(Ok(j)) => format!("Explain this screen ({}): {}", AUDIENCE_KEYS[self.audience], j.get("text").and_then(Json::as_str).unwrap_or("")),
             Some(Err(e)) => format!("Explain this screen: {e}"),
             None => "Explain this screen: nothing explained yet.".into(),
         }
     }
     fn data(&self, _ctx: &Ctx) -> Json {
-        self.answer.lock().unwrap_or_else(|e| e.into_inner()).clone().and_then(Result::ok).unwrap_or(Json::Null)
+        self.answer.as_ref().and_then(|r| r.as_ref().ok()).cloned().unwrap_or(Json::Null)
     }
     fn actions(&self) -> Vec<ActionSpec> {
         vec![ActionSpec::new("explain", mark("Explain a screen"), "Explain a view for an audience, from its own description, what it shows now and the glossary words in them (the app-level call views.explain does the same without switching here).")
@@ -215,6 +236,8 @@ impl View for Explain {
         if let Some(a) = args.get("audience").and_then(Json::as_str).and_then(|a| AUDIENCE_KEYS.iter().position(|k| *k == a)) {
             self.audience = a;
         }
+        self.request_id = self.request_id.wrapping_add(1);
+        self.job = None;
         self.asked = None;
         Some(format!("explaining {} for a {}", if self.target.is_empty() { "the previous view" } else { &self.target }, AUDIENCE_KEYS[self.audience]))
     }
@@ -227,16 +250,16 @@ impl View for Explain {
             }
         }
         self.request(ctx);
-        if self.waiting {
+        if self.job.is_some() {
             ui.state.animating = true;
         }
-        let answer = self.current();
+        let answer = self.answer.clone();
         // The view picker: every view that applies, translated, and the audience.
         let mut names: Vec<&'static str> = ctx.views_here.iter().copied().filter(|n| *n != "Explain this screen").collect();
         let shown = answer.as_ref().and_then(|a| a.as_ref().ok()).and_then(|j| j.get("view").and_then(Json::as_str)).map(String::from).unwrap_or_else(|| self.target.clone());
         if !shown.is_empty() && !names.iter().any(|n| *n == shown) {
-            if let Some(n) = super::all().iter().map(|v| v.name()).find(|n| *n == shown) {
-                names.insert(0, n);
+            if let Some(m) = super::meta().iter().find(|m| m.name == shown) {
+                names.insert(0, m.name);
             }
         }
         let options: Vec<String> = names.iter().map(|n| tr_dyn(n)).collect();

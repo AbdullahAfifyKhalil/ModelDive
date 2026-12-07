@@ -6452,7 +6452,6 @@ steered	yönlendirildi
 scaled	ölçeklendi
 patched	yamalandı
 added	eklendi
-away from	uzağa
 channel	kanal
 Bioinformatics	Biyoinformatik
 Alignment	Hizalama
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	Yerel olarak 40 satırlık çevrimdışı YZ modelleri ve istemleri CSV’si yazar ve hemen açar
 Zero baseline	Sıfır taban
 votes	oy
+ · ETA {}	 · kalan {}
+ · domain {}	 · alan {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Başlarken\n- **Bir model aç…**: Yerel `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` veya `CoreML` dosyalarını milisaniyeler içinde belleğe eşler.\n- **Demo Modeli Dene (Anında)**: Çevrimdışı 0,1 sn içinde gerçek bir 4 katmanlı Transformer (<1 MB) üretir; her görünüm hemen çalışır.\n- **Ne yapmak istiyorsun?**: İhtiyacın olan tam görünümler boyunca adım adım rehber başlatmak için bir hedef seç.\n> İstediğin zaman `⌘K` ile herhangi bir araca atla ya da `⌘V` ile bir Hugging Face URL'si yapıştır.
+0 Crates	0 paket
+1,041 Algos	1.041 algoritma
+25 Langs	25 dil
+25 Languages	25 dil
+3-D & VR	3-B ve VR
+36 Formats	36 biçim
+92 Views	92 görünüm
+Activation patching needs non-empty prompts.	Aktivasyon yamama boş olmayan istemler gerektirir.
+Active RAM: {} MB	Etkin RAM: {} MB
+Algorithms (1,041)	Algoritmalar (1.041)
+AlphaFold & Bio	AlphaFold ve Biyo
+AlphaFold 3-D Structure · pLDDT	AlphaFold 3-B Yapı · pLDDT
+An example produced no tokens.	Bir örnek hiç token üretmedi.
+Animated CS + AlphaFold Bio	Animasyonlu CS + AlphaFold Biyo
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	Görünüm, dil, düzen ve örnekleme varsayılanlarını uygular. Sağlayıcı URL'leri, sunucu erişimi ve Anahtar Zinciri API anahtarları değişmez.
+Attention · L{}	Dikkat · K{}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	Ayarlarınızı, notlarınızı, oturumlarınızı, tariflerinizi, raporlarınızı, modellerinizi ve veri kümelerinizi yedekleyin veya paylaşın.
+CellGemma Perturb	CellGemma Pertürbasyonu
+Claude & agent tools	Claude ve ajan araçları
+Collecting experiment history and notes	Deney geçmişi ve notlar toplanıyor
+Complexity Curves	Karmaşıklık Eğrileri
+Concept words	Kavram sözcükleri
+Could not decompress gzip file: {}	gzip dosyası açılamadı: {}
+Counting workspace items	Çalışma alanı öğeleri sayılıyor
+Decompressed file exceeds the 512 MB safety limit.	Açılan dosya 512 MB güvenlik sınırını aşıyor.
+Entropy H(p)	Entropi H(p)
+Exporting bundle	Paket dışa aktarılıyor
+Exporting model summary	Model özeti dışa aktarılıyor
+Exporting model summary…	Model özeti dışa aktarılıyor…
+Exporting report	Rapor dışa aktarılıyor
+Exporting trust report	Güven raporu dışa aktarılıyor
+Exporting workspace bundle…	Çalışma alanı paketi dışa aktarılıyor…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	GPU {}
+GPU {} / {}	GPU {} / {}
+Gaussian noise	Gauss gürültüsü
+Gene Token Shifts	Gen Token Kaymaları
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	HTTP 206 akışı
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	{} etiket karıştırmasının en az aynı başarıyı yakalama sıklığı (katmanlar arası Bonferroni düzeltmeli). Çoğunluk tabanına karşı kesin binom testi: p = {}.
+Installing update…	Güncelleme yükleniyor…
+Interpretability · MRI · Plots	Yorumlanabilirlik · MR · Grafikler
+Live Sort & Graph Visualiser	Canlı Sıralama ve Graf Görselleştirici
+LoRA Fine-Tune Loss	LoRA İnce Ayar Kaybı
+Local Disk	Yerel Disk
+Logit Lens (L{})	Logit Merceği (K{})
+Loss: {}  ·  LoRA r=16	Kayıp: {}  ·  LoRA r=16
+MCP Server	MCP Sunucusu
+MRI Scan · WebXR Ready	MR Taraması · WebXR Hazır
+Memory Footprint	Bellek Ayak İzi
+Model size: {}	Model boyutu: {}
+Model weights: {}	Model ağırlıkları: {}
+Models & datasets	Modeller ve veri kümeleri
+More actions	Diğer işlemler
+Native RTL · Local API & MCP	Doğal RTL · Yerel API ve MCP
+Native RTL · العربية	Doğal RTL · العربية
+No layer states were recorded.	Hiçbir katman durumu kaydedilmedi.
+Opening bioinformatics file	Biyoinformatik dosyası açılıyor
+Opening demo model	Demo model açılıyor
+PDB comparison failed ({}): {}	PDB karşılaştırması başarısız ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	Ayarlar, notlar, oturumlar ve tariflerin taşınabilir yedeği — gizli veriler ve API anahtarları asla eklenmez.
+Preparing demo model	Demo model hazırlanıyor
+Press Enter again to confirm: {}	Onaylamak için tekrar Enter'a basın: {}
+Pure native Rust engine	Saf yerel Rust motoru
+RAM {}	RAM {}
+Reading plugins	Eklentiler okunuyor
+Report exported	Rapor dışa aktarıldı
+Restore active workspace selection (prompt, layer, head, token)	Etkin çalışma alanı seçimini geri yükle (istem, katman, kafa, token)
+Safety scan complete	Güvenlik taraması tamamlandı
+Scanning model and building report…	Model taranıyor ve rapor oluşturuluyor…
+Scanning model files	Model dosyaları taranıyor
+Target token id is outside the model vocabulary.	Hedef token kimliği model sözlüğünün dışında.
+Temperature: {}	Sıcaklık: {}
+The encoder could not align a repeated token sequence within its context window.	Kodlayıcı, bağlam penceresi içinde yinelenen bir token dizisini hizalayamadı.
+This SAE has no features.	Bu SAE hiçbir özellik içermiyor.
+This model has no attention layers to classify.	Bu modelde sınıflandırılacak dikkat katmanı yok.
+Top-5 Next Token	İlk 5 Sonraki Token
+Update available (v{})	Güncelleme mevcut (v{})
+Update cancelled.	Güncelleme iptal edildi.
+Video recording requires macOS	Video kaydı macOS gerektirir
+View-aware assistant	Görünüm farkında asistan
+Waiting for +GENE / −GENE tokens	+GENE / −GENE tokenları bekleniyor
+Walk-inside world · WebXR	Gezilebilir 3-B dünya · WebXR
+Writing report	Rapor yazılıyor
+Zero-Copy Vault	Sıfır Kopya Kasası
+attention received {}	alınan dikkat {}
+chain {} residue {} {} · {}	zincir {} kalıntı {} {} · {}
+coil	halka
+helix	sarmal
+layer {} (no attention)	katman {} (dikkat yok)
+mmap · zero-copy	mmap · sıfır kopya
+mutation sensitivity {} (mean |Δ log p|)	mutasyon duyarlılığı {} (ort. |Δ log p|)
+n < 2	n < 2
+strand	şerit
+workspace selection	çalışma alanı seçimi
+{} background jobs are still running — close again within 5 s to quit anyway.	{} arka plan işi hâlâ çalışıyor — yine de çıkmak için 5 sn içinde tekrar kapatın.
+{} · {} residues	{} · {} kalıntı
+⚡ Opens in < 50 ms	⚡ < 50 ms içinde açılır
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (HTSAT + RoBERTa sıfır örnekli ses–metin) ile wav2vec 2.0 / HuBERT / WavLM sınıflandırma ve gömmeleri yerel olarak çalışır; BEATs ve çok modlu ses kuleleri henüz değil
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Proteinler, DNA veya tek hücreli gen programları üzerinde bir dil modeli (ESM-2, Nucleotide Transformer, CellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	ESM-2 protein dil modelleri (maskeli LM, temaslar, mutasyon taraması, gömmeler), DNA/gen kodlayıcıları (DNABERT, Nucleotide Transformer, scBERT) ve CellGemma tek hücreli pertürbasyon modelleri yerel olarak çalışır; ESMFold, ESM-1b ve Evo yalnızca inceleme içindir

@@ -255,3 +255,51 @@ fn batchnorm_matches_torch() {
     println!("batchnorm eval output rel err {e:.2e}");
     assert!(e < 1e-5);
 }
+
+#[test]
+fn packing_isolation_half_ckpt_and_orpo_clamp() {
+    let m = model();
+    let s = seqs();
+    assert!(s.len() >= 2);
+    // 1. Sequence packing: packing [doc0, doc1] into one window must isolate doc1 from doc0
+    //    (block-diagonal attention + RoPE reset + boundary -1 label), so total logp equals
+    //    logp(doc0) + logp(doc1) to floating-point precision!
+    let t = tuner(&m, "lora", sft_recipe(true));
+    let (lp0, n0) = finetune::logp_only(&m, &t.adapter, &s[0], true).unwrap();
+    let (lp1, n1) = finetune::logp_only(&m, &t.adapter, &s[1], true).unwrap();
+    let packed = finetune::pack(&[s[0].clone(), s[1].clone()], s[0].ids.len() + s[1].ids.len());
+    assert_eq!(packed.len(), 1);
+    assert_eq!(packed[0].labels[s[0].ids.len()], -1, "boundary token must be labeled -1");
+    let (doc_ids, positions) = packed[0].doc_layout().expect("packed doc layout");
+    assert_eq!(doc_ids[s[0].ids.len() - 1], 0);
+    assert_eq!(doc_ids[s[0].ids.len()], 1);
+    assert_eq!(positions[s[0].ids.len()], 0, "RoPE position must reset to 0 at doc boundary");
+    let (lp_packed, n_packed) = finetune::logp_only(&m, &t.adapter, &packed[0], true).unwrap();
+    assert_eq!(n_packed, n0 + n1);
+    assert!((lp_packed - (lp0 + lp1)).abs() < 1e-4, "packed logp {lp_packed} != sum {}", lp0 + lp1);
+    // Check packed backward matches sum of separate backwards!
+    let mut t_sep = tuner(&m, "lora", sft_recipe(true));
+    t_sep.adapter.params.zero_grad();
+    finetune::pass(&m, &t_sep.adapter, &s[0], PassOpts { ckpt: true, half: false, train: false, adapter: true, seed: 1 }).unwrap().backward(&mut t_sep.adapter, -1.0).unwrap();
+    finetune::pass(&m, &t_sep.adapter, &s[1], PassOpts { ckpt: true, half: false, train: false, adapter: true, seed: 1 }).unwrap().backward(&mut t_sep.adapter, -1.0).unwrap();
+    let mut t_pak = tuner(&m, "lora", sft_recipe(true));
+    t_pak.adapter.params.zero_grad();
+    finetune::pass(&m, &t_pak.adapter, &packed[0], PassOpts { ckpt: true, half: false, train: false, adapter: true, seed: 1 }).unwrap().backward(&mut t_pak.adapter, -1.0).unwrap();
+    for (a, b) in t_sep.adapter.params.list.iter().zip(&t_pak.adapter.params.list) {
+        assert!(rel(&a.grad, &b.grad) < 1e-4, "packed gradient mismatch on {}", a.name);
+    }
+
+    // 2. Real bf16 Vec<u16> checkpointing halves held_bytes and keeps gradients accurate.
+    let p_f32 = finetune::pass(&m, &t.adapter, &s[0], PassOpts { ckpt: true, half: false, train: false, adapter: true, seed: 1 }).unwrap();
+    let p_bf16 = finetune::pass(&m, &t.adapter, &s[0], PassOpts { ckpt: true, half: true, train: false, adapter: true, seed: 1 }).unwrap();
+    assert_eq!(p_bf16.held_bytes * 2, p_f32.held_bytes);
+    assert!(p_bf16.logp.is_finite());
+
+    // 3. ORPO clamped log-prob must have zero odds-ratio derivative (no 1e6 spike).
+    let (_, coefs, _) = finetune::pref_loss(
+        finetune::PrefLoss::Orpo { lambda: 0.1 },
+        &[finetune::PairLogps { pc: -1e-9, pr: -2.0, nc: 4, nr: 4, rc: 0.0, rr: 0.0 }],
+    );
+    // Clamped chosen term has only the NLL derivative -1/nc = -0.25 (not ~1e5!).
+    assert!((coefs[0].0 - (-0.25)).abs() < 1e-9, "clamped ORPO chosen coef should be -0.25, got {}", coefs[0].0);
+}

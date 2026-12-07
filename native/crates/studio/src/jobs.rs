@@ -2,7 +2,8 @@
 //! reports progress and hands back its result when done; views poll their jobs every frame.
 
 use crate::lang::{tr, trf};
-use std::sync::mpsc::{channel, Receiver};
+use std::collections::VecDeque;
+use std::sync::mpsc::{channel, sync_channel, Receiver, TrySendError};
 use std::sync::{Arc, Mutex};
 
 /// Everything running in the background right now, for the status bar.
@@ -152,15 +153,23 @@ fn short_of_memory() -> Option<String> {
     (free < need).then(|| trf("Running {} needs about {} of free memory; {} is free now. Close other apps or wait for the running job, then try again.", &[&model, &crate::util::bytes(need as f64), &crate::util::bytes(free as f64)]))
 }
 
-/// Wait for the model to be free (saying so), check there is memory to run, then run `f`.
+/// Wait for the model to be free (polling `p.cancelled()` so cancelled jobs never turn into
+/// stuck zombie threads), check there is memory to run, then run `f`.
 fn with_model<R>(p: &Progress, f: impl FnOnce() -> R, refuse: impl FnOnce(String) -> R) -> R {
-    let guard = match MODEL.try_lock() {
-        Ok(g) => g,
-        Err(_) => {
-            p.set(0.0, tr("Waiting for the model (another job is using it)"));
-            match MODEL.lock() {
-                Ok(g) => g,
-                Err(poisoned) => poisoned.into_inner(),
+    let mut waited = false;
+    let guard = loop {
+        if p.cancelled() {
+            return refuse(tr("Cancelled"));
+        }
+        match MODEL.try_lock() {
+            Ok(g) => break g,
+            Err(std::sync::TryLockError::Poisoned(e)) => break e.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => {
+                if !waited {
+                    p.set(0.0, tr("Waiting for the model (another job is using it)"));
+                    waited = true;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(20));
             }
         }
     };
@@ -241,11 +250,17 @@ pub struct Progress {
     cancelled: Arc<std::sync::atomic::AtomicBool>,
     /// Every `set` since the recorder last looked (fraction, message, when), so a job's recording
     /// has one frame per progress event, not one per frame the shell happened to draw.
-    events: Arc<Mutex<Vec<(f32, String, std::time::Instant)>>>,
+    events: Arc<Mutex<VecDeque<(f32, String, std::time::Instant)>>>,
 }
 
 /// Progress events kept for the recorder between two looks (older ones are dropped).
 const EVENTS_KEPT: usize = 4096;
+/// Stack size for background job/stream threads (8 MiB instead of 64 MiB virtual/RSS bloat).
+const WORKER_STACK_BYTES: usize = 8 << 20;
+/// Bounded channel capacity for `Stream` backpressure.
+const STREAM_CHANNEL_CAP: usize = 4096;
+/// Safety cap on un-drained items accumulated inside `Stream::items`.
+const MAX_STREAM_ITEMS: usize = 32_768;
 
 impl Progress {
     /// A progress handle backed by a caller-owned cancellation flag.
@@ -256,9 +271,9 @@ impl Progress {
         let message = message.into();
         if let Ok(mut e) = self.events.lock() {
             if e.len() >= EVENTS_KEPT {
-                e.remove(0);
+                e.pop_front();
             }
-            e.push((fraction, message.clone(), std::time::Instant::now()));
+            e.push_back((fraction, message.clone(), std::time::Instant::now()));
         }
         if let Ok(mut g) = self.inner.lock() {
             *g = (fraction, message);
@@ -266,7 +281,7 @@ impl Progress {
     }
     /// The progress events since the last call, oldest first.
     pub fn take_events(&self) -> Vec<(f32, String, std::time::Instant)> {
-        self.events.lock().map(|mut e| std::mem::take(&mut *e)).unwrap_or_default()
+        self.events.lock().map(|mut e| e.drain(..).collect()).unwrap_or_default()
     }
     pub fn get(&self) -> (f32, String) {
         self.inner.lock().map(|g| g.clone()).unwrap_or_default()
@@ -276,6 +291,9 @@ impl Progress {
     }
     pub fn cancelled(&self) -> bool {
         self.cancelled.load(std::sync::atomic::Ordering::Relaxed)
+    }
+    pub fn cancel_flag(&self) -> Arc<std::sync::atomic::AtomicBool> {
+        self.cancelled.clone()
     }
 }
 
@@ -301,12 +319,13 @@ impl<T: Send + 'static> Job<T> {
         let (label, guard) = register(&progress);
         let label_t = label.clone();
         let spawned = std::thread::Builder::new()
-            .stack_size(64 << 20)
+            .stack_size(WORKER_STACK_BYTES)
             .spawn(move || {
                 let _guard = guard;
                 let started = std::time::Instant::now();
                 modeldive_engine::pool::below_interface();
-                // Cancelling the job stops the engine's long loops on this thread.
+                // Cancelling the job stops both core HTTP/IO loops and engine loops on this thread.
+                let _core_stop = modeldive_core::stop::install(p.cancelled.clone());
                 let _stop = modeldive_engine::stop::install(p.cancelled.clone());
                 let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&p))).unwrap_or_else(|e| {
                     let msg = e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_else(|| tr("it stopped unexpectedly"));
@@ -407,17 +426,32 @@ impl<T> Drop for Stream<T> {
 
 impl<T: Send + 'static> Stream<T> {
     pub fn spawn(f: impl FnOnce(&dyn Fn(T) -> bool, &Progress) + Send + 'static) -> Stream<T> {
-        let (tx, rx) = channel::<T>();
+        let (tx, rx) = sync_channel::<T>(STREAM_CHANNEL_CAP);
         let progress = Progress::default();
         let p = progress.clone();
         let (label, guard) = register(&progress);
         let open = std::thread::Builder::new()
-            .stack_size(64 << 20)
+            .stack_size(WORKER_STACK_BYTES)
             .spawn(move || {
                 let _guard = guard;
                 modeldive_engine::pool::below_interface();
+                let _core_stop = modeldive_core::stop::install(p.cancelled.clone());
                 let _stop = modeldive_engine::stop::install(p.cancelled.clone());
-                let send = |v: T| tx.send(v).is_ok() && !p.cancelled();
+                let send = |mut v: T| {
+                    loop {
+                        if p.cancelled() {
+                            return false;
+                        }
+                        match tx.try_send(v) {
+                            Ok(()) => return !p.cancelled(),
+                            Err(TrySendError::Full(returned)) => {
+                                v = returned;
+                                std::thread::sleep(std::time::Duration::from_millis(5));
+                            }
+                            Err(TrySendError::Disconnected(_)) => return false,
+                        }
+                    }
+                };
                 if let Err(e) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&send, &p))) {
                     let msg = e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_else(|| "panic".into());
                     crate::crash::log(crate::crash::Level::Warn, &format!("stream thread panicked: {msg}"));
@@ -449,7 +483,13 @@ impl<T: Send + 'static> Stream<T> {
     pub fn pump(&mut self) -> bool {
         loop {
             match self.rx.try_recv() {
-                Ok(v) => self.items.push(v),
+                Ok(v) => {
+                    if self.items.len() >= MAX_STREAM_ITEMS {
+                        let drop_n = MAX_STREAM_ITEMS / 4;
+                        self.items.drain(..drop_n);
+                    }
+                    self.items.push(v);
+                }
                 Err(std::sync::mpsc::TryRecvError::Empty) => return true,
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                     self.open = false;

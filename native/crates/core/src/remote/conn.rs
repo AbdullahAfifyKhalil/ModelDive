@@ -8,7 +8,7 @@
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
+use std::net::{IpAddr, TcpStream, ToSocketAddrs};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -37,12 +37,15 @@ pub fn tls_available() -> bool {
     (cfg!(target_os = "macos") || cfg!(target_os = "linux")) && !NATIVE_TLS_BROKEN.load(Ordering::Relaxed)
 }
 
-/// A parsed URL: (https, host, port, path+query).
+/// A parsed URL: (https, host, port, path+query). IPv6 literal hosts retain brackets (`[::1]`).
 pub fn split_url(url: &str) -> Option<(bool, String, u16, String)> {
     let (https, rest) = match url.strip_prefix("https://") {
         Some(r) => (true, r),
         None => (false, url.strip_prefix("http://")?),
     };
+    if rest.contains('\\') {
+        return None;
+    }
     let cut = rest.find(['/', '?', '#']).unwrap_or(rest.len());
     let (auth, path) = rest.split_at(cut);
     if auth.contains('@') || auth.is_empty() {
@@ -50,14 +53,113 @@ pub fn split_url(url: &str) -> Option<(bool, String, u16, String)> {
     }
     let path = path.split('#').next().unwrap_or("");
     let path = if path.is_empty() { "/".to_string() } else if path.starts_with('?') { format!("/{path}") } else { path.to_string() };
-    let (host, port) = match auth.rsplit_once(':') {
-        Some((h, p)) if !h.contains(']') || h.ends_with(']') => (h.to_string(), p.parse().ok()?),
-        _ => (auth.to_string(), if https { 443 } else { 80 }),
+    let (host, port) = if let Some(rest_br) = auth.strip_prefix('[') {
+        let close = rest_br.find(']')?;
+        let inner = &rest_br[..close];
+        if inner.is_empty() || inner.contains('[') {
+            return None;
+        }
+        let h = &auth[..=close + 1];
+        let after = &rest_br[close + 1..];
+        let p = if after.is_empty() {
+            if https { 443 } else { 80 }
+        } else {
+            after.strip_prefix(':')?.parse().ok()?
+        };
+        (h.to_string(), p)
+    } else {
+        match auth.rsplit_once(':') {
+            Some((h, p)) => {
+                if h.contains(':') || h.contains('[') || h.contains(']') {
+                    return None;
+                }
+                (h.to_string(), p.parse().ok()?)
+            }
+            None => {
+                if auth.contains('[') || auth.contains(']') {
+                    return None;
+                }
+                (auth.to_string(), if https { 443 } else { 80 })
+            }
+        }
     };
     if host.is_empty() || path.bytes().any(|b| b <= b' ' || b == 0x7f) || host.bytes().any(|b| b <= b' ' || b == b'/') {
         return None;
     }
     Some((https, host.to_lowercase(), port, path))
+}
+
+/// Strip `[...]` from an IPv6 literal host for DNS/TLS APIs.
+fn bare_host(host: &str) -> &str {
+    host.strip_prefix('[').and_then(|s| s.strip_suffix(']')).unwrap_or(host)
+}
+
+/// Whether an IP address is loopback, private, link-local, CGNAT, unspecified, multicast, or
+/// otherwise non-public (including IPv4-mapped IPv6 addresses).
+pub fn is_private_or_local_ip(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v4) => {
+            let o = v4.octets();
+            v4.is_loopback()
+                || v4.is_private()
+                || v4.is_link_local()
+                || v4.is_unspecified()
+                || v4.is_broadcast()
+                || v4.is_multicast()
+                || v4.is_documentation()
+                || o[0] == 0
+                || (o[0] == 100 && (o[1] & 0xc0) == 64) // 100.64.0.0/10 CGNAT
+                || (o[0] == 198 && (o[1] == 18 || o[1] == 19)) // 198.18.0.0/15 benchmarking
+                || o[0] >= 240 // 240.0.0.0/4 reserved
+        }
+        IpAddr::V6(v6) => {
+            if let Some(v4) = v6.to_ipv4_mapped() {
+                return is_private_or_local_ip(IpAddr::V4(v4));
+            }
+            let s = v6.segments();
+            v6.is_loopback()
+                || v6.is_unspecified()
+                || v6.is_multicast()
+                || (s[0] & 0xfe00) == 0xfc00 // fc00::/7 unique local
+                || (s[0] & 0xffc0) == 0xfe80 // fe80::/10 link-local
+                || (s[0] & 0xffc0) == 0xfec0 // fec0::/10 deprecated site-local
+        }
+    }
+}
+
+/// Post-DNS/pre-connect SSRF IP policy: blocks all private, link-local, unspecified, and loopback
+/// addresses in production, while permitting loopback (`127.0.0.0/8`, `::1`) in `#[cfg(test)]`.
+pub fn is_blocked_ip(ip: IpAddr) -> bool {
+    if cfg!(test) {
+        let is_lo = match ip {
+            IpAddr::V4(v4) => v4.is_loopback(),
+            IpAddr::V6(v6) => v6.is_loopback() || v6.to_ipv4_mapped().is_some_and(|v4| v4.is_loopback()),
+        };
+        if is_lo {
+            return false;
+        }
+    }
+    is_private_or_local_ip(ip)
+}
+
+/// Resolve a URL's host and verify none of its addresses are blocked private/loopback/link-local IPs.
+pub fn check_url_ssrf(url: &str) -> Result<(), RemoteError> {
+    let (_, host, port, _) = split_url(url).ok_or_else(|| RemoteError::Corrupt(format!("unsupported URL {url}")))?;
+    let bare = bare_host(&host);
+    if let Ok(ip) = bare.parse::<IpAddr>() {
+        if is_blocked_ip(ip) {
+            return Err(RemoteError::Unauthorized(format!("refused connection to private or local address {host} ({ip})")));
+        }
+        return Ok(());
+    }
+    if let Ok(addrs) = (bare, port).to_socket_addrs() {
+        for a in addrs {
+            if is_blocked_ip(a.ip()) {
+                return Err(RemoteError::Unauthorized(format!("refused connection to private or local address {host} ({})", a.ip())));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Resolve a `Location` header against the URL that sent it.
@@ -84,7 +186,13 @@ pub fn join_url(base: &str, loc: &str) -> String {
 const TICK: Duration = Duration::from_millis(200);
 
 fn connect(https: bool, host: &str, port: u16, deadline: Instant) -> Result<Box<dyn Stream>, RemoteError> {
-    let addrs: Vec<_> = (host, port).to_socket_addrs().map_err(|e| RemoteError::Offline(format!("{host}: {e}")))?.collect();
+    let bare = bare_host(host);
+    let addrs: Vec<_> = (bare, port).to_socket_addrs().map_err(|e| RemoteError::Offline(format!("{host}: {e}")))?.collect();
+    for a in &addrs {
+        if is_blocked_ip(a.ip()) {
+            return Err(RemoteError::Unauthorized(format!("refused connection to private or local address {host} ({})", a.ip())));
+        }
+    }
     let mut last = RemoteError::Offline(format!("{host}: no address"));
     let mut tcp = None;
     for a in addrs.iter().take(4) {
@@ -110,7 +218,7 @@ fn connect(https: bool, host: &str, port: u16, deadline: Instant) -> Result<Box<
     if !https {
         return Ok(Box::new(Timed { s: tcp, deadline }));
     }
-    tls::wrap(Timed { s: tcp, deadline }, host)
+    tls::wrap(Timed { s: tcp, deadline }, bare)
 }
 
 /// A TCP stream whose reads retry on the short socket timeout until the request's deadline or
@@ -246,17 +354,36 @@ fn header<'a>(h: &'a [(String, String)], name: &str) -> Option<&'a str> {
     h.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
 }
 
+struct DeadlineGuard(Option<Instant>);
+impl DeadlineGuard {
+    fn set(deadline: Instant) -> Self {
+        let prev = DEADLINE.with(|d| d.replace(Some(deadline)));
+        DeadlineGuard(prev)
+    }
+}
+impl Drop for DeadlineGuard {
+    fn drop(&mut self) {
+        DEADLINE.with(|d| d.set(self.0));
+    }
+}
+
 /// One request on a pooled connection. `limit` caps the body; a larger answer is an error.
 /// Returns the hop and whether the connection may be reused.
 pub fn request(url: &str, extra: &[(String, String)], limit: usize, deadline: Instant, progress: &dyn Fn(u64)) -> Result<Raw, RemoteError> {
-    let (https, host, port, path) = split_url(url).ok_or_else(|| RemoteError::Network(format!("unsupported URL {url}")))?;
+    request_method("GET", url, extra, limit, deadline, progress)
+}
+
+/// One HTTP/1.1 request with the given method (`"GET"` or `"HEAD"`).
+pub(crate) fn request_method(method: &str, url: &str, extra: &[(String, String)], limit: usize, deadline: Instant, progress: &dyn Fn(u64)) -> Result<Raw, RemoteError> {
+    let (https, host, port, path) = split_url(url).ok_or_else(|| RemoteError::Corrupt(format!("unsupported URL {url}")))?;
     if https && !tls_available() {
         return Err(RemoteError::Network("native TLS not available".into()));
     }
+    let _deadline_guard = DeadlineGuard::set(deadline);
     let key: Key = (https, host.clone(), port);
     let def = if https { 443 } else { 80 };
     let host_header = if port == def { host.clone() } else { format!("{host}:{port}") };
-    let mut req = format!("GET {path} HTTP/1.1\r\nHost: {host_header}\r\nUser-Agent: {}\r\nAccept-Encoding: identity\r\nConnection: keep-alive\r\n", super::http::USER_AGENT);
+    let mut req = format!("{method} {path} HTTP/1.1\r\nHost: {host_header}\r\nUser-Agent: {}\r\nAccept-Encoding: identity\r\nConnection: keep-alive\r\n", super::http::USER_AGENT);
     for (k, v) in extra {
         if k.bytes().chain(v.bytes()).any(|b| b == b'\r' || b == b'\n') {
             continue;
@@ -264,37 +391,57 @@ pub fn request(url: &str, extra: &[(String, String)], limit: usize, deadline: In
         req.push_str(&format!("{k}: {v}\r\n"));
     }
     req.push_str("\r\n");
+    let is_head = method.eq_ignore_ascii_case("HEAD");
     // A reused connection may have been closed by the server: retry once on a fresh one.
-    for attempt in 0..2 {
+    'attempt: for attempt in 0..2 {
         let pooled = if attempt == 0 { take(&key) } else { None };
         let reused = pooled.is_some();
         let mut c = match pooled {
             Some(c) => c,
             None => Conn { stream: connect(https, &host, port, deadline)?, buf: Vec::new(), used: Instant::now() },
         };
-        DEADLINE.with(|d| d.set(Some(deadline)));
         if let Err(e) = c.stream.write_all(req.as_bytes()).and_then(|_| c.stream.flush()) {
             if reused {
                 continue;
             }
             return Err(io_err(e));
         }
-        let (status, headers) = match c.read_head() {
-            Ok(h) => h,
-            Err(RemoteError::Network(_)) if reused => continue,
-            Err(e) => return Err(e),
+        // Skip 1xx interim informational responses (e.g. 100 Continue, 103 Early Hints), bounded.
+        let mut interim = 0usize;
+        let (status, headers) = loop {
+            let (st, hdrs) = match c.read_head() {
+                Ok(h) => h,
+                Err(RemoteError::Network(_)) if reused && interim == 0 => continue 'attempt,
+                Err(e) => return Err(e),
+            };
+            if (100..200).contains(&st) && st != 101 {
+                interim += 1;
+                if interim > 16 {
+                    return Err(RemoteError::Corrupt("too many 1xx interim responses".into()));
+                }
+                continue;
+            }
+            break (st, hdrs);
         };
         let mut body = Vec::new();
         let chunked = header(&headers, "transfer-encoding").is_some_and(|v| v.to_lowercase().contains("chunked"));
         let close = header(&headers, "connection").is_some_and(|v| v.eq_ignore_ascii_case("close"));
         let mut keep = !close;
-        if chunked {
+        if is_head || status == 204 || status == 304 || (100..200).contains(&status) {
+            // RFC 9110: HEAD, 1xx, 204, and 304 responses never carry a message body.
+        } else if chunked {
             loop {
                 let line = c.read_line()?;
                 let size = usize::from_str_radix(line.split(';').next().unwrap_or("").trim(), 16).map_err(|_| RemoteError::Corrupt("bad chunk size".into()))?;
                 if size == 0 {
-                    // Trailers until the empty line.
-                    while !c.read_line()?.is_empty() {}
+                    // Trailers until the empty line, capped at 64 lines.
+                    let mut trailers = 0usize;
+                    while !c.read_line()?.is_empty() {
+                        trailers += 1;
+                        if trailers > 64 {
+                            return Err(RemoteError::Corrupt("too many chunked trailers".into()));
+                        }
+                    }
                     break;
                 }
                 if body.len().saturating_add(size) > limit {
@@ -316,7 +463,6 @@ pub fn request(url: &str, extra: &[(String, String)], limit: usize, deadline: In
             }
             body.reserve(n.min(4 << 20));
             c.read_exact_body(n, &mut body, progress)?;
-        } else if status == 204 || status == 304 {
         } else {
             // Until the server closes.
             keep = false;
@@ -402,14 +548,31 @@ impl Timed {
 #[cfg(target_os = "macos")]
 mod tls {
     //! Secure Transport (Security.framework). It verifies the server's certificate against the
-    //! system trust store and the peer name by default.
+    //! system trust store and the peer name by default. Uses non-blocking socket I/O + `poll` so
+    //! `read_cb` returns `errSSLWouldBlock` after partial bytes and keep-alive responses `< 64 KiB`
+    //! return immediately without waiting for server close or deadline.
     use super::{RemoteError, Stream, Timed};
-    use std::ffi::c_void;
-    use std::io::{Read, Write};
+    use std::ffi::{c_int, c_short, c_uint, c_void};
+    use std::io::{ErrorKind, Read, Write};
+    use std::os::unix::io::AsRawFd;
+    use std::time::{Duration, Instant};
 
     type Ctx = *mut c_void;
     type ReadFn = extern "C" fn(conn: *const c_void, data: *mut c_void, len: *mut usize) -> i32;
     type WriteFn = extern "C" fn(conn: *const c_void, data: *const c_void, len: *mut usize) -> i32;
+
+    #[repr(C)]
+    struct PollFd {
+        fd: c_int,
+        events: c_short,
+        revents: c_short,
+    }
+    const POLLIN: c_short = 0x0001;
+    const POLLOUT: c_short = 0x0004;
+
+    extern "C" {
+        fn poll(fds: *mut PollFd, nfds: c_uint, timeout: c_int) -> c_int;
+    }
 
     #[link(name = "Security", kind = "framework")]
     extern "C" {
@@ -428,6 +591,7 @@ mod tls {
         fn CFRelease(p: *const c_void);
     }
 
+    const WOULD_BLOCK: i32 = -9803; // errSSLWouldBlock
     const CLOSED_GRACEFUL: i32 = -9805;
     const CLOSED_ABORT: i32 = -9806;
     const CLOSED_NO_NOTIFY: i32 = -9816;
@@ -436,6 +600,35 @@ mod tls {
     struct Io {
         s: Timed,
         err: Option<std::io::Error>,
+        want_write: bool,
+    }
+
+    fn wait_fd(io: &Io, write: bool) -> std::io::Result<()> {
+        let fd = io.s.s.as_raw_fd();
+        let events = if write { POLLOUT } else { POLLIN };
+        loop {
+            if io.s.stopped() {
+                return Err(std::io::Error::other("cancelled"));
+            }
+            let now = Instant::now();
+            let dl = io.s.now_deadline();
+            if now >= dl {
+                return Err(std::io::Error::new(ErrorKind::TimedOut, "deadline"));
+            }
+            let left_ms = dl.saturating_duration_since(now).as_millis().min(200) as c_int;
+            let mut pfd = PollFd { fd, events, revents: 0 };
+            // SAFETY: valid single PollFd on stack.
+            let r = unsafe { poll(&mut pfd, 1, left_ms.max(1)) };
+            if r > 0 {
+                return Ok(());
+            }
+            if r < 0 {
+                let e = std::io::Error::last_os_error();
+                if e.kind() != ErrorKind::Interrupted {
+                    return Err(e);
+                }
+            }
+        }
     }
 
     extern "C" fn read_cb(conn: *const c_void, data: *mut c_void, len: *mut usize) -> i32 {
@@ -446,14 +639,19 @@ mod tls {
             let want = *len;
             let buf = std::slice::from_raw_parts_mut(data as *mut u8, want);
             let mut got = 0;
-            io.s.deadline = io.s.now_deadline();
+            io.want_write = false;
             while got < want {
-                match io.s.read(&mut buf[got..]) {
+                match io.s.s.read(&mut buf[got..]) {
                     Ok(0) => {
                         *len = got;
                         return CLOSED_GRACEFUL;
                     }
                     Ok(n) => got += n,
+                    Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+                    Err(e) if e.kind() == ErrorKind::WouldBlock || e.kind() == ErrorKind::TimedOut => {
+                        *len = got;
+                        return WOULD_BLOCK;
+                    }
                     Err(e) => {
                         *len = got;
                         io.err = Some(e);
@@ -470,15 +668,32 @@ mod tls {
         // SAFETY: as in `read_cb`; `data` holds `*len` bytes.
         unsafe {
             let io = &mut *(conn as *mut Io);
-            let buf = std::slice::from_raw_parts(data as *const u8, *len);
-            match io.s.write_all(buf) {
-                Ok(()) => 0,
-                Err(e) => {
-                    *len = 0;
-                    io.err = Some(e);
-                    IO_ERR
+            let total = *len;
+            let buf = std::slice::from_raw_parts(data as *const u8, total);
+            let mut sent = 0;
+            io.want_write = true;
+            while sent < total {
+                match io.s.s.write(&buf[sent..]) {
+                    Ok(0) => {
+                        *len = sent;
+                        io.err = Some(std::io::Error::new(ErrorKind::WriteZero, "write zero"));
+                        return IO_ERR;
+                    }
+                    Ok(n) => sent += n,
+                    Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+                    Err(e) if e.kind() == ErrorKind::WouldBlock || e.kind() == ErrorKind::TimedOut => {
+                        *len = sent;
+                        return WOULD_BLOCK;
+                    }
+                    Err(e) => {
+                        *len = sent;
+                        io.err = Some(e);
+                        return IO_ERR;
+                    }
                 }
             }
+            *len = sent;
+            0
         }
     }
 
@@ -500,28 +715,51 @@ mod tls {
 
     impl Read for Tls {
         fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-            let mut done = 0usize;
-            // SAFETY: valid context; `buf` is writable for its length.
-            let r = unsafe { SSLRead(self.ctx, buf.as_mut_ptr() as *mut c_void, buf.len(), &mut done) };
-            match r {
-                0 => Ok(done),
-                CLOSED_GRACEFUL | CLOSED_NO_NOTIFY if done == 0 => Ok(0),
-                _ if done > 0 => Ok(done),
-                CLOSED_GRACEFUL | CLOSED_NO_NOTIFY => Ok(0),
-                c => Err(self.take_err(c)),
+            if buf.is_empty() {
+                return Ok(0);
+            }
+            loop {
+                let mut done = 0usize;
+                // SAFETY: valid context; `buf` is writable for its length.
+                let r = unsafe { SSLRead(self.ctx, buf.as_mut_ptr() as *mut c_void, buf.len(), &mut done) };
+                if done > 0 {
+                    return Ok(done);
+                }
+                match r {
+                    0 => return Ok(0),
+                    WOULD_BLOCK => {
+                        // SAFETY: `io` stays valid until drop.
+                        let io = unsafe { &*self.io };
+                        wait_fd(io, false)?;
+                    }
+                    CLOSED_GRACEFUL | CLOSED_NO_NOTIFY => return Ok(0),
+                    c => return Err(self.take_err(c)),
+                }
             }
         }
     }
 
     impl Write for Tls {
         fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-            let mut done = 0usize;
-            // SAFETY: valid context; `buf` is readable for its length.
-            let r = unsafe { SSLWrite(self.ctx, buf.as_ptr() as *const c_void, buf.len(), &mut done) };
-            if r == 0 {
-                Ok(done)
-            } else {
-                Err(self.take_err(r))
+            if buf.is_empty() {
+                return Ok(0);
+            }
+            loop {
+                let mut done = 0usize;
+                // SAFETY: valid context; `buf` is readable for its length.
+                let r = unsafe { SSLWrite(self.ctx, buf.as_ptr() as *const c_void, buf.len(), &mut done) };
+                if done > 0 {
+                    return Ok(done);
+                }
+                match r {
+                    0 => return Ok(0),
+                    WOULD_BLOCK => {
+                        // SAFETY: `io` stays valid until drop.
+                        let io = unsafe { &*self.io };
+                        wait_fd(io, true)?;
+                    }
+                    c => return Err(self.take_err(c)),
+                }
             }
         }
         fn flush(&mut self) -> std::io::Result<()> {
@@ -532,8 +770,10 @@ mod tls {
     impl Drop for Tls {
         fn drop(&mut self) {
             // SAFETY: created in `wrap`, released once here; the box is freed after the context.
+            // Socket is non-blocking and deadline is bounded so `SSLClose` never stalls teardown.
             unsafe {
-                SSLClose(self.ctx);
+                (*self.io).s.deadline = Instant::now() + Duration::from_millis(500);
+                let _ = SSLClose(self.ctx);
                 CFRelease(self.ctx as *const c_void);
                 drop(Box::from_raw(self.io));
             }
@@ -541,6 +781,7 @@ mod tls {
     }
 
     pub fn wrap(s: Timed, host: &str) -> Result<Box<dyn Stream>, RemoteError> {
+        s.s.set_nonblocking(true).map_err(|e| RemoteError::Network(e.to_string()))?;
         // SAFETY: plain C calls; every pointer passed lives through the call (host bytes) or
         // until `Tls::drop` (the I/O box).
         unsafe {
@@ -549,14 +790,28 @@ mod tls {
                 super::mark_tls_broken();
                 return Err(RemoteError::Network("TLS context".into()));
             }
-            let io = Box::into_raw(Box::new(Io { s, err: None }));
+            let io = Box::into_raw(Box::new(Io { s, err: None, want_write: false }));
             let mut t = Tls { ctx, io };
-            SSLSetIOFuncs(ctx, read_cb, write_cb);
-            SSLSetConnection(ctx, io as *const c_void);
-            SSLSetPeerDomainName(ctx, host.as_ptr(), host.len());
-            SSLSetProtocolVersionMin(ctx, 8); // TLS 1.2
-            let r = SSLHandshake(ctx);
-            if r != 0 {
+            for (name, r) in [
+                ("SSLSetIOFuncs", SSLSetIOFuncs(ctx, read_cb, write_cb)),
+                ("SSLSetConnection", SSLSetConnection(ctx, io as *const c_void)),
+                ("SSLSetPeerDomainName", SSLSetPeerDomainName(ctx, host.as_ptr(), host.len())),
+                ("SSLSetProtocolVersionMin", SSLSetProtocolVersionMin(ctx, 8)), // TLS 1.2
+            ] {
+                if r != 0 {
+                    return Err(RemoteError::Network(format!("{name} failed ({r})")));
+                }
+            }
+            loop {
+                let r = SSLHandshake(ctx);
+                if r == 0 {
+                    break;
+                }
+                if r == WOULD_BLOCK {
+                    let want_write = (*io).want_write;
+                    wait_fd(&*io, want_write).map_err(super::io_err)?;
+                    continue;
+                }
                 let e = t.take_err(r);
                 if e.to_string().contains("cancelled") {
                     return Err(RemoteError::Cancelled);
@@ -575,28 +830,54 @@ mod tls {
 #[cfg(target_os = "linux")]
 mod tls {
     //! OpenSSL (libssl 3 or 1.1), found at run time like FreeType. Certificates are checked
-    //! against the system paths, and the host name with `SSL_set1_host`.
+    //! against the system paths, TLS 1.2 is enforced as the minimum protocol floor, and hostnames
+    //! (or IP literals) are verified via `SSL_set1_host` / `X509_VERIFY_PARAM_set1_ip_asc`.
     use super::{RemoteError, Stream, Timed};
     use std::ffi::{c_char, c_int, c_long, c_void, CString};
     use std::io::{Read, Write};
+    use std::net::IpAddr;
     use std::os::fd::AsRawFd;
     use std::sync::OnceLock;
+
+    const SSL_VERIFY_PEER: c_int = 1;
+    const SSL_CTRL_SET_TLSEXT_HOSTNAME: c_int = 55;
+    const SSL_CTRL_SET_MIN_PROTO_VERSION: c_int = 123;
+    const TLS1_2_VERSION: c_long = 0x0303;
 
     extern "C" {
         fn dlopen(name: *const c_char, flags: c_int) -> *mut c_void;
         fn dlsym(handle: *mut c_void, name: *const c_char) -> *mut c_void;
+        fn __errno_location() -> *mut c_int;
+    }
+
+    #[inline]
+    fn clear_errno() {
+        // SAFETY: thread-local errno pointer provided by libc on Linux.
+        unsafe {
+            *__errno_location() = 0;
+        }
+    }
+
+    #[inline]
+    fn get_errno() -> c_int {
+        // SAFETY: thread-local errno pointer provided by libc on Linux.
+        unsafe { *__errno_location() }
     }
 
     #[derive(Clone, Copy)]
     struct Lib {
         method: unsafe extern "C" fn() -> *const c_void,
         ctx_new: unsafe extern "C" fn(*const c_void) -> *mut c_void,
+        ctx_free: unsafe extern "C" fn(*mut c_void),
+        ctx_ctrl: unsafe extern "C" fn(*mut c_void, c_int, c_long, *mut c_void) -> c_long,
         default_paths: unsafe extern "C" fn(*mut c_void) -> c_int,
         set_verify: unsafe extern "C" fn(*mut c_void, c_int, *const c_void),
         new: unsafe extern "C" fn(*mut c_void) -> *mut c_void,
         set_fd: unsafe extern "C" fn(*mut c_void, c_int) -> c_int,
         ctrl: unsafe extern "C" fn(*mut c_void, c_int, c_long, *mut c_void) -> c_long,
         set1_host: unsafe extern "C" fn(*mut c_void, *const c_char) -> c_int,
+        get0_param: unsafe extern "C" fn(*mut c_void) -> *mut c_void,
+        set1_ip_asc: unsafe extern "C" fn(*mut c_void, *const c_char) -> c_int,
         connect: unsafe extern "C" fn(*mut c_void) -> c_int,
         read: unsafe extern "C" fn(*mut c_void, *mut c_void, c_int) -> c_int,
         write: unsafe extern "C" fn(*mut c_void, *const c_void, c_int) -> c_int,
@@ -624,12 +905,16 @@ mod tls {
             let mut l = Lib {
                 method: sym(h, "TLS_client_method")?,
                 ctx_new: sym(h, "SSL_CTX_new")?,
+                ctx_free: sym(h, "SSL_CTX_free")?,
+                ctx_ctrl: sym(h, "SSL_CTX_ctrl")?,
                 default_paths: sym(h, "SSL_CTX_set_default_verify_paths")?,
                 set_verify: sym(h, "SSL_CTX_set_verify")?,
                 new: sym(h, "SSL_new")?,
                 set_fd: sym(h, "SSL_set_fd")?,
                 ctrl: sym(h, "SSL_ctrl")?,
                 set1_host: sym(h, "SSL_set1_host")?,
+                get0_param: sym(h, "SSL_get0_param")?,
+                set1_ip_asc: sym(h, "X509_VERIFY_PARAM_set1_ip_asc")?,
                 connect: sym(h, "SSL_connect")?,
                 read: sym(h, "SSL_read")?,
                 write: sym(h, "SSL_write")?,
@@ -641,8 +926,11 @@ mod tls {
             if l.ctx.is_null() {
                 return None;
             }
-            (l.default_paths)(l.ctx);
-            (l.set_verify)(l.ctx, 1, std::ptr::null());
+            if (l.default_paths)(l.ctx) != 1 || (l.ctx_ctrl)(l.ctx, SSL_CTRL_SET_MIN_PROTO_VERSION, TLS1_2_VERSION, std::ptr::null_mut()) != 1 {
+                (l.ctx_free)(l.ctx);
+                return None;
+            }
+            (l.set_verify)(l.ctx, SSL_VERIFY_PEER, std::ptr::null());
             Some(l)
         })
     }
@@ -656,38 +944,55 @@ mod tls {
     unsafe impl Send for Tls {}
 
     impl Tls {
-        fn retry(&self, r: c_int) -> std::io::Result<bool> {
+        fn retry(&self, r: c_int, err_no: c_int) -> std::io::Result<bool> {
             // SAFETY: valid SSL object.
             let e = unsafe { (self.l.get_error)(self.ssl, r) };
-            // 2/3 want read/write; 5 syscall (our socket timeout surfaces here).
-            if e == 2 || e == 3 || e == 5 {
+            // 6 = SSL_ERROR_ZERO_RETURN (clean TLS EOF).
+            if e == 6 {
+                return Ok(false);
+            }
+            // r == 0 with SSL_ERROR_SYSCALL and errno == 0 is an unclean TCP EOF (never spin).
+            if r == 0 && e == 5 && err_no == 0 {
+                return Ok(false);
+            }
+            // 2/3 want read/write; 5 syscall (our socket timeout surfaces as EAGAIN=11 / EINTR=4).
+            if e == 2 || e == 3 || (e == 5 && r < 0 && (err_no == 11 || err_no == 4)) {
                 if self.s.stopped() {
                     return Err(std::io::Error::other("cancelled"));
                 }
                 if std::time::Instant::now() >= self.s.now_deadline() {
                     return Err(std::io::Error::new(std::io::ErrorKind::TimedOut, "deadline"));
                 }
-                if e == 5 && std::io::Error::last_os_error().raw_os_error().is_some_and(|c| c != 11 && c != 4) {
-                    return Err(std::io::Error::other(format!("TLS error {e}")));
+                if e == 2 || e == 3 {
+                    std::thread::sleep(std::time::Duration::from_millis(5));
                 }
                 return Ok(true);
             }
-            if e == 6 {
-                return Ok(false);
-            }
-            Err(std::io::Error::other(format!("TLS error {e}")))
+            Err(std::io::Error::other(format!("TLS error {e} (errno {err_no})")))
         }
     }
 
     impl Read for Tls {
         fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if buf.is_empty() {
+                return Ok(0);
+            }
             loop {
+                clear_errno();
                 // SAFETY: valid SSL object; `buf` writable.
                 let r = unsafe { (self.l.read)(self.ssl, buf.as_mut_ptr() as *mut c_void, buf.len().min(i32::MAX as usize) as c_int) };
                 if r > 0 {
                     return Ok(r as usize);
                 }
-                if !self.retry(r)? {
+                let err_no = get_errno();
+                if r == 0 {
+                    // Treat r == 0 as EOF unless OpenSSL explicitly requests a non-blocking retry.
+                    let e = unsafe { (self.l.get_error)(self.ssl, r) };
+                    if e == 6 || (e == 5 && err_no == 0) {
+                        return Ok(0);
+                    }
+                }
+                if !self.retry(r, err_no)? {
                     return Ok(0);
                 }
             }
@@ -696,13 +1001,18 @@ mod tls {
 
     impl Write for Tls {
         fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            if buf.is_empty() {
+                return Ok(0);
+            }
             loop {
+                clear_errno();
                 // SAFETY: valid SSL object; `buf` readable.
                 let r = unsafe { (self.l.write)(self.ssl, buf.as_ptr() as *const c_void, buf.len().min(i32::MAX as usize) as c_int) };
                 if r > 0 {
                     return Ok(r as usize);
                 }
-                if !self.retry(r)? {
+                let err_no = get_errno();
+                if !self.retry(r, err_no)? {
                     return Err(std::io::Error::other("TLS closed"));
                 }
             }
@@ -725,22 +1035,37 @@ mod tls {
             return Err(RemoteError::Network("libssl not found".into()));
         };
         let name = CString::new(host).map_err(|_| RemoteError::Network("bad host".into()))?;
-        // SAFETY: plain C calls on objects created here.
+        // SAFETY: plain C calls on objects created here; every return value is checked.
         unsafe {
             let ssl = (l.new)(l.ctx);
             if ssl.is_null() {
                 return Err(RemoteError::Network("SSL_new".into()));
             }
             let t = Tls { l, ssl, s };
-            (l.set_fd)(ssl, t.s.s.as_raw_fd());
-            (l.ctrl)(ssl, 55, 0, name.as_ptr() as *mut c_void);
-            (l.set1_host)(ssl, name.as_ptr());
+            if (l.set_fd)(ssl, t.s.s.as_raw_fd()) != 1 {
+                return Err(RemoteError::Network("SSL_set_fd failed".into()));
+            }
+            if host.parse::<IpAddr>().is_ok() {
+                let param = (l.get0_param)(ssl);
+                if param.is_null() || (l.set1_ip_asc)(param, name.as_ptr()) != 1 {
+                    return Err(RemoteError::Network("X509_VERIFY_PARAM_set1_ip_asc failed".into()));
+                }
+            } else {
+                if (l.ctrl)(ssl, SSL_CTRL_SET_TLSEXT_HOSTNAME, 0, name.as_ptr() as *mut c_void) != 1 {
+                    return Err(RemoteError::Network("SSL_set_tlsext_host_name failed".into()));
+                }
+                if (l.set1_host)(ssl, name.as_ptr()) != 1 {
+                    return Err(RemoteError::Network("SSL_set1_host failed".into()));
+                }
+            }
             loop {
+                clear_errno();
                 let r = (l.connect)(ssl);
                 if r == 1 {
                     break;
                 }
-                match t.retry(r) {
+                let err_no = get_errno();
+                match t.retry(r, err_no) {
                     Ok(true) => continue,
                     Ok(false) => return Err(RemoteError::Network("TLS closed in handshake".into())),
                     Err(e) => return Err(super::io_err(e)),

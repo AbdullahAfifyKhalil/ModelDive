@@ -6,6 +6,7 @@
 //! long ones into tasks it polls on later ticks. Nothing else touches the Studio, so there are no
 //! locks around app state, and what an API client changes is what the user sees.
 
+use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
@@ -14,10 +15,47 @@ use std::time::{Duration, Instant};
 
 use modeldive_core::{obj, Json};
 
+use super::clients::Caller;
+use super::confirm::Gate;
 use super::pending::{Pending, Poll, TaskCtx};
 use super::tasks::Tasks;
 use super::{CallError, Capability, Value};
 use crate::{ModelKind, Studio};
+
+/// Authorization context attached to a dispatched catalog call so nested executors (`pipeline.run`,
+/// `pipeline.run_script`) and task/assistant checks enforce the original caller's identity, scopes,
+/// scope ceiling, and confirmer.
+#[derive(Clone, Default)]
+pub struct CallContext {
+    pub caller: Option<Caller>,
+    pub gate: Option<Gate>,
+}
+
+thread_local! {
+    static CURRENT_CALL: RefCell<Option<(String, Option<CallContext>)>> = const { RefCell::new(None) };
+}
+
+fn with_call_context<R>(origin: &str, ctx: Option<CallContext>, f: impl FnOnce() -> R) -> R {
+    struct Guard(Option<(String, Option<CallContext>)>);
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            CURRENT_CALL.with(|c| *c.borrow_mut() = self.0.take());
+        }
+    }
+    let prev = CURRENT_CALL.with(|c| c.borrow_mut().replace((origin.to_string(), ctx)));
+    let _g = Guard(prev);
+    f()
+}
+
+/// The caller authorization context for the capability currently running on the owner thread.
+pub fn current_context() -> Option<CallContext> {
+    CURRENT_CALL.with(|c| c.borrow().as_ref().and_then(|(_, ctx)| ctx.clone()))
+}
+
+/// The origin label for the capability currently running on the owner thread.
+pub fn current_origin() -> String {
+    CURRENT_CALL.with(|c| c.borrow().as_ref().map(|(o, _)| o.clone()).unwrap_or_default())
+}
 
 /// What a call turned into.
 pub enum Started {
@@ -26,7 +64,7 @@ pub enum Started {
 }
 
 pub enum Msg {
-    Call { name: String, args: Json, origin: String, reply: Sender<Result<Started, CallError>> },
+    Call { name: String, args: Json, origin: String, ctx: Option<CallContext>, reply: Sender<Result<Started, CallError>> },
 }
 
 /// One line of the audit log.
@@ -107,24 +145,62 @@ impl Handle {
         true
     }
 
+    /// Validate arguments and file paths BEFORE `Gate::check` / `Confirmer::ask` so malformed
+    /// calls or forbidden private paths fail immediately without prompting the user.
+    pub fn preflight(&self, name: &str, args: &Json) -> Result<Capability, CallError> {
+        let meta = self.meta();
+        let cap = meta
+            .find(name)
+            .cloned()
+            .ok_or_else(|| CallError::new("not_found", format!("no capability named {name}; GET /v1/capabilities lists them")))?;
+        super::spec::validate(&cap.params, args).map_err(CallError::bad)?;
+        check_paths(&cap, args)?;
+        Ok(cap)
+    }
+
     /// Send a call to the owner; a quick one comes back done, a long one as a task id.
     pub fn call(&self, name: &str, args: Json, origin: &str) -> Result<Started, CallError> {
+        self.call_with_ctx(name, args, origin, None)
+    }
+
+    /// Send a call to the owner with caller authorization context attached (for task ownership,
+    /// `assistant.open` guards, and nested pipeline authorization).
+    pub fn call_with_ctx(&self, name: &str, args: Json, origin: &str, ctx: Option<CallContext>) -> Result<Started, CallError> {
         if !self.rate_ok() {
             return Err(CallError::new("rate_limited", format!("more than {RATE_PER_MINUTE} calls in a minute; slow down")));
         }
         let (reply, rx) = channel();
         self.queued.fetch_add(1, Ordering::SeqCst);
-        if self.tx.send(Msg::Call { name: name.to_string(), args, origin: origin.to_string(), reply }).is_err() {
+        if self.tx.send(Msg::Call { name: name.to_string(), args, origin: origin.to_string(), ctx, reply }).is_err() {
             self.queued.fetch_sub(1, Ordering::SeqCst);
             return Err(CallError::new("unavailable", "the app is not running"));
         }
         rx.recv_timeout(Duration::from_secs(300)).map_err(|_| CallError::new("unavailable", "the app did not answer (is the window frozen?)"))?
     }
 
+    /// Run `preflight` + `Gate::check` under `caller`/`gate`, then dispatch with `CallContext`.
+    pub fn call_checked(&self, name: &str, args: Json, origin: &str, caller: Option<Caller>, gate: &Gate) -> Result<Started, CallError> {
+        let cap = self.preflight(name, &args)?;
+        if let Err(e) = gate.check(caller.as_ref(), &cap, &args) {
+            self.log_refused(origin, &cap.name, &args, &e);
+            return Err(e);
+        }
+        self.call_with_ctx(&cap.name, args, origin, Some(CallContext { caller, gate: Some(gate.clone()) }))
+    }
+
     /// Call and wait for the result, passing each task event to `on_event` (progress, partial
     /// results, tokens). `timeout` bounds the wait; the task keeps running after it.
     pub fn call_wait(&self, name: &str, args: Json, origin: &str, timeout: Duration, on_event: &mut dyn FnMut(u64, &Json) -> bool) -> Result<Value, CallError> {
         match self.call(name, args, origin)? {
+            Started::Done(v) => Ok(v),
+            Started::Task(id) => self.wait_task(id, timeout, on_event),
+        }
+    }
+
+    /// Checked variant of `call_wait`: runs `preflight` + `Gate::check` and threads caller context.
+    #[allow(clippy::too_many_arguments)]
+    pub fn call_wait_checked(&self, name: &str, args: Json, origin: &str, caller: Option<Caller>, gate: &Gate, timeout: Duration, on_event: &mut dyn FnMut(u64, &Json) -> bool) -> Result<Value, CallError> {
+        match self.call_checked(name, args, origin, caller, gate)? {
             Started::Done(v) => Ok(v),
             Started::Task(id) => self.wait_task(id, timeout, on_event),
         }
@@ -218,11 +294,12 @@ impl Owner {
     }
 
     fn dispatch(&mut self, s: &mut Studio, msg: Msg) {
-        let Msg::Call { name, args, origin, reply } = msg;
+        let Msg::Call { name, args, origin, ctx, reply } = msg;
         let started = Instant::now();
         let meta = self.handle.meta();
         let args_text: String = args.to_compact().chars().take(160).collect();
-        let r = (|| -> Result<Started, CallError> {
+        let owner_client_id = ctx.as_ref().and_then(|c| c.caller.as_ref().map(|w| w.id.clone()));
+        let r = with_call_context(&origin, ctx, || -> Result<Started, CallError> {
             let cap = meta.find(&name).cloned().ok_or_else(|| CallError::new("not_found", format!("no capability named {name}; GET /v1/capabilities lists them")))?;
             super::spec::validate(&cap.params, &args).map_err(CallError::bad)?;
             let kind = s.ctx.model.as_ref().map(|m| m.kind);
@@ -247,12 +324,12 @@ impl Owner {
             Ok(match outcome {
                 Outcome::Done(v) => Started::Done(v),
                 Outcome::Pending(p) => {
-                    let id = self.handle.tasks.start(&cap.name, &origin);
+                    let id = self.handle.tasks.start_owned(&cap.name, &origin, owner_client_id);
                     self.pending.push((id, p));
                     Started::Task(id)
                 }
             })
-        })();
+        });
         let (status, task) = match &r {
             Ok(Started::Done(_)) => ("ok".to_string(), None),
             Ok(Started::Task(id)) => ("running".to_string(), Some(*id)),
@@ -306,19 +383,19 @@ pub enum Outcome {
 
 /// File parameters: what is read must exist; what is written must be a new file (or
 /// `overwrite`), never the app's private settings.
-fn check_paths(cap: &Capability, args: &Json) -> Result<(), CallError> {
+pub(crate) fn check_paths(cap: &Capability, args: &Json) -> Result<(), CallError> {
     let has_overwrite = cap.params.iter().any(|p| p.name == "overwrite");
     let overwrite = args.get("overwrite").and_then(Json::as_bool).unwrap_or(false);
     let action = cap.name.rsplit('.').next().unwrap_or("");
     let pure_writer = cap.writes && matches!(action, "save" | "export" | "write" | "record");
     for p in cap.params.iter().filter(|p| p.ty == super::spec::Ty::Path) {
         let Some(v) = args.get(p.name).and_then(Json::as_str) else { continue };
-        let target = cap.writes && matches!(p.name, "file" | "save_to" | "out");
+        let target = p.name == "save_to" || (cap.writes && matches!(p.name, "file" | "out"));
         if target && has_overwrite {
             super::util::writable(v, overwrite)?;
         } else if target || matches!(p.name, "output" | "out") || (pure_writer && matches!(p.name, "path" | "folder")) {
             super::util::output_path(v)?;
-        } else if !(p.name == "path" && (v.starts_with("hf://") || v.starts_with("https://"))) {
+        } else if !(cap.name == "model.open" && p.name == "path" && super::scopes::is_remote_uri(v)) {
             super::util::readable(v)?;
         }
     }

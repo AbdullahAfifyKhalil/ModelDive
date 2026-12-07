@@ -125,6 +125,7 @@ pub fn find(source: &dyn Source) -> Json {
     let experts = count.unwrap_or_else(|| found.iter().map(|f| f.1).max().unwrap_or(0));
     let by_name: HashMap<&str, &modeldive_core::TensorInfo> = source.tensors().iter().map(|t| (t.name.as_str(), t)).collect();
     let mut expert_params = 0u64;
+    let mut expert_bytes = 0u64;
     let mut described = Vec::new();
     for (layer, n, separate, stacked) in &found {
         // A router is a small matrix with one row per expert, in the same layer as the experts.
@@ -135,7 +136,9 @@ pub fn find(source: &dyn Source) -> Json {
             .map(|t| t.name.clone());
         let names: Vec<&String> = separate.values().flat_map(|m| m.values()).chain(stacked.iter()).collect();
         let params: u64 = names.iter().map(|n| by_name[n.as_str()].numel()).sum();
+        let bytes: u64 = names.iter().map(|n| by_name[n.as_str()].nbytes).sum();
         expert_params += params;
+        expert_bytes += bytes;
         let open_at: Vec<Json> = match separate.values().next() {
             Some(first) => (0..*n).map(|e| Json::from(first.get(&e).cloned())).collect(),
             None => (0..*n).map(|_| Json::from(stacked[0].as_str())).collect(),
@@ -147,11 +150,14 @@ pub fn find(source: &dyn Source) -> Json {
         });
     }
     let total: u64 = source.tensors().iter().map(|t| t.numel()).sum::<u64>().max(1);
-    let active = top_k.map(|k| (total as f64 - expert_params as f64 * (1.0 - k as f64 / experts as f64)) as u64);
+    let total_bytes: u64 = source.tensors().iter().map(|t| t.nbytes).sum();
+    let frac = top_k.map(|k| (k as f64 / experts.max(1) as f64).clamp(0.0, 1.0));
+    let active = frac.map(|f| (total as f64 - expert_params as f64 * (1.0 - f)).round() as u64);
+    let active_bytes = frac.map(|f| (total_bytes as f64 - expert_bytes as f64 * (1.0 - f)).round() as u64);
     obj! {
         "is_moe" => true, "experts" => experts, "top_k" => top_k, "layers" => Json::Array(described),
-        "expert_params" => expert_params, "share" => expert_params as f64 / total as f64,
-        "active_params" => active, "total_params" => total,
+        "expert_params" => expert_params, "expert_bytes" => expert_bytes, "share" => expert_params as f64 / total as f64,
+        "active_params" => active, "active_bytes" => active_bytes, "total_params" => total, "total_bytes" => total_bytes,
     }
 }
 

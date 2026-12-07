@@ -174,7 +174,53 @@ pub fn f32_to_bf16(value: f32) -> u16 {
     }
     // Round to nearest, ties to even.
     let rounding = 0x7FFF + ((bits >> 16) & 1);
-    ((bits + rounding) >> 16) as u16
+    (bits.wrapping_add(rounding) >> 16) as u16
+}
+
+#[inline]
+pub fn f32_to_f16(x: f32) -> u16 {
+    let b = x.to_bits();
+    let sign = ((b >> 16) & 0x8000) as u16;
+    let exp = ((b >> 23) & 0xff) as i32;
+    let man = b & 0x7f_ffff;
+    if exp == 255 {
+        return sign | 0x7c00 | if man != 0 { 0x200 } else { 0 };
+    }
+    let e = exp - 127 + 15;
+    if e >= 31 {
+        return sign | 0x7c00;
+    }
+    if e <= 0 {
+        if e < -10 {
+            return sign;
+        }
+        let m = man | 0x80_0000;
+        let shift = (14 - e) as u32;
+        let half = 1u32 << (shift - 1);
+        let rest = m & ((1u32 << shift) - 1);
+        let mut v = m >> shift;
+        if rest > half || (rest == half && v & 1 == 1) {
+            v += 1;
+        }
+        return sign | v as u16;
+    }
+    let mut v = ((e as u32) << 10) | (man >> 13);
+    let rest = man & 0x1fff;
+    if rest > 0x1000 || (rest == 0x1000 && v & 1 == 1) {
+        v += 1;
+    }
+    sign | v as u16
+}
+
+/// Decode `count` unsigned 2-bit integers packed 4 per byte LSB-first (ONNX UINT2).
+pub fn decode_uint2_packed(raw: &[u8], count: usize) -> Vec<f32> {
+    let mut out = Vec::with_capacity(count);
+    for i in 0..count {
+        let b = raw.get(i / 4).copied().unwrap_or(0);
+        let q = (b >> ((i % 4) * 2)) & 0x03;
+        out.push(q as f32);
+    }
+    out
 }
 
 #[inline]
@@ -212,6 +258,12 @@ pub fn f8e4m3_to_f32(byte: u8) -> f32 {
     } else {
         sign * (1.0 + mantissa / 8.0) * 2f32.powi(exponent - 7)
     }
+}
+
+/// IEEE FP8 E5M2: 1 sign, 5 exponent (bias 15), 2 mantissa (upper byte of IEEE binary16).
+#[inline]
+pub fn f8e5m2_to_f32(byte: u8) -> f32 {
+    f16_to_f32((byte as u16) << 8)
 }
 
 /// IEEE/AMD FP8 E4M3FNUZ: bias 8, no infinities, no negative zero; 0x80 is NaN.
@@ -300,8 +352,10 @@ pub fn f6e3m2_to_f32(bits: u8) -> f32 {
 /// Decode `count` packed 4-bit FP4 E2M1 elements (low nibble first) starting at `start_nibble`
 /// within `bytes`.
 pub fn decode_f4_packed(bytes: &[u8], start_nibble: usize, count: usize, out: &mut Vec<f32>) {
-    out.reserve(count);
-    for k in 0..count {
+    let max_nibs = bytes.len().saturating_mul(2).saturating_sub(start_nibble);
+    let n = count.min(max_nibs);
+    out.reserve(n);
+    for k in 0..n {
         let idx = start_nibble + k;
         let b = bytes[idx / 2];
         let nib = if idx & 1 == 0 { b & 0x0F } else { b >> 4 };
@@ -312,8 +366,11 @@ pub fn decode_f4_packed(bytes: &[u8], start_nibble: usize, count: usize, out: &m
 /// Decode `count` packed 6-bit FP6 elements (LSB-first bitstream, 4 values per 3 bytes) starting
 /// at bit offset `start_bit` within `bytes`.
 pub fn decode_f6_packed(bytes: &[u8], start_bit: usize, count: usize, e2m3: bool, out: &mut Vec<f32>) {
-    out.reserve(count);
-    for k in 0..count {
+    let total_bits = bytes.len().saturating_mul(8);
+    let max_vals = total_bits.saturating_sub(start_bit) / 6;
+    let n = count.min(max_vals);
+    out.reserve(n);
+    for k in 0..n {
         let bit = start_bit + k * 6;
         let at = bit / 8;
         let sh = bit % 8;

@@ -39,24 +39,35 @@ pub fn spawn(model: Option<PathBuf>, load_engine: bool) -> Result<Headless, Stri
                 studio.xr_tick();
                 studio.rec_tick();
                 if load_engine {
-                    if let Some(m) = studio.ctx.model.as_mut().filter(|m| m.vlm_model) {
+                    let want_vlm = studio.ctx.model.as_mut().filter(|m| m.vlm_model).and_then(|m| {
                         let name = m.name();
-                        if let crate::Runner::Ready(v) = m.vlm() {
-                            if let Ok(mut s) = vslot.lock() {
-                                if s.as_ref().is_none_or(|(old, _)| !std::sync::Arc::ptr_eq(old, &v)) {
-                                    *s = Some((v, name));
-                                }
-                            }
+                        match m.vlm() {
+                            crate::Runner::Ready(v) => Some((v, name)),
+                            _ => None,
+                        }
+                    });
+                    if let Ok(mut s) = vslot.lock() {
+                        let same = match (&*s, &want_vlm) {
+                            (Some((a, an)), Some((b, bn))) => std::sync::Arc::ptr_eq(a, b) && an == bn,
+                            (None, None) => true,
+                            _ => false,
+                        };
+                        if !same {
+                            *s = want_vlm;
                         }
                     }
-                    if let Some(m) = studio.ctx.model.as_mut().filter(|m| m.kind == crate::ModelKind::TextGeneration) {
+                    let want_llm = studio.ctx.model.as_mut().filter(|m| m.kind == crate::ModelKind::TextGeneration).and_then(|m| {
                         let name = m.name();
-                        if let Some(e) = m.engine() {
-                            if let Ok(mut s) = slot.lock() {
-                                if s.as_ref().is_none_or(|(old, _)| !std::sync::Arc::ptr_eq(old, &e)) {
-                                    *s = Some((e, name));
-                                }
-                            }
+                        m.engine().map(|e| (e, name))
+                    });
+                    if let Ok(mut s) = slot.lock() {
+                        let same = match (&*s, &want_llm) {
+                            (Some((a, an)), Some((b, bn))) => std::sync::Arc::ptr_eq(a, b) && an == bn,
+                            (None, None) => true,
+                            _ => false,
+                        };
+                        if !same {
+                            *s = want_llm;
                         }
                     }
                 }

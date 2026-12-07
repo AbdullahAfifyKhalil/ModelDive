@@ -257,8 +257,8 @@ impl MathView {
             let sc = nrm.row.iter().take(k).chain(new_row.iter().take(k)).fold(1e-6f32, |a, v| a.max(v.abs()));
             let cw = b.w / k.max(1) as f32;
             for j in 0..k {
-                ui.canvas.fill_rect(Rect::new(b.x + j as f32 * cw, y, cw - 0.5, 8.0), t.diverging(nrm.row[j] / sc * 0.5 + 0.5));
-                ui.canvas.fill_rect(Rect::new(b.x + j as f32 * cw, y + 10.0, cw - 0.5, 8.0), t.diverging(new_row[j] / sc * 0.5 + 0.5));
+                ui.canvas.fill_rect(Rect::new(b.x + j as f32 * cw, y, cw - 0.5, 8.0), t.diverging(nrm.row[j] / sc));
+                ui.canvas.fill_rect(Rect::new(b.x + j as f32 * cw, y + 10.0, cw - 0.5, 8.0), t.diverging(new_row[j] / sc));
             }
             y += 30.0;
         }
@@ -757,7 +757,7 @@ impl MathView {
         let mx = l.hist.last().map_or(1e-9, |h| h.iter().fold(1e-9f32, |a, v| a.max(v.abs())));
         for rr in 0..k {
             for c in 0..l.width {
-                ui.canvas.fill_rect(Rect::new(b.x + c as f32 * cw, y + rr as f32 * chh, cw - 0.5, chh - 1.0), t.diverging(heat[rr * l.width + c] / mx * 0.5 + 0.5));
+                ui.canvas.fill_rect(Rect::new(b.x + c as f32 * cw, y + rr as f32 * chh, cw - 0.5, chh - 1.0), t.diverging(heat[rr * l.width + c] / mx));
             }
         }
     }

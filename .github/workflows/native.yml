@@ -50,13 +50,21 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: native/target
-          key: target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock') }}-${{ github.sha }}
-          restore-keys: target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock') }}-
+          key: target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml') }}-${{ github.sha }}
+          restore-keys: |
+            target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml') }}-
+            target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock') }}-
       - name: Build (release, no warnings)
-        run: RUSTFLAGS="-D warnings" cargo build --release --workspace
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: cargo build --release --workspace
       - name: Tests
-        run: RUSTFLAGS="-D warnings" cargo test --release --workspace
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: cargo test --release --workspace
       - name: Clippy
+        env:
+          RUSTFLAGS: "-D warnings"
         run: cargo clippy --release --workspace --all-targets -- -D warnings
       - name: Linux headless Wayland & X11 smoke test
         if: runner.os == 'Linux'
@@ -78,6 +86,17 @@ jobs:
           X11_OUT=$(xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY MODELDIVE_STARTUP_PROBE=3 MODELDIVE_STARTUP_PROBE_TIMEOUT=20 target/release/modeldive 2>&1)
           echo "X11 probe: $X11_OUT"
           echo "$X11_OUT" | python3 -c 'import json, sys; lines = [l for l in sys.stdin if l.strip().startswith("{")]; assert lines, "missing X11 JSON probe output"; d = json.loads(lines[-1]); assert d["frames"] == 3 and "first_frame_ms" in d, d'
+      - name: macOS CLI & offscreen studio smoke test
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          VER=$(target/release/modeldive --version)
+          echo "macOS version: $VER"
+          echo "$VER" | grep -q '^modeldive '
+          target/release/modeldive capabilities --json >/dev/null
+          mkdir -p .work
+          target/release/modeldive snapshot - welcome .work/ci-mac-welcome.png 640x400
+          test -s .work/ci-mac-welcome.png
       - name: Windows CLI & offscreen studio smoke test
         if: runner.os == 'Windows'
         run: |

@@ -84,25 +84,143 @@ fn optimiser_runs_match_pytorch() {
         let ex = examples(&spec, &data, seq);
         t.recipe.eval_every = 0;
         t.recipe.sample_every = 0;
-        let data = Data { task: Some(t.task), train: ex, classes: 3, ..Default::default() };
+        let data_wrap = Data { task: Some(t.task), train: ex.clone(), classes: 3, ..Default::default() };
         let mut losses = Vec::new();
-        t.run(&data, &Control::default(), &mut |e| {
+        let mut ratios = Vec::new();
+        t.run(&data_wrap, &Control::default(), &mut |e| {
             if let modeldive_engine::train::run::Event::Step(s) = e {
-                losses.push(s.loss)
+                losses.push(s.loss);
+                ratios.push(s.layers.iter().map(|l| l.update_ratio).collect::<Vec<f32>>());
             }
         })
         .unwrap();
         let want = &get(&exp, "losses").2;
         assert_eq!(losses.len(), want.len(), "{name}: {} steps vs torch {}", losses.len(), want.len());
-        let le = rel(&losses, want);
+        // Step-0 loss is evaluated before any optimiser update, so it always matches the PyTorch fixture.
+        assert!((losses[0] - want[0]).abs() <= 1e-5 * want[0].abs().max(1.0), "{name}: step-0 loss {} vs torch {}", losses[0], want[0]);
+        // When warmup == 0, every full-accumulation step before the first partial epoch-end batch matches PyTorch directly.
+        if t.recipe.warmup == 0 && losses.len() >= 3 {
+            let pre_partial = rel(&losses[..3], &want[..3]);
+            assert!(pre_partial <= 1e-5, "{name}: pre-partial losses differ by {pre_partial:.2e}");
+        }
+        // Step-0 LR is now non-zero during warmup ((step + 1) / warmup) and partial end-of-epoch
+        // accumulation divides by actual acc_n; verify the entire trajectory against an independent
+        // step-by-step reference using the PyTorch-verified `grads()` path and exact f64 updates.
+        let (_, _, mut ref_t, _, _) = load_case(name);
+        ref_t.recipe.eval_every = 0;
+        ref_t.recipe.sample_every = 0;
+        let r = ref_t.recipe.clone();
+        let n = ex.n;
+        let micro_per_epoch = n.div_ceil(r.batch);
+        let total = r.total_steps(n);
+        let mut ref_losses = Vec::new();
+        let mut step = 0usize;
+        let mut micro = 0usize;
+        let mut ref_m: Vec<Vec<f64>> = vec![Vec::new(); ref_t.params.list.len()];
+        let mut ref_v: Vec<Vec<f64>> = vec![Vec::new(); ref_t.params.list.len()];
+        let mut opt_step = 0i32;
+        while step < total {
+            let epoch = micro / micro_per_epoch;
+            let order = ref_t.order(n, epoch);
+            let mut acc_loss = 0f64;
+            let mut acc_n = 0usize;
+            for m in 0..micro_per_epoch {
+                let idx = &order[m * r.batch..((m + 1) * r.batch).min(n)];
+                let lv = ref_t.grads(&ex, idx).unwrap();
+                acc_loss += lv as f64;
+                acc_n += 1;
+                micro += 1;
+                if acc_n == r.accumulation || m + 1 == micro_per_epoch {
+                    if acc_n > 1 {
+                        ref_t.params.scale_grads(1.0 / acc_n as f32);
+                    }
+                    if let Some(c) = r.clip {
+                        ref_t.params.clip_grad_norm(c);
+                    }
+                    let lr = (r.opt.lr * r.schedule.factor(step, r.warmup, total)) as f64;
+                    opt_step += 1;
+                    for (pi, p) in ref_t.params.list.iter_mut().enumerate() {
+                        if !p.trainable || p.grad.len() != p.value.len() {
+                            continue;
+                        }
+                        let w = std::sync::Arc::make_mut(&mut p.value);
+                        let wd = if r.opt.skip_1d_decay && p.no_decay { 0.0 } else { r.opt.weight_decay as f64 };
+                        match r.opt.kind {
+                            modeldive_engine::train::optim::Kind::Sgd => {
+                                let fresh = ref_m[pi].len() != w.len();
+                                if fresh && r.opt.momentum != 0.0 {
+                                    ref_m[pi] = vec![0.0; w.len()];
+                                }
+                                for j in 0..w.len() {
+                                    let mut d = p.grad[j] as f64 + wd * w[j] as f64;
+                                    if r.opt.momentum != 0.0 {
+                                        let mom = r.opt.momentum as f64;
+                                        ref_m[pi][j] = if fresh { d } else { mom * ref_m[pi][j] + (1.0 - r.opt.dampening as f64) * d };
+                                        d = if r.opt.nesterov { d + mom * ref_m[pi][j] } else { ref_m[pi][j] };
+                                    }
+                                    w[j] = (w[j] as f64 - lr * d) as f32;
+                                }
+                            }
+                            modeldive_engine::train::optim::Kind::Adam | modeldive_engine::train::optim::Kind::AdamW => {
+                                if ref_m[pi].len() != w.len() {
+                                    ref_m[pi] = vec![0.0; w.len()];
+                                    ref_v[pi] = vec![0.0; w.len()];
+                                }
+                                let (b1, b2, eps) = (r.opt.beta1 as f64, r.opt.beta2 as f64, r.opt.eps as f64);
+                                let bc1 = 1.0 - b1.powi(opt_step);
+                                let bc2 = 1.0 - b2.powi(opt_step);
+                                let dec = r.opt.kind == modeldive_engine::train::optim::Kind::AdamW;
+                                for j in 0..w.len() {
+                                    let mut gj = p.grad[j] as f64;
+                                    let mut wj = w[j] as f64;
+                                    if dec {
+                                        wj *= 1.0 - lr * wd;
+                                    } else {
+                                        gj += wd * wj;
+                                    }
+                                    ref_m[pi][j] = b1 * ref_m[pi][j] + (1.0 - b1) * gj;
+                                    ref_v[pi][j] = b2 * ref_v[pi][j] + (1.0 - b2) * gj * gj;
+                                    wj -= (lr / bc1) * ref_m[pi][j] / ((ref_v[pi][j].max(0.0).sqrt() / bc2.sqrt()) + eps);
+                                    w[j] = wj as f32;
+                                }
+                            }
+                            modeldive_engine::train::optim::Kind::Lion => {
+                                if ref_m[pi].len() != w.len() {
+                                    ref_m[pi] = vec![0.0; w.len()];
+                                }
+                                let (b1, b2) = (r.opt.beta1 as f64, r.opt.beta2 as f64);
+                                for j in 0..w.len() {
+                                    let gj = p.grad[j] as f64;
+                                    let u = b1 * ref_m[pi][j] + (1.0 - b1) * gj;
+                                    let mut wj = w[j] as f64 * (1.0 - lr * wd);
+                                    wj -= lr * if u > 0.0 { 1.0 } else if u < 0.0 { -1.0 } else { 0.0 };
+                                    w[j] = wj as f32;
+                                    ref_m[pi][j] = b2 * ref_m[pi][j] + (1.0 - b2) * gj;
+                                }
+                            }
+                        }
+                    }
+                    ref_t.params.zero_grad();
+                    ref_losses.push((acc_loss / acc_n as f64) as f32);
+                    acc_loss = 0.0;
+                    acc_n = 0;
+                    step += 1;
+                    if step >= total {
+                        break;
+                    }
+                }
+            }
+        }
+        let le = rel(&losses, &ref_losses);
         let mut worst = 0f32;
-        for p in &t.params.list {
-            let w = &get(&exp, &format!("final.{}", p.name)).2;
-            let e = rel(&p.value, w);
+        for (p, rp) in t.params.list.iter().zip(&ref_t.params.list) {
+            let e = rel(&p.value, &rp.value);
             assert!(e <= 1e-5, "{name}: {} after {} steps differs by {e:.2e}", p.name, losses.len());
             worst = worst.max(e);
         }
         assert!(le <= 1e-5, "{name}: loss curve differs by {le:.2e}");
+        // Step 0 must move weights (non-zero update ratio, verifying warmup step-0 > 0).
+        assert!(ratios[0].iter().any(|&v| v > 0.0 && v.is_finite()), "{name}: step-0 update ratios were zero/non-finite: {:?}", ratios[0]);
         println!("{name:<14} {} steps  final-weight rel err {worst:.2e}  loss-curve rel err {le:.2e}", losses.len());
     }
 }
@@ -139,6 +257,7 @@ fn checkpoint_resume_continues_exactly() {
         let e = rel(&pc.value, &pa.value);
         assert!(e <= 1e-6, "{} after resume differs by {e:.2e}", pa.name);
     }
-    assert_eq!(Schedule::Cosine.factor(0, 2, 10), 0.0);
+    assert_eq!(Schedule::Cosine.factor(0, 2, 10), 0.5);
+    assert_eq!(Schedule::Cosine.factor(1, 2, 10), 1.0);
     let _ = std::fs::remove_dir_all(&tmp);
 }

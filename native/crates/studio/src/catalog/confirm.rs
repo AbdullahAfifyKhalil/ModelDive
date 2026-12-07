@@ -49,6 +49,66 @@ pub struct Confirmer {
     pub timeout: Duration,
 }
 
+/// Maximum pending confirmation questions overall and per client (anti-flood DoS).
+const MAX_PENDING_TOTAL: usize = 16;
+const MAX_PENDING_PER_CLIENT: usize = 2;
+
+/// High-risk argument keys always surfaced untruncated at the top of the confirmation text.
+const HIGH_RISK_FIELDS: &[&str] = &["path", "save_to", "output", "out", "overwrite", "url", "repo", "scopes", "key", "image", "send", "confirm"];
+
+fn format_ask_args(args: &Json) -> String {
+    let mut head = Vec::new();
+    let mut rest = Vec::new();
+    if let Json::Object(fields) = args {
+        for &k in HIGH_RISK_FIELDS {
+            if let Some((_, v)) = fields.iter().find(|(fk, _)| fk == k) {
+                let mut vs = v.to_compact();
+                // Keep security-relevant targets readable untruncated (sanity cap 4 KiB).
+                if vs.len() > 4096 {
+                    let cut = (0..=4096).rev().find(|i| vs.is_char_boundary(*i)).unwrap_or(0);
+                    vs.truncate(cut);
+                    vs.push('…');
+                }
+                head.push(format!("{k}={vs}"));
+            }
+        }
+        for (k, v) in fields {
+            if !HIGH_RISK_FIELDS.contains(&k.as_str()) {
+                rest.push((k.clone(), v.clone()));
+            }
+        }
+    }
+    let mut body = if head.is_empty() {
+        args.to_compact()
+    } else if rest.is_empty() {
+        return head.join("  ");
+    } else {
+        Json::Object(rest).to_compact()
+    };
+    if body.len() > 600 {
+        let cut = (0..=600).rev().find(|i| body.is_char_boundary(*i)).unwrap_or(0);
+        body.truncate(cut);
+        body.push('…');
+    }
+    if head.is_empty() {
+        body
+    } else {
+        format!("{}\n{}", head.join("  "), body)
+    }
+}
+
+/// Standing approval key for `(cap, args)` so approving low-risk forms never silently covers
+/// elevated dynamic forms (e.g. local `model.open` vs remote URI, read-only vs `save_to` snapshot).
+fn approval_key(cap: &Capability, args: &Json) -> String {
+    match cap.name.as_str() {
+        "model.open" if args.get("path").and_then(Json::as_str).is_some_and(scopes::is_remote_uri) => "model.open:remote".into(),
+        "snapshot.view" if args.get("save_to").and_then(Json::as_str).is_some_and(|s| !s.is_empty()) => "snapshot.view:write".into(),
+        "assistant.open" if args.get("send").and_then(Json::as_bool) == Some(true) || args.get("image").and_then(Json::as_str).is_some_and(|s| !s.is_empty()) => "assistant.open:send".into(),
+        "settings.set" if args.get("key").and_then(Json::as_str).is_some_and(|k| scopes::ADMIN_SETTINGS_KEYS.contains(&k)) => "settings.set:admin".into(),
+        _ => cap.name.clone(),
+    }
+}
+
 impl Confirmer {
     pub fn new(timeout: Duration) -> Arc<Confirmer> {
         Arc::new(Confirmer { queue: Mutex::new(Vec::new()), window: AtomicBool::new(false), next: AtomicU64::new(1), timeout })
@@ -60,18 +120,16 @@ impl Confirmer {
         self.window.load(Ordering::Relaxed)
     }
 
-    /// Ask and wait (on the caller's connection thread). Times out as Deny.
+    /// Ask and wait (on the caller's connection thread). Times out or rejects queue overflow as Deny.
     pub fn ask(&self, caller: &Caller, cap: &Capability, args: &Json) -> Answer {
         let (tx, rx) = channel();
         let id = self.next.fetch_add(1, Ordering::Relaxed);
-        let mut a = args.to_compact();
-        if a.len() > 600 {
-            let cut = (0..=600).rev().find(|i| a.is_char_boundary(*i)).unwrap_or(0);
-            a.truncate(cut);
-            a.push('…');
-        }
+        let a = format_ask_args(args);
         let ask = Ask { id, client: caller.name.clone(), client_id: caller.id.clone(), capability: cap.name.clone(), title: cap.title.clone(), arguments: a, asked: Instant::now() };
         if let Ok(mut q) = self.queue.lock() {
+            if q.len() >= MAX_PENDING_TOTAL || q.iter().filter(|w| w.ask.client_id == caller.id).count() >= MAX_PENDING_PER_CLIENT {
+                return Answer::Deny;
+            }
             q.push(Waiting { ask, reply: tx });
         } else {
             return Answer::Deny;
@@ -139,15 +197,23 @@ impl Gate {
 
 /// May this caller make this call? Scopes, then the window's confirmation.
 pub fn authorize(caller: &Caller, cap: &Capability, args: &Json, clients: Option<&Clients>, confirm: Option<&Confirmer>) -> Result<(), CallError> {
-    let need = scopes::required(cap);
+    // External (non-trusted) callers may never programmatically approve assistant tool confirmations.
+    if cap.name == "assistant.open"
+        && !caller.trusted
+        && args.get("confirm").and_then(Json::as_str).is_some_and(|a| matches!(a, "allow" | "always"))
+    {
+        return Err(CallError::new("forbidden", "external callers cannot approve assistant tool confirmations; confirm in the ModelDive window"));
+    }
+    let need = scopes::required_for(cap, args);
     let miss = scopes::missing(&need, &caller.scopes);
     if !miss.is_empty() {
         return Err(CallError::new("forbidden", format!("client \"{}\" lacks the scope {} needed for {} (it has: {})", caller.name, scopes::list_string(&miss), cap.name, if caller.scopes.is_empty() { "none".into() } else { scopes::list_string(&caller.scopes) })));
     }
-    if caller.trusted || !scopes::needs_confirmation(cap) {
+    if caller.trusted || !scopes::needs_confirmation_for(cap, args) {
         return Ok(());
     }
-    if clients.is_some_and(|c| c.approved(&caller.id, &cap.name)) {
+    let key = approval_key(cap, args);
+    if clients.is_some_and(|c| c.approved(&caller.id, &key)) {
         return Ok(());
     }
     match confirm {
@@ -155,7 +221,7 @@ pub fn authorize(caller: &Caller, cap: &Capability, args: &Json, clients: Option
             Answer::Once => Ok(()),
             Answer::Always => {
                 if let Some(cs) = clients {
-                    cs.approve(&caller.id, &cap.name);
+                    cs.approve(&caller.id, &key);
                 }
                 Ok(())
             }
@@ -248,5 +314,76 @@ mod tests {
             }
         }
         assert_eq!(rows, caps.len() * 6);
+    }
+
+    #[test]
+    fn queue_caps_and_high_risk_fields_untruncated() {
+        let c = Confirmer::new(Duration::from_millis(200));
+        c.set_window(true);
+        // High-risk fields (save_to, path, overwrite) appear untruncated even with huge sibling args.
+        let big = "x".repeat(2000);
+        let formatted = format_ask_args(&obj! { "filler" => big, "save_to" => "/tmp/secret_out.png", "overwrite" => true });
+        assert!(formatted.contains("save_to=\"/tmp/secret_out.png\""), "{formatted}");
+        assert!(formatted.contains("overwrite=true"), "{formatted}");
+
+        // Per-client queue cap (MAX_PENDING_PER_CLIENT = 2) rejects the 3rd concurrent prompt immediately.
+        let c_cap = Confirmer::new(Duration::from_secs(5));
+        c_cap.set_window(true);
+        let caller = Caller { id: "c1".into(), name: "client-a".into(), scopes: ALL.to_vec(), trusted: false };
+        let k = cap("workspace.set", false, false, false);
+        let mut handles = Vec::new();
+        for _ in 0..MAX_PENDING_PER_CLIENT {
+            let cc = c_cap.clone();
+            let who = caller.clone();
+            let kk = k.clone();
+            handles.push(std::thread::spawn(move || cc.ask(&who, &kk, &obj! {})));
+        }
+        let wait_start = Instant::now();
+        while c_cap.pending().len() < MAX_PENDING_PER_CLIENT && wait_start.elapsed() < Duration::from_secs(2) {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert_eq!(c_cap.pending().len(), MAX_PENDING_PER_CLIENT);
+        assert_eq!(c_cap.ask(&caller, &k, &obj! {}), Answer::Deny);
+        for a in c_cap.pending() {
+            c_cap.answer(a.id, Answer::Deny);
+        }
+        for h in handles {
+            let _ = h.join();
+        }
+    }
+
+    #[test]
+    fn dynamic_scopes_and_confirmation_rules() {
+        let c = Confirmer::new(Duration::from_millis(50));
+        c.set_window(true);
+        // 1. Remote `model.open` requires Scope::Network AND is NOT auto-approved by local approval.
+        let model_open = cap("model.open", false, false, false);
+        let no_net = Caller { id: "c1".into(), name: "c1".into(), scopes: vec![Scope::Read, Scope::Modify], trusted: false };
+        assert!(authorize(&no_net, &model_open, &obj! { "path" => "hf://owner/repo" }, None, None).is_err_and(|e| e.code == "forbidden"));
+        let cs = Arc::new(Clients::memory(""));
+        let (cl, _) = cs.create("c1", vec![Scope::Read, Scope::Modify, Scope::Network], None, None).unwrap();
+        cs.approve(&cl.id, "model.open");
+        let with_net = Caller { id: cl.id.clone(), name: cl.name.clone(), scopes: cl.scopes.clone(), trusted: false };
+        // Local model.open succeeds via standing approval, but remote URI uses a distinct approval key and asks.
+        assert!(authorize(&with_net, &model_open, &obj! { "path" => "/tmp/local.gguf" }, Some(&cs), Some(&c)).is_ok());
+        assert!(authorize(&with_net, &model_open, &obj! { "path" => "hf://owner/repo" }, Some(&cs), Some(&c)).is_err_and(|e| e.code == "denied"));
+
+        // 2. `snapshot.view` is read-only without `save_to`, and requires Scope::Files + confirmation with `save_to`.
+        let snap = cap("snapshot.view", true, false, false);
+        let reader = Caller { id: "r1".into(), name: "r1".into(), scopes: vec![Scope::Read], trusted: false };
+        assert!(authorize(&reader, &snap, &obj! { "view" => "Overview" }, None, Some(&c)).is_ok());
+        assert!(authorize(&reader, &snap, &obj! { "view" => "Overview", "save_to" => "/tmp/a.png" }, None, Some(&c)).is_err_and(|e| e.code == "forbidden"));
+
+        // 3. `settings.set` admin keys require Scope::Admin.
+        let sset = cap("settings.set", false, false, false);
+        let mod_only = Caller { id: "m1".into(), name: "m1".into(), scopes: vec![Scope::Modify], trusted: false };
+        assert!(authorize(&mod_only, &sset, &obj! { "key" => "api_enabled", "value" => true }, None, None).is_err_and(|e| e.code == "forbidden"));
+        assert!(authorize(&mod_only, &sset, &obj! { "key" => "appearance", "value" => 1 }, None, None).is_ok());
+
+        // 4. External caller passing `confirm: "allow" | "always"` on `assistant.open` is forbidden.
+        let aopen = cap("assistant.open", false, false, false);
+        let admin_ext = Caller { id: "a1".into(), name: "a1".into(), scopes: ALL.to_vec(), trusted: false };
+        assert!(authorize(&admin_ext, &aopen, &obj! { "confirm" => "allow" }, None, None).is_err_and(|e| e.code == "forbidden"));
+        assert!(authorize(&admin_ext, &aopen, &obj! { "confirm" => "always" }, None, None).is_err_and(|e| e.code == "forbidden"));
     }
 }

@@ -3,7 +3,6 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
 use std::time::Instant;
 
 use modeldive_core::{bail, Error, Json, Result};
@@ -267,7 +266,7 @@ impl Trainer {
 
     /// Forward on a batch; returns (tape, loss id, output id, taps).
     fn forward<'t>(&self, data: &Examples, idx: &[usize], training: bool, rng: Option<&mut Rng>, image: Option<(usize, usize, usize)>) -> Result<(Tape<'t>, Id, Id, Vec<(usize, Id)>)> {
-        let mut tape = Tape::new();
+        let mut tape = if training { Tape::new() } else { Tape::no_grad() };
         tape.training = training;
         tape.seed(self.recipe.seed.wrapping_add(self.micro as u64).wrapping_mul(0x9e37_79b9) | 1);
         let b = idx.len();
@@ -420,8 +419,9 @@ impl Trainer {
                     }
                 }
                 let mut g = tape.backward(loss);
-                // A shorter last batch counts by its size, as averaging per micro-batch would.
-                self.params.accumulate(&tape, &mut g, 1.0 / r.accumulation as f32);
+                // Accumulate raw gradients and normalize by actual `acc_n` at the step boundary
+                // so a shorter end-of-epoch accumulation window is not artificially shrunk.
+                self.params.accumulate(&tape, &mut g, 1.0);
                 acc_loss += lv as f64;
                 acc_n += 1;
                 if self.step.is_multiple_of(5) || acc_n == 1 {
@@ -433,18 +433,21 @@ impl Trainer {
                 if !boundary {
                     continue;
                 }
+                if acc_n > 1 {
+                    self.params.scale_grads(1.0 / acc_n as f32);
+                }
                 let lr = r.opt.lr * r.schedule.factor(self.step, r.warmup, total);
                 let mut layers = self.layer_grads(&groups);
                 let gn = match r.clip {
                     Some(c) => self.params.clip_grad_norm(c),
                     None => self.params.grad_norm(),
                 };
-                let before: Vec<Arc<Vec<f32>>> = self.params.list.iter().map(|p| p.value.clone()).collect();
-                if gn.is_finite() {
-                    self.opt.update(&mut self.params, lr);
-                }
-                self.update_ratios(&groups, &before, &mut layers);
-                drop(before);
+                let norms = if gn.is_finite() {
+                    self.opt.update_with_norms(&mut self.params, lr)
+                } else {
+                    self.params.list.iter().map(|p| (0.0, p.value.iter().map(|&v| (v as f64) * (v as f64)).sum())).collect()
+                };
+                self.update_ratios(&groups, &norms, &mut layers);
                 self.params.zero_grad();
                 self.step += 1;
                 let names = self.net.layer_names();
@@ -509,14 +512,12 @@ impl Trainer {
             .collect()
     }
 
-    fn update_ratios(&self, groups: &[(String, Vec<usize>)], before: &[Arc<Vec<f32>>], out: &mut [LayerStat]) {
+    fn update_ratios(&self, groups: &[(String, Vec<usize>)], norms: &[(f64, f64)], out: &mut [LayerStat]) {
         for ((_, ids), st) in groups.iter().zip(out.iter_mut()) {
             let (mut d, mut w) = (0f64, 0f64);
             for &i in ids {
-                for (a, b) in self.params.list[i].value.iter().zip(before[i].iter()) {
-                    d += ((a - b) as f64).powi(2);
-                    w += (*b as f64).powi(2);
-                }
+                d += norms[i].0;
+                w += norms[i].1;
             }
             st.update_ratio = (d.sqrt() / w.sqrt().max(1e-12)) as f32;
         }
@@ -573,7 +574,7 @@ impl Trainer {
             if t == 0 {
                 break;
             }
-            let mut tape = Tape::new();
+            let mut tape = Tape::no_grad();
             let mut taps = Vec::new();
             let logits = match &self.net {
                 Net::Decoder(d) => d.forward(&mut tape, &self.params, &ctx, 1, t, &mut taps),

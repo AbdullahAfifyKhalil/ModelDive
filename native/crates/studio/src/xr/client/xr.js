@@ -7,9 +7,17 @@
   // ------------------------------------------------------------------------------------------
   // State
 
+  // Auth token stays private to this closure and in sessionStorage (never on window.__modeldive).
+  let authToken = null;
+  const tokenStore = {
+    get() { try { return sessionStorage.getItem('modeldive.token'); } catch (_) { return null; } },
+    set(v) { try { sessionStorage.setItem('modeldive.token', v); } catch (_) {} },
+    del() { try { sessionStorage.removeItem('modeldive.token'); } catch (_) {} },
+  };
+  try { localStorage.removeItem('modeldive.token'); } catch (_) {}
+
   const S = {
     strings: {},
-    token: null,
     seq: 0,
     nodes: new Map(),
     edges: new Map(),
@@ -1512,9 +1520,25 @@
     toast(T('Layout saved')); panelsUi(); S.menuDirty = true;
   }
   function openLayout(l) {
+    if (!l || typeof l !== 'object') return;
     change(() => setViewState(l.view));
-    if (l.place) Object.assign(place, l.place);
-    if (l.orbit) Object.assign(orbit, l.orbit);
+    const vec3 = (a) => Array.isArray(a) && a.length === 3 && a.every((v) => typeof v === 'number' && Number.isFinite(v)) ? [a[0], a[1], a[2]] : null;
+    const fin = (v) => typeof v === 'number' && Number.isFinite(v);
+    if (l.place && typeof l.place === 'object') {
+      const pos = vec3(l.place.pos);
+      if (pos) place.pos = pos;
+      if (fin(l.place.yaw)) place.yaw = l.place.yaw;
+      if (fin(l.place.scale) && l.place.scale > 0) place.scale = l.place.scale;
+    }
+    if (l.orbit && typeof l.orbit === 'object') {
+      if (fin(l.orbit.yaw)) orbit.yaw = l.orbit.yaw;
+      if (fin(l.orbit.pitch)) orbit.pitch = l.orbit.pitch;
+      if (fin(l.orbit.dist) && l.orbit.dist > 0) orbit.dist = l.orbit.dist;
+      const target = vec3(l.orbit.target);
+      if (target) orbit.target = target;
+      const fly = vec3(l.orbit.fly);
+      if (fly) orbit.fly = fly;
+    }
   }
   function stepToken(d) {
     if (!S.timeline) return;
@@ -1867,8 +1891,8 @@
       const r = await fetch('/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, name: deviceName() }) });
       const j = await r.json();
       if (!r.ok) throw new Error((j.error && j.error.message) || r.statusText);
-      S.token = j.token;
-      store.set('modeldive.token', j.token);
+      authToken = j.token;
+      tokenStore.set(j.token);
       $('pairing').hidden = true;
       toast(T('Paired') + ': ' + j.device);
       connect();
@@ -1880,16 +1904,16 @@
   }
 
   function connect() {
-    if (!S.token) { $('pairing').hidden = false; setStatus(T('Not paired'), 'bad'); return; }
+    if (!authToken) { $('pairing').hidden = false; setStatus(T('Not paired'), 'bad'); return; }
     setStatus(T('Connecting…'));
     const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
     S.ws = ws;
-    ws.onopen = () => send({ t: 'hello', token: S.token, have: S.seq, agent: navigator.userAgent, mode: S.mode, caps: S.caps });
+    ws.onopen = () => send({ t: 'hello', token: authToken, have: S.seq, agent: navigator.userAgent, mode: S.mode, caps: S.caps });
     ws.onmessage = (ev) => { let m; try { m = JSON.parse(ev.data); } catch (_) { return; } handle(m); };
     ws.onclose = () => {
       S.connected = false;
       showLink();
-      if (!S.token) return;
+      if (!authToken) return;
       setStatus(T('Reconnecting…'), 'bad');
       setTimeout(connect, S.retry);
       S.retry = Math.min(S.retry * 2, 10000);
@@ -1949,6 +1973,7 @@
         S.rtt = m.ms; showLink();
         break;
       case 'ticket': {
+        if (typeof m.url !== 'string' || !m.url.startsWith('/scene.usdz')) break;
         const a = $('quicklook');
         a.href = m.url;
         a.click();
@@ -1971,7 +1996,7 @@
         panelsUi(); S.menuDirty = true;
         break;
       case 'bye':
-        if (m.reason === 'unpaired') { S.token = null; store.del('modeldive.token'); $('pairing').hidden = false; setStatus(T('Not paired'), 'bad'); }
+        if (m.reason === 'unpaired') { authToken = null; tokenStore.del(); $('pairing').hidden = false; setStatus(T('Not paired'), 'bad'); }
         if (m.message) toast(m.message);
         break;
     }
@@ -5078,7 +5103,7 @@
     $('views').onchange = (e) => send({ t: 'open', id: 'open' + Date.now(), view: e.target.value });
     await detect();
     const m = /pair=([0-9a-f]+)/.exec(location.hash);
-    S.token = store.get('modeldive.token');
+    authToken = tokenStore.get();
     if (m) {
       history.replaceState(null, '', location.pathname);
       await pair({ secret: m[1] });

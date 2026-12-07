@@ -433,7 +433,12 @@ impl FineTune {
         if title_w > 60.0 {
             ui.label(ui.at(inner, 0.0, title_w, y + 4.0, 20.0), &tr("Quick recipes"), 12.0, Font::Medium, t.ink2);
         }
+        self.advanced = ctx.settings.advanced_controls;
         disclosure_toggle(ui, ui.at(inner, inner.w - dw, dw, y, 26.0), &mut self.advanced);
+        if self.advanced != ctx.settings.advanced_controls {
+            ctx.settings.advanced_controls = self.advanced;
+            ctx.settings.save_async();
+        }
         y += 32.0;
         const PRESETS: [(&str, usize, &str, &str, &str, &str); 4] = [
             (mark("Fast LoRA"), 0, "8", "16", "0.0002", "100"),

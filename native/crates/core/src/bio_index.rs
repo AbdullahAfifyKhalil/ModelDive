@@ -7,13 +7,16 @@
 //! `IndexedCram` (re-exported from `bio::cram`) provides `.crai` slice-level random access for CRAM
 //! v3.0/v3.1. `bgzf_text` writes a text as BGZF (stored blocks) for fixtures.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 
-use crate::bio::{ref_span, Sam, SamRec};
+use crate::bio::{crc32, ref_span, Sam, SamRec};
 use crate::bio_bin::{bai_chunks, read_bai, reg2bin, Bai};
 use crate::readers::inflate::inflate_max;
+
+const MAX_IDX_ITEMS: usize = 1_000_000;
+const MAX_BGZF_READ: usize = 256 << 20;
 
 pub use crate::bio::cram::{build_crai_from_file, read_crai, write_crai, Crai, CraiEntry, IndexedCram};
 
@@ -71,13 +74,27 @@ impl Bgzf {
         }
         let bs = bs.ok_or("BGZF block without BC field")?;
         let rest = bs.checked_sub(12 + xlen).ok_or("bad BGZF block size")?;
+        if rest < 8 {
+            return Err("bad BGZF block size (too small for trailer)".into());
+        }
+        let next = c.checked_add(bs as u64).filter(|&e| e <= self.len).ok_or("truncated BGZF block")?;
         let mut body = vec![0u8; rest];
         self.f.read_exact(&mut body).map_err(|e| format!("truncated BGZF block: {e}"))?;
+        let expected_crc = u32::from_le_bytes(body[rest - 8..rest - 4].try_into().unwrap());
         let isize = u32::from_le_bytes(body[rest - 4..].try_into().unwrap()) as usize;
-        self.next = c + bs as u64;
+        self.next = next;
         if isize > 0 {
-            self.buf = inflate_max(&body[..rest - 8], isize, 1 << 17).map_err(|e| e.to_string())?;
+            let block = inflate_max(&body[..rest - 8], isize, 1 << 17).map_err(|e| e.to_string())?;
+            if block.len() != isize {
+                return Err("BGZF block size mismatch".into());
+            }
+            if crc32(&block) != expected_crc {
+                return Err("BGZF block CRC32 mismatch".into());
+            }
+            self.buf = block;
             self.inflated += 1;
+        } else if expected_crc != 0 {
+            return Err("BGZF empty block CRC32 mismatch".into());
         }
         Ok(())
     }
@@ -101,7 +118,10 @@ impl Bgzf {
 
     /// Read exactly `n` bytes (None at a clean end of file).
     pub fn read(&mut self, n: usize) -> Result<Option<Vec<u8>>, String> {
-        let mut out = Vec::with_capacity(n);
+        if n > MAX_BGZF_READ {
+            return Err(format!("BGZF read of {n} bytes exceeds limit"));
+        }
+        let mut out = Vec::with_capacity(n.min(65_536));
         while out.len() < n {
             if self.pos >= self.buf.len() {
                 if self.next >= self.len {
@@ -342,8 +362,9 @@ pub fn read_csi(data: &[u8]) -> Result<Csi, String> {
     }
     let mut p = 4usize;
     let mut rd = |n: usize| -> Result<&[u8], String> {
-        let s = d.get(p..p + n).ok_or("CSI index ends early")?;
-        p += n;
+        let end = p.checked_add(n).ok_or("CSI index ends early")?;
+        let s = d.get(p..end).ok_or("CSI index ends early")?;
+        p = end;
         Ok(s)
     };
     let i32_ = |b: &[u8]| i32::from_le_bytes(b.try_into().unwrap());
@@ -358,16 +379,25 @@ pub fn read_csi(data: &[u8]) -> Result<Csi, String> {
     let l_aux = i32_(rd(4)?).max(0) as usize;
     let aux = rd(l_aux)?.to_vec();
     let n_ref = i32_(rd(4)?).max(0) as usize;
+    if n_ref > MAX_IDX_ITEMS {
+        return Err("CSI: too many references".into());
+    }
 
-    let mut refs = Vec::with_capacity(n_ref);
+    let mut refs = Vec::with_capacity(n_ref.min(4096));
     for _ in 0..n_ref {
         let n_bin = i32_(rd(4)?).max(0) as usize;
-        let mut bins = Vec::with_capacity(n_bin);
+        if n_bin > MAX_IDX_ITEMS {
+            return Err("CSI: too many bins".into());
+        }
+        let mut bins = Vec::with_capacity(n_bin.min(4096));
         for _ in 0..n_bin {
             let bin = u32_(rd(4)?);
             let loffset = u64_(rd(8)?);
             let n_chunk = i32_(rd(4)?).max(0) as usize;
-            let mut chunks = Vec::with_capacity(n_chunk);
+            if n_chunk > MAX_IDX_ITEMS {
+                return Err("CSI: too many chunks".into());
+            }
+            let mut chunks = Vec::with_capacity(n_chunk.min(4096));
             for _ in 0..n_chunk {
                 chunks.push((u64_(rd(8)?), u64_(rd(8)?)));
             }
@@ -608,20 +638,20 @@ impl IndexedBam {
                 return Err("BAM record too short".into());
             }
             let rid = i32::from_le_bytes(b[0..4].try_into().unwrap());
-            if rid < 0 || rid as usize >= nref {
+            let pos = i32::from_le_bytes(b[4..8].try_into().unwrap()) as i64;
+            if rid < 0 || rid as usize >= nref || pos < 0 {
                 continue;
             }
-            let pos = i32::from_le_bytes(b[4..8].try_into().unwrap()) as i64;
             let (lrn, ncig) = (b[8] as usize, u16::from_le_bytes([b[12], b[13]]) as usize);
             let mut span = 0i64;
             for k in 0..ncig {
                 let o = 32 + lrn + 4 * k;
                 let x = u32::from_le_bytes(b.get(o..o + 4).ok_or("bad CIGAR")?.try_into().unwrap());
                 if matches!(x & 15, 0 | 2 | 3 | 7 | 8) {
-                    span += (x >> 4) as i64;
+                    span = span.saturating_add((x >> 4) as i64);
                 }
             }
-            index_add(&mut refs[rid as usize], pos, pos + span.max(1), v0, v1);
+            index_add(&mut refs[rid as usize], pos, pos.saturating_add(span.max(1)), v0, v1);
         }
         Ok(index_finish(refs))
     }
@@ -703,7 +733,14 @@ impl TbiConf {
             let e: i64 = g(self.col_end)?.trim().parse().ok()?;
             e
         } else if self.format & 0xffff == 2 {
-            beg + f.get(3).map(|r| r.len() as i64).unwrap_or(1).max(1)
+            let ref_end = beg.saturating_add(f.get(3).map(|r| r.len() as i64).unwrap_or(1).max(1));
+            // VCFv4.3 / tabix: honor INFO/END=<1-based-inclusive> for symbolic SVs (<DEL>, <INV>, gVCF blocks).
+            let info_end = f
+                .get(7)
+                .and_then(|info| info.split(';').find_map(|kv| kv.strip_prefix("END=")))
+                .and_then(|v| v.trim().parse::<i64>().ok())
+                .unwrap_or(ref_end);
+            ref_end.max(info_end)
         } else {
             beg + 1
         };
@@ -978,16 +1015,28 @@ impl Tabix {
         let Some(rid) = self.tbi.names.iter().position(|n| n == seq) else { return Ok((vec![], 0)) };
         let before = self.bg.inflated;
         let mut out = Vec::new();
+        let mut seen_voff: HashSet<u64> = HashSet::new();
         let chunks = if let Some(csi) = &self.csi { csi_chunks(csi, rid, beg, end) } else { bai_chunks(&self.tbi.bai, rid, beg, end) };
+        let mut seen_seq = false;
         'c: for (a, z) in chunks {
             self.bg.seek(a)?;
             while self.bg.voffset() < z {
+                let v0 = self.bg.voffset();
                 let Some(line) = self.bg.line()? else { break };
                 if let Some((s, b, e)) = self.tbi.conf.span(&line) {
-                    if s != seq || b >= end {
+                    if s != seq {
+                        let s_rid = self.tbi.names.iter().position(|n| n == s);
+                        if seen_seq || s_rid.is_some_and(|r| r > rid) {
+                            break 'c;
+                        }
+                        // Still scanning tail of an earlier contig inside the same BGZF block.
+                        continue;
+                    }
+                    seen_seq = true;
+                    if b >= end {
                         break 'c;
                     }
-                    if e > beg {
+                    if e > beg && seen_voff.insert(v0) {
                         out.push(line);
                         if out.len() >= cap {
                             break 'c;
@@ -996,7 +1045,6 @@ impl Tabix {
                 }
             }
         }
-        out.dedup();
         Ok((out, self.bg.inflated - before))
     }
 }

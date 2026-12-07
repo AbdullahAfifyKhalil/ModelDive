@@ -28,16 +28,19 @@ pub struct Finite {
     pub excess_kurtosis: Option<f64>,
 }
 
+/// Online centered 4th-order Welford moments (Pébay 2008 / Terriberry 2007), eliminating
+/// catastrophic cancellation on shifted narrow distributions such as LayerNorm/RMSNorm gains.
 #[derive(Default)]
 struct Sums {
     n: u64,
     zeros: u64,
     nan: u64,
     inf: u64,
-    s1: f64,
+    mean: f64,
+    m2: f64,
+    m3: f64,
+    m4: f64,
     s2: f64,
-    s3: f64,
-    s4: f64,
     abs: f64,
     lo: f64,
     hi: f64,
@@ -55,19 +58,25 @@ impl Sums {
                 continue;
             }
             let x = v as f64;
+            let n1 = self.n as f64;
             if self.n == 0 {
                 self.lo = x;
                 self.hi = x;
             }
             self.n += 1;
+            let n = self.n as f64;
             if x == 0.0 {
                 self.zeros += 1;
             }
-            let x2 = x * x;
-            self.s1 += x;
-            self.s2 += x2;
-            self.s3 += x2 * x;
-            self.s4 += x2 * x2;
+            let delta = x - self.mean;
+            let delta_n = delta / n;
+            let delta_n2 = delta_n * delta_n;
+            let term1 = delta * delta_n * n1;
+            self.mean += delta_n;
+            self.m4 += term1 * delta_n2 * (n * n - 3.0 * n + 3.0) + 6.0 * delta_n2 * self.m2 - 4.0 * delta_n * self.m3;
+            self.m3 += term1 * delta_n * (n - 2.0) - 3.0 * delta_n * self.m2;
+            self.m2 += term1;
+            self.s2 += x * x;
             self.abs += x.abs();
             self.lo = self.lo.min(x);
             self.hi = self.hi.max(x);
@@ -80,18 +89,15 @@ impl Sums {
             return m;
         }
         let n = self.n as f64;
-        let mean = self.s1 / n;
-        let var = (self.s2 / n - mean * mean).max(0.0);
+        let var = (self.m2 / n).max(0.0);
         let std = var.sqrt();
         let (mut skewness, mut excess_kurtosis) = (None, None);
-        if std > 0.0 {
-            let m3 = self.s3 / n - 3.0 * mean * self.s2 / n + 2.0 * mean.powi(3);
-            let m4 = self.s4 / n - 4.0 * mean * self.s3 / n + 6.0 * mean * mean * self.s2 / n - 3.0 * mean.powi(4);
-            skewness = Some(m3 / std.powi(3));
-            excess_kurtosis = Some(m4 / (var * var) - 3.0);
+        if self.m2 > 0.0 && std > 0.0 {
+            skewness = Some((n.sqrt() * self.m3) / (self.m2 * self.m2.sqrt()));
+            excess_kurtosis = Some((n * self.m4) / (self.m2 * self.m2) - 3.0);
         }
         m.finite = Some(Finite {
-            mean,
+            mean: self.mean,
             std,
             min: self.lo,
             max: self.hi,
@@ -210,4 +216,32 @@ pub fn analyze(source: &dyn Source, name: &str) -> Result<Json> {
         result.insert("sampled", true);
     }
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pebay_moments_resist_catastrophic_cancellation_on_norm_gains() {
+        // Shifted narrow LayerNorm/RMSNorm gain distribution: 1.0 + 1e-4 * [-2, -1, 0, 1, 2, 0] repeated.
+        let base = [-2.0f32, -1.0, 0.0, 1.0, 2.0, 0.0];
+        let centered: Vec<f32> = (0..6000).map(|i| base[i % 6] * 1e-4).collect();
+        let shifted: Vec<f32> = centered.iter().map(|&x| 1.0 + x).collect();
+        let mc = moments_of(&centered).finite.unwrap();
+        let ms = moments_of(&shifted).finite.unwrap();
+        assert!((ms.mean - 1.0).abs() < 1e-6);
+        assert!((ms.std - mc.std).abs() / mc.std < 1e-3, "std mismatch: {} vs {}", ms.std, mc.std);
+        assert!(ms.skewness.unwrap().abs() < 1e-3, "skew={:?}", ms.skewness);
+        assert!(
+            (ms.excess_kurtosis.unwrap() - mc.excess_kurtosis.unwrap()).abs() < 1e-2,
+            "kurtosis mismatch: {:?} vs {:?}",
+            ms.excess_kurtosis,
+            mc.excess_kurtosis
+        );
+        // Skewed shifted distribution [1.0, 1.0, 1.0, 1.0 + 3e-4] -> positive skewness ~1.1547.
+        let skewed = [1.0f32, 1.0, 1.0, 1.0003];
+        let sk = moments_of(&skewed).finite.unwrap();
+        assert!((sk.skewness.unwrap() - (4.0f64 / 3.0).sqrt()).abs() < 1e-3, "skew={:?}", sk.skewness);
+    }
 }

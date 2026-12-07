@@ -448,6 +448,9 @@ impl View for Tensors {
     fn busy(&self) -> bool {
         false
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn context(&self, ctx: &Ctx) -> String {
         match &ctx.ws.tensor {
             Some(n) => format!("Tensors view; selected tensor {n} (tab {}).", ["values", "picture", "spectrum"][self.tab.min(2)]),
@@ -698,6 +701,9 @@ impl View for Architecture {
     }
     fn reset(&mut self) {
         self.job = None;
+    }
+    fn busy(&self) -> bool {
+        self.job.as_ref().is_some_and(|j| j.result.is_none())
     }
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;

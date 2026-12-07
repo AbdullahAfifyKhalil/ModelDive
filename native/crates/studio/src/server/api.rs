@@ -16,9 +16,10 @@ use std::time::Duration;
 use modeldive_core::{obj, Json};
 
 use super::http::{self, Request};
-use crate::catalog::owner::{Handle, Started};
+use super::ConnSlot;
 use crate::catalog::clients::Caller;
 use crate::catalog::confirm::Gate;
+use crate::catalog::owner::{CallContext, Handle, Started};
 use crate::catalog::scopes::Scope;
 use crate::catalog::{CallError, Value};
 
@@ -49,13 +50,20 @@ impl Who<'_> {
             None => "http".into(),
         }
     }
+    fn ctx(&self) -> CallContext {
+        CallContext { caller: self.caller.clone(), gate: Some(self.gate.clone()) }
+    }
     fn check(&self, h: &Handle, name: &str, args: &Json) -> Result<(), CallError> {
-        let meta = h.meta();
-        match meta.find(name) {
-            Some(cap) => self.gate.check(self.caller.as_ref(), cap, args).inspect_err(|e| h.log_refused(&self.origin(), name, args, e)),
-            // Unknown names fail in the call itself (not_found).
-            None => Ok(()),
-        }
+        // Run spec::validate & check_paths BEFORE Gate::check / Confirmer::ask so invalid args
+        // or forbidden paths never prompt the user.
+        let cap = match h.preflight(name, args) {
+            Ok(c) => c,
+            Err(e) if e.code == "not_found" => return Ok(()),
+            Err(e) => return Err(e),
+        };
+        self.gate
+            .check(self.caller.as_ref(), &cap, args)
+            .inspect_err(|e| h.log_refused(&self.origin(), &cap.name, args, e))
     }
 }
 
@@ -63,13 +71,22 @@ fn quick(w: &mut impl Write, h: &Handle, who: &Who, name: &str, args: Json, cors
     if let Err(e) = who.check(h, name, &args) {
         return fail(w, &e, cors);
     }
-    match h.call_wait(name, args, &who.origin(), Duration::from_secs(600), &mut |_, _| true) {
+    let started = match h.call_with_ctx(name, args, &who.origin(), Some(who.ctx())) {
+        Ok(s) => s,
+        Err(e) => return fail(w, &e, cors),
+    };
+    let res = match started {
+        Started::Done(v) => Ok(v),
+        Started::Task(id) => h.wait_task(id, Duration::from_secs(600), &mut |_, _| true),
+    };
+    match res {
         Ok(v) => ok(w, &v.with_image_inline(), cors),
         Err(e) => fail(w, &e, cors),
     }
 }
 
-pub fn handle(w: &mut impl Write, req: &Request, h: &Handle, port: u16, cors: &[(&str, String)], stop: &AtomicBool, who: &Who) {
+#[allow(clippy::too_many_arguments)]
+pub fn handle(w: &mut impl Write, req: &Request, h: &Handle, port: u16, cors: &[(&str, String)], stop: &AtomicBool, who: &Who, slot: Option<&mut ConnSlot<'_>>) {
     let path = req.path.trim_end_matches('/');
     let segs: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
     let reads_only = matches!((req.method.as_str(), segs.as_slice()), ("GET", ["openapi.json"]) | ("GET", ["v1", "capabilities"]) | ("GET", ["v1", "jobs", _, "events"]));
@@ -91,16 +108,24 @@ pub fn handle(w: &mut impl Write, req: &Request, h: &Handle, port: u16, cors: &[
             let caps: Vec<Json> = meta.caps.iter().filter(|c| !only || c.applies(meta.kind)).map(|c| c.to_json(meta.kind)).collect();
             ok(w, &obj! { "version" => crate::catalog::VERSION, "model" => meta.model.clone(), "kind" => meta.kind.map(crate::catalog::spec::kind_slug), "generation" => meta.generation, "count" => caps.len(), "capabilities" => Json::Array(caps) }, cors);
         }
-        ("POST", ["v1", "call", name]) => call(w, req, h, who, name, cors, stop),
+        ("POST", ["v1", "call", name]) => call(w, req, h, who, name, cors, stop, slot),
         ("GET", ["v1", "jobs"]) => quick(w, h, who, "jobs.list", Json::object(), cors),
         ("GET", ["v1", "jobs", id]) => quick(w, h, who, "jobs.get", obj! { "id" => *id }, cors),
         ("DELETE", ["v1", "jobs", id]) => quick(w, h, who, "jobs.cancel", obj! { "id" => *id }, cors),
-        ("GET", ["v1", "jobs", id, "events"]) => match crate::catalog::tasks::parse_id(id) {
-            Some(task) if h.tasks.get(task).is_some() => {
+        ("GET", ["v1", "jobs", id, "events"]) => match crate::catalog::tasks::parse_id(id).and_then(|tid| h.tasks.get(tid).map(|t| (tid, t))) {
+            Some((task_id, task)) => {
+                if !task.can_access(who.caller.as_ref()) {
+                    return fail(w, &CallError::new("forbidden", format!("task {id} belongs to another client")), cors);
+                }
+                if let Some(s) = slot {
+                    if !s.promote_to_sse() {
+                        return fail(w, &CallError::new("busy", "too many SSE connections"), cors);
+                    }
+                }
                 let after = req.param("after").and_then(|a| a.parse::<u64>().ok()).or_else(|| req.header("last-event-id").and_then(|a| a.parse().ok()));
-                stream_task(w, h, task, after, cors, stop);
+                stream_task(w, h, task_id, after, cors, stop);
             }
-            _ => fail(w, &CallError::new("not_found", format!("no task {id}")), cors),
+            None => fail(w, &CallError::new("not_found", format!("no task {id}")), cors),
         },
         ("GET", ["v1", "snapshot", file]) => {
             let view = file.strip_suffix(".png").unwrap_or(file);
@@ -118,7 +143,12 @@ pub fn handle(w: &mut impl Write, req: &Request, h: &Handle, port: u16, cors: &[
             if let Err(e) = who.check(h, "snapshot.view", &args) {
                 return fail(w, &e, cors);
             }
-            match h.call_wait("snapshot.view", args, &who.origin(), Duration::from_secs(120), &mut |_, _| true) {
+            let res = match h.call_with_ctx("snapshot.view", args, &who.origin(), Some(who.ctx())) {
+                Ok(Started::Done(v)) => Ok(v),
+                Ok(Started::Task(id)) => h.wait_task(id, Duration::from_secs(120), &mut |_, _| true),
+                Err(e) => Err(e),
+            };
+            match res {
                 Ok(Value { png: Some(png), .. }) => {
                     http::respond(w, 200, "image/png", cors, &png);
                 }
@@ -161,7 +191,8 @@ pub fn handle(w: &mut impl Write, req: &Request, h: &Handle, port: u16, cors: &[
     }
 }
 
-fn call(w: &mut impl Write, req: &Request, h: &Handle, who: &Who, name: &str, cors: &[(&str, String)], stop: &AtomicBool) {
+#[allow(clippy::too_many_arguments)]
+fn call(w: &mut impl Write, req: &Request, h: &Handle, who: &Who, name: &str, cors: &[(&str, String)], stop: &AtomicBool, slot: Option<&mut ConnSlot<'_>>) {
     let text = String::from_utf8_lossy(&req.body);
     let args = if text.trim().is_empty() {
         Json::object()
@@ -176,7 +207,7 @@ fn call(w: &mut impl Write, req: &Request, h: &Handle, who: &Who, name: &str, co
     if let Err(e) = who.check(h, name, &args) {
         return fail(w, &e, cors);
     }
-    let started = match h.call(name, args, &who.origin()) {
+    let started = match h.call_with_ctx(name, args, &who.origin(), Some(who.ctx())) {
         Ok(s) => s,
         Err(e) => return fail(w, &e, cors),
     };
@@ -185,7 +216,14 @@ fn call(w: &mut impl Write, req: &Request, h: &Handle, who: &Who, name: &str, co
         Started::Task(id) if !wait => {
             http::json(w, 202, &obj! { "task" => format!("t{id}"), "status" => "running", "events" => format!("/v1/jobs/t{id}/events"), "cancel" => format!("DELETE /v1/jobs/t{id}") }, cors);
         }
-        Started::Task(id) if req.accepts("text/event-stream") => stream_task(w, h, id, None, cors, stop),
+        Started::Task(id) if req.accepts("text/event-stream") => {
+            if let Some(s) = slot {
+                if !s.promote_to_sse() {
+                    return fail(w, &CallError::new("busy", "too many SSE connections"), cors);
+                }
+            }
+            stream_task(w, h, id, None, cors, stop);
+        }
         Started::Task(id) => match h.wait_task(id, timeout, &mut |_, _| !stop.load(Ordering::Relaxed)) {
             Ok(v) => ok(w, &v.with_image_inline(), cors),
             Err(e) => fail(w, &e, cors),

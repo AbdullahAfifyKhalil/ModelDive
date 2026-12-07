@@ -11,8 +11,10 @@
 //! Expansion is capped: at most `MAX_EXPANDED` bytes decompressed in total, at most
 //! `MAX_MEMBERS` members, member names that would escape the stub folder are skipped.
 
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use super::zip::Zip;
@@ -22,10 +24,61 @@ use crate::{bail, obj, Error, Json, Result, Source, TensorInfo};
 /// The most bytes decompressed out of one archive.
 pub const MAX_EXPANDED: usize = super::memory::MAX_MEMORY_FILE as usize;
 const MAX_MEMBERS: usize = 100_000;
+/// Maximum nested archive recursion depth.
+const MAX_ARCHIVE_DEPTH: usize = 4;
 /// Members up to this size are written whole into the stub folder.
 const SMALL: u64 = 1 << 20;
 /// Placeholders hold the member's first bytes, so content sniffers see the real header.
 const HEAD: usize = 64 << 10;
+
+thread_local! {
+    static ARCHIVE_DEPTH: Cell<usize> = const { Cell::new(0) };
+}
+
+struct DepthGuard;
+
+impl DepthGuard {
+    fn enter() -> Result<Self> {
+        let next = ARCHIVE_DEPTH.with(|d| {
+            let cur = d.get();
+            if cur >= MAX_ARCHIVE_DEPTH {
+                return None;
+            }
+            d.set(cur + 1);
+            Some(cur + 1)
+        });
+        if next.is_none() {
+            bail!("Archive nesting exceeds maximum depth of {MAX_ARCHIVE_DEPTH}");
+        }
+        Ok(DepthGuard)
+    }
+}
+
+impl Drop for DepthGuard {
+    fn drop(&mut self) {
+        ARCHIVE_DEPTH.with(|d| d.set(d.get().saturating_sub(1)));
+    }
+}
+
+/// Owns the per-open private stub directory and all member entries registered in the lookup map.
+/// Dropping it unregisters every member and deletes the temporary stub directory so archives
+/// never leak gigabytes of RAM or `/tmp` entries.
+struct ArchiveLease {
+    root: PathBuf,
+    keys: Vec<PathBuf>,
+}
+
+impl Drop for ArchiveLease {
+    fn drop(&mut self) {
+        if !self.keys.is_empty() {
+            let mut r = registry().lock().unwrap_or_else(|e| e.into_inner());
+            for k in &self.keys {
+                r.remove(k);
+            }
+        }
+        let _ = std::fs::remove_dir_all(&self.root);
+    }
+}
 
 /// Where a member's bytes live.
 pub enum Member {
@@ -85,7 +138,7 @@ fn registry() -> &'static Mutex<HashMap<PathBuf, Arc<Member>>> {
 
 /// The archive member behind a placeholder path, if it is one.
 pub fn lookup(path: &Path) -> Option<Arc<Member>> {
-    let r = registry().lock().ok()?;
+    let r = registry().lock().unwrap_or_else(|e| e.into_inner());
     if r.is_empty() {
         return None;
     }
@@ -176,13 +229,7 @@ fn members(path: &Path, kind: &str) -> Result<Vec<(String, Member)>> {
 
 /// All gzip members of a file, concatenated (capped).
 fn gunzip(raw: &[u8]) -> Result<Vec<u8>> {
-    // The trailer's ISIZE is the size mod 2^32: a hint for the buffer, never trusted as a bound.
-    let hint = raw.len().checked_sub(4).and_then(|i| raw.get(i..)).map_or(0, |b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize);
-    let out = crate::datasets::compress::gzip(raw, hint.min(MAX_EXPANDED))?;
-    if out.len() > MAX_EXPANDED {
-        bail!("Compressed archive expands past {MAX_EXPANDED} bytes");
-    }
-    Ok(out)
+    crate::datasets::compress::gzip_max(raw, raw.len().min(MAX_EXPANDED), MAX_EXPANDED)
 }
 
 fn zip_members(blob: &Arc<Blob>) -> Result<Vec<(String, Member)>> {
@@ -196,15 +243,20 @@ fn zip_members(blob: &Arc<Blob>) -> Result<Vec<(String, Member)>> {
         let m = match e.method {
             0 => Member::Window { blob: blob.clone(), offset: e.data_offset(blob)?, len: e.size },
             8 => {
-                expanded = expanded.saturating_add(e.size as usize);
+                let sz = usize::try_from(e.size).map_err(|_| Error::new("Compressed archive entry too large"))?;
+                expanded = expanded.saturating_add(sz);
                 if expanded > MAX_EXPANDED || e.size > MAX_EXPANDED as u64 {
                     bail!("{} expands past {MAX_EXPANDED} bytes; not decompressing it", blob.name());
                 }
                 let start = e.data_offset(blob)?;
-                let raw = blob.read(start, e.compressed as usize)?;
-                let bytes = super::inflate::inflate_max(&raw, e.size as usize, e.size as usize)?;
+                let comp = usize::try_from(e.compressed).map_err(|_| Error::new("Compressed archive entry too large"))?;
+                let raw = blob.read(start, comp)?;
+                let bytes = super::inflate::inflate_max(&raw, sz, sz)?;
                 if bytes.len() as u64 != e.size {
                     bail!("{} in {} decompresses to the wrong size", e.name, blob.name());
+                }
+                if super::zip::crc32(&bytes) != e.crc() {
+                    bail!("{} in {} failed CRC-32 verification", e.name, blob.name());
                 }
                 let len = bytes.len();
                 Member::Memory { bytes: Arc::new(bytes), offset: 0, len }
@@ -232,7 +284,11 @@ impl TarBytes {
     fn read(&self, at: u64, n: usize) -> Result<Vec<u8>> {
         match self {
             TarBytes::File(b) => b.read(at, n),
-            TarBytes::Memory(v) => v.get(at as usize..at as usize + n).map(<[u8]>::to_vec).ok_or_else(|| Error::new("tar archive ends early")),
+            TarBytes::Memory(v) => {
+                let start = usize::try_from(at).map_err(|_| Error::new("tar archive ends early"))?;
+                let end = start.checked_add(n).ok_or_else(|| Error::new("tar archive ends early"))?;
+                v.get(start..end).map(<[u8]>::to_vec).ok_or_else(|| Error::new("tar archive ends early"))
+            }
         }
     }
 
@@ -248,7 +304,7 @@ fn tar_members(t: TarBytes) -> Result<Vec<(String, Member)>> {
     let mut out = Vec::new();
     let mut at = 0u64;
     let mut long_name: Option<String> = None;
-    while at + 512 <= t.len() && out.len() < MAX_MEMBERS {
+    while at.checked_add(512).is_some_and(|e| e <= t.len()) && out.len() < MAX_MEMBERS {
         let h = t.read(at, 512)?;
         if h.iter().all(|&b| b == 0) {
             break;
@@ -283,18 +339,32 @@ fn tar_members(t: TarBytes) -> Result<Vec<(String, Member)>> {
             }
             _ => long_name = None,
         }
-        at = data + size.div_ceil(512) * 512;
+        let padded = size.div_ceil(512).checked_mul(512).ok_or_else(|| Error::new("Corrupt tar member size"))?;
+        at = data.checked_add(padded).ok_or_else(|| Error::new("Corrupt tar member offset"))?;
     }
     Ok(out)
 }
 
 /// A relative path inside the stub folder, or None for names that would escape it.
 fn safe_name(name: &str) -> Option<PathBuf> {
-    let p = Path::new(name.trim_start_matches("./"));
+    if name.contains('\0') || name.contains('\\') || name.contains(':') {
+        return None;
+    }
+    let mut trimmed = name;
+    while let Some(rest) = trimmed.strip_prefix("./") {
+        trimmed = rest;
+    }
+    let p = Path::new(trimmed);
     let mut out = PathBuf::new();
     for c in p.components() {
         match c {
-            Component::Normal(s) => out.push(s),
+            Component::Normal(s) => {
+                let seg = s.to_str()?;
+                if crate::map::validate_path_segment(seg).is_err() {
+                    return None;
+                }
+                out.push(seg);
+            }
             Component::CurDir => {}
             _ => return None,
         }
@@ -302,53 +372,90 @@ fn safe_name(name: &str) -> Option<PathBuf> {
     (!out.as_os_str().is_empty()).then_some(out)
 }
 
-fn stub_root(path: &Path) -> PathBuf {
-    use std::hash::{Hash, Hasher};
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    path.hash(&mut h);
-    if let Ok(m) = std::fs::metadata(path) {
-        m.len().hash(&mut h);
-        m.modified().ok().hash(&mut h);
+fn create_private_stub_root() -> Result<PathBuf> {
+    static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+    let base = std::env::temp_dir();
+    let pid = std::process::id();
+    for _ in 0..64 {
+        let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+        let dir = base.join(format!("modeldive-arch-{pid}-{id}"));
+        let res = {
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::DirBuilderExt;
+                std::fs::DirBuilder::new().mode(0o700).create(&dir)
+            }
+            #[cfg(not(unix))]
+            {
+                std::fs::create_dir(&dir)
+            }
+        };
+        match res {
+            Ok(()) => return Ok(dir.canonicalize().unwrap_or(dir)),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => bail!("Could not create {}: {e}", dir.display()),
+        }
     }
-    std::env::temp_dir().join("modeldive-archives").join(format!("{:016x}", h.finish()))
+    bail!("Could not create a private temporary directory for archive extraction")
 }
 
-/// Unpack the archive's index into a stub folder; returns the folder and the member list.
-fn stub(path: &Path, kind: &str) -> Result<(PathBuf, Vec<(PathBuf, u64)>)> {
+/// Unpack the archive's index into a private stub folder; returns a RAII lease and member list.
+fn stub(path: &Path, kind: &str) -> Result<(ArchiveLease, Vec<(PathBuf, u64)>)> {
     let list = members(path, kind)?;
-    let root = stub_root(path);
-    std::fs::create_dir_all(&root).map_err(|e| Error::new(format!("Could not create {}: {e}", root.display())))?;
-    let root = root.canonicalize().unwrap_or(root);
+    let root = create_private_stub_root()?;
+    let mut lease = ArchiveLease { root: root.clone(), keys: Vec::new() };
     let mut files = Vec::new();
     for (name, m) in list {
         let Some(rel) = safe_name(&name) else { continue };
         let dest = root.join(&rel);
+        if crate::map::verify_under(&root, &dest).is_err() {
+            continue;
+        }
         if let Some(parent) = dest.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
         let len = m.len();
-        let bytes = if len <= SMALL { m.read_all()? } else {
+        let bytes = if len <= SMALL {
+            m.read_all()?
+        } else {
             let mut head = vec![0u8; HEAD];
             m.read_at(0, &mut head)?;
             head
         };
-        if dest.is_dir() {
+        if dest.is_dir() || dest.symlink_metadata().is_ok_and(|md| md.file_type().is_symlink()) {
             continue;
         }
         std::fs::write(&dest, &bytes).map_err(|e| Error::new(format!("Could not write {}: {e}", dest.display())))?;
         if len > SMALL {
-            if let Ok(mut r) = registry().lock() {
-                r.insert(dest.clone(), Arc::new(m));
-            }
+            let mut r = registry().lock().unwrap_or_else(|e| e.into_inner());
+            r.insert(dest.clone(), Arc::new(m));
+            lease.keys.push(dest);
         }
         files.push((rel, len));
     }
-    Ok((root, files))
+    Ok((lease, files))
 }
 
 /// Open the model inside an archive.
 pub fn open(path: &Path, kind: &str) -> Result<Box<dyn Source>> {
-    let (root, files) = stub(path, kind)?;
+    let _depth = DepthGuard::enter()?;
+    // Fast-path a zip that is itself a PyTorch checkpoint (data.pkl + data/ inside) without extracting stubs.
+    if kind == "zip" {
+        if let Ok(blob) = Blob::open(path) {
+            if let Ok(zip) = Zip::open(&blob) {
+                let is_torch = zip.entries.iter().any(|e| e.name == "data.pkl" || e.name.ends_with("/data.pkl"))
+                    && zip.entries.iter().any(|e| e.name.starts_with("data/") || e.name.contains("/data/"));
+                if is_torch {
+                    let mut meta = obj! { "archive" => kind, "members" => zip.entries.len() as u64 };
+                    let listing: Vec<Json> = zip.entries.iter().take(200).map(|e| obj! { "name" => e.name.clone(), "size" => e.size }).collect();
+                    meta.insert("member_list", Json::Array(listing));
+                    let inner = super::torch::TorchSource::open(path)?;
+                    return Ok(Box::new(Archived { inner: Box::new(inner), _lease: None, path: path.to_path_buf(), kind: kind.into(), meta }));
+                }
+            }
+        }
+    }
+    let (lease, files) = stub(path, kind)?;
     if files.is_empty() {
         bail!("{} holds no files", crate::source::display_name(path));
     }
@@ -357,18 +464,20 @@ pub fn open(path: &Path, kind: &str) -> Result<Box<dyn Source>> {
     meta.insert("member_list", Json::Array(listing));
     // A zip that is itself a PyTorch checkpoint (data.pkl inside), renamed .zip.
     if kind == "zip" && files.iter().any(|(p, _)| p.ends_with("data.pkl")) && files.iter().any(|(p, _)| p.components().any(|c| c.as_os_str() == "data")) {
+        drop(lease);
         let inner = super::torch::TorchSource::open(path)?;
-        return Ok(Box::new(Archived { inner: Box::new(inner), path: path.to_path_buf(), kind: kind.into(), meta }));
+        return Ok(Box::new(Archived { inner: Box::new(inner), _lease: None, path: path.to_path_buf(), kind: kind.into(), meta }));
     }
-    let target = if kind == "mar" { mar_target(&root, &mut meta)? } else { None };
+    let root = &lease.root;
+    let target = if kind == "mar" { mar_target(root, &mut meta)? } else { None };
     let target = match target {
         Some(t) => t,
-        None => pick(&root, &files).ok_or_else(|| Error::new(format!("{} holds no model file ModelDive recognises", crate::source::display_name(path))))?,
+        None => pick(root, &files).ok_or_else(|| Error::new(format!("{} holds no model file ModelDive recognises", crate::source::display_name(path))))?,
     };
     meta.insert("archive_path", path.to_string_lossy().to_string());
-    meta.insert("opened_member", target.strip_prefix(&root).unwrap_or(&target).to_string_lossy().to_string());
+    meta.insert("opened_member", target.strip_prefix(root).unwrap_or(&target).to_string_lossy().to_string());
     let inner = super::open(&target)?;
-    Ok(Box::new(Archived { inner, path: path.to_path_buf(), kind: kind.into(), meta }))
+    Ok(Box::new(Archived { inner, _lease: Some(lease), path: path.to_path_buf(), kind: kind.into(), meta }))
 }
 
 /// TorchServe: `MAR-INF/MANIFEST.json` → `model.serializedFile`.
@@ -422,8 +531,11 @@ fn pick(root: &Path, files: &[(PathBuf, u64)]) -> Option<PathBuf> {
 }
 
 /// The inner model, reported as coming from the archive.
+/// `inner` is declared before `_lease` so it drops and releases any file handles/mmaps before
+/// `_lease` unregisters placeholder members and deletes the private stub directory.
 struct Archived {
     inner: Box<dyn Source>,
+    _lease: Option<ArchiveLease>,
     path: PathBuf,
     kind: String,
     meta: Json,

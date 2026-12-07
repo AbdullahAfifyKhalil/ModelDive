@@ -70,16 +70,17 @@ impl<const N: usize> Grid<N> {
     /// `iq2_find_best_neighbour` / `iq3_find_best_neighbour`: the neighbour closest to
     /// `xval / scale` in the weighted metric; writes its levels into `l`.
     fn best(&self, u: usize, xval: &[f32], weight: &[f32], scale: f32, l: &mut [i8]) -> usize {
-        let mut best_d2 = f32::MAX;
-        let mut index = usize::MAX;
-        for &j in self.neighbours_of(u) {
+        let nbrs = self.neighbours_of(u);
+        let mut best_d2 = f32::INFINITY;
+        let mut index = nbrs.first().copied().unwrap_or(0) as usize;
+        for &j in nbrs {
             let p = &self.points[j as usize];
             let mut d2 = 0f32;
             for i in 0..N {
                 let diff = fma(scale, p[i] as f32, -xval[i]);
                 d2 = fma(weight[i] * diff, diff, d2);
             }
-            if d2 < best_d2 {
+            if d2.is_finite() && d2 < best_d2 {
                 best_d2 = d2;
                 index = j as usize;
             }

@@ -154,13 +154,29 @@ fn sandbox_profile(dir: &Path) -> String {
 
 /// Whether a capability may be called by a plugin with these scopes.
 pub fn allowed(h: &Handle, name: &str, have: &[Scope]) -> Result<(), String> {
+    allowed_for(h, name, &Json::Null, have)
+}
+
+/// Capabilities permanently denied to plugins regardless of manifest scopes.
+fn is_denied(name: &str) -> bool {
     let norm = name.replace('.', "_");
-    if norm.starts_with("view_plugins_") || norm.starts_with("tokens_") || norm.starts_with("view_script_console_") || norm == "assistant_open" {
-        return Err("plugins cannot run plugins, scripts or manage tokens".into());
+    norm.starts_with("view_plugins_")
+        || norm.starts_with("tokens_")
+        || norm.starts_with("view_script_console_")
+        || norm == "assistant_open"
+        || norm == "pipeline_run"
+        || norm == "pipeline_run_script"
+        || norm == "settings_set"
+}
+
+/// Whether a capability with specific arguments may be called by a plugin with these scopes.
+pub fn allowed_for(h: &Handle, name: &str, args: &Json, have: &[Scope]) -> Result<(), String> {
+    if is_denied(name) {
+        return Err("plugins cannot run plugins, scripts, pipelines, change settings or manage tokens".into());
     }
     let meta = h.meta();
     let Some(cap) = meta.find(name) else { return Err(format!("no capability {name}")) };
-    let miss = scopes::missing(&scopes::required(cap), have);
+    let miss = scopes::missing(&scopes::required_for(cap, args), have);
     if miss.is_empty() {
         Ok(())
     } else {
@@ -307,7 +323,7 @@ pub fn run(p: &Plugin, action: &str, args: &Json, h: Option<Handle>, log: Arc<Mu
                 let a = msg.get("args").cloned().unwrap_or_else(Json::object);
                 let reply = match &h {
                     None => obj! { "error" => obj! { "code" => "unavailable", "message" => "the app is not running" } },
-                    Some(h) => match allowed(h, name, &p.scopes) {
+                    Some(h) => match allowed_for(h, name, &a, &p.scopes) {
                         Err(e) => {
                             if let Ok(mut l) = log.lock() {
                                 l.refused += 1;
@@ -320,7 +336,14 @@ pub fn run(p: &Plugin, action: &str, args: &Json, h: Option<Handle>, log: Arc<Mu
                                 l.calls += 1;
                             }
                             say(format!("→ {name}"));
-                            match h.call_wait(name, a, &format!("plugin:{}", p.id), Duration::from_secs(600), &mut |_, _| true) {
+                            let plugin_caller = crate::catalog::clients::Caller {
+                                id: format!("plugin:{}", p.id),
+                                name: format!("plugin {}", p.name),
+                                scopes: p.scopes.clone(),
+                                trusted: false,
+                            };
+                            let gate = crate::catalog::confirm::Gate::default();
+                            match h.call_wait_checked(name, a, &format!("plugin:{}", p.id), Some(plugin_caller), &gate, Duration::from_secs(600), &mut |_, _| true) {
                                 Ok(v) => obj! { "result" => v.json },
                                 Err(e) => obj! { "error" => obj! { "code" => e.code, "message" => e.message } },
                             }
@@ -411,5 +434,24 @@ mod tests {
         assert_eq!(l.done, Some(Ok(Json::from("act1"))), "{:?}", l.lines);
         assert!(l.lines.iter().any(|x| x == "hi"));
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn denylist_blocks_pipelines_scripts_settings_and_tokens() {
+        for name in [
+            "pipeline.run",
+            "pipeline_run",
+            "pipeline.run_script",
+            "pipeline_run_script",
+            "settings.set",
+            "settings_set",
+            "assistant.open",
+            "view.plugins.run",
+            "view.script_console.run",
+            "tokens.create",
+        ] {
+            assert!(is_denied(name), "{name} must be denied to plugins");
+        }
+        assert!(!is_denied("workspace.get"));
     }
 }

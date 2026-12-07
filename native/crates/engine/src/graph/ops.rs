@@ -96,38 +96,63 @@ pub fn gemm(m: usize, n: usize, k: usize, alpha: f32, a: &[f32], lda: usize, ta:
         return;
     }
     let precise_mode = PRECISE.with(|p| p.get());
-    let out = Shared(c.as_mut_ptr());
-    crate::pool::run(m, |i| {
-        let out = &out;
-        for j in 0..n {
-            let val = if precise_mode {
-                let mut s = 0f64;
-                for p in 0..k {
-                    let av = if ta { a[p * lda + i] } else { a[i * lda + p] } as f64;
-                    let bv = if tb { b[j * ldb + p] } else { b[p * ldb + j] } as f64;
-                    s += av * bv;
-                }
-                unsafe {
-                    let cell = out.0.add(i * ldc + j);
-                    (alpha as f64 * s + if beta == 0.0 { 0.0 } else { beta as f64 * *cell as f64 }) as f32
-                }
+    if !precise_mode {
+        // Route non-macOS (and oversized dims) through `modeldive_analysis::linalg::sgemm`
+        // (tiled AVX2/NEON SIMD + runtime-loaded CBLAS) instead of scalar triple loops.
+        let a_pack: Vec<f32>;
+        let a_slice: &[f32] = if lda == a_cols {
+            &a[..a_rows * a_cols]
+        } else {
+            a_pack = (0..a_rows).flat_map(|r| a[r * lda..r * lda + a_cols].iter().copied()).collect();
+            &a_pack
+        };
+        let b_pack: Vec<f32>;
+        let b_slice: &[f32] = if ldb == b_cols {
+            &b[..b_rows * b_cols]
+        } else {
+            b_pack = (0..b_rows).flat_map(|r| b[r * ldb..r * ldb + b_cols].iter().copied()).collect();
+            &b_pack
+        };
+        if ldc == n {
+            modeldive_analysis::linalg::sgemm(ta, tb, m, n, k, alpha, a_slice, b_slice, beta, &mut c[..m * n]);
+        } else {
+            let mut c_buf = if beta == 0.0 {
+                vec![0f32; m * n]
             } else {
-                let mut s = 0f32;
-                for p in 0..k {
-                    let av = if ta { a[p * lda + i] } else { a[i * lda + p] };
-                    let bv = if tb { b[j * ldb + p] } else { b[p * ldb + j] };
-                    s += av * bv;
-                }
-                unsafe {
-                    let cell = out.0.add(i * ldc + j);
-                    alpha * s + if beta == 0.0 { 0.0 } else { beta * *cell }
-                }
+                (0..m).flat_map(|r| c[r * ldc..r * ldc + n].iter().copied()).collect()
             };
-            unsafe {
-                *out.0.add(i * ldc + j) = val;
+            modeldive_analysis::linalg::sgemm(ta, tb, m, n, k, alpha, a_slice, b_slice, beta, &mut c_buf);
+            for r in 0..m {
+                c[r * ldc..r * ldc + n].copy_from_slice(&c_buf[r * n..(r + 1) * n]);
             }
         }
-    });
+        return;
+    }
+    // Precise f64 mode on non-macOS: use `modeldive_analysis::linalg::matmul` (CBLAS dgemm / 64×64 blocked f64).
+    let mut a64 = vec![0f64; m * k];
+    for i in 0..m {
+        for p in 0..k {
+            a64[i * k + p] = if ta { a[p * lda + i] } else { a[i * lda + p] } as f64;
+        }
+    }
+    let mut b64 = vec![0f64; k * n];
+    for p in 0..k {
+        for j in 0..n {
+            b64[p * n + j] = if tb { b[j * ldb + p] } else { b[p * ldb + j] } as f64;
+        }
+    }
+    let prod = modeldive_analysis::linalg::matmul(
+        &modeldive_analysis::linalg::Matrix { rows: m, cols: k, data: a64 },
+        &modeldive_analysis::linalg::Matrix { rows: k, cols: n, data: b64 },
+    );
+    let (a_f64, b_f64) = (alpha as f64, beta as f64);
+    for i in 0..m {
+        for j in 0..n {
+            let cell = &mut c[i * ldc + j];
+            let base = if beta == 0.0 { 0.0 } else { b_f64 * (*cell as f64) };
+            *cell = (a_f64 * prod.data[i * n + j] + base) as f32;
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------

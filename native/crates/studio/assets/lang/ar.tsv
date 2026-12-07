@@ -5394,7 +5394,6 @@ audio	صوت
 average pooling	تجميع بالمتوسط
 avoids the same token	يتجنب الرمز نفسه
 away from	بعيدًا عن
-away from	بعيدًا عن
 away from, e.g. Paris	بعيدًا عن، مثل Paris
 back	رجوعًا
 bar height: square root of sigma (the noise level the sampler removes)	ارتفاع العمود: الجذر التربيعي لسيغما (مستوى الضوضاء الذي يزيله المُعايِن)
@@ -9948,3 +9947,109 @@ Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	ينشئ ملف CSV محليًا من 40 صفًا لنماذج ومطالبات الذكاء الاصطناعي ويفتحه فورًا
 Zero baseline	خط أساس صفري
 votes	أصوات
+ · ETA {}	 · المتبقي {}
+ · domain {}	 · النطاق {}
+ · pLDDT {}	 · pLDDT {}
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### البداية السريعة\n- **فتح نموذج…**: يربط ملفات `GGUF` أو `Safetensors` أو `ONNX` أو `PyTorch` أو `MLX` أو `CoreML` المحلية بالذاكرة خلال أجزاء من الثانية.\n- **جرّب النموذج التجريبي (فوري)**: ينشئ محوّلًا حقيقيًا من 4 طبقات (<1 م.ب) دون اتصال خلال 0.1 ث لتعمل كل الواجهات فورًا.\n- **ماذا تريد أن تفعل؟**: اختر أي هدف لفتح شريط إرشادي خطوة بخطوة عبر الواجهات التي تحتاجها تمامًا.\n> اضغط `⌘K` في أي وقت للانتقال إلى أي أداة بالبحث المباشر، أو `⌘V` للصق رابط Hugging Face.
+0 Crates	0 حزم خارجية
+1,041 Algos	1,041 خوارزمية
+25 Langs	25 لغة
+25 Languages	25 لغة
+3-D & VR	ثلاثي الأبعاد وVR
+36 Formats	36 صيغة
+92 Views	92 واجهة
+Activation patching needs non-empty prompts.	يتطلب ترقيع التنشيطات مُدخلات غير فارغة.
+Active RAM: {} MB	الذاكرة النشطة: {} م.ب
+Algorithms (1,041)	الخوارزميات (1,041)
+AlphaFold & Bio	AlphaFold والأحياء
+AlphaFold 3-D Structure · pLDDT	بنية AlphaFold ثلاثية الأبعاد · pLDDT
+An example produced no tokens.	أحد الأمثلة لم ينتج أي رموز.
+Animated CS + AlphaFold Bio	علوم حاسوب متحركة + AlphaFold
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	يُطبّق إعدادات المظهر واللغة والتخطيط وأخذ العينات فقط. تبقى روابط المزوّدين وإعدادات الخادم ومفاتيح Keychain دون تغيير.
+Attention · L{}	الانتباه · ط{}
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	انسخ احتياطيًا أو شارك إعداداتك وملاحظاتك وجلساتك وصفاتك وتقاريرك ونماذجك وبياناتك.
+CellGemma Perturb	اضطرابات CellGemma
+Claude & agent tools	أدوات Claude والوكلاء
+Collecting experiment history and notes	جارٍ جمع سجل التجارب والملاحظات
+Complexity Curves	منحنيات التعقيد
+Concept words	كلمات المفهوم
+Could not decompress gzip file: {}	تعذّر فك ضغط ملف gzip: {}
+Counting workspace items	جارٍ عدّ عناصر مساحة العمل
+Decompressed file exceeds the 512 MB safety limit.	يتجاوز الملف بعد فك الضغط حد الأمان البالغ 512 م.ب.
+Entropy H(p)	الإنتروبيا H(p)
+Exporting bundle	جارٍ تصدير الحزمة
+Exporting model summary	جارٍ تصدير ملخص النموذج
+Exporting model summary…	جارٍ تصدير ملخص النموذج…
+Exporting report	جارٍ تصدير التقرير
+Exporting trust report	جارٍ تصدير تقرير الثقة
+Exporting workspace bundle…	جارٍ تصدير حزمة مساحة العمل…
+GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
+GPU {}	معالج الرسوميات {}
+GPU {} / {}	معالج الرسوميات {} / {}
+Gaussian noise	ضجيج غاوسي
+Gene Token Shifts	انزياحات رموز الجينات
+Google ViT Base	Google ViT Base
+HF ViT Base	HF ViT Base
+HTTP 206 stream	بث HTTP 206
+How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.	عدد مرات تحقيق {} تبديلًا عشوائيًا للتسميات نفس الدقة على الأقل (مُعدّل ببونفيروني عبر الطبقات). اختبار ذي الحدين الدقيق مقابل الأغلبية: p = {}.
+Installing update…	جارٍ تثبيت التحديث…
+Interpretability · MRI · Plots	القابلية للتفسير · MRI · مخططات
+Live Sort & Graph Visualiser	مُصوِّر الفرز والرسوم البيانية الحي
+LoRA Fine-Tune Loss	خسارة ضبط LoRA الدقيق
+Local Disk	القرص المحلي
+Logit Lens (L{})	عدسة اللوجيت (ط{})
+Loss: {}  ·  LoRA r=16	الخسارة: {}  ·  LoRA r=16
+MCP Server	خادم MCP
+MRI Scan · WebXR Ready	مسح MRI · جاهز لـ WebXR
+Memory Footprint	بصمة الذاكرة
+Model size: {}	حجم النموذج: {}
+Model weights: {}	أوزان النموذج: {}
+Models & datasets	النماذج ومجموعات البيانات
+More actions	إجراءات إضافية
+Native RTL · Local API & MCP	دعم RTL أصيل · واجهة برمجة محلية وMCP
+Native RTL · العربية	دعم RTL أصيل · العربية
+No layer states were recorded.	لم تُسجَّل أي حالات للطبقات.
+Opening bioinformatics file	جارٍ فتح ملف المعلوماتية الحيوية
+Opening demo model	جارٍ فتح النموذج التجريبي
+PDB comparison failed ({}): {}	فشلت مقارنة PDB ({}): {}
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	نسخة احتياطية محمولة للإعدادات والملاحظات والجلسات والوصفات — لا تُضمَّن الأسرار ومفاتيح API أبدًا.
+Preparing demo model	جارٍ تجهيز النموذج التجريبي
+Press Enter again to confirm: {}	اضغط Enter مجددًا للتأكيد: {}
+Pure native Rust engine	محرك Rust أصيل بالكامل
+RAM {}	الذاكرة {}
+Reading plugins	جارٍ قراءة الإضافات
+Report exported	تم تصدير التقرير
+Restore active workspace selection (prompt, layer, head, token)	استعادة تحديد مساحة العمل النشط (المُدخل، الطبقة، الرأس، الرمز)
+Safety scan complete	اكتمل فحص الأمان
+Scanning model and building report…	جارٍ فحص النموذج وبناء التقرير…
+Scanning model files	جارٍ فحص ملفات النموذج
+Target token id is outside the model vocabulary.	معرّف الرمز المستهدف خارج مفردات النموذج.
+Temperature: {}	الحرارة: {}
+The encoder could not align a repeated token sequence within its context window.	تعذّر على المُرمِّز محاذاة تسلسل رموز متكرر ضمن نافذة السياق.
+This SAE has no features.	لا يحتوي هذا الـ SAE على أي سمات.
+This model has no attention layers to classify.	لا يحتوي هذا النموذج على طبقات انتباه لتصنيفها.
+Top-5 Next Token	أعلى 5 رموز تالية
+Update available (v{})	تحديث متاح (v{})
+Update cancelled.	تم إلغاء التحديث.
+Video recording requires macOS	يتطلب تسجيل الفيديو نظام macOS
+View-aware assistant	مساعد مدرك للواجهة
+Waiting for +GENE / −GENE tokens	بانتظار رموز +GENE / −GENE
+Walk-inside world · WebXR	عالم تفاعلي ثلاثي الأبعاد · WebXR
+Writing report	جارٍ كتابة التقرير
+Zero-Copy Vault	خزنة بدون نسخ
+attention received {}	الانتباه المُستقبَل {}
+chain {} residue {} {} · {}	السلسلة {} البقية {} {} · {}
+coil	لفيفة
+helix	حلزون
+layer {} (no attention)	الطبقة {} (دون انتباه)
+mmap · zero-copy	mmap · بدون نسخ
+mutation sensitivity {} (mean |Δ log p|)	حساسية الطفرات {} (متوسط |Δ log p|)
+n < 2	n < 2
+strand	شريط بيتا
+workspace selection	تحديد مساحة العمل
+{} background jobs are still running — close again within 5 s to quit anyway.	ما تزال {} مهام خلفية قيد التشغيل — أغلق مجددًا خلال 5 ث للخروج على أي حال.
+{} · {} residues	{} · {} بقية
+⚡ Opens in < 50 ms	⚡ يُفتح في أقل من 50 مللي ثانية
+AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	يعمل كل من AST وCLAP (صوت–نص صفري الإشراف عبر HTSAT + RoBERTa) وتصنيف وتضمينات wav2vec 2.0 / HuBERT / WavLM أصليًا؛ أما BEATs وأبراج الصوت الشاملة فليس بعد
+A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	نموذج لغوي على البروتينات أو الحمض النووي أو برامج الجينات أحادية الخلية (ESM-2 وNucleotide Transformer وCellGemma).
+ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	تعمل نماذج لغة البروتين ESM-2 (نموذج مقنّع، جهات الاتصال، فحص الطفرات، التضمينات) ومُرمِّزات الحمض النووي/الجينات (DNABERT وNucleotide Transformer وscBERT) ونماذج اضطراب الخلية المفردة CellGemma أصليًا؛ أما ESMFold وESM-1b وEvo فللفحص فقط

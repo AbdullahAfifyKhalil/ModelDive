@@ -235,18 +235,30 @@ struct OPENFILENAMEW {
     FlagsEx: DWORD,
 }
 
-/// `typedef struct _browseinfoW { HWND hwndOwner; PCIDLIST_ABSOLUTE pidlRoot; LPWSTR pszDisplayName;
-/// LPCWSTR lpszTitle; UINT ulFlags; BFFCALLBACK lpfn; LPARAM lParam; int iImage; } BROWSEINFOW;`
+/// `typedef struct _GUID { DWORD Data1; WORD Data2; WORD Data3; BYTE Data4[8]; } GUID;`
 #[repr(C)]
-struct BROWSEINFOW {
-    hwndOwner: HWND,
-    pidlRoot: *const c_void,
-    pszDisplayName: LPWSTR,
-    lpszTitle: LPCWSTR,
-    ulFlags: UINT,
-    lpfn: *const c_void,
-    lParam: LPARAM,
-    iImage: i32,
+#[derive(Clone, Copy)]
+struct GUID {
+    d1: u32,
+    d2: u16,
+    d3: u16,
+    d4: [u8; 8],
+}
+
+/// `typedef struct tagHIGHCONTRASTW { UINT cbSize; DWORD dwFlags; LPWSTR lpszDefaultScheme; } HIGHCONTRASTW;`
+#[repr(C)]
+struct HIGHCONTRASTW {
+    cbSize: UINT,
+    dwFlags: DWORD,
+    lpszDefaultScheme: LPWSTR,
+}
+
+/// `typedef struct tagCOMPOSITIONFORM { DWORD dwStyle; POINT ptCurrentPos; RECT rcArea; } COMPOSITIONFORM;`
+#[repr(C)]
+struct COMPOSITIONFORM {
+    dwStyle: DWORD,
+    ptCurrentPos: POINT,
+    rcArea: RECT,
 }
 
 #[link(name = "user32")]
@@ -338,6 +350,8 @@ extern "system" {
     fn MonitorFromWindow(hwnd: HWND, flags: DWORD) -> HMONITOR;
     /// `BOOL GetMonitorInfoW(HMONITOR, LPMONITORINFO);`
     fn GetMonitorInfoW(monitor: HMONITOR, info: *mut MONITORINFO) -> BOOL;
+    /// `BOOL SystemParametersInfoW(UINT uiAction, UINT uiParam, PVOID pvParam, UINT fWinIni);`
+    fn SystemParametersInfoW(action: UINT, param: UINT, out: *mut c_void, win_ini: UINT) -> BOOL;
 }
 
 #[link(name = "gdi32")]
@@ -361,8 +375,6 @@ extern "system" {
 extern "system" {
     /// `HMODULE GetModuleHandleW(LPCWSTR);`
     fn GetModuleHandleW(name: LPCWSTR) -> HINSTANCE;
-    /// `HMODULE LoadLibraryW(LPCWSTR);`
-    fn LoadLibraryW(name: LPCWSTR) -> HINSTANCE;
     /// `FARPROC GetProcAddress(HMODULE, LPCSTR);`
     fn GetProcAddress(module: HINSTANCE, name: *const u8) -> *const c_void;
     /// `HGLOBAL GlobalAlloc(UINT uFlags, SIZE_T dwBytes);`
@@ -373,6 +385,8 @@ extern "system" {
     fn GlobalLock(mem: HGLOBAL) -> *mut c_void;
     /// `BOOL GlobalUnlock(HGLOBAL);`
     fn GlobalUnlock(mem: HGLOBAL) -> BOOL;
+    /// `SIZE_T GlobalSize(HGLOBAL);`
+    fn GlobalSize(mem: HGLOBAL) -> usize;
 }
 
 #[link(name = "shell32")]
@@ -383,10 +397,6 @@ extern "system" {
     fn DragQueryFileW(drop: HDROP, i: UINT, buf: LPWSTR, len: UINT) -> UINT;
     /// `void DragFinish(HDROP);`
     fn DragFinish(drop: HDROP);
-    /// `PIDLIST_ABSOLUTE SHBrowseForFolderW(LPBROWSEINFOW);`
-    fn SHBrowseForFolderW(info: *const BROWSEINFOW) -> *mut c_void;
-    /// `BOOL SHGetPathFromIDListW(PCIDLIST_ABSOLUTE, LPWSTR pszPath);` (pszPath holds MAX_PATH)
-    fn SHGetPathFromIDListW(pidl: *const c_void, path: LPWSTR) -> BOOL;
 }
 
 #[link(name = "comdlg32")]
@@ -403,6 +413,8 @@ extern "system" {
     fn CoInitializeEx(reserved: *mut c_void, init: DWORD) -> HRESULT;
     /// `void CoUninitialize(void);`
     fn CoUninitialize();
+    /// `HRESULT CoCreateInstance(REFCLSID, LPUNKNOWN, DWORD, REFIID, LPVOID *);`
+    fn CoCreateInstance(rclsid: *const GUID, outer: *mut c_void, clsctx: DWORD, riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT;
     /// `void CoTaskMemFree(LPVOID);`
     fn CoTaskMemFree(p: *mut c_void);
 }
@@ -411,20 +423,26 @@ extern "system" {
 extern "system" {
     /// `HRESULT DwmSetWindowAttribute(HWND, DWORD dwAttribute, LPCVOID pvAttribute, DWORD cbAttribute);`
     fn DwmSetWindowAttribute(hwnd: HWND, attr: DWORD, value: *const c_void, size: DWORD) -> HRESULT;
+    /// `HRESULT DwmFlush(void);`
+    fn DwmFlush() -> HRESULT;
+}
+
+#[link(name = "imm32")]
+extern "system" {
+    /// `HIMC ImmGetContext(HWND);`
+    fn ImmGetContext(hwnd: HWND) -> HANDLE;
+    /// `BOOL ImmReleaseContext(HWND, HIMC);`
+    fn ImmReleaseContext(hwnd: HWND, himc: HANDLE) -> BOOL;
+    /// `LONG ImmGetCompositionStringW(HIMC, DWORD dwIndex, LPVOID lpBuf, DWORD dwBufLen);`
+    fn ImmGetCompositionStringW(himc: HANDLE, index: DWORD, buf: *mut c_void, len: DWORD) -> LONG;
+    /// `BOOL ImmSetCompositionWindow(HIMC, LPCOMPOSITIONFORM);`
+    fn ImmSetCompositionWindow(himc: HANDLE, form: *const COMPOSITIONFORM) -> BOOL;
 }
 
 #[link(name = "advapi32")]
 extern "system" {
     /// `LSTATUS RegGetValueW(HKEY, LPCWSTR lpSubKey, LPCWSTR lpValue, DWORD dwFlags, LPDWORD pdwType, PVOID pvData, LPDWORD pcbData);`
     fn RegGetValueW(key: HKEY, sub: LPCWSTR, value: LPCWSTR, flags: DWORD, kind: *mut DWORD, data: *mut c_void, size: *mut DWORD) -> LONG;
-}
-
-#[link(name = "winmm")]
-extern "system" {
-    /// `MMRESULT timeBeginPeriod(UINT uPeriod);` — 1 ms timer resolution so the frame wait is precise.
-    fn timeBeginPeriod(ms: UINT) -> UINT;
-    /// `MMRESULT timeEndPeriod(UINT uPeriod);`
-    fn timeEndPeriod(ms: UINT) -> UINT;
 }
 
 // Message numbers and constants from winuser.h, wingdi.h, shellapi.h, commdlg.h.
@@ -444,6 +462,9 @@ const WM_KEYUP: UINT = 0x0101;
 const WM_CHAR: UINT = 0x0102;
 const WM_SYSKEYDOWN: UINT = 0x0104;
 const WM_SYSKEYUP: UINT = 0x0105;
+const WM_IME_STARTCOMPOSITION: UINT = 0x010D;
+const WM_IME_ENDCOMPOSITION: UINT = 0x010E;
+const WM_IME_COMPOSITION: UINT = 0x010F;
 const WM_TIMER: UINT = 0x0113;
 const WM_GESTURE: UINT = 0x0119;
 const WM_MOUSEMOVE: UINT = 0x0200;
@@ -460,6 +481,10 @@ const WM_DROPFILES: UINT = 0x0233;
 const WM_DPICHANGED: UINT = 0x02E0;
 const WM_QUIT: UINT = 0x0012;
 
+const GCS_COMPSTR: DWORD = 0x0008;
+const GCS_RESULTSTR: DWORD = 0x0800;
+const CFS_POINT: DWORD = 0x0002;
+
 const CS_DBLCLKS: UINT = 0x0008;
 const WS_OVERLAPPEDWINDOW: DWORD = 0x00CF_0000;
 const WS_MAXIMIZE: DWORD = 0x0100_0000;
@@ -468,6 +493,7 @@ const SW_SHOW: i32 = 5;
 const PM_REMOVE: UINT = 1;
 const QS_ALLINPUT: DWORD = 0x04FF;
 const MWMO_INPUTAVAILABLE: DWORD = 0x0004;
+const INFINITE: DWORD = 0xFFFF_FFFF;
 const HTCLIENT: isize = 1;
 const GWL_STYLE: i32 = -16;
 const SIZE_MINIMIZED: WPARAM = 1;
@@ -491,16 +517,28 @@ const DWMWA_USE_IMMERSIVE_DARK_MODE: DWORD = 20;
 const DWMWA_USE_IMMERSIVE_DARK_MODE_OLD: DWORD = 19;
 const HKEY_CURRENT_USER: HKEY = 0x8000_0001usize as HKEY;
 const RRF_RT_REG_DWORD: DWORD = 0x10;
+const SPI_GETHIGHCONTRAST: UINT = 0x0042;
+const HCF_HIGHCONTRASTON: DWORD = 0x0001;
+const SPI_GETCLIENTAREAANIMATION: UINT = 0x1042;
 const OFN_OVERWRITEPROMPT: DWORD = 0x0002;
 const OFN_NOCHANGEDIR: DWORD = 0x0008;
 const OFN_PATHMUSTEXIST: DWORD = 0x0800;
 const OFN_FILEMUSTEXIST: DWORD = 0x1000;
 const OFN_EXPLORER: DWORD = 0x0008_0000;
-const BIF_RETURNONLYFSDIRS: UINT = 0x0001;
-const BIF_NEWDIALOGSTYLE: UINT = 0x0040;
-const BIF_BROWSEINCLUDEFILES: UINT = 0x4000;
 const COINIT_APARTMENTTHREADED: DWORD = 0x2;
-const MAX_PATH: usize = 260;
+const CLSCTX_INPROC_SERVER: DWORD = 0x1;
+const FOS_OVERWRITEPROMPT: DWORD = 0x0000_0002;
+const FOS_NOCHANGEDIR: DWORD = 0x0000_0008;
+const FOS_PICKFOLDERS: DWORD = 0x0000_0020;
+const FOS_FORCEFILESYSTEM: DWORD = 0x0000_0040;
+const FOS_PATHMUSTEXIST: DWORD = 0x0000_0800;
+const FOS_FILEMUSTEXIST: DWORD = 0x0000_1000;
+const SIGDN_FILESYSPATH: u32 = 0x8005_8000;
+
+const CLSID_FILE_OPEN_DIALOG: GUID = GUID { d1: 0xDC1C_5A9C, d2: 0xE88A, d3: 0x4DDE, d4: [0xA5, 0xA1, 0x60, 0xF8, 0x2A, 0x20, 0xAE, 0xF7] };
+const IID_IFILE_OPEN_DIALOG: GUID = GUID { d1: 0xD57C_7288, d2: 0xD4AD, d3: 0x4768, d4: [0xBE, 0x02, 0x9D, 0x96, 0x95, 0x32, 0xD9, 0x60] };
+const CLSID_FILE_SAVE_DIALOG: GUID = GUID { d1: 0xC0B4_E2F3, d2: 0xBA21, d3: 0x4773, d4: [0x8D, 0xBA, 0x33, 0x5E, 0xC9, 0x46, 0xEB, 0x8B] };
+const IID_IFILE_SAVE_DIALOG: GUID = GUID { d1: 0x84BC_CD23, d2: 0x5FDE, d3: 0x4CDB, d4: [0xAE, 0xA4, 0xAF, 0x64, 0xB8, 0x3D, 0x78, 0xAB] };
 
 // Virtual keys.
 const VK_BACK: usize = 0x08;
@@ -522,8 +560,12 @@ const VK_RIGHT: usize = 0x27;
 const VK_DOWN: usize = 0x28;
 const VK_DELETE: usize = 0x2E;
 const VK_F11: usize = 0x7A;
+const VK_OEM_PLUS: usize = 0xBB;
 const VK_OEM_COMMA: usize = 0xBC;
+const VK_OEM_MINUS: usize = 0xBD;
+const VK_OEM_2: usize = 0xBF;
 const VK_OEM_4: usize = 0xDB;
+const VK_OEM_5: usize = 0xDC;
 const VK_OEM_6: usize = 0xDD;
 
 // Standard cursors (MAKEINTRESOURCE values).
@@ -558,15 +600,24 @@ struct Platform {
     title: String,
     dirty: bool,
     cursor: HCURSOR,
+    /// Cached standard Win32 cursors `[Arrow, Hand, Text, ResizeH, Grab]` loaded once at startup.
+    cursors: [HCURSOR; 5],
     /// Window scale: 1.0 at 96 dpi, 2.0 at 192 dpi.
     scale: f32,
     /// The high half of a surrogate pair from `WM_CHAR`, waiting for its low half.
     surrogate: Option<u16>,
+    /// Active IME composition text (`WM_IME_COMPOSITION` `GCS_COMPSTR`), cleared on commit/end.
+    ime_preedit: Option<String>,
     /// Finger distance at the previous zoom gesture message, to turn distances into a ratio.
     pinch: Option<f64>,
-    /// When the previous frame was drawn, to space frames at 60 Hz.
+    /// When the previous frame was drawn.
     last_frame: std::time::Instant,
+    /// Scheduled wakeup instant from `UiState::next_wake` (caret blink, toast expiry).
+    next_wake_at: Option<std::time::Instant>,
     dark: bool,
+    last_effective_dark: bool,
+    high_contrast: bool,
+    reduced_motion: bool,
     fullscreen: bool,
     saved_style: DWORD,
     saved_placement: WINDOWPLACEMENT,
@@ -575,6 +626,8 @@ struct Platform {
 thread_local! {
     static PLATFORM: RefCell<Option<Platform>> = const { RefCell::new(None) };
     static REQUESTS: RefCell<Vec<Request>> = const { RefCell::new(Vec::new()) };
+    /// Re-entrancy guard while a modal file open/save dialog is running its nested message loop.
+    static IN_MODAL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 enum Request {
@@ -616,10 +669,12 @@ struct PaintPost {
     size: (i32, i32),
     clip: Option<String>,
     title: Option<String>,
+    dark_title: Option<bool>,
     quit: bool,
 }
 
-/// Ask the app for a frame onto the canvas (sized to the client area) and blit it.
+/// Ask the app for a frame onto the canvas (sized to the client area) and blit it while the
+/// `PLATFORM` borrow is held so the pixel buffer pointer can never dangle.
 fn paint(hwnd: HWND, hdc: HDC) -> Option<PaintPost> {
     let mut r = RECT::default();
     unsafe { GetClientRect(hwnd, &mut r) };
@@ -627,16 +682,29 @@ fn paint(hwnd: HWND, hdc: HDC) -> Option<PaintPost> {
     if w == 0 || h == 0 {
         return None;
     }
-    let done = with(|p| {
+    let mut post = with(|p| {
         let dark = p.app.appearance().unwrap_or(p.dark);
+        let dark_title = if dark != p.last_effective_dark {
+            p.last_effective_dark = dark;
+            Some(dark)
+        } else {
+            None
+        };
         p.canvas.resize(w, h, p.scale);
         p.input.time = p.started.elapsed().as_secs_f64();
-        let theme = Theme::for_frame(dark);
+        p.input.preedit = p.ime_preedit.clone();
+        let theme = Theme::for_frame_with(dark, p.high_contrast);
+        p.state.high_contrast = p.high_contrast;
+        p.state.reduced_motion = p.reduced_motion;
         p.state.fullscreen = p.fullscreen;
         p.state.cursor = None;
         p.state.animating = false;
+        p.state.next_wake = None;
+        p.state.focus_rect = None;
+        p.state.a11y_skip = !crate::uia_win::is_active();
         p.text.next_frame();
         p.state.a11y_actions.extend(crate::uia_win::take_actions());
+        p.state.a11y_set_values.extend(crate::uia_win::take_set_values());
         let input = std::mem::take(&mut p.input);
         let began = std::time::Instant::now();
         {
@@ -656,93 +724,164 @@ fn paint(hwnd: HWND, hdc: HDC) -> Option<PaintPost> {
         } else {
             None
         };
-        let id = match p.state.cursor.unwrap_or(Cursor::Arrow) {
-            Cursor::Arrow => IDC_ARROW,
-            Cursor::Hand => IDC_HAND,
-            Cursor::Text => IDC_IBEAM,
-            Cursor::ResizeH => IDC_SIZEWE,
-            Cursor::Grab => IDC_SIZEALL,
+        let cidx = match p.state.cursor.unwrap_or(Cursor::Arrow) {
+            Cursor::Arrow => 0,
+            Cursor::Hand => 1,
+            Cursor::Text => 2,
+            Cursor::ResizeH => 3,
+            Cursor::Grab => 4,
         };
-        let next_cursor = unsafe { LoadCursorW(std::ptr::null_mut(), id as LPCWSTR) };
+        let next_cursor = p.cursors[cidx];
         let (mx, my) = p.input.mouse;
         let (lw, lh) = (w as f32 / p.scale.max(0.5), h as f32 / p.scale.max(0.5));
         let in_interior = mx >= 6.0 && mx <= lw - 6.0 && my >= 6.0 && my <= lh - 6.0;
         if next_cursor != p.cursor {
             p.cursor = next_cursor;
-            if in_interior {
+            if in_interior && !p.cursor.is_null() {
                 unsafe { SetCursor(p.cursor) };
             }
         }
+        let now = std::time::Instant::now();
         p.dirty = p.state.animating || p.app.busy() || crate::probing();
-        p.last_frame = std::time::Instant::now();
-        let post = PaintPost {
+        p.next_wake_at = p.state.next_wake.map(|secs| now + std::time::Duration::from_secs_f64(secs.clamp(0.01, 10.0)));
+        p.last_frame = now;
+        // Blit while `p.canvas.px` is still borrowed so no re-entrant resize can invalidate `px`.
+        let (pw, ph) = (p.canvas.w, p.canvas.h);
+        if pw > 0 && ph > 0 && p.canvas.px.len() >= pw.saturating_mul(ph) {
+            let info = BITMAPINFO {
+                bmiHeader: BITMAPINFOHEADER {
+                    biSize: std::mem::size_of::<BITMAPINFOHEADER>() as DWORD,
+                    biWidth: pw as LONG,
+                    biHeight: -(ph as LONG),
+                    biPlanes: 1,
+                    biBitCount: 32,
+                    biCompression: 0,
+                    biSizeImage: 0,
+                    biXPelsPerMeter: 0,
+                    biYPelsPerMeter: 0,
+                    biClrUsed: 0,
+                    biClrImportant: 0,
+                },
+                bmiColors: [0],
+            };
+            unsafe {
+                StretchDIBits(
+                    hdc,
+                    0,
+                    0,
+                    pw as i32,
+                    ph as i32,
+                    0,
+                    0,
+                    pw as i32,
+                    ph as i32,
+                    p.canvas.px.as_ptr() as *const c_void,
+                    &info,
+                    DIB_RGB_COLORS,
+                    SRCCOPY,
+                );
+            }
+        }
+        PaintPost {
             a11y: p.state.a11y_tree.clone(),
             focus: p.state.focus,
             scale: p.scale,
             size: (w as i32, h as i32),
             clip,
             title: new_title,
+            dark_title,
             quit: false,
-        };
-        (p.canvas.px.as_ptr(), p.canvas.w, p.canvas.h, post)
-    });
-    let (px, pw, ph, mut post) = done?;
-    // A top-down 32-bit DIB: negative height, BI_RGB, our 0xAARRGGBB words are BGRA bytes in
-    // memory, which is exactly the DIB layout.
-    let info = BITMAPINFO {
-        bmiHeader: BITMAPINFOHEADER {
-            biSize: std::mem::size_of::<BITMAPINFOHEADER>() as DWORD,
-            biWidth: pw as LONG,
-            biHeight: -(ph as LONG),
-            biPlanes: 1,
-            biBitCount: 32,
-            biCompression: 0,
-            biSizeImage: 0,
-            biXPelsPerMeter: 0,
-            biYPelsPerMeter: 0,
-            biClrUsed: 0,
-            biClrImportant: 0,
-        },
-        bmiColors: [0],
-    };
-    unsafe {
-        StretchDIBits(hdc, 0, 0, pw as i32, ph as i32, 0, 0, pw as i32, ph as i32, px as *const c_void, &info, DIB_RGB_COLORS, SRCCOPY);
-    }
+        }
+    })?;
     crate::drawn_frame();
     post.quit = crate::shown_frame();
     Some(post)
 }
 
-/// Draw a frame now if one is wanted (events, animation or background work) and at least a
-/// frame interval has passed. Returns how long to wait before the next one is due.
-fn frame_if_due(hwnd: HWND) -> std::time::Duration {
-    const INTERVAL: std::time::Duration = std::time::Duration::from_micros(16_667);
-    run_requests(hwnd);
-    let wanted = with(|p| (p.dirty || p.app.busy(), p.last_frame)).unwrap_or((false, std::time::Instant::now()));
-    if !wanted.0 {
-        return std::time::Duration::from_millis(100);
+/// Draw a frame now if one is wanted (events, animation, background work, or expired `next_wake`)
+/// and pace active animations to the DWM compositor vblank (`DwmFlush`) without forcing a global
+/// 1 ms timer tick. Returns the wait timeout in milliseconds (`INFINITE` when completely idle).
+fn frame_if_due(hwnd: HWND, allow_vsync: bool) -> DWORD {
+    if !IN_MODAL.with(|m| m.get()) {
+        run_requests(hwnd);
     }
-    let since = wanted.1.elapsed();
-    if since >= INTERVAL {
+    let now = std::time::Instant::now();
+    let (active, wake_at, last_frame) = with(|p| {
+        let wake_due = p.next_wake_at.is_some_and(|at| now >= at);
+        if wake_due {
+            p.dirty = true;
+            p.next_wake_at = None;
+        }
+        (p.dirty || p.app.busy(), p.next_wake_at, p.last_frame)
+    })
+    .unwrap_or((false, None, now));
+
+    if active {
         unsafe {
             InvalidateRect(hwnd, std::ptr::null(), 0);
             UpdateWindow(hwnd);
         }
-        INTERVAL
+        let still_active = with(|p| p.dirty || p.app.busy()).unwrap_or(false);
+        if still_active {
+            if allow_vsync {
+                // Pace active animations to real display refresh (60/120/144/240 Hz) via DWM vblank.
+                if unsafe { DwmFlush() } >= 0 {
+                    return 0;
+                }
+                // Fallback when DWM composition is unavailable (e.g., basic RDP session).
+                let elapsed = last_frame.elapsed();
+                let target = std::time::Duration::from_micros(16_667);
+                return target.saturating_sub(elapsed).as_millis().max(1) as DWORD;
+            }
+            return 16;
+        }
+        // Re-check `next_wake_at` written during the frame we just painted.
+        let next = with(|p| p.next_wake_at).flatten();
+        if let Some(at) = next {
+            let ms = at.saturating_duration_since(std::time::Instant::now()).as_millis();
+            return (ms.clamp(1, 10_000)) as DWORD;
+        }
+        return if REQUESTS.with(|r| !r.borrow().is_empty()) { 1 } else { INFINITE };
+    }
+
+    if let Some(at) = wake_at {
+        let ms = at.saturating_duration_since(now).as_millis();
+        return (ms.clamp(1, 10_000)) as DWORD;
+    }
+    if REQUESTS.with(|r| !r.borrow().is_empty()) {
+        1
     } else {
-        INTERVAL - since
+        INFINITE
     }
 }
 
-/// Show the file dialogs the app asked for since the last frame.
+/// Show the file dialogs the app asked for since the last frame, guarded against modal re-entrancy.
 fn run_requests(hwnd: HWND) {
+    if IN_MODAL.with(|m| m.get()) {
+        return;
+    }
     let requests: Vec<Request> = REQUESTS.with(|r| r.borrow_mut().drain(..).collect());
+    if requests.is_empty() {
+        return;
+    }
+    struct ModalGuard;
+    impl Drop for ModalGuard {
+        fn drop(&mut self) {
+            IN_MODAL.with(|m| m.set(false));
+        }
+    }
+    IN_MODAL.with(|m| m.set(true));
+    let _guard = ModalGuard;
     for req in requests {
         let picked = match req {
-            Request::Open { folders: true } => browse(hwnd, true),
-            Request::OpenDir => browse(hwnd, false),
-            Request::Open { folders: false } => file_dialog(hwnd, None),
-            Request::Save(name) => file_dialog(hwnd, Some(&name)).map(|p| format!("save:{p}")),
+            Request::Open { folders: true } => com_file_dialog(hwnd, false, None, "Choose a model file")
+                .or_else(|| legacy_file_dialog(hwnd, None)),
+            Request::OpenDir => com_file_dialog(hwnd, true, None, "Choose a folder"),
+            Request::Open { folders: false } => com_file_dialog(hwnd, false, None, "Open")
+                .or_else(|| legacy_file_dialog(hwnd, None)),
+            Request::Save(name) => com_file_dialog(hwnd, false, Some(&name), "Save")
+                .or_else(|| legacy_file_dialog(hwnd, Some(&name)))
+                .map(|p| format!("save:{p}")),
         };
         if let Some(path) = picked.filter(|s| !s.is_empty()) {
             with(|p| {
@@ -758,8 +897,86 @@ fn run_requests(hwnd: HWND) {
     }
 }
 
-/// The classic open/save dialog. With `save` set, it is the save dialog with that name filled in.
-fn file_dialog(hwnd: HWND, save: Option<&str>) -> Option<String> {
+/// Modern Vista+/Windows 11 COM `IFileOpenDialog` / `IFileSaveDialog` (`ole32.dll`), supporting
+/// arbitrary path lengths (no `MAX_PATH` truncation) and native Explorer folder picking.
+/// Returns `None` if cancelled or if COM instantiation fails.
+fn com_file_dialog(hwnd: HWND, pick_folders: bool, save_name: Option<&str>, title: &str) -> Option<String> {
+    unsafe {
+        let mut raw: *mut c_void = std::ptr::null_mut();
+        let (clsid, iid) = if save_name.is_some() {
+            (&CLSID_FILE_SAVE_DIALOG, &IID_IFILE_SAVE_DIALOG)
+        } else {
+            (&CLSID_FILE_OPEN_DIALOG, &IID_IFILE_OPEN_DIALOG)
+        };
+        let hr = CoCreateInstance(clsid, std::ptr::null_mut(), CLSCTX_INPROC_SERVER, iid, &mut raw);
+        if hr < 0 || raw.is_null() {
+            return None;
+        }
+        struct ComRelease(*mut c_void);
+        impl Drop for ComRelease {
+            fn drop(&mut self) {
+                if !self.0.is_null() {
+                    unsafe {
+                        let vt = *(self.0 as *const *const *const c_void);
+                        let release: unsafe extern "system" fn(*mut c_void) -> u32 = std::mem::transmute(*vt.add(2));
+                        release(self.0);
+                    }
+                }
+            }
+        }
+        let _dlg_guard = ComRelease(raw);
+        let vt = *(raw as *const *const *const c_void);
+        let show: unsafe extern "system" fn(*mut c_void, HWND) -> HRESULT = std::mem::transmute(*vt.add(3));
+        let set_options: unsafe extern "system" fn(*mut c_void, DWORD) -> HRESULT = std::mem::transmute(*vt.add(9));
+        let get_options: unsafe extern "system" fn(*mut c_void, *mut DWORD) -> HRESULT = std::mem::transmute(*vt.add(10));
+        let set_file_name: unsafe extern "system" fn(*mut c_void, LPCWSTR) -> HRESULT = std::mem::transmute(*vt.add(15));
+        let set_title: unsafe extern "system" fn(*mut c_void, LPCWSTR) -> HRESULT = std::mem::transmute(*vt.add(17));
+        let get_result: unsafe extern "system" fn(*mut c_void, *mut *mut c_void) -> HRESULT = std::mem::transmute(*vt.add(20));
+
+        let mut opts: DWORD = 0;
+        let _ = get_options(raw, &mut opts);
+        opts |= FOS_FORCEFILESYSTEM | FOS_NOCHANGEDIR | FOS_PATHMUSTEXIST;
+        if save_name.is_some() {
+            opts |= FOS_OVERWRITEPROMPT;
+        } else if pick_folders {
+            opts |= FOS_PICKFOLDERS;
+        } else {
+            opts |= FOS_FILEMUSTEXIST;
+        }
+        let _ = set_options(raw, opts);
+        let wtitle = wide(title);
+        let _ = set_title(raw, wtitle.as_ptr());
+        if let Some(name) = save_name {
+            let wname = wide(name);
+            let _ = set_file_name(raw, wname.as_ptr());
+        }
+        if show(raw, hwnd) < 0 {
+            return None;
+        }
+        let mut item: *mut c_void = std::ptr::null_mut();
+        if get_result(raw, &mut item) < 0 || item.is_null() {
+            return None;
+        }
+        let _item_guard = ComRelease(item);
+        let ivt = *(item as *const *const *const c_void);
+        let get_display_name: unsafe extern "system" fn(*mut c_void, u32, *mut LPWSTR) -> HRESULT =
+            std::mem::transmute(*ivt.add(5));
+        let mut psz: LPWSTR = std::ptr::null_mut();
+        if get_display_name(item, SIGDN_FILESYSPATH, &mut psz) < 0 || psz.is_null() {
+            return None;
+        }
+        let mut len = 0usize;
+        while *psz.add(len) != 0 {
+            len += 1;
+        }
+        let path = String::from_utf16_lossy(std::slice::from_raw_parts(psz, len));
+        CoTaskMemFree(psz as *mut c_void);
+        Some(path)
+    }
+}
+
+/// Fallback open/save dialog if COM `IFileDialog` ever fails to instantiate.
+fn legacy_file_dialog(hwnd: HWND, save: Option<&str>) -> Option<String> {
     let mut buf = vec![0u16; 32768];
     if let Some(name) = save {
         let w = wide(name);
@@ -800,35 +1017,6 @@ fn file_dialog(hwnd: HWND, save: Option<&str>) -> Option<String> {
     Some(narrow(&buf))
 }
 
-/// The folder browser, optionally allowing files too.
-fn browse(hwnd: HWND, include_files: bool) -> Option<String> {
-    let mut display = [0u16; MAX_PATH];
-    let title = wide(if include_files { "Choose a model file or folder" } else { "Choose a folder" });
-    let info = BROWSEINFOW {
-        hwndOwner: hwnd,
-        pidlRoot: std::ptr::null(),
-        pszDisplayName: display.as_mut_ptr(),
-        lpszTitle: title.as_ptr(),
-        ulFlags: BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE | if include_files { BIF_BROWSEINCLUDEFILES } else { 0 },
-        lpfn: std::ptr::null(),
-        lParam: 0,
-        iImage: 0,
-    };
-    unsafe {
-        let pidl = SHBrowseForFolderW(&info);
-        if pidl.is_null() {
-            return None;
-        }
-        let mut path = [0u16; MAX_PATH];
-        let ok = SHGetPathFromIDListW(pidl, path.as_mut_ptr());
-        CoTaskMemFree(pidl);
-        if ok == 0 {
-            return None;
-        }
-        Some(narrow(&path))
-    }
-}
-
 // ---------------------------------------------------------------------------------------------
 // Clipboard
 
@@ -840,13 +1028,16 @@ fn paste(hwnd: HWND) -> String {
         let mut out = String::new();
         let mem = GetClipboardData(CF_UNICODETEXT);
         if !mem.is_null() {
+            let max_units = GlobalSize(mem) / 2;
             let p = GlobalLock(mem) as *const u16;
-            if !p.is_null() {
+            if !p.is_null() && max_units > 0 {
                 let mut n = 0;
-                while *p.add(n) != 0 {
+                while n < max_units && *p.add(n) != 0 {
                     n += 1;
                 }
                 out = String::from_utf16_lossy(std::slice::from_raw_parts(p, n));
+                GlobalUnlock(mem);
+            } else if !p.is_null() {
                 GlobalUnlock(mem);
             }
         }
@@ -891,6 +1082,58 @@ fn dark_mode() -> bool {
     let mut size: DWORD = 4;
     let status = unsafe { RegGetValueW(HKEY_CURRENT_USER, sub.as_ptr(), value.as_ptr(), RRF_RT_REG_DWORD, std::ptr::null_mut(), &mut data as *mut DWORD as *mut c_void, &mut size) };
     status == 0 && data == 0
+}
+
+/// System High-Contrast (`SPI_GETHIGHCONTRAST`) and Reduced-Motion (`SPI_GETCLIENTAREAANIMATION`).
+fn a11y_prefs() -> (bool, bool) {
+    unsafe {
+        let mut hc = HIGHCONTRASTW {
+            cbSize: std::mem::size_of::<HIGHCONTRASTW>() as UINT,
+            dwFlags: 0,
+            lpszDefaultScheme: std::ptr::null_mut(),
+        };
+        let high_contrast = SystemParametersInfoW(SPI_GETHIGHCONTRAST, hc.cbSize, &mut hc as *mut HIGHCONTRASTW as *mut c_void, 0) != 0
+            && (hc.dwFlags & HCF_HIGHCONTRASTON) != 0;
+        let mut anim: BOOL = 1;
+        let reduced_motion = SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &mut anim as *mut BOOL as *mut c_void, 0) != 0 && anim == 0;
+        (high_contrast, reduced_motion)
+    }
+}
+
+/// Read an IME composition or result string from `himc`.
+unsafe fn imm_get_string(himc: HANDLE, index: DWORD) -> Option<String> {
+    let bytes = ImmGetCompositionStringW(himc, index, std::ptr::null_mut(), 0);
+    if bytes <= 0 {
+        return None;
+    }
+    let units = (bytes as usize) / 2;
+    let mut buf = vec![0u16; units];
+    let got = ImmGetCompositionStringW(himc, index, buf.as_mut_ptr() as *mut c_void, (units * 2) as DWORD);
+    if got <= 0 {
+        return None;
+    }
+    let n = ((got as usize) / 2).min(buf.len());
+    Some(String::from_utf16_lossy(&buf[..n]))
+}
+
+/// Place the Windows IME candidate window at the active text field's caret.
+unsafe fn position_ime(hwnd: HWND) {
+    let pos = with(|p| {
+        let r = p.state.focus_rect?;
+        Some(((r.x * p.scale).round() as LONG, (r.bottom() * p.scale).round() as LONG))
+    })
+    .flatten();
+    let Some((x, y)) = pos else { return };
+    let himc = ImmGetContext(hwnd);
+    if !himc.is_null() {
+        let form = COMPOSITIONFORM {
+            dwStyle: CFS_POINT,
+            ptCurrentPos: POINT { x, y },
+            rcArea: RECT::default(),
+        };
+        ImmSetCompositionWindow(himc, &form);
+        ImmReleaseContext(hwnd, himc);
+    }
 }
 
 /// Tell the window manager to draw the title bar dark (Windows 10 1809+ and Windows 11).
@@ -958,7 +1201,7 @@ fn adjust_window_rect(r: &mut RECT, style: DWORD, dpi: UINT) {
 /// systems get the system-wide awareness instead.
 fn enable_dpi_awareness() {
     unsafe {
-        let user32 = LoadLibraryW(wide("user32.dll").as_ptr());
+        let user32 = GetModuleHandleW(wide("user32.dll").as_ptr());
         let f = if user32.is_null() { std::ptr::null() } else { GetProcAddress(user32, c"SetProcessDpiAwarenessContext".as_ptr() as *const u8) };
         if !f.is_null() {
             // `BOOL SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT value);`
@@ -1089,6 +1332,9 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
                 if let Some(title) = post.title {
                     SetWindowTextW(hwnd, wide(&title).as_ptr());
                 }
+                if let Some(dark) = post.dark_title {
+                    apply_dark_title(hwnd, dark);
+                }
                 crate::uia_win::update(hwnd, &post.a11y, post.focus, post.scale, post.size);
                 if post.quit {
                     PostQuitMessage(0);
@@ -1098,7 +1344,20 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
         }
         // The canvas covers everything; nothing to erase.
         WM_ERASEBKGND => 1,
-        WM_GETOBJECT => crate::uia_win::on_get_object(hwnd, w, l).unwrap_or_else(|| DefWindowProcW(hwnd, msg, w, l)),
+        WM_GETOBJECT => match crate::uia_win::on_get_object(hwnd, w, l) {
+            Some(res) => {
+                let need_build = with(|p| {
+                    p.dirty = true;
+                    p.state.a11y_tree.is_empty()
+                })
+                .unwrap_or(false);
+                if need_build {
+                    InvalidateRect(hwnd, std::ptr::null(), 0);
+                }
+                res
+            }
+            None => DefWindowProcW(hwnd, msg, w, l),
+        },
         WM_SIZE => {
             if w != SIZE_MINIMIZED {
                 let (nw, nh) = ((l & 0xFFFF) as usize, ((l >> 16) & 0xFFFF) as usize);
@@ -1118,7 +1377,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
         WM_TIMER => {
             // Keeps frames coming inside the modal loops Windows runs while a window is moved
             // or resized, where our own loop does not get a turn.
-            frame_if_due(hwnd);
+            frame_if_due(hwnd, false);
             0
         }
         WM_MOUSEMOVE => {
@@ -1179,10 +1438,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
             0
         }
         WM_GESTURE => {
-            // Touch-pad and touch-screen pinch: ullArguments is the distance between the fingers.
+            // Touch-pad and touch-screen pinch: LODWORD(ullArguments) is the finger distance.
             let mut info = GESTUREINFO { cbSize: std::mem::size_of::<GESTUREINFO>() as UINT, dwFlags: 0, dwID: 0, hwndTarget: std::ptr::null_mut(), ptsLocation: POINTS::default(), dwInstanceID: 0, dwSequenceID: 0, ullArguments: 0, cbExtraArgs: 0 };
             if GetGestureInfo(l as HANDLE, &mut info) != 0 && info.dwID == GID_ZOOM {
-                let distance = info.ullArguments as f64;
+                let distance = (info.ullArguments & 0xFFFF_FFFF) as u32 as f64;
                 let mut pt = POINT { x: info.ptsLocation.x as LONG, y: info.ptsLocation.y as LONG };
                 ScreenToClient(hwnd, &mut pt);
                 with(|p| {
@@ -1215,13 +1474,18 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
                     Some(k) => p.input.keys.push(k),
                     None => {
                         // Ctrl + letter/digit/shortcut punctuation: WM_CHAR would carry a control
-                        // code or nothing, so the key goes in here for app shortcuts (Ctrl+C, Ctrl+1..9, Ctrl+[, ], ,).
+                        // code or nothing, so the key goes in here for app shortcuts (Ctrl+C, Ctrl+1..9, Ctrl+[, ], , \, -, =, /).
+                        // Windows VK codes 0x41..=0x5A correspond to hardware Latin letters regardless of layout.
                         if p.input.command {
                             let c = match w {
                                 0x41..=0x5A => Some((w as u8).to_ascii_lowercase() as char),
                                 0x30..=0x39 => Some(w as u8 as char),
                                 VK_OEM_COMMA => Some(','),
+                                VK_OEM_MINUS => Some('-'),
+                                VK_OEM_PLUS => Some('='),
+                                VK_OEM_2 => Some('/'),
                                 VK_OEM_4 => Some('['),
+                                VK_OEM_5 => Some('\\'),
                                 VK_OEM_6 => Some(']'),
                                 _ => None,
                             };
@@ -1243,6 +1507,59 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
         }
         WM_KEYUP | WM_SYSKEYUP => {
             with(modifiers);
+            DefWindowProcW(hwnd, msg, w, l)
+        }
+        WM_IME_STARTCOMPOSITION => {
+            position_ime(hwnd);
+            DefWindowProcW(hwnd, msg, w, l)
+        }
+        WM_IME_COMPOSITION => {
+            position_ime(hwnd);
+            let himc = ImmGetContext(hwnd);
+            if !himc.is_null() {
+                let flags = l as DWORD;
+                let mut handled = false;
+                if flags & GCS_RESULTSTR != 0 {
+                    if let Some(committed) = imm_get_string(himc, GCS_RESULTSTR) {
+                        with(|p| {
+                            p.ime_preedit = None;
+                            for c in committed.chars() {
+                                if c >= ' ' && c != '\u{7f}' {
+                                    p.input.text.push(c);
+                                }
+                            }
+                            p.dirty = true;
+                        });
+                    }
+                    handled = true;
+                }
+                if flags & GCS_COMPSTR != 0 {
+                    let comp = imm_get_string(himc, GCS_COMPSTR).filter(|s| !s.is_empty());
+                    with(|p| {
+                        p.ime_preedit = comp;
+                        p.dirty = true;
+                    });
+                    handled = true;
+                }
+                if flags == 0 {
+                    with(|p| {
+                        p.ime_preedit = None;
+                        p.dirty = true;
+                    });
+                    handled = true;
+                }
+                ImmReleaseContext(hwnd, himc);
+                if handled {
+                    return 0;
+                }
+            }
+            DefWindowProcW(hwnd, msg, w, l)
+        }
+        WM_IME_ENDCOMPOSITION => {
+            with(|p| {
+                p.ime_preedit = None;
+                p.dirty = true;
+            });
             DefWindowProcW(hwnd, msg, w, l)
         }
         WM_CHAR => {
@@ -1324,13 +1641,36 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
         }
         WM_SETTINGCHANGE => {
             let dark = dark_mode();
-            with(|p| {
+            let (hc, rm) = a11y_prefs();
+            let eff_dark = with(|p| {
+                let mut changed = false;
                 if p.dark != dark {
                     p.dark = dark;
-                    apply_dark_title(hwnd, p.app.appearance().unwrap_or(dark));
+                    changed = true;
+                }
+                if p.high_contrast != hc {
+                    p.high_contrast = hc;
+                    changed = true;
+                }
+                if p.reduced_motion != rm {
+                    p.reduced_motion = rm;
+                    changed = true;
+                }
+                if changed {
                     p.dirty = true;
                 }
-            });
+                let eff = p.app.appearance().unwrap_or(dark);
+                if eff != p.last_effective_dark {
+                    p.last_effective_dark = eff;
+                    Some(eff)
+                } else {
+                    None
+                }
+            })
+            .flatten();
+            if let Some(d) = eff_dark {
+                apply_dark_title(hwnd, d);
+            }
             0
         }
         WM_GETMINMAXINFO => {
@@ -1367,12 +1707,15 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
                 p.input.shift = false;
                 p.input.option = false;
                 p.input.down = false;
+                p.ime_preedit = None;
                 p.dirty = true;
             });
             0
         }
         WM_CLOSE => {
-            DestroyWindow(hwnd);
+            if with(|p| p.app.should_close()).unwrap_or(true) {
+                DestroyWindow(hwnd);
+            }
             0
         }
         WM_DESTROY => {
@@ -1395,7 +1738,6 @@ impl Drop for WinRuntimeGuard {
             if self.com_init {
                 CoUninitialize();
             }
-            timeEndPeriod(1);
         }
     }
 }
@@ -1404,7 +1746,6 @@ impl Drop for WinRuntimeGuard {
 pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
     enable_dpi_awareness();
     let _guard = unsafe {
-        timeBeginPeriod(1);
         let hr = CoInitializeEx(std::ptr::null_mut(), COINIT_APARTMENTTHREADED);
         WinRuntimeGuard { com_init: hr >= 0 }
     };
@@ -1442,7 +1783,9 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         return;
     }
     let dark = dark_mode();
-    apply_dark_title(hwnd, app.appearance().unwrap_or(dark));
+    let eff_dark = app.appearance().unwrap_or(dark);
+    apply_dark_title(hwnd, eff_dark);
+    let (high_contrast, reduced_motion) = a11y_prefs();
     let mut owned_icons = Vec::new();
     if let Some((w, h, px)) = app.icon_pixels() {
         for (which, size) in [(ICON_BIG, 32), (ICON_SMALL, 16)] {
@@ -1456,6 +1799,15 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
     }
     unsafe { DragAcceptFiles(hwnd, 1) };
     let scale = window_scale(hwnd);
+    let cursors = unsafe {
+        [
+            LoadCursorW(std::ptr::null_mut(), IDC_ARROW as LPCWSTR),
+            LoadCursorW(std::ptr::null_mut(), IDC_HAND as LPCWSTR),
+            LoadCursorW(std::ptr::null_mut(), IDC_IBEAM as LPCWSTR),
+            LoadCursorW(std::ptr::null_mut(), IDC_SIZEWE as LPCWSTR),
+            LoadCursorW(std::ptr::null_mut(), IDC_SIZEALL as LPCWSTR),
+        ]
+    };
 
     PLATFORM.with(|p| {
         *p.borrow_mut() = Some(Platform {
@@ -1468,12 +1820,18 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
             started: std::time::Instant::now(),
             title: title.to_string(),
             dirty: true,
-            cursor: unsafe { LoadCursorW(std::ptr::null_mut(), IDC_ARROW as LPCWSTR) },
+            cursor: cursors[0],
+            cursors,
             scale,
             surrogate: None,
+            ime_preedit: None,
             pinch: None,
             last_frame: std::time::Instant::now() - std::time::Duration::from_secs(1),
+            next_wake_at: None,
             dark,
+            last_effective_dark: eff_dark,
+            high_contrast,
+            reduced_motion,
             fullscreen: false,
             saved_style: WS_OVERLAPPEDWINDOW,
             saved_placement: WINDOWPLACEMENT::default(),
@@ -1486,8 +1844,8 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         UpdateWindow(hwnd);
     }
 
-    // The loop: handle every pending message, draw a frame if one is due, then sleep until the
-    // next frame is due or a message arrives.
+    // The loop: handle every pending message, draw a frame if one is due (paced via DwmFlush
+    // while active), then block cleanly until the next wakeup or message arrives.
     let mut msg = MSG { hwnd: std::ptr::null_mut(), message: 0, wParam: 0, lParam: 0, time: 0, pt: POINT::default() };
     'outer: loop {
         unsafe {
@@ -1499,8 +1857,10 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
                 DispatchMessageW(&msg);
             }
         }
-        let wait = frame_if_due(hwnd);
-        unsafe { MsgWaitForMultipleObjectsEx(0, std::ptr::null(), wait.as_millis().max(1) as DWORD, QS_ALLINPUT, MWMO_INPUTAVAILABLE) };
+        let wait_ms = frame_if_due(hwnd, true);
+        if wait_ms > 0 {
+            unsafe { MsgWaitForMultipleObjectsEx(0, std::ptr::null(), wait_ms, QS_ALLINPUT, MWMO_INPUTAVAILABLE) };
+        }
     }
     PLATFORM.with(|p| *p.borrow_mut() = None);
     for icon in owned_icons {

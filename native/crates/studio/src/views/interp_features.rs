@@ -100,6 +100,9 @@ pub struct Features {
     sae_note: String,
     sae_run: Option<Job<Arc<SaeRun>>>,
     sae_token: Option<usize>,
+    /// Cached `(sae_name, feature_idx, promoted, suppressed)` for the right-hand feature dashboard
+    /// so we don't recompute `final_norm + unembed` on every frame.
+    sae_dir_cache: Option<(String, usize, Vec<(u32, f32)>, Vec<(u32, f32)>)>,
     steer: f32,
     steer_job: Option<Job<(String, String)>>,
     train: Option<(Job<String>, Arc<Mutex<Vec<Point>>>)>,
@@ -137,6 +140,7 @@ impl Default for Features {
             sae_note: String::new(),
             sae_run: None,
             sae_token: None,
+            sae_dir_cache: None,
             steer: 8.0,
             steer_job: None,
             train: None,
@@ -174,6 +178,7 @@ impl Features {
                 self.sae_note = format!("{} · {} · {} {}", s.name, s.hook.name(), s.d_sae, tr("features"));
                 self.sae = Some(s);
                 self.sae_run = None;
+                self.sae_dir_cache = None;
                 self.sae_load = None;
                 false
             }
@@ -249,9 +254,18 @@ impl Features {
                 };
                 let result = match (kind, sae) {
                     (3, Some(s)) => {
+                        if s.d_in != e.model.hidden {
+                            return Err(trf("This SAE reads {} values; this model's stream has {}.", &[&s.d_in, &e.model.hidden]));
+                        }
+                        if s.d_sae == 0 {
+                            return Err(tr("This SAE has no features."));
+                        }
                         let f = feature.min(s.d_sae - 1);
                         let measure = |t: &Trace, n: usize| -> Vec<f32> {
                             let x = s.hook.read(t).unwrap_or_default();
+                            if x.is_empty() || x.len() < n * s.d_in {
+                                return vec![0.0; n];
+                            }
                             let feats = s.encode(&x, n);
                             (0..n).map(|i| feats[i * s.d_sae + f]).collect()
                         };
@@ -291,11 +305,20 @@ impl Features {
                 if s.d_in != e.model.hidden {
                     return Err(trf("This SAE reads {} values; this model's stream has {}.", &[&s.d_in, &e.model.hidden]));
                 }
+                if s.d_sae == 0 {
+                    return Err(tr("This SAE has no features."));
+                }
                 let ids = e.tokenizer.with_start(e.tokenizer.encode(&text));
+                if ids.is_empty() {
+                    return Err(tr("The prompt is empty."));
+                }
                 let mut trace = Trace::default();
                 e.model.forward(&ids, &mut e.model.new_cache(), &Controls::default(), s.hook.record(), &mut trace).map_err(|x| x.to_string())?;
                 let x = s.hook.read(&trace).ok_or_else(|| tr("The model has no such hook point."))?;
                 let n = ids.len();
+                if x.is_empty() || x.len() < n * s.d_in {
+                    return Err(tr("The model has no such hook point."));
+                }
                 let f = s.encode(&x, n);
                 let (mse, l0, explained) = sae::quality(&s, &x, n);
                 let active = (0..n).map(|i| modeldive_engine::inspect::top_k(&f[i * s.d_sae..(i + 1) * s.d_sae], 8).into_iter().filter(|x| x.1 > 0.0).map(|(k, v)| (k as usize, v)).collect()).collect();
@@ -399,7 +422,7 @@ fn draw_examples(ui: &mut Ui, wid: u64, r: Rect, examples: &[Example], pieces: &
         let mut y = a.y;
         for (k, (e, p)) in examples.iter().zip(pieces).enumerate() {
             ui.label(Rect::new(a.x, y + 4.0, 70.0, 18.0), &format!("{:.2}", e.max), 12.0, Font::Mono, t.ink2);
-            let fill = |i: usize| -> Color { let v = e.acts.get(i).copied().unwrap_or(0.0) / top; if v > 0.0 { t.diverging(0.5 + 0.5 * v.min(1.0)) } else { t.wash } };
+            let fill = |i: usize| -> Color { let v = e.acts.get(i).copied().unwrap_or(0.0) / top; if v > 0.0 { t.diverging(v.min(1.0)) } else { t.wash } };
             let tip = |i: usize| trf("“{}”: {}", &[&crate::components::tokens::plain(&p[i]), &format!("{:.3}", e.acts.get(i).copied().unwrap_or(0.0))]);
             let (_, h) = chips(ui, Rect::new(a.x + 76.0, y, a.w - 76.0, 400.0), p, &fill, Some(e.at), None, &tip);
             y += h + 10.0;
@@ -437,9 +460,13 @@ impl View for Features {
         self.sae_note.clear();
         self.sae_run = None;
         self.sae_token = None;
+        self.sae_dir_cache = None;
         self.train = None;
         self.metrics = None;
         self.steer_job = None;
+    }
+    fn syncs_workspace(&self) -> bool {
+        true
     }
     fn busy(&self) -> bool {
         self.scan.as_ref().is_some_and(|s| s.job.result.is_none()) || self.sae_run.as_ref().is_some_and(|j| j.result.is_none()) || self.train.as_ref().is_some_and(|j| j.0.result.is_none()) || self.metrics.as_ref().is_some_and(|j| j.result.is_none()) || self.steer_job.as_ref().is_some_and(|j| j.result.is_none())
@@ -796,14 +823,25 @@ impl Features {
         }
         // Right: the chosen feature's dashboard.
         let Some(s) = self.sae.clone() else { return };
+        if s.d_sae == 0 {
+            return;
+        }
         let f: usize = self.feature.trim().parse::<usize>().unwrap_or(0).min(s.d_sae - 1);
         ui.label(Rect::new(right.x, right.y, 80.0, 20.0), &tr("Feature"), 14.0, Font::Bold, t.ink);
         ui.text_field(id("features-feature"), Rect::new(right.x + 70.0, right.y - 4.0, 90.0, 28.0), &mut self.feature, "0");
-        // What the decoder direction writes: its product with the output head.
-        let logits = e.model.unembed(s.direction(f), 1);
-        let up = modeldive_engine::inspect::top_k(&logits, 8);
-        let neg: Vec<f32> = logits.iter().map(|v| -v).collect();
-        let down = modeldive_engine::inspect::top_k(&neg, 8);
+        if s.d_in != e.model.hidden {
+            ui.label(Rect::new(right.x, right.y + 34.0, right.w, 24.0), &trf("This SAE reads {} values; this model's stream has {}.", &[&s.d_in, &e.model.hidden]), 12.0, Font::Regular, t.warning);
+            return;
+        }
+        // What the decoder direction writes: its product through final_norm gain and the output head (cached per feature).
+        if !self.sae_dir_cache.as_ref().is_some_and(|(n, idx, _, _)| n == &s.name && *idx == f) {
+            let logits = super::f3d_bio::direct_logit_effect(&e.model, s.direction(f));
+            let up = modeldive_engine::inspect::top_k(&logits, 8);
+            let neg: Vec<f32> = logits.iter().map(|v| -v).collect();
+            let down = modeldive_engine::inspect::top_k(&neg, 8);
+            self.sae_dir_cache = Some((s.name.clone(), f, up, down));
+        }
+        let (_, _, up, down) = self.sae_dir_cache.as_ref().unwrap();
         let mut y = right.y + 30.0;
         ui.label(Rect::new(right.x, y, right.w, 18.0), &tr("Tokens it promotes (decoder direction · output head)"), 12.0, Font::Bold, t.ink2);
         y += 20.0;
@@ -811,15 +849,15 @@ impl Features {
             let w = right.w / 4.0;
             for (k, (id, v)) in items.iter().enumerate() {
                 let c = Rect::new(right.x + (k % 4) as f32 * w, y + (k / 4) as f32 * 26.0, w - 4.0, 22.0);
-                ui.canvas.fill_round_rect(c, 3.0, if positive { t.diverging(0.8) } else { t.diverging(0.2) });
+                ui.canvas.fill_round_rect(c, 3.0, if positive { t.diverging(0.8) } else { t.diverging(-0.8) });
                 ui.label_center(c, &format!("{} {:+.2}", util::visible(&e.tokenizer.decode(&[*id], false)), if positive { *v } else { -*v }), 11.0, Font::Mono, Color::WHITE);
             }
         };
-        row_items(ui, y, &up, true);
+        row_items(ui, y, up, true);
         y += 56.0;
         ui.label(Rect::new(right.x, y, right.w, 18.0), &tr("Tokens it suppresses"), 12.0, Font::Bold, t.ink2);
         y += 20.0;
-        row_items(ui, y, &down, false);
+        row_items(ui, y, down, false);
         y += 60.0;
         // Steering.
         ui.label(Rect::new(right.x, y, 140.0, 20.0), &trf("Steer: strength {}", &[&format!("{:.1}", self.steer)]), 12.0, Font::Bold, t.ink2);
@@ -944,7 +982,7 @@ impl Features {
         let ev: Vec<f32> = pts.iter().map(|p| p.explained).collect();
         let dead: Vec<f32> = pts.iter().map(|p| p.dead).collect();
         mini_chart(ui, cells[0], &tr("Reconstruction MSE"), &mse, &steps, t.series);
-        mini_chart(ui, cells[1], &tr("L0 (active features per token)"), &l0, &steps, t.diverging(0.15));
+        mini_chart(ui, cells[1], &tr("L0 (active features per token)"), &l0, &steps, t.diverging(-0.75));
         mini_chart(ui, cells[2], &tr("Explained variance"), &ev, &steps, t.diverging(0.85));
         mini_chart(ui, cells[3], &tr("Dead features (fraction)"), &dead, &steps, t.muted);
     }
@@ -986,7 +1024,7 @@ impl Features {
             let cos: Vec<f32> = res.drift.iter().map(|d| d.1).collect();
             ui.label(Rect::new(right.x, right.y, right.w, 18.0), &tr("Drift per layer against the other checkpoint (same tokens)"), 12.0, Font::Bold, t.ink2);
             let (a, b) = (tr("CKA"), tr("mean cosine"));
-            charts::line_chart(ui, Rect::new(right.x, right.y + 22.0, right.w, 240.0), &[Series { name: &a, values: &cka, color: t.series }, Series { name: &b, values: &cos, color: t.diverging(0.15) }], &|i| if i == 0 { tr("embed") } else { format!("{}", i - 1) });
+            charts::line_chart(ui, Rect::new(right.x, right.y + 22.0, right.w, 240.0), &[Series { name: &a, values: &cka, color: t.series }, Series { name: &b, values: &cos, color: t.diverging(-0.75) }], &|i| if i == 0 { tr("embed") } else { format!("{}", i - 1) });
         }
         if let Some(c) = &res.classes {
             let sep: Vec<f32> = c.get("separation").and_then(Json::as_array).map(|a| a.iter().filter_map(Json::as_f64).map(|v| v as f32).collect()).unwrap_or_default();

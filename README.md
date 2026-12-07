@@ -29,7 +29,7 @@
 [![3-D & WebXR](https://img.shields.io/badge/Spatial-3--D%20World%20%26%20WebXR%20VR-6366f1.svg)](#3-d-walk-inside-world--webxr-vrar)
 [![OpenAI & MCP](https://img.shields.io/badge/API-OpenAI%20%2Fv1%20%26%20MCP%20Server-0284c7.svg)](#local-ai-assistant-openai-api-mcp--cli)
 
-[![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--1m-catalogue)
+[![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--custom-catalogues)
 [![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
 [![Tests](https://img.shields.io/badge/Tests-830%2B%20Passing-brightgreen.svg)](scripts/check_all.sh)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)
@@ -81,7 +81,7 @@ ModelDive isn't a static weight viewer — **every major workflow runs live, str
 | **Live 3-D World & WebXR VR/AR** | Step inside a running model in first person (native Metal 3-D or local Quest WebXR VR/AR). Drag **Temperature / Top-k / Top-p** to reshape the sampler landscape at 60–120 fps, grab **3-D steering vectors** to intervene live, or walk through multi-model halls and saved AR rooms. |
 | **Live Typeset LaTeX Math & Physics Lab** | Watch real tensor values flow through typeset equations on every token and training step, scrub AdamW gradient descent with morphing heatmaps, tweak individual weights or LoRA deltas live, and inspect live PDE residuals. |
 | **Live 3-D Datasets, Training & Agent Lab** | Stream rows into GPU-instanced **3-D UMAP/t-SNE point clouds**, track live **3-D loss landscapes** during LoRA / QLoRA / DPO fine-tuning, and watch animated **Agent Lab** node wires light up with live token usage, cache hits, and cost curves. |
-| **Live CellGemma (Single-Cell Perturbation)** | Dedicated live visualiser for **Google DeepMind CellGemma (`google/cellgemma-e4b`)**: choose Cellular Context (`Clinical TME` / `Primary Cells` / `Cell Lines`) and Perturbation (`Chemical` / `Cytokines` / `Clinical` / `Genetic`), watch animated fibers pulse through the **CellGemma** orb as `+GENE` / `−GENE` residual tokens stream, and inspect **Diff. Expression**, **Perturbation Effects**, **Obs. vs. Pred.** ($r / R^2$), and 3-D WebXR gene constellations. |
+| **Live CellGemma (Single-Cell Perturbation)** | Dedicated live visualiser for **Google DeepMind CellGemma (`google/cellgemma-e4b`)**: choose Cellular Context (`Clinical TME` / `Primary Cells` / `Cell Lines`) and Perturbation (`Chemical` / `Cytokines` / `Clinical` / `Genetic`), watch animated fibers pulse through the **CellGemma** orb as Stage 1 `+GENE` / `−GENE` residual tokens stream, and inspect quantitative **Diff. Expression**, **Perturbation Effects**, **Obs. vs. Pred.** ($r / R^2$, driven by a Stage 2 `ExpressionDecoder` or observed `.h5ad` baseline), and 3-D WebXR gene constellations. |
 | **Live Algorithms & Structural Biology** | Step through **1,041+ animated algorithms** with live operation counters, head-to-head races, and $R^2$ complexity fits; brush sequence alignments and explore **3-D DeepMind AlphaFold & PDB protein structures** with pLDDT confidence, PAE domain maps, and ESM contact/mutation overlays. |
 
 ---
@@ -90,7 +90,7 @@ ModelDive isn't a static weight viewer — **every major workflow runs live, str
 
 <div align="center">
 
-[Native Engine](#zero-dependency-native-engine) · [Guided Tour & Inline Help](#interactive-tour-sidebar-icons--inline-guides) · [3-D World & VR](#3-d-walk-inside-world--webxr-vrar) · [Formats & Families](#every-format--model-family) · [1,041+ Algorithms](#1041-interactive-algorithms--1m-catalogue) · [Bioinformatics & CellGemma](#bioinformatics-deepmind-alphafold-db--cellgemma-suite) · [Convert, Quantise & Train](#convert-quantise-merge--fine-tune) · [AI Assistant, API & MCP](#local-ai-assistant-openai-api-mcp--cli) · [Languages & A11y](#internationalisation--accessibility)
+[Native Engine](#zero-dependency-native-engine) · [Guided Tour & Inline Help](#interactive-tour-sidebar-icons--inline-guides) · [3-D World & VR](#3-d-walk-inside-world--webxr-vrar) · [Formats & Families](#every-format--model-family) · [1,041+ Algorithms](#1041-interactive-algorithms--custom-catalogues) · [Bioinformatics & CellGemma](#bioinformatics-deepmind-alphafold-db--cellgemma-suite) · [Convert, Quantise & Train](#convert-quantise-merge--fine-tune) · [AI Assistant, API & MCP](#local-ai-assistant-openai-api-mcp--cli) · [Languages & A11y](#internationalisation--accessibility)
 
 </div>
 
@@ -102,9 +102,9 @@ Every format parser, math kernel, neural runner, 2-D/3-D renderer, LaTeX typeset
 
 | Platform | Native OS Frameworks (Direct FFI) | Key Runtime Guarantees |
 | :--- | :--- | :--- |
-| **macOS** *(Apple Silicon & Intel)* | AppKit, Metal, CoreText, AVFoundation, Accelerate, Keychain | Native top-edge Window Fill & Tiling, Retina 2× rendering, VoiceOver |
-| **Windows** *(x86\_64 MSVC)* | Win32, DirectWrite, GDI, Media Foundation | Zero external DLLs or Python runtime required |
-| **Linux** *(x86\_64)* | Native Wayland & X11, HarfBuzz / FreeType / fontconfig, PulseAudio / ALSA | Lightweight single-binary packaging (`.deb` / AppImage) |
+| **macOS** *(Apple Silicon & Intel)* | AppKit, Metal, CoreText, AVFoundation, Accelerate, Keychain | Zero-copy `IOSurface` 120 Hz ProMotion, Retina 2× rendering, VoiceOver |
+| **Windows** *(x86\_64 MSVC)* | Win32, DirectWrite, WIC, Media Foundation, COM Dialogs, Credential Manager, UI Automation | Native `MapViewOfFile` mmap, `DwmFlush` vsync, MSI `PATH`, zero external DLLs or Python |
+| **Linux** *(x86\_64)* | Native Wayland & X11, HarfBuzz / FreeType / fontconfig, XDG Desktop Portal, Secret Service D-Bus, PulseAudio / ALSA | Pure-Rust PNG / JPEG / FLAC decoders, Ubuntu 22.04 glibc baseline, `.deb` / AppImage |
 
 > [!TIP]
 > **Instant & Safe on Multi-GB Checkpoints:** Files are memory-mapped with flat RAM usage, zero telemetry, and a restricted PyTorch pickle scanner that reads tensor layouts safely without ever executing embedded Python bytecode.
@@ -159,13 +159,13 @@ ModelDive natively reads **36 model formats** without Python, executes **13 mode
 
 ---
 
-### 1,041+ Interactive Algorithms & 1M+ Catalogue
+### 1,041+ Interactive Algorithms & Custom Catalogues
 
 Learn, benchmark, and compare classic and modern computer science & biology algorithms with real execution traces.
 
 | Domain Coverage | Interactive Capabilities |
 | :--- | :--- |
-| Sorting · Searching · Graphs · Dynamic Programming · Computational Geometry · String Matching · Cryptography · Compression · Numerical Methods · Machine Learning · Structural & Computational Biology | Step-by-step animated playback · Live operation counters (`comparisons`, `swaps`, `reads`, `writes`) · Head-to-head **Algorithm Races** · Empirical complexity curve fitting ($R^2$ vs. theoretical $O(\cdot)$) · 3-D visualisations · Searchable **1M+ algorithm catalogue** |
+| Sorting · Searching · Graphs · Dynamic Programming · Computational Geometry · String Matching · Cryptography · Compression · Numerical Methods · Machine Learning · Structural & Computational Biology | Step-by-step animated playback · Live operation counters (`comparisons`, `swaps`, `reads`, `writes`) · Head-to-head **Algorithm Races** · Empirical complexity curve fitting ($R^2$ vs. theoretical $O(\cdot)$) · 3-D visualisations · Binary-indexed `.algocat` custom algorithm catalogues |
 
 ---
 
@@ -178,8 +178,8 @@ ModelDive brings native computational biology, protein structure analysis, and s
 | ![Live CellGemma dark](docs/screenshots/live_cell_dark.jpg) | ![AlphaFold p53 3-D dark](docs/screenshots/bio_alphafold_dark.jpg) |
 
 - **DeepMind AlphaFold DB, UniProtKB, RCSB PDB & InterPro** — Search proteins by gene or name on UniProt, fetch **AlphaFold predicted 3-D structures (`mmCIF`) + PAE matrices** and **experimental RCSB PDB structures** natively (local disk cache, honours offline mode), and overlay **InterPro** domain annotations.
-- **Google DeepMind CellGemma (`google/cellgemma-e4b`)** — Auto-detects CellGemma checkpoints (Gemma 4 E4B backbone + extended HGNC gene vocabulary + Stage 2 `decoders/<dataset>/` `ExpressionDecoder` MLPs), builds structured single-cell prompts from presets or AnnData (`.h5ad`) cells, streams live `+GENE` / `−GENE` residual shifts ($\text{Cell Response} - \text{Mean} = \text{Residual Response}$), and plots **Diff. Expression**, **Perturbation Effects**, **Obs. vs. Pred.** ($r / R^2$), and 3-D WebXR gene constellations.
-- **Structural Analysis & 33 Traced Bio Algorithms** — Interactive 3-D **pLDDT confidence colouring** (Very High / Confident / Low / Very Low + IDR disorder warnings), **PAE rigid domain segmentation & heatmap**, **TM-score / GDT-TS / RMSD / lDDT** structural superposition, **DSSP secondary structure & Ramachandran $(\phi,\psi)$**, **Relative Contact Order**, **3Di structural alphabet alignment**, **Kyte–Doolittle hydropathy & isoelectric point**, **Turner 2004** nearest-neighbour RNA folding, and a built-in **ESM-2** protein language model runner.
+- **Google DeepMind CellGemma (`google/cellgemma-e4b`)** — Auto-detects CellGemma checkpoints (Gemma 4 E4B backbone + extended HGNC gene vocabulary + optional Stage 2 `decoders/<dataset>/` `ExpressionDecoder` MLPs), builds structured single-cell prompts from presets or AnnData (`.h5ad`) cells, streams Stage 1 `+GENE` / `−GENE` residual perturbation shifts ($\text{Cell Response} - \text{Mean} = \text{Residual Response}$), and plots **Diff. Expression**, **Perturbation Effects**, **Obs. vs. Pred.** ($r / R^2$ when paired with a Stage 2 decoder or observed `.h5ad` baseline), and 3-D WebXR gene constellations.
+- **Structural Analysis & 33 Traced Bio Algorithms** — Interactive 3-D **pLDDT confidence colouring** (Very High / Confident / Low / Very Low + IDR disorder warnings), **PAE rigid domain segmentation (Leiden graph clustering) & heatmap**, **TM-score / GDT-TS / RMSD / lDDT** structural superposition, **DSSP secondary structure & Ramachandran $(\phi,\psi)$**, **Relative Contact Order**, **3Di-inspired local-frame structural alphabet alignment**, **Kyte–Doolittle hydropathy & Bjellqvist isoelectric point**, **compact Turner 2004** nearest-neighbour RNA folding, and a built-in **ESM-2** protein language model runner.
 - **Native Bio File Readers (Zero External Tools)** — `FASTA`, `FASTQ`, `SAM`, `BAM`, `CRAM v3.0 & v3.1` (rANS Nx16, Arithmetic, FQZcomp, `tok3`, `.crai` slice streaming), `VCF`, `BCF`, `GFF/GTF`, `BED`, `CSIv1` (`.csi` for $>512\text{ Mb}$ chromosomes), `PDB`, `mmCIF`, `Newick`, `AnnData` (`.h5ad`), and `mzML`.
 
 ---
@@ -252,7 +252,7 @@ curl http://127.0.0.1:8765/v1/chat/completions \
 ### Internationalisation & Accessibility
 
 - **25 Built-In Languages** — Full UI, tour, and inline guide localisation, including native **Right-to-Left (RTL)** layout mirroring for **Arabic (`ar`)**, **Hebrew (`he`)**, **Persian (`fa`)**, and **Urdu (`ur`)**.
-- **WCAG AA Contrast & Keyboard-First UX** — Tuned Light and Dark themes ($\ge 4.5:1$ text contrast), VoiceOver / accessibility tree sync, Command Palette (`⌘K`), and self-contained offline HTML replay exports.
+- **WCAG AA Contrast & Keyboard-First UX** — Tuned Light, Dark, and High-Contrast themes ($\ge 4.5:1$ text contrast), Reduced-Motion support, native OS accessibility trees (macOS VoiceOver / Windows UI Automation / Linux AT-SPI2), Command Palette (`⌘K`), and self-contained offline HTML replay exports.
 
 ---
 
@@ -283,7 +283,7 @@ Download a prebuilt native desktop installer straight from [**GitHub Releases**]
 <details>
 <summary><strong>First-launch tip on macOS Gatekeeper & Windows SmartScreen (open-source unsigned builds)</strong></summary>
 
-- **macOS:** Community builds are ad-hoc signed without a paid Apple Developer notarization certificate. On first open, either **Right-Click → Open** (or **System Settings → Privacy & Security → Open Anyway**), or clear the download quarantine flag once in Terminal:
+- **macOS:** Community builds are ad-hoc signed without a paid Apple Developer notarization certificate. On macOS 15 Sequoia and newer, try opening the app once and then click **System Settings → Privacy & Security → Open Anyway**, or clear the download quarantine flag once in Terminal:
   ```bash
   xattr -dr com.apple.quarantine /Applications/ModelDive.app
   ```
@@ -308,7 +308,7 @@ cargo build --release
 | :--- | :--- |
 | **macOS** *(Apple Silicon & Intel)* | None (uses Xcode Command Line Tools + system frameworks) |
 | **Windows** *(x86\_64 MSVC)* | None (uses standard MSVC + Win32 / DirectWrite / Media Foundation) |
-| **Linux** *(x86\_64)* | X11 dev headers: `sudo apt-get install libx11-dev` *(Debian/Ubuntu)* or `sudo dnf install libX11-devel` *(Fedora)* |
+| **Linux** *(x86\_64)* | X11 dev headers at compile time: `sudo apt-get install libx11-dev` *(Debian/Ubuntu)* or `sudo dnf install libX11-devel` *(Fedora)* — Wayland, XKB, FreeType, HarfBuzz, fontconfig, D-Bus, OpenSSL, and audio libs are loaded dynamically at runtime |
 
 ### 3. Practical Cookbook Examples
 
@@ -398,8 +398,8 @@ flowchart TB
     ANALYSIS --> CORE
 
     UI -.-> MAC["macOS: AppKit · Metal · CoreText · Accelerate"]
-    UI -.-> WIN["Windows: Win32 · DirectWrite · GDI · Media Foundation"]
-    UI -.-> LIN["Linux: Wayland / X11 · HarfBuzz / FreeType · PulseAudio"]
+    UI -.-> WIN["Windows: Win32 · DirectWrite · WIC · Media Foundation · Credential Manager"]
+    UI -.-> LIN["Linux: Wayland / X11 · HarfBuzz / FreeType · XDG Portal · Secret Service"]
 ```
 
 | Crate | Path | Responsibility |

@@ -26,21 +26,44 @@ const STRONGEST: [&str; 4] = [mark("Strongest previous-token heads"), mark("Stro
 pub struct Scores {
     layers: usize,
     heads: usize,
+    /// Whether layer `l` actually has attention (false for Mamba / RWKV / DeltaNet / ShortConv blocks).
+    has_attn: Vec<bool>,
     s: Vec<[f32; 4]>,
     length: usize,
 }
 
 fn classify(engine: &Engine, length: usize, p: &crate::jobs::Progress) -> Result<Scores, String> {
     let model = &engine.model;
+    let layers = model.layers();
+    let has_attn: Vec<bool> = model
+        .blocks
+        .iter()
+        .map(|b| b.attention.heads > 0 && b.conv.is_none() && b.delta.is_none() && b.mamba.is_none() && b.recur.is_none())
+        .collect();
+    let heads = model.blocks.iter().zip(&has_attn).filter(|(_, &a)| a).map(|(b, _)| b.attention.heads).max().unwrap_or(0);
+    if layers == 0 || heads == 0 {
+        return Err(tr("This model has no attention layers to classify."));
+    }
     // Ordinary vocabulary tokens drawn with a fixed seed, so runs are repeatable.
-    let pool: Vec<u32> = engine.tokenizer.encode(" the of and to in is was for that on with as by at from his her they which are this be had not but have one were an all their there been has when who more no if out so said what up its about into than them can only other new some could time these two may first then do any like my now over such our man me even most made after also did many before must through back years where much your way well down should because each just those people how too little state good very make world still own see men work long get here between both life being under never day same another know while last might us great old year off come since against go came right used take three").into_iter().filter(|&t| (t as usize) < model.vocab).collect();
+    let mut pool: Vec<u32> = engine.tokenizer.encode(" the of and to in is was for that on with as by at from his her they which are this be had not but have one were an all their there been has when who more no if out so said what up its about into than them can only other new some could time these two may first then do any like my now over such our man me even most made after also did many before must through back years where much your way well down should because each just those people how too little state good very make world still own see men work long get here between both life being under never day same another know while last might us great old year off come since against go came right used take three").into_iter().filter(|&t| (t as usize) < model.vocab).collect();
+    if pool.is_empty() {
+        let bos = engine.tokenizer.start_token.or(engine.tokenizer.bos);
+        pool = (0..model.vocab.min(512) as u32)
+            .filter(|t| Some(*t) != bos && !engine.tokenizer.eos.contains(t))
+            .skip(4)
+            .take(128)
+            .collect();
+    }
+    if pool.is_empty() {
+        return Err(tr("The tokenizer gave no ordinary words to probe with."));
+    }
     let mut rng = 0x2545F4914F6CDD1Du64;
     let random: Vec<u32> = (0..length)
         .map(|_| {
             rng ^= rng << 13;
             rng ^= rng >> 7;
             rng ^= rng << 17;
-            pool[(rng % pool.len().max(1) as u64) as usize]
+            pool[(rng % pool.len() as u64) as usize]
         })
         .collect();
     let mut ids = Vec::with_capacity(2 * length + 1);
@@ -53,14 +76,20 @@ fn classify(engine: &Engine, length: usize, p: &crate::jobs::Progress) -> Result
     p.set(0.2, tr("Reading random tokens twice"));
     let probe = inspect::probe(model, &ids, &Default::default(), inspect::record_all()).map_err(|e| e.to_string())?;
     p.set(0.8, tr("Scoring every head"));
-    let (layers, heads) = (model.layers(), model.heads());
     let mut s = vec![[0f32; 4]; layers * heads];
     for l in 0..layers {
-        for h in 0..heads {
+        if !has_attn[l] {
+            continue;
+        }
+        let layer_heads = model.blocks[l].attention.heads.min(heads);
+        for h in 0..layer_heads {
             let (mut prev, mut ind, mut dup, mut sink, mut n) = (0f32, 0f32, 0f32, 0f32, 0f32);
             // The repeated half, where every kind of head can show itself.
             for q in offset + length + 1..ids.len() {
                 let Some(row) = probe.attention_row(l, h, q) else { continue };
+                if q >= row.len() || q < length {
+                    continue;
+                }
                 prev += row[q - 1];
                 dup += row[q - length];
                 ind += row[q - length + 1];
@@ -72,7 +101,7 @@ fn classify(engine: &Engine, length: usize, p: &crate::jobs::Progress) -> Result
             }
         }
     }
-    Ok(Scores { layers, heads, s, length })
+    Ok(Scores { layers, heads, has_attn, s, length })
 }
 
 /// The same probe on an encoder: random vocabulary words read twice between its special tokens.
@@ -80,36 +109,81 @@ fn classify(engine: &Engine, length: usize, p: &crate::jobs::Progress) -> Result
 /// sink is the first special token ([CLS] / <s>).
 fn classify_encoder(enc: &modeldive_engine::encoder::Encoder, length: usize, p: &crate::jobs::Progress) -> Result<Scores, String> {
     let tok = &enc.tokenizer;
-    let words: Vec<String> = "the of and to in is was for that on with as by at from his her they which are this be had not but have one were an all their there been has when who more no if out so said what up its about into than them can only other new some could time these two may first then do any like my now over such our man me even most made after also did many before must through back years where much your way well down should because each just those people how too little state good very make world still own see men work long get here between both life being under never day same another know while last might us great old year off come since against go came right used take three".split(' ').map(str::to_string).collect();
+    if enc.heads == 0 {
+        return Err(tr("This model has no attention layers to classify."));
+    }
+    let words: Vec<&str> = "the of and to in is was for that on with as by at from his her they which are this be had not but have one were an all their there been has when who more no if out so said what up its about into than them can only other new some could time these two may first then do any like my now over such our man me even most made after also did many before must through back years where much your way well down should because each just those people how too little state good very make world still own see men work long get here between both life being under never day same another know while last might us great old year off come since against go came right used take three".split(' ').collect();
+    // Pre-filter to words that survive encoding without splitting at the boundary; fall back to all words.
+    let single_words: Vec<&str> = words
+        .iter()
+        .copied()
+        .filter(|w| {
+            let e = tok.encode(&format!("the {w}"), None);
+            let stripped = e.ids.len().saturating_sub(usize::from(tok.cls.is_some()) + usize::from(tok.sep.is_some()));
+            stripped == 2
+        })
+        .collect();
+    let vocab_words = if single_words.len() >= 8 { &single_words } else { &words };
+    if vocab_words.is_empty() {
+        return Err(tr("The tokenizer gave no ordinary words to probe with."));
+    }
     let mut rng = 0x2545F4914F6CDD1Du64;
     let random: Vec<&str> = (0..length)
         .map(|_| {
             rng ^= rng << 13;
             rng ^= rng >> 7;
             rng ^= rng << 17;
-            words[(rng % words.len() as u64) as usize].as_str()
+            vocab_words[(rng % vocab_words.len() as u64) as usize]
         })
         .collect();
     let half = random.join(" ");
+    // Prepend a leading anchor word so both copies of `half` begin with an identical leading space
+    // and produce identically aligned token ID sequences under BPE/SentencePiece tokenizers.
+    let prefix = vocab_words[0];
+    let prefix_enc = tok.encode(prefix, None);
+    let prefix_body_len = prefix_enc
+        .ids
+        .len()
+        .saturating_sub(usize::from(tok.cls.is_some_and(|c| prefix_enc.ids.first() == Some(&c))))
+        .saturating_sub(usize::from(tok.sep.is_some_and(|c| prefix_enc.ids.last() == Some(&c))));
     p.set(0.2, tr("Reading random tokens twice"));
-    let pass = enc.forward(&format!("{half} {half}"), None, true).map_err(|e| e.to_string())?;
+    let pass = enc.forward(&format!("{prefix} {half} {half}"), None, true).map_err(|e| e.to_string())?;
     p.set(0.8, tr("Scoring every head"));
     let ids = &pass.encoding.ids;
     let n = ids.len();
-    let offset = usize::from(tok.cls.is_some_and(|c| ids.first() == Some(&c)));
-    let body = n - offset - usize::from(tok.sep.is_some_and(|c| ids.last() == Some(&c)));
-    // Each half is the same text, so it has the same number of pieces.
-    let length = body / 2;
+    let cls_off = usize::from(tok.cls.is_some_and(|c| ids.first() == Some(&c)));
+    let sep_tail = usize::from(tok.sep.is_some_and(|c| ids.last() == Some(&c)));
+    let offset = (cls_off + prefix_body_len).min(n);
+    let body = n.saturating_sub(offset + sep_tail);
+    let mut span = body / 2;
+    // Verify exact token-ID match between the two halves (handles any truncation or boundary split).
+    if span >= 2 && offset + 2 * span <= n && ids[offset..offset + span] != ids[offset + span..offset + 2 * span] {
+        // Search for the longest exact adjacent repeated block starting near `offset`.
+        span = 0;
+        for cand in (2..=body / 2).rev() {
+            if offset + 2 * cand <= n && ids[offset..offset + cand] == ids[offset + cand..offset + 2 * cand] {
+                span = cand;
+                break;
+            }
+        }
+    }
+    if span < 2 {
+        return Err(tr("The encoder could not align a repeated token sequence within its context window."));
+    }
     let (layers, heads) = (pass.attention.len(), enc.heads);
+    let has_attn: Vec<bool> = pass.attention.iter().map(|a| a.len() >= heads * n * n).collect();
     let mut s = vec![[0f32; 4]; layers * heads];
     for (l, a) in pass.attention.iter().enumerate() {
+        if !has_attn[l] {
+            continue;
+        }
         for h in 0..heads {
             let (mut prev, mut ind, mut dup, mut sink, mut count) = (0f32, 0f32, 0f32, 0f32, 0f32);
-            for q in offset + length + 1..offset + 2 * length {
+            for q in offset + span + 1..offset + 2 * span {
                 let row = &a[(h * n + q) * n..(h * n + q + 1) * n];
                 prev += row[q - 1];
-                dup += row[q - length];
-                ind += row[q - length + 1];
+                dup += row[q - span];
+                ind += row[q - span + 1];
                 sink += row[0];
                 count += 1.0;
             }
@@ -118,7 +192,7 @@ fn classify_encoder(enc: &modeldive_engine::encoder::Encoder, length: usize, p: 
             }
         }
     }
-    Ok(Scores { layers, heads, s, length })
+    Ok(Scores { layers, heads, has_attn, s, length: span })
 }
 
 /// Mean scores over the repeated half of `n` positions: `offset` positions lead the first copy
@@ -175,8 +249,9 @@ fn classify_s2s(m: &modeldive_engine::seq2seq::Seq2Seq, length: usize, decoder: 
     };
     p.set(0.8, tr("Scoring every head"));
     let layers = attention.len();
+    let has_attn: Vec<bool> = attention.iter().map(|a| !a.is_empty()).collect();
     // Decoder positions: start, then the first copy (1..=length), then the second copy.
-    Ok(Scores { layers, heads, s: score_layers(&attention, heads, n, offset, length), length })
+    Ok(Scores { layers, heads, has_attn, s: score_layers(&attention, heads, n, offset, length), length })
 }
 
 #[derive(Default)]
@@ -203,6 +278,9 @@ impl View for Heads {
     }
     fn reset(&mut self) {
         self.job = None;
+    }
+    fn syncs_workspace(&self) -> bool {
+        true
     }
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
@@ -231,7 +309,7 @@ impl View for Heads {
         }
         out += &format!("Heads view: {} layers × {} heads probed with {} random tokens read twice. Strongest heads of each kind (layer.head score): ", sc.layers, sc.heads, sc.length);
         for (k, kind) in KINDS.iter().enumerate() {
-            let mut order: Vec<usize> = (0..sc.s.len()).collect();
+            let mut order: Vec<usize> = (0..sc.s.len()).filter(|&i| sc.has_attn.get(i / sc.heads).copied().unwrap_or(true)).collect();
             order.sort_by(|a, b| sc.s[*b][k].total_cmp(&sc.s[*a][k]));
             let top: Vec<String> = order.iter().take(5).map(|&i| format!("L{}.H{} {:.2}", i / sc.heads, i % sc.heads, sc.s[i][k])).collect();
             out.push_str(&format!("{kind}: {}; ", top.join(", ")));
@@ -296,10 +374,18 @@ impl View for Heads {
             if l % (sc.layers / 16).max(1) == 0 {
                 ui.label_right(Rect::new(grid_r.x, grid.y + l as f32 * ch, 34.0, ch), &format!("L{l}"), 10.0, Font::Mono, t.muted);
             }
+            let layer_has_attn = sc.has_attn.get(l).copied().unwrap_or(true);
             for h in 0..sc.heads {
+                let cell = Rect::new(grid.x + h as f32 * cw, grid.y + l as f32 * ch, cw - 2.0, ch - 2.0);
+                if !layer_has_attn {
+                    ui.canvas.fill_round_rect(cell, 3.0, t.wash);
+                    if ui.hover(cell) {
+                        hover = Some((l, h));
+                    }
+                    continue;
+                }
                 let v = sc.s[l * sc.heads + h];
                 let (k, best) = v.iter().enumerate().fold((0, 0f32), |acc, (i, &x)| if x > acc.1 { (i, x) } else { acc });
-                let cell = Rect::new(grid.x + h as f32 * cw, grid.y + l as f32 * ch, cw - 2.0, ch - 2.0);
                 let base = t.inset;
                 ui.canvas.fill_round_rect(cell, 3.0, base.mix(colors[k], (best * 1.4).min(1.0)));
                 if ui.hover(cell) {
@@ -316,12 +402,16 @@ impl View for Heads {
             }
         }
         if let Some((l, h)) = hover {
-            let v = sc.s[l * sc.heads + h];
-            let mut tip = trf("layer {}, head {}", &[&l, &h]);
-            for (k, kind) in KINDS.iter().enumerate() {
-                tip.push_str(&format!("\n{} {:.0}%", tr(kind), v[k] * 100.0));
+            if !sc.has_attn.get(l).copied().unwrap_or(true) {
+                ui.tip_here(trf("layer {} (no attention)", &[&l]));
+            } else {
+                let v = sc.s[l * sc.heads + h];
+                let mut tip = trf("layer {}, head {}", &[&l, &h]);
+                for (k, kind) in KINDS.iter().enumerate() {
+                    tip.push_str(&format!("\n{} {:.0}%", tr(kind), v[k] * 100.0));
+                }
+                ui.tip_here(tip);
             }
-            ui.tip_here(tip);
         }
         self.hover = hover;
         // Strongest heads of each kind, after the chosen head and where to take it.
@@ -341,7 +431,7 @@ impl View for Heads {
         for (k, title) in STRONGEST.iter().enumerate() {
             ui.label(Rect::new(side.x, y, side.w, 20.0), &tr(title), 13.0, Font::Bold, t.ink);
             y += 24.0;
-            let mut order: Vec<usize> = (0..sc.s.len()).collect();
+            let mut order: Vec<usize> = (0..sc.s.len()).filter(|&i| sc.has_attn.get(i / sc.heads).copied().unwrap_or(true)).collect();
             order.sort_by(|a, b| sc.s[*b][k].total_cmp(&sc.s[*a][k]));
             for &i in order.iter().take(4) {
                 let v = sc.s[i][k];

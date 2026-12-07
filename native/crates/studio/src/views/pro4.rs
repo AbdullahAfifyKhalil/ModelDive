@@ -842,6 +842,7 @@ struct ScriptRun {
 pub struct ScriptConsole {
     script: String,
     run: Arc<Mutex<ScriptRun>>,
+    job: Option<crate::jobs::Job<()>>,
     running: bool,
     started: bool,
 }
@@ -851,7 +852,7 @@ const EXAMPLE_SCRIPT: &str = "# One capability call per line: name {json argumen
 impl Default for ScriptConsole {
     fn default() -> Self {
         let script = std::env::var("MODELDIVE_SCRIPT").ok().map(|s| std::fs::read_to_string(&s).unwrap_or(s)).unwrap_or_else(|| EXAMPLE_SCRIPT.to_string());
-        ScriptConsole { script, run: Default::default(), running: false, started: false }
+        ScriptConsole { script, run: Default::default(), job: None, running: false, started: false }
     }
 }
 
@@ -885,6 +886,42 @@ pub fn parse_line(line: &str, last: &Json) -> Option<Result<(String, Json), Stri
     Some(args.map(|a| (name.to_string(), a)))
 }
 
+/// Capabilities forbidden inside ScriptConsole (prevents privilege escalation via pipelines,
+/// assistant auto-approval, settings tampering, token management, plugins, recursion, or
+/// arbitrary file writes / network exfiltration).
+pub fn script_allows(name: &str, args: &Json) -> Result<(), String> {
+    let norm = name.trim().to_ascii_lowercase().replace('.', "_");
+    if norm.starts_with("view_script_console_")
+        || norm.starts_with("view_plugins_")
+        || norm.starts_with("tokens_")
+        || norm.starts_with("pipeline_")
+        || norm.starts_with("assistant_")
+        || norm == "settings_set"
+        || norm.starts_with("settings_set_")
+    {
+        return Err(format!("{name}: blocked in Script console (scripts cannot run scripts, plugins, pipelines, assistant actions, settings changes or manage tokens)"));
+    }
+    // Check catalog flags & dynamic scopes when registered: disallow file writes, network access, and admin scopes.
+    let dot_name = name.trim().to_ascii_lowercase().replace('_', ".");
+    if let Some(cap) = crate::catalog::all().iter().find(|c| c.name == name || c.name == dot_name || c.name.replace('.', "_") == norm) {
+        let req = crate::catalog::scopes::required_for(cap, args);
+        if req.contains(&crate::catalog::scopes::Scope::Admin)
+            || req.contains(&crate::catalog::scopes::Scope::Files)
+            || req.contains(&crate::catalog::scopes::Scope::Network)
+        {
+            return Err(format!("{name}: blocked in Script console (file writes, network calls and admin actions are restricted)"));
+        }
+    }
+    // Also reject explicit remote URI or save_to file-write arguments even on dynamically named capabilities.
+    if args.get("save_to").and_then(Json::as_str).is_some_and(|s| !s.is_empty())
+        || args.get("path").and_then(Json::as_str).is_some_and(crate::catalog::scopes::is_remote_uri)
+        || args.get("url").and_then(Json::as_str).is_some_and(crate::catalog::scopes::is_remote_uri)
+    {
+        return Err(format!("{name}: blocked in Script console (file writes and remote network URIs are restricted)"));
+    }
+    Ok(())
+}
+
 impl ScriptConsole {
     fn start(&mut self, ctx: &Ctx) -> String {
         let Some(h) = ctx.api.clone() else { return tr("The app's call queue is not available here.") };
@@ -895,46 +932,53 @@ impl ScriptConsole {
         let run = Arc::new(Mutex::new(ScriptRun::default()));
         self.run = run.clone();
         self.running = true;
-        std::thread::spawn(move || {
-            let mut last = Json::Null;
-            for line in script.lines() {
-                let Some(parsed) = parse_line(line, &last) else { continue };
-                let say = |ok: bool, s: String| {
-                    if let Ok(mut r) = run.lock() {
-                        r.lines.push((ok, s));
-                    }
-                };
-                let (name, args) = match parsed {
-                    Ok(x) => x,
-                    Err(e) => {
-                        say(false, e);
+        let run_bg = run.clone();
+        self.job = Some(
+            crate::jobs::Job::spawn(move |p| {
+                let mut last = Json::Null;
+                for line in script.lines() {
+                    if p.cancelled() {
                         break;
                     }
-                };
-                let norm = name.replace('.', "_");
-                if norm.starts_with("view_script_console_") || norm.starts_with("view_plugins_") || norm.starts_with("tokens_") {
-                    say(false, format!("{name}: a script cannot run scripts, plugins or manage tokens"));
-                    break;
-                }
-                say(true, format!("› {name} {}", short(&args.to_compact(), 200)));
-                match h.call_wait(&name, args, "script", std::time::Duration::from_secs(1800), &mut |_, _| true) {
-                    Ok(v) => {
-                        say(true, short(&v.json.to_compact(), 600));
-                        last = v.json.clone();
-                        if let Ok(mut r) = run.lock() {
-                            r.results.push(v.json);
+                    let Some(parsed) = parse_line(line, &last) else { continue };
+                    let say = |ok: bool, s: String| {
+                        if let Ok(mut r) = run_bg.lock() {
+                            r.lines.push((ok, s));
+                        }
+                    };
+                    let (name, args) = match parsed {
+                        Ok(x) => x,
+                        Err(e) => {
+                            say(false, e);
+                            break;
+                        }
+                    };
+                    if let Err(reason) = script_allows(&name, &args) {
+                        say(false, reason);
+                        break;
+                    }
+                    say(true, format!("› {name} {}", short(&args.to_compact(), 200)));
+                    match h.call_wait(&name, args, "script", std::time::Duration::from_secs(1800), &mut |_, _| !p.cancelled()) {
+                        Ok(v) => {
+                            say(true, short(&v.json.to_compact(), 600));
+                            last = v.json.clone();
+                            if let Ok(mut r) = run_bg.lock() {
+                                r.results.push(v.json);
+                            }
+                        }
+                        Err(e) => {
+                            say(false, format!("{}: {}", e.code, e.message));
+                            break;
                         }
                     }
-                    Err(e) => {
-                        say(false, format!("{}: {}", e.code, e.message));
-                        break;
-                    }
                 }
-            }
-            if let Ok(mut r) = run.lock() {
-                r.done = true;
-            }
-        });
+                if let Ok(mut r) = run_bg.lock() {
+                    r.done = true;
+                }
+                Ok(())
+            })
+            .named(&tr("Running the script")),
+        );
         tr("Running the script")
     }
 }
@@ -995,8 +1039,15 @@ impl View for ScriptConsole {
         }
     }
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        if let Some(j) = self.job.as_mut() {
+            if j.done().is_some() {
+                self.job = None;
+                self.running = false;
+            }
+        }
         if self.running && self.run.lock().is_ok_and(|r| r.done) {
             self.running = false;
+            self.job = None;
         }
         if !self.started && std::env::var_os("MODELDIVE_AUTOSTART").is_some() {
             self.started = true;
@@ -1037,18 +1088,15 @@ impl View for ScriptConsole {
 // ---------------------------------------------------------------------------------------------
 // Plugins (E28)
 
+#[derive(Default)]
 pub struct Plugins {
     list: Vec<plugins::Plugin>,
-    listed: std::time::Instant,
+    listed: Option<std::time::Instant>,
+    list_job: Option<crate::jobs::Job<Vec<plugins::Plugin>>>,
+    run_job: Option<crate::jobs::Job<()>>,
     log: Arc<Mutex<plugins::RunLog>>,
     running: Option<String>,
     last: Option<String>,
-}
-
-impl Default for Plugins {
-    fn default() -> Self {
-        Plugins { list: plugins::list(), listed: std::time::Instant::now(), log: Default::default(), running: None, last: None }
-    }
 }
 
 const EXAMPLE_PLUGIN: &str = r#"{
@@ -1095,6 +1143,12 @@ pub fn write_example() -> Result<PathBuf, String> {
 }
 
 impl Plugins {
+    fn schedule_refresh(&mut self) {
+        if self.list_job.is_none() {
+            self.list_job = Some(crate::jobs::Job::spawn(|_| Ok(plugins::list())).named(&tr("Reading plugins")));
+        }
+    }
+
     pub fn start(&mut self, ctx: &Ctx, plugin: &str, action: &str, args: &Json) -> String {
         if let Some(r) = &self.running {
             return trf("{} is running; wait for it.", &[r]);
@@ -1103,10 +1157,17 @@ impl Plugins {
         let action = if action.is_empty() { p.actions.first().map(|a| a.name.clone()).unwrap_or_default() } else { action.to_string() };
         let log = Arc::new(Mutex::new(plugins::RunLog::default()));
         self.log = log.clone();
-        self.running = Some(format!("{} · {}", p.name, action));
+        let label = format!("{} · {}", p.name, action);
+        self.running = Some(label.clone());
         let (h, args) = (ctx.api.clone(), args.clone());
-        std::thread::spawn(move || plugins::run(&p, &action, &args, h, log));
-        trf("Running {}", &[&self.running.clone().unwrap_or_default()])
+        self.run_job = Some(
+            crate::jobs::Job::spawn(move |_| {
+                plugins::run(&p, &action, &args, h, log);
+                Ok(())
+            })
+            .named(&trf("Running {}", &[&label])),
+        );
+        trf("Running {}", &[&label])
     }
 }
 
@@ -1187,17 +1248,30 @@ impl View for Plugins {
         }
     }
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        if self.listed.elapsed().as_secs_f32() > 3.0 {
-            self.listed = std::time::Instant::now();
-            self.list = plugins::list();
+        if let Some(j) = self.list_job.as_mut() {
+            if let Some(res) = j.done() {
+                if let Ok(list) = res {
+                    self.list = list.clone();
+                }
+                self.listed = Some(std::time::Instant::now());
+                self.list_job = None;
+            }
+        } else if self.listed.is_none_or(|t| t.elapsed().as_secs_f32() > 10.0) {
+            self.schedule_refresh();
         }
-        if self.running.is_some() && self.log.lock().is_ok_and(|l| l.done.is_some()) {
+        if let Some(j) = self.run_job.as_mut() {
+            if j.done().is_some() {
+                self.run_job = None;
+            }
+        }
+        if self.running.is_some() && (self.run_job.is_none() || self.log.lock().is_ok_and(|l| l.done.is_some())) {
             let l = self.log.lock().map(|l| l.clone()).unwrap_or_default();
             self.last = Some(format!("{} → {}", self.running.take().unwrap_or_default(), match &l.done { Some(Ok(j)) => short(&j.to_compact(), 200), Some(Err(e)) => e.clone(), None => String::new() }));
+            self.run_job = None;
         }
-        ui.state.animating |= self.running.is_some();
+        ui.state.animating |= self.running.is_some() || self.list_job.is_some();
         let th = ui.theme.clone();
-        let r = header(ui, r, &tr("Plugins"), &tr("Each plugin is a folder with a plugin.json and a program. Its actions appear here and in the command palette (⌘K); it runs sandboxed and reaches the app only through the capabilities its scopes allow."));
+        let r = header(ui, r, &tr("Plugins"), &crate::lang::shortcuts(&tr("Each plugin is a folder with a plugin.json and a program. Its actions appear here and in the command palette (⌘K); it runs sandboxed and reaches the app only through the capabilities its scopes allow.")));
         let mut y = r.y;
         ui.label(ui.at(r, 0.0, r.w - 200.0, y + 6.0, 18.0), &trf("Folder: {}", &[&plugins::folder().display().to_string()]), 11.5, Font::Mono, th.muted);
         if crate::components::act::button(ui, "example", ui.at(r, r.w - 190.0, 190.0, y, 30.0), &tr("Add the example plugin"), ButtonKind::Normal) {
@@ -1207,28 +1281,31 @@ impl View for Plugins {
         }
         y += 42.0;
         let (lr, rr) = Rect::new(r.x, y, r.w, r.bottom() - y).take_left((r.w * 0.5).max(300.0));
-        if self.list.is_empty() {
-            empty(ui, lr.pad(0.0, 0.0, 12.0, 0.0), &tr("No plugins yet"), &tr("Add the example plugin, or put a folder with a plugin.json in the plugins folder."));
-        }
-        let mut yy = lr.y;
         let mut run = None;
-        for p in &self.list {
-            let h = 62.0 + p.actions.len() as f32 * 36.0;
-            let card = Rect::new(lr.x, yy, lr.w - 12.0, h);
-            if card.bottom() > lr.bottom() {
-                break;
-            }
-            ui.card(card);
-            ui.label(ui.at(card, 14.0, card.w - 28.0, yy + 8.0, 20.0), &format!("{}  {}", p.name, p.version), 13.5, Font::Bold, th.ink);
-            let sub = p.problem.clone().unwrap_or_else(|| format!("{} · {}", scopes_text(p), short(&p.description, 90)));
-            ui.label(ui.at(card, 14.0, card.w - 28.0, yy + 30.0, 18.0), &sub, 11.5, Font::Regular, if p.problem.is_some() { th.critical } else { th.muted });
-            for (i, a) in p.actions.iter().enumerate() {
-                let br = ui.at(card, 14.0, (card.w - 28.0).min(360.0), yy + 56.0 + i as f32 * 36.0, 30.0);
-                if crate::components::act::button_enabled(ui, "run", br, &a.label, ButtonKind::Normal, self.running.is_none() && p.problem.is_none()) {
-                    run = Some((p.id.clone(), a.name.clone()));
+        if self.list.is_empty() && self.list_job.is_none() {
+            empty(ui, lr.pad(0.0, 0.0, 12.0, 0.0), &tr("No plugins yet"), &tr("Add the example plugin, or put a folder with a plugin.json in the plugins folder."));
+        } else {
+            let list = &self.list;
+            let running = self.running.is_some();
+            ui.scroll(id("plugins-list"), lr.pad(0.0, 0.0, 12.0, 0.0), |ui, area| {
+                let mut yy = area.y;
+                for p in list {
+                    let h = 62.0 + p.actions.len() as f32 * 36.0;
+                    let card = Rect::new(area.x, yy, area.w, h);
+                    ui.card(card);
+                    ui.label(ui.at(card, 14.0, card.w - 28.0, yy + 8.0, 20.0), &format!("{}  {}", p.name, p.version), 13.5, Font::Bold, th.ink);
+                    let sub = p.problem.clone().unwrap_or_else(|| format!("{} · {}", scopes_text(p), short(&p.description, 90)));
+                    ui.label(ui.at(card, 14.0, card.w - 28.0, yy + 30.0, 18.0), &sub, 11.5, Font::Regular, if p.problem.is_some() { th.critical } else { th.muted });
+                    for (i, a) in p.actions.iter().enumerate() {
+                        let br = ui.at(card, 14.0, (card.w - 28.0).min(360.0), yy + 56.0 + i as f32 * 36.0, 30.0);
+                        if crate::components::act::button_enabled(ui, "run", br, &a.label, ButtonKind::Normal, !running && p.problem.is_none()) {
+                            run = Some((p.id.clone(), a.name.clone()));
+                        }
+                    }
+                    yy += h + 10.0;
                 }
-            }
-            yy += h + 10.0;
+                yy - area.y
+            });
         }
         if let Some((id, a)) = run {
             let s = self.start(ctx, &id, &a, &Json::object());
@@ -1277,5 +1354,21 @@ mod tests {
         assert_eq!(a.get("id").and_then(Json::as_str), Some("r7"));
         assert_eq!(a.get("n").and_then(Json::as_i64), Some(2));
         assert!(parse_line("x {bad", &Json::Null).unwrap().is_err());
+    }
+
+    #[test]
+    fn script_denylist_blocks_escalation() {
+        let empty = Json::object();
+        assert!(script_allows("model.current", &empty).is_ok());
+        assert!(script_allows("results.list", &empty).is_ok());
+        assert!(script_allows("pipeline.run", &empty).is_err());
+        assert!(script_allows("pipeline.run_json", &empty).is_err());
+        assert!(script_allows("assistant.open", &empty).is_err());
+        assert!(script_allows("settings.set", &empty).is_err());
+        assert!(script_allows("tokens.create", &empty).is_err());
+        assert!(script_allows("view.plugins.run", &empty).is_err());
+        assert!(script_allows("view.script_console.run", &empty).is_err());
+        assert!(script_allows("snapshot.view", &obj! { "save_to" => "/tmp/out.png" }).is_err());
+        assert!(script_allows("model.open", &obj! { "path" => "hf://org/repo" }).is_err());
     }
 }

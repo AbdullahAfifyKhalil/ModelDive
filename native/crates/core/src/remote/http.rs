@@ -219,9 +219,18 @@ fn quote(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\"").replace(['\n', '\r'], ""))
 }
 
+fn has_userinfo(url: &str) -> bool {
+    let rest = url.split_once("://").map_or(url, |(_, r)| r);
+    let auth = rest.split(['/', '?', '#', '\\']).next().unwrap_or("");
+    auth.contains('@')
+}
+
 /// Whether a token may be sent to this URL: only Hugging Face's own HTTPS hosts (and a loopback
-/// stand-in used by tests), never anywhere else or over cleartext HTTP.
+/// stand-in used by tests), never anywhere else, never with `@` userinfo, and never over cleartext HTTP.
 pub fn token_allowed(url: &str) -> bool {
+    if has_userinfo(url) {
+        return false;
+    }
     let host = host_of(url);
     if host == "127.0.0.1" && std::env::var_os("MODELDIVE_HUB_ENDPOINT").is_some() {
         return url.starts_with("http://") || url.starts_with("https://");
@@ -232,6 +241,9 @@ pub fn token_allowed(url: &str) -> bool {
 /// Whether Kaggle credentials may be sent to this URL: only kaggle.com's HTTPS API hosts (and a
 /// loopback stand-in on 127.0.0.1 while `MODELDIVE_KAGGLE_ENDPOINT` points there, for tests).
 pub fn kaggle_allowed(url: &str) -> bool {
+    if has_userinfo(url) {
+        return false;
+    }
     let host = host_of(url);
     if host == "127.0.0.1" && std::env::var("MODELDIVE_KAGGLE_ENDPOINT").is_ok_and(|e| host_of(&e) == "127.0.0.1") {
         return url.starts_with("http://") || url.starts_with("https://");
@@ -245,9 +257,19 @@ fn basic_header(pair: &str) -> String {
 
 pub fn host_of(url: &str) -> String {
     let rest = url.split_once("://").map_or(url, |(_, r)| r);
-    let host = rest.split(['/', '?', '#']).next().unwrap_or("");
-    let host = host.rsplit('@').next().unwrap_or(host);
-    host.split(':').next().unwrap_or("").to_lowercase()
+    let auth = rest.split(['/', '?', '#', '\\']).next().unwrap_or("");
+    let hostport = auth.rsplit('@').next().unwrap_or(auth);
+    if let Some(rest_br) = hostport.strip_prefix('[') {
+        return match rest_br.find(']') {
+            Some(end) => rest_br[..end].to_lowercase(),
+            None => String::new(),
+        };
+    }
+    // Reject unbracketed multi-colon IPv6 literals or stray brackets.
+    if hostport.contains(['[', ']']) || hostport.matches(':').count() > 1 {
+        return String::new();
+    }
+    hostport.split(':').next().unwrap_or("").to_lowercase()
 }
 
 /// Parse a `-D` dump: blocks of "HTTP/x NNN" then headers.
@@ -341,16 +363,18 @@ fn wait_while_paused(body_path: &Path) -> Result<(), RemoteError> {
 }
 
 fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Response, RemoteError> {
-    if !(get.url.starts_with("https://") || get.url.starts_with("http://")) || get.url.contains(['\r', '\n', '\0']) {
-        return Err(RemoteError::Network(format!("unsupported URL {}", get.url)));
+    if !(get.url.starts_with("https://") || get.url.starts_with("http://")) || get.url.contains(['\r', '\n', '\0']) || has_userinfo(&get.url) {
+        return Err(RemoteError::Corrupt(format!("unsupported URL {}", get.url)));
     }
     if get.output.is_none() && !force_curl() && (get.url.starts_with("http://") || super::conn::tls_available()) {
         match native(get) {
             // A transport problem of our client (TLS, odd server): curl gets a go.
+            // Policy rejections (Unauthorized/Corrupt) never fall back to curl.
             Err(RemoteError::Network(_)) => {}
             r => return r,
         }
     }
+    super::conn::check_url_ssrf(&get.url)?;
 
     loop {
         if let Some(out_path) = &get.output {
@@ -392,7 +416,7 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
         }
         let cfg = scratch.write("curl.cfg", &config).map_err(|e| RemoteError::Io(e.to_string()))?;
         let mut c = Command::new(if cfg!(windows) { "curl.exe" } else { "curl" });
-        c.arg("--silent").arg("--show-error").arg("--location").arg("--max-redirs").arg("8");
+        c.arg("--silent").arg("--show-error").arg("--proto").arg("=http,https").arg("--proto-redir").arg("=http,https").arg("--location").arg("--max-redirs").arg("8");
         c.arg("--connect-timeout").arg("15").arg("--max-time").arg(get.max_time.to_string()).arg("--config").arg(&cfg);
         c.stdout(Stdio::piped()).stderr(Stdio::piped()).stdin(Stdio::null());
         let mut child = c.spawn().map_err(|e| RemoteError::Io(format!("curl: {e}")))?;

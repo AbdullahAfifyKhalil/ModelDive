@@ -89,11 +89,41 @@ pub fn dtype_descr(v: &Value) -> Option<String> {
     Some(d)
 }
 
-/// Bytes per element of a NumPy dtype string.
+/// Bytes per element of a NumPy dtype string (`"<f4"`, `"|u1"`, `"<U10"`, `"<M8[ns]"`, `"?"`, ...).
 pub fn descr_size(d: &str) -> Option<usize> {
-    let digits: String = d.chars().filter(char::is_ascii_digit).collect();
-    let n: usize = digits.parse().ok()?;
-    Some(if d.trim_start_matches(['<', '>', '|', '=']).starts_with('U') { n * 4 } else { n })
+    let s = d.trim().trim_start_matches(['<', '>', '|', '=']);
+    if s.is_empty() {
+        return None;
+    }
+    if s.starts_with("datetime64") || s.starts_with("timedelta64") {
+        return Some(8);
+    }
+    match s {
+        "bool" | "bool_" | "?" | "b" | "B" => return Some(1),
+        "int8" | "uint8" => return Some(1),
+        "int16" | "uint16" | "float16" | "h" | "H" | "e" => return Some(2),
+        "int32" | "uint32" | "float32" | "i" | "I" | "f" => return Some(4),
+        "int64" | "uint64" | "float64" | "complex64" | "l" | "L" | "q" | "Q" | "d" | "F" => return Some(8),
+        "complex128" | "D" => return Some(16),
+        _ => {}
+    }
+    let mut chars = s.chars();
+    let kind = chars.next()?;
+    let rest = chars.as_str();
+    let num_str = match kind {
+        'M' | 'm' => rest.split('[').next().unwrap_or(""),
+        _ => rest,
+    };
+    if num_str.is_empty() || !num_str.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let n: usize = num_str.parse().ok()?;
+    match kind {
+        'U' => n.checked_mul(4),
+        'S' | 'a' | 'V' => Some(n),
+        'b' | 'i' | 'u' | 'f' | 'c' | 'M' | 'm' if n > 0 => Some(n),
+        _ => None,
+    }
 }
 
 fn joblib_bytes(wrapper: &Value) -> Option<usize> {
@@ -109,6 +139,7 @@ fn joblib_bytes(wrapper: &Value) -> Option<usize> {
 
 const MAX_STACK: usize = 1 << 20;
 const MAX_MEMO: usize = 1 << 24;
+const MAX_COPIED_BYTES: usize = 256 << 20;
 
 pub fn load(bytes: &[u8]) -> Result<Value> {
     load_at(bytes, 0, 0).map(|(v, _)| v)
@@ -155,12 +186,12 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
                 pop_mark(&mut stack)?;
             }
             b'2' => {
-                let top = stack.last().cloned().ok_or_else(|| Error::new("Malformed pickle"))?;
-                copied += weight(&top, 1 << 22);
-                if copied > 1 << 24 {
+                let top = stack.last().ok_or_else(|| Error::new("Malformed pickle"))?;
+                copied = copied.saturating_add(weight(top, MAX_COPIED_BYTES));
+                if copied > MAX_COPIED_BYTES {
                     bail!("The pickle repeats its own contents too many times");
                 }
-                stack.push(top);
+                stack.push(top.clone());
             }
             b'N' => stack.push(Value::None),
             0x88 => stack.push(Value::Bool(true)),
@@ -195,7 +226,7 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
                 let n = match op {
                     0x8c => take(&mut pos, 1)?[0] as usize,
                     b'X' => u32::from_le_bytes(take(&mut pos, 4)?.try_into().unwrap()) as usize,
-                    _ => u64::from_le_bytes(take(&mut pos, 8)?.try_into().unwrap()) as usize,
+                    _ => usize::try_from(u64::from_le_bytes(take(&mut pos, 8)?.try_into().unwrap())).map_err(|_| Error::new("The checkpoint's pickle ends early"))?,
                 };
                 stack.push(Value::Str(String::from_utf8_lossy(take(&mut pos, n)?).into_owned()));
             }
@@ -203,7 +234,7 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
                 let n = match op {
                     b'U' | b'C' => take(&mut pos, 1)?[0] as usize,
                     b'T' | b'B' => u32::from_le_bytes(take(&mut pos, 4)?.try_into().unwrap()) as usize,
-                    _ => u64::from_le_bytes(take(&mut pos, 8)?.try_into().unwrap()) as usize,
+                    _ => usize::try_from(u64::from_le_bytes(take(&mut pos, 8)?.try_into().unwrap())).map_err(|_| Error::new("The checkpoint's pickle ends early"))?,
                 };
                 let raw = take(&mut pos, n)?.to_vec();
                 // Old-style strings (U, T) are text in Python 2 pickles.
@@ -231,7 +262,11 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
             }
             b'd' => {
                 let items = pop_mark(&mut stack)?;
-                let pairs = items.chunks(2).filter(|c| c.len() == 2).map(|c| (c[0].clone(), c[1].clone())).collect();
+                let mut pairs = Vec::with_capacity(items.len() / 2);
+                let mut it = items.into_iter();
+                while let (Some(k), Some(v)) = (it.next(), it.next()) {
+                    pairs.push((k, v));
+                }
                 stack.push(Value::Dict(Rc::new(RefCell::new(pairs))));
             }
             b'a' => {
@@ -257,10 +292,9 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
             }
             b'u' => {
                 let items = pop_mark(&mut stack)?;
-                for pair in items.chunks(2) {
-                    if let [k, v] = pair {
-                        set_item(stack.last(), k.clone(), v.clone());
-                    }
+                let mut it = items.into_iter();
+                while let (Some(k), Some(v)) = (it.next(), it.next()) {
+                    set_item(stack.last(), k, v);
                 }
             }
             0x91 => {
@@ -281,14 +315,14 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
             }
             b'h' | b'j' => {
                 let at = if op == b'h' { take(&mut pos, 1)?[0] as u64 } else { u32::from_le_bytes(take(&mut pos, 4)?.try_into().unwrap()) as u64 };
-                let v = memo.get(&at).cloned().ok_or_else(|| Error::new("Malformed pickle: missing memo entry"))?;
-                // Tuples are copied by value: a pickle that nests memoised tuples in tuples
-                // would grow exponentially ("billion laughs"). Bound what memo reads copy.
-                copied += weight(&v, 1 << 22);
-                if copied > 1 << 24 {
+                let v = memo.get(&at).ok_or_else(|| Error::new("Malformed pickle: missing memo entry"))?;
+                // Tuples, strings, and byte buffers are copied by value: bound total copied memory
+                // so a "billion laughs" pickle cannot trigger OOM.
+                copied = copied.saturating_add(weight(v, MAX_COPIED_BYTES));
+                if copied > MAX_COPIED_BYTES {
                     bail!("The pickle repeats its own contents too many times");
                 }
-                stack.push(v);
+                stack.push(v.clone());
             }
             b'c' => {
                 let mut line = || -> Result<String> {
@@ -334,13 +368,21 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
                     _ => state,
                 };
                 if let (Some(target @ Value::Dict(_)), Value::Dict(entries)) = (stack.last(), &state) {
+                    // Check cloned byte weight before copying pairs out of a potentially self-referential dict.
+                    let pair_weight: usize = entries.borrow().iter().fold(0usize, |acc, (k, v)| {
+                        acc.saturating_add(weight(k, MAX_COPIED_BYTES)).saturating_add(weight(v, MAX_COPIED_BYTES))
+                    });
+                    copied = copied.saturating_add(pair_weight);
+                    if copied > MAX_COPIED_BYTES {
+                        bail!("The pickle repeats its own contents too many times");
+                    }
                     // Clone pairs first so a self-referential dict cannot trigger RefCell BorrowMutError.
                     let pairs: Vec<(Value, Value)> = entries.borrow().clone();
                     for (k, v) in pairs {
                         set_item(Some(target), k, v);
                     }
                 } else if let Some(target @ Value::Dict(_)) = stack.last() {
-                    set_item(Some(target), Value::Str(STATE_KEY.into()), state.clone());
+                    set_item(Some(target), Value::Str(STATE_KEY.into()), state);
                 }
                 // joblib writes a NumPy array's bytes straight after its wrapper object.
                 if let Some(target @ Value::Dict(d)) = stack.last() {
@@ -376,32 +418,41 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
     }
 }
 
-/// How many values a copy of `v` duplicates (shared lists and dicts count once), up to `cap`.
+/// Estimated bytes a clone of `v` allocates (shared lists and dicts count only their Rc), up to `cap`.
 fn weight(v: &Value, cap: usize) -> usize {
-    let mut n = 1;
+    let mut n = 32usize;
     let mut todo: Vec<&Value> = vec![v];
     while let Some(x) = todo.pop() {
         if n >= cap {
             return cap;
         }
         match x {
+            Value::Bytes(b) => {
+                n = n.saturating_add(b.len());
+            }
+            Value::Str(s) => {
+                n = n.saturating_add(s.len());
+            }
+            Value::Global(m, name) => {
+                n = n.saturating_add(m.len()).saturating_add(name.len());
+            }
             Value::Tuple(items) => {
-                n += items.len();
+                n = n.saturating_add(items.len().saturating_mul(32));
                 todo.extend(items.iter());
             }
             Value::Call(f, args) => {
-                n += 1 + args.len();
+                n = n.saturating_add((1 + args.len()).saturating_mul(32));
                 todo.push(f);
                 todo.extend(args.iter());
             }
             Value::Persistent(p) => {
-                n += 1;
+                n = n.saturating_add(32);
                 todo.push(p);
             }
             _ => {}
         }
     }
-    n
+    n.min(cap)
 }
 
 fn set_item(target: Option<&Value>, key: Value, value: Value) {

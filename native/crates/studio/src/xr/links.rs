@@ -240,10 +240,19 @@ pub struct UsbDevice {
     pub error: Option<String>,
 }
 
+/// Find `adb` only when the user explicitly opts in via `MODELDIVE_ADB=1` (or `true`, or an
+/// explicit executable path). Never auto-run `adb reverse` on arbitrary USB-attached devices
+/// without opt-in.
 pub fn find_adb() -> Option<std::path::PathBuf> {
-    if let Some(p) = std::env::var_os("MODELDIVE_ADB") {
-        let p = std::path::PathBuf::from(p);
-        return if p.as_os_str() == "0" { None } else { Some(p) };
+    let raw = std::env::var_os("MODELDIVE_ADB")?;
+    let val = raw.to_string_lossy();
+    let trimmed = val.trim();
+    if trimmed.is_empty() || trimmed == "0" || trimmed.eq_ignore_ascii_case("false") || trimmed.eq_ignore_ascii_case("off") {
+        return None;
+    }
+    if trimmed != "1" && !trimmed.eq_ignore_ascii_case("true") && !trimmed.eq_ignore_ascii_case("on") {
+        let p = std::path::PathBuf::from(raw);
+        return p.is_file().then_some(p);
     }
     let exe = if cfg!(windows) { "adb.exe" } else { "adb" };
     let mut dirs: Vec<std::path::PathBuf> = std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default();
@@ -539,21 +548,26 @@ fn linux_responder(name: &str, port: u16, txt: Vec<u8>, stop: Arc<AtomicBool>) -
                 let Ok((n, _)) = sock.recv_from(&mut buf) else { continue };
                 let names = query_names(&buf[..n]);
                 let ip = addresses().first().map(|a| a.ip);
-                let mut rec = Vec::new();
+                let mut rec: Vec<(Vec<u8>, u16, Vec<u8>)> = Vec::new();
+                let mut push_unique = |r: (Vec<u8>, u16, Vec<u8>)| {
+                    if !rec.contains(&r) {
+                        rec.push(r);
+                    }
+                };
                 for q in names {
                     if q == "_modeldive._tcp.local" {
-                        rec.push((dns_name("_modeldive._tcp.local"), 12, dns_name(&instance)));
+                        push_unique((dns_name("_modeldive._tcp.local"), 12, dns_name(&instance)));
                     }
                     if q == "_modeldive._tcp.local" || q == instance.to_lowercase() {
                         let mut srv = vec![0, 0, 0, 0];
                         srv.extend_from_slice(&port.to_be_bytes());
                         srv.extend(dns_name(&host));
-                        rec.push((dns_name(&instance), 33, srv));
-                        rec.push((dns_name(&instance), 16, txt.clone()));
+                        push_unique((dns_name(&instance), 33, srv));
+                        push_unique((dns_name(&instance), 16, txt.clone()));
                     }
                     if q == host.to_lowercase() || q == "_modeldive._tcp.local" {
                         if let Some(ip) = ip {
-                            rec.push((dns_name(&host), 1, ip.octets().to_vec()));
+                            push_unique((dns_name(&host), 1, ip.octets().to_vec()));
                         }
                     }
                 }

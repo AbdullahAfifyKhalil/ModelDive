@@ -57,7 +57,17 @@ pub fn validate(req: &Request, msg: &Json, version: &str) -> Result<(), String> 
     }
 }
 
-pub fn post(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, msg: &Json, version: &str, caller: Option<Caller>, stop: &AtomicBool, cors: &[(&str, String)]) {
+pub fn post(
+    w: &mut impl Write,
+    req: &Request,
+    m: &Arc<Mcp>,
+    msg: &Json,
+    version: &str,
+    caller: Option<Caller>,
+    stop: &AtomicBool,
+    cors: &[(&str, String)],
+    slot: &mut super::ConnSlot<'_>,
+) {
     let id = msg.get("id").cloned().unwrap_or(Json::Null);
     if version != mcp::MODERN {
         http::json(w, 400, &mcp::unsupported_version(&id, version), cors);
@@ -85,11 +95,20 @@ pub fn post(w: &mut impl Write, req: &Request, m: &Arc<Mcp>, msg: &Json, version
         if let Some(c) = session.caller().filter(|c| l.needs_read() && !c.scopes.contains(&crate::catalog::scopes::Scope::Read)) {
             return rpc(w, 403, &id, mcp::INVALID_REQUEST, &format!("client \"{}\" lacks the read scope needed for resource subscriptions", c.name), cors);
         }
+        if !slot.promote_to_sse() {
+            http::error_with(w, 503, "busy", "too many open event streams; try again shortly", cors);
+            return;
+        }
         return listen(w, m, session, &id, l, stop, cors);
     }
-    let tool = msg.at(&["params", "name"]).and_then(Json::as_str).unwrap_or("");
-    let long = method == "tools/call" && (msg.at(&["params", "_meta", "progressToken"]).is_some() || m.handle.meta().find(tool).is_some_and(|c| c.long));
+    let tool = super::mcp_http::resolved_tool_name(msg);
+    let long = method == "tools/call"
+        && (msg.at(&["params", "_meta", "progressToken"]).is_some() || m.handle.meta().find(tool).is_some_and(|c| c.long));
     if long && req.accepts("text/event-stream") {
+        if !slot.promote_to_sse() {
+            http::error_with(w, 503, "busy", "too many open event streams; try again shortly", cors);
+            return;
+        }
         if !http::sse_start(w, cors) {
             return;
         }

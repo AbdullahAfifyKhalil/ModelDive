@@ -2015,28 +2015,33 @@ impl View for Canvas {
         // Helpful 1-click template onboarding overlay when the canvas is empty.
         if self.pipe.nodes.is_empty() && graph.w >= 320.0 && graph.h >= 210.0 {
             let cw = 480.0f32.min(graph.w - 32.0);
-            let ch = 196.0;
+            let ch = 152.0;
             let card = Rect::new(graph.x + (graph.w - cw) * 0.5, graph.y + (graph.h - ch) * 0.44, cw, ch);
             ui.card(card);
             let inner = card.inset(18.0);
             ui.label(Rect::new(inner.x, inner.y, inner.w, 22.0), &tr("Start a Node Pipeline"), 15.0, Font::Bold, t.ink);
             let sub = tr("Drag capabilities from the left palette or load a ready-made template:");
             let sh = ui.paragraph(Rect::new(inner.x, inner.y + 26.0, inner.w, 38.0), &sub, 12.0, Font::Regular, t.ink2);
-            let mut bx = inner.x;
-            let mut by = inner.y + 34.0 + sh;
+            let by = inner.y + 36.0 + sh;
+            let tpl_items: Vec<(String, f32)> = templates::TEMPLATES
+                .iter()
+                .map(|(_, title, _)| {
+                    let lbl = crate::lang::tr_dyn(title);
+                    let bw = pill_width(ui, &lbl) + 4.0;
+                    (lbl, bw)
+                })
+                .collect();
+            let tpl_tot: f32 = tpl_items.iter().map(|(_, bw)| *bw).sum::<f32>() + (tpl_items.len().saturating_sub(1)) as f32 * 8.0;
             let mut pick_tpl: Option<usize> = None;
-            for (idx, (_, title, _)) in templates::TEMPLATES.iter().enumerate() {
-                let lbl = crate::lang::tr_dyn(title);
-                let bw = (pill_width(ui, &lbl) + 4.0).min(inner.w);
-                if bx > inner.x && bx + bw > inner.right() {
-                    bx = inner.x;
-                    by += 32.0;
+            crate::components::hstrip(ui, modeldive_ui::id("canvas-tpl-strip"), Rect::new(inner.x, by, inner.w, 28.0), tpl_tot, t.surface, |ui, sr, sx| {
+                let mut bx = 0.0f32;
+                for (idx, (lbl, bw)) in tpl_items.iter().enumerate() {
+                    if small_pill(ui, ui.at(sr, bx - sx, *bw, sr.y + 1.0, 26.0), lbl, false, None) {
+                        pick_tpl = Some(idx);
+                    }
+                    bx += *bw + 8.0;
                 }
-                if by + 26.0 <= inner.bottom() + 4.0 && small_pill(ui, Rect::new(bx, by, bw, 26.0), &lbl, false, None) {
-                    pick_tpl = Some(idx);
-                }
-                bx += bw + 8.0;
-            }
+            });
             if let Some(idx) = pick_tpl {
                 self.template = idx;
                 if let Some(p) = templates::build(templates::TEMPLATES[idx].0).map(templates::localised) {

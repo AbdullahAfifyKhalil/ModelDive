@@ -2120,6 +2120,21 @@ impl modeldive_ui::App for Studio {
             blocked
         };
         ui.blocked = modal_blocked;
+        // When the interactive spotlight tour is open (and no higher modal is above it), leave its
+        // highlighted live UI landmark clickable while everything dimmed outside stays blocked.
+        let tour_active = self.tour.open
+            && !self.intro.active
+            && !self.onboarding.open
+            && !self.ctx.update.modal_open
+            && !self.port.open
+            && !self.palette.open;
+        if tour_active {
+            ui.state.spotlight_hole = self.tour.interactive_hole();
+            ui.state.spotlight_card = self.tour.card_rect();
+        } else {
+            ui.state.spotlight_hole = None;
+            ui.state.spotlight_card = None;
+        }
         // Keep sidebar FocusMode strictly synced with the global Simple/Advanced setting
         // (even when changed from Settings → General or an Assistant capability call).
         if !self.ctx.settings.advanced_controls && self.sidebar_state.focus != shell::sidebar::FocusMode::Simple {
@@ -2537,6 +2552,8 @@ impl modeldive_ui::App for Studio {
             self.ws_dirty_at = None;
         }
         ui.blocked = blocked;
+        ui.state.spotlight_hole = None;
+        ui.state.spotlight_card = None;
         self.crash_notice(ui, all, esc_target == EscTarget::CrashNotice);
         if shell::tour::take_open() {
             self.open_tour(0);
@@ -2556,7 +2573,7 @@ impl modeldive_ui::App for Studio {
         self.status_popovers(ui, status, esc_target == EscTarget::Popover);
         if !self.intro.active {
             self.onboarding_frame(ui, all, esc_target == EscTarget::Onboarding);
-            self.tour_frame(ui, all, esc_target == EscTarget::Tour);
+            self.tour_frame(ui, all, main, esc_target == EscTarget::Tour);
             self.update_modal_frame(ui, all, esc_target == EscTarget::Update);
         }
         if let Some(act) = self.port.draw(ui, &mut self.ctx, all, esc_target == EscTarget::Port) {

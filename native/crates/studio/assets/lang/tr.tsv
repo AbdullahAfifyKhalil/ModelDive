@@ -10248,3 +10248,34 @@ space plays and pauses · ← → step · Home / End jump · 1–{} switch views
 v{} → v{}	v{} → v{}
 {} / {} completed	{} / {} tamamlandı
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O model aç · ⌘K her şeyi ara · ⇧⌘A Basit/Gelişmiş · ⌘\\ bölünmüş görünüm · ⌘1–9 görünüme git · ⌘J asistanı aç/kapat
+Ask AI about what's on screen	Ekrandakiler hakkında yapay zekâya sor
+Ask AI is open — it reads the screen with you	Ask AI açık — ekranı seninle birlikte okuyor
+Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	İstediğin zaman buradan dili, temayı, aktif modülleri değiştir veya kurulum sihirbazını yeniden aç.
+Click Open… above, or load the instant demo	Yukarıdan Aç…'a tıkla veya anlık demoyu yükle
+Click Settings to open it, or finish the tour	Açmak için Ayarlar'a tıkla veya turu bitir
+Close tour (Esc)	Turu kapat (Esc)
+Every view reacts live as you explore	Keşfettikçe her görünüm anında tepki verir
+Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	Etkileşime girdikçe her şey güncellenir — grafiklere tıkla, dersleri ilerlet veya altı çizili terimlerin üzerine gel.
+Finish tour	Turu bitir
+Hands-on, live views	Etkileşimli canlı görünümler
+Jump to any view in seconds	Saniyeler içinde herhangi bir görünüme geç
+Model ready — let's take a quick look around	Model hazır — hızlıca etrafa bakalım
+Nice! Press ⌘K anytime to jump even faster	Harika! Daha hızlı geçmek için istediğin zaman ⌘K'ye bas
+Open a model — or try the demo	Bir model aç — veya demoyu dene
+Personalise ModelDive anytime	ModelDive'ı istediğin zaman kişiselleştir
+Sidebar	Kenar çubuğu
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	Basit mod günlük araçları sade tutar. 92 profesyonel görünümün tümü için istediğin zaman Gelişmiş'e geç.
+Simple or Advanced, anytime	İstediğin zaman Basit veya Gelişmiş
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Bir grafik veya terimde mi takıldın? Ask AI'ı aç — aktif ekranını görür ve açıkça anlatır.
+Switched live! Watch the sidebar update	Canlı değişti! Kenar çubuğunun güncellenmesini izle
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	Araçlar burada göreve göre gruplanır. Aramak için Görünümleri filtrele'ye yaz veya bir öğeye tıkla.
+Top bar	Üst çubuk
+Try clicking Ask AI above	Yukarıdaki Ask AI'a tıklamayı dene
+Try clicking Simple or Advanced above	Yukarıdaki Basit veya Gelişmiş'e tıklamayı dene
+Try switching between live views below	Aşağıdaki canlı görünümler arasında geçiş yapmayı dene
+Try typing in Filter views or clicking a view	Görünümleri filtrele'ye yazmayı veya bir görünüme tıklamayı dene
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	Yerel bir model seçmek için Aç…'ı kullan. Dosyan yok mu? Hemen aşağıdan çevrimdışı demoyu yükle.
+You're all set — make ModelDive yours	Her şey hazır — ModelDive'ı kendine göre uyarla
+Scroll left	Sola kaydır
+Scroll right	Sağa kaydır
+Open a model file or load the instant offline demo to explore this view right away.	Bu görünümü hemen keşfetmek için bir model dosyası aç veya anlık çevrimdışı demoyu yükle.

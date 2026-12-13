@@ -209,7 +209,7 @@ impl View for Overview {
             crate::components::stat_link(ui, ctx, cards[3], &tr("Format"), &s(&sm, "format").to_uppercase(), mark("Health"));
             y += 80.0;
 
-            // Quick-start action bar in Simple mode so newcomers immediately know what to try next.
+            // Strict single-line horizontally scrollable quick-start action bar in Simple mode.
             if ctx.settings.is_simple() {
                 let has_learn = ctx.settings.has_module(crate::settings::WorkspaceModule::Learn);
                 let actions: [(&str, &str); 5] = [
@@ -219,31 +219,31 @@ impl View for Overview {
                     (mark("Architecture Map"), "Architecture map"),
                     (mark("Interactive Tutorial"), "Tutorial"),
                 ];
-                let mut ax = 0.0f32;
-                let mut ay = y;
-                let mut drawn = 0usize;
-                for &(lbl_k, view_name) in &actions {
-                    if view_name == "Tutorial" && !has_learn {
-                        continue;
+                let shown: Vec<(String, &'static str, f32)> = actions
+                    .iter()
+                    .filter(|&&(_, v)| (v != "Tutorial" || has_learn) && (ctx.views_here.contains(&v) || v == "Tutorial" || v == "Architecture map"))
+                    .map(|&(k, v)| {
+                        let l = tr(k);
+                        let w = ui.button_width(&l) + 4.0;
+                        (l, v, w)
+                    })
+                    .collect();
+                if !shown.is_empty() {
+                    let tot: f32 = shown.iter().map(|(_, _, w)| *w).sum::<f32>() + (shown.len().saturating_sub(1)) as f32 * 8.0;
+                    let mut open_v: Option<&'static str> = None;
+                    crate::components::hstrip(ui, id("overview-quick-bar"), Rect::new(body.x, y, body.w, 32.0), tot, t.page, |ui, sr, sx| {
+                        let mut ax = 0.0f32;
+                        for (i, (lbl, view_name, bw)) in shown.iter().enumerate() {
+                            if ui.button(ui.at(sr, ax - sx, *bw, sr.y + 1.0, 30.0), lbl, if i == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
+                                open_v = Some(*view_name);
+                            }
+                            ax += *bw + 8.0;
+                        }
+                    });
+                    if let Some(v) = open_v {
+                        ctx.open_in(v, crate::workspace::Target::new());
                     }
-                    if !ctx.views_here.contains(&view_name) && view_name != "Tutorial" && view_name != "Architecture map" {
-                        continue;
-                    }
-                    let lbl = tr(lbl_k);
-                    let bw = (ui.button_width(&lbl) + 4.0).min(body.w);
-                    if ax > 0.0 && ax + bw > body.w {
-                        ax = 0.0;
-                        ay += 36.0;
-                    }
-                    let br = ui.at(body, ax, bw, ay, 30.0);
-                    if ui.button(br, &lbl, if drawn == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
-                        ctx.open_in(view_name, crate::workspace::Target::new());
-                    }
-                    drawn += 1;
-                    ax += bw + 8.0;
-                }
-                if drawn > 0 {
-                    y = ay + 42.0;
+                    y += 42.0;
                 }
             }
 

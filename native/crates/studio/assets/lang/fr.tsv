@@ -10248,3 +10248,34 @@ space plays and pauses · ← → step · Home / End jump · 1–{} switch views
 v{} → v{}	v{} → v{}
 {} / {} completed	{} / {} terminés
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O ouvrir un modèle · ⌘K tout chercher · ⇧⌘A Simple/Avancé · ⌘\\ vue scindée · ⌘1–9 ouvrir une vue · ⌘J afficher/masquer l'assistant
+Ask AI about what's on screen	Interroger l'IA sur ce qui est à l'écran
+Ask AI is open — it reads the screen with you	Ask AI est ouvert — il lit la vue avec vous
+Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	Changez la langue, le thème, les modules actifs ou relancez l'assistant ici à tout moment.
+Click Open… above, or load the instant demo	Cliquez sur Ouvrir… ci-dessus ou chargez la démo instantanée
+Click Settings to open it, or finish the tour	Cliquez sur Réglages pour l'ouvrir ou terminez la visite
+Close tour (Esc)	Fermer la visite (Échap)
+Every view reacts live as you explore	Chaque vue réagit en direct pendant l'exploration
+Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	Tout se met à jour en direct : cliquez sur les graphes, suivez les leçons ou survolez les termes soulignés.
+Finish tour	Terminer la visite
+Hands-on, live views	Vues interactives en direct
+Jump to any view in seconds	Accédez à n'importe quelle vue en un instant
+Model ready — let's take a quick look around	Modèle prêt — faisons un tour rapide
+Nice! Press ⌘K anytime to jump even faster	Parfait ! Appuyez sur ⌘K à tout moment pour aller encore plus vite
+Open a model — or try the demo	Ouvrir un modèle — ou tester la démo
+Personalise ModelDive anytime	Personnalisez ModelDive à tout moment
+Sidebar	Barre latérale
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	Simple garde l'essentiel clair et épuré. Passez en Avancé dès que vous voulez les 92 vues pro.
+Simple or Advanced, anytime	Simple ou Avancé, à tout moment
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Un doute sur un graphe ou un terme ? Ouvrez Ask AI — il voit votre vue active et vous l'explique clairement.
+Switched live! Watch the sidebar update	Basculé en direct ! Regardez la barre latérale se mettre à jour
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	Les outils sont classés par tâche ici. Tapez dans Filtrer les vues ou cliquez sur un élément.
+Top bar	Barre supérieure
+Try clicking Ask AI above	Essayez de cliquer sur Ask AI ci-dessus
+Try clicking Simple or Advanced above	Essayez de cliquer sur Simple ou Avancé ci-dessus
+Try switching between live views below	Essayez de basculer entre les vues en direct ci-dessous
+Try typing in Filter views or clicking a view	Essayez de taper dans Filtrer les vues ou de cliquer une vue
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	Utilisez Ouvrir… pour choisir un fichier local. Pas de fichier sous la main ? Chargez la démo hors ligne juste en dessous.
+You're all set — make ModelDive yours	Tout est prêt — adaptez ModelDive à vos besoins
+Scroll left	Défiler vers la gauche
+Scroll right	Défiler vers la droite
+Open a model file or load the instant offline demo to explore this view right away.	Ouvrez un fichier de modèle ou chargez la démo hors ligne instantanée pour explorer cette vue tout de suite.

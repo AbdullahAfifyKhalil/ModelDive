@@ -1407,7 +1407,7 @@ impl Tutorial {
         self.last_time = now;
         self.speaker.beat();
         let state = self.speaker.poll();
-        if !self.playing {
+        if !self.playing || ui.state.reduced_motion {
             return;
         }
         ui.state.animating = true;
@@ -2210,27 +2210,35 @@ impl Tutorial {
                 let label = tr("See also");
                 let lw = ui.text_width(&label, 12.0, Font::Regular) + 10.0;
                 ui.label(ui.at(col, 0.0, lw, y, 24.0), &label, 12.0, Font::Regular, c(MUTED));
-                let mut dx = lw + 4.0;
-                for rid in term.related {
-                    let Some(i) = glossary::TERMS.iter().position(|t| t.id == *rid) else { continue };
-                    let n = glossary::name(&glossary::TERMS[i]);
-                    let nw = ui.text_width(&n, 12.0, Font::Medium) + 18.0;
-                    if dx + nw > w {
-                        break;
+                let rel_items: Vec<(usize, String, f32)> = term
+                    .related
+                    .iter()
+                    .filter_map(|rid| {
+                        let i = glossary::TERMS.iter().position(|t| t.id == *rid)?;
+                        let n = glossary::name(&glossary::TERMS[i]);
+                        let nw = ui.text_width(&n, 12.0, Font::Medium) + 18.0;
+                        Some((i, n, nw))
+                    })
+                    .collect();
+                let rel_tot: f32 = rel_items.iter().map(|(_, _, nw)| *nw).sum::<f32>() + (rel_items.len().saturating_sub(1)) as f32 * 8.0;
+                let strip_r = ui.at(col, lw + 4.0, (w - lw - 4.0).max(60.0), y, 26.0);
+                crate::components::hstrip(ui, id("glossary-see-also"), strip_r, rel_tot, c(BG), |ui, sr, sx| {
+                    let mut dx = 0.0f32;
+                    for (i, n, nw) in &rel_items {
+                        let chip = ui.at(sr, dx - sx, *nw, sr.y + 1.0, 24.0);
+                        let hot = ui.hover(chip);
+                        ui.canvas.fill_round_rect(chip, 12.0, c(TEAL).with_alpha(if hot { 0.28 } else { 0.14 }));
+                        ui.label_center(chip, n, 12.0, Font::Medium, c(TEAL));
+                        if hot {
+                            ui.set_cursor(Cursor::Hand);
+                        }
+                        if ui.clicked(chip) {
+                            next_selected = Some(*i);
+                        }
+                        dx += *nw + 8.0;
                     }
-                    let chip = ui.at(col, dx, nw, y, 24.0);
-                    let hot = ui.hover(chip);
-                    ui.canvas.fill_round_rect(chip, 12.0, c(TEAL).with_alpha(if hot { 0.28 } else { 0.14 }));
-                    ui.label_center(chip, &n, 12.0, Font::Medium, c(TEAL));
-                    if hot {
-                        ui.set_cursor(Cursor::Hand);
-                    }
-                    if ui.clicked(chip) {
-                        next_selected = Some(i);
-                    }
-                    dx += nw + 8.0;
-                }
-                y += 32.0;
+                });
+                y += 34.0;
             }
             y - col.y + 8.0
         });

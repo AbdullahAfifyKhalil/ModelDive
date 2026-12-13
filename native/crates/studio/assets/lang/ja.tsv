@@ -10248,3 +10248,34 @@ space plays and pauses · ← → step · Home / End jump · 1–{} switch views
 v{} → v{}	v{} → v{}
 {} / {} completed	{} / {} 完了
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O モデルを開く · ⌘K すべて検索 · ⇧⌘A シンプル/詳細 · ⌘\\ 分割切替 · ⌘1–9 ビュー移動 · ⌘J アシスタント表示切替
+Ask AI about what's on screen	画面の内容を AI に質問する
+Ask AI is open — it reads the screen with you	Ask AI が開きました — 今の画面を一緒に読み取ります
+Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	言語・テーマ・有効なモジュールの変更や初期設定の再実行は、いつでもここから行えます。
+Click Open… above, or load the instant demo	上の「開く…」をクリックするか、即席デモを読み込む
+Click Settings to open it, or finish the tour	「設定」をクリックして開くか、ツアーを終了
+Close tour (Esc)	ツアーを閉じる (Esc)
+Every view reacts live as you explore	操作するたびにすべてのビューがリアルタイムに反応
+Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	グラフのクリック、レッスンの進行、下線付き用語のホバーにすべて即座に反応します。
+Finish tour	ツアーを終了
+Hands-on, live views	触って学べるライブビュー
+Jump to any view in seconds	どのビューにも数秒で移動
+Model ready — let's take a quick look around	モデル準備完了 — さっと見て回りましょう
+Nice! Press ⌘K anytime to jump even faster	いいですね！いつでも ⌘K でもっと速く移動できます
+Open a model — or try the demo	モデルを開く — またはデモを試す
+Personalise ModelDive anytime	ModelDive をいつでもカスタマイズ
+Sidebar	サイドバー
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	シンプルは日常ツールをすっきり保ちます。92 のプロ向けビューが必要ならいつでもアドバンスへ。
+Simple or Advanced, anytime	シンプルとアドバンスをいつでも切替
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	グラフや用語で迷ったら Ask AI を開きましょう。表示中の画面を見てわかりやすく解説します。
+Switched live! Watch the sidebar update	リアルタイムに切替完了！サイドバーの変化を見てください
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	ツールは目的別に整理されています。検索欄に入力するか、項目をクリックして切り替えられます。
+Top bar	トップバー
+Try clicking Ask AI above	上の「Ask AI」をクリックしてみてください
+Try clicking Simple or Advanced above	上の「シンプル」または「アドバンス」をクリックしてみてください
+Try switching between live views below	下のライブビューを切り替えてみてください
+Try typing in Filter views or clicking a view	フィルターに入力するか、ビューをクリックしてみてください
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	ローカルファイルは上の「開く…」から。手元にない場合は下のオフラインデモをすぐ読み込めます。
+You're all set — make ModelDive yours	準備完了 — ModelDive を自分好みに整えましょう
+Scroll left	左へスクロール
+Scroll right	右へスクロール
+Open a model file or load the instant offline demo to explore this view right away.	モデルファイルを開くか、即席オフラインデモを読み込んで、このビューを今すぐ体験しましょう。

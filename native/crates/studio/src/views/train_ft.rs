@@ -437,28 +437,38 @@ impl FineTune {
             (mark("QLoRA 4-bit"), 1, "16", "32", "0.0002", "200"),
             (mark("DPO Align"), 2, "16", "32", "0.00005", "150"),
         ];
-        let mut px = 0.0f32;
-        for (lbl, meth, rank, alpha, lr, steps) in PRESETS {
-            let text = tr(lbl);
-            let pw = pill_width(ui, &text).min(inner.w);
-            if px > 0.0 && px + pw > inner.w {
-                px = 0.0;
-                y += 30.0;
-            }
-            let active = self.method == meth && self.fields[0] == rank && self.fields[4] == steps;
-            if small_pill(ui, ui.at(inner, px, pw, y, 24.0), &text, active, None) {
-                self.method = meth;
-                self.fields[0] = rank.into();
-                self.fields[1] = alpha.into();
-                self.fields[3] = lr.into();
-                self.fields[4] = steps.into();
-                self.fields[5] = "4".into();
-                self.fields[6] = "256".into();
-                if meth == 2 {
-                    self.fields[7] = "0.1".into();
+        let p_ws: Vec<(String, f32)> = PRESETS
+            .iter()
+            .map(|(lbl, ..)| {
+                let text = tr(lbl);
+                let pw = pill_width(ui, &text);
+                (text, pw)
+            })
+            .collect();
+        let p_tot: f32 = p_ws.iter().map(|(_, pw)| *pw).sum::<f32>() + (PRESETS.len().saturating_sub(1)) as f32 * 6.0;
+        let mut pick_p: Option<usize> = None;
+        crate::components::hstrip(ui, id("ft-quick-recipes"), Rect::new(inner.x, y, inner.w, 26.0), p_tot, t.surface, |ui, sr, sx| {
+            let mut px = 0.0f32;
+            for (i, (&(_, meth, rank, _, _, steps), (text, pw))) in PRESETS.iter().zip(&p_ws).enumerate() {
+                let active = self.method == meth && self.fields[0] == rank && self.fields[4] == steps;
+                if small_pill(ui, ui.at(sr, px - sx, *pw, sr.y + 1.0, 24.0), text, active, None) {
+                    pick_p = Some(i);
                 }
+                px += *pw + 6.0;
             }
-            px += pw + 6.0;
+        });
+        if let Some(i) = pick_p {
+            let (_, meth, rank, alpha, lr, steps) = PRESETS[i];
+            self.method = meth;
+            self.fields[0] = rank.into();
+            self.fields[1] = alpha.into();
+            self.fields[3] = lr.into();
+            self.fields[4] = steps.into();
+            self.fields[5] = "4".into();
+            self.fields[6] = "256".into();
+            if meth == 2 {
+                self.fields[7] = "0.1".into();
+            }
         }
         y += 34.0;
 

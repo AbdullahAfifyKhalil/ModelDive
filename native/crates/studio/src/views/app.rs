@@ -171,38 +171,28 @@ impl View for Settings {
                         s.goal = settings::UserGoal::from_index(i);
                     }
 
-                    // Pre-measure exact wrapped height of Workspace modules pills so there is no gap or overlap at any width.
-                    let col_w = (area.w * 0.42).clamp(130.0, 250.0);
-                    let ctrl_w = (area.w - col_w).clamp(80.0, 460.0);
-                    let mut sim_x = 0.0f32;
-                    let mut sim_y = 0.0f32;
-                    for m in settings::WorkspaceModule::ALL {
-                        let lbl = tr(m.short());
-                        let pw = crate::components::pill_width(ui, &lbl).min(ctrl_w);
-                        if sim_x > 0.0 && sim_x + pw > ctrl_w {
-                            sim_x = 0.0;
-                            sim_y += 30.0;
+                    // Strict single-line horizontally scrollable Workspace modules pill strip.
+                    let c = row(ui, &mut y, area, &tr("Workspace modules"), &tr("Choose which toolkits stay visible in Simple mode and on Home."), 28.0);
+                    let mod_ws: Vec<(String, f32)> = settings::WorkspaceModule::ALL
+                        .iter()
+                        .map(|m| {
+                            let l = tr(m.short());
+                            let w = crate::components::pill_width(ui, &l);
+                            (l, w)
+                        })
+                        .collect();
+                    let mod_tot: f32 = mod_ws.iter().map(|(_, w)| *w).sum::<f32>() + (mod_ws.len().saturating_sub(1)) as f32 * 6.0;
+                    crate::components::hstrip(ui, id("set-modules-strip"), Rect::new(c.x, c.y, c.w, 26.0), mod_tot, t.page, |ui, sr, sx| {
+                        let mut mx = 0.0f32;
+                        for (m, (lbl, pw)) in settings::WorkspaceModule::ALL.iter().zip(&mod_ws) {
+                            let active = s.has_module(*m);
+                            let tip = tr(m.subtitle());
+                            if crate::components::small_pill(ui, ui.at(sr, mx - sx, *pw, sr.y + 1.0, 24.0), lbl, active, Some(&tip)) {
+                                s.toggle_module(*m);
+                            }
+                            mx += *pw + 6.0;
                         }
-                        sim_x += pw + 6.0;
-                    }
-                    let mod_h = sim_y + 26.0;
-                    let c = row(ui, &mut y, area, &tr("Workspace modules"), &tr("Choose which toolkits stay visible in Simple mode and on Home."), mod_h);
-                    let mut mx = 0.0f32;
-                    let mut my = 0.0f32;
-                    for m in settings::WorkspaceModule::ALL {
-                        let lbl = tr(m.short());
-                        let pw = crate::components::pill_width(ui, &lbl).min(c.w);
-                        if mx > 0.0 && mx + pw > c.w {
-                            mx = 0.0;
-                            my += 30.0;
-                        }
-                        let active = s.has_module(m);
-                        let tip = tr(m.subtitle());
-                        if crate::components::small_pill(ui, ui.at(c, mx, pw, c.y + my, 24.0), &lbl, active, Some(&tip)) {
-                            s.toggle_module(m);
-                        }
-                        mx += pw + 6.0;
-                    }
+                    });
 
                     let c = row(ui, &mut y, area, &tr("Start screen"), &tr("Where ModelDive opens when you launch it without a model file."), 30.0);
                     let start_names: Vec<String> = settings::START_VIEWS
@@ -256,6 +246,7 @@ impl View for Settings {
                     let bw = ui.button_width(&btn_lbl).clamp(112.0, 180.0);
                     let chk_lbl = tr("Check for updates automatically");
                     let chk_w = (ui.text_width(&chk_lbl, 13.0, Font::Regular) + 32.0).clamp(160.0, 290.0);
+                    let ctrl_w = (area.w - (area.w * 0.42).clamp(130.0, 250.0)).clamp(80.0, 460.0);
                     let upd_wrap = ctrl_w < chk_w + bw + 10.0;
                     let c = row(ui, &mut y, area, &tr("Automatic updates"), &tr("Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive."), if upd_wrap { 64.0 } else { 30.0 });
                     ui.checkbox(ui.at(c, 0.0, chk_w.min(c.w), c.y + 3.0, 24.0), &chk_lbl, &mut s.auto_update_check);

@@ -10248,3 +10248,34 @@ space plays and pauses · ← → step · Home / End jump · 1–{} switch views
 v{} → v{}	v{} → v{}
 {} / {} completed	เสร็จแล้ว {} / {}
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O เปิดโมเดล · ⌘K ค้นหาทั้งหมด · ⇧⌘A ง่าย/ขั้นสูง · ⌘\\ แบ่งหน้าจอ · ⌘1–9 ไปมุมมอง · ⌘J ผู้ช่วย
+Ask AI about what's on screen	ถาม AI เกี่ยวกับสิ่งที่อยู่บนหน้าจอ
+Ask AI is open — it reads the screen with you	เปิด Ask AI แล้ว — กำลังอ่านหน้าจอไปพร้อมกับคุณ
+Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	เปลี่ยนภาษา ธีม โมดูลที่ใช้งาน หรือเปิดตัวช่วยตั้งค่าใหม่ได้ทุกเมื่อจากที่นี่
+Click Open… above, or load the instant demo	คลิก เปิด… ด้านบน หรือโหลดเดโมทันที
+Click Settings to open it, or finish the tour	คลิก การตั้งค่า เพื่อเปิด หรือจบทัวร์
+Close tour (Esc)	ปิดทัวร์ (Esc)
+Every view reacts live as you explore	ทุกมุมมองตอบสนองแบบเรียลไทม์ขณะคุณสำรวจ
+Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	ทุกอย่างอัปเดตทันทีที่คุณโต้ตอบ — คลิกกราฟ ไล่ดูบทเรียน หรือชี้คำที่มีเส้นใต้
+Finish tour	จบทัวร์
+Hands-on, live views	มุมมองสดแบบโต้ตอบได้
+Jump to any view in seconds	สลับไปมุมมองใดก็ได้ในไม่กี่วินาที
+Model ready — let's take a quick look around	โมเดลพร้อมแล้ว — มาดูรอบๆ กันเลย
+Nice! Press ⌘K anytime to jump even faster	เยี่ยมเลย! กด ⌘K ได้ทุกเมื่อเพื่อค้นหาและสลับหน้าเร็วขึ้น
+Open a model — or try the demo	เปิดโมเดล — หรือทดลองเดโม
+Personalise ModelDive anytime	ปรับแต่ง ModelDive ได้ทุกเมื่อ
+Sidebar	แถบด้านข้าง
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	โหมดเรียบง่ายช่วยให้เครื่องมือหลักชัดเจนไม่รกตา สลับเป็นขั้นสูงได้ทุกเมื่อเพื่อดูครบทั้ง 92 มุมมอง
+Simple or Advanced, anytime	เรียบง่ายหรือขั้นสูง ได้ทุกเมื่อ
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	สงสัยกราฟหรือคำศัพท์ไหน? เปิด Ask AI ได้ตลอด — ระบบเห็นหน้าจอปัจจุบันของคุณและอธิบายให้เข้าใจง่าย
+Switched live! Watch the sidebar update	สลับแบบเรียลไทม์แล้ว! ดูแถบด้านข้างที่อัปเดต
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	เครื่องมือจัดกลุ่มตามงานไว้ที่นี่ พิมพ์ในช่องกรองมุมมองเพื่อค้นหา หรือคลิกเพื่อสลับหน้า
+Top bar	แถบด้านบน
+Try clicking Ask AI above	ลองคลิก Ask AI ด้านบน
+Try clicking Simple or Advanced above	ลองคลิก เรียบง่าย หรือ ขั้นสูง ด้านบน
+Try switching between live views below	ลองสลับระหว่างมุมมองสดด้านล่าง
+Try typing in Filter views or clicking a view	ลองพิมพ์ในช่องกรองมุมมอง หรือคลิกสักหน้าจอ
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	ใช้ เปิด… เพื่อเลือกไฟล์โมเดลในเครื่อง ไม่มีไฟล์อยู่? โหลดเดโมออฟไลน์ทันทีด้านล่างได้เลย
+You're all set — make ModelDive yours	พร้อมแล้ว — ปรับ ModelDive ให้เข้ากับคุณ
+Scroll left	เลื่อนไปทางซ้าย
+Scroll right	เลื่อนไปทางขวา
+Open a model file or load the instant offline demo to explore this view right away.	เปิดไฟล์โมเดลหรือโหลดเดโมออฟไลน์ทันทีเพื่อสำรวจมุมมองนี้ได้เลย

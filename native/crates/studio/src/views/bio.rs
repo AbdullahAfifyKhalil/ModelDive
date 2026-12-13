@@ -714,75 +714,71 @@ impl Bio {
         let mut pick_up: Option<&str> = None;
 
         if compact {
-            // Compact 2-row strip for the Structure tab toolbar (never overflows horizontally).
-            let mut hx = 0.0f32;
-            for (acc, label, url) in AF_LINKS {
-                let lbl = tr(label);
-                let w = pill_width(ui, &lbl);
-                if hx + w > area.w {
-                    break;
+            // Two strict single-line horizontally scrollable database strips for the Structure toolbar.
+            let af_ws: Vec<(String, f32)> = AF_LINKS.iter().map(|(_, l, _)| { let s = tr(l); let w = pill_width(ui, &s); (s, w) }).collect();
+            let af_tot: f32 = af_ws.iter().map(|(_, w)| *w).sum::<f32>() + (af_ws.len().saturating_sub(1)) as f32 * 6.0;
+            crate::components::hstrip(ui, id("bio-compact-af"), Rect::new(area.x, y, area.w, 26.0), af_tot, t.page, |ui, sr, sx| {
+                let mut hx = 0.0f32;
+                for ((acc, _, url), (lbl, w)) in AF_LINKS.iter().zip(&af_ws) {
+                    if small_pill(ui, ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0), lbl, false, Some(url)) {
+                        pick_af = Some(*acc);
+                    }
+                    hx += *w + 6.0;
                 }
-                if small_pill(ui, ui.at(area, hx, w, y, 24.0), &lbl, false, Some(url)) {
-                    pick_af = Some(acc);
+            });
+            y += 30.0;
+            let row2_ws: Vec<(String, f32)> = PDB_LINKS.iter().chain(UNIPROT_LINKS.iter()).map(|(_, l, _)| { let s = tr(l); let w = pill_width(ui, &s); (s, w) }).collect();
+            let row2_tot: f32 = row2_ws.iter().map(|(_, w)| *w).sum::<f32>() + (row2_ws.len().saturating_sub(1)) as f32 * 6.0;
+            crate::components::hstrip(ui, id("bio-compact-pdb"), Rect::new(area.x, y, area.w, 26.0), row2_tot, t.page, |ui, sr, sx| {
+                let mut hx = 0.0f32;
+                let mut idx = 0usize;
+                for (pid, _, url) in PDB_LINKS {
+                    let (lbl, w) = &row2_ws[idx];
+                    if small_pill(ui, ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0), lbl, false, Some(url)) {
+                        pick_pdb = Some(pid);
+                    }
+                    hx += *w + 6.0;
+                    idx += 1;
                 }
-                hx += w + 6.0;
-            }
-            y += 28.0;
-            let mut hx = 0.0f32;
-            for (pid, label, url) in PDB_LINKS {
-                let lbl = tr(label);
-                let w = pill_width(ui, &lbl);
-                if hx + w > area.w {
-                    break;
+                for (q, _, url) in UNIPROT_LINKS {
+                    let (lbl, w) = &row2_ws[idx];
+                    if small_pill(ui, ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0), lbl, false, Some(url)) {
+                        pick_up = Some(q);
+                    }
+                    hx += *w + 6.0;
+                    idx += 1;
                 }
-                if small_pill(ui, ui.at(area, hx, w, y, 24.0), &lbl, false, Some(url)) {
-                    pick_pdb = Some(pid);
-                }
-                hx += w + 6.0;
-            }
-            for (q, label, url) in UNIPROT_LINKS {
-                let lbl = tr(label);
-                let w = pill_width(ui, &lbl);
-                if hx + w > area.w {
-                    break;
-                }
-                if small_pill(ui, ui.at(area, hx, w, y, 24.0), &lbl, false, Some(url)) {
-                    pick_up = Some(q);
-                }
-                hx += w + 6.0;
-            }
+            });
             y += 28.0;
         } else {
-            // Full wrapping rows for the Files empty/starting state.
-            let draw_group = |ui: &mut Ui, y: &mut f32, title: &str, items: &[(&'static str, &'static str, &'static str)]| -> Option<&'static str> {
+            // Strict single-line horizontally scrollable rows for each database group.
+            let draw_group = |ui: &mut Ui, y: &mut f32, wid_key: &str, title: &str, items: &[(&'static str, &'static str, &'static str)]| -> Option<&'static str> {
                 if *y + 20.0 > area.bottom() {
                     return None;
                 }
                 ui.label(ui.at(area, 0.0, area.w, *y, 18.0), title, 11.5, Font::Bold, t.muted);
                 *y += 22.0;
-                let mut hx = 0.0f32;
-                let mut picked = None;
-                for &(id_val, label, url) in items {
-                    let lbl = tr(label);
-                    let w = pill_width(ui, &lbl).min(area.w);
-                    if hx > 0.0 && hx + w > area.w {
-                        hx = 0.0;
-                        *y += 30.0;
-                    }
-                    if *y + 24.0 > area.bottom() {
-                        break;
-                    }
-                    if small_pill(ui, ui.at(area, hx, w, *y, 24.0), &lbl, false, Some(url)) {
-                        picked = Some(id_val);
-                    }
-                    hx += w + 6.0;
+                if *y + 26.0 > area.bottom() {
+                    return None;
                 }
-                *y += 32.0;
+                let widths: Vec<(String, f32)> = items.iter().map(|(_, l, _)| { let s = tr(l); let w = pill_width(ui, &s); (s, w) }).collect();
+                let total_w: f32 = widths.iter().map(|(_, w)| *w).sum::<f32>() + (items.len().saturating_sub(1)) as f32 * 6.0;
+                let mut picked = None;
+                crate::components::hstrip(ui, id(wid_key), Rect::new(area.x, *y, area.w, 26.0), total_w, t.surface, |ui, sr, sx| {
+                    let mut hx = 0.0f32;
+                    for (&(id_val, _, url), (lbl, w)) in items.iter().zip(&widths) {
+                        if small_pill(ui, ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0), lbl, false, Some(url)) {
+                            picked = Some(id_val);
+                        }
+                        hx += *w + 6.0;
+                    }
+                });
+                *y += 34.0;
                 picked
             };
-            pick_af = draw_group(ui, &mut y, &tr("DeepMind AlphaFold DB"), &AF_LINKS);
-            pick_pdb = draw_group(ui, &mut y, &tr("RCSB PDB (Experimental 3-D Structures)"), &PDB_LINKS);
-            pick_up = draw_group(ui, &mut y, &tr("UniProtKB Ready Searches"), &UNIPROT_LINKS);
+            pick_af = draw_group(ui, &mut y, "bio-af-strip", &tr("DeepMind AlphaFold DB"), &AF_LINKS);
+            pick_pdb = draw_group(ui, &mut y, "bio-pdb-strip", &tr("RCSB PDB (Experimental 3-D Structures)"), &PDB_LINKS);
+            pick_up = draw_group(ui, &mut y, "bio-up-strip", &tr("UniProtKB Ready Searches"), &UNIPROT_LINKS);
         }
 
         if let Some(acc) = pick_af {

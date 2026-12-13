@@ -135,3 +135,132 @@ pub fn small_pill(ui: &mut Ui, r: Rect, label: &str, active: bool, tip: Option<&
     }
     ui.clicked(r) | ui.a11y_control(Role::Button, r, label, active)
 }
+
+/// Single-line horizontally scrollable strip for pills, chips, quick-start buttons, and tags.
+/// Keeps elements strictly on ONE clean line (never wrapping into ragged multi-line rows), with
+/// trackpad horizontal scroll, Shift+wheel support, smooth easing, RTL mirroring, and clickable
+/// edge chevrons whenever items extend past `r.w`.
+pub fn hstrip<F: FnOnce(&mut Ui, Rect, f32)>(
+    ui: &mut Ui,
+    wid: u64,
+    r: Rect,
+    total_w: f32,
+    fade_bg: modeldive_ui::canvas::Color,
+    draw: F,
+) {
+    let cur_key = wid ^ 0x4853_5452_0001;
+    let tgt_key = wid ^ 0x4853_5452_0002;
+    let max_scroll = (total_w - r.w).max(0.0);
+    if max_scroll <= 0.5 {
+        ui.state.floats.remove(&cur_key);
+        ui.state.floats.remove(&tgt_key);
+        ui.canvas.push_clip(r);
+        draw(ui, r, 0.0);
+        ui.canvas.pop_clip();
+        return;
+    }
+
+    let btn_w = 24.0f32.min(r.w * 0.16);
+    let btn_gap = 6.0;
+    // Measure current scroll first against conservative viewport width so chevrons never overlap pills.
+    let mut cur = ui.state.floats.get(&cur_key).copied().unwrap_or(0.0).max(0.0);
+    let mut tgt = ui.state.floats.get(&tgt_key).copied().unwrap_or(cur).max(0.0);
+    let can_prev = cur > 1.0;
+    let lead_pad = if can_prev { btn_w + btn_gap } else { 0.0 };
+    let est_view_w = (r.w - lead_pad).max(40.0);
+    let can_next = cur < (total_w - est_view_w).max(0.0) - 1.0;
+    let trail_pad = if can_next { btn_w + btn_gap } else { 0.0 };
+    let view_w = (r.w - lead_pad - trail_pad).max(40.0);
+    let view_r = ui.at(r, lead_pad, view_w, r.y, r.h);
+    let max_scroll = (total_w - view_r.w).max(0.0);
+    cur = cur.clamp(0.0, max_scroll);
+    tgt = tgt.clamp(0.0, max_scroll);
+
+    let rtl = ui.state.rtl;
+    let hovered = ui.hover(r);
+    if hovered {
+        let (dx, dy) = ui.input.scroll;
+        let horiz = if rtl { dx } else { -dx };
+        if horiz.abs() > 0.01 {
+            tgt = (tgt + horiz).clamp(0.0, max_scroll);
+            if ui.input.scroll_precise {
+                cur = tgt;
+            }
+            ui.state.scroll_consumed = true;
+        } else if ui.input.shift && dy.abs() > 0.01 && !ui.state.scroll_consumed {
+            tgt = (tgt - dy).clamp(0.0, max_scroll);
+            ui.state.scroll_consumed = true;
+        }
+    }
+
+    // Draw items strictly clipped inside `view_r` (completely separate from the edge chevron buttons).
+    ui.canvas.push_clip(view_r);
+    draw(ui, view_r, cur);
+    // Subtle 14px fade right inside the clipped edge(s) when more items extend beyond view_r.
+    let fade_slices = 4;
+    let fade_w = 14.0f32.min(view_r.w * 0.15);
+    let fsw = fade_w / fade_slices as f32;
+    if can_next {
+        let veil = ui.at(view_r, view_r.w - fade_w, fade_w, view_r.y, view_r.h);
+        for s in 0..fade_slices {
+            let k = (s + 1) as f32 / fade_slices as f32;
+            let sr = ui.at(veil, s as f32 * fsw, fsw + 0.5, veil.y, veil.h);
+            ui.canvas.fill_rect(sr, fade_bg.with_alpha(k * 0.85));
+        }
+    }
+    if can_prev {
+        let veil = ui.at(view_r, 0.0, fade_w, view_r.y, view_r.h);
+        for s in 0..fade_slices {
+            let k = (fade_slices - s) as f32 / fade_slices as f32;
+            let sr = ui.at(veil, s as f32 * fsw, fsw + 0.5, veil.y, veil.h);
+            ui.canvas.fill_rect(sr, fade_bg.with_alpha(k * 0.85));
+        }
+    }
+    ui.canvas.pop_clip();
+
+    let prev_r = ui.at(r, 0.0, btn_w, r.y + (r.h - 24.0) * 0.5, 24.0);
+    let next_r = ui.at(r, r.w - btn_w, btn_w, r.y + (r.h - 24.0) * 0.5, 24.0);
+    let t = ui.theme.clone();
+    let step = (view_r.w * 0.65).max(120.0);
+    let draw_arrow = |ui: &mut Ui, br: Rect, point_trailing: bool, tip: &str| -> bool {
+        let hov = ui.hover(br);
+        ui.canvas.fill_round_rect(br, 6.0, if hov { t.wash } else { t.surface });
+        ui.canvas.stroke_round_rect(br, 6.0, 1.0, if hov { t.axis } else { t.border });
+        let cx = br.x + br.w * 0.5;
+        let cy = br.y + br.h * 0.5;
+        let col = if hov { t.ink } else { t.ink2 };
+        let point_right = if rtl { !point_trailing } else { point_trailing };
+        if point_right {
+            ui.canvas.line(cx - 2.0, cy - 3.8, cx + 2.2, cy, 1.5, col);
+            ui.canvas.line(cx + 2.2, cy, cx - 2.0, cy + 3.8, 1.5, col);
+        } else {
+            ui.canvas.line(cx + 2.0, cy - 3.8, cx - 2.2, cy, 1.5, col);
+            ui.canvas.line(cx - 2.2, cy, cx + 2.0, cy + 3.8, 1.5, col);
+        }
+        if hov {
+            ui.set_cursor(Cursor::Hand);
+            ui.tooltip(br, tip.to_string());
+        }
+        ui.clicked(br) | ui.a11y_control(Role::Button, br, tip, false)
+    };
+
+    if can_prev && draw_arrow(ui, prev_r, false, &crate::lang::tr("Scroll left")) {
+        tgt = (tgt - step).clamp(0.0, max_scroll);
+    }
+    if can_next && draw_arrow(ui, next_r, true, &crate::lang::tr("Scroll right")) {
+        tgt = (tgt + step).clamp(0.0, max_scroll);
+    }
+
+    if ui.state.reduced_motion {
+        cur = tgt;
+    } else if (tgt - cur).abs() > 0.35 {
+        let dt = ui.dt();
+        let alpha = 1.0 - (-18.0 * dt).exp();
+        cur += (tgt - cur) * alpha;
+        ui.state.animating = true;
+    } else {
+        cur = tgt;
+    }
+    ui.state.floats.insert(cur_key, cur);
+    ui.state.floats.insert(tgt_key, tgt);
+}

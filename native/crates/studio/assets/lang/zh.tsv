@@ -10248,3 +10248,34 @@ space plays and pauses · ← → step · Home / End jump · 1–{} switch views
 v{} → v{}	v{} → v{}
 {} / {} completed	已完成 {} / {}
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O 打开模型 · ⌘K 全局搜索 · ⇧⌘A 简洁/高级 · ⌘\\ 切换分屏 · ⌘1–9 跳转视图 · ⌘J 显示或隐藏助手
+Ask AI about what's on screen	向 AI 提问当前屏幕内容
+Ask AI is open — it reads the screen with you	已打开 Ask AI — 它正与你一起查看当前画面
+Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	随时在这里切换语言、主题、启用模块，或重新运行个性化设置向导。
+Click Open… above, or load the instant demo	点击上方“打开…”，或加载即时演示模型
+Click Settings to open it, or finish the tour	点击“设置”打开，或结束导览
+Close tour (Esc)	关闭导览 (Esc)
+Every view reacts live as you explore	探索时每个视图都会实时响应
+Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	一切随你的操作实时更新——点击图表、逐步学习课程，或悬停查看带下划线的术语。
+Finish tour	完成导览
+Hands-on, live views	可交互的实时视图
+Jump to any view in seconds	几秒内直达任意工具
+Model ready — let's take a quick look around	模型已就绪——快速逛一圈吧
+Nice! Press ⌘K anytime to jump even faster	很棒！随时按 ⌘K 跳转更快
+Open a model — or try the demo	打开模型 — 或试用演示模型
+Personalise ModelDive anytime	随时自定义 ModelDive
+Sidebar	侧边栏
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	简洁模式让常用工具清晰专注；需要全部 92 个专业视图时，随时切到高级模式。
+Simple or Advanced, anytime	随时切换简洁与高级模式
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	看不懂图表或术语？随时打开 Ask AI，它能看到你当前的视图并通俗讲解。
+Switched live! Watch the sidebar update	已实时切换！看看侧边栏的变化
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	工具按任务分组排列在这里。在筛选框输入搜索，或点击任意一项切换视图。
+Top bar	顶部栏
+Try clicking Ask AI above	试试点击上方的 Ask AI
+Try clicking Simple or Advanced above	试试点击上方的“简洁”或“高级”
+Try switching between live views below	试试在下方切换实时视图
+Try typing in Filter views or clicking a view	试试在筛选框输入或点击一个视图
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	随时用“打开…”选择本地模型文件。手头没有文件？点击下方立即加载离线演示模型。
+You're all set — make ModelDive yours	全部就绪——把 ModelDive 调成你顺手的样子
+Scroll left	向左滚动
+Scroll right	向右滚动
+Open a model file or load the instant offline demo to explore this view right away.	打开模型文件或加载即时离线演示模型，立即体验此视图。

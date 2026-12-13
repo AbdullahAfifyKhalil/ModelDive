@@ -362,3 +362,34 @@ fn export_polish_shots_when_requested() {
     }
     save("10_simple_live_dark", &mut stm, true);
 }
+
+#[test]
+fn export_spotlight_tour_shots_when_requested() {
+    let Ok(dir) = std::env::var("MODELDIVE_TOUR_SHOTS_DIR") else { return };
+    init_env();
+    let _ = std::fs::create_dir_all(&dir);
+    let save = |name: &str, st: &mut Studio, dark: bool, w: f32, h: f32| {
+        st.force_theme(Some(dark));
+        let mut s = UiState::default();
+        let _ = modeldive_ui::render_offscreen_with(st, w, h, 2.0, dark, &[Input { time: 1.0, ..Default::default() }], &mut s);
+        let c = modeldive_ui::render_offscreen_with(st, w, h, 2.0, dark, &[Input { time: 2.0, ..Default::default() }], &mut s).0;
+        st.force_theme(None);
+        let bytes = modeldive_ui::png::encode(&c.px, c.w, c.h);
+        std::fs::write(std::path::Path::new(&dir).join(format!("{name}.png")), bytes).expect("write tour shot");
+    };
+
+    let mut st = Studio::new(None);
+    st.set_advanced_layout(false);
+    for step in 0..modeldive_studio::shell::tour::CHAPTERS {
+        st.open_tour(step);
+        save(&format!("tour_step{}_light", step + 1), &mut st, false, 1280.0, 820.0);
+    }
+    st.open_tour(1);
+    save("tour_step2_dark", &mut st, true, 1280.0, 820.0);
+    st.open_tour(2);
+    modeldive_studio::lang::set("ar");
+    save("tour_step3_ar_rtl_light", &mut st, false, 1280.0, 820.0);
+    modeldive_studio::lang::set("en");
+    st.open_tour(0);
+    save("tour_step1_compact_dark", &mut st, true, 680.0, 500.0);
+}

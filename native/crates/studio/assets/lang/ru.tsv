@@ -10248,3 +10248,34 @@ space plays and pauses · ← → step · Home / End jump · 1–{} switch views
 v{} → v{}	v{} → v{}
 {} / {} completed	Выполнено {} / {}
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O открыть модель · ⌘K искать всё · ⇧⌘A Простой/Расширенный · ⌘\\ разделённый экран · ⌘1–9 переход · ⌘J ассистент
+Ask AI about what's on screen	Спросите ИИ о том, что на экране
+Ask AI is open — it reads the screen with you	Ask AI открыт — он видит текущий экран вместе с вами
+Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	Меняйте язык, тему, активные модули или снова запускайте мастер настройки здесь в любой момент.
+Click Open… above, or load the instant demo	Нажмите «Открыть…» выше или загрузите мгновенное демо
+Click Settings to open it, or finish the tour	Нажмите «Настройки», чтобы открыть их, или завершите тур
+Close tour (Esc)	Закрыть тур (Esc)
+Every view reacts live as you explore	Каждый экран откликается в реальном времени
+Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	Всё обновляется сразу: нажимайте на графики, проходите уроки или наводите курсор на подчёркнутые термины.
+Finish tour	Завершить тур
+Hands-on, live views	Живые интерактивные экраны
+Jump to any view in seconds	Переходите к любому экрану за секунду
+Model ready — let's take a quick look around	Модель готова — давайте быстро осмотримся
+Nice! Press ⌘K anytime to jump even faster	Отлично! Нажмите ⌘K в любой момент для ещё более быстрого перехода
+Open a model — or try the demo	Откройте модель — или попробуйте демо
+Personalise ModelDive anytime	Настраивайте ModelDive в любой момент
+Sidebar	Боковая панель
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	Простой режим оставляет главные инструменты на виду. Переключитесь в Продвинутый ради всех 92 экранов.
+Simple or Advanced, anytime	Простой или Продвинутый — в любой момент
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Непонятен график или термин? Откройте Ask AI — он видит текущий экран и объяснит всё простыми словами.
+Switched live! Watch the sidebar update	Переключено на лету! Посмотрите на боковую панель
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	Инструменты сгруппированы здесь по задачам. Введите запрос в фильтр или нажмите на любой пункт.
+Top bar	Верхняя панель
+Try clicking Ask AI above	Попробуйте нажать Ask AI выше
+Try clicking Simple or Advanced above	Попробуйте нажать «Простой» или «Продвинутый» выше
+Try switching between live views below	Попробуйте переключиться между экранами ниже
+Try typing in Filter views or clicking a view	Попробуйте ввести текст в фильтр или нажать на экран
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	Используйте «Открыть…», чтобы выбрать локальный файл. Нет файла под рукой? Загрузите офлайн-демо ниже.
+You're all set — make ModelDive yours	Всё готово — настройте ModelDive под себя
+Scroll left	Прокрутить влево
+Scroll right	Прокрутить вправо
+Open a model file or load the instant offline demo to explore this view right away.	Откройте файл модели или загрузите мгновенное офлайн-демо, чтобы сразу изучить этот экран.

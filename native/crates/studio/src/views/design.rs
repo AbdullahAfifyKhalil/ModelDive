@@ -776,27 +776,26 @@ impl DesignView {
                 ("mamba_130m", "Mamba"),
                 ("vit_b16", "ViT"),
             ];
-            let mut px = 0.0f32;
+            let tpl_ws: Vec<f32> = STARTERS.iter().map(|(_, lbl)| pill_width(ui, lbl)).collect();
+            let tpl_tot: f32 = tpl_ws.iter().sum::<f32>() + (STARTERS.len().saturating_sub(1)) as f32 * 6.0;
             let mut pick_tpl: Option<&str> = None;
-            for (tid, lbl) in STARTERS {
-                let pw = pill_width(ui, lbl).min(left.w);
-                if px > 0.0 && px + pw > left.w {
-                    px = 0.0;
-                    y += 30.0;
+            crate::components::hstrip(ui, modeldive_ui::id("design-tpl-strip"), Rect::new(left.x, y, left.w, 28.0), tpl_tot, t.surface, |ui, sr, sx| {
+                let mut px = 0.0f32;
+                for (&(tid, lbl), &pw) in STARTERS.iter().zip(&tpl_ws) {
+                    let active = self.design.name == tid;
+                    if small_pill(ui, ui.at(sr, px - sx, pw, sr.y + 1.0, 26.0), lbl, active, None) {
+                        pick_tpl = Some(tid);
+                    }
+                    px += pw + 6.0;
                 }
-                let active = self.design.name == tid;
-                if small_pill(ui, ui.at(left, px, pw, y, 26.0), lbl, active, None) {
-                    pick_tpl = Some(tid);
-                }
-                px += pw + 6.0;
-            }
+            });
             if let Some(tid) = pick_tpl {
                 if let Some(tpl) = self.reg.template(tid).cloned() {
                     self.set_design(tpl.design);
                     self.recipe = estimate::recipe_defaults(&self.design);
                 }
             }
-            y += 36.0;
+            y += 38.0;
 
             ui.label(ui.at(left, 0.0, left.w, y, 20.0), &tr("Target size"), 12.0, Font::Medium, t.ink2);
             y += 24.0;
@@ -806,19 +805,18 @@ impl DesignView {
                 (2, tr("Medium (~1B)")),
                 (3, tr("Large (~7B)")),
             ];
-            let mut sx = 0.0f32;
+            let sz_ws: Vec<f32> = sizes.iter().map(|(_, lbl)| pill_width(ui, lbl)).collect();
+            let sz_tot: f32 = sz_ws.iter().sum::<f32>() + (sizes.len().saturating_sub(1)) as f32 * 6.0;
             let mut pick_sz: Option<usize> = None;
-            for (sz, lbl) in sizes {
-                let sw = pill_width(ui, &lbl).min(left.w);
-                if sx > 0.0 && sx + sw > left.w {
-                    sx = 0.0;
-                    y += 30.0;
+            crate::components::hstrip(ui, modeldive_ui::id("design-sz-strip"), Rect::new(left.x, y, left.w, 28.0), sz_tot, t.surface, |ui, sr, sx| {
+                let mut ox = 0.0f32;
+                for ((sz, lbl), &sw) in sizes.iter().zip(&sz_ws) {
+                    if small_pill(ui, ui.at(sr, ox - sx, sw, sr.y + 1.0, 26.0), lbl, self.target_size == *sz, None) {
+                        pick_sz = Some(*sz);
+                    }
+                    ox += sw + 6.0;
                 }
-                if small_pill(ui, ui.at(left, sx, sw, y, 26.0), &lbl, self.target_size == sz, None) {
-                    pick_sz = Some(sz);
-                }
-                sx += sw + 6.0;
-            }
+            });
             if let Some(sz) = pick_sz {
                 self.apply_target_size(sz);
             }

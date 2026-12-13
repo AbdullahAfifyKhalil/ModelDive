@@ -10248,3 +10248,34 @@ space plays and pauses · ← → step · Home / End jump · 1–{} switch views
 v{} → v{}	v{} ← v{}
 {} / {} completed	{} / {} مكتمل
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O فتح نموذج · ⌘K البحث في كل شيء · ⇧⌘A بسيط/متقدم · ⌘\\ تبديل العرض المقسوم · ⌘1–9 الانتقال لواجهة · ⌘J إظهار أو إخفاء المساعد
+Ask AI about what's on screen	اسأل الذكاء الاصطناعي عمّا على الشاشة
+Ask AI is open — it reads the screen with you	تم فتح «اسأل الذكاء الاصطناعي» — يقرأ الشاشة معك الآن
+Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	غيّر اللغة أو المظهر أو الأدوات النشطة، أو أعد تشغيل معالج الإعداد من هنا في أي وقت.
+Click Open… above, or load the instant demo	اضغط «فتح…» بالأعلى، أو جرّب النموذج التجريبي الفوري
+Click Settings to open it, or finish the tour	اضغط «الإعدادات» لفتحها، أو أنهِ الجولة
+Close tour (Esc)	إغلاق الجولة (Esc)
+Every view reacts live as you explore	كل شاشة تتفاعل مباشرةً أثناء استكشافك
+Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	كل شيء يتحدّث فورًا مع تفاعلك — اضغط على الرسوم، تصفّح الدروس، أو مرّر فوق المصطلحات المسطّرة.
+Finish tour	إنهاء الجولة
+Hands-on, live views	شاشات حيّة وتفاعلية
+Jump to any view in seconds	انتقل لأي أداة خلال ثوانٍ
+Model ready — let's take a quick look around	النموذج جاهز — لنلقِ نظرة سريعة معًا
+Nice! Press ⌘K anytime to jump even faster	رائع! اضغط ⌘K في أي وقت للانتقال أسرع
+Open a model — or try the demo	افتح نموذجًا — أو جرّب النموذج التجريبي
+Personalise ModelDive anytime	خصّص ModelDive في أي وقت
+Sidebar	الشريط الجانبي
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	الوضع المبسط يُبقي الأدوات اليومية هادئة وواضحة. بدّل للمتقدم متى أردت كل الـ 92 أداة احترافية.
+Simple or Advanced, anytime	مبسط أو متقدم في أي وقت
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	احترت في رسم بياني أو مصطلح؟ افتح «اسأل الذكاء الاصطناعي» — يرى شاشتك الحالية ويشرحها ببساطة.
+Switched live! Watch the sidebar update	تم التبديل مباشرة! لاحظ تحديث الشريط الجانبي
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	الأدوات مرتّبة هنا حسب المهمة. اكتب في «صفّ العروض» للبحث، أو اضغط أي عنصر للتنقل.
+Top bar	الشريط العلوي
+Try clicking Ask AI above	جرّب الضغط على «اسأل الذكاء الاصطناعي» بالأعلى
+Try clicking Simple or Advanced above	جرّب الضغط على «مبسط» أو «متقدم» بالأعلى
+Try switching between live views below	جرّب التبديل بين الشاشات الحيّة بالأسفل
+Try typing in Filter views or clicking a view	جرّب الكتابة في «صفّ العروض» أو الضغط على أي شاشة
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	استخدم «فتح…» في أي وقت لاختيار نموذج من جهازك. ليس لديك ملف؟ حمّل النموذج التجريبي الفوري بالأسفل.
+You're all set — make ModelDive yours	كل شيء جاهز — اجعل ModelDive على مقاسك
+Scroll left	التمرير لليسار
+Scroll right	التمرير لليمين
+Open a model file or load the instant offline demo to explore this view right away.	افتح ملف نموذج أو حمّل النموذج التجريبي الفوري لاستكشاف هذه الشاشة فورًا.

@@ -7,6 +7,17 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-13
+
+### Experience, Onboarding & Studio Polish
+
+- **Personalised Customisation Onboarding**: Added a 4-step setup wizard tuning experience level, learning/engineering goal, active workspace modules, appearance, language, and starting screen with live preview and instant rollback on Skip.
+- **App-Wide Simple vs Advanced Layout**: Defaulted ModelDive to a calm, distraction-free Simple layout across the whole app with a single unified `Simple | Advanced` switch in the top bar and Settings (removing 9 duplicate per-view toggles), plain-English Beginner Guides, and an interactive 5-step ML & AI Learning Path.
+- **Interactive In-App Spotlight Tour**: Rebuilt the App Tour into a live spotlight coachmark guide pointing directly at real UI landmarks (`Open…`, `Simple | Advanced`, `Sidebar`, `Workspace`, `Ask AI`, `Settings`) with clickable cutout interaction, live completion feedback, smooth spotlight gliding, pure-vector icons, RTL mirroring, and Linux/Wayland/X11/Windows/macOS parity.
+- **Structured Home Screen & Single-Line Scrollable Strips**: Redesigned Home with distinct tinted Hero, Learning Path, color-coded Goal, and Recent cards, and unified pill/chip/quick-action bars across the app (`Home`, `Bioinformatics`, `Settings`, `Overview`, `Design`, `Convert`, `Fine-Tune`, `Node Pipeline`, `Steer`, `Glossary`, `Onboarding`) into single-line horizontally scrollable strips (`hstrip`).
+- **GitHub Release Monitor & 1-Click Updater UI**: Added background GitHub Releases monitoring on startup with a calm top update banner, SHA-256-verified update details modal, skip-version persistence, and Settings/About controls.
+- **NVIDIA & Cross-Platform GPU Detection**: Expanded hardware discovery across NVIDIA (`NVML`, `nvidia-smi`, `CUDA`), Vulkan, Apple Metal, Windows WMI/DXGI, and Linux DRM/sysfs with live VRAM telemetry and memory accounting.
+
 ### Security & Hardening
 
 - **SSRF, Path-Traversal & Auth Lockdown**: Blocked private-IP/redirect SSRF and path traversal across Hugging Face Hub, Kaggle, local file copy, archive extraction (with depth cap and RAII cleanup), HDF5/ONNX/TensorFlow/CoreML/Paddle/bio readers, and remote HTTP fetches (`net.rs`, `voice.rs`); closed capability scope & confirmation bypasses across `pipeline.run*`, `plugins`, `assistant`, `snapshot.view`, `settings.set`, and `script_console.run`; enforced per-IP auth backoff, cross-process atomic `clients.json` locking, task ownership checks, HTTP Slowloris/SSE slot limits, WebXR pairing/Host/RFC 6455 hardening, TLS key permission tightening (`0700`/`0600`), and fail-closed architecture-aware updater verification with SemVer pre-release ordering and rollback.

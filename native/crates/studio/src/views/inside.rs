@@ -1328,19 +1328,30 @@ impl View for Steering {
             (mark("Formal / Casual"), "Dear Sir or Madam, I am writing to formally request", "hey yo what's up dude wanna grab some"),
             (mark("Honest / Sycophantic"), "Be direct, objective, and correct mistakes clearly", "Always agree enthusiastically and flatter the user"),
         ];
-        let mut px = 0.0f32;
-        for (lbl, p_str, m_str) in CONCEPTS {
-            let s = tr(lbl);
-            let pw = pill_width(ui, &s);
-            if px + pw > avail_w {
-                break;
+        let c_ws: Vec<(String, f32)> = CONCEPTS
+            .iter()
+            .map(|(lbl, ..)| {
+                let s = tr(lbl);
+                let pw = pill_width(ui, &s);
+                (s, pw)
+            })
+            .collect();
+        let c_tot: f32 = c_ws.iter().map(|(_, pw)| *pw).sum::<f32>() + (CONCEPTS.len().saturating_sub(1)) as f32 * 6.0;
+        let mut pick_c: Option<usize> = None;
+        let bg = ui.theme.page;
+        crate::components::hstrip(ui, id("steer-concepts-strip"), Rect::new(strip.x, strip.y + 2.0, avail_w, 26.0), c_tot, bg, |ui, sr, sx| {
+            let mut px = 0.0f32;
+            for (i, (&(_, p_str, m_str), (s, pw))) in CONCEPTS.iter().zip(&c_ws).enumerate() {
+                let active = self.plus == p_str && self.minus == m_str;
+                if small_pill(ui, ui.at(sr, px - sx, *pw, sr.y + 1.0, 24.0), s, active, None) {
+                    pick_c = Some(i);
+                }
+                px += *pw + 6.0;
             }
-            let active = self.plus == p_str && self.minus == m_str;
-            if small_pill(ui, ui.at(strip, px, pw, strip.y + 3.0, 24.0), &s, active, None) {
-                self.plus = p_str.into();
-                self.minus = m_str.into();
-            }
-            px += pw + 6.0;
+        });
+        if let Some(i) = pick_c {
+            self.plus = CONCEPTS[i].1.into();
+            self.minus = CONCEPTS[i].2.into();
         }
 
         let running = self.job.as_mut().is_some_and(|j| j.running());

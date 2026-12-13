@@ -843,25 +843,26 @@ fn draw_step_ready(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: bool) 
     ui.canvas.fill_rect(Rect::new(prof.x + 14.0, div_y, prof.w - 28.0, 1.0), t.border.with_alpha(0.55));
     ui.label(ui.at(prof, 14.0, prof.w - 28.0, div_y + 8.0, 16.0), &tr("Active workspace modules"), 11.0, Font::Medium, t.muted);
 
-    let mut cx = 14.0f32;
-    let mut cy = div_y + 28.0;
-    for &m in &WorkspaceModule::ALL {
-        if !ob.has_module(m) {
-            continue;
-        }
-        let txt = tr(m.short());
-        let cw = ui.text_width(&txt, 11.0, Font::Medium) + 18.0;
-        if cx + cw > prof.w - 14.0 {
-            cx = 14.0;
-            cy += 26.0;
-        }
-        if cy + 22.0 <= prof.bottom() - 4.0 {
-            let cr = ui.at(prof, cx, cw, cy, 22.0);
+    let mod_items: Vec<(String, f32)> = WorkspaceModule::ALL
+        .iter()
+        .filter(|&&m| ob.has_module(m))
+        .map(|&m| {
+            let txt = tr(m.short());
+            let cw = ui.text_width(&txt, 11.0, Font::Medium) + 18.0;
+            (txt, cw)
+        })
+        .collect();
+    let mod_tot: f32 = mod_items.iter().map(|(_, cw)| *cw).sum::<f32>() + (mod_items.len().saturating_sub(1)) as f32 * 6.0;
+    let mod_bg = if t.dark { Color::hex(0x162235) } else { t.surface };
+    crate::components::hstrip(ui, id("ob-active-mods"), Rect::new(prof.x + 14.0, div_y + 27.0, (prof.w - 28.0).max(60.0), 24.0), mod_tot, mod_bg, |ui, sr, sx| {
+        let mut cx = 0.0f32;
+        for (txt, cw) in &mod_items {
+            let cr = ui.at(sr, cx - sx, *cw, sr.y + 1.0, 22.0);
             ui.canvas.fill_round_rect(cr, 11.0, t.series.with_alpha(if t.dark { 0.22 } else { 0.13 }));
-            ui.label_center(cr, &txt, 11.0, Font::Medium, t.series_strong);
+            ui.label_center(cr, txt, 11.0, Font::Medium, t.series_strong);
+            cx += *cw + 6.0;
         }
-        cx += cw + 6.0;
-    }
+    });
     y += prof_h + gap;
 
     // 3. Starting Screen picker ("Start ModelDive in").

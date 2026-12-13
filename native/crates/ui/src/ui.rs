@@ -454,6 +454,10 @@ pub struct UiState {
     pub scroll_children: Vec<Rect>,
     /// Scrollable child regions from the previous frame, consulted for zero-lag pre-apply.
     pub prev_scroll_children: Vec<Rect>,
+    /// Optional bright cutout hole in a blocking spotlight tour (widgets inside stay interactive).
+    pub spotlight_hole: Option<Rect>,
+    /// Bounding rect of a floating spotlight coachmark card so it always wins hits over `spotlight_hole`.
+    pub spotlight_card: Option<Rect>,
     /// Per-widget inner scroll offset for text fields (x) and text areas (y).
     pub text_scroll: HashMap<u64, (f32, f32)>,
     /// True once a scroll region consumed this frame's wheel delta (prevents nested bleed).
@@ -634,7 +638,11 @@ impl<'a> Ui<'a> {
         let (x, y) = self.input.mouse;
         if let Some(b) = self.blocked {
             if b.contains(x, y) {
-                return false;
+                let in_hole = self.state.spotlight_hole.is_some_and(|h| h.contains(x, y))
+                    && !self.state.spotlight_card.is_some_and(|c| c.contains(x, y));
+                if !in_hole {
+                    return false;
+                }
             }
         }
         r.contains(x, y) && self.canvas.clip_rect().contains(x, y)
@@ -672,7 +680,14 @@ impl<'a> Ui<'a> {
 
     /// True when `r` sits underneath a modal overlay or open popup blocking interaction.
     fn is_blocked(&self, r: Rect) -> bool {
-        self.blocked.is_some_and(|b| b.contains(r.x + r.w * 0.5, r.y + r.h * 0.5))
+        let (cx, cy) = (r.x + r.w * 0.5, r.y + r.h * 0.5);
+        if !self.blocked.is_some_and(|b| b.contains(cx, cy)) {
+            return false;
+        }
+        let (mx, my) = self.input.mouse;
+        let in_hole = self.state.spotlight_hole.is_some_and(|h| h.contains(cx, cy))
+            && !self.state.spotlight_card.is_some_and(|c| c.contains(mx, my) || c.contains(cx, cy));
+        !in_hole
     }
 
     fn take_set_value(&mut self, wid: u64) -> Option<String> {
@@ -756,6 +771,9 @@ impl<'a> Ui<'a> {
             return;
         }
         let clip = self.canvas.clip_rect();
+        if n.rect.right() <= clip.x || n.rect.x >= clip.right() {
+            return;
+        }
         let cut = n.rect.intersect(&clip);
         if cut.w > 0.0 && cut.h > 0.0 {
             n.rect = cut;

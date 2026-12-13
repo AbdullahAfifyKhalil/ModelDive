@@ -125,6 +125,7 @@ impl Studio {
         exclude.push(ask_r);
         exclude.push(open_btn);
         let advanced = self.ctx.settings.is_advanced();
+        TOPBAR_MODE.with(|c| c.set(None));
         let rest = if r.w >= 760.0 {
             // Pure-Canvas vector play triangle + Tour label (avoids emoji play glyphs on Linux).
             let tour_txt = lang::tr("Tour");
@@ -158,6 +159,7 @@ impl Studio {
             let mode_w = crate::components::disclosure_width(ui).clamp(118.0, 176.0);
             let (mode_slot, mut rest_next) = ui.trail(rest2, mode_w + 6.0);
             let mode_r = Rect::new(if ui.state.rtl { mode_slot.x + 6.0 } else { mode_slot.x }, r.y + (r.h - 28.0) / 2.0, mode_w, 28.0);
+            TOPBAR_MODE.with(|c| c.set(Some(mode_r)));
             let mut adv_val = self.ctx.settings.advanced_controls;
             if crate::components::disclosure_toggle(ui, mode_r, &mut adv_val) {
                 self.set_advanced_layout(adv_val);
@@ -551,6 +553,7 @@ pub(crate) fn prewarm_icon() {
 thread_local! {
     static TOPBAR_ASK: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
     static TOPBAR_OPEN: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
+    static TOPBAR_MODE: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
     static TOPBAR_MORE: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
     static TOPBAR_ICON: std::cell::RefCell<Option<(Vec<u32>, usize)>> = const { std::cell::RefCell::new(None) };
 }
@@ -563,6 +566,16 @@ pub fn ask_rect() -> Option<Rect> {
 /// Where the top bar drew "Open…" last (tour spotlight).
 pub fn open_rect() -> Option<Rect> {
     TOPBAR_OPEN.with(|c| c.get())
+}
+
+/// Where the top bar drew the "Simple | Advanced" layout switch last (tour spotlight).
+pub fn mode_rect() -> Option<Rect> {
+    TOPBAR_MODE.with(|c| c.get())
+}
+
+/// Where the top bar drew the compact "…" overflow button last (tour spotlight fallback).
+pub fn more_rect() -> Option<Rect> {
+    TOPBAR_MORE.with(|c| c.get())
 }
 
 /// The model-kind chip: the registry family when it is known (it names every kind, text-to-text,

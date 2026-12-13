@@ -444,6 +444,10 @@ impl Studio {
             (None, rest_r)
         };
         let (footer_r, list_r) = rest_r.take_bottom(78.0);
+        // Record real landmark rects for the interactive spotlight tour.
+        let nav_h = (footer_r.y - r.y).min(360.0).max(filter_r.h);
+        SIDEBAR_NAV.with(|c| c.set(Some(Rect::new(r.x + 4.0, r.y + 4.0, (r.w - 8.0).max(20.0), (nav_h - 6.0).max(40.0)))));
+        SIDEBAR_SETTINGS.with(|c| c.set(None));
 
         // Filter row: text box + inline clear × when searching + collapse/expand all micro button.
         let inner_f = filter_r.pad(10.0, 9.0, 10.0, 9.0);
@@ -876,6 +880,9 @@ impl Studio {
                 continue;
             };
             let item = Rect::new(footer_r.x + 10.0, fy, footer_r.w - 20.0, 30.0);
+            if fname == "Settings" {
+                SIDEBAR_SETTINGS.with(|c| c.set(Some(item)));
+            }
             let on = Some(fidx) == active_section;
             let is_cursor = cursor_name == Some(fname);
             let hover = ui.hover(item);
@@ -942,6 +949,21 @@ impl Studio {
             self.go(Target { view: name.into(), ..Default::default() });
         }
     }
+}
+
+thread_local! {
+    static SIDEBAR_NAV: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
+    static SIDEBAR_SETTINGS: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
+}
+
+/// Where the sidebar drew its filter box and top navigation section (for the interactive tour spotlight).
+pub fn nav_rect() -> Option<Rect> {
+    SIDEBAR_NAV.with(|c| c.get())
+}
+
+/// Where the sidebar drew its pinned Settings button (for the interactive tour spotlight).
+pub fn settings_rect() -> Option<Rect> {
+    SIDEBAR_SETTINGS.with(|c| c.get())
 }
 
 #[cfg(test)]

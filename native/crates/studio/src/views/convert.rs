@@ -1302,39 +1302,42 @@ impl Convert {
             (tr("MLX 4-bit"), self.format == 1 && self.mlx_mode == 0 && self.mlx_bits == 2, 2u8),
             (tr("HF FP8"), self.format == 2 && self.hq_method == 3, 3u8),
         ];
-        let mut qx = 0.0f32;
-        for (lbl, active, kind) in quick {
-            let qw = pill_width(ui, &lbl).min(inner.w);
-            if qx > 0.0 && qx + qw > inner.w {
-                qx = 0.0;
-                y += 30.0;
-            }
-            if small_pill(ui, ui.at(inner, qx, qw, y, 24.0), &lbl, active, None) {
-                match kind {
-                    0 => {
-                        self.format = 0;
-                        self.preset = 4;
-                    }
-                    1 => {
-                        self.format = 0;
-                        self.preset = 0;
-                    }
-                    2 => {
-                        self.format = 1;
-                        self.mlx_mode = 0;
-                        self.mlx_bits = 2;
-                        self.mlx_group = 1;
-                        self.mlx_mixed = 0;
-                    }
-                    _ => {
-                        self.format = 2;
-                        self.hq_method = 3;
-                    }
+        let q_widths: Vec<f32> = quick.iter().map(|(lbl, _, _)| pill_width(ui, lbl)).collect();
+        let q_tot: f32 = q_widths.iter().sum::<f32>() + (quick.len().saturating_sub(1)) as f32 * 6.0;
+        let mut picked_q: Option<u8> = None;
+        crate::components::hstrip(ui, modeldive_ui::id("conv-quick-recipes"), Rect::new(inner.x, y, inner.w, 26.0), q_tot, t.surface, |ui, sr, sx| {
+            let mut qx = 0.0f32;
+            for ((lbl, active, kind), &qw) in quick.iter().zip(&q_widths) {
+                if small_pill(ui, ui.at(sr, qx - sx, qw, sr.y + 1.0, 24.0), lbl, *active, None) {
+                    picked_q = Some(*kind);
                 }
-                self.reset_output();
-                self.plan = None;
+                qx += qw + 6.0;
             }
-            qx += qw + 6.0;
+        });
+        if let Some(kind) = picked_q {
+            match kind {
+                0 => {
+                    self.format = 0;
+                    self.preset = 4;
+                }
+                1 => {
+                    self.format = 0;
+                    self.preset = 0;
+                }
+                2 => {
+                    self.format = 1;
+                    self.mlx_mode = 0;
+                    self.mlx_bits = 2;
+                    self.mlx_group = 1;
+                    self.mlx_mixed = 0;
+                }
+                _ => {
+                    self.format = 2;
+                    self.hq_method = 3;
+                }
+            }
+            self.reset_output();
+            self.plan = None;
         }
         y += 34.0;
 
@@ -1493,17 +1496,23 @@ impl Convert {
             }
             y += 38.0;
             let saved = self.saved_recipes.get_or_insert_with(|| ops::list_recipes(&recipes_dir())).clone();
-            let mut x = inner.x;
-            for (n, j) in saved.iter().take(6) {
-                let w = ui.button_width(n) + 8.0;
-                if x + w > inner.right() {
-                    break;
+            if !saved.is_empty() {
+                let sws: Vec<f32> = saved.iter().map(|(n, _)| ui.button_width(n) + 8.0).collect();
+                let stot: f32 = sws.iter().sum::<f32>() + (saved.len().saturating_sub(1)) as f32 * 6.0;
+                let mut picked_saved: Option<usize> = None;
+                crate::components::hstrip(ui, modeldive_ui::id("conv-saved-recipes"), Rect::new(inner.x, y, inner.w, 28.0), stot, t.surface, |ui, sr, sx| {
+                    let mut x = 0.0f32;
+                    for (idx, ((n, _), &w)) in saved.iter().zip(&sws).enumerate() {
+                        if act::button(ui, "load_recipe", ui.at(sr, x - sx, w, sr.y + 1.0, 26.0), n, ButtonKind::Ghost) {
+                            picked_saved = Some(idx);
+                        }
+                        x += w + 6.0;
+                    }
+                });
+                if let Some(idx) = picked_saved {
+                    self.load_recipe(&saved[idx].1);
+                    self.recipe = saved[idx].0.clone();
                 }
-                if act::button(ui, "load_recipe", Rect::new(x, y, w, 26.0), n, ButtonKind::Ghost) {
-                    self.load_recipe(j);
-                    self.recipe = n.clone();
-                }
-                x += w + 6.0;
             }
             y += 40.0;
         }

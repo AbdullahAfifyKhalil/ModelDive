@@ -2,9 +2,9 @@
 
 use crate::lang::{mark, tr, trf};
 use modeldive_core::Json;
-use modeldive_ui::canvas::Rect;
+use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::vector::Shape;
-use modeldive_ui::{id, ButtonKind, Font, Ui};
+use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
 use super::View;
 use crate::jobs::Job;
@@ -32,18 +32,114 @@ pub struct Settings {
 const SECTION_NAMES: [&str; 6] = ["general", "engine", "live", "assistant", "clients", "privacy"];
 const SECTIONS: [&str; 6] = [mark("General"), mark("Engine"), mark("Live & recording"), mark("Assistant"), mark("API clients"), mark("Privacy & data")];
 
-/// A row: a label on the left, the control on the right; returns the control's rectangle.
-fn row(ui: &mut Ui, y: &mut f32, r: Rect, label: &str, note: &str, h: f32) -> Rect {
+/// Full-width settings column aligned directly under the view header and `Explain this`,
+/// leaving 14 px clearance for the vertical scrollbar and capping comfortably on ultrawide displays.
+fn settings_form(ui: &Ui, area: Rect) -> Rect {
+    let w = (area.w - 14.0).clamp(240.0, 1120.0);
+    ui.at(area, 0.0, w, area.y, area.h)
+}
+
+/// Place a control of width `w` and height `h` flush against the trailing rail of `c`
+/// (right edge in LTR, left edge in RTL), vertically centered.
+fn trailing(ui: &Ui, c: Rect, w: f32, h: f32) -> Rect {
+    let w = w.min(c.w);
+    ui.at(c, (c.w - w).max(0.0), w, c.y + (c.h - h) * 0.5, h)
+}
+
+/// Crisp native pill toggle switch (`42x24`) aligned to the trailing Settings rail.
+fn toggle_switch(ui: &mut Ui, r: Rect, label: &str, on: &mut bool) -> bool {
     let t = ui.theme.clone();
-    let col = (r.w * 0.42).clamp(130.0, 250.0);
-    let lw = (col - 16.0).max(110.0);
-    ui.label(ui.at(r, 0.0, lw, *y, 22.0), label, 13.5, Font::Medium, t.ink);
-    if !note.is_empty() {
-        ui.paragraph(ui.at(r, 0.0, lw, *y + 22.0, 60.0), note, 11.5, Font::Regular, t.muted);
+    let wid = ui.auto_id("toggle", label);
+    let hover = ui.hover(r);
+    let ht = ui.animate_hover(wid, hover);
+    let anim_k = wid ^ 0x517cc1b7;
+    let target = if *on { 1.0f32 } else { 0.0f32 };
+    let cur = ui.state.floats.get(&anim_k).copied().unwrap_or(target);
+    let pos = if ui.state.reduced_motion || ui.dt() <= 0.0 {
+        target
+    } else {
+        let next = cur + (target - cur) * (1.0 - (-18.0 * ui.dt()).exp());
+        if (target - next).abs() < 0.01 {
+            target
+        } else {
+            ui.state.animating = true;
+            next
+        }
+    };
+    ui.state.floats.insert(anim_k, pos);
+
+    let rad = r.h * 0.5;
+    let off_bg = if t.dark { Color::hex(0x2b3446) } else { Color::hex(0xd3d8e2) };
+    let on_bg = if t.dark { Color::hex(0x256abf) } else { t.series_strong };
+    let mut track_bg = off_bg.mix(on_bg, pos);
+    if ht > 0.0 {
+        track_bg = track_bg.mix(Color::WHITE, if *on { 0.08 } else { 0.06 } * ht);
     }
-    let control = ui.at(r, col, (r.w - col).clamp(80.0, 460.0), *y, h);
-    let used = if note.is_empty() { h.max(24.0) } else { h.max(22.0 + ui.paragraph_height(lw, note, 11.5, Font::Regular)) };
-    *y += used + 18.0;
+    ui.canvas.fill_round_rect(r, rad, track_bg);
+    if pos < 0.5 {
+        ui.canvas.stroke_round_rect(r, rad, 1.0, t.border.with_alpha((1.0 - pos * 2.0) * 0.75));
+    }
+
+    let pad = 3.0;
+    let kr = (r.h * 0.5 - pad).max(4.0);
+    let travel = (r.w - 2.0 * (pad + kr)).max(0.0);
+    let cx = if ui.state.rtl {
+        r.right() - pad - kr - travel * pos
+    } else {
+        r.x + pad + kr + travel * pos
+    };
+    let cy = r.y + r.h * 0.5;
+    ui.canvas.fill_circle(cx, cy + 0.6, kr + 0.4, Color::BLACK.with_alpha(if t.dark { 0.28 } else { 0.14 }));
+    ui.canvas.fill_circle(cx, cy, kr, Color::WHITE);
+
+    if hover {
+        ui.set_cursor(Cursor::Hand);
+    }
+    let toggled = ui.clicked(r) | ui.a11y_control(modeldive_ui::a11y::Role::CheckBox, r, label, *on);
+    if toggled {
+        *on = !*on;
+    }
+    toggled
+}
+
+/// Trailing-aligned slider + monospace value readout sharing the exact 256px dropdown width.
+fn trailing_slider(ui: &mut Ui, wid: u64, c: Rect, val: &mut f32, min: f32, max: f32, display: &str) -> bool {
+    let t = ui.theme.clone();
+    let total_w = 256.0f32.min(c.w);
+    let val_w = 56.0f32.min(total_w * 0.35);
+    let gap = 10.0;
+    let sw = (total_w - val_w - gap).max(60.0);
+    let box_r = trailing(ui, c, sw + gap + val_w, 24.0);
+    let changed = ui.slider(wid, ui.at(box_r, 0.0, sw, box_r.y, 24.0), val, min, max);
+    ui.label_right(ui.at(box_r, sw + gap, val_w, box_r.y, 24.0), display, 13.0, Font::Mono, t.ink2);
+    changed
+}
+
+/// A settings row: crisp hairline divider, readable title & subtitle on the leading side, and a
+/// vertically centered control zone on the trailing side so every control aligns on one rail.
+fn row(ui: &mut Ui, y: &mut f32, form: Rect, label: &str, note: &str, h: f32) -> Rect {
+    let t = ui.theme.clone();
+    if *y > form.y + 2.0 {
+        ui.canvas.fill_rect(Rect::new(form.x, *y, form.w, 1.0), t.border.with_alpha(if t.dark { 0.45 } else { 0.55 }));
+        *y += 14.0;
+    }
+    let ctrl_w = (form.w * 0.54).clamp(160.0, 440.0).min((form.w - 140.0).max(110.0));
+    let gap = 24.0f32.min((form.w - ctrl_w - 110.0).max(12.0));
+    let lw = (form.w - ctrl_w - gap).max(110.0);
+    let col = form.w - ctrl_w;
+
+    let note_h = if note.is_empty() { 0.0 } else { ui.paragraph_height(lw, note, 11.5, Font::Regular) };
+    let text_h = if note.is_empty() { 22.0 } else { 22.0 + note_h };
+    let row_h = h.max(text_h);
+    let ty = *y + ((row_h - text_h) * 0.5).max(0.0);
+
+    ui.label(ui.at(form, 0.0, lw, ty, 22.0), label, 13.5, Font::Medium, t.ink);
+    if !note.is_empty() {
+        ui.paragraph(ui.at(form, 0.0, lw, ty + 22.0, note_h + 6.0), note, 11.5, Font::Regular, t.muted);
+    }
+    let cy = *y + ((row_h - h) * 0.5).max(0.0);
+    let control = ui.at(form, col, ctrl_w, cy, h);
+    *y += row_h + 14.0;
     control
 }
 
@@ -154,25 +250,27 @@ impl View for Settings {
                 let downloading_upd = ctx.update.download.is_some();
                 let avail_upd = ctx.update.visible_update(s).map(|r| r.version.clone());
                 ui.scroll(id("settings-general"), body, |ui, area| {
-                    let mut y = area.y;
-                    let c = row(ui, &mut y, area, &tr("Workspace layout"), &tr("Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls."), 30.0);
-                    let dw = crate::components::disclosure_width(ui).min(c.w);
-                    crate::components::disclosure_toggle(ui, ui.at(c, 0.0, dw, c.y, 30.0), &mut s.advanced_controls);
+                    let form = settings_form(ui, area);
+                    let mut y = form.y + 2.0;
 
-                    let c = row(ui, &mut y, area, &tr("Experience"), &tr("Tunes explanation depth, beginner guides, and live token speed."), 30.0);
+                    let c = row(ui, &mut y, form, &tr("Workspace layout"), &tr("Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls."), 30.0);
+                    let dw = crate::components::disclosure_width(ui).max(176.0).min(c.w);
+                    crate::components::disclosure_toggle(ui, trailing(ui, c, dw, 30.0), &mut s.advanced_controls);
+
+                    let c = row(ui, &mut y, form, &tr("Experience"), &tr("Tunes explanation depth, beginner guides, and live token speed."), 30.0);
                     let exp_names: Vec<String> = settings::Experience::ALL.iter().map(|e| tr(e.label())).collect();
-                    if let Some(i) = ui.dropdown(id("set-exp"), ui.at(c, 0.0, c.w.min(280.0), c.y, 30.0), &exp_names, s.experience.index()) {
+                    if let Some(i) = ui.dropdown(id("set-exp"), trailing(ui, c, 256.0, 30.0), &exp_names, s.experience.index()) {
                         s.experience = settings::Experience::from_index(i);
                     }
 
-                    let c = row(ui, &mut y, area, &tr("Goal"), &tr("Shapes your Simple sidebar, Learning Path, and Home workflows."), 30.0);
+                    let c = row(ui, &mut y, form, &tr("Goal"), &tr("Shapes your Simple sidebar, Learning Path, and Home workflows."), 30.0);
                     let goal_names: Vec<String> = settings::UserGoal::ALL.iter().map(|g| tr(g.label())).collect();
-                    if let Some(i) = ui.dropdown(id("set-goal"), ui.at(c, 0.0, c.w.min(280.0), c.y, 30.0), &goal_names, s.goal.index()) {
+                    if let Some(i) = ui.dropdown(id("set-goal"), trailing(ui, c, 256.0, 30.0), &goal_names, s.goal.index()) {
                         s.goal = settings::UserGoal::from_index(i);
                     }
 
-                    // Strict single-line horizontally scrollable Workspace modules pill strip.
-                    let c = row(ui, &mut y, area, &tr("Workspace modules"), &tr("Choose which toolkits stay visible in Simple mode and on Home."), 28.0);
+                    // Strict single-line horizontally scrollable Workspace modules pill strip, flush to trailing edge.
+                    let c = row(ui, &mut y, form, &tr("Workspace modules"), &tr("Choose which toolkits stay visible in Simple mode and on Home."), 28.0);
                     let mod_ws: Vec<(String, f32)> = settings::WorkspaceModule::ALL
                         .iter()
                         .map(|m| {
@@ -182,7 +280,8 @@ impl View for Settings {
                         })
                         .collect();
                     let mod_tot: f32 = mod_ws.iter().map(|(_, w)| *w).sum::<f32>() + (mod_ws.len().saturating_sub(1)) as f32 * 6.0;
-                    crate::components::hstrip(ui, id("set-modules-strip"), Rect::new(c.x, c.y, c.w, 26.0), mod_tot, t.page, |ui, sr, sx| {
+                    let strip_r = trailing(ui, c, mod_tot, 26.0);
+                    crate::components::hstrip(ui, id("set-modules-strip"), strip_r, mod_tot, t.page, |ui, sr, sx| {
                         let mut mx = 0.0f32;
                         for (m, (lbl, pw)) in settings::WorkspaceModule::ALL.iter().zip(&mod_ws) {
                             let active = s.has_module(*m);
@@ -194,48 +293,51 @@ impl View for Settings {
                         }
                     });
 
-                    let c = row(ui, &mut y, area, &tr("Start screen"), &tr("Where ModelDive opens when you launch it without a model file."), 30.0);
+                    let c = row(ui, &mut y, form, &tr("Start screen"), &tr("Where ModelDive opens when you launch it without a model file."), 30.0);
                     let start_names: Vec<String> = settings::START_VIEWS
                         .iter()
                         .map(|v| crate::lang::tr_dyn(crate::shell::sidebar::display_name(v)))
                         .collect();
                     let start_cur = settings::START_VIEWS.iter().position(|v| *v == s.effective_start_view()).unwrap_or(0);
-                    if let Some(i) = ui.dropdown(id("set-start-view"), ui.at(c, 0.0, c.w.min(280.0), c.y, 30.0), &start_names, start_cur) {
+                    if let Some(i) = ui.dropdown(id("set-start-view"), trailing(ui, c, 256.0, 30.0), &start_names, start_cur) {
                         s.start_view = settings::START_VIEWS[i].to_string();
                     }
 
-                    let c = row(ui, &mut y, area, &tr("Beginner guides"), &tr("Show a calm plain-English explanation strip at the top of key views in Simple mode."), 24.0);
-                    ui.checkbox(ui.at(c, 0.0, c.w.min(360.0), c.y, 24.0), &tr("Show plain-English beginner guides inside views"), &mut s.learning_hints);
+                    let c = row(ui, &mut y, form, &tr("Beginner guides"), &tr("Show a calm plain-English explanation strip at the top of key views in Simple mode."), 24.0);
+                    toggle_switch(ui, trailing(ui, c, 42.0, 24.0), &tr("Show plain-English beginner guides inside views"), &mut s.learning_hints);
 
-                    let c = row(ui, &mut y, area, &tr("Onboarding"), &tr("Re-run the customisation wizard to tune modules, theme, language, and layout."), 30.0);
+                    let c = row(ui, &mut y, form, &tr("Onboarding"), &tr("Re-run the customisation wizard to tune modules, theme, language, and layout."), 30.0);
                     let wiz_l = tr("Personalise workspace");
-                    let wiz_w = ui.button_width(&wiz_l).clamp(140.0, c.w);
-                    if ui.button(ui.at(c, 0.0, wiz_w, c.y, 30.0), &wiz_l, ButtonKind::Normal) {
+                    let wiz_w = ui.button_width(&wiz_l).clamp(150.0, c.w);
+                    if ui.button(trailing(ui, c, wiz_w, 30.0), &wiz_l, ButtonKind::Normal) {
                         open_wizard = true;
                     }
 
-                    let c = row(ui, &mut y, area, &tr("Language"), &tr("The interface's language. Right-to-left languages mirror the layout."), 30.0);
+                    let c = row(ui, &mut y, form, &tr("Language"), &tr("The interface's language. Right-to-left languages mirror the layout."), 30.0);
                     let names: Vec<String> = crate::lang::LANGUAGES.iter().map(|l| l.native.to_string()).collect();
                     let cur = crate::lang::LANGUAGES.iter().position(|l| l.code == crate::lang::code()).unwrap_or(0);
-                    if let Some(i) = ui.dropdown(id("set-lang"), ui.at(c, 0.0, c.w.min(260.0), c.y, 30.0), &names, cur) {
+                    if let Some(i) = ui.dropdown(id("set-lang"), trailing(ui, c, 256.0, 30.0), &names, cur) {
                         s.language = crate::lang::LANGUAGES[i].code.to_string();
                         crate::lang::set(&s.language);
                     }
-                    let c = row(ui, &mut y, area, &tr("Western digits"), &tr("Show numbers with 0–9 even in languages whose locale writes its own digits (Arabic, Persian, Bangla)."), 24.0);
-                    if ui.checkbox(ui.at(c, 0.0, c.w.min(300.0), c.y, 24.0), &tr("Use 0–9"), &mut s.western_digits) {
+
+                    let c = row(ui, &mut y, form, &tr("Western digits"), &tr("Show numbers with 0–9 even in languages whose locale writes its own digits (Arabic, Persian, Bangla)."), 24.0);
+                    if toggle_switch(ui, trailing(ui, c, 42.0, 24.0), &tr("Use 0–9"), &mut s.western_digits) {
                         crate::lang::set_western_digits(s.western_digits);
                     }
-                    let c = row(ui, &mut y, area, &tr("Appearance"), &tr("Follow the system, or always light or dark."), 30.0);
-                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w.min(300.0), c.y, 30.0), &[mark("System"), mark("Light"), mark("Dark")], s.appearance) {
+
+                    let c = row(ui, &mut y, form, &tr("Appearance"), &tr("Follow the system, or always light or dark."), 30.0);
+                    if let Some(i) = crate::components::segmented_fit(ui, trailing(ui, c, 256.0, 30.0), &[mark("System"), mark("Light"), mark("Dark")], s.appearance) {
                         s.appearance = i;
                     }
-                    let c = row(ui, &mut y, area, &tr("Recent models"), &tr("How many recently opened models the start page lists."), 24.0);
+
+                    let c = row(ui, &mut y, form, &tr("Recent models"), &tr("How many recently opened models the start page lists."), 24.0);
                     let mut v = s.recent_limit as f32;
-                    let sw = (c.w - 70.0).clamp(60.0, 220.0);
-                    if ui.slider(id("set-recent"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 1.0, 30.0) {
+                    let rec_disp = s.recent_limit.to_string();
+                    if trailing_slider(ui, id("set-recent"), c, &mut v, 1.0, 30.0, &rec_disp) {
                         s.recent_limit = v.round() as usize;
                     }
-                    ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(36.0), c.y, 24.0), &s.recent_limit.to_string(), 13.0, Font::Mono, t.ink2);
+
                     let btn_lbl = if checking_upd {
                         tr("Checking GitHub Releases…")
                     } else if let Some(ver) = &avail_upd {
@@ -243,29 +345,30 @@ impl View for Settings {
                     } else {
                         tr("Check for updates")
                     };
-                    let bw = ui.button_width(&btn_lbl).clamp(112.0, 180.0);
-                    let chk_lbl = tr("Check for updates automatically");
-                    let chk_w = (ui.text_width(&chk_lbl, 13.0, Font::Regular) + 32.0).clamp(160.0, 290.0);
-                    let ctrl_w = (area.w - (area.w * 0.42).clamp(130.0, 250.0)).clamp(80.0, 460.0);
-                    let upd_wrap = ctrl_w < chk_w + bw + 10.0;
-                    let c = row(ui, &mut y, area, &tr("Automatic updates"), &tr("Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive."), if upd_wrap { 64.0 } else { 30.0 });
-                    ui.checkbox(ui.at(c, 0.0, chk_w.min(c.w), c.y + 3.0, 24.0), &chk_lbl, &mut s.auto_update_check);
-                    let btn_r = if upd_wrap {
-                        ui.at(c, 0.0, bw.min(c.w), c.y + 34.0, 28.0)
-                    } else {
-                        ui.at(c, chk_w + 10.0, bw.min((c.w - chk_w - 10.0).max(80.0)), c.y, 28.0)
-                    };
-                    if ui.button_enabled(
-                        btn_r,
-                        &btn_lbl,
-                        if avail_upd.is_some() { ButtonKind::Primary } else { ButtonKind::Ghost },
-                        !checking_upd && !downloading_upd,
-                    ) {
-                        check_updates_now = true;
+                    let bw = ui.button_width(&btn_lbl).clamp(124.0, 200.0);
+                    let c = row(ui, &mut y, form, &tr("Automatic updates"), &tr("Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive."), 30.0);
+                    let sw_r = trailing(ui, c, 42.0, 24.0);
+                    toggle_switch(ui, sw_r, &tr("Check for updates automatically"), &mut s.auto_update_check);
+                    let avail = (c.w - 42.0 - 12.0).max(0.0);
+                    if avail >= 64.0 {
+                        let btn_w = bw.min(avail);
+                        let btn_r = ui.at(c, c.w - 42.0 - 12.0 - btn_w, btn_w, c.y + (c.h - 28.0) * 0.5, 28.0);
+                        if ui.button_enabled(
+                            btn_r,
+                            &btn_lbl,
+                            if avail_upd.is_some() { ButtonKind::Primary } else { ButtonKind::Normal },
+                            !checking_upd && !downloading_upd,
+                        ) {
+                            check_updates_now = true;
+                        }
                     }
-                    let c = row(ui, &mut y, area, &tr("Keyboard"), "", 24.0);
-                    let kh = ui.paragraph(ui.at(c, 0.0, c.w, c.y + 3.0, 120.0), &crate::lang::shortcuts(&tr("⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant")), 12.5, Font::Regular, t.ink2);
-                    (y + kh) - area.y + 28.0
+
+                    let kb_text = crate::lang::shortcuts(&tr("⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant"));
+                    let kb_w = (form.w * 0.54).clamp(160.0, 440.0).min((form.w - 140.0).max(110.0));
+                    let kh = ui.paragraph_height(kb_w, &kb_text, 12.0, Font::Regular).max(24.0);
+                    let c = row(ui, &mut y, form, &tr("Keyboard"), "", kh);
+                    ui.paragraph(trailing(ui, c, kb_w, kh), &kb_text, 12.0, Font::Regular, t.ink2);
+                    y - area.y + 28.0
                 });
                 if open_wizard {
                     crate::shell::onboarding::request_open();
@@ -282,30 +385,30 @@ impl View for Settings {
             1 => {
                 let s = &mut ctx.settings;
                 ui.scroll(id("settings-engine"), body, |ui, area| {
-                    let mut y = area.y;
+                    let form = settings_form(ui, area);
+                    let mut y = form.y + 2.0;
                     let cores = std::thread::available_parallelism().map_or(8, |n| n.get()).max(1);
-                    let c = row(ui, &mut y, area, &tr("Threads"), &tr("How many cores the engine uses. Fewer leaves the computer more responsive. Applies the next time ModelDive starts."), 24.0);
-                    let sw = (c.w - 86.0).clamp(60.0, 220.0);
+                    let c = row(ui, &mut y, form, &tr("Threads"), &tr("How many cores the engine uses. Fewer leaves the computer more responsive. Applies the next time ModelDive starts."), 24.0);
                     if cores > 1 {
                         let mut v = if s.threads == 0 { cores as f32 } else { s.threads.min(cores) as f32 };
-                        if ui.slider(id("set-threads"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 1.0, cores as f32) {
+                        let disp = if s.threads == 0 { trf("all {}", &[&cores]) } else { s.threads.to_string() };
+                        if trailing_slider(ui, id("set-threads"), c, &mut v, 1.0, cores as f32, &disp) {
                             let n = v.round() as usize;
                             s.threads = if n >= cores { 0 } else { n.max(1) };
                         }
-                        ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(40.0), c.y, 24.0), &if s.threads == 0 { trf("all {}", &[&cores]) } else { s.threads.to_string() }, 13.0, Font::Mono, t.ink2);
                     } else {
                         s.threads = 0;
-                        ui.label(ui.at(c, 0.0, c.w.min(160.0), c.y, 24.0), &trf("all {}", &[&cores]), 13.0, Font::Mono, t.ink2);
+                        ui.label_right(trailing(ui, c, 140.0, 24.0), &trf("all {}", &[&cores]), 13.0, Font::Mono, t.ink2);
                     }
-                    let c = row(ui, &mut y, area, &tr("Temperature"), &tr("Default randomness for writing (0 always picks the likeliest token)."), 24.0);
-                    ui.slider(id("set-temp"), ui.at(c, 0.0, sw, c.y, 24.0), &mut s.temperature, 0.0, 2.0);
-                    ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(40.0), c.y, 24.0), &format!("{:.2}", s.temperature), 13.0, Font::Mono, t.ink2);
-                    let c = row(ui, &mut y, area, &tr("Longest answer"), &tr("The most tokens a single answer may run to."), 24.0);
+                    let c = row(ui, &mut y, form, &tr("Temperature"), &tr("Default randomness for writing (0 always picks the likeliest token)."), 24.0);
+                    let temp_s = format!("{:.2}", s.temperature);
+                    trailing_slider(ui, id("set-temp"), c, &mut s.temperature, 0.0, 2.0, &temp_s);
+                    let c = row(ui, &mut y, form, &tr("Longest answer"), &tr("The most tokens a single answer may run to."), 24.0);
                     let mut v = s.max_tokens as f32;
-                    if ui.slider(id("set-max"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 16.0, 4096.0) {
+                    let tok_s = s.max_tokens.to_string();
+                    if trailing_slider(ui, id("set-max"), c, &mut v, 16.0, 4096.0, &tok_s) {
                         s.max_tokens = ((v / 16.0).round() as usize * 16).clamp(16, 4096);
                     }
-                    ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(40.0), c.y, 24.0), &s.max_tokens.to_string(), 13.0, Font::Mono, t.ink2);
                     y - area.y + 28.0
                 });
             }
@@ -313,52 +416,42 @@ impl View for Settings {
                 let s = &mut ctx.settings;
                 let mut choose_dir = false;
                 ui.scroll(id("settings-live"), body, |ui, area| {
-                    let mut y = area.y;
-                    let c = row(ui, &mut y, area, &tr("Default speed"), &tr("How fast Live plays tokens when it starts."), 30.0);
+                    let form = settings_form(ui, area);
+                    let mut y = form.y + 2.0;
+                    let c = row(ui, &mut y, form, &tr("Default speed"), &tr("How fast Live plays tokens when it starts."), 30.0);
                     let paces = [mark("live"), "16/s", "8/s", "4/s", "2/s", "1/s", "½/s"];
-                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w, c.y, 30.0), &paces, s.live_pace.min(6)) {
+                    if let Some(i) = crate::components::segmented_fit(ui, trailing(ui, c, 360.0, 30.0), &paces, s.live_pace.min(6)) {
                         s.live_pace = i;
                     }
-                    let c = row(ui, &mut y, area, &tr("Layer guesses"), &tr("How many layers the logit lens reads at each step. More is slower."), 30.0);
-                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w.min(300.0), c.y, 30.0), &[mark("off"), mark("some"), mark("every layer")], s.live_guesses) {
+                    let c = row(ui, &mut y, form, &tr("Layer guesses"), &tr("How many layers the logit lens reads at each step. More is slower."), 30.0);
+                    if let Some(i) = crate::components::segmented_fit(ui, trailing(ui, c, 280.0, 30.0), &[mark("off"), mark("some"), mark("every layer")], s.live_guesses) {
                         s.live_guesses = i;
                     }
-                    let c = row(ui, &mut y, area, &tr("Recording frame rate"), &tr("Frames per second of Live recordings."), 30.0);
+                    let c = row(ui, &mut y, form, &tr("Recording frame rate"), &tr("Frames per second of Live recordings."), 30.0);
                     let fps = [24usize, 30, 60];
                     let chosen = fps.iter().position(|&f| f == s.record_fps).unwrap_or(1);
-                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w.min(240.0), c.y, 30.0), &["24", "30", "60"], chosen) {
+                    if let Some(i) = crate::components::segmented_fit(ui, trailing(ui, c, 256.0, 30.0), &["24", "30", "60"], chosen) {
                         s.record_fps = fps[i];
                     }
-                    let c = row(ui, &mut y, area, &tr("Recording size"), &tr("Full keeps every pixel of a Retina screen; half makes smaller files."), 30.0);
-                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w.min(240.0), c.y, 30.0), &[mark("Full"), mark("Half")], s.record_scale) {
+                    let c = row(ui, &mut y, form, &tr("Recording size"), &tr("Full keeps every pixel of a Retina screen; half makes smaller files."), 30.0);
+                    if let Some(i) = crate::components::segmented_fit(ui, trailing(ui, c, 256.0, 30.0), &[mark("Full"), mark("Half")], s.record_scale) {
                         s.record_scale = i;
                     }
-                    let c = row(ui, &mut y, area, &tr("Save recordings to"), "", 30.0);
+                    let c = row(ui, &mut y, form, &tr("Save recordings to"), &s.record_folder, 30.0);
                     let choose_l = tr("Choose…");
                     let show_l = tr("Show");
-                    let cw = ui.button_width(&choose_l).clamp(72.0, 96.0);
-                    let sw = ui.button_width(&show_l).clamp(56.0, 80.0);
-                    if c.w >= cw + sw + 80.0 {
-                        ui.label(ui.at(c, 0.0, (c.w - cw - sw - 14.0).max(40.0), c.y, 30.0), &s.record_folder, 12.5, Font::Mono, t.ink2);
-                        if ui.button(ui.at(c, c.w - sw - cw - 6.0, cw, c.y, 30.0), &choose_l, ButtonKind::Normal) {
+                    let cw = ui.button_width(&choose_l).clamp(76.0, 108.0);
+                    let sw = ui.button_width(&show_l).clamp(60.0, 86.0).min(c.w);
+                    if ui.button(trailing(ui, c, sw, 30.0), &show_l, ButtonKind::Normal) {
+                        let _ = std::fs::create_dir_all(&s.record_folder);
+                        modeldive_ui::sys::reveal(&s.record_folder);
+                    }
+                    let ch_avail = (c.w - sw - 8.0).max(0.0);
+                    if ch_avail >= 56.0 {
+                        let ch_w = cw.min(ch_avail);
+                        if ui.button(ui.at(c, c.w - sw - 8.0 - ch_w, ch_w, c.y, 30.0), &choose_l, ButtonKind::Normal) {
                             choose_dir = true;
                         }
-                        if ui.button(ui.at(c, c.w - sw, sw, c.y, 30.0), &show_l, ButtonKind::Ghost) {
-                            let _ = std::fs::create_dir_all(&s.record_folder);
-                            modeldive_ui::sys::reveal(&s.record_folder);
-                        }
-                    } else {
-                        ui.label(ui.at(c, 0.0, c.w, c.y, 26.0), &s.record_folder, 12.5, Font::Mono, t.ink2);
-                        let bw1 = cw.min(c.w);
-                        if ui.button(ui.at(c, 0.0, bw1, c.y + 30.0, 28.0), &choose_l, ButtonKind::Normal) {
-                            choose_dir = true;
-                        }
-                        let sx = (bw1 + 6.0).min((c.w - sw).max(0.0));
-                        if ui.button(ui.at(c, sx, sw.min((c.w - sx).max(0.0)), c.y + 30.0, 28.0), &show_l, ButtonKind::Ghost) {
-                            let _ = std::fs::create_dir_all(&s.record_folder);
-                            modeldive_ui::sys::reveal(&s.record_folder);
-                        }
-                        y += 32.0;
                     }
                     y - area.y + 28.0
                 });
@@ -378,11 +471,12 @@ impl View for Settings {
                 }
                 let tokens = &mut self.tokens;
                 ui.scroll(id("settings-clients"), body, |ui, area| {
-                    let mut y = area.y;
-                    let c = row(ui, &mut y, area, &tr("Model routes without a key"), &tr("The OpenAI-compatible routes answer any program on this computer without a token. Off is safer."), 24.0);
-                    ui.checkbox(ui.at(c, 0.0, c.w.min(420.0), c.y, 24.0), &tr("allow without a key on this computer"), &mut ctx.settings.api_open_model_routes);
+                    let form = settings_form(ui, area);
+                    let mut y = form.y + 2.0;
+                    let c = row(ui, &mut y, form, &tr("Model routes without a key"), &tr("The OpenAI-compatible routes answer any program on this computer without a token. Off is safer."), 24.0);
+                    toggle_switch(ui, trailing(ui, c, 42.0, 24.0), &tr("allow without a key on this computer"), &mut ctx.settings.api_open_model_routes);
                     y += 8.0;
-                    let rest = Rect::new(area.x, y, area.w, (area.bottom() - y).max(200.0));
+                    let rest = Rect::new(form.x, y, form.w, (area.bottom() - y).max(200.0));
                     let h = crate::components::client_tokens::manage(ui, ctx, rest, tokens, "settings");
                     (y + h) - area.y + 28.0
                 });
@@ -392,70 +486,59 @@ impl View for Settings {
                 let mut msg: Option<(String, bool)> = None;
                 let mut reset_cache = false;
                 ui.scroll(id("settings-privacy"), body, |ui, area| {
-                    let mut y = area.y;
-                    let c = row(ui, &mut y, area, &tr("Where keys are kept"), &tr("The Keychain is the safe choice. A private file (readable only by you) avoids Keychain prompts when ModelDive is rebuilt."), 30.0);
+                    let form = settings_form(ui, area);
+                    let mut y = form.y + 2.0;
+                    let c = row(ui, &mut y, form, &tr("Where keys are kept"), &tr("The Keychain is the safe choice. A private file (readable only by you) avoids Keychain prompts when ModelDive is rebuilt."), 30.0);
                     let chosen = if s.keys_in_keychain { 0 } else { 1 };
-                    if let Some(i) = crate::components::segmented_fit(ui, ui.at(c, 0.0, c.w.min(300.0), c.y, 30.0), &[mark("Keychain"), mark("Private file")], chosen) {
+                    if let Some(i) = crate::components::segmented_fit(ui, trailing(ui, c, 256.0, 30.0), &[mark("Keychain"), mark("Private file")], chosen) {
                         s.keys_in_keychain = i == 0;
                         reset_cache = true;
                         msg = Some((tr("Keys already saved stay where they were; enter them again to move them."), false));
                     }
-                    let c = row(ui, &mut y, area, &tr("Assistant sees the screen"), &tr("Send a description of the current view along with your question."), 24.0);
-                    ui.checkbox(ui.at(c, 0.0, c.w.min(300.0), c.y, 24.0), &tr("include what is on screen"), &mut s.assistant_sees_view);
-                    let c = row(ui, &mut y, area, &tr("Assistant uses tools"), &tr("Let the assistant open views and run the open model to answer."), 24.0);
-                    ui.checkbox(ui.at(c, 0.0, c.w.min(300.0), c.y, 24.0), &tr("allow tools"), &mut s.assistant_tools);
-                    let c = row(ui, &mut y, area, &tr("Local API and MCP"), &tr("Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients)."), 30.0);
+                    let c = row(ui, &mut y, form, &tr("Assistant sees the screen"), &tr("Send a description of the current view along with your question."), 24.0);
+                    toggle_switch(ui, trailing(ui, c, 42.0, 24.0), &tr("include what is on screen"), &mut s.assistant_sees_view);
+                    let c = row(ui, &mut y, form, &tr("Assistant uses tools"), &tr("Let the assistant open views and run the open model to answer."), 24.0);
+                    toggle_switch(ui, trailing(ui, c, 42.0, 24.0), &tr("allow tools"), &mut s.assistant_tools);
+                    let port_note = format!("{} · {} {}", tr("Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients)."), tr("Port"), s.api_port);
+                    let c = row(ui, &mut y, form, &tr("Local API and MCP"), &port_note, 30.0);
                     let on = s.api_enabled;
-                    let bw = ui.button_width(&tr("Turn off")).max(ui.button_width(&tr("Turn on"))).clamp(80.0, c.w);
-                    if ui.button(ui.at(c, 0.0, bw, c.y, 30.0), &if on { tr("Turn off") } else { tr("Turn on") }, if on { ButtonKind::Normal } else { ButtonKind::Primary }) {
-                        s.api_enabled = !on;
-                    }
-                    let port = format!("{} {}", tr("Port"), s.api_port);
-                    let pw = (ui.text_width(&port, 12.5, Font::Regular) + 12.0).min((c.w - bw - 8.0).max(0.0));
-                    if pw > 24.0 {
-                        ui.label(ui.at(c, bw + 8.0, pw, c.y, 30.0), &port, 12.5, Font::Regular, t.ink2);
+                    let sw_r = trailing(ui, c, 42.0, 24.0);
+                    let mut api_on = on;
+                    if toggle_switch(ui, sw_r, &tr("Local API and MCP"), &mut api_on) {
+                        s.api_enabled = api_on;
                     }
                     let copy = format!("{} · {}", tr("App token"), tr("Copy"));
-                    let cw = ui.button_width(&copy).max(90.0).min(c.w);
-                    if bw + pw + 14.0 + cw <= c.w {
-                        if ui.button(ui.at(c, bw + pw + 14.0, cw, c.y, 30.0), &copy, ButtonKind::Ghost) {
-                            ui.state.clipboard_out = Some(s.api_token());
-                            msg = Some((tr("Copied"), false));
-                        }
-                    } else {
-                        y += 34.0;
-                        if ui.button(ui.at(c, 0.0, cw, c.y + 34.0, 28.0), &copy, ButtonKind::Ghost) {
+                    let copy_avail = (c.w - 42.0 - 12.0).max(0.0);
+                    if copy_avail >= 64.0 {
+                        let cw = ui.button_width(&copy).clamp(96.0, 180.0).min(copy_avail);
+                        if ui.button(ui.at(c, c.w - 42.0 - 12.0 - cw, cw, c.y + (c.h - 28.0) * 0.5, 28.0), &copy, ButtonKind::Normal) {
                             ui.state.clipboard_out = Some(s.api_token());
                             msg = Some((tr("Copied"), false));
                         }
                     }
-                    let c = row(ui, &mut y, area, &tr("Hub cache"), &tr("Maximum local disk space used to cache streamed Hugging Face weights."), 24.0);
-                    let sw = (c.w - 86.0).clamp(60.0, 220.0);
+                    let c = row(ui, &mut y, form, &tr("Hub cache"), &tr("Maximum local disk space used to cache streamed Hugging Face weights."), 24.0);
                     let mut cache_mb = (s.hub_cache_mb as f32).clamp(256.0, 32768.0);
-                    if ui.slider(id("set-hub-cache"), ui.at(c, 0.0, sw, c.y, 24.0), &mut cache_mb, 256.0, 32768.0) {
-                        s.hub_cache_mb = ((cache_mb / 256.0).round() as usize * 256).clamp(256, 32768);
-                        s.apply_hub();
-                    }
                     let cache_lbl = if s.hub_cache_mb >= 1024 {
                         format!("{:.1} GB", s.hub_cache_mb as f64 / 1024.0)
                     } else {
                         format!("{} MB", s.hub_cache_mb)
                     };
-                    ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(48.0), c.y, 24.0), &cache_lbl, 13.0, Font::Mono, t.ink2);
-                    let c = row(ui, &mut y, area, &tr("Settings folder"), "", 30.0);
-                    let dir = settings::dir().display().to_string();
-                    let show_l = tr("Show");
-                    let sw = ui.button_width(&show_l).clamp(56.0, 80.0).min(c.w);
-                    let path_w = (c.w - sw - 8.0).max(0.0);
-                    if path_w > 24.0 {
-                        ui.label(ui.at(c, 0.0, path_w, c.y, 30.0), &dir, 12.5, Font::Mono, t.ink2);
+                    if trailing_slider(ui, id("set-hub-cache"), c, &mut cache_mb, 256.0, 32768.0, &cache_lbl) {
+                        s.hub_cache_mb = ((cache_mb / 256.0).round() as usize * 256).clamp(256, 32768);
+                        s.apply_hub();
                     }
-                    if ui.button(ui.at(c, (c.w - sw).max(0.0), sw, c.y, 30.0), &show_l, ButtonKind::Ghost) {
+                    let dir = settings::dir().display().to_string();
+                    let c = row(ui, &mut y, form, &tr("Settings folder"), &dir, 30.0);
+                    let show_l = tr("Show");
+                    let sw = ui.button_width(&show_l).clamp(64.0, 96.0).min(c.w);
+                    if ui.button(trailing(ui, c, sw, 30.0), &show_l, ButtonKind::Normal) {
                         let _ = std::fs::create_dir_all(&dir);
                         modeldive_ui::sys::reveal(&dir);
                     }
-                    let c = row(ui, &mut y, area, &tr("Start over"), &tr("Put every setting back to its default (keys are not touched)."), 30.0);
-                    if ui.button(ui.at(c, 0.0, 160.0f32.min(c.w), c.y, 30.0), &tr("Reset settings"), ButtonKind::Normal) {
+                    let c = row(ui, &mut y, form, &tr("Start over"), &tr("Put every setting back to its default (keys are not touched)."), 30.0);
+                    let reset_l = tr("Reset settings");
+                    let reset_w = ui.button_width(&reset_l).clamp(124.0, c.w);
+                    if ui.button(trailing(ui, c, reset_w, 30.0), &reset_l, ButtonKind::Normal) {
                         *s = settings::Settings::default();
                         s.language = crate::lang::system().to_string();
                         crate::lang::set(&s.language);
@@ -464,7 +547,8 @@ impl View for Settings {
                         reset_cache = true;
                         msg = Some((tr("Settings reset."), false));
                     }
-                    let ph = ui.paragraph(ui.at(area, 0.0, area.w.min(700.0), y, 80.0), &tr("ModelDive sends nothing anywhere on its own. The assistant talks only to the provider you pick, and only when you ask it something."), 12.5, Font::Regular, t.muted);
+                    y += 8.0;
+                    let ph = ui.paragraph(ui.at(form, 0.0, form.w, y, 80.0), &tr("ModelDive sends nothing anywhere on its own. The assistant talks only to the provider you pick, and only when you ask it something."), 12.5, Font::Regular, t.muted);
                     (y + ph) - area.y + 28.0
                 });
                 if reset_cache {

@@ -7,6 +7,7 @@ pub mod ask;
 pub mod header;
 pub mod help;
 pub mod learn;
+pub mod motion_previews;
 mod open_in;
 mod pickers;
 mod prompt;
@@ -51,18 +52,18 @@ pub fn disclosure_toggle(ui: &mut Ui, r: Rect, advanced: &mut bool) -> bool {
     let sw = (inner_w * sw_raw / (sw_raw + aw_raw).max(1.0)).floor().max(1.0);
     let aw = (inner_w - sw).max(1.0);
 
-    ui.canvas.fill_round_rect(r, 6.0, t.wash);
-    ui.canvas.stroke_round_rect(r, 6.0, 1.0, t.border.with_alpha(0.55));
+    ui.canvas.fill_round_rect(r, 8.0, t.wash);
+    ui.canvas.stroke_round_rect(r, 8.0, 1.0, t.border.with_alpha(0.65));
 
     let r_simple = ui.at(r, 2.0, sw, r.y + 2.0, inner_h);
     let r_adv = ui.at(r, 2.0 + sw, aw, r.y + 2.0, inner_h);
 
     let (active_r, inactive_r) = if *advanced { (r_adv, r_simple) } else { (r_simple, r_adv) };
     if ui.hover(inactive_r) {
-        ui.canvas.fill_round_rect(inactive_r, 5.0, t.wash);
+        ui.canvas.fill_round_rect(inactive_r, 6.0, t.surface.with_alpha(0.45));
     }
-    ui.canvas.fill_round_rect(active_r, 5.0, t.surface);
-    ui.canvas.stroke_round_rect(active_r, 5.0, 1.0, t.border);
+    ui.canvas.fill_round_rect(active_r, 6.0, t.surface);
+    ui.canvas.stroke_round_rect(active_r, 6.0, 1.0, t.border.with_alpha(0.85));
 
     ui.label_center(
         r_simple,

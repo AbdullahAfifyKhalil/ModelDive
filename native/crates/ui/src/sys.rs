@@ -577,12 +577,70 @@ pub fn sysctl_u64(name: &str) -> Option<u64> {
     }
 }
 
+/// Classification of an individual physical CPU core across heterogeneous & homogeneous CPUs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CoreKind {
+    /// High-performance big core (Apple P-core, Intel P-core, ARM Cortex-X/A7xx).
+    Performance,
+    /// Power-efficient core (Apple E-core, Intel E-core, ARM Cortex-A5xx).
+    Efficiency,
+    /// Ultra-low-power island / LP-E core (Intel Core Ultra LP-E, ARM tri-cluster little core).
+    LowPower,
+    /// Homogeneous general-purpose core (AMD Ryzen/EPYC, Intel Xeon, non-hybrid desktop/server CPUs).
+    Standard,
+}
+
+impl CoreKind {
+    pub fn badge(self) -> &'static str {
+        match self {
+            CoreKind::Performance => "P",
+            CoreKind::Efficiency => "E",
+            CoreKind::LowPower => "LP",
+            CoreKind::Standard => "C",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            CoreKind::Performance => "Performance",
+            CoreKind::Efficiency => "Efficiency",
+            CoreKind::LowPower => "Low-Power",
+            CoreKind::Standard => "Standard",
+        }
+    }
+}
+
+/// Hardware details for a single physical CPU core.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CpuCoreInfo {
+    /// Zero-based physical core index (`0..physical_cores`).
+    pub id: usize,
+    /// Core architectural tier (Performance / Efficiency / Low-Power / Standard).
+    pub kind: CoreKind,
+    /// Cluster, L2 domain, or processor group index (`0`, `1`, ...).
+    pub cluster: u16,
+    /// Logical hardware threads on this physical core (`1`, or `2` with SMT / Hyper-Threading).
+    pub logical_threads: u8,
+    /// Maximum reported clock frequency in MHz (`None` when the OS does not expose per-core clocks).
+    pub max_mhz: Option<u32>,
+    /// L2 cache size in KiB shared by or dedicated to this core (`None` if unavailable).
+    pub l2_kb: Option<u32>,
+}
+
 /// Facts about this computer that do not change while the app runs.
 pub struct Machine {
     pub chip: String,
+    /// Logical CPU thread count (`available_parallelism`).
     pub cores: usize,
+    /// Physical core count across all tiers.
+    pub physical_cores: usize,
     pub performance_cores: usize,
     pub efficiency_cores: usize,
+    pub low_power_cores: usize,
+    /// Individual physical CPU cores with type, cluster, SMT thread count, and optional clock/cache.
+    pub core_list: Vec<CpuCoreInfo>,
+    pub os_name: &'static str,
+    pub arch: &'static str,
     pub memory: u64,
     /// Rough memory bandwidth in GB/s, from a table of known chips (None if unknown).
     pub bandwidth: Option<f64>,
@@ -688,11 +746,596 @@ fn detect_cpu_name() -> Option<String> {
     None
 }
 
+/// Parse a Linux kernel cpulist string such as `"0-7,16-19"` or `"0,2,4-6"` into sorted CPU IDs.
+#[cfg(any(target_os = "linux", test))]
+pub(crate) fn parse_cpulist(spec: &str) -> Vec<usize> {
+    let mut out = Vec::new();
+    for part in spec.trim().split(',') {
+        let p = part.trim();
+        if p.is_empty() {
+            continue;
+        }
+        if let Some((a, b)) = p.split_once('-') {
+            if let (Ok(lo), Ok(hi)) = (a.trim().parse::<usize>(), b.trim().parse::<usize>()) {
+                if lo <= hi && hi.saturating_sub(lo) <= 4096 {
+                    out.extend(lo..=hi);
+                }
+            }
+        } else if let Ok(v) = p.parse::<usize>() {
+            out.push(v);
+        }
+    }
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+/// Classify Windows `EfficiencyClass` byte values across physical cores into `CoreKind` tiers.
+/// On homogeneous CPUs all cores share the same `EfficiencyClass` → `CoreKind::Standard`.
+/// On 2-tier hybrid CPUs (Intel 12th–14th gen, Snapdragon) highest = `Performance`, lower = `Efficiency`.
+/// On 3+-tier hybrid CPUs (Intel Core Ultra P/E/LP-E, tri-cluster ARM) highest = `Performance`,
+/// lowest = `LowPower`, intermediate = `Efficiency`.
+#[cfg(any(target_os = "windows", test))]
+pub(crate) fn classify_efficiency_classes(classes: &[u8]) -> Vec<CoreKind> {
+    let mut distinct: Vec<u8> = classes.to_vec();
+    distinct.sort_unstable();
+    distinct.dedup();
+    if distinct.len() <= 1 {
+        return vec![CoreKind::Standard; classes.len()];
+    }
+    let hi = *distinct.last().unwrap_or(&0);
+    let lo = *distinct.first().unwrap_or(&0);
+    classes
+        .iter()
+        .map(|&c| {
+            if c == hi {
+                CoreKind::Performance
+            } else if distinct.len() >= 3 && c == lo {
+                CoreKind::LowPower
+            } else {
+                CoreKind::Efficiency
+            }
+        })
+        .collect()
+}
+
+/// Classify Linux physical cores using optional Intel hybrid PMU sets (`cpu_core` / `cpu_atom` /
+/// `cpu_lowpower`), ARM `cpu_capacity` values, or `max_mhz` frequency heterogeneity.
+#[cfg(any(target_os = "linux", test))]
+pub(crate) fn classify_linux_core_tiers(
+    first_logical_id: &[usize],
+    capacities: &[Option<u32>],
+    max_mhz: &[Option<u32>],
+    pmu_perf: &[usize],
+    pmu_eff: &[usize],
+    pmu_lp: &[usize],
+) -> Vec<CoreKind> {
+    let n = first_logical_id.len();
+    if n == 0 {
+        return Vec::new();
+    }
+    if !pmu_perf.is_empty() && (!pmu_eff.is_empty() || !pmu_lp.is_empty()) {
+        return first_logical_id
+            .iter()
+            .map(|id| {
+                if pmu_perf.contains(id) {
+                    CoreKind::Performance
+                } else if pmu_lp.contains(id) {
+                    CoreKind::LowPower
+                } else if pmu_eff.contains(id) {
+                    CoreKind::Efficiency
+                } else {
+                    CoreKind::Standard
+                }
+            })
+            .collect();
+    }
+    // ARM big.LITTLE / Asahi / Snapdragon: `cpu_capacity` (typically 0..1024).
+    let caps: Vec<u32> = capacities.iter().filter_map(|&c| c.filter(|&v| v > 0)).collect();
+    if caps.len() == n {
+        let max_c = *caps.iter().max().unwrap_or(&1);
+        let min_c = *caps.iter().min().unwrap_or(&max_c);
+        if max_c > 0 && (max_c - min_c) * 100 >= max_c * 15 {
+            return caps
+                .into_iter()
+                .map(|c| {
+                    let pct = c * 100 / max_c;
+                    if pct >= 80 {
+                        CoreKind::Performance
+                    } else if pct < 45 {
+                        CoreKind::LowPower
+                    } else {
+                        CoreKind::Efficiency
+                    }
+                })
+                .collect();
+        }
+    }
+    // Frequency heterogeneity fallback (Intel/AMD/ARM hybrid without PMU mask or capacity files).
+    let freqs: Vec<u32> = max_mhz.iter().filter_map(|&f| f.filter(|&v| v > 0)).collect();
+    if freqs.len() == n {
+        let max_f = *freqs.iter().max().unwrap_or(&1);
+        let min_f = *freqs.iter().min().unwrap_or(&max_f);
+        if max_f > 0 && (max_f - min_f) * 100 >= max_f * 18 {
+            return freqs
+                .into_iter()
+                .map(|f| {
+                    let pct = f * 100 / max_f;
+                    if pct >= 85 {
+                        CoreKind::Performance
+                    } else if pct < 62 {
+                        CoreKind::LowPower
+                    } else {
+                        CoreKind::Efficiency
+                    }
+                })
+                .collect();
+        }
+    }
+    vec![CoreKind::Standard; n]
+}
+
+#[cfg(target_os = "macos")]
+fn detect_cpu_cores(logical_total: usize) -> Vec<CpuCoreInfo> {
+    let nlevels = sysctl_u64("hw.nperflevels").unwrap_or(0) as usize;
+    let mut out = Vec::new();
+    let mut next_cluster = 0u16;
+    if nlevels >= 2 {
+        for lvl in 0..nlevels {
+            let phys = sysctl_u64(&format!("hw.perflevel{lvl}.physicalcpu")).unwrap_or(0) as usize;
+            if phys == 0 {
+                continue;
+            }
+            let logi = sysctl_u64(&format!("hw.perflevel{lvl}.logicalcpu")).unwrap_or(phys as u64) as usize;
+            let threads = ((logi / phys).max(1)).min(u8::MAX as usize) as u8;
+            let per_l2 = sysctl_u64(&format!("hw.perflevel{lvl}.cpusperl2")).unwrap_or(phys as u64).max(1) as usize;
+            let l2_kb = sysctl_u64(&format!("hw.perflevel{lvl}.l2cachesize"))
+                .filter(|&b| b >= 1024)
+                .map(|b| (b / 1024) as u32);
+            let name = sysctl_string(&format!("hw.perflevel{lvl}.name")).unwrap_or_default().to_ascii_lowercase();
+            let kind = if name.contains("low") {
+                CoreKind::LowPower
+            } else if name.contains("eff") {
+                CoreKind::Efficiency
+            } else if name.contains("perf") || lvl == 0 {
+                CoreKind::Performance
+            } else {
+                CoreKind::Efficiency
+            };
+            let clusters_here = phys.div_ceil(per_l2).max(1);
+            for i in 0..phys {
+                let cluster = next_cluster.saturating_add((i / per_l2) as u16);
+                let id = out.len();
+                out.push(CpuCoreInfo { id, kind, cluster, logical_threads: threads, max_mhz: None, l2_kb });
+            }
+            next_cluster = next_cluster.saturating_add(clusters_here as u16);
+        }
+    }
+    if out.is_empty() {
+        let phys = sysctl_u64("hw.physicalcpu").unwrap_or(logical_total as u64).max(1) as usize;
+        let logi = sysctl_u64("hw.logicalcpu").unwrap_or(logical_total as u64).max(phys as u64) as usize;
+        let threads = ((logi / phys).max(1)).min(u8::MAX as usize) as u8;
+        let max_mhz = sysctl_u64("hw.cpufrequency_max")
+            .or_else(|| sysctl_u64("hw.cpufrequency"))
+            .filter(|&hz| hz >= 1_000_000)
+            .map(|hz| (hz / 1_000_000) as u32);
+        let l2_kb = sysctl_u64("hw.l2cachesize").filter(|&b| b >= 1024).map(|b| (b / 1024) as u32);
+        for id in 0..phys {
+            out.push(CpuCoreInfo { id, kind: CoreKind::Standard, cluster: 0, logical_threads: threads, max_mhz, l2_kb });
+        }
+    }
+    out
+}
+
+#[cfg(target_os = "linux")]
+fn parse_linux_cache_kb(s: &str) -> Option<u32> {
+    let t = s.trim();
+    if let Some(m) = t.strip_suffix('M').or_else(|| t.strip_suffix('m')) {
+        m.trim().parse::<u32>().ok().map(|v| v.saturating_mul(1024))
+    } else if let Some(k) = t.strip_suffix('K').or_else(|| t.strip_suffix('k')) {
+        k.trim().parse::<u32>().ok()
+    } else {
+        t.parse::<u32>().ok().map(|b| b / 1024)
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn detect_cpu_cores(logical_total: usize) -> Vec<CpuCoreInfo> {
+    let cpu_ids = std::fs::read_to_string("/sys/devices/system/cpu/online")
+        .or_else(|_| std::fs::read_to_string("/sys/devices/system/cpu/present"))
+        .map(|s| parse_cpulist(&s))
+        .unwrap_or_else(|_| (0..logical_total).collect());
+    let pmu_perf = std::fs::read_to_string("/sys/devices/cpu_core/cpus").map(|s| parse_cpulist(&s)).unwrap_or_default();
+    let pmu_eff = std::fs::read_to_string("/sys/devices/cpu_atom/cpus").map(|s| parse_cpulist(&s)).unwrap_or_default();
+    let pmu_lp = std::fs::read_to_string("/sys/devices/cpu_lowpower/cpus").map(|s| parse_cpulist(&s)).unwrap_or_default();
+
+    // Group logical CPUs into physical cores by `(package_id, core_id)` (or first sibling ID).
+    struct RawCore {
+        key: (u32, u32),
+        first_cpu: usize,
+        cluster: u16,
+        threads: u8,
+        cap: Option<u32>,
+        max_mhz: Option<u32>,
+        l2_kb: Option<u32>,
+    }
+    let mut raw: Vec<RawCore> = Vec::new();
+    for cpu in cpu_ids {
+        let base = format!("/sys/devices/system/cpu/cpu{cpu}");
+        let pkg = std::fs::read_to_string(format!("{base}/topology/physical_package_id"))
+            .ok()
+            .and_then(|s| s.trim().parse::<u32>().ok())
+            .unwrap_or(0);
+        let core_id = std::fs::read_to_string(format!("{base}/topology/core_id"))
+            .ok()
+            .and_then(|s| s.trim().parse::<u32>().ok())
+            .unwrap_or(cpu as u32);
+        let cluster = std::fs::read_to_string(format!("{base}/topology/cluster_id"))
+            .ok()
+            .and_then(|s| s.trim().parse::<u16>().ok())
+            .filter(|&c| c != u16::MAX)
+            .unwrap_or(pkg as u16);
+        let cap = std::fs::read_to_string(format!("{base}/cpu_capacity"))
+            .ok()
+            .and_then(|s| s.trim().parse::<u32>().ok());
+        let max_mhz = std::fs::read_to_string(format!("{base}/cpufreq/cpuinfo_max_freq"))
+            .or_else(|_| std::fs::read_to_string(format!("{base}/cpufreq/scaling_max_freq")))
+            .ok()
+            .and_then(|s| s.trim().parse::<u32>().ok())
+            .filter(|&khz| khz >= 1000)
+            .map(|khz| khz / 1000);
+        let l2_kb = std::fs::read_to_string(format!("{base}/cache/index2/size"))
+            .ok()
+            .and_then(|s| parse_linux_cache_kb(&s));
+
+        if let Some(existing) = raw.iter_mut().find(|c| c.key == (pkg, core_id)) {
+            existing.threads = existing.threads.saturating_add(1);
+            if existing.max_mhz.is_none() {
+                existing.max_mhz = max_mhz;
+            }
+            if existing.cap.is_none() {
+                existing.cap = cap;
+            }
+            if existing.l2_kb.is_none() {
+                existing.l2_kb = l2_kb;
+            }
+        } else {
+            raw.push(RawCore { key: (pkg, core_id), first_cpu: cpu, cluster, threads: 1, cap, max_mhz, l2_kb });
+        }
+    }
+    if raw.is_empty() {
+        return (0..logical_total.max(1))
+            .map(|id| CpuCoreInfo { id, kind: CoreKind::Standard, cluster: 0, logical_threads: 1, max_mhz: None, l2_kb: None })
+            .collect();
+    }
+    let firsts: Vec<usize> = raw.iter().map(|c| c.first_cpu).collect();
+    let caps: Vec<Option<u32>> = raw.iter().map(|c| c.cap).collect();
+    let freqs: Vec<Option<u32>> = raw.iter().map(|c| c.max_mhz).collect();
+    let kinds = classify_linux_core_tiers(&firsts, &caps, &freqs, &pmu_perf, &pmu_eff, &pmu_lp);
+    raw.into_iter()
+        .zip(kinds)
+        .enumerate()
+        .map(|(id, (c, kind))| CpuCoreInfo {
+            id,
+            kind,
+            cluster: c.cluster,
+            logical_threads: c.threads.max(1),
+            max_mhz: c.max_mhz,
+            l2_kb: c.l2_kb,
+        })
+        .collect()
+}
+
+#[cfg(target_os = "windows")]
+fn windows_nominal_mhz() -> Option<u32> {
+    unsafe {
+        #[link(name = "advapi32")]
+        extern "system" {
+            fn RegGetValueW(
+                hkey: *mut std::ffi::c_void,
+                subkey: *const u16,
+                value: *const u16,
+                flags: u32,
+                ty: *mut u32,
+                data: *mut std::ffi::c_void,
+                pcb_data: *mut u32,
+            ) -> i32;
+        }
+        const HKEY_LOCAL_MACHINE: *mut std::ffi::c_void = 0x8000_0002usize as *mut std::ffi::c_void;
+        const RRF_RT_REG_DWORD: u32 = 0x0000_0010;
+        let subkey: Vec<u16> = "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0\0".encode_utf16().collect();
+        let val: Vec<u16> = "~MHz\0".encode_utf16().collect();
+        let mut mhz: u32 = 0;
+        let mut cb: u32 = 4;
+        if RegGetValueW(HKEY_LOCAL_MACHINE, subkey.as_ptr(), val.as_ptr(), RRF_RT_REG_DWORD, std::ptr::null_mut(), &mut mhz as *mut u32 as *mut _, &mut cb) == 0 && mhz > 0 {
+            Some(mhz)
+        } else {
+            None
+        }
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn detect_cpu_cores(logical_total: usize) -> Vec<CpuCoreInfo> {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetLogicalProcessorInformationEx(relationship: u32, buffer: *mut u8, returned_len: *mut u32) -> i32;
+    }
+    const RELATION_PROCESSOR_CORE: u32 = 0;
+    let nominal_mhz = windows_nominal_mhz();
+    let mut len: u32 = 0;
+    unsafe {
+        let _ = GetLogicalProcessorInformationEx(RELATION_PROCESSOR_CORE, std::ptr::null_mut(), &mut len);
+    }
+    if len == 0 || len > 4 * 1024 * 1024 {
+        return (0..logical_total.max(1))
+            .map(|id| CpuCoreInfo { id, kind: CoreKind::Standard, cluster: 0, logical_threads: 1, max_mhz: nominal_mhz, l2_kb: None })
+            .collect();
+    }
+    let mut buf = vec![0u8; len as usize];
+    let ok = unsafe { GetLogicalProcessorInformationEx(RELATION_PROCESSOR_CORE, buf.as_mut_ptr(), &mut len) };
+    if ok == 0 {
+        return (0..logical_total.max(1))
+            .map(|id| CpuCoreInfo { id, kind: CoreKind::Standard, cluster: 0, logical_threads: 1, max_mhz: nominal_mhz, l2_kb: None })
+            .collect();
+    }
+    // Parse variable-length SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX records.
+    // Layout on 64-bit Windows:
+    //   0..4:  Relationship (u32, 0 = RelationProcessorCore)
+    //   4..8:  Size (u32)
+    //   8:     Flags (u8)
+    //   9:     EfficiencyClass (u8)
+    //   10..30: Reserved ([u8; 20])
+    //   30..32: GroupCount (u16)
+    //   32..:  GroupMask[GroupCount] (each GROUP_AFFINITY: Mask usize, Group u16, Reserved [u16; 3])
+    let ga_size = std::mem::size_of::<usize>() + 8;
+    let total = (len as usize).min(buf.len());
+    let mut off = 0usize;
+    let mut raw: Vec<(u8, u16, u8)> = Vec::new();
+    while off + 32 <= total {
+        let rel = u32::from_ne_bytes([buf[off], buf[off + 1], buf[off + 2], buf[off + 3]]);
+        let sz = u32::from_ne_bytes([buf[off + 4], buf[off + 5], buf[off + 6], buf[off + 7]]) as usize;
+        if sz < 32 || off + sz > total {
+            break;
+        }
+        if rel == RELATION_PROCESSOR_CORE {
+            let eff_class = buf[off + 9];
+            let group_count = u16::from_ne_bytes([buf[off + 30], buf[off + 31]]) as usize;
+            let mut threads = 0u32;
+            let mut first_group = 0u16;
+            for g in 0..group_count {
+                let goff = off + 32 + g * ga_size;
+                if goff + ga_size > off + sz {
+                    break;
+                }
+                let mask = if std::mem::size_of::<usize>() == 8 {
+                    u64::from_ne_bytes([
+                        buf[goff], buf[goff + 1], buf[goff + 2], buf[goff + 3],
+                        buf[goff + 4], buf[goff + 5], buf[goff + 6], buf[goff + 7],
+                    ])
+                } else {
+                    u32::from_ne_bytes([buf[goff], buf[goff + 1], buf[goff + 2], buf[goff + 3]]) as u64
+                };
+                let grp_off = goff + std::mem::size_of::<usize>();
+                let grp = u16::from_ne_bytes([buf[grp_off], buf[grp_off + 1]]);
+                if g == 0 {
+                    first_group = grp;
+                }
+                threads = threads.saturating_add(mask.count_ones());
+            }
+            raw.push((eff_class, first_group, (threads.max(1)).min(u8::MAX as u32) as u8));
+        }
+        off += sz;
+    }
+    if raw.is_empty() {
+        return (0..logical_total.max(1))
+            .map(|id| CpuCoreInfo { id, kind: CoreKind::Standard, cluster: 0, logical_threads: 1, max_mhz: nominal_mhz, l2_kb: None })
+            .collect();
+    }
+    let classes: Vec<u8> = raw.iter().map(|r| r.0).collect();
+    let kinds = classify_efficiency_classes(&classes);
+    raw.into_iter()
+        .zip(kinds)
+        .enumerate()
+        .map(|(id, ((_, cluster, logical_threads), kind))| CpuCoreInfo {
+            id,
+            kind,
+            cluster,
+            logical_threads,
+            max_mhz: nominal_mhz,
+            l2_kb: None,
+        })
+        .collect()
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+fn detect_cpu_cores(logical_total: usize) -> Vec<CpuCoreInfo> {
+    (0..logical_total.max(1))
+        .map(|id| CpuCoreInfo { id, kind: CoreKind::Standard, cluster: 0, logical_threads: 1, max_mhz: None, l2_kb: None })
+        .collect()
+}
+
+/// Stateful per-CPU utilization sampler (`0.0..=100.0` per logical CPU) using native OS counters
+/// (Mach `host_processor_info` on macOS, `/proc/stat` on Linux, `NtQuerySystemInformation` on Windows).
+#[derive(Default)]
+pub struct CpuLoadSampler {
+    prev: Vec<(u64, u64)>, // (busy_ticks, total_ticks) per logical CPU
+}
+
+impl CpuLoadSampler {
+    /// Sample current system-wide per-CPU utilization percentages (`0.0..=100.0`).
+    /// The first call seeds the baseline and returns an empty vector; subsequent calls return
+    /// exact delta utilization per logical CPU.
+    pub fn sample(&mut self) -> Vec<f32> {
+        let cur = read_cpu_ticks();
+        if cur.is_empty() {
+            return Vec::new();
+        }
+        if self.prev.len() != cur.len() {
+            self.prev = cur;
+            return Vec::new();
+        }
+        let out: Vec<f32> = cur
+            .iter()
+            .zip(&self.prev)
+            .map(|(&(b1, t1), &(b0, t0))| {
+                let dt = t1.saturating_sub(t0);
+                let db = b1.saturating_sub(b0);
+                if dt == 0 {
+                    0.0
+                } else {
+                    ((db as f64 / dt as f64) * 100.0).clamp(0.0, 100.0) as f32
+                }
+            })
+            .collect();
+        self.prev = cur;
+        out
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn read_cpu_ticks() -> Vec<(u64, u64)> {
+    unsafe {
+        extern "C" {
+            static mach_task_self_: u32;
+            fn mach_host_self() -> u32;
+            fn mach_port_deallocate(task: u32, name: u32) -> i32;
+            fn host_processor_info(
+                host: u32,
+                flavor: i32,
+                out_processor_count: *mut u32,
+                out_processor_info: *mut *mut i32,
+                out_processor_info_cnt: *mut u32,
+            ) -> i32;
+            fn vm_deallocate(target_task: u32, address: usize, size: usize) -> i32;
+        }
+        const PROCESSOR_CPU_LOAD_INFO: i32 = 2;
+        const CPU_STATE_MAX: usize = 4;
+        let host = mach_host_self();
+        let mut ncpu: u32 = 0;
+        let mut info_ptr: *mut i32 = std::ptr::null_mut();
+        let mut info_cnt: u32 = 0;
+        let kr = host_processor_info(host, PROCESSOR_CPU_LOAD_INFO, &mut ncpu, &mut info_ptr, &mut info_cnt);
+        mach_port_deallocate(mach_task_self_, host);
+        if kr != 0 || info_ptr.is_null() || ncpu == 0 {
+            return Vec::new();
+        }
+        let slice = std::slice::from_raw_parts(info_ptr as *const u32, info_cnt as usize);
+        let mut out = Vec::with_capacity(ncpu as usize);
+        for i in 0..ncpu as usize {
+            let base = i * CPU_STATE_MAX;
+            if base + 3 >= slice.len() {
+                break;
+            }
+            let user = slice[base] as u64;
+            let sys = slice[base + 1] as u64;
+            let idle = slice[base + 2] as u64;
+            let nice = slice[base + 3] as u64;
+            let busy = user + sys + nice;
+            let total = busy + idle;
+            out.push((busy, total));
+        }
+        vm_deallocate(mach_task_self_, info_ptr as usize, (info_cnt as usize) * std::mem::size_of::<i32>());
+        out
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn read_cpu_ticks() -> Vec<(u64, u64)> {
+    let Ok(text) = std::fs::read_to_string("/proc/stat") else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let Some(rest) = line.strip_prefix("cpu") else { continue };
+        if !rest.as_bytes().first().is_some_and(|b| b.is_ascii_digit()) {
+            continue;
+        }
+        let mut nums = rest.split_whitespace().skip(1).filter_map(|t| t.parse::<u64>().ok());
+        let user = nums.next().unwrap_or(0);
+        let nice = nums.next().unwrap_or(0);
+        let sys = nums.next().unwrap_or(0);
+        let idle = nums.next().unwrap_or(0);
+        let iowait = nums.next().unwrap_or(0);
+        let irq = nums.next().unwrap_or(0);
+        let softirq = nums.next().unwrap_or(0);
+        let steal = nums.next().unwrap_or(0);
+        let busy = user + nice + sys + irq + softirq + steal;
+        let total = busy + idle + iowait;
+        out.push((busy, total));
+    }
+    out
+}
+
+#[cfg(target_os = "windows")]
+fn read_cpu_ticks() -> Vec<(u64, u64)> {
+    #[repr(C)]
+    #[derive(Clone, Copy, Default)]
+    struct SysProcPerfInfo {
+        idle_time: i64,
+        kernel_time: i64, // includes idle_time
+        user_time: i64,
+        dpc_time: i64,
+        interrupt_time: i64,
+        interrupt_count: u32,
+        _pad: u32,
+    }
+    #[link(name = "ntdll")]
+    extern "system" {
+        fn NtQuerySystemInformation(
+            class: u32,
+            info: *mut std::ffi::c_void,
+            len: u32,
+            ret_len: *mut u32,
+        ) -> i32;
+    }
+    const SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION: u32 = 8;
+    let n = std::thread::available_parallelism().map_or(1, |v| v.get()).clamp(1, 512);
+    let mut buf = vec![SysProcPerfInfo::default(); n];
+    let mut ret_len: u32 = 0;
+    let status = unsafe {
+        NtQuerySystemInformation(
+            SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION,
+            buf.as_mut_ptr() as *mut std::ffi::c_void,
+            (buf.len() * std::mem::size_of::<SysProcPerfInfo>()) as u32,
+            &mut ret_len,
+        )
+    };
+    if status < 0 {
+        return Vec::new();
+    }
+    let count = ((ret_len as usize) / std::mem::size_of::<SysProcPerfInfo>()).min(buf.len());
+    buf[..count]
+        .iter()
+        .map(|p| {
+            let idle = p.idle_time.max(0) as u64;
+            let kern = p.kernel_time.max(0) as u64;
+            let user = p.user_time.max(0) as u64;
+            let busy = kern.saturating_sub(idle).saturating_add(user);
+            let total = kern.saturating_add(user);
+            (busy, total)
+        })
+        .collect()
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+fn read_cpu_ticks() -> Vec<(u64, u64)> {
+    Vec::new()
+}
+
 pub fn machine() -> Machine {
     let chip = detect_cpu_name().unwrap_or_else(|| std::env::consts::ARCH.to_string());
     let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
-    let perf = sysctl_u64("hw.perflevel0.physicalcpu").unwrap_or(cores as u64) as usize;
-    let eff = sysctl_u64("hw.perflevel1.physicalcpu").unwrap_or(0) as usize;
+    let core_list = detect_cpu_cores(cores);
+    let physical_cores = core_list.len().max(1);
+    let p_cnt = core_list.iter().filter(|c| c.kind == CoreKind::Performance).count();
+    let e_cnt = core_list.iter().filter(|c| c.kind == CoreKind::Efficiency).count();
+    let lp_cnt = core_list.iter().filter(|c| c.kind == CoreKind::LowPower).count();
+    let (perf, eff) = if p_cnt > 0 || e_cnt > 0 || lp_cnt > 0 {
+        (p_cnt, e_cnt)
+    } else {
+        (physical_cores, 0)
+    };
     let memory = memory_installed().unwrap_or(0);
     // Unified-memory bandwidth published by Apple for each chip (GB/s).
     let table: [(&str, f64); 20] = [
@@ -707,7 +1350,30 @@ pub fn machine() -> Machine {
     } else {
         None
     };
-    Machine { chip, cores, performance_cores: perf, efficiency_cores: eff, memory, bandwidth }
+    let os_name = match std::env::consts::OS {
+        "macos" => "macOS",
+        "windows" => "Windows",
+        "linux" => "Linux",
+        other => other,
+    };
+    let arch = match std::env::consts::ARCH {
+        "aarch64" => "ARM64",
+        "x86_64" => "x86_64",
+        other => other,
+    };
+    Machine {
+        chip,
+        cores,
+        physical_cores,
+        performance_cores: perf,
+        efficiency_cores: eff,
+        low_power_cores: lp_cnt,
+        core_list,
+        os_name,
+        arch,
+        memory,
+        bandwidth,
+    }
 }
 
 /// Live GPU / VRAM telemetry across macOS (Metal), Linux (NVML / CUDA / nvidia-smi / DRM / PCI),
@@ -1922,6 +2588,47 @@ NVIDIA Orin, [Not Supported], [N/A]\n";
         let m = machine();
         assert!(!m.chip.is_empty());
         assert!(m.cores >= 1);
+        assert!(m.physical_cores >= 1);
+        assert_eq!(m.core_list.len(), m.physical_cores);
         assert!(m.memory > 0);
+        let mut sampler = CpuLoadSampler::default();
+        let _ = sampler.sample(); // seeds baseline without panicking
+    }
+
+    #[test]
+    fn per_core_classifiers_handle_homogeneous_and_hybrid_topologies() {
+        assert_eq!(parse_cpulist("0-3,8,10-12"), vec![0, 1, 2, 3, 8, 10, 11, 12]);
+        // Homogeneous Ryzen/Xeon
+        assert_eq!(
+            classify_efficiency_classes(&[0, 0, 0, 0]),
+            vec![CoreKind::Standard; 4]
+        );
+        // 2-tier hybrid (Intel 13th/14th gen or Apple M-series)
+        assert_eq!(
+            classify_efficiency_classes(&[1, 1, 0, 0]),
+            vec![CoreKind::Performance, CoreKind::Performance, CoreKind::Efficiency, CoreKind::Efficiency]
+        );
+        // 3-tier hybrid (Intel Core Ultra P / E / LP-E)
+        assert_eq!(
+            classify_efficiency_classes(&[2, 1, 0]),
+            vec![CoreKind::Performance, CoreKind::Efficiency, CoreKind::LowPower]
+        );
+        // Linux Intel PMU masks
+        assert_eq!(
+            classify_linux_core_tiers(&[0, 2, 4, 6], &[None; 4], &[None; 4], &[0, 2], &[4], &[6]),
+            vec![CoreKind::Performance, CoreKind::Performance, CoreKind::Efficiency, CoreKind::LowPower]
+        );
+        // Linux ARM big.LITTLE cpu_capacity
+        assert_eq!(
+            classify_linux_core_tiers(
+                &[0, 1, 2, 3],
+                &[Some(1024), Some(1024), Some(512), Some(380)],
+                &[None; 4],
+                &[],
+                &[],
+                &[],
+            ),
+            vec![CoreKind::Performance, CoreKind::Performance, CoreKind::Efficiency, CoreKind::LowPower]
+        );
     }
 }

@@ -1929,6 +1929,8 @@ impl modeldive_ui::App for Studio {
 
     fn frame(&mut self, ui: &mut Ui) {
         components::help::begin_frame();
+        components::help::set_enabled(self.ctx.settings.hover_explanations);
+        components::terms::set_hover_enabled(self.ctx.settings.hover_explanations);
         self.poll();
         self.rec_tick();
         // MODELDIVE_RECTS_OUT=file: where the last frame drew its click targets (real-window
@@ -2589,8 +2591,15 @@ impl modeldive_ui::App for Studio {
         }
         self.palette_frame(ui, all, esc_target == EscTarget::Palette);
         components::client_tokens::sheet_with_escape(ui, &self.ctx, all, esc_target == EscTarget::Confirm);
-        components::terms::draw_card(ui, ui.input.time as f32);
-        components::help::draw_card(ui);
+        if self.ctx.settings.hover_explanations {
+            components::terms::draw_card(ui, ui.input.time as f32);
+            components::help::draw_card(ui);
+        } else {
+            let _ = components::terms::take_hover();
+            components::help::begin_frame();
+            ui.state.tooltip = None;
+            ui.state.tooltip_avoid = None;
+        }
         let intro_running = self.intro.draw(ui, all, esc_target == EscTarget::Intro);
         if !intro_running && self.pending_first_run_onboarding {
             self.pending_first_run_onboarding = false;

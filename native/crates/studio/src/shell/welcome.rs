@@ -372,6 +372,111 @@ fn fill_quad(c: &mut Canvas, p0: (f32, f32), p1: (f32, f32), p2: (f32, f32), p3:
     c.fill_triangle([p0, p2, p3], col);
 }
 
+/// Official Hugging Face mascot vector mark (reused on Home and Datasets).
+pub(crate) fn draw_hf_brand_icon(c: &mut Canvas, r: Rect) {
+    let s = r.w.min(r.h);
+    let ox = r.x + (r.w - s) * 0.5;
+    let oy = r.y + (r.h - s) * 0.5;
+    let cx = ox + s * 0.5;
+    let cy = oy + s * 0.5;
+
+    let hf_yellow = Color::hex(0xffd21e);
+    let hf_light = Color::hex(0xffe56b);
+    let hf_outline = Color::hex(0xc47700);
+    let hf_blush = Color::hex(0xff725c);
+    let hf_dark = Color::hex(0x2b180b);
+    let hf_tongue = Color::hex(0xe8483c);
+
+    let fx = cx;
+    let fy = cy - 0.04 * s;
+    let fr = 0.41 * s;
+
+    c.fill_circle(fx, fy, fr, hf_yellow);
+    c.fill_circle(fx, fy - 0.14 * fr, fr * 0.68, hf_light.with_alpha(0.45));
+    c.stroke_circle(fx, fy, fr, (s * 0.055).max(0.85), hf_outline);
+
+    c.fill_circle(fx - 0.54 * fr, fy + 0.10 * fr, 0.20 * fr, hf_blush.with_alpha(0.68));
+    c.fill_circle(fx + 0.54 * fr, fy + 0.10 * fr, 0.20 * fr, hf_blush.with_alpha(0.68));
+
+    let eye_sw = (s * 0.082).max(1.05);
+    for side in [-1.0_f32, 1.0_f32] {
+        let ex = fx + side * 0.34 * fr;
+        let ey = fy - 0.13 * fr;
+        let ew = 0.19 * fr;
+        let eh = 0.13 * fr;
+        let pts = [
+            (ex - ew, ey + eh * 0.45),
+            (ex - ew * 0.55, ey - eh * 0.35),
+            (ex, ey - eh * 0.65),
+            (ex + ew * 0.55, ey - eh * 0.35),
+            (ex + ew, ey + eh * 0.45),
+        ];
+        c.polyline(&pts, eye_sw, hf_dark);
+    }
+
+    let my0 = fy + 0.08 * fr;
+    let my1 = fy + 0.43 * fr;
+    let mw = 0.32 * fr;
+    let chord_sw = ((my1 - my0) / 3.8).max(0.9);
+    for k in 0..=6 {
+        let u = k as f32 / 6.0;
+        let yy = lerp(my0, my1, u);
+        let hw = mw * (1.0 - u * u).max(0.0).sqrt();
+        c.line(fx - hw, yy, fx + hw, yy, chord_sw, hf_dark);
+    }
+    c.fill_circle(fx, fy + 0.34 * fr, 0.125 * fr, hf_tongue);
+    c.line(fx - mw * 0.96, my0, fx + mw * 0.96, my0, (s * 0.048).max(0.75), hf_dark);
+
+    let pad_out = (s * 0.048).max(0.7);
+    for side in [-1.0_f32, 1.0_f32] {
+        let hx = fx + side * 0.66 * fr;
+        let hy = fy + 0.65 * fr;
+        let tips = [
+            (hx + side * 0.28 * fr, hy - 0.17 * fr),
+            (hx + side * 0.15 * fr, hy - 0.35 * fr),
+            (hx - side * 0.03 * fr, hy - 0.35 * fr),
+            (hx - side * 0.24 * fr, hy - 0.13 * fr),
+        ];
+        c.fill_circle(hx, hy, 0.24 * fr + pad_out, hf_outline);
+        for &(tx, ty) in &tips {
+            c.line(hx, hy, tx, ty, 0.19 * fr + pad_out * 1.45, hf_outline);
+        }
+        c.fill_circle(hx, hy, 0.215 * fr, hf_yellow);
+        for &(tx, ty) in &tips {
+            c.line(hx, hy, tx, ty, 0.135 * fr, hf_yellow);
+        }
+    }
+}
+
+/// Official Kaggle geometric lowercase "k" brand mark (reused on Home and Datasets).
+pub(crate) fn draw_kaggle_brand_icon(c: &mut Canvas, r: Rect, dark: bool) {
+    let s = r.w.min(r.h);
+    let ox = r.x + (r.w - s) * 0.5;
+    let oy = r.y + (r.h - s) * 0.5;
+    let kg_col = if dark { Color::hex(0x20beff) } else { Color::hex(0x0c9ee0) };
+    c.fill_round_rect(
+        Rect::new(ox + 0.25 * s, oy + 0.10 * s, 0.15 * s, 0.80 * s),
+        (s * 0.025).max(0.45),
+        kg_col,
+    );
+    fill_quad(
+        c,
+        (ox + 0.63 * s, oy + 0.34 * s),
+        (ox + 0.825 * s, oy + 0.34 * s),
+        (ox + 0.385 * s, oy + 0.68 * s),
+        (ox + 0.385 * s, oy + 0.525 * s),
+        kg_col,
+    );
+    fill_quad(
+        c,
+        (ox + 0.47 * s, oy + 0.595 * s),
+        (ox + 0.59 * s, oy + 0.50 * s),
+        (ox + 0.84 * s, oy + 0.90 * s),
+        (ox + 0.66 * s, oy + 0.90 * s),
+        kg_col,
+    );
+}
+
 fn draw_hero_icon(c: &mut Canvas, r: Rect, icon: HeroIcon, fg: Color, primary: bool, dark: bool) {
     let s = r.w.min(r.h);
     let ox = r.x + (r.w - s) * 0.5;
@@ -446,114 +551,10 @@ fn draw_hero_icon(c: &mut Canvas, r: Rect, icon: HeroIcon, fg: Color, primary: b
             );
         }
         HeroIcon::HuggingFace => {
-            // Official Hugging Face mascot vector mark: golden face (#FFD21E), rosy cheeks,
-            // upturned happy eyes, open D-smile with tongue, and the two iconic hugging hands.
-            let hf_yellow = Color::hex(0xffd21e);
-            let hf_light = Color::hex(0xffe56b);
-            let hf_outline = Color::hex(0xc47700);
-            let hf_blush = Color::hex(0xff725c);
-            let hf_dark = Color::hex(0x2b180b);
-            let hf_tongue = Color::hex(0xe8483c);
-
-            let fx = cx;
-            let fy = cy - 0.04 * s;
-            let fr = 0.41 * s;
-
-            // 1. Golden circular head + soft top sheen + crisp amber rim.
-            c.fill_circle(fx, fy, fr, hf_yellow);
-            c.fill_circle(fx, fy - 0.14 * fr, fr * 0.68, hf_light.with_alpha(0.45));
-            c.stroke_circle(fx, fy, fr, (s * 0.055).max(0.85), hf_outline);
-
-            // 2. Rosy coral cheeks.
-            c.fill_circle(fx - 0.54 * fr, fy + 0.10 * fr, 0.20 * fr, hf_blush.with_alpha(0.68));
-            c.fill_circle(fx + 0.54 * fr, fy + 0.10 * fr, 0.20 * fr, hf_blush.with_alpha(0.68));
-
-            // 3. Signature upturned joyful squinting eyes (^ ^).
-            let eye_sw = (s * 0.082).max(1.05);
-            for side in [-1.0_f32, 1.0_f32] {
-                let ex = fx + side * 0.34 * fr;
-                let ey = fy - 0.13 * fr;
-                let ew = 0.19 * fr;
-                let eh = 0.13 * fr;
-                let pts = [
-                    (ex - ew, ey + eh * 0.45),
-                    (ex - ew * 0.55, ey - eh * 0.35),
-                    (ex, ey - eh * 0.65),
-                    (ex + ew * 0.55, ey - eh * 0.35),
-                    (ex + ew, ey + eh * 0.45),
-                ];
-                c.polyline(&pts, eye_sw, hf_dark);
-            }
-
-            // 4. Open joyful D-shaped smile with coral tongue accent.
-            let my0 = fy + 0.08 * fr;
-            let my1 = fy + 0.43 * fr;
-            let mw = 0.32 * fr;
-            let chord_sw = ((my1 - my0) / 3.8).max(0.9);
-            for k in 0..=6 {
-                let u = k as f32 / 6.0;
-                let yy = lerp(my0, my1, u);
-                let hw = mw * (1.0 - u * u).max(0.0).sqrt();
-                c.line(fx - hw, yy, fx + hw, yy, chord_sw, hf_dark);
-            }
-            c.fill_circle(fx, fy + 0.34 * fr, 0.125 * fr, hf_tongue);
-            c.line(fx - mw * 0.96, my0, fx + mw * 0.96, my0, (s * 0.048).max(0.75), hf_dark);
-
-            // 5. Two iconic golden hugging hands overlapping bottom-left & bottom-right of the face.
-            let pad_out = (s * 0.048).max(0.7);
-            for side in [-1.0_f32, 1.0_f32] {
-                let hx = fx + side * 0.66 * fr;
-                let hy = fy + 0.65 * fr;
-                let tips = [
-                    (hx + side * 0.28 * fr, hy - 0.17 * fr),
-                    (hx + side * 0.15 * fr, hy - 0.35 * fr),
-                    (hx - side * 0.03 * fr, hy - 0.35 * fr),
-                    (hx - side * 0.24 * fr, hy - 0.13 * fr),
-                ];
-                // Crisp amber silhouette outline separating hands from the yellow face behind.
-                c.fill_circle(hx, hy, 0.24 * fr + pad_out, hf_outline);
-                for &(tx, ty) in &tips {
-                    c.line(hx, hy, tx, ty, 0.19 * fr + pad_out * 1.45, hf_outline);
-                }
-                // Warm golden yellow palm and splayed fingers.
-                c.fill_circle(hx, hy, 0.215 * fr, hf_yellow);
-                for &(tx, ty) in &tips {
-                    c.line(hx, hy, tx, ty, 0.135 * fr, hf_yellow);
-                }
-            }
+            draw_hf_brand_icon(c, r);
         }
         HeroIcon::Kaggle => {
-            // Official Kaggle geometric lowercase "k" brand mark in signature Kaggle cyan (#20BEFF),
-            // optically centered inside the icon square so spacing matches adjacent brand icons.
-            let kg_col = if dark {
-                Color::hex(0x20beff)
-            } else {
-                Color::hex(0x0c9ee0)
-            };
-            // 1. Tall vertical stem on left.
-            c.fill_round_rect(
-                Rect::new(ox + 0.25 * s, oy + 0.10 * s, 0.15 * s, 0.80 * s),
-                (s * 0.025).max(0.45),
-                kg_col,
-            );
-            // 2. Upper diagonal arm (flat top cut, slightly overlapping stem to avoid anti-alias seam).
-            fill_quad(
-                c,
-                (ox + 0.63 * s, oy + 0.34 * s),
-                (ox + 0.825 * s, oy + 0.34 * s),
-                (ox + 0.385 * s, oy + 0.68 * s),
-                (ox + 0.385 * s, oy + 0.525 * s),
-                kg_col,
-            );
-            // 3. Lower diagonal leg (branches cleanly off the arm down-right to flat baseline).
-            fill_quad(
-                c,
-                (ox + 0.47 * s, oy + 0.595 * s),
-                (ox + 0.59 * s, oy + 0.50 * s),
-                (ox + 0.84 * s, oy + 0.90 * s),
-                (ox + 0.66 * s, oy + 0.90 * s),
-                kg_col,
-            );
+            draw_kaggle_brand_icon(c, r, dark);
         }
         HeroIcon::Zoo => {
             // 2x2 curated model gallery tiles.
@@ -1483,35 +1484,98 @@ impl Studio {
         let ready = ready_links_for(name);
         let mut act: Option<Act> = None;
         let scroll_id = id(&format!("model-needed-scroll-{pane}"));
+        let guide = crate::components::motion_previews::guide_for(name);
+        let accent = Color::hex(guide.accent_hex);
         ui.scroll(scroll_id, body, |ui, a| {
             let pad = if a.w < 460.0 { 4.0 } else { 8.0 };
-            let col_w = 880.0f32.min((a.w - pad * 2.0).max(220.0)).min(a.w);
+            let col_w = 960.0f32.min((a.w - pad * 2.0).max(240.0)).min(a.w);
             let x0 = a.x;
             let mut y = a.y + 4.0;
 
-            // Elevated Hero prompt card.
-            let cpad = 20.0;
-            let iw = (col_w - cpad * 2.0).max(160.0);
-            let desc = tr_s("Open a model file or load the instant offline demo to explore this view right away.");
-            let desc_lines = ui.text.wrap(desc, iw, 13.5, Font::Regular, ui.canvas.scale);
-            let desc_h = desc_lines.len().max(1) as f32 * (13.5 * 1.55);
-            let hero_h = 20.0 + 26.0 + 10.0 + desc_h + 18.0 + 36.0 + 20.0;
-            let hero = Rect::new(x0, y, col_w, hero_h);
-            let hero_bg = if t.dark { Color::hex(0x131b29) } else { Color::hex(0xf3f7ff) };
-            ui.canvas.fill_round_rect(hero, 14.0, hero_bg);
-            ui.canvas.stroke_round_rect(hero, 14.0, 1.0, t.series.with_alpha(if t.dark { 0.30 } else { 0.22 }));
+            // Elevated 2-column Visual Showcase Card: bespoke 60 fps motion graphic + view guide + CTAs.
+            let cpad = 18.0;
+            let stacked = col_w < 680.0;
+            let inner_w = (col_w - cpad * 2.0).max(200.0);
+            let stage_w = if stacked { inner_w } else { (inner_w * 0.43).clamp(240.0, 380.0) };
+            let info_w = if stacked { inner_w } else { (inner_w - stage_w - 22.0).max(220.0) };
 
-            let inner = Rect::new(hero.x + cpad, hero.y + 20.0, iw, hero_h - 40.0);
-            ui.label(
-                Rect::new(inner.x, inner.y, inner.w, 26.0),
-                &lang::trf("Open a model to use {}", &[&tr_s(disp_name)]),
-                18.0,
-                Font::Bold,
-                t.ink,
-            );
-            for (i, line) in desc_lines.iter().enumerate() {
-                ui.label(Rect::new(inner.x, inner.y + 34.0 + i as f32 * (13.5 * 1.55), inner.w, 21.0), line, 13.5, Font::Regular, t.ink2);
+            let headline = tr_s(guide.headline);
+            let summary = tr_s(guide.summary);
+            let head_lines = ui.text.wrap(headline, info_w, 16.5, Font::Bold, ui.canvas.scale);
+            let head_h = head_lines.len().max(1) as f32 * 22.0;
+            let sum_lines = ui.text.wrap(summary, info_w, 12.5, Font::Regular, ui.canvas.scale);
+            let sum_h = sum_lines.len().max(1) as f32 * 18.5;
+            let bullets_h = guide
+                .bullets
+                .iter()
+                .map(|b| ui.text.wrap(tr_s(b), (info_w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale).len().max(1) as f32 * 17.5 + 4.0)
+                .sum::<f32>();
+
+            let info_total_h = 22.0 + head_h + 6.0 + sum_h + 12.0 + bullets_h;
+            let stage_h = if stacked { 176.0 } else { info_total_h.max(206.0) };
+            let top_block_h = if stacked { stage_h + 16.0 + info_total_h } else { stage_h.max(info_total_h) };
+            let hero_h = cpad + top_block_h + 18.0 + 36.0 + cpad;
+            let hero = Rect::new(x0, y, col_w, hero_h);
+            let hero_bg = if t.dark { Color::hex(0x121927) } else { t.surface };
+            ui.canvas.fill_round_rect(hero, 14.0, hero_bg);
+            ui.canvas.stroke_round_rect(hero, 14.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.26 }));
+
+            let inner = Rect::new(hero.x + cpad, hero.y + cpad, inner_w, hero_h - cpad * 2.0);
+            let (stage_r, info_r) = if stacked {
+                (
+                    Rect::new(inner.x, inner.y, stage_w, stage_h),
+                    Rect::new(inner.x, inner.y + stage_h + 16.0, info_w, info_total_h),
+                )
+            } else {
+                (
+                    ui.at(inner, 0.0, stage_w, inner.y, stage_h),
+                    ui.at(inner, stage_w + 22.0, info_w, inner.y, top_block_h),
+                )
+            };
+
+            // Bespoke 60 fps pure-vector motion-graphics animation for THIS EXACT view.
+            crate::components::motion_previews::draw_preview(ui, stage_r, guide.kind, accent, guide.badge);
+
+            // Right column: view badge + tailored headline + summary + 3 concrete capability bullets.
+            let mut iy = info_r.y;
+            let pill_txt = lang::trf("Open a model to unlock {}", &[&tr_s(disp_name)]);
+            let pill_w = (ui.text_width(&pill_txt, 10.5, Font::Bold) + 18.0).min(info_r.w);
+            let pill_r = ui.at(info_r, 0.0, pill_w, iy, 20.0);
+            ui.canvas.fill_round_rect(pill_r, 10.0, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
+            ui.canvas.stroke_round_rect(pill_r, 10.0, 1.0, accent.with_alpha(0.32));
+            ui.label_center(pill_r, &pill_txt, 10.5, Font::Bold, if t.dark { accent.mix(Color::WHITE, 0.28) } else { accent });
+            iy += 26.0;
+
+            for line in &head_lines {
+                ui.label(Rect::new(info_r.x, iy, info_r.w, 22.0), line, 16.5, Font::Bold, t.ink);
+                iy += 22.0;
             }
+            iy += 4.0;
+            for line in &sum_lines {
+                ui.label(Rect::new(info_r.x, iy, info_r.w, 18.5), line, 12.5, Font::Regular, t.ink2);
+                iy += 18.5;
+            }
+            iy += 10.0;
+            for b in &guide.bullets {
+                let bt = tr_s(b);
+                let blines = ui.text.wrap(bt, (info_r.w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale);
+                let dot_r = ui.at(info_r, 0.0, 14.0, iy + 2.0, 14.0);
+                ui.canvas.fill_circle(dot_r.x + 7.0, dot_r.y + 7.0, 6.5, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
+                // Crisp vector checkmark inside bullet dot.
+                let cx = dot_r.x + 7.0;
+                let cy = dot_r.y + 7.0;
+                let ck = if t.dark { accent.mix(Color::WHITE, 0.30) } else { accent };
+                ui.canvas.line(cx - 2.6, cy + 0.1, cx - 0.6, cy + 2.2, 1.4, ck);
+                ui.canvas.line(cx - 0.6, cy + 2.2, cx + 3.0, cy - 2.0, 1.4, ck);
+                for (li, bl) in blines.iter().enumerate() {
+                    ui.label(ui.at(info_r, 20.0, (info_r.w - 20.0).max(80.0), iy + li as f32 * 17.5, 17.5), bl, 12.0, Font::Regular, t.ink);
+                }
+                iy += blines.len().max(1) as f32 * 17.5 + 4.0;
+            }
+
+            // Hairline divider above action bar.
+            let by = inner.y + top_block_h + 18.0;
+            ui.canvas.fill_rect(Rect::new(inner.x, by - 10.0, inner.w, 1.0), t.border.with_alpha(0.55));
 
             // Strict single-line horizontally scrollable button strip with crisp brand & action icons.
             let demo_l = tr_s("Try Demo Model (Instant)");
@@ -1534,7 +1598,6 @@ impl Studio {
                 hero_icon_button_width(ui, zoo),
             ];
             let btotal: f32 = bwidths.iter().sum::<f32>() + 32.0;
-            let by = inner.y + 34.0 + desc_h + 16.0;
             crate::components::hstrip(ui, id("model-needed-btns"), Rect::new(inner.x, by, inner.w, 34.0), btotal, hero_bg, |ui, sr, sx| {
                 let mut ox = 0.0f32;
                 for (i, &(lbl, primary, icon)) in btns.iter().enumerate() {
@@ -1551,7 +1614,7 @@ impl Studio {
                     ox += w + 8.0;
                 }
             });
-            y += hero_h + 24.0;
+            y += hero_h + 22.0;
 
             // Strict single-line horizontally scrollable Hugging Face & DeepMind starter strip.
             ui.label(ui.at(Rect::new(x0, y, col_w, 18.0), 0.0, col_w, y, 18.0), &tr("Ready Hugging Face & DeepMind links").to_uppercase(), 11.0, Font::Bold, t.muted);

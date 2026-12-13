@@ -15,7 +15,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use modeldive_core::{Json, Source};
-use modeldive_engine::math::{self, live, physics, step, whole, Derivation, Paradigm};
+use modeldive_engine::math::{self, physics, step, whole, Derivation, Paradigm};
 use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{ButtonKind, Font, Theme, Ui};
 
@@ -29,6 +29,8 @@ const TABS: [&str; 7] = [mark("Formulas"), mark("Step through"), mark("Whole mod
 
 #[path = "math_lab.rs"]
 mod lab;
+#[path = "math_studio.rs"]
+mod studio;
 const LEVELS: [&str; 3] = [mark("Beginner"), mark("Intermediate"), mark("Expert")];
 const DEFAULT_PROMPT: &str = "The capital of France is";
 
@@ -111,17 +113,24 @@ fn walk_of_layer(fw: &math::layers::FolderWalk) -> step::Walk {
 
 #[derive(Default)]
 pub struct Physics {
-    pinn: Option<physics::Pinn>,
-    fno: Option<(Vec<f64>, Vec<f64>, Vec<f64>)>,
-    hnn: Option<(Vec<f64>, Vec<f64>, Vec<(f64, f64)>)>,
+    pub(super) pinn: Option<physics::Pinn>,
+    pub(super) fno: Option<(Vec<f64>, Vec<f64>, Vec<f64>)>,
+    pub(super) hnn: Option<(Vec<f64>, Vec<f64>, Vec<(f64, f64)>)>,
+    pub(super) hnn_euler: Option<Vec<(f64, f64)>>,
     /// The fixtures are trained on a worker thread, never the UI thread.
-    job: Option<Job<PhysicsFixtures>>,
+    pub(super) job: Option<Job<PhysicsFixtures>>,
 }
 
-type PhysicsFixtures = Arc<(physics::Pinn, (Vec<f64>, Vec<f64>, Vec<f64>), (Vec<f64>, Vec<f64>, Vec<(f64, f64)>))>;
+type PhysicsFixtures = Arc<(
+    physics::Pinn,
+    (Vec<f64>, Vec<f64>, Vec<f64>),
+    (Vec<f64>, Vec<f64>, Vec<(f64, f64)>),
+    Vec<(f64, f64)>,
+)>;
 
 pub struct MathView {
     derivation: Option<Arc<Derivation>>,
+    ref_derivation: Option<Arc<Derivation>>,
     derived_for: Option<std::path::PathBuf>,
     derive_error: Option<String>,
     tab: usize,
@@ -155,6 +164,16 @@ pub struct MathView {
     /// Probe runs from the results history (kind `probe`) and when they were read (s).
     probes: Vec<ProbeRow>,
     probes_read: Option<std::time::Instant>,
+    /// Interactive sandbox state when no model is open (Step through / Paradigms / Physics).
+    sandbox_token: usize,
+    sandbox_stage: usize,
+    sandbox_playing: bool,
+    sandbox_play_at: f64,
+    paradigm_cat: usize,
+    phys_playing: bool,
+    phys_t: f32,
+    phys_nu: f32,
+    phys_last_t: f64,
 }
 
 /// One probe run's statistics, as the Probability lesson shows them.
@@ -210,12 +229,13 @@ impl Default for MathView {
     fn default() -> Self {
         MathView {
             derivation: None,
+            ref_derivation: None,
             derived_for: None,
             derive_error: None,
             tab: 0,
             level: 0,
             synced_exp: None,
-            block: 1,
+            block: 0,
             eq: 0,
             hot: None,
             chosen_sym: None,
@@ -241,6 +261,15 @@ impl Default for MathView {
             lab: lab::Lab::new(),
             probes: Vec::new(),
             probes_read: None,
+            sandbox_token: 2,
+            sandbox_stage: 3,
+            sandbox_playing: false,
+            sandbox_play_at: 0.0,
+            paradigm_cat: 0,
+            phys_playing: true,
+            phys_t: 0.35,
+            phys_nu: 0.10,
+            phys_last_t: 0.0,
         }
     }
 }
@@ -507,45 +536,72 @@ impl MathView {
         })
     }
 
-    fn draw_blocks(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, d: &Derivation) {
+    fn draw_blocks(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, d: &Derivation, is_reference: bool) {
         let t = ui.theme.clone();
-        ui.scroll(modeldive_ui::id("math-blocks"), r, |ui, r| {
+        let pal = studio::palette(t.dark);
+        ui.canvas.fill_round_rect(r, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(r, 10.0, 1.0, t.border);
+        let inner = r.pad(8.0, 10.0, 8.0, 8.0);
+        let (hdr, body) = inner.take_top(26.0);
+        ui.label(ui.at(hdr, 6.0, hdr.w - 36.0, hdr.y + 2.0, 16.0), &tr("BLOCKS"), 10.5, Font::Bold, t.muted);
+        let cnt = d.blocks.len().to_string();
+        let cw = (ui.text_width(&cnt, 10.0, Font::Mono) + 12.0).max(24.0);
+        studio::draw_pill(ui, ui.at(hdr, hdr.w - cw - 4.0, cw, hdr.y + 1.0, 18.0), &cnt, pal.blue, pal.blue.with_alpha(if t.dark { 0.16 } else { 0.10 }), None, 10.0, Font::Mono);
+
+        ui.scroll(modeldive_ui::id("math-blocks"), body, |ui, r| {
             let mut y = r.y;
             for (i, b) in d.blocks.iter().enumerate() {
-                let row = Rect::new(r.x, y, r.w, 26.0);
+                let row = Rect::new(r.x, y, r.w, 30.0);
                 let on = i == self.block;
                 if on {
-                    ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(if t.dark { 0.2 } else { 0.1 }));
+                    ui.canvas.fill_round_rect(row, 7.0, pal.blue.with_alpha(if t.dark { 0.22 } else { 0.11 }));
+                    ui.canvas.stroke_round_rect(row, 7.0, 1.0, pal.blue.with_alpha(if t.dark { 0.45 } else { 0.30 }));
                 }
                 if ui.hover(row) {
                     ui.set_cursor(modeldive_ui::Cursor::Hand);
                     if !on {
-                        ui.canvas.fill_round_rect(row, 6.0, t.wash);
+                        ui.canvas.fill_round_rect(row, 7.0, t.wash);
                     }
                 }
                 if ui.clicked(row) {
                     self.block = i;
                     self.eq = 0;
+                    self.chosen_sym = None;
                     self.reveal_at = ui.input.time;
-                    if let Some(l) = b.index {
-                        ctx.ws.layer = Some(l);
+                    if !is_reference {
+                        if let Some(l) = b.index {
+                            ctx.ws.layer = Some(l);
+                        }
                     }
                 }
-                let title = match b.index {
-                    Some(l) => trf("Layer {}", &[&l]),
-                    None => crate::lang::tr_dyn(&b.title),
+                let title = if is_reference {
+                    crate::lang::tr_dyn(&b.title)
+                } else {
+                    match b.index {
+                        Some(l) => trf("Layer {}", &[&l]),
+                        None => crate::lang::tr_dyn(&b.title),
+                    }
                 };
-                ui.label(ui.at(row, 10.0, row.w - 50.0, row.y, row.h), &title, 12.5, if on { Font::Medium } else { Font::Regular }, if on { t.ink } else { t.ink2 });
-                ui.label_right(ui.at(row, row.w - 40.0, 32.0, row.y, row.h), &b.eqs.len().to_string(), 11.0, Font::Mono, t.muted);
-                y += 28.0;
+                let dot_r = ui.at(row, 8.0, 6.0, row.y + 12.0, 6.0);
+                ui.canvas.fill_round_rect(dot_r, 3.0, if on { pal.blue } else { t.border });
+                ui.label(
+                    ui.at(row, 20.0, (row.w - 48.0).max(30.0), row.y + 6.0, 18.0),
+                    &title,
+                    12.0,
+                    if on { Font::Bold } else { Font::Regular },
+                    if on { if t.dark { pal.blue } else { t.ink } } else { t.ink2 },
+                );
+                ui.label_right(ui.at(row, row.w - 28.0, 22.0, row.y + 6.0, 18.0), &b.eqs.len().to_string(), 10.5, Font::Mono, if on { pal.blue } else { t.muted });
+                y += 33.0;
             }
-            y - r.y
+            y - r.y + 6.0
         });
     }
 
-    /// The formula card list of one block; returns the symbol hits.
+    /// The formula card list of one block; clickable formulas & color-coded symbol chips.
     fn draw_formulas(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, d: &Derivation) {
         let t = ui.theme.clone();
+        let pal = studio::palette(t.dark);
         let Some(b) = d.blocks.get(self.block.min(d.blocks.len().saturating_sub(1))).cloned() else { return };
         let now = ui.input.time;
         if self.reveal_at == 0.0 {
@@ -554,52 +610,111 @@ impl MathView {
         }
         let st = self.style(&t);
         let mut hits: Vec<Hit> = Vec::new();
-        let level = self.level;
+        let level = self.level.min(2);
+        let active_sym = self.hot.clone().or(self.chosen_sym.clone());
         let mut clicked_eq = None;
+        let mut clicked_sym_chip: Option<(usize, String, Option<String>)> = None;
+
         ui.scroll(modeldive_ui::id("math-formulas"), r, |ui, r| {
+            let r = if ui.state.rtl { r.pad(10.0, 0.0, 0.0, 0.0) } else { r.pad(0.0, 0.0, 10.0, 0.0) };
             let mut y = r.y;
             for (i, e) in b.eqs.iter().enumerate() {
                 let node = math_tex::parse(&e.tex);
-                let inner_w = r.w - 40.0;
-                let fm = math_tex::measure(ui, &node, 19.0);
-                let fh = (fm.a + fm.d).max(24.0) * (inner_w / fm.w.max(inner_w)).max(0.6);
+                let inner_w = (r.w - 36.0).max(120.0);
+                let fm = math_tex::measure(ui, &node, 18.5);
+                let fh = ((fm.a + fm.d).max(26.0) * (inner_w / fm.w.max(inner_w)).max(0.65)).clamp(28.0, 74.0);
+                let box_h = fh + 18.0;
+                let has_syms = !e.syms.is_empty();
+                let syms_h = if has_syms { 28.0 } else { 0.0 };
                 let text = level_text(e, level);
-                let ph = ui.paragraph_height(inner_w, &text, 12.5, Font::Regular);
-                let h = 44.0 + fh + 14.0 + ph + 30.0;
+                let ph = ui.paragraph_height(inner_w, &text, 12.0, Font::Regular);
+                let h = 44.0 + box_h + 10.0 + syms_h + 6.0 + ph + 30.0;
                 let card = Rect::new(r.x, y, r.w, h);
                 let on = i == self.eq;
-                ui.card(card);
-                if on {
-                    ui.canvas.stroke_round_rect(card, t.radius, 1.5, t.series.with_alpha(0.6));
-                }
+                ui.canvas.fill_round_rect(card, 10.0, t.surface);
+                ui.canvas.stroke_round_rect(card, 10.0, if on { 1.5 } else { 1.0 }, if on { pal.blue.with_alpha(0.55) } else { t.border });
                 if ui.clicked(card) {
                     clicked_eq = Some(i);
                 }
+
                 let (pname, _) = lesson(e.paradigm);
-                let pw = ui.text_width(&tr(pname), 11.0, Font::Medium) + 16.0;
-                ui.label(ui.at(card, 20.0, inner_w - pw - 16.0, y + 12.0, 20.0), &crate::lang::tr_dyn(&e.title), 13.5, Font::Bold, t.ink);
-                let chip = ui.at(card, card.w - pw - 16.0, pw, y + 12.0, 20.0);
-                ui.canvas.fill_round_rect(chip, 10.0, t.wash);
-                ui.label_center(chip, &tr(pname), 11.0, Font::Medium, t.ink2);
-                // Formulas stay left to right in every language.
-                let k = (((now - self.reveal_at) as f32 - i as f32 * 0.25) / 0.9).clamp(0.0, 1.0);
+                let (p_icon, p_col, _, _, _) = studio::paradigm_meta(e.paradigm, pal);
+                let ic_r = ui.at(card, 14.0, 24.0, y + 11.0, 24.0);
+                studio::draw_icon_tile(ui.canvas, ic_r, p_icon, p_col, t.dark);
+                let plbl = tr(pname);
+                let pw = (ui.text_width(&plbl, 10.5, Font::Medium) + 14.0).min(inner_w * 0.42);
+                let chip = ui.at(card, card.w - pw - 14.0, pw, y + 13.0, 20.0);
+                studio::draw_pill(ui, chip, &plbl, p_col, p_col.with_alpha(if t.dark { 0.16 } else { 0.10 }), Some(p_col.with_alpha(0.28)), 10.5, Font::Medium);
+                ui.label(ui.at(card, 44.0, (card.w - 66.0 - pw).max(60.0), y + 13.0, 20.0), &crate::lang::tr_dyn(&e.title), 13.5, Font::Bold, t.ink);
+
+                // Recessed formula well (always left-to-right for mathematical notation).
+                let fwell = Rect::new(card.x + 14.0, y + 42.0, card.w - 28.0, box_h);
+                ui.canvas.fill_round_rect(fwell, 8.0, t.inset);
+                ui.canvas.stroke_round_rect(fwell, 8.0, 1.0, t.border.with_alpha(0.7));
+                let k = (((now - self.reveal_at) as f32 - i as f32 * 0.22) / 0.75).clamp(0.0, 1.0);
                 let k = modeldive_ui::motion::ease(modeldive_ui::motion::Ease::OutCubic, k);
                 if k < 1.0 {
                     ui.state.animating = true;
                 }
-                math_tex::formula(ui, &node, Rect::new(card.x + 20.0, y + 42.0, inner_w, fh), 19.0, &st, k, &mut hits);
-                let py = y + 42.0 + fh + 14.0;
-                ui.paragraph(Rect::new(card.x + 20.0, py, inner_w, ph), &text, 12.5, Font::Regular, t.ink2);
+                math_tex::formula(ui, &node, Rect::new(fwell.x + 12.0, fwell.y + 9.0, fwell.w - 24.0, fh), 18.5, &st, k, &mut hits);
+
+                // Interactive clickable symbol chips right under the equation so users know they can inspect any symbol!
+                let mut cy = fwell.bottom() + 8.0;
+                if has_syms {
+                    let s_lbl = tr("Inspect symbol:");
+                    let slw = ui.text_width(&s_lbl, 10.5, Font::Medium) + 6.0;
+                    ui.label(ui.at(card, 16.0, slw, cy + 3.0, 16.0), &s_lbl, 10.5, Font::Medium, t.muted);
+                    let mut sx = 16.0 + slw + 4.0;
+                    for sym in &e.syms {
+                        let scol = sym_color(&t, &sym.id);
+                        let clean = sym.tex.replace('\\', "").replace(['{', '}'], "");
+                        let sw = (ui.text_width(&clean, 10.5, Font::Mono) + 16.0).max(32.0);
+                        if sx + sw > card.w - 14.0 {
+                            break;
+                        }
+                        let sr = ui.at(card, sx, sw, cy, 21.0);
+                        let sel = active_sym.as_deref() == Some(sym.id.as_str());
+                        let hov = ui.hover(sr);
+                        let bg = if sel {
+                            scol.with_alpha(if t.dark { 0.28 } else { 0.18 })
+                        } else if hov {
+                            scol.with_alpha(0.12)
+                        } else {
+                            t.chrome
+                        };
+                        studio::draw_pill(ui, sr, &clean, scol, bg, Some(scol.with_alpha(if sel { 0.65 } else { 0.30 })), 10.5, Font::Mono);
+                        if hov {
+                            ui.set_cursor(modeldive_ui::Cursor::Hand);
+                            ui.tooltip(sr, format!("{} — {}", clean, sym.meaning));
+                        }
+                        if ui.clicked(sr) {
+                            clicked_sym_chip = Some((i, sym.id.clone(), sym.tensor.clone()));
+                        }
+                        sx += sw + 6.0;
+                    }
+                    cy += syms_h;
+                }
+
+                // Depth-aware explanation paragraph + paper/code footer.
+                let py = cy + 4.0;
+                ui.paragraph(Rect::new(card.x + 16.0, py, inner_w, ph), &text, 12.0, Font::Regular, t.ink2);
                 let foot = format!("{}  ·  {}", e.paper.0, e.code);
-                ui.label(Rect::new(card.x + 20.0, py + ph + 6.0, inner_w, 18.0), &foot, 10.5, Font::Regular, t.muted);
+                ui.label(ui.at(card, 16.0, inner_w, py + ph + 8.0, 16.0), &foot, 10.0, Font::Regular, t.muted);
                 y += h + 12.0;
             }
-            y - r.y
+            y - r.y + 8.0
         });
         if let Some(i) = clicked_eq {
             self.eq = i;
         }
-        // Hover and click on symbols (the shared selection follows).
+        if let Some((eq_i, sym_id, tensor)) = clicked_sym_chip {
+            self.eq = eq_i;
+            self.chosen_sym = Some(sym_id);
+            if let Some(tn) = tensor {
+                ctx.ws.tensor = Some(tn);
+            }
+        }
+        // Hover and click on symbols inside the LaTeX formula (the shared selection follows).
         self.hot = None;
         for h in &hits {
             if ui.hover(h.rect) {
@@ -628,11 +743,19 @@ impl MathView {
 
     fn draw_inspector(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, d: &Derivation) {
         let t = ui.theme.clone();
-        ui.card(r);
-        let r = r.inset(16.0);
+        let pal = studio::palette(t.dark);
+        let has_model = ctx.model.is_some();
+        ui.canvas.fill_round_rect(r, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(r, 10.0, 1.0, t.border);
+        let r = r.inset(14.0);
         let Some((_, e)) = self.current_eq(d) else { return };
         let e = e.clone();
-        let id = self.hot.clone().or(self.chosen_sym.clone()).or_else(|| e.syms.iter().find(|s| s.tensor.is_some()).map(|s| s.id.clone()));
+        let id = self
+            .hot
+            .clone()
+            .or(self.chosen_sym.clone())
+            .or_else(|| e.syms.iter().find(|s| s.tensor.is_some()).map(|s| s.id.clone()))
+            .or_else(|| e.syms.first().map(|s| s.id.clone()));
         let sym = id.as_ref().and_then(|id| d.equations().flat_map(|(_, e)| &e.syms).find(|s| &s.id == id && (self.block_has(d, id))).cloned());
         if let Some(s) = &sym {
             if let Some(tn) = &s.tensor {
@@ -646,19 +769,23 @@ impl MathView {
         let st_tex = self.style(&t);
         let stats_snapshot = self.stats.clone();
         let walk_pack = self.pack.clone();
-        let level = self.level;
+        let level = self.level.min(2);
         let mut pin_sym: Option<String> = None;
         let (foot, body_r) = r.take_bottom(64.0);
         ui.scroll(modeldive_ui::id("math-inspector"), body_r, |ui, a| {
             let mut y = a.y;
-            ui.label(Rect::new(a.x, y, a.w, 18.0), &tr("Symbol"), 11.0, Font::Medium, t.muted);
+            ui.label(ui.at(a, 0.0, a.w, y, 16.0), &tr("SYMBOL INSPECTOR"), 10.5, Font::Bold, t.muted);
             y += 22.0;
             if let Some(s) = &sym {
+                let scol = sym_color(&t, &s.id);
+                let sym_box = ui.at(a, 0.0, 58.0, y, 42.0);
+                ui.canvas.fill_round_rect(sym_box, 8.0, scol.with_alpha(if t.dark { 0.16 } else { 0.10 }));
+                ui.canvas.stroke_round_rect(sym_box, 8.0, 1.0, scol.with_alpha(0.35));
                 let node = math_tex::parse(&format!("\\sym{{{}}}{{{}}}", s.id, s.tex));
                 let mut hits = Vec::new();
-                math_tex::formula(ui, &node, Rect::new(a.x, y, 80.0, 30.0), 24.0, &st_tex, 1.0, &mut hits);
-                let mh = ui.paragraph(Rect::new(a.x + 70.0, y, (a.w - 70.0).max(40.0), 80.0), &s.meaning, 12.0, Font::Regular, t.ink2);
-                y += mh.max(36.0) + 10.0;
+                math_tex::formula(ui, &node, Rect::new(sym_box.x + 10.0, sym_box.y + 8.0, sym_box.w - 14.0, 28.0), 20.0, &st_tex, 1.0, &mut hits);
+                let mh = ui.paragraph(ui.at(a, 66.0, (a.w - 66.0).max(40.0), y, 88.0), &s.meaning, 11.5, Font::Regular, t.ink2);
+                y += mh.max(46.0) + 10.0;
                 if let Some(tn) = &s.tensor {
                     ui.label(Rect::new(a.x, y, a.w, 18.0), tn, 11.0, Font::Mono, t.ink);
                     y += 20.0;
@@ -681,8 +808,18 @@ impl MathView {
                         y += 22.0;
                     }
                 } else if !s.shape.is_empty() {
-                    ui.label(Rect::new(a.x, y, a.w, 18.0), &format!("{:?}", s.shape), 11.5, Font::Mono, t.ink);
-                    y += 22.0;
+                    let sh_row = Rect::new(a.x, y, a.w, 24.0);
+                    ui.canvas.fill_round_rect(sh_row, 6.0, t.chrome);
+                    ui.label(ui.at(sh_row, 8.0, 56.0, sh_row.y + 4.0, 16.0), &tr("Shape"), 11.0, Font::Medium, t.muted);
+                    ui.label_right(ui.at(sh_row, 64.0, (sh_row.w - 72.0).max(40.0), sh_row.y + 4.0, 16.0), &format!("{:?}", s.shape), 11.0, Font::Mono, t.ink);
+                    y += 28.0;
+                    if !s.dtype.is_empty() {
+                        let dt_row = Rect::new(a.x, y, a.w, 24.0);
+                        ui.canvas.fill_round_rect(dt_row, 6.0, t.chrome);
+                        ui.label(ui.at(dt_row, 8.0, 56.0, dt_row.y + 4.0, 16.0), &tr("Type"), 11.0, Font::Medium, t.muted);
+                        ui.label_right(ui.at(dt_row, 64.0, (dt_row.w - 72.0).max(40.0), dt_row.y + 4.0, 16.0), &s.dtype, 11.0, Font::Mono, t.ink2);
+                        y += 28.0;
+                    }
                 }
                 // Live value from the walk.
                 if let Some(w) = walk_pack.as_ref().and_then(|p| p.walk.as_ref()) {
@@ -701,18 +838,22 @@ impl MathView {
                         y += 24.0;
                     }
                 }
-                let pin = tr("Pin");
-                let bw = ui.button_width(&pin);
-                if ui.button(Rect::new(a.x, y, bw, 26.0), &pin, ButtonKind::Normal) {
-                    pin_sym = Some(s.id.clone());
+                if has_model {
+                    let pin = tr("Pin");
+                    let bw = ui.button_width(&pin);
+                    if ui.button(ui.at(a, 0.0, bw, y, 26.0), &pin, ButtonKind::Normal) {
+                        pin_sym = Some(s.id.clone());
+                    }
+                    y += 34.0;
                 }
-                y += 36.0;
             }
-            ui.divider_h(a.x, a.right(), y);
-            y += 12.0;
+            ui.divider_h(a.x, a.right(), y + 2.0);
+            y += 14.0;
             let (pname, lv) = lesson(e.paradigm);
-            ui.label(Rect::new(a.x, y, a.w, 18.0), &tr(pname), 12.5, Font::Bold, t.ink);
-            y += 22.0;
+            let (p_ic, p_col, _, _, _) = studio::paradigm_meta(e.paradigm, pal);
+            studio::draw_icon_tile(ui.canvas, ui.at(a, 0.0, 22.0, y, 22.0), p_ic, p_col, t.dark);
+            ui.label(ui.at(a, 28.0, (a.w - 28.0).max(40.0), y + 2.0, 18.0), &tr(pname), 12.5, Font::Bold, t.ink);
+            y += 28.0;
             let lh = ui.paragraph(Rect::new(a.x, y, a.w, 320.0), &crate::lang::tr_dyn(lv[level]), 11.5, Font::Regular, t.ink2);
             y + lh - a.y + 8.0
         });
@@ -1177,185 +1318,6 @@ impl MathView {
         }
         card.h
     }
-
-    fn draw_paradigms(&mut self, ui: &mut Ui, r: Rect) {
-        self.refresh_probes();
-        let probes = self.probes.clone();
-        let t = ui.theme.clone();
-        let d = self.derivation.clone();
-        let level = self.level;
-        let pack = self.pack.clone();
-        ui.scroll(modeldive_ui::id("math-paradigms"), r, |ui, r| {
-            let mut y = r.y;
-            for p in Paradigm::ALL {
-                let (title, lv) = lesson(p);
-                let uses: Vec<String> = d.as_ref().map(|d| d.equations().filter(|(_, e)| e.paradigm == p || e.syms.iter().any(|s| s.paradigm == p)).map(|(b, e)| format!("{} · {}", b.title, e.title)).take(4).collect()).unwrap_or_default();
-                let mut here = if uses.is_empty() { String::new() } else { format!("{}: {}", tr("In this model"), uses.join("; ")) };
-                if p == Paradigm::Probability || p == Paradigm::Information {
-                    if let Some(i) = pack.as_ref().and_then(|p| p.info.as_ref()) {
-                        here += &format!("  —  H = {:.3} nats, PPL {:.2}, KL(T=1‖T=0.5) = {:.3}", i.entropy_nats, i.perplexity, i.kl_sharpen);
-                    }
-                }
-                let lesson_text = crate::lang::tr_dyn(lv[level]);
-                let ph = ui.paragraph_height(r.w - 32.0, &lesson_text, 12.5, Font::Regular);
-                let hh = ui.paragraph_height(r.w - 32.0, &here, 11.5, Font::Regular);
-                let card = Rect::new(r.x, y, r.w, 44.0 + ph + hh + 10.0);
-                ui.card(card);
-                ui.label(Rect::new(card.x + 16.0, y + 12.0, card.w - 32.0, 20.0), &tr(title), 13.5, Font::Bold, t.ink);
-                ui.paragraph(Rect::new(card.x + 16.0, y + 36.0, card.w - 32.0, ph), &lesson_text, 12.5, Font::Regular, t.ink2);
-                ui.paragraph(Rect::new(card.x + 16.0, y + 40.0 + ph, card.w - 32.0, hh), &here, 11.5, Font::Regular, t.series_strong);
-                y += card.h + 10.0;
-                if p == Paradigm::Probability {
-                    y += Self::draw_probe_stats(ui, r, y, &probes) + 10.0;
-                }
-            }
-            y - r.y
-        });
-    }
-
-    fn draw_physics(&mut self, ui: &mut Ui, r: Rect) {
-        let t = ui.theme.clone();
-        let st = self.style(&t);
-        let ph = &mut self.physics;
-        if ph.pinn.is_none() {
-            let job = ph.job.get_or_insert_with(|| {
-                Job::spawn(|p| {
-                    p.set(0.1, tr("Training the physics-informed network"));
-                    let pinn = physics::train_pinn(8, 1500);
-                    p.set(0.8, tr("Rolling out the operator and the Hamiltonian"));
-                    Ok(Arc::new((pinn, physics::fno_rollout(&physics::Fno::heat(64, 8, 0.01), 40), physics::Hnn::fit(2.0, 3.0).rollout(1.0, 0.0, 0.05, 400))))
-                })
-            });
-            match job.done() {
-                Some(Ok(f)) => {
-                    let f = f.clone();
-                    ph.pinn = Some(f.0.clone());
-                    ph.fno = Some(f.1.clone());
-                    ph.hnn = Some(f.2.clone());
-                    ph.job = None;
-                }
-                Some(Err(e)) => return crate::views::error(ui, r, &e.clone()),
-                None => {
-                    ui.state.animating = true;
-                    let (k, m) = job.progress.get();
-                    return crate::views::working(ui, r, &m, k);
-                }
-            }
-        }
-        let min_h = r.h.max(460.0);
-        ui.scroll(modeldive_ui::id("math-physics"), r, |ui, area| {
-            let full = Rect::new(area.x, area.y, area.w, min_h);
-            let (r, extra) = full.take_top(full.h - 132.0);
-            Self::draw_burgers(ui, &st, extra.pad(0.0, 12.0, 0.0, 0.0));
-            let d = physics::derive();
-            let cols = r.columns(3, 14.0);
-            let now = ui.input.time as f32;
-            if !ui.state.reduced_motion {
-                ui.state.animating = true;
-            }
-            for (i, (col, b)) in cols.iter().zip(&d.blocks).enumerate() {
-                ui.card(*col);
-                let c = col.inset(14.0);
-                let mut y = c.y;
-                ui.label(Rect::new(c.x, y, c.w, 18.0), &b.title, 13.5, Font::Bold, t.ink);
-                y += 26.0;
-                for e in &b.eqs {
-                    let node = math_tex::parse(&e.tex);
-                    let mut hits = Vec::new();
-                    let bx = math_tex::formula(ui, &node, Rect::new(c.x, y, c.w, 60.0), 14.0, &st, 1.0, &mut hits);
-                    y += bx.a + bx.d + 10.0;
-                }
-                let plot = Rect::new(c.x, y + 6.0, c.w, (c.bottom() - y - 60.0).max(60.0));
-                ui.canvas.fill_round_rect(plot, 6.0, t.wash);
-                match i {
-                    0 => {
-                        // Residual |u_t − α u_xx| over (x, t), and the solution at a moving time.
-                        let p = ph.pinn.as_ref().unwrap();
-                        let n = 24;
-                        let (cw, chh) = (plot.w / n as f32, plot.h * 0.55 / n as f32);
-                        let mut worst = 1e-9f64;
-                        let res: Vec<f64> = (0..n * n).map(|k| p.residual((k % n) as f64 / (n - 1) as f64, (k / n) as f64 / (n - 1) as f64).abs()).collect();
-                        for v in &res {
-                            worst = worst.max(*v);
-                        }
-                        for (k, v) in res.iter().enumerate() {
-                            ui.canvas.fill_rect(Rect::new(plot.x + (k % n) as f32 * cw, plot.y + (k / n) as f32 * chh, cw, chh), t.sequential((v / worst) as f32));
-                        }
-                        let tt = ((now * 0.25) % 1.0) as f64;
-                        let base = plot.bottom() - 6.0;
-                        let hh = plot.h * 0.4;
-                        let net: Vec<(f32, f32)> = (0..=40).map(|j| (plot.x + plot.w * j as f32 / 40.0, base - hh * p.eval(j as f64 / 40.0, tt).0 as f32)).collect();
-                        let ex: Vec<(f32, f32)> = (0..=40).map(|j| (plot.x + plot.w * j as f32 / 40.0, base - hh * physics::heat_exact(j as f64 / 40.0, tt) as f32)).collect();
-                        ui.canvas.polyline(&ex, 1.0, t.muted);
-                        ui.canvas.polyline(&net, 2.0, t.palette[1]);
-                        let (tot, pde, ic, bc) = physics::pinn_terms(p);
-                        ui.label(Rect::new(c.x, c.bottom() - 36.0, c.w, 16.0), &format!("t = {tt:.2} · max residual {worst:.2e}"), 10.5, Font::Mono, t.ink2);
-                        ui.label(Rect::new(c.x, c.bottom() - 18.0, c.w, 16.0), &format!("L {tot:.1e} = pde {pde:.1e} + ic {ic:.1e} + bc {bc:.1e}"), 10.5, Font::Mono, t.muted);
-                    }
-                    1 => {
-                        let (errs, mass, u) = ph.fno.as_ref().unwrap();
-                        let n = u.len();
-                        let mid = plot.y + plot.h / 2.0;
-                        let pts: Vec<(f32, f32)> = u.iter().enumerate().map(|(j, v)| (plot.x + plot.w * j as f32 / n as f32, mid - plot.h * 0.35 * (*v as f32 - 0.2))).collect();
-                        let ex: Vec<(f32, f32)> = (0..n).map(|j| (plot.x + plot.w * j as f32 / n as f32, mid - plot.h * 0.35 * physics::fno_exact(j as f64 / n as f64, 0.4) as f32)).collect();
-                        ui.canvas.polyline(&ex, 4.0, t.grid);
-                        ui.canvas.polyline(&pts, 1.5, t.palette[2]);
-                        ui.label(Rect::new(c.x, c.bottom() - 36.0, c.w, 16.0), &format!("40 steps · max error {:.1e}", errs.iter().cloned().fold(0.0, f64::max)), 10.5, Font::Mono, t.ink2);
-                        ui.label(Rect::new(c.x, c.bottom() - 18.0, c.w, 16.0), &format!("mass {:.6} → {:.6}", mass[0], mass[mass.len() - 1]), 10.5, Font::Mono, t.muted);
-                    }
-                    _ => {
-                        let (lf, eu, traj) = ph.hnn.as_ref().unwrap();
-                        let (cx, cy) = (plot.x + plot.w / 2.0, plot.y + plot.h / 2.0);
-                        let s = plot.h.min(plot.w) * 0.35;
-                        let pts: Vec<(f32, f32)> = traj.iter().map(|(q, p)| (cx + s * *q as f32, cy - s * *p as f32 / 2.5)).collect();
-                        ui.canvas.polyline(&pts, 1.0, t.palette[0].with_alpha(0.6));
-                        let k = ((now * 20.0) as usize) % traj.len().max(1);
-                        if let Some(&(px, py)) = pts.get(k) {
-                            ui.canvas.fill_circle(px, py, 4.0, t.palette[0]);
-                        }
-                        let drift = |e: &[f64]| (e[e.len() - 1] - e[0]) / e[0];
-                        ui.label(Rect::new(c.x, c.bottom() - 36.0, c.w, 16.0), &format!("leapfrog ΔE/E {:+.1e}", drift(lf)), 10.5, Font::Mono, t.good);
-                        ui.label(Rect::new(c.x, c.bottom() - 18.0, c.w, 16.0), &format!("explicit Euler ΔE/E {:+.1e}", drift(eu)), 10.5, Font::Mono, t.critical);
-                    }
-                }
-            }
-            min_h
-        });
-    }
-}
-
-impl MathView {
-    /// Viscous Burgers' exact travelling shock, its PDE residual, and the units of every term.
-    fn draw_burgers(ui: &mut Ui, st: &Style<'static>, r: Rect) {
-        let t = ui.theme.clone();
-        ui.card(r);
-        let c = r.inset(14.0);
-        let (left, right) = c.take_left(c.w * 0.5);
-        let mut hits = Vec::new();
-        ui.label(Rect::new(left.x, left.y, left.w, 18.0), &tr("Burgers' equation (viscous)"), 13.0, Font::Bold, t.ink);
-        math_tex::formula(ui, &math_tex::parse("u_t + u\\,u_x = \\nu\\,u_{xx},\\quad u = c - a\\tanh\\frac{a(x - ct)}{2\\nu}"), Rect::new(left.x, left.y + 24.0, left.w, 40.0), 14.0, st, 1.0, &mut hits);
-        let nu = 0.1;
-        let u = live::burgers_shock(0.5, 1.0, nu);
-        let worst = (0..40).map(|i| live::burgers_residual(&u, nu, -1.0 + i as f64 * 0.05, 0.3).abs()).fold(0.0, f64::max);
-        ui.label(Rect::new(left.x, left.bottom() - 16.0, left.w, 16.0), &trf("ν = {} · max residual of the exact shock {} (central differences)", &[&nu, &format!("{worst:.1e}")]), 10.5, Font::Mono, t.ink2);
-        let plot = Rect::new(right.x, right.y, right.w * 0.5, right.h);
-        ui.canvas.fill_round_rect(plot, 6.0, t.wash);
-        let tt = (ui.input.time * 0.3) % 2.0;
-        ui.state.animating = true;
-        let pts: Vec<(f32, f32)> = (0..=60).map(|i| {
-            let x = -2.0 + 4.0 * i as f64 / 60.0;
-            (plot.x + plot.w * i as f32 / 60.0, plot.y + plot.h * 0.5 - plot.h * 0.35 * (u(x, tt) - 0.5) as f32)
-        }).collect();
-        ui.canvas.polyline(&pts, 2.0, t.palette[3]);
-        let ux = Rect::new(right.x + right.w * 0.5 + 14.0, right.y, right.w * 0.5 - 14.0, right.h);
-        ui.label(Rect::new(ux.x, ux.y, ux.w, 16.0), &tr("Units (M, L, T)"), 12.0, Font::Bold, t.ink);
-        let terms = [("u_t", [0, 1, -2]), ("u u_x", [0, 1, -2]), ("ν u_xx", [0, 1, -2])];
-        let ok = live::dims_match([0, 1, -2], &terms.iter().map(|t| t.1).collect::<Vec<_>>());
-        for (i, (n, d)) in terms.iter().enumerate() {
-            ui.label(Rect::new(ux.x, ux.y + 20.0 + i as f32 * 17.0, ux.w, 16.0), &format!("{n}: L¹ T⁻²  {:?}", d), 10.5, Font::Mono, t.ink2);
-        }
-        ui.label(Rect::new(ux.x, ux.bottom() - 16.0, ux.w, 16.0), &if ok { tr("every term has the same units") } else { tr("units disagree") }, 10.5, Font::Medium, if ok { t.good } else { t.critical });
-    }
 }
 
 impl View for MathView {
@@ -1600,7 +1562,12 @@ impl View for MathView {
             self.synced_exp = Some(ctx.settings.experience);
             self.level = ctx.settings.experience.math_level();
         }
-        let r = super::header(ui, r, &tr("Math"), &tr("The equations of every block, derived from this model's own configuration and weights. Hover a symbol to see its tensor; step through a block on a real input and every number is checked against the engine."));
+        let r = super::header(
+            ui,
+            r,
+            &tr("Math"),
+            &tr("Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks."),
+        );
         if let Ok(sub) = std::env::var("MODELDIVE_MATH_LAB") {
             if let Ok(i) = sub.parse::<usize>() {
                 self.lab.sub = i.min(lab::SUBS.len() - 1);
@@ -1615,60 +1582,14 @@ impl View for MathView {
             }
         }
         let advanced = ctx.settings.is_advanced();
-        // In Simple mode, keep the tab strip calm (Formulas · Step through · Paradigms · Physics);
-        // Advanced mode exposes all 7 deep tabs plus Markdown/LaTeX export.
-        let simple_indices: [usize; 4] = [0, 1, 3, 4];
-        let simple_labels: [&str; 4] = [TABS[0], TABS[1], TABS[3], TABS[4]];
-        let show_simple_tabs = !advanced && simple_indices.contains(&self.tab);
-        let tab_slice: &[&str] = if show_simple_tabs { &simple_labels } else { &TABS };
-        let active_tab_pos = if show_simple_tabs {
-            simple_indices.iter().position(|&idx| idx == self.tab).unwrap_or(0)
-        } else {
-            self.tab
-        };
-        let tabs_w = crate::components::segmented_width(ui, tab_slice);
-        let levels_w = crate::components::segmented_width(ui, &LEVELS);
-        let ex = tr("Export");
-        let ew = if advanced { ui.button_width(&ex) } else { 0.0 };
-        let trailing_extra = if advanced { ew + 12.0 } else { 0.0 };
-        let rest = if tabs_w + levels_w + trailing_extra + 16.0 <= r.w {
-            let (bar, rest) = r.take_top(40.0);
-            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar, 0.0, tabs_w, bar.y, 30.0), tab_slice, active_tab_pos) {
-                self.tab = if show_simple_tabs { simple_indices[i] } else { i };
-                self.reveal_at = ui.input.time;
-            }
-            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar, bar.w - trailing_extra - levels_w, levels_w, bar.y, 30.0), &LEVELS, self.level) {
-                self.level = i;
-            }
-            if advanced && ui.button(ui.at(bar, bar.w - ew, ew, bar.y, 30.0), &ex, ButtonKind::Normal) {
-                if let Some(text) = self.export("markdown") {
-                    ui.state.clipboard_out = Some(text);
-                    self.status = Some(tr("Copied the Markdown; LaTeX and notebooks via the export action"));
-                }
-            }
-            rest
-        } else {
-            let (bar1, rest) = r.take_top(38.0);
-            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar1, 0.0, tabs_w.min(bar1.w), bar1.y, 30.0), tab_slice, active_tab_pos) {
-                self.tab = if show_simple_tabs { simple_indices[i] } else { i };
-                self.reveal_at = ui.input.time;
-            }
-            let (bar2, rest) = rest.take_top(38.0);
-            let lw = levels_w.min((bar2.w - trailing_extra).max(120.0));
-            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar2, 0.0, lw, bar2.y, 30.0), &LEVELS, self.level) {
-                self.level = i;
-            }
-            if advanced && ui.button(ui.at(bar2, bar2.w - ew, ew, bar2.y, 30.0), &ex, ButtonKind::Normal) {
-                if let Some(text) = self.export("markdown") {
-                    ui.state.clipboard_out = Some(text);
-                    self.status = Some(tr("Copied the Markdown; LaTeX and notebooks via the export action"));
-                }
-            }
-            rest
-        };
+        let rest = self.draw_top_controls(ui, r, advanced, ctx.model.is_some());
         let rest = rest.pad(0.0, 6.0, 0.0, 0.0);
+        if self.tab == 3 && ctx.model.is_none() {
+            self.draw_paradigms_studio(ui, rest);
+            return self.finish(ui, t0);
+        }
         if self.tab == 4 {
-            self.draw_physics(ui, rest);
+            self.draw_physics_studio(ui, rest);
             return self.finish(ui, t0);
         }
         if self.tab == 6 {
@@ -1683,11 +1604,58 @@ impl View for MathView {
             Some(d) => d,
             None => {
                 if ctx.model.is_none() {
-                    if self.tab == 3 {
-                        self.draw_paradigms(ui, rest);
-                    } else {
-                        self.tab = 4;
-                        self.draw_physics(ui, rest);
+                    let pal = studio::palette(t.dark);
+                    match self.tab {
+                        0 => {
+                            let body = self.draw_reference_banner(
+                                ui,
+                                ctx,
+                                rest,
+                                &tr("Interactive Reference Transformer · Click any block or coloured symbol"),
+                                &tr("Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights."),
+                            );
+                            let ref_d = self.reference_derivation();
+                            self.block = self.block.min(ref_d.blocks.len().saturating_sub(1));
+                            let (side, main) = ui.lead(body, (body.w * 0.20).clamp(155.0, 200.0));
+                            self.draw_blocks(ui, ctx, side.pad(0.0, 0.0, 10.0, 0.0), &ref_d, true);
+                            let (insp, main) = ui.trail(main, (main.w * 0.34).clamp(220.0, 310.0));
+                            self.draw_formulas(ui, ctx, main.pad(2.0, 0.0, 10.0, 0.0), &ref_d);
+                            self.draw_inspector(ui, ctx, insp, &ref_d);
+                            if self.lab.code.is_some() {
+                                let (code, _) = ui.trail(body, 560.0f32.min(body.w * 0.5));
+                                self.draw_code(ui, code);
+                            }
+                        }
+                        1 => self.draw_sandbox_step(ui, ctx, rest),
+                        2 => self.draw_model_required_card(
+                            ui,
+                            ctx,
+                            rest,
+                            studio::MathIcon::Whole,
+                            pal.indigo,
+                            &tr("Whole-Model Mathematics"),
+                            &tr("Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity."),
+                            &[
+                                (&tr("Parameter & FLOP equations"), &tr("Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs")),
+                                (&tr("Singular Value Spectra"), &tr("Live SVD decay curves and effective rank of attention matrices W_Q and W_O")),
+                                (&tr("One AdamW Training Step"), &tr("Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB")),
+                            ],
+                        ),
+                        5 => self.draw_model_required_card(
+                            ui,
+                            ctx,
+                            rest,
+                            studio::MathIcon::Flask,
+                            pal.amber,
+                            &tr("Live Math Lab"),
+                            &tr("Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters."),
+                            &[
+                                (&tr("What-If Sampling & Norm ε"), &tr("Drag Temperature, Top-k, RMSNorm ε, and residual steering α live")),
+                                (&tr("Step-by-Step Training & LoRA"), &tr("Watch AdamW weights morph over 40 steps and tune LoRA rank r / α")),
+                                (&tr("Token Replay & GIF Export"), &tr("Record activations across tokens and export animated heatmaps")),
+                            ],
+                        ),
+                        _ => self.draw_paradigms_studio(ui, rest),
                     }
                     return self.finish(ui, t0);
                 }
@@ -1745,16 +1713,16 @@ impl View for MathView {
         }
         match self.tab {
             0 => {
-                let (side, main) = ui.lead(rest, 170.0);
-                self.draw_blocks(ui, ctx, side.pad(0.0, 0.0, 10.0, 0.0), &d);
-                let (insp, main) = ui.trail(main, 300.0f32.min(main.w * 0.32));
-                self.draw_formulas(ui, ctx, main.pad(4.0, 0.0, 12.0, 0.0), &d);
+                let (side, main) = ui.lead(rest, (rest.w * 0.18).clamp(155.0, 195.0));
+                self.draw_blocks(ui, ctx, side.pad(0.0, 0.0, 10.0, 0.0), &d, false);
+                let (insp, main) = ui.trail(main, (main.w * 0.33).clamp(220.0, 310.0));
+                self.draw_formulas(ui, ctx, main.pad(2.0, 0.0, 10.0, 0.0), &d);
                 self.draw_inspector(ui, ctx, insp, &d);
             }
             1 => self.draw_step(ui, ctx, rest),
             2 => self.draw_whole(ui, rest),
             5 => self.draw_lab(ui, ctx, rest),
-            _ => self.draw_paradigms(ui, rest),
+            _ => self.draw_paradigms_studio(ui, rest),
         }
         if self.lab.code.is_some() {
             let (code, _) = ui.trail(rest, 560.0f32.min(rest.w * 0.5));

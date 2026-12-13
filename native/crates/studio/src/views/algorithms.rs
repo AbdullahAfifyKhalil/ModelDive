@@ -11,7 +11,7 @@
 
 use modeldive_analysis::algo::{self, Entry, Input, Run, Shape, FAMILIES, GENS};
 use modeldive_core::{obj, Json};
-use modeldive_ui::canvas::Rect;
+use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::algo_draw;
@@ -131,7 +131,7 @@ impl Default for Algorithms {
             query: String::new(),
             family: 0,
             scroll: 0,
-            sel: "quick-sort".into(),
+            sel: "bubble-sort".into(),
             tab: 0,
             level: 0,
             gen: 0,
@@ -451,22 +451,48 @@ impl Algorithms {
             ui.label(Rect::new(r.x, r.y + 74.0, r.w, 16.0), &cache.status, 11.0, Font::Regular, th.muted);
             (cache.indices.len(), cache.ctotal, cache.indices.len() + cache.ctotal)
         };
-        let top = r.y + 94.0;
-        let rh = 30.0;
-        let pager = 30.0;
+        ui.canvas.fill_rect(Rect::new(r.x, r.y + 93.0, r.w, 1.0), th.border.with_alpha(if th.dark { 0.45 } else { 0.55 }));
+        let top = r.y + 100.0;
+        let card_h = 72.0;
+        let card_gap = 8.0;
+        let rh = card_h + card_gap;
+        let pager = 34.0;
         let rows = ((r.bottom() - top - pager) / rh).floor().max(1.0) as usize;
-        let lr = Rect::new(r.x, top, r.w, r.bottom() - top - pager);
+        let lr = Rect::new(r.x, top, r.w, (r.bottom() - top - pager).max(card_h));
         if ui.hover(lr) && ui.input.scroll.1 != 0.0 {
-            let d = (-ui.input.scroll.1 / 30.0).round() as i64;
+            let d = (-ui.input.scroll.1 / rh).round() as i64;
             self.scroll = (self.scroll as i64 + if d == 0 { -ui.input.scroll.1.signum() as i64 } else { d }).clamp(0, total.saturating_sub(rows) as i64) as usize;
         }
         self.scroll = self.scroll.min(total.saturating_sub(rows));
         // Visible rows: registry entries first (zero Entry clone!), then a page of the bulk catalogue.
-        let mut shown: Vec<(String, String, String, bool, bool)> = Vec::with_capacity(rows);
+        struct AlgoCardRow {
+            id: String,
+            name: String,
+            summary: String,
+            raw_fam: String,
+            fam_lbl: String,
+            time_badge: String,
+            space_badge: Option<String>,
+            imp: bool,
+            from_cat: bool,
+        }
+        let mut shown: Vec<AlgoCardRow> = Vec::with_capacity(rows);
         if let Some(cache) = self.list_cache.as_ref() {
             for &idx in cache.indices.iter().skip(self.scroll).take(rows) {
                 let x = &reg.entries[idx];
-                shown.push((x.id.clone(), tr_dyn(&x.name), format!("{} · O({})", fam_word(&x.family), x.time), x.implemented(), false));
+                let summary = if !x.about[0].is_empty() { tr_dyn(&x.about[0]) } else { tr_dyn(&x.problem) };
+                let space_badge = if !x.space.is_empty() && x.space != "?" { Some(pretty_big_o(&x.space)) } else { None };
+                shown.push(AlgoCardRow {
+                    id: x.id.clone(),
+                    name: tr_dyn(&x.name),
+                    summary,
+                    raw_fam: x.family.clone(),
+                    fam_lbl: fam_word(&x.family),
+                    time_badge: pretty_big_o(&x.time),
+                    space_badge,
+                    imp: x.implemented(),
+                    from_cat: false,
+                });
             }
         }
         if shown.len() < rows && ctotal > 0 {
@@ -474,34 +500,236 @@ impl Algorithms {
             let off = self.scroll.saturating_sub(list_len);
             let (_, page) = cat.search(&cq, off, rows - shown.len());
             for rr in page {
-                shown.push((cat.id(rr).to_string(), tr_dyn(cat.name(rr)), format!("{} · {}", fam_word(cat.family(rr)), tr_dyn(cat.status(rr))), cat.runnable(rr), true));
+                let rfam = cat.family(rr).to_string();
+                shown.push(AlgoCardRow {
+                    id: cat.id(rr).to_string(),
+                    name: tr_dyn(cat.name(rr)),
+                    summary: tr_dyn(cat.problem(rr)),
+                    raw_fam: rfam.clone(),
+                    fam_lbl: fam_word(&rfam),
+                    time_badge: tr_dyn(cat.status(rr)),
+                    space_badge: None,
+                    imp: cat.runnable(rr),
+                    from_cat: true,
+                });
             }
         }
         let mut pick = None;
-        for (k, (xid, name, sub, imp, from_cat)) in shown.iter().enumerate() {
+        for (k, item) in shown.iter().enumerate() {
             let y = top + k as f32 * rh;
-            let row = Rect::new(r.x, y, r.w, rh - 2.0);
-            let on = *xid == self.sel;
+            let row = Rect::new(r.x, y, r.w, card_h);
+            let on = item.id == self.sel;
+            let hov = ui.hover(row);
+            let pressed = hov && ui.input.down;
+            let fam_col = algo_family_color(&item.raw_fam, th.series, th.dark);
+
+            // Tactile ambient shadow underneath each card for clean visual depth.
+            let sh_dy = if pressed { 0.5 } else if on || hov { 2.0 } else { 1.5 };
+            let sh_a = if on || hov {
+                if th.dark { 0.34 } else { 0.075 }
+            } else if th.dark {
+                0.24
+            } else {
+                0.045
+            };
+            ui.canvas.fill_round_rect(
+                Rect::new(row.x + 0.5, row.y + sh_dy, row.w - 1.0, row.h),
+                10.0,
+                Color::BLACK.with_alpha(sh_a),
+            );
+
+            // Structured pro card surface with crisp border + leading accent rail.
+            let mut card_bg = if on {
+                th.surface.mix(fam_col, if th.dark { 0.16 } else { 0.065 })
+            } else if hov {
+                th.surface.mix(fam_col, if th.dark { 0.08 } else { 0.035 })
+            } else {
+                th.surface
+            };
+            if pressed {
+                card_bg = card_bg.mix(th.ink, if th.dark { 0.06 } else { 0.03 });
+            }
+            let card_bd = if on {
+                fam_col.with_alpha(if th.dark { 0.85 } else { 0.68 })
+            } else if hov {
+                fam_col.with_alpha(if th.dark { 0.52 } else { 0.44 })
+            } else {
+                th.border.with_alpha(if th.dark { 0.50 } else { 0.72 })
+            };
+            ui.canvas.fill_round_rect(row, 10.0, card_bg);
+            ui.canvas.stroke_round_rect(row, 10.0, if on { 1.4 } else if hov { 1.15 } else { 1.0 }, card_bd);
             if on {
-                ui.canvas.fill_round_rect(row, 5.0, th.selection);
+                let bar = ui.at(row, 3.0, 3.5, row.y + 10.0, row.h - 20.0);
+                ui.canvas.fill_round_rect(bar, 1.75, fam_col);
+            } else if hov {
+                let bar = ui.at(row, 3.0, 2.5, row.y + 14.0, row.h - 28.0);
+                ui.canvas.fill_round_rect(bar, 1.25, fam_col.with_alpha(0.45));
             }
-            let label = if *imp || *from_cat { name.clone() } else { format!("{} · {}", name, tr("not implemented")) };
-            if act::button(ui, "select", row, "", ButtonKind::Ghost) {
-                pick = Some(xid.clone());
+
+            // Invisible button hit/focus/a11y binding (ButtonKind::Link with empty text draws nothing).
+            if act::button(ui, "select", row, "", ButtonKind::Link) {
+                pick = Some(item.id.clone());
             }
-            ui.label(ui.at(row, 8.0, row.w - 16.0, y + 3.0, 14.0), &label, 12.0, if on { Font::Medium } else { Font::Regular }, if *imp { th.ink } else { th.muted });
-            ui.label(ui.at(row, 8.0, row.w - 16.0, y + 16.0, 12.0), sub, 10.0, Font::Regular, th.muted);
+
+            // Row 1 & 2 (Header zone): 32x32 machined family icon tile + title + 1-line summary + affordance.
+            let icon_r = ui.at(row, 11.0, 32.0, row.y + 9.0, 32.0);
+            draw_algo_family_icon(ui.canvas, icon_r, &item.raw_fam, fam_col, on, th.dark);
+
+            let aff_r = ui.at(row, row.w - 23.0, 14.0, row.y + 10.0, 14.0);
+            draw_card_affordance(ui.canvas, aff_r, fam_col, th.muted, on, hov, ui.state.rtl, th.dark);
+
+            let tx = 51.0;
+            let title_w = (row.w - tx - 27.0).max(32.0);
+            let title_font = if on { Font::Bold } else { Font::Medium };
+            let raw_title = if item.imp || item.from_cat {
+                item.name.clone()
+            } else {
+                format!("{} · {}", item.name, tr("not implemented"))
+            };
+            let title_txt = ellipsize_to_width(ui, &raw_title, title_w, 12.5, title_font);
+            ui.label(
+                ui.at(row, tx, title_w, row.y + 8.0, 16.0),
+                &title_txt,
+                12.5,
+                title_font,
+                if item.imp { th.ink } else { th.muted },
+            );
+
+            let desc_w = (row.w - tx - 11.0).max(32.0);
+            let desc_txt = ellipsize_to_width(ui, &item.summary, desc_w, 10.5, Font::Regular);
+            ui.label(
+                ui.at(row, tx, desc_w, row.y + 25.0, 15.0),
+                &desc_txt,
+                10.5,
+                Font::Regular,
+                th.ink2.with_alpha(if th.dark { 0.84 } else { 0.78 }),
+            );
+
+            // Delicate hairline separator between header block and telemetry pill footer.
+            ui.canvas.fill_rect(
+                Rect::new(row.x + 11.0, row.y + 45.0, (row.w - 22.0).max(16.0), 1.0),
+                if on {
+                    fam_col.with_alpha(if th.dark { 0.28 } else { 0.20 })
+                } else {
+                    th.border.with_alpha(if th.dark { 0.32 } else { 0.42 })
+                },
+            );
+
+            // Row 3 (Telemetry pill footer): leading tinted family chip + trailing Time & Space pills.
+            let fx = 11.0;
+            let fw = (row.w - 22.0).max(40.0);
+            let fy = row.y + 49.5;
+            let fh = 17.5;
+            let pill_gap = 5.0;
+
+            let time_icon = !item.from_cat && !item.time_badge.is_empty();
+            let time_pad = if time_icon { 20.0 } else { 11.0 };
+            let time_w = if item.time_badge.is_empty() {
+                0.0
+            } else {
+                (ui.text_width(&item.time_badge, 9.5, Font::Mono) + time_pad).min(fw * 0.48)
+            };
+
+            let space_w = item
+                .space_badge
+                .as_deref()
+                .map(|sb| (ui.text_width(sb, 9.5, Font::Mono) + 20.0).min(fw * 0.34))
+                .unwrap_or(0.0);
+
+            let fam_natural = ui.text_width(&item.fam_lbl, 9.5, Font::Medium) + 20.0;
+            let show_space = space_w > 0.0 && fam_natural.min(fw * 0.40) + 6.0 + time_w + pill_gap + space_w <= fw;
+            let trailing_w = time_w + if show_space { pill_gap + space_w } else { 0.0 };
+            let fam_max = if trailing_w > 0.0 {
+                (fw - trailing_w - 6.0).max(38.0)
+            } else {
+                fw
+            };
+            let fam_w = fam_natural.min(fam_max);
+
+            // 1) Leading Family pill with semantic dot.
+            let fam_r = ui.at(row, fx, fam_w, fy, fh);
+            ui.canvas.fill_round_rect(
+                fam_r,
+                5.0,
+                fam_col.with_alpha(if on { if th.dark { 0.24 } else { 0.14 } } else if th.dark { 0.16 } else { 0.095 }),
+            );
+            ui.canvas.stroke_round_rect(
+                fam_r,
+                5.0,
+                0.9,
+                fam_col.with_alpha(if on { 0.42 } else { 0.22 }),
+            );
+            let dot_r = ui.at(fam_r, 5.5, 4.5, fam_r.y + (fam_r.h - 4.5) * 0.5, 4.5);
+            ui.canvas.fill_circle(dot_r.x + 2.25, dot_r.y + 2.25, 2.25, fam_col);
+            let fam_txt_w = (fam_w - 19.0).max(12.0);
+            let fam_txt = ellipsize_to_width(ui, &item.fam_lbl, fam_txt_w, 9.5, Font::Medium);
+            ui.label(ui.at(fam_r, 13.5, fam_txt_w, fam_r.y + 2.5, 13.0), &fam_txt, 9.5, Font::Medium, fam_col);
+
+            // 2) Trailing Space complexity pill (outermost trailing edge when room permits).
+            let mut trail_cursor = fx + fw;
+            if show_space {
+                if let Some(sb) = item.space_badge.as_deref() {
+                    trail_cursor -= space_w;
+                    let sr = ui.at(row, trail_cursor, space_w, fy, fh);
+                    let sp_col = if on { fam_col.with_alpha(0.88) } else { th.muted };
+                    ui.canvas.fill_round_rect(sr, 5.0, if th.dark { th.wash.with_alpha(0.55) } else { th.page.with_alpha(0.85) });
+                    ui.canvas.stroke_round_rect(sr, 5.0, 0.9, th.border.with_alpha(if th.dark { 0.45 } else { 0.65 }));
+                    let ic = ui.at(sr, 4.5, 9.0, sr.y + (sr.h - 9.0) * 0.5, 9.0);
+                    draw_mini_space(ui.canvas, ic.x + 4.5, ic.y + 4.5, sp_col);
+                    let stw = (space_w - 19.0).max(12.0);
+                    let stxt = ellipsize_to_width(ui, sb, stw, 9.5, Font::Mono);
+                    ui.label(ui.at(sr, 15.5, stw, sr.y + 2.5, 13.0), &stxt, 9.5, Font::Mono, sp_col);
+                    trail_cursor -= pill_gap;
+                }
+            }
+
+            // 3) Time complexity / status pill.
+            if time_w > 0.0 {
+                trail_cursor -= time_w;
+                let tr_rect = ui.at(row, trail_cursor, time_w, fy, fh);
+                let tm_col = if on { fam_col } else { th.ink2 };
+                ui.canvas.fill_round_rect(
+                    tr_rect,
+                    5.0,
+                    if on {
+                        fam_col.with_alpha(if th.dark { 0.24 } else { 0.13 })
+                    } else {
+                        th.wash
+                    },
+                );
+                ui.canvas.stroke_round_rect(
+                    tr_rect,
+                    5.0,
+                    0.9,
+                    if on {
+                        fam_col.with_alpha(0.38)
+                    } else {
+                        th.border.with_alpha(if th.dark { 0.40 } else { 0.52 })
+                    },
+                );
+                if time_icon {
+                    let ic = ui.at(tr_rect, 4.5, 9.0, tr_rect.y + (tr_rect.h - 9.0) * 0.5, 9.0);
+                    draw_mini_clock(ui.canvas, ic.x + 4.5, ic.y + 4.5, tm_col);
+                    let ttw = (time_w - 19.0).max(12.0);
+                    let ttxt = ellipsize_to_width(ui, &item.time_badge, ttw, 9.5, Font::Mono);
+                    ui.label(ui.at(tr_rect, 15.5, ttw, tr_rect.y + 2.5, 13.0), &ttxt, 9.5, Font::Mono, tm_col);
+                } else {
+                    let ttw = (time_w - 10.0).max(12.0);
+                    let ttxt = ellipsize_to_width(ui, &item.time_badge, ttw, 9.5, Font::Mono);
+                    ui.label_center(tr_rect, &ttxt, 9.5, Font::Mono, tm_col);
+                }
+            }
         }
-        // Pager: page k of n, previous / next.
+        // Pager: previous, centered "Page k of n", next.
         let pages = total.div_ceil(rows).max(1);
         let page = (self.scroll / rows).min(pages - 1);
-        let py = r.bottom() - pager + 4.0;
-        let pr = Rect::new(r.x, py, r.w, 24.0);
-        if act::button(ui, "page", ui.at(pr, 0.0, 34.0, py, 24.0), if ui.state.rtl { "›" } else { "‹" }, ButtonKind::Normal) && self.scroll > 0 {
+        let py = r.bottom() - pager + 6.0;
+        let pr = Rect::new(r.x, py, r.w, 26.0);
+        if act::button(ui, "page", ui.at(pr, 0.0, 34.0, py, 26.0), if ui.state.rtl { "›" } else { "‹" }, ButtonKind::Normal) && self.scroll > 0 {
             self.scroll = self.scroll.saturating_sub(rows);
         }
-        ui.label(Rect::new(r.x + 40.0, py + 5.0, r.w - 80.0, 14.0), &trf("Page {} of {}", &[&(page + 1), &pages]), 11.0, Font::Regular, th.muted);
-        if act::button(ui, "page", ui.at(pr, pr.w - 34.0, 34.0, py, 24.0), if ui.state.rtl { "‹" } else { "›" }, ButtonKind::Normal) && self.scroll + rows < total {
+        ui.label_center(Rect::new(r.x + 38.0, py, (r.w - 76.0).max(20.0), 26.0), &trf("Page {} of {}", &[&(page + 1), &pages]), 11.5, Font::Medium, th.muted);
+        if act::button(ui, "page", ui.at(pr, pr.w - 34.0, 34.0, py, 26.0), if ui.state.rtl { "‹" } else { "›" }, ButtonKind::Normal) && self.scroll + rows < total {
             self.scroll = (self.scroll + rows).min(total.saturating_sub(rows));
         }
         if let Some(p) = pick {
@@ -1265,9 +1493,9 @@ impl View for Algorithms {
         let advanced = ctx.settings.is_advanced();
         let x = self.entry();
         let title = x.as_ref().map(|x| tr_dyn(&x.name)).unwrap_or_else(|| tr("Algorithms"));
-        let sub = x.as_ref().map(|x| format!("{} · {} · O({})", fam_word(&x.family), tr_dyn(&x.problem), x.time)).unwrap_or_default();
+        let sub = x.as_ref().map(|x| format!("{} · {} · {}", fam_word(&x.family), tr_dyn(&x.problem), pretty_big_o(&x.time))).unwrap_or_default();
         let r = crate::components::header::header(ui, r, &tr("Algorithms"), &format!("{title} — {sub}"));
-        let lw = (r.w * 0.26).clamp(210.0f32.min(r.w * 0.42), 340.0);
+        let lw = (r.w * 0.285).clamp(236.0f32.min(r.w * 0.42), 360.0);
         let (lr, rr) = if ui.state.rtl {
             let (l, rest) = r.take_right(lw);
             (Rect::new(l.x + 14.0, l.y, l.w - 14.0, l.h), rest)
@@ -1327,6 +1555,330 @@ impl View for Algorithms {
             2 => self.draw_math(ui, &x, body),
             3 => self.draw_3d(ui, ctx, &x, body),
             _ => self.draw_about(ui, &x, body),
+        }
+    }
+}
+
+/// Distinct semantic accent color for each of the 44 algorithm families (tuned for Light & Dark).
+fn algo_family_color(family: &str, fallback: Color, dark: bool) -> Color {
+    match family {
+        "sorting" | "selection" => {
+            if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) }
+        }
+        "searching" | "game search" => {
+            if dark { Color::hex(0x38bdf8) } else { Color::hex(0x0284c7) }
+        }
+        "graphs" | "networking" | "distributed" => {
+            if dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) }
+        }
+        "data structures" | "databases" => {
+            if dark { Color::hex(0x818cf8) } else { Color::hex(0x4f46e5) }
+        }
+        "strings" | "computational linguistics" | "automata and parsing" => {
+            if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0d9488) }
+        }
+        "dynamic programming" | "optimisation" | "greedy" | "divide and conquer" | "approximation" => {
+            if dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) }
+        }
+        "geometry" | "computer graphics" | "image processing" => {
+            if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) }
+        }
+        "number theory" | "numerical" | "probability and statistics" | "computational finance" => {
+            if dark { Color::hex(0xf472b6) } else { Color::hex(0xdb2777) }
+        }
+        "signal processing" => {
+            if dark { Color::hex(0x22d3ee) } else { Color::hex(0x0891b2) }
+        }
+        "cryptography" | "coding theory" => {
+            if dark { Color::hex(0xf87171) } else { Color::hex(0xdc2626) }
+        }
+        "compression" => {
+            if dark { Color::hex(0xa5b4fc) } else { Color::hex(0x6366f1) }
+        }
+        "machine learning" | "planning" | "robotics" | "control" => {
+            if dark { Color::hex(0x60a5fa) } else { Color::hex(0x1d4ed8) }
+        }
+        "bioinformatics" => {
+            if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0f766e) }
+        }
+        "quantum" => {
+            if dark { Color::hex(0xc084fc) } else { Color::hex(0x9333ea) }
+        }
+        "satisfiability" | "constraint solving" => {
+            if dark { Color::hex(0xfb923c) } else { Color::hex(0xea580c) }
+        }
+        _ => fallback,
+    }
+}
+
+/// Format complexity strings cleanly with universal Latin-1 superscripts (`n^2` → `n²`).
+fn pretty_big_o(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return String::new();
+    }
+    let clean = trimmed.replace("^2", "²").replace("^3", "³");
+    if clean.starts_with("O(") || clean.starts_with("Θ(") || clean.starts_with("Ω(") {
+        clean
+    } else {
+        format!("O({clean})")
+    }
+}
+
+/// UTF-8 safe binary-search ellipsis so card titles, descriptions and pills never clip mid-glyph.
+fn ellipsize_to_width(ui: &mut Ui, s: &str, max_w: f32, size: f32, font: Font) -> String {
+    if s.is_empty() || max_w <= 8.0 {
+        return String::new();
+    }
+    if ui.text_width(s, size, font) <= max_w {
+        return s.to_string();
+    }
+    let chars: Vec<(usize, char)> = s.char_indices().collect();
+    let (mut lo, mut hi) = (0usize, chars.len());
+    while lo < hi {
+        let mid = (lo + hi).div_ceil(2);
+        let byte_end = if mid < chars.len() { chars[mid].0 } else { s.len() };
+        let cand = format!("{}…", s[..byte_end].trim_end_matches(|c: char| c.is_whitespace() || c == ',' || c == ';'));
+        if ui.text_width(&cand, size, font) <= max_w {
+            lo = mid;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    if lo == 0 {
+        return "…".to_string();
+    }
+    let byte_end = if lo < chars.len() { chars[lo].0 } else { s.len() };
+    format!("{}…", s[..byte_end].trim_end_matches(|c: char| c.is_whitespace() || c == ',' || c == ';'))
+}
+
+/// Crisp 9px vector clock glyph for time complexity badges.
+fn draw_mini_clock(c: &mut Canvas, cx: f32, cy: f32, col: Color) {
+    c.stroke_circle(cx, cy, 3.5, 0.95, col);
+    c.line(cx, cy, cx, cy - 2.0, 0.95, col);
+    c.line(cx, cy, cx + 1.5, cy + 0.9, 0.95, col);
+}
+
+/// Crisp 9px vector stacked-memory glyph for space complexity badges.
+fn draw_mini_space(c: &mut Canvas, cx: f32, cy: f32, col: Color) {
+    c.stroke_round_rect(Rect::new(cx - 3.4, cy - 3.1, 6.8, 2.5), 0.9, 0.9, col);
+    c.stroke_round_rect(Rect::new(cx - 3.4, cy + 0.6, 6.8, 2.5), 0.9, 0.9, col);
+}
+
+/// Trailing interactive affordance: active live play badge when selected, crisp directional chevron otherwise.
+fn draw_card_affordance(c: &mut Canvas, r: Rect, col: Color, muted: Color, selected: bool, hovered: bool, rtl: bool, dark: bool) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    if selected {
+        c.fill_circle(cx, cy, 6.6, col);
+        let fg = if dark { Color::hex(0x0b1220) } else { Color::WHITE };
+        let dir = if rtl { -1.0 } else { 1.0 };
+        // Compact crisp play chevron/triangle pointing toward the live stage.
+        c.polyline(
+            &[
+                (cx - 1.5 * dir, cy - 2.7),
+                (cx + 2.4 * dir, cy),
+                (cx - 1.5 * dir, cy + 2.7),
+                (cx - 1.5 * dir, cy - 2.7),
+            ],
+            1.35,
+            fg,
+        );
+        c.line(cx - 0.7 * dir, cy - 1.5, cx - 0.7 * dir, cy + 1.5, 1.5, fg);
+        c.line(cx + 0.5 * dir, cy - 0.8, cx + 0.5 * dir, cy + 0.8, 1.3, fg);
+    } else {
+        let dir = if rtl { -1.0 } else { 1.0 };
+        let cc = if hovered { col } else { muted.with_alpha(if dark { 0.52 } else { 0.45 }) };
+        c.polyline(
+            &[
+                (cx - 1.6 * dir, cy - 3.2),
+                (cx + 1.8 * dir, cy),
+                (cx - 1.6 * dir, cy + 3.2),
+            ],
+            if hovered { 1.45 } else { 1.25 },
+            cc,
+        );
+    }
+}
+
+/// Pure-vector family emblem inside a machined rounded icon tile for every algorithm row.
+fn draw_algo_family_icon(c: &mut Canvas, r: Rect, family: &str, col: Color, selected: bool, dark: bool) {
+    let bg_a = if selected {
+        if dark { 0.28 } else { 0.16 }
+    } else if dark {
+        0.16
+    } else {
+        0.095
+    };
+    let bd_a = if selected {
+        if dark { 0.55 } else { 0.42 }
+    } else if dark {
+        0.30
+    } else {
+        0.22
+    };
+    c.fill_round_rect(r, 8.5, col.with_alpha(bg_a));
+    c.stroke_round_rect(r, 8.5, 1.0, col.with_alpha(bd_a));
+
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let s = r.w.min(r.h);
+    let k = (s / 26.0).max(0.8);
+    let sw = 1.45;
+
+    match family {
+        "sorting" | "selection" => {
+            // Three ascending bars representing sorted order.
+            let bw = 2.8 * k;
+            let gap = 2.1 * k;
+            let x0 = cx - (bw * 3.0 + gap * 2.0) * 0.5;
+            let base = cy + 5.6 * k;
+            for (i, &bh) in [4.4f32, 7.8, 11.4].iter().enumerate() {
+                let h = bh * k;
+                c.fill_round_rect(
+                    Rect::new(x0 + i as f32 * (bw + gap), base - h, bw, h),
+                    1.2,
+                    col.with_alpha(0.68 + i as f32 * 0.16),
+                );
+            }
+        }
+        "searching" | "game search" => {
+            // Magnifying glass.
+            c.stroke_circle(cx - 1.3 * k, cy - 1.3 * k, 4.1 * k, sw, col);
+            c.line(cx + 1.8 * k, cy + 1.8 * k, cx + 5.4 * k, cy + 5.4 * k, 1.8, col);
+        }
+        "graphs" | "networking" | "distributed" => {
+            // Three connected graph nodes.
+            let n0 = (cx - 4.4 * k, cy + 3.6 * k);
+            let n1 = (cx, cy - 4.4 * k);
+            let n2 = (cx + 4.4 * k, cy + 3.6 * k);
+            c.line(n0.0, n0.1, n1.0, n1.1, 1.25, col.with_alpha(0.72));
+            c.line(n1.0, n1.1, n2.0, n2.1, 1.25, col.with_alpha(0.72));
+            c.line(n0.0, n0.1, n2.0, n2.1, 1.2, col.with_alpha(0.45));
+            for (nx, ny) in [n0, n1, n2] {
+                c.fill_circle(nx, ny, 2.0 * k, col);
+            }
+        }
+        "data structures" | "databases" => {
+            // Binary tree root -> two children.
+            let top = (cx, cy - 4.5 * k);
+            let l = (cx - 4.2 * k, cy + 3.8 * k);
+            let rt = (cx + 4.2 * k, cy + 3.8 * k);
+            c.line(top.0, top.1, l.0, l.1, 1.2, col.with_alpha(0.75));
+            c.line(top.0, top.1, rt.0, rt.1, 1.2, col.with_alpha(0.75));
+            c.fill_round_rect(Rect::new(top.0 - 2.3 * k, top.1 - 2.0 * k, 4.6 * k, 4.0 * k), 1.3, col);
+            c.fill_round_rect(Rect::new(l.0 - 2.1 * k, l.1 - 1.8 * k, 4.2 * k, 3.6 * k), 1.2, col.with_alpha(0.85));
+            c.fill_round_rect(Rect::new(rt.0 - 2.1 * k, rt.1 - 1.8 * k, 4.2 * k, 3.6 * k), 1.2, col.with_alpha(0.85));
+        }
+        "strings" | "computational linguistics" | "automata and parsing" => {
+            // Pattern brackets < / > .
+            c.polyline(&[(cx - 2.2 * k, cy - 3.8 * k), (cx - 5.6 * k, cy), (cx - 2.2 * k, cy + 3.8 * k)], sw, col);
+            c.polyline(&[(cx + 2.2 * k, cy - 3.8 * k), (cx + 5.6 * k, cy), (cx + 2.2 * k, cy + 3.8 * k)], sw, col);
+            c.line(cx - 1.0 * k, cy + 3.5 * k, cx + 1.0 * k, cy - 3.5 * k, 1.25, col.with_alpha(0.72));
+        }
+        "dynamic programming" | "optimisation" | "greedy" | "divide and conquer" | "approximation" => {
+            // 2x2 DP memoization table with highlighted solution cell.
+            let cell = 4.4 * k;
+            let gap = 1.6 * k;
+            let x0 = cx - cell - gap * 0.5;
+            let y0 = cy - cell - gap * 0.5;
+            c.stroke_round_rect(Rect::new(x0, y0, cell, cell), 1.2, 1.1, col.with_alpha(0.72));
+            c.stroke_round_rect(Rect::new(x0 + cell + gap, y0, cell, cell), 1.2, 1.1, col.with_alpha(0.72));
+            c.stroke_round_rect(Rect::new(x0, y0 + cell + gap, cell, cell), 1.2, 1.1, col.with_alpha(0.72));
+            c.fill_round_rect(Rect::new(x0 + cell + gap, y0 + cell + gap, cell, cell), 1.2, col);
+        }
+        "geometry" | "computer graphics" | "image processing" => {
+            // Convex polygon triangle with vertex nodes.
+            let p0 = (cx, cy - 5.0 * k);
+            let p1 = (cx + 5.0 * k, cy + 4.2 * k);
+            let p2 = (cx - 5.0 * k, cy + 4.2 * k);
+            c.polyline(&[p0, p1, p2, p0], 1.3, col.with_alpha(0.82));
+            for (px, py) in [p0, p1, p2] {
+                c.fill_circle(px, py, 1.55 * k, col);
+            }
+        }
+        "number theory" | "numerical" | "probability and statistics" | "computational finance" => {
+            // Sigma summation symbol.
+            c.polyline(
+                &[
+                    (cx + 4.0 * k, cy - 4.8 * k),
+                    (cx - 4.0 * k, cy - 4.8 * k),
+                    (cx + 0.6 * k, cy),
+                    (cx - 4.0 * k, cy + 4.8 * k),
+                    (cx + 4.0 * k, cy + 4.8 * k),
+                ],
+                sw,
+                col,
+            );
+        }
+        "signal processing" => {
+            // Smooth sine waveform.
+            let mut pts = [(0.0f32, 0.0f32); 9];
+            for (i, pt) in pts.iter_mut().enumerate() {
+                let u = i as f32 / 8.0;
+                *pt = (cx - 5.8 * k + u * 11.6 * k, cy - (u * std::f32::consts::TAU).sin() * 4.2 * k);
+            }
+            c.polyline(&pts, sw, col);
+        }
+        "cryptography" | "coding theory" => {
+            // Padlock body + shackle.
+            c.stroke_circle(cx, cy - 2.6 * k, 2.7 * k, 1.35, col);
+            c.fill_round_rect(Rect::new(cx - 4.4 * k, cy - 1.0 * k, 8.8 * k, 6.4 * k), 1.8, col);
+            c.fill_circle(cx, cy + 2.2 * k, 1.15 * k, if dark { Color::hex(0x0f172a) } else { Color::WHITE });
+        }
+        "compression" => {
+            // Inward compression chevrons > | <.
+            c.polyline(&[(cx - 5.5 * k, cy - 3.2 * k), (cx - 2.2 * k, cy), (cx - 5.5 * k, cy + 3.2 * k)], sw, col);
+            c.polyline(&[(cx + 5.5 * k, cy - 3.2 * k), (cx + 2.2 * k, cy), (cx + 5.5 * k, cy + 3.2 * k)], sw, col);
+            c.line(cx, cy - 4.5 * k, cx, cy + 4.5 * k, 1.25, col.with_alpha(0.68));
+        }
+        "machine learning" | "planning" | "robotics" | "control" => {
+            // Two-layer neural network nodes + synapses.
+            let left = [(cx - 4.4 * k, cy - 3.2 * k), (cx - 4.4 * k, cy + 3.2 * k)];
+            let right = [(cx + 4.4 * k, cy - 3.2 * k), (cx + 4.4 * k, cy + 3.2 * k)];
+            for &a in &left {
+                for &b in &right {
+                    c.line(a.0, a.1, b.0, b.1, 1.05, col.with_alpha(0.55));
+                }
+            }
+            for (nx, ny) in [left[0], left[1], right[0], right[1]] {
+                c.fill_circle(nx, ny, 1.95 * k, col);
+            }
+        }
+        "bioinformatics" => {
+            // Compact double helix.
+            let mut p1 = [(0.0f32, 0.0f32); 7];
+            let mut p2 = [(0.0f32, 0.0f32); 7];
+            for i in 0..7 {
+                let u = i as f32 / 6.0;
+                let px = cx - 5.2 * k + u * 10.4 * k;
+                let ang = u * std::f32::consts::TAU * 0.75;
+                p1[i] = (px, cy - ang.sin() * 3.4 * k);
+                p2[i] = (px, cy + ang.sin() * 3.4 * k);
+            }
+            for &idx in &[1usize, 3, 5] {
+                c.line(p1[idx].0, p1[idx].1, p2[idx].0, p2[idx].1, 1.05, col.with_alpha(0.55));
+            }
+            c.polyline(&p1, 1.35, col);
+            c.polyline(&p2, 1.35, col.with_alpha(0.75));
+        }
+        "quantum" => {
+            // Bloch orbital + qubit state dot.
+            c.stroke_circle(cx, cy, 4.8 * k, 1.3, col.with_alpha(0.82));
+            c.line(cx - 5.2 * k, cy, cx + 5.2 * k, cy, 1.0, col.with_alpha(0.45));
+            c.fill_circle(cx + 2.4 * k, cy - 3.2 * k, 1.8 * k, col);
+            c.fill_circle(cx, cy, 1.45 * k, col);
+        }
+        "satisfiability" | "constraint solving" => {
+            // Checkmark inside diamond.
+            c.polyline(&[(cx, cy - 5.2 * k), (cx + 5.2 * k, cy), (cx, cy + 5.2 * k), (cx - 5.2 * k, cy), (cx, cy - 5.2 * k)], 1.25, col.with_alpha(0.75));
+            c.polyline(&[(cx - 2.2 * k, cy + 0.1 * k), (cx - 0.4 * k, cy + 2.0 * k), (cx + 2.6 * k, cy - 1.8 * k)], sw, col);
+        }
+        _ => {
+            // Clean CPU / execution-step pulse.
+            let hs = s * 0.24;
+            c.stroke_round_rect(Rect::new(cx - hs, cy - hs, hs * 2.0, hs * 2.0), 2.2, 1.3, col);
+            c.polyline(&[(cx - 3.6 * k, cy), (cx - 1.2 * k, cy), (cx, cy - 2.8 * k), (cx + 1.4 * k, cy + 2.6 * k), (cx + 3.6 * k, cy)], 1.25, col);
         }
     }
 }

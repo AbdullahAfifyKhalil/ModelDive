@@ -10,9 +10,9 @@ use modeldive_core::datasets::stats::{self, ChatShape, ColumnInfo, ColumnType, N
 use modeldive_core::datasets::{self, catalog, minhash, Dataset, Split};
 use modeldive_core::remote::kaggle::{self, DatasetHit};
 use modeldive_core::Json;
-use modeldive_ui::canvas::{Color, Rect};
+use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::charts;
-use modeldive_ui::{id, id2, ButtonKind, Font, Ui};
+use modeldive_ui::{id, id2, ButtonKind, Cursor, Font, Ui};
 
 use super::View;
 use crate::jobs::{Job, Progress};
@@ -673,20 +673,32 @@ impl Datasets {
         );
     }
 
-    /// 1-click starter strip: instant offline 40-row sample database, ready Hugging Face datasets, and Kaggle databases.
+    /// 1-click starter strip: instant offline 40-row sample database, Kaggle browser toggle, and single-line
+    /// scrollable Hugging Face & Kaggle dataset pills with authentic brand icons.
     fn draw_ready_bar(&mut self, ui: &mut Ui, r: Rect) -> Rect {
         let t = ui.theme.clone();
         let mut y = r.y;
-        ui.label(ui.at(r, 0.0, r.w, y, 18.0), &tr_s("Ready databases & datasets (1 click)").to_uppercase(), 10.5, Font::Bold, t.muted);
-        y += 22.0;
+        ui.label(ui.at(r, 0.0, r.w, y, 16.0), &tr_s("Ready databases & datasets (1 click)").to_uppercase(), 10.0, Font::Bold, t.muted);
+        y += 20.0;
 
-        // Primary row: Instant offline sample database + Kaggle Databases browser toggle.
+        // Primary row: Instant offline sample database (with database icon) + Kaggle Databases toggle (with Kaggle "k" icon).
         let sample_l = tr_s("Load sample database (Instant offline)");
         let kaggle_l = tr_s("Open Kaggle datasets…");
-        let sw = (ui.button_width(sample_l) + 6.0).min(r.w);
-        let kw = (ui.button_width(kaggle_l) + 4.0).min(r.w);
-        let sample_r = ui.at(r, 0.0, sw, y, 30.0);
-        if ui.button(sample_r, sample_l, ButtonKind::Primary) {
+        let sw = (ui.text_width(sample_l, 12.0, Font::Bold) + 42.0).min(r.w);
+        let kw = (ui.text_width(kaggle_l, 12.0, Font::Medium) + 42.0).min(r.w);
+
+        let sample_r = ui.at(r, 0.0, sw, y, 32.0);
+        let s_hov = ui.hover(sample_r);
+        let prim = if s_hov { t.series_strong } else { t.series };
+        ui.canvas.fill_round_rect(sample_r, 8.0, prim);
+        let s_ic = ui.at(sample_r, 11.0, 15.0, sample_r.y + 8.5, 15.0);
+        draw_sample_db_icon(ui.canvas, s_ic, Color::WHITE);
+        ui.label(ui.at(sample_r, 31.0, (sample_r.w - 38.0).max(20.0), sample_r.y + 7.0, 18.0), sample_l, 12.0, Font::Bold, Color::WHITE);
+        if s_hov {
+            ui.set_cursor(Cursor::Hand);
+            ui.tooltip(sample_r, tr_s("Writes a 40-row offline AI models & prompts CSV locally and opens it immediately"));
+        }
+        if ui.clicked(sample_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, sample_r, sample_l, false) {
             match ensure_demo_dataset() {
                 Ok(path) => {
                     let p = path.display().to_string();
@@ -698,12 +710,42 @@ impl Datasets {
                 Err(e) => self.error = Some(e),
             }
         }
-        if ui.hover(sample_r) {
-            ui.tooltip(sample_r, tr_s("Writes a 40-row offline AI models & prompts CSV locally and opens it immediately"));
+
+        let (kx, ky) = if sw + 10.0 + kw <= r.w { (sw + 10.0, y) } else { (0.0, y + 38.0) };
+        let kaggle_r = ui.at(r, kx, kw, ky, 32.0);
+        let k_hov = ui.hover(kaggle_r);
+        let kg_col = if t.dark { Color::hex(0x20beff) } else { Color::hex(0x0c9ee0) };
+        ui.canvas.fill_round_rect(
+            kaggle_r,
+            8.0,
+            if self.kaggle_browse {
+                kg_col.with_alpha(if t.dark { 0.24 } else { 0.14 })
+            } else if k_hov {
+                t.surface.mix(kg_col, if t.dark { 0.12 } else { 0.06 })
+            } else {
+                t.surface
+            },
+        );
+        ui.canvas.stroke_round_rect(
+            kaggle_r,
+            8.0,
+            if self.kaggle_browse { 1.35 } else { 1.0 },
+            if self.kaggle_browse || k_hov { kg_col.with_alpha(0.72) } else { t.border },
+        );
+        let k_ic = ui.at(kaggle_r, 10.0, 16.0, kaggle_r.y + 8.0, 16.0);
+        crate::shell::welcome::draw_kaggle_brand_icon(ui.canvas, k_ic, t.dark);
+        ui.label(
+            ui.at(kaggle_r, 31.0, (kaggle_r.w - 38.0).max(20.0), kaggle_r.y + 7.0, 18.0),
+            kaggle_l,
+            12.0,
+            if self.kaggle_browse { Font::Bold } else { Font::Medium },
+            if self.kaggle_browse { kg_col } else { t.ink },
+        );
+        if k_hov {
+            ui.set_cursor(Cursor::Hand);
+            ui.tooltip(kaggle_r, "https://www.kaggle.com/datasets");
         }
-        let (kx, ky) = if sw + 8.0 + kw <= r.w { (sw + 8.0, y) } else { (0.0, y + 36.0) };
-        let kaggle_r = ui.at(r, kx, kw, ky, 30.0);
-        if ui.button(kaggle_r, kaggle_l, if self.kaggle_browse { ButtonKind::Primary } else { ButtonKind::Normal }) {
+        if ui.clicked(kaggle_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, kaggle_r, kaggle_l, self.kaggle_browse) {
             self.kaggle_browse = !self.kaggle_browse;
             if self.kaggle_browse && self.kaggle_hits.is_empty() && self.kaggle_search.is_none() {
                 if self.kaggle_query.trim().is_empty() {
@@ -712,55 +754,83 @@ impl Datasets {
                 self.start_kaggle_search();
             }
         }
-        if ui.hover(kaggle_r) {
-            ui.tooltip(kaggle_r, "https://www.kaggle.com/datasets");
-        }
-        y = ky + 38.0;
+        y = ky + 40.0;
 
-        // Ready Hugging Face & Kaggle dataset pills (small rounded edges, 1 click).
+        // Single-line scrollable Ready Hugging Face & Kaggle dataset pills with authentic brand icons.
         let hf_l = tr_s("Ready Hugging Face datasets");
-        let hfw = ui.text_width(hf_l, 11.5, Font::Medium) + 10.0;
-        ui.label(ui.at(r, 0.0, hfw.min(r.w), y, 26.0), hf_l, 11.5, Font::Medium, t.muted);
-        let mut px = if hfw + 120.0 <= r.w { hfw + 4.0 } else { 0.0 };
-        let mut py = if px == 0.0 { y + 22.0 } else { y };
+        let hfw = ui.text_width(hf_l, 11.5, Font::Medium) + 12.0;
+        let show_inline_lbl = hfw + 220.0 <= r.w;
+        let (strip_x, strip_w) = if show_inline_lbl {
+            ui.label(ui.at(r, 0.0, hfw, y + 5.0, 20.0), hf_l, 11.5, Font::Medium, t.muted);
+            (hfw + 2.0, (r.w - hfw - 2.0).max(120.0))
+        } else {
+            (0.0, r.w)
+        };
+
+        let kg_iris_l = tr_s("Kaggle · UCI Iris");
+        let mut pill_ws: Vec<f32> = READY_HF_DATASETS
+            .iter()
+            .map(|&(ds_id, _)| ui.text_width(ds_id, 11.5, Font::Medium) + 36.0)
+            .collect();
+        pill_ws.push(ui.text_width(kg_iris_l, 11.5, Font::Medium) + 36.0);
+        let total_w: f32 = pill_ws.iter().sum::<f32>() + (pill_ws.len().saturating_sub(1)) as f32 * 8.0;
+
         let mut pick_hf: Option<&'static str> = None;
         let mut pick_kaggle: Option<&'static str> = None;
-        for &(ds_id, tip) in &READY_HF_DATASETS {
-            let pw = (ui.text_width(ds_id, 12.0, Font::Medium) + 18.0).min(r.w);
-            if px > 0.0 && px + pw > r.w {
-                px = 0.0;
-                py += 30.0;
+        let hf_col = if t.dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) };
+        crate::components::hstrip(ui, id("ds-ready-strip"), ui.at(r, strip_x, strip_w, y, 30.0), total_w, t.page, |ui, sr, sx| {
+            let mut ox = 0.0f32;
+            for (&(ds_id, tip), &pw) in READY_HF_DATASETS.iter().zip(&pill_ws) {
+                let pr = ui.at(sr, ox - sx, pw, sr.y + 1.0, 28.0);
+                let hov = ui.hover(pr);
+                ui.canvas.fill_round_rect(
+                    pr,
+                    7.5,
+                    if hov { hf_col.with_alpha(if t.dark { 0.20 } else { 0.11 }) } else { t.surface },
+                );
+                ui.canvas.stroke_round_rect(
+                    pr,
+                    7.5,
+                    1.0,
+                    if hov { hf_col.with_alpha(0.68) } else { t.border.with_alpha(0.70) },
+                );
+                let ic = ui.at(pr, 8.0, 15.0, pr.y + 6.5, 15.0);
+                crate::shell::welcome::draw_hf_brand_icon(ui.canvas, ic);
+                ui.label(ui.at(pr, 27.0, (pr.w - 33.0).max(20.0), pr.y + 5.0, 18.0), ds_id, 11.5, Font::Medium, if hov { t.ink } else { t.ink2 });
+                if hov {
+                    ui.set_cursor(Cursor::Hand);
+                    ui.tooltip(pr, tip);
+                }
+                if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, ds_id, false) {
+                    pick_hf = Some(ds_id);
+                }
+                ox += pw + 8.0;
             }
-            let pr = ui.at(r, px, pw, py, 26.0);
-            let hov = ui.hover(pr);
-            ui.canvas.fill_round_rect(pr, 6.0, if hov { t.series.with_alpha(0.16) } else { t.wash });
-            if hov {
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
-                ui.tooltip(pr, tip);
+            let kpw = *pill_ws.last().unwrap_or(&110.0);
+            let kpr = ui.at(sr, ox - sx, kpw, sr.y + 1.0, 28.0);
+            let khov = ui.hover(kpr);
+            ui.canvas.fill_round_rect(
+                kpr,
+                7.5,
+                if khov { kg_col.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else { t.surface },
+            );
+            ui.canvas.stroke_round_rect(
+                kpr,
+                7.5,
+                1.0,
+                if khov { kg_col.with_alpha(0.70) } else { t.border.with_alpha(0.70) },
+            );
+            let kic = ui.at(kpr, 8.0, 14.0, kpr.y + 7.0, 14.0);
+            crate::shell::welcome::draw_kaggle_brand_icon(ui.canvas, kic, t.dark);
+            ui.label(ui.at(kpr, 26.0, (kpr.w - 32.0).max(20.0), kpr.y + 5.0, 18.0), kg_iris_l, 11.5, Font::Medium, if khov { kg_col } else { t.ink2 });
+            if khov {
+                ui.set_cursor(Cursor::Hand);
+                ui.tooltip(kpr, "https://www.kaggle.com/datasets/uciml/iris");
             }
-            ui.label_center(pr, ds_id, 12.0, Font::Medium, if hov { t.series_strong } else { t.ink2 });
-            if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, ds_id, false) {
-                pick_hf = Some(ds_id);
+            if ui.clicked(kpr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, kpr, kg_iris_l, false) {
+                pick_kaggle = Some("kaggle://datasets/uciml/iris");
             }
-            px += pw + 8.0;
-        }
-        let kg_iris_l = tr_s("Kaggle · UCI Iris");
-        let kpw = (ui.text_width(kg_iris_l, 12.0, Font::Medium) + 18.0).min(r.w);
-        if px > 0.0 && px + kpw > r.w {
-            px = 0.0;
-            py += 30.0;
-        }
-        let kpr = ui.at(r, px, kpw, py, 26.0);
-        let khov = ui.hover(kpr);
-        ui.canvas.fill_round_rect(kpr, 6.0, if khov { t.series.with_alpha(0.16) } else { t.wash });
-        if khov {
-            ui.set_cursor(modeldive_ui::Cursor::Hand);
-            ui.tooltip(kpr, "https://www.kaggle.com/datasets/uciml/iris");
-        }
-        ui.label_center(kpr, kg_iris_l, 12.0, Font::Medium, if khov { t.series_strong } else { t.ink2 });
-        if ui.clicked(kpr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, kpr, kg_iris_l, false) {
-            pick_kaggle = Some("kaggle://datasets/uciml/iris");
-        }
+        });
 
         if let Some(ds_id) = pick_hf {
             self.input = ds_id.to_string();
@@ -774,7 +844,7 @@ impl Datasets {
             self.open(uri);
         }
 
-        let end_y = py + 34.0;
+        let end_y = y + 38.0;
         ui.canvas.fill_rect(Rect::new(r.x, end_y, r.w, 1.0), t.border.with_alpha(0.45));
         let used = (end_y + 12.0 - r.y).max(0.0);
         Rect::new(r.x, r.y + used, r.w, (r.h - used).max(40.0))
@@ -783,6 +853,8 @@ impl Datasets {
     /// Inline Kaggle dataset browser opened by the 1-click "Open Kaggle datasets…" starter button.
     fn draw_kaggle_browse(&mut self, ui: &mut Ui, r: Rect) {
         let t = ui.theme.clone();
+        let kg_col = if t.dark { Color::hex(0x20beff) } else { Color::hex(0x0c9ee0) };
+        let arrow = if ui.state.rtl { "←" } else { "→" };
         let mut y = r.y;
         let go_l = tr_s("Search");
         let gw = (ui.button_width(go_l) + 6.0).min(r.w * 0.35);
@@ -792,34 +864,42 @@ impl Datasets {
             self.start_kaggle_search();
         }
         y += 38.0;
-        let mut px = 0.0f32;
-        let mut py = y;
+
+        // Single-line scrollable Kaggle quick query pills with Kaggle "k" icons.
+        let q_ws: Vec<(&str, f32)> = READY_KAGGLE_QUERIES
+            .iter()
+            .map(|&(raw_lbl, _, _)| {
+                let lbl = tr_s(raw_lbl);
+                (lbl, ui.text_width(lbl, 11.5, Font::Medium) + 34.0)
+            })
+            .collect();
+        let q_tot: f32 = q_ws.iter().map(|(_, w)| *w).sum::<f32>() + (q_ws.len().saturating_sub(1)) as f32 * 7.0;
         let mut quick_q: Option<&'static str> = None;
-        for &(raw_lbl, q, tip) in &READY_KAGGLE_QUERIES {
-            let lbl = tr_s(raw_lbl);
-            let pw = (ui.text_width(lbl, 11.5, Font::Medium) + 16.0).min(r.w);
-            if px > 0.0 && px + pw > r.w {
-                px = 0.0;
-                py += 28.0;
+        crate::components::hstrip(ui, id("ds-kaggle-quick"), Rect::new(r.x, y, r.w, 28.0), q_tot, t.page, |ui, sr, sx| {
+            let mut ox = 0.0f32;
+            for (&(_, q, tip), &(lbl, pw)) in READY_KAGGLE_QUERIES.iter().zip(&q_ws) {
+                let pr = ui.at(sr, ox - sx, pw, sr.y + 1.0, 26.0);
+                let hov = ui.hover(pr);
+                ui.canvas.fill_round_rect(pr, 7.0, if hov { kg_col.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else { t.surface });
+                ui.canvas.stroke_round_rect(pr, 7.0, 1.0, if hov { kg_col.with_alpha(0.70) } else { t.border.with_alpha(0.65) });
+                let ic = ui.at(pr, 8.0, 13.0, pr.y + 6.5, 13.0);
+                crate::shell::welcome::draw_kaggle_brand_icon(ui.canvas, ic, t.dark);
+                ui.label(ui.at(pr, 25.0, (pr.w - 30.0).max(20.0), pr.y + 4.0, 18.0), lbl, 11.5, Font::Medium, if hov { kg_col } else { t.ink2 });
+                if hov {
+                    ui.set_cursor(Cursor::Hand);
+                    ui.tooltip(pr, tip);
+                }
+                if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, lbl, false) {
+                    quick_q = Some(q);
+                }
+                ox += pw + 7.0;
             }
-            let pr = ui.at(r, px, pw, py, 24.0);
-            let hov = ui.hover(pr);
-            ui.canvas.fill_round_rect(pr, 6.0, if hov { t.series.with_alpha(0.16) } else { t.wash });
-            if hov {
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
-                ui.tooltip(pr, tip);
-            }
-            ui.label_center(pr, lbl, 11.5, Font::Medium, if hov { t.series_strong } else { t.ink2 });
-            if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, lbl, false) {
-                quick_q = Some(q);
-            }
-            px += pw + 6.0;
-        }
+        });
         if let Some(q) = quick_q {
             self.kaggle_query = q.to_string();
             self.start_kaggle_search();
         }
-        let area = Rect::new(r.x, py + 32.0, r.w, (r.bottom() - (py + 32.0)).max(60.0));
+        let area = Rect::new(r.x, y + 36.0, r.w, (r.bottom() - (y + 36.0)).max(60.0));
         if self.kaggle_search.as_ref().is_some_and(|j| j.result.is_none()) {
             super::working(ui, Rect::new(area.x, area.y, area.w, 40.0), tr_s("Searching Kaggle"), 0.35);
             ui.state.animating = true;
@@ -838,29 +918,52 @@ impl Datasets {
         ui.scroll(id("ds-kaggle-hits"), area, |ui, a| {
             let mut ry = a.y;
             for hit in &hits {
-                let row = Rect::new(a.x, ry, (a.w - 8.0).max(80.0), 34.0);
+                let row = Rect::new(a.x, ry, (a.w - 8.0).max(120.0), 54.0);
                 if row.bottom() < area.y || row.y > area.bottom() {
-                    ry += 38.0;
+                    ry += 62.0;
                     continue;
                 }
                 let hov = ui.hover(row) && ui.hover(area);
-                ui.canvas.fill_round_rect(row, 6.0, if hov { t.series.with_alpha(0.12) } else { t.wash });
+                ui.canvas.fill_round_rect(
+                    row,
+                    9.0,
+                    if hov { t.surface.mix(kg_col, if t.dark { 0.14 } else { 0.06 }) } else { t.surface },
+                );
+                ui.canvas.stroke_round_rect(
+                    row,
+                    9.0,
+                    if hov { 1.3 } else { 1.0 },
+                    if hov { kg_col.with_alpha(0.75) } else { t.border.with_alpha(0.68) },
+                );
+                let ic = ui.at(row, 11.0, 32.0, row.y + 11.0, 32.0);
+                ui.canvas.fill_round_rect(ic, 8.0, kg_col.with_alpha(if t.dark { 0.22 } else { 0.11 }));
+                crate::shell::welcome::draw_kaggle_brand_icon(ui.canvas, ic.inset(7.0), t.dark);
+
+                let open_lbl = format!("{} {arrow}", tr("Open"));
+                let open_w = ui.text_width(&open_lbl, 11.0, Font::Bold) + 20.0;
+                let meta = format!("{} · {} {}", util::bytes(hit.size as f64), util::count(hit.votes as f64), tr_s("votes"));
+                let mw = ui.text_width(&meta, 10.5, Font::Mono) + 14.0;
+                let title = if hit.title.is_empty() { hit.handle.clone() } else { hit.title.clone() };
+                let tw = (row.w - 54.0 - mw - open_w - 22.0).max(60.0);
+                ui.label(ui.at(row, 52.0, tw, row.y + 9.0, 18.0), &title, 12.5, Font::Bold, if hov { kg_col } else { t.ink });
+                ui.label(ui.at(row, 52.0, tw, row.y + 29.0, 15.0), &hit.handle, 10.5, Font::Mono, t.muted);
+
+                let mr = ui.at(row, row.w - open_w - mw - 18.0, mw, row.y + 17.0, 20.0);
+                ui.canvas.fill_round_rect(mr, 5.5, t.wash);
+                ui.label_center(mr, &meta, 10.0, Font::Mono, t.ink2);
+
+                let or = ui.at(row, row.w - open_w - 10.0, open_w, row.y + 15.0, 24.0);
+                ui.canvas.fill_round_rect(or, 6.5, if hov { kg_col } else { kg_col.with_alpha(if t.dark { 0.20 } else { 0.11 }) });
+                ui.label_center(or, &open_lbl, 11.0, Font::Bold, if hov { Color::WHITE } else { kg_col });
+
                 if hov {
-                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    ui.set_cursor(Cursor::Hand);
                     ui.tooltip(row, format!("https://www.kaggle.com/datasets/{}", hit.handle));
                 }
-                let meta = format!("{} · {} {}", util::bytes(hit.size as f64), util::count(hit.votes as f64), tr_s("votes"));
-                let mw = ui.text_width(&meta, 11.5, Font::Regular) + 16.0;
-                let title = if hit.title.is_empty() { hit.handle.clone() } else { format!("{}  ·  {}", hit.title, hit.handle) };
-                let tr_rect = ui.at(row, 10.0, (row.w - mw - 18.0).max(60.0), row.y, row.h);
-                ui.canvas.push_clip(tr_rect);
-                ui.label(tr_rect, &title, 12.5, Font::Medium, if hov { t.series_strong } else { t.ink });
-                ui.canvas.pop_clip();
-                ui.label_right(ui.at(row, row.w - mw - 6.0, mw, row.y, row.h), &meta, 11.5, Font::Regular, t.muted);
                 if hov && ui.clicked(row) {
                     chosen_handle = Some(hit.handle.clone());
                 }
-                ry += 38.0;
+                ry += 62.0;
             }
             (ry - a.y).max(0.0)
         });
@@ -875,57 +978,222 @@ impl Datasets {
 
     fn draw_catalog(&mut self, ui: &mut Ui, r: Rect) {
         let t = ui.theme.clone();
+        let arrow = if ui.state.rtl { "←" } else { "→" };
         let tasks = catalog::tasks();
-        let (list, main) = ui.lead(r, 210.0);
+        let (list, main) = ui.lead(r, 232.0);
         let list = if ui.state.rtl { list.pad(14.0, 0.0, 0.0, 0.0) } else { list.pad(0.0, 0.0, 14.0, 0.0) };
-        ui.label(Rect::new(list.x + 4.0, list.y, list.w - 8.0, 16.0), &tr("COMMON DATASETS"), 10.0, Font::Bold, t.muted);
-        let mut y = list.y + 22.0;
-        for (i, task) in tasks.iter().enumerate() {
-            let row = Rect::new(list.x, y, list.w, 26.0);
-            let on = self.task == i;
-            if on {
-                ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(0.15));
-            } else if ui.hover(row) {
-                ui.canvas.fill_round_rect(row, 6.0, t.wash);
+
+        // Left: Scrollable icon-equipped COMMON DATASETS category rail with count pills.
+        ui.label(ui.at(list, 4.0, list.w - 8.0, list.y, 16.0), &tr("COMMON DATASETS"), 10.0, Font::Bold, t.muted);
+        let rail_area = Rect::new(list.x, list.y + 22.0, list.w, (list.h - 22.0).max(80.0));
+        let mut pick_task = None;
+        ui.scroll(id("ds-cat-rail"), rail_area, |ui, a| {
+            let mut cy = a.y;
+            let rw = (a.w - 6.0).max(120.0);
+            for (i, task) in tasks.iter().enumerate() {
+                let row = Rect::new(a.x, cy, rw, 30.0);
+                let on = self.task == i;
+                let hov = ui.hover(row) && ui.hover(rail_area);
+                let col = ds_task_color(task, t.dark);
+                if on {
+                    ui.canvas.fill_round_rect(row, 7.5, col.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                    ui.canvas.stroke_round_rect(row, 7.5, 1.1, col.with_alpha(0.55));
+                    let bar = ui.at(row, 2.0, 3.0, row.y + 6.0, row.h - 12.0);
+                    ui.canvas.fill_round_rect(bar, 1.5, col);
+                } else if hov {
+                    ui.canvas.fill_round_rect(row, 7.5, t.wash);
+                }
+                let ic = ui.at(row, 10.0, 15.0, row.y + 7.5, 15.0);
+                draw_ds_task_icon(ui.canvas, ic, task, if on || hov { col } else { t.muted });
+
+                let cnt = catalog::by_task(task).len();
+                let cnt_s = cnt.to_string();
+                let cnt_w = (ui.text_width(&cnt_s, 9.5, Font::Bold) + 10.0).max(20.0);
+                let cr = ui.at(row, row.w - cnt_w - 6.0, cnt_w, row.y + 6.0, 18.0);
+                ui.canvas.fill_round_rect(cr, 5.0, if on { col.with_alpha(if t.dark { 0.30 } else { 0.18 }) } else { t.wash });
+                ui.label_center(cr, &cnt_s, 9.5, Font::Bold, if on { col } else { t.muted });
+
+                let tw = (row.w - 32.0 - cnt_w - 10.0).max(40.0);
+                ui.label(ui.at(row, 30.0, tw, row.y + 6.0, 18.0), &tr_dyn(task), 11.5, if on { Font::Bold } else { Font::Medium }, if on { col } else if hov { t.ink } else { t.ink2 });
+                if hov {
+                    ui.set_cursor(Cursor::Hand);
+                }
+                if hov && ui.clicked(row) {
+                    pick_task = Some(i);
+                }
+                cy += 33.0;
             }
-            ui.label(row.pad(10.0, 0.0, 10.0, 0.0), &tr_dyn(task), 12.5, if on { Font::Medium } else { Font::Regular }, t.ink);
-            if ui.clicked(row) {
-                self.task = i;
-            }
-            y += 28.0;
+            (cy - a.y).max(0.0)
+        });
+        if let Some(i) = pick_task {
+            self.task = i;
         }
+
+        // Right: Category Hero Header + Pro 3-Zone Dataset Cards.
         let main = if ui.state.rtl { main.pad(0.0, 0.0, 10.0, 0.0) } else { main.pad(10.0, 0.0, 0.0, 0.0) };
         let task = tasks.get(self.task).copied().unwrap_or("");
         let entries = catalog::by_task(task);
-        ui.label(Rect::new(main.x, main.y, main.w, 22.0), &tr_dyn(task), 15.0, Font::Bold, t.ink);
-        ui.label(Rect::new(main.x, main.y + 24.0, main.w, 18.0), &tr("Pick one to read its first rows from Hugging Face. Licences and sizes are from memory; check the dataset page before you rely on them."), 12.0, Font::Regular, t.muted);
-        let area = main.pad(0.0, 50.0, 0.0, 0.0);
+        let cat_col = ds_task_color(task, t.dark);
+
+        let hdr = Rect::new(main.x, main.y, main.w, 46.0);
+        let hic = ui.at(hdr, 0.0, 36.0, hdr.y + 4.0, 36.0);
+        ui.canvas.fill_round_rect(hic, 9.0, cat_col.with_alpha(if t.dark { 0.24 } else { 0.13 }));
+        ui.canvas.stroke_round_rect(hic, 9.0, 1.0, cat_col.with_alpha(0.38));
+        draw_ds_task_icon(ui.canvas, hic.inset(8.0), task, cat_col);
+
+        let title_str = tr_dyn(task);
+        let title_w = ui.text_width(&title_str, 15.5, Font::Bold);
+        ui.label(ui.at(hdr, 46.0, (hdr.w - 150.0).max(80.0), hdr.y + 2.0, 21.0), &title_str, 15.5, Font::Bold, t.ink);
+        let badge_s = trf("{} datasets", &[&entries.len()]);
+        let badge_w = ui.text_width(&badge_s, 10.0, Font::Bold) + 14.0;
+        if 46.0 + title_w + 10.0 + badge_w <= hdr.w {
+            let br = ui.at(hdr, 46.0 + title_w + 10.0, badge_w, hdr.y + 4.0, 18.0);
+            ui.canvas.fill_round_rect(br, 5.5, cat_col.with_alpha(if t.dark { 0.24 } else { 0.13 }));
+            ui.label_center(br, &badge_s, 10.0, Font::Bold, cat_col);
+        }
+        ui.label(
+            ui.at(hdr, 46.0, (hdr.w - 52.0).max(80.0), hdr.y + 24.0, 18.0),
+            &tr("Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative."),
+            11.5,
+            Font::Regular,
+            t.muted,
+        );
+
+        let area = main.pad(0.0, 56.0, 0.0, 0.0);
         let mut pick = None;
+        let load_lbl = format!("{} {arrow}", tr("Load"));
+        let load_w = (ui.text_width(&load_lbl, 11.0, Font::Bold) + 22.0).clamp(68.0, 96.0);
+
         ui.scroll(id2("ds-catalog", self.task), area, |ui, a| {
             let mut y = a.y;
+            let cw = (a.w - 8.0).max(180.0);
             for e in &entries {
-                let text_w = a.w - 28.0;
-                let ch = ui.paragraph_height(text_w, e.columns, 12.0, Font::Regular);
-                let card = Rect::new(a.x, y, a.w - 8.0, 58.0 + ch);
-                // Cards scrolled out of sight cost nothing.
+                let card = Rect::new(a.x, y, cw, 92.0);
                 if card.bottom() < area.y || card.y > area.bottom() {
                     y += card.h + 10.0;
                     continue;
                 }
                 let hover = ui.hover(card) && ui.hover(area);
-                ui.card(card);
+                // Ambient subtle card elevation shadow.
+                ui.canvas.fill_round_rect(
+                    Rect::new(card.x + 0.5, card.y + 1.5, card.w - 1.0, card.h),
+                    10.0,
+                    Color::BLACK.with_alpha(if t.dark { 0.26 } else { 0.045 }),
+                );
+                ui.canvas.fill_round_rect(
+                    card,
+                    10.0,
+                    if hover { t.surface.mix(cat_col, if t.dark { 0.13 } else { 0.045 }) } else { t.surface },
+                );
+                ui.canvas.stroke_round_rect(
+                    card,
+                    10.0,
+                    if hover { 1.35 } else { 1.0 },
+                    if hover { cat_col.with_alpha(0.75) } else { t.border.with_alpha(0.68) },
+                );
                 if hover {
-                    ui.canvas.fill_round_rect(card, t.radius, t.series.with_alpha(0.06));
+                    let rail = ui.at(card, 2.5, 3.2, card.y + 10.0, card.h - 20.0);
+                    ui.canvas.fill_round_rect(rail, 1.6, cat_col);
+                    ui.set_cursor(Cursor::Hand);
                 }
-                ui.label(ui.at(card, 14.0, card.w - 28.0, card.y + 10.0, 20.0), e.id, 13.5, Font::Mono, t.ink);
-                ui.label(ui.at(card, 14.0, card.w - 28.0, card.y + 32.0, 18.0), &format!("{}  ·  {}", e.licence, e.size), 12.0, Font::Regular, t.ink2);
-                ui.paragraph(ui.at(card, 14.0, text_w - 14.0, card.y + 52.0, ch), e.columns, 12.0, Font::Regular, t.muted);
+
+                // 1) Leading machined 38x38 category icon badge.
+                let ic = ui.at(card, 13.0, 38.0, card.y + 14.0, 38.0);
+                ui.canvas.fill_round_rect(ic, 9.5, cat_col.with_alpha(if hover { if t.dark { 0.28 } else { 0.16 } } else if t.dark { 0.16 } else { 0.09 }));
+                ui.canvas.stroke_round_rect(ic, 9.5, 1.0, cat_col.with_alpha(if hover { 0.55 } else { 0.25 }));
+                draw_ds_task_icon(ui.canvas, ic.inset(9.0), task, cat_col);
+
+                // 2) Top row: Org / Bold Dataset Name + Trailing Load → pill button.
+                let tx = 62.0;
+                let title_avail = (card.w - tx - load_w - 24.0).max(80.0);
+                if !ui.state.rtl {
+                    if let Some((org, repo)) = e.id.split_once('/') {
+                        let org_s = format!("{org} / ");
+                        let org_w = ui.text_width(&org_s, 12.0, Font::Medium).min(title_avail * 0.48);
+                        ui.label(ui.at(card, tx, org_w + 2.0, card.y + 11.0, 19.0), &org_s, 12.0, Font::Medium, t.muted);
+                        ui.label(ui.at(card, tx + org_w, (title_avail - org_w).max(40.0), card.y + 10.0, 20.0), repo, 13.5, Font::Bold, if hover { cat_col } else { t.ink });
+                    } else {
+                        ui.label(ui.at(card, tx, title_avail, card.y + 10.0, 20.0), e.id, 13.5, Font::Bold, if hover { cat_col } else { t.ink });
+                    }
+                } else {
+                    ui.label(ui.at(card, tx, title_avail, card.y + 10.0, 20.0), e.id, 13.5, Font::Bold, if hover { cat_col } else { t.ink });
+                }
+
+                let btn_r = ui.at(card, card.w - load_w - 12.0, load_w, card.y + 10.0, 26.0);
+                ui.canvas.fill_round_rect(btn_r, 7.0, if hover { cat_col } else { cat_col.with_alpha(if t.dark { 0.18 } else { 0.10 }) });
+                ui.label_center(btn_r, &load_lbl, 11.0, Font::Bold, if hover { Color::WHITE } else { cat_col });
+
+                // 3) Middle metadata pill strip: Size pill + Semantically colored Licence pill + HF Hub badge.
+                let mut mx = tx;
+                let my = card.y + 34.0;
+                let max_meta_x = card.w - 14.0;
+
+                // Size pill.
+                let sz_w = (ui.text_width(e.size, 10.5, Font::Mono) + 16.0).min((max_meta_x - mx).max(60.0));
+                let sz_r = ui.at(card, mx, sz_w, my, 19.0);
+                ui.canvas.fill_round_rect(sz_r, 5.0, cat_col.with_alpha(if t.dark { 0.18 } else { 0.09 }));
+                ui.label_center(sz_r, e.size, 10.5, Font::Mono, cat_col);
+                mx += sz_w + 7.0;
+
+                // Licence pill (emerald for open permissive, blue for CC, amber for mixed/gated/unknown).
+                let lic_col = ds_licence_color(e.licence, t.dark);
+                let lic_w = (ui.text_width(e.licence, 10.5, Font::Medium) + 16.0).min((max_meta_x - mx).max(40.0));
+                if mx + 40.0 <= max_meta_x {
+                    let lr = ui.at(card, mx, lic_w, my, 19.0);
+                    ui.canvas.fill_round_rect(lr, 5.0, lic_col.with_alpha(if t.dark { 0.20 } else { 0.11 }));
+                    ui.label_center(lr, e.licence, 10.5, Font::Medium, lic_col);
+                    mx += lic_w + 7.0;
+                }
+
+                // Mini Hugging Face Hub badge if space permits.
+                let hf_tag = "Hugging Face";
+                let hf_w = ui.text_width(hf_tag, 10.0, Font::Medium) + 26.0;
+                if mx + hf_w <= max_meta_x {
+                    let hr = ui.at(card, mx, hf_w, my, 19.0);
+                    ui.canvas.fill_round_rect(hr, 5.0, t.wash.with_alpha(if t.dark { 0.65 } else { 0.85 }));
+                    let hic_m = ui.at(hr, 5.0, 12.0, hr.y + 3.5, 12.0);
+                    crate::shell::welcome::draw_hf_brand_icon(ui.canvas, hic_m);
+                    ui.label(ui.at(hr, 20.0, hr.w - 24.0, hr.y + 2.0, 15.0), hf_tag, 10.0, Font::Medium, t.muted);
+                }
+
+                // 4) Bottom schema column chips strip (hairline divider + structured monospace field chips).
+                ui.canvas.line(card.x + 13.0, card.y + 59.0, card.right() - 13.0, card.y + 59.0, 1.0, t.border.with_alpha(0.42));
+                let cols_vec = split_schema_columns(e.columns);
+                let mut cx = 13.0f32;
+                let cy_row = card.y + 65.0;
+                let cols_lbl = tr("Schema:");
+                let clw = ui.text_width(&cols_lbl, 10.0, Font::Bold) + 6.0;
+                ui.label(ui.at(card, cx, clw, cy_row + 2.0, 15.0), &cols_lbl, 10.0, Font::Bold, t.muted);
+                cx += clw + 4.0;
+                let max_cx = card.w - 14.0;
+                let total_cols = cols_vec.len();
+                for (ci, col_txt) in cols_vec.iter().enumerate() {
+                    let remaining = total_cols - ci;
+                    let more_reserve = if remaining > 1 { 38.0 } else { 0.0 };
+                    let chip_w = (ui.text_width(col_txt, 10.0, Font::Mono) + 12.0).min(190.0);
+                    if cx + chip_w + more_reserve > max_cx {
+                        let more_s = format!("+{remaining}");
+                        let mw = ui.text_width(&more_s, 10.0, Font::Bold) + 10.0;
+                        if cx + mw <= max_cx {
+                            let mr = ui.at(card, cx, mw, cy_row, 19.0);
+                            ui.canvas.fill_round_rect(mr, 4.5, cat_col.with_alpha(if t.dark { 0.20 } else { 0.10 }));
+                            ui.label_center(mr, &more_s, 10.0, Font::Bold, cat_col);
+                        }
+                        break;
+                    }
+                    let cr = ui.at(card, cx, chip_w, cy_row, 19.0);
+                    ui.canvas.fill_round_rect(cr, 4.5, t.wash.with_alpha(if t.dark { 0.55 } else { 0.78 }));
+                    ui.canvas.stroke_round_rect(cr, 4.5, 0.8, t.border.with_alpha(0.45));
+                    ui.label_center(cr, col_txt, 10.0, Font::Mono, t.ink2);
+                    cx += chip_w + 5.0;
+                }
+
                 if hover && ui.clicked(card) {
                     pick = Some(e.id.to_string());
                 }
                 y += card.h + 10.0;
             }
-            y - a.y
+            (y - a.y).max(0.0)
         });
         if let Some(p) = pick {
             self.input = p.clone();
@@ -1860,6 +2128,189 @@ fn hub_load_from(base: &str, dataset: &str, config: Option<String>, split: Optio
         notes: Vec::new(),
     };
     Ok(finish(ds, Some(Hub { id: dataset.to_string(), config, split, pairs, query: query.to_string() })))
+}
+
+/// Database stack icon for the instant offline sample starter button.
+fn draw_sample_db_icon(c: &mut Canvas, r: Rect, col: Color) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let k = (r.w.min(r.h) / 15.0).max(0.7);
+    c.stroke_round_rect(Rect::new(cx - 4.8 * k, cy - 4.8 * k, 9.6 * k, 3.4 * k), 1.6, 1.25, col);
+    c.stroke_round_rect(Rect::new(cx - 4.8 * k, cy - 0.8 * k, 9.6 * k, 5.4 * k), 1.6, 1.25, col.with_alpha(0.88));
+    c.line(cx - 2.4 * k, cy + 2.0 * k, cx + 2.4 * k, cy + 2.0 * k, 1.2, col);
+}
+
+/// Semantic accent color per dataset task category.
+fn ds_task_color(task: &str, dark: bool) -> Color {
+    match task {
+        "Text pretraining" | "Summarisation" => if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) },
+        "Instruction / chat" | "Classification" => if dark { Color::hex(0x818cf8) } else { Color::hex(0x4f46e5) },
+        "Preference / DPO" | "Math" | "Named entities" => if dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) },
+        "Question answering" | "Code" | "Embeddings / retrieval" => if dark { Color::hex(0x22d3ee) } else { Color::hex(0x0891b2) },
+        "Translation" | "Object detection" => if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0d9488) },
+        "Image classification" | "Captioning" | "RL trajectories" => if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) },
+        "Speech" | "Text-to-image" | "Video" => if dark { Color::hex(0xfb7185) } else { Color::hex(0xe11d48) },
+        _ => if dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) }, // Tabular, Time series
+    }
+}
+
+/// Semantic color for dataset licence pills (open permissive vs CC vs mixed/custom).
+fn ds_licence_color(lic: &str, dark: bool) -> Color {
+    let low = lic.to_lowercase();
+    if low.starts_with("mit") || low.starts_with("apache") || low.starts_with("cc0") || low.starts_with("odc-by") {
+        if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) }
+    } else if low.starts_with("cc by") {
+        if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) }
+    } else {
+        if dark { Color::hex(0xfbbf24) } else { Color::hex(0xb45309) }
+    }
+}
+
+/// Bespoke pure-vector icon covering all 20 dataset task categories.
+fn draw_ds_task_icon(c: &mut Canvas, r: Rect, task: &str, col: Color) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let k = (r.w.min(r.h) / 16.0).max(0.75);
+    let sw = 1.3;
+    match task {
+        "Text pretraining" | "Summarisation" => {
+            c.stroke_round_rect(Rect::new(cx - 4.8 * k, cy - 5.2 * k, 9.6 * k, 10.4 * k), 1.6, 1.2, col);
+            c.line(cx - 2.6 * k, cy - 2.2 * k, cx + 2.6 * k, cy - 2.2 * k, 1.2, col);
+            c.line(cx - 2.6 * k, cy + 0.4 * k, cx + 2.6 * k, cy + 0.4 * k, 1.2, col.with_alpha(0.75));
+            c.line(cx - 2.6 * k, cy + 2.8 * k, cx + 0.8 * k, cy + 2.8 * k, 1.2, col.with_alpha(0.55));
+        }
+        "Instruction / chat" => {
+            c.stroke_round_rect(Rect::new(cx - 5.2 * k, cy - 4.6 * k, 10.4 * k, 7.6 * k), 2.2, 1.25, col);
+            c.polyline(&[(cx - 2.4 * k, cy + 3.0 * k), (cx - 4.0 * k, cy + 5.2 * k), (cx + 0.2 * k, cy + 3.0 * k)], 1.2, col);
+            c.fill_circle(cx - 2.2 * k, cy - 0.8 * k, 0.9 * k, col);
+            c.fill_circle(cx, cy - 0.8 * k, 0.9 * k, col);
+            c.fill_circle(cx + 2.2 * k, cy - 0.8 * k, 0.9 * k, col);
+        }
+        "Preference / DPO" => {
+            c.line(cx - 4.8 * k, cy - 1.6 * k, cx + 4.8 * k, cy - 1.6 * k, sw, col);
+            c.line(cx, cy - 4.4 * k, cx, cy + 4.8 * k, sw, col);
+            c.fill_circle(cx - 4.2 * k, cy + 1.8 * k, 1.8 * k, col);
+            c.fill_circle(cx + 4.2 * k, cy + 0.2 * k, 1.8 * k, col.with_alpha(0.55));
+        }
+        "Question answering" => {
+            c.stroke_circle(cx, cy, 5.2 * k, 1.25, col);
+            c.polyline(&[(cx - 1.6 * k, cy - 1.8 * k), (cx - 0.2 * k, cy - 2.8 * k), (cx + 1.4 * k, cy - 1.8 * k), (cx + 0.2 * k, cy + 0.4 * k)], 1.3, col);
+            c.fill_circle(cx + 0.1 * k, cy + 2.7 * k, 1.0 * k, col);
+        }
+        "Math" => {
+            c.polyline(&[(cx + 3.8 * k, cy - 4.4 * k), (cx - 3.6 * k, cy - 4.4 * k), (cx + 0.8 * k, cy), (cx - 3.6 * k, cy + 4.4 * k), (cx + 3.8 * k, cy + 4.4 * k)], 1.4, col);
+        }
+        "Code" => {
+            c.polyline(&[(cx - 2.4 * k, cy - 3.4 * k), (cx - 5.4 * k, cy), (cx - 2.4 * k, cy + 3.4 * k)], 1.35, col);
+            c.polyline(&[(cx + 2.4 * k, cy - 3.4 * k), (cx + 5.4 * k, cy), (cx + 2.4 * k, cy + 3.4 * k)], 1.35, col);
+            c.line(cx + 0.8 * k, cy - 4.0 * k, cx - 0.8 * k, cy + 4.0 * k, 1.2, col.with_alpha(0.75));
+        }
+        "Translation" => {
+            c.stroke_circle(cx, cy, 5.0 * k, 1.2, col);
+            c.line(cx - 4.8 * k, cy, cx + 4.8 * k, cy, 1.0, col.with_alpha(0.7));
+            c.line(cx, cy - 5.0 * k, cx, cy + 5.0 * k, 1.0, col.with_alpha(0.7));
+        }
+        "Classification" => {
+            c.polyline(&[(cx - 4.8 * k, cy - 4.8 * k), (cx + 0.4 * k, cy - 4.8 * k), (cx + 5.0 * k, cy - 0.2 * k), (cx + 0.2 * k, cy + 4.8 * k), (cx - 4.8 * k, cy - 0.2 * k), (cx - 4.8 * k, cy - 4.8 * k)], 1.25, col);
+            c.fill_circle(cx - 2.0 * k, cy - 2.0 * k, 1.2 * k, col);
+        }
+        "Named entities" => {
+            c.fill_round_rect(Rect::new(cx - 5.2 * k, cy - 3.6 * k, 5.4 * k, 3.0 * k), 1.0, col);
+            c.fill_round_rect(Rect::new(cx + 1.2 * k, cy - 3.6 * k, 4.0 * k, 3.0 * k), 1.0, col.with_alpha(0.45));
+            c.fill_round_rect(Rect::new(cx - 5.2 * k, cy + 0.8 * k, 3.4 * k, 3.0 * k), 1.0, col.with_alpha(0.45));
+            c.fill_round_rect(Rect::new(cx - 0.8 * k, cy + 0.8 * k, 6.0 * k, 3.0 * k), 1.0, col.with_alpha(0.85));
+        }
+        "Embeddings / retrieval" => {
+            let pts = [(cx - 3.8 * k, cy - 2.6 * k), (cx + 3.4 * k, cy - 3.2 * k), (cx + 0.6 * k, cy + 3.4 * k)];
+            c.line(pts[0].0, pts[0].1, pts[1].0, pts[1].1, 1.1, col.with_alpha(0.6));
+            c.line(pts[1].0, pts[1].1, pts[2].0, pts[2].1, 1.1, col.with_alpha(0.6));
+            c.line(pts[0].0, pts[0].1, pts[2].0, pts[2].1, 1.1, col.with_alpha(0.6));
+            for &(px, py) in &pts {
+                c.fill_circle(px, py, 1.9 * k, col);
+            }
+        }
+        "Speech" => {
+            for (i, h) in [3.0f32, 7.2, 10.0, 6.4, 3.6].iter().enumerate() {
+                let x = cx - 4.8 * k + i as f32 * 2.4 * k;
+                c.line(x, cy - h * 0.5 * k, x, cy + h * 0.5 * k, 1.5, col);
+            }
+        }
+        "Image classification" | "Captioning" => {
+            c.stroke_round_rect(Rect::new(cx - 5.2 * k, cy - 4.4 * k, 10.4 * k, 8.8 * k), 1.6, 1.2, col);
+            c.polyline(&[(cx - 4.2 * k, cy + 3.2 * k), (cx - 1.2 * k, cy - 0.6 * k), (cx + 1.2 * k, cy + 1.6 * k), (cx + 3.0 * k, cy - 0.2 * k), (cx + 4.4 * k, cy + 3.2 * k)], 1.2, col);
+            c.fill_circle(cx - 2.4 * k, cy - 1.8 * k, 1.1 * k, col);
+        }
+        "Object detection" => {
+            // Corner brackets + inner target box.
+            let o = 5.0 * k;
+            let l = 2.4 * k;
+            c.polyline(&[(cx - o, cy - o + l), (cx - o, cy - o), (cx - o + l, cy - o)], sw, col);
+            c.polyline(&[(cx + o - l, cy - o), (cx + o, cy - o), (cx + o, cy - o + l)], sw, col);
+            c.polyline(&[(cx - o, cy + o - l), (cx - o, cy + o), (cx - o + l, cy + o)], sw, col);
+            c.polyline(&[(cx + o - l, cy + o), (cx + o, cy + o), (cx + o, cy + o - l)], sw, col);
+            c.fill_round_rect(Rect::new(cx - 2.0 * k, cy - 2.0 * k, 4.0 * k, 4.0 * k), 0.9, col.with_alpha(0.75));
+        }
+        "Text-to-image" => {
+            c.line(cx, cy - 5.2 * k, cx, cy + 5.2 * k, 1.35, col);
+            c.line(cx - 5.2 * k, cy, cx + 5.2 * k, cy, 1.35, col);
+            c.line(cx - 3.2 * k, cy - 3.2 * k, cx + 3.2 * k, cy + 3.2 * k, 1.1, col.with_alpha(0.65));
+            c.line(cx + 3.2 * k, cy - 3.2 * k, cx - 3.2 * k, cy + 3.2 * k, 1.1, col.with_alpha(0.65));
+            c.fill_circle(cx, cy, 1.8 * k, col);
+        }
+        "Video" => {
+            c.stroke_round_rect(Rect::new(cx - 5.2 * k, cy - 4.2 * k, 10.4 * k, 8.4 * k), 1.6, 1.2, col);
+            c.fill_triangle([(cx - 1.6 * k, cy - 2.4 * k), (cx - 1.6 * k, cy + 2.4 * k), (cx + 2.8 * k, cy)], col);
+        }
+        "Time series" => {
+            c.polyline(&[(cx - 5.2 * k, cy + 3.0 * k), (cx - 2.2 * k, cy - 1.0 * k), (cx + 0.6 * k, cy + 1.2 * k), (cx + 4.8 * k, cy - 3.8 * k)], 1.45, col);
+            c.fill_circle(cx + 4.8 * k, cy - 3.8 * k, 1.6 * k, col);
+        }
+        "RL trajectories" => {
+            c.fill_circle(cx - 4.4 * k, cy + 2.2 * k, 1.7 * k, col);
+            c.polyline(&[(cx - 3.0 * k, cy + 1.6 * k), (cx, cy - 2.2 * k), (cx + 4.4 * k, cy - 2.2 * k)], 1.3, col);
+            c.polyline(&[(cx, cy - 2.2 * k), (cx + 4.0 * k, cy + 3.0 * k)], 1.15, col.with_alpha(0.55));
+            c.fill_circle(cx + 4.4 * k, cy - 2.2 * k, 1.7 * k, col);
+            c.fill_circle(cx + 4.0 * k, cy + 3.0 * k, 1.4 * k, col.with_alpha(0.55));
+        }
+        _ => {
+            // Tabular 2x2 data grid.
+            c.stroke_round_rect(Rect::new(cx - 5.0 * k, cy - 4.6 * k, 10.0 * k, 9.2 * k), 1.4, 1.2, col);
+            c.line(cx - 5.0 * k, cy - 1.0 * k, cx + 5.0 * k, cy - 1.0 * k, 1.1, col);
+            c.line(cx - 0.6 * k, cy - 4.6 * k, cx - 0.6 * k, cy + 4.6 * k, 1.1, col.with_alpha(0.7));
+        }
+    }
+}
+
+/// Split a dataset's schema columns string at top-level commas (preserving nested `(...)`, `[...]`, `{...}`).
+fn split_schema_columns(raw: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut depth = 0i32;
+    for ch in raw.chars() {
+        match ch {
+            '(' | '[' | '{' => {
+                depth += 1;
+                cur.push(ch);
+            }
+            ')' | ']' | '}' => {
+                depth = (depth - 1).max(0);
+                cur.push(ch);
+            }
+            ',' if depth == 0 => {
+                let s = cur.trim();
+                if !s.is_empty() {
+                    out.push(s.to_string());
+                }
+                cur.clear();
+            }
+            _ => cur.push(ch),
+        }
+    }
+    let s = cur.trim();
+    if !s.is_empty() {
+        out.push(s.to_string());
+    }
+    out
 }
 
 #[cfg(test)]

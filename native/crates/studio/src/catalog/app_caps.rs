@@ -225,7 +225,22 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
         "views.current" => done(obj! { "view" => st.current(), "context" => st.view_context(st.current()) }),
         "views.explain" => {
             let here = st.current();
-            let v = s(args, "view").unwrap_or_else(|| if here == "Explain this screen" { st.history.last().map(|t| t.view.clone()).filter(|v| v != here).unwrap_or_else(|| "Overview".into()) } else { here.to_string() });
+            let has_model = st.ctx.model.is_some();
+            let v = s(args, "view").unwrap_or_else(|| {
+                if here == "Explain this screen" {
+                    st.history
+                        .last()
+                        .map(|t| t.view.as_str())
+                        .filter(|&vn| {
+                            vn != here
+                                && st.views.iter().any(|x| x.name() == vn && (has_model || x.works_without_model()))
+                        })
+                        .map(String::from)
+                        .unwrap_or_else(|| if has_model { "Overview".into() } else { "Tutorial".into() })
+                } else {
+                    here.to_string()
+                }
+            });
             let audience = s(args, "audience").and_then(|a| crate::views::creative4::AUDIENCE_KEYS.iter().position(|k| a.eq_ignore_ascii_case(k))).unwrap_or(0);
             match st.views.iter().find(|x| x.name().eq_ignore_ascii_case(&v)) {
                 Some(view) => done(crate::views::creative4::explain(view.as_ref(), &view.context(&st.ctx), audience).to_json()),

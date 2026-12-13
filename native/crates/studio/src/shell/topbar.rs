@@ -1,25 +1,75 @@
-//! The bar along the top: the app's name, the open model and its engine, Open….
+//! The bar along the top: the app's name, the open model and its engine, grouped workspace tools,
+//! Simple/Advanced mode switch, Tour, Ask AI, and Open….
 use crate::lang;
 
 use modeldive_core::Json;
-use modeldive_ui::canvas::Rect;
-use modeldive_ui::{ButtonKind, Font, Ui};
+use modeldive_ui::canvas::{Color, Rect};
+use modeldive_ui::{Cursor, Font, Ui};
 
 use crate::{util, EngineState, Studio};
+
+/// Crisp 12×12 pure-vector icons for the topbar command controls (avoids OS glyph fallbacks).
+fn draw_folder_icon(ui: &mut Ui, r: Rect, col: Color) {
+    let x = r.x + 1.0;
+    let y = r.y + 2.0;
+    let w = (r.w - 2.0).max(8.0);
+    let h = (r.h - 4.0).max(7.0);
+    // Folder tab
+    ui.canvas.fill_round_rect(Rect::new(x, y, w * 0.44, 3.0), 1.0, col);
+    // Folder body
+    ui.canvas.stroke_round_rect(Rect::new(x, y + 1.8, w, h - 1.8), 1.8, 1.35, col);
+}
+
+fn draw_tray_arrow(ui: &mut Ui, r: Rect, up: bool, col: Color) {
+    let cx = r.x + r.w * 0.5;
+    let top = r.y + 1.5;
+    let bot = r.bottom() - 2.0;
+    let mid_y = bot - 3.2;
+    // Tray base
+    ui.canvas.line(r.x + 1.5, bot, r.right() - 1.5, bot, 1.35, col);
+    ui.canvas.line(r.x + 1.5, bot - 2.8, r.x + 1.5, bot, 1.35, col);
+    ui.canvas.line(r.right() - 1.5, bot - 2.8, r.right() - 1.5, bot, 1.35, col);
+    // Arrow shaft
+    ui.canvas.line(cx, top + 0.5, cx, mid_y, 1.35, col);
+    // Arrowhead
+    if up {
+        ui.canvas.line(cx, top + 0.3, cx - 2.8, top + 3.1, 1.35, col);
+        ui.canvas.line(cx, top + 0.3, cx + 2.8, top + 3.1, 1.35, col);
+    } else {
+        ui.canvas.line(cx, mid_y, cx - 2.8, mid_y - 2.8, 1.35, col);
+        ui.canvas.line(cx, mid_y, cx + 2.8, mid_y - 2.8, 1.35, col);
+    }
+}
+
+fn draw_search_icon(ui: &mut Ui, r: Rect, col: Color) {
+    let cx = r.x + r.w * 0.44;
+    let cy = r.y + r.h * 0.44;
+    let rad = (r.w.min(r.h) * 0.31).max(3.2);
+    ui.canvas.stroke_circle(cx, cy, rad, 1.35, col);
+    let d = rad * 0.72;
+    ui.canvas.line(cx + d, cy + d, r.right() - 1.5, r.bottom() - 1.5, 1.45, col);
+}
+
+fn draw_topbar_divider(ui: &mut Ui, slot: Rect, col: Color) {
+    let x = (slot.x + slot.w * 0.5).round();
+    ui.canvas.fill_rect(Rect::new(x, slot.y + (slot.h - 18.0) * 0.5, 1.0, 18.0), col);
+}
 
 impl Studio {
     pub(crate) fn topbar(&mut self, ui: &mut Ui, r: Rect) {
         let t = ui.theme.clone();
         ui.canvas.fill_rect(r, t.page);
-        ui.canvas.fill_rect(Rect::new(r.x, r.bottom() - 1.0, r.w, 1.0), t.border.with_alpha(0.5));
+        ui.canvas.fill_rect(Rect::new(r.x, r.bottom() - 1.0, r.w, 1.0), t.border.with_alpha(0.62));
         // Room for the macOS window traffic lights when windowed (unified toolbar ends at x=79);
         // normal margin in Full Screen and on Windows/Linux.
         let left_pad = if cfg!(target_os = "macos") && !ui.state.fullscreen { 92.0 } else { 14.0 };
         let inner = r.pad(left_pad, 0.0, 14.0, 0.0);
-        let (left, rest) = ui.lead(inner, 152.0);
-        let brand = ui.at(left, 0.0, 128.0, left.y + 8.0, left.h - 16.0);
-        if ui.hover(brand) {
-            ui.set_cursor(modeldive_ui::Cursor::Hand);
+        let (left, rest) = ui.lead(inner, 148.0);
+        let brand = ui.at(left, 0.0, 132.0, left.y + 8.0, left.h - 16.0);
+        let brand_hov = ui.hover(brand);
+        if brand_hov {
+            ui.canvas.fill_round_rect(brand.pad(-6.0, 0.0, -4.0, 0.0), 8.0, t.wash.with_alpha(0.75));
+            ui.set_cursor(Cursor::Hand);
         }
         // Crisp 24×24 ModelDive app icon beside the brand name (prewarmed off-thread for 48 px Retina).
         let icon_sz = 24.0;
@@ -54,8 +104,8 @@ impl Studio {
         if ui.clicked(brand) {
             self.go_home();
         }
-        let open_label = lang::tr("Open…");
-        let open_w = (ui.text_width(&open_label, 13.0, Font::Medium) + 28.0).max(96.0);
+        let ctrl_h = 30.0;
+        let ctrl_y = r.y + (r.h - ctrl_h) * 0.5;
         let mut exclude = vec![brand];
         // On Wayland compositors without server-side decorations (e.g. GNOME/Mutter), draw crisp
         // native-looking vector Minimize / Maximize / Close window controls at the trailing edge.
@@ -74,7 +124,7 @@ impl Studio {
                 if bhov {
                     let bg = if is_close { t.critical.with_alpha(0.18) } else { t.wash };
                     ui.canvas.fill_round_rect(br, 6.0, bg);
-                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    ui.set_cursor(Cursor::Hand);
                     ui.tooltip(br, tip.clone());
                 }
                 let col = if bhov && is_close { t.critical } else if bhov { t.ink } else { t.muted };
@@ -103,49 +153,85 @@ impl Studio {
         } else {
             rest
         };
+
+        // 1. Primary CTA: `[folder] Open…`
+        let open_label = lang::tr("Open…");
+        let open_txt_w = ui.text_width(&open_label, 12.5, Font::Bold);
+        let open_w = (open_txt_w + 42.0).max(96.0);
         let (open_r, rest) = ui.trail(rest, open_w);
-        let open_btn = Rect::new(open_r.x, r.y + (r.h - 30.0) / 2.0, open_w, 30.0);
+        let open_btn = Rect::new(open_r.x, ctrl_y, open_w, ctrl_h);
         TOPBAR_OPEN.with(|c| c.set(Some(open_btn)));
-        if ui.button(open_btn, &open_label, ButtonKind::Primary) || (!self.modal_open() && ui.input.command_key('o')) {
+        let open_hov = ui.hover(open_btn);
+        let open_bg = if open_hov { t.series_strong } else { t.series };
+        ui.canvas.fill_round_rect(open_btn, 8.0, open_bg);
+        ui.canvas.stroke_round_rect(open_btn, 8.0, 1.0, Color::WHITE.with_alpha(if t.dark { 0.14 } else { 0.18 }));
+        if open_hov {
+            ui.set_cursor(Cursor::Hand);
+            ui.tooltip(open_btn, lang::shortcuts(&lang::tr("Open a model file or folder (⌘O)")));
+        }
+        let open_content_w = 13.0 + 6.0 + open_txt_w;
+        let open_dx = ((open_btn.w - open_content_w) * 0.5).max(10.0);
+        draw_folder_icon(ui, ui.at(open_btn, open_dx, 13.0, open_btn.y + (open_btn.h - 13.0) * 0.5, 13.0), Color::WHITE);
+        ui.label(ui.at(open_btn, open_dx + 19.0, open_txt_w + 4.0, open_btn.y, open_btn.h), &open_label, 12.5, Font::Bold, Color::WHITE);
+        let open_hit = ui.clicked(open_btn) | ui.a11y_control(modeldive_ui::a11y::Role::Button, open_btn, &open_label, false);
+        if open_hit || (!self.modal_open() && ui.input.command_key('o')) {
             modeldive_ui::request_open(true);
         }
-        // "Ask AI" beside Open, showing the assistant's state.
+
+        // 2. "Ask AI" framed accent pill beside Open, with cleanly aligned inline status dot.
         let look = self.assistant_look(ui.input.time);
         let ask = lang::tr("Ask AI");
-        let ask_w = ui.text_width(&format!("✦ {ask}"), 13.0, Font::Medium) + 30.0;
-        let (ask_r, rest) = ui.trail(rest, ask_w + 8.0);
-        let ask_r = Rect::new(if ui.state.rtl { ask_r.x + 8.0 } else { ask_r.x }, r.y + (r.h - 30.0) / 2.0, ask_w, 30.0);
+        let dot_extra = if matches!(look, super::ask::Look::Thinking | super::ask::Look::NeedsSetup) { 12.0 } else { 0.0 };
+        let ask_w = (ui.text_width(&ask, 12.5, Font::Medium) + 38.0 + dot_extra).max(88.0);
+        let (ask_slot, rest) = ui.trail(rest, ask_w + 8.0);
+        let ask_r = Rect::new(if ui.state.rtl { ask_slot.x + 8.0 } else { ask_slot.x }, ctrl_y, ask_w, ctrl_h);
         TOPBAR_ASK.with(|c| c.set(Some(ask_r)));
         if super::ask::ask_button(ui, ask_r, look, &ask, &super::ask::ask_tip(look)) {
             self.toggle_assistant();
         }
-        // Seamless toolbar items beside Ask AI on roomy windows.
-        // Simple mode keeps the chrome calm (Simple|Advanced · Tour · Ask AI · Open…);
-        // Advanced mode adds Import, Export, Split, and Search.
         exclude.push(ask_r);
         exclude.push(open_btn);
+
+        // Seamless grouped toolbar clusters beside Ask AI on roomy windows.
+        // Simple mode keeps the chrome calm (Simple|Advanced · Tour · Ask AI · Open…);
+        // Advanced mode adds the unified [Split | Import | Export] pill and [Search ⌘K] field.
         let advanced = self.ctx.settings.is_advanced();
         TOPBAR_MODE.with(|c| c.set(None));
         let rest = if r.w >= 760.0 {
-            // Pure-Canvas vector play triangle + Tour label (avoids emoji play glyphs on Linux).
+            // Subtle vertical divider separating AI/Open from Workspace Controls.
+            let (div1, rest) = ui.trail(rest, 14.0);
+            draw_topbar_divider(ui, div1, t.border.with_alpha(0.65));
+
+            // 3. Framed subtle `▶ Tour` button.
             let tour_txt = lang::tr("Tour");
-            let tour_txt_w = ui.text_width(&tour_txt, 12.5, Font::Medium);
-            let tour_w = (tour_txt_w + 30.0).max(62.0);
-            let (tr_slot, rest2) = ui.trail(rest, tour_w + 4.0);
-            let tour_r = Rect::new(if ui.state.rtl { tr_slot.x + 4.0 } else { tr_slot.x }, r.y + (r.h - 28.0) / 2.0, tour_w, 28.0);
+            let tour_txt_w = ui.text_width(&tour_txt, 12.0, Font::Medium);
+            let tour_w = (tour_txt_w + 34.0).max(68.0);
+            let (tr_slot, rest2) = ui.trail(rest, tour_w + 6.0);
+            let tour_r = Rect::new(if ui.state.rtl { tr_slot.x + 6.0 } else { tr_slot.x }, ctrl_y, tour_w, ctrl_h);
             let hover = ui.hover(tour_r);
-            if hover || self.tour.open {
-                ui.canvas.fill_round_rect(tour_r, 6.0, if self.tour.open { t.series.with_alpha(0.16) } else { t.wash });
-            }
+            let tour_bg = if self.tour.open {
+                t.series.with_alpha(0.14)
+            } else if hover {
+                t.wash
+            } else {
+                t.surface
+            };
+            let tour_bd = if self.tour.open {
+                t.series.with_alpha(0.45)
+            } else {
+                t.border.with_alpha(if hover { 0.95 } else { 0.72 })
+            };
+            ui.canvas.fill_round_rect(tour_r, 8.0, tour_bg);
+            ui.canvas.stroke_round_rect(tour_r, 8.0, 1.0, tour_bd);
             if hover {
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                ui.set_cursor(Cursor::Hand);
             }
             let tour_col = if self.tour.open { t.series_strong } else if hover { t.ink } else { t.ink2 };
-            let tri_box = ui.at(tour_r, 8.0, 10.0, tour_r.y + (tour_r.h - 10.0) * 0.5, 10.0);
-            let tcx = tri_box.x + 4.0;
+            let tri_box = ui.at(tour_r, 10.0, 10.0, tour_r.y + (tour_r.h - 10.0) * 0.5, 10.0);
+            let tcx = tri_box.x + 4.2;
             let tcy = tri_box.y + 5.0;
-            ui.canvas.fill_triangle([(tcx - 2.4, tcy - 4.0), (tcx + 3.8, tcy), (tcx - 2.4, tcy + 4.0)], tour_col);
-            ui.label(ui.at(tour_r, 21.0, tour_txt_w + 4.0, tour_r.y, tour_r.h), &tour_txt, 12.5, Font::Medium, tour_col);
+            ui.canvas.fill_triangle([(tcx - 2.3, tcy - 3.8), (tcx + 3.6, tcy), (tcx - 2.3, tcy + 3.8)], tour_col);
+            ui.label(ui.at(tour_r, 23.0, tour_txt_w + 4.0, tour_r.y, tour_r.h), &tour_txt, 12.0, Font::Medium, tour_col);
             let tip = lang::tr("Take the interactive app tour");
             if hover {
                 ui.tooltip(tour_r, tip.clone());
@@ -155,10 +241,10 @@ impl Studio {
             }
             exclude.push(tour_r);
 
-            // Global Simple | Advanced workspace layout switcher (always 1 click away).
-            let mode_w = crate::components::disclosure_width(ui).clamp(118.0, 176.0);
+            // 4. Global Simple | Advanced workspace layout switcher (matching 30 pt height).
+            let mode_w = crate::components::disclosure_width(ui).clamp(124.0, 178.0);
             let (mode_slot, mut rest_next) = ui.trail(rest2, mode_w + 6.0);
-            let mode_r = Rect::new(if ui.state.rtl { mode_slot.x + 6.0 } else { mode_slot.x }, r.y + (r.h - 28.0) / 2.0, mode_w, 28.0);
+            let mode_r = Rect::new(if ui.state.rtl { mode_slot.x + 6.0 } else { mode_slot.x }, ctrl_y, mode_w, ctrl_h);
             TOPBAR_MODE.with(|c| c.set(Some(mode_r)));
             let mut adv_val = self.ctx.settings.advanced_controls;
             if crate::components::disclosure_toggle(ui, mode_r, &mut adv_val) {
@@ -167,93 +253,59 @@ impl Studio {
             exclude.push(mode_r);
 
             if advanced {
-                // Two separate toolbar buttons side-by-side in reading order: [↓ Import] [↑ Export]
-                // (compact ↓ / ↑ icons below 1040 pt). Carve Export first from the trailing edge so
-                // Import sits immediately before Export in both LTR and RTL layouts.
-                let compact_port = r.w < 1120.0;
-                let exp_lbl = if compact_port {
-                    "↑".to_string()
-                } else {
-                    format!("↑ {}", lang::tr_s("Export"))
-                };
-                let exp_w = (ui.text_width(&exp_lbl, 12.5, Font::Medium) + if compact_port { 14.0 } else { 18.0 }).max(30.0);
-                let (exp_slot, rest_exp) = ui.trail(rest_next, exp_w + 4.0);
-                let exp_r = Rect::new(if ui.state.rtl { exp_slot.x + 4.0 } else { exp_slot.x }, r.y + (r.h - 28.0) / 2.0, exp_w, 28.0);
-                let exp_on = self.port.open && self.port.active_tab() == super::port::Tab::Export;
-                let exp_hov = ui.hover(exp_r);
-                if exp_hov || exp_on {
-                    ui.canvas.fill_round_rect(exp_r, 6.0, if exp_on { t.series.with_alpha(0.16) } else { t.wash });
-                }
-                if exp_hov {
-                    ui.set_cursor(modeldive_ui::Cursor::Hand);
-                }
-                ui.label_center(exp_r, &exp_lbl, 12.5, Font::Medium, if exp_on { t.series_strong } else if exp_hov { t.ink } else { t.ink2 });
-                let exp_tip = lang::shortcuts(lang::tr_s("Export report, workspace bundle, notes or recipes (⇧⌘E)"));
-                if exp_hov {
-                    ui.tooltip(exp_r, exp_tip.clone());
-                }
-                if ui.clicked(exp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, exp_r, &exp_tip, exp_on) {
-                    self.close_overlays();
-                    self.port.show(super::port::Tab::Export);
-                }
-                exclude.push(exp_r);
+                // Subtle vertical divider separating Mode/Tour from Advanced workspace tools.
+                let (div2, r_after_div) = ui.trail(rest_next, 14.0);
+                draw_topbar_divider(ui, div2, t.border.with_alpha(0.65));
+                rest_next = r_after_div;
 
-                let imp_lbl = if compact_port {
-                    "↓".to_string()
-                } else {
-                    format!("↓ {}", lang::tr_s("Import"))
+                // 5. Unified framed utility pill: [Split | Import | Export] with crisp vector icons.
+                let show_split = r.w >= 960.0 && (!self.showing_welcome || self.ctx.model.is_some());
+                let compact_tools = r.w < 1180.0;
+                let sp_txt = lang::tr_s("Split");
+                let imp_txt = lang::tr_s("Import");
+                let exp_txt = lang::tr_s("Export");
+                let mut seg_w = |txt: &str| -> f32 {
+                    if compact_tools {
+                        32.0
+                    } else {
+                        (12.0 + 5.0 + ui.text_width(txt, 12.0, Font::Medium) + 18.0).max(66.0)
+                    }
                 };
-                let imp_w = (ui.text_width(&imp_lbl, 12.5, Font::Medium) + if compact_port { 14.0 } else { 18.0 }).max(30.0);
-                let (imp_slot, rest3) = ui.trail(rest_exp, imp_w + 4.0);
-                let imp_r = Rect::new(if ui.state.rtl { imp_slot.x + 4.0 } else { imp_slot.x }, r.y + (r.h - 28.0) / 2.0, imp_w, 28.0);
-                let imp_on = self.port.open && self.port.active_tab() == super::port::Tab::Import;
-                let imp_hov = ui.hover(imp_r);
-                if imp_hov || imp_on {
-                    ui.canvas.fill_round_rect(imp_r, 6.0, if imp_on { t.series.with_alpha(0.16) } else { t.wash });
-                }
-                if imp_hov {
-                    ui.set_cursor(modeldive_ui::Cursor::Hand);
-                }
-                ui.label_center(imp_r, &imp_lbl, 12.5, Font::Medium, if imp_on { t.series_strong } else if imp_hov { t.ink } else { t.ink2 });
-                let imp_tip = lang::shortcuts(lang::tr_s("Import workspace bundle, model, notes or recipes (⇧⌘I)"));
-                if imp_hov {
-                    ui.tooltip(imp_r, imp_tip.clone());
-                }
-                if ui.clicked(imp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, imp_r, &imp_tip, imp_on) {
-                    self.close_overlays();
-                    self.port.show(super::port::Tab::Import);
-                }
-                exclude.push(imp_r);
-                rest_next = rest3;
+                let sp_w = if show_split { seg_w(sp_txt) } else { 0.0 };
+                let imp_w = seg_w(imp_txt);
+                let exp_w = seg_w(exp_txt);
+                let group_w = sp_w + imp_w + exp_w;
+                let (grp_slot, r_after_grp) = ui.trail(rest_next, group_w + 6.0);
+                let grp_r = Rect::new(if ui.state.rtl { grp_slot.x + 6.0 } else { grp_slot.x }, ctrl_y, group_w, ctrl_h);
+                ui.canvas.fill_round_rect(grp_r, 8.0, t.surface);
+                ui.canvas.stroke_round_rect(grp_r, 8.0, 1.0, t.border.with_alpha(0.75));
 
-                // Split-pane toggle (crisp vector split glyph + Split, ⌘\) when viewing any view.
-                // Drawing the split glyph directly avoids a ~4.5 ms CoreText fallback font cascade on U+25EB.
-                if r.w >= 960.0 && (!self.showing_welcome || self.ctx.model.is_some()) {
+                // Carve segments in reading order from leading edge of `grp_r` (mirrors automatically in RTL).
+                let mut lead_dx = 0.0;
+                if show_split {
+                    let sp_r = ui.at(grp_r, lead_dx, sp_w, grp_r.y, grp_r.h);
+                    lead_dx += sp_w;
                     let split_on = self.split_view.is_some();
-                    let show_txt = r.w >= 1140.0;
-                    let sp_txt = lang::tr_s("Split");
-                    let icon_w = 12.0;
-                    let txt_w = if show_txt { ui.text_width(sp_txt, 12.5, Font::Medium) } else { 0.0 };
-                    let sp_w = if show_txt { (icon_w + 5.0 + txt_w + 16.0).max(58.0) } else { 30.0 };
-                    let (sp_slot, r_after) = ui.trail(rest_next, sp_w + 4.0);
-                    let sp_r = Rect::new(if ui.state.rtl { sp_slot.x + 4.0 } else { sp_slot.x }, r.y + (r.h - 28.0) / 2.0, sp_w, 28.0);
                     let sphov = ui.hover(sp_r);
                     if sphov || split_on {
-                        ui.canvas.fill_round_rect(sp_r, 6.0, if split_on { t.series.with_alpha(0.16) } else { t.wash });
+                        ui.canvas.fill_round_rect(sp_r.pad(2.0, 2.0, 2.0, 2.0), 6.0, if split_on { t.series.with_alpha(0.16) } else { t.wash });
                     }
                     if sphov {
-                        ui.set_cursor(modeldive_ui::Cursor::Hand);
+                        ui.set_cursor(Cursor::Hand);
                     }
                     let sp_col = if split_on { t.series_strong } else if sphov { t.ink } else { t.ink2 };
-                    let glyph_r = if show_txt {
-                        ui.at(sp_r, 8.0, icon_w, sp_r.y + (sp_r.h - 10.0) * 0.5, 10.0)
+                    let icon_w = 12.0;
+                    if compact_tools {
+                        let glyph_r = Rect::new(sp_r.x + (sp_r.w - icon_w) * 0.5, sp_r.y + (sp_r.h - 10.0) * 0.5, icon_w, 10.0);
+                        ui.canvas.stroke_round_rect(glyph_r, 2.0, 1.25, sp_col);
+                        ui.canvas.fill_rect(Rect::new((glyph_r.x + icon_w * 0.5).round(), glyph_r.y + 1.0, 1.0, 8.0), sp_col);
                     } else {
-                        Rect::new(sp_r.x + (sp_r.w - icon_w) * 0.5, sp_r.y + (sp_r.h - 10.0) * 0.5, icon_w, 10.0)
-                    };
-                    ui.canvas.stroke_round_rect(glyph_r, 2.0, 1.2, sp_col);
-                    ui.canvas.fill_rect(Rect::new((glyph_r.x + icon_w * 0.5).round(), glyph_r.y + 1.0, 1.0, 8.0), sp_col);
-                    if show_txt {
-                        ui.label(ui.at(sp_r, 8.0 + icon_w + 5.0, txt_w + 2.0, sp_r.y, sp_r.h), sp_txt, 12.5, Font::Medium, sp_col);
+                        let tw = ui.text_width(sp_txt, 12.0, Font::Medium);
+                        let dx = ((sp_r.w - (icon_w + 5.0 + tw)) * 0.5).max(8.0);
+                        let glyph_r = ui.at(sp_r, dx, icon_w, sp_r.y + (sp_r.h - 10.0) * 0.5, 10.0);
+                        ui.canvas.stroke_round_rect(glyph_r, 2.0, 1.25, sp_col);
+                        ui.canvas.fill_rect(Rect::new((glyph_r.x + icon_w * 0.5).round(), glyph_r.y + 1.0, 1.0, 8.0), sp_col);
+                        ui.label(ui.at(sp_r, dx + icon_w + 5.0, tw + 2.0, sp_r.y, sp_r.h), sp_txt, 12.0, Font::Medium, sp_col);
                     }
                     let sptip = lang::shortcuts(lang::tr_s("Open a synced side-by-side companion view (⌘\\)"));
                     if sphov {
@@ -262,24 +314,96 @@ impl Studio {
                     if ui.clicked(sp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, sp_r, &sptip, split_on) {
                         self.toggle_split();
                     }
-                    exclude.push(sp_r);
-                    rest_next = r_after;
+                    // Inner divider after Split
+                    let sep = ui.at(grp_r, lead_dx, 1.0, grp_r.y + 6.0, grp_r.h - 12.0);
+                    ui.canvas.fill_rect(sep, t.border.with_alpha(0.65));
                 }
 
-                // Quiet borderless "Search ⌘K" trigger on roomy windows in Advanced mode.
+                // Import segment
+                let imp_r = ui.at(grp_r, lead_dx, imp_w, grp_r.y, grp_r.h);
+                lead_dx += imp_w;
+                let imp_on = self.port.open && self.port.active_tab() == super::port::Tab::Import;
+                let imp_hov = ui.hover(imp_r);
+                if imp_hov || imp_on {
+                    ui.canvas.fill_round_rect(imp_r.pad(2.0, 2.0, 2.0, 2.0), 6.0, if imp_on { t.series.with_alpha(0.16) } else { t.wash });
+                }
+                if imp_hov {
+                    ui.set_cursor(Cursor::Hand);
+                }
+                let imp_col = if imp_on { t.series_strong } else if imp_hov { t.ink } else { t.ink2 };
+                if compact_tools {
+                    draw_tray_arrow(ui, Rect::new(imp_r.x + (imp_r.w - 12.0) * 0.5, imp_r.y + (imp_r.h - 12.0) * 0.5, 12.0, 12.0), false, imp_col);
+                } else {
+                    let tw = ui.text_width(imp_txt, 12.0, Font::Medium);
+                    let dx = ((imp_r.w - (12.0 + 5.0 + tw)) * 0.5).max(8.0);
+                    draw_tray_arrow(ui, ui.at(imp_r, dx, 12.0, imp_r.y + (imp_r.h - 12.0) * 0.5, 12.0), false, imp_col);
+                    ui.label(ui.at(imp_r, dx + 17.0, tw + 2.0, imp_r.y, imp_r.h), imp_txt, 12.0, Font::Medium, imp_col);
+                }
+                let imp_tip = lang::shortcuts(lang::tr_s("Import workspace bundle, model, notes or recipes (⇧⌘I)"));
+                if imp_hov {
+                    ui.tooltip(imp_r, imp_tip.clone());
+                }
+                if ui.clicked(imp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, imp_r, &imp_tip, imp_on) {
+                    self.close_overlays();
+                    self.port.show(super::port::Tab::Import);
+                }
+                let sep2 = ui.at(grp_r, lead_dx, 1.0, grp_r.y + 6.0, grp_r.h - 12.0);
+                ui.canvas.fill_rect(sep2, t.border.with_alpha(0.65));
+
+                // Export segment
+                let exp_r = ui.at(grp_r, lead_dx, exp_w, grp_r.y, grp_r.h);
+                let exp_on = self.port.open && self.port.active_tab() == super::port::Tab::Export;
+                let exp_hov = ui.hover(exp_r);
+                if exp_hov || exp_on {
+                    ui.canvas.fill_round_rect(exp_r.pad(2.0, 2.0, 2.0, 2.0), 6.0, if exp_on { t.series.with_alpha(0.16) } else { t.wash });
+                }
+                if exp_hov {
+                    ui.set_cursor(Cursor::Hand);
+                }
+                let exp_col = if exp_on { t.series_strong } else if exp_hov { t.ink } else { t.ink2 };
+                if compact_tools {
+                    draw_tray_arrow(ui, Rect::new(exp_r.x + (exp_r.w - 12.0) * 0.5, exp_r.y + (exp_r.h - 12.0) * 0.5, 12.0, 12.0), true, exp_col);
+                } else {
+                    let tw = ui.text_width(exp_txt, 12.0, Font::Medium);
+                    let dx = ((exp_r.w - (12.0 + 5.0 + tw)) * 0.5).max(8.0);
+                    draw_tray_arrow(ui, ui.at(exp_r, dx, 12.0, exp_r.y + (exp_r.h - 12.0) * 0.5, 12.0), true, exp_col);
+                    ui.label(ui.at(exp_r, dx + 17.0, tw + 2.0, exp_r.y, exp_r.h), exp_txt, 12.0, Font::Medium, exp_col);
+                }
+                let exp_tip = lang::shortcuts(lang::tr_s("Export report, workspace bundle, notes or recipes (⇧⌘E)"));
+                if exp_hov {
+                    ui.tooltip(exp_r, exp_tip.clone());
+                }
+                if ui.clicked(exp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, exp_r, &exp_tip, exp_on) {
+                    self.close_overlays();
+                    self.port.show(super::port::Tab::Export);
+                }
+                exclude.push(grp_r);
+                rest_next = r_after_grp;
+
+                // 6. Sleek inset command-palette pill: `[🔍 Search   ⌘K]` on roomy windows.
                 if r.w >= 1220.0 {
-                    let search_lbl = format!("{} {}K", lang::tr_s("Search"), lang::MOD);
-                    let sw = (ui.text_width(&search_lbl, 12.0, Font::Regular) + 18.0).clamp(72.0, 136.0);
-                    let (s_slot, r_after) = ui.trail(rest_next, sw + 4.0);
-                    let s_r = Rect::new(if ui.state.rtl { s_slot.x + 4.0 } else { s_slot.x }, r.y + (r.h - 28.0) / 2.0, sw, 28.0);
+                    let search_txt = lang::tr_s("Search");
+                    let kbd = format!("{}K", lang::MOD);
+                    let txt_w = ui.text_width(search_txt, 12.0, Font::Regular);
+                    let kbd_w = (ui.text_width(&kbd, 10.5, Font::Medium) + 10.0).max(26.0);
+                    let sw = (10.0 + 12.0 + 6.0 + txt_w + 12.0 + kbd_w + 8.0).clamp(112.0, 168.0);
+                    let (s_slot, r_after) = ui.trail(rest_next, sw + 8.0);
+                    let s_r = Rect::new(if ui.state.rtl { s_slot.x + 8.0 } else { s_slot.x }, ctrl_y, sw, ctrl_h);
                     let shov = ui.hover(s_r);
+                    ui.canvas.fill_round_rect(s_r, 8.0, if shov { t.wash } else { t.inset });
+                    ui.canvas.stroke_round_rect(s_r, 8.0, 1.0, t.border.with_alpha(if shov { 0.95 } else { 0.68 }));
                     if shov {
-                        ui.canvas.fill_round_rect(s_r, 6.0, t.wash);
-                        ui.set_cursor(modeldive_ui::Cursor::Hand);
+                        ui.set_cursor(Cursor::Hand);
                         ui.tooltip(s_r, lang::shortcuts(&lang::tr("Search all views, workflows, and actions (⌘K)")));
                     }
-                    ui.label_center(s_r, &search_lbl, 12.0, Font::Regular, if shov { t.ink } else { t.muted });
-                    if ui.clicked(s_r) {
+                    let scol = if shov { t.ink } else { t.muted };
+                    draw_search_icon(ui, ui.at(s_r, 9.0, 12.0, s_r.y + (s_r.h - 12.0) * 0.5, 12.0), scol);
+                    ui.label(ui.at(s_r, 26.0, txt_w + 4.0, s_r.y, s_r.h), search_txt, 12.0, Font::Regular, if shov { t.ink } else { t.ink2 });
+                    let key_r = ui.at(s_r, s_r.w - kbd_w - 6.0, kbd_w, s_r.y + (s_r.h - 18.0) * 0.5, 18.0);
+                    ui.canvas.fill_round_rect(key_r, 4.5, t.surface);
+                    ui.canvas.stroke_round_rect(key_r, 4.5, 1.0, t.border.with_alpha(0.75));
+                    ui.label_center(key_r, &kbd, 10.5, Font::Medium, t.muted);
+                    if ui.clicked(s_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, s_r, search_txt, self.palette.open) {
                         if !self.palette.open {
                             self.close_overlays();
                         }
@@ -301,15 +425,15 @@ impl Studio {
                     format!("v{}", rel.version)
                 };
                 let txt_w = ui.text_width(&ulbl, 12.0, Font::Bold);
-                let uw = (txt_w + 28.0).clamp(62.0, 152.0);
+                let uw = (txt_w + 30.0).clamp(64.0, 156.0);
                 let (u_slot, r_after) = ui.trail(rest_next, uw + 6.0);
-                let u_r = Rect::new(if ui.state.rtl { u_slot.x + 6.0 } else { u_slot.x }, r.y + (r.h - 28.0) / 2.0, uw, 28.0);
+                let u_r = Rect::new(if ui.state.rtl { u_slot.x + 6.0 } else { u_slot.x }, ctrl_y, uw, ctrl_h);
                 let uhov = ui.hover(u_r);
-                ui.canvas.fill_round_rect(u_r, 6.0, t.good.with_alpha(if uhov || self.ctx.update.modal_open { 0.24 } else { 0.14 }));
-                ui.canvas.stroke_round_rect(u_r, 6.0, 1.0, t.good.with_alpha(if uhov || self.ctx.update.modal_open { 0.60 } else { 0.32 }));
+                ui.canvas.fill_round_rect(u_r, 8.0, t.good.with_alpha(if uhov || self.ctx.update.modal_open { 0.24 } else { 0.14 }));
+                ui.canvas.stroke_round_rect(u_r, 8.0, 1.0, t.good.with_alpha(if uhov || self.ctx.update.modal_open { 0.62 } else { 0.34 }));
                 let utip = lang::trf("ModelDive {} is available — click to download & install", &[&rel.version]);
                 if uhov {
-                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    ui.set_cursor(Cursor::Hand);
                     ui.tooltip(u_r, utip.clone());
                 }
                 let icon_box = ui.at(u_r, 8.0, 10.0, u_r.y + (u_r.h - 10.0) * 0.5, 10.0);
@@ -326,14 +450,13 @@ impl Studio {
         } else {
             // Narrow window (< 760 pt): expose Tour, Import, Export, Split, Search & Update inside a compact `⋯` overflow menu.
             let more_w = 32.0;
-            let (m_slot, rest2) = ui.trail(rest, more_w + 4.0);
-            let more_r = Rect::new(if ui.state.rtl { m_slot.x + 4.0 } else { m_slot.x }, r.y + (r.h - 28.0) / 2.0, more_w, 28.0);
+            let (m_slot, rest2) = ui.trail(rest, more_w + 6.0);
+            let more_r = Rect::new(if ui.state.rtl { m_slot.x + 6.0 } else { m_slot.x }, ctrl_y, more_w, ctrl_h);
             let mhov = ui.hover(more_r);
-            if mhov || self.topbar_overflow {
-                ui.canvas.fill_round_rect(more_r, 6.0, if self.topbar_overflow { t.series.with_alpha(0.16) } else { t.wash });
-            }
+            ui.canvas.fill_round_rect(more_r, 8.0, if self.topbar_overflow { t.series.with_alpha(0.16) } else if mhov { t.wash } else { t.surface });
+            ui.canvas.stroke_round_rect(more_r, 8.0, 1.0, if self.topbar_overflow { t.series.with_alpha(0.45) } else { t.border.with_alpha(0.75) });
             if mhov {
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                ui.set_cursor(Cursor::Hand);
             }
             ui.label_center(more_r, "⋯", 16.0, Font::Bold, if self.topbar_overflow { t.series_strong } else if mhov { t.ink } else { t.ink2 });
             if self.ctx.update.visible_update(&self.ctx.settings).is_some() {

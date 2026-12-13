@@ -1329,7 +1329,12 @@ impl View for ModelCard {
         y += 76.0;
         let fw = (r.w - 140.0).clamp(160.0, 460.0);
         if self.save.is_empty() {
-            self.save = std::env::temp_dir().join(format!("{}-card.md", card.title.replace(['/', ' '], "_"))).display().to_string();
+            let stem = card.title.replace(['/', '\\', ' ', ':'], "_");
+            let base = std::env::var_os("HOME")
+                .or_else(|| std::env::var_os("USERPROFILE"))
+                .map(|h| std::path::PathBuf::from(h).join("Documents"))
+                .unwrap_or_else(|| std::path::PathBuf::from("."));
+            self.save = base.join(format!("{stem}-card.md")).display().to_string();
         }
         crate::components::act::text_field(ui, "save", id("card-save"), ui.at(r, 0.0, fw, y, 30.0), &mut self.save, &tr("Save as… (path ending in .md)"));
         if crate::components::act::button_enabled(ui, "save", ui.at(r, fw + 10.0, 120.0, y, 30.0), &tr("Save Markdown"), ButtonKind::Normal, !self.save.trim().is_empty()) {

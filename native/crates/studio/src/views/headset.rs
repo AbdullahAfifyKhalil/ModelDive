@@ -5,10 +5,11 @@
 
 use std::sync::Arc;
 
-use crate::lang::{mark, tr, trf};
+use crate::components::motion_previews::{self, PreviewKind};
+use crate::lang::{mark, tr, tr_s, trf};
 use modeldive_core::{obj, Json};
 use modeldive_ui::canvas::{Color, Rect};
-use modeldive_ui::{ButtonKind, Font, Ui};
+use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::{ActionSpec, View};
 use crate::xr::{qr::Qr, Cmd};
@@ -176,38 +177,180 @@ impl View for Headset {
         let t = ui.theme.clone();
         let r = super::header(ui, r, &tr("Headset"), &tr("See the model in 3-D in a VR or AR headset and walk inside it while you work here: the headset's browser opens a page this app serves (WebXR, no app to install), and every selection, view change and live run stays in step both ways. Works with Meta Quest, Apple Vision Pro, Android XR, Pico, PC VR headsets and any second browser."));
         let on = ctx.xr.settings.on;
-        let mut y = r.y;
-        let sw = ui.button_width(&tr("Turn off")).max(ui.button_width(&tr("Turn on"))).max(96.0);
-        if ui.button(ui.at(r, 0.0, sw, y, 30.0), &if on { tr("Turn off") } else { tr("Turn on") }, if on { ButtonKind::Normal } else { ButtonKind::Primary }) {
-            ctx.xr.settings.on = !on;
-            ctx.xr.error = None;
-        }
         let info = ctx.xr.info.clone();
-        let status = match (&info, &ctx.xr.error) {
-            (_, Some(e)) if on => (format!("⚠ {e}"), t.critical),
-            (Some(i), _) => (trf("● On · {} · {} watching", &[&if i.https { tr("HTTPS on the network") } else { tr("HTTP only") }, &i.peers.len()]), t.good),
-            (None, _) if on => (tr("Starting…"), t.muted),
-            _ => (tr("○ Off"), t.muted),
+        let accent = Color::hex(0x06B6D4);
+        let mut toggle_xr = false;
+
+        // Top Framed Headset Control Strip.
+        let ctrl_r = Rect::new(r.x, r.y, r.w, 50.0);
+        ui.canvas.fill_round_rect(ctrl_r, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(ctrl_r, 10.0, 1.0, if on { t.good.with_alpha(0.40) } else { t.border });
+        let ch = ctrl_r.pad(14.0, 10.0, 14.0, 10.0);
+        let sw = ui.button_width(&tr("Turn off")).max(ui.button_width(&tr("Turn on"))).max(102.0);
+        if ui.button(ui.at(ch, 0.0, sw, ch.y, 30.0), &if on { tr("Turn off") } else { tr("Turn on") }, if on { ButtonKind::Normal } else { ButtonKind::Primary }) {
+            toggle_xr = true;
+        }
+        let (st_txt, st_col, st_live) = match (&info, &ctx.xr.error) {
+            (_, Some(e)) if on => (format!("⚠ {e}"), t.critical, false),
+            (Some(i), _) => (trf("Live · {} · {} watching", &[&if i.https { tr("HTTPS") } else { tr("HTTP") }, &i.peers.len()]), t.good, true),
+            (None, _) if on => (tr("Starting WebXR server…"), t.muted, false),
+            _ => (tr("Headset mode off · No app install needed"), t.muted, false),
         };
-        ui.label(ui.at(r, sw + 14.0, (r.w - sw - 14.0).max(80.0), y, 30.0), &status.0, 13.0, Font::Medium, status.1);
-        y += 44.0;
+        let sp_w = (ui.text_width(&st_txt, 11.5, Font::Medium) + 26.0).min((ch.w - sw - 16.0).max(80.0));
+        let sp_r = ui.at(ch, sw + 12.0, sp_w, ch.y + 3.0, 24.0);
+        ui.canvas.fill_round_rect(sp_r, 12.0, st_col.with_alpha(if t.dark { 0.18 } else { 0.10 }));
+        ui.canvas.stroke_round_rect(sp_r, 12.0, 1.0, st_col.with_alpha(0.30));
+        let dot = ui.at(sp_r, 9.0, 7.0, sp_r.y + 8.5, 7.0);
+        ui.canvas.fill_circle(dot.x + 3.5, dot.y + 3.5, 3.2, if st_live { st_col } else { st_col.with_alpha(0.55) });
+        ui.label(ui.at(sp_r, 20.0, (sp_r.w - 26.0).max(20.0), sp_r.y, sp_r.h), &st_txt, 11.5, Font::Medium, st_col);
+
+        let rest_r = Rect::new(r.x, ctrl_r.bottom() + 12.0, r.w, (r.bottom() - ctrl_r.bottom() - 12.0).max(120.0));
         let Some(info) = info else {
-            let steps = [
-                tr("1. Turn on headset mode."),
-                tr("2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code)."),
-                tr("3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns."),
-                tr("With a USB cable (Quest, Android XR): turn on developer mode in the headset once; the app forwards the port by itself, then open http://localhost:47801 in the headset."),
-            ];
-            for s in steps {
-                let h = ui.paragraph(Rect::new(r.x, y, r.w.min(720.0), 200.0), &s, 13.0, Font::Regular, t.ink2);
-                y += h + 8.0;
+            let guide = motion_previews::guide_for("Headset");
+            ui.scroll(id("headset-off-scroll"), rest_r, |ui, a| {
+                let col_w = a.w.max(240.0);
+                let stacked = col_w < 680.0;
+                let cpad = 18.0;
+                let inner_w = (col_w - cpad * 2.0).max(200.0);
+                let stage_w = if stacked { inner_w } else { (inner_w * 0.44).clamp(240.0, 380.0) };
+                let info_w = if stacked { inner_w } else { (inner_w - stage_w - 22.0).max(220.0) };
+                let head = tr_s(guide.headline);
+                let sum = tr_s(guide.summary);
+                let hlines = ui.text.wrap(head, info_w, 16.5, Font::Bold, ui.canvas.scale);
+                let hh = hlines.len().max(1) as f32 * 22.0;
+                let slines = ui.text.wrap(sum, info_w, 12.5, Font::Regular, ui.canvas.scale);
+                let sh = slines.len().max(1) as f32 * 18.5;
+                let bh: f32 = guide.bullets.iter().map(|b| ui.text.wrap(tr_s(b), (info_w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale).len().max(1) as f32 * 17.5 + 4.0).sum();
+                let info_h = 26.0 + hh + 6.0 + sh + 10.0 + bh;
+                let stage_h = if stacked { 172.0 } else { info_h.max(200.0) };
+                let top_h = if stacked { stage_h + 16.0 + info_h } else { stage_h.max(info_h) };
+                let hero_h = cpad + top_h + 16.0 + 26.0 + cpad;
+                let hero = Rect::new(a.x, a.y, col_w, hero_h);
+                ui.canvas.fill_round_rect(hero, 14.0, t.surface);
+                ui.canvas.stroke_round_rect(hero, 14.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
+
+                let inner = Rect::new(hero.x + cpad, hero.y + cpad, inner_w, hero_h - cpad * 2.0);
+                let (stage_r, info_r) = if stacked {
+                    (Rect::new(inner.x, inner.y, stage_w, stage_h), Rect::new(inner.x, inner.y + stage_h + 16.0, info_w, info_h))
+                } else {
+                    (ui.at(inner, 0.0, stage_w, inner.y, stage_h), ui.at(inner, stage_w + 22.0, info_w, inner.y, top_h))
+                };
+                motion_previews::draw_preview(ui, stage_r, PreviewKind::HeadsetVr, accent, guide.badge);
+
+                let mut iy = info_r.y;
+                let tag = tr("WebXR · Zero App Install");
+                let tw = (ui.text_width(&tag, 10.5, Font::Bold) + 18.0).min(info_r.w);
+                let pr = ui.at(info_r, 0.0, tw, iy, 20.0);
+                ui.canvas.fill_round_rect(pr, 10.0, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
+                ui.canvas.stroke_round_rect(pr, 10.0, 1.0, accent.with_alpha(0.32));
+                ui.label_center(pr, &tag, 10.5, Font::Bold, if t.dark { accent.mix(Color::WHITE, 0.25) } else { accent });
+                iy += 26.0;
+                for l in &hlines {
+                    ui.label(Rect::new(info_r.x, iy, info_r.w, 22.0), l, 16.5, Font::Bold, t.ink);
+                    iy += 22.0;
+                }
+                iy += 4.0;
+                for l in &slines {
+                    ui.label(Rect::new(info_r.x, iy, info_r.w, 18.5), l, 12.5, Font::Regular, t.ink2);
+                    iy += 18.5;
+                }
+                iy += 10.0;
+                for b in &guide.bullets {
+                    let bt = tr_s(b);
+                    let blines = ui.text.wrap(bt, (info_r.w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale);
+                    let dot = ui.at(info_r, 0.0, 14.0, iy + 2.0, 14.0);
+                    ui.canvas.fill_circle(dot.x + 7.0, dot.y + 7.0, 6.5, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
+                    let ck = if t.dark { accent.mix(Color::WHITE, 0.28) } else { accent };
+                    ui.canvas.line(dot.x + 4.4, dot.y + 7.1, dot.x + 6.4, dot.y + 9.2, 1.4, ck);
+                    ui.canvas.line(dot.x + 6.4, dot.y + 9.2, dot.x + 10.0, dot.y + 5.0, 1.4, ck);
+                    for (li, bl) in blines.iter().enumerate() {
+                        ui.label(ui.at(info_r, 20.0, (info_r.w - 20.0).max(80.0), iy + li as f32 * 17.5, 17.5), bl, 12.0, Font::Regular, t.ink);
+                    }
+                    iy += blines.len().max(1) as f32 * 17.5 + 4.0;
+                }
+
+                // Single-line supported headsets chip strip at the bottom of hero card.
+                let hy = inner.y + top_h + 16.0;
+                ui.canvas.fill_rect(Rect::new(inner.x, hy - 8.0, inner.w, 1.0), t.border.with_alpha(0.5));
+                let headsets = ["Meta Quest", "Apple Vision Pro", "Android XR", "Pico", "PC VR", "Second Browser"];
+                let hws: Vec<f32> = headsets.iter().map(|s| ui.text_width(s, 11.0, Font::Medium) + 20.0).collect();
+                let htot: f32 = hws.iter().sum::<f32>() + (headsets.len() - 1) as f32 * 6.0;
+                crate::components::hstrip(ui, id("headset-compat-strip"), Rect::new(inner.x, hy, inner.w, 24.0), htot, t.surface, |ui, sr, sx| {
+                    let mut ox = 0.0f32;
+                    for (&lbl, &w) in headsets.iter().zip(&hws) {
+                        let cr = ui.at(sr, ox - sx, w, sr.y + 1.0, 22.0);
+                        ui.canvas.fill_round_rect(cr, 11.0, t.chrome);
+                        ui.canvas.stroke_round_rect(cr, 11.0, 1.0, t.border.with_alpha(0.75));
+                        ui.label_center(cr, lbl, 11.0, Font::Medium, t.ink2);
+                        ox += w + 6.0;
+                    }
+                });
+
+                // 3-Step Visual Setup Cards.
+                let mut y = hero.bottom() + 16.0;
+                ui.label(Rect::new(a.x, y, col_w, 18.0), &tr("How to connect in 3 steps").to_uppercase(), 10.5, Font::Bold, t.muted);
+                y += 22.0;
+                let steps = [
+                    ("1", tr("Turn on headset mode"), tr("Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB."), Color::hex(0x3B82F6)),
+                    ("2", tr("Scan QR or enter 4-digit code"), tr("Open your headset's browser, scan the QR code, or type the short local URL."), Color::hex(0x06B6D4)),
+                    ("3", tr("Walk, pinch & inspect in 3-D"), tr("Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns."), Color::hex(0x10B981)),
+                ];
+                let cols = if col_w >= 640.0 { 3 } else { 1 };
+                let ch_card = if cols == 3 { 112.0 } else { 88.0 };
+                let gap = 10.0;
+                let cw = (col_w - gap * (cols - 1) as f32) / cols as f32;
+                for (i, (num, title, desc, col)) in steps.iter().enumerate() {
+                    let cr = if cols == 3 {
+                        ui.at(Rect::new(a.x, y, col_w, ch_card), i as f32 * (cw + gap), cw, y, ch_card)
+                    } else {
+                        Rect::new(a.x, y + i as f32 * (ch_card + gap), col_w, ch_card)
+                    };
+                    ui.canvas.fill_round_rect(cr, 10.0, t.surface);
+                    ui.canvas.stroke_round_rect(cr, 10.0, 1.0, t.border);
+                    let badge_r = ui.at(cr, 12.0, 24.0, cr.y + 12.0, 24.0);
+                    ui.canvas.fill_round_rect(badge_r, 12.0, col.with_alpha(if t.dark { 0.24 } else { 0.14 }));
+                    ui.label_center(badge_r, num, 11.5, Font::Bold, *col);
+                    ui.label(ui.at(cr, 44.0, (cr.w - 56.0).max(40.0), cr.y + 14.0, 18.0), title, 12.5, Font::Bold, t.ink);
+                    ui.paragraph(ui.at(cr, 12.0, (cr.w - 24.0).max(60.0), cr.y + 44.0, cr.h - 50.0), desc, 11.5, Font::Regular, t.ink2);
+                }
+                y += if cols == 3 { ch_card } else { 3.0 * ch_card + 2.0 * gap } + 12.0;
+
+                // USB Direct Cable Card (Quest & Android XR).
+                let usb_r = Rect::new(a.x, y, col_w, 60.0);
+                ui.canvas.fill_round_rect(usb_r, 10.0, t.chrome);
+                ui.canvas.stroke_round_rect(usb_r, 10.0, 1.0, t.border);
+                let uic = ui.at(usb_r, 14.0, 28.0, usb_r.y + 16.0, 28.0);
+                let ucol = Color::hex(0x8B5CF6);
+                ui.canvas.fill_round_rect(uic, 7.0, ucol.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                ui.canvas.line(uic.x + 8.0, uic.y + 14.0, uic.x + 20.0, uic.y + 14.0, 1.6, ucol);
+                ui.canvas.fill_circle(uic.x + 8.0, uic.y + 14.0, 2.2, ucol);
+                ui.canvas.fill_round_rect(Rect::new(uic.x + 17.5, uic.y + 11.5, 4.5, 5.0), 1.0, ucol);
+                ui.label(ui.at(usb_r, 52.0, (usb_r.w - 64.0).max(60.0), usb_r.y + 10.0, 18.0), &tr("Zero-latency USB cable mode (Quest & Android XR)"), 12.5, Font::Bold, t.ink);
+                ui.label(ui.at(usb_r, 52.0, (usb_r.w - 64.0).max(60.0), usb_r.y + 30.0, 18.0), &tr("Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset."), 11.5, Font::Regular, t.ink2);
+                usb_r.bottom() - a.y + 16.0
+            });
+            if toggle_xr {
+                ctx.xr.settings.on = !on;
+                ctx.xr.error = None;
             }
             return;
         };
-        // The pairing column: QR, code, link.
-        let col = r.w.min(300.0);
-        let (left, right) = ui.lead(Rect::new(r.x, y, r.w, r.bottom() - y), col);
-        let right = right.pad(if ui.state.rtl { 0.0 } else { 24.0 }, 0.0, if ui.state.rtl { 24.0 } else { 0.0 }, 0.0);
+        if toggle_xr {
+            ctx.xr.settings.on = !on;
+            ctx.xr.error = None;
+        }
+        // The pairing column: QR, code, link inside framed cards.
+        let y = rest_r.y;
+        let col = rest_r.w.min(300.0);
+        let (left_card, right_wrap) = ui.lead(rest_r, col);
+        ui.canvas.fill_round_rect(left_card, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(left_card, 10.0, 1.0, t.border);
+        let left = left_card.inset(14.0);
+        let right_card = right_wrap.pad(if ui.state.rtl { 0.0 } else { 12.0 }, 0.0, if ui.state.rtl { 12.0 } else { 0.0 }, 0.0);
+        ui.canvas.fill_round_rect(right_card, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(right_card, 10.0, 1.0, t.border);
+        let right = right_card.inset(14.0);
+        let _ = y;
         let mut ly = left.y;
         ui.label(Rect::new(left.x, ly, left.w, 20.0), &tr("Scan with the headset"), 13.0, Font::Medium, t.ink);
         ly += 26.0;

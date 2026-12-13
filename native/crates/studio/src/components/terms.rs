@@ -19,6 +19,15 @@ thread_local! {
     static HOVER: Cell<Option<(Rect, &'static str)>> = const { Cell::new(None) };
     static CLICKED: Cell<Option<&'static str>> = const { Cell::new(None) };
     static FOUND: RefCell<HashMap<(&'static str, String), Found>> = RefCell::new(HashMap::new());
+    static HOVER_ENABLED: Cell<bool> = const { Cell::new(true) };
+}
+
+/// Enable or disable inline glossary underlines and floating hover cards for the current frame.
+pub fn set_hover_enabled(on: bool) {
+    HOVER_ENABLED.with(|e| e.set(on));
+    if !on {
+        HOVER.with(|h| h.set(None));
+    }
 }
 
 /// The term hovered this frame (and where), taken by the shell to draw its card.
@@ -50,10 +59,13 @@ fn terms_in(line: &str) -> Found {
 /// `Ui::paragraph`, with glossary terms underlined and explained. Returns the height used.
 pub fn paragraph(ui: &mut Ui, r: Rect, s: &str, size: f32, font: Font, color: modeldive_ui::Color) -> f32 {
     let h = ui.paragraph(r, s, size, font, color);
+    let force = forced();
+    if !HOVER_ENABLED.with(Cell::get) && force.is_none() {
+        return h;
+    }
     let lines = ui.text.wrap(s, r.w, size, font, ui.canvas.scale);
     let lh = size * 1.5;
     let accent = ui.theme.series;
-    let force = forced();
     for (i, line) in lines.iter().enumerate() {
         let y = r.y + i as f32 * lh;
         let lw = ui.text_width(line, size, font);
@@ -106,7 +118,11 @@ pub fn view_for(term: &str) -> Option<&'static str> {
 
 /// Draw the card of the term hovered this frame (call last, above everything).
 pub fn draw_card(ui: &mut Ui, t: f32) {
-    if let Some((anchor, id)) = take_hover() {
+    let hovered = take_hover();
+    if !HOVER_ENABLED.with(Cell::get) && forced().is_none() {
+        return;
+    }
+    if let Some((anchor, id)) = hovered {
         if let Some(term) = glossary::get(id) {
             glossary::term_card(ui, anchor, term, t);
         }

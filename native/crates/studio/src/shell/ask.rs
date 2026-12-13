@@ -103,39 +103,79 @@ impl Studio {
     }
 }
 
-/// An "Ask AI" button in the accent colour, showing the assistant's state: a filled pill when
-/// open, a pulsing dot while thinking, an amber dot when it needs a key. Returns true on click.
+/// Draw a crisp 4-point sparkle glyph centered at `(cx, cy)` with radius `rad`.
+fn draw_sparkle(ui: &mut Ui, cx: f32, cy: f32, rad: f32, col: Color) {
+    let inner = rad * 0.28;
+    let pts = [
+        (cx, cy - rad),
+        (cx + inner, cy - inner),
+        (cx + rad, cy),
+        (cx + inner, cy + inner),
+        (cx, cy + rad),
+        (cx - inner, cy + inner),
+        (cx - rad, cy),
+        (cx - inner, cy - inner),
+    ];
+    for i in 0..8 {
+        ui.canvas.fill_triangle([(cx, cy), pts[i], pts[(i + 1) % 8]], col);
+    }
+}
+
+/// An "Ask AI" pill button in the accent colour, showing the assistant's state: a filled pill when
+/// open, a subtle pulsing inline dot while thinking, or a quiet inline amber dot when setup is
+/// needed. Returns true on click.
 pub fn ask_button(ui: &mut Ui, r: Rect, look: Look, label: &str, tip: &str) -> bool {
     let t = ui.theme.clone();
     let hover = ui.hover(r);
     let filled = matches!(look, Look::Open | Look::Thinking);
+    let rad = 8.0;
     if filled {
-        ui.canvas.fill_round_rect(r, 7.0, t.series);
-    } else if hover {
-        ui.canvas.fill_round_rect(r, 7.0, t.series.with_alpha(0.16));
+        ui.canvas.fill_round_rect(r, rad, t.series);
+        ui.canvas.stroke_round_rect(r, rad, 1.0, t.series_strong.with_alpha(0.35));
+    } else {
+        let bg = if hover { t.series.with_alpha(0.16) } else { t.series.with_alpha(0.08) };
+        let bd = if hover { t.series.with_alpha(0.42) } else { t.series.with_alpha(0.24) };
+        ui.canvas.fill_round_rect(r, rad, bg);
+        ui.canvas.stroke_round_rect(r, rad, 1.0, bd);
     }
     let ink = if filled { Color::WHITE } else { t.series_strong };
-    let text = format!("✦ {label}");
-    ui.label_center(r, &text, 13.0, Font::Medium, ink);
-    let dot_x = if ui.state.rtl { r.x + 9.0 } else { r.right() - 9.0 };
-    match look {
-        Look::Thinking => {
-            if ui.state.reduced_motion {
-                ui.canvas.fill_circle(dot_x, r.y + 8.0, 3.2, Color::WHITE.with_alpha(0.85));
-            } else {
-                let k = (ui.input.time * 3.0).sin() as f32 * 0.5 + 0.5;
-                ui.canvas.fill_circle(dot_x, r.y + 8.0, 2.5 + k * 1.5, Color::WHITE.with_alpha(0.55 + 0.45 * k));
-                ui.state.animating = true;
+    let has_dot = matches!(look, Look::Thinking | Look::NeedsSetup);
+    let icon_w = 12.0;
+    let gap = 6.0;
+    let dot_space = if has_dot { 12.0 } else { 0.0 };
+    let txt_w = ui.text_width(label, 12.5, Font::Medium);
+    let content_w = icon_w + gap + txt_w + dot_space;
+    let start_dx = ((r.w - content_w) * 0.5).max(8.0);
+    let icon_r = ui.at(r, start_dx, icon_w, r.y + (r.h - icon_w) * 0.5, icon_w);
+    draw_sparkle(ui, icon_r.x + icon_r.w * 0.5, icon_r.y + icon_r.h * 0.5, 5.2, ink);
+    ui.label(ui.at(r, start_dx + icon_w + gap, txt_w + 4.0, r.y, r.h), label, 12.5, Font::Medium, ink);
+
+    if has_dot {
+        let dot_r = ui.at(r, start_dx + icon_w + gap + txt_w + 5.0, 6.0, r.y + (r.h - 6.0) * 0.5, 6.0);
+        let dcx = dot_r.x + 3.0;
+        let dcy = dot_r.y + 3.0;
+        match look {
+            Look::Thinking => {
+                if ui.state.reduced_motion {
+                    ui.canvas.fill_circle(dcx, dcy, 3.0, Color::WHITE.with_alpha(0.85));
+                } else {
+                    let k = (ui.input.time * 3.2).sin() as f32 * 0.5 + 0.5;
+                    ui.canvas.fill_circle(dcx, dcy, 2.2 + k * 1.4, Color::WHITE.with_alpha(0.55 + 0.45 * k));
+                    ui.state.animating = true;
+                }
             }
+            Look::NeedsSetup => {
+                ui.canvas.fill_circle(dcx, dcy, 3.2, t.warning.with_alpha(0.24));
+                ui.canvas.fill_circle(dcx, dcy, 2.3, t.warning);
+            }
+            _ => {}
         }
-        Look::NeedsSetup => ui.canvas.fill_circle(dot_x, r.y + 8.0, 3.5, t.warning),
-        _ => {}
     }
     if hover {
         ui.set_cursor(Cursor::Hand);
     }
     ui.tooltip(r, tip.to_string());
-    ui.clicked(r)
+    ui.clicked(r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, r, label, matches!(look, Look::Open))
 }
 
 /// Its tooltip for a state.

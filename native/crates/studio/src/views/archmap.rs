@@ -452,55 +452,131 @@ impl View for ArchMap {
             bx += w + 6.0;
         }
         y += 42.0;
-        // Summary chips.
-        let mut chips = vec![(tr("Format"), tr_dyn(&l.format)), (tr("Files"), l.files.len().to_string()), (tr("Size"), bytes(l.total_bytes() as f64)), (tr("Tensors"), l.tensors.len().to_string()), (tr("Layers"), l.layers.iter().filter(|x| x.number.is_some()).count().to_string())];
+        // Framed Byte-Map Studio Card: summary metrics, interactive byte strip, minimap & legend.
+        let map_card_h = 152.0;
+        let map_card = Rect::new(body.x, y, body.w, map_card_h);
+        ui.canvas.fill_round_rect(map_card, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(map_card, 10.0, 1.0, t.border);
+        let mp = map_card.pad(14.0, 10.0, 14.0, 10.0);
+        let mut my = mp.y;
+
+        // Top bar inside Byte-Map card: icon + title + single-line scrollable summary pills.
+        let ic_r = ui.at(mp, 0.0, 22.0, my + 1.0, 22.0);
+        ui.canvas.fill_round_rect(ic_r, 6.0, t.series.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+        ui.canvas.fill_round_rect(Rect::new(ic_r.x + 4.0, ic_r.y + 5.0, 5.0, 12.0), 1.5, t.series);
+        ui.canvas.fill_round_rect(Rect::new(ic_r.x + 10.5, ic_r.y + 5.0, 7.5, 5.0), 1.5, Color::hex(0x10B981));
+        ui.canvas.fill_round_rect(Rect::new(ic_r.x + 10.5, ic_r.y + 12.0, 7.5, 5.0), 1.5, Color::hex(0x8B5CF6));
+        let map_title = tr("File Byte Map");
+        let mtw = ui.text_width(&map_title, 12.5, Font::Bold) + 10.0;
+        ui.label(ui.at(mp, 28.0, mtw, my + 3.0, 18.0), &map_title, 12.5, Font::Bold, t.ink);
+
+        let mut chips = vec![
+            (tr("Format"), tr_dyn(&l.format).to_uppercase()),
+            (tr("Files"), l.files.len().to_string()),
+            (tr("Size"), bytes(l.total_bytes() as f64)),
+            (tr("Tensors"), l.tensors.len().to_string()),
+            (tr("Layers"), l.layers.iter().filter(|x| x.number.is_some()).count().to_string()),
+        ];
         if let Some(w) = &self.watch {
             chips.push((tr("Watching"), format!("{} · {:.0} s", bytes(w.size as f64), now - w.since)));
         }
-        crate::components::chips(ui, Rect::new(body.x, y, body.w, 24.0), &chips);
-        y += 32.0;
-        // The strip.
-        let strip = Rect::new(body.x, y, body.w, 56.0);
+        let chip_strs: Vec<String> = chips.iter().map(|(k, v)| format!("{k}  {v}")).collect();
+        let cwidths: Vec<f32> = chip_strs.iter().map(|s| ui.text_width(s, 10.5, Font::Mono) + 16.0).collect();
+        let ctotal: f32 = cwidths.iter().sum::<f32>() + (cwidths.len().saturating_sub(1)) as f32 * 6.0;
+        let strip_chips = ui.at(mp, 30.0 + mtw, (mp.w - 30.0 - mtw).max(80.0), my, 24.0);
+        crate::components::hstrip(ui, modeldive_ui::id("archmap-chips-strip"), strip_chips, ctotal, t.surface, |ui, sr, sx| {
+            let mut ox = 0.0f32;
+            for ((k, v), &w) in chips.iter().zip(&cwidths) {
+                let cr = ui.at(sr, ox - sx, w, sr.y + 1.0, 22.0);
+                ui.canvas.fill_round_rect(cr, 11.0, t.chrome);
+                ui.canvas.stroke_round_rect(cr, 11.0, 1.0, t.border.with_alpha(0.75));
+                let kw = ui.text_width(k, 10.5, Font::Medium);
+                ui.label(ui.at(cr, 8.0, kw + 2.0, cr.y, cr.h), k, 10.5, Font::Medium, t.muted);
+                ui.label(ui.at(cr, 12.0 + kw, (cr.w - 18.0 - kw).max(12.0), cr.y, cr.h), v, 10.5, Font::Mono, t.ink);
+                ox += w + 6.0;
+            }
+        });
+        my += 30.0;
+
+        // Interactive byte strip + minimap + single-line scrollable kind legend.
+        let strip = Rect::new(mp.x, my, mp.w, 56.0);
         self.draw_strip(ui, &l, strip, now);
-        y += 56.0 + 6.0;
-        let mini = Rect::new(body.x, y, body.w, 10.0);
+        my += 62.0;
+        let mini = Rect::new(mp.x, my, mp.w, 10.0);
         self.draw_mini(ui, &l, mini);
-        y += 18.0;
-        // Legend of the kinds present.
+        my += 16.0;
         let mut present: Vec<Kind> = l.files[self.file].regions.iter().map(|r| r.kind).collect();
         present.sort_by_key(|k| Kind::ALL.iter().position(|x| x == k));
         present.dedup();
-        let legend: Vec<(String, Color)> = present.iter().map(|&k| (tr(kind_name(k)), kind_color(&t, k))).collect();
-        crate::components::legend(ui, Rect::new(body.x, y, body.w, 18.0), &legend);
-        y += 26.0;
-        // Walkthrough card.
+        let leg_items: Vec<(String, Color)> = present.iter().map(|&k| (tr(kind_name(k)), kind_color(&t, k))).collect();
+        let lwidths: Vec<f32> = leg_items.iter().map(|(s, _)| ui.text_width(s, 10.5, Font::Medium) + 30.0).collect();
+        let ltotal: f32 = lwidths.iter().sum::<f32>() + (lwidths.len().saturating_sub(1)) as f32 * 6.0;
+        crate::components::hstrip(ui, modeldive_ui::id("archmap-legend-strip"), Rect::new(mp.x, my, mp.w, 22.0), ltotal, t.surface, |ui, sr, sx| {
+            let mut ox = 0.0f32;
+            for ((lbl, col), &w) in leg_items.iter().zip(&lwidths) {
+                let cr = ui.at(sr, ox - sx, w, sr.y + 1.0, 20.0);
+                ui.canvas.fill_round_rect(cr, 10.0, col.with_alpha(if t.dark { 0.16 } else { 0.10 }));
+                ui.canvas.fill_round_rect(ui.at(cr, 7.0, 8.0, cr.y + 6.0, 8.0), 2.5, *col);
+                ui.label(ui.at(cr, 19.0, (cr.w - 23.0).max(12.0), cr.y, cr.h), lbl, 10.5, Font::Medium, t.ink2);
+                ox += w + 6.0;
+            }
+        });
+        y = map_card.bottom() + 10.0;
+
+        // Walkthrough banner card with step indicator dots.
         if let Some(i) = self.template {
             let s = steps(templates::TEMPLATES[i].0);
             if let Some(&(_, _, _, text)) = s.get(self.step) {
-                let card = Rect::new(body.x, y, body.w, 70.0);
-                ui.canvas.fill_round_rect(card, 10.0, t.series.with_alpha(if t.dark { 0.16 } else { 0.08 }));
+                let card = Rect::new(body.x, y, body.w, 68.0);
+                ui.canvas.fill_round_rect(card, 10.0, t.series.with_alpha(if t.dark { 0.14 } else { 0.07 }));
+                ui.canvas.stroke_round_rect(card, 10.0, 1.0, t.series.with_alpha(if t.dark { 0.34 } else { 0.24 }));
                 let inner = card.pad(14.0, 10.0, 14.0, 10.0);
-                let bw = 90.0;
-                ui.label(ui.at(inner, 0.0, 200.0, inner.y, 18.0), &trf("Step {} of {}", &[&(self.step + 1), &s.len()]), 11.5, Font::Bold, t.series_strong);
-                ui.paragraph(Rect::new(if ui.state.rtl { inner.x + 2.0 * bw + 20.0 } else { inner.x }, inner.y + 20.0, inner.w - 2.0 * bw - 20.0, 40.0), &tr_dyn(text), 12.5, Font::Regular, t.ink);
-                if ui.button_enabled(ui.at(inner, inner.w - 2.0 * bw - 8.0, bw, inner.y + 12.0, 30.0), &tr("Back"), ButtonKind::Normal, self.step > 0) {
+                let bw = 84.0;
+                let step_lbl = trf("Step {} of {}", &[&(self.step + 1), &s.len()]);
+                let slw = ui.text_width(&step_lbl, 10.5, Font::Bold) + 16.0;
+                let pill_r = ui.at(inner, 0.0, slw, inner.y, 19.0);
+                ui.canvas.fill_round_rect(pill_r, 9.5, t.series.with_alpha(if t.dark { 0.24 } else { 0.14 }));
+                ui.label_center(pill_r, &step_lbl, 10.5, Font::Bold, t.series_strong);
+                // Step progress dots beside pill.
+                let mut dx = slw + 10.0;
+                for si in 0..s.len() {
+                    let active = si == self.step;
+                    let dw = if active { 14.0 } else { 6.0 };
+                    ui.canvas.fill_round_rect(
+                        ui.at(inner, dx, dw, inner.y + 6.5, 6.0),
+                        3.0,
+                        if active { t.series } else if si < self.step { t.series.with_alpha(0.45) } else { t.border },
+                    );
+                    dx += dw + 4.0;
+                }
+                ui.paragraph(
+                    Rect::new(if ui.state.rtl { inner.x + 2.0 * bw + 18.0 } else { inner.x }, inner.y + 24.0, (inner.w - 2.0 * bw - 22.0).max(80.0), 34.0),
+                    &tr_dyn(text),
+                    12.5,
+                    Font::Regular,
+                    t.ink,
+                );
+                if ui.button_enabled(ui.at(inner, inner.w - 2.0 * bw - 8.0, bw, inner.y + 10.0, 28.0), &tr("Back"), ButtonKind::Normal, self.step > 0) {
                     self.step -= 1;
                     self.go_step();
                 }
-                if ui.button_enabled(ui.at(inner, inner.w - bw, bw, inner.y + 12.0, 30.0), &tr("Next"), ButtonKind::Primary, self.step + 1 < s.len()) {
+                if ui.button_enabled(ui.at(inner, inner.w - bw, bw, inner.y + 10.0, 28.0), &tr("Next"), ButtonKind::Primary, self.step + 1 < s.len()) {
                     self.step += 1;
                     self.go_step();
                 }
-                y += 80.0;
+                y = card.bottom() + 10.0;
             }
         }
-        // Three columns: layers, regions, detail.
-        let lower = Rect::new(body.x, y, body.w, (body.bottom() - y).max(120.0));
-        let (layers_r, rest) = ui.lead(lower, (lower.w * 0.24).clamp(200.0, 280.0));
+        // Three framed studio columns: Logical Layers, Regions, and Region Inspector.
+        let lower = Rect::new(body.x, y, body.w, (body.bottom() - y).max(140.0));
+        let gap = 10.0;
+        let (layers_r, rest) = ui.lead(lower, (lower.w * 0.24).clamp(200.0, 276.0));
+        let rest = if ui.state.rtl { rest.pad(0.0, 0.0, gap, 0.0) } else { rest.pad(gap, 0.0, 0.0, 0.0) };
         let (detail_r, regions_r) = ui.trail(rest, (rest.w * 0.42).clamp(280.0, 420.0));
-        self.draw_layers(ui, &l, Rect::new(layers_r.x, layers_r.y, layers_r.w - 12.0, layers_r.h).pad(if ui.state.rtl { 12.0 } else { 0.0 }, 0.0, 0.0, 0.0));
-        self.draw_regions(ui, &l, regions_r.pad(6.0, 0.0, 6.0, 0.0));
-        self.draw_detail(ui, ctx, &l, detail_r.pad(if ui.state.rtl { 0.0 } else { 12.0 }, 0.0, if ui.state.rtl { 12.0 } else { 0.0 }, 0.0));
+        let regions_r = if ui.state.rtl { regions_r.pad(gap, 0.0, 0.0, 0.0) } else { regions_r.pad(0.0, 0.0, gap, 0.0) };
+        self.draw_layers(ui, &l, layers_r);
+        self.draw_regions(ui, &l, regions_r);
+        self.draw_detail(ui, ctx, &l, detail_r);
     }
 
     fn context(&self, ctx: &Ctx) -> String {
@@ -856,19 +932,37 @@ impl ArchMap {
 
     fn draw_layers(&mut self, ui: &mut Ui, l: &Layout, r: Rect) {
         let t = ui.theme.clone();
-        ui.label(Rect::new(r.x, r.y, r.w, 18.0), &tr("Logical layers").to_uppercase(), 10.5, Font::Bold, t.muted);
-        let list = Rect::new(r.x, r.y + 24.0, r.w, r.h - 24.0);
+        ui.canvas.fill_round_rect(r, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(r, 10.0, 1.0, t.border);
+        let p = r.pad(12.0, 10.0, 12.0, 10.0);
+        // Header with crisp stacked-layers vector icon + count pill.
+        let ic = ui.at(p, 0.0, 20.0, p.y, 20.0);
+        ui.canvas.fill_round_rect(ic, 5.0, t.series.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+        ui.canvas.line(ic.x + 5.0, ic.y + 7.0, ic.x + 15.0, ic.y + 7.0, 1.4, t.series);
+        ui.canvas.line(ic.x + 5.0, ic.y + 10.5, ic.x + 15.0, ic.y + 10.5, 1.4, t.series);
+        ui.canvas.line(ic.x + 5.0, ic.y + 14.0, ic.x + 15.0, ic.y + 14.0, 1.4, t.series);
+        let cnt = format!("{}", l.layers.len());
+        let cw = (ui.text_width(&cnt, 10.0, Font::Mono) + 12.0).max(22.0);
+        let cr = ui.at(p, p.w - cw, cw, p.y + 1.0, 18.0);
+        ui.canvas.fill_round_rect(cr, 9.0, t.chrome);
+        ui.label_center(cr, &cnt, 10.0, Font::Mono, t.muted);
+        ui.label(ui.at(p, 26.0, (p.w - 30.0 - cw).max(40.0), p.y + 1.0, 18.0), &tr("Logical layers"), 12.0, Font::Bold, t.ink);
+        ui.canvas.fill_rect(Rect::new(p.x, p.y + 26.0, p.w, 1.0), t.border.with_alpha(0.5));
+
+        let list = Rect::new(p.x, p.y + 32.0, p.w, (p.bottom() - (p.y + 32.0)).max(40.0));
         let fi = self.file;
         let total = extent(l, fi) as f64;
         let mut clicked = None;
         ui.scroll(modeldive_ui::id("archmap-layers"), list, |ui, a| {
             let mut y = a.y;
             for (i, layer) in l.layers.iter().enumerate() {
-                let row = Rect::new(a.x, y, a.w - 8.0, 40.0);
-                if self.layer == Some(i) {
-                    ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(0.14));
-                } else if ui.hover(row) {
-                    ui.canvas.fill_round_rect(row, 6.0, t.wash);
+                let row = Rect::new(a.x, y, (a.w - 6.0).max(40.0), 42.0);
+                let sel = self.layer == Some(i);
+                let hov = ui.hover(row);
+                ui.canvas.fill_round_rect(row, 7.0, if sel { t.series.with_alpha(0.14) } else if hov { t.wash } else { t.chrome });
+                ui.canvas.stroke_round_rect(row, 7.0, 1.0, if sel { t.series.with_alpha(0.45) } else { t.border.with_alpha(0.55) });
+                if hov {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
                 }
                 let name = match (layer.key.as_str(), layer.number) {
                     ("embedding", _) => tr("Embedding"),
@@ -876,19 +970,19 @@ impl ArchMap {
                     ("other", _) => tr("Other"),
                     (k, _) => k.to_string(),
                 };
-                let inner = row.pad(8.0, 4.0, 8.0, 4.0);
-                ui.label(Rect::new(inner.x, inner.y, inner.w, 16.0), &name, 12.0, Font::Medium, t.ink);
-                ui.label_right(Rect::new(inner.x, inner.y, inner.w, 16.0), &format!("{} · {}", layer.tensors.len(), bytes(layer.bytes as f64)), 10.5, Font::Regular, t.muted);
+                let inner = row.pad(8.0, 5.0, 8.0, 5.0);
+                ui.label(Rect::new(inner.x, inner.y, inner.w, 16.0), &name, 12.0, Font::Bold, if sel { t.series_strong } else { t.ink });
+                ui.label_right(Rect::new(inner.x, inner.y, inner.w, 16.0), &format!("{} · {}", layer.tensors.len(), bytes(layer.bytes as f64)), 10.0, Font::Mono, t.muted);
                 // Where its tensors sit in the chosen file (byte axis left to right).
-                let lane = Rect::new(inner.x, inner.y + 21.0, inner.w, 8.0);
-                ui.canvas.fill_round_rect(lane, 4.0, t.wash);
+                let lane = Rect::new(inner.x, inner.y + 22.0, inner.w, 7.0);
+                ui.canvas.fill_round_rect(lane, 3.5, t.track);
                 for &ti in &layer.tensors {
                     let p = &l.tensors[ti];
                     if p.file != Some(fi) {
                         continue;
                     }
                     let x0 = lane.x + (p.start as f64 / total) as f32 * lane.w;
-                    let w = ((p.len as f64 / total) as f32 * lane.w).max(1.0);
+                    let w = ((p.len as f64 / total) as f32 * lane.w).max(2.0);
                     let tr_r = Rect::new(x0, lane.y, w, lane.h);
                     if w >= 4.0 {
                         ui.canvas.fill_round_rect(tr_r, 3.0f32.min(w * 0.4), kind_color(&t, Kind::Tensor));
@@ -899,7 +993,7 @@ impl ArchMap {
                 if ui.clicked(row) {
                     clicked = Some(i);
                 }
-                y += 44.0;
+                y += 47.0;
             }
             y - a.y
         });
@@ -919,12 +1013,32 @@ impl ArchMap {
     fn draw_regions(&mut self, ui: &mut Ui, l: &Layout, r: Rect) {
         let t = ui.theme.clone();
         let f = &l.files[self.file];
-        ui.label(Rect::new(r.x, r.y, r.w, 18.0), &trf("Regions of {}", &[&f.name]).to_uppercase(), 10.5, Font::Bold, t.muted);
-        let list = Rect::new(r.x, r.y + 24.0, r.w, r.h - 24.0);
+        ui.canvas.fill_round_rect(r, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(r, 10.0, 1.0, t.border);
+        let p = r.pad(12.0, 10.0, 12.0, 10.0);
         let set: Option<std::collections::HashSet<&str>> = self.layer.and_then(|li| l.layers.get(li)).map(|x| x.tensors.iter().map(|&i| l.tensors[i].name.as_str()).collect());
         let rows: Vec<usize> = (0..f.regions.len()).filter(|&i| set.as_ref().is_none_or(|s| f.regions[i].tensor.as_deref().is_some_and(|n| s.contains(n)))).collect();
+
+        // Header with crisp list icon + count badge.
+        let ic = ui.at(p, 0.0, 20.0, p.y, 20.0);
+        let col_r = Color::hex(0x8B5CF6);
+        ui.canvas.fill_round_rect(ic, 5.0, col_r.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+        for k in 0..3 {
+            let ly = ic.y + 6.0 + k as f32 * 4.0;
+            ui.canvas.fill_circle(ic.x + 5.5, ly, 1.3, col_r);
+            ui.canvas.line(ic.x + 8.5, ly, ic.x + 15.5, ly, 1.3, col_r);
+        }
+        let cnt = format!("{}", rows.len());
+        let cw = (ui.text_width(&cnt, 10.0, Font::Mono) + 12.0).max(22.0);
+        let cr = ui.at(p, p.w - cw, cw, p.y + 1.0, 18.0);
+        ui.canvas.fill_round_rect(cr, 9.0, t.chrome);
+        ui.label_center(cr, &cnt, 10.0, Font::Mono, t.muted);
+        ui.label(ui.at(p, 26.0, (p.w - 30.0 - cw).max(40.0), p.y + 1.0, 18.0), &trf("Regions of {}", &[&f.name]), 12.0, Font::Bold, t.ink);
+        ui.canvas.fill_rect(Rect::new(p.x, p.y + 26.0, p.w, 1.0), t.border.with_alpha(0.5));
+
+        let list = Rect::new(p.x, p.y + 32.0, p.w, (p.bottom() - (p.y + 32.0)).max(40.0));
         let mut clicked = None;
-        let row_h = 24.0;
+        let row_h = 28.0;
         let wid = modeldive_ui::id2("archmap-regions", self.file);
         ui.scroll(wid, list, |ui, a| {
             // Only the rows in sight are drawn.
@@ -933,17 +1047,25 @@ impl ArchMap {
             for (k, &i) in rows.iter().enumerate().skip(first).take(count) {
                 let reg = &f.regions[i];
                 let y = a.y + k as f32 * row_h;
-                let row = Rect::new(a.x, y, a.w - 8.0, row_h - 2.0);
-                if self.region == Some(i) {
-                    ui.canvas.fill_round_rect(row, 5.0, t.series.with_alpha(0.14));
-                } else if ui.hover(row) {
-                    ui.canvas.fill_round_rect(row, 5.0, t.wash);
+                let row = Rect::new(a.x, y, (a.w - 6.0).max(40.0), row_h - 3.0);
+                let sel = self.region == Some(i);
+                let hov = ui.hover(row);
+                if sel {
+                    ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(0.14));
+                    ui.canvas.stroke_round_rect(row, 6.0, 1.0, t.series.with_alpha(0.45));
+                } else if hov {
+                    ui.canvas.fill_round_rect(row, 6.0, t.wash);
                 }
-                let sw = ui.at(row, 6.0, 10.0, y + 6.0, 10.0);
-                ui.canvas.fill_round_rect(sw, 2.0, kind_color(&t, reg.kind));
+                if hov {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                }
+                let sw = ui.at(row, 8.0, 9.0, y + 8.0, 9.0);
+                ui.canvas.fill_round_rect(sw, 2.5, kind_color(&t, reg.kind));
                 let label = if reg.label == "unmapped" { tr("unmapped") } else { reg.label.clone() };
-                ui.label(ui.at(row, 22.0, row.w * 0.55 - 22.0, y, row.h), &label, 11.5, Font::Regular, t.ink);
-                ui.label_right(Rect::new(row.x + 4.0, y, row.w - 8.0, row.h), &format!("{} · {}", hex(reg.start), bytes(reg.len as f64)), 10.5, Font::Mono, t.muted);
+                let meta = format!("{} · {}", hex(reg.start), bytes(reg.len as f64));
+                let mw = (ui.text_width(&meta, 10.0, Font::Mono) + 12.0).min(row.w * 0.44);
+                ui.label(ui.at(row, 23.0, (row.w - 28.0 - mw).max(40.0), y, row.h), &label, 11.5, if sel { Font::Bold } else { Font::Regular }, if sel { t.series_strong } else { t.ink });
+                ui.label_right(Rect::new(row.x + 4.0, y, row.w - 10.0, row.h), &meta, 10.0, Font::Mono, t.muted);
                 if ui.clicked(row) {
                     clicked = Some(i);
                 }
@@ -961,15 +1083,23 @@ impl ArchMap {
     fn draw_detail(&mut self, ui: &mut Ui, ctx: &mut Ctx, l: &Layout, r: Rect) {
         let t = ui.theme.clone();
         let f = &l.files[self.file];
+        ui.canvas.fill_round_rect(r, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(r, 10.0, 1.0, t.border);
+        let r = r.pad(14.0, 12.0, 14.0, 12.0);
         let Some(reg) = self.region.and_then(|i| f.regions.get(i)) else {
             // Nothing chosen: what the file is, and the notes.
-            ui.label(Rect::new(r.x, r.y, r.w, 18.0), &f.name.to_uppercase(), 10.5, Font::Bold, t.muted);
+            let ic = ui.at(r, 0.0, 20.0, r.y, 20.0);
+            ui.canvas.fill_round_rect(ic, 5.0, t.series.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+            ui.canvas.stroke_circle(ic.x + 9.0, ic.y + 9.0, 4.0, 1.4, t.series);
+            ui.canvas.line(ic.x + 12.0, ic.y + 12.0, ic.x + 15.5, ic.y + 15.5, 1.5, t.series);
+            ui.label(ui.at(r, 26.0, (r.w - 26.0).max(40.0), r.y + 1.0, 18.0), &f.name, 12.5, Font::Bold, t.ink);
+            ui.canvas.fill_rect(Rect::new(r.x, r.y + 26.0, r.w, 1.0), t.border.with_alpha(0.5));
             let mut items = vec![(tr("Role"), tr_dyn(&f.role)), (tr("Size"), format!("{} ({})", bytes(f.size as f64), f.size))];
             for (k, b) in l.bytes_by_kind() {
                 items.push((tr(kind_name(k)), bytes(b as f64)));
             }
-            let h = super::pairs(ui, Rect::new(r.x, r.y + 24.0, r.w, r.h), &items);
-            let mut y = r.y + 30.0 + h;
+            let h = super::pairs(ui, Rect::new(r.x, r.y + 34.0, r.w, r.h - 34.0), &items);
+            let mut y = r.y + 42.0 + h;
             for n in &l.notes {
                 y += ui.paragraph(Rect::new(r.x, y, r.w, 60.0), n, 11.5, Font::Regular, t.ink2) + 6.0;
             }
@@ -977,8 +1107,15 @@ impl ArchMap {
             return;
         };
         let reg = reg.clone();
-        ui.label(Rect::new(r.x, r.y, r.w, 18.0), &tr(kind_name(reg.kind)).to_uppercase(), 10.5, Font::Bold, kind_color(&t, reg.kind));
-        ui.label(Rect::new(r.x, r.y + 20.0, r.w, 20.0), &reg.label, 14.0, Font::Bold, t.ink);
+        let kc = kind_color(&t, reg.kind);
+        let k_lbl = tr(kind_name(reg.kind)).to_uppercase();
+        let kw = ui.text_width(&k_lbl, 10.0, Font::Bold) + 16.0;
+        let kpill = ui.at(r, 0.0, kw, r.y, 20.0);
+        ui.canvas.fill_round_rect(kpill, 10.0, kc.with_alpha(if t.dark { 0.22 } else { 0.13 }));
+        ui.canvas.stroke_round_rect(kpill, 10.0, 1.0, kc.with_alpha(0.35));
+        ui.label_center(kpill, &k_lbl, 10.0, Font::Bold, kc);
+        ui.label(Rect::new(r.x, r.y + 26.0, r.w, 22.0), &reg.label, 15.0, Font::Bold, t.ink);
+        ui.canvas.fill_rect(Rect::new(r.x, r.y + 52.0, r.w, 1.0), t.border.with_alpha(0.5));
         let place = reg.tensor.as_ref().and_then(|n| l.tensors.iter().find(|p| &p.name == n));
         let mut items = vec![
             (tr("Start"), format!("{} ({})", hex(reg.start), reg.start)),
@@ -995,8 +1132,8 @@ impl ArchMap {
         if reg.end() > f.size {
             items.push((tr("Written"), trf("{} of {}", &[&bytes(f.size.saturating_sub(reg.start) as f64), &bytes(reg.len as f64)])));
         }
-        let h = super::pairs(ui, Rect::new(r.x, r.y + 48.0, r.w, r.h), &items);
-        let mut y = r.y + 56.0 + h;
+        let h = super::pairs(ui, Rect::new(r.x, r.y + 58.0, r.w, r.h - 58.0), &items);
+        let mut y = r.y + 66.0 + h;
         // The quantised block, bit by bit.
         if let Some(q) = place.and_then(|p| p.quant).and_then(|qi| l.quant.get(qi)) {
             ui.label(Rect::new(r.x, y, r.w, 18.0), &trf("Block layout: {}", &[&q.name]), 12.0, Font::Bold, t.ink);

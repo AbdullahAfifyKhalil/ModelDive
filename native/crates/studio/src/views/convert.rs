@@ -10,12 +10,12 @@ use std::path::{Path, PathBuf};
 
 use modeldive_core::{obj, Json};
 use modeldive_engine::weights::ops;
-use modeldive_ui::canvas::Rect;
+use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::charts::{self, Series};
-use modeldive_ui::{ButtonKind, Font, Ui};
+use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
-use super::{error, segmented, stat, ActionSpec, Section, View};
-use crate::components::{act, pill_width, small_pill};
+use super::{segmented, stat, ActionSpec, Section, View};
+use crate::components::act;
 use crate::jobs::Job;
 use crate::lang::{mark, tr, tr_dyn, trf};
 use crate::{Ctx, ModelKind};
@@ -146,7 +146,9 @@ pub struct Convert {
     mlx_mixed: usize,
     mlx_overrides: Vec<(String, String)>,
     new_mlx_type: usize,
-    /// Pending OS file picker target: 1 = Input, 2 = Output, 3 = Imatrix.
+    /// Pending OS file picker target:
+    /// 1 = Input, 2 = Output, 3 = Imatrix, 4 = Fidelity base, 5 = Fidelity quant,
+    /// 6 = Merge models (append), 7 = Merge base, 8 = LoRA A, 9 = LoRA B.
     pick_target: Option<u8>,
     /// Cached saved recipes from `recipes_dir()` (avoids disk walks every frame).
     saved_recipes: Option<Vec<(String, Json)>>,
@@ -159,7 +161,10 @@ pub struct Convert {
 impl Default for Convert {
     fn default() -> Self {
         Convert {
-            tab: 0,
+            tab: std::env::var("MODELDIVE_CONVERT_TAB")
+                .ok()
+                .and_then(|t| TAB_IDS.iter().position(|x| *x == t))
+                .unwrap_or(0),
             input: String::new(),
             output: String::new(),
             output_custom: false,
@@ -645,6 +650,32 @@ impl View for Convert {
                 self.imatrix = path.to_string();
                 self.plan = None;
             }
+            Some(4) => {
+                self.fid_base = path.to_string();
+            }
+            Some(5) => {
+                self.fid_quant = path.to_string();
+            }
+            Some(6) => {
+                if self.models.trim().is_empty() {
+                    self.models = format!("{path}:0.5");
+                } else {
+                    self.models = format!("{}, {path}:0.5", self.models.trim());
+                }
+                self.reset_output();
+            }
+            Some(7) => {
+                self.base = path.to_string();
+                self.reset_output();
+            }
+            Some(8) => {
+                self.lora_a = path.to_string();
+                self.reset_output();
+            }
+            Some(9) => {
+                self.lora_b = path.to_string();
+                self.reset_output();
+            }
             _ => {}
         }
     }
@@ -1084,16 +1115,13 @@ impl View for Convert {
         if canvas_click == Some(0) {
             self.act(ctx, "open_in_canvas", &Json::object());
         }
-        let words: Vec<String> = TABS.iter().map(|t| tr(t)).collect();
-        let names: Vec<&str> = words.iter().map(String::as_str).collect();
         self.advanced = ctx.settings.is_advanced();
-        let tabs_w = body.w.clamp(160.0, 760.0);
-        if let Some(k) = act::tabs(ui, "tab", ui.at(body, 0.0, tabs_w, body.y, 30.0), &names, self.tab) {
+        if let Some(k) = draw_convert_mode_bar(ui, Rect::new(body.x, body.y, body.w, 36.0), self.tab) {
             self.tab = k;
             self.output_custom = false;
             self.output = self.default_output();
         }
-        let y = body.y + 44.0;
+        let y = body.y + 46.0;
         // The running job (any tab) sits on top with its progress and Cancel.
         let mut top = y;
         if let Some(job) = self.job.as_ref() {
@@ -1216,11 +1244,39 @@ impl Convert {
         }
     }
 
-    fn path_row(&mut self, ui: &mut Ui, x: f32, y: f32, w: f32, label: &str, id: u64, value: &mut String) -> f32 {
+    #[allow(clippy::too_many_arguments)]
+    fn path_row_pick(
+        &mut self,
+        ui: &mut Ui,
+        row: Rect,
+        label: &str,
+        placeholder: &str,
+        id: u64,
+        value: &mut String,
+        save: bool,
+        target: u8,
+    ) -> f32 {
         let t = ui.theme.clone();
-        ui.label(Rect::new(x, y, 110.0, 30.0), label, 12.0, Font::Regular, t.muted);
-        act::text_field(ui, "paths", id, Rect::new(x + 112.0, y, w - 112.0, 30.0), value, &tr("Choose a model file or folder…"));
-        y + 38.0
+        let browse_lbl = tr("Browse…");
+        let bw = ui.button_width(&browse_lbl).clamp(68.0, 96.0);
+        let lbl_col = if row.w < 330.0 { 76.0 } else { 104.0 };
+        ui.label(ui.at(row, 0.0, lbl_col - 6.0, row.y, 30.0), label, 12.0, Font::Medium, t.muted);
+        let field_w = (row.w - lbl_col - bw - 8.0).max(40.0);
+        act::text_field(ui, "paths", id, ui.at(row, lbl_col, field_w, row.y, 30.0), value, placeholder);
+        if ui.button(ui.at(row, lbl_col + field_w + 8.0, bw, row.y, 30.0), &browse_lbl, ButtonKind::Normal) {
+            self.pick_target = Some(target);
+            if save {
+                let suggested = Path::new(value.as_str())
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_string())
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| "model.safetensors".into());
+                modeldive_ui::request_save(&suggested);
+            } else {
+                modeldive_ui::request_open(true);
+            }
+        }
+        row.y + 38.0
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1239,15 +1295,17 @@ impl Convert {
         target: u8,
     ) -> f32 {
         let t = ui.theme.clone();
+        let row = Rect::new(x, y, w, 30.0);
         let browse_lbl = tr("Browse…");
         let bw = ui.button_width(&browse_lbl).clamp(64.0, 92.0);
-        let lbl_col = if w < 310.0 { 78.0 } else { 112.0 };
-        let lw = ui.text_width(label, 12.0, Font::Regular).min(lbl_col - 26.0).max(24.0);
-        ui.label(Rect::new(x, y, lw + 4.0, 30.0), label, 12.0, Font::Regular, t.muted);
-        crate::components::help::info_at(ui, x + lw + 6.0, y + 7.0, label, || help_md.to_string());
+        let lbl_col = if w < 310.0 { 78.0 } else { 106.0 };
+        let lw = ui.text_width(label, 12.0, Font::Medium).min(lbl_col - 26.0).max(24.0);
+        ui.label(ui.at(row, 0.0, lw + 4.0, y, 30.0), label, 12.0, Font::Medium, t.muted);
+        let info_r = ui.at(row, lw + 6.0, 16.0, y + 7.0, 16.0);
+        crate::components::help::info_at(ui, info_r.x, info_r.y, label, || help_md.to_string());
         let field_w = (w - lbl_col - bw - 6.0).max(24.0);
-        act::text_field(ui, "paths", id, Rect::new(x + lbl_col, y, field_w, 30.0), value, placeholder);
-        if ui.button(Rect::new(x + lbl_col + field_w + 6.0, y, bw.min((w - lbl_col - field_w - 6.0).max(0.0)), 30.0), &browse_lbl, ButtonKind::Normal) {
+        act::text_field(ui, "paths", id, ui.at(row, lbl_col, field_w, y, 30.0), value, placeholder);
+        if ui.button(ui.at(row, lbl_col + field_w + 6.0, bw.min((w - lbl_col - field_w - 6.0).max(0.0)), y, 30.0), &browse_lbl, ButtonKind::Normal) {
             self.pick_target = Some(target);
             if save {
                 let suggested = Path::new(value.as_str())
@@ -1289,251 +1347,523 @@ impl Convert {
 
     fn draw_quantise(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let (left, right) = (Rect::new(r.x, r.y, r.w * 0.42, r.h), Rect::new(r.x + r.w * 0.42 + 16.0, r.y, r.w * 0.58 - 16.0, r.h));
-        let inner_box = ui.panel(left, &tr("Recipe"));
-        ui.scroll(modeldive_ui::id("convert-recipe-scroll"), inner_box, |ui, inner| {
-        let mut y = inner.y;
-        // 1-click quick recipes (always visible in Basic & Advanced).
-        ui.label(Rect::new(inner.x, y, inner.w, 18.0), &tr("Quick recipes"), 11.5, Font::Medium, t.muted);
-        y += 20.0;
-        let quick = [
-            (tr("GGUF Q4_K_M"), self.format == 0 && self.preset == 4, 0u8),
-            (tr("GGUF Q8_0"), self.format == 0 && self.preset == 0, 1u8),
-            (tr("MLX 4-bit"), self.format == 1 && self.mlx_mode == 0 && self.mlx_bits == 2, 2u8),
-            (tr("HF FP8"), self.format == 2 && self.hq_method == 3, 3u8),
-        ];
-        let q_widths: Vec<f32> = quick.iter().map(|(lbl, _, _)| pill_width(ui, lbl)).collect();
-        let q_tot: f32 = q_widths.iter().sum::<f32>() + (quick.len().saturating_sub(1)) as f32 * 6.0;
-        let mut picked_q: Option<u8> = None;
-        crate::components::hstrip(ui, modeldive_ui::id("conv-quick-recipes"), Rect::new(inner.x, y, inner.w, 26.0), q_tot, t.surface, |ui, sr, sx| {
-            let mut qx = 0.0f32;
-            for ((lbl, active, kind), &qw) in quick.iter().zip(&q_widths) {
-                if small_pill(ui, ui.at(sr, qx - sx, qw, sr.y + 1.0, 24.0), lbl, *active, None) {
-                    picked_q = Some(*kind);
-                }
-                qx += qw + 6.0;
-            }
-        });
-        if let Some(kind) = picked_q {
-            match kind {
-                0 => {
-                    self.format = 0;
-                    self.preset = 4;
-                }
-                1 => {
-                    self.format = 0;
-                    self.preset = 0;
-                }
-                2 => {
-                    self.format = 1;
-                    self.mlx_mode = 0;
-                    self.mlx_bits = 2;
-                    self.mlx_group = 1;
-                    self.mlx_mixed = 0;
-                }
-                _ => {
-                    self.format = 2;
-                    self.hq_method = 3;
-                }
-            }
-            self.reset_output();
-            self.plan = None;
-        }
-        y += 34.0;
+        let accent = convert_tab_color(0, t.dark);
+        let ok_col = if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) };
+        let lw = (r.w * 0.45).clamp(320.0, (r.w - 300.0).max(300.0)).min(r.w);
+        let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
+        let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
 
-        let (mut input, mut output) = (self.input.clone(), self.output.clone());
-        y = self.path_row_browse(
-            ui,
-            inner.x,
-            y,
-            inner.w,
-            &tr("Input"),
-            &tr("Select a model file or folder…"),
-            "### Source Model\nPath to the model folder (`safetensors`) or `.gguf` file you want to quantise or convert.\n### How to use\n1. Click **Browse…** to pick a local model folder or file (or open any model in ModelDive to auto-fill).\n2. ModelDive reads weights in place without loading the whole file into RAM.",
-            0xC0_01,
-            &mut input,
-            false,
-            1,
-        );
-        y = self.path_row_browse(
-            ui,
-            inner.x,
-            y,
-            inner.w,
-            &tr("Output"),
-            &tr("Auto-generated output path…"),
-            "### Destination Path\nWhere the converted `.gguf` file or `MLX` / `Hugging Face` folder will be written.\n> Automatically filled once **Input** is set — click **Browse…** only if you want a custom location.",
-            0xC0_02,
-            &mut output,
-            true,
-            2,
-        );
-        if input != self.input {
-            self.input = input;
-            if !self.output_custom && !self.input.is_empty() {
-                self.output = self.default_output();
+        let inner_box = ui.panel(left, &tr("Quantisation Recipe"));
+        let mut open_zoo = false;
+        ui.scroll(id("convert-recipe-scroll"), inner_box, |ui, inner| {
+            let mut y = inner.y;
+            let iw = (inner.w - 6.0).max(160.0);
+
+            // 1) Icon-equipped 1-click Quick Recipes strip.
+            ui.label(ui.at(Rect::new(inner.x, y, iw, 18.0), 0.0, iw, y, 18.0), &tr("Quick recipes"), 11.5, Font::Bold, t.muted);
+            y += 22.0;
+            let quick: [(String, &str, bool, u8, Color); 4] = [
+                (tr("GGUF Q4_K_M"), "4-bit", self.format == 0 && self.preset == 4, 0, convert_tab_color(0, t.dark)),
+                (tr("GGUF Q8_0"), "8-bit", self.format == 0 && self.preset == 0, 1, convert_tab_color(1, t.dark)),
+                (tr("MLX 4-bit"), "Apple", self.format == 1 && self.mlx_mode == 0 && self.mlx_bits == 2, 2, convert_tab_color(2, t.dark)),
+                (tr("HF FP8"), "GPU", self.format == 2 && self.hq_method == 3, 3, convert_tab_color(4, t.dark)),
+            ];
+            let q_widths: Vec<f32> = quick
+                .iter()
+                .map(|(lbl, tag, _, _, _)| ui.text_width(lbl, 11.0, Font::Bold) + ui.text_width(tag, 9.0, Font::Medium) + 46.0)
+                .collect();
+            let q_tot: f32 = q_widths.iter().sum::<f32>() + (quick.len().saturating_sub(1)) as f32 * 7.0;
+            let mut picked_q: Option<u8> = None;
+            crate::components::hstrip(ui, id("conv-quick-recipes"), Rect::new(inner.x, y, iw, 32.0), q_tot, t.surface, |ui, sr, sx| {
+                let mut qx = 0.0f32;
+                for ((lbl, tag, active, kind, col), &qw) in quick.iter().zip(&q_widths) {
+                    let cr = ui.at(sr, qx - sx, qw, sr.y + 1.0, 30.0);
+                    let hov = ui.hover(cr);
+                    ui.canvas.fill_round_rect(
+                        cr,
+                        8.0,
+                        if *active {
+                            col.with_alpha(if t.dark { 0.24 } else { 0.13 })
+                        } else if hov {
+                            t.surface.mix(*col, if t.dark { 0.10 } else { 0.05 })
+                        } else {
+                            t.wash.with_alpha(if t.dark { 0.45 } else { 0.55 })
+                        },
+                    );
+                    ui.canvas.stroke_round_rect(
+                        cr,
+                        8.0,
+                        if *active { 1.3 } else { 1.0 },
+                        if *active { col.with_alpha(0.78) } else if hov { col.with_alpha(0.42) } else { t.border.with_alpha(0.68) },
+                    );
+                    let ic = ui.at(cr, 8.0, 14.0, cr.y + 8.0, 14.0);
+                    draw_quick_recipe_icon(ui.canvas, ic, *kind, if *active || hov { *col } else { t.muted });
+                    let lw_t = ui.text_width(lbl, 11.0, Font::Bold);
+                    ui.label(ui.at(cr, 26.0, lw_t + 4.0, cr.y + 6.0, 18.0), lbl, 11.0, if *active { Font::Bold } else { Font::Medium }, if *active { *col } else { t.ink });
+                    let tag_w = ui.text_width(tag, 9.0, Font::Medium) + 8.0;
+                    let tr_r = ui.at(cr, cr.w - tag_w - 6.0, tag_w, cr.y + 7.0, 16.0);
+                    ui.canvas.fill_round_rect(tr_r, 4.0, col.with_alpha(if t.dark { 0.20 } else { 0.11 }));
+                    ui.label_center(tr_r, tag, 9.0, Font::Medium, *col);
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
+                    }
+                    if ui.clicked(cr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, cr, lbl, *active) {
+                        picked_q = Some(*kind);
+                    }
+                    qx += qw + 7.0;
+                }
+            });
+            if let Some(kind) = picked_q {
+                match kind {
+                    0 => {
+                        self.format = 0;
+                        self.preset = 4;
+                    }
+                    1 => {
+                        self.format = 0;
+                        self.preset = 0;
+                    }
+                    2 => {
+                        self.format = 1;
+                        self.mlx_mode = 0;
+                        self.mlx_bits = 2;
+                        self.mlx_group = 1;
+                        self.mlx_mixed = 0;
+                    }
+                    _ => {
+                        self.format = 2;
+                        self.hq_method = 3;
+                    }
+                }
+                self.reset_output();
+                self.plan = None;
             }
-            self.plan = None;
-        }
-        if output != self.output {
-            self.choose_output(output);
-        }
-        let fmt_lbl = tr("Format");
-        let flw = ui.text_width(&fmt_lbl, 12.0, Font::Regular).min(86.0);
-        ui.label(Rect::new(inner.x, y, flw + 4.0, 30.0), &fmt_lbl, 12.0, Font::Regular, t.muted);
-        crate::components::help::info_at(ui, inner.x + flw + 6.0, y + 7.0, &fmt_lbl, || {
-            "### Output Format\n- **GGUF**: Runs in `llama.cpp`, `Ollama`, `LM Studio`, and `ModelDive`.\n- **MLX**: Apple Silicon folder layout for `mlx-lm` and `ModelDive`.\n- **Hugging Face**: `GPTQ`, `AWQ`, `FP8`, `EXL2`, `HQQ`, `bitsandbytes`, and `QuIP#` folders.".into()
-        });
-        let fnames: Vec<&str> = FORMATS.to_vec();
-        if let Some(k) = act::tabs(ui, "format", Rect::new(inner.x + 112.0, y, (inner.w - 112.0).min(320.0), 30.0), &fnames, self.format) {
-            self.format = k;
-            self.reset_output();
-            self.plan = None;
-        }
-        y += 38.0;
-        if self.format == 2 {
-            y = self.draw_hf_recipe(ui, inner, y);
-        } else if self.format == 1 {
-            y = self.draw_mlx_recipe(ui, inner, y);
-        } else {
-            let preset_lbl = tr("Preset");
-            let plw = ui.text_width(&preset_lbl, 12.0, Font::Regular).min(130.0);
-            ui.label(Rect::new(inner.x, y, plw + 4.0, 20.0), &preset_lbl, 12.0, Font::Regular, t.muted);
-            crate::components::help::info_at(ui, inner.x + plw + 6.0, y + 2.0, &preset_lbl, || {
-                "### Quantisation Preset\nChoose precision vs. size:\n- `Q4_K_M`: Best everyday balance (~4.8 bpw, great quality).\n- `Q8_0`: Near-lossless 8-bit.\n- `IQ2_*` / `IQ1_*`: Ultra-small — pair with an **Importance matrix**.".into()
+            y += 42.0;
+
+            // 2) Input & Output path pickers.
+            let (mut input, mut output) = (self.input.clone(), self.output.clone());
+            y = self.path_row_browse(
+                ui,
+                inner.x,
+                y,
+                iw,
+                &tr("Input"),
+                &tr("Select a model file or folder…"),
+                "### Source Model\nPath to the model folder (`safetensors`) or `.gguf` file you want to quantise or convert.\n### How to use\n1. Click **Browse…** to pick a local model folder or file (or open any model in ModelDive to auto-fill).\n2. ModelDive reads weights in place without loading the whole file into RAM.",
+                0xC0_01,
+                &mut input,
+                false,
+                1,
+            );
+            y = self.path_row_browse(
+                ui,
+                inner.x,
+                y,
+                iw,
+                &tr("Output"),
+                &tr("Auto-generated output path…"),
+                "### Destination Path\nWhere the converted `.gguf` file or `MLX` / `Hugging Face` folder will be written.\n> Automatically filled once **Input** is set — click **Browse…** only if you want a custom location.",
+                0xC0_02,
+                &mut output,
+                true,
+                2,
+            );
+            if input != self.input {
+                self.input = input;
+                if !self.output_custom && !self.input.is_empty() {
+                    self.output = self.default_output();
+                }
+                self.plan = None;
+            }
+            if output != self.output {
+                self.choose_output(output);
+            }
+            y += 4.0;
+
+            // 3) Visual Output Format Selector with bespoke icons (GGUF / MLX / Hugging Face).
+            let fmt_row = Rect::new(inner.x, y, iw, 20.0);
+            let fmt_lbl = tr("Output format");
+            let flw = ui.text_width(&fmt_lbl, 11.5, Font::Bold).min(iw - 26.0);
+            ui.label(ui.at(fmt_row, 0.0, flw + 4.0, y, 18.0), &fmt_lbl, 11.5, Font::Bold, t.muted);
+            let info_r = ui.at(fmt_row, flw + 6.0, 16.0, y + 1.0, 16.0);
+            crate::components::help::info_at(ui, info_r.x, info_r.y, &fmt_lbl, || {
+                "### Output Format\n- **GGUF**: Runs in `llama.cpp`, `Ollama`, `LM Studio`, and `ModelDive`.\n- **MLX**: Apple Silicon folder layout for `mlx-lm` and `ModelDive`.\n- **Hugging Face**: `GPTQ`, `AWQ`, `FP8`, `EXL2`, `HQQ`, `bitsandbytes`, and `QuIP#` folders.".into()
             });
             y += 22.0;
-            let br_lbl = tr("Browse…");
-            let cmp_lbl = tr("Compute");
-            let br_w = ui.button_width(&br_lbl).clamp(64.0, 92.0);
-            let cmp_w = ui.button_width(&cmp_lbl).clamp(76.0, 108.0);
-            let side_by_side = inner.w >= 164.0 + br_w + cmp_w + 92.0;
-            let opts: Vec<String> = PRESETS.iter().map(|p| p.to_string()).collect();
-            let preset_w = if self.advanced && side_by_side { 150.0 } else { inner.w.min(220.0) };
-            if let Some(k) = act::dropdown(ui, "preset", 0xC0_03, Rect::new(inner.x, y, preset_w, 30.0), &opts, self.preset) {
-                self.preset = k;
-                self.reset_output();
-            }
-            if self.advanced {
-                let (im_x, im_w, im_y) = if side_by_side {
-                    (inner.x + 164.0, inner.w - 164.0, y)
-                } else {
-                    y += 40.0;
-                    (inner.x, inner.w, y + 22.0)
+            modeldive_ui::audit::bind("format");
+            let f_gap = 8.0;
+            let fw = (iw - 2.0 * f_gap) / 3.0;
+            let f_subs = [tr("Universal"), tr("Apple GPU"), tr("vLLM / PyTorch")];
+            for (k, &fname) in FORMATS.iter().enumerate() {
+                let fr = ui.at(Rect::new(inner.x, y, iw, 44.0), k as f32 * (fw + f_gap), fw, y, 44.0);
+                let on = self.format == k;
+                let hov = ui.hover(fr);
+                let fc = match k {
+                    0 => convert_tab_color(0, t.dark),
+                    1 => convert_tab_color(2, t.dark),
+                    _ => convert_tab_color(4, t.dark),
                 };
-                let im_lbl = tr("Importance matrix (optional)");
-                let ilw = ui.text_width(&im_lbl, 12.0, Font::Regular).min((im_w - 26.0).max(80.0));
-                ui.label(Rect::new(im_x, im_y - 22.0, ilw + 4.0, 20.0), &im_lbl, 12.0, Font::Regular, t.muted);
-                crate::components::help::info_at(ui, im_x + ilw + 6.0, im_y - 20.0, &im_lbl, || {
-                    "### Importance Matrix (`imatrix`)\nMeasures which weights matter most on calibration text so 2-bit and 3-bit quants stay sharp.\n1. Leave blank for `Q4_K_M` / `Q8_0`.\n2. Click **Browse…** to load an `.imatrix` file or **Compute** to generate one automatically.".into()
-                });
-                let mut im = self.imatrix.clone();
-                let one_row_fw = im_w - br_w - cmp_w - 12.0;
-                if one_row_fw >= 72.0 {
-                    act::text_field(ui, "imatrix_file", 0xC0_04, Rect::new(im_x, im_y, one_row_fw, 30.0), &mut im, &tr("none"));
-                    if ui.button(Rect::new(im_x + one_row_fw + 6.0, im_y, br_w, 30.0), &br_lbl, ButtonKind::Normal) {
-                        self.pick_target = Some(3);
-                        modeldive_ui::request_open(false);
-                    }
-                    if act::button_enabled(ui, "imatrix", Rect::new(im_x + im_w - cmp_w, im_y, cmp_w, 30.0), &cmp_lbl, ButtonKind::Normal, !self.running()) {
-                        self.act(ctx, "imatrix", &Json::object());
-                    }
-                    y = im_y + 42.0;
-                } else {
-                    act::text_field(ui, "imatrix_file", 0xC0_04, Rect::new(im_x, im_y, im_w, 30.0), &mut im, &tr("none"));
-                    let by = im_y + 36.0;
-                    if ui.button(Rect::new(im_x, by, br_w, 30.0), &br_lbl, ButtonKind::Normal) {
-                        self.pick_target = Some(3);
-                        modeldive_ui::request_open(false);
-                    }
-                    if act::button_enabled(ui, "imatrix", Rect::new(im_x + br_w + 8.0, by, cmp_w, 30.0), &cmp_lbl, ButtonKind::Normal, !self.running()) {
-                        self.act(ctx, "imatrix", &Json::object());
-                    }
-                    y = by + 42.0;
+                ui.canvas.fill_round_rect(
+                    fr,
+                    8.5,
+                    if on {
+                        fc.with_alpha(if t.dark { 0.22 } else { 0.11 })
+                    } else if hov {
+                        t.surface.mix(fc, if t.dark { 0.09 } else { 0.045 })
+                    } else {
+                        t.wash.with_alpha(if t.dark { 0.42 } else { 0.45 })
+                    },
+                );
+                ui.canvas.stroke_round_rect(
+                    fr,
+                    8.5,
+                    if on { 1.35 } else { 1.0 },
+                    if on { fc.with_alpha(0.78) } else if hov { fc.with_alpha(0.40) } else { t.border.with_alpha(0.65) },
+                );
+                let ic = ui.at(fr, 9.0, 18.0, fr.y + 13.0, 18.0);
+                draw_format_icon(ui.canvas, ic, k, if on || hov { fc } else { t.muted });
+                ui.label(ui.at(fr, 32.0, (fr.w - 38.0).max(24.0), fr.y + 6.0, 16.0), fname, 11.5, if on { Font::Bold } else { Font::Medium }, if on { fc } else { t.ink });
+                ui.label(ui.at(fr, 32.0, (fr.w - 38.0).max(24.0), fr.y + 23.0, 14.0), &f_subs[k], 9.5, Font::Regular, t.muted);
+                if hov {
+                    ui.set_cursor(Cursor::Hand);
                 }
-                self.imatrix = im;
-                ui.label(Rect::new(inner.x, y, inner.w, 20.0), &tr("Per-tensor rules (applied after llama.cpp's)"), 12.0, Font::Medium, t.ink2);
-                y += 24.0;
-                let mut remove = None;
-                for (i, (p, ty)) in self.overrides.iter().enumerate().take(8) {
-                    ui.label(Rect::new(inner.x, y, inner.w - 130.0, 24.0), p, 12.0, Font::Mono, t.ink);
-                    ui.label(Rect::new(inner.right() - 124.0, y, 70.0, 24.0), ty, 12.0, Font::Medium, t.series_strong);
-                    if act::button(ui, "override", Rect::new(inner.right() - 48.0, y, 48.0, 24.0), "×", ButtonKind::Ghost) {
-                        remove = Some(i);
-                    }
-                    y += 26.0;
-                }
-                if let Some(i) = remove {
-                    self.overrides.remove(i);
+                if ui.clicked(fr) | ui.a11y_control(modeldive_ui::a11y::Role::Tab, fr, fname, on) {
+                    self.format = k;
+                    self.reset_output();
                     self.plan = None;
                 }
-                let mut pat = self.new_pattern.clone();
-                act::text_field(ui, "override", 0xC0_05, Rect::new(inner.x, y, inner.w - 190.0, 30.0), &mut pat, "blk.*.ffn_down.weight");
-                self.new_pattern = pat;
-                let topts: Vec<String> = TYPES.iter().map(|p| p.to_string()).collect();
-                if let Some(k) = act::dropdown(ui, "override", 0xC0_06, Rect::new(inner.right() - 182.0, y, 100.0, 30.0), &topts, self.new_type) {
-                    self.new_type = k;
-                }
-                if act::button_enabled(ui, "override", Rect::new(inner.right() - 74.0, y, 74.0, 30.0), &tr("Add"), ButtonKind::Normal, !self.new_pattern.trim().is_empty()) {
-                    let p = self.new_pattern.trim().to_string();
-                    self.set_override(&p, TYPES[self.new_type]);
-                    self.new_pattern.clear();
-                }
-                y += 44.0;
+            }
+            y += 54.0;
+
+            // 4) Format-specific precision controls.
+            if self.format == 2 {
+                y = self.draw_hf_recipe(ui, Rect::new(inner.x, y, iw, inner.h), y);
+            } else if self.format == 1 {
+                y = self.draw_mlx_recipe(ui, Rect::new(inner.x, y, iw, inner.h), y);
             } else {
-                y += 40.0;
-            }
-        }
-        let h = ui.paragraph(Rect::new(inner.x, y, inner.w, 34.0), &runs_in(self.format, if self.format == 2 { HQ_METHODS[self.hq_method] } else { PRESETS[self.preset] }), 11.5, Font::Regular, t.muted);
-        y += h.max(17.0) + 12.0;
-        if self.advanced {
-            let mut name = self.recipe.clone();
-            act::text_field(ui, "save_recipe", 0xC0_07, Rect::new(inner.x, y, inner.w - 100.0, 30.0), &mut name, &tr("Recipe name"));
-            self.recipe = name;
-            if act::button_enabled(ui, "save_recipe", Rect::new(inner.right() - 92.0, y, 92.0, 30.0), &tr("Save"), ButtonKind::Normal, !self.recipe.trim().is_empty()) {
-                let n = self.recipe.clone();
-                self.act(ctx, "save_recipe", &obj! { "name" => n });
-            }
-            y += 38.0;
-            let saved = self.saved_recipes.get_or_insert_with(|| ops::list_recipes(&recipes_dir())).clone();
-            if !saved.is_empty() {
-                let sws: Vec<f32> = saved.iter().map(|(n, _)| ui.button_width(n) + 8.0).collect();
-                let stot: f32 = sws.iter().sum::<f32>() + (saved.len().saturating_sub(1)) as f32 * 6.0;
-                let mut picked_saved: Option<usize> = None;
-                crate::components::hstrip(ui, modeldive_ui::id("conv-saved-recipes"), Rect::new(inner.x, y, inner.w, 28.0), stot, t.surface, |ui, sr, sx| {
-                    let mut x = 0.0f32;
-                    for (idx, ((n, _), &w)) in saved.iter().zip(&sws).enumerate() {
-                        if act::button(ui, "load_recipe", ui.at(sr, x - sx, w, sr.y + 1.0, 26.0), n, ButtonKind::Ghost) {
-                            picked_saved = Some(idx);
-                        }
-                        x += w + 6.0;
-                    }
+                let preset_row = Rect::new(inner.x, y, iw, 20.0);
+                let preset_lbl = tr("Quantisation preset");
+                let plw = ui.text_width(&preset_lbl, 11.5, Font::Bold).min(iw - 26.0);
+                ui.label(ui.at(preset_row, 0.0, plw + 4.0, y, 18.0), &preset_lbl, 11.5, Font::Bold, t.muted);
+                let pinfo = ui.at(preset_row, plw + 6.0, 16.0, y + 1.0, 16.0);
+                crate::components::help::info_at(ui, pinfo.x, pinfo.y, &preset_lbl, || {
+                    "### Quantisation Preset\nChoose precision vs. size:\n- `Q4_K_M`: Best everyday balance (~4.8 bpw, great quality).\n- `Q8_0`: Near-lossless 8-bit.\n- `IQ2_*` / `IQ1_*`: Ultra-small — pair with an **Importance matrix**.".into()
                 });
-                if let Some(idx) = picked_saved {
-                    self.load_recipe(&saved[idx].1);
-                    self.recipe = saved[idx].0.clone();
+                y += 22.0;
+                let br_lbl = tr("Browse…");
+                let cmp_lbl = tr("Compute");
+                let br_w = ui.button_width(&br_lbl).clamp(64.0, 92.0);
+                let cmp_w = ui.button_width(&cmp_lbl).clamp(76.0, 108.0);
+                let side_by_side = iw >= 164.0 + br_w + cmp_w + 92.0;
+                let opts: Vec<String> = PRESETS.iter().map(|p| p.to_string()).collect();
+                let preset_w = if self.advanced && side_by_side { 150.0 } else { iw.min(240.0) };
+                if let Some(k) = act::dropdown(ui, "preset", 0xC0_03, ui.at(Rect::new(inner.x, y, iw, 30.0), 0.0, preset_w, y, 30.0), &opts, self.preset) {
+                    self.preset = k;
+                    self.reset_output();
+                }
+                if self.advanced {
+                    let (im_x, im_w, im_y) = if side_by_side {
+                        (inner.x + 164.0, iw - 164.0, y)
+                    } else {
+                        y += 40.0;
+                        (inner.x, iw, y + 22.0)
+                    };
+                    let im_lbl = tr("Importance matrix (optional)");
+                    let ilw = ui.text_width(&im_lbl, 11.5, Font::Medium).min((im_w - 26.0).max(80.0));
+                    ui.label(Rect::new(im_x, im_y - 22.0, ilw + 4.0, 20.0), &im_lbl, 11.5, Font::Medium, t.muted);
+                    crate::components::help::info_at(ui, im_x + ilw + 6.0, im_y - 20.0, &im_lbl, || {
+                        "### Importance Matrix (`imatrix`)\nMeasures which weights matter most on calibration text so 2-bit and 3-bit quants stay sharp.\n1. Leave blank for `Q4_K_M` / `Q8_0`.\n2. Click **Browse…** to load an `.imatrix` file or **Compute** to generate one automatically.".into()
+                    });
+                    let mut im = self.imatrix.clone();
+                    let one_row_fw = im_w - br_w - cmp_w - 12.0;
+                    if one_row_fw >= 72.0 {
+                        act::text_field(ui, "imatrix_file", 0xC0_04, Rect::new(im_x, im_y, one_row_fw, 30.0), &mut im, &tr("none"));
+                        if ui.button(Rect::new(im_x + one_row_fw + 6.0, im_y, br_w, 30.0), &br_lbl, ButtonKind::Normal) {
+                            self.pick_target = Some(3);
+                            modeldive_ui::request_open(false);
+                        }
+                        if act::button_enabled(ui, "imatrix", Rect::new(im_x + im_w - cmp_w, im_y, cmp_w, 30.0), &cmp_lbl, ButtonKind::Normal, !self.running()) {
+                            self.act(ctx, "imatrix", &Json::object());
+                        }
+                        y = im_y + 40.0;
+                    } else {
+                        act::text_field(ui, "imatrix_file", 0xC0_04, Rect::new(im_x, im_y, im_w, 30.0), &mut im, &tr("none"));
+                        let by = im_y + 36.0;
+                        if ui.button(Rect::new(im_x, by, br_w, 30.0), &br_lbl, ButtonKind::Normal) {
+                            self.pick_target = Some(3);
+                            modeldive_ui::request_open(false);
+                        }
+                        if act::button_enabled(ui, "imatrix", Rect::new(im_x + br_w + 8.0, by, cmp_w, 30.0), &cmp_lbl, ButtonKind::Normal, !self.running()) {
+                            self.act(ctx, "imatrix", &Json::object());
+                        }
+                        y = by + 40.0;
+                    }
+                    self.imatrix = im;
+                    ui.label(Rect::new(inner.x, y, iw, 20.0), &tr("Per-tensor rules (applied after llama.cpp's)"), 11.5, Font::Bold, t.ink2);
+                    y += 22.0;
+                    let mut remove = None;
+                    for (i, (p, ty)) in self.overrides.iter().enumerate().take(8) {
+                        ui.label(Rect::new(inner.x, y, iw - 130.0, 24.0), p, 11.5, Font::Mono, t.ink);
+                        ui.label(Rect::new(inner.x + iw - 124.0, y, 70.0, 24.0), ty, 11.5, Font::Medium, t.series_strong);
+                        if act::button(ui, "override", Rect::new(inner.x + iw - 48.0, y, 48.0, 24.0), "×", ButtonKind::Ghost) {
+                            remove = Some(i);
+                        }
+                        y += 26.0;
+                    }
+                    if let Some(i) = remove {
+                        self.overrides.remove(i);
+                        self.plan = None;
+                    }
+                    let mut pat = self.new_pattern.clone();
+                    act::text_field(ui, "override", 0xC0_05, Rect::new(inner.x, y, iw - 190.0, 30.0), &mut pat, "blk.*.ffn_down.weight");
+                    self.new_pattern = pat;
+                    let topts: Vec<String> = TYPES.iter().map(|p| p.to_string()).collect();
+                    if let Some(k) = act::dropdown(ui, "override", 0xC0_06, Rect::new(inner.x + iw - 182.0, y, 100.0, 30.0), &topts, self.new_type) {
+                        self.new_type = k;
+                    }
+                    if act::button_enabled(ui, "override", Rect::new(inner.x + iw - 74.0, y, 74.0, 30.0), &tr("Add"), ButtonKind::Normal, !self.new_pattern.trim().is_empty()) {
+                        let p = self.new_pattern.trim().to_string();
+                        self.set_override(&p, TYPES[self.new_type]);
+                        self.new_pattern.clear();
+                    }
+                    y += 42.0;
+                } else {
+                    y += 40.0;
                 }
             }
-            y += 40.0;
-        }
-        self.estimate_line(ui, Rect::new(inner.x, y, inner.w, 22.0));
-        y += 30.0;
-        if act::button_enabled(ui, "quantize", Rect::new(inner.x, y, 150.0, 36.0), &tr("Quantise"), ButtonKind::Primary, !self.running() && !self.input.trim().is_empty()) {
-            self.act(ctx, "quantize", &Json::object());
-        }
-        (y + 44.0 - inner.y).max(0.0)
+
+            // 5) Runtime Compatibility Callout Strip.
+            let run_txt = runs_in(self.format, if self.format == 2 { HQ_METHODS[self.hq_method] } else { PRESETS[self.preset] });
+            let run_h = ui.paragraph_height(iw - 40.0, &run_txt, 11.0, Font::Regular).max(16.0) + 18.0;
+            let run_r = Rect::new(inner.x, y, iw, run_h);
+            ui.canvas.fill_round_rect(run_r, 8.0, accent.with_alpha(if t.dark { 0.12 } else { 0.06 }));
+            ui.canvas.stroke_round_rect(run_r, 8.0, 1.0, accent.with_alpha(if t.dark { 0.28 } else { 0.20 }));
+            let r_ic = ui.at(run_r, 10.0, 16.0, run_r.y + 9.0, 16.0);
+            ui.canvas.stroke_circle(r_ic.x + 8.0, r_ic.y + 8.0, 6.5, 1.25, accent);
+            ui.canvas.polyline(&[(r_ic.x + 5.2, r_ic.y + 8.0), (r_ic.x + 7.2, r_ic.y + 10.2), (r_ic.x + 10.8, r_ic.y + 6.0)], 1.3, accent);
+            ui.paragraph(ui.at(run_r, 32.0, (iw - 40.0).max(40.0), run_r.y + 9.0, run_h - 14.0), &run_txt, 11.0, Font::Regular, t.ink2);
+            y += run_h + 12.0;
+
+            if self.advanced {
+                let mut name = self.recipe.clone();
+                act::text_field(ui, "save_recipe", 0xC0_07, Rect::new(inner.x, y, iw - 100.0, 30.0), &mut name, &tr("Recipe name"));
+                self.recipe = name;
+                if act::button_enabled(ui, "save_recipe", Rect::new(inner.x + iw - 92.0, y, 92.0, 30.0), &tr("Save"), ButtonKind::Normal, !self.recipe.trim().is_empty()) {
+                    let n = self.recipe.clone();
+                    self.act(ctx, "save_recipe", &obj! { "name" => n });
+                }
+                y += 38.0;
+                let saved = self.saved_recipes.get_or_insert_with(|| ops::list_recipes(&recipes_dir())).clone();
+                if !saved.is_empty() {
+                    let sws: Vec<f32> = saved.iter().map(|(n, _)| ui.button_width(n) + 8.0).collect();
+                    let stot: f32 = sws.iter().sum::<f32>() + (saved.len().saturating_sub(1)) as f32 * 6.0;
+                    let mut picked_saved: Option<usize> = None;
+                    crate::components::hstrip(ui, id("conv-saved-recipes"), Rect::new(inner.x, y, iw, 28.0), stot, t.surface, |ui, sr, sx| {
+                        let mut x = 0.0f32;
+                        for (idx, ((n, _), &w)) in saved.iter().zip(&sws).enumerate() {
+                            if act::button(ui, "load_recipe", ui.at(sr, x - sx, w, sr.y + 1.0, 26.0), n, ButtonKind::Ghost) {
+                                picked_saved = Some(idx);
+                            }
+                            x += w + 6.0;
+                        }
+                    });
+                    if let Some(idx) = picked_saved {
+                        self.load_recipe(&saved[idx].1);
+                        self.recipe = saved[idx].0.clone();
+                    }
+                    y += 36.0;
+                }
+            }
+
+            // 6) Readiness checklist OR live pre-run estimate.
+            let has_input = !self.input.trim().is_empty();
+            if has_input {
+                self.estimate_line(ui, Rect::new(inner.x, y, iw, 22.0));
+                y += 28.0;
+            } else {
+                let chk_r = Rect::new(inner.x, y, iw, 68.0);
+                ui.canvas.fill_round_rect(chk_r, 8.5, t.wash.with_alpha(if t.dark { 0.45 } else { 0.60 }));
+                let items = [
+                    (false, tr("Pick a local safetensors folder or .gguf file above")),
+                    (true, trf("Target ready: {} · {}", &[&FORMATS[self.format], &self.active_target_label()])),
+                    (self.auto_parity, tr("Automatic fidelity parity check enabled after export")),
+                ];
+                for (idx, (ok, txt)) in items.iter().enumerate() {
+                    let ry = chk_r.y + 8.0 + idx as f32 * 18.0;
+                    let dot = ui.at(chk_r, 10.0, 12.0, ry + 2.0, 12.0);
+                    let dc = if *ok { ok_col } else { t.muted };
+                    if *ok {
+                        ui.canvas.fill_circle(dot.x + 6.0, dot.y + 6.0, 5.5, dc.with_alpha(if t.dark { 0.25 } else { 0.15 }));
+                        ui.canvas.polyline(&[(dot.x + 3.6, dot.y + 6.1), (dot.x + 5.2, dot.y + 7.8), (dot.x + 8.4, dot.y + 4.4)], 1.25, dc);
+                    } else {
+                        ui.canvas.stroke_circle(dot.x + 6.0, dot.y + 6.0, 4.8, 1.1, dc);
+                    }
+                    ui.label(ui.at(chk_r, 28.0, (iw - 38.0).max(40.0), ry, 16.0), txt, 10.5, Font::Regular, if *ok { t.ink2 } else { t.muted });
+                }
+                y += chk_r.h + 12.0;
+            }
+
+            // 7) Primary CTA Row.
+            let arrow = if ui.state.rtl { "←" } else { "→" };
+            let q_lbl = format!("{} {arrow}", tr("Quantise"));
+            let q_w = ui.button_width(&q_lbl).clamp(136.0, 190.0);
+            let act_row = Rect::new(inner.x, y, iw, 36.0);
+            if act::button_enabled(ui, "quantize", ui.at(act_row, 0.0, q_w, y, 36.0), &q_lbl, ButtonKind::Primary, !self.running() && has_input) {
+                self.act(ctx, "quantize", &Json::object());
+            }
+            if !has_input {
+                let zoo_lbl = tr("Model Zoo");
+                let zw = ui.button_width(&zoo_lbl).clamp(96.0, 140.0);
+                if q_w + 10.0 + zw <= iw && ui.button(ui.at(act_row, q_w + 10.0, zw, y, 36.0), &zoo_lbl, ButtonKind::Ghost) {
+                    open_zoo = true;
+                }
+            }
+            (y + 44.0 - inner.y).max(0.0)
         });
-        // The plan: every tensor's type and why.
-        let inner = ui.panel(right, &tr("What each tensor becomes"));
+        if open_zoo {
+            ctx.open_in("Model zoo", crate::workspace::Target::new());
+        }
+
+        // Right column: Compression Blueprint (when idle) OR Live Per-Tensor Plan (when input loaded).
         let rows: Vec<Json> = match self.plan.as_mut().and_then(|j| j.ok()) {
             Some(p) => p.get("tensors").and_then(Json::as_array).map(|a| a.to_vec()).unwrap_or_default(),
             None => Vec::new(),
         };
         if rows.is_empty() {
-            ui.label(inner, &tr("The plan appears here once the input can be read."), 12.0, Font::Regular, t.muted);
+            let panel = ui.panel(right, &tr("Compression Blueprint & Preset Guide"));
+            let mut browse_now = false;
+            let mut zoo_now = false;
+            let mut pick_preset: Option<(usize, usize)> = None;
+            ui.scroll(id("convert-blueprint-scroll"), panel, |ui, a| {
+                let mut y = a.y;
+                let aw = (a.w - 6.0).max(180.0);
+                let (bpw, quality_lbl, note) = self.active_preset_profile();
+                let ratio = (bpw / 16.0).clamp(0.08, 1.0);
+                let save_pct = ((1.0 - ratio) * 100.0).max(0.0).round() as i32;
+                let shrink_x = (16.0 / bpw.max(1.0)).max(1.0);
+
+                // A) Live Pure-Vector Compression Pipeline Visual Card.
+                let diag_r = Rect::new(a.x, y, aw, 118.0);
+                draw_compression_diagram(ui, diag_r, FORMATS[self.format], &self.active_target_label(), bpw, save_pct, accent, ok_col);
+                y += diag_r.h + 12.0;
+
+                // B) 3 Dynamic Metric KPI Tiles.
+                let kw = (aw - 16.0) / 3.0;
+                let kpis = [
+                    (tr("Precision"), format!("~{bpw:.1} bits/wt"), accent, 0u8),
+                    (tr("Size Shrink"), format!("~{shrink_x:.1}× smaller"), ok_col, 1u8),
+                    (tr("Quality"), tr(quality_lbl), if t.dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) }, 2u8),
+                ];
+                let krow = Rect::new(a.x, y, aw, 58.0);
+                for (i, (k_lbl, k_val, kc, kind)) in kpis.iter().enumerate() {
+                    let tile = ui.at(krow, i as f32 * (kw + 8.0), kw, y, 58.0);
+                    ui.card(tile);
+                    let ic = ui.at(tile, 10.0, 24.0, tile.y + 17.0, 24.0);
+                    ui.canvas.fill_round_rect(ic, 6.5, kc.with_alpha(if t.dark { 0.22 } else { 0.11 }));
+                    draw_convert_kpi_icon(ui.canvas, ic.inset(4.5), *kind, *kc);
+                    ui.label(ui.at(tile, 42.0, (tile.w - 48.0).max(24.0), tile.y + 10.0, 14.0), k_lbl, 10.0, Font::Medium, t.muted);
+                    ui.label(ui.at(tile, 42.0, (tile.w - 48.0).max(24.0), tile.y + 27.0, 18.0), k_val, 13.0, Font::Bold, t.ink);
+                }
+                y += 70.0;
+
+                // C) Interactive Format Preset Comparison Chart (click any row to select it!).
+                ui.label(ui.at(Rect::new(a.x, y, aw, 18.0), 0.0, aw, y, 18.0), &tr("Compare presets (click a row to apply)"), 11.5, Font::Bold, t.ink);
+                y += 22.0;
+                let cmp_rows: Vec<(&str, f32, &str, bool, usize, usize)> = match self.format {
+                    0 => vec![
+                        ("Q8_0", 8.5, mark("Near-lossless · largest"), self.preset == 0, 0, 0),
+                        ("Q6_K", 6.6, mark("High fidelity · great for coding"), self.preset == 1, 0, 1),
+                        ("Q4_K_M", 4.8, mark("Best everyday balance (recommended)"), self.preset == 4, 0, 4),
+                        ("Q3_K_M", 3.9, mark("Compact · fits tighter RAM"), self.preset == 6, 0, 6),
+                    ],
+                    1 => vec![
+                        ("MLX 8-bit", 8.0, mark("Near-lossless Apple Silicon"), self.mlx_mode == 0 && self.mlx_bits == 5, 1, 5),
+                        ("MLX 4-bit", 4.0, mark("Fast & balanced (recommended)"), self.mlx_mode == 0 && self.mlx_bits == 2, 1, 2),
+                        ("MLX 3-bit", 3.0, mark("Compact for 8–16 GB Macs"), self.mlx_mode == 0 && self.mlx_bits == 1, 1, 1),
+                        ("MLX 2-bit", 2.0, mark("Smallest footprint · lower fidelity"), self.mlx_mode == 0 && self.mlx_bits == 0, 1, 0),
+                    ],
+                    _ => vec![
+                        ("FP8", 8.0, mark("Fast NVIDIA Hopper/Ada · high fidelity"), self.hq_method == 3, 2, 3),
+                        ("AWQ 4-bit", 4.5, mark("Activation-aware · vLLM / TGI"), self.hq_method == 1, 2, 1),
+                        ("GPTQ 4-bit", 4.5, mark("Calibrated 4-bit · broad support"), self.hq_method == 0, 2, 0),
+                        ("NF4 4-bit", 4.5, mark("Zero-calibration bitsandbytes"), self.hq_method == 4, 2, 4),
+                    ],
+                };
+                for (name, r_bpw, desc, on, fmt_k, idx_k) in cmp_rows {
+                    let row = Rect::new(a.x, y, aw, 34.0);
+                    let hov = ui.hover(row);
+                    ui.canvas.fill_round_rect(
+                        row,
+                        7.5,
+                        if on { accent.with_alpha(if t.dark { 0.20 } else { 0.10 }) } else if hov { t.wash } else { t.surface },
+                    );
+                    ui.canvas.stroke_round_rect(
+                        row,
+                        7.5,
+                        if on { 1.25 } else { 1.0 },
+                        if on { accent.with_alpha(0.75) } else { t.border.with_alpha(0.55) },
+                    );
+                    let name_w = 88.0;
+                    ui.label(ui.at(row, 10.0, name_w, row.y + 8.0, 18.0), name, 11.5, Font::Bold, if on { accent } else { t.ink });
+                    let bar_w = (aw * 0.24).clamp(64.0, 118.0);
+                    let br = ui.at(row, name_w + 10.0, bar_w, row.y + 13.0, 8.0);
+                    ui.canvas.fill_round_rect(br, 4.0, t.track);
+                    ui.canvas.fill_round_rect(ui.at(br, 0.0, (br.w * (r_bpw / 10.0).clamp(0.12, 1.0)).max(6.0), br.y, br.h), 4.0, if on { accent } else { ok_col.with_alpha(0.72) });
+                    let dx = name_w + bar_w + 20.0;
+                    ui.label(ui.at(row, dx, (aw - dx - 10.0).max(40.0), row.y + 8.0, 18.0), &tr(desc), 10.5, Font::Regular, if on { t.ink } else { t.muted });
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
+                    }
+                    if ui.clicked(row) {
+                        pick_preset = Some((fmt_k, idx_k));
+                    }
+                    y += 40.0;
+                }
+                y += 6.0;
+
+                // D) Actionable Get-Started Footer Banner.
+                let tip_r = Rect::new(a.x, y, aw, 68.0);
+                ui.canvas.fill_round_rect(tip_r, 9.0, t.wash.with_alpha(if t.dark { 0.55 } else { 0.72 }));
+                ui.canvas.stroke_round_rect(tip_r, 9.0, 1.0, t.border.with_alpha(0.60));
+                ui.label(ui.at(tip_r, 12.0, (aw - 24.0).max(40.0), tip_r.y + 8.0, 16.0), &tr(note), 11.0, Font::Medium, t.ink2);
+                let b1_lbl = tr("Browse Input Model…");
+                let b2_lbl = tr("Explore Model Zoo");
+                let b1w = ui.button_width(&b1_lbl).clamp(132.0, 186.0);
+                let b2w = ui.button_width(&b2_lbl).clamp(124.0, 176.0);
+                if ui.button(ui.at(tip_r, 12.0, b1w, tip_r.y + 32.0, 28.0), &b1_lbl, ButtonKind::Primary) {
+                    browse_now = true;
+                }
+                if 12.0 + b1w + 10.0 + b2w <= aw && ui.button(ui.at(tip_r, 12.0 + b1w + 10.0, b2w, tip_r.y + 32.0, 28.0), &b2_lbl, ButtonKind::Normal) {
+                    zoo_now = true;
+                }
+                y += tip_r.h + 8.0;
+                y - a.y
+            });
+            if let Some((fmt_k, idx_k)) = pick_preset {
+                self.format = fmt_k;
+                match fmt_k {
+                    0 => self.preset = idx_k,
+                    1 => {
+                        self.mlx_mode = 0;
+                        self.mlx_bits = idx_k;
+                    }
+                    _ => self.hq_method = idx_k,
+                }
+                self.reset_output();
+                self.plan = None;
+            }
+            if browse_now {
+                self.pick_target = Some(1);
+                modeldive_ui::request_open(true);
+            }
+            if zoo_now {
+                ctx.open_in("Model zoo", crate::workspace::Target::new());
+            }
             return;
         }
-        // Counts per type first.
+
+        // Loaded tensor plan view.
+        let inner = ui.panel(right, &tr("What each tensor becomes"));
         let mut counts: Vec<(String, usize, f64)> = Vec::new();
         for row in &rows {
             let ty = s(row, "to").to_string();
@@ -1545,12 +1875,12 @@ impl Convert {
                 None => counts.push((ty, 1, f(row, "bytes"))),
             }
         }
-        let mut x = inner.x;
-        for (i, (ty, n, b)) in counts.iter().enumerate().take(6) {
-            let w = (inner.w / counts.len().min(6) as f32).min(160.0) - 8.0;
-            stat(ui, Rect::new(x, inner.y, w, 54.0), &format!("{ty} × {n}"), &bytes(*b));
-            x += w + 8.0;
-            let _ = i;
+        let mut x = 0.0f32;
+        let show_n = counts.len().clamp(1, 6);
+        let sw = (inner.w / show_n as f32).min(160.0) - 8.0;
+        for (ty, n, b) in counts.iter().take(6) {
+            stat(ui, ui.at(inner, x, sw, inner.y, 54.0), &format!("{ty} × {n}"), &bytes(*b));
+            x += sw + 8.0;
         }
         use crate::components::table::{Column, Value};
         let cols = [Column::new(mark("Tensor"), 0.42).mono(), Column::new(mark("From"), 0.12), Column::new(mark("To"), 0.12), Column::new(mark("Why"), 0.2), Column::new(mark("Size"), 0.14)];
@@ -1566,6 +1896,49 @@ impl Convert {
         };
         let tr_rect = Rect::new(inner.x, inner.y + 66.0, inner.w, inner.h - 66.0);
         self.table.draw(ui, ctx, "convert-plan", tr_rect, &cols, rows.len(), 24.0, &cell, None);
+    }
+
+    fn active_target_label(&self) -> String {
+        match self.format {
+            0 => PRESETS[self.preset].to_string(),
+            1 => self.mlx_label(),
+            _ => self.hq_label(),
+        }
+    }
+
+    /// Estimated bits-per-weight, plain-English quality tier, and practical tip for the current recipe.
+    fn active_preset_profile(&self) -> (f32, &'static str, &'static str) {
+        match self.format {
+            0 => match PRESETS[self.preset] {
+                "F16" | "BF16" => (16.0, mark("Lossless"), mark("Pick a model to inspect exact per-tensor sizes and memory estimates.")),
+                "Q8_0" => (8.5, mark("Near-Lossless"), mark("8-bit keeps almost identical outputs while cutting RAM nearly in half.")),
+                "Q6_K" => (6.6, mark("Very High"), mark("6-bit is ideal for coding & math models when you want extra precision.")),
+                "Q5_K_M" | "Q5_K_S" => (5.6, mark("Very High"), mark("5-bit balances sharp reasoning with ~3× smaller model files.")),
+                "Q4_K_M" | "Q4_K_S" | "IQ4_NL" | "IQ4_XS" => (4.8, mark("Sweet Spot"), mark("4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.")),
+                "Q3_K_M" | "Q3_K_S" | "IQ3_M" | "IQ3_S" | "IQ3_XS" | "IQ3_XXS" => (3.6, mark("Compact"), mark("3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.")),
+                _ => (2.3, mark("Ultra-Tiny"), mark("Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.")),
+            },
+            1 => {
+                let bits = match self.mlx_mode {
+                    0 => MLX_BITS[self.mlx_bits].parse::<f32>().unwrap_or(4.0),
+                    2 => 8.0,
+                    _ => 4.0,
+                };
+                if bits >= 7.5 {
+                    (bits, mark("Near-Lossless"), mark("Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy."))
+                } else if bits >= 3.8 {
+                    (bits, mark("Sweet Spot"), mark("Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration."))
+                } else {
+                    (bits, mark("Compact"), mark("Compact MLX quantisation for running larger models on MacBooks."))
+                }
+            }
+            _ => match HQ_METHODS[self.hq_method] {
+                "fp8" | "int8" | "smoothquant" => (8.0, mark("Near-Lossless"), mark("8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.")),
+                "exl2" => (HQ_BPW[self.hq_bpw].parse::<f32>().unwrap_or(4.5), mark("Mixed-Bit"), mark("EXL2 measures every block to allocate extra bits where accuracy matters most.")),
+                "quip#" => (2.0, mark("Ultra-Tiny"), mark("QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.")),
+                _ => (4.5, mark("High Quality"), mark("4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.")),
+            },
+        }
     }
 
     /// The Hugging Face half of the recipe: method, bits, group, FP8 scheme, GPTQ options.
@@ -1758,41 +2131,110 @@ impl Convert {
 
     fn draw_fidelity(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let mut y = r.y;
-        let (mut b, mut q) = (self.fid_base.clone(), self.fid_quant.clone());
-        y = self.path_row(ui, r.x, y, r.w * 0.6, &tr("Original"), 0xC1_01, &mut b);
-        let y2 = self.path_row(ui, r.x, y, r.w * 0.6, &tr("Quantised"), 0xC1_02, &mut q);
-        self.fid_base = b;
-        self.fid_quant = q;
-        if act::button_enabled(ui, "fidelity", Rect::new(r.x + r.w * 0.6 + 16.0, y - 38.0, 170.0, 36.0), &tr("Measure"), ButtonKind::Primary, !self.running() && !self.fid_quant.is_empty()) {
-            self.act(ctx, "fidelity", &Json::object());
-        }
-        y = y2 + 6.0;
-        let Some(j) = self.fid.clone() else {
-            ui.label(Rect::new(r.x, y, r.w, 40.0), &tr("Runs both models on the same text and compares their next-token distributions token by token."), 12.5, Font::Regular, t.muted);
+        let accent = convert_tab_color(1, t.dark);
+        let arrow = if ui.state.rtl { "←" } else { "→" };
+
+        if let Some(j) = self.fid.clone() {
+            // Measured Fidelity Results: top setup bar + 6 KPI cards + Block RMS chart + Tensor sensitivity table.
+            let mut y = r.y;
+            let bar = Rect::new(r.x, y, r.w, 84.0);
+            let inner_b = ui.panel(bar, &tr("Fidelity Comparison Setup"));
+            let col_w = (inner_b.w - 190.0).max(200.0);
+            let (mut b, mut q) = (self.fid_base.clone(), self.fid_quant.clone());
+            let mut py = inner_b.y;
+            py = self.path_row_pick(ui, ui.at(inner_b, 0.0, col_w, py, 30.0), &tr("Original"), &tr("Original full-precision model…"), 0xC1_01, &mut b, false, 4);
+            let _ = self.path_row_pick(ui, ui.at(inner_b, 0.0, col_w, py, 30.0), &tr("Quantised"), &tr("Quantised model to verify…"), 0xC1_02, &mut q, false, 5);
+            self.fid_base = b;
+            self.fid_quant = q;
+            let ml = format!("{} {arrow}", tr("Measure"));
+            if act::button_enabled(ui, "fidelity", ui.at(inner_b, col_w + 16.0, 168.0, inner_b.y + 18.0, 36.0), &ml, ButtonKind::Primary, !self.running() && !self.fid_quant.is_empty()) {
+                self.act(ctx, "fidelity", &Json::object());
+            }
+            y += 96.0;
+            let cards = [
+                (tr("KL divergence (mean)"), format!("{:.5}", f(&j, "kld_mean"))),
+                (tr("KL p99"), format!("{:.4}", f(&j, "kld_p99"))),
+                (tr("KL max"), format!("{:.3}", f(&j, "kld_max"))),
+                (tr("Same top token"), format!("{:.1}%", f(&j, "top1_agreement") * 100.0)),
+                (tr("Perplexity"), format!("{:.3} → {:.3}", f(&j, "ppl_base"), f(&j, "ppl_quant"))),
+                (tr("Tokens scored"), format!("{}", f(&j, "tokens") as i64)),
+            ];
+            let w = (r.w - 5.0 * 8.0) / 6.0;
+            let crow = Rect::new(r.x, y, r.w, 58.0);
+            for (i, (k, v)) in cards.iter().enumerate() {
+                stat(ui, ui.at(crow, i as f32 * (w + 8.0), w, y, 58.0), k, v);
+            }
+            y += 70.0;
+            let h = (r.bottom() - y).max(200.0);
+            let hrow = Rect::new(r.x, y, r.w, h);
+            let chart_r = ui.at(hrow, 0.0, r.w * 0.5 - 8.0, y, h);
+            let table_r = ui.at(hrow, r.w * 0.5 + 8.0, r.w * 0.5 - 8.0, y, h);
+            let inner = ui.panel(chart_r, &tr("Error after each block (relative)"));
+            let vals: Vec<f32> = j.get("layer_rel_mse").and_then(Json::as_array).map(|a| a.iter().map(|v| v.as_f64().unwrap_or(0.0).sqrt() as f32).collect()).unwrap_or_default();
+            let series = [Series { name: &tr("relative RMS error"), values: &vals, color: accent }];
+            charts::line_chart(ui, inner, &series, &|i| trf("block {}", &[&i]));
+            let inner = ui.panel(table_r, &tr("Which tensors suffer most"));
+            self.draw_sensitivity(ui, ctx, inner, false);
             return;
-        };
-        let cards = [
-            (tr("KL divergence (mean)"), format!("{:.5}", f(&j, "kld_mean"))),
-            (tr("KL p99"), format!("{:.4}", f(&j, "kld_p99"))),
-            (tr("KL max"), format!("{:.3}", f(&j, "kld_max"))),
-            (tr("Same top token"), format!("{:.1}%", f(&j, "top1_agreement") * 100.0)),
-            (tr("Perplexity"), format!("{:.3} → {:.3}", f(&j, "ppl_base"), f(&j, "ppl_quant"))),
-            (tr("Tokens scored"), format!("{}", f(&j, "tokens") as i64)),
-        ];
-        let w = (r.w - 5.0 * 8.0) / 6.0;
-        for (i, (k, v)) in cards.iter().enumerate() {
-            stat(ui, Rect::new(r.x + i as f32 * (w + 8.0), y, w, 58.0), k, v);
         }
-        y += 70.0;
-        let h = (r.bottom() - y).max(220.0);
-        let (chart_r, table_r) = (Rect::new(r.x, y, r.w * 0.5 - 8.0, h), Rect::new(r.x + r.w * 0.5 + 8.0, y, r.w * 0.5 - 8.0, h));
-        let inner = ui.panel(chart_r, &tr("Error after each block (relative)"));
-        let vals: Vec<f32> = j.get("layer_rel_mse").and_then(Json::as_array).map(|a| a.iter().map(|v| v.as_f64().unwrap_or(0.0).sqrt() as f32).collect()).unwrap_or_default();
-        let series = [Series { name: &tr("relative RMS error"), values: &vals, color: t.series_strong }];
-        charts::line_chart(ui, inner, &series, &|i| trf("block {}", &[&i]));
-        let inner = ui.panel(table_r, &tr("Which tensors suffer most"));
-        self.draw_sensitivity(ui, ctx, inner, false);
+
+        // Idle Fidelity Interface: 2-column setup + visual KL distribution diagram & metric guide.
+        let lw = (r.w * 0.45).clamp(310.0, (r.w - 290.0).max(290.0)).min(r.w);
+        let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
+        let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
+
+        let lp = ui.panel(left, &tr("Compare Original vs Quantised"));
+        ui.scroll(id("convert-fid-left"), lp, |ui, a| {
+            let mut y = a.y;
+            let aw = (a.w - 6.0).max(160.0);
+            ui.paragraph(Rect::new(a.x, y, aw, 36.0), &tr("Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision."), 11.5, Font::Regular, t.ink2);
+            y += 42.0;
+            let (mut b, mut q) = (self.fid_base.clone(), self.fid_quant.clone());
+            y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Original"), &tr("Base FP16 / BF16 model…"), 0xC1_01, &mut b, false, 4);
+            y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Quantised"), &tr("Quantised .gguf / MLX / HF model…"), 0xC1_02, &mut q, false, 5);
+            self.fid_base = b;
+            self.fid_quant = q;
+            y += 8.0;
+            let mut auto = self.auto_parity;
+            if act::checkbox(ui, "parity", ui.at(Rect::new(a.x, y, aw, 24.0), 0.0, aw, y, 24.0), &tr("Run automatic parity check after every conversion"), &mut auto) {
+                self.auto_parity = auto;
+            }
+            y += 34.0;
+            let ml = format!("{} {arrow}", tr("Measure Fidelity"));
+            let mw = ui.button_width(&ml).clamp(150.0, 220.0);
+            if act::button_enabled(ui, "fidelity", ui.at(Rect::new(a.x, y, aw, 36.0), 0.0, mw, y, 36.0), &ml, ButtonKind::Primary, !self.running() && !self.fid_quant.trim().is_empty()) {
+                self.act(ctx, "fidelity", &Json::object());
+            }
+            y + 44.0 - a.y
+        });
+
+        let rp = ui.panel(right, &tr("How Fidelity Verification Works"));
+        ui.scroll(id("convert-fid-right"), rp, |ui, a| {
+            let mut y = a.y;
+            let aw = (a.w - 6.0).max(180.0);
+            let diag = Rect::new(a.x, y, aw, 132.0);
+            draw_fidelity_diagram(ui, diag, accent, convert_tab_color(0, t.dark));
+            y += diag.h + 14.0;
+
+            let guides = [
+                (tr("KL Divergence (< 0.05 = Excellent)"), tr("Measures how far the quantised next-token probability distribution drifts from the full-precision model."), accent),
+                (tr("Top-1 Token Match (> 95% = Crisp)"), tr("Share of positions where both models pick the exact same most-likely next token."), convert_tab_color(0, t.dark)),
+                (tr("Per-Tensor Sensitivity Map"), tr("Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers."), convert_tab_color(2, t.dark)),
+            ];
+            for (title, desc, col) in guides {
+                let dh = ui.paragraph_height(aw - 48.0, &desc, 11.0, Font::Regular).max(16.0);
+                let ch = (36.0 + dh).max(58.0);
+                let card = Rect::new(a.x, y, aw, ch);
+                ui.card(card);
+                let dot = ui.at(card, 12.0, 22.0, card.y + 12.0, 22.0);
+                ui.canvas.fill_round_rect(dot, 6.0, col.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                ui.canvas.fill_circle(dot.x + 11.0, dot.y + 11.0, 4.0, col);
+                ui.label(ui.at(card, 42.0, (aw - 52.0).max(40.0), card.y + 10.0, 16.0), &title, 12.0, Font::Bold, t.ink);
+                ui.paragraph(ui.at(card, 42.0, (aw - 52.0).max(40.0), card.y + 28.0, dh + 4.0), &desc, 11.0, Font::Regular, t.muted);
+                y += ch + 8.0;
+            }
+            y + 8.0 - a.y
+        });
     }
 
     fn draw_sensitivity(&mut self, ui: &mut Ui, ctx: &mut Ctx, inner: Rect, picker: bool) {
@@ -1817,7 +2259,6 @@ impl Convert {
         let ev = self.table.draw(ui, ctx, if picker { "convert-mixed" } else { "convert-sens" }, inner, &cols, rows.len(), 24.0, &cell, None);
         if picker {
             if let Some(i) = ev.activated.or(ev.clicked) {
-                // A click steps the tensor one precision up (cycle back to the preset's).
                 let name = rows[i].0.clone();
                 let ladder = ["Q4_K", "Q5_K", "Q6_K", "Q8_0", "F16"];
                 let now = self.overrides.iter().find(|(p, _)| *p == name).map(|o| o.1.clone());
@@ -1833,230 +2274,916 @@ impl Convert {
 
     fn draw_mixed(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        ui.label(Rect::new(r.x, r.y, r.w, 20.0), &tr("Click a tensor to raise its precision; the rules join the recipe on the Quantise tab and can be saved."), 12.5, Font::Regular, t.muted);
+        let accent = convert_tab_color(2, t.dark);
+        let arrow = if ui.state.rtl { "←" } else { "→" };
+
+        if self.mixed.is_empty() {
+            let panel = ui.panel(r, &tr("Per-Tensor Mixed Precision Tuner"));
+            let mut goto_fid = false;
+            let mut goto_quant = false;
+            ui.scroll(id("convert-mixed-empty"), panel, |ui, a| {
+                let mut y = a.y;
+                let aw = (a.w - 6.0).max(200.0);
+                // Precision upgrade ladder banner.
+                let ladder_r = Rect::new(a.x, y, aw, 74.0);
+                ui.canvas.fill_round_rect(ladder_r, 10.0, accent.with_alpha(if t.dark { 0.14 } else { 0.06 }));
+                ui.canvas.stroke_round_rect(ladder_r, 10.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
+                ui.label(ui.at(ladder_r, 14.0, aw - 28.0, ladder_r.y + 10.0, 18.0), &tr("Keep most tensors small (4-bit) while upgrading only the sensitive ones"), 12.5, Font::Bold, t.ink);
+                let steps = ["Q4_K", "Q5_K", "Q6_K", "Q8_0", "F16"];
+                let mut sx = 14.0f32;
+                for (i, st) in steps.iter().enumerate() {
+                    let chip = ui.at(ladder_r, sx, 54.0, ladder_r.y + 38.0, 24.0);
+                    let alpha = 0.12 + i as f32 * 0.07;
+                    ui.canvas.fill_round_rect(chip, 6.0, accent.with_alpha(alpha.min(0.45)));
+                    ui.label_center(chip, st, 10.5, Font::Bold, accent);
+                    sx += 58.0;
+                    if i + 1 < steps.len() {
+                        ui.label_center(ui.at(ladder_r, sx, 14.0, ladder_r.y + 38.0, 24.0), arrow, 11.0, Font::Bold, t.muted);
+                        sx += 18.0;
+                    }
+                }
+                y += ladder_r.h + 16.0;
+
+                // 3-step visual workflow cards.
+                let gap = 12.0;
+                let cw = (aw - 2.0 * gap) / 3.0;
+                let cards = [
+                    ("1", tr("Quantise a model"), tr("Create a fast 4-bit GGUF or MLX baseline on the Quantise tab."), convert_tab_color(0, t.dark)),
+                    ("2", tr("Measure fidelity"), tr("Score every weight matrix on calibration text to rank error."), convert_tab_color(1, t.dark)),
+                    ("3", tr("Bump sensitive layers"), tr("Click any high-error tensor here to step its precision upward."), accent),
+                ];
+                let row = Rect::new(a.x, y, aw, 108.0);
+                for (i, (num, title, desc, col)) in cards.iter().enumerate() {
+                    let card = ui.at(row, i as f32 * (cw + gap), cw, y, 108.0);
+                    ui.card(card);
+                    let bdg = ui.at(card, 12.0, 24.0, card.y + 12.0, 24.0);
+                    ui.canvas.fill_circle(bdg.x + 12.0, bdg.y + 12.0, 11.5, col.with_alpha(if t.dark { 0.25 } else { 0.14 }));
+                    ui.label_center(bdg, num, 11.0, Font::Bold, *col);
+                    ui.label(ui.at(card, 44.0, (card.w - 54.0).max(40.0), card.y + 14.0, 18.0), title, 12.0, Font::Bold, t.ink);
+                    ui.paragraph(ui.at(card, 12.0, (card.w - 24.0).max(40.0), card.y + 44.0, 52.0), desc, 11.0, Font::Regular, t.muted);
+                }
+                y += 124.0;
+
+                let b1 = format!("{} {arrow}", tr("Go to Fidelity"));
+                let b2 = tr("Back to Quantise");
+                let b1w = ui.button_width(&b1).clamp(132.0, 190.0);
+                let b2w = ui.button_width(&b2).clamp(132.0, 190.0);
+                let brow = Rect::new(a.x, y, aw, 34.0);
+                if ui.button(ui.at(brow, 0.0, b1w, y, 34.0), &b1, ButtonKind::Primary) {
+                    goto_fid = true;
+                }
+                if b1w + 10.0 + b2w <= aw && ui.button(ui.at(brow, b1w + 10.0, b2w, y, 34.0), &b2, ButtonKind::Normal) {
+                    goto_quant = true;
+                }
+                y + 42.0 - a.y
+            });
+            if goto_fid {
+                self.tab = 1;
+            } else if goto_quant {
+                self.tab = 0;
+            }
+            return;
+        }
+
+        let panel = ui.panel(r, &tr("Per-Tensor Mixed Precision Tuner"));
+        ui.label(Rect::new(panel.x, panel.y, panel.w, 20.0), &tr("Click a tensor to raise its precision; the rules join the recipe on the Quantise tab and can be saved."), 12.0, Font::Regular, t.muted);
         let total: f64 = self.mixed.iter().map(|m| m.3 as f64).sum();
         let raised: f64 = self.mixed.iter().filter(|m| self.overrides.iter().any(|(p, _)| *p == m.0)).map(|m| m.3 as f64).sum();
         if total > 0.0 {
-            ui.label(Rect::new(r.x, r.y + 22.0, r.w, 20.0), &trf("{} of the weights have their own type", &[&format!("{:.1}%", raised / total * 100.0)]), 12.0, Font::Medium, t.ink2);
+            let frac = (raised / total).clamp(0.0, 1.0) as f32;
+            let bar_r = Rect::new(panel.x, panel.y + 26.0, panel.w.min(340.0), 8.0);
+            ui.canvas.fill_round_rect(bar_r, 4.0, t.track);
+            ui.canvas.fill_round_rect(ui.at(bar_r, 0.0, (bar_r.w * frac).max(4.0), bar_r.y, bar_r.h), 4.0, accent);
+            ui.label(ui.at(Rect::new(panel.x, panel.y + 20.0, panel.w, 20.0), bar_r.w + 12.0, (panel.w - bar_r.w - 16.0).max(80.0), panel.y + 20.0, 20.0), &trf("{} of weights customised", &[&format!("{:.1}%", frac * 100.0)]), 11.5, Font::Bold, accent);
         }
-        let inner = Rect::new(r.x, r.y + 48.0, r.w, r.h - 48.0);
+        let inner = Rect::new(panel.x, panel.y + 48.0, panel.w, (panel.h - 48.0).max(120.0));
         self.draw_sensitivity(ui, ctx, inner, true);
     }
 
     fn draw_files(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let mut y = r.y;
-        if self.advanced {
-            if let Some(k) = segmented(ui, Rect::new(r.x, y, r.w.min(460.0), 30.0), &FILE_OPS, self.file_op) {
-                let op = ["cast", "split", "metadata", "rename"][k];
-                self.act(ctx, "file_op", &obj! { "op" => op });
+        let accent = convert_tab_color(3, t.dark);
+        let arrow = if ui.state.rtl { "←" } else { "→" };
+        let lw = (r.w * 0.48).clamp(320.0, (r.w - 280.0).max(280.0)).min(r.w);
+        let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
+        let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
+
+        let lp = ui.panel(left, &tr("Cast, Split & File Utilities"));
+        ui.scroll(id("convert-files-left"), lp, |ui, a| {
+            let mut y = a.y;
+            let aw = (a.w - 6.0).max(160.0);
+            if self.advanced {
+                if let Some(k) = segmented(ui, ui.at(Rect::new(a.x, y, aw, 30.0), 0.0, aw.min(440.0), y, 30.0), &FILE_OPS, self.file_op) {
+                    let op = ["cast", "split", "metadata", "rename"][k];
+                    self.act(ctx, "file_op", &obj! { "op" => op });
+                }
+                y += 40.0;
+            } else if self.file_op != 0 {
+                ui.label(Rect::new(a.x, y, aw, 20.0), &tr("Switch to Advanced to edit split/metadata/rename options."), 11.5, Font::Regular, t.muted);
+                y += 26.0;
             }
-            y += 42.0;
-        } else if self.file_op != 0 {
-            ui.label(Rect::new(r.x, y, r.w, 20.0), &tr("Switch to Advanced to edit split/metadata/rename options."), 12.0, Font::Regular, t.muted);
-            y += 28.0;
-        }
-        let (mut input, mut output) = (self.input.clone(), self.output.clone());
-        y = self.path_row(ui, r.x, y, r.w * 0.6, &tr("Input"), 0xC3_01, &mut input);
-        y = self.path_row(ui, r.x, y, r.w * 0.6, &tr("Output"), 0xC3_02, &mut output);
-        if input != self.input {
-            self.input = input;
-            self.meta = None;
-        }
-        if output != self.output {
-            self.choose_output(output);
-        }
-        match self.file_op {
-            0 | 1 => {
-                if let Some(k) = segmented(ui, Rect::new(r.x, y, 240.0, 30.0), &DTYPES, self.dtype) {
-                    self.dtype = k;
-                    self.reset_output();
-                }
-                if self.advanced {
-                    let mut sh = self.shard.clone();
-                    act::text_field(ui, "cast", 0xC3_03, Rect::new(r.x + 256.0, y, 140.0, 30.0), &mut sh, &tr("shard size, e.g. 2G"));
-                    self.shard = sh;
-                }
-                y += 44.0;
-                ui.paragraph(Rect::new(r.x, y, r.w * 0.6, 60.0), &tr("GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards into one file; give a shard size to split."), 12.0, Font::Regular, t.muted);
-                y += 56.0;
-                if act::button_enabled(ui, "cast", Rect::new(r.x, y, 150.0, 36.0), &tr("Write"), ButtonKind::Primary, !self.running() && !self.input.trim().is_empty()) {
-                    self.act(ctx, "cast", &Json::object());
-                }
+            let (mut input, mut output) = (self.input.clone(), self.output.clone());
+            y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Input"), &tr("GGUF or safetensors file/folder…"), 0xC3_01, &mut input, false, 1);
+            y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Output"), &tr("Output path…"), 0xC3_02, &mut output, true, 2);
+            if input != self.input {
+                self.input = input;
+                self.meta = None;
             }
-            _ => {
-                if let Some(j) = self.meta_job.as_mut() {
-                    if let Some(res) = j.done().cloned() {
-                        self.meta_job = None;
-                        if let Ok(m) = res {
-                            self.meta = Some(m);
+            if output != self.output {
+                self.choose_output(output);
+            }
+            y += 4.0;
+            match self.file_op {
+                0 | 1 => {
+                    ui.label(ui.at(Rect::new(a.x, y, aw, 18.0), 0.0, aw, y, 18.0), &tr("Target precision"), 11.5, Font::Bold, t.muted);
+                    y += 22.0;
+                    let d_subs = [tr("Training std"), tr("Half float"), tr("Full float")];
+                    let dw = (aw - 16.0) / 3.0;
+                    let drow = Rect::new(a.x, y, aw, 42.0);
+                    for (k, &dt) in DTYPES.iter().enumerate() {
+                        let dr = ui.at(drow, k as f32 * (dw + 8.0), dw, y, 42.0);
+                        let on = self.dtype == k;
+                        let hov = ui.hover(dr);
+                        ui.canvas.fill_round_rect(dr, 8.0, if on { accent.with_alpha(if t.dark { 0.22 } else { 0.11 }) } else if hov { t.wash } else { t.wash.with_alpha(0.45) });
+                        ui.canvas.stroke_round_rect(dr, 8.0, if on { 1.3 } else { 1.0 }, if on { accent.with_alpha(0.75) } else { t.border.with_alpha(0.65) });
+                        ui.label_center(Rect::new(dr.x, dr.y + 5.0, dr.w, 16.0), &dt.to_uppercase(), 12.0, Font::Bold, if on { accent } else { t.ink });
+                        ui.label_center(Rect::new(dr.x, dr.y + 22.0, dr.w, 14.0), &d_subs[k], 9.5, Font::Regular, t.muted);
+                        if hov {
+                            ui.set_cursor(Cursor::Hand);
                         }
+                        if ui.clicked(dr) {
+                            self.dtype = k;
+                            self.reset_output();
+                        }
+                    }
+                    y += 52.0;
+                    if self.advanced {
+                        ui.label(ui.at(Rect::new(a.x, y, aw, 18.0), 0.0, aw, y, 18.0), &tr("Max shard size (optional)"), 11.5, Font::Medium, t.muted);
+                        y += 20.0;
+                        let mut sh = self.shard.clone();
+                        act::text_field(ui, "cast", 0xC3_03, ui.at(Rect::new(a.x, y, aw, 30.0), 0.0, aw.min(200.0), y, 30.0), &mut sh, &tr("e.g. 2G or 4G"));
+                        self.shard = sh;
+                        y += 38.0;
+                    }
+                    let note = tr("GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.");
+                    let nh = ui.paragraph_height(aw, &note, 11.0, Font::Regular).max(20.0);
+                    ui.paragraph(Rect::new(a.x, y, aw, nh + 4.0), &note, 11.0, Font::Regular, t.muted);
+                    y += nh + 14.0;
+                    let wl = format!("{} {arrow}", tr("Write Cast Copy"));
+                    let ww = ui.button_width(&wl).clamp(146.0, 210.0);
+                    if act::button_enabled(ui, "cast", ui.at(Rect::new(a.x, y, aw, 36.0), 0.0, ww, y, 36.0), &wl, ButtonKind::Primary, !self.running() && !self.input.trim().is_empty()) {
+                        self.act(ctx, "cast", &Json::object());
+                    }
+                    y += 44.0;
+                }
+                _ => {
+                    if let Some(j) = self.meta_job.as_mut() {
+                        if let Some(res) = j.done().cloned() {
+                            self.meta_job = None;
+                            if let Ok(m) = res {
+                                self.meta = Some(m);
+                            }
+                        } else {
+                            ui.state.animating = true;
+                        }
+                    } else if self.meta.is_none() && self.meta_for != self.input && !self.running() && !self.input.trim().is_empty() {
+                        self.meta_for = self.input.clone();
+                        let inp = self.input.clone();
+                        self.meta_job = Some(
+                            Job::spawn(move |_| ops::run("meta_read", &obj! { "input" => inp.as_str() }, &|_, _| {}).map_err(|e| e.to_string()))
+                                .named(&tr("Reading metadata")),
+                        );
+                    }
+                    if self.file_op == 3 {
+                        let (mut rn, mut st) = (self.rename.clone(), self.strip.clone());
+                        act::text_field(ui, "write_meta", 0xC3_04, Rect::new(a.x, y, aw, 30.0), &mut rn, &tr("rename old:new, … (globs allowed)"));
+                        y += 38.0;
+                        act::text_field(ui, "write_meta", 0xC3_05, Rect::new(a.x, y, aw, 30.0), &mut st, &tr("strip glob, …"));
+                        y += 42.0;
+                        self.rename = rn;
+                        self.strip = st;
                     } else {
-                        ui.state.animating = true;
-                    }
-                } else if self.meta.is_none() && self.meta_for != self.input && !self.running() && !self.input.trim().is_empty() {
-                    self.meta_for = self.input.clone();
-                    let inp = self.input.clone();
-                    self.meta_job = Some(
-                        Job::spawn(move |_| ops::run("meta_read", &obj! { "input" => inp.as_str() }, &|_, _| {}).map_err(|e| e.to_string()))
-                            .named(&tr("Reading metadata")),
-                    );
-                }
-                if self.file_op == 3 {
-                    let (mut rn, mut st) = (self.rename.clone(), self.strip.clone());
-                    act::text_field(ui, "write_meta", 0xC3_04, Rect::new(r.x, y, r.w * 0.6, 30.0), &mut rn, &tr("rename old:new, … (globs allowed)"));
-                    y += 38.0;
-                    act::text_field(ui, "write_meta", 0xC3_05, Rect::new(r.x, y, r.w * 0.6, 30.0), &mut st, &tr("strip glob, …"));
-                    y += 42.0;
-                    self.rename = rn;
-                    self.strip = st;
-                } else {
-                    let (mut k, mut v) = (self.meta_key.clone(), self.meta_value.clone());
-                    act::text_field(ui, "set_meta", 0xC3_06, Rect::new(r.x, y, 240.0, 30.0), &mut k, &tr("key"));
-                    act::text_field(ui, "set_meta", 0xC3_07, Rect::new(r.x + 248.0, y, r.w * 0.6 - 340.0, 30.0), &mut v, &tr("value"));
-                    self.meta_key = k;
-                    self.meta_value = v;
-                    if act::button_enabled(ui, "set_meta", Rect::new(r.x + r.w * 0.6 - 84.0, y, 84.0, 30.0), &tr("Queue"), ButtonKind::Normal, !self.meta_key.trim().is_empty()) {
-                        let (k, v) = (self.meta_key.trim().to_string(), self.meta_value.clone());
-                        self.act(ctx, "set_meta", &obj! { "key" => k, "value" => v });
-                    }
-                    y += 40.0;
-                    for (k, v) in self.edits.iter().take(5) {
-                        let shown = if v.starts_with('\u{0}') { tr("remove") } else { v.clone() };
-                        ui.label(Rect::new(r.x, y, r.w * 0.6, 20.0), &format!("{k} = {shown}"), 12.0, Font::Mono, t.series_strong);
-                        y += 22.0;
-                    }
-                }
-                if act::button_enabled(ui, "write_meta", Rect::new(r.x, y, 180.0, 36.0), &tr("Write edited copy"), ButtonKind::Primary, !self.running()) {
-                    self.act(ctx, "write_meta", &Json::object());
-                }
-                y += 48.0;
-                if let Some(m) = self.meta.clone() {
-                    let keys = m.get("keys").and_then(Json::as_array).map(|a| a.to_vec()).unwrap_or_default();
-                    let panel = Rect::new(r.x, y, r.w, (r.bottom() - y).max(120.0));
-                    let inner = ui.panel(panel, &trf("{} keys", &[&keys.len()]));
-                    use crate::components::table::{Column, Value};
-                    let cols = [Column::new(mark("Key"), 0.4).mono(), Column::new(mark("Type"), 0.1), Column::new(mark("Value"), 0.5).mono()];
-                    let cell = |i: usize, c: usize| {
-                        let k = &keys[i];
-                        match c {
-                            0 => Value::Text(s(k, "key").to_string()),
-                            1 => Value::Text(s(k, "type").to_string()),
-                            _ => Value::Text(k.get("value").map(|v| v.as_str().map(String::from).unwrap_or_else(|| v.to_compact())).unwrap_or_default().chars().take(120).collect()),
+                        let (mut k, mut v) = (self.meta_key.clone(), self.meta_value.clone());
+                        let qw = 80.0;
+                        let kw = ((aw - qw - 16.0) * 0.45).max(80.0);
+                        let vw = (aw - kw - qw - 16.0).max(80.0);
+                        let mrow = Rect::new(a.x, y, aw, 30.0);
+                        act::text_field(ui, "set_meta", 0xC3_06, ui.at(mrow, 0.0, kw, y, 30.0), &mut k, &tr("key"));
+                        act::text_field(ui, "set_meta", 0xC3_07, ui.at(mrow, kw + 8.0, vw, y, 30.0), &mut v, &tr("value"));
+                        self.meta_key = k;
+                        self.meta_value = v;
+                        if act::button_enabled(ui, "set_meta", ui.at(mrow, kw + vw + 16.0, qw, y, 30.0), &tr("Queue"), ButtonKind::Normal, !self.meta_key.trim().is_empty()) {
+                            let (k, v) = (self.meta_key.trim().to_string(), self.meta_value.clone());
+                            self.act(ctx, "set_meta", &obj! { "key" => k, "value" => v });
                         }
-                    };
-                    let ev = self.table.draw(ui, ctx, "convert-meta", inner, &cols, keys.len(), 24.0, &cell, None);
-                    if let Some(i) = ev.clicked {
-                        self.meta_key = s(&keys[i], "key").to_string();
-                        self.meta_value = keys[i].get("value").and_then(Json::as_str).unwrap_or("").to_string();
+                        y += 40.0;
+                        for (k, v) in self.edits.iter().take(5) {
+                            let shown = if v.starts_with('\u{0}') { tr("remove") } else { v.clone() };
+                            ui.label(Rect::new(a.x, y, aw, 20.0), &format!("{k} = {shown}"), 11.5, Font::Mono, accent);
+                            y += 22.0;
+                        }
                     }
+                    let wl = format!("{} {arrow}", tr("Write edited copy"));
+                    let ww = ui.button_width(&wl).clamp(150.0, 220.0);
+                    if act::button_enabled(ui, "write_meta", ui.at(Rect::new(a.x, y, aw, 36.0), 0.0, ww, y, 36.0), &wl, ButtonKind::Primary, !self.running()) {
+                        self.act(ctx, "write_meta", &Json::object());
+                    }
+                    y += 44.0;
                 }
             }
+            y - a.y
+        });
+
+        // Right column: Live Metadata Inspector (when metadata is loaded) OR Streaming File Pipeline Visual.
+        if self.file_op >= 2 {
+            if let Some(m) = self.meta.clone() {
+                let keys = m.get("keys").and_then(Json::as_array).map(|a| a.to_vec()).unwrap_or_default();
+                let inner = ui.panel(right, &trf("File Metadata ({} keys)", &[&keys.len()]));
+                use crate::components::table::{Column, Value};
+                let cols = [Column::new(mark("Key"), 0.4).mono(), Column::new(mark("Type"), 0.14), Column::new(mark("Value"), 0.46).mono()];
+                let cell = |i: usize, c: usize| {
+                    let k = &keys[i];
+                    match c {
+                        0 => Value::Text(s(k, "key").to_string()),
+                        1 => Value::Text(s(k, "type").to_string()),
+                        _ => Value::Text(k.get("value").map(|v| v.as_str().map(String::from).unwrap_or_else(|| v.to_compact())).unwrap_or_default().chars().take(120).collect()),
+                    }
+                };
+                let ev = self.table.draw(ui, ctx, "convert-meta", inner, &cols, keys.len(), 24.0, &cell, None);
+                if let Some(i) = ev.clicked {
+                    self.meta_key = s(&keys[i], "key").to_string();
+                    self.meta_value = keys[i].get("value").and_then(Json::as_str).unwrap_or("").to_string();
+                }
+                return;
+            }
         }
+        let rp = ui.panel(right, &tr("Zero-RAM Streaming File Pipeline"));
+        ui.scroll(id("convert-files-right"), rp, |ui, a| {
+            let mut y = a.y;
+            let aw = (a.w - 6.0).max(180.0);
+            let diag = Rect::new(a.x, y, aw, 122.0);
+            draw_files_pipeline_diagram(ui, diag, &DTYPES[self.dtype].to_uppercase(), self.file_op, accent);
+            y += diag.h + 14.0;
+            let bullets = [
+                (tr("Dequantise & Re-encode"), tr("Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.")),
+                (tr("Shard Merge & Split"), tr("Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.")),
+                (tr("Safe Metadata & Tensor Edits"), tr("Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.")),
+            ];
+            for (title, desc) in bullets {
+                let dh = ui.paragraph_height(aw - 42.0, &desc, 11.0, Font::Regular).max(16.0);
+                let ch = (34.0 + dh).max(56.0);
+                let card = Rect::new(a.x, y, aw, ch);
+                ui.card(card);
+                let ic = ui.at(card, 12.0, 20.0, card.y + 12.0, 20.0);
+                ui.canvas.fill_round_rect(ic, 5.5, accent.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                ui.canvas.polyline(&[(ic.x + 5.5, ic.y + 10.2), (ic.x + 8.5, ic.y + 13.4), (ic.x + 14.8, ic.y + 6.8)], 1.4, accent);
+                ui.label(ui.at(card, 40.0, (aw - 50.0).max(40.0), card.y + 9.0, 16.0), &title, 12.0, Font::Bold, t.ink);
+                ui.paragraph(ui.at(card, 40.0, (aw - 50.0).max(40.0), card.y + 27.0, dh + 4.0), &desc, 11.0, Font::Regular, t.muted);
+                y += ch + 8.0;
+            }
+            y + 8.0 - a.y
+        });
     }
 
     fn draw_merge(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let names: Vec<&str> = METHODS.to_vec();
-        if let Some(k) = segmented(ui, Rect::new(r.x, r.y, r.w.min(640.0), 30.0), &names, self.method) {
-            self.method = k;
-            self.reset_output();
-        }
-        let mut y = r.y + 44.0;
-        let w = r.w * 0.62;
-        let mut models = self.models.clone();
-        ui.label(Rect::new(r.x, y, 110.0, 30.0), &tr("Models"), 12.0, Font::Regular, t.muted);
-        act::text_field(ui, "merge", 0xC4_01, Rect::new(r.x + 112.0, y, w - 112.0, 30.0), &mut models, &tr("path:weight, path:weight"));
-        self.models = models;
-        y += 38.0;
-        let mut base = self.base.clone();
-        y = self.path_row(ui, r.x, y, w, &tr("Base"), 0xC4_02, &mut base);
-        self.base = base;
-        let mut out = self.output.clone();
-        y = self.path_row(ui, r.x, y, w, &tr("Output"), 0xC4_03, &mut out);
-        if out != self.output {
-            self.choose_output(out);
-        }
-        let m = METHODS[self.method];
-        if m == "slerp" {
-            ui.label(Rect::new(r.x, y, 110.0, 24.0), &trf("t = {}", &[&format!("{:.2}", self.t)]), 12.0, Font::Regular, t.ink2);
-            act::slider(ui, "merge", 0xC4_04, Rect::new(r.x + 112.0, y, 260.0, 24.0), &mut self.t, 0.0, 1.0);
-            y += 34.0;
-        }
-        if m.contains("ties") || m.contains("dare") {
-            ui.label(Rect::new(r.x, y, 110.0, 24.0), &trf("density = {}", &[&format!("{:.2}", self.density)]), 12.0, Font::Regular, t.ink2);
-            act::slider(ui, "merge", 0xC4_05, Rect::new(r.x + 112.0, y, 260.0, 24.0), &mut self.density, 0.05, 1.0);
-            y += 34.0;
-        }
-        let what = match m {
-            "linear" => mark("A weighted average of the models' weights."),
-            "slerp" => mark("Spherical interpolation between two models, tensor by tensor."),
-            "task_arithmetic" => mark("Adds each model's difference from the base, weighted."),
-            "ties" => mark("Keeps the largest changes of each model, resolves sign conflicts by majority, then adds them to the base."),
-            "dare_ties" => mark("Randomly drops changes and rescales the rest (DARE), then TIES' sign vote."),
-            _ => mark("Randomly drops changes and rescales the rest (DARE), then adds them to the base."),
-        };
-        ui.paragraph(Rect::new(r.x, y, w, 40.0), &tr(what), 12.0, Font::Regular, t.muted);
-        y += 46.0;
-        if act::button_enabled(ui, "merge", Rect::new(r.x, y, 150.0, 36.0), &tr("Merge"), ButtonKind::Primary, !self.running() && !self.models.trim().is_empty()) {
-            self.act(ctx, "merge", &Json::object());
-        }
-        if let Some((op, Ok(j))) = &self.last {
-            if op == "merge" {
-                let y = y + 56.0;
-                stat(ui, Rect::new(r.x, y, 200.0, 56.0), &tr("Tensors merged"), &format!("{}", f(j, "tensors") as i64));
-                stat(ui, Rect::new(r.x + 208.0, y, 200.0, 56.0), &tr("Written"), &bytes(f(j, "bytes")));
-                ui.label(Rect::new(r.x, y + 64.0, r.w, 20.0), s(j, "file"), 11.5, Font::Mono, t.muted);
+        let accent = convert_tab_color(4, t.dark);
+        let arrow = if ui.state.rtl { "←" } else { "→" };
+        let lw = (r.w * 0.48).clamp(320.0, (r.w - 280.0).max(280.0)).min(r.w);
+        let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
+        let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
+
+        let lp = ui.panel(left, &tr("Model Merge Recipe"));
+        ui.scroll(id("convert-merge-left"), lp, |ui, a| {
+            let mut y = a.y;
+            let aw = (a.w - 6.0).max(160.0);
+            // Single-line scrollable method pills.
+            ui.label(ui.at(Rect::new(a.x, y, aw, 18.0), 0.0, aw, y, 18.0), &tr("Merge algorithm"), 11.5, Font::Bold, t.muted);
+            y += 22.0;
+            let m_labels = ["Linear", "SLERP", "Task Arith", "TIES", "DARE-TIES", "DARE-Lin"];
+            let m_ws: Vec<f32> = m_labels.iter().map(|l| ui.text_width(l, 11.5, Font::Bold) + 24.0).collect();
+            let m_tot: f32 = m_ws.iter().sum::<f32>() + (m_labels.len() - 1) as f32 * 6.0;
+            let mut pick_m = None;
+            crate::components::hstrip(ui, id("conv-merge-methods"), Rect::new(a.x, y, aw, 30.0), m_tot, t.surface, |ui, sr, sx| {
+                let mut mx = 0.0f32;
+                for (i, (&lbl, &mw)) in m_labels.iter().zip(&m_ws).enumerate() {
+                    let cr = ui.at(sr, mx - sx, mw, sr.y + 1.0, 28.0);
+                    let on = self.method == i;
+                    let hov = ui.hover(cr);
+                    ui.canvas.fill_round_rect(cr, 7.5, if on { accent.with_alpha(if t.dark { 0.24 } else { 0.13 }) } else if hov { t.wash } else { t.wash.with_alpha(0.45) });
+                    ui.canvas.stroke_round_rect(cr, 7.5, if on { 1.3 } else { 1.0 }, if on { accent.with_alpha(0.75) } else { t.border.with_alpha(0.65) });
+                    ui.label_center(cr, lbl, 11.5, if on { Font::Bold } else { Font::Medium }, if on { accent } else { t.ink2 });
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
+                    }
+                    if ui.clicked(cr) {
+                        pick_m = Some(i);
+                    }
+                    mx += mw + 6.0;
+                }
+            });
+            if let Some(k) = pick_m {
+                self.method = k;
+                self.reset_output();
             }
-        }
+            y += 40.0;
+
+            // Models (with + Add Browse picker), Base, Output.
+            let mut models = self.models.clone();
+            y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Models"), &tr("pathA:0.5, pathB:0.5"), 0xC4_01, &mut models, false, 6);
+            self.models = models;
+            let mut base = self.base.clone();
+            y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Base"), &tr("Base model (for TIES / DARE / Task)"), 0xC4_02, &mut base, false, 7);
+            self.base = base;
+            let mut out = self.output.clone();
+            y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Output"), &tr("Merged safetensors path…"), 0xC4_03, &mut out, true, 2);
+            if out != self.output {
+                self.choose_output(out);
+            }
+            let m = METHODS[self.method];
+            if m == "slerp" {
+                let srow = Rect::new(a.x, y, aw, 24.0);
+                ui.label(ui.at(srow, 0.0, 104.0, y, 24.0), &trf("t = {}", &[&format!("{:.2}", self.t)]), 11.5, Font::Bold, accent);
+                act::slider(ui, "merge", 0xC4_04, ui.at(srow, 106.0, (aw - 106.0).min(240.0), y, 24.0), &mut self.t, 0.0, 1.0);
+                y += 34.0;
+            }
+            if m.contains("ties") || m.contains("dare") {
+                let srow = Rect::new(a.x, y, aw, 24.0);
+                ui.label(ui.at(srow, 0.0, 104.0, y, 24.0), &trf("density = {}", &[&format!("{:.2}", self.density)]), 11.5, Font::Bold, accent);
+                act::slider(ui, "merge", 0xC4_05, ui.at(srow, 106.0, (aw - 106.0).min(240.0), y, 24.0), &mut self.density, 0.05, 1.0);
+                y += 34.0;
+            }
+            let what = match m {
+                "linear" => mark("A weighted average of the models' weights."),
+                "slerp" => mark("Spherical interpolation between two models, tensor by tensor."),
+                "task_arithmetic" => mark("Adds each model's difference from the base, weighted."),
+                "ties" => mark("Keeps the largest changes of each model, resolves sign conflicts by majority, then adds them to the base."),
+                "dare_ties" => mark("Randomly drops changes and rescales the rest (DARE), then TIES' sign vote."),
+                _ => mark("Randomly drops changes and rescales the rest (DARE), then adds them to the base."),
+            };
+            let w_txt = tr(what);
+            let wh = ui.paragraph_height(aw - 24.0, &w_txt, 11.0, Font::Regular).max(18.0) + 18.0;
+            let wr = Rect::new(a.x, y, aw, wh);
+            ui.canvas.fill_round_rect(wr, 8.0, accent.with_alpha(if t.dark { 0.12 } else { 0.06 }));
+            ui.paragraph(wr.inset(10.0), &w_txt, 11.0, Font::Regular, t.ink2);
+            y += wh + 14.0;
+
+            let ml = format!("{} {arrow}", tr("Merge Models"));
+            let mw = ui.button_width(&ml).clamp(146.0, 210.0);
+            if act::button_enabled(ui, "merge", ui.at(Rect::new(a.x, y, aw, 36.0), 0.0, mw, y, 36.0), &ml, ButtonKind::Primary, !self.running() && !self.models.trim().is_empty()) {
+                self.act(ctx, "merge", &Json::object());
+            }
+            y + 44.0 - a.y
+        });
+
+        let rp = ui.panel(right, &tr("Live Merge Topology"));
+        ui.scroll(id("convert-merge-right"), rp, |ui, a| {
+            let mut y = a.y;
+            let aw = (a.w - 6.0).max(180.0);
+            let diag = Rect::new(a.x, y, aw, 154.0);
+            draw_merge_diagram(ui, diag, METHODS[self.method], self.t, self.density, accent);
+            y += diag.h + 14.0;
+            if let Some((op, Ok(j))) = &self.last {
+                if op == "merge" {
+                    let srow = Rect::new(a.x, y, aw, 58.0);
+                    let sw = (aw - 10.0) / 2.0;
+                    stat(ui, ui.at(srow, 0.0, sw, y, 58.0), &tr("Tensors merged"), &format!("{}", f(j, "tensors") as i64));
+                    stat(ui, ui.at(srow, sw + 10.0, sw, y, 58.0), &tr("Written"), &bytes(f(j, "bytes")));
+                    y += 66.0;
+                    ui.label(Rect::new(a.x, y, aw, 20.0), s(j, "file"), 11.5, Font::Mono, t.muted);
+                    y += 28.0;
+                }
+            } else {
+                let card = Rect::new(a.x, y, aw, 74.0);
+                ui.card(card);
+                ui.label(ui.at(card, 14.0, aw - 28.0, card.y + 10.0, 18.0), &tr("Requirement: matching architecture"), 12.0, Font::Bold, t.ink);
+                ui.paragraph(ui.at(card, 14.0, aw - 28.0, card.y + 30.0, 36.0), &tr("All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM."), 11.0, Font::Regular, t.muted);
+                y += 82.0;
+            }
+            y - a.y
+        });
     }
 
     fn draw_lora(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        if let Some(k) = segmented(ui, Rect::new(r.x, r.y, 520.0, 30.0), &LORA_NAMES, self.lora_mode) {
-            self.lora_mode = k;
-            self.reset_output();
+        let accent = convert_tab_color(5, t.dark);
+        let arrow = if ui.state.rtl { "←" } else { "→" };
+        let lw = (r.w * 0.48).clamp(320.0, (r.w - 280.0).max(280.0)).min(r.w);
+        let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
+        let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
+
+        let lp = ui.panel(left, &tr("LoRA Adapter Toolkit"));
+        ui.scroll(id("convert-lora-left"), lp, |ui, a| {
+            let mut y = a.y;
+            let aw = (a.w - 6.0).max(160.0);
+            ui.label(ui.at(Rect::new(a.x, y, aw, 18.0), 0.0, aw, y, 18.0), &tr("Operation"), 11.5, Font::Bold, t.muted);
+            y += 22.0;
+            let mode_ws: Vec<f32> = LORA_NAMES.iter().map(|n| ui.text_width(&tr(n), 11.5, Font::Bold) + 26.0).collect();
+            let mode_tot: f32 = mode_ws.iter().sum::<f32>() + (LORA_NAMES.len() - 1) as f32 * 6.0;
+            let mut pick_l = None;
+            crate::components::hstrip(ui, id("conv-lora-modes"), Rect::new(a.x, y, aw, 30.0), mode_tot, t.surface, |ui, sr, sx| {
+                let mut lx = 0.0f32;
+                for (i, (&name, &mw)) in LORA_NAMES.iter().zip(&mode_ws).enumerate() {
+                    let cr = ui.at(sr, lx - sx, mw, sr.y + 1.0, 28.0);
+                    let on = self.lora_mode == i;
+                    let hov = ui.hover(cr);
+                    let lbl = tr(name);
+                    ui.canvas.fill_round_rect(cr, 7.5, if on { accent.with_alpha(if t.dark { 0.24 } else { 0.13 }) } else if hov { t.wash } else { t.wash.with_alpha(0.45) });
+                    ui.canvas.stroke_round_rect(cr, 7.5, if on { 1.3 } else { 1.0 }, if on { accent.with_alpha(0.75) } else { t.border.with_alpha(0.65) });
+                    ui.label_center(cr, &lbl, 11.5, if on { Font::Bold } else { Font::Medium }, if on { accent } else { t.ink2 });
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
+                    }
+                    if ui.clicked(cr) {
+                        pick_l = Some(i);
+                    }
+                    lx += mw + 6.0;
+                }
+            });
+            if let Some(k) = pick_l {
+                self.lora_mode = k;
+                self.reset_output();
+            }
+            y += 40.0;
+
+            let (la, lb) = match self.lora_mode {
+                0 => (tr("Base model"), tr("Adapter")),
+                1 => (tr("Base model"), tr("Fine-tuned")),
+                _ => (tr("Adapter"), String::new()),
+            };
+            let mut va = self.lora_a.clone();
+            y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &la, &tr("Select folder or safetensors…"), 0xC5_01, &mut va, false, 8);
+            self.lora_a = va;
+            if !lb.is_empty() {
+                let mut vb = self.lora_b.clone();
+                y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &lb, &tr("Select adapter or fine-tuned model…"), 0xC5_02, &mut vb, false, 9);
+                self.lora_b = vb;
+            }
+            let mut out = self.output.clone();
+            y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Output"), &tr("Output folder…"), 0xC5_03, &mut out, true, 2);
+            if out != self.output {
+                self.choose_output(out);
+            }
+            if self.lora_mode > 0 {
+                let srow = Rect::new(a.x, y, aw, 24.0);
+                ui.label(ui.at(srow, 0.0, 104.0, y, 24.0), &trf("rank = {}", &[&(self.rank as i64)]), 11.5, Font::Bold, accent);
+                act::slider(ui, "lora", 0xC5_04, ui.at(srow, 106.0, (aw - 106.0).min(240.0), y, 24.0), &mut self.rank, 1.0, 256.0);
+                self.rank = self.rank.round();
+                y += 34.0;
+            }
+            y += 6.0;
+            let mode = LORA_MODES[self.lora_mode];
+            let rl = format!("{} {arrow}", tr("Run LoRA Job"));
+            let rw = ui.button_width(&rl).clamp(146.0, 210.0);
+            let lora_ready = !self.lora_a.trim().is_empty() && (self.lora_mode == 2 || !self.lora_b.trim().is_empty());
+            if act::button_enabled(ui, "lora", ui.at(Rect::new(a.x, y, aw, 36.0), 0.0, rw, y, 36.0), &rl, ButtonKind::Primary, !self.running() && lora_ready) {
+                self.act(ctx, "lora", &obj! { "mode" => mode });
+            }
+            y + 44.0 - a.y
+        });
+
+        let rp = ui.panel(right, &tr("Adapter Matrix Blueprint"));
+        ui.scroll(id("convert-lora-right"), rp, |ui, a| {
+            let mut y = a.y;
+            let aw = (a.w - 6.0).max(180.0);
+            let diag = Rect::new(a.x, y, aw, 152.0);
+            draw_lora_diagram(ui, diag, self.lora_mode, self.rank as i64, accent);
+            y += diag.h + 14.0;
+            if let Some((op, Ok(j))) = &self.last {
+                if op.starts_with("lora") {
+                    let err = j.get("mean_rel_error").or_else(|| j.get("max_rel_error")).and_then(Json::as_f64);
+                    let srow = Rect::new(a.x, y, aw, 58.0);
+                    let sw = (aw - 10.0) / 2.0;
+                    stat(ui, ui.at(srow, 0.0, sw, y, 58.0), &tr("Matrices"), &format!("{}", j.get("matrices").or_else(|| j.get("merged_matrices")).and_then(Json::as_i64).unwrap_or(0)));
+                    if let Some(e) = err {
+                        stat(ui, ui.at(srow, sw + 10.0, sw, y, 58.0), &tr("Relative error"), &format!("{:.4}", e));
+                    }
+                    y += 68.0;
+                }
+            } else {
+                let info_txt = match self.lora_mode {
+                    0 => tr("Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead."),
+                    1 => tr("Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime."),
+                    _ => tr("Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation."),
+                };
+                let ih = ui.paragraph_height(aw - 28.0, &info_txt, 11.5, Font::Regular).max(20.0) + 28.0;
+                let card = Rect::new(a.x, y, aw, ih);
+                ui.card(card);
+                ui.paragraph(card.inset(14.0), &info_txt, 11.5, Font::Regular, t.ink2);
+                y += ih + 8.0;
+            }
+            y - a.y
+        });
+    }
+}
+
+/// Distinct semantic accent color for each Convert workspace tab.
+fn convert_tab_color(idx: usize, dark: bool) -> Color {
+    match idx {
+        0 => if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) }, // Quantise (Blue)
+        1 => if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) }, // Fidelity (Emerald)
+        2 => if dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) }, // Mixed precision (Violet)
+        3 => if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0d9488) }, // Files (Teal)
+        4 => if dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) }, // Merge (Amber)
+        _ => if dark { Color::hex(0xfb7185) } else { Color::hex(0xe11d48) }, // LoRA (Rose)
+    }
+}
+
+/// Bespoke pure-vector icon per Convert workspace tab.
+fn draw_convert_tab_icon(c: &mut Canvas, r: Rect, idx: usize, col: Color) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let k = (r.w.min(r.h) / 16.0).max(0.75);
+    let sw = 1.35;
+    match idx {
+        0 => {
+            // Quantise: opposing compression arrows pressing inward on a weight bar.
+            c.line(cx - 5.6 * k, cy, cx - 1.8 * k, cy, sw, col);
+            c.polyline(&[(cx - 3.6 * k, cy - 2.2 * k), (cx - 1.6 * k, cy), (cx - 3.6 * k, cy + 2.2 * k)], sw, col);
+            c.line(cx + 5.6 * k, cy, cx + 1.8 * k, cy, sw, col);
+            c.polyline(&[(cx + 3.6 * k, cy - 2.2 * k), (cx + 1.6 * k, cy), (cx + 3.6 * k, cy + 2.2 * k)], sw, col);
+            c.line(cx, cy - 4.6 * k, cx, cy + 4.6 * k, 1.4, col.with_alpha(0.75));
         }
-        let w = r.w * 0.62;
-        let mut y = r.y + 44.0;
-        let (la, lb) = match self.lora_mode {
-            0 => (tr("Base model"), tr("Adapter")),
-            1 => (tr("Base model"), tr("Fine-tuned model")),
-            _ => (tr("Adapter"), String::new()),
-        };
-        let mut a = self.lora_a.clone();
-        y = self.path_row(ui, r.x, y, w, &la, 0xC5_01, &mut a);
-        self.lora_a = a;
-        if !lb.is_empty() {
-            let mut b = self.lora_b.clone();
-            y = self.path_row(ui, r.x, y, w, &lb, 0xC5_02, &mut b);
-            self.lora_b = b;
+        1 => {
+            // Fidelity: twin overlapping distribution bell waves.
+            c.polyline(&[(cx - 5.4 * k, cy + 3.4 * k), (cx - 2.4 * k, cy + 1.8 * k), (cx - 0.6 * k, cy - 3.8 * k), (cx + 1.8 * k, cy + 1.8 * k), (cx + 5.2 * k, cy + 3.4 * k)], sw, col);
+            c.polyline(&[(cx - 4.4 * k, cy + 3.4 * k), (cx + 0.8 * k, cy - 2.2 * k), (cx + 5.4 * k, cy + 3.4 * k)], 1.15, col.with_alpha(0.55));
         }
-        let mut out = self.output.clone();
-        y = self.path_row(ui, r.x, y, w, &tr("Output"), 0xC5_03, &mut out);
-        if out != self.output {
-            self.choose_output(out);
+        2 => {
+            // Mixed precision: stepped vertical precision bars.
+            let bw = 2.4 * k;
+            let g = 1.6 * k;
+            let x0 = cx - (bw * 3.0 + g * 2.0) * 0.5;
+            let base = cy + 4.8 * k;
+            for (i, &bh) in [4.2f32, 9.6, 6.8].iter().enumerate() {
+                c.fill_round_rect(Rect::new(x0 + i as f32 * (bw + g), base - bh * k, bw, bh * k), 0.9, col.with_alpha(0.55 + (i % 2) as f32 * 0.45));
+            }
         }
-        if self.lora_mode > 0 {
-            ui.label(Rect::new(r.x, y, 110.0, 24.0), &trf("rank = {}", &[&(self.rank as i64)]), 12.0, Font::Regular, t.ink2);
-            act::slider(ui, "lora", 0xC5_04, Rect::new(r.x + 112.0, y, 260.0, 24.0), &mut self.rank, 1.0, 256.0);
-            self.rank = self.rank.round();
-            y += 34.0;
+        3 => {
+            // Files: stacked cast/split sheets.
+            c.stroke_round_rect(Rect::new(cx - 4.8 * k, cy - 5.0 * k, 7.6 * k, 8.2 * k), 1.4, 1.2, col);
+            c.polyline(&[(cx + 3.0 * k, cy - 2.6 * k), (cx + 4.8 * k, cy - 2.6 * k), (cx + 4.8 * k, cy + 5.2 * k), (cx - 2.2 * k, cy + 5.2 * k), (cx - 2.2 * k, cy + 3.4 * k)], 1.2, col.with_alpha(0.72));
         }
-        let mode = LORA_MODES[self.lora_mode];
-        if act::button_enabled(ui, "lora", Rect::new(r.x, y, 150.0, 36.0), &tr("Run"), ButtonKind::Primary, !self.running()) {
-            self.act(ctx, "lora", &obj! { "mode" => mode });
+        4 => {
+            // Merge: two branches converging into one output node.
+            c.fill_circle(cx - 4.4 * k, cy - 3.6 * k, 1.6 * k, col);
+            c.fill_circle(cx - 4.4 * k, cy + 3.6 * k, 1.6 * k, col.with_alpha(0.70));
+            c.polyline(&[(cx - 3.0 * k, cy - 3.6 * k), (cx + 0.2 * k, cy), (cx + 4.6 * k, cy)], 1.3, col);
+            c.polyline(&[(cx - 3.0 * k, cy + 3.6 * k), (cx + 0.2 * k, cy)], 1.3, col.with_alpha(0.70));
+            c.fill_circle(cx + 4.6 * k, cy, 1.8 * k, col);
         }
-        if let Some((op, Ok(j))) = &self.last {
-            if op.starts_with("lora") {
-                let y = y + 52.0;
-                let err = j.get("mean_rel_error").or_else(|| j.get("max_rel_error")).and_then(Json::as_f64);
-                stat(ui, Rect::new(r.x, y, 200.0, 56.0), &tr("Matrices"), &format!("{}", j.get("matrices").or_else(|| j.get("merged_matrices")).and_then(Json::as_i64).unwrap_or(0)));
-                if let Some(e) = err {
-                    stat(ui, Rect::new(r.x + 208.0, y, 200.0, 56.0), &tr("Relative error"), &format!("{:.4}", e));
+        _ => {
+            // LoRA: adapter bolt / low-rank matrix pair A×B.
+            c.fill_round_rect(Rect::new(cx - 5.2 * k, cy - 4.4 * k, 3.2 * k, 8.8 * k), 1.0, col);
+            c.fill_round_rect(Rect::new(cx - 0.6 * k, cy - 1.8 * k, 5.8 * k, 3.6 * k), 1.0, col.with_alpha(0.72));
+        }
+    }
+}
+
+/// Icon-equipped horizontal mode switcher bar for Convert (single-line, RTL-safe, capability-bound).
+fn draw_convert_mode_bar(ui: &mut Ui, r: Rect, active: usize) -> Option<usize> {
+    let t = ui.theme.clone();
+    let subs = [
+        tr("Compress models to GGUF, MLX, or Hugging Face quantised formats"),
+        tr("Compare quantised vs original token distributions (KL, top-1, PPL)"),
+        tr("Upgrade sensitive tensors individually for hybrid precision"),
+        tr("Cast dtypes (BF16/F16/F32), split shards & edit metadata"),
+        tr("Blend two or more models with Linear, SLERP, TIES or DARE"),
+        tr("Merge, extract, or resize PEFT LoRA adapters"),
+    ];
+    let items: Vec<(String, String, Color, f32)> = TABS
+        .iter()
+        .enumerate()
+        .map(|(i, &name)| {
+            let lbl = tr(name);
+            let col = convert_tab_color(i, t.dark);
+            let w = (ui.text_width(&lbl, 12.0, Font::Bold) + 42.0).max(98.0);
+            (lbl, subs[i].clone(), col, w)
+        })
+        .collect();
+    let total_w: f32 = items.iter().map(|it| it.3).sum::<f32>() + (items.len().saturating_sub(1)) as f32 * 8.0;
+    let mut picked = None;
+    modeldive_ui::audit::bind("tab");
+    crate::components::hstrip(ui, id("convert-mode-tabs"), r, total_w, t.page, |ui, sr, sx| {
+        let mut ox = 0.0f32;
+        for (i, (lbl, sub, col, w)) in items.iter().enumerate() {
+            let cr = ui.at(sr, ox - sx, *w, sr.y + 1.0, 34.0);
+            let on = i == active;
+            let hov = ui.hover(cr);
+            ui.canvas.fill_round_rect(
+                cr,
+                9.0,
+                if on { col.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else if hov { t.surface.mix(*col, if t.dark { 0.10 } else { 0.05 }) } else { t.surface },
+            );
+            ui.canvas.stroke_round_rect(
+                cr,
+                9.0,
+                if on { 1.35 } else { 1.0 },
+                if on { col.with_alpha(0.78) } else if hov { col.with_alpha(0.42) } else { t.border.with_alpha(0.70) },
+            );
+            let ic = ui.at(cr, 10.0, 16.0, cr.y + 9.0, 16.0);
+            draw_convert_tab_icon(ui.canvas, ic, i, if on || hov { *col } else { t.muted });
+            ui.label(
+                ui.at(cr, 31.0, (cr.w - 38.0).max(24.0), cr.y + 8.0, 18.0),
+                lbl,
+                12.0,
+                if on { Font::Bold } else { Font::Medium },
+                if on { *col } else if hov { t.ink } else { t.ink2 },
+            );
+            if hov {
+                ui.set_cursor(Cursor::Hand);
+                ui.tooltip(cr, sub.clone());
+            }
+            if ui.clicked(cr) | ui.a11y_control(modeldive_ui::a11y::Role::Tab, cr, lbl, on) {
+                picked = Some(i);
+            }
+            ox += *w + 8.0;
+        }
+    });
+    picked
+}
+
+fn draw_quick_recipe_icon(c: &mut Canvas, r: Rect, kind: u8, col: Color) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let k = (r.w.min(r.h) / 14.0).max(0.75);
+    match kind {
+        0 => {
+            // 4-bit compression bar.
+            c.fill_round_rect(Rect::new(cx - 4.6 * k, cy - 3.6 * k, 9.2 * k, 2.4 * k), 0.9, col.with_alpha(0.45));
+            c.fill_round_rect(Rect::new(cx - 4.6 * k, cy + 1.0 * k, 5.4 * k, 2.6 * k), 0.9, col);
+        }
+        1 => {
+            // 8-bit shield diamond.
+            c.polyline(&[(cx, cy - 4.8 * k), (cx + 4.4 * k, cy - 1.6 * k), (cx + 3.2 * k, cy + 3.6 * k), (cx, cy + 5.0 * k), (cx - 3.2 * k, cy + 3.6 * k), (cx - 4.4 * k, cy - 1.6 * k), (cx, cy - 4.8 * k)], 1.25, col);
+        }
+        2 => {
+            // Apple Silicon MLX diamond.
+            c.polyline(&[(cx, cy - 4.8 * k), (cx + 4.8 * k, cy), (cx, cy + 4.8 * k), (cx - 4.8 * k, cy), (cx, cy - 4.8 * k)], 1.25, col);
+            c.fill_circle(cx, cy, 1.6 * k, col);
+        }
+        _ => {
+            // GPU FP8 bolt.
+            c.polyline(&[(cx + 0.8 * k, cy - 4.8 * k), (cx - 2.8 * k, cy + 0.4 * k), (cx + 0.6 * k, cy + 0.4 * k), (cx - 1.0 * k, cy + 4.8 * k)], 1.4, col);
+        }
+    }
+}
+
+fn draw_format_icon(c: &mut Canvas, r: Rect, fmt: usize, col: Color) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let k = (r.w.min(r.h) / 16.0).max(0.75);
+    match fmt {
+        0 => {
+            // GGUF universal cube.
+            c.polyline(&[(cx, cy - 5.4 * k), (cx + 5.0 * k, cy - 2.4 * k), (cx + 5.0 * k, cy + 2.8 * k), (cx, cy + 5.6 * k), (cx - 5.0 * k, cy + 2.8 * k), (cx - 5.0 * k, cy - 2.4 * k), (cx, cy - 5.4 * k)], 1.25, col);
+            c.line(cx, cy - 0.2 * k, cx, cy + 5.4 * k, 1.15, col.with_alpha(0.70));
+        }
+        1 => {
+            // MLX Apple Silicon unified diamond.
+            c.polyline(&[(cx, cy - 5.4 * k), (cx + 5.4 * k, cy), (cx, cy + 5.4 * k), (cx - 5.4 * k, cy), (cx, cy - 5.4 * k)], 1.3, col);
+            c.fill_circle(cx, cy, 2.0 * k, col);
+        }
+        _ => {
+            // Hugging Face folder / checkpoint.
+            c.stroke_round_rect(Rect::new(cx - 5.4 * k, cy - 3.6 * k, 10.8 * k, 8.0 * k), 1.6, 1.25, col);
+            c.fill_round_rect(Rect::new(cx - 5.4 * k, cy - 5.4 * k, 4.8 * k, 2.2 * k), 0.9, col);
+        }
+    }
+}
+
+fn draw_convert_kpi_icon(c: &mut Canvas, r: Rect, kind: u8, col: Color) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let k = (r.w.min(r.h) / 14.0).max(0.7);
+    match kind {
+        0 => {
+            // Bits grid.
+            for dx in [-2.8f32, 2.8] {
+                for dy in [-2.8f32, 2.8] {
+                    c.fill_round_rect(Rect::new(cx + dx * k - 1.5 * k, cy + dy * k - 1.5 * k, 3.0 * k, 3.0 * k), 0.7, col);
                 }
             }
         }
-        let _ = error;
+        1 => {
+            // Downward shrink arrow.
+            c.line(cx, cy - 4.8 * k, cx, cy + 4.2 * k, 1.5, col);
+            c.polyline(&[(cx - 3.2 * k, cy + 1.2 * k), (cx, cy + 4.6 * k), (cx + 3.2 * k, cy + 1.2 * k)], 1.5, col);
+        }
+        _ => {
+            // Quality star / spark.
+            c.line(cx, cy - 4.8 * k, cx, cy + 4.8 * k, 1.35, col);
+            c.line(cx - 4.8 * k, cy, cx + 4.8 * k, cy, 1.35, col);
+            c.fill_circle(cx, cy, 1.8 * k, col);
+        }
     }
+}
+
+/// Live visual compression blueprint diagram (FP16 Source → Selected Format/Preset + proportional size bars).
+#[allow(clippy::too_many_arguments)]
+fn draw_compression_diagram(ui: &mut Ui, r: Rect, fmt: &str, target: &str, bpw: f32, save_pct: i32, accent: Color, ok_col: Color) {
+    let t = ui.theme.clone();
+    ui.canvas.fill_round_rect(r, 10.0, t.wash.with_alpha(if t.dark { 0.50 } else { 0.65 }));
+    ui.canvas.stroke_round_rect(r, 10.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
+
+    let pad = 14.0;
+    let box_w = ((r.w - 2.0 * pad - 44.0) * 0.46).max(100.0);
+    let src_r = ui.at(r, pad, box_w, r.y + 12.0, 44.0);
+    let dst_r = ui.at(r, r.w - pad - box_w, box_w, r.y + 12.0, 44.0);
+
+    // Source box (FP16).
+    ui.canvas.fill_round_rect(src_r, 8.0, t.surface);
+    ui.canvas.stroke_round_rect(src_r, 8.0, 1.0, t.border);
+    ui.label(ui.at(src_r, 10.0, src_r.w - 20.0, src_r.y + 6.0, 15.0), &tr("Source Weights"), 10.5, Font::Bold, t.muted);
+    ui.label(ui.at(src_r, 10.0, src_r.w - 20.0, src_r.y + 22.0, 16.0), "FP16 / BF16 · 16 bpw", 11.5, Font::Mono, t.ink);
+
+    // Connecting arrow in middle.
+    let mid_x = r.x + r.w * 0.5;
+    let mid_y = r.y + 34.0;
+    let dir = if ui.state.rtl { -1.0 } else { 1.0 };
+    ui.canvas.line(mid_x - 14.0 * dir, mid_y, mid_x + 14.0 * dir, mid_y, 1.6, accent);
+    ui.canvas.polyline(&[(mid_x + 8.0 * dir, mid_y - 4.5), (mid_x + 14.5 * dir, mid_y), (mid_x + 8.0 * dir, mid_y + 4.5)], 1.6, accent);
+
+    // Target box (Active Format + Preset).
+    ui.canvas.fill_round_rect(dst_r, 8.0, accent.with_alpha(if t.dark { 0.22 } else { 0.11 }));
+    ui.canvas.stroke_round_rect(dst_r, 8.0, 1.25, accent.with_alpha(0.75));
+    ui.label(ui.at(dst_r, 10.0, dst_r.w - 20.0, dst_r.y + 6.0, 15.0), &format!("{fmt} · {target}"), 10.5, Font::Bold, accent);
+    ui.label(ui.at(dst_r, 10.0, dst_r.w - 20.0, dst_r.y + 22.0, 16.0), &format!("~{bpw:.1} bits / weight"), 11.5, Font::Mono, t.ink);
+
+    // Bottom proportional memory-footprint shrink comparison bar.
+    let bar_y = r.y + 72.0;
+    let badge_w = 112.0;
+    let bar_w = (r.w - 2.0 * pad - badge_w - 12.0).max(80.0);
+    let track = ui.at(r, pad, bar_w, bar_y, 10.0);
+    ui.canvas.fill_round_rect(track, 5.0, t.border.with_alpha(if t.dark { 0.55 } else { 0.45 }));
+    let fill_frac = (bpw / 16.0).clamp(0.08, 1.0);
+    ui.canvas.fill_round_rect(ui.at(track, 0.0, (track.w * fill_frac).max(10.0), track.y, track.h), 5.0, accent);
+
+    let save_txt = if save_pct > 0 { trf("Saves ~{}% RAM", &[&save_pct]) } else { tr("Full precision") };
+    let bdg = ui.at(r, r.w - pad - badge_w, badge_w, bar_y - 5.0, 20.0);
+    ui.canvas.fill_round_rect(bdg, 6.0, ok_col.with_alpha(if t.dark { 0.24 } else { 0.13 }));
+    ui.label_center(bdg, &save_txt, 10.0, Font::Bold, ok_col);
+
+    ui.label(ui.at(r, pad, r.w - 2.0 * pad, r.y + 92.0, 16.0), &tr("Streams tensor-by-tensor directly to disk — never loads full model weights into RAM."), 10.5, Font::Regular, t.muted);
+}
+
+/// Twin probability distribution diagram for the Fidelity tab.
+fn draw_fidelity_diagram(ui: &mut Ui, r: Rect, accent: Color, base_col: Color) {
+    let t = ui.theme.clone();
+    ui.canvas.fill_round_rect(r, 10.0, t.wash.with_alpha(if t.dark { 0.48 } else { 0.62 }));
+    ui.canvas.stroke_round_rect(r, 10.0, 1.0, accent.with_alpha(0.28));
+
+    let pad = 16.0;
+    let w = (r.w - 2.0 * pad).max(80.0);
+    let base_y = r.y + 90.0;
+    ui.canvas.line(r.x + pad, base_y, r.x + pad + w, base_y, 1.0, t.border);
+
+    let mut p_pts = Vec::with_capacity(25);
+    let mut q_pts = Vec::with_capacity(25);
+    for i in 0..=24 {
+        let u = i as f32 / 24.0;
+        let x = r.x + pad + u * w;
+        let g1 = (-(u - 0.46).powi(2) / 0.028).exp() * 58.0;
+        let g2 = (-(u - 0.51).powi(2) / 0.036).exp() * 51.0;
+        p_pts.push((x, base_y - g1));
+        q_pts.push((x, base_y - g2));
+    }
+    ui.canvas.polyline(&p_pts, 2.0, base_col);
+    ui.canvas.polyline(&q_pts, 2.0, accent);
+
+    // Legend pills at top.
+    let l1 = ui.at(r, pad, 124.0, r.y + 10.0, 20.0);
+    ui.canvas.fill_circle(l1.x + 6.0, l1.y + 10.0, 4.0, base_col);
+    ui.label(Rect::new(l1.x + 15.0, l1.y + 2.0, 108.0, 16.0), &tr("Original p(token)"), 10.5, Font::Bold, base_col);
+    let l2 = ui.at(r, pad + 132.0, 136.0, r.y + 10.0, 20.0);
+    ui.canvas.fill_circle(l2.x + 6.0, l2.y + 10.0, 4.0, accent);
+    ui.label(Rect::new(l2.x + 15.0, l2.y + 2.0, 120.0, 16.0), &tr("Quantised q(token)"), 10.5, Font::Bold, accent);
+
+    ui.label(ui.at(r, pad, w, r.y + 102.0, 18.0), &tr("Smaller gap between p and q = higher fidelity & lower KL divergence."), 10.5, Font::Regular, t.muted);
+}
+
+/// Streaming pipeline diagram for the Files tab.
+fn draw_files_pipeline_diagram(ui: &mut Ui, r: Rect, dtype_lbl: &str, op: usize, accent: Color) {
+    let t = ui.theme.clone();
+    ui.canvas.fill_round_rect(r, 10.0, t.wash.with_alpha(if t.dark { 0.48 } else { 0.62 }));
+    ui.canvas.stroke_round_rect(r, 10.0, 1.0, accent.with_alpha(0.28));
+
+    let pad = 14.0;
+    let bw = ((r.w - 2.0 * pad - 60.0) / 3.0).max(70.0);
+    let b1 = ui.at(r, pad, bw, r.y + 22.0, 56.0);
+    let b2 = ui.at(r, pad + bw + 30.0, bw, r.y + 22.0, 56.0);
+    let b3 = ui.at(r, pad + 2.0 * (bw + 30.0), bw, r.y + 22.0, 56.0);
+    let mid_lbl = match op {
+        1 => tr("Split Shards"),
+        2 => tr("Patch Header"),
+        3 => tr("Rename / Strip"),
+        _ => trf("Cast → {}", &[&dtype_lbl]),
+    };
+    let nodes = [
+        (b1, tr("Input File"), tr("GGUF / Safetensors"), false),
+        (b2, mid_lbl, tr("1 tensor at a time"), true),
+        (b3, tr("Output File"), tr("Verified copy"), false),
+    ];
+    for (box_r, title, sub, hi) in nodes {
+        ui.canvas.fill_round_rect(box_r, 8.0, if hi { accent.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else { t.surface });
+        ui.canvas.stroke_round_rect(box_r, 8.0, if hi { 1.3 } else { 1.0 }, if hi { accent } else { t.border });
+        ui.label_center(Rect::new(box_r.x + 4.0, box_r.y + 11.0, box_r.w - 8.0, 16.0), &title, 11.0, Font::Bold, if hi { accent } else { t.ink });
+        ui.label_center(Rect::new(box_r.x + 4.0, box_r.y + 30.0, box_r.w - 8.0, 15.0), &sub, 9.5, Font::Regular, t.muted);
+    }
+    let my = r.y + 50.0;
+    for pair in [(b1, b2), (b2, b3)] {
+        let (x0, x1) = if pair.0.x < pair.1.x { (pair.0.right() + 4.0, pair.1.x - 4.0) } else { (pair.0.x - 4.0, pair.1.right() + 4.0) };
+        let dir = if x1 > x0 { 1.0 } else { -1.0 };
+        ui.canvas.line(x0, my, x1, my, 1.5, accent);
+        ui.canvas.polyline(&[(x1 - 5.0 * dir, my - 3.5), (x1, my), (x1 - 5.0 * dir, my + 3.5)], 1.5, accent);
+    }
+    ui.label(ui.at(r, pad, r.w - 2.0 * pad, r.y + 92.0, 18.0), &tr("Original model files are never modified in place — ModelDive always writes a clean copy."), 10.5, Font::Regular, t.muted);
+}
+
+/// Live merge topology diagram for Linear / SLERP / Task Arithmetic / TIES / DARE.
+fn draw_merge_diagram(ui: &mut Ui, r: Rect, method: &str, slerp_t: f32, density: f32, accent: Color) {
+    let t = ui.theme.clone();
+    ui.canvas.fill_round_rect(r, 10.0, t.wash.with_alpha(if t.dark { 0.48 } else { 0.62 }));
+    ui.canvas.stroke_round_rect(r, 10.0, 1.0, accent.with_alpha(0.30));
+
+    let pad = 16.0;
+    let nw = ((r.w - 2.0 * pad) * 0.28).clamp(84.0, 130.0);
+    let ma = ui.at(r, pad, nw, r.y + 16.0, 38.0);
+    let mb = ui.at(r, pad, nw, r.y + 72.0, 38.0);
+    let out = ui.at(r, r.w - pad - nw, nw, r.y + 44.0, 42.0);
+    let mid_r = ui.at(r, (r.w - nw * 1.08) * 0.5, nw * 1.08, r.y + 42.0, 46.0);
+
+    for (box_r, lbl, sub) in [(ma, tr("Model A"), "w₁"), (mb, tr("Model B"), "w₂")] {
+        ui.canvas.fill_round_rect(box_r, 8.0, t.surface);
+        ui.canvas.stroke_round_rect(box_r, 8.0, 1.0, t.border);
+        ui.label_center(Rect::new(box_r.x, box_r.y + 5.0, box_r.w, 15.0), &lbl, 11.0, Font::Bold, t.ink);
+        ui.label_center(Rect::new(box_r.x, box_r.y + 21.0, box_r.w, 13.0), sub, 9.5, Font::Mono, t.muted);
+    }
+
+    // Center operator card.
+    ui.canvas.fill_round_rect(mid_r, 9.0, accent.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+    ui.canvas.stroke_round_rect(mid_r, 9.0, 1.3, accent);
+    let op_sub = match method {
+        "slerp" => format!("arc t = {:.2}", slerp_t),
+        "ties" | "dare_ties" | "dare_linear" => format!("keep {:.0}%", density * 100.0),
+        "task_arithmetic" => "base + Σ w·Δ".into(),
+        _ => "Σ wᵢ · θᵢ".into(),
+    };
+    ui.label_center(Rect::new(mid_r.x + 4.0, mid_r.y + 7.0, mid_r.w - 8.0, 16.0), &method.to_uppercase(), 10.5, Font::Bold, accent);
+    ui.label_center(Rect::new(mid_r.x + 4.0, mid_r.y + 25.0, mid_r.w - 8.0, 15.0), &op_sub, 10.0, Font::Mono, t.ink);
+
+    // Output card.
+    ui.canvas.fill_round_rect(out, 8.0, t.surface);
+    ui.canvas.stroke_round_rect(out, 8.0, 1.2, accent.with_alpha(0.65));
+    ui.label_center(Rect::new(out.x, out.y + 6.0, out.w, 16.0), &tr("Merged"), 11.0, Font::Bold, accent);
+    ui.label_center(Rect::new(out.x, out.y + 23.0, out.w, 14.0), "safetensors", 9.5, Font::Mono, t.muted);
+
+    // Lines connecting A & B -> op -> Merged.
+    let (ax, mx0, mx1, ox) = if ma.x < mid_r.x {
+        (ma.right() + 2.0, mid_r.x - 2.0, mid_r.right() + 2.0, out.x - 2.0)
+    } else {
+        (ma.x - 2.0, mid_r.right() + 2.0, mid_r.x - 2.0, out.right() + 2.0)
+    };
+    ui.canvas.line(ax, ma.y + ma.h * 0.5, mx0, mid_r.y + mid_r.h * 0.42, 1.4, accent.with_alpha(0.8));
+    ui.canvas.line(ax, mb.y + mb.h * 0.5, mx0, mid_r.y + mid_r.h * 0.58, 1.4, accent.with_alpha(0.8));
+    ui.canvas.line(mx1, mid_r.y + mid_r.h * 0.5, ox, out.y + out.h * 0.5, 1.6, accent);
+
+    ui.label(ui.at(r, pad, r.w - 2.0 * pad, r.y + 124.0, 18.0), &tr("Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models."), 10.5, Font::Regular, t.muted);
+}
+
+/// Live LoRA matrix equation diagram (Merge / Extract / Resize).
+fn draw_lora_diagram(ui: &mut Ui, r: Rect, mode: usize, rank: i64, accent: Color) {
+    let t = ui.theme.clone();
+    ui.canvas.fill_round_rect(r, 10.0, t.wash.with_alpha(if t.dark { 0.48 } else { 0.62 }));
+    ui.canvas.stroke_round_rect(r, 10.0, 1.0, accent.with_alpha(0.30));
+
+    let pad = 14.0;
+    let bw = ((r.w - 2.0 * pad - 56.0) / 3.0).max(74.0);
+    let b1 = ui.at(r, pad, bw, r.y + 24.0, 62.0);
+    let b2 = ui.at(r, pad + bw + 28.0, bw, r.y + 24.0, 62.0);
+    let b3 = ui.at(r, pad + 2.0 * (bw + 28.0), bw, r.y + 24.0, 62.0);
+    let (t1, s1, op_sym, t2, s2, t3, s3) = match mode {
+        0 => (tr("Base W"), "d × d", "+", tr("LoRA B·A"), "low-rank", tr("Merged W'"), "zero overhead"),
+        1 => (tr("Fine-tuned"), "W_ft", "−", tr("Base W"), "SVD rank", tr("LoRA A, B"), "PEFT adapter"),
+        _ => (tr("Adapter"), "rank r₁", "→", tr("SVD Trim"), "exact top-k", tr("Resized"), "new rank"),
+    };
+    let s3_dyn = if mode > 0 { format!("r = {rank}") } else { s3.to_string() };
+    for (box_r, title, sub, hi) in [(b1, t1, s1.to_string(), false), (b2, t2, s2.to_string(), true), (b3, t3, s3_dyn, true)] {
+        ui.canvas.fill_round_rect(box_r, 8.5, if hi { accent.with_alpha(if t.dark { 0.20 } else { 0.10 }) } else { t.surface });
+        ui.canvas.stroke_round_rect(box_r, 8.5, if hi { 1.25 } else { 1.0 }, if hi { accent.with_alpha(0.75) } else { t.border });
+        ui.label_center(Rect::new(box_r.x + 4.0, box_r.y + 13.0, box_r.w - 8.0, 16.0), &title, 11.5, Font::Bold, if hi { accent } else { t.ink });
+        ui.label_center(Rect::new(box_r.x + 4.0, box_r.y + 34.0, box_r.w - 8.0, 15.0), &sub, 10.0, Font::Mono, t.muted);
+    }
+    let eq_sym = if mode == 2 { if ui.state.rtl { "←" } else { "→" } } else { "=" };
+    let mid1 = ui.at(r, pad + bw, 28.0, r.y + 42.0, 24.0);
+    let mid2 = ui.at(r, pad + 2.0 * bw + 28.0, 28.0, r.y + 42.0, 24.0);
+    ui.label_center(mid1, op_sym, 15.0, Font::Bold, accent);
+    ui.label_center(mid2, eq_sym, 15.0, Font::Bold, accent);
+
+    let footer_note = if mode == 0 {
+        tr("Writes a standalone merged safetensors model with the LoRA adapter baked in.")
+    } else {
+        tr("Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.")
+    };
+    ui.label(ui.at(r, pad, r.w - 2.0 * pad, r.y + 110.0, 18.0), &footer_note, 10.5, Font::Regular, t.muted);
 }

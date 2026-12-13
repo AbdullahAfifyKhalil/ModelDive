@@ -658,6 +658,8 @@ pub struct Settings {
     pub onboarding_done: bool,
     /// Show calm, plain-English "What you're seeing" learning guides inside views.
     pub learning_hints: bool,
+    /// Show floating hover tooltips, `ⓘ` help cards, and underlined glossary hover cards across the app.
+    pub hover_explanations: bool,
     /// Completed beginner Learning Path milestone IDs (e.g. `"meet_model"`, `"tokens"`).
     pub completed_lessons: Vec<String>,
     /// User-selected workspace toolkits shown in Simple mode & Welcome (empty = all 5 modules).
@@ -714,6 +716,7 @@ impl Default for Settings {
             goal: UserGoal::LearnAi,
             onboarding_done: false,
             learning_hints: true,
+            hover_explanations: true,
             completed_lessons: Vec::new(),
             workspace_modules: Vec::new(),
             start_view: String::new(),
@@ -918,6 +921,7 @@ impl Settings {
             goal: UserGoal::LearnAi,
             onboarding_done: false,
             learning_hints: true,
+            hover_explanations: true,
             completed_lessons: Vec::new(),
             workspace_modules: Vec::new(),
             start_view: String::new(),
@@ -1181,6 +1185,7 @@ impl Settings {
             None => s.tour_seen,
         };
         s.learning_hints = get_bool("learning_hints", matches!(s.experience, Experience::Beginner | Experience::Learner));
+        s.hover_explanations = get_bool("hover_explanations", true);
         s.completed_lessons = j
             .get("completed_lessons")
             .and_then(Json::as_array)
@@ -1291,6 +1296,7 @@ impl Settings {
             self.goal = UserGoal::parse(goal);
         }
         self.learning_hints = get_bool("learning_hints", self.learning_hints);
+        self.hover_explanations = get_bool("hover_explanations", self.hover_explanations);
         if let Some(arr) = j.get("completed_lessons").and_then(Json::as_array) {
             self.completed_lessons = arr
                 .iter()
@@ -1394,6 +1400,7 @@ impl Settings {
         j.insert("goal", self.goal.code());
         j.insert("onboarding_done", self.onboarding_done);
         j.insert("learning_hints", self.learning_hints);
+        j.insert("hover_explanations", self.hover_explanations);
         j.insert("completed_lessons", self.completed_lessons.clone());
         let mod_codes: Vec<String> = self.workspace_modules.iter().map(|m| m.code().to_string()).collect();
         j.insert("workspace_modules", mod_codes);
@@ -1642,5 +1649,18 @@ mod tests {
         assert!(s.set_hf_token(""));
         assert_ne!(modeldive_core::remote::token().as_deref(), Some(""));
         assert_ne!(modeldive_core::remote::token_source(), Some("app"));
+    }
+
+    #[test]
+    fn hover_explanations_persists_through_json_and_merge() {
+        let mut s = Settings::default();
+        assert!(s.hover_explanations);
+        s.hover_explanations = false;
+        let round = Settings::from_json(s.to_json());
+        assert!(!round.hover_explanations);
+
+        let mut merged = Settings::default();
+        merged.merge_untrusted_json(Json::parse(r#"{"hover_explanations": false}"#).unwrap());
+        assert!(!merged.hover_explanations);
     }
 }

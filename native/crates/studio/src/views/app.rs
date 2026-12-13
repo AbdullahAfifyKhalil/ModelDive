@@ -306,6 +306,9 @@ impl View for Settings {
                     let c = row(ui, &mut y, form, &tr("Beginner guides"), &tr("Show a calm plain-English explanation strip at the top of key views in Simple mode."), 24.0);
                     toggle_switch(ui, trailing(ui, c, 42.0, 24.0), &tr("Show plain-English beginner guides inside views"), &mut s.learning_hints);
 
+                    let c = row(ui, &mut y, form, &tr("Hover explanations"), &tr("Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms."), 24.0);
+                    toggle_switch(ui, trailing(ui, c, 42.0, 24.0), &tr("Show hover explanations and tooltips"), &mut s.hover_explanations);
+
                     let c = row(ui, &mut y, form, &tr("Onboarding"), &tr("Re-run the customisation wizard to tune modules, theme, language, and layout."), 30.0);
                     let wiz_l = tr("Personalise workspace");
                     let wiz_w = ui.button_width(&wiz_l).clamp(150.0, c.w);

@@ -14,7 +14,7 @@ mod statusbar;
 pub(crate) mod topbar;
 pub mod tour;
 pub mod update_ui;
-mod welcome;
+pub(crate) mod welcome;
 pub mod workflows;
 pub mod ask;
 mod crash_notice;

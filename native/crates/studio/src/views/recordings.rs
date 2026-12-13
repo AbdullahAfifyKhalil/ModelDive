@@ -5,12 +5,13 @@
 //! headset scene.
 
 use modeldive_core::{obj, Json};
-use modeldive_ui::canvas::Rect;
-use modeldive_ui::{id, Font, Key, Ui};
+use modeldive_ui::canvas::{Color, Rect};
+use modeldive_ui::{id, ButtonKind, Cursor, Font, Key, Ui};
 
 use super::{ActionSpec, View};
+use crate::components::motion_previews::{self, PreviewKind};
 use crate::components::recorder::{self, Replay};
-use crate::lang::{mark, tr, tr_dyn, trf};
+use crate::lang::{mark, tr, tr_dyn, tr_s, trf};
 use crate::recordings::{self, Recording};
 use crate::Ctx;
 
@@ -66,37 +67,198 @@ impl View for Recordings {
         let t = ui.theme.clone();
         self.refresh(ui.input.time, false);
         let body = crate::components::header(ui, r, &tr("Recordings"), &tr("Runs that formed over time — conversions, training, benchmarks, edits, scans, downloads — recorded while they ran. Replay them with the playback bar (it moves the shared clock, so other views follow), export the frames, or open the headset to see the curves in 3-D."));
+        let visible: Vec<Recording> = self.visible().into_iter().cloned().collect();
+        if self.list.is_empty() {
+            let guide = motion_previews::guide_for("Recordings");
+            let accent = Color::hex(guide.accent_hex);
+            let mut open_view: Option<&'static str> = None;
+            let mut open_demo = false;
+            ui.scroll(id("recordings-empty-scroll"), body, |ui, a| {
+                let col_w = 960.0f32.min(a.w).max(240.0);
+                let stacked = col_w < 680.0;
+                let cpad = 18.0;
+                let inner_w = (col_w - cpad * 2.0).max(200.0);
+                let stage_w = if stacked { inner_w } else { (inner_w * 0.44).clamp(240.0, 380.0) };
+                let info_w = if stacked { inner_w } else { (inner_w - stage_w - 22.0).max(220.0) };
+                let head = tr_s(guide.headline);
+                let sum = tr_s(guide.summary);
+                let hlines = ui.text.wrap(head, info_w, 16.5, Font::Bold, ui.canvas.scale);
+                let hh = hlines.len().max(1) as f32 * 22.0;
+                let slines = ui.text.wrap(sum, info_w, 12.5, Font::Regular, ui.canvas.scale);
+                let sh = slines.len().max(1) as f32 * 18.5;
+                let bh: f32 = guide.bullets.iter().map(|b| ui.text.wrap(tr_s(b), (info_w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale).len().max(1) as f32 * 17.5 + 4.0).sum();
+                let info_h = 26.0 + hh + 6.0 + sh + 10.0 + bh;
+                let stage_h = if stacked { 172.0 } else { info_h.max(204.0) };
+                let top_h = if stacked { stage_h + 16.0 + info_h } else { stage_h.max(info_h) };
+                let hero_h = cpad + top_h + 18.0 + 34.0 + cpad;
+                let hero = Rect::new(a.x, a.y + 4.0, col_w, hero_h);
+                ui.canvas.fill_round_rect(hero, 14.0, t.surface);
+                ui.canvas.stroke_round_rect(hero, 14.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
+
+                let inner = Rect::new(hero.x + cpad, hero.y + cpad, inner_w, hero_h - cpad * 2.0);
+                let (stage_r, info_r) = if stacked {
+                    (Rect::new(inner.x, inner.y, stage_w, stage_h), Rect::new(inner.x, inner.y + stage_h + 16.0, info_w, info_h))
+                } else {
+                    (ui.at(inner, 0.0, stage_w, inner.y, stage_h), ui.at(inner, stage_w + 22.0, info_w, inner.y, top_h))
+                };
+                motion_previews::draw_preview(ui, stage_r, PreviewKind::Recordings, accent, guide.badge);
+
+                let mut iy = info_r.y;
+                let tag = tr("No recordings yet");
+                let tw = (ui.text_width(&tag, 10.5, Font::Bold) + 18.0).min(info_r.w);
+                let pill_r = ui.at(info_r, 0.0, tw, iy, 20.0);
+                ui.canvas.fill_round_rect(pill_r, 10.0, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
+                ui.canvas.stroke_round_rect(pill_r, 10.0, 1.0, accent.with_alpha(0.32));
+                ui.label_center(pill_r, &tag, 10.5, Font::Bold, if t.dark { accent.mix(Color::WHITE, 0.25) } else { accent });
+                iy += 26.0;
+                for l in &hlines {
+                    ui.label(Rect::new(info_r.x, iy, info_r.w, 22.0), l, 16.5, Font::Bold, t.ink);
+                    iy += 22.0;
+                }
+                iy += 4.0;
+                for l in &slines {
+                    ui.label(Rect::new(info_r.x, iy, info_r.w, 18.5), l, 12.5, Font::Regular, t.ink2);
+                    iy += 18.5;
+                }
+                iy += 10.0;
+                for b in &guide.bullets {
+                    let bt = tr_s(b);
+                    let blines = ui.text.wrap(bt, (info_r.w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale);
+                    let dot = ui.at(info_r, 0.0, 14.0, iy + 2.0, 14.0);
+                    ui.canvas.fill_circle(dot.x + 7.0, dot.y + 7.0, 6.5, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
+                    let ck = if t.dark { accent.mix(Color::WHITE, 0.28) } else { accent };
+                    ui.canvas.line(dot.x + 4.4, dot.y + 7.1, dot.x + 6.4, dot.y + 9.2, 1.4, ck);
+                    ui.canvas.line(dot.x + 6.4, dot.y + 9.2, dot.x + 10.0, dot.y + 5.0, 1.4, ck);
+                    for (li, bl) in blines.iter().enumerate() {
+                        ui.label(ui.at(info_r, 20.0, (info_r.w - 20.0).max(80.0), iy + li as f32 * 17.5, 17.5), bl, 12.0, Font::Regular, t.ink);
+                    }
+                    iy += blines.len().max(1) as f32 * 17.5 + 4.0;
+                }
+
+                // Single-line quick-start action bar to generate a live recording.
+                let by = inner.y + top_h + 18.0;
+                ui.canvas.fill_rect(Rect::new(inner.x, by - 10.0, inner.w, 1.0), t.border.with_alpha(0.55));
+                let actions = [
+                    (tr("Open Fine-Tune & Train"), Some("Train"), true),
+                    (tr("Open Quantise & Convert"), Some("Convert"), false),
+                    (tr("Try Demo Model (Instant)"), None, false),
+                    (tr("Open Datasets 3-D"), Some("Datasets 3-D"), false),
+                ];
+                let aw: Vec<f32> = actions.iter().map(|(l, _, _)| ui.button_width(l) + 6.0).collect();
+                let atot = aw.iter().sum::<f32>() + (actions.len() - 1) as f32 * 8.0;
+                crate::components::hstrip(ui, id("rec-empty-btns"), Rect::new(inner.x, by, inner.w, 32.0), atot, t.surface, |ui, sr, sx| {
+                    let mut ox = 0.0f32;
+                    for ((lbl, target, prim), &w) in actions.iter().zip(&aw) {
+                        let br = ui.at(sr, ox - sx, w, sr.y, 32.0);
+                        if ui.button(br, lbl, if *prim { ButtonKind::Primary } else { ButtonKind::Normal }) {
+                            if let Some(v) = target {
+                                open_view = Some(v);
+                            } else {
+                                open_demo = true;
+                            }
+                        }
+                        ox += w + 8.0;
+                    }
+                });
+
+                // 3-card row explaining what gets captured automatically.
+                let mut y = hero.bottom() + 16.0;
+                ui.label(Rect::new(a.x, y, col_w, 18.0), &tr("Recorded automatically when you run").to_uppercase(), 10.5, Font::Bold, t.muted);
+                y += 22.0;
+                let cards = [
+                    (tr("Training & LoRA curves"), tr("Step-by-step loss, learning rate, and validation metrics saved every step."), Color::hex(0xF59E0B), "Train"),
+                    (tr("Quantisation & Benchmarks"), tr("Per-block compression error, speed (tok/s), and perplexity traces."), Color::hex(0x10B981), "Convert"),
+                    (tr("3-D Scans & Headset Sync"), tr("Export standalone HTML replays or inspect live 3-D curves inside VR / AR."), Color::hex(0x06B6D4), "Headset"),
+                ];
+                let cols = if col_w >= 640.0 { 3 } else { 1 };
+                let ch = if cols == 3 { 98.0 } else { 80.0 };
+                let gap = 10.0;
+                let cw = (col_w - gap * (cols - 1) as f32) / cols as f32;
+                for (i, (title, desc, col, dest)) in cards.iter().enumerate() {
+                    let cr = if cols == 3 {
+                        ui.at(Rect::new(a.x, y, col_w, ch), i as f32 * (cw + gap), cw, y, ch)
+                    } else {
+                        Rect::new(a.x, y + i as f32 * (ch + gap), col_w, ch)
+                    };
+                    let hov = ui.hover(cr);
+                    ui.canvas.fill_round_rect(cr, 10.0, if hov { t.wash } else { t.surface });
+                    ui.canvas.stroke_round_rect(cr, 10.0, 1.0, if hov { col.with_alpha(0.55) } else { t.border });
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
+                    }
+                    let icon_r = ui.at(cr, 12.0, 26.0, cr.y + 12.0, 26.0);
+                    ui.canvas.fill_round_rect(icon_r, 7.0, col.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                    let cx = icon_r.x + 13.0;
+                    let cy = icon_r.y + 13.0;
+                    match i {
+                        0 => {
+                            ui.canvas.polyline(&[(cx - 6.0, cy + 4.0), (cx - 2.0, cy - 1.0), (cx + 2.0, cy + 1.0), (cx + 6.0, cy - 5.0)], 1.6, *col);
+                        }
+                        1 => {
+                            ui.canvas.fill_round_rect(Rect::new(cx - 5.5, cy, 3.0, 5.5), 1.0, *col);
+                            ui.canvas.fill_round_rect(Rect::new(cx - 1.5, cy - 3.0, 3.0, 8.5), 1.0, *col);
+                            ui.canvas.fill_round_rect(Rect::new(cx + 2.5, cy - 5.5, 3.0, 11.0), 1.0, *col);
+                        }
+                        _ => {
+                            ui.canvas.stroke_round_rect(Rect::new(cx - 6.5, cy - 4.0, 13.0, 8.0), 3.0, 1.4, *col);
+                            ui.canvas.fill_circle(cx - 2.5, cy, 1.6, *col);
+                            ui.canvas.fill_circle(cx + 2.5, cy, 1.6, *col);
+                        }
+                    }
+                    ui.label(ui.at(cr, 46.0, (cr.w - 58.0).max(40.0), cr.y + 15.0, 18.0), title, 12.5, Font::Bold, t.ink);
+                    ui.paragraph(ui.at(cr, 12.0, (cr.w - 24.0).max(60.0), cr.y + 44.0, cr.h - 50.0), desc, 11.5, Font::Regular, t.ink2);
+                    if ui.clicked(cr) {
+                        open_view = Some(dest);
+                    }
+                }
+                let cards_h = if cols == 3 { ch } else { 3.0 * ch + 2.0 * gap };
+                (y + cards_h) - a.y + 18.0
+            });
+            if open_demo {
+                if let Ok(dir) = crate::demo_model::ensure() {
+                    ctx.opening = Some(crate::open(dir));
+                }
+            } else if let Some(v) = open_view {
+                ctx.open_in(v, crate::workspace::Target::new());
+            }
+            return;
+        }
+
         let (list_r, main) = ui.lead(body, 300.0_f32.min(body.w * 0.4));
         let main = main.pad(12.0, 0.0, 0.0, 0.0);
-        // Source filter.
+        // Framed left rail card with single-line scrollable source filter strip.
+        ui.canvas.fill_round_rect(list_r, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(list_r, 10.0, 1.0, t.border);
+        let lp = list_r.inset(10.0);
         let mut sources: Vec<String> = self.list.iter().map(|r| r.source.clone()).collect();
         sources.sort();
         sources.dedup();
-        let mut y = list_r.y;
-        let mut x = 0.0;
         let mut chips: Vec<(Option<String>, String)> = vec![(None, tr("All"))];
         chips.extend(sources.iter().map(|s| (Some(s.clone()), tr_dyn(s))));
-        for (s, label) in chips {
-            let w = ui.text_width(&label, 11.0, Font::Regular) + 16.0;
-            if x + w > list_r.w {
-                x = 0.0;
-                y += 26.0;
+        let cwidths: Vec<f32> = chips.iter().map(|(_, l)| ui.text_width(l, 11.0, Font::Medium) + 18.0).collect();
+        let ctotal: f32 = cwidths.iter().sum::<f32>() + (chips.len().saturating_sub(1)) as f32 * 6.0;
+        crate::components::hstrip(ui, id("rec-source-strip"), Rect::new(lp.x, lp.y, lp.w, 24.0), ctotal, t.surface, |ui, sr, sx| {
+            let mut ox = 0.0f32;
+            for ((s, label), &w) in chips.iter().zip(&cwidths) {
+                let cr = ui.at(sr, ox - sx, w, sr.y + 1.0, 22.0);
+                let on = &self.source == s;
+                let hov = ui.hover(cr);
+                ui.canvas.fill_round_rect(cr, 11.0, if on { t.series.with_alpha(0.18) } else if hov { t.wash } else { t.chrome });
+                ui.canvas.stroke_round_rect(cr, 11.0, 1.0, if on { t.series.with_alpha(0.45) } else { t.border.with_alpha(0.6) });
+                if hov {
+                    ui.set_cursor(Cursor::Hand);
+                }
+                ui.label_center(cr, label, 11.0, Font::Medium, if on { t.series_strong } else { t.ink2 });
+                if ui.clicked(cr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, cr, label, on) {
+                    self.source = s.clone();
+                    self.chosen = None;
+                }
+                ox += w + 6.0;
             }
-            let cr = ui.at(list_r, x, w, y, 22.0);
-            let on = self.source == s;
-            ui.canvas.fill_round_rect(cr, 5.0, if on { t.series.with_alpha(0.22) } else { t.wash });
-            ui.label_center(cr, &label, 11.0, Font::Regular, if on { t.series_strong } else { t.ink2 });
-            if ui.clicked(cr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, cr, &label, on) {
-                self.source = s;
-                self.chosen = None;
-            }
-            x += w + 6.0;
-        }
-        y += 30.0;
-        let rows_r = Rect::new(list_r.x, y, list_r.w, list_r.bottom() - y);
-        let visible: Vec<Recording> = self.visible().into_iter().cloned().collect();
+        });
+        let rows_r = Rect::new(lp.x, lp.y + 32.0, lp.w, (lp.bottom() - (lp.y + 32.0)).max(40.0));
         if visible.is_empty() {
-            crate::components::empty(ui, main, &tr("No recordings yet"), &tr("Start a conversion, a training run, a benchmark or any other job: it is recorded while it runs and appears here."));
+            crate::components::empty(ui, main, &tr("No recordings match this filter"), &tr("Choose All on the left to see every recording."));
             return;
         }
         let chosen_id = self.current().map(|r| r.id.clone()).unwrap_or_default();
@@ -108,7 +270,7 @@ impl View for Recordings {
                 self.chosen = Some(visible[ci - 1].id.clone());
             }
         }
-        let row_h = 46.0;
+        let row_h = 48.0;
         if ui.hover(rows_r) {
             self.scroll = (self.scroll - ui.input.scroll.1).clamp(0.0, (visible.len() as f32 * row_h - rows_r.h).max(0.0));
         }
@@ -121,15 +283,19 @@ impl View for Recordings {
             let rr = Rect::new(rows_r.x, ry, rows_r.w, row_h - 4.0);
             let on = rec.id == chosen_id;
             let hover = ui.hover(rr);
-            ui.canvas.fill_round_rect(rr, 7.0, if on { t.series.with_alpha(0.16) } else if hover { t.wash } else { t.surface });
-            let mut x = 8.0;
+            ui.canvas.fill_round_rect(rr, 8.0, if on { t.series.with_alpha(0.14) } else if hover { t.wash } else { t.chrome });
+            ui.canvas.stroke_round_rect(rr, 8.0, 1.0, if on { t.series.with_alpha(0.45) } else { t.border.with_alpha(0.55) });
+            if hover {
+                ui.set_cursor(Cursor::Hand);
+            }
+            let mut x = 10.0;
             if rec.live {
-                ui.canvas.fill_round_rect(ui.at(rr, x, 8.0, ry + 10.0, 8.0), 4.0, t.critical);
+                ui.canvas.fill_circle(if ui.state.rtl { rr.right() - 14.0 } else { rr.x + 14.0 }, ry + 13.0, 4.0, t.critical);
                 x += 14.0;
             }
-            ui.label(ui.at(rr, x, rr.w - x - 8.0, ry + 3.0, 18.0), &rec.title, 12.5, Font::Medium, t.ink);
+            ui.label(ui.at(rr, x, rr.w - x - 10.0, ry + 4.0, 18.0), &rec.title, 12.5, Font::Bold, t.ink);
             let sub = format!("{} · {} · {}", tr_dyn(&rec.source), trf("{} frames", &[&rec.frames.len().to_string()]), rec.when);
-            ui.label(ui.at(rr, 8.0, rr.w - 16.0, ry + 21.0, 16.0), &sub, 10.5, Font::Regular, t.muted);
+            ui.label(ui.at(rr, 10.0, rr.w - 20.0, ry + 23.0, 16.0), &sub, 10.5, Font::Regular, t.muted);
             if ui.clicked(rr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, rr, &rec.title, on) {
                 self.chosen = Some(rec.id.clone());
             }
@@ -140,7 +306,7 @@ impl View for Recordings {
         // Open the view it came from.
         let back = trf("Open {}", &[&tr_dyn(&rec.source)]);
         let bw = ui.button_width(&back);
-        if ctx.views_here.contains(&rec.source.as_str()) && ui.button(Rect::new(main.right() - bw - 12.0, main.bottom() - 24.0, bw, 20.0), &back, modeldive_ui::ButtonKind::Ghost) {
+        if ctx.views_here.contains(&rec.source.as_str()) && ui.button(Rect::new(main.right() - bw - 12.0, main.bottom() - 24.0, bw, 20.0), &back, ButtonKind::Ghost) {
             let src = rec.source.clone();
             ctx.open_in(&src, crate::workspace::Target::new());
         }
@@ -148,7 +314,7 @@ impl View for Recordings {
         let share = tr("Share as a web page");
         let sw = ui.button_width(&share);
         let sr = Rect::new(main.right() - bw - sw - 20.0, main.bottom() - 24.0, sw, 20.0);
-        if ui.button(sr, &share, modeldive_ui::ButtonKind::Ghost) {
+        if ui.button(sr, &share, ButtonKind::Ghost) {
             match recordings::export(&rec, "html") {
                 Ok(p) => ctx.notify(modeldive_ui::NoticeKind::Success, trf("Saved to {}", &[&p.display().to_string()])),
                 Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),

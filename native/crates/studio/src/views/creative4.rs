@@ -14,8 +14,8 @@
 use std::sync::{Arc, Mutex};
 
 use modeldive_core::{obj, Json};
-use modeldive_ui::canvas::Rect;
-use modeldive_ui::{id, ButtonKind, Font, Ui};
+use modeldive_ui::canvas::{Color, Rect};
+use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
 use super::{ActionSpec, Section, View};
 use crate::lang::{mark, tr, tr_dyn, trf};
@@ -135,9 +135,24 @@ pub struct Explain {
     request_id: u64,
     asked: Option<(String, usize)>,
     asked_at: Option<std::time::Instant>,
+    /// Progressive disclosure toggle for Newcomer capability grid.
+    show_all_actions: bool,
 }
 
 impl Explain {
+    /// Switch the explained view cleanly without flicker.
+    fn pick_target(&mut self, view: String) {
+        if self.target == view && self.answer.is_some() {
+            return;
+        }
+        self.target = view;
+        self.show_all_actions = false;
+        self.request_id = self.request_id.wrapping_add(1);
+        self.job = None;
+        self.answer = None;
+        self.asked = None;
+    }
+
     /// Poll the background catalog job, discarding stale responses after a reset/target switch.
     fn poll_job(&mut self) {
         if let Some(j) = self.job.as_mut() {
@@ -165,7 +180,6 @@ impl Explain {
             return;
         }
         let Some(h) = ctx.api.clone() else {
-            self.answer = Some(Err(tr("The app's call queue is not available here.")));
             return;
         };
         let mut args = obj! { "audience" => AUDIENCE_KEYS[self.audience] };
@@ -187,6 +201,259 @@ impl Explain {
             .named(&tr("Reading the screen")),
         );
     }
+}
+
+/// Semantic accent color per view group so every explained screen has clear visual identity.
+fn explain_group_color(group: &str, fallback: Color, dark: bool) -> Color {
+    match group {
+        "Learn" => {
+            if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) }
+        }
+        "Inspect" => {
+            if dark { Color::hex(0x818cf8) } else { Color::hex(0x4f46e5) }
+        }
+        "Run" => {
+            if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) }
+        }
+        "Data & Bio" => {
+            if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0d9488) }
+        }
+        "Convert" => {
+            if dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) }
+        }
+        "Build" => {
+            if dark { Color::hex(0xc084fc) } else { Color::hex(0x7c3aed) }
+        }
+        "Train" => {
+            if dark { Color::hex(0xf472b6) } else { Color::hex(0xdb2777) }
+        }
+        "Evaluate" => {
+            if dark { Color::hex(0x38bdf8) } else { Color::hex(0x0284c7) }
+        }
+        _ => fallback,
+    }
+}
+
+/// UTF-8 safe single-line ellipsis for quick-pick chips and action labels.
+fn explain_ellipsize(ui: &mut Ui, s: &str, max_w: f32, size: f32, font: Font) -> String {
+    if s.is_empty() || max_w <= 8.0 {
+        return String::new();
+    }
+    if ui.text_width(s, size, font) <= max_w {
+        return s.to_string();
+    }
+    let chars: Vec<(usize, char)> = s.char_indices().collect();
+    let (mut lo, mut hi) = (0usize, chars.len());
+    while lo < hi {
+        let mid = (lo + hi).div_ceil(2);
+        let byte_end = if mid < chars.len() { chars[mid].0 } else { s.len() };
+        let cand = format!("{}…", s[..byte_end].trim_end_matches(|c: char| c.is_whitespace() || c == ',' || c == ';'));
+        if ui.text_width(&cand, size, font) <= max_w {
+            lo = mid;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    if lo == 0 {
+        return "…".to_string();
+    }
+    let byte_end = if lo < chars.len() { chars[lo].0 } else { s.len() };
+    format!("{}…", s[..byte_end].trim_end_matches(|c: char| c.is_whitespace() || c == ',' || c == ';'))
+}
+
+/// Strip light inline Markdown emphasis (`**bold**`, `` `code` ``) for crisp card paragraphs.
+fn clean_md(s: &str) -> String {
+    s.replace("**", "").replace('`', "")
+}
+
+/// Extract curated walkthrough steps + optional tip callout from `components::help::view_guide`.
+fn parse_guide_steps(md: &str) -> (Vec<String>, Option<String>) {
+    let mut steps = Vec::new();
+    let mut tip = None;
+    for raw in md.lines() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with("### ") {
+            continue;
+        }
+        if let Some(q) = line.strip_prefix("> ") {
+            tip = Some(clean_md(q.trim()));
+            continue;
+        }
+        if let Some(rest) = line.strip_prefix("- ") {
+            steps.push(clean_md(rest.trim()));
+            continue;
+        }
+        if let Some((num, rest)) = line.split_once(". ") {
+            if !num.is_empty() && num.chars().all(|c| c.is_ascii_digit()) {
+                steps.push(clean_md(rest.trim()));
+            }
+        }
+    }
+    (steps, tip)
+}
+
+/// Split an expert action string `"Label (view.slug.cmd)"` into `(label, Some("view.slug.cmd"))`.
+fn split_action_cap(s: &str) -> (&str, Option<&str>) {
+    if let Some(idx) = s.rfind(" (view.") {
+        if let Some(inner) = s[idx + 2..].strip_suffix(')') {
+            return (&s[..idx], Some(inner));
+        }
+    }
+    (s, None)
+}
+
+/// Curated plain-English concept cards when a screen's short description has no ML glossary match.
+fn fallback_concepts(view: &str, audience: usize) -> Vec<(String, String, String)> {
+    let show_formula = audience > 0;
+    let items: &[(&str, &str, &str)] = match view {
+        "Algorithms" => &[
+            ("Time Complexity", "How fast the number of operations grows as input size n increases — compare empirical measurements against theoretical curves.", "T(n) = c · f(n)"),
+            ("Space Complexity", "Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.", "S(n) = O(extra)"),
+            ("Algorithm Race", "Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.", ""),
+        ],
+        "Tutorial" => &[
+            ("Token", "The sub-word pieces a language model reads and predicts — one common word is usually one token.", "text → [t₁, t₂, …, tₙ]"),
+            ("Logits & Probabilities", "Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.", "pᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)"),
+            ("Attention", "How each word looks back at earlier words to gather context before deciding what comes next.", "softmax(Q Kᵀ / √d) V"),
+        ],
+        "Bioinformatics" => &[
+            ("pLDDT Confidence", "Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.", "pLDDT ∈ [0, 100]"),
+            ("PAE (Aligned Error)", "Predicted distance error in Ångströms between pairs of residues — dark blocks reveal rigid domains that move together.", "PAE(i, j) [Å]"),
+            ("TM-score & RMSD", "Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).", "TM ∈ (0, 1]"),
+        ],
+        "Datasets" | "Datasets 3-D" => &[
+            ("Token Length Distribution", "How many tokens each example uses — spots truncated prompts and outlier records before fine-tuning.", ""),
+            ("Deduplication", "Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.", ""),
+            ("Embedding Space", "Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.", "cos(u, v) = (u·v)/(‖u‖‖v‖)"),
+        ],
+        "Hardware" => &[
+            ("VRAM & Unified Memory", "Fast GPU memory that holds model weights and KV-cache; determines which model sizes run at full speed locally.", ""),
+            ("Quantisation Preset", "Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.", "RAM ≈ params × bits / 8"),
+            ("Memory Bandwidth", "How fast weights stream into compute cores each token — usually the main factor controlling tokens per second.", "tok/s ≈ BW / model_bytes"),
+        ],
+        "Convert" => &[
+            ("GGUF & MLX", "Portable local weight formats optimised for fast CPU/GPU and Apple Silicon inference with zero cloud dependencies.", ""),
+            ("Importance Matrix (imatrix)", "Calibration statistics that protect the most sensitive weights during low-bit quantisation.", ""),
+            ("Streaming Conversion", "Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.", ""),
+        ],
+        "Architecture map" | "Architecture" => &[
+            ("Layer Stack", "Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.", ""),
+            ("Tensor Shape", "The exact dimensions of each weight matrix — reveals hidden width, head count, and vocabulary size.", "W ∈ ℝ^(d_out × d_in)"),
+            ("Skip (Residual) Stream", "The highway running from input to output that every layer reads from and writes updates into.", "xₗ₊₁ = xₗ + fₗ(xₗ)"),
+        ],
+        "Model zoo" => &[
+            ("Parameter Count", "Total learned numbers in a model (e.g. 0.5B to 70B) — larger models hold more knowledge but need more RAM.", ""),
+            ("Hardware Fit Check", "Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.", ""),
+            ("Open Weights", "Models downloaded directly from Hugging Face to run, inspect, and fine-tune 100% locally.", ""),
+        ],
+        _ => &[
+            ("Zero-Setup Local Execution", "Every inspection, animation, and inference step runs natively on your machine with full privacy.", ""),
+            ("Live Screen Context", "Click Ask AI anytime to discuss what is currently visible on this screen with real measured numbers.", ""),
+            ("Simple & Advanced Modes", "Toggle the top-bar layout switch anytime to stay focused on essentials or unlock all 92 pro tools.", ""),
+        ],
+    };
+    items
+        .iter()
+        .map(|&(name, meaning, formula)| {
+            (
+                tr_dyn(name),
+                tr_dyn(meaning),
+                if show_formula { formula.to_string() } else { String::new() },
+            )
+        })
+        .collect()
+}
+
+/// Curated related views for effortless cross-screen discovery in the "Explore next" stack.
+fn related_views_for(view: &str, available: &[&'static str]) -> Vec<&'static str> {
+    let preferred: &[&str] = match view {
+        "Algorithms" => &["Tutorial", "Math", "Bioinformatics", "Architecture map"],
+        "Tutorial" => &["Algorithms", "Architecture map", "Model zoo", "Math"],
+        "Architecture map" | "Architecture" => &["Math", "Overview", "Convert", "Design"],
+        "Math" => &["Architecture map", "Algorithms", "Tutorial", "Logit lens"],
+        "Bioinformatics" => &["Datasets", "Algorithms", "Math", "Hardware"],
+        "Datasets" | "Datasets 3-D" => &["Train", "Bioinformatics", "Tutorial", "Model zoo"],
+        "Hardware" => &["Convert", "Model zoo", "Overview", "Serve"],
+        "Convert" => &["Hardware", "Model zoo", "Architecture map", "Overview"],
+        "Design" => &["Architecture map", "Train", "Math", "Convert"],
+        "Train" => &["Datasets", "Design", "Hardware", "Convert"],
+        "Model zoo" => &["Hardware", "Convert", "Tutorial", "Algorithms"],
+        "Overview" => &["Live", "Chat", "Attention", "Logit lens"],
+        "Live" | "Chat" => &["Attention", "Logit lens", "Attribution", "Steering"],
+        "Attention" | "Heads" => &["Logit lens", "Patching", "Attribution", "3-D world"],
+        _ => &["Tutorial", "Algorithms", "Architecture map", "Math", "Bioinformatics", "Model zoo"],
+    };
+    let mut out = Vec::new();
+    for &p in preferred {
+        if p != view && available.contains(&p) && !out.contains(&p) {
+            out.push(p);
+            if out.len() == 3 {
+                break;
+            }
+        }
+    }
+    for &a in available {
+        if out.len() >= 3 {
+            break;
+        }
+        if a != view && !out.contains(&a) {
+            out.push(a);
+        }
+    }
+    out
+}
+
+/// Immediate synchronous explanation built from `views::meta()` + `glossary` so frame 1 never blanks.
+fn sync_fallback_explanation(view_name: &str, audience: usize) -> (String, Vec<(String, String, String)>, Vec<String>) {
+    let audience = audience.min(2);
+    let Some(m) = super::meta().iter().find(|m| m.name.eq_ignore_ascii_case(view_name)) else {
+        return (String::new(), Vec::new(), Vec::new());
+    };
+    let what = tr_dyn(m.hint);
+    let mut ids: Vec<&'static str> = Vec::new();
+    for (_, t) in crate::glossary::find_terms(m.hint) {
+        if !ids.contains(&t) {
+            ids.push(t);
+        }
+    }
+    let most = [4, 6, 8][audience];
+    let terms = ids
+        .iter()
+        .filter_map(|i| crate::glossary::get(i))
+        .take(most)
+        .map(|t| {
+            let text = match audience {
+                0 => tr_dyn(t.short),
+                1 => format!("{} {}", tr_dyn(t.short), tr_dyn(t.long)),
+                _ => tr_dyn(t.long),
+            };
+            (crate::glossary::name(t), text, if audience == 0 { String::new() } else { t.formula.to_string() })
+        })
+        .collect();
+    let actions = m
+        .actions
+        .iter()
+        .map(|&(name, label)| {
+            if audience == 2 {
+                format!("{} (view.{}.{})", tr_dyn(label), m.slug, name)
+            } else {
+                tr_dyn(label)
+            }
+        })
+        .collect();
+    (what, terms, actions)
+}
+
+/// Draw a crisp directional chevron inside `r` (`›` in LTR, `‹` in RTL).
+fn draw_explain_chevron(c: &mut modeldive_ui::canvas::Canvas, r: Rect, col: Color, rtl: bool) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let dir = if rtl { -1.0 } else { 1.0 };
+    c.polyline(
+        &[(cx - 1.8 * dir, cy - 3.6), (cx + 2.0 * dir, cy), (cx - 1.8 * dir, cy + 3.6)],
+        1.4,
+        col,
+    );
 }
 
 impl View for Explain {
@@ -214,12 +481,13 @@ impl View for Explain {
         self.answer = None;
         self.asked = None;
         self.asked_at = None;
+        self.show_all_actions = false;
     }
     fn context(&self, _ctx: &Ctx) -> String {
         match &self.answer {
             Some(Ok(j)) => format!("Explain this screen ({}): {}", AUDIENCE_KEYS[self.audience], j.get("text").and_then(Json::as_str).unwrap_or("")),
             Some(Err(e)) => format!("Explain this screen: {e}"),
-            None => "Explain this screen: nothing explained yet.".into(),
+            None => "Explain this screen: ready to explain any view.".into(),
         }
     }
     fn data(&self, _ctx: &Ctx) -> Json {
@@ -236,6 +504,7 @@ impl View for Explain {
         }
         if let Some(v) = args.get("view").and_then(Json::as_str) {
             self.target = v.to_string();
+            self.show_all_actions = false;
         }
         if let Some(a) = args.get("audience").and_then(Json::as_str).and_then(|a| AUDIENCE_KEYS.iter().position(|k| *k == a)) {
             self.audience = a;
@@ -252,7 +521,12 @@ impl View for Explain {
             self.audience = ctx.settings.experience.explain_audience();
             self.asked = None;
         }
-        let r = super::header(ui, r, &tr("Explain this screen"), &tr("Pick a screen and who it is for. The explanation is put together from the screen's own description, what it shows now and the glossary, and follows it while it changes."));
+        let r = super::header(
+            ui,
+            r,
+            &tr("Explain this screen"),
+            &tr("Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level."),
+        );
         if let Ok(v) = std::env::var("MODELDIVE_EXPLAIN") {
             if self.target.is_empty() {
                 self.target = v;
@@ -263,9 +537,31 @@ impl View for Explain {
             ui.state.animating = true;
         }
         let answer = self.answer.clone();
-        // The view picker: every view that applies, translated, and the audience.
+        // Available views (excluding Explain itself) + smart welcoming fallback when empty.
         let mut names: Vec<&'static str> = ctx.views_here.iter().copied().filter(|n| *n != "Explain this screen").collect();
-        let shown = answer.as_ref().and_then(|a| a.as_ref().ok()).and_then(|j| j.get("view").and_then(Json::as_str)).map(String::from).unwrap_or_else(|| self.target.clone());
+        if names.is_empty() {
+            names = super::meta()
+                .iter()
+                .filter(|m| m.name != "Explain this screen" && (ctx.model.is_some() || m.works_without_model))
+                .map(|m| m.name)
+                .collect();
+        }
+        let default_view = if ctx.model.is_some() {
+            if names.contains(&"Overview") { "Overview" } else { names.first().copied().unwrap_or("Tutorial") }
+        } else if names.contains(&"Tutorial") {
+            "Tutorial"
+        } else if names.contains(&"Algorithms") {
+            "Algorithms"
+        } else {
+            names.first().copied().unwrap_or("Tutorial")
+        };
+        let shown = answer
+            .as_ref()
+            .and_then(|a| a.as_ref().ok())
+            .and_then(|j| j.get("view").and_then(Json::as_str))
+            .filter(|s| !s.is_empty())
+            .map(String::from)
+            .unwrap_or_else(|| if self.target.is_empty() { default_view.to_string() } else { self.target.clone() });
         if !shown.is_empty() && !names.iter().any(|n| *n == shown) {
             if let Some(m) = super::meta().iter().find(|m| m.name == shown) {
                 names.insert(0, m.name);
@@ -273,18 +569,18 @@ impl View for Explain {
         }
         let options: Vec<String> = names.iter().map(|n| tr_dyn(crate::shell::sidebar::display_name(n))).collect();
         let chosen = names.iter().position(|n| *n == shown).unwrap_or(0);
+
+        // 1) Controls bar: Screen selector dropdown + Audience segmented control + Ask AI button.
         let mut y = r.y;
-        let ask = tr("Ask the assistant");
-        let bw = super::button_width(ui, &ask, 120.0);
+        let ask = format!("✦ {}", tr("Ask the assistant"));
+        let bw = super::button_width(ui, &ask, 134.0);
         let seg_w = crate::components::segmented_width(ui, &AUDIENCES).clamp(210.0, 300.0);
-        let dw = (r.w * 0.36).clamp(150.0, 300.0);
+        let dw = (r.w * 0.34).clamp(160.0, 290.0);
+        let mut picked_view: Option<String> = None;
         let ask_r = if dw + 12.0 + seg_w + 12.0 + bw <= r.w {
             if !options.is_empty() {
                 if let Some(i) = crate::components::act::dropdown(ui, "explain", id("explain-view"), ui.at(r, 0.0, dw, y, 30.0), &options, chosen) {
-                    self.target = names[i].to_string();
-                    self.request_id = self.request_id.wrapping_add(1);
-                    self.job = None;
-                    self.asked = None;
+                    picked_view = Some(names[i].to_string());
                 }
             }
             if let Some(i) = crate::components::segmented_fit(ui, ui.at(r, dw + 12.0, seg_w, y, 30.0), &AUDIENCES, self.audience) {
@@ -296,16 +592,13 @@ impl View for Explain {
                 }
             }
             let ar = ui.at(r, r.w - bw, bw, y, 30.0);
-            y += 44.0;
+            y += 40.0;
             ar
         } else {
             let row1_dw = (r.w - bw - 10.0).max(120.0);
             if !options.is_empty() {
                 if let Some(i) = crate::components::act::dropdown(ui, "explain", id("explain-view"), ui.at(r, 0.0, row1_dw, y, 30.0), &options, chosen) {
-                    self.target = names[i].to_string();
-                    self.request_id = self.request_id.wrapping_add(1);
-                    self.job = None;
-                    self.asked = None;
+                    picked_view = Some(names[i].to_string());
                 }
             }
             let ar = ui.at(r, r.w - bw, bw.min(r.w), y, 30.0);
@@ -318,79 +611,480 @@ impl View for Explain {
                     self.asked = None;
                 }
             }
-            y += 40.0;
+            y += 38.0;
             ar
         };
-        let j = match answer {
-            Some(Ok(j)) => j,
-            Some(Err(e)) => return super::error(ui, ui.at(r, 0.0, r.w, y, 80.0), &e),
-            None => return super::working(ui, ui.at(r, 0.0, r.w, y, 120.0), &tr("Reading the screen"), 0.0),
+
+        // 2) Single-line scrollable Quick-Pick Screen Strip with native view icons.
+        let featured: &[&str] = if ctx.model.is_some() {
+            &["Overview", "Live", "Chat", "Attention", "Logit lens", "Architecture map", "Math", "Algorithms", "Tutorial", "Convert"]
+        } else {
+            &["Tutorial", "Algorithms", "Architecture map", "Math", "Datasets", "Bioinformatics", "Convert", "Design", "Train", "Hardware", "Model zoo"]
         };
+        let mut quick_views: Vec<&'static str> = Vec::new();
+        for &fv in featured {
+            if let Some(&n) = names.iter().find(|&&n| n == fv) {
+                quick_views.push(n);
+            }
+        }
+        if let Some(&cur) = names.iter().find(|&&n| n == shown) {
+            if !quick_views.contains(&cur) {
+                quick_views.insert(0, cur);
+            }
+        }
+        if quick_views.is_empty() {
+            quick_views.extend(names.iter().take(10).copied());
+        }
+        if !quick_views.is_empty() {
+            let chip_meta: Vec<(&'static str, String, Color, f32)> = quick_views
+                .iter()
+                .map(|&vn| {
+                    let lbl = tr_dyn(crate::shell::sidebar::display_name(vn));
+                    let grp = super::meta().iter().find(|m| m.name == vn).map(|m| m.group).unwrap_or("Learn");
+                    let col = explain_group_color(grp, t.series, t.dark);
+                    let f = if vn == shown { Font::Bold } else { Font::Medium };
+                    let w = (ui.text_width(&lbl, 11.5, f) + 44.0).min(215.0);
+                    (vn, lbl, col, w)
+                })
+                .collect();
+            let total_w: f32 = chip_meta.iter().map(|c| c.3).sum::<f32>() + (chip_meta.len().saturating_sub(1)) as f32 * 7.0;
+            let strip_r = Rect::new(r.x, y, r.w, 30.0);
+            crate::components::hstrip(ui, id("explain-quick-views"), strip_r, total_w, t.page, |ui, sr, sx| {
+                let mut ox = 0.0f32;
+                for (vn, lbl, col, w) in &chip_meta {
+                    let cr = ui.at(sr, ox - sx, *w, sr.y + 1.0, 28.0);
+                    let on = *vn == shown;
+                    let hov = ui.hover(cr);
+                    let bg = if on {
+                        col.with_alpha(if t.dark { 0.24 } else { 0.13 })
+                    } else if hov {
+                        t.surface.mix(*col, if t.dark { 0.12 } else { 0.06 })
+                    } else {
+                        t.surface
+                    };
+                    let bd = if on {
+                        col.with_alpha(if t.dark { 0.72 } else { 0.56 })
+                    } else if hov {
+                        col.with_alpha(0.40)
+                    } else {
+                        t.border.with_alpha(if t.dark { 0.52 } else { 0.72 })
+                    };
+                    ui.canvas.fill_round_rect(cr, 8.0, bg);
+                    ui.canvas.stroke_round_rect(cr, 8.0, if on { 1.25 } else { 1.0 }, bd);
+                    let ic_r = ui.at(cr, 8.0, 14.0, cr.y + (cr.h - 14.0) * 0.5, 14.0);
+                    crate::shell::icons::draw_for_view(ui, vn, ic_r, if on || hov { *col } else { t.muted });
+                    let tw = (cr.w - 32.0).max(16.0);
+                    let txt = explain_ellipsize(ui, lbl, tw, 11.5, Font::Medium);
+                    ui.label(
+                        ui.at(cr, 26.0, tw, cr.y + 1.0, cr.h - 2.0),
+                        &txt,
+                        11.5,
+                        if on { Font::Bold } else { Font::Medium },
+                        if on { *col } else if hov { t.ink } else { t.ink2 },
+                    );
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
+                    }
+                    if ui.clicked(cr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, cr, lbl, false) {
+                        picked_view = Some((*vn).to_string());
+                    }
+                    ox += *w + 7.0;
+                }
+            });
+            y += 40.0;
+        }
+
+        if let Some(err) = answer.as_ref().and_then(|a| a.as_ref().err()) {
+            if let Some(v) = picked_view {
+                self.pick_target(v);
+            }
+            return super::error(ui, ui.at(r, 0.0, r.w, y, 80.0), err);
+        }
+
+        // Pull live catalog answer when available, or immediate synchronous metadata so frame 1 is never blank.
+        let (what, now, raw_terms, actions, full_text) = match answer.as_ref().and_then(|a| a.as_ref().ok()) {
+            Some(j) => {
+                let what = j.get("what").and_then(Json::as_str).unwrap_or("").to_string();
+                let now = j.get("now").and_then(Json::as_str).unwrap_or("").to_string();
+                let terms: Vec<(String, String, String)> = j
+                    .get("terms")
+                    .and_then(Json::as_array)
+                    .map(|a| {
+                        a.iter()
+                            .map(|t| {
+                                (
+                                    t.get("term").and_then(Json::as_str).unwrap_or("").to_string(),
+                                    t.get("meaning").and_then(Json::as_str).unwrap_or("").to_string(),
+                                    t.get("formula").and_then(Json::as_str).unwrap_or("").to_string(),
+                                )
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                let actions: Vec<String> = j
+                    .get("actions")
+                    .and_then(Json::as_array)
+                    .map(|a| a.iter().filter_map(Json::as_str).map(String::from).collect())
+                    .unwrap_or_default();
+                let text = j.get("text").and_then(Json::as_str).unwrap_or("").to_string();
+                (what, now, terms, actions, text)
+            }
+            None => {
+                let (what, terms, actions) = sync_fallback_explanation(&shown, self.audience);
+                let text = format!("{}: {}", tr_dyn(&shown), what);
+                (what, String::new(), terms, actions, text)
+            }
+        };
+
         let shown_display = tr_dyn(crate::shell::sidebar::display_name(&shown));
         if crate::components::act::button(ui, "explain", ask_r, &ask, ButtonKind::Normal) {
-            let text = j.get("text").and_then(Json::as_str).unwrap_or("").to_string();
-            ctx.ask_draft = Some((trf("Explain the {} screen to a {} in plain words.", &[&shown_display, &tr(AUDIENCES[self.audience]).to_lowercase()]), Some((tr("Explain this screen"), text))));
+            ctx.ask_draft = Some((
+                trf("Explain the {} screen to a {} in plain words.", &[&shown_display, &tr(AUDIENCES[self.audience]).to_lowercase()]),
+                Some((tr("Explain this screen"), full_text.clone())),
+            ));
         }
+
+        let vmeta = super::meta().iter().find(|m| m.name == shown);
+        let group = vmeta.map(|m| m.group).unwrap_or("Learn");
+        let model_free = vmeta.map(|m| m.works_without_model).unwrap_or(true);
+        let accent = explain_group_color(group, t.series, t.dark);
+        let guide_md = crate::components::help::view_guide(&shown, &what);
+        let (steps, tip) = parse_guide_steps(&guide_md);
+        let concepts = if raw_terms.is_empty() { fallback_concepts(&shown, self.audience) } else { raw_terms };
+        let related = related_views_for(&shown, &names);
+        let audience_idx = self.audience;
+        let show_all = self.show_all_actions;
+        let has_model = ctx.model.is_some();
+
         let area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(40.0));
-        let what = j.get("what").and_then(Json::as_str).unwrap_or("").to_string();
-        let now = j.get("now").and_then(Json::as_str).unwrap_or("").to_string();
-        let terms: Vec<(String, String, String)> = j.get("terms").and_then(Json::as_array).map(|a| a.iter().map(|t| (t.get("term").and_then(Json::as_str).unwrap_or("").to_string(), t.get("meaning").and_then(Json::as_str).unwrap_or("").to_string(), t.get("formula").and_then(Json::as_str).unwrap_or("").to_string())).collect()).unwrap_or_default();
-        let actions: Vec<String> = j.get("actions").and_then(Json::as_array).map(|a| a.iter().filter_map(Json::as_str).map(String::from).collect()).unwrap_or_default();
-        let open = tr("Open this screen");
+        let mut toggle_actions = false;
+        let mut open_view: Option<String> = None;
+        let mut ask_hero = false;
+
         ui.scroll(id("explain-scroll"), area, |ui, a| {
-            let mut y = a.y;
-            // What it is for.
-            let ph = ui.paragraph_height(a.w - 32.0, &what, 15.0, Font::Regular);
-            let card = Rect::new(a.x, y, a.w, ph + 56.0);
-            ui.card(card);
-            ui.label(Rect::new(card.x + 16.0, y + 12.0, card.w - 32.0, 18.0), &shown_display, 13.5, Font::Bold, t.ink);
-            ui.paragraph(Rect::new(card.x + 16.0, y + 36.0, card.w - 32.0, ph), &what, 15.0, Font::Regular, t.ink);
-            y += card.h + 12.0;
-            // The words it uses.
-            if !terms.is_empty() {
-                ui.label(ui.at(a, 0.0, a.w, y, 20.0), &tr("Words on this screen"), 13.0, Font::Bold, t.ink);
-                y += 26.0;
-                for (n, m, f) in &terms {
-                    let mh = ui.paragraph_height(a.w - 32.0, m, 12.5, Font::Regular);
-                    let fh = if f.is_empty() { 0.0 } else { 20.0 };
-                    let c = Rect::new(a.x, y, a.w, 40.0 + mh + fh);
-                    ui.card(c);
-                    ui.label(Rect::new(c.x + 16.0, y + 10.0, c.w - 32.0, 18.0), n, 12.5, Font::Bold, t.series_strong);
-                    ui.paragraph(Rect::new(c.x + 16.0, y + 32.0, c.w - 32.0, mh), m, 12.5, Font::Regular, t.ink2);
-                    if !f.is_empty() {
-                        ui.label(Rect::new(c.x + 16.0, y + 34.0 + mh, c.w - 32.0, 18.0), f, 12.0, Font::Mono, t.ink);
-                    }
-                    y += c.h + 8.0;
+            let mut cy = a.y;
+
+            // --- HERO CARD: machined icon + eyebrow pills + title + overview + immediate CTAs ---
+            let icon_space = 64.0;
+            let text_w = (a.w - icon_space - 36.0).max(160.0);
+            let desc_h = ui.paragraph_height(text_w, &what, 13.5, Font::Regular);
+            let hero_h = (desc_h + 114.0).max(134.0);
+            let hero = Rect::new(a.x, cy, a.w, hero_h);
+            // Subtle ambient drop shadow.
+            ui.canvas.fill_round_rect(
+                Rect::new(hero.x + 1.0, hero.y + 2.0, hero.w - 2.0, hero.h),
+                12.0,
+                Color::BLACK.with_alpha(if t.dark { 0.28 } else { 0.05 }),
+            );
+            ui.canvas.fill_round_rect(hero, 12.0, t.surface.mix(accent, if t.dark { 0.09 } else { 0.035 }));
+            ui.canvas.stroke_round_rect(hero, 12.0, 1.15, accent.with_alpha(if t.dark { 0.45 } else { 0.34 }));
+            // Leading accent stripe.
+            let stripe = ui.at(hero, 3.0, 4.0, hero.y + 14.0, hero.h - 28.0);
+            ui.canvas.fill_round_rect(stripe, 2.0, accent);
+
+            // 46x46 machined view icon badge.
+            let icon_box = ui.at(hero, 18.0, 46.0, hero.y + 18.0, 46.0);
+            ui.canvas.fill_round_rect(icon_box, 11.0, accent.with_alpha(if t.dark { 0.24 } else { 0.13 }));
+            ui.canvas.stroke_round_rect(icon_box, 11.0, 1.0, accent.with_alpha(if t.dark { 0.46 } else { 0.30 }));
+            crate::shell::icons::draw_for_view(ui, &shown, icon_box.inset(10.0), accent);
+
+            // Eyebrow badges row (section + audience level + model availability).
+            let tx = 76.0;
+            let mut px = tx;
+            let py = hero.y + 16.0;
+            let grp_lbl = tr_dyn(group).to_uppercase();
+            let gw = ui.text_width(&grp_lbl, 9.5, Font::Bold) + 16.0;
+            let gr = ui.at(hero, px, gw, py, 19.0);
+            ui.canvas.fill_round_rect(gr, 5.0, accent.with_alpha(if t.dark { 0.24 } else { 0.14 }));
+            ui.label_center(gr, &grp_lbl, 9.5, Font::Bold, accent);
+            px += gw + 7.0;
+
+            let aud_lbl = trf("{} guide", &[&tr(AUDIENCES[audience_idx])]);
+            let aw = ui.text_width(&aud_lbl, 10.0, Font::Medium) + 16.0;
+            if px + aw <= hero.w - 16.0 {
+                let ar = ui.at(hero, px, aw, py, 19.0);
+                ui.canvas.fill_round_rect(ar, 5.0, t.wash);
+                ui.label_center(ar, &aud_lbl, 10.0, Font::Medium, t.ink2);
+                px += aw + 7.0;
+            }
+
+            let avail_col = if model_free || has_model {
+                if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) }
+            } else if t.dark {
+                Color::hex(0xfbbf24)
+            } else {
+                Color::hex(0xb45309)
+            };
+            let avail_lbl = if model_free {
+                tr("Ready without a model")
+            } else if has_model {
+                tr("Connected to open model")
+            } else {
+                tr("Opens with any model")
+            };
+            let avw = ui.text_width(&avail_lbl, 10.0, Font::Medium) + 22.0;
+            if px + avw <= hero.w - 16.0 {
+                let avr = ui.at(hero, px, avw, py, 19.0);
+                ui.canvas.fill_round_rect(avr, 5.0, avail_col.with_alpha(if t.dark { 0.18 } else { 0.10 }));
+                let dot = ui.at(avr, 7.0, 5.0, avr.y + 7.0, 5.0);
+                ui.canvas.fill_circle(dot.x + 2.5, dot.y + 2.5, 2.5, avail_col);
+                ui.label(ui.at(avr, 15.0, avw - 20.0, avr.y + 2.0, 15.0), &avail_lbl, 10.0, Font::Medium, avail_col);
+            }
+
+            // Hero screen title + overview paragraph.
+            ui.label(ui.at(hero, tx, text_w, hero.y + 40.0, 22.0), &shown_display, 17.5, Font::Bold, t.ink);
+            ui.paragraph(ui.at(hero, tx, text_w, hero.y + 66.0, desc_h), &what, 13.5, Font::Regular, t.ink2);
+
+            // Immediate Hero CTAs (Open screen + Ask AI).
+            let cta_y = hero.bottom() - 40.0;
+            let arrow = if ui.state.rtl { "←" } else { "→" };
+            let open_lbl = format!("{} {} {arrow}", tr("Open"), shown_display);
+            let obw = super::button_width(ui, &open_lbl, 132.0).min(text_w * 0.62);
+            if crate::components::act::button(ui, "explain", ui.at(hero, tx, obw, cta_y, 28.0), &open_lbl, ButtonKind::Primary) {
+                open_view = Some(shown.clone());
+            }
+            let hero_ask = format!("✦ {}", tr("Ask AI about this screen"));
+            let habw = super::button_width(ui, &hero_ask, 150.0);
+            if tx + obw + 10.0 + habw <= hero.w - 16.0
+                && ui.button(ui.at(hero, tx + obw + 10.0, habw, cta_y, 28.0), &hero_ask, ButtonKind::Normal)
+            {
+                ask_hero = true;
+            }
+
+            cy += hero.h + 16.0;
+
+            // --- RESPONSIVE BODY: balanced 2-column layout on desktop, 1-column on compact ---
+            let two_col = a.w >= 720.0;
+            let col_gap = 16.0;
+            let (left_x, left_w, right_x, right_w) = if two_col {
+                let lw = ((a.w - col_gap) * 0.56).floor();
+                let rw = a.w - col_gap - lw;
+                if ui.state.rtl {
+                    (a.x + rw + col_gap, lw, a.x, rw)
+                } else {
+                    (a.x, lw, a.x + lw + col_gap, rw)
                 }
-                y += 6.0;
+            } else {
+                (a.x, a.w, a.x, a.w)
+            };
+
+            // ================= LEFT COLUMN: Quick Start + Capabilities Grid =================
+            let mut ly = cy;
+
+            // A) Quick Start walkthrough card (1-2-3 steps + optional Tip callout).
+            if !steps.is_empty() {
+                ui.label(ui.at(Rect::new(left_x, ly, left_w, 20.0), 0.0, left_w, ly, 20.0), &tr("How to get started"), 13.0, Font::Bold, t.ink);
+                ly += 26.0;
+
+                let step_tw = (left_w - 64.0).max(100.0);
+                let step_hs: Vec<f32> = steps.iter().map(|s| ui.paragraph_height(step_tw, s, 12.5, Font::Regular).max(20.0)).collect();
+                let tip_h = tip.as_deref().map(|tp| ui.paragraph_height((left_w - 48.0).max(100.0), tp, 11.5, Font::Regular) + 24.0).unwrap_or(0.0);
+                let card_h = 26.0 + step_hs.iter().map(|h| h + 12.0).sum::<f32>() + if tip_h > 0.0 { tip_h + 6.0 } else { 0.0 };
+                let sc = Rect::new(left_x, ly, left_w, card_h);
+                ui.card(sc);
+                let mut sy = sc.y + 16.0;
+                for (i, (step_txt, &sh)) in steps.iter().zip(&step_hs).enumerate() {
+                    let badge = ui.at(sc, 16.0, 22.0, sy, 22.0);
+                    ui.canvas.fill_circle(badge.x + 11.0, badge.y + 11.0, 11.0, accent.with_alpha(if t.dark { 0.24 } else { 0.14 }));
+                    ui.canvas.stroke_circle(badge.x + 11.0, badge.y + 11.0, 10.5, 1.0, accent.with_alpha(0.45));
+                    ui.label_center(badge, &(i + 1).to_string(), 11.0, Font::Bold, accent);
+                    ui.paragraph(ui.at(sc, 48.0, step_tw, sy + 1.0, sh), step_txt, 12.5, Font::Regular, t.ink);
+                    sy += sh + 12.0;
+                }
+                if let Some(tp) = tip.as_deref() {
+                    let tr_w = (left_w - 32.0).max(100.0);
+                    let tip_r = Rect::new(sc.x + 16.0, sy + 2.0, tr_w, tip_h - 4.0);
+                    ui.canvas.fill_round_rect(tip_r, 8.0, accent.with_alpha(if t.dark { 0.15 } else { 0.075 }));
+                    let bar = ui.at(tip_r, 0.0, 3.0, tip_r.y + 5.0, (tip_r.h - 10.0).max(8.0));
+                    ui.canvas.fill_round_rect(bar, 1.5, accent);
+                    ui.paragraph(
+                        ui.at(tip_r, 12.0, (tip_r.w - 20.0).max(80.0), tip_r.y + 8.0, tip_h - 16.0),
+                        &format!("✦ {tp}"),
+                        11.5,
+                        Font::Regular,
+                        t.ink2,
+                    );
+                }
+                ly += sc.h + 18.0;
             }
-            // What it shows now.
-            if !now.is_empty() {
-                ui.label(ui.at(a, 0.0, a.w, y, 20.0), &tr("On the screen now"), 13.0, Font::Bold, t.ink);
-                y += 26.0;
-                let nh = ui.paragraph_height(a.w - 32.0, &now, 12.0, Font::Regular);
-                let c = Rect::new(a.x, y, a.w, nh + 24.0);
-                ui.card(c);
-                ui.paragraph(Rect::new(c.x + 16.0, y + 12.0, c.w - 32.0, nh), &now, 12.0, Font::Regular, t.ink2);
-                y += c.h + 14.0;
-            }
+
+            // B) Capabilities tile grid ("What you can do here") — crisp 2-col cards, calm newcomer cap.
             if !actions.is_empty() {
-                ui.label(ui.at(a, 0.0, a.w, y, 20.0), &tr("What you can do here"), 13.0, Font::Bold, t.ink);
-                y += 26.0;
-                for act in &actions {
-                    let h = ui.paragraph(ui.at(a, 14.0, a.w - 14.0, y, 18.0), act, 12.5, Font::Regular, t.ink2).max(18.0);
-                    let d = ui.at(a, 4.0, 4.0, y + 7.0, 4.0);
-                    ui.canvas.fill_circle(d.x + 2.0, d.y + 2.0, 2.5, t.series);
-                    y += h + 6.0;
+                let hdr_r = Rect::new(left_x, ly, left_w, 22.0);
+                let title_s = tr("What you can do here");
+                let htw = ui.text_width(&title_s, 13.0, Font::Bold);
+                ui.label(ui.at(hdr_r, 0.0, htw + 6.0, ly, 20.0), &title_s, 13.0, Font::Bold, t.ink);
+                let cnt_s = actions.len().to_string();
+                let cw = (ui.text_width(&cnt_s, 10.0, Font::Bold) + 14.0).max(24.0);
+                let cnt_r = ui.at(hdr_r, htw + 10.0, cw, ly + 1.0, 18.0);
+                ui.canvas.fill_round_rect(cnt_r, 9.0, t.wash);
+                ui.label_center(cnt_r, &cnt_s, 10.0, Font::Bold, t.muted);
+                ly += 28.0;
+
+                let cap_limit = if audience_idx == 0 && !show_all && actions.len() > 6 { 6 } else { actions.len() };
+                let visible = &actions[..cap_limit];
+                let tile_cols = if left_w >= 380.0 { 2usize } else { 1usize };
+                let tile_gap = 8.0;
+                let tile_w = (left_w - tile_gap * (tile_cols - 1) as f32) / tile_cols as f32;
+                let expert_mode = audience_idx == 2;
+                let tile_h = if expert_mode { 52.0 } else { 38.0 };
+
+                for row_chunk in visible.chunks(tile_cols) {
+                    let row_r = Rect::new(left_x, ly, left_w, tile_h);
+                    for (ci, act_str) in row_chunk.iter().enumerate() {
+                        let tx_off = ci as f32 * (tile_w + tile_gap);
+                        let tile = ui.at(row_r, tx_off, tile_w, ly, tile_h);
+                        ui.canvas.fill_round_rect(tile, 8.0, t.surface);
+                        ui.canvas.stroke_round_rect(tile, 8.0, 1.0, t.border.with_alpha(if t.dark { 0.48 } else { 0.68 }));
+                        // Leading check/dot emblem.
+                        let dot_box = ui.at(tile, 10.0, 18.0, tile.y + (tile.h - 18.0) * 0.5, 18.0);
+                        ui.canvas.fill_circle(dot_box.x + 9.0, dot_box.y + 9.0, 8.5, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
+                        let dcx = dot_box.x + 9.0;
+                        let dcy = dot_box.y + 9.0;
+                        ui.canvas.polyline(&[(dcx - 3.0, dcy + 0.2), (dcx - 0.8, dcy + 2.4), (dcx + 3.2, dcy - 2.2)], 1.35, accent);
+
+                        let (lbl_part, cap_part) = split_action_cap(act_str);
+                        let inner_w = (tile.w - 44.0).max(24.0);
+                        if let Some(cap) = cap_part {
+                            let ltxt = explain_ellipsize(ui, lbl_part, inner_w, 11.5, Font::Medium);
+                            ui.label(ui.at(tile, 35.0, inner_w, tile.y + 8.0, 16.0), &ltxt, 11.5, Font::Medium, t.ink);
+                            let ctxt = explain_ellipsize(ui, cap, inner_w, 9.5, Font::Mono);
+                            ui.label(ui.at(tile, 35.0, inner_w, tile.y + 27.0, 14.0), &ctxt, 9.5, Font::Mono, t.muted);
+                        } else {
+                            let ltxt = explain_ellipsize(ui, lbl_part, inner_w, 12.0, Font::Medium);
+                            ui.label(ui.at(tile, 35.0, inner_w, tile.y + (tile.h - 16.0) * 0.5, 16.0), &ltxt, 12.0, Font::Medium, t.ink2);
+                        }
+                    }
+                    ly += tile_h + tile_gap;
                 }
-                y += 8.0;
+
+                if audience_idx == 0 && actions.len() > 6 {
+                    let toggle_lbl = if show_all {
+                        tr("Show fewer capabilities ▴")
+                    } else {
+                        trf("Show all {} capabilities ▾", &[&actions.len()])
+                    };
+                    let tbw = super::button_width(ui, &toggle_lbl, 150.0).min(left_w);
+                    if ui.button(ui.at(Rect::new(left_x, ly + 2.0, left_w, 28.0), 0.0, tbw, ly + 2.0, 28.0), &toggle_lbl, ButtonKind::Normal) {
+                        toggle_actions = true;
+                    }
+                    ly += 38.0;
+                }
             }
-            let bw = ui.button_width(&open).max(120.0);
-            if crate::components::act::button(ui, "explain", ui.at(a, 0.0, bw, y, 30.0), &open, ButtonKind::Primary) {
-                ctx.go = Some(crate::workspace::Target { view: shown.clone(), ..Default::default() });
+
+            // ================= RIGHT COLUMN: Key Concepts + Live Snapshot + Explore Next =================
+            let mut ry = if two_col { cy } else { ly + 12.0 };
+
+            // A) Key concepts / Words on this screen.
+            if !concepts.is_empty() {
+                ui.label(ui.at(Rect::new(right_x, ry, right_w, 20.0), 0.0, right_w, ry, 20.0), &tr("Key concepts"), 13.0, Font::Bold, t.ink);
+                ry += 26.0;
+                let inner_w = (right_w - 28.0).max(100.0);
+                for (term, meaning, formula) in &concepts {
+                    let mh = ui.paragraph_height(inner_w, meaning, 12.0, Font::Regular);
+                    let fh = if formula.is_empty() { 0.0 } else { 26.0 };
+                    let ch = 40.0 + mh + fh;
+                    let cc = Rect::new(right_x, ry, right_w, ch);
+                    ui.card(cc);
+                    // Tinted concept header pill.
+                    let pill_w = (ui.text_width(term, 11.0, Font::Bold) + 16.0).min(inner_w);
+                    let pr = ui.at(cc, 14.0, pill_w, cc.y + 10.0, 20.0);
+                    ui.canvas.fill_round_rect(pr, 6.0, accent.with_alpha(if t.dark { 0.22 } else { 0.11 }));
+                    let ttxt = explain_ellipsize(ui, term, pill_w - 12.0, 11.0, Font::Bold);
+                    ui.label_center(pr, &ttxt, 11.0, Font::Bold, accent);
+                    ui.paragraph(ui.at(cc, 14.0, inner_w, cc.y + 34.0, mh), meaning, 12.0, Font::Regular, t.ink2);
+                    if !formula.is_empty() {
+                        let fr = ui.at(cc, 14.0, inner_w, cc.y + 38.0 + mh, 20.0);
+                        ui.canvas.fill_round_rect(fr, 5.0, t.wash);
+                        let ftxt = explain_ellipsize(ui, formula, inner_w - 14.0, 11.0, Font::Mono);
+                        ui.label(ui.at(fr, 8.0, inner_w - 14.0, fr.y + 2.0, 16.0), &ftxt, 11.0, Font::Mono, t.ink);
+                    }
+                    ry += cc.h + 10.0;
+                }
+                ry += 8.0;
             }
-            y + 44.0 - a.y
+
+            // B) Live telemetry snapshot ("On the screen now").
+            if !now.is_empty() {
+                let live_col = if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) };
+                let hdr = Rect::new(right_x, ry, right_w, 20.0);
+                let dot = ui.at(hdr, 0.0, 8.0, ry + 6.0, 8.0);
+                ui.canvas.fill_circle(dot.x + 4.0, dot.y + 4.0, 3.5, live_col);
+                ui.label(ui.at(hdr, 14.0, right_w - 14.0, ry, 20.0), &tr("On the screen now"), 13.0, Font::Bold, t.ink);
+                ry += 26.0;
+                let inner_w = (right_w - 28.0).max(100.0);
+                let nh = ui.paragraph_height(inner_w, &now, 12.0, Font::Regular);
+                let lc = Rect::new(right_x, ry, right_w, nh + 24.0);
+                ui.canvas.fill_round_rect(lc, 10.0, t.surface.mix(live_col, if t.dark { 0.08 } else { 0.04 }));
+                ui.canvas.stroke_round_rect(lc, 10.0, 1.0, live_col.with_alpha(if t.dark { 0.35 } else { 0.28 }));
+                ui.paragraph(ui.at(lc, 14.0, inner_w, lc.y + 12.0, nh), &now, 12.0, Font::Regular, t.ink2);
+                ry += lc.h + 16.0;
+            }
+
+            // C) "Explore next" related screens stack for effortless discovery.
+            if !related.is_empty() {
+                ui.label(ui.at(Rect::new(right_x, ry, right_w, 20.0), 0.0, right_w, ry, 20.0), &tr("Explore next"), 13.0, Font::Bold, t.ink);
+                ry += 26.0;
+                for &rv in &related {
+                    let rm = super::meta().iter().find(|m| m.name == rv);
+                    let rgrp = rm.map(|m| m.group).unwrap_or("Learn");
+                    let rcol = explain_group_color(rgrp, t.series, t.dark);
+                    let rtitle = tr_dyn(crate::shell::sidebar::display_name(rv));
+                    let rhint = rm.map(|m| tr_dyn(m.hint)).unwrap_or_default();
+                    let rc = Rect::new(right_x, ry, right_w, 54.0);
+                    let hov = ui.hover(rc);
+                    ui.canvas.fill_round_rect(
+                        rc,
+                        9.0,
+                        if hov { t.surface.mix(rcol, if t.dark { 0.12 } else { 0.05 }) } else { t.surface },
+                    );
+                    ui.canvas.stroke_round_rect(
+                        rc,
+                        9.0,
+                        1.0,
+                        if hov { rcol.with_alpha(0.50) } else { t.border.with_alpha(if t.dark { 0.50 } else { 0.70 }) },
+                    );
+                    let ir = ui.at(rc, 11.0, 30.0, rc.y + 12.0, 30.0);
+                    ui.canvas.fill_round_rect(ir, 8.0, rcol.with_alpha(if t.dark { 0.22 } else { 0.11 }));
+                    crate::shell::icons::draw_for_view(ui, rv, ir.inset(7.0), rcol);
+
+                    let rtw = (rc.w - 76.0).max(40.0);
+                    let rt = explain_ellipsize(ui, &rtitle, rtw, 12.0, Font::Bold);
+                    ui.label(ui.at(rc, 49.0, rtw, rc.y + 9.0, 16.0), &rt, 12.0, Font::Bold, t.ink);
+                    let rs = explain_ellipsize(ui, &rhint, rtw, 10.5, Font::Regular);
+                    ui.label(ui.at(rc, 49.0, rtw, rc.y + 27.0, 15.0), &rs, 10.5, Font::Regular, t.muted);
+
+                    let ch_r = ui.at(rc, rc.w - 22.0, 12.0, rc.y + 21.0, 12.0);
+                    draw_explain_chevron(ui.canvas, ch_r, if hov { rcol } else { t.muted.with_alpha(0.55) }, ui.state.rtl);
+
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
+                    }
+                    if ui.clicked(rc) | ui.a11y_control(modeldive_ui::a11y::Role::Button, rc, &rtitle, false) {
+                        picked_view = Some(rv.to_string());
+                    }
+                    ry += rc.h + 8.0;
+                }
+            }
+
+            ly.max(ry) + 20.0 - a.y
         });
+
+        if toggle_actions {
+            self.show_all_actions = !self.show_all_actions;
+        }
+        if let Some(v) = picked_view {
+            self.pick_target(v);
+        }
+        if let Some(v) = open_view {
+            ctx.go = Some(crate::workspace::Target { view: v, ..Default::default() });
+        }
+        if ask_hero {
+            ctx.ask_draft = Some((
+                trf("Explain the {} screen to a {} in plain words.", &[&shown_display, &tr(AUDIENCES[self.audience]).to_lowercase()]),
+                Some((tr("Explain this screen"), full_text)),
+            ));
+        }
     }
 }
 
@@ -816,7 +1510,7 @@ impl Paper {
         cols
     }
     fn subject(&self) -> String {
-        if self.model.is_empty() { "the models measured".into() } else { self.model.clone() }
+        if self.model.is_empty() { "Evaluated Models".into() } else { self.model.clone() }
     }
     pub fn markdown(&self, today: &str) -> String {
         let mut s = format!("# Measurements of {}\n\n*Draft written by ModelDive Paper mode on {today} from {} recorded runs. Every number below is a recorded measurement on this computer; check the wording before publishing.*\n\n## Methods\n\n", self.subject(), self.runs());
@@ -871,13 +1565,67 @@ pub struct PaperMode {
     all_models: bool,
     read_at: Option<std::time::Instant>,
     read_for: (String, bool),
+    /// Export format: 0 = Markdown, 1 = LaTeX (preserved for `act("write", format)`).
     format: usize,
+    /// Display tab: 0 = Formatted Preview, 1 = Markdown Source, 2 = LaTeX Source.
+    display_tab: usize,
     save: String,
     saved: Option<String>,
+    copied_at: f64,
 }
 
 
 const FORMATS: [&str; 2] = ["Markdown", "LaTeX"];
+const PAPER_TABS: [&str; 3] = [mark("Preview"), mark("Markdown"), mark("LaTeX")];
+
+fn clean_paper_save_path(model: &str, latex: bool) -> String {
+    let stem = if model.is_empty() {
+        "modeldive".to_string()
+    } else {
+        model.replace(['/', '\\', ' '], "_")
+    };
+    let ext = if latex { "tex" } else { "md" };
+    let fname = format!("{stem}-paper.{ext}");
+    if let Ok(home) = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")) {
+        let docs = std::path::PathBuf::from(&home).join("Documents");
+        if docs.is_dir() {
+            return docs.join(&fname).display().to_string();
+        }
+        return std::path::PathBuf::from(home).join(&fname).display().to_string();
+    }
+    fname
+}
+
+fn draw_paper_kpi(ui: &mut Ui, r: Rect, icon_kind: usize, col: Color, label: &str, value: &str, sub: &str) {
+    let t = ui.theme.clone();
+    ui.canvas.fill_round_rect(r, 10.0, t.surface);
+    ui.canvas.stroke_round_rect(r, 10.0, 1.0, t.border);
+    let p = r.pad(12.0, 10.0, 12.0, 10.0);
+    let ic = ui.at(p, 0.0, 32.0, p.y + (p.h - 32.0) * 0.5, 32.0);
+    ui.canvas.fill_round_rect(ic, 8.0, col.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+    let cx = ic.x + 16.0;
+    let cy = ic.y + 16.0;
+    match icon_kind {
+        0 => {
+            // Runs / Activity
+            ui.canvas.polyline(&[(cx - 7.0, cy + 2.0), (cx - 3.0, cy + 2.0), (cx - 0.5, cy - 5.0), (cx + 2.0, cy + 5.0), (cx + 4.5, cy + 1.0), (cx + 7.5, cy + 1.0)], 1.6, col);
+        }
+        1 => {
+            // Tables grid
+            ui.canvas.stroke_round_rect(Rect::new(cx - 7.0, cy - 6.0, 14.0, 12.0), 2.0, 1.4, col);
+            ui.canvas.line(cx - 7.0, cy - 2.0, cx + 7.0, cy - 2.0, 1.2, col);
+            ui.canvas.line(cx - 1.5, cy - 2.0, cx - 1.5, cy + 6.0, 1.2, col);
+        }
+        _ => {
+            // Probe / Target
+            ui.canvas.stroke_circle(cx, cy, 6.5, 1.4, col);
+            ui.canvas.fill_circle(cx, cy, 2.5, col);
+        }
+    }
+    ui.label(ui.at(p, 42.0, (p.w - 44.0).max(40.0), p.y, 14.0), &label.to_uppercase(), 10.0, Font::Bold, t.muted);
+    ui.label(ui.at(p, 42.0, (p.w - 44.0).max(40.0), p.y + 16.0, 22.0), value, 18.0, Font::Bold, t.ink);
+    ui.label(ui.at(p, 42.0, (p.w - 44.0).max(40.0), p.y + 38.0, 14.0), sub, 10.5, Font::Regular, t.muted);
+}
 
 impl PaperMode {
     fn model(ctx: &Ctx) -> String {
@@ -952,6 +1700,7 @@ impl View for PaperMode {
     fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
         if let Some(f) = args.get("format").and_then(Json::as_str) {
             self.format = usize::from(f.eq_ignore_ascii_case("latex"));
+            self.display_tab = if self.format == 1 { 2 } else { 1 };
         }
         if let Some(a) = args.get("all_models").and_then(Json::as_bool) {
             self.all_models = a;
@@ -970,81 +1719,319 @@ impl View for PaperMode {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.refresh(ctx);
         let t = ui.theme.clone();
-        let r = super::header(ui, r, &tr("Paper mode"), &tr("A methods and results section written from the runs recorded in the results history. It grows as you run benchmarks, probes and tests in other views. The draft is in English, as most papers are."));
+        let r = super::header(ui, r, &tr("Paper mode"), &tr("A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations."));
         let Some(p) = self.paper.clone() else { return };
         let mut y = r.y;
-        let tiles = Rect::new(r.x, y, r.w, 64.0).columns(3, 10.0);
-        super::stat(ui, tiles[0], &tr("Runs"), &p.runs().to_string());
-        super::stat(ui, tiles[1], &tr("Tables"), &p.kinds.len().to_string());
-        super::stat(ui, tiles[2], &tr("Probe results"), &p.probes.len().to_string());
-        y += 76.0;
+
+        // 1. Three Framed Pro Icon KPI Cards.
+        let tiles = Rect::new(r.x, y, r.w, 72.0).columns(3, 10.0);
+        draw_paper_kpi(
+            ui,
+            tiles[0],
+            0,
+            Color::hex(0x3B82F6),
+            &tr("Recorded Runs"),
+            &p.runs().to_string(),
+            &tr("Measurements captured on this machine"),
+        );
+        draw_paper_kpi(
+            ui,
+            tiles[1],
+            1,
+            Color::hex(0x10B981),
+            &tr("Result Tables"),
+            &p.kinds.len().to_string(),
+            &tr("Auto-grouped by evaluation type"),
+        );
+        draw_paper_kpi(
+            ui,
+            tiles[2],
+            2,
+            Color::hex(0x8B5CF6),
+            &tr("Probe Statistics"),
+            &p.probes.len().to_string(),
+            &tr("95% CI & permutation p-values"),
+        );
+        y += 82.0;
+
+        // 2. Framed Export & View Control Bar.
+        let bar_r = Rect::new(r.x, y, r.w, 46.0);
+        ui.canvas.fill_round_rect(bar_r, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(bar_r, 10.0, 1.0, t.border);
+        let bp = bar_r.pad(12.0, 8.0, 12.0, 8.0);
+
+        let save_id = id("paper-save");
+        if self.save.is_empty() && ui.state.focus != Some(save_id) {
+            self.save = clean_paper_save_path(&p.model, self.format == 1);
+        }
+
+        // Left: Preview | Markdown | LaTeX segmented tabs + Every model toggle.
+        let tab_w = 248.0f32.min(bp.w * 0.40);
+        if let Some(i) = crate::components::act::tabs(ui, "write", ui.at(bp, 0.0, tab_w, bp.y, 30.0), &PAPER_TABS, self.display_tab) {
+            self.display_tab = i;
+            let want_tex = i == 2;
+            self.format = usize::from(want_tex);
+            if let Some(stem) = self.save.strip_suffix(".tex").or_else(|| self.save.strip_suffix(".md")) {
+                self.save = format!("{stem}.{}", if want_tex { "tex" } else { "md" });
+            }
+        }
         let mut all = self.all_models;
-        if crate::components::act::checkbox(ui, "write", ui.at(r, 0.0, 200.0, y + 6.0, 20.0), &tr("Every model"), &mut all) {
+        let em_w = (ui.text_width(&tr("Every model"), 12.0, Font::Medium) + 32.0).clamp(108.0, 148.0);
+        if crate::components::act::checkbox(ui, "write", ui.at(bp, tab_w + 12.0, em_w, bp.y + 5.0, 20.0), &tr("Every model"), &mut all) {
             self.all_models = all;
             self.read_at = None;
         }
-        let default_path = |fmt: usize| {
-            let name = if p.model.is_empty() { "modeldive".to_string() } else { p.model.replace(['/', ' '], "_") };
-            std::env::temp_dir().join(format!("{name}-paper.{}", if fmt == 1 { "tex" } else { "md" })).display().to_string()
-        };
-        if let Some(i) = crate::components::act::tabs(ui, "write", ui.at(r, 210.0, 200.0, y, 30.0), &FORMATS, self.format) {
-            if i != self.format {
-                self.format = i;
-                if let Some(stem) = self.save.strip_suffix(".tex").or_else(|| self.save.strip_suffix(".md")) {
-                    self.save = format!("{stem}.{}", if i == 1 { "tex" } else { "md" });
-                }
-            }
+
+        // Right: clean Save path + Copy + Save primary button.
+        let copy_lbl = if ui.input.time - self.copied_at < 1.5 && self.copied_at > 0.0 { tr("Copied") } else { tr("Copy") };
+        let save_lbl = tr("Save");
+        let cw = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(66.0);
+        let sw = super::button_width(ui, &save_lbl, 76.0);
+        let lead_used = tab_w + 12.0 + em_w + 10.0;
+        let trail_btns = cw + sw + 8.0;
+        let fw = (bp.w - lead_used - trail_btns - 8.0).clamp(0.0, 340.0);
+        if fw >= 110.0 {
+            crate::components::act::text_field(ui, "save", save_id, ui.at(bp, bp.w - trail_btns - fw - 8.0, fw, bp.y, 30.0), &mut self.save, &tr("Save as…"));
         }
-        let save_id = id("paper-save");
-        if self.save.is_empty() && ui.state.focus != Some(save_id) {
-            self.save = default_path(self.format);
+        if ui.button(ui.at(bp, bp.w - cw - sw - 8.0, cw, bp.y, 30.0), &copy_lbl, ButtonKind::Normal) {
+            ui.state.clipboard_out = Some(self.text());
+            self.copied_at = ui.input.time;
         }
-        let sl = tr("Save");
-        let bw = super::button_width(ui, &sl, 90.0);
-        let fw = (r.w - 430.0 - bw - 10.0).clamp(120.0, 420.0);
-        crate::components::act::text_field(ui, "save", save_id, ui.at(r, 420.0, fw, y, 30.0), &mut self.save, &tr("Save as…"));
-        if crate::components::act::button_enabled(ui, "save", ui.at(r, 430.0 + fw, bw, y, 30.0), &sl, ButtonKind::Normal, !self.save.trim().is_empty()) {
+        if crate::components::act::button_enabled(ui, "save", ui.at(bp, bp.w - sw, sw, bp.y, 30.0), &save_lbl, ButtonKind::Primary, !self.save.trim().is_empty()) {
             let path = self.save.trim().to_string();
             let msg = self.write(&path);
             ctx.notify(modeldive_ui::NoticeKind::Info, msg);
         }
-        y += 44.0;
-        let area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(40.0));
+        y = bar_r.bottom() + 12.0;
+
+        let area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(80.0));
         if p.runs() == 0 {
-            return super::empty(ui, area, &tr("No runs recorded yet"), &tr("Run a benchmark, a probe or a test in another view; it appears here."));
-        }
-        let text = self.text();
-        ui.scroll(id("paper-scroll"), area, |ui, a| {
-            let card = Rect::new(a.x, a.y, a.w, 0.0);
-            let inner_w = a.w - 48.0;
-            // Typeset lightly: headings bold, tables and LaTeX in mono.
-            let mut y = a.y + 20.0;
-            let mut blocks: Vec<(String, f32, Font, modeldive_ui::Color, f32)> = Vec::new();
-            for line in text.lines() {
-                let (s, size, font, color) = if let Some(h) = line.strip_prefix("# ") {
-                    (h.to_string(), 20.0, Font::Bold, t.ink)
-                } else if let Some(h) = line.strip_prefix("## ") {
-                    (h.to_string(), 15.0, Font::Bold, t.ink)
-                } else if line.starts_with('|') || line.starts_with('\\') || line.starts_with('%') {
-                    (line.to_string(), 11.0, Font::Mono, t.ink2)
+            let mut open_bench = false;
+            let mut open_demo = false;
+            ui.scroll(id("paper-empty"), area, |ui, a| {
+                let col_w = 920.0f32.min(a.w).max(240.0);
+                let stacked = col_w < 660.0;
+                let cpad = 18.0;
+                let inner_w = (col_w - cpad * 2.0).max(200.0);
+                let stage_w = if stacked { inner_w } else { (inner_w * 0.42).clamp(220.0, 340.0) };
+                let info_w = if stacked { inner_w } else { (inner_w - stage_w - 22.0).max(220.0) };
+                let hero_h = if stacked { 340.0 } else { 220.0 };
+                let hero = Rect::new(a.x, a.y, col_w, hero_h);
+                ui.canvas.fill_round_rect(hero, 14.0, t.surface);
+                ui.canvas.stroke_round_rect(hero, 14.0, 1.0, t.border);
+                let inner = hero.inset(cpad);
+                let (st_r, in_r) = if stacked {
+                    (Rect::new(inner.x, inner.y, stage_w, 150.0), Rect::new(inner.x, inner.y + 164.0, info_w, 150.0))
                 } else {
-                    (line.replace("**", "").replace('*', ""), 12.5, Font::Regular, t.ink2)
+                    (ui.at(inner, 0.0, stage_w, inner.y, inner.h), ui.at(inner, stage_w + 22.0, info_w, inner.y, inner.h))
                 };
-                let h = if s.is_empty() { 8.0 } else { ui.paragraph_height(inner_w, &s, size, font) };
-                blocks.push((s, size, font, color, h));
-            }
-            let total: f32 = blocks.iter().map(|b| b.4 + 4.0).sum::<f32>() + 40.0;
-            ui.card(Rect::new(card.x, card.y, card.w, total));
-            // The draft is English (Markdown / LaTeX source): left to right even in an RTL UI.
-            let rtl = std::mem::replace(&mut ui.state.rtl, false);
-            for (s, size, font, color, h) in blocks {
-                if !s.is_empty() {
-                    ui.paragraph(Rect::new(a.x + 24.0, y, inner_w, h), &s, size, font, color);
+                crate::components::motion_previews::draw_preview(
+                    ui,
+                    st_r,
+                    crate::components::motion_previews::PreviewKind::ForecastFan,
+                    Color::hex(0x3B82F6),
+                    mark("PUBLICATION TABLES"),
+                );
+                ui.label(Rect::new(in_r.x, in_r.y + 4.0, in_r.w, 24.0), &tr("No recorded measurements yet"), 16.0, Font::Bold, t.ink);
+                let desc = tr("Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.");
+                let dh = ui.paragraph(Rect::new(in_r.x, in_r.y + 34.0, in_r.w, 72.0), &desc, 12.5, Font::Regular, t.ink2);
+                let by = in_r.y + 46.0 + dh;
+                let l0 = tr("Try Demo Model (Instant)");
+                let l1 = tr("Open Benchmark");
+                let w0 = ui.button_width(&l0) + 6.0;
+                let w1 = ui.button_width(&l1) + 6.0;
+                if ui.button(ui.at(in_r, 0.0, w0.min(in_r.w), by, 30.0), &l0, ButtonKind::Primary) {
+                    open_demo = true;
                 }
-                y += h + 4.0;
+                if w0 + 8.0 + w1 <= in_r.w && ui.button(ui.at(in_r, w0 + 8.0, w1, by, 30.0), &l1, ButtonKind::Normal) {
+                    open_bench = true;
+                }
+                hero_h + 16.0
+            });
+            if open_demo {
+                if let Ok(dir) = crate::demo_model::ensure() {
+                    ctx.opening = Some(crate::open(dir));
+                }
+            } else if open_bench {
+                ctx.open_in(mark("Benchmark"), crate::workspace::Target::new());
             }
+            return;
+        }
+
+        // 3. Manuscript Document Viewport (Rendered Preview OR Syntax-Clean Markdown / LaTeX Source).
+        let today = crate::trust::today();
+        let display_tab = self.display_tab;
+        let source_text = if display_tab == 2 { p.latex(&today) } else { p.markdown(&today) };
+        ui.scroll(id("paper-scroll"), area, |ui, a| {
+            let doc_w = (a.w - 6.0).max(280.0);
+            if display_tab != 0 {
+                // Clean source code view (Markdown or LaTeX) inside a sleek bordered editor card.
+                let rtl = std::mem::replace(&mut ui.state.rtl, false);
+                let inner_w = (doc_w - 40.0).max(160.0);
+                let lines: Vec<&str> = source_text.lines().collect();
+                let total_h = 36.0 + lines.len() as f32 * 19.0 + 16.0;
+                let card = Rect::new(a.x, a.y, doc_w, total_h.max(area.h - 4.0));
+                ui.canvas.fill_round_rect(card, 12.0, t.surface);
+                ui.canvas.stroke_round_rect(card, 12.0, 1.0, t.border);
+                let lang_tag = if display_tab == 2 { "LaTeX (.tex)" } else { "Markdown (.md)" };
+                ui.label(Rect::new(card.x + 20.0, card.y + 10.0, inner_w, 18.0), lang_tag, 10.5, Font::Bold, t.muted);
+                ui.canvas.fill_rect(Rect::new(card.x + 16.0, card.y + 32.0, doc_w - 32.0, 1.0), t.border.with_alpha(0.5));
+                let mut cy = card.y + 40.0;
+                for (ln, line) in lines.iter().enumerate() {
+                    let col = if line.starts_with('#') || line.starts_with("\\section") || line.starts_with("\\subsection") {
+                        t.series_strong
+                    } else if line.starts_with('|') || line.starts_with('\\') {
+                        Color::hex(0x10B981)
+                    } else if line.starts_with('%') || line.starts_with('*') {
+                        t.muted
+                    } else {
+                        t.ink
+                    };
+                    ui.label_right(Rect::new(card.x + 8.0, cy, 28.0, 18.0), &format!("{}", ln + 1), 10.0, Font::Mono, t.muted.with_alpha(0.55));
+                    ui.label(Rect::new(card.x + 44.0, cy, (doc_w - 58.0).max(80.0), 18.0), line, 11.5, Font::Mono, col);
+                    cy += 19.0;
+                }
+                ui.state.rtl = rtl;
+                return card.h + 12.0;
+            }
+
+            // Rendered Publication Preview (real bordered tables, clean headings & method cards!).
+            let rtl = std::mem::replace(&mut ui.state.rtl, false);
+            let inner_w = (doc_w - 56.0).max(200.0);
+            let ix = a.x + 28.0;
+
+            // Pre-measure height so the crisp paper sheet card encloses the entire document cleanly.
+            let title_str = format!("Experimental Measurements — {}", p.subject());
+            let subtitle_str = format!("Compiled by ModelDive on {today} from {} recorded run(s). Every value below is measured directly on this machine.", p.runs());
+            let mut est_h = 26.0 + 30.0 + ui.paragraph_height(inner_w, &subtitle_str, 12.0, Font::Regular) + 22.0;
+            // Methods section
+            est_h += 30.0;
+            for (k, _) in &p.kinds {
+                let kw = ui.text_width(k, 11.5, Font::Bold) + 14.0;
+                let mh = ui.paragraph_height((inner_w - kw - 32.0).max(80.0), method(k), 12.0, Font::Regular);
+                est_h += mh.max(20.0) + 26.0;
+            }
+            est_h += 14.0;
+            // Results tables
+            est_h += 30.0;
+            for (_, runs) in &p.kinds {
+                est_h += 24.0 + 30.0 + runs.len() as f32 * 28.0 + 18.0;
+            }
+            // Statistics
+            if !p.probes.is_empty() {
+                est_h += 30.0;
+                for pr in &p.probes {
+                    est_h += ui.paragraph_height(inner_w - 20.0, &pr.sentence(), 12.0, Font::Regular) + 8.0;
+                }
+            }
+            // Limitations
+            let lim = "Results come from single runs on one computer unless a table shows repeats; confidence intervals are reported only where the method computes them. Probe accuracy shows that information is linearly readable, not necessarily causally used by the model.";
+            est_h += 36.0 + ui.paragraph_height(inner_w - 28.0, lim, 11.5, Font::Regular) + 38.0;
+
+            let sheet = Rect::new(a.x, a.y, doc_w, est_h.max(area.h - 4.0));
+            ui.canvas.fill_round_rect(sheet, 12.0, t.surface);
+            ui.canvas.stroke_round_rect(sheet, 12.0, 1.0, t.border);
+            // Subtle academic accent top rule.
+            ui.canvas.fill_round_rect(Rect::new(sheet.x + 1.0, sheet.y + 1.0, sheet.w - 2.0, 3.0), 1.5, t.series);
+
+            let mut cy = sheet.y + 24.0;
+            // Title + date pill.
+            ui.label(Rect::new(ix, cy, inner_w, 26.0), &title_str, 19.5, Font::Bold, t.ink);
+            cy += 30.0;
+            let sh = ui.paragraph(Rect::new(ix, cy, inner_w, 48.0), &subtitle_str, 12.0, Font::Regular, t.muted);
+            cy += sh + 14.0;
+            ui.canvas.fill_rect(Rect::new(ix, cy, inner_w, 1.0), t.border.with_alpha(0.65));
+            cy += 16.0;
+
+            // Section 1: Methods
+            ui.label(Rect::new(ix, cy, inner_w, 20.0), "1. Methods", 14.5, Font::Bold, t.ink);
+            cy += 26.0;
+            for (k, _) in &p.kinds {
+                let mtxt = method(k);
+                let kw = ui.text_width(k, 11.5, Font::Bold) + 14.0;
+                let text_w = (inner_w - kw - 32.0).max(80.0);
+                let mh = ui.paragraph_height(text_w, mtxt, 12.0, Font::Regular);
+                let box_r = Rect::new(ix, cy, inner_w, mh.max(20.0) + 18.0);
+                ui.canvas.fill_round_rect(box_r, 8.0, t.chrome);
+                ui.canvas.fill_round_rect(Rect::new(box_r.x, box_r.y + 6.0, 3.0, box_r.h - 12.0), 1.5, t.series);
+                let kpill = Rect::new(box_r.x + 12.0, box_r.y + 8.0, kw, 18.0);
+                ui.canvas.fill_round_rect(kpill, 9.0, t.series.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                ui.label_center(kpill, k, 10.5, Font::Bold, t.series_strong);
+                ui.paragraph(Rect::new(kpill.right() + 10.0, box_r.y + 9.0, text_w, mh + 6.0), mtxt, 12.0, Font::Regular, t.ink2);
+                cy += box_r.h + 8.0;
+            }
+            cy += 10.0;
+
+            // Section 2: Results (Real styled bordered tables!)
+            ui.label(Rect::new(ix, cy, inner_w, 20.0), "2. Results", 14.5, Font::Bold, t.ink);
+            cy += 26.0;
+            for (ti, (k, runs)) in p.kinds.iter().enumerate() {
+                ui.label(Rect::new(ix, cy, inner_w, 18.0), &format!("Table {} — {} ({} run{})", ti + 1, k, runs.len(), if runs.len() == 1 { "" } else { "s" }), 12.0, Font::Bold, t.ink2);
+                cy += 22.0;
+                let cols = Paper::columns(runs);
+                let ncols = 2 + cols.len();
+                let th = 30.0 + runs.len() as f32 * 28.0;
+                let tbl = Rect::new(ix, cy, inner_w, th);
+                ui.canvas.fill_round_rect(tbl, 8.0, t.surface);
+                ui.canvas.stroke_round_rect(tbl, 8.0, 1.0, t.border);
+                // Header row
+                let hdr_r = Rect::new(tbl.x + 1.0, tbl.y + 1.0, tbl.w - 2.0, 29.0);
+                ui.canvas.fill_round_rect(hdr_r, 7.0, t.chrome);
+                let run_w = (tbl.w * 0.30).clamp(120.0, 260.0);
+                let when_w = (tbl.w * 0.18).clamp(90.0, 148.0);
+                let metric_w = if cols.is_empty() { 0.0 } else { ((tbl.w - run_w - when_w) / cols.len() as f32).max(60.0) };
+                ui.label(Rect::new(tbl.x + 10.0, hdr_r.y, run_w - 14.0, hdr_r.h), "Run", 11.0, Font::Bold, t.ink2);
+                ui.label(Rect::new(tbl.x + run_w, hdr_r.y, when_w - 8.0, hdr_r.h), "Recorded", 11.0, Font::Bold, t.ink2);
+                for (ci, col_name) in cols.iter().enumerate() {
+                    let cx_col = tbl.x + run_w + when_w + ci as f32 * metric_w;
+                    ui.label_right(Rect::new(cx_col, hdr_r.y, metric_w - 10.0, hdr_r.h), col_name, 10.5, Font::Bold, t.ink2);
+                }
+                let _ = ncols;
+                ui.canvas.fill_rect(Rect::new(tbl.x, tbl.y + 30.0, tbl.w, 1.0), t.border);
+                // Data rows
+                for (ri, rec) in runs.iter().enumerate() {
+                    let ry = tbl.y + 30.0 + ri as f32 * 28.0;
+                    if ri % 2 == 1 {
+                        ui.canvas.fill_rect(Rect::new(tbl.x + 1.0, ry, tbl.w - 2.0, 28.0), t.wash.with_alpha(0.45));
+                    }
+                    if ri > 0 {
+                        ui.canvas.fill_rect(Rect::new(tbl.x, ry, tbl.w, 1.0), t.border.with_alpha(0.45));
+                    }
+                    ui.label(Rect::new(tbl.x + 10.0, ry, run_w - 16.0, 28.0), &rec.title, 11.5, Font::Medium, t.ink);
+                    ui.label(Rect::new(tbl.x + run_w, ry, when_w - 8.0, 28.0), &rec.when, 10.5, Font::Mono, t.muted);
+                    for (ci, col_name) in cols.iter().enumerate() {
+                        let cx_col = tbl.x + run_w + when_w + ci as f32 * metric_w;
+                        let val = rec.metric(col_name).map(num).unwrap_or_else(|| "—".into());
+                        ui.label_right(Rect::new(cx_col, ry, metric_w - 10.0, 28.0), &val, 11.5, Font::Mono, t.ink);
+                    }
+                }
+                cy += th + 18.0;
+            }
+
+            // Section 3: Statistics (when probes exist)
+            if !p.probes.is_empty() {
+                ui.label(Rect::new(ix, cy, inner_w, 20.0), "3. Statistical Verification", 14.5, Font::Bold, t.ink);
+                cy += 24.0;
+                for pr in &p.probes {
+                    let sent = format!("• {}.", pr.sentence());
+                    let h = ui.paragraph(Rect::new(ix + 6.0, cy, inner_w - 12.0, 48.0), &sent, 12.0, Font::Regular, t.ink2);
+                    cy += h + 6.0;
+                }
+                cy += 8.0;
+            }
+
+            // Limitations Callout Card
+            let lim_h = ui.paragraph_height(inner_w - 28.0, lim, 11.5, Font::Regular) + 34.0;
+            let lim_r = Rect::new(ix, cy, inner_w, lim_h);
+            let acol = Color::hex(0xF59E0B);
+            ui.canvas.fill_round_rect(lim_r, 8.0, acol.with_alpha(if t.dark { 0.12 } else { 0.07 }));
+            ui.canvas.stroke_round_rect(lim_r, 8.0, 1.0, acol.with_alpha(0.28));
+            ui.label(Rect::new(lim_r.x + 14.0, lim_r.y + 8.0, lim_r.w - 28.0, 16.0), "Limitations & Scope", 11.5, Font::Bold, acol);
+            ui.paragraph(Rect::new(lim_r.x + 14.0, lim_r.y + 26.0, lim_r.w - 28.0, lim_h - 30.0), lim, 11.5, Font::Regular, t.ink2);
+            cy += lim_h + 20.0;
+
             ui.state.rtl = rtl;
-            total + 10.0
+            (cy - a.y).max(sheet.h) + 12.0
         });
     }
 }

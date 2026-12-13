@@ -11,11 +11,11 @@ use std::sync::Arc;
 use modeldive_analysis::{algo, bio as balgo, bio4};
 use modeldive_core::bio::{self, Feature, Qc, Sam, Structure, Tree, Variant};
 use modeldive_core::{bio_db, obj, Json};
-use modeldive_ui::canvas::{Color, Rect};
-use modeldive_ui::{id, ButtonKind, Font, Ui};
+use modeldive_ui::canvas::{Canvas, Color, Rect};
+use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
 use super::{header, ActionSpec, View};
-use crate::components::{pill_width, segmented_fit, small_pill};
+use crate::components::{pill_width, small_pill};
 use crate::jobs::Job;
 use crate::lang::{mark, tr, trf};
 use crate::xr::scene::{Node, Scene};
@@ -685,103 +685,263 @@ impl Bio {
         self.tab = 2;
     }
 
-    /// Draw ready 1-click DeepMind AlphaFold DB, RCSB PDB, and UniProtKB database link chips.
-    /// Returns the total vertical height consumed.
+    /// Draw ready 1-click DeepMind AlphaFold DB, RCSB PDB, and UniProtKB database starters.
+    /// In `compact` mode (Structure toolbar), draws two single-line color-coded icon strips.
+    /// In full mode (Files hub), draws a rich 3-column scientific database & local-formats dashboard.
     fn draw_db_starters(&mut self, ui: &mut Ui, area: Rect, compact: bool) -> f32 {
         let t = ui.theme.clone();
-        const AF_LINKS: [(&str, &str, &str); 5] = [
-            ("P04637", mark("DeepMind AlphaFold · p53 (P04637)"), "https://alphafold.ebi.ac.uk/entry/P04637"),
-            ("P01308", mark("DeepMind AlphaFold · Insulin (P01308)"), "https://alphafold.ebi.ac.uk/entry/P01308"),
-            ("P68871", mark("DeepMind AlphaFold · Hemoglobin (P68871)"), "https://alphafold.ebi.ac.uk/entry/P68871"),
-            ("P42212", mark("DeepMind AlphaFold · GFP (P42212)"), "https://alphafold.ebi.ac.uk/entry/P42212"),
-            ("P0DTC2", mark("DeepMind AlphaFold · SARS-CoV-2 Spike (P0DTC2)"), "https://alphafold.ebi.ac.uk/entry/P0DTC2"),
+        // (accession, title, role_subtitle, compact_label, url)
+        const AF_ENTRIES: [(&str, &str, &str, &str, &str); 5] = [
+            ("P04637", mark("p53 Tumor Suppressor"), mark("DNA repair & oncology"), mark("AlphaFold · p53 (P04637)"), "https://alphafold.ebi.ac.uk/entry/P04637"),
+            ("P01308", mark("Human Insulin"), mark("Metabolic peptide hormone"), mark("AlphaFold · Insulin (P01308)"), "https://alphafold.ebi.ac.uk/entry/P01308"),
+            ("P68871", mark("Hemoglobin Beta"), mark("Oxygen transport globin"), mark("AlphaFold · Hemoglobin (P68871)"), "https://alphafold.ebi.ac.uk/entry/P68871"),
+            ("P42212", mark("GFP Fluorophore"), mark("Beta-barrel fluorescent tag"), mark("AlphaFold · GFP (P42212)"), "https://alphafold.ebi.ac.uk/entry/P42212"),
+            ("P0DTC2", mark("SARS-CoV-2 Spike"), mark("Viral surface glycoprotein"), mark("AlphaFold · Spike (P0DTC2)"), "https://alphafold.ebi.ac.uk/entry/P0DTC2"),
         ];
-        const PDB_LINKS: [(&str, &str, &str); 4] = [
-            ("1UBQ", mark("PDB · 1UBQ (Ubiquitin)"), "https://www.rcsb.org/structure/1UBQ"),
-            ("1BNA", mark("PDB · 1BNA (DNA Double Helix)"), "https://www.rcsb.org/structure/1BNA"),
-            ("4HHB", mark("PDB · 4HHB (Hemoglobin)"), "https://www.rcsb.org/structure/4HHB"),
-            ("1CRN", mark("PDB · 1CRN (Crambin)"), "https://www.rcsb.org/structure/1CRN"),
+        const PDB_ENTRIES: [(&str, &str, &str, &str, &str); 4] = [
+            ("1UBQ", mark("Ubiquitin"), mark("Classic 76-aa regulatory fold"), mark("PDB · 1UBQ (Ubiquitin)"), "https://www.rcsb.org/structure/1UBQ"),
+            ("1BNA", mark("B-DNA Double Helix"), mark("Drew–Dickerson dodecamer"), mark("PDB · 1BNA (DNA Helix)"), "https://www.rcsb.org/structure/1BNA"),
+            ("4HHB", mark("Deoxyhemoglobin"), mark("Tetrameric heme complex"), mark("PDB · 4HHB (Hemoglobin)"), "https://www.rcsb.org/structure/4HHB"),
+            ("1CRN", mark("Crambin"), mark("Ultra-high 0.54 Å crystal"), mark("PDB · 1CRN (Crambin)"), "https://www.rcsb.org/structure/1CRN"),
         ];
-        const UNIPROT_LINKS: [(&str, &str, &str); 3] = [
-            ("BRCA1", mark("UniProt · BRCA1"), "https://www.uniprot.org/uniprotkb?query=BRCA1"),
-            ("TP53", mark("UniProt · TP53"), "https://www.uniprot.org/uniprotkb?query=TP53"),
-            ("Cas9", mark("UniProt · CRISPR Cas9"), "https://www.uniprot.org/uniprotkb?query=Cas9"),
+        const UNIPROT_ENTRIES: [(&str, &str, &str, &str, &str); 3] = [
+            ("BRCA1", "BRCA1", mark("DNA double-strand break repair"), mark("UniProt · BRCA1"), "https://www.uniprot.org/uniprotkb?query=BRCA1"),
+            ("TP53", "TP53", mark("Guardian of the genome"), mark("UniProt · TP53"), "https://www.uniprot.org/uniprotkb?query=TP53"),
+            ("Cas9", "CRISPR Cas9", mark("RNA-guided endonuclease"), mark("UniProt · CRISPR Cas9"), "https://www.uniprot.org/uniprotkb?query=Cas9"),
         ];
 
-        let mut y = area.y;
+        let af_col = bio_tab_color(2, t.dark); // Indigo
+        let pdb_col = bio_tab_color(3, t.dark); // Emerald
+        let up_col = bio_tab_color(6, t.dark); // Amber
+        let fmt_col = bio_tab_color(0, t.dark); // Teal
+        let arrow = if ui.state.rtl { "←" } else { "→" };
+
         let mut pick_af: Option<&str> = None;
         let mut pick_pdb: Option<&str> = None;
         let mut pick_up: Option<&str> = None;
+        let mut goto_structure = false;
 
-        if compact {
-            // Two strict single-line horizontally scrollable database strips for the Structure toolbar.
-            let af_ws: Vec<(String, f32)> = AF_LINKS.iter().map(|(_, l, _)| { let s = tr(l); let w = pill_width(ui, &s); (s, w) }).collect();
+        let consumed = if compact {
+            let mut y = area.y;
+            let af_ws: Vec<(String, f32)> = AF_ENTRIES.iter().map(|(_, _, _, l, _)| { let s = tr(l); let w = ui.text_width(&s, 10.5, Font::Medium) + 28.0; (s, w) }).collect();
             let af_tot: f32 = af_ws.iter().map(|(_, w)| *w).sum::<f32>() + (af_ws.len().saturating_sub(1)) as f32 * 6.0;
             crate::components::hstrip(ui, id("bio-compact-af"), Rect::new(area.x, y, area.w, 26.0), af_tot, t.page, |ui, sr, sx| {
                 let mut hx = 0.0f32;
-                for ((acc, _, url), (lbl, w)) in AF_LINKS.iter().zip(&af_ws) {
-                    if small_pill(ui, ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0), lbl, false, Some(url)) {
+                for ((acc, _, _, _, url), (lbl, w)) in AF_ENTRIES.iter().zip(&af_ws) {
+                    let cr = ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0);
+                    let hov = ui.hover(cr);
+                    ui.canvas.fill_round_rect(cr, 7.0, if hov { af_col.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else { t.surface });
+                    ui.canvas.stroke_round_rect(cr, 7.0, 1.0, if hov { af_col.with_alpha(0.75) } else { af_col.with_alpha(0.32) });
+                    let dot = ui.at(cr, 7.0, 8.0, cr.y + 8.0, 8.0);
+                    ui.canvas.fill_circle(dot.x + 4.0, dot.y + 4.0, 3.2, af_col);
+                    ui.label(ui.at(cr, 19.0, (cr.w - 24.0).max(20.0), cr.y + 4.0, 16.0), lbl, 10.5, Font::Medium, if hov { af_col } else { t.ink2 });
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
+                        ui.tooltip(cr, (*url).to_string());
+                    }
+                    if ui.clicked(cr) {
                         pick_af = Some(*acc);
                     }
                     hx += *w + 6.0;
                 }
             });
             y += 30.0;
-            let row2_ws: Vec<(String, f32)> = PDB_LINKS.iter().chain(UNIPROT_LINKS.iter()).map(|(_, l, _)| { let s = tr(l); let w = pill_width(ui, &s); (s, w) }).collect();
-            let row2_tot: f32 = row2_ws.iter().map(|(_, w)| *w).sum::<f32>() + (row2_ws.len().saturating_sub(1)) as f32 * 6.0;
+            let mut row2_ws: Vec<(String, f32, Color)> = Vec::with_capacity(PDB_ENTRIES.len() + UNIPROT_ENTRIES.len());
+            for (_, _, _, l, _) in PDB_ENTRIES {
+                let s = tr(l);
+                let w = ui.text_width(&s, 10.5, Font::Medium) + 28.0;
+                row2_ws.push((s, w, pdb_col));
+            }
+            for (_, _, _, l, _) in UNIPROT_ENTRIES {
+                let s = tr(l);
+                let w = ui.text_width(&s, 10.5, Font::Medium) + 28.0;
+                row2_ws.push((s, w, up_col));
+            }
+            let row2_tot: f32 = row2_ws.iter().map(|(_, w, _)| *w).sum::<f32>() + (row2_ws.len().saturating_sub(1)) as f32 * 6.0;
             crate::components::hstrip(ui, id("bio-compact-pdb"), Rect::new(area.x, y, area.w, 26.0), row2_tot, t.page, |ui, sr, sx| {
                 let mut hx = 0.0f32;
                 let mut idx = 0usize;
-                for (pid, _, url) in PDB_LINKS {
-                    let (lbl, w) = &row2_ws[idx];
-                    if small_pill(ui, ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0), lbl, false, Some(url)) {
+                for (pid, _, _, _, url) in PDB_ENTRIES {
+                    let (lbl, w, col) = &row2_ws[idx];
+                    let cr = ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0);
+                    let hov = ui.hover(cr);
+                    ui.canvas.fill_round_rect(cr, 7.0, if hov { col.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else { t.surface });
+                    ui.canvas.stroke_round_rect(cr, 7.0, 1.0, if hov { col.with_alpha(0.75) } else { col.with_alpha(0.32) });
+                    let dot = ui.at(cr, 7.0, 8.0, cr.y + 8.0, 8.0);
+                    ui.canvas.fill_circle(dot.x + 4.0, dot.y + 4.0, 3.2, *col);
+                    ui.label(ui.at(cr, 19.0, (cr.w - 24.0).max(20.0), cr.y + 4.0, 16.0), lbl, 10.5, Font::Medium, if hov { *col } else { t.ink2 });
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
+                        ui.tooltip(cr, url.to_string());
+                    }
+                    if ui.clicked(cr) {
                         pick_pdb = Some(pid);
                     }
                     hx += *w + 6.0;
                     idx += 1;
                 }
-                for (q, _, url) in UNIPROT_LINKS {
-                    let (lbl, w) = &row2_ws[idx];
-                    if small_pill(ui, ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0), lbl, false, Some(url)) {
+                for (q, _, _, _, url) in UNIPROT_ENTRIES {
+                    let (lbl, w, col) = &row2_ws[idx];
+                    let cr = ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0);
+                    let hov = ui.hover(cr);
+                    ui.canvas.fill_round_rect(cr, 7.0, if hov { col.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else { t.surface });
+                    ui.canvas.stroke_round_rect(cr, 7.0, 1.0, if hov { col.with_alpha(0.75) } else { col.with_alpha(0.32) });
+                    let dot = ui.at(cr, 7.0, 8.0, cr.y + 8.0, 8.0);
+                    ui.canvas.fill_circle(dot.x + 4.0, dot.y + 4.0, 3.2, *col);
+                    ui.label(ui.at(cr, 19.0, (cr.w - 24.0).max(20.0), cr.y + 4.0, 16.0), lbl, 10.5, Font::Medium, if hov { *col } else { t.ink2 });
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
+                        ui.tooltip(cr, url.to_string());
+                    }
+                    if ui.clicked(cr) {
                         pick_up = Some(q);
                     }
                     hx += *w + 6.0;
                     idx += 1;
                 }
             });
-            y += 28.0;
+            (y + 28.0 - area.y).max(0.0)
         } else {
-            // Strict single-line horizontally scrollable rows for each database group.
-            let draw_group = |ui: &mut Ui, y: &mut f32, wid_key: &str, title: &str, items: &[(&'static str, &'static str, &'static str)]| -> Option<&'static str> {
-                if *y + 20.0 > area.bottom() {
-                    return None;
-                }
-                ui.label(ui.at(area, 0.0, area.w, *y, 18.0), title, 11.5, Font::Bold, t.muted);
-                *y += 22.0;
-                if *y + 26.0 > area.bottom() {
-                    return None;
-                }
-                let widths: Vec<(String, f32)> = items.iter().map(|(_, l, _)| { let s = tr(l); let w = pill_width(ui, &s); (s, w) }).collect();
-                let total_w: f32 = widths.iter().map(|(_, w)| *w).sum::<f32>() + (items.len().saturating_sub(1)) as f32 * 6.0;
-                let mut picked = None;
-                crate::components::hstrip(ui, id(wid_key), Rect::new(area.x, *y, area.w, 26.0), total_w, t.surface, |ui, sr, sx| {
-                    let mut hx = 0.0f32;
-                    for (&(id_val, _, url), (lbl, w)) in items.iter().zip(&widths) {
-                        if small_pill(ui, ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0), lbl, false, Some(url)) {
-                            picked = Some(id_val);
-                        }
-                        hx += *w + 6.0;
+            // Full premium 3-column scientific database & local-formats dashboard (scrollable when compact).
+            let gap = 14.0;
+            let cols = if area.w >= 760.0 { 3usize } else if area.w >= 480.0 { 2 } else { 1 };
+            let col_w = ((area.w - (cols - 1) as f32 * gap - 8.0) / cols as f32).max(200.0);
+            let card_h = 338.0;
+
+            ui.scroll(id("bio-db-hub-scroll"), area, |ui, a| {
+                let row_r = Rect::new(a.x, a.y, (a.w - 8.0).max(200.0), card_h);
+                let col_rects: [Rect; 3] = std::array::from_fn(|idx| {
+                    if cols == 3 {
+                        ui.at(row_r, idx as f32 * (col_w + gap), col_w, a.y, card_h)
+                    } else if cols == 2 {
+                        let r_y = a.y + (idx / 2) as f32 * (card_h + gap);
+                        let rr = Rect::new(a.x, r_y, row_r.w, card_h);
+                        ui.at(rr, (idx % 2) as f32 * (col_w + gap), col_w, r_y, card_h)
+                    } else {
+                        Rect::new(a.x, a.y + idx as f32 * (card_h + gap), row_r.w, card_h)
                     }
                 });
-                *y += 34.0;
-                picked
-            };
-            pick_af = draw_group(ui, &mut y, "bio-af-strip", &tr("DeepMind AlphaFold DB"), &AF_LINKS);
-            pick_pdb = draw_group(ui, &mut y, "bio-pdb-strip", &tr("RCSB PDB (Experimental 3-D Structures)"), &PDB_LINKS);
-            pick_up = draw_group(ui, &mut y, "bio-up-strip", &tr("UniProtKB Ready Searches"), &UNIPROT_LINKS);
-        }
+                let [c1, c2, c3] = col_rects;
 
-        if let Some(acc) = pick_af {
+                // Helper closure to draw a database card header with bespoke vector icon + source badge.
+                let draw_db_head = |ui: &mut Ui, card: Rect, kind: u8, title: &str, badge: &str, col: Color| {
+                    ui.card(card);
+                    let hdr = Rect::new(card.x + 1.0, card.y + 1.0, card.w - 2.0, 52.0);
+                    ui.canvas.fill_round_rect(hdr, 9.0, col.with_alpha(if t.dark { 0.14 } else { 0.06 }));
+                    let ic = ui.at(card, 12.0, 30.0, card.y + 12.0, 30.0);
+                    ui.canvas.fill_round_rect(ic, 8.0, col.with_alpha(if t.dark { 0.25 } else { 0.14 }));
+                    draw_bio_db_icon(ui.canvas, ic.inset(5.0), kind, col);
+                    let bw = ui.text_width(badge, 9.5, Font::Bold) + 14.0;
+                    let tw = (card.w - 52.0 - bw - 14.0).max(60.0);
+                    ui.label(ui.at(card, 50.0, tw, card.y + 17.0, 18.0), title, 12.5, Font::Bold, t.ink);
+                    let br = ui.at(card, card.w - bw - 12.0, bw, card.y + 17.0, 18.0);
+                    ui.canvas.fill_round_rect(br, 5.0, col.with_alpha(if t.dark { 0.24 } else { 0.12 }));
+                    ui.label_center(br, badge, 9.5, Font::Bold, col);
+                    ui.canvas.line(card.x + 12.0, card.y + 53.0, card.right() - 12.0, card.y + 53.0, 1.0, t.border.with_alpha(0.55));
+                };
+
+                // Helper closure to draw an interactive database entry row.
+                let draw_db_row = |ui: &mut Ui, card: Rect, ry: f32, rh: f32, acc: &str, title: &str, role: &str, url: &str, col: Color| -> bool {
+                    let row = Rect::new(card.x + 10.0, ry, card.w - 20.0, rh);
+                    let hov = ui.hover(row);
+                    ui.canvas.fill_round_rect(
+                        row,
+                        8.0,
+                        if hov { col.with_alpha(if t.dark { 0.18 } else { 0.09 }) } else { t.wash.with_alpha(if t.dark { 0.35 } else { 0.45 }) },
+                    );
+                    ui.canvas.stroke_round_rect(
+                        row,
+                        8.0,
+                        if hov { 1.2 } else { 1.0 },
+                        if hov { col.with_alpha(0.65) } else { t.border.with_alpha(0.45) },
+                    );
+                    let acc_w = (ui.text_width(acc, 10.0, Font::Mono) + 12.0).clamp(48.0, 68.0);
+                    let acc_r = ui.at(row, 9.0, acc_w, row.y + (rh - 20.0) * 0.5, 20.0);
+                    ui.canvas.fill_round_rect(acc_r, 5.0, col.with_alpha(if t.dark { 0.24 } else { 0.13 }));
+                    ui.label_center(acc_r, acc, 10.0, Font::Mono, col);
+
+                    let tx = 9.0 + acc_w + 10.0;
+                    let tw = (row.w - tx - 26.0).max(40.0);
+                    let top_off = if rh >= 46.0 { 7.0 } else { 5.0 };
+                    ui.label(ui.at(row, tx, tw, row.y + top_off, 16.0), title, 11.5, Font::Bold, if hov { col } else { t.ink });
+                    ui.label(ui.at(row, tx, tw, row.y + top_off + 17.0, 15.0), role, 10.0, Font::Regular, t.muted);
+                    ui.label_center(ui.at(row, row.w - 22.0, 16.0, row.y + (rh - 18.0) * 0.5, 18.0), arrow, 11.5, Font::Bold, if hov { col } else { t.muted });
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
+                        ui.tooltip(row, format!("{title} ({acc}) — {url}"));
+                    }
+                    ui.clicked(row)
+                };
+
+                // Column 1: DeepMind AlphaFold DB (5 rich cards).
+                draw_db_head(ui, c1, 0, &tr("DeepMind AlphaFold"), &tr("AI 3-D"), af_col);
+                for (i, &(acc, title, role, _, url)) in AF_ENTRIES.iter().enumerate() {
+                    if draw_db_row(ui, c1, c1.y + 62.0 + i as f32 * 53.0, 48.0, acc, &tr(title), &tr(role), url, af_col) {
+                        pick_af = Some(acc);
+                    }
+                }
+
+                // Column 2: RCSB PDB Experimental 3-D Structures (4 rich cards + direct lookup shortcut).
+                draw_db_head(ui, c2, 1, &tr("RCSB PDB"), &tr("X-Ray / Cryo-EM"), pdb_col);
+                for (i, &(pid, title, role, _, url)) in PDB_ENTRIES.iter().enumerate() {
+                    if draw_db_row(ui, c2, c2.y + 62.0 + i as f32 * 53.0, 48.0, pid, &tr(title), &tr(role), url, pdb_col) {
+                        pick_pdb = Some(pid);
+                    }
+                }
+                let foot_r = Rect::new(c2.x + 10.0, c2.y + 62.0 + 4.0 * 53.0, c2.w - 20.0, 48.0);
+                let fhov = ui.hover(foot_r);
+                ui.canvas.fill_round_rect(foot_r, 8.0, if fhov { pdb_col.with_alpha(if t.dark { 0.16 } else { 0.08 }) } else { t.surface });
+                ui.canvas.stroke_round_rect(foot_r, 8.0, 1.0, pdb_col.with_alpha(if fhov { 0.65 } else { 0.30 }));
+                ui.label(ui.at(foot_r, 12.0, foot_r.w - 36.0, foot_r.y + 8.0, 16.0), &tr("Query any PDB or UniProt ID"), 11.5, Font::Bold, pdb_col);
+                ui.label(ui.at(foot_r, 12.0, foot_r.w - 36.0, foot_r.y + 25.0, 14.0), &tr("Open 3-D Structure studio & pLDDT viewer"), 10.0, Font::Regular, t.muted);
+                ui.label_center(ui.at(foot_r, foot_r.w - 24.0, 16.0, foot_r.y + 15.0, 18.0), arrow, 12.0, Font::Bold, pdb_col);
+                if fhov {
+                    ui.set_cursor(Cursor::Hand);
+                }
+                if ui.clicked(foot_r) {
+                    goto_structure = true;
+                }
+
+                // Column 3: UniProtKB Ready Searches (top) + Supported Local Formats (bottom).
+                let up_h = 210.0;
+                let c3_top = Rect::new(c3.x, c3.y, c3.w, up_h);
+                draw_db_head(ui, c3_top, 2, &tr("UniProtKB Search"), &tr("Proteins"), up_col);
+                for (i, &(q, title, role, _, url)) in UNIPROT_ENTRIES.iter().enumerate() {
+                    if draw_db_row(ui, c3_top, c3_top.y + 60.0 + i as f32 * 48.0, 43.0, q, title, &tr(role), url, up_col) {
+                        pick_up = Some(q);
+                    }
+                }
+
+                let c3_bot = Rect::new(c3.x, c3.y + up_h + 12.0, c3.w, card_h - up_h - 12.0);
+                ui.card(c3_bot);
+                let fic = ui.at(c3_bot, 12.0, 22.0, c3_bot.y + 11.0, 22.0);
+                ui.canvas.fill_round_rect(fic, 6.0, fmt_col.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                draw_bio_db_icon(ui.canvas, fic.inset(4.0), 3, fmt_col);
+                ui.label(ui.at(c3_bot, 40.0, (c3_bot.w - 52.0).max(40.0), c3_bot.y + 13.0, 17.0), &tr("Supported Local Formats"), 11.5, Font::Bold, t.ink);
+                const FMTS: [(&str, u8); 8] = [
+                    ("FASTA/Q", 1), ("SAM/BAM", 6), ("VCF/BCF", 5), ("PDB/mmCIF", 2),
+                    ("GFF/BED", 6), ("Newick", 3), ("h5ad", 4), ("mzML", 0),
+                ];
+                let fw = (c3_bot.w - 24.0 - 3.0 * 6.0) / 4.0;
+                for (idx, &(flbl, cidx)) in FMTS.iter().enumerate() {
+                    let row_i = idx / 4;
+                    let col_i = idx % 4;
+                    let fc = bio_tab_color(cidx as usize, t.dark);
+                    let fr = ui.at(Rect::new(c3_bot.x + 12.0, c3_bot.y + 42.0 + row_i as f32 * 34.0, c3_bot.w - 24.0, 28.0), col_i as f32 * (fw + 6.0), fw, c3_bot.y + 42.0 + row_i as f32 * 34.0, 28.0);
+                    ui.canvas.fill_round_rect(fr, 6.5, fc.with_alpha(if t.dark { 0.18 } else { 0.09 }));
+                    ui.canvas.stroke_round_rect(fr, 6.5, 1.0, fc.with_alpha(0.32));
+                    ui.label_center(fr, flbl, 9.5, Font::Bold, fc);
+                }
+
+                let rows_n = if cols == 3 { 1 } else if cols == 2 { 2 } else { 3 };
+                rows_n as f32 * (card_h + gap)
+            });
+            area.h
+        };
+
+        if goto_structure {
+            self.tab = 2;
+        } else if let Some(acc) = pick_af {
             self.db_query = acc.to_string();
             self.tab = 2;
             self.start_alphafold(acc);
@@ -794,7 +954,7 @@ impl Bio {
             self.tab = 2;
             self.start_uniprot(q);
         }
-        (y - area.y).max(0.0)
+        consumed
     }
 
     /// Run a bio algorithm and keep it as a recording (one frame per traced step, with the
@@ -1357,12 +1517,11 @@ impl View for Bio {
         }
         let t = ui.theme.clone();
         let body = header(ui, r, &tr("Bioinformatics"), &tr("Open FASTA, FASTQ, SAM/BAM/CRAM, VCF/BCF, GFF/GTF, BED, PDB/mmCIF, Newick, h5ad or mzML files; everything runs on this computer"));
-        let (bar, body) = body.take_top(44.0);
-        let tabs_w = bar.w.clamp(160.0, 820.0);
-        if let Some(k) = segmented_fit(ui, ui.at(bar, 0.0, tabs_w, bar.y, 32.0), &TABS, self.tab) {
+        let (bar, body) = body.take_top(46.0);
+        if let Some(k) = draw_bio_mode_bar(ui, Rect::new(bar.x, bar.y, bar.w, 36.0), self.tab) {
             self.tab = k;
         }
-        let body = body.inset(4.0);
+        let body = body.inset(2.0);
         let body = if let Some(e) = &self.error {
             ui.label(Rect::new(body.x, body.y, body.w, 20.0), &format!("⚠ {e}"), 12.5, Font::Regular, t.critical);
             Rect::new(body.x, body.y + 24.0, body.w, (body.h - 24.0).max(40.0))
@@ -1371,119 +1530,159 @@ impl View for Bio {
         };
         match self.tab {
             0 => {
-                let ol = tr("Open a file…");
-                let bw = ui.button_width(&ol);
-                if ui.button(ui.at(body, 0.0, bw, body.y, 32.0), &ol, ButtonKind::Primary) {
-                    self.choosing = true;
-                    modeldive_ui::request_open(false);
-                }
-                let mut rx = bw + 10.0;
-                let demo_lbl = tr("Load sample protein & DNA (Offline demo)");
-                let demo_w = pill_width(ui, &demo_lbl).min((body.w - rx).max(80.0));
-                let mut top_h = 44.0f32;
-                if rx + demo_w <= body.w {
-                    if small_pill(ui, ui.at(body, rx, demo_w, body.y + 3.0, 26.0), &demo_lbl, false, Some(&tr("Load a built-in protein structure, DNA alignment and genome browser demo without internet"))) {
+                if self.summary.is_none() && matches!(self.opened, Opened::None) {
+                    // Premium Scientific Launchpad Hero Banner with live pure-vector DNA double-helix art.
+                    let accent = bio_tab_color(0, t.dark);
+                    let hero_h = 124.0;
+                    let hero = Rect::new(body.x, body.y, body.w, hero_h);
+                    ui.canvas.fill_round_rect(hero, 12.0, t.surface.mix(accent, if t.dark { 0.14 } else { 0.055 }));
+                    ui.canvas.stroke_round_rect(hero, 12.0, 1.0, accent.with_alpha(if t.dark { 0.36 } else { 0.24 }));
+
+                    // Trailing glowing DNA double-helix & base-pair molecular illustration.
+                    let show_art = hero.w >= 620.0;
+                    let art_w = if show_art { (hero.w * 0.30).clamp(170.0, 260.0) } else { 0.0 };
+                    if show_art {
+                        let art_r = ui.at(hero, hero.w - art_w - 14.0, art_w, hero.y + 10.0, hero.h - 20.0);
+                        draw_bio_hero_art(ui.canvas, art_r, accent, bio_tab_color(2, t.dark), t.dark);
+                    }
+
+                    // Leading 42x42 machined bio emblem.
+                    let ic = ui.at(hero, 18.0, 42.0, hero.y + 18.0, 42.0);
+                    ui.canvas.fill_round_rect(ic, 11.0, accent.with_alpha(if t.dark { 0.25 } else { 0.14 }));
+                    ui.canvas.stroke_round_rect(ic, 11.0, 1.0, accent.with_alpha(0.42));
+                    draw_bio_tab_icon(ui.canvas, ic.inset(9.0), 0, accent);
+
+                    let text_w = (hero.w - 74.0 - art_w - 22.0).max(160.0);
+                    ui.label(ui.at(hero, 72.0, text_w, hero.y + 16.0, 22.0), &tr("Local-First Molecular & Genomics Studio"), 15.5, Font::Bold, t.ink);
+                    ui.label(ui.at(hero, 72.0, text_w, hero.y + 40.0, 18.0), &tr("Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally."), 11.5, Font::Regular, t.ink2);
+
+                    // Prominent primary + demo CTA row (preserving exact "Open a file…" accessible label).
+                    let ol = tr("Open a file…");
+                    let bw = ui.button_width(&ol).clamp(112.0, 165.0);
+                    if ui.button(ui.at(hero, 72.0, bw, hero.y + 74.0, 32.0), &ol, ButtonKind::Primary) {
+                        self.choosing = true;
+                        modeldive_ui::request_open(false);
+                    }
+                    let demo_lbl = tr("✦ Load Offline Demo (Protein & DNA)");
+                    let dw = ui.button_width(&demo_lbl).clamp(180.0, 275.0);
+                    if 72.0 + bw + 10.0 + dw <= hero.w - art_w - 12.0
+                        && ui.button(ui.at(hero, 72.0 + bw + 10.0, dw, hero.y + 74.0, 32.0), &demo_lbl, ButtonKind::Normal)
+                    {
                         self.load_offline_demo();
                     }
-                    rx += demo_w + 10.0;
+                    if self.busy() {
+                        ui.label(ui.at(hero, 72.0 + bw + dw + 22.0, 110.0, hero.y + 81.0, 18.0), &tr("Loading…"), 12.0, Font::Bold, accent);
+                    }
+
+                    // 3-Column Premium Scientific Databases & Local Formats Dashboard below Hero.
+                    let hub_y = body.y + hero_h + 14.0;
+                    let hub_r = Rect::new(body.x, hub_y, body.w, (body.bottom() - hub_y).max(140.0));
+                    self.draw_db_starters(ui, hub_r, false);
                 } else {
-                    let dw_full = pill_width(ui, &demo_lbl).min(body.w);
-                    if small_pill(ui, ui.at(body, 0.0, dw_full, body.y + 38.0, 26.0), &demo_lbl, false, Some(&tr("Load a built-in protein structure, DNA alignment and genome browser demo without internet"))) {
-                        self.load_offline_demo();
+                    let ol = tr("Open a file…");
+                    let bw = ui.button_width(&ol);
+                    if ui.button(ui.at(body, 0.0, bw, body.y, 32.0), &ol, ButtonKind::Primary) {
+                        self.choosing = true;
+                        modeldive_ui::request_open(false);
                     }
-                    top_h = 74.0;
-                }
-                if matches!(self.opened, Opened::Cells(_)) {
-                    let l = tr("Open in Datasets 3-D");
-                    let w = ui.button_width(&l);
-                    if rx + w <= body.w && ui.button(ui.at(body, rx, w, body.y, 32.0), &l, ButtonKind::Normal) {
-                        match self.hand_off() {
-                            Ok(t) => ctx.go = Some(t),
-                            Err(e) => self.error = Some(e),
+                    let mut rx = bw + 10.0;
+                    let demo_lbl = tr("Load sample protein & DNA (Offline demo)");
+                    let demo_w = pill_width(ui, &demo_lbl).min((body.w - rx).max(80.0));
+                    let mut top_h = 44.0f32;
+                    if rx + demo_w <= body.w {
+                        if small_pill(ui, ui.at(body, rx, demo_w, body.y + 3.0, 26.0), &demo_lbl, false, Some(&tr("Load a built-in protein structure, DNA alignment and genome browser demo without internet"))) {
+                            self.load_offline_demo();
                         }
-                    }
-                }
-                if self.busy() {
-                    let load_w = (body.w - rx).max(0.0);
-                    if load_w > 60.0 {
-                        ui.label(ui.at(body, rx, load_w, body.y + 6.0, 20.0), &tr("Loading…"), 12.0, Font::Medium, t.series);
-                    }
-                }
-                let mut y = body.y + top_h;
-                if let Some(s) = &self.summary {
-                    let items: Vec<(String, String)> = s.as_object().map(|o| o.iter().filter(|(_, v)| !matches!(v, Json::Array(_) | Json::Object(_))).map(|(k, v)| (k.clone(), v.to_compact().trim_matches('"').chars().take(80).collect())).collect()).unwrap_or_default();
-                    ui.label(Rect::new(body.x, y, body.w, 18.0), &self.path, 12.0, Font::Regular, t.muted);
-                    y += 22.0;
-                    y += super::pairs(ui, ui.at(body, 0.0, body.w.min(560.0), y, 200.0), &items) + 12.0;
-                }
-                let (w2, h2) = ((body.w - 20.0) / 2.0, 150.0);
-                match &mut self.opened {
-                    Opened::Seqs(q, fq) => {
-                        if *fq {
-                            draw_bars(ui, Rect::new(body.x, y, w2, h2), &q.per_base_q, &tr("Mean quality per base"), t.series);
+                        rx += demo_w + 10.0;
+                    } else {
+                        let dw_full = pill_width(ui, &demo_lbl).min(body.w);
+                        if small_pill(ui, ui.at(body, 0.0, dw_full, body.y + 38.0, 26.0), &demo_lbl, false, Some(&tr("Load a built-in protein structure, DNA alignment and genome browser demo without internet"))) {
+                            self.load_offline_demo();
                         }
-                        draw_bars(ui, Rect::new(body.x + if *fq { w2 + 20.0 } else { 0.0 }, y, w2, h2), &q.gc_hist.iter().map(|&x| x as f64).collect::<Vec<_>>(), &tr("GC content per read (%)"), t.palette[2]);
-                        let kms = q.top_kmers.iter().take(6).map(|(k, c)| format!("{k} ×{c}")).collect::<Vec<_>>().join("   ");
-                        ui.label(Rect::new(body.x, y + h2 + 12.0, body.w, 18.0), &trf("Over-represented 8-mers near read ends (adapter candidates): {}", &[&kms]), 12.0, Font::Regular, t.ink2);
+                        top_h = 74.0;
                     }
-                    Opened::Sam(s) => {
-                        if let Some((name, len)) = s.refs.first() {
-                            let cov = bio::coverage(s, name, (*len as usize).min(100_000));
-                            draw_bars(ui, Rect::new(body.x, y, body.w, h2), &cov.iter().map(|&x| x as f64).collect::<Vec<_>>(), &trf("Coverage over {}", &[name]), t.series);
-                            let lane = Rect::new(body.x, y + h2 + 14.0, body.w, body.bottom() - y - h2 - 14.0);
-                            let sx = lane.w / (*len).max(1) as f32;
-                            for (k, rec) in s.recs.iter().filter(|r| r.flag & 4 == 0).take(60).enumerate() {
-                                let x0 = lane.x + (rec.pos.saturating_sub(1)) as f32 * sx;
-                                let w = bio::ref_span(&rec.cigar) as f32 * sx;
-                                ui.canvas.fill_round_rect(Rect::new(x0, lane.y + (k % 12) as f32 * 12.0, w.max(2.0), 9.0), 2.0, if rec.flag & 16 != 0 { t.palette[3] } else { t.palette[0] });
+                    if matches!(self.opened, Opened::Cells(_)) {
+                        let l = tr("Open in Datasets 3-D");
+                        let w = ui.button_width(&l);
+                        if rx + w <= body.w && ui.button(ui.at(body, rx, w, body.y, 32.0), &l, ButtonKind::Normal) {
+                            match self.hand_off() {
+                                Ok(t) => ctx.go = Some(t),
+                                Err(e) => self.error = Some(e),
                             }
                         }
                     }
-                    Opened::Features(fs) => {
-                        let maxe = fs.iter().map(|f| f.end).max().unwrap_or(1) as f32;
-                        let lane = Rect::new(body.x, y, body.w, 200.0);
-                        ui.canvas.line(lane.x, lane.y + 4.0, lane.right(), lane.y + 4.0, 1.0, t.axis);
-                        for (k, f) in fs.iter().take(200).enumerate() {
-                            let x0 = lane.x + f.start as f32 / maxe * lane.w;
-                            let w = ((f.end - f.start + 1) as f32 / maxe * lane.w).max(2.0);
-                            let yy = lane.y + 14.0 + (k % 8) as f32 * 22.0;
-                            ui.canvas.fill_round_rect(Rect::new(x0, yy, w, 12.0), 3.0, t.palette[k % 8]);
-                            let nm = f.attr("Name").or(f.attr("ID")).or(f.attr("gene_id")).unwrap_or(&f.kind);
-                            ui.label(Rect::new(x0, yy + 12.0, 160.0, 12.0), &format!("{nm} {}", f.strand), 10.0, Font::Regular, t.ink2);
+                    if self.busy() {
+                        let load_w = (body.w - rx).max(0.0);
+                        if load_w > 60.0 {
+                            ui.label(ui.at(body, rx, load_w, body.y + 6.0, 20.0), &tr("Loading…"), 12.0, Font::Medium, t.series);
                         }
                     }
-                    Opened::Vcf(vs) => {
-                        let maxp = vs.iter().map(|v| v.pos).max().unwrap_or(1) as f32;
-                        let lane = Rect::new(body.x, y + 20.0, body.w, 60.0);
-                        ui.canvas.line(lane.x, lane.y + 30.0, lane.right(), lane.y + 30.0, 1.0, t.axis);
-                        for v in vs.iter().take(2000) {
-                            let x = lane.x + v.pos as f32 / maxp * lane.w;
-                            let c = match v.kind() {
-                                "SNV" => t.palette[0],
-                                "insertion" => t.good,
-                                "deletion" => t.critical,
-                                _ => t.muted,
-                            };
-                            ui.canvas.line(x, lane.y + 10.0, x, lane.y + 30.0, 2.0, c);
-                            ui.canvas.fill_circle(x, lane.y + 8.0, 4.0, c);
-                        }
+                    let mut y = body.y + top_h;
+                    if let Some(s) = &self.summary {
+                        let items: Vec<(String, String)> = s.as_object().map(|o| o.iter().filter(|(_, v)| !matches!(v, Json::Array(_) | Json::Object(_))).map(|(k, v)| (k.clone(), v.to_compact().trim_matches('"').chars().take(80).collect())).collect()).unwrap_or_default();
+                        ui.label(Rect::new(body.x, y, body.w, 18.0), &self.path, 12.0, Font::Regular, t.muted);
+                        y += 22.0;
+                        y += super::pairs(ui, ui.at(body, 0.0, body.w.min(560.0), y, 200.0), &items) + 12.0;
                     }
-                    Opened::Cells(c) => draw_cells(ui, Rect::new(body.x, y, body.w, body.bottom() - y), c),
-                    Opened::Spectra(sp, sel) => {
-                        if let Some(k) = draw_spectra(ui, Rect::new(body.x, y, body.w, body.bottom() - y), sp, *sel) {
-                            *sel = k;
+                    let (w2, h2) = ((body.w - 20.0) / 2.0, 150.0);
+                    match &mut self.opened {
+                        Opened::Seqs(q, fq) => {
+                            if *fq {
+                                draw_bars(ui, Rect::new(body.x, y, w2, h2), &q.per_base_q, &tr("Mean quality per base"), t.series);
+                            }
+                            draw_bars(ui, Rect::new(body.x + if *fq { w2 + 20.0 } else { 0.0 }, y, w2, h2), &q.gc_hist.iter().map(|&x| x as f64).collect::<Vec<_>>(), &tr("GC content per read (%)"), t.palette[2]);
+                            let kms = q.top_kmers.iter().take(6).map(|(k, c)| format!("{k} ×{c}")).collect::<Vec<_>>().join("   ");
+                            ui.label(Rect::new(body.x, y + h2 + 12.0, body.w, 18.0), &trf("Over-represented 8-mers near read ends (adapter candidates): {}", &[&kms]), 12.0, Font::Regular, t.ink2);
                         }
-                    }
-                    _ => {
-                        if self.summary.is_none() {
-                            let avail_h = (body.bottom() - y).max(120.0);
-                            let card = Rect::new(body.x, y, body.w, avail_h.min(340.0));
-                            let inner = ui.panel(card, &tr("Explore Ready Databases & Sample Data"));
-                            let intro = tr("Click any DeepMind AlphaFold DB, RCSB PDB, or UniProtKB entry to load live 3-D structures and annotations, or try the offline sample above.");
-                            let ih = ui.paragraph(Rect::new(inner.x, inner.y, inner.w, 42.0), &intro, 12.0, Font::Regular, t.ink2);
-                            let starters_r = Rect::new(inner.x, inner.y + ih + 10.0, inner.w, (inner.bottom() - (inner.y + ih + 10.0)).max(40.0));
-                            self.draw_db_starters(ui, starters_r, false);
+                        Opened::Sam(s) => {
+                            if let Some((name, len)) = s.refs.first() {
+                                let cov = bio::coverage(s, name, (*len as usize).min(100_000));
+                                draw_bars(ui, Rect::new(body.x, y, body.w, h2), &cov.iter().map(|&x| x as f64).collect::<Vec<_>>(), &trf("Coverage over {}", &[name]), t.series);
+                                let lane = Rect::new(body.x, y + h2 + 14.0, body.w, body.bottom() - y - h2 - 14.0);
+                                let sx = lane.w / (*len).max(1) as f32;
+                                for (k, rec) in s.recs.iter().filter(|r| r.flag & 4 == 0).take(60).enumerate() {
+                                    let x0 = lane.x + (rec.pos.saturating_sub(1)) as f32 * sx;
+                                    let w = bio::ref_span(&rec.cigar) as f32 * sx;
+                                    ui.canvas.fill_round_rect(Rect::new(x0, lane.y + (k % 12) as f32 * 12.0, w.max(2.0), 9.0), 2.0, if rec.flag & 16 != 0 { t.palette[3] } else { t.palette[0] });
+                                }
+                            }
                         }
+                        Opened::Features(fs) => {
+                            let maxe = fs.iter().map(|f| f.end).max().unwrap_or(1) as f32;
+                            let lane = Rect::new(body.x, y, body.w, 200.0);
+                            ui.canvas.line(lane.x, lane.y + 4.0, lane.right(), lane.y + 4.0, 1.0, t.axis);
+                            for (k, f) in fs.iter().take(200).enumerate() {
+                                let x0 = lane.x + f.start as f32 / maxe * lane.w;
+                                let w = ((f.end - f.start + 1) as f32 / maxe * lane.w).max(2.0);
+                                let yy = lane.y + 14.0 + (k % 8) as f32 * 22.0;
+                                ui.canvas.fill_round_rect(Rect::new(x0, yy, w, 12.0), 3.0, t.palette[k % 8]);
+                                let nm = f.attr("Name").or(f.attr("ID")).or(f.attr("gene_id")).unwrap_or(&f.kind);
+                                ui.label(Rect::new(x0, yy + 12.0, 160.0, 12.0), &format!("{nm} {}", f.strand), 10.0, Font::Regular, t.ink2);
+                            }
+                        }
+                        Opened::Vcf(vs) => {
+                            let maxp = vs.iter().map(|v| v.pos).max().unwrap_or(1) as f32;
+                            let lane = Rect::new(body.x, y + 20.0, body.w, 60.0);
+                            ui.canvas.line(lane.x, lane.y + 30.0, lane.right(), lane.y + 30.0, 1.0, t.axis);
+                            for v in vs.iter().take(2000) {
+                                let x = lane.x + v.pos as f32 / maxp * lane.w;
+                                let c = match v.kind() {
+                                    "SNV" => t.palette[0],
+                                    "insertion" => t.good,
+                                    "deletion" => t.critical,
+                                    _ => t.muted,
+                                };
+                                ui.canvas.line(x, lane.y + 10.0, x, lane.y + 30.0, 2.0, c);
+                                ui.canvas.fill_circle(x, lane.y + 8.0, 4.0, c);
+                            }
+                        }
+                        Opened::Cells(c) => draw_cells(ui, Rect::new(body.x, y, body.w, body.bottom() - y), c),
+                        Opened::Spectra(sp, sel) => {
+                            if let Some(k) = draw_spectra(ui, Rect::new(body.x, y, body.w, body.bottom() - y), sp, *sel) {
+                                *sel = k;
+                            }
+                        }
+                        _ => {}
                     }
                 }
             }
@@ -1559,9 +1758,12 @@ impl View for Bio {
                     let mid: String = a.a.chars().zip(a.b.chars()).map(|(x, y)| if x == y { '|' } else if x == '-' || y == '-' { ' ' } else { '·' }).collect();
                     // Columns laid out left to right (sequences read that way in every language);
                     // dragging across them brushes a column range, linked to the DP path below.
-                    let cw = ui.text_width("M", 14.0, Font::Mono).max(6.0);
+                    let cw = ui.text_width("M", 14.0, Font::Mono).max(6.0) + 10.0;
                     let ncol = a.a.chars().count();
-                    let strip = Rect::new(body.x, y + 24.0, cw * ncol as f32, 54.0);
+                    let stage_h = 84.0;
+                    let stage_r = Rect::new(body.x, y + 24.0, body.w, stage_h);
+                    ui.card(stage_r);
+                    let strip = Rect::new(stage_r.x + 14.0, stage_r.y + 12.0, (cw * ncol as f32).min(stage_r.w - 28.0), 60.0);
                     let (mx, _) = ui.input.mouse;
                     let col_at = |x: f32| (((x - strip.x) / cw).floor().max(0.0) as usize).min(ncol.saturating_sub(1));
                     if ui.input.pressed && ui.hover(strip) {
@@ -1576,12 +1778,22 @@ impl View for Bio {
                         }
                     }
                     if let Some((c0, c1)) = self.brush {
-                        ui.canvas.fill_round_rect(Rect::new(strip.x + c0 as f32 * cw, strip.y - 2.0, (c1 - c0 + 1) as f32 * cw, strip.h + 4.0), 3.0, t.wash);
+                        ui.canvas.fill_round_rect(Rect::new(strip.x + c0 as f32 * cw - 2.0, strip.y - 2.0, (c1 - c0 + 1) as f32 * cw + 4.0, strip.h + 4.0), 5.0, bio_tab_color(1, t.dark).with_alpha(if t.dark { 0.22 } else { 0.12 }));
                     }
                     for (k, line) in [&a.a, &mid, &a.b].iter().enumerate() {
                         for (c, ch) in line.chars().enumerate() {
-                            let col = if k == 1 { t.muted } else if ch == '-' { t.critical } else { t.ink };
-                            ui.label(Rect::new(strip.x + c as f32 * cw, strip.y + k as f32 * 18.0, cw + 1.0, 18.0), &ch.to_string(), 14.0, Font::Mono, col);
+                            let cx = strip.x + c as f32 * cw;
+                            if cx + cw > stage_r.right() - 8.0 {
+                                break;
+                            }
+                            if k == 1 {
+                                ui.label_center(Rect::new(cx, strip.y + 21.0, cw - 2.0, 16.0), &ch.to_string(), 13.0, Font::Bold, if ch == '|' { bio_tab_color(3, t.dark) } else { t.muted });
+                            } else {
+                                let bc = bio_base_color(ch, t.dark);
+                                let cell = Rect::new(cx, strip.y + if k == 0 { 0.0 } else { 38.0 }, cw - 3.0, 20.0);
+                                ui.canvas.fill_round_rect(cell, 4.5, bc.with_alpha(if t.dark { 0.24 } else { 0.13 }));
+                                ui.label_center(cell, &ch.to_string(), 12.5, Font::Bold, bc);
+                            }
                         }
                     }
                     // Path cells for the brushed columns (path runs (0,0) → (n,m); column k ends at cell k+1).
@@ -1601,10 +1813,10 @@ impl View for Bio {
                             tr("Drag across the alignment to brush columns; switch to Advanced for scoring weights and DP table")
                         },
                     };
-                    ui.label(Rect::new(body.x, y + 82.0, body.w, 18.0), &note, 12.0, Font::Regular, t.ink2);
+                    ui.label(Rect::new(body.x, y + stage_h + 34.0, body.w, 18.0), &note, 12.0, Font::Regular, t.ink2);
                     if self.advanced {
                         let dp: Vec<Vec<f32>> = self.dp.iter().map(|r| r.iter().map(|&x| x as f32).collect()).collect();
-                        let top = y + 106.0;
+                        let top = y + stage_h + 58.0;
                         let side = (body.bottom() - top).min(body.w).max(60.0);
                         draw_matrix(ui, Rect::new(body.x, top, side, side), &dp, &hi);
                     }
@@ -1953,23 +2165,24 @@ impl View for Bio {
                 if let Some(tr_) = &self.tree {
                     let ol = tr("Open Newick…");
                     let ow = ui.button_width(&ol);
-                    if ui.button(ui.at(body, 0.0, ow, body.y, 26.0), &ol, ButtonKind::Normal) {
+                    if ui.button(ui.at(body, 0.0, ow, body.y, 30.0), &ol, ButtonKind::Primary) {
                         self.choosing = true;
                         modeldive_ui::request_open(false);
                     }
                     let mut tx = ow + 10.0;
                     if self.tree_demo {
-                        tx += ui.badge(ui.at(body, tx, 70.0, body.y + 3.0, 20.0).x, body.y + 3.0, &tr("Example"), t.warning) + 8.0;
+                        tx += ui.badge(ui.at(body, tx, 70.0, body.y + 5.0, 20.0).x, body.y + 5.0, &tr("Example"), t.warning) + 8.0;
                     }
-                    ui.label(ui.at(body, tx, (body.w - tx).max(0.0), body.y + 4.0, 18.0), &tr_.to_newick(), 12.0, Font::Mono, t.muted);
-                    draw_tree(ui, Rect::new(body.x, body.y + 36.0, body.w, (body.h - 36.0).min(520.0)), tr_);
+                    ui.label(ui.at(body, tx, (body.w - tx).max(0.0), body.y + 6.0, 18.0), &tr_.to_newick(), 11.5, Font::Mono, t.muted);
+                    let tp = ui.panel(Rect::new(body.x, body.y + 40.0, body.w, (body.h - 40.0).max(160.0)), &tr("Phylogenetic Tree (Neighbor-Joining / Newick)"));
+                    draw_tree(ui, tp, tr_);
                 }
             }
             4 => {
                 let es = balgo::entries();
-                let (list, out) = ui.lead(body, 300.0);
+                let (list, out) = ui.lead(body, 316.0);
                 let out = out.pad(10.0, 0.0, 10.0, 0.0);
-                let row_h = 22.0f32;
+                let row_h = 44.0f32;
                 let max_scroll = (es.len() as f32 * row_h - list.h).max(0.0);
                 if ui.hover(list) && ui.input.scroll.1 != 0.0 {
                     self.algo_scroll = (self.algo_scroll - ui.input.scroll.1).clamp(0.0, max_scroll);
@@ -1981,39 +2194,57 @@ impl View for Bio {
                     if y + row_h < list.y || y > list.bottom() {
                         continue;
                     }
-                    let rr = Rect::new(list.x, y, list.w - 10.0, row_h - 2.0);
-                    if k == self.algo_pick {
-                        ui.canvas.fill_round_rect(rr, 4.0, t.wash);
+                    let rr = Rect::new(list.x, y, list.w - 8.0, row_h - 6.0);
+                    let on = k == self.algo_pick;
+                    let hov = ui.hover(rr);
+                    let col = bio_algo_color(&e.id, t.dark);
+                    ui.canvas.fill_round_rect(
+                        rr,
+                        8.0,
+                        if on { t.surface.mix(col, if t.dark { 0.18 } else { 0.09 }) } else if hov { t.surface.mix(col, if t.dark { 0.08 } else { 0.04 }) } else { t.surface },
+                    );
+                    ui.canvas.stroke_round_rect(
+                        rr,
+                        8.0,
+                        if on { 1.3 } else { 1.0 },
+                        if on { col.with_alpha(0.75) } else if hov { col.with_alpha(0.40) } else { t.border.with_alpha(0.60) },
+                    );
+                    if on {
+                        let rail = ui.at(rr, 2.0, 3.0, rr.y + 7.0, rr.h - 14.0);
+                        ui.canvas.fill_round_rect(rail, 1.5, col);
+                    }
+                    let ic = ui.at(rr, 9.0, 24.0, rr.y + 7.0, 24.0);
+                    ui.canvas.fill_round_rect(ic, 6.0, col.with_alpha(if on { if t.dark { 0.28 } else { 0.16 } } else if t.dark { 0.15 } else { 0.09 }));
+                    draw_bio_algo_icon(ui.canvas, ic.inset(4.5), &e.id, col);
+                    ui.label(ui.at(rr, 40.0, (rr.w - 48.0).max(40.0), rr.y + 9.0, 19.0), &crate::lang::tr_dyn(&e.name), 11.5, if on { Font::Bold } else { Font::Medium }, if on { col } else { t.ink });
+                    if hov {
+                        ui.set_cursor(Cursor::Hand);
                     }
                     if ui.clicked(rr) {
                         self.algo_pick = k;
                         self.algo_out = None;
                     }
-                    ui.label(rr.pad(8.0, 2.0, 0.0, 0.0), &crate::lang::tr_dyn(&e.name), 12.0, if k == self.algo_pick { Font::Bold } else { Font::Regular }, t.ink);
                 }
                 ui.canvas.pop_clip();
                 if self.algo_out.is_none() && self.algo_pick < es.len() {
                     self.run_algo(self.algo_pick, &algo::Input::default());
                 }
                 if let (Some(e), Some(run)) = (es.get(self.algo_pick), &self.algo_out) {
-                    let mut y = out.y;
-                    ui.label(Rect::new(out.x, y, out.w, 20.0), &format!("{} · {}", crate::lang::tr_dyn(&e.name), crate::lang::tr_dyn(&e.problem)), 15.0, Font::Bold, t.ink);
-                    y += 24.0;
-                    // The beginner description is translated; the "how" sentence stays English data.
+                    let op = ui.panel(out, &format!("{} · {}", crate::lang::tr_dyn(&e.name), crate::lang::tr_dyn(&e.problem)));
+                    let mut y = op.y;
                     let about = if crate::lang::code() == "en" { format!("{} {}", e.about[0], e.about[1]) } else { crate::lang::tr_dyn(&e.about[0]) };
-                    y += ui.paragraph(Rect::new(out.x, y, out.w.min(720.0), 40.0), &about, 12.5, Font::Regular, t.ink2) + 8.0;
-                    ui.label(Rect::new(out.x, y, out.w, 18.0), &trf("{} steps traced · {} operations · {} ms", &[&run.steps.len(), &run.counters.total(), &format!("{:.2}", run.ms)]), 12.0, Font::Regular, t.muted);
+                    y += ui.paragraph(Rect::new(op.x, y, op.w.min(720.0), 40.0), &about, 12.0, Font::Regular, t.ink2) + 8.0;
+                    ui.label(Rect::new(op.x, y, op.w, 18.0), &trf("{} steps traced · {} operations · {} ms", &[&run.steps.len(), &run.counters.total(), &format!("{:.2}", run.ms)]), 11.5, Font::Mono, t.muted);
                     y += 22.0;
                     let res = match &run.out {
                         Ok(j) => j.to_compact(),
                         Err(e) => e.clone(),
                     };
-                    y += ui.paragraph(Rect::new(out.x, y, out.w.min(720.0), 40.0), &res.chars().take(600).collect::<String>(), 12.0, Font::Mono, t.ink) + 10.0;
-                    // Replay: step through the recorded trace.
+                    y += ui.paragraph(Rect::new(op.x, y, op.w.min(720.0), 40.0), &res.chars().take(600).collect::<String>(), 11.5, Font::Mono, t.ink) + 10.0;
                     let ns = run.steps.len();
                     let cur = self.replay.unwrap_or(ns.saturating_sub(1)).min(ns.saturating_sub(1));
                     if ns > 1 {
-                        let mut x = out.x;
+                        let mut x = op.x;
                         for (lab, d) in [("⏮", -(ns as i64)), ("◀", -1i64), ("▶", 1), ("⏭", ns as i64)] {
                             if ui.button(Rect::new(x, y, 34.0, 26.0), lab, ButtonKind::Normal) {
                                 self.replay = Some((cur as i64 + d).clamp(0, ns as i64 - 1) as usize);
@@ -2024,9 +2255,9 @@ impl View for Bio {
                         y += 32.0;
                     }
                     if let Some(st) = run.steps.get(cur) {
-                        ui.label(Rect::new(out.x, y, out.w, 18.0), &st.note, 12.0, Font::Bold, t.ink2);
+                        ui.label(Rect::new(op.x, y, op.w, 18.0), &st.note, 12.0, Font::Bold, t.ink2);
                         y += 22.0;
-                        draw_frame(ui, Rect::new(out.x, y, out.w, out.bottom() - y), &st.frame);
+                        draw_frame(ui, Rect::new(op.x, y, op.w, (op.bottom() - y).max(80.0)), &st.frame);
                     }
                 }
             }
@@ -2046,7 +2277,7 @@ impl View for Bio {
                 }
                 let enter2 = ui.text_field(id("bio-esm-seq"), ui.at(body, path_w + ch_w + 16.0, seq_w, body.y, 32.0), &mut self.esm_seq, &tr("Protein sequence"));
                 let running_esm = self.esm_job.is_some();
-                if ui.button_enabled(ui.at(body, body.w - go_w, go_w, body.y, 32.0), &go, ButtonKind::Primary, !running_esm) || (!running_esm && (enter1 || enter2)) {
+                if ui.button_enabled(ui.at(body, body.w - go_w, go_w, body.y, 32.0), &go, ButtonKind::Primary, !running_esm && !self.esm_path.trim().is_empty()) || (!running_esm && !self.esm_path.trim().is_empty() && (enter1 || enter2)) {
                     self.start_esm();
                 }
                 if let Some(job) = self.esm_job.as_ref() {
@@ -2067,7 +2298,11 @@ impl View for Bio {
                         ui.label(Rect::new(body.x + half + 20.0, y + 22.0 + k as f32 * cell, 14.0, cell), &a.to_string(), (cell * 0.8).min(11.0), Font::Mono, t.muted);
                     }
                 } else {
-                    super::empty(ui, Rect::new(body.x, body.y + 50.0, body.w, 200.0), &tr("No protein model"), &tr("Give the folder of an ESM-2 style checkpoint (config.json, model.safetensors, vocab.txt)."));
+                    let bp_r = Rect::new(body.x, body.y + 46.0, body.w, (body.h - 46.0).max(200.0));
+                    if draw_esm_blueprint(ui, bp_r, bio_tab_color(5, t.dark)) {
+                        self.choosing = true;
+                        modeldive_ui::request_open_dir();
+                    }
                 }
             }
         }
@@ -2362,6 +2597,313 @@ impl Bio {
         sc.edges = edges;
         Some(sc)
     }
+}
+
+/// Distinct semantic accent color per Bioinformatics workspace tab.
+fn bio_tab_color(idx: usize, dark: bool) -> Color {
+    match idx {
+        0 => if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0d9488) }, // Files (Teal)
+        1 => if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) }, // Alignment (Blue)
+        2 => if dark { Color::hex(0x818cf8) } else { Color::hex(0x4f46e5) }, // Structure (Indigo)
+        3 => if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) }, // Tree (Emerald)
+        4 => if dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) }, // Algorithms (Violet)
+        5 => if dark { Color::hex(0xfb7185) } else { Color::hex(0xe11d48) }, // Protein model (Rose)
+        _ => if dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) }, // Genome browser (Amber)
+    }
+}
+
+/// Bespoke pure-vector icon for each Bioinformatics workspace tab.
+fn draw_bio_tab_icon(c: &mut Canvas, r: Rect, idx: usize, col: Color) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let k = (r.w.min(r.h) / 16.0).max(0.75);
+    match idx {
+        0 => {
+            // Files / DNA double helix.
+            let mut s1 = [(0.0f32, 0.0f32); 7];
+            let mut s2 = [(0.0f32, 0.0f32); 7];
+            for i in 0..7 {
+                let u = i as f32 / 6.0;
+                let x = cx - 5.2 * k + u * 10.4 * k;
+                let amp = (u * std::f32::consts::TAU).sin() * 3.8 * k;
+                s1[i] = (x, cy - amp);
+                s2[i] = (x, cy + amp);
+                if i == 1 || i == 3 || i == 5 {
+                    c.line(x, cy - amp, x, cy + amp, 1.0, col.with_alpha(0.50));
+                }
+            }
+            c.polyline(&s1, 1.35, col);
+            c.polyline(&s2, 1.35, col.with_alpha(0.75));
+        }
+        1 => {
+            // Alignment: paired base blocks.
+            for (i, w) in [4.2f32, 3.0, 2.2].iter().enumerate() {
+                let x = cx - 5.2 * k + i as f32 * 3.8 * k;
+                c.fill_round_rect(Rect::new(x, cy - 4.4 * k, *w * k, 3.0 * k), 0.9, col);
+                c.fill_round_rect(Rect::new(x, cy + 1.4 * k, *w * k, 3.0 * k), 0.9, col.with_alpha(0.65));
+                c.line(x + *w * 0.5 * k, cy - 1.2 * k, x + *w * 0.5 * k, cy + 1.2 * k, 1.0, col.with_alpha(0.55));
+            }
+        }
+        2 => {
+            // Structure: 3-D protein fold ribbon / hexagon atom ring.
+            c.polyline(&[(cx, cy - 5.2 * k), (cx + 4.6 * k, cy - 2.4 * k), (cx + 4.6 * k, cy + 2.6 * k), (cx, cy + 5.2 * k), (cx - 4.6 * k, cy + 2.6 * k), (cx - 4.6 * k, cy - 2.4 * k), (cx, cy - 5.2 * k)], 1.25, col);
+            c.fill_circle(cx, cy - 5.2 * k, 1.5 * k, col);
+            c.fill_circle(cx + 4.6 * k, cy + 2.6 * k, 1.5 * k, col);
+            c.fill_circle(cx - 4.6 * k, cy + 2.6 * k, 1.5 * k, col);
+        }
+        3 => {
+            // Tree: phylogenetic clade branches.
+            c.line(cx - 5.2 * k, cy, cx - 1.4 * k, cy, 1.3, col);
+            c.polyline(&[(cx + 3.6 * k, cy - 4.0 * k), (cx - 1.4 * k, cy - 4.0 * k), (cx - 1.4 * k, cy + 4.0 * k), (cx + 3.6 * k, cy + 4.0 * k)], 1.25, col);
+            c.fill_circle(cx + 4.0 * k, cy - 4.0 * k, 1.6 * k, col);
+            c.fill_circle(cx + 4.0 * k, cy + 4.0 * k, 1.6 * k, col);
+        }
+        4 => {
+            // Algorithms: traced matrix / DP path.
+            c.stroke_round_rect(Rect::new(cx - 4.8 * k, cy - 4.8 * k, 9.6 * k, 9.6 * k), 1.6, 1.15, col.with_alpha(0.65));
+            c.polyline(&[(cx - 3.2 * k, cy - 3.0 * k), (cx - 0.4 * k, cy - 0.2 * k), (cx + 1.0 * k, cy + 2.8 * k), (cx + 3.2 * k, cy + 3.0 * k)], 1.5, col);
+        }
+        5 => {
+            // Protein model: neural contact grid + sparkle.
+            for dx in [-3.2f32, 0.0, 3.2] {
+                for dy in [-3.2f32, 0.0, 3.2] {
+                    let diag = (dx - dy).abs() < 0.1;
+                    c.fill_circle(cx + dx * k, cy + dy * k, if diag { 1.4 * k } else { 0.9 * k }, col.with_alpha(if diag { 1.0 } else { 0.45 }));
+                }
+            }
+        }
+        _ => {
+            // Genome browser: stacked coordinate tracks.
+            c.fill_round_rect(Rect::new(cx - 5.2 * k, cy - 4.2 * k, 6.2 * k, 2.2 * k), 0.8, col);
+            c.fill_round_rect(Rect::new(cx - 1.2 * k, cy - 1.0 * k, 6.4 * k, 2.2 * k), 0.8, col.with_alpha(0.75));
+            c.fill_round_rect(Rect::new(cx - 4.2 * k, cy + 2.2 * k, 8.2 * k, 2.2 * k), 0.8, col.with_alpha(0.55));
+        }
+    }
+}
+
+/// Icon-equipped horizontal mode switcher bar for Bioinformatics (single-line, RTL-safe).
+fn draw_bio_mode_bar(ui: &mut Ui, r: Rect, active: usize) -> Option<usize> {
+    let t = ui.theme.clone();
+    let subs = [
+        tr("Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB"),
+        tr("Align DNA, RNA, or protein sequences with interactive DP tracing"),
+        tr("Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts"),
+        tr("Visualise Neighbor-Joining & Newick phylogenetic trees"),
+        tr("Run and step through 33 built-in bioinformatics algorithms"),
+        tr("Predict residue contacts & mutational effects with ESM-2"),
+        tr("Browse genomic reference tracks, aligned reads & variants"),
+    ];
+    let items: Vec<(String, String, Color, f32)> = TABS
+        .iter()
+        .enumerate()
+        .map(|(i, &name)| {
+            let lbl = tr(name);
+            let col = bio_tab_color(i, t.dark);
+            let w = (ui.text_width(&lbl, 12.0, Font::Bold) + 40.0).max(88.0);
+            (lbl, subs[i].clone(), col, w)
+        })
+        .collect();
+    let total_w: f32 = items.iter().map(|it| it.3).sum::<f32>() + (items.len().saturating_sub(1)) as f32 * 7.0;
+    let mut picked = None;
+    crate::components::hstrip(ui, id("bio-mode-tabs"), r, total_w, t.page, |ui, sr, sx| {
+        let mut ox = 0.0f32;
+        for (i, (lbl, sub, col, w)) in items.iter().enumerate() {
+            let cr = ui.at(sr, ox - sx, *w, sr.y + 1.0, 34.0);
+            let on = i == active;
+            let hov = ui.hover(cr);
+            ui.canvas.fill_round_rect(
+                cr,
+                9.0,
+                if on { col.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else if hov { t.surface.mix(*col, if t.dark { 0.10 } else { 0.05 }) } else { t.surface },
+            );
+            ui.canvas.stroke_round_rect(
+                cr,
+                9.0,
+                if on { 1.35 } else { 1.0 },
+                if on { col.with_alpha(0.78) } else if hov { col.with_alpha(0.42) } else { t.border.with_alpha(0.70) },
+            );
+            let ic = ui.at(cr, 9.0, 16.0, cr.y + 9.0, 16.0);
+            draw_bio_tab_icon(ui.canvas, ic, i, if on || hov { *col } else { t.muted });
+            ui.label(
+                ui.at(cr, 30.0, (cr.w - 36.0).max(24.0), cr.y + 8.0, 18.0),
+                lbl,
+                12.0,
+                if on { Font::Bold } else { Font::Medium },
+                if on { *col } else if hov { t.ink } else { t.ink2 },
+            );
+            if hov {
+                ui.set_cursor(Cursor::Hand);
+                ui.tooltip(cr, sub.clone());
+            }
+            if ui.clicked(cr) | ui.a11y_control(modeldive_ui::a11y::Role::Tab, cr, lbl, on) {
+                picked = Some(i);
+            }
+            ox += *w + 7.0;
+        }
+    });
+    picked
+}
+
+/// Pure-vector glowing DNA double-helix & molecular node artwork for the Bioinformatics hero banner.
+fn draw_bio_hero_art(c: &mut Canvas, r: Rect, teal: Color, indigo: Color, dark: bool) {
+    let mid_y = r.y + r.h * 0.5;
+    let amp = (r.h * 0.34).min(30.0);
+    let pad = 12.0;
+    let w = (r.w - 2.0 * pad).max(60.0);
+
+    // Subtle soft ambient orbital glow behind the helix.
+    c.fill_circle(r.x + r.w * 0.52, mid_y, r.h * 0.48, teal.with_alpha(if dark { 0.12 } else { 0.08 }));
+    c.fill_circle(r.x + r.w * 0.68, mid_y - 6.0, r.h * 0.36, indigo.with_alpha(if dark { 0.12 } else { 0.07 }));
+
+    let steps = 28usize;
+    let mut strand_a = Vec::with_capacity(steps + 1);
+    let mut strand_b = Vec::with_capacity(steps + 1);
+    for i in 0..=steps {
+        let u = i as f32 / steps as f32;
+        let x = r.x + pad + u * w;
+        let phase = u * std::f32::consts::TAU * 1.65;
+        let ya = mid_y + phase.sin() * amp;
+        let yb = mid_y - phase.sin() * amp;
+        strand_a.push((x, ya));
+        strand_b.push((x, yb));
+        if i % 3 == 1 {
+            let rung_col = if (i / 3) % 2 == 0 { teal } else { indigo };
+            c.line(x, ya, x, yb, 1.3, rung_col.with_alpha(if dark { 0.55 } else { 0.42 }));
+            c.fill_circle(x, ya, 3.0, teal);
+            c.fill_circle(x, yb, 3.0, indigo);
+        }
+    }
+    c.polyline(&strand_a, 2.2, teal);
+    c.polyline(&strand_b, 2.2, indigo);
+}
+
+/// Bespoke vector icon for database hub cards (0 = AlphaFold, 1 = RCSB PDB, 2 = UniProt, 3 = Local Formats).
+fn draw_bio_db_icon(c: &mut Canvas, r: Rect, kind: u8, col: Color) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let k = (r.w.min(r.h) / 18.0).max(0.7);
+    match kind {
+        0 => {
+            // AlphaFold ribbon loop.
+            let mut pts = [(0.0f32, 0.0f32); 9];
+            for (i, pt) in pts.iter_mut().enumerate() {
+                let u = i as f32 / 8.0;
+                *pt = (cx - 6.4 * k + u * 12.8 * k, cy - (u * std::f32::consts::TAU * 1.25).sin() * 4.8 * k);
+            }
+            c.polyline(&pts, 2.0, col);
+            c.fill_circle(pts[2].0, pts[2].1, 2.0 * k, col);
+            c.fill_circle(pts[6].0, pts[6].1, 2.0 * k, col);
+        }
+        1 => {
+            // RCSB PDB 3-D crystal cube.
+            c.polyline(&[(cx, cy - 6.4 * k), (cx + 5.8 * k, cy - 3.0 * k), (cx + 5.8 * k, cy + 3.2 * k), (cx, cy + 6.4 * k), (cx - 5.8 * k, cy + 3.2 * k), (cx - 5.8 * k, cy - 3.0 * k), (cx, cy - 6.4 * k)], 1.5, col);
+            c.line(cx, cy - 0.2 * k, cx, cy + 6.2 * k, 1.3, col.with_alpha(0.70));
+            c.line(cx, cy - 0.2 * k, cx + 5.6 * k, cy - 3.0 * k, 1.3, col.with_alpha(0.70));
+            c.line(cx, cy - 0.2 * k, cx - 5.6 * k, cy - 3.0 * k, 1.3, col.with_alpha(0.70));
+        }
+        2 => {
+            // UniProt knowledgebase search + sequence bars.
+            c.stroke_circle(cx - 1.5 * k, cy - 1.4 * k, 4.4 * k, 1.5, col);
+            c.line(cx + 1.8 * k, cy + 1.9 * k, cx + 5.6 * k, cy + 5.6 * k, 1.8, col);
+            c.fill_circle(cx - 1.5 * k, cy - 1.4 * k, 1.6 * k, col.with_alpha(0.7));
+        }
+        _ => {
+            // Local file formats: stacked folders/layers.
+            c.stroke_round_rect(Rect::new(cx - 5.2 * k, cy - 4.6 * k, 10.4 * k, 9.2 * k), 1.8, 1.3, col);
+            c.line(cx - 2.8 * k, cy - 1.2 * k, cx + 2.8 * k, cy - 1.2 * k, 1.2, col);
+            c.line(cx - 2.8 * k, cy + 1.8 * k, cx + 1.8 * k, cy + 1.8 * k, 1.2, col.with_alpha(0.7));
+        }
+    }
+}
+
+fn bio_base_color(ch: char, dark: bool) -> Color {
+    match ch.to_ascii_uppercase() {
+        'A' => if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) },
+        'T' | 'U' => if dark { Color::hex(0xfb7185) } else { Color::hex(0xe11d48) },
+        'G' => if dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) },
+        'C' => if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) },
+        '-' => if dark { Color::hex(0x94a3b8) } else { Color::hex(0x64748b) },
+        _ => if dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) },
+    }
+}
+
+fn bio_algo_color(aid: &str, dark: bool) -> Color {
+    if aid.contains("wunsch") || aid.contains("waterman") || aid.contains("gotoh") || aid.contains("banded") || aid.contains("msa") || aid.contains("blast") {
+        bio_tab_color(1, dark)
+    } else if aid.contains("upgma") || aid.contains("neighbor") || aid.contains("phylogeny") {
+        bio_tab_color(3, dark)
+    } else if aid.contains("plddt") || aid.contains("pae") || aid.contains("tm_") || aid.contains("lddt") || aid.contains("dssp") || aid.contains("contact") || aid.contains("foldseek") || aid.contains("kabsch") || aid.contains("physico") {
+        bio_tab_color(2, dark)
+    } else if aid.contains("viterbi") || aid.contains("hmm") || aid.contains("forward") || aid.contains("gibbs") {
+        bio_tab_color(5, dark)
+    } else if aid.contains("nussinov") || aid.contains("zuker") {
+        bio_tab_color(0, dark)
+    } else {
+        bio_tab_color(4, dark)
+    }
+}
+
+fn draw_bio_algo_icon(c: &mut Canvas, r: Rect, aid: &str, col: Color) {
+    let kind = if aid.contains("upgma") || aid.contains("neighbor") || aid.contains("phylogeny") {
+        3
+    } else if aid.contains("plddt") || aid.contains("pae") || aid.contains("tm_") || aid.contains("lddt") || aid.contains("dssp") || aid.contains("contact") || aid.contains("foldseek") || aid.contains("kabsch") {
+        2
+    } else if aid.contains("wunsch") || aid.contains("waterman") || aid.contains("gotoh") || aid.contains("banded") || aid.contains("msa") || aid.contains("blast") {
+        1
+    } else if aid.contains("viterbi") || aid.contains("hmm") || aid.contains("forward") || aid.contains("gibbs") {
+        5
+    } else {
+        4
+    };
+    draw_bio_tab_icon(c, r, kind, col);
+}
+
+/// Visual ESM-2 Protein Language Model blueprint card shown before a checkpoint is chosen.
+fn draw_esm_blueprint(ui: &mut Ui, r: Rect, accent: Color) -> bool {
+    let t = ui.theme.clone();
+    let p = ui.panel(r, &tr("ESM-2 Protein Language Model Studio"));
+    let mut choose_clicked = false;
+    ui.scroll(id("bio-esm-blueprint"), p, |ui, a| {
+        let mut y = a.y;
+        let aw = (a.w - 6.0).max(200.0);
+
+        // 3-stage pipeline graphic.
+        let diag = Rect::new(a.x, y, aw, 124.0);
+        ui.canvas.fill_round_rect(diag, 10.0, accent.with_alpha(if t.dark { 0.12 } else { 0.055 }));
+        ui.canvas.stroke_round_rect(diag, 10.0, 1.0, accent.with_alpha(0.30));
+        let pad = 16.0;
+        let bw = ((aw - 2.0 * pad - 60.0) / 3.0).max(80.0);
+        let b1 = ui.at(diag, pad, bw, diag.y + 20.0, 62.0);
+        let b2 = ui.at(diag, pad + bw + 30.0, bw, diag.y + 20.0, 62.0);
+        let b3 = ui.at(diag, pad + 2.0 * (bw + 30.0), bw, diag.y + 20.0, 62.0);
+        for (box_r, title, sub, hi) in [
+            (b1, tr("Amino Acid Sequence"), "MKTAYIAKQRQ…", false),
+            (b2, tr("ESM-2 Transformer"), "Attention heads", true),
+            (b3, tr("Contacts & Mutations"), "2-D map + 20-AA Δlog p", true),
+        ] {
+            ui.canvas.fill_round_rect(box_r, 8.5, if hi { accent.with_alpha(if t.dark { 0.22 } else { 0.11 }) } else { t.surface });
+            ui.canvas.stroke_round_rect(box_r, 8.5, if hi { 1.3 } else { 1.0 }, if hi { accent.with_alpha(0.75) } else { t.border });
+            ui.label_center(Rect::new(box_r.x + 6.0, box_r.y + 13.0, box_r.w - 12.0, 16.0), &title, 11.5, Font::Bold, if hi { accent } else { t.ink });
+            ui.label_center(Rect::new(box_r.x + 6.0, box_r.y + 34.0, box_r.w - 12.0, 15.0), sub, 10.0, Font::Mono, t.muted);
+        }
+        let my = diag.y + 51.0;
+        for (left_b, right_b) in [(b1, b2), (b2, b3)] {
+            let (x0, x1) = if left_b.x < right_b.x { (left_b.right() + 4.0, right_b.x - 4.0) } else { (left_b.x - 4.0, right_b.right() + 4.0) };
+            let dir = if x1 > x0 { 1.0 } else { -1.0 };
+            ui.canvas.line(x0, my, x1, my, 1.5, accent);
+            ui.canvas.polyline(&[(x1 - 5.0 * dir, my - 3.5), (x1, my), (x1 - 5.0 * dir, my + 3.5)], 1.5, accent);
+        }
+        ui.label(ui.at(diag, pad, aw - 2.0 * pad, diag.y + 94.0, 18.0), &tr("Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally."), 10.5, Font::Regular, t.muted);
+        y += diag.h + 16.0;
+
+        let lbl = tr("Choose ESM-2 Checkpoint Folder…");
+        let lw = ui.button_width(&lbl).clamp(210.0, 290.0);
+        if ui.button(ui.at(Rect::new(a.x, y, aw, 34.0), 0.0, lw, y, 34.0), &lbl, ButtonKind::Primary) {
+            choose_clicked = true;
+        }
+        y + 42.0 - a.y
+    });
+    choose_clicked
 }
 
 #[cfg(test)]

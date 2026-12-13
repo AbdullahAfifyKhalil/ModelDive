@@ -5,7 +5,7 @@
 //! numbered steps, and `>` tip callouts) renders above everything at the end of `Studio::frame`.
 //! Zero allocations occur unless the pointer is actually hovering an `ⓘ` icon.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{Cursor, Font, Ui};
@@ -21,6 +21,7 @@ struct PendingHelp {
 
 thread_local! {
     static HOVERED: RefCell<Option<PendingHelp>> = const { RefCell::new(None) };
+    static ENABLED: Cell<bool> = const { Cell::new(true) };
 }
 
 /// Clear any stale hover state at the start of a frame.
@@ -28,9 +29,20 @@ pub fn begin_frame() {
     HOVERED.with(|h| *h.borrow_mut() = None);
 }
 
+/// Enable or disable `ⓘ` hover icons and floating Markdown explanation cards for the current frame.
+pub fn set_enabled(on: bool) {
+    ENABLED.with(|e| e.set(on));
+    if !on {
+        begin_frame();
+    }
+}
+
 /// Draw a crisp 16×16 circular `ⓘ` icon centered inside `r`. When hovered, queues a rich
 /// Markdown explanation card to render above the frame.
 pub fn info(ui: &mut Ui, r: Rect, title: &str, markdown: impl FnOnce() -> String) {
+    if !ENABLED.with(Cell::get) {
+        return;
+    }
     let t = ui.theme.clone();
     let cx = r.x + r.w * 0.5;
     let cy = r.y + r.h * 0.5;
@@ -141,6 +153,15 @@ pub fn view_guide(title: &str, subtitle: &str) -> String {
         ),
         "Datasets" | "Datasets 3-D" => format!(
             "### {what}\n{desc}\n### {how}\n1. Drop or open any `JSONL`, `CSV`, `Parquet`, `Arrow`, or Kaggle dataset.\n2. Filter columns, check distributions, and spot duplicates or contamination.\n3. Explore embeddings interactively in **Datasets 3-D**."
+        ),
+        "Overview" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Check the top summary strip for **parameter count**, **architecture**, **context window**, and **quantisation**.\n2. Scan layer health and memory footprint to verify how comfortably the model fits on your machine.\n3. Jump straight into **Live**, **Attention**, or **Convert** from the sidebar or quick actions.\n> Everything is read straight from the local weights with zero cloud uploads."
+        ),
+        "Tutorial" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Pick any visual lesson card — start with **How a neural network turns words into predictions**.\n2. Press **Play** or step through the live animation to watch tokens, embeddings, and probabilities update in real time.\n3. Open the **Visual Glossary** tab anytime to explore 100+ AI concepts with interactive diagrams.\n> Works completely offline without downloading a model."
+        ),
+        "Model zoo" => format!(
+            "### {what}\n{desc}\n### {how}\n1. Browse curated open-weight models filtered by **task**, **size**, and **hardware fit** for your computer.\n2. Compare parameter size and estimated RAM before downloading.\n3. Click **Download & Open** to fetch directly from Hugging Face into ModelDive."
         ),
         "Hardware" => format!(
             "### {what}\n{desc}\n### {how}\n1. Inspect your CPU cores, unified/GPU memory, and bandwidth headroom.\n2. Check which quantisation presets (`Q4_K_M`, `Q8_0`, `BF16`) fit comfortably in RAM."
@@ -356,6 +377,9 @@ fn layout_markdown(ui: &mut Ui, x: f32, y: f32, w: f32, blocks: &[Block<'_>], dr
 /// Draw the hovered Markdown help card above everything at the end of `Studio::frame`.
 pub fn draw_card(ui: &mut Ui) {
     let pending = HOVERED.with(|h| h.borrow_mut().take());
+    if !ENABLED.with(Cell::get) {
+        return;
+    }
     let Some(p) = pending else { return };
     let t = ui.theme.clone();
     let (win_w, win_h) = ui.canvas.size();
@@ -432,7 +456,20 @@ mod tests {
         let mut state = UiState::default();
         let mut ui = Ui { canvas: &mut canvas, text: &mut text, theme: &theme, input: &input, state: &mut state, blocked: None };
         begin_frame();
+        set_enabled(true);
         info(&mut ui, Rect::new(42.0, 42.0, 16.0, 16.0), "Convert", || view_guide("Convert", "Quantise models"));
         draw_card(&mut ui);
+
+        // When disabled, hovering `info` must not evaluate the Markdown closure or queue a card.
+        begin_frame();
+        set_enabled(false);
+        let mut ran = false;
+        info(&mut ui, Rect::new(42.0, 42.0, 16.0, 16.0), "Convert", || {
+            ran = true;
+            String::from("should not run")
+        });
+        assert!(!ran);
+        assert!(HOVERED.with(|h| h.borrow().is_none()));
+        set_enabled(true);
     }
 }

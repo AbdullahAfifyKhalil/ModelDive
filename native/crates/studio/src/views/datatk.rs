@@ -10,14 +10,15 @@ use std::sync::{Arc, Mutex};
 
 use modeldive_core::datatk::{self, chart, ops, profile, recipe, stream, Frame, History, Recipe};
 use modeldive_core::{obj, Json};
-use modeldive_ui::canvas::Rect;
-use modeldive_ui::{id, ButtonKind, Font, Ui};
+use modeldive_ui::canvas::{Color, Rect};
+use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
 use super::datatk_draw as draw;
 use super::View;
 use crate::components::act;
+use crate::components::motion_previews::{self, PreviewKind};
 use crate::jobs::Job;
-use crate::lang::{mark, tr, tr_dyn, trf};
+use crate::lang::{mark, tr, tr_dyn, tr_s, trf};
 use crate::{Ctx, ModelKind};
 
 /// Rows kept in memory for interactive steps (the whole file streams for profiles and runs).
@@ -825,28 +826,31 @@ impl View for DataPrep {
             self.pump();
         }
         let body = super::header(ui, r, &tr("Data prep"), &tr("Profile, clean, transform and chart data. Every step goes into a recipe you can undo, save, export as a pandas script and run over the whole file, however large."));
-        // Source bar.
-        let (bar, rest) = body.take_top(40.0);
+        // Framed Source Bar.
+        let (bar_wrap, rest) = body.take_top(50.0);
+        let bar_card = Rect::new(bar_wrap.x, bar_wrap.y, bar_wrap.w, 44.0);
+        ui.canvas.fill_round_rect(bar_card, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(bar_card, 10.0, 1.0, t.border);
+        let bar = bar_card.pad(10.0, 7.0, 10.0, 7.0);
         let l_choose = tr("Choose…");
         let l_undo = tr("Undo");
         let l_redo = tr("Redo");
-        let w0 = super::button_width(ui, &l_choose, 96.0);
-        let w1 = super::button_width(ui, &l_undo, 80.0);
-        let w2 = super::button_width(ui, &l_redo, 80.0);
-        let btn_total = (w0 + w1 + w2 + 12.0).min((bar.w * 0.55).max(300.0));
+        let w0 = super::button_width(ui, &l_choose, 92.0);
+        let w1 = super::button_width(ui, &l_undo, 74.0);
+        let w2 = super::button_width(ui, &l_redo, 74.0);
+        let btn_total = (w0 + w1 + w2 + 12.0).min((bar.w * 0.55).max(260.0));
         let (buttons, field) = bar.take_right(btn_total);
-        if act::text_field(ui, "open", id("dtk-path"), field.pad(0.0, 4.0, 8.0, 6.0), &mut self.path, &tr("data.csv, train.parquet, rows.jsonl…")) {
+        if act::text_field(ui, "open", id("dtk-path"), field.pad(0.0, 0.0, 8.0, 0.0), &mut self.path, &tr("data.csv, train.parquet, rows.jsonl…")) {
             let p = self.path.clone();
             self.open(&p);
         }
-        let br = buttons.pad(0.0, 4.0, 0.0, 6.0);
-        let s = (br.w - 12.0) / (w0 + w1 + w2).max(1.0);
+        let s = (buttons.w - 12.0) / (w0 + w1 + w2).max(1.0);
         let bw0 = w0 * s;
         let bw1 = w1 * s;
-        let bw2 = (br.w - 12.0 - bw0 - bw1).max(0.0);
-        let b0 = Rect::new(br.x, br.y, bw0, br.h);
-        let b1 = Rect::new(br.x + bw0 + 6.0, br.y, bw1, br.h);
-        let b2 = Rect::new(br.x + bw0 + bw1 + 12.0, br.y, bw2, br.h);
+        let bw2 = (buttons.w - 12.0 - bw0 - bw1).max(0.0);
+        let b0 = Rect::new(buttons.x, buttons.y, bw0, buttons.h);
+        let b1 = Rect::new(buttons.x + bw0 + 6.0, buttons.y, bw1, buttons.h);
+        let b2 = Rect::new(buttons.x + bw0 + bw1 + 12.0, buttons.y, bw2, buttons.h);
         if act::button(ui, "open", b0, &l_choose, ButtonKind::Normal) {
             self.choosing = true;
             modeldive_ui::request_open(false);
@@ -859,12 +863,68 @@ impl View for DataPrep {
         if act::button_enabled(ui, "redo", b2, &l_redo, ButtonKind::Normal, can_redo) {
             self.act(ctx, "redo", &Json::Null);
         }
-        let (tabs_r, rest) = rest.take_top(40.0);
+
+        // Single-line icon mode switcher bar (`hstrip` — crisp icons, never wraps!).
+        let (tabs_r, rest) = rest.take_top(42.0);
         let labels: Vec<String> = TABS.iter().map(|x| tr(x)).collect();
-        let lr: Vec<&str> = labels.iter().map(String::as_str).collect();
-        if let Some(k) = act::tabs(ui, "tab", tabs_r.pad(0.0, 4.0, 0.0, 8.0), &lr, self.tab) {
-            self.tab = k;
-        }
+        let tab_ws: Vec<f32> = labels.iter().map(|l| ui.text_width(l, 12.0, Font::Bold) + 42.0).collect();
+        let tab_tot: f32 = tab_ws.iter().sum::<f32>() + (TABS.len() - 1) as f32 * 8.0;
+        modeldive_ui::audit::bind("tab");
+        crate::components::hstrip(ui, id("dtk-mode-tabs"), Rect::new(tabs_r.x, tabs_r.y + 2.0, tabs_r.w, 34.0), tab_tot, t.page, |ui, sr, sx| {
+            let mut ox = 0.0f32;
+            for (i, (lbl, &w)) in labels.iter().zip(&tab_ws).enumerate() {
+                let tr_r = ui.at(sr, ox - sx, w, sr.y + 1.0, 32.0);
+                let active = self.tab == i;
+                let hov = ui.hover(tr_r);
+                ui.canvas.fill_round_rect(tr_r, 8.0, if active { t.series.with_alpha(if t.dark { 0.22 } else { 0.11 }) } else if hov { t.wash } else { t.surface });
+                ui.canvas.stroke_round_rect(tr_r, 8.0, 1.0, if active { t.series.with_alpha(0.55) } else { t.border });
+                if hov {
+                    ui.set_cursor(Cursor::Hand);
+                }
+                let col = if active { t.series_strong } else if hov { t.ink } else { t.ink2 };
+                let ic = ui.at(tr_r, 10.0, 14.0, tr_r.y + 9.0, 14.0);
+                let cx = ic.x + 7.0;
+                let cy = ic.y + 7.0;
+                match i {
+                    0 => {
+                        // Profile / table
+                        ui.canvas.stroke_round_rect(Rect::new(cx - 5.5, cy - 5.0, 11.0, 10.0), 1.5, 1.3, col);
+                        ui.canvas.line(cx - 5.5, cy - 1.5, cx + 5.5, cy - 1.5, 1.2, col);
+                    }
+                    1 => {
+                        // Clean & transform / funnel
+                        ui.canvas.polyline(&[(cx - 5.5, cy - 4.5), (cx + 5.5, cy - 4.5), (cx + 1.5, cy + 0.5), (cx + 1.5, cy + 5.0), (cx - 1.5, cy + 5.0), (cx - 1.5, cy + 0.5), (cx - 5.5, cy - 4.5)], 1.3, col);
+                    }
+                    2 => {
+                        // Charts / bars
+                        ui.canvas.fill_round_rect(Rect::new(cx - 5.5, cy, 2.8, 5.0), 1.0, col);
+                        ui.canvas.fill_round_rect(Rect::new(cx - 1.4, cy - 3.0, 2.8, 8.0), 1.0, col);
+                        ui.canvas.fill_round_rect(Rect::new(cx + 2.7, cy - 5.5, 2.8, 10.5), 1.0, col);
+                    }
+                    3 => {
+                        // Checks / checkmark circle
+                        ui.canvas.stroke_circle(cx, cy, 5.5, 1.3, col);
+                        ui.canvas.line(cx - 2.4, cy + 0.2, cx - 0.6, cy + 2.2, 1.3, col);
+                        ui.canvas.line(cx - 0.6, cy + 2.2, cx + 2.8, cy - 2.0, 1.3, col);
+                    }
+                    4 => {
+                        // Review labels / tag
+                        ui.canvas.stroke_round_rect(Rect::new(cx - 5.5, cy - 4.0, 11.0, 8.0), 2.0, 1.3, col);
+                        ui.canvas.fill_circle(cx - 2.5, cy, 1.3, col);
+                    }
+                    _ => {
+                        // Recipe / code brackets
+                        ui.canvas.polyline(&[(cx - 2.0, cy - 4.0), (cx - 5.5, cy), (cx - 2.0, cy + 4.0)], 1.35, col);
+                        ui.canvas.polyline(&[(cx + 2.0, cy - 4.0), (cx + 5.5, cy), (cx + 2.0, cy + 4.0)], 1.35, col);
+                    }
+                }
+                ui.label(ui.at(tr_r, 29.0, (tr_r.w - 36.0).max(20.0), tr_r.y, tr_r.h), lbl, 12.0, if active { Font::Bold } else { Font::Medium }, col);
+                if ui.clicked(tr_r) | ui.a11y_control(modeldive_ui::a11y::Role::Tab, tr_r, lbl, active) {
+                    self.tab = i;
+                }
+                ox += w + 8.0;
+            }
+        });
         let mut rest = rest;
         if let Some(n) = self.notice.clone() {
             let (nr, r2) = rest.take_top(24.0);
@@ -886,23 +946,140 @@ impl View for DataPrep {
             return;
         }
         if self.hist.is_none() {
-            let inner = rest.inset(28.0);
-            let tw = inner.w.min(540.0);
-            let bx = inner.x + (inner.w - tw) * 0.5;
-            let title = tr("No data open");
-            let msg = tr("Open a CSV, TSV, JSONL, JSON, Parquet or Arrow file, drop one here — or load the built-in sample database in one click to try profiling, cleaning, and charts right away.");
-            let mh = ui.paragraph_height(tw, &msg, 13.0, Font::Regular);
-            let demo_l = tr("Load sample database (Instant offline)");
-            let choose_l = tr("Choose file…");
-            let hf_l = tr("Hugging Face Datasets");
-            let kg_l = tr("Kaggle Databases");
-            let dw = (ui.button_width(&demo_l) + 6.0).min(tw);
-            let cw = ui.button_width(&choose_l).min(tw);
-            let by = inner.y + ((inner.h - (28.0 + mh + 96.0)) * 0.35).max(8.0);
-            ui.label(Rect::new(bx, by, tw, 24.0), &title, 16.0, Font::Bold, t.ink);
-            let ph = ui.paragraph(Rect::new(bx, by + 30.0, tw, mh + 8.0), &msg, 13.0, Font::Regular, t.ink2);
-            let mut y = by + 42.0 + ph;
-            if ui.button(Rect::new(bx, y, dw, 32.0), &demo_l, ButtonKind::Primary) {
+            let guide = motion_previews::guide_for("Data prep");
+            let accent = Color::hex(guide.accent_hex);
+            let mut do_demo = false;
+            let mut do_choose = false;
+            let mut open_ds: Option<&'static str> = None;
+            ui.scroll(id("dtk-empty-scroll"), rest, |ui, a| {
+                let col_w = a.w.max(240.0);
+                let stacked = col_w < 680.0;
+                let cpad = 18.0;
+                let inner_w = (col_w - cpad * 2.0).max(200.0);
+                let stage_w = if stacked { inner_w } else { (inner_w * 0.44).clamp(240.0, 380.0) };
+                let info_w = if stacked { inner_w } else { (inner_w - stage_w - 22.0).max(220.0) };
+                let head = tr_s(guide.headline);
+                let sum = tr_s(guide.summary);
+                let hlines = ui.text.wrap(head, info_w, 16.5, Font::Bold, ui.canvas.scale);
+                let hh = hlines.len().max(1) as f32 * 22.0;
+                let slines = ui.text.wrap(sum, info_w, 12.5, Font::Regular, ui.canvas.scale);
+                let sh = slines.len().max(1) as f32 * 18.5;
+                let bh: f32 = guide.bullets.iter().map(|b| ui.text.wrap(tr_s(b), (info_w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale).len().max(1) as f32 * 17.5 + 4.0).sum();
+                let info_h = 26.0 + hh + 6.0 + sh + 10.0 + bh;
+                let stage_h = if stacked { 172.0 } else { info_h.max(200.0) };
+                let top_h = if stacked { stage_h + 16.0 + info_h } else { stage_h.max(info_h) };
+                let hero_h = cpad + top_h + 18.0 + 34.0 + cpad;
+                let hero = Rect::new(a.x, a.y + 4.0, col_w, hero_h);
+                ui.canvas.fill_round_rect(hero, 14.0, t.surface);
+                ui.canvas.stroke_round_rect(hero, 14.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
+
+                let inner = Rect::new(hero.x + cpad, hero.y + cpad, inner_w, hero_h - cpad * 2.0);
+                let (stage_r, info_r) = if stacked {
+                    (Rect::new(inner.x, inner.y, stage_w, stage_h), Rect::new(inner.x, inner.y + stage_h + 16.0, info_w, info_h))
+                } else {
+                    (ui.at(inner, 0.0, stage_w, inner.y, stage_h), ui.at(inner, stage_w + 22.0, info_w, inner.y, top_h))
+                };
+                motion_previews::draw_preview(ui, stage_r, PreviewKind::DataPrep, accent, guide.badge);
+
+                let mut iy = info_r.y;
+                let tag = tr("No data open yet");
+                let tw = (ui.text_width(&tag, 10.5, Font::Bold) + 18.0).min(info_r.w);
+                let pr = ui.at(info_r, 0.0, tw, iy, 20.0);
+                ui.canvas.fill_round_rect(pr, 10.0, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
+                ui.canvas.stroke_round_rect(pr, 10.0, 1.0, accent.with_alpha(0.32));
+                ui.label_center(pr, &tag, 10.5, Font::Bold, if t.dark { accent.mix(Color::WHITE, 0.25) } else { accent });
+                iy += 26.0;
+                for l in &hlines {
+                    ui.label(Rect::new(info_r.x, iy, info_r.w, 22.0), l, 16.5, Font::Bold, t.ink);
+                    iy += 22.0;
+                }
+                iy += 4.0;
+                for l in &slines {
+                    ui.label(Rect::new(info_r.x, iy, info_r.w, 18.5), l, 12.5, Font::Regular, t.ink2);
+                    iy += 18.5;
+                }
+                iy += 10.0;
+                for b in &guide.bullets {
+                    let bt = tr_s(b);
+                    let blines = ui.text.wrap(bt, (info_r.w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale);
+                    let dot = ui.at(info_r, 0.0, 14.0, iy + 2.0, 14.0);
+                    ui.canvas.fill_circle(dot.x + 7.0, dot.y + 7.0, 6.5, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
+                    let ck = if t.dark { accent.mix(Color::WHITE, 0.28) } else { accent };
+                    ui.canvas.line(dot.x + 4.4, dot.y + 7.1, dot.x + 6.4, dot.y + 9.2, 1.4, ck);
+                    ui.canvas.line(dot.x + 6.4, dot.y + 9.2, dot.x + 10.0, dot.y + 5.0, 1.4, ck);
+                    for (li, bl) in blines.iter().enumerate() {
+                        ui.label(ui.at(info_r, 20.0, (info_r.w - 20.0).max(80.0), iy + li as f32 * 17.5, 17.5), bl, 12.0, Font::Regular, t.ink);
+                    }
+                    iy += blines.len().max(1) as f32 * 17.5 + 4.0;
+                }
+
+                let by = inner.y + top_h + 18.0;
+                ui.canvas.fill_rect(Rect::new(inner.x, by - 10.0, inner.w, 1.0), t.border.with_alpha(0.55));
+                let demo_l = tr("Load sample database (Instant offline)");
+                let choose_l = tr("Choose file…");
+                let dw = ui.button_width(&demo_l) + 6.0;
+                let cw = ui.button_width(&choose_l) + 6.0;
+                crate::components::hstrip(ui, id("dtk-empty-btns"), Rect::new(inner.x, by, inner.w, 34.0), dw + cw + 8.0, t.surface, |ui, sr, sx| {
+                    if ui.button(ui.at(sr, -sx, dw, sr.y, 32.0), &demo_l, ButtonKind::Primary) {
+                        do_demo = true;
+                    }
+                    if ui.button(ui.at(sr, dw + 8.0 - sx, cw, sr.y, 32.0), &choose_l, ButtonKind::Normal) {
+                        do_choose = true;
+                    }
+                });
+
+                // Single-line scrollable Ready Databases strip with genuine Hugging Face & Kaggle icons!
+                let mut y = hero.bottom() + 18.0;
+                ui.label(Rect::new(a.x, y, col_w, 18.0), &tr("Ready databases").to_uppercase(), 10.5, Font::Bold, t.muted);
+                y += 22.0;
+                let chips = [
+                    (tr("Hugging Face Datasets"), "stanfordnlp/imdb", "https://huggingface.co/datasets/stanfordnlp/imdb", true),
+                    (tr("HF · GSM8K Math"), "openai/gsm8k", "https://huggingface.co/datasets/openai/gsm8k", true),
+                    (tr("HF · Iris"), "scikit-learn/iris", "https://huggingface.co/datasets/scikit-learn/iris", true),
+                    (tr("Kaggle Databases"), "__kaggle__", "https://www.kaggle.com/datasets", false),
+                ];
+                let cws: Vec<f32> = chips.iter().map(|(l, _, _, _)| ui.text_width(l, 12.0, Font::Medium) + 42.0).collect();
+                let ctot: f32 = cws.iter().sum::<f32>() + (chips.len() - 1) as f32 * 8.0;
+                crate::components::hstrip(ui, id("dtk-ready-ds"), Rect::new(a.x, y, col_w, 34.0), ctot, t.page, |ui, sr, sx| {
+                    let mut ox = 0.0f32;
+                    for ((lbl, target, tip, is_hf), &w) in chips.iter().zip(&cws) {
+                        let cr = ui.at(sr, ox - sx, w, sr.y + 1.0, 32.0);
+                        let hov = ui.hover(cr);
+                        let bcol = if *is_hf { Color::hex(0xE09600) } else { Color::hex(0x20BEFF) };
+                        ui.canvas.fill_round_rect(cr, 8.0, if hov { bcol.with_alpha(if t.dark { 0.20 } else { 0.10 }) } else { t.surface });
+                        ui.canvas.stroke_round_rect(cr, 8.0, 1.0, if hov { bcol.with_alpha(0.55) } else { t.border });
+                        if hov {
+                            ui.set_cursor(Cursor::Hand);
+                            ui.tooltip(cr, *tip);
+                        }
+                        let ir = ui.at(cr, 9.0, 16.0, cr.y + 8.0, 16.0);
+                        if *is_hf {
+                            // Crisp Hugging Face mascot badge
+                            let cx = ir.x + 8.0;
+                            let cy = ir.y + 8.0;
+                            ui.canvas.fill_circle(cx, cy, 7.0, Color::hex(0xFFD21E));
+                            ui.canvas.stroke_circle(cx, cy, 7.0, 1.0, Color::hex(0xB46B00));
+                            ui.canvas.fill_circle(cx - 2.3, cy - 1.5, 1.2, Color::hex(0x1E1B18));
+                            ui.canvas.fill_circle(cx + 2.3, cy - 1.5, 1.2, Color::hex(0x1E1B18));
+                            ui.canvas.line(cx - 2.5, cy + 2.0, cx, cy + 3.4, 1.2, Color::hex(0x1E1B18));
+                            ui.canvas.line(cx, cy + 3.4, cx + 2.5, cy + 2.0, 1.2, Color::hex(0x1E1B18));
+                        } else {
+                            // Crisp Kaggle cyan 'k' glyph
+                            let x = ir.x + 4.0;
+                            ui.canvas.line(x, ir.y + 2.0, x, ir.bottom() - 2.0, 2.2, bcol);
+                            ui.canvas.line(x + 1.0, ir.y + 8.5, x + 6.5, ir.y + 3.5, 2.0, bcol);
+                            ui.canvas.line(x + 2.5, ir.y + 7.5, x + 7.0, ir.bottom() - 2.0, 2.0, bcol);
+                        }
+                        ui.label(ui.at(cr, 30.0, (cr.w - 38.0).max(20.0), cr.y, cr.h), lbl, 12.0, Font::Medium, if hov { t.ink } else { t.ink2 });
+                        if ui.clicked(cr) {
+                            open_ds = Some(target);
+                        }
+                        ox += w + 8.0;
+                    }
+                });
+                (y + 42.0) - a.y + 12.0
+            });
+            if do_demo {
                 match ensure_sample_database() {
                     Ok(p) => {
                         let s = p.display().to_string();
@@ -911,56 +1088,18 @@ impl View for DataPrep {
                     }
                     Err(e) => self.error = Some(e),
                 }
-            }
-            if dw + 8.0 + cw <= tw {
-                if ui.button(Rect::new(bx + dw + 8.0, y, cw, 32.0), &choose_l, ButtonKind::Normal) {
-                    self.choosing = true;
-                    modeldive_ui::request_open(false);
+            } else if do_choose {
+                self.choosing = true;
+                modeldive_ui::request_open(false);
+            } else if let Some(target) = open_ds {
+                if target == "__kaggle__" {
+                    ctx.open_in(mark("Datasets"), crate::workspace::Target::new());
+                } else {
+                    ctx.open_in(
+                        mark("Datasets"),
+                        crate::workspace::Target { action: Some(("open".into(), obj! { "path" => format!("hf://datasets/{target}") })), ..Default::default() },
+                    );
                 }
-                y += 44.0;
-            } else {
-                y += 38.0;
-                if ui.button(Rect::new(bx, y, cw, 32.0), &choose_l, ButtonKind::Normal) {
-                    self.choosing = true;
-                    modeldive_ui::request_open(false);
-                }
-                y += 42.0;
-            }
-            // Ready database links for instant exploration.
-            ui.label(Rect::new(bx, y, tw, 18.0), &tr("Ready databases").to_uppercase(), 10.5, Font::Bold, t.muted);
-            y += 22.0;
-            let mut rx = bx;
-            let chips = [
-                (hf_l, "stanfordnlp/imdb", "https://huggingface.co/datasets/stanfordnlp/imdb"),
-                (tr("HF · GSM8K Math"), "openai/gsm8k", "https://huggingface.co/datasets/openai/gsm8k"),
-                (tr("HF · Iris"), "scikit-learn/iris", "https://huggingface.co/datasets/scikit-learn/iris"),
-                (kg_l, "__kaggle__", "https://www.kaggle.com/datasets"),
-            ];
-            for (lbl, target, tip) in chips {
-                let lw = (ui.text_width(&lbl, 12.0, Font::Medium) + 18.0).min(tw);
-                if rx > bx && rx + lw > bx + tw {
-                    rx = bx;
-                    y += 30.0;
-                }
-                let cr = Rect::new(rx, y, lw, 24.0);
-                let hov = ui.hover(cr);
-                ui.canvas.fill_round_rect(cr, 6.0, if hov { t.series.with_alpha(0.16) } else { t.wash });
-                if hov {
-                    ui.set_cursor(modeldive_ui::Cursor::Hand);
-                    ui.tooltip(cr, tip);
-                }
-                ui.label_center(cr, &lbl, 12.0, Font::Medium, if hov { t.series_strong } else { t.ink2 });
-                if ui.clicked(cr) {
-                    if target == "__kaggle__" {
-                        ctx.open_in(mark("Datasets"), crate::workspace::Target::new());
-                    } else {
-                        ctx.open_in(
-                            mark("Datasets"),
-                            crate::workspace::Target { action: Some(("open".into(), obj! { "path" => format!("hf://datasets/{target}") })), ..Default::default() },
-                        );
-                    }
-                }
-                rx += lw + 8.0;
             }
             return;
         }

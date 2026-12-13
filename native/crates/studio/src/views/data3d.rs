@@ -20,7 +20,8 @@ use super::data3d_draw::{self as stage, Camera, Stage};
 use super::data3d_embed::{Clusterer, Method, Modality, Plan, Worker};
 use super::View;
 use crate::components::act;
-use crate::lang::{mark, tr, tr_dyn, trf};
+use crate::components::motion_previews::{self, PreviewKind};
+use crate::lang::{mark, tr, tr_dyn, tr_s, trf};
 use crate::{util, Ctx, ModelKind};
 
 /// What the points are coloured by.
@@ -551,33 +552,73 @@ impl View for Data3d {
             self.autostart = false;
         }
         let body = super::header(ui, r, &tr("Datasets 3-D"), &tr("Every row as a point: rows that are alike sit together. Points appear as rows are embedded and move while the map forms."));
-        let (side, view) = body.take_right(310.0);
-        let view = view.pad(0.0, 0.0, 14.0, 0.0);
+        let (side_card, view) = body.take_right(322.0);
+        let view = view.pad(0.0, 0.0, 12.0, 0.0);
         self.derive(&t);
-        // Side panel.
+
+        // Framed Control Studio Sidebar with crisp section icons & dividers.
+        ui.canvas.fill_round_rect(side_card, 12.0, t.surface);
+        ui.canvas.stroke_round_rect(side_card, 12.0, 1.0, t.border);
+        let side = side_card.pad(14.0, 12.0, 14.0, 12.0);
         let mut y = side.y;
         let w = side.w;
-        ui.label(Rect::new(side.x, y, w, 16.0), &tr("Dataset (file or folder)"), 11.5, Font::Regular, t.muted);
-        y += 18.0;
-        let (open, field) = Rect::new(side.x, y, w, 30.0).take_right(70.0);
+        let sec_hdr = |ui: &mut Ui, y: f32, col: Color, icon: usize, title: &str| {
+            let ic = ui.at(Rect::new(side.x, y, w, 20.0), 0.0, 18.0, y + 1.0, 18.0);
+            ui.canvas.fill_round_rect(ic, 5.0, col.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+            let cx = ic.x + 9.0;
+            let cy = ic.y + 9.0;
+            match icon {
+                0 => {
+                    ui.canvas.stroke_round_rect(Rect::new(cx - 4.5, cy - 4.0, 9.0, 8.0), 1.5, 1.3, col);
+                    ui.canvas.line(cx - 4.5, cy - 1.0, cx + 4.5, cy - 1.0, 1.2, col);
+                }
+                1 => {
+                    ui.canvas.fill_circle(cx - 3.0, cy - 2.0, 2.0, col);
+                    ui.canvas.fill_circle(cx + 3.0, cy - 1.0, 2.0, col);
+                    ui.canvas.fill_circle(cx, cy + 3.0, 2.0, col);
+                }
+                _ => {
+                    ui.canvas.line(cx - 4.5, cy - 2.5, cx + 4.5, cy - 2.5, 1.3, col);
+                    ui.canvas.fill_circle(cx + 1.5, cy - 2.5, 1.8, col);
+                    ui.canvas.line(cx - 4.5, cy + 2.5, cx + 4.5, cy + 2.5, 1.3, col);
+                    ui.canvas.fill_circle(cx - 1.5, cy + 2.5, 1.8, col);
+                }
+            }
+            ui.label(ui.at(Rect::new(side.x, y, w, 20.0), 24.0, (w - 24.0).max(40.0), y, 20.0), &title.to_uppercase(), 10.0, Font::Bold, t.ink2);
+        };
+
+        sec_hdr(ui, y, Color::hex(0x14B8A6), 0, &tr("Source & Encoder"));
+        y += 24.0;
+        ui.label(Rect::new(side.x, y, w, 15.0), &tr("Dataset file or folder"), 11.0, Font::Medium, t.muted);
+        y += 17.0;
+        let choose_l = tr("Choose…");
+        let cw_b = ui.button_width(&choose_l).max(74.0);
+        let (open, field) = Rect::new(side.x, y, w, 30.0).take_right(cw_b);
         if act::text_field(ui, "open", id("d3-path"), field.pad(0.0, 0.0, 6.0, 0.0), &mut self.path, &tr("data.jsonl, images/, edges.csv…")) {
             self.start(ctx, false);
         }
-        if act::button(ui, "open", open, &tr("Choose…"), ButtonKind::Normal) {
+        if act::button(ui, "open", open, &choose_l, ButtonKind::Normal) {
             self.choosing = true;
             modeldive_ui::request_open(true);
         }
         y += 36.0;
-        ui.label(Rect::new(side.x, y, w, 16.0), &tr("Encoder (optional)"), 11.5, Font::Regular, t.muted);
-        y += 18.0;
-        let (go, field) = Rect::new(side.x, y, w, 30.0).take_right(70.0);
-        if act::text_field(ui, "open", id("d3-model"), field.pad(0.0, 0.0, 6.0, 0.0), &mut self.model, &tr("model folder; empty = open model or own features")) {
+        ui.label(Rect::new(side.x, y, w, 15.0), &tr("Encoder (optional)"), 11.0, Font::Medium, t.muted);
+        y += 17.0;
+        let map_l = tr("Map");
+        let mw_b = ui.button_width(&map_l).max(66.0);
+        let (go, field) = Rect::new(side.x, y, w, 30.0).take_right(mw_b);
+        if act::text_field(ui, "open", id("d3-model"), field.pad(0.0, 0.0, 6.0, 0.0), &mut self.model, &tr("model folder or empty = auto")) {
             self.start(ctx, false);
         }
-        if act::button_enabled(ui, "open", go, &tr("Map"), ButtonKind::Primary, !self.path.trim().is_empty()) {
+        if act::button_enabled(ui, "open", go, &map_l, ButtonKind::Primary, !self.path.trim().is_empty()) {
             self.start(ctx, false);
         }
-        y += 40.0;
+        y += 38.0;
+        ui.canvas.fill_rect(Rect::new(side.x, y, w, 1.0), t.border.with_alpha(0.55));
+        y += 10.0;
+
+        sec_hdr(ui, y, Color::hex(0x6366F1), 1, &tr("Projection & Clustering"));
+        y += 24.0;
         let methods = ["PCA", "UMAP", "t-SNE"];
         let at = match self.method {
             Method::Pca => 0,
@@ -594,13 +635,18 @@ impl View for Data3d {
             self.start(ctx, true);
         }
         y += 36.0;
-        ui.label(Rect::new(side.x, y, w, 16.0), &tr("Colour by"), 11.5, Font::Regular, t.muted);
-        y += 18.0;
+        ui.canvas.fill_rect(Rect::new(side.x, y, w, 1.0), t.border.with_alpha(0.55));
+        y += 10.0;
+
+        sec_hdr(ui, y, Color::hex(0x3B82F6), 2, &tr("Display & Selection"));
+        y += 24.0;
+        ui.label(Rect::new(side.x, y, w, 15.0), &tr("Colour points by"), 11.0, Font::Medium, t.muted);
+        y += 17.0;
         let names: Vec<String> = COLOR_NAMES.iter().map(|n| tr_dyn(n)).collect();
         if let Some(k) = act::dropdown(ui, "color", id("d3-color"), Rect::new(side.x, y, w, 30.0), &names, self.color) {
             self.color = k;
         }
-        y += 38.0;
+        y += 36.0;
         let half = (w - 8.0) / 2.0;
         let mut walk = self.cam.walk;
         if act::checkbox(ui, "camera", Rect::new(side.x, y, half, 22.0), &tr("Walk inside"), &mut walk) {
@@ -612,8 +658,8 @@ impl View for Data3d {
         act::checkbox(ui, "time_axis", Rect::new(side.x, y, half, 22.0), &tr("Time axis"), &mut self.time_axis);
         act::checkbox(ui, "filter", Rect::new(side.x + half + 8.0, y, half, 22.0), &tr("Only selection"), &mut self.only_selected);
         y += 28.0;
-        ui.label(Rect::new(side.x, y, 80.0, 20.0), &tr("Point size"), 11.5, Font::Regular, t.muted);
-        act::slider(ui, "camera", id("d3-size"), Rect::new(side.x + 84.0, y, w - 84.0, 20.0), &mut self.cam.size, 0.3, 4.0);
+        ui.label(Rect::new(side.x, y, 76.0, 20.0), &tr("Point size"), 11.0, Font::Medium, t.muted);
+        act::slider(ui, "camera", id("d3-size"), Rect::new(side.x + 80.0, y, w - 80.0, 20.0), &mut self.cam.size, 0.3, 4.0);
         y += 28.0;
         let nsel = self.selected.iter().filter(|v| **v).count();
         let cols = Rect::new(side.x, y, w, 28.0).columns(2, 8.0);
@@ -633,22 +679,56 @@ impl View for Data3d {
 
         // The stage.
         let Some(wk) = &self.worker else {
-            ui.card(view);
-            let inner = view.inset(32.0);
-            let title = tr("No dataset mapped");
-            let msg = tr("Give a dataset file or folder and press Map — or launch the built-in sample database to explore a live 3-D UMAP map right away.");
-            let tw = inner.w.min(480.0);
-            let mh = ui.paragraph_height(tw, &msg, 13.0, Font::Regular);
+            let guide = motion_previews::guide_for("Datasets 3-D");
+            let accent = Color::hex(guide.accent_hex);
+            ui.canvas.fill_round_rect(view, 12.0, t.surface);
+            ui.canvas.stroke_round_rect(view, 12.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
+            let vp = view.inset(20.0);
+            let stage_h = (vp.h * 0.48).clamp(156.0, 260.0);
+            let stage_r = Rect::new(vp.x, vp.y, vp.w, stage_h);
+            motion_previews::draw_preview(ui, stage_r, PreviewKind::Datasets3d, accent, guide.badge);
+
+            let mut gy = stage_r.bottom() + 18.0;
+            let tag = tr("No dataset mapped yet");
+            let tw = (ui.text_width(&tag, 10.5, Font::Bold) + 18.0).min(vp.w);
+            let pr = ui.at(vp, 0.0, tw, gy, 20.0);
+            ui.canvas.fill_round_rect(pr, 10.0, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
+            ui.canvas.stroke_round_rect(pr, 10.0, 1.0, accent.with_alpha(0.32));
+            ui.label_center(pr, &tag, 10.5, Font::Bold, if t.dark { accent.mix(Color::WHITE, 0.25) } else { accent });
+            gy += 26.0;
+            ui.label(Rect::new(vp.x, gy, vp.w, 24.0), tr_s(guide.headline), 16.5, Font::Bold, t.ink);
+            gy += 26.0;
+            let sh = ui.paragraph(Rect::new(vp.x, gy, vp.w, 48.0), tr_s(guide.summary), 12.5, Font::Regular, t.ink2);
+            gy += sh + 10.0;
+            for b in &guide.bullets {
+                if gy + 20.0 > vp.bottom() - 44.0 {
+                    break;
+                }
+                let dot = ui.at(vp, 0.0, 14.0, gy + 2.0, 14.0);
+                ui.canvas.fill_circle(dot.x + 7.0, dot.y + 7.0, 6.5, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
+                let ck = if t.dark { accent.mix(Color::WHITE, 0.28) } else { accent };
+                ui.canvas.line(dot.x + 4.4, dot.y + 7.1, dot.x + 6.4, dot.y + 9.2, 1.4, ck);
+                ui.canvas.line(dot.x + 6.4, dot.y + 9.2, dot.x + 10.0, dot.y + 5.0, 1.4, ck);
+                ui.label(ui.at(vp, 20.0, (vp.w - 20.0).max(80.0), gy, 18.0), tr_s(b), 12.0, Font::Regular, t.ink);
+                gy += 22.0;
+            }
+
+            let btn_y = (gy + 10.0).min(vp.bottom() - 34.0);
             let demo_l = tr("Map sample database in 3-D (Instant)");
             let ds_l = tr("Browse ready databases…");
-            let dw = (ui.button_width(&demo_l) + 6.0).min(tw);
-            let ow = ui.button_width(&ds_l).min(tw);
-            let bx = inner.x + (inner.w - tw) / 2.0;
-            let by = inner.y + ((inner.h - (28.0 + mh + 52.0)) * 0.40).max(0.0);
-            ui.label(Rect::new(bx, by, tw, 24.0), &title, 16.0, Font::Bold, t.ink);
-            let ph = ui.paragraph(Rect::new(bx, by + 30.0, tw, mh + 8.0), &msg, 13.0, Font::Regular, t.ink2);
-            let btn_y = by + 44.0 + ph;
-            if ui.button(Rect::new(bx, btn_y, dw, 32.0), &demo_l, ButtonKind::Primary) {
+            let dw = ui.button_width(&demo_l) + 6.0;
+            let ow = ui.button_width(&ds_l) + 6.0;
+            let mut launch_demo = false;
+            let mut open_ds = false;
+            crate::components::hstrip(ui, id("d3-empty-btns"), Rect::new(vp.x, btn_y, vp.w, 34.0), dw + ow + 8.0, t.surface, |ui, sr, sx| {
+                if ui.button(ui.at(sr, -sx, dw, sr.y, 32.0), &demo_l, ButtonKind::Primary) {
+                    launch_demo = true;
+                }
+                if ui.button(ui.at(sr, dw + 8.0 - sx, ow, sr.y, 32.0), &ds_l, ButtonKind::Normal) {
+                    open_ds = true;
+                }
+            });
+            if launch_demo {
                 match super::datatk::ensure_sample_database() {
                     Ok(p) => {
                         self.path = p.display().to_string();
@@ -656,12 +736,7 @@ impl View for Data3d {
                     }
                     Err(e) => self.notice = Some(e),
                 }
-            }
-            if dw + 8.0 + ow <= tw {
-                if ui.button(Rect::new(bx + dw + 8.0, btn_y, ow, 32.0), &ds_l, ButtonKind::Ghost) {
-                    ctx.open_in(mark("Datasets"), crate::workspace::Target::new());
-                }
-            } else if ui.button(Rect::new(bx, btn_y + 38.0, ow, 32.0), &ds_l, ButtonKind::Ghost) {
+            } else if open_ds {
                 ctx.open_in(mark("Datasets"), crate::workspace::Target::new());
             }
             return;

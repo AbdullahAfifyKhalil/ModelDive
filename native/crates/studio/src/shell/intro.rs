@@ -38,10 +38,10 @@ const AFIFY_VB_Y: f32 = 1180.0;
 const AFIFY_VB_W: f32 = 1100.0;
 const AFIFY_VB_H: f32 = 350.0;
 
-const DRAW_SECS: f32 = 1.25;
-const HOLD_SECS: f32 = 0.14;
-const EXIT_SECS: f32 = 0.24;
-const SKIP_EXIT_SECS: f32 = 0.12;
+const DRAW_SECS: f32 = 1.75;
+const HOLD_SECS: f32 = 0.28;
+const EXIT_SECS: f32 = 0.26;
+const SKIP_EXIT_SECS: f32 = 0.14;
 
 /// State of the full-window launch intro overlay.
 #[derive(Default)]
@@ -142,12 +142,15 @@ impl Intro {
             (now - t0).max(0.0) as f32
         };
 
-        // Allow skipping with click (below the macOS titlebar drag band) or Esc / Space / Enter.
-        let skip_key = (allow_escape && ui.input.key(Key::Escape))
-            || ui.input.key(Key::Enter)
-            || ui.input.text.contains(' ');
-        let skip_click = ui.input.pressed && ui.input.mouse.1 >= 52.0 && bounds.contains(ui.input.mouse.0, ui.input.mouse.1);
-        if self.frozen.is_none() && self.skip_at.is_none() && (skip_key || skip_click) {
+        // Allow skipping with Esc immediately, or with click/Enter/Space once the intro has been
+        // visible for 0.22 s (prevents the click that triggered "Replay intro" or a Finder launch
+        // double-click from cancelling the intro on its very first frame).
+        let skip_esc = allow_escape && ui.input.key(Key::Escape);
+        let skip_after_start = elapsed >= 0.22
+            && (ui.input.key(Key::Enter)
+                || ui.input.text.contains(' ')
+                || (ui.input.pressed && ui.input.mouse.1 >= 52.0 && bounds.contains(ui.input.mouse.0, ui.input.mouse.1)));
+        if self.frozen.is_none() && self.skip_at.is_none() && (skip_esc || skip_after_start) {
             self.skip_at = Some(now);
         }
 
@@ -273,7 +276,24 @@ impl Intro {
 
             ui.label(Rect::new(row_x, row_cy - txt_sz * 0.65, w_an + 2.0, txt_sz * 1.3), "an", txt_sz, Font::Medium, lead);
             let mark_r = Rect::new(row_x + w_an + gap, row_cy - mark_h * 0.52, mark_w, mark_h);
-            draw_afify_mark(ui, mark_r, lead);
+            // Smooth right-to-left calligraphy stroke reveal matching the Arabic wordmark flow.
+            let reveal_p = ease_out_cubic(((p - 0.42) / 0.46).clamp(0.0, 1.0));
+            if reveal_p >= 0.995 {
+                draw_afify_mark(ui, mark_r, lead);
+            } else if reveal_p > 0.01 {
+                let vis_w = mark_r.w * reveal_p;
+                let clip = Rect::new(mark_r.right() - vis_w, mark_r.y - 2.0, vis_w + 1.0, mark_r.h + 4.0);
+                ui.canvas.push_clip(clip);
+                draw_afify_mark(ui, mark_r, lead);
+                ui.canvas.pop_clip();
+                let pen_x = mark_r.right() - vis_w;
+                let glow = if dark { Color::rgb(0x39, 0xd9, 0xc6) } else { Color::rgb(0x16, 0x9b, 0x90) };
+                ui.canvas.fill_round_rect(
+                    Rect::new(pen_x - 1.0, mark_r.y + 3.0, 2.0, (mark_r.h - 6.0).max(4.0)),
+                    1.0,
+                    glow.with_alpha((1.0 - reveal_p) * 0.72 * fade_out),
+                );
+            }
             ui.label(
                 Rect::new(mark_r.right() + gap, row_cy - txt_sz * 0.65, w_app + 4.0, txt_sz * 1.3),
                 "application",
@@ -319,6 +339,125 @@ thread_local! {
     static ICON_PARTS_CACHE: RefCell<Option<IconParts>> = const { RefCell::new(None) };
 }
 
+/// Map normalized ModelDive icon coordinates `[-0.5, 0.5]` onto the exact screen pixel location
+/// produced by `crate::icon::render_parts` (where `body = size * 0.8047`).
+#[inline]
+fn icon_pt(r: Rect, nx: f32, ny: f32) -> (f32, f32) {
+    (r.x + r.w * (0.5 + nx * 0.8047), r.y + r.h * (0.5 + ny * 0.8047))
+}
+
+/// Trace a polyline progressively from `0.0..=1.0` of its total arc length, painting a subtle glow,
+/// a crisp core stroke, and a luminous leading pen tip while drawing.
+fn draw_progressive_stroke(
+    canvas: &mut Canvas,
+    pts: &[(f32, f32)],
+    progress: f32,
+    width: f32,
+    stroke: Color,
+    tip: Color,
+) {
+    let prog = progress.clamp(0.0, 1.0);
+    if pts.len() < 2 || prog <= 0.001 || stroke.a <= 0.003 {
+        return;
+    }
+    let mut total = 0.0f32;
+    for pair in pts.windows(2) {
+        total += (pair[1].0 - pair[0].0).hypot(pair[1].1 - pair[0].1);
+    }
+    if total <= 1e-4 {
+        return;
+    }
+    let target = total * prog;
+    let mut acc = 0.0f32;
+    let mut head = pts[0];
+    let glow_col = stroke.with_alpha(stroke.a * 0.28);
+    for pair in pts.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+        let seg = (b.0 - a.0).hypot(b.1 - a.1);
+        if seg <= 1e-5 {
+            continue;
+        }
+        if acc + seg <= target {
+            canvas.line(a.0, a.1, b.0, b.1, width * 2.4, glow_col);
+            canvas.line(a.0, a.1, b.0, b.1, width, stroke);
+            acc += seg;
+            head = b;
+        } else {
+            let frac = ((target - acc) / seg).clamp(0.0, 1.0);
+            let end = (a.0 + (b.0 - a.0) * frac, a.1 + (b.1 - a.1) * frac);
+            canvas.line(a.0, a.1, end.0, end.1, width * 2.4, glow_col);
+            canvas.line(a.0, a.1, end.0, end.1, width, stroke);
+            head = end;
+            break;
+        }
+    }
+    if prog > 0.02 && prog < 0.985 {
+        let tip_a = (1.0 - ((prog - 0.85) / 0.135).clamp(0.0, 1.0)) * tip.a;
+        canvas.fill_circle(head.0, head.1, width * 2.2, tip.with_alpha(tip_a * 0.32));
+        canvas.fill_circle(head.0, head.1, width * 1.15, tip.with_alpha(tip_a));
+    }
+}
+
+/// Build the closed superellipse perimeter (`|2x|^5 + |2y|^5 = 1`) matching `icon.rs`, starting at
+/// top-center and sweeping clockwise.
+fn squircle_polyline(r: Rect) -> Vec<(f32, f32)> {
+    const N: usize = 96;
+    let mut pts = Vec::with_capacity(N + 1);
+    for i in 0..=N {
+        let theta = -std::f32::consts::FRAC_PI_2 + std::f32::consts::TAU * (i as f32 / N as f32);
+        let (s, c) = theta.sin_cos();
+        let nx = 0.5 * c.signum() * c.abs().powf(0.4);
+        let ny = 0.5 * s.signum() * s.abs().powf(0.4);
+        pts.push(icon_pt(r, nx, ny));
+    }
+    pts
+}
+
+/// Build a smoothly filleted isometric rhombus contour matching the plates in `icon.rs`.
+fn rhombus_polyline(r: Rect, cy: f32) -> Vec<(f32, f32)> {
+    let bw = 0.315f32;
+    let bh = 0.128f32;
+    let verts = [
+        (0.0, cy - bh), // top
+        (bw, cy),       // right
+        (0.0, cy + bh), // bottom
+        (-bw, cy),      // left
+    ];
+    let trim = 0.14f32;
+    let mut pts = Vec::with_capacity(32);
+    for i in 0..4 {
+        let prev = verts[(i + 3) % 4];
+        let curr = verts[i];
+        let next = verts[(i + 1) % 4];
+        let a = (curr.0 + (prev.0 - curr.0) * trim, curr.1 + (prev.1 - curr.1) * trim);
+        let b = (curr.0 + (next.0 - curr.0) * trim, curr.1 + (next.1 - curr.1) * trim);
+        for s in 0..=5 {
+            let t = s as f32 / 5.0;
+            let u = 1.0 - t;
+            let nx = u * u * a.0 + 2.0 * u * t * curr.0 + t * t * b.0;
+            let ny = u * u * a.1 + 2.0 * u * t * curr.1 + t * t * b.1;
+            pts.push(icon_pt(r, nx, ny));
+        }
+    }
+    if let Some(&first) = pts.first() {
+        pts.push(first);
+    }
+    pts
+}
+
+/// Build the folded navigation Dive Arrow contour matching `icon.rs`.
+fn arrow_polyline(r: Rect) -> Vec<(f32, f32)> {
+    let (ax, ay) = (0.0f32, -0.185f32);
+    let raw = [
+        (ax, ay + 0.150),          // tip (bottom)
+        (ax + 0.092, ay - 0.105),  // right wing
+        (ax, ay - 0.052),          // top notch
+        (ax - 0.092, ay - 0.105),  // left wing
+        (ax, ay + 0.150),          // close at tip
+    ];
+    raw.iter().map(|&(nx, ny)| icon_pt(r, nx, ny)).collect()
+}
+
 fn draw_parts(canvas: &mut Canvas, parts: &IconParts, r: Rect, p: f32, fade_out: f32) {
     let scale = canvas.scale;
     let is_native = (r.w * scale - parts.size as f32).abs() < 0.5
@@ -330,46 +469,84 @@ fn draw_parts(canvas: &mut Canvas, parts: &IconParts, r: Rect, p: f32, fade_out:
             Rect::new(x, y, w, h)
         }
     };
+    let stroke_w = (r.w / 164.0 * 2.2).clamp(1.5, 2.8);
 
-    // 1. Dark navy squircle body (0.00 -> 0.24): gently scales 0.94 -> 1.0 with crisp alpha fade.
-    let body_raw = (p / 0.24).clamp(0.0, 1.0);
-    if body_raw > 0.001 {
-        let body_e = ease_out_cubic(body_raw);
-        let body_a = ease_out_quad((body_raw * 1.25).clamp(0.0, 1.0)) * fade_out;
-        let body_r = if body_raw >= 0.999 {
-            snap_rect(r.x, r.y, r.w, r.h)
-        } else {
-            let s = 0.94 + 0.06 * body_e;
-            let bw = r.w * s;
-            let bh = r.h * s;
-            Rect::new(r.x + (r.w - bw) * 0.5, r.y + (r.h - bh) * 0.5, bw, bh)
-        };
-        canvas.draw_image_alpha(&parts.body, parts.size, parts.size, body_r, true, body_a);
-    }
-
-    // 2. Three stacked isometric layers gliding smoothly up into place (dy: +8 -> 0):
-    //    Violet bottom (0.12 -> 0.44), Blue middle (0.26 -> 0.58), Teal top (0.40 -> 0.72).
-    let layer_windows = [(0.12f32, 0.44f32), (0.26, 0.58), (0.40, 0.72)];
-    for (idx, &(start, end)) in layer_windows.iter().enumerate() {
-        let lt = ((p - start) / (end - start)).clamp(0.0, 1.0);
-        if lt <= 0.001 {
-            continue;
+    // Subtle expanding completion ring right as the Dive Arrow locks into place (0.82 -> 1.00).
+    if p > 0.80 {
+        let rp = ease_out_cubic(((p - 0.80) / 0.20).clamp(0.0, 1.0));
+        let ring_a = (1.0 - rp) * 0.42 * fade_out;
+        if ring_a > 0.005 {
+            let pad = -r.w * (0.04 + 0.12 * rp);
+            let rr = Rect::new(r.x + pad, r.y + pad, r.w - pad * 2.0, r.h - pad * 2.0);
+            canvas.stroke_round_rect(rr, rr.w * 0.24, 1.6, Color::rgb(0x39, 0xd9, 0xc6).with_alpha(ring_a));
         }
-        let e = ease_out_cubic(lt);
-        let dy = (1.0 - e) * 8.0;
-        let la = ease_out_quad((lt * 1.35).clamp(0.0, 1.0)) * fade_out;
-        let lr = snap_rect(r.x, r.y + dy, r.w, r.h);
-        canvas.draw_image_alpha(&parts.layers[idx], parts.size, parts.size, lr, true, la);
     }
 
-    // 3. Folded two-facet white Dive Arrow gliding smoothly down into place (0.54 -> 0.86, dy: -10 -> 0).
-    let at = ((p - 0.54) / 0.32).clamp(0.0, 1.0);
-    if at > 0.001 {
-        let e = ease_out_cubic(at);
-        let dy = -(1.0 - e) * 10.0;
-        let aa = ease_out_quad((at * 1.35).clamp(0.0, 1.0)) * fade_out;
+    // 1. Dark navy squircle: trace its superellipse outline (0.00 -> 0.34), then bloom the SDF body (0.16 -> 0.42).
+    let sq_trace = ease_out_cubic((p / 0.34).clamp(0.0, 1.0));
+    let body_fill = ease_out_cubic(((p - 0.16) / 0.26).clamp(0.0, 1.0));
+    if body_fill > 0.002 {
+        let body_r = snap_rect(r.x, r.y, r.w, r.h);
+        canvas.draw_image_alpha(&parts.body, parts.size, parts.size, body_r, true, body_fill * fade_out);
+    }
+    let sq_stroke_fade = 1.0 - ease_out_quad(((p - 0.36) / 0.22).clamp(0.0, 1.0));
+    if sq_trace > 0.002 && sq_stroke_fade > 0.005 {
+        let sq_pts = squircle_polyline(r);
+        let sq_col = Color::rgb(0x4f, 0x8f, 0xff).with_alpha(0.92 * sq_stroke_fade * fade_out);
+        let sq_tip = Color::rgb(0x7a, 0xf2, 0xe8).with_alpha(fade_out);
+        draw_progressive_stroke(canvas, &sq_pts, sq_trace, stroke_w, sq_col, sq_tip);
+    }
+
+    // 2. Three stacked isometric layers: each visibly draws its rounded diamond contour, then fills
+    //    with its crisp SDF-shaded plate as the outline completes.
+    let layer_specs = [
+        (0.205f32, 0.20f32, 0.46f32, 0.35f32, 0.56f32, Color::rgb(0x8e, 0x7b, 0xff)),
+        (0.085f32, 0.32f32, 0.58f32, 0.47f32, 0.68f32, Color::rgb(0x5b, 0xa8, 0xff)),
+        (-0.035f32, 0.44f32, 0.70f32, 0.59f32, 0.80f32, Color::rgb(0x45, 0xf0, 0xdc)),
+    ];
+    for (idx, &(cy, s0, s1, f0, f1, stroke_rgb)) in layer_specs.iter().enumerate() {
+        let lt = ease_out_cubic(((p - s0) / (s1 - s0)).clamp(0.0, 1.0));
+        let lf = ease_out_cubic(((p - f0) / (f1 - f0)).clamp(0.0, 1.0));
+        if lf > 0.002 {
+            let dy = (1.0 - lf) * 5.0;
+            let lr = snap_rect(r.x, r.y + dy, r.w, r.h);
+            canvas.draw_image_alpha(&parts.layers[idx], parts.size, parts.size, lr, true, lf * fade_out);
+        }
+        let outline_fade = 1.0 - ease_out_quad(((p - f1) / 0.14).clamp(0.0, 1.0));
+        if lt > 0.002 && outline_fade > 0.005 {
+            let dy = (1.0 - lf) * 5.0;
+            let shifted = Rect::new(r.x, r.y + dy, r.w, r.h);
+            let pts = rhombus_polyline(shifted, cy);
+            let col = stroke_rgb.with_alpha(0.95 * outline_fade * fade_out);
+            let tip = Color::WHITE.with_alpha(fade_out);
+            draw_progressive_stroke(canvas, &pts, lt, stroke_w * 0.92, col, tip);
+        }
+    }
+
+    // 3. Folded two-facet white Dive Arrow: traces its chevron silhouette + spine (0.58 -> 0.86),
+    //    then locks in with its two-facet white SDF fill (0.74 -> 0.94).
+    let at = ease_out_cubic(((p - 0.58) / 0.28).clamp(0.0, 1.0));
+    let af = ease_out_cubic(((p - 0.74) / 0.20).clamp(0.0, 1.0));
+    if af > 0.002 {
+        let dy = -(1.0 - af) * 6.0;
         let ar = snap_rect(r.x, r.y + dy, r.w, r.h);
-        canvas.draw_image_alpha(&parts.arrow, parts.size, parts.size, ar, true, aa);
+        canvas.draw_image_alpha(&parts.arrow, parts.size, parts.size, ar, true, af * fade_out);
+    }
+    let arrow_outline_fade = 1.0 - ease_out_quad(((p - 0.90) / 0.10).clamp(0.0, 1.0));
+    if at > 0.002 && arrow_outline_fade > 0.005 {
+        let dy = -(1.0 - af) * 6.0;
+        let shifted = Rect::new(r.x, r.y + dy, r.w, r.h);
+        let pts = arrow_polyline(shifted);
+        let col = Color::WHITE.with_alpha(0.96 * arrow_outline_fade * fade_out);
+        let tip = Color::rgb(0x7a, 0xf2, 0xe8).with_alpha(fade_out);
+        draw_progressive_stroke(canvas, &pts, at, stroke_w * 0.9, col, tip);
+        if at > 0.55 {
+            let spine_p = ((at - 0.55) / 0.45).clamp(0.0, 1.0);
+            let top = icon_pt(shifted, 0.0, -0.185 - 0.052);
+            let bot = icon_pt(shifted, 0.0, -0.185 + 0.150);
+            let mid = (top.0 + (bot.0 - top.0) * spine_p, top.1 + (bot.1 - top.1) * spine_p);
+            canvas.line(top.0, top.1, mid.0, mid.1, stroke_w * 0.7, Color::rgb(0x39, 0xd9, 0xc6).with_alpha(0.85 * arrow_outline_fade * fade_out));
+        }
     }
 }
 

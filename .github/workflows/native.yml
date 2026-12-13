@@ -34,7 +34,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        # Regular pushes to main run Linux (1x billing) + cross-OS compile check below to conserve
+        # monthly Actions minutes. Full macOS (10x) and Windows (2x) native suites run on PRs and
+        # manual workflow_dispatch (and release builds run on version tags in release.yml).
+        os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "windows-latest", "macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -49,23 +52,22 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev weston xvfb
       - uses: actions/cache@v4
         with:
-          path: native/target
-          key: target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml') }}-${{ github.sha }}
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            native/target
+          key: target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml') }}
           restore-keys: |
-            target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml') }}-
-            target-${{ runner.os }}-${{ hashFiles('native/Cargo.lock') }}-
-      - name: Build (release, no warnings)
+            target-${{ runner.os }}-
+      - name: Tests & release build (no warnings)
         env:
           RUSTFLAGS: "-D warnings"
-        run: cargo build --release --workspace
-      - name: Tests
-        env:
-          RUSTFLAGS: "-D warnings"
-        run: cargo test --release --workspace
-      - name: Clippy
-        env:
-          RUSTFLAGS: "-D warnings"
-        run: cargo clippy --release --workspace --all-targets -- -D warnings
+        run: |
+          cargo build --release --workspace
+          cargo test --release --workspace
+          cargo clippy --release --workspace --all-targets -- -D warnings
       - name: Linux headless Wayland & X11 smoke test
         if: runner.os == 'Linux'
         run: |
@@ -110,14 +112,21 @@ jobs:
           test -s .work/ci-win-welcome.png
 
   cross-check:
-    name: cross-check from macOS
-    runs-on: macos-latest
+    name: cross-check Windows & macOS targets
+    # Runs on ubuntu-latest (1x billing instead of macos-latest 10x) with target caching.
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: native
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal && rustup default stable
-      - run: rustup target add x86_64-pc-windows-msvc x86_64-unknown-linux-gnu
-      - run: cargo check --release --workspace --target x86_64-pc-windows-msvc
-      - run: cargo check --release --workspace --target x86_64-unknown-linux-gnu
+      - run: rustup target add x86_64-pc-windows-msvc aarch64-apple-darwin
+      - uses: actions/cache@v4
+        with:
+          path: native/target
+          key: cross-check-linux-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml') }}
+          restore-keys: |
+            cross-check-linux-
+      - run: cargo check --workspace --target x86_64-pc-windows-msvc
+      - run: cargo check --workspace --target aarch64-apple-darwin

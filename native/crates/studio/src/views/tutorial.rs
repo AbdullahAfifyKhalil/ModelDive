@@ -20,7 +20,7 @@ use std::collections::HashMap;
 use modeldive_analysis::anatomy;
 use modeldive_core::Json;
 use modeldive_engine::graph::Family;
-use modeldive_ui::canvas::{Color, Rect};
+use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::motion::{self, arrow, ease, hash01, looped, phase, pulse, wave, Ease, Path};
 use modeldive_ui::{id, Cursor, Font, Ui};
 
@@ -1277,6 +1277,7 @@ pub struct Tutorial {
     lines: HashMap<String, Vec<(std::ops::Range<usize>, &'static str)>>,
     search: String,
     selected: usize,
+    selected_explicit: bool,
     scrub: bool,
     /// Real numbers for the scenes: the background run, its result, and why there is none.
     measure: Option<(String, crate::jobs::Job<Measured>)>,
@@ -1287,7 +1288,7 @@ pub struct Tutorial {
 
 impl Default for Tutorial {
     fn default() -> Self {
-        Tutorial { page: Page::Course, built: None, waiting: false, lesson: 0, scene: 0, t: 0.0, playing: true, speed: 1, narrate: false, voice: 0, speaker: Speaker::default(), spoken: None, finished_at: None, last_time: 0.0, env_done: false, forced_term: None, hover: None, lines: HashMap::new(), search: String::new(), selected: 0, scrub: false, measure: None, measured: None, measure_why: None, measured_key: None }
+        Tutorial { page: Page::Course, built: None, waiting: false, lesson: 0, scene: 0, t: 0.0, playing: true, speed: 1, narrate: false, voice: 0, speaker: Speaker::default(), spoken: None, finished_at: None, last_time: 0.0, env_done: false, forced_term: None, hover: None, lines: HashMap::new(), search: String::new(), selected: 0, selected_explicit: false, scrub: false, measure: None, measured: None, measure_why: None, measured_key: None }
     }
 }
 
@@ -1387,6 +1388,7 @@ impl Tutorial {
             if let Some(i) = glossary::TERMS.iter().position(|t| t.id == id) {
                 self.forced_term = Some(glossary::TERMS[i].id);
                 self.selected = i;
+                self.selected_explicit = true;
             }
         }
         if std::env::var("MODELDIVE_TUTORIAL_PAGE").is_ok_and(|v| v == "glossary") {
@@ -1703,6 +1705,7 @@ impl View for Tutorial {
                 let i = glossary::TERMS.iter().position(|t| t.id == name || t.name.to_lowercase() == name)?;
                 self.page = Page::Glossary;
                 self.selected = i;
+                self.selected_explicit = true;
                 Some(format!("Showing \"{}\" in the glossary.", glossary::TERMS[i].name))
             }
             _ => None,
@@ -1725,6 +1728,7 @@ impl View for Tutorial {
             } else if let Some(i) = glossary::TERMS.iter().position(|t| t.id == id) {
                 self.page = Page::Glossary;
                 self.selected = i;
+                self.selected_explicit = true;
                 self.set_playing(false);
             }
         }
@@ -1759,6 +1763,7 @@ impl View for Tutorial {
             if let Some(idx) = glossary::TERMS.iter().position(|t| t.id == term) {
                 self.page = Page::Glossary;
                 self.selected = idx;
+                self.selected_explicit = true;
                 self.set_playing(false);
             }
         }
@@ -1846,11 +1851,13 @@ impl View for Tutorial {
                 self.glossary_page(ui, ctx, rest);
             }
         }
-        // The hovered term's card, over everything.
+        // The hovered term's card, over everything (honours Settings → Hover explanations).
         let ct = self.clock(ui);
-        if let Some((rect, term)) = self.hover {
-            if let Some(t) = glossary::get(term) {
-                glossary::term_card(ui, rect, t, ct);
+        if ctx.settings.hover_explanations {
+            if let Some((rect, term)) = self.hover {
+                if let Some(t) = glossary::get(term) {
+                    glossary::term_card(ui, rect, t, ct);
+                }
             }
         }
     }
@@ -2032,6 +2039,7 @@ impl Tutorial {
                         if let Some(idx) = glossary::TERMS.iter().position(|t| t.id == term) {
                             self.page = Page::Glossary;
                             self.selected = idx;
+                            self.selected_explicit = true;
                             self.set_playing(false);
                         }
                     }
@@ -2106,7 +2114,7 @@ impl Tutorial {
 
     fn glossary_page(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let th = ui.theme.clone();
-        let list_w = (r.w * 0.34).clamp(150.0, 280.0);
+        let list_w = (r.w * 0.32).clamp(220.0f32.min(r.w * 0.44), 336.0);
         let (list, main) = ui.lead(r, list_w);
         let main = if ui.state.rtl { main.pad(0.0, 0.0, 16.0, 0.0) } else { main.pad(16.0, 0.0, 0.0, 0.0) };
         ui.text_field(id("glossary-search"), Rect::new(list.x, list.y, list.w, 30.0), &mut self.search, &tr("Search the glossary"));
@@ -2119,38 +2127,136 @@ impl Tutorial {
             .collect();
         let mut sorted = shown.clone();
         sorted.sort_by_key(|&i| glossary::name(&glossary::TERMS[i]).to_lowercase());
+        if !self.selected_explicit && !sorted.is_empty() {
+            self.selected = sorted[0];
+            self.selected_explicit = true;
+        }
         let count = trf("{} terms", &[&sorted.len()]);
-        ui.label(Rect::new(list.x, list.y + 36.0, list.w, 18.0), &count, 11.0, Font::Regular, th.muted);
-        let area = Rect::new(list.x, list.y + 58.0, list.w, list.h - 58.0);
+        ui.label(Rect::new(list.x, list.y + 36.0, list.w, 16.0), &count, 11.0, Font::Regular, th.muted);
+        ui.canvas.fill_rect(
+            Rect::new(list.x, list.y + 55.0, list.w, 1.0),
+            th.border.with_alpha(if th.dark { 0.45 } else { 0.55 }),
+        );
+        let area = Rect::new(list.x, list.y + 62.0, list.w, (list.h - 62.0).max(40.0));
         let mut pick = None;
         let selected = self.selected;
+        let card_h = 58.0;
+        let card_gap = 7.0;
         ui.scroll(id("glossary-list"), area, |ui, a| {
             let mut y = a.y;
+            let cw = (a.w - 10.0).max(120.0);
             for &i in &sorted {
                 let t = &glossary::TERMS[i];
-                let row = Rect::new(a.x, y, a.w - 8.0, 30.0);
-                if y + 30.0 >= area.y && y <= area.bottom() {
+                let row = Rect::new(a.x, y, cw, card_h);
+                if y + card_h >= area.y && y <= area.bottom() {
                     let on = i == selected;
+                    let hov = ui.hover(row);
+                    let pressed = hov && ui.input.down;
+                    let (topic_raw, col) = glossary_anim_meta(t.anim, th.dark);
+
+                    // Subtle ambient drop shadow for physical card separation.
+                    let sh_dy = if pressed { 0.5 } else if on || hov { 1.8 } else { 1.2 };
+                    let sh_a = if on || hov {
+                        if th.dark { 0.30 } else { 0.065 }
+                    } else if th.dark {
+                        0.20
+                    } else {
+                        0.04
+                    };
+                    ui.canvas.fill_round_rect(
+                        Rect::new(row.x + 0.5, row.y + sh_dy, row.w - 1.0, row.h),
+                        9.0,
+                        Color::BLACK.with_alpha(sh_a),
+                    );
+
+                    // Pro rounded card surface + semantic border + leading accent rail.
+                    let mut bg = if on {
+                        th.surface.mix(col, if th.dark { 0.16 } else { 0.07 })
+                    } else if hov {
+                        th.surface.mix(col, if th.dark { 0.08 } else { 0.035 })
+                    } else {
+                        th.surface
+                    };
+                    if pressed {
+                        bg = bg.mix(th.ink, if th.dark { 0.06 } else { 0.03 });
+                    }
+                    let bd = if on {
+                        col.with_alpha(if th.dark { 0.80 } else { 0.62 })
+                    } else if hov {
+                        col.with_alpha(if th.dark { 0.48 } else { 0.42 })
+                    } else {
+                        th.border.with_alpha(if th.dark { 0.48 } else { 0.70 })
+                    };
+                    ui.canvas.fill_round_rect(row, 9.0, bg);
+                    ui.canvas.stroke_round_rect(row, 9.0, if on { 1.35 } else if hov { 1.1 } else { 1.0 }, bd);
                     if on {
-                        ui.canvas.fill_round_rect(row, 6.0, th.series.with_alpha(if th.dark { 0.22 } else { 0.12 }));
-                    } else if ui.hover(row) {
-                        ui.canvas.fill_round_rect(row, 6.0, th.wash);
+                        let bar = ui.at(row, 2.5, 3.2, row.y + 9.0, row.h - 18.0);
+                        ui.canvas.fill_round_rect(bar, 1.6, col);
+                    } else if hov {
+                        let bar = ui.at(row, 2.5, 2.2, row.y + 13.0, row.h - 26.0);
+                        ui.canvas.fill_round_rect(bar, 1.1, col.with_alpha(0.45));
+                    }
+
+                    // Machined 32x32 pure-vector concept icon badge on the leading edge.
+                    let icon_r = ui.at(row, 10.0, 32.0, row.y + (row.h - 32.0) * 0.5, 32.0);
+                    draw_glossary_icon(ui.canvas, icon_r, t.anim, col, on, th.dark);
+
+                    // Top line: term name (leading) + semantic topic pill (trailing).
+                    let tx = 50.0;
+                    let avail_w = (row.w - tx - 10.0).max(40.0);
+                    let topic_lbl = tr_dyn(topic_raw);
+                    let topic_w = (ui.text_width(&topic_lbl, 9.0, Font::Medium) + 12.0).min(avail_w * 0.40);
+                    let show_topic = avail_w >= topic_w + 56.0;
+                    let title_w = if show_topic { (avail_w - topic_w - 6.0).max(36.0) } else { avail_w };
+                    let title_font = if on { Font::Bold } else { Font::Medium };
+                    let name_txt = glossary_ellipsize(ui, &glossary::name(t), title_w, 12.5, title_font);
+                    ui.label(
+                        ui.at(row, tx, title_w, row.y + 9.0, 16.0),
+                        &name_txt,
+                        12.5,
+                        title_font,
+                        if on { col } else { th.ink },
+                    );
+
+                    if show_topic {
+                        let pr = ui.at(row, tx + avail_w - topic_w, topic_w, row.y + 9.0, 16.0);
+                        ui.canvas.fill_round_rect(
+                            pr,
+                            4.5,
+                            col.with_alpha(if on { if th.dark { 0.28 } else { 0.16 } } else if th.dark { 0.16 } else { 0.095 }),
+                        );
+                        let ptxt = glossary_ellipsize(ui, &topic_lbl, topic_w - 8.0, 9.0, Font::Medium);
+                        ui.label_center(pr, &ptxt, 9.0, Font::Medium, col);
+                    }
+
+                    // Bottom line: concise 1-line plain-English definition.
+                    let short_txt = glossary_ellipsize(ui, &tr_dyn(t.short), avail_w, 10.5, Font::Regular);
+                    ui.label(
+                        ui.at(row, tx, avail_w, row.y + 30.0, 15.0),
+                        &short_txt,
+                        10.5,
+                        Font::Regular,
+                        th.ink2.with_alpha(if th.dark { 0.84 } else { 0.78 }),
+                    );
+
+                    if hov {
                         ui.set_cursor(Cursor::Hand);
                     }
-                    ui.label(row.pad(10.0, 0.0, 10.0, 0.0), &glossary::name(t), 13.0, if on { Font::Medium } else { Font::Regular }, if on { th.series_strong } else { th.ink });
-                    if ui.clicked(row) {
+                    if ui.clicked(row) | ui.a11y_control(modeldive_ui::a11y::Role::Button, row, &glossary::name(t), on) {
                         pick = Some(i);
                     }
                 }
-                y += 32.0;
+                y += card_h + card_gap;
             }
-            y - a.y
+            y - a.y + 4.0
         });
         if let Some(i) = pick {
             self.selected = i;
+            self.selected_explicit = true;
         }
         // The chosen term, large (scrollable on compact panes so formula & related chips never clip).
         let Some(term) = glossary::TERMS.get(self.selected) else { return };
+        let (detail_topic, detail_col) = glossary_anim_meta(term.anim, th.dark);
         ui.canvas.fill_round_rect(main, 12.0, c(BG));
         let inner = main.inset(24.0);
         let anim_t = self.clock(ui);
@@ -2164,7 +2270,7 @@ impl Tutorial {
             if let Some(view) = crate::components::terms::view_for(term.id).filter(|v| ctx.views_here.contains(v)) {
                 let label = trf("See it in {}", &[&tr_dyn(crate::shell::sidebar::display_name(view))]);
                 let bw = ui.text_width(&label, 12.0, Font::Medium) + 24.0;
-                let b = ui.at(col, w - bw, bw, y + 2.0, 26.0);
+                let b = ui.at(col, w - bw, bw, y + 4.0, 26.0);
                 let hot = ui.hover(b);
                 ui.canvas.fill_round_rect(b, 13.0, c(TEAL).with_alpha(if hot { 0.28 } else { 0.14 }));
                 ui.label_center(b, &label, 12.0, Font::Medium, c(TEAL));
@@ -2185,10 +2291,22 @@ impl Tutorial {
                 tr("Explain this term with the open model's own numbers.")
             };
             let data = format!("glossary term: {}\nshort: {}\nlong: {}\nformula: {}\nopen model: {model}", glossary::name(term), term.short, term.long, term.formula);
-            crate::components::ask::pill(ui, ui.at(col, (title_w - pw).max(0.0), pw, y + 4.0, 22.0), &ask_prompt, &glossary::name(term), &data);
+            crate::components::ask::pill(ui, ui.at(col, (title_w - pw).max(0.0), pw, y + 6.0, 22.0), &ask_prompt, &glossary::name(term), &data);
             title_w = (title_w - pw - 8.0).max(60.0);
-            ui.label(ui.at(col, 0.0, title_w, y, 30.0), &glossary::name(term), 24.0, Font::Bold, c(INK));
-            y += 40.0;
+
+            // Matching glowing concept icon badge beside the large term heading.
+            let hero_ic = ui.at(col, 0.0, 36.0, y, 36.0);
+            draw_glossary_icon(ui.canvas, hero_ic, term.anim, detail_col, true, th.dark);
+            let head_w = (title_w - 46.0).max(60.0);
+            let head_txt = glossary_ellipsize(ui, &glossary::name(term), head_w, 22.0, Font::Bold);
+            ui.label(ui.at(col, 46.0, head_w, y + 2.0, 30.0), &head_txt, 22.0, Font::Bold, c(INK));
+            let topic_lbl = tr_dyn(detail_topic).to_uppercase();
+            let tpw = ui.text_width(&topic_lbl, 9.5, Font::Bold) + 14.0;
+            let tpr = ui.at(col, 46.0, tpw, y + 34.0, 17.0);
+            ui.canvas.fill_round_rect(tpr, 5.0, detail_col.with_alpha(if th.dark { 0.22 } else { 0.14 }));
+            ui.label_center(tpr, &topic_lbl, 9.5, Font::Bold, detail_col);
+            y += 60.0;
+
             let short = tr_dyn(term.short);
             y += ui.paragraph(Rect::new(col.x, y, w, 120.0), &short, 15.0, Font::Medium, c(INK)) + 16.0;
             let stage_h = (inner.h * 0.36).clamp(140.0, 290.0);
@@ -2244,6 +2362,247 @@ impl Tutorial {
         });
         if let Some(i) = next_selected {
             self.selected = i;
+            self.selected_explicit = true;
+        }
+    }
+}
+
+/// Semantic topic label and Light/Dark-tuned accent color for every Visual Glossary concept family.
+fn glossary_anim_meta(anim: Anim, dark: bool) -> (&'static str, Color) {
+    match anim {
+        Anim::Tokens => ("Tokens", if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) }),
+        Anim::Embed => ("Embeddings", if dark { Color::hex(0x818cf8) } else { Color::hex(0x4f46e5) }),
+        Anim::Attention | Anim::Heads | Anim::CrossAttention => ("Attention", if dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) }),
+        Anim::Cache | Anim::Window => ("Context", if dark { Color::hex(0x38bdf8) } else { Color::hex(0x0284c7) }),
+        Anim::Residual | Anim::Norm => ("Layers", if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0d9488) }),
+        Anim::Rotary => ("Position", if dark { Color::hex(0x22d3ee) } else { Color::hex(0x0891b2) }),
+        Anim::Mlp | Anim::Activation | Anim::Experts => ("Neural Net", if dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) }),
+        Anim::Softmax | Anim::Sampling | Anim::Curve => ("Probabilities", if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) }),
+        Anim::Quant | Anim::File | Anim::LowRank => ("Weights", if dark { Color::hex(0xfb923c) } else { Color::hex(0xea580c) }),
+        Anim::Lens | Anim::Patch | Anim::Sparse => ("Interpret", if dark { Color::hex(0xf472b6) } else { Color::hex(0xdb2777) }),
+        Anim::Spectrogram | Anim::Patches | Anim::Kernel | Anim::Pool => ("Multimodal", if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0f766e) }),
+        Anim::Recurrent | Anim::Gate => ("Sequence", if dark { Color::hex(0xa5b4fc) } else { Color::hex(0x6366f1) }),
+        Anim::Diffusion | Anim::Schedule | Anim::Guidance | Anim::UShape => ("Diffusion", if dark { Color::hex(0xc084fc) } else { Color::hex(0x9333ea) }),
+        Anim::Bottleneck => ("Autoencoder", if dark { Color::hex(0xc084fc) } else { Color::hex(0x7c3aed) }),
+        Anim::Speed | Anim::Bench | Anim::Train => ("Training", if dark { Color::hex(0xf87171) } else { Color::hex(0xdc2626) }),
+    }
+}
+
+/// UTF-8 safe single-line ellipsis for glossary cards.
+fn glossary_ellipsize(ui: &mut Ui, s: &str, max_w: f32, size: f32, font: Font) -> String {
+    if s.is_empty() || max_w <= 8.0 {
+        return String::new();
+    }
+    if ui.text_width(s, size, font) <= max_w {
+        return s.to_string();
+    }
+    let chars: Vec<(usize, char)> = s.char_indices().collect();
+    let (mut lo, mut hi) = (0usize, chars.len());
+    while lo < hi {
+        let mid = (lo + hi).div_ceil(2);
+        let byte_end = if mid < chars.len() { chars[mid].0 } else { s.len() };
+        let cand = format!("{}…", s[..byte_end].trim_end_matches(|c: char| c.is_whitespace() || c == ',' || c == ';'));
+        if ui.text_width(&cand, size, font) <= max_w {
+            lo = mid;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    if lo == 0 {
+        return "…".to_string();
+    }
+    let byte_end = if lo < chars.len() { chars[lo].0 } else { s.len() };
+    format!("{}…", s[..byte_end].trim_end_matches(|c: char| c.is_whitespace() || c == ',' || c == ';'))
+}
+
+/// Pure-vector AI/ML concept emblem inside a machined rounded tile covering all 36 `glossary::Anim` variants.
+fn draw_glossary_icon(c: &mut Canvas, r: Rect, anim: Anim, col: Color, selected: bool, dark: bool) {
+    let bg_a = if selected {
+        if dark { 0.28 } else { 0.16 }
+    } else if dark {
+        0.16
+    } else {
+        0.095
+    };
+    let bd_a = if selected {
+        if dark { 0.54 } else { 0.42 }
+    } else if dark {
+        0.30
+    } else {
+        0.22
+    };
+    c.fill_round_rect(r, 8.5, col.with_alpha(bg_a));
+    c.stroke_round_rect(r, 8.5, 1.0, col.with_alpha(bd_a));
+
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let k = (r.w.min(r.h) / 26.0).max(0.8);
+    let sw = 1.4;
+
+    match anim {
+        Anim::Tokens => {
+            // Segmented sub-word token chips.
+            c.fill_round_rect(Rect::new(cx - 6.0 * k, cy - 3.6 * k, 5.2 * k, 3.0 * k), 1.2, col);
+            c.fill_round_rect(Rect::new(cx + 0.6 * k, cy - 3.6 * k, 5.4 * k, 3.0 * k), 1.2, col.with_alpha(0.75));
+            c.fill_round_rect(Rect::new(cx - 6.0 * k, cy + 0.8 * k, 7.2 * k, 3.0 * k), 1.2, col.with_alpha(0.85));
+            c.fill_round_rect(Rect::new(cx + 2.6 * k, cy + 0.8 * k, 3.4 * k, 3.0 * k), 1.2, col.with_alpha(0.55));
+        }
+        Anim::Embed => {
+            // Coordinate axes + semantic vector arrows.
+            c.line(cx - 5.2 * k, cy + 4.8 * k, cx - 5.2 * k, cy - 5.0 * k, 1.1, col.with_alpha(0.45));
+            c.line(cx - 5.2 * k, cy + 4.8 * k, cx + 5.4 * k, cy + 4.8 * k, 1.1, col.with_alpha(0.45));
+            c.line(cx - 5.0 * k, cy + 4.6 * k, cx + 3.4 * k, cy - 3.6 * k, sw, col);
+            c.fill_circle(cx + 3.4 * k, cy - 3.6 * k, 1.9 * k, col);
+            c.fill_circle(cx - 0.6 * k, cy - 2.6 * k, 1.5 * k, col.with_alpha(0.7));
+            c.fill_circle(cx + 3.8 * k, cy + 1.2 * k, 1.5 * k, col.with_alpha(0.7));
+        }
+        Anim::Attention | Anim::Heads | Anim::CrossAttention => {
+            // Query-to-Key attention arcs connecting token nodes.
+            let y_bot = cy + 3.8 * k;
+            let xs = [cx - 4.8 * k, cx, cx + 4.8 * k];
+            c.polyline(&[(xs[0], y_bot), (cx - 2.4 * k, cy - 2.2 * k), (xs[1], y_bot)], 1.2, col.with_alpha(0.75));
+            c.polyline(&[(xs[0], y_bot), (cx, cy - 4.8 * k), (xs[2], y_bot)], sw, col);
+            for &nx in &xs {
+                c.fill_circle(nx, y_bot, 1.9 * k, col);
+            }
+        }
+        Anim::Cache | Anim::Window => {
+            // Sliding memory window / stacked KV cache blocks.
+            c.stroke_round_rect(Rect::new(cx - 5.6 * k, cy - 4.4 * k, 11.2 * k, 8.8 * k), 2.0, 1.2, col.with_alpha(0.55));
+            c.fill_round_rect(Rect::new(cx - 3.8 * k, cy - 2.5 * k, 3.4 * k, 5.0 * k), 1.0, col.with_alpha(0.65));
+            c.fill_round_rect(Rect::new(cx + 0.4 * k, cy - 2.5 * k, 3.4 * k, 5.0 * k), 1.0, col);
+        }
+        Anim::Residual | Anim::Norm => {
+            // Residual highway skip connection over layer block.
+            c.stroke_round_rect(Rect::new(cx - 3.2 * k, cy - 1.2 * k, 6.4 * k, 5.0 * k), 1.6, 1.2, col.with_alpha(0.8));
+            c.polyline(
+                &[(cx - 5.4 * k, cy + 1.2 * k), (cx - 5.4 * k, cy - 4.4 * k), (cx + 5.4 * k, cy - 4.4 * k), (cx + 5.4 * k, cy + 1.2 * k)],
+                sw,
+                col,
+            );
+            c.fill_circle(cx + 5.4 * k, cy + 1.2 * k, 1.7 * k, col);
+        }
+        Anim::Rotary => {
+            // Rotating positional phase circle + angle hand.
+            c.stroke_circle(cx, cy, 5.0 * k, 1.25, col.with_alpha(0.72));
+            c.line(cx, cy, cx + 3.4 * k, cy - 3.4 * k, sw, col);
+            c.fill_circle(cx, cy, 1.4 * k, col);
+            c.fill_circle(cx + 3.4 * k, cy - 3.4 * k, 1.8 * k, col);
+        }
+        Anim::Activation => {
+            // Smooth S-curve / GELU activation plot.
+            c.line(cx - 5.4 * k, cy + 3.8 * k, cx + 5.4 * k, cy + 3.8 * k, 0.9, col.with_alpha(0.38));
+            c.polyline(
+                &[
+                    (cx - 5.2 * k, cy + 3.6 * k),
+                    (cx - 1.6 * k, cy + 3.2 * k),
+                    (cx + 0.6 * k, cy + 0.2 * k),
+                    (cx + 4.8 * k, cy - 4.4 * k),
+                ],
+                1.6,
+                col,
+            );
+        }
+        Anim::Mlp | Anim::Experts => {
+            // 2-layer feed-forward neural net nodes + synapses.
+            let left = [(cx - 4.4 * k, cy - 3.2 * k), (cx - 4.4 * k, cy + 3.2 * k)];
+            let right = [(cx + 4.4 * k, cy - 3.2 * k), (cx + 4.4 * k, cy + 3.2 * k)];
+            for &a in &left {
+                for &b in &right {
+                    c.line(a.0, a.1, b.0, b.1, 1.0, col.with_alpha(0.55));
+                }
+            }
+            for (nx, ny) in [left[0], left[1], right[0], right[1]] {
+                c.fill_circle(nx, ny, 1.9 * k, col);
+            }
+        }
+        Anim::Softmax | Anim::Sampling | Anim::Curve => {
+            // Probability distribution bars.
+            let bw = 2.6 * k;
+            let gap = 1.6 * k;
+            let x0 = cx - (bw * 3.0 + gap * 2.0) * 0.5;
+            let base = cy + 5.4 * k;
+            for (i, &(bh, a)) in [(4.8f32, 0.55), (10.8, 1.0), (6.6, 0.72)].iter().enumerate() {
+                let h = bh * k;
+                c.fill_round_rect(Rect::new(x0 + i as f32 * (bw + gap), base - h, bw, h), 1.1, col.with_alpha(a));
+            }
+        }
+        Anim::Quant | Anim::File | Anim::LowRank => {
+            // 2x2 quantised weight matrix / LoRA grid.
+            let cell = 4.2 * k;
+            let gap = 1.8 * k;
+            let x0 = cx - cell - gap * 0.5;
+            let y0 = cy - cell - gap * 0.5;
+            c.fill_round_rect(Rect::new(x0, y0, cell, cell), 1.2, col);
+            c.fill_round_rect(Rect::new(x0 + cell + gap, y0, cell, cell), 1.2, col.with_alpha(0.45));
+            c.fill_round_rect(Rect::new(x0, y0 + cell + gap, cell, cell), 1.2, col.with_alpha(0.65));
+            c.fill_round_rect(Rect::new(x0 + cell + gap, y0 + cell + gap, cell, cell), 1.2, col.with_alpha(0.9));
+        }
+        Anim::Lens | Anim::Patch | Anim::Sparse => {
+            // Interpretability inspection lens / probe.
+            c.stroke_circle(cx - 1.2 * k, cy - 1.2 * k, 4.1 * k, sw, col);
+            c.line(cx + 1.8 * k, cy + 1.8 * k, cx + 5.4 * k, cy + 5.4 * k, 1.75, col);
+            c.fill_circle(cx - 1.2 * k, cy - 1.2 * k, 1.4 * k, col.with_alpha(0.8));
+        }
+        Anim::Spectrogram | Anim::Patches | Anim::Kernel | Anim::Pool => {
+            // Multimodal signal / feature wave.
+            let mut pts = [(0.0f32, 0.0f32); 9];
+            for (i, pt) in pts.iter_mut().enumerate() {
+                let u = i as f32 / 8.0;
+                *pt = (cx - 5.6 * k + u * 11.2 * k, cy - (u * std::f32::consts::TAU).sin() * 4.0 * k);
+            }
+            c.polyline(&pts, sw, col);
+        }
+        Anim::Recurrent | Anim::Gate => {
+            // Recurrent feedback loop arrow.
+            c.stroke_circle(cx, cy, 4.4 * k, 1.35, col.with_alpha(0.85));
+            c.polyline(&[(cx + 2.4 * k, cy - 4.4 * k), (cx + 4.8 * k, cy - 2.6 * k), (cx + 2.2 * k, cy - 1.2 * k)], 1.3, col);
+        }
+        Anim::Diffusion | Anim::Schedule | Anim::Guidance | Anim::UShape => {
+            // Denoising 4-point sparkle + orbiting noise grains.
+            c.line(cx, cy - 5.2 * k, cx, cy + 5.2 * k, 1.4, col);
+            c.line(cx - 5.2 * k, cy, cx + 5.2 * k, cy, 1.4, col);
+            c.fill_circle(cx, cy, 2.0 * k, col);
+            c.fill_circle(cx - 4.0 * k, cy - 3.8 * k, 1.2 * k, col.with_alpha(0.65));
+            c.fill_circle(cx + 4.2 * k, cy + 3.6 * k, 1.2 * k, col.with_alpha(0.65));
+        }
+        Anim::Bottleneck => {
+            // Hourglass autoencoder encoder -> latent -> decoder.
+            c.polyline(
+                &[
+                    (cx - 5.2 * k, cy - 4.4 * k),
+                    (cx - 1.2 * k, cy - 1.2 * k),
+                    (cx + 1.2 * k, cy - 1.2 * k),
+                    (cx + 5.2 * k, cy - 4.4 * k),
+                ],
+                sw,
+                col,
+            );
+            c.polyline(
+                &[
+                    (cx - 5.2 * k, cy + 4.4 * k),
+                    (cx - 1.2 * k, cy + 1.2 * k),
+                    (cx + 1.2 * k, cy + 1.2 * k),
+                    (cx + 5.2 * k, cy + 4.4 * k),
+                ],
+                sw,
+                col,
+            );
+            c.fill_circle(cx, cy, 1.7 * k, col);
+        }
+        Anim::Speed | Anim::Bench | Anim::Train => {
+            // Training loss descent curve.
+            c.polyline(
+                &[
+                    (cx - 5.2 * k, cy - 4.2 * k),
+                    (cx - 2.2 * k, cy + 0.6 * k),
+                    (cx + 1.2 * k, cy + 2.8 * k),
+                    (cx + 5.0 * k, cy + 3.8 * k),
+                ],
+                1.5,
+                col,
+            );
+            c.fill_circle(cx + 5.0 * k, cy + 3.8 * k, 1.8 * k, col);
         }
     }
 }

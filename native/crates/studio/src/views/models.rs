@@ -6,12 +6,13 @@
 //! it can place, run, pause and unload.
 
 use modeldive_core::{obj, Json};
-use modeldive_ui::canvas::Rect;
+use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::{ActionSpec, View};
 use crate::components::act;
-use crate::lang::{mark, tr, trf};
+use crate::components::motion_previews::{self, PreviewKind};
+use crate::lang::{mark, tr, tr_s, trf};
 use crate::sessions::Status;
 use crate::{util, Ctx};
 
@@ -23,6 +24,7 @@ pub struct Models {
     own: Vec<(u64, String)>,
     busy: bool,
     said: Option<String>,
+    choosing: bool,
 }
 
 fn num(args: &Json, k: &str) -> Option<f64> {
@@ -58,6 +60,15 @@ impl View for Models {
     }
     fn busy(&self) -> bool {
         self.busy
+    }
+    fn wants_path(&self) -> bool {
+        self.choosing
+    }
+    fn path_chosen(&mut self, ctx: &mut Ctx, path: &str) {
+        self.choosing = false;
+        let s = path.to_string();
+        self.path = s.clone();
+        self.act(ctx, "add", &obj! { "path" => s });
     }
     fn syncs_workspace(&self) -> bool {
         true
@@ -133,43 +144,181 @@ impl View for Models {
         self.busy = ctx.sessions.list.iter().any(|s| matches!(s.status(), Status::Loading | Status::Running));
         let r = super::header(ui, r, &tr("Models"), &tr("Several models at once, side by side. Each one loads beside the open model with its own engine; its memory need is checked first, and it waits in a queue or is refused with the reason when there is not enough."));
         let mut y = r.y;
-        // Add.
-        let (add, field) = Rect::new(r.x, y, r.w.min(840.0), 32.0).take_right(316.0);
-        act::text_field(ui, "add", id("models-path"), field.pad(0.0, 0.0, 8.0, 0.0), &mut self.path, &tr("Model file or folder…"));
-        let (a1, a2) = add.take_right(112.0);
-        if act::button(ui, "add", a1.pad(8.0, 0.0, 0.0, 0.0), &tr("Add"), ButtonKind::Primary) && !self.path.trim().is_empty() {
+
+        // Framed Control & Memory Budget Card.
+        let ctrl_h = if self.said.is_some() { 150.0 } else { 130.0 };
+        let ctrl_card = Rect::new(r.x, y, r.w, ctrl_h);
+        ui.canvas.fill_round_rect(ctrl_card, 12.0, t.surface);
+        ui.canvas.stroke_round_rect(ctrl_card, 12.0, 1.0, t.border);
+        let cp = ctrl_card.pad(14.0, 12.0, 14.0, 12.0);
+        let mut cy = cp.y;
+
+        // Row 1: Path + Browse + Add open model + Add
+        let browse_l = tr("Browse…");
+        let open_m_l = tr("Add open model");
+        let add_l = tr("Add");
+        let bw_br = ui.button_width(&browse_l).max(86.0);
+        let bw_op = ui.button_width(&open_m_l).max(128.0);
+        let bw_ad = ui.button_width(&add_l).max(76.0);
+        let btns_w = bw_br + bw_op + bw_ad + 16.0;
+        let field_w = (cp.w - btns_w - 8.0).max(120.0);
+        let row1 = Rect::new(cp.x, cy, cp.w, 30.0);
+        act::text_field(ui, "add", id("models-path"), ui.at(row1, 0.0, field_w, cy, 30.0), &mut self.path, &tr("Model file or folder…"));
+        let bx0 = field_w + 8.0;
+        if act::button(ui, "add", ui.at(row1, bx0, bw_br, cy, 30.0), &browse_l, ButtonKind::Normal) {
+            self.choosing = true;
+            modeldive_ui::request_open(true);
+        }
+        if act::button_enabled(ui, "add", ui.at(row1, bx0 + bw_br + 8.0, bw_op, cy, 30.0), &open_m_l, ButtonKind::Normal, ctx.model.is_some()) {
+            self.act(ctx, "add", &obj! { "current" => true });
+        }
+        if act::button(ui, "add", ui.at(row1, bx0 + bw_br + bw_op + 16.0, bw_ad, cy, 30.0), &add_l, ButtonKind::Primary) && !self.path.trim().is_empty() {
             let p = self.path.trim().to_string();
             self.act(ctx, "add", &obj! { "path" => p });
         }
-        if act::button_enabled(ui, "add", a2, &tr("Add the open model"), ButtonKind::Normal, ctx.model.is_some()) {
-            self.act(ctx, "add", &obj! { "current" => true });
-        }
-        y += 42.0;
-        // One prompt for all.
-        let (go, field) = Rect::new(r.x, y, r.w.min(840.0), 32.0).take_right(232.0);
+        cy += 38.0;
+
+        // Row 2: Shared prompt + Stop all + Run all.
         if self.prompt.is_empty() {
             self.prompt = if ctx.ws.prompt.is_empty() { "The capital of France is".into() } else { ctx.ws.prompt.clone() };
         }
-        let enter = act::text_field(ui, "run", id("models-prompt"), field.pad(0.0, 0.0, 8.0, 0.0), &mut self.prompt, &tr("The same prompt for every model"));
-        let (g1, g2) = go.take_right(116.0);
-        if act::button_enabled(ui, "run", g1.pad(8.0, 0.0, 0.0, 0.0), &tr("Run all"), ButtonKind::Primary, !ctx.sessions.list.is_empty()) || enter {
+        let stop_l = tr("Stop all");
+        let run_l = tr("Run all");
+        let sw = ui.button_width(&stop_l).max(86.0);
+        let rw_btn = ui.button_width(&run_l).max(96.0);
+        let p_field_w = (cp.w - sw - rw_btn - 16.0).max(120.0);
+        let row2 = Rect::new(cp.x, cy, cp.w, 30.0);
+        let enter = act::text_field(ui, "run", id("models-prompt"), ui.at(row2, 0.0, p_field_w, cy, 30.0), &mut self.prompt, &tr("The same prompt for every model"));
+        if act::button_enabled(ui, "stop", ui.at(row2, p_field_w + 8.0, sw, cy, 30.0), &stop_l, ButtonKind::Normal, !ctx.sessions.list.is_empty()) {
+            self.act(ctx, "stop", &Json::object());
+        }
+        if act::button_enabled(ui, "run", ui.at(row2, p_field_w + sw + 16.0, rw_btn, cy, 30.0), &run_l, ButtonKind::Primary, !ctx.sessions.list.is_empty()) || enter {
             let p = self.prompt.clone();
             self.act(ctx, "run", &obj! { "prompt" => p });
         }
-        if act::button_enabled(ui, "stop", g2, &tr("Stop all"), ButtonKind::Normal, !ctx.sessions.list.is_empty()) {
-            self.act(ctx, "stop", &Json::object());
-        }
-        y += 40.0;
-        let budget = crate::sessions::budget();
+        cy += 38.0;
+
+        // Row 3: Visual Segmented RAM / VRAM Commitment Gauge Bar.
+        let budget = crate::sessions::budget().max(1);
+        let committed = ctx.sessions.committed();
         let free = modeldive_ui::sys::memory_available().unwrap_or(0);
-        ui.label(Rect::new(r.x, y, r.w, 18.0), &trf("Memory for models: {} of {} committed · {} free now (unified memory: the GPU shares it)", &[&util::bytes(ctx.sessions.committed() as f64), &util::bytes(budget as f64), &util::bytes(free as f64)]), 12.0, Font::Regular, t.muted);
-        y += 22.0;
-        if let Some(s) = &self.said {
-            ui.label(Rect::new(r.x, y, r.w, 18.0), s, 12.0, Font::Regular, t.ink2);
+        let frac = (committed as f32 / budget as f32).clamp(0.0, 1.0);
+        let mem_lbl = trf("Memory budget: {} / {} committed · {} free now", &[&util::bytes(committed as f64), &util::bytes(budget as f64), &util::bytes(free as f64)]);
+        ui.label(Rect::new(cp.x, cy, cp.w, 16.0), &mem_lbl, 11.5, Font::Regular, t.ink2);
+        let bar_r = Rect::new(cp.x, cy + 20.0, cp.w, 6.0);
+        ui.canvas.fill_round_rect(bar_r, 3.0, t.track);
+        if frac > 0.005 {
+            ui.canvas.fill_round_rect(ui.at(bar_r, 0.0, (bar_r.w * frac).max(6.0), bar_r.y, bar_r.h), 3.0, if frac > 0.85 { t.warning } else { Color::hex(0x8B5CF6) });
         }
-        y += 26.0;
+        if let Some(s) = &self.said {
+            ui.label(Rect::new(cp.x, cy + 30.0, cp.w, 16.0), s, 11.5, Font::Medium, t.series_strong);
+        }
+        y = ctrl_card.bottom() + 12.0;
+
         if ctx.sessions.list.is_empty() {
-            super::empty(ui, Rect::new(r.x, y, r.w, (r.bottom() - y).max(60.0)), &tr("No extra models yet"), &tr("Add a model file or folder, or the open model, to run it beside the others."));
+            let area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(160.0));
+            let guide = motion_previews::guide_for("Models");
+            let accent = Color::hex(guide.accent_hex);
+            let mut add_demo = false;
+            let mut open_zoo = false;
+            let mut do_browse = false;
+            ui.scroll(id("models-empty-scroll"), area, |ui, a| {
+                let col_w = a.w.max(240.0);
+                let stacked = col_w < 680.0;
+                let cpad = 18.0;
+                let inner_w = (col_w - cpad * 2.0).max(200.0);
+                let stage_w = if stacked { inner_w } else { (inner_w * 0.44).clamp(240.0, 380.0) };
+                let info_w = if stacked { inner_w } else { (inner_w - stage_w - 22.0).max(220.0) };
+                let head = tr_s(guide.headline);
+                let sum = tr_s(guide.summary);
+                let hlines = ui.text.wrap(head, info_w, 16.5, Font::Bold, ui.canvas.scale);
+                let hh = hlines.len().max(1) as f32 * 22.0;
+                let slines = ui.text.wrap(sum, info_w, 12.5, Font::Regular, ui.canvas.scale);
+                let sh = slines.len().max(1) as f32 * 18.5;
+                let bh: f32 = guide.bullets.iter().map(|b| ui.text.wrap(tr_s(b), (info_w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale).len().max(1) as f32 * 17.5 + 4.0).sum();
+                let info_h = 26.0 + hh + 6.0 + sh + 10.0 + bh;
+                let stage_h = if stacked { 172.0 } else { info_h.max(200.0) };
+                let top_h = if stacked { stage_h + 16.0 + info_h } else { stage_h.max(info_h) };
+                let hero_h = cpad + top_h + 18.0 + 34.0 + cpad;
+                let hero = Rect::new(a.x, a.y, col_w, hero_h);
+                ui.canvas.fill_round_rect(hero, 14.0, t.surface);
+                ui.canvas.stroke_round_rect(hero, 14.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
+
+                let inner = Rect::new(hero.x + cpad, hero.y + cpad, inner_w, hero_h - cpad * 2.0);
+                let (stage_r, info_r) = if stacked {
+                    (Rect::new(inner.x, inner.y, stage_w, stage_h), Rect::new(inner.x, inner.y + stage_h + 16.0, info_w, info_h))
+                } else {
+                    (ui.at(inner, 0.0, stage_w, inner.y, stage_h), ui.at(inner, stage_w + 22.0, info_w, inner.y, top_h))
+                };
+                motion_previews::draw_preview(ui, stage_r, PreviewKind::MultiModels, accent, guide.badge);
+
+                let mut iy = info_r.y;
+                let tag = tr("No extra models loaded yet");
+                let tw = (ui.text_width(&tag, 10.5, Font::Bold) + 18.0).min(info_r.w);
+                let pr = ui.at(info_r, 0.0, tw, iy, 20.0);
+                ui.canvas.fill_round_rect(pr, 10.0, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
+                ui.canvas.stroke_round_rect(pr, 10.0, 1.0, accent.with_alpha(0.32));
+                ui.label_center(pr, &tag, 10.5, Font::Bold, if t.dark { accent.mix(Color::WHITE, 0.25) } else { accent });
+                iy += 26.0;
+                for l in &hlines {
+                    ui.label(Rect::new(info_r.x, iy, info_r.w, 22.0), l, 16.5, Font::Bold, t.ink);
+                    iy += 22.0;
+                }
+                iy += 4.0;
+                for l in &slines {
+                    ui.label(Rect::new(info_r.x, iy, info_r.w, 18.5), l, 12.5, Font::Regular, t.ink2);
+                    iy += 18.5;
+                }
+                iy += 10.0;
+                for b in &guide.bullets {
+                    let bt = tr_s(b);
+                    let blines = ui.text.wrap(bt, (info_r.w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale);
+                    let dot = ui.at(info_r, 0.0, 14.0, iy + 2.0, 14.0);
+                    ui.canvas.fill_circle(dot.x + 7.0, dot.y + 7.0, 6.5, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
+                    let ck = if t.dark { accent.mix(Color::WHITE, 0.28) } else { accent };
+                    ui.canvas.line(dot.x + 4.4, dot.y + 7.1, dot.x + 6.4, dot.y + 9.2, 1.4, ck);
+                    ui.canvas.line(dot.x + 6.4, dot.y + 9.2, dot.x + 10.0, dot.y + 5.0, 1.4, ck);
+                    for (li, bl) in blines.iter().enumerate() {
+                        ui.label(ui.at(info_r, 20.0, (info_r.w - 20.0).max(80.0), iy + li as f32 * 17.5, 17.5), bl, 12.0, Font::Regular, t.ink);
+                    }
+                    iy += blines.len().max(1) as f32 * 17.5 + 4.0;
+                }
+
+                let by = inner.y + top_h + 18.0;
+                ui.canvas.fill_rect(Rect::new(inner.x, by - 10.0, inner.w, 1.0), t.border.with_alpha(0.55));
+                let b0 = tr("Add Built-in Demo Model");
+                let b1 = tr("Browse model file…");
+                let b2 = tr("Open Model Zoo");
+                let ws = [ui.button_width(&b0) + 6.0, ui.button_width(&b1) + 6.0, ui.button_width(&b2) + 6.0];
+                let tot = ws.iter().sum::<f32>() + 16.0;
+                crate::components::hstrip(ui, id("models-empty-btns"), Rect::new(inner.x, by, inner.w, 32.0), tot, t.surface, |ui, sr, sx| {
+                    let mut ox = 0.0f32;
+                    if ui.button(ui.at(sr, ox - sx, ws[0], sr.y, 32.0), &b0, ButtonKind::Primary) {
+                        add_demo = true;
+                    }
+                    ox += ws[0] + 8.0;
+                    if ui.button(ui.at(sr, ox - sx, ws[1], sr.y, 32.0), &b1, ButtonKind::Normal) {
+                        do_browse = true;
+                    }
+                    ox += ws[1] + 8.0;
+                    if ui.button(ui.at(sr, ox - sx, ws[2], sr.y, 32.0), &b2, ButtonKind::Normal) {
+                        open_zoo = true;
+                    }
+                });
+                hero.bottom() - a.y + 16.0
+            });
+            if add_demo {
+                if let Ok(dir) = crate::demo_model::ensure() {
+                    let p = dir.display().to_string();
+                    self.path = p.clone();
+                    self.act(ctx, "add", &obj! { "path" => p });
+                }
+            } else if do_browse {
+                self.choosing = true;
+                modeldive_ui::request_open(true);
+            } else if open_zoo {
+                ctx.open_in(mark("Model zoo"), crate::workspace::Target::new());
+            }
             return;
         }
         // Cards side by side.

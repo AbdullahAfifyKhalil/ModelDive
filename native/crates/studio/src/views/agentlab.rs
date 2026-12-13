@@ -15,6 +15,7 @@ use crate::agentlab::layout::{card_h, layout_fit, CARD_W};
 use crate::agentlab::prompt::{self, Answer, EvalSet, Op, Template};
 use crate::agentlab::{self as lab, kfmt, money, Kind, Node, Run, State, Tokens};
 use crate::components::act;
+use crate::components::motion_previews::{self, PreviewKind};
 use crate::jobs::Stream;
 use crate::lang::{mark, tr, trf};
 use crate::Ctx;
@@ -77,6 +78,7 @@ pub struct AgentLab {
     edit_eval: usize,
     eval_text: String,
     eval_name: String,
+    eval_raw_mode: bool,
     edit_loaded: (usize, usize),
     frame_ms: Vec<f32>,
 }
@@ -120,6 +122,7 @@ impl Default for AgentLab {
             edit_eval: 0,
             eval_text: String::new(),
             eval_name: String::new(),
+            eval_raw_mode: false,
             edit_loaded: (usize::MAX, usize::MAX),
             frame_ms: Vec::new(),
         }
@@ -485,29 +488,42 @@ impl AgentLab {
             self.selected = None;
         }
         if n == 0 {
-            let cw = 540.0f32.min((area.w - 40.0).max(260.0));
-            let ch = 176.0;
-            let card = Rect::new(area.x + (area.w - cw) * 0.5, area.y + (area.h - ch) * 0.44, cw, ch);
-            ui.card(card);
-            let inner = card.inset(20.0);
-            ui.label(Rect::new(inner.x, inner.y, inner.w, 22.0), &tr("Live Agent Trace Graph"), 15.0, Font::Bold, t.ink);
-            let msg = if self.key == "live" {
-                tr("Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:")
+            let guide = motion_previews::guide_for("Agent lab");
+            let accent = Color::hex(guide.accent_hex);
+            let cw = 760.0f32.min((area.w - 32.0).max(280.0));
+            let stacked = cw < 560.0;
+            let ch = (if stacked { 300.0f32 } else { 216.0f32 }).min((area.h - 24.0).max(168.0));
+            let card = Rect::new(area.x + (area.w - cw) * 0.5, area.y + (area.h - ch) * 0.46, cw, ch);
+            ui.canvas.fill_round_rect(card, 14.0, t.surface);
+            ui.canvas.stroke_round_rect(card, 14.0, 1.0, accent.with_alpha(if t.dark { 0.36 } else { 0.26 }));
+            let inner = card.inset(16.0);
+            let (st_r, info_r) = if stacked {
+                (Rect::new(inner.x, inner.y, inner.w, (inner.h * 0.46).max(88.0)), Rect::new(inner.x, inner.y + (inner.h * 0.46).max(88.0) + 12.0, inner.w, (inner.h * 0.50).max(80.0)))
             } else {
-                tr("This run is empty.")
+                let sw = (inner.w * 0.44).clamp(210.0, 320.0);
+                (Rect::new(inner.x, inner.y, sw, inner.h), Rect::new(inner.x + sw + 18.0, inner.y, (inner.w - sw - 18.0).max(180.0), inner.h))
             };
-            let mh = ui.paragraph(Rect::new(inner.x, inner.y + 28.0, inner.w, 48.0), &msg, 12.5, Font::Regular, t.ink2);
-            let by = inner.y + 36.0 + mh;
-            let mut bx = inner.x;
+            motion_previews::draw_preview(ui, st_r, PreviewKind::AgentTrace, accent, guide.badge);
+            ui.label(Rect::new(info_r.x, info_r.y + 2.0, info_r.w, 22.0), &tr("Live Agent Trace Graph"), 15.5, Font::Bold, t.ink);
+            let msg = if self.key == "live" {
+                tr("Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:")
+            } else {
+                tr("This run has no recorded nodes yet. Choose a sample trace below to explore:")
+            };
+            let mh = ui.paragraph(Rect::new(info_r.x, info_r.y + 28.0, info_r.w, 56.0), &msg, 12.0, Font::Regular, t.ink2);
+            let by = (info_r.y + 38.0 + mh).min(info_r.bottom() - 34.0);
             let mut open_sample: Option<&'static str> = None;
-            for &(skey, title, _) in &SAMPLES {
-                let lbl = tr(title);
-                let bw = ui.button_width(&lbl) + 6.0;
-                if bx + bw <= inner.right() + 2.0 && ui.button(Rect::new(bx, by, bw, 30.0), &lbl, ButtonKind::Normal) {
-                    open_sample = Some(skey);
+            let sws: Vec<f32> = SAMPLES.iter().map(|(_, title, _)| ui.button_width(&tr(title)) + 4.0).collect();
+            let stot: f32 = sws.iter().sum::<f32>() + (SAMPLES.len() - 1) as f32 * 8.0;
+            crate::components::hstrip(ui, id("agentlab-sample-strip"), Rect::new(info_r.x, by, info_r.w, 32.0), stot, t.surface, |ui, sr, sx| {
+                let mut ox = 0.0f32;
+                for (i, (&(skey, title, _), &w)) in SAMPLES.iter().zip(&sws).enumerate() {
+                    if ui.button(Rect::new(sr.x + ox - sx, sr.y, w, 30.0), &tr(title), if i == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
+                        open_sample = Some(skey);
+                    }
+                    ox += w + 8.0;
                 }
-                bx += bw + 8.0;
-            }
+            });
             if let Some(skey) = open_sample {
                 let _ = self.open(skey);
             }
@@ -761,10 +777,23 @@ impl AgentLab {
 
     fn panel(ui: &mut Ui, r: Rect, title: &str) -> Rect {
         let t = ui.theme.clone();
-        ui.canvas.fill_round_rect(r, 8.0, t.surface);
-        ui.canvas.stroke_round_rect(r, 8.0, 1.0, t.border);
-        ui.label(Rect::new(r.x + 10.0, r.y + 6.0, r.w - 20.0, 16.0), &title.to_uppercase(), 9.5, Font::Bold, t.muted);
-        Rect::new(r.x + 10.0, r.y + 26.0, r.w - 20.0, r.h - 32.0)
+        ui.canvas.fill_round_rect(r, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(r, 10.0, 1.0, t.border);
+        let low = title.to_ascii_lowercase();
+        let col = if low.contains("cost") {
+            Color::hex(0x10B981)
+        } else if low.contains("dispatch") {
+            Color::hex(0xF59E0B)
+        } else if low.contains("log") {
+            Color::hex(0x8B5CF6)
+        } else {
+            Color::hex(0x3B82F6)
+        };
+        let dot = ui.at(r, 10.0, 7.0, r.y + 11.5, 7.0);
+        ui.canvas.fill_circle(dot.x + 3.5, dot.y + 3.5, 3.2, col);
+        ui.label(ui.at(r, 22.0, (r.w - 30.0).max(40.0), r.y + 7.0, 16.0), &title.to_uppercase(), 10.0, Font::Bold, t.ink2);
+        ui.canvas.fill_rect(Rect::new(r.x + 10.0, r.y + 27.0, (r.w - 20.0).max(0.0), 1.0), t.border.with_alpha(0.5));
+        Rect::new(r.x + 10.0, r.y + 33.0, (r.w - 20.0).max(20.0), (r.h - 40.0).max(16.0))
     }
 
     fn models_panel(&self, ui: &mut Ui, r: Rect, models: &[lab::ModelStat]) {
@@ -1467,36 +1496,74 @@ impl AgentLab {
     fn evals_tab(&mut self, ui: &mut Ui, r: Rect) {
         let t = ui.theme.clone();
         let evals = self.library().1.clone();
-        let (list, body) = r.take_left(240.0);
-        let mut y = list.y;
+        let (list_card, body_wrap) = ui.lead(r, 256.0f32.min(r.w * 0.30).max(200.0));
+        let body = if ui.state.rtl { body_wrap.pad(0.0, 0.0, 12.0, 0.0) } else { body_wrap.pad(12.0, 0.0, 0.0, 0.0) };
+
+        // Left Framed Eval Sets & Pass Rates Card.
+        ui.canvas.fill_round_rect(list_card, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(list_card, 10.0, 1.0, t.border);
+        let lp = list_card.pad(12.0, 12.0, 12.0, 12.0);
+        let mut y = lp.y;
+        let ic = ui.at(lp, 0.0, 22.0, y, 22.0);
+        let ecol = Color::hex(0x10B981);
+        ui.canvas.fill_round_rect(ic, 6.0, ecol.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+        ui.canvas.line(ic.x + 6.0, ic.y + 11.0, ic.x + 9.5, ic.y + 14.5, 1.6, ecol);
+        ui.canvas.line(ic.x + 9.5, ic.y + 14.5, ic.x + 16.0, ic.y + 7.5, 1.6, ecol);
+        ui.label(ui.at(lp, 28.0, (lp.w - 28.0).max(40.0), y + 2.0, 18.0), &tr("Eval sets"), 12.5, Font::Bold, t.ink);
+        y += 30.0;
+
         for (k, e) in evals.iter().enumerate() {
-            let rr = Rect::new(list.x, y, list.w - 10.0, 26.0);
-            if k == self.edit_eval {
-                ui.canvas.fill_round_rect(rr, 5.0, t.selection);
+            let rr = Rect::new(lp.x, y, lp.w, 34.0);
+            let sel = k == self.edit_eval;
+            let hov = ui.hover(rr);
+            ui.canvas.fill_round_rect(rr, 7.0, if sel { t.series.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else if hov { t.wash } else { t.chrome });
+            ui.canvas.stroke_round_rect(rr, 7.0, 1.0, if sel { t.series.with_alpha(0.45) } else { t.border.with_alpha(0.6) });
+            if hov {
+                ui.set_cursor(Cursor::Hand);
             }
-            ui.label(rr.inset(6.0), &format!("{} · {}", e.name, e.cases.len()), 12.0, Font::Medium, t.ink);
+            let cnt = format!("{}", e.cases.len());
+            let cw = (ui.text_width(&cnt, 10.0, Font::Mono) + 12.0).max(24.0);
+            let cr = ui.at(rr, rr.w - cw - 8.0, cw, rr.y + 8.0, 18.0);
+            ui.canvas.fill_round_rect(cr, 9.0, if sel { t.series.with_alpha(0.22) } else { t.surface });
+            ui.label_center(cr, &cnt, 10.0, Font::Mono, if sel { t.series_strong } else { t.muted });
+            ui.label(ui.at(rr, 10.0, (rr.w - cw - 24.0).max(40.0), rr.y, rr.h), &e.name, 12.0, if sel { Font::Bold } else { Font::Medium }, if sel { t.series_strong } else { t.ink });
             modeldive_ui::audit::bind("eval_save");
             if ui.clicked(rr) {
                 self.edit_eval = k;
             }
-            y += 28.0;
+            y += 40.0;
         }
         let nl = format!("+ {}", tr("New eval set"));
-        let nw = ui.button_width(&nl);
-        if act::button(ui, "eval_save", Rect::new(list.x, y + 4.0, nw, 26.0), &nl, ButtonKind::Ghost) {
+        if act::button(ui, "eval_save", Rect::new(lp.x, y + 2.0, lp.w, 30.0), &nl, ButtonKind::Normal) {
             let lib = self.library();
             lib.1.push(EvalSet { name: format!("Eval {}", lib.1.len() + 1), cases: Vec::new() });
             self.edit_eval = self.library().1.len() - 1;
             self.save_library();
         }
-        // Pass rates so far.
-        y += 44.0;
-        ui.label(Rect::new(list.x, y, list.w, 18.0), &tr("Pass rates"), 11.5, Font::Bold, t.ink2);
-        y += 20.0;
-        for (name, ver, set, rate, when) in self.scores.iter().rev().take(12) {
-            ui.label(Rect::new(list.x, y, list.w - 10.0, 15.0), &format!("{:>4.0}% {name} v{ver} · {set} · {}", rate * 100.0, when.get(11..16).unwrap_or("")), 10.0, Font::Mono, t.ink2);
-            y += 15.0;
+        y += 46.0;
+        ui.canvas.fill_rect(Rect::new(lp.x, y, lp.w, 1.0), t.border.with_alpha(0.55));
+        y += 10.0;
+        ui.label(Rect::new(lp.x, y, lp.w, 18.0), &tr("Recent pass rates").to_uppercase(), 10.0, Font::Bold, t.muted);
+        y += 22.0;
+        if self.scores.is_empty() {
+            ui.paragraph(Rect::new(lp.x, y, lp.w, 48.0), &tr("Run an A/B prompt test to record eval pass rates here."), 11.0, Font::Regular, t.muted);
+        } else {
+            for (name, ver, set, rate, when) in self.scores.iter().rev().take(10) {
+                if y + 24.0 > lp.bottom() {
+                    break;
+                }
+                let row = Rect::new(lp.x, y, lp.w, 22.0);
+                let scol = if *rate >= 0.8 { t.good } else if *rate >= 0.5 { t.warning } else { t.critical };
+                let pct = format!("{:.0}%", rate * 100.0);
+                let pw = 40.0;
+                let pr = ui.at(row, 0.0, pw, row.y + 2.0, 18.0);
+                ui.canvas.fill_round_rect(pr, 5.0, scol.with_alpha(if t.dark { 0.20 } else { 0.12 }));
+                ui.label_center(pr, &pct, 10.0, Font::Mono, scol);
+                ui.label(ui.at(row, pw + 6.0, (row.w - pw - 6.0).max(40.0), row.y, row.h), &format!("{name} v{ver} · {set} {}", when.get(11..16).unwrap_or("")), 10.5, Font::Regular, t.ink2);
+                y += 25.0;
+            }
         }
+
         if self.edit_loaded.1 != self.edit_eval {
             self.edit_loaded.1 = self.edit_eval;
             if let Some(e) = evals.get(self.edit_eval) {
@@ -1504,13 +1571,147 @@ impl AgentLab {
                 self.eval_text = e.cases.iter().map(|c| format!("{} | {}", c.input, c.expect.join(" ; "))).collect::<Vec<_>>().join("\n");
             }
         }
-        let b = body.pad(10.0, 0.0, 0.0, 0.0);
-        act::text_field(ui, "eval_save", id("agentlab-evalname"), Rect::new(b.x, b.y, 300.0, 28.0), &mut self.eval_name, &tr("Name"));
-        let sl = tr("Save");
-        let sw = ui.button_width(&sl);
-        let save = act::button(ui, "eval_save", Rect::new(b.x + 310.0, b.y, sw, 28.0), &sl, ButtonKind::Primary);
-        ui.label(Rect::new(b.x, b.y + 34.0, b.w, 16.0), &tr("One case a line: input | checks separated by ; (contains:x, not:x, equals:x, starts:x, max_words:n, min_words:n, json)"), 10.5, Font::Regular, t.muted);
-        act::text_area(ui, "eval_save", id("agentlab-evaltext"), Rect::new(b.x, b.y + 54.0, b.w, b.h - 54.0), &mut self.eval_text, "What is 2+2? | contains:4");
+
+        // Right Framed Visual Eval Cases Builder Card.
+        ui.canvas.fill_round_rect(body, 10.0, t.surface);
+        ui.canvas.stroke_round_rect(body, 10.0, 1.0, t.border);
+        let b = body.pad(14.0, 12.0, 14.0, 12.0);
+
+        // Top toolbar inside Eval Builder card: Name field + Visual/Raw switcher + Add Case + Save.
+        let save_l = tr("Save");
+        let add_l = format!("+ {}", tr("Add case"));
+        let sw = ui.button_width(&save_l).max(76.0);
+        let aw = ui.button_width(&add_l).max(96.0);
+        let mode_w = 136.0;
+        let name_w = (b.w - sw - aw - mode_w - 24.0).clamp(130.0, 320.0);
+        let hdr = Rect::new(b.x, b.y, b.w, 30.0);
+        act::text_field(ui, "eval_save", id("agentlab-evalname"), ui.at(hdr, 0.0, name_w, hdr.y, 30.0), &mut self.eval_name, &tr("Eval set name"));
+        if let Some(m) = crate::components::segmented_fit(ui, ui.at(hdr, hdr.w - sw - aw - mode_w - 16.0, mode_w, hdr.y, 30.0), &[mark("Visual"), mark("Raw")], usize::from(self.eval_raw_mode)) {
+            self.eval_raw_mode = m == 1;
+        }
+        let add_case = act::button(ui, "eval_save", ui.at(hdr, hdr.w - sw - aw - 8.0, aw, hdr.y, 30.0), &add_l, ButtonKind::Normal);
+        let save = act::button(ui, "eval_save", ui.at(hdr, hdr.w - sw, sw, hdr.y, 30.0), &save_l, ButtonKind::Primary);
+        if add_case {
+            if !self.eval_text.trim().is_empty() && !self.eval_text.ends_with('\n') {
+                self.eval_text.push('\n');
+            }
+            self.eval_text.push_str("New test question? | contains:answer");
+        }
+
+        // Assertion syntax chips strip.
+        let hint_y = b.y + 38.0;
+        let hint_tags = ["contains:text", "not:text", "equals:text", "starts:text", "max_words:n", "min_words:n", "json"];
+        let hws: Vec<f32> = hint_tags.iter().map(|s| ui.text_width(s, 10.0, Font::Mono) + 14.0).collect();
+        let htot: f32 = hws.iter().sum::<f32>() + (hint_tags.len() - 1) as f32 * 5.0;
+        let lbl_checks = tr("Supported checks:");
+        let lcw = ui.text_width(&lbl_checks, 10.5, Font::Medium) + 8.0;
+        ui.label(ui.at(Rect::new(b.x, hint_y, b.w, 20.0), 0.0, lcw, hint_y, 20.0), &lbl_checks, 10.5, Font::Medium, t.muted);
+        crate::components::hstrip(ui, id("agentlab-check-hints"), ui.at(Rect::new(b.x, hint_y, b.w, 22.0), lcw, (b.w - lcw).max(60.0), hint_y, 22.0), htot, t.surface, |ui, sr, sx| {
+            let mut ox = 0.0f32;
+            for (&tag, &w) in hint_tags.iter().zip(&hws) {
+                let cr = ui.at(sr, ox - sx, w, sr.y + 1.0, 19.0);
+                ui.canvas.fill_round_rect(cr, 5.0, t.chrome);
+                ui.canvas.stroke_round_rect(cr, 5.0, 1.0, t.border.with_alpha(0.7));
+                ui.label_center(cr, tag, 10.0, Font::Mono, t.ink2);
+                ox += w + 5.0;
+            }
+        });
+        ui.canvas.fill_rect(Rect::new(b.x, hint_y + 27.0, b.w, 1.0), t.border.with_alpha(0.55));
+
+        let content_r = Rect::new(b.x, hint_y + 35.0, b.w, (b.bottom() - (hint_y + 35.0)).max(60.0));
+        if self.eval_raw_mode {
+            act::text_area(ui, "eval_save", id("agentlab-evaltext"), content_r, &mut self.eval_text, "What is 2+2? | contains:4");
+        } else {
+            // Structured Visual Test Case Cards (bidirectional live sync with `self.eval_text`!).
+            let mut parsed = parse_eval(&self.eval_name, &self.eval_text).cases;
+            let mut changed = false;
+            let mut delete_idx: Option<usize> = None;
+            ui.scroll(id("agentlab-eval-cards"), content_r, |ui, a| {
+                let mut cy = a.y;
+                if parsed.is_empty() {
+                    let empty_r = Rect::new(a.x, cy, (a.w - 8.0).max(160.0), 84.0);
+                    ui.canvas.fill_round_rect(empty_r, 8.0, t.chrome);
+                    ui.label_center(empty_r, &tr("No test cases yet — click + Add case above to build your eval suite."), 12.0, Font::Regular, t.muted);
+                    return 92.0;
+                }
+                let card_w = (a.w - 8.0).max(200.0);
+                for (ci, case) in parsed.iter_mut().enumerate() {
+                    let ch = 96.0;
+                    let card = Rect::new(a.x, cy, card_w, ch);
+                    ui.canvas.fill_round_rect(card, 9.0, t.chrome);
+                    ui.canvas.stroke_round_rect(card, 9.0, 1.0, t.border);
+                    let cp = card.pad(12.0, 10.0, 12.0, 10.0);
+
+                    // Top row: Case badge + Prompt text field + Delete button.
+                    let num_lbl = format!("#{}", ci + 1);
+                    let nbw = 32.0;
+                    let nbadge = ui.at(cp, 0.0, nbw, cp.y + 3.0, 22.0);
+                    ui.canvas.fill_round_rect(nbadge, 6.0, t.series.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                    ui.label_center(nbadge, &num_lbl, 10.5, Font::Bold, t.series_strong);
+                    let del_w = 28.0;
+                    let input_w = (cp.w - nbw - del_w - 16.0).max(100.0);
+                    let prev_in = case.input.clone();
+                    act::text_field(ui, "eval_save", id(&format!("eval-case-in-{ci}")), ui.at(cp, nbw + 8.0, input_w, cp.y, 28.0), &mut case.input, &tr("Prompt input…"));
+                    if case.input != prev_in {
+                        changed = true;
+                    }
+                    if ui.button(ui.at(cp, cp.w - del_w, del_w, cp.y, 28.0), "×", ButtonKind::Ghost) {
+                        delete_idx = Some(ci);
+                    }
+
+                    // Bottom row: Colored Assertion Chips + quick preset "+ contains" / "+ max_words" pills.
+                    let row2_y = cp.y + 38.0;
+                    let mut checks_str = case.expect.join(" ; ");
+                    let prev_ck = checks_str.clone();
+                    let chk_lbl = tr("Checks");
+                    let clw = ui.text_width(&chk_lbl, 10.5, Font::Bold) + 8.0;
+                    ui.label(ui.at(Rect::new(cp.x, row2_y, cp.w, 26.0), 0.0, clw, row2_y, 26.0), &chk_lbl, 10.5, Font::Bold, t.muted);
+
+                    // Render colored preview chips + editable assertion field beside them.
+                    let mut chip_x = clw + 4.0;
+                    let max_chips_x = cp.w * 0.56;
+                    for exp in &case.expect {
+                        let col = if exp.starts_with("not:") {
+                            Color::hex(0xEF4444)
+                        } else if exp.starts_with("max_words:") || exp.starts_with("min_words:") {
+                            Color::hex(0xF59E0B)
+                        } else if exp == "json" {
+                            Color::hex(0x8B5CF6)
+                        } else {
+                            Color::hex(0x10B981)
+                        };
+                        let ew = (ui.text_width(exp, 10.5, Font::Mono) + 14.0).min(150.0);
+                        if chip_x + ew > max_chips_x {
+                            break;
+                        }
+                        let cr = ui.at(Rect::new(cp.x, row2_y, cp.w, 26.0), chip_x, ew, row2_y + 2.0, 22.0);
+                        ui.canvas.fill_round_rect(cr, 11.0, col.with_alpha(if t.dark { 0.20 } else { 0.11 }));
+                        ui.canvas.stroke_round_rect(cr, 11.0, 1.0, col.with_alpha(0.32));
+                        ui.label_center(cr, exp, 10.0, Font::Mono, col);
+                        chip_x += ew + 5.0;
+                    }
+                    let edit_x = chip_x.max(clw + 6.0);
+                    let edit_w = (cp.w - edit_x).max(110.0);
+                    act::text_field(ui, "eval_save", id(&format!("eval-case-ck-{ci}")), ui.at(Rect::new(cp.x, row2_y, cp.w, 26.0), edit_x, edit_w, row2_y, 26.0), &mut checks_str, "contains:Paris ; max_words:40");
+                    if checks_str != prev_ck {
+                        case.expect = checks_str.split(';').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+                        changed = true;
+                    }
+                    cy += ch + 8.0;
+                }
+                cy - a.y + 8.0
+            });
+            if let Some(di) = delete_idx {
+                if di < parsed.len() {
+                    parsed.remove(di);
+                    changed = true;
+                }
+            }
+            if changed {
+                self.eval_text = parsed.iter().map(|c| format!("{} | {}", c.input, c.expect.join(" ; "))).collect::<Vec<_>>().join("\n");
+            }
+        }
+
         if save {
             let set = parse_eval(&self.eval_name, &self.eval_text);
             let k = self.edit_eval;
@@ -1693,46 +1894,65 @@ impl super::View for AgentLab {
         self.refresh_choices(ui.input.time);
         let sub = tr("Prompts and agent work as a live node graph: what each request sends and costs, what the cache saves, and how prompt variants compare.");
         let body = super::header(ui, r, &tr("Agent lab"), &sub);
-        let (bar, body) = body.take_top(32.0);
         let tabs: Vec<String> = TABS.iter().map(|s| tr_dyn_tab(s)).collect();
         let tab_refs: Vec<&str> = tabs.iter().map(String::as_str).collect();
-        if let Some(k) = act::tabs(ui, "tab", Rect::new(bar.x, bar.y, 420.0, 28.0), &tab_refs, self.tab) {
+        let sl = if self.strip { tr("Hide panels") } else { tr("Show panels") };
+        let sw = ui.button_width(&sl).max(86.0);
+        let fl = tr("Fit");
+        let fw = ui.button_width(&fl).max(46.0);
+        let rec_lbl = tr("Record");
+        let rec_w = (ui.text_width(&rec_lbl, 12.0, Font::Medium) + 30.0).max(74.0);
+        let il = tr("Import trace…");
+        let iw = ui.button_width(&il).max(98.0);
+        let actions_w = iw + 8.0 + rec_w + if self.tab == 0 { 6.0 + fw + 6.0 + sw } else { 0.0 };
+        let tabs_w_single = 356.0f32.min(body.w * 0.42);
+        let two_row = body.w < tabs_w_single + 136.0 + actions_w + 16.0;
+        let (bar, bar2, body) = if two_row {
+            let (b1, rest) = body.take_top(34.0);
+            let (b2, rest) = rest.pad(0.0, 4.0, 0.0, 0.0).take_top(34.0);
+            (b1, Some(b2), rest)
+        } else {
+            let (b1, rest) = body.take_top(34.0);
+            (b1, None, rest)
+        };
+        let tabs_w = if two_row { 380.0f32.min(bar.w * 0.62) } else { tabs_w_single };
+        if let Some(k) = act::tabs(ui, "tab", ui.at(bar, 0.0, tabs_w, bar.y + 1.0, 30.0), &tab_refs, self.tab) {
             self.tab = k;
         }
         let labels: Vec<String> = self.choices.iter().map(|c| c.1.clone()).collect();
         let at = self.choices.iter().position(|c| c.0 == self.key).unwrap_or(0);
-        let dw = (bar.w - 430.0 - 330.0).clamp(180.0, 420.0);
-        if let Some(k) = act::dropdown(ui, "source", id("agentlab-source"), Rect::new(bar.x + 430.0, bar.y, dw, 28.0), &labels, at) {
+        let dw = if two_row {
+            (bar.w - tabs_w - 10.0).max(110.0)
+        } else {
+            (bar.w - tabs_w - actions_w - 18.0).max(120.0)
+        };
+        if let Some(k) = act::dropdown(ui, "source", id("agentlab-source"), ui.at(bar, tabs_w + 8.0, dw, bar.y + 1.0, 30.0), &labels, at) {
             let key = self.choices[k].0.clone();
             if let Err(e) = self.open(&key) {
                 self.note = Some(e);
             }
         }
-        let mut x = bar.x + 440.0 + dw;
-        let il = tr("Import trace…");
-        let iw = ui.button_width(&il);
-        if act::button(ui, "import", Rect::new(x, bar.y, iw, 28.0), &il, ButtonKind::Normal) {
-            self.choosing_file = true;
-            modeldive_ui::request_open(false);
-        }
-        x += iw + 6.0;
-        let mut rec = lab::recording();
-        if act::checkbox(ui, "record", Rect::new(x, bar.y + 4.0, 100.0, 22.0), &tr("Record"), &mut rec) {
-            lab::set_record(rec);
-        }
-        x += 104.0;
+        // Lay out trailing controls on row 1 (wide) or row 2 (compact) so nothing ever clips or overlaps.
+        let abar = bar2.unwrap_or(bar);
+        let mut right_used = 0.0f32;
         if self.tab == 0 {
-            let fl = tr("Fit");
-            let fw = ui.button_width(&fl);
-            if act::button(ui, "fit", Rect::new(x, bar.y, fw, 28.0), &fl, ButtonKind::Ghost) {
-                self.need_fit = true;
-            }
-            x += fw + 4.0;
-            let sl = if self.strip { tr("Hide panels") } else { tr("Show panels") };
-            let sw = ui.button_width(&sl);
-            if act::button(ui, "panels", Rect::new(x, bar.y, sw, 28.0), &sl, ButtonKind::Ghost) {
+            if act::button(ui, "panels", ui.at(abar, abar.w - right_used - sw, sw, abar.y + 1.0, 30.0), &sl, ButtonKind::Normal) {
                 self.strip = !self.strip;
             }
+            right_used += sw + 6.0;
+            if act::button(ui, "fit", ui.at(abar, abar.w - right_used - fw, fw, abar.y + 1.0, 30.0), &fl, ButtonKind::Normal) {
+                self.need_fit = true;
+            }
+            right_used += fw + 6.0;
+        }
+        let mut rec = lab::recording();
+        if act::checkbox(ui, "record", ui.at(abar, abar.w - right_used - rec_w, rec_w, abar.y + 5.0, 22.0), &rec_lbl, &mut rec) {
+            lab::set_record(rec);
+        }
+        right_used += rec_w + 6.0;
+        if act::button(ui, "import", ui.at(abar, abar.w - right_used - iw, iw, abar.y + 1.0, 30.0), &il, ButtonKind::Normal) {
+            self.choosing_file = true;
+            modeldive_ui::request_open(false);
         }
         let body = body.pad(0.0, 6.0, 0.0, 0.0);
         let body = if let Some(n) = self.note.clone() {

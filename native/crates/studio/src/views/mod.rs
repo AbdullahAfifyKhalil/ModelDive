@@ -274,6 +274,9 @@ pub trait View {
 pub struct ViewMeta {
     pub name: &'static str,
     pub slug: String,
+    pub hint: &'static str,
+    pub group: &'static str,
+    pub works_without_model: bool,
     pub actions: Vec<(&'static str, &'static str)>,
 }
 
@@ -286,8 +289,11 @@ pub fn meta() -> &'static [ViewMeta] {
             .map(|v| {
                 let name = v.name();
                 let slug = crate::catalog::slug(name);
+                let hint = v.hint();
+                let group = v.group();
+                let works_without_model = v.works_without_model();
                 let actions = v.actions().into_iter().map(|a| (a.name, a.label)).collect();
-                ViewMeta { name, slug, actions }
+                ViewMeta { name, slug, hint, group, works_without_model, actions }
             })
             .collect()
     })

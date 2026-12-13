@@ -11,12 +11,12 @@ use std::sync::Arc;
 
 use modeldive_core::{obj, Json};
 use modeldive_engine::train::run::{Control, EvalEvent, Event, StepEvent, Task};
-use modeldive_ui::canvas::Rect;
+use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::charts::{self, Series};
-use modeldive_ui::{ButtonKind, Font, Ui};
+use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
 use super::{stat, ActionSpec, Section, View};
-use crate::components::act;
+use crate::components::{act, pill_width, small_pill};
 use crate::jobs::{Job, Stream};
 use crate::lang::{mark, tr, trf};
 use crate::train_job::{self, DataOpts, Msg, Plan, Source};
@@ -88,6 +88,8 @@ pub struct Train {
     ft: super::train_ft::FineTune,
     /// A network from Build → Design (the last Model choice while set).
     designed: Option<(String, Json)>,
+    /// Pending OS file picker target: 1 = Recipe dataset, 2 = Recipe checkpoint, 3 = Fine-tune dataset.
+    pick_target: Option<u8>,
 }
 
 impl Default for Train {
@@ -115,6 +117,7 @@ impl Default for Train {
             pause_at: env("MODELDIVE_TRAIN_PAUSE_AT").and_then(|v| v.parse().ok()),
             ft: Default::default(),
             designed: None,
+            pick_target: None,
         };
         if let Some(p) = env("MODELDIVE_TRAIN_PRESET") {
             t.source = train_job::PRESETS.iter().position(|x| *x == p).unwrap_or(0);
@@ -376,117 +379,315 @@ impl Train {
 
     fn draw_recipe(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let (left, right) = (Rect::new(r.x, r.y, (r.w * 0.5).min(560.0), r.h), Rect::new(r.x + (r.w * 0.5).min(560.0) + 16.0, r.y, r.w - (r.w * 0.5).min(560.0) - 16.0, r.h));
-        let inner = ui.panel(left, &tr("Recipe"));
-        let mut y = inner.y;
-        let lw = 150.0;
-        let row = |ui: &mut Ui, y: f32, label: &str| ui.label(Rect::new(inner.x, y + 6.0, lw, 20.0), label, 12.0, Font::Regular, t.muted);
-        row(ui, y, &tr("Model"));
-        let mut opts: Vec<String> = PRESET_NAMES.iter().map(|s| s.to_string()).collect();
-        let open = finetunable(ctx);
-        opts.push(match &open {
-            Some(p) => trf("Fine-tune {}", &[&p.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default()]),
-            None => tr("Fine-tune the open model (Llama-family folders)"),
-        });
-        opts.push(tr("Resume a checkpoint"));
-        if let Some((name, _)) = &self.designed {
-            opts.push(trf("Designed: {}", &[name]));
-        }
-        if let Some(k) = act::dropdown(ui, "recipe", 0x7A_01, Rect::new(inner.x + lw, y, inner.w - lw, 30.0), &opts, self.source) {
-            self.source = k;
-        }
-        y += 38.0;
-        if self.source == train_job::PRESETS.len() + 1 {
-            row(ui, y, &tr("Checkpoint"));
-            let mut v = self.resume.clone();
-            act::text_field(ui, "recipe", 0x7A_02, Rect::new(inner.x + lw, y, inner.w - lw, 30.0), &mut v, "step-000200.safetensors");
-            self.resume = v;
-            y += 38.0;
-        }
-        row(ui, y, &tr("Dataset"));
-        if self.dataset.is_empty() {
-            if let Some(d) = &ctx.ws.dataset {
-                self.dataset = d.clone();
-            }
-        }
-        let mut v = self.dataset.clone();
-        act::text_field(ui, "recipe", 0x7A_03, Rect::new(inner.x + lw, y, inner.w - lw - 92.0, 30.0), &mut v, "mnist_train.parquet");
-        self.dataset = v;
-        let mut rows = self.rows.clone();
-        act::text_field(ui, "recipe", 0x7A_04, Rect::new(inner.right() - 84.0, y, 84.0, 30.0), &mut rows, "rows");
-        self.rows = rows;
-        y += 38.0;
-        row(ui, y, &tr("Optimiser"));
-        let o: Vec<String> = ["AdamW", "Adam", "SGD", "Lion"].iter().map(|s| s.to_string()).collect();
-        if let Some(k) = act::dropdown(ui, "recipe", 0x7A_05, Rect::new(inner.x + lw, y, 130.0, 30.0), &o, self.optimiser) {
-            self.optimiser = k;
-        }
-        let s: Vec<String> = SCHEDULES.iter().map(|s| s.to_string()).collect();
-        ui.label(Rect::new(inner.x + lw + 142.0, y + 6.0, 90.0, 20.0), &tr("Schedule"), 12.0, Font::Regular, t.muted);
-        if let Some(k) = act::dropdown(ui, "recipe", 0x7A_06, Rect::new(inner.x + lw + 232.0, y, (inner.w - lw - 232.0).max(90.0), 30.0), &s, self.schedule) {
-            self.schedule = k;
-        }
-        y += 40.0;
-        let half = (inner.w - 12.0) / 2.0;
-        for (i, (_, label)) in FIELDS.iter().enumerate() {
-            let x = inner.x + (i % 2) as f32 * (half + 12.0);
-            let yy = y + (i / 2) as f32 * 36.0;
-            ui.label(Rect::new(x, yy + 6.0, half - 92.0, 20.0), &tr(label), 12.0, Font::Regular, t.muted);
-            let mut v = self.fields[i].clone();
-            act::text_field(ui, "recipe", 0x7A_10 + i as u64, Rect::new(x + half - 88.0, yy, 88.0, 30.0), &mut v, "");
-            self.fields[i] = v;
-        }
-        y += FIELDS.len().div_ceil(2) as f32 * 36.0 + 8.0;
-        let can = !self.dataset.trim().is_empty() && !self.running();
-        if act::button_enabled(ui, "estimate", Rect::new(inner.x, y, 130.0, 34.0), &tr("Estimate"), ButtonKind::Normal, can) {
-            if let Err(e) = self.start_estimate(ctx) {
-                ctx.notify(modeldive_ui::NoticeKind::Error, e);
-            }
-        }
-        if act::button_enabled(ui, "start", Rect::new(inner.x + 142.0, y, 130.0, 34.0), &tr("Start"), ButtonKind::Primary, can) {
-            if let Err(e) = self.start(ctx) {
-                ctx.notify(modeldive_ui::NoticeKind::Error, e);
-            }
-        }
-        // The estimate.
-        let inner = ui.panel(right, &tr("Before the run"));
-        let Some(job) = self.estimate.as_mut() else {
-            ui.paragraph(Rect::new(inner.x, inner.y, inner.w, 80.0), &tr("Estimate probes one training step: memory for weights, gradients, optimiser state and activations, and the time per step."), 12.5, Font::Regular, t.ink2);
-            return;
+        let accent = if t.dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) };
+        let ok_col = if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) };
+        let advanced = ctx.settings.is_advanced();
+        let lw_panel = (r.w * 0.46).clamp(300.0, 520.0).min((r.w - 220.0).max(240.0));
+        let (left, right) = if ui.state.rtl {
+            let (l, rest) = r.take_right(lw_panel);
+            (l, Rect::new(rest.x, rest.y, (rest.w - 16.0).max(180.0), rest.h))
+        } else {
+            let (l, rest) = r.take_left(lw_panel);
+            (l, Rect::new(rest.x + 16.0, rest.y, (rest.w - 16.0).max(180.0), rest.h))
         };
-        let (k, msg) = job.progress.get();
-        match job.done() {
-            None => {
-                super::working(ui, Rect::new(inner.x, inner.y, inner.w, 80.0), &msg, k);
+
+        // ================= LEFT: Scratch Network & Recipe Builder =================
+        let inner_box = ui.panel(left, &tr("Network & Training Recipe"));
+        ui.scroll(id("train-recipe-scroll"), inner_box, |ui, inner| {
+            let mut y = inner.y;
+            let lw = if inner.w < 340.0 { 96.0 } else { 124.0 };
+            let row = |ui: &mut Ui, y: f32, label: &str| ui.label(ui.at(inner, 0.0, lw, y + 6.0, 20.0), label, 12.0, Font::Regular, t.muted);
+
+            // 1) Quick 1-click starter architecture chips.
+            ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), &tr("Starter architectures"), 11.5, Font::Bold, t.muted);
+            y += 22.0;
+            const QUICK_ARCHS: [(&str, &str); 5] = [
+                ("MLP", "Tabular & vectors"),
+                ("CNN", "Images & grids"),
+                ("LSTM", "Sequences & time"),
+                ("GRU", "Fast recurrent"),
+                ("Decoder", "2-layer mini-LLM"),
+            ];
+            let chip_ws: Vec<f32> = QUICK_ARCHS.iter().map(|(lbl, _)| pill_width(ui, lbl)).collect();
+            let chip_tot: f32 = chip_ws.iter().sum::<f32>() + (QUICK_ARCHS.len().saturating_sub(1)) as f32 * 6.0;
+            let mut pick_arch = None;
+            crate::components::hstrip(ui, id("train-arch-pills"), Rect::new(inner.x, y, inner.w, 26.0), chip_tot, t.surface, |ui, sr, sx| {
+                let mut px = 0.0f32;
+                for (i, (&(lbl, tip), &w)) in QUICK_ARCHS.iter().zip(&chip_ws).enumerate() {
+                    if small_pill(ui, ui.at(sr, px - sx, w, sr.y + 1.0, 24.0), lbl, self.source == i, Some(&tr(tip))) {
+                        pick_arch = Some(i);
+                    }
+                    px += w + 6.0;
+                }
+            });
+            if let Some(i) = pick_arch {
+                self.source = i;
             }
-            Some(Err(e)) => ui.label(Rect::new(inner.x, inner.y, inner.w, 60.0), &e.clone(), 12.5, Font::Regular, t.critical),
-            Some(Ok(e)) => {
-                let f = |k: &str| e.get(k).and_then(Json::as_f64).unwrap_or(0.0);
-                let w = (inner.w - 24.0) / 3.0;
-                let cells = [
-                    (tr("Parameters"), crate::util::count(f("params"))),
-                    (tr("Memory"), bytes(f("total_bytes"))),
-                    (tr("Per step"), format!("{:.1} ms", f("step_seconds") * 1000.0)),
-                    (tr("Weights + gradients"), bytes(f("weight_bytes") + f("grad_bytes"))),
-                    (tr("Optimiser state"), bytes(f("optim_bytes"))),
-                    (tr("Activations"), bytes(f("activation_bytes"))),
-                ];
-                for (i, (l, v)) in cells.iter().enumerate() {
-                    stat(ui, Rect::new(inner.x + (i % 3) as f32 * (w + 12.0), inner.y + (i / 3) as f32 * 72.0, w, 62.0), l, v);
+            y += 34.0;
+
+            row(ui, y, &tr("Model"));
+            let mut opts: Vec<String> = PRESET_NAMES.iter().map(|s| s.to_string()).collect();
+            let open = finetunable(ctx);
+            opts.push(match &open {
+                Some(p) => trf("Fine-tune {}", &[&p.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default()]),
+                None => tr("Fine-tune the open model (Llama-family folders)"),
+            });
+            opts.push(tr("Resume a checkpoint"));
+            if let Some((name, _)) = &self.designed {
+                opts.push(trf("Designed: {}", &[name]));
+            }
+            if let Some(k) = act::dropdown(ui, "recipe", 0x7A_01, ui.at(inner, lw, (inner.w - lw).max(80.0), y, 30.0), &opts, self.source) {
+                self.source = k;
+            }
+            y += 38.0;
+            if self.source == train_job::PRESETS.len() + 1 {
+                row(ui, y, &tr("Checkpoint"));
+                let brw = ui.button_width(&tr("Browse…")).clamp(66.0, 92.0);
+                let cw = (inner.w - lw - brw - 6.0).max(60.0);
+                let mut v = self.resume.clone();
+                act::text_field(ui, "recipe", 0x7A_02, ui.at(inner, lw, cw, y, 30.0), &mut v, "step-000200.safetensors");
+                self.resume = v;
+                if ui.button(ui.at(inner, lw + cw + 6.0, brw, y, 30.0), &tr("Browse…"), ButtonKind::Normal) {
+                    self.pick_target = Some(2);
+                    modeldive_ui::request_open(false);
                 }
-                let yy = inner.y + 152.0;
-                let steps = f("steps");
-                let line = trf("{} steps over {} training and {} validation examples: about {}", &[&(steps as i64), &(f("train") as i64), &(f("val") as i64), &secs_text(steps * f("step_seconds"))]);
-                ui.label(Rect::new(inner.x, yy, inner.w, 20.0), &line, 12.5, Font::Medium, t.ink2);
-                let layers: Vec<&str> = e.get("layers").and_then(Json::as_array).map(|a| a.iter().filter_map(Json::as_str).collect()).unwrap_or_default();
-                ui.label(Rect::new(inner.x, yy + 54.0, inner.w, 18.0), &tr("Network"), 12.0, Font::Medium, t.ink2);
-                for (i, name) in layers.iter().enumerate().take(((inner.bottom() - yy - 80.0) / 20.0).max(0.0) as usize) {
-                    ui.label(Rect::new(inner.x + 8.0, yy + 76.0 + i as f32 * 20.0, inner.w - 8.0, 18.0), &format!("{i:>2}  {name}"), 11.5, Font::Mono, t.ink);
-                }
-                if f("total_bytes") > f("budget") {
-                    ui.label(Rect::new(inner.x, yy + 24.0, inner.w, 20.0), &tr("This is more than the memory guard allows; lower the batch or the model size."), 12.5, Font::Regular, t.critical);
+                y += 38.0;
+            }
+
+            // 2) Dataset path + native Browse… button + row cap.
+            row(ui, y, &tr("Dataset"));
+            if self.dataset.is_empty() {
+                if let Some(d) = &ctx.ws.dataset {
+                    self.dataset = d.clone();
                 }
             }
+            let browse_lbl = tr("Browse…");
+            let brw = ui.button_width(&browse_lbl).clamp(66.0, 92.0);
+            let rows_w = 68.0;
+            let ds_w = (inner.w - lw - brw - rows_w - 12.0).max(60.0);
+            let mut v = self.dataset.clone();
+            act::text_field(ui, "recipe", 0x7A_03, ui.at(inner, lw, ds_w, y, 30.0), &mut v, "mnist_train.parquet");
+            self.dataset = v;
+            if ui.button(ui.at(inner, lw + ds_w + 6.0, brw, y, 30.0), &browse_lbl, ButtonKind::Normal) {
+                self.pick_target = Some(1);
+                modeldive_ui::request_open(false);
+            }
+            let mut rows = self.rows.clone();
+            act::text_field(ui, "recipe", 0x7A_04, ui.at(inner, lw + ds_w + brw + 12.0, rows_w, y, 30.0), &mut rows, "rows");
+            self.rows = rows;
+            y += 34.0;
+            ui.label(ui.at(inner, lw, (inner.w - lw).max(80.0), y, 16.0), &tr("Parquet, CSV, JSONL, or plain text · right box caps row count"), 10.5, Font::Regular, t.muted);
+            y += 24.0;
+
+            // 3) Optimiser & Schedule.
+            ui.canvas.fill_rect(Rect::new(inner.x, y, inner.w, 1.0), t.border.with_alpha(if t.dark { 0.35 } else { 0.45 }));
+            y += 12.0;
+            let half = (inner.w - 12.0) / 2.0;
+            let o: Vec<String> = ["AdamW", "Adam", "SGD", "Lion"].iter().map(|s| s.to_string()).collect();
+            let s: Vec<String> = SCHEDULES.iter().map(|s| s.to_string()).collect();
+            let dd_w = (half - 78.0).max(76.0);
+            ui.label(ui.at(inner, 0.0, 74.0, y + 6.0, 20.0), &tr("Optimiser"), 12.0, Font::Regular, t.muted);
+            if let Some(k) = act::dropdown(ui, "recipe", 0x7A_05, ui.at(inner, half - dd_w, dd_w, y, 30.0), &o, self.optimiser) {
+                self.optimiser = k;
+            }
+            ui.label(ui.at(inner, half + 12.0, 74.0, y + 6.0, 20.0), &tr("Schedule"), 12.0, Font::Regular, t.muted);
+            if let Some(k) = act::dropdown(ui, "recipe", 0x7A_06, ui.at(inner, half + 12.0 + half - dd_w, dd_w, y, 30.0), &s, self.schedule) {
+                self.schedule = k;
+            }
+            y += 40.0;
+
+            // 4) Progressive disclosure: 4 core knobs in Simple mode, all 11 in Advanced mode.
+            let shown_fields: Vec<usize> = if advanced {
+                (0..FIELDS.len()).collect()
+            } else {
+                vec![0, 2, 3, 9] // Learning rate, Batch, Epochs, Step limit
+            };
+            let fw = 84.0f32.min(half * 0.50);
+            for (slot, &i) in shown_fields.iter().enumerate() {
+                let col_off = (slot % 2) as f32 * (half + 12.0);
+                let yy = y + (slot / 2) as f32 * 36.0;
+                ui.label(ui.at(inner, col_off, (half - fw - 4.0).max(24.0), yy + 6.0, 20.0), &tr(FIELDS[i].1), 12.0, Font::Regular, t.muted);
+                let mut v = self.fields[i].clone();
+                act::text_field(ui, "recipe", 0x7A_10 + i as u64, ui.at(inner, col_off + half - fw, fw, yy, 30.0), &mut v, "");
+                self.fields[i] = v;
+            }
+            y += shown_fields.len().div_ceil(2) as f32 * 36.0 + 10.0;
+
+            let has_data = !self.dataset.trim().is_empty();
+            let can = has_data && !self.running();
+            let bw = (inner.w - 12.0) / 2.0;
+            if act::button_enabled(ui, "estimate", ui.at(inner, 0.0, bw, y, 34.0), &tr("Estimate"), ButtonKind::Normal, can) {
+                if let Err(e) = self.start_estimate(ctx) {
+                    ctx.notify(modeldive_ui::NoticeKind::Error, e);
+                }
+            }
+            if act::button_enabled(ui, "start", ui.at(inner, bw + 12.0, bw, y, 34.0), &tr("Start Training →"), ButtonKind::Primary, can) {
+                if let Err(e) = self.start(ctx) {
+                    ctx.notify(modeldive_ui::NoticeKind::Error, e);
+                }
+            }
+            y += 42.0;
+            if !has_data {
+                let msg = tr("Click Browse… above (or open a file in Datasets) to enable Estimate & Start.");
+                let mh = ui.paragraph(Rect::new(inner.x, y, inner.w, 34.0), &msg, 11.0, Font::Regular, accent);
+                y += mh + 6.0;
+            }
+            (y + 8.0 - inner.y).max(0.0)
+        });
+
+        // ================= RIGHT: Training Blueprint & Pre-Run Estimate =================
+        let right_box = ui.panel(right, &tr("Training Blueprint & Pre-Run Check"));
+        if let Some(job) = self.estimate.as_mut() {
+            let (k, msg) = job.progress.get();
+            match job.done() {
+                None => {
+                    super::working(ui, Rect::new(right_box.x, right_box.y, right_box.w, 90.0), &msg, k);
+                }
+                Some(Err(e)) => ui.label(Rect::new(right_box.x, right_box.y, right_box.w, 60.0), &e.clone(), 12.5, Font::Regular, t.critical),
+                Some(Ok(e)) => {
+                    let e = e.clone();
+                    let f = |k: &str| e.get(k).and_then(Json::as_f64).unwrap_or(0.0);
+                    let w = (right_box.w - 24.0) / 3.0;
+                    let cells = [
+                        (tr("Parameters"), crate::util::count(f("params"))),
+                        (tr("Memory"), bytes(f("total_bytes"))),
+                        (tr("Per step"), format!("{:.1} ms", f("step_seconds") * 1000.0)),
+                        (tr("Weights + gradients"), bytes(f("weight_bytes") + f("grad_bytes"))),
+                        (tr("Optimiser state"), bytes(f("optim_bytes"))),
+                        (tr("Activations"), bytes(f("activation_bytes"))),
+                    ];
+                    for (i, (l, v)) in cells.iter().enumerate() {
+                        stat(ui, Rect::new(right_box.x + (i % 3) as f32 * (w + 12.0), right_box.y + (i / 3) as f32 * 72.0, w, 62.0), l, v);
+                    }
+                    let yy = right_box.y + 152.0;
+                    let steps = f("steps");
+                    let line = trf("{} steps over {} training and {} validation examples: about {}", &[&(steps as i64), &(f("train") as i64), &(f("val") as i64), &secs_text(steps * f("step_seconds"))]);
+                    ui.label(Rect::new(right_box.x, yy, right_box.w, 20.0), &line, 12.5, Font::Medium, t.ink2);
+                    if f("total_bytes") > f("budget") {
+                        ui.label(Rect::new(right_box.x, yy + 24.0, right_box.w, 20.0), &tr("This is more than the memory guard allows; lower the batch or the model size."), 12.5, Font::Regular, t.critical);
+                    }
+                    // Proportional rounded memory breakdown bar.
+                    let parts = [f("weight_bytes") + f("grad_bytes"), f("optim_bytes"), f("activation_bytes")];
+                    let p_tot = parts.iter().sum::<f64>().max(1.0);
+                    let bar = Rect::new(right_box.x, yy + 48.0, right_box.w, 12.0);
+                    ui.canvas.fill_round_rect(bar, 6.0, t.track);
+                    let mut bx = bar.x;
+                    for (i, &v) in parts.iter().enumerate() {
+                        let pw = (v / p_tot) as f32 * bar.w;
+                        if pw > 1.0 {
+                            ui.canvas.fill_round_rect(Rect::new(bx, bar.y, pw, bar.h), 4.0, t.palette[i]);
+                        }
+                        bx += pw;
+                    }
+                    let layers: Vec<&str> = e.get("layers").and_then(Json::as_array).map(|a| a.iter().filter_map(Json::as_str).collect()).unwrap_or_default();
+                    ui.label(Rect::new(right_box.x, yy + 72.0, right_box.w, 18.0), &tr("Network"), 12.0, Font::Bold, t.ink);
+                    for (i, name) in layers.iter().enumerate().take(((right_box.bottom() - yy - 96.0) / 20.0).max(0.0) as usize) {
+                        ui.label(Rect::new(right_box.x + 8.0, yy + 94.0 + i as f32 * 20.0, right_box.w - 8.0, 18.0), &format!("{i:>2}  {name}"), 11.5, Font::Mono, t.ink);
+                    }
+                }
+            }
+            return;
+        }
+
+        // Rich pre-run Blueprint when Estimate hasn't run yet.
+        let arch_name = if self.source < PRESET_NAMES.len() {
+            PRESET_NAMES[self.source].to_string()
+        } else if self.source == train_job::PRESETS.len() {
+            tr("Open Model (Full)")
+        } else if self.source == train_job::PRESETS.len() + 1 {
+            tr("Checkpoint Resume")
+        } else {
+            self.designed.as_ref().map(|d| d.0.clone()).unwrap_or_else(|| tr("Custom Design"))
+        };
+        let opt_name = ["AdamW", "Adam", "SGD", "Lion"][self.optimiser.min(3)];
+        let sched_name = SCHEDULES[self.schedule.min(2)];
+        let lr = self.fields[0].trim().to_string();
+        let batch = self.fields[2].trim().to_string();
+        let has_data = !self.dataset.trim().is_empty();
+        let ds_name = Path::new(self.dataset.trim())
+            .file_name()
+            .map(|s| s.to_string_lossy().to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| self.dataset.trim().to_string());
+        let budget = bytes(train_job::memory_budget() as f64);
+        let mut open_datasets = false;
+
+        ui.scroll(id("train-blueprint-scroll"), right_box, |ui, a| {
+            let mut y = a.y;
+            // 1) Visual Scratch-Training Pipeline Card.
+            let pipe = Rect::new(a.x, y, a.w, 128.0);
+            ui.canvas.fill_round_rect(pipe, 10.0, t.surface.mix(accent, if t.dark { 0.08 } else { 0.03 }));
+            ui.canvas.stroke_round_rect(pipe, 10.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
+            ui.label(ui.at(pipe, 14.0, pipe.w - 28.0, pipe.y + 10.0, 18.0), &tr("End-to-End Training Pipeline"), 12.0, Font::Bold, accent);
+            draw_recipe_pipeline(
+                ui,
+                Rect::new(pipe.x + 14.0, pipe.y + 36.0, pipe.w - 28.0, 78.0),
+                if has_data { &ds_name } else { "Dataset" },
+                &arch_name,
+                &format!("{opt_name} · {sched_name}"),
+                accent,
+                ok_col,
+                &t,
+            );
+            y += pipe.h + 14.0;
+
+            // 2) Live 3-KPI summary tiles.
+            let kw = (a.w - 20.0) / 3.0;
+            let kpis = [
+                (tr("Architecture"), arch_name.clone()),
+                (tr("Optimiser · Batch"), format!("{opt_name} · b={batch}")),
+                (tr("Memory guard"), budget.clone()),
+            ];
+            for (i, (kl, kv)) in kpis.iter().enumerate() {
+                stat(ui, ui.at(Rect::new(a.x, y, a.w, 60.0), i as f32 * (kw + 10.0), kw, y, 60.0), kl, kv);
+            }
+            y += 74.0;
+
+            // 3) Readiness Checklist.
+            ui.label(ui.at(a, 0.0, a.w, y, 18.0), &tr("Ready to train checklist"), 12.5, Font::Bold, t.ink);
+            y += 24.0;
+            let checks = [
+                (true, tr("1. Network & Optimiser"), trf("{} with {} ({}, lr={})", &[&arch_name, &opt_name, &sched_name, &lr])),
+                (
+                    has_data,
+                    tr("2. Training Dataset"),
+                    if has_data {
+                        trf("Ready: {}", &[&ds_name])
+                    } else {
+                        tr("Click Browse… on the left or inspect a dataset in the Datasets view first.")
+                    },
+                ),
+                (false, tr("3. Estimate & Monitor"), tr("Estimate probes memory & ms/step; Start switches straight to the Live Monitor.")),
+            ];
+            for (done, title, sub) in &checks {
+                let row = Rect::new(a.x, y, a.w, 46.0);
+                let col = if *done { ok_col } else { t.muted };
+                ui.canvas.fill_round_rect(row, 8.0, t.surface);
+                ui.canvas.stroke_round_rect(row, 8.0, 1.0, if *done { ok_col.with_alpha(0.38) } else { t.border.with_alpha(0.60) });
+                let ic = ui.at(row, 12.0, 20.0, row.y + 13.0, 20.0);
+                ui.canvas.fill_circle(ic.x + 10.0, ic.y + 10.0, 9.5, col.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                if *done {
+                    ui.canvas.polyline(&[(ic.x + 6.5, ic.y + 10.2), (ic.x + 9.0, ic.y + 12.8), (ic.x + 13.8, ic.y + 7.4)], 1.5, ok_col);
+                } else {
+                    ui.canvas.stroke_circle(ic.x + 10.0, ic.y + 10.0, 4.0, 1.2, col);
+                }
+                ui.label(ui.at(row, 40.0, (row.w - 52.0).max(40.0), row.y + 6.0, 16.0), title, 12.0, Font::Bold, t.ink);
+                ui.label(ui.at(row, 40.0, (row.w - 52.0).max(40.0), row.y + 24.0, 15.0), sub, 10.5, Font::Regular, if *done { ok_col } else { t.muted });
+                y += row.h + 8.0;
+            }
+            if !has_data {
+                y += 4.0;
+                let ds_btn = tr("Browse Datasets view →");
+                let dbw = ui.button_width(&ds_btn).clamp(140.0, 220.0);
+                if ui.button(ui.at(a, 0.0, dbw, y, 30.0), &ds_btn, ButtonKind::Normal) {
+                    open_datasets = true;
+                }
+                y += 38.0;
+            }
+            y + 8.0 - a.y
+        });
+        if open_datasets {
+            ctx.open_in("Datasets", crate::workspace::Target::new());
         }
     }
 
@@ -495,7 +696,49 @@ impl Train {
         self.rebuild();
         let l = &self.live;
         if self.stream.is_none() {
-            super::empty(ui, r, &tr("Training"), &tr("No run yet: set a recipe and press Start."));
+            // Distinct Mission-Control Live Telemetry Monitor empty blueprint.
+            let em = if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) };
+            let mut go_tab: Option<usize> = None;
+            ui.scroll(id("train-monitor-idle"), r, |ui, a| {
+                let mut y = a.y;
+                // Mission Control status header banner.
+                let hero = Rect::new(a.x, y, a.w, 86.0);
+                ui.canvas.fill_round_rect(hero, 11.0, t.surface.mix(em, if t.dark { 0.08 } else { 0.035 }));
+                ui.canvas.stroke_round_rect(hero, 11.0, 1.0, em.with_alpha(if t.dark { 0.38 } else { 0.28 }));
+                let bar = ui.at(hero, 3.0, 3.5, hero.y + 12.0, hero.h - 24.0);
+                ui.canvas.fill_round_rect(bar, 1.75, em);
+
+                let status_pill = ui.at(hero, 18.0, 152.0, hero.y + 12.0, 20.0);
+                ui.canvas.fill_round_rect(status_pill, 10.0, em.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                let dot = ui.at(status_pill, 8.0, 6.0, status_pill.y + 7.0, 6.0);
+                ui.canvas.fill_circle(dot.x + 3.0, dot.y + 3.0, 3.0, em);
+                ui.label(ui.at(status_pill, 18.0, 128.0, status_pill.y + 2.0, 16.0), &tr("Live Telemetry Ready"), 10.5, Font::Bold, em);
+
+                let b1_lbl = tr("Configure Recipe →");
+                let b2_lbl = tr("Fine-tune LLM →");
+                let b1w = ui.button_width(&b1_lbl).clamp(124.0, 170.0);
+                let b2w = ui.button_width(&b2_lbl).clamp(118.0, 160.0);
+                let btns_w = b1w + b2w + 10.0;
+                if a.w >= 640.0 {
+                    if ui.button(ui.at(hero, hero.w - btns_w - 16.0, b1w, hero.y + 28.0, 30.0), &b1_lbl, ButtonKind::Primary) {
+                        go_tab = Some(0);
+                    }
+                    if ui.button(ui.at(hero, hero.w - b2w - 16.0, b2w, hero.y + 28.0, 30.0), &b2_lbl, ButtonKind::Normal) {
+                        go_tab = Some(3);
+                    }
+                }
+                let tw = if a.w >= 640.0 { (hero.w - btns_w - 46.0).max(120.0) } else { hero.w - 32.0 };
+                ui.label(ui.at(hero, 18.0, tw, hero.y + 38.0, 20.0), &tr("Live Training Monitor"), 15.0, Font::Bold, t.ink);
+                ui.label(ui.at(hero, 18.0, tw, hero.y + 60.0, 16.0), &tr("Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations."), 11.5, Font::Regular, t.ink2);
+                y += hero.h + 16.0;
+
+                // 2x2 Live Instrument Preview Grid.
+                draw_monitor_preview_cards(ui, Rect::new(a.x, y, a.w, 336.0), em, &t);
+                y + 348.0 - a.y
+            });
+            if let Some(k) = go_tab {
+                self.tab = k;
+            }
             return;
         }
         // Status line with the controls.
@@ -658,38 +901,147 @@ impl Train {
 
     fn draw_runs(&mut self, ui: &mut Ui, r: Rect) {
         let t = ui.theme.clone();
+        let accent = if t.dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) };
         if self.runs.is_none() {
             self.runs = Some(crate::results::load("train"));
         }
         let runs = self.runs.as_ref().unwrap();
         if runs.is_empty() {
-            super::empty(ui, r, &tr("Runs"), &tr("No training runs yet."));
+            // Distinct Experiment Tracker & Comparator onboarding workbench (zero empty void!).
+            let mut go_tab: Option<usize> = None;
+            ui.scroll(id("train-runs-empty"), r, |ui, a| {
+                let mut y = a.y;
+                let hero = Rect::new(a.x, y, a.w, 128.0);
+                ui.canvas.fill_round_rect(hero, 12.0, t.surface.mix(accent, if t.dark { 0.09 } else { 0.035 }));
+                ui.canvas.stroke_round_rect(hero, 12.0, 1.0, accent.with_alpha(if t.dark { 0.38 } else { 0.28 }));
+                let bar = ui.at(hero, 3.0, 4.0, hero.y + 14.0, hero.h - 28.0);
+                ui.canvas.fill_round_rect(bar, 2.0, accent);
+
+                let ic_box = ui.at(hero, 18.0, 46.0, hero.y + 18.0, 46.0);
+                ui.canvas.fill_round_rect(ic_box, 11.0, accent.with_alpha(if t.dark { 0.24 } else { 0.13 }));
+                ui.canvas.stroke_round_rect(ic_box, 11.0, 1.0, accent.with_alpha(0.38));
+                draw_train_tab_icon(ui.canvas, ic_box.inset(11.0), 2, accent);
+
+                let tx = 76.0;
+                let tw = (hero.w - tx - 20.0).max(120.0);
+                ui.label(ui.at(hero, tx, tw, hero.y + 16.0, 20.0), &tr("Experiment Ledger & Side-by-Side Comparator"), 16.0, Font::Bold, t.ink);
+                ui.paragraph(
+                    ui.at(hero, tx, tw, hero.y + 40.0, 34.0),
+                    &tr("Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side."),
+                    12.5,
+                    Font::Regular,
+                    t.ink2,
+                );
+                let b1_l = tr("Start a Recipe Run →");
+                let b2_l = tr("Start an LLM Fine-tune →");
+                let b1w = ui.button_width(&b1_l).clamp(136.0, 190.0);
+                let b2w = ui.button_width(&b2_l).clamp(150.0, 205.0);
+                if ui.button(ui.at(hero, tx, b1w, hero.bottom() - 40.0, 28.0), &b1_l, ButtonKind::Primary) {
+                    go_tab = Some(0);
+                }
+                if tx + b1w + 10.0 + b2w <= hero.w - 16.0
+                    && ui.button(ui.at(hero, tx + b1w + 10.0, b2w, hero.bottom() - 40.0, 28.0), &b2_l, ButtonKind::Normal)
+                {
+                    go_tab = Some(3);
+                }
+                y += hero.h + 16.0;
+
+                // 3 Experiment Comparison Capability Cards.
+                let cols = if a.w >= 640.0 { 3 } else { 1 };
+                let gap = 12.0;
+                let cw = (a.w - gap * (cols - 1) as f32) / cols as f32;
+                let feats = [
+                    (tr("Overlay Loss Curves"), tr("Pick any two runs (A vs B) to plot training & validation curves on the same axes.")),
+                    (tr("Metric Delta Diffs"), tr("Instantly see exact improvements in val_loss, accuracy, speed, and step count.")),
+                    (tr("Reproducible Recipes"), tr("Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.")),
+                ];
+                for (i, (ft, fd)) in feats.iter().enumerate() {
+                    let cx = if cols == 3 { i as f32 * (cw + gap) } else { 0.0 };
+                    let cy = if cols == 3 { y } else { y + i as f32 * 96.0 };
+                    let card = ui.at(Rect::new(a.x, cy, a.w, 86.0), cx, cw, cy, 86.0);
+                    ui.card(card);
+                    let badge = ui.at(card, 14.0, 22.0, card.y + 12.0, 22.0);
+                    ui.canvas.fill_circle(badge.x + 11.0, badge.y + 11.0, 11.0, accent.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                    let tag = ["A", "Δ", "✓"][i];
+                    ui.label_center(badge, tag, 11.0, Font::Bold, accent);
+                    ui.label(ui.at(card, 44.0, (card.w - 56.0).max(40.0), card.y + 14.0, 18.0), ft, 12.5, Font::Bold, t.ink);
+                    ui.paragraph(ui.at(card, 14.0, (card.w - 28.0).max(40.0), card.y + 40.0, 38.0), fd, 11.5, Font::Regular, t.ink2);
+                }
+                y + if cols == 3 { 100.0 } else { 300.0 } - a.y
+            });
+            if let Some(k) = go_tab {
+                self.tab = k;
+            }
             return;
         }
-        let lw = (r.w * 0.38).min(460.0);
-        let p = ui.panel(Rect::new(r.x, r.y, lw, r.h), &tr("Pick two runs to compare"));
-        let rh = 44.0;
+        let lw = (r.w * 0.36).clamp(240.0, 440.0);
+        let (left, right) = if ui.state.rtl {
+            let (l, rest) = r.take_right(lw);
+            (l, Rect::new(rest.x, rest.y, (rest.w - 16.0).max(180.0), rest.h))
+        } else {
+            let (l, rest) = r.take_left(lw);
+            (l, Rect::new(rest.x + 16.0, rest.y, (rest.w - 16.0).max(180.0), rest.h))
+        };
+        let p = ui.panel(left, &tr("Experiment Ledger (pick up to 2)"));
+        let card_h = 56.0;
+        let card_gap = 7.0;
+        let rh = card_h + card_gap;
         let mut toggle = None;
         let picked_now = &self.picked;
         ui.scroll(modeldive_ui::id("train-runs-list"), p, |ui, a| {
-            let rw = (a.w - 6.0).max(80.0);
+            let rw = (a.w - 8.0).max(100.0);
             for (pos, (i, rec)) in runs.iter().enumerate().rev().enumerate() {
                 let ry = a.y + pos as f32 * rh;
-                let row = Rect::new(a.x, ry, rw, rh - 4.0);
-                if ry + rh >= p.y && ry <= p.bottom() {
-                    let on = picked_now.contains(&i);
-                    if on {
-                        ui.canvas.fill_round_rect(row, 6.0, t.wash);
-                    }
-                    let acc = rec.metric("accuracy").map(|a| format!(" · {:.1}%", a * 100.0)).unwrap_or_default();
-                    ui.label(Rect::new(row.x + 8.0, row.y + 2.0, row.w - 16.0, 18.0), &rec.title, 12.0, Font::Medium, t.ink);
-                    ui.label(Rect::new(row.x + 8.0, row.y + 20.0, row.w - 16.0, 16.0), &format!("{} · val {:.4}{acc} · {} steps", rec.when, rec.metric("val_loss").unwrap_or(f64::NAN), rec.metric("steps").unwrap_or(0.0)), 10.5, Font::Regular, t.muted);
-                    if act::button(ui, "compare", row, "", ButtonKind::Ghost) {
+                let row = Rect::new(a.x, ry, rw, card_h);
+                if ry + card_h >= p.y && ry <= p.bottom() {
+                    let slot = picked_now.iter().position(|&k| k == i);
+                    let hov = ui.hover(row);
+                    let slot_col = match slot {
+                        Some(0) => t.palette[0],
+                        Some(_) => t.palette[1],
+                        None => accent,
+                    };
+                    ui.canvas.fill_round_rect(
+                        row,
+                        9.0,
+                        if slot.is_some() {
+                            t.surface.mix(slot_col, if t.dark { 0.16 } else { 0.08 })
+                        } else if hov {
+                            t.surface.mix(accent, if t.dark { 0.08 } else { 0.04 })
+                        } else {
+                            t.surface
+                        },
+                    );
+                    ui.canvas.stroke_round_rect(
+                        row,
+                        9.0,
+                        if slot.is_some() { 1.3 } else { 1.0 },
+                        if slot.is_some() {
+                            slot_col.with_alpha(0.75)
+                        } else if hov {
+                            accent.with_alpha(0.45)
+                        } else {
+                            t.border.with_alpha(0.65)
+                        },
+                    );
+                    if act::button(ui, "compare", row, "", ButtonKind::Link) {
                         toggle = Some(i);
                     }
+                    let badge = ui.at(row, 10.0, 24.0, row.y + 16.0, 24.0);
+                    if let Some(s) = slot {
+                        ui.canvas.fill_circle(badge.x + 12.0, badge.y + 12.0, 11.5, slot_col);
+                        ui.label_center(badge, if s == 0 { "A" } else { "B" }, 11.0, Font::Bold, Color::WHITE);
+                    } else {
+                        ui.canvas.stroke_circle(badge.x + 12.0, badge.y + 12.0, 10.0, 1.2, t.border);
+                    }
+                    let acc = rec.metric("accuracy").map(|a| format!(" · {:.1}%", a * 100.0)).unwrap_or_default();
+                    let val_s = rec.metric("val_loss").map(|v| format!("val {v:.4}")).unwrap_or_else(|| "—".into());
+                    let st_s = format!("{} steps", rec.metric("steps").unwrap_or(0.0) as i64);
+                    ui.label(ui.at(row, 42.0, (row.w - 52.0).max(40.0), row.y + 8.0, 18.0), &rec.title, 12.0, Font::Bold, t.ink);
+                    ui.label(ui.at(row, 42.0, (row.w - 52.0).max(40.0), row.y + 29.0, 16.0), &format!("{} · {val_s}{acc} · {st_s}", rec.when), 10.5, Font::Mono, t.muted);
                 }
             }
-            runs.len() as f32 * rh
+            runs.len() as f32 * rh + 4.0
         });
         if let Some(i) = toggle {
             if let Some(k) = self.picked.iter().position(|&p| p == i) {
@@ -701,9 +1053,22 @@ impl Train {
                 }
             }
         }
-        let right = Rect::new(r.x + lw + 16.0, r.y, r.w - lw - 16.0, r.h);
         let picked: Vec<&crate::results::Record> = self.picked.iter().filter_map(|&i| runs.get(i)).collect();
         if picked.is_empty() {
+            let ep = ui.panel(right, &tr("Side-by-Side Comparator"));
+            let mut y = ep.y + 12.0;
+            ui.label(ui.at(ep, 0.0, ep.w, y, 20.0), &tr("Select 1 or 2 runs from the ledger"), 14.0, Font::Bold, t.ink);
+            y += 26.0;
+            ui.paragraph(ui.at(ep, 0.0, ep.w, y, 42.0), &tr("Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas."), 12.0, Font::Regular, t.ink2);
+            y += 48.0;
+            if runs.len() >= 2 {
+                let cmp_l = tr("Compare Latest 2 Runs");
+                let cbw = ui.button_width(&cmp_l).clamp(150.0, 220.0);
+                if ui.button(ui.at(ep, 0.0, cbw, y, 30.0), &cmp_l, ButtonKind::Primary) {
+                    let n = runs.len();
+                    self.picked = vec![n - 2, n - 1];
+                }
+            }
             return;
         }
         let curves: Vec<Vec<f32>> = picked
@@ -712,15 +1077,17 @@ impl Train {
             .collect();
         let names: Vec<String> = picked.iter().map(|r| r.title.clone()).collect();
         let series: Vec<Series> = curves.iter().zip(&names).enumerate().map(|(i, (c, n))| Series { name: n, values: c, color: t.palette[i] }).collect();
-        let p = ui.panel(Rect::new(right.x, right.y, right.w, right.h * 0.62), &tr("Loss"));
+        let p = ui.panel(Rect::new(right.x, right.y, right.w, right.h * 0.62), &tr("Overlay Loss Curves"));
         for (i, n) in names.iter().enumerate() {
-            let yy = p.y + i as f32 * 18.0;
-            ui.canvas.fill_rect(Rect::new(p.x + 50.0, yy + 5.0, 10.0, 10.0), t.palette[i]);
-            ui.label(Rect::new(p.x + 66.0, yy, p.w - 70.0, 18.0), n, 11.5, Font::Regular, t.ink2);
+            let yy = p.y + i as f32 * 20.0;
+            let badge = ui.at(p, 0.0, 18.0, yy + 1.0, 16.0);
+            ui.canvas.fill_round_rect(badge, 4.0, t.palette[i]);
+            ui.label_center(badge, if i == 0 { "A" } else { "B" }, 9.5, Font::Bold, Color::WHITE);
+            ui.label(ui.at(p, 24.0, (p.w - 30.0).max(40.0), yy, 18.0), n, 11.5, Font::Medium, t.ink2);
         }
-        let top = names.len() as f32 * 18.0 + 4.0;
+        let top = names.len() as f32 * 20.0 + 6.0;
         charts::line_chart(ui, Rect::new(p.x, p.y + top, p.w, p.h - top), &series, &|i| format!("{i}"));
-        let p = ui.panel(Rect::new(right.x, right.y + right.h * 0.62 + 14.0, right.w, right.h * 0.38 - 14.0), &tr("Runs"));
+        let p = ui.panel(Rect::new(right.x, right.y + right.h * 0.62 + 14.0, right.w, right.h * 0.38 - 14.0), &tr("Metric Comparison"));
         let rows: Vec<(String, String)> = if picked.len() == 2 {
             crate::results::compare(picked[0], picked[1]).into_iter().map(|(k, a, b, d)| (k, format!("{a:.4}  →  {b:.4}   ({d:+.4})"))).collect()
         } else {
@@ -769,6 +1136,28 @@ impl View for Train {
     }
     fn busy(&self) -> bool {
         (self.running() && !self.snapshot_hold()) || self.estimate.as_ref().is_some_and(|j| !j_done(j)) || (self.ft.busy() && !self.snapshot_hold())
+    }
+    fn wants_path(&self) -> bool {
+        self.pick_target.is_some()
+    }
+    fn cancel_path(&mut self) {
+        self.pick_target = None;
+    }
+    fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
+        match self.pick_target.take() {
+            Some(1) => {
+                self.dataset = path.to_string();
+                self.estimate = None;
+            }
+            Some(2) => {
+                self.resume = path.to_string();
+                self.estimate = None;
+            }
+            Some(3) => {
+                self.ft.dataset = path.to_string();
+            }
+            _ => {}
+        }
     }
     fn snapshot_hold(&self) -> bool {
         std::env::var_os("MODELDIVE_TRAIN_NOTBUSY").is_some() || (self.pause_at.is_some() && self.paused()) || (self.ft.pause_at.is_some() && self.ft.paused())
@@ -960,12 +1349,11 @@ impl View for Train {
         if canvas_click == Some(0) {
             self.act(ctx, "open_in_canvas", &Json::object());
         }
-        let words: Vec<String> = TABS.iter().map(|t| tr(t)).collect();
-        let names: Vec<&str> = words.iter().map(String::as_str).collect();
-        if let Some(k) = act::tabs(ui, "tab", Rect::new(body.x, body.y, body.w.min(420.0), 30.0), &names, self.tab) {
+        let run_count = self.runs.as_ref().map(|v| v.len()).unwrap_or(0);
+        if let Some(k) = draw_train_mode_bar(ui, Rect::new(body.x, body.y, body.w, 36.0), self.tab, self.running() || self.ft.running(), run_count) {
             self.tab = k;
         }
-        let area = Rect::new(body.x, body.y + 44.0, body.w, (r.bottom() - body.y - 52.0).max(240.0));
+        let area = Rect::new(body.x, body.y + 48.0, body.w, (r.bottom() - body.y - 54.0).max(240.0));
         match self.tab {
             0 => self.draw_recipe(ui, ctx, area),
             1 => self.draw_training(ui, ctx, area),
@@ -973,6 +1361,10 @@ impl View for Train {
             _ => {
                 let was_full = self.ft.wants_full();
                 self.ft.draw(ui, ctx, area);
+                if self.ft.take_browse() {
+                    self.pick_target = Some(3);
+                    modeldive_ui::request_open(false);
+                }
                 if !was_full && self.ft.wants_full() && finetunable(ctx).is_some() {
                     self.source = train_job::PRESETS.len();
                     self.tab = 0;
@@ -1000,5 +1392,280 @@ fn secs_text(v: f64) -> String {
         format!("{:.1} min", v / 60.0)
     } else {
         format!("{:.1} h", v / 3600.0)
+    }
+}
+
+/// Distinct accent color per Train studio interface (Recipe / Training / Runs / Fine-tune).
+fn train_tab_color(idx: usize, dark: bool) -> Color {
+    match idx {
+        0 => if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) },
+        1 => if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) },
+        2 => if dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) },
+        _ => if dark { Color::hex(0xf472b6) } else { Color::hex(0xdb2777) },
+    }
+}
+
+/// Crisp pure-vector icon per Train studio interface.
+fn draw_train_tab_icon(c: &mut Canvas, r: Rect, idx: usize, col: Color) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let k = (r.w.min(r.h) / 16.0).max(0.75);
+    let sw = 1.35;
+    match idx {
+        0 => {
+            // Recipe: layered architecture sliders.
+            c.line(cx - 5.2 * k, cy - 3.6 * k, cx + 5.2 * k, cy - 3.6 * k, 1.2, col.with_alpha(0.75));
+            c.line(cx - 5.2 * k, cy, cx + 5.2 * k, cy, 1.2, col.with_alpha(0.75));
+            c.line(cx - 5.2 * k, cy + 3.6 * k, cx + 5.2 * k, cy + 3.6 * k, 1.2, col.with_alpha(0.75));
+            c.fill_circle(cx - 1.8 * k, cy - 3.6 * k, 1.8 * k, col);
+            c.fill_circle(cx + 2.2 * k, cy, 1.8 * k, col);
+            c.fill_circle(cx - 0.6 * k, cy + 3.6 * k, 1.8 * k, col);
+        }
+        1 => {
+            // Training: live telemetry heartbeat pulse.
+            c.polyline(
+                &[
+                    (cx - 5.6 * k, cy + 1.0 * k),
+                    (cx - 2.6 * k, cy + 1.0 * k),
+                    (cx - 1.0 * k, cy - 4.4 * k),
+                    (cx + 1.2 * k, cy + 4.4 * k),
+                    (cx + 2.8 * k, cy - 0.6 * k),
+                    (cx + 5.6 * k, cy - 0.6 * k),
+                ],
+                sw,
+                col,
+            );
+        }
+        2 => {
+            // Runs: comparison bar chart.
+            let bw = 2.6 * k;
+            let gap = 1.6 * k;
+            let x0 = cx - (bw * 3.0 + gap * 2.0) * 0.5;
+            let base = cy + 5.2 * k;
+            for (i, &bh) in [5.5f32, 10.2, 7.8].iter().enumerate() {
+                c.fill_round_rect(Rect::new(x0 + i as f32 * (bw + gap), base - bh * k, bw, bh * k), 1.0, col.with_alpha(0.65 + i as f32 * 0.17));
+            }
+        }
+        _ => {
+            // Fine-tune: 4-point adapter sparkle.
+            c.line(cx, cy - 5.2 * k, cx, cy + 5.2 * k, sw, col);
+            c.line(cx - 5.2 * k, cy, cx + 5.2 * k, cy, sw, col);
+            c.fill_circle(cx, cy, 2.0 * k, col);
+            c.fill_circle(cx + 3.8 * k, cy - 3.6 * k, 1.25 * k, col.with_alpha(0.75));
+        }
+    }
+}
+
+/// 4-interface icon workspace switcher bar (single horizontal line, RTL-safe, capability-bound).
+fn draw_train_mode_bar(ui: &mut Ui, r: Rect, active: usize, is_live: bool, run_count: usize) -> Option<usize> {
+    let t = ui.theme.clone();
+    let subs = [
+        tr("Build from scratch"),
+        tr("Live monitor"),
+        tr("Compare history"),
+        tr("LoRA & alignment"),
+    ];
+    let items: Vec<(String, String, Color, f32)> = TABS
+        .iter()
+        .enumerate()
+        .map(|(i, &name)| {
+            let lbl = tr(name);
+            let sub = subs[i].clone();
+            let col = train_tab_color(i, t.dark);
+            let w_main = ui.text_width(&lbl, 12.0, Font::Bold);
+            let badge_w = if i == 1 && is_live { 14.0 } else if i == 2 && run_count > 0 { 26.0 } else { 0.0 };
+            let w = (w_main + 44.0 + badge_w).max(114.0);
+            (lbl, sub, col, w)
+        })
+        .collect();
+    let total_w: f32 = items.iter().map(|it| it.3).sum::<f32>() + (items.len().saturating_sub(1)) as f32 * 8.0;
+    let mut picked = None;
+    modeldive_ui::audit::bind("tab");
+    crate::components::hstrip(ui, id("train-mode-tabs"), r, total_w, t.page, |ui, sr, sx| {
+        let mut ox = 0.0f32;
+        for (i, (lbl, sub, col, w)) in items.iter().enumerate() {
+            let cr = ui.at(sr, ox - sx, *w, sr.y + 1.0, 34.0);
+            let on = i == active;
+            let hov = ui.hover(cr);
+            let bg = if on {
+                col.with_alpha(if t.dark { 0.22 } else { 0.12 })
+            } else if hov {
+                t.surface.mix(*col, if t.dark { 0.10 } else { 0.05 })
+            } else {
+                t.surface
+            };
+            let bd = if on {
+                col.with_alpha(if t.dark { 0.78 } else { 0.62 })
+            } else if hov {
+                col.with_alpha(0.42)
+            } else {
+                t.border.with_alpha(if t.dark { 0.50 } else { 0.72 })
+            };
+            ui.canvas.fill_round_rect(cr, 9.0, bg);
+            ui.canvas.stroke_round_rect(cr, 9.0, if on { 1.35 } else { 1.0 }, bd);
+            let ic = ui.at(cr, 10.0, 16.0, cr.y + 9.0, 16.0);
+            draw_train_tab_icon(ui.canvas, ic, i, if on || hov { *col } else { t.muted });
+            let tw = (cr.w - 36.0).max(24.0);
+            ui.label(
+                ui.at(cr, 31.0, tw, cr.y + 8.0, 18.0),
+                lbl,
+                12.0,
+                if on { Font::Bold } else { Font::Medium },
+                if on { *col } else if hov { t.ink } else { t.ink2 },
+            );
+            if i == 1 && is_live {
+                let d = ui.at(cr, cr.w - 15.0, 7.0, cr.y + 13.5, 7.0);
+                ui.canvas.fill_circle(d.x + 3.5, d.y + 3.5, 3.5, *col);
+            } else if i == 2 && run_count > 0 {
+                let cnt = run_count.to_string();
+                let bdg = ui.at(cr, cr.w - 26.0, 20.0, cr.y + 9.0, 16.0);
+                ui.canvas.fill_round_rect(bdg, 8.0, col.with_alpha(if t.dark { 0.26 } else { 0.16 }));
+                ui.label_center(bdg, &cnt, 9.5, Font::Bold, *col);
+            }
+            if hov {
+                ui.set_cursor(Cursor::Hand);
+                ui.tooltip(cr, sub.clone());
+            }
+            if ui.clicked(cr) | ui.a11y_control(modeldive_ui::a11y::Role::Tab, cr, lbl, on) {
+                picked = Some(i);
+            }
+            ox += *w + 8.0;
+        }
+    });
+    picked
+}
+
+/// Visual 4-stage pipeline schematic for the Recipe (Train from Scratch) blueprint pane.
+#[allow(clippy::too_many_arguments)]
+fn draw_recipe_pipeline(
+    ui: &mut Ui,
+    r: Rect,
+    data_lbl: &str,
+    arch_lbl: &str,
+    opt_lbl: &str,
+    accent: Color,
+    ok_col: Color,
+    t: &modeldive_ui::Theme,
+) {
+    let stages = [
+        (tr("1. Data"), data_lbl.to_string(), t.ink2, false),
+        (tr("2. Network"), arch_lbl.to_string(), accent, true),
+        (tr("3. Optimise"), opt_lbl.to_string(), t.ink2, false),
+        (tr("4. Telemetry"), tr("Curves & ckpts"), ok_col, false),
+    ];
+    let gap = 16.0;
+    let nw = ((r.w - gap * 3.0) / 4.0).max(52.0);
+    let cy = r.y + r.h * 0.5;
+    for (i, (top, bot, col, hl)) in stages.iter().enumerate() {
+        let nr = ui.at(r, i as f32 * (nw + gap), nw, r.y + 10.0, 56.0);
+        ui.canvas.fill_round_rect(
+            nr,
+            8.0,
+            if *hl {
+                accent.with_alpha(if t.dark { 0.22 } else { 0.12 })
+            } else {
+                t.surface
+            },
+        );
+        ui.canvas.stroke_round_rect(
+            nr,
+            8.0,
+            if *hl { 1.25 } else { 1.0 },
+            if *hl { accent.with_alpha(0.65) } else { t.border },
+        );
+        ui.label_center(Rect::new(nr.x + 4.0, nr.y + 10.0, (nr.w - 8.0).max(16.0), 15.0), top, 10.0, Font::Bold, *col);
+        ui.label_center(Rect::new(nr.x + 4.0, nr.y + 30.0, (nr.w - 8.0).max(16.0), 14.0), bot, 9.5, Font::Regular, t.muted);
+        if i + 1 < stages.len() {
+            let next_r = ui.at(r, (i + 1) as f32 * (nw + gap), nw, r.y + 10.0, 56.0);
+            let (x0, x1) = if ui.state.rtl {
+                (nr.x - 2.0, next_r.right() + 2.0)
+            } else {
+                (nr.right() + 2.0, next_r.x - 2.0)
+            };
+            let wire = t.border.mix(accent, 0.45);
+            ui.canvas.line(x0, cy, x1, cy, 1.3, wire);
+            let dir = (x1 - x0).signum();
+            ui.canvas.polyline(&[(x1 - 3.8 * dir, cy - 3.0), (x1, cy), (x1 - 3.8 * dir, cy + 3.0)], 1.3, wire);
+        }
+    }
+}
+
+/// 2x2 ghost instrument cards for the idle Live Training Monitor workspace.
+fn draw_monitor_preview_cards(ui: &mut Ui, r: Rect, em: Color, t: &modeldive_ui::Theme) {
+    let cols = if r.w >= 620.0 { 2usize } else { 1usize };
+    let gap = 14.0;
+    let cw = (r.w - gap * (cols - 1) as f32) / cols as f32;
+    let ch = 158.0;
+    let cards = [
+        (tr("Loss & Validation Curves"), tr("Real-time training loss, validation evals, and cosine/linear LR schedule.")),
+        (tr("Layer Gradient & Update Heatmaps"), tr("Log₁₀ gradient norms and Δw/w ratios across every layer over time.")),
+        (tr("Activation Health Monitor"), tr("Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.")),
+        (tr("Generations, Confusion & Checkpoints"), tr("Watch fixed-prompt text improve or inspect validation accuracy & saved weights.")),
+    ];
+    for (i, (title, desc)) in cards.iter().enumerate() {
+        let col_i = i % cols;
+        let row_i = i / cols;
+        let card = ui.at(Rect::new(r.x, r.y + row_i as f32 * (ch + gap), r.w, ch), col_i as f32 * (cw + gap), cw, r.y + row_i as f32 * (ch + gap), ch);
+        ui.card(card);
+        ui.label(ui.at(card, 14.0, (card.w - 28.0).max(40.0), card.y + 12.0, 18.0), title, 12.5, Font::Bold, t.ink);
+        ui.label(ui.at(card, 14.0, (card.w - 28.0).max(40.0), card.y + 32.0, 15.0), desc, 10.5, Font::Regular, t.muted);
+
+        // Mini ghost telemetry preview plot inside each instrument card.
+        let plot = Rect::new(card.x + 14.0, card.y + 56.0, (card.w - 28.0).max(60.0), ch - 70.0);
+        ui.canvas.fill_round_rect(plot, 7.0, t.wash.with_alpha(if t.dark { 0.55 } else { 0.72 }));
+        match i {
+            0 => {
+                // Ghost smooth descending loss & val curves.
+                let mut p1 = [(0.0f32, 0.0f32); 10];
+                let mut p2 = [(0.0f32, 0.0f32); 10];
+                for j in 0..10 {
+                    let u = j as f32 / 9.0;
+                    let x = plot.x + 12.0 + u * (plot.w - 24.0);
+                    let y1 = plot.y + 14.0 + (1.0 - (-2.8 * u).exp()) * (plot.h - 28.0);
+                    let y2 = plot.y + 18.0 + (1.0 - (-2.2 * u).exp()) * (plot.h - 32.0);
+                    p1[j] = (x, y1);
+                    p2[j] = (x, y2);
+                }
+                ui.canvas.polyline(&p1, 1.8, em.with_alpha(0.65));
+                ui.canvas.polyline(&p2, 1.5, t.series.with_alpha(0.45));
+            }
+            1 => {
+                // Ghost 4x8 layer gradient heatmap cells.
+                let (hr, hc) = (4usize, 8usize);
+                let g = 3.0;
+                let cell_w = ((plot.w - 24.0) - g * (hc - 1) as f32) / hc as f32;
+                let cell_h = ((plot.h - 20.0) - g * (hr - 1) as f32) / hr as f32;
+                for rr in 0..hr {
+                    for cc in 0..hc {
+                        let intensity = 0.14 + (((rr * 3 + cc * 5) % 7) as f32 / 7.0) * 0.42;
+                        ui.canvas.fill_round_rect(
+                            Rect::new(plot.x + 12.0 + cc as f32 * (cell_w + g), plot.y + 10.0 + rr as f32 * (cell_h + g), cell_w, cell_h),
+                            2.5,
+                            em.with_alpha(intensity),
+                        );
+                    }
+                }
+            }
+            2 => {
+                // Ghost per-layer activation health progress bars.
+                for rr in 0..4 {
+                    let by = plot.y + 12.0 + rr as f32 * 18.0;
+                    let bw = (plot.w - 24.0).max(40.0);
+                    let frac = [0.22f32, 0.36, 0.18, 0.45][rr];
+                    ui.canvas.fill_round_rect(Rect::new(plot.x + 12.0, by, bw, 8.0), 4.0, t.track);
+                    ui.canvas.fill_round_rect(Rect::new(plot.x + 12.0, by, bw * frac, 8.0), 4.0, em.with_alpha(0.55));
+                }
+            }
+            _ => {
+                // Ghost sample generation / checkpoint log lines.
+                for rr in 0..4 {
+                    let ly = plot.y + 12.0 + rr as f32 * 17.0;
+                    let pill_w = 42.0;
+                    let line_w = ((plot.w - 74.0) * [0.85f32, 0.72, 0.92, 0.64][rr]).max(30.0);
+                    ui.canvas.fill_round_rect(Rect::new(plot.x + 12.0, ly, pill_w, 9.0), 4.0, em.with_alpha(0.32));
+                    ui.canvas.fill_round_rect(Rect::new(plot.x + 62.0, ly, line_w, 9.0), 4.0, t.border.with_alpha(0.50));
+                }
+            }
+        }
     }
 }

@@ -7,8 +7,8 @@ use crate::catalog::confirm::Answer;
 use crate::catalog::scopes::{self, Scope};
 use crate::lang::{mark, tr, trf};
 use crate::Ctx;
-use modeldive_ui::canvas::Rect;
-use modeldive_ui::{id, ButtonKind, Font, Ui};
+use modeldive_ui::canvas::{Color, Rect};
+use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
 const EXPIRY: [&str; 4] = [mark("Never"), mark("7 days"), mark("30 days"), mark("90 days")];
 const EXPIRY_DAYS: [Option<f64>; 4] = [None, Some(7.0), Some(30.0), Some(90.0)];
@@ -109,51 +109,101 @@ pub fn manage(ui: &mut Ui, ctx: &mut Ctx, r: Rect, f: &mut Form, key: &str) -> f
         }
         y += bh + 10.0;
     }
-    // New token: every width measured from its words, mirrored in right-to-left languages.
-    let row = Rect::new(r.x, y, r.w.min(1000.0), 28.0);
-    let nl = tr("New client");
-    let lw = (ui.text_width(&nl, 13.0, Font::Medium) + 14.0).clamp(96.0, (row.w * 0.34).max(96.0));
-    let indent = if row.w >= 540.0 { lw } else { 0.0 };
-    ui.label(ui.at(row, 0.0, lw, y, 28.0), &nl, 13.0, Font::Medium, t.ink);
+    // Framed New Client Token Creator Card.
+    let card_w = r.w.min(1000.0);
+    let inner_w = (card_w - 28.0).max(180.0);
+    let scope_cols = if inner_w >= 580.0 { 3 } else if inner_w >= 380.0 { 2 } else { 1 };
+    let scope_rows = scopes::ALL.len().div_ceil(scope_cols);
     let rl = tr("calls/min");
-    let rw = ui.text_width(&rl, 12.0, Font::Regular) + 8.0;
+    let rw = ui.text_width(&rl, 11.5, Font::Regular) + 8.0;
     let rate_total = 70.0 + 6.0 + rw;
     let names: Vec<String> = EXPIRY.iter().map(|e| tr(e)).collect();
-    let ew: f32 = names.iter().map(|n| ui.text_width(n, 13.0, Font::Regular) + 22.0).sum::<f32>().max(260.0);
-    let (mut cur_x, mut cur_y) = (lw, y);
-    let name_w = if lw + 220.0 + 10.0 + rate_total <= row.w { 220.0 } else { (row.w - lw).clamp(80.0, 280.0) };
-    ui.text_field(id(&format!("{key}-tok-name")), ui.at(row, cur_x, name_w, cur_y, 28.0), &mut f.name, &tr("name, e.g. notebook"));
+    let ew: f32 = names.iter().map(|n| ui.text_width(n, 12.0, Font::Medium) + 20.0).sum::<f32>().clamp(220.0, 290.0);
+    let form_two_rows = 210.0 + 10.0 + rate_total + 10.0 + ew > inner_w;
+    let form_h = if form_two_rows { 66.0 } else { 30.0 };
+    let scopes_h = scope_rows as f32 * 48.0 + (scope_rows.saturating_sub(1)) as f32 * 6.0;
+    let creator_h = 14.0 + 26.0 + 10.0 + form_h + 12.0 + 18.0 + 6.0 + scopes_h + 12.0 + 30.0 + 14.0;
+    let creator_card = Rect::new(r.x, y, card_w, creator_h);
+    ui.canvas.fill_round_rect(creator_card, 10.0, t.surface);
+    ui.canvas.stroke_round_rect(creator_card, 10.0, 1.0, t.border);
+
+    let cp = creator_card.pad(14.0, 14.0, 14.0, 14.0);
+    let mut cy = cp.y;
+    // Card header with key icon tile.
+    let kcol = Color::hex(0xF59E0B);
+    let ic = ui.at(cp, 0.0, 24.0, cy, 24.0);
+    ui.canvas.fill_round_rect(ic, 6.0, kcol.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+    ui.canvas.stroke_circle(ic.x + 9.0, ic.y + 12.0, 3.2, 1.4, kcol);
+    ui.canvas.line(ic.x + 12.2, ic.y + 12.0, ic.x + 18.0, ic.y + 12.0, 1.4, kcol);
+    ui.canvas.line(ic.x + 16.5, ic.y + 12.0, ic.x + 16.5, ic.y + 15.0, 1.4, kcol);
+    ui.label(ui.at(cp, 32.0, (cp.w - 32.0).max(80.0), cy + 3.0, 18.0), &tr("Create client token"), 13.0, Font::Bold, t.ink);
+    cy += 34.0;
+
+    // Input row: client name + rate limit + expiry segmented selector.
+    let (mut cur_x, mut cur_y) = (0.0f32, cy);
+    let name_w = if !form_two_rows { (cp.w - rate_total - ew - 20.0).clamp(180.0, 320.0) } else { (cp.w - rate_total - 10.0).clamp(120.0, 280.0) };
+    ui.text_field(id(&format!("{key}-tok-name")), ui.at(cp, cur_x, name_w, cur_y, 28.0), &mut f.name, &tr("Client name, e.g. notebook or agent"));
     cur_x += name_w + 10.0;
-    if cur_x + rate_total > row.w {
-        cur_x = indent;
+    if cur_x + rate_total > cp.w {
+        cur_x = 0.0;
         cur_y += 34.0;
     }
-    ui.text_field(id(&format!("{key}-tok-rate")), ui.at(row, cur_x, 70.0, cur_y, 28.0), &mut f.rate, "600");
-    ui.label(ui.at(row, cur_x + 76.0, rw.min((row.w - cur_x - 76.0).max(0.0)), cur_y, 28.0), &rl, 12.0, Font::Regular, t.muted);
-    cur_x += rate_total + 8.0;
-    if cur_x + ew > row.w {
-        cur_x = indent;
+    ui.text_field(id(&format!("{key}-tok-rate")), ui.at(cp, cur_x, 70.0, cur_y, 28.0), &mut f.rate, "600");
+    ui.label(ui.at(cp, cur_x + 76.0, rw.min((cp.w - cur_x - 76.0).max(0.0)), cur_y, 28.0), &rl, 11.5, Font::Regular, t.muted);
+    cur_x += rate_total + 10.0;
+    if cur_x + ew > cp.w {
+        cur_x = 0.0;
         cur_y += 34.0;
     }
-    let seg_w = ew.min((row.w - cur_x).max(80.0));
-    if let Some(i) = super::segmented_fit(ui, ui.at(row, cur_x, seg_w, cur_y, 28.0), &EXPIRY, f.expiry) {
+    let seg_w = ew.min((cp.w - cur_x).max(120.0));
+    if let Some(i) = super::segmented_fit(ui, ui.at(cp, cur_x, seg_w, cur_y, 28.0), &EXPIRY, f.expiry) {
         f.expiry = i;
     }
-    y = cur_y + 36.0;
-    // Scopes in two columns, or one when a label would not fit.
-    let area = Rect::new(r.x, y, r.w.min(1000.0), 26.0 * 6.0);
-    let longest = scopes::ALL.iter().map(|s| ui.text_width(&scope_label(*s), 13.0, Font::Regular) + 34.0).fold(0.0f32, f32::max);
-    let avail_s = (area.w - indent).max(120.0);
-    let cols = if avail_s / 2.0 >= longest { 2 } else { 1 };
-    let cw = avail_s / cols as f32;
-    for (i, s) in scopes::ALL.iter().enumerate() {
-        let cy = y + (i / cols) as f32 * 26.0;
-        ui.checkbox(ui.at(area, indent + (i % cols) as f32 * cw, (cw - 8.0).max(60.0), cy, 24.0), &scope_label(*s), &mut f.scopes[i]);
+    cy = cur_y + 40.0;
+
+    // Selectable Scope Cards Grid.
+    ui.label(Rect::new(cp.x, cy, cp.w, 16.0), &tr("Permissions & scopes").to_uppercase(), 10.0, Font::Bold, t.muted);
+    cy += 22.0;
+    let sgap = 7.0;
+    let scw = (cp.w - sgap * (scope_cols - 1) as f32) / scope_cols as f32;
+    let scope_meta: [(Color, &str, &str); 6] = [
+        (Color::hex(0x3B82F6), mark("Read"), mark("Inspect model, views & snapshots")),
+        (Color::hex(0x10B981), mark("Run"), mark("Execute inference & jobs")),
+        (Color::hex(0xF59E0B), mark("Modify"), mark("Change workspace, settings & models")),
+        (Color::hex(0x8B5CF6), mark("Files"), mark("Write output files at given paths")),
+        (Color::hex(0x06B6D4), mark("Network"), mark("Access Hub & hosted inference")),
+        (Color::hex(0xEF4444), mark("Admin"), mark("Create & revoke client tokens")),
+    ];
+    for (i, _s) in scopes::ALL.iter().enumerate() {
+        let col_i = i % scope_cols;
+        let row_i = i / scope_cols;
+        let sr = ui.at(cp, col_i as f32 * (scw + sgap), scw, cy + row_i as f32 * 54.0, 48.0);
+        let on = f.scopes[i];
+        let hov = ui.hover(sr);
+        let (scol, title, desc) = scope_meta[i];
+        ui.canvas.fill_round_rect(sr, 8.0, if on { scol.with_alpha(if t.dark { 0.16 } else { 0.08 }) } else if hov { t.wash } else { t.chrome });
+        ui.canvas.stroke_round_rect(sr, 8.0, 1.0, if on { scol.with_alpha(0.55) } else { t.border.with_alpha(0.7) });
+        if hov {
+            ui.set_cursor(Cursor::Hand);
+        }
+        // Custom crisp checkbox indicator on leading side.
+        let cb = ui.at(sr, 10.0, 16.0, sr.y + 10.0, 16.0);
+        ui.canvas.fill_round_rect(cb, 4.5, if on { scol } else { t.surface });
+        ui.canvas.stroke_round_rect(cb, 4.5, 1.0, if on { scol } else { t.border });
+        if on {
+            ui.canvas.line(cb.x + 4.0, cb.y + 8.0, cb.x + 7.0, cb.y + 11.0, 1.6, Color::WHITE);
+            ui.canvas.line(cb.x + 7.0, cb.y + 11.0, cb.x + 12.2, cb.y + 5.0, 1.6, Color::WHITE);
+        }
+        ui.label(ui.at(sr, 33.0, (sr.w - 40.0).max(40.0), sr.y + 7.0, 16.0), &tr(title), 12.0, Font::Bold, if on { t.ink } else { t.ink2 });
+        ui.label(ui.at(sr, 33.0, (sr.w - 40.0).max(40.0), sr.y + 24.0, 15.0), &tr(desc), 10.5, Font::Regular, t.muted);
+        if ui.clicked(sr) | ui.a11y_control(modeldive_ui::a11y::Role::CheckBox, sr, &scope_label(scopes::ALL[i]), on) {
+            f.scopes[i] = !on;
+        }
     }
-    y += 26.0 * (scopes::ALL.len().div_ceil(cols)) as f32 + 6.0;
+    cy += scopes_h + 14.0;
     let make = tr("Make token");
-    let mw = ui.button_width(&make).max(110.0).min(avail_s);
-    if ui.button(ui.at(area, indent, mw, y, 28.0), &make, ButtonKind::Primary) {
+    let mw = ui.button_width(&make).max(114.0).min(cp.w);
+    if ui.button(ui.at(cp, 0.0, mw, cy, 30.0), &make, ButtonKind::Primary) {
         let chosen: Vec<Scope> = scopes::ALL.iter().zip(f.scopes).filter(|(_, on)| *on).map(|(s, _)| *s).collect();
         let rate = f.rate.trim().parse::<u32>().ok();
         match store.create(&f.name, chosen, EXPIRY_DAYS[f.expiry], rate) {
@@ -166,17 +216,12 @@ pub fn manage(ui: &mut Ui, ctx: &mut Ctx, r: Rect, f: &mut Form, key: &str) -> f
         }
     }
     if let Some((m, bad)) = &f.message {
-        let msg_w = area.w - indent - mw - 10.0;
-        if msg_w >= 90.0 {
-            ui.label(ui.at(area, indent + mw + 10.0, msg_w, y, 28.0), m, 12.5, Font::Regular, if *bad { t.critical } else { t.good });
-        } else {
-            y += 32.0;
-            ui.label(ui.at(area, indent, avail_s, y, 24.0), m, 12.5, Font::Regular, if *bad { t.critical } else { t.good });
-        }
+        let msg_w = (cp.w - mw - 12.0).max(60.0);
+        ui.label(ui.at(cp, mw + 12.0, msg_w, cy, 30.0), m, 12.0, Font::Medium, if *bad { t.critical } else { t.good });
     }
-    y += 40.0;
-    // The list: the shared data table (sorting, column widths, right-to-left order); the
-    // chosen row's actions under it.
+    y = creator_card.bottom() + 12.0;
+
+    // Framed Active Tokens List Card.
     use super::table::{Column, Value};
     let list = store.list();
     let cols = [Column::new(mark("Name"), 0.24), Column::new(mark("Scopes"), 0.32).mono(), Column::new(mark("Last used"), 0.15), Column::new(mark("Expires"), 0.15), Column::new(mark("Status"), 0.14)];
@@ -190,21 +235,27 @@ pub fn manage(ui: &mut Ui, ctx: &mut Ctx, r: Rect, f: &mut Form, key: &str) -> f
             _ => Value::Text(status(c).0),
         }
     };
-    let actions_h = 40.0;
-    let natural_th = ((list.len() as f32 + 1.0) * 28.0 + 8.0).clamp(110.0, 260.0);
-    let th = if r.bottom() > y + actions_h + 110.0 {
-        natural_th.min(r.bottom() - y - actions_h)
+    let actions_h = 38.0;
+    let natural_th = ((list.len() as f32 + 1.0) * 30.0 + 12.0).clamp(96.0, 240.0);
+    let th = if r.bottom() > y + actions_h + 130.0 {
+        natural_th.min(r.bottom() - y - actions_h - 44.0)
     } else {
         natural_th
     };
-    let table_r = Rect::new(r.x, y, r.w.min(1000.0), th);
-    let ev = f.table.draw(ui, ctx, &format!("{key}-tokens"), table_r, &cols, list.len(), 28.0, &cell, None);
+    let list_card_h = 38.0 + th + actions_h + 12.0;
+    let list_card = Rect::new(r.x, y, card_w, list_card_h);
+    ui.canvas.fill_round_rect(list_card, 10.0, t.surface);
+    ui.canvas.stroke_round_rect(list_card, 10.0, 1.0, t.border);
+    let lp = list_card.pad(14.0, 10.0, 14.0, 10.0);
+    ui.label(Rect::new(lp.x, lp.y, lp.w, 22.0), &trf("Issued tokens ({})", &[&list.len()]), 12.5, Font::Bold, t.ink);
+    let table_r = Rect::new(lp.x, lp.y + 28.0, lp.w, th);
+    let ev = f.table.draw(ui, ctx, &format!("{key}-tokens"), table_r, &cols, list.len(), 30.0, &cell, None);
     if ev.clicked.is_some() {
         f.renaming = None;
     }
-    y += th + 8.0;
+    y = table_r.bottom() + 8.0;
     let chosen = f.table.selected.and_then(|i| list.get(i)).filter(|c| !c.builtin);
-    let row = Rect::new(r.x, y, r.w.min(1000.0), 28.0);
+    let row = Rect::new(lp.x, y, lp.w, 28.0);
     match chosen {
         None => ui.label(ui.at(row, 0.0, row.w, y, 28.0), &tr("Choose a client in the list to rename, revoke or forget it."), 12.0, Font::Regular, t.muted),
         Some(c) => {

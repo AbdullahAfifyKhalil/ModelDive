@@ -6,12 +6,12 @@ use std::sync::{Arc, Mutex};
 
 use crate::lang::{mark, tr, trf};
 use modeldive_core::{obj, Json};
-use modeldive_ui::canvas::Rect;
-use modeldive_ui::{id, ButtonKind, Font, Ui};
+use modeldive_ui::canvas::{Color, Rect};
+use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
 use super::{ActionSpec, View};
 use crate::catalog::Capability;
-use crate::components::{pill_width, segmented_fit, small_pill};
+use crate::components::{pill_width, small_pill};
 use crate::Ctx;
 
 const TABS: [&str; 5] = [mark("Capabilities"), mark("Calls"), mark("Clients"), mark("Tokens"), mark("OpenAI")];
@@ -54,8 +54,67 @@ pub fn snippets(port: u16, token: &str, exe: &str) -> Vec<(&'static str, String)
     ]
 }
 
+/// Return a clean user-facing executable path for stdio MCP configs.
+/// Never leaks local Cargo build paths (`.../target/release/modeldive` or `.../target/debug/...`);
+/// uses the installed bundle path when running from `/Applications/ModelDive.app`, or `"modeldive"`.
 fn exe() -> String {
-    std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "modeldive".into())
+    let Ok(p) = std::env::current_exe() else {
+        return "modeldive".into();
+    };
+    let s = p.display().to_string();
+    let lower = s.to_ascii_lowercase();
+    if lower.contains("/target/release/")
+        || lower.contains("/target/debug/")
+        || lower.contains("\\target\\release\\")
+        || lower.contains("\\target\\debug\\")
+        || lower.contains("/deps/")
+        || lower.contains("\\deps\\")
+        || lower.contains("/tmp/")
+        || lower.contains("/var/folders/")
+    {
+        return "modeldive".into();
+    }
+    s
+}
+
+fn draw_serve_icon(ui: &mut Ui, r: Rect, kind: usize, col: Color) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    match kind {
+        0 => {
+            // Server rack
+            ui.canvas.stroke_round_rect(Rect::new(cx - 6.0, cy - 5.5, 12.0, 5.0), 1.5, 1.3, col);
+            ui.canvas.stroke_round_rect(Rect::new(cx - 6.0, cy + 1.0, 12.0, 5.0), 1.5, 1.3, col);
+            ui.canvas.fill_circle(cx - 3.0, cy - 3.0, 1.1, col);
+            ui.canvas.fill_circle(cx - 3.0, cy + 3.5, 1.1, col);
+        }
+        1 => {
+            // Plug / MCP
+            ui.canvas.stroke_circle(cx, cy, 5.0, 1.35, col);
+            ui.canvas.fill_circle(cx, cy, 2.0, col);
+        }
+        2 => {
+            // Key / Token
+            ui.canvas.stroke_circle(cx - 2.5, cy, 3.0, 1.35, col);
+            ui.canvas.line(cx + 0.5, cy, cx + 6.0, cy, 1.35, col);
+            ui.canvas.line(cx + 4.5, cy, cx + 4.5, cy + 2.5, 1.35, col);
+        }
+        3 => {
+            // Terminal / Code
+            ui.canvas.polyline(&[(cx - 4.5, cy - 3.0), (cx - 1.0, cy), (cx - 4.5, cy + 3.0)], 1.4, col);
+            ui.canvas.line(cx + 0.5, cy + 3.0, cx + 5.0, cy + 3.0, 1.4, col);
+        }
+        4 => {
+            // Activity / Calls
+            ui.canvas.polyline(&[(cx - 6.0, cy + 1.0), (cx - 2.5, cy + 1.0), (cx - 0.5, cy - 4.5), (cx + 1.8, cy + 4.5), (cx + 3.5, cy + 1.0), (cx + 6.0, cy + 1.0)], 1.35, col);
+        }
+        _ => {
+            // Spark / OpenAI
+            ui.canvas.stroke_circle(cx, cy, 5.2, 1.3, col);
+            ui.canvas.line(cx - 3.0, cy, cx + 3.0, cy, 1.3, col);
+            ui.canvas.line(cx, cy - 3.0, cx, cy + 3.0, 1.3, col);
+        }
+    }
 }
 
 impl Serve {
@@ -209,16 +268,26 @@ impl View for Serve {
         }
         let port_now = ctx.server.as_ref().map(|s| s.port).unwrap_or(ctx.settings.api_port);
         let mut y = r.y;
-        // The switch, the port, the status.
         let on = ctx.settings.api_enabled;
+        self.advanced = ctx.settings.is_advanced();
+
+        // Unified Framed Server Status & Endpoints Studio Card.
+        let ep_rows = if self.advanced { 4 } else { 3 };
+        let card_h = 54.0 + ep_rows as f32 * 32.0 + 16.0;
+        let card = Rect::new(r.x, y, r.w, card_h);
+        ui.canvas.fill_round_rect(card, 12.0, t.surface);
+        ui.canvas.stroke_round_rect(card, 12.0, 1.0, if on { t.good.with_alpha(0.38) } else { t.border });
+
+        // Top control header inside card: power toggle + port input + live status pill.
+        let hdr = Rect::new(card.x + 14.0, card.y + 12.0, card.w - 28.0, 32.0);
         let sw = ui.button_width(&tr("Turn off")).max(ui.button_width(&tr("Turn on"))).max(96.0);
-        if ui.button(ui.at(r, 0.0, sw, y, 30.0), &if on { tr("Turn off") } else { tr("Turn on") }, if on { ButtonKind::Normal } else { ButtonKind::Primary }) {
+        if ui.button(ui.at(hdr, 0.0, sw, hdr.y, 30.0), &if on { tr("Turn off") } else { tr("Turn on") }, if on { ButtonKind::Normal } else { ButtonKind::Primary }) {
             ctx.settings.api_enabled = !on;
         }
         let pl = tr("Port");
-        let pw = ui.text_width(&pl, 13.0, Font::Medium) + 12.0;
-        ui.label(ui.at(r, sw + 16.0, pw, y, 30.0), &pl, 13.0, Font::Medium, t.ink);
-        if ui.text_field(id("serve-port"), ui.at(r, sw + 16.0 + pw, 80.0, y, 30.0), &mut self.port, "8765") {
+        let pw = ui.text_width(&pl, 12.5, Font::Medium) + 10.0;
+        ui.label(ui.at(hdr, sw + 14.0, pw, hdr.y, 30.0), &pl, 12.5, Font::Medium, t.ink2);
+        if ui.text_field(id("serve-port"), ui.at(hdr, sw + 14.0 + pw, 78.0, hdr.y, 30.0), &mut self.port, "8765") {
             if let Ok(p) = self.port.trim().parse::<u16>() {
                 if p >= 1024 {
                     ctx.settings.api_port = p;
@@ -226,74 +295,111 @@ impl View for Serve {
                 }
             }
         }
-        let status = match (&ctx.server, &ctx.server_error) {
-            (Some(s), _) => (trf("● Running on {} · {} MCP session(s)", &[&format!("127.0.0.1:{}", s.port), &s.sessions]), t.good),
-            (None, Some(e)) if on => (format!("⚠ {e}"), t.critical),
-            _ => (tr("○ Off"), t.muted),
+        let (status_txt, status_col, status_live) = match (&ctx.server, &ctx.server_error) {
+            (Some(s), _) => (trf("Running on 127.0.0.1:{} · {} MCP session(s)", &[&s.port, &s.sessions]), t.good, true),
+            (None, Some(e)) if on => (format!("⚠ {e}"), t.critical, false),
+            _ => (tr("Server offline · Localhost only"), t.muted, false),
         };
-        let sx = sw + pw + 112.0;
-        let status_w = (r.w - sx).max(40.0);
-        ui.label(ui.at(r, sx, status_w, y, 30.0), &status.0, 13.0, Font::Medium, status.1);
-        self.advanced = ctx.settings.is_advanced();
-        y += 40.0;
-        // Endpoints (and the token row in Advanced), grouped in a clean card.
-        let card_h = if self.advanced { 138.0 } else { 108.0 };
-        let card = Rect::new(r.x, y, r.w, card_h);
-        ui.card(card);
-        let ci = card.pad(16.0, 12.0, 16.0, 10.0);
+        let sp_w = (ui.text_width(&status_txt, 11.5, Font::Medium) + 26.0).min((hdr.w - (sw + pw + 108.0)).max(80.0));
+        let sp_r = ui.at(hdr, hdr.w - sp_w, sp_w, hdr.y + 3.0, 24.0);
+        ui.canvas.fill_round_rect(sp_r, 12.0, status_col.with_alpha(if t.dark { 0.18 } else { 0.10 }));
+        ui.canvas.stroke_round_rect(sp_r, 12.0, 1.0, status_col.with_alpha(0.30));
+        let dot = ui.at(sp_r, 9.0, 7.0, sp_r.y + 8.5, 7.0);
+        ui.canvas.fill_circle(dot.x + 3.5, dot.y + 3.5, 3.2, if status_live { status_col } else { status_col.with_alpha(0.55) });
+        ui.label(ui.at(sp_r, 20.0, (sp_r.w - 26.0).max(20.0), sp_r.y, sp_r.h), &status_txt, 11.5, Font::Medium, status_col);
+
+        ui.canvas.fill_rect(Rect::new(card.x + 14.0, card.y + 52.0, card.w - 28.0, 1.0), t.border.with_alpha(0.55));
+
+        let ci = Rect::new(card.x + 14.0, card.y + 60.0, card.w - 28.0, card_h - 68.0);
         let mut cy = ci.y;
         let token = self.token(ctx);
         let base = format!("http://127.0.0.1:{port_now}");
         let engine = ctx.server.as_ref().is_some_and(|s| s.has_engine);
         let rows = [
-            (tr("OpenAI API"), format!("{base}/v1"), format!("{} · {}", if engine { tr("ready") } else { tr("needs a language model") }, if ctx.settings.api_open_model_routes { tr("no key needed on this computer") } else { tr("token (scope run)") })),
-            (tr("HTTP API"), format!("{base}/v1/call/<capability>"), tr("token")),
-            (tr("MCP"), format!("{base}/mcp"), tr("token · Streamable HTTP; stdio: modeldive mcp")),
+            (5usize, Color::hex(0x10B981), tr("OpenAI API"), format!("{base}/v1"), format!("{} · {}", if engine { tr("ready") } else { tr("needs language model") }, if ctx.settings.api_open_model_routes { tr("no key needed locally") } else { tr("token (run)") })),
+            (0usize, Color::hex(0x3B82F6), tr("HTTP API"), format!("{base}/v1/call/<capability>"), tr("REST · Bearer token")),
+            (1usize, Color::hex(0x8B5CF6), tr("MCP"), format!("{base}/mcp"), tr("Streamable HTTP · stdio: modeldive mcp")),
         ];
         let shown = if self.show_token { token.clone() } else { format!("{}…{}", token.chars().take(6).collect::<String>(), "•".repeat(12)) };
         let app_tok = tr("App token");
-        let lw_base = ui.text_width(&app_tok, 12.5, Font::Medium).max(86.0);
-        let lw = rows.iter().map(|r| ui.text_width(&r.0, 12.5, Font::Medium)).fold(lw_base, f32::max) + 16.0;
-        let val_base = ui.text_width(&shown, 12.0, Font::Mono);
-        let val_w = rows.iter().map(|r| ui.text_width(&r.1, 12.0, Font::Mono)).fold(val_base, f32::max).min((ci.w - lw - 220.0).max(160.0)) + 16.0;
-        let cw = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(64.0);
-        for (i, (label, url, note)) in rows.iter().enumerate() {
-            ui.label(ui.at(ci, 0.0, lw, cy, 24.0), label, 12.5, Font::Medium, t.ink2);
-            ui.label(ui.at(ci, lw, val_w - 6.0, cy, 24.0), url, 12.0, Font::Mono, t.ink);
-            self.copy_button(ui, ui.at(ci, lw + val_w, cw, cy - 1.0, 24.0), &format!("url{i}"), url.clone());
-            ui.label(ui.at(ci, lw + val_w + cw + 14.0, (ci.w - lw - val_w - cw - 14.0).max(40.0), cy, 24.0), note, 12.0, Font::Regular, t.muted);
-            cy += 29.0;
+        let lw_base = ui.text_width(&app_tok, 12.0, Font::Bold).max(86.0);
+        let lw = rows.iter().map(|r| ui.text_width(&r.2, 12.0, Font::Bold)).fold(lw_base, f32::max) + 34.0;
+        let val_base = ui.text_width(&shown, 11.5, Font::Mono);
+        let val_w = rows.iter().map(|r| ui.text_width(&r.3, 11.5, Font::Mono)).fold(val_base, f32::max).min((ci.w - lw - 230.0).max(160.0)) + 22.0;
+        let cw = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(62.0);
+        for (i, (ik, icol, label, url, note)) in rows.iter().enumerate() {
+            let row_r = Rect::new(ci.x, cy, ci.w, 28.0);
+            let icon_box = ui.at(row_r, 0.0, 22.0, cy + 3.0, 22.0);
+            ui.canvas.fill_round_rect(icon_box, 6.0, icol.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+            draw_serve_icon(ui, icon_box, *ik, *icol);
+            ui.label(ui.at(row_r, 28.0, lw - 28.0, cy, 28.0), label, 12.0, Font::Bold, t.ink);
+            let url_box = ui.at(row_r, lw, val_w - 8.0, cy + 2.0, 24.0);
+            ui.canvas.fill_round_rect(url_box, 6.0, t.inset);
+            ui.label(Rect::new(url_box.x + 8.0, url_box.y, (url_box.w - 14.0).max(20.0), url_box.h), url, 11.5, Font::Mono, t.ink);
+            self.copy_button(ui, ui.at(row_r, lw + val_w, cw, cy + 2.0, 24.0), &format!("url{i}"), url.clone());
+            ui.label(ui.at(row_r, lw + val_w + cw + 12.0, (row_r.w - lw - val_w - cw - 12.0).max(40.0), cy, 28.0), note, 11.5, Font::Regular, t.muted);
+            cy += 32.0;
         }
         if self.advanced {
-            ui.label(ui.at(ci, 0.0, lw, cy, 24.0), &tr("App token"), 12.5, Font::Medium, t.ink2);
-            ui.label(ui.at(ci, lw, val_w - 6.0, cy, 24.0), &shown, 12.0, Font::Mono, t.ink);
+            let row_r = Rect::new(ci.x, cy, ci.w, 28.0);
+            let kcol = Color::hex(0xF59E0B);
+            let icon_box = ui.at(row_r, 0.0, 22.0, cy + 3.0, 22.0);
+            ui.canvas.fill_round_rect(icon_box, 6.0, kcol.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+            draw_serve_icon(ui, icon_box, 2, kcol);
+            ui.label(ui.at(row_r, 28.0, lw - 28.0, cy, 28.0), &app_tok, 12.0, Font::Bold, t.ink);
+            let tok_box = ui.at(row_r, lw, val_w - 8.0, cy + 2.0, 24.0);
+            ui.canvas.fill_round_rect(tok_box, 6.0, t.inset);
+            ui.label(Rect::new(tok_box.x + 8.0, tok_box.y, (tok_box.w - 14.0).max(20.0), tok_box.h), &shown, 11.5, Font::Mono, t.ink);
             let mut x = lw + val_w;
             let show = if self.show_token { tr("Hide") } else { tr("Show") };
-            let bw = ui.button_width(&show).max(60.0);
-            if ui.button(ui.at(ci, x, bw, cy - 1.0, 24.0), &show, ButtonKind::Ghost) {
+            let bw = ui.button_width(&show).max(58.0);
+            if ui.button(ui.at(row_r, x, bw, cy + 2.0, 24.0), &show, ButtonKind::Normal) {
                 self.show_token = !self.show_token;
             }
             x += bw + 6.0;
-            self.copy_button(ui, ui.at(ci, x, cw, cy - 1.0, 24.0), "token", token.clone());
+            self.copy_button(ui, ui.at(row_r, x, cw, cy + 2.0, 24.0), "token", token.clone());
             x += cw + 6.0;
-            let nw = ui.button_width(&tr("New token")).max(90.0);
-            if x + nw <= ci.w && ui.button(ui.at(ci, x, nw, cy - 1.0, 24.0), &tr("New token"), ButtonKind::Ghost) {
+            let nw = ui.button_width(&tr("New token")).max(88.0);
+            if x + nw <= row_r.w && ui.button(ui.at(row_r, x, nw, cy + 2.0, 24.0), &tr("New token"), ButtonKind::Ghost) {
                 let fresh = ctx.settings.new_api_token();
                 self.token = Some(fresh.clone());
                 ctx.token_rotated = Some(fresh);
                 ctx.notify(modeldive_ui::NoticeKind::Info, tr("A new token was made; restart the server for it to take effect and give clients the new one."));
             }
         }
-        y = card.bottom() + 14.0;
+        y = card.bottom() + 12.0;
         if !self.advanced {
             let body = Rect::new(r.x, y, r.w, (r.bottom() - y).max(60.0));
             self.draw_basic(ui, ctx, body, port_now, &base, &token);
             return;
         }
-        if let Some(i) = segmented_fit(ui, ui.at(r, 0.0, r.w.min(540.0), y, 30.0), &TABS, self.tab) {
-            self.tab = i;
-        }
-        y += 42.0;
+        // Single-line icon mode switcher strip (`hstrip` — crisp icons, never wraps!).
+        let tab_icons = [0usize, 4, 3, 2, 5];
+        let tab_labels: Vec<String> = TABS.iter().map(|x| tr(x)).collect();
+        let tab_ws: Vec<f32> = tab_labels.iter().map(|l| ui.text_width(l, 12.0, Font::Bold) + 42.0).collect();
+        let tab_tot: f32 = tab_ws.iter().sum::<f32>() + (TABS.len() - 1) as f32 * 8.0;
+        crate::components::hstrip(ui, id("serve-mode-tabs"), Rect::new(r.x, y, r.w, 34.0), tab_tot, t.page, |ui, sr, sx| {
+            let mut ox = 0.0f32;
+            for (i, (lbl, &w)) in tab_labels.iter().zip(&tab_ws).enumerate() {
+                let tr_r = ui.at(sr, ox - sx, w, sr.y + 1.0, 32.0);
+                let active = self.tab == i;
+                let hov = ui.hover(tr_r);
+                ui.canvas.fill_round_rect(tr_r, 8.0, if active { t.series.with_alpha(if t.dark { 0.22 } else { 0.11 }) } else if hov { t.wash } else { t.surface });
+                ui.canvas.stroke_round_rect(tr_r, 8.0, 1.0, if active { t.series.with_alpha(0.55) } else { t.border });
+                if hov {
+                    ui.set_cursor(Cursor::Hand);
+                }
+                let col = if active { t.series_strong } else if hov { t.ink } else { t.ink2 };
+                draw_serve_icon(ui, ui.at(tr_r, 10.0, 14.0, tr_r.y + 9.0, 14.0), tab_icons[i], col);
+                ui.label(ui.at(tr_r, 29.0, (tr_r.w - 36.0).max(20.0), tr_r.y, tr_r.h), lbl, 12.0, if active { Font::Bold } else { Font::Medium }, col);
+                if ui.clicked(tr_r) | ui.a11y_control(modeldive_ui::a11y::Role::Tab, tr_r, lbl, active) {
+                    self.tab = i;
+                }
+                ox += w + 8.0;
+            }
+        });
+        modeldive_ui::audit::bind("tab");
+        y += 44.0;
         let body = Rect::new(r.x, y, r.w, (r.bottom() - y).max(40.0));
         match self.tab {
             0 => self.capabilities(ui, ctx, body),
@@ -509,32 +615,72 @@ impl Serve {
 
     fn clients(&mut self, ui: &mut Ui, r: Rect, port: u16, token: &str) {
         let t = ui.theme.clone();
-        let cw = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(64.0);
+        let cw = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(66.0);
         let exe = exe();
         let shown_token = if self.show_token { token.to_string() } else { "<token>".to_string() };
-        let mut y = r.y;
-        for (i, (title, text)) in snippets(port, &shown_token, &exe).into_iter().enumerate() {
-            let full = text.replace("<token>", token);
-            let lines = text.lines().count() as f32;
-            if y + 30.0 + lines * 18.0 > r.bottom() {
-                break;
+        let list = snippets(port, &shown_token, &exe);
+        let badges: [(&str, Color, usize); 6] = [
+            ("STDIO", Color::hex(0xD97706), 3),
+            ("STDIO", Color::hex(0xD97706), 3),
+            ("HTTP", Color::hex(0x3B82F6), 1),
+            ("MCP HTTP", Color::hex(0x8B5CF6), 1),
+            ("OPENAI SDK", Color::hex(0x10B981), 5),
+            ("REST", Color::hex(0x06B6D4), 0),
+        ];
+        ui.scroll(id("serve-clients-scroll"), r, |ui, a| {
+            let col_w = (a.w - 10.0).clamp(240.0, 920.0);
+            let mut y = a.y;
+            // Clean guidance banner explaining stdio vs HTTP & token copy safety.
+            let note_r = Rect::new(a.x, y, col_w, 38.0);
+            ui.canvas.fill_round_rect(note_r, 8.0, t.series.with_alpha(if t.dark { 0.13 } else { 0.07 }));
+            ui.canvas.stroke_round_rect(note_r, 8.0, 1.0, t.series.with_alpha(0.26));
+            ui.label(
+                Rect::new(note_r.x + 12.0, note_r.y + 9.0, (note_r.w - 24.0).max(60.0), 20.0),
+                &tr("Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically."),
+                11.5,
+                Font::Regular,
+                t.ink2,
+            );
+            y += 48.0;
+
+            for (i, (title, text)) in list.iter().enumerate() {
+                let full = text.replace("<token>", token);
+                let lines = text.lines().count() as f32;
+                let code_h = lines * 18.0 + 16.0;
+                let card_h = 42.0 + code_h + 12.0;
+                let card = Rect::new(a.x, y, col_w, card_h);
+                ui.canvas.fill_round_rect(card, 10.0, t.surface);
+                ui.canvas.stroke_round_rect(card, 10.0, 1.0, t.border);
+
+                let (btxt, bcol, ik) = badges[i % badges.len()];
+                let hdr = Rect::new(card.x + 12.0, card.y + 9.0, card.w - 24.0, 24.0);
+                let ic = ui.at(hdr, 0.0, 22.0, hdr.y + 1.0, 22.0);
+                ui.canvas.fill_round_rect(ic, 6.0, bcol.with_alpha(if t.dark { 0.22 } else { 0.12 }));
+                draw_serve_icon(ui, ic, ik, bcol);
+
+                let bw = ui.text_width(btxt, 9.5, Font::Bold) + 14.0;
+                let copy_r = ui.at(hdr, hdr.w - cw, cw, hdr.y, 24.0);
+                let pill_r = ui.at(hdr, hdr.w - cw - bw - 8.0, bw, hdr.y + 2.0, 20.0);
+                ui.canvas.fill_round_rect(pill_r, 10.0, bcol.with_alpha(if t.dark { 0.20 } else { 0.11 }));
+                ui.canvas.stroke_round_rect(pill_r, 10.0, 1.0, bcol.with_alpha(0.30));
+                ui.label_center(pill_r, btxt, 9.5, Font::Bold, bcol);
+
+                ui.label(ui.at(hdr, 28.0, (hdr.w - cw - bw - 42.0).max(40.0), hdr.y + 1.0, 22.0), &tr(title), 12.5, Font::Bold, t.ink);
+                self.copy_button(ui, copy_r, &format!("snippet{i}"), full);
+
+                let code_r = Rect::new(card.x + 12.0, card.y + 40.0, card.w - 24.0, code_h);
+                ui.canvas.fill_round_rect(code_r, 7.0, t.inset);
+                ui.canvas.stroke_round_rect(code_r, 7.0, 1.0, t.border.with_alpha(0.65));
+                let rtl = ui.state.rtl;
+                ui.state.rtl = false;
+                for (k, l) in text.lines().enumerate() {
+                    ui.label(Rect::new(code_r.x + 10.0, code_r.y + 8.0 + k as f32 * 18.0, (code_r.w - 20.0).max(40.0), 18.0), l, 11.5, Font::Mono, t.ink);
+                }
+                ui.state.rtl = rtl;
+                y += card_h + 10.0;
             }
-            ui.label(Rect::new(r.x, y, r.w - cw, 22.0), &tr(title), 13.0, Font::Medium, t.ink);
-            self.copy_button(ui, Rect::new(r.x + r.w.min(860.0) - cw, y - 2.0, cw, 24.0), &format!("snippet{i}"), full);
-            y += 24.0;
-            let b = Rect::new(r.x, y, r.w.min(860.0), lines * 18.0 + 14.0);
-            ui.canvas.fill_round_rect(b, 8.0, t.wash);
-            let rtl = ui.state.rtl;
-            ui.state.rtl = false;
-            for (k, l) in text.lines().enumerate() {
-                ui.label(Rect::new(b.x + 10.0, b.y + 7.0 + k as f32 * 18.0, b.w - 20.0, 18.0), l, 11.5, Font::Mono, t.ink);
-            }
-            ui.state.rtl = rtl;
-            y += b.h + 12.0;
-        }
-        if y + 40.0 < r.bottom() {
-            ui.paragraph(Rect::new(r.x, y, r.w.min(860.0), 60.0), &tr("The stdio server runs its own copy of the app without a window; the HTTP endpoint acts on this window, so you and the agent share one session. Copy puts the real token in the snippet."), 12.0, Font::Regular, t.muted);
-        }
+            y - a.y + 8.0
+        });
     }
 }
 

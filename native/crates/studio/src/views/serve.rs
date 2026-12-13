@@ -11,7 +11,7 @@ use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::{ActionSpec, View};
 use crate::catalog::Capability;
-use crate::components::{disclosure_toggle, disclosure_width, pill_width, segmented_fit, small_pill};
+use crate::components::{pill_width, segmented_fit, small_pill};
 use crate::Ctx;
 
 const TABS: [&str; 5] = [mark("Capabilities"), mark("Calls"), mark("Clients"), mark("Tokens"), mark("OpenAI")];
@@ -232,13 +232,9 @@ impl View for Serve {
             _ => (tr("○ Off"), t.muted),
         };
         let sx = sw + pw + 112.0;
-        let dw = disclosure_width(ui).min(r.w * 0.35);
-        let status_w = (r.w - sx - dw - 10.0).max(40.0);
+        let status_w = (r.w - sx).max(40.0);
         ui.label(ui.at(r, sx, status_w, y, 30.0), &status.0, 13.0, Font::Medium, status.1);
-        self.advanced = ctx.settings.advanced_controls;
-        if disclosure_toggle(ui, ui.at(r, r.w - dw, dw, y + 1.0, 28.0), &mut self.advanced) {
-            ctx.settings.advanced_controls = self.advanced;
-        }
+        self.advanced = ctx.settings.is_advanced();
         y += 40.0;
         // Endpoints (and the token row in Advanced), grouped in a clean card.
         let card_h = if self.advanced { 138.0 } else { 108.0 };

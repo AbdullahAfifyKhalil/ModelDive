@@ -6,6 +6,7 @@ pub mod act;
 pub mod ask;
 pub mod header;
 pub mod help;
+pub mod learn;
 mod open_in;
 mod pickers;
 mod prompt;
@@ -30,33 +31,33 @@ use modeldive_ui::a11y::Role;
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::{Cursor, Font, Ui};
 
-/// Natural width of the compact Basic / Advanced progressive-disclosure toggle.
+/// Natural width of the compact Simple / Advanced app-wide layout toggle.
 pub fn disclosure_width(ui: &mut Ui) -> f32 {
-    let bw = ui.text_width(&crate::lang::tr("Basic"), 12.0, Font::Medium) + 18.0;
+    let sw = ui.text_width(&crate::lang::tr("Simple"), 12.0, Font::Medium) + 18.0;
     let aw = ui.text_width(&crate::lang::tr("Advanced"), 12.0, Font::Medium) + 18.0;
-    bw + aw + 6.0
+    sw + aw + 6.0
 }
 
-/// Compact small-rounded 2-segment toggle ("Basic" | "Advanced") for progressive disclosure.
-/// Returns `true` when toggled between Basic and Advanced mode.
+/// Compact small-rounded 2-segment toggle ("Simple" | "Advanced") for app-wide progressive disclosure.
+/// Returns `true` when toggled between Simple and Advanced mode.
 pub fn disclosure_toggle(ui: &mut Ui, r: Rect, advanced: &mut bool) -> bool {
     let t = ui.theme.clone();
-    let basic_lbl = crate::lang::tr("Basic");
+    let simple_lbl = crate::lang::tr("Simple");
     let adv_lbl = crate::lang::tr("Advanced");
-    let bw_raw = ui.text_width(&basic_lbl, 12.0, Font::Medium) + 18.0;
+    let sw_raw = ui.text_width(&simple_lbl, 12.0, Font::Medium) + 18.0;
     let aw_raw = ui.text_width(&adv_lbl, 12.0, Font::Medium) + 18.0;
     let inner_w = (r.w - 4.0).max(2.0);
     let inner_h = (r.h - 4.0).max(1.0);
-    let bw = (inner_w * bw_raw / (bw_raw + aw_raw).max(1.0)).floor().max(1.0);
-    let aw = (inner_w - bw).max(1.0);
+    let sw = (inner_w * sw_raw / (sw_raw + aw_raw).max(1.0)).floor().max(1.0);
+    let aw = (inner_w - sw).max(1.0);
 
     ui.canvas.fill_round_rect(r, 6.0, t.wash);
     ui.canvas.stroke_round_rect(r, 6.0, 1.0, t.border.with_alpha(0.55));
 
-    let r_basic = ui.at(r, 2.0, bw, r.y + 2.0, inner_h);
-    let r_adv = ui.at(r, 2.0 + bw, aw, r.y + 2.0, inner_h);
+    let r_simple = ui.at(r, 2.0, sw, r.y + 2.0, inner_h);
+    let r_adv = ui.at(r, 2.0 + sw, aw, r.y + 2.0, inner_h);
 
-    let (active_r, inactive_r) = if *advanced { (r_adv, r_basic) } else { (r_basic, r_adv) };
+    let (active_r, inactive_r) = if *advanced { (r_adv, r_simple) } else { (r_simple, r_adv) };
     if ui.hover(inactive_r) {
         ui.canvas.fill_round_rect(inactive_r, 5.0, t.wash);
     }
@@ -64,8 +65,8 @@ pub fn disclosure_toggle(ui: &mut Ui, r: Rect, advanced: &mut bool) -> bool {
     ui.canvas.stroke_round_rect(active_r, 5.0, 1.0, t.border);
 
     ui.label_center(
-        r_basic,
-        &basic_lbl,
+        r_simple,
+        &simple_lbl,
         12.0,
         if !*advanced { Font::Bold } else { Font::Medium },
         if !*advanced { t.ink } else { t.muted },
@@ -80,13 +81,13 @@ pub fn disclosure_toggle(ui: &mut Ui, r: Rect, advanced: &mut bool) -> bool {
 
     if ui.hover(r) {
         ui.set_cursor(Cursor::Hand);
-        ui.tooltip(r, crate::lang::tr("Toggle between essential controls and full pro parameters"));
+        ui.tooltip(r, crate::lang::tr("Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)"));
     }
 
-    let hit_basic = ui.clicked(r_basic) | ui.a11y_control(Role::Button, r_basic, &basic_lbl, !*advanced);
+    let hit_simple = ui.clicked(r_simple) | ui.a11y_control(Role::Button, r_simple, &simple_lbl, !*advanced);
     let hit_adv = ui.clicked(r_adv) | ui.a11y_control(Role::Button, r_adv, &adv_lbl, *advanced);
     let prev = *advanced;
-    if hit_basic {
+    if hit_simple {
         *advanced = false;
     } else if hit_adv {
         *advanced = true;

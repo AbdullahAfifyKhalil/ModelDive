@@ -23,6 +23,8 @@ const HISTORY: usize = 240;
 pub struct Hardware {
     machine: sys::Machine,
     gpu: Option<sys::GpuInfo>,
+    gpus: Vec<sys::GpuInfo>,
+    cuda_driver: Option<(u32, u32)>,
     memory: Vec<f32>,
     cpu: Vec<f32>,
     vram: Vec<f32>,
@@ -37,9 +39,13 @@ pub struct Hardware {
 
 impl Default for Hardware {
     fn default() -> Self {
+        let gpus = sys::all_gpus();
+        let gpu = gpus.first().cloned();
         Hardware {
             machine: sys::machine(),
-            gpu: None,
+            gpu,
+            gpus,
+            cuda_driver: modeldive_engine::gpu::cuda_driver_version(),
             memory: Vec::new(),
             cpu: Vec::new(),
             vram: Vec::new(),
@@ -51,6 +57,64 @@ impl Default for Hardware {
             clock: std::time::Instant::now(),
             context: 4096.0,
         }
+    }
+}
+
+impl Hardware {
+    /// Active memory bandwidth used for token-generation ceiling estimates: Apple Silicon unified
+    /// memory bandwidth on macOS, or the active NVIDIA GPU's VRAM bandwidth when CUDA cuBLAS is
+    /// running on Linux/Windows.
+    fn effective_bandwidth(&self) -> Option<f64> {
+        self.machine.bandwidth.or_else(|| {
+            modeldive_engine::gpu::cuda_available()
+                .then(|| self.gpu.as_ref().and_then(|g| g.bandwidth_gb_s))
+                .flatten()
+        })
+    }
+
+    fn refresh_devices(&mut self) {
+        self.machine = sys::machine();
+        sys::refresh_gpu();
+        self.gpus = sys::all_gpus();
+        self.gpu = self.gpus.first().cloned();
+        self.cuda_driver = modeldive_engine::gpu::cuda_driver_version();
+    }
+}
+
+/// Compact GPU model label for narrow stat tiles (e.g. `"NVIDIA GeForce RTX 4070 Laptop GPU"` →
+/// `"RTX 4070 Laptop"`, `"AMD Radeon RX 7900 XTX"` → `"RX 7900 XTX"`, `"Apple M3 Max"` → `"Apple M3 Max"`).
+fn short_gpu_name(name: &str) -> String {
+    let mut s = name.replace("(R)", "").replace("(TM)", "").replace("®", "").replace("™", "");
+    s = s.split_whitespace().collect::<Vec<_>>().join(" ");
+    for prefix in ["NVIDIA GeForce ", "NVIDIA ", "AMD Radeon RX ", "AMD ", "Intel "] {
+        if let Some(rest) = s.strip_prefix(prefix) {
+            s = if prefix == "AMD Radeon RX " { format!("RX {rest}") } else { rest.to_string() };
+            break;
+        }
+    }
+    for suffix in [" Laptop GPU", " Graphics", " GPU"] {
+        if let Some(rest) = s.strip_suffix(suffix) {
+            if !rest.is_empty() {
+                s = if suffix == " Laptop GPU" { format!("{rest} Laptop") } else { rest.to_string() };
+            }
+            break;
+        }
+    }
+    if s.is_empty() {
+        name.to_string()
+    } else {
+        s
+    }
+}
+
+fn gpu_json(g: &sys::GpuInfo) -> Json {
+    modeldive_core::obj! {
+        "name" => g.name.clone(),
+        "vendor" => g.vendor.clone(),
+        "vram_total" => g.vram_total as i64,
+        "vram_used" => g.vram_used.map(|v| v as i64),
+        "unified" => g.unified,
+        "bandwidth_gb_s" => g.bandwidth_gb_s,
     }
 }
 
@@ -377,7 +441,21 @@ impl View for Hardware {
     fn context(&self, ctx: &Ctx) -> String {
         let used = sys::memory_in_use().unwrap_or(0);
         let avail = sys::memory_available().unwrap_or(0);
-        let mut s = format!("Hardware view. {} with {} cores ({} performance, {} efficiency), {} memory; ModelDive uses {} now, {} available, bandwidth about {} GB/s. ", self.machine.chip, self.machine.cores, self.machine.performance_cores, self.machine.efficiency_cores, util::bytes(self.machine.memory as f64), util::bytes(used as f64), util::bytes(avail as f64), self.machine.bandwidth.unwrap_or(0.0));
+        let bw = self.effective_bandwidth().unwrap_or(0.0);
+        let mut s = format!("Hardware view. {} with {} cores ({} performance, {} efficiency), {} memory; ModelDive uses {} now, {} available, bandwidth about {} GB/s, compute backend {}. ", self.machine.chip, self.machine.cores, self.machine.performance_cores, self.machine.efficiency_cores, util::bytes(self.machine.memory as f64), util::bytes(used as f64), util::bytes(avail as f64), bw, modeldive_engine::gpu::backend_name());
+        if !self.gpus.is_empty() {
+            let list: Vec<String> = self.gpus.iter().map(|g| {
+                if g.vram_total > 0 {
+                    format!("{} ({})", g.name, util::mem_bytes(g.vram_total as f64))
+                } else {
+                    g.name.clone()
+                }
+            }).collect();
+            s.push_str(&format!("Detected GPUs: {}. ", list.join(", ")));
+        }
+        if let Some((maj, min)) = self.cuda_driver {
+            s.push_str(&format!("NVIDIA CUDA driver {maj}.{min} detected. "));
+        }
         if let Some(m) = &ctx.model {
             let n = needs(&m.summary, None);
             s.push_str(&format!("The open model's weights are {} on disk. ", util::bytes(n.weights_disk as f64)));
@@ -387,10 +465,11 @@ impl View for Hardware {
 
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
-        let data = crate::catalog::spec::t("object", "machine {chip, cores, performance_cores, efficiency_cores, memory, bandwidth_gb_s}, memory_in_use, memory_available, pressure, cpu_percent, and for the open model: context, weights_disk, resident, kv_cache, state, step, peak, bytes_per_token, tokens_per_second_limit, layers, verdict (fits, slow, too_big).");
+        let data = crate::catalog::spec::t("object", "machine {chip, cores, performance_cores, efficiency_cores, memory, bandwidth_gb_s}, gpu, gpus, compute_backend, cuda_driver, memory_in_use, memory_available, pressure, cpu_percent, and for the open model: context, weights_disk, resident, kv_cache, state, step, peak, bytes_per_token, tokens_per_second_limit, layers, verdict (fits, slow, too_big).");
         vec![
             A::new("context", mark("Set the context length"), "Set the context length the memory estimate uses (KV cache grows with it).").int("tokens", "Context length in tokens (512 to 131072, rounded to 512).").req().range(512.0, 131072.0).returns("data", data.clone()),
-            A::new("read", mark("Read the estimate"), "This computer and what the open model needs from it (memory before and while running, the speed limit from bandwidth), as data.").read_only().returns("data", data),
+            A::new("read", mark("Read the estimate"), "This computer and what the open model needs from it (memory before and while running, the speed limit from bandwidth), as data.").read_only().returns("data", data.clone()),
+            A::new("refresh", mark("Re-scan hardware"), "Re-probe CPUs, GPUs, VRAM, and compute drivers on this computer.").returns("data", data),
             A::new("measure_speed", mark("Measure the speed"), "Go to Benchmark with the Speed suite chosen, to measure what the estimate predicts."),
             A::new("per_tensor", mark("See the memory per tensor"), "Go to Tensors, where the weights are broken down tensor by tensor."),
         ]
@@ -403,6 +482,10 @@ impl View for Hardware {
                 Some(format!("context {} tokens", self.context as u64))
             }
             "read" => Some("read".into()),
+            "refresh" => {
+                self.refresh_devices();
+                Some(format!("re-scanned hardware ({} GPU(s))", self.gpus.len()))
+            }
             "measure_speed" => {
                 ctx.open_in("Benchmark", crate::workspace::Target::new().action("suite", modeldive_core::obj! { "name" => "Speed" }));
                 Some("opening Benchmark (Speed)".into())
@@ -418,8 +501,16 @@ impl View for Hardware {
         use modeldive_core::obj;
         let used = sys::memory_in_use().unwrap_or(0);
         let avail = sys::memory_available().unwrap_or(0);
+        let bw = self.effective_bandwidth();
+        let gpus_json = Json::Array(self.gpus.iter().map(gpu_json).collect());
+        let primary_gpu = self.gpu.as_ref().map(gpu_json).unwrap_or(Json::Null);
+        let cuda_drv = self.cuda_driver.map(|(maj, min)| format!("{maj}.{min}"));
         let mut j = obj! {
-            "machine" => obj! { "chip" => self.machine.chip.clone(), "cores" => self.machine.cores as i64, "performance_cores" => self.machine.performance_cores as i64, "efficiency_cores" => self.machine.efficiency_cores as i64, "memory" => self.machine.memory as i64, "bandwidth_gb_s" => self.machine.bandwidth },
+            "machine" => obj! { "chip" => self.machine.chip.clone(), "cores" => self.machine.cores as i64, "performance_cores" => self.machine.performance_cores as i64, "efficiency_cores" => self.machine.efficiency_cores as i64, "memory" => self.machine.memory as i64, "bandwidth_gb_s" => bw },
+            "gpu" => primary_gpu,
+            "gpus" => gpus_json,
+            "compute_backend" => modeldive_engine::gpu::backend_name(),
+            "cuda_driver" => cuda_drv,
             "memory_in_use" => used as i64, "memory_available" => avail as i64, "pressure" => ["normal", "warning", "critical"][(sys::memory_pressure() as usize).min(2)],
             "cpu_percent" => self.cpu.last().map(|v| *v as f64), "context" => self.context as i64,
         };
@@ -436,7 +527,7 @@ impl View for Hardware {
             j.insert("model", obj! {
                 "weights_disk" => n.weights_disk as i64, "resident" => n.resident as i64, "kv_cache" => kv as i64, "kv_per_token" => n.kv_per_token as i64, "state" => n.state as i64, "step" => n.step as i64,
                 "peak" => (n.resident + kv + n.step + n.state + used) as i64, "bytes_per_token" => n.bytes_per_token as i64,
-                "tokens_per_second_limit" => self.machine.bandwidth.map(|b| b * 1e9 / n.bytes_per_token.max(1) as f64), "layers" => n.layers as i64, "verdict" => verdict, "note" => n.note.clone(),
+                "tokens_per_second_limit" => bw.map(|b| b * 1e9 / n.bytes_per_token.max(1) as f64), "layers" => n.layers as i64, "verdict" => verdict, "note" => n.note.clone(),
             });
         }
         j
@@ -444,19 +535,28 @@ impl View for Hardware {
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
+        // Pick up background GPU discovery immediately when it lands without waiting for the 0.5 s tick.
+        if self.gpu.is_none() {
+            let fresh = sys::all_gpus();
+            if !fresh.is_empty() {
+                self.gpu = fresh.first().cloned();
+                self.gpus = fresh;
+            }
+        }
         // Sample twice a second (and wake on a 0.5 s timer instead of spinning at 120 Hz while idle).
         let now = self.clock.elapsed().as_secs_f64();
         if self.last_tick < 0.0 || now - self.last_tick >= 0.5 {
             let dt = if self.last_tick < 0.0 { 0.5 } else { (now - self.last_tick).max(1e-3) };
             self.last_tick = now;
             let cpu = sys::cpu_seconds();
-            self.cpu.push(((cpu - self.last_cpu) / dt / self.machine.cores as f64 * 100.0).clamp(0.0, 100.0) as f32);
+            self.cpu.push(((cpu - self.last_cpu) / dt / self.machine.cores.max(1) as f64 * 100.0).clamp(0.0, 100.0) as f32);
             self.last_cpu = cpu;
             self.used = sys::memory_in_use().unwrap_or(0);
             self.avail = sys::memory_available().unwrap_or(0);
             self.pressure = sys::memory_pressure();
             self.memory.push(self.used as f32 / (1u64 << 30) as f32);
-            self.gpu = sys::gpu_info();
+            self.gpus = sys::all_gpus();
+            self.gpu = self.gpus.first().cloned();
             let vram_gb = self.gpu.as_ref().and_then(|g| g.vram_used).unwrap_or(0) as f32 / (1u64 << 30) as f32;
             self.vram.push(vram_gb);
             if self.memory.len() > HISTORY {
@@ -465,9 +565,15 @@ impl View for Hardware {
                 self.vram.remove(0);
             }
         }
-        ui.wake_in(0.5);
-        let actions = [tr("Measure the speed"), tr("See the memory per tensor")];
-        let (r, clicked) = crate::components::header::header_bound(ui, r, &tr("Hardware"), &tr("What the model asks of this computer, before it runs and while it runs. Weights are mapped from disk, so a model larger than memory still runs — just slower — and this page says when that is about to happen."), &actions, &["measure_speed", "per_tensor"]);
+        ui.wake_in(if self.gpu.is_none() { 0.25 } else { 0.5 });
+        let has_model = ctx.model.is_some();
+        let actions: Vec<String> = if has_model {
+            vec![tr("Measure the speed"), tr("See the memory per tensor")]
+        } else {
+            Vec::new()
+        };
+        let binds: &[&'static str] = if has_model { &["measure_speed", "per_tensor"] } else { &[] };
+        let (r, clicked) = crate::components::header::header_bound(ui, r, &tr("Hardware"), &tr("What the model asks of this computer, before it runs and while it runs. Weights are mapped from disk, so a model larger than memory still runs — just slower — and this page says when that is about to happen."), &actions, binds);
         // The estimate here is checked by measuring (Benchmark) or broken down (Tensors).
         match clicked {
             Some(0) => ctx.open_in("Benchmark", crate::workspace::Target::new().action("suite", modeldive_core::obj! { "name" => "Speed" })),
@@ -476,179 +582,320 @@ impl View for Hardware {
         }
         let used = self.used;
         let avail = self.avail;
-        let pressure = self.pressure;
-        // Device tiles (including live GPU / VRAM tile when detected).
-        if let Some(gpu) = &self.gpu {
-            let tiles = r.take_top(64.0).0.columns(6, 10.0);
-            stat(ui, tiles[0], &tr("Chip"), &self.machine.chip);
-            stat(ui, tiles[1], &tr("Cores"), &if self.machine.efficiency_cores > 0 { format!("{} ({}P + {}E)", self.machine.cores, self.machine.performance_cores, self.machine.efficiency_cores) } else { self.machine.cores.to_string() });
-            stat(ui, tiles[2], &trf("Memory · {} free", &[&util::mem_bytes(avail as f64)]), &util::mem_bytes(self.machine.memory as f64));
-            let gpu_sub = if gpu.unified { tr("GPU (Unified)") } else { tr("GPU VRAM") };
-            let gpu_val = if gpu.vram_total > 0 { util::mem_bytes(gpu.vram_total as f64) } else { gpu.name.clone() };
-            stat(ui, tiles[3], &gpu_sub, &gpu_val);
-            stat(ui, tiles[4], &tr("Bandwidth"), &self.machine.bandwidth.map(|b| format!("~{b:.0} GB/s")).unwrap_or(tr("unknown")));
-            stat(ui, tiles[5], &tr("Pressure"), &tr([mark("normal"), mark("warning"), mark("critical")][pressure as usize]));
-        } else {
-            let tiles = r.take_top(64.0).0.columns(5, 10.0);
-            stat(ui, tiles[0], &tr("Chip"), &self.machine.chip);
-            stat(ui, tiles[1], &tr("Cores"), &if self.machine.efficiency_cores > 0 { format!("{} ({}P + {}E)", self.machine.cores, self.machine.performance_cores, self.machine.efficiency_cores) } else { self.machine.cores.to_string() });
-            stat(ui, tiles[2], &trf("Memory · {} free", &[&util::mem_bytes(avail as f64)]), &util::mem_bytes(self.machine.memory as f64));
-            stat(ui, tiles[3], &tr("Bandwidth"), &self.machine.bandwidth.map(|b| format!("~{b:.0} GB/s")).unwrap_or(tr("unknown")));
-            stat(ui, tiles[4], &tr("Pressure"), &tr([mark("normal"), mark("warning"), mark("critical")][pressure as usize]));
-        }
-        let mut y = r.y + 80.0;
-
-        // Live lines: Process RAM, GPU/VRAM allocation (when available), and CPU.
-        let has_gpu = self.gpu.as_ref().is_some_and(|g| g.vram_total > 0);
-        let cols = Rect::new(r.x, y, r.w, 150.0).columns(if has_gpu { 3 } else { 2 }, 12.0);
-        let ram_top = (self.machine.memory as f32 / (1u64 << 30) as f32).max(1.0);
-        let vram_top = self.gpu.as_ref().map(|g| (g.vram_total as f32 / (1u64 << 30) as f32).max(1.0)).unwrap_or(1.0);
-        let mut charts_list: Vec<(Rect, &'static str, &Vec<f32>, f32, &str)> = vec![
-            (cols[0], mark("ModelDive memory"), &self.memory, ram_top, "GB"),
-            (cols[1], mark("ModelDive CPU, all cores"), &self.cpu, 100.0, "%"),
-        ];
-        if has_gpu {
-            charts_list.push((cols[2], mark("GPU / VRAM active"), &self.vram, vram_top, "GB"));
-        }
-        for (area, title, values, top, unit) in charts_list {
-            let (head, body) = area.take_top(26.0);
-            let last = values.last().copied().unwrap_or(0.0);
-            ui.label(head, &tr(title), 13.0, Font::Medium, t.ink);
-            ui.label_right(head, &format!("{last:.1} {unit}"), 12.5, Font::Mono, t.ink2);
-            let plot = body.pad(0.0, 4.0, 0.0, 0.0);
-            ui.canvas.fill_round_rect(plot, 6.0, t.surface);
-            if values.len() > 1 {
-                let pts: Vec<(f32, f32)> = values.iter().enumerate().map(|(i, v)| (plot.x + i as f32 / (HISTORY - 1) as f32 * plot.w, plot.bottom() - (v / top).clamp(0.0, 1.0) * plot.h)).collect();
-                ui.canvas.fill_under(&pts, plot.bottom(), t.series.with_alpha(0.18));
-                ui.canvas.polyline(&pts, 1.5, t.series);
+        let pressure = (self.pressure as usize).min(2);
+        let bw_display = self.effective_bandwidth().or_else(|| self.gpu.as_ref().and_then(|g| g.bandwidth_gb_s));
+        let mut do_refresh = false;
+        let mut do_demo = false;
+        ui.scroll(modeldive_ui::id("hw-scroll"), r, |ui, r| {
+            // Reserve a clean gutter on the scrollbar edge so trailing labels never touch the thumb in LTR or RTL.
+            let r = if ui.state.rtl { r.pad(12.0, 0.0, 0.0, 0.0) } else { r.pad(0.0, 0.0, 12.0, 0.0) };
+            // Device tiles (including live GPU model & VRAM tile when detected).
+            if let Some(gpu) = &self.gpu {
+                let tiles = Rect::new(r.x, r.y, r.w, 64.0).columns(6, 10.0);
+                stat(ui, tiles[0], &tr("Chip"), &self.machine.chip);
+                if ui.hover(tiles[0]) {
+                    ui.tooltip(tiles[0], self.machine.chip.clone());
+                }
+                stat(ui, tiles[1], &tr("Cores"), &if self.machine.efficiency_cores > 0 { format!("{} ({}P + {}E)", self.machine.cores, self.machine.performance_cores, self.machine.efficiency_cores) } else { self.machine.cores.to_string() });
+                stat(ui, tiles[2], &trf("Memory · {} free", &[&util::mem_bytes(avail as f64)]), &util::mem_bytes(self.machine.memory as f64));
+                let short = short_gpu_name(&gpu.name);
+                let (gpu_sub, gpu_val) = if gpu.vram_total > 0 {
+                    (trf("GPU · {}", &[&short]), util::mem_bytes(gpu.vram_total as f64))
+                } else {
+                    (if gpu.unified { tr("GPU (Unified)") } else { tr("GPU VRAM") }, short)
+                };
+                stat(ui, tiles[3], &gpu_sub, &gpu_val);
+                if ui.hover(tiles[3]) {
+                    let kind = if gpu.unified { crate::lang::tr_s("Unified memory") } else { crate::lang::tr_s("Dedicated VRAM") };
+                    let tip = if gpu.vram_total > 0 {
+                        format!("{} · {} ({})", gpu.name, kind, util::mem_bytes(gpu.vram_total as f64))
+                    } else {
+                        format!("{} · {}", gpu.name, kind)
+                    };
+                    ui.tooltip(tiles[3], tip);
+                }
+                stat(ui, tiles[4], &tr("Bandwidth"), &bw_display.map(|b| format!("~{b:.0} GB/s")).unwrap_or(tr("unknown")));
+                stat(ui, tiles[5], &tr("Pressure"), &tr([mark("normal"), mark("warning"), mark("critical")][pressure]));
+            } else {
+                let tiles = Rect::new(r.x, r.y, r.w, 64.0).columns(5, 10.0);
+                stat(ui, tiles[0], &tr("Chip"), &self.machine.chip);
+                if ui.hover(tiles[0]) {
+                    ui.tooltip(tiles[0], self.machine.chip.clone());
+                }
+                stat(ui, tiles[1], &tr("Cores"), &if self.machine.efficiency_cores > 0 { format!("{} ({}P + {}E)", self.machine.cores, self.machine.performance_cores, self.machine.efficiency_cores) } else { self.machine.cores.to_string() });
+                stat(ui, tiles[2], &trf("Memory · {} free", &[&util::mem_bytes(avail as f64)]), &util::mem_bytes(self.machine.memory as f64));
+                stat(ui, tiles[3], &tr("Bandwidth"), &bw_display.map(|b| format!("~{b:.0} GB/s")).unwrap_or(tr("unknown")));
+                stat(ui, tiles[4], &tr("Pressure"), &tr([mark("normal"), mark("warning"), mark("critical")][pressure]));
             }
-            ui.label(Rect::new(plot.x + 8.0, plot.y + 4.0, 200.0, 14.0), &trf("last {} s", &[&(HISTORY / 2)]), 10.0, Font::Mono, t.muted);
-        }
-        y += 164.0;
-        let backend = modeldive_engine::gpu::backend_name();
-        let eng_lbl = crate::lang::tr_s("Compute engine");
-        let ew = ui.text_width(eng_lbl, 11.5, Font::Medium) + 10.0;
-        ui.label(Rect::new(r.x, y, ew, 20.0), eng_lbl, 11.5, Font::Medium, t.muted);
-        ui.badge(r.x + ew, y, backend, t.series_strong);
-        y += 28.0;
+            let mut y = r.y + 76.0;
 
-        // The model.
-        let Some(m) = ctx.model.as_mut() else {
-            let empty_r = Rect::new(r.x, y, r.w, (r.bottom() - y).max(120.0));
-            let title = tr("No model open");
-            let msg = tr("Open a model — or load the built-in demo model in one click to see its memory footprint, KV cache, and tokens-per-second estimate on this hardware.");
-            let tw = empty_r.w.min(520.0);
-            let bx = empty_r.x + (empty_r.w - tw) * 0.5;
-            let by = empty_r.y + 18.0;
-            ui.label(Rect::new(bx, by, tw, 24.0), &title, 15.0, Font::Bold, t.ink);
-            let mh = ui.paragraph(Rect::new(bx, by + 28.0, tw, 64.0), &msg, 12.5, Font::Regular, t.ink2);
-            let demo_l = crate::lang::tr_s("Try Demo Model (Instant)");
-            let dw = (ui.button_width(demo_l) + 6.0).min(tw);
-            if ui.button(Rect::new(bx, by + 38.0 + mh, dw, 30.0), demo_l, modeldive_ui::ButtonKind::Primary) {
-                match crate::demo_model::ensure() {
-                    Ok(dir) => ctx.opening = Some(crate::open(dir)),
-                    Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
+            // Live lines: Process RAM, GPU/VRAM allocation (when available), and CPU.
+            let has_gpu = self.gpu.as_ref().is_some_and(|g| g.vram_total > 0);
+            let cols = Rect::new(r.x, y, r.w, 138.0).columns(if has_gpu { 3 } else { 2 }, 12.0);
+            let ram_top = (self.machine.memory as f32 / (1u64 << 30) as f32).max(1.0);
+            let vram_top = self.gpu.as_ref().map(|g| (g.vram_total as f32 / (1u64 << 30) as f32).max(1.0)).unwrap_or(1.0);
+            let mut charts_list: Vec<(Rect, &'static str, &Vec<f32>, f32, &str)> = vec![
+                (cols[0], mark("ModelDive memory"), &self.memory, ram_top, "GB"),
+                (cols[1], mark("ModelDive CPU, all cores"), &self.cpu, 100.0, "%"),
+            ];
+            if has_gpu {
+                charts_list.push((cols[2], mark("GPU / VRAM active"), &self.vram, vram_top, "GB"));
+            }
+            for (area, title, values, top, unit) in charts_list {
+                let (head, body) = area.take_top(24.0);
+                let last = values.last().copied().unwrap_or(0.0);
+                ui.label(head, &tr(title), 13.0, Font::Medium, t.ink);
+                ui.label_right(head, &format!("{last:.1} {unit}"), 12.5, Font::Mono, t.ink2);
+                let plot = body.pad(0.0, 4.0, 0.0, 0.0);
+                ui.canvas.fill_round_rect(plot, 6.0, t.surface);
+                if values.len() > 1 {
+                    let pts: Vec<(f32, f32)> = values.iter().enumerate().map(|(i, v)| (plot.x + i as f32 / (HISTORY - 1) as f32 * plot.w, plot.bottom() - (v / top).clamp(0.0, 1.0) * plot.h)).collect();
+                    ui.canvas.fill_under(&pts, plot.bottom(), t.series.with_alpha(0.18));
+                    ui.canvas.polyline(&pts, 1.5, t.series);
+                }
+                ui.label(Rect::new(plot.x + 8.0, plot.y + 4.0, 200.0, 14.0), &trf("last {} s", &[&(HISTORY / 2)]), 10.0, Font::Mono, t.muted);
+            }
+            y += 150.0;
+
+            // Compute engine strip + detected GPUs + Refresh action (RTL-safe).
+            let backend = modeldive_engine::gpu::backend_name();
+            let cuda_active = modeldive_engine::gpu::cuda_available();
+            let metal_active = cfg!(target_os = "macos") && backend.contains("Metal");
+            let strip = Rect::new(r.x, y, r.w, 26.0);
+            let refresh_lbl = tr("Refresh");
+            let refresh_w = ui.button_width(&refresh_lbl).max(74.0);
+            let refresh_r = ui.at(strip, strip.w - refresh_w, refresh_w, strip.y, 24.0);
+            if crate::components::act::button(ui, "refresh", refresh_r, &refresh_lbl, modeldive_ui::ButtonKind::Ghost) {
+                do_refresh = true;
+            }
+            let max_lead = (strip.w - refresh_w - 10.0).max(0.0);
+            let eng_lbl = crate::lang::tr_s("Compute engine");
+            let ew = (ui.text_width(eng_lbl, 11.5, Font::Medium) + 10.0).min(max_lead);
+            ui.label(ui.at(strip, 0.0, ew, strip.y + 2.0, 20.0), eng_lbl, 11.5, Font::Medium, t.muted);
+            let mut bx = ew;
+            let bw_badge = ui.text_width(backend, 11.5, Font::Medium) + 14.0;
+            if bx + bw_badge <= max_lead {
+                let br = ui.at(strip, bx, bw_badge, strip.y + 2.0, 20.0);
+                ui.badge(br.x, br.y, backend, t.series_strong);
+                bx += bw_badge + 6.0;
+            }
+            if let Some((maj, min)) = self.cuda_driver {
+                let drv = format!("CUDA {maj}.{min}");
+                let dw = ui.text_width(&drv, 11.5, Font::Medium) + 14.0;
+                if bx + dw <= max_lead {
+                    let dr = ui.at(strip, bx, dw, strip.y + 2.0, 20.0);
+                    ui.badge(dr.x, dr.y, &drv, if cuda_active { t.good } else { t.ink2 });
                 }
             }
-            return;
-        };
-        let engine = m.engine.as_mut().and_then(|j| j.ok().cloned());
-        let mut n = needs(&m.summary, engine.as_ref());
-        if m.kind == ModelKind::Translation {
-            if let Some(s) = seq2seq_needs(&m.source.config(), n.weights_disk) {
-                n = s;
+            y += 28.0;
+
+            // Detected GPUs list (shows exact NVIDIA/AMD/Intel/Apple GPU names, VRAM, and bandwidth).
+            if !self.gpus.is_empty() {
+                let multi = self.gpus.len() > 1;
+                for (idx, g) in self.gpus.iter().take(4).enumerate() {
+                    let row = Rect::new(r.x, y, r.w, 22.0);
+                    let active_card = (idx == 0 && metal_active) || (g.is_nvidia() && cuda_active);
+                    let dot_col = if active_card { t.good } else { t.muted };
+                    let dot_r = ui.at(row, 2.0, 7.0, row.y + 7.5, 7.0);
+                    ui.canvas.fill_round_rect(dot_r, 3.5, dot_col);
+
+                    let mut off = 15.0;
+                    let mut name_w = ui.text_width(&g.name, 12.5, Font::Medium) + 8.0;
+                    let pri_lbl = if multi && idx == 0 { Some(tr("Primary")) } else { None };
+                    let pri_w = pri_lbl.as_ref().map(|p| ui.text_width(p, 11.5, Font::Medium) + 14.0).unwrap_or(0.0);
+
+                    let kind = if g.unified { crate::lang::tr_s("Unified memory") } else { crate::lang::tr_s("Dedicated VRAM") };
+                    let mut meta_parts: Vec<String> = vec![kind.to_string()];
+                    if g.vram_total > 0 {
+                        match g.vram_used {
+                            Some(u) if u > 0 => meta_parts.push(format!("{} / {}", util::mem_bytes(u as f64), util::mem_bytes(g.vram_total as f64))),
+                            _ => meta_parts.push(util::mem_bytes(g.vram_total as f64)),
+                        }
+                    }
+                    if let Some(gb_s) = g.bandwidth_gb_s {
+                        meta_parts.push(format!("~{gb_s:.0} GB/s"));
+                    }
+                    let meta = meta_parts.join(" · ");
+                    let meta_w = ui.text_width(&meta, 11.5, Font::Mono) + 6.0;
+
+                    // Keep name + optional Primary badge + metadata neatly inside row.w without overlap.
+                    let avail_name = (row.w - off - if pri_w > 0.0 { pri_w + 8.0 } else { 0.0 }).max(80.0);
+                    name_w = name_w.min(avail_name);
+                    ui.label(ui.at(row, off, name_w, row.y + 1.0, 20.0), &g.name, 12.5, Font::Medium, t.ink);
+                    off += name_w + 4.0;
+                    if let Some(ref p) = pri_lbl {
+                        if off + pri_w <= row.w {
+                            let pr = ui.at(row, off, pri_w, row.y + 1.0, 20.0);
+                            ui.badge(pr.x, pr.y, p, t.series_strong);
+                            off += pri_w + 8.0;
+                        }
+                    }
+                    let rem = row.w - off;
+                    if rem > 48.0 {
+                        let mw = meta_w.min(rem);
+                        ui.label(ui.at(row, off, mw, row.y + 1.5, 20.0), &meta, 11.5, Font::Mono, t.muted);
+                    }
+                    if ui.hover(row) {
+                        ui.tooltip(row, format!("{} · {}", g.name, meta));
+                    }
+                    y += 22.0;
+                }
+                // If an NVIDIA GPU is detected on Windows/Linux without CUDA cuBLAS active, explain clearly how to enable it.
+                if !cfg!(target_os = "macos") && !cuda_active && self.gpus.iter().any(|g| g.is_nvidia()) {
+                    let tip = match self.cuda_driver {
+                        Some((maj, min)) => trf("NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.", &[&format!("{maj}.{min}")]),
+                        None => tr("NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration."),
+                    };
+                    let th = ui.paragraph(Rect::new(r.x, y + 2.0, r.w, 40.0), &tip, 11.5, Font::Regular, t.warning);
+                    y += th + 8.0;
+                }
+            } else if self.last_tick >= 0.5 {
+                ui.label(Rect::new(r.x, y, r.w, 20.0), &tr("No dedicated GPU detected — running on CPU"), 11.5, Font::Regular, t.muted);
+                y += 22.0;
+            }
+            y += 6.0;
+
+            // The model.
+            let Some(m) = ctx.model.as_mut() else {
+                let empty_r = Rect::new(r.x, y, r.w, 160.0);
+                let title = tr("No model open");
+                let msg = tr("Open a model — or load the built-in demo model in one click to see its memory footprint, KV cache, and tokens-per-second estimate on this hardware.");
+                let tw = empty_r.w.min(520.0);
+                let bx = empty_r.x + (empty_r.w - tw) * 0.5;
+                let by = empty_r.y + 18.0;
+                ui.label(Rect::new(bx, by, tw, 24.0), &title, 15.0, Font::Bold, t.ink);
+                let mh = ui.paragraph(Rect::new(bx, by + 28.0, tw, 64.0), &msg, 12.5, Font::Regular, t.ink2);
+                let demo_l = crate::lang::tr_s("Try Demo Model (Instant)");
+                let dw = (ui.button_width(demo_l) + 6.0).min(tw);
+                if ui.button(Rect::new(bx, by + 38.0 + mh, dw, 30.0), demo_l, modeldive_ui::ButtonKind::Primary) {
+                    do_demo = true;
+                }
+                return (by + 78.0 + mh) - r.y;
+            };
+            let engine = m.engine.as_mut().and_then(|j| j.ok().cloned());
+            let mut n = needs(&m.summary, engine.as_ref());
+            if m.kind == ModelKind::Translation {
+                if let Some(s) = seq2seq_needs(&m.source.config(), n.weights_disk) {
+                    n = s;
+                }
+            }
+            // Vision-language models: a picture becomes image tokens in the context.
+            let image = if m.vlm_model {
+                let cfg = m.source.config();
+                if n.kv_per_token == 0 {
+                    n.kv_per_token = text_kv_per_token(&cfg);
+                }
+                let exact = m.vlm.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()).map(|v| v.image_tokens(1024, 768));
+                exact.or_else(|| image_tokens_from_config(&cfg)).map(|k| (k, exact.is_some()))
+            } else {
+                None
+            };
+            let kind = m.kind;
+            if kind == ModelKind::ImageGeneration && m.kind_description.starts_with("Rectified-flow") {
+                let parts = modeldive_engine::sd_flowpipe::components(m.source.as_ref());
+                let name = m.name();
+                let fh = flow_fit(ui, Rect::new(r.x, y, r.w, 520.0), &name, &parts, self.machine.memory, avail);
+                return (y + fh) - r.y + 16.0;
+            }
+            ui.label(Rect::new(r.x, y, r.w, 24.0), &format!("{} · {}", m.name(), crate::lang::tr_dyn(kind.title())), 15.0, Font::Bold, t.ink);
+            y += 30.0;
+            ui.label(Rect::new(r.x, y, r.w, 20.0), &n.note, 12.5, Font::Regular, t.ink2);
+            y += 28.0;
+            let ctx_len = self.context as u64;
+            let kv = n.kv_per_token * ctx_len;
+            let image_kv = image.map_or(0, |(k, _)| k as u64 * n.kv_per_token);
+            let model_need = n.resident + kv + image_kv + n.step + n.state;
+            let total = model_need + used;
+            let fits = if n.weights_disk as f64 > self.machine.memory as f64 * 0.95 {
+                (mark("Larger than this computer's memory: it will run from disk, slowly, and may stall the system."), t.critical)
+            } else if n.weights_disk + kv + image_kv > avail {
+                (mark("Does not fit in the memory free right now: parts will be read from disk as they are needed, so expect it to be slower."), t.warning)
+            } else {
+                (mark("Fits in memory with room to spare."), t.good)
+            };
+            let memory_row = if n.state > 0 && n.kv_per_token == 0 {
+                (trf("Recurrent state at {} tokens of context", &[&ctx_len]), trf("{} (the same at any length)", &[&util::bytes(n.state as f64)]))
+            } else {
+                (trf("KV cache at {} tokens of context", &[&ctx_len]), if n.kv_per_token > 0 { trf("{} ({} per token)", &[&util::bytes(kv as f64), &util::bytes(n.kv_per_token as f64)]) } else { "—".into() })
+            };
+            let mut rows: Vec<(String, String)> = vec![
+                (tr("Weights on disk"), util::bytes(n.weights_disk as f64)),
+                (tr("Held in memory when loaded"), util::bytes(n.resident as f64)),
+                memory_row,
+                (tr("Working memory per step"), if n.step > 0 { util::bytes(n.step as f64) } else { "—".into() }),
+                (tr("Peak while running (estimate)"), util::bytes(total as f64)),
+                (tr("Bytes read per generated token"), util::bytes(n.bytes_per_token as f64)),
+                (tr("Generation speed limit from bandwidth"), self.effective_bandwidth().map(|b| format!("~{:.0} tok/s", b * 1e9 / n.bytes_per_token.max(1) as f64)).unwrap_or("—".into())),
+            ];
+            if let Some((k, exact)) = image {
+                let label = if exact { tr("Image tokens for a 1024 × 768 picture") } else { tr("Image tokens per picture (from the config, at least)") };
+                rows.insert(3, (label, trf("{} tokens · {} of KV cache, on top of the context", &[&util::count(k as f64), &util::bytes(image_kv as f64)])));
+            }
+            let model_name = ctx.model.as_ref().map(|m| m.name()).unwrap_or_default();
+            let stacked = r.w < 680.0;
+            let (table, side) = if stacked {
+                let table_h = rows.len() as f32 * 26.0 + 100.0;
+                (Rect::new(r.x, y, r.w, table_h), Rect::new(r.x, y + table_h + 12.0, r.w, 190.0))
+            } else {
+                let (tbl, sd) = ui.lead(Rect::new(r.x, y, r.w, 340.0), (r.w * 0.56).clamp(320.0, r.w - 220.0));
+                let sd = if ui.state.rtl { sd.pad(0.0, 0.0, 16.0, 0.0) } else { sd.pad(16.0, 0.0, 0.0, 0.0) };
+                (tbl, sd)
+            };
+            let h = crate::components::pairs_ask(ui, table, &rows, &format!("Hardware view: memory and speed estimate for running {model_name} on this computer ({}, {} cores, {} memory)", self.machine.chip, self.machine.cores, util::bytes(self.machine.memory as f64)));
+            let sy = table.y + h + 10.0;
+            let context = tr("context");
+            let cw = ui.text_width(&context, 12.5, Font::Regular) + 12.0;
+            let sl_w = (table.w - cw - 110.0).clamp(80.0, 220.0);
+            ui.label(ui.at(table, 0.0, cw, sy, 24.0), &context, 12.5, Font::Regular, t.ink2);
+            crate::components::act::slider(ui, "context", modeldive_ui::id("hw-ctx"), ui.at(table, cw, sl_w, sy, 24.0), &mut self.context, 512.0, 131072.0);
+            self.context = (self.context / 512.0).round() * 512.0;
+            ui.label(ui.at(table, cw + sl_w + 10.0, (table.w - cw - sl_w - 10.0).max(60.0), sy, 24.0), &trf("{} tokens", &[&(self.context as u64)]), 12.5, Font::Mono, t.ink);
+            let fit_h = ui.paragraph(ui.at(table, 0.0, (table.w - 8.0).max(120.0), sy + 34.0, 80.0), &tr(fits.0), 13.0, Font::Medium, fits.1);
+            let table_end = sy + 34.0 + fit_h;
+
+            // Memory bar: this app, the model's needs, the rest of the system (RTL-safe).
+            ui.label(ui.at(side, 0.0, side.w, side.y, 20.0), &tr("Memory, if the model runs now"), 13.0, Font::Bold, t.ink);
+            let bar = ui.at(side, 0.0, side.w.min(420.0), side.y + 28.0, 22.0);
+            ui.canvas.fill_round_rect(bar, 6.0, t.grid);
+            let total_mem = self.machine.memory.max(1) as f32;
+            let others = self.machine.memory.saturating_sub(avail).saturating_sub(used) as f32;
+            let model_f = model_need as f32;
+            let mut off_x = 0.0f32;
+            for (bytes, col, label) in [(others, t.muted, mark("other apps and system")), (used as f32, t.palette[0], mark("ModelDive now")), (model_f, t.palette[1], mark("the model's needs"))] {
+                let w = (bytes / total_mem * bar.w).min(bar.w - off_x).max(0.0);
+                let seg = ui.at(bar, off_x, w, bar.y, bar.h);
+                ui.canvas.fill_rect(seg, col);
+                ui.tooltip(seg, format!("{}: {}", tr(label), util::bytes(bytes as f64)));
+                off_x += w;
+            }
+            let mut ly = bar.bottom() + 10.0;
+            for (col, label, bytes) in [(t.muted, mark("other apps and system"), others), (t.palette[0], mark("ModelDive now"), used as f32), (t.palette[1], mark("the model's needs"), model_f), (t.grid, mark("free"), (total_mem - others - used as f32 - model_f).max(0.0))] {
+                ui.canvas.fill_round_rect(ui.at(side, 0.0, 10.0, ly + 5.0, 10.0), 2.0, col);
+                ui.label(ui.at(side, 16.0, (side.w - 16.0).max(60.0), ly, 20.0), &format!("{} · {}", tr(label), util::bytes(bytes as f64)), 12.0, Font::Regular, t.ink2);
+                ly += 20.0;
+            }
+            if n.layers > 0 {
+                ui.label(ui.at(side, 0.0, side.w, ly + 10.0, 20.0), &trf("{} layers · each step touches every one", &[&n.layers]), 12.0, Font::Regular, t.muted);
+                ly += 30.0;
+            }
+            let _ = ctx_len;
+            table_end.max(ly) - r.y + 16.0
+        });
+        if do_refresh {
+            self.refresh_devices();
+        }
+        if do_demo {
+            match crate::demo_model::ensure() {
+                Ok(dir) => ctx.opening = Some(crate::open(dir)),
+                Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
             }
         }
-        // Vision-language models: a picture becomes image tokens in the context.
-        let image = if m.vlm_model {
-            let cfg = m.source.config();
-            if n.kv_per_token == 0 {
-                n.kv_per_token = text_kv_per_token(&cfg);
-            }
-            let exact = m.vlm.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()).map(|v| v.image_tokens(1024, 768));
-            exact.or_else(|| image_tokens_from_config(&cfg)).map(|k| (k, exact.is_some()))
-        } else {
-            None
-        };
-        let kind = m.kind;
-        if kind == ModelKind::ImageGeneration && m.kind_description.starts_with("Rectified-flow") {
-            let parts = modeldive_engine::sd_flowpipe::components(m.source.as_ref());
-            let name = m.name();
-            return flow_fit(ui, Rect::new(r.x, y, r.w, r.bottom() - y), &name, &parts, self.machine.memory, avail);
-        }
-        ui.label(Rect::new(r.x, y, r.w, 24.0), &format!("{} · {}", m.name(), crate::lang::tr_dyn(kind.title())), 15.0, Font::Bold, t.ink);
-        y += 30.0;
-        ui.label(Rect::new(r.x, y, r.w, 20.0), &n.note, 12.5, Font::Regular, t.ink2);
-        y += 28.0;
-        let ctx_len = self.context as u64;
-        let kv = n.kv_per_token * ctx_len;
-        let image_kv = image.map_or(0, |(k, _)| k as u64 * n.kv_per_token);
-        let total = n.resident + kv + image_kv + n.step + n.state + used;
-        let fits = if n.weights_disk as f64 > self.machine.memory as f64 * 0.95 {
-            (mark("Larger than this computer's memory: it will run from disk, slowly, and may stall the system."), t.critical)
-        } else if n.weights_disk + kv > avail {
-            (mark("Does not fit in the memory free right now: parts will be read from disk as they are needed, so expect it to be slower."), t.warning)
-        } else {
-            (mark("Fits in memory with room to spare."), t.good)
-        };
-        let memory_row = if n.state > 0 && n.kv_per_token == 0 {
-            (trf("Recurrent state at {} tokens of context", &[&ctx_len]), trf("{} (the same at any length)", &[&util::bytes(n.state as f64)]))
-        } else {
-            (trf("KV cache at {} tokens of context", &[&ctx_len]), if n.kv_per_token > 0 { trf("{} ({} per token)", &[&util::bytes(kv as f64), &util::bytes(n.kv_per_token as f64)]) } else { "—".into() })
-        };
-        let mut rows: Vec<(String, String)> = vec![
-            (tr("Weights on disk"), util::bytes(n.weights_disk as f64)),
-            (tr("Held in memory when loaded"), util::bytes(n.resident as f64)),
-            memory_row,
-            (tr("Working memory per step"), if n.step > 0 { util::bytes(n.step as f64) } else { "—".into() }),
-            (tr("Peak while running (estimate)"), util::bytes(total as f64)),
-            (tr("Bytes read per generated token"), util::bytes(n.bytes_per_token as f64)),
-            (tr("Generation speed limit from bandwidth"), self.machine.bandwidth.map(|b| format!("~{:.0} tok/s", b * 1e9 / n.bytes_per_token.max(1) as f64)).unwrap_or("—".into())),
-        ];
-        if let Some((k, exact)) = image {
-            let label = if exact { tr("Image tokens for a 1024 × 768 picture") } else { tr("Image tokens per picture (from the config, at least)") };
-            rows.insert(3, (label, trf("{} tokens · {} of KV cache, on top of the context", &[&util::count(k as f64), &util::bytes(image_kv as f64)])));
-        }
-        let (table, side) = Rect::new(r.x, y, r.w, r.bottom() - y).take_left((r.w * 0.55).max(360.0));
-        let h = crate::components::pairs_ask(ui, table, &rows, &format!("Hardware view: memory and speed estimate for running {} on this computer ({}, {} cores, {} memory)", ctx.model.as_ref().map(|m| m.name()).unwrap_or_default(), self.machine.chip, self.machine.cores, util::bytes(self.machine.memory as f64)));
-        let sy = table.y + h + 10.0;
-        let context = tr("context");
-        let cw = ui.text_width(&context, 12.5, Font::Regular) + 12.0;
-        ui.label(Rect::new(table.x, sy, cw, 24.0), &context, 12.5, Font::Regular, t.ink2);
-        crate::components::act::slider(ui, "context", modeldive_ui::id("hw-ctx"), Rect::new(table.x + cw, sy, 220.0, 24.0), &mut self.context, 512.0, 131072.0);
-        self.context = (self.context / 512.0).round() * 512.0;
-        ui.label(Rect::new(table.x + cw + 230.0, sy, 160.0, 24.0), &trf("{} tokens", &[&(self.context as u64)]), 12.5, Font::Mono, t.ink);
-        ui.paragraph(Rect::new(table.x, sy + 34.0, table.w - 20.0, 60.0), &tr(fits.0), 13.0, Font::Medium, fits.1);
-        // Memory bar: this app, the model's needs, the rest of the system.
-        let side = side.pad(16.0, 0.0, 0.0, 0.0);
-        ui.label(Rect::new(side.x, side.y, side.w, 20.0), &tr("Memory, if the model runs now"), 13.0, Font::Bold, t.ink);
-        let bar = Rect::new(side.x, side.y + 28.0, side.w.min(420.0), 22.0);
-        ui.canvas.fill_round_rect(bar, 6.0, t.grid);
-        let total_mem = self.machine.memory.max(1) as f32;
-        let others = self.machine.memory.saturating_sub(avail).saturating_sub(used) as f32;
-        let mut x = bar.x;
-        for (bytes, col, label) in [(others, t.muted, mark("other apps and system")), (used as f32, t.palette[0], mark("ModelDive now")), ((n.resident + kv + n.step) as f32, t.palette[1], mark("the model's needs"))] {
-            let w = (bytes / total_mem * bar.w).min(bar.right() - x).max(0.0);
-            ui.canvas.fill_rect(Rect::new(x, bar.y, w, bar.h), col);
-            ui.tooltip(Rect::new(x, bar.y, w, bar.h), format!("{}: {}", tr(label), util::bytes(bytes as f64)));
-            x += w;
-        }
-        let mut ly = bar.bottom() + 10.0;
-        for (col, label, bytes) in [(t.muted, mark("other apps and system"), others), (t.palette[0], mark("ModelDive now"), used as f32), (t.palette[1], mark("the model's needs"), (n.resident + kv + n.step) as f32), (t.grid, mark("free"), (total_mem - others - used as f32 - (n.resident + kv + n.step) as f32).max(0.0))] {
-            ui.canvas.fill_round_rect(Rect::new(side.x, ly + 5.0, 10.0, 10.0), 2.0, col);
-            ui.label(Rect::new(side.x + 16.0, ly, side.w, 20.0), &format!("{} · {}", tr(label), util::bytes(bytes as f64)), 12.0, Font::Regular, t.ink2);
-            ly += 20.0;
-        }
-        if n.layers > 0 {
-            ui.label(Rect::new(side.x, ly + 10.0, side.w, 20.0), &trf("{} layers · each step touches every one", &[&n.layers]), 12.0, Font::Regular, t.muted);
-        }
-        let _ = ctx_len;
     }
 }
 
 /// SD3 / Flux: what each part needs and, when the pipeline does not fit, which precision of the
 /// transformer would (bf16 → GGUF Q8_0 … Q4_K), with the T5 encoder's share shown apart.
-fn flow_fit(ui: &mut Ui, r: Rect, name: &str, parts: &[modeldive_engine::sd_flowpipe::Component], memory: u64, avail: u64) {
+fn flow_fit(ui: &mut Ui, r: Rect, name: &str, parts: &[modeldive_engine::sd_flowpipe::Component], memory: u64, avail: u64) -> f32 {
     let t = ui.theme.clone();
     ui.label(Rect::new(r.x, r.y, r.w, 24.0), &trf("{} · diffusion transformer", &[&name]), 15.0, Font::Bold, t.ink);
     let mut y = r.y + 30.0;
@@ -675,7 +922,7 @@ fn flow_fit(ui: &mut Ui, r: Rect, name: &str, parts: &[modeldive_engine::sd_flow
     };
     ui.paragraph(Rect::new(r.x, y, r.w - 20.0, 40.0), &verdict, 13.0, Font::Medium, col);
     y += 40.0;
-    let Some(tr_) = transformer else { return };
+    let Some(tr_) = transformer else { return y - r.y };
     // The transformer at each precision, with everything else as stored.
     ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("The transformer at other precisions"), 12.5, Font::Bold, t.ink);
     y += 24.0;
@@ -709,6 +956,21 @@ fn flow_fit(ui: &mut Ui, r: Rect, name: &str, parts: &[modeldive_engine::sd_flow
     ui.paragraph(Rect::new(r.x, y, r.w - 20.0, 40.0), &hint, 12.5, Font::Regular, t.ink2);
     y += 40.0;
     if let Some(t5) = t5 {
-        ui.paragraph(Rect::new(r.x, y, r.w - 20.0, 40.0), &trf("The T5 encoder alone is {}; Generate can leave it out (zero states).", &[&util::bytes(t5.bytes as f64)]), 12.5, Font::Regular, t.ink2);
+        y += ui.paragraph(Rect::new(r.x, y, r.w - 20.0, 60.0), &trf("The T5 encoder alone is {}; Generate can leave it out (zero states).", &[&util::bytes(t5.bytes as f64)]), 12.5, Font::Regular, t.ink2) + 8.0;
+    }
+    y - r.y
+}
+
+#[cfg(test)]
+mod tests {
+    use super::short_gpu_name;
+
+    #[test]
+    fn short_gpu_name_compacts_common_vendors() {
+        assert_eq!(short_gpu_name("NVIDIA GeForce RTX 4090"), "RTX 4090");
+        assert_eq!(short_gpu_name("NVIDIA GeForce RTX 4070 Laptop GPU"), "RTX 4070 Laptop");
+        assert_eq!(short_gpu_name("AMD Radeon RX 7900 XTX"), "RX 7900 XTX");
+        assert_eq!(short_gpu_name("Intel(R) Arc(TM) A770 Graphics"), "Arc A770");
+        assert_eq!(short_gpu_name("Apple M3 Max"), "Apple M3 Max");
     }
 }

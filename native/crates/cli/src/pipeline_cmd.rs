@@ -25,7 +25,7 @@ fn pipeline(args: &[String]) -> Result<Pipeline> {
     if let Some(t) = flag(args, "--template")? {
         return templates::build(t).ok_or_else(|| Error::new(format!("no template {t}; try: modeldive pipeline templates")));
     }
-    let f = args.get(2).filter(|a| !a.starts_with("--")).ok_or_else(|| Error::new("usage: modeldive pipeline run FILE.mdpipe|--template ID [--set name=value]… [--target only|upto --node N] [--json] [--script out.sh] [--no-store]"))?;
+    let f = args.get(2).filter(|a| !a.starts_with("--")).ok_or_else(|| Error::new("usage: modeldive pipeline run FILE.mdpipe|--template ID [--set name=value]… [--target only|upto --node N] [--script out.sh] [--no-store]"))?;
     Pipeline::load(std::path::Path::new(f)).map_err(Error::new)
 }
 

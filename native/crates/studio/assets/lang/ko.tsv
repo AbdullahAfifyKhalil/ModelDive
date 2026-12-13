@@ -595,7 +595,6 @@ scroll to read back · hover a token for its choices	스크롤하여 앞부분 �
 sees the whole picture	이미지 전체를 봄
 singular value	특이값
 some	일부
-space plays and pauses · ← → step · Home / End jump · 1–4 switch views	스페이스로 재생/일시정지 · ← → 한 단계 · Home / End 이동 · 1–4 뷰 전환
 speed	속도
 stars	별
 stream size {}	스트림 크기 {}
@@ -615,7 +614,6 @@ token {} · {}% sure · {} bits of doubt\n{}	토큰 {} · {}% 확신 · 망설�
 token {}: “{}” · {}% sure	토큰 {}: “{}” · {}% 확신
 trail	궤적
 translate into English	영어로 번역
-turn on guesses above	위에서 예측을 켜세요
 unknown	알 수 없음
 unsure tokens · {}	확신이 낮은 토큰 · {}
 warning	주의
@@ -5896,7 +5894,6 @@ Investigate	조사
 Look for personal data	개인 데이터 찾기
 Look for relatives on this computer	이 컴퓨터에서 친척 모델 찾기
 Newcomer	입문자
-No probe runs yet. Train probes in Understand → Probes; their statistics appear here.	아직 프로브 실행이 없습니다. 이해 → 프로브에서 프로브를 학습시키면 통계가 여기에 표시됩니다.
 No runs recorded yet	기록된 실행이 아직 없습니다
 On the screen now	현재 화면
 Open a model to investigate it.	조사할 모델을 여세요.
@@ -10053,3 +10050,201 @@ workspace selection	작업 공간 선택
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP(HTSAT + RoBERTa 제로샷 오디오–텍스트) 및 wav2vec 2.0 / HuBERT / WavLM 분류·임베딩은 네이티브 실행됩니다. BEATs와 옴니 오디오 타워는 아직 지원되지 않습니다
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	단백질, DNA 또는 단일 세포 유전자 프로그램을 다루는 언어 모델(ESM-2, Nucleotide Transformer, CellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	ESM-2 단백질 언어 모델(마스크 LM, 접촉, 돌연변이 스캔, 임베딩), DNA/유전자 인코더(DNABERT, Nucleotide Transformer, scBERT) 및 CellGemma 단일 세포 섭동 모델은 네이티브 실행됩니다. ESMFold, ESM-1b, Evo 모델은 검사 전용입니다
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	입력 토큰이 각 층을 거쳐 다음 단어 예측까지 흐르는 데이터 설계도입니다.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	모델의 신분증: 몇 개의 파라미터(가중치)와 쌓인 층이 뇌를 이루는지 보여줍니다.
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI는 글자가 아니라 숫자를 읽습니다. 아래 색깔 조각 하나하나가 네트워크에 들어가는 토큰 ID입니다.
+Active workspace modules	활성 작업 공간 모듈
+All 92 views, full controls, and telemetry in the top and status bars.	92개 전체 뷰, 모든 전문가 제어판 및 상단·상태 표시줄 텔레메트리를 표시합니다.
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D 단백질, 유전체학, 데이터셋, 3D 데이터셋 및 녹화
+Attention & Inside Layers	어텐션과 내부 층
+Back to Overview	개요로 돌아가기
+Balanced	균형
+Beginner guides	초보자 가이드
+Bio & Science	바이오·과학
+Bioinformatics & Science	생물정보학 및 과학
+Bioinformatics & science	생물정보학 및 과학
+Brighter squares show which earlier words the model looked back at to understand the current word.	밝은 칸일수록 현재 단어를 이해하기 위해 모델이 집중해서 돌아본 이전 단어를 뜻합니다.
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	토큰, 어텐션, 가중치, Softmax 등 100개 이상의 ML 개념 애니메이션 카드를 둘러보세요.
+Build & Train	구축 및 학습
+Build a Net	신경망 만들기
+Build, Quantise & Train	구축, 양자화 및 학습
+Builder	개발자
+Building with AI	AI로 앱 만들기
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	내장 오프라인 데모 AI와 경량 0.5B–3B 모델이 부드럽게 실행됩니다.
+Calm	차분하게
+Calm, focused workspace with essential tools — zero distractions.	핵심 도구만 담은 차분하고 집중된 작업 공간 — 방해 요소 없음.
+Changes preview live right behind this window — switch anything anytime.	이 창 뒤에서 변경 사항이 실시간 미리보기됩니다 — 언제든 바꿀 수 있습니다.
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	채팅, 라이브 갤럭시, 시스템 및 하드웨어, 벤치마크 및 로컬 API 서버
+Check Hardware	하드웨어 확인
+Check hardware fit, quantise to smaller sizes, train & fine-tune	하드웨어 적합성 확인, 소형 양자화, 학습 및 파인튜닝
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	실행하거나 학습하기 전에 이 모델이 내 컴퓨터의 RAM과 GPU에 여유롭게 들어가는지 확인합니다.
+Choose which screen opens right after setup.	설정 직후에 열릴 첫 화면을 선택하세요.
+Choose which toolkits stay visible in Simple mode and on Home.	간편 모드와 홈에 표시할 도구 모음을 선택하세요.
+Continue	계속
+Creative	창의적
+Creativity	창의성
+Current profile: {} · {} — click to re-run setup	현재 프로필: {} · {} — 클릭하여 다시 설정
+Customise what you need	필요한 기능 맞춤 설정
+Details	자세히
+Detected hardware	감지된 하드웨어
+Dismiss for now	지금은 닫기
+Download on GitHub	GitHub에서 다운로드
+Download package directly from GitHub Releases	GitHub Releases에서 패키지를 직접 다운로드하세요
+Download, verify SHA-256, and install ModelDive v{}	ModelDive v{} 다운로드, SHA-256 검증 및 설치
+Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	드래그하여 신경망 층의 3D 모델을 회전해 보세요. 빛나는 블록은 파일 속 실제 텐서입니다.
+Each token lives as a point in space — words with similar meanings sit close together.	각 토큰은 공간 속 하나의 점입니다 — 비슷한 뜻의 단어들은 서로 가까이 놓입니다.
+Enable layer guesses	레이어 예측 켜기
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	여기 모든 수식은 열린 모델의 실제 숫자와 연결됩니다 — 탭을 바꿔 층별 계산을 따라가 보세요.
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	아래 설정이 목적과 기기에 맞게 조정되었습니다 — 언제든 설정을 다시 열 수 있습니다.
+Experience	경험 수준
+Explain this term simply with a concrete example.	구체적인 예시와 함께 이 용어를 쉽게 설명해 주세요.
+Explore 100+ visual AI glossary cards and animated ML algorithms	100+ 시각적 AI 용어 카드와 애니메이션 ML 알고리즘 탐험
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	AlphaFold 3D 단백질, 유전체, 데이터셋 및 단일세포 모델 탐험
+Explore architecture maps, attention, logit lens & layer diagnostics	아키텍처 맵, 어텐션, 로짓 렌즈 및 층별 진단 탐험
+Focused	정확함
+Follow every predicted word and probability in slow motion	예측되는 단어와 확률을 슬로모션으로 하나씩 따라가기
+Full speed	최대 속도
+GPU · {}	GPU · {}
+Goal	목표
+Great for 1B–8B local models and smooth interactive inspections.	1B–8B 로컬 모델과 부드러운 대화형 분석에 적합합니다.
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	단계별 인터랙티브 수업, 시각 용어집, 실시간 AI 두뇌 및 ML 알고리즘
+Hide beginner guides (turn back on anytime in Settings)	초보자 가이드 숨기기 (설정에서 언제든 다시 켤 수 있음)
+Hover the grid to see which earlier words the model focused on when picking the next word.	격자에 마우스를 올려 모델이 다음 단어를 고를 때 어떤 앞 단어에 집중했는지 보세요.
+How Words Become Numbers	단어가 숫자가 되는 방법
+How an AI thinks (5-min lab)	AI가 생각하는 법 (5분 실습)
+How familiar are you with ML & AI?	ML과 AI에 얼마나 익숙하신가요?
+How fast words stream while watching the model think.	모델이 생각하는 과정을 볼 때 단어가 표시되는 속도입니다.
+Hub cache	Hub 캐시
+Inspect & Debug	검사 및 디버깅
+Inspect & Interpret	검사 및 해석
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	내 컴퓨터에서 바로 3D AlphaFold 단백질 구조와 바이오 AI 모델을 살펴보세요.
+Installed v{} → latest v{} on GitHub Releases	설치됨 v{} → GitHub Releases 최신 v{}
+Interactive Course & ML Algorithms	인터랙티브 강좌 및 ML 알고리즘
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	대화형 튜토리얼, 용어집, 화면 설명, 가이드 랩 및 1,041개 알고리즘
+Just starting out	이제 막 시작함
+Learn & Interactive Labs	학습 및 대화형 랩
+Learn ML & AI	ML·AI 배우기
+Learn ML math & algorithms visually	ML 수학과 알고리즘을 시각적으로 배우기
+Learn how ML & AI work	ML과 AI의 작동 원리 배우기
+Learning & studying	학습 및 공부 중
+Live token speed	실시간 토큰 속도
+Look inside & debug models	모델 내부 들여다보기 및 디버깅
+ML & AI	ML & AI
+ML Algorithms	ML 알고리즘
+MP4 recording is currently available on macOS	MP4 녹화는 현재 macOS에서만 지원됩니다
+Maximise	최대화
+Maximum local disk space used to cache streamed Hugging Face weights.	스트리밍된 Hugging Face 가중치를 캐시하는 최대 로컬 디스크 공간입니다.
+Mechanistic interpretability, tensors, circuits & full controls	메커니즘 해석성, 텐서, 회로 분석 및 전체 전문가 도구
+Meet a Neural Network	신경망 만나기
+Minimise	최소화
+ModelDive v{} is available	ModelDive v{}을(를) 사용할 수 있습니다
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	실행 시 및 백그라운드에서 GitHub Releases를 확인해 새 ModelDive 버전을 안내합니다.
+More sampling controls (Advanced)	추가 샘플링 설정 (고급)
+NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	NVIDIA GPU가 감지되었지만 NVIDIA CUDA 드라이버를 찾을 수 없습니다. GPU 가속을 사용하려면 NVIDIA 드라이버와 CUDA Toolkit을 설치하세요.
+NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	NVIDIA 드라이버(CUDA {})가 감지되었지만 CUDA cuBLAS 라이브러리를 찾을 수 없습니다. GPU 가속을 사용하려면 NVIDIA CUDA Toolkit을 설치하세요.
+New to ML & AI — plain-English guides, calm layout, no jargon	ML·AI 입문자 — 쉬운 설명, 차분한 화면, 어려운 용어 없음
+Next: Attention	다음: 어텐션
+Next: Logit lens	다음: 로짓 렌즈
+Next: State	다음: 상태
+Next: Tokenizer	다음: 토크나이저
+Next: Watch Live	다음: 실시간 보기
+No dedicated GPU detected — running on CPU	전용 GPU가 감지되지 않음 — CPU에서 실행 중
+No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	아직 프로브 실행 기록이 없습니다. 해석 → 선형 프로브에서 프로브를 학습하면 통계가 여기에 표시됩니다.
+Onboarding	초기 설정
+Open Architecture Map	아키텍처 맵 열기
+Open GitHub Releases to download this update	이 업데이트를 다운로드하려면 GitHub Releases를 여세요
+Open Visual Glossary	시각 용어집 열기
+Open local or Hugging Face models and chat privately on your device	로컬 또는 Hugging Face 모델을 열어 내 기기에서 안전하게 대화하기
+Open my workspace	내 작업 공간 열기
+Open the AI Assistant panel when I start	시작할 때 AI 어시스턴트 패널 열기
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	개요, 아키텍처 맵, 토크나이저, 어텐션, 로짓 렌즈 및 3D 월드
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	각 층을 지날 때마다 모델이 무엇을 추측하는지 엿보세요 — 흐릿한 추측이 답으로 선명해집니다.
+Personalise	개인화
+Personalise ModelDive	ModelDive 개인화
+Personalise workspace	작업 공간 개인화
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	왼쪽에서 경사 하강법, Softmax, K-Means를 고르고 재생을 눌러 학습 과정을 보세요.
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	빠른 프리셋을 고르거나 작업 공간에 원하는 도구 모음을 직접 켜고 끄세요.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	왼쪽에서 고전 ML·CS 알고리즘을 고르고 재생을 눌러 단계별 동작을 지켜보세요.
+Pinned for your goal:	목표에 맞춰 고정됨:
+Press Run and watch the AI predict one word at a time with live probability bars.	실행을 누르고 실시간 확률 막대와 함께 AI가 한 단어씩 예측하는 모습을 보세요.
+Primary	기본
+Protein language model	단백질 언어 모델
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	양자화는 가중치를 16비트에서 4비트로 줄여 큰 AI 모델도 일반 노트북에서 돌게 합니다.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	양자화 및 변환, 파인튜닝 및 학습, 아키텍처 디자이너 및 데이터 준비
+Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	3단계 설정 마법사를 다시 열어 레이아웃, 목표, 시작 도구를 조정합니다.
+Re-run the customisation wizard to tune modules, theme, language, and layout.	맞춤 설정 마법사를 다시 실행해 모듈, 테마, 언어 및 레이아웃을 조정합니다.
+Re-scan hardware	하드웨어 다시 스캔
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	7B–32B 로컬 모델, 빠른 GPU 가속 및 전체 시각적 랩을 실행할 준비가 되었습니다.
+Research & deep dives	연구 및 심층 분석
+Researcher	연구자
+Response style	응답 스타일
+Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	아래 맞춤 설정을 확인하세요. 상단 바에서 언제든 간편과 고급을 전환할 수 있습니다.
+Run & Chat	실행 및 채팅
+Run & chat with local models	로컬 모델 실행 및 채팅
+Run, Chat & Hardware	실행, 채팅 및 하드웨어
+Running protein model…	단백질 모델 실행 중…
+Running, testing and fine-tuning models for real apps	실제 앱을 위한 모델 실행, 테스트 및 파인튜닝
+SHA-256 verified	SHA-256 검증됨
+See how an AI model is built from layers and weights	AI 모델이 층과 가중치로 어떻게 구성되는지 보기
+See it think live	실시간 사고 과정 보기
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	텍스트가 토큰이 되는 과정, 실시간 단어 예측, 어텐션 검사, 시각 용어집 한 번에 보기
+See the Math	수학 보기
+See which words the model focuses on as it builds an answer	답변을 만들 때 모델이 어떤 단어에 집중하는지 보기
+Setup	설정
+Shapes your Simple sidebar, Learning Path, and Home workflows.	간편 사이드바, 학습 경로, 홈 워크플로를 목표에 맞게 구성합니다.
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	간편 모드에서 주요 화면 상단에 차분하고 쉬운 설명 바를 표시합니다.
+Show machine learning & AI algorithms	머신러닝 및 AI 알고리즘 보기
+Show plain-English beginner guides inside views	화면 안에 쉬운 초보자 가이드 표시
+Shrink, fine-tune & build	경량화, 파인튜닝 및 구축
+Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	간편은 핵심 도구를 깔끔하게 유지하고, 고급은 92개 전체 전문가 뷰와 설정을 엽니다.
+Skip for now	지금은 건너뛰기
+Skip setup	설정 건너뛰기
+Skip this version	이 버전 건너뛰기
+Snap layers together visually to see how depth and width change model size.	층을 시각적으로 연결해 깊이와 너비가 모델 크기를 어떻게 바꾸는지 확인하세요.
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	블록을 쌓아 나만의 신경망을 설계하고 파라미터 수와 메모리를 즉시 확인하세요.
+Start ModelDive in	ModelDive 시작 화면
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	내장 오프라인 데모 AI로 몇 초 만에 시작하세요 — 별도 설치 없이 토큰화, 실시간 예측, 100+ 시각 ML 수업을 체험할 수 있습니다.
+Start learning ML & AI — step by step	ML과 AI 배우기 — 차근차근 시작
+Start screen	시작 화면
+Start with plain-English animated concept cards — click any ML term to see how it works.	쉬운 애니메이션 개념 카드로 시작하세요 — 궁금한 ML 용어를 클릭해 보세요.
+Starter Transformer (Demo)	입문용 트랜스포머 (데모)
+Steady	보통
+Step through neural network equations at Beginner level with plain explanations.	쉬운 설명과 함께 초보자 수준으로 신경망 수식을 단계별로 살펴봅니다.
+Stream remote models straight from the Hugging Face Hub	Hugging Face Hub에서 원격 모델을 바로 스트리밍
+Style & pace	스타일 및 속도
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	앱 전체를 간편(차분한 핵심 도구)과 고급(92개 전체 전문가 뷰 및 제어) 사이에서 전환
+Switch to Advanced layout	고급 레이아웃으로 전환
+Switch to Simple layout	간편 레이아웃으로 전환
+Taking a course or self-studying — interactive visuals & intuition	수업 수강 또는 독학 중 — 인터랙티브 시각화와 직관
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	내 기기에서 모델과 직접 대화하세요. 창의성을 낮추면 사실 중심, 높이면 다양한 아이디어가 나옵니다.
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	이 릴리스에는 새로운 기능, 개선 사항 및 버그 수정이 포함됩니다. 전체 내용은 GitHub에서 보기를 클릭하세요.
+This shapes your Simple sidebar and home page so the tools you need are front and centre.	필요한 도구가 맨 앞에 오도록 간편 사이드바와 홈 화면을 맞춰 드립니다.
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	학습은 예측 오차(손실)를 줄이기 위해 가중치를 조금씩 조절합니다. 손실 곡선이 내려가는 걸 보세요.
+Try Chat	채팅 해보기
+Try with Instant Demo AI	즉시 데모 AI로 시작하기
+Tune your style & comfort	스타일과 편안함 조정
+Tunes explanation depth, beginner guides, and live token speed.	설명 깊이, 초보자 가이드, 실시간 토큰 속도를 조정합니다.
+Type any sentence and watch text turn into numeric tokens	문장을 입력하고 글자가 숫자 토큰으로 바뀌는 모습 보기
+Type any sentence to see how an AI splits text into numbered token pieces.	아무 문장이나 입력해 AI가 텍스트를 번호 붙은 토큰 조각으로 나누는 법을 보세요.
+Understand AI from the inside out	AI를 안쪽부터 이해하기
+Update	업데이트
+Update now	지금 업데이트
+Update v{}	v{} 업데이트
+View on GitHub	GitHub에서 보기
+Visual Glossary	시각 용어집
+Watch Live	실시간 보기
+Watch an AI Think Live	AI가 생각하는 모습 실시간 보기
+Watch app tour	앱 투어 보기
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	다운로드 없이 경사 하강법, 신경망 층, 고전 ML 알고리즘이 살아 움직이는 모습을 보세요
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	모델이 한 단어씩 예측하는 모습을 보세요 — 막대가 높을수록 그 단어에 대한 확신이 큽니다.
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	설명, 레이아웃, 속도를 맞춰 드립니다 — 언제든 다시 바꿀 수 있어요.
+What would you like to do first?	먼저 무엇을 해보고 싶으신가요?
+What's new	새로운 기능
+Where ModelDive opens when you launch it without a model file.	모델 파일 없이 ModelDive를 실행했을 때 열리는 화면입니다.
+Workspace layout	작업 공간 레이아웃
+Workspace modules	작업 공간 모듈
+Your workspace is ready	작업 공간이 준비되었습니다
+space plays and pauses · ← → step · Home / End jump · 1–{} switch views	스페이스 재생/일시정지 · ← → 단계 이동 · Home / End 점프 · 1–{} 보기 전환
+v{} → v{}	v{} → v{}
+{} / {} completed	{} / {} 완료
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O 모델 열기 · ⌘K 전체 검색 · ⇧⌘A 간편/고급 · ⌘\\ 분할 보기 · ⌘1–9 뷰 이동 · ⌘J 어시스턴트 열기/닫기

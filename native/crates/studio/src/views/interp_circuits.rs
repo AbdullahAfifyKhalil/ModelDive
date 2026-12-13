@@ -14,7 +14,7 @@ use modeldive_ui::{id, ButtonKind, Color, Font, Ui};
 
 use super::interp_tokens::{chips, pieces};
 use super::{empty, error, header, need_engine, working, View};
-use crate::components::{disclosure_toggle, disclosure_width, layer_slider, open_in_menu, open_in_width, pill_width, prompt_box, segmented_fit, small_pill, OpenIn};
+use crate::components::{layer_slider, open_in_menu, open_in_width, pill_width, prompt_box, segmented_fit, small_pill, OpenIn};
 use crate::jobs::Job;
 use crate::lang::{mark, tr, trf};
 use crate::util;
@@ -403,19 +403,13 @@ impl View for Circuits {
         }
         let Some(e) = need_engine(ui, ctx, body) else { return };
         let (tabs_r, rest) = body.take_top(40.0);
-        let dw = disclosure_width(ui).min(tabs_r.w * 0.35);
-        let tabs_w = (tabs_r.w - dw - 12.0).clamp(160.0, 560.0);
+        self.advanced = ctx.settings.is_advanced();
+        let tabs_w = tabs_r.w.clamp(160.0, 620.0);
         if let Some(i) = segmented_fit(ui, ui.at(tabs_r, 0.0, tabs_w, tabs_r.y, 30.0), &TABS, self.tab) {
             if i != self.tab {
                 self.tab = i;
                 self.run = !self.has_job();
             }
-        }
-        self.advanced = ctx.settings.advanced_controls;
-        disclosure_toggle(ui, ui.at(tabs_r, tabs_r.w - dw, dw, tabs_r.y + 1.0, 28.0), &mut self.advanced);
-        if self.advanced != ctx.settings.advanced_controls {
-            ctx.settings.advanced_controls = self.advanced;
-            ctx.settings.save_async();
         }
         let running = self.job_running();
         let (prompt_r, rest) = rest.take_top(42.0);

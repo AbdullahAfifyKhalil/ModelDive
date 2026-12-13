@@ -474,15 +474,32 @@ impl Opened {
         if matches!(self.kind, ModelKind::TextGeneration | ModelKind::Unknown) {
             return self.engine_state();
         }
-        fn state<T: Send + Sync + 'static>(j: &mut Option<Job<Arc<T>>>) -> Option<EngineState> {
-            let j = j.as_mut()?;
-            Some(match j.done() {
+        fn job_state<T: Send + Sync + 'static>(j: &mut Job<T>) -> EngineState {
+            match j.done() {
                 None => EngineState::Loading(j.progress.get().0, j.progress.get().1),
                 Some(Ok(_)) => EngineState::Ready,
                 Some(Err(e)) => EngineState::Failed(e.clone()),
-            })
+            }
         }
-        state(&mut self.vlm).or_else(|| state(&mut self.translator)).or_else(|| state(&mut self.encoder)).or_else(|| state(&mut self.listener)).or_else(|| state(&mut self.audio)).or_else(|| state(&mut self.vision)).or_else(|| state(&mut self.vit)).or_else(|| state(&mut self.network)).or_else(|| state(&mut self.policy)).or_else(|| state(&mut self.forecaster)).unwrap_or(EngineState::NotStarted)
+        fn state<T: Send + Sync + 'static>(j: &mut Option<Job<Arc<T>>>) -> Option<EngineState> {
+            j.as_mut().map(job_state)
+        }
+        state(&mut self.vlm)
+            .or_else(|| state(&mut self.translator))
+            .or_else(|| state(&mut self.encoder))
+            .or_else(|| state(&mut self.listener))
+            .or_else(|| state(&mut self.audio))
+            .or_else(|| state(&mut self.vision))
+            .or_else(|| state(&mut self.vit))
+            .or_else(|| state(&mut self.clip))
+            .or_else(|| self.diffusion.as_mut().map(|(_, j)| job_state(j)))
+            .or_else(|| state(&mut self.gnn))
+            .or_else(|| state(&mut self.rec))
+            .or_else(|| state(&mut self.generative))
+            .or_else(|| state(&mut self.network))
+            .or_else(|| state(&mut self.policy))
+            .or_else(|| state(&mut self.forecaster))
+            .unwrap_or(EngineState::NotStarted)
     }
 
     pub fn engine_state(&mut self) -> EngineState {
@@ -540,11 +557,22 @@ pub struct UpdateState {
     pub restart_at: Option<std::time::Instant>,
     pub request_check: bool,
     pub request_download: Option<updater::ReleaseInfo>,
+    pub modal_open: bool,
+    pub modal_just_opened: bool,
+    pub banner_dismissed: bool,
+    pub background_check: bool,
+    pub monitor_enabled: bool,
+    pub last_auto_check: Option<std::time::Instant>,
 }
 
 impl UpdateState {
     pub fn busy(&self) -> bool {
         self.check.is_some() || self.download.is_some() || self.restart_at.is_some()
+    }
+
+    /// The available update if one exists and has not been explicitly skipped by the user.
+    pub fn visible_update(&self, settings: &settings::Settings) -> Option<&updater::ReleaseInfo> {
+        self.info.as_ref().filter(|rel| settings.skipped_update_version != rel.version)
     }
 }
 
@@ -781,6 +809,10 @@ pub struct Studio {
     pub kaggle: shell::kaggle::KaggleBrowser,
     /// Interactive App Tour with real-time motion graphics.
     pub tour: shell::tour::Tour,
+    /// Personalised 3-step onboarding pipeline (tunes layout, guides & starter workspace).
+    pub onboarding: shell::onboarding::Onboarding,
+    /// Queued first-run onboarding that opens automatically as soon as the launch intro finishes.
+    pending_first_run_onboarding: bool,
     /// Queued first-run tour that opens automatically as soon as the launch intro finishes.
     pending_first_run_tour: bool,
     /// Branded animated launch intro (SVG-drawn ModelDive logo + "an [Afify] application" footer).
@@ -847,7 +879,7 @@ impl Studio {
         }
         modeldive_ui::sys::prewarm_gpu();
         shell::topbar::prewarm_icon();
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history: workspace::History::default(), sidebar_state: Default::default(), palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), xr: None };
+        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history: workspace::History::default(), sidebar_state: Default::default(), palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();
@@ -882,41 +914,92 @@ impl Studio {
             let step = std::env::var("MODELDIVE_TOUR_STEP").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
             studio.tour.show(step);
         }
+        // MODELDIVE_ONBOARDING=1 (and optional MODELDIVE_ONBOARDING_STEP=0..2): open onboarding wizard.
+        if std::env::var("MODELDIVE_ONBOARDING").as_deref() == Ok("1") {
+            let step = std::env::var("MODELDIVE_ONBOARDING_STEP").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
+            studio.open_onboarding();
+            studio.onboarding.go_step(step);
+        }
         studio
     }
 
+    /// Switch the entire app between Simple (calm, default) and Advanced (all 92 pro views & controls).
+    pub fn set_advanced_layout(&mut self, advanced: bool) {
+        self.ctx.settings.advanced_controls = advanced;
+        self.sidebar_state.focus = if advanced {
+            shell::sidebar::FocusMode::All
+        } else {
+            shell::sidebar::FocusMode::Simple
+        };
+    }
+
     /// Configure interactive desktop launch choreography: plays the branded SVG launch intro and,
-    /// on the user's first run (`!settings.tour_seen`), automatically starts the Interactive App
-    /// Tour right as the intro finishes dissolving. Never runs for CLI commands, snapshots, or tests.
+    /// on the user's first run (`!settings.onboarding_done`), opens the personalised Onboarding
+    /// wizard right as the intro finishes dissolving (or the App Tour if already onboarded with
+    /// `!settings.tour_seen`). Never runs for CLI commands, snapshots, or tests.
     pub fn prepare_desktop_launch(&mut self) {
         let suppressed = std::env::var_os("MODELDIVE_STARTUP_PROBE").is_some()
             || std::env::var_os("MODELDIVE_RECTS_OUT").is_some()
             || std::env::var_os("MODELDIVE_VIEW").is_some()
             || std::env::var_os("MODELDIVE_CONFIRM_DEMO").is_some();
-        // Start interactive desktop users in the calm Simple sidebar (essential everyday tools +
-        // 1-click "Show all 92 pro tools") so first launch feels welcoming instead of overwhelming.
+        // Sync sidebar focus with the persisted Simple (default) vs Advanced layout setting.
         if !suppressed {
-            self.sidebar_state.focus = shell::sidebar::FocusMode::Simple;
+            self.sidebar_state.focus = if self.ctx.settings.is_advanced() {
+                shell::sidebar::FocusMode::All
+            } else {
+                shell::sidebar::FocusMode::Simple
+            };
         }
         let modal_blocking = self.port.open || self.hub.open || self.kaggle.open;
         if !suppressed && !modal_blocking {
-            let explicit_tour = std::env::var("MODELDIVE_TOUR").as_deref() == Ok("1");
-            if !self.intro.active && !explicit_tour && std::env::var("MODELDIVE_INTRO").as_deref() != Ok("0") {
+            let explicit_modal = std::env::var("MODELDIVE_TOUR").as_deref() == Ok("1")
+                || std::env::var("MODELDIVE_ONBOARDING").as_deref() == Ok("1");
+            if !self.intro.active && !explicit_modal && std::env::var("MODELDIVE_INTRO").as_deref() != Ok("0") {
                 self.intro.play();
             }
-            let tour_disabled = std::env::var("MODELDIVE_FIRST_RUN").as_deref() == Ok("0")
-                || std::env::var("MODELDIVE_TOUR").as_deref() == Ok("0");
-            if !self.ctx.settings.tour_seen && !self.tour.open && !tour_disabled {
+            let first_run_disabled = std::env::var("MODELDIVE_FIRST_RUN").as_deref() == Ok("0");
+            let tour_disabled = first_run_disabled || std::env::var("MODELDIVE_TOUR").as_deref() == Ok("0");
+            let onboarding_disabled = first_run_disabled || std::env::var("MODELDIVE_ONBOARDING").as_deref() == Ok("0");
+            if !self.ctx.settings.onboarding_done && !self.onboarding.open && !self.tour.open && !onboarding_disabled {
+                if self.intro.active {
+                    self.pending_first_run_onboarding = true;
+                } else {
+                    self.open_onboarding();
+                }
+            } else if !self.ctx.settings.tour_seen && !self.tour.open && !self.onboarding.open && !tour_disabled {
                 if self.intro.active {
                     // Start Chapter 1 cleanly at t=0 the instant the intro finishes fading out.
                     self.pending_first_run_tour = true;
                 } else {
                     self.open_tour(0);
-                    self.ctx.settings.tour_seen = true;
+                }
+            } else if self.ctx.settings.onboarding_done
+                && self.ctx.model.is_none()
+                && self.ctx.opening.is_none()
+                && !self.ctx.settings.start_view.is_empty()
+            {
+                let sv = self.ctx.settings.effective_start_view();
+                if sv == "Home" {
+                    self.go_home();
+                } else {
+                    self.select(sv);
                 }
             }
-            if self.ctx.settings.auto_update_check && self.ctx.update.check.is_none() && updater::should_auto_check() {
-                self.ctx.update.check = Some(jobs::Job::spawn(|_| updater::check_latest()));
+        }
+        if !suppressed {
+            self.ctx.update.monitor_enabled = true;
+            if self.ctx.settings.auto_update_check {
+                if self.ctx.update.info.is_none() {
+                    if let Some(cached) = updater::load_cached_update() {
+                        self.ctx.update.status = Some(trf("ModelDive {} is available!", &[&cached.version]));
+                        self.ctx.update.info = Some(cached);
+                    }
+                }
+                if self.ctx.update.check.is_none() && updater::should_auto_check() {
+                    self.ctx.update.background_check = true;
+                    self.ctx.update.last_auto_check = Some(std::time::Instant::now());
+                    self.ctx.update.check = Some(jobs::Job::spawn(|_| updater::check_latest_conditional()));
+                }
             }
         }
     }
@@ -1211,14 +1294,42 @@ impl Studio {
         }
     }
 
+    /// Inject or clear an available GitHub release (used by tests & UI previews without network I/O).
+    pub fn set_available_update(&mut self, info: Option<updater::ReleaseInfo>) {
+        self.ctx.update.banner_dismissed = false;
+        self.ctx.update.status = info.as_ref().map(|r| trf("ModelDive {} is available!", &[&r.version]));
+        self.ctx.update.info = info;
+    }
+
+    /// Close every transient modal overlay and popover cleanly so two overlays never stack.
+    pub(crate) fn close_overlays(&mut self) {
+        self.palette.open = false;
+        self.jobs_open = false;
+        self.results.open = false;
+        self.topbar_overflow = false;
+        self.tour.close();
+        if self.onboarding.open {
+            // Restore live-previewed settings if onboarding was closed implicitly by another overlay.
+            self.onboarding.restore_preview(&mut self.ctx.settings);
+            self.set_advanced_layout(self.ctx.settings.advanced_controls);
+            self.onboarding.close();
+        }
+        self.port.close();
+        self.ctx.update.modal_open = false;
+        self.ctx.update.modal_just_opened = false;
+    }
+
     /// True while a modal overlay or popover is active (blocks background navigation shortcuts).
     pub(crate) fn modal_open(&self) -> bool {
         self.intro.active
+            || self.onboarding.open
             || self.port.open
             || self.palette.open
             || self.tour.open
+            || self.ctx.update.modal_open
             || self.jobs_open
             || self.results.open
+            || self.topbar_overflow
             || self.hub.open
             || self.kaggle.open
             || self.ctx.confirm.as_ref().is_some_and(|c| !c.pending().is_empty())
@@ -1455,11 +1566,32 @@ impl Studio {
     }
 
     fn poll(&mut self) {
-        // Shared software-update lifecycle (Topbar + About stay 100% in sync even if user navigates away).
+        // Shared software-update lifecycle (Topbar + Banner + Modal + About stay 100% in sync).
         if self.ctx.update.request_check {
             self.ctx.update.request_check = false;
+            self.ctx.update.background_check = false;
             self.ctx.update.status = None;
+            self.ctx.update.last_auto_check = Some(std::time::Instant::now());
             self.ctx.update.check = Some(Job::spawn(|_| updater::check_latest()).named(&tr("Checking for updates")));
+        } else if self.ctx.update.monitor_enabled
+            && self.ctx.settings.auto_update_check
+            && self.ctx.update.check.is_none()
+            && self.ctx.update.download.is_none()
+            && !self.in_snapshot
+            && !self.headless
+            && !modeldive_core::remote::offline()
+            && std::env::var_os("MODELDIVE_OFFLINE").is_none()
+        {
+            let due = self
+                .ctx
+                .update
+                .last_auto_check
+                .is_none_or(|t| t.elapsed() >= std::time::Duration::from_secs(updater::MONITOR_INTERVAL_SECS));
+            if due {
+                self.ctx.update.background_check = true;
+                self.ctx.update.last_auto_check = Some(std::time::Instant::now());
+                self.ctx.update.check = Some(Job::spawn(|_| updater::check_latest_conditional()));
+            }
         }
         if let Some(rel) = self.ctx.update.request_download.take() {
             self.ctx.update.download = Some(
@@ -1473,16 +1605,31 @@ impl Studio {
         }
         if let Some(j) = self.ctx.update.check.as_mut() {
             if let Some(res) = j.done() {
+                let was_bg = std::mem::replace(&mut self.ctx.update.background_check, false);
                 match res {
                     Ok(Some(info)) => {
+                        let is_new_ver = self.ctx.update.info.as_ref().map(|r| r.version.as_str()) != Some(info.version.as_str());
+                        if is_new_ver {
+                            self.ctx.update.banner_dismissed = false;
+                        }
+                        // Explicit manual check un-skips the release if the user explicitly asked for updates,
+                        // and any newly published version clears an older skipped version tag.
+                        if !was_bg || (!self.ctx.settings.skipped_update_version.is_empty() && self.ctx.settings.skipped_update_version != info.version) {
+                            self.ctx.settings.skipped_update_version.clear();
+                        }
                         self.ctx.update.status = Some(trf("ModelDive {} is available!", &[&info.version]));
                         self.ctx.update.info = Some(info.clone());
                     }
                     Ok(None) => {
-                        self.ctx.update.status = Some(trf("You are on the latest version ({}).", &[&env!("CARGO_PKG_VERSION")]));
+                        self.ctx.update.info = None;
+                        if !was_bg {
+                            self.ctx.update.status = Some(trf("You are on the latest version ({}).", &[&env!("CARGO_PKG_VERSION")]));
+                        }
                     }
                     Err(e) => {
-                        self.ctx.update.status = Some(trf("Update check failed: {}", &[e]));
+                        if !was_bg {
+                            self.ctx.update.status = Some(trf("Update check failed: {}", &[e]));
+                        }
                     }
                 }
                 self.ctx.update.check = None;
@@ -1587,7 +1734,7 @@ impl Studio {
                             }
                         }
                     }
-                    Some(Err(e)) => self.ctx.notice = Some((e, 0.0)),
+                    Some(Err(e)) => self.ctx.notify(modeldive_ui::NoticeKind::Error, e),
                     None => {}
                 }
             }
@@ -1637,7 +1784,7 @@ impl Studio {
         const SIDEBAR_VIEWS: &[&str] = &[
             "Home", "Overview", "Tensors", "Architecture", "Architecture map", "Model MRI",
             "Chat", "Hardware", "Health", "Logit lens", "Attention", "Model zoo",
-            "Benchmarks", "Compare", "Datasets", "Algorithms", "Settings", "About",
+            "Benchmark", "Compare", "Datasets", "Algorithms", "Settings", "About",
         ];
         match step {
             4..=9 => {
@@ -1650,23 +1797,23 @@ impl Studio {
                 }
             }
             10 => {
-                for pill in ["Explore", "Run", "Inside", "All"] {
+                for pill in ["Simple", "Run", "Inside", "All"] {
                     warm_str(ui, lang::tr_s(pill), 11.5, Font::Medium);
                 }
-                for hdr in ["START", "INSPECT", "RUN", "EXPLAIN", "BUILD"] {
-                    warm_str(ui, hdr, 10.5, Font::Bold);
+                for hdr in ["START & LEARN", "INSPECT & RUN", "EXPLAIN", "BUILD & BIO"] {
+                    warm_str(ui, lang::tr_s(hdr), 10.5, Font::Bold);
                 }
                 warm_str(ui, lang::tr_s("Filter views"), 12.0, Font::Regular);
             }
             11 => {
                 warm_str(ui, "ModelDive", 15.0, Font::Bold);
                 warm_str(ui, lang::tr_s("Open…"), 13.0, Font::Medium);
-                let ask = format!("✦ {}", lang::tr_s("Ask AI"));
+                let ask = format!("✦ {}", lang::tr_s("Assistant"));
                 warm_str(ui, &ask, 13.0, Font::Medium);
-                let tour = format!("▶ {}", lang::tr_s("Tour"));
-                warm_str(ui, &tour, 12.5, Font::Medium);
-                let port = format!("⇅ {}", lang::tr_s("Import / Export"));
-                warm_str(ui, &port, 12.5, Font::Medium);
+                warm_str(ui, lang::tr_s("Simple"), 11.5, Font::Medium);
+                warm_str(ui, lang::tr_s("Advanced"), 11.5, Font::Medium);
+                warm_str(ui, lang::tr_s("Tour"), 12.0, Font::Medium);
+                warm_str(ui, lang::tr_s("Personalise"), 12.0, Font::Medium);
                 let search = format!("{} {}K", lang::tr_s("Search"), lang::MOD);
                 warm_str(ui, &search, 12.0, Font::Regular);
             }
@@ -1823,11 +1970,14 @@ impl modeldive_ui::App for Studio {
                     || self.showing_welcome
                     || self.views.get(self.section).is_some_and(|v| !v.works_without_model())));
         let split_companion = self.split_view.filter(|&i| i != self.section && !self.kaggle.open && !self.hub.open && !self.port.open);
+        let drop_modal_blocked = self.intro.active || self.onboarding.open || self.tour.open || self.ctx.update.modal_open;
         for path in ui.input.dropped.clone() {
             if self.port.wants_path() {
                 if let Some(act) = self.port.path_chosen(&path, &mut self.ctx) {
                     self.apply_port_action(act);
                 }
+            } else if drop_modal_blocked {
+                continue;
             } else if let Some(p) = path.strip_prefix("save:") {
                 let comp_wants = split_companion.is_some_and(|ci| self.views.get(ci).is_some_and(|v| v.wants_path()));
                 if comp_wants {
@@ -1838,6 +1988,7 @@ impl modeldive_ui::App for Studio {
                     v.save_to(&mut self.ctx, p);
                 }
             } else if shell::port::is_bundle_path(std::path::Path::new(&path)) {
+                self.close_overlays();
                 self.port.open_dropped_bundle(std::path::Path::new(&path), &mut self.ctx);
             } else if showing_view && self.views.get(self.section).is_some_and(|v| v.wants_path() || v.accepts_drop(&path)) {
                 if let Some(v) = self.views.get_mut(self.section) {
@@ -1859,6 +2010,7 @@ impl modeldive_ui::App for Studio {
         // Fast path while the launch intro backdrop is 100% opaque: skip drawing the occluded
         // workspace behind it so the intro runs effortlessly at full 120 Hz until fade-out starts.
         if !self.in_snapshot && self.intro.is_opaque(ui.input.time) {
+            ui.state.modal_active = true;
             let _ = self.intro.draw_on_page(ui, all, true);
             // Spread cold workspace glyph/icon warm-up (~0.6–1.2 ms/frame) across early opaque
             // intro frames so the dissolve into Welcome never hits a cold-cache frame spike.
@@ -1872,11 +2024,18 @@ impl modeldive_ui::App for Studio {
         let (status, body) = body.take_bottom(26.0);
         let side_w = if w < 820.0 { 184.0 } else { 224.0 };
         let (side, main) = ui.lead(body, side_w);
-        if !self.intro.active && !self.palette.open && !self.port.open && ui.input.command_key('j') {
+        if !self.intro.active
+            && !self.onboarding.open
+            && !self.tour.open
+            && !self.ctx.update.modal_open
+            && !self.palette.open
+            && !self.port.open
+            && ui.input.command_key('j')
+        {
             self.toggle_assistant();
         }
         self.shortcuts(ui);
-        if !self.intro.active && !self.tour.open && !self.pending_first_run_tour {
+        if !self.intro.active && !self.onboarding.open && !self.tour.open && !self.pending_first_run_onboarding && !self.pending_first_run_tour {
             self.first_run();
         }
         let pref_w = assistant::width(&self.ctx.settings);
@@ -1899,6 +2058,8 @@ impl modeldive_ui::App for Studio {
             Palette,
             Confirm,
             Port,
+            Update,
+            Onboarding,
             Tour,
             Popover,
             Browser,
@@ -1907,21 +2068,26 @@ impl modeldive_ui::App for Studio {
             SidebarFilter,
         }
         let has_confirm = self.ctx.confirm.as_ref().is_some_and(|c| !c.pending().is_empty());
-        let has_popover = self.jobs_open || self.results.open;
+        let has_popover = self.jobs_open || self.results.open || self.topbar_overflow;
         let has_browser = self.kaggle.open || self.hub.open;
         let has_crash = !self.in_snapshot && crate::crash::pending().is_some();
-        let esc_target = if !ui.input.key(modeldive_ui::Key::Escape) {
+        // Strictly mirrors top-to-bottom draw Z-order; active dropdown/menu popups own Escape first.
+        let esc_target = if !ui.input.key(modeldive_ui::Key::Escape) || ui.state.popup.is_some() {
             EscTarget::None
         } else if self.intro.active {
             EscTarget::Intro
-        } else if self.palette.open {
-            EscTarget::Palette
         } else if has_confirm {
             EscTarget::Confirm
+        } else if self.palette.open {
+            EscTarget::Palette
         } else if self.port.open {
             EscTarget::Port
+        } else if self.ctx.update.modal_open {
+            EscTarget::Update
         } else if self.tour.open {
             EscTarget::Tour
+        } else if self.onboarding.open {
+            EscTarget::Onboarding
         } else if has_popover {
             EscTarget::Popover
         } else if has_browser {
@@ -1933,11 +2099,20 @@ impl modeldive_ui::App for Studio {
         } else {
             EscTarget::SidebarFilter
         };
-        // While a modal overlay (intro, import/export, palette, tour, jobs/history popover) or confirmation sheet is open,
+        // While a modal overlay (intro, onboarding, update, import/export, palette, tour, popovers) or confirmation sheet is open,
         // prevent underlying views from catching clicks meant for the overlay.
         let blocked = ui.blocked;
         let sheet_rect = components::client_tokens::sheet_bounds(&self.ctx);
-        let modal_blocked = if self.intro.active || self.port.open || self.palette.open || self.tour.open || self.jobs_open || self.results.open {
+        let modal_blocked = if self.intro.active
+            || self.onboarding.open
+            || self.ctx.update.modal_open
+            || self.port.open
+            || self.palette.open
+            || self.tour.open
+            || self.jobs_open
+            || self.results.open
+            || self.topbar_overflow
+        {
             Some(all)
         } else if blocked.is_none() {
             sheet_rect
@@ -1945,10 +2120,24 @@ impl modeldive_ui::App for Studio {
             blocked
         };
         ui.blocked = modal_blocked;
-        self.sidebar(ui, side, esc_target == EscTarget::SidebarFilter);
-        if assistant_drawer && ui.blocked.is_none() {
-            ui.blocked = Some(main);
+        // Keep sidebar FocusMode strictly synced with the global Simple/Advanced setting
+        // (even when changed from Settings → General or an Assistant capability call).
+        if !self.ctx.settings.advanced_controls && self.sidebar_state.focus != shell::sidebar::FocusMode::Simple {
+            self.sidebar_state.focus = shell::sidebar::FocusMode::Simple;
+        } else if self.ctx.settings.advanced_controls && self.sidebar_state.focus == shell::sidebar::FocusMode::Simple {
+            self.sidebar_state.focus = shell::sidebar::FocusMode::All;
         }
+        self.sidebar(ui, side, esc_target == EscTarget::SidebarFilter);
+        let prev_a11y_skip = ui.state.a11y_skip;
+        if assistant_drawer {
+            if ui.blocked.is_none() {
+                ui.blocked = Some(main);
+            }
+            // Hide dimmed background view controls from screen readers while the opaque
+            // slide-over Assistant drawer covers `main`.
+            ui.state.a11y_skip = true;
+        }
+        let view_main = self.update_banner(ui, view_main);
         let view_main = if self.workflow.is_active() {
             let (wf_bar, rest_main) = view_main.take_top(36.0);
             if let Some(act) = self.workflow.draw_bar(ui, wf_bar) {
@@ -1967,6 +2156,7 @@ impl modeldive_ui::App for Studio {
         let mut ask_override_view: Option<&'static str> = None;
 
         if self.kaggle.open {
+            components::header::begin_view();
             match self.kaggle.draw_with_escape(ui, &mut self.ctx, content, esc_target == EscTarget::Browser) {
                 Some(shell::kaggle::Action::OpenModel(spec, version, files, licence)) => self.ctx.opening = Some(open_kaggle(*spec, version, files, licence)),
                 Some(shell::kaggle::Action::OpenDataset(path, three_d)) => {
@@ -1978,9 +2168,18 @@ impl modeldive_ui::App for Studio {
                 }
                 None => {}
             }
+            if components::header::take_ask() {
+                let label = lang::tr("Open from Kaggle");
+                self.ctx.ask_draft = Some((lang::trf("Explain what {} is showing right now.", &[&label]), Some((label, "Browsing Kaggle datasets, models, and competitions in ModelDive.".into()))));
+            }
         } else if self.hub.open {
+            components::header::begin_view();
             if let Some(shell::hub::Action::Open(info, chosen)) = self.hub.draw_with_escape(ui, &mut self.ctx, content, esc_target == EscTarget::Browser) {
                 self.ctx.opening = Some(open_remote(*info, chosen));
+            }
+            if components::header::take_ask() {
+                let label = lang::tr("Open from Hugging Face");
+                self.ctx.ask_draft = Some((lang::trf("Explain what {} is showing right now.", &[&label]), Some((label, "Browsing Hugging Face Hub repositories to stream directly in ModelDive.".into()))));
             }
         } else if self.ctx.model.is_none() && self.ctx.opening.is_some() {
             ui.spinner(content.x + content.w / 2.0, content.y + content.h / 2.5, 14.0);
@@ -2030,7 +2229,7 @@ impl modeldive_ui::App for Studio {
             // Primary pane.
             if self.ctx.model.is_none() && self.views.get(self.section).is_some_and(|v| !v.works_without_model()) {
                 let (name, hint) = self.views.get(self.section).map(|v| (v.name(), v.hint())).unwrap_or(("", ""));
-                components::header::begin_view();
+                components::header::begin_view_named(name);
                 if companion_r.is_some() {
                     ui.canvas.push_clip(primary_r);
                 }
@@ -2043,18 +2242,27 @@ impl modeldive_ui::App for Studio {
                 }
             } else if let Some(v) = self.views.get_mut(self.section) {
                 let origin = self.view_origin.get(v.name()).copied();
-                components::header::begin_view();
-                modeldive_ui::audit::in_view(true);
                 let name = v.name();
+                components::header::begin_view_named(name);
+                modeldive_ui::audit::in_view(true);
+                // Track beginner Learning Path progress as the user explores real views.
+                if let Some(lid) = components::learn::lesson_for_view(name) {
+                    let counts = self.ctx.model.is_some() || v.works_without_model();
+                    if counts {
+                        self.ctx.settings.mark_lesson_done(lid);
+                    }
+                }
                 if companion_r.is_some() {
                     ui.canvas.push_clip(primary_r);
                 }
-                let full = primary_r;
+                let recurrent = self.ctx.model.as_ref().is_some_and(|m| modeldive_engine::family::recurrent(m.family.family.id));
+                let (after_guide, guide_action) = components::learn::draw_banner(ui, &self.ctx.settings, primary_r, name, recurrent);
+                let full = after_guide;
                 let pane_content = if components::recorder::INLINE.contains(&name) {
                     let (rep, open) = self.rec_inline.entry(name).or_default();
-                    components::recorder::strip(ui, &mut self.ctx, primary_r, name, rep, open)
+                    components::recorder::strip(ui, &mut self.ctx, full, name, rep, open)
                 } else {
-                    primary_r
+                    full
                 };
                 let clipped = pane_content.h < full.h;
                 if clipped {
@@ -2079,6 +2287,18 @@ impl modeldive_ui::App for Studio {
                 }
                 if components::header::take_ask() {
                     ask_override_view = Some(name);
+                }
+                match guide_action {
+                    components::learn::BannerAction::None => {}
+                    components::learn::BannerAction::Go(target) => {
+                        self.ctx.go = Some(workspace::Target { view: target.into(), ..Default::default() });
+                    }
+                    components::learn::BannerAction::GoGlossary => {
+                        self.ctx.open_in("Tutorial", workspace::Target::new().term(""));
+                    }
+                    components::learn::BannerAction::DismissAll => {
+                        self.ctx.settings.learning_hints = false;
+                    }
                 }
                 modeldive_ui::audit::in_view(false);
             }
@@ -2153,7 +2373,7 @@ impl modeldive_ui::App for Studio {
                 // Draw companion view clipped cleanly to `comp_body`.
                 if self.ctx.model.is_none() && self.views.get(active_sec).is_some_and(|v| !v.works_without_model()) {
                     let (cname, chint) = self.views.get(active_sec).map(|v| (v.name(), v.hint())).unwrap_or(("", ""));
-                    components::header::begin_view();
+                    components::header::begin_view_named(cname);
                     ui.canvas.push_clip(comp_body);
                     self.model_needed(ui, comp_body, cname, chint, "companion");
                     ui.canvas.pop_clip();
@@ -2162,7 +2382,7 @@ impl modeldive_ui::App for Studio {
                     }
                 } else if let Some(cv) = self.views.get_mut(active_sec) {
                     let cname = cv.name();
-                    components::header::begin_view();
+                    components::header::begin_view_named(cname);
                     ui.canvas.push_clip(comp_body);
                     cv.draw(ui, &mut self.ctx, comp_body);
                     ui.canvas.pop_clip();
@@ -2184,15 +2404,23 @@ impl modeldive_ui::App for Studio {
         }
         // A view with dense charts may have switched mirroring off for itself.
         ui.state.rtl = lang::rtl();
+        ui.state.a11y_skip = prev_a11y_skip;
         ui.blocked = modal_blocked;
         if let Some(w) = self.ctx.model.as_mut().and_then(|m| m.memory_warning.take()) {
             self.ctx.notify(modeldive_ui::NoticeKind::Warning, w);
         }
+        // Topbar stays clickable while only its own `⋯` overflow popover is open (so clicking `⋯` toggles it closed).
+        let bar_blocked = ui.blocked;
+        let full_modal = self.intro.active || self.onboarding.open || self.ctx.update.modal_open || self.port.open || self.palette.open || self.tour.open;
+        if !full_modal && !self.jobs_open && !self.results.open {
+            ui.blocked = blocked;
+        }
         self.topbar(ui, top);
         // Status bar stays clickable even when its own popover is open (so clicking History/Jobs toggles it closed).
-        let bar_blocked = ui.blocked;
-        if !self.intro.active && !self.port.open && !self.palette.open && !self.tour.open {
+        if !full_modal && !self.topbar_overflow {
             ui.blocked = blocked;
+        } else {
+            ui.blocked = bar_blocked;
         }
         self.statusbar(ui, status);
         ui.blocked = bar_blocked;
@@ -2246,17 +2474,24 @@ impl modeldive_ui::App for Studio {
                 }
             }
             let info = self.assistant_info();
-            // Move `Settings` out with a zero-allocation placeholder instead of cloning `Settings`
-            // and `Vec<Provider>` every frame while the assistant panel is open.
-            let mut settings = std::mem::replace(&mut self.ctx.settings, settings::Settings::empty_placeholder());
             if let Some(q) = self.ctx.ask.take() {
                 let snap = self.snapshot();
-                self.assistant.ask(&q, &settings, snap);
+                self.assistant.ask(&q, &self.ctx.settings, snap);
             }
+            // Move `Settings` out with a zero-allocation placeholder instead of cloning `Settings`
+            // and `Vec<Provider>` every frame while the assistant panel is open, temporarily
+            // swapping the real `Settings` back in whenever `take_snapshot` queries views.
+            let mut settings = std::mem::replace(&mut self.ctx.settings, settings::Settings::empty_placeholder());
             let mut assistant = std::mem::take(&mut self.assistant);
             let actions = {
                 let me = std::cell::RefCell::new(&mut *self);
-                let take_snapshot = || me.borrow_mut().snapshot();
+                let take_snapshot = |s: &mut settings::Settings| {
+                    let mut m = me.borrow_mut();
+                    std::mem::swap(&mut m.ctx.settings, s);
+                    let snap = m.snapshot();
+                    std::mem::swap(&mut m.ctx.settings, s);
+                    snap
+                };
                 assistant.draw(ui, panel, &mut settings, &info, &take_snapshot)
             };
             self.assistant = assistant;
@@ -2302,33 +2537,58 @@ impl modeldive_ui::App for Studio {
             self.ws_dirty_at = None;
         }
         ui.blocked = blocked;
+        self.crash_notice(ui, all, esc_target == EscTarget::CrashNotice);
         if shell::tour::take_open() {
             self.open_tour(0);
         }
+        if shell::onboarding::take_open() {
+            self.open_onboarding();
+        }
         if shell::intro::take_play() {
+            self.close_overlays();
             self.intro.play();
         }
         if let Some(tab) = shell::port::take_open() {
+            self.close_overlays();
             self.port.show(tab);
         }
-        self.topbar_overflow_popover(ui, top, esc_target == EscTarget::Popover || !self.modal_open());
+        self.topbar_overflow_popover(ui, top, esc_target == EscTarget::Popover);
         self.status_popovers(ui, status, esc_target == EscTarget::Popover);
         if !self.intro.active {
+            self.onboarding_frame(ui, all, esc_target == EscTarget::Onboarding);
             self.tour_frame(ui, all, esc_target == EscTarget::Tour);
+            self.update_modal_frame(ui, all, esc_target == EscTarget::Update);
         }
         if let Some(act) = self.port.draw(ui, &mut self.ctx, all, esc_target == EscTarget::Port) {
             self.apply_port_action(act);
         }
-        self.palette_frame(ui, all);
+        self.palette_frame(ui, all, esc_target == EscTarget::Palette);
         components::client_tokens::sheet_with_escape(ui, &self.ctx, all, esc_target == EscTarget::Confirm);
         components::terms::draw_card(ui, ui.input.time as f32);
         components::help::draw_card(ui);
         let intro_running = self.intro.draw(ui, all, esc_target == EscTarget::Intro);
-        if !intro_running && self.pending_first_run_tour {
+        if !intro_running && self.pending_first_run_onboarding {
+            self.pending_first_run_onboarding = false;
+            self.open_onboarding();
+            ui.state.animating = true;
+        } else if !intro_running && self.pending_first_run_tour {
             self.pending_first_run_tour = false;
             self.open_tour(0);
-            self.ctx.settings.tour_seen = true;
             ui.state.animating = true;
+        }
+        // Keep `ui.state.modal_active` truthful through `ui.finish()` so Wayland CSD compositors
+        // (GNOME/Mutter on Ubuntu, Fedora, Debian, Pop!_OS) never hijack clicks on open modals.
+        if self.intro.active
+            || self.onboarding.open
+            || self.tour.open
+            || self.ctx.update.modal_open
+            || self.port.open
+            || self.palette.open
+            || self.jobs_open
+            || self.results.open
+            || self.topbar_overflow
+        {
+            ui.state.modal_active = true;
         }
         // Calls from the API, MCP and the assistant, then the server's on/off switch (skipped in snapshots).
         if !self.in_snapshot {
@@ -2336,7 +2596,7 @@ impl modeldive_ui::App for Studio {
             self.server_tick();
             self.xr_tick();
         }
-        if self.ctx.settings != self.saved && !self.in_snapshot {
+        if self.ctx.settings != self.saved && !self.in_snapshot && !self.onboarding.open {
             let now = std::time::Instant::now();
             let since = *self.settings_dirty_at.get_or_insert(now);
             // Debounce and flush settings asynchronously off the UI thread while dragging sliders.
@@ -2348,7 +2608,6 @@ impl modeldive_ui::App for Studio {
         } else {
             self.settings_dirty_at = None;
         }
-        self.crash_notice(ui, all, esc_target == EscTarget::CrashNotice);
         if let Some((msg, since)) = self.ctx.notice.clone() {
             let since = if since == 0.0 { ui.input.time } else { since };
             self.ctx.notice = Some((msg.clone(), since));
@@ -2386,6 +2645,9 @@ impl modeldive_ui::App for Studio {
 
 impl Drop for Studio {
     fn drop(&mut self) {
+        if self.onboarding.open {
+            self.onboarding.restore_preview(&mut self.ctx.settings);
+        }
         if self.ctx.settings != self.saved && !self.in_snapshot {
             self.ctx.settings.save();
         }

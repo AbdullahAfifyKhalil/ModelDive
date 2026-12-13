@@ -381,11 +381,24 @@ pub enum Cursor {
     Grab,
 }
 
+/// Window-level action requested by client-side titlebar controls (e.g. Wayland CSD).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WindowAction {
+    Close,
+    Minimize,
+    ToggleMaximize,
+}
+
 #[derive(Default)]
 pub struct UiState {
-    pub hot: Option<u64>,
     pub active: Option<u64>,
     pub focus: Option<u64>,
+    /// Focus recorded before the frame started (`Some(prev)`), so programmatic focus assigned
+    /// mid-frame (e.g. clicking a button that opens & focuses a text field) is not immediately
+    /// blurred by that same click.
+    pub focus_at_frame_start: Option<Option<u64>>,
+    /// True when the currently focused widget is a text-input widget (gates Wayland IME).
+    pub focus_is_text: bool,
     /// Text-entry widgets drawn this frame (they keep focus on their own clicks and select all
     /// when Tab lands on them).
     pub fields: Vec<u64>,
@@ -415,6 +428,8 @@ pub struct UiState {
     /// True on Wayland compositors without server-side decorations (e.g. GNOME Mutter), signalling
     /// that the app shell should draw client-side window controls (Close/Min/Max).
     pub needs_csd_controls: bool,
+    /// Window action requested by the app shell during this frame (e.g. Wayland CSD buttons).
+    pub window_action: Option<WindowAction>,
     /// Set for one frame after keyboard/a11y focus changes so `Ui::scroll` brings the focused widget into view.
     pub focus_just_moved: bool,
     /// Preserved horizontal visual coordinate `x` during consecutive Up/Down arrows in `text_area`.
@@ -428,8 +443,6 @@ pub struct UiState {
     pub a11y_context: String,
     /// Ids handed out this frame to widgets without one (`Ui::auto_id`).
     pub auto_ids: HashMap<u64, u32>,
-    /// A Tab pressed in a focused field this frame: (that field, backwards).
-    pub tab_move: Option<(u64, bool)>,
     pub scroll: HashMap<u64, (f32, f32)>,
     /// Target scroll offsets for smooth discrete-wheel easing.
     pub scroll_target: HashMap<u64, (f32, f32)>,
@@ -453,7 +466,6 @@ pub struct UiState {
     /// The other end of a text field's selection (the caret is one end).
     pub anchor: HashMap<u64, usize>,
     pub drag_start: (f32, f32),
-    pub drag_value: f32,
     pub tooltip: Option<(String, (f32, f32))>,
     /// The element the tooltip describes; the tooltip is placed so it does not cover it.
     pub tooltip_avoid: Option<Rect>,
@@ -466,7 +478,6 @@ pub struct UiState {
     /// frames pause the display link instead of spinning at 60–120 FPS.
     pub next_wake: Option<f64>,
     pub clipboard_out: Option<String>,
-    pub open_menu: Option<u64>,
     pub floats: HashMap<u64, f32>,
     /// How long the previous frame took to draw, in milliseconds.
     pub frame_ms: f32,
@@ -479,6 +490,8 @@ pub struct UiState {
     pub titlebar: Option<(Rect, Vec<Rect>)>,
     /// An open drop-down list, drawn above everything at the end of the frame.
     pub popup: Option<Popup>,
+    /// Set during a frame when the dropdown owning `popup` was drawn (dismisses orphaned popups).
+    pub popup_alive: bool,
     /// A choice made in a drop-down: (widget id, option).
     pub picked: Option<(u64, usize)>,
     /// Per-widget undo/redo stacks for text fields and text areas.
@@ -486,8 +499,8 @@ pub struct UiState {
     /// Active double-click word drag `(wid, word_start, word_end)` so micro-jitter on mouse-up
     /// preserves the word selection and dragging extends by whole words.
     pub word_drag: Option<(u64, usize, usize)>,
-    /// True while a modal overlay or dropdown popup is blocking underlying UI (suppresses OS
-    /// titlebar drag/fill on macOS).
+    /// True while a modal overlay or dropdown popup is blocking underlying UI (suppresses
+    /// client-side titlebar drag/fill on Wayland CSD).
     pub modal_active: bool,
     /// Last canvas pixel dimensions, used to dismiss detached popups on window resize.
     pub last_canvas_size: (usize, usize),
@@ -637,6 +650,14 @@ impl<'a> Ui<'a> {
         self.state.titlebar = Some((bounds, exclude.to_vec()));
     }
 
+    /// Exclude an interactive overlay (such as a modal dialog card that reaches near the top of
+    /// a compact window) from the native titlebar drag zone.
+    pub fn exclude_from_titlebar(&mut self, rect: Rect) {
+        if let Some((_, exclude)) = &mut self.state.titlebar {
+            exclude.push(rect);
+        }
+    }
+
     // ---- keyboard focus and accessibility ---------------------------------------------------
 
     /// An id for a widget the app gives none (buttons, check boxes, tab rows): its kind and label
@@ -676,7 +697,8 @@ impl<'a> Ui<'a> {
             self.state.focus_just_moved = true;
         }
         let mut focused = self.state.focus == Some(wid);
-        if focused && !text && self.input.pressed && !self.hover(r) {
+        let kept_from_prev_frame = self.state.focus_at_frame_start.is_none_or(|prev| prev == Some(wid));
+        if focused && !text && self.input.pressed && !self.hover(r) && kept_from_prev_frame {
             self.state.focus = None;
             focused = false;
         }
@@ -685,6 +707,9 @@ impl<'a> Ui<'a> {
         }
         if focused {
             self.state.focus_rect = Some(r);
+            if text {
+                self.state.focus_is_text = true;
+            }
         }
         focused
     }
@@ -704,6 +729,14 @@ impl<'a> Ui<'a> {
         self.take_action(wid, Action::Press) || key
     }
 
+    fn activated_in(&mut self, wid: u64, r: Rect, focused: bool) -> bool {
+        if self.is_blocked(r) {
+            return false;
+        }
+        let key = focused && !self.input.command && (self.input.key(Key::Enter) || self.input.text == " ");
+        self.take_action(wid, Action::Press) || key
+    }
+
     /// Take a screen-reader request for `wid` queued since the last frame.
     pub fn take_action(&mut self, wid: u64, a: Action) -> bool {
         match self.state.a11y_actions.iter().position(|&(w, x)| w == wid && x == a) {
@@ -716,9 +749,10 @@ impl<'a> Ui<'a> {
     }
 
     /// Add a node to this frame's accessibility tree (widgets do this; apps may for their own
-    /// controls). Its place is cut to what is in sight.
+    /// controls). Its place is cut to what is in sight. Nodes occluded by an active modal or
+    /// popup are skipped so assistive tech stays trapped inside the active overlay.
     pub fn a11y_node(&mut self, mut n: Node) {
-        if self.state.a11y_skip {
+        if self.state.a11y_skip || self.is_blocked(n.rect) {
             return;
         }
         let clip = self.canvas.clip_rect();
@@ -755,17 +789,20 @@ impl<'a> Ui<'a> {
     pub fn a11y_control(&mut self, role: Role, r: Rect, label: &str, selected: bool) -> bool {
         let wid = self.auto_id("control", label);
         let focused = role.focusable() && self.focus_stop(wid, r, false);
-        if !self.state.a11y_skip {
+        if !self.state.a11y_skip && !self.is_blocked(r) {
             let mut n = Node::new(wid, role, label, r);
             n.selected = selected;
             self.a11y_node(n);
         }
-        self.activated(wid, focused)
+        self.activated_in(wid, r, focused)
     }
 
     /// An item of a list the app draws itself (parent: the list's node id): pressable by the
     /// screen reader, reached from the keyboard through the list.
     pub fn a11y_item(&mut self, list: u64, r: Rect, label: &str, selected: bool) -> bool {
+        if self.is_blocked(r) {
+            return false;
+        }
         if self.state.a11y_skip && self.state.a11y_actions.is_empty() {
             return false;
         }
@@ -784,24 +821,6 @@ impl<'a> Ui<'a> {
         self.state.tab_claimed = true;
     }
 
-    /// Up/Down (and Home/End) on a focused list of `n` rows; returns the row to select.
-    pub fn list_keys(&self, focused: bool, n: usize, at: Option<usize>) -> Option<usize> {
-        if !focused || n == 0 {
-            return None;
-        }
-        let mut out = None;
-        for k in &self.input.keys {
-            match k {
-                Key::Down => out = Some(at.map_or(0, |a| (a + 1).min(n - 1))),
-                Key::Up => out = Some(at.map_or(0, |a| a.saturating_sub(1))),
-                Key::Home => out = Some(0),
-                Key::End => out = Some(n - 1),
-                _ => {}
-            }
-        }
-        out
-    }
-
     pub fn set_cursor(&mut self, c: Cursor) {
         self.state.cursor = Some(c);
     }
@@ -809,7 +828,11 @@ impl<'a> Ui<'a> {
     /// Show `s` as this frame's tooltip, placed beside the pointer without covering `avoid` (the
     /// thing it describes) and inside the view's bounds. Every tooltip goes through here.
     pub fn tip(&mut self, s: impl Into<String>, avoid: Rect) {
-        self.state.tooltip = Some((s.into(), self.input.mouse));
+        let (mx, my) = self.input.mouse;
+        if self.blocked.is_some_and(|b| b.contains(mx, my)) {
+            return;
+        }
+        self.state.tooltip = Some((s.into(), (mx, my)));
         self.state.tooltip_avoid = Some(avoid);
     }
 
@@ -941,21 +964,30 @@ impl<'a> Ui<'a> {
         crate::audit::record("button", s);
         let wid = self.auto_id("button", s);
         let focused = enabled && self.focus_stop(wid, r, false);
-        let mut node = Node::new(wid, Role::Button, s, r);
-        node.enabled = enabled;
-        self.a11y_node(node);
+        if !self.state.a11y_skip && !self.is_blocked(r) {
+            let mut node = Node::new(wid, Role::Button, s, r);
+            node.enabled = enabled;
+            self.a11y_node(node);
+        }
         let t = self.theme.clone();
         let hover = enabled && self.hover(r);
         let ht = self.animate_hover(wid, hover);
         let pressed = hover && self.input.down;
         let (bg, fg, border) = match kind {
             ButtonKind::Primary => {
-                let base = if t.dark { Color::hex(0x256abf) } else { t.series_strong };
-                (if ht > 0.0 { base.mix(Color::WHITE, 0.1 * ht) } else { base }, Color::WHITE, None)
+                let base = if t.high_contrast && t.dark {
+                    t.series
+                } else if t.dark {
+                    Color::hex(0x256abf)
+                } else {
+                    t.series_strong
+                };
+                let hover_tint = if t.high_contrast && t.dark { Color::WHITE } else { Color::WHITE };
+                (if ht > 0.0 { base.mix(hover_tint, 0.1 * ht) } else { base }, t.on_accent, None)
             }
             ButtonKind::Normal => (if ht > 0.0 { t.surface.mix(t.ink, 0.06 * ht) } else { t.surface }, t.ink, Some(t.border.with_alpha(0.65))),
             ButtonKind::Ghost if s.is_empty() => (if ht > 0.0 { t.wash.with_alpha(ht) } else { Color::TRANSPARENT }, t.ink, None),
-            ButtonKind::Ghost => (if ht > 0.0 { t.wash } else { Color::TRANSPARENT }, if ht > 0.0 { t.ink } else { t.ink2 }, None),
+            ButtonKind::Ghost => (if ht > 0.0 { t.wash.with_alpha(ht) } else { Color::TRANSPARENT }, t.ink2.mix(t.ink, ht), None),
             ButtonKind::Link => (Color::TRANSPARENT, t.series_strong, None),
         };
         let bg = if pressed && bg.a > 0.0 { bg.mix(t.ink, 0.08) } else { bg };
@@ -981,7 +1013,7 @@ impl<'a> Ui<'a> {
         if hover {
             self.set_cursor(Cursor::Hand);
         }
-        enabled && (self.clicked(r) || self.activated(wid, focused))
+        enabled && (self.clicked(r) || self.activated_in(wid, r, focused))
     }
 
     /// Natural width of a button with this label (sized for both Regular and Primary/Medium weight).
@@ -992,6 +1024,9 @@ impl<'a> Ui<'a> {
     /// A button showing the chosen option that opens a list of all of them; returns a new choice.
     pub fn dropdown(&mut self, wid: u64, r: Rect, options: &[String], chosen: usize) -> Option<usize> {
         let open_now = self.state.popup.as_ref().is_some_and(|p| p.wid == wid);
+        if open_now {
+            self.state.popup_alive = true;
+        }
         let focused = self.focus_stop(wid, r, false);
         // Keys on the closed, focused drop-down: Up/Down step the choice; Space/Enter open it.
         let mut keyed = None;
@@ -1006,10 +1041,12 @@ impl<'a> Ui<'a> {
         let display = keyed.unwrap_or(chosen);
         crate::audit::record("dropdown", options.get(display).map(String::as_str).unwrap_or(""));
         let ctx = self.context_label();
-        let mut node = Node::new(wid, Role::PopUpButton, &ctx, r);
-        node.value = options.get(display).cloned();
-        self.a11y_node(node);
-        let press = !open_now && keyed.is_none() && self.activated(wid, focused);
+        if !self.state.a11y_skip && !self.is_blocked(r) {
+            let mut node = Node::new(wid, Role::PopUpButton, &ctx, r);
+            node.value = options.get(display).cloned();
+            self.a11y_node(node);
+        }
+        let press = !open_now && keyed.is_none() && self.activated_in(wid, r, focused);
         let t = self.theme.clone();
         let open = open_now;
         let hover = self.hover(r);
@@ -1031,7 +1068,7 @@ impl<'a> Ui<'a> {
         if self.clicked(r) || press {
             if open {
                 self.state.popup = None;
-            } else {
+            } else if !options.is_empty() {
                 let (cw, ch) = self.canvas.size();
                 let mut h = (options.len() as f32 * 28.0 + 8.0).min((ch * 0.7).max(64.0));
                 let w = r.w.max(options.iter().map(|o| self.text_width(o, 13.0, Font::Regular) + 40.0).fold(0.0, f32::max)).min((cw - 16.0).max(120.0)).min(480.0);
@@ -1049,6 +1086,7 @@ impl<'a> Ui<'a> {
                 // Open with the chosen option in view.
                 let offset = (display as f32 * 28.0 + 14.0 - h / 2.0).clamp(0.0, (options.len() as f32 * 28.0 + 8.0 - h).max(0.0));
                 self.state.popup = Some(Popup { wid, rect: Rect::new(x, y, w, h), options: options.to_vec(), chosen: display, fresh: true, offset });
+                self.state.popup_alive = true;
                 self.state.animating = true;
             }
         }
@@ -1090,9 +1128,11 @@ impl<'a> Ui<'a> {
         let wid = base ^ (seq as u64 + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15);
         let focused = self.focus_stop(wid, r, false);
         let ctx = self.context_label();
-        let mut node = Node::new(wid, Role::TabGroup, &ctx, r);
-        node.value = options.get(chosen).map(|s| s.to_string());
-        self.a11y_node(node);
+        if !self.state.a11y_skip && !self.is_blocked(r) {
+            let mut node = Node::new(wid, Role::TabGroup, &ctx, r);
+            node.value = options.get(chosen).map(|s| s.to_string());
+            self.a11y_node(node);
+        }
         let n = options.len();
         // Left/Right (in reading order) on the focused row choose the neighbour; Home/End the ends.
         let mut keyed = None;
@@ -1157,15 +1197,18 @@ impl<'a> Ui<'a> {
             self.canvas.stroke_round_rect(pill, 5.0, 1.0, t.border);
         }
         let mut out = None;
+        let blocked = self.is_blocked(r);
         for (i, (o, &cell)) in options.iter().zip(&cells).enumerate() {
             let color = if i == chosen { t.ink } else { t.ink2 };
             self.text.draw_in(self.canvas, o, cell, 12.5, Font::Medium, color, 0.5);
             let tab = wid ^ (i as u64 + 1).wrapping_mul(0xA24B_AED4_963E_E407);
-            let mut tn = Node::new(tab, Role::Tab, o, cell);
-            tn.parent = Some(wid);
-            tn.selected = i == chosen;
-            self.a11y_node(tn);
-            if (self.clicked(cell) || self.take_action(tab, Action::Press)) && i != chosen {
+            if !self.state.a11y_skip && !blocked {
+                let mut tn = Node::new(tab, Role::Tab, o, cell);
+                tn.parent = Some(wid);
+                tn.selected = i == chosen;
+                self.a11y_node(tn);
+            }
+            if (self.clicked(cell) || (!blocked && self.take_action(tab, Action::Press))) && i != chosen {
                 out = Some(i);
             }
             if self.hover(cell) {
@@ -1179,19 +1222,22 @@ impl<'a> Ui<'a> {
         crate::audit::record("checkbox", s);
         let wid = self.auto_id("checkbox", s);
         let focused = self.focus_stop(wid, r, false);
-        let toggled = self.clicked(r) || self.activated(wid, focused);
+        let toggled = self.clicked(r) || self.activated_in(wid, r, focused);
         if toggled {
             *on = !*on;
         }
-        let mut node = Node::new(wid, Role::CheckBox, s, r);
-        node.value = Some(if *on { "1" } else { "0" }.into());
-        self.a11y_node(node);
+        if !self.state.a11y_skip && !self.is_blocked(r) {
+            let mut node = Node::new(wid, Role::CheckBox, s, r);
+            node.value = Some(if *on { "1" } else { "0" }.into());
+            self.a11y_node(node);
+        }
         let t = self.theme.clone();
         let b = Rect::new(if self.state.rtl { r.right() - 16.0 } else { r.x }, r.y + (r.h - 16.0) / 2.0, 16.0, 16.0);
         if *on {
-            self.canvas.fill_round_rect(b, 4.0, t.series_strong);
-            self.canvas.line(b.x + 4.0, b.y + 8.5, b.x + 7.0, b.y + 11.5, 1.8, Color::WHITE);
-            self.canvas.line(b.x + 7.0, b.y + 11.5, b.x + 12.0, b.y + 5.0, 1.8, Color::WHITE);
+            let fill = if t.high_contrast && t.dark { t.series } else { t.series_strong };
+            self.canvas.fill_round_rect(b, 4.0, fill);
+            self.canvas.line(b.x + 4.0, b.y + 8.5, b.x + 7.0, b.y + 11.5, 1.8, t.on_accent);
+            self.canvas.line(b.x + 7.0, b.y + 11.5, b.x + 12.0, b.y + 5.0, 1.8, t.on_accent);
         } else {
             self.canvas.fill_round_rect(b, 4.0, t.surface);
             self.canvas.stroke_round_rect(b, 4.0, 1.0, t.axis);
@@ -1223,6 +1269,7 @@ impl<'a> Ui<'a> {
 
     fn slider_dir(&mut self, wid: u64, r: Rect, value: &mut f32, lo: f32, hi: f32, rtl: bool) -> bool {
         crate::audit::record("slider", &format!("{lo}..{hi}"));
+        let blocked = self.is_blocked(r);
         let focused = self.focus_stop(wid, r, false);
         let ctx = self.context_label();
         let span = hi - lo;
@@ -1232,20 +1279,24 @@ impl<'a> Ui<'a> {
         }
         let mut changed = false;
         if self.state.active == Some(wid) {
-            if (self.input.down || self.input.pressed) && r.w > 0.0 && span.is_finite() && span.abs() > 1e-12 {
-                let nk = if rtl { (r.right() - self.input.mouse.0) / r.w } else { (self.input.mouse.0 - r.x) / r.w }.clamp(0.0, 1.0);
-                let nv = lo + span * nk;
-                if nv != *value {
-                    *value = nv;
-                    changed = true;
-                }
-            }
-            if !self.input.down {
+            if blocked {
                 self.state.active = None;
+            } else {
+                if (self.input.down || self.input.pressed) && r.w > 0.0 && span.is_finite() && span.abs() > 1e-12 {
+                    let nk = if rtl { (r.right() - self.input.mouse.0) / r.w } else { (self.input.mouse.0 - r.x) / r.w }.clamp(0.0, 1.0);
+                    let nv = lo + span * nk;
+                    if nv != *value {
+                        *value = nv;
+                        changed = true;
+                    }
+                }
+                if !self.input.down {
+                    self.state.active = None;
+                }
             }
         }
         // Keys: arrows step 1/20 of the range (Shift: 1/100), Page Up/Down 1/5, Home/End the ends.
-        if focused || self.state.a11y_actions.iter().any(|&(w, _)| w == wid) {
+        if focused || (!blocked && self.state.a11y_actions.iter().any(|&(w, _)| w == wid)) {
             let step = span / if self.input.shift { 100.0 } else { 20.0 };
             let (more, less) = if rtl { (Key::Left, Key::Right) } else { (Key::Right, Key::Left) };
             let mut v = *value;
@@ -1264,10 +1315,10 @@ impl<'a> Ui<'a> {
                     }
                 }
             }
-            if self.take_action(wid, Action::Increment) {
+            if !blocked && self.take_action(wid, Action::Increment) {
                 v += span / 20.0;
             }
-            if self.take_action(wid, Action::Decrement) {
+            if !blocked && self.take_action(wid, Action::Decrement) {
                 v -= span / 20.0;
             }
             let (min_v, max_v) = if lo.is_finite() && hi.is_finite() { (lo.min(hi), lo.max(hi)) } else { (0.0, 1.0) };
@@ -1277,10 +1328,12 @@ impl<'a> Ui<'a> {
                 changed = true;
             }
         }
-        let mut node = Node::new(wid, Role::Slider, &ctx, r);
-        node.value = Some(format!("{}", (*value * 1000.0).round() / 1000.0));
-        node.range = Some((lo, hi));
-        self.a11y_node(node);
+        if !self.state.a11y_skip && !blocked {
+            let mut node = Node::new(wid, Role::Slider, &ctx, r);
+            node.value = Some(format!("{}", (*value * 1000.0).round() / 1000.0));
+            node.range = Some((lo, hi));
+            self.a11y_node(node);
+        }
         let t = self.theme.clone();
         let track = Rect::new(r.x, r.y + r.h / 2.0 - 2.0, r.w, 4.0);
         let k = if span.is_finite() && span.abs() > 1e-12 && value.is_finite() {
@@ -1405,6 +1458,7 @@ impl<'a> Ui<'a> {
             let xs = textedit::caret_xs(ui.text, &shown, size, Font::Regular, scale, base);
             (shown, xs[skip.min(xs.len())..].iter().map(|x| x + origin).collect(), w)
         };
+        let kept_from_prev_frame = self.state.focus_at_frame_start.is_none_or(|prev| prev == Some(wid));
         if self.input.pressed {
             if hover {
                 let (_, xs, _) = place(self, value, sx);
@@ -1421,12 +1475,17 @@ impl<'a> Ui<'a> {
                     self.state.word_drag = None;
                 }
                 self.state.active = Some(wid);
-            } else if focused {
+            } else if focused && kept_from_prev_frame {
                 self.state.focus = None;
             }
         } else if self.state.active == Some(wid) {
-            // Dragging selects (extending by whole words after a double-click).
-            if self.input.down {
+            if blocked {
+                self.state.active = None;
+                if self.state.word_drag.is_some_and(|(w, _, _)| w == wid) {
+                    self.state.word_drag = None;
+                }
+            } else if self.input.down {
+                // Dragging selects (extending by whole words after a double-click).
                 let (_, xs, _) = place(self, value, sx);
                 let at = textedit::index_at(&xs, self.input.mouse.0);
                 if let Some((w, a, b)) = self.state.word_drag {
@@ -1451,16 +1510,18 @@ impl<'a> Ui<'a> {
             }
         }
         let mut submitted = false;
-        if let Some(new_val) = self.take_set_value(wid) {
-            if new_val != *value {
-                let before = value.clone();
-                let before_caret = self.state.caret.get(&wid).copied().unwrap_or(0);
-                *value = new_val;
-                self.record_undo(wid, before, before_caret, 0);
+        if !blocked {
+            if let Some(new_val) = self.take_set_value(wid) {
+                if new_val != *value {
+                    let before = value.clone();
+                    let before_caret = self.state.caret.get(&wid).copied().unwrap_or(0);
+                    *value = new_val;
+                    self.record_undo(wid, before, before_caret, 0);
+                }
+                let n = value.chars().count();
+                self.state.caret.insert(wid, n);
+                self.state.anchor.remove(&wid);
             }
-            let n = value.chars().count();
-            self.state.caret.insert(wid, n);
-            self.state.anchor.remove(&wid);
         }
         if !blocked && self.state.focus == Some(wid) {
             let has_edit_input = !self.input.text.is_empty()
@@ -1558,6 +1619,7 @@ impl<'a> Ui<'a> {
             let cx = xs.get(c_idx).copied().unwrap_or(inner.x);
             let max_sx = (total_w - inner.w + 4.0).max(0.0);
             let prev_sx = sx;
+            let used_prev_sx = if self.state.rtl && total_w <= inner.w { 0.0 } else { prev_sx };
             if total_w <= inner.w {
                 sx = 0.0;
             } else {
@@ -1569,8 +1631,9 @@ impl<'a> Ui<'a> {
                 sx = sx.clamp(0.0, max_sx);
             }
             self.state.text_scroll.insert(wid, (sx, 0.0));
-            caret_screen_x = (cx - (sx - prev_sx)).clamp(inner.x, (inner.right() - 1.5).max(inner.x));
+            caret_screen_x = (cx - (sx - used_prev_sx)).clamp(inner.x, (inner.right() - 1.5).max(inner.x));
             self.state.focus_rect = Some(Rect::new(caret_screen_x, r.y + 4.0, 2.0, (r.h - 8.0).max(12.0)));
+            self.state.focus_is_text = true;
         } else {
             sx = 0.0;
             self.state.text_scroll.remove(&wid);
@@ -1612,7 +1675,7 @@ impl<'a> Ui<'a> {
         }
         self.canvas.pop_clip();
         if focused {
-            self.wake_in(0.42);
+            self.wake_in(next_blink_delay(self.input.time));
         }
         submitted
     }
@@ -1638,6 +1701,7 @@ impl<'a> Ui<'a> {
         let idx_at = |mx: f32, n: usize, scroll_x: f32| -> usize {
             (((mx - (inner.x - scroll_x)) / dot_w).round().max(0.0) as usize).min(n)
         };
+        let kept_from_prev_frame = self.state.focus_at_frame_start.is_none_or(|prev| prev == Some(wid));
         if self.input.pressed {
             if hover {
                 let n = value.chars().count();
@@ -1652,22 +1716,24 @@ impl<'a> Ui<'a> {
                     self.state.anchor.insert(wid, at);
                     self.state.active = Some(wid);
                 }
-            } else if focused {
+            } else if focused && kept_from_prev_frame {
                 self.state.focus = None;
             }
         } else if self.state.active == Some(wid) {
-            if self.input.down {
+            if blocked || !self.input.down {
+                self.state.active = None;
+            } else {
                 let n = value.chars().count();
                 self.state.caret.insert(wid, idx_at(self.input.mouse.0, n, sx));
-            } else {
-                self.state.active = None;
             }
         }
-        if let Some(new_val) = self.take_set_value(wid) {
-            *value = new_val;
-            let n = value.chars().count();
-            self.state.caret.insert(wid, n);
-            self.state.anchor.remove(&wid);
+        if !blocked {
+            if let Some(new_val) = self.take_set_value(wid) {
+                *value = new_val;
+                let n = value.chars().count();
+                self.state.caret.insert(wid, n);
+                self.state.anchor.remove(&wid);
+            }
         }
         let mut submitted = false;
         if !blocked && self.state.focus == Some(wid) {
@@ -1687,7 +1753,8 @@ impl<'a> Ui<'a> {
                     None => self.state.anchor.remove(&wid),
                 };
             }
-            self.wake_in(0.42);
+            self.wake_in(next_blink_delay(self.input.time));
+            self.state.focus_is_text = true;
         }
         let focused = !blocked && self.state.focus == Some(wid);
         let n = value.chars().count();
@@ -1817,6 +1884,7 @@ impl<'a> Ui<'a> {
                 self.state.scroll_consumed = true;
             }
         }
+        let kept_from_prev_frame = self.state.focus_at_frame_start.is_none_or(|prev| prev == Some(wid));
         if self.input.pressed {
             if hover {
                 let lines_now = layout_lines(self, value);
@@ -1834,11 +1902,16 @@ impl<'a> Ui<'a> {
                     self.state.word_drag = None;
                 }
                 self.state.active = Some(wid);
-            } else if focused {
+            } else if focused && kept_from_prev_frame {
                 self.state.focus = None;
             }
         } else if self.state.active == Some(wid) {
-            if self.input.down {
+            if blocked {
+                self.state.active = None;
+                if self.state.word_drag.is_some_and(|(w, _, _)| w == wid) {
+                    self.state.word_drag = None;
+                }
+            } else if self.input.down {
                 let lines_now = layout_lines(self, value);
                 let at = click_index(self, &lines_now, sy, self.input.mouse.0, self.input.mouse.1);
                 if let Some((w, a, b)) = self.state.word_drag {
@@ -1864,18 +1937,20 @@ impl<'a> Ui<'a> {
         }
         let mut submitted = false;
         let mut edited = false;
-        if let Some(new_val) = self.take_set_value(wid) {
-            if new_val != *value {
-                let before = value.clone();
-                let before_caret = self.state.caret.get(&wid).copied().unwrap_or(0);
-                *value = new_val;
-                self.record_undo(wid, before, before_caret, 0);
-                edited = true;
+        if !blocked {
+            if let Some(new_val) = self.take_set_value(wid) {
+                if new_val != *value {
+                    let before = value.clone();
+                    let before_caret = self.state.caret.get(&wid).copied().unwrap_or(0);
+                    *value = new_val;
+                    self.record_undo(wid, before, before_caret, 0);
+                    edited = true;
+                }
+                let n = value.chars().count();
+                self.state.caret.insert(wid, n);
+                self.state.anchor.remove(&wid);
+                self.state.caret_goal_x.remove(&wid);
             }
-            let n = value.chars().count();
-            self.state.caret.insert(wid, n);
-            self.state.anchor.remove(&wid);
-            self.state.caret_goal_x.remove(&wid);
         }
         if !blocked && self.state.focus == Some(wid) {
             let has_edit_input = !self.input.text.is_empty()
@@ -1955,7 +2030,8 @@ impl<'a> Ui<'a> {
                     None => self.state.anchor.remove(&wid),
                 };
             }
-            self.wake_in(0.42);
+            self.wake_in(next_blink_delay(self.input.time));
+            self.state.focus_is_text = true;
         }
         let focused = !blocked && self.state.focus == Some(wid);
         let char_len = value.chars().count();
@@ -2090,7 +2166,7 @@ impl<'a> Ui<'a> {
 
     /// A vertically scrolling area. `content` draws at the scrolled offset and returns its height.
     pub fn scroll<F: FnOnce(&mut Ui, Rect) -> f32>(&mut self, wid: u64, r: Rect, content: F) {
-        let (mut sx, mut sy) = self.state.scroll.get(&wid).copied().unwrap_or((0.0, 0.0));
+        let (sx, mut sy) = self.state.scroll.get(&wid).copied().unwrap_or((0.0, 0.0));
         let want_bottom = sy >= f32::MAX / 8.0;
         let height_key = wid ^ 0xABCD;
         let last_height = self.state.floats.get(&height_key).copied().unwrap_or(0.0);
@@ -2099,20 +2175,21 @@ impl<'a> Ui<'a> {
         }
         // Detect external/programmatic writes to `state.scroll` so stale discrete inertia stays in sync.
         let programmatic = match self.state.scroll_committed.get(&wid).copied() {
-            Some((cx, cy)) => (sx - cx).abs() > 1e-4 || (sy - cy).abs() > 1e-4,
+            Some((_, cy)) => (sy - cy).abs() > 1e-4,
             None => true,
         };
-        let (mut tx, mut ty) = if want_bottom || programmatic {
-            (sx, sy)
+        let mut ty = if want_bottom || programmatic {
+            sy
         } else {
-            self.state.scroll_target.get(&wid).copied().unwrap_or((sx, sy))
+            self.state.scroll_target.get(&wid).copied().map_or(sy, |(_, y)| y)
         };
-        let (orig_sx, orig_sy) = (sx, sy);
-        let (orig_tx, orig_ty) = (tx, ty);
+        let orig_sy = sy;
+        let orig_ty = ty;
 
         let dt = self.dt();
-        let (dx, dy) = self.input.scroll;
-        let has_wheel = dx != 0.0 || dy != 0.0;
+        let (_, dy) = self.input.scroll;
+        let has_wheel = dy != 0.0;
+        let blocked = self.is_blocked(r);
         let hovered = self.hover(r);
         let vis_r = r.intersect(&self.canvas.clip_rect());
         let (mx, my) = self.input.mouse;
@@ -2136,21 +2213,21 @@ impl<'a> Ui<'a> {
             let bar_h = (r.h * r.h / last_height).clamp(16.0f32.min(max_b), max_b);
             let bar_y = r.y + (r.h - bar_h) * (sy / last_max_sy.max(1.0));
             let track = Rect::new(if self.state.rtl { r.x } else { r.right() - 10.0 }, r.y, 10.0, r.h);
-            if self.input.pressed && !self.is_blocked(track) && track.contains(mx, my) {
+            if self.input.pressed && self.hover(track) {
                 let grab = if my >= bar_y && my <= bar_y + bar_h { my - bar_y } else { bar_h * 0.5 };
                 self.state.scroll_drag = Some((wid, grab));
             }
             if let Some((dw, grab)) = self.state.scroll_drag {
                 if dw == wid {
-                    if self.input.down {
+                    if blocked || !self.input.down {
+                        self.state.scroll_drag = None;
+                    } else {
                         let travel = (r.h - bar_h).max(1.0);
                         let frac = ((my - grab - r.y) / travel).clamp(0.0, 1.0);
                         sy = frac * last_max_sy;
                         ty = sy;
                         bar_dragging = true;
                         self.state.cursor = Some(Cursor::Hand);
-                    } else {
-                        self.state.scroll_drag = None;
                     }
                 }
             }
@@ -2160,28 +2237,22 @@ impl<'a> Ui<'a> {
                 pre_applied = true;
                 wheel_used = true;
                 if self.input.scroll_precise || dt == 0.0 || reduced {
-                    sx = (sx - dx).max(0.0);
                     sy = (sy - dy).clamp(0.0, last_max_sy);
-                    tx = sx;
                     ty = sy;
                 } else {
-                    tx = (tx - dx).max(0.0);
                     ty = (ty - dy).clamp(0.0, last_max_sy);
                 }
             }
             if dt == 0.0 || reduced {
-                sx = tx.max(0.0);
                 sy = ty.clamp(0.0, last_max_sy);
-                tx = sx;
                 ty = sy;
             } else if !self.input.scroll_precise || !wheel_used {
                 let alpha = 1.0 - (-20.0 * dt).exp();
-                sx = ease_axis(sx, tx, alpha);
                 sy = ease_axis(sy, ty, alpha);
             }
         }
 
-        let (sx_drawn, sy_drawn) = (sx, sy);
+        let sy_drawn = sy;
         let focusables_before = self.state.focusables.len();
         let fields_before = self.state.fields.len();
         self.state.scroll_depth += 1;
@@ -2199,16 +2270,12 @@ impl<'a> Ui<'a> {
         if pre_applied {
             if child_consumed {
                 // A child scrollable region took this wheel event; roll back our speculative pre-apply.
-                sx = orig_sx;
                 sy = orig_sy;
-                tx = orig_tx;
                 ty = orig_ty;
                 if dt == 0.0 || reduced {
-                    sx = tx;
                     sy = ty;
                 } else {
                     let alpha = 1.0 - (-20.0 * dt).exp();
-                    sx = ease_axis(sx, tx, alpha);
                     sy = ease_axis(sy, ty, alpha);
                 }
             } else if h > r.h {
@@ -2218,15 +2285,11 @@ impl<'a> Ui<'a> {
             // First frame (`last_height == 0.0`) or `blocked_by_child` fallback where no child consumed it.
             self.state.scroll_consumed = true;
             if self.input.scroll_precise || dt == 0.0 || reduced {
-                sx = (sx - dx).max(0.0);
                 sy = (sy - dy).clamp(0.0, max_sy);
-                tx = sx;
                 ty = sy;
             } else {
-                tx = (tx - dx).max(0.0);
                 ty = (ty - dy).clamp(0.0, max_sy);
                 let alpha = 1.0 - (-20.0 * dt).exp();
-                sx = ease_axis(sx, tx, alpha);
                 sy = ease_axis(sy, ty, alpha);
             }
         }
@@ -2248,7 +2311,7 @@ impl<'a> Ui<'a> {
         }
         let kb_scroll_target = (focused_in_scroll && !text_focused_in_scroll)
             || (hovered && !blocked_by_child && self.state.focus.is_none());
-        if !want_bottom && !bar_dragging && h > r.h && self.state.popup.is_none() && !self.is_blocked(r) && kb_scroll_target {
+        if !want_bottom && !bar_dragging && h > r.h && self.state.popup.is_none() && !blocked && kb_scroll_target {
             let page = (r.h - 24.0).max(r.h * 0.5);
             if self.input.key(Key::PageDown) {
                 ty = (ty + page).clamp(0.0, max_sy);
@@ -2271,16 +2334,14 @@ impl<'a> Ui<'a> {
             sy = sy.clamp(0.0, max_sy);
             ty = ty.clamp(0.0, max_sy);
         }
-        sx = sx.max(0.0);
-        tx = tx.max(0.0);
 
-        let drawn_mismatch = (sy - sy_drawn).abs() > 1e-4 || (sx - sx_drawn).abs() > 1e-4 || (want_bottom && (h - last_height).abs() > 1e-4);
-        let settling = dt > 0.0 && !reduced && ((ty - sy).abs() >= 0.25 || (tx - sx).abs() >= 0.25);
+        let drawn_mismatch = (sy - sy_drawn).abs() > 1e-4 || (want_bottom && (h - last_height).abs() > 1e-4);
+        let settling = dt > 0.0 && !reduced && (ty - sy).abs() >= 0.25;
         if drawn_mismatch || settling {
             self.state.animating = true;
         }
         self.state.scroll.insert(wid, (sx, sy));
-        self.state.scroll_target.insert(wid, (tx, ty));
+        self.state.scroll_target.insert(wid, (sx, ty));
         self.state.scroll_committed.insert(wid, (sx, sy));
         if h > r.h && r.h > 8.0 {
             let t = self.theme.clone();
@@ -2289,7 +2350,7 @@ impl<'a> Ui<'a> {
             let y = r.y + (r.h - bar_h) * (sy / max_sy.max(1.0));
             let bx = if self.state.rtl { r.x + 1.5 } else { r.right() - 6.5 };
             let track = Rect::new(if self.state.rtl { r.x } else { r.right() - 10.0 }, r.y, 10.0, r.h);
-            let over_track = !self.is_blocked(track) && track.contains(mx, my);
+            let over_track = self.hover(track);
             if over_track {
                 self.state.cursor = Some(Cursor::Hand);
             }
@@ -2341,11 +2402,16 @@ impl<'a> Ui<'a> {
 
     /// The tooltip, drawn last over everything.
     pub fn finish(&mut self) {
-        // Close any open drop-down popup if the window resized since last frame.
+        // Drop any unconsumed dropdown choice from a previous frame whose widget unmounted.
+        self.state.picked = None;
+        // Close any open drop-down popup if the window resized since last frame or its owner unmounted.
         let cur_size = (self.canvas.w, self.canvas.h);
-        if self.state.last_canvas_size != (0, 0) && self.state.last_canvas_size != cur_size {
+        let resized = self.state.last_canvas_size != (0, 0) && self.state.last_canvas_size != cur_size;
+        let orphaned = self.state.popup.as_ref().is_some_and(|p| !p.fresh) && !std::mem::take(&mut self.state.popup_alive);
+        if resized || orphaned {
             self.state.popup = None;
         }
+        self.state.popup_alive = false;
         self.state.last_canvas_size = cur_size;
         if !self.input.down {
             self.state.scroll_drag = None;
@@ -2356,7 +2422,6 @@ impl<'a> Ui<'a> {
         let fields = std::mem::take(&mut self.state.fields);
         let stops = std::mem::take(&mut self.state.focusables);
         self.state.auto_ids.clear();
-        self.state.tab_move = None;
         self.state.focus_just_moved = false;
         let tab = self.input.key(Key::Tab) && !self.input.command && !self.input.option;
         if tab && !std::mem::take(&mut self.state.tab_claimed) && self.state.popup.is_none() && !stops.is_empty() {
@@ -2393,6 +2458,7 @@ impl<'a> Ui<'a> {
         if self.input.key(Key::Escape) && self.state.popup.is_none() && self.state.focus.is_some_and(|f| !fields.contains(&f)) {
             self.state.focus = None;
         }
+        self.state.focus_is_text = self.state.focus.is_some_and(|f| fields.contains(&f));
         // Keys in an open drop-down list: Up/Down move the mark (scrolling into view), Enter/Space choose, Escape closes.
         if let Some(p) = self.state.popup.as_mut() {
             let n = p.options.len();
@@ -2425,13 +2491,16 @@ impl<'a> Ui<'a> {
             }
         }
         if let Some(p) = self.state.popup.clone() {
+            let prev_blocked = self.blocked.take();
             let t = self.theme.clone();
             let r = p.rect;
             let rtl = self.state.rtl;
             let menu = p.wid ^ 0x005E_ED0F_1157;
-            let mut mn = Node::new(menu, Role::Menu, "", r);
-            mn.parent = Some(p.wid);
-            self.a11y_node(mn);
+            if !self.state.a11y_skip {
+                let mut mn = Node::new(menu, Role::Menu, "", r);
+                mn.parent = Some(p.wid);
+                self.a11y_node(mn);
+            }
             let mut chosen_by_reader = false;
             self.canvas.fill_round_rect(Rect::new(r.x, r.y + 3.0, r.w, r.h), 8.0, Color::rgba(0, 0, 0, 0.18));
             self.canvas.fill_round_rect(r, 8.0, t.surface);
@@ -2469,11 +2538,13 @@ impl<'a> Ui<'a> {
                 let item_r = if rtl { pill.pad(8.0, 0.0, 24.0, 0.0) } else { pill.pad(24.0, 0.0, 8.0, 0.0) };
                 self.text.draw_in(self.canvas, &shown, item_r, 13.0, Font::Regular, t.ink, if rtl { 1.0 } else { 0.0 });
                 let item = menu ^ (i as u64 + 1).wrapping_mul(0xA24B_AED4_963E_E407);
-                let mut it = Node::new(item, Role::ListItem, o, pill);
-                it.parent = Some(menu);
-                it.selected = i == p.chosen;
-                self.a11y_node(it);
-                if over && self.input.pressed {
+                if !self.state.a11y_skip {
+                    let mut it = Node::new(item, Role::ListItem, o, pill);
+                    it.parent = Some(menu);
+                    it.selected = i == p.chosen;
+                    self.a11y_node(it);
+                }
+                if !p.fresh && over && self.input.pressed {
                     self.state.picked = Some((p.wid, i));
                 } else if self.take_action(item, Action::Press) {
                     self.state.picked = Some((p.wid, i));
@@ -2487,17 +2558,23 @@ impl<'a> Ui<'a> {
                 self.canvas.fill_round_rect(Rect::new(bx, y + 2.0, 4.0, (bar - 4.0).max(4.0)), 3.0, t.ink2.with_alpha(0.35));
             }
             self.canvas.pop_clip();
+            self.blocked = prev_blocked;
             if p.fresh {
                 // The click that opened the menu is not a click outside it.
                 if let Some(open) = self.state.popup.as_mut() {
                     open.fresh = false;
                 }
-            } else if self.input.pressed || self.input.key(Key::Escape) || chosen_by_reader {
+            } else if self.state.picked.is_some()
+                || self.input.key(Key::Escape)
+                || chosen_by_reader
+                || (self.input.pressed && !r.contains(mx, my))
+            {
                 self.state.popup = None;
                 self.state.animating = true;
             }
         }
-        self.state.modal_active = self.blocked.is_some() || self.state.popup.is_some();
+        self.state.modal_active |= self.blocked.is_some() || self.state.popup.is_some();
+        self.state.focus_at_frame_start = Some(self.state.focus);
         // The finished accessibility tree, with focus as it stands after this frame's keys.
         let mut tree = std::mem::take(&mut self.state.a11y);
         for n in &mut tree {
@@ -2577,7 +2654,13 @@ pub fn place_tip((mx, my): (f32, f32), (w, h): (f32, f32), avoid: Option<Rect>, 
 }
 
 fn blink(time: f64) -> bool {
-    (time * 1.6).fract() < 0.6
+    (time * 1.6).rem_euclid(1.0) < 0.6
+}
+
+fn next_blink_delay(time: f64) -> f64 {
+    let phase = (time * 1.6).rem_euclid(1.0);
+    let to_edge = if phase < 0.6 { 0.6 - phase } else { 1.0 - phase };
+    (to_edge / 1.6 + 0.005).clamp(0.02, 0.5)
 }
 
 #[cfg(test)]
@@ -2605,7 +2688,7 @@ mod tip_tests {
         frame(&mut state, &back);
         assert_eq!(state.focus, Some(3), "Shift-Tab wraps from the first field to the last");
         frame(&mut state, &Input::default());
-        assert!(state.fields.is_empty() && state.tab_move.is_none());
+        assert!(state.fields.is_empty());
     }
 
     #[test]

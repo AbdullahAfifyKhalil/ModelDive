@@ -47,7 +47,7 @@ impl Studio {
     pub fn ask_about_view(&mut self) {
         let view = self.current();
         let context = self.view_context(view);
-        let name = crate::lang::tr_dyn(view);
+        let name = crate::lang::tr_dyn(crate::shell::sidebar::display_name(view));
         let attach = (!context.is_empty()).then(|| (trf("{} view", &[&name]), context));
         self.ctx.ask_draft = Some((trf("Explain what the {} view is showing me.", &[&name]), attach));
     }
@@ -120,9 +120,13 @@ pub fn ask_button(ui: &mut Ui, r: Rect, look: Look, label: &str, tip: &str) -> b
     let dot_x = if ui.state.rtl { r.x + 9.0 } else { r.right() - 9.0 };
     match look {
         Look::Thinking => {
-            let k = (ui.input.time * 3.0).sin() as f32 * 0.5 + 0.5;
-            ui.canvas.fill_circle(dot_x, r.y + 8.0, 2.5 + k * 1.5, Color::WHITE.with_alpha(0.55 + 0.45 * k));
-            ui.state.animating = true;
+            if ui.state.reduced_motion {
+                ui.canvas.fill_circle(dot_x, r.y + 8.0, 3.2, Color::WHITE.with_alpha(0.85));
+            } else {
+                let k = (ui.input.time * 3.0).sin() as f32 * 0.5 + 0.5;
+                ui.canvas.fill_circle(dot_x, r.y + 8.0, 2.5 + k * 1.5, Color::WHITE.with_alpha(0.55 + 0.45 * k));
+                ui.state.animating = true;
+            }
         }
         Look::NeedsSetup => ui.canvas.fill_circle(dot_x, r.y + 8.0, 3.5, t.warning),
         _ => {}
@@ -136,12 +140,13 @@ pub fn ask_button(ui: &mut Ui, r: Rect, look: Look, label: &str, tip: &str) -> b
 
 /// Its tooltip for a state.
 pub fn ask_tip(look: Look) -> String {
-    match look {
+    let raw = match look {
         Look::Closed => tr("Ask AI about the model and this screen (⌘J)"),
         Look::Open => tr("Hide the assistant (⌘J)"),
         Look::Thinking => tr("The assistant is working… (⌘J)"),
         Look::NeedsSetup => tr("The assistant needs an API key or the open model (⌘J)"),
-    }
+    };
+    crate::lang::shortcuts(&raw)
 }
 
 /// Where the assistant's buttons and the panel's parts were drawn last, in points (scripted

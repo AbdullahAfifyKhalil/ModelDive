@@ -31,12 +31,12 @@ pub fn suggestions(h: &Here) -> Vec<String> {
             v.push(trf("What does layer {} head {} do?", &[&l, &hd]));
         }
         "Logit lens" => v.push(tr("At which layer does the model settle on its answer?")),
-        "Tensors" | "Weights" | "Health" => v.push(tr("Are there unusual weights or outliers in this model?")),
+        "Tensors" | "Health" => v.push(tr("Are there unusual weights or outliers in this model?")),
         "Benchmark" => v.push(tr("Run a short benchmark and explain the wrong answers.")),
         "Overview" => v.push(tr("What kind of model is this, and how is it built?")),
         _ => {}
     }
-    v.push(trf("Explain what the {} view is showing me.", &[&tr_dyn(&h.view)]));
+    v.push(trf("Explain what the {} view is showing me.", &[&tr_dyn(crate::shell::sidebar::display_name(&h.view))]));
     match kind {
         ModelKind::TextGeneration => {
             v.push(tr("Run the model on “The capital of France is” and show me where it decides the answer."));

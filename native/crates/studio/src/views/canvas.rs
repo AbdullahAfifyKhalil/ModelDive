@@ -18,7 +18,7 @@ use modeldive_ui::{ButtonKind, Font, Key, Ui};
 
 use super::{ActionSpec, Section, View};
 use crate::catalog::Capability;
-use crate::components::{disclosure_toggle, disclosure_width, pill_width, small_pill};
+use crate::components::{pill_width, small_pill};
 use crate::lang::{mark, tr, trf};
 use crate::pipeline::exec::{self, Caller, Opts, Report, Shared, Status, Target};
 use crate::pipeline::{self, templates, BlockKind, Group, Node, Pipeline, PortDef, PortTy};
@@ -621,14 +621,8 @@ impl Canvas {
 
     fn toolbar(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let dw = disclosure_width(ui).min(r.w * 0.35);
-        let avail_w = (r.w - dw - 8.0).max(80.0);
-        self.advanced = ctx.settings.advanced_controls;
-        disclosure_toggle(ui, ui.at(r, r.w - dw, dw, r.y + 1.0, (r.h - 2.0).max(24.0)), &mut self.advanced);
-        if self.advanced != ctx.settings.advanced_controls {
-            ctx.settings.advanced_controls = self.advanced;
-            ctx.settings.save_async();
-        }
+        self.advanced = ctx.settings.is_advanced();
+        let avail_w = r.w;
 
         let mut dx = 0.0f32;
         let running = self.running();

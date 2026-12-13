@@ -150,18 +150,22 @@ Usage:
   modeldive gen PATH [seed=S] [z=SPEC] [psi=P] [x=SPEC] [eps=SPEC] [values] [time=N]
                                   A GAN (DCGAN, StyleGAN2) or flow (Glow, RealNVP): sample, encode, log-likelihood
   modeldive clip-tokens FOLDER TEXTS.txt   Token ids of each line (CLIP / SigLIP tokenizers)
-  modeldive audio transcribe|classify|embed PATH AUDIO …   Speech & audio models (Whisper, Wav2Vec2, AST)
-  modeldive sd PATH PROMPT [OUT.png] …                     Diffusion / flow image generation (SD, SD3, Flux)
+  modeldive audio PATH INPUT [timestamps] [lang=xx] [translate] [out=FILE.wav] [dump=DIR]
+                                  Speech & audio models (Whisper, Wav2Vec2, AST, VITS, MusicGen, CLAP)
+  modeldive sd PATH OUT.png ['{json}']                     Diffusion / flow image generation (SD, SD3, Flux)
   modeldive rl PATH …                                      Reinforcement-learning policy inspection
   modeldive forecast PATH SERIES …                         Time-series forecasting (Chronos, PatchTST, …)
-  modeldive encode PATH TEXT …                             Text encoder embeddings (BERT, RoBERTa, …)
-  modeldive score PATH QUERY DOC …                         Cross-encoder / reranker / NLI scoring
-  modeldive t2t PATH TEXT …                                Seq2seq / encoder-decoder generation (T5, BART)
-  modeldive hub search|info|files|pull|cache …             Hugging Face Hub browser and cache tools
-  modeldive kaggle search|info|files|pull|cache …          Kaggle Models browser and cache tools
-  modeldive algo list|run|fit …                            Built-in algorithm catalog and complexity fitting
-  modeldive pipeline list|show|run|export …                Visual & scripted capability pipelines (.mdpipe)
-  modeldive snapshot [MODEL] [VIEW] [OUT.png] [--theme light|dark|system] [WxH]
+  modeldive encode PATH TEXT [PAIR]                        Text encoder embeddings & pair scoring (BERT, RoBERTa, …)
+  modeldive score HYP.txt REF.txt                          BLEU, chrF and ROUGE of line-aligned hypothesis/reference files
+  modeldive t2t PATH TEXT ['{json}']                       Seq2seq / encoder-decoder generation (T5, BART)
+  modeldive hub search|info|open|tensor|compare|fetch|family|keep …
+                                  Hugging Face Hub browser, remote streaming and cache tools
+  modeldive kaggle search|info|open|download|whoami …      Kaggle datasets, models and competitions
+  modeldive algo list|table|show|run|race|scaling|add|catalog|import|rooms …
+                                  Built-in algorithm catalog and empirical complexity fitting
+  modeldive pipeline run|validate|export|script|templates …
+                                  Visual & scripted capability pipelines (.mdpipe)
+  modeldive snapshot [MODEL|-] [VIEW] [OUT.png] [--theme light|dark|system] [WxH]
                                   Render a Studio view off-screen to a PNG file
   modeldive bench PATH SUITE [N] [hf|FILE]                 Run a built-in benchmark suite on a model
   modeldive ask BASE_URL MODEL QUESTION [anthropic] [tools]
@@ -181,7 +185,7 @@ Usage:
                                   Manage the app bearer token and scoped client tokens
   modeldive inspect|interp|edit …
                                   Interpretability, probing, circuits and weight editing (see below)
-  modeldive quantize|imatrix|kld|merge|lora|cast|meta|spectra …
+  modeldive quantize|mlx|hfquant|imatrix|kld|merge|lora|cast|meta|spectra|estimate …
                                   Weights tools (see below)
 ";
 
@@ -768,7 +772,8 @@ fn run(args: &[String]) -> Result<Json> {
             //   modeldive snapshot PATH VIEW OUT.png [--theme light|dark|system] [dark|light] [WxH]
             // No theme: the saved appearance setting (System draws light off screen).
             // PATH "-": nothing open (the Architecture map's examples, the welcome).
-            let model = if arg(args, 1)? == "-" { None } else { Some(path(1)?) };
+            let model_arg = arg(args, 1)?;
+            let model = if model_arg == "-" || model_arg.is_empty() { None } else { Some(path(1)?) };
             let view = arg(args, 2)?.to_string();
             let out = arg(args, 3)?.to_string();
             let theme = args.iter().position(|a| a == "--theme").and_then(|i| args.get(i + 1)).map(|s| s.as_str()).or_else(|| args.iter().map(|s| s.as_str()).find(|a| *a == "dark" || *a == "light"));
@@ -1036,6 +1041,7 @@ fn subcommand_help(cmd: &str) -> String {
         "inspect" => return inspect_cmd::HELP.into(),
         "interp" => return interp_cmd::HELP.into(),
         "edit" => return edit_cmd::HELP.into(),
+        "data" => return data_cmd::HELP.into(),
         "quantize" | "mlx" | "hfquant" | "vision-fidelity" | "audio-fidelity" | "imatrix" | "kld" | "merge" | "lora" | "cast" | "meta" | "spectra" | "estimate" => {
             return format!("{}\n", weights_cmd::USAGE);
         }
@@ -1076,7 +1082,7 @@ fn check_subcommand_flags(args: &[String]) -> Result<Option<String>> {
         "snapshot" => (&["--theme"], &[]),
         "classify" => (&["--pixels"], &[]),
         "watch" => (&["--model"], &[]),
-        "pipeline" => (&["--template", "--out", "--set", "--target", "--node", "--script"], &["--json", "--no-store"]),
+        "pipeline" => (&["--template", "--out", "--set", "--target", "--node", "--script"], &["--no-store"]),
         "clip" => (&["--image", "--pixels", "--text", "--ids", "--tokens"], &[]),
         _ => (&[], &[]),
     };

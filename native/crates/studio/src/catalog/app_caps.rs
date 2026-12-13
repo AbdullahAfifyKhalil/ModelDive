@@ -525,9 +525,9 @@ fn set_setting(st: &mut Studio, key: &str, v: &Json) -> Result<(), CallError> {
     match key {
         "appearance" => s.appearance = (num()? as usize).min(2),
         "threads" => s.threads = num()?.clamp(0.0, 512.0) as usize,
-        "temperature" => s.temperature = num()?.clamp(0.0, 5.0) as f32,
+        "temperature" => s.temperature = num()?.clamp(0.0, 2.0) as f32,
         "max_tokens" => s.max_tokens = num()?.clamp(1.0, 32768.0) as usize,
-        "live_pace" => s.live_pace = num()?.clamp(0.0, 10.0) as usize,
+        "live_pace" => s.live_pace = num()?.clamp(0.0, 6.0) as usize,
         "live_guesses" => s.live_guesses = num()?.clamp(0.0, 2.0) as usize,
         "record_fps" => s.record_fps = num()?.clamp(10.0, 60.0) as usize,
         "record_scale" => s.record_scale = num()?.clamp(0.0, 1.0) as usize,
@@ -547,7 +547,10 @@ fn set_setting(st: &mut Studio, key: &str, v: &Json) -> Result<(), CallError> {
             s.western_digits = flag()?;
             crate::lang::set_western_digits(s.western_digits);
         }
-        "hub_cache_mb" => s.hub_cache_mb = num()?.clamp(0.0, 1.0e6) as usize,
+        "hub_cache_mb" => {
+            s.hub_cache_mb = num()?.clamp(0.0, 1.0e6) as usize;
+            s.apply_hub();
+        }
         "api_enabled" => s.api_enabled = flag()?,
         "api_port" => s.api_port = num()?.clamp(1024.0, 65535.0) as u16,
         _ => return Err(CallError::bad(format!("{key} cannot be set through the API"))),

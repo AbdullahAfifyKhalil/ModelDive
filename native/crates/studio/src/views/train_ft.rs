@@ -18,7 +18,7 @@ use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::stat;
-use crate::components::{act, disclosure_toggle, disclosure_width, pill_width, small_pill};
+use crate::components::{act, pill_width, small_pill};
 use crate::finetune_job::{self, Msg, Plan};
 use crate::jobs::{Job, Stream};
 use crate::lang::{mark, tr, trf};
@@ -427,19 +427,10 @@ impl FineTune {
         ui.scroll(id("ft-recipe-scroll"), inner_box, |ui, inner| {
         let lw = if inner.w < 300.0 { 92.0 } else { 120.0 };
         let mut y = inner.y;
-        // Progressive disclosure strip + 1-click starter recipes.
-        let dw = disclosure_width(ui).min(inner.w);
-        let title_w = (inner.w - dw - 8.0).max(0.0);
-        if title_w > 60.0 {
-            ui.label(ui.at(inner, 0.0, title_w, y + 4.0, 20.0), &tr("Quick recipes"), 12.0, Font::Medium, t.ink2);
-        }
-        self.advanced = ctx.settings.advanced_controls;
-        disclosure_toggle(ui, ui.at(inner, inner.w - dw, dw, y, 26.0), &mut self.advanced);
-        if self.advanced != ctx.settings.advanced_controls {
-            ctx.settings.advanced_controls = self.advanced;
-            ctx.settings.save_async();
-        }
-        y += 32.0;
+        // 1-click starter recipes (global Simple/Advanced mode controls detailed knobs below).
+        self.advanced = ctx.settings.is_advanced();
+        ui.label(ui.at(inner, 0.0, inner.w, y + 4.0, 20.0), &tr("Quick recipes"), 12.0, Font::Medium, t.ink2);
+        y += 28.0;
         const PRESETS: [(&str, usize, &str, &str, &str, &str); 4] = [
             (mark("Fast LoRA"), 0, "8", "16", "0.0002", "100"),
             (mark("Balanced LoRA"), 0, "16", "32", "0.0002", "200"),

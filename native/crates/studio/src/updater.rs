@@ -38,6 +38,99 @@ pub struct ReleaseInfo {
     pub notes: String,
 }
 
+impl ReleaseInfo {
+    /// True when this release includes both a trusted installer for the running OS/arch and
+    /// `SHA256SUMS.txt`, so 1-click verified download & install can run in-app.
+    pub fn can_auto_install(&self) -> bool {
+        self.asset_name.is_some()
+            && self.asset_url.as_deref().is_some_and(is_trusted_release_url)
+            && self.checksums_url.as_deref().is_some_and(is_trusted_release_url)
+    }
+
+    /// Clean one-line plain-text highlight extracted from GitHub release notes (for the banner).
+    pub fn summary_line(&self) -> String {
+        for raw in self.notes.lines() {
+            let line = raw.trim();
+            if line.is_empty()
+                || line.starts_with('#')
+                || line.starts_with("<!--")
+                || line.starts_with("```")
+                || line.starts_with("|")
+                || line.starts_with("---")
+            {
+                continue;
+            }
+            let stripped = line
+                .trim_start_matches(['-', '*', '•', '>'])
+                .trim()
+                .replace("**", "")
+                .replace('`', "");
+            if stripped.len() < 8 {
+                continue;
+            }
+            let low = stripped.to_ascii_lowercase();
+            if low.starts_with("full changelog") || low.starts_with("sha256") || low.starts_with("checksums") {
+                continue;
+            }
+            let mut out: String = stripped.chars().take(120).collect();
+            if stripped.chars().count() > 120 {
+                out.push('…');
+            }
+            return out;
+        }
+        String::new()
+    }
+
+    pub fn to_json(&self) -> Json {
+        let mut j = Json::object();
+        j.insert("version", self.version.clone());
+        j.insert("tag", self.tag.clone());
+        j.insert("html_url", self.html_url.clone());
+        if let Some(n) = &self.asset_name {
+            j.insert("asset_name", n.clone());
+        }
+        if let Some(u) = &self.asset_url {
+            j.insert("asset_url", u.clone());
+        }
+        if let Some(sz) = self.asset_size {
+            j.insert("asset_size", sz as i64);
+        }
+        if let Some(c) = &self.checksums_url {
+            j.insert("checksums_url", c.clone());
+        }
+        j.insert("notes", self.notes.clone());
+        j
+    }
+
+    pub fn from_json(j: &Json) -> Option<ReleaseInfo> {
+        let version = j.get("version")?.as_str()?.trim().to_string();
+        let tag = j.get("tag").and_then(Json::as_str).unwrap_or("").trim().to_string();
+        if version.is_empty() {
+            return None;
+        }
+        let html_url = j
+            .get("html_url")
+            .and_then(Json::as_str)
+            .filter(|u| u.starts_with("https://github.com/AbdullahAfifyKhalil/ModelDive/"))
+            .unwrap_or(RELEASES_PAGE)
+            .to_string();
+        let asset_name = j.get("asset_name").and_then(Json::as_str).map(str::to_string);
+        let asset_url = j
+            .get("asset_url")
+            .and_then(Json::as_str)
+            .filter(|u| is_trusted_release_url(u))
+            .map(str::to_string);
+        let asset_size = j.get("asset_size").and_then(Json::as_f64).filter(|v| *v > 0.0).map(|v| v as u64);
+        let checksums_url = j
+            .get("checksums_url")
+            .and_then(Json::as_str)
+            .filter(|u| is_trusted_release_url(u))
+            .map(str::to_string);
+        let notes = j.get("notes").and_then(Json::as_str).unwrap_or("").chars().take(2400).collect();
+        Some(ReleaseInfo { version, tag, html_url, asset_name, asset_url, asset_size, checksums_url, notes })
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct SemVer {
     major: u64,
@@ -263,58 +356,94 @@ fn find_checksums_url(assets: &[Json]) -> Option<String> {
     })
 }
 
-/// Timestamp file storing the last background check (unix seconds) so automatic desktop launch
-/// checks run at most once every 24 hours.
-fn stamp_path() -> PathBuf {
-    crate::settings::dir().join("last_update_check.txt")
+/// Short cooldown (seconds) between consecutive launch checks so rapid restarts don't spam
+/// GitHub, while normal app opens always check via lightweight `If-None-Match` ETag requests.
+pub const LAUNCH_COOLDOWN_SECS: u64 = 60;
+
+/// Interval (seconds) for periodic background monitoring while ModelDive stays open (30 minutes).
+/// Uses HTTP `If-None-Match` (`304 Not Modified`), which does not count against GitHub API limits.
+pub const MONITOR_INTERVAL_SECS: u64 = 30 * 60;
+
+fn cache_path() -> PathBuf {
+    crate::settings::dir().join("release_cache.json")
 }
 
+fn unix_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+#[derive(Debug, Clone, Default)]
+struct ReleaseCache {
+    etag: Option<String>,
+    checked_at: u64,
+    release: Option<ReleaseInfo>,
+}
+
+fn load_cache() -> ReleaseCache {
+    let Ok(text) = std::fs::read_to_string(cache_path()) else {
+        return ReleaseCache::default();
+    };
+    let Ok(j) = Json::parse(&text) else {
+        return ReleaseCache::default();
+    };
+    let etag = j
+        .get("etag")
+        .and_then(Json::as_str)
+        .filter(|e| !e.is_empty() && e.len() <= 256 && !e.contains(['\r', '\n', '\0']))
+        .map(str::to_string);
+    let checked_at = j.get("checked_at").and_then(Json::as_f64).filter(|v| *v >= 0.0).map(|v| v as u64).unwrap_or(0);
+    let release = j.get("release").and_then(ReleaseInfo::from_json);
+    ReleaseCache { etag, checked_at, release }
+}
+
+fn save_cache(cache: &ReleaseCache) {
+    let mut j = Json::object();
+    if let Some(etag) = &cache.etag {
+        j.insert("etag", etag.clone());
+    }
+    j.insert("checked_at", cache.checked_at as i64);
+    if let Some(rel) = &cache.release {
+        j.insert("release", rel.to_json());
+    }
+    let p = cache_path();
+    let _ = modeldive_core::map::atomic_write(&p, j.to_pretty().as_bytes());
+}
+
+/// Immediately return a cached newer GitHub release on startup (so the Update button appears on
+/// Frame 1 even before the network round-trip finishes). Auto-clears once the user has upgraded.
+pub fn load_cached_update() -> Option<ReleaseInfo> {
+    let mut cache = load_cache();
+    if let Some(rel) = &cache.release {
+        if is_newer(&rel.version, env!("CARGO_PKG_VERSION")) {
+            return Some(rel.clone());
+        }
+        cache.release = None;
+        save_cache(&cache);
+    }
+    None
+}
+
+/// True when an automatic check against GitHub Releases should run on app launch.
 pub fn should_auto_check() -> bool {
     if modeldive_core::remote::offline() || std::env::var_os("MODELDIVE_OFFLINE").is_some() {
         return false;
     }
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
-    let last = std::fs::read_to_string(stamp_path())
-        .ok()
-        .and_then(|s| s.trim().parse::<u64>().ok())
-        .unwrap_or(0);
-    now.saturating_sub(last) >= 86_400
+    let cache = load_cache();
+    unix_now().saturating_sub(cache.checked_at) >= LAUNCH_COOLDOWN_SECS
 }
 
-fn record_check_now() {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
-    let p = stamp_path();
-    let _ = modeldive_core::map::atomic_write(&p, now.to_string().as_bytes());
-}
-
-/// Check GitHub Releases for a version newer than `env!("CARGO_PKG_VERSION")`.
-/// Returns `Ok(Some(info))` when an update is available, or `Ok(None)` when already up to date.
-pub fn check_latest() -> Result<Option<ReleaseInfo>, String> {
-    if modeldive_core::remote::offline() || std::env::var_os("MODELDIVE_OFFLINE").is_some() {
-        return Err("Offline mode is enabled".into());
-    }
-    let mut req = http::Get::new(RELEASES_API);
-    req.accept_json = true;
-    req.max_time = 20;
-    let resp = http::get(&req).map_err(|e| e.to_string())?;
-    if resp.status != 200 {
-        return Err(format!("GitHub API returned HTTP {}", resp.status));
-    }
-    record_check_now();
-    let text = String::from_utf8_lossy(&resp.body);
-    let j = Json::parse(&text).map_err(|e| format!("Invalid release metadata: {e}"))?;
+/// Parse GitHub `/releases/latest` JSON into a `ReleaseInfo` if strictly newer than `current_ver`.
+pub fn parse_release_response(text: &str, current_ver: &str) -> Result<Option<ReleaseInfo>, String> {
+    let j = Json::parse(text).map_err(|e| format!("Invalid release metadata: {e}"))?;
     let tag = j.get("tag_name").and_then(Json::as_str).unwrap_or("").trim().to_string();
     if tag.is_empty() {
         return Ok(None);
     }
     let version = tag.trim_start_matches(['v', 'V']).to_string();
-    if !is_newer(&version, env!("CARGO_PKG_VERSION")) {
+    if !is_newer(&version, current_ver) {
         return Ok(None);
     }
     let html_url = j
@@ -329,8 +458,61 @@ pub fn check_latest() -> Result<Option<ReleaseInfo>, String> {
         None => (None, None, None),
     };
     let checksums_url = find_checksums_url(assets);
-    let notes = j.get("body").and_then(Json::as_str).unwrap_or("").chars().take(1200).collect();
+    let notes = j.get("body").and_then(Json::as_str).unwrap_or("").chars().take(2400).collect();
     Ok(Some(ReleaseInfo { version, tag, html_url, asset_name, asset_url, asset_size, checksums_url, notes }))
+}
+
+fn check_latest_inner(use_etag: bool) -> Result<Option<ReleaseInfo>, String> {
+    if modeldive_core::remote::offline() || std::env::var_os("MODELDIVE_OFFLINE").is_some() {
+        return Err("Offline mode is enabled".into());
+    }
+    let mut cache = load_cache();
+    let mut req = http::Get::new(RELEASES_API);
+    req.accept_json = true;
+    req.max_time = 20;
+    if use_etag {
+        req.if_none_match = cache.etag.clone();
+    }
+    let resp = match http::get(&req) {
+        Ok(r) => r,
+        Err(modeldive_core::remote::RemoteError::Unauthorized(msg))
+            if msg.to_ascii_lowercase().contains("rate limit") =>
+        {
+            return Err("GitHub API rate limit reached — try again later.".into());
+        }
+        Err(e) => return Err(e.to_string()),
+    };
+    if resp.status == 304 {
+        cache.checked_at = unix_now();
+        let found = cache.release.clone().filter(|r| is_newer(&r.version, env!("CARGO_PKG_VERSION")));
+        if found.is_none() {
+            cache.release = None;
+        }
+        save_cache(&cache);
+        return Ok(found);
+    }
+    if resp.status != 200 {
+        return Err(format!("GitHub API returned HTTP {}", resp.status));
+    }
+    let text = String::from_utf8_lossy(&resp.body);
+    let found = parse_release_response(&text, env!("CARGO_PKG_VERSION"))?;
+    cache.etag = resp.header("etag").map(str::to_string).or(cache.etag);
+    cache.checked_at = unix_now();
+    cache.release = found.clone();
+    save_cache(&cache);
+    Ok(found)
+}
+
+/// Conditional background check against GitHub Releases (uses `If-None-Match` ETag for free
+/// `304 Not Modified` responses so launch & 30-minute background monitoring stay polite).
+pub fn check_latest_conditional() -> Result<Option<ReleaseInfo>, String> {
+    check_latest_inner(true)
+}
+
+/// Fresh manual check against GitHub Releases for a version newer than `env!("CARGO_PKG_VERSION")`.
+/// Returns `Ok(Some(info))` when an update is available, or `Ok(None)` when already up to date.
+pub fn check_latest() -> Result<Option<ReleaseInfo>, String> {
+    check_latest_inner(false)
 }
 
 /// Private `0700` staging directory inside ModelDive's settings folder (never shared `/tmp`).
@@ -710,8 +892,12 @@ if mv "$target" "$backup"; then
     if mv "$staged" "$target"; then
         if /usr/bin/open -n "$target"; then
             sleep 2
-            if pgrep -f "$target/Contents/MacOS/$exec_name" >/dev/null 2>&1; then
+            if ps -axo args= | grep -F -q -- "$target/Contents/MacOS/$exec_name"; then
                 rm -rf "$backup"
+            else
+                rm -rf "$target"
+                mv "$backup" "$target" 2>/dev/null || true
+                /usr/bin/open -n "$target" 2>/dev/null || true
             fi
         else
             rm -rf "$target"
@@ -981,5 +1167,23 @@ mod tests {
         let vol = "/dev/disk5s1\tApple_APFS\t/Volumes/ModelDive 0.3.0\n";
         assert_eq!(parse_hdiutil_mount_point(vol), Some(PathBuf::from("/Volumes/ModelDive 0.3.0")));
         assert_eq!(parse_hdiutil_mount_point("no mount here\n"), None);
+    }
+
+    #[test]
+    fn release_cache_and_summary_line_work_safely() {
+        let rel = ReleaseInfo {
+            version: "9.9.9".into(),
+            tag: "v9.9.9".into(),
+            html_url: "https://github.com/AbdullahAfifyKhalil/ModelDive/releases/tag/v9.9.9".into(),
+            asset_name: Some("ModelDive-9.9.9-macos-universal.dmg".into()),
+            asset_url: Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v9.9.9/ModelDive-9.9.9-macos-universal.dmg".into()),
+            asset_size: Some(42_000_000),
+            checksums_url: Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v9.9.9/SHA256SUMS.txt".into()),
+            notes: "# Release 9.9.9\n\n- **New onboarding** and `Simple` mode.\n".into(),
+        };
+        assert!(rel.can_auto_install());
+        assert_eq!(rel.summary_line(), "New onboarding and Simple mode.");
+        let back = ReleaseInfo::from_json(&rel.to_json()).expect("roundtrip");
+        assert_eq!(back, rel);
     }
 }

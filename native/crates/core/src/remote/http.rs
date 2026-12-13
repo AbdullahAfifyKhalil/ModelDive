@@ -57,11 +57,13 @@ pub struct Get {
     /// Kaggle credentials as "username:key", sent as HTTP Basic auth only to Kaggle's own hosts
     /// (`kaggle_allowed`), never after a redirect to storage.
     pub basic: Option<String>,
+    /// Optional `If-None-Match` ETag header for conditional GETs (returns `status == 304` on match).
+    pub if_none_match: Option<String>,
 }
 
 impl Get {
     pub fn new(url: &str) -> Get {
-        Get { url: url.to_string(), range: None, token: None, max_time: 120, output: None, accept_json: false, basic: None }
+        Get { url: url.to_string(), range: None, token: None, max_time: 120, output: None, accept_json: false, basic: None, if_none_match: None }
     }
 }
 
@@ -164,14 +166,20 @@ pub fn is_paused() -> bool {
 /// Rolling download throughput in bytes per second across the last 2 seconds.
 /// Returns `0.0` when idle or paused and never blocks on network I/O.
 pub fn transfer_rate_bps() -> f64 {
+    static LAST_RATE_BITS: AtomicU64 = AtomicU64::new(0);
     if is_paused() {
+        LAST_RATE_BITS.store(0, Ordering::Relaxed);
         return 0.0;
     }
     let now = Instant::now();
     let total = TOTAL_RECEIVED.load(Ordering::Relaxed);
     match rate_tracker().try_lock() {
-        Ok(mut rt) => rt.rate_bps(now, total),
-        Err(_) => 0.0,
+        Ok(mut rt) => {
+            let r = rt.rate_bps(now, total);
+            LAST_RATE_BITS.store(r.to_bits(), Ordering::Relaxed);
+            r
+        }
+        Err(_) => f64::from_bits(LAST_RATE_BITS.load(Ordering::Relaxed)),
     }
 }
 
@@ -232,7 +240,7 @@ pub fn token_allowed(url: &str) -> bool {
         return false;
     }
     let host = host_of(url);
-    if host == "127.0.0.1" && std::env::var_os("MODELDIVE_HUB_ENDPOINT").is_some() {
+    if host == "127.0.0.1" && std::env::var("MODELDIVE_HUB_ENDPOINT").is_ok_and(|e| host_of(&e) == "127.0.0.1") {
         return url.starts_with("http://") || url.starts_with("https://");
     }
     url.starts_with("https://") && (host == "huggingface.co" || host.ends_with(".huggingface.co") || host == "hf.co")
@@ -296,14 +304,39 @@ fn force_curl() -> bool {
     std::env::var("MODELDIVE_HTTP").is_ok_and(|v| v == "curl")
 }
 
+struct ReceivingGuard;
+impl Drop for ReceivingGuard {
+    fn drop(&mut self) {
+        RECEIVING.store(0, Ordering::Relaxed);
+    }
+}
+
+fn reject_downgrade(from: &str, to: &str) -> Result<(), RemoteError> {
+    if from.starts_with("https://") && to.starts_with("http://") {
+        return Err(RemoteError::Corrupt(format!("refused HTTPS-to-HTTP redirect to {to}")));
+    }
+    if !(to.starts_with("https://") || to.starts_with("http://")) || to.contains(['\r', '\n', '\0']) || has_userinfo(to) {
+        return Err(RemoteError::Corrupt(format!("unsupported redirect URL {to}")));
+    }
+    Ok(())
+}
+
+fn truncate_back(path: &Path, len: u64) {
+    if let Ok(f) = std::fs::OpenOptions::new().write(true).open(path) {
+        let _ = f.set_len(len);
+    }
+}
+
 /// A request through our own keep-alive client, following redirects. The token goes only to
 /// hops whose host may receive it.
 fn native(get: &Get) -> Result<Response, RemoteError> {
+    let _guard = ReceivingGuard;
     let deadline = Instant::now() + Duration::from_secs(get.max_time.max(5) as u64);
     let limit = match get.range {
         Some((a, b)) => (b.saturating_sub(a) as usize).saturating_add(1).max(16 << 20),
         None => 1 << 30,
     };
+    let initial_host = host_of(&get.url);
     let mut url = get.url.clone();
     let mut hops = Vec::new();
     for _ in 0..9 {
@@ -313,6 +346,11 @@ fn native(get: &Get) -> Result<Response, RemoteError> {
         }
         if get.accept_json {
             extra.push(("Accept".to_string(), "application/json".to_string()));
+        }
+        if host_of(&url) == initial_host {
+            if let Some(etag) = get.if_none_match.as_deref().filter(|e| !e.is_empty() && !e.contains(['\r', '\n', '\0'])) {
+                extra.push(("If-None-Match".to_string(), etag.to_string()));
+            }
         }
         if let (Some(t), true) = (&get.token, token_allowed(&url)) {
             extra.push(("Authorization".to_string(), format!("Bearer {t}")));
@@ -337,15 +375,16 @@ fn native(get: &Get) -> Result<Response, RemoteError> {
         hops.push(raw.headers);
         if (300..400).contains(&raw.status) && raw.status != 304 {
             if let Some(loc) = loc {
-                url = super::conn::join_url(&url, &loc);
+                let next = super::conn::join_url(&url, &loc);
+                reject_downgrade(&url, &next)?;
+                url = next;
                 continue;
             }
         }
-        RECEIVING.store(0, Ordering::Relaxed);
         NATIVE_REQUESTS.fetch_add(1, Ordering::Relaxed);
         return Ok(Response { status: raw.status, hops, body: raw.body, effective_url: url });
     }
-    Err(RemoteError::Network("too many redirects".into()))
+    Err(RemoteError::Corrupt("too many redirects".into()))
 }
 
 fn wait_while_paused(body_path: &Path) -> Result<(), RemoteError> {
@@ -374,9 +413,15 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
             r => return r,
         }
     }
-    super::conn::check_url_ssrf(&get.url)?;
+
+    let _guard = ReceivingGuard;
+    let initial_host = host_of(&get.url);
+    let mut cur_url = get.url.clone();
+    let mut all_hops: Vec<Vec<(String, String)>> = Vec::new();
+    let mut redirects_used = 0usize;
 
     loop {
+        super::conn::check_url_ssrf(&cur_url)?;
         if let Some(out_path) = &get.output {
             wait_while_paused(out_path)?;
         }
@@ -384,7 +429,8 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
         let scratch = Scratch::new().map_err(|e| RemoteError::Io(e.to_string()))?;
         let body_path = get.output.clone().unwrap_or_else(|| scratch.0.join("body"));
         let head_path = scratch.0.join("head");
-        let mut last_len = if get.output.is_some() { std::fs::metadata(&body_path).map(|m| m.len()).unwrap_or(0) } else { 0 };
+        let initial_len = if get.output.is_some() { std::fs::metadata(&body_path).map(|m| m.len()).unwrap_or(0) } else { 0 };
+        let mut last_len = initial_len;
         RECEIVING.store(last_len, Ordering::Relaxed);
         if let Some(cb) = on_bytes {
             cb(last_len);
@@ -393,7 +439,7 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
         let mut last_cb_bytes = last_len;
 
         let mut config = String::new();
-        config.push_str(&format!("url = {}\n", quote(&get.url)));
+        config.push_str(&format!("url = {}\n", quote(&cur_url)));
         config.push_str(&format!("output = {}\n", quote(&body_path.display().to_string())));
         config.push_str(&format!("dump-header = {}\n", quote(&head_path.display().to_string())));
         config.push_str(&format!("header = {}\n", quote(&format!("User-Agent: {USER_AGENT}"))));
@@ -401,11 +447,15 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
         if get.accept_json {
             config.push_str("header = \"Accept: application/json\"\n");
         }
-        if let (Some(t), true) = (&get.token, token_allowed(&get.url)) {
+        if host_of(&cur_url) == initial_host {
+            if let Some(etag) = get.if_none_match.as_deref().filter(|e| !e.is_empty() && !e.contains(['\r', '\n', '\0'])) {
+                config.push_str(&format!("header = {}\n", quote(&format!("If-None-Match: {etag}"))));
+            }
+        }
+        if let (Some(t), true) = (&get.token, token_allowed(&cur_url)) {
             config.push_str(&format!("header = {}\n", quote(&format!("Authorization: Bearer {t}"))));
         }
-        // curl does not pass a custom Authorization header on to another host after a redirect.
-        if let (Some(b), true) = (&get.basic, kaggle_allowed(&get.url)) {
+        if let (Some(b), true) = (&get.basic, kaggle_allowed(&cur_url)) {
             config.push_str(&format!("header = {}\n", quote(&format!("Authorization: {}", basic_header(b)))));
         }
         if let Some((a, b)) = get.range {
@@ -416,7 +466,8 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
         }
         let cfg = scratch.write("curl.cfg", &config).map_err(|e| RemoteError::Io(e.to_string()))?;
         let mut c = Command::new(if cfg!(windows) { "curl.exe" } else { "curl" });
-        c.arg("--silent").arg("--show-error").arg("--proto").arg("=http,https").arg("--proto-redir").arg("=http,https").arg("--location").arg("--max-redirs").arg("8");
+        // Follow redirects manually in Rust so every hop passes SSRF and HTTPS-downgrade checks.
+        c.arg("--silent").arg("--show-error").arg("--proto").arg("=http,https");
         c.arg("--connect-timeout").arg("15").arg("--max-time").arg(get.max_time.to_string()).arg("--config").arg(&cfg);
         c.stdout(Stdio::piped()).stderr(Stdio::piped()).stdin(Stdio::null());
         let mut child = c.spawn().map_err(|e| RemoteError::Io(format!("curl: {e}")))?;
@@ -426,7 +477,6 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
             if crate::stop::requested() {
                 let _ = child.kill();
                 let _ = child.wait();
-                RECEIVING.store(0, Ordering::Relaxed);
                 return Err(RemoteError::Cancelled);
             }
             match child.try_wait() {
@@ -448,8 +498,6 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
                         }
                     }
                     if get.output.is_some() && is_paused() {
-                        // Terminate curl cleanly without removing the `.incomplete` output file;
-                        // once resumed we restart curl which continues via `continue-at = "-"`.
                         let _ = child.kill();
                         let _ = child.wait();
                         if let Ok(m) = std::fs::metadata(&body_path) {
@@ -471,7 +519,6 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
                     std::thread::sleep(Duration::from_millis(15));
                 }
                 Err(e) => {
-                    RECEIVING.store(0, Ordering::Relaxed);
                     return Err(RemoteError::Io(e.to_string()));
                 }
             }
@@ -486,7 +533,6 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
             let cur = m.len();
             if cur > last_len {
                 record_received(cur - last_len);
-                last_len = cur;
             }
             if let Some(cb) = on_bytes {
                 if cur != last_cb_bytes {
@@ -507,20 +553,61 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
             }
         }
         let head = std::fs::read_to_string(&head_path).unwrap_or_default();
-        let (mut status, hops) = parse_headers(&head);
-        if status == 0 {
-            // curl exit codes: 6 host, 7 connect, 28 timeout, 35/60 TLS.
-            return Err(match code {
-                6 | 7 | 35 | 56 => RemoteError::Offline(err.trim().to_string()),
-                28 => RemoteError::Timeout,
-                _ => RemoteError::Network(format!("curl {code}: {}", err.trim())),
-            });
+        let (mut status, mut hops) = parse_headers(&head);
+
+        // Never let HTTP redirect or 4xx/5xx error response bodies corrupt an `.incomplete` output file.
+        let is_redirect = (300..400).contains(&status) && status != 304;
+        if get.output.is_some() && (status >= 400 || is_redirect) {
+            truncate_back(&body_path, initial_len);
         }
+
+        // Check curl exit code BEFORE accepting any response (catches mid-stream truncation 18,
+        // write error 23, timeout 28, recv error 56, TLS error 60 even after 200/206 headers arrived).
+        if code != 0 {
+            let already_done_416 = get.output.is_some() && status == 416 && initial_len > 0 && {
+                let probe = Response { status, hops: hops.clone(), body: Vec::new(), effective_url: cur_url.clone() };
+                probe.total_size() == Some(initial_len)
+            };
+            if !already_done_416 {
+                return Err(match code {
+                    6 | 7 | 35 | 56 | 60 => RemoteError::Offline(err.trim().to_string()),
+                    23 => RemoteError::Io(format!("curl write error: {}", err.trim())),
+                    28 => RemoteError::Timeout,
+                    47 => RemoteError::Corrupt("too many redirects".into()),
+                    _ => RemoteError::Network(format!("curl {code}: {}", err.trim())),
+                });
+            }
+        }
+        if status == 0 {
+            return Err(RemoteError::Network(format!("curl empty status ({code}): {}", err.trim())));
+        }
+
+        let loc = hops.last().and_then(|h| h.iter().find(|(k, _)| k == "location").map(|(_, v)| v.clone()));
+        all_hops.append(&mut hops);
+        if is_redirect {
+            if let Some(loc) = loc {
+                if redirects_used >= 8 {
+                    return Err(RemoteError::Corrupt("too many redirects".into()));
+                }
+                let next = super::conn::join_url(&cur_url, &loc);
+                reject_downgrade(&cur_url, &next)?;
+                cur_url = next;
+                redirects_used += 1;
+                continue;
+            }
+        }
+
         let body = if get.output.is_some() { Vec::new() } else { std::fs::read(&body_path).unwrap_or_default() };
-        let resp = Response { status, hops, body, effective_url: effective_url.trim().to_string() };
+        let eff = effective_url.trim();
+        let resp = Response {
+            status,
+            hops: all_hops,
+            body,
+            effective_url: if eff.is_empty() { cur_url } else { eff.to_string() },
+        };
         // Resuming an `.incomplete` file that already had every byte on disk returns 416 with
         // `Content-Range: bytes */<size>`; treat that as already complete.
-        if get.output.is_some() && status == 416 && last_len > 0 && resp.total_size() == Some(last_len) {
+        if get.output.is_some() && status == 416 && initial_len > 0 && resp.total_size() == Some(initial_len) {
             status = 200;
             return Ok(Response { status, ..resp });
         }
@@ -581,7 +668,7 @@ fn snippet(body: &[u8]) -> String {
 fn classify(r: Response) -> Result<Response, RemoteError> {
     let gated = r.header("x-error-code").map(str::to_string);
     match r.status {
-        200..=299 => Ok(r),
+        200..=299 | 304 => Ok(r),
         401 | 403 => {
             let msg = snippet(&r.body);
             let code = gated.unwrap_or_default();

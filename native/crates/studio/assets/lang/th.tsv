@@ -595,7 +595,6 @@ scroll to read back · hover a token for its choices	เลื่อนเพื
 sees the whole picture	มองเห็นทั้งภาพ
 singular value	ค่าเอกฐาน
 some	บางส่วน
-space plays and pauses · ← → step · Home / End jump · 1–4 switch views	Space เล่นและหยุดชั่วคราว · ← → ทีละขั้น · Home / End กระโดด · 1–4 สลับมุมมอง
 speed	ความเร็ว
 stars	ดาว
 stream size {}	ขนาดสตรีม {}
@@ -615,7 +614,6 @@ token {} · {}% sure · {} bits of doubt\n{}	โทเค็น {} · มั่�
 token {}: “{}” · {}% sure	โทเค็น {}: “{}” · มั่นใจ {}%
 trail	ร่องรอย
 translate into English	แปลเป็นภาษาอังกฤษ
-turn on guesses above	เปิดการทายด้านบน
 unknown	ไม่ทราบ
 unsure tokens · {}	โทเค็นที่ไม่แน่ใจ · {}
 warning	คำเตือน
@@ -5896,7 +5894,6 @@ Investigate	สืบสวน
 Look for personal data	ค้นหาข้อมูลส่วนบุคคล
 Look for relatives on this computer	ค้นหาญาติในคอมพิวเตอร์เครื่องนี้
 Newcomer	มือใหม่
-No probe runs yet. Train probes in Understand → Probes; their statistics appear here.	ยังไม่มีการรันโพรบ ฝึกโพรบใน Understand → Probes สถิติจะแสดงที่นี่
 No runs recorded yet	ยังไม่มีการบันทึกการรัน
 On the screen now	บนหน้าจอตอนนี้
 Open a model to investigate it.	เปิดโมเดลเพื่อสืบสวน
@@ -10053,3 +10050,201 @@ workspace selection	ตัวเลือกพื้นที่ทำงาน
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (เสียง–ข้อความแบบ zero-shot ด้วย HTSAT + RoBERTa) รวมถึงการจำแนกและเอ็มเบ็ดดิงของ wav2vec 2.0 / HuBERT / WavLM ทำงานแบบเนทีฟ ส่วน BEATs และหอคอยเสียงแบบออมนิยังไม่รองรับ
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	โมเดลภาษาสำหรับโปรตีน ดีเอ็นเอ หรือโปรแกรมยีนระดับเซลล์เดี่ยว (ESM-2, Nucleotide Transformer, CellGemma)
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	โมเดลภาษาโปรตีน ESM-2 (masked-LM, คอนแทกต์, สแกนการกลายพันธุ์, เอ็มเบ็ดดิง), ตัวเข้ารหัส DNA/ยีน (DNABERT, Nucleotide Transformer, scBERT) และโมเดลการรบกวนระดับเซลล์เดี่ยว CellGemma ทำงานแบบเนทีฟ ส่วน ESMFold, ESM-1b และ Evo ใช้ตรวจสอบเท่านั้น
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	แผนผังการไหลของข้อมูลจากโทเค็นอินพุตผ่านแต่ละชั้นจนถึงการทายคำถัดไป
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	บัตรประจำตัวของโมเดล: จำนวนพารามิเตอร์ (ค่าน้ำหนัก) และจำนวนชั้นที่ประกอบเป็นสมองของมัน
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI อ่านตัวเลข ไม่ใช่อักษร แต่ละชิ้นสีด้านล่างคือรหัสโทเค็นหนึ่งตัวที่ป้อนเข้าสู่เครือข่าย
+Active workspace modules	โมดูลพื้นที่ทำงานที่เปิดใช้งาน
+All 92 views, full controls, and telemetry in the top and status bars.	ครบทั้ง 92 มุมมอง การควบคุมเต็มรูปแบบ และข้อมูลระบบบนแถบด้านบนและแถบสถานะ
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	โปรตีน 3 มิติ AlphaFold, จีโนมิกส์, ชุดข้อมูล, ชุดข้อมูล 3 มิติ และการบันทึก
+Attention & Inside Layers	Attention และชั้นภายใน
+Back to Overview	กลับไปที่ภาพรวม
+Balanced	สมดุล
+Beginner guides	คู่มือผู้เริ่มต้น
+Bio & Science	ชีวภาพและวิทยาศาสตร์
+Bioinformatics & Science	ชีวสารสนเทศและวิทยาศาสตร์
+Bioinformatics & science	ชีวสารสนเทศและวิทยาศาสตร์
+Brighter squares show which earlier words the model looked back at to understand the current word.	ช่องที่สว่างกว่าแสดงว่าโมเดลย้อนกลับไปดูคำก่อนหน้าคำใดเพื่อทำความเข้าใจคำปัจจุบัน
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	ดูการ์ดแอนิเมชันเรื่องโทเค็น, attention, ค่าน้ำหนัก, softmax และแนวคิด ML กว่า 100 เรื่อง
+Build & Train	สร้างและฝึกสอน
+Build a Net	สร้างเครือข่าย
+Build, Quantise & Train	สร้าง ควอนไทซ์ และฝึกสอน
+Builder	ผู้พัฒนา
+Building with AI	สร้างแอปด้วย AI
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	AI สาธิตออฟไลน์ในตัวและโมเดลขนาดกะทัดรัด 0.5B–3B จะทำงานได้อย่างราบรื่น
+Calm	ช้าสบาย
+Calm, focused workspace with essential tools — zero distractions.	พื้นที่ทำงานที่สงบและโฟกัสพร้อมเครื่องมือสำคัญ — ไร้สิ่งรบกวน
+Changes preview live right behind this window — switch anything anytime.	แสดงตัวอย่างการเปลี่ยนแปลงสดด้านหลังหน้าต่างนี้ — เปลี่ยนได้ทุกเมื่อ
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	แชท, กาแล็กซีสด, ระบบและฮาร์ดแวร์, เบนช์มาร์ก และเซิร์ฟเวอร์ API ในเครื่อง
+Check Hardware	ตรวจสอบฮาร์ดแวร์
+Check hardware fit, quantise to smaller sizes, train & fine-tune	ตรวจความพร้อมฮาร์ดแวร์ ย่อขนาดด้วยการควอนไทซ์ ฝึกสอนและปรับแต่ง
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	ตรวจสอบว่าโมเดลนี้ใส่ใน RAM และ GPU ของเครื่องคุณได้อย่างสบายก่อนรันหรือฝึกสอนหรือไม่
+Choose which screen opens right after setup.	เลือกหน้าจอที่จะเปิดทันทีหลังตั้งค่าเสร็จ
+Choose which toolkits stay visible in Simple mode and on Home.	เลือกชุดเครื่องมือที่จะแสดงในโหมดเรียบง่ายและหน้าหลัก
+Continue	ดำเนินการต่อ
+Creative	สร้างสรรค์
+Creativity	ความคิดสร้างสรรค์
+Current profile: {} · {} — click to re-run setup	โปรไฟล์ปัจจุบัน: {} · {} — คลิกเพื่อตั้งค่าใหม่
+Customise what you need	ปรับแต่งตามความต้องการของคุณ
+Details	รายละเอียด
+Detected hardware	ฮาร์ดแวร์ที่ตรวจพบ
+Dismiss for now	ซ่อนไว้ก่อน
+Download on GitHub	ดาวน์โหลดบน GitHub
+Download package directly from GitHub Releases	ดาวน์โหลดแพ็กเกจโดยตรงจาก GitHub Releases
+Download, verify SHA-256, and install ModelDive v{}	ดาวน์โหลด ตรวจสอบ SHA-256 และติดตั้ง ModelDive v{}
+Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	ลากเพื่อหมุนโมเดล 3 มิติของชั้นเครือข่าย แต่ละบล็อกเรืองแสงคือเทนเซอร์จริงในไฟล์
+Each token lives as a point in space — words with similar meanings sit close together.	แต่ละโทเค็นคือจุดหนึ่งในปริภูมิ — คำที่มีความหมายใกล้เคียงกันจะอยู่ใกล้กัน
+Enable layer guesses	เปิดการทายผลแต่ละเลเยอร์
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	ทุกสูตรที่นี่เชื่อมโยงกับตัวเลขจริงจากโมเดลที่เปิดอยู่ — สลับแท็บเพื่อไล่ดูคณิตศาสตร์ทีละขั้น
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	ทุกอย่างด้านล่างปรับให้เหมาะกับงานและอุปกรณ์นี้แล้ว — เปิดตั้งค่าใหม่ได้ทุกเมื่อ
+Experience	ระดับประสบการณ์
+Explain this term simply with a concrete example.	อธิบายคำนี้แบบเข้าใจง่ายพร้อมตัวอย่างที่ชัดเจน
+Explore 100+ visual AI glossary cards and animated ML algorithms	สำรวจการ์ดคำศัพท์ AI แบบภาพกว่า 100 ใบและอัลกอริทึม ML แบบเคลื่อนไหว
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	สำรวจโปรตีน 3 มิติ AlphaFold จีโนมิกส์ ชุดข้อมูล และโมเดลเซลล์เดี่ยว
+Explore architecture maps, attention, logit lens & layer diagnostics	สำรวจแผนที่สถาปัตยกรรม, attention, logit lens และการวินิจฉัยชั้น
+Focused	แม่นยำ
+Follow every predicted word and probability in slow motion	ติดตามทุกคำที่ทำนายและความน่าจะเป็นแบบสโลว์โมชัน
+Full speed	เต็มความเร็ว
+GPU · {}	GPU · {}
+Goal	เป้าหมาย
+Great for 1B–8B local models and smooth interactive inspections.	เหมาะสำหรับโมเดลในเครื่องขนาด 1B–8B และการสำรวจเชิงโต้ตอบที่ลื่นไหล
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	บทเรียนโต้ตอบแบบมีผู้นำทาง พจนานุกรมภาพ สมอง AI สด และอัลกอริทึม ML
+Hide beginner guides (turn back on anytime in Settings)	ซ่อนคู่มือผู้เริ่มต้น (เปิดใหม่ได้ทุกเมื่อในการตั้งค่า)
+Hover the grid to see which earlier words the model focused on when picking the next word.	ชี้เมาส์บนตารางเพื่อดูว่าโมเดลโฟกัสคำก่อนหน้าใดตอนเลือกคำถัดไป
+How Words Become Numbers	คำกลายเป็นตัวเลขได้อย่างไร
+How an AI thinks (5-min lab)	AI คิดอย่างไร (แล็บ 5 นาที)
+How familiar are you with ML & AI?	คุณคุ้นเคยกับ ML และ AI แค่ไหน?
+How fast words stream while watching the model think.	ความเร็วในการแสดงคำขณะดูโมเดลกำลังคิด
+Hub cache	แคช Hub
+Inspect & Debug	ตรวจสอบและดีบัก
+Inspect & Interpret	ตรวจสอบและตีความ
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	ตรวจดูโครงสร้างโปรตีน 3 มิติ AlphaFold และโมเดล AI ชีวภาพบนเครื่องของคุณโดยตรง
+Installed v{} → latest v{} on GitHub Releases	ติดตั้งแล้ว v{} → ล่าสุด v{} บน GitHub Releases
+Interactive Course & ML Algorithms	คอร์สโต้ตอบและอัลกอริทึม ML
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	บทเรียนโต้ตอบ, อภิธานศัพท์, อธิบายหน้าจอ, แล็บแนะนำ และ 1,041 อัลกอริทึม
+Just starting out	เพิ่งเริ่มต้น
+Learn & Interactive Labs	การเรียนรู้และแล็บโต้ตอบ
+Learn ML & AI	เรียนรู้ ML & AI
+Learn ML math & algorithms visually	เรียนคณิตศาสตร์และอัลกอริทึม ML แบบเห็นภาพ
+Learn how ML & AI work	เรียนรู้วิธีการทำงานของ ML และ AI
+Learning & studying	กำลังเรียนและศึกษา
+Live token speed	ความเร็วโทเคนแบบสด
+Look inside & debug models	ดูข้างในและดีบักโมเดล
+ML & AI	ML & AI
+ML Algorithms	อัลกอริทึม ML
+MP4 recording is currently available on macOS	การบันทึกวิดีโอ MP4 รองรับเฉพาะบน macOS ในขณะนี้
+Maximise	ขยายใหญ่สุด
+Maximum local disk space used to cache streamed Hugging Face weights.	พื้นที่ดิสก์ในเครื่องสูงสุดสำหรับแคชค่าน้ำหนักที่สตรีมจาก Hugging Face
+Mechanistic interpretability, tensors, circuits & full controls	การตีความเชิงกลไก เทนเซอร์ วงจร และการควบคุมครบชุด
+Meet a Neural Network	ทำความรู้จักโครงข่ายประสาท
+Minimise	ย่อเล็กสุด
+ModelDive v{} is available	มี ModelDive v{} พร้อมใช้งานแล้ว
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	ตรวจสอบ GitHub Releases เมื่อเปิดแอปและในพื้นหลังเพื่อหาเวอร์ชันใหม่ของ ModelDive
+More sampling controls (Advanced)	การควบคุมการสุ่มเพิ่มเติม (ขั้นสูง)
+NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	ตรวจพบ GPU ของ NVIDIA แต่ไม่พบไดรเวอร์ NVIDIA CUDA โปรดติดตั้งไดรเวอร์ NVIDIA และ CUDA Toolkit เพื่อเปิดใช้การเร่งความเร็วด้วย GPU
+NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	ตรวจพบไดรเวอร์ NVIDIA (CUDA {}) แต่ไม่พบไลบรารี CUDA cuBLAS โปรดติดตั้ง NVIDIA CUDA Toolkit เพื่อเปิดใช้การเร่งความเร็วด้วย GPU
+New to ML & AI — plain-English guides, calm layout, no jargon	มือใหม่ ML & AI — คำอธิบายเข้าใจง่าย หน้าตาสงบ ไร้ศัพท์ยาก
+Next: Attention	ถัดไป: Attention
+Next: Logit lens	ถัดไป: Logit lens
+Next: State	ถัดไป: สถานะ
+Next: Tokenizer	ถัดไป: Tokenizer
+Next: Watch Live	ถัดไป: ดูแบบสด
+No dedicated GPU detected — running on CPU	ไม่พบ GPU แยก — กำลังทำงานบน CPU
+No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	ยังไม่มีผลรันโพรบ ฝึกโพรบใน ตีความ → โพรบเชิงเส้น แล้วสถิติจะปรากฏที่นี่
+Onboarding	ตั้งค่าเริ่มต้น
+Open Architecture Map	เปิดแผนผังสถาปัตยกรรม
+Open GitHub Releases to download this update	เปิด GitHub Releases เพื่อดาวน์โหลดการอัปเดตนี้
+Open Visual Glossary	เปิดพจนานุกรมภาพ
+Open local or Hugging Face models and chat privately on your device	เปิดโมเดลในเครื่องหรือ Hugging Face แล้วแชตแบบส่วนตัวบนอุปกรณ์ของคุณ
+Open my workspace	เปิดพื้นที่ทำงานของฉัน
+Open the AI Assistant panel when I start	เปิดแผงผู้ช่วย AI อัตโนมัติเมื่อเริ่มต้น
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	ภาพรวม, แผนผังสถาปัตยกรรม, ตัวแบ่งคำ, ความสนใจ, เลนส์โลจิต และโลก 3 มิติ
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	แอบดูว่าโมเดลจะเดาอะไรหลังผ่านแต่ละชั้น — ดูคำเดาที่คลุมเครือคมชัดขึ้นเป็นคำตอบ
+Personalise	ปรับแต่งส่วนตัว
+Personalise ModelDive	ปรับแต่ง ModelDive
+Personalise workspace	ปรับแต่งพื้นที่ทำงาน
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	เลือก Gradient Descent, Softmax หรือ K-Means ทางซ้ายแล้วกดเล่นเพื่อดูมันเรียนรู้
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	เลือกโปรไฟล์ด่วน หรือเปิด-ปิดชุดเครื่องมือที่ต้องการในพื้นที่ทำงานของคุณ
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	เลือกอัลกอริทึม ML หรือ CS คลาสสิกทางซ้ายแล้วกดเล่นเพื่อดูทีละขั้น
+Pinned for your goal:	ปักหมุดตามเป้าหมายของคุณ:
+Press Run and watch the AI predict one word at a time with live probability bars.	กดเริ่มแล้วดู AI ทำนายทีละคำพร้อมแท่งความน่าจะเป็นแบบสด
+Primary	หลัก
+Protein language model	โมเดลภาษาโปรตีน
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	การควอนไทซ์ย่อค่าน้ำหนักจาก 16 บิตเหลือ 4 บิต เพื่อให้โมเดลใหญ่รันบนโน้ตบุ๊กทั่วไปได้
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	ควอนไทซ์และแปลงไฟล์, ปรับแต่งและฝึกสอน, ออกแบบสถาปัตยกรรม และเตรียมข้อมูล
+Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	รันตัวช่วยตั้งค่า 3 ขั้นตอนอีกครั้งเพื่อปรับเลย์เอาต์ เป้าหมาย และเครื่องมือเริ่มต้น
+Re-run the customisation wizard to tune modules, theme, language, and layout.	เปิดตัวช่วยปรับแต่งอีกครั้งเพื่อตั้งค่าโมดูล ธีม ภาษา และเลย์เอาต์
+Re-scan hardware	สแกนฮาร์ดแวร์อีกครั้ง
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	พร้อมสำหรับโมเดลในเครื่อง 7B–32B การเร่งความเร็ว GPU และแล็บภาพเต็มรูปแบบ
+Research & deep dives	วิจัยและเจาะลึก
+Researcher	นักวิจัย
+Response style	สไตล์การตอบ
+Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	ตรวจทานการตั้งค่าด้านล่าง สลับระหว่างแบบง่ายและขั้นสูงได้ทุกเมื่อจากแถบด้านบน
+Run & Chat	รันและแชต
+Run & chat with local models	รันและแชตกับโมเดลในเครื่อง
+Run, Chat & Hardware	รัน แชท และฮาร์ดแวร์
+Running protein model…	กำลังรันโมเดลโปรตีน…
+Running, testing and fine-tuning models for real apps	รัน ทดสอบ และปรับแต่งโมเดลสำหรับแอปใช้งานจริง
+SHA-256 verified	ยืนยัน SHA-256 แล้ว
+See how an AI model is built from layers and weights	ดูว่าโมเดล AI สร้างขึ้นจากชั้นและค่าน้ำหนักอย่างไร
+See it think live	ดูมันคิดแบบสด
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	ดูข้อความกลายเป็นโทเค็น ชมการทำนายคำสด ตรวจดู attention และเปิดพจนานุกรมภาพ
+See the Math	ดูคณิตศาสตร์
+See which words the model focuses on as it builds an answer	ดูว่าโมเดลโฟกัสคำไหนขณะสร้างคำตอบ
+Setup	ตั้งค่า
+Shapes your Simple sidebar, Learning Path, and Home workflows.	ปรับแต่งแถบข้างแบบง่าย เส้นทางการเรียนรู้ และเวิร์กโฟลว์หน้าแรกของคุณ
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	แสดงแถบคำอธิบายภาษาง่ายๆ แบบสงบด้านบนมุมมองสำคัญในโหมดง่าย
+Show machine learning & AI algorithms	แสดงอัลกอริทึมแมชชีนเลิร์นนิงและ AI
+Show plain-English beginner guides inside views	แสดงคู่มือผู้เริ่มต้นภาษาง่ายๆ ภายในมุมมองต่างๆ
+Shrink, fine-tune & build	ย่อขนาด ปรับแต่ง และสร้าง
+Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	โหมดง่ายเก็บเครื่องมือประจำวันให้สงบเรียบง่าย ส่วนขั้นสูงปลดล็อกทั้ง 92 มุมมองระดับโปร
+Skip for now	ข้ามไปก่อน
+Skip setup	ข้ามการตั้งค่า
+Skip this version	ข้ามเวอร์ชันนี้
+Snap layers together visually to see how depth and width change model size.	ต่อชั้นเครือข่ายแบบเห็นภาพเพื่อดูว่าความลึกและความกว้างเปลี่ยนขนาดโมเดลอย่างไร
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	วางบล็อกออกแบบโครงข่ายประสาทของคุณเองแล้วเห็นจำนวนพารามิเตอร์และหน่วยความจำทันที
+Start ModelDive in	เริ่ม ModelDive ที่หน้า
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	เริ่มในไม่กี่วินาทีด้วย Demo AI ออฟไลน์ในตัว — ดูโทเค็น การทำนายสด และบทเรียน ML ภาพกว่า 100 บทโดยไม่ต้องตั้งค่า
+Start learning ML & AI — step by step	เริ่มเรียนรู้ ML และ AI — ทีละขั้น
+Start screen	หน้าจอเริ่มต้น
+Start with plain-English animated concept cards — click any ML term to see how it works.	เริ่มจากการ์ดแนวคิดแอนิเมชันภาษาง่ายๆ — คลิกศัพท์ ML คำใดก็ได้เพื่อดูวิธีทำงาน
+Starter Transformer (Demo)	Transformer เริ่มต้น (เดโม)
+Steady	ปานกลาง
+Step through neural network equations at Beginner level with plain explanations.	ไล่ดูสมการโครงข่ายประสาทในระดับผู้เริ่มต้นพร้อมคำอธิบายชัดเจน
+Stream remote models straight from the Hugging Face Hub	สตรีมโมเดลระยะไกลโดยตรงจาก Hugging Face Hub
+Style & pace	สไตล์และจังหวะ
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	สลับทั้งแอปมาระหว่างโหมดง่าย (สงบ เครื่องมือหลัก) และขั้นสูง (ครบ 92 มุมมองระดับโปร)
+Switch to Advanced layout	สลับไปเลย์เอาต์ขั้นสูง
+Switch to Simple layout	สลับไปเลย์เอาต์แบบง่าย
+Taking a course or self-studying — interactive visuals & intuition	กำลังเรียนคอร์สหรือศึกษาด้วยตนเอง — ภาพโต้ตอบและความเข้าใจเชิงสัญชาตญาณ
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	คุยกับโมเดลบนเครื่องของคุณโดยตรง ความสร้างสรรค์ต่ำได้ข้อเท็จจริงแม่นยำ สูงได้ไอเดียหลากหลาย
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	รุ่นนี้มีฟีเจอร์ใหม่ การปรับปรุง และการแก้ไขข้อผิดพลาด คลิก ดูบน GitHub เพื่อดูรายละเอียดทั้งหมด
+This shapes your Simple sidebar and home page so the tools you need are front and centre.	สิ่งนี้จะจัดแถบข้างแบบง่ายและหน้าแรกให้เครื่องมือที่คุณต้องการอยู่ด้านหน้าสุด
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	การฝึกสอนขยับค่าน้ำหนักทีละนิดเพื่อลดความคลาดเคลื่อน (loss) ดูเส้นกราฟลดลง
+Try Chat	ลองแชต
+Try with Instant Demo AI	ลองด้วย Demo AI ทันที
+Tune your style & comfort	ปรับสไตล์และความสบายตา
+Tunes explanation depth, beginner guides, and live token speed.	ปรับความลึกของคำอธิบาย คู่มือผู้เริ่มต้น และความเร็วโทเค็นแบบสด
+Type any sentence and watch text turn into numeric tokens	พิมพ์ประโยคใดก็ได้แล้วดูข้อความกลายเป็นโทเค็นตัวเลข
+Type any sentence to see how an AI splits text into numbered token pieces.	พิมพ์ประโยคใดก็ได้เพื่อดูวิธีที่ AI แบ่งข้อความเป็นชิ้นโทเค็นที่มีหมายเลข
+Understand AI from the inside out	เข้าใจ AI จากข้างในสู่ข้างนอก
+Update	อัปเดต
+Update now	อัปเดตทันที
+Update v{}	อัปเดต v{}
+View on GitHub	ดูบน GitHub
+Visual Glossary	พจนานุกรมภาพ
+Watch Live	ดูแบบสด
+Watch an AI Think Live	ดู AI คิดแบบสด
+Watch app tour	ชมทัวร์แนะนำแอป
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	ชม gradient descent ชั้นประสาท และอัลกอริทึม ML คลาสสิกเคลื่อนไหว — ไม่ต้องดาวน์โหลด
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	ดูโมเดลทำนายทีละคำ — แท่งที่สูงกว่าหมายถึงความมั่นใจในคำนั้นมากกว่า
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	เราจะปรับคำอธิบาย เลย์เอาต์ และความเร็วให้เหมาะกับคุณ — เปลี่ยนใหม่ได้ทุกเมื่อ
+What would you like to do first?	คุณอยากทำอะไรเป็นอย่างแรก?
+What's new	มีอะไรใหม่
+Where ModelDive opens when you launch it without a model file.	หน้าที่ ModelDive จะเปิดเมื่อเริ่มใช้งานโดยไม่มีไฟล์โมเดล
+Workspace layout	เลย์เอาต์พื้นที่ทำงาน
+Workspace modules	โมดูลพื้นที่ทำงาน
+Your workspace is ready	พื้นที่ทำงานของคุณพร้อมแล้ว
+space plays and pauses · ← → step · Home / End jump · 1–{} switch views	สเปซบาร์ เล่น/หยุด · ← → ทีละขั้น · Home / End ข้าม · 1–{} สลับมุมมอง
+v{} → v{}	v{} → v{}
+{} / {} completed	เสร็จแล้ว {} / {}
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O เปิดโมเดล · ⌘K ค้นหาทั้งหมด · ⇧⌘A ง่าย/ขั้นสูง · ⌘\\ แบ่งหน้าจอ · ⌘1–9 ไปมุมมอง · ⌘J ผู้ช่วย

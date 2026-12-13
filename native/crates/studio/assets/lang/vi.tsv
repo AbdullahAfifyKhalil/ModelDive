@@ -595,7 +595,6 @@ scroll to read back · hover a token for its choices	cuộn để đọc lại �
 sees the whole picture	nhìn toàn bộ hình
 singular value	giá trị suy biến
 some	một số
-space plays and pauses · ← → step · Home / End jump · 1–4 switch views	phím cách phát và tạm dừng · ← → từng bước · Home / End nhảy · 1–4 đổi chế độ xem
 speed	tốc độ
 stars	sao
 stream size {}	kích thước luồng {}
@@ -615,7 +614,6 @@ token {} · {}% sure · {} bits of doubt\n{}	token {} · chắc {}% · {} bit ng
 token {}: “{}” · {}% sure	token {}: “{}” · chắc {}%
 trail	vệt
 translate into English	dịch sang tiếng Anh
-turn on guesses above	bật dự đoán ở trên
 unknown	không rõ
 unsure tokens · {}	token không chắc · {}
 warning	cảnh báo
@@ -5896,7 +5894,6 @@ Investigate	Điều tra
 Look for personal data	Tìm dữ liệu cá nhân
 Look for relatives on this computer	Tìm họ hàng trên máy tính này
 Newcomer	Người mới
-No probe runs yet. Train probes in Understand → Probes; their statistics appear here.	Chưa có lần chạy probe nào. Hãy huấn luyện probe trong Hiểu → Probe; thống kê của chúng hiện ở đây.
 No runs recorded yet	Chưa ghi lần chạy nào
 On the screen now	Trên màn hình hiện tại
 Open a model to investigate it.	Mở một mô hình để điều tra.
@@ -10053,3 +10050,201 @@ workspace selection	lựa chọn không gian làm việc
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (âm thanh–văn bản zero-shot HTSAT + RoBERTa) cùng phân loại và nhúng của wav2vec 2.0 / HuBERT / WavLM chạy gốc; BEATs và các tháp âm thanh đa phương thức thì chưa
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Một mô hình ngôn ngữ cho protein, DNA hoặc chương trình gen đơn bào (ESM-2, Nucleotide Transformer, CellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	Các mô hình ngôn ngữ protein ESM-2 (LM che khuất, tiếp xúc, quét đột biến, nhúng), bộ mã hóa DNA/gen (DNABERT, Nucleotide Transformer, scBERT) và mô hình nhiễu loạn đơn bào CellGemma chạy gốc; ESMFold, ESM-1b và Evo chỉ hỗ trợ kiểm tra
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	Bản đồ luồng dữ liệu từ các token đầu vào đi qua từng lớp cho đến dự đoán từ tiếp theo.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Thẻ căn cước của mô hình: bao nhiêu tham số (trọng số) và số lớp xếp chồng tạo nên bộ não của nó.
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI đọc số, không đọc chữ cái. Mỗi mảnh màu bên dưới là một mã token đưa vào mạng.
+Active workspace modules	Mô-đun không gian làm việc đang bật
+All 92 views, full controls, and telemetry in the top and status bars.	Toàn bộ 92 chế độ xem, đầy đủ điều khiển và số liệu đo ở thanh trên cùng và thanh trạng thái.
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Protein 3D AlphaFold, Hệ gen, Bộ dữ liệu, Dữ liệu 3D & Bản ghi
+Attention & Inside Layers	Attention & Các Lớp Bên Trong
+Back to Overview	Quay lại Tổng quan
+Balanced	Cân bằng
+Beginner guides	Hướng dẫn người mới
+Bio & Science	Sinh học & Khoa học
+Bioinformatics & Science	Tin sinh học & Khoa học
+Bioinformatics & science	Tin sinh học & khoa học
+Brighter squares show which earlier words the model looked back at to understand the current word.	Các ô sáng hơn cho thấy mô hình đã nhìn lại những từ trước nào để hiểu từ hiện tại.
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	Xem các thẻ hoạt họa về token, attention, trọng số, softmax và hơn 100 khái niệm ML.
+Build & Train	Xây dựng & Huấn luyện
+Build a Net	Tạo Mạng Nơ-ron
+Build, Quantise & Train	Xây dựng, Lượng tử hóa & Huấn luyện
+Builder	Nhà phát triển
+Building with AI	Xây dựng với AI
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	AI Demo ngoại tuyến tích hợp và các mô hình gọn 0.5B–3B sẽ chạy mượt mà.
+Calm	Chậm rãi
+Calm, focused workspace with essential tools — zero distractions.	Không gian làm việc yên tĩnh, tập trung với công cụ thiết yếu — không gây xao nhãng.
+Changes preview live right behind this window — switch anything anytime.	Thay đổi được xem trước trực tiếp phía sau cửa sổ này — đổi bất cứ lúc nào.
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	Trò chuyện, Thiên hà trực tiếp, Hệ thống & Phần cứng, Benchmark & Máy chủ API cục bộ
+Check Hardware	Kiểm tra Phần cứng
+Check hardware fit, quantise to smaller sizes, train & fine-tune	Kiểm tra phần cứng, lượng tử hóa nhỏ gọn, huấn luyện & tinh chỉnh
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	Kiểm tra xem mô hình này có vừa vặn trong RAM và GPU máy bạn trước khi chạy hay huấn luyện không.
+Choose which screen opens right after setup.	Chọn màn hình mở ra ngay sau khi thiết lập xong.
+Choose which toolkits stay visible in Simple mode and on Home.	Chọn các bộ công cụ hiển thị ở chế độ Đơn giản và Trang chủ.
+Continue	Tiếp tục
+Creative	Sáng tạo
+Creativity	Độ sáng tạo
+Current profile: {} · {} — click to re-run setup	Hồ sơ hiện tại: {} · {} — nhấp để thiết lập lại
+Customise what you need	Tùy chỉnh theo nhu cầu của bạn
+Details	Chi tiết
+Detected hardware	Phần cứng đã phát hiện
+Dismiss for now	Ẩn tạm thời
+Download on GitHub	Tải trên GitHub
+Download package directly from GitHub Releases	Tải gói trực tiếp từ GitHub Releases
+Download, verify SHA-256, and install ModelDive v{}	Tải xuống, xác minh SHA-256 và cài đặt ModelDive v{}
+Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	Kéo để xoay mô hình 3D các lớp mạng. Mỗi khối phát sáng là một tensor thật trong tệp.
+Each token lives as a point in space — words with similar meanings sit close together.	Mỗi token là một điểm trong không gian — các từ gần nghĩa nằm cạnh nhau.
+Enable layer guesses	Bật dự đoán theo tầng
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	Mọi công thức ở đây đều gắn với số liệu thật của mô hình đang mở — chuyển tab để đi từng bước toán học.
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	Mọi thứ bên dưới đã được tinh chỉnh cho nhu cầu và thiết bị này — bạn có thể mở lại bất cứ lúc nào.
+Experience	Kinh nghiệm
+Explain this term simply with a concrete example.	Giải thích thuật ngữ này đơn giản kèm một ví dụ cụ thể.
+Explore 100+ visual AI glossary cards and animated ML algorithms	Khám phá hơn 100 thẻ từ điển AI trực quan và thuật toán ML hoạt họa
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	Khám phá protein 3D AlphaFold, hệ gen, tập dữ liệu & mô hình đơn bào
+Explore architecture maps, attention, logit lens & layer diagnostics	Khám phá sơ đồ kiến trúc, attention, logit lens & chẩn đoán từng lớp
+Focused	Tập trung
+Follow every predicted word and probability in slow motion	Theo dõi từng từ được dự đoán và xác suất của nó ở tốc độ chậm
+Full speed	Tốc độ tối đa
+GPU · {}	GPU · {}
+Goal	Mục tiêu
+Great for 1B–8B local models and smooth interactive inspections.	Tuyệt vời cho các mô hình cục bộ 1B–8B và kiểm tra tương tác mượt mà.
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	Bài học tương tác có hướng dẫn, từ điển trực quan, bộ não AI trực tiếp & thuật toán ML
+Hide beginner guides (turn back on anytime in Settings)	Ẩn hướng dẫn người mới (bật lại bất cứ lúc nào trong Cài đặt)
+Hover the grid to see which earlier words the model focused on when picking the next word.	Di chuột lên lưới để xem mô hình tập trung vào những từ trước nào khi chọn từ tiếp theo.
+How Words Become Numbers	Cách Chữ Biến Thành Số
+How an AI thinks (5-min lab)	Cách AI suy nghĩ (thực hành 5 phút)
+How familiar are you with ML & AI?	Bạn quen thuộc với ML & AI ở mức nào?
+How fast words stream while watching the model think.	Tốc độ hiển thị từ khi bạn quan sát mô hình suy nghĩ.
+Hub cache	Bộ nhớ đệm Hub
+Inspect & Debug	Kiểm tra & Gỡ lỗi
+Inspect & Interpret	Kiểm tra & Diễn giải
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	Xem cấu trúc protein 3D AlphaFold và các mô hình AI sinh học ngay trên máy tính của bạn.
+Installed v{} → latest v{} on GitHub Releases	Đang cài v{} → mới nhất v{} trên GitHub Releases
+Interactive Course & ML Algorithms	Khóa Học Tương Tác & Thuật Toán ML
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	Hướng dẫn tương tác, Thuật ngữ, Giải thích màn hình, Bài thực hành & 1.041 thuật toán
+Just starting out	Mới bắt đầu
+Learn & Interactive Labs	Học tập & Phòng thí nghiệm tương tác
+Learn ML & AI	Học ML & AI
+Learn ML math & algorithms visually	Học toán & thuật toán ML trực quan
+Learn how ML & AI work	Tìm hiểu cách ML & AI hoạt động
+Learning & studying	Đang học & nghiên cứu
+Live token speed	Tốc độ token trực tiếp
+Look inside & debug models	Nhìn bên trong & gỡ lỗi mô hình
+ML & AI	ML & AI
+ML Algorithms	Thuật toán ML
+MP4 recording is currently available on macOS	Quay video MP4 hiện chỉ hỗ trợ trên macOS
+Maximise	Phóng to
+Maximum local disk space used to cache streamed Hugging Face weights.	Dung lượng đĩa cục bộ tối đa để lưu đệm trọng số truyền trực tuyến từ Hugging Face.
+Mechanistic interpretability, tensors, circuits & full controls	Khả năng giải thích cơ chế, tensor, mạch nơ-ron & đầy đủ điều khiển
+Meet a Neural Network	Làm Quen Mạng Nơ-ron
+Minimise	Thu nhỏ
+ModelDive v{} is available	ModelDive v{} đã có sẵn
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	Theo dõi GitHub Releases khi khởi động và chạy nền để kiểm tra phiên bản ModelDive mới.
+More sampling controls (Advanced)	Thêm tùy chọn lấy mẫu (Nâng cao)
+NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	Đã phát hiện GPU NVIDIA nhưng không tìm thấy trình điều khiển NVIDIA CUDA. Hãy cài đặt trình điều khiển NVIDIA và CUDA Toolkit để bật tăng tốc GPU.
+NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	Đã phát hiện trình điều khiển NVIDIA (CUDA {}) nhưng không tìm thấy thư viện CUDA cuBLAS. Hãy cài đặt NVIDIA CUDA Toolkit để bật tăng tốc GPU.
+New to ML & AI — plain-English guides, calm layout, no jargon	Mới với ML & AI — hướng dẫn dễ hiểu, bố cục yên tĩnh, không thuật ngữ khó
+Next: Attention	Tiếp: Attention
+Next: Logit lens	Tiếp: Logit lens
+Next: State	Tiếp: Trạng thái
+Next: Tokenizer	Tiếp: Bộ tách token
+Next: Watch Live	Tiếp: Xem Trực tiếp
+No dedicated GPU detected — running on CPU	Không phát hiện GPU rời — đang chạy trên CPU
+No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	Chưa có lượt chạy đầu dò nào. Hãy huấn luyện đầu dò trong Diễn giải → Đầu dò tuyến tính; số liệu thống kê sẽ hiện ở đây.
+Onboarding	Thiết lập ban đầu
+Open Architecture Map	Mở Bản đồ kiến trúc
+Open GitHub Releases to download this update	Mở GitHub Releases để tải bản cập nhật này
+Open Visual Glossary	Mở Từ Điển Trực Quan
+Open local or Hugging Face models and chat privately on your device	Mở mô hình cục bộ hoặc từ Hugging Face và trò chuyện riêng tư trên thiết bị
+Open my workspace	Mở không gian của tôi
+Open the AI Assistant panel when I start	Mở bảng Trợ lý AI khi bắt đầu
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	Tổng quan, Bản đồ kiến trúc, Tokenizer, Chú ý, Thấu kính Logit & Thế giới 3D
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	Xem mô hình sẽ đoán gì sau mỗi lớp — quan sát dự đoán mơ hồ dần rõ thành đáp án.
+Personalise	Cá nhân hóa
+Personalise ModelDive	Cá nhân hóa ModelDive
+Personalise workspace	Cá nhân hóa không gian
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	Chọn Gradient Descent, Softmax hoặc K-Means bên trái và nhấn Phát để xem nó học.
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	Chọn hồ sơ nhanh hoặc bật/tắt đúng các bộ công cụ bạn muốn trong không gian làm việc.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	Chọn bất kỳ thuật toán ML hoặc CS kinh điển nào bên trái và nhấn Phát để xem từng bước.
+Pinned for your goal:	Đã ghim cho mục tiêu của bạn:
+Press Run and watch the AI predict one word at a time with live probability bars.	Nhấn Chạy và xem AI dự đoán từng từ một cùng các thanh xác suất trực tiếp.
+Primary	Chính
+Protein language model	Mô hình ngôn ngữ protein
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	Lượng tử hóa thu nhỏ trọng số từ 16-bit xuống 4-bit để mô hình lớn chạy được trên laptop thường.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	Lượng tử hóa & Chuyển đổi, Tinh chỉnh & Huấn luyện, Thiết kế kiến trúc & Chuẩn bị dữ liệu
+Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	Chạy lại trình hướng dẫn 3 bước để chỉnh bố cục, mục tiêu và công cụ khởi đầu.
+Re-run the customisation wizard to tune modules, theme, language, and layout.	Chạy lại trình hướng dẫn tùy chỉnh để chỉnh mô-đun, giao diện, ngôn ngữ và bố cục.
+Re-scan hardware	Quét lại phần cứng
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	Sẵn sàng cho mô hình cục bộ 7B–32B, tăng tốc GPU nhanh và đầy đủ phòng thí nghiệm trực quan.
+Research & deep dives	Nghiên cứu chuyên sâu
+Researcher	Nhà nghiên cứu
+Response style	Phong cách trả lời
+Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	Xem lại thiết lập bên dưới. Chuyển giữa Đơn giản và Nâng cao bất cứ lúc nào trên thanh trên cùng.
+Run & Chat	Chạy & Trò chuyện
+Run & chat with local models	Chạy & trò chuyện với mô hình cục bộ
+Run, Chat & Hardware	Chạy, Trò chuyện & Phần cứng
+Running protein model…	Đang chạy mô hình protein…
+Running, testing and fine-tuning models for real apps	Chạy, kiểm thử và tinh chỉnh mô hình cho ứng dụng thực tế
+SHA-256 verified	Đã xác minh SHA-256
+See how an AI model is built from layers and weights	Xem một mô hình AI được dựng từ các lớp và trọng số như thế nào
+See it think live	Xem nó suy nghĩ trực tiếp
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	Xem văn bản thành token, theo dõi dự đoán trực tiếp, kiểm tra attention và duyệt từ điển trực quan
+See the Math	Xem Toán Học
+See which words the model focuses on as it builds an answer	Xem mô hình tập trung vào những từ nào khi tạo câu trả lời
+Setup	Thiết lập
+Shapes your Simple sidebar, Learning Path, and Home workflows.	Định hình thanh bên Đơn giản, Lộ trình học và luồng công việc Trang chủ của bạn.
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	Hiển thị dải giải thích ngắn gọn, dễ hiểu ở đầu các màn hình chính trong chế độ Đơn giản.
+Show machine learning & AI algorithms	Hiển thị thuật toán học máy & AI
+Show plain-English beginner guides inside views	Hiển thị hướng dẫn dễ hiểu cho người mới trong các chế độ xem
+Shrink, fine-tune & build	Thu gọn, tinh chỉnh & xây dựng
+Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Đơn giản giữ công cụ hằng ngày gọn gàng; Nâng cao mở khóa toàn bộ 92 chế độ xem chuyên sâu.
+Skip for now	Bỏ qua lúc này
+Skip setup	Bỏ qua thiết lập
+Skip this version	Bỏ qua phiên bản này
+Snap layers together visually to see how depth and width change model size.	Ghép các lớp trực quan để thấy độ sâu và độ rộng làm thay đổi kích thước mô hình ra sao.
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Xếp các khối để tự thiết kế mạng nơ-ron và xem ngay số tham số cùng bộ nhớ cần dùng.
+Start ModelDive in	Mở ModelDive tại
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Bắt đầu trong vài giây với Demo AI ngoại tuyến tích hợp — xem token, dự đoán trực tiếp và hơn 100 bài học ML trực quan không cần cài đặt.
+Start learning ML & AI — step by step	Bắt đầu học ML & AI — từng bước một
+Start screen	Màn hình khởi đầu
+Start with plain-English animated concept cards — click any ML term to see how it works.	Bắt đầu với các thẻ khái niệm hoạt họa dễ hiểu — nhấp thuật ngữ ML bất kỳ để xem cách hoạt động.
+Starter Transformer (Demo)	Transformer Khởi Đầu (Demo)
+Steady	Ổn định
+Step through neural network equations at Beginner level with plain explanations.	Đi từng bước qua phương trình mạng nơ-ron ở mức Người mới với lời giải thích dễ hiểu.
+Stream remote models straight from the Hugging Face Hub	Truyền trực tuyến mô hình từ xa trực tiếp từ Hugging Face Hub
+Style & pace	Phong cách & nhịp độ
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Chuyển toàn ứng dụng giữa Đơn giản (gọn nhẹ, công cụ thiết yếu) và Nâng cao (toàn bộ 92 chế độ xem pro)
+Switch to Advanced layout	Chuyển sang bố cục Nâng cao
+Switch to Simple layout	Chuyển sang bố cục Đơn giản
+Taking a course or self-studying — interactive visuals & intuition	Đang theo học khóa học hoặc tự học — trực quan tương tác & trực giác
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	Trò chuyện trực tiếp với mô hình trên máy bạn. Độ sáng tạo thấp cho sự thật vững chắc; cao cho ý tưởng bay bổng.
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	Bản phát hành này gồm tính năng mới, cải tiến và sửa lỗi. Nhấn Xem trên GitHub để xem đầy đủ chi tiết.
+This shapes your Simple sidebar and home page so the tools you need are front and centre.	Điều này định hình thanh bên Đơn giản và trang chủ để công cụ bạn cần luôn ở ngay trước mắt.
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	Huấn luyện dịch chuyển trọng số từng bước nhỏ để giảm lỗi dự đoán (loss). Xem đường mất mát hạ xuống.
+Try Chat	Thử Trò chuyện
+Try with Instant Demo AI	Thử ngay với Demo AI tức thì
+Tune your style & comfort	Điều chỉnh phong cách & sự thoải mái
+Tunes explanation depth, beginner guides, and live token speed.	Điều chỉnh độ sâu giải thích, hướng dẫn người mới và tốc độ token trực tiếp.
+Type any sentence and watch text turn into numeric tokens	Gõ bất kỳ câu nào và xem văn bản biến thành token số
+Type any sentence to see how an AI splits text into numbered token pieces.	Gõ một câu bất kỳ để xem AI tách văn bản thành các mảnh token đánh số như thế nào.
+Understand AI from the inside out	Hiểu AI từ trong ra ngoài
+Update	Cập nhật
+Update now	Cập nhật ngay
+Update v{}	Cập nhật v{}
+View on GitHub	Xem trên GitHub
+Visual Glossary	Từ Điển Trực Quan
+Watch Live	Xem Trực Tiếp
+Watch an AI Think Live	Xem AI Suy Nghĩ Trực Tiếp
+Watch app tour	Xem hướng dẫn ứng dụng
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	Xem gradient descent, các lớp nơ-ron và thuật toán ML kinh điển chuyển động — không cần tải về
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	Xem mô hình dự đoán từng từ một — thanh cao hơn nghĩa là mức độ tự tin vào từ đó cao hơn.
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	Chúng tôi sẽ chỉnh lời giải thích, bố cục và tốc độ cho phù hợp — bạn có thể đổi lại bất cứ lúc nào.
+What would you like to do first?	Bạn muốn làm gì trước tiên?
+What's new	Có gì mới
+Where ModelDive opens when you launch it without a model file.	Màn hình mở ra khi khởi chạy ModelDive mà không có tệp mô hình.
+Workspace layout	Bố cục không gian
+Workspace modules	Mô-đun không gian làm việc
+Your workspace is ready	Không gian của bạn đã sẵn sàng
+space plays and pauses · ← → step · Home / End jump · 1–{} switch views	phím cách phát/tạm dừng · ← → từng bước · Home / End nhảy · 1–{} đổi góc nhìn
+v{} → v{}	v{} → v{}
+{} / {} completed	Đã xong {} / {}
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O mở mô hình · ⌘K tìm mọi thứ · ⇧⌘A Đơn giản/Nâng cao · ⌘\\ chia đôi màn hình · ⌘1–9 mở xem · ⌘J trợ lý

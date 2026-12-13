@@ -595,10 +595,10 @@ struct Platform {
     text: Text,
     state: UiState,
     input: Input,
-    hwnd: HWND,
     started: std::time::Instant,
     title: String,
     dirty: bool,
+    minimized: bool,
     cursor: HCURSOR,
     /// Cached standard Win32 cursors `[Arrow, Hand, Text, ResizeH, Grab]` loaded once at startup.
     cursors: [HCURSOR; 5],
@@ -680,6 +680,7 @@ fn paint(hwnd: HWND, hdc: HDC) -> Option<PaintPost> {
     unsafe { GetClientRect(hwnd, &mut r) };
     let (w, h) = ((r.right - r.left).max(0) as usize, (r.bottom - r.top).max(0) as usize);
     if w == 0 || h == 0 {
+        with(|p| p.dirty = false);
         return None;
     }
     let mut post = with(|p| {
@@ -697,10 +698,15 @@ fn paint(hwnd: HWND, hdc: HDC) -> Option<PaintPost> {
         p.state.high_contrast = p.high_contrast;
         p.state.reduced_motion = p.reduced_motion;
         p.state.fullscreen = p.fullscreen;
+        p.state.modal_active = false;
         p.state.cursor = None;
         p.state.animating = false;
         p.state.next_wake = None;
         p.state.focus_rect = None;
+        p.state.focus_is_text = false;
+        p.state.focus_at_frame_start = Some(p.state.focus);
+        p.state.popup_alive = false;
+        p.state.window_action = None;
         p.state.a11y_skip = !crate::uia_win::is_active();
         p.text.next_frame();
         p.state.a11y_actions.extend(crate::uia_win::take_actions());
@@ -806,22 +812,25 @@ fn frame_if_due(hwnd: HWND, allow_vsync: bool) -> DWORD {
         run_requests(hwnd);
     }
     let now = std::time::Instant::now();
-    let (active, wake_at, last_frame) = with(|p| {
+    let (active, wake_at) = with(|p| {
+        if p.minimized {
+            return (false, None);
+        }
         let wake_due = p.next_wake_at.is_some_and(|at| now >= at);
         if wake_due {
             p.dirty = true;
             p.next_wake_at = None;
         }
-        (p.dirty || p.app.busy(), p.next_wake_at, p.last_frame)
+        (p.dirty || p.app.busy(), p.next_wake_at)
     })
-    .unwrap_or((false, None, now));
+    .unwrap_or((false, None));
 
     if active {
         unsafe {
             InvalidateRect(hwnd, std::ptr::null(), 0);
             UpdateWindow(hwnd);
         }
-        let still_active = with(|p| p.dirty || p.app.busy()).unwrap_or(false);
+        let (still_active, last_frame) = with(|p| (!p.minimized && (p.dirty || p.app.busy()), p.last_frame)).unwrap_or((false, now));
         if still_active {
             if allow_vsync {
                 // Pace active animations to real display refresh (60/120/144/240 Hz) via DWM vblank.
@@ -873,15 +882,19 @@ fn run_requests(hwnd: HWND) {
     IN_MODAL.with(|m| m.set(true));
     let _guard = ModalGuard;
     for req in requests {
+        let resolve = |res: ComDialog, save: Option<&str>| match res {
+            ComDialog::Picked(p) => Some(p),
+            ComDialog::Cancelled => None,
+            ComDialog::Unavailable => legacy_file_dialog(hwnd, save),
+        };
         let picked = match req {
-            Request::Open { folders: true } => com_file_dialog(hwnd, false, None, "Choose a model file")
-                .or_else(|| legacy_file_dialog(hwnd, None)),
-            Request::OpenDir => com_file_dialog(hwnd, true, None, "Choose a folder"),
-            Request::Open { folders: false } => com_file_dialog(hwnd, false, None, "Open")
-                .or_else(|| legacy_file_dialog(hwnd, None)),
-            Request::Save(name) => com_file_dialog(hwnd, false, Some(&name), "Save")
-                .or_else(|| legacy_file_dialog(hwnd, Some(&name)))
-                .map(|p| format!("save:{p}")),
+            Request::Open { folders: true } => resolve(com_file_dialog(hwnd, false, None, "Choose a model file"), None),
+            Request::OpenDir => match com_file_dialog(hwnd, true, None, "Choose a folder") {
+                ComDialog::Picked(p) => Some(p),
+                ComDialog::Cancelled | ComDialog::Unavailable => None,
+            },
+            Request::Open { folders: false } => resolve(com_file_dialog(hwnd, false, None, "Open"), None),
+            Request::Save(name) => resolve(com_file_dialog(hwnd, false, Some(&name), "Save"), Some(&name)).map(|p| format!("save:{p}")),
         };
         if let Some(path) = picked.filter(|s| !s.is_empty()) {
             with(|p| {
@@ -897,10 +910,16 @@ fn run_requests(hwnd: HWND) {
     }
 }
 
+enum ComDialog {
+    Picked(String),
+    Cancelled,
+    Unavailable,
+}
+
 /// Modern Vista+/Windows 11 COM `IFileOpenDialog` / `IFileSaveDialog` (`ole32.dll`), supporting
 /// arbitrary path lengths (no `MAX_PATH` truncation) and native Explorer folder picking.
-/// Returns `None` if cancelled or if COM instantiation fails.
-fn com_file_dialog(hwnd: HWND, pick_folders: bool, save_name: Option<&str>, title: &str) -> Option<String> {
+/// Distinguishes user cancellation from COM unavailability so Cancel never opens a second dialog.
+fn com_file_dialog(hwnd: HWND, pick_folders: bool, save_name: Option<&str>, title: &str) -> ComDialog {
     unsafe {
         let mut raw: *mut c_void = std::ptr::null_mut();
         let (clsid, iid) = if save_name.is_some() {
@@ -910,7 +929,7 @@ fn com_file_dialog(hwnd: HWND, pick_folders: bool, save_name: Option<&str>, titl
         };
         let hr = CoCreateInstance(clsid, std::ptr::null_mut(), CLSCTX_INPROC_SERVER, iid, &mut raw);
         if hr < 0 || raw.is_null() {
-            return None;
+            return ComDialog::Unavailable;
         }
         struct ComRelease(*mut c_void);
         impl Drop for ComRelease {
@@ -951,11 +970,11 @@ fn com_file_dialog(hwnd: HWND, pick_folders: bool, save_name: Option<&str>, titl
             let _ = set_file_name(raw, wname.as_ptr());
         }
         if show(raw, hwnd) < 0 {
-            return None;
+            return ComDialog::Cancelled;
         }
         let mut item: *mut c_void = std::ptr::null_mut();
         if get_result(raw, &mut item) < 0 || item.is_null() {
-            return None;
+            return ComDialog::Cancelled;
         }
         let _item_guard = ComRelease(item);
         let ivt = *(item as *const *const *const c_void);
@@ -963,7 +982,7 @@ fn com_file_dialog(hwnd: HWND, pick_folders: bool, save_name: Option<&str>, titl
             std::mem::transmute(*ivt.add(5));
         let mut psz: LPWSTR = std::ptr::null_mut();
         if get_display_name(item, SIGDN_FILESYSPATH, &mut psz) < 0 || psz.is_null() {
-            return None;
+            return ComDialog::Cancelled;
         }
         let mut len = 0usize;
         while *psz.add(len) != 0 {
@@ -971,7 +990,7 @@ fn com_file_dialog(hwnd: HWND, pick_folders: bool, save_name: Option<&str>, titl
         }
         let path = String::from_utf16_lossy(std::slice::from_raw_parts(psz, len));
         CoTaskMemFree(psz as *mut c_void);
-        Some(path)
+        ComDialog::Picked(path)
     }
 }
 
@@ -1359,9 +1378,15 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
             None => DefWindowProcW(hwnd, msg, w, l),
         },
         WM_SIZE => {
-            if w != SIZE_MINIMIZED {
+            if w == SIZE_MINIMIZED {
+                with(|p| {
+                    p.minimized = true;
+                    p.dirty = false;
+                });
+            } else {
                 let (nw, nh) = ((l & 0xFFFF) as usize, ((l >> 16) & 0xFFFF) as usize);
                 let changed = with(|p| {
+                    p.minimized = false;
                     p.dirty = true;
                     nw > 0 && nh > 0 && (p.canvas.w != nw || p.canvas.h != nh)
                 })
@@ -1419,12 +1444,16 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
         }
         WM_MOUSEWHEEL | WM_MOUSEHWHEEL => {
             // Wheel messages carry screen coordinates and a delta in 120ths of a notch.
-            let delta = ((w >> 16) & 0xFFFF) as u16 as i16 as f32 / 120.0;
+            // Precision touchpads send sub-notch deltas (`raw % 120 != 0`).
+            let raw_delta = ((w >> 16) & 0xFFFF) as u16 as i16;
+            let delta = raw_delta as f32 / 120.0;
+            let precise = raw_delta != 0 && (raw_delta % 120) != 0;
             let mut pt = POINT { x: (l & 0xFFFF) as u16 as i16 as LONG, y: ((l >> 16) & 0xFFFF) as u16 as i16 as LONG };
             ScreenToClient(hwnd, &mut pt);
             with(|p| {
                 p.input.mouse = (pt.x as f32 / p.scale, pt.y as f32 / p.scale);
                 modifiers(p);
+                p.input.scroll_precise = precise;
                 if msg == WM_MOUSEWHEEL && p.input.command {
                     // Ctrl + wheel zooms, as everywhere on Windows.
                     p.input.zoom += delta * 0.1;
@@ -1468,6 +1497,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
                 toggle_fullscreen(hwnd);
                 return 0;
             }
+            let mut want_paste = false;
             with(|p| {
                 modifiers(p);
                 match key_for(w) {
@@ -1491,7 +1521,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
                             };
                             if let Some(c) = c {
                                 if c == 'v' && !p.input.shift {
-                                    p.input.paste = Some(paste(hwnd));
+                                    want_paste = true;
                                 }
                                 p.input.shortcuts.push((c, p.input.shift));
                             }
@@ -1500,6 +1530,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
                 }
                 p.dirty = true;
             });
+            if want_paste {
+                let text = paste(hwnd);
+                with(|p| {
+                    p.input.paste = Some(text);
+                    p.dirty = true;
+                });
+            }
             if msg == WM_SYSKEYDOWN {
                 return DefWindowProcW(hwnd, msg, w, l);
             }
@@ -1816,10 +1853,10 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
             text: Text::new(),
             state: UiState::default(),
             input: Input::default(),
-            hwnd,
             started: std::time::Instant::now(),
             title: title.to_string(),
             dirty: true,
+            minimized: false,
             cursor: cursors[0],
             cursors,
             scale,
@@ -1837,8 +1874,6 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
             saved_placement: WINDOWPLACEMENT::default(),
         })
     });
-    let _ = with(|p| p.hwnd);
-
     unsafe {
         ShowWindow(hwnd, SW_SHOW);
         UpdateWindow(hwnd);

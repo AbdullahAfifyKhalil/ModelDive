@@ -6,12 +6,14 @@ pub mod hub;
 pub mod icons;
 pub mod intro;
 pub mod kaggle;
+pub mod onboarding;
 pub mod palette;
 pub mod port;
 pub mod sidebar;
 mod statusbar;
 pub(crate) mod topbar;
 pub mod tour;
+pub mod update_ui;
 mod welcome;
 pub mod workflows;
 pub mod ask;
@@ -27,16 +29,26 @@ impl Studio {
         if self.intro.active {
             return;
         }
-        if ui.input.command_key('k') {
+        let blocking_modal = self.onboarding.open || self.tour.open || self.ctx.update.modal_open;
+        if !blocking_modal && ui.input.command_key('k') {
+            if !self.palette.open {
+                self.close_overlays();
+            }
             self.palette.toggle(ui);
             return;
         }
-        if ui.input.command_shift_key('i') {
+        if !blocking_modal && ui.input.command_shift_key('i') {
+            self.close_overlays();
             self.port.show(port::Tab::Import);
             return;
         }
-        if ui.input.command_shift_key('e') {
+        if !blocking_modal && ui.input.command_shift_key('e') {
+            self.close_overlays();
             self.port.show(port::Tab::Export);
+            return;
+        }
+        if ui.input.command_shift_key('a') && !self.modal_open() {
+            self.set_advanced_layout(!self.ctx.settings.advanced_controls);
             return;
         }
         if self.modal_open() {

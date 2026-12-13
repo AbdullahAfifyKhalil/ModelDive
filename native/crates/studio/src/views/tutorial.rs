@@ -159,6 +159,41 @@ fn count_blocks(names: &[&str], scope: &str) -> i64 {
 }
 
 impl Facts {
+    /// Built-in textbook 4-layer Transformer facts used when no model file is open yet so beginners
+    /// can explore the entire animated course and 100+ visual Glossary cards on frame 1.
+    fn starter_transformer() -> Facts {
+        Facts {
+            kind: Some(ModelKind::TextGeneration),
+            name: crate::lang::tr("Starter Transformer (Demo)"),
+            format: "safetensors".into(),
+            params: 12_800_000.0,
+            bytes: 25_600_000.0,
+            tensors: 42,
+            layers: 4,
+            width: 256,
+            heads: 4,
+            kv_heads: 4,
+            head_dim: 64,
+            ff: 768,
+            vocab: 32_000,
+            context: 2048,
+            rope: true,
+            rope_theta: 10_000.0,
+            rms: true,
+            gated: true,
+            act: "SwiGLU".into(),
+            tied: true,
+            next_words: vec![
+                (101, "Paris".into()),
+                (102, "France".into()),
+                (103, "the".into()),
+                (104, "a".into()),
+                (105, "known".into()),
+            ],
+            ..Default::default()
+        }
+    }
+
     fn read(ctx: &mut Ctx) -> Option<(Facts, bool)> {
         let m = ctx.model.as_mut()?;
         let src = m.source.clone();
@@ -190,10 +225,15 @@ impl Facts {
         if m.kind == ModelKind::Recommender {
             f.rec_summary = m.kind_description.trim_start_matches("Recommender: ").to_string();
         }
+        let mut waiting = false;
         if m.kind == ModelKind::Gnn {
-            if let Runner::Ready(g) = m.gnn() {
-                f.gnn_summary = g.summary();
-                f.gnn_data = g.dataset.clone().unwrap_or_default();
+            match m.gnn() {
+                Runner::Ready(g) => {
+                    f.gnn_summary = g.summary();
+                    f.gnn_data = g.dataset.clone().unwrap_or_default();
+                }
+                Runner::Loading(..) => waiting = true,
+                Runner::Failed(_) => {}
             }
         }
         f.format = m.summary.get("format").and_then(Json::as_str).unwrap_or("").to_string();
@@ -290,7 +330,6 @@ impl Facts {
             }
         }
         // A general network: its operator census and outputs.
-        let mut waiting = false;
         if let ModelKind::Network(fam) = m.kind {
             f.family = Some(fam);
             match m.network() {
@@ -1243,11 +1282,12 @@ pub struct Tutorial {
     measure: Option<(String, crate::jobs::Job<Measured>)>,
     measured: Option<Arc<Measured>>,
     measure_why: Option<String>,
+    measured_key: Option<String>,
 }
 
 impl Default for Tutorial {
     fn default() -> Self {
-        Tutorial { page: Page::Course, built: None, waiting: false, lesson: 0, scene: 0, t: 0.0, playing: true, speed: 1, narrate: false, voice: 0, speaker: Speaker::default(), spoken: None, finished_at: None, last_time: 0.0, env_done: false, forced_term: None, hover: None, lines: HashMap::new(), search: String::new(), selected: 0, scrub: false, measure: None, measured: None, measure_why: None }
+        Tutorial { page: Page::Course, built: None, waiting: false, lesson: 0, scene: 0, t: 0.0, playing: true, speed: 1, narrate: false, voice: 0, speaker: Speaker::default(), spoken: None, finished_at: None, last_time: 0.0, env_done: false, forced_term: None, hover: None, lines: HashMap::new(), search: String::new(), selected: 0, scrub: false, measure: None, measured: None, measure_why: None, measured_key: None }
     }
 }
 
@@ -1389,6 +1429,7 @@ impl Tutorial {
                 }
             }
         } else if self.t >= duration(&text) && !self.next() {
+            self.finished_at = Some(self.t);
             self.playing = false;
         }
     }
@@ -1396,15 +1437,22 @@ impl Tutorial {
     /// Run the model once in the background for the scenes' real numbers (one run at a time,
     /// never for a model that does not fit in free memory). Results are kept per model.
     fn measure(&mut self, ctx: &mut Ctx) {
-        let Some(m) = ctx.model.as_mut() else { return };
-        let key = m.path.display().to_string();
-        if self.measured.is_some() && self.measure.as_ref().is_some_and(|j| j.0 == key) {
-            return;
-        }
-        if self.measure.as_ref().is_some_and(|j| j.0 != key) {
+        let Some(m) = ctx.model.as_mut() else {
             self.measure = None;
             self.measured = None;
             self.measure_why = None;
+            self.measured_key = None;
+            return;
+        };
+        let key = m.path.display().to_string();
+        if self.measured_key.as_deref() != Some(key.as_str()) {
+            self.measure = None;
+            self.measured = None;
+            self.measure_why = None;
+            self.measured_key = Some(key.clone());
+        }
+        if self.measured.is_some() {
+            return;
         }
         if let Some(c) = data::cached(&key) {
             self.measured = Some(c);
@@ -1604,6 +1652,9 @@ impl View for Tutorial {
     fn applies(&self, _kind: ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn reset(&mut self) {
         self.speaker.stop();
         *self = Tutorial::default();
@@ -1667,43 +1718,56 @@ impl View for Tutorial {
         ]
     }
     fn apply(&mut self, _ctx: &mut Ctx, target: &crate::workspace::Target) {
-        if let Some(i) = target.term.as_deref().and_then(|id| glossary::TERMS.iter().position(|t| t.id == id)) {
-            self.page = Page::Glossary;
-            self.selected = i;
-            self.set_playing(false);
+        if let Some(id) = target.term.as_deref() {
+            if id.is_empty() {
+                self.page = Page::Glossary;
+                self.set_playing(false);
+            } else if let Some(i) = glossary::TERMS.iter().position(|t| t.id == id) {
+                self.page = Page::Glossary;
+                self.selected = i;
+                self.set_playing(false);
+            }
         }
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let key = ctx.model.as_ref().map(|m| format!("{}|{}", m.path.display(), crate::lang::code())).unwrap_or_default();
+        let key = ctx
+            .model
+            .as_ref()
+            .map(|m| format!("{}|{}", m.path.display(), crate::lang::code()))
+            .unwrap_or_else(|| format!("starter|{}", crate::lang::code()));
         if self.built.as_ref().map(|b| &b.0) != Some(&key) || self.waiting {
-            match Facts::read(ctx) {
-                Some((f, waiting)) => {
-                    let l = lessons(&f);
-                    let same = self.built.as_ref().is_some_and(|b| b.0 == key);
-                    self.waiting = waiting;
-                    self.lesson = self.lesson.min(l.len().saturating_sub(1));
-                    if !same {
-                        self.scene = 0;
-                    }
-                    self.scene = self.scene.min(l.get(self.lesson).map_or(1, |l| l.scenes.len()) - 1);
-                    self.built = Some((key, f, l));
-                    self.lines.clear();
-                }
-                None => return,
+            let (f, waiting) = Facts::read(ctx).unwrap_or_else(|| (Facts::starter_transformer(), false));
+            let l = lessons(&f);
+            let same = self.built.as_ref().is_some_and(|b| b.0 == key);
+            self.waiting = waiting;
+            self.lesson = self.lesson.min(l.len().saturating_sub(1));
+            if !same {
+                self.scene = 0;
             }
+            self.scene = self.scene.min(l.get(self.lesson).map_or(1, |l| l.scenes.len()) - 1);
+            self.built = Some((key, f, l));
+            self.lines.clear();
         }
         self.apply_env();
         self.measure(ctx);
         let name = self.built.as_ref().map(|b| b.1.name.clone()).unwrap_or_default();
         let body = header(ui, r, &tr("Tutorial"), &trf("A short animated course about {}, told with its own numbers. Hover an underlined word for its explanation.", &[&name]));
-        // The Tutorial draws its own term cards (in the stage's colours).
-        let _ = (crate::components::terms::take_hover(), crate::components::terms::take_click());
-        self.hover = None;
+        // The Tutorial draws its own term cards (in the stage's colours), so adopt any header-subtitle term hover/click.
+        self.hover = crate::components::terms::take_hover();
+        if let Some(term) = crate::components::terms::take_click() {
+            if let Some(idx) = glossary::TERMS.iter().position(|t| t.id == term) {
+                self.page = Page::Glossary;
+                self.selected = idx;
+                self.set_playing(false);
+            }
+        }
 
-        // The top row: the page switch, narration and voice.
+        // Top control row (responsive so controls never collide on compact 680×500 windows).
+        let compact_bar = body.w < 680.0;
         let row = Rect::new(body.x, body.y, body.w, 28.0);
-        if let Some(i) = super::segmented(ui, ui.at(row, 0.0, 220.0, row.y, 28.0), &[mark("Course"), mark("Glossary")], self.page as usize) {
+        let seg_w = 210.0f32.min(row.w);
+        if let Some(i) = super::segmented(ui, ui.at(row, 0.0, seg_w, row.y, 28.0), &[mark("Course"), mark("Glossary")], self.page as usize) {
             self.page = if i == 0 { Page::Course } else { Page::Glossary };
             if self.page == Page::Glossary {
                 self.set_playing(false);
@@ -1711,42 +1775,58 @@ impl View for Tutorial {
         }
         let (names, _) = self.voices(ctx);
         self.voice = self.voice.min(names.len().saturating_sub(1));
-        let vw = 230.0;
-        let dd = ui.at(row, row.w - vw, vw, row.y, 28.0);
-        if let Some(i) = ui.dropdown(id("tutorial-voice"), dd, &names, self.voice) {
-            self.voice = i;
-            self.speaker.stop();
-            self.spoken = None;
-        }
         let nl = tr("Narrate");
         let nw = ui.text_width(&nl, 13.0, Font::Regular) + 30.0;
-        let mut on = self.narrate;
-        if ui.checkbox(ui.at(row, row.w - vw - 14.0 - nw, nw, row.y + 2.0, 24.0), &nl, &mut on) {
-            self.narrate = on;
-            self.speaker.stop();
-            self.spoken = None;
-            self.finished_at = None;
-            if on {
-                self.t = 0.0;
-                self.playing = true;
+        if !compact_bar {
+            let vw = 210.0f32.min((row.w - seg_w - nw - 60.0).max(120.0));
+            let dd = ui.at(row, row.w - vw, vw, row.y, 28.0);
+            if let Some(i) = ui.dropdown(id("tutorial-voice"), dd, &names, self.voice) {
+                self.voice = i;
+                self.speaker.stop();
+                self.spoken = None;
             }
-        }
-        if let Some(e) = self.speaker.error.clone() {
-            // As wide as the room between the page switch and the narration controls allows; the
-            // whole message in a tooltip.
-            let short: String = e.chars().take(40).collect();
-            let text = trf("Voice service failed ({}); using the system voice.", &[&short]);
-            let ew = (ui.text_width(&text, 11.0, Font::Regular) + 8.0).min((row.w - vw - 28.0 - nw - 240.0).max(120.0));
-            let at = ui.at(row, row.w - vw - 28.0 - nw - ew, ew, row.y + 4.0, 20.0);
-            ui.label(at, &text, 11.0, Font::Regular, ui.theme.warning);
-            ui.tooltip(at, e);
-        }
-        // Ask the assistant about the scene on screen.
-        if self.page == Page::Course {
-            if let Some((l, sc)) = self.lessons().get(self.lesson).and_then(|l| l.scenes.get(self.scene).map(|sc| (l.title, sc.text.clone()))) {
+            let mut on = self.narrate;
+            if ui.checkbox(ui.at(row, row.w - vw - 14.0 - nw, nw, row.y + 2.0, 24.0), &nl, &mut on) {
+                self.narrate = on;
+                self.speaker.stop();
+                self.spoken = None;
+                self.finished_at = None;
+                if on {
+                    self.t = 0.0;
+                    self.playing = true;
+                }
+            }
+            if let Some(e) = self.speaker.error.clone() {
+                let short: String = e.chars().take(40).collect();
+                let text = trf("Voice service failed ({}); using the system voice.", &[&short]);
+                let ew = (ui.text_width(&text, 11.0, Font::Regular) + 8.0).min((row.w - vw - 28.0 - nw - seg_w - 20.0).max(80.0));
+                if ew >= 80.0 {
+                    let at = ui.at(row, row.w - vw - 28.0 - nw - ew, ew, row.y + 4.0, 20.0);
+                    ui.label(at, &text, 11.0, Font::Regular, ui.theme.warning);
+                    ui.tooltip(at, e);
+                }
+            }
+            // Ask the assistant about the scene on screen when space permits.
+            if self.page == Page::Course {
                 let pw = crate::components::ask::width(ui);
-                let data = format!("tutorial lesson {} \"{}\", scene {}\nnarration: {}", self.lesson + 1, l, self.scene + 1, sc);
-                crate::components::ask::pill(ui, ui.at(row, 232.0, pw, row.y + 3.0, 22.0), &tr("Explain this scene in more depth."), &trf("scene {}", &[&(self.scene + 1)]), &data);
+                if seg_w + 12.0 + pw + 16.0 < row.w - vw - 14.0 - nw {
+                    if let Some((l, sc)) = self.lessons().get(self.lesson).and_then(|l| l.scenes.get(self.scene).map(|sc| (l.title, sc.text.clone()))) {
+                        let data = format!("tutorial lesson {} \"{}\", scene {}\nnarration: {}", self.lesson + 1, l, self.scene + 1, sc);
+                        crate::components::ask::pill(ui, ui.at(row, seg_w + 12.0, pw, row.y + 3.0, 22.0), &tr("Explain this scene in more depth."), &trf("scene {}", &[&(self.scene + 1)]), &data);
+                    }
+                }
+            }
+        } else if row.w - seg_w - 10.0 >= nw {
+            let mut on = self.narrate;
+            if ui.checkbox(ui.at(row, row.w - nw, nw, row.y + 2.0, 24.0), &nl, &mut on) {
+                self.narrate = on;
+                self.speaker.stop();
+                self.spoken = None;
+                self.finished_at = None;
+                if on {
+                    self.t = 0.0;
+                    self.playing = true;
+                }
             }
         }
         let rest = body.pad(0.0, 40.0, 0.0, 0.0);
@@ -1788,42 +1868,51 @@ impl Tutorial {
 
     fn course(&mut self, ui: &mut Ui, r: Rect) {
         let th = ui.theme.clone();
-        let list_w = 236.0;
+        let list_w = (r.w * 0.30).clamp(146.0, 236.0);
         let (list, main) = ui.lead(r, list_w);
         let main = if ui.state.rtl { main.pad(0.0, 0.0, 16.0, 0.0) } else { main.pad(16.0, 0.0, 0.0, 0.0) };
-        // Lessons.
+        // Lessons (scrollable so 10+ lesson courses and compact panes never clip).
         ui.label(ui.at(list, 4.0, list.w - 8.0, list.y, 18.0), &tr("Lessons").to_uppercase(), 10.5, Font::Bold, th.muted);
         let mut chosen = None;
         let titles: Vec<(&'static str, usize)> = self.lessons().iter().map(|l| (l.title, l.scenes.len())).collect();
-        let mut y = list.y + 24.0;
-        for (i, (title, scenes)) in titles.iter().enumerate() {
-            let on = i == self.lesson;
-            let text = tr_dyn(title);
-            let lines = ui.text.wrap(&text, list.w - 46.0, 13.0, if on { Font::Medium } else { Font::Regular }, ui.canvas.scale).len().max(1);
-            let h = 12.0 + lines as f32 * 18.0 + if on { 14.0 } else { 0.0 };
-            let item = Rect::new(list.x, y, list.w, h);
-            if on {
-                ui.canvas.fill_round_rect(item, 8.0, th.series.with_alpha(if th.dark { 0.2 } else { 0.1 }));
-            } else if ui.hover(item) {
-                ui.canvas.fill_round_rect(item, 8.0, th.wash);
-                ui.set_cursor(Cursor::Hand);
-            }
-            let badge = ui.at(item, 8.0, 22.0, y + 8.0, 22.0);
-            ui.canvas.fill_circle(badge.x + 11.0, badge.y + 11.0, 11.0, if on { th.series_strong } else { th.grid });
-            ui.label_center(badge, &(i + 1).to_string(), 11.0, Font::Bold, if on { Color::WHITE } else { th.ink2 });
-            ui.paragraph(ui.at(item, 38.0, item.w - 46.0, y + 6.0, h), &text, 13.0, if on { Font::Medium } else { Font::Regular }, if on { th.series_strong } else { th.ink });
-            if on {
-                for s in 0..*scenes {
-                    let dot = ui.at(item, 38.0 + s as f32 * 14.0, 8.0, item.bottom() - 16.0, 8.0);
-                    let col = if s < self.scene { th.series } else if s == self.scene { th.series_strong } else { th.grid };
-                    ui.canvas.fill_circle(dot.x + 4.0, dot.y + 4.0, if s == self.scene { 4.0 } else { 3.0 }, col);
+        let cur_lesson = self.lesson;
+        let cur_scene = self.scene;
+        let list_area = Rect::new(list.x, list.y + 24.0, list.w, (list.h - 24.0).max(40.0));
+        ui.scroll(id("tutorial-lessons"), list_area, |ui, a| {
+            let mut y = a.y;
+            let iw = (a.w - 8.0).max(60.0);
+            for (i, (title, scenes)) in titles.iter().enumerate() {
+                let on = i == cur_lesson;
+                let text = tr_dyn(title);
+                let lines = ui.text.wrap(&text, (iw - 46.0).max(40.0), 13.0, if on { Font::Medium } else { Font::Regular }, ui.canvas.scale).len().max(1);
+                let h = 12.0 + lines as f32 * 18.0 + if on { 14.0 } else { 0.0 };
+                let item = Rect::new(a.x, y, iw, h);
+                if y + h >= list_area.y && y <= list_area.bottom() {
+                    if on {
+                        ui.canvas.fill_round_rect(item, 8.0, th.series.with_alpha(if th.dark { 0.2 } else { 0.1 }));
+                    } else if ui.hover(item) {
+                        ui.canvas.fill_round_rect(item, 8.0, th.wash);
+                        ui.set_cursor(Cursor::Hand);
+                    }
+                    let badge = ui.at(item, 8.0, 22.0, y + 8.0, 22.0);
+                    ui.canvas.fill_circle(badge.x + 11.0, badge.y + 11.0, 11.0, if on { th.series_strong } else { th.grid });
+                    ui.label_center(badge, &(i + 1).to_string(), 11.0, Font::Bold, if on { Color::WHITE } else { th.ink2 });
+                    ui.paragraph(ui.at(item, 38.0, (item.w - 46.0).max(30.0), y + 6.0, h), &text, 13.0, if on { Font::Medium } else { Font::Regular }, if on { th.series_strong } else { th.ink });
+                    if on {
+                        for s in 0..*scenes {
+                            let dot = ui.at(item, 38.0 + s as f32 * 14.0, 8.0, item.bottom() - 16.0, 8.0);
+                            let col = if s < cur_scene { th.series } else if s == cur_scene { th.series_strong } else { th.grid };
+                            ui.canvas.fill_circle(dot.x + 4.0, dot.y + 4.0, if s == cur_scene { 4.0 } else { 3.0 }, col);
+                        }
+                    }
+                    if ui.clicked(item) {
+                        chosen = Some(i);
+                    }
                 }
+                y += h + 4.0;
             }
-            if ui.clicked(item) {
-                chosen = Some(i);
-            }
-            y += h + 4.0;
-        }
+            y - a.y
+        });
         if let Some(i) = chosen {
             self.go(i, 0);
             self.playing = true;
@@ -1833,8 +1922,6 @@ impl Tutorial {
         ui.canvas.fill_round_rect(main, 12.0, c(BG));
         let (strip, rest) = main.take_top(34.0);
         let (controls, rest) = rest.take_bottom(46.0);
-        let narr_h = 112.0;
-        let (narr, pic) = rest.take_bottom(narr_h);
         let Some(lesson) = self.lessons().get(self.lesson) else { return };
         let title = tr_dyn(lesson.title);
         let count = lesson.scenes.len();
@@ -1842,6 +1929,9 @@ impl Tutorial {
             Some(s) => (s.pic, s.text.clone()),
             None => return,
         };
+        let narr_lines = ui.text.wrap(&text, (rest.w - 56.0).clamp(160.0, 1000.0), 16.0, Font::Regular, ui.canvas.scale).len().max(1);
+        let narr_h = (narr_lines as f32 * (16.0 * 1.55) + 26.0).clamp(88.0, (rest.h * 0.44).max(88.0));
+        let (narr, pic) = rest.take_bottom(narr_h);
         // The strip: where we are, and the model's key numbers.
         let head = format!("{} · {}", title, trf("scene {} of {}", &[&(self.scene + 1), &count]));
         ui.label(ui.at(strip, 16.0, strip.w * 0.55, strip.y + 8.0, 20.0), &head, 12.0, Font::Bold, c(INK));
@@ -1893,8 +1983,10 @@ impl Tutorial {
         // The narration, with glossary words underlined.
         ui.canvas.fill_rect(Rect::new(narr.x + 12.0, narr.y, narr.w - 24.0, 1.0), white(0.06));
         let text_r = narr.pad(28.0, 14.0, 28.0, 8.0);
-        let reveal = phase(self.t, 0.0, 0.6, Ease::OutCubic);
-        self.narration(ui, Rect::new(text_r.x, text_r.y + 6.0 * (1.0 - reveal), text_r.w.min(1000.0).max(text_r.w.min(1000.0)), text_r.h), &text, reveal);
+        let reveal = if ui.state.reduced_motion || !self.playing { 1.0 } else { 0.78 + 0.22 * phase(self.t, 0.0, 0.35, Ease::OutCubic) };
+        let text_w = text_r.w.min(1000.0);
+        let text_x = if ui.state.rtl { text_r.right() - text_w } else { text_r.x };
+        self.narration(ui, Rect::new(text_x, text_r.y + 4.0 * (1.0 - reveal), text_w, text_r.h), &text, reveal);
 
         // Controls.
         self.controls(ui, controls.pad(16.0, 6.0, 16.0, 12.0));
@@ -1936,6 +2028,13 @@ impl Tutorial {
                 if ui.hover(hit) {
                     ui.set_cursor(Cursor::Hand);
                     self.hover = Some((hit, term));
+                    if ui.input.pressed {
+                        if let Some(idx) = glossary::TERMS.iter().position(|t| t.id == term) {
+                            self.page = Page::Glossary;
+                            self.selected = idx;
+                            self.set_playing(false);
+                        }
+                    }
                 } else if self.forced_term == Some(term) && self.hover.is_none() {
                     self.hover = Some((hit, term));
                 }
@@ -2007,7 +2106,7 @@ impl Tutorial {
 
     fn glossary_page(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let th = ui.theme.clone();
-        let list_w = 300.0;
+        let list_w = (r.w * 0.34).clamp(150.0, 280.0);
         let (list, main) = ui.lead(r, list_w);
         let main = if ui.state.rtl { main.pad(0.0, 0.0, 16.0, 0.0) } else { main.pad(16.0, 0.0, 0.0, 0.0) };
         ui.text_field(id("glossary-search"), Rect::new(list.x, list.y, list.w, 30.0), &mut self.search, &tr("Search the glossary"));
@@ -2050,80 +2149,93 @@ impl Tutorial {
         if let Some(i) = pick {
             self.selected = i;
         }
-        // The chosen term, large.
+        // The chosen term, large (scrollable on compact panes so formula & related chips never clip).
         let Some(term) = glossary::TERMS.get(self.selected) else { return };
         ui.canvas.fill_round_rect(main, 12.0, c(BG));
-        let inner = main.inset(28.0);
-        let w = inner.w.min(820.0);
-        let col = ui.at(inner, 0.0, w, inner.y, inner.h);
-        let mut y = col.y;
-        // The view that shows this idea on the open model.
-        let mut title_w = w;
-        if let Some(view) = crate::components::terms::view_for(term.id).filter(|v| ctx.views_here.contains(v)) {
-            let label = trf("See it in {}", &[&tr_dyn(view)]);
-            let bw = ui.text_width(&label, 12.0, Font::Medium) + 24.0;
-            let b = ui.at(col, w - bw, bw, y + 2.0, 26.0);
-            let hot = ui.hover(b);
-            ui.canvas.fill_round_rect(b, 13.0, c(TEAL).with_alpha(if hot { 0.28 } else { 0.14 }));
-            ui.label_center(b, &label, 12.0, Font::Medium, c(TEAL));
-            if hot {
-                ui.set_cursor(Cursor::Hand);
-            }
-            if ui.clicked(b) {
-                ctx.open_in(view, crate::workspace::Target::new().term(term.id));
-            }
-            title_w = w - bw - 10.0;
-        }
-        // Ask the assistant about the term (on this model).
-        let pw = crate::components::ask::width(ui);
-        let model = ctx.model.as_ref().map(|m| m.name()).unwrap_or_default();
-        let data = format!("glossary term: {}\nshort: {}\nlong: {}\nformula: {}\nopen model: {model}", glossary::name(term), term.short, term.long, term.formula);
-        crate::components::ask::pill(ui, ui.at(col, title_w - pw, pw, y + 4.0, 22.0), &tr("Explain this term with the open model's own numbers."), &glossary::name(term), &data);
-        title_w -= pw + 8.0;
-        ui.label(ui.at(col, 0.0, title_w, y, 30.0), &glossary::name(term), 24.0, Font::Bold, c(INK));
-        y += 40.0;
-        let short = tr_dyn(term.short);
-        y += ui.paragraph(Rect::new(col.x, y, w, 80.0), &short, 15.0, Font::Medium, c(INK)) + 16.0;
-        let stage_h = (inner.h * 0.38).clamp(140.0, 300.0);
-        let stage = Rect::new(col.x, y, w, stage_h);
-        ui.canvas.fill_round_rect(stage, 10.0, c(PANEL));
-        ui.canvas.stroke_round_rect(stage, 10.0, 1.0, white(0.06));
-        let t = self.clock(ui);
-        glossary::animate(ui, stage.inset(22.0), term.anim, t);
-        ui.state.animating = true;
-        y += stage_h + 18.0;
-        let long = tr_dyn(term.long);
-        y += ui.paragraph(Rect::new(col.x, y, w, 120.0), &long, 13.5, Font::Regular, white(0.75)) + 14.0;
-        if !term.formula.is_empty() {
-            let f = Rect::new(col.x, y, w, 32.0);
-            ui.canvas.fill_round_rect(f, 6.0, white(0.05));
-            ui.text.draw_in(ui.canvas, term.formula, f.pad(14.0, 0.0, 14.0, 0.0), 14.0, Font::Mono, c(GOLD), 0.0);
-            y += 46.0;
-        }
-        if !term.related.is_empty() {
-            let label = tr("See also");
-            let lw = ui.text_width(&label, 12.0, Font::Regular) + 10.0;
-            ui.label(ui.at(col, 0.0, lw, y, 24.0), &label, 12.0, Font::Regular, c(MUTED));
-            let mut dx = lw + 4.0;
-            for rid in term.related {
-                let Some(i) = glossary::TERMS.iter().position(|t| t.id == *rid) else { continue };
-                let n = glossary::name(&glossary::TERMS[i]);
-                let nw = ui.text_width(&n, 12.0, Font::Medium) + 18.0;
-                if dx + nw > w {
-                    break;
-                }
-                let chip = ui.at(col, dx, nw, y, 24.0);
-                let hot = ui.hover(chip);
-                ui.canvas.fill_round_rect(chip, 12.0, c(TEAL).with_alpha(if hot { 0.28 } else { 0.14 }));
-                ui.label_center(chip, &n, 12.0, Font::Medium, c(TEAL));
+        let inner = main.inset(24.0);
+        let anim_t = self.clock(ui);
+        let mut next_selected = None;
+        ui.scroll(id("glossary-detail"), inner, |ui, a| {
+            let w = (a.w - 10.0).clamp(160.0, 820.0);
+            let col = ui.at(a, 0.0, w, a.y, a.h);
+            let mut y = col.y;
+            // The view that shows this idea on the open model.
+            let mut title_w = w;
+            if let Some(view) = crate::components::terms::view_for(term.id).filter(|v| ctx.views_here.contains(v)) {
+                let label = trf("See it in {}", &[&tr_dyn(crate::shell::sidebar::display_name(view))]);
+                let bw = ui.text_width(&label, 12.0, Font::Medium) + 24.0;
+                let b = ui.at(col, w - bw, bw, y + 2.0, 26.0);
+                let hot = ui.hover(b);
+                ui.canvas.fill_round_rect(b, 13.0, c(TEAL).with_alpha(if hot { 0.28 } else { 0.14 }));
+                ui.label_center(b, &label, 12.0, Font::Medium, c(TEAL));
                 if hot {
                     ui.set_cursor(Cursor::Hand);
                 }
-                if ui.clicked(chip) {
-                    self.selected = i;
+                if ui.clicked(b) {
+                    ctx.open_in(view, crate::workspace::Target::new().term(term.id));
                 }
-                dx += nw + 8.0;
+                title_w = (w - bw - 10.0).max(60.0);
             }
+            // Ask the assistant about the term (with model numbers if a model is open).
+            let pw = crate::components::ask::width(ui);
+            let model = ctx.model.as_ref().map(|m| m.name()).unwrap_or_default();
+            let ask_prompt = if model.is_empty() {
+                tr("Explain this term simply with a concrete example.")
+            } else {
+                tr("Explain this term with the open model's own numbers.")
+            };
+            let data = format!("glossary term: {}\nshort: {}\nlong: {}\nformula: {}\nopen model: {model}", glossary::name(term), term.short, term.long, term.formula);
+            crate::components::ask::pill(ui, ui.at(col, (title_w - pw).max(0.0), pw, y + 4.0, 22.0), &ask_prompt, &glossary::name(term), &data);
+            title_w = (title_w - pw - 8.0).max(60.0);
+            ui.label(ui.at(col, 0.0, title_w, y, 30.0), &glossary::name(term), 24.0, Font::Bold, c(INK));
+            y += 40.0;
+            let short = tr_dyn(term.short);
+            y += ui.paragraph(Rect::new(col.x, y, w, 120.0), &short, 15.0, Font::Medium, c(INK)) + 16.0;
+            let stage_h = (inner.h * 0.36).clamp(140.0, 290.0);
+            let stage = Rect::new(col.x, y, w, stage_h);
+            ui.canvas.fill_round_rect(stage, 10.0, c(PANEL));
+            ui.canvas.stroke_round_rect(stage, 10.0, 1.0, white(0.06));
+            glossary::animate(ui, stage.inset(22.0), term.anim, anim_t);
+            ui.state.animating = true;
+            y += stage_h + 18.0;
+            let long = tr_dyn(term.long);
+            y += ui.paragraph(Rect::new(col.x, y, w, 240.0), &long, 13.5, Font::Regular, white(0.75)) + 14.0;
+            if !term.formula.is_empty() {
+                let f = Rect::new(col.x, y, w, 32.0);
+                ui.canvas.fill_round_rect(f, 6.0, white(0.05));
+                ui.text.draw_in(ui.canvas, term.formula, f.pad(14.0, 0.0, 14.0, 0.0), 14.0, Font::Mono, c(GOLD), 0.0);
+                y += 46.0;
+            }
+            if !term.related.is_empty() {
+                let label = tr("See also");
+                let lw = ui.text_width(&label, 12.0, Font::Regular) + 10.0;
+                ui.label(ui.at(col, 0.0, lw, y, 24.0), &label, 12.0, Font::Regular, c(MUTED));
+                let mut dx = lw + 4.0;
+                for rid in term.related {
+                    let Some(i) = glossary::TERMS.iter().position(|t| t.id == *rid) else { continue };
+                    let n = glossary::name(&glossary::TERMS[i]);
+                    let nw = ui.text_width(&n, 12.0, Font::Medium) + 18.0;
+                    if dx + nw > w {
+                        break;
+                    }
+                    let chip = ui.at(col, dx, nw, y, 24.0);
+                    let hot = ui.hover(chip);
+                    ui.canvas.fill_round_rect(chip, 12.0, c(TEAL).with_alpha(if hot { 0.28 } else { 0.14 }));
+                    ui.label_center(chip, &n, 12.0, Font::Medium, c(TEAL));
+                    if hot {
+                        ui.set_cursor(Cursor::Hand);
+                    }
+                    if ui.clicked(chip) {
+                        next_selected = Some(i);
+                    }
+                    dx += nw + 8.0;
+                }
+                y += 32.0;
+            }
+            y - col.y + 8.0
+        });
+        if let Some(i) = next_selected {
+            self.selected = i;
         }
     }
 }
@@ -3146,9 +3258,9 @@ fn pic_ops(ui: &mut Ui, r: Rect, t: f32, f: &Facts) {
     }
     let top = shown[0].1.max(1) as f32;
     let rh = ((r.h - 30.0) / shown.len() as f32).min(26.0);
-    let lw = 170.0;
-    let x0 = r.x + r.w * 0.12 + lw;
-    let bw = r.w * 0.6 - lw;
+    let lw = (r.w * 0.34).min(170.0);
+    let x0 = r.x + r.w * 0.08 + lw;
+    let bw = (r.w * 0.78 - lw).max(24.0);
     for (i, (op, k)) in shown.iter().enumerate() {
         let a = phase(t, 0.1 + i as f32 * 0.08, 0.6, Ease::OutCubic);
         let y = r.y + 10.0 + i as f32 * rh;

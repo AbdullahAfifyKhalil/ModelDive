@@ -126,6 +126,7 @@ pub struct MathView {
     derive_error: Option<String>,
     tab: usize,
     level: usize,
+    synced_exp: Option<crate::settings::Experience>,
     block: usize,
     eq: usize,
     hot: Option<String>,
@@ -212,7 +213,8 @@ impl Default for MathView {
             derived_for: None,
             derive_error: None,
             tab: 0,
-            level: 1,
+            level: 0,
+            synced_exp: None,
             block: 1,
             eq: 0,
             hot: None,
@@ -628,93 +630,113 @@ impl MathView {
         let t = ui.theme.clone();
         ui.card(r);
         let r = r.inset(16.0);
-        let mut y = r.y;
         let Some((_, e)) = self.current_eq(d) else { return };
         let e = e.clone();
         let id = self.hot.clone().or(self.chosen_sym.clone()).or_else(|| e.syms.iter().find(|s| s.tensor.is_some()).map(|s| s.id.clone()));
         let sym = id.as_ref().and_then(|id| d.equations().flat_map(|(_, e)| &e.syms).find(|s| &s.id == id && (self.block_has(d, id))).cloned());
-        ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("Symbol"), 11.0, Font::Medium, t.muted);
-        y += 22.0;
-        if let Some(s) = sym {
-            let node = math_tex::parse(&format!("\\sym{{{}}}{{{}}}", s.id, s.tex));
-            let st = self.style(&t);
-            let mut hits = Vec::new();
-            math_tex::formula(ui, &node, Rect::new(r.x, y, 80.0, 30.0), 24.0, &st, 1.0, &mut hits);
-            ui.paragraph(Rect::new(r.x + 70.0, y, r.w - 70.0, 40.0), &s.meaning, 12.0, Font::Regular, t.ink2);
-            y += 46.0;
+        if let Some(s) = &sym {
             if let Some(tn) = &s.tensor {
-                ui.label(Rect::new(r.x, y, r.w, 18.0), tn, 11.0, Font::Mono, t.ink);
-                y += 20.0;
                 if self.stats.as_ref().map(|(n, _)| n) != Some(tn) {
                     if let Some(m) = ctx.model.as_ref() {
                         self.stats = Some((tn.clone(), tensor_stats(m.runnable.as_ref(), tn).or_else(|_| tensor_stats(m.source.as_ref(), tn))));
                     }
                 }
-                if let Some((_, Ok(st))) = &self.stats {
-                    let rows = [
-                        (tr("Shape"), format!("{:?}", st.shape)),
-                        (tr("Type"), st.dtype.clone()),
-                        (tr("Mean"), fmt(st.mean)),
-                        (tr("Std"), fmt(st.std)),
-                        (tr("Range"), format!("{} … {}", fmt(st.min), fmt(st.max))),
-                        (tr("Excess kurtosis"), fmt(st.kurtosis)),
-                        (tr("First values"), st.first.iter().take(4).map(|v| format!("{v:.3}")).collect::<Vec<_>>().join(" ")),
-                    ];
-                    for (k, v) in rows {
-                        ui.label(ui.at(r, 0.0, 110.0, y, 18.0), &k, 11.5, Font::Regular, t.muted);
-                        ui.label(ui.at(r, 112.0, r.w - 112.0, y, 18.0), &v, 11.5, Font::Mono, t.ink);
-                        y += 19.0;
+            }
+        }
+        let st_tex = self.style(&t);
+        let stats_snapshot = self.stats.clone();
+        let walk_pack = self.pack.clone();
+        let level = self.level;
+        let mut pin_sym: Option<String> = None;
+        let (foot, body_r) = r.take_bottom(64.0);
+        ui.scroll(modeldive_ui::id("math-inspector"), body_r, |ui, a| {
+            let mut y = a.y;
+            ui.label(Rect::new(a.x, y, a.w, 18.0), &tr("Symbol"), 11.0, Font::Medium, t.muted);
+            y += 22.0;
+            if let Some(s) = &sym {
+                let node = math_tex::parse(&format!("\\sym{{{}}}{{{}}}", s.id, s.tex));
+                let mut hits = Vec::new();
+                math_tex::formula(ui, &node, Rect::new(a.x, y, 80.0, 30.0), 24.0, &st_tex, 1.0, &mut hits);
+                let mh = ui.paragraph(Rect::new(a.x + 70.0, y, (a.w - 70.0).max(40.0), 80.0), &s.meaning, 12.0, Font::Regular, t.ink2);
+                y += mh.max(36.0) + 10.0;
+                if let Some(tn) = &s.tensor {
+                    ui.label(Rect::new(a.x, y, a.w, 18.0), tn, 11.0, Font::Mono, t.ink);
+                    y += 20.0;
+                    if let Some((_, Ok(st))) = &stats_snapshot {
+                        let rows = [
+                            (tr("Shape"), format!("{:?}", st.shape)),
+                            (tr("Type"), st.dtype.clone()),
+                            (tr("Mean"), fmt(st.mean)),
+                            (tr("Std"), fmt(st.std)),
+                            (tr("Range"), format!("{} … {}", fmt(st.min), fmt(st.max))),
+                            (tr("Excess kurtosis"), fmt(st.kurtosis)),
+                            (tr("First values"), st.first.iter().take(4).map(|v| format!("{v:.3}")).collect::<Vec<_>>().join(" ")),
+                        ];
+                        for (k, v) in rows {
+                            ui.label(ui.at(a, 0.0, 110.0, y, 18.0), &k, 11.5, Font::Regular, t.muted);
+                            ui.label(ui.at(a, 112.0, (a.w - 112.0).max(40.0), y, 18.0), &v, 11.5, Font::Mono, t.ink);
+                            y += 19.0;
+                        }
+                        ui.label(Rect::new(a.x, y, a.w, 16.0), &trf("from the first {} values", &[&st.read]), 10.0, Font::Regular, t.muted);
+                        y += 22.0;
                     }
-                    ui.label(Rect::new(r.x, y, r.w, 16.0), &trf("from the first {} values", &[&st.read]), 10.0, Font::Regular, t.muted);
+                } else if !s.shape.is_empty() {
+                    ui.label(Rect::new(a.x, y, a.w, 18.0), &format!("{:?}", s.shape), 11.5, Font::Mono, t.ink);
                     y += 22.0;
                 }
-            } else if !s.shape.is_empty() {
-                ui.label(Rect::new(r.x, y, r.w, 18.0), &format!("{:?}", s.shape), 11.5, Font::Mono, t.ink);
-                y += 22.0;
-            }
-            // Live value from the walk.
-            if let Some(w) = self.pack.as_ref().and_then(|p| p.walk.as_ref()) {
-                let stage = match s.id.as_str() {
-                    "q" | "Wq" => "q",
-                    "k" | "Wk" => "k",
-                    "v" | "Wv" => "v",
-                    "h" | "x" | "h0" => "input",
-                    "y" => "output",
-                    _ => "",
-                };
-                if let Some(sv) = w.stage(stage) {
-                    ui.label(Rect::new(r.x, y, r.w, 18.0), &trf("Live, token {}", &[&w.token]), 11.0, Font::Medium, t.muted);
-                    y += 20.0;
-                    ui.label(Rect::new(r.x, y, r.w, 18.0), &sv.row.iter().take(5).map(|v| format!("{v:+.3}")).collect::<Vec<_>>().join(" "), 11.5, Font::Mono, t.ink);
-                    y += 24.0;
+                // Live value from the walk.
+                if let Some(w) = walk_pack.as_ref().and_then(|p| p.walk.as_ref()) {
+                    let stage = match s.id.as_str() {
+                        "q" | "Wq" => "q",
+                        "k" | "Wk" => "k",
+                        "v" | "Wv" => "v",
+                        "h" | "x" | "h0" => "input",
+                        "y" => "output",
+                        _ => "",
+                    };
+                    if let Some(sv) = w.stage(stage) {
+                        ui.label(Rect::new(a.x, y, a.w, 18.0), &trf("Live, token {}", &[&w.token]), 11.0, Font::Medium, t.muted);
+                        y += 20.0;
+                        ui.label(Rect::new(a.x, y, a.w, 18.0), &sv.row.iter().take(5).map(|v| format!("{v:+.3}")).collect::<Vec<_>>().join(" "), 11.5, Font::Mono, t.ink);
+                        y += 24.0;
+                    }
                 }
+                let pin = tr("Pin");
+                let bw = ui.button_width(&pin);
+                if ui.button(Rect::new(a.x, y, bw, 26.0), &pin, ButtonKind::Normal) {
+                    pin_sym = Some(s.id.clone());
+                }
+                y += 36.0;
             }
-            let pin = tr("Pin");
-            let bw = ui.button_width(&pin);
-            if ui.button(Rect::new(r.x, y, bw, 26.0), &pin, ButtonKind::Normal) && !self.pinned.iter().any(|(i, _)| i == &s.id) {
-                self.pinned.push((s.id.clone(), Vec::new()));
+            ui.divider_h(a.x, a.right(), y);
+            y += 12.0;
+            let (pname, lv) = lesson(e.paradigm);
+            ui.label(Rect::new(a.x, y, a.w, 18.0), &tr(pname), 12.5, Font::Bold, t.ink);
+            y += 22.0;
+            let lh = ui.paragraph(Rect::new(a.x, y, a.w, 320.0), &crate::lang::tr_dyn(lv[level]), 11.5, Font::Regular, t.ink2);
+            y + lh - a.y + 8.0
+        });
+        if let Some(sid) = pin_sym {
+            if !self.pinned.iter().any(|(i, _)| i == &sid) {
+                self.pinned.push((sid, Vec::new()));
             }
-            y += 36.0;
         }
-        ui.divider_h(r.x, r.right(), y);
-        y += 12.0;
-        let (pname, lv) = lesson(e.paradigm);
-        ui.label(Rect::new(r.x, y, r.w, 18.0), &tr(pname), 12.5, Font::Bold, t.ink);
-        y += 22.0;
-        ui.paragraph(Rect::new(r.x, y, r.w, r.bottom() - y - 64.0), &crate::lang::tr_dyn(lv[self.level]), 11.5, Font::Regular, t.ink2);
         let open = tr("Open lesson");
         let bw = ui.button_width(&open);
-        if ui.button(Rect::new(r.x, r.bottom() - 26.0, bw, 26.0), &open, ButtonKind::Ghost) {
+        if ui.button(Rect::new(foot.x, foot.bottom() - 26.0, bw.min(foot.w), 26.0), &open, ButtonKind::Ghost) {
             self.tab = 3;
         }
         // Links from the formula: its code (read only), its bytes on the Architecture map, its
         // block in Design.
         let layer = d.blocks.get(self.block).and_then(|b| b.index);
         let tensor = e.syms.iter().find_map(|s| s.tensor.clone()).filter(|t| !t.is_empty());
-        let mut x = r.x;
-        let y2 = r.bottom() - 58.0;
+        let mut x = foot.x;
+        let y2 = foot.bottom() - 58.0;
         for (k, label) in [tr("Code"), tr("Architecture"), tr("Design")].iter().enumerate() {
             let bw = ui.button_width(label);
+            if x + bw > foot.right() + 2.0 {
+                break;
+            }
             if ui.button(Rect::new(x, y2, bw, 26.0), label, ButtonKind::Normal) {
                 let mut target = crate::workspace::Target::new();
                 if let Some(l) = layer {
@@ -916,7 +938,11 @@ impl MathView {
             return;
         }
         // Rows: ours from the walk; the chosen token's row recomputed live at the slider's temperature.
-        let g = Rect::new(r.x, r.y + 48.0, (r.w).min(r.h - 60.0), (r.w).min(r.h - 60.0));
+        let side = r.w.min(r.h - 60.0).max(0.0);
+        if side < 8.0 {
+            return;
+        }
+        let g = Rect::new(r.x, r.y + 48.0, side, side);
         let c = g.w / n as f32;
         for i in 0..n {
             let row: Vec<f32> = if i == w.token {
@@ -1119,7 +1145,7 @@ impl MathView {
         ui.paragraph(Rect::new(card.x + 16.0, y + 36.0, card.w - 32.0, nh), &note, 11.5, Font::Regular, t.ink2);
         let inner = Rect::new(card.x + 16.0, y + 44.0 + nh, card.w - 32.0, body_h);
         if rows.is_empty() {
-            ui.label(inner, &tr("No probe runs yet. Train probes in Understand → Probes; their statistics appear here."), 12.0, Font::Regular, t.muted);
+            ui.label(inner, &tr("No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here."), 12.0, Font::Regular, t.muted);
             return card.h;
         }
         // Columns: property, layer, accuracy, interval, control, binomial p, permutation p.
@@ -1216,76 +1242,85 @@ impl MathView {
                 }
             }
         }
-        let (r, extra) = r.take_top(r.h - 132.0);
-        Self::draw_burgers(ui, &st, extra.pad(0.0, 12.0, 0.0, 0.0));
-        let d = physics::derive();
-        let cols = r.columns(3, 14.0);
-        let now = ui.input.time as f32;
-        ui.state.animating = true;
-        for (i, (col, b)) in cols.iter().zip(&d.blocks).enumerate() {
-            ui.card(*col);
-            let c = col.inset(14.0);
-            let mut y = c.y;
-            ui.label(Rect::new(c.x, y, c.w, 18.0), &b.title, 13.5, Font::Bold, t.ink);
-            y += 26.0;
-            for e in &b.eqs {
-                let node = math_tex::parse(&e.tex);
-                let mut hits = Vec::new();
-                let bx = math_tex::formula(ui, &node, Rect::new(c.x, y, c.w, 60.0), 14.0, &st, 1.0, &mut hits);
-                y += bx.a + bx.d + 10.0;
+        let min_h = r.h.max(460.0);
+        ui.scroll(modeldive_ui::id("math-physics"), r, |ui, area| {
+            let full = Rect::new(area.x, area.y, area.w, min_h);
+            let (r, extra) = full.take_top(full.h - 132.0);
+            Self::draw_burgers(ui, &st, extra.pad(0.0, 12.0, 0.0, 0.0));
+            let d = physics::derive();
+            let cols = r.columns(3, 14.0);
+            let now = ui.input.time as f32;
+            if !ui.state.reduced_motion {
+                ui.state.animating = true;
             }
-            let plot = Rect::new(c.x, y + 6.0, c.w, (c.bottom() - y - 60.0).max(60.0));
-            ui.canvas.fill_round_rect(plot, 6.0, t.wash);
-            match i {
-                0 => {
-                    // Residual |u_t − α u_xx| over (x, t), and the solution at a moving time.
-                    let p = ph.pinn.as_ref().unwrap();
-                    let n = 24;
-                    let (cw, chh) = (plot.w / n as f32, plot.h * 0.55 / n as f32);
-                    let mut worst = 1e-9f64;
-                    let res: Vec<f64> = (0..n * n).map(|k| p.residual((k % n) as f64 / (n - 1) as f64, (k / n) as f64 / (n - 1) as f64).abs()).collect();
-                    for v in &res {
-                        worst = worst.max(*v);
-                    }
-                    for (k, v) in res.iter().enumerate() {
-                        ui.canvas.fill_rect(Rect::new(plot.x + (k % n) as f32 * cw, plot.y + (k / n) as f32 * chh, cw, chh), t.sequential((v / worst) as f32));
-                    }
-                    let tt = ((now * 0.25) % 1.0) as f64;
-                    let base = plot.bottom() - 6.0;
-                    let hh = plot.h * 0.4;
-                    let net: Vec<(f32, f32)> = (0..=40).map(|j| (plot.x + plot.w * j as f32 / 40.0, base - hh * p.eval(j as f64 / 40.0, tt).0 as f32)).collect();
-                    let ex: Vec<(f32, f32)> = (0..=40).map(|j| (plot.x + plot.w * j as f32 / 40.0, base - hh * physics::heat_exact(j as f64 / 40.0, tt) as f32)).collect();
-                    ui.canvas.polyline(&ex, 1.0, t.muted);
-                    ui.canvas.polyline(&net, 2.0, t.palette[1]);
-                    let (tot, pde, ic, bc) = physics::pinn_terms(p);
-                    ui.label(Rect::new(c.x, c.bottom() - 36.0, c.w, 16.0), &format!("t = {tt:.2} · max residual {worst:.2e}"), 10.5, Font::Mono, t.ink2);
-                    ui.label(Rect::new(c.x, c.bottom() - 18.0, c.w, 16.0), &format!("L {tot:.1e} = pde {pde:.1e} + ic {ic:.1e} + bc {bc:.1e}"), 10.5, Font::Mono, t.muted);
+            for (i, (col, b)) in cols.iter().zip(&d.blocks).enumerate() {
+                ui.card(*col);
+                let c = col.inset(14.0);
+                let mut y = c.y;
+                ui.label(Rect::new(c.x, y, c.w, 18.0), &b.title, 13.5, Font::Bold, t.ink);
+                y += 26.0;
+                for e in &b.eqs {
+                    let node = math_tex::parse(&e.tex);
+                    let mut hits = Vec::new();
+                    let bx = math_tex::formula(ui, &node, Rect::new(c.x, y, c.w, 60.0), 14.0, &st, 1.0, &mut hits);
+                    y += bx.a + bx.d + 10.0;
                 }
-                1 => {
-                    let (errs, mass, u) = ph.fno.as_ref().unwrap();
-                    let n = u.len();
-                    let mid = plot.y + plot.h / 2.0;
-                    let pts: Vec<(f32, f32)> = u.iter().enumerate().map(|(j, v)| (plot.x + plot.w * j as f32 / n as f32, mid - plot.h * 0.35 * (*v as f32 - 0.2))).collect();
-                    let ex: Vec<(f32, f32)> = (0..n).map(|j| (plot.x + plot.w * j as f32 / n as f32, mid - plot.h * 0.35 * physics::fno_exact(j as f64 / n as f64, 0.4) as f32)).collect();
-                    ui.canvas.polyline(&ex, 4.0, t.grid);
-                    ui.canvas.polyline(&pts, 1.5, t.palette[2]);
-                    ui.label(Rect::new(c.x, c.bottom() - 36.0, c.w, 16.0), &format!("40 steps · max error {:.1e}", errs.iter().cloned().fold(0.0, f64::max)), 10.5, Font::Mono, t.ink2);
-                    ui.label(Rect::new(c.x, c.bottom() - 18.0, c.w, 16.0), &format!("mass {:.6} → {:.6}", mass[0], mass[mass.len() - 1]), 10.5, Font::Mono, t.muted);
-                }
-                _ => {
-                    let (lf, eu, traj) = ph.hnn.as_ref().unwrap();
-                    let (cx, cy) = (plot.x + plot.w / 2.0, plot.y + plot.h / 2.0);
-                    let s = plot.h.min(plot.w) * 0.35;
-                    let pts: Vec<(f32, f32)> = traj.iter().map(|(q, p)| (cx + s * *q as f32, cy - s * *p as f32 / 2.5)).collect();
-                    ui.canvas.polyline(&pts, 1.0, t.palette[0].with_alpha(0.6));
-                    let k = ((now * 20.0) as usize) % traj.len();
-                    ui.canvas.fill_circle(pts[k].0, pts[k].1, 4.0, t.palette[0]);
-                    let drift = |e: &[f64]| (e[e.len() - 1] - e[0]) / e[0];
-                    ui.label(Rect::new(c.x, c.bottom() - 36.0, c.w, 16.0), &format!("leapfrog ΔE/E {:+.1e}", drift(lf)), 10.5, Font::Mono, t.good);
-                    ui.label(Rect::new(c.x, c.bottom() - 18.0, c.w, 16.0), &format!("explicit Euler ΔE/E {:+.1e}", drift(eu)), 10.5, Font::Mono, t.critical);
+                let plot = Rect::new(c.x, y + 6.0, c.w, (c.bottom() - y - 60.0).max(60.0));
+                ui.canvas.fill_round_rect(plot, 6.0, t.wash);
+                match i {
+                    0 => {
+                        // Residual |u_t − α u_xx| over (x, t), and the solution at a moving time.
+                        let p = ph.pinn.as_ref().unwrap();
+                        let n = 24;
+                        let (cw, chh) = (plot.w / n as f32, plot.h * 0.55 / n as f32);
+                        let mut worst = 1e-9f64;
+                        let res: Vec<f64> = (0..n * n).map(|k| p.residual((k % n) as f64 / (n - 1) as f64, (k / n) as f64 / (n - 1) as f64).abs()).collect();
+                        for v in &res {
+                            worst = worst.max(*v);
+                        }
+                        for (k, v) in res.iter().enumerate() {
+                            ui.canvas.fill_rect(Rect::new(plot.x + (k % n) as f32 * cw, plot.y + (k / n) as f32 * chh, cw, chh), t.sequential((v / worst) as f32));
+                        }
+                        let tt = ((now * 0.25) % 1.0) as f64;
+                        let base = plot.bottom() - 6.0;
+                        let hh = plot.h * 0.4;
+                        let net: Vec<(f32, f32)> = (0..=40).map(|j| (plot.x + plot.w * j as f32 / 40.0, base - hh * p.eval(j as f64 / 40.0, tt).0 as f32)).collect();
+                        let ex: Vec<(f32, f32)> = (0..=40).map(|j| (plot.x + plot.w * j as f32 / 40.0, base - hh * physics::heat_exact(j as f64 / 40.0, tt) as f32)).collect();
+                        ui.canvas.polyline(&ex, 1.0, t.muted);
+                        ui.canvas.polyline(&net, 2.0, t.palette[1]);
+                        let (tot, pde, ic, bc) = physics::pinn_terms(p);
+                        ui.label(Rect::new(c.x, c.bottom() - 36.0, c.w, 16.0), &format!("t = {tt:.2} · max residual {worst:.2e}"), 10.5, Font::Mono, t.ink2);
+                        ui.label(Rect::new(c.x, c.bottom() - 18.0, c.w, 16.0), &format!("L {tot:.1e} = pde {pde:.1e} + ic {ic:.1e} + bc {bc:.1e}"), 10.5, Font::Mono, t.muted);
+                    }
+                    1 => {
+                        let (errs, mass, u) = ph.fno.as_ref().unwrap();
+                        let n = u.len();
+                        let mid = plot.y + plot.h / 2.0;
+                        let pts: Vec<(f32, f32)> = u.iter().enumerate().map(|(j, v)| (plot.x + plot.w * j as f32 / n as f32, mid - plot.h * 0.35 * (*v as f32 - 0.2))).collect();
+                        let ex: Vec<(f32, f32)> = (0..n).map(|j| (plot.x + plot.w * j as f32 / n as f32, mid - plot.h * 0.35 * physics::fno_exact(j as f64 / n as f64, 0.4) as f32)).collect();
+                        ui.canvas.polyline(&ex, 4.0, t.grid);
+                        ui.canvas.polyline(&pts, 1.5, t.palette[2]);
+                        ui.label(Rect::new(c.x, c.bottom() - 36.0, c.w, 16.0), &format!("40 steps · max error {:.1e}", errs.iter().cloned().fold(0.0, f64::max)), 10.5, Font::Mono, t.ink2);
+                        ui.label(Rect::new(c.x, c.bottom() - 18.0, c.w, 16.0), &format!("mass {:.6} → {:.6}", mass[0], mass[mass.len() - 1]), 10.5, Font::Mono, t.muted);
+                    }
+                    _ => {
+                        let (lf, eu, traj) = ph.hnn.as_ref().unwrap();
+                        let (cx, cy) = (plot.x + plot.w / 2.0, plot.y + plot.h / 2.0);
+                        let s = plot.h.min(plot.w) * 0.35;
+                        let pts: Vec<(f32, f32)> = traj.iter().map(|(q, p)| (cx + s * *q as f32, cy - s * *p as f32 / 2.5)).collect();
+                        ui.canvas.polyline(&pts, 1.0, t.palette[0].with_alpha(0.6));
+                        let k = ((now * 20.0) as usize) % traj.len().max(1);
+                        if let Some(&(px, py)) = pts.get(k) {
+                            ui.canvas.fill_circle(px, py, 4.0, t.palette[0]);
+                        }
+                        let drift = |e: &[f64]| (e[e.len() - 1] - e[0]) / e[0];
+                        ui.label(Rect::new(c.x, c.bottom() - 36.0, c.w, 16.0), &format!("leapfrog ΔE/E {:+.1e}", drift(lf)), 10.5, Font::Mono, t.good);
+                        ui.label(Rect::new(c.x, c.bottom() - 18.0, c.w, 16.0), &format!("explicit Euler ΔE/E {:+.1e}", drift(eu)), 10.5, Font::Mono, t.critical);
+                    }
                 }
             }
-        }
+            min_h
+        });
     }
 }
 
@@ -1337,6 +1372,9 @@ impl View for MathView {
         mark("The real equations of every block, with the model's own numbers")
     }
     fn applies(&self, _kind: crate::ModelKind) -> bool {
+        true
+    }
+    fn works_without_model(&self) -> bool {
         true
     }
     fn reset(&mut self) {
@@ -1558,6 +1596,10 @@ impl View for MathView {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         let t0 = std::time::Instant::now();
+        if self.synced_exp != Some(ctx.settings.experience) {
+            self.synced_exp = Some(ctx.settings.experience);
+            self.level = ctx.settings.experience.math_level();
+        }
         let r = super::header(ui, r, &tr("Math"), &tr("The equations of every block, derived from this model's own configuration and weights. Hover a symbol to see its tensor; step through a block on a real input and every number is checked against the engine."));
         if let Ok(sub) = std::env::var("MODELDIVE_MATH_LAB") {
             if let Ok(i) = sub.parse::<usize>() {
@@ -1572,20 +1614,33 @@ impl View for MathView {
                 self.tab = i.min(TABS.len() - 1);
             }
         }
-        let tabs_w = crate::components::segmented_width(ui, &TABS);
+        let advanced = ctx.settings.is_advanced();
+        // In Simple mode, keep the tab strip calm (Formulas · Step through · Paradigms · Physics);
+        // Advanced mode exposes all 7 deep tabs plus Markdown/LaTeX export.
+        let simple_indices: [usize; 4] = [0, 1, 3, 4];
+        let simple_labels: [&str; 4] = [TABS[0], TABS[1], TABS[3], TABS[4]];
+        let show_simple_tabs = !advanced && simple_indices.contains(&self.tab);
+        let tab_slice: &[&str] = if show_simple_tabs { &simple_labels } else { &TABS };
+        let active_tab_pos = if show_simple_tabs {
+            simple_indices.iter().position(|&idx| idx == self.tab).unwrap_or(0)
+        } else {
+            self.tab
+        };
+        let tabs_w = crate::components::segmented_width(ui, tab_slice);
         let levels_w = crate::components::segmented_width(ui, &LEVELS);
         let ex = tr("Export");
-        let ew = ui.button_width(&ex);
-        let rest = if tabs_w + levels_w + ew + 28.0 <= r.w {
+        let ew = if advanced { ui.button_width(&ex) } else { 0.0 };
+        let trailing_extra = if advanced { ew + 12.0 } else { 0.0 };
+        let rest = if tabs_w + levels_w + trailing_extra + 16.0 <= r.w {
             let (bar, rest) = r.take_top(40.0);
-            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar, 0.0, tabs_w, bar.y, 30.0), &TABS, self.tab) {
-                self.tab = i;
+            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar, 0.0, tabs_w, bar.y, 30.0), tab_slice, active_tab_pos) {
+                self.tab = if show_simple_tabs { simple_indices[i] } else { i };
                 self.reveal_at = ui.input.time;
             }
-            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar, bar.w - ew - 12.0 - levels_w, levels_w, bar.y, 30.0), &LEVELS, self.level) {
+            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar, bar.w - trailing_extra - levels_w, levels_w, bar.y, 30.0), &LEVELS, self.level) {
                 self.level = i;
             }
-            if ui.button(ui.at(bar, bar.w - ew, ew, bar.y, 30.0), &ex, ButtonKind::Normal) {
+            if advanced && ui.button(ui.at(bar, bar.w - ew, ew, bar.y, 30.0), &ex, ButtonKind::Normal) {
                 if let Some(text) = self.export("markdown") {
                     ui.state.clipboard_out = Some(text);
                     self.status = Some(tr("Copied the Markdown; LaTeX and notebooks via the export action"));
@@ -1594,16 +1649,16 @@ impl View for MathView {
             rest
         } else {
             let (bar1, rest) = r.take_top(38.0);
-            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar1, 0.0, tabs_w.min(bar1.w), bar1.y, 30.0), &TABS, self.tab) {
-                self.tab = i;
+            if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar1, 0.0, tabs_w.min(bar1.w), bar1.y, 30.0), tab_slice, active_tab_pos) {
+                self.tab = if show_simple_tabs { simple_indices[i] } else { i };
                 self.reveal_at = ui.input.time;
             }
             let (bar2, rest) = rest.take_top(38.0);
-            let lw = levels_w.min((bar2.w - ew - 12.0).max(120.0));
+            let lw = levels_w.min((bar2.w - trailing_extra).max(120.0));
             if let Some(i) = crate::components::segmented_fit(ui, ui.at(bar2, 0.0, lw, bar2.y, 30.0), &LEVELS, self.level) {
                 self.level = i;
             }
-            if ui.button(ui.at(bar2, bar2.w - ew, ew, bar2.y, 30.0), &ex, ButtonKind::Normal) {
+            if advanced && ui.button(ui.at(bar2, bar2.w - ew, ew, bar2.y, 30.0), &ex, ButtonKind::Normal) {
                 if let Some(text) = self.export("markdown") {
                     ui.state.clipboard_out = Some(text);
                     self.status = Some(tr("Copied the Markdown; LaTeX and notebooks via the export action"));
@@ -1628,8 +1683,12 @@ impl View for MathView {
             Some(d) => d,
             None => {
                 if ctx.model.is_none() {
-                    self.tab = 4;
-                    self.draw_physics(ui, rest);
+                    if self.tab == 3 {
+                        self.draw_paradigms(ui, rest);
+                    } else {
+                        self.tab = 4;
+                        self.draw_physics(ui, rest);
+                    }
                     return self.finish(ui, t0);
                 }
                 if ctx.model.as_ref().is_some_and(|m| m.kind == crate::ModelKind::TextGeneration) {
@@ -1651,7 +1710,7 @@ impl View for MathView {
             self.token = Some(tk);
         }
         self.block = self.block.min(d.blocks.len().saturating_sub(1));
-        let layer = d.blocks[self.block].index.unwrap_or(0);
+        let layer = d.blocks.get(self.block).and_then(|b| b.index).unwrap_or(0);
         CLOCK_LAYER.store(layer, Ordering::Relaxed);
         CLOCK_TOKEN.store(self.token.unwrap_or(0), Ordering::Relaxed);
         let text = ctx.model.as_ref().is_some_and(|m| m.kind == crate::ModelKind::TextGeneration);

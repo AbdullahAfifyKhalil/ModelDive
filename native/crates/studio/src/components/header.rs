@@ -12,12 +12,21 @@ thread_local! {
     static ASKED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static ASK_RECT: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
     static DRAWN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static CURRENT_VIEW: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
 }
 
 /// The shell calls this before a view draws; `ask_drawn` then says whether the view showed an
 /// "Ask AI" entry (the guard test renders every view and checks it).
 pub fn begin_view() {
     DRAWN.with(|c| c.set(false));
+    CURRENT_VIEW.with(|c| c.set(None));
+}
+
+/// Variant of `begin_view` that records the canonical view name so `ⓘ` help guides resolve
+/// accurately across all 25 UI languages and renamed display titles.
+pub fn begin_view_named(name: &'static str) {
+    DRAWN.with(|c| c.set(false));
+    CURRENT_VIEW.with(|c| c.set(Some(name)));
 }
 
 /// Did the view drawn since `begin_view` show the "Ask AI" button?
@@ -100,7 +109,8 @@ pub fn header_bound(ui: &mut Ui, r: Rect, title: &str, subtitle: &str, actions: 
     let info_x = title_w.min(max_title_w) + 8.0;
     if info_x + 18.0 < r.w - used {
         let ir = ui.at(r, info_x, 16.0, r.y + 5.0, 16.0);
-        crate::components::help::info(ui, ir, title, || crate::components::help::view_guide(title, subtitle));
+        let canonical = CURRENT_VIEW.with(|c| c.get()).unwrap_or(title);
+        crate::components::help::info(ui, ir, title, || crate::components::help::view_guide(canonical, subtitle));
     }
     let h = if subtitle.is_empty() { 0.0 } else { super::terms::paragraph(ui, ui.at(r, 0.0, r.w.min(860.0), r.y + 30.0, 40.0), subtitle, 13.0, Font::Regular, t.ink2) };
     let div_y = r.y + 34.0 + h + 8.0;

@@ -27,7 +27,7 @@ use std::time::{Duration, Instant};
 use crate::canvas::Canvas;
 use crate::linux::{drain_requests, spawn_dialog, start_settings_monitor, DesktopSettings, DialogResult, WakePipe};
 use crate::text::Text;
-use crate::ui::{Cursor, Input, Theme, Ui, UiState};
+use crate::ui::{Cursor, Input, Theme, Ui, UiState, WindowAction};
 use crate::wayland::{self as wl, Event, ObjectKind, ObjectTable, WireMsg};
 use crate::App;
 
@@ -541,6 +541,29 @@ impl WlConn {
                 return false;
             }
             if hdr.msg_flags & MSG_CTRUNC != 0 {
+                // Close any fds that still arrived in the truncated ancillary buffer so they never leak.
+                let mut off = 0usize;
+                while off + CMSG_HDR_LEN <= hdr.msg_controllen {
+                    let cmsg = unsafe { std::ptr::read_unaligned(cbuf.0.as_ptr().add(off) as *const CMsgHdr) };
+                    if cmsg.cmsg_len < CMSG_HDR_LEN || off + cmsg.cmsg_len > hdr.msg_controllen {
+                        break;
+                    }
+                    if cmsg.cmsg_level == SOL_SOCKET && cmsg.cmsg_type == SCM_RIGHTS {
+                        let count = (cmsg.cmsg_len - CMSG_HDR_LEN) / std::mem::size_of::<c_int>();
+                        let ptr = unsafe { cbuf.0.as_ptr().add(off + CMSG_HDR_LEN) };
+                        for i in 0..count {
+                            let fd = unsafe { std::ptr::read_unaligned(ptr.add(i * std::mem::size_of::<c_int>()) as *const c_int) };
+                            if fd >= 0 {
+                                unsafe { close(fd) };
+                            }
+                        }
+                    }
+                    let step = cmsg_align(cmsg.cmsg_len);
+                    if step == 0 {
+                        break;
+                    }
+                    off += step;
+                }
                 log_display_error("Wayland recvmsg control overflow", "ancillary fd buffer truncated (MSG_CTRUNC)");
                 return false;
             }
@@ -892,6 +915,7 @@ struct WaylandApp {
     xdg_wm_base_id: u32,
     xdg_surface_id: u32,
     xdg_toplevel_id: u32,
+    decoration_id: Option<u32>,
     seat_id: Option<u32>,
     pointer_id: Option<u32>,
     keyboard_id: Option<u32>,
@@ -903,6 +927,7 @@ struct WaylandApp {
     fractional_scale_id: Option<u32>,
     viewport_id: Option<u32>,
     text_input_id: Option<u32>,
+    text_input_entered: bool,
     text_input_enabled: bool,
     ti_pending_preedit: Option<String>,
     ti_pending_commit: Option<String>,
@@ -938,6 +963,9 @@ struct WaylandApp {
     /// Serial from explicit pointer button / keyboard key input only (required by `set_selection`).
     last_input_serial: u32,
     pointer_enter_serial: u32,
+    pointer_inside: bool,
+    pending_axis: (f32, f32),
+    pending_axis_precise: bool,
     last_click: Option<(u32, f32, f32)>,
     cursor_shape: Option<u32>,
     offer_mimes: HashMap<u32, Vec<String>>,
@@ -1019,6 +1047,9 @@ impl WaylandApp {
     }
 
     fn set_cursor_shape(&mut self, shape: u32) {
+        if !self.pointer_inside {
+            return;
+        }
         if self.cursor_shape != Some(shape) {
             if let Some(dev) = self.cursor_shape_device_id {
                 self.conn.queue(wl::req_cursor_shape_set(dev, self.pointer_enter_serial, shape));
@@ -1076,6 +1107,32 @@ impl WaylandApp {
         }
         let Some((bounds, exclude)) = &self.state.titlebar else { return false };
         bounds.contains(mx, my) && !exclude.iter().any(|r| r.contains(mx, my))
+    }
+
+    fn flush_pending_axis(&mut self) {
+        let (hx, vy) = self.pending_axis;
+        if hx == 0.0 && vy == 0.0 {
+            self.pending_axis_precise = false;
+            return;
+        }
+        // Wayland positive vertical axis = scroll down; our canvas expects positive = up.
+        // Touchpad/finger scroll arrives in logical pixels (1x); discrete wheel notches need 3x.
+        let scale = if self.pending_axis_precise { 1.0 } else { 3.0 };
+        self.input.scroll_precise = self.pending_axis_precise;
+        if hx != 0.0 {
+            self.input.scroll.0 += -hx * scale;
+        }
+        if vy != 0.0 {
+            let delta = -vy * scale;
+            if self.input.command {
+                self.input.zoom += delta * 0.0025;
+            } else {
+                self.input.scroll.1 += delta;
+            }
+        }
+        self.pending_axis = (0.0, 0.0);
+        self.pending_axis_precise = false;
+        self.dirty = true;
     }
 
     fn toggle_fullscreen(&mut self) {
@@ -1299,6 +1356,7 @@ impl WaylandApp {
             }
             Event::PointerEnter { serial, x, y, .. } => {
                 self.pointer_enter_serial = serial;
+                self.pointer_inside = true;
                 self.input.mouse = (x, y);
                 self.cursor_shape = None; // re-apply cursor shape on enter
                 let edges = self.resize_edges(x, y);
@@ -1310,6 +1368,8 @@ impl WaylandApp {
                 self.dirty = true;
             }
             Event::PointerLeave { .. } => {
+                self.pointer_inside = false;
+                self.input.mouse = (-1e4, -1e4);
                 self.input.down = false;
                 self.cursor_shape = None;
                 self.dirty = true;
@@ -1335,11 +1395,17 @@ impl WaylandApp {
                 self.ime_preedit = None;
                 self.dirty = true;
             }
+            Event::TextInputEnter { .. } => {
+                self.text_input_entered = true;
+                self.dirty = true;
+            }
             Event::TextInputLeave { .. } => {
+                self.text_input_entered = false;
                 self.ti_pending_preedit = None;
                 self.ti_pending_commit = None;
                 self.ime_preedit = None;
                 self.text_input_enabled = false;
+                self.last_cursor_rect = None;
                 self.dirty = true;
             }
             Event::TextInputPreedit { text, .. } => {
@@ -1419,16 +1485,18 @@ impl WaylandApp {
                 self.dirty = true;
             }
             Event::PointerAxis { horizontal, value, .. } => {
-                // Wayland positive vertical axis = scroll down; our canvas expects positive = up.
-                let delta = -value * 3.0;
                 if horizontal {
-                    self.input.scroll.0 += delta;
-                } else if self.input.command {
-                    self.input.zoom += delta * 0.0025;
+                    self.pending_axis.0 += value;
                 } else {
-                    self.input.scroll.1 += delta;
+                    self.pending_axis.1 += value;
                 }
                 self.dirty = true;
+            }
+            Event::PointerAxisSource { source } => {
+                self.pending_axis_precise = matches!(source, wl::WL_POINTER_AXIS_SOURCE_FINGER | wl::WL_POINTER_AXIS_SOURCE_CONTINUOUS);
+            }
+            Event::PointerFrame => {
+                self.flush_pending_axis();
             }
             Event::KeyboardKeymap { format, fd, size } => {
                 if format == wl::WL_KEYBOARD_KEYMAP_XKB_V1 {
@@ -1711,9 +1779,9 @@ impl WaylandApp {
         }
     }
 
-    fn paint(&mut self) {
+    fn paint(&mut self) -> bool {
         if !self.configured {
-            return;
+            return false;
         }
         let use_fractional = self.fractional_scale_120.is_some_and(|s| s >= 60) && self.viewport_id.is_some();
         let (px_w, px_h, scale_f) = if use_fractional {
@@ -1726,7 +1794,7 @@ impl WaylandApp {
             (self.logical_size.0.saturating_mul(s as usize), self.logical_size.1.saturating_mul(s as usize), s as f32)
         };
         if px_w == 0 || px_h == 0 {
-            return;
+            return false;
         }
         let need_pool = self.pool.as_ref().is_none_or(|p| p.px_w != px_w || p.px_h != px_h);
         if need_pool {
@@ -1743,9 +1811,10 @@ impl WaylandApp {
             }
         }
         let Some(slot) = self.pool.as_ref().and_then(|p| (0..2).find(|&i| !p.busy[i])) else {
-            return;
+            return false;
         };
 
+        self.flush_pending_axis();
         let dark = self.app.appearance().unwrap_or(self.settings.dark);
         self.canvas.resize(px_w, px_h, scale_f);
         self.input.time = self.started.elapsed().as_secs_f64();
@@ -1756,10 +1825,16 @@ impl WaylandApp {
         self.state.needs_csd_controls = !self.server_decorated && !self.fullscreen;
         self.state.fullscreen = self.fullscreen;
         self.state.titlebar = None;
+        self.state.modal_active = false;
         self.state.cursor = None;
         self.state.animating = false;
         self.state.next_wake = None;
         self.state.focus_rect = None;
+        self.state.focus_is_text = false;
+        self.state.focus_at_frame_start = Some(self.state.focus);
+        self.state.popup_alive = false;
+        self.state.window_action = None;
+        self.state.a11y_skip = self.atspi.is_none();
         self.text.next_frame();
         let input = std::mem::take(&mut self.input);
         let began = Instant::now();
@@ -1772,9 +1847,30 @@ impl WaylandApp {
         self.state.frame_ms = began.elapsed().as_secs_f32() * 1000.0;
         self.input = Input { mouse: input.mouse, down: input.down, command: input.command, shift: input.shift, option: input.option, ..Default::default() };
 
+        if let Some(action) = self.state.window_action.take() {
+            match action {
+                WindowAction::Close => {
+                    if self.app.should_close() {
+                        self.user_closed = true;
+                        self.quit = true;
+                    }
+                }
+                WindowAction::Minimize => {
+                    self.conn.queue(wl::req_xdg_toplevel_set_minimized(self.xdg_toplevel_id));
+                }
+                WindowAction::ToggleMaximize => {
+                    if self.maximized {
+                        self.conn.queue(wl::req_xdg_toplevel_unset_maximized(self.xdg_toplevel_id));
+                    } else {
+                        self.conn.queue(wl::req_xdg_toplevel_set_maximized(self.xdg_toplevel_id));
+                    }
+                }
+            }
+        }
+
         // Sync Wayland `zwp_text_input_v3` enabled state and caret rectangle for IME candidate popups.
         if let Some(ti) = self.text_input_id {
-            let want_ime = self.state.focus.is_some() && self.state.focus_rect.is_some();
+            let want_ime = self.text_input_entered && self.state.focus_is_text && self.state.focus_rect.is_some();
             let rect_i = self.state.focus_rect.map(|fr| {
                 (
                     fr.x.round().max(0.0) as i32,
@@ -1855,6 +1951,11 @@ impl WaylandApp {
         self.dirty = self.state.animating || self.app.busy() || crate::probing();
         self.next_wake_at = self.state.next_wake.map(|secs| now + Duration::from_secs_f64(secs.clamp(0.01, 10.0)));
         self.size_changed = false;
+        // Recover if a compositor (e.g. tiling WM workspace switch or initial map on Hyprland/Sway/Mutter)
+        // never delivered an older `wl_surface.frame` callback, otherwise animations stay stuck on the 50 ms fallback.
+        if self.frame_cb.is_some() && self.last_frame.elapsed() >= Duration::from_millis(250) {
+            self.frame_cb = None;
+        }
         if self.dirty && self.frame_cb.is_none() {
             let cb = self.conn.objects.alloc(ObjectKind::FrameCallback);
             self.conn.queue(wl::req_surface_frame(self.surface_id, cb));
@@ -1869,6 +1970,7 @@ impl WaylandApp {
             self.quit = true;
         }
         self.atspi_after_frame();
+        true
     }
 }
 
@@ -2009,13 +2111,16 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
     conn.queue(wl::req_xdg_toplevel_set_app_id(xdg_toplevel_id, "ModelDive"));
     conn.queue(wl::req_xdg_toplevel_set_min_size(xdg_toplevel_id, 680, 500));
 
-    if let Some((n, v)) = globals.decoration_manager {
+    let decoration_id = if let Some((n, v)) = globals.decoration_manager {
         let mgr = conn.objects.alloc(ObjectKind::DecorationManager);
         let dec = conn.objects.alloc(ObjectKind::ToplevelDecoration);
         conn.queue(wl::req_registry_bind(reg_id, n, "zxdg_decoration_manager_v1", v.min(1), mgr));
         conn.queue(wl::req_decoration_get(mgr, dec, xdg_toplevel_id));
         conn.queue(wl::req_decoration_set_mode(dec, wl::ZXDG_TOPLEVEL_DECORATION_MODE_SERVER_SIDE));
-    }
+        Some(dec)
+    } else {
+        None
+    };
 
     let cursor_shape_manager_id = globals.cursor_shape_manager.map(|(n, v)| {
         let mgr = conn.objects.alloc(ObjectKind::CursorShapeManager);
@@ -2077,6 +2182,7 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         xdg_wm_base_id,
         xdg_surface_id,
         xdg_toplevel_id,
+        decoration_id,
         seat_id,
         pointer_id: None,
         keyboard_id: None,
@@ -2088,6 +2194,7 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         fractional_scale_id,
         viewport_id,
         text_input_id,
+        text_input_entered: false,
         text_input_enabled: false,
         ti_pending_preedit: None,
         ti_pending_commit: None,
@@ -2120,6 +2227,9 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
         held_key: None,
         last_input_serial: 0,
         pointer_enter_serial: 0,
+        pointer_inside: false,
+        pending_axis: (0.0, 0.0),
+        pending_axis_precise: false,
         last_click: None,
         cursor_shape: None,
         offer_mimes: HashMap::new(),
@@ -2228,8 +2338,11 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
                 || state.resizing
                 || state.last_frame.elapsed() >= Duration::from_millis(50);
             if frame_ready {
-                state.paint();
-                if state.dirty || state.app.busy() {
+                let painted = state.paint();
+                if !painted {
+                    // Both SHM slots are still held by the compositor: wake quickly once a release arrives.
+                    timeout = Some(Duration::from_millis(16));
+                } else if state.dirty || state.app.busy() {
                     // Compositor will wake us immediately via `wl_surface.frame`; 50 ms safety cap.
                     timeout = Some(Duration::from_millis(50));
                 }
@@ -2298,6 +2411,9 @@ pub fn try_run(app: Box<dyn App>, title: &str, width: f64, height: f64) -> Resul
     }
     if let Some(pool) = state.pool.take() {
         pool.destroy(&mut state.conn);
+    }
+    if let Some(dec) = state.decoration_id.take() {
+        state.conn.queue(wl::req_decoration_destroy(dec));
     }
     state.conn.queue(wl::req_xdg_toplevel_destroy(state.xdg_toplevel_id));
     state.conn.queue(wl::req_xdg_surface_destroy(state.xdg_surface_id));

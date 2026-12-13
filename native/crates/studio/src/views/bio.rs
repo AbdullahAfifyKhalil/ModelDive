@@ -15,7 +15,7 @@ use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::{header, ActionSpec, View};
-use crate::components::{disclosure_toggle, disclosure_width, pill_width, segmented_fit, small_pill};
+use crate::components::{pill_width, segmented_fit, small_pill};
 use crate::jobs::Job;
 use crate::lang::{mark, tr, trf};
 use crate::xr::scene::{Node, Scene};
@@ -204,6 +204,7 @@ pub struct Bio {
     esm_path: String,
     esm_seq: String,
     esm: Option<(Vec<Vec<f32>>, Vec<Vec<f32>>)>,
+    esm_job: Option<Job<Arc<(Vec<Vec<f32>>, Vec<Vec<f32>>, Vec<f32>)>>>,
     genome: super::bio_genome::Genome,
     /// Per-residue attention received (last layer, mean over heads), from the protein model.
     esm_attn: Vec<f32>,
@@ -265,6 +266,7 @@ impl Default for Bio {
             esm_path: std::env::var("MODELDIVE_BIO_ESM").unwrap_or_default(),
             esm_seq: "MKTAYIAKQRQISFVKSHFSRQ".into(),
             esm: None,
+            esm_job: None,
             genome: super::bio_genome::Genome::default(),
             esm_attn: Vec::new(),
             mol: std::env::var("MODELDIVE_BIO_STYLE").ok().and_then(|v| super::bio_mol3d::MolStyle::parse(&v).ok()).unwrap_or_default(),
@@ -568,6 +570,62 @@ impl Bio {
                 }
             }
         }
+        if let Some(job) = self.esm_job.as_mut() {
+            match job.done() {
+                None => {
+                    if ui.state.reduced_motion {
+                        ui.wake_in(0.15);
+                    } else {
+                        ui.state.animating = true;
+                    }
+                }
+                Some(Ok(res)) => {
+                    let (c, scan, attn) = (**res).clone();
+                    self.esm = Some((c, scan));
+                    self.esm_attn = attn;
+                    self.contact_cache = None;
+                    self.error = None;
+                    self.esm_job = None;
+                }
+                Some(Err(e)) => {
+                    self.error = Some(e.clone());
+                    self.esm_job = None;
+                }
+            }
+        }
+    }
+
+    fn start_esm(&mut self) {
+        let path = self.esm_path.clone();
+        let seq = self.esm_seq.clone();
+        self.error = None;
+        self.esm_job = Some(
+            Job::spawn(move |p| {
+                p.set(0.15, "Loading protein model…");
+                let m = modeldive_engine::bio_esm::Esm::open(std::path::Path::new(&path))?;
+                p.set(0.45, "Running forward pass…");
+                let o = m.forward(&m.encode(&seq));
+                let c = m.contacts(&o);
+                let mut esm_attn = Vec::new();
+                if let Some(last) = o.attn.last() {
+                    let t = o.tokens.len();
+                    let mut a = vec![0f32; t.saturating_sub(2)];
+                    for h in last {
+                        for row in h.iter() {
+                            for (j, v) in row.iter().enumerate().take(t.saturating_sub(1)).skip(1) {
+                                a[j - 1] += v / last.len() as f32;
+                            }
+                        }
+                    }
+                    let mx = a.iter().cloned().fold(1e-9, f32::max);
+                    esm_attn = a.iter().map(|v| v / mx).collect();
+                }
+                p.set(0.75, "Scanning residue mutations…");
+                let scan = m.mutation_scan(&seq);
+                Ok(Arc::new((c, scan, esm_attn)))
+            })
+            .named(&tr("Protein language model")),
+        );
     }
 
     fn align(&mut self) {
@@ -1247,7 +1305,7 @@ impl View for Bio {
         true
     }
     fn busy(&self) -> bool {
-        self.open_job.is_some() || self.af_job.is_some() || self.uniprot_job.is_some() || self.pdb_job.is_some()
+        self.open_job.is_some() || self.af_job.is_some() || self.uniprot_job.is_some() || self.pdb_job.is_some() || self.esm_job.is_some()
     }
     fn wants_path(&self) -> bool {
         self.choosing
@@ -1272,7 +1330,7 @@ impl View for Bio {
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        self.advanced = ctx.settings.advanced_controls;
+        self.advanced = ctx.settings.is_advanced();
         self.poll_db_jobs(ui);
         if self.path.is_empty() && self.summary.is_none() && self.error.is_none() {
             if let Ok(rf) = std::env::var("MODELDIVE_BIO_REF") {
@@ -1304,13 +1362,9 @@ impl View for Bio {
         let t = ui.theme.clone();
         let body = header(ui, r, &tr("Bioinformatics"), &tr("Open FASTA, FASTQ, SAM/BAM/CRAM, VCF/BCF, GFF/GTF, BED, PDB/mmCIF, Newick, h5ad or mzML files; everything runs on this computer"));
         let (bar, body) = body.take_top(44.0);
-        let dw = disclosure_width(ui).min(bar.w * 0.35);
-        let tabs_w = (bar.w - dw - 12.0).clamp(160.0, 820.0);
+        let tabs_w = bar.w.clamp(160.0, 820.0);
         if let Some(k) = segmented_fit(ui, ui.at(bar, 0.0, tabs_w, bar.y, 32.0), &TABS, self.tab) {
             self.tab = k;
-        }
-        if disclosure_toggle(ui, ui.at(bar, bar.w - dw, dw, bar.y + 2.0, 28.0), &mut self.advanced) {
-            ctx.settings.advanced_controls = self.advanced;
         }
         let body = body.inset(4.0);
         let body = if let Some(e) = &self.error {
@@ -1995,12 +2049,15 @@ impl View for Bio {
                     modeldive_ui::request_open_dir();
                 }
                 let enter2 = ui.text_field(id("bio-esm-seq"), ui.at(body, path_w + ch_w + 16.0, seq_w, body.y, 32.0), &mut self.esm_seq, &tr("Protein sequence"));
-                if ui.button(ui.at(body, body.w - go_w, go_w, body.y, 32.0), &go, ButtonKind::Primary) || enter1 || enter2 {
-                    if let Err(e) = self.run_esm() {
-                        self.error = Some(e);
-                    }
+                let running_esm = self.esm_job.is_some();
+                if ui.button_enabled(ui.at(body, body.w - go_w, go_w, body.y, 32.0), &go, ButtonKind::Primary, !running_esm) || (!running_esm && (enter1 || enter2)) {
+                    self.start_esm();
                 }
-                if let Some((c, scan)) = &self.esm {
+                if let Some(job) = self.esm_job.as_ref() {
+                    let (p, msg) = job.progress.get();
+                    let label = if msg.is_empty() { tr("Running protein model…") } else { msg };
+                    super::working(ui, Rect::new(body.x, body.y + 44.0, body.w, (body.h - 44.0).max(120.0)), &label, p);
+                } else if let Some((c, scan)) = &self.esm {
                     let y = body.y + 44.0;
                     let half = (body.w - 20.0) / 2.0;
                     ui.label(Rect::new(body.x, y, half, 18.0), &tr("Predicted contacts (attention → contact head)"), 12.0, Font::Bold, t.ink);

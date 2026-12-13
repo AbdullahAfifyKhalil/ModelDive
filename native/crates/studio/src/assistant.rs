@@ -723,14 +723,14 @@ impl Assistant {
     }
 
     /// Hand a round of tool calls to the app, unless some need the user's yes first.
-    fn take_calls(&mut self, calls: Vec<Call>, snap: &dyn Fn() -> Snapshot) {
+    fn take_calls(&mut self, calls: Vec<Call>, settings: &mut Settings, snap: &dyn Fn(&mut Settings) -> Snapshot) {
         if calls.iter().any(|c| self.held(c)) {
             self.tool_reply = self.waiting.take().map(|w| w.1);
             self.confirming = Some(calls);
             return;
         }
         self.tool_reply = self.waiting.take().map(|w| w.1);
-        self.run_calls(calls, Default::default(), snap());
+        self.run_calls(calls, Default::default(), snap(settings));
     }
 
     fn run_calls(&mut self, calls: Vec<Call>, declined: std::collections::HashSet<String>, snapshot: Snapshot) {
@@ -901,36 +901,53 @@ pub fn markdown(ui: &mut Ui, r: Rect, text: &str) -> f32 {
 // What the assistant is told
 
 fn system_prompt(snap: &Snapshot, settings: &Settings) -> String {
+    let is_local = settings.provider().kind == ApiKind::Local;
     let mut s = String::from(
         "You are the assistant built into ModelDive, a desktop app for looking inside AI models: their files, architecture, weights, tokenizer, and what happens inside them while they run (logit lens, attention, attribution, expert routing, activation patching, steering, a live view of generation, benchmarks).\n\
          Help the user understand the model that is open and what the app is showing. Be concrete and use numbers from the tools rather than guessing. When something would be clearer on screen, open the right view. Keep answers short and plain; explain jargon the first time you use it.\n",
     );
-    if let Some(m) = &snap.model {
-        s.push_str("\n## The open model\n");
-        s.push_str(&m.to_compact().chars().take(6000).collect::<String>());
-        s.push('\n');
-    } else {
-        s.push_str("\nNo model is open yet. Suggest opening one (Open… in the top bar, or drop a file on the window).\n");
-    }
-    s.push_str(&format!("\n## The app\nThe user is looking at the \"{}\" view. Views: ", snap.view));
-    let names: Vec<String> = snap.views.iter().map(|(n, h)| format!("{n} ({h})")).collect();
-    s.push_str(&names.join("; "));
-    s.push('\n');
-    if settings.assistant_sees_view && !snap.screen.is_empty() {
-        s.push_str("\n## On screen now\n");
-        s.push_str(&snap.screen.chars().take(6000).collect::<String>());
-        s.push('\n');
-    }
-    if settings.assistant_tools {
-        s.push_str(&format!("\n## Tools\nYour tool list holds the basics and this view's actions. The app has many more (every view's actions, the runner, the Hub, tokenizer, results…): find them with {} (words and/or a view name) and run them with {} {{name, arguments}}. Search before saying the app cannot do something.\n", deferred::SEARCH, deferred::CALL));
-    }
-    if snap.engine.is_none() {
-        s.push_str("\nThe model's engine is not loaded yet, so tools that run the model will say so; the file and weight tools work.\n");
-    }
-    // The interface's language is the user's: answer in it.
+    let tone = match settings.experience {
+        crate::settings::Experience::Beginner => "\n## Audience\nThe user is just starting their ML & AI journey. Use warm, plain everyday language and short visual analogies; avoid unexplained jargon, define terms like token, weight, attention, and probability gently the first time they appear, and suggest 1 simple next experiment they can click in ModelDive.\n",
+        crate::settings::Experience::Learner => "\n## Audience\nThe user is actively learning ML & AI. Balance intuitive explanations with concrete layer/token numbers from the model, and point them to visual views (Tokenizer, Live, Attention, Logit lens, Tutorial, Math) to build intuition.\n",
+        crate::settings::Experience::Builder => "\n## Audience\nThe user builds apps with AI models. Keep answers crisp, practical, and focused on latency, memory, quantisation, prompting, and debugging.\n",
+        crate::settings::Experience::Researcher => "\n## Audience\nThe user is an ML researcher. Be concise and technically precise; cite exact tensor shapes, layer/head indices, logit shifts, and mechanistic diagnostics.\n",
+    };
+    s.push_str(tone);
+    // Put language & active screen context near the top so small-context local models always see them.
     let language = crate::lang::language();
     if language.code != "en" {
         s.push_str(&format!("\nThe app's interface is set to {} ({}). Answer in that language unless the user writes in another.\n", language.native, language.tag));
+    }
+    s.push_str(&format!("\n## Active view\nThe user is looking at the \"{}\" view.\n", snap.view));
+    if settings.assistant_sees_view && !snap.screen.is_empty() {
+        let cap = if is_local { 1400 } else { 6000 };
+        s.push_str("\n## On screen now\n");
+        s.push_str(&snap.screen.chars().take(cap).collect::<String>());
+        s.push('\n');
+    }
+    if let Some(m) = &snap.model {
+        let cap = if is_local { 1200 } else { 6000 };
+        s.push_str("\n## The open model\n");
+        s.push_str(&m.to_compact().chars().take(cap).collect::<String>());
+        s.push('\n');
+        if snap.engine.is_none() {
+            s.push_str("\nThe model's engine is not loaded yet, so tools that run the model will say so; the file and weight tools work.\n");
+        }
+    } else {
+        s.push_str("\nNo model is open yet. Suggest opening one (Open… in the top bar, or drop a file on the window).\n");
+    }
+    if settings.assistant_tools {
+        if is_local {
+            s.push_str("\n## Tools\nUse the provided tools when you need live numbers from the open model or current view.\n");
+        } else {
+            s.push_str(&format!("\n## Tools\nYour tool list holds the basics and this view's actions. The app has many more (every view's actions, the runner, the Hub, tokenizer, results…): find them with {} (words and/or a view name) and run them with {} {{name, arguments}}. Search before saying the app cannot do something.\n", deferred::SEARCH, deferred::CALL));
+        }
+    }
+    if !is_local && !snap.views.is_empty() {
+        s.push_str("\n## Available views\n");
+        let names: Vec<String> = snap.views.iter().map(|(n, h)| format!("{n} ({h})")).collect();
+        s.push_str(&names.join("; "));
+        s.push('\n');
     }
     s
 }

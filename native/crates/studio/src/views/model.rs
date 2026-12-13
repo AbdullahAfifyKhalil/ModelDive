@@ -209,6 +209,44 @@ impl View for Overview {
             crate::components::stat_link(ui, ctx, cards[3], &tr("Format"), &s(&sm, "format").to_uppercase(), mark("Health"));
             y += 80.0;
 
+            // Quick-start action bar in Simple mode so newcomers immediately know what to try next.
+            if ctx.settings.is_simple() {
+                let has_learn = ctx.settings.has_module(crate::settings::WorkspaceModule::Learn);
+                let actions: [(&str, &str); 5] = [
+                    (mark("Chat"), "Chat"),
+                    (mark("Watch Live"), "Live"),
+                    (mark("Tokenizer"), "Tokenizer"),
+                    (mark("Architecture Map"), "Architecture map"),
+                    (mark("Interactive Tutorial"), "Tutorial"),
+                ];
+                let mut ax = 0.0f32;
+                let mut ay = y;
+                let mut drawn = 0usize;
+                for &(lbl_k, view_name) in &actions {
+                    if view_name == "Tutorial" && !has_learn {
+                        continue;
+                    }
+                    if !ctx.views_here.contains(&view_name) && view_name != "Tutorial" && view_name != "Architecture map" {
+                        continue;
+                    }
+                    let lbl = tr(lbl_k);
+                    let bw = (ui.button_width(&lbl) + 4.0).min(body.w);
+                    if ax > 0.0 && ax + bw > body.w {
+                        ax = 0.0;
+                        ay += 36.0;
+                    }
+                    let br = ui.at(body, ax, bw, ay, 30.0);
+                    if ui.button(br, &lbl, if drawn == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
+                        ctx.open_in(view_name, crate::workspace::Target::new());
+                    }
+                    drawn += 1;
+                    ax += bw + 8.0;
+                }
+                if drawn > 0 {
+                    y = ay + 42.0;
+                }
+            }
+
             // Number types, as one bar split by share of parameters.
             let dtypes = arr(&sm, "dtypes").to_vec();
             let total: f64 = dtypes.iter().map(|d| f(d, "params")).sum::<f64>().max(1.0);
@@ -254,11 +292,18 @@ impl View for Overview {
                 y += 44.0;
             }
 
-            // What kind of model, and why we think so.
+            // What kind of model, and why we think so + Memory needed to run.
             let kind = sm.get("kind").cloned().unwrap_or_default();
             let evidence: Vec<String> = arr(&kind, "evidence").iter().filter_map(Json::as_str).map(String::from).collect();
-            let kh = 70.0 + evidence.len() as f32 * 20.0;
-            let cols = Rect::new(body.x, y, body.w, kh.max(150.0)).columns(2, 12.0);
+            let mut mem_rows = vec![(tr("Weights"), util::bytes(f(&sm, "bytes")))];
+            mem_rows.extend(super::hardware::run_memory_rows(run_kind, run_contrastive, &sm));
+            match &remote_line {
+                // On Hugging Face: what has been read so far, small files included.
+                Some(line) => mem_rows.push((tr("On Hugging Face"), line.clone())),
+                None => mem_rows.push((tr("Weights are read from disk as needed"), "".into())),
+            }
+            let kh = (70.0 + evidence.len() as f32 * 20.0).max(52.0 + mem_rows.len() as f32 * 26.0).max(150.0);
+            let cols = Rect::new(body.x, y, body.w, kh).columns(2, 12.0);
             let inner = ui.panel(cols[0], &tr("Kind"));
             // The modality guess knows LLMs and media models; otherwise the registry's family speaks.
             let fam = family.as_ref().map(|f| f.family).filter(|f| f.id != "unknown");
@@ -274,15 +319,8 @@ impl View for Overview {
             }
             // Memory needed to run, from the config.
             let inner = ui.panel(cols[1], &tr("Memory to run"));
-            let mut rows = vec![(tr("Weights"), util::bytes(f(&sm, "bytes")))];
-            rows.extend(super::hardware::run_memory_rows(run_kind, run_contrastive, &sm));
-            match &remote_line {
-                // On Hugging Face: what has been read so far, small files included.
-                Some(line) => rows.push((tr("On Hugging Face"), line.clone())),
-                None => rows.push((tr("Weights are read from disk as needed"), "".into())),
-            }
-            pairs(ui, inner, &rows);
-            y += kh.max(150.0) + 12.0;
+            pairs(ui, inner, &mem_rows);
+            y += kh + 12.0;
 
             // Settings.
             let cfg = sm.get("config").cloned().unwrap_or_default();
@@ -290,12 +328,13 @@ impl View for Overview {
             if items.is_empty() {
                 items = sm.get("metadata").and_then(Json::as_object).unwrap_or(&[]).iter().map(|(k, v)| (k.clone(), short(v))).collect();
             }
-            let shown = if *config_open { items.len() } else { items.len().min(14) };
-            let ch = 44.0 + shown as f32 * 26.0 + if items.len() > 14 { 34.0 } else { 0.0 };
+            let cfg_limit = if ctx.settings.is_simple() { 6 } else { 14 };
+            let shown = if *config_open { items.len() } else { items.len().min(cfg_limit) };
+            let ch = 44.0 + shown as f32 * 26.0 + if items.len() > cfg_limit { 34.0 } else { 0.0 };
             let card = Rect::new(body.x, y, body.w, ch);
             let inner = ui.panel(card, &tr("Settings"));
             pairs(ui, inner, &items[..shown]);
-            if items.len() > 14 {
+            if items.len() > cfg_limit {
                 let label = if *config_open { tr("Show fewer") } else { trf("Show all {}", &[&items.len()]) };
                 if ui.button(Rect::new(inner.x, inner.y + shown as f32 * 26.0 + 6.0, 140.0, 22.0), &label, ButtonKind::Link) {
                     *config_open = !*config_open;
@@ -446,7 +485,7 @@ impl View for Tensors {
         self.filter.clear();
     }
     fn busy(&self) -> bool {
-        false
+        self.jobs.values().any(|j| j.result.is_none())
     }
     fn syncs_workspace(&self) -> bool {
         true
@@ -549,7 +588,11 @@ impl View for Tensors {
             empty(ui, detail_r, &tr("Choose a tensor"), &tr("Pick one on the left to see its values: their spread, a picture of the matrix, and its singular values (how much each direction matters)."));
             return;
         };
-        let Ok(info) = source.info(&name) else { return };
+        let Ok(info) = source.info(&name) else {
+            ctx.ws.tensor = None;
+            empty(ui, detail_r, &tr("Choose a tensor"), &tr("Pick one on the left to see its values: their spread, a picture of the matrix, and its singular values (how much each direction matters)."));
+            return;
+        };
         let info = info.clone();
         let ow = crate::components::open_in_width(ui);
         ui.label(ui.at(detail_r, 0.0, detail_r.w - ow - 8.0, detail_r.y, 24.0), &name, 15.0, Font::Mono, t.ink);

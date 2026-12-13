@@ -15,7 +15,7 @@ use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{ButtonKind, Font, Ui};
 
 use super::{pairs, ActionSpec, Section, View};
-use crate::components::{act, disclosure_toggle, disclosure_width, pill_width, small_pill};
+use crate::components::{act, pill_width, small_pill};
 use crate::design::{self as dz, estimate, probe, Design, Inst, Registry, Report};
 use crate::jobs::{Job, Stream};
 use crate::lang::{mark, tr, trf};
@@ -737,20 +737,14 @@ impl View for DesignView {
             }
             _ => {}
         }
-        self.advanced = ctx.settings.advanced_controls;
+        self.advanced = ctx.settings.is_advanced();
         let show_all_tabs = self.advanced || self.tab >= 3;
         let tab_slice: &[&str] = if show_all_tabs { &TABS } else { &TABS[..3] };
         let names: Vec<String> = tab_slice.iter().map(|t| tr(t)).collect();
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
-        let dw = disclosure_width(ui).min(body.w * 0.35);
-        let tabs_w = (body.w - dw - 12.0).max(160.0);
+        let tabs_w = body.w.clamp(160.0, 760.0);
         if let Some(k) = act::tabs(ui, "tab", ui.at(body, 0.0, tabs_w, body.y, 30.0), &names, self.tab.min(names.len().saturating_sub(1))) {
             self.tab = k;
-        }
-        disclosure_toggle(ui, ui.at(body, body.w - dw, dw, body.y + 1.0, 28.0), &mut self.advanced);
-        if self.advanced != ctx.settings.advanced_controls {
-            ctx.settings.advanced_controls = self.advanced;
-            ctx.settings.save_async();
         }
         let inner = Rect::new(body.x, body.y + 40.0, body.w, body.h - 40.0);
         match self.tab {

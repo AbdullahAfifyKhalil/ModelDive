@@ -674,32 +674,42 @@ enum Request {
 }
 
 fn wake_ticker() {
-    let link = with(|p| {
-        if p.ticker_is_link && p.ticker_paused && !p.ticker.is_null() {
+    let ticker = with(|p| {
+        if p.ticker_paused && !p.ticker.is_null() {
             p.ticker_paused = false;
-            Some(p.ticker)
+            Some((p.ticker, p.ticker_is_link))
         } else {
             None
         }
     })
     .flatten();
-    if let Some(link) = link {
-        msg!((); link, "setPaused:", false => bool);
+    if let Some((ticker, is_link)) = ticker {
+        if is_link {
+            msg!((); ticker, "setPaused:", false => bool);
+        } else {
+            let soon = msg!(Id; class("NSDate"), "dateWithTimeIntervalSinceNow:", 1.0f64 / 60.0 => f64);
+            msg!((); ticker, "setFireDate:", soon => Id);
+        }
     }
 }
 
 fn pause_ticker_if_idle() {
-    let link = with(|p| {
-        if p.ticker_is_link && !p.ticker_paused && !p.ticker.is_null() {
+    let ticker = with(|p| {
+        if !p.ticker_paused && !p.ticker.is_null() {
             p.ticker_paused = true;
-            Some(p.ticker)
+            Some((p.ticker, p.ticker_is_link))
         } else {
             None
         }
     })
     .flatten();
-    if let Some(link) = link {
-        msg!((); link, "setPaused:", true => bool);
+    if let Some((ticker, is_link)) = ticker {
+        if is_link {
+            msg!((); ticker, "setPaused:", true => bool);
+        } else {
+            let far = msg!(Id; class("NSDate"), "distantFuture");
+            msg!((); ticker, "setFireDate:", far => Id);
+        }
     }
 }
 
@@ -748,6 +758,9 @@ fn redraw(view: Id) {
 /// Render immediately on discrete user actions (clicks, keys, IME) without waiting for AppKit's
 /// next `setNeedsDisplay:` pass or colliding with `CADisplayLink` for a double-render.
 fn flush_input(view: Id) {
+    if !with(|p| p.dirty).unwrap_or(false) {
+        return;
+    }
     if view.is_null() || IN_RENDER.with(|r| r.get()) || IN_MODAL.with(|m| m.get()) {
         wake_ticker();
         return;
@@ -1096,7 +1109,6 @@ extern "C" fn ime_first_rect(this: Id, _: Sel, range: NsRange, actual: *mut NsRa
 
 extern "C" fn ime_do_command(this: Id, _: Sel, cmd: Sel) {
     let _pool = Pool::new();
-    IME_MARKED.with(|m| m.borrow_mut().clear());
     let key = if cmd == sel("cancelOperation:") {
         Some(Key::Escape)
     } else if cmd == sel("deleteBackward:") {
@@ -1107,6 +1119,7 @@ extern "C" fn ime_do_command(this: Id, _: Sel, cmd: Sel) {
         None
     };
     if let Some(k) = key {
+        IME_MARKED.with(|m| m.borrow_mut().clear());
         with(|p| {
             p.input.keys.push(k);
             p.dirty = true;
@@ -1230,7 +1243,7 @@ extern "C" fn key_down(this: Id, _: Sel, event: Id) {
                 );
             }
         }
-        let pasted = (cmd_chars.len() == 1 && cmd_chars[0] == 'v').then(paste);
+        let pasted = (cmd_chars.len() == 1 && cmd_chars[0] == 'v' && !shift).then(paste);
         with(|p| {
             modifiers(p, event);
             for ch in cmd_chars {
@@ -1281,9 +1294,11 @@ extern "C" fn key_equivalent(this: Id, s: Sel, event: Id) -> bool {
     let opt = flags & (1 << 19) != 0;
     let code = msg!(u16; event, "keyCode");
     let chars = rust_string(msg!(Id; event, "charactersIgnoringModifiers")).to_ascii_lowercase();
-    // Let system App/Window shortcuts (Cmd+Q/W/M/H and Cmd+` window cycling, by char OR physical
-    // ANSI keyCode for non-Latin layouts) reach the menu bar / AppKit.
-    if ctrl || opt || matches!(chars.as_str(), "q" | "w" | "m" | "h" | "`" | "~") || matches!(code, 12 | 13 | 46 | 4 | 50) {
+    // Let system App/Window shortcuts (Cmd+Q/W/M/H and Cmd+` window cycling; plus physical ANSI
+    // keyCode fallback for non-Latin layouts so Dvorak/Colemak/AZERTY ASCII layouts keep their
+    // logical characters) reach the menu bar / AppKit.
+    let non_ascii = chars.is_empty() || !chars.is_ascii();
+    if ctrl || opt || matches!(chars.as_str(), "q" | "w" | "m" | "h" | "`" | "~") || (non_ascii && matches!(code, 12 | 13 | 46 | 4 | 50)) {
         return false;
     }
     key_down(this, s, event);
@@ -1293,6 +1308,7 @@ extern "C" fn key_equivalent(this: Id, s: Sel, event: Id) -> bool {
 fn clear_transient_input(view: Id) {
     IME_MARKED.with(|m| m.borrow_mut().clear());
     with(|p| {
+        p.input.mouse = (-1e4, -1e4);
         p.input.command = false;
         p.input.shift = false;
         p.input.option = false;
@@ -1398,6 +1414,12 @@ extern "C" fn menu_fill(this: Id, _: Sel, _sender: Id) {
     }
     let screen = msg!(Id; window, "screen");
     if screen.is_null() {
+        MOVE_STATE.with(|m| {
+            if let Ok(mut m) = m.try_borrow_mut() {
+                m.dragging = false;
+                m.hit_top_edge = false;
+            }
+        });
         return;
     }
     let vis = msg_rect!(screen, "visibleFrame");
@@ -1620,6 +1642,12 @@ extern "C" fn window_did_move(this: Id, _: Sel, _note: Id) {
     }
     let screen = msg!(Id; window, "screen");
     if screen.is_null() {
+        MOVE_STATE.with(|m| {
+            if let Ok(mut m) = m.try_borrow_mut() {
+                m.dragging = false;
+                m.hit_top_edge = false;
+            }
+        });
         return;
     }
     let vis = msg_rect!(screen, "visibleFrame");
@@ -1710,6 +1738,12 @@ extern "C" fn check_top_edge_snap(this: Id, _: Sel, _: Id) {
 
     let screen = msg!(Id; window, "screen");
     if screen.is_null() {
+        MOVE_STATE.with(|m| {
+            if let Ok(mut m) = m.try_borrow_mut() {
+                m.dragging = false;
+                m.hit_top_edge = false;
+            }
+        });
         return;
     }
     let vis = msg_rect!(screen, "visibleFrame");
@@ -2011,10 +2045,15 @@ fn render_frame(this: Id, displaying: bool) {
         p.state.reduced_motion = reduced_motion;
         p.state.fullscreen = fullscreen;
         p.state.titlebar = None;
+        p.state.modal_active = false;
         p.state.cursor = None;
         p.state.animating = false;
         p.state.next_wake = None;
         p.state.focus_rect = None;
+        p.state.focus_is_text = false;
+        p.state.focus_at_frame_start = Some(p.state.focus);
+        p.state.popup_alive = false;
+        p.state.window_action = None;
         p.state.a11y_skip = !AX_ACTIVE.with(|a| a.get());
         p.text.next_frame();
         let input = std::mem::take(&mut p.input);
@@ -3213,46 +3252,6 @@ pub mod video {
             } else {
                 Err(format!("The video could not be finished (status {status}, {} frames).", self.frames))
             }
-        }
-
-        /// Finalize the recording asynchronously on a background thread and send the result once
-        /// the file is fully flushed to disk.
-        pub fn finish_async(mut self) -> std::sync::mpsc::Receiver<Result<std::path::PathBuf, String>> {
-            let _pool = Pool::new();
-            self.begin_finish();
-            let w = std::mem::replace(&mut self.writer, std::ptr::null_mut()) as usize;
-            let i = std::mem::replace(&mut self.input, std::ptr::null_mut()) as usize;
-            let a = std::mem::replace(&mut self.adaptor, std::ptr::null_mut()) as usize;
-            let frames = self.frames;
-            let path = std::mem::take(&mut self.path);
-            let (tx, rx) = std::sync::mpsc::channel();
-            std::thread::spawn(move || {
-                let _pool = Pool::new();
-                let writer = w as Id;
-                let input = i as Id;
-                let adaptor = a as Id;
-                let t0 = std::time::Instant::now();
-                while !writer.is_null() && msg!(isize; writer, "status") == 1 && t0.elapsed().as_secs() < 20 {
-                    std::thread::sleep(std::time::Duration::from_millis(10));
-                }
-                let status = if writer.is_null() { 3 } else { msg!(isize; writer, "status") };
-                if !adaptor.is_null() {
-                    msg!((); adaptor, "release");
-                }
-                if !input.is_null() {
-                    msg!((); input, "release");
-                }
-                if !writer.is_null() {
-                    msg!((); writer, "release");
-                }
-                let res = if status == 2 && frames > 0 {
-                    Ok(path)
-                } else {
-                    Err(format!("The video could not be finished (status {status}, {frames} frames)."))
-                };
-                let _ = tx.send(res);
-            });
-            rx
         }
 
         fn begin_finish(&mut self) {

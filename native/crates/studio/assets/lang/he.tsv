@@ -595,7 +595,6 @@ scroll to read back · hover a token for its choices	גללו כדי לקרוא 
 sees the whole picture	רואה את כל התמונה
 singular value	ערך סינגולרי
 some	חלק
-space plays and pauses · ← → step · Home / End jump · 1–4 switch views	רווח מנגן ומשהה · ← → צעד · Home / End קפיצה · 1–4 החלפת תצוגה
 speed	מהירות
 stars	כוכבים
 stream size {}	גודל הזרם {}
@@ -615,7 +614,6 @@ token {} · {}% sure · {} bits of doubt\n{}	טוקן {} · {}% ביטחון · 
 token {}: “{}” · {}% sure	טוקן {}: „{}” · {}% ביטחון
 trail	שובל
 translate into English	תרגום לאנגלית
-turn on guesses above	הפעילו ניחושים למעלה
 unknown	לא ידוע
 unsure tokens · {}	טוקנים לא בטוחים · {}
 warning	אזהרה
@@ -5896,7 +5894,6 @@ Investigate	חקור
 Look for personal data	חיפוש מידע אישי
 Look for relatives on this computer	חיפוש קרובים במחשב הזה
 Newcomer	מתחיל
-No probe runs yet. Train probes in Understand → Probes; their statistics appear here.	עוד לא הורצו בדיקות. אמנו בדיקות ב-Understand → Probes; הסטטיסטיקה שלהן תופיע כאן.
 No runs recorded yet	עוד לא תועדו ריצות
 On the screen now	כעת על המסך
 Open a model to investigate it.	פתחו מודל כדי לחקור אותו.
@@ -10053,3 +10050,201 @@ workspace selection	בחירת סביבת העבודה
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (אודיו–טקסט אפס-דוגמאות עם HTSAT + RoBERTa) וכן סיווג והטמעות של wav2vec 2.0 / HuBERT / WavLM רצים באופן טבעי; BEATs ומגדלי האודיו הכלליים עדיין לא
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	מודל שפה על חלבונים, DNA או תוכניות גנים של תא בודד (ESM-2, Nucleotide Transformer, CellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	מודלי שפת החלבון ESM-2 (מודל ממוסך, מגעים, סריקת מוטציות, הטמעות), מקודדי DNA/גנים (DNABERT, Nucleotide Transformer, scBERT) ומודלי הפרעת תא בודד CellGemma רצים באופן טבעי; ESMFold, ESM-1b ו-Evo הם לבחינה בלבד
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	תרשים המראה כיצד נתונים זורמים מטוקני הקלט דרך השכבות עד ניחוש המילה הבאה.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	תעודת הזהות של המודל: כמה פרמטרים (משקלים) וכמה שכבות מרכיבים את מוחו.
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	בינה מלאכותית קוראת מספרים, לא אותיות. כל פיסה צבעונית למטה היא מזהה טוקן אחד שנכנס לרשת.
+Active workspace modules	מודולי סביבת עבודה פעילים
+All 92 views, full controls, and telemetry in the top and status bars.	כל 92 התצוגות, שליטה מלאה וטלמטריה בסרגל העליון ובשורת המצב.
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	חלבוני AlphaFold בתלת-ממד, גנומיקה, מערכי נתונים, נתונים בתלת-ממד והקלטות
+Attention & Inside Layers	קשב ושכבות פנימיות
+Back to Overview	חזרה לסקירה
+Balanced	מאוזן
+Beginner guides	מדריכי מתחילים
+Bio & Science	ביו ומדע
+Bioinformatics & Science	ביואינפורמטיקה ומדע
+Bioinformatics & science	ביואינפורמטיקה ומדע
+Brighter squares show which earlier words the model looked back at to understand the current word.	ריבועים בהירים יותר מראים לאילו מילים קודמות חזר המודל כדי להבין את המילה הנוכחית.
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	עיינו בכרטיסים מונפשים על טוקנים, קשב, משקלים, Softmax ויותר מ-100 מושגי ML.
+Build & Train	בנייה ואימון
+Build a Net	בנה רשת
+Build, Quantise & Train	בנייה, קוונטיזציה ואימון
+Builder	מפתח
+Building with AI	בנייה עם AI
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	ה-AI המובנה להדגמה ללא אינטרנט ומודלים קומפקטיים של 0.5B–3B ירוצו חלק.
+Calm	רגוע
+Calm, focused workspace with essential tools — zero distractions.	סביבת עבודה רגועה וממוקדת עם הכלים החיוניים — ללא הסחות דעת.
+Changes preview live right behind this window — switch anything anytime.	השינויים מוצגים בתצוגה מקדימה חיה מאחורי חלון זה — ניתן לשנות בכל עת.
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	צ׳אט, גלקסיה חיה, מערכת וחומרה, מבחני ביצועים ושרת API מקומי
+Check Hardware	בדיקת חומרה
+Check hardware fit, quantise to smaller sizes, train & fine-tune	בדוק התאמת חומרה, כווץ בקוונטיזציה, אמן וכוונן
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	בודק לפני ההרצה או האימון אם המודל מתאים בנוחות ל-RAM ול-GPU של המחשב שלך.
+Choose which screen opens right after setup.	בחר איזה מסך ייפתח מיד לאחר ההגדרה.
+Choose which toolkits stay visible in Simple mode and on Home.	בחר אילו ערכות כלים יישארו גלויות במצב פשוט ובמסך הבית.
+Continue	המשך
+Creative	יצירתי
+Creativity	יצירתיות
+Current profile: {} · {} — click to re-run setup	פרופיל נוכחי: {} · {} — לחץ להגדרה מחדש
+Customise what you need	התאם אישית למה שצריך
+Details	פרטים
+Detected hardware	חומרה שזוהתה
+Dismiss for now	הסתר לעת עתה
+Download on GitHub	הורדה מ-GitHub
+Download package directly from GitHub Releases	הורד את החבילה ישירות מ-GitHub Releases
+Download, verify SHA-256, and install ModelDive v{}	הורדה, אימות SHA-256 והתקנה של ModelDive v{}
+Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	גרור כדי לסובב מודל תלת-ממד של שכבות הרשת. כל בלוק זוהר הוא טנסור אמיתי בקובץ.
+Each token lives as a point in space — words with similar meanings sit close together.	כל טוקן חי כנקודה במרחב — מילים בעלות משמעות דומה יושבות קרוב זו לזו.
+Enable layer guesses	הפעל ניחושי שכבות
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	כל נוסחה כאן קשורה למספרים אמיתיים מהמודל הפתוח — החלף לשוניות למעקב אחר חישוב השכבה.
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	הכול מותאם לצרכים שלך ולמכשיר הזה — אפשר לפתוח שוב את ההגדרה בכל עת.
+Experience	ניסיון
+Explain this term simply with a concrete example.	הסבר את המונח הזה בפשטות עם דוגמה מוחשית.
+Explore 100+ visual AI glossary cards and animated ML algorithms	גלו 100+ כרטיסי מילון AI חזותיים ואלגוריתמי ML מונפשים
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	חקרו חלבוני תלת-ממד של AlphaFold, גנומיקה, מערכי נתונים ומודלים חד-תאיים
+Explore architecture maps, attention, logit lens & layer diagnostics	חקרו מפות ארכיטקטורה, קשב, Logit Lens ואבחון שכבות
+Focused	ממוקד
+Follow every predicted word and probability in slow motion	עקבו אחר כל מילה חזויה וההסתברות שלה בהילוך איטי
+Full speed	מהירות מלאה
+GPU · {}	GPU · {}
+Goal	מטרה
+Great for 1B–8B local models and smooth interactive inspections.	מעולה למודלים מקומיים של 1B–8B ולחקירה אינטראקטיבית חלקה.
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	שיעורים אינטראקטיביים, מילון חזותי, מוח AI חי ואלגוריתמי ML
+Hide beginner guides (turn back on anytime in Settings)	הסתר מדריכי מתחילים (אפשר להפעיל שוב בכל עת בהגדרות)
+Hover the grid to see which earlier words the model focused on when picking the next word.	רחף מעל הרשת כדי לראות באילו מילים קודמות התמקד המודל בבחירת המילה הבאה.
+How Words Become Numbers	איך מילים הופכות למספרים
+How an AI thinks (5-min lab)	איך AI חושב (מעבדת 5 דקות)
+How familiar are you with ML & AI?	עד כמה אתה מכיר ML ו-AI?
+How fast words stream while watching the model think.	באיזו מהירות מילים זורמות בזמן שצופים במודל חושב.
+Hub cache	מטמון Hub
+Inspect & Debug	בדיקה וניפוי שגיאות
+Inspect & Interpret	בדיקה ופרשנות
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	בחן מבני חלבון בתלת-ממד של AlphaFold ומודלי AI ביולוגיים ישירות במחשב שלך.
+Installed v{} → latest v{} on GitHub Releases	מותקן v{} ← עדכני v{} ב-GitHub Releases
+Interactive Course & ML Algorithms	קורס אינטראקטיבי ואלגוריתמי ML
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	מדריך אינטראקטיבי, מילון מונחים, הסבר מסך, מעבדות מודרכות ו-1,041 אלגוריתמים
+Just starting out	רק מתחיל
+Learn & Interactive Labs	למידה ומעבדות אינטראקטיביות
+Learn ML & AI	לימוד ML ו-AI
+Learn ML math & algorithms visually	למד מתמטיקה ואלגוריתמי ML חזותית
+Learn how ML & AI work	ללמוד איך ML ו-AI עובדים
+Learning & studying	לומד ומתרגל
+Live token speed	מהירות טוקנים בשידור חי
+Look inside & debug models	להציץ פנימה ולנפות מודלים
+ML & AI	ML ו-AI
+ML Algorithms	אלגוריתמי ML
+MP4 recording is currently available on macOS	הקלטת MP4 זמינה כרגע רק ב-macOS
+Maximise	הגדל
+Maximum local disk space used to cache streamed Hugging Face weights.	שטח הדיסק המקומי המרבי לשמירת משקולות מוזרמות מ-Hugging Face במטמון.
+Mechanistic interpretability, tensors, circuits & full controls	פרשנות מכניסטית, טנסורים, מעגלים ושליטה מלאה
+Meet a Neural Network	הכירו רשת עצבית
+Minimise	מזער
+ModelDive v{} is available	גרסה ModelDive v{} זמינה
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	עקוב אחר GitHub Releases בהפעלה וברקע לאיתור גרסאות חדשות של ModelDive.
+More sampling controls (Advanced)	עוד בקרי דגימה (מתקדם)
+NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	זוהה כרטיס NVIDIA GPU, אך מנהל ההתקן NVIDIA CUDA לא נמצא. התקן את מנהל ההתקן של NVIDIA ואת CUDA Toolkit להפעלת האצת GPU.
+NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	זוהה מנהל התקן NVIDIA‏ (CUDA {}), אך ספריות CUDA cuBLAS לא נמצאו. התקן את NVIDIA CUDA Toolkit להפעלת האצת GPU.
+New to ML & AI — plain-English guides, calm layout, no jargon	חדש ב-ML ו-AI — מדריכים פשוטים, פריסה רגועה, בלי ז'רגון
+Next: Attention	הבא: קשב
+Next: Logit lens	הבא: Logit lens
+Next: State	הבא: מצב
+Next: Tokenizer	הבא: טוקנייזר
+Next: Watch Live	הבא: צפייה חיה
+No dedicated GPU detected — running on CPU	לא זוהה GPU ייעודי — פועל על CPU
+No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	אין עדיין הרצות גשש. אמן גששים בפרשנות ← גששים ליניאריים; הנתונים יופיעו כאן.
+Onboarding	אשף הגדרה
+Open Architecture Map	פתח מפת ארכיטקטורה
+Open GitHub Releases to download this update	פתח את GitHub Releases להורדת עדכון זה
+Open Visual Glossary	פתח מילון חזותי
+Open local or Hugging Face models and chat privately on your device	פתח מודלים מקומיים או מ-Hugging Face ושוחח בפרטיות במכשיר שלך
+Open my workspace	פתח את סביבת העבודה שלי
+Open the AI Assistant panel when I start	פתח את חלונית עוזר ה-AI בהפעלה
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	סקירה כללית, מפת ארכיטקטורה, טוקנייזר, קשב, עדשת לוגיט ועולם תלת-ממדי
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	הצץ במה שהמודל היה מנחש אחרי כל שכבה — ראה ניחושים מטושטשים מתחדדים לתשובה.
+Personalise	התאמה אישית
+Personalise ModelDive	התאמה אישית ל-ModelDive
+Personalise workspace	התאמת סביבת העבודה
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	בחר משמאל ירידת גרדיאנט, Softmax או K-Means ולחץ נגן כדי לראות אותו לומד.
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	בחר פרופיל מהיר או הפעל ובטל בדיוק את ערכות הכלים הרצויות.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	בחר אלגוריתם ML או מדעי המחשב קלאסי משמאל ולחץ נגן כדי לצפות שלב אחר שלב.
+Pinned for your goal:	נעוץ למטרה שלך:
+Press Run and watch the AI predict one word at a time with live probability bars.	לחץ הפעל וצפה ב-AI חוזה מילה אחר מילה עם עמודות הסתברות בזמן אמת.
+Primary	ראשי
+Protein language model	מודל שפה לחלבונים
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	קוונטיזציה מכווצת משקלים מ-16 ביט ל-4 ביט כדי שמודלים גדולים ירוצו על מחשבים ניידים.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	קוונטיזציה והמרה, כוונון עדין ואימון, מעצב ארכיטקטורה והכנת נתונים
+Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	הפעל שוב את אשף 3 השלבים לכוונון הפריסה, המטרה וכלי ההתחלה.
+Re-run the customisation wizard to tune modules, theme, language, and layout.	הפעל מחדש את אשף ההתאמה האישית למודולים, ערכת נושא, שפה ופריסה.
+Re-scan hardware	סרוק חומרה מחדש
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	מוכן למודלים מקומיים של 7B–32B, האצת GPU מהירה ומעבדות חזותיות מלאות.
+Research & deep dives	מחקר והעמקה
+Researcher	חוקר
+Response style	סגנון תגובה
+Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	בדוק את ההגדרות למטה. אפשר לעבור בין פשוט למתקדם בכל עת מהסרגל העליון.
+Run & Chat	הרצה וצ'אט
+Run & chat with local models	הרצה ושיחה עם מודלים מקומיים
+Run, Chat & Hardware	הרצה, צ׳אט וחומרה
+Running protein model…	מריץ מודל חלבון…
+Running, testing and fine-tuning models for real apps	הרצה, בדיקה וכוונון עדין של מודלים לאפליקציות אמיתיות
+SHA-256 verified	מאומת SHA-256
+See how an AI model is built from layers and weights	ראה כיצד מודל AI בנוי משכבות ומשקלים
+See it think live	לראות אותו חושב בשידור חי
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	ראה טקסט הופך לטוקנים, צפה בתחזיות חיות, בדוק קשב ועיין במילון החזותי
+See the Math	ראה מתמטיקה
+See which words the model focuses on as it builds an answer	ראה באילו מילים המודל מתמקד כשהוא בונה תשובה
+Setup	הגדרה
+Shapes your Simple sidebar, Learning Path, and Home workflows.	מעצב את סרגל הצד הפשוט, מסלול הלמידה וזרימות דף הבית.
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	הצג פס הסבר רגוע ופשוט בראש תצוגות מפתח במצב פשוט.
+Show machine learning & AI algorithms	הצג אלגוריתמי למידת מכונה ו-AI
+Show plain-English beginner guides inside views	הצג מדריכי מתחילים בשפה פשוטה בתוך תצוגות
+Shrink, fine-tune & build	לכווץ, לכוונן ולבנות
+Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	מצב פשוט שומר על הכלים היומיומיים רגועים; מתקדם פותח את כל 92 התצוגות והבקרים.
+Skip for now	דלג בינתיים
+Skip setup	דלג על הגדרה
+Skip this version	דלג על גרסה זו
+Snap layers together visually to see how depth and width change model size.	חבר שכבות חזותית כדי לראות איך עומק ורוחב משנים את גודל המודל.
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	ערום אבני בניין לעיצוב רשת עצבית משלך וראה מיד מספר פרמטרים וזיכרון.
+Start ModelDive in	פתח את ModelDive ב-
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	התחל בתוך שניות עם Demo AI לא מקוון מובנה — טוקנים, תחזיות חיות ו-100+ שיעורי ML חזותיים ללא הגדרה.
+Start learning ML & AI — step by step	התחל ללמוד ML ו-AI — צעד אחר צעד
+Start screen	מסך פתיחה
+Start with plain-English animated concept cards — click any ML term to see how it works.	התחל עם כרטיסי מושגים מונפשים בפשטות — לחץ על כל מושג ML לראות איך הוא עובד.
+Starter Transformer (Demo)	טרנספורמר התחלתי (דמו)
+Steady	יציב
+Step through neural network equations at Beginner level with plain explanations.	עבור שלב אחר שלב על משוואות רשת עצבית ברמת מתחילים עם הסברים ברורים.
+Stream remote models straight from the Hugging Face Hub	הזרם מודלים מרוחקים ישירות מ-Hugging Face Hub
+Style & pace	סגנון וקצב
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	החלף את כל האפליקציה בין פשוט (רגוע, כלים חיוניים) למתקדם (כל 92 התצוגות והבקרים)
+Switch to Advanced layout	עבור לפריסה מתקדמת
+Switch to Simple layout	עבור לפריסה פשוטה
+Taking a course or self-studying — interactive visuals & intuition	בקורס או בלימוד עצמי — המחשות אינטראקטיביות ואינטואיציה
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	שוחח ישירות עם המודל במכשיר שלך. יצירתיות נמוכה נותנת עובדות יציבות; גבוהה רעיונות חופשיים.
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	גרסה זו כוללת תכונות חדשות, שיפורים ותיקוני באגים. לחץ על צפייה ב-GitHub לפרטים המלאים.
+This shapes your Simple sidebar and home page so the tools you need are front and centre.	זה מעצב את סרגל הצד הפשוט ודף הבית כך שהכלים הנחוצים יהיו בחזית.
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	אימון מזיז משקלים בצעדים זעירים כדי להקטין את שגיאת החיזוי (Loss). צפה בעקומה יורדת.
+Try Chat	נסה צ'אט
+Try with Instant Demo AI	נסה עם Demo AI מיידי
+Tune your style & comfort	התאם את הסגנון והנוחות שלך
+Tunes explanation depth, beginner guides, and live token speed.	מכוונן את עומק ההסברים, מדריכי המתחילים וקצב הטוקנים החי.
+Type any sentence and watch text turn into numeric tokens	הקלד כל משפט וראה את הטקסט הופך לטוקנים מספריים
+Type any sentence to see how an AI splits text into numbered token pieces.	הקלד כל משפט כדי לראות איך AI מפצל טקסט לחלקי טוקנים ממוספרים.
+Understand AI from the inside out	להבין AI מבפנים החוצה
+Update	עדכון
+Update now	עדכן עכשיו
+Update v{}	עדכן ל-v{}
+View on GitHub	צפייה ב-GitHub
+Visual Glossary	מילון חזותי
+Watch Live	צפייה חיה
+Watch an AI Think Live	צפה ב-AI חושב בשידור חי
+Watch app tour	צפה בסיור האפליקציה
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	צפה בירידת גרדיאנט, שכבות עצביות ואלגוריתמי ML קלאסיים מתעוררים לחיים — ללא הורדות
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	צפה במודל חוזה מילה אחת בכל פעם — עמודה גבוהה יותר פירושה ביטחון גבוה יותר במילה.
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	נתאים הסברים, פריסה ומהירות עבורך — תוכל לשנות הכול בכל עת.
+What would you like to do first?	מה תרצה לעשות קודם?
+What's new	מה חדש
+Where ModelDive opens when you launch it without a model file.	המסך שייפתח ב-ModelDive בעת הפעלה ללא קובץ מודל.
+Workspace layout	פריסת סביבת עבודה
+Workspace modules	מודולי סביבת עבודה
+Your workspace is ready	סביבת העבודה שלך מוכנה
+space plays and pauses · ← → step · Home / End jump · 1–{} switch views	רווח נגן/השהה · ← → צעד · Home / End קפוץ · 1–{} החלף תצוגות
+v{} → v{}	v{} ← v{}
+{} / {} completed	{} / {} הושלמו
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O פתח מודל · ⌘K חפש הכול · ⇧⌘A פשוט/מתקדם · ⌘\\ תצוגה מפוצלת · ⌘1–9 קפוץ לתצוגה · ⌘J עוזר

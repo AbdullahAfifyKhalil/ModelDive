@@ -127,6 +127,7 @@ pub struct Explain {
     /// The view explained (English name; empty = the one shown before this one).
     target: String,
     audience: usize,
+    synced_exp: Option<crate::settings::Experience>,
     /// Latest accepted answer from the catalog (`views.explain`).
     answer: Option<Result<Json, String>>,
     /// Cancellable background lookup tagged with a monotonic `request_id`.
@@ -201,6 +202,9 @@ impl View for Explain {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn works_without_model(&self) -> bool {
+        true
+    }
     fn busy(&self) -> bool {
         self.job.is_some()
     }
@@ -243,6 +247,11 @@ impl View for Explain {
     }
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
+        if self.synced_exp != Some(ctx.settings.experience) {
+            self.synced_exp = Some(ctx.settings.experience);
+            self.audience = ctx.settings.experience.explain_audience();
+            self.asked = None;
+        }
         let r = super::header(ui, r, &tr("Explain this screen"), &tr("Pick a screen and who it is for. The explanation is put together from the screen's own description, what it shows now and the glossary, and follows it while it changes."));
         if let Ok(v) = std::env::var("MODELDIVE_EXPLAIN") {
             if self.target.is_empty() {
@@ -262,34 +271,65 @@ impl View for Explain {
                 names.insert(0, m.name);
             }
         }
-        let options: Vec<String> = names.iter().map(|n| tr_dyn(n)).collect();
+        let options: Vec<String> = names.iter().map(|n| tr_dyn(crate::shell::sidebar::display_name(n))).collect();
         let chosen = names.iter().position(|n| *n == shown).unwrap_or(0);
         let mut y = r.y;
-        let dw = (r.w * 0.4).clamp(180.0, 320.0);
-        if !options.is_empty() {
-            if let Some(i) = crate::components::act::dropdown(ui, "explain", id("explain-view"), ui.at(r, 0.0, dw, y, 30.0), &options, chosen) {
-                self.target = names[i].to_string();
-                self.asked = None;
-            }
-        }
-        if let Some(i) = crate::components::segmented(ui, ui.at(r, dw + 12.0, 300.0, y, 30.0), &AUDIENCES, self.audience) {
-            if i != self.audience {
-                self.audience = i;
-                self.asked = None;
-            }
-        }
         let ask = tr("Ask the assistant");
         let bw = super::button_width(ui, &ask, 120.0);
-        let ask_r = ui.at(r, r.w - bw, bw, y, 30.0);
-        y += 44.0;
+        let seg_w = crate::components::segmented_width(ui, &AUDIENCES).clamp(210.0, 300.0);
+        let dw = (r.w * 0.36).clamp(150.0, 300.0);
+        let ask_r = if dw + 12.0 + seg_w + 12.0 + bw <= r.w {
+            if !options.is_empty() {
+                if let Some(i) = crate::components::act::dropdown(ui, "explain", id("explain-view"), ui.at(r, 0.0, dw, y, 30.0), &options, chosen) {
+                    self.target = names[i].to_string();
+                    self.request_id = self.request_id.wrapping_add(1);
+                    self.job = None;
+                    self.asked = None;
+                }
+            }
+            if let Some(i) = crate::components::segmented_fit(ui, ui.at(r, dw + 12.0, seg_w, y, 30.0), &AUDIENCES, self.audience) {
+                if i != self.audience {
+                    self.audience = i;
+                    self.request_id = self.request_id.wrapping_add(1);
+                    self.job = None;
+                    self.asked = None;
+                }
+            }
+            let ar = ui.at(r, r.w - bw, bw, y, 30.0);
+            y += 44.0;
+            ar
+        } else {
+            let row1_dw = (r.w - bw - 10.0).max(120.0);
+            if !options.is_empty() {
+                if let Some(i) = crate::components::act::dropdown(ui, "explain", id("explain-view"), ui.at(r, 0.0, row1_dw, y, 30.0), &options, chosen) {
+                    self.target = names[i].to_string();
+                    self.request_id = self.request_id.wrapping_add(1);
+                    self.job = None;
+                    self.asked = None;
+                }
+            }
+            let ar = ui.at(r, r.w - bw, bw.min(r.w), y, 30.0);
+            y += 38.0;
+            if let Some(i) = crate::components::segmented_fit(ui, ui.at(r, 0.0, seg_w.min(r.w), y, 30.0), &AUDIENCES, self.audience) {
+                if i != self.audience {
+                    self.audience = i;
+                    self.request_id = self.request_id.wrapping_add(1);
+                    self.job = None;
+                    self.asked = None;
+                }
+            }
+            y += 40.0;
+            ar
+        };
         let j = match answer {
             Some(Ok(j)) => j,
             Some(Err(e)) => return super::error(ui, ui.at(r, 0.0, r.w, y, 80.0), &e),
             None => return super::working(ui, ui.at(r, 0.0, r.w, y, 120.0), &tr("Reading the screen"), 0.0),
         };
+        let shown_display = tr_dyn(crate::shell::sidebar::display_name(&shown));
         if crate::components::act::button(ui, "explain", ask_r, &ask, ButtonKind::Normal) {
             let text = j.get("text").and_then(Json::as_str).unwrap_or("").to_string();
-            ctx.ask_draft = Some((trf("Explain the {} screen to a {} in plain words.", &[&tr_dyn(&shown), &tr(AUDIENCES[self.audience]).to_lowercase()]), Some((tr("Explain this screen"), text))));
+            ctx.ask_draft = Some((trf("Explain the {} screen to a {} in plain words.", &[&shown_display, &tr(AUDIENCES[self.audience]).to_lowercase()]), Some((tr("Explain this screen"), text))));
         }
         let area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(40.0));
         let what = j.get("what").and_then(Json::as_str).unwrap_or("").to_string();
@@ -303,7 +343,7 @@ impl View for Explain {
             let ph = ui.paragraph_height(a.w - 32.0, &what, 15.0, Font::Regular);
             let card = Rect::new(a.x, y, a.w, ph + 56.0);
             ui.card(card);
-            ui.label(Rect::new(card.x + 16.0, y + 12.0, card.w - 32.0, 18.0), &tr_dyn(&shown), 13.5, Font::Bold, t.ink);
+            ui.label(Rect::new(card.x + 16.0, y + 12.0, card.w - 32.0, 18.0), &shown_display, 13.5, Font::Bold, t.ink);
             ui.paragraph(Rect::new(card.x + 16.0, y + 36.0, card.w - 32.0, ph), &what, 15.0, Font::Regular, t.ink);
             y += card.h + 12.0;
             // The words it uses.

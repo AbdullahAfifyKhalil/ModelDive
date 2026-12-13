@@ -42,7 +42,7 @@ pub fn pairs(ui: &mut Ui, r: Rect, items: &[(String, String)]) -> f32 {
 /// and `about` (what the table is). Returns the height used.
 pub fn pairs_ask(ui: &mut Ui, r: Rect, items: &[(String, String)], about: &str) -> f32 {
     let pw = super::ask::width(ui);
-    let h = pairs(ui, Rect::new(r.x, r.y, r.w - pw - 6.0, r.h), items);
+    let h = pairs(ui, ui.at(r, 0.0, (r.w - pw - 6.0).max(40.0), r.y, r.h), items);
     for (i, (k, v)) in items.iter().enumerate() {
         let row = Rect::new(r.x, r.y + i as f32 * 26.0, r.w, 25.0);
         if ui.hover(row) || i == 0 && std::env::var_os("MODELDIVE_SHOW_ASK").is_some() {
@@ -92,7 +92,7 @@ pub fn stat_link(ui: &mut Ui, ctx: &mut crate::Ctx, r: Rect, label: &str, value:
         let t = ui.theme.clone();
         ui.canvas.fill_round_rect(r, 7.0, t.wash);
         ui.set_cursor(modeldive_ui::Cursor::Hand);
-        ui.tooltip(r, crate::lang::trf("Open in {}", &[&crate::lang::tr_dyn(view)]));
+        ui.tooltip(r, crate::lang::trf("Open in {}", &[&crate::lang::tr_dyn(crate::shell::sidebar::display_name(view))]));
     }
     stat(ui, r, label, value);
     if clickable && ui.clicked(r) {

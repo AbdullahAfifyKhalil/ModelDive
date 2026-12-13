@@ -702,11 +702,25 @@ fn open_engine() -> Option<Engine> {
         }
     }
     let mut styles = HashMap::new();
-    for (font, pattern) in [(Font::Regular, "sans-serif"), (Font::Medium, "sans-serif:weight=demibold"), (Font::Bold, "sans-serif:weight=bold"), (Font::Mono, "monospace")] {
-        let files = font_files(&fc, pattern);
-        if files.is_empty() {
-            return None;
-        }
+    let regular_files = font_files(&fc, "sans-serif");
+    if regular_files.is_empty() {
+        return None;
+    }
+    for (font, pattern) in [
+        (Font::Regular, "sans-serif"),
+        (Font::Medium, "sans-serif:weight=demibold"),
+        (Font::Bold, "sans-serif:weight=bold"),
+        (Font::Mono, "monospace"),
+    ] {
+        // Minimal Linux installs (containers, fresh Arch/Alpine/Gentoo) sometimes ship only a
+        // base sans-serif font without demibold or monospace aliases; fall back to `sans-serif`
+        // rather than discarding FreeType for the whole app.
+        let files = if font == Font::Regular {
+            regular_files.clone()
+        } else {
+            let matched = font_files(&fc, pattern);
+            if matched.is_empty() { regular_files.clone() } else { matched }
+        };
         let n = files.len();
         styles.insert(font, Style { pattern, files, faces: vec![None; n], hb_fonts: (0..n).map(|_| None).collect() });
     }

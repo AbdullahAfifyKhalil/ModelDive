@@ -88,6 +88,10 @@ pub const WL_POINTER_EV_MOTION: u16 = 2;
 pub const WL_POINTER_EV_BUTTON: u16 = 3;
 pub const WL_POINTER_EV_AXIS: u16 = 4;
 pub const WL_POINTER_EV_FRAME: u16 = 5;
+pub const WL_POINTER_EV_AXIS_SOURCE: u16 = 6;
+pub const WL_POINTER_AXIS_SOURCE_WHEEL: u32 = 0;
+pub const WL_POINTER_AXIS_SOURCE_FINGER: u32 = 1;
+pub const WL_POINTER_AXIS_SOURCE_CONTINUOUS: u32 = 2;
 pub const BTN_LEFT: u32 = 0x110;
 pub const BTN_RIGHT: u32 = 0x111;
 pub const BTN_MIDDLE: u32 = 0x112;
@@ -149,6 +153,7 @@ pub const XDG_TOPLEVEL_SET_MAXIMIZED: u16 = 9;
 pub const XDG_TOPLEVEL_UNSET_MAXIMIZED: u16 = 10;
 pub const XDG_TOPLEVEL_SET_FULLSCREEN: u16 = 11;
 pub const XDG_TOPLEVEL_UNSET_FULLSCREEN: u16 = 12;
+pub const XDG_TOPLEVEL_SET_MINIMIZED: u16 = 13;
 pub const XDG_TOPLEVEL_EV_CONFIGURE: u16 = 0;
 pub const XDG_TOPLEVEL_EV_CLOSE: u16 = 1;
 
@@ -163,6 +168,7 @@ pub const XDG_TOPLEVEL_RESIZE_EDGE_RIGHT: u32 = 8;
 
 // zxdg_decoration_manager_v1 / zxdg_toplevel_decoration_v1
 pub const ZXDG_DECORATION_MANAGER_GET_TOPLEVEL_DECORATION: u16 = 1;
+pub const ZXDG_TOPLEVEL_DECORATION_DESTROY: u16 = 0;
 pub const ZXDG_TOPLEVEL_DECORATION_SET_MODE: u16 = 1;
 pub const ZXDG_TOPLEVEL_DECORATION_EV_CONFIGURE: u16 = 0;
 pub const ZXDG_TOPLEVEL_DECORATION_MODE_CLIENT_SIDE: u32 = 1;
@@ -582,6 +588,10 @@ pub fn req_xdg_toplevel_unset_fullscreen(toplevel_id: u32) -> WireMsg {
     Encoder::new(toplevel_id, XDG_TOPLEVEL_UNSET_FULLSCREEN).finish()
 }
 
+pub fn req_xdg_toplevel_set_minimized(toplevel_id: u32) -> WireMsg {
+    Encoder::new(toplevel_id, XDG_TOPLEVEL_SET_MINIMIZED).finish()
+}
+
 pub fn req_xdg_toplevel_destroy(toplevel_id: u32) -> WireMsg {
     Encoder::new(toplevel_id, XDG_TOPLEVEL_DESTROY).finish()
 }
@@ -612,6 +622,10 @@ pub fn req_decoration_set_mode(decoration_id: u32, mode: u32) -> WireMsg {
     let mut e = Encoder::new(decoration_id, ZXDG_TOPLEVEL_DECORATION_SET_MODE);
     e.u32(mode);
     e.finish()
+}
+
+pub fn req_decoration_destroy(decoration_id: u32) -> WireMsg {
+    Encoder::new(decoration_id, ZXDG_TOPLEVEL_DECORATION_DESTROY).finish()
 }
 
 pub fn req_cursor_shape_get_pointer(manager_id: u32, device_id: u32, pointer_id: u32) -> WireMsg {
@@ -863,6 +877,7 @@ pub enum Event {
     PointerMotion { time: u32, x: f32, y: f32 },
     PointerButton { serial: u32, time: u32, button: u32, pressed: bool },
     PointerAxis { time: u32, horizontal: bool, value: f32 },
+    PointerAxisSource { source: u32 },
     PointerFrame,
     KeyboardKeymap { format: u32, fd: i32, size: u32 },
     KeyboardEnter { serial: u32, surface: u32 },
@@ -916,6 +931,7 @@ pub fn decode_event(msg: &RawMessage, objects: &ObjectTable, fds: &mut VecDeque<
         (ObjectKind::Pointer, WL_POINTER_EV_MOTION) => Event::PointerMotion { time: d.u32()?, x: d.fixed()?, y: d.fixed()? },
         (ObjectKind::Pointer, WL_POINTER_EV_BUTTON) => Event::PointerButton { serial: d.u32()?, time: d.u32()?, button: d.u32()?, pressed: d.u32()? == 1 },
         (ObjectKind::Pointer, WL_POINTER_EV_AXIS) => Event::PointerAxis { time: d.u32()?, horizontal: d.u32()? == WL_POINTER_AXIS_HORIZONTAL, value: d.fixed()? },
+        (ObjectKind::Pointer, WL_POINTER_EV_AXIS_SOURCE) => Event::PointerAxisSource { source: d.u32()? },
         (ObjectKind::Pointer, WL_POINTER_EV_FRAME) => Event::PointerFrame,
         (ObjectKind::Keyboard, WL_KEYBOARD_EV_KEYMAP) => Event::KeyboardKeymap { format: d.u32()?, fd: d.fd()?, size: d.u32()? },
         (ObjectKind::Keyboard, WL_KEYBOARD_EV_ENTER) => Event::KeyboardEnter { serial: d.u32()?, surface: d.u32()? },
@@ -1073,15 +1089,15 @@ pub fn keysym_to_key(sym: u32) -> Option<Key> {
         0xff09 | 0xfe20 => Key::Tab, // Tab | ISO_Left_Tab
         0xff0d | 0xff8d => Key::Enter,
         0xff1b => Key::Escape,
-        0xff50 => Key::Home,
-        0xff51 => Key::Left,
-        0xff52 => Key::Up,
-        0xff53 => Key::Right,
-        0xff54 => Key::Down,
-        0xff55 => Key::PageUp,
-        0xff56 => Key::PageDown,
-        0xff57 => Key::End,
-        0xffff => Key::Delete,
+        0xff50 | 0xff95 => Key::Home,
+        0xff51 | 0xff96 => Key::Left,
+        0xff52 | 0xff97 => Key::Up,
+        0xff53 | 0xff98 => Key::Right,
+        0xff54 | 0xff99 => Key::Down,
+        0xff55 | 0xff9a => Key::PageUp,
+        0xff56 | 0xff9b => Key::PageDown,
+        0xff57 | 0xff9c => Key::End,
+        0xffff | 0xff9f => Key::Delete,
         _ => return None,
     })
 }

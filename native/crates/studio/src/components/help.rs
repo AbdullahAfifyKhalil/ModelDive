@@ -85,10 +85,10 @@ pub fn view_guide(title: &str, subtitle: &str) -> String {
             "### {what}\n{desc}\n### {how}\n1. Drag to orbit or use `W A S D` keys to fly through the neural tower.\n2. Click any room or layer slab to focus its live activations.\n3. Pair with **Headset** to walk inside the scene in WebXR VR."
         ),
         "Algorithms" => format!(
-            "### {what}\n{desc}\n### {how}\n1. Search or filter **1,041** interactive algorithms by category.\n2. Press **Play** or scrub step by step to watch live swaps, paths, and code highlights.\n3. Switch to **Race** mode to compare empirical $O(n)$ curves head to head."
+            "### {what}\n{desc}\n### {how}\n1. Search or filter **1,041** interactive algorithms by category.\n2. Press **Play** or scrub step by step to watch live swaps, paths, and code highlights.\n3. Switch to **Race** mode to compare empirical `O(n)` curves head to head."
         ),
         "Bioinformatics" => format!(
-            "### {what}\n{desc}\n### {how}\n1. Search **UniProt / AlphaFold DB / RCSB PDB** or pick a quick-start protein (`TP53`, `HBA1`, `INS`).\n2. Orbit the 3-D structure colored by **pLDDT** confidence (`>90` very high, `<50` disordered) or **InterPro** domains.\n3. Inspect **PAE** rigid-domain maps, compare against experimental PDB (`TM-score`, `RMSD`, `lDDT`), or browse genomic tracks."
+            "### {what}\n{desc}\n### {how}\n1. Search **UniProt / AlphaFold DB / RCSB PDB** or pick a quick-start protein (`TP53`, `HBA1`, `INS`).\n2. Orbit the 3-D structure coloured by **pLDDT** confidence (`>90` very high, `<50` disordered) or **InterPro** domains.\n3. Inspect **PAE** rigid-domain maps, compare against experimental PDB (`TM-score`, `RMSD`, `lDDT`), or browse genomic tracks."
         ),
         "Logit lens" => format!(
             "### {what}\n{desc}\n### {how}\n1. Enter a prompt and watch every layer's intermediate prediction emerge from early syntax to final answer.\n2. Click any token cell to inspect the full top-k distribution at that exact `(layer, position)`.\n> Great for spotting where factual recall or reasoning clicks into place."
@@ -127,7 +127,8 @@ pub fn view_guide(title: &str, subtitle: &str) -> String {
             "### {what}\n{desc}\n### {how}\n1. Pick a starter **Template** or drag blocks from the left capability palette onto the graph.\n2. Wire typed output ports to input ports and press **Run** to execute the full pipeline with live previews on every node."
         ),
         "Agent lab" => format!(
-            "### {what}\n{desc}\n### {how}\n1. Load a bundled sample trace (`Claude Code`, `OpenTelemetry`, `LangSmith`) or ask **✦ Ask AI (`⌘J`)** to watch live calls stream in.\n2. Click any node to inspect prompts, tool outputs, token cost, and prompt-cache hit ratio; click empty canvas to close."
+            "### {what}\n{desc}\n### {how}\n1. Load a bundled sample trace (`Claude Code`, `OpenTelemetry`, `LangSmith`) or ask **✦ Ask AI (`{}`)** to watch live calls stream in.\n2. Click any node to inspect prompts, tool outputs, token cost, and prompt-cache hit ratio; click empty canvas to close.",
+            crate::lang::shortcuts("⌘J")
         ),
         "Math" => format!(
             "### {what}\n{desc}\n### {how}\n1. Inspect exact typeset LaTeX equations derived directly from the open model's tensors (**Formulas**, **Step through**, **Whole model**).\n2. Switch to **Physics** anytime without a model to explore interactive PDE & optimisation demos, or export equations as Markdown / LaTeX / Jupyter."
@@ -145,7 +146,8 @@ pub fn view_guide(title: &str, subtitle: &str) -> String {
             "### {what}\n{desc}\n### {how}\n1. Inspect your CPU cores, unified/GPU memory, and bandwidth headroom.\n2. Check which quantisation presets (`Q4_K_M`, `Q8_0`, `BF16`) fit comfortably in RAM."
         ),
         _ => format!(
-            "### {what}\n{desc}\n### {how}\n- Use the controls in the toolbar above to configure and run this view.\n- Press `⌘K` to jump to any other view or action, or click **✦ Explain this** to ask AI with live screen context."
+            "### {what}\n{desc}\n### {how}\n- Use the controls in the toolbar above to configure and run this view.\n- Press `{}` to jump to any other view or action, or click **✦ Explain this** to ask AI with live screen context.",
+            crate::lang::shortcuts("⌘K")
         ),
     };
     steps

@@ -50,7 +50,7 @@ impl History {
             .map(|rec| {
                 let what = format!("{} · {} · {}", tr_dyn(&rec.kind), rec.model, rec.title);
                 let first = rec.metrics.first().map(|(k, v)| format!("{} {}", tr_dyn(k), crate::util::num(*v))).unwrap_or_default();
-                let right = format!("{first}  ·  {}", rec.when);
+                let right = if first.is_empty() { rec.when.clone() } else { format!("{first}  ·  {}", rec.when) };
                 let traceable = crate::agentlab::traceable(rec);
                 let metrics: Vec<String> = rec.metrics.iter().map(|(k, v)| format!("{k}: {}", crate::util::num(*v))).collect();
                 let detail_short: String = rec.detail.to_compact().chars().take(3000).collect();
@@ -120,18 +120,24 @@ impl Studio {
     /// The results history over the status bar.
     pub(crate) fn history_popover(&mut self, ui: &mut Ui, bar: Rect, allow_escape: bool) {
         let t = ui.theme.clone();
-        let w = 640.0f32.min(bar.w - 24.0);
-        let h = 460.0f32.min(bar.y - 80.0);
-        let card = ui.at(bar, bar.w - w - 12.0, w, bar.y - h - 6.0, h);
+        let w = 640.0f32.min((bar.w - 24.0).max(220.0));
+        let max_h = (bar.y - 16.0).max(160.0);
+        let h = 460.0f32.min((bar.y - 80.0).max(160.0)).min(max_h);
+        let card = ui.at(bar, bar.w - w - 12.0, w, (bar.y - h - 6.0).max(8.0), h);
         ui.canvas.fill_round_rect(Rect::new(card.x, card.y + 3.0, card.w, card.h), 10.0, Color::rgba(0, 0, 0, 0.18));
         ui.canvas.fill_round_rect(card, 10.0, t.surface);
         ui.canvas.stroke_round_rect(card, 10.0, 1.0, t.border);
         let inner = card.pad(14.0, 10.0, 14.0, 10.0);
-        ui.label(ui.at(inner, 0.0, inner.w, inner.y, 20.0), &tr("Results history"), 13.0, Font::Bold, t.ink);
+        let exp_lbl = tr("Export report…");
+        let exp_w = ui.button_width(&exp_lbl).clamp(112.0, 152.0);
+        let title_r = ui.at(inner, 0.0, (inner.w - 92.0 - exp_w).max(80.0), inner.y, 20.0);
+        ui.canvas.push_clip(title_r);
+        ui.label(title_r, &tr("Results history"), 13.0, Font::Bold, t.ink);
+        ui.canvas.pop_clip();
         ui.label(ui.at(inner, 0.0, inner.w, inner.y + 20.0, 18.0), &tr("Tick two runs of the same kind to compare them."), 11.5, Font::Regular, t.muted);
         let list_top = inner.y + 44.0;
-        let compare_h = if self.results.pair().is_some() { 150.0 } else { 0.0 };
-        let list = Rect::new(inner.x, list_top, inner.w, inner.bottom() - list_top - compare_h);
+        let compare_h = if self.results.pair().is_some() { 150.0f32.min((inner.bottom() - list_top - 60.0).max(0.0)) } else { 0.0 };
+        let list = Rect::new(inner.x, list_top, inner.w, (inner.bottom() - list_top - compare_h).max(40.0));
         if self.results.records.is_empty() {
             ui.label(list, &tr("Nothing yet: benchmarks, generations in Live and perplexity measurements appear here."), 12.0, Font::Regular, t.muted);
         }
@@ -200,10 +206,8 @@ impl Studio {
             }
             compare_rows(ui, cr.pad(0.0, 24.0, 0.0, 0.0), &a, &b);
         }
-        let exp_lbl = tr("Export report…");
-        let exp_w = ui.button_width(&exp_lbl).clamp(112.0, 152.0);
         if ui.button(ui.at(inner, inner.w - 84.0 - exp_w, exp_w, inner.y - 2.0, 24.0), &exp_lbl, ButtonKind::Normal) {
-            self.results.open = false;
+            self.close_overlays();
             self.port.show(super::port::Tab::Export);
         }
         if ui.button(ui.at(inner, inner.w - 80.0, 80.0, inner.y - 2.0, 24.0), &tr("Close"), ButtonKind::Ghost) || (allow_escape && ui.input.key(modeldive_ui::Key::Escape)) || (ui.input.pressed && !ui.hover(card) && !ui.hover(bar)) {

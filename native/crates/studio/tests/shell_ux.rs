@@ -173,7 +173,7 @@ fn launch_shell_footer_overlays_and_all_views_without_model() {
     assert!(find_node(&state.a11y_tree, "Open a model…").is_some(), "model-needed card must offer Open a model…");
     assert!(find_node(&state.a11y_tree, "Open from Hugging Face…").is_some(), "model-needed card must offer Hugging Face…");
     assert!(find_node(&state.a11y_tree, "Open from Kaggle…").is_some(), "model-needed card must offer Kaggle…");
-    assert!(find_node(&state.a11y_tree, "Model zoo").is_some(), "model-needed card must offer Model zoo");
+    assert!(find_node(&state.a11y_tree, "Model Zoo").is_some(), "model-needed card must offer Model Zoo");
     maybe_save_shot("05_model_needed_attention", &mut st, false);
 
     // 4. Exhaustive check of ALL 92 views without a model loaded (in both light & dark):

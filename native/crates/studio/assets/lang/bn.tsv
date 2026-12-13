@@ -595,7 +595,6 @@ scroll to read back · hover a token for its choices	পেছনে পড়�
 sees the whole picture	পুরো ছবি দেখে
 singular value	singular value
 some	কিছু
-space plays and pauses · ← → step · Home / End jump · 1–4 switch views	স্পেস চালায় ও থামায় · ← → ধাপ · Home / End লাফ · 1–4 ভিউ বদল
 speed	গতি
 stars	তারকা
 stream size {}	স্ট্রিমের আকার {}
@@ -615,7 +614,6 @@ token {} · {}% sure · {} bits of doubt\n{}	টোকেন {} · {}% নিশ
 token {}: “{}” · {}% sure	টোকেন {}: “{}” · {}% নিশ্চিত
 trail	ছাপ
 translate into English	ইংরেজিতে অনুবাদ করুন
-turn on guesses above	ওপরে অনুমান চালু করুন
 unknown	অজানা
 unsure tokens · {}	অনিশ্চিত টোকেন · {}
 warning	সতর্কতা
@@ -5896,7 +5894,6 @@ Investigate	অনুসন্ধান করুন
 Look for personal data	ব্যক্তিগত তথ্য খুঁজুন
 Look for relatives on this computer	এই কম্পিউটারে আত্মীয় মডেল খুঁজুন
 Newcomer	নতুন
-No probe runs yet. Train probes in Understand → Probes; their statistics appear here.	এখনও কোনো প্রোব রান নেই। বোঝা → প্রোব-এ প্রোব প্রশিক্ষণ দিন; তাদের পরিসংখ্যান এখানে দেখা যাবে।
 No runs recorded yet	এখনও কোনো রান রেকর্ড হয়নি
 On the screen now	এখন স্ক্রিনে
 Open a model to investigate it.	অনুসন্ধানের জন্য একটি মডেল খুলুন।
@@ -10053,3 +10050,201 @@ workspace selection	ওয়ার্কস্পেস নির্বাচন
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (HTSAT + RoBERTa জিরো-শট অডিও–টেক্সট) এবং wav2vec 2.0 / HuBERT / WavLM শ্রেণিবিন্যাস ও এম্বেডিং নেটিভভাবে চলে; BEATs এবং অমনি অডিও টাওয়ার এখনো নয়
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	প্রোটিন, ডিএনএ বা সিঙ্গেল-সেল জিন প্রোগ্রামের ওপর একটি ল্যাঙ্গুয়েজ মডেল (ESM-2, Nucleotide Transformer, CellGemma)।
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	ESM-2 প্রোটিন ল্যাঙ্গুয়েজ মডেল (মাস্কড-এলএম, কন্টাক্ট, মিউটেশন স্ক্যান, এম্বেডিং), ডিএনএ/জিন এনকোডার (DNABERT, Nucleotide Transformer, scBERT) এবং CellGemma সিঙ্গেল-সেল বিঘ্ন মডেল নেটিভভাবে চলে; ESMFold, ESM-1b ও Evo মডেল কেবল পরিদর্শনের জন্য
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	ইনপুট টোকেন থেকে স্তরগুলোর মধ্য দিয়ে পরবর্তী শব্দের অনুমান পর্যন্ত ডেটা প্রবাহের নকশা।
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	মডেলের পরিচয়পত্র: কতগুলো প্যারামিটার (ওয়েট) ও স্তর মিলে এর মস্তিষ্ক তৈরি করেছে।
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI অক্ষর নয়, সংখ্যা পড়ে। নিচের প্রতিটি রঙিন অংশ নেটওয়ার্কে পাঠানো একটি টোকেন ID।
+Active workspace modules	সক্রিয় ওয়ার্কস্পেস মডিউল
+All 92 views, full controls, and telemetry in the top and status bars.	সব ৯২টি ভিউ, সম্পূর্ণ নিয়ন্ত্রণ এবং শীর্ষ ও স্ট্যাটাস বারে টেলিমেট্রি।
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3-D প্রোটিন, জিনোমিক্স, ডেটাসেট, ডেটাসেট 3-D ও রেকর্ডিং
+Attention & Inside Layers	অ্যাটেনশন ও অভ্যন্তরীণ স্তর
+Back to Overview	সংক্ষিপ্তসারে ফিরুন
+Balanced	ভারসাম্যপূর্ণ
+Beginner guides	নতুনদের নির্দেশিকা
+Bio & Science	বায়ো ও বিজ্ঞান
+Bioinformatics & Science	বায়োইনফরমেটিক্স ও বিজ্ঞান
+Bioinformatics & science	বায়োইনফরমেটিক্স ও বিজ্ঞান
+Brighter squares show which earlier words the model looked back at to understand the current word.	উজ্জ্বল ঘরগুলো দেখায় বর্তমান শব্দ বুঝতে মডেলটি আগের কোন শব্দগুলোর দিকে তাকিয়েছে।
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	টোকেন, অ্যাটেনশন, ওয়েট, সফটম্যাক্স এবং ১০০+ ML ধারণার অ্যানিমেটেড কার্ড দেখুন।
+Build & Train	নির্মাণ ও প্রশিক্ষণ
+Build a Net	নেটওয়ার্ক তৈরি করুন
+Build, Quantise & Train	নির্মাণ, কোয়ান্টাইজ ও প্রশিক্ষণ
+Builder	নির্মাতা
+Building with AI	AI দিয়ে নির্মাণ
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	বিল্ট-ইন অফলাইন ডেমো AI এবং ছোট 0.5B–3B মডেল সহজেই চলবে।
+Calm	ধীর
+Calm, focused workspace with essential tools — zero distractions.	প্রয়োজনীয় টুলসহ শান্ত ও মনোযোগী কর্মক্ষেত্র — কোনো বিভ্রান্তি নেই।
+Changes preview live right behind this window — switch anything anytime.	এই উইন্ডোর পেছনে পরিবর্তনগুলো সাথে সাথেই দেখা যাবে — যেকোনো সময় বদলাতে পারবেন।
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	চ্যাট, লাইভ গ্যালাক্সি, সিস্টেম ও হার্ডওয়্যার, বেঞ্চমার্ক ও লোকাল API সার্ভার
+Check Hardware	হার্ডওয়্যার যাচাই করুন
+Check hardware fit, quantise to smaller sizes, train & fine-tune	হার্ডওয়্যার যাচাই, ছোট আকারে কোয়ান্টাইজ, ট্রেন ও ফাইন-টিউন করুন
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	চালানো বা ট্রেন করার আগে মডেলটি আপনার কম্পিউটারের RAM ও GPU-তে স্বাচ্ছন্দ্যে আঁটবে কি না যাচাই করে।
+Choose which screen opens right after setup.	সেটআপের পর কোন স্ক্রিন প্রথমে খুলবে তা বেছে নিন।
+Choose which toolkits stay visible in Simple mode and on Home.	সহজ মোড এবং হোম স্ক্রিনে কোন টুলকিটগুলো দেখা যাবে তা বেছে নিন।
+Continue	চালিয়ে যান
+Creative	সৃজনশীল
+Creativity	সৃজনশীলতা
+Current profile: {} · {} — click to re-run setup	বর্তমান প্রোফাইল: {} · {} — পুনরায় সেট করতে ক্লিক করুন
+Customise what you need	আপনার প্রয়োজন অনুযায়ী সাজান
+Details	বিবরণ
+Detected hardware	শনাক্তকৃত হার্ডওয়্যার
+Dismiss for now	আপাতত বন্ধ করুন
+Download on GitHub	GitHub থেকে ডাউনলোড করুন
+Download package directly from GitHub Releases	সরাসরি GitHub Releases থেকে প্যাকেজ ডাউনলোড করুন
+Download, verify SHA-256, and install ModelDive v{}	ModelDive v{} ডাউনলোড, SHA-256 যাচাই এবং ইনস্টল করুন
+Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	নেটওয়ার্ক স্তরগুলোর 3D মডেল ঘোরাতে টেনে আনুন। প্রতিটি উজ্জ্বল ব্লক ফাইলের আসল টেনসর।
+Each token lives as a point in space — words with similar meanings sit close together.	প্রতিটি টোকেন স্থানের একটি বিন্দু — কাছাকাছি অর্থের শব্দগুলো একে অপরের পাশে থাকে।
+Enable layer guesses	লেয়ার অনুমান চালু করুন
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	এখানের প্রতিটি সূত্র খোলা মডেলের বাস্তব সংখ্যার সাথে যুক্ত — স্তরের গণিত দেখতে ট্যাব বদলান।
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	নিচের সবকিছু আপনার প্রয়োজন ও এই ডিভাইসের জন্য সাজানো হয়েছে — যেকোনো সময় আবার সেটআপ খুলতে পারবেন।
+Experience	অভিজ্ঞতা
+Explain this term simply with a concrete example.	একটি বাস্তব উদাহরণসহ এই শব্দটি সহজভাবে ব্যাখ্যা করুন।
+Explore 100+ visual AI glossary cards and animated ML algorithms	১০০+ ভিজ্যুয়াল AI শব্দকোষ কার্ড এবং অ্যানিমেটেড ML অ্যালগরিদম ঘুরে দেখুন
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	AlphaFold 3D প্রোটিন, জিনোমিক্স, ডেটাসেট ও একক-কোষ মডেল ঘুরে দেখুন
+Explore architecture maps, attention, logit lens & layer diagnostics	আর্কিটেকচার ম্যাপ, অ্যাটেনশন, লজিট লেন্স ও স্তর নির্ণয় ঘুরে দেখুন
+Focused	মনোযোগী
+Follow every predicted word and probability in slow motion	ধীর গতিতে প্রতিটি অনুমানিত শব্দ ও তার সম্ভাবনা অনুসরণ করুন
+Full speed	পূর্ণ গতি
+GPU · {}	GPU · {}
+Goal	লক্ষ্য
+Great for 1B–8B local models and smooth interactive inspections.	1B–8B লোকাল মডেল এবং মসৃণ ইন্টারঅ্যাক্টিভ বিশ্লেষণের জন্য দারুণ।
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	নির্দেশিত ইন্টারঅ্যাক্টিভ পাঠ, ভিজ্যুয়াল শব্দকোষ, লাইভ AI মস্তিষ্ক ও ML অ্যালগরিদম
+Hide beginner guides (turn back on anytime in Settings)	নতুনদের নির্দেশিকা লুকান (সেটিংস থেকে যেকোনো সময় আবার চালু করুন)
+Hover the grid to see which earlier words the model focused on when picking the next word.	পরবর্তী শব্দ বাছাইয়ে মডেল আগের কোন শব্দগুলোতে মনোযোগ দিয়েছে তা দেখতে গ্রিডে মাউস রাখুন।
+How Words Become Numbers	শব্দ কীভাবে সংখ্যা হয়
+How an AI thinks (5-min lab)	AI কীভাবে ভাবে (৫-মিনিট ল্যাব)
+How familiar are you with ML & AI?	ML ও AI-এর সাথে আপনি কতটা পরিচিত?
+How fast words stream while watching the model think.	মডেল ভাবার সময় শব্দগুলো কত দ্রুত প্রবাহিত হবে।
+Hub cache	Hub ক্যাশ
+Inspect & Debug	পরীক্ষা ও ডিবাগ
+Inspect & Interpret	পরিদর্শন ও ব্যাখ্যা
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	আপনার কম্পিউটারেই 3D AlphaFold প্রোটিন গঠন ও জৈব AI মডেল পরীক্ষা করুন।
+Installed v{} → latest v{} on GitHub Releases	ইনস্টলকৃত v{} → GitHub Releases-এ সর্বশেষ v{}
+Interactive Course & ML Algorithms	ইন্টারঅ্যাক্টিভ কোর্স ও ML অ্যালগরিদম
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	ইন্টারঅ্যাক্টিভ টিউটোরিয়াল, শব্দকোষ, স্ক্রিন ব্যাখ্যা, গাইডেড ল্যাব ও ১,০৪১ অ্যালগরিদম
+Just starting out	সবে শুরু করছি
+Learn & Interactive Labs	শেখা ও ইন্টারঅ্যাক্টিভ ল্যাব
+Learn ML & AI	ML ও AI শিখুন
+Learn ML math & algorithms visually	ML গণিত ও অ্যালগরিদম দেখে শিখুন
+Learn how ML & AI work	ML ও AI কীভাবে কাজ করে শিখুন
+Learning & studying	শিখছি ও পড়াশোনা করছি
+Live token speed	লাইভ টোকেন গতি
+Look inside & debug models	মডেলের ভেতরে দেখুন ও ডিবাগ করুন
+ML & AI	ML ও AI
+ML Algorithms	ML অ্যালগরিদম
+MP4 recording is currently available on macOS	MP4 রেকর্ডিং বর্তমানে শুধুমাত্র macOS-এ উপলব্ধ
+Maximise	বড় করুন
+Maximum local disk space used to cache streamed Hugging Face weights.	স্ট্রিম করা Hugging Face ওয়েট ক্যাশ করার জন্য সর্বোচ্চ লোকাল ডিস্ক স্পেস।
+Mechanistic interpretability, tensors, circuits & full controls	যান্ত্রিক ব্যাখ্যাযোগ্যতা, টেনসর, সার্কিট ও সম্পূর্ণ নিয়ন্ত্রণ
+Meet a Neural Network	নিউরাল নেটওয়ার্কের সাথে পরিচিত হোন
+Minimise	ছোট করুন
+ModelDive v{} is available	ModelDive v{} উপলব্ধ আছে
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	নতুন ModelDive সংস্করণের জন্য চালু করার সময় এবং ব্যাকগ্রাউন্ডে GitHub Releases পর্যবেক্ষণ করুন।
+More sampling controls (Advanced)	আরও স্যাম্পলিং নিয়ন্ত্রণ (উন্নত)
+NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	NVIDIA GPU শনাক্ত হয়েছে, কিন্তু NVIDIA CUDA ড্রাইভার পাওয়া যায়নি। GPU ত্বরণ চালু করতে NVIDIA ড্রাইভার ও CUDA Toolkit ইনস্টল করুন।
+NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	NVIDIA ড্রাইভার শনাক্ত হয়েছে (CUDA {}), কিন্তু CUDA cuBLAS লাইব্রেরি পাওয়া যায়নি। GPU ত্বরণ চালু করতে NVIDIA CUDA Toolkit ইনস্টল করুন।
+New to ML & AI — plain-English guides, calm layout, no jargon	ML ও AI-তে নতুন — সহজ ভাষার গাইড, শান্ত লেআউট, কোনো কঠিন পরিভাষা নয়
+Next: Attention	পরবর্তী: অ্যাটেনশন
+Next: Logit lens	পরবর্তী: লজিট লেন্স
+Next: State	পরবর্তী: স্টেট
+Next: Tokenizer	পরবর্তী: টোকেনাইজার
+Next: Watch Live	পরবর্তী: লাইভ দেখুন
+No dedicated GPU detected — running on CPU	কোনো ডেডিকেটেড GPU শনাক্ত হয়নি — CPU-তে চলছে
+No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	এখনও কোনো প্রোব চালানো হয়নি। Interpret → Linear Probes-এ প্রোব ট্রেন করুন; পরিসংখ্যান এখানে দেখাবে।
+Onboarding	প্রাথমিক সেটআপ
+Open Architecture Map	আর্কিটেকচার ম্যাপ খুলুন
+Open GitHub Releases to download this update	এই আপডেটটি ডাউনলোড করতে GitHub Releases খুলুন
+Open Visual Glossary	ভিজ্যুয়াল শব্দকোষ খুলুন
+Open local or Hugging Face models and chat privately on your device	লোকাল বা Hugging Face মডেল খুলুন এবং আপনার ডিভাইসে গোপনে চ্যাট করুন
+Open my workspace	আমার কর্মক্ষেত্র খুলুন
+Open the AI Assistant panel when I start	শুরুতেই AI অ্যাসিস্ট্যান্ট প্যানেল খুলুন
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	ওভারভিউ, আর্কিটেকচার ম্যাপ, টোকেনাইজার, অ্যাটেনশন, লজিট লেন্স ও 3-D ওয়ার্ল্ড
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	প্রতিটি স্তরের পর মডেল কী অনুমান করত তা দেখুন — অস্পষ্ট অনুমান স্পষ্ট উত্তরে বদলাতে দেখুন।
+Personalise	ব্যক্তিগতকরণ
+Personalise ModelDive	ModelDive ব্যক্তিগতকরণ
+Personalise workspace	কর্মক্ষেত্র ব্যক্তিগতকরণ
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	বাম থেকে গ্রেডিয়েন্ট ডিসেন্ট, সফটম্যাক্স বা K-Means বেছে প্লে চাপুন ও শেখা দেখুন।
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	দ্রুত একটি প্রিসেট বেছে নিন বা আপনার ওয়ার্কস্পেসে যে টুলকিট চান তা চালু/বন্ধ করুন।
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	বাম থেকে যেকোনো ক্লাসিক ML বা CS অ্যালগরিদম বেছে প্লে চেপে ধাপে ধাপে দেখুন।
+Pinned for your goal:	আপনার লক্ষ্যের জন্য পিন করা:
+Press Run and watch the AI predict one word at a time with live probability bars.	চালান চাপুন এবং লাইভ সম্ভাবনার বারসহ AI-কে একটি করে শব্দ অনুমান করতে দেখুন।
+Primary	প্রাথমিক
+Protein language model	প্রোটিন ল্যাঙ্গুয়েজ মডেল
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	কোয়ান্টাইজেশন ওয়েটগুলোকে ১৬-বিট থেকে ৪-বিটে ছোট করে যাতে বড় মডেল সাধারণ ল্যাপটপে চলে।
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	কোয়ান্টাইজ ও কনভার্ট, ফাইন-টিউন ও ট্রেন, আর্কিটেকচার ডিজাইনার ও ডেটা প্রেপ
+Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	লেআউট, লক্ষ্য ও শুরুর টুল সাজাতে ৩-ধাপের সেটআপ উইজার্ড আবার চালান।
+Re-run the customisation wizard to tune modules, theme, language, and layout.	মডিউল, থিম, ভাষা এবং লেআউট সাজাতে কাস্টমাইজেশন উইজার্ড আবার চালান।
+Re-scan hardware	হার্ডওয়্যার পুনরায় স্ক্যান করুন
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	7B–32B লোকাল মডেল, দ্রুত GPU ত্বরণ ও সম্পূর্ণ ভিজ্যুয়াল ল্যাবের জন্য প্রস্তুত।
+Research & deep dives	গবেষণা ও গভীর বিশ্লেষণ
+Researcher	গবেষক
+Response style	উত্তরের ধরন
+Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	নিচে আপনার সেটআপ দেখে নিন। উপরের বার থেকে যেকোনো সময় সহজ ও উন্নত বদলাতে পারবেন।
+Run & Chat	চালান ও চ্যাট করুন
+Run & chat with local models	লোকাল মডেল চালান ও চ্যাট করুন
+Run, Chat & Hardware	চালান, চ্যাট ও হার্ডওয়্যার
+Running protein model…	প্রোটিন মডেল চলছে…
+Running, testing and fine-tuning models for real apps	বাস্তব অ্যাপের জন্য মডেল চালানো, পরীক্ষা ও ফাইন-টিউনিং
+SHA-256 verified	SHA-256 যাচাইকৃত
+See how an AI model is built from layers and weights	দেখুন কীভাবে স্তর ও ওয়েট দিয়ে একটি AI মডেল তৈরি হয়
+See it think live	লাইভ ভাবতে দেখুন
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	টেক্সট টোকেন হওয়া দেখুন, লাইভ শব্দ অনুমান দেখুন, অ্যাটেনশন পরীক্ষা করুন ও শব্দকোষ ঘুরুন
+See the Math	গণিত দেখুন
+See which words the model focuses on as it builds an answer	উত্তর তৈরির সময় মডেল কোন শব্দগুলোতে মনোযোগ দেয় তা দেখুন
+Setup	সেটআপ
+Shapes your Simple sidebar, Learning Path, and Home workflows.	আপনার সহজ সাইডবার, শেখার পথ এবং হোম ওয়ার্কফ্লো সাজায়।
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	সহজ মোডে মূল ভিউগুলোর উপরে একটি শান্ত, সহজ ব্যাখ্যার স্ট্রিপ দেখান।
+Show machine learning & AI algorithms	মেশিন লার্নিং ও AI অ্যালগরিদম দেখান
+Show plain-English beginner guides inside views	ভিউয়ের ভেতরে সহজ ভাষায় নতুনদের নির্দেশিকা দেখান
+Shrink, fine-tune & build	ছোট করুন, ফাইন-টিউন ও তৈরি করুন
+Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	সহজ মোড দৈনন্দিন টুল শান্ত রাখে; উন্নত সব ৯২টি প্রো ভিউ ও নিয়ন্ত্রণ খুলে দেয়।
+Skip for now	আপাতত এড়িয়ে যান
+Skip setup	সেটআপ এড়িয়ে যান
+Skip this version	এই সংস্করণটি এড়িয়ে যান
+Snap layers together visually to see how depth and width change model size.	গভীরতা ও প্রস্থ কীভাবে মডেলের আকার বদলায় তা দেখতে স্তরগুলো দৃশ্যমানভাবে জোড়া দিন।
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	নিজের নিউরাল নেটওয়ার্ক ডিজাইন করতে ব্লক সাজান এবং সাথে সাথে প্যারামিটার ও মেমরি দেখুন।
+Start ModelDive in	ModelDive শুরু হবে
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	বিল্ট-ইন অফলাইন ডেমো AI দিয়ে কয়েক সেকেন্ডে শুরু করুন — কোনো সেটআপ ছাড়াই টোকেন, লাইভ অনুমান ও ১০০+ ভিজ্যুয়াল ML পাঠ।
+Start learning ML & AI — step by step	ধাপে ধাপে ML ও AI শেখা শুরু করুন
+Start screen	শুরুর স্ক্রিন
+Start with plain-English animated concept cards — click any ML term to see how it works.	সহজ অ্যানিমেটেড ধারণা কার্ড দিয়ে শুরু করুন — কীভাবে কাজ করে দেখতে যেকোনো ML শব্দে ক্লিক করুন।
+Starter Transformer (Demo)	স্টার্টার ট্রান্সফরমার (ডেমো)
+Steady	স্বাভাবিক
+Step through neural network equations at Beginner level with plain explanations.	সহজ ব্যাখ্যাসহ শিক্ষানবিশ পর্যায়ে নিউরাল নেটওয়ার্কের সমীকরণ ধাপে ধাপে দেখুন।
+Stream remote models straight from the Hugging Face Hub	সরাসরি Hugging Face Hub থেকে রিমোট মডেল স্ট্রিম করুন
+Style & pace	স্টাইল ও গতি
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	পুরো অ্যাপকে সহজ (শান্ত, মূল টুল) এবং উন্নত (সব ৯২টি প্রো ভিউ ও নিয়ন্ত্রণ)-এর মধ্যে পরিবর্তন করুন
+Switch to Advanced layout	উন্নত লেআউটে যান
+Switch to Simple layout	সহজ লেআউটে যান
+Taking a course or self-studying — interactive visuals & intuition	কোর্স করছেন বা নিজে শিখছেন — ইন্টারঅ্যাক্টিভ ভিজ্যুয়াল ও সহজ অনুধাবন
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	আপনার ডিভাইসে মডেলের সাথে সরাসরি কথা বলুন। কম সৃজনশীলতা স্থির তথ্য দেয়; বেশি নতুন ধারণা দেয়।
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	এই রিলিজে নতুন বৈশিষ্ট্য, উন্নতি এবং বাগ ফিক্স রয়েছে। সম্পূর্ণ বিবরণের জন্য GitHub-এ দেখুন ক্লিক করুন।
+This shapes your Simple sidebar and home page so the tools you need are front and centre.	এটি আপনার সহজ সাইডবার ও হোম পেজ সাজায় যাতে প্রয়োজনীয় টুল সামনেই থাকে।
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	প্রশিক্ষণ ত্রুটি (লস) কমাতে ওয়েটগুলোকে ছোট ধাপে সরায়। লস কার্ভ নিচে নামতে দেখুন।
+Try Chat	চ্যাট চেষ্টা করুন
+Try with Instant Demo AI	তাৎক্ষণিক ডেমো AI দিয়ে শুরু করুন
+Tune your style & comfort	আপনার স্টাইল ও স্বাচ্ছন্দ্য ঠিক করুন
+Tunes explanation depth, beginner guides, and live token speed.	ব্যাখ্যার গভীরতা, নতুনদের নির্দেশিকা ও লাইভ টোকেন গতি সামঞ্জস্য করে।
+Type any sentence and watch text turn into numeric tokens	যেকোনো বাক্য লিখুন এবং টেক্সট সংখ্যার টোকেনে রূপান্তরিত হতে দেখুন
+Type any sentence to see how an AI splits text into numbered token pieces.	AI কীভাবে টেক্সটকে নম্বরযুক্ত টোকেন অংশে ভাগ করে তা দেখতে যেকোনো বাক্য লিখুন।
+Understand AI from the inside out	AI-কে ভেতর থেকে বুঝুন
+Update	আপডেট
+Update now	এখনই আপডেট করুন
+Update v{}	আপডেট v{}
+View on GitHub	GitHub-এ দেখুন
+Visual Glossary	ভিজ্যুয়াল শব্দকোষ
+Watch Live	লাইভ দেখুন
+Watch an AI Think Live	একটি AI-কে লাইভ ভাবতে দেখুন
+Watch app tour	অ্যাপ ট্যুর দেখুন
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	ডাউনলোড ছাড়াই গ্রেডিয়েন্ট ডিসেন্ট, নিউরাল স্তর ও ক্লাসিক ML অ্যালগরিদম জীবন্ত দেখুন
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	মডেলকে একটি করে শব্দ অনুমান করতে দেখুন — লম্বা বার মানে সেই শব্দে বেশি আত্মবিশ্বাস।
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	আমরা ব্যাখ্যা, লেআউট ও গতি আপনার মতো করে সাজাব — যেকোনো সময় সব বদলাতে পারবেন।
+What would you like to do first?	আপনি প্রথমে কী করতে চান?
+What's new	নতুন কী আছে
+Where ModelDive opens when you launch it without a model file.	মডেল ফাইল ছাড়া ModelDive চালু করলে যে স্ক্রিনটি খুলবে।
+Workspace layout	কর্মক্ষেত্র লেআউট
+Workspace modules	ওয়ার্কস্পেস মডিউল
+Your workspace is ready	আপনার কর্মক্ষেত্র প্রস্তুত
+space plays and pauses · ← → step · Home / End jump · 1–{} switch views	স্পেস প্লে/পজ · ← → ধাপ · Home / End জাম্প · 1–{} ভিউ বদলান
+v{} → v{}	v{} → v{}
+{} / {} completed	{} / {} সম্পন্ন
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O মডেল খুলুন · ⌘K সব খুঁজুন · ⇧⌘A সহজ/উন্নত · ⌘\\ বিভক্ত ভিউ · ⌘1–9 ভিউয়ে যান · ⌘J সহকারী

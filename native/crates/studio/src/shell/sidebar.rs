@@ -11,6 +11,7 @@ use crate::lang::{mark, tr, tr_s, trf};
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::{id, ButtonKind, Font, Key, Ui};
 
+use crate::settings::{UserGoal, WorkspaceModule};
 use crate::views::Section;
 use crate::workspace::Target;
 use crate::Studio;
@@ -25,7 +26,7 @@ pub fn is_footer_view(name: &str) -> bool {
 
 /// Polished, non-redundant display label shown in the Sidebar and Command Palette while keeping
 /// every canonical `View::name()` unchanged for CLI, API capabilities, MCP tools, and tests.
-pub fn display_name(canonical: &'static str) -> &'static str {
+pub fn display_name(canonical: &str) -> &str {
     match canonical {
         "Architecture map" => mark("Architecture Map"),
         "Model card" => mark("Model Card"),
@@ -105,7 +106,7 @@ pub enum FocusMode {
 }
 
 impl FocusMode {
-    const ALL: [FocusMode; 4] = [FocusMode::Simple, FocusMode::Interp, FocusMode::Bio, FocusMode::All];
+    const ADVANCED_TABS: [FocusMode; 3] = [FocusMode::All, FocusMode::Interp, FocusMode::Bio];
     fn label(self) -> &'static str {
         match self {
             FocusMode::Simple => mark("Simple"),
@@ -122,29 +123,52 @@ impl FocusMode {
             FocusMode::All => mark("Show all 92 pro views in the sidebar"),
         }
     }
-    fn matches(self, name: &str, model_kind: Option<crate::ModelKind>) -> bool {
+    fn matches(self, name: &str, model_kind: Option<crate::ModelKind>, goal: UserGoal, modules_mask: u8) -> bool {
         use crate::ModelKind;
         match self {
             FocusMode::All => true,
             FocusMode::Simple => {
-                if matches!(
-                    name,
-                    "Overview"
-                        | "Architecture map"
-                        | "Chat"
-                        | "Live"
-                        | "Logit lens"
-                        | "Attention"
-                        | "3-D world"
-                        | "Convert"
-                        | "Train"
-                        | "Benchmark"
-                        | "Hardware"
-                        | "Model zoo"
-                        | "Bioinformatics"
-                        | "Algorithms"
-                        | "Datasets"
-                ) {
+                let has = |m: WorkspaceModule| (modules_mask & m.bit()) != 0;
+                let customised = modules_mask != 0b0001_1111;
+                // Always keep Overview accessible when a model is open.
+                if model_kind.is_some() && name == "Overview" {
+                    return true;
+                }
+                // Core Simple views, strictly filtered by the user's active workspace modules.
+                let in_core = (has(WorkspaceModule::Learn)
+                    && matches!(name, "Tutorial" | "Explain this screen" | "Algorithms" | "Model zoo"))
+                    || (has(WorkspaceModule::Run) && matches!(name, "Hardware" | "Chat" | "Live"))
+                    || (has(WorkspaceModule::Inspect)
+                        && matches!(
+                            name,
+                            "Overview" | "Architecture map" | "Math" | "Tokenizer" | "Attention" | "Logit lens" | "3-D world"
+                        ))
+                    || (has(WorkspaceModule::Build) && matches!(name, "Convert" | "Design" | "Train"))
+                    || (has(WorkspaceModule::Bio) && matches!(name, "Datasets" | "Bioinformatics"));
+                if in_core {
+                    return true;
+                }
+                // Secondary toolkit views: included for the user's primary goal, or whenever the user
+                // narrowed their workspace to focused modules so each chosen module feels complete.
+                let extra_match = (has(WorkspaceModule::Learn)
+                    && (customised || goal == UserGoal::LearnAi)
+                    && matches!(name, "Guided investigations"))
+                    || (has(WorkspaceModule::Run)
+                        && (customised || goal == UserGoal::RunChat || goal == UserGoal::BuildTrain)
+                        && matches!(name, "Benchmark" | "Models" | "Serve"))
+                    || (has(WorkspaceModule::Inspect)
+                        && (customised || goal == UserGoal::LearnAi)
+                        && matches!(name, "Embeddings"))
+                    || (has(WorkspaceModule::Inspect)
+                        && (customised || goal == UserGoal::InspectDebug)
+                        && matches!(name, "Attribution" | "Heads" | "Model MRI" | "Health"))
+                    || (has(WorkspaceModule::Build)
+                        && (customised || goal == UserGoal::BuildTrain)
+                        && matches!(name, "Data prep" | "Canvas" | "Training runs"))
+                    || (has(WorkspaceModule::Bio)
+                        && (customised || goal == UserGoal::BioScience)
+                        && matches!(name, "Datasets 3-D" | "Data prep" | "Recordings"));
+                if extra_match {
                     return true;
                 }
                 match model_kind {
@@ -214,12 +238,15 @@ pub struct SidebarState {
     pub cursor: Option<usize>,
     /// When no model is open, whether the collapsed "Model tools" list is expanded.
     pub show_model_tools: bool,
-    /// Cached filtered/sorted sidebar rows keyed by `(model_kind_family, focus, filter, lang)`.
+    /// Cached filtered/sorted sidebar rows keyed by `(model, advanced, goal, focus, filter, lang)`.
     row_cache: Option<RowCache>,
 }
 
 struct RowCache {
     model: Option<(crate::ModelKind, &'static str)>,
+    advanced: bool,
+    goal: UserGoal,
+    modules_mask: u8,
     focus: FocusMode,
     filter: String,
     lang: &'static str,
@@ -323,14 +350,21 @@ pub(crate) fn listed(v: &dyn crate::views::View, kind: crate::ModelKind, family:
 }
 
 impl Studio {
-    /// Refresh the cached scrollable sidebar rows only when model, focus, filter, or language changes.
+    /// Refresh the cached scrollable sidebar rows only when model, layout mode, goal, focus, filter, or language changes.
     fn refresh_sidebar_rows(&mut self) {
         let model_key = self.ctx.model.as_ref().map(|m| (m.kind, m.family.family.id));
         let filter = self.sidebar_state.filter.trim();
-        let focus = self.sidebar_state.focus;
+        let advanced = self.ctx.settings.is_advanced();
+        let goal = self.ctx.settings.goal;
+        let modules_mask = self.ctx.settings.modules_mask();
+        let focus = if advanced {
+            if self.sidebar_state.focus == FocusMode::Simple { FocusMode::All } else { self.sidebar_state.focus }
+        } else {
+            FocusMode::Simple
+        };
         let lang_code = crate::lang::code();
         if let Some(c) = &self.sidebar_state.row_cache {
-            if c.model == model_key && c.focus == focus && c.lang == lang_code && c.filter == filter {
+            if c.model == model_key && c.advanced == advanced && c.goal == goal && c.modules_mask == modules_mask && c.focus == focus && c.lang == lang_code && c.filter == filter {
                 return;
             }
         }
@@ -344,7 +378,7 @@ impl Studio {
                     || fuzzy(filter, name).is_some()
                     || fuzzy(filter, tr_s(sec.title())).is_some()
             } else {
-                focus.matches(name, model_kind)
+                focus.matches(name, model_kind, goal, modules_mask)
             }
         };
         let (ready, model_only) = if let Some((k, f)) = model {
@@ -384,6 +418,9 @@ impl Studio {
         }
         self.sidebar_state.row_cache = Some(RowCache {
             model: model_key,
+            advanced,
+            goal,
+            modules_mask,
             focus,
             filter: filter.to_string(),
             lang: lang_code,
@@ -398,8 +435,14 @@ impl Studio {
         ui.canvas.fill_rect(r, t.chrome);
         let edge = if ui.state.rtl { r.x } else { r.right() - 1.0 };
         ui.canvas.fill_rect(Rect::new(edge, r.y, 1.0, r.h), t.border.with_alpha(0.5));
+        let advanced = self.ctx.settings.is_advanced();
         let (filter_r, rest_r) = r.take_top(46.0);
-        let (focus_r, rest_r) = rest_r.take_top(30.0);
+        let (focus_r, rest_r) = if advanced {
+            let (fr, rr) = rest_r.take_top(30.0);
+            (Some(fr), rr)
+        } else {
+            (None, rest_r)
+        };
         let (footer_r, list_r) = rest_r.take_bottom(78.0);
 
         // Filter row: text box + inline clear × when searching + collapse/expand all micro button.
@@ -463,38 +506,42 @@ impl Studio {
             }
         }
 
-        // Seamless borderless focus mode strip: Simple · Inside · Bio · All (clean underline on active).
-        let pill_bar = focus_r.pad(10.0, 2.0, 10.0, 3.0);
-        ui.canvas.fill_rect(Rect::new(pill_bar.x, pill_bar.bottom() - 1.0, pill_bar.w, 1.0), t.border.with_alpha(0.45));
-        let labels: [&'static str; 4] = FocusMode::ALL.map(|m| tr_s(m.label()));
-        let weights: [f32; 4] = labels.map(|l| ui.text_width(l, 11.5, Font::Medium) + 12.0);
-        let wsum: f32 = weights.iter().sum::<f32>().max(1.0);
-        let mut ox = 0.0f32;
-        for (i, &mode) in FocusMode::ALL.iter().enumerate() {
-            let sw = if i + 1 == FocusMode::ALL.len() {
-                (pill_bar.w - ox).max(16.0)
-            } else {
-                (pill_bar.w * (weights[i] / wsum)).round()
-            };
-            let sr = ui.at(pill_bar, ox, sw, pill_bar.y, pill_bar.h);
-            ox += sw;
-            let active = self.sidebar_state.focus == mode;
-            let shov = ui.hover(sr);
-            if shov && !active {
-                ui.canvas.fill_round_rect(sr.inset(1.0), 5.0, t.wash);
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
-            } else if shov {
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
-            }
-            if active {
-                ui.canvas.fill_round_rect(Rect::new(sr.x + 6.0, pill_bar.bottom() - 2.0, (sr.w - 12.0).max(8.0), 2.0), 1.0, t.series);
-            }
-            ui.label_center(sr, labels[i], 11.5, if active { Font::Medium } else { Font::Regular }, if active { t.series_strong } else if shov { t.ink } else { t.muted });
-            if shov {
-                ui.tooltip(sr, tr(mode.hint()));
-            }
-            if ui.clicked(sr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, sr, labels[i], active) {
-                self.sidebar_state.focus = mode;
+        // In Advanced mode, show the sub-focus filter strip (All · Inside · Bio).
+        // In Simple mode, the global Topbar Simple|Advanced switcher controls the workspace cleanly.
+        if let Some(focus_r) = focus_r {
+            let pill_bar = focus_r.pad(10.0, 2.0, 10.0, 3.0);
+            ui.canvas.fill_rect(Rect::new(pill_bar.x, pill_bar.bottom() - 1.0, pill_bar.w, 1.0), t.border.with_alpha(0.45));
+            let active_mode = if self.sidebar_state.focus == FocusMode::Simple { FocusMode::All } else { self.sidebar_state.focus };
+            let labels: [&'static str; 3] = FocusMode::ADVANCED_TABS.map(|m| tr_s(m.label()));
+            let weights: [f32; 3] = labels.map(|l| ui.text_width(l, 11.5, Font::Medium) + 12.0);
+            let wsum: f32 = weights.iter().sum::<f32>().max(1.0);
+            let mut ox = 0.0f32;
+            for (i, &mode) in FocusMode::ADVANCED_TABS.iter().enumerate() {
+                let sw = if i + 1 == FocusMode::ADVANCED_TABS.len() {
+                    (pill_bar.w - ox).max(16.0)
+                } else {
+                    (pill_bar.w * (weights[i] / wsum)).round()
+                };
+                let sr = ui.at(pill_bar, ox, sw, pill_bar.y, pill_bar.h);
+                ox += sw;
+                let active = active_mode == mode;
+                let shov = ui.hover(sr);
+                if shov && !active {
+                    ui.canvas.fill_round_rect(sr.inset(1.0), 5.0, t.wash);
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                } else if shov {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                }
+                if active {
+                    ui.canvas.fill_round_rect(Rect::new(sr.x + 6.0, pill_bar.bottom() - 2.0, (sr.w - 12.0).max(8.0), 2.0), 1.0, t.series);
+                }
+                ui.label_center(sr, labels[i], 11.5, if active { Font::Medium } else { Font::Regular }, if active { t.series_strong } else if shov { t.ink } else { t.muted });
+                if shov {
+                    ui.tooltip(sr, tr(mode.hint()));
+                }
+                if ui.clicked(sr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, sr, labels[i], active) {
+                    self.sidebar_state.focus = mode;
+                }
             }
         }
 
@@ -612,14 +659,14 @@ impl Studio {
         // Pad top & bottom of the scroll viewport slightly so items never collide with the dividers.
         let scroll_r = list_r.pad(0.0, 4.0, 0.0, 6.0);
         let mut show_all_clicked = false;
-        let active_focus = self.sidebar_state.focus;
+        let is_simple_mode = !advanced;
         ui.scroll(self.sidebar_scroll, scroll_r, |ui, area| {
             let mut y = area.y + 4.0;
             let list = id("sidebar-views");
             ui.a11y_node(modeldive_ui::a11y::Node::new(list, modeldive_ui::a11y::Role::List, &tr("Views"), area));
 
-            // Empty search state when filtering matches nothing.
-            if searching && ready_rows.is_empty() && model_rows.is_empty() {
+            // Empty search state when filtering matches nothing (including footer views).
+            if searching && nav_names.is_empty() {
                 y += 18.0;
                 ui.label_center(Rect::new(area.x + 12.0, y, area.w - 24.0, 20.0), &tr("No matching views"), 12.5, Font::Medium, t.muted);
                 y += 28.0;
@@ -700,6 +747,8 @@ impl Studio {
                             draw_active_bar(ui, item, t.series);
                         } else if hover || is_cursor {
                             ui.canvas.fill_round_rect(item, 6.0, t.wash);
+                        }
+                        if hover {
                             ui.set_cursor(modeldive_ui::Cursor::Hand);
                         }
                         if is_cursor {
@@ -802,7 +851,7 @@ impl Studio {
                 y += 10.0;
                 y += ui.paragraph(Rect::new(area.x + 16.0, y, area.w - 32.0, 60.0), note, 11.5, Font::Regular, t.muted) + 6.0;
             }
-            if active_focus == FocusMode::Simple && !searching {
+            if is_simple_mode && !searching {
                 y += 10.0;
                 let all_r = Rect::new(area.x + 12.0, y, area.w - 24.0, 28.0);
                 let raw_all = tr_s("Show all 92 pro tools →");
@@ -815,7 +864,7 @@ impl Studio {
             y - area.y + 16.0
         });
         if show_all_clicked {
-            self.sidebar_state.focus = FocusMode::All;
+            self.set_advanced_layout(true);
         }
 
         // Pinned footer: Settings and About always sit at the bottom of the sidebar with crisp vector icons.
@@ -835,6 +884,8 @@ impl Studio {
                 draw_active_bar(ui, item, t.series);
             } else if hover || is_cursor {
                 ui.canvas.fill_round_rect(item, 6.0, t.wash);
+            }
+            if hover {
                 ui.set_cursor(modeldive_ui::Cursor::Hand);
             }
             if is_cursor {
@@ -876,9 +927,9 @@ impl Studio {
         }
         // Keyboard: Command-1…9 open the first nine ready views listed (suppressed while a modal is open).
         let mut cmd_target: Option<&'static str> = None;
-        if ui.input.command && !self.modal_open() {
+        if !self.modal_open() {
             for (k, c) in "123456789".chars().enumerate() {
-                if ui.input.text.contains(c) {
+                if ui.input.command_key(c) {
                     if let Some(row) = ready_rows.get(k) {
                         cmd_target = Some(row.name);
                         break;
@@ -914,14 +965,25 @@ mod tests {
     #[test]
     fn simple_focus_includes_active_model_kind_primary_views() {
         use super::FocusMode;
+        use crate::settings::{UserGoal, WorkspaceModule};
         use crate::ModelKind;
-        assert!(FocusMode::Simple.matches("Listen", Some(ModelKind::SpeechToText)));
-        assert!(FocusMode::Simple.matches("See", Some(ModelKind::VisionEncoder)));
-        assert!(FocusMode::Simple.matches("Text to text", Some(ModelKind::Translation)));
-        assert!(FocusMode::Simple.matches("Encode", Some(ModelKind::Encoder)));
-        assert!(FocusMode::Simple.matches("Generate", Some(ModelKind::ImageGeneration)));
-        assert!(FocusMode::Simple.matches("Forecast", Some(ModelKind::Forecaster)));
-        assert!(FocusMode::Simple.matches("Graph", Some(ModelKind::Gnn)));
-        assert!(FocusMode::Simple.matches("Recommend", Some(ModelKind::Recommender)));
+        let g = UserGoal::LearnAi;
+        let all_mask = 0b0001_1111;
+        assert!(FocusMode::Simple.matches("Listen", Some(ModelKind::SpeechToText), g, all_mask));
+        assert!(FocusMode::Simple.matches("See", Some(ModelKind::VisionEncoder), g, all_mask));
+        assert!(FocusMode::Simple.matches("Text to text", Some(ModelKind::Translation), g, all_mask));
+        assert!(FocusMode::Simple.matches("Encode", Some(ModelKind::Encoder), g, all_mask));
+        assert!(FocusMode::Simple.matches("Generate", Some(ModelKind::ImageGeneration), g, all_mask));
+        assert!(FocusMode::Simple.matches("Forecast", Some(ModelKind::Forecaster), g, all_mask));
+        assert!(FocusMode::Simple.matches("Graph", Some(ModelKind::Gnn), g, all_mask));
+        assert!(FocusMode::Simple.matches("Recommend", Some(ModelKind::Recommender), g, all_mask));
+
+        // Customised module selection strictly hides disabled toolkits in Simple mode.
+        let run_learn = WorkspaceModule::Run.bit() | WorkspaceModule::Learn.bit();
+        assert!(FocusMode::Simple.matches("Chat", None, g, run_learn));
+        assert!(FocusMode::Simple.matches("Tutorial", None, g, run_learn));
+        assert!(!FocusMode::Simple.matches("Bioinformatics", None, g, run_learn));
+        assert!(!FocusMode::Simple.matches("Train", None, g, run_learn));
+        assert!(FocusMode::All.matches("Bioinformatics", None, g, run_learn));
     }
 }

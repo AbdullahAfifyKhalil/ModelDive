@@ -392,23 +392,6 @@ unsafe fn hsum256_ps(v: std::arch::x86_64::__m256) -> f32 {
 }
 
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx")]
-#[inline]
-#[allow(dead_code)]
-unsafe fn hsum4_256_ps(
-    v0: std::arch::x86_64::__m256,
-    v1: std::arch::x86_64::__m256,
-    v2: std::arch::x86_64::__m256,
-    v3: std::arch::x86_64::__m256,
-) -> std::arch::x86_64::__m128 {
-    use std::arch::x86_64::*;
-    let t01 = _mm256_hadd_ps(v0, v1);
-    let t23 = _mm256_hadd_ps(v2, v3);
-    let t = _mm256_hadd_ps(t01, t23);
-    _mm_add_ps(_mm256_castps256_ps128(t), _mm256_extractf128_ps::<1>(t))
-}
-
-#[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2,fma")]
 #[inline]
 unsafe fn dot_f32_avx2_ptr(ap: *const f32, bp: *const f32, n: usize) -> f32 {

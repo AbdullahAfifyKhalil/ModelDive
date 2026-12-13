@@ -35,10 +35,10 @@ pub fn token_row(ui: &mut Ui, ctx: &mut Ctx, r: Rect, tokens: &[String], prompt:
     let (button, text) = ui.trail(r, ow);
     let pw = crate::components::ask::width(ui);
     let (ask, text) = ui.trail(text, pw + 6.0);
-    let data = format!("token position {k} of {}: {:?}\nthe text it was cut from: {prompt}\nall tokens: {:?}", tokens.len(), tokens[k], tokens.iter().take(200).collect::<Vec<_>>());
+    let data = format!("token position {k} of {}: {:?}\nthe text it was cut from: {prompt}\nall tokens: {:?}", tokens.len(), plain(&tokens[k]), tokens.iter().take(200).map(|s| plain(s)).collect::<Vec<_>>());
     crate::components::ask::pill(ui, Rect::new(ask.x, ask.y + (ask.h - 22.0) / 2.0, pw, 22.0), &tr("Explain this token: why was the text cut here, and what does the model do with it?"), &trf("token {}", &[&k]), &data);
-    ui.label(text, &trf("Token {}: “{}”", &[&k, &tokens[k]]), 12.5, Font::Medium, t.ink);
-    open_in_menu(ui, ctx, Rect::new(button.x, button.y + (button.h - 22.0) / 2.0, ow, 22.0), None, modeldive_ui::id2("token-open-in", here.len()), &token_choices(prompt, k, here));
+    ui.label(text, &trf("Token {}: “{}”", &[&k, &plain(&tokens[k])]), 12.5, Font::Medium, t.ink);
+    open_in_menu(ui, ctx, Rect::new(button.x, button.y + (button.h - 22.0) / 2.0, ow, 22.0), None, modeldive_ui::id(&format!("token-open-in:{here}")), &token_choices(prompt, k, here));
 }
 
 // ---------------------------------------------------------------------------------------------

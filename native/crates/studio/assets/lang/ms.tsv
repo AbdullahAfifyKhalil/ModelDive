@@ -595,7 +595,6 @@ scroll to read back · hover a token for its choices	tatal untuk membaca semula 
 sees the whole picture	melihat seluruh gambar
 singular value	nilai singular
 some	sebahagian
-space plays and pauses · ← → step · Home / End jump · 1–4 switch views	ruang main dan jeda · ← → langkah · Home / End lompat · 1–4 tukar paparan
 speed	kelajuan
 stars	bintang
 stream size {}	saiz aliran {}
@@ -615,7 +614,6 @@ token {} · {}% sure · {} bits of doubt\n{}	token {} · {}% pasti · {} bit ker
 token {}: “{}” · {}% sure	token {}: “{}” · {}% pasti
 trail	jejak
 translate into English	terjemah ke bahasa Inggeris
-turn on guesses above	hidupkan tekaan di atas
 unknown	tidak diketahui
 unsure tokens · {}	token ragu · {}
 warning	amaran
@@ -5896,7 +5894,6 @@ Investigate	Siasat
 Look for personal data	Cari data peribadi
 Look for relatives on this computer	Cari saudara-mara pada komputer ini
 Newcomer	Pemula
-No probe runs yet. Train probes in Understand → Probes; their statistics appear here.	Belum ada probe dijalankan. Latih probe dalam Understand → Probes; statistiknya muncul di sini.
 No runs recorded yet	Belum ada larian direkodkan
 On the screen now	Pada skrin sekarang
 Open a model to investigate it.	Buka model untuk menyiasatnya.
@@ -10053,3 +10050,201 @@ workspace selection	pilihan ruang kerja
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (audio–teks sifar-tangkapan HTSAT + RoBERTa), serta pengelasan dan pembenaman wav2vec 2.0 / HuBERT / WavLM berjalan secara asli; BEATs dan menara audio omni belum lagi
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Model bahasa bagi protein, DNA atau program gen sel tunggal (ESM-2, Nucleotide Transformer, CellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	Model bahasa protein ESM-2 (LM bertopeng, sentuhan, imbasan mutasi, pembenaman), pengekod DNA/gen (DNABERT, Nucleotide Transformer, scBERT), dan model gangguan sel tunggal CellGemma berjalan secara asli; ESMFold, ESM-1b dan Evo adalah untuk pemeriksaan sahaja
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	Pelan aliran data daripada token input melalui lapisan sehingga ramalan perkataan seterusnya.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Kad pengenalan model: berapa banyak parameter (pemberat) dan lapisan bertindih membentuk otaknya.
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI membaca nombor, bukan huruf. Setiap potongan berwarna di bawah ialah satu ID token untuk rangkaian.
+Active workspace modules	Modul ruang kerja aktif
+All 92 views, full controls, and telemetry in the top and status bars.	Kesemua 92 paparan, kawalan penuh, dan telemetri pada bar atas dan bar status.
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Protein 3D AlphaFold, Genomik, Set Data, Set Data 3D & Rakaman
+Attention & Inside Layers	Perhatian & Lapisan Dalaman
+Back to Overview	Kembali ke Ringkasan
+Balanced	Seimbang
+Beginner guides	Panduan pemula
+Bio & Science	Bio & Sains
+Bioinformatics & Science	Bioinformatik & Sains
+Bioinformatics & science	Bioinformatik & sains
+Brighter squares show which earlier words the model looked back at to understand the current word.	Petak lebih cerah menunjukkan perkataan terdahulu yang dirujuk model untuk memahami perkataan semasa.
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	Terokai kad animasi untuk token, perhatian, pemberat, softmax, dan 100+ konsep ML.
+Build & Train	Bina & Latih
+Build a Net	Bina Rangkaian
+Build, Quantise & Train	Bina, Kuantisasi & Latih
+Builder	Pembina
+Building with AI	Membina dengan AI
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	AI Demo luar talian terbina dalam dan model padat 0.5B–3B akan berjalan lancar.
+Calm	Tenang
+Calm, focused workspace with essential tools — zero distractions.	Ruang kerja tenang dan fokus dengan alat teras — tanpa gangguan.
+Changes preview live right behind this window — switch anything anytime.	Pratonton perubahan secara langsung di belakang tetingkap ini — ubah bila-bila masa.
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	Sembang, Galaksi Langsung, Sistem & Perkakasan, Penanda Aras & Pelayan API tempatan
+Check Hardware	Semak Perkakasan
+Check hardware fit, quantise to smaller sizes, train & fine-tune	Semak kesesuaian perkakasan, kuantis lebih kecil, latih & tala halus
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	Menyemak sama ada model ini muat dengan selesa dalam RAM dan GPU komputer anda sebelum dijalankan.
+Choose which screen opens right after setup.	Pilih skrin mana yang dibuka sejurus selepas persediaan.
+Choose which toolkits stay visible in Simple mode and on Home.	Pilih kit alat mana yang kekal kelihatan dalam mod Ringkas dan di Laman Utama.
+Continue	Teruskan
+Creative	Kreatif
+Creativity	Kreativiti
+Current profile: {} · {} — click to re-run setup	Profil semasa: {} · {} — klik untuk tetapkan semula
+Customise what you need	Sesuaikan keperluan anda
+Details	Butiran
+Detected hardware	Perkakasan dikesan
+Dismiss for now	Tutup buat masa ini
+Download on GitHub	Muat turun di GitHub
+Download package directly from GitHub Releases	Muat turun pakej terus daripada GitHub Releases
+Download, verify SHA-256, and install ModelDive v{}	Muat turun, sahkan SHA-256 dan pasang ModelDive v{}
+Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	Seret untuk memutar model 3D lapisan rangkaian. Setiap blok bercahaya ialah tensor sebenar dalam fail.
+Each token lives as a point in space — words with similar meanings sit close together.	Setiap token ialah satu titik dalam ruang — perkataan yang serupa maknanya duduk berdekatan.
+Enable layer guesses	Dayakan tekaan lapisan
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	Setiap rumus di sini terikat dengan nombor sebenar model terbuka — tukar tab untuk langkah matematik.
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	Semua di bawah ditala untuk keperluan dan peranti anda — anda boleh buka semula persediaan bila-bila masa.
+Experience	Pengalaman
+Explain this term simply with a concrete example.	Terangkan istilah ini secara ringkas dengan contoh konkrit.
+Explore 100+ visual AI glossary cards and animated ML algorithms	Terokai 100+ kad glosari AI visual dan algoritma ML beranimasi
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	Terokai protein 3D AlphaFold, genomik, set data & model sel tunggal
+Explore architecture maps, attention, logit lens & layer diagnostics	Terokai peta seni bina, perhatian, logit lens & diagnostik lapisan
+Focused	Fokus
+Follow every predicted word and probability in slow motion	Ikuti setiap perkataan diramal dan kebarangkaliannya dalam gerak perlahan
+Full speed	Kelajuan penuh
+GPU · {}	GPU · {}
+Goal	Matlamat
+Great for 1B–8B local models and smooth interactive inspections.	Hebat untuk model tempatan 1B–8B dan pemeriksaan interaktif yang lancar.
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	Pelajaran interaktif berpandu, glosari visual, otak AI langsung & algoritma ML
+Hide beginner guides (turn back on anytime in Settings)	Sembunyikan panduan pemula (hidupkan semula bila-bila masa di Tetapan)
+Hover the grid to see which earlier words the model focused on when picking the next word.	Arahkan tetikus pada grid untuk melihat perkataan terdahulu yang difokuskan model.
+How Words Become Numbers	Bagaimana Perkataan Menjadi Nombor
+How an AI thinks (5-min lab)	Cara AI berfikir (makmal 5 minit)
+How familiar are you with ML & AI?	Sejauh mana anda biasa dengan ML & AI?
+How fast words stream while watching the model think.	Kelajuan perkataan mengalir semasa melihat model berfikir.
+Hub cache	Cache Hub
+Inspect & Debug	Periksa & Nyahpepijat
+Inspect & Interpret	Periksa & Tafsir
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	Periksa struktur protein 3D AlphaFold dan model AI biologi terus pada komputer anda.
+Installed v{} → latest v{} on GitHub Releases	Dipasang v{} → terkini v{} di GitHub Releases
+Interactive Course & ML Algorithms	Kursus Interaktif & Algoritma ML
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	Tutorial Interaktif, Glosari, Terangkan Skrin, Makmal Berpandu & 1,041 Algoritma
+Just starting out	Baru bermula
+Learn & Interactive Labs	Belajar & Makmal Interaktif
+Learn ML & AI	Belajar ML & AI
+Learn ML math & algorithms visually	Belajar matematik & algoritma ML secara visual
+Learn how ML & AI work	Belajar cara ML & AI berfungsi
+Learning & studying	Belajar & mengulang kaji
+Live token speed	Kelajuan token langsung
+Look inside & debug models	Lihat dalaman & nyahpepijat model
+ML & AI	ML & AI
+ML Algorithms	Algoritma ML
+MP4 recording is currently available on macOS	Rakaman MP4 buat masa ini hanya tersedia pada macOS
+Maximise	Maksimumkan
+Maximum local disk space used to cache streamed Hugging Face weights.	Ruang cakera tempatan maksimum untuk menyimpan cache pemberat Hugging Face yang distrim.
+Mechanistic interpretability, tensors, circuits & full controls	Kebolehtafsiran mekanistik, tensor, litar & kawalan penuh
+Meet a Neural Network	Kenali Rangkaian Neural
+Minimise	Minimumkan
+ModelDive v{} is available	ModelDive v{} tersedia
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	Pantau GitHub Releases semasa pelancaran dan di latar belakang untuk versi desktop ModelDive baharu.
+More sampling controls (Advanced)	Lagi kawalan pensampelan (Lanjutan)
+NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	GPU NVIDIA dikesan, tetapi pemacu NVIDIA CUDA tidak ditemui. Pasang pemacu NVIDIA dan CUDA Toolkit untuk mengaktifkan pecutan GPU.
+NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	Pemacu NVIDIA dikesan (CUDA {}), tetapi pustaka CUDA cuBLAS tidak ditemui. Pasang NVIDIA CUDA Toolkit untuk mengaktifkan pecutan GPU.
+New to ML & AI — plain-English guides, calm layout, no jargon	Baharu dengan ML & AI — panduan mudah, susun atur tenang, tiada jargon
+Next: Attention	Seterusnya: Perhatian
+Next: Logit lens	Seterusnya: Logit lens
+Next: State	Seterusnya: Keadaan
+Next: Tokenizer	Seterusnya: Penoken
+Next: Watch Live	Seterusnya: Tonton Langsung
+No dedicated GPU detected — running on CPU	Tiada GPU khusus dikesan — berjalan pada CPU
+No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	Belum ada larian kuar. Latih kuar di Tafsir → Kuar Linear; statistiknya akan dipaparkan di sini.
+Onboarding	Persediaan awal
+Open Architecture Map	Buka Peta Seni Bina
+Open GitHub Releases to download this update	Buka GitHub Releases untuk memuat turun kemas kini ini
+Open Visual Glossary	Buka Glosari Visual
+Open local or Hugging Face models and chat privately on your device	Buka model tempatan atau Hugging Face dan sembang secara peribadi pada peranti anda
+Open my workspace	Buka ruang kerja saya
+Open the AI Assistant panel when I start	Buka panel Pembantu AI semasa bermula
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	Gambaran Keseluruhan, Peta Seni Bina, Tokenizer, Perhatian, Kanta Logit & Dunia 3D
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	Intai tekaan model selepas setiap lapisan — saksikan tekaan kabur menajam menjadi jawapan.
+Personalise	Peribadikan
+Personalise ModelDive	Peribadikan ModelDive
+Personalise workspace	Peribadikan ruang kerja
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	Pilih Penurunan Gradien, Softmax atau K-Means di kiri dan tekan Main untuk melihatnya belajar.
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	Pilih pratetap pantas atau togol kit alat tepat yang anda mahu dalam ruang kerja anda.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	Pilih mana-mana algoritma ML atau CS klasik di kiri dan tekan Main langkah demi langkah.
+Pinned for your goal:	Disemat untuk matlamat anda:
+Press Run and watch the AI predict one word at a time with live probability bars.	Tekan Jalankan dan lihat AI meramal satu perkataan demi satu dengan bar kebarangkalian langsung.
+Primary	Utama
+Protein language model	Model bahasa protein
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	Kuantis mengecilkan pemberat daripada 16-bit kepada 4-bit supaya model besar berjalan di komputer riba biasa.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	Kuantisasi & Tukar, Tala Halus & Latih, Pereka Seni Bina & Penyediaan Data
+Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	Jalankan semula panduan 3 langkah untuk melaraskan susun atur, matlamat dan alat permulaan.
+Re-run the customisation wizard to tune modules, theme, language, and layout.	Jalankan semula wizard penyesuaian untuk menala modul, tema, bahasa dan susun atur.
+Re-scan hardware	Imbas semula perkakasan
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	Sedia untuk model tempatan 7B–32B, pecutan GPU pantas dan makmal visual penuh.
+Research & deep dives	Penyelidikan mendalam
+Researcher	Penyelidik
+Response style	Gaya jawapan
+Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	Semak tetapan anda di bawah. Tukar antara Mudah dan Lanjutan bila-bila masa dari bar atas.
+Run & Chat	Jalankan & Sembang
+Run & chat with local models	Jalankan & sembang dengan model tempatan
+Run, Chat & Hardware	Jalankan, Sembang & Perkakasan
+Running protein model…	Menjalankan model protein…
+Running, testing and fine-tuning models for real apps	Menjalankan, menguji dan menala halus model untuk aplikasi sebenar
+SHA-256 verified	Disahkan SHA-256
+See how an AI model is built from layers and weights	Lihat bagaimana model AI dibina daripada lapisan dan pemberat
+See it think live	Lihat berfikir secara langsung
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	Lihat teks menjadi token, tonton ramalan langsung, periksa perhatian dan terokai glosari visual
+See the Math	Lihat Matematik
+See which words the model focuses on as it builds an answer	Lihat perkataan mana yang difokuskan model semasa membina jawapan
+Setup	Persediaan
+Shapes your Simple sidebar, Learning Path, and Home workflows.	Membentuk bar sisi Mudah, Laluan Pembelajaran dan aliran kerja Utama anda.
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	Paparkan jalur penerangan ringkas yang tenang di bahagian atas paparan utama dalam mod Mudah.
+Show machine learning & AI algorithms	Papar algoritma pembelajaran mesin & AI
+Show plain-English beginner guides inside views	Papar panduan pemula yang mudah di dalam paparan
+Shrink, fine-tune & build	Kecilkan, tala halus & bina
+Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Mudah memastikan alat harian tenang; Lanjutan membuka kesemua 92 paparan dan kawalan pro.
+Skip for now	Langkau buat masa ini
+Skip setup	Langkau persediaan
+Skip this version	Langkau versi ini
+Snap layers together visually to see how depth and width change model size.	Cantumkan lapisan secara visual untuk melihat bagaimana kedalaman dan lebar mengubah saiz model.
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Susun blok binaan untuk mereka rangkaian neural sendiri dan lihat parameter serta memori serta-merta.
+Start ModelDive in	Mulakan ModelDive di
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Mula dalam beberapa saat dengan Demo AI luar talian — token, ramalan langsung dan 100+ pelajaran ML visual tanpa pemasangan.
+Start learning ML & AI — step by step	Mula belajar ML & AI — langkah demi langkah
+Start screen	Skrin mula
+Start with plain-English animated concept cards — click any ML term to see how it works.	Mulakan dengan kad konsep animasi bahasa mudah — klik sebarang istilah ML untuk melihat cara kerjanya.
+Starter Transformer (Demo)	Transformer Permulaan (Demo)
+Steady	Stabil
+Step through neural network equations at Beginner level with plain explanations.	Ikuti persamaan rangkaian neural pada tahap Pemula dengan penerangan mudah.
+Stream remote models straight from the Hugging Face Hub	Strim model jauh terus dari Hugging Face Hub
+Style & pace	Gaya & rentak
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Tukar keseluruhan aplikasi antara Mudah (tenang, alat penting) dan Lanjutan (semua 92 paparan pro)
+Switch to Advanced layout	Tukar ke susun atur Lanjutan
+Switch to Simple layout	Tukar ke susun atur Mudah
+Taking a course or self-studying — interactive visuals & intuition	Mengikuti kursus atau belajar sendiri — visual interaktif & intuisi
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	Berbual terus dengan model pada peranti anda. Kreativiti rendah beri fakta tepat; tinggi beri idea bebas.
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	Keluaran ini merangkumi ciri baharu, penambahbaikan dan pembetulan pepijat. Klik Lihat di GitHub untuk butiran penuh.
+This shapes your Simple sidebar and home page so the tools you need are front and centre.	Ini membentuk bar sisi Mudah dan laman utama supaya alat yang anda perlukan berada di hadapan.
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	Latihan mengalihkan pemberat langkah demi langkah untuk mengurangkan ralat (loss). Lihat keluk menurun.
+Try Chat	Cuba Sembang
+Try with Instant Demo AI	Cuba dengan Demo AI Segera
+Tune your style & comfort	Tala gaya & keselesaan anda
+Tunes explanation depth, beginner guides, and live token speed.	Melaraskan kedalaman penerangan, panduan pemula dan kelajuan token langsung.
+Type any sentence and watch text turn into numeric tokens	Taip sebarang ayat dan lihat teks bertukar menjadi token bernombor
+Type any sentence to see how an AI splits text into numbered token pieces.	Taip sebarang ayat untuk melihat AI memecahkan teks kepada bahagian token bernombor.
+Understand AI from the inside out	Fahami AI dari dalam ke luar
+Update	Kemas kini
+Update now	Kemas kini sekarang
+Update v{}	Kemas kini v{}
+View on GitHub	Lihat di GitHub
+Visual Glossary	Glosari Visual
+Watch Live	Tonton Langsung
+Watch an AI Think Live	Tonton AI Berfikir Langsung
+Watch app tour	Tonton lawatan aplikasi
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	Lihat penurunan gradien, lapisan neural dan algoritma ML klasik hidup — tanpa muat turun
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	Lihat model meramal satu perkataan pada satu masa — bar lebih tinggi bermakna keyakinan lebih tinggi.
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	Kami akan melaraskan penerangan, susun atur dan kelajuan — anda boleh ubah bila-bila masa.
+What would you like to do first?	Apakah yang ingin anda lakukan dahulu?
+What's new	Apa yang baharu
+Where ModelDive opens when you launch it without a model file.	Skrin yang dibuka apabila anda melancarkan ModelDive tanpa fail model.
+Workspace layout	Susun atur ruang kerja
+Workspace modules	Modul ruang kerja
+Your workspace is ready	Ruang kerja anda sedia
+space plays and pauses · ← → step · Home / End jump · 1–{} switch views	ruang main/jeda · ← → langkah · Home / End lompat · 1–{} tukar paparan
+v{} → v{}	v{} → v{}
+{} / {} completed	{} / {} selesai
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O buka model · ⌘K cari semua · ⇧⌘A Mudah/Lanjutan · ⌘\\ pisah skrin · ⌘1–9 lompat paparan · ⌘J pembantu

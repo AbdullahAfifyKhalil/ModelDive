@@ -595,7 +595,6 @@ scroll to read back · hover a token for its choices	scorri per rileggere · pas
 sees the whole picture	vede tutta l’immagine
 singular value	valore singolare
 some	alcuni
-space plays and pauses · ← → step · Home / End jump · 1–4 switch views	spazio riproduce e mette in pausa · ← → passo · Home / Fine saltano · 1–4 cambiano vista
 speed	velocità
 stars	stelle
 stream size {}	dimensione del flusso {}
@@ -615,7 +614,6 @@ token {} · {}% sure · {} bits of doubt\n{}	token {} · sicuro al {}% · {} bit
 token {}: “{}” · {}% sure	token {}: «{}» · sicuro al {}%
 trail	scia
 translate into English	traduci in inglese
-turn on guesses above	attiva le ipotesi qui sopra
 unknown	sconosciuta
 unsure tokens · {}	token incerti · {}
 warning	attenzione
@@ -5896,7 +5894,6 @@ Investigate	Indaga
 Look for personal data	Cerca dati personali
 Look for relatives on this computer	Cerca parenti su questo computer
 Newcomer	Principiante
-No probe runs yet. Train probes in Understand → Probes; their statistics appear here.	Nessuna esecuzione di probe ancora. Addestra i probe in Comprendere → Probe; le loro statistiche appaiono qui.
 No runs recorded yet	Nessuna esecuzione registrata
 On the screen now	Sulla schermata ora
 Open a model to investigate it.	Apri un modello per indagarlo.
@@ -10053,3 +10050,201 @@ workspace selection	selezione area di lavoro
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (audio–testo zero-shot HTSAT + RoBERTa) e classificazione ed embedding di wav2vec 2.0 / HuBERT / WavLM girano nativamente; BEATs e le torri audio omni non ancora
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Un modello linguistico su proteine, DNA o programmi genici a singola cellula (ESM-2, Nucleotide Transformer, CellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	I modelli linguistici proteici ESM-2 (masked-LM, contatti, scansione mutazioni, embedding), gli encoder DNA/genici (DNABERT, Nucleotide Transformer, scBERT) e i modelli di perturbazione a singola cellula CellGemma girano nativamente; ESMFold, ESM-1b ed Evo sono solo in ispezione
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	Una mappa di come i dati fluiscono dai token di ingresso attraverso gli strati fino alla parola successiva.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	La carta d'identità del modello: quanti parametri (pesi) e strati impilati formano il suo cervello.
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	L'IA legge numeri, non lettere. Ogni blocco colorato sotto è un ID di token inviato alla rete.
+Active workspace modules	Moduli dell’area di lavoro attivi
+All 92 views, full controls, and telemetry in the top and status bars.	Tutte le 92 viste, controlli completi e telemetria nella barra superiore e di stato.
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Proteine 3D AlphaFold, genomica, dataset, dataset 3D e registrazioni
+Attention & Inside Layers	Attenzione e Strati Interni
+Back to Overview	Torna alla Panoramica
+Balanced	Bilanciato
+Beginner guides	Guide per principianti
+Bio & Science	Bio e Scienza
+Bioinformatics & Science	Bioinformatica e scienza
+Bioinformatics & science	Bioinformatica e scienza
+Brighter squares show which earlier words the model looked back at to understand the current word.	I riquadri più luminosi mostrano quali parole precedenti il modello ha guardato per capire quella attuale.
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	Sfoglia schede animate su token, attenzione, pesi, softmax e oltre 100 concetti di ML.
+Build & Train	Crea e Addestra
+Build a Net	Crea una Rete
+Build, Quantise & Train	Crea, quantizza e addestra
+Builder	Sviluppatore
+Building with AI	Costruire con l'IA
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	L’IA demo offline integrata e i modelli compatti 0,5B–3B gireranno senza intoppi.
+Calm	Calmo
+Calm, focused workspace with essential tools — zero distractions.	Spazio calmo e mirato con gli strumenti essenziali — zero distrazioni.
+Changes preview live right behind this window — switch anything anytime.	Anteprima dal vivo dietro questa finestra — puoi cambiare tutto quando vuoi.
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	Chat, Galassia live, Sistema e hardware, Benchmark e server API locale
+Check Hardware	Controlla Hardware
+Check hardware fit, quantise to smaller sizes, train & fine-tune	Verifica l'hardware, quantizza più piccolo, addestra e perfeziona
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	Controlla se questo modello entra comodamente nella RAM e GPU del tuo computer prima di avviarlo.
+Choose which screen opens right after setup.	Scegli quale schermata aprire subito dopo la configurazione.
+Choose which toolkits stay visible in Simple mode and on Home.	Scegli quali strumenti restano visibili in modalità Semplice e nella Home.
+Continue	Continua
+Creative	Creativo
+Creativity	Creatività
+Current profile: {} · {} — click to re-run setup	Profilo attuale: {} · {} — clicca per riconfigurare
+Customise what you need	Personalizza ciò che ti serve
+Details	Dettagli
+Detected hardware	Hardware rilevato
+Dismiss for now	Nascondi per ora
+Download on GitHub	Scarica su GitHub
+Download package directly from GitHub Releases	Scarica il pacchetto direttamente da GitHub Releases
+Download, verify SHA-256, and install ModelDive v{}	Scarica, verifica SHA-256 e installa ModelDive v{}
+Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	Trascina per orbitare un modello 3D degli strati della rete. Ogni blocco luminoso è un tensore reale.
+Each token lives as a point in space — words with similar meanings sit close together.	Ogni token vive come un punto nello spazio — parole con significati simili siedono vicine.
+Enable layer guesses	Attiva previsioni per strato
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	Ogni formula qui usa numeri reali del modello aperto — cambia scheda per seguire i calcoli.
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	Tutto è regolato per le tue esigenze e questo dispositivo — puoi riaprire la procedura guidata quando vuoi.
+Experience	Esperienza
+Explain this term simply with a concrete example.	Spiega questo termine in modo semplice con un esempio concreto.
+Explore 100+ visual AI glossary cards and animated ML algorithms	Esplora oltre 100 schede visive del glossario IA e algoritmi ML animati
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	Esplora proteine 3D AlphaFold, genomica, dataset e modelli unicellulari
+Explore architecture maps, attention, logit lens & layer diagnostics	Esplora mappe architetturali, attenzione, logit lens e diagnostica degli strati
+Focused	Preciso
+Follow every predicted word and probability in slow motion	Segui ogni parola prevista e la sua probabilità al rallentatore
+Full speed	Velocità massima
+GPU · {}	GPU · {}
+Goal	Obiettivo
+Great for 1B–8B local models and smooth interactive inspections.	Ottimo per modelli locali 1B–8B e ispezioni interattive fluide.
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	Lezioni interattive guidate, glossario visivo, cervello IA dal vivo e algoritmi ML
+Hide beginner guides (turn back on anytime in Settings)	Nascondi le guide per principianti (riattivabili quando vuoi nelle Impostazioni)
+Hover the grid to see which earlier words the model focused on when picking the next word.	Passa sulla griglia per vedere su quali parole precedenti il modello si è concentrato.
+How Words Become Numbers	Come le Parole Diventano Numeri
+How an AI thinks (5-min lab)	Come pensa un'IA (lab di 5 min)
+How familiar are you with ML & AI?	Quanto conosci il ML e l'IA?
+How fast words stream while watching the model think.	Velocità con cui scorrono le parole mentre osservi il modello pensare.
+Hub cache	Cache Hub
+Inspect & Debug	Ispeziona e Debugga
+Inspect & Interpret	Ispeziona e interpreta
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	Ispeziona strutture proteiche 3D AlphaFold e modelli biologici IA sul tuo computer.
+Installed v{} → latest v{} on GitHub Releases	Installata v{} → ultima v{} su GitHub Releases
+Interactive Course & ML Algorithms	Corso Interattivo e Algoritmi ML
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	Tutorial interattivo, glossario, spiega schermata, laboratori guidati e 1.041 algoritmi
+Just starting out	Appena iniziato
+Learn & Interactive Labs	Impara e laboratori interattivi
+Learn ML & AI	Impara ML e IA
+Learn ML math & algorithms visually	Impara matematica e algoritmi ML visivamente
+Learn how ML & AI work	Impara come funzionano ML e IA
+Learning & studying	Studio e apprendimento
+Live token speed	Velocità token live
+Look inside & debug models	Guarda dentro e fai debug
+ML & AI	ML e IA
+ML Algorithms	Algoritmi ML
+MP4 recording is currently available on macOS	La registrazione MP4 è attualmente disponibile solo su macOS
+Maximise	Ingrandisci
+Maximum local disk space used to cache streamed Hugging Face weights.	Spazio massimo su disco locale usato per la cache dei pesi in streaming da Hugging Face.
+Mechanistic interpretability, tensors, circuits & full controls	Interpretabilità meccanicistica, tensori, circuiti e controlli completi
+Meet a Neural Network	Conosci una Rete Neurale
+Minimise	Riduci a icona
+ModelDive v{} is available	ModelDive v{} è disponibile
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	Controlla GitHub Releases all'avvio e in background per nuove versioni desktop di ModelDive.
+More sampling controls (Advanced)	Altri controlli di campionamento (Avanzato)
+NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	GPU NVIDIA rilevata, ma il driver NVIDIA CUDA non è stato trovato. Installa il driver NVIDIA e il CUDA Toolkit per abilitare l’accelerazione GPU.
+NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	Driver NVIDIA rilevato (CUDA {}), ma le librerie CUDA cuBLAS non sono state trovate. Installa NVIDIA CUDA Toolkit per abilitare l’accelerazione GPU.
+New to ML & AI — plain-English guides, calm layout, no jargon	Nuovo a ML e IA — guide chiare, layout calmo, niente gergo
+Next: Attention	Avanti: Attenzione
+Next: Logit lens	Avanti: Logit lens
+Next: State	Avanti: Stato
+Next: Tokenizer	Avanti: Tokenizzatore
+Next: Watch Live	Avanti: Guarda Live
+No dedicated GPU detected — running on CPU	Nessuna GPU dedicata rilevata — esecuzione su CPU
+No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	Nessuna esecuzione di sonde finora. Addestra le sonde in Interpreta → Sonde lineari; le statistiche appariranno qui.
+Onboarding	Configurazione
+Open Architecture Map	Apri Mappa architettura
+Open GitHub Releases to download this update	Apri GitHub Releases per scaricare questo aggiornamento
+Open Visual Glossary	Apri Glossario Visivo
+Open local or Hugging Face models and chat privately on your device	Apri modelli locali o Hugging Face e chatta in privato sul tuo dispositivo
+Open my workspace	Apri il mio spazio
+Open the AI Assistant panel when I start	Apri il pannello Assistente IA all’avvio
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	Panoramica, Mappa architettura, Tokenizer, Attenzione, Lente logit e Mondo 3D
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	Guarda cosa indovinerebbe il modello dopo ogni strato — osserva le ipotesi chiarirsi passo dopo passo.
+Personalise	Personalizza
+Personalise ModelDive	Personalizza ModelDive
+Personalise workspace	Personalizza spazio
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	Scegli Discesa del Gradiente, Softmax o K-Means a sinistra e premi Play per vederlo imparare.
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	Scegli un profilo rapido o attiva esattamente i moduli che vuoi nell’area di lavoro.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	Scegli un algoritmo classico di ML o informatica a sinistra e premi Play passo dopo passo.
+Pinned for your goal:	Fissato per il tuo obiettivo:
+Press Run and watch the AI predict one word at a time with live probability bars.	Premi Avvia e guarda l'IA prevedere una parola alla volta con barre di probabilità dal vivo.
+Primary	Principale
+Protein language model	Modello linguistico proteico
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	La quantizzazione riduce i pesi da 16 a 4 bit così i grandi modelli girano su portatili comuni.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	Quantizza e converti, fine-tuning e addestramento, designer architettura e dati
+Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	Riavvia la procedura guidata in 3 passi per regolare layout, obiettivo e strumenti.
+Re-run the customisation wizard to tune modules, theme, language, and layout.	Riesegui la procedura di personalizzazione per regolare moduli, tema, lingua e layout.
+Re-scan hardware	Riesegui scansione hardware
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	Pronto per modelli locali 7B–32B, accelerazione GPU rapida e laboratori visivi completi.
+Research & deep dives	Ricerca approfondita
+Researcher	Ricercatore
+Response style	Stile di risposta
+Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	Rivedi le impostazioni qui sotto. Passa tra Semplice e Avanzato quando vuoi dalla barra in alto.
+Run & Chat	Esegui e Chatta
+Run & chat with local models	Esegui e chatta con modelli locali
+Run, Chat & Hardware	Esegui, chat e hardware
+Running protein model…	Esecuzione del modello proteico…
+Running, testing and fine-tuning models for real apps	Eseguire, testare e perfezionare modelli per app reali
+SHA-256 verified	Verificato SHA-256
+See how an AI model is built from layers and weights	Vedi come un modello IA è costruito da strati e pesi
+See it think live	Guardalo pensare dal vivo
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	Vedi il testo diventare token, osserva previsioni live, ispeziona l'attenzione e sfoglia il glossario
+See the Math	Vedi la Matematica
+See which words the model focuses on as it builds an answer	Vedi su quali parole si concentra il modello mentre costruisce la risposta
+Setup	Configura
+Shapes your Simple sidebar, Learning Path, and Home workflows.	Modella barra laterale Semplice, Percorso di apprendimento e flussi della Home.
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	Mostra una fascia tranquilla di spiegazione semplice sopra le viste chiave in modalità Semplice.
+Show machine learning & AI algorithms	Mostra algoritmi di machine learning e IA
+Show plain-English beginner guides inside views	Mostra guide chiare per principianti dentro le viste
+Shrink, fine-tune & build	Riduci, addestra e costruisci
+Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Semplice mantiene calmi gli strumenti quotidiani; Avanzato sblocca tutte le 92 viste pro.
+Skip for now	Salta per ora
+Skip setup	Salta configurazione
+Skip this version	Salta questa versione
+Snap layers together visually to see how depth and width change model size.	Unisci gli strati visivamente per vedere come profondità e larghezza cambiano la dimensione.
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Impila blocchi per progettare la tua rete neurale e vedere subito parametri e memoria.
+Start ModelDive in	Avvia ModelDive in
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Inizia in pochi secondi con l'IA Demo offline — token, previsioni dal vivo e oltre 100 lezioni visive senza configurazione.
+Start learning ML & AI — step by step	Inizia a imparare ML e IA — passo dopo passo
+Start screen	Schermata iniziale
+Start with plain-English animated concept cards — click any ML term to see how it works.	Parti con schede animate in linguaggio semplice — clicca un termine ML per capire come funziona.
+Starter Transformer (Demo)	Transformer Iniziale (Demo)
+Steady	Costante
+Step through neural network equations at Beginner level with plain explanations.	Segui le equazioni delle reti neurali al livello Principiante con spiegazioni chiare.
+Stream remote models straight from the Hugging Face Hub	Trasmetti modelli remoti direttamente da Hugging Face Hub
+Style & pace	Stile e ritmo
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Alterna l'intera app tra Semplice (calmo, strumenti essenziali) e Avanzato (tutte le 92 viste pro)
+Switch to Advanced layout	Passa al layout Avanzato
+Switch to Simple layout	Passa al layout Semplice
+Taking a course or self-studying — interactive visuals & intuition	Stai seguendo un corso o studiando da solo — visuali interattivi e intuizione
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	Parla direttamente con il modello sul tuo dispositivo. Creatività bassa dà fatti; alta dà idee varie.
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	Questa versione include nuove funzioni, miglioramenti e correzioni. Fai clic su Vedi su GitHub per tutti i dettagli.
+This shapes your Simple sidebar and home page so the tools you need are front and centre.	Questo modella la barra laterale Semplice e la Home per mettere i tuoi strumenti in primo piano.
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	L'addestramento sposta i pesi a piccoli passi per ridurre l'errore (loss). Guarda scendere la curva.
+Try Chat	Prova Chat
+Try with Instant Demo AI	Prova con IA Demo Istantanea
+Tune your style & comfort	Regola stile e comfort
+Tunes explanation depth, beginner guides, and live token speed.	Regola profondità delle spiegazioni, guide per principianti e velocità dei token.
+Type any sentence and watch text turn into numeric tokens	Scrivi una frase e guarda il testo trasformarsi in token numerici
+Type any sentence to see how an AI splits text into numbered token pieces.	Scrivi una frase per vedere come l'IA divide il testo in pezzi numerati (token).
+Understand AI from the inside out	Capire l'IA dall'interno
+Update	Aggiorna
+Update now	Aggiorna ora
+Update v{}	Aggiorna v{}
+View on GitHub	Vedi su GitHub
+Visual Glossary	Glossario Visivo
+Watch Live	Guarda Live
+Watch an AI Think Live	Guarda un'IA Pensare dal Vivo
+Watch app tour	Guarda il tour dell'app
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	Osserva discesa del gradiente, strati neurali e algoritmi ML prendere vita — senza download
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	Guarda il modello prevedere una parola alla volta — barre più alte indicano maggiore sicurezza.
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	Adatteremo spiegazioni, layout e velocità — puoi cambiare qualsiasi cosa in ogni momento.
+What would you like to do first?	Cosa vorresti fare per primo?
+What's new	Novità
+Where ModelDive opens when you launch it without a model file.	Dove si apre ModelDive quando lo avvii senza un file di modello.
+Workspace layout	Layout dello spazio
+Workspace modules	Moduli area di lavoro
+Your workspace is ready	Il tuo spazio è pronto
+space plays and pauses · ← → step · Home / End jump · 1–{} switch views	spazio riproduci/pausa · ← → passo · Home / End salta · 1–{} cambia vista
+v{} → v{}	v{} → v{}
+{} / {} completed	{} / {} completati
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O apri modello · ⌘K cerca tutto · ⇧⌘A Semplice/Avanzato · ⌘\\ vista divisa · ⌘1–9 apri vista · ⌘J mostra/nascondi assistente

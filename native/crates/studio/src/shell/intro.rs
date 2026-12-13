@@ -152,12 +152,14 @@ impl Intro {
         }
 
         // Compute overall fade-out (`exit_t`: 0 = fully visible, 1 = gone).
+        let reduced = ui.state.reduced_motion && self.frozen.is_none();
+        let (hold_until, exit_dur) = if reduced { (0.45f32, 0.12f32) } else { (DRAW_SECS + HOLD_SECS, EXIT_SECS) };
         let exit_t = if let Some(st) = self.skip_at {
             ((now - st).max(0.0) as f32 / SKIP_EXIT_SECS).clamp(0.0, 1.0)
         } else if self.frozen.is_some() {
             0.0
-        } else if elapsed >= DRAW_SECS + HOLD_SECS {
-            ((elapsed - DRAW_SECS - HOLD_SECS) / EXIT_SECS).clamp(0.0, 1.0)
+        } else if elapsed >= hold_until {
+            ((elapsed - hold_until) / exit_dur).clamp(0.0, 1.0)
         } else {
             0.0
         };
@@ -170,7 +172,11 @@ impl Intro {
         }
 
         if self.frozen.is_none() {
-            ui.state.animating = true;
+            if reduced && exit_t == 0.0 && self.skip_at.is_none() {
+                ui.wake_in(((hold_until - elapsed).max(0.04)) as f64);
+            } else {
+                ui.state.animating = true;
+            }
         }
 
         // Keep empty macOS topbar draggable even while the intro plays.
@@ -180,7 +186,7 @@ impl Intro {
         }
 
         let fade_out = 1.0 - ease_in_cubic(exit_t);
-        let scale_out = 1.0 - 0.015 * ease_in_cubic(exit_t);
+        let scale_out = if reduced { 1.0 } else { 1.0 - 0.015 * ease_in_cubic(exit_t) };
         let t = ui.theme.clone();
         let dark = t.dark;
 
@@ -191,7 +197,7 @@ impl Intro {
 
         // Clean hero layout on `theme.page` — keep raster & font sizes steady during fade-out so
         // caches never thrash on `scale_out`; only the destination `logo_r` scales slightly.
-        let p = (elapsed / DRAW_SECS).clamp(0.0, 1.0);
+        let p = if reduced { 1.0 } else { (elapsed / DRAW_SECS).clamp(0.0, 1.0) };
         let cx = bounds.x + bounds.w * 0.5;
         let footer_h = if bounds.h < 560.0 { 44.0 } else { 58.0 };
         let cy = bounds.y + bounds.h * 0.455;
@@ -203,12 +209,14 @@ impl Intro {
         // 1. Actual ModelDive app logo assembling piece by piece (body -> 3 layers -> dive arrow).
         draw_modeldive_logo(ui, logo_r, base_logo_sz, p, fade_out);
 
-        // 2. Centered brand wordmark ("Model" + cyan "Dive") fading & rising cleanly.
+        // 2. Centered brand wordmark ("Model" + cyan "Dive") — always LTR even in RTL locales.
         let brand_p = ease_out_cubic(((p - 0.10) / 0.36).clamp(0.0, 1.0));
         let word_y = logo_r.bottom() + (if compact { 18.0 } else { 24.0 }) + 8.0 * (1.0 - brand_p);
         let title_sz = if compact { 25.0 } else { 31.0 };
         let brand_a = brand_p * fade_out;
         if brand_a > 0.01 {
+            let prev_rtl = ui.state.rtl;
+            ui.state.rtl = false;
             let w_model = ui.text_width("Model", title_sz, Font::Bold);
             let w_dive = ui.text_width("Dive", title_sz, Font::Bold);
             let total_w = w_model + w_dive;
@@ -216,6 +224,7 @@ impl Intro {
             let dive_col = if dark { Color::rgb(0x39, 0xd9, 0xc6) } else { Color::rgb(0x16, 0x9b, 0x90) };
             ui.label(Rect::new(x0, word_y, w_model + 4.0, title_sz * 1.25), "Model", title_sz, Font::Bold, t.ink.with_alpha(brand_a));
             ui.label(Rect::new(x0 + w_model, word_y, w_dive + 4.0, title_sz * 1.25), "Dive", title_sz, Font::Bold, dive_col.with_alpha(brand_a));
+            ui.state.rtl = prev_rtl;
         }
 
         // 3. Typewriter tagline beneath wordmark (0.18 -> 0.86).

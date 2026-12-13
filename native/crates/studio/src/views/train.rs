@@ -670,19 +670,27 @@ impl Train {
         let p = ui.panel(Rect::new(r.x, r.y, lw, r.h), &tr("Pick two runs to compare"));
         let rh = 44.0;
         let mut toggle = None;
-        for (i, rec) in runs.iter().enumerate().rev().take(((p.h) / rh) as usize) {
-            let row = Rect::new(p.x, p.y + (runs.len() - 1 - i) as f32 * rh, p.w, rh - 4.0);
-            let on = self.picked.contains(&i);
-            if on {
-                ui.canvas.fill_round_rect(row, 6.0, t.wash);
+        let picked_now = &self.picked;
+        ui.scroll(modeldive_ui::id("train-runs-list"), p, |ui, a| {
+            let rw = (a.w - 6.0).max(80.0);
+            for (pos, (i, rec)) in runs.iter().enumerate().rev().enumerate() {
+                let ry = a.y + pos as f32 * rh;
+                let row = Rect::new(a.x, ry, rw, rh - 4.0);
+                if ry + rh >= p.y && ry <= p.bottom() {
+                    let on = picked_now.contains(&i);
+                    if on {
+                        ui.canvas.fill_round_rect(row, 6.0, t.wash);
+                    }
+                    let acc = rec.metric("accuracy").map(|a| format!(" · {:.1}%", a * 100.0)).unwrap_or_default();
+                    ui.label(Rect::new(row.x + 8.0, row.y + 2.0, row.w - 16.0, 18.0), &rec.title, 12.0, Font::Medium, t.ink);
+                    ui.label(Rect::new(row.x + 8.0, row.y + 20.0, row.w - 16.0, 16.0), &format!("{} · val {:.4}{acc} · {} steps", rec.when, rec.metric("val_loss").unwrap_or(f64::NAN), rec.metric("steps").unwrap_or(0.0)), 10.5, Font::Regular, t.muted);
+                    if act::button(ui, "compare", row, "", ButtonKind::Ghost) {
+                        toggle = Some(i);
+                    }
+                }
             }
-            let acc = rec.metric("accuracy").map(|a| format!(" · {:.1}%", a * 100.0)).unwrap_or_default();
-            ui.label(Rect::new(row.x + 8.0, row.y + 2.0, row.w - 16.0, 18.0), &rec.title, 12.0, Font::Medium, t.ink);
-            ui.label(Rect::new(row.x + 8.0, row.y + 20.0, row.w - 16.0, 16.0), &format!("{} · val {:.4}{acc} · {} steps", rec.when, rec.metric("val_loss").unwrap_or(f64::NAN), rec.metric("steps").unwrap_or(0.0)), 10.5, Font::Regular, t.muted);
-            if act::button(ui, "compare", row, "", ButtonKind::Ghost) {
-                toggle = Some(i);
-            }
-        }
+            runs.len() as f32 * rh
+        });
         if let Some(i) = toggle {
             if let Some(k) = self.picked.iter().position(|&p| p == i) {
                 self.picked.remove(k);
@@ -879,8 +887,8 @@ impl View for Train {
                 Some("stopping".into())
             }
             "compare" => {
-                let a = args.get("a").and_then(Json::as_i64)? as usize;
-                let b = args.get("b").and_then(Json::as_i64).map(|v| v as usize);
+                let a = args.get("a").and_then(Json::as_i64).filter(|&v| v >= 0)? as usize;
+                let b = args.get("b").and_then(Json::as_i64).filter(|&v| v >= 0).map(|v| v as usize);
                 self.picked = std::iter::once(a).chain(b).collect();
                 self.runs = None;
                 self.tab = 2;
@@ -963,9 +971,11 @@ impl View for Train {
             1 => self.draw_training(ui, ctx, area),
             2 => self.draw_runs(ui, area),
             _ => {
+                let was_full = self.ft.wants_full();
                 self.ft.draw(ui, ctx, area);
-                if self.ft.wants_full() && finetunable(ctx).is_some() {
+                if !was_full && self.ft.wants_full() && finetunable(ctx).is_some() {
                     self.source = train_job::PRESETS.len();
+                    self.tab = 0;
                 }
             }
         }

@@ -36,6 +36,9 @@ pub fn open_in_menu(ui: &mut Ui, ctx: &mut Ctx, r: Rect, item: Option<Rect>, wid
     if about.is_some() {
         names.push(format!("✦ {}", tr("Ask the assistant")));
     }
+    if ui.state.popup.as_ref().is_some_and(|p| p.wid == wid) {
+        ui.state.popup_alive = true;
+    }
     let open = |ui: &mut Ui, at: Rect| {
         let w = names.iter().map(|o| ui.text_width(o, 13.0, Font::Regular) + 40.0).fold(at.w.max(160.0), f32::max).min(360.0);
         let h = names.len() as f32 * 28.0 + 8.0;
@@ -43,6 +46,7 @@ pub fn open_in_menu(ui: &mut Ui, ctx: &mut Ctx, r: Rect, item: Option<Rect>, wid
         let x = if ui.state.rtl { (at.right() - w).max(4.0) } else { at.x.min(cw - w - 4.0) };
         let y = if at.bottom() + 4.0 + h > ch - 8.0 { at.y - 4.0 - h } else { at.bottom() + 4.0 };
         ui.state.popup = Some(Popup { wid, rect: Rect::new(x, y, w, h), options: names.clone(), chosen: usize::MAX, fresh: true, offset: 0.0 });
+        ui.state.popup_alive = true;
     };
     if ui.clicked(r) {
         open(ui, r);
@@ -112,9 +116,9 @@ pub fn describe(t: &Target) -> (String, String) {
     (label, data.join("\n"))
 }
 
-/// A view's name in the user's language.
+/// A view's user-facing display name in the user's language.
 fn tr_view(name: &str) -> String {
-    crate::lang::tr_dyn(name)
+    crate::lang::tr_dyn(crate::shell::sidebar::display_name(name))
 }
 
 /// Width of the "Open in…" button.

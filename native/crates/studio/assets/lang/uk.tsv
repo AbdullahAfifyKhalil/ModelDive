@@ -595,7 +595,6 @@ scroll to read back · hover a token for its choices	прокрутіть, що�
 sees the whole picture	бачить усе зображення
 singular value	сингулярне число
 some	частина
-space plays and pauses · ← → step · Home / End jump · 1–4 switch views	пробіл — відтворення й пауза · ← → — крок · Home / End — перехід · 1–4 — зміна виду
 speed	швидкість
 stars	зірки
 stream size {}	розмір потоку {}
@@ -615,7 +614,6 @@ token {} · {}% sure · {} bits of doubt\n{}	токен {} · впевненіс
 token {}: “{}” · {}% sure	токен {}: «{}» · впевненість {}%
 trail	слід
 translate into English	перекласти англійською
-turn on guesses above	увімкніть здогади вгорі
 unknown	невідомо
 unsure tokens · {}	невпевнені токени · {}
 warning	попередження
@@ -5896,7 +5894,6 @@ Investigate	Дослідити
 Look for personal data	Шукати особисті дані
 Look for relatives on this computer	Шукати родичів на цьому комп'ютері
 Newcomer	Новачок
-No probe runs yet. Train probes in Understand → Probes; their statistics appear here.	Проб ще не запущено. Навчіть проби в Understand → Probes; їхня статистика з'явиться тут.
 No runs recorded yet	Запусків ще не записано
 On the screen now	На екрані зараз
 Open a model to investigate it.	Відкрийте модель, щоб дослідити її.
@@ -10053,3 +10050,201 @@ workspace selection	вибір робочої області
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (zero-shot аудіо–текст HTSAT + RoBERTa), а також класифікація та ембедінги wav2vec 2.0 / HuBERT / WavLM працюють нативно; BEATs і універсальні аудіовежі ще ні
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Мовна модель для білків, ДНК або одноклітинних генних програм (ESM-2, Nucleotide Transformer, CellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	Білкові мовні моделі ESM-2 (маскована LM, контакти, скан мутацій, ембедінги), енкодери ДНК/генів (DNABERT, Nucleotide Transformer, scBERT) та одноклітинні моделі збурень CellGemma працюють нативно; ESMFold, ESM-1b і Evo лише для інспекції
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	Схема того, як дані рухаються від вхідних токенів крізь шари до прогнозу наступного слова.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Паспорт моделі: скільки параметрів (ваг) і шарів утворюють її нейромережу.
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	ШІ читає числа, а не літери. Кожен кольоровий фрагмент нижче — це один ID токена для мережі.
+Active workspace modules	Активні модулі робочої області
+All 92 views, full controls, and telemetry in the top and status bars.	Усі 92 екрани, повні елементи керування й телеметрія у верхній панелі та рядку стану.
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	3D-білки AlphaFold, геноміка, датасети, 3D-датасети та записи
+Attention & Inside Layers	Увага й внутрішні шари
+Back to Overview	Назад до Огляду
+Balanced	Збалансований
+Beginner guides	Підказки для початківців
+Bio & Science	Біо та наука
+Bioinformatics & Science	Біоінформатика та наука
+Bioinformatics & science	Біоінформатика та наука
+Brighter squares show which earlier words the model looked back at to understand the current word.	Яскравіші клітинки показують, на які попередні слова озирнулася модель, щоб зрозуміти поточне.
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	Переглядайте анімовані картки про токени, увагу, ваги, softmax і 100+ понять ML.
+Build & Train	Створення і навчання
+Build a Net	Зібрати мережу
+Build, Quantise & Train	Створення, квантування та навчання
+Builder	Розробник
+Building with AI	Створюю з ШІ
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	Вбудована офлайн-демо модель і компактні моделі 0.5B–3B працюватимуть плавно.
+Calm	Спокійно
+Calm, focused workspace with essential tools — zero distractions.	Спокійний робочий простір із головними інструментами — без відволікань.
+Changes preview live right behind this window — switch anything anytime.	Зміни відображаються наживо за цим вікном — будь-що можна змінити пізніше.
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	Чат, Жива галактика, Система і залізо, Бенчмарки та локальний API-сервер
+Check Hardware	Перевірити залізо
+Check hardware fit, quantise to smaller sizes, train & fine-tune	Перевірте залізо, квантуйте менше, навчайте та донавчайте
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	Перевіряє, чи поміститься модель у RAM та GPU вашого комп'ютера перед запуском або навчанням.
+Choose which screen opens right after setup.	Оберіть, який екран відкриється одразу після налаштування.
+Choose which toolkits stay visible in Simple mode and on Home.	Оберіть набори інструментів, які залишаться видимими у Простому режимі та на Головній.
+Continue	Далі
+Creative	Творчий
+Creativity	Креативність
+Current profile: {} · {} — click to re-run setup	Поточний профіль: {} · {} — натисніть, щоб переналаштувати
+Customise what you need	Налаштуйте під свої потреби
+Details	Деталі
+Detected hardware	Виявлене обладнання
+Dismiss for now	Сховати поки
+Download on GitHub	Завантажити з GitHub
+Download package directly from GitHub Releases	Завантажте пакет напряму з GitHub Releases
+Download, verify SHA-256, and install ModelDive v{}	Завантажити, перевірити SHA-256 і встановити ModelDive v{}
+Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	Перетягуйте, щоб обертати 3D-модель шарів мережі. Кожен світний блок — реальний тензор у файлі.
+Each token lives as a point in space — words with similar meanings sit close together.	Кожен токен — точка у просторі: слова зі схожим значенням розташовані поруч.
+Enable layer guesses	Увімкнути прогнози шарів
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	Кожна формула прив'язана до реальних чисел відкритої моделі — перемикайте вкладки для кроку по шару.
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	Усе нижче налаштовано під ваші потреби та цей пристрій — майстер можна відкрити знову будь-коли.
+Experience	Досвід
+Explain this term simply with a concrete example.	Поясніть цей термін просто на конкретному прикладі.
+Explore 100+ visual AI glossary cards and animated ML algorithms	Досліджуйте 100+ візуальних карток глосарія ШІ та анімовані алгоритми ML
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	Досліджуйте 3D-білки AlphaFold, геноміку, датасети та одноклітинні моделі
+Explore architecture maps, attention, logit lens & layer diagnostics	Досліджуйте карти архітектури, увагу, logit lens та діагностику шарів
+Focused	Точний
+Follow every predicted word and probability in slow motion	Стежте за кожним передбаченим словом і його ймовірністю у сповільненні
+Full speed	Повна швидкість
+GPU · {}	GPU · {}
+Goal	Мета
+Great for 1B–8B local models and smooth interactive inspections.	Чудово підходить для локальних моделей 1B–8B і плавного інтерактивного аналізу.
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	Покрокові інтерактивні уроки, візуальний глосарій, живий мозок ШІ та алгоритми ML
+Hide beginner guides (turn back on anytime in Settings)	Сховати підказки для початківців (можна повернути будь-коли в Налаштуваннях)
+Hover the grid to see which earlier words the model focused on when picking the next word.	Наведіть на сітку, щоб побачити, на яких попередніх словах зосередилась модель.
+How Words Become Numbers	Як слова стають числами
+How an AI thinks (5-min lab)	Як думає ШІ (5-хв. практикум)
+How familiar are you with ML & AI?	Наскільки ви знайомі з ML і ШІ?
+How fast words stream while watching the model think.	Наскільки швидко з’являються слова під час спостереження за роботою моделі.
+Hub cache	Кеш Hub
+Inspect & Debug	Інспекція й налагодження
+Inspect & Interpret	Аналіз та інтерпретація
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	Досліджуйте 3D-структури білків AlphaFold і біологічні ШІ-моделі просто на своєму комп'ютері.
+Installed v{} → latest v{} on GitHub Releases	Встановлено v{} → найновіша v{} на GitHub Releases
+Interactive Course & ML Algorithms	Інтерактивний курс і алгоритми ML
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	Інтерактивний підручник, глосарій, пояснення екрана, практикуми та 1 041 алгоритм
+Just starting out	Щойно починаю
+Learn & Interactive Labs	Навчання та інтерактивні лабораторії
+Learn ML & AI	Вивчати ML і ШІ
+Learn ML math & algorithms visually	Вивчайте математику й алгоритми ML наочно
+Learn how ML & AI work	Дізнатися, як працюють ML і ШІ
+Learning & studying	Навчаюсь і досліджую
+Live token speed	Швидкість токенів наживо
+Look inside & debug models	Зазирнути всередину й налагодити
+ML & AI	ML і ШІ
+ML Algorithms	Алгоритми ML
+MP4 recording is currently available on macOS	Запис MP4 наразі доступний лише на macOS
+Maximise	Розгорнути
+Maximum local disk space used to cache streamed Hugging Face weights.	Максимальний обсяг локального диска для кешування потокових ваг із Hugging Face.
+Mechanistic interpretability, tensors, circuits & full controls	Механістична інтерпретованість, тензори, схеми й повний контроль
+Meet a Neural Network	Знайомство з нейромережею
+Minimise	Згорнути
+ModelDive v{} is available	Доступна версія ModelDive v{}
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	Відстежувати GitHub Releases під час запуску та у фоні для перевірки нових версій ModelDive.
+More sampling controls (Advanced)	Більше налаштувань семплінгу (Розширений)
+NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	Виявлено відеокарту NVIDIA, але драйвер NVIDIA CUDA не знайдено. Встановіть драйвер NVIDIA та CUDA Toolkit для прискорення на GPU.
+NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	Виявлено драйвер NVIDIA (CUDA {}), але бібліотеки CUDA cuBLAS не знайдено. Встановіть NVIDIA CUDA Toolkit для прискорення на GPU.
+New to ML & AI — plain-English guides, calm layout, no jargon	Новачок у ML і ШІ — прості пояснення, спокійний вигляд, без жаргону
+Next: Attention	Далі: Увага
+Next: Logit lens	Далі: Logit lens
+Next: State	Далі: Стан
+Next: Tokenizer	Далі: Токенізатор
+Next: Watch Live	Далі: Наживо
+No dedicated GPU detected — running on CPU	Дискретний GPU не виявлено — робота на CPU
+No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	Ще немає запусків зондів. Навчіть зонди в «Інтерпретація → Лінійні зонди»; статистика з'явиться тут.
+Onboarding	Початкове налаштування
+Open Architecture Map	Відкрити карту архітектури
+Open GitHub Releases to download this update	Відкрити GitHub Releases, щоб завантажити це оновлення
+Open Visual Glossary	Відкрити візуальний глосарій
+Open local or Hugging Face models and chat privately on your device	Відкривайте локальні моделі або Hugging Face і спілкуйтесь приватно на своєму пристрої
+Open my workspace	Відкрити мій простір
+Open the AI Assistant panel when I start	Відкривати панель ШІ-асистента під час запуску
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	Огляд, Карта архітектури, Токенізатор, Увага, Лінза логітів і 3D-світ
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	Подивіться, що модель вгадала б після кожного шару — від розмитої здогадки до точної відповіді.
+Personalise	Персоналізувати
+Personalise ModelDive	Персоналізувати ModelDive
+Personalise workspace	Персоналізувати простір
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	Оберіть градієнтний спуск, Softmax або K-Means ліворуч і натисніть Старт, щоб побачити навчання.
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	Оберіть швидкий профіль або увімкніть саме ті набори інструментів, що вам потрібні.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	Оберіть класичний алгоритм ML чи CS ліворуч і натисніть Старт для покрокового перегляду.
+Pinned for your goal:	Закріплено для вашої мети:
+Press Run and watch the AI predict one word at a time with live probability bars.	Натисніть Запуск і дивіться, як ШІ передбачає слово за словом із живими шкалами ймовірності.
+Primary	Основний
+Protein language model	Білкова мовна модель
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	Квантування стискає ваги з 16 до 4 бітів, щоб великі моделі працювали на звичайних ноутбуках.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	Квантування і конвертація, донавчання, конструктор архітектур і підготовка даних
+Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	Повторіть майстер із 3 кроків для налаштування макета, мети й стартових інструментів.
+Re-run the customisation wizard to tune modules, theme, language, and layout.	Запустіть майстер налаштування знову, щоб змінити модулі, тему, мову та макет.
+Re-scan hardware	Повторно перевірити обладнання
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	Готово до локальних моделей 7B–32B, швидкого GPU та повних візуальних лабораторій.
+Research & deep dives	Глибокі дослідження
+Researcher	Дослідник
+Response style	Стиль відповіді
+Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	Перевірте налаштування нижче. Перемикатися між Простим і Розширеним можна зверху в будь-який момент.
+Run & Chat	Запуск і чат
+Run & chat with local models	Запускати й спілкуватися з локальними моделями
+Run, Chat & Hardware	Запуск, чат і залізо
+Running protein model…	Запуск білкової моделі…
+Running, testing and fine-tuning models for real apps	Запуск, тестування й донавчання моделей для реальних застосунків
+SHA-256 verified	Перевірено SHA-256
+See how an AI model is built from layers and weights	Дізнайтеся, як ШІ-модель побудована з шарів і ваг
+See it think live	Дивитися, як думає наживо
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	Перетворіть текст на токени, стежте за прогнозами наживо, переглядайте увагу й глосарій
+See the Math	Переглянути математику
+See which words the model focuses on as it builds an answer	Побачте, на яких словах фокусується модель, будуючи відповідь
+Setup	Налаштування
+Shapes your Simple sidebar, Learning Path, and Home workflows.	Формує вашу Просту бічну панель, шлях навчання та сценарії на головній.
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	Показувати спокійну смугу простого пояснення зверху ключових екранів у Простому режимі.
+Show machine learning & AI algorithms	Показати алгоритми машинного навчання та ШІ
+Show plain-English beginner guides inside views	Показувати прості підказки для початківців усередині екранів
+Shrink, fine-tune & build	Стискати, донавчати й будувати
+Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Простий режим лишає головне спокійним; Розширений відкриває всі 92 екрани та профі-інструменти.
+Skip for now	Пропустити поки
+Skip setup	Пропустити налаштування
+Skip this version	Пропустити версію
+Snap layers together visually to see how depth and width change model size.	Поєднуйте шари візуально й дивіться, як глибина та ширина змінюють розмір моделі.
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Складайте блоки, щоб спроєктувати власну нейромережу й одразу бачити параметри та пам'ять.
+Start ModelDive in	Запускати ModelDive у
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Почніть за секунди з вбудованим офлайн-демо ШІ — токени, живі прогнози й 100+ візуальних уроків без налаштування.
+Start learning ML & AI — step by step	Почніть вивчати ML і ШІ — крок за кроком
+Start screen	Стартовий екран
+Start with plain-English animated concept cards — click any ML term to see how it works.	Почніть із простих анімованих карток — натисніть на будь-який термін ML, щоб зрозуміти його.
+Starter Transformer (Demo)	Навчальний Трансформер (Демо)
+Steady	Рівномірно
+Step through neural network equations at Beginner level with plain explanations.	Пройдіть рівняння нейромережі на рівні початківця з простими поясненнями.
+Stream remote models straight from the Hugging Face Hub	Транслюйте віддалені моделі безпосередньо з Hugging Face Hub
+Style & pace	Стиль і темп
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Перемкнути весь додаток між Простим (спокійні базові інструменти) і Розширеним (усі 92 екрани)
+Switch to Advanced layout	Перейти до Розширеного макета
+Switch to Simple layout	Перейти до Простого макета
+Taking a course or self-studying — interactive visuals & intuition	Проходжу курс або вчуся самостійно — інтерактивна візуалізація й інтуїція
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	Спілкуйтеся з моделлю просто на пристрої. Менша креативність дає факти; більша — сміливі ідеї.
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	Цей випуск містить нові функції, покращення та виправлення помилок. Натисніть «Переглянути на GitHub» для подробиць.
+This shapes your Simple sidebar and home page so the tools you need are front and centre.	Це налаштує вашу Просту бічну панель і головну, щоб потрібні інструменти були під рукою.
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	Навчання злегка підштовхує ваги на кожному кроці, зменшуючи похибку (loss). Дивіться, як падає крива.
+Try Chat	Спробувати Чат
+Try with Instant Demo AI	Спробувати з миттєвим Демо ШІ
+Tune your style & comfort	Налаштуйте стиль і комфорт
+Tunes explanation depth, beginner guides, and live token speed.	Налаштовує глибину пояснень, підказки початківцям і швидкість живих токенів.
+Type any sentence and watch text turn into numeric tokens	Введіть будь-яке речення й дивіться, як текст стає числовими токенами
+Type any sentence to see how an AI splits text into numbered token pieces.	Введіть будь-яке речення, щоб побачити, як ШІ розбиває текст на пронумеровані токени.
+Understand AI from the inside out	Зрозумійте ШІ зсередини
+Update	Оновлення
+Update now	Оновити зараз
+Update v{}	Оновити v{}
+View on GitHub	Переглянути на GitHub
+Visual Glossary	Візуальний глосарій
+Watch Live	Дивитися наживо
+Watch an AI Think Live	Дивіться, як ШІ думає наживо
+Watch app tour	Переглянути тур додатком
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	Дивіться, як оживають градієнтний спуск, шари та алгоритми ML — без завантажень
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	Дивіться, як модель передбачає по одному слову — вища смуга означає вищу впевненість.
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	Ми підлаштуємо пояснення, макет і швидкість — усе можна змінити в будь-який момент.
+What would you like to do first?	З чого хочете почати?
+What's new	Що нового
+Where ModelDive opens when you launch it without a model file.	Екран, який відкривається під час запуску ModelDive без файлу моделі.
+Workspace layout	Макет простору
+Workspace modules	Модулі робочої області
+Your workspace is ready	Ваш простір готовий
+space plays and pauses · ← → step · Home / End jump · 1–{} switch views	пробіл відтворення/пауза · ← → крок · Home / End перехід · 1–{} перемикання режимів
+v{} → v{}	v{} → v{}
+{} / {} completed	Виконано {} / {}
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O відкрити модель · ⌘K шукати все · ⇧⌘A Простий/Розширений · ⌘\\ розділити екран · ⌘1–9 перехід · ⌘J асистент

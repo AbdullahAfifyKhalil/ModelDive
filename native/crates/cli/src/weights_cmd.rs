@@ -1,4 +1,4 @@
-//! `modeldive quantize|imatrix|kld|merge|lora|cast|meta|spectra|recipe-plan`: the weights tools
+//! `modeldive quantize|mlx|hfquant|imatrix|kld|merge|lora|cast|meta|spectra|estimate`: the weights tools
 //! (the Convert tab) from the command line. Every command maps onto
 //! `modeldive_engine::weights::ops::run` with JSON arguments; `key=value` words become fields.
 

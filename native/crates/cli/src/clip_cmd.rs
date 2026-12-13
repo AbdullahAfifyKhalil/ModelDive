@@ -1,4 +1,4 @@
-//! `modeldive clip MODEL [--image FILE]... [--pixels FILE H W]... [--text TEXT]... [--zeroshot LABELS_FILE IMAGE...]`:
+//! `modeldive clip MODEL [--image FILE]... [--pixels FILE H W]... [--text TEXT]... [--ids 1,2]... [--tokens FILE]`:
 //! image and text embeddings, token ids and the pair scores of a CLIP / SigLIP model.
 
 use modeldive_core::{obj, Error, Json, Result};

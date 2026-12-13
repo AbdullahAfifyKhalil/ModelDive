@@ -93,7 +93,7 @@ pub struct KaggleBrowser {
 /// Draw a segmented filter row when it fits, or wrap its options cleanly into button rows on narrow panes.
 fn filter_options(ui: &mut Ui, r: Rect, y: &mut f32, options: &[&'static str], chosen: usize) -> Option<usize> {
     if segmented_width(ui, options) <= r.w {
-        let hit = segmented_fit(ui, Rect::new(r.x, *y, r.w, 28.0), options, chosen);
+        let hit = segmented_fit(ui, ui.at(r, 0.0, r.w, *y, 28.0), options, chosen);
         *y += 36.0;
         return hit;
     }
@@ -124,12 +124,16 @@ impl KaggleBrowser {
         if let Some(spec) = kaggle::parse(what) {
             self.go(spec);
         } else if let Some(rest) = what.strip_prefix("models:") {
+            self.page = None;
             self.tab = 1;
             self.query = rest.into();
             self.start_search();
         } else if !what.is_empty() {
+            self.page = None;
             self.query = what.to_string();
             self.start_search();
+        } else {
+            self.page = None;
         }
     }
 
@@ -196,7 +200,11 @@ impl KaggleBrowser {
             match job.done() {
                 None => {
                     working(ui, body, &tr("Downloading from Kaggle"), job.progress.get().0);
-                    ui.state.animating = true;
+                    if ui.state.reduced_motion {
+                        ui.wake_in(0.25);
+                    } else {
+                        ui.state.animating = true;
+                    }
                     return None;
                 }
                 Some(Ok(p)) => {
@@ -314,7 +322,11 @@ impl KaggleBrowser {
             match job.done() {
                 None => {
                     working(ui, list, &tr("Searching Kaggle"), job.progress.get().0);
-                    ui.state.animating = true;
+                    if ui.state.reduced_motion {
+                        ui.wake_in(0.25);
+                    } else {
+                        ui.state.animating = true;
+                    }
                     return None;
                 }
                 Some(Ok(_)) => {
@@ -403,20 +415,28 @@ impl KaggleBrowser {
             crate::components::empty(ui, r, &tr("Nothing opened from Kaggle yet"), &tr("Search above, or paste a link such as kaggle.com/datasets/uciml/iris."));
             return None;
         }
-        let mut y = r.y;
-        ui.label(ui.at(r, 0.0, r.w, y, 18.0), &tr("Recent").to_uppercase(), 10.5, Font::Bold, t.muted);
-        y += 24.0;
-        for uri in ctx.settings.kaggle_recent.clone().iter().take(10) {
-            let row = ui.at(r, 0.0, r.w.min(620.0), y, 28.0);
-            if ui.hover(row) {
-                ui.canvas.fill_round_rect(row, 6.0, t.wash);
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
+        let recent = ctx.settings.kaggle_recent.clone();
+        let mut clicked_uri: Option<String> = None;
+        ui.scroll(id("kaggle-recent"), r, |ui, a| {
+            let mut y = a.y;
+            ui.label(ui.at(a, 0.0, a.w, y, 18.0), &tr("Recent").to_uppercase(), 10.5, Font::Bold, t.muted);
+            y += 24.0;
+            for uri in recent.iter().take(10) {
+                let row = ui.at(a, 0.0, a.w.min(620.0), y, 28.0);
+                if ui.hover(row) {
+                    ui.canvas.fill_round_rect(row, 6.0, t.wash);
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                }
+                ui.label(row.pad(8.0, 0.0, 8.0, 0.0), uri.trim_start_matches("kaggle://"), 13.0, Font::Medium, t.ink);
+                if ui.clicked(row) {
+                    clicked_uri = Some(uri.clone());
+                }
+                y += 30.0;
             }
-            ui.label(row.pad(8.0, 0.0, 8.0, 0.0), uri.trim_start_matches("kaggle://"), 13.0, Font::Medium, t.ink);
-            if ui.clicked(row) {
-                self.go_uri(uri);
-            }
-            y += 30.0;
+            y - a.y + 6.0
+        });
+        if let Some(uri) = clicked_uri {
+            self.go_uri(&uri);
         }
         None
     }
@@ -476,7 +496,11 @@ impl KaggleBrowser {
             Some(j) if running => {
                 let k = j.progress.get().0;
                 ui.label(ui.at(r, x, avail, by, 32.0), &trf("Keeping a local copy… {}%", &[&((k * 100.0) as i32)]), 12.0, Font::Regular, t.muted);
-                ui.state.animating = true;
+                if ui.state.reduced_motion {
+                    ui.wake_in(0.25);
+                } else {
+                    ui.state.animating = true;
+                }
                 false
             }
             Some(j) => {
@@ -554,7 +578,11 @@ impl KaggleBrowser {
         match loading {
             Err(handle) => {
                 working(ui, r, &trf("Reading {} from Kaggle", &[&handle]), 0.3);
-                ui.state.animating = true;
+                if ui.state.reduced_motion {
+                    ui.wake_in(0.25);
+                } else {
+                    ui.state.animating = true;
+                }
                 return None;
             }
             Ok(Some(e)) => {
@@ -616,8 +644,10 @@ impl KaggleBrowser {
                     let tags: Vec<(String, String)> = info.tags.iter().take(12).map(|t| (String::new(), t.clone())).collect();
                     if a.w >= 540.0 {
                         let left_w = (a.w * 0.42).min(400.0);
-                        let h = pairs(ui, Rect::new(a.x, y, left_w, 200.0), &kv);
-                        crate::components::chips(ui, Rect::new(a.x + left_w + 24.0, y, (a.w - left_w - 24.0).max(60.0), 24.0), &tags);
+                        let left_r = ui.at(a, 0.0, left_w, y, 200.0);
+                        let h = pairs(ui, left_r, &kv);
+                        let right_r = ui.at(a, left_w + 24.0, (a.w - left_w - 24.0).max(60.0), y, 24.0);
+                        crate::components::chips(ui, right_r, &tags);
                         y += h + 10.0;
                     } else {
                         let h = pairs(ui, Rect::new(a.x, y, a.w, 200.0), &kv);
@@ -718,7 +748,7 @@ impl KaggleBrowser {
                     let mut y = a.y;
                     Self::title(ui, a, &mut y, &info.title, &info.subtitle, &info.handle);
                     let kv = vec![(tr("Author"), info.author.clone()), (tr("Variations"), info.instances.len().to_string()), (tr("Votes"), util::count(info.votes as f64))];
-                    let h = pairs(ui, Rect::new(a.x, y, (a.w * 0.6).min(400.0), 120.0), &kv);
+                    let h = pairs(ui, ui.at(a, 0.0, (a.w * 0.6).min(400.0), y, 120.0), &kv);
                     y += h + 8.0;
                     Self::description(ui, a, &mut y, &info.description);
                     let half = ((top_r.bottom() - y) * 0.5).clamp(110.0, 220.0);
@@ -752,7 +782,11 @@ impl KaggleBrowser {
                         (Some(i), Some(job)) => match job.done() {
                             None => {
                                 working(ui, list, &tr("Reading the variation's files"), 0.4);
-                                ui.state.animating = true;
+                                if ui.state.reduced_motion {
+                                    ui.wake_in(0.25);
+                                } else {
+                                    ui.state.animating = true;
+                                }
                             }
                             Some(Err(e)) => error(ui, list, &e.clone()),
                             Some(Ok(fl)) => {

@@ -345,6 +345,7 @@ pub struct LiveView {
     links: bool,
     labels: bool,
     panels: bool,
+    panels_user_toggled: bool,
     // Camera.
     follow: bool,
     camera: (f32, f32),
@@ -380,9 +381,11 @@ pub struct LiveView {
     ws_token_seen: Option<usize>,
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     last_recording: Option<String>,
-    settings_applied: bool,
+    /// Last synced `(live_pace, live_guesses, temperature, max_tokens, advanced)` from `Settings`.
+    synced_settings: Option<(usize, usize, f32, usize, bool)>,
     // Settings.
     temperature: f32,
+    max_tokens: usize,
     guesses: usize,
     chat: bool,
     /// The text-to-text style, for encoder–decoder models.
@@ -464,6 +467,7 @@ impl Default for LiveView {
             links: true,
             labels: true,
             panels: true,
+            panels_user_toggled: false,
             follow: true,
             camera: (0.0, 0.0),
             zoom: 1.0,
@@ -491,8 +495,9 @@ impl Default for LiveView {
             last_tick: None,
             ws_token_seen: None,
             last_recording: None,
-            settings_applied: false,
+            synced_settings: None,
             temperature: 0.7,
+            max_tokens: 400,
             guesses: if mode == Mode::Layers { 2 } else { 1 },
             chat: true,
             t2t: Default::default(),
@@ -542,6 +547,7 @@ impl LiveView {
         let text = self.prompt.clone();
         let chat = self.chat && engine.template.is_some();
         let sampling = Sampling { temperature: self.temperature, ..Sampling::default() };
+        let max_tokens = self.max_tokens.clamp(16, 4096);
         let mut controls = self.controls.clone();
         controls.capture_neurons = self.neurons_k;
         let patch_source = self.patch_source.clone();
@@ -593,8 +599,8 @@ impl LiveView {
             let intervened = controls.active();
             // Interventions chosen in the headset or by the API (silenced heads/blocks, channel steering).
             session.controls = controls;
-            let mut gen = crate::jobs::GenProgress::new(p, ids.len(), 400);
-            let r = session.generate_live(&ids, &sampling, 400, &stop, lens_every, |step, live| {
+            let mut gen = crate::jobs::GenProgress::new(p, ids.len(), max_tokens);
+            let r = session.generate_live(&ids, &sampling, max_tokens, &stop, lens_every, |step, live| {
                 // The prompt's own columns (first step only): position p is what led to token p + 1.
                 if !live.prefill.is_empty() {
                     send(Event::Prefill(live.prefill.iter().map(|l| (l.position + 1, Look::of(l, &decode))).collect()));
@@ -977,6 +983,8 @@ impl View for LiveView {
             }
         }
         // The stage is a dense picture with its own geometry: it is not mirrored.
+        // Restore `ui.state.rtl` cleanly on every return path so split-view companion panes stay RTL.
+        let prev_rtl = ui.state.rtl;
         ui.state.rtl = false;
         let now = self.clock.elapsed().as_secs_f64();
         let dt = ((now - self.last) as f32).clamp(0.0, 0.1);
@@ -984,18 +992,35 @@ impl View for LiveView {
         self.dt = dt;
         self.t += dt as f64;
         self.draw_ms = self.draw_ms * 0.9 + ui.state.frame_ms * 0.1;
-        if !self.settings_applied {
-            // Start from the user's preferences.
-            self.settings_applied = true;
-            self.pace = ctx.settings.live_pace.min(PACES.len() - 1);
-            if std::env::var_os("MODELDIVE_LIVE_MODE").is_none() {
-                self.guesses = ctx.settings.live_guesses.min(2);
+        let cur_set = (
+            ctx.settings.live_pace.min(PACES.len() - 1),
+            ctx.settings.live_guesses.min(2),
+            ctx.settings.temperature,
+            ctx.settings.max_tokens.clamp(16, 4096),
+            ctx.settings.is_advanced(),
+        );
+        if self.synced_settings != Some(cur_set) {
+            let prev = self.synced_settings;
+            self.synced_settings = Some(cur_set);
+            if prev.is_none() || prev.is_some_and(|p| p.0 != cur_set.0) {
+                self.pace = cur_set.0;
             }
-            self.temperature = ctx.settings.temperature;
-            if let Some(t) = std::env::var("MODELDIVE_LIVE_TEMP").ok().and_then(|v| v.parse::<f32>().ok()) {
-                self.temperature = t;
+            if (prev.is_none() || prev.is_some_and(|p| p.1 != cur_set.1)) && std::env::var_os("MODELDIVE_LIVE_MODE").is_none() {
+                self.guesses = cur_set.1;
             }
-            if std::env::var("MODELDIVE_LIVE_CHAT").as_deref() == Ok("0") {
+            if prev.is_none() || prev.is_some_and(|p| (p.2 - cur_set.2).abs() > 1e-4) {
+                self.temperature = cur_set.2;
+                if let Some(t) = std::env::var("MODELDIVE_LIVE_TEMP").ok().and_then(|v| v.parse::<f32>().ok()) {
+                    self.temperature = t;
+                }
+            }
+            if prev.is_none() || prev.is_some_and(|p| p.3 != cur_set.3) {
+                self.max_tokens = cur_set.3;
+            }
+            if (prev.is_none() || prev.is_some_and(|p| p.4 != cur_set.4)) && !self.panels_user_toggled && std::env::var_os("MODELDIVE_LIVE_MODE").is_none() {
+                self.panels = cur_set.4;
+            }
+            if prev.is_none() && std::env::var("MODELDIVE_LIVE_CHAT").as_deref() == Ok("0") {
                 self.chat = false;
             }
         }
@@ -1005,8 +1030,16 @@ impl View for LiveView {
             Job::spawn_model(move |_| Ok(Arc::new(Galaxy::build(&e)))).named(&tr("Mapping the vocabulary into a galaxy"))
         });
         let galaxy = match galaxy_job.done() {
-            None => return working(ui, r, &tr("Mapping the vocabulary into a galaxy"), 0.0),
-            Some(Err(e)) => return error(ui, r, &e.clone()),
+            None => {
+                working(ui, r, &tr("Mapping the vocabulary into a galaxy"), 0.0);
+                ui.state.rtl = prev_rtl;
+                return;
+            }
+            Some(Err(e)) => {
+                error(ui, r, &e.clone());
+                ui.state.rtl = prev_rtl;
+                return;
+            }
             Some(Ok(g)) => g.clone(),
         };
         self.pump();
@@ -1030,15 +1063,25 @@ impl View for LiveView {
         }
         self.sync_clock(ctx);
 
-        // Prompt bar (wraps settings onto a second compact row when narrow so Go / prompt / Explain never collide).
+        // Prompt bar (wraps settings onto a second compact row when narrow; Simple mode hides raw
+        // layer-guess knobs so beginners focus on the prompt, creativity, and live thought visual).
         let t = ui.theme.clone();
+        let advanced = ctx.settings.is_advanced();
         let go_w = ui.button_width(&tr("Go")).max(ui.button_width(&tr("Stop"))).max(96.0);
-        let temp = trf("temp {}", &[&format!("{:.2}", self.temperature)]);
+        let temp = if advanced {
+            trf("temp {}", &[&format!("{:.2}", self.temperature)])
+        } else {
+            format!("{} {:.1}", tr("Creativity"), self.temperature)
+        };
         let temp_w = ui.text_width(&temp, 12.0, Font::Mono) + 12.0;
         let guesses = tr("guesses");
         let guesses_w = ui.text_width(&guesses, 12.0, Font::Regular) + 10.0;
         let choices_w = GUESSES.iter().map(|g| ui.text_width(&tr(g), 12.5, Font::Medium) + 22.0).sum::<f32>() + 4.0;
-        let settings_w = 4.0 + temp_w + 80.0 + 16.0 + guesses_w + choices_w + 6.0;
+        let settings_w = if advanced {
+            4.0 + temp_w + 80.0 + 16.0 + guesses_w + choices_w + 6.0
+        } else {
+            4.0 + temp_w + 86.0 + 6.0
+        };
         let (bar1, rest) = r.take_top(40.0);
         let bar1 = crate::components::header::ask_chip(ui, bar1);
         let two_rows = bar1.w - go_w - settings_w < 160.0;
@@ -1069,18 +1112,24 @@ impl View for LiveView {
         ui.label(Rect::new(sx, settings.y, temp_w, settings.h), &temp, 12.0, Font::Mono, t.ink2);
         sx += temp_w;
         modeldive_ui::audit::bind("options");
-        let slider_w = if two_rows { 72.0f32.min((settings.right() - sx - guesses_w - choices_w - 16.0).max(48.0)) } else { 80.0 };
+        let slider_w = if advanced {
+            if two_rows { 72.0f32.min((settings.right() - sx - guesses_w - choices_w - 16.0).max(48.0)) } else { 80.0 }
+        } else {
+            80.0f32.min((settings.right() - sx - 4.0).max(48.0))
+        };
         ui.slider(id("live-temp"), Rect::new(sx, settings.y + (settings.h - 20.0) / 2.0, slider_w, 20.0), &mut self.temperature, 0.0, 1.5);
-        sx += slider_w + 12.0;
-        let rem_w = (settings.right() - sx).max(0.0);
-        let cw = choices_w.min((rem_w - guesses_w).max(120.0));
-        let hint_r = Rect::new(sx, settings.y, guesses_w + cw, settings.h);
-        ui.label(Rect::new(sx, settings.y, guesses_w, settings.h), &guesses, 12.0, Font::Regular, t.ink2);
-        modeldive_ui::audit::bind("options");
-        if let Some(g) = super::segmented(ui, Rect::new(sx + guesses_w, settings.y + (settings.h - 28.0) / 2.0, cw, 28.0), &GUESSES, self.guesses) {
-            self.guesses = g;
+        if advanced {
+            sx += slider_w + 12.0;
+            let rem_w = (settings.right() - sx).max(0.0);
+            let cw = choices_w.min((rem_w - guesses_w).max(120.0));
+            let hint_r = Rect::new(sx, settings.y, guesses_w + cw, settings.h);
+            ui.label(Rect::new(sx, settings.y, guesses_w, settings.h), &guesses, 12.0, Font::Regular, t.ink2);
+            modeldive_ui::audit::bind("options");
+            if let Some(g) = super::segmented(ui, Rect::new(sx + guesses_w, settings.y + (settings.h - 28.0) / 2.0, cw, 28.0), &GUESSES, self.guesses) {
+                self.guesses = g;
+            }
+            ui.tooltip(hint_r, tr("What each layer would have said (the logit lens). 'every layer' fills the Layers view, at some cost in speed. Applies to the next run."));
         }
-        ui.tooltip(hint_r, tr("What each layer would have said (the logit lens). 'every layer' fills the Layers view, at some cost in speed. Applies to the next run."));
 
         let prof = std::env::var_os("MODELDIVE_PROFILE").is_some();
         let mut mark = std::time::Instant::now();
@@ -1115,7 +1164,7 @@ impl View for LiveView {
             ui.state.focus = None;
         }
         ui.canvas.push_clip(stage);
-        let controls = self.draw_controls_rects(ui, stage);
+        let controls = self.draw_controls_rects(ui, stage, advanced);
         match self.mode {
             Mode::Galaxy | Mode::Space => self.draw_space(ui, stage, &galaxy, &controls),
             Mode::Text => self.draw_text(ui, stage, &controls),
@@ -1144,7 +1193,7 @@ impl View for LiveView {
         if matches!(self.mode, Mode::Galaxy | Mode::Space) {
             self.draw_answer(ui, stage);
         }
-        self.draw_controls(ui, stage);
+        self.draw_controls(ui, stage, advanced);
         ui.canvas.pop_clip();
         lap("answer+controls");
         self.draw_transport(ui, transport.pad(8.0, 2.0, 8.0, 6.0));
@@ -1157,6 +1206,7 @@ impl View for LiveView {
         if self.moving() {
             ui.state.animating = true;
         }
+        ui.state.rtl = prev_rtl;
     }
 
     fn scene(&self, ctx: &Ctx) -> Option<crate::xr::scene::Scene> {
@@ -1314,11 +1364,19 @@ impl View for LiveView {
         if action == "options" {
             // The user's preferences first (as the first frame would), so they do not later
             // overwrite what this call sets.
-            if !self.settings_applied {
-                self.settings_applied = true;
-                self.pace = ctx.settings.live_pace.min(PACES.len() - 1);
-                self.guesses = ctx.settings.live_guesses.min(2);
-                self.temperature = ctx.settings.temperature;
+            if self.synced_settings.is_none() {
+                let cur_set = (
+                    ctx.settings.live_pace.min(PACES.len() - 1),
+                    ctx.settings.live_guesses.min(2),
+                    ctx.settings.temperature,
+                    ctx.settings.max_tokens.clamp(16, 4096),
+                    ctx.settings.is_advanced(),
+                );
+                self.synced_settings = Some(cur_set);
+                self.pace = cur_set.0;
+                self.guesses = cur_set.1;
+                self.temperature = cur_set.2;
+                self.max_tokens = cur_set.3;
             }
             if let Some(v) = args.get("temperature").and_then(modeldive_core::Json::as_f64) {
                 self.temperature = v.clamp(0.0, 1.5) as f32;
@@ -1808,29 +1866,41 @@ impl LiveView {
         super::live_recur::draw(ui, r, &items, h, &memory, arrival);
     }
 
-    fn draw_controls_rects(&mut self, ui: &mut Ui, r: Rect) -> Vec<Rect> {
-        let (modes, toggles) = self.control_layout(ui, r);
+    fn draw_controls_rects(&mut self, ui: &mut Ui, r: Rect, advanced: bool) -> Vec<Rect> {
+        let (modes, toggles) = self.control_layout(ui, r, advanced);
         let mut out: Vec<Rect> = modes.iter().map(|m| m.0).collect();
         out.extend(toggles.iter().map(|t| t.0));
         out
     }
 
-    fn control_layout(&self, ui: &mut Ui, r: Rect) -> (Vec<(Rect, Mode)>, Vec<(Rect, &'static str)>) {
+    fn control_layout(&self, ui: &mut Ui, r: Rect, advanced: bool) -> (Vec<(Rect, Mode)>, Vec<(Rect, &'static str)>) {
         let mut x = r.right() - 10.0;
         let y = r.y + 10.0;
         let mut modes = Vec::new();
         for (name, m) in self.modes().iter().rev() {
+            // In Simple mode, keep the stage calm with Galaxy · Text · Layers (plus Cell or active mode).
+            let keep = advanced || matches!(m, Mode::Galaxy | Mode::Text | Mode::Layers | Mode::Conveyor | Mode::Cell) || *m == self.mode;
+            if !keep {
+                continue;
+            }
             let w = ui.text_width(&tr(name), 11.0, Font::Medium) + 22.0;
             x -= w;
             modes.push((Rect::new(x, y, w, 24.0), *m));
             x -= 4.0;
         }
         modes.reverse();
-        let names: &[&'static str] = match self.mode {
-            Mode::Galaxy | Mode::Space => &[mark("stars"), mark("trail"), mark("links"), mark("labels"), mark("follow"), mark("panels")],
-            Mode::Text => &[mark("links"), mark("follow"), mark("panels")],
-            Mode::Layers | Mode::Conveyor | Mode::Cell => &[mark("panels")],
-            Mode::Neurons | Mode::Scene => &[],
+        let names: &[&'static str] = if advanced {
+            match self.mode {
+                Mode::Galaxy | Mode::Space => &[mark("stars"), mark("trail"), mark("links"), mark("labels"), mark("follow"), mark("panels")],
+                Mode::Text => &[mark("links"), mark("follow"), mark("panels")],
+                Mode::Layers | Mode::Conveyor | Mode::Cell => &[mark("panels")],
+                Mode::Neurons | Mode::Scene => &[],
+            }
+        } else {
+            match self.mode {
+                Mode::Neurons | Mode::Scene => &[],
+                _ => &[mark("panels")],
+            }
         };
         let mut x = r.right() - 10.0;
         let mut toggles = Vec::new();
@@ -1855,8 +1925,8 @@ impl LiveView {
         }
     }
 
-    fn draw_controls(&mut self, ui: &mut Ui, r: Rect) {
-        let (modes, toggles) = self.control_layout(ui, r);
+    fn draw_controls(&mut self, ui: &mut Ui, r: Rect, advanced: bool) {
+        let (modes, toggles) = self.control_layout(ui, r, advanced);
         for (rect, m) in modes {
             let name = MODES.iter().chain(RECUR_MODES.iter()).find(|x| x.1 == m).map(|x| x.0).unwrap_or("");
             if chip(ui, rect, &tr(name), self.mode == m, 11.0, Font::Medium) {
@@ -1867,6 +1937,9 @@ impl LiveView {
         for (rect, name) in toggles {
             let on = *self.toggle(name);
             if chip(ui, rect, &tr(name), on, 10.0, Font::Mono) {
+                if name == "panels" {
+                    self.panels_user_toggled = true;
+                }
                 let v = self.toggle(name);
                 *v = !*v;
             }
@@ -2472,22 +2545,30 @@ impl LiveView {
                 }
             }
         }
-        // Record, in the bar's own slot.
+        // Record, in the bar's own slot (native MP4 video encoder is currently macOS-only).
         let recording = self.recording();
         let label = if recording { format!("■ {:02}:{:02}", ((self.t - self.rec_started_t()) as u64) / 60, ((self.t - self.rec_started_t()) as u64) % 60) } else { "● REC".to_string() };
         let rec_r = Rect::new(rec_slot.x, rec_slot.y + (rec_slot.h - 22.0) / 2.0, rec_slot.w, 22.0);
-        let hover = ui.hover(rec_r);
-        ui.canvas.fill_round_rect(rec_r, 6.0, if recording { c(PINK).with_alpha(0.35) } else if hover { white(0.10) } else { white(0.04) });
-        ui.canvas.stroke_round_rect(rec_r, 6.0, 1.0, c(PINK).with_alpha(if recording { 0.9 } else { 0.5 }));
-        ui.label_center(rec_r, &label, 10.5, Font::Mono, if recording { c(INK) } else { c(PINK) });
-        ui.tooltip(rec_r, if recording { tr("Stop recording and save the video") } else { tr("Record the Live view to an MP4 video (Settings → Live & recording for frame rate, size and folder)") });
-        if hover {
-            ui.set_cursor(Cursor::Hand);
+        let rec_supported = cfg!(target_os = "macos");
+        let hover = rec_supported && ui.hover(rec_r);
+        if rec_supported {
+            ui.canvas.fill_round_rect(rec_r, 6.0, if recording { c(PINK).with_alpha(0.35) } else if hover { white(0.10) } else { white(0.04) });
+            ui.canvas.stroke_round_rect(rec_r, 6.0, 1.0, c(PINK).with_alpha(if recording { 0.9 } else { 0.5 }));
+            ui.label_center(rec_r, &label, 10.5, Font::Mono, if recording { c(INK) } else { c(PINK) });
+            ui.tooltip(rec_r, if recording { tr("Stop recording and save the video") } else { tr("Record the Live view to an MP4 video (Settings → Live & recording for frame rate, size and folder)") });
+            if hover {
+                ui.set_cursor(Cursor::Hand);
+            }
+            if ui.clicked(rec_r) {
+                self.rec_request = true;
+            }
+        } else {
+            ui.canvas.fill_round_rect(rec_r, 6.0, white(0.02));
+            ui.canvas.stroke_round_rect(rec_r, 6.0, 1.0, c(MUTED).with_alpha(0.3));
+            ui.label_center(rec_r, &label, 10.5, Font::Mono, c(MUTED).with_alpha(0.55));
+            ui.tooltip(rec_r, tr("MP4 recording is currently available on macOS"));
         }
-        if ui.clicked(rec_r) {
-            self.rec_request = true;
-        }
-        ui.tooltip(Rect::new(r.x, r.y, 150.0, r.h), tr("space plays and pauses · ← → step · Home / End jump · 1–4 switch views"));
+        ui.tooltip(Rect::new(r.x, r.y, 150.0, r.h), trf("space plays and pauses · ← → step · Home / End jump · 1–{} switch views", &[&self.modes().len()]));
     }
 
     fn draw_panels(&mut self, ui: &mut Ui, r: Rect, engine: &Engine) {
@@ -2543,7 +2624,19 @@ impl LiveView {
                 ui.canvas.fill_rect(Rect::new(bar.x, bar.y, bar.w * p, 3.0), c(ACCENTS[k % 6]));
             }
             if l.lens.is_empty() {
-                ui.label(inner[1], &tr("turn on guesses above"), 10.0, Font::Mono, c(MUTED));
+                let lbl = tr("Enable layer guesses");
+                let bw = (ui.text_width(&lbl, 10.5, Font::Medium) + 16.0).min(inner[1].w);
+                let br = Rect::new(inner[1].x, inner[1].y + 4.0, bw, 22.0);
+                let hot = ui.hover(br);
+                ui.canvas.fill_round_rect(br, 6.0, c(TEAL).with_alpha(if hot { 0.28 } else { 0.14 }));
+                ui.label_center(br, &lbl, 10.5, Font::Medium, c(TEAL));
+                if hot {
+                    ui.set_cursor(Cursor::Hand);
+                }
+                if ui.clicked(br) {
+                    self.guesses = 1;
+                    self.autorun = true;
+                }
             }
         }
 

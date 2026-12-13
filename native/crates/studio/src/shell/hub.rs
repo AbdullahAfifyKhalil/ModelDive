@@ -107,8 +107,11 @@ impl HubBrowser {
         if let Some(spec) = hub::parse(what) {
             self.go_repo(&spec.repo, &spec.revision);
         } else if !what.is_empty() {
+            self.page = None;
             self.query = what.to_string();
             self.start_search();
+        } else {
+            self.page = None;
         }
     }
 
@@ -220,7 +223,11 @@ impl HubBrowser {
             match job.done() {
                 None => {
                     working(ui, list, &tr("Searching Hugging Face"), job.progress.get().0);
-                    ui.state.animating = true;
+                    if ui.state.reduced_motion {
+                        ui.wake_in(0.25);
+                    } else {
+                        ui.state.animating = true;
+                    }
                     return None;
                 }
                 Some(Ok(h)) => {
@@ -332,7 +339,11 @@ impl HubBrowser {
         let data = match page.job.done() {
             None => {
                 working(ui, r, &trf("Reading {} from Hugging Face", &[&page.repo]), page.job.progress.get().0);
-                ui.state.animating = true;
+                if ui.state.reduced_motion {
+                    ui.wake_in(0.25);
+                } else {
+                    ui.state.animating = true;
+                }
                 return None;
             }
             Some(Err(e)) => {
@@ -510,13 +521,15 @@ impl HubBrowser {
 /// Estimate whether `weight_bytes` fits in this machine's installed RAM and expected decode speed
 /// from memory bandwidth, returning `(label, status_color)`.
 fn hardware_fit(weight_bytes: u64, t: &modeldive_ui::Theme) -> Option<(String, modeldive_ui::canvas::Color)> {
-    let ram = modeldive_ui::sys::memory_installed()?;
+    static HW_CAPS: std::sync::OnceLock<(Option<u64>, Option<f64>)> = std::sync::OnceLock::new();
+    let &(ram_opt, bw_opt) = HW_CAPS.get_or_init(|| (modeldive_ui::sys::memory_installed(), modeldive_ui::sys::machine().bandwidth));
+    let ram = ram_opt?;
     if ram == 0 || weight_bytes == 0 {
         return None;
     }
     let ram_s = util::mem_bytes(ram as f64);
     let ratio = weight_bytes as f64 / ram as f64;
-    let speed = modeldive_ui::sys::machine().bandwidth.and_then(|bw| {
+    let speed = bw_opt.and_then(|bw| {
         let gb = weight_bytes as f64 / (1u64 << 30) as f64;
         if gb > 0.01 { Some((bw * 0.72 / gb).clamp(1.0, 999.0)) } else { None }
     });

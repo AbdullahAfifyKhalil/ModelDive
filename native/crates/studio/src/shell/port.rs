@@ -136,6 +136,8 @@ pub struct Port {
     counts: Option<Counts>,
     counts_job: Option<Job<Counts>>,
     export_job: Option<Job<String>>,
+    /// Suppresses outside-click self-dismiss on the exact frame the sheet was opened by a click.
+    just_opened: bool,
 }
 
 impl Port {
@@ -169,6 +171,7 @@ impl Port {
 
     pub fn show(&mut self, tab: Tab) {
         self.open = true;
+        self.just_opened = true;
         self.tab = tab;
         self.counts = None;
         self.counts_job = None;
@@ -179,6 +182,7 @@ impl Port {
 
     pub fn close(&mut self) {
         self.open = false;
+        self.just_opened = false;
         self.pending = None;
         self.preview = None;
     }
@@ -197,6 +201,7 @@ impl Port {
         match inspect_file(path) {
             Ok(preview) => {
                 self.open = true;
+                self.just_opened = true;
                 self.tab = Tab::Import;
                 self.preview = Some(preview);
                 self.counts = None;
@@ -346,22 +351,26 @@ impl Port {
         if !self.open {
             return None;
         }
+        let just_opened = std::mem::replace(&mut self.just_opened, false);
         let t = ui.theme.clone();
         // Dim scrim behind the centered sheet (leaving top 52pt titlebar softly dimmed so dragging works).
         ui.canvas.fill_rect(bounds, modeldive_ui::canvas::Color::rgba(0, 0, 0, if t.dark { 0.56 } else { 0.34 }));
 
-        let mw = (bounds.w - 64.0).clamp(500.0, 740.0);
-        let mh = (bounds.h - 104.0).clamp(430.0, 600.0);
+        let max_w = (bounds.w - 24.0).max(240.0);
+        let max_h = (bounds.h - 68.0).max(260.0);
+        let mw = (bounds.w - 64.0).clamp(500.0f32.min(max_w), 740.0f32.min(max_w));
+        let mh = (bounds.h - 104.0).clamp(430.0f32.min(max_h), 600.0f32.min(max_h));
         let modal = Rect::new(
             bounds.x + (bounds.w - mw) * 0.5,
-            bounds.y + 52.0 + ((bounds.h - 52.0 - mh) * 0.5).max(12.0),
+            bounds.y + 52.0 + ((bounds.h - 52.0 - mh) * 0.5).max(8.0),
             mw,
             mh,
         );
+        ui.exclude_from_titlebar(modal);
 
-        // Close on Esc or click outside the modal (below titlebar).
+        // Close on Esc or click outside the modal (skip the opening click that launched it).
         if (allow_escape && ui.input.key(Key::Escape))
-            || (ui.input.pressed && ui.input.mouse.1 >= 52.0 && !modal.contains(ui.input.mouse.0, ui.input.mouse.1))
+            || (!just_opened && ui.input.pressed && ui.input.mouse.1 >= 52.0 && !modal.contains(ui.input.mouse.0, ui.input.mouse.1))
         {
             self.close();
             return None;
@@ -375,6 +384,12 @@ impl Port {
         );
         ui.canvas.fill_round_rect(modal, 8.0, t.surface);
         ui.canvas.stroke_round_rect(modal, 8.0, 1.0, t.border);
+
+        // Prevent the same click that opened this sheet from activating a card/tab inside it.
+        let prev_blk = ui.blocked;
+        if just_opened {
+            ui.blocked = Some(bounds);
+        }
 
         let pad = 22.0;
         let inner = modal.inset(pad);
@@ -400,6 +415,7 @@ impl Port {
         }
         ui.label_center(close_r, "×", 18.0, Font::Regular, t.ink2);
         if ui.clicked(close_r) {
+            ui.blocked = prev_blk;
             self.close();
             return None;
         }
@@ -425,10 +441,12 @@ impl Port {
         ui.canvas.fill_rect(Rect::new(modal.x + 1.0, tab_r.bottom() + 14.0, modal.w - 2.0, 1.0), t.border);
 
         let body = Rect::new(inner.x, tab_r.bottom() + 26.0, inner.w, (inner.bottom() - (tab_r.bottom() + 26.0)).max(60.0));
-        match self.tab {
+        let out = match self.tab {
             Tab::Import => self.draw_import(ui, ctx, body),
             Tab::Export => self.draw_export(ui, ctx, body),
-        }
+        };
+        ui.blocked = prev_blk;
+        out
     }
 
     fn draw_import(&mut self, ui: &mut Ui, ctx: &mut Ctx, body: Rect) -> Option<Action> {
@@ -480,7 +498,7 @@ impl Port {
                 (mark("Dataset file"), mark("Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets"), PendingDialog::ImportDataset),
                 (mark("Bioinformatics file"), mark("Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad"), PendingDialog::ImportBio),
                 (mark("Notes, session or recipe"), mark("Merge shared annotations, session, or Convert recipe (.json)"), PendingDialog::ImportJson),
-                (mark("Hugging Face & Kaggle"), mark("Stream remote models and datasets straight from the Hub"), PendingDialog::ImportAuto),
+                (mark("Open from Hugging Face"), mark("Stream remote models straight from the Hugging Face Hub"), PendingDialog::ImportAuto),
             ];
 
             for (i, (title, desc, dlg)) in items.iter().enumerate() {
@@ -637,15 +655,16 @@ impl Port {
 
         ui.scroll(id("port-export-scroll"), body, |ui, area| {
             // Top section: Portable Workspace Bundle card.
-            let card = Rect::new(area.x, area.y, area.w, 134.0);
+            let card = Rect::new(area.x, area.y, area.w, 146.0);
             ui.canvas.fill_round_rect(card, 8.0, t.page);
             ui.canvas.stroke_round_rect(card, 8.0, 1.0, t.series.with_alpha(0.35));
 
             let exp_lbl = tr("Export bundle…");
             let exp_w = (ui.text_width(&exp_lbl, 13.0, Font::Medium) + 28.0).clamp(142.0, 200.0);
-            ui.label(ui.at(card, 16.0, card.w - exp_w - 36.0, card.y + 12.0, 20.0), &tr("Workspace Bundle (.modeldive.json)"), 14.5, Font::Bold, t.ink);
-            ui.label(
-                ui.at(card, 16.0, card.w - exp_w - 36.0, card.y + 33.0, 16.0),
+            let txt_w = (card.w - exp_w - 36.0).max(120.0);
+            ui.label(ui.at(card, 16.0, txt_w, card.y + 12.0, 20.0), &tr("Workspace Bundle (.modeldive.json)"), 14.5, Font::Bold, t.ink);
+            ui.paragraph(
+                ui.at(card, 16.0, txt_w, card.y + 34.0, 34.0),
                 &tr("Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included."),
                 12.0,
                 Font::Regular,
@@ -660,8 +679,8 @@ impl Port {
 
             // 2x2 checkboxes inside the bundle card.
             let cb_w = (card.w - 44.0) * 0.5;
-            let row1_y = card.y + 62.0;
-            let row2_y = card.y + 92.0;
+            let row1_y = card.y + 74.0;
+            let row2_y = card.y + 104.0;
             ui.checkbox(ui.at(card, 16.0, cb_w, row1_y, 24.0), &tr("Settings & preferences"), &mut opts.settings);
             let n_lbl = trf("Annotations & notes ({})", &[&counts.notes.to_string()]);
             ui.checkbox(ui.at(card, 28.0 + cb_w, cb_w, row1_y, 24.0), &n_lbl, &mut opts.notes);

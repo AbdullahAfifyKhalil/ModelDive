@@ -5,6 +5,7 @@ use modeldive_ui::canvas::Rect;
 use modeldive_ui::{ButtonKind, Font, Ui};
 
 use crate::lang::{mark, tr_s, trf};
+use crate::settings::{Experience, UserGoal};
 
 pub struct WorkflowStep {
     pub label: &'static str,
@@ -23,7 +24,73 @@ pub struct Workflow {
     pub steps: &'static [WorkflowStep],
 }
 
-pub const WORKFLOWS: [Workflow; 4] = [
+pub const WORKFLOWS: [Workflow; 6] = [
+    Workflow {
+        id: "learn_think",
+        title: mark("How an AI thinks (5-min lab)"),
+        summary: mark("See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary"),
+        needs_model: true,
+        bio_accession: None,
+        steps: &[
+            WorkflowStep {
+                label: mark("Tokenizer"),
+                view: "Tokenizer",
+                guide: mark("Type any sentence to see how an AI splits text into numbered token pieces."),
+                companion: None,
+            },
+            WorkflowStep {
+                label: mark("Watch Live"),
+                view: "Live",
+                guide: mark("Press Run and watch the AI predict one word at a time with live probability bars."),
+                companion: None,
+            },
+            WorkflowStep {
+                label: mark("Attention"),
+                view: "Attention",
+                guide: mark("Hover the grid to see which earlier words the model focused on when picking the next word."),
+                companion: None,
+            },
+            WorkflowStep {
+                label: mark("Visual Glossary"),
+                view: "Tutorial",
+                guide: mark("Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts."),
+                companion: None,
+            },
+        ],
+    },
+    Workflow {
+        id: "learn_ml",
+        title: mark("Learn ML math & algorithms visually"),
+        summary: mark("Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed"),
+        needs_model: false,
+        bio_accession: None,
+        steps: &[
+            WorkflowStep {
+                label: mark("Visual Glossary"),
+                view: "Tutorial",
+                guide: mark("Start with plain-English animated concept cards — click any ML term to see how it works."),
+                companion: None,
+            },
+            WorkflowStep {
+                label: mark("ML Algorithms"),
+                view: "Algorithms",
+                guide: mark("Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn."),
+                companion: None,
+            },
+            WorkflowStep {
+                label: mark("Math"),
+                view: "Math",
+                guide: mark("Step through neural network equations at Beginner level with plain explanations."),
+                companion: None,
+            },
+            WorkflowStep {
+                label: mark("Build a Net"),
+                view: "Design",
+                guide: mark("Snap layers together visually to see how depth and width change model size."),
+                companion: None,
+            },
+        ],
+    },
     Workflow {
         id: "shrink",
         title: mark("Shrink a model for my computer"),
@@ -145,6 +212,24 @@ pub const WORKFLOWS: [Workflow; 4] = [
         ],
     },
 ];
+
+/// Return workflow indices ordered best-first for the user's experience level and primary goal.
+pub fn ordered_for(exp: Experience, goal: UserGoal) -> [usize; 6] {
+    // Indices: 0=learn_think, 1=learn_ml, 2=shrink, 3=debug, 4=finetune, 5=protein
+    match goal {
+        UserGoal::LearnAi => [0, 1, 3, 2, 4, 5],
+        UserGoal::RunChat => {
+            if matches!(exp, Experience::Beginner | Experience::Learner) {
+                [0, 2, 1, 3, 4, 5]
+            } else {
+                [2, 3, 0, 4, 1, 5]
+            }
+        }
+        UserGoal::InspectDebug => [3, 0, 1, 2, 4, 5],
+        UserGoal::BuildTrain => [2, 4, 3, 0, 1, 5],
+        UserGoal::BioScience => [5, 0, 1, 3, 2, 4],
+    }
+}
 
 #[derive(Default)]
 pub struct WorkflowState {

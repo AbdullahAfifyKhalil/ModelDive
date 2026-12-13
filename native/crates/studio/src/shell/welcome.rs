@@ -5,7 +5,9 @@ use std::path::PathBuf;
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::{ButtonKind, Font, Ui};
 
-use crate::lang::{self, mark, tr_s};
+use crate::components::learn;
+use crate::lang::{self, mark, tr, tr_s, trf};
+use crate::settings::{Experience, UserGoal, WorkspaceModule};
 use crate::workspace::Target;
 use crate::{open, Studio};
 
@@ -122,6 +124,15 @@ enum StarterKind {
     Go(&'static str),
 }
 
+const SIMPLE_STARTERS: [(&str, StarterKind, &str); 6] = [
+    (mark("Interactive Tutorial"), StarterKind::Go("Tutorial"), ""),
+    (mark("1,041 Algorithms"), StarterKind::Go("Algorithms"), ""),
+    (mark("HF Qwen2.5-0.5B"), StarterKind::Hub("Qwen/Qwen2.5-0.5B-Instruct"), "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
+    (mark("DeepMind AlphaFold p53"), StarterKind::AlphaFold("P04637"), "https://alphafold.ebi.ac.uk/entry/P04637"),
+    (mark("Open from Kaggle…"), StarterKind::Kaggle, "https://www.kaggle.com"),
+    (mark("Model Zoo"), StarterKind::Go("Model zoo"), ""),
+];
+
 const WELCOME_STARTERS: [(&str, StarterKind, &str); 12] = [
     (mark("HF Qwen2.5-0.5B"), StarterKind::Hub("Qwen/Qwen2.5-0.5B-Instruct"), "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
     (mark("DeepMind AlphaFold p53"), StarterKind::AlphaFold("P04637"), "https://alphafold.ebi.ac.uk/entry/P04637"),
@@ -183,15 +194,19 @@ impl Studio {
             HubRepo(&'static str),
             Kaggle,
             Workflow(usize),
+            Lesson(&'static str, bool),
+            Personalise,
             BioAlphaFold(&'static str),
             BioPdb(&'static str),
             DatasetHub(&'static str),
             Go(&'static str),
             OpenRecent(String),
         }
+        let advanced = self.ctx.settings.is_advanced();
         // Start a quiet one-time background scan of local Ollama / LM Studio / Hugging Face models
-        // on interactive desktop sessions (never during snapshots, probes, or tests).
-        if !self.welcome_zoo_started
+        // when Advanced mode is active (never during snapshots, probes, or tests).
+        if advanced
+            && !self.welcome_zoo_started
             && !self.in_snapshot
             && !cfg!(test)
             && std::env::var("MODELDIVE_FIRST_RUN").as_deref() != Ok("0")
@@ -210,102 +225,282 @@ impl Studio {
             }
         }
         let t = ui.theme.clone();
+        let exp = self.ctx.settings.experience;
+        let goal = self.ctx.settings.goal;
+        let has_learn = self.ctx.settings.has_module(WorkspaceModule::Learn);
+        let has_bio = self.ctx.settings.has_module(WorkspaceModule::Bio);
+        let has_ai_tools = self.ctx.settings.has_module(WorkspaceModule::Run)
+            || self.ctx.settings.has_module(WorkspaceModule::Inspect)
+            || self.ctx.settings.has_module(WorkspaceModule::Build);
+        let beginner_first = matches!(exp, Experience::Beginner | Experience::Learner) || goal == UserGoal::LearnAi;
+        let show_learning_path = !advanced && has_learn && beginner_first;
+        let recent_limit = self.ctx.settings.recent_limit;
+        let lessons_done = learn::completed_count(&self.ctx.settings);
+        let lesson_flags: [bool; 5] = std::array::from_fn(|i| self.ctx.settings.lesson_done(learn::LEARNING_PATH[i].id));
+        let ordered_wf = super::workflows::ordered_for(exp, goal);
+        let wf_shown_count = if advanced { ordered_wf.len() } else { 4 };
+
         let recent = clean_recent(&self.ctx.recent);
-        let local_models: Vec<(String, String, String, String)> = self
-            .welcome_zoo
-            .iter()
-            .filter(|e| matches!(e.place.as_str(), "ollama" | "lmstudio" | "huggingface"))
-            .take(4)
-            .map(|e| {
-                let src = match e.place.as_str() {
-                    "ollama" => "Ollama",
-                    "lmstudio" => "LM Studio",
-                    _ => "HF Cache",
-                }
-                .to_string();
-                (e.path.display().to_string(), e.name.clone(), src, crate::util::bytes(e.bytes as f64))
-            })
-            .collect();
+        let local_models: Vec<(String, String, String, String)> = if advanced {
+            self.welcome_zoo
+                .iter()
+                .filter(|e| matches!(e.place.as_str(), "ollama" | "lmstudio" | "huggingface"))
+                .take(4)
+                .map(|e| {
+                    let src = match e.place.as_str() {
+                        "ollama" => "Ollama",
+                        "lmstudio" => "LM Studio",
+                        _ => "HF Cache",
+                    }
+                    .to_string();
+                    (e.path.display().to_string(), e.name.clone(), src, crate::util::bytes(e.bytes as f64))
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
         let mut act: Option<Act> = None;
         ui.scroll(modeldive_ui::id("welcome-scroll"), r, |ui, a| {
             let pad = if a.w < 460.0 { 16.0 } else { 24.0 };
             let col_w = 680.0f32.min((a.w - pad * 2.0).max(240.0)).min(a.w);
             let inner_w = col_w;
-            let intro = tr_s("Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.");
+            let hero_title = if beginner_first && !advanced {
+                tr_s("Understand AI from the inside out")
+            } else {
+                tr_s("Look inside a model")
+            };
+            let intro = if beginner_first && !advanced {
+                tr_s("Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.")
+            } else {
+                tr_s("Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.")
+            };
             let intro_h = ui.paragraph_height(inner_w, intro, 14.0, Font::Regular);
 
-            // Clean hero actions directly on the canvas: 1 primary CTA, 1 soft secondary, 1 borderless action.
+            // Clean hero actions: for beginners/learners, Try Demo Model leads as Primary so there
+            // is zero "I don't have a model file yet" dead end.
             let open_l = tr_s("Open a model…");
             let demo_l = tr_s("Try Demo Model (Instant)");
             let hf = tr_s("Open from Hugging Face…");
-            let primary_w = [(ui.button_width(open_l) + 6.0).max(142.0), ui.button_width(demo_l) + 4.0, ui.button_width(hf)];
+            let primary_w = if beginner_first && !advanced {
+                [(ui.button_width(demo_l) + 6.0).max(168.0), (ui.button_width(open_l) + 4.0).max(132.0), ui.button_width(hf)]
+            } else {
+                [(ui.button_width(open_l) + 6.0).max(142.0), ui.button_width(demo_l) + 4.0, ui.button_width(hf)]
+            };
             let (primary_pos, primary_h) = layout_buttons(&primary_w, inner_w, 10.0, 34.0, 42.0);
 
-            // Ready Google DeepMind, Hugging Face, database, and workspace starter pills.
-            let link_w: [f32; 12] = std::array::from_fn(|i| ui.text_width(tr_s(WELCOME_STARTERS[i].0), 12.0, Font::Medium) + 18.0);
-            let (link_pos, link_h) = layout_buttons(&link_w, inner_w, 8.0, 26.0, 32.0);
+            // Curated starter pills (tailored to active modules in Simple, full 12 in Advanced).
+            let custom_starters: Vec<(&'static str, StarterKind, &'static str)> = if advanced {
+                WELCOME_STARTERS.to_vec()
+            } else {
+                let mut picked: Vec<_> = SIMPLE_STARTERS
+                    .iter()
+                    .copied()
+                    .filter(|&(_, kind, _)| match kind {
+                        StarterKind::AlphaFold(_) | StarterKind::Pdb(_) => has_bio,
+                        StarterKind::Go("Tutorial") | StarterKind::Go("Algorithms") => has_learn,
+                        StarterKind::Hub(_) | StarterKind::Go("Model zoo") => has_ai_tools || has_learn,
+                        StarterKind::Dataset(_) | StarterKind::Kaggle => has_bio || has_ai_tools,
+                        _ => true,
+                    })
+                    .collect();
+                if has_bio && !picked.iter().any(|p| matches!(p.1, StarterKind::Pdb(_))) {
+                    picked.push((mark("RCSB PDB 1UBQ"), StarterKind::Pdb("1UBQ"), "https://www.rcsb.org/structure/1UBQ"));
+                }
+                if picked.len() < 3 {
+                    SIMPLE_STARTERS.to_vec()
+                } else {
+                    picked
+                }
+            };
+            let starters = &custom_starters;
+            let mut starter_pos: Vec<(f32, f32, f32)> = Vec::with_capacity(starters.len());
+            let mut sx = 0.0f32;
+            let mut sy = 0.0f32;
+            for &(raw_label, _, _) in starters {
+                let w = (ui.text_width(tr_s(raw_label), 12.0, Font::Medium) + 18.0).min(inner_w);
+                if sx > 0.0 && sx + w > inner_w {
+                    sx = 0.0;
+                    sy += 32.0;
+                }
+                starter_pos.push((sx, sy, w));
+                sx += w + 8.0;
+            }
+            let link_h = if starters.is_empty() { 0.0 } else { sy + 26.0 };
 
-            // Goal-driven 2x2 Guided Workflows grid ("What do you want to do?"), open on the canvas (no nested cards).
+            // Beginner ML & AI Learning Path card height (5 calm rows inside one soft rounded card).
+            let lp_row_h = 34.0;
+            let lp_h = if show_learning_path {
+                18.0 + 48.0 + learn::LEARNING_PATH.len() as f32 * lp_row_h + 14.0
+            } else {
+                0.0
+            };
+
+            // Goal-driven Guided Workflows grid ("What do you want to do?").
             let wf_cols = if inner_w >= 460.0 { 2 } else { 1 };
             let wgap = 14.0;
             let ww = if wf_cols == 2 { (inner_w - wgap) * 0.5 } else { inner_w };
             let mut max_sum_h = 28.0f32;
-            for wf in super::workflows::WORKFLOWS {
+            for &wf_i in ordered_wf.iter().take(wf_shown_count) {
+                let wf = &super::workflows::WORKFLOWS[wf_i];
                 let sh = ui.paragraph_height((ww - 22.0).max(40.0), tr_s(wf.summary), 11.5, Font::Regular);
                 max_sum_h = max_sum_h.max(sh);
             }
             let wf_card_h = (30.0 + max_sum_h + 10.0).ceil();
-            let wf_rows: usize = if wf_cols == 2 { 2 } else { 4 };
+            let wf_rows = wf_shown_count.div_ceil(wf_cols);
             let wf_grid_h = wf_rows as f32 * wf_card_h + (wf_rows.saturating_sub(1)) as f32 * 6.0;
             let wf_h = 18.0 + 20.0 + wf_grid_h;
 
             let shown_local = local_models.len();
             let local_h = if shown_local == 0 { 0.0 } else { 20.0 + 24.0 + shown_local as f32 * 32.0 };
-            let shown_recent = recent.len().min(5);
+            let shown_recent = recent.len().min(recent_limit).min(if advanced { 8 } else { 5 });
             let recent_h = if shown_recent == 0 { 0.0 } else { 20.0 + 24.0 + shown_recent as f32 * 32.0 };
 
-            let content_h = 44.0 + intro_h + 18.0 + primary_h + 10.0 + 20.0 + 32.0 + wf_h + 20.0 + 22.0 + link_h + local_h + recent_h;
-            let top_y = a.y + ((r.h - content_h) * 0.22).clamp(16.0, 64.0);
+            let content_h = 44.0 + intro_h + 18.0 + primary_h + 10.0 + 20.0 + 24.0 + lp_h + wf_h + 20.0 + 22.0 + link_h + local_h + recent_h;
+            let top_y = a.y + ((r.h - content_h) * 0.16).clamp(14.0, 48.0);
             let inner = Rect::new(a.x + (a.w - col_w).max(0.0) / 2.0, top_y, col_w, content_h);
 
-            let title = tr_s("Look inside a model");
-            let title_w = ui.text_width(title, 26.0, Font::Bold).min(inner.w - 26.0);
-            ui.label(ui.at(inner, 0.0, title_w + 4.0, inner.y, 34.0), title, 26.0, Font::Bold, t.ink);
+            // Hero title + info button + quiet trailing "Personalise" setup trigger.
+            let pers_lbl = tr("Personalise");
+            let pers_w = (ui.text_width(&pers_lbl, 11.5, Font::Medium) + 20.0).clamp(76.0, 148.0);
+            let show_pers = inner.w >= 380.0;
+            let max_title_w = (inner.w - 28.0 - if show_pers { pers_w + 10.0 } else { 0.0 }).max(120.0);
+            let title_w = ui.text_width(hero_title, 25.0, Font::Bold).min(max_title_w);
+            ui.label(ui.at(inner, 0.0, title_w + 4.0, inner.y, 34.0), hero_title, 25.0, Font::Bold, t.ink);
             crate::components::help::info(
                 ui,
                 ui.at(inner, title_w + 8.0, 16.0, inner.y + 9.0, 16.0),
-                title,
+                hero_title,
                 || {
                     lang::shortcuts(&lang::tr(
                         "### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.",
                     ))
                 },
             );
+            if show_pers {
+                let pr = ui.at(inner, inner.w - pers_w, pers_w, inner.y + 4.0, 26.0);
+                let phov = ui.hover(pr);
+                ui.canvas.fill_round_rect(pr, 6.0, if phov { t.series.with_alpha(0.16) } else { t.wash });
+                ui.canvas.stroke_round_rect(pr, 6.0, 1.0, if phov { t.series.with_alpha(0.45) } else { t.border.with_alpha(0.6) });
+                if phov {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    ui.tooltip(pr, trf("Current profile: {} · {} — click to re-run setup", &[&tr(exp.short()), &tr(goal.short())]));
+                }
+                ui.label_center(pr, &pers_lbl, 11.5, Font::Medium, if phov { t.series_strong } else { t.ink2 });
+                if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, &pers_lbl, false) {
+                    act = Some(Act::Personalise);
+                }
+            }
+
             let h = ui.paragraph(Rect::new(inner.x, inner.y + 42.0, inner.w, intro_h + 12.0), intro, 14.0, Font::Regular, t.ink2);
-            let by = inner.y + 58.0 + h;
+            let by = inner.y + 56.0 + h;
             let (p0, p1, p2) = (primary_pos[0], primary_pos[1], primary_pos[2]);
-            if ui.button(ui.at(inner, p0.0, p0.2, by + p0.1, 34.0), open_l, ButtonKind::Primary) {
-                act = Some(Act::OpenFile);
-            }
-            if ui.button(ui.at(inner, p1.0, p1.2, by + p1.1, 34.0), demo_l, ButtonKind::Normal) {
-                act = Some(Act::DemoModel);
-            }
-            if ui.button(ui.at(inner, p2.0, p2.2, by + p2.1, 34.0), hf, ButtonKind::Ghost) {
-                act = Some(Act::Hub);
+            if beginner_first && !advanced {
+                if ui.button(ui.at(inner, p0.0, p0.2, by + p0.1, 34.0), demo_l, ButtonKind::Primary) {
+                    act = Some(Act::DemoModel);
+                }
+                if ui.button(ui.at(inner, p1.0, p1.2, by + p1.1, 34.0), open_l, ButtonKind::Normal) {
+                    act = Some(Act::OpenFile);
+                }
+                if ui.button(ui.at(inner, p2.0, p2.2, by + p2.1, 34.0), hf, ButtonKind::Ghost) {
+                    act = Some(Act::Hub);
+                }
+            } else {
+                if ui.button(ui.at(inner, p0.0, p0.2, by + p0.1, 34.0), open_l, ButtonKind::Primary) {
+                    act = Some(Act::OpenFile);
+                }
+                if ui.button(ui.at(inner, p1.0, p1.2, by + p1.1, 34.0), demo_l, ButtonKind::Normal) {
+                    act = Some(Act::DemoModel);
+                }
+                if ui.button(ui.at(inner, p2.0, p2.2, by + p2.1, 34.0), hf, ButtonKind::Ghost) {
+                    act = Some(Act::Hub);
+                }
             }
             let sub_y = by + primary_h + 10.0;
             ui.label(ui.at(inner, 0.0, inner.w, sub_y, 20.0), &lang::shortcuts(tr_s("Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL")), 12.0, Font::Regular, t.muted);
 
-            let mut y = sub_y + 32.0;
-            ui.canvas.fill_rect(Rect::new(inner.x, y, inner.w, 1.0), t.border.with_alpha(0.45));
-            y += 18.0;
+            let mut y = sub_y + 28.0;
 
-            // Goal-driven "What do you want to do?" seamless 2x2 editorial grid (zero nested cards).
+            // Interactive 5-step ML & AI Learning Path card for beginners & learners in Simple mode.
+            if show_learning_path {
+                let card_h = 46.0 + learn::LEARNING_PATH.len() as f32 * lp_row_h + 10.0;
+                let card = Rect::new(inner.x, y, inner.w, card_h);
+                ui.canvas.fill_round_rect(card, 12.0, t.surface);
+                ui.canvas.stroke_round_rect(card, 12.0, 1.0, t.border);
+
+                let hdr_lbl = tr("Start learning ML & AI — step by step");
+                let prog_lbl = trf("{} / {} completed", &[&lessons_done, &learn::LEARNING_PATH.len()]);
+                let prog_w = ui.text_width(&prog_lbl, 11.5, Font::Medium) + 8.0;
+                ui.label(ui.at(card, 16.0, (card.w - prog_w - 36.0).max(80.0), card.y + 12.0, 20.0), &hdr_lbl, 13.5, Font::Bold, t.ink);
+                ui.label_right(ui.at(card, card.w - prog_w - 16.0, prog_w, card.y + 12.0, 20.0), &prog_lbl, 11.5, Font::Medium, if lessons_done == learn::LEARNING_PATH.len() { t.good } else { t.series_strong });
+
+                // Clean slim progress bar.
+                let bar = Rect::new(card.x + 16.0, card.y + 36.0, (card.w - 32.0).max(40.0), 4.0);
+                ui.canvas.fill_round_rect(bar, 2.0, t.wash);
+                let fill_k = lessons_done as f32 / learn::LEARNING_PATH.len() as f32;
+                if fill_k > 0.0 {
+                    ui.canvas.fill_round_rect(ui.at(bar, 0.0, bar.w * fill_k, bar.y, bar.h), 2.0, t.good);
+                }
+
+                let mut ly = card.y + 46.0;
+                for (i, lesson) in learn::LEARNING_PATH.iter().enumerate() {
+                    let done = lesson_flags[i];
+                    let row = Rect::new(card.x + 8.0, ly, card.w - 16.0, lp_row_h - 2.0);
+                    let hov = ui.hover(row);
+                    if hov {
+                        ui.canvas.fill_round_rect(row, 7.0, t.wash);
+                        ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    }
+                    // Leading circle badge (vector checkmark when done, step number when pending).
+                    let badge = ui.at(row, 8.0, 20.0, row.y + (row.h - 20.0) * 0.5, 20.0);
+                    let bcx = badge.x + 10.0;
+                    let bcy = badge.y + 10.0;
+                    if done {
+                        ui.canvas.fill_circle(bcx, bcy, 9.0, t.good.with_alpha(if t.dark { 0.28 } else { 0.18 }));
+                        ui.canvas.polyline(&[(bcx - 3.6, bcy + 0.2), (bcx - 0.8, bcy + 3.2), (bcx + 4.0, bcy - 2.8)], 1.6, t.good);
+                    } else {
+                        ui.canvas.fill_circle(bcx, bcy, 9.0, t.series.with_alpha(if hov { 0.24 } else { 0.13 }));
+                        ui.label_center(badge, &lesson.step.to_string(), 10.5, Font::Bold, t.series_strong);
+                    }
+                    let ltitle = tr(lesson.title);
+                    let lsum = tr(lesson.summary);
+                    let title_w_l = ui.text_width(&ltitle, 12.5, Font::Medium);
+                    let content_x = 36.0;
+                    let max_lw = (row.w - content_x - 16.0).max(60.0);
+                    if max_lw > title_w_l + 110.0 {
+                        ui.label(ui.at(row, content_x, title_w_l + 6.0, row.y, row.h), &ltitle, 12.5, Font::Medium, if hov { t.series_strong } else { t.ink });
+                        let sum_x = content_x + title_w_l + 12.0;
+                        let sum_w = (row.w - sum_x - 10.0).max(20.0);
+                        let sr = ui.at(row, sum_x, sum_w, row.y, row.h);
+                        ui.canvas.push_clip(sr);
+                        ui.label(sr, &lsum, 11.5, Font::Regular, t.muted);
+                        ui.canvas.pop_clip();
+                    } else {
+                        let tr_r = ui.at(row, content_x, max_lw, row.y, row.h);
+                        ui.canvas.push_clip(tr_r);
+                        ui.label(tr_r, &ltitle, 12.5, Font::Medium, if hov { t.series_strong } else { t.ink });
+                        ui.canvas.pop_clip();
+                    }
+                    if hov {
+                        ui.tooltip(row, lsum);
+                    }
+                    if ui.clicked(row) | ui.a11y_control(modeldive_ui::a11y::Role::Button, row, &ltitle, done) {
+                        act = Some(Act::Lesson(lesson.view, lesson.needs_model));
+                    }
+                    ly += lp_row_h;
+                }
+                y += card_h + 18.0;
+            } else {
+                ui.canvas.fill_rect(Rect::new(inner.x, y, inner.w, 1.0), t.border.with_alpha(0.45));
+                y += 18.0;
+            }
+
+            // Goal-driven "What do you want to do?" seamless editorial grid (ordered for user's goal).
             ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), tr_s("What do you want to do?"), 11.0, Font::Bold, t.muted);
             y += 20.0;
-            for (idx, wf) in super::workflows::WORKFLOWS.iter().enumerate() {
-                let col = if wf_cols == 2 { idx % 2 } else { 0 };
-                let row = if wf_cols == 2 { idx / 2 } else { idx };
+            for (pos, &wf_idx) in ordered_wf.iter().take(wf_shown_count).enumerate() {
+                let wf = &super::workflows::WORKFLOWS[wf_idx];
+                let col = if wf_cols == 2 { pos % 2 } else { 0 };
+                let row = if wf_cols == 2 { pos / 2 } else { pos };
                 let wr = ui.at(inner, col as f32 * (ww + wgap), ww, y + row as f32 * (wf_card_h + 6.0), wf_card_h);
                 let whov = ui.hover(wr);
                 if whov {
@@ -331,15 +526,15 @@ impl Studio {
                 ui.paragraph(l2, ws, 11.5, Font::Regular, t.muted);
                 ui.canvas.pop_clip();
                 if ui.clicked(wr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, wr, wt, false) {
-                    act = Some(Act::Workflow(idx));
+                    act = Some(Act::Workflow(wf_idx));
                 }
             }
             y += wf_grid_h + 20.0;
 
-            // Ready Google DeepMind, Hugging Face, database & workspace starter pills (small rounded edges).
+            // Starter pills (6 calm essentials in Simple, full 12 in Advanced).
             ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), tr_s("Ready links & instant demos"), 11.0, Font::Bold, t.muted);
             y += 22.0;
-            for (&(raw_label, kind, tip), &(lx, ly, lw)) in WELCOME_STARTERS.iter().zip(&link_pos) {
+            for (&(raw_label, kind, tip), &(lx, ly, lw)) in starters.iter().zip(&starter_pos) {
                 let label = tr_s(raw_label);
                 let lr = ui.at(inner, lx, lw, y + ly, 26.0);
                 let lhov = ui.hover(lr);
@@ -364,7 +559,7 @@ impl Studio {
             }
             y += link_h;
 
-            // Auto-discovered Ollama / LM Studio / Hugging Face models already on this computer.
+            // Auto-discovered Ollama / LM Studio / Hugging Face models already on this computer (Advanced mode).
             if shown_local > 0 {
                 y += 16.0;
                 ui.canvas.fill_rect(Rect::new(inner.x, y, inner.w, 1.0), t.border.with_alpha(0.45));
@@ -430,6 +625,13 @@ impl Studio {
             Some(Act::HubRepo(repo)) => self.open_hub(repo),
             Some(Act::Kaggle) => self.open_kaggle_browser(""),
             Some(Act::Workflow(idx)) => self.start_workflow(idx),
+            Some(Act::Lesson(view, needs_model)) => {
+                if needs_model && self.ctx.model.is_none() && self.ctx.opening.is_none() {
+                    self.open_demo_model();
+                }
+                self.go(Target { view: view.into(), ..Default::default() });
+            }
+            Some(Act::Personalise) => self.open_onboarding(),
             Some(Act::BioAlphaFold(acc)) => {
                 self.go(Target {
                     view: "Bioinformatics".into(),
@@ -471,7 +673,8 @@ impl Studio {
             OpenRecent(String),
         }
         let t = ui.theme.clone();
-        let body = crate::components::header::header(ui, r, tr_s(name), tr_s(hint));
+        let disp_name = super::sidebar::display_name(name);
+        let body = crate::components::header::header(ui, r, tr_s(disp_name), tr_s(hint));
         let recent = clean_recent(&self.ctx.recent);
         let ready = ready_links_for(name);
         let mut act: Option<Act> = None;
@@ -482,11 +685,11 @@ impl Studio {
             let desc = tr_s("Try this view immediately with ModelDive's built-in tiny Transformer (<1 MB, instant & offline), or open any local or Hugging Face model.");
             let desc_h = ui.paragraph_height(inner_w, desc, 13.5, Font::Regular);
 
-            let demo_l = tr_s("Load built-in demo model (Instant)");
+            let demo_l = tr_s("Try Demo Model (Instant)");
             let open_l = tr_s("Open a model…");
             let hf = tr_s("Open from Hugging Face…");
             let kg = tr_s("Open from Kaggle…");
-            let zoo = tr_s("Model zoo");
+            let zoo = tr_s("Model Zoo");
             let btn_w = [
                 (ui.button_width(demo_l) + 6.0).max(180.0),
                 (ui.button_width(open_l) + 4.0).max(132.0),
@@ -495,10 +698,10 @@ impl Studio {
                 ui.button_width(zoo),
             ];
             let (btn_pos, btn_h) = layout_buttons(&btn_w, inner_w, 8.0, 32.0, 38.0);
-            let shown_recent = recent.len().min(4);
+            let shown_recent = recent.len().min(self.ctx.settings.recent_limit).min(4);
             ui.label(
                 Rect::new(inner.x, inner.y, inner.w, 24.0),
-                &lang::trf("Open a model to use {}", &[&tr_s(name)]),
+                &lang::trf("Open a model to use {}", &[&tr_s(disp_name)]),
                 17.0,
                 Font::Bold,
                 t.ink,

@@ -595,7 +595,6 @@ scroll to read back · hover a token for its choices	прокрутите, чт�
 sees the whole picture	видит всё изображение
 singular value	сингулярное число
 some	часть
-space plays and pauses · ← → step · Home / End jump · 1–4 switch views	пробел — воспроизведение и пауза · ← → — шаг · Home / End — переход · 1–4 — смена вида
 speed	скорость
 stars	звёзды
 stream size {}	размер потока {}
@@ -615,7 +614,6 @@ token {} · {}% sure · {} bits of doubt\n{}	токен {} · увереннос
 token {}: “{}” · {}% sure	токен {}: «{}» · уверенность {}%
 trail	след
 translate into English	перевести на английский
-turn on guesses above	включите догадки вверху
 unknown	неизвестно
 unsure tokens · {}	неуверенные токены · {}
 warning	предупреждение
@@ -5896,7 +5894,6 @@ Investigate	Исследовать
 Look for personal data	Искать персональные данные
 Look for relatives on this computer	Искать родственные модели на этом компьютере
 Newcomer	Новичок
-No probe runs yet. Train probes in Understand → Probes; their statistics appear here.	Запусков проб пока нет. Обучите пробы в разделе «Понимание → Пробы»; их статистика появится здесь.
 No runs recorded yet	Запусков пока не записано
 On the screen now	Сейчас на экране
 Open a model to investigate it.	Откройте модель, чтобы исследовать её.
@@ -10053,3 +10050,201 @@ workspace selection	выбор рабочей области
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (zero-shot аудио–текст HTSAT + RoBERTa), а также классификация и эмбеддинги wav2vec 2.0 / HuBERT / WavLM работают нативно; BEATs и универсальные аудиобашни пока нет
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Языковая модель для белков, ДНК или одноклеточных генных программ (ESM-2, Nucleotide Transformer, CellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	Белковые языковые модели ESM-2 (маскированная LM, контакты, скан мутаций, эмбеддинги), энкодеры ДНК/генов (DNABERT, Nucleotide Transformer, scBERT) и одноклеточные модели возмущений CellGemma работают нативно; ESMFold, ESM-1b и Evo доступны только для инспекции
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	Схема того, как данные проходят от входных токенов через слои к предсказанию следующего слова.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Паспорт модели: сколько параметров (весов) и слоёв образуют её нейросеть.
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	ИИ читает числа, а не буквы. Каждый цветной фрагмент ниже — один ID токена для сети.
+Active workspace modules	Активные модули рабочей области
+All 92 views, full controls, and telemetry in the top and status bars.	Все 92 экрана, полные настройки и телеметрия в верхней панели и строке состояния.
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	3D-белки AlphaFold, геномика, датасеты, 3D-датасеты и записи
+Attention & Inside Layers	Внимание и Внутренние слои
+Back to Overview	Назад к Обзору
+Balanced	Сбалансированный
+Beginner guides	Подсказки новичкам
+Bio & Science	Био и наука
+Bioinformatics & Science	Биоинформатика и наука
+Bioinformatics & science	Биоинформатика и наука
+Brighter squares show which earlier words the model looked back at to understand the current word.	Более яркие клетки показывают, на какие прошлые слова модель оглянулась, чтобы понять текущее.
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	Листайте анимированные карточки про токены, внимание, веса, softmax и 100+ понятий ML.
+Build & Train	Создание и обучение
+Build a Net	Собрать сеть
+Build, Quantise & Train	Создание, квантование и обучение
+Builder	Разработчик
+Building with AI	Создаю с ИИ
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	Встроенная офлайн-демо модель и компактные модели 0.5B–3B будут работать плавно.
+Calm	Спокойно
+Calm, focused workspace with essential tools — zero distractions.	Спокойное рабочее пространство с главным — без визуального шума.
+Changes preview live right behind this window — switch anything anytime.	Изменения видны в реальном времени за этим окном — их всегда можно поменять.
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	Чат, Живая галактика, Система и железо, Бенчмарки и локальный API-сервер
+Check Hardware	Проверить железо
+Check hardware fit, quantise to smaller sizes, train & fine-tune	Проверьте железо, квантуйте меньше, обучайте и дообучайте
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	Проверяет, поместится ли модель в RAM и GPU вашего компьютера до запуска или обучения.
+Choose which screen opens right after setup.	Выберите, какой экран откроется сразу после настройки.
+Choose which toolkits stay visible in Simple mode and on Home.	Выберите наборы инструментов, которые останутся видимыми в Простом режиме и на Главной.
+Continue	Далее
+Creative	Творческий
+Creativity	Креативность
+Current profile: {} · {} — click to re-run setup	Текущий профиль: {} · {} — нажмите, чтобы перенастроить
+Customise what you need	Настройте под свои задачи
+Details	Подробнее
+Detected hardware	Обнаруженное оборудование
+Dismiss for now	Скрыть пока
+Download on GitHub	Скачать на GitHub
+Download package directly from GitHub Releases	Скачайте пакет напрямую со страницы GitHub Releases
+Download, verify SHA-256, and install ModelDive v{}	Скачать, проверить SHA-256 и установить ModelDive v{}
+Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	Вращайте 3D-модель слоёв сети мышью. Каждый светящийся блок — реальный тензор из файла.
+Each token lives as a point in space — words with similar meanings sit close together.	Каждый токен — точка в пространстве: слова с похожим смыслом находятся рядом.
+Enable layer guesses	Включить прогнозы по слоям
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	Каждая формула связана с реальными числами открытой модели — переключайте вкладки для шага по слою.
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	Всё ниже настроено под ваши задачи и это устройство — мастер всегда можно открыть снова.
+Experience	Опыт
+Explain this term simply with a concrete example.	Объясните этот термин просто на конкретном примере.
+Explore 100+ visual AI glossary cards and animated ML algorithms	Изучайте 100+ визуальных карточек глоссария ИИ и анимированные алгоритмы ML
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	Исследуйте 3D-белки AlphaFold, геномику, датасеты и одноклеточные модели
+Explore architecture maps, attention, logit lens & layer diagnostics	Изучайте карты архитектуры, внимание, logit lens и диагностику слоёв
+Focused	Точный
+Follow every predicted word and probability in slow motion	Следите за каждым предсказанным словом и его вероятностью в замедлении
+Full speed	Полная скорость
+GPU · {}	GPU · {}
+Goal	Цель
+Great for 1B–8B local models and smooth interactive inspections.	Отлично подходит для локальных моделей 1B–8B и плавного интерактивного анализа.
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	Пошаговые интерактивные уроки, визуальный глоссарий, живой мозг ИИ и алгоритмы ML
+Hide beginner guides (turn back on anytime in Settings)	Скрыть подсказки новичкам (можно вернуть в любое время в Настройках)
+Hover the grid to see which earlier words the model focused on when picking the next word.	Наведите на сетку, чтобы увидеть, на какие прежние слова опиралась модель при выборе следующего.
+How Words Become Numbers	Как слова становятся числами
+How an AI thinks (5-min lab)	Как думает ИИ (5-мин. практикум)
+How familiar are you with ML & AI?	Насколько вы знакомы с ML и ИИ?
+How fast words stream while watching the model think.	С какой скоростью выводятся слова во время наблюдения за работой модели.
+Hub cache	Кэш Hub
+Inspect & Debug	Инспекция и отладка
+Inspect & Interpret	Анализ и интерпретация
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	Изучайте 3D-структуры белков AlphaFold и биологические ИИ-модели прямо на компьютере.
+Installed v{} → latest v{} on GitHub Releases	Установлена v{} → последняя v{} на GitHub Releases
+Interactive Course & ML Algorithms	Интерактивный курс и алгоритмы ML
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	Интерактивный учебник, глоссарий, объяснение экрана, практикумы и 1 041 алгоритм
+Just starting out	Только начинаю
+Learn & Interactive Labs	Обучение и интерактивные лаборатории
+Learn ML & AI	Изучить ML и ИИ
+Learn ML math & algorithms visually	Изучайте математику и алгоритмы ML наглядно
+Learn how ML & AI work	Узнать, как работают ML и ИИ
+Learning & studying	Учусь и изучаю
+Live token speed	Скорость токенов в эфире
+Look inside & debug models	Заглянуть внутрь и отладить
+ML & AI	ML и ИИ
+ML Algorithms	Алгоритмы ML
+MP4 recording is currently available on macOS	Запись MP4 сейчас доступна только на macOS
+Maximise	Развернуть
+Maximum local disk space used to cache streamed Hugging Face weights.	Максимальный объём локального диска для кэширования потоковых весов с Hugging Face.
+Mechanistic interpretability, tensors, circuits & full controls	Механистическая интерпретируемость, тензоры, схемы и полный контроль
+Meet a Neural Network	Знакомство с нейросетью
+Minimise	Свернуть
+ModelDive v{} is available	Доступна версия ModelDive v{}
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	Отслеживать GitHub Releases при запуске и в фоне для проверки новых версий ModelDive.
+More sampling controls (Advanced)	Больше настроек сэмплинга (Расширенный)
+NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	Обнаружена видеокарта NVIDIA, но драйвер NVIDIA CUDA не найден. Установите драйвер NVIDIA и CUDA Toolkit для ускорения на GPU.
+NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	Обнаружен драйвер NVIDIA (CUDA {}), но библиотеки CUDA cuBLAS не найдены. Установите NVIDIA CUDA Toolkit для ускорения на GPU.
+New to ML & AI — plain-English guides, calm layout, no jargon	Новичок в ML и ИИ — простые объяснения, спокойный вид, без жаргона
+Next: Attention	Далее: Внимание
+Next: Logit lens	Далее: Logit lens
+Next: State	Далее: Состояние
+Next: Tokenizer	Далее: Токенизатор
+Next: Watch Live	Далее: Вживую
+No dedicated GPU detected — running on CPU	Дискретный GPU не обнаружен — работа на CPU
+No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	Запусков зондов пока нет. Обучите зонды в «Интерпретация → Линейные зонды»; статистика появится здесь.
+Onboarding	Начальная настройка
+Open Architecture Map	Открыть карту архитектуры
+Open GitHub Releases to download this update	Открыть GitHub Releases для загрузки этого обновления
+Open Visual Glossary	Открыть визуальный глоссарий
+Open local or Hugging Face models and chat privately on your device	Открывайте локальные модели или Hugging Face и общайтесь приватно на своём устройстве
+Open my workspace	Открыть рабочую область
+Open the AI Assistant panel when I start	Открывать панель ИИ-ассистента при запуске
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	Обзор, Карта архитектуры, Токенизатор, Внимание, Линза логитов и 3D-мир
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	Посмотрите, что модель угадала бы после каждого слоя — от смутной догадки к точному ответу.
+Personalise	Настроить
+Personalise ModelDive	Настроить ModelDive
+Personalise workspace	Настроить пространство
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	Выберите градиентный спуск, Softmax или K-Means слева и нажмите Старт, чтобы увидеть обучение.
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	Выберите быстрый профиль или включите ровно те модули, которые нужны в работе.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	Выберите любой классический алгоритм ML или CS слева и нажмите Старт для пошагового просмотра.
+Pinned for your goal:	Закреплено под вашу цель:
+Press Run and watch the AI predict one word at a time with live probability bars.	Нажмите Запуск и смотрите, как ИИ предсказывает слово за словом со шкалами вероятности.
+Primary	Основной
+Protein language model	Белковая языковая модель
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	Квантование сжимает веса с 16 до 4 бит, чтобы крупные модели работали на обычных ноутбуках.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	Квантование и конвертация, дообучение, конструктор архитектур и подготовка данных
+Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	Повторите мастер из 3 шагов, чтобы настроить режим, цель и стартовые инструменты.
+Re-run the customisation wizard to tune modules, theme, language, and layout.	Запустите мастер настройки снова, чтобы изменить модули, тему, язык и макет.
+Re-scan hardware	Повторно проверить оборудование
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	Готово к локальным моделям 7B–32B, ускорению на GPU и полным визуальным лабораториям.
+Research & deep dives	Глубокие исследования
+Researcher	Исследователь
+Response style	Стиль ответа
+Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	Проверьте настройки ниже. Переключаться между Простым и Расширенным можно сверху в любой момент.
+Run & Chat	Запуск и чат
+Run & chat with local models	Запускать и общаться с локальными моделями
+Run, Chat & Hardware	Запуск, чат и железо
+Running protein model…	Запуск белковой модели…
+Running, testing and fine-tuning models for real apps	Запуск, тестирование и дообучение моделей для реальных задач
+SHA-256 verified	Проверено SHA-256
+See how an AI model is built from layers and weights	Узнайте, как ИИ-модель собрана из слоёв и весов
+See it think live	Смотреть, как думает вживую
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	Превратите текст в токены, следите за прогнозами вживую, смотрите внимание и глоссарий
+See the Math	Смотреть математику
+See which words the model focuses on as it builds an answer	Увидьте, на каких словах фокусируется модель, формируя ответ
+Setup	Настройка
+Shapes your Simple sidebar, Learning Path, and Home workflows.	Настраивает простую боковую панель, путь обучения и сценарии на главной.
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	Показывать спокойную строку с простым объяснением сверху ключевых экранов в Простом режиме.
+Show machine learning & AI algorithms	Показать алгоритмы машинного обучения и ИИ
+Show plain-English beginner guides inside views	Показывать простые подсказки для новичков внутри экранов
+Shrink, fine-tune & build	Сжимать, дообучать и строить
+Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Простой режим оставляет главное без шума; Расширенный открывает все 92 экрана и профи-настройки.
+Skip for now	Пропустить пока
+Skip setup	Пропустить настройку
+Skip this version	Пропустить версию
+Snap layers together visually to see how depth and width change model size.	Соединяйте слои визуально и смотрите, как глубина и ширина меняют размер модели.
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Складывайте блоки, чтобы спроектировать свою нейросеть и сразу видеть число параметров и память.
+Start ModelDive in	Запускать ModelDive в
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Начните за секунды со встроенным офлайн-демо ИИ — токены, живые прогнозы и 100+ визуальных уроков без установки.
+Start learning ML & AI — step by step	Начните изучать ML и ИИ — шаг за шагом
+Start screen	Стартовый экран
+Start with plain-English animated concept cards — click any ML term to see how it works.	Начните с простых анимированных карточек — нажмите на любой термин ML, чтобы понять суть.
+Starter Transformer (Demo)	Учебный Трансформер (Демо)
+Steady	Ровно
+Step through neural network equations at Beginner level with plain explanations.	Пройдите уравнения нейросети на уровне новичка с ясными пояснениями.
+Stream remote models straight from the Hugging Face Hub	Загружайте удалённые модели потоково прямо из Hugging Face Hub
+Style & pace	Стиль и темп
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Переключить всё приложение между Простым (главные инструменты) и Расширенным (все 92 экрана)
+Switch to Advanced layout	Переключить на Расширенный режим
+Switch to Simple layout	Переключить на Простой режим
+Taking a course or self-studying — interactive visuals & intuition	Прохожу курс или учусь сам — наглядные схемы и интуиция
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	Общайтесь с моделью прямо на устройстве. Меньше креативности — точнее факты; больше — шире идеи.
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	Этот выпуск содержит новые функции, улучшения и исправления ошибок. Нажмите «Открыть на GitHub» для подробностей.
+This shapes your Simple sidebar and home page so the tools you need are front and centre.	Это настроит простую боковую панель и главную так, чтобы нужные инструменты были под рукой.
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	Обучение чуть сдвигает веса на каждом шаге, снижая ошибку (loss). Следите за падением кривой.
+Try Chat	Открыть Чат
+Try with Instant Demo AI	Попробовать с мгновенным Демо ИИ
+Tune your style & comfort	Настройте стиль и комфорт
+Tunes explanation depth, beginner guides, and live token speed.	Настраивает глубину объяснений, подсказки новичкам и темп живых токенов.
+Type any sentence and watch text turn into numeric tokens	Введите любую фразу и смотрите, как текст превращается в числа-токены
+Type any sentence to see how an AI splits text into numbered token pieces.	Введите любую фразу, чтобы увидеть, как ИИ разбивает текст на пронумерованные токены.
+Understand AI from the inside out	Поймите ИИ изнутри
+Update	Обновление
+Update now	Обновить сейчас
+Update v{}	Обновить v{}
+View on GitHub	Открыть на GitHub
+Visual Glossary	Визуальный глоссарий
+Watch Live	Смотреть вживую
+Watch an AI Think Live	Смотрите, как ИИ думает вживую
+Watch app tour	Смотреть тур по приложению
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	Смотрите, как оживают градиентный спуск, слои и алгоритмы ML — без загрузок
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	Смотрите, как модель предсказывает по одному слову — выше полоса, выше уверенность.
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	Мы подстроим объяснения, интерфейс и скорость — всё можно изменить в любой момент.
+What would you like to do first?	С чего вы хотите начать?
+What's new	Что нового
+Where ModelDive opens when you launch it without a model file.	Экран, который открывается при запуске ModelDive без файла модели.
+Workspace layout	Режим интерфейса
+Workspace modules	Модули рабочей области
+Your workspace is ready	Ваше пространство готово
+space plays and pauses · ← → step · Home / End jump · 1–{} switch views	пробел воспроизведение/пауза · ← → шаг · Home / End переход · 1–{} переключение режимов
+v{} → v{}	v{} → v{}
+{} / {} completed	Выполнено {} / {}
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O открыть модель · ⌘K искать всё · ⇧⌘A Простой/Расширенный · ⌘\\ разделённый экран · ⌘1–9 переход · ⌘J ассистент

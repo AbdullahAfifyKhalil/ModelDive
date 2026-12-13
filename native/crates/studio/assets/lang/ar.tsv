@@ -2694,7 +2694,6 @@ No plugin {}	لا يوجد مكوّن إضافي {}
 No plugins yet	لا توجد مكوّنات إضافية بعد
 No points in this curve.	لا توجد نقاط في هذا المنحنى.
 No predictions yet	لا توجد تنبؤات بعد
-No probe runs yet. Train probes in Understand → Probes; their statistics appear here.	لا توجد تشغيلات للمسابر بعد. درّب المسابر في فهم → المسابر؛ وستظهر إحصاءاتها هنا.
 No problems found	لم يُعثر على مشكلات
 No problems found.	لم يتم العثور على مشكلات.
 No prompt field (prompt, question, input or text).	لا يوجد حقل سؤال (prompt أو question أو input أو text).
@@ -6217,7 +6216,6 @@ source sentence	جملة المصدر
 source →	المصدر ←
 source: {}	المصدر: {}
 space	مسافة
-space plays and pauses · ← → step · Home / End jump · 1–4 switch views	المسافة للتشغيل والإيقاف المؤقت · ← → خطوة · Home / End للقفز · 1–4 لتبديل العروض
 special token	رمز خاص
 speech to text (CTC)	كلام إلى نص (CTC)
 speed	السرعة
@@ -6373,7 +6371,6 @@ trend	الاتجاه
 true: {}	الحقيقي: {}
 true: {} ({})	الحقيقي: {} ({})
 tuned	مضبوطة
-turn on guesses above	شغّل التخمينات من الأعلى
 turns on average	متوسط الأدوار
 type items: ids or titles, comma-separated	اكتب العناصر: معرّفات أو عناوين، مفصولة بفواصل
 type labels, choose a recording and press Listen	اكتب التسميات واختر تسجيلًا واضغط استمع
@@ -10053,3 +10050,201 @@ workspace selection	تحديد مساحة العمل
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	يعمل كل من AST وCLAP (صوت–نص صفري الإشراف عبر HTSAT + RoBERTa) وتصنيف وتضمينات wav2vec 2.0 / HuBERT / WavLM أصليًا؛ أما BEATs وأبراج الصوت الشاملة فليس بعد
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	نموذج لغوي على البروتينات أو الحمض النووي أو برامج الجينات أحادية الخلية (ESM-2 وNucleotide Transformer وCellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	تعمل نماذج لغة البروتين ESM-2 (نموذج مقنّع، جهات الاتصال، فحص الطفرات، التضمينات) ومُرمِّزات الحمض النووي/الجينات (DNABERT وNucleotide Transformer وscBERT) ونماذج اضطراب الخلية المفردة CellGemma أصليًا؛ أما ESMFold وESM-1b وEvo فللفحص فقط
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	مخطط يوضح كيف تتدفق البيانات من الرموز المدخلة عبر الطبقات حتى تخمين الكلمة التالية.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	بطاقة هوية النموذج: عدد المعاملات (الأوزان) والطبقات المتراصة التي تكوّن بنيته.
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	يقرأ الذكاء الاصطناعي أرقامًا لا حروفًا. كل قطعة ملونة أدناه هي معرّف رمز واحد يدخل الشبكة.
+Active workspace modules	وحدات مساحة العمل النشطة
+All 92 views, full controls, and telemetry in the top and status bars.	جميع الواجهات الـ 92 مع كامل أدوات التحكم والقياسات في الشريطين العلوي والسفلي.
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	بروتينات AlphaFold ثلاثية الأبعاد، الجينوم، مجموعات البيانات ثلاثية الأبعاد والتسجيلات
+Attention & Inside Layers	الانتباه وداخل الطبقات
+Back to Overview	العودة إلى النظرة العامة
+Balanced	متوازن
+Beginner guides	أدلة المبتدئين
+Bio & Science	الأحياء والعلوم
+Bioinformatics & Science	المعلوماتية الحيوية والعلوم
+Bioinformatics & science	المعلوماتية الحيوية والعلوم
+Brighter squares show which earlier words the model looked back at to understand the current word.	المربعات الأكثر سطوعًا تُظهر الكلمات السابقة التي رجع إليها النموذج لفهم الكلمة الحالية.
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	تصفّح بطاقات متحركة للرموز والانتباه والأوزان وSoftmax وأكثر من 100 مفهوم في تعلّم الآلة.
+Build & Train	البناء والتدريب
+Build a Net	ابنِ شبكة
+Build, Quantise & Train	البناء والتكميم والتدريب
+Builder	مطوّر
+Building with AI	البناء بالذكاء الاصطناعي
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	يعمل الذكاء التجريبي المدمج دون إنترنت والنماذج الصغيرة 0.5B–3B بسلاسة.
+Calm	هادئ
+Calm, focused workspace with essential tools — zero distractions.	مساحة عمل هادئة ومركّزة بالأدوات الأساسية — بلا أي تشتيت.
+Changes preview live right behind this window — switch anything anytime.	تظهر التغييرات مباشرةً خلف هذه النافذة — يمكنك تعديل أي شيء في أي وقت.
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	المحادثة، المجرة الحية، النظام والعتاد، الاختبارات وخادم API المحلي
+Check Hardware	فحص العتاد
+Check hardware fit, quantise to smaller sizes, train & fine-tune	تحقّق من ملاءمة العتاد، كمّم لأحجام أصغر، درّب واضبط بدقة
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	يتحقق مما إذا كان هذا النموذج يتسع بسلاسة في ذاكرة RAM وبطاقة الرسوميات قبل تشغيله أو تدريبه.
+Choose which screen opens right after setup.	اختر الشاشة التي تفتح مباشرة بعد الإعداد.
+Choose which toolkits stay visible in Simple mode and on Home.	اختر مجموعات الأدوات التي تبقى ظاهرة في الوضع البسيط وفي الصفحة الرئيسية.
+Continue	متابعة
+Creative	إبداعي
+Creativity	الإبداع
+Current profile: {} · {} — click to re-run setup	الملف الحالي: {} · {} — انقر لإعادة الإعداد
+Customise what you need	خصّص ما تحتاج إليه
+Details	التفاصيل
+Detected hardware	العتاد المكتشف
+Dismiss for now	إخفاء الآن
+Download on GitHub	التنزيل من GitHub
+Download package directly from GitHub Releases	نزّل الحزمة مباشرة من إصدارات GitHub
+Download, verify SHA-256, and install ModelDive v{}	تنزيل ModelDive v{} والتحقق من SHA-256 وتثبيته
+Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	اسحب للدوران حول نموذج ثلاثي الأبعاد لطبقات الشبكة. كل كتلة مضيئة هي موتر حقيقي داخل الملف.
+Each token lives as a point in space — words with similar meanings sit close together.	يعيش كل رمز كنقطة في الفضاء — الكلمات المتشابهة في المعنى تقع متقاربة.
+Enable layer guesses	تفعيل تخمينات الطبقات
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	كل معادلة هنا مرتبطة بأرقام حقيقية من النموذج المفتوح — بدّل التبويبات لتتبّع حسابات الطبقة.
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	كل ما يلي مضبوط وفق احتياجاتك وهذا الجهاز — يمكنك إعادة فتح الإعداد في أي وقت.
+Experience	الخبرة
+Explain this term simply with a concrete example.	اشرح هذا المصطلح ببساطة مع مثال ملموس.
+Explore 100+ visual AI glossary cards and animated ML algorithms	استكشف أكثر من 100 بطاقة مصورة للمفاهيم وخوارزميات تعلّم الآلة المتحركة
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	استكشف بروتينات AlphaFold ثلاثية الأبعاد والجينوم والبيانات ونماذج الخلية المفردة
+Explore architecture maps, attention, logit lens & layer diagnostics	استكشف خرائط البنية والانتباه وعدسة اللوجيت وتشخيص الطبقات
+Focused	مركّز
+Follow every predicted word and probability in slow motion	تابع كل كلمة متوقعة واحتمالها بالحركة البطيئة
+Full speed	السرعة الكاملة
+GPU · {}	بطاقة الرسومات · {}
+Goal	الهدف
+Great for 1B–8B local models and smooth interactive inspections.	مثالي للنماذج المحلية بحجم 1B–8B والفحص التفاعلي السلس.
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	دروس تفاعلية موجّهة، قاموس مصوّر، دماغ ذكاء اصطناعي حي وخوارزميات تعلّم الآلة
+Hide beginner guides (turn back on anytime in Settings)	إخفاء أدلة المبتدئين (يمكن إعادة تفعيلها في أي وقت من الإعدادات)
+Hover the grid to see which earlier words the model focused on when picking the next word.	مرّر المؤشر فوق الشبكة لترى الكلمات السابقة التي ركّز عليها النموذج عند اختيار الكلمة التالية.
+How Words Become Numbers	كيف تتحول الكلمات إلى أرقام
+How an AI thinks (5-min lab)	كيف يفكر الذكاء الاصطناعي (مختبر 5 دقائق)
+How familiar are you with ML & AI?	ما مدى معرفتك بتعلّم الآلة والذكاء الاصطناعي؟
+How fast words stream while watching the model think.	سرعة تدفق الكلمات أثناء متابعة تفكير النموذج.
+Hub cache	ذاكرة Hub المؤقتة
+Inspect & Debug	الفحص والتشخيص
+Inspect & Interpret	الفحص والتفسير
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	افحص بنى بروتينات AlphaFold ثلاثية الأبعاد ونماذج الذكاء الاصطناعي الحيوية مباشرة على جهازك.
+Installed v{} → latest v{} on GitHub Releases	المثبّت v{} ← الأحدث v{} على إصدارات GitHub
+Interactive Course & ML Algorithms	دورة تفاعلية وخوارزميات تعلّم الآلة
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	الدليل التفاعلي، القاموس البصري، شرح الشاشة، المختبرات الموجهة و1,041 خوارزمية
+Just starting out	أبدأ للتو
+Learn & Interactive Labs	التعلم والمختبرات التفاعلية
+Learn ML & AI	تعلّم الذكاء الاصطناعي
+Learn ML math & algorithms visually	تعلّم رياضيات وخوارزميات تعلّم الآلة بصريًا
+Learn how ML & AI work	تعلّم كيف يعمل الذكاء الاصطناعي وتعلّم الآلة
+Learning & studying	التعلّم والدراسة
+Live token speed	سرعة الرموز المباشرة
+Look inside & debug models	الفحص داخل النماذج وتشخيصها
+ML & AI	تعلّم الآلة والذكاء الاصطناعي
+ML Algorithms	خوارزميات تعلّم الآلة
+MP4 recording is currently available on macOS	تسجيل فيديو MP4 متاح حاليًا على macOS فقط
+Maximise	تكبير
+Maximum local disk space used to cache streamed Hugging Face weights.	الحد الأقصى لمساحة القرص المحلي لتخزين أوزان Hugging Face المتدفقة مؤقتًا.
+Mechanistic interpretability, tensors, circuits & full controls	التفسير الميكانيكي، الموترات، الدوائر وكامل أدوات التحكم
+Meet a Neural Network	تعرّف إلى الشبكة العصبية
+Minimise	تصغير
+ModelDive v{} is available	الإصدار ModelDive v{} متاح الآن
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	راقب إصدارات GitHub عند التشغيل وفي الخلفية للبحث عن إصدارات أحدث من ModelDive.
+More sampling controls (Advanced)	مزيد من خيارات التوليد (متقدم)
+NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	تم اكتشاف بطاقة NVIDIA، لكن لم يتم العثور على تعريف NVIDIA CUDA. ثبّت تعريف NVIDIA وحزمة CUDA Toolkit لتفعيل التسريع عبر البطاقة.
+NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	تم اكتشاف تعريف NVIDIA‏ (CUDA {})، لكن لم يتم العثور على مكتبات CUDA cuBLAS. ثبّت حزمة NVIDIA CUDA Toolkit لتفعيل التسريع عبر البطاقة.
+New to ML & AI — plain-English guides, calm layout, no jargon	جديد في تعلّم الآلة — شروحات مبسّطة، تخطيط هادئ، وبلا تعقيد
+Next: Attention	التالي: الانتباه
+Next: Logit lens	التالي: عدسة اللوجيت
+Next: State	التالي: الحالة
+Next: Tokenizer	التالي: المرمّز
+Next: Watch Live	التالي: المشاهدة الحية
+No dedicated GPU detected — running on CPU	لم يتم اكتشاف بطاقة رسومات مخصصة — يعمل على المعالج
+No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	لا توجد تجارب مسبار بعد. درّب المسابير في التفسير ← المسابير الخطية وستظهر إحصاءاتها هنا.
+Onboarding	الإعداد الشخصي
+Open Architecture Map	افتح خريطة البنية
+Open GitHub Releases to download this update	افتح إصدارات GitHub لتنزيل هذا التحديث
+Open Visual Glossary	افتح القاموس المصوّر
+Open local or Hugging Face models and chat privately on your device	افتح النماذج محليًا أو من Hugging Face وتحادث بخصوصية على جهازك
+Open my workspace	افتح مساحة عملي
+Open the AI Assistant panel when I start	فتح لوحة المساعد الذكي عند التشغيل
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	نظرة عامة، خريطة البنية، المحلّل اللغوي، الانتباه، عدسة الاحتمالات والعالم ثلاثي الأبعاد
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	ألقِ نظرة على ما قد يخمنه النموذج بعد كل طبقة — شاهد التخمينات الغامضة تتضح حتى تصل إلى الإجابة.
+Personalise	تخصيص
+Personalise ModelDive	تخصيص ModelDive
+Personalise workspace	تخصيص مساحة العمل
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	اختر الانحدار التدرجي أو Softmax أو K-Means من القائمة واضغط تشغيل لتشاهده يتعلّم.
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	اختر إعداداً سريعاً أو فعّل مجموعات الأدوات التي تريدها في مساحة عملك.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	اختر أي خوارزمية كلاسيكية لتعلّم الآلة أو علوم الحاسوب واضغط تشغيل لتشاهدها خطوة بخطوة.
+Pinned for your goal:	مثبّت لهدفك:
+Press Run and watch the AI predict one word at a time with live probability bars.	اضغط تشغيل وشاهد الذكاء الاصطناعي يتوقع كلمة تلو الأخرى مع أشرطة الاحتمالات الحية.
+Primary	رئيسي
+Protein language model	نموذج لغة البروتينات
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	التكميم يصغّر الأوزان من 16 بت إلى 4 بت لتعمل النماذج الكبيرة على الحواسيب اليومية.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	التكميم والتحويل، الضبط الدقيق والتدريب، مصمم البنية وتجهيز البيانات
+Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	أعد تشغيل معالج الإعداد من 3 خطوات لضبط التخطيط والهدف والأدوات الابتدائية.
+Re-run the customisation wizard to tune modules, theme, language, and layout.	أعد تشغيل معالج التخصيص لضبط الوحدات والمظهر واللغة والتخطيط.
+Re-scan hardware	إعادة فحص العتاد
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	جاهز للنماذج المحلية بحجم 7B–32B، وتسريع GPU، والمختبرات البصرية الكاملة.
+Research & deep dives	البحث والتعمّق
+Researcher	باحث
+Response style	أسلوب الرد
+Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	راجع إعدادك المخصّص أدناه. يمكنك التبديل بين البسيط والمتقدم في أي وقت من الشريط العلوي.
+Run & Chat	التشغيل والمحادثة
+Run & chat with local models	تشغيل النماذج المحلية والمحادثة معها
+Run, Chat & Hardware	التشغيل والمحادثة والعتاد
+Running protein model…	جارٍ تشغيل نموذج البروتين…
+Running, testing and fine-tuning models for real apps	تشغيل النماذج واختبارها وضبطها لتطبيقات عملية
+SHA-256 verified	موثّق بـ SHA-256
+See how an AI model is built from layers and weights	شاهد كيف يُبنى نموذج الذكاء الاصطناعي من الطبقات والأوزان
+See it think live	شاهده يفكر مباشرة
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	شاهد النص يتحول إلى رموز، تابع توقعات الكلمات الحية، افحص الانتباه وتصفّح القاموس المصوّر
+See the Math	شاهد الرياضيات
+See which words the model focuses on as it builds an answer	شاهد الكلمات التي يركّز عليها النموذج وهو يبني الإجابة
+Setup	الإعداد
+Shapes your Simple sidebar, Learning Path, and Home workflows.	يشكّل الشريط الجانبي البسيط ومسار التعلّم وسير عمل الصفحة الرئيسية.
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	عرض شريط شرح مبسّط وهادئ أعلى الواجهات الرئيسية في الوضع البسيط.
+Show machine learning & AI algorithms	عرض خوارزميات تعلّم الآلة والذكاء الاصطناعي
+Show plain-English beginner guides inside views	إظهار أدلة المبتدئين المبسّطة داخل الواجهات
+Shrink, fine-tune & build	التصغير والضبط الدقيق والبناء
+Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	الوضع البسيط يُبقي الأدوات اليومية هادئة ومركّزة؛ المتقدم يفتح جميع الواجهات الـ 92 وأدوات المحترفين.
+Skip for now	تخطي الآن
+Skip setup	تخطي الإعداد
+Skip this version	تخطّي هذا الإصدار
+Snap layers together visually to see how depth and width change model size.	ركّب الطبقات معًا بصريًا لترى كيف يغيّر العمق والعرض حجم النموذج.
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	رصّ الكتل البرمجية لتصميم شبكتك العصبية وشاهد فورًا عدد معاملاتها وحجم الذاكرة.
+Start ModelDive in	بدء ModelDive في
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	ابدأ خلال ثوانٍ بالذكاء الاصطناعي التجريبي المدمج دون إنترنت — شاهد الكلمات تتحول إلى رموز وتابع التوقعات الحية واستكشف أكثر من 100 درس بصري بلا إعداد.
+Start learning ML & AI — step by step	ابدأ تعلّم الذكاء الاصطناعي — خطوة بخطوة
+Start screen	شاشة البداية
+Start with plain-English animated concept cards — click any ML term to see how it works.	ابدأ ببطاقات مفاهيم متحركة بلغة مبسّطة — انقر أي مصطلح لتشاهد كيف يعمل.
+Starter Transformer (Demo)	محوّل ابتدائي (تجريبي)
+Steady	متوازن
+Step through neural network equations at Beginner level with plain explanations.	تتبّع معادلات الشبكة العصبية بمستوى المبتدئين وبشروحات واضحة.
+Stream remote models straight from the Hugging Face Hub	بثّ النماذج البعيدة مباشرة من Hugging Face Hub
+Style & pace	المظهر والسرعة
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	بدّل التطبيق بالكامل بين البسيط (هادئ بالأدوات الأساسية) والمتقدم (جميع الواجهات الـ 92 وأدوات المحترفين)
+Switch to Advanced layout	التبديل إلى التخطيط المتقدم
+Switch to Simple layout	التبديل إلى التخطيط البسيط
+Taking a course or self-studying — interactive visuals & intuition	تدرس مقررًا أو تتعلّم ذاتيًا — مرئيات تفاعلية وحدس واضح
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	تحدث مباشرة مع النموذج على جهازك. إبداع أقل يعطي حقائق ثابتة؛ وأعلى يعطي أفكارًا أوسع.
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	يتضمن هذا الإصدار ميزات جديدة وتحسينات وإصلاحات للأخطاء. انقر «عرض على GitHub» للتفاصيل الكاملة.
+This shapes your Simple sidebar and home page so the tools you need are front and centre.	هذا يشكّل الشريط الجانبي البسيط والصفحة الرئيسية لتكون أدواتك أمامك مباشرة.
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	التدريب يحرّك الأوزان بخطوات صغيرة لتقليل خطأ التوقع (الخسارة). شاهد منحنى الخسارة ينخفض.
+Try Chat	جرّب المحادثة
+Try with Instant Demo AI	جرّب الذكاء الاصطناعي التجريبي الفوري
+Tune your style & comfort	اضبط المظهر والراحة
+Tunes explanation depth, beginner guides, and live token speed.	يضبط عمق الشروحات وأدلة المبتدئين وسرعة الرموز الحية.
+Type any sentence and watch text turn into numeric tokens	اكتب أي جملة وشاهد النص يتحول إلى رموز رقمية
+Type any sentence to see how an AI splits text into numbered token pieces.	اكتب أي جملة لترى كيف يقسم الذكاء الاصطناعي النص إلى قطع رمزية مرقّمة.
+Understand AI from the inside out	افهم الذكاء الاصطناعي من الداخل إلى الخارج
+Update	تحديث
+Update now	تحديث الآن
+Update v{}	تحديث v{}
+View on GitHub	عرض على GitHub
+Visual Glossary	القاموس المصوّر
+Watch Live	المشاهدة الحية
+Watch an AI Think Live	شاهد ذكاءً اصطناعيًا يفكر مباشرة
+Watch app tour	شاهد جولة التطبيق
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	شاهد الانحدار التدرجي والطبقات العصبية وخوارزميات تعلّم الآلة تنبض بالحياة — دون تنزيلات
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	شاهد النموذج يتوقع كلمة واحدة كل مرة — الأشرطة الأطول تعني ثقة أكبر بتلك الكلمة.
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	سنضبط الشروحات والتخطيط والسرعة بما يناسبك — ويمكنك تغيير أي شيء في أي وقت.
+What would you like to do first?	ماذا تود أن تفعل أولًا؟
+What's new	ما الجديد
+Where ModelDive opens when you launch it without a model file.	الشاشة التي يفتح عليها ModelDive عند تشغيله دون ملف نموذج.
+Workspace layout	تخطيط مساحة العمل
+Workspace modules	وحدات مساحة العمل
+Your workspace is ready	مساحة عملك جاهزة
+space plays and pauses · ← → step · Home / End jump · 1–{} switch views	المسافة للتشغيل والإيقاف · ← → خطوة · Home / End انتقال · 1–{} تبديل العروض
+v{} → v{}	v{} ← v{}
+{} / {} completed	{} / {} مكتمل
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O فتح نموذج · ⌘K البحث في كل شيء · ⇧⌘A بسيط/متقدم · ⌘\\ تبديل العرض المقسوم · ⌘1–9 الانتقال لواجهة · ⌘J إظهار أو إخفاء المساعد

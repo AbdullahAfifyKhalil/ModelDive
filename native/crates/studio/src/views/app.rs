@@ -129,16 +129,101 @@ impl View for Settings {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         let r = super::header(ui, r, &tr("Settings"), &tr("Saved on this computer as you change them."));
-        if let Some(i) = crate::components::segmented_fit(ui, ui.at(r, 0.0, r.w.min(640.0), r.y, 30.0), &SECTIONS, self.section) {
-            self.section = i;
+        let advanced = ctx.settings.is_advanced();
+        // Simple mode keeps Settings focused on the 3 everyday sections; Advanced exposes all 6.
+        let simple_idx: [usize; 3] = [0, 3, 5];
+        let simple_labels: [&str; 3] = [SECTIONS[0], SECTIONS[3], SECTIONS[5]];
+        let show_simple_tabs = !advanced && simple_idx.contains(&self.section);
+        let tab_slice: &[&str] = if show_simple_tabs { &simple_labels } else { &SECTIONS };
+        let active_tab = if show_simple_tabs {
+            simple_idx.iter().position(|&i| i == self.section).unwrap_or(0)
+        } else {
+            self.section
+        };
+        if let Some(i) = crate::components::segmented_fit(ui, ui.at(r, 0.0, r.w.min(if show_simple_tabs { 380.0 } else { 640.0 }), r.y, 30.0), tab_slice, active_tab) {
+            self.section = if show_simple_tabs { simple_idx[i] } else { i };
             self.message = None;
         }
         let body = r.pad(0.0, 48.0, 0.0, if self.message.is_some() { 42.0 } else { 0.0 });
         match self.section {
             0 => {
                 let s = &mut ctx.settings;
+                let mut open_wizard = false;
+                let mut check_updates_now = false;
+                let checking_upd = ctx.update.check.is_some();
+                let downloading_upd = ctx.update.download.is_some();
+                let avail_upd = ctx.update.visible_update(s).map(|r| r.version.clone());
                 ui.scroll(id("settings-general"), body, |ui, area| {
                     let mut y = area.y;
+                    let c = row(ui, &mut y, area, &tr("Workspace layout"), &tr("Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls."), 30.0);
+                    let dw = crate::components::disclosure_width(ui).min(c.w);
+                    crate::components::disclosure_toggle(ui, ui.at(c, 0.0, dw, c.y, 30.0), &mut s.advanced_controls);
+
+                    let c = row(ui, &mut y, area, &tr("Experience"), &tr("Tunes explanation depth, beginner guides, and live token speed."), 30.0);
+                    let exp_names: Vec<String> = settings::Experience::ALL.iter().map(|e| tr(e.label())).collect();
+                    if let Some(i) = ui.dropdown(id("set-exp"), ui.at(c, 0.0, c.w.min(280.0), c.y, 30.0), &exp_names, s.experience.index()) {
+                        s.experience = settings::Experience::from_index(i);
+                    }
+
+                    let c = row(ui, &mut y, area, &tr("Goal"), &tr("Shapes your Simple sidebar, Learning Path, and Home workflows."), 30.0);
+                    let goal_names: Vec<String> = settings::UserGoal::ALL.iter().map(|g| tr(g.label())).collect();
+                    if let Some(i) = ui.dropdown(id("set-goal"), ui.at(c, 0.0, c.w.min(280.0), c.y, 30.0), &goal_names, s.goal.index()) {
+                        s.goal = settings::UserGoal::from_index(i);
+                    }
+
+                    // Pre-measure exact wrapped height of Workspace modules pills so there is no gap or overlap at any width.
+                    let col_w = (area.w * 0.42).clamp(130.0, 250.0);
+                    let ctrl_w = (area.w - col_w).clamp(80.0, 460.0);
+                    let mut sim_x = 0.0f32;
+                    let mut sim_y = 0.0f32;
+                    for m in settings::WorkspaceModule::ALL {
+                        let lbl = tr(m.short());
+                        let pw = crate::components::pill_width(ui, &lbl).min(ctrl_w);
+                        if sim_x > 0.0 && sim_x + pw > ctrl_w {
+                            sim_x = 0.0;
+                            sim_y += 30.0;
+                        }
+                        sim_x += pw + 6.0;
+                    }
+                    let mod_h = sim_y + 26.0;
+                    let c = row(ui, &mut y, area, &tr("Workspace modules"), &tr("Choose which toolkits stay visible in Simple mode and on Home."), mod_h);
+                    let mut mx = 0.0f32;
+                    let mut my = 0.0f32;
+                    for m in settings::WorkspaceModule::ALL {
+                        let lbl = tr(m.short());
+                        let pw = crate::components::pill_width(ui, &lbl).min(c.w);
+                        if mx > 0.0 && mx + pw > c.w {
+                            mx = 0.0;
+                            my += 30.0;
+                        }
+                        let active = s.has_module(m);
+                        let tip = tr(m.subtitle());
+                        if crate::components::small_pill(ui, ui.at(c, mx, pw, c.y + my, 24.0), &lbl, active, Some(&tip)) {
+                            s.toggle_module(m);
+                        }
+                        mx += pw + 6.0;
+                    }
+
+                    let c = row(ui, &mut y, area, &tr("Start screen"), &tr("Where ModelDive opens when you launch it without a model file."), 30.0);
+                    let start_names: Vec<String> = settings::START_VIEWS
+                        .iter()
+                        .map(|v| crate::lang::tr_dyn(crate::shell::sidebar::display_name(v)))
+                        .collect();
+                    let start_cur = settings::START_VIEWS.iter().position(|v| *v == s.effective_start_view()).unwrap_or(0);
+                    if let Some(i) = ui.dropdown(id("set-start-view"), ui.at(c, 0.0, c.w.min(280.0), c.y, 30.0), &start_names, start_cur) {
+                        s.start_view = settings::START_VIEWS[i].to_string();
+                    }
+
+                    let c = row(ui, &mut y, area, &tr("Beginner guides"), &tr("Show a calm plain-English explanation strip at the top of key views in Simple mode."), 24.0);
+                    ui.checkbox(ui.at(c, 0.0, c.w.min(360.0), c.y, 24.0), &tr("Show plain-English beginner guides inside views"), &mut s.learning_hints);
+
+                    let c = row(ui, &mut y, area, &tr("Onboarding"), &tr("Re-run the customisation wizard to tune modules, theme, language, and layout."), 30.0);
+                    let wiz_l = tr("Personalise workspace");
+                    let wiz_w = ui.button_width(&wiz_l).clamp(140.0, c.w);
+                    if ui.button(ui.at(c, 0.0, wiz_w, c.y, 30.0), &wiz_l, ButtonKind::Normal) {
+                        open_wizard = true;
+                    }
+
                     let c = row(ui, &mut y, area, &tr("Language"), &tr("The interface's language. Right-to-left languages mirror the layout."), 30.0);
                     let names: Vec<String> = crate::lang::LANGUAGES.iter().map(|l| l.native.to_string()).collect();
                     let cur = crate::lang::LANGUAGES.iter().position(|l| l.code == crate::lang::code()).unwrap_or(0);
@@ -157,15 +242,51 @@ impl View for Settings {
                     let c = row(ui, &mut y, area, &tr("Recent models"), &tr("How many recently opened models the start page lists."), 24.0);
                     let mut v = s.recent_limit as f32;
                     let sw = (c.w - 70.0).clamp(60.0, 220.0);
-                    ui.slider(id("set-recent"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 1.0, 30.0);
-                    s.recent_limit = v.round() as usize;
+                    if ui.slider(id("set-recent"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 1.0, 30.0) {
+                        s.recent_limit = v.round() as usize;
+                    }
                     ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(36.0), c.y, 24.0), &s.recent_limit.to_string(), 13.0, Font::Mono, t.ink2);
-                    let c = row(ui, &mut y, area, &tr("Automatic updates"), &tr("Check GitHub Releases once a day for newer desktop versions of ModelDive."), 24.0);
-                    ui.checkbox(ui.at(c, 0.0, c.w.min(360.0), c.y, 24.0), &tr("Check for updates automatically"), &mut s.auto_update_check);
+                    let btn_lbl = if checking_upd {
+                        tr("Checking GitHub Releases…")
+                    } else if let Some(ver) = &avail_upd {
+                        trf("Update v{}", &[ver])
+                    } else {
+                        tr("Check for updates")
+                    };
+                    let bw = ui.button_width(&btn_lbl).clamp(112.0, 180.0);
+                    let chk_lbl = tr("Check for updates automatically");
+                    let chk_w = (ui.text_width(&chk_lbl, 13.0, Font::Regular) + 32.0).clamp(160.0, 290.0);
+                    let upd_wrap = ctrl_w < chk_w + bw + 10.0;
+                    let c = row(ui, &mut y, area, &tr("Automatic updates"), &tr("Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive."), if upd_wrap { 64.0 } else { 30.0 });
+                    ui.checkbox(ui.at(c, 0.0, chk_w.min(c.w), c.y + 3.0, 24.0), &chk_lbl, &mut s.auto_update_check);
+                    let btn_r = if upd_wrap {
+                        ui.at(c, 0.0, bw.min(c.w), c.y + 34.0, 28.0)
+                    } else {
+                        ui.at(c, chk_w + 10.0, bw.min((c.w - chk_w - 10.0).max(80.0)), c.y, 28.0)
+                    };
+                    if ui.button_enabled(
+                        btn_r,
+                        &btn_lbl,
+                        if avail_upd.is_some() { ButtonKind::Primary } else { ButtonKind::Ghost },
+                        !checking_upd && !downloading_upd,
+                    ) {
+                        check_updates_now = true;
+                    }
                     let c = row(ui, &mut y, area, &tr("Keyboard"), "", 24.0);
-                    let kh = ui.paragraph(ui.at(c, 0.0, c.w, c.y + 3.0, 120.0), &crate::lang::shortcuts(&tr("⌘O open a model · ⌘K search everything · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant")), 12.5, Font::Regular, t.ink2);
+                    let kh = ui.paragraph(ui.at(c, 0.0, c.w, c.y + 3.0, 120.0), &crate::lang::shortcuts(&tr("⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant")), 12.5, Font::Regular, t.ink2);
                     (y + kh) - area.y + 12.0
                 });
+                if open_wizard {
+                    crate::shell::onboarding::request_open();
+                }
+                if check_updates_now {
+                    if ctx.update.visible_update(&ctx.settings).is_some() {
+                        ctx.update.modal_open = true;
+                        ctx.update.modal_just_opened = true;
+                    } else {
+                        ctx.update.request_check = true;
+                    }
+                }
             }
             1 => {
                 let s = &mut ctx.settings;
@@ -176,21 +297,23 @@ impl View for Settings {
                     let sw = (c.w - 86.0).clamp(60.0, 220.0);
                     if cores > 1 {
                         let mut v = if s.threads == 0 { cores as f32 } else { s.threads.min(cores) as f32 };
-                        ui.slider(id("set-threads"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 1.0, cores as f32);
-                        let n = v.round() as usize;
-                        s.threads = if n >= cores { 0 } else { n.max(1) };
+                        if ui.slider(id("set-threads"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 1.0, cores as f32) {
+                            let n = v.round() as usize;
+                            s.threads = if n >= cores { 0 } else { n.max(1) };
+                        }
                         ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(40.0), c.y, 24.0), &if s.threads == 0 { trf("all {}", &[&cores]) } else { s.threads.to_string() }, 13.0, Font::Mono, t.ink2);
                     } else {
                         s.threads = 0;
                         ui.label(ui.at(c, 0.0, c.w.min(160.0), c.y, 24.0), &trf("all {}", &[&cores]), 13.0, Font::Mono, t.ink2);
                     }
                     let c = row(ui, &mut y, area, &tr("Temperature"), &tr("Default randomness for writing (0 always picks the likeliest token)."), 24.0);
-                    ui.slider(id("set-temp"), ui.at(c, 0.0, sw, c.y, 24.0), &mut s.temperature, 0.0, 1.5);
+                    ui.slider(id("set-temp"), ui.at(c, 0.0, sw, c.y, 24.0), &mut s.temperature, 0.0, 2.0);
                     ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(40.0), c.y, 24.0), &format!("{:.2}", s.temperature), 13.0, Font::Mono, t.ink2);
                     let c = row(ui, &mut y, area, &tr("Longest answer"), &tr("The most tokens a single answer may run to."), 24.0);
                     let mut v = s.max_tokens as f32;
-                    ui.slider(id("set-max"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 16.0, 4096.0);
-                    s.max_tokens = ((v / 16.0).round() as usize * 16).clamp(16, 4096);
+                    if ui.slider(id("set-max"), ui.at(c, 0.0, sw, c.y, 24.0), &mut v, 16.0, 4096.0) {
+                        s.max_tokens = ((v / 16.0).round() as usize * 16).clamp(16, 4096);
+                    }
                     ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(40.0), c.y, 24.0), &s.max_tokens.to_string(), 13.0, Font::Mono, t.ink2);
                     y - area.y + 12.0
                 });
@@ -315,6 +438,19 @@ impl View for Settings {
                             msg = Some((tr("Copied"), false));
                         }
                     }
+                    let c = row(ui, &mut y, area, &tr("Hub cache"), &tr("Maximum local disk space used to cache streamed Hugging Face weights."), 24.0);
+                    let sw = (c.w - 86.0).clamp(60.0, 220.0);
+                    let mut cache_mb = (s.hub_cache_mb as f32).clamp(256.0, 32768.0);
+                    if ui.slider(id("set-hub-cache"), ui.at(c, 0.0, sw, c.y, 24.0), &mut cache_mb, 256.0, 32768.0) {
+                        s.hub_cache_mb = ((cache_mb / 256.0).round() as usize * 256).clamp(256, 32768);
+                        s.apply_hub();
+                    }
+                    let cache_lbl = if s.hub_cache_mb >= 1024 {
+                        format!("{:.1} GB", s.hub_cache_mb as f64 / 1024.0)
+                    } else {
+                        format!("{} MB", s.hub_cache_mb)
+                    };
+                    ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(48.0), c.y, 24.0), &cache_lbl, 13.0, Font::Mono, t.ink2);
                     let c = row(ui, &mut y, area, &tr("Settings folder"), "", 30.0);
                     let dir = settings::dir().display().to_string();
                     let show_l = tr("Show");
@@ -488,8 +624,12 @@ impl Settings {
                 ApiKind::Anthropic => 1,
                 ApiKind::Local => 2,
             };
-            if let Some(i) = crate::components::segmented_fit(ui, ui.at(rr, 0.0, rr.w, rr.y, 30.0), &kinds, k) {
-                kind = [ApiKind::OpenAi, ApiKind::Anthropic, ApiKind::Local][i];
+            if custom {
+                if let Some(i) = crate::components::segmented_fit(ui, ui.at(rr, 0.0, rr.w, rr.y, 30.0), &kinds, k) {
+                    kind = [ApiKind::OpenAi, ApiKind::Anthropic, ApiKind::Local][i];
+                }
+            } else {
+                ui.label(rr, &crate::lang::tr_dyn(kinds[k]), 13.0, Font::Regular, t.ink2);
             }
             if kind != ApiKind::Local {
                 let rr = field(ui, &mut y, &tr("Address"));
@@ -720,10 +860,11 @@ impl View for About {
         let downloading = ctx.update.download.is_some();
         let restarting = ctx.update.restart_at.is_some();
         let dl_prog = ctx.update.download.as_ref().map(|j| j.progress.get());
-        let update_info = ctx.update.info.clone();
+        let update_info = ctx.update.visible_update(&ctx.settings).cloned();
         let update_status = ctx.update.status.clone();
         let mut start_check = false;
         let mut start_download: Option<crate::updater::ReleaseInfo> = None;
+        let mut open_update_modal = false;
         let mut cancel_download = false;
         ui.scroll(id("about-scroll"), r.pad(0.0, 28.0, 0.0, 0.0), |ui, area| {
             let w = area.w.min(620.0);
@@ -742,66 +883,63 @@ impl View for About {
             ui.paragraph(Rect::new(x, y, w, h + 10.0), text, 13.5, Font::Regular, t.ink2);
             y += h + 16.0;
             let tour_lbl = format!("▶ {}", tr("Take the app tour"));
+            let setup_lbl = tr("Personalise workspace");
             let intro_lbl = format!("✦ {}", tr("Replay intro"));
             let imp_lbl = format!("↓ {}", tr("Import"));
             let exp_lbl = format!("↑ {}", tr("Export"));
             let tour_w = ui.button_width(&tour_lbl).max(148.0);
+            let setup_w = ui.button_width(&setup_lbl).max(148.0);
             let intro_w = ui.button_width(&intro_lbl).max(118.0);
             let imp_w = ui.button_width(&imp_lbl).max(94.0);
             let exp_w = ui.button_width(&exp_lbl).max(94.0);
             let gap = 10.0;
-            let row_w = tour_w + intro_w + imp_w + exp_w + gap * 3.0;
-            if row_w <= w {
-                let bx = x + (w - row_w) * 0.5;
+            let top_pair_w = tour_w + setup_w + gap;
+            if top_pair_w <= w {
+                let bx = x + (w - top_pair_w) * 0.5;
                 if ui.button(Rect::new(bx, y, tour_w, 32.0), &tour_lbl, ButtonKind::Primary) {
                     crate::shell::tour::request_open();
                 }
-                let x1 = bx + tour_w + gap;
-                if ui.button(Rect::new(x1, y, intro_w, 32.0), &intro_lbl, ButtonKind::Ghost) {
-                    crate::shell::intro::request_play();
+                if ui.button(Rect::new(bx + tour_w + gap, y, setup_w, 32.0), &setup_lbl, ButtonKind::Normal) {
+                    crate::shell::onboarding::request_open();
                 }
-                let x2 = x1 + intro_w + gap;
-                if ui.button(Rect::new(x2, y, imp_w, 32.0), &imp_lbl, ButtonKind::Ghost) {
-                    crate::shell::port::request_open(crate::shell::port::Tab::Import);
-                }
-                let x3 = x2 + imp_w + gap;
-                if ui.button(Rect::new(x3, y, exp_w, 32.0), &exp_lbl, ButtonKind::Ghost) {
-                    crate::shell::port::request_open(crate::shell::port::Tab::Export);
-                }
-                y += 48.0;
+                y += 40.0;
             } else {
                 if ui.button(Rect::new(x + (w - tour_w) * 0.5, y, tour_w, 32.0), &tour_lbl, ButtonKind::Primary) {
                     crate::shell::tour::request_open();
                 }
-                y += 40.0;
-                let sub_w = intro_w + imp_w + exp_w + gap * 2.0;
-                if sub_w <= w {
-                    let sx = x + (w - sub_w) * 0.5;
-                    if ui.button(Rect::new(sx, y, intro_w, 32.0), &intro_lbl, ButtonKind::Ghost) {
-                        crate::shell::intro::request_play();
-                    }
-                    if ui.button(Rect::new(sx + intro_w + gap, y, imp_w, 32.0), &imp_lbl, ButtonKind::Ghost) {
-                        crate::shell::port::request_open(crate::shell::port::Tab::Import);
-                    }
-                    if ui.button(Rect::new(sx + intro_w + imp_w + gap * 2.0, y, exp_w, 32.0), &exp_lbl, ButtonKind::Ghost) {
-                        crate::shell::port::request_open(crate::shell::port::Tab::Export);
-                    }
-                    y += 48.0;
-                } else {
-                    if ui.button(Rect::new(x + (w - intro_w) * 0.5, y, intro_w, 32.0), &intro_lbl, ButtonKind::Ghost) {
-                        crate::shell::intro::request_play();
-                    }
-                    y += 40.0;
-                    let pair_w = imp_w + exp_w + gap;
-                    let px0 = x + (w - pair_w) * 0.5;
-                    if ui.button(Rect::new(px0, y, imp_w, 32.0), &imp_lbl, ButtonKind::Ghost) {
-                        crate::shell::port::request_open(crate::shell::port::Tab::Import);
-                    }
-                    if ui.button(Rect::new(px0 + imp_w + gap, y, exp_w, 32.0), &exp_lbl, ButtonKind::Ghost) {
-                        crate::shell::port::request_open(crate::shell::port::Tab::Export);
-                    }
-                    y += 48.0;
+                y += 38.0;
+                if ui.button(Rect::new(x + (w - setup_w) * 0.5, y, setup_w, 32.0), &setup_lbl, ButtonKind::Normal) {
+                    crate::shell::onboarding::request_open();
                 }
+                y += 40.0;
+            }
+            let sub_w = intro_w + imp_w + exp_w + gap * 2.0;
+            if sub_w <= w {
+                let sx = x + (w - sub_w) * 0.5;
+                if ui.button(Rect::new(sx, y, intro_w, 32.0), &intro_lbl, ButtonKind::Ghost) {
+                    crate::shell::intro::request_play();
+                }
+                if ui.button(Rect::new(sx + intro_w + gap, y, imp_w, 32.0), &imp_lbl, ButtonKind::Ghost) {
+                    crate::shell::port::request_open(crate::shell::port::Tab::Import);
+                }
+                if ui.button(Rect::new(sx + intro_w + imp_w + gap * 2.0, y, exp_w, 32.0), &exp_lbl, ButtonKind::Ghost) {
+                    crate::shell::port::request_open(crate::shell::port::Tab::Export);
+                }
+                y += 48.0;
+            } else {
+                if ui.button(Rect::new(x + (w - intro_w) * 0.5, y, intro_w, 32.0), &intro_lbl, ButtonKind::Ghost) {
+                    crate::shell::intro::request_play();
+                }
+                y += 40.0;
+                let pair_w = imp_w + exp_w + gap;
+                let px0 = x + (w - pair_w) * 0.5;
+                if ui.button(Rect::new(px0, y, imp_w, 32.0), &imp_lbl, ButtonKind::Ghost) {
+                    crate::shell::port::request_open(crate::shell::port::Tab::Import);
+                }
+                if ui.button(Rect::new(px0 + imp_w + gap, y, exp_w, 32.0), &exp_lbl, ButtonKind::Ghost) {
+                    crate::shell::port::request_open(crate::shell::port::Tab::Export);
+                }
+                y += 48.0;
             }
             // Seamless Software Updates strip between clean hairline dividers (no heavy box).
             ui.divider_h(x, x + w, y);
@@ -834,15 +972,24 @@ impl View for About {
                     cancel_download = true;
                 }
             } else if let Some(rel) = &update_info {
-                let dl_lbl = trf("Install & restart v{}", &[&rel.version]);
+                let can_auto = rel.can_auto_install();
+                let dl_lbl = if can_auto {
+                    trf("Install & restart v{}", &[&rel.version])
+                } else {
+                    tr("Download on GitHub")
+                };
                 let dl_w = ui.button_width(&dl_lbl).clamp(150.0, 260.0);
                 if ui.button_enabled(ui.at(ucard, 0.0, dl_w, ucard.y + 48.0, 28.0), &dl_lbl, ButtonKind::Primary, !downloading && !restarting) {
-                    start_download = Some(rel.clone());
+                    if can_auto {
+                        start_download = Some(rel.clone());
+                    } else {
+                        modeldive_ui::sys::reveal(&rel.html_url);
+                    }
                 }
                 let notes_lbl = tr("Release notes");
                 let nw = ui.button_width(&notes_lbl).clamp(96.0, 140.0);
                 if ui.button(ui.at(ucard, dl_w + 8.0, nw, ucard.y + 48.0, 28.0), &notes_lbl, ButtonKind::Ghost) {
-                    modeldive_ui::sys::reveal(&rel.html_url);
+                    open_update_modal = true;
                 }
             }
             y += ucard_h + 14.0;
@@ -856,20 +1003,42 @@ impl View for About {
             let ink = t.ink;
             logo.draw(ui.canvas, Rect::new(x + (w - logo_w) / 2.0, y, logo_w, logo_h), ink);
             y += logo_h + 18.0;
-            // Clickable website links (ModelDive product page & Afify Enterprises).
+            // Clickable website & repository links (ModelDive product page, Afify Enterprises, GitHub).
             let site_lbl = "afify.co/modeldive";
             let home_lbl = "afify.co";
+            let gh_lbl = "GitHub";
             let sw = ui.text_width(site_lbl, 13.0, Font::Medium) + 20.0;
             let hw = ui.text_width(home_lbl, 13.0, Font::Medium) + 20.0;
+            let gw = ui.text_width(gh_lbl, 13.0, Font::Medium) + 20.0;
             let gap = 10.0;
-            let lx = x + (w - (sw + gap + hw)) / 2.0;
-            if ui.button(Rect::new(lx, y, sw, 28.0), site_lbl, ButtonKind::Link) {
-                modeldive_ui::sys::reveal("https://afify.co/modeldive");
+            let total_links_w = sw + gap + hw + gap + gw;
+            if total_links_w <= w {
+                let lx = x + (w - total_links_w) / 2.0;
+                if ui.button(Rect::new(lx, y, sw, 28.0), site_lbl, ButtonKind::Link) {
+                    modeldive_ui::sys::reveal("https://afify.co/modeldive");
+                }
+                if ui.button(Rect::new(lx + sw + gap, y, hw, 28.0), home_lbl, ButtonKind::Link) {
+                    modeldive_ui::sys::reveal("https://afify.co");
+                }
+                if ui.button(Rect::new(lx + sw + gap + hw + gap, y, gw, 28.0), gh_lbl, ButtonKind::Link) {
+                    modeldive_ui::sys::reveal("https://github.com/AbdullahAfifyKhalil/ModelDive");
+                }
+                y += 38.0;
+            } else {
+                let pair_w = sw + gap + hw;
+                let lx = x + (w - pair_w) / 2.0;
+                if ui.button(Rect::new(lx, y, sw, 28.0), site_lbl, ButtonKind::Link) {
+                    modeldive_ui::sys::reveal("https://afify.co/modeldive");
+                }
+                if ui.button(Rect::new(lx + sw + gap, y, hw, 28.0), home_lbl, ButtonKind::Link) {
+                    modeldive_ui::sys::reveal("https://afify.co");
+                }
+                y += 32.0;
+                if ui.button(Rect::new(x + (w - gw) / 2.0, y, gw, 28.0), gh_lbl, ButtonKind::Link) {
+                    modeldive_ui::sys::reveal("https://github.com/AbdullahAfifyKhalil/ModelDive");
+                }
+                y += 36.0;
             }
-            if ui.button(Rect::new(lx + sw + gap, y, hw, 28.0), home_lbl, ButtonKind::Link) {
-                modeldive_ui::sys::reveal("https://afify.co");
-            }
-            y += 38.0;
             let foot = tr("Built in Rust, with no third-party code: its own engine, file readers, chat templates and interface.");
             for line in ui.text.wrap(&foot, w, 11.5, Font::Regular, ui.canvas.scale) {
                 ui.label_center(Rect::new(x, y, w, 17.0), &line, 11.5, Font::Regular, t.muted);
@@ -881,6 +1050,10 @@ impl View for About {
         });
         if start_check {
             ctx.update.request_check = true;
+        }
+        if open_update_modal {
+            ctx.update.modal_open = true;
+            ctx.update.modal_just_opened = true;
         }
         if let Some(rel) = start_download {
             ctx.update.request_download = Some(rel);

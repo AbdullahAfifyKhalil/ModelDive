@@ -15,7 +15,7 @@ use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{ButtonKind, Font, Ui};
 
 use super::{error, segmented, stat, ActionSpec, Section, View};
-use crate::components::{act, disclosure_toggle, disclosure_width, pill_width, small_pill};
+use crate::components::{act, pill_width, small_pill};
 use crate::jobs::Job;
 use crate::lang::{mark, tr, tr_dyn, trf};
 use crate::{Ctx, ModelKind};
@@ -1086,18 +1086,12 @@ impl View for Convert {
         }
         let words: Vec<String> = TABS.iter().map(|t| tr(t)).collect();
         let names: Vec<&str> = words.iter().map(String::as_str).collect();
-        let dw = disclosure_width(ui).min(body.w * 0.35);
-        let tabs_w = (body.w - dw - 12.0).clamp(160.0, 760.0);
+        self.advanced = ctx.settings.is_advanced();
+        let tabs_w = body.w.clamp(160.0, 760.0);
         if let Some(k) = act::tabs(ui, "tab", ui.at(body, 0.0, tabs_w, body.y, 30.0), &names, self.tab) {
             self.tab = k;
             self.output_custom = false;
             self.output = self.default_output();
-        }
-        self.advanced = ctx.settings.advanced_controls;
-        disclosure_toggle(ui, ui.at(body, body.w - dw, dw, body.y + 1.0, 28.0), &mut self.advanced);
-        if self.advanced != ctx.settings.advanced_controls {
-            ctx.settings.advanced_controls = self.advanced;
-            ctx.settings.save_async();
         }
         let y = body.y + 44.0;
         // The running job (any tab) sits on top with its progress and Cancel.
@@ -1106,16 +1100,18 @@ impl View for Convert {
             let (k, msg) = job.progress.get();
             let card = Rect::new(body.x, top, body.w, 64.0);
             ui.card(card);
-            let label = job.progress.get().1;
-            let _ = label;
-            ui.label(Rect::new(card.x + 14.0, card.y + 8.0, card.w - 140.0, 20.0), &format!("{} — {:.0}%", tr_dyn(&self.job_op_title()), k * 100.0), 13.0, Font::Medium, t.ink);
-            ui.progress(Rect::new(card.x + 14.0, card.y + 34.0, card.w - 150.0, 8.0), k);
-            ui.label(Rect::new(card.x + 14.0, card.y + 44.0, card.w - 150.0, 18.0), &msg, 11.0, Font::Mono, t.muted);
-            if act::button(ui, "cancel", Rect::new(card.right() - 120.0, card.y + 16.0, 104.0, 32.0), &tr("Cancel"), ButtonKind::Normal) {
+            let cancel_w = 104.0f32.min((card.w * 0.28).max(74.0));
+            let watch_w = if !self.output.is_empty() && card.w >= 460.0 { 122.0 } else { 0.0 };
+            let btns_w = cancel_w + if watch_w > 0.0 { watch_w + 10.0 } else { 0.0 } + 24.0;
+            let bar_w = (card.w - btns_w - 14.0).max(40.0);
+            ui.label(ui.at(card, 14.0, bar_w, card.y + 8.0, 20.0), &format!("{} — {:.0}%", tr_dyn(&self.job_op_title()), k * 100.0), 13.0, Font::Medium, t.ink);
+            ui.progress(ui.at(card, 14.0, bar_w, card.y + 34.0, 8.0), k);
+            ui.label(ui.at(card, 14.0, bar_w, card.y + 44.0, 18.0), &msg, 11.0, Font::Mono, t.muted);
+            if act::button(ui, "cancel", ui.at(card, card.w - 14.0 - cancel_w, cancel_w, card.y + 16.0, 32.0), &tr("Cancel"), ButtonKind::Normal) {
                 job.cancel();
             }
             // The output's file map filling in as it is written.
-            if !self.output.is_empty() && ui.button(Rect::new(card.right() - 250.0, card.y + 16.0, 122.0, 32.0), &tr("Watch live"), ButtonKind::Ghost) {
+            if watch_w > 0.0 && ui.button(ui.at(card, card.w - 14.0 - cancel_w - 10.0 - watch_w, watch_w, card.y + 16.0, 32.0), &tr("Watch live"), ButtonKind::Ghost) {
                 ctx.open_in("Architecture map", crate::workspace::Target::new().action("watch", modeldive_core::obj! { "path" => self.output.as_str() }));
             }
             top += 76.0;
@@ -1124,9 +1120,11 @@ impl View for Convert {
             match &r {
                 Ok(j) => {
                     let line = summary_line(&op, j);
-                    ui.label(Rect::new(card.x, card.y + 8.0, card.w - 180.0, 22.0), &line, 12.5, Font::Regular, t.good);
+                    let show_measure = op == "quantize" || op == "mlx" || op == "hfquant";
+                    let mw = if show_measure { 170.0f32.min((card.w * 0.36).max(90.0)) } else { 0.0 };
+                    ui.label(ui.at(card, 0.0, (card.w - mw - 10.0).max(40.0), card.y + 8.0, 22.0), &line, 12.5, Font::Regular, t.good);
                     // After a quantisation, the fidelity check is one click away (the paths are set).
-                    if (op == "quantize" || op == "mlx" || op == "hfquant") && act::button(ui, "fidelity", Rect::new(card.right() - 170.0, card.y + 4.0, 170.0, 30.0), &tr("Measure"), ButtonKind::Primary) {
+                    if show_measure && act::button(ui, "fidelity", ui.at(card, card.w - mw, mw, card.y + 4.0, 30.0), &tr("Measure"), ButtonKind::Primary) {
                         self.act(ctx, "fidelity", &Json::object());
                     }
                 }

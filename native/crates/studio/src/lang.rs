@@ -138,7 +138,7 @@ pub fn shortcuts(s: &str) -> String {
 
 fn parse(text: &str) -> HashMap<String, String> {
     text.lines()
-        .filter(|l| !l.starts_with('#') || l.contains('\t'))
+        .filter(|l| !l.starts_with("# ") && (!l.starts_with('#') || l.contains('\t')))
         .filter_map(|l| {
             let (k, v) = l.split_once('\t')?;
             // Preserve intentional leading/trailing spaces (e.g. " · {} new") while ignoring empty values.

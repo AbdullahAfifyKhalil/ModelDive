@@ -510,6 +510,7 @@ const XBufferOverflow: Status = -1;
 // Keysyms.
 const XK_BackSpace: KeySym = 0xff08;
 const XK_Tab: KeySym = 0xff09;
+const XK_ISO_Left_Tab: KeySym = 0xfe20;
 const XK_Return: KeySym = 0xff0d;
 const XK_Escape: KeySym = 0xff1b;
 const XK_Home: KeySym = 0xff50;
@@ -521,6 +522,15 @@ const XK_Page_Up: KeySym = 0xff55;
 const XK_Page_Down: KeySym = 0xff56;
 const XK_End: KeySym = 0xff57;
 const XK_KP_Enter: KeySym = 0xff8d;
+const XK_KP_Home: KeySym = 0xff95;
+const XK_KP_Left: KeySym = 0xff96;
+const XK_KP_Up: KeySym = 0xff97;
+const XK_KP_Right: KeySym = 0xff98;
+const XK_KP_Down: KeySym = 0xff99;
+const XK_KP_Page_Up: KeySym = 0xff9a;
+const XK_KP_Page_Down: KeySym = 0xff9b;
+const XK_KP_End: KeySym = 0xff9c;
+const XK_KP_Delete: KeySym = 0xff9f;
 const XK_F11: KeySym = 0xffc8;
 const XK_Delete: KeySym = 0xffff;
 
@@ -662,10 +672,16 @@ fn paint(p: &mut Platform) {
     p.state.high_contrast = p.settings.high_contrast;
     p.state.reduced_motion = p.settings.reduced_motion;
     p.state.fullscreen = p.fullscreen;
+    p.state.modal_active = false;
     p.state.cursor = None;
     p.state.animating = false;
     p.state.next_wake = None;
     p.state.focus_rect = None;
+    p.state.focus_is_text = false;
+    p.state.focus_at_frame_start = Some(p.state.focus);
+    p.state.popup_alive = false;
+    p.state.window_action = None;
+    p.state.a11y_skip = p.atspi.is_none();
     p.text.next_frame();
     let input = std::mem::take(&mut p.input);
     let began = std::time::Instant::now();
@@ -1025,8 +1041,10 @@ fn selection_notify(p: &mut Platform, se: &XSelectionEvent) {
         let text = String::from_utf8_lossy(&data);
         p.input.dropped.extend(crate::wayland::parse_uri_list(&text));
         p.dirty = true;
+        send_client(p, source, p.atoms.xdnd_finished, [p.window as c_long, 1, p.atoms.xdnd_action_copy as c_long, 0, 0]);
+    } else {
+        send_client(p, source, p.atoms.xdnd_finished, [p.window as c_long, 0, 0, 0, 0]);
     }
-    send_client(p, source, p.atoms.xdnd_finished, [p.window as c_long, 1, p.atoms.xdnd_action_copy as c_long, 0, 0]);
 }
 
 fn send_client(p: &Platform, to: Window, kind: Atom, data: [c_long; 5]) {
@@ -1350,11 +1368,15 @@ pub(crate) fn start_settings_monitor(wake: std::sync::Arc<WakePipe>) -> (Desktop
                 loop {
                     let r = unsafe { poll(&mut pfd, 1, 1000) };
                     if r < 0 {
-                        continue;
+                        if std::io::Error::last_os_error().kind() == std::io::ErrorKind::Interrupted {
+                            continue;
+                        }
+                        break;
                     }
                     if r == 0 {
-                        // Exit thread cleanly once window/receiver is dropped.
-                        if tx.send(cur).is_err() {
+                        // Exit thread cleanly once the window/receiver has been dropped without
+                        // queueing redundant updates into the channel.
+                        if std::sync::Arc::strong_count(&wake) <= 1 {
                             break;
                         }
                         continue;
@@ -1520,17 +1542,17 @@ fn key_for(sym: KeySym) -> Option<Key> {
     Some(match sym {
         XK_Return | XK_KP_Enter => Key::Enter,
         XK_BackSpace => Key::Backspace,
-        XK_Delete => Key::Delete,
-        XK_Left => Key::Left,
-        XK_Right => Key::Right,
-        XK_Up => Key::Up,
-        XK_Down => Key::Down,
-        XK_Home => Key::Home,
-        XK_End => Key::End,
-        XK_Tab => Key::Tab,
+        XK_Delete | XK_KP_Delete => Key::Delete,
+        XK_Left | XK_KP_Left => Key::Left,
+        XK_Right | XK_KP_Right => Key::Right,
+        XK_Up | XK_KP_Up => Key::Up,
+        XK_Down | XK_KP_Down => Key::Down,
+        XK_Home | XK_KP_Home => Key::Home,
+        XK_End | XK_KP_End => Key::End,
+        XK_Tab | XK_ISO_Left_Tab => Key::Tab,
         XK_Escape => Key::Escape,
-        XK_Page_Up => Key::PageUp,
-        XK_Page_Down => Key::PageDown,
+        XK_Page_Up | XK_KP_Page_Up => Key::PageUp,
+        XK_Page_Down | XK_KP_Page_Down => Key::PageDown,
         _ => return None,
     })
 }
@@ -1666,7 +1688,18 @@ fn handle(p: &mut Platform, e: &XEvent) {
                     String::from_utf8_lossy(&raw).into_owned()
                 }
             };
-            // Track left and right modifier keys individually so releasing one doesn't clear the other.
+            // Reconcile cached modifier bits against X11's authoritative `k.state` mask so a
+            // missed KeyRelease (e.g. during window focus loss) can never stick Ctrl/Shift/Alt,
+            // then record the key being pressed now.
+            if k.state & ShiftMask == 0 {
+                p.mods_held &= !0b00_0011;
+            }
+            if k.state & ControlMask == 0 {
+                p.mods_held &= !0b00_1100;
+            }
+            if k.state & Mod1Mask == 0 {
+                p.mods_held &= !0b11_0000;
+            }
             let raw_sym = unsafe { XLookupKeysym(k, 0) };
             match raw_sym {
                 0xffe1 => p.mods_held |= 1 << 0,

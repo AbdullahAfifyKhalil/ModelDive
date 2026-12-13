@@ -41,6 +41,31 @@ pub fn backend_name() -> &'static str {
     NAME.get_or_init(detect_backend_name)
 }
 
+/// Returns `true` when NVIDIA CUDA cuBLAS is loaded and ready for GPU matrix offload.
+pub fn cuda_available() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        false
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        !gpu_disabled() && cuda::is_available()
+    }
+}
+
+/// Returns the installed NVIDIA CUDA driver version `(major, minor)` from `nvcuda.dll` /
+/// `libcuda.so.1`, even if the CUDA Toolkit / cuBLAS libraries are not installed yet.
+pub fn cuda_driver_version() -> Option<(u32, u32)> {
+    #[cfg(target_os = "macos")]
+    {
+        None
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        cuda::driver_version()
+    }
+}
+
 #[cfg(target_os = "macos")]
 fn detect_backend_name() -> &'static str {
     let has_metal = !gpu_disabled() && metal::is_available();
@@ -362,14 +387,16 @@ mod metal {
             if !slot.0.is_null() && slot.1 >= bytes {
                 return Some(slot.0);
             }
+            // Release the old buffer first so resizing never peaks at 2× unified memory.
+            if !slot.0.is_null() {
+                self.release(slot.0);
+                *slot = (std::ptr::null_mut(), 0);
+            }
             let alloc_bytes = bytes.checked_add(4095).map_or(bytes, |v| v & !4095);
             let f_new: unsafe extern "C" fn(Id, Sel, usize, usize) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
             let new_buf = f_new(self.device, self.sel_new_buf, alloc_bytes, MTL_RESOURCE_STORAGE_MODE_SHARED);
             if new_buf.is_null() {
                 return None;
-            }
-            if !slot.0.is_null() {
-                self.release(slot.0);
             }
             *slot = (new_buf, alloc_bytes);
             Some(new_buf)
@@ -520,12 +547,13 @@ mod metal {
 }
 
 // =================================================================================================
-// Linux & Windows: Dynamic Library Loader (`dlopen` / `LoadLibraryA`)
+// Linux & Windows: Dynamic Library Loader (`dlopen` / `LoadLibraryExW`)
 // =================================================================================================
 
 #[cfg(not(target_os = "macos"))]
 mod dynlib {
     use std::ffi::{c_char, c_void, CStr};
+    use std::path::{Path, PathBuf};
 
     #[cfg(unix)]
     extern "C" {
@@ -538,28 +566,97 @@ mod dynlib {
     #[link(name = "kernel32")]
     extern "system" {
         fn LoadLibraryA(name: *const c_char) -> *mut c_void;
+        fn LoadLibraryExW(name: *const u16, file: *mut c_void, flags: u32) -> *mut c_void;
         fn GetProcAddress(module: *mut c_void, name: *const c_char) -> *mut c_void;
         fn FreeLibrary(module: *mut c_void) -> i32;
     }
 
-    /// Open a single dynamic library by name.
+    /// Open a single dynamic library by name using the OS default search path.
     pub unsafe fn open_one(name: &CStr) -> *mut c_void {
+        open_one_flags(name, false)
+    }
+
+    pub unsafe fn open_one_flags(name: &CStr, global: bool) -> *mut c_void {
         #[cfg(unix)]
         {
-            dlopen(name.as_ptr(), 2 /* RTLD_NOW */)
+            let flags = if global { 2 | 0x100 } else { 2 };
+            dlopen(name.as_ptr(), flags)
         }
         #[cfg(windows)]
         {
+            let _ = global;
             LoadLibraryA(name.as_ptr())
         }
         #[cfg(not(any(unix, windows)))]
         {
-            let _ = name;
+            let _ = (name, global);
             std::ptr::null_mut()
         }
     }
 
-    /// Release a handle opened with [`open_one`].
+    /// Open a dynamic library from an explicit filesystem path.
+    ///
+    /// On Windows this uses `LoadLibraryExW` with `LOAD_WITH_ALTERED_SEARCH_PATH` so sibling
+    /// dependencies (like `cublasLt64_12.dll` next to `cublas64_12.dll`) resolve automatically
+    /// even when the CUDA directory is not on `%PATH%`, and supports Unicode paths.
+    /// On Unix, setting `global = true` loads with `RTLD_GLOBAL` so dependent libraries (such as
+    /// `libcublas.so.*` needing `libcublasLt.so.*`) resolve preloaded siblings without
+    /// `LD_LIBRARY_PATH`.
+    pub unsafe fn open_path(path: &Path, global: bool) -> *mut c_void {
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            let Ok(cpath) = std::ffi::CString::new(path.as_os_str().as_bytes()) else {
+                return std::ptr::null_mut();
+            };
+            // On Linux glibc/musl: RTLD_NOW = 2, RTLD_GLOBAL = 0x100.
+            let flags = if global { 2 | 0x100 } else { 2 };
+            dlopen(cpath.as_ptr(), flags)
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::ffi::OsStrExt;
+            let _ = global;
+            const LOAD_WITH_ALTERED_SEARCH_PATH: u32 = 0x0000_0008;
+            let wide: Vec<u16> = path.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+            let h = LoadLibraryExW(wide.as_ptr(), std::ptr::null_mut(), LOAD_WITH_ALTERED_SEARCH_PATH);
+            if !h.is_null() {
+                h
+            } else {
+                LoadLibraryExW(wide.as_ptr(), std::ptr::null_mut(), 0)
+            }
+        }
+        #[cfg(not(any(unix, windows)))]
+        {
+            let _ = (path, global);
+            std::ptr::null_mut()
+        }
+    }
+
+    /// Open a library either by bare name (OS search path) or from any directory in `dirs`.
+    /// Returns `(handle, Some(dir))` when loaded from an explicit directory, or `(handle, None)`
+    /// when resolved via the OS search path.
+    pub unsafe fn open_in_dirs(name: &CStr, dirs: &[PathBuf], global: bool) -> (*mut c_void, Option<PathBuf>) {
+        let h = open_one_flags(name, global);
+        if !h.is_null() {
+            return (h, None);
+        }
+        let Ok(fname) = name.to_str() else {
+            return (std::ptr::null_mut(), None);
+        };
+        for dir in dirs {
+            let full = dir.join(fname);
+            if full.is_file() {
+                let h = open_path(&full, global);
+                if !h.is_null() {
+                    return (h, Some(dir.clone()));
+                }
+            }
+        }
+        (std::ptr::null_mut(), None)
+    }
+
+    /// Release a handle opened with [`open_one`] or [`open_path`].
     pub unsafe fn close(handle: *mut c_void) {
         if handle.is_null() {
             return;
@@ -602,6 +699,7 @@ mod dynlib {
 #[cfg(not(target_os = "macos"))]
 mod cuda {
     use std::ffi::{c_int, c_void, CStr};
+    use std::path::PathBuf;
     use std::sync::{Mutex, OnceLock};
 
     use super::dynlib;
@@ -613,6 +711,7 @@ mod cuda {
     const CUBLAS_OP_N: c_int = 0;
     const CUBLAS_OP_T: c_int = 1;
 
+    type CudaGetDeviceCountFn = unsafe extern "system" fn(*mut c_int) -> c_int;
     type CudaMallocFn = unsafe extern "system" fn(*mut *mut c_void, usize) -> c_int;
     type CudaMemcpyFn = unsafe extern "system" fn(*mut c_void, *const c_void, usize, c_int) -> c_int;
     type CudaFreeFn = unsafe extern "system" fn(*mut c_void) -> c_int;
@@ -633,6 +732,201 @@ mod cuda {
         *mut f32,
         c_int,
     ) -> c_int;
+
+    /// Parse a `(major, minor)` version tuple from strings like `"v12.10"`, `"cuda-12.6"`, `"CUDA_PATH_V12_8"`.
+    fn parse_cuda_version(s: &str) -> (u32, u32) {
+        let mut nums = s.split(|c: char| !c.is_ascii_digit()).filter(|t| !t.is_empty()).filter_map(|t| t.parse::<u32>().ok());
+        (nums.next().unwrap_or(0), nums.next().unwrap_or(0))
+    }
+
+    /// Collect candidate directories where NVIDIA CUDA runtime / cuBLAS shared libraries live on
+    /// real Windows and Linux machines — including CUDA Toolkit installs (v11–v13), `CUDA_PATH` /
+    /// `CUDA_HOME`, Ollama's bundled CUDA runtimes, Conda / Python venv NVIDIA packages, and
+    /// distro / NixOS library paths.
+    fn cuda_search_dirs() -> Vec<PathBuf> {
+        let mut dirs: Vec<PathBuf> = Vec::new();
+        let mut push_dir = |p: PathBuf| {
+            if p.is_dir() && !dirs.iter().any(|existing| existing == &p) {
+                dirs.push(p);
+            }
+        };
+
+        // 1. Next to our own executable (bundled or user-dropped DLLs / .so files).
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(parent) = exe.parent() {
+                push_dir(parent.to_path_buf());
+                push_dir(parent.join("cuda"));
+            }
+        }
+
+        // 2. Explicit CUDA environment variables (`CUDA_PATH`, `CUDA_HOME`, `CUDA_PATH_V12_6`, ...).
+        let mut env_roots: Vec<(String, PathBuf)> = Vec::new();
+        for (k, v) in std::env::vars_os() {
+            let ks = k.to_string_lossy();
+            if ks == "CUDA_PATH" || ks == "CUDA_HOME" || ks.starts_with("CUDA_PATH_V") {
+                env_roots.push((ks.into_owned(), PathBuf::from(v)));
+            }
+        }
+        // Sort newest numeric versioned CUDA_PATH_V* first, with plain CUDA_PATH/CUDA_HOME at the top.
+        env_roots.sort_by(|a, b| {
+            let a_plain = a.0 == "CUDA_PATH" || a.0 == "CUDA_HOME";
+            let b_plain = b.0 == "CUDA_PATH" || b.0 == "CUDA_HOME";
+            b_plain.cmp(&a_plain).then_with(|| parse_cuda_version(&b.0).cmp(&parse_cuda_version(&a.0)))
+        });
+        for (_, root) in env_roots {
+            #[cfg(windows)]
+            {
+                push_dir(root.join("bin").join("x64"));
+                push_dir(root.join("bin"));
+            }
+            #[cfg(unix)]
+            {
+                push_dir(root.join("lib64"));
+                push_dir(root.join("targets").join("x86_64-linux").join("lib"));
+                push_dir(root.join("targets").join("sbsa-linux").join("lib"));
+                push_dir(root.join("lib"));
+            }
+        }
+
+        // 3. Standard OS CUDA Toolkit & popular bundled runtimes.
+        #[cfg(windows)]
+        {
+            for root_env in ["ProgramFiles", "ProgramW6432"] {
+                if let Some(pf) = std::env::var_os(root_env) {
+                    let toolkit = PathBuf::from(&pf).join("NVIDIA GPU Computing Toolkit").join("CUDA");
+                    if let Ok(entries) = std::fs::read_dir(&toolkit) {
+                        let mut versions: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
+                        versions.sort_by(|a, b| {
+                            let av = a.file_name().and_then(|n| n.to_str()).map(parse_cuda_version).unwrap_or((0, 0));
+                            let bv = b.file_name().and_then(|n| n.to_str()).map(parse_cuda_version).unwrap_or((0, 0));
+                            bv.cmp(&av)
+                        });
+                        for v in versions {
+                            push_dir(v.join("bin").join("x64"));
+                            push_dir(v.join("bin"));
+                        }
+                    }
+                    let ollama_sys = PathBuf::from(&pf).join("Ollama").join("lib").join("ollama");
+                    for sub in ["cuda_v13", "cuda_v12", "cuda_v11"] {
+                        push_dir(ollama_sys.join(sub));
+                    }
+                }
+            }
+            if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+                let ollama = PathBuf::from(local).join("Programs").join("Ollama").join("lib").join("ollama");
+                for sub in ["cuda_v13", "cuda_v12", "cuda_v11"] {
+                    push_dir(ollama.join(sub));
+                }
+            }
+            for env_var in ["CONDA_PREFIX", "VIRTUAL_ENV"] {
+                if let Some(prefix) = std::env::var_os(env_var) {
+                    let p = PathBuf::from(prefix);
+                    push_dir(p.join("Library").join("bin"));
+                    push_dir(p.join("Lib").join("site-packages").join("nvidia").join("cublas").join("bin"));
+                    push_dir(p.join("Lib").join("site-packages").join("nvidia").join("cuda_runtime").join("bin"));
+                }
+            }
+        }
+
+        #[cfg(unix)]
+        {
+            push_dir(PathBuf::from("/usr/local/cuda/lib64"));
+            push_dir(PathBuf::from("/usr/local/cuda/targets/x86_64-linux/lib"));
+            push_dir(PathBuf::from("/usr/local/cuda/targets/sbsa-linux/lib"));
+            if let Ok(entries) = std::fs::read_dir("/usr/local") {
+                let mut versioned: Vec<PathBuf> = entries
+                    .flatten()
+                    .map(|e| e.path())
+                    .filter(|p| p.is_dir() && p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("cuda-")))
+                    .collect();
+                versioned.sort_by(|a, b| {
+                    let av = a.file_name().and_then(|n| n.to_str()).map(parse_cuda_version).unwrap_or((0, 0));
+                    let bv = b.file_name().and_then(|n| n.to_str()).map(parse_cuda_version).unwrap_or((0, 0));
+                    bv.cmp(&av)
+                });
+                for v in versioned {
+                    push_dir(v.join("lib64"));
+                    push_dir(v.join("targets").join("x86_64-linux").join("lib"));
+                    push_dir(v.join("targets").join("sbsa-linux").join("lib"));
+                }
+            }
+            for p in [
+                "/opt/cuda/lib64",
+                "/opt/cuda/targets/x86_64-linux/lib",
+                "/usr/lib/x86_64-linux-gnu",
+                "/usr/lib/aarch64-linux-gnu",
+                "/usr/lib64",
+                "/usr/lib",
+                "/run/opengl-driver/lib",
+                "/usr/local/lib/ollama/cuda_v13",
+                "/usr/local/lib/ollama/cuda_v12",
+                "/usr/local/lib/ollama/cuda_v11",
+                "/usr/lib/ollama/cuda_v13",
+                "/usr/lib/ollama/cuda_v12",
+            ] {
+                push_dir(PathBuf::from(p));
+            }
+            for env_var in ["CONDA_PREFIX", "VIRTUAL_ENV"] {
+                if let Some(prefix) = std::env::var_os(env_var) {
+                    let p = PathBuf::from(prefix);
+                    push_dir(p.join("lib"));
+                    if let Ok(py_dirs) = std::fs::read_dir(p.join("lib")) {
+                        for entry in py_dirs.flatten() {
+                            if entry.file_name().to_str().is_some_and(|n| n.starts_with("python")) {
+                                let nv = entry.path().join("site-packages").join("nvidia");
+                                push_dir(nv.join("cublas").join("lib"));
+                                push_dir(nv.join("cuda_runtime").join("lib"));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        dirs
+    }
+
+    /// Query the installed NVIDIA CUDA Driver API version (`nvcuda.dll` / `libcuda.so.1`) without
+    /// creating a GPU context. Returns `(major, minor)` such as `(12, 6)`.
+    pub fn driver_version() -> Option<(u32, u32)> {
+        static VER: OnceLock<Option<(u32, u32)>> = OnceLock::new();
+        *VER.get_or_init(|| unsafe {
+            #[cfg(windows)]
+            const PATHS: &[&CStr] = &[c"nvcuda.dll", c"C:\\Windows\\System32\\nvcuda.dll"];
+            #[cfg(unix)]
+            const PATHS: &[&CStr] = &[
+                c"libcuda.so.1",
+                c"libcuda.so",
+                c"/usr/lib/x86_64-linux-gnu/libcuda.so.1",
+                c"/usr/lib/aarch64-linux-gnu/libcuda.so.1",
+                c"/usr/lib64/libcuda.so.1",
+                c"/usr/lib/libcuda.so.1",
+                c"/usr/lib/wsl/lib/libcuda.so.1",
+                c"/run/opengl-driver/lib/libcuda.so.1",
+            ];
+            #[cfg(not(any(unix, windows)))]
+            const PATHS: &[&CStr] = &[];
+
+            type CuDriverGetVersionFn = unsafe extern "system" fn(*mut c_int) -> c_int;
+            for &p in PATHS {
+                let h = dynlib::open_one(p);
+                if h.is_null() {
+                    continue;
+                }
+                if let Some(get_ver) = dynlib::symbol::<CuDriverGetVersionFn>(h, c"cuDriverGetVersion") {
+                    let mut v: c_int = 0;
+                    if get_ver(&mut v) == 0 && v >= 1000 {
+                        let major = (v / 1000) as u32;
+                        let minor = ((v % 1000) / 10) as u32;
+                        dynlib::close(h);
+                        return Some((major, minor));
+                    }
+                }
+                dynlib::close(h);
+            }
+            None
+        })
+    }
 
     struct CudaScratch {
         handle: *mut c_void,
@@ -656,35 +950,68 @@ mod cuda {
 
     impl CudaContext {
         fn init() -> Option<Self> {
-            // Always pair matching CUDA major versions so cublas and cudart never mismatch ABIs.
+            // Always pair matching CUDA major versions so cublasLt, cublas, and cudart never mismatch ABIs.
             #[cfg(unix)]
-            const PAIRS: &[(u8, &CStr, &CStr)] = &[
-                (13, c"libcublas.so.13", c"libcudart.so.13"),
-                (12, c"libcublas.so.12", c"libcudart.so.12"),
-                (11, c"libcublas.so.11", c"libcudart.so.11"),
-                (0, c"libcublas.so", c"libcudart.so"),
+            const PAIRS: &[(u8, &CStr, &CStr, &CStr)] = &[
+                (13, c"libcublasLt.so.13", c"libcublas.so.13", c"libcudart.so.13"),
+                (12, c"libcublasLt.so.12", c"libcublas.so.12", c"libcudart.so.12"),
+                (11, c"libcublasLt.so.11", c"libcublas.so.11", c"libcudart.so.11"),
+                (0, c"libcublasLt.so", c"libcublas.so", c"libcudart.so"),
             ];
 
             #[cfg(windows)]
-            const PAIRS: &[(u8, &CStr, &CStr)] = &[
-                (13, c"cublas64_13.dll", c"cudart64_13.dll"),
-                (12, c"cublas64_12.dll", c"cudart64_12.dll"),
-                (11, c"cublas64_11.dll", c"cudart64_110.dll"),
+            const PAIRS: &[(u8, &CStr, &CStr, &CStr)] = &[
+                (13, c"cublasLt64_13.dll", c"cublas64_13.dll", c"cudart64_13.dll"),
+                (12, c"cublasLt64_12.dll", c"cublas64_12.dll", c"cudart64_12.dll"),
+                (11, c"cublasLt64_11.dll", c"cublas64_11.dll", c"cudart64_110.dll"),
             ];
 
             #[cfg(not(any(unix, windows)))]
-            const PAIRS: &[(u8, &CStr, &CStr)] = &[];
+            const PAIRS: &[(u8, &CStr, &CStr, &CStr)] = &[];
 
-            for &(_major, cublas_name, cudart_name) in PAIRS {
+            let dirs = cuda_search_dirs();
+
+            for &(_major, cublas_lt_name, cublas_name, cudart_name) in PAIRS {
                 unsafe {
-                    let cublas_lib = dynlib::open_one(cublas_name);
+                    // Preload cublasLt with RTLD_GLOBAL on Unix so loading libcublas from an explicit
+                    // toolkit path succeeds even when LD_LIBRARY_PATH does not include the CUDA dir.
+                    #[cfg(unix)]
+                    let (lt_lib, lt_dir) = dynlib::open_in_dirs(cublas_lt_name, &dirs, true);
+                    #[cfg(not(unix))]
+                    let (lt_lib, lt_dir): (*mut c_void, Option<PathBuf>) = {
+                        let _ = cublas_lt_name;
+                        (std::ptr::null_mut(), None)
+                    };
+
+                    let cublas_dirs: Vec<PathBuf> = match &lt_dir {
+                        Some(d) => std::iter::once(d.clone()).chain(dirs.iter().cloned()).collect(),
+                        None => dirs.clone(),
+                    };
+                    let (cublas_lib, cublas_dir) = dynlib::open_in_dirs(cublas_name, &cublas_dirs, false);
                     if cublas_lib.is_null() {
+                        dynlib::close(lt_lib);
                         continue;
                     }
-                    let cudart_lib = dynlib::open_one(cudart_name);
+                    // Prefer cudart from the same directory as cublas when available, then all dirs.
+                    let cudart_dirs: Vec<PathBuf> = match &cublas_dir {
+                        Some(d) => std::iter::once(d.clone()).chain(dirs.iter().cloned()).collect(),
+                        None => dirs.clone(),
+                    };
+                    let (cudart_lib, _) = dynlib::open_in_dirs(cudart_name, &cudart_dirs, false);
                     if cudart_lib.is_null() {
                         dynlib::close(cublas_lib);
+                        dynlib::close(lt_lib);
                         continue;
+                    }
+                    // Verify at least one CUDA-capable GPU is actually visible before creating cuBLAS.
+                    if let Some(get_dev_count) = dynlib::symbol::<CudaGetDeviceCountFn>(cudart_lib, c"cudaGetDeviceCount") {
+                        let mut dev_count: c_int = 0;
+                        if get_dev_count(&mut dev_count) != CUDA_SUCCESS || dev_count <= 0 {
+                            dynlib::close(cudart_lib);
+                            dynlib::close(cublas_lib);
+                            dynlib::close(lt_lib);
+                            continue;
+                        }
                     }
                     let syms = (
                         dynlib::symbol::<CublasCreateFn>(cublas_lib, c"cublasCreate_v2"),
@@ -696,12 +1023,14 @@ mod cuda {
                     let (Some(cublas_create), Some(cublas_sgemm), Some(cuda_malloc), Some(cuda_memcpy), Some(cuda_free)) = syms else {
                         dynlib::close(cudart_lib);
                         dynlib::close(cublas_lib);
+                        dynlib::close(lt_lib);
                         continue;
                     };
                     let mut handle: *mut c_void = std::ptr::null_mut();
                     if cublas_create(&mut handle) != CUBLAS_STATUS_SUCCESS || handle.is_null() {
                         dynlib::close(cudart_lib);
                         dynlib::close(cublas_lib);
+                        dynlib::close(lt_lib);
                         continue;
                     }
                     return Some(Self {
@@ -728,12 +1057,14 @@ mod cuda {
             if !slot.0.is_null() && slot.1 >= bytes {
                 return Some(slot.0);
             }
+            // Free the old device buffer before allocating the larger one so VRAM never peaks at 2×.
+            if !slot.0.is_null() {
+                let _ = (self.cuda_free)(slot.0);
+                *slot = (std::ptr::null_mut(), 0);
+            }
             let mut ptr: *mut c_void = std::ptr::null_mut();
             if (self.cuda_malloc)(&mut ptr, bytes) != CUDA_SUCCESS || ptr.is_null() {
                 return None;
-            }
-            if !slot.0.is_null() {
-                let _ = (self.cuda_free)(slot.0);
             }
             *slot = (ptr, bytes);
             Some(ptr)
@@ -837,7 +1168,7 @@ mod cuda {
 #[cfg(not(target_os = "macos"))]
 mod blas {
     use std::ffi::{c_int, CStr};
-    use std::sync::{Mutex, OnceLock};
+    use std::sync::OnceLock;
 
     use super::dynlib;
 
@@ -862,14 +1193,13 @@ mod blas {
         ldc: c_int,
     );
     type SetThreadsFn = unsafe extern "C" fn(c_int);
-    type GetThreadsFn = unsafe extern "C" fn() -> c_int;
     type MklSetThreadsLocalFn = unsafe extern "C" fn(c_int) -> c_int;
 
     #[derive(Clone, Copy)]
     struct BlasApi {
         sgemm: CblasSgemmFn,
-        openblas_set_threads: Option<SetThreadsFn>,
-        openblas_get_threads: Option<GetThreadsFn>,
+        openblas_set_threads_local: Option<SetThreadsFn>,
+        openblas_has_global_threads: bool,
         mkl_set_threads_local: Option<MklSetThreadsLocalFn>,
     }
 
@@ -878,6 +1208,9 @@ mod blas {
         const LIBS: &[&CStr] = &[
             c"libopenblas.so.0",
             c"libopenblas.so",
+            c"/usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblas.so.0",
+            c"/usr/lib/aarch64-linux-gnu/openblas-pthread/libopenblas.so.0",
+            c"/usr/lib64/libopenblas.so.0",
             c"libmkl_rt.so.2",
             c"libmkl_rt.so",
             c"libcblas.so.3",
@@ -897,10 +1230,12 @@ mod blas {
                     continue;
                 }
                 if let Some(sgemm) = dynlib::symbol::<CblasSgemmFn>(handle, c"cblas_sgemm") {
+                    let openblas_set_threads_local = dynlib::symbol::<SetThreadsFn>(handle, c"openblas_set_num_threads_local");
+                    let openblas_has_global_threads = dynlib::symbol::<SetThreadsFn>(handle, c"openblas_set_num_threads").is_some();
                     return Some(BlasApi {
                         sgemm,
-                        openblas_set_threads: dynlib::symbol::<SetThreadsFn>(handle, c"openblas_set_num_threads"),
-                        openblas_get_threads: dynlib::symbol::<GetThreadsFn>(handle, c"openblas_get_num_threads"),
+                        openblas_set_threads_local,
+                        openblas_has_global_threads,
                         mkl_set_threads_local: dynlib::symbol::<MklSetThreadsLocalFn>(handle, c"MKL_Set_Num_Threads_Local"),
                     });
                 }
@@ -950,12 +1285,8 @@ mod blas {
                     let _ = mkl_local(prev);
                     return true;
                 }
-                if let Some(set_t) = api.openblas_set_threads {
-                    // Prevent N×N OpenBLAS oversubscription when invoked inside parallel workers.
-                    static OB_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
-                    let _g = OB_LOCK.get_or_init(|| Mutex::new(())).lock().unwrap_or_else(|e| e.into_inner());
-                    let prev = api.openblas_get_threads.map(|f| f());
-                    set_t(1);
+                if let Some(set_local) = api.openblas_set_threads_local {
+                    set_local(1);
                     (api.sgemm)(
                         CBLAS_ROW_MAJOR,
                         CBLAS_NO_TRANS,
@@ -972,12 +1303,13 @@ mod blas {
                         c.as_mut_ptr(),
                         n as c_int,
                     );
-                    if let Some(p) = prev {
-                        if p > 0 {
-                            set_t(p);
-                        }
-                    }
                     return true;
+                }
+                // Without thread-local thread capping, invoking multi-threaded OpenBLAS from inside
+                // parallel workers would either oversubscribe N×N or serialize all workers behind a
+                // global mutex; fall back to our lock-free parallel SIMD kernel instead.
+                if api.openblas_has_global_threads {
+                    return false;
                 }
             }
             (api.sgemm)(

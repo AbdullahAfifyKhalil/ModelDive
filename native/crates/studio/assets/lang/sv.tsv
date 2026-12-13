@@ -595,7 +595,6 @@ scroll to read back · hover a token for its choices	scrolla för att läsa bak�
 sees the whole picture	ser hela bilden
 singular value	singulärvärde
 some	några
-space plays and pauses · ← → step · Home / End jump · 1–4 switch views	mellanslag spelar och pausar · ← → steg · Home / End hoppar · 1–4 byter vy
 speed	hastighet
 stars	stjärnor
 stream size {}	strömstorlek {}
@@ -615,7 +614,6 @@ token {} · {}% sure · {} bits of doubt\n{}	token {} · {}% säker · {} bitar 
 token {}: “{}” · {}% sure	token {}: ”{}” · {}% säker
 trail	spår
 translate into English	översätt till engelska
-turn on guesses above	slå på gissningar ovan
 unknown	okänt
 unsure tokens · {}	osäkra tokens · {}
 warning	varning
@@ -5896,7 +5894,6 @@ Investigate	Undersök
 Look for personal data	Leta efter personuppgifter
 Look for relatives on this computer	Leta efter släktingar på den här datorn
 Newcomer	Nybörjare
-No probe runs yet. Train probes in Understand → Probes; their statistics appear here.	Inga probes har körts än. Träna probes i Understand → Probes; deras statistik visas här.
 No runs recorded yet	Inga körningar registrerade än
 On the screen now	På skärmen nu
 Open a model to investigate it.	Öppna en modell för att undersöka den.
@@ -10053,3 +10050,201 @@ workspace selection	arbetsyteval
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (HTSAT + RoBERTa zero-shot ljud–text) samt klassificering och inbäddningar för wav2vec 2.0 / HuBERT / WavLM körs inbyggt; BEATs och omni-ljudtornen ännu inte
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	En språkmodell över proteiner, DNA eller encells-genprogram (ESM-2, Nucleotide Transformer, CellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	ESM-2-proteinspråkmodeller (maskerad LM, kontakter, mutationsskanning, inbäddningar), DNA-/genkodare (DNABERT, Nucleotide Transformer, scBERT) och CellGemma encellsperturbationsmodeller körs inbyggt; ESMFold, ESM-1b och Evo är endast för inspektion
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	En ritning över hur data flödar från indatatokens genom lagren till nästa förutsagda ord.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Modellens ID-kort: hur många parametrar (vikter) och staplade lager som bygger dess hjärna.
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI läser siffror, inte bokstäver. Varje färgad bit nedan är ett token-ID som matas in i nätverket.
+Active workspace modules	Aktiva arbetsytemoduler
+All 92 views, full controls, and telemetry in the top and status bars.	Alla 92 vyer, fulla reglage och telemetri i topp- och statusfältet.
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D-proteiner, genomik, dataset, 3D-dataset & inspelningar
+Attention & Inside Layers	Attention & Inre Lager
+Back to Overview	Tillbaka till Översikt
+Balanced	Balanserad
+Beginner guides	Nybörjarguider
+Bio & Science	Bio & Vetenskap
+Bioinformatics & Science	Bioinformatik & vetenskap
+Bioinformatics & science	Bioinformatik & vetenskap
+Brighter squares show which earlier words the model looked back at to understand the current word.	Ljusare rutor visar vilka tidigare ord modellen tittade tillbaka på för att förstå det nuvarande ordet.
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	Bläddra bland animerade kort om tokens, attention, vikter, softmax och 100+ ML-begrepp.
+Build & Train	Bygg & Träna
+Build a Net	Bygg ett Nät
+Build, Quantise & Train	Bygg, kvantisera & träna
+Builder	Byggare
+Building with AI	Bygga med AI
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	Inbyggd offline-demo-AI och kompakta 0,5B–3B-modeller körs smidigt.
+Calm	Lugn
+Calm, focused workspace with essential tools — zero distractions.	Lugn, fokuserad arbetsyta med de viktigaste verktygen — utan distraktioner.
+Changes preview live right behind this window — switch anything anytime.	Ändringar förhandsvisas direkt bakom det här fönstret — ändra vad som helst när som helst.
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	Chatt, Live-galax, System & hårdvara, Prestandatest & lokal API-server
+Check Hardware	Kontrollera Hårdvara
+Check hardware fit, quantise to smaller sizes, train & fine-tune	Kolla hårdvara, kvantisera mindre, träna & finjustera
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	Kontrollerar om modellen får plats i datorns RAM och GPU innan du kör eller tränar den.
+Choose which screen opens right after setup.	Välj vilken vy som öppnas direkt efter konfigurationen.
+Choose which toolkits stay visible in Simple mode and on Home.	Välj vilka verktygspaket som syns i Enkelt läge och på startsidan.
+Continue	Fortsätt
+Creative	Kreativ
+Creativity	Kreativitet
+Current profile: {} · {} — click to re-run setup	Aktuell profil: {} · {} — klicka för att ställa in igen
+Customise what you need	Anpassa efter dina behov
+Details	Detaljer
+Detected hardware	Upptäckt hårdvara
+Dismiss for now	Dölj nu
+Download on GitHub	Ladda ner på GitHub
+Download package directly from GitHub Releases	Ladda ner paketet direkt från GitHub Releases
+Download, verify SHA-256, and install ModelDive v{}	Ladda ner, verifiera SHA-256 och installera ModelDive v{}
+Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	Dra för att rotera en 3D-modell av nätverkets lager. Varje lysande block är en riktig tensor.
+Each token lives as a point in space — words with similar meanings sit close together.	Varje token är en punkt i rymden — ord med liknande betydelse ligger nära varandra.
+Enable layer guesses	Aktivera lagergissningar
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	Varje formel här använder riktiga tal från den öppna modellen — byt flik för att stega igenom matten.
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	Allt nedan är anpassat efter dina behov och den här enheten — öppna guiden igen när du vill.
+Experience	Erfarenhet
+Explain this term simply with a concrete example.	Förklara detta begrepp enkelt med ett konkret exempel.
+Explore 100+ visual AI glossary cards and animated ML algorithms	Utforska 100+ visuella AI-ordlistekort och animerade ML-algoritmer
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	Utforska AlphaFold 3D-proteiner, genomik, dataset & encellsmodeller
+Explore architecture maps, attention, logit lens & layer diagnostics	Utforska arkitekturkartor, attention, logit lens & lagerdiagnostik
+Focused	Fokuserad
+Follow every predicted word and probability in slow motion	Följ varje förutsagt ord och dess sannolikhet i slowmotion
+Full speed	Full hastighet
+GPU · {}	GPU · {}
+Goal	Mål
+Great for 1B–8B local models and smooth interactive inspections.	Utmärkt för lokala 1B–8B-modeller och smidiga interaktiva analyser.
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	Guidade interaktiva lektioner, visuell ordlista, live AI-hjärna & ML-algoritmer
+Hide beginner guides (turn back on anytime in Settings)	Dölj nybörjarguider (slå på igen när som helst i Inställningar)
+Hover the grid to see which earlier words the model focused on when picking the next word.	Hovra över rutnätet för att se vilka tidigare ord modellen fokuserade på för nästa ord.
+How Words Become Numbers	Hur Ord Blir Siffror
+How an AI thinks (5-min lab)	Hur en AI tänker (5-min labb)
+How familiar are you with ML & AI?	Hur van är du vid ML & AI?
+How fast words stream while watching the model think.	Hur snabbt ord strömmas medan du ser modellen tänka.
+Hub cache	Hub-cache
+Inspect & Debug	Inspektera & Felsök
+Inspect & Interpret	Inspektera & tolka
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	Inspektera 3D AlphaFold-proteinstrukturer och biologiska AI-modeller direkt på datorn.
+Installed v{} → latest v{} on GitHub Releases	Installerad v{} → senaste v{} på GitHub Releases
+Interactive Course & ML Algorithms	Interaktiv Kurs & ML-Algoritmer
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	Interaktiv guide, ordlista, förklara skärm, guidade labbar & 1 041 algoritmer
+Just starting out	Precis börjat
+Learn & Interactive Labs	Lärande & interaktiva labbar
+Learn ML & AI	Lär dig ML & AI
+Learn ML math & algorithms visually	Lär dig ML-matte & algoritmer visuellt
+Learn how ML & AI work	Lära sig hur ML & AI fungerar
+Learning & studying	Lär sig & studerar
+Live token speed	Live-tokenhastighet
+Look inside & debug models	Titta inuti & felsöka modeller
+ML & AI	ML & AI
+ML Algorithms	ML-algoritmer
+MP4 recording is currently available on macOS	MP4-inspelning är för närvarande endast tillgänglig på macOS
+Maximise	Maximera
+Maximum local disk space used to cache streamed Hugging Face weights.	Maximalt lokalt diskutrymme för att cacha strömmade Hugging Face-vikter.
+Mechanistic interpretability, tensors, circuits & full controls	Mekanistisk tolkbarhet, tensorer, kretsar & full kontroll
+Meet a Neural Network	Möt ett Neuralt Nätverk
+Minimise	Minimera
+ModelDive v{} is available	ModelDive v{} är tillgänglig
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	Övervaka GitHub Releases vid start och i bakgrunden efter nyare versioner av ModelDive.
+More sampling controls (Advanced)	Fler samplingsreglage (Avancerat)
+NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	NVIDIA-GPU hittades, men NVIDIA CUDA-drivrutinen saknas. Installera NVIDIA-drivrutinen och CUDA Toolkit för att aktivera GPU-acceleration.
+NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	NVIDIA-drivrutin hittades (CUDA {}), men CUDA cuBLAS-biblioteken saknas. Installera NVIDIA CUDA Toolkit för att aktivera GPU-acceleration.
+New to ML & AI — plain-English guides, calm layout, no jargon	Ny inom ML & AI — enkla guider, lugn layout, ingen jargong
+Next: Attention	Nästa: Attention
+Next: Logit lens	Nästa: Logit lens
+Next: State	Nästa: Tillstånd
+Next: Tokenizer	Nästa: Tokenizer
+Next: Watch Live	Nästa: Se live
+No dedicated GPU detected — running on CPU	Ingen dedikerad GPU hittades — kör på CPU
+No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	Inga probkörningar ännu. Träna prober under Tolka → Linjära prober; deras statistik visas här.
+Onboarding	Kom igång
+Open Architecture Map	Öppna arkitekturkarta
+Open GitHub Releases to download this update	Öppna GitHub Releases för att ladda ner uppdateringen
+Open Visual Glossary	Öppna Visuell Ordlista
+Open local or Hugging Face models and chat privately on your device	Öppna lokala eller Hugging Face-modeller och chatta privat på din enhet
+Open my workspace	Öppna min arbetsyta
+Open the AI Assistant panel when I start	Öppna AI-assistenten automatiskt vid start
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	Översikt, Arkitekturkarta, Tokenizer, Attention, Logit-lins & 3D-värld
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	Kika på vad modellen skulle gissa efter varje lager — se vaga gissningar bli ett tydligt svar.
+Personalise	Anpassa
+Personalise ModelDive	Anpassa ModelDive
+Personalise workspace	Anpassa arbetsyta
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	Välj Gradientnedstigning, Softmax eller K-Means till vänster och tryck Spela för att se den lära sig.
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	Välj en snabbprofil eller slå på exakt de verktygspaket du vill ha i arbetsytan.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	Välj en klassisk ML- eller CS-algoritm till vänster och tryck Spela steg för steg.
+Pinned for your goal:	Fäst för ditt mål:
+Press Run and watch the AI predict one word at a time with live probability bars.	Tryck Kör och se AI:n förutsäga ett ord i taget med sannolikhetsstaplar i realtid.
+Primary	Primär
+Protein language model	Proteinspråkmodell
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	Kvantisering krymper vikter från 16-bitars till 4-bitars tal så stora modeller körs på vanliga laptops.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	Kvantisera & konvertera, finjustera & träna, arkitekturdesigner & dataförberedelse
+Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	Kör 3-stegsguiden igen för att justera layout, mål och startverktyg.
+Re-run the customisation wizard to tune modules, theme, language, and layout.	Kör anpassningsguiden igen för att ändra moduler, tema, språk och layout.
+Re-scan hardware	Skanna hårdvara igen
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	Redo för lokala 7B–32B-modeller, snabb GPU-acceleration och fulla visuella labbar.
+Research & deep dives	Forskning & fördjupning
+Researcher	Forskare
+Response style	Svarsstil
+Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	Granska din anpassning nedan. Byt mellan Enkel och Avancerad när som helst i toppfältet.
+Run & Chat	Kör & Chatta
+Run & chat with local models	Kör & chatta med lokala modeller
+Run, Chat & Hardware	Kör, chatt & hårdvara
+Running protein model…	Kör proteinmodell…
+Running, testing and fine-tuning models for real apps	Köra, testa och finjustera modeller för riktiga appar
+SHA-256 verified	SHA-256 verifierad
+See how an AI model is built from layers and weights	Se hur en AI-modell byggs upp av lager och vikter
+See it think live	Se den tänka live
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	Se text bli tokens, följ live-ordförutsägelser, kolla attention och bläddra i ordlistan
+See the Math	Se Matematiken
+See which words the model focuses on as it builds an answer	Se vilka ord modellen fokuserar på medan den bygger ett svar
+Setup	Inställning
+Shapes your Simple sidebar, Learning Path, and Home workflows.	Formar din Enkla sidopanel, Lärstigen och startsidans arbetsflöden.
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	Visa en lugn förklaringsrad på enkel svenska över nyckelvyer i Enkelt läge.
+Show machine learning & AI algorithms	Visa maskininlärnings- & AI-algoritmer
+Show plain-English beginner guides inside views	Visa tydliga nybörjarguider inuti vyer
+Shrink, fine-tune & build	Krymp, finjustera & bygg
+Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Enkel håller vardagsverktygen lugna; Avancerad låser upp alla 92 proffsvyer och reglage.
+Skip for now	Hoppa över nu
+Skip setup	Hoppa över guide
+Skip this version	Hoppa över version
+Snap layers together visually to see how depth and width change model size.	Sätt ihop lager visuellt för att se hur djup och bredd ändrar modellstorleken.
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Stapla byggblock för att designa ditt eget neurala nätverk och se parametrar och minne direkt.
+Start ModelDive in	Starta ModelDive i
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Börja på sekunder med inbyggd offline Demo-AI — tokens, live-förutsägelser och 100+ visuella ML-lektioner helt utan installation.
+Start learning ML & AI — step by step	Börja lära dig ML & AI — steg för steg
+Start screen	Startskärm
+Start with plain-English animated concept cards — click any ML term to see how it works.	Börja med tydliga animerade begreppskort — klicka på valfri ML-term för att se hur den fungerar.
+Starter Transformer (Demo)	Start-Transformer (Demo)
+Steady	Jämn
+Step through neural network equations at Beginner level with plain explanations.	Stega igenom neurala nätverksekvationer på Nybörjarnivå med tydliga förklaringar.
+Stream remote models straight from the Hugging Face Hub	Strömma fjärrmodeller direkt från Hugging Face Hub
+Style & pace	Stil & tempo
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Växla hela appen mellan Enkel (lugn, viktiga verktyg) och Avancerad (alla 92 proffsvyer)
+Switch to Advanced layout	Byt till Avancerad layout
+Switch to Simple layout	Byt till Enkel layout
+Taking a course or self-studying — interactive visuals & intuition	Går en kurs eller självstuderar — interaktiv visualisering & intuition
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	Prata direkt med modellen på din enhet. Lägre Kreativitet ger stadiga fakta; högre ger friare idéer.
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	Denna version innehåller nya funktioner, förbättringar och buggfixar. Klicka på Visa på GitHub för fullständig information.
+This shapes your Simple sidebar and home page so the tools you need are front and centre.	Detta formar din Enkla sidopanel och startsida så att dina verktyg hamnar längst fram.
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	Träning knuffar vikterna i små steg för att minska felet (loss). Se förlustkurvan sjunka.
+Try Chat	Prova Chatt
+Try with Instant Demo AI	Prova med Direkt Demo-AI
+Tune your style & comfort	Anpassa stil & komfort
+Tunes explanation depth, beginner guides, and live token speed.	Anpassar förklaringsdjup, nybörjarguider och live-tokenhastighet.
+Type any sentence and watch text turn into numeric tokens	Skriv en mening och se text förvandlas till numeriska tokens
+Type any sentence to see how an AI splits text into numbered token pieces.	Skriv valfri mening för att se hur en AI delar upp text i numrerade tokendelar.
+Understand AI from the inside out	Förstå AI inifrån och ut
+Update	Uppdatera
+Update now	Uppdatera nu
+Update v{}	Uppdatera v{}
+View on GitHub	Visa på GitHub
+Visual Glossary	Visuell Ordlista
+Watch Live	Se Live
+Watch an AI Think Live	Se en AI Tänka Live
+Watch app tour	Se app-rundtur
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	Se gradientnedstigning, neurala lager och klassiska ML-algoritmer vakna till liv — utan nedladdning
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	Se modellen förutsäga ett ord i taget — högre staplar betyder högre säkerhet för ordet.
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	Vi anpassar förklaringar, layout och hastighet — du kan ändra allt när som helst.
+What would you like to do first?	Vad vill du göra först?
+What's new	Nyheter
+Where ModelDive opens when you launch it without a model file.	Var ModelDive öppnas när du startar det utan en modellfil.
+Workspace layout	Arbetsytelayout
+Workspace modules	Arbetsytemoduler
+Your workspace is ready	Din arbetsyta är klar
+space plays and pauses · ← → step · Home / End jump · 1–{} switch views	mellanslag spela/pausa · ← → steg · Home / End hoppa · 1–{} byt vyer
+v{} → v{}	v{} → v{}
+{} / {} completed	{} / {} slutförda
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O öppna modell · ⌘K sök allt · ⇧⌘A Enkel/Avancerad · ⌘\\ delad vy · ⌘1–9 hoppa till vy · ⌘J visa/dölj assistent

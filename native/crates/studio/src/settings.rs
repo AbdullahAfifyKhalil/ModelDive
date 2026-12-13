@@ -7,6 +7,363 @@
 use crate::lang::{mark};
 use modeldive_core::Json;
 
+/// The user's self-reported familiarity with ML & AI (used by onboarding and beginner guides).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Experience {
+    #[default]
+    Beginner,
+    Learner,
+    Builder,
+    Researcher,
+}
+
+impl Experience {
+    pub const ALL: [Experience; 4] = [
+        Experience::Beginner,
+        Experience::Learner,
+        Experience::Builder,
+        Experience::Researcher,
+    ];
+
+    pub fn code(self) -> &'static str {
+        match self {
+            Experience::Beginner => "beginner",
+            Experience::Learner => "learner",
+            Experience::Builder => "builder",
+            Experience::Researcher => "researcher",
+        }
+    }
+
+    pub fn parse(s: &str) -> Self {
+        match s {
+            "learner" | "student" => Experience::Learner,
+            "builder" | "developer" => Experience::Builder,
+            "researcher" | "expert" => Experience::Researcher,
+            _ => Experience::Beginner,
+        }
+    }
+
+    pub fn index(self) -> usize {
+        match self {
+            Experience::Beginner => 0,
+            Experience::Learner => 1,
+            Experience::Builder => 2,
+            Experience::Researcher => 3,
+        }
+    }
+
+    pub fn from_index(i: usize) -> Self {
+        Self::ALL.get(i).copied().unwrap_or(Experience::Beginner)
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Experience::Beginner => mark("Just starting out"),
+            Experience::Learner => mark("Learning & studying"),
+            Experience::Builder => mark("Building with AI"),
+            Experience::Researcher => mark("Research & deep dives"),
+        }
+    }
+
+    pub fn short(self) -> &'static str {
+        match self {
+            Experience::Beginner => mark("Beginner"),
+            Experience::Learner => mark("Student"),
+            Experience::Builder => mark("Builder"),
+            Experience::Researcher => mark("Researcher"),
+        }
+    }
+
+    pub fn subtitle(self) -> &'static str {
+        match self {
+            Experience::Beginner => mark("New to ML & AI — plain-English guides, calm layout, no jargon"),
+            Experience::Learner => mark("Taking a course or self-studying — interactive visuals & intuition"),
+            Experience::Builder => mark("Running, testing and fine-tuning models for real apps"),
+            Experience::Researcher => mark("Mechanistic interpretability, tensors, circuits & full controls"),
+        }
+    }
+
+    /// Default Math view explanation level (0 = Beginner, 1 = Intermediate, 2 = Expert).
+    pub fn math_level(self) -> usize {
+        match self {
+            Experience::Beginner => 0,
+            Experience::Learner => 1,
+            Experience::Builder | Experience::Researcher => 2,
+        }
+    }
+
+    /// Default "Explain this screen" audience (0 = Newcomer, 1 = Student, 2 = Expert).
+    pub fn explain_audience(self) -> usize {
+        match self {
+            Experience::Beginner => 0,
+            Experience::Learner => 1,
+            Experience::Builder | Experience::Researcher => 2,
+        }
+    }
+}
+
+/// What the user mainly wants to do in ModelDive (tunes Home, Simple sidebar, and starter launches).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum UserGoal {
+    #[default]
+    LearnAi,
+    RunChat,
+    InspectDebug,
+    BuildTrain,
+    BioScience,
+}
+
+impl UserGoal {
+    pub const ALL: [UserGoal; 5] = [
+        UserGoal::LearnAi,
+        UserGoal::RunChat,
+        UserGoal::InspectDebug,
+        UserGoal::BuildTrain,
+        UserGoal::BioScience,
+    ];
+
+    pub fn code(self) -> &'static str {
+        match self {
+            UserGoal::LearnAi => "learn_ai",
+            UserGoal::RunChat => "run_chat",
+            UserGoal::InspectDebug => "inspect_debug",
+            UserGoal::BuildTrain => "build_train",
+            UserGoal::BioScience => "bio_science",
+        }
+    }
+
+    pub fn parse(s: &str) -> Self {
+        match s {
+            "run_chat" => UserGoal::RunChat,
+            "inspect_debug" => UserGoal::InspectDebug,
+            "build_train" => UserGoal::BuildTrain,
+            "bio_science" => UserGoal::BioScience,
+            _ => UserGoal::LearnAi,
+        }
+    }
+
+    pub fn index(self) -> usize {
+        match self {
+            UserGoal::LearnAi => 0,
+            UserGoal::RunChat => 1,
+            UserGoal::InspectDebug => 2,
+            UserGoal::BuildTrain => 3,
+            UserGoal::BioScience => 4,
+        }
+    }
+
+    pub fn from_index(i: usize) -> Self {
+        Self::ALL.get(i).copied().unwrap_or(UserGoal::LearnAi)
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            UserGoal::LearnAi => mark("Learn how ML & AI work"),
+            UserGoal::RunChat => mark("Run & chat with local models"),
+            UserGoal::InspectDebug => mark("Look inside & debug models"),
+            UserGoal::BuildTrain => mark("Shrink, fine-tune & build"),
+            UserGoal::BioScience => mark("Bioinformatics & science"),
+        }
+    }
+
+    pub fn short(self) -> &'static str {
+        match self {
+            UserGoal::LearnAi => mark("Learn ML & AI"),
+            UserGoal::RunChat => mark("Run & Chat"),
+            UserGoal::InspectDebug => mark("Inspect & Debug"),
+            UserGoal::BuildTrain => mark("Build & Train"),
+            UserGoal::BioScience => mark("Bio & Science"),
+        }
+    }
+
+    pub fn subtitle(self) -> &'static str {
+        match self {
+            UserGoal::LearnAi => mark("Guided interactive lessons, visual glossary, live AI brain & ML algorithms"),
+            UserGoal::RunChat => mark("Open local or Hugging Face models and chat privately on your device"),
+            UserGoal::InspectDebug => mark("Explore architecture maps, attention, logit lens & layer diagnostics"),
+            UserGoal::BuildTrain => mark("Check hardware fit, quantise to smaller sizes, train & fine-tune"),
+            UserGoal::BioScience => mark("Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models"),
+        }
+    }
+
+    /// Best first view to land in right after onboarding finishes.
+    pub fn start_view(self) -> &'static str {
+        match self {
+            UserGoal::LearnAi => "Tutorial",
+            UserGoal::RunChat => "Chat",
+            UserGoal::InspectDebug => "Architecture map",
+            UserGoal::BuildTrain => "Hardware",
+            UserGoal::BioScience => "Bioinformatics",
+        }
+    }
+
+    /// Whether opening the built-in instant demo model helps this goal start immediately.
+    pub fn wants_demo_model(self) -> bool {
+        !matches!(self, UserGoal::BioScience)
+    }
+}
+
+/// Toggleable workspace toolkits users can mix and match during customisation onboarding
+/// (and anytime in Settings) to tailor ModelDive's Simple sidebar and Home screen to their needs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WorkspaceModule {
+    /// Interactive Tutorial, Visual Glossary, Explain Screen, Guided Labs, Algorithms, Model Zoo.
+    Learn,
+    /// Chat, Live Galaxy, System & Hardware, Benchmarks, Loaded Models, API & MCP Server.
+    Run,
+    /// Overview, Architecture Map, Tokenizer, Attention, Logit Lens, 3-D World, Embeddings, Math.
+    Inspect,
+    /// Quantise & Convert, Fine-Tune & Train, Architecture Designer, Node Pipeline, Data Prep.
+    Build,
+    /// Bioinformatics (AlphaFold 3-D Proteins, Genomics), Datasets, Datasets 3-D, Recordings.
+    Bio,
+}
+
+impl WorkspaceModule {
+    pub const ALL: [WorkspaceModule; 5] = [
+        WorkspaceModule::Learn,
+        WorkspaceModule::Run,
+        WorkspaceModule::Inspect,
+        WorkspaceModule::Build,
+        WorkspaceModule::Bio,
+    ];
+
+    pub fn code(self) -> &'static str {
+        match self {
+            WorkspaceModule::Learn => "learn",
+            WorkspaceModule::Run => "run",
+            WorkspaceModule::Inspect => "inspect",
+            WorkspaceModule::Build => "build",
+            WorkspaceModule::Bio => "bio",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        match s {
+            "learn" => Some(WorkspaceModule::Learn),
+            "run" => Some(WorkspaceModule::Run),
+            "inspect" => Some(WorkspaceModule::Inspect),
+            "build" => Some(WorkspaceModule::Build),
+            "bio" => Some(WorkspaceModule::Bio),
+            _ => None,
+        }
+    }
+
+    pub fn bit(self) -> u8 {
+        match self {
+            WorkspaceModule::Learn => 1 << 0,
+            WorkspaceModule::Run => 1 << 1,
+            WorkspaceModule::Inspect => 1 << 2,
+            WorkspaceModule::Build => 1 << 3,
+            WorkspaceModule::Bio => 1 << 4,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            WorkspaceModule::Learn => mark("Learn & Interactive Labs"),
+            WorkspaceModule::Run => mark("Run, Chat & Hardware"),
+            WorkspaceModule::Inspect => mark("Inspect & Interpret"),
+            WorkspaceModule::Build => mark("Build, Quantise & Train"),
+            WorkspaceModule::Bio => mark("Bioinformatics & Science"),
+        }
+    }
+
+    pub fn short(self) -> &'static str {
+        match self {
+            WorkspaceModule::Learn => mark("Learn"),
+            WorkspaceModule::Run => mark("Run & Chat"),
+            WorkspaceModule::Inspect => mark("Inspect"),
+            WorkspaceModule::Build => mark("Build & Train"),
+            WorkspaceModule::Bio => mark("Bio & Science"),
+        }
+    }
+
+    pub fn subtitle(self) -> &'static str {
+        match self {
+            WorkspaceModule::Learn => mark("Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms"),
+            WorkspaceModule::Run => mark("Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server"),
+            WorkspaceModule::Inspect => mark("Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World"),
+            WorkspaceModule::Build => mark("Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep"),
+            WorkspaceModule::Bio => mark("AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings"),
+        }
+    }
+
+    /// Recommended workspace modules pre-selected for a primary goal preset.
+    pub fn defaults_for(goal: UserGoal) -> Vec<WorkspaceModule> {
+        match goal {
+            UserGoal::LearnAi => vec![WorkspaceModule::Learn, WorkspaceModule::Run, WorkspaceModule::Inspect],
+            UserGoal::RunChat => vec![WorkspaceModule::Run, WorkspaceModule::Inspect],
+            UserGoal::InspectDebug => vec![WorkspaceModule::Inspect, WorkspaceModule::Run],
+            UserGoal::BuildTrain => vec![WorkspaceModule::Build, WorkspaceModule::Run, WorkspaceModule::Inspect],
+            UserGoal::BioScience => vec![WorkspaceModule::Bio, WorkspaceModule::Learn],
+        }
+    }
+
+    /// Whether a canonical view name belongs to this workspace module in Simple mode.
+    pub fn contains_view(self, name: &str) -> bool {
+        match self {
+            WorkspaceModule::Learn => matches!(
+                name,
+                "Tutorial" | "Explain this screen" | "Guided investigations" | "Algorithms" | "Model zoo"
+            ),
+            WorkspaceModule::Run => matches!(
+                name,
+                "Chat" | "Live" | "Hardware" | "Benchmark" | "Models" | "Serve"
+            ),
+            WorkspaceModule::Inspect => matches!(
+                name,
+                "Overview"
+                    | "Architecture map"
+                    | "Math"
+                    | "Tokenizer"
+                    | "Embeddings"
+                    | "Attention"
+                    | "Logit lens"
+                    | "3-D world"
+                    | "Attribution"
+                    | "Heads"
+                    | "Model MRI"
+                    | "Health"
+            ),
+            WorkspaceModule::Build => matches!(
+                name,
+                "Convert" | "Design" | "Train" | "Data prep" | "Canvas" | "Training runs"
+            ),
+            WorkspaceModule::Bio => matches!(
+                name,
+                "Bioinformatics" | "Datasets" | "Datasets 3-D" | "Data prep" | "Recordings"
+            ),
+        }
+    }
+}
+
+/// Allowed landing screens offered in the customisation onboarding (`""` = follow goal default).
+pub const START_VIEWS: [&str; 7] = [
+    "Home",
+    "Tutorial",
+    "Chat",
+    "Live",
+    "Architecture map",
+    "Hardware",
+    "Bioinformatics",
+];
+
+/// Full payload applied when a user finishes the 4-step customisation onboarding.
+#[derive(Debug, Clone)]
+pub struct Customization {
+    pub experience: Experience,
+    pub goal: UserGoal,
+    pub workspace_modules: Vec<WorkspaceModule>,
+    pub appearance: usize,
+    pub language: String,
+    pub advanced_controls: bool,
+    pub learning_hints: bool,
+    pub live_pace: usize,
+    pub assistant_open: bool,
+    pub start_view: String,
+}
+
 /// The kind of service an assistant provider speaks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ApiKind {
@@ -287,10 +644,26 @@ pub struct Settings {
     pub api_port: u16,
     /// The OpenAI-compatible routes answer without a token from this computer (off by default).
     pub api_open_model_routes: bool,
-    /// Check GitHub Releases once a day for newer ModelDive desktop builds.
+    /// Monitor GitHub Releases on launch and in the background for newer ModelDive desktop builds.
     pub auto_update_check: bool,
-    /// Default progressive-disclosure level for views with Basic | Advanced controls.
+    /// Optional release version the user explicitly chose to skip (auto-resets when a newer release ships).
+    pub skipped_update_version: String,
+    /// Default progressive-disclosure level for the whole app: `false` = Simple (default), `true` = Advanced.
     pub advanced_controls: bool,
+    /// User's ML & AI experience level from onboarding (tunes guidance depth and defaults).
+    pub experience: Experience,
+    /// User's primary goal from onboarding (tunes Home, Simple sidebar, and workflows).
+    pub goal: UserGoal,
+    /// Whether the personalised onboarding pipeline has been completed or skipped.
+    pub onboarding_done: bool,
+    /// Show calm, plain-English "What you're seeing" learning guides inside views.
+    pub learning_hints: bool,
+    /// Completed beginner Learning Path milestone IDs (e.g. `"meet_model"`, `"tokens"`).
+    pub completed_lessons: Vec<String>,
+    /// User-selected workspace toolkits shown in Simple mode & Welcome (empty = all 5 modules).
+    pub workspace_modules: Vec<WorkspaceModule>,
+    /// Preferred landing view right after customisation (`""` = goal default, `"Home"` = Welcome).
+    pub start_view: String,
 }
 
 impl Default for Settings {
@@ -335,7 +708,15 @@ impl Default for Settings {
             api_port: 8765,
             api_open_model_routes: false,
             auto_update_check: true,
+            skipped_update_version: String::new(),
             advanced_controls: false,
+            experience: Experience::Beginner,
+            goal: UserGoal::LearnAi,
+            onboarding_done: false,
+            learning_hints: true,
+            completed_lessons: Vec::new(),
+            workspace_modules: Vec::new(),
+            start_view: String::new(),
         }
     }
 }
@@ -531,8 +912,135 @@ impl Settings {
             api_port: 8765,
             api_open_model_routes: false,
             auto_update_check: true,
+            skipped_update_version: String::new(),
             advanced_controls: false,
+            experience: Experience::Beginner,
+            goal: UserGoal::LearnAi,
+            onboarding_done: false,
+            learning_hints: true,
+            completed_lessons: Vec::new(),
+            workspace_modules: Vec::new(),
+            start_view: String::new(),
         }
+    }
+
+    /// True when the whole workspace is in Simple mode (calm default layout).
+    pub fn is_simple(&self) -> bool {
+        !self.advanced_controls
+    }
+
+    /// True when the whole workspace is in Advanced mode (all 92 tools & pro controls).
+    pub fn is_advanced(&self) -> bool {
+        self.advanced_controls
+    }
+
+    /// Active workspace modules shown in Simple mode & Welcome (empty settings = all 5 modules).
+    pub fn active_modules(&self) -> Vec<WorkspaceModule> {
+        if self.workspace_modules.is_empty() {
+            WorkspaceModule::ALL.to_vec()
+        } else {
+            self.workspace_modules.clone()
+        }
+    }
+
+    /// True when `module` is active in the user's customised workspace.
+    pub fn has_module(&self, module: WorkspaceModule) -> bool {
+        self.workspace_modules.is_empty() || self.workspace_modules.contains(&module)
+    }
+
+    /// Compact 5-bit mask of active workspace modules for zero-allocation sidebar cache checks.
+    pub fn modules_mask(&self) -> u8 {
+        if self.workspace_modules.is_empty() {
+            0b0001_1111
+        } else {
+            self.workspace_modules.iter().fold(0u8, |acc, m| acc | m.bit())
+        }
+    }
+
+    /// Toggle a workspace module while ensuring at least one module stays enabled.
+    pub fn toggle_module(&mut self, module: WorkspaceModule) {
+        if self.workspace_modules.is_empty() {
+            self.workspace_modules = WorkspaceModule::ALL.to_vec();
+        }
+        if let Some(pos) = self.workspace_modules.iter().position(|&m| m == module) {
+            if self.workspace_modules.len() > 1 {
+                self.workspace_modules.remove(pos);
+            }
+        } else {
+            self.workspace_modules.push(module);
+        }
+    }
+
+    /// Effective landing view after customisation (`"Home"` stays on Welcome).
+    pub fn effective_start_view(&self) -> &'static str {
+        START_VIEWS
+            .iter()
+            .copied()
+            .find(|&v| v == self.start_view)
+            .unwrap_or_else(|| self.goal.start_view())
+    }
+
+    /// Apply choices from the personalised onboarding pipeline to tune the entire studio.
+    pub fn apply_onboarding(&mut self, experience: Experience, goal: UserGoal, advanced: bool) {
+        self.experience = experience;
+        self.goal = goal;
+        self.advanced_controls = advanced;
+        self.learning_hints = matches!(experience, Experience::Beginner | Experience::Learner);
+        self.live_pace = match experience {
+            Experience::Beginner => 3, // 4 tok/s — calm & easy to follow
+            Experience::Learner => 2,  // 8 tok/s — steady study speed
+            Experience::Builder | Experience::Researcher => 0, // full native speed
+        };
+        self.workspace_modules = WorkspaceModule::defaults_for(goal);
+        self.start_view = goal.start_view().to_string();
+        self.assistant_welcomed = true;
+        self.onboarding_done = true;
+    }
+
+    /// Apply the full customisation onboarding payload to tune every aspect of the studio.
+    pub fn apply_customization(&mut self, c: Customization) {
+        self.experience = c.experience;
+        self.goal = c.goal;
+        self.workspace_modules = if c.workspace_modules.is_empty() {
+            WorkspaceModule::defaults_for(c.goal)
+        } else {
+            let mut dedup = Vec::new();
+            for m in c.workspace_modules {
+                if !dedup.contains(&m) {
+                    dedup.push(m);
+                }
+            }
+            dedup
+        };
+        self.appearance = c.appearance.min(2);
+        if !c.language.is_empty() {
+            self.language = c.language;
+        }
+        self.advanced_controls = c.advanced_controls;
+        self.learning_hints = c.learning_hints;
+        self.live_pace = c.live_pace.min(6);
+        self.assistant_open = c.assistant_open;
+        self.assistant_welcomed = true;
+        self.start_view = if START_VIEWS.contains(&c.start_view.as_str()) {
+            c.start_view
+        } else {
+            c.goal.start_view().to_string()
+        };
+        self.onboarding_done = true;
+    }
+
+    /// Mark a Learning Path milestone completed. Returns `true` if it was newly added.
+    pub fn mark_lesson_done(&mut self, id: &str) -> bool {
+        if id.is_empty() || self.completed_lessons.iter().any(|s| s == id) {
+            return false;
+        }
+        self.completed_lessons.push(id.to_string());
+        true
+    }
+
+    /// True if a Learning Path milestone has been completed.
+    pub fn lesson_done(&self, id: &str) -> bool {
+        self.completed_lessons.iter().any(|s| s == id)
     }
 
     pub fn load() -> Settings {
@@ -653,7 +1161,52 @@ impl Settings {
         s.api_port = get_usize("api_port", s.api_port as usize).clamp(1024, 65535) as u16;
         s.api_open_model_routes = get_bool("api_open_model_routes", s.api_open_model_routes);
         s.auto_update_check = get_bool("auto_update_check", s.auto_update_check);
+        s.skipped_update_version = j
+            .get("skipped_update_version")
+            .and_then(Json::as_str)
+            .filter(|v| v.len() <= 48 && v.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+')))
+            .unwrap_or("")
+            .to_string();
         s.advanced_controls = get_bool("advanced_controls", s.advanced_controls);
+        if let Some(exp) = j.get("experience").and_then(Json::as_str) {
+            s.experience = Experience::parse(exp);
+        }
+        if let Some(goal) = j.get("goal").and_then(Json::as_str) {
+            s.goal = UserGoal::parse(goal);
+        }
+        // Existing installations that already finished the tour are treated as onboarded unless
+        // they explicitly run Personalise Workspace again.
+        s.onboarding_done = match j.get("onboarding_done").and_then(Json::as_bool) {
+            Some(v) => v,
+            None => s.tour_seen,
+        };
+        s.learning_hints = get_bool("learning_hints", matches!(s.experience, Experience::Beginner | Experience::Learner));
+        s.completed_lessons = j
+            .get("completed_lessons")
+            .and_then(Json::as_array)
+            .unwrap_or(&[])
+            .iter()
+            .filter_map(Json::as_str)
+            .filter(|id| !id.is_empty() && id.len() <= 48 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-'))
+            .map(str::to_string)
+            .take(32)
+            .collect();
+        if let Some(arr) = j.get("workspace_modules").and_then(Json::as_array) {
+            let mut mods = Vec::new();
+            for code in arr.iter().filter_map(Json::as_str) {
+                if let Some(m) = WorkspaceModule::parse(code) {
+                    if !mods.contains(&m) {
+                        mods.push(m);
+                    }
+                }
+            }
+            s.workspace_modules = mods;
+        }
+        if let Some(sv) = j.get("start_view").and_then(Json::as_str) {
+            if START_VIEWS.contains(&sv) {
+                s.start_view = sv.to_string();
+            }
+        }
         let hub_list = |k: &str| j.get(k).and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Json::as_str).filter(|r| modeldive_core::remote::hub::parse(r).is_some()).map(str::to_string).take(40).collect::<Vec<_>>();
         s.hub_recent = hub_list("hub_recent");
         s.hub_favourites = hub_list("hub_favourites");
@@ -731,6 +1284,38 @@ impl Settings {
         self.hub_cache_mb = get_usize("hub_cache_mb", self.hub_cache_mb).min(1 << 20);
         self.auto_update_check = get_bool("auto_update_check", self.auto_update_check);
         self.advanced_controls = get_bool("advanced_controls", self.advanced_controls);
+        if let Some(exp) = j.get("experience").and_then(Json::as_str) {
+            self.experience = Experience::parse(exp);
+        }
+        if let Some(goal) = j.get("goal").and_then(Json::as_str) {
+            self.goal = UserGoal::parse(goal);
+        }
+        self.learning_hints = get_bool("learning_hints", self.learning_hints);
+        if let Some(arr) = j.get("completed_lessons").and_then(Json::as_array) {
+            self.completed_lessons = arr
+                .iter()
+                .filter_map(Json::as_str)
+                .filter(|id| !id.is_empty() && id.len() <= 48 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-'))
+                .map(str::to_string)
+                .take(32)
+                .collect();
+        }
+        if let Some(arr) = j.get("workspace_modules").and_then(Json::as_array) {
+            let mut mods = Vec::new();
+            for code in arr.iter().filter_map(Json::as_str) {
+                if let Some(m) = WorkspaceModule::parse(code) {
+                    if !mods.contains(&m) {
+                        mods.push(m);
+                    }
+                }
+            }
+            self.workspace_modules = mods;
+        }
+        if let Some(sv) = j.get("start_view").and_then(Json::as_str) {
+            if sv.is_empty() || START_VIEWS.contains(&sv) {
+                self.start_view = sv.to_string();
+            }
+        }
         let hub_list = |k: &str| {
             j.get(k)
                 .and_then(Json::as_array)
@@ -803,7 +1388,16 @@ impl Settings {
         j.insert("api_port", self.api_port as i64);
         j.insert("api_open_model_routes", self.api_open_model_routes);
         j.insert("auto_update_check", self.auto_update_check);
+        j.insert("skipped_update_version", self.skipped_update_version.clone());
         j.insert("advanced_controls", self.advanced_controls);
+        j.insert("experience", self.experience.code());
+        j.insert("goal", self.goal.code());
+        j.insert("onboarding_done", self.onboarding_done);
+        j.insert("learning_hints", self.learning_hints);
+        j.insert("completed_lessons", self.completed_lessons.clone());
+        let mod_codes: Vec<String> = self.workspace_modules.iter().map(|m| m.code().to_string()).collect();
+        j.insert("workspace_modules", mod_codes);
+        j.insert("start_view", self.start_view.clone());
         j.insert("hub_recent", self.hub_recent.clone());
         j.insert("hub_favourites", self.hub_favourites.clone());
         j.insert("kaggle_recent", self.kaggle_recent.clone());

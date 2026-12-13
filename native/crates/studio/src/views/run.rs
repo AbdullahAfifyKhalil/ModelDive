@@ -93,11 +93,13 @@ pub struct Chat {
     hosted: super::hosted::HostedChat,
     /// Vision-language models: the conversation takes pictures.
     look: super::look::Look,
+    /// Last `(temperature, max_tokens)` synced from global `Settings`, so Settings edits propagate without overriding local tweaks.
+    synced_settings: Option<(f32, usize)>,
 }
 
 impl Default for Chat {
     fn default() -> Self {
-        Chat { turns: Vec::new(), input: String::new(), system: String::new(), sampling: Sampling::default(), max_tokens: 512.0, stream: None, confidence: true, thinking: false, follow: true, sync: Default::default(), send_now: false, hosted: Default::default(), look: super::look::Look::new() }
+        Chat { turns: Vec::new(), input: String::new(), system: String::new(), sampling: Sampling::default(), max_tokens: 512.0, stream: None, confidence: true, thinking: false, follow: true, sync: Default::default(), send_now: false, hosted: Default::default(), look: super::look::Look::new(), synced_settings: None }
     }
 }
 
@@ -200,6 +202,9 @@ impl View for Chat {
     fn busy(&self) -> bool {
         self.stream.is_some() || self.send_now || self.look.busy()
     }
+    fn syncs_workspace(&self) -> bool {
+        true
+    }
     fn wants_path(&self) -> bool {
         self.look.choosing
     }
@@ -296,6 +301,13 @@ impl View for Chat {
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
+        // Sync default sampling from Settings when opened or updated in Settings (preserving per-session tweaks).
+        let cur_set = (ctx.settings.temperature, ctx.settings.max_tokens);
+        if self.synced_settings != Some(cur_set) {
+            self.sampling.temperature = cur_set.0.clamp(0.0, 2.0);
+            self.max_tokens = (cur_set.1 as f32).clamp(16.0, 4096.0);
+            self.synced_settings = Some(cur_set);
+        }
         // A prompt chosen in another view becomes the draft here.
         self.sync.pull(&ctx.ws, &mut self.input);
         if ctx.model.as_ref().is_some_and(|m| m.vlm_model) {
@@ -306,7 +318,9 @@ impl View for Chat {
             }
             let (side, main) = ui.trail(r, 268.0);
             let main = if ui.state.rtl { main.pad(16.0, 0.0, 0.0, 0.0) } else { main.pad(0.0, 0.0, 16.0, 0.0) };
-            vlm_sampling(ui, side, &mut self.sampling, &mut self.max_tokens);
+            if vlm_sampling(ui, side, &mut self.sampling, &mut self.max_tokens, ctx.settings.is_advanced()) {
+                ctx.settings.advanced_controls = true;
+            }
             self.look.sampling = Some(self.sampling.clone());
             self.look.max_tokens = (self.max_tokens as usize).min(1024);
             self.look.draw(ui, ctx, main);
@@ -337,11 +351,13 @@ impl View for Chat {
         ui.card(side);
         let (foot, body) = side.take_bottom(52.0);
         let has_thinking = engine.template.as_deref().is_some_and(|t| t.contains("enable_thinking"));
+        let advanced = ctx.settings.is_advanced();
+        let mut switch_to_adv = false;
         ui.scroll(id("chat-settings-scroll"), body.pad(12.0, 10.0, 12.0, 6.0), |ui, area| {
             let mut y = area.y;
             let sx = area.x;
             let sw = area.w;
-            ui.label(Rect::new(sx, y, sw, 20.0), &tr("Sampling"), 13.5, Font::Bold, t.ink);
+            ui.label(Rect::new(sx, y, sw, 20.0), &if advanced { tr("Sampling") } else { tr("Response style") }, 13.5, Font::Bold, t.ink);
             y += 30.0;
             let row = |ui: &mut Ui, y: &mut f32, label: &str, wid: &str, v: &mut f32, lo: f32, hi: f32, fmt: &dyn Fn(f32) -> String| {
                 ui.label(Rect::new(sx, *y, sw, 18.0), label, 12.0, Font::Regular, t.ink2);
@@ -351,17 +367,30 @@ impl View for Chat {
                 *y += 46.0;
             };
             let s = &mut self.sampling;
-            row(ui, &mut y, &tr("Temperature"), "temp", &mut s.temperature, 0.0, 2.0, &|v| format!("{v:.2}"));
-            let mut tk = s.top_k as f32;
-            row(ui, &mut y, &tr("Top-k"), "topk", &mut tk, 0.0, 200.0, &|v| if v < 1.0 { tr("off") } else { format!("{}", v as usize) });
-            s.top_k = tk as usize;
-            row(ui, &mut y, &tr("Top-p"), "topp", &mut s.top_p, 0.05, 1.0, &|v| format!("{v:.2}"));
-            row(ui, &mut y, &tr("Min-p"), "minp", &mut s.min_p, 0.0, 0.5, &|v| format!("{v:.2}"));
-            row(ui, &mut y, &tr("Repetition penalty"), "rep", &mut s.repetition_penalty, 1.0, 2.0, &|v| format!("{v:.2}"));
-            row(ui, &mut y, &tr("Longest answer"), "max", &mut self.max_tokens, 16.0, 4096.0, &|v| trf("{} tokens", &[&(v as usize)]));
-            let mut seed = s.seed as f32;
-            row(ui, &mut y, &tr("Seed"), "seed", &mut seed, 1.0, 65535.0, &|v| format!("{}", v as u64));
-            s.seed = seed as u64;
+            if advanced {
+                row(ui, &mut y, &tr("Temperature"), "temp", &mut s.temperature, 0.0, 2.0, &|v| format!("{v:.2}"));
+                let mut tk = s.top_k as f32;
+                row(ui, &mut y, &tr("Top-k"), "topk", &mut tk, 0.0, 200.0, &|v| if v < 1.0 { tr("off") } else { format!("{}", v as usize) });
+                s.top_k = tk as usize;
+                row(ui, &mut y, &tr("Top-p"), "topp", &mut s.top_p, 0.05, 1.0, &|v| format!("{v:.2}"));
+                row(ui, &mut y, &tr("Min-p"), "minp", &mut s.min_p, 0.0, 0.5, &|v| format!("{v:.2}"));
+                row(ui, &mut y, &tr("Repetition penalty"), "rep", &mut s.repetition_penalty, 1.0, 2.0, &|v| format!("{v:.2}"));
+                row(ui, &mut y, &tr("Longest answer"), "max", &mut self.max_tokens, 16.0, 4096.0, &|v| trf("{} tokens", &[&(v as usize)]));
+                let mut seed = s.seed as f32;
+                row(ui, &mut y, &tr("Seed"), "seed", &mut seed, 1.0, 65535.0, &|v| format!("{}", v as u64));
+                s.seed = seed as u64;
+            } else {
+                row(ui, &mut y, &tr("Creativity"), "temp", &mut s.temperature, 0.0, 1.5, &|v| {
+                    if v < 0.35 {
+                        tr("Focused")
+                    } else if v < 0.95 {
+                        tr("Balanced")
+                    } else {
+                        tr("Creative")
+                    }
+                });
+                row(ui, &mut y, &tr("Longest answer"), "max", &mut self.max_tokens, 16.0, 2048.0, &|v| trf("{} tokens", &[&(v as usize)]));
+            }
             modeldive_ui::audit::bind("settings");
             ui.checkbox(Rect::new(sx, y, sw, 24.0), &tr("Colour tokens by confidence"), &mut self.confidence);
             y += 30.0;
@@ -370,15 +399,28 @@ impl View for Chat {
                 ui.checkbox(Rect::new(sx, y, sw, 24.0), &tr("Let it think first"), &mut self.thinking);
                 y += 30.0;
             }
-            y += 6.0;
-            ui.label(Rect::new(sx, y, sw, 18.0), &tr("System message"), 12.0, Font::Regular, t.ink2);
-            y += 22.0;
-            modeldive_ui::audit::bind("settings");
-            let sys_h = (body.bottom() - y - 10.0).clamp(64.0, 140.0);
-            ui.text_area(id("chat-system"), Rect::new(sx, y, sw, sys_h), &mut self.system, &tr("Optional instructions for the model"));
-            y += sys_h + 8.0;
+            if advanced {
+                y += 6.0;
+                ui.label(Rect::new(sx, y, sw, 18.0), &tr("System message"), 12.0, Font::Regular, t.ink2);
+                y += 22.0;
+                modeldive_ui::audit::bind("settings");
+                let sys_h = (body.bottom() - y - 10.0).clamp(64.0, 140.0);
+                ui.text_area(id("chat-system"), Rect::new(sx, y, sw, sys_h), &mut self.system, &tr("Optional instructions for the model"));
+                y += sys_h + 8.0;
+            } else {
+                y += 6.0;
+                modeldive_ui::audit::bind("settings");
+                let more_l = tr("More sampling controls (Advanced)");
+                if ui.button(Rect::new(sx, y, sw, 26.0), &more_l, ButtonKind::Link) {
+                    switch_to_adv = true;
+                }
+                y += 30.0;
+            }
             y - area.y
         });
+        if switch_to_adv {
+            ctx.settings.advanced_controls = true;
+        }
         modeldive_ui::audit::bind("clear");
         if ui.button(Rect::new(foot.x + 12.0, foot.y + 8.0, (foot.w - 24.0).max(40.0), 32.0), &tr("New conversation"), ButtonKind::Normal) {
             if let Some(s) = &self.stream {
@@ -391,7 +433,7 @@ impl View for Chat {
         // The conversation.
         let (compose, log) = main.take_bottom(96.0);
         let compose = compose.pad(0.0, 12.0, 0.0, 0.0);
-        if self.turns.is_empty() {
+        let log = if self.turns.is_empty() {
             let model_name = ctx.model.as_ref().map(|m| m.name()).unwrap_or_default();
             let mut sub = if engine.template.is_some() { trf("{} runs on this computer with ModelDive's own engine, using its own chat template.", &[&model_name]) } else { trf("{} runs on this computer with ModelDive's own engine.", &[&model_name]) };
             if let Some(a) = crate::finetune_job::ACTIVE.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
@@ -409,7 +451,14 @@ impl View for Chat {
                     self.send(engine.clone());
                 }
             }
-        }
+            log
+        } else {
+            let (bar, rest_log) = log.take_top(30.0);
+            let title_r = crate::components::header::ask_chip(ui, Rect::new(bar.x, bar.y, bar.w, 26.0));
+            ui.label(title_r, &tr("Chat"), 15.0, Font::Bold, t.ink);
+            ui.divider_h(bar.x, bar.right(), bar.bottom() - 1.0);
+            rest_log
+        };
         let wid = id("chat-log");
         let follow = self.follow && self.stream.is_some();
         if follow {
@@ -422,6 +471,8 @@ impl View for Chat {
         let turns = &self.turns;
         let streaming = self.stream.is_some();
         let tok = &engine.tokenizer;
+        let recurrent = ctx.model.as_ref().is_some_and(|m| modeldive_engine::family::recurrent(m.family.family.id));
+        let mut clicked_tok: Option<(usize, String)> = None;
         ui.scroll(wid, log, |ui, area| {
             let mut y = area.y + 4.0;
             let w = area.w.min(820.0);
@@ -436,7 +487,8 @@ impl View for Chat {
                     ui.paragraph(b.pad(14.0, 9.0, 14.0, 0.0), &turn.text, 13.5, Font::Regular, t.ink);
                     y += b.h + 14.0;
                 } else {
-                    // Tokens laid out like text; each can show how sure the model was.
+                    // Tokens laid out like text; each can show how sure the model was, and clicking jumps inside.
+                    let prev_user = turns[..ti].iter().rev().find(|t| t.role == "user").map(|t| t.text.as_str()).unwrap_or("");
                     let x0 = area.x;
                     let (mut x, mut ly) = (x0, y);
                     let lh = 22.0;
@@ -451,15 +503,27 @@ impl View for Chat {
                                     ly += lh;
                                 }
                                 let cell = Rect::new(x, ly, pw, lh - 2.0);
-                                if confidence && st.probability < 0.9 {
+                                let hot = ui.hover(cell);
+                                if hot {
+                                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                                    ui.canvas.fill_round_rect(cell, 3.0, t.series.with_alpha(0.22));
+                                } else if confidence && st.probability < 0.9 {
                                     let k = (1.0 - st.probability).powf(0.7);
                                     let c = if st.probability < 0.3 { t.warning } else { t.series };
                                     ui.canvas.fill_round_rect(cell, 3.0, c.with_alpha(0.08 + 0.25 * k));
                                 }
                                 ui.text.draw(ui.canvas, part, x, ly + 15.0, 13.5, Font::Regular, t.ink);
-                                if ui.hover(cell) {
+                                if hot {
                                     let alts: Vec<String> = st.alternatives.iter().map(|(id, p)| format!("{:>5.1}%  {}", p * 100.0, util::visible(&tok.decode(&[*id], false)))).collect();
                                     ui.tip_here(trf("token {} · {}% sure · {} bits of doubt\n{}", &[&(si + 1), &format!("{:.1}", st.probability * 100.0), &format!("{:.2}", st.entropy), &alts.join("\n")]));
+                                }
+                                if ui.clicked(cell) {
+                                    let prefix = if prev_user.is_empty() {
+                                        turn.text.clone()
+                                    } else {
+                                        format!("{prev_user} {}", turn.text)
+                                    };
+                                    clicked_tok = Some((si, prefix));
                                 }
                                 x += pw;
                             }
@@ -500,6 +564,11 @@ impl View for Chat {
             }
             y - area.y
         });
+        if let Some((si, prompt_text)) = clicked_tok {
+            let target_view = if recurrent { "Logit lens" } else { "Attention" };
+            let trimmed: String = prompt_text.chars().take(500).collect();
+            ctx.open_in(target_view, crate::workspace::Target::new().prompt(&trimmed).token(si));
+        }
 
         // Compose.
         let send_w = ui.button_width(&tr("Send")).max(ui.button_width(&tr("Stop"))).max(96.0);
@@ -536,6 +605,8 @@ pub struct Perplexity {
     /// The scored tokens' text pieces (filled when the job ends).
     pieces: Vec<String>,
     no_engine: bool,
+    /// True once the initial example text was populated (so clearing the input box stays empty).
+    seeded: bool,
 }
 
 impl View for Perplexity {
@@ -575,6 +646,7 @@ impl View for Perplexity {
             "measure" => {
                 if let Some(t) = args.get("text").and_then(Json::as_str) {
                     self.text = t.to_string();
+                    self.seeded = true;
                 }
                 if self.text.trim().is_empty() {
                     return None;
@@ -584,6 +656,7 @@ impl View for Perplexity {
             }
             "text" => {
                 self.text = args.get("text").and_then(Json::as_str)?.to_string();
+                self.seeded = true;
                 Some("text set".into())
             }
             "read" => Some("read".into()),
@@ -608,8 +681,9 @@ impl View for Perplexity {
         self.no_engine = ctx.model.as_ref().is_some_and(|m| !matches!(m.kind, crate::ModelKind::TextGeneration | crate::ModelKind::Unknown));
         let body = header(ui, r, &tr("Perplexity"), &tr("Paste text the model should know. Perplexity is how many tokens it hesitates between, on average; each token is coloured by its surprise."));
         let Some(engine) = need_engine(ui, ctx, body) else { return };
-        if self.text.is_empty() && self.job.is_none() {
+        if !self.seeded && self.text.is_empty() && self.job.is_none() {
             self.text = "The Eiffel Tower is a wrought-iron lattice tower on the Champ de Mars in Paris, France. It is named after the engineer Gustave Eiffel, whose company designed and built the tower from 1887 to 1889.".into();
+            self.seeded = true;
         }
         let input = Rect::new(body.x, body.y, body.w, 120.0);
         crate::components::act::text_area(ui, "text", id("ppl-text"), input, &mut self.text, &tr("Text to score"));
@@ -647,43 +721,46 @@ impl View for Perplexity {
                 let inner = ui.panel(chart, &tr("Surprise of each token (nats)"));
                 let labels: Vec<String> = ids.iter().skip(1).map(|&i| util::visible(&engine.tokenizer.decode(&[i], false))).collect();
                 charts::line_chart(ui, inner, &[Series { name: &tr("surprise"), values: &losses, color: t.series }], &|i| labels.get(i).cloned().unwrap_or_default());
-                // The text, coloured.
-                let text_r = Rect::new(area.x, chart.bottom() + 12.0, area.w, area.bottom() - chart.bottom() - 12.0);
+                // The text, coloured (scrollable so long texts never truncate).
+                let text_r = Rect::new(area.x, chart.bottom() + 12.0, area.w, (area.bottom() - chart.bottom() - 12.0).max(80.0));
                 ui.card(text_r);
-                let inner = text_r.inset(14.0);
-                let (mut x, mut y) = (inner.x, inner.y);
                 let max_loss = losses.iter().cloned().fold(1e-3, f32::max);
-                for (i, &tid) in ids.iter().enumerate().skip(1) {
-                    let piece = util::visible(&engine.tokenizer.decode(&[tid], false));
-                    let w = ui.text_width(&piece, 13.5, Font::Regular);
-                    if x + w > inner.right() {
-                        x = inner.x;
-                        y += 24.0;
+                let tok = &engine.tokenizer;
+                ui.scroll(id("ppl-tokens"), text_r.inset(10.0), |ui, inner| {
+                    let (mut x, mut y) = (inner.x, inner.y);
+                    for (i, &tid) in ids.iter().enumerate().skip(1) {
+                        let piece = util::visible(&tok.decode(&[tid], false));
+                        let w = ui.text_width(&piece, 13.5, Font::Regular);
+                        if x + w > inner.right() && x > inner.x {
+                            x = inner.x;
+                            y += 24.0;
+                        }
+                        let loss = losses.get(i - 1).copied().unwrap_or(0.0);
+                        let cell = Rect::new(x, y, w, 22.0);
+                        if y + 22.0 >= text_r.y && y <= text_r.bottom() {
+                            ui.canvas.fill_round_rect(cell, 3.0, t.warning.with_alpha(0.05 + 0.5 * (loss / max_loss)));
+                            ui.text.draw(ui.canvas, &piece, x, y + 15.5, 13.5, Font::Regular, t.ink);
+                            ui.tooltip(cell, trf("surprise {} nats · probability {}%", &[&format!("{:.2}", loss), &format!("{:.1}", (-loss).exp() * 100.0)]));
+                        }
+                        x += w;
                     }
-                    if y > inner.bottom() - 20.0 {
-                        break;
-                    }
-                    let loss = losses.get(i - 1).copied().unwrap_or(0.0);
-                    let cell = Rect::new(x, y, w, 22.0);
-                    ui.canvas.fill_round_rect(cell, 3.0, t.warning.with_alpha(0.05 + 0.5 * (loss / max_loss)));
-                    ui.text.draw(ui.canvas, &piece, x, y + 15.5, 13.5, Font::Regular, t.ink);
-                    ui.tooltip(cell, trf("surprise {} nats · probability {}%", &[&format!("{:.2}", loss), &format!("{:.1}", (-loss).exp() * 100.0)]));
-                    x += w;
-                }
+                    (y - inner.y) + 28.0
+                });
             }
         }
     }
 }
 
-/// Chat's sampling sliders for vision-language answers (same settings as text models).
-fn vlm_sampling(ui: &mut Ui, side: Rect, s: &mut Sampling, max_tokens: &mut f32) {
+/// Chat's sampling sliders for vision-language answers (respects global Simple/Advanced mode).
+fn vlm_sampling(ui: &mut Ui, side: Rect, s: &mut Sampling, max_tokens: &mut f32, advanced: bool) -> bool {
     let t = ui.theme.clone();
     ui.card(side);
+    let mut switch_to_adv = false;
     ui.scroll(id("vlm-sampling-scroll"), side.pad(12.0, 10.0, 12.0, 10.0), |ui, area| {
         let mut y = area.y;
         let sx = area.x;
         let sw = area.w;
-        ui.label(Rect::new(sx, y, sw, 20.0), &tr("Sampling"), 13.5, Font::Bold, t.ink);
+        ui.label(Rect::new(sx, y, sw, 20.0), &if advanced { tr("Sampling") } else { tr("Response style") }, 13.5, Font::Bold, t.ink);
         y += 30.0;
         let row = |ui: &mut Ui, y: &mut f32, label: &str, wid: &str, v: &mut f32, lo: f32, hi: f32, fmt: &dyn Fn(f32) -> String| {
             ui.label(Rect::new(sx, *y, sw, 18.0), label, 12.0, Font::Regular, t.ink2);
@@ -692,17 +769,37 @@ fn vlm_sampling(ui: &mut Ui, side: Rect, s: &mut Sampling, max_tokens: &mut f32)
             ui.slider(id(wid), Rect::new(sx, *y + 18.0, sw, 20.0), v, lo, hi);
             *y += 46.0;
         };
-        row(ui, &mut y, &tr("Temperature"), "vtemp", &mut s.temperature, 0.0, 2.0, &|v| format!("{v:.2}"));
-        let mut tk = s.top_k as f32;
-        row(ui, &mut y, &tr("Top-k"), "vtopk", &mut tk, 0.0, 200.0, &|v| if v < 1.0 { tr("off") } else { format!("{}", v as usize) });
-        s.top_k = tk as usize;
-        row(ui, &mut y, &tr("Top-p"), "vtopp", &mut s.top_p, 0.05, 1.0, &|v| format!("{v:.2}"));
-        row(ui, &mut y, &tr("Min-p"), "vminp", &mut s.min_p, 0.0, 0.5, &|v| format!("{v:.2}"));
-        row(ui, &mut y, &tr("Repetition penalty"), "vrep", &mut s.repetition_penalty, 1.0, 2.0, &|v| format!("{v:.2}"));
-        row(ui, &mut y, &tr("Longest answer"), "vmax", max_tokens, 16.0, 1024.0, &|v| trf("{} tokens", &[&(v as usize)]));
-        let mut seed = s.seed as f32;
-        row(ui, &mut y, &tr("Seed"), "vseed", &mut seed, 1.0, 65535.0, &|v| format!("{}", v as u64));
-        s.seed = seed as u64;
+        if advanced {
+            row(ui, &mut y, &tr("Temperature"), "vtemp", &mut s.temperature, 0.0, 2.0, &|v| format!("{v:.2}"));
+            let mut tk = s.top_k as f32;
+            row(ui, &mut y, &tr("Top-k"), "vtopk", &mut tk, 0.0, 200.0, &|v| if v < 1.0 { tr("off") } else { format!("{}", v as usize) });
+            s.top_k = tk as usize;
+            row(ui, &mut y, &tr("Top-p"), "vtopp", &mut s.top_p, 0.05, 1.0, &|v| format!("{v:.2}"));
+            row(ui, &mut y, &tr("Min-p"), "vminp", &mut s.min_p, 0.0, 0.5, &|v| format!("{v:.2}"));
+            row(ui, &mut y, &tr("Repetition penalty"), "vrep", &mut s.repetition_penalty, 1.0, 2.0, &|v| format!("{v:.2}"));
+            row(ui, &mut y, &tr("Longest answer"), "vmax", max_tokens, 16.0, 1024.0, &|v| trf("{} tokens", &[&(v as usize)]));
+            let mut seed = s.seed as f32;
+            row(ui, &mut y, &tr("Seed"), "vseed", &mut seed, 1.0, 65535.0, &|v| format!("{}", v as u64));
+            s.seed = seed as u64;
+        } else {
+            row(ui, &mut y, &tr("Creativity"), "vtemp", &mut s.temperature, 0.0, 1.5, &|v| {
+                if v < 0.35 {
+                    tr("Focused")
+                } else if v < 0.95 {
+                    tr("Balanced")
+                } else {
+                    tr("Creative")
+                }
+            });
+            row(ui, &mut y, &tr("Longest answer"), "vmax", max_tokens, 16.0, 1024.0, &|v| trf("{} tokens", &[&(v as usize)]));
+            y += 6.0;
+            modeldive_ui::audit::bind("settings");
+            if ui.button(Rect::new(sx, y, sw, 26.0), &tr("More sampling controls (Advanced)"), ButtonKind::Link) {
+                switch_to_adv = true;
+            }
+            y += 30.0;
+        }
         y - area.y
     });
+    switch_to_adv
 }

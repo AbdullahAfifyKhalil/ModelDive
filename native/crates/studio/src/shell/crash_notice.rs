@@ -25,7 +25,10 @@ impl Studio {
         ui.canvas.fill_round_rect(r, 10.0, t.surface);
         ui.canvas.stroke_round_rect(r, 10.0, 1.0, t.critical);
         let label_w = (r.w - sw - cw - 48.0).max(40.0);
-        ui.label(ui.at(r, 16.0, label_w, r.y, r.h), &msg, 13.0, Font::Regular, t.ink);
+        let lr = ui.at(r, 16.0, label_w, r.y, r.h);
+        ui.canvas.push_clip(lr);
+        ui.label(lr, &msg, 13.0, Font::Regular, t.ink);
+        ui.canvas.pop_clip();
         let show_r = ui.at(r, 24.0 + label_w, sw, r.y + 8.0, r.h - 16.0);
         let close_r = ui.at(r, 32.0 + label_w + sw, cw, r.y + 8.0, r.h - 16.0);
         if ui.button(show_r, &show, ButtonKind::Primary) {

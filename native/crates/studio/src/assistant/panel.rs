@@ -55,12 +55,12 @@ fn split_attached(text: &str) -> (&str, Option<&str>) {
 
 impl Assistant {
     /// Draw the panel. Tool calls go to the app through the capability catalog.
-    pub fn draw(&mut self, ui: &mut Ui, r: Rect, settings: &mut Settings, info: &Info, snap: &dyn Fn() -> Snapshot) -> Vec<PanelAction> {
+    pub fn draw(&mut self, ui: &mut Ui, r: Rect, settings: &mut Settings, info: &Info, snap: &dyn Fn(&mut Settings) -> Snapshot) -> Vec<PanelAction> {
         let mut actions = Vec::new();
         self.maybe_load_env_image();
         let calls = self.pump();
         if !calls.is_empty() {
-            self.take_calls(calls, snap);
+            self.take_calls(calls, settings, snap);
         }
         let t = ui.theme.clone();
         let rtl = ui.state.rtl;
@@ -81,7 +81,7 @@ impl Assistant {
             if ui.input.down {
                 let (cw, _) = ui.canvas.size();
                 let w = if rtl { ui.input.mouse.0 } else { cw - ui.input.mouse.0 };
-                settings.assistant_width = (w.round() as usize).clamp(280, 760);
+                settings.assistant_width = (w.round() as usize).clamp(320, 760);
             } else {
                 self.resizing = false;
             }
@@ -100,7 +100,7 @@ impl Assistant {
         if ui.button(close, "✕", ButtonKind::Ghost) {
             actions.push(PanelAction::Close);
         }
-        ui.tooltip(close, tr("Hide the assistant (⌘J)"));
+        ui.tooltip(close, crate::lang::shortcuts(&tr("Hide the assistant (⌘J)")));
         let names: Vec<String> = settings.providers.iter().map(|p| tr_dyn(&p.name)).collect();
         let pr = Rect::new(inner.x, inner.y + 32.0, inner.w, 30.0);
         if let Some(i) = ui.dropdown(id("assistant-provider"), pr, &names, settings.provider) {
@@ -483,7 +483,8 @@ impl Assistant {
             self.notify(modeldive_ui::NoticeKind::Success, tr("Copied"));
         }
         if let Some(a) = confirm_pick {
-            self.confirm(a, snap());
+            let s = snap(settings);
+            self.confirm(a, s);
         }
         if retry {
             if let Some(k) = self.history.iter().rposition(|t| matches!(t, Turn::User { .. })) {
@@ -491,13 +492,15 @@ impl Assistant {
                     self.history.truncate(k);
                     self.input = q;
                     self.images = images;
-                    self.send(settings, snap());
+                    let s = snap(settings);
+                    self.send(settings, s);
                 }
             }
         }
         if let Some(s) = picked {
             self.input = s;
-            self.send(settings, snap());
+            let sp = snap(settings);
+            self.send(settings, sp);
         }
 
         // Context and image attachment chips, then the input and its action bar.
@@ -571,10 +574,17 @@ impl Assistant {
                 self.stop();
             }
         } else if ui.button(br, &tr("Send"), ButtonKind::Primary) || submitted {
-            self.send(settings, snap());
+            let sp = snap(settings);
+            self.send(settings, sp);
         }
-        if self.worker.is_some() || self.image_picker.is_some() {
-            ui.state.animating = true;
+        if working {
+            if ui.state.reduced_motion {
+                ui.wake_in(0.2);
+            } else {
+                ui.state.animating = true;
+            }
+        } else if self.image_picker.is_some() {
+            ui.wake_in(0.15);
         }
         actions
     }

@@ -19,8 +19,8 @@ use crate::Studio;
 /// Total number of tour chapters.
 pub const CHAPTERS: usize = 8;
 
-/// Auto-advance duration per chapter when auto-play is enabled (seconds).
-const AUTO_ADVANCE_SECS: f32 = 9.0;
+/// Visual motion beat loop cycle duration (seconds).
+const BEAT_LOOP_SECS: f32 = 9.0;
 
 thread_local! {
     static OPEN_REQUESTED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -97,7 +97,7 @@ const META: [ChapterMeta; CHAPTERS] = [
         body: mark("Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations."),
         chips: [mark("Attention & Logit Lens"), mark("SAE & activation patching"), mark("Live LaTeX math")],
         hint: mark("Click any layer"),
-        try_label: Some(mark("Architecture map")),
+        try_label: Some(mark("Open Architecture Map")),
         spotlight: Spotlight::None,
     },
     ChapterMeta {
@@ -143,7 +143,8 @@ pub struct Tour {
     pub open: bool,
     pub step: usize,
     pub paused: bool,
-    pub auto_advance: bool,
+    /// Suppresses outside-click self-dismiss on the exact frame the tour was opened by a click.
+    just_opened: bool,
     /// Accumulated animation time within the current chapter (seconds).
     pub elapsed: f32,
     /// Transition progress 0..1 when entering a chapter.
@@ -168,8 +169,6 @@ pub struct Tour {
     pub lab_mode: usize,
     /// Scene 6: active quantisation tier (0 = BF16, 1 = Q8_0, 2 = Q4_K, 3 = 2-bit).
     pub quant_tier: usize,
-    /// Scene 7: hovered ecosystem endpoint (0..4).
-    hovered_endpoint: Option<usize>,
 }
 
 impl Default for Tour {
@@ -178,7 +177,7 @@ impl Default for Tour {
             open: false,
             step: 0,
             paused: false,
-            auto_advance: false,
+            just_opened: false,
             elapsed: 0.0,
             transition: 1.0,
             last_time: None,
@@ -192,7 +191,6 @@ impl Default for Tour {
             drag_last: (0.0, 0.0),
             lab_mode: 0,
             quant_tier: 2,
-            hovered_endpoint: None,
         }
     }
 }
@@ -201,6 +199,7 @@ impl Tour {
     /// Open the tour at chapter `step` (clamped to `0..CHAPTERS`).
     pub fn show(&mut self, step: usize) {
         self.open = true;
+        self.just_opened = true;
         self.go_step(step);
         self.last_time = None;
     }
@@ -208,6 +207,7 @@ impl Tour {
     /// Close the tour overlay.
     pub fn close(&mut self) {
         self.open = false;
+        self.just_opened = false;
         self.dragging_3d = false;
     }
 
@@ -247,13 +247,14 @@ impl Tour {
     }
 
     /// Step internal clocks from `ui.input.time`.
-    fn tick(&mut self, now: f64, snapshot_mode: bool) {
-        if snapshot_mode {
-            // Deterministic lively beat for automated snapshots/visual checks.
+    fn tick(&mut self, now: f64, snapshot_mode: bool, reduced_motion: bool) {
+        if snapshot_mode || reduced_motion {
+            // Deterministic lively pose for snapshots and reduced-motion accessibility.
             if self.elapsed < 0.01 {
                 self.elapsed = 2.6;
             }
             self.transition = 1.0;
+            self.last_time = Some(now);
             return;
         }
         let dt = match self.last_time {
@@ -266,13 +267,6 @@ impl Tour {
             self.elapsed += dt;
             if self.step == 4 && !self.dragging_3d {
                 self.yaw += dt * 0.42;
-            }
-            if self.auto_advance && self.elapsed >= AUTO_ADVANCE_SECS {
-                if self.step + 1 < CHAPTERS {
-                    self.go_step(self.step + 1);
-                } else {
-                    self.auto_advance = false;
-                }
             }
         }
     }
@@ -295,9 +289,7 @@ impl Tour {
 impl Studio {
     /// Open the interactive app tour (closing transient popovers/palette cleanly).
     pub fn open_tour(&mut self, step: usize) {
-        self.palette.open = false;
-        self.jobs_open = false;
-        self.results.open = false;
+        self.close_overlays();
         self.tour.show(step);
     }
 
@@ -306,9 +298,11 @@ impl Studio {
         if !self.tour.open {
             return;
         }
+        let just_opened = std::mem::replace(&mut self.tour.just_opened, false);
         let t = ui.theme.clone();
-        self.tour.tick(ui.input.time, self.in_snapshot);
-        if !self.tour.paused && !self.in_snapshot {
+        let reduced = ui.state.reduced_motion;
+        self.tour.tick(ui.input.time, self.in_snapshot, reduced);
+        if (!self.tour.paused || self.tour.transition < 0.999) && !self.in_snapshot && !reduced {
             ui.state.animating = true;
         }
 
@@ -320,18 +314,21 @@ impl Studio {
         let meta = &META[self.tour.step];
         draw_spotlight(ui.canvas, meta.spotlight, self.tour.elapsed, t.series);
 
-        // Responsive centered card geometry (clean from 680×500 up to ultrawide).
+        // Responsive centered card geometry (safe even in narrow tiling WM panes on Linux).
         let compact = all.w < 780.0 || all.h < 560.0;
-        let pad_outer = if compact { 14.0 } else { 28.0 };
-        let card_w = (all.w - pad_outer * 2.0).clamp(320.0f32.min(all.w - 8.0), 860.0);
-        let card_h = (all.h - pad_outer * 2.0).clamp(360.0f32.min(all.h - 8.0), 618.0);
-        let slide_y = (1.0 - ease(Ease::OutCubic, self.tour.transition)) * 10.0;
+        let pad_outer = if compact { 12.0 } else { 28.0 };
+        let avail_w = (all.w - 8.0).max(200.0);
+        let avail_h = (all.h - 8.0).max(220.0);
+        let card_w = (all.w - pad_outer * 2.0).clamp(320.0f32.min(avail_w), 860.0f32.min(avail_w));
+        let card_h = (all.h - pad_outer * 2.0).clamp(340.0f32.min(avail_h), 618.0f32.min(avail_h));
+        let slide_y = if reduced { 0.0 } else { (1.0 - ease(Ease::OutCubic, self.tour.transition)) * 10.0 };
         let card = Rect::new(
             all.x + (all.w - card_w) / 2.0,
             all.y + (all.h - card_h) / 2.0 + slide_y * 0.35,
             card_w,
             card_h,
         );
+        ui.exclude_from_titlebar(card);
 
         // Soft ambient drop shadow & elevated surface card.
         ui.canvas.fill_round_rect(
@@ -347,32 +344,40 @@ impl Studio {
         ui.canvas.fill_round_rect(card, 16.0, t.surface);
         ui.canvas.stroke_round_rect(card, 16.0, 1.0, t.border);
 
-        // Keyboard navigation (← / →, Space, 1..8, Enter, Escape).
+        // Keyboard navigation (← / →, PageUp / PageDown, Home / End, Space, 1..8, Enter, Escape).
         let mut close_now = handle_escape;
         let mut action: Option<Action> = None;
-        if ui.input.key(Key::Right) {
+        if ui.input.key(Key::Right) || ui.input.key(Key::PageDown) {
             if !self.tour.next() {
                 close_now = true;
             }
-        } else if ui.input.key(Key::Left) {
+        } else if ui.input.key(Key::Left) || ui.input.key(Key::PageUp) {
             self.tour.prev();
+        } else if ui.input.key(Key::Home) {
+            self.tour.go_step(0);
+        } else if ui.input.key(Key::End) {
+            self.tour.go_step(CHAPTERS - 1);
         } else if ui.input.key(Key::Enter) && ui.state.focus.is_none() {
             if !self.tour.next() {
                 close_now = true;
             }
         } else if !ui.input.command {
-            if ui.input.text == " " {
+            if ui.input.text.contains(' ') {
                 self.tour.paused = !self.tour.paused;
-            } else if let Some(ch) = ui.input.text.chars().next() {
-                if ('1'..='8').contains(&ch) {
-                    self.tour.go_step((ch as u8 - b'1') as usize);
-                }
+            } else if let Some(ch) = ui.input.text.chars().find(|c| ('1'..='8').contains(c)) {
+                self.tour.go_step((ch as u8 - b'1') as usize);
             }
         }
 
-        // Click outside the card dismisses the tour.
-        if ui.input.pressed && !ui.hover(card) && !self.tour.dragging_3d {
+        // Click outside the card dismisses the tour (skip the opening click that launched it).
+        if !just_opened && ui.input.pressed && !ui.hover(card) && !self.tour.dragging_3d {
             close_now = true;
+        }
+
+        // Prevent the opening click from firing buttons inside the newly opened tour modal.
+        let prev_blk = ui.blocked;
+        if just_opened {
+            ui.blocked = Some(all);
         }
 
         let inset = if compact { 14.0 } else { 22.0 };
@@ -389,21 +394,22 @@ impl Studio {
 
         let tag_text = tr(meta.tag);
         let tag_x = badge_w + 10.0;
-        let tag_w = (hdr.w - tag_x - 120.0).max(60.0);
+        let tag_w = (hdr.w - tag_x - 120.0).max(40.0);
         ui.label(ui.at(hdr, tag_x, tag_w, hdr.y, hdr.h), &tag_text, 12.5, Font::Medium, t.muted);
 
-        // Trailing controls: Close (×), Replay (↺), Play/Pause (⏸/▶).
+        // Trailing controls rendered as pure vector glyphs (zero missing-font tofu on minimal Linux).
         let close_r = ui.at(hdr, hdr.w - 28.0, 28.0, hdr.y + 3.0, 28.0);
-        if draw_icon_btn(ui, close_r, "×", &tr("Close tour"), false) {
+        if draw_icon_btn(ui, close_r, TourIcon::Close, &tr("Close tour"), false) {
             close_now = true;
         }
         let replay_r = ui.at(hdr, hdr.w - 62.0, 28.0, hdr.y + 3.0, 28.0);
-        if draw_icon_btn(ui, replay_r, "↺", &tr("Replay animation"), false) {
+        if draw_icon_btn(ui, replay_r, TourIcon::Replay, &tr("Replay animation"), false) {
             self.tour.replay();
         }
         let play_r = ui.at(hdr, hdr.w - 96.0, 28.0, hdr.y + 3.0, 28.0);
         let play_tip = if self.tour.paused { tr("Resume animation") } else { tr("Pause animation") };
-        if draw_icon_btn(ui, play_r, if self.tour.paused { "▶" } else { "⏸" }, &play_tip, self.tour.paused) {
+        let play_icon = if self.tour.paused { TourIcon::Play } else { TourIcon::Pause };
+        if draw_icon_btn(ui, play_r, play_icon, &play_tip, self.tour.paused) {
             self.tour.paused = !self.tour.paused;
         }
 
@@ -412,7 +418,9 @@ impl Studio {
         let middle = middle.pad(0.0, 0.0, 0.0, 10.0);
 
         // ---- 3. Motion Graphics Cinema Stage ----
-        let stage_h = (middle.h * if compact { 0.50 } else { 0.56 }).clamp(150.0, 286.0);
+        let min_stage = 150.0f32.min((middle.h * 0.52).max(52.0));
+        let max_stage = 286.0f32.max(min_stage);
+        let stage_h = (middle.h * if compact { 0.50 } else { 0.56 }).clamp(min_stage, max_stage);
         let (stage, copy_area) = middle.take_top(stage_h);
         draw_stage_shell(ui, stage, self.tour.step, self.tour.elapsed, self.tour.transition, meta.hint);
         // Motion graphics draw in standard LTR canvas coordinates for mathematical clarity.
@@ -562,9 +570,15 @@ impl Studio {
             }
         }
 
+        ui.blocked = prev_blk;
+
         if close_now {
             self.tour.close();
-            self.ctx.settings.tour_seen = true;
+            if !self.ctx.settings.tour_seen {
+                self.ctx.settings.tour_seen = true;
+                self.ctx.settings.save();
+                self.saved = self.ctx.settings.clone();
+            }
             ui.state.focus = None;
         }
         if let Some(act) = action {
@@ -580,8 +594,17 @@ impl Studio {
     }
 }
 
+/// Vector icons for the tour header (avoids missing-glyph tofu boxes on minimal Linux distros).
+#[derive(Clone, Copy)]
+enum TourIcon {
+    Close,
+    Replay,
+    Play,
+    Pause,
+}
+
 /// Compact circular/rounded icon button used in the tour header.
-fn draw_icon_btn(ui: &mut Ui, r: Rect, glyph: &str, tip: &str, active: bool) -> bool {
+fn draw_icon_btn(ui: &mut Ui, r: Rect, icon: TourIcon, tip: &str, active: bool) -> bool {
     let t = ui.theme.clone();
     let hover = ui.hover(r);
     if active || hover {
@@ -590,11 +613,57 @@ fn draw_icon_btn(ui: &mut Ui, r: Rect, glyph: &str, tip: &str, active: bool) -> 
             7.0,
             if active { t.series.with_alpha(0.2) } else { t.wash },
         );
+    }
+    if hover {
         ui.set_cursor(Cursor::Hand);
     }
-    ui.label_center(r, glyph, 14.0, Font::Medium, if active { t.series_strong } else if hover { t.ink } else { t.muted });
+    let col = if active { t.series_strong } else if hover { t.ink } else { t.muted };
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    match icon {
+        TourIcon::Close => {
+            let d = 4.4;
+            ui.canvas.line(cx - d, cy - d, cx + d, cy + d, 1.6, col);
+            ui.canvas.line(cx + d, cy - d, cx - d, cy + d, 1.6, col);
+        }
+        TourIcon::Pause => {
+            ui.canvas.fill_round_rect(Rect::new(cx - 4.0, cy - 5.0, 2.7, 10.0), 1.0, col);
+            ui.canvas.fill_round_rect(Rect::new(cx + 1.3, cy - 5.0, 2.7, 10.0), 1.0, col);
+        }
+        TourIcon::Play => {
+            let tri = [(cx - 3.2, cy - 5.2), (cx + 4.8, cy), (cx - 3.2, cy + 5.2)];
+            ui.canvas.fill_triangle(tri, col);
+        }
+        TourIcon::Replay => {
+            // Open counter-clockwise arc + crisp triangular arrowhead.
+            let rad = 5.2;
+            let mut pts = Vec::with_capacity(14);
+            for i in 0..=12 {
+                let a = -PI * 0.65 + (i as f32 / 12.0) * (TAU * 0.76);
+                pts.push((cx + a.cos() * rad, cy + a.sin() * rad));
+            }
+            ui.canvas.polyline(&pts, 1.5, col);
+            if let Some(&(ax, ay)) = pts.first() {
+                ui.canvas.fill_triangle([(ax - 1.5, ay - 2.6), (ax + 2.8, ay - 0.6), (ax - 0.8, ay + 2.4)], col);
+            }
+        }
+    }
     ui.tooltip(r, tip.to_string());
     ui.clicked(r) | ui.a11y_control(Role::Button, r, tip, active)
+}
+
+/// Crisp 4-point vector star used on cinema badges instead of font-dependent `✦`.
+fn draw_sparkle(c: &mut Canvas, cx: f32, cy: f32, r: f32, col: Color) {
+    let ir = r * 0.34;
+    let c0 = (cx, cy);
+    c.fill_triangle([c0, (cx, cy - r), (cx + ir, cy - ir)], col);
+    c.fill_triangle([c0, (cx, cy - r), (cx - ir, cy - ir)], col);
+    c.fill_triangle([c0, (cx + r, cy), (cx + ir, cy - ir)], col);
+    c.fill_triangle([c0, (cx + r, cy), (cx + ir, cy + ir)], col);
+    c.fill_triangle([c0, (cx, cy + r), (cx + ir, cy + ir)], col);
+    c.fill_triangle([c0, (cx, cy + r), (cx - ir, cy + ir)], col);
+    c.fill_triangle([c0, (cx - r, cy), (cx - ir, cy + ir)], col);
+    c.fill_triangle([c0, (cx - r, cy), (cx - ir, cy - ir)], col);
 }
 
 /// Animated pulsing ring spotlighting a real topbar button behind the tour overlay.
@@ -649,20 +718,21 @@ fn draw_stage_shell(ui: &mut Ui, r: Rect, step: usize, elapsed: f32, transition:
         gx += step_px;
     }
     // Thin animated shimmer bar along the bottom edge of the stage.
-    let bar_k = looped(elapsed, AUTO_ADVANCE_SECS);
+    let bar_k = looped(elapsed, BEAT_LOOP_SECS);
     ui.canvas.fill_rect(Rect::new(r.x, r.bottom() - 2.5, r.w, 2.5), Color::rgba(255, 255, 255, 0.07));
     ui.canvas.fill_rect(Rect::new(r.x, r.bottom() - 2.5, r.w * bar_k, 2.5), accent.with_alpha(0.75));
     ui.canvas.pop_clip();
 
     ui.canvas.stroke_round_rect(r, 12.0, 1.0, border);
 
-    // Subtle interactive hint badge in the top-right corner of the stage.
-    let hint = format!("✦ {}", tr(hint_key));
-    let hw = ui.text_width(&hint, 10.5, Font::Medium) + 16.0;
+    // Subtle interactive hint badge in the top-right corner of the stage (pure vector sparkle).
+    let hint = tr(hint_key);
+    let hw = ui.text_width(&hint, 10.5, Font::Medium) + 26.0;
     let hr = Rect::new(r.right() - hw - 10.0, r.y + 10.0, hw, 21.0);
     ui.canvas.fill_round_rect(hr, 10.5, Color::rgba(15, 23, 42, 0.78));
     ui.canvas.stroke_round_rect(hr, 10.5, 1.0, Color::rgba(148, 184, 255, 0.25));
-    ui.label_center(hr, &hint, 10.5, Font::Medium, Color::hex(0xcbd5e1));
+    draw_sparkle(ui.canvas, hr.x + 11.0, hr.y + hr.h * 0.5, 4.0, accent);
+    ui.label(Rect::new(hr.x + 19.0, hr.y, (hr.w - 24.0).max(0.0), hr.h), &hint, 10.5, Font::Medium, Color::hex(0xcbd5e1));
 }
 
 // =================================================================================================
@@ -672,6 +742,7 @@ fn draw_stage_shell(ui: &mut Ui, r: Rect, step: usize, elapsed: f32, transition:
 fn draw_scene_overview(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     let t = tour.elapsed;
     let k_in = ease(Ease::OutBack, tour.transition);
+    let orbit_k = 0.78 + 0.22 * k_in;
     let cx = r.x + r.w * 0.5;
     let cy = r.y + r.h * 0.48;
     let orbit_rx = (r.w * 0.34).min(220.0);
@@ -692,14 +763,18 @@ fn draw_scene_overview(ui: &mut Ui, r: Rect, tour: &mut Tour) {
         (mark("25 Langs"), mark("Native RTL · Local API & MCP"), Color::hex(0xf472b6)),
     ];
 
+    let labels: Vec<String> = nodes.iter().map(|(lbl_k, _, _)| tr(lbl_k)).collect();
+    let widths: Vec<f32> = labels.iter().map(|lbl| (ui.text_width(lbl, 11.5, Font::Bold) + 22.0).max(78.0)).collect();
+
     let mut hovered = None;
     let mut positions = [(0.0f32, 0.0f32); 6];
     for (i, pos) in positions.iter_mut().enumerate() {
         let angle = (i as f32 / 6.0) * TAU + t * 0.22 - PI * 0.5;
-        let nx = cx + angle.cos() * orbit_rx * k_in;
-        let ny = cy + angle.sin() * orbit_ry * k_in;
+        let nx = cx + angle.cos() * orbit_rx * orbit_k;
+        let ny = cy + angle.sin() * orbit_ry * orbit_k;
         *pos = (nx, ny);
-        let pill_r = Rect::new(nx - 46.0, ny - 14.0, 92.0, 28.0);
+        let w = widths[i];
+        let pill_r = Rect::new(nx - w / 2.0, ny - 14.0, w, 28.0);
         if ui.hover(pill_r) {
             hovered = Some(i);
             ui.set_cursor(Cursor::Hand);
@@ -740,15 +815,17 @@ fn draw_scene_overview(ui: &mut Ui, r: Rect, tour: &mut Tour) {
 
     // Draw satellite pills on top of curves.
     for (i, &(nx, ny)) in positions.iter().enumerate() {
-        let (lbl_k, _, col) = nodes[i];
-        let lbl = tr(lbl_k);
+        let (_, _, col) = nodes[i];
+        let lbl = &labels[i];
         let hot = active == Some(i);
-        let w = (ui.text_width(&lbl, 11.5, Font::Bold) + 22.0).max(78.0);
+        let w = widths[i];
         let pill = Rect::new(nx - w / 2.0, ny - 13.0, w, 26.0);
         ui.canvas.fill_round_rect(pill, 13.0, if hot { col.with_alpha(0.28) } else { Color::rgba(15, 23, 42, 0.90) });
         ui.canvas.stroke_round_rect(pill, 13.0, if hot { 1.6 } else { 1.0 }, col.with_alpha(if hot { 0.95 } else { 0.45 }));
-        ui.canvas.fill_circle(pill.x + 10.0, ny, 3.0, col);
-        ui.label(Rect::new(pill.x + 16.0, pill.y, pill.w - 20.0, pill.h), &lbl, 11.0, Font::Medium, Color::hex(0xf8fafc));
+        let dot_x = if ui.state.rtl { pill.right() - 10.0 } else { pill.x + 10.0 };
+        ui.canvas.fill_circle(dot_x, ny, 3.0, col);
+        let lbl_r = Rect::new(if ui.state.rtl { pill.x + 4.0 } else { pill.x + 16.0 }, pill.y, (pill.w - 20.0).max(0.0), pill.h);
+        ui.label(lbl_r, lbl, 11.0, Font::Medium, Color::hex(0xf8fafc));
     }
 
     // Bottom readout strip showing details of hovered/selected satellite (or auto-cycling highlight).
@@ -869,7 +946,15 @@ fn draw_scene_loading(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     ui.canvas.fill_round_rect(Rect::new(meter.x + 10.0, y2 + 16.0, ram_w, 10.0), 5.0, Color::hex(0x22c55e));
 
     let badge_y = meter.bottom() - 26.0;
-    ui.label(Rect::new(meter.x + 10.0, badge_y, bw, 16.0), &tr("⚡ Opens in < 50 ms"), 10.5, Font::Medium, Color::hex(0x38bdf8));
+    let speed_full = tr("⚡ Opens in < 50 ms");
+    let speed_txt = speed_full.trim_start_matches('⚡').trim_start();
+    // Crisp vector lightning bolt (avoids emoji scaling / missing glyph on minimal Linux).
+    let bx = meter.x + 14.0;
+    let by = badge_y + 8.0;
+    let bolt_col = Color::hex(0x38bdf8);
+    ui.canvas.fill_triangle([(bx + 1.2, by - 5.5), (bx - 3.2, by + 0.6), (bx + 0.6, by + 0.6)], bolt_col);
+    ui.canvas.fill_triangle([(bx - 0.4, by - 0.6), (bx + 3.4, by - 0.6), (bx - 1.2, by + 5.5)], bolt_col);
+    ui.label(Rect::new(meter.x + 22.0, badge_y, (bw - 12.0).max(20.0), 16.0), speed_txt, 10.5, Font::Medium, Color::hex(0x38bdf8));
 }
 
 // =================================================================================================
@@ -1440,7 +1525,7 @@ fn draw_scene_connected(ui: &mut Ui, r: Rect, tour: &mut Tour) {
     let dy = (r.h * 0.27).min(66.0);
 
     let endpoints: [(String, String, (f32, f32), Color); 4] = [
-        (format!("✦ {}", crate::lang::shortcuts(&tr("Ask AI (⌘J)"))), tr("View-aware assistant"), (cx - dx, cy - dy), Color::hex(0xf472b6)),
+        (crate::lang::shortcuts(&tr("Ask AI (⌘J)")), tr("View-aware assistant"), (cx - dx, cy - dy), Color::hex(0xf472b6)),
         ("OpenAI /v1 API".into(), "POST /v1/chat/completions".into(), (cx + dx, cy - dy), Color::hex(0x38bdf8)),
         (tr("MCP Server"), tr("Claude & agent tools"), (cx - dx, cy + dy), Color::hex(0xa855f7)),
         (tr("25 Languages"), tr("Native RTL · العربية"), (cx + dx, cy + dy), Color::hex(0x2dd4bf)),
@@ -1463,7 +1548,6 @@ fn draw_scene_connected(ui: &mut Ui, r: Rect, tour: &mut Tour) {
             ui.set_cursor(Cursor::Hand);
         }
     }
-    tour.hovered_endpoint = hovered;
 
     // Bidirectional particle channels connecting ModelDive Hub to each endpoint.
     for (i, (_, _, (ex, ey), col)) in endpoints.iter().enumerate() {
@@ -1604,8 +1688,9 @@ mod tests {
     fn first_run_tour_starts_after_intro_and_not_in_headless_new() {
         let mut studio = Studio::new(None);
         studio.in_snapshot = true;
+        studio.ctx.settings.onboarding_done = true;
         studio.ctx.settings.tour_seen = false;
-        studio.ctx.settings.assistant_welcomed = true; // Must still show tour to first-time tour users.
+        studio.ctx.settings.assistant_welcomed = true; // Must still show tour to onboarded users who haven't seen tour.
         assert!(!studio.tour.open, "Studio::new must never auto-open tour or mutate tour_seen");
 
         // Ensure first-run isn't blocked by other tests setting MODELDIVE_FIRST_RUN=0.
@@ -1629,21 +1714,149 @@ mod tests {
             let input = Input { time: t, ..Default::default() };
             let mut ui = Ui { canvas: &mut canvas, text: &mut text, theme: &theme, input: &input, state: &mut state, blocked: None };
             modeldive_ui::App::frame(&mut studio, &mut ui);
+            ui.finish();
         }
 
         assert!(!studio.intro.active, "Intro finished cleanly");
         assert!(studio.tour.open, "Interactive tour opened automatically right after intro");
         assert_eq!(studio.tour.step, 0);
-        assert!(studio.ctx.settings.tour_seen, "Marked seen so subsequent launches do not repeat");
+        assert!(state.modal_active, "modal_active must remain true while Tour is open (Wayland CSD protection)");
+
+        // Closing the tour via Escape marks `tour_seen = true` so subsequent launches don't repeat.
+        let esc = Input { keys: vec![Key::Escape], time: 5.5, ..Default::default() };
+        let mut ui = Ui { canvas: &mut canvas, text: &mut text, theme: &theme, input: &esc, state: &mut state, blocked: None };
+        modeldive_ui::App::frame(&mut studio, &mut ui);
+        ui.finish();
+        assert!(!studio.tour.open);
+        assert!(studio.ctx.settings.tour_seen, "Marked seen once closed/completed");
 
         // Subsequent launch does NOT re-open the tour automatically.
-        studio.tour.close();
         studio.prepare_desktop_launch();
         for t in [6.0, 11.0] {
             let input = Input { time: t, ..Default::default() };
             let mut ui = Ui { canvas: &mut canvas, text: &mut text, theme: &theme, input: &input, state: &mut state, blocked: None };
             modeldive_ui::App::frame(&mut studio, &mut ui);
+            ui.finish();
         }
         assert!(!studio.tour.open, "Tour stays closed on subsequent launches");
+    }
+
+    #[test]
+    fn clicking_topbar_tour_button_opens_and_stays_open_across_os() {
+        std::env::set_var("MODELDIVE_FIRST_RUN", "0");
+        let mut studio = Studio::new(None);
+        studio.in_snapshot = true;
+        let mut state = UiState::default();
+
+        // Frame 1: render shell and locate the Topbar Tour button via a11y tree.
+        let _ = modeldive_ui::render_offscreen_with(&mut studio, 1280.0, 820.0, 1.0, false, &[Input::default()], &mut state);
+        let tour_btn = state
+            .a11y_tree
+            .iter()
+            .find(|n| n.label == "Take the interactive app tour")
+            .expect("Topbar Tour button must exist")
+            .rect;
+
+        // Frame 2: click the Topbar Tour button (y ~ 26, outside centered card y ~ 100).
+        // Regression guard: tour_frame() runs later on the SAME frame and MUST NOT self-dismiss!
+        let cx = tour_btn.x + tour_btn.w * 0.5;
+        let cy = tour_btn.y + tour_btn.h * 0.5;
+        let press = Input { mouse: (cx, cy), pressed: true, down: true, time: 1.0, ..Default::default() };
+        let release = Input { mouse: (cx, cy), released: true, down: false, time: 1.05, ..Default::default() };
+        let _ = modeldive_ui::render_offscreen_with(&mut studio, 1280.0, 820.0, 1.0, false, &[press, release], &mut state);
+        assert!(studio.tour.open, "Clicking Topbar Tour must open and STAY open (never same-frame self-dismiss)");
+        assert!(state.modal_active, "modal_active must be true while Tour is open so Wayland CSD never steals clicks");
+
+        // Frame 3: clicking outside the card on a SUBSEQUENT frame dismisses cleanly.
+        let outside = Input { mouse: (10.0, 10.0), pressed: true, down: true, time: 1.5, ..Default::default() };
+        let _ = modeldive_ui::render_offscreen_with(&mut studio, 1280.0, 820.0, 1.0, false, &[outside], &mut state);
+        assert!(!studio.tour.open, "Clicking outside on a subsequent frame dismisses Tour");
+    }
+
+    #[test]
+    fn tour_handles_linux_tiling_wm_tiny_panes_fractional_dpi_and_reduced_motion() {
+        std::env::set_var("MODELDIVE_FIRST_RUN", "0");
+        let mut studio = Studio::new(None);
+        studio.in_snapshot = false;
+        let mut state = UiState { reduced_motion: true, ..Default::default() };
+        for (w, h, scale) in [(320.0, 260.0, 1.0), (680.0, 500.0, 1.25), (1024.0, 700.0, 1.5)] {
+            for step in 0..CHAPTERS {
+                studio.open_tour(step);
+                let input = Input { time: 2.0 + step as f64 * 0.5, ..Default::default() };
+                let _ = modeldive_ui::render_offscreen_with(&mut studio, w, h, scale, true, &[input], &mut state);
+                assert!(studio.tour.open);
+                assert!((studio.tour.transition - 1.0).abs() < 1e-4, "reduced_motion must settle transitions immediately");
+                let e0 = studio.tour.elapsed;
+                let input2 = Input { time: 2.5 + step as f64 * 0.5, ..Default::default() };
+                let _ = modeldive_ui::render_offscreen_with(&mut studio, w, h, scale, true, &[input2], &mut state);
+                assert!((studio.tour.elapsed - e0).abs() < 1e-4, "reduced_motion must freeze Tour beat clock");
+                if crate::jobs::active().is_empty() {
+                    assert!(!state.animating, "reduced_motion must freeze passive Tour animations");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn first_run_onboarding_starts_after_intro_and_tunes_workspace() {
+        use crate::settings::{Experience, UserGoal};
+        let mut studio = Studio::new(None);
+        studio.in_snapshot = true;
+        studio.ctx.settings.onboarding_done = false;
+        studio.ctx.settings.tour_seen = false;
+        assert!(!studio.onboarding.open, "Studio::new must never auto-open onboarding");
+
+        let prev = std::env::var("MODELDIVE_FIRST_RUN").ok();
+        std::env::remove_var("MODELDIVE_FIRST_RUN");
+        studio.prepare_desktop_launch();
+        if let Some(v) = prev {
+            std::env::set_var("MODELDIVE_FIRST_RUN", v);
+        }
+        assert!(studio.intro.active);
+        assert!(!studio.onboarding.open);
+
+        let mut state = UiState::default();
+        let _ = modeldive_ui::render_offscreen_with(
+            &mut studio,
+            1280.0,
+            820.0,
+            1.0,
+            false,
+            &[Input { time: 0.0, ..Default::default() }, Input { time: 5.0, ..Default::default() }],
+            &mut state,
+        );
+        assert!(!studio.intro.active);
+        assert!(studio.onboarding.open, "Brand-new user lands in Personalised Onboarding right after intro");
+        assert!(state.modal_active, "modal_active must be true while Onboarding is open");
+
+        // Step through 4-step customisation onboarding: pick Beginner + LearnAi modules, stay in Simple layout, confirm.
+        studio.onboarding.set_experience(Experience::Beginner);
+        assert!(!studio.onboarding.advanced, "Beginner defaults to Simple layout");
+        studio.onboarding.go_step(1);
+        studio.onboarding.apply_goal_preset(UserGoal::LearnAi);
+        studio.onboarding.go_step(2);
+        let _ = modeldive_ui::render_offscreen_with(&mut studio, 1280.0, 820.0, 1.0, false, &[Input { time: 5.5, ..Default::default() }], &mut state);
+        assert!(studio.onboarding.open);
+        studio.onboarding.go_step(crate::shell::onboarding::STEPS - 1);
+        let _ = modeldive_ui::render_offscreen_with(&mut studio, 1280.0, 820.0, 1.0, false, &[Input { time: 5.8, ..Default::default() }], &mut state);
+        assert!(studio.onboarding.open);
+
+        // Press Enter on the final step -> applies customisation, closes onboarding, opens Tutorial/Demo.
+        let _ = modeldive_ui::render_offscreen_with(
+            &mut studio,
+            1280.0,
+            820.0,
+            1.0,
+            false,
+            &[Input { keys: vec![Key::Enter], time: 6.0, ..Default::default() }],
+            &mut state,
+        );
+        assert!(!studio.onboarding.open);
+        assert!(studio.ctx.settings.onboarding_done);
+        assert!(studio.ctx.settings.is_simple());
+        assert_eq!(studio.ctx.settings.experience, Experience::Beginner);
+        assert_eq!(studio.ctx.settings.goal, UserGoal::LearnAi);
+        assert_eq!(studio.ctx.settings.live_pace, 3, "Beginner gets calm 4 tok/s pace");
+        assert!(studio.ctx.settings.learning_hints);
     }
 }

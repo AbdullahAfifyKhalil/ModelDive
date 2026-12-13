@@ -79,33 +79,41 @@ impl Studio {
         let flip = move |a: Rect| if rtl { Rect::new(r.x + r.right() - a.right(), a.y, a.w, a.h) } else { a };
 
         let (mem_used, mem_total, gpu_opt, threads) = cached_sys();
+        let advanced = self.ctx.settings.is_advanced();
 
-        // Right side: RAM, GPU/VRAM, History, remote fetch, threads, recording, failures.
+        // Right side: in Simple mode, keep the bottom bar calm and quiet (only surface RAM when
+        // memory is tight, and Jobs when active/downloading/failed); Advanced shows full telemetry.
         let mut right = inner.right();
         if let Some(used) = mem_used {
-            let s = if mem_total > 0 {
-                trf("RAM {} of {}", &[&util::mem_bytes(used as f64), &util::mem_bytes(mem_total as f64)])
-            } else {
-                trf("RAM {}", &[&util::mem_bytes(used as f64)])
-            };
-            let w = ui.text_width(&s, 11.5, mono) + 4.0;
             let k = if mem_total > 0 { used as f32 / mem_total as f32 } else { 0.0 };
-            let col = if k > 0.8 { t.critical } else if k > 0.6 { t.warning } else { t.ink2 };
-            let mr = flip(Rect::new(right - w, r.y, w, r.h));
-            ui.label(mr, &s, 11.5, mono, col);
-            if ui.hover(mr) {
-                ui.tooltip(mr, tr("Memory ModelDive is using now (weights are read from disk as needed, so this stays well below the file size)"));
+            if advanced || k > 0.65 {
+                let s = if mem_total > 0 {
+                    trf("RAM {} of {}", &[&util::mem_bytes(used as f64), &util::mem_bytes(mem_total as f64)])
+                } else {
+                    trf("RAM {}", &[&util::mem_bytes(used as f64)])
+                };
+                let w = ui.text_width(&s, 11.5, mono) + 4.0;
+                let col = if k > 0.8 { t.critical } else if k > 0.6 { t.warning } else { t.ink2 };
+                let mr = flip(Rect::new(right - w, r.y, w, r.h));
+                ui.label(mr, &s, 11.5, mono, col);
+                if ui.hover(mr) {
+                    ui.tooltip(mr, tr("Memory ModelDive is using now (weights are read from disk as needed, so this stays well below the file size)"));
+                }
+                right -= w + 12.0;
             }
-            right -= w + 12.0;
         }
 
-        // Live GPU / VRAM telemetry pill on roomy windows.
-        if r.w >= 900.0 {
+        // Live GPU / VRAM telemetry pill on roomy windows (Advanced mode).
+        if advanced && r.w >= 900.0 {
             if let Some(gpu) = &gpu_opt {
-                if gpu.vram_total > 0 {
-                    let s = match gpu.vram_used {
-                        Some(u) if u > 0 => trf("GPU {} / {}", &[&util::mem_bytes(u as f64), &util::mem_bytes(gpu.vram_total as f64)]),
-                        _ => trf("GPU {}", &[&util::mem_bytes(gpu.vram_total as f64)]),
+                if gpu.vram_total > 0 || !gpu.name.is_empty() {
+                    let s = if gpu.vram_total > 0 {
+                        match gpu.vram_used {
+                            Some(u) if u > 0 => trf("GPU {} / {}", &[&util::mem_bytes(u as f64), &util::mem_bytes(gpu.vram_total as f64)]),
+                            _ => trf("GPU {}", &[&util::mem_bytes(gpu.vram_total as f64)]),
+                        }
+                    } else {
+                        trf("GPU {}", &[&gpu.name])
                     };
                     let w = ui.text_width(&s, 11.5, mono) + 4.0;
                     if right - w > inner.x + 260.0 {
@@ -113,7 +121,12 @@ impl Studio {
                         ui.label(gr, &s, 11.5, mono, t.muted);
                         if ui.hover(gr) {
                             let kind = if gpu.unified { tr_s("Unified memory") } else { tr_s("Dedicated VRAM") };
-                            ui.tooltip(gr, format!("{} · {} ({})", gpu.name, kind, util::mem_bytes(gpu.vram_total as f64)));
+                            let tip = if gpu.vram_total > 0 {
+                                format!("{} · {} ({})", gpu.name, kind, util::mem_bytes(gpu.vram_total as f64))
+                            } else {
+                                format!("{} · {}", gpu.name, kind)
+                            };
+                            ui.tooltip(gr, tip);
                         }
                         right -= w + 12.0;
                     }
@@ -121,71 +134,99 @@ impl Studio {
             }
         }
 
-        // Results history button.
-        let hist = tr_s("History");
-        let hw = ui.text_width(hist, 11.5, Font::Regular) + 16.0;
-        let hr = flip(Rect::new(right - hw, r.y + 3.0, hw, r.h - 6.0));
-        if ui.hover(hr) || self.results.open {
-            ui.canvas.fill_round_rect(hr, 5.0, t.wash);
-            ui.set_cursor(modeldive_ui::Cursor::Hand);
-        }
-        ui.label_center(hr, hist, 11.5, Font::Regular, if self.results.open { t.series_strong } else { t.ink2 });
-        if ui.hover(hr) {
-            ui.tooltip(hr, tr("Every stored run, to compare two of the same kind or export a report"));
-        }
-        if ui.clicked(hr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, hr, hist, self.results.open) {
-            self.results.toggle();
-            if self.results.open {
-                self.jobs_open = false;
+        // Results history button (Advanced mode or when already open).
+        if advanced || self.results.open {
+            let hist = tr_s("History");
+            let hw = ui.text_width(hist, 11.5, Font::Regular) + 16.0;
+            let hr = flip(Rect::new(right - hw, r.y + 3.0, hw, r.h - 6.0));
+            let hr_hov = ui.hover(hr);
+            if hr_hov || self.results.open {
+                ui.canvas.fill_round_rect(hr, 5.0, t.wash);
             }
+            if hr_hov {
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+            }
+            ui.label_center(hr, hist, 11.5, Font::Regular, if self.results.open { t.series_strong } else { t.ink2 });
+            if hr_hov {
+                ui.tooltip(hr, tr("Every stored run, to compare two of the same kind or export a report"));
+            }
+            if ui.clicked(hr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, hr, hist, self.results.open) {
+                self.results.toggle();
+                if self.results.open {
+                    self.jobs_open = false;
+                    self.topbar_overflow = false;
+                }
+            }
+            right -= hw + 10.0;
         }
-        right -= hw + 10.0;
 
-        // Unified Jobs & Downloads Center trigger (always clickable even when idle).
+        // Unified Jobs & Downloads Center trigger (always shown in Advanced, or when active/open in Simple).
         let list = jobs::active();
         let failed = jobs::failures();
         let dl = modeldive_core::remote::in_flight_info();
-        let jobs_lbl = if let Some(info) = &dl {
-            ui.state.animating = true;
-            if info.paused {
-                tr("Paused")
-            } else if info.bps > 1024.0 {
-                format!("↓ {}/s", util::bytes(info.bps))
-            } else {
-                tr("Downloading…")
-            }
-        } else if !list.is_empty() {
-            trf("Jobs ({})", &[&list.len()])
-        } else {
-            tr("Jobs")
-        };
-        let jw = ui.text_width(&jobs_lbl, 11.5, Font::Regular) + 16.0;
-        if right - jw > inner.x + 180.0 {
-            let jr = flip(Rect::new(right - jw, r.y + 3.0, jw, r.h - 6.0));
-            if ui.hover(jr) || self.jobs_open {
-                ui.canvas.fill_round_rect(jr, 5.0, t.wash);
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
-            }
-            let jcol = if dl.is_some() || !list.is_empty() || self.jobs_open { t.series_strong } else { t.ink2 };
-            ui.label_center(jr, &jobs_lbl, 11.5, Font::Regular, jcol);
-            if ui.hover(jr) {
-                ui.tooltip(jr, tr("Jobs & downloads queue: pause, resume, or cancel transfers and background tasks"));
-            }
-            if ui.clicked(jr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, jr, &jobs_lbl, self.jobs_open) {
-                self.jobs_open = !self.jobs_open;
-                if self.jobs_open {
-                    self.results.open = false;
+        if advanced || dl.is_some() || !list.is_empty() || self.jobs_open {
+            let jobs_lbl = if let Some(info) = &dl {
+                if !info.paused {
+                    if ui.state.reduced_motion {
+                        ui.wake_in(0.25);
+                    } else {
+                        ui.state.animating = true;
+                    }
                 }
+                if info.paused {
+                    tr("Paused")
+                } else if info.bps > 1024.0 {
+                    format!("↓ {}/s", util::bytes(info.bps))
+                } else {
+                    tr("Downloading…")
+                }
+            } else if !list.is_empty() {
+                trf("Jobs ({})", &[&list.len()])
+            } else {
+                tr("Jobs")
+            };
+            let jw = ui.text_width(&jobs_lbl, 11.5, Font::Regular) + 16.0;
+            if right - jw > inner.x + 180.0 {
+                let jr = flip(Rect::new(right - jw, r.y + 3.0, jw, r.h - 6.0));
+                let jr_hov = ui.hover(jr);
+                if jr_hov || self.jobs_open {
+                    ui.canvas.fill_round_rect(jr, 5.0, t.wash);
+                }
+                if jr_hov {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                }
+                let jcol = if dl.is_some() || !list.is_empty() || self.jobs_open { t.series_strong } else { t.ink2 };
+                ui.label_center(jr, &jobs_lbl, 11.5, Font::Regular, jcol);
+                if jr_hov {
+                    ui.tooltip(jr, tr("Jobs & downloads queue: pause, resume, or cancel transfers and background tasks"));
+                }
+                if ui.clicked(jr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, jr, &jobs_lbl, self.jobs_open) {
+                    self.jobs_open = !self.jobs_open;
+                    if self.jobs_open {
+                        self.results.open = false;
+                        self.topbar_overflow = false;
+                    }
+                }
+                right -= jw + 10.0;
             }
-            right -= jw + 10.0;
         }
 
         // A model on Hugging Face: how much of it has been read, or live fetch status.
         if let Some(rm) = self.ctx.model.as_ref().and_then(|m| m.remote.as_ref()) {
             let s = match &dl {
                 Some(info) => {
-                    ui.state.animating = true;
-                    trf("Fetching {} · {} of {}", &[&info.file, &util::bytes(info.got as f64), &util::bytes(info.want as f64)])
+                    if !info.paused {
+                        if ui.state.reduced_motion {
+                            ui.wake_in(0.25);
+                        } else {
+                            ui.state.animating = true;
+                        }
+                    }
+                    if info.paused {
+                        format!("{} · {} / {}", tr("Paused"), util::bytes(info.got as f64), util::bytes(info.want as f64))
+                    } else {
+                        trf("Fetching {} · {} of {}", &[&info.file, &util::bytes(info.got as f64), &util::bytes(info.want as f64)])
+                    }
                 }
                 None => format!("Hugging Face · {}", rm.read_line()),
             };
@@ -200,8 +241,8 @@ impl Studio {
             }
         }
 
-        // Thread count (on wider windows).
-        if r.w >= 820.0 {
+        // Thread count (Advanced mode on wider windows).
+        if advanced && r.w >= 820.0 {
             let s = lang::trf("{} threads", &[&threads]);
             let w = ui.text_width(&s, 11.5, mono) + 4.0;
             if right - w > inner.x + 160.0 {
@@ -236,6 +277,7 @@ impl Studio {
                 self.jobs_open = !self.jobs_open;
                 if self.jobs_open {
                     self.results.open = false;
+                    self.topbar_overflow = false;
                 }
             }
             JOBS_FAILED_RECT.with(|c| c.set(Some(a)));
@@ -281,11 +323,16 @@ impl Studio {
                 }
                 x += *w + 34.0;
             }
-            ui.state.animating = true;
+            if ui.state.reduced_motion {
+                ui.wake_in(0.25);
+            } else {
+                ui.state.animating = true;
+            }
             if area.w > 0.0 && (ui.clicked(area) | ui.a11y_control(modeldive_ui::a11y::Role::Button, area, &tr("Click for every running job"), self.jobs_open)) {
                 self.jobs_open = !self.jobs_open;
                 if self.jobs_open {
                     self.results.open = false;
+                    self.topbar_overflow = false;
                 }
             }
         }

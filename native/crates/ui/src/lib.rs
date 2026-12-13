@@ -67,7 +67,7 @@ pub mod surface {
     }
 }
 pub use text::{Font, Text};
-pub use ui::{id, id2, ButtonKind, Cursor, Input, Key, NoticeKind, Theme, Ui, UiState};
+pub use ui::{id, id2, ButtonKind, Cursor, Input, Key, NoticeKind, Theme, Ui, UiState, WindowAction};
 
 /// An application drawn by the toolkit.
 pub trait App {
@@ -126,10 +126,19 @@ pub fn mark_process_start() {
     }
 }
 
+fn probe_target() -> Option<usize> {
+    static TARGET: std::sync::OnceLock<Option<usize>> = std::sync::OnceLock::new();
+    *TARGET.get_or_init(|| {
+        std::env::var("MODELDIVE_STARTUP_PROBE")
+            .ok()
+            .and_then(|v| v.parse::<usize>().ok())
+            .filter(|&n| n > 0)
+    })
+}
+
 /// True while a startup probe is running (the platform keeps drawing until it ends).
 pub fn probing() -> bool {
-    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("MODELDIVE_STARTUP_PROBE").is_ok_and(|v| v.parse::<usize>().is_ok_and(|n| n > 0)))
+    probe_target().is_some()
 }
 
 /// The platform calls this after each frame that reached the screen. With
@@ -141,7 +150,7 @@ pub fn shown_frame() -> bool {
     let n = SHOWN_FRAMES.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
     let ms = PROCESS_START.get().map(|t| t.elapsed().as_secs_f64() * 1000.0).unwrap_or(0.0);
     FIRST_FRAME_MS.get_or_init(|| ms);
-    let Some(want) = std::env::var("MODELDIVE_STARTUP_PROBE").ok().and_then(|v| v.parse::<usize>().ok()).filter(|&v| v > 0) else { return false };
+    let Some(want) = probe_target() else { return false };
     if n < want {
         return false;
     }
@@ -230,6 +239,14 @@ pub fn render_offscreen_with(app: &mut dyn App, w: f32, h: f32, scale: f32, dark
     for input in inputs {
         state.cursor = None;
         state.animating = false;
+        state.next_wake = None;
+        state.focus_rect = None;
+        state.focus_is_text = false;
+        state.focus_at_frame_start = Some(state.focus);
+        state.popup_alive = false;
+        state.window_action = None;
+        state.modal_active = false;
+        state.titlebar = None;
         text.next_frame();
         canvas.next_frame();
         let began = std::time::Instant::now();

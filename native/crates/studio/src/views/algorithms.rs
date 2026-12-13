@@ -107,19 +107,20 @@ pub struct Algorithms {
     run: Option<Run>,
     cursor: f32,
     playing: bool,
+    last_time: f64,
     speed: usize,
     scaling: Option<(String, Vec<(usize, u64)>)>,
     /// A scaling measurement running on a worker thread (id, receiver).
     scaling_job: Option<(String, std::sync::mpsc::Receiver<Vec<(usize, u64)>>)>,
     race: Option<(String, Vec<Run>)>,
     stage: Stage,
-    msg: Option<String>,
     env_done: bool,
     recorded: Option<String>,
     /// The theme of the last frame drawn (scene colours follow it, light or dark).
     dark: bool,
     /// The glossary term opened from the Math lesson (its card is drawn over the view).
     term: Option<(&'static str, Rect)>,
+    synced_exp: Option<crate::settings::Experience>,
     /// Cached filtered algorithm indices & family dropdown labels (avoids cloning 1,041 entries/frame).
     list_cache: Option<AlgoListCache>,
 }
@@ -141,16 +142,17 @@ impl Default for Algorithms {
             run: None,
             cursor: 0.0,
             playing: false,
+            last_time: 0.0,
             speed: 1,
             scaling: None,
             scaling_job: None,
             race: None,
             stage: Stage::default(),
-            msg: None,
             env_done: false,
             recorded: None,
             dark: false,
             term: None,
+            synced_exp: None,
             list_cache: None,
         }
     }
@@ -564,8 +566,16 @@ impl Algorithms {
             }
         }
         if act::button(ui, "run", ui.at(row, foff + fw + 8.0, 90.0, row.y, 30.0), &tr("Run"), ButtonKind::Primary) {
-            self.seed = self.seed.wrapping_add(1);
-            let _ = self.set_input(x, &obj! {});
+            if !self.typed.trim().is_empty() {
+                let t2 = self.typed.clone();
+                if let Err(e) = self.set_input(x, &obj! { "typed" => t2.as_str() }) {
+                    ctx.notify(modeldive_ui::NoticeKind::Warning, e);
+                }
+            } else {
+                self.seed = self.seed.wrapping_add(1);
+                let _ = self.set_input(x, &obj! {});
+            }
+            self.cursor = 0.0;
             self.playing = true;
         }
         if act::button(ui, "record", ui.at(row, foff + fw + 104.0, 92.0, row.y, 30.0), &tr("Record"), ButtonKind::Normal) {
@@ -579,9 +589,12 @@ impl Algorithms {
         self.ensure_run(x);
         let run = self.run.as_ref().unwrap();
         let total = run.steps.len();
-        // Playback.
+        // Playback (real dt + frame wake so Play runs smoothly at any refresh rate).
+        let dt = if self.last_time > 0.0 { (ui.input.time - self.last_time).clamp(0.0, 0.1) as f32 } else { 1.0 / 60.0 };
+        self.last_time = ui.input.time;
         if self.playing {
-            self.cursor += (1.0 / 60.0) * SPEEDS[self.speed];
+            ui.state.animating = true;
+            self.cursor += dt * SPEEDS[self.speed];
             if self.cursor >= total.saturating_sub(1) as f32 {
                 self.cursor = total.saturating_sub(1) as f32;
                 self.playing = false;
@@ -613,7 +626,7 @@ impl Algorithms {
         use crate::components::playback::{transport, Event, Transport};
         let speeds: Vec<String> = ["¼×", "1×", "4×", "16×"].iter().map(|s| s.to_string()).collect();
         let dropped = if run.dropped > 0 { format!(" (+{})", run.dropped) } else { String::new() };
-        let bar = Transport { playing: self.playing, position: self.cursor, len: total.max(1), speeds: &speeds, speed: self.speed, start: true, ticks: None, segments: None, tip: None, count: format!("{} / {}{dropped}", (k + 1).min(total), total), extra_w: 70.0, ink: th.ink, accent: th.series };
+        let bar = Transport { playing: self.playing, position: self.cursor, len: total.max(1), speeds: &speeds, speed: self.speed, start: true, ticks: None, segments: None, tip: None, count: format!("{} / {}{dropped}", (k + 1).min(total), total), extra_w: 0.0, ink: th.ink, accent: th.series };
         let (events, _) = transport(ui, Rect::new(pic.x + 12.0, pic.bottom() - 42.0, pic.w - 24.0, 34.0), id("algo-transport"), &bar);
         for e in events {
             match e {
@@ -679,8 +692,11 @@ impl Algorithms {
         let Some((_, runs)) = self.race.as_ref() else { return };
         ui.label(ui.at(r, 164.0, r.w - 170.0, r.y + 8.0, 16.0), &trf("{} algorithms for {} on the same input", &[&runs.len(), &tr_dyn(&x.problem)]), 12.0, Font::Regular, th.ink2);
         let longest = runs.iter().map(|r| r.steps.len()).max().unwrap_or(1).max(1);
+        let dt = if self.last_time > 0.0 { (ui.input.time - self.last_time).clamp(0.0, 0.1) as f32 } else { 1.0 / 60.0 };
+        self.last_time = ui.input.time;
         if self.playing {
-            self.cursor += (1.0 / 60.0) * SPEEDS[self.speed];
+            ui.state.animating = true;
+            self.cursor += dt * SPEEDS[self.speed];
             if self.cursor as usize >= longest {
                 self.playing = false;
             }
@@ -720,115 +736,126 @@ impl Algorithms {
 
     fn draw_math(&mut self, ui: &mut Ui, x: &Entry, r: Rect) {
         let th = ui.theme.clone();
-        let st = math_tex::Style { var: th.ink, ink: th.ink2, num: th.series_strong, op: th.ink2, sym: Box::new(|_: &str| th.ink), hot: None, glow: th.series.with_alpha(0.15) };
-        let mut y = r.y;
-        let mut hits = Vec::new();
-        ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("Key equation"), 13.0, Font::Medium, th.ink);
-        y += 26.0;
-        if !x.eq.is_empty() {
-            let bx = math_tex::formula(ui, &math_tex::parse(&x.eq), Rect::new(r.x, y, r.w, 48.0), 19.0, &st, 1.0, &mut hits);
-            y += bx.a + bx.d + 18.0;
-        } else {
-            ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("No equation recorded for this algorithm."), 12.0, Font::Regular, th.muted);
-            y += 26.0;
-        }
         if x.implemented() {
             self.ensure_run(x);
             self.ensure_scaling(x);
+            if self.scaling_job.is_some() {
+                ui.wake_in(0.1);
+            }
+        }
+        let st = math_tex::Style { var: th.ink, ink: th.ink2, num: th.series_strong, op: th.ink2, sym: Box::new(|_: &str| th.ink), hot: None, glow: th.series.with_alpha(0.15) };
+        let run_info = if x.implemented() {
             let run = self.run.as_ref().unwrap();
             let c = run.steps.get(self.step_index()).map(|s| s.at).unwrap_or(run.counters);
             let n = self.input.as_ref().map(|(_, i)| size_of(x, i)).unwrap_or(1) as f64;
-            ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("Complexity, measured live"), 13.0, Font::Medium, th.ink);
+            let pts = self.scaling.as_ref().map(|(_, p)| p.clone());
+            Some((c, n, pts))
+        } else {
+            None
+        };
+        let mut next_term = self.term;
+        let mut go_rel: Option<String> = None;
+        ui.scroll(id("algo-math"), r, |ui, r| {
+            let mut y = r.y;
+            let mut hits = Vec::new();
+            ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("Key equation"), 13.0, Font::Medium, th.ink);
             y += 26.0;
-            let fit = self.scaling.as_ref().and_then(|(_, p)| algo::fit(p, |m| algo::curve(&x.time, m)));
-            let theory = algo::curve(&x.time, n).unwrap_or(0.0);
-            let lines = [
-                format!("T(n) = O({})", tex_of(&x.time)),
-                format!("C_{{\\mathrm{{cmp}}}} = {},\\quad C_{{\\mathrm{{swap}}}} = {},\\quad C_{{\\mathrm{{total}}}} = {}", c.cmp, c.swap, c.total()),
-                format!("n = {},\\quad f(n) = {}", n as u64, fmt_num(theory)),
-                match fit {
-                    Some((k, r2)) => format!("C_{{\\mathrm{{total}}}}(n) \\approx {:.3} \\cdot f(n),\\quad R^2 = {:.3}", k, r2),
-                    None => "C_{\\mathrm{total}}(n) \\approx c \\cdot f(n)".into(),
-                },
-                format!("\\frac{{C_{{\\mathrm{{total}}}}}}{{f(n)}} = {}", fmt_num(c.total() as f64 / theory.max(1e-9))),
-            ];
-            for l in lines {
-                let bx = math_tex::formula(ui, &math_tex::parse(&l), Rect::new(r.x + 12.0, y, r.w - 12.0, 30.0), 15.0, &st, 1.0, &mut hits);
-                y += bx.a + bx.d + 10.0;
+            if !x.eq.is_empty() {
+                let bx = math_tex::formula(ui, &math_tex::parse(&x.eq), Rect::new(r.x, y, r.w, 48.0), 19.0, &st, 1.0, &mut hits);
+                y += bx.a + bx.d + 18.0;
+            } else {
+                ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("No equation recorded for this algorithm."), 12.0, Font::Regular, th.muted);
+                y += 26.0;
             }
-            if let Some((_, pts)) = &self.scaling {
-                let rows: Vec<String> = pts.iter().map(|(m, ops)| format!("n = {m}: {ops}")).collect();
-                ui.paragraph(Rect::new(r.x + 12.0, y, r.w - 12.0, 40.0), &rows.join("   "), 11.0, Font::Mono, th.ink2);
-                y += 40.0;
-            }
-        }
-        ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("Lesson"), 13.0, Font::Medium, th.ink);
-        y += 24.0;
-        for (k, text) in [tr_dyn(&x.about[0]), x.about[1].clone(), x.expert()].iter().enumerate() {
-            if text.is_empty() {
-                continue;
-            }
-            ui.label(ui.at(r, 12.0, r.w - 24.0, y, 14.0), &tr_dyn(LEVELS[k]), 11.0, Font::Medium, th.muted);
-            y += 16.0;
-            let h = ui.paragraph(ui.at(r, 12.0, r.w - 24.0, y, 60.0), text, 12.5, Font::Regular, th.ink);
-            y += h + 10.0;
-        }
-        // Glossary links: terms the lesson mentions, each opening its explanation card.
-        let text = format!("{} {} {} {}", x.about[0], x.about[1], x.about[2], x.name);
-        let mut terms: Vec<&'static str> = Vec::new();
-        for (_, id) in crate::glossary::find_terms(&text) {
-            if !terms.contains(&id) {
-                terms.push(id);
-            }
-        }
-        if !terms.is_empty() {
-            ui.label(ui.at(r, 0.0, 90.0, y, 18.0), &tr("Glossary"), 12.0, Font::Medium, th.ink2);
-            let mut off = 90.0;
-            for id in terms {
-                let Some(term) = crate::glossary::get(id) else { continue };
-                let name = crate::glossary::name(term);
-                let w = ui.button_width(&name).min(220.0);
-                if off + w > r.w {
-                    break;
+            if let Some((c, n, pts)) = &run_info {
+                ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("Complexity, measured live"), 13.0, Font::Medium, th.ink);
+                y += 26.0;
+                let fit = pts.as_ref().and_then(|p| algo::fit(p, |m| algo::curve(&x.time, m)));
+                let theory = algo::curve(&x.time, *n).unwrap_or(0.0);
+                let lines = [
+                    format!("T(n) = O({})", tex_of(&x.time)),
+                    format!("C_{{\\mathrm{{cmp}}}} = {},\\quad C_{{\\mathrm{{swap}}}} = {},\\quad C_{{\\mathrm{{total}}}} = {}", c.cmp, c.swap, c.total()),
+                    format!("n = {},\\quad f(n) = {}", *n as u64, fmt_num(theory)),
+                    match fit {
+                        Some((k, r2)) => format!("C_{{\\mathrm{{total}}}}(n) \\approx {:.3} \\cdot f(n),\\quad R^2 = {:.3}", k, r2),
+                        None => "C_{\\mathrm{total}}(n) \\approx c \\cdot f(n)".into(),
+                    },
+                    format!("\\frac{{C_{{\\mathrm{{total}}}}}}{{f(n)}} = {}", fmt_num(c.total() as f64 / theory.max(1e-9))),
+                ];
+                for l in lines {
+                    let bx = math_tex::formula(ui, &math_tex::parse(&l), Rect::new(r.x + 12.0, y, r.w - 12.0, 30.0), 15.0, &st, 1.0, &mut hits);
+                    y += bx.a + bx.d + 10.0;
                 }
-                let b = ui.at(r, off, w, y - 4.0, 26.0);
-                if act::button(ui, "term", b, &name, ButtonKind::Ghost) {
-                    self.term = if self.term.is_some_and(|t| t.0 == id) { None } else { Some((id, b)) };
+                if let Some(pts) = pts {
+                    let rows: Vec<String> = pts.iter().map(|(m, ops)| format!("n = {m}: {ops}")).collect();
+                    let ph = ui.paragraph(Rect::new(r.x + 12.0, y, r.w - 12.0, 60.0), &rows.join("   "), 11.0, Font::Mono, th.ink2);
+                    y += ph + 12.0;
                 }
-                off += w + 6.0;
             }
-            y += 30.0;
+            ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("Lesson"), 13.0, Font::Medium, th.ink);
+            y += 24.0;
+            for (k, text) in [tr_dyn(&x.about[0]), x.about[1].clone(), x.expert()].iter().enumerate() {
+                if text.is_empty() {
+                    continue;
+                }
+                ui.label(ui.at(r, 12.0, r.w - 24.0, y, 14.0), &tr_dyn(LEVELS[k]), 11.0, Font::Medium, th.muted);
+                y += 16.0;
+                let h = ui.paragraph(ui.at(r, 12.0, r.w - 24.0, y, 160.0), text, 12.5, Font::Regular, th.ink);
+                y += h + 10.0;
+            }
+            // Glossary links: terms the lesson mentions, each opening its explanation card.
+            let text = format!("{} {} {} {}", x.about[0], x.about[1], x.about[2], x.name);
+            let mut terms: Vec<&'static str> = Vec::new();
+            for (_, id) in crate::glossary::find_terms(&text) {
+                if !terms.contains(&id) {
+                    terms.push(id);
+                }
+            }
+            if !terms.is_empty() {
+                ui.label(ui.at(r, 0.0, 90.0, y, 18.0), &tr("Glossary"), 12.0, Font::Medium, th.ink2);
+                let mut off = 90.0;
+                for id in terms {
+                    let Some(term) = crate::glossary::get(id) else { continue };
+                    let name = crate::glossary::name(term);
+                    let w = ui.button_width(&name).min(220.0);
+                    if off + w > r.w {
+                        break;
+                    }
+                    let b = ui.at(r, off, w, y - 4.0, 26.0);
+                    if act::button(ui, "term", b, &name, ButtonKind::Ghost) {
+                        next_term = if next_term.is_some_and(|t| t.0 == id) { None } else { Some((id, b)) };
+                    }
+                    off += w + 6.0;
+                }
+                y += 30.0;
+            }
+            if !x.related.is_empty() {
+                ui.label(ui.at(r, 0.0, 90.0, y, 18.0), &tr("Related"), 12.0, Font::Medium, th.ink2);
+                let mut off = 90.0;
+                let reg = crate::algos::registry();
+                for rel in &x.related {
+                    let name = reg.get(rel).map(|e| tr_dyn(&e.name)).unwrap_or_else(|| rel.clone());
+                    let w = ui.button_width(&name).min(220.0);
+                    if off + w > r.w {
+                        break;
+                    }
+                    if act::button(ui, "select", ui.at(r, off, w, y - 4.0, 26.0), &name, ButtonKind::Normal) {
+                        go_rel = Some(rel.clone());
+                    }
+                    off += w + 6.0;
+                }
+                y += 34.0;
+            }
+            y - r.y + 8.0
+        });
+        self.term = next_term;
+        if let Some(g) = go_rel {
+            let _ = self.select(&g);
         }
-        self.draw_related(ui, x, Rect::new(r.x, y, r.w, 30.0));
         if let Some((id, anchor)) = self.term {
             if let Some(term) = crate::glossary::get(id) {
                 crate::glossary::term_card(ui, anchor, term, 1.0);
             }
-        }
-    }
-
-    fn draw_related(&mut self, ui: &mut Ui, x: &Entry, r: Rect) {
-        let th = ui.theme.clone();
-        if x.related.is_empty() {
-            return;
-        }
-        ui.label(ui.at(r, 0.0, 90.0, r.y, 18.0), &tr("Related"), 12.0, Font::Medium, th.ink2);
-        let mut off = 90.0;
-        let reg = crate::algos::registry();
-        let mut go = None;
-        for rel in &x.related {
-            let name = reg.get(rel).map(|e| tr_dyn(&e.name)).unwrap_or_else(|| rel.clone());
-            let w = ui.button_width(&name).min(220.0);
-            if off + w > r.w {
-                break;
-            }
-            if act::button(ui, "select", ui.at(r, off, w, r.y - 4.0, 26.0), &name, ButtonKind::Normal) {
-                go = Some(rel.clone());
-            }
-            off += w + 6.0;
-        }
-        if let Some(g) = go {
-            let _ = self.select(&g);
         }
     }
 
@@ -846,8 +873,11 @@ impl Algorithms {
         let bar = Rect::new(r.x, r.bottom() - 38.0, r.w, 34.0);
         self.stage.draw(ui, ctx, Rect::new(r.x, r.y, r.w, r.h - 44.0), &[bar], false);
         let total = self.run.as_ref().map(|r| r.steps.len()).unwrap_or(1);
+        let dt = if self.last_time > 0.0 { (ui.input.time - self.last_time).clamp(0.0, 0.1) as f32 } else { 1.0 / 60.0 };
+        self.last_time = ui.input.time;
         if self.playing {
-            self.cursor += (1.0 / 60.0) * SPEEDS[self.speed];
+            ui.state.animating = true;
+            self.cursor += dt * SPEEDS[self.speed];
             if self.cursor as usize + 1 >= total {
                 self.playing = false;
             }
@@ -872,52 +902,76 @@ impl Algorithms {
         if let Some(k) = act::tabs(ui, "describe", ui.at(r, 0.0, r.w.min(420.0), r.y, 28.0), &lr, self.level) {
             self.level = k;
         }
-        let mut y = r.y + 40.0;
-        let text = match self.level {
-            0 => tr_dyn(&x.about[0]),
-            1 => if x.about[1].is_empty() { tr_dyn(&x.about[0]) } else { x.about[1].clone() },
-            _ => x.expert(),
-        };
-        let h = ui.paragraph(Rect::new(r.x, y, r.w, 80.0), &text, 14.0, Font::Regular, th.ink);
-        y += h + 18.0;
-        let facts = [
-            (tr("Family"), fam_word(&x.family)),
-            (tr("Problem"), tr_dyn(&x.problem)),
-            (tr("Time"), format!("O({}) · {}: O({})", x.time, tr("worst"), if x.worst.is_empty() { &x.time } else { &x.worst })),
-            (tr("Space"), format!("O({})", x.space)),
-            (tr("Input"), tr_dyn(x.shape.name())),
-            (tr("Implementation"), tr_dyn(x.how())),
-            (tr("Source"), x.source.clone()),
-            (tr("Aliases"), x.aliases.join(", ")),
-        ];
-        for (k, v) in facts.iter() {
-            if v.is_empty() {
-                continue;
+        let level = self.level;
+        let mut go_rel: Option<String> = None;
+        ui.scroll(id("algo-about"), r.pad(0.0, 36.0, 0.0, 0.0), |ui, r| {
+            let mut y = r.y;
+            let text = match level {
+                0 => tr_dyn(&x.about[0]),
+                1 => if x.about[1].is_empty() { tr_dyn(&x.about[0]) } else { x.about[1].clone() },
+                _ => x.expert(),
+            };
+            let h = ui.paragraph(Rect::new(r.x, y, r.w, 220.0), &text, 14.0, Font::Regular, th.ink);
+            y += h + 18.0;
+            let facts = [
+                (tr("Family"), fam_word(&x.family)),
+                (tr("Problem"), tr_dyn(&x.problem)),
+                (tr("Time"), format!("O({}) · {}: O({})", x.time, tr("worst"), if x.worst.is_empty() { &x.time } else { &x.worst })),
+                (tr("Space"), format!("O({})", x.space)),
+                (tr("Input"), tr_dyn(x.shape.name())),
+                (tr("Implementation"), tr_dyn(x.how())),
+                (tr("Source"), x.source.clone()),
+                (tr("Aliases"), x.aliases.join(", ")),
+            ];
+            for (k, v) in facts.iter() {
+                if v.is_empty() {
+                    continue;
+                }
+                ui.label(ui.at(r, 0.0, 150.0, y, 16.0), k, 12.0, Font::Medium, th.ink2);
+                ui.label(ui.at(r, 156.0, (r.w - 160.0).max(40.0), y, 16.0), v, 12.0, Font::Regular, th.ink);
+                y += 22.0;
             }
-            ui.label(ui.at(r, 0.0, 150.0, y, 16.0), k, 12.0, Font::Medium, th.ink2);
-            ui.label(ui.at(r, 156.0, r.w - 160.0, y, 16.0), v, 12.0, Font::Regular, th.ink);
-            y += 22.0;
-        }
-        if !x.params.is_empty() {
-            y += 6.0;
-            ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("Parameters"), 12.0, Font::Medium, th.ink2);
-            y += 20.0;
-            for p in &x.params {
-                ui.label(ui.at(r, 12.0, r.w - 12.0, y, 16.0), &format!("{} = {} ({} … {}): {}", p.name, p.default, p.min, p.max, p.about), 11.5, Font::Mono, th.ink);
-                y += 18.0;
+            if !x.params.is_empty() {
+                y += 6.0;
+                ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("Parameters"), 12.0, Font::Medium, th.ink2);
+                y += 20.0;
+                for p in &x.params {
+                    ui.label(ui.at(r, 12.0, r.w - 12.0, y, 16.0), &format!("{} = {} ({} … {}): {}", p.name, p.default, p.min, p.max, p.about), 11.5, Font::Mono, th.ink);
+                    y += 18.0;
+                }
             }
-        }
-        if !x.refs.is_empty() {
-            y += 6.0;
-            ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("References"), 12.0, Font::Medium, th.ink2);
-            y += 20.0;
-            for rf in &x.refs {
-                ui.label(ui.at(r, 12.0, r.w - 12.0, y, 16.0), rf, 11.5, Font::Regular, th.ink);
-                y += 18.0;
+            if !x.refs.is_empty() {
+                y += 6.0;
+                ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("References"), 12.0, Font::Medium, th.ink2);
+                y += 20.0;
+                for rf in &x.refs {
+                    ui.label(ui.at(r, 12.0, r.w - 12.0, y, 16.0), rf, 11.5, Font::Regular, th.ink);
+                    y += 18.0;
+                }
             }
+            if !x.related.is_empty() {
+                y += 10.0;
+                ui.label(ui.at(r, 0.0, 90.0, y, 18.0), &tr("Related"), 12.0, Font::Medium, th.ink2);
+                let mut off = 90.0;
+                let reg = crate::algos::registry();
+                for rel in &x.related {
+                    let name = reg.get(rel).map(|e| tr_dyn(&e.name)).unwrap_or_else(|| rel.clone());
+                    let w = ui.button_width(&name).min(220.0);
+                    if off + w > r.w {
+                        break;
+                    }
+                    if act::button(ui, "select", ui.at(r, off, w, y - 4.0, 26.0), &name, ButtonKind::Normal) {
+                        go_rel = Some(rel.clone());
+                    }
+                    off += w + 6.0;
+                }
+                y += 32.0;
+            }
+            y - r.y + 8.0
+        });
+        if let Some(g) = go_rel {
+            let _ = self.select(&g);
         }
-        y += 10.0;
-        self.draw_related(ui, x, Rect::new(r.x, y, r.w, 30.0));
     }
 }
 
@@ -968,7 +1022,7 @@ impl View for Algorithms {
         true
     }
     fn busy(&self) -> bool {
-        false
+        self.scaling_job.is_some()
     }
     fn reset(&mut self) {}
     fn context(&self, _ctx: &Ctx) -> String {
@@ -1198,14 +1252,22 @@ impl View for Algorithms {
         self.scene_now(&x, &modeldive_ui::Theme::for_frame(self.dark))
     }
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        if self.synced_exp != Some(ctx.settings.experience) {
+            self.synced_exp = Some(ctx.settings.experience);
+            self.level = ctx.settings.experience.math_level();
+        }
         self.apply_env();
+        if self.scaling_job.is_some() {
+            ui.wake_in(0.1);
+        }
         let th = ui.theme.clone();
         self.dark = th.dark;
+        let advanced = ctx.settings.is_advanced();
         let x = self.entry();
         let title = x.as_ref().map(|x| tr_dyn(&x.name)).unwrap_or_else(|| tr("Algorithms"));
         let sub = x.as_ref().map(|x| format!("{} · {} · O({})", fam_word(&x.family), tr_dyn(&x.problem), x.time)).unwrap_or_default();
         let r = crate::components::header::header(ui, r, &tr("Algorithms"), &format!("{title} — {sub}"));
-        let lw = (r.w * 0.26).clamp(240.0, 340.0);
+        let lw = (r.w * 0.26).clamp(210.0f32.min(r.w * 0.42), 340.0);
         let (lr, rr) = if ui.state.rtl {
             let (l, rest) = r.take_right(lw);
             (Rect::new(l.x + 14.0, l.y, l.w - 14.0, l.h), rest)
@@ -1213,12 +1275,50 @@ impl View for Algorithms {
             let (l, rest) = r.take_left(lw);
             (Rect::new(l.x, l.y, l.w - 14.0, l.h), rest)
         };
+        // Quick beginner ML & AI filter chip in Simple mode so learners jump straight to ML algorithms.
+        let lr = if !advanced {
+            let (chip_bar, rest_lr) = lr.take_top(30.0);
+            let ml_fam_idx = FAMILIES.iter().position(|f| *f == "machine learning").map(|i| i + 1);
+            let is_ml = ml_fam_idx.is_some_and(|idx| self.family == idx);
+            let all_lbl = tr("All");
+            let ml_lbl = tr("ML & AI");
+            let aw = crate::components::pill_width(ui, &all_lbl).min(chip_bar.w * 0.42);
+            let mw = crate::components::pill_width(ui, &ml_lbl).min((chip_bar.w - aw - 6.0).max(52.0));
+            if crate::components::small_pill(ui, ui.at(chip_bar, 0.0, aw, chip_bar.y, 24.0), &all_lbl, self.family == 0, None) {
+                self.family = 0;
+                self.scroll = 0;
+            }
+            if let Some(idx) = ml_fam_idx {
+                if crate::components::small_pill(ui, ui.at(chip_bar, aw + 6.0, mw, chip_bar.y, 24.0), &ml_lbl, is_ml, Some(&tr("Show machine learning & AI algorithms"))) {
+                    self.family = idx;
+                    self.scroll = 0;
+                    if let Some(first_ml) = crate::algos::registry().entries.iter().find(|e| e.family == "machine learning" && e.implemented()) {
+                        let _ = self.select(&first_ml.id);
+                    }
+                }
+            }
+            rest_lr
+        } else {
+            lr
+        };
         self.draw_list(ui, lr);
         let Some(x) = x else { return };
-        let tabs: Vec<String> = TABS.iter().map(|s| tr_dyn(s)).collect();
+        // Simple mode shows the 3 essential tabs (Run · Math · About); Advanced shows all 5.
+        let simple_idx: [usize; 3] = [0, 2, 4];
+        let show_simple = !advanced && simple_idx.contains(&self.tab);
+        let tabs: Vec<String> = if show_simple {
+            simple_idx.iter().map(|&i| tr_dyn(TABS[i])).collect()
+        } else {
+            TABS.iter().map(|s| tr_dyn(s)).collect()
+        };
         let tr_: Vec<&str> = tabs.iter().map(String::as_str).collect();
-        if let Some(k) = act::tabs(ui, "tab", ui.at(rr, 0.0, rr.w.min(460.0), rr.y, 30.0), &tr_, self.tab) {
-            self.tab = k;
+        let active = if show_simple {
+            simple_idx.iter().position(|&i| i == self.tab).unwrap_or(0)
+        } else {
+            self.tab
+        };
+        if let Some(k) = act::tabs(ui, "tab", ui.at(rr, 0.0, rr.w.min(if show_simple { 290.0 } else { 460.0 }), rr.y, 30.0), &tr_, active) {
+            self.tab = if show_simple { simple_idx[k] } else { k };
         }
         let body = Rect::new(rr.x, rr.y + 42.0, rr.w, rr.h - 42.0);
         match self.tab {
@@ -1227,9 +1327,6 @@ impl View for Algorithms {
             2 => self.draw_math(ui, &x, body),
             3 => self.draw_3d(ui, ctx, &x, body),
             _ => self.draw_about(ui, &x, body),
-        }
-        if let Some(m) = self.msg.take() {
-            ui.label(Rect::new(body.x, body.bottom() - 16.0, body.w, 14.0), &m, 11.0, Font::Regular, th.muted);
         }
     }
 }

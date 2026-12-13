@@ -181,6 +181,23 @@ fn audit_all_views_multi_resolution_and_rtl() {
     let close_ai_680 = Input { command: true, shortcuts: vec![('j', false)], ..Input::default() };
     let _ = modeldive_ui::render_offscreen_with(&mut st, 680.0, 500.0, 1.0, false, &[close_ai_680], &mut state);
 
+    // Pass 7: Advanced mode across Welcome & key layout-adaptive views at 1280x820 and 680x500.
+    empty_st.set_advanced_layout(true);
+    let _ = modeldive_ui::render_offscreen_with(&mut empty_st, 1280.0, 820.0, 1.0, false, &[Input::default()], &mut empty_state);
+    check_frame("1280x820-adv-welcome", 1280.0, 820.0, &empty_state.a11y_tree, &mut issues);
+    let _ = modeldive_ui::render_offscreen_with(&mut empty_st, 680.0, 500.0, 1.0, false, &[Input::default()], &mut empty_state);
+    check_frame("680x500-adv-welcome", 680.0, 500.0, &empty_state.a11y_tree, &mut issues);
+    st.set_advanced_layout(true);
+    for n in ["Overview", "Live", "Chat", "Math", "Algorithms", "Tutorial", "Explain this screen", "Settings", "About"] {
+        if names.contains(&n) {
+            st.select(n);
+            let _ = modeldive_ui::render_offscreen_with(&mut st, 1280.0, 820.0, 1.0, false, &[Input::default()], &mut state);
+            check_frame(&format!("1280x820-adv/{n}"), 1280.0, 820.0, &state.a11y_tree, &mut issues);
+            let _ = modeldive_ui::render_offscreen_with(&mut st, 680.0, 500.0, 1.0, false, &[Input::default()], &mut state);
+            check_frame(&format!("680x500-adv/{n}"), 680.0, 500.0, &state.a11y_tree, &mut issues);
+        }
+    }
+
     if !issues.is_empty() {
         eprintln!("LAYOUT AUDIT FINDINGS ({}):\n{}", issues.len(), issues.join("\n"));
     }

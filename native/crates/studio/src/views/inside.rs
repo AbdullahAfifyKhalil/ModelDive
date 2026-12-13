@@ -11,7 +11,7 @@ use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{id, id2, ButtonKind, Font, Ui};
 
 use super::{empty, error, header, need_engine, working, View};
-use crate::components::{disclosure_toggle, disclosure_width, layer_slider, open_in_menu, open_in_width, pill_width, prompt_box, small_pill, OpenIn};
+use crate::components::{layer_slider, open_in_menu, open_in_width, pill_width, prompt_box, small_pill, OpenIn};
 use crate::jobs::Job;
 use crate::util;
 use crate::workspace::{PromptSync, Target};
@@ -1038,16 +1038,10 @@ impl View for Patching {
         let t = ui.theme.clone();
         let body = header(ui, r, &tr("Activation patching"), &tr("Two prompts of the same length that differ in one fact. Each cell copies the clean run's state at that layer and position into the corrupted run; bright cells bring the clean answer back."));
         let Some(engine) = need_engine(ui, ctx, body) else { return };
-        // Top preset strip + Basic / Advanced toggle (persisted across views).
-        self.advanced = ctx.settings.advanced_controls;
+        // Top preset strip (global Simple/Advanced mode controls fine-grained fields below).
+        self.advanced = ctx.settings.is_advanced();
         let (strip, rest_body) = body.take_top(36.0);
-        let dw = disclosure_width(ui).min(strip.w * 0.35);
-        disclosure_toggle(ui, ui.at(strip, strip.w - dw, dw, strip.y + 1.0, 28.0), &mut self.advanced);
-        if self.advanced != ctx.settings.advanced_controls {
-            ctx.settings.advanced_controls = self.advanced;
-            ctx.settings.save_async();
-        }
-        let avail_w = (strip.w - dw - 10.0).max(60.0);
+        let avail_w = strip.w;
         const PRESETS: [(&str, &str, &str, &str, &str); 3] = [
             (mark("Capital (Paris / Rome)"), "The Eiffel Tower is in the city of", "The Colosseum is in the city of", "Paris", "Rome"),
             (mark("IOI (Mary / John)"), "When Mary and John went to the store, John gave a drink to", "When Mary and John went to the store, Mary gave a drink to", "Mary", "John"),
@@ -1325,16 +1319,10 @@ impl View for Steering {
         let Some(engine) = need_engine(ui, ctx, body) else { return };
         let layers = engine.model.layers();
         self.sync.pull(&ctx.ws, &mut self.prompt);
-        // Top preset strip + Basic / Advanced toggle (persisted across views).
-        self.advanced = ctx.settings.advanced_controls;
+        // Top preset strip (global Simple/Advanced mode controls fine-grained fields below).
+        self.advanced = ctx.settings.is_advanced();
         let (strip, rest_body) = body.take_top(36.0);
-        let dw = disclosure_width(ui).min(strip.w * 0.35);
-        disclosure_toggle(ui, ui.at(strip, strip.w - dw, dw, strip.y + 1.0, 28.0), &mut self.advanced);
-        if self.advanced != ctx.settings.advanced_controls {
-            ctx.settings.advanced_controls = self.advanced;
-            ctx.settings.save_async();
-        }
-        let avail_w = (strip.w - dw - 10.0).max(60.0);
+        let avail_w = strip.w;
         const CONCEPTS: [(&str, &str, &str); 3] = [
             (mark("Positive / Negative"), "I love this, it is wonderful and makes me happy", "I hate this, it is awful and makes me angry"),
             (mark("Formal / Casual"), "Dear Sir or Madam, I am writing to formally request", "hey yo what's up dude wanna grab some"),

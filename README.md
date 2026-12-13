@@ -31,7 +31,7 @@
 
 [![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--custom-catalogues)
 [![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
-[![Tests](https://img.shields.io/badge/Tests-830%2B%20Passing-brightgreen.svg)](scripts/check_all.sh)
+[![Tests](https://img.shields.io/badge/Tests-1%2C000%2B%20Passing-brightgreen.svg)](scripts/check_all.sh)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)
 
 [Download App](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) · [Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support)
@@ -44,10 +44,12 @@ ModelDive opens machine-learning weights, graphs, datasets, and bioinformatics f
 
 ## Screenshots
 
-*Captured natively on **Qwen2.5-1.5B-Instruct**, the built-in **Algorithms** lab, **Live CellGemma**, and **DeepMind AlphaFold v6 Human p53 (`P04637`)**.*
+*Captured natively on **ModelDive v0.3.2** (Simple & Advanced Home, Onboarding, Spotlight Tour), **Qwen2.5-1.5B-Instruct**, the built-in **Algorithms** lab, **Live CellGemma**, and **DeepMind AlphaFold v6 Human p53 (`P04637`)**.*
 
-| Overview (Dark) | Overview (Light) |
+| Home · Simple Mode & Animated Learning Path (Light) | Home · Advanced Mode & Workflows (Dark) |
 | :---: | :---: |
+| ![Home Simple Light](docs/screenshots/home_light.jpg) | ![Home Advanced Dark](docs/screenshots/home_dark.jpg) |
+| **Overview (Dark)** | **Overview (Light)** |
 | ![Overview dark](docs/screenshots/overview_dark.jpg) | ![Overview light](docs/screenshots/overview_light.jpg) |
 | **Live Generation Galaxy & Telemetry (Dark)** | **Logit Lens Layer Predictions (Light)** |
 | ![Live dark](docs/screenshots/live_dark.jpg) | ![Inside light](docs/screenshots/inside_light.jpg) |
@@ -90,38 +92,40 @@ ModelDive isn't a static weight viewer — **every major workflow runs live, str
 
 <div align="center">
 
-[Native Engine](#zero-dependency-native-engine) · [Guided Tour & Inline Help](#interactive-tour-sidebar-icons--inline-guides) · [3-D World & VR](#3-d-walk-inside-world--webxr-vrar) · [Formats & Families](#every-format--model-family) · [1,041+ Algorithms](#1041-interactive-algorithms--custom-catalogues) · [Bioinformatics & CellGemma](#bioinformatics-deepmind-alphafold-db--cellgemma-suite) · [Convert, Quantise & Train](#convert-quantise-merge--fine-tune) · [AI Assistant, API & MCP](#local-ai-assistant-openai-api-mcp--cli) · [Languages & A11y](#internationalisation--accessibility)
+[Native Engine & GPU](#zero-dependency-native-engine--hardware-detection) · [Onboarding, Simple Mode & Tour](#onboarding-simple-vs-advanced--spotlight-tour) · [3-D World & VR](#3-d-walk-inside-world--webxr-vrar) · [Formats & Families](#every-format--model-family) · [1,041+ Algorithms](#1041-interactive-algorithms--custom-catalogues) · [Bioinformatics & CellGemma](#bioinformatics-deepmind-alphafold-db--cellgemma-suite) · [Convert, Quantise & Train](#convert-quantise-merge--fine-tune) · [AI Assistant, API & MCP](#local-ai-assistant-openai-api-mcp--cli) · [Languages & A11y](#internationalisation--accessibility)
 
 </div>
 
 <br />
 
-### Zero-Dependency Native Engine
+### Zero-Dependency Native Engine & Hardware Detection
 
 Every format parser, math kernel, neural runner, 2-D/3-D renderer, LaTeX typesetter, HTTP/OpenAI server, and MCP server lives inside `native/` with **zero third-party Rust crates** ([`native/Cargo.lock`](native/Cargo.lock) contains only ModelDive's own 6 workspace crates).
 
 | Platform | Native OS Frameworks (Direct FFI) | Key Runtime Guarantees |
 | :--- | :--- | :--- |
 | **macOS** *(Apple Silicon & Intel)* | AppKit, Metal, CoreText, AVFoundation, Accelerate, Keychain | Zero-copy `IOSurface` 120 Hz ProMotion, Retina 2× rendering, VoiceOver |
-| **Windows** *(x86\_64 MSVC)* | Win32, DirectWrite, WIC, Media Foundation, COM Dialogs, Credential Manager, UI Automation | Native `MapViewOfFile` mmap, `DwmFlush` vsync, MSI `PATH`, zero external DLLs or Python |
-| **Linux** *(x86\_64)* | Native Wayland & X11, HarfBuzz / FreeType / fontconfig, XDG Desktop Portal, Secret Service D-Bus, PulseAudio / ALSA | Pure-Rust PNG / JPEG / FLAC decoders, Ubuntu 22.04 glibc baseline, `.deb` / AppImage |
+| **Windows** *(x86\_64 MSVC)* | Win32, DirectWrite, WIC, Media Foundation, COM Dialogs, Credential Manager, UI Automation | Native `MapViewOfFile` mmap, `DwmFlush` vsync, NVIDIA NVML / WMI-DXGI GPU telemetry, MSI `PATH` |
+| **Linux** *(x86\_64)* | Native Wayland & X11, HarfBuzz / FreeType / fontconfig, XDG Desktop Portal, Secret Service D-Bus, PulseAudio / ALSA | NVIDIA NVML / `nvidia-smi` / CUDA / Vulkan / DRM-sysfs GPU detection, Ubuntu 22.04 glibc baseline, `.deb` / AppImage |
 
 > [!TIP]
-> **Instant & Safe on Multi-GB Checkpoints:** Files are memory-mapped with flat RAM usage, zero telemetry, and a restricted PyTorch pickle scanner that reads tensor layouts safely without ever executing embedded Python bytecode.
+> **Instant, Safe & Self-Updating:** Multi-GB checkpoints are memory-mapped with flat RAM usage, zero telemetry, and a restricted PyTorch pickle scanner that never executes embedded Python bytecode. A quiet background **GitHub Releases monitor** notifies you in the top bar whenever a new version ships, with a SHA-256-verified 1-click updater modal.
 
 ---
 
-### Interactive Tour, Sidebar Icons & Inline Guides
+### Onboarding, Simple vs. Advanced & Spotlight Tour
 
-ModelDive is built to be intuitive on first launch as well as deep for researchers:
+ModelDive is built to welcome newcomers learning ML & AI from scratch while keeping all 92 pro interpretability and engineering tools one click away:
 
-| Interactive 8-Chapter Motion-Graphics App Tour | Convert Recipe with `Browse…` Pickers & `ⓘ` Guides |
+| Personalised 4-Step Onboarding Wizard (Light) | Interactive In-App Spotlight Tour (Dark) |
 | :---: | :---: |
-| ![Interactive App Tour in 3-D](docs/screenshots/tour_3d_dark.jpg) | ![Convert Recipe view](docs/screenshots/convert_dark.jpg) |
+| ![Personalised Onboarding Wizard](docs/screenshots/onboarding_light.jpg) | ![Interactive Spotlight Tour](docs/screenshots/tour_spotlight_dark.jpg) |
 
-- **8-Chapter Interactive App Tour** — Launches once on first run (and anytime via **Topbar `▶ Tour`**, **Welcome**, **`⌘K` Command Palette**, or **About**). Features 60 fps procedural motion graphics: interactive Temperature probability bars, clickable Transformer layer stacks, draggable 3-D Neural Tower with MRI scan plane, AlphaFold pLDDT helix vs. CellGemma toggle, quantization grid, and animated spotlight rings over key controls.
-- **Monochrome Vector Icons Across All 92 Views** — Every sidebar view and section carries a crisp 14×14 monochrome vector icon so you can scan and jump between Inspect, Run, Evaluate, Data, and Convert tools at a glance.
-- **Hoverable Rich-Markdown `ⓘ` Popovers** — Hover the **`ⓘ`** badge beside any view header or control to see what it does, how to use it, step-by-step workflows, and tips formatted cleanly with headings, code chips, bullets, and callouts.
+- **4-Step Personalised Onboarding Wizard** — Tunes your experience level, primary goal, active workspace modules, theme, language, and starting screen with live preview and instant rollback on Skip *(re-open anytime via **Personalise** on Home or **Settings**)*.
+- **App-Wide `Simple | Advanced` Layout** — Starts in a calm, distraction-free **Simple** mode by default with plain-English **Beginner Guides** across views; flip the single top-bar **`Simple | Advanced`** switch *(or `⇧⌘A`)* anytime to reveal all 92 pro views and controls across the whole app.
+- **Animated ML & AI Learning Path + Instant Offline Demo** — Home opens with a 5-step visual curriculum (**Neural Networks → Tokens → Live Predictions → Attention → Interactive Course & 1,041+ Algorithms**) with live pure-vector motion-graphic previews, a 1-click `<1 MB` offline Demo AI, authentic vector **Hugging Face** and **Kaggle** icons, color-coded Goal cards, and clean single-line horizontally scrollable strips.
+- **6-Step Interactive In-App Spotlight Tour** — Works reliably across macOS, Windows, and Linux (Wayland & X11): dims the window around a live, clickable spotlight cutout on real UI landmarks (`Open…`, `Simple | Advanced`, `Sidebar`, `Workspace`, `Ask AI`, `Settings`) with live completion checkmarks, pointer beaks, and full RTL mirroring.
+- **Vector Icons & Hoverable Markdown `ⓘ` Popovers** — Every sidebar tool carries a crisp vector icon, and hovering **`ⓘ`** beside any view header opens structured guides with headings, code chips, and step-by-step workflows.
 
 ---
 
@@ -206,7 +210,7 @@ Every job streams tensor-by-tensor so you can convert, quantise, or merge models
 
 ### Local AI Assistant, OpenAI API, MCP & CLI
 
-One unified catalog of **540+ typed capabilities** powers four interfaces simultaneously — with zero duplication:
+One unified catalog of **550+ typed capabilities** powers four interfaces simultaneously — with zero duplication:
 
 | Surface | Endpoint / Entry | Best For |
 | :--- | :--- | :--- |
@@ -260,7 +264,7 @@ curl http://127.0.0.1:8765/v1/chat/completions \
 
 ### 1. Download Ready-to-Run Desktop App *(Recommended — Zero Setup)*
 
-Download a prebuilt native desktop installer straight from [**GitHub Releases**](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) — **no Rust, no Python, and no dependencies to install**. On your very first launch, ModelDive plays its animated intro and automatically opens the interactive 8-chapter **App Tour** so you can explore right away.
+Download a prebuilt native desktop installer straight from [**GitHub Releases**](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) — **no Rust, no Python, and no dependencies to install**. On your very first launch, ModelDive plays its animated intro, opens the personalised **4-step Setup Wizard** (Simple or Advanced layout), and offers the interactive in-app **Spotlight Tour** so you can explore right away.
 
 <div align="center">
 
@@ -308,13 +312,13 @@ cargo build --release
 | :--- | :--- |
 | **macOS** *(Apple Silicon & Intel)* | None (uses Xcode Command Line Tools + system frameworks) |
 | **Windows** *(x86\_64 MSVC)* | None (uses standard MSVC + Win32 / DirectWrite / Media Foundation) |
-| **Linux** *(x86\_64)* | X11 dev headers at compile time: `sudo apt-get install libx11-dev` *(Debian/Ubuntu)* or `sudo dnf install libX11-devel` *(Fedora)* — Wayland, XKB, FreeType, HarfBuzz, fontconfig, D-Bus, OpenSSL, and audio libs are loaded dynamically at runtime |
+| **Linux** *(x86\_64)* | X11 & XKB dev headers at compile time: `sudo apt-get install libx11-dev libxkbcommon-dev` *(Debian/Ubuntu)* or `sudo dnf install libX11-devel libxkbcommon-devel` *(Fedora)* — Wayland, FreeType, HarfBuzz, fontconfig, D-Bus, OpenSSL, and audio libs are loaded dynamically at runtime |
 
 ### 3. Practical Cookbook Examples
 
 #### Launch Desktop Studio & Inspect Models
 ```bash
-# Open the desktop Studio (starts with the interactive App Tour on first launch)
+# Open the desktop Studio (starts with Setup Wizard & Spotlight Tour on first launch)
 ./target/release/modeldive
 
 # Open a local checkpoint, safetensors folder, or Hugging Face repo directly
@@ -349,7 +353,7 @@ cargo build --release
 # Start MCP over stdio for desktop AI clients
 ./target/release/modeldive mcp --model path/to/model
 
-# List and invoke any of the 540+ typed capabilities from the shell
+# List and invoke any of the 550+ typed capabilities from the shell
 ./target/release/modeldive capabilities
 ./target/release/modeldive call view.logit_lens.run --model path/to/model \
   --json '{"prompt":"The capital of France is"}'
@@ -370,7 +374,7 @@ cargo build --release
 ### 4. Run Checks & Tests
 
 ```bash
-# Release build (warnings as errors), 830+ workspace tests, clippy, and cross-target checks
+# Release build (warnings as errors), 1,000+ workspace tests, clippy, and cross-target checks
 scripts/check_all.sh
 ```
 
@@ -383,7 +387,7 @@ ModelDive's native workspace is composed of **six clean, zero-dependency Rust cr
 ```mermaid
 flowchart TB
     CLI["cli — Single modeldive binary (GUI · Serve · MCP · CLI)"]
-    STUDIO["studio — 92 Views · 3-D World & WebXR · 1,041+ Algorithms · 540+ Capabilities · 25 Languages"]
+    STUDIO["studio — 92 Views · Simple/Advanced · 3-D/WebXR · 1,041+ Algos · 550+ Capabilities · 25 Languages"]
     UI["ui — 2-D/3-D Renderer · LaTeX Math · RTL Layout · Native OS FFI"]
     ENGINE["engine — 13 Runners · Tokenizers · LoRA/DPO · Quantisation · Interp Hooks"]
     ANALYSIS["analysis — Streaming Stats · SVD/Spectral · PCA / t-SNE / UMAP · Metrics"]
@@ -408,7 +412,7 @@ flowchart TB
 | **`analysis`** | `native/crates/analysis` | Streaming statistics, spectral/SVD decomposition, linear algebra, PCA / t-SNE / UMAP projections, calibration & evaluation metrics |
 | **`engine`** | `native/crates/engine` | Inference runners (13 model kinds), tokenizers, native training & LoRA/QLoRA/DPO/SimPO/ORPO fine-tuning, GGUF/GPTQ/AWQ/HQQ/EXL2/QuIP# quantisation, merging, and interpretability hooks |
 | **`ui`** | `native/crates/ui` | Zero-dependency 2-D/3-D software + GPU renderer, LaTeX math typesetter, OS window/font/accessibility FFI, Light/Dark themes, native RTL layout engine |
-| **`studio`** | `native/crates/studio` | 92 live views, interactive motion-graphics Tour, 92 sidebar icons, Markdown `ⓘ` guides, 1,041+ algorithms, 3-D World, WebXR server, HTTP/OpenAI + MCP server, 25 language tables |
+| **`studio`** | `native/crates/studio` | 92 live views, Simple/Advanced layout, 4-step Onboarding Wizard, interactive Spotlight Tour, animated Learning Path, GitHub Releases updater, 1,041+ algorithms, 3-D World & WebXR server, HTTP/OpenAI + MCP server, 25 language tables |
 | **`cli`** | `native/crates/cli` | Single `modeldive` executable powering desktop launch, headless inspection, `serve`, `mcp`, `bio`, `quantize`, `finetune`, and `snapshot` |
 
 <details>

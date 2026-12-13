@@ -24,6 +24,8 @@ Windows, and Linux, works fully offline, and sends nothing anywhere unless you e
 
 | | |
 |---|---|
+| ![Home Simple, light](../docs/screenshots/home_light.jpg) | ![Home Advanced, dark](../docs/screenshots/home_dark.jpg) |
+| ![Personalised Onboarding Wizard](../docs/screenshots/onboarding_light.jpg) | ![Interactive Spotlight Tour](../docs/screenshots/tour_spotlight_dark.jpg) |
 | ![Overview, dark](../docs/screenshots/overview_dark.jpg) | ![Overview, light](../docs/screenshots/overview_light.jpg) |
 | ![Live, dark](../docs/screenshots/live_dark.jpg) | ![Logit lens, light](../docs/screenshots/inside_light.jpg) |
 | ![Live CellGemma, dark](../docs/screenshots/live_cell_dark.jpg) | ![DeepMind AlphaFold DB p53, dark](../docs/screenshots/bio_alphafold_dark.jpg) |
@@ -32,6 +34,14 @@ Windows, and Linux, works fully offline, and sends nothing anywhere unless you e
 | ![Overview in Arabic (right-to-left)](../docs/screenshots/overview_ar_light.jpg) | |
 
 ## Features
+
+- **Onboarding, Simple vs. Advanced & Spotlight Tour**: 4-step personalised setup wizard tuning
+  experience, goal, workspace modules, appearance, language, and starting screen with live preview
+  and rollback on Skip; app-wide **Simple** (calm beginner default with plain-English Beginner
+  Guides and animated 5-step ML & AI Learning Path + 1-click offline Demo AI) vs. **Advanced**
+  (all 92 pro views) switch; 6-step interactive in-app **Spotlight Tour** across macOS, Windows,
+  and Linux (Wayland & X11); authentic vector Hugging Face & Kaggle icons and single-line scrollable
+  strips.
 
 - **Live Everywhere**: real-time Live LLM galaxy & 6-panel telemetry, **Live CellGemma** single-cell
   perturbation mode (`Cell Response − Mean = Residual Response`, live Diff. Expression /
@@ -67,9 +77,11 @@ Windows, and Linux, works fully offline, and sends nothing anywhere unless you e
   QuIP# E8P / QuaRot Hadamard rotation, MLX export, Linear / SLERP / Task Arithmetic / TIES / DARE
   merges, dtype casts.
 - **Everywhere**: built-in assistant (local or hosted) powered by the same capability catalog;
+  NVIDIA (`NVML` / `nvidia-smi` / CUDA) and cross-platform GPU hardware detection with VRAM
+  telemetry; quiet startup GitHub Releases monitor with SHA-256-verified 1-click updater modal;
   25 interface languages including native right-to-left (Arabic, Hebrew, Persian, Urdu); light and
   dark themes.
-- **Automation**: one unified capability catalog (540+ capabilities) exposed as a local HTTP API
+- **Automation**: one unified capability catalog (550+ capabilities) exposed as a local HTTP API
   (`/v1`, OpenAPI 3.1), an MCP server (stdio and HTTP), and the CLI (`modeldive call …`). See
   [`docs/api_guide.md`](docs/api_guide.md) and [`docs/api.md`](docs/api.md).
 
@@ -165,9 +177,10 @@ Per platform:
 - **Windows** (x86_64, MSVC toolchain): no extra packages. Uses Win32 (`MapViewOfFile` mmap,
   `DwmFlush` vsync), DirectWrite, WIC, Media Foundation, COM file dialogs, Win32 Credential Manager,
   and UI Automation.
-- **Linux** (x86_64): needs X11 development headers at compile time (`libx11-dev` on Debian/Ubuntu,
-  `libX11-devel` on Fedora). Wayland, XKB, FreeType, HarfBuzz, fontconfig, XDG Desktop Portal,
-  Secret Service D-Bus, OpenSSL, and PulseAudio/ALSA are loaded dynamically at runtime.
+- **Linux** (x86_64): needs X11 & XKB development headers at compile time (`libx11-dev libxkbcommon-dev`
+  on Debian/Ubuntu, `libX11-devel libxkbcommon-devel` on Fedora). Wayland, FreeType, HarfBuzz,
+  fontconfig, XDG Desktop Portal, Secret Service D-Bus, OpenSSL, and PulseAudio/ALSA are loaded
+  dynamically at runtime.
 
 Settings live in `~/Library/Application Support/ModelDive` (macOS) or `~/.modeldive` (elsewhere);
 set `MODELDIVE_SETTINGS_DIR` to use another folder. Crash reports and logs are written to its

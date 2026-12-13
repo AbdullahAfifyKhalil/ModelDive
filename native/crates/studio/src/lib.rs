@@ -2199,7 +2199,7 @@ impl modeldive_ui::App for Studio {
         } else if self.ctx.model.is_none() && self.ctx.opening.is_some() {
             ui.spinner(content.x + content.w / 2.0, content.y + content.h / 2.5, 14.0);
         } else if self.ctx.model.is_none() && self.showing_welcome {
-            self.welcome(ui, content);
+            self.welcome(ui, view_main);
         } else {
             // Compute primary & optional companion split pane rectangles + RTL-aware draggable divider.
             let (primary_r, companion_r) = if split_idx.is_some() {
@@ -2245,10 +2245,11 @@ impl modeldive_ui::App for Studio {
             if self.ctx.model.is_none() && self.views.get(self.section).is_some_and(|v| !v.works_without_model()) {
                 let (name, hint) = self.views.get(self.section).map(|v| (v.name(), v.hint())).unwrap_or(("", ""));
                 components::header::begin_view_named(name);
+                let mn_r = Rect::new(primary_r.x, primary_r.y, primary_r.w, (view_main.bottom() - primary_r.y).max(primary_r.h));
                 if companion_r.is_some() {
-                    ui.canvas.push_clip(primary_r);
+                    ui.canvas.push_clip(mn_r);
                 }
-                self.model_needed(ui, primary_r, name, hint, "primary");
+                self.model_needed(ui, mn_r, name, hint, "primary");
                 if companion_r.is_some() {
                     ui.canvas.pop_clip();
                 }
@@ -2267,11 +2268,18 @@ impl modeldive_ui::App for Studio {
                         self.ctx.settings.mark_lesson_done(lid);
                     }
                 }
+                // Full-page scrollable views extend flush to the status bar divider so scrolling
+                // content is never sliced off mid-row by an invisible bottom margin.
+                let view_r = if matches!(name, "Settings" | "About") {
+                    Rect::new(primary_r.x, primary_r.y, primary_r.w, (view_main.bottom() - primary_r.y).max(primary_r.h))
+                } else {
+                    primary_r
+                };
                 if companion_r.is_some() {
-                    ui.canvas.push_clip(primary_r);
+                    ui.canvas.push_clip(view_r);
                 }
                 let recurrent = self.ctx.model.as_ref().is_some_and(|m| modeldive_engine::family::recurrent(m.family.family.id));
-                let (after_guide, guide_action) = components::learn::draw_banner(ui, &self.ctx.settings, primary_r, name, recurrent);
+                let (after_guide, guide_action) = components::learn::draw_banner(ui, &self.ctx.settings, view_r, name, recurrent);
                 let full = after_guide;
                 let pane_content = if components::recorder::INLINE.contains(&name) {
                     let (rep, open) = self.rec_inline.entry(name).or_default();

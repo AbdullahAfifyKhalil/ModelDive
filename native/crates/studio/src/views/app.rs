@@ -144,7 +144,7 @@ impl View for Settings {
             self.section = if show_simple_tabs { simple_idx[i] } else { i };
             self.message = None;
         }
-        let body = r.pad(0.0, 48.0, 0.0, if self.message.is_some() { 42.0 } else { 0.0 });
+        let body = r.pad(0.0, 48.0, 0.0, if self.message.is_some() { 52.0 } else { 0.0 });
         match self.section {
             0 => {
                 let s = &mut ctx.settings;
@@ -265,7 +265,7 @@ impl View for Settings {
                     }
                     let c = row(ui, &mut y, area, &tr("Keyboard"), "", 24.0);
                     let kh = ui.paragraph(ui.at(c, 0.0, c.w, c.y + 3.0, 120.0), &crate::lang::shortcuts(&tr("⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant")), 12.5, Font::Regular, t.ink2);
-                    (y + kh) - area.y + 12.0
+                    (y + kh) - area.y + 28.0
                 });
                 if open_wizard {
                     crate::shell::onboarding::request_open();
@@ -306,7 +306,7 @@ impl View for Settings {
                         s.max_tokens = ((v / 16.0).round() as usize * 16).clamp(16, 4096);
                     }
                     ui.label(ui.at(c, sw + 12.0, (c.w - sw - 12.0).max(40.0), c.y, 24.0), &s.max_tokens.to_string(), 13.0, Font::Mono, t.ink2);
-                    y - area.y + 12.0
+                    y - area.y + 28.0
                 });
             }
             2 => {
@@ -360,7 +360,7 @@ impl View for Settings {
                         }
                         y += 32.0;
                     }
-                    y - area.y + 12.0
+                    y - area.y + 28.0
                 });
                 if choose_dir {
                     self.choosing_folder = true;
@@ -384,7 +384,7 @@ impl View for Settings {
                     y += 8.0;
                     let rest = Rect::new(area.x, y, area.w, (area.bottom() - y).max(200.0));
                     let h = crate::components::client_tokens::manage(ui, ctx, rest, tokens, "settings");
-                    (y + h) - area.y + 12.0
+                    (y + h) - area.y + 28.0
                 });
             }
             _ => {
@@ -465,7 +465,7 @@ impl View for Settings {
                         msg = Some((tr("Settings reset."), false));
                     }
                     let ph = ui.paragraph(ui.at(area, 0.0, area.w.min(700.0), y, 80.0), &tr("ModelDive sends nothing anywhere on its own. The assistant talks only to the provider you pick, and only when you ask it something."), 12.5, Font::Regular, t.muted);
-                    (y + ph) - area.y + 12.0
+                    (y + ph) - area.y + 28.0
                 });
                 if reset_cache {
                     self.key_cache = None;
@@ -476,7 +476,7 @@ impl View for Settings {
             }
         }
         if let Some((m, bad)) = &self.message {
-            ui.paragraph(Rect::new(r.x, r.bottom() - 36.0, r.w, 36.0), m, 12.5, Font::Regular, if *bad { t.critical } else { t.good });
+            ui.paragraph(Rect::new(r.x, r.bottom() - 44.0, r.w, 36.0), m, 12.5, Font::Regular, if *bad { t.critical } else { t.good });
         }
     }
 }
@@ -501,6 +501,7 @@ impl Settings {
     }
 
     fn assistant(&mut self, ui: &mut Ui, body: Rect, s: &mut settings::Settings) {
+        let body = body.pad(0.0, 0.0, 0.0, 16.0);
         if s.providers.is_empty() {
             s.providers = settings::presets();
             s.provider_key_ids = vec![String::new(); s.providers.len()];

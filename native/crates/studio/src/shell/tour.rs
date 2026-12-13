@@ -895,19 +895,22 @@ mod tests {
                 assert!(studio.tour.cur_spot.is_some(), "step {step} spotlighted a real UI landmark");
             }
         }
-        // RTL rendering check
-        crate::lang::set("ar");
+        // RTL rendering check (use UiState::rtl directly on tour_frame instead of mutating
+        // process-global crate::lang::set so parallel unit tests never observe a transient locale).
         studio.open_tour(2);
         let mut canvas = Canvas::new(1280, 820, 1.0);
         let mut text = Text::new();
-        let mut state = UiState::default();
+        let mut state = UiState { rtl: true, ..Default::default() };
         let theme = Theme::dark();
         let input = Input { time: 2.0, ..Default::default() };
         let mut ui = Ui { canvas: &mut canvas, text: &mut text, theme: &theme, input: &input, state: &mut state, blocked: None };
-        modeldive_ui::App::frame(&mut studio, &mut ui);
+        let all = Rect::new(0.0, 0.0, 1280.0, 820.0);
+        let main = Rect::new(0.0, 44.0, 1072.0, 752.0);
+        studio.tour_frame(&mut ui, all, main, true);
         ui.finish();
         assert!(studio.tour.open);
-        crate::lang::set("en");
+        assert!(studio.tour.card_rect().is_some());
+        assert!(studio.tour.cur_spot.is_some());
     }
 
     #[test]

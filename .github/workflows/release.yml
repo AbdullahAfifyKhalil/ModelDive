@@ -276,7 +276,7 @@ jobs:
           set -euo pipefail
           rustup toolchain install stable --profile minimal
           rustup default stable
-          sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev dpkg-dev curl
+          sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev dpkg-dev binutils curl
           APPIMAGETOOL_VERSION="1.9.1"
           APPIMAGETOOL_SHA256="ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
           curl -fsSL -o /tmp/appimagetool "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_VERSION}/appimagetool-x86_64.AppImage"
@@ -312,8 +312,10 @@ jobs:
           # Verify .AppImage extracts and runs cleanly, and respects glibc <= 2.35 baseline.
           TMP_VERIFY="$(mktemp -d)"
           trap 'rm -rf "${TMP_VERIFY}"' EXIT
-          chmod +x "${APPIMAGE}"
-          (cd "${TMP_VERIFY}" && "$(realpath "${APPIMAGE}")" --appimage-extract >/dev/null)
+          APPIMAGE_ABS="$(realpath "${APPIMAGE}")"
+          TARBALL_ABS="$(realpath "${TARBALL}")"
+          chmod +x "${APPIMAGE_ABS}"
+          (cd "${TMP_VERIFY}" && "${APPIMAGE_ABS}" --appimage-extract >/dev/null)
           test -x "${TMP_VERIFY}/squashfs-root/usr/bin/modeldive"
           grep -q 'application/x-modeldive-bundle;' "${TMP_VERIFY}/squashfs-root/modeldive.desktop"
           APP_VER="$("${TMP_VERIFY}/squashfs-root/usr/bin/modeldive" --version)"
@@ -332,7 +334,7 @@ jobs:
 
           # Verify .tar.gz extracts and runs cleanly.
           mkdir -p "${TMP_VERIFY}/tar"
-          tar -xzf "${TARBALL}" -C "${TMP_VERIFY}/tar"
+          tar -xzf "${TARBALL_ABS}" -C "${TMP_VERIFY}/tar"
           TAR_BIN="$(find "${TMP_VERIFY}/tar" -maxdepth 2 -name modeldive -type f | head -n 1)"
           test -x "${TAR_BIN}"
           TAR_VER="$("${TAR_BIN}" --version)"
@@ -420,7 +422,7 @@ jobs:
           cat > release-notes.md <<'EOF'
           ## Ready-to-Run Downloads
 
-          Zero-dependency native desktop installers — **no Python, no Rust, and no internet connection required** once downloaded. On first launch, ModelDive plays its animated intro and automatically opens the interactive 8-chapter **App Tour** so you can explore right away.
+          Zero-dependency native desktop installers — **no Python, no Rust, and no internet connection required** once downloaded. On first launch, ModelDive plays its animated intro, runs the personalised **Setup Wizard** (Simple or Advanced layout), and offers an interactive in-app **Spotlight Tour**.
 
           | Platform | Download | How to Install & Open |
           | :--- | :--- | :--- |

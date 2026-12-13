@@ -5,7 +5,8 @@
 use std::path::PathBuf;
 
 use modeldive_ui::canvas::{Canvas, Color, Rect};
-use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
+use modeldive_ui::motion::{self, lerp, looped, pulse, wave, Path};
+use modeldive_ui::{id, Cursor, Font, Ui};
 
 use crate::components::learn;
 use crate::lang::{self, mark, tr, tr_s, trf};
@@ -116,47 +117,589 @@ fn recent_tag(path: &str, palette: &[Color; 8], series: Color) -> (&'static str,
     }
 }
 
-/// Pure-vector icon badge for each workflow card (zero font-glyph/emoji dependency across OSes).
-fn draw_workflow_icon(c: &mut Canvas, r: Rect, wf_idx: usize, col: Color) {
+/// Pure-vector glowing sparkle emblem for the Learning Path card header.
+fn draw_learning_header_icon(c: &mut Canvas, r: Rect, t: f32, col: Color, dark: bool) {
     let cx = r.x + r.w * 0.5;
     let cy = r.y + r.h * 0.5;
+    let p = pulse(t, 2.8);
+    c.fill_round_rect(r, 7.0, col.with_alpha(if dark { 0.22 } else { 0.12 }));
+    // 4-point vector star / sparkle that gently breathes.
+    let arm = 5.2 + p * 1.1;
+    let mid = 1.8;
+    let pts = [
+        (cx, cy - arm),
+        (cx + mid, cy - mid),
+        (cx + arm, cy),
+        (cx + mid, cy + mid),
+        (cx, cy + arm),
+        (cx - mid, cy + mid),
+        (cx - arm, cy),
+        (cx - mid, cy - mid),
+        (cx, cy - arm),
+    ];
+    c.polyline(&pts, 1.4, col);
+    c.fill_circle(cx, cy, 1.8 + p * 0.5, col);
+}
+
+/// Live miniature pure-vector motion graphic previewing each step of the ML & AI Learning Path.
+/// Runs smoothly at native refresh rate (and freezes on a crisp hero pose under reduced_motion).
+fn draw_lesson_motion(c: &mut Canvas, r: Rect, step_idx: usize, t: f32, accent: Color, palette: &[Color; 8], hot: bool, dark: bool) {
+    let bg_a = if hot {
+        if dark { 0.22 } else { 0.13 }
+    } else if dark {
+        0.14
+    } else {
+        0.08
+    };
+    let bd_a = if hot { 0.65 } else { 0.28 };
+    c.fill_round_rect(r, 9.0, accent.with_alpha(bg_a));
+    c.stroke_round_rect(r, 9.0, if hot { 1.25 } else { 1.0 }, accent.with_alpha(bd_a));
+    c.push_clip(r.inset(1.0));
+
+    let spd = if hot { 1.35 } else { 1.0 };
+    let tm = t * spd;
+    match step_idx {
+        0 => {
+            // Step 1: Meet a Neural Network — 3-layer network with glowing travelling signal pulses.
+            let x0 = r.x + r.w * 0.19;
+            let x1 = r.x + r.w * 0.50;
+            let x2 = r.x + r.w * 0.81;
+            let l0 = [(x0, r.y + r.h * 0.24), (x0, r.y + r.h * 0.50), (x0, r.y + r.h * 0.76)];
+            let l1 = [(x1, r.y + r.h * 0.22), (x1, r.y + r.h * 0.50), (x1, r.y + r.h * 0.78)];
+            let l2 = [(x2, r.y + r.h * 0.34), (x2, r.y + r.h * 0.66)];
+            let edge_col = accent.with_alpha(if dark { 0.32 } else { 0.26 });
+            for &a in &l0 {
+                for &b in &l1 {
+                    c.line(a.0, a.1, b.0, b.1, 0.9, edge_col);
+                }
+            }
+            for &a in &l1 {
+                for &b in &l2 {
+                    c.line(a.0, a.1, b.0, b.1, 0.9, edge_col);
+                }
+            }
+            // Travelling forward-pass signal dots across layer 0 -> 1 -> 2.
+            let phase = looped(tm, 2.2);
+            let pairs = [(l0[0], l1[1], l2[0]), (l0[2], l1[2], l2[1])];
+            for (pi, &(a, b, d)) in pairs.iter().enumerate() {
+                let ph = (phase + pi as f32 * 0.45) % 1.0;
+                let (px, py) = if ph < 0.5 {
+                    let k = ph * 2.0;
+                    (lerp(a.0, b.0, k), lerp(a.1, b.1, k))
+                } else {
+                    let k = (ph - 0.5) * 2.0;
+                    (lerp(b.0, d.0, k), lerp(b.1, d.1, k))
+                };
+                c.fill_circle(px, py, 3.2, accent.with_alpha(0.28));
+                c.fill_circle(px, py, 1.8, accent);
+            }
+            let wave0 = (1.0 - (phase - 0.05).abs() * 3.0).clamp(0.0, 1.0);
+            let wave1 = (1.0 - (phase - 0.50).abs() * 3.0).clamp(0.0, 1.0);
+            let wave2 = (1.0 - (phase - 0.92).abs() * 3.0).clamp(0.0, 1.0);
+            for &p in &l0 {
+                c.fill_circle(p.0, p.1, 2.3 + wave0 * 0.6, accent.with_alpha(0.65 + wave0 * 0.35));
+            }
+            for &p in &l1 {
+                c.fill_circle(p.0, p.1, 2.3 + wave1 * 0.7, accent.with_alpha(0.65 + wave1 * 0.35));
+            }
+            for &p in &l2 {
+                c.fill_circle(p.0, p.1, 2.5 + wave2 * 0.8, accent.with_alpha(0.70 + wave2 * 0.30));
+            }
+        }
+        1 => {
+            // Step 2: How Words Become Numbers — colorful token slices converting into pulsing ID bars.
+            let spread = 1.6 * (0.5 + 0.5 * wave(tm, 2.6, 0.0));
+            let cols = [accent, palette[0], palette[3]];
+            let ws = [11.0, 10.0, 12.0];
+            let total = ws[0] + ws[1] + ws[2] + (2.0 + spread) * 2.0;
+            let mut sx = r.x + (r.w - total) * 0.5;
+            let top_y = r.y + r.h * 0.20;
+            let bot_y = r.y + r.h * 0.62;
+            let scan = looped(tm, 2.4);
+            for i in 0..3 {
+                let col = cols[i];
+                let lit = (1.0 - (scan * 3.0 - i as f32).abs()).clamp(0.0, 1.0);
+                let top_pill = Rect::new(sx, top_y, ws[i], 8.0);
+                c.fill_round_rect(top_pill, 3.0, col.with_alpha(0.30 + lit * 0.45));
+                c.stroke_round_rect(top_pill, 3.0, 0.9, col.with_alpha(0.65 + lit * 0.35));
+                // Connector dot dropping downward.
+                let mid_x = sx + ws[i] * 0.5;
+                let dot_y = lerp(top_pill.bottom() + 2.0, bot_y - 2.0, (scan + i as f32 * 0.28) % 1.0);
+                c.fill_circle(mid_x, dot_y, 1.3, col.with_alpha(0.75));
+                // Numeric token bar underneath.
+                let bar_w = (ws[i] * (0.65 + 0.35 * (0.5 + 0.5 * wave(tm, 2.2, i as f32 * 1.1)))).max(5.0);
+                let bot_pill = Rect::new(mid_x - bar_w * 0.5, bot_y, bar_w, 7.5);
+                c.fill_round_rect(bot_pill, 2.5, col.with_alpha(0.55 + lit * 0.40));
+                sx += ws[i] + 2.0 + spread;
+            }
+        }
+        2 => {
+            // Step 3: Watch an AI Think Live — animated softmax probability bars streaming live.
+            let bx = r.x + 7.0;
+            let max_w = (r.w - 14.0).max(16.0);
+            let ys = [r.y + r.h * 0.21, r.y + r.h * 0.46, r.y + r.h * 0.71];
+            let frac0 = 0.62 + 0.28 * (0.5 + 0.5 * wave(tm, 2.4, 0.0));
+            let frac1 = 0.28 + 0.24 * (0.5 + 0.5 * wave(tm, 2.4, 2.1));
+            let frac2 = 0.14 + 0.18 * (0.5 + 0.5 * wave(tm, 2.4, 4.2));
+            let fracs = [frac0, frac1, frac2];
+            for (i, (&yy, &f)) in ys.iter().zip(&fracs).enumerate() {
+                let track = Rect::new(bx, yy, max_w, 5.5);
+                c.fill_round_rect(track, 2.75, accent.with_alpha(if dark { 0.14 } else { 0.10 }));
+                let fw = (max_w * f).max(6.0);
+                let fill = Rect::new(bx, yy, fw, 5.5);
+                let alpha = if i == 0 { 0.92 } else if i == 1 { 0.55 } else { 0.34 };
+                c.fill_round_rect(fill, 2.75, accent.with_alpha(alpha));
+                if i == 0 {
+                    let tip_p = pulse(tm, 1.6);
+                    c.fill_circle(bx + fw, yy + 2.75, 2.2 + tip_p * 1.0, accent.with_alpha(0.35));
+                    c.fill_circle(bx + fw, yy + 2.75, 1.6, accent);
+                }
+            }
+        }
+        3 => {
+            // Step 4: Attention & Inside Layers — curved Bézier attention arcs with gliding light particles.
+            let base_y = r.bottom() - 8.5;
+            let xs = [r.x + r.w * 0.16, r.x + r.w * 0.38, r.x + r.w * 0.61, r.x + r.w * 0.84];
+            let from = (xs[3], base_y);
+            let arcs = [
+                (xs[0], r.y + 5.0, 0.85, 1.5),
+                (xs[1], r.y + 10.5, 0.50, 1.1),
+                (xs[2], r.y + 15.5, 0.32, 0.9),
+            ];
+            for (ai, &(tx, peak_y, alpha, width)) in arcs.iter().enumerate() {
+                let ctrl = ((from.0 + tx) * 0.5, peak_y);
+                let pts = motion::bezier(from, ctrl, (tx, base_y), 12);
+                c.polyline(&pts, width, accent.with_alpha(alpha));
+                if ai < 2 {
+                    let path = Path::new(pts);
+                    motion::particles(c, &path, tm * 0.85 + ai as f32 * 0.45, 1, 0.55, 2.0, accent);
+                }
+            }
+            for (i, &tx) in xs.iter().enumerate() {
+                let focus = i == 3 || i == 0;
+                c.fill_circle(tx, base_y, if focus { 2.6 } else { 2.0 }, accent.with_alpha(if focus { 0.95 } else { 0.55 }));
+            }
+        }
+        _ => {
+            // Step 5: Interactive Course & ML Algorithms — cascading animated sorting / loss bars.
+            let n = 6usize;
+            let pad = 6.5;
+            let gap = 2.5;
+            let bw = ((r.w - pad * 2.0 - gap * (n - 1) as f32) / n as f32).max(2.5);
+            let max_h = (r.h - 11.0).max(10.0);
+            let sweep = looped(tm, 2.4) * n as f32;
+            for i in 0..n {
+                let h_frac = 0.25 + 0.72 * (0.5 + 0.5 * wave(tm, 2.2, i as f32 * 0.72));
+                let bh = (max_h * h_frac).max(4.0);
+                let bx = r.x + pad + i as f32 * (bw + gap);
+                let by = r.bottom() - 5.5 - bh;
+                let dist = (sweep - i as f32).abs().min(n as f32 - (sweep - i as f32).abs());
+                let lit = (1.0 - dist * 0.8).clamp(0.0, 1.0);
+                c.fill_round_rect(Rect::new(bx, by, bw, bh), 1.8, accent.with_alpha(0.36 + lit * 0.60));
+            }
+        }
+    }
+
+    c.pop_clip();
+}
+
+/// Pure-vector icon badge for each workflow card (zero font-glyph/emoji dependency across OSes),
+/// with gentle interactive micro-motion when hovered.
+fn draw_workflow_icon(c: &mut Canvas, r: Rect, wf_idx: usize, col: Color, t: f32, hovered: bool) {
+    let cx = r.x + r.w * 0.5;
+    let cy = r.y + r.h * 0.5;
+    let m = if hovered { wave(t, 1.6, 0.0) } else { 0.0 };
     match wf_idx % 6 {
         0 => {
             // Eye / live neural trace
-            c.stroke_circle(cx, cy, 3.0, 1.5, col);
+            c.stroke_circle(cx + m * 1.4, cy, 3.0, 1.5, col);
+            c.fill_circle(cx + m * 1.4, cy, 1.1, col);
             c.polyline(&[(cx - 7.0, cy), (cx - 3.5, cy - 4.2), (cx, cy - 5.0), (cx + 3.5, cy - 4.2), (cx + 7.0, cy)], 1.4, col);
             c.polyline(&[(cx - 7.0, cy), (cx - 3.5, cy + 4.2), (cx, cy + 5.0), (cx + 3.5, cy + 4.2), (cx + 7.0, cy)], 1.4, col);
         }
         1 => {
             // Math wave / gradient curve ("Learn ML math & algorithms visually")
-            c.polyline(&[(cx - 6.5, cy + 3.5), (cx - 3.0, cy - 4.0), (cx + 0.5, cy + 3.0), (cx + 3.5, cy - 3.0), (cx + 6.5, cy + 1.0)], 1.5, col);
+            let d = m * 1.3;
+            c.polyline(&[(cx - 6.5, cy + 3.5 - d), (cx - 3.0, cy - 4.0 + d), (cx + 0.5, cy + 3.0 - d), (cx + 3.5, cy - 3.0 + d), (cx + 6.5, cy + 1.0)], 1.5, col);
         }
         2 => {
             // Compress / quantise sliders ("Shrink a model for my computer")
             c.line(cx - 6.0, cy - 3.5, cx + 6.0, cy - 3.5, 1.4, col);
-            c.fill_circle(cx - 2.0, cy - 3.5, 2.2, col);
+            c.fill_circle(cx - 2.0 + m * 2.2, cy - 3.5, 2.2, col);
             c.line(cx - 6.0, cy + 3.5, cx + 6.0, cy + 3.5, 1.4, col);
-            c.fill_circle(cx + 2.5, cy + 3.5, 2.2, col);
+            c.fill_circle(cx + 2.5 - m * 2.2, cy + 3.5, 2.2, col);
         }
         3 => {
             // Magnifier / debug trace ("Find why a model got it wrong")
-            c.stroke_circle(cx - 1.5, cy - 1.5, 4.5, 1.5, col);
-            c.line(cx + 2.0, cy + 2.0, cx + 6.2, cy + 6.2, 1.7, col);
+            let dx = m * 0.9;
+            c.stroke_circle(cx - 1.5 + dx, cy - 1.5 - dx * 0.5, 4.5, 1.5, col);
+            c.line(cx + 2.0 + dx, cy + 2.0 - dx * 0.5, cx + 6.2 + dx, cy + 6.2 - dx * 0.5, 1.7, col);
         }
         4 => {
             // Fine-tune / rising trend
-            c.polyline(&[(cx - 6.0, cy + 4.5), (cx - 1.5, cy + 1.0), (cx + 1.5, cy + 2.5), (cx + 6.0, cy - 4.0)], 1.5, col);
-            c.fill_circle(cx + 6.0, cy - 4.0, 2.0, col);
+            c.polyline(&[(cx - 6.0, cy + 4.5), (cx - 1.5, cy + 1.0), (cx + 1.5, cy + 2.5), (cx + 6.0, cy - 4.0 - m.abs() * 1.2)], 1.5, col);
+            c.fill_circle(cx + 6.0, cy - 4.0 - m.abs() * 1.2, 2.0, col);
         }
         _ => {
             // Bio / 3-D helix nodes
-            c.stroke_circle(cx - 3.5, cy - 3.5, 2.3, 1.4, col);
-            c.stroke_circle(cx + 3.5, cy + 3.5, 2.3, 1.4, col);
-            c.line(cx - 1.8, cy - 1.8, cx + 1.8, cy + 1.8, 1.4, col);
+            c.stroke_circle(cx - 3.5, cy - 3.5 + m * 1.0, 2.3, 1.4, col);
+            c.stroke_circle(cx + 3.5, cy + 3.5 - m * 1.0, 2.3, 1.4, col);
+            c.line(cx - 1.8, cy - 1.8 + m * 0.8, cx + 1.8, cy + 1.8 - m * 0.8, 1.4, col);
             c.fill_circle(cx + 3.5, cy - 3.5, 2.0, col);
             c.fill_circle(cx - 3.5, cy + 3.5, 2.0, col);
         }
     }
+}
+
+/// Crisp pure-vector icons for Hero action buttons and starter pills — including authentic
+/// brand marks for Hugging Face and Kaggle that render identically across macOS, Windows, and Linux.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum HeroIcon {
+    PlayDemo,
+    Folder,
+    HuggingFace,
+    Kaggle,
+    Zoo,
+    Personalise,
+    BioHelix,
+    Tutorial,
+    Algorithms,
+}
+
+#[inline]
+fn fill_quad(c: &mut Canvas, p0: (f32, f32), p1: (f32, f32), p2: (f32, f32), p3: (f32, f32), col: Color) {
+    c.fill_triangle([p0, p1, p2], col);
+    c.fill_triangle([p0, p2, p3], col);
+}
+
+fn draw_hero_icon(c: &mut Canvas, r: Rect, icon: HeroIcon, fg: Color, primary: bool, dark: bool) {
+    let s = r.w.min(r.h);
+    let ox = r.x + (r.w - s) * 0.5;
+    let oy = r.y + (r.h - s) * 0.5;
+    let cx = ox + s * 0.5;
+    let cy = oy + s * 0.5;
+
+    match icon {
+        HeroIcon::PlayDemo => {
+            let col = if primary {
+                fg
+            } else if dark {
+                Color::hex(0x60a5fa)
+            } else {
+                Color::hex(0x2563eb)
+            };
+            // Crisp play triangle shifted slightly left-of-center to balance the corner spark.
+            let tri = [
+                (ox + 0.22 * s, oy + 0.19 * s),
+                (ox + 0.22 * s, oy + 0.81 * s),
+                (ox + 0.74 * s, oy + 0.50 * s),
+            ];
+            c.fill_triangle(tri, col);
+            // Tiny 4-point "instant" sparkle at upper-right.
+            let sx = ox + 0.80 * s;
+            let sy = oy + 0.20 * s;
+            let arm = (0.14 * s).max(1.8);
+            let sw = (0.075 * s).max(1.0);
+            c.line(sx - arm, sy, sx + arm, sy, sw, col.with_alpha(0.92));
+            c.line(sx, sy - arm, sx, sy + arm, sw, col.with_alpha(0.92));
+            c.fill_circle(sx, sy, (0.055 * s).max(0.8), col);
+        }
+        HeroIcon::Folder => {
+            let stroke = if primary {
+                fg
+            } else if dark {
+                Color::hex(0x60a5fa)
+            } else {
+                Color::hex(0x2563eb)
+            };
+            let fill = if primary {
+                fg.with_alpha(0.24)
+            } else if dark {
+                Color::hex(0x3b82f6).with_alpha(0.32)
+            } else {
+                Color::hex(0x60a5fa).with_alpha(0.26)
+            };
+            let tab_fill = if primary {
+                fg.with_alpha(0.45)
+            } else if dark {
+                Color::hex(0x60a5fa).with_alpha(0.60)
+            } else {
+                Color::hex(0x3b82f6).with_alpha(0.50)
+            };
+            let sw = (0.075 * s).max(1.1);
+            // Back folder tab.
+            let tab = Rect::new(ox + 0.08 * s, oy + 0.18 * s, 0.36 * s, 0.22 * s);
+            c.fill_round_rect(tab, (0.11 * s).max(1.5), tab_fill);
+            c.stroke_round_rect(tab, (0.11 * s).max(1.5), sw * 0.85, stroke);
+            // Main folder pocket.
+            let body = Rect::new(ox + 0.08 * s, oy + 0.29 * s, 0.84 * s, 0.53 * s);
+            c.fill_round_rect(body, (0.14 * s).max(2.0), fill);
+            c.stroke_round_rect(body, (0.14 * s).max(2.0), sw, stroke);
+            // Subtle inner sheet crease indicating an open folder.
+            c.line(
+                ox + 0.20 * s,
+                oy + 0.43 * s,
+                ox + 0.80 * s,
+                oy + 0.43 * s,
+                (0.06 * s).max(0.9),
+                stroke.with_alpha(0.55),
+            );
+        }
+        HeroIcon::HuggingFace => {
+            // Official Hugging Face mascot vector mark: golden face (#FFD21E), rosy cheeks,
+            // upturned happy eyes, open D-smile with tongue, and the two iconic hugging hands.
+            let hf_yellow = Color::hex(0xffd21e);
+            let hf_light = Color::hex(0xffe56b);
+            let hf_outline = Color::hex(0xc47700);
+            let hf_blush = Color::hex(0xff725c);
+            let hf_dark = Color::hex(0x2b180b);
+            let hf_tongue = Color::hex(0xe8483c);
+
+            let fx = cx;
+            let fy = cy - 0.04 * s;
+            let fr = 0.41 * s;
+
+            // 1. Golden circular head + soft top sheen + crisp amber rim.
+            c.fill_circle(fx, fy, fr, hf_yellow);
+            c.fill_circle(fx, fy - 0.14 * fr, fr * 0.68, hf_light.with_alpha(0.45));
+            c.stroke_circle(fx, fy, fr, (s * 0.055).max(0.85), hf_outline);
+
+            // 2. Rosy coral cheeks.
+            c.fill_circle(fx - 0.54 * fr, fy + 0.10 * fr, 0.20 * fr, hf_blush.with_alpha(0.68));
+            c.fill_circle(fx + 0.54 * fr, fy + 0.10 * fr, 0.20 * fr, hf_blush.with_alpha(0.68));
+
+            // 3. Signature upturned joyful squinting eyes (^ ^).
+            let eye_sw = (s * 0.082).max(1.05);
+            for side in [-1.0_f32, 1.0_f32] {
+                let ex = fx + side * 0.34 * fr;
+                let ey = fy - 0.13 * fr;
+                let ew = 0.19 * fr;
+                let eh = 0.13 * fr;
+                let pts = [
+                    (ex - ew, ey + eh * 0.45),
+                    (ex - ew * 0.55, ey - eh * 0.35),
+                    (ex, ey - eh * 0.65),
+                    (ex + ew * 0.55, ey - eh * 0.35),
+                    (ex + ew, ey + eh * 0.45),
+                ];
+                c.polyline(&pts, eye_sw, hf_dark);
+            }
+
+            // 4. Open joyful D-shaped smile with coral tongue accent.
+            let my0 = fy + 0.08 * fr;
+            let my1 = fy + 0.43 * fr;
+            let mw = 0.32 * fr;
+            let chord_sw = ((my1 - my0) / 3.8).max(0.9);
+            for k in 0..=6 {
+                let u = k as f32 / 6.0;
+                let yy = lerp(my0, my1, u);
+                let hw = mw * (1.0 - u * u).max(0.0).sqrt();
+                c.line(fx - hw, yy, fx + hw, yy, chord_sw, hf_dark);
+            }
+            c.fill_circle(fx, fy + 0.34 * fr, 0.125 * fr, hf_tongue);
+            c.line(fx - mw * 0.96, my0, fx + mw * 0.96, my0, (s * 0.048).max(0.75), hf_dark);
+
+            // 5. Two iconic golden hugging hands overlapping bottom-left & bottom-right of the face.
+            let pad_out = (s * 0.048).max(0.7);
+            for side in [-1.0_f32, 1.0_f32] {
+                let hx = fx + side * 0.66 * fr;
+                let hy = fy + 0.65 * fr;
+                let tips = [
+                    (hx + side * 0.28 * fr, hy - 0.17 * fr),
+                    (hx + side * 0.15 * fr, hy - 0.35 * fr),
+                    (hx - side * 0.03 * fr, hy - 0.35 * fr),
+                    (hx - side * 0.24 * fr, hy - 0.13 * fr),
+                ];
+                // Crisp amber silhouette outline separating hands from the yellow face behind.
+                c.fill_circle(hx, hy, 0.24 * fr + pad_out, hf_outline);
+                for &(tx, ty) in &tips {
+                    c.line(hx, hy, tx, ty, 0.19 * fr + pad_out * 1.45, hf_outline);
+                }
+                // Warm golden yellow palm and splayed fingers.
+                c.fill_circle(hx, hy, 0.215 * fr, hf_yellow);
+                for &(tx, ty) in &tips {
+                    c.line(hx, hy, tx, ty, 0.135 * fr, hf_yellow);
+                }
+            }
+        }
+        HeroIcon::Kaggle => {
+            // Official Kaggle geometric lowercase "k" brand mark in signature Kaggle cyan (#20BEFF),
+            // optically centered inside the icon square so spacing matches adjacent brand icons.
+            let kg_col = if dark {
+                Color::hex(0x20beff)
+            } else {
+                Color::hex(0x0c9ee0)
+            };
+            // 1. Tall vertical stem on left.
+            c.fill_round_rect(
+                Rect::new(ox + 0.25 * s, oy + 0.10 * s, 0.15 * s, 0.80 * s),
+                (s * 0.025).max(0.45),
+                kg_col,
+            );
+            // 2. Upper diagonal arm (flat top cut, slightly overlapping stem to avoid anti-alias seam).
+            fill_quad(
+                c,
+                (ox + 0.63 * s, oy + 0.34 * s),
+                (ox + 0.825 * s, oy + 0.34 * s),
+                (ox + 0.385 * s, oy + 0.68 * s),
+                (ox + 0.385 * s, oy + 0.525 * s),
+                kg_col,
+            );
+            // 3. Lower diagonal leg (branches cleanly off the arm down-right to flat baseline).
+            fill_quad(
+                c,
+                (ox + 0.47 * s, oy + 0.595 * s),
+                (ox + 0.59 * s, oy + 0.50 * s),
+                (ox + 0.84 * s, oy + 0.90 * s),
+                (ox + 0.66 * s, oy + 0.90 * s),
+                kg_col,
+            );
+        }
+        HeroIcon::Zoo => {
+            // 2x2 curated model gallery tiles.
+            let tile = 0.34 * s;
+            let gap = 0.10 * s;
+            let x0 = cx - tile - gap * 0.5;
+            let y0 = cy - tile - gap * 0.5;
+            let rad = (0.10 * s).max(1.6);
+            let cols = if dark {
+                [Color::hex(0x60a5fa), Color::hex(0x34d399), Color::hex(0xfbbf24), Color::hex(0xa78bfa)]
+            } else {
+                [Color::hex(0x2563eb), Color::hex(0x0d9488), Color::hex(0xd97706), Color::hex(0x7c3aed)]
+            };
+            let pos = [(x0, y0), (x0 + tile + gap, y0), (x0, y0 + tile + gap), (x0 + tile + gap, y0 + tile + gap)];
+            for (&(px, py), col) in pos.iter().zip(cols) {
+                c.fill_round_rect(Rect::new(px, py, tile, tile), rad, col.with_alpha(0.88));
+            }
+        }
+        HeroIcon::Personalise => {
+            // Sleek horizontal tuning sliders.
+            let sw = (0.09 * s).max(1.1);
+            let y1 = oy + 0.34 * s;
+            let y2 = oy + 0.68 * s;
+            c.line(ox + 0.12 * s, y1, ox + 0.88 * s, y1, sw, fg.with_alpha(0.75));
+            c.line(ox + 0.12 * s, y2, ox + 0.88 * s, y2, sw, fg.with_alpha(0.75));
+            c.fill_circle(ox + 0.64 * s, y1, (0.14 * s).max(2.0), fg);
+            c.fill_circle(ox + 0.36 * s, y2, (0.14 * s).max(2.0), fg);
+        }
+        HeroIcon::BioHelix => {
+            // Compact double-helix emblem for AlphaFold / RCSB PDB bio links.
+            let col = if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0d9488) };
+            let col2 = if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) };
+            let sw = (0.095 * s).max(1.15);
+            let mut p1 = [(0.0f32, 0.0f32); 7];
+            let mut p2 = [(0.0f32, 0.0f32); 7];
+            for i in 0..7 {
+                let u = i as f32 / 6.0;
+                let px = ox + (0.14 + u * 0.72) * s;
+                let a = u * std::f32::consts::TAU * 0.75;
+                let amp = 0.24 * s;
+                p1[i] = (px, cy - a.sin() * amp);
+                p2[i] = (px, cy + a.sin() * amp);
+            }
+            for &idx in &[1usize, 3, 5] {
+                c.line(p1[idx].0, p1[idx].1, p2[idx].0, p2[idx].1, sw * 0.7, col.with_alpha(0.55));
+            }
+            c.polyline(&p1, sw, col);
+            c.polyline(&p2, sw, col2);
+        }
+        HeroIcon::Tutorial => {
+            // Compact learning play badge for Interactive Tutorial.
+            let col = if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) };
+            c.fill_circle(cx, cy, 0.42 * s, col.with_alpha(if dark { 0.25 } else { 0.14 }));
+            c.stroke_circle(cx, cy, 0.42 * s, (0.075 * s).max(1.0), col);
+            c.fill_triangle(
+                [
+                    (cx - 0.13 * s, cy - 0.19 * s),
+                    (cx - 0.13 * s, cy + 0.19 * s),
+                    (cx + 0.20 * s, cy),
+                ],
+                col,
+            );
+        }
+        HeroIcon::Algorithms => {
+            // Three ascending crisp algorithm chart bars.
+            let col = if dark { Color::hex(0x818cf8) } else { Color::hex(0x4f46e5) };
+            let bw = 0.18 * s;
+            let gap = 0.09 * s;
+            let x0 = cx - (bw * 3.0 + gap * 2.0) * 0.5;
+            let base = oy + 0.84 * s;
+            for (i, &hf) in [0.34f32, 0.58, 0.72].iter().enumerate() {
+                let bh = hf * s;
+                c.fill_round_rect(
+                    Rect::new(x0 + i as f32 * (bw + gap), base - bh, bw, bh),
+                    (0.06 * s).max(1.0),
+                    col.with_alpha(0.70 + i as f32 * 0.15),
+                );
+            }
+        }
+    }
+}
+
+fn hero_icon_button_width(ui: &mut Ui, label: &str) -> f32 {
+    ui.text_width(label, 12.5, Font::Medium) + 46.0
+}
+
+fn hero_icon_button(ui: &mut Ui, r: Rect, label: &str, primary: bool, icon: HeroIcon) -> bool {
+    let t = ui.theme.clone();
+    let wid = ui.auto_id("hero-btn", label);
+    let hover = ui.hover(r);
+    let ht = ui.animate_hover(wid, hover);
+    let pressed = hover && ui.input.down;
+
+    let brand_accent = match icon {
+        HeroIcon::HuggingFace => Color::hex(0xe09600),
+        HeroIcon::Kaggle => Color::hex(0x20beff),
+        _ => t.series,
+    };
+
+    let (bg, border, fg) = if primary {
+        let base = if t.high_contrast && t.dark {
+            t.series
+        } else if t.dark {
+            Color::hex(0x256abf)
+        } else {
+            t.series_strong
+        };
+        let mut bg = if ht > 0.0 { base.mix(Color::WHITE, 0.10 * ht) } else { base };
+        if pressed {
+            bg = bg.mix(t.ink, 0.08);
+        }
+        (bg, None, t.on_accent)
+    } else {
+        let base = if t.dark { Color::hex(0x1b2435) } else { t.page };
+        let mut bg = if ht > 0.0 {
+            base.mix(brand_accent, if t.dark { 0.16 } else { 0.09 } * ht)
+        } else {
+            base
+        };
+        if pressed {
+            bg = bg.mix(t.ink, 0.06);
+        }
+        let bd_base = t.border.with_alpha(if t.dark { 0.85 } else { 0.90 });
+        let bd = if ht > 0.0 {
+            bd_base.mix(brand_accent.with_alpha(0.75), ht)
+        } else {
+            bd_base
+        };
+        let fg = if ht > 0.0 { t.ink } else { t.ink.mix(t.ink2, 0.12) };
+        (bg, Some(bd), fg)
+    };
+
+    ui.canvas.fill_round_rect(r, 8.0, bg);
+    if let Some(bd) = border {
+        ui.canvas.stroke_round_rect(r, 8.0, 1.0, bd);
+    }
+
+    let icon_r = ui.at(r, 10.0, 18.0, r.y + (r.h - 18.0) * 0.5, 18.0);
+    draw_hero_icon(ui.canvas, icon_r, icon, fg, primary, t.dark);
+    let text_r = ui.at(r, 34.0, (r.w - 44.0).max(12.0), r.y, r.h);
+    ui.label(text_r, label, 12.5, Font::Medium, fg);
+
+    if hover {
+        ui.set_cursor(Cursor::Hand);
+    }
+    ui.clicked(r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, r, label, false)
 }
 
 #[derive(Clone, Copy)]
@@ -173,9 +716,21 @@ impl StarterKind {
     fn accent(self, palette: &[Color; 8], series: Color) -> Color {
         match self {
             StarterKind::Go("Tutorial") | StarterKind::Go("Algorithms") => series,
-            StarterKind::Hub(_) | StarterKind::Dataset(_) => palette[2],
+            StarterKind::Hub(_) | StarterKind::Dataset(_) => Color::hex(0xe09600),
             StarterKind::AlphaFold(_) | StarterKind::Pdb(_) => palette[3],
-            StarterKind::Kaggle | StarterKind::Go(_) => palette[1],
+            StarterKind::Kaggle => Color::hex(0x20beff),
+            StarterKind::Go(_) => palette[1],
+        }
+    }
+
+    fn icon(self) -> HeroIcon {
+        match self {
+            StarterKind::Hub(_) | StarterKind::Dataset(_) => HeroIcon::HuggingFace,
+            StarterKind::Kaggle => HeroIcon::Kaggle,
+            StarterKind::AlphaFold(_) | StarterKind::Pdb(_) => HeroIcon::BioHelix,
+            StarterKind::Go("Tutorial") => HeroIcon::Tutorial,
+            StarterKind::Go("Algorithms") => HeroIcon::Algorithms,
+            StarterKind::Go(_) => HeroIcon::Zoo,
         }
     }
 }
@@ -344,10 +899,10 @@ impl Studio {
 
         let mut act: Option<Act> = None;
         ui.scroll(id("welcome-scroll"), r, |ui, a| {
-            let pad = if a.w < 460.0 { 14.0 } else { 22.0 };
-            let col_w = 740.0f32.min((a.w - pad * 2.0).max(240.0)).min(a.w);
+            let pad = if a.w < 460.0 { 16.0 } else { 24.0 };
+            let col_w = 800.0f32.min((a.w - pad * 2.0).max(240.0)).min(a.w);
             let x0 = a.x + (a.w - col_w).max(0.0) * 0.5;
-            let mut y = a.y + if a.w < 460.0 { 12.0 } else { 18.0 };
+            let mut y = a.y + if a.w < 460.0 { 16.0 } else { 22.0 };
 
             // =========================================================================
             // 1. HERO ACTION CARD — unmistakable soft-tinted starting point
@@ -385,7 +940,7 @@ impl Studio {
 
             // Hero header row: bold title + info ? + quiet trailing Personalise pill.
             let pers_lbl = tr("Personalise");
-            let pers_w = (ui.text_width(&pers_lbl, 11.5, Font::Medium) + 20.0).clamp(76.0, 148.0);
+            let pers_w = (ui.text_width(&pers_lbl, 11.5, Font::Medium) + 34.0).clamp(90.0, 162.0);
             let show_pers = h_in.w >= 360.0;
             let max_title_w = (h_in.w - 26.0 - if show_pers { pers_w + 10.0 } else { 0.0 }).max(110.0);
             let title_size = if col_w < 420.0 { 19.5 } else { 22.5 };
@@ -404,13 +959,16 @@ impl Studio {
             if show_pers {
                 let pr = ui.at(h_in, h_in.w - pers_w, pers_w, h_in.y + 2.0, 26.0);
                 let phov = ui.hover(pr);
+                let pfg = if phov { t.series_strong } else { t.ink2 };
                 ui.canvas.fill_round_rect(pr, 7.0, if phov { t.series.with_alpha(0.16) } else { t.page });
                 ui.canvas.stroke_round_rect(pr, 7.0, 1.0, if phov { t.series.with_alpha(0.55) } else { t.border });
                 if phov {
                     ui.set_cursor(Cursor::Hand);
                     ui.tooltip(pr, trf("Current profile: {} · {} — click to re-run setup", &[&tr(exp.short()), &tr(goal.short())]));
                 }
-                ui.label_center(pr, &pers_lbl, 11.5, Font::Medium, if phov { t.series_strong } else { t.ink2 });
+                let pir = ui.at(pr, 8.0, 13.0, pr.y + (pr.h - 13.0) * 0.5, 13.0);
+                draw_hero_icon(ui.canvas, pir, HeroIcon::Personalise, pfg, false, t.dark);
+                ui.label(ui.at(pr, 25.0, (pr.w - 31.0).max(20.0), pr.y, pr.h), &pers_lbl, 11.5, Font::Medium, pfg);
                 if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, &pers_lbl, false) {
                     act = Some(Act::Personalise);
                 }
@@ -422,31 +980,41 @@ impl Studio {
                 ui.label(Rect::new(h_in.x, sub_top + i as f32 * intro_lh, h_in.w, intro_lh), line, 13.5, Font::Regular, t.ink2);
             }
 
-            // Single-line horizontally scrollable primary action strip (never wraps onto 2 lines).
+            // Single-line horizontally scrollable primary action strip with crisp brand & action icons.
             let by = sub_top + intro_h + 14.0;
             let open_l = tr_s("Open a model…");
             let demo_l = tr_s("Try Demo Model (Instant)");
             let hf = tr_s("Open from Hugging Face…");
             let kg = tr_s("Open from Kaggle…");
-            let hero_btns: [(&str, ButtonKind, u8); 4] = if beginner_first && !advanced {
-                [(demo_l, ButtonKind::Primary, 0), (open_l, ButtonKind::Normal, 1), (hf, ButtonKind::Ghost, 2), (kg, ButtonKind::Ghost, 3)]
+            let hero_btns: [(&str, bool, HeroIcon, u8); 4] = if beginner_first && !advanced {
+                [
+                    (demo_l, true, HeroIcon::PlayDemo, 0),
+                    (open_l, false, HeroIcon::Folder, 1),
+                    (hf, false, HeroIcon::HuggingFace, 2),
+                    (kg, false, HeroIcon::Kaggle, 3),
+                ]
             } else {
-                [(open_l, ButtonKind::Primary, 1), (demo_l, ButtonKind::Normal, 0), (hf, ButtonKind::Ghost, 2), (kg, ButtonKind::Ghost, 3)]
+                [
+                    (open_l, true, HeroIcon::Folder, 1),
+                    (demo_l, false, HeroIcon::PlayDemo, 0),
+                    (hf, false, HeroIcon::HuggingFace, 2),
+                    (kg, false, HeroIcon::Kaggle, 3),
+                ]
             };
             let hero_widths: [f32; 4] = [
-                (ui.button_width(hero_btns[0].0) + 8.0).max(152.0),
-                (ui.button_width(hero_btns[1].0) + 4.0).max(124.0),
-                ui.button_width(hero_btns[2].0) + 2.0,
-                ui.button_width(hero_btns[3].0) + 2.0,
+                hero_icon_button_width(ui, hero_btns[0].0),
+                hero_icon_button_width(ui, hero_btns[1].0),
+                hero_icon_button_width(ui, hero_btns[2].0),
+                hero_icon_button_width(ui, hero_btns[3].0),
             ];
             let hero_total_w = hero_widths.iter().sum::<f32>() + 24.0;
             let btn_strip_r = Rect::new(h_in.x, by, h_in.w, 34.0);
             crate::components::hstrip(ui, id("welcome-hero-btns"), btn_strip_r, hero_total_w, hero_bg, |ui, sr, sx| {
                 let mut ox = 0.0f32;
-                for (i, &(lbl, kind, tag)) in hero_btns.iter().enumerate() {
+                for (i, &(lbl, primary, icon, tag)) in hero_btns.iter().enumerate() {
                     let w = hero_widths[i];
                     let br = ui.at(sr, ox - sx, w, sr.y, 34.0);
-                    if ui.button(br, lbl, kind) {
+                    if hero_icon_button(ui, br, lbl, primary, icon) {
                         act = Some(match tag {
                             0 => Act::DemoModel,
                             1 => Act::OpenFile,
@@ -469,93 +1037,95 @@ impl Studio {
             y += hero_h + 18.0;
 
             // =========================================================================
-            // 2. STEP-BY-STEP LEARNING PATH CARD — clear visual separation & "Start →"
+            // 2. STEP-BY-STEP LEARNING PATH CARD — live animated motion graphics + icons
             // =========================================================================
+            let reduced = ui.state.reduced_motion;
+            let anim_t = if reduced || self.in_snapshot || ui.input.time <= 0.001 {
+                1.35
+            } else {
+                ui.input.time as f32
+            };
             if show_learning_path {
-                let row_h = 48.0;
-                let row_gap = 5.0;
+                if !reduced && !self.in_snapshot {
+                    ui.state.animating = true;
+                }
+                let row_h = 54.0;
+                let row_gap = 6.0;
                 let n_steps = learn::LEARNING_PATH.len();
-                let card_h = 16.0 + 24.0 + 8.0 + 5.0 + 12.0 + n_steps as f32 * row_h + (n_steps.saturating_sub(1)) as f32 * row_gap + 14.0;
+                let card_h = 16.0 + 26.0 + 8.0 + 5.0 + 12.0 + n_steps as f32 * row_h + (n_steps.saturating_sub(1)) as f32 * row_gap + 14.0;
                 let card = Rect::new(x0, y, col_w, card_h);
                 let card_bg = if t.dark { Color::hex(0x141923) } else { t.page };
                 ui.canvas.fill_round_rect(card, 14.0, card_bg);
                 ui.canvas.stroke_round_rect(card, 14.0, 1.0, t.border);
 
-                let hdr_y = card.y + 16.0;
+                let hdr_y = card.y + 15.0;
+                let hdr_icon = ui.at(card, 18.0, 24.0, hdr_y, 24.0);
+                draw_learning_header_icon(ui.canvas, hdr_icon, anim_t, t.series, t.dark);
                 let hdr_lbl = tr("Start learning ML & AI — step by step");
                 let prog_lbl = trf("{} / {} completed", &[&lessons_done, &n_steps]);
                 let prog_w = ui.text_width(&prog_lbl, 11.5, Font::Bold) + 18.0;
-                ui.label(ui.at(card, 18.0, (card.w - prog_w - 42.0).max(80.0), hdr_y, 22.0), &hdr_lbl, 14.0, Font::Bold, t.ink);
+                ui.label(ui.at(card, 50.0, (card.w - prog_w - 74.0).max(80.0), hdr_y + 1.0, 22.0), &hdr_lbl, 14.0, Font::Bold, t.ink);
                 let prog_col = if lessons_done == n_steps { t.good } else { t.series_strong };
-                let prog_pill = ui.at(card, card.w - prog_w - 18.0, prog_w, hdr_y, 22.0);
+                let prog_pill = ui.at(card, card.w - prog_w - 18.0, prog_w, hdr_y + 1.0, 22.0);
                 ui.canvas.fill_round_rect(prog_pill, 11.0, prog_col.with_alpha(if t.dark { 0.20 } else { 0.11 }));
                 ui.label_center(prog_pill, &prog_lbl, 11.5, Font::Bold, prog_col);
 
                 // Clean slim progress track.
-                let bar = Rect::new(card.x + 18.0, hdr_y + 29.0, (card.w - 36.0).max(40.0), 5.0);
+                let bar = Rect::new(card.x + 18.0, hdr_y + 31.0, (card.w - 36.0).max(40.0), 5.0);
                 ui.canvas.fill_round_rect(bar, 2.5, t.wash);
                 let fill_k = lessons_done as f32 / n_steps as f32;
                 if fill_k > 0.0 {
                     ui.canvas.fill_round_rect(ui.at(bar, 0.0, bar.w * fill_k, bar.y, bar.h), 2.5, t.good);
                 }
 
+                let step_accents = [t.series, t.palette[2], t.palette[3], t.palette[1], t.palette[4]];
                 let mut ly = bar.bottom() + 12.0;
                 let arrow_s = if ui.state.rtl { "←" } else { "→" };
                 for (i, lesson) in learn::LEARNING_PATH.iter().enumerate() {
                     let done = lesson_flags[i];
                     let is_next = next_lesson == Some(i);
+                    let accent = step_accents[i % step_accents.len()];
                     let row = Rect::new(card.x + 12.0, ly, card.w - 24.0, row_h);
                     let hov = ui.hover(row);
                     if is_next {
-                        ui.canvas.fill_round_rect(row, 9.0, t.series.with_alpha(if hov { if t.dark { 0.22 } else { 0.13 } } else if t.dark { 0.15 } else { 0.075 }));
-                        ui.canvas.stroke_round_rect(row, 9.0, 1.0, t.series.with_alpha(if hov { 0.60 } else { 0.36 }));
+                        ui.canvas.fill_round_rect(row, 10.0, accent.with_alpha(if hov { if t.dark { 0.20 } else { 0.12 } } else if t.dark { 0.14 } else { 0.07 }));
+                        ui.canvas.stroke_round_rect(row, 10.0, 1.0, accent.with_alpha(if hov { 0.65 } else { 0.40 }));
                     } else if hov {
-                        ui.canvas.fill_round_rect(row, 9.0, t.wash);
-                        ui.canvas.stroke_round_rect(row, 9.0, 1.0, t.border.with_alpha(0.75));
+                        ui.canvas.fill_round_rect(row, 10.0, accent.with_alpha(if t.dark { 0.12 } else { 0.055 }));
+                        ui.canvas.stroke_round_rect(row, 10.0, 1.0, accent.with_alpha(0.42));
                     } else {
-                        ui.canvas.fill_round_rect(row, 9.0, t.surface.with_alpha(if t.dark { 0.55 } else { 0.65 }));
-                        ui.canvas.stroke_round_rect(row, 9.0, 1.0, t.border.with_alpha(0.50));
+                        ui.canvas.fill_round_rect(row, 10.0, t.surface.with_alpha(if t.dark { 0.55 } else { 0.65 }));
+                        ui.canvas.stroke_round_rect(row, 10.0, 1.0, t.border.with_alpha(0.55));
                     }
                     if hov {
                         ui.set_cursor(Cursor::Hand);
                     }
 
-                    // Leading step badge (24x24): solid blue for next step, green check for done, calm circle for upcoming.
-                    let badge = ui.at(row, 11.0, 24.0, row.y + (row.h - 24.0) * 0.5, 24.0);
-                    let bcx = badge.x + 12.0;
-                    let bcy = badge.y + 12.0;
-                    if done {
-                        ui.canvas.fill_circle(bcx, bcy, 11.0, t.good.with_alpha(if t.dark { 0.26 } else { 0.16 }));
-                        ui.canvas.polyline(&[(bcx - 4.0, bcy + 0.3), (bcx - 0.8, bcy + 3.6), (bcx + 4.4, bcy - 3.0)], 1.7, t.good);
-                    } else if is_next {
-                        ui.canvas.fill_circle(bcx, bcy, 11.0, t.series);
-                        ui.label_center(badge, &lesson.step.to_string(), 11.0, Font::Bold, Color::WHITE);
-                    } else {
-                        ui.canvas.fill_circle(bcx, bcy, 11.0, card_bg);
-                        ui.canvas.stroke_circle(bcx, bcy, 11.0, 1.1, t.border);
-                        ui.label_center(badge, &lesson.step.to_string(), 11.0, Font::Bold, t.muted);
-                    }
+                    // Leading live animated mini motion-graphic thumbnail (48x38) illustrating the concept!
+                    let thumb = ui.at(row, 9.0, 48.0, row.y + (row.h - 38.0) * 0.5, 38.0);
+                    draw_lesson_motion(ui.canvas, thumb, i, anim_t, accent, &t.palette, is_next || hov, t.dark);
 
-                    // Trailing cue: prominent "Start →" pill on active next step, green "Done" pill on completed, chevron on upcoming.
+                    // Trailing cue: prominent "Start →" pill on active next step (with gentle pulse glide), green "Done" pill on completed, chevron on upcoming.
                     let trail_w = if is_next {
                         let lbl = format!("{} {arrow_s}", if i == 0 { tr("Start") } else { tr("Continue") });
                         let pw = (ui.text_width(&lbl, 11.5, Font::Bold) + 18.0).clamp(68.0, 114.0);
-                        if row.w > 260.0 {
-                            let pr = ui.at(row, row.w - pw - 10.0, pw, row.y + (row.h - 24.0) * 0.5, 24.0);
-                            ui.canvas.fill_round_rect(pr, 7.0, t.series);
+                        if row.w > 280.0 {
+                            let nudge = if reduced { 0.0 } else { pulse(anim_t, 2.0) * 2.0 };
+                            let pr = ui.at(row, row.w - pw - 10.0 + if hov { nudge } else { 0.0 }, pw, row.y + (row.h - 26.0) * 0.5, 26.0);
+                            ui.canvas.fill_round_rect(pr, 7.0, accent);
                             ui.label_center(pr, &lbl, 11.5, Font::Bold, Color::WHITE);
-                            pw + 18.0
+                            pw + 20.0
                         } else {
                             14.0
                         }
                     } else if done {
                         let lbl = tr("Done");
                         let pw = (ui.text_width(&lbl, 11.0, Font::Bold) + 16.0).clamp(48.0, 88.0);
-                        if row.w > 240.0 {
+                        if row.w > 260.0 {
                             let pr = ui.at(row, row.w - pw - 10.0, pw, row.y + (row.h - 22.0) * 0.5, 22.0);
                             ui.canvas.fill_round_rect(pr, 11.0, t.good.with_alpha(if t.dark { 0.22 } else { 0.14 }));
                             ui.label_center(pr, &lbl, 11.0, Font::Bold, t.good);
-                            pw + 18.0
+                            pw + 20.0
                         } else {
                             14.0
                         }
@@ -563,7 +1133,7 @@ impl Studio {
                         let ch_r = ui.at(row, row.w - 24.0, 14.0, row.y + (row.h - 14.0) * 0.5, 14.0);
                         let ccx = ch_r.x + 7.0;
                         let ccy = ch_r.y + 7.0;
-                        let ccol = if hov { t.ink } else { t.muted.with_alpha(0.65) };
+                        let ccol = if hov { accent } else { t.muted.with_alpha(0.65) };
                         if ui.state.rtl {
                             ui.canvas.line(ccx + 2.0, ccy - 3.8, ccx - 2.0, ccy, 1.4, ccol);
                             ui.canvas.line(ccx - 2.0, ccy, ccx + 2.0, ccy + 3.8, 1.4, ccol);
@@ -574,12 +1144,27 @@ impl Studio {
                         30.0
                     };
 
-                    // Crisp 2-line step typography: bold title on top, calm clear explanation underneath.
-                    let text_w = (row.w - 44.0 - trail_w).max(60.0);
+                    // Crisp 2-line step header: small step number / check badge + bold title on line 1, clear explanation on line 2.
+                    let content_x = 67.0;
+                    let text_w = (row.w - content_x - trail_w).max(60.0);
+                    let badge = ui.at(row, content_x, 18.0, row.y + 8.0, 18.0);
+                    let bcx = badge.x + 9.0;
+                    let bcy = badge.y + 9.0;
+                    if done {
+                        ui.canvas.fill_circle(bcx, bcy, 8.5, t.good.with_alpha(if t.dark { 0.28 } else { 0.16 }));
+                        ui.canvas.polyline(&[(bcx - 3.2, bcy + 0.2), (bcx - 0.6, bcy + 2.8), (bcx + 3.6, bcy - 2.4)], 1.6, t.good);
+                    } else if is_next || hov {
+                        ui.canvas.fill_circle(bcx, bcy, 8.5, accent);
+                        ui.label_center(badge, &lesson.step.to_string(), 10.0, Font::Bold, Color::WHITE);
+                    } else {
+                        ui.canvas.fill_circle(bcx, bcy, 8.5, accent.with_alpha(if t.dark { 0.20 } else { 0.12 }));
+                        ui.label_center(badge, &lesson.step.to_string(), 10.0, Font::Bold, accent);
+                    }
+
                     let ltitle = tr(lesson.title);
                     let lsum = tr(lesson.summary);
-                    let r_title = ui.at(row, 44.0, text_w, row.y + 6.0, 18.0);
-                    let r_sum = ui.at(row, 44.0, text_w, row.y + 25.0, 17.0);
+                    let r_title = ui.at(row, content_x + 24.0, (text_w - 24.0).max(40.0), row.y + 8.0, 18.0);
+                    let r_sum = ui.at(row, content_x, text_w, row.y + 29.0, 17.0);
                     ui.canvas.push_clip(r_title);
                     ui.label(
                         r_title,
@@ -648,7 +1233,10 @@ impl Studio {
                 // Top header inside card: colored 26x26 vector icon badge + bold title + hover arrow.
                 let icon_r = ui.at(wr, 13.0, 26.0, wr.y + 12.0, 26.0);
                 ui.canvas.fill_round_rect(icon_r, 7.0, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
-                draw_workflow_icon(ui.canvas, icon_r, wf_idx, accent);
+                if whov && !reduced && !self.in_snapshot {
+                    ui.state.animating = true;
+                }
+                draw_workflow_icon(ui.canvas, icon_r, wf_idx, accent, anim_t, whov && !reduced);
 
                 let wt = tr_s(wf.title);
                 let ws = tr_s(wf.summary);
@@ -686,7 +1274,7 @@ impl Studio {
             y += 24.0;
             let starter_widths: Vec<f32> = starters
                 .iter()
-                .map(|&(raw_label, _, _)| ui.text_width(tr_s(raw_label), 12.0, Font::Medium) + 32.0)
+                .map(|&(raw_label, _, _)| ui.text_width(tr_s(raw_label), 12.0, Font::Medium) + 40.0)
                 .collect();
             let starter_total_w: f32 = starter_widths.iter().sum::<f32>() + (starters.len().saturating_sub(1)) as f32 * 8.0;
             let strip_r = Rect::new(x0, y, col_w, 32.0);
@@ -696,22 +1284,22 @@ impl Studio {
                     let label = tr_s(raw_label);
                     let lr = ui.at(sr, ox - sx, w, sr.y + 1.0, 30.0);
                     let lhov = ui.hover(lr);
-                    let dot_col = kind.accent(&t.palette, t.series);
+                    let accent_col = kind.accent(&t.palette, t.series);
                     ui.canvas.fill_round_rect(
                         lr,
                         8.0,
-                        if lhov { dot_col.with_alpha(if t.dark { 0.20 } else { 0.10 }) } else { t.surface },
+                        if lhov { accent_col.with_alpha(if t.dark { 0.20 } else { 0.10 }) } else { t.surface },
                     );
                     ui.canvas.stroke_round_rect(
                         lr,
                         8.0,
                         1.0,
-                        if lhov { dot_col.with_alpha(0.55) } else { t.border },
+                        if lhov { accent_col.with_alpha(0.55) } else { t.border },
                     );
-                    let dot_x = if ui.state.rtl { lr.right() - 12.0 } else { lr.x + 12.0 };
-                    ui.canvas.fill_circle(dot_x, lr.y + lr.h * 0.5, 3.2, dot_col);
+                    let icon_r = ui.at(lr, 8.0, 15.0, lr.y + (lr.h - 15.0) * 0.5, 15.0);
+                    draw_hero_icon(ui.canvas, icon_r, kind.icon(), accent_col, false, t.dark);
                     ui.label(
-                        ui.at(lr, 21.0, (lr.w - 28.0).max(16.0), lr.y, lr.h),
+                        ui.at(lr, 28.0, (lr.w - 35.0).max(16.0), lr.y, lr.h),
                         label,
                         12.0,
                         Font::Medium,
@@ -832,7 +1420,7 @@ impl Studio {
                 }
                 y += list_card.h;
             }
-            (y + 28.0 - a.y).max(0.0)
+            (y + 32.0 - a.y).max(0.0)
         });
         match act {
             Some(Act::OpenFile) => modeldive_ui::request_open(true),
@@ -897,7 +1485,7 @@ impl Studio {
         let scroll_id = id(&format!("model-needed-scroll-{pane}"));
         ui.scroll(scroll_id, body, |ui, a| {
             let pad = if a.w < 460.0 { 4.0 } else { 8.0 };
-            let col_w = 720.0f32.min((a.w - pad * 2.0).max(220.0)).min(a.w);
+            let col_w = 880.0f32.min((a.w - pad * 2.0).max(220.0)).min(a.w);
             let x0 = a.x;
             let mut y = a.y + 4.0;
 
@@ -925,33 +1513,33 @@ impl Studio {
                 ui.label(Rect::new(inner.x, inner.y + 34.0 + i as f32 * (13.5 * 1.55), inner.w, 21.0), line, 13.5, Font::Regular, t.ink2);
             }
 
-            // Strict single-line horizontally scrollable button strip.
+            // Strict single-line horizontally scrollable button strip with crisp brand & action icons.
             let demo_l = tr_s("Try Demo Model (Instant)");
             let open_l = tr_s("Open a model…");
             let hf = tr_s("Open from Hugging Face…");
             let kg = tr_s("Open from Kaggle…");
             let zoo = tr_s("Model Zoo");
-            let btns: [(&str, ButtonKind); 5] = [
-                (demo_l, ButtonKind::Primary),
-                (open_l, ButtonKind::Normal),
-                (hf, ButtonKind::Ghost),
-                (kg, ButtonKind::Ghost),
-                (zoo, ButtonKind::Ghost),
+            let btns: [(&str, bool, HeroIcon); 5] = [
+                (demo_l, true, HeroIcon::PlayDemo),
+                (open_l, false, HeroIcon::Folder),
+                (hf, false, HeroIcon::HuggingFace),
+                (kg, false, HeroIcon::Kaggle),
+                (zoo, false, HeroIcon::Zoo),
             ];
             let bwidths: [f32; 5] = [
-                (ui.button_width(demo_l) + 8.0).max(176.0),
-                (ui.button_width(open_l) + 6.0).max(130.0),
-                ui.button_width(hf) + 4.0,
-                ui.button_width(kg) + 4.0,
-                ui.button_width(zoo) + 4.0,
+                hero_icon_button_width(ui, demo_l),
+                hero_icon_button_width(ui, open_l),
+                hero_icon_button_width(ui, hf),
+                hero_icon_button_width(ui, kg),
+                hero_icon_button_width(ui, zoo),
             ];
             let btotal: f32 = bwidths.iter().sum::<f32>() + 32.0;
             let by = inner.y + 34.0 + desc_h + 16.0;
             crate::components::hstrip(ui, id("model-needed-btns"), Rect::new(inner.x, by, inner.w, 34.0), btotal, hero_bg, |ui, sr, sx| {
                 let mut ox = 0.0f32;
-                for (i, &(lbl, kind)) in btns.iter().enumerate() {
+                for (i, &(lbl, primary, icon)) in btns.iter().enumerate() {
                     let w = bwidths[i];
-                    if ui.button(ui.at(sr, ox - sx, w, sr.y, 34.0), lbl, kind) {
+                    if hero_icon_button(ui, ui.at(sr, ox - sx, w, sr.y, 34.0), lbl, primary, icon) {
                         act = Some(match i {
                             0 => Act::DemoModel,
                             1 => Act::OpenFile,
@@ -968,19 +1556,20 @@ impl Studio {
             // Strict single-line horizontally scrollable Hugging Face & DeepMind starter strip.
             ui.label(ui.at(Rect::new(x0, y, col_w, 18.0), 0.0, col_w, y, 18.0), &tr("Ready Hugging Face & DeepMind links").to_uppercase(), 11.0, Font::Bold, t.muted);
             y += 24.0;
-            let rwidths: Vec<f32> = ready.iter().map(|&(l, _, _)| ui.text_width(tr_s(l), 12.0, Font::Medium) + 32.0).collect();
+            let rwidths: Vec<f32> = ready.iter().map(|&(l, _, _)| ui.text_width(tr_s(l), 12.0, Font::Medium) + 40.0).collect();
             let rtotal: f32 = rwidths.iter().sum::<f32>() + (ready.len().saturating_sub(1)) as f32 * 8.0;
             crate::components::hstrip(ui, id("model-needed-links"), Rect::new(x0, y, col_w, 32.0), rtotal, t.page, |ui, sr, sx| {
                 let mut ox = 0.0f32;
+                let hf_acc = Color::hex(0xe09600);
                 for (&(raw_label, repo, tip), &w) in ready.iter().zip(&rwidths) {
                     let label = tr_s(raw_label);
                     let pr = ui.at(sr, ox - sx, w, sr.y + 1.0, 30.0);
                     let hov = ui.hover(pr);
-                    ui.canvas.fill_round_rect(pr, 8.0, if hov { t.palette[2].with_alpha(if t.dark { 0.20 } else { 0.10 }) } else { t.surface });
-                    ui.canvas.stroke_round_rect(pr, 8.0, 1.0, if hov { t.palette[2].with_alpha(0.55) } else { t.border });
-                    let dot_x = if ui.state.rtl { pr.right() - 12.0 } else { pr.x + 12.0 };
-                    ui.canvas.fill_circle(dot_x, pr.y + pr.h * 0.5, 3.2, t.palette[2]);
-                    ui.label(ui.at(pr, 21.0, (pr.w - 28.0).max(16.0), pr.y, pr.h), label, 12.0, Font::Medium, if hov { t.ink } else { t.ink2 });
+                    ui.canvas.fill_round_rect(pr, 8.0, if hov { hf_acc.with_alpha(if t.dark { 0.20 } else { 0.10 }) } else { t.surface });
+                    ui.canvas.stroke_round_rect(pr, 8.0, 1.0, if hov { hf_acc.with_alpha(0.55) } else { t.border });
+                    let icon_r = ui.at(pr, 8.0, 15.0, pr.y + (pr.h - 15.0) * 0.5, 15.0);
+                    draw_hero_icon(ui.canvas, icon_r, HeroIcon::HuggingFace, hf_acc, false, t.dark);
+                    ui.label(ui.at(pr, 28.0, (pr.w - 35.0).max(16.0), pr.y, pr.h), label, 12.0, Font::Medium, if hov { t.ink } else { t.ink2 });
                     if hov {
                         ui.set_cursor(Cursor::Hand);
                         ui.tooltip(pr, tip);
@@ -1043,7 +1632,7 @@ impl Studio {
                 }
                 y += list_card.h;
             }
-            (y + 24.0 - a.y).max(0.0)
+            (y + 32.0 - a.y).max(0.0)
         });
         match act {
             Some(Act::DemoModel) => self.open_demo_model(),

@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-14
+
+### Studio-Wide Redesign, 60 fps Motion Previews & Cross-OS Per-Core Telemetry
+
+- **True Vector Logo Intro & Redesigned Topbar**: Fixed the Frame-0 self-skip on *Replay intro* and rebuilt the launch animation as a progressive pure-vector stroke-tracing → SDF fill assembly; redesigned the topbar header with unified `30 pt` heights, vector icons, inset `Search ⌘K` pill, framed `Split | Import | Export` toolbar, and centered `✦ Ask AI •` indicator.
+- **Per-Core CPU Topology & Live Load (macOS, Linux, Windows)**: Added zero-dependency per-core detection (`Performance`, `Efficiency`, `LowPower`, `Standard`), cluster & L2 cache metadata, and live per-core utilization sampling (`host_processor_info`, `/sys` + `/proc/stat`, `GetLogicalProcessorInformationEx` + `NtQuerySystemInformation`), displayed as an interactive per-core grid in **System & Hardware**.
+- **33 Bespoke 60 fps Motion-Graphics Previews**: Replaced generic model-required empty screens across 100% of studio views with unique live pure-vector animations, tailored headlines, discovery checklists, and single-line action strips.
+- **Redesigned Core Studio Views**: Overhauled **Math & Equations** (3-panel interactive studio), **Settings** (aligned trailing rail + Hover Explanations toggle), **Recordings** (animated replay preview & quick-start cards), **Architecture Map** (framed File Byte Map card & untruncated legend strip), **API & MCP Server** (sanitized stdio paths with zero dev-path leaks + interactive Scope Cards in Tokens), **VR / WebXR Headset**, **Loaded Models** (native `Browse…` + RAM budget bar), **Paper Figures** (styled publication tables + `~/Documents` default path), **Agent Lab** (responsive toolbar fixing clipped `Hide panels`, live Agent DAG empty preview, and Visual Eval Case Cards builder), **Datasets 3-D**, and **Data Prep** (icon tabs + branded Hugging Face & Kaggle strips).
+- **CI Minute Optimization**: Streamlined `.github/workflows/native.yml` to run Linux (`1×`) + cached cross-OS checks on `main` pushes and the full macOS/Windows/Linux matrix on PRs and manual dispatches.
+
 ## [0.3.2] - 2026-12-13
 
 ### Experience, Onboarding & Studio Polish

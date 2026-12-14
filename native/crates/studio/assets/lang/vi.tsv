@@ -10279,3 +10279,1003 @@ You're all set — make ModelDive yours	Sẵn sàng rồi — tùy chỉnh Model
 Scroll left	Cuộn sang trái
 Scroll right	Cuộn sang phải
 Open a model file or load the instant offline demo to explore this view right away.	Mở một tệp mô hình hoặc tải bản demo ngoại tuyến tức thì để khám phá màn hình này ngay.
+0% weights modified	0% trọng số bị sửa đổi
+1 tensor at a time	1 tensor mỗi lần
+1. Base language model	1. Mô hình ngôn ngữ nền
+1. Data	1. Dữ liệu
+1. Network & Optimiser	1. Mạng & Trình tối ưu
+1. Token Embedding (h₀)	1. Token Embedding (h₀)
+100% private on-device streaming with token logprobs	Phát trực tuyến 100% riêng tư trên thiết bị với token logprobs
+2. Network	2. Mạng
+2. RMSNorm (x̂)	2. RMSNorm (x̂)
+2. Training Dataset	2. Tập dữ liệu huấn luyện
+2. Training dataset	2. Tập dữ liệu huấn luyện
+3-D SEMANTIC MAP	BẢN ĐỒ NGỮ NGHĨA 3D
+3-D Scans & Headset Sync	Quét 3D & Đồng bộ Kính thực tế ảo
+3-D UMAP SPACE	KHÔNG GIAN UMAP 3D
+3-D WEIGHT MRI	MRI TRỌNG SỐ 3D
+3-D World edit	Chỉnh sửa Thế giới 3D
+3-D scene edit	Chỉnh sửa cảnh 3D
+3-D structure edit	Chỉnh sửa cấu trúc 3D
+3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.	3-bit giúp chạy mô hình lớn hơn trên máy 8–12 GB; kết hợp với imatrix để đạt chất lượng tốt nhất.
+3. Estimate & Monitor	3. Ước tính & Giám sát
+3. Optimise	3. Tối ưu hóa
+3. Probe memory & speed	3. Đo bộ nhớ & tốc độ
+3. Q · K · V Projections	3. Phép chiếu Q · K · V
+4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	Thư mục Hugging Face 4-bit sẵn sàng cho transformers, vLLM và ModelDive.
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	4-bit Q4_K_M là lựa chọn hằng ngày #1 — nhẹ hơn ~70% mà hầu như không giảm chất lượng.
+4. Attention Mix (A · V)	4. Tổ hợp Attention (A · V)
+4. Telemetry	4. Telemetry
+5-bit balances sharp reasoning with ~3× smaller model files.	5-bit cân bằng giữa suy luận sắc bén và tệp mô hình nhỏ hơn ~3×.
+5. SwiGLU Feed-Forward	5. Mạng SwiGLU Feed-Forward
+6-Stage Transformer Layer Walk	Khám phá 6 giai đoạn của lớp Transformer
+6-bit is ideal for coding & math models when you want extra precision.	6-bit lý tưởng cho mô hình lập trình & toán học khi bạn cần độ chính xác cao hơn.
+6. Layer Output (y = h₀ + Δ)	6. Đầu ra lớp (y = h₀ + Δ)
+7-Step Model Design Roadmap	Lộ trình thiết kế mô hình 7 bước
+7-step guided wizard & auto-recommender	Trình hướng dẫn 7 bước & tự động đề xuất
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	Thư mục Hugging Face 8-bit — lý tưởng cho phục vụ GPU vLLM / SGLang tốc độ cao.
+8-bit keeps almost identical outputs while cutting RAM nearly in half.	8-bit giữ đầu ra gần như nguyên vẹn trong khi giảm gần một nửa RAM.
+95% CI & permutation p-values	Khoảng tin cậy 95% & giá trị p hoán vị
+A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	Mục Phương pháp & Kết quả sẵn sàng xuất bản, tổng hợp trực tiếp từ các lần chạy đã lưu. Tự động mở rộng khi bạn chạy benchmark, probe và đánh giá.
+ACTIVATION STEERING	ĐIỀU HƯỚNG KÍCH HOẠT
+AI 3-D	AI 3D
+AUDIO & SPECTRUM	ÂM THANH & PHỔ
+Ablate or boost individual neurons to verify function	Loại bỏ hoặc khuếch đại từng nơ-ron để kiểm chứng chức năng
+Access Hub & hosted inference	Truy cập Hub & suy luận lưu trữ
+Activation Health Monitor	Giám sát sức khỏe kích hoạt
+Activation-aware · vLLM / TGI	Nhận biết kích hoạt · vLLM / TGI
+Active / tok: {}	Hoạt động / tok: {}
+Active token:	Token đang hoạt động:
+Adapter Blueprint & Pre-Run Check	Bản thiết kế Adapter & Kiểm tra trước khi chạy
+Adapter Matrix Blueprint	Bản thiết kế ma trận Adapter
+Add Built-in Demo Model	Thêm mô hình Demo tích hợp
+Add case	Thêm trường hợp
+Add open model	Thêm mô hình mở
+Adjust temperature, top-p, system prompt, and context	Điều chỉnh temperature, top-p, system prompt và ngữ cảnh
+Admin	Quản trị
+After fine-tuning completes	Sau khi tinh chỉnh hoàn tất
+Align DNA, RNA, or protein sequences with interactive DP tracing	Căn chỉnh chuỗi DNA, RNA hoặc protein với truy vết DP tương tác
+Aligned Adapter	Adapter đã căn chỉnh
+All (13)	Tất cả (13)
+All architecture checks passed	Tất cả kiểm tra kiến trúc đều đạt
+All cores	Tất cả nhân
+All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM.	Mọi mô hình hợp nhất phải có cùng số lớp và chiều ẩn. Truyền từng tensor một nên hợp nhất 70B vẫn vừa RAM laptop.
+AlphaFold · GFP (P42212)	AlphaFold · GFP (P42212)
+AlphaFold · Hemoglobin (P68871)	AlphaFold · Hemoglobin (P68871)
+AlphaFold · Insulin (P01308)	AlphaFold · Insulin (P01308)
+AlphaFold · Spike (P0DTC2)	AlphaFold · Spike (P0DTC2)
+AlphaFold · p53 (P04637)	AlphaFold · p53 (P04637)
+Amino Acid Sequence	Chuỗi Axit Amin
+App CPU	CPU ứng dụng
+App memory	Bộ nhớ ứng dụng
+Apple GPU	Apple GPU
+Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration.	Apple Silicon MLX 4-bit — nhỏ hơn ~4× với tăng tốc Metal bộ nhớ hợp nhất.
+Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy.	Apple Silicon MLX 8-bit gốc — kernel Metal nhanh với độ chính xác gần như bản gốc.
+Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately.	Áp dụng chỉnh sửa trọng số có thể hoàn tác — tỉa lớp, giảm hạng, loại bỏ định hướng hoặc gộp LoRA — và thử nghiệm ngay.
+Architecture Designer edit	Chỉnh sửa Trình thiết kế Kiến trúc
+Architecture Flow · {}	Luồng kiến trúc · {}
+Ask AI about this screen	Hỏi AI về màn hình này
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	Hỏi trợ lý (⌘J) để xem prompt, lệnh gọi công cụ, cache hit & chi phí xuất hiện trực tiếp — hoặc mở ngay một trace mẫu:
+Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · Embeddings
+Audit tensors, weights, safety & benchmark health	Kiểm toán tensor, trọng số, an toàn & sức khỏe benchmark
+Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	Kiểm tra độ ổn định số học của từng tensor để phát hiện checkpoint hỏng, norm bùng nổ hoặc lượng tử hóa lỗi.
+Auditable provenance report for reproducible research	Báo cáo nguồn gốc có thể kiểm chứng cho nghiên cứu tái lập
+Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)	Tự động phát hiện Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)
+Auto-grouped by evaluation type	Tự động nhóm theo loại đánh giá
+Auto-populates hardware metrics and benchmark tables	Tự động điền chỉ số phần cứng và bảng benchmark
+Automated NaN, Inf, zero-row, and extreme-outlier checks	Tự động kiểm tra NaN, Inf, hàng toàn số 0 và giá trị ngoại lai cực đoan
+Automated calibration, red-team, and quantization checks	Tự động kiểm tra hiệu chuẩn, red-team và lượng tử hóa
+Automated edge-pruning circuit graph across layers	Đồ thị mạch tự động tỉa cạnh xuyên suốt các lớp
+Automatic RAM & VRAM pre-check prevents out-of-memory crashes	Tự động kiểm tra RAM & VRAM trước khi chạy để tránh tràn bộ nhớ
+Automatic detection of induction & attention-sink heads	Tự động phát hiện các head quy nạp & attention-sink
+Automatic fidelity parity check enabled after export	Đã bật kiểm tra tương đương độ trung thực tự động sau khi xuất
+Automatic k-means / HDBSCAN clustering & near-duplicate detection	Phân cụm k-means / HDBSCAN tự động & phát hiện gần trùng lặp
+Available now	Có sẵn ngay
+B-DNA Double Helix	Xoắn kép B-DNA
+BENCHMARKS & EVALS	BENCHMARK & ĐÁNH GIÁ
+BLOCKS	KHỐI
+Back (⌘[)	Quay lại (⌘[)
+Back to Quantise	Quay lại Lượng tử hóa
+Back to {} (⌘[)	Quay lại {} (⌘[)
+Backprop · Gradients · AdamW	Backprop · Gradients · AdamW
+Base FP16 / BF16 model…	Mô hình nền FP16 / BF16…
+Base W	Trọng số nền W
+Base model (for TIES / DARE / Task)	Mô hình nền (cho TIES / DARE / Task)
+Base vs Tuned	Nền vs Tinh chỉnh
+Base weights ready for low-rank adapters	Trọng số nền sẵn sàng cho adapter hạng thấp
+Beginner-friendly walkthrough of backprop & LoRA updates	Hướng dẫn dễ hiểu cho người mới về backprop & cập nhật LoRA
+Best everyday balance (recommended)	Cân bằng tốt nhất hằng ngày (khuyên dùng)
+Beta-barrel fluorescent tag	Thẻ huỳnh quang hình thùng beta
+Blend two or more models with Linear, SLERP, TIES or DARE	Trộn hai hay nhiều mô hình bằng Linear, SLERP, TIES hoặc DARE
+Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	Phân nhánh prompt, chỉnh temperature, tắt lớp và so sánh song song các thế hệ phản thực.
+Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	Phân tích độ trễ prefill vs decode, mức sử dụng băng thông bộ nhớ và điểm nóng tính toán trên phần cứng của bạn.
+Browse Datasets view →	Mở chế độ xem Tập dữ liệu →
+Browse Input Model…	Chọn mô hình đầu vào…
+Browse all registry building blocks	Duyệt tất cả khối dựng trong registry
+Browse every tensor's shape, dtype & distribution	Duyệt hình dạng, dtype & phân phối của từng tensor
+Browse genomic reference tracks, aligned reads & variants	Duyệt track tham chiếu hệ gen, đoạn đọc căn chỉnh & biến thể
+Browse model file…	Chọn tệp mô hình…
+Build from scratch	Xây dựng từ đầu
+Built-in MMLU, GSM8K, HumanEval & custom task suites	Tích hợp sẵn bộ MMLU, GSM8K, HumanEval & bộ tác vụ tùy chỉnh
+Bump sensitive layers	Tăng độ chính xác cho lớp nhạy cảm
+Burgers shocks · Navier–Stokes · FNO	Sóng sốc Burgers · Navier–Stokes · FNO
+Burgers' Equation · Interactive Shock Wave	Phương trình Burgers · Sóng sốc tương tác
+CAUSAL ATTENTION	CAUSAL ATTENTION
+CAUSAL CIRCUITS	MẠCH NHÂN QUẢ
+CAUSAL PATCHING	CAUSAL PATCHING
+CLEAN & PROFILE	LÀM SẠCH & HỒ SƠ
+CONCEPT RADAR	RADAR KHÁI NIỆM
+COUNTERFACTUAL LAB	PHÒNG THÍ NGHIỆM PHẢN THỰC
+CPU CORES	NHÂN CPU
+CPU Compute	Tính toán CPU
+CPU Cores & Topology	Nhân CPU & Cấu trúc liên kết
+CPU only	Chỉ CPU
+Calibrated 4-bit · broad support	4-bit đã hiệu chuẩn · hỗ trợ rộng
+Captures full reproducible trace into Agent Lab & Paper Figures	Ghi lại đầy đủ trace có thể tái lập vào Agent Lab & Hình bài báo
+Cast dtypes (BF16/F16/F32), split shards & edit metadata	Ép kiểu dtype (BF16/F16/F32), tách shard & sửa metadata
+Cast → {}	Ép kiểu → {}
+Cast, Split & File Utilities	Công cụ Ép kiểu, Tách & Tệp
+Causal Attention	Causal Attention
+Chains Logit Lens, Attention, Patching & Probes automatically	Tự động kết nối Logit Lens, Attention, Patching & Probes
+Change workspace, settings & models	Đổi không gian làm việc, cài đặt & mô hình
+Chart forecasts, loss surfaces & training dynamics	Vẽ biểu đồ dự báo, bề mặt loss & động lực huấn luyện
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	Trò chuyện hoặc chạy prompt hoàn toàn ngoại tuyến, xem trực tiếp xác suất token, tốc độ (tok/s) và trạng thái nội bộ.
+Check for training-data memorisation & PII leakage	Kiểm tra ghi nhớ dữ liệu huấn luyện & rò rỉ PII
+Checkpoint Resume	Tiếp tục từ Checkpoint
+Chinchilla loss ~{}	Loss Chinchilla ~{}
+Choose All on the left to see every recording.	Chọn Tất cả ở bên trái để xem mọi bản ghi.
+Choose ESM-2 Checkpoint Folder…	Chọn thư mục Checkpoint ESM-2…
+Chosen vs Rejected	Được chọn vs Bị loại
+Clamp or silence individual features to test causality	Cố định hoặc tắt từng đặc trưng để kiểm tra tính nhân quả
+Classic 76-aa regulatory fold	Nếp gấp điều hòa kinh điển 76-aa
+Clean & Deduplicate	Làm sạch & Khử trùng lặp
+Clean Dataset	Làm sạch Tập dữ liệu
+Clean vs corrupted activation restoration heatmap	Bản đồ nhiệt khôi phục kích hoạt sạch vs nhiễu
+Clear head selection	Xóa chọn head
+Clear layer selection	Xóa chọn lớp
+Click Browse… above (or open a file in Datasets) to enable Estimate & Start.	Nhấp Duyệt… ở trên (hoặc mở tệp trong Tập dữ liệu) để bật Ước tính & Bắt đầu.
+Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.	Nhấp Duyệt… ở trên để chọn tệp dữ liệu JSONL, Parquet, CSV hoặc văn bản.
+Click Browse… on the left or inspect a dataset in the Datasets view first.	Nhấp Duyệt… bên trái hoặc kiểm tra một tập dữ liệu trong chế độ xem Tập dữ liệu trước.
+Click Browse… to choose a JSONL dataset file to enable Estimate & Start.	Nhấp Duyệt… để chọn tệp dữ liệu JSONL nhằm bật Ước tính & Bắt đầu.
+Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	Nhấp Duyệt… để chọn tệp JSONL cục bộ (hội thoại, Alpaca hoặc cặp ưu tiên).
+Click Open Model… on the left or grab a model from Model Zoo.	Nhấp Mở mô hình… bên trái hoặc lấy một mô hình từ Kho mô hình.
+Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	Nhấp Đề xuất thiết kế tốt nhất ở trên để tự động định cỡ lớp, độ rộng, head và tốc độ học theo ngân sách phần cứng.
+Click Refresh below to re-probe GPUs	Nhấp Làm mới bên dưới để dò lại GPU
+Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Nhấp Bật ở trên để mở phòng WebXR mã hóa cục bộ qua Wi-Fi và USB.
+Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Nhấp vào tập dữ liệu bất kỳ để truyền trực tiếp các hàng đầu tiên từ Hugging Face. Giấy phép và kích thước mang tính tham khảo.
+Click any deck, head, or neuron right inside the scene	Nhấp vào bất kỳ tầng, head hoặc nơ-ron nào ngay trong cảnh
+Click any head to knock it out or inspect full weights	Nhấp vào head bất kỳ để tắt hoặc kiểm tra toàn bộ trọng số
+Click any high-error tensor here to step its precision upward.	Nhấp vào tensor sai số cao bất kỳ tại đây để tăng bậc độ chính xác.
+Click any stage below to inspect its exact formula and vector values.	Nhấp vào giai đoạn bất kỳ bên dưới để xem công thức chính xác và giá trị vector.
+Click any token to jump into Attention or Logit Lens	Nhấp vào token bất kỳ để chuyển đến Attention hoặc Logit Lens
+Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	Nhấp vào từ bất kỳ, nhấn Phát hoặc kéo Temperature để xem attention, phép quay RoPE và xác suất từ tiếp theo phản hồi trực tiếp.
+Client name, e.g. notebook or agent	Tên máy khách, vd. notebook hoặc agent
+Close Ask AI panel	Đóng bảng Hỏi AI
+Close split view	Đóng chế độ chia đôi
+Color-coded subword boundaries with exact token IDs	Đánh dấu màu ranh giới subword kèm ID token chính xác
+Color-coded token surprise heatmap across your text	Bản đồ nhiệt độ bất ngờ của token trên văn bản của bạn
+Compact	Gọn nhẹ
+Compact MLX quantisation for running larger models on MacBooks.	Lượng tử hóa MLX gọn nhẹ để chạy mô hình lớn hơn trên MacBook.
+Compact for 8–16 GB Macs	Gọn nhẹ cho Mac 8–16 GB
+Compact · fits tighter RAM	Gọn nhẹ · vừa RAM hạn chế
+Compare Latest 2 Runs	So sánh 2 lần chạy gần nhất
+Compare Original vs Quantised	So sánh Gốc vs Lượng tử hóa
+Compare answers side by side on your eval prompts	So sánh câu trả lời song song trên các prompt đánh giá của bạn
+Compare attention flow across different prompts	So sánh luồng attention giữa các prompt khác nhau
+Compare history	So sánh lịch sử
+Compare intermediate denoising steps interactively	So sánh tương tác các bước khử nhiễu trung gian
+Compare layer-by-layer residual stream drift per step	So sánh độ trôi residual stream theo từng lớp qua mỗi bước
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	So sánh công suất tiêu thụ cục bộ và CO2 trên 1M token với giá API đám mây theo các mức lượng tử hóa và kích thước batch.
+Compare math, code, and prose routing patterns	So sánh mẫu định tuyến cho toán học, lập trình và văn xuôi
+Compare perplexity before and after quantization or edits	So sánh perplexity trước và sau khi lượng tử hóa hoặc chỉnh sửa
+Compare presets (click a row to apply)	So sánh cấu hình mẫu (nhấp một hàng để áp dụng)
+Compare quantised vs original token distributions (KL, top-1, PPL)	So sánh phân phối token sau lượng tử hóa với bản gốc (KL, top-1, PPL)
+Compare short-term vs long-term memory retention	So sánh khả năng lưu giữ bộ nhớ ngắn hạn và dài hạn
+Compare token efficiency across English, Arabic, and code	So sánh hiệu suất token giữa tiếng Anh, tiếng Ả Rập và mã nguồn
+Compare top-5 candidate probabilities across all layers	So sánh xác suất top-5 ứng viên qua tất cả các lớp
+Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	Tổng hợp metadata kiến trúc, điểm benchmark và kiểm tra sức khỏe thành thẻ Markdown minh bạch, tách bạch sự thật và tuyên bố.
+Compress models to GGUF, MLX, or Hugging Face quantised formats	Nén mô hình sang định dạng lượng tử hóa GGUF, MLX hoặc Hugging Face
+Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation.	Nén hoặc mở rộng adapter PEFT hiện có sang hạng mục tiêu mới bằng tái phân tích SVD chính xác.
+Compression Blueprint & Preset Guide	Bản thiết kế Nén & Hướng dẫn Cấu hình mẫu
+Computation graphs · GNNs · Attention DAG	Đồ thị tính toán · GNN · Attention DAG
+Compute Engine & Accelerators	Bộ máy tính toán & Bộ tăng tốc
+Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	Tính toán hướng khái niệm tương phản và điều chỉnh mượt mà cường độ điều hướng từ −2× đến +2× khi sinh văn bản.
+Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	Tính toán mã băm tensor mật mã, phát hiện payload pickle ẩn và so sánh dấu vân tay hành vi với mô hình nền.
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	Tính điểm ảnh hưởng leave-one-out và gradient cho thấy token prompt nào hỗ trợ hoặc làm hại đầu ra được chọn.
+Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	Tính SVD cắt cụt của (Tinh chỉnh − Nền) để tạo adapter PEFT LoRA gọn nhẹ, dễ chia sẻ hoặc hoán đổi khi chạy.
+Confidence bands and multi-horizon quantile fans	Dải tin cậy và dải phân vị đa chân trời
+Confidence-gap membership-inference diagnostics	Chẩn đoán suy luận thành viên theo khoảng tin cậy
+Configure Recipe →	Cấu hình Công thức →
+Connect model predictions back to dataset examples	Kết nối dự đoán mô hình ngược về ví dụ trong tập dữ liệu
+Connected to open model	Đã kết nối với mô hình mở
+Conserved Orbit · HNN	Quỹ đạo bảo toàn · HNN
+Contacts & Mutations	Tiếp xúc & Đột biến
+Context	Ngữ cảnh
+Context window, hidden size, heads, and vocabulary specs	Cửa sổ ngữ cảnh, kích thước ẩn, số head và thông số từ vựng
+Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.	Chuyển đổi mọi tệp GGUF đã lượng tử hóa về safetensors BF16 / F16 / F32 sạch để tinh chỉnh hoặc hợp nhất.
+Core AI (4)	AI cốt lõi (4)
+Core {}	Nhân {}
+Core {} · {} core	Nhân {} · {} nhân
+Crambin	Crambin
+Create & revoke client tokens	Tạo & thu hồi token máy khách
+Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	Tạo bản cơ sở GGUF hoặc MLX 4-bit nhanh trong tab Lượng tử hóa.
+Create client token	Tạo token máy khách
+Critical	Nghiêm trọng
+Cross-entropy loss · Perplexity · KL	Cross-entropy loss · Perplexity · KL
+Curated step-by-step recipes for beginners & researchers	Công thức từng bước chọn lọc cho người mới & nhà nghiên cứu
+Current	Hiện tại
+Curves & ckpts	Đường cong & ckpt
+Custom Design	Thiết kế tùy chỉnh
+DATA INFLUENCE	ẢNH HƯỞNG DỮ LIỆU
+DEEP MODEL DIAGNOSTICS	CHẨN ĐOÁN MÔ HÌNH SÂU
+DNA double-strand break repair	Sửa chữa đứt gãy sợi kép DNA
+DNA repair & oncology	Sửa chữa DNA & ung thư học
+Data Prep step	Bước Chuẩn bị Dữ liệu
+Dataset Profile & Results	Hồ sơ Tập dữ liệu & Kết quả
+Dataset audit, cleaning & BPE tokeniser	Kiểm toán tập dữ liệu, làm sạch & BPE tokeniser
+Dataset file or folder	Tệp hoặc thư mục tập dữ liệu
+Dataset selection changed	Lựa chọn tập dữ liệu đã thay đổi
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	Giải mã residual stream sau mỗi khối transformer để xem dự đoán ban đầu sắc nét dần thành từ cuối cùng.
+Decompose tangled neurons into clean concepts	Phân tách các nơ-ron rối rắm thành các khái niệm rõ ràng
+DeepMind AlphaFold	DeepMind AlphaFold
+Deoxyhemoglobin	Deoxyhemoglobin
+Dequantise & Re-encode	Giải lượng tử hóa & Mã hóa lại
+Detected	Đã phát hiện
+Deterministic SHA-256 weight fingerprints & base-model matching	Dấu vân tay trọng số SHA-256 tất định & khớp mô hình nền
+Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt.	Khám phá đồ thị con tối thiểu gồm các attention head và MLP phối hợp để giải quyết một prompt.
+Discover what individual MLP neurons respond to	Khám phá từng nơ-ron MLP phản ứng với điều gì
+Disk-assisted	Hỗ trợ bởi ổ đĩa
+Display & Selection	Hiển thị & Lựa chọn
+Diverging positive & negative token impact bars	Thanh tác động token phân kỳ dương & âm
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	Kéo trực tiếp Temperature, Top-k, RMSNorm ε và điều hướng phần dư α
+Drew–Dickerson dodecamer	Thập nhị phân Drew–Dickerson
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	Thả bất kỳ hình ảnh hoặc prompt nào để kiểm tra patch embedding, bản đồ cross-attention và khử nhiễu khuếch tán từng bước.
+ENERGY & COST	NĂNG LƯỢNG & CHI PHÍ
+ESM-2 Protein Language Model Studio	Studio Mô hình Ngôn ngữ Protein ESM-2
+ESM-2 Transformer	ESM-2 Transformer
+EVIDENCE MODEL CARD	THẺ MÔ HÌNH BẰNG CHỨNG
+EXL2 measures every block to allocate extra bits where accuracy matters most.	EXL2 đo lường từng khối để phân bổ thêm bit ở nơi độ chính xác quan trọng nhất.
+Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	Mỗi lần chạy đã lưu giữ lại tập dữ liệu, siêu tham số và đường dẫn adapter PEFT.
+Each transformer block	Mỗi khối transformer
+Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	Sửa template hội thoại GGUF, khóa metadata mô hình hoặc xóa/đổi tên tensor mà không chạm vào giá trị trọng số thô.
+Edit prompts, weights & sampling to test what-ifs	Sửa prompt, trọng số & lấy mẫu để thử nghiệm giả định
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	Các chỉnh sửa, chuyển đổi bố cục, thay đổi cài đặt và bước công thức được ghi lại tại đây để Hoàn tác / Làm lại.
+Elevated	Tăng cao
+Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	Nhúng văn bản, bảng hoặc hình ảnh vào cụm UMAP/PCA 3D tương tác để phát hiện trùng lặp, ngoại lai và nhiễu nhãn.
+Embedding spaces · RMSNorm · Steering	Không gian embedding · RMSNorm · Điều hướng
+Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	Bật chế độ nhà phát triển một lần; ModelDive tự động chuyển tiếp adb — mở http://localhost:47801 trên kính.
+End-to-End Training Pipeline	Quy trình Huấn luyện Đầu-Cuối
+Entry	Mục nhập
+Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	Ước tính mức vừa RAM/VRAM trên các thiết bị đích và tạo công thức triển khai máy chủ cục bộ, Docker hoặc thiết bị biên sẵn sàng chạy.
+Estimate power draw, carbon footprint & cloud cost	Ước tính công suất tiêu thụ, dấu chân carbon & chi phí đám mây
+Estimate probes memory & ms/step; Start switches straight to the Live Monitor.	Ước tính đo bộ nhớ & ms/bước; Bắt đầu chuyển thẳng sang Giám sát Trực tiếp.
+Estimate runs 1 forward + backward step ({} steps planned) and checks your {} RAM guard.	Ước tính chạy 1 bước xuôi + ngược (dự kiến {} bước) và kiểm tra giới hạn RAM {} của bạn.
+Estimated 4-bit (Q4_K_M) fit & generation speed at 4K context on this machine.	Ước tính độ vừa 4-bit (Q4_K_M) & tốc độ sinh ở ngữ cảnh 4K trên máy này.
+Eval set name	Tên tập đánh giá
+Eval sets	Tập đánh giá
+Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side.	Mọi lần chạy Công thức và Tinh chỉnh đều được tự động ghi lại tại đây cùng đường cong loss, chỉ số kiểm định và checkpoint đã lưu để bạn so sánh song song các thử nghiệm.
+Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	Mọi lần huấn luyện, lượng tử hóa, benchmark hoặc quét đều được tự động ghi lại để bạn tua, so sánh và xuất.
+Exact	Chính xác
+Exact & fuzzy verbatim extraction testing	Kiểm tra trích xuất nguyên văn chính xác & mờ
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	Tham số hoạt động chính xác, KV byte mỗi token và FLOPs ngữ cảnh 1K / 32K
+Exact per-tensor histograms, NaN/Inf scans, and norms	Biểu đồ tần suất từng tensor chính xác, quét NaN/Inf và norm
+Exact tensor dimensions and parameter counts per block	Kích thước tensor chính xác và số lượng tham số mỗi khối
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	Thông lượng chính xác (tok/s), thời gian tới token đầu tiên & telemetry RAM
+Exceeds	Vượt quá
+Exceeds RAM	Vượt RAM
+Execute inference & jobs	Thực thi suy luận & tác vụ
+Execution	Thực thi
+Expected format for this family	Định dạng dự kiến cho họ mô hình này
+Experiment Ledger & Side-by-Side Comparator	Sổ cái Thử nghiệm & Trình so sánh Song song
+Experiment Ledger (pick up to 2)	Sổ cái Thử nghiệm (chọn tối đa 2)
+Expert utilization heatmap & dead-expert alerts	Bản đồ nhiệt mức dùng expert & cảnh báo expert chết
+Explore Cora, MUTAG, and custom graph checkpoints	Khám phá Cora, MUTAG và các checkpoint đồ thị tùy chỉnh
+Explore Model Zoo	Khám phá Kho mô hình
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	Khám phá toàn bộ tháp không gian gồm embedding, attention head, MLP và thang máy kích hoạt trực tiếp — cả trong VR/AR.
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	Khám phá cách mô hình AI tính toán — công thức tương tác, toán học từng lớp, khái niệm cốt lõi và mạng tích hợp vật lý.
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	Khám phá cách tinh chỉnh cập nhật không gian con trọng số, dịch chuyển xác suất token và tái định hình hình học bên trong từng bước.
+Explore how the model groups concepts in space	Khám phá cách mô hình nhóm các khái niệm trong không gian
+Explore next	Khám phá tiếp theo
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	Khám phá các kích hoạt đặc trưng sparse autoencoder (SAE) giúp tách biệt rõ ràng từng ý niệm đơn nghĩa theo mỗi token.
+Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	Khám phá căn chỉnh chuyển giọng nói thành văn bản, khung mel chuyển văn bản thành giọng nói hoặc âm thanh hóa kích hoạt mô hình theo thời gian thực.
+Export PyTorch	Xuất PyTorch
+Export a merged checkpoint or Q8_0 GGUF file	Xuất checkpoint đã hợp nhất hoặc tệp GGUF Q8_0
+Export audio clips and spectral diagnostics	Xuất đoạn âm thanh và chẩn đoán phổ
+Export interactive HTML replays, animated GIFs, CSV & JSON	Xuất bản phát lại HTML tương tác, GIF động, CSV & JSON
+Export modified checkpoints to GGUF or Safetensors	Xuất checkpoint đã sửa sang GGUF hoặc Safetensors
+Export publication-grade plots and tables	Xuất biểu đồ và bảng đạt chuẩn xuất bản
+Export reproducible scores straight to Paper Figures	Xuất trực tiếp điểm số có thể tái lập sang Hình bài báo
+Export standalone HTML replays or inspect live 3-D curves inside VR / AR.	Xuất bản phát lại HTML độc lập hoặc xem đường cong 3D trực tiếp trong VR / AR.
+Export statistically sound tables straight to Paper mode	Xuất bảng đạt chuẩn thống kê trực tiếp sang chế độ Bài báo
+Exportable CLI, Docker & Ollama-ready run commands	Lệnh chạy CLI, Docker & Ollama sẵn sàng để xuất
+Extract concept vectors from positive & negative examples	Trích xuất vector khái niệm từ các ví dụ tích cực & tiêu cực
+FNO rollout	Cuộn FNO
+Fast	Nhanh
+Fast & balanced (recommended)	Nhanh & cân bằng (khuyên dùng)
+Fast NVIDIA Hopper/Ada · high fidelity	NVIDIA Hopper/Ada nhanh · độ trung thực cao
+Fast pairs rotate further with m	Cặp nhanh quay xa hơn theo m
+Fidelity Comparison Setup	Thiết lập So sánh Độ trung thực
+File Byte Map	Bản đồ Byte Tệp
+File Metadata ({} keys)	Metadata tệp ({} khóa)
+Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time.	Lọc tất cả ma trận trọng số trong checkpoint, so sánh kích thước tham số và vẽ biểu đồ giá trị theo thời gian thực.
+Filter noisy rows, remove duplicates & write train.jsonl / val.jsonl.	Lọc các hàng nhiễu, xóa trùng lặp & ghi train.jsonl / val.jsonl.
+Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'.	Tìm xem lớp, head, nơ-ron và đặc trưng nào sáng lên cho khái niệm bất kỳ như 'honesty', 'Python' hoặc 'capitals'.
+Fine-tune LLM →	Tinh chỉnh LLM →
+Fine-tuned	Đã tinh chỉnh
+Fits comfortably	Vừa thoải mái
+Fly slice-by-slice through neural weights in 3-D	Bay qua từng lát cắt trọng số neural trong không gian 3D
+Fly through your dataset as a 3-D point cloud	Bay xuyên qua tập dữ liệu dưới dạng đám mây điểm 3D
+Focus entropy H = {} nats	Entropy tập trung H = {} nats
+Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	Gộp trực tiếp các adapter PEFT hạng thấp (B × A) vào trọng số nền W để mô hình hợp nhất chạy ở mọi nơi với chi phí suy luận bằng 0.
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	Theo dõi vận tốc trạng thái ẩn, entropy và độ tin cậy theo lớp qua từng token được sinh trên một dòng thời gian đồng bộ.
+Forward (⌘])	Tiến tới (⌘])
+Forward FLOPs	FLOPs xuôi
+Forward to {} (⌘])	Tiến tới {} (⌘])
+Fourier Modes	Chế độ Fourier
+Free now	Trống hiện tại
+Frozen Base (4-bit)	Nền đóng băng (4-bit)
+Frozen Base W	Trọng số nền đóng băng W
+Frozen Reference	Tham chiếu đóng băng
+Full 3-D architectural tower from input to logits	Toàn bộ tháp kiến trúc 3D từ đầu vào tới logits
+Full float	Số thực đầy đủ
+Full layer × head grid with instant pattern thumbnails	Toàn bộ lưới lớp × head kèm ảnh thu nhỏ mẫu tức thì
+Full precision	Độ chính xác đầy đủ
+Full undo/redo pipeline that exports to standalone pandas code	Quy trình hoàn tác/làm lại đầy đủ xuất ra mã pandas độc lập
+GFP Fluorophore	Nhóm huỳnh quang GFP
+GGUF / Safetensors	GGUF / Safetensors
+GGUF or safetensors file/folder…	Tệp/thư mục GGUF hoặc safetensors…
+GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	Tensor GGUF đã lượng tử hóa sẽ được giải lượng tử hóa; safetensors được mã hóa lại. Nhập thư mục chia shard để gộp shard, hoặc đặt kích thước shard trong Nâng cao để tách.
+GPU + Neural Ready	GPU + Neural Sẵn sàng
+GPU ACCELERATOR	BỘ TĂNG TỐC GPU
+GPU Accelerated	Tăng tốc GPU
+GPU Compute Cores	Nhân tính toán GPU
+GPU load	Tải GPU
+GPU · DEDICATED	GPU · CHUYÊN DỤNG
+GPU · UNIFIED	GPU · HỢP NHẤT
+GRAPH & NETWORK	ĐỒ THỊ & MẠNG
+GUIDED WORKFLOWS	QUY TRÌNH CÓ HƯỚNG DẪN
+Generate a verified, measurement-backed Model Card	Tạo Thẻ Mô hình đã xác minh dựa trên đo đạc
+Generate verifiable privacy summaries for Model Cards	Tạo tóm tắt quyền riêng tư có thể xác minh cho Thẻ Mô hình
+Generations, Confusion & Checkpoints	Thế hệ, Ma trận nhầm lẫn & Checkpoint
+Go back (⌘[)	Quay lại (⌘[)
+Go forward (⌘])	Tiến tới (⌘])
+Go to Fidelity	Đi tới Độ trung thực
+Goal-Based Architecture Recommender	Trình đề xuất Kiến trúc theo Mục tiêu
+Gold-standard causal proof for mechanistic interpretability	Bằng chứng nhân quả chuẩn vàng cho khả năng giải thích cơ chế
+Guardian of the genome	Người bảo vệ bộ gen
+HEAD SPECIALISATION	CHUYÊN MÔN HÓA HEAD
+HTTP	HTTP
+HTTPS	HTTPS
+Half float	Số thực bán chính xác
+Hamiltonian NNs · Energy conservation	Hamiltonian NNs · Bảo toàn năng lượng
+Hardware Fit & Training Time	Độ tương thích Phần cứng & Thời gian Huấn luyện
+Hardware memory & throughput sizing across GPUs and CPUs	Định cỡ bộ nhớ & thông lượng phần cứng trên GPU và CPU
+Hardware roofline comparison against your CPU/GPU peak	So sánh roofline phần cứng với hiệu năng đỉnh CPU/GPU của bạn
+Hardware-accelerated compute active	Tính toán tăng tốc phần cứng đang hoạt động
+Head → {}	Head → {}
+Headset mode off · No app install needed	Chế độ kính tắt · Không cần cài ứng dụng
+Healthy	Khỏe mạnh
+Heat Flow · PINN	Dòng nhiệt · PINN
+Heat PINNs · Softmax Boltzmann temp	PINN nhiệt · Nhiệt độ Softmax Boltzmann
+Hemoglobin Beta	Hemoglobin Beta
+High Quality	Chất lượng cao
+High fidelity · great for coding	Độ trung thực cao · tuyệt vời cho lập trình
+High-Speed	Tốc độ cao
+Higher chosen reward	Phần thưởng được chọn cao hơn
+Highlight weight outliers, rank structure, and sparsity	Làm nổi bật ngoại lai trọng số, cấu trúc hạng và độ thưa
+History — visited views, actions & runs	Lịch sử — chế độ xem, thao tác & lần chạy đã mở
+History — visited views, actions & saved runs (⇧⌘H)	Lịch sử — chế độ xem, thao tác & lần chạy đã lưu (⇧⌘H)
+Hot-swap in Chat	Hoán đổi nóng trong Trò chuyện
+Hover explanations	Giải thích khi di chuột
+Hover explanations → Off	Giải thích khi di chuột → Tắt
+Hover explanations → On	Giải thích khi di chuột → Bật
+How Fidelity Verification Works	Cách Kiểm chứng Độ trung thực hoạt động
+How neural networks learn laws of physics (heat flow, waves, energy conservation) instead of just memorising training points. Drag Time or Viscosity to test each law live.	Cách mạng neural học các định luật vật lý (truyền nhiệt, sóng, bảo toàn năng lượng) thay vì chỉ ghi nhớ điểm dữ liệu huấn luyện. Kéo Thời gian hoặc Độ nhớt để thử từng định luật trực tiếp.
+How to connect in 3 steps	Cách kết nối trong 3 bước
+How to get started	Cách bắt đầu
+Human Insulin	Insulin người
+Hybrid cores	Nhân lai
+Idle	Nhàn rỗi
+Import Claude Code or OpenTelemetry traces in one click	Nhập trace Claude Code hoặc OpenTelemetry chỉ bằng một cú nhấp
+Input File	Tệp đầu vào
+Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	Kiểm tra cấu trúc 3D AlphaFold & PDB, căn chỉnh chuỗi DNA/protein, khám phá cây phát sinh chủng loại và duyệt bộ gen — 100% cục bộ.
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	Kiểm tra hợp nhất BPE / WordPiece, ID token, hiệu suất byte và các trường hợp biên như số, mã nguồn và chữ viết không phải tiếng Anh.
+Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	Kiểm tra Mạng Neural Đồ thị, hệ gợi ý và kích hoạt lớp trực tiếp lan truyền theo từng cạnh.
+Inspect ViT, CLIP, VLM, and diffusion trajectories	Kiểm tra quỹ đạo ViT, CLIP, VLM và khuếch tán
+Inspect any generated token in Attention or Logit Lens	Kiểm tra bất kỳ token nào được sinh trong Attention hoặc Logit Lens
+Inspect document lengths, exact/near duplicates, scripts & token count.	Kiểm tra độ dài tài liệu, trùng lặp chính xác/gần đúng, hệ chữ viết & số lượng token.
+Inspect each node's causal contribution interactively	Kiểm tra tương tác đóng góp nhân quả của từng nút
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	Kiểm tra mọi khối, kết nối nhảy phần dư, chuẩn hóa và hình dạng tensor đi qua mô hình mở.
+Inspect every spec & parameter at a glance	Kiểm tra mọi thông số & tham số chỉ trong nháy mắt
+Inspect feature co-occurrence and polysemanticity	Kiểm tra đồng xuất hiện đặc trưng và tính đa nghĩa
+Inspect image patches, vision attention & denoising	Kiểm tra các patch ảnh, attention thị giác & khử nhiễu
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	Kiểm tra bản đồ nhiệt attention tương tác và cung nối giữa các token trên mọi lớp và attention head.
+Inspect internal layers where refusal decisions fire	Kiểm tra các lớp nội bộ nơi kích hoạt quyết định từ chối
+Inspect live 3-D curves directly inside VR / WebXR headsets	Kiểm tra đường cong 3D trực tiếp ngay trong kính VR / WebXR
+Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	Kiểm tra giá trị thiếu, lọc ngoại lai, khử trùng lặp hàng và xuất mọi bước thành công thức Python sạch có thể tái lập.
+Inspect model, views & snapshots	Kiểm tra mô hình, chế độ xem & ảnh chụp
+Inspect node embeddings, neighborhood weights, and scores	Kiểm tra embedding nút, trọng số lân cận và điểm số
+Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	Kiểm tra phân phối tensor thô, sức khỏe số học, độ trung thực lượng tử hóa, rủi ro riêng tư và điểm benchmark.
+Inspect symbol:	Kiểm tra ký hiệu:
+Instant column histograms, nulls, and data-quality checks	Biểu đồ cột tức thì, giá trị rỗng và kiểm tra chất lượng dữ liệu
+Instant memory-fit check for your CPU and GPU	Kiểm tra tức thì độ vừa bộ nhớ cho CPU và GPU của bạn
+Instant pass/warn/fail scorecard across the model	Bảng điểm đạt/cảnh báo/lỗi tức thì trên toàn mô hình
+Instantly see exact improvements in val_loss, accuracy, speed, and step count.	Xem ngay cải thiện chính xác về val_loss, độ chính xác, tốc độ và số bước.
+Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	Trình xem phân tử 3D tương tác, pLDDT AlphaFold, PAE & tiếp xúc
+Interactive 3-D orbit over semantic concept neighborhoods	Quỹ đạo 3D tương tác qua các vùng lân cận khái niệm ngữ nghĩa
+Interactive 3-D volumetric scan through every layer	Quét thể tích 3D tương tác xuyên qua mọi lớp
+Interactive Reference Transformer · Click any block or coloured symbol	Transformer Tham chiếu Tương tác · Nhấp vào bất kỳ khối hoặc ký hiệu màu nào
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	Hộp cát từng bước tương tác · Lớp Transformer 4-Token
+Interactive block hierarchy from embeddings to output head	Hệ phân cấp khối tương tác từ embedding đến đầu ra
+Interactive causal attention heatmap with live hover weights	Bản đồ nhiệt causal attention tương tác với trọng số di chuột trực tiếp
+Interactive live strength slider with instant output diff	Thanh trượt cường độ tương tác trực tiếp kèm so sánh đầu ra tức thì
+Interactive node-edge message-passing animation	Hoạt ảnh truyền thông điệp nút-cạnh tương tác
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	Hướng dẫn tương tác từng bước, khái niệm cốt lõi và bước nhanh cho mọi màn hình ModelDive — tùy chỉnh theo trình độ của bạn.
+Issued tokens ({})	Token đã cấp ({})
+Jump straight into Datasets 3-D or Data Prep to clean	Chuyển thẳng vào Tập dữ liệu 3D hoặc Chuẩn bị Dữ liệu để làm sạch
+KL Divergence (< 0.05 = Excellent)	Phân kỳ KL (< 0.05 = Xuất sắc)
+KV-cache growth curve across long context lengths	Đường cong tăng trưởng KV-cache trên các độ dài ngữ cảnh lớn
+Keep most tensors small (4-bit) while upgrading only the sensitive ones	Giữ hầu hết tensor nhỏ gọn (4-bit) và chỉ nâng cấp những tensor nhạy cảm
+Key concepts	Khái niệm cốt lõi
+LATENCY PROFILER	PHÂN TÍCH ĐỘ TRỄ
+LAYER GRAPH	ĐỒ THỊ LỚP
+LAYER-BY-LAYER ODDS	XÁC SUẤT TỪNG LỚP
+LEARNING DYNAMICS	ĐỘNG LỰC HỌC TẬP
+LINEAR PROBES	ĐẦU DÒ TUYẾN TÍNH
+LIVE AGENT DAG	DAG AGENT TRỰC TIẾP
+LIVE INFERENCE	SUY LUẬN TRỰC TIẾP
+LIVE NEURAL GALAXY	THIÊN HÀ NEURAL TRỰC TIẾP
+LLM Fine-tune Studio	Studio Tinh chỉnh LLM
+LLM tok/s ceiling	Trần tốc độ LLM tok/s
+LOCAL DEPLOYMENT	TRIỂN KHAI CỤC BỘ
+LaTeX	LaTeX
+Language → {}	Ngôn ngữ → {}
+Lasso any cluster to inspect, export, or clean in Data Prep	Khoanh vùng cụm bất kỳ để kiểm tra, xuất hoặc làm sạch trong Chuẩn bị Dữ liệu
+Layer Gradient & Update Heatmaps	Bản đồ nhiệt Gradient lớp & Cập nhật
+Layer drop, SVD rank compression & abliteration tools	Công cụ bỏ lớp, nén hạng SVD & abliteration
+Layer → {}	Lớp → {}
+Layer-by-layer held-out probe accuracy with 95% CI	Độ chính xác đầu dò kiểm định theo từng lớp với KTC 95%
+Layout → Advanced	Bố cục → Nâng cao
+Layout → Simple	Bố cục → Đơn giản
+Learning guides → Off	Hướng dẫn học tập → Tắt
+Learning guides → On	Hướng dẫn học tập → Bật
+Learns preference margin	Học biên độ ưu tiên
+Live Math Lab	Phòng Toán học Trực tiếp
+Live Merge Topology	Cấu trúc Hợp nhất Trực tiếp
+Live RAM breakdown	Phân tích RAM trực tiếp
+Live SVD decay curves and effective rank of attention matrices W_Q and W_O	Đường cong suy giảm SVD trực tiếp và hạng hiệu dụng của ma trận attention W_Q và W_O
+Live Telemetry Ready	Telemetry trực tiếp sẵn sàng
+Live Training Monitor	Giám sát Huấn luyện Trực tiếp
+Live attention beams connecting context to each guess	Tia attention trực tiếp nối ngữ cảnh tới từng dự đoán
+Live comparison of Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), and Burgers' exact viscous shock.	So sánh trực tiếp Mạng Neural Tích hợp Vật lý (PINN), Toán tử Neural Fourier (FNO), Mạng Hamiltonian (HNN) và sóng sốc nhớt chính xác của Burgers.
+Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB	Loss trực tiếp, gradient ∂L/∂z, cập nhật momentum và lượng tử hóa SQNR theo dB
+Live min/max, mean, std-dev & outlier histograms	Biểu đồ min/max, trung bình, độ lệch chuẩn & ngoại lai trực tiếp
+Live monitor	Giám sát trực tiếp
+Live node-and-wire trace of prompts, models, tools & verdicts	Trace nút-và-dây trực tiếp của prompt, mô hình, công cụ & phán quyết
+Live pace changed	Nhịp độ trực tiếp đã thay đổi
+Live router probability paths from tokens to top-k experts	Đường xác suất bộ định tuyến trực tiếp từ token tới top-k expert
+Live scrolling waveform & mel-spectrogram visualization	Hiển thị dạng sóng & phổ mel cuộn trực tiếp
+Live state norm & decay half-life per recurrent channel	Chuẩn trạng thái trực tiếp & chu kỳ bán rã suy giảm theo mỗi kênh hồi quy
+Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	Truyền trực tiếp phép chiếu PCA, UMAP & t-SNE lên đến hơn 100K hàng
+Live system telemetry, GPU accelerators, memory bandwidth, and local AI model capacity on this computer.	Telemetry hệ thống trực tiếp, bộ tăng tốc GPU, băng thông bộ nhớ và năng lực mô hình AI cục bộ trên máy tính này.
+Live · {} · {} watching	Trực tiếp · {} · {} đang xem
+LoRA & alignment	LoRA & căn chỉnh
+LoRA A, B	LoRA A, B
+LoRA Adapter Toolkit	Bộ công cụ Adapter LoRA
+LoRA B·A	LoRA B·A
+Load	Tải
+Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live.	Tải nhiều checkpoint cùng lúc, gửi một prompt chung và so sánh trực tiếp tốc độ, chất lượng và KV cache.
+Loaded: {}	Đã tải: {}
+Local AI Model Capacity	Năng lực Mô hình AI Cục bộ
+Local fine-tuning	Tinh chỉnh cục bộ
+Local vs cloud API break-even cost calculator	Máy tính điểm hòa vốn chi phí cục bộ vs API đám mây
+Local-First Molecular & Genomics Studio	Studio Phân tử & Hệ gen Ưu tiên Cục bộ
+Log₁₀ gradient norms and Δw/w ratios across every layer over time.	Chuẩn gradient log₁₀ và tỷ lệ Δw/w trên mọi lớp theo thời gian.
+Loss & Validation Curves	Đường cong Loss & Kiểm định
+Lossless	Không mất dữ liệu
+MEMORY BANDWIDTH	BĂNG THÔNG BỘ NHỚ
+MEMORY HEALTH	SỨC KHỎE BỘ NHỚ
+MODEL BLUEPRINT	BẢN THIẾT KẾ MÔ HÌNH
+MOE ROUTER	BỘ ĐỊNH TUYẾN MOE
+Mamba SSMs · RNNs · Diffusion ODEs	Mamba SSMs · RNNs · Phương trình vi phân khuếch tán
+Map every attention head's role across all layers	Lập bản đồ vai trò của mọi attention head xuyên suốt các lớp
+Markdown	Markdown
+Mass conserved: {} → {} (40 steps)	Khối lượng bảo toàn: {} → {} (40 bước)
+Max shard size (optional)	Kích thước shard tối đa (tùy chọn)
+Measure Fidelity	Đo Độ trung thực
+Measure accuracy, speed & reasoning on real tasks	Đo độ chính xác, tốc độ & khả năng suy luận trên tác vụ thực tế
+Measure cosine similarity and nearest-neighbor words	Đo độ tương đồng cosine và các từ lân cận gần nhất
+Measure faithfulness vs sparsity of discovered subgraphs	Đo độ trung thực vs độ thưa của các đồ thị con đã khám phá
+Measure fidelity	Đo độ trung thực
+Measure which input words drove the final answer	Đo xem những từ đầu vào nào quyết định câu trả lời cuối
+Measurements captured on this machine	Các phép đo thu thập trên máy này
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	Đo mức độ lệch của phân phối xác suất token tiếp theo sau lượng tử hóa so với mô hình độ chính xác đầy đủ.
+Memory & Speed Breakdown	Phân tích Bộ nhớ & Tốc độ
+Memory budget: {} / {} committed · {} free now	Ngân sách bộ nhớ: {} / {} đã cấp · {} còn trống
+Memory guard	Bảo vệ bộ nhớ
+Merge & GGUF	Hợp nhất & GGUF
+Merge Models	Hợp nhất Mô hình
+Merge algorithm	Thuật toán hợp nhất
+Merge, extract, or resize PEFT LoRA adapters	Hợp nhất, trích xuất hoặc đổi kích thước adapter PEFT LoRA
+Merged	Đã hợp nhất
+Merged W'	Đã hợp nhất W'
+Merged safetensors path…	Đường dẫn safetensors đã hợp nhất…
+Metabolic peptide hormone	Hormone peptide chuyển hóa
+Metric Comparison	So sánh Chỉ số
+Metric Delta Diffs	Chênh lệch Chỉ số
+Mixed-Bit	Bit hỗn hợp
+Model MRI 3-D edit	Chỉnh sửa MRI Mô hình 3D
+Model Merge Recipe	Công thức Hợp nhất Mô hình
+ModelDive	ModelDive
+ModelDive CPU	CPU ModelDive
+Modify	Chỉnh sửa
+Multi-core SIMD CPU compute	Tính toán CPU SIMD đa nhân
+NPU Compute Array	Mảng tính toán NPU
+NUMERICAL HEALTH	SỨC KHỎE SỐ HỌC
+Near-Lossless	Gần như không mất mát
+Near-lossless Apple Silicon	Apple Silicon gần như không mất mát
+Near-lossless · largest	Gần như không mất mát · lớn nhất
+Nearest-neighbor & influence matching against your dataset	Khớp lân cận gần nhất & mức độ ảnh hưởng với tập dữ liệu của bạn
+Network & Training Recipe	Mạng & Công thức Huấn luyện
+Neural Engine Array	Mảng Neural Engine
+Next-token sampling · Top-k · Routing	Lấy mẫu token tiếp theo · Top-k · Định tuyến
+Next-word odds after "{}"	Xác suất từ tiếp theo sau "{}"
+No data open yet	Chưa mở dữ liệu nào
+No dataset mapped yet	Chưa ánh xạ tập dữ liệu nào
+No dedicated GPU detected — running on multi-core CPU SIMD.	Không phát hiện GPU chuyên dụng — đang chạy trên CPU SIMD đa nhân.
+No discrete or integrated GPU detected; inference runs on CPU SIMD.	Không phát hiện GPU rời hoặc tích hợp; suy luận chạy trên CPU SIMD.
+No extra models loaded yet	Chưa tải thêm mô hình nào
+No gradient updates	Không có cập nhật gradient
+No language model open yet	Chưa mở mô hình ngôn ngữ nào
+No recorded measurements yet	Chưa có phép đo nào được ghi lại
+No recordings match this filter	Không có bản ghi nào khớp với bộ lọc này
+No test cases yet — click + Add case above to build your eval suite.	Chưa có trường hợp kiểm thử — nhấp + Thêm trường hợp ở trên để tạo bộ đánh giá.
+Node Pipeline edit	Chỉnh sửa Quy trình Nút
+Non-destructive weight edits with live before/after diff	Chỉnh sửa trọng số không phá hủy kèm so sánh trước/sau trực tiếp
+None attached	Chưa gắn mục nào
+Normal	Bình thường
+Not detected	Không phát hiện
+Nothing to redo (⇧⌘Z)	Không có gì để làm lại (⇧⌘Z)
+Nothing to undo (⌘Z)	Không có gì để hoàn tác (⌘Z)
+Nudge behavior live without retraining a single weight	Điều chỉnh hành vi trực tiếp mà không cần huấn luyện lại một trọng số nào
+Observe how steering shifts probabilities across layers	Quan sát cách điều hướng làm dịch chuyển xác suất qua các lớp
+One AdamW Training Step	Một bước Huấn luyện AdamW
+One-click OpenAI-compatible local endpoint & MCP launch	Khởi chạy điểm cuối cục bộ tương thích OpenAI & MCP chỉ bằng một cú nhấp
+One-click export to clean Markdown for Hugging Face	Xuất chỉ bằng một cú nhấp ra Markdown sạch cho Hugging Face
+One-click jump into Model MRI or Edit surgery	Chuyển nhanh vào MRI Mô hình hoặc Chỉnh sửa phẫu thuật chỉ bằng một cú nhấp
+Open 3-D Structure studio & pLDDT viewer	Mở studio Cấu trúc 3D & trình xem pLDDT
+Open Ask AI panel	Mở bảng Hỏi AI
+Open Benchmark	Mở Benchmark
+Open Datasets 3-D	Mở Tập dữ liệu 3D
+Open Fine-Tune & Train	Mở Tinh chỉnh & Huấn luyện
+Open Model (Full)	Mở Mô hình (Đầy đủ)
+Open Model Zoo	Mở Kho mô hình
+Open Model…	Mở Mô hình…
+Open Quantise & Convert	Mở Lượng tử hóa & Chuyển đổi
+Open a language model above to enable Estimate & Start.	Mở một mô hình ngôn ngữ ở trên để bật Ước tính & Bắt đầu.
+Open a language model and pick a dataset file to enable Estimate & Start.	Mở một mô hình ngôn ngữ và chọn tệp dữ liệu để bật Ước tính & Bắt đầu.
+Open a local GGUF / safetensors model or grab one from Model Zoo.	Mở mô hình GGUF / safetensors cục bộ hoặc tải từ Kho mô hình.
+Open a model file or folder (⌘O)	Mở tệp hoặc thư mục mô hình (⌘O)
+Open a model to unlock {}	Mở một mô hình để mở khóa {}
+Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	Mở một mô hình văn bản để chạy các can thiệp giả định thời gian thực trực tiếp trên trọng số, norm, lấy mẫu và adapter LoRA.
+Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	Mở mô hình cục bộ bất kỳ để tính công thức tham số chính xác, FLOPs, phổ trọng số và độ nhạy Jacobian.
+Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB	Mở tệp sinh học cục bộ & duyệt AlphaFold DB, RCSB PDB và UniProtKB
+Open your headset's browser, scan the QR code, or type the short local URL.	Mở trình duyệt trên kính, quét mã QR hoặc nhập URL cục bộ ngắn.
+Opens with any model	Mở với mọi mô hình
+Operation	Thao tác
+Optimisation & Info (2)	Tối ưu hóa & Thông tin (2)
+Optimiser · Batch	Trình tối ưu · Batch
+Original full-precision model…	Mô hình độ chính xác đầy đủ gốc…
+Original model files are never modified in place — ModelDive always writes a clean copy.	Tệp mô hình gốc không bao giờ bị sửa trực tiếp — ModelDive luôn ghi ra một bản sao sạch.
+Original p(token)	Gốc p(token)
+Other apps & OS	Ứng dụng khác & Hệ điều hành
+Other apps use most RAM — close tabs for big models	Ứng dụng khác đang chiếm phần lớn RAM — hãy đóng bớt tab cho mô hình lớn
+Output File	Tệp đầu ra
+Output folder…	Thư mục đầu ra…
+Output format	Định dạng đầu ra
+Output path…	Đường dẫn đầu ra…
+Output: {}	Đầu ra: {}
+Overlay Loss Curves	Chồng Đường cong Loss
+Oxygen transport globin	Globin vận chuyển oxy
+PARALLEL ENGINES	ĐỘNG CƠ SONG SONG
+PDB · 1BNA (DNA Helix)	PDB · 1BNA (Xoắn DNA)
+PDE Residual	Phần dư PDE
+PDE collocation residuals, exact Fourier mode decay R_k, symplectic leapfrog vs explicit Euler energy drift, and dimensional homogeneity verification.	Phần dư điểm collocation PDE, suy giảm chế độ Fourier chính xác R_k, độ trôi năng lượng symplectic leapfrog vs Euler hiện, và kiểm chứng đồng nhất thứ nguyên.
+PDE error map (x vs t)	Bản đồ sai số PDE (x vs t)
+PEFT safetensors	PEFT safetensors
+PERPLEXITY SCAN	QUÉT PERPLEXITY
+PINN net	Mạng PINN
+PRIVACY AUDIT	KIỂM TOÁN RIÊNG TƯ
+PROCESSOR	BỘ XỬ LÝ
+PROVENANCE & TRUST	NGUỒN GỐC & ĐỘ TIN CẬY
+PUBLICATION TABLES	BẢNG XUẤT BẢN
+Package & serve this model anywhere cleanly	Đóng gói & phục vụ gọn gàng mô hình này ở bất cứ đâu
+Parameter & FLOP equations	Phương trình Tham số & FLOP
+Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	Phân tích dấu chân tham số & độ chính xác (FP16, BF16, Q4_K)
+Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet, CSV, JSONL hoặc văn bản thuần · ô bên phải giới hạn số hàng
+Patch Header	Vá Header
+Pause, resume, or unload any model independently	Tạm dừng, tiếp tục hoặc gỡ từng mô hình độc lập
+Peak activation trace across your prompt tokens	Vết kích hoạt đỉnh qua các token prompt của bạn
+Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	Băng thông bộ nhớ đỉnh đặt giới hạn trên cho tốc độ sinh token (tok/s) ở các LLM cục bộ.
+Peak {}	Đỉnh {}
+Peak {} GB	Đỉnh {} GB
+Peak {}%	Đỉnh {}%
+Per-Tensor Mixed Precision Tuner	Trình tinh chỉnh Độ chính xác Hỗn hợp Từng Tensor
+Per-Tensor Sensitivity Map	Bản đồ Độ nhạy Từng Tensor
+Per-block compression error, speed (tok/s), and perplexity traces.	Sai số nén từng khối, tốc độ (tok/s) và vết perplexity.
+Per-layer compute & memory-bandwidth bottleneck breakdown	Phân tích nút thắt cổ chai tính toán & băng thông bộ nhớ từng lớp
+Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	Thanh cảnh báo giá trị trung bình, độ phân tán và nơ-ron chết (≤ 0) từng lớp.
+Per-layer weight norm & dynamic range diagnostics	Chẩn đoán chuẩn trọng số & dải động theo từng lớp
+Permissions & scopes	Quyền & phạm vi
+Permutation & control-baseline p-value verification	Kiểm chứng giá trị p hoán vị & đường cơ sở đối chứng
+Phylogenetic Tree (Neighbor-Joining / Newick)	Cây Phát sinh Chủng loại (Neighbor-Joining / Newick)
+Physics & Symmetry (4)	Vật lý & Đối xứng (4)
+Physics-Informed AI Lab	Phòng thí nghiệm AI Tích hợp Vật lý
+Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas.	Chọn Lần chạy A và Lần chạy B ở bên trái để chồng đường cong loss và kiểm tra chênh lệch chỉ số chính xác.
+Pick a local safetensors folder or .gguf file above	Chọn thư mục safetensors cục bộ hoặc tệp .gguf ở trên
+Pick a model to inspect exact per-tensor sizes and memory estimates.	Chọn một mô hình để kiểm tra kích thước từng tensor chính xác và ước tính bộ nhớ.
+Pick any two runs (A vs B) to plot training & validation curves on the same axes.	Chọn hai lần chạy bất kỳ (A vs B) để vẽ đường cong huấn luyện & kiểm định trên cùng hệ trục.
+Pinpoint prompt phrases that cause wrong answers	Xác định chính xác cụm từ prompt gây ra câu trả lời sai
+Pinpoint the exact layer & token that flips the answer	Xác định chính xác lớp & token làm đảo ngược câu trả lời
+Pinpoint where every millisecond & megabyte goes	Xác định chính xác từng mili-giây & megabyte đi đâu
+Pinpoint where hallucinations or late flips happen	Xác định chính xác nơi xảy ra ảo giác hoặc lật kết quả muộn
+Plenty of headroom for local models	Dư dả tài nguyên cho các mô hình cục bộ
+Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.	Trỏ Đầu vào tới thư mục đa shard để gộp shard, hoặc nhập giới hạn shard (vd. 4G) trong chế độ Nâng cao.
+Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally.	Trỏ tới thư mục ESM-2 safetensors cục bộ bất kỳ (config.json, model.safetensors, vocab.txt) — chạy 100% cục bộ.
+Point, pinch, scale, and walk around live 3-D neural towers	Chỉ, chụm tay, thu phóng và đi quanh các tháp neural 3D trực tiếp
+Policy + LoRA (r={})	Policy + LoRA (r={})
+Predict residue contacts & mutational effects with ESM-2	Dự đoán tiếp xúc axit amin & tác động đột biến với ESM-2
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	Nhấn Vào VR hoặc AR. Cò/chụm chọn lớp & token; cần trái di chuyển, cần phải xoay.
+Probe Statistics	Thống kê Đầu dò
+Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	Kiểm tra mô hình bằng các prompt đối kháng, kiểm thử biên và kiểm tra nhất quán để đo lường an toàn trước khi triển khai.
+Profile a real model on this hardware	Đo hiệu năng một mô hình thực trên phần cứng này
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	Phân tích mẫu kích hoạt của bất kỳ nơ-ron nào qua các token, ngữ cảnh kích hoạt mạnh nhất và tác động xuôi dòng lên từ đầu ra.
+Profile, clean & export repeatable data recipes	Lập hồ sơ, làm sạch & xuất công thức dữ liệu lặp lại được
+Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	Chiếu từ vựng và trạng thái ẩn vào không gian 3D để các từ đồng nghĩa, chủ đề và phép loại suy tạo thành cụm có thể điều hướng.
+Projection & Clustering	Phép chiếu & Phân cụm
+Prompt Pair	Cặp Prompt
+Prompt input…	Nhập prompt…
+Prompt updated	Prompt đã cập nhật
+Proteins	Protein
+Prune, ablate, merge or patch weights cleanly	Tỉa, loại bỏ, hợp nhất hoặc vá trọng số gọn gàng
+Q4_K / Q8_0 / FP16 · Numerical stability	Q4_K / Q8_0 / FP16 · Độ ổn định số học
+Q4_K · Q8_0 · FP16 · BF16	Q4_K · Q8_0 · FP16 · BF16
+QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.	QuIP# dùng phép quay Hadamard + mã hóa mạng tinh thể E8 để nén GPU 2-bit.
+Quality Audit	Kiểm toán Chất lượng
+Quantify probability divergence on every branch	Định lượng độ phân kỳ xác suất trên từng nhánh
+Quantisation & Benchmarks	Lượng tử hóa & Benchmark
+Quantisation preset	Cấu hình lượng tử hóa
+Quantise a model	Lượng tử hóa mô hình
+Quantised .gguf / MLX / HF model…	Mô hình .gguf / MLX / HF đã lượng tử hóa…
+Quantised model to verify…	Mô hình đã lượng tử hóa cần xác minh…
+Quantised q(token)	Đã lượng tử hóa q(token)
+Quantization savings preview for Q4, Q8 & FP16	Xem trước mức tiết kiệm lượng tử hóa cho Q4, Q8 & FP16
+Query any PDB or UniProt ID	Truy vấn bất kỳ ID PDB hoặc UniProt nào
+RAM nearly full — prefer 4-bit or smaller models	RAM gần đầy — nên ưu tiên mô hình 4-bit hoặc nhỏ hơn
+RECURRENT STATE	TRẠNG THÁI HỒI QUY
+REDO STACK	NGĂN XẾP LÀM LẠI
+RESIDUAL TRAJECTORY	QUỸ ĐẠO PHẦN DƯ
+REST · Bearer token	REST · Bearer token
+RNA-guided endonuclease	Endonuclease dẫn đường bằng RNA
+Rank layers and neurons by cosine match to your concept	Xếp hạng lớp và nơ-ron theo độ khớp cosine với khái niệm của bạn
+Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers.	Xếp hạng từng ma trận trọng số attention & MLP theo sai số RMS để Độ chính xác Hỗn hợp bảo vệ các lớp yếu.
+Raw	Thô
+Read the model's evolving guess at every layer	Đọc dự đoán tiến hóa của mô hình tại mọi lớp
+Ready to export	Sẵn sàng xuất
+Ready to train checklist	Danh sách kiểm tra sẵn sàng huấn luyện
+Ready without a model	Sẵn sàng không cần mô hình
+Ready: {}	Sẵn sàng: {}
+Real scaling pilot runs & LR sweeps	Chạy thử nghiệm mở rộng quy mô thực tế & quét LR
+Real-time 3-D constellation of every generated token	Chòm sao 3D thời gian thực của từng token được sinh
+Real-time power & energy per thousand generated tokens	Công suất & năng lượng thời gian thực trên mỗi nghìn token được sinh
+Real-time training loss, validation evals, and cosine/linear LR schedule.	Loss huấn luyện, đánh giá kiểm định thời gian thực và lịch LR cosine/tuyến tính.
+Recent pass rates	Tỷ lệ đạt gần đây
+Record activations across tokens and export animated heatmaps	Ghi lại kích hoạt qua các token và xuất bản đồ nhiệt động
+Record smooth fly-through videos for talks & papers	Ghi video bay xuyên mượt mà cho bài thuyết trình & bài báo
+Recorded Runs	Các lần chạy đã ghi
+Recorded automatically when you run	Tự động ghi lại khi bạn chạy
+Redid: {}	Đã làm lại: {}
+Redo: {}	Làm lại: {}
+Redo: {} (⇧⌘Z)	Làm lại: {} (⇧⌘Z)
+Refusal rate, leakage & consistency scoring breakdown	Phân tích điểm tỷ lệ từ chối, rò rỉ & tính nhất quán
+Rename / Strip	Đổi tên / Xóa
+Replay & scrub every run as it formed over time	Phát lại & tua mọi lần chạy theo diễn biến thời gian
+Reproducible Recipes	Công thức Tái lập được
+Reproducible measurements ready for Paper Figures	Các phép đo tái lập được sẵn sàng cho Hình bài báo
+Requirement: matching architecture	Yêu cầu: cùng kiến trúc
+Resized	Đã đổi kích thước
+Result Tables	Bảng Kết quả
+Results save automatically to Paper Figures & Compare	Kết quả tự động lưu vào Hình bài báo & So sánh
+Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	Truy xuất các hàng dữ liệu có embedding và gradient khớp mạnh nhất với đầu ra hoặc lỗi bất kỳ của mô hình.
+RoPE Rotation	Phép quay RoPE
+RoPE relativity · E(3) molecular GNNs	Tương đối RoPE · GNN phân tử E(3)
+RoPE · Audio STFT · Neural Operators	RoPE · Audio STFT · Toán tử Neural
+Rolling out the spectral operator and Hamiltonian orbits	Triển khai toán tử phổ và quỹ đạo Hamiltonian
+Run (bf16): {}	Chạy (bf16): {}
+Run Audit	Chạy Kiểm toán
+Run LoRA Job	Chạy Tác vụ LoRA
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	Chạy benchmark, kiểm thử sinh văn bản hoặc đầu dò tuyến tính ở bất kỳ đâu trong ModelDive — mọi số liệu tự động hiển thị tại đây dưới dạng bảng định dạng, LaTeX và Markdown.
+Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	Chạy song song prompt sạch và prompt nhiễu, sau đó vá kích hoạt từng lớp để cô lập đường dẫn nhân quả thực sự.
+Run an A/B prompt test to record eval pass rates here.	Chạy kiểm thử prompt A/B để ghi tỷ lệ đạt đánh giá tại đây.
+Run and step through 33 built-in bioinformatics algorithms	Chạy và đi từng bước qua 33 thuật toán tin sinh học tích hợp
+Run automatic parity check after every conversion	Chạy kiểm tra tương đương tự động sau mỗi lần chuyển đổi
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	Chạy cả hai mô hình trên cùng văn bản hiệu chuẩn để đo chính xác độ trôi từng token và xác định lớp nào mất độ chính xác.
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	Chạy điều tra tự động đa bước — từ truy vết ảo giác đến khám phá mạch — với mọi phát hiện được ghi lại.
+Run multiple models side by side with RAM safety	Chạy song song nhiều mô hình với bảo vệ RAM
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	Chạy đầu dò trích xuất tiền tố và suy luận thành viên để định lượng xem chuỗi nhạy cảm có bị ghi nhớ không.
+Run readiness checklist	Chạy danh sách kiểm tra sẵn sàng
+Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	Chạy benchmark chuẩn hóa và bộ đánh giá tùy chỉnh cục bộ, theo dõi song song tokens/giây, bộ nhớ và độ chính xác.
+Run the model locally with full live telemetry	Chạy mô hình cục bộ với đầy đủ telemetry trực tiếp
+Running on 127.0.0.1:{} · {} MCP session(s)	Đang chạy trên 127.0.0.1:{} · {} phiên MCP
+Runtime Ready	Runtime Sẵn sàng
+SAFETY RED-TEAM	RED-TEAM AN TOÀN
+SARS-CoV-2 Spike	SARS-CoV-2 Spike
+SAVED ACTIVITY LOG	NHẬT KÝ HOẠT ĐỘNG ĐÃ LƯU
+SINGLE-NEURON PROFILE	HỒ SƠ ĐƠN NƠ-RON
+SMT / Hyper-Threading	SMT / Siêu phân luồng
+SMT layout	Bố cục SMT
+SPARSE FEATURES	ĐẶC TRƯNG THƯA
+SPATIAL WEBXR	WEBXR KHÔNG GIAN
+SUBWORD TOKENIZER	BỘ TÁCH TỪ SUBWORD
+SVD Trim	Cắt tỉa SVD
+SYMBOL INSPECTOR	TRÌNH KIỂM TRA KÝ HIỆU
+SYSTEM MEMORY	BỘ NHỚ HỆ THỐNG
+Safe Metadata & Tensor Edits	Chỉnh sửa Metadata & Tensor An toàn
+Safe file inspection — flags unsafe pickle opcodes before load	Kiểm tra tệp an toàn — gắn cờ opcode pickle không an toàn trước khi tải
+Saved file	Tệp đã lưu
+Saves ~{}% RAM	Tiết kiệm ~{}% RAM
+Scale α={} · <1% params	Tỷ lệ α={} · <1% tham số
+Scan QR or enter 4-digit code	Quét QR hoặc nhập mã 4 chữ số
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Quét toàn bộ lớp × head cùng lúc để tự động phân loại head Quy nạp, Token trước, Sao chép và Sink.
+Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Quét từng tensor trọng số thành chồng lát cắt MRI 3D thể tích để phát hiện bất thường, kênh chết và dải lượng tử hóa.
+Scan weights for NaNs, Infs, dead neurons & drift	Quét trọng số tìm NaN, Inf, nơ-ron chết & độ trôi
+Schema:	Lược đồ:
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	Chấm điểm từng token của tài liệu bất kỳ để tính perplexity và làm nổi bật chính xác nơi mô hình mất độ tự tin.
+Score every weight matrix on calibration text to rank error.	Chấm điểm mọi ma trận trọng số trên văn bản hiệu chuẩn để xếp hạng sai số.
+Scrub any moment to inspect synced views together	Tua đến bất kỳ khoảnh khắc nào để kiểm tra đồng bộ các chế độ xem
+Search inside weights & activations by meaning	Tìm kiếm bên trong trọng số & kích hoạt theo ngữ nghĩa
+Searchable tensor inventory with exact shapes and byte sizes	Kho tensor có thể tìm kiếm với hình dạng chính xác và kích thước byte
+See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	Xem họ kiến trúc, số tham số, phân tích độ chính xác, cửa sổ ngữ cảnh và ngân sách RAM chính xác trước khi chạy.
+See every prompt, tool call, cache hit & dollar spent	Xem mọi prompt, lệnh gọi công cụ, cache hit & chi phí đã dùng
+See exact KV cache, disk-mapped weights, and live context scaling.	Xem chính xác KV cache, trọng số ánh xạ ổ đĩa và mở rộng ngữ cảnh trực tiếp.
+See exactly how text splits into model tokens	Xem chính xác cách văn bản tách thành các token của mô hình
+See which earlier words each token looks back at	Xem mỗi token nhìn lại những từ trước đó nào
+See which exact layer first recalls a fact or answer	Xem lớp chính xác nào đầu tiên nhớ lại một sự kiện hoặc câu trả lời
+See which words a neuron boosts or suppresses	Xem một nơ-ron khuếch đại hoặc ức chế những từ nào
+See which words surprise the model most	Xem những từ nào khiến mô hình bất ngờ nhất
+Select 1 or 2 runs from the ledger	Chọn 1 hoặc 2 lần chạy từ sổ cái
+Select adapter or fine-tuned model…	Chọn adapter hoặc mô hình đã tinh chỉnh…
+Select folder or safetensors…	Chọn thư mục hoặc safetensors…
+Selected: {}	Đã chọn: {}
+Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	Phục vụ phòng WebXR không cần cài đặt qua Wi-Fi cục bộ hoặc USB để mọi cử chỉ luôn đồng bộ với máy tính.
+Server offline · Localhost only	Máy chủ ngoại tuyến · Chỉ Localhost
+Shard Merge & Split	Hợp nhất & Tách Shard
+Share of positions where both models pick the exact same most-likely next token.	Tỷ lệ vị trí mà cả hai mô hình chọn cùng một token tiếp theo có xác suất cao nhất.
+Shared memory	Bộ nhớ dùng chung
+Show all {} capabilities ▾	Hiện tất cả {} tính năng ▾
+Show fewer capabilities ▴	Ẩn bớt tính năng ▴
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	Hiển thị chú giải nổi, thẻ trợ giúp ⓘ và cửa sổ thuật ngữ khi di chuột vào điều khiển hoặc thuật ngữ.
+Show hover explanations and tooltips	Hiển thị giải thích khi di chuột và chú giải
+Showing first {} of {} physical cores.	Đang hiển thị {} trên {} nhân vật lý đầu tiên.
+Side-by-Side Comparator	Trình so sánh Song song
+Side-by-side branching outputs from a single prompt	Đầu ra phân nhánh song song từ một prompt duy nhất
+Side-by-side streaming outputs with live tok/s telemetry	Đầu ra phát trực tuyến song song với telemetry tok/s trực tiếp
+Sidebar filter → {}	Bộ lọc thanh bên → {}
+Singular Value Spectra	Phổ Giá trị Kỳ dị
+Size Shrink	Thu gọn kích thước
+Smaller gap between p and q = higher fidelity & lower KL divergence.	Khoảng cách giữa p và q càng nhỏ = độ trung thực càng cao & phân kỳ KL càng thấp.
+Smallest footprint · lower fidelity	Dung lượng nhỏ nhất · độ trung thực thấp hơn
+Smooth	Mượt
+Source & Encoder	Nguồn & Bộ mã hóa
+Source Weights	Trọng số nguồn
+Sparse dictionary spike view across active concepts	Chế độ xem xung từ điển thưa trên các khái niệm đang hoạt động
+Spectral Wave · FNO	Sóng phổ · FNO
+Split Shards	Tách Shard
+Split view → {}	Chế độ chia đôi → {}
+Spot attention, MLP, MoE, conv & recurrence topologies	Phát hiện các cấu trúc liên kết attention, MLP, MoE, conv & hồi quy
+Spot mislabeled training rows driving test-time errors	Phát hiện các hàng huấn luyện gán nhãn sai gây lỗi khi kiểm thử
+Spot multilingual alignment and token geometry	Phát hiện căn chỉnh đa ngôn ngữ và hình học token
+Spot split-word glitches that confuse arithmetic or spelling	Phát hiện lỗi tách từ gây nhầm lẫn phép tính hoặc chính tả
+Standard	Chuẩn
+Start Training →	Bắt đầu Huấn luyện →
+Start a Recipe Run →	Bắt đầu Chạy Công thức →
+Start an LLM Fine-tune →	Bắt đầu Tinh chỉnh LLM →
+Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	Khởi chạy bất kỳ Công thức hoặc Tinh chỉnh nào để xem trực tiếp loss, gradient lớp, thanh nơ-ron chết và các mẫu sinh ra.
+Start screen changed	Màn hình bắt đầu đã thay đổi
+Starter architectures	Kiến trúc khởi đầu
+Starting WebXR server…	Đang khởi động máy chủ WebXR…
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio khởi tạo tiến trình trợ giúp không giao diện; HTTP kết nối trực tiếp vào cửa sổ đang mở này. Sao chép sẽ tự động chèn token đang hoạt động.
+Step inside your AI models in VR or passthrough AR	Bước vào bên trong mô hình AI của bạn qua VR hoặc AR xuyên thấu
+Step-by-Step Training & LoRA	Huấn luyện & LoRA Từng bước
+Step-by-step interpretability & audit playbooks	Sổ tay giải thích & kiểm toán từng bước
+Step-by-step loss, learning rate, and validation metrics saved every step.	Loss, tốc độ học và chỉ số kiểm định từng bước được lưu ở mỗi bước.
+Streamable HTTP · stdio: modeldive mcp	Streamable HTTP · stdio: modeldive mcp
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	Truyền từng tensor trực tiếp ra ổ đĩa — không bao giờ tải toàn bộ trọng số mô hình vào RAM.
+Stress-test jailbreaks, refusals & robustness	Kiểm thử áp lực jailbreak, từ chối & độ bền vững
+Structured adversarial & prompt-injection test suites	Bộ kiểm thử đối kháng & tiêm prompt có cấu trúc
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	Dưới 3-bit tối đa hóa mức nén — hãy dùng Ma trận Tầm quan trọng trong chế độ Nâng cao.
+Supported Local Formats	Định dạng Cục bộ Hỗ trợ
+Supported checks:	Kiểm tra được hỗ trợ:
+Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	Hỗ trợ tập dữ liệu CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle
+Swap activations to prove what causes an answer	Hoán đổi kích hoạt để chứng minh nguyên nhân tạo ra câu trả lời
+Sweet Spot	Điểm cân bằng tối ưu
+Sweet-spot LLM	LLM cân bằng tối ưu
+Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights.	Chuyển Cơ bản / Trung cấp / Chuyên sâu ở trên để đổi độ sâu giải thích, hoặc mở một mô hình để gắn trọng số trực tiếp.
+Switch layers & heads to spot copy, induction, and syntax	Chuyển đổi lớp & head để phát hiện sao chép, quy nạp và cú pháp
+Symplectic	Symplectic
+Synchronized playhead drives every companion view together	Con trỏ phát đồng bộ điều khiển mọi chế độ xem đi kèm cùng lúc
+Syncs live with VR / WebXR headsets in one click	Đồng bộ trực tiếp với kính VR / WebXR chỉ bằng một cú nhấp
+System Readiness	Mức sẵn sàng Hệ thống
+TIME-SERIES REPLAY	PHÁT LẠI CHUỖI THỜI GIAN
+TOKEN ATTRIBUTION	PHÂN BỔ TOKEN
+TPU (Tensor Processing Unit)	TPU (Bộ xử lý Tensor)
+TPU + GPU Ready	TPU + GPU Sẵn sàng
+TPU Matrix Array	Mảng ma trận TPU
+TPU Ready (v2–v6e · Coral)	TPU Sẵn sàng (v2–v6e · Coral)
+TRAJECTORIES & HORIZONS	QUỸ ĐẠO & CHÂN TRỜI
+Tags every fact as Measured, From Files, Claimed, or Missing	Gắn thẻ mọi sự kiện là Đã đo, Từ tệp, Tuyên bố hoặc Thiếu
+Target device	Thiết bị đích
+Target layers	Các lớp đích
+Target precision	Độ chính xác đích
+Target ready: {} · {}	Đích sẵn sàng: {} · {}
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	Cho ModelDive biết thiết bị đích, ngân sách thời gian và kích thước tập dữ liệu — công cụ sẽ tự chọn kiến trúc và công thức phù hợp.
+Tensor shapes, residual dims, and memory estimates are valid.	Hình dạng tensor, chiều phần dư và ước tính bộ nhớ đều hợp lệ.
+Tensor → {}	Tensor → {}
+Test contrastive pairs (e.g. formal vs casual)	Kiểm thử các cặp tương phản (vd. trang trọng vs thân mật)
+Test layer skips, temperature shifts, and token edits	Kiểm thử bỏ qua lớp, dịch chuyển temperature và chỉnh sửa token
+Test what concepts are linearly readable per layer	Kiểm thử những khái niệm nào đọc được tuyến tính ở từng lớp
+Test your new PEFT adapter live with zero reload	Thử nghiệm adapter PEFT mới của bạn trực tiếp mà không cần tải lại
+Tetrameric heme complex	Phức hợp heme tứ phân
+Theme → {}	Giao diện → {}
+This run has no recorded nodes yet. Choose a sample trace below to explore:	Lần chạy này chưa có nút nào được ghi lại. Chọn một trace mẫu bên dưới để khám phá:
+Tight	Sát ngưỡng
+Time t	Thời gian t
+Tiny / 1B (LoRA)	Tiny / 1B (LoRA)
+Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	Mẹo: SLERP giữ chuẩn trọng số tốt cho trộn 2 mô hình; TIES/DARE vượt trội cho 3+ mô hình tác vụ.
+Token Hidden x	Trạng thái ẩn Token x
+Token Replay & GIF Export	Phát lại Token & Xuất GIF
+Token cache savings, latency breakdown, and session cost	Tiết kiệm bộ nhớ đệm token, phân tích độ trễ và chi phí phiên
+Token → #{}	Token → #{}
+Token-to-audio timestamp alignment for Whisper & TTS	Căn chỉnh mốc thời gian token-âm thanh cho Whisper & TTS
+Top-1 Token Match (> 95% = Crisp)	Khớp Token Top-1 (> 95% = Sắc nét)
+Trace end-to-end sub-networks behind a skill	Truy vết mạng con đầu-cuối đứng sau một kỹ năng
+Trace how representations evolve over time	Truy vết cách các biểu diễn tiến hóa theo thời gian
+Trace the full layer-by-layer network graph	Truy vết toàn bộ đồ thị mạng từng lớp
+Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization.	Truy vết những top-k expert nào kích hoạt cho từng từ, phát hiện mất cân bằng tải và khám phá chuyên môn hóa miền.
+Track entropy spikes when the model hesitates	Theo dõi đỉnh entropy khi mô hình do dự
+Track how concepts separate as training steps progress	Theo dõi cách các khái niệm tách biệt khi bước huấn luyện tiến triển
+Track how weights and losses evolve across checkpoints	Theo dõi cách trọng số và loss tiến hóa qua các checkpoint
+Train BPE Tokeniser	Huấn luyện BPE Tokeniser
+Train Tokeniser	Huấn luyện Tokeniser
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	Huấn luyện tokenizer.json BPE cấp byte tùy chỉnh theo kho ngữ liệu của bạn.
+Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	Huấn luyện tức thì đầu dò tuyến tính trên trạng thái ẩn để đo nơi sắc thái, tính trung thực hoặc cú pháp trở nên tách biệt.
+Train this design	Huấn luyện thiết kế này
+Trainable A × B (r={})	Có thể huấn luyện A × B (r={})
+Training & LoRA curves	Đường cong Huấn luyện & LoRA
+Training Blueprint & Pre-Run Check	Bản thiết kế Huấn luyện & Kiểm tra trước khi chạy
+Training hyperparameters & objectives	Siêu tham số & mục tiêu huấn luyện
+Training std	Độ lệch chuẩn huấn luyện
+Trains locally	Huấn luyện cục bộ
+Turn discovered directions straight into steering vectors	Biến các hướng đã khám phá thành vector điều hướng ngay lập tức
+Turn on headset mode	Bật chế độ kính
+Two-way sync: click in VR and desktop views follow instantly	Đồng bộ hai chiều: nhấp trong VR và giao diện máy tính cập nhật tức thì
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	Nhập bất kỳ prompt nào và xem các kích hoạt quay quanh không gian 3D trong khi cung attention và xác suất token tiếp theo cập nhật từng bước.
+UNDO STACK (CLICK TO REVERT)	NGĂN XẾP HOÀN TÁC (NHẤP ĐỂ KHÔI PHỤC)
+Ubiquitin	Ubiquitin
+Ultra-Tiny	Siêu nhỏ
+Ultra-high 0.54 Å crystal	Tinh thể siêu phân giải 0.54 Å
+Undid: {}	Đã hoàn tác: {}
+Undo: {}	Hoàn tác: {}
+Undo: {} (⌘Z)	Hoàn tác: {} (⌘Z)
+UniProtKB Search	Tìm kiếm UniProtKB
+Unified Memory	Bộ nhớ Hợp nhất
+Unified SoC · Shared CPU/GPU memory	SoC hợp nhất · Bộ nhớ CPU/GPU dùng chung
+Units check (M, L, T)	Kiểm tra đơn vị (M, L, T)
+Universal	Phổ quát
+Unknown	Không rõ
+Unrated	Chưa xếp hạng
+Up to 14B (Q4_K_M) · 8B (Q8_0)	Tối đa 14B (Q4_K_M) · 8B (Q8_0)
+Up to 14B – 32B (QLoRA)	Tối đa 14B – 32B (QLoRA)
+Up to 32B (Q4_K_M) · 14B (Q8_0)	Tối đa 32B (Q4_K_M) · 14B (Q8_0)
+Up to 3B (Q4_K_M)	Tối đa 3B (Q4_K_M)
+Up to 3B (QLoRA)	Tối đa 3B (QLoRA)
+Up to 70B (Q4_K_M) · 32B (Q8_0)	Tối đa 70B (Q4_K_M) · 32B (Q8_0)
+Up to 7B (QLoRA)	Tối đa 7B (QLoRA)
+Up to 7B – 14B (QLoRA)	Tối đa 7B – 14B (QLoRA)
+Up to 8B (Q4_K_M) · 3B (Q8_0)	Tối đa 8B (Q4_K_M) · 3B (Q8_0)
+Upgrade sensitive tensors individually for hybrid precision	Nâng cấp riêng lẻ các tensor nhạy cảm để đạt độ chính xác lai
+VISION & DIFFUSION	THỊ GIÁC & KHUẾCH TÁN
+VRAM allocation	Cấp phát VRAM
+Verified copy	Bản sao đã xác minh
+Verify checkpoint integrity, lineage & fingerprints	Xác minh tính toàn vẹn, phả hệ & dấu vân tay của checkpoint
+Verify faithfulness with causal perturbation checks	Xác minh độ trung thực bằng kiểm tra nhiễu nhân quả
+Very High	Rất cao
+Views you visit are saved automatically so you can jump back across sessions.	Các chế độ xem bạn đã mở được lưu tự động để bạn có thể quay lại giữa các phiên.
+Viral surface glycoprotein	Glycoprotein bề mặt virus
+Viscosity ν	Độ nhớt ν
+Visited	Đã xem
+Visual	Trực quan
+Visual architecture studio & live costs	Studio kiến trúc trực quan & chi phí trực tiếp
+Visual gradient & weight-delta map across model layers	Bản đồ gradient & chênh lệch trọng số trực quan qua các lớp mô hình
+Visual patch-grid heatmap over your input image	Bản đồ nhiệt lưới patch trực quan trên ảnh đầu vào của bạn
+Visualise Neighbor-Joining & Newick phylogenetic trees	Trực quan hóa cây phát sinh chủng loại Neighbor-Joining & Newick
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	Trực quan hóa cách mô hình hồi quy và không gian trạng thái gộp các token quá khứ vào ma trận trạng thái ẩn suy giảm kích thước cố định.
+Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	Trực quan hóa các lần chạy AI agent đa bước dưới dạng đồ thị nút trực tiếp, phát lại trace, chạy kiểm thử A/B prompt và chấm điểm bộ đánh giá.
+Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	Trực quan hóa dải dự báo xác suất, vùng trũng loss 3D và đường cong học tập giữa các checkpoint.
+Visualize waveforms, spectrograms & speech models	Trực quan hóa dạng sóng, phổ tần & mô hình giọng nói
+WALK-IN 3-D TOWER	THÁP 3D ĐI BỘ BÊN TRONG
+WEIGHT SURGERY	PHẪU THUẬT TRỌNG SỐ
+WEIGHT TENSORS	TENSOR TRỌNG SỐ
+Walk inside the entire neural network in 3-D	Đi bộ bên trong toàn bộ mạng neural trong không gian 3D
+Walk, pinch & inspect in 3-D	Đi bộ, chụm tay & kiểm tra trong 3D
+Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	Xem trọng số AdamW biến đổi qua 40 bước và tinh chỉnh hạng LoRA r / α
+Watch Mixture-of-Experts pick specialists per token	Xem Mixture-of-Experts chọn chuyên gia theo từng token
+Watch SSM / Mamba memory states compress history	Xem trạng thái bộ nhớ SSM / Mamba nén lịch sử
+Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	Xem văn bản với prompt cố định cải thiện hoặc kiểm tra độ chính xác kiểm định & trọng số đã lưu.
+Watch gradients, loss curves & representations form	Xem gradient, đường cong loss & biểu diễn hình thành
+Watch messages pass across nodes & layers live	Xem thông điệp truyền qua các nút & lớp trực tiếp
+Watch tokens, attention & guesses light up live	Xem token, attention & dự đoán sáng lên trực tiếp
+Wave profile after 40 spectral steps	Biên dạng sóng sau 40 bước phổ
+Waves & Geometry (3)	Sóng & Hình học (3)
+WebXR · Zero App Install	WebXR · Không cần cài ứng dụng
+Weight Editor recipe	Công thức Trình chỉnh sửa Trọng số
+Weights stream from disk via mmap, so even oversized models can open slowly.	Trọng số truyền từ ổ đĩa qua mmap, nên ngay cả mô hình quá khổ vẫn có thể mở từ từ.
+What-If Sampling & Norm ε	Lấy mẫu Giả định & Norm ε
+Whole-Model Mathematics	Toán học Toàn Mô hình
+Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR	Hoạt động trên Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR
+Works seamlessly on Mamba, RWKV, and hybrid models	Hoạt động mượt mà trên các mô hình Mamba, RWKV và mô hình lai
+Workspace personalisation	Cá nhân hóa không gian làm việc
+Workspace settings updated	Đã cập nhật cài đặt không gian làm việc
+Workstation	Máy trạm
+Write Cast Copy	Ghi Bản sao Ép kiểu
+Write output files at given paths	Ghi tệp đầu ra tại đường dẫn đã cho
+Writes a standalone merged safetensors model with the LoRA adapter baked in.	Ghi ra mô hình safetensors hợp nhất độc lập đã tích hợp sẵn adapter LoRA.
+Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	Ghi adapter_model.safetensors + adapter_config.json chuẩn Hugging Face PEFT.
+W·x + s·B·A·x	W·x + s·B·A·x
+X-Ray / Cryo-EM	Tia X / Cryo-EM
+Zero-RAM Streaming File Pipeline	Quy trình Tệp Truyền trực tuyến Không tốn RAM
+Zero-calibration bitsandbytes	bitsandbytes không cần hiệu chuẩn
+Zero-latency USB cable mode (Quest & Android XR)	Chế độ cáp USB độ trễ bằng 0 (Quest & Android XR)
+e.g. 2G or 4G	vd. 2G hoặc 4G
+model folder or empty = auto	thư mục mô hình hoặc để trống = tự động
+needs language model	cần mô hình ngôn ngữ
+no key needed locally	không cần khóa ở chế độ cục bộ
+p53 Tumor Suppressor	Protein ức chế khối u p53
+pathA:0.5, pathB:0.5	pathA:0.5, pathB:0.5
+token (run)	token (lần chạy)
+vLLM / PyTorch	vLLM / PyTorch
+{} Efficiency (E)	{} Hiệu năng thấp (E)
+{} GB usable	{} GB khả dụng
+{} Low-Power (LP)	{} Tiết kiệm điện (LP)
+{} Low-Rank Adapter Pipeline	Quy trình Adapter Hạng thấp {}
+{} Performance (P)	{} Hiệu năng cao (P)
+{} Preference Alignment Pipeline	Quy trình Căn chỉnh Ưu tiên {}
+{} Standard (C)	{} Chuẩn (C)
+{} active	{} đang chạy
+{} available	{} khả dụng
+{} clusters	{} cụm
+{} cores	{} nhân
+{} cores ({}T)	{} nhân ({}T)
+{} cores · {} s	{} nhân · {} giây
+{} datasets	{} tập dữ liệu
+{} free	{} trống
+{} guide	Hướng dẫn {}
+{} installed · {} used · {} available right now	{} đã cài · {} đã dùng · {} khả dụng ngay
+{} of weights customised	{} trọng số đã tùy chỉnh
+{} physical cores	{} nhân vật lý
+{} physical cores ({} performance + {} efficiency) · {} threads	{} nhân vật lý ({} hiệu năng cao + {} hiệu năng thấp) · {} luồng
+{} physical cores ({}P + {}E + {}LP) · {} threads	{} nhân vật lý ({}P + {}E + {}LP) · {} luồng
+{} physical cores · {} logical threads	{} nhân vật lý · {} luồng logic
+{} physical · {} logical threads	{} vật lý · {} luồng logic
+{} shader clusters	{} cụm shader
+{} thread(s)	{} luồng
+{} with {} ({}, lr={})	{} với {} ({}, lr={})
+ν = {} · exact shock residual {} (central differences)	ν = {} · phần dư sóng sốc chính xác {} (sai phân trung tâm)
+ν = {} · residual {} — drag Viscosity to sharpen or smooth the shock.	ν = {} · phần dư {} — kéo Độ nhớt để làm sắc hoặc làm mượt sóng sốc.
+✓ All units match	✓ Mọi đơn vị đều khớp
+✓ Fits	✓ Vừa
+✕ OOM	✕ Tràn bộ nhớ (OOM)
+✕ Units disagree	✕ Đơn vị không khớp
+✦ Auto-Recommend	✦ Tự động đề xuất
+✦ Load Offline Demo (Protein & DNA)	✦ Tải Demo Ngoại tuyến (Protein & DNA)
+✦ Recommend Best Design	✦ Đề xuất Thiết kế Tốt nhất

@@ -10279,3 +10279,1003 @@ You're all set — make ModelDive yours	Allt är klart — gör ModelDive till d
 Scroll left	Rulla åt vänster
 Scroll right	Rulla åt höger
 Open a model file or load the instant offline demo to explore this view right away.	Öppna en modellfil eller ladda offline-demon direkt för att utforska den här vyn genast.
+0% weights modified	0% vikter modifierade
+1 tensor at a time	1 tensor i taget
+1. Base language model	1. Basspråkmodell
+1. Data	1. Data
+1. Network & Optimiser	1. Nätverk & optimerare
+1. Token Embedding (h₀)	1. Token-inbäddning (h₀)
+100% private on-device streaming with token logprobs	100% privat strömning på enheten med token-logprobs
+2. Network	2. Nätverk
+2. RMSNorm (x̂)	2. RMSNorm (x̂)
+2. Training Dataset	2. Träningsdataset
+2. Training dataset	2. Träningsdataset
+3-D SEMANTIC MAP	3D SEMANTISK KARTA
+3-D Scans & Headset Sync	3D-skanningar & headsetsynk
+3-D UMAP SPACE	3D UMAP-RYMD
+3-D WEIGHT MRI	3D VIKT-MR
+3-D World edit	3D-världsredigering
+3-D scene edit	3D-scenredigering
+3-D structure edit	3D-strukturredigering
+3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.	3-bit får plats med större modeller på 8–12 GB-datorer; kombinera med imatrix för bäst kvalitet.
+3. Estimate & Monitor	3. Uppskatta & övervaka
+3. Optimise	3. Optimera
+3. Probe memory & speed	3. Testa minne & hastighet
+3. Q · K · V Projections	3. Q · K · V-projektioner
+4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	4-bit Hugging Face-mapp redo för transformers, vLLM och ModelDive.
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	4-bit Q4_K_M är #1 för vardagsbruk — ~70% mindre med minimal kvalitetsförlust.
+4. Attention Mix (A · V)	4. Attention-mix (A · V)
+4. Telemetry	4. Telemetri
+5-bit balances sharp reasoning with ~3× smaller model files.	5-bit balanserar skarpt resonemang med ~3× mindre modellfiler.
+5. SwiGLU Feed-Forward	5. SwiGLU Feed-Forward
+6-Stage Transformer Layer Walk	6-stegs genomgång av Transformer-lager
+6-bit is ideal for coding & math models when you want extra precision.	6-bit är perfekt för kod- & matematikmodeller när du vill ha extra precision.
+6. Layer Output (y = h₀ + Δ)	6. Lagerutdata (y = h₀ + Δ)
+7-Step Model Design Roadmap	7-stegs guide för modelldesign
+7-step guided wizard & auto-recommender	7-stegs guidad wizard & autorekommendation
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	8-bit Hugging Face-mapp — idealisk för snabb GPU-servering med vLLM / SGLang.
+8-bit keeps almost identical outputs while cutting RAM nearly in half.	8-bit behåller nästan identiska utdata och halverar nästan RAM-åtgången.
+95% CI & permutation p-values	95% KI & permutations-p-värden
+A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	En publikationsklar Metod & Resultat-sektion sammanställd direkt från dina loggade körningar. Växer automatiskt när du kör tester, prober och utvärderingar.
+ACTIVATION STEERING	AKTIVERINGSSTYRNING
+AI 3-D	AI 3D
+AUDIO & SPECTRUM	LJUD & SPEKTRUM
+Ablate or boost individual neurons to verify function	Ablatera eller förstärk enskilda neuroner för att verifiera funktion
+Access Hub & hosted inference	Access Hub & värdbaserad inferens
+Activation Health Monitor	Hälsoövervakare för aktiveringar
+Activation-aware · vLLM / TGI	Aktiveringsmedveten · vLLM / TGI
+Active / tok: {}	Aktiva / tok: {}
+Active token:	Aktiv token:
+Adapter Blueprint & Pre-Run Check	Adapterritning & förkontroll
+Adapter Matrix Blueprint	Ritning för adaptermatris
+Add Built-in Demo Model	Lägg till inbyggd demomodell
+Add case	Lägg till fall
+Add open model	Lägg till öppen modell
+Adjust temperature, top-p, system prompt, and context	Justera temperatur, top-p, systemprompt och kontext
+Admin	Admin
+After fine-tuning completes	Efter att finjustering slutförts
+Align DNA, RNA, or protein sequences with interactive DP tracing	Justera DNA-, RNA- eller proteinsekvenser med interaktiv DP-spårning
+Aligned Adapter	Justerad adapter
+All (13)	Alla (13)
+All architecture checks passed	Alla arkitekturkontroller godkända
+All cores	Alla kärnor
+All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM.	Alla sammanslagna modeller måste ha samma antal lager och dolda dimensioner. Strömmar tensor för tensor så att 70B-sammanslagningar får plats i bärbart RAM.
+AlphaFold · GFP (P42212)	AlphaFold · GFP (P42212)
+AlphaFold · Hemoglobin (P68871)	AlphaFold · Hemoglobin (P68871)
+AlphaFold · Insulin (P01308)	AlphaFold · Insulin (P01308)
+AlphaFold · Spike (P0DTC2)	AlphaFold · Spike (P0DTC2)
+AlphaFold · p53 (P04637)	AlphaFold · p53 (P04637)
+Amino Acid Sequence	Aminosyrasekvens
+App CPU	App-CPU
+App memory	Appminne
+Apple GPU	Apple GPU
+Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration.	Apple Silicon MLX 4-bit — ~4× mindre med Metal-acceleration i enhetligt minne.
+Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy.	Apple Silicon-inbyggd MLX 8-bit — snabba Metal-kärnor med nästintill originalnoggrannhet.
+Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately.	Gör reversibla viktändringar — lagerbeskärning, rangreduktion, riktad ablation eller LoRA-sammanslagning — och testa direkt.
+Architecture Designer edit	Arkitekturdesigner redigera
+Architecture Flow · {}	Arkitekturflöde · {}
+Ask AI about this screen	Fråga AI om denna vy
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	Fråga assistenten (⌘J) för att se prompter, verktygsanrop, cacheträffar & kostnader live — eller öppna ett exempelspår nu:
+Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · Inbäddningar
+Audit tensors, weights, safety & benchmark health	Granska tensorer, vikter, säkerhet & testhälsa
+Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	Granska den numeriska stabiliteten i varje tensor för att fånga korrupta kontrollpunkter, exploderande normer eller dåliga kvantiseringar.
+Auditable provenance report for reproducible research	Spårbar härkomstrapport för reproducerbar forskning
+Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)	Upptäcker automatiskt Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)
+Auto-grouped by evaluation type	Autogrupperad efter utvärderingstyp
+Auto-populates hardware metrics and benchmark tables	Fyller automatiskt i hårdvarumått och testtabeller
+Automated NaN, Inf, zero-row, and extreme-outlier checks	Automatiserade kontroller för NaN, Inf, nollrader och extrema avvikare
+Automated calibration, red-team, and quantization checks	Automatiserade kalibrerings-, red-team- och kvantiseringskontroller
+Automated edge-pruning circuit graph across layers	Automatiserad kretsgraf med kantbeskärning över lager
+Automatic RAM & VRAM pre-check prevents out-of-memory crashes	Automatisk förkontroll av RAM & VRAM förhindrar minneskrascher
+Automatic detection of induction & attention-sink heads	Automatisk detektering av induktions- & attention-sink-huvuden
+Automatic fidelity parity check enabled after export	Automatisk paritetskontroll aktiverad efter export
+Automatic k-means / HDBSCAN clustering & near-duplicate detection	Automatisk k-means / HDBSCAN-klustring & dubblettdetektering
+Available now	Tillgänglig nu
+B-DNA Double Helix	B-DNA-dubbelhelix
+BENCHMARKS & EVALS	TESTER & UTVÄRDERINGAR
+BLOCKS	BLOCK
+Back (⌘[)	Tillbaka (⌘[)
+Back to Quantise	Tillbaka till Kvantisera
+Back to {} (⌘[)	Tillbaka till {} (⌘[)
+Backprop · Gradients · AdamW	Backprop · Gradienter · AdamW
+Base FP16 / BF16 model…	Basmodell FP16 / BF16…
+Base W	Bas-W
+Base model (for TIES / DARE / Task)	Basmodell (för TIES / DARE / Task)
+Base vs Tuned	Bas vs finjusterad
+Base weights ready for low-rank adapters	Basvikter redo för lågrangsadaptrar
+Beginner-friendly walkthrough of backprop & LoRA updates	Nybörjarvänlig genomgång av backprop & LoRA-uppdateringar
+Best everyday balance (recommended)	Bästa vardagsbalansen (rekommenderas)
+Beta-barrel fluorescent tag	Fluorescerande beta-tunnmarkör
+Blend two or more models with Linear, SLERP, TIES or DARE	Blanda två eller fler modeller med Linear, SLERP, TIES eller DARE
+Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	Förgrena prompter, finjustera temperatur, slå ut lager och jämför kontrafaktiska genereringar sida vid sida.
+Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	Analysera prefill- vs avkodningslatens, minnesbandbreddsutnyttjande och beräkningsflaskhalsar per lager på din hårdvara.
+Browse Datasets view →	Bläddra i Dataset-vyn →
+Browse Input Model…	Bläddra efter indatamodell…
+Browse all registry building blocks	Bläddra bland alla byggblock i registret
+Browse every tensor's shape, dtype & distribution	Utforska varje tensors form, datatyp & fördelning
+Browse genomic reference tracks, aligned reads & variants	Bläddra i genomiska referensspår, justerade läsningar & varianter
+Browse model file…	Bläddra efter modellfil…
+Build from scratch	Bygg från grunden
+Built-in MMLU, GSM8K, HumanEval & custom task suites	Inbyggda MMLU-, GSM8K-, HumanEval- & anpassade testsviter
+Bump sensitive layers	Höj känsliga lager
+Burgers shocks · Navier–Stokes · FNO	Burgers stötvågor · Navier–Stokes · FNO
+Burgers' Equation · Interactive Shock Wave	Burgers ekvation · Interaktiv stötvåg
+CAUSAL ATTENTION	KAUSAL ATTENTION
+CAUSAL CIRCUITS	KAUSALA KRETSAR
+CAUSAL PATCHING	KAUSAL PATCHNING
+CLEAN & PROFILE	RENSA & PROFILERA
+CONCEPT RADAR	KONCEPTRADAR
+COUNTERFACTUAL LAB	KONTRAFAKTISKT LABB
+CPU CORES	CPU-KÄRNOR
+CPU Compute	CPU-beräkning
+CPU Cores & Topology	CPU-kärnor & topologi
+CPU only	Endast CPU
+Calibrated 4-bit · broad support	Kalibrerad 4-bit · brett stöd
+Captures full reproducible trace into Agent Lab & Paper Figures	Spelar in komplett reproducerbart spår i Agentlabb & Artikelfigurer
+Cast dtypes (BF16/F16/F32), split shards & edit metadata	Konvertera datatyper (BF16/F16/F32), dela shards & redigera metadata
+Cast → {}	Konvertera → {}
+Cast, Split & File Utilities	Konvertera, dela & filverktyg
+Causal Attention	Kausal Attention
+Chains Logit Lens, Attention, Patching & Probes automatically	Kedjar Logit Lens, Attention, Patchning & Prober automatiskt
+Change workspace, settings & models	Byt arbetsyta, inställningar & modeller
+Chart forecasts, loss surfaces & training dynamics	Rita prognoser, förlustytor & träningsdynamik
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	Chatta eller kör prompter helt offline med livesannolikheter för tokens, hastighet (tok/s) och interna tillstånd.
+Check for training-data memorisation & PII leakage	Kontrollera träningsdatamemorering & PII-läckage
+Checkpoint Resume	Återuppta från kontrollpunkt
+Chinchilla loss ~{}	Chinchilla-förlust ~{}
+Choose All on the left to see every recording.	Välj Alla till vänster för att se alla inspelningar.
+Choose ESM-2 Checkpoint Folder…	Välj ESM-2-kontrollpunktsmapp…
+Chosen vs Rejected	Vald vs avvisad
+Clamp or silence individual features to test causality	Lås eller tysta enskilda funktioner för att testa kausalitet
+Classic 76-aa regulatory fold	Klassiskt 76-aa-regleringsveck
+Clean & Deduplicate	Rensa & deduplicera
+Clean Dataset	Rensa dataset
+Clean vs corrupted activation restoration heatmap	Värmekarta för återställning av ren vs korrupt aktivering
+Clear head selection	Rensa val av huvuden
+Clear layer selection	Rensa val av lager
+Click Browse… above (or open a file in Datasets) to enable Estimate & Start.	Klicka på Bläddra… ovan (eller öppna en fil i Dataset) för att aktivera Uppskatta & Starta.
+Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.	Klicka på Bläddra… ovan för att välja en JSONL-, Parquet-, CSV- eller textfil.
+Click Browse… on the left or inspect a dataset in the Datasets view first.	Klicka på Bläddra… till vänster eller granska ett dataset i Dataset-vyn först.
+Click Browse… to choose a JSONL dataset file to enable Estimate & Start.	Klicka på Bläddra… för att välja en JSONL-datasetfil för att aktivera Uppskatta & Starta.
+Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	Klicka på Bläddra… för att välja en lokal JSONL-fil (chatt, Alpaca eller preferenspar).
+Click Open Model… on the left or grab a model from Model Zoo.	Klicka på Öppna modell… till vänster eller hämta en modell från Modellzoo.
+Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	Klicka på Rekommendera bästa design ovan för att automatiskt dimensionera lager, bredd, huvuden och inlärningstakt för din hårdvarubudget.
+Click Refresh below to re-probe GPUs	Klicka på Uppdatera nedan för att söka efter GPU:er igen
+Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Klicka på Slå på ovan för att starta ett lokalt krypterat WebXR-rum över Wi-Fi och USB.
+Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Klicka på valfritt dataset för att strömma de första raderna live från Hugging Face. Licenser och storlekar är ungefärliga.
+Click any deck, head, or neuron right inside the scene	Klicka på valfritt däck, huvud eller neuron direkt i scenen
+Click any head to knock it out or inspect full weights	Klicka på valfritt huvud för att slå ut det eller granska fullständiga vikter
+Click any high-error tensor here to step its precision upward.	Klicka på valfri tensor med högt fel här för att öka dess precision.
+Click any stage below to inspect its exact formula and vector values.	Klicka på valfritt steg nedan för att granska dess exakta formel och vektorvärden.
+Click any token to jump into Attention or Logit Lens	Klicka på valfri token för att hoppa till Attention eller Logit Lens
+Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	Klicka på valfritt ord, tryck på Spela eller dra i Temperatur för att se attention, RoPE-rotation och nästa ords odds reagera live.
+Client name, e.g. notebook or agent	Klientnamn, t.ex. notebook eller agent
+Close Ask AI panel	Stäng panelen Fråga AI
+Close split view	Stäng delad vy
+Color-coded subword boundaries with exact token IDs	Färgkodade delordsgränser med exakta token-ID:n
+Color-coded token surprise heatmap across your text	Färgkodad värmekarta för token-överraskning i din text
+Compact	Kompakt
+Compact MLX quantisation for running larger models on MacBooks.	Kompakt MLX-kvantisering för att köra större modeller på MacBooks.
+Compact for 8–16 GB Macs	Kompakt för 8–16 GB Mac-datorer
+Compact · fits tighter RAM	Kompakt · passar snävare RAM
+Compare Latest 2 Runs	Jämför de 2 senaste körningarna
+Compare Original vs Quantised	Jämför original vs kvantiserad
+Compare answers side by side on your eval prompts	Jämför svar sida vid sida på dina utvärderingsprompter
+Compare attention flow across different prompts	Jämför attention-flöde mellan olika prompter
+Compare history	Jämför historik
+Compare intermediate denoising steps interactively	Jämför mellanliggande brusreduceringssteg interaktivt
+Compare layer-by-layer residual stream drift per step	Jämför residualströmmens avdrift lager för lager per steg
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	Jämför lokal effekt och CO2 per 1M tokens mot API-prissättning över kvantiseringsnivåer och batchstorlekar.
+Compare math, code, and prose routing patterns	Jämför routningsmönster för matematik, kod och prosa
+Compare perplexity before and after quantization or edits	Jämför perplexitet före och efter kvantisering eller redigeringar
+Compare presets (click a row to apply)	Jämför förval (klicka på en rad för att tillämpa)
+Compare quantised vs original token distributions (KL, top-1, PPL)	Jämför kvantiserade vs ursprungliga tokenfördelningar (KL, top-1, PPL)
+Compare short-term vs long-term memory retention	Jämför kortsiktig vs långsiktig minnesbehållning
+Compare token efficiency across English, Arabic, and code	Jämför tokeneffektivitet för engelska, arabiska och kod
+Compare top-5 candidate probabilities across all layers	Jämför topp-5 kandidatsannolikheter över alla lager
+Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	Sammanställ arkitekturmetadata, testpoäng och hälsokontroller i ett transparent Markdown-kort som skiljer fakta från påståenden.
+Compress models to GGUF, MLX, or Hugging Face quantised formats	Komprimera modeller till GGUF, MLX eller kvantiserade Hugging Face-format
+Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation.	Komprimerar eller expanderar en befintlig PEFT-adapter till en ny målrang via exakt SVD-omfaktorisering.
+Compression Blueprint & Preset Guide	Komprimeringsritning & förvalsguide
+Computation graphs · GNNs · Attention DAG	Beräkningsgrafer · GNN:er · Attention DAG
+Compute Engine & Accelerators	Beräkningsmotor & acceleratorer
+Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	Beräkna kontrastiva konceptriktningar och justera styrningsstyrkan mjukt från −2× till +2× under generering.
+Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	Beräkna kryptografiska tensor-hashar, upptäck dolda pickle-nyttolaster och jämför beteendefingeravtryck mot basmodeller.
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	Beräkna leave-one-out- och gradientpåverkanspoäng som visar vilka prompt-tokens som hjälpte eller stjälpte valt utdata.
+Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	Beräknar trunkerad SVD av (Finjusterad − Bas) för att skapa en kompakt PEFT LoRA-adapter du kan dela eller byta vid körning.
+Confidence bands and multi-horizon quantile fans	Konfidensband och flernivå-kvantilsolfjädrar
+Confidence-gap membership-inference diagnostics	Diagnostik för konfidensgap vid medlemskapsinferens
+Configure Recipe →	Konfigurera recept →
+Connect model predictions back to dataset examples	Koppla modellprediktioner tillbaka till datasetexempel
+Connected to open model	Ansluten till öppen modell
+Conserved Orbit · HNN	Bevarad bana · HNN
+Contacts & Mutations	Kontakter & mutationer
+Context	Kontext
+Context window, hidden size, heads, and vocabulary specs	Kontextfönster, dold storlek, huvuden och vokabulärspecifikationer
+Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.	Konvertera valfri kvantiserad GGUF tillbaka till rena BF16 / F16 / F32 safetensors för finjustering eller sammanslagning.
+Core AI (4)	Kärn-AI (4)
+Core {}	Kärna {}
+Core {} · {} core	Kärna {} · {} kärna
+Crambin	Krambin
+Create & revoke client tokens	Skapa & återkalla klienttokens
+Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	Skapa en snabb 4-bitars GGUF- eller MLX-baslinje på fliken Kvantisera.
+Create client token	Skapa klienttoken
+Critical	Kritisk
+Cross-entropy loss · Perplexity · KL	Korsentropiförlust · Perplexitet · KL
+Curated step-by-step recipes for beginners & researchers	Kurerade steg-för-steg-recept för nybörjare & forskare
+Current	Nuvarande
+Curves & ckpts	Kurvor & ckpts
+Custom Design	Anpassad design
+DATA INFLUENCE	DATAPÅVERKAN
+DEEP MODEL DIAGNOSTICS	DJUP MODELLDIAGNOSTIK
+DNA double-strand break repair	Reparation av DNA-dubbelsträngsbrott
+DNA repair & oncology	DNA-reparation & onkologi
+Data Prep step	Dataförberedelsesteg
+Dataset Profile & Results	Datasetprofil & resultat
+Dataset audit, cleaning & BPE tokeniser	Datasetgranskning, rensning & BPE-tokeniserare
+Dataset file or folder	Datasetfil eller mapp
+Dataset selection changed	Datasetval ändrat
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	Avkoda residualströmmen efter varje transformerblock för att se tidiga gissningar skärpas till det slutgiltiga predicerade ordet.
+Decompose tangled neurons into clean concepts	Bryt ner intrasslade neuroner i rena koncept
+DeepMind AlphaFold	DeepMind AlphaFold
+Deoxyhemoglobin	Deoxihemoglobin
+Dequantise & Re-encode	Avkvantisera & koda om
+Detected	Upptäckt
+Deterministic SHA-256 weight fingerprints & base-model matching	Deterministiska SHA-256-viktfingeravtryck & basmodellmatchning
+Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt.	Upptäck den minimala delgrafen av attention-huvuden och MLP:er som samarbetar för att lösa en prompt.
+Discover what individual MLP neurons respond to	Upptäck vad enskilda MLP-neuroner reagerar på
+Disk-assisted	Diskassisterad
+Display & Selection	Visning & val
+Diverging positive & negative token impact bars	Divergerande positiva & negativa staplar för tokenpåverkan
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	Dra Temperatur, Top-k, RMSNorm ε och residualstyrning α live
+Drew–Dickerson dodecamer	Drew–Dickerson-dodekamer
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	Släpp valfri bild eller prompt för att granska patch-inbäddningar, cross-attention-kartor och stegvis diffusionsbrusreducering.
+ENERGY & COST	ENERGI & KOSTNAD
+ESM-2 Protein Language Model Studio	ESM-2 Studio för proteinspråkmodeller
+ESM-2 Transformer	ESM-2 Transformer
+EVIDENCE MODEL CARD	EVIDENSBASERAT MODELLKORT
+EXL2 measures every block to allocate extra bits where accuracy matters most.	EXL2 mäter varje block för att fördela extra bitar där noggrannheten är som viktigast.
+Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	Varje registrerad körning behåller sitt dataset, sina hyperparametrar och sin PEFT-adaptersökväg.
+Each transformer block	Varje transformerblock
+Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	Redigera GGUF-chattmallar, modellmetadatanycklar eller ta bort/byt namn på tensorer utan att röra råa viktvärden.
+Edit prompts, weights & sampling to test what-ifs	Redigera prompter, vikter & sampling för att testa scenarier
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	Redigeringar, layoutbyten, inställningsändringar och receptsteg sparas här för Ångra / Gör om.
+Elevated	Förhöjd
+Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	Bädda in text, tabeller eller bilder i interaktiva 3D-UMAP/PCA-kluster för att hitta dubbletter, avvikare och etikettbrus.
+Embedding spaces · RMSNorm · Steering	Inbäddningsrymder · RMSNorm · Styrning
+Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	Aktivera utvecklarläge en gång; ModelDive vidarebefordrar adb automatiskt — öppna http://localhost:47801 i headsetet.
+End-to-End Training Pipeline	End-to-end-träningspipeline
+Entry	Post
+Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	Uppskatta RAM/VRAM-passform över målenheter och generera körklara recept för lokal server, Docker eller edge-driftsättning.
+Estimate power draw, carbon footprint & cloud cost	Uppskatta effektförbrukning, koldioxidavtryck & molnkostnad
+Estimate probes memory & ms/step; Start switches straight to the Live Monitor.	Uppskatta testar minne & ms/steg; Starta växlar direkt till Live-övervakaren.
+Estimate runs 1 forward + backward step ({} steps planned) and checks your {} RAM guard.	Uppskatta kör 1 framåt- + bakåtsteg ({} steg planerade) och kontrollerar din {}-RAM-gräns.
+Estimated 4-bit (Q4_K_M) fit & generation speed at 4K context on this machine.	Uppskattad 4-bit (Q4_K_M)-passform & genereringshastighet vid 4K kontext på denna dator.
+Eval set name	Namn på utvärderingsset
+Eval sets	Utvärderingsset
+Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side.	Varje Recept- och Finjusteringskörning loggas automatiskt här med sin förlustkurva, valideringsmått och sparade kontrollpunkter så att du kan jämföra experiment sida vid sida.
+Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	Varje träningskörning, kvantisering, test eller skanning fångas automatiskt så att du kan skrubba, jämföra och exportera.
+Exact	Exakt
+Exact & fuzzy verbatim extraction testing	Exakt & suddig ordagrann extraheringstestning
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	Exakta aktiva parametrar, KV-byte per token och FLOPs vid 1K / 32K kontext
+Exact per-tensor histograms, NaN/Inf scans, and norms	Exakta histogram per tensor, NaN/Inf-skanningar och normer
+Exact tensor dimensions and parameter counts per block	Exakta tensordimensioner och parameterantal per block
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	Exakt genomströmning (tok/s), tid till första token & RAM-telemetri
+Exceeds	Överskrider
+Exceeds RAM	Överskrider RAM
+Execute inference & jobs	Kör inferens & jobb
+Execution	Körning
+Expected format for this family	Förväntat format för denna familj
+Experiment Ledger & Side-by-Side Comparator	Experimentlogg & sidojämförelse
+Experiment Ledger (pick up to 2)	Experimentlogg (välj upp till 2)
+Expert utilization heatmap & dead-expert alerts	Värmekarta för expertutnyttjande & varningar om döda experter
+Explore Cora, MUTAG, and custom graph checkpoints	Utforska Cora-, MUTAG- och anpassade grafkontrollpunkter
+Explore Model Zoo	Utforska Modellzoo
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	Utforska ett helt rumsligt torn av inbäddningar, attention-huvuden, MLP:er och levande aktiveringshissar — även i VR/AR.
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	Utforska hur AI-modeller beräknar — interaktiva formler, stegvis lagermatematik, kärnkoncept och fysikinformerade nätverk.
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	Utforska hur finjustering uppdaterar viktdelrum, förskjuter tokensannolikheter och omformar intern geometri steg för steg.
+Explore how the model groups concepts in space	Utforska hur modellen grupperar koncept i rymden
+Explore next	Utforska härnäst
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	Utforska aktiveringar av glesa autokodare (SAE) som isolerar monosemantiska idéer rent per token.
+Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	Utforska tal-till-text-justeringar, neurala text-till-tal-melframar eller sonifiera modellaktiveringar i realtid.
+Export PyTorch	Exportera PyTorch
+Export a merged checkpoint or Q8_0 GGUF file	Exportera en sammanslagen kontrollpunkt eller Q8_0 GGUF-fil
+Export audio clips and spectral diagnostics	Exportera ljudklipp och spektraldiagnostik
+Export interactive HTML replays, animated GIFs, CSV & JSON	Exportera interaktiva HTML-uppspelningar, animerade GIF:ar, CSV & JSON
+Export modified checkpoints to GGUF or Safetensors	Exportera modifierade kontrollpunkter till GGUF eller Safetensors
+Export publication-grade plots and tables	Exportera publikationsklara diagram och tabeller
+Export reproducible scores straight to Paper Figures	Exportera reproducerbara poäng direkt till Artikelfigurer
+Export standalone HTML replays or inspect live 3-D curves inside VR / AR.	Exportera fristående HTML-uppspelningar eller granska live 3D-kurvor i VR / AR.
+Export statistically sound tables straight to Paper mode	Exportera statistiskt säkrade tabeller direkt till Artikelläge
+Exportable CLI, Docker & Ollama-ready run commands	Exporterbara CLI-, Docker- & Ollama-klara körkommandon
+Extract concept vectors from positive & negative examples	Extrahera konceptvektorer från positiva & negativa exempel
+FNO rollout	FNO-utrullning
+Fast	Snabb
+Fast & balanced (recommended)	Snabb & balanserad (rekommenderas)
+Fast NVIDIA Hopper/Ada · high fidelity	Snabb NVIDIA Hopper/Ada · hög trohet
+Fast pairs rotate further with m	Snabba par roterar längre med m
+Fidelity Comparison Setup	Konfiguration av trohetsjämförelse
+File Byte Map	Filbytekarta
+File Metadata ({} keys)	Filmetadata ({} nycklar)
+Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time.	Filtrera alla viktmatriser i kontrollpunkten, jämför parameterstorlekar och rita värdehistogram i realtid.
+Filter noisy rows, remove duplicates & write train.jsonl / val.jsonl.	Filtrera brusiga rader, ta bort dubbletter & skriv train.jsonl / val.jsonl.
+Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'.	Hitta vilka lager, huvuden, neuroner och funktioner som tänds för valfritt koncept som 'ärlighet', 'Python' eller 'huvudstäder'.
+Fine-tune LLM →	Finjustera LLM →
+Fine-tuned	Finjusterad
+Fits comfortably	Får gott om plats
+Fly slice-by-slice through neural weights in 3-D	Flyg skiva för skiva genom neurala vikter i 3D
+Fly through your dataset as a 3-D point cloud	Flyg genom ditt dataset som ett 3D-punktmoln
+Focus entropy H = {} nats	Fokusentropi H = {} nats
+Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	Viker in lågrangs-PEFT-adaptrar (B × A) direkt i basvikterna W så att den sammanslagna modellen körs överallt utan inferenskostnad.
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	Följ hastighet för dolda tillstånd, entropi och lagerkonfidens över varje genererad token på en synkroniserad tidslinje.
+Forward (⌘])	Framåt (⌘])
+Forward FLOPs	Framåt-FLOPs
+Forward to {} (⌘])	Framåt till {} (⌘])
+Fourier Modes	Fouriermoder
+Free now	Ledigt nu
+Frozen Base (4-bit)	Fryst bas (4-bit)
+Frozen Base W	Fryst bas-W
+Frozen Reference	Fryst referens
+Full 3-D architectural tower from input to logits	Komplett 3D-arkitekturtorn från indata till logits
+Full float	Helflyttal (F32)
+Full layer × head grid with instant pattern thumbnails	Fullständigt lager × huvud-rutnät med omedelbara mönsterminiatyrer
+Full precision	Full precision
+Full undo/redo pipeline that exports to standalone pandas code	Komplett ångra/gör om-pipeline som exporterar till fristående pandas-kod
+GFP Fluorophore	GFP-fluorofor
+GGUF / Safetensors	GGUF / Safetensors
+GGUF or safetensors file/folder…	GGUF- eller safetensors-fil/mapp…
+GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	GGUF-kvantiserade tensorer avkvantiseras; safetensors kodas om. Ange en uppdelad mapp för att slå samman shards, eller ställ in shard-storlek under Avancerat för att dela.
+GPU + Neural Ready	GPU + Neural redo
+GPU ACCELERATOR	GPU-ACCELERATOR
+GPU Accelerated	GPU-accelererad
+GPU Compute Cores	GPU-beräkningskärnor
+GPU load	GPU-belastning
+GPU · DEDICATED	GPU · DEDIKERAD
+GPU · UNIFIED	GPU · ENHETLIGT
+GRAPH & NETWORK	GRAF & NÄTVERK
+GUIDED WORKFLOWS	GUIDADE ARBETSFLÖDEN
+Generate a verified, measurement-backed Model Card	Generera ett verifierat, mätbaserat modellkort
+Generate verifiable privacy summaries for Model Cards	Generera verifierbara integritetssammanfattningar för modellkort
+Generations, Confusion & Checkpoints	Genereringar, förväxlingsmatris & kontrollpunkter
+Go back (⌘[)	Gå bakåt (⌘[)
+Go forward (⌘])	Gå framåt (⌘])
+Go to Fidelity	Gå till Trohet
+Goal-Based Architecture Recommender	Målbaserad arkitekturrekommendator
+Gold-standard causal proof for mechanistic interpretability	Guldstandard för kausalt bevis inom mekanistisk tolkningsbarhet
+Guardian of the genome	Genomets väktare
+HEAD SPECIALISATION	HUVUDSPECIALISERING
+HTTP	HTTP
+HTTPS	HTTPS
+Half float	Halvflyttal (F16)
+Hamiltonian NNs · Energy conservation	Hamiltonska NN · Energibevarande
+Hardware Fit & Training Time	Hårdvarupassform & träningstid
+Hardware memory & throughput sizing across GPUs and CPUs	Dimensionering av hårdvaruminne & genomströmning över GPU:er och CPU:er
+Hardware roofline comparison against your CPU/GPU peak	Roofline-jämförelse mot din CPU/GPU:s topprestanda
+Hardware-accelerated compute active	Hårdvaruaccelererad beräkning aktiv
+Head → {}	Huvud → {}
+Headset mode off · No app install needed	Headsetläge av · Ingen appinstallation krävs
+Healthy	Frisk
+Heat Flow · PINN	Värmeflöde · PINN
+Heat PINNs · Softmax Boltzmann temp	Värme-PINN:er · Softmax Boltzmann-temp
+Hemoglobin Beta	Hemoglobin Beta
+High Quality	Hög kvalitet
+High fidelity · great for coding	Hög trohet · utmärkt för kodning
+High-Speed	Höghastighet
+Higher chosen reward	Högre belöning för vald
+Highlight weight outliers, rank structure, and sparsity	Markera viktavvikare, rangstruktur och gleshet
+History — visited views, actions & runs	Historik — besökta vyer, åtgärder & körningar
+History — visited views, actions & saved runs (⇧⌘H)	Historik — besökta vyer, åtgärder & sparade körningar (⇧⌘H)
+Hot-swap in Chat	Växla direkt i Chatt
+Hover explanations	Hovringsförklaringar
+Hover explanations → Off	Hovringsförklaringar → Av
+Hover explanations → On	Hovringsförklaringar → På
+How Fidelity Verification Works	Så fungerar trohetsverifiering
+How neural networks learn laws of physics (heat flow, waves, energy conservation) instead of just memorising training points. Drag Time or Viscosity to test each law live.	Hur neurala nätverk lär sig fysikens lagar (värmeflöde, vågor, energibevarande) istället för att bara memorera träningspunkter. Dra Tid eller Viskositet för att testa varje lag live.
+How to connect in 3 steps	Anslut i 3 steg
+How to get started	Kom igång
+Human Insulin	Humant insulin
+Hybrid cores	Hybridkärnor
+Idle	Inaktiv
+Import Claude Code or OpenTelemetry traces in one click	Importera Claude Code- eller OpenTelemetry-spår med ett klick
+Input File	Indatafil
+Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	Granska 3D-strukturer från AlphaFold & PDB, justera DNA/proteinsekvenser, utforska fylogenier och bläddra i genom — 100% lokalt.
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	Granska BPE / WordPiece-sammanslagningar, token-ID:n, byte-effektivitet och kantfall som siffror, kod och icke-latinska skriftsystem.
+Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	Granska Graph Neural Networks, rekommendationssystem och live-lageraktiveringar som propagerar kant för kant.
+Inspect ViT, CLIP, VLM, and diffusion trajectories	Granska ViT, CLIP, VLM och diffusionsbanor
+Inspect any generated token in Attention or Logit Lens	Granska valfri genererad token i Attention eller Logit Lens
+Inspect document lengths, exact/near duplicates, scripts & token count.	Granska dokumentlängder, exakta/nära dubbletter, skriftsystem & tokenantal.
+Inspect each node's causal contribution interactively	Granska varje nods kausala bidrag interaktivt
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	Granska varje block, residual-skip-koppling, normalisering och tensorform som flödar genom den öppna modellen.
+Inspect every spec & parameter at a glance	Granska varje specifikation & parameter i ett ögonkast
+Inspect feature co-occurrence and polysemanticity	Granska funktionssamförekomst och polysemantik
+Inspect image patches, vision attention & denoising	Granska bildpatchar, syn-attention & brusreducering
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	Granska interaktiva attention-värmekartor och token-till-token-bågar över varje lager och attention-huvud.
+Inspect internal layers where refusal decisions fire	Granska interna lager där vägransbeslut utlöses
+Inspect live 3-D curves directly inside VR / WebXR headsets	Granska live 3D-kurvor direkt i VR / WebXR-headset
+Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	Granska saknade värden, filtrera avvikare, deduplicera rader och exportera varje steg som ett rent, reproducerbart Python-recept.
+Inspect model, views & snapshots	Granska modell, vyer & ögonblicksbilder
+Inspect node embeddings, neighborhood weights, and scores	Granska nodinbäddningar, grannskapsvikter och poäng
+Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	Granska råa tensorfördelningar, numerisk hälsa, kvantiseringstrohet, integritetsrisker och testpoäng.
+Inspect symbol:	Granska symbol:
+Instant column histograms, nulls, and data-quality checks	Omedelbara kolumnhistogram, null-värden och datakvalitetskontroller
+Instant memory-fit check for your CPU and GPU	Omedelbar minneskontroll för din CPU och GPU
+Instant pass/warn/fail scorecard across the model	Omedelbart styrkort (godkänt/varning/underkänt) för hela modellen
+Instantly see exact improvements in val_loss, accuracy, speed, and step count.	Se omedelbart exakta förbättringar i val_loss, noggrannhet, hastighet och antal steg.
+Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	Interaktiv 3D-molekylvisare, AlphaFold pLDDT, PAE & kontakter
+Interactive 3-D orbit over semantic concept neighborhoods	Interaktiv 3D-bana över semantiska konceptgrannskap
+Interactive 3-D volumetric scan through every layer	Interaktiv volymetrisk 3D-skanning genom varje lager
+Interactive Reference Transformer · Click any block or coloured symbol	Interaktiv referenstransformer · Klicka på valfritt block eller färgad symbol
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	Interaktiv steg-för-steg-sandlåda · 4-tokens Transformer-lager
+Interactive block hierarchy from embeddings to output head	Interaktiv blockhierarki från inbäddningar till utdatahuvud
+Interactive causal attention heatmap with live hover weights	Interaktiv kausal attention-värmekarta med live-hovringsvikter
+Interactive live strength slider with instant output diff	Interaktivt live-styrreglage med omedelbar utdatadiff
+Interactive node-edge message-passing animation	Interaktiv animering av meddelandeutbyte mellan noder och kanter
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	Interaktiva genomgångar, kärnkoncept och snabba steg för varje vy i ModelDive — anpassat efter din nivå.
+Issued tokens ({})	Utfärdade tokens ({})
+Jump straight into Datasets 3-D or Data Prep to clean	Hoppa direkt till Dataset 3D eller Dataförberedelse för att rensa
+KL Divergence (< 0.05 = Excellent)	KL-divergens (< 0.05 = Utmärkt)
+KV-cache growth curve across long context lengths	KV-cachens tillväxtkurva över långa kontextlängder
+Keep most tensors small (4-bit) while upgrading only the sensitive ones	Håll de flesta tensorer små (4-bit) medan du bara uppgraderar de känsliga
+Key concepts	Kärnkoncept
+LATENCY PROFILER	LATENSPROFILERARE
+LAYER GRAPH	LAGERGRAF
+LAYER-BY-LAYER ODDS	ODDS LAGER FÖR LAGER
+LEARNING DYNAMICS	INLÄRNINGSDYNAMIK
+LINEAR PROBES	LINJÄRA PROBER
+LIVE AGENT DAG	LIVE AGENT-DAG
+LIVE INFERENCE	LIVE-INFERENS
+LIVE NEURAL GALAXY	LIVE NEURAL GALAX
+LLM Fine-tune Studio	Studio för LLM-finjustering
+LLM tok/s ceiling	Tak för LLM tok/s
+LOCAL DEPLOYMENT	LOKAL DRIFTSÄTTNING
+LaTeX	LaTeX
+Language → {}	Språk → {}
+Lasso any cluster to inspect, export, or clean in Data Prep	Markera valfritt kluster med lasso för att granska, exportera eller rensa i Dataförberedelse
+Layer Gradient & Update Heatmaps	Värmekartor för lagergradienter & uppdateringar
+Layer drop, SVD rank compression & abliteration tools	Verktyg för lagerborttagning, SVD-rangkomprimering & abliterering
+Layer → {}	Lager → {}
+Layer-by-layer held-out probe accuracy with 95% CI	Testnoggrannhet för linjär prob lager för lager med 95% KI
+Layout → Advanced	Layout → Avancerad
+Layout → Simple	Layout → Enkel
+Learning guides → Off	Inlärningsguider → Av
+Learning guides → On	Inlärningsguider → På
+Learns preference margin	Lär sig preferensmarginal
+Live Math Lab	Live-matematiklabb
+Live Merge Topology	Live sammanslagningstopologi
+Live RAM breakdown	Live RAM-uppdelning
+Live SVD decay curves and effective rank of attention matrices W_Q and W_O	Live SVD-avklingningskurvor och effektiv rang för attention-matriser W_Q och W_O
+Live Telemetry Ready	Live-telemetri redo
+Live Training Monitor	Live träningsövervakare
+Live attention beams connecting context to each guess	Levande attention-strålar som kopplar kontext till varje gissning
+Live comparison of Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), and Burgers' exact viscous shock.	Live-jämförelse av fysikinformerade neurala nätverk (PINN), Fourier Neural Operators (FNO), hamiltonska nätverk (HNN) och Burgers exakta viskösa stötvåg.
+Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB	Live-förlust, gradient ∂L/∂z, momentumuppdatering och kvantiserings-SQNR i dB
+Live min/max, mean, std-dev & outlier histograms	Live min/max, medel, standardavvikelse & avvikarhistogram
+Live monitor	Live-övervakare
+Live node-and-wire trace of prompts, models, tools & verdicts	Live nod-och-tråd-spår av prompter, modeller, verktyg & utslag
+Live pace changed	Live-tempo ändrat
+Live router probability paths from tokens to top-k experts	Live-sannolikhetsvägar i routern från tokens till topp-k-experter
+Live scrolling waveform & mel-spectrogram visualization	Live rullande vågform & mel-spektrogramvisualisering
+Live state norm & decay half-life per recurrent channel	Live tillståndsnorm & halveringstid för avklingning per rekurrent kanal
+Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	Live-strömmande PCA-, UMAP- & t-SNE-projektioner upp till 100K+ rader
+Live system telemetry, GPU accelerators, memory bandwidth, and local AI model capacity on this computer.	Live-systemtelemetri, GPU-acceleratorer, minnesbandbredd och lokal AI-modellkapacitet på denna dator.
+Live · {} · {} watching	Live · {} · {} tittar
+LoRA & alignment	LoRA & anpassning
+LoRA A, B	LoRA A, B
+LoRA Adapter Toolkit	LoRA-adapterverktygslåda
+LoRA B·A	LoRA B·A
+Load	Läs in
+Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live.	Läs in flera kontrollpunkter samtidigt, skicka en gemensam prompt och jämför hastighet, kvalitet och KV-cache live.
+Loaded: {}	Inläst: {}
+Local AI Model Capacity	Lokal AI-modellkapacitet
+Local fine-tuning	Lokal finjustering
+Local vs cloud API break-even cost calculator	Kalkylator för brytpunkt mellan lokal körning och moln-API
+Local-First Molecular & Genomics Studio	Lokal-först molekyl- & genomikstudio
+Log₁₀ gradient norms and Δw/w ratios across every layer over time.	Log₁₀ gradientnormer och Δw/w-kvoter över varje lager över tid.
+Loss & Validation Curves	Förlust- & valideringskurvor
+Lossless	Förlustfri
+MEMORY BANDWIDTH	MINNESBANDBREDD
+MEMORY HEALTH	MINNESHÄLSA
+MODEL BLUEPRINT	MODELLRITNING
+MOE ROUTER	MOE-ROUTER
+Mamba SSMs · RNNs · Diffusion ODEs	Mamba SSM:er · RNN:er · Diffusions-ODE:er
+Map every attention head's role across all layers	Kartlägg varje attention-huvuds roll över alla lager
+Markdown	Markdown
+Mass conserved: {} → {} (40 steps)	Massa bevarad: {} → {} (40 steg)
+Max shard size (optional)	Max shard-storlek (valfritt)
+Measure Fidelity	Mät trohet
+Measure accuracy, speed & reasoning on real tasks	Mät noggrannhet, hastighet & resonemang på verkliga uppgifter
+Measure cosine similarity and nearest-neighbor words	Mät cosinuslikhet och närmaste grannord
+Measure faithfulness vs sparsity of discovered subgraphs	Mät trogenhet vs gleshet för upptäckta delgrafer
+Measure fidelity	Mät trohet
+Measure which input words drove the final answer	Mät vilka indataord som drev det slutliga svaret
+Measurements captured on this machine	Mätningar fångade på denna dator
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	Mäter hur långt den kvantiserade sannolikhetsfördelningen för nästa token driver från fullprecisionsmodellen.
+Memory & Speed Breakdown	Minnes- & hastighetsuppdelning
+Memory budget: {} / {} committed · {} free now	Minnesbudget: {} / {} allokerat · {} ledigt nu
+Memory guard	Minnesvakt
+Merge & GGUF	Slå samman & GGUF
+Merge Models	Slå samman modeller
+Merge algorithm	Sammanslagningsalgoritm
+Merge, extract, or resize PEFT LoRA adapters	Slå samman, extrahera eller ändra storlek på PEFT LoRA-adaptrar
+Merged	Sammanslagen
+Merged W'	Sammanslagen W'
+Merged safetensors path…	Sökväg för sammanslagna safetensors…
+Metabolic peptide hormone	Metaboliskt peptidhormon
+Metric Comparison	Mätvärdesjämförelse
+Metric Delta Diffs	Mätvärdesdiffar (Delta)
+Mixed-Bit	Blandad bitbredd
+Model MRI 3-D edit	Modell-MR 3D redigera
+Model Merge Recipe	Recept för modellsammanslagning
+ModelDive	ModelDive
+ModelDive CPU	ModelDive CPU
+Modify	Ändra
+Multi-core SIMD CPU compute	Flerkärnig SIMD CPU-beräkning
+NPU Compute Array	NPU-beräkningsmatris
+NUMERICAL HEALTH	NUMERISK HÄLSA
+Near-Lossless	Nästintill förlustfri
+Near-lossless Apple Silicon	Nästintill förlustfri Apple Silicon
+Near-lossless · largest	Nästintill förlustfri · störst
+Nearest-neighbor & influence matching against your dataset	Närmaste granne- & påverkanmatchning mot ditt dataset
+Network & Training Recipe	Nätverks- & träningsrecept
+Neural Engine Array	Neural Engine-matris
+Next-token sampling · Top-k · Routing	Sampling av nästa token · Top-k · Routning
+Next-word odds after "{}"	Odds för nästa ord efter "{}"
+No data open yet	Ingen data öppen ännu
+No dataset mapped yet	Inget dataset mappat ännu
+No dedicated GPU detected — running on multi-core CPU SIMD.	Ingen dedikerad GPU upptäckt — kör på flerkärnig CPU SIMD.
+No discrete or integrated GPU detected; inference runs on CPU SIMD.	Ingen diskret eller integrerad GPU upptäckt; inferens körs på CPU SIMD.
+No extra models loaded yet	Inga extra modeller inlästa ännu
+No gradient updates	Inga gradientuppdateringar
+No language model open yet	Ingen språkmodell öppen ännu
+No recorded measurements yet	Inga registrerade mätningar ännu
+No recordings match this filter	Inga inspelningar matchar detta filter
+No test cases yet — click + Add case above to build your eval suite.	Inga testfall ännu — klicka på + Lägg till fall ovan för att bygga din utvärderingssvit.
+Node Pipeline edit	Nodpipeline redigera
+Non-destructive weight edits with live before/after diff	Icke-destruktiva viktändringar med live före/efter-diff
+None attached	Ingen ansluten
+Normal	Normal
+Not detected	Ej upptäckt
+Nothing to redo (⇧⌘Z)	Inget att göra om (⇧⌘Z)
+Nothing to undo (⌘Z)	Inget att ångra (⌘Z)
+Nudge behavior live without retraining a single weight	Justera beteende live utan att träna om en enda vikt
+Observe how steering shifts probabilities across layers	Observera hur styrning förskjuter sannolikheter över lager
+One AdamW Training Step	Ett AdamW-träningssteg
+One-click OpenAI-compatible local endpoint & MCP launch	OpenAI-kompatibel lokal slutpunkt & MCP-start med ett klick
+One-click export to clean Markdown for Hugging Face	Export med ett klick till ren Markdown för Hugging Face
+One-click jump into Model MRI or Edit surgery	Hopp med ett klick till Modell-MR eller Redigera kirurgi
+Open 3-D Structure studio & pLDDT viewer	Öppna 3D-strukturstudio & pLDDT-visare
+Open Ask AI panel	Öppna panelen Fråga AI
+Open Benchmark	Öppna Benchmark
+Open Datasets 3-D	Öppna Dataset 3D
+Open Fine-Tune & Train	Öppna Finjustera & Träna
+Open Model (Full)	Öppna modell (Full)
+Open Model Zoo	Öppna Modellzoo
+Open Model…	Öppna modell…
+Open Quantise & Convert	Öppna Kvantisera & Konvertera
+Open a language model above to enable Estimate & Start.	Öppna en språkmodell ovan för att aktivera Uppskatta & Starta.
+Open a language model and pick a dataset file to enable Estimate & Start.	Öppna en språkmodell och välj en datasetfil för att aktivera Uppskatta & Starta.
+Open a local GGUF / safetensors model or grab one from Model Zoo.	Öppna en lokal GGUF / safetensors-modell eller hämta en från Modellzoo.
+Open a model file or folder (⌘O)	Öppna en modellfil eller mapp (⌘O)
+Open a model to unlock {}	Öppna en modell för att låsa upp {}
+Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	Öppna en textmodell för att köra tänk-om-interventioner i realtid direkt på vikter, normer, sampling och LoRA-adaptrar.
+Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	Öppna valfri lokal modell för att beräkna exakta parameterformler, FLOPs, viktspektra och Jakobian-känslighet.
+Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB	Öppna lokala biofiler & bläddra i AlphaFold DB, RCSB PDB och UniProtKB
+Open your headset's browser, scan the QR code, or type the short local URL.	Öppna headsetets webbläsare, skanna QR-koden eller skriv in den korta lokala URL:en.
+Opens with any model	Öppnas med valfri modell
+Operation	Åtgärd
+Optimisation & Info (2)	Optimering & Info (2)
+Optimiser · Batch	Optimerare · Batch
+Original full-precision model…	Ursprunglig fullprecisionsmodell…
+Original model files are never modified in place — ModelDive always writes a clean copy.	Ursprungliga modellfiler ändras aldrig på plats — ModelDive skriver alltid en ren kopia.
+Original p(token)	Ursprunglig p(token)
+Other apps & OS	Andra appar & OS
+Other apps use most RAM — close tabs for big models	Andra appar använder mest RAM — stäng flikar för stora modeller
+Output File	Utdatafil
+Output folder…	Utdatamapp…
+Output format	Utdataformat
+Output path…	Utdatasökväg…
+Output: {}	Utdata: {}
+Overlay Loss Curves	Överlagra förlustkurvor
+Oxygen transport globin	Syretransporterande globin
+PARALLEL ENGINES	PARALLELLA MOTORER
+PDB · 1BNA (DNA Helix)	PDB · 1BNA (DNA-helix)
+PDE Residual	PDE-residual
+PDE collocation residuals, exact Fourier mode decay R_k, symplectic leapfrog vs explicit Euler energy drift, and dimensional homogeneity verification.	PDE-kollokationsresidualer, exakt Fouriermodsavklingning R_k, symplektisk leapfrog vs explicit Euler-energiavdrift och verifiering av dimensionshomogenitet.
+PDE error map (x vs t)	PDE-felkarta (x vs t)
+PEFT safetensors	PEFT safetensors
+PERPLEXITY SCAN	PERPLEXITETSSKANNING
+PINN net	PINN-nät
+PRIVACY AUDIT	INTEGRITETSGRANSKNING
+PROCESSOR	PROCESSOR
+PROVENANCE & TRUST	HÄRKOMST & TILLIT
+PUBLICATION TABLES	PUBLIKATIONSTABELLER
+Package & serve this model anywhere cleanly	Paketera & servera denna modell rent var som helst
+Parameter & FLOP equations	Parameter- & FLOP-ekvationer
+Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	Uppdelning av parameter- & precisionsfotavtryck (FP16, BF16, Q4_K)
+Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet, CSV, JSONL eller ren text · höger ruta begränsar radantal
+Patch Header	Patch-rubrik
+Pause, resume, or unload any model independently	Pausa, återuppta eller avlasta valfri modell oberoende
+Peak activation trace across your prompt tokens	Toppaktiveringsspår över dina prompt-tokens
+Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	Maximal minnesbandbredd sätter övre gränsen för tokengenereringshastighet (tok/s) i lokala LLM:er.
+Peak {}	Topp {}
+Peak {} GB	Topp {} GB
+Peak {}%	Topp {}%
+Per-Tensor Mixed Precision Tuner	Blandprecisionsjusterare per tensor
+Per-Tensor Sensitivity Map	Känslighetskarta per tensor
+Per-block compression error, speed (tok/s), and perplexity traces.	Komprimeringsfel, hastighet (tok/s) och perplexitetsspår per block.
+Per-layer compute & memory-bandwidth bottleneck breakdown	Flaskhalsuppdelning per lager för beräkning & minnesbandbredd
+Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	Varningsstaplar per lager för medelvärde, spridning och döda neuroner (≤ 0).
+Per-layer weight norm & dynamic range diagnostics	Diagnostik per lager för viktnorm & dynamiskt omfång
+Permissions & scopes	Behörigheter & omfång
+Permutation & control-baseline p-value verification	Verifiering av permutations- & kontrollbaslinjens p-värde
+Phylogenetic Tree (Neighbor-Joining / Newick)	Fylogenetiskt träd (Neighbor-Joining / Newick)
+Physics & Symmetry (4)	Fysik & Symmetri (4)
+Physics-Informed AI Lab	Fysikinformerat AI-labb
+Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas.	Välj Körning A och Körning B till vänster för att överlagra deras förlustkurvor och granska exakta mätvärdesdiffar.
+Pick a local safetensors folder or .gguf file above	Välj en lokal safetensors-mapp eller .gguf-fil ovan
+Pick a model to inspect exact per-tensor sizes and memory estimates.	Välj en modell för att granska exakta tensorstorlekar och minnesuppskattningar.
+Pick any two runs (A vs B) to plot training & validation curves on the same axes.	Välj två valfria körningar (A vs B) för att rita tränings- & valideringskurvor på samma axlar.
+Pinpoint prompt phrases that cause wrong answers	Peka ut promptfraser som orsakar felaktiga svar
+Pinpoint the exact layer & token that flips the answer	Peka ut exakt vilket lager & vilken token som vänder svaret
+Pinpoint where every millisecond & megabyte goes	Peka ut vart varje millisekund & megabyte tar vägen
+Pinpoint where hallucinations or late flips happen	Peka ut var hallucinationer eller sena omsvängningar sker
+Plenty of headroom for local models	Gott om utrymme för lokala modeller
+Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.	Peka Indata mot en mapp med flera shards för att slå samman, eller ange en shard-gräns (t.ex. 4G) i Avancerat läge.
+Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally.	Peka mot valfri lokal ESM-2 safetensors-mapp (config.json, model.safetensors, vocab.txt) — körs 100% lokalt.
+Point, pinch, scale, and walk around live 3-D neural towers	Peka, nyp, skala och gå runt live 3D-neurala torn
+Policy + LoRA (r={})	Policy + LoRA (r={})
+Predict residue contacts & mutational effects with ESM-2	Prediktera restkontakter & mutationseffekter med ESM-2
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	Tryck på Gå in i VR eller AR. Avtryckare/nyp väljer lager & tokens; vänster spak går, höger svänger.
+Probe Statistics	Probstatistik
+Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	Testa modellen med fientliga prompter, gränstester och konsistenskontroller för att mäta säkerhet före driftsättning.
+Profile a real model on this hardware	Profilera en riktig modell på denna hårdvara
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	Profilera valfri neurons avfyrningsmönster över tokens, mest aktiverande kontexter och nedströms effekt på utdataord.
+Profile, clean & export repeatable data recipes	Profilera, rensa & exportera repeterbara datarecept
+Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	Projicera vokabulär och dolda tillstånd i 3D så att synonymer, ämnen och analogier bildar navigerbara kluster.
+Projection & Clustering	Projektion & klustring
+Prompt Pair	Promptpar
+Prompt input…	Promptindata…
+Prompt updated	Prompt uppdaterad
+Proteins	Proteiner
+Prune, ablate, merge or patch weights cleanly	Beskär, ablatera, slå samman eller patcha vikter rent
+Q4_K / Q8_0 / FP16 · Numerical stability	Q4_K / Q8_0 / FP16 · Numerisk stabilitet
+Q4_K · Q8_0 · FP16 · BF16	Q4_K · Q8_0 · FP16 · BF16
+QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.	QuIP# använder Hadamard-rotationer + E8-gitterkodning för 2-bit GPU-komprimering.
+Quality Audit	Kvalitetsgranskning
+Quantify probability divergence on every branch	Kvantifiera sannolikhetsdivergens på varje gren
+Quantisation & Benchmarks	Kvantisering & Tester
+Quantisation preset	Kvantiseringsförval
+Quantise a model	Kvantisera en modell
+Quantised .gguf / MLX / HF model…	Kvantiserad .gguf / MLX / HF-modell…
+Quantised model to verify…	Kvantiserad modell att verifiera…
+Quantised q(token)	Kvantiserad q(token)
+Quantization savings preview for Q4, Q8 & FP16	Förhandsvisning av kvantiseringsbesparing för Q4, Q8 & FP16
+Query any PDB or UniProt ID	Fråga valfritt PDB- eller UniProt-ID
+RAM nearly full — prefer 4-bit or smaller models	RAM nästan fullt — föredra 4-bit eller mindre modeller
+RECURRENT STATE	REKURRENT TILLSTÅND
+REDO STACK	GÖR OM-STACK
+RESIDUAL TRAJECTORY	RESIDUALBANA
+REST · Bearer token	REST · Bearer-token
+RNA-guided endonuclease	RNA-styrt endonukleas
+Rank layers and neurons by cosine match to your concept	Rangordna lager och neuroner efter cosinusmatchning mot ditt koncept
+Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers.	Rangordnar varje attention- & MLP-viktmatris efter RMS-fel så att Blandprecision kan skydda svaga lager.
+Raw	Rå
+Read the model's evolving guess at every layer	Läs av modellens framväxande gissning vid varje lager
+Ready to export	Redo att exporteras
+Ready to train checklist	Checklista inför träning
+Ready without a model	Redo utan modell
+Ready: {}	Redo: {}
+Real scaling pilot runs & LR sweeps	Riktiga skalningspilotkörningar & LR-svep
+Real-time 3-D constellation of every generated token	Realtids-3D-konstellation av varje genererad token
+Real-time power & energy per thousand generated tokens	Realtidseffekt & energi per tusen genererade tokens
+Real-time training loss, validation evals, and cosine/linear LR schedule.	Träningsförlust, valideringsutvärderingar och cosinus/linjärt LR-schema i realtid.
+Recent pass rates	Senaste godkännandegrader
+Record activations across tokens and export animated heatmaps	Spela in aktiveringar över tokens och exportera animerade värmekartor
+Record smooth fly-through videos for talks & papers	Spela in mjuka överflygningsvideor för presentationer & artiklar
+Recorded Runs	Registrerade körningar
+Recorded automatically when you run	Registreras automatiskt när du kör
+Redid: {}	Gjorde om: {}
+Redo: {}	Gör om: {}
+Redo: {} (⇧⌘Z)	Gör om: {} (⇧⌘Z)
+Refusal rate, leakage & consistency scoring breakdown	Uppdelning av vägransfrekvens, läckage & konsistenspoäng
+Rename / Strip	Byt namn / Ta bort
+Replay & scrub every run as it formed over time	Spela upp & skrubba varje körning medan den formades över tid
+Reproducible Recipes	Reproducerbara recept
+Reproducible measurements ready for Paper Figures	Reproducerbara mätningar redo för Artikelfigurer
+Requirement: matching architecture	Krav: matchande arkitektur
+Resized	Storleksändrad
+Result Tables	Resultattabeller
+Results save automatically to Paper Figures & Compare	Resultat sparas automatiskt till Artikelfigurer & Jämför
+Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	Hämta de datasetrader vars inbäddningar och gradienter stämmer starkast överens med valfritt modellutdata eller felfall.
+RoPE Rotation	RoPE-rotation
+RoPE relativity · E(3) molecular GNNs	RoPE-relativitet · E(3) molekylära GNN:er
+RoPE · Audio STFT · Neural Operators	RoPE · Ljud-STFT · Neurala operatorer
+Rolling out the spectral operator and Hamiltonian orbits	Rullar ut spektraloperatorn och hamiltonska banor
+Run (bf16): {}	Körning (bf16): {}
+Run Audit	Kör granskning
+Run LoRA Job	Kör LoRA-jobb
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	Kör ett benchmark, genereringstest eller linjär prob var som helst i ModelDive — varje siffra dyker upp här automatiskt som formaterade tabeller, LaTeX och Markdown.
+Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	Kör en ren och en korrupt prompt sida vid sida, patcha sedan aktiveringar lager för lager för att isolera den sanna kausala vägen.
+Run an A/B prompt test to record eval pass rates here.	Kör ett A/B-prompttest för att registrera godkännandegrader här.
+Run and step through 33 built-in bioinformatics algorithms	Kör och stega genom 33 inbyggda bioinformatikalgoritmer
+Run automatic parity check after every conversion	Kör automatisk paritetskontroll efter varje konvertering
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	Kör båda modellerna på identisk kalibreringstext för att mäta exakt avdrift token för token och peka ut vilka lager som tappar precision.
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	Kör automatiserade flerstegsundersökningar — från hallucinationsspårning till kretsupptäckt — med varje fynd registrerat.
+Run multiple models side by side with RAM safety	Kör flera modeller sida vid sida med RAM-säkerhet
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	Kör prober för prefixextrahering och medlemskapsinferens för att kvantifiera om känsliga sekvenser memorerats.
+Run readiness checklist	Kör beredskapskontroll
+Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	Kör standardiserade benchmarks och anpassade utvärderingsset lokalt, och spåra tokens/sek, minne och noggrannhet sida vid sida.
+Run the model locally with full live telemetry	Kör modellen lokalt med full live-telemetri
+Running on 127.0.0.1:{} · {} MCP session(s)	Körs på 127.0.0.1:{} · {} MCP-session(er)
+Runtime Ready	Körtid redo
+SAFETY RED-TEAM	SÄKERHETS-RED-TEAM
+SARS-CoV-2 Spike	SARS-CoV-2 Spike
+SAVED ACTIVITY LOG	SPARAD AKTIVITETSLOGG
+SINGLE-NEURON PROFILE	PROFIL FÖR ENSKILD NEURON
+SMT / Hyper-Threading	SMT / Hyper-Threading
+SMT layout	SMT-layout
+SPARSE FEATURES	GLESA FUNKTIONER
+SPATIAL WEBXR	RUMSLIG WEBXR
+SUBWORD TOKENIZER	DELORDSTOKENISERARE
+SVD Trim	SVD-trimning
+SYMBOL INSPECTOR	SYMBOLGRANSKARE
+SYSTEM MEMORY	SYSTEMMINNE
+Safe Metadata & Tensor Edits	Säker metadata- & tensorredigering
+Safe file inspection — flags unsafe pickle opcodes before load	Säker filgranskning — flaggar osäkra pickle-opkoder före inläsning
+Saved file	Sparad fil
+Saves ~{}% RAM	Sparar ~{}% RAM
+Scale α={} · <1% params	Skala α={} · <1% parametrar
+Scan QR or enter 4-digit code	Skanna QR eller ange 4-siffrig kod
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Skanna alla lager × huvuden samtidigt för att automatiskt klassificera induktions-, föregående-token-, kopierings- och sink-huvuden.
+Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Skanna varje vikttensor som en volumetrisk 3D-MR-skivstack för att upptäcka anomalier, döda kanaler och kvantiseringsband.
+Scan weights for NaNs, Infs, dead neurons & drift	Skanna vikter efter NaN, Inf, döda neuroner & avdrift
+Schema:	Schema:
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	Poängsätt valfritt dokument token för token för att beräkna perplexitet och markera exakt var modellen tappar säkerhet.
+Score every weight matrix on calibration text to rank error.	Poängsätt varje viktmatris på kalibreringstext för att rangordna fel.
+Scrub any moment to inspect synced views together	Skrubba valfritt ögonblick för att granska synkroniserade vyer tillsammans
+Search inside weights & activations by meaning	Sök inuti vikter & aktiveringar efter betydelse
+Searchable tensor inventory with exact shapes and byte sizes	Sökbart tensorinventarium med exakta former och bytestorlekar
+See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	Se arkitekturfamilj, parameterantal, precisionsuppdelning, kontextfönster och exakt RAM-budget före körning.
+See every prompt, tool call, cache hit & dollar spent	Se varje prompt, verktygsanrop, cacheträff & spenderad dollar
+See exact KV cache, disk-mapped weights, and live context scaling.	Se exakt KV-cache, diskmappade vikter och live-kontextskalning.
+See exactly how text splits into model tokens	Se exakt hur text delas upp i modelltokens
+See which earlier words each token looks back at	Se vilka tidigare ord varje token blickar tillbaka på
+See which exact layer first recalls a fact or answer	Se exakt vilket lager som först minns ett faktum eller svar
+See which words a neuron boosts or suppresses	Se vilka ord en neuron förstärker eller dämpar
+See which words surprise the model most	Se vilka ord som överraskar modellen mest
+Select 1 or 2 runs from the ledger	Välj 1 eller 2 körningar från loggen
+Select adapter or fine-tuned model…	Välj adapter eller finjusterad modell…
+Select folder or safetensors…	Välj mapp eller safetensors…
+Selected: {}	Vald: {}
+Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	Driftsätt ett WebXR-rum utan installation över lokalt Wi-Fi eller USB så att varje gest förblir synkad med skrivbordet.
+Server offline · Localhost only	Server offline · Endast localhost
+Shard Merge & Split	Slå samman & dela shards
+Share of positions where both models pick the exact same most-likely next token.	Andel positioner där båda modellerna väljer exakt samma mest sannolika nästa token.
+Shared memory	Delat minne
+Show all {} capabilities ▾	Visa alla {} funktioner ▾
+Show fewer capabilities ▴	Visa färre funktioner ▴
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	Visa svävande verktygstips, ⓘ hjälpkort och ordlistepopups vid hovring över kontroller eller termer.
+Show hover explanations and tooltips	Visa hovringsförklaringar och verktygstips
+Showing first {} of {} physical cores.	Visar första {} av {} fysiska kärnor.
+Side-by-Side Comparator	Sidojämförelse
+Side-by-side branching outputs from a single prompt	Förgrenade utdata sida vid sida från en enda prompt
+Side-by-side streaming outputs with live tok/s telemetry	Strömmande utdata sida vid sida med live tok/s-telemetri
+Sidebar filter → {}	Sidofältsfilter → {}
+Singular Value Spectra	Singulärvärdesspektra
+Size Shrink	Storleksminskning
+Smaller gap between p and q = higher fidelity & lower KL divergence.	Mindre gap mellan p och q = högre trohet & lägre KL-divergens.
+Smallest footprint · lower fidelity	Minsta fotavtryck · lägre trohet
+Smooth	Utjämnad
+Source & Encoder	Källa & kodare
+Source Weights	Källvikter
+Sparse dictionary spike view across active concepts	Gles ordboksvy med spikar över aktiva koncept
+Spectral Wave · FNO	Spektralvåg · FNO
+Split Shards	Dela shards
+Split view → {}	Delad vy → {}
+Spot attention, MLP, MoE, conv & recurrence topologies	Upptäck attention-, MLP-, MoE-, conv- & rekurrenstopologier
+Spot mislabeled training rows driving test-time errors	Upptäck felmärkta träningsrader som driver testtidsfel
+Spot multilingual alignment and token geometry	Upptäck flerspråkig justering och tokengeometri
+Spot split-word glitches that confuse arithmetic or spelling	Upptäck delordsbuggar som förvirrar aritmetik eller stavning
+Standard	Standard
+Start Training →	Starta träning →
+Start a Recipe Run →	Starta en receptkörning →
+Start an LLM Fine-tune →	Starta LLM-finjustering →
+Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	Starta valfri recept- eller finjusteringskörning för att strömma realtidsförlust, lagergradienter, staplar för döda neuroner och exempelgenereringar.
+Start screen changed	Startskärm ändrad
+Starter architectures	Startarkitekturer
+Starting WebXR server…	Startar WebXR-server…
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio startar en headless-hjälpare; HTTP ansluter direkt till detta öppna fönster. Kopiera injicerar din aktiva token automatiskt.
+Step inside your AI models in VR or passthrough AR	Kliv in i dina AI-modeller i VR eller passthrough AR
+Step-by-Step Training & LoRA	Steg-för-steg-träning & LoRA
+Step-by-step interpretability & audit playbooks	Steg-för-steg-handböcker för tolkningsbarhet & granskning
+Step-by-step loss, learning rate, and validation metrics saved every step.	Stegvis förlust, inlärningstakt och valideringsmått sparade varje steg.
+Streamable HTTP · stdio: modeldive mcp	Strömningsbar HTTP · stdio: modeldive mcp
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	Strömmar tensor för tensor direkt till disk — läser aldrig in hela modellens vikter i RAM.
+Stress-test jailbreaks, refusals & robustness	Stresstesta jailbreaks, vägran & robusthet
+Structured adversarial & prompt-injection test suites	Strukturerade testsviter för fientliga attacker & promptinjektion
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	Under 3-bit maximerar komprimering — använd en Importance Matrix i Avancerat läge.
+Supported Local Formats	Lokala format som stöds
+Supported checks:	Kontroller som stöds:
+Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	Stöder CSV-, TSV-, JSONL-, Parquet-, Arrow- & HF/Kaggle-dataset
+Swap activations to prove what causes an answer	Byt aktiveringar för att bevisa vad som orsakar ett svar
+Sweet Spot	Sweet Spot
+Sweet-spot LLM	Optimal LLM
+Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights.	Växla Nybörjare / Mellan / Expert ovan för att ändra förklaringsdjup, eller öppna en modell för att binda live-vikter.
+Switch layers & heads to spot copy, induction, and syntax	Växla lager & huvuden för att hitta kopierings-, induktions- och syntaxmönster
+Symplectic	Symplektisk
+Synchronized playhead drives every companion view together	Synkroniserat uppspelningshuvud driver varje sidovy tillsammans
+Syncs live with VR / WebXR headsets in one click	Synkroniserar live med VR / WebXR-headset med ett klick
+System Readiness	Systemberedskap
+TIME-SERIES REPLAY	TIDSSERIEUPPSPELNING
+TOKEN ATTRIBUTION	TOKENATTRIBUERING
+TPU (Tensor Processing Unit)	TPU (Tensor Processing Unit)
+TPU + GPU Ready	TPU + GPU redo
+TPU Matrix Array	TPU-matrisenhet
+TPU Ready (v2–v6e · Coral)	TPU redo (v2–v6e · Coral)
+TRAJECTORIES & HORIZONS	BANOR & HORISONTER
+Tags every fact as Measured, From Files, Claimed, or Missing	Taggar varje faktum som Uppmätt, Från filer, Påstått eller Saknas
+Target device	Målenhet
+Target layers	Mållager
+Target precision	Målprecision
+Target ready: {} · {}	Mål redo: {} · {}
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	Berätta för ModelDive din målenhet, tidsbudget och datasetstorlek — den väljer en arkitektur och ett recept automatiskt.
+Tensor shapes, residual dims, and memory estimates are valid.	Tensorformer, residualdimensioner och minnesuppskattningar är giltiga.
+Tensor → {}	Tensor → {}
+Test contrastive pairs (e.g. formal vs casual)	Testa kontrastiva par (t.ex. formell vs vardaglig)
+Test layer skips, temperature shifts, and token edits	Testa lagerhopp, temperaturförändringar och tokenredigeringar
+Test what concepts are linearly readable per layer	Testa vilka koncept som är linjärt läsbara per lager
+Test your new PEFT adapter live with zero reload	Testa din nya PEFT-adapter live utan omladdning
+Tetrameric heme complex	Tetramert hemkomplex
+Theme → {}	Tema → {}
+This run has no recorded nodes yet. Choose a sample trace below to explore:	Denna körning har inga registrerade noder ännu. Välj ett exempelspår nedan för att utforska:
+Tight	Snäv
+Time t	Tid t
+Tiny / 1B (LoRA)	Liten / 1B (LoRA)
+Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	Tips: SLERP bevarar viktnormer väl för blandning av 2 modeller; TIES/DARE utmärker sig för 3+ uppgiftsmodeller.
+Token Hidden x	Dold token x
+Token Replay & GIF Export	Tokenuppspelning & GIF-export
+Token cache savings, latency breakdown, and session cost	Tokencachebesparingar, latensuppdelning och sessionskostnad
+Token → #{}	Token → #{}
+Token-to-audio timestamp alignment for Whisper & TTS	Tidsstämpeljustering mellan token och ljud för Whisper & TTS
+Top-1 Token Match (> 95% = Crisp)	Topp-1 tokenmatchning (> 95% = Skarp)
+Trace end-to-end sub-networks behind a skill	Spåra end-to-end-delnätverk bakom en färdighet
+Trace how representations evolve over time	Spåra hur representationer utvecklas över tid
+Trace the full layer-by-layer network graph	Spåra hela nätverksgrafen lager för lager
+Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization.	Spåra vilka topp-k-experter som aktiveras för varje ord, hitta obalans i belastning och upptäck domänspecialisering.
+Track entropy spikes when the model hesitates	Följ entropispikar när modellen tvekar
+Track how concepts separate as training steps progress	Följ hur koncept separeras allt eftersom träningsstegen fortskrider
+Track how weights and losses evolve across checkpoints	Följ hur vikter och förluster utvecklas över kontrollpunkter
+Train BPE Tokeniser	Träna BPE-tokeniserare
+Train Tokeniser	Träna tokeniserare
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	Träna en anpassad bytenivå-BPE tokenizer.json anpassad efter din korpus.
+Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	Träna omedelbara linjära prober på dolda tillstånd för att mäta var sentiment, sanningsenlighet eller syntax blir separerbar.
+Train this design	Träna denna design
+Trainable A × B (r={})	Träningsbar A × B (r={})
+Training & LoRA curves	Tränings- & LoRA-kurvor
+Training Blueprint & Pre-Run Check	Träningsritning & förkontroll
+Training hyperparameters & objectives	Träningshyperparametrar & mål
+Training std	Träningsstandardavvikelse
+Trains locally	Tränar lokalt
+Turn discovered directions straight into steering vectors	Gör upptäckta riktningar direkt till styrvektorer
+Turn on headset mode	Slå på headsetläge
+Two-way sync: click in VR and desktop views follow instantly	Tvåvägssynk: klicka i VR så följer skrivbordsvyerna direkt
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	Skriv valfri prompt och se aktiveringar kretsa i 3D-rymden medan attention-bågar och nästa-token-odds uppdateras i varje steg.
+UNDO STACK (CLICK TO REVERT)	ÅNGRA-STACK (KLICKA FÖR ATT ÅTERSTÄLLA)
+Ubiquitin	Ubikvitin
+Ultra-Tiny	Ultraliten
+Ultra-high 0.54 Å crystal	Ultrahög 0.54 Å-kristall
+Undid: {}	Ångrade: {}
+Undo: {}	Ångra: {}
+Undo: {} (⌘Z)	Ångra: {} (⌘Z)
+UniProtKB Search	Sök i UniProtKB
+Unified Memory	Enhetligt minne
+Unified SoC · Shared CPU/GPU memory	Enhetlig SoC · Delat CPU/GPU-minne
+Units check (M, L, T)	Enhetskontroll (M, L, T)
+Universal	Universell
+Unknown	Okänd
+Unrated	Ej betygsatt
+Up to 14B (Q4_K_M) · 8B (Q8_0)	Upp till 14B (Q4_K_M) · 8B (Q8_0)
+Up to 14B – 32B (QLoRA)	Upp till 14B – 32B (QLoRA)
+Up to 32B (Q4_K_M) · 14B (Q8_0)	Upp till 32B (Q4_K_M) · 14B (Q8_0)
+Up to 3B (Q4_K_M)	Upp till 3B (Q4_K_M)
+Up to 3B (QLoRA)	Upp till 3B (QLoRA)
+Up to 70B (Q4_K_M) · 32B (Q8_0)	Upp till 70B (Q4_K_M) · 32B (Q8_0)
+Up to 7B (QLoRA)	Upp till 7B (QLoRA)
+Up to 7B – 14B (QLoRA)	Upp till 7B – 14B (QLoRA)
+Up to 8B (Q4_K_M) · 3B (Q8_0)	Upp till 8B (Q4_K_M) · 3B (Q8_0)
+Upgrade sensitive tensors individually for hybrid precision	Uppgradera känsliga tensorer individuellt för hybridprecision
+VISION & DIFFUSION	SYN & DIFFUSION
+VRAM allocation	VRAM-allokering
+Verified copy	Verifierad kopia
+Verify checkpoint integrity, lineage & fingerprints	Verifiera kontrollpunktsintegritet, härkomst & fingeravtryck
+Verify faithfulness with causal perturbation checks	Verifiera trogenhet med kausala störningskontroller
+Very High	Mycket hög
+Views you visit are saved automatically so you can jump back across sessions.	Vyer du besöker sparas automatiskt så att du kan hoppa tillbaka mellan sessioner.
+Viral surface glycoprotein	Viralt ytglykoprotein
+Viscosity ν	Viskositet ν
+Visited	Besökt
+Visual	Visuell
+Visual architecture studio & live costs	Visuell arkitekturstudio & livekostnader
+Visual gradient & weight-delta map across model layers	Visuell gradient- & viktdeltakarta över modellager
+Visual patch-grid heatmap over your input image	Visuell patch-rutnätsvärmekarta över din indatabild
+Visualise Neighbor-Joining & Newick phylogenetic trees	Visualisera Neighbor-Joining- & Newick-fylogenetiska träd
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	Visualisera hur rekurrenta modeller och tillståndsrymdsmodeller viker in tidigare tokens i avklingande dolda tillståndsmatriser av fast storlek.
+Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	Visualisera flerstegskörningar av AI-agenter som en live nodgraf, spela upp spår, kör A/B-prompttester och poängsätt utvärderingssviter.
+Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	Visualisera probabilistiska prognossolfjädrar, 3D-förlustdalar och inlärningskurvor mellan kontrollpunkter.
+Visualize waveforms, spectrograms & speech models	Visualisera vågformer, spektrogram & talmodeller
+WALK-IN 3-D TOWER	GÅ IN I 3D-TORN
+WEIGHT SURGERY	VIKTKIRURGI
+WEIGHT TENSORS	VIKTTENSORER
+Walk inside the entire neural network in 3-D	Gå inuti hela det neurala nätverket i 3D
+Walk, pinch & inspect in 3-D	Gå, nyp & granska i 3D
+Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	Se AdamW-vikter omformas över 40 steg och justera LoRA-rang r / α
+Watch Mixture-of-Experts pick specialists per token	Se Mixture-of-Experts välja specialister per token
+Watch SSM / Mamba memory states compress history	Se SSM / Mamba-minnestillstånd komprimera historik
+Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	Se text på fast prompt förbättras eller granska valideringsnoggrannhet & sparade vikter.
+Watch gradients, loss curves & representations form	Se gradienter, förlustkurvor & representationer formas
+Watch messages pass across nodes & layers live	Se meddelanden passera över noder & lager live
+Watch tokens, attention & guesses light up live	Se tokens, attention & gissningar tändas live
+Wave profile after 40 spectral steps	Vågprofil efter 40 spektrala steg
+Waves & Geometry (3)	Vågor & Geometri (3)
+WebXR · Zero App Install	WebXR · Ingen appinstallation
+Weight Editor recipe	Viktredigeringsrecept
+Weights stream from disk via mmap, so even oversized models can open slowly.	Vikter strömmar från disk via mmap, så även överdimensionerade modeller kan öppnas långsamt.
+What-If Sampling & Norm ε	Tänk-om-sampling & Norm ε
+Whole-Model Mathematics	Helmodellmatematik
+Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR	Fungerar på Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR
+Works seamlessly on Mamba, RWKV, and hybrid models	Fungerar sömlöst på Mamba-, RWKV- och hybridmodeller
+Workspace personalisation	Anpassning av arbetsyta
+Workspace settings updated	Arbetsytans inställningar uppdaterade
+Workstation	Arbetsstation
+Write Cast Copy	Skriv konverterad kopia
+Write output files at given paths	Skriv utdatafiler till angivna sökvägar
+Writes a standalone merged safetensors model with the LoRA adapter baked in.	Skriver en fristående sammanslagen safetensors-modell med LoRA-adaptern inbakad.
+Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	Skriver standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.
+W·x + s·B·A·x	W·x + s·B·A·x
+X-Ray / Cryo-EM	Röntgen / Kryo-EM
+Zero-RAM Streaming File Pipeline	Noll-RAM strömmande filpipeline
+Zero-calibration bitsandbytes	Nollkalibrerad bitsandbytes
+Zero-latency USB cable mode (Quest & Android XR)	USB-kabelläge utan latens (Quest & Android XR)
+e.g. 2G or 4G	t.ex. 2G eller 4G
+model folder or empty = auto	modellmapp eller tom = auto
+needs language model	kräver språkmodell
+no key needed locally	ingen nyckel krävs lokalt
+p53 Tumor Suppressor	p53-tumörsuppressor
+pathA:0.5, pathB:0.5	pathA:0.5, pathB:0.5
+token (run)	token (kör)
+vLLM / PyTorch	vLLM / PyTorch
+{} Efficiency (E)	{} Effektivitet (E)
+{} GB usable	{} GB användbart
+{} Low-Power (LP)	{} Lågeffekt (LP)
+{} Low-Rank Adapter Pipeline	{} lågrangsadapterpipeline
+{} Performance (P)	{} Prestanda (P)
+{} Preference Alignment Pipeline	{} preferensanpassningspipeline
+{} Standard (C)	{} Standard (C)
+{} active	{} aktiva
+{} available	{} tillgängliga
+{} clusters	{} kluster
+{} cores	{} kärnor
+{} cores ({}T)	{} kärnor ({}T)
+{} cores · {} s	{} kärnor · {} s
+{} datasets	{} dataset
+{} free	{} ledigt
+{} guide	{} guide
+{} installed · {} used · {} available right now	{} installerat · {} använt · {} tillgängligt just nu
+{} of weights customised	{} av vikterna anpassade
+{} physical cores	{} fysiska kärnor
+{} physical cores ({} performance + {} efficiency) · {} threads	{} fysiska kärnor ({} prestanda + {} effektivitet) · {} trådar
+{} physical cores ({}P + {}E + {}LP) · {} threads	{} fysiska kärnor ({}P + {}E + {}LP) · {} trådar
+{} physical cores · {} logical threads	{} fysiska kärnor · {} logiska trådar
+{} physical · {} logical threads	{} fysiska · {} logiska trådar
+{} shader clusters	{} shaderkluster
+{} thread(s)	{} tråd(ar)
+{} with {} ({}, lr={})	{} med {} ({}, lr={})
+ν = {} · exact shock residual {} (central differences)	ν = {} · exakt stötvågsresidual {} (centrala differenser)
+ν = {} · residual {} — drag Viscosity to sharpen or smooth the shock.	ν = {} · residual {} — dra Viskositet för att skärpa eller jämna ut stötvågen.
+✓ All units match	✓ Alla enheter stämmer
+✓ Fits	✓ Får plats
+✕ OOM	✕ OOM
+✕ Units disagree	✕ Enheter stämmer inte
+✦ Auto-Recommend	✦ Autorekommendera
+✦ Load Offline Demo (Protein & DNA)	✦ Läs in offline-demo (Protein & DNA)
+✦ Recommend Best Design	✦ Rekommendera bästa design

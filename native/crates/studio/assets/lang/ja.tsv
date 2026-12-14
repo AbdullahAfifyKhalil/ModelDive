@@ -10279,3 +10279,1003 @@ You're all set — make ModelDive yours	準備完了 — ModelDive を自分好�
 Scroll left	左へスクロール
 Scroll right	右へスクロール
 Open a model file or load the instant offline demo to explore this view right away.	モデルファイルを開くか、即席オフラインデモを読み込んで、このビューを今すぐ体験しましょう。
+0% weights modified	重みの変更 0%
+1 tensor at a time	1テンソルずつ処理
+1. Base language model	1. ベース言語モデル
+1. Data	1. データ
+1. Network & Optimiser	1. ネットワークとオプティマイザ
+1. Token Embedding (h₀)	1. トークン埋め込み (h₀)
+100% private on-device streaming with token logprobs	完全プライベートなオンデバイス・ストリーミング（トークン対数確率付き）
+2. Network	2. ネットワーク
+2. RMSNorm (x̂)	2. RMSNorm (x̂)
+2. Training Dataset	2. 学習データセット
+2. Training dataset	2. 学習データセット
+3-D SEMANTIC MAP	3D セマンティックマップ
+3-D Scans & Headset Sync	3D スキャン & ヘッドセット同期
+3-D UMAP SPACE	3D UMAP 空間
+3-D WEIGHT MRI	3D 重み MRI
+3-D World edit	3D ワールド編集
+3-D scene edit	3D シーン編集
+3-D structure edit	3D 構造編集
+3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.	3-bit は大容量モデルを 8〜12 GB 環境に収めます。品質を保つには imatrix と併用してください。
+3. Estimate & Monitor	3. 見積もりと監視
+3. Optimise	3. 最適化
+3. Probe memory & speed	3. メモリと速度の計測
+3. Q · K · V Projections	3. Q · K · V 射影
+4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	transformers、vLLM、ModelDive 対応の 4-bit Hugging Face フォルダ。
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	4-bit Q4_K_M は定番の最適解 — 品質低下を最小限に抑え約 70% 軽量化します。
+4. Attention Mix (A · V)	4. Attention 混合 (A · V)
+4. Telemetry	4. テレメトリ
+5-bit balances sharp reasoning with ~3× smaller model files.	5-bit は鋭い推論性能を維持しつつファイルサイズを約 1/3 に抑えます。
+5. SwiGLU Feed-Forward	5. SwiGLU フィードフォワード
+6-Stage Transformer Layer Walk	Transformer レイヤー 6段階ウォークスルー
+6-bit is ideal for coding & math models when you want extra precision.	6-bit は高い精度が求められるコーディングや数学モデルに最適です。
+6. Layer Output (y = h₀ + Δ)	6. レイヤー出力 (y = h₀ + Δ)
+7-Step Model Design Roadmap	7ステップ モデル設計ロードマップ
+7-step guided wizard & auto-recommender	7ステップ ガイドウィザード & 自動推奨
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	8-bit Hugging Face フォルダ — 高速な vLLM / SGLang GPU サービングに最適。
+8-bit keeps almost identical outputs while cutting RAM nearly in half.	8-bit は出力をほぼそのままに、RAM 使用量を約半分に削減します。
+95% CI & permutation p-values	95% 信頼区間 & 置換 p 値
+A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	記録された実行結果から直接生成される論文向けの「方法と結果」セクション。ベンチマークやプローブ、評価を実行すると自動で拡充されます。
+ACTIVATION STEERING	アクティベーション制御
+AI 3-D	AI 3D
+AUDIO & SPECTRUM	オーディオ & スペクトル
+Ablate or boost individual neurons to verify function	個別のニューロンを除去または増幅して機能を検証
+Access Hub & hosted inference	アクセスハブ & ホスト推論
+Activation Health Monitor	アクティベーション健全性モニタ
+Activation-aware · vLLM / TGI	アクティベーション対応 · vLLM / TGI
+Active / tok: {}	アクティブ / tok: {}
+Active token:	アクティブトークン:
+Adapter Blueprint & Pre-Run Check	アダプタ設計図 & 実行前チェック
+Adapter Matrix Blueprint	アダプタ行列設計図
+Add Built-in Demo Model	内蔵デモモデルを追加
+Add case	ケースを追加
+Add open model	オープンモデルを追加
+Adjust temperature, top-p, system prompt, and context	Temperature、Top-p、システムプロンプト、コンテキストを調整
+Admin	管理
+After fine-tuning completes	ファインチューニング完了後
+Align DNA, RNA, or protein sequences with interactive DP tracing	インタラクティブな DP トレースで DNA・RNA・タンパク質配列を整列
+Aligned Adapter	アライン済みアダプタ
+All (13)	すべて (13)
+All architecture checks passed	すべてのアーキテクチャ検査に合格
+All cores	全コア
+All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM.	マージ対象の全モデルは同じレイヤー数と隠れ次元を共有する必要があります。テンソル単位でストリーミング処理するため、70B モデルもノート PC の RAM でマージ可能です。
+AlphaFold · GFP (P42212)	AlphaFold · GFP (P42212)
+AlphaFold · Hemoglobin (P68871)	AlphaFold · ヘモグロビン (P68871)
+AlphaFold · Insulin (P01308)	AlphaFold · インスリン (P01308)
+AlphaFold · Spike (P0DTC2)	AlphaFold · スパイク (P0DTC2)
+AlphaFold · p53 (P04637)	AlphaFold · p53 (P04637)
+Amino Acid Sequence	アミノ酸配列
+App CPU	アプリ CPU
+App memory	アプリメモリ
+Apple GPU	Apple GPU
+Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration.	Apple Silicon MLX 4-bit — ユニファイドメモリの Metal 高速化により約 4 分の 1 のサイズに。
+Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy.	Apple Silicon ネイティブ MLX 8-bit — 高速 Metal カーネルで元の精度をほぼ維持。
+Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately.	レイヤー枝刈り、ランク削減、方向性アブレーション、LoRA マージなどの可逆的な重み編集を適用し、即座にテストします。
+Architecture Designer edit	アーキテクチャ設計 編集
+Architecture Flow · {}	アーキテクチャフロー · {}
+Ask AI about this screen	この画面について AI に質問
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	アシスタント (⌘J) に質問してプロンプト、ツール呼び出し、キャッシュヒット、コストをライブ表示するか、今すぐサンプルトレースを開いてください:
+Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · 埋め込み
+Audit tensors, weights, safety & benchmark health	テンソル、重み、安全性、ベンチマークの健全性を監査
+Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	すべてのテンソルの数値安定性を監査し、破損したチェックポイント、ノルム発散、量子化不良を検出します。
+Auditable provenance report for reproducible research	再現可能な研究のための監査可能な来歴レポート
+Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)	Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) と Coral Edge TPU (PCIe / USB) を自動検出
+Auto-grouped by evaluation type	評価タイプ別に自動グループ化
+Auto-populates hardware metrics and benchmark tables	ハードウェア指標とベンチマーク表を自動入力
+Automated NaN, Inf, zero-row, and extreme-outlier checks	NaN・Inf・ゼロ行・極端な外れ値の自動チェック
+Automated calibration, red-team, and quantization checks	自動キャリブレーション、レッドチーム、量子化チェック
+Automated edge-pruning circuit graph across layers	レイヤー間の自動エッジ枝刈り回路グラフ
+Automatic RAM & VRAM pre-check prevents out-of-memory crashes	RAM と VRAM の自動事前チェックでメモリ不足クラッシュを防止
+Automatic detection of induction & attention-sink heads	帰納ヘッドと Attention-Sink ヘッドの自動検出
+Automatic fidelity parity check enabled after export	エクスポート後の忠実度パリティ検査が自動有効
+Automatic k-means / HDBSCAN clustering & near-duplicate detection	k-means / HDBSCAN 自動クラスタリング & 近似重複検出
+Available now	利用可能
+B-DNA Double Helix	B型 DNA 二重らせん
+BENCHMARKS & EVALS	ベンチマーク & 評価
+BLOCKS	ブロック
+Back (⌘[)	戻る (⌘[)
+Back to Quantise	量子化へ戻る
+Back to {} (⌘[)	{} に戻る (⌘[)
+Backprop · Gradients · AdamW	誤差逆伝播 · 勾配 · AdamW
+Base FP16 / BF16 model…	ベース FP16 / BF16 モデル…
+Base W	ベース重み W
+Base model (for TIES / DARE / Task)	ベースモデル (TIES / DARE / Task 用)
+Base vs Tuned	ベース vs 調整済み
+Base weights ready for low-rank adapters	低ランクアダプタ適用可能なベース重み
+Beginner-friendly walkthrough of backprop & LoRA updates	誤差逆伝播と LoRA 更新の初心者向けウォークスルー
+Best everyday balance (recommended)	日常利用に最適なバランス（推奨）
+Beta-barrel fluorescent tag	βバレル型蛍光タグ
+Blend two or more models with Linear, SLERP, TIES or DARE	Linear・SLERP・TIES・DARE で2つ以上のモデルをブレンド
+Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	プロンプトを分岐させ、Temperature を調整し、レイヤーをノックアウトして反事実生成を並べて比較します。
+Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	お使いのハードウェア上でプリフィル/デコード遅延、メモリ帯域幅使用率、レイヤー別計算ホットスポットを分解表示します。
+Browse Datasets view →	データセット画面を見る →
+Browse Input Model…	入力モデルを参照…
+Browse all registry building blocks	レジストリの全ビルディングブロックを閲覧
+Browse every tensor's shape, dtype & distribution	全テンソルの形状・dtype・分布を閲覧
+Browse genomic reference tracks, aligned reads & variants	ゲノム参照トラック、アライン済みリード、バリアントを閲覧
+Browse model file…	モデルファイルを参照…
+Build from scratch	スクラッチから構築
+Built-in MMLU, GSM8K, HumanEval & custom task suites	内蔵 MMLU・GSM8K・HumanEval およびカスタムタスクスイート
+Bump sensitive layers	重要レイヤーの精度を上げる
+Burgers shocks · Navier–Stokes · FNO	Burgers 衝撃波 · Navier–Stokes · FNO
+Burgers' Equation · Interactive Shock Wave	Burgers 方程式 · インタラクティブ衝撃波
+CAUSAL ATTENTION	因果アテンション
+CAUSAL CIRCUITS	因果回路
+CAUSAL PATCHING	因果パッチング
+CLEAN & PROFILE	クリーニング & プロファイル
+CONCEPT RADAR	コンセプトレーダー
+COUNTERFACTUAL LAB	反事実ラボ
+CPU CORES	CPU コア
+CPU Compute	CPU 演算
+CPU Cores & Topology	CPU コア & トポロジ
+CPU only	CPU のみ
+Calibrated 4-bit · broad support	キャリブレーション済み 4-bit · 広範な互換性
+Captures full reproducible trace into Agent Lab & Paper Figures	再現可能な完全トレースを Agent Lab と Paper Figures に記録
+Cast dtypes (BF16/F16/F32), split shards & edit metadata	dtype 変換 (BF16/F16/F32)、シャード分割、メタデータ編集
+Cast → {}	変換 → {}
+Cast, Split & File Utilities	変換・分割・ファイルユーティリティ
+Causal Attention	因果アテンション
+Chains Logit Lens, Attention, Patching & Probes automatically	Logit Lens、Attention、パッチング、プローブを自動連携
+Change workspace, settings & models	ワークスペース・設定・モデルを変更
+Chart forecasts, loss surfaces & training dynamics	予測、損失曲面、学習ダイナミクスをチャート表示
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	完全オフラインでチャットやプロンプトを実行し、トークン確率、速度 (tok/s)、内部状態をリアルタイム表示します。
+Check for training-data memorisation & PII leakage	学習データの記憶化と個人情報 (PII) 漏洩をチェック
+Checkpoint Resume	チェックポイント再開
+Chinchilla loss ~{}	Chinchilla 損失 ~{}
+Choose All on the left to see every recording.	すべての記録を表示するには左側の「すべて」を選択してください。
+Choose ESM-2 Checkpoint Folder…	ESM-2 チェックポイントフォルダを選択…
+Chosen vs Rejected	採用 vs 却下
+Clamp or silence individual features to test causality	個別特徴量を固定または抑制して因果性を検証
+Classic 76-aa regulatory fold	典型的な 76 残基制御フォールド
+Clean & Deduplicate	クリーニング & 重複排除
+Clean Dataset	データセットをクリーニング
+Clean vs corrupted activation restoration heatmap	正常・破損アクティベーション復元ヒートマップ
+Clear head selection	ヘッド選択を解除
+Clear layer selection	レイヤー選択を解除
+Click Browse… above (or open a file in Datasets) to enable Estimate & Start.	上の「参照…」をクリック（またはデータセット画面でファイルを開く）と、見積もり・開始が有効になります。
+Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.	上の「参照…」をクリックして JSONL、Parquet、CSV、またはテキストデータセットを選択してください。
+Click Browse… on the left or inspect a dataset in the Datasets view first.	左側の「参照…」をクリックするか、先にデータセット画面でデータセットを確認してください。
+Click Browse… to choose a JSONL dataset file to enable Estimate & Start.	「参照…」をクリックして JSONL データセットファイルを選択すると、見積もり・開始が有効になります。
+Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	「参照…」をクリックしてローカルの JSONL ファイル（チャット、Alpaca、または選好ペア）を選択してください。
+Click Open Model… on the left or grab a model from Model Zoo.	左側の「モデルを開く…」をクリックするか、Model Zoo からモデルを取得してください。
+Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	上の「最適設計を推奨」をクリックすると、ハードウェア予算に合わせてレイヤー数、幅、ヘッド数、学習率を自動サイジングします。
+Click Refresh below to re-probe GPUs	下の「更新」をクリックして GPU を再検出
+Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	上の「オンにする」をクリックして Wi-Fi / USB 上にローカル暗号化 WebXR ルームを開始します。
+Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	データセットをクリックすると Hugging Face から先頭行をライブストリーミングします。ライセンスとサイズは目安です。
+Click any deck, head, or neuron right inside the scene	シーン内のデッキ、ヘッド、ニューロンを直接クリック
+Click any head to knock it out or inspect full weights	ヘッドをクリックしてノックアウトまたは全重みを検査
+Click any high-error tensor here to step its precision upward.	誤差の大きいテンソルをクリックして精度を1段階上げます。
+Click any stage below to inspect its exact formula and vector values.	下のステージをクリックして正確な数式とベクトル値を確認します。
+Click any token to jump into Attention or Logit Lens	トークンをクリックして Attention または Logit Lens に移動
+Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	単語をクリックするか「再生」を押し、Temperature をドラッグすると、Attention・RoPE 回転・次単語確率がリアルタイムで変化します。
+Client name, e.g. notebook or agent	クライアント名（例: notebook, agent）
+Close Ask AI panel	AI に質問パネルを閉じる
+Close split view	分割ビューを閉じる
+Color-coded subword boundaries with exact token IDs	正確なトークン ID 付きの色分けサブワード境界
+Color-coded token surprise heatmap across your text	テキスト全体のトークン驚異度カラーヒートマップ
+Compact	コンパクト
+Compact MLX quantisation for running larger models on MacBooks.	MacBook でより大きなモデルを動かすための軽量 MLX 量子化。
+Compact for 8–16 GB Macs	8〜16 GB Mac 向け軽量版
+Compact · fits tighter RAM	コンパクト · 省メモリ
+Compare Latest 2 Runs	最新2回の実行を比較
+Compare Original vs Quantised	オリジナルと量子化版を比較
+Compare answers side by side on your eval prompts	評価プロンプトに対する回答を並べて比較
+Compare attention flow across different prompts	異なるプロンプト間での Attention フローを比較
+Compare history	履歴を比較
+Compare intermediate denoising steps interactively	中間のデノイズステップを対話的に比較
+Compare layer-by-layer residual stream drift per step	ステップごとのレイヤー別残差ストリームのドリフトを比較
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	量子化レベルとバッチサイズごとに、100万トークンあたりのローカル消費電力・CO2 を外部 API 価格と比較します。
+Compare math, code, and prose routing patterns	数学・コード・文章のルーティングパターンを比較
+Compare perplexity before and after quantization or edits	量子化や編集前後のパープレキシティを比較
+Compare presets (click a row to apply)	プリセット比較（行をクリックして適用）
+Compare quantised vs original token distributions (KL, top-1, PPL)	量子化版と元モデルのトークン分布を比較 (KL, top-1, PPL)
+Compare short-term vs long-term memory retention	短期記憶と長期記憶の保持を比較
+Compare token efficiency across English, Arabic, and code	英語・アラビア語・コード間のトークン効率を比較
+Compare top-5 candidate probabilities across all layers	全レイヤーにおける上位5候補の確率を比較
+Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	アーキテクチャメタデータ、ベンチマーク結果、健全性チェックを統合し、事実と主張を明確に分けた透明性の高い Markdown カードを生成します。
+Compress models to GGUF, MLX, or Hugging Face quantised formats	モデルを GGUF、MLX、または Hugging Face 量子化形式に圧縮
+Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation.	既存の PEFT アダプタを厳密な SVD 再分解によって新しい目標ランクへ圧縮または拡張します。
+Compression Blueprint & Preset Guide	圧縮設計図 & プリセットガイド
+Computation graphs · GNNs · Attention DAG	計算グラフ · GNN · Attention DAG
+Compute Engine & Accelerators	演算エンジン & アクセラレータ
+Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	対照的なコンセプト方向を計算し、生成中のステアリング強度を −2× 〜 +2× で滑らかに調整します。
+Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	暗号学的テンソルハッシュの計算、隠し pickle ペイロードの検出、ベースモデルとの挙動フィンガープリント比較を実行します。
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	Leave-One-Out および勾配影響度スコアを計算し、選択された出力に対して各プロンプトトークンがプラスとマイナスどちらに作用したかを表示します。
+Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	(Fine-tuned − Base) の打ち切り SVD を計算し、共有や実行時スワップが可能な軽量 PEFT LoRA アダプタを生成します。
+Confidence bands and multi-horizon quantile fans	信頼区間バンドとマルチホライズン分位ファン
+Confidence-gap membership-inference diagnostics	信頼度ギャップによるメンバーシップ推論診断
+Configure Recipe →	レシピを設定 →
+Connect model predictions back to dataset examples	モデルの予測をデータセットのサンプルに紐付け
+Connected to open model	オープンモデルに接続済み
+Conserved Orbit · HNN	保存軌道 · HNN
+Contacts & Mutations	接触と変異
+Context	コンテキスト
+Context window, hidden size, heads, and vocabulary specs	コンテキスト長、隠れサイズ、ヘッド数、語彙仕様
+Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.	量子化済み GGUF をファインチューニングやマージ用にクリーンな BF16 / F16 / F32 safetensors へ逆変換します。
+Core AI (4)	コア AI (4)
+Core {}	コア {}
+Core {} · {} core	コア {} · {} コア
+Crambin	クランビン
+Create & revoke client tokens	クライアントトークンの作成と失効
+Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	「量子化」タブで高速な 4-bit GGUF または MLX ベースラインを作成します。
+Create client token	クライアントトークンを作成
+Critical	重大
+Cross-entropy loss · Perplexity · KL	交差エントロピー損失 · パープレキシティ · KL
+Curated step-by-step recipes for beginners & researchers	初心者・研究者向けの厳選ステップバイステップ・レシピ
+Current	現在
+Curves & ckpts	曲線 & チェックポイント
+Custom Design	カスタム設計
+DATA INFLUENCE	データ影響度
+DEEP MODEL DIAGNOSTICS	深層モデル診断
+DNA double-strand break repair	DNA 二本鎖切断修復
+DNA repair & oncology	DNA 修復 & 腫瘍学
+Data Prep step	データ準備ステップ
+Dataset Profile & Results	データセットプロファイル & 結果
+Dataset audit, cleaning & BPE tokeniser	データセット監査・クリーニング & BPE トークナイザ
+Dataset file or folder	データセットファイルまたはフォルダ
+Dataset selection changed	データセット選択が変更されました
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	各 Transformer ブロック後の残差ストリームをデコードし、初期の推測が最終予測単語へ研ぎ澄まされていく様子を観察します。
+Decompose tangled neurons into clean concepts	絡み合ったニューロンを明確な概念へ分解
+DeepMind AlphaFold	DeepMind AlphaFold
+Deoxyhemoglobin	デオキシヘモグロビン
+Dequantise & Re-encode	逆量子化 & 再エンコード
+Detected	検出済み
+Deterministic SHA-256 weight fingerprints & base-model matching	決定論的 SHA-256 重みフィンガープリント & ベースモデル照合
+Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt.	プロンプトを解決するために協調動作する Attention ヘッドと MLP の最小サブグラフを発見します。
+Discover what individual MLP neurons respond to	個々の MLP ニューロンが何に反応するかを発見
+Disk-assisted	ディスク補助
+Display & Selection	表示と選択
+Diverging positive & negative token impact bars	正負の発散トークン影響度バー
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	Temperature、Top-k、RMSNorm ε、残差ステアリング α をライブでドラッグ調整
+Drew–Dickerson dodecamer	Drew–Dickerson ドデカマー
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	画像やプロンプトをドロップして、パッチ埋め込み、クロスアテンションマップ、段階的な拡散デノイズを確認します。
+ENERGY & COST	電力 & コスト
+ESM-2 Protein Language Model Studio	ESM-2 タンパク質言語モデル Studio
+ESM-2 Transformer	ESM-2 Transformer
+EVIDENCE MODEL CARD	エビデンス・モデルカード
+EXL2 measures every block to allocate extra bits where accuracy matters most.	EXL2 は各ブロックを測定し、精度が重要な箇所に優先的にビットを割り当てます。
+Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	各実行履歴にはデータセット、ハイパーパラメータ、PEFT アダプタパスが保存されます。
+Each transformer block	各 Transformer ブロック
+Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	生ウェイト値を変更せず、GGUF チャットテンプレートやモデルメタデータキーの編集、テンソルの削除・リネームを行います。
+Edit prompts, weights & sampling to test what-ifs	プロンプト、重み、サンプリングを編集して仮想検証 (What-if)
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	編集、レイアウト切替、設定変更、レシピ手順はここに記録され、元に戻す / やり直しが可能です。
+Elevated	高負荷
+Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	テキスト、表、画像を対話的な 3D UMAP/PCA クラスタに埋め込み、重複・外れ値・ラベルノイズを特定します。
+Embedding spaces · RMSNorm · Steering	埋め込み空間 · RMSNorm · ステアリング
+Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	一度だけ開発者モードを有効にすれば、ModelDive が自動で adb を転送します — ヘッドセットで http://localhost:47801 を開いてください。
+End-to-End Training Pipeline	エンドツーエンド学習パイプライン
+Entry	エントリ
+Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	対象デバイスでの RAM/VRAM 適合性を見積もり、すぐ実行可能なローカルサーバ・Docker・エッジデプロイ用レシピを生成します。
+Estimate power draw, carbon footprint & cloud cost	消費電力、カーボンフットプリント、クラウドコストを見積もり
+Estimate probes memory & ms/step; Start switches straight to the Live Monitor.	見積もりはメモリと ms/step を計測し、開始は即座にライブモニタへ切り替わります。
+Estimate runs 1 forward + backward step ({} steps planned) and checks your {} RAM guard.	見積もりは順伝播 + 逆伝播を1ステップ実行し（全 {} ステップ予定）、{} の RAM ガードを確認します。
+Estimated 4-bit (Q4_K_M) fit & generation speed at 4K context on this machine.	このマシンでの 4K コンテキストにおける推定 4-bit (Q4_K_M) 適合性と生成速度。
+Eval set name	評価セット名
+Eval sets	評価セット
+Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side.	すべてのレシピとファインチューニング実行は、損失曲線・検証指標・保存チェックポイントとともに自動記録され、実験を並べて比較できます。
+Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	すべての学習、量子化、ベンチマーク、スキャンが自動記録され、スクラブ・比較・エクスポートが可能です。
+Exact	厳密
+Exact & fuzzy verbatim extraction testing	完全一致 & あいまい一致による原文抽出テスト
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	正確なアクティブパラメータ数、トークンあたり KV バイト数、1K / 32K コンテキスト FLOPs
+Exact per-tensor histograms, NaN/Inf scans, and norms	テンソルごとの正確なヒストグラム、NaN/Inf スキャン、ノルム
+Exact tensor dimensions and parameter counts per block	ブロックごとの正確なテンソル次元とパラメータ数
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	正確なスループット (tok/s)、初回トークン遅延 (TTFT)、RAM テレメトリ
+Exceeds	超過
+Exceeds RAM	RAM 超過
+Execute inference & jobs	推論とジョブを実行
+Execution	実行
+Expected format for this family	このモデルファミリの想定形式
+Experiment Ledger & Side-by-Side Comparator	実験台帳 & 並列比較ツール
+Experiment Ledger (pick up to 2)	実験台帳 (最大2件選択)
+Expert utilization heatmap & dead-expert alerts	エキスパート使用率ヒートマップ & 未使用エキスパート警告
+Explore Cora, MUTAG, and custom graph checkpoints	Cora、MUTAG、カスタムグラフチェックポイントを探索
+Explore Model Zoo	Model Zoo を探索
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	埋め込み、Attention ヘッド、MLP、ライブアクティベーション・エレベータによる 3D 空間タワーを探索（VR/AR 対応）。
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	AI モデルの計算原理を探索 — 対話的数式、段階的レイヤー計算、基本概念、物理法則組み込みネットワーク。
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	ファインチューニングによる重み部分空間の更新、トークン確率の変化、内部幾何構造の再形成を段階的に探索します。
+Explore how the model groups concepts in space	モデルが空間内で概念をどのようにグループ化しているか探索
+Explore next	次の探索
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	トークンごとに単一意味の概念を分離するスパースオートエンコーダ (SAE) 特徴量の活性化を探索します。
+Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	音声テキストアラインメント、ニューラル TTS メルフレーム、モデル活性化のリアルタイム可聴化を探索します。
+Export PyTorch	PyTorch へエクスポート
+Export a merged checkpoint or Q8_0 GGUF file	マージ済みチェックポイントまたは Q8_0 GGUF ファイルをエクスポート
+Export audio clips and spectral diagnostics	音声クリップとスペクトル診断をエクスポート
+Export interactive HTML replays, animated GIFs, CSV & JSON	対話的 HTML リプレイ、アニメーション GIF、CSV & JSON をエクスポート
+Export modified checkpoints to GGUF or Safetensors	変更済みチェックポイントを GGUF または Safetensors へエクスポート
+Export publication-grade plots and tables	論文品質のプロットと表をエクスポート
+Export reproducible scores straight to Paper Figures	再現可能なスコアを Paper Figures へ直接エクスポート
+Export standalone HTML replays or inspect live 3-D curves inside VR / AR.	スタンドアロン HTML リプレイをエクスポート、または VR / AR 内でライブ 3D 曲線を検査。
+Export statistically sound tables straight to Paper mode	統計的に妥当な表を論文モードへ直接エクスポート
+Exportable CLI, Docker & Ollama-ready run commands	エクスポート可能な CLI、Docker、Ollama 対応実行コマンド
+Extract concept vectors from positive & negative examples	正例・負例からコンセプトベクトルを抽出
+FNO rollout	FNO ロールアウト
+Fast	高速
+Fast & balanced (recommended)	高速 & バランス（推奨）
+Fast NVIDIA Hopper/Ada · high fidelity	高速 NVIDIA Hopper/Ada · 高忠実度
+Fast pairs rotate further with m	高速ペアは m に応じてより大きく回転
+Fidelity Comparison Setup	忠実度比較設定
+File Byte Map	ファイルバイトマップ
+File Metadata ({} keys)	ファイルメタデータ ({} キー)
+Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time.	チェックポイント内の全重み行列をフィルタし、パラメータサイズを比較、値ヒストグラムをリアルタイム描画します。
+Filter noisy rows, remove duplicates & write train.jsonl / val.jsonl.	ノイズ行をフィルタリングし、重複を削除して train.jsonl / val.jsonl を書き出します。
+Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'.	「誠実さ」「Python」「首都」などの概念に対して、どのレイヤー・ヘッド・ニューロン・特徴量が発火するかを特定します。
+Fine-tune LLM →	LLM をファインチューニング →
+Fine-tuned	ファインチューニング済み
+Fits comfortably	快適に収まる
+Fly slice-by-slice through neural weights in 3-D	ニューラル重みを 3D でスライスごとに探索
+Fly through your dataset as a 3-D point cloud	データセットを 3D 点群として探索
+Focus entropy H = {} nats	フォーカスエントロピー H = {} nats
+Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	低ランク PEFT アダプタ (B × A) をベース重み W に直接統合し、推論オーバーヘッドなしでどこでも実行可能にします。
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	生成されたすべてのトークンにわたり、隠れ状態速度・エントロピー・レイヤー確信度を1つの同期タイムラインで追跡します。
+Forward (⌘])	進む (⌘])
+Forward FLOPs	順伝播 FLOPs
+Forward to {} (⌘])	{} へ進む (⌘])
+Fourier Modes	フーリエモード
+Free now	空き容量
+Frozen Base (4-bit)	凍結ベース (4-bit)
+Frozen Base W	凍結ベース重み W
+Frozen Reference	凍結参照モデル
+Full 3-D architectural tower from input to logits	入力からロジットまでの完全な 3D アーキテクチャタワー
+Full float	完全浮動小数点
+Full layer × head grid with instant pattern thumbnails	即時パターンサムネイル付き 全レイヤー × ヘッドグリッド
+Full precision	完全精度
+Full undo/redo pipeline that exports to standalone pandas code	スタンドアロン pandas コードへエクスポート可能な完全 Undo/Redo パイプライン
+GFP Fluorophore	GFP 蛍光団
+GGUF / Safetensors	GGUF / Safetensors
+GGUF or safetensors file/folder…	GGUF または safetensors ファイル/フォルダ…
+GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	GGUF 量子化テンソルは逆量子化され、safetensors は再エンコードされます。シャードを結合するにはシャードフォルダを指定し、分割するには詳細設定でシャードサイズを設定してください。
+GPU + Neural Ready	GPU + Neural 対応
+GPU ACCELERATOR	GPU アクセラレータ
+GPU Accelerated	GPU 高速化
+GPU Compute Cores	GPU 演算コア
+GPU load	GPU 負荷
+GPU · DEDICATED	GPU · 専用メモリ
+GPU · UNIFIED	GPU · ユニファイド
+GRAPH & NETWORK	グラフ & ネットワーク
+GUIDED WORKFLOWS	ガイド付きワークフロー
+Generate a verified, measurement-backed Model Card	実測値に基づく検証済みモデルカードを生成
+Generate verifiable privacy summaries for Model Cards	モデルカード用の検証可能なプライバシー要約を生成
+Generations, Confusion & Checkpoints	生成結果・混同行列 & チェックポイント
+Go back (⌘[)	戻る (⌘[)
+Go forward (⌘])	進む (⌘])
+Go to Fidelity	忠実度画面へ
+Goal-Based Architecture Recommender	目標ベース・アーキテクチャ推奨
+Gold-standard causal proof for mechanistic interpretability	機械的解釈可能性のためのゴールドスタンダード因果証明
+Guardian of the genome	ゲノムの守護者
+HEAD SPECIALISATION	ヘッド特化分析
+HTTP	HTTP
+HTTPS	HTTPS
+Half float	半精度浮動小数点
+Hamiltonian NNs · Energy conservation	ハミルトニアン NN · エネルギー保存
+Hardware Fit & Training Time	ハードウェア適合性 & 学習時間
+Hardware memory & throughput sizing across GPUs and CPUs	GPU・CPU 横断のメモリ & スループット見積もり
+Hardware roofline comparison against your CPU/GPU peak	CPU/GPU ピーク性能に対するハードウェア・ルーフライン比較
+Hardware-accelerated compute active	ハードウェアアクセラレーション演算が有効
+Head → {}	ヘッド → {}
+Headset mode off · No app install needed	ヘッドセットモード オフ · アプリインストール不要
+Healthy	正常
+Heat Flow · PINN	熱伝導 · PINN
+Heat PINNs · Softmax Boltzmann temp	熱 PINN · Softmax ボルツマン温度
+Hemoglobin Beta	ヘモグロビン β鎖
+High Quality	高品質
+High fidelity · great for coding	高忠実度 · コーディングに最適
+High-Speed	高速
+Higher chosen reward	採用応答の報酬を最大化
+Highlight weight outliers, rank structure, and sparsity	重みの外れ値、ランク構造、スパース性を強調表示
+History — visited views, actions & runs	履歴 — 閲覧画面・操作・実行履歴
+History — visited views, actions & saved runs (⇧⌘H)	履歴 — 閲覧画面・操作・保存済み実行 (⇧⌘H)
+Hot-swap in Chat	チャットでホットスワップ
+Hover explanations	ホバー解説
+Hover explanations → Off	ホバー解説 → オフ
+Hover explanations → On	ホバー解説 → オン
+How Fidelity Verification Works	忠実度検証の仕組み
+How neural networks learn laws of physics (heat flow, waves, energy conservation) instead of just memorising training points. Drag Time or Viscosity to test each law live.	ニューラルネットワークが訓練点の暗記ではなく物理法則（熱伝導、波動、エネルギー保存）を学習する仕組み。時間や粘性をドラッグして各法則をライブ検証できます。
+How to connect in 3 steps	3ステップでの接続方法
+How to get started	はじめに
+Human Insulin	ヒトインスリン
+Hybrid cores	ハイブリッドコア
+Idle	待機中
+Import Claude Code or OpenTelemetry traces in one click	Claude Code や OpenTelemetry のトレースをワンクリックでインポート
+Input File	入力ファイル
+Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	3D AlphaFold / PDB 構造の検査、DNA・タンパク質配列のアラインメント、系統樹探索、ゲノム閲覧を 100% ローカルで実行。
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	BPE / WordPiece のマージ、トークン ID、バイト効率、数値・コード・非英語文字などのエッジケースを検査します。
+Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	グラフニューラルネットワーク、レコメンダ、エッジごとに伝播するライブレイヤー活性化を検査します。
+Inspect ViT, CLIP, VLM, and diffusion trajectories	ViT、CLIP、VLM、拡散モデルの軌跡を検査
+Inspect any generated token in Attention or Logit Lens	生成トークンを Attention または Logit Lens で検査
+Inspect document lengths, exact/near duplicates, scripts & token count.	ドキュメント長、完全/近似重複、文字種、トークン数を検査します。
+Inspect each node's causal contribution interactively	各ノードの因果的寄与を対話的に検査
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	オープンモデル内を流れるすべてのブロック、残差スキップ接続、正規化、テンソル形状を検査します。
+Inspect every spec & parameter at a glance	すべての仕様とパラメータをひと目で確認
+Inspect feature co-occurrence and polysemanticity	特徴量の共起性と多義性 (Polysemanticity) を検査
+Inspect image patches, vision attention & denoising	画像パッチ、視覚アテンション、デノイズを検査
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	すべてのレイヤーと Attention ヘッドにわたり、対話的アテンションヒートマップとトークン間アークを検査します。
+Inspect internal layers where refusal decisions fire	拒否判定が発火する内部レイヤーを検査
+Inspect live 3-D curves directly inside VR / WebXR headsets	VR / WebXR ヘッドセット内でライブ 3D 曲線を直接検査
+Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	欠損値検査、外れ値フィルタ、重複排除を行い、すべての手順を再現可能な Python レシピとしてエクスポートします。
+Inspect model, views & snapshots	モデル・ビュー・スナップショットを検査
+Inspect node embeddings, neighborhood weights, and scores	ノード埋め込み、近傍重み、スコアを検査
+Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	生テンソル分布、数値健全性、量子化忠実度、プライバシーリスク、ベンチマークスコアを検査します。
+Inspect symbol:	検査シンボル:
+Instant column histograms, nulls, and data-quality checks	列ヒストグラム、NULL 値、データ品質チェックを即座に表示
+Instant memory-fit check for your CPU and GPU	CPU と GPU のメモリ適合性を即時チェック
+Instant pass/warn/fail scorecard across the model	モデル全体の合格 / 警告 / 不合格スコアカードを即時表示
+Instantly see exact improvements in val_loss, accuracy, speed, and step count.	val_loss、精度、速度、ステップ数の正確な改善を即座に確認できます。
+Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	対話的 3D 分子ビューア、AlphaFold pLDDT、PAE & 接触マップ
+Interactive 3-D orbit over semantic concept neighborhoods	セマンティック概念近傍の対話的 3D 周回ビュー
+Interactive 3-D volumetric scan through every layer	すべてのレイヤーを貫く対話的 3D ボリュームスキャン
+Interactive Reference Transformer · Click any block or coloured symbol	対話的リファレンス Transformer · 任意のブロックまたは色付きシンボルをクリック
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	対話的ステップ実行サンドボックス · 4トークン Transformer レイヤー
+Interactive block hierarchy from embeddings to output head	埋め込みから出力ヘッドまでの対話的ブロック階層
+Interactive causal attention heatmap with live hover weights	ライブホバー重み付き 対話的因果アテンションヒートマップ
+Interactive live strength slider with instant output diff	即時出力差分付き 対話的ライブ強度スライダ
+Interactive node-edge message-passing animation	対話的ノード・エッジ メッセージパッシング・アニメーション
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	レベルに合わせて調整された、ModelDive 全画面の対話的ウォークスルー・基本概念・クイックステップ。
+Issued tokens ({})	発行済みトークン ({})
+Jump straight into Datasets 3-D or Data Prep to clean	Datasets 3-D またはデータ準備へ直接移動してクリーニング
+KL Divergence (< 0.05 = Excellent)	KL ダイバージェンス (< 0.05 = 優秀)
+KV-cache growth curve across long context lengths	長文コンテキストにおける KV キャッシュ増加曲線
+Keep most tensors small (4-bit) while upgrading only the sensitive ones	大部分のテンソルは軽量 (4-bit) に保ち、重要テンソルのみ精度を向上
+Key concepts	主要コンセプト
+LATENCY PROFILER	レイテンシ・プロファイラ
+LAYER GRAPH	レイヤーグラフ
+LAYER-BY-LAYER ODDS	レイヤー別確率予測
+LEARNING DYNAMICS	学習ダイナミクス
+LINEAR PROBES	線形プローブ
+LIVE AGENT DAG	ライブ エージェント DAG
+LIVE INFERENCE	ライブ推論
+LIVE NEURAL GALAXY	ライブ ニューラル・ギャラクシー
+LLM Fine-tune Studio	LLM ファインチューニング Studio
+LLM tok/s ceiling	LLM tok/s 上限
+LOCAL DEPLOYMENT	ローカルデプロイ
+LaTeX	LaTeX
+Language → {}	言語 → {}
+Lasso any cluster to inspect, export, or clean in Data Prep	クラスタを投げ縄選択して検査、エクスポート、またはデータ準備でクリーニング
+Layer Gradient & Update Heatmaps	レイヤー勾配 & 更新ヒートマップ
+Layer drop, SVD rank compression & abliteration tools	レイヤー削除、SVD ランク圧縮 & Abliteration ツール
+Layer → {}	レイヤー → {}
+Layer-by-layer held-out probe accuracy with 95% CI	95% 信頼区間付き レイヤー別ホールドアウトプローブ精度
+Layout → Advanced	レイアウト → 詳細
+Layout → Simple	レイアウト → シンプル
+Learning guides → Off	学習ガイド → オフ
+Learning guides → On	学習ガイド → オン
+Learns preference margin	選好マージンを学習
+Live Math Lab	ライブ数式ラボ
+Live Merge Topology	ライブ マージトポロジ
+Live RAM breakdown	ライブ RAM 内訳
+Live SVD decay curves and effective rank of attention matrices W_Q and W_O	Attention 行列 W_Q・W_O のライブ SVD 減衰曲線と実効ランク
+Live Telemetry Ready	ライブテレメトリ準備完了
+Live Training Monitor	ライブ学習モニタ
+Live attention beams connecting context to each guess	コンテキストと各推測をつなぐライブ Attention ビーム
+Live comparison of Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), and Burgers' exact viscous shock.	物理法則組み込みニューラルネットワーク (PINN)、フーリエニューラル作用素 (FNO)、ハミルトニアンネットワーク (HNN)、および Burgers 厳密粘性衝撃波のライブ比較。
+Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB	ライブ損失、勾配 ∂L/∂z、モーメンタム更新、量子化 SQNR (dB)
+Live min/max, mean, std-dev & outlier histograms	ライブ 最小/最大、平均、標準偏差 & 外れ値ヒストグラム
+Live monitor	ライブモニタ
+Live node-and-wire trace of prompts, models, tools & verdicts	プロンプト、モデル、ツール、判定のライブノード・ワイヤートレース
+Live pace changed	ライブ更新間隔が変更されました
+Live router probability paths from tokens to top-k experts	トークンから上位 k エキスパートへのライブ ルーター確率パス
+Live scrolling waveform & mel-spectrogram visualization	ライブ スクロール波形 & メルスペクトログラム可視化
+Live state norm & decay half-life per recurrent channel	リカレントチャネルごとのライブ状態ノルム & 減衰半減期
+Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	最大 10万行以上対応のライブストリーミング PCA / UMAP / t-SNE 射影
+Live system telemetry, GPU accelerators, memory bandwidth, and local AI model capacity on this computer.	このコンピュータのライブシステムテレメトリ、GPU アクセラレータ、メモリ帯域幅、ローカル AI モデル容量。
+Live · {} · {} watching	ライブ · {} · {} 人が視聴中
+LoRA & alignment	LoRA & アラインメント
+LoRA A, B	LoRA A, B
+LoRA Adapter Toolkit	LoRA アダプタ ツールキット
+LoRA B·A	LoRA B·A
+Load	読み込み
+Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live.	複数のチェックポイントを同時に読み込み、共通プロンプトを送信して速度・品質・KV キャッシュをライブ比較します。
+Loaded: {}	読み込み済み: {}
+Local AI Model Capacity	ローカル AI モデル容量
+Local fine-tuning	ローカルファインチューニング
+Local vs cloud API break-even cost calculator	ローカル vs クラウド API 損益分岐点コスト計算機
+Local-First Molecular & Genomics Studio	ローカルファースト 分子・ゲノム解析 Studio
+Log₁₀ gradient norms and Δw/w ratios across every layer over time.	全レイヤーにわたる時間経過の Log₁₀ 勾配ノルムと Δw/w 比率。
+Loss & Validation Curves	損失 & 検証曲線
+Lossless	ロスレス
+MEMORY BANDWIDTH	メモリ帯域幅
+MEMORY HEALTH	メモリ健全性
+MODEL BLUEPRINT	モデル設計図
+MOE ROUTER	MoE ルーター
+Mamba SSMs · RNNs · Diffusion ODEs	Mamba SSM · RNN · 拡散 ODE
+Map every attention head's role across all layers	全レイヤーにおける各 Attention ヘッドの役割をマッピング
+Markdown	Markdown
+Mass conserved: {} → {} (40 steps)	質量保存: {} → {} (40 ステップ)
+Max shard size (optional)	最大シャードサイズ (任意)
+Measure Fidelity	忠実度を測定
+Measure accuracy, speed & reasoning on real tasks	実際のタスクで精度・速度・推論力を測定
+Measure cosine similarity and nearest-neighbor words	コサイン類似度と最近傍単語を測定
+Measure faithfulness vs sparsity of discovered subgraphs	発見されたサブグラフの忠実度とスパース性を測定
+Measure fidelity	忠実度を測定
+Measure which input words drove the final answer	最終回答を導いた入力単語の寄与度を測定
+Measurements captured on this machine	このマシンでの実測値
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	量子化後の次トークン確率分布が完全精度モデルからどれだけ乖離しているかを測定します。
+Memory & Speed Breakdown	メモリ & 速度の内訳
+Memory budget: {} / {} committed · {} free now	メモリ予算: {} / {} 確保済み · 現在 {} 空き
+Memory guard	メモリガード
+Merge & GGUF	マージ & GGUF
+Merge Models	モデルをマージ
+Merge algorithm	マージアルゴリズム
+Merge, extract, or resize PEFT LoRA adapters	PEFT LoRA アダプタのマージ・抽出・リサイズ
+Merged	マージ済み
+Merged W'	マージ済み重み W'
+Merged safetensors path…	マージ済み safetensors パス…
+Metabolic peptide hormone	代謝ペプチドホルモン
+Metric Comparison	指標比較
+Metric Delta Diffs	指標差分 (Delta)
+Mixed-Bit	混合ビット
+Model MRI 3-D edit	Model MRI 3D 編集
+Model Merge Recipe	モデルマージレシピ
+ModelDive	ModelDive
+ModelDive CPU	ModelDive CPU
+Modify	変更
+Multi-core SIMD CPU compute	マルチコア SIMD CPU 演算
+NPU Compute Array	NPU 演算アレイ
+NUMERICAL HEALTH	数値健全性
+Near-Lossless	ほぼロスレス
+Near-lossless Apple Silicon	ほぼロスレス (Apple Silicon)
+Near-lossless · largest	ほぼロスレス · 最大サイズ
+Nearest-neighbor & influence matching against your dataset	データセットとの最近傍一致 & 影響度マッチング
+Network & Training Recipe	ネットワーク & 学習レシピ
+Neural Engine Array	Neural Engine アレイ
+Next-token sampling · Top-k · Routing	次トークンサンプリング · Top-k · ルーティング
+Next-word odds after "{}"	「{}」の後の次単語確率
+No data open yet	データがまだ開かれていません
+No dataset mapped yet	データセットがまだマッピングされていません
+No dedicated GPU detected — running on multi-core CPU SIMD.	専用 GPU が検出されません — マルチコア CPU SIMD で実行します。
+No discrete or integrated GPU detected; inference runs on CPU SIMD.	専用 GPU または統合 GPU が検出されないため、推論は CPU SIMD で実行します。
+No extra models loaded yet	追加モデルは読み込まれていません
+No gradient updates	勾配更新なし
+No language model open yet	言語モデルがまだ開かれていません
+No recorded measurements yet	記録された測定値はまだありません
+No recordings match this filter	このフィルタに一致する記録はありません
+No test cases yet — click + Add case above to build your eval suite.	テストケースがありません — 上の「+ ケースを追加」をクリックして評価スイートを作成してください。
+Node Pipeline edit	ノードパイプライン編集
+Non-destructive weight edits with live before/after diff	ライブ前後差分付きの非破壊重み編集
+None attached	接続なし
+Normal	通常
+Not detected	未検出
+Nothing to redo (⇧⌘Z)	やり直す操作はありません (⇧⌘Z)
+Nothing to undo (⌘Z)	元に戻す操作はありません (⌘Z)
+Nudge behavior live without retraining a single weight	重みを1つも再学習せずに挙動をライブで微調整
+Observe how steering shifts probabilities across layers	ステアリングがレイヤー間で確率をどう変化させるか観察
+One AdamW Training Step	AdamW 1学習ステップ
+One-click OpenAI-compatible local endpoint & MCP launch	ワンクリックで OpenAI 互換ローカルエンドポイント & MCP を起動
+One-click export to clean Markdown for Hugging Face	Hugging Face 用のクリーンな Markdown をワンクリック出力
+One-click jump into Model MRI or Edit surgery	Model MRI や編集サージェリーへワンクリック移動
+Open 3-D Structure studio & pLDDT viewer	3D 構造スタジオ & pLDDT ビューアを開く
+Open Ask AI panel	AI に質問パネルを開く
+Open Benchmark	ベンチマークを開く
+Open Datasets 3-D	Datasets 3-D を開く
+Open Fine-Tune & Train	ファインチューニング & 学習を開く
+Open Model (Full)	モデルを開く (完全版)
+Open Model Zoo	Model Zoo を開く
+Open Model…	モデルを開く…
+Open Quantise & Convert	量子化 & 変換を開く
+Open a language model above to enable Estimate & Start.	上の言語モデルを開くと、見積もり・開始が有効になります。
+Open a language model and pick a dataset file to enable Estimate & Start.	言語モデルを開いてデータセットファイルを選択すると、見積もり・開始が有効になります。
+Open a local GGUF / safetensors model or grab one from Model Zoo.	ローカルの GGUF / safetensors モデルを開くか、Model Zoo から取得してください。
+Open a model file or folder (⌘O)	モデルファイルまたはフォルダを開く (⌘O)
+Open a model to unlock {}	モデルを開いて {} をロック解除
+Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	テキストモデルを開き、重み・正規化・サンプリング・LoRA アダプタに対するリアルタイム What-If 介入を実行します。
+Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	任意のローカルモデルを開き、正確なパラメータ数式、FLOPs、重みスペクトル、ヤコビアン感度を計算します。
+Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB	ローカルの生体ファイルを開き、AlphaFold DB・RCSB PDB・UniProtKB を閲覧
+Open your headset's browser, scan the QR code, or type the short local URL.	ヘッドセットのブラウザを開き、QR コードをスキャンするか短縮ローカル URL を入力してください。
+Opens with any model	どのモデルでも開けます
+Operation	操作
+Optimisation & Info (2)	最適化 & 情報 (2)
+Optimiser · Batch	オプティマイザ · バッチ
+Original full-precision model…	元の完全精度モデル…
+Original model files are never modified in place — ModelDive always writes a clean copy.	元のモデルファイルが直接変更されることはありません — ModelDive は常にクリーンなコピーを書き出します。
+Original p(token)	元モデルの確率 p(token)
+Other apps & OS	他のアプリ & OS
+Other apps use most RAM — close tabs for big models	他のアプリが多くの RAM を使用中です — 大規模モデル用にタブを閉じてください
+Output File	出力ファイル
+Output folder…	出力フォルダ…
+Output format	出力形式
+Output path…	出力パス…
+Output: {}	出力: {}
+Overlay Loss Curves	損失曲線を重ねて表示
+Oxygen transport globin	酸素運搬グロビン
+PARALLEL ENGINES	並列エンジン
+PDB · 1BNA (DNA Helix)	PDB · 1BNA (DNA らせん)
+PDE Residual	PDE 残差
+PDE collocation residuals, exact Fourier mode decay R_k, symplectic leapfrog vs explicit Euler energy drift, and dimensional homogeneity verification.	PDE 選点残差、厳密フーリエモード減衰 R_k、シンプレクティック Leapfrog vs 陽的 Euler のエネルギー誤差、次元整合性検証。
+PDE error map (x vs t)	PDE 誤差マップ (x vs t)
+PEFT safetensors	PEFT safetensors
+PERPLEXITY SCAN	パープレキシティ・スキャン
+PINN net	PINN ネット
+PRIVACY AUDIT	プライバシー監査
+PROCESSOR	プロセッサ
+PROVENANCE & TRUST	来歴 & 信頼性
+PUBLICATION TABLES	論文用テーブル
+Package & serve this model anywhere cleanly	このモデルをどこでもクリーンにパッケージ化・配信
+Parameter & FLOP equations	パラメータ & FLOP 方程式
+Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	パラメータ & 精度別メモリ内訳 (FP16, BF16, Q4_K)
+Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet、CSV、JSONL、またはプレーンテキスト · 右のボックスで行数上限を指定
+Patch Header	ヘッダをパッチ
+Pause, resume, or unload any model independently	各モデルを個別に一時停止、再開、アンロード
+Peak activation trace across your prompt tokens	プロンプトトークン全体のピーク活性化トレース
+Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	ピークメモリ帯域幅がローカル LLM のトークン生成速度 (tok/s) の上限を決めます。
+Peak {}	ピーク {}
+Peak {} GB	ピーク {} GB
+Peak {}%	ピーク {}%
+Per-Tensor Mixed Precision Tuner	テンソル別混合精度チューナー
+Per-Tensor Sensitivity Map	テンソル別感度マップ
+Per-block compression error, speed (tok/s), and perplexity traces.	ブロックごとの圧縮誤差、速度 (tok/s)、パープレキシティの推移。
+Per-layer compute & memory-bandwidth bottleneck breakdown	レイヤー別の計算 & メモリ帯域幅ボトルネック内訳
+Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	レイヤー別の平均、広がり、不活性ニューロン (≤ 0) 警告バー。
+Per-layer weight norm & dynamic range diagnostics	レイヤー別重みノルム & ダイナミックレンジ診断
+Permissions & scopes	権限 & スコープ
+Permutation & control-baseline p-value verification	置換 & 対照ベースライン p 値検証
+Phylogenetic Tree (Neighbor-Joining / Newick)	系統樹 (近隣結合法 / Newick)
+Physics & Symmetry (4)	物理 & 対称性 (4)
+Physics-Informed AI Lab	物理法則組み込み AI ラボ
+Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas.	左側でラン A とラン B を選択し、損失曲線の重ね合わせと正確な指標差分を確認します。
+Pick a local safetensors folder or .gguf file above	上でローカルの safetensors フォルダまたは .gguf ファイルを選択してください
+Pick a model to inspect exact per-tensor sizes and memory estimates.	モデルを選択してテンソルごとの正確なサイズとメモリ見積もりを確認します。
+Pick any two runs (A vs B) to plot training & validation curves on the same axes.	任意の2つのラン (A vs B) を選択し、学習曲線と検証曲線を同一軸上にプロットします。
+Pinpoint prompt phrases that cause wrong answers	誤答を引き起こすプロンプト表現を特定
+Pinpoint the exact layer & token that flips the answer	回答が反転する正確なレイヤーとトークンを特定
+Pinpoint where every millisecond & megabyte goes	すべてのミリ秒とメガバイトがどこで使われているかを特定
+Pinpoint where hallucinations or late flips happen	ハルシネーションや終盤の反転が発生する箇所を特定
+Plenty of headroom for local models	ローカルモデル用の十分な空きメモリがあります
+Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.	シャードを結合するには入力にマルチシャードフォルダを指定し、分割するには詳細モードでシャード上限 (例: 4G) を入力してください。
+Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally.	任意のローカル ESM-2 safetensors フォルダ (config.json, model.safetensors, vocab.txt) を指定 — 100% ローカル実行。
+Point, pinch, scale, and walk around live 3-D neural towers	ライブ 3D ニューラルタワーを指差し、つまみ、拡大縮小して歩き回る
+Policy + LoRA (r={})	ポリシー + LoRA (r={})
+Predict residue contacts & mutational effects with ESM-2	ESM-2 で残基間接触と変異の影響を予測
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	「VR に入る」または「AR」を押してください。トリガー/ピンチでレイヤーとトークンを選択、左スティックで移動、右スティックで回転。
+Probe Statistics	プローブ統計
+Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	敵対的プロンプト、境界テスト、一貫性チェックでモデルを検証し、デプロイ前に安全性を測定します。
+Profile a real model on this hardware	このハードウェア上で実モデルをプロファイル
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	トークン間の発火パターン、上位活性化コンテキスト、出力単語への下流影響をニューロンごとにプロファイルします。
+Profile, clean & export repeatable data recipes	再現可能なデータレシピの計測、クリーニング、エクスポート
+Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	語彙と隠れ状態を 3D に射影し、類義語・トピック・類推を探索可能なクラスタとして表示します。
+Projection & Clustering	射影 & クラスタリング
+Prompt Pair	プロンプトペア
+Prompt input…	プロンプトを入力…
+Prompt updated	プロンプトが更新されました
+Proteins	タンパク質
+Prune, ablate, merge or patch weights cleanly	重みの枝刈り、アブレーション、マージ、パッチをクリーンに実行
+Q4_K / Q8_0 / FP16 · Numerical stability	Q4_K / Q8_0 / FP16 · 数値安定性
+Q4_K · Q8_0 · FP16 · BF16	Q4_K · Q8_0 · FP16 · BF16
+QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.	QuIP# は 2-bit GPU 圧縮に Hadamard 回転と E8 格子符号化を使用します。
+Quality Audit	品質監査
+Quantify probability divergence on every branch	すべての分岐における確率乖離を定量化
+Quantisation & Benchmarks	量子化 & ベンチマーク
+Quantisation preset	量子化プリセット
+Quantise a model	モデルを量子化
+Quantised .gguf / MLX / HF model…	量子化済み .gguf / MLX / HF モデル…
+Quantised model to verify…	検証する量子化モデル…
+Quantised q(token)	量子化版の確率 q(token)
+Quantization savings preview for Q4, Q8 & FP16	Q4・Q8・FP16 の量子化節約プレビュー
+Query any PDB or UniProt ID	任意の PDB または UniProt ID を照会
+RAM nearly full — prefer 4-bit or smaller models	RAM がほぼ満杯です — 4-bit 以下のモデルを推奨
+RECURRENT STATE	再帰状態
+REDO STACK	やり直しスタック
+RESIDUAL TRAJECTORY	残差軌跡
+REST · Bearer token	REST · Bearer トークン
+RNA-guided endonuclease	RNA 誘導型エンドヌクレアーゼ
+Rank layers and neurons by cosine match to your concept	コンセプトとのコサイン類似度でレイヤーとニューロンをランク付け
+Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers.	混合精度で弱いレイヤーを保護できるよう、すべての Attention と MLP 重み行列を RMS 誤差順にランク付けします。
+Raw	生データ
+Read the model's evolving guess at every layer	各レイヤーにおけるモデルの推測の変化を読み解く
+Ready to export	エクスポート準備完了
+Ready to train checklist	学習準備チェックリスト
+Ready without a model	モデルなしで準備完了
+Ready: {}	準備完了: {}
+Real scaling pilot runs & LR sweeps	実測スケーリング・パイロット実行 & 学習率スイープ
+Real-time 3-D constellation of every generated token	生成されたすべてのトークンのリアルタイム 3D 星座表示
+Real-time power & energy per thousand generated tokens	生成 1,000 トークンあたりのリアルタイム電力・エネルギー消費
+Real-time training loss, validation evals, and cosine/linear LR schedule.	リアルタイム学習損失、検証評価、Cosine/Linear LR スケジュール。
+Recent pass rates	最近の合格率
+Record activations across tokens and export animated heatmaps	トークン間の活性化を記録し、アニメーションヒートマップをエクスポート
+Record smooth fly-through videos for talks & papers	講演や論文用の滑らかなフライスルー動画を録画
+Recorded Runs	記録された実行
+Recorded automatically when you run	実行時に自動記録
+Redid: {}	やり直し: {}
+Redo: {}	やり直す: {}
+Redo: {} (⇧⌘Z)	やり直す: {} (⇧⌘Z)
+Refusal rate, leakage & consistency scoring breakdown	拒否率・情報漏洩・一貫性スコアの内訳
+Rename / Strip	リネーム / 削除
+Replay & scrub every run as it formed over time	すべての実行が経時的に形成される様子をリプレイ & スクラブ
+Reproducible Recipes	再現可能なレシピ
+Reproducible measurements ready for Paper Figures	Paper Figures 用の再現可能な測定結果
+Requirement: matching architecture	要件: アーキテクチャの一致
+Resized	リサイズ済み
+Result Tables	結果テーブル
+Results save automatically to Paper Figures & Compare	結果は Paper Figures と比較画面へ自動保存されます
+Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	埋め込みと勾配がモデルの出力や失敗例と最も強く一致するデータセット行を検索します。
+RoPE Rotation	RoPE 回転
+RoPE relativity · E(3) molecular GNNs	RoPE 相対性 · E(3) 分子 GNN
+RoPE · Audio STFT · Neural Operators	RoPE · 音声 STFT · ニューラル作用素
+Rolling out the spectral operator and Hamiltonian orbits	スペクトル作用素とハミルトニアン軌道のロールアウト
+Run (bf16): {}	実行 (bf16): {}
+Run Audit	監査を実行
+Run LoRA Job	LoRA ジョブを実行
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	ModelDive のどこでもベンチマーク、生成テスト、線形プローブを実行可能 — すべての数値が整形済み表、LaTeX、Markdown として自動表示されます。
+Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	正常プロンプトと破損プロンプトを並べて実行し、レイヤーごとに活性化をパッチして真の因果パスを特定します。
+Run an A/B prompt test to record eval pass rates here.	ここに評価合格率を記録するには A/B プロンプトテストを実行してください。
+Run and step through 33 built-in bioinformatics algorithms	内蔵の 33 種類のバイオインフォマティクスアルゴリズムを実行・ステップ実行
+Run automatic parity check after every conversion	変換ごとに自動パリティチェックを実行
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	同一のキャリブレーションテキストで両モデルを実行し、トークン単位の厳密なドリフトを測定して精度が落ちるレイヤーを特定します。
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	ハルシネーション追跡から回路発見まで多段階の自動調査を実行し、すべての発見事項を記録します。
+Run multiple models side by side with RAM safety	RAM 安全性チェック付きで複数モデルを並列実行
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	接頭辞抽出プローブとメンバーシップ推論プローブを実行し、機密配列の記憶化を定量化します。
+Run readiness checklist	準備チェックリストを実行
+Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	標準ベンチマークとカスタム評価セットをローカル実行し、tok/s・メモリ・精度を並べて追跡します。
+Run the model locally with full live telemetry	完全ライブテレメトリ付きでモデルをローカル実行
+Running on 127.0.0.1:{} · {} MCP session(s)	127.0.0.1:{} で稼働中 · {} MCP セッション
+Runtime Ready	ランタイム準備完了
+SAFETY RED-TEAM	安全性レッドチーム
+SARS-CoV-2 Spike	SARS-CoV-2 スパイク
+SAVED ACTIVITY LOG	保存済みアクティビティログ
+SINGLE-NEURON PROFILE	単一ニューロン・プロファイル
+SMT / Hyper-Threading	SMT / ハイパースレッディング
+SMT layout	SMT レイアウト
+SPARSE FEATURES	スパース特徴量
+SPATIAL WEBXR	空間 WebXR
+SUBWORD TOKENIZER	サブワード・トークナイザ
+SVD Trim	SVD トリム
+SYMBOL INSPECTOR	シンボルインスペクタ
+SYSTEM MEMORY	システムメモリ
+Safe Metadata & Tensor Edits	安全なメタデータ & テンソル編集
+Safe file inspection — flags unsafe pickle opcodes before load	安全なファイル検査 — 読み込み前に危険な pickle オペコードを警告
+Saved file	保存済みファイル
+Saves ~{}% RAM	約 {}% RAM 節約
+Scale α={} · <1% params	スケール α={} · パラメータ <1%
+Scan QR or enter 4-digit code	QR をスキャンまたは 4 桁コードを入力
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	全レイヤー × ヘッドを一括スキャンし、Induction・Previous-Token・Copy・Sink ヘッドを自動分類します。
+Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	すべての重みテンソルを立体 3D MRI スライススタックとしてスキャンし、異常・不活性チャネル・量子化バンドを検出します。
+Scan weights for NaNs, Infs, dead neurons & drift	NaN、Inf、不活性ニューロン、ドリフトを重みスキャンで検出
+Schema:	スキーマ:
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	ドキュメントをトークンごとにスコア計算してパープレキシティを算出し、モデルが確信を失う箇所を正確に強調表示します。
+Score every weight matrix on calibration text to rank error.	キャリブレーションテキストで全重み行列を評価し誤差をランク付け。
+Scrub any moment to inspect synced views together	任意の時点をスクラブして同期ビューを一括検査
+Search inside weights & activations by meaning	重みと活性化の内部を意味で検索
+Searchable tensor inventory with exact shapes and byte sizes	正確な形状とバイトサイズ付きの検索可能なテンソル一覧
+See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	実行前にアーキテクチャ系統、パラメータ数、精度内訳、コンテキスト長、正確な RAM 予算を確認できます。
+See every prompt, tool call, cache hit & dollar spent	すべてのプロンプト、ツール呼び出し、キャッシュヒット、消費金額を確認
+See exact KV cache, disk-mapped weights, and live context scaling.	正確な KV キャッシュ、ディスクマップ重み、ライブコンテキストスケーリングを確認。
+See exactly how text splits into model tokens	テキストがモデルトークンにどのように分割されるかを正確に確認
+See which earlier words each token looks back at	各トークンがどの先行単語を参照しているかを確認
+See which exact layer first recalls a fact or answer	事実や回答を最初に想起する正確なレイヤーを確認
+See which words a neuron boosts or suppresses	ニューロンがどの単語を増幅または抑制するかを確認
+See which words surprise the model most	モデルが最も驚いた単語を確認
+Select 1 or 2 runs from the ledger	台帳から 1〜2 件のランを選択
+Select adapter or fine-tuned model…	アダプタまたはファインチューニング済みモデルを選択…
+Select folder or safetensors…	フォルダまたは safetensors を選択…
+Selected: {}	選択中: {}
+Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	ローカル Wi-Fi または USB 経由でインストール不要の WebXR ルームを配信し、すべてのジェスチャをデスクトップと同期します。
+Server offline · Localhost only	サーバ停止中 · ローカルホストのみ
+Shard Merge & Split	シャード結合 & 分割
+Share of positions where both models pick the exact same most-likely next token.	両モデルがまったく同じ最尤次トークンを選択した位置の割合。
+Shared memory	共有メモリ
+Show all {} capabilities ▾	全 {} 機能を表示 ▾
+Show fewer capabilities ▴	表示を減らす ▴
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	コントロールや用語にカーソルを合わせた際、フローティングツールチップ、ⓘ ヘルプカード、用語集ポップアップを表示します。
+Show hover explanations and tooltips	ホバー解説とツールチップを表示
+Showing first {} of {} physical cores.	{} 個の物理コアのうち最初の {} 個を表示中。
+Side-by-Side Comparator	並列比較ツール
+Side-by-side branching outputs from a single prompt	単一プロンプトからの並列分岐出力
+Side-by-side streaming outputs with live tok/s telemetry	ライブ tok/s テレメトリ付き 並列ストリーミング出力
+Sidebar filter → {}	サイドバーフィルタ → {}
+Singular Value Spectra	特異値スペクトル
+Size Shrink	サイズ削減
+Smaller gap between p and q = higher fidelity & lower KL divergence.	p と q の差が小さいほど忠実度が高く、KL ダイバージェンスが低くなります。
+Smallest footprint · lower fidelity	最小フットプリント · 低忠実度
+Smooth	滑らか
+Source & Encoder	ソース & エンコーダ
+Source Weights	ソース重み
+Sparse dictionary spike view across active concepts	アクティブな概念にわたるスパース辞書スパイクビュー
+Spectral Wave · FNO	スペクトル波 · FNO
+Split Shards	シャード分割
+Split view → {}	分割ビュー → {}
+Spot attention, MLP, MoE, conv & recurrence topologies	Attention、MLP、MoE、畳み込み、再帰トポロジを特定
+Spot mislabeled training rows driving test-time errors	テスト時エラーの原因となる誤ラベル学習行を特定
+Spot multilingual alignment and token geometry	多言語アラインメントとトークン幾何構造を把握
+Spot split-word glitches that confuse arithmetic or spelling	計算やスペルを混乱させる単語分割の不具合を特定
+Standard	標準
+Start Training →	学習を開始 →
+Start a Recipe Run →	レシピ実行を開始 →
+Start an LLM Fine-tune →	LLM ファインチューニングを開始 →
+Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	レシピまたはファインチューニングを実行して、リアルタイム損失・レイヤー勾配・不活性ニューロン・サンプル生成をストリーミング表示します。
+Start screen changed	起動画面が変更されました
+Starter architectures	スターターアーキテクチャ
+Starting WebXR server…	WebXR サーバを起動中…
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio はヘッドレスヘルパーを起動し、HTTP は開いているこのウィンドウに直接接続します。コピー時にアクティブなトークンが自動挿入されます。
+Step inside your AI models in VR or passthrough AR	VR またはパススルー AR で AI モデルの内部へ入る
+Step-by-Step Training & LoRA	ステップバイステップ学習 & LoRA
+Step-by-step interpretability & audit playbooks	ステップバイステップ解釈可能性 & 監査プレイブック
+Step-by-step loss, learning rate, and validation metrics saved every step.	ステップごとの損失・学習率・検証指標を毎ステップ保存。
+Streamable HTTP · stdio: modeldive mcp	Streamable HTTP · stdio: modeldive mcp
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	テンソルごとに直接ディスクへストリーミング — モデル全体の重みを RAM に読み込むことはありません。
+Stress-test jailbreaks, refusals & robustness	ジェイルブレイク、拒否応答、堅牢性をストレステスト
+Structured adversarial & prompt-injection test suites	構造化敵対的テスト & プロンプトインジェクション試験スイート
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	3-bit 未満は圧縮率を最大化します — 詳細モードで重要度行列を使用してください。
+Supported Local Formats	対応ローカル形式
+Supported checks:	対応チェック項目:
+Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	CSV、TSV、JSONL、Parquet、Arrow、HF/Kaggle データセットに対応
+Swap activations to prove what causes an answer	活性化を入れ替えて回答の原因を証明
+Sweet Spot	スイートスポット
+Sweet-spot LLM	最適 LLM バランス
+Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights.	上の「初級 / 中級 / 上級」を切り替えて解説の深さを変更するか、モデルを開いてライブ重みをバインドしてください。
+Switch layers & heads to spot copy, induction, and syntax	レイヤーとヘッドを切り替えて Copy、Induction、構文ヘッドを特定
+Symplectic	シンプレクティック
+Synchronized playhead drives every companion view together	同期された再生ヘッドがすべての連携ビューを同時に駆動
+Syncs live with VR / WebXR headsets in one click	ワンクリックで VR / WebXR ヘッドセットとライブ同期
+System Readiness	システム準備状況
+TIME-SERIES REPLAY	時系列リプレイ
+TOKEN ATTRIBUTION	トークン帰属分析
+TPU (Tensor Processing Unit)	TPU (Tensor Processing Unit)
+TPU + GPU Ready	TPU + GPU 対応
+TPU Matrix Array	TPU 行列アレイ
+TPU Ready (v2–v6e · Coral)	TPU 対応 (v2–v6e · Coral)
+TRAJECTORIES & HORIZONS	軌跡 & 予測ホライズン
+Tags every fact as Measured, From Files, Claimed, or Missing	すべての事実を「実測」「ファイル由来」「主張」「欠損」としてタグ付け
+Target device	対象デバイス
+Target layers	対象レイヤー
+Target precision	対象精度
+Target ready: {} · {}	ターゲット準備完了: {} · {}
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	対象デバイス、時間予算、データセット規模を指定すると、ModelDive がアーキテクチャとレシピを自動選定します。
+Tensor shapes, residual dims, and memory estimates are valid.	テンソル形状、残差次元、メモリ見積もりは有効です。
+Tensor → {}	テンソル → {}
+Test contrastive pairs (e.g. formal vs casual)	対照ペア（例: 丁寧体 vs カジュアル）をテスト
+Test layer skips, temperature shifts, and token edits	レイヤースキップ、Temperature 変更、トークン編集をテスト
+Test what concepts are linearly readable per layer	レイヤーごとに線形分離可能な概念をテスト
+Test your new PEFT adapter live with zero reload	再読み込みなしで新しい PEFT アダプタをライブテスト
+Tetrameric heme complex	四量体ヘム複合体
+Theme → {}	テーマ → {}
+This run has no recorded nodes yet. Choose a sample trace below to explore:	このランにはまだ記録されたノードがありません。下のサンプルトレースから選んで探索してください:
+Tight	タイト
+Time t	時刻 t
+Tiny / 1B (LoRA)	超小型 / 1B (LoRA)
+Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	ヒント: 2モデルのブレンドには重みノルムを保つ SLERP が適し、3つ以上のタスクモデルには TIES/DARE が優れています。
+Token Hidden x	トークン隠れ状態 x
+Token Replay & GIF Export	トークンリプレイ & GIF エクスポート
+Token cache savings, latency breakdown, and session cost	トークンキャッシュ節約、遅延内訳、セッションコスト
+Token → #{}	トークン → #{}
+Token-to-audio timestamp alignment for Whisper & TTS	Whisper・TTS 向け トークン-音声タイムスタンプ整列
+Top-1 Token Match (> 95% = Crisp)	Top-1 トークン一致率 (> 95% = 鮮明)
+Trace end-to-end sub-networks behind a skill	スキルの背後にあるエンドツーエンドの部分ネットワークを追跡
+Trace how representations evolve over time	表現が時間とともにどう進化するか追跡
+Trace the full layer-by-layer network graph	レイヤー別の完全ネットワークグラフを追跡
+Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization.	各単語でどのトップ k エキスパートが活性化するか追跡し、負荷偏りやドメイン特化を発見します。
+Track entropy spikes when the model hesitates	モデルが迷う際のエントロピースパイクを追跡
+Track how concepts separate as training steps progress	学習ステップの進行に伴う概念の分離を追跡
+Track how weights and losses evolve across checkpoints	チェックポイント間での重みと損失の推移を追跡
+Train BPE Tokeniser	BPE トークナイザを学習
+Train Tokeniser	トークナイザを学習
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	コーパスに最適化したカスタムバイトレベル BPE tokenizer.json を学習します。
+Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	隠れ状態に即席の線形プローブを学習させ、感情・真実性・構文がどこで分離可能になるかを測定します。
+Train this design	この設計を学習
+Trainable A × B (r={})	学習可能 A × B (r={})
+Training & LoRA curves	学習 & LoRA 曲線
+Training Blueprint & Pre-Run Check	学習設計図 & 実行前チェック
+Training hyperparameters & objectives	学習ハイパーパラメータ & 目的関数
+Training std	学習標準偏差
+Trains locally	ローカル学習
+Turn discovered directions straight into steering vectors	発見された方向をそのままステアリングベクトルに変換
+Turn on headset mode	ヘッドセットモードをオンにする
+Two-way sync: click in VR and desktop views follow instantly	双方向同期: VR でクリックするとデスクトップビューが即座に追従
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	任意のプロンプトを入力すると、3D 空間で活性化が周回し、アテンションアークと次トークン確率が毎ステップ更新されます。
+UNDO STACK (CLICK TO REVERT)	元に戻すスタック（クリックで復元）
+Ubiquitin	ユビキチン
+Ultra-Tiny	超小型
+Ultra-high 0.54 Å crystal	超高分解能 0.54 Å 結晶
+Undid: {}	元に戻しました: {}
+Undo: {}	元に戻す: {}
+Undo: {} (⌘Z)	元に戻す: {} (⌘Z)
+UniProtKB Search	UniProtKB 検索
+Unified Memory	ユニファイドメモリ
+Unified SoC · Shared CPU/GPU memory	ユニファイド SoC · CPU/GPU 共有メモリ
+Units check (M, L, T)	単位整合チェック (M, L, T)
+Universal	汎用
+Unknown	不明
+Unrated	未評価
+Up to 14B (Q4_K_M) · 8B (Q8_0)	最大 14B (Q4_K_M) · 8B (Q8_0)
+Up to 14B – 32B (QLoRA)	最大 14B – 32B (QLoRA)
+Up to 32B (Q4_K_M) · 14B (Q8_0)	最大 32B (Q4_K_M) · 14B (Q8_0)
+Up to 3B (Q4_K_M)	最大 3B (Q4_K_M)
+Up to 3B (QLoRA)	最大 3B (QLoRA)
+Up to 70B (Q4_K_M) · 32B (Q8_0)	最大 70B (Q4_K_M) · 32B (Q8_0)
+Up to 7B (QLoRA)	最大 7B (QLoRA)
+Up to 7B – 14B (QLoRA)	最大 7B – 14B (QLoRA)
+Up to 8B (Q4_K_M) · 3B (Q8_0)	最大 8B (Q4_K_M) · 3B (Q8_0)
+Upgrade sensitive tensors individually for hybrid precision	重要テンソルのみ個別に精度を上げてハイブリッド精度化
+VISION & DIFFUSION	ビジョン & 拡散モデル
+VRAM allocation	VRAM 割り当て
+Verified copy	検証済みコピー
+Verify checkpoint integrity, lineage & fingerprints	チェックポイントの整合性、来歴、フィンガープリントを検証
+Verify faithfulness with causal perturbation checks	因果摂動チェックで忠実度を検証
+Very High	非常に高い
+Views you visit are saved automatically so you can jump back across sessions.	閲覧したビューは自動保存され、セッションをまたいでいつでも戻れます。
+Viral surface glycoprotein	ウイルス表面糖タンパク質
+Viscosity ν	粘性 ν
+Visited	閲覧済み
+Visual	ビジュアル
+Visual architecture studio & live costs	ビジュアルアーキテクチャ Studio & ライブコスト
+Visual gradient & weight-delta map across model layers	モデルレイヤー全体の勾配 & 重み差分ビジュアルマップ
+Visual patch-grid heatmap over your input image	入力画像上のビジュアルパッチグリッドヒートマップ
+Visualise Neighbor-Joining & Newick phylogenetic trees	近隣結合法 & Newick 系統樹を可視化
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	再帰モデルや状態空間モデルが過去のトークンを固定サイズの減衰隠れ状態行列へ畳み込む様子を可視化します。
+Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	多段階 AI エージェントの実行をライブノードグラフとして可視化し、トレース再生、プロンプト A/B テスト、評価スイート採点を行います。
+Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	確率的予測ファン、3D 損失盆地、チェックポイント間の学習曲線を可視化します。
+Visualize waveforms, spectrograms & speech models	波形、スペクトログラム、音声モデルを可視化
+WALK-IN 3-D TOWER	ウォークイン 3D タワー
+WEIGHT SURGERY	重みサージェリー
+WEIGHT TENSORS	重みテンソル
+Walk inside the entire neural network in 3-D	3D でニューラルネットワーク全体の内部を歩く
+Walk, pinch & inspect in 3-D	3D で歩き、つまみ、検査する
+Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	40 ステップにわたる AdamW 重みの変化を観察し、LoRA ランク r / α を調整
+Watch Mixture-of-Experts pick specialists per token	Mixture-of-Experts がトークンごとに専門家を選ぶ様子を観察
+Watch SSM / Mamba memory states compress history	SSM / Mamba メモリ状態が履歴を圧縮する様子を観察
+Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	固定プロンプト出力の改善を確認、または検証精度と保存重みを検査。
+Watch gradients, loss curves & representations form	勾配、損失曲線、表現の形成を観察
+Watch messages pass across nodes & layers live	ノード・レイヤー間のメッセージ伝播をライブ観察
+Watch tokens, attention & guesses light up live	トークン、アテンション、予測がリアルタイムで点灯する様子を観察
+Wave profile after 40 spectral steps	40 スペクトルステップ後の波形プロファイル
+Waves & Geometry (3)	波動 & 幾何 (3)
+WebXR · Zero App Install	WebXR · アプリインストール不要
+Weight Editor recipe	重みエディタレシピ
+Weights stream from disk via mmap, so even oversized models can open slowly.	重みは mmap 経由でディスクからストリーミングされるため、巨大なモデルでも低速ながら開くことができます。
+What-If Sampling & Norm ε	What-If サンプリング & Norm ε
+Whole-Model Mathematics	モデル全体の数学的解析
+Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR	Meta Quest、Apple Vision Pro、Android XR、Pico、PC VR に対応
+Works seamlessly on Mamba, RWKV, and hybrid models	Mamba、RWKV、ハイブリッドモデルでシームレスに動作
+Workspace personalisation	ワークスペースのカスタマイズ
+Workspace settings updated	ワークスペース設定が更新されました
+Workstation	ワークステーション
+Write Cast Copy	変換コピーを書き出す
+Write output files at given paths	指定パスに出力ファイルを書き出す
+Writes a standalone merged safetensors model with the LoRA adapter baked in.	LoRA アダプタを焼き込んだ単体のマージ済み safetensors モデルを書き出します。
+Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	標準の Hugging Face PEFT adapter_model.safetensors + adapter_config.json を書き出します。
+W·x + s·B·A·x	W·x + s·B·A·x
+X-Ray / Cryo-EM	X線 / クライオ電顕 (Cryo-EM)
+Zero-RAM Streaming File Pipeline	ゼロ RAM ストリーミングファイルパイプライン
+Zero-calibration bitsandbytes	ゼロキャリブレーション bitsandbytes
+Zero-latency USB cable mode (Quest & Android XR)	低遅延 USB ケーブルモード (Quest & Android XR)
+e.g. 2G or 4G	例: 2G または 4G
+model folder or empty = auto	モデルフォルダ（空欄 = 自動）
+needs language model	言語モデルが必要
+no key needed locally	ローカルではキー不要
+p53 Tumor Suppressor	p53 癌抑制タンパク質
+pathA:0.5, pathB:0.5	pathA:0.5, pathB:0.5
+token (run)	トークン (実行)
+vLLM / PyTorch	vLLM / PyTorch
+{} Efficiency (E)	{} 高効率 (E)
+{} GB usable	{} GB 使用可能
+{} Low-Power (LP)	{} 低電力 (LP)
+{} Low-Rank Adapter Pipeline	{} 低ランクアダプタ パイプライン
+{} Performance (P)	{} 高性能 (P)
+{} Preference Alignment Pipeline	{} 選好アラインメント パイプライン
+{} Standard (C)	{} 標準 (C)
+{} active	{} アクティブ
+{} available	{} 利用可能
+{} clusters	{} クラスタ
+{} cores	{} コア
+{} cores ({}T)	{} コア ({}T)
+{} cores · {} s	{} コア · {} 秒
+{} datasets	{} データセット
+{} free	{} 空き
+{} guide	{} ガイド
+{} installed · {} used · {} available right now	{} 搭載 · {} 使用中 · 現在 {} 利用可能
+{} of weights customised	重みの {} をカスタマイズ済み
+{} physical cores	{} 物理コア
+{} physical cores ({} performance + {} efficiency) · {} threads	{} 物理コア ({} 高性能 + {} 高効率) · {} スレッド
+{} physical cores ({}P + {}E + {}LP) · {} threads	{} 物理コア ({}P + {}E + {}LP) · {} スレッド
+{} physical cores · {} logical threads	{} 物理コア · {} 論理スレッド
+{} physical · {} logical threads	{} 物理 · {} 論理スレッド
+{} shader clusters	{} シェーダクラスタ
+{} thread(s)	{} スレッド
+{} with {} ({}, lr={})	{} ({} 使用 · {} · lr={})
+ν = {} · exact shock residual {} (central differences)	ν = {} · 厳密衝撃波残差 {} (中心差分)
+ν = {} · residual {} — drag Viscosity to sharpen or smooth the shock.	ν = {} · 残差 {} — 粘性をドラッグして衝撃波の鋭さを調整してください。
+✓ All units match	✓ すべての単位が一致
+✓ Fits	✓ 収まる
+✕ OOM	✕ OOM
+✕ Units disagree	✕ 単位が不一致
+✦ Auto-Recommend	✦ 自動推奨
+✦ Load Offline Demo (Protein & DNA)	✦ オフラインデモを読み込む (タンパク質 & DNA)
+✦ Recommend Best Design	✦ 最適設計を推奨

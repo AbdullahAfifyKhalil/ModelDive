@@ -10300,3 +10300,982 @@ Undid: {}	تم التراجع: {}
 Redid: {}	تمت الإعادة: {}
 Views you visit are saved automatically so you can jump back across sessions.	تُحفظ الشاشات التي تزورها تلقائيًا لتتمكن من الرجوع إليها عبر الجلسات.
 Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	تُسجَّل التعديلات وتبديلات التخطيط وتغييرات الإعدادات وخطوات الوصفات هنا للتراجع والإعادة.
+0% weights modified	0% من الأوزان معدّلة
+1 tensor at a time	موتر واحد في المرة
+1. Base language model	1. نموذج اللغة الأساسي
+1. Data	1. البيانات
+1. Network & Optimiser	1. الشبكة والمُحسِّن
+1. Token Embedding (h₀)	1. تضمين الرموز (h₀)
+100% private on-device streaming with token logprobs	بث محلي خاص 100% على الجهاز مع لوغاريتمات احتمالات الرموز
+2. Network	2. الشبكة
+2. RMSNorm (x̂)	2. RMSNorm (x̂)
+2. Training Dataset	2. مجموعة بيانات التدريب
+2. Training dataset	2. مجموعة بيانات التدريب
+3-D SEMANTIC MAP	خريطة دلالية ثلاثية الأبعاد
+3-D Scans & Headset Sync	المسوح ثلاثية الأبعاد ومزامنة النظارة
+3-D UMAP SPACE	فضاء UMAP ثلاثي الأبعاد
+3-D WEIGHT MRI	تصوير الأوزان ثلاثي الأبعاد
+3-D World edit	تحرير العالم ثلاثي الأبعاد
+3-D scene edit	تحرير المشهد ثلاثي الأبعاد
+3-D structure edit	تحرير البنية ثلاثية الأبعاد
+3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.	3 بت يناسب النماذج الأكبر على أجهزة 8–12 GB؛ أقرنه بـ imatrix لأفضل جودة.
+3. Estimate & Monitor	3. التقدير والمراقبة
+3. Optimise	3. التحسين
+3. Probe memory & speed	3. فحص الذاكرة والسرعة
+3. Q · K · V Projections	3. إسقاطات Q · K · V
+4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	مجلد Hugging Face بـ 4 بت جاهز لـ transformers وvLLM وModelDive.
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	4 بت Q4_K_M هو الخيار اليومي الأول — أصغر بنحو ~70% مع أدنى فقد للجودة.
+4. Attention Mix (A · V)	4. مزج الانتباه (A · V)
+4. Telemetry	4. القياس عن بُعد
+5-bit balances sharp reasoning with ~3× smaller model files.	5 بت يوازن بين دقة الاستدلال وتقليص حجم الملفات بنحو ~3×.
+5. SwiGLU Feed-Forward	5. التغذية الأمامية SwiGLU
+6-Stage Transformer Layer Walk	جولة طبقة Transformer من 6 مراحل
+6-bit is ideal for coding & math models when you want extra precision.	6 بت مثالي لنماذج البرمجة والرياضيات عند الحاجة لدقة إضافية.
+6. Layer Output (y = h₀ + Δ)	6. خرج الطبقة (y = h₀ + Δ)
+7-Step Model Design Roadmap	خارطة تصميم النموذج من 7 خطوات
+7-step guided wizard & auto-recommender	معالج موجَّه من 7 خطوات وموصٍ تلقائي
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	مجلد Hugging Face بـ 8 بت — مثالي لخدمة GPU السريعة عبر vLLM / SGLang.
+8-bit keeps almost identical outputs while cutting RAM nearly in half.	8 بت يحافظ على مخرجات شبه متطابقة مع خفض استهلاك RAM إلى النصف تقريبًا.
+95% CI & permutation p-values	فاصل ثقة 95% وقيم p للتبديل
+A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	قسم «المنهجية والنتائج» جاهز للنشر ومُجمَّع مباشرة من تشغيلاتك المسجّلة. ينمو تلقائيًا مع تشغيل الاختبارات المعيارية والمسابر والتقييمات.
+ACTIVATION STEERING	توجيه التنشيطات
+AI 3-D	ذكاء اصطناعي ثلاثي الأبعاد
+AUDIO & SPECTRUM	الصوت والطيف
+Ablate or boost individual neurons to verify function	استبعد أو عزّز عصبونات فردية للتحقق من وظيفتها
+Access Hub & hosted inference	مركز الوصول والاستدلال المستضاف
+Activation Health Monitor	مراقب صحة التنشيطات
+Activation-aware · vLLM / TGI	واعٍ بالتنشيطات · vLLM / TGI
+Active / tok: {}	نشط / رمز: {}
+Active token:	الرمز النشط:
+Adapter Blueprint & Pre-Run Check	مخطط المحوّل وفحص ما قبل التشغيل
+Adapter Matrix Blueprint	مخطط مصفوفة المحوّل
+Add Built-in Demo Model	إضافة نموذج تجريبي مدمج
+Add case	إضافة حالة
+Add open model	إضافة نموذج مفتوح
+Adjust temperature, top-p, system prompt, and context	اضبط الحرارة وtop-p وموجّه النظام والسياق
+Admin	مسؤول
+After fine-tuning completes	بعد اكتمال الضبط الدقيق
+Align DNA, RNA, or protein sequences with interactive DP tracing	حاذِ تسلسلات DNA أو RNA أو البروتين مع تتبع DP التفاعلي
+Aligned Adapter	محوّل مُحاذى
+All (13)	الكل (13)
+All architecture checks passed	نجحت جميع فحوصات البنية
+All cores	جميع الأنوية
+All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM.	يجب أن تتطابق جميع النماذج المدمجة في عدد الطبقات والأبعاد المخفية. يبث موترًا بموتر لتتسع عمليات دمج 70B في RAM المحمول.
+AlphaFold · GFP (P42212)	AlphaFold · GFP (P42212)
+AlphaFold · Hemoglobin (P68871)	AlphaFold · الهيموغلوبين (P68871)
+AlphaFold · Insulin (P01308)	AlphaFold · الإنسولين (P01308)
+AlphaFold · Spike (P0DTC2)	AlphaFold · البروتين الشوكي (P0DTC2)
+AlphaFold · p53 (P04637)	AlphaFold · p53 (P04637)
+Amino Acid Sequence	تسلسل الأحماض الأمينية
+App CPU	معالج التطبيق
+App memory	ذاكرة التطبيق
+Apple GPU	معالج Apple الرسومي
+Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration.	Apple Silicon MLX 4-bit — أصغر بنحو ~4× مع تسريع Metal للذاكرة الموحّدة.
+Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy.	Apple Silicon MLX 8-bit الأصلي — نوى Metal سريعة بدقة قريبة من الأصل.
+Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately.	طبّق تعديلات أوزان قابلة للعكس — تقليم الطبقات أو خفض الرتبة أو الاستبعاد الاتجاهي أو دمج LoRA — واختبرها فورًا.
+Architecture Designer edit	تحرير مصمّم البنية
+Architecture Flow · {}	تدفّق البنية · {}
+Ask AI about this screen	اسأل الذكاء الاصطناعي عن هذه الشاشة
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	اسأل المساعد (⌘J) لمشاهدة الموجّهات واستدعاءات الأدوات وإصابات الذاكرة المؤقتة والتكاليف مباشرة — أو افتح أثر عيّنة الآن:
+Attention · MLP · LoRA · Embeddings	الانتباه · MLP · LoRA · التضمينات
+Audit tensors, weights, safety & benchmark health	افحص سلامة الموترات والأوزان والأمان والاختبارات المعيارية
+Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	افحص الاستقرار العددي لكل موتر لاكتشاف نقاط الحفظ التالفة أو المعايير المتفجّرة أو التكميم الرديء.
+Auditable provenance report for reproducible research	تقرير منشأ قابل للتدقيق لأبحاث قابلة للتكرار
+Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)	يكتشف تلقائيًا Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) وCoral Edge TPU (PCIe / USB)
+Auto-grouped by evaluation type	مجمّع تلقائيًا حسب نوع التقييم
+Auto-populates hardware metrics and benchmark tables	يملأ مقاييس العتاد وجداول الاختبارات تلقائيًا
+Automated NaN, Inf, zero-row, and extreme-outlier checks	فحوصات تلقائية لـ NaN وInf والصفوف الصفرية والقيم الشاذة المتطرفة
+Automated calibration, red-team, and quantization checks	فحوصات تلقائية للمعايرة والفريق الأحمر والتكميم
+Automated edge-pruning circuit graph across layers	رسم بياني تلقائي للدوائر بتقليم الحواف عبر الطبقات
+Automatic RAM & VRAM pre-check prevents out-of-memory crashes	فحص مسبق تلقائي لـ RAM وVRAM يمنع أعطال نفاد الذاكرة
+Automatic detection of induction & attention-sink heads	كشف تلقائي لرؤوس الاستقراء ومصارف الانتباه
+Automatic fidelity parity check enabled after export	تم تفعيل فحص تطابق الدقة التلقائي بعد التصدير
+Automatic k-means / HDBSCAN clustering & near-duplicate detection	تجميع تلقائي عبر k-means / HDBSCAN واكتشاف شبه المكررات
+Available now	متاح الآن
+B-DNA Double Helix	لولب B-DNA المزدوج
+BENCHMARKS & EVALS	الاختبارات والتقييمات
+BLOCKS	الكتل
+Back to Quantise	العودة إلى التكميم
+Backprop · Gradients · AdamW	الانتشار الخلفي · التدرّجات · AdamW
+Base FP16 / BF16 model…	نموذج FP16 / BF16 أساسي…
+Base W	الأساس W
+Base model (for TIES / DARE / Task)	النموذج الأساسي (لـ TIES / DARE / Task)
+Base vs Tuned	الأساسي مقابل المضبوط
+Base weights ready for low-rank adapters	الأوزان الأساسية جاهزة للمحوّلات منخفضة الرتبة
+Beginner-friendly walkthrough of backprop & LoRA updates	شرح مبسّط للمبتدئين للانتشار الخلفي وتحديثات LoRA
+Best everyday balance (recommended)	أفضل توازن يومي (موصى به)
+Beta-barrel fluorescent tag	وسم فلوري ببرميل بيتا
+Blend two or more models with Linear, SLERP, TIES or DARE	امزج نموذجين أو أكثر عبر Linear أو SLERP أو TIES أو DARE
+Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	فرّع الموجّهات وعدّل الحرارة وعطّل الطبقات وقارن التوليدات المضادة للواقع جنبًا إلى جنب.
+Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	حلّل زمن استجابة الملء المسبق مقابل التوليد واستغلال عرض نطاق الذاكرة وبؤر الحوسبة لكل طبقة على عتادك.
+Browse Datasets view →	تصفّح عرض مجموعات البيانات ←
+Browse Input Model…	استعراض نموذج الدخل…
+Browse all registry building blocks	تصفّح جميع وحدات البناء في السجل
+Browse every tensor's shape, dtype & distribution	استعرض شكل كل موتر ونوع بياناته وتوزيعه
+Browse genomic reference tracks, aligned reads & variants	استعرض مسارات المرجع الجينومي والقراءات المحاذاة والمتغيرات
+Browse model file…	استعراض ملف النموذج…
+Build from scratch	البناء من الصفر
+Built-in MMLU, GSM8K, HumanEval & custom task suites	مجموعات MMLU وGSM8K وHumanEval المدمجة ومهام مخصصة
+Bump sensitive layers	رفع دقة الطبقات الحساسة
+Burgers shocks · Navier–Stokes · FNO	صدمات Burgers · Navier–Stokes · FNO
+Burgers' Equation · Interactive Shock Wave	معادلة Burgers · موجة صدمة تفاعلية
+CAUSAL ATTENTION	الانتباه السببي
+CAUSAL CIRCUITS	الدوائر السببية
+CAUSAL PATCHING	الترقيع السببي
+CLEAN & PROFILE	تنظيف وتحليل
+CONCEPT RADAR	رادار المفاهيم
+COUNTERFACTUAL LAB	مختبر البدائل السببية
+CPU CORES	أنوية المعالج
+CPU Compute	حوسبة CPU
+CPU Cores & Topology	أنوية CPU وبنيتها
+CPU only	CPU فقط
+Calibrated 4-bit · broad support	4 بت مُعايَر · دعم واسع
+Captures full reproducible trace into Agent Lab & Paper Figures	يلتقط أثرًا كاملًا قابلًا للتكرار في مختبر الوكلاء وأشكال الورقة
+Cast dtypes (BF16/F16/F32), split shards & edit metadata	تحويل أنواع البيانات (BF16/F16/F32)، تقسيم الأجزاء، وتحرير البيانات الوصفية
+Cast → {}	تحويل ← {}
+Cast, Split & File Utilities	أدوات التحويل والتقسيم والملفات
+Causal Attention	الانتباه السببي
+Chains Logit Lens, Attention, Patching & Probes automatically	يربط Logit Lens والانتباه والترقيع والمسابر تلقائيًا
+Change workspace, settings & models	تغيير مساحة العمل والإعدادات والنماذج
+Chart forecasts, loss surfaces & training dynamics	ارسم التوقعات وأسطح الخسارة وديناميكيات التدريب
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	تحادث أو شغّل الموجّهات دون اتصال مع عرض احتمالات الرموز والسرعة (tok/s) والحالات الداخلية لحظيًا.
+Check for training-data memorisation & PII leakage	تحقّق من استظهار بيانات التدريب وتسرّب PII
+Checkpoint Resume	استئناف نقطة الحفظ
+Chinchilla loss ~{}	خسارة Chinchilla ~{}
+Choose All on the left to see every recording.	اختر «الكل» من اليسار لعرض كل التسجيلات.
+Choose ESM-2 Checkpoint Folder…	اختر مجلد نقطة حفظ ESM-2…
+Chosen vs Rejected	المختار مقابل المرفوض
+Clamp or silence individual features to test causality	ثبّت أو اكتم سمات فردية لاختبار السببية
+Classic 76-aa regulatory fold	طيّة تنظيمية كلاسيكية من 76 حمضًا أمينيًا
+Clean & Deduplicate	تنظيف وإزالة التكرار
+Clean Dataset	تنظيف مجموعة البيانات
+Clean vs corrupted activation restoration heatmap	خريطة حرارية لاستعادة التنشيطات السليمة مقابل المُفسَدة
+Clear head selection	مسح تحديد الرؤوس
+Clear layer selection	مسح تحديد الطبقات
+Click Browse… above (or open a file in Datasets) to enable Estimate & Start.	انقر «استعراض…» أعلاه (أو افتح ملفًا في مجموعات البيانات) لتفعيل «تقدير وبدء».
+Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.	انقر «استعراض…» أعلاه لاختيار مجموعة بيانات JSONL أو Parquet أو CSV أو نصية.
+Click Browse… on the left or inspect a dataset in the Datasets view first.	انقر «استعراض…» على اليسار أو افحص مجموعة بيانات في عرض مجموعات البيانات أولًا.
+Click Browse… to choose a JSONL dataset file to enable Estimate & Start.	انقر «استعراض…» لاختيار ملف مجموعة بيانات JSONL لتفعيل «تقدير وبدء».
+Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	انقر «استعراض…» لاختيار ملف JSONL محلي (محادثة أو Alpaca أو أزواج تفضيل).
+Click Open Model… on the left or grab a model from Model Zoo.	انقر «فتح نموذج…» على اليسار أو احصل على نموذج من معرض النماذج.
+Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	انقر «اقتراح أفضل تصميم» أعلاه لتقدير الطبقات والعرض والرؤوس ومعدل التعلم تلقائيًا حسب عتادك.
+Click Refresh below to re-probe GPUs	انقر «تحديث» أدناه لإعادة فحص وحدات GPU
+Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	انقر «تشغيل» أعلاه لبدء غرفة WebXR محلية مشفّرة عبر Wi-Fi وUSB.
+Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	انقر أي مجموعة بيانات لبث صفوفها الأولى مباشرة من Hugging Face. التراخيص والأحجام استرشادية.
+Click any deck, head, or neuron right inside the scene	انقر أي منصة أو رأس أو عصبون داخل المشهد مباشرة
+Click any head to knock it out or inspect full weights	انقر أي رأس لتعطيله أو فحص أوزانه الكاملة
+Click any high-error tensor here to step its precision upward.	انقر أي موتر عالي الخطأ هنا لرفع دقته درجة.
+Click any stage below to inspect its exact formula and vector values.	انقر أي مرحلة أدناه لفحص صيغتها الدقيقة وقيم متجهاتها.
+Click any token to jump into Attention or Logit Lens	انقر أي رمز للانتقال إلى الانتباه أو Logit Lens
+Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	انقر أي كلمة أو اضغط تشغيل أو اسحب الحرارة لمشاهدة استجابة الانتباه ودوران RoPE واحتمالات الكلمة التالية لحظيًا.
+Client name, e.g. notebook or agent	اسم العميل، مثل notebook أو agent
+Close Ask AI panel	إغلاق لوحة اسأل الذكاء الاصطناعي
+Close split view	إغلاق العرض المقسّم
+Color-coded subword boundaries with exact token IDs	حدود الكلمات الفرعية ملوّنة مع معرّفات الرموز الدقيقة
+Color-coded token surprise heatmap across your text	خريطة حرارية ملوّنة لمفاجأة الرموز عبر نصك
+Compact	مضغوط
+Compact MLX quantisation for running larger models on MacBooks.	تكميم MLX مضغوط لتشغيل نماذج أكبر على أجهزة MacBook.
+Compact for 8–16 GB Macs	مضغوط لأجهزة Mac بذاكرة 8–16 GB
+Compact · fits tighter RAM	مضغوط · يناسب RAM المحدودة
+Compare Latest 2 Runs	مقارنة آخر تشغيلين
+Compare Original vs Quantised	مقارنة الأصلي مقابل المكمَّم
+Compare answers side by side on your eval prompts	قارن الإجابات جنبًا إلى جنب على موجّهات التقييم
+Compare attention flow across different prompts	قارن تدفق الانتباه عبر موجّهات مختلفة
+Compare history	مقارنة السجل
+Compare intermediate denoising steps interactively	قارن خطوات إزالة الضجيج الوسيطة تفاعليًا
+Compare layer-by-layer residual stream drift per step	قارن انجراف التيار المتبقي طبقة بطبقة في كل خطوة
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	قارن استهلاك الواط وCO2 لكل مليون رمز محليًا بتسعير API المستضاف عبر مستويات التكميم وأحجام الدفعات.
+Compare math, code, and prose routing patterns	قارن أنماط التوجيه للرياضيات والبرمجة والنثر
+Compare perplexity before and after quantization or edits	قارن الحيرة (Perplexity) قبل التكميم أو التعديلات وبعدها
+Compare presets (click a row to apply)	مقارنة الإعدادات المسبقة (انقر صفًا للتطبيق)
+Compare quantised vs original token distributions (KL, top-1, PPL)	قارن توزيعات الرموز المكمّمة مقابل الأصلية (KL وtop-1 وPPL)
+Compare short-term vs long-term memory retention	قارن الاحتفاظ بالذاكرة قصيرة المدى مقابل طويلة المدى
+Compare token efficiency across English, Arabic, and code	قارن كفاءة الرموز عبر الإنجليزية والعربية والبرمجة
+Compare top-5 candidate probabilities across all layers	قارن احتمالات أفضل 5 مرشحين عبر كل الطبقات
+Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	اجمع بيانات البنية الوصفية ونتائج الاختبارات وفحوصات السلامة في بطاقة Markdown شفافة تفصل الحقائق عن الادعاءات.
+Compress models to GGUF, MLX, or Hugging Face quantised formats	اضغط النماذج إلى صيغ GGUF أو MLX أو Hugging Face المكمّمة
+Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation.	يضغط أو يوسّع محوّل PEFT قائمًا إلى رتبة مستهدفة جديدة عبر إعادة تحليل SVD الدقيقة.
+Compression Blueprint & Preset Guide	مخطط الضغط ودليل الإعدادات المسبقة
+Computation graphs · GNNs · Attention DAG	رسوم الحوسبة البيانية · GNNs · Attention DAG
+Compute Engine & Accelerators	محرك الحوسبة والمسرّعات
+Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	احسب اتجاهات المفاهيم التباينية واضبط قوة التوجيه بسلاسة من −2× إلى +2× أثناء التوليد.
+Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	احسب تجزئات الموترات التشفيرية واكشف حمولات pickle المخفية وقارن البصمات السلوكية بالنماذج الأساسية.
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	احسب درجات التأثير بالاستبعاد والتدرّج لتوضيح أي رموز الموجّه ساعدت أو أضرّت بالمخرج المختار.
+Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	يحسب SVD المقتطع لـ (المضبوط − الأساسي) لإنتاج محوّل PEFT LoRA مضغوط يمكنك مشاركته أو تبديله أثناء التشغيل.
+Confidence bands and multi-horizon quantile fans	نطاقات الثقة ومراوح المئينات متعددة الآفاق
+Confidence-gap membership-inference diagnostics	تشخيصات استدلال العضوية بفارق الثقة
+Configure Recipe →	إعداد الوصفة ←
+Connect model predictions back to dataset examples	اربط تنبؤات النموذج بأمثلة مجموعة البيانات
+Connected to open model	متصل بنموذج مفتوح
+Conserved Orbit · HNN	مدار محفوظ · HNN
+Contacts & Mutations	التلامسات والطفرات
+Context	السياق
+Context window, hidden size, heads, and vocabulary specs	نافذة السياق والحجم المخفي والرؤوس ومواصفات المفردات
+Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.	حوّل أي ملف GGUF مكمَّم إلى safetensors نظيفة بصيغة BF16 / F16 / F32 للضبط الدقيق أو الدمج.
+Core AI (4)	الذكاء الأساسي (4)
+Core {}	النواة {}
+Core {} · {} core	النواة {} · {} نواة
+Crambin	كرامبين
+Create & revoke client tokens	إنشاء رموز العملاء وإلغاؤها
+Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	أنشئ خط أساس سريع بـ 4 بت بصيغة GGUF أو MLX من تبويب التكميم.
+Create client token	إنشاء رمز عميل
+Critical	حرج
+Cross-entropy loss · Perplexity · KL	خسارة الإنتروبيا المتقاطعة · الحيرة · KL
+Curated step-by-step recipes for beginners & researchers	وصفات منتقاة خطوة بخطوة للمبتدئين والباحثين
+Curves & ckpts	المنحنيات ونقاط الحفظ
+Custom Design	تصميم مخصص
+DATA INFLUENCE	تأثير البيانات
+DEEP MODEL DIAGNOSTICS	تشخيصات النموذج العميقة
+DNA double-strand break repair	إصلاح كسر شريطَي DNA المزدوج
+DNA repair & oncology	إصلاح DNA وعلم الأورام
+Data Prep step	خطوة تجهيز البيانات
+Dataset Profile & Results	ملف تعريف مجموعة البيانات والنتائج
+Dataset audit, cleaning & BPE tokeniser	فحص مجموعة البيانات وتنظيفها ومُرمِّز BPE
+Dataset file or folder	ملف أو مجلد مجموعة البيانات
+Dataset selection changed	تغيّر اختيار مجموعة البيانات
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	فكّ ترميز التيار المتبقي بعد كل كتلة transformer لتشاهد التخمينات الأولية تتبلور نحو الكلمة المتوقعة النهائية.
+Decompose tangled neurons into clean concepts	فكّك العصبونات المتشابكة إلى مفاهيم واضحة
+DeepMind AlphaFold	DeepMind AlphaFold
+Deoxyhemoglobin	ديوكسي هيموغلوبين
+Dequantise & Re-encode	فك التكميم وإعادة الترميز
+Detected	مكتشف
+Deterministic SHA-256 weight fingerprints & base-model matching	بصمات أوزان SHA-256 حتمية ومطابقة النموذج الأساسي
+Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt.	اكتشف الرسم البياني الفرعي الأدنى لرؤوس الانتباه وطبقات MLP التي تتعاون لحل الموجّه.
+Discover what individual MLP neurons respond to	اكتشف ما تستجيب له عصبونات MLP الفردية
+Disk-assisted	بمساعدة القرص
+Display & Selection	العرض والتحديد
+Diverging positive & negative token impact bars	أشرطة متباعدة لتأثير الرموز الإيجابي والسلبي
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	اسحب الحرارة وTop-k وRMSNorm ε والتوجيه المتبقي α لحظيًا
+Drew–Dickerson dodecamer	دوديكامير Drew–Dickerson
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	أسقط أي صورة أو موجّه لفحص تضمينات الرقع وخرائط الانتباه المتقاطع وإزالة الضجيج بالانتشار خطوة بخطوة.
+ENERGY & COST	الطاقة والتكلفة
+ESM-2 Protein Language Model Studio	استوديو نموذج لغة البروتين ESM-2
+ESM-2 Transformer	محوّل ESM-2
+EVIDENCE MODEL CARD	بطاقة النموذج الموثّقة بالأدلة
+EXL2 measures every block to allocate extra bits where accuracy matters most.	يقيس EXL2 كل كتلة لتخصيص بتّات إضافية حيث تشتد الحاجة للدقة.
+Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	يحتفظ كل تشغيل مسجّل بمجموعة بياناته ومعاملاته الفائقة ومسار محوّل PEFT.
+Each transformer block	كل كتلة transformer
+Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	حرّر قوالب محادثة GGUF ومفاتيح البيانات الوصفية للنموذج، أو احذف الموترات أو أعد تسميتها دون المساس بقيم الأوزان الخام.
+Edit prompts, weights & sampling to test what-ifs	عدّل الموجّهات والأوزان وأسلوب أخذ العينات لاختبار السيناريوهات الافتراضية
+Elevated	مرتفع
+Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	ضمّن النصوص أو الجداول أو الصور في عناقيد UMAP/PCA ثلاثية الأبعاد تفاعلية لاكتشاف التكرارات والقيم الشاذة وضجيج التسميات.
+Embedding spaces · RMSNorm · Steering	فضاءات التضمين · RMSNorm · التوجيه
+Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	فعّل وضع المطوّر مرة واحدة؛ يمرّر ModelDive اتصال adb تلقائيًا — افتح http://localhost:47801 في النظارة.
+End-to-End Training Pipeline	مسار التدريب المتكامل
+Entry	مدخل
+Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	قدّر ملاءمة RAM/VRAM عبر الأجهزة المستهدفة وأنشئ وصفات جاهزة للتشغيل على خادم محلي أو Docker أو الحافة.
+Estimate power draw, carbon footprint & cloud cost	قدّر استهلاك الطاقة والبصمة الكربونية وتكلفة السحابة
+Estimate probes memory & ms/step; Start switches straight to the Live Monitor.	يفحص «التقدير» الذاكرة وزمن الخطوة (ms/step)؛ وينتقل «البدء» مباشرة إلى المراقب المباشر.
+Estimate runs 1 forward + backward step ({} steps planned) and checks your {} RAM guard.	يشغّل التقدير خطوة أمامية + خلفية واحدة ({} خطوة مخططة) ويتحقق من حدّ RAM البالغ {}.
+Estimated 4-bit (Q4_K_M) fit & generation speed at 4K context on this machine.	الملاءمة وسرعة التوليد المقدّرتان بـ 4 بت (Q4_K_M) عند سياق 4K على هذا الجهاز.
+Eval set name	اسم مجموعة التقييم
+Eval sets	مجموعات التقييم
+Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side.	يُسجَّل كل تشغيل للوصفة أو الضبط الدقيق تلقائيًا هنا مع منحنى الخسارة ومقاييس التحقق ونقاط الحفظ لتتمكن من مقارنة التجارب جنبًا إلى جنب.
+Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	يُلتقط كل تشغيل تدريب أو تكميم أو اختبار معياري أو فحص تلقائيًا لتتمكن من التمرير والمقارنة والتصدير.
+Exact	دقيق
+Exact & fuzzy verbatim extraction testing	اختبار الاستخراج الحرفي الدقيق والضبابي
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	المعاملات النشطة الدقيقة وبايتات KV لكل رمز وعمليات FLOPs لسياق 1K / 32K
+Exact per-tensor histograms, NaN/Inf scans, and norms	مدرّجات تكرارية دقيقة لكل موتر وفحوصات NaN/Inf والمعايير
+Exact tensor dimensions and parameter counts per block	أبعاد الموترات الدقيقة وعدد المعاملات لكل كتلة
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	الإنتاجية الدقيقة (tok/s) وزمن أول رمز وقياس RAM عن بُعد
+Exceeds	يتجاوز
+Exceeds RAM	يتجاوز RAM
+Execute inference & jobs	تنفيذ الاستدلال والمهام
+Execution	التنفيذ
+Expected format for this family	الصيغة المتوقعة لهذه العائلة
+Experiment Ledger & Side-by-Side Comparator	سجل التجارب والمقارن جنبًا إلى جنب
+Experiment Ledger (pick up to 2)	سجل التجارب (اختر حتى 2)
+Expert utilization heatmap & dead-expert alerts	خريطة حرارية لاستخدام الخبراء وتنبيهات الخبراء الخاملين
+Explore Cora, MUTAG, and custom graph checkpoints	استكشف نقاط حفظ Cora وMUTAG والرسوم البيانية المخصصة
+Explore Model Zoo	استكشاف معرض النماذج
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	استكشف برجًا مكانيًا كاملًا للتضمينات ورؤوس الانتباه وطبقات MLP ومصاعد التنشيط الحية — أيضًا في VR/AR.
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	استكشف كيف تحسب نماذج الذكاء الاصطناعي — صيغ تفاعلية ورياضيات الطبقات خطوة بخطوة ومفاهيم أساسية وشبكات قائمة على الفيزياء.
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	استكشف كيف يحدّث الضبط الدقيق فضاءات الأوزان الفرعية ويغيّر احتمالات الرموز ويعيد تشكيل الهندسة الداخلية خطوة بخطوة.
+Explore how the model groups concepts in space	استكشف كيف يجمّع النموذج المفاهيم في الفضاء
+Explore next	استكشف التالي
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	استكشف تنشيطات سمات المشفّر التلقائي المتناثر (SAE) التي تعزل الأفكار أحادية الدلالة بوضوح لكل رمز.
+Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	استكشف محاذاة الكلام إلى نص وإطارات mel لتحويل النص إلى كلام عصبيًا، أو حوّل تنشيطات النموذج إلى صوت لحظيًا.
+Export PyTorch	تصدير PyTorch
+Export a merged checkpoint or Q8_0 GGUF file	تصدير نقطة حفظ مدمجة أو ملف Q8_0 GGUF
+Export audio clips and spectral diagnostics	تصدير المقاطع الصوتية والتشخيصات الطيفية
+Export interactive HTML replays, animated GIFs, CSV & JSON	تصدير إعادات HTML تفاعلية وملفات GIF متحركة وCSV وJSON
+Export modified checkpoints to GGUF or Safetensors	تصدير نقاط الحفظ المعدّلة إلى GGUF أو Safetensors
+Export publication-grade plots and tables	تصدير مخططات وجداول بمستوى النشر العلمي
+Export reproducible scores straight to Paper Figures	تصدير النتائج القابلة للتكرار مباشرة إلى أشكال الورقة
+Export standalone HTML replays or inspect live 3-D curves inside VR / AR.	صدّر إعادات HTML مستقلة أو افحص المنحنيات ثلاثية الأبعاد الحية داخل VR / AR.
+Export statistically sound tables straight to Paper mode	تصدير جداول سليمة إحصائيًا مباشرة إلى وضع الورقة
+Exportable CLI, Docker & Ollama-ready run commands	أوامر تشغيل جاهزة للتصدير عبر CLI وDocker وOllama
+Extract concept vectors from positive & negative examples	استخرج متجهات المفاهيم من الأمثلة الإيجابية والسلبية
+FNO rollout	نشر FNO
+Fast	سريع
+Fast & balanced (recommended)	سريع ومتوازن (موصى به)
+Fast NVIDIA Hopper/Ada · high fidelity	سريع على NVIDIA Hopper/Ada · دقة عالية
+Fast pairs rotate further with m	الأزواج السريعة تدور أكثر مع m
+Fidelity Comparison Setup	إعداد مقارنة الدقة
+File Byte Map	خريطة بايتات الملف
+File Metadata ({} keys)	البيانات الوصفية للملف ({} مفتاحًا)
+Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time.	صفِّ جميع مصفوفات الأوزان في نقطة الحفظ وقارن أحجام المعاملات وارسم المدرجات التكرارية للقيم لحظيًا.
+Filter noisy rows, remove duplicates & write train.jsonl / val.jsonl.	صفِّ الصفوف المشوّشة وأزل التكرارات واكتب train.jsonl / val.jsonl.
+Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'.	اعرف أي الطبقات والرؤوس والعصبونات والسمات تضيء لأي مفهوم مثل 'honesty' أو 'Python' أو 'capitals'.
+Fine-tune LLM →	ضبط LLM دقيق ←
+Fine-tuned	مضبوط بدقة
+Fits comfortably	يناسب بأريحية
+Fly slice-by-slice through neural weights in 3-D	حلّق شريحة بشريحة عبر الأوزان العصبية ثلاثية الأبعاد
+Fly through your dataset as a 3-D point cloud	حلّق عبر مجموعة بياناتك كسحابة نقطية ثلاثية الأبعاد
+Focus entropy H = {} nats	إنتروبيا التركيز H = {} nats
+Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	يطوي محوّلات PEFT منخفضة الرتبة (B × A) مباشرة داخل الأوزان الأساسية W ليعمل النموذج المدمج في أي مكان دون أي عبء استدلال إضافي.
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	تتبّع سرعة الحالة المخفية والإنتروبيا وثقة الطبقة عبر كل رمز مولَّد على خط زمني متزامن واحد.
+Forward FLOPs	عمليات FLOPs الأمامية
+Fourier Modes	أنماط فورييه
+Free now	متاح الآن
+Frozen Base (4-bit)	أساس مجمّد (4 بت)
+Frozen Base W	أساس مجمّد W
+Frozen Reference	مرجع مجمّد
+Full 3-D architectural tower from input to logits	برج معماري ثلاثي الأبعاد كامل من الدخل إلى logits
+Full float	دقة كاملة
+Full layer × head grid with instant pattern thumbnails	شبكة كاملة للطبقات × الرؤوس مع مصغّرات فورية للأنماط
+Full precision	دقة كاملة
+Full undo/redo pipeline that exports to standalone pandas code	مسار كامل للتراجع/الإعادة يُصدَّر إلى كود pandas مستقل
+GFP Fluorophore	حامل الفلور GFP
+GGUF / Safetensors	GGUF / Safetensors
+GGUF or safetensors file/folder…	ملف أو مجلد GGUF أو safetensors…
+GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	يُفك تكميم موترات GGUF المكمّمة وتُعاد ترميز safetensors. حدّد مجلدًا مجزّأً لدمج الأجزاء، أو اضبط حجم الجزء في «متقدّم» للتقسيم.
+GPU + Neural Ready	GPU + جاهز للشبكات العصبية
+GPU ACCELERATOR	مسرّع GPU
+GPU Accelerated	مسرّع بـ GPU
+GPU Compute Cores	أنوية حوسبة GPU
+GPU load	حمل GPU
+GPU · DEDICATED	GPU · مخصّص
+GPU · UNIFIED	GPU · موحّد
+GRAPH & NETWORK	الرسوم البيانية والشبكات
+GUIDED WORKFLOWS	مسارات عمل موجَّهة
+Generate a verified, measurement-backed Model Card	أنشئ بطاقة نموذج موثّقة ومدعومة بالقياسات
+Generate verifiable privacy summaries for Model Cards	أنشئ ملخصات خصوصية قابلة للتحقق لبطاقات النماذج
+Generations, Confusion & Checkpoints	التوليدات والارتباك ونقاط الحفظ
+Go to Fidelity	الانتقال إلى الدقة
+Goal-Based Architecture Recommender	موصي البنية القائم على الأهداف
+Gold-standard causal proof for mechanistic interpretability	البرهان السببي المعياري لقابلية التفسير الآلية
+Guardian of the genome	حارس الجينوم
+HEAD SPECIALISATION	تخصص الرؤوس
+HTTP	HTTP
+HTTPS	HTTPS
+Half float	نصف دقة
+Hamiltonian NNs · Energy conservation	شبكات هاميلتون العصبية · حفظ الطاقة
+Hardware Fit & Training Time	ملاءمة العتاد وزمن التدريب
+Hardware memory & throughput sizing across GPUs and CPUs	تقدير الذاكرة والإنتاجية عبر وحدات GPU وCPU
+Hardware roofline comparison against your CPU/GPU peak	مقارنة خط السقف للعتاد مقابل ذروة CPU/GPU لديك
+Hardware-accelerated compute active	الحوسبة المسرّعة بالعتاد نشطة
+Head → {}	الرأس ← {}
+Headset mode off · No app install needed	وضع النظارة متوقف · لا حاجة لتثبيت تطبيق
+Healthy	سليم
+Heat Flow · PINN	تدفق الحرارة · PINN
+Heat PINNs · Softmax Boltzmann temp	PINNs للحرارة · حرارة بولتزمان لـ Softmax
+Hemoglobin Beta	هيموغلوبين بيتا
+High Quality	جودة عالية
+High fidelity · great for coding	دقة عالية · ممتاز للبرمجة
+High-Speed	فائق السرعة
+Higher chosen reward	مكافأة أعلى للمختار
+Highlight weight outliers, rank structure, and sparsity	إبراز القيم الشاذة للأوزان وبنية الرتبة والتناثر
+Hot-swap in Chat	تبديل فوري في المحادثة
+Hover explanations	شروحات عند التمرير
+Hover explanations → Off	شروحات التمرير ← متوقفة
+Hover explanations → On	شروحات التمرير ← مفعّلة
+How Fidelity Verification Works	كيف يعمل التحقق من الدقة
+How neural networks learn laws of physics (heat flow, waves, energy conservation) instead of just memorising training points. Drag Time or Viscosity to test each law live.	كيف تتعلّم الشبكات العصبية قوانين الفيزياء (تدفق الحرارة، الموجات، حفظ الطاقة) بدل الاكتفاء بحفظ نقاط التدريب. اسحب الزمن أو اللزوجة لاختبار كل قانون لحظيًا.
+How to connect in 3 steps	كيفية الاتصال في 3 خطوات
+How to get started	كيف تبدأ
+Human Insulin	الإنسولين البشري
+Hybrid cores	أنوية هجينة
+Idle	خامل
+Import Claude Code or OpenTelemetry traces in one click	استورد آثار Claude Code أو OpenTelemetry بنقرة واحدة
+Input File	ملف الدخل
+Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	افحص بنى AlphaFold وPDB ثلاثية الأبعاد وحاذِ تسلسلات DNA/البروتين واستكشف الأشجار التطورية وتصفّح الجينومات — محليًا 100%.
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	افحص عمليات دمج BPE / WordPiece ومعرّفات الرموز وكفاءة البايت والحالات الحدية مثل الأرقام والبرمجة والنصوص غير الإنجليزية.
+Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	افحص الشبكات العصبية البيانية وأنظمة التوصية وتنشيطات الطبقات الحية المنتشرة حافة بحافة.
+Inspect ViT, CLIP, VLM, and diffusion trajectories	افحص مسارات ViT وCLIP وVLM والانتشار
+Inspect any generated token in Attention or Logit Lens	افحص أي رمز مولَّد في الانتباه أو Logit Lens
+Inspect document lengths, exact/near duplicates, scripts & token count.	افحص أطوال المستندات والتكرارات التامة/القريبة والكتابات وعدد الرموز.
+Inspect each node's causal contribution interactively	افحص المساهمة السببية لكل عقدة تفاعليًا
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	افحص كل كتلة ووصلة تخطٍ متبقية وتطبيع وشكل موتر يتدفق عبر النموذج المفتوح.
+Inspect every spec & parameter at a glance	افحص كل المواصفات والمعاملات بنظرة واحدة
+Inspect feature co-occurrence and polysemanticity	افحص تزامن السمات وتعدد الدلالات
+Inspect image patches, vision attention & denoising	افحص رقع الصور وانتباه الرؤية وإزالة الضجيج
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	افحص خرائط الانتباه الحرارية التفاعلية والأقواس بين الرموز عبر كل طبقة ورأس انتباه.
+Inspect internal layers where refusal decisions fire	افحص الطبقات الداخلية حيث تنطلق قرارات الرفض
+Inspect live 3-D curves directly inside VR / WebXR headsets	افحص المنحنيات ثلاثية الأبعاد الحية مباشرة داخل نظارات VR / WebXR
+Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	افحص القيم المفقودة وصفِّ القيم الشاذة وأزل الصفوف المكررة وصدّر كل خطوة كوصفة Python نظيفة قابلة للتكرار.
+Inspect model, views & snapshots	فحص النموذج والعروض واللقطات
+Inspect node embeddings, neighborhood weights, and scores	افحص تضمينات العقد وأوزان الجوار والدرجات
+Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	افحص توزيعات الموترات الخام والسلامة العددية ودقة التكميم ومخاطر الخصوصية ونتائج الاختبارات المعيارية.
+Inspect symbol:	فحص الرمز:
+Instant column histograms, nulls, and data-quality checks	مدرّجات تكرارية فورية للأعمدة وقيم فارغة وفحوصات جودة البيانات
+Instant memory-fit check for your CPU and GPU	فحص فوري لملاءمة الذاكرة لـ CPU وGPU لديك
+Instant pass/warn/fail scorecard across the model	بطاقة نتائج فورية (نجاح/تحذير/فشل) عبر النموذج
+Instantly see exact improvements in val_loss, accuracy, speed, and step count.	شاهد فورًا التحسّنات الدقيقة في val_loss والدقة والسرعة وعدد الخطوات.
+Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	عارض جزيئي ثلاثي الأبعاد تفاعلي مع AlphaFold pLDDT وPAE والتلامسات
+Interactive 3-D orbit over semantic concept neighborhoods	دوران ثلاثي الأبعاد تفاعلي فوق أحياء المفاهيم الدلالية
+Interactive 3-D volumetric scan through every layer	مسح حجمي ثلاثي الأبعاد تفاعلي عبر كل طبقة
+Interactive Reference Transformer · Click any block or coloured symbol	محوّل مرجعي تفاعلي · انقر أي كتلة أو رمز ملوّن
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	ساحة تجربة خطوة بخطوة · طبقة Transformer من 4 رموز
+Interactive block hierarchy from embeddings to output head	تسلسل تفاعلي للكتل من التضمينات حتى رأس الخرج
+Interactive causal attention heatmap with live hover weights	خريطة حرارية تفاعلية للانتباه السببي مع أوزان فورية عند التمرير
+Interactive live strength slider with instant output diff	منزلق قوة حي وتفاعلي مع مقارنة فورية للمخرجات
+Interactive node-edge message-passing animation	حركة تفاعلية لتمرير الرسائل بين العقد والحواف
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	جولات تفاعلية ومفاهيم أساسية وخطوات سريعة لكل شاشة في ModelDive — مكيّفة لمستواك.
+Issued tokens ({})	الرموز المُصدَرة ({})
+Jump straight into Datasets 3-D or Data Prep to clean	انتقل مباشرة إلى مجموعات البيانات 3-D أو تجهيز البيانات للتنظيف
+KL Divergence (< 0.05 = Excellent)	تباعد KL (< 0.05 = ممتاز)
+KV-cache growth curve across long context lengths	منحنى نمو ذاكرة KV المؤقتة عبر أطوال السياق الطويلة
+Keep most tensors small (4-bit) while upgrading only the sensitive ones	أبقِ معظم الموترات صغيرة (4 بت) مع ترقية الحساسة منها فقط
+Key concepts	المفاهيم الأساسية
+LATENCY PROFILER	محلّل زمن الاستجابة
+LAYER GRAPH	رسم الطبقات
+LAYER-BY-LAYER ODDS	الاحتمالات طبقة بطبقة
+LEARNING DYNAMICS	ديناميكيات التعلم
+LINEAR PROBES	المسابر الخطية
+LIVE AGENT DAG	DAG الوكيل الحي
+LIVE INFERENCE	الاستدلال الحي
+LIVE NEURAL GALAXY	المجرة العصبية الحية
+LLM Fine-tune Studio	استوديو الضبط الدقيق لـ LLM
+LLM tok/s ceiling	سقف سرعة LLM (tok/s)
+LOCAL DEPLOYMENT	النشر المحلي
+LaTeX	LaTeX
+Language → {}	اللغة ← {}
+Lasso any cluster to inspect, export, or clean in Data Prep	حدّد أي عنقود للفحص أو التصدير أو التنظيف في تجهيز البيانات
+Layer Gradient & Update Heatmaps	خرائط حرارية لتدرّجات وتحديثات الطبقات
+Layer drop, SVD rank compression & abliteration tools	أدوات إسقاط الطبقات وضغط رتبة SVD وإزالة الرفض
+Layer → {}	الطبقة ← {}
+Layer-by-layer held-out probe accuracy with 95% CI	دقة المسبار المحتجَز طبقة بطبقة مع فاصل ثقة 95%
+Layout → Advanced	التخطيط ← متقدّم
+Layout → Simple	التخطيط ← مبسّط
+Learning guides → Off	أدلة التعلم ← متوقفة
+Learning guides → On	أدلة التعلم ← مفعّلة
+Learns preference margin	يتعلّم هامش التفضيل
+Live Math Lab	مختبر الرياضيات الحي
+Live Merge Topology	طوبولوجيا الدمج الحية
+Live RAM breakdown	تفصيل RAM اللحظي
+Live SVD decay curves and effective rank of attention matrices W_Q and W_O	منحنيات اضمحلال SVD الحية والرتبة الفعلية لمصفوفات الانتباه W_Q وW_O
+Live Telemetry Ready	القياس عن بُعد الحي جاهز
+Live Training Monitor	مراقب التدريب الحي
+Live attention beams connecting context to each guess	حزم انتباه حية تربط السياق بكل تخمين
+Live comparison of Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), and Burgers' exact viscous shock.	مقارنة حية بين الشبكات العصبية القائمة على الفيزياء (PINN) ومشغّلات فورييه العصبية (FNO) وشبكات هاميلتون (HNN) وصدمة Burgers اللزجة الدقيقة.
+Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB	الخسارة الحية والتدرّج ∂L/∂z وتحديث الزخم ونسبة SQNR للتكميم بوحدة dB
+Live min/max, mean, std-dev & outlier histograms	مدرّجات تكرارية حية للأدنى/الأقصى والمتوسط والانحراف المعياري والقيم الشاذة
+Live monitor	المراقب الحي
+Live node-and-wire trace of prompts, models, tools & verdicts	تتبّع حي بالعقد والأسلاك للموجّهات والنماذج والأدوات والقرارات
+Live pace changed	تغيّرت وتيرة العرض الحي
+Live router probability paths from tokens to top-k experts	مسارات احتمالات الموجّه الحية من الرموز إلى أفضل k خبراء
+Live scrolling waveform & mel-spectrogram visualization	عرض حي متحرك للموجة الصوتية ومخطط mel الطيفي
+Live state norm & decay half-life per recurrent channel	معيار الحالة الحي ونصف عمر الاضمحلال لكل قناة تكرارية
+Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	إسقاطات PCA وUMAP وt-SNE ببث مباشر حتى أكثر من 100K صف
+Live system telemetry, GPU accelerators, memory bandwidth, and local AI model capacity on this computer.	القياس عن بُعد الحي للنظام ومسرّعات GPU وعرض نطاق الذاكرة وسعة نماذج الذكاء الاصطناعي المحلية على هذا الجهاز.
+Live · {} · {} watching	مباشر · {} · {} يشاهدون
+LoRA & alignment	LoRA والمحاذاة
+LoRA A, B	LoRA A وB
+LoRA Adapter Toolkit	حزمة أدوات محوّل LoRA
+LoRA B·A	LoRA B·A
+Load	تحميل
+Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live.	حمّل عدة نقاط حفظ دفعة واحدة وأرسل موجّهًا مشتركًا وقارن السرعة والجودة وذاكرة KV لحظيًا.
+Loaded: {}	محمَّل: {}
+Local AI Model Capacity	سعة نماذج الذكاء الاصطناعي المحلية
+Local fine-tuning	ضبط دقيق محلي
+Local vs cloud API break-even cost calculator	حاسبة نقطة التعادل بين التشغيل المحلي وAPI السحابي
+Local-First Molecular & Genomics Studio	استوديو الجزيئات والجينوم المحلي أولًا
+Log₁₀ gradient norms and Δw/w ratios across every layer over time.	معايير التدرّج Log₁₀ ونسب Δw/w عبر كل طبقة بمرور الوقت.
+Loss & Validation Curves	منحنيات الخسارة والتحقق
+Lossless	بلا فقد
+MEMORY BANDWIDTH	عرض نطاق الذاكرة
+MEMORY HEALTH	سلامة الذاكرة
+MODEL BLUEPRINT	مخطط النموذج
+MOE ROUTER	موجّه MoE
+Mamba SSMs · RNNs · Diffusion ODEs	نماذج Mamba SSMs · RNNs · Diffusion ODEs
+Map every attention head's role across all layers	ارسم خريطة دور كل رأس انتباه عبر جميع الطبقات
+Markdown	Markdown
+Mass conserved: {} → {} (40 steps)	الكتلة محفوظة: {} ← {} (40 خطوة)
+Max shard size (optional)	الحد الأقصى لحجم الجزء (اختياري)
+Measure Fidelity	قياس الدقة
+Measure accuracy, speed & reasoning on real tasks	قس الدقة والسرعة والاستدلال على مهام حقيقية
+Measure cosine similarity and nearest-neighbor words	قس تشابه جيب التمام وأقرب الكلمات المجاورة
+Measure faithfulness vs sparsity of discovered subgraphs	قس الأمانة مقابل التناثر للرسوم البيانية الفرعية المكتشفة
+Measure fidelity	قياس الدقة
+Measure which input words drove the final answer	قس أي كلمات الدخل قادت إلى الإجابة النهائية
+Measurements captured on this machine	قياسات التُقطت على هذا الجهاز
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	يقيس مدى انحراف توزيع احتمالات الرمز التالي المكمَّم عن نموذج الدقة الكاملة.
+Memory & Speed Breakdown	تفصيل الذاكرة والسرعة
+Memory budget: {} / {} committed · {} free now	ميزانية الذاكرة: {} / {} محجوز · {} متاح الآن
+Memory guard	حارس الذاكرة
+Merge & GGUF	الدمج وGGUF
+Merge Models	دمج النماذج
+Merge algorithm	خوارزمية الدمج
+Merge, extract, or resize PEFT LoRA adapters	دمج محوّلات PEFT LoRA أو استخراجها أو تغيير حجمها
+Merged	مدمَج
+Merged W'	المدمَج W'
+Merged safetensors path…	مسار safetensors المدمَج…
+Metabolic peptide hormone	هرمون ببتيدي استقلابي
+Metric Comparison	مقارنة المقاييس
+Metric Delta Diffs	فروقات المقاييس
+Mixed-Bit	مختلط البتّات
+Model MRI 3-D edit	تحرير تصوير النموذج ثلاثي الأبعاد
+Model Merge Recipe	وصفة دمج النماذج
+ModelDive	ModelDive
+ModelDive CPU	معالج ModelDive
+Modify	تعديل
+Multi-core SIMD CPU compute	حوسبة CPU SIMD متعددة الأنوية
+NPU Compute Array	مصفوفة حوسبة NPU
+NUMERICAL HEALTH	السلامة العددية
+Near-Lossless	شبه بلا فقد
+Near-lossless Apple Silicon	شبه بلا فقد لـ Apple Silicon
+Near-lossless · largest	شبه بلا فقد · الأكبر حجمًا
+Nearest-neighbor & influence matching against your dataset	مطابقة أقرب الجيران والتأثير مع مجموعة بياناتك
+Network & Training Recipe	الشبكة ووصفة التدريب
+Neural Engine Array	مصفوفة المحرك العصبي
+Next-token sampling · Top-k · Routing	أخذ عينات الرمز التالي · Top-k · التوجيه
+Next-word odds after "{}"	احتمالات الكلمة التالية بعد "{}"
+No data open yet	لا توجد بيانات مفتوحة بعد
+No dataset mapped yet	لم تُرسَم أي مجموعة بيانات بعد
+No dedicated GPU detected — running on multi-core CPU SIMD.	لم يُكتشف GPU مخصّص — يعمل على CPU SIMD متعدد الأنوية.
+No discrete or integrated GPU detected; inference runs on CPU SIMD.	لم يُكتشف GPU منفصل أو مدمج؛ يعمل الاستدلال على CPU SIMD.
+No extra models loaded yet	لم تُحمَّل نماذج إضافية بعد
+No gradient updates	دون تحديثات للتدرّج
+No language model open yet	لم يُفتح نموذج لغة بعد
+No recorded measurements yet	لا توجد قياسات مسجّلة بعد
+No recordings match this filter	لا توجد تسجيلات تطابق هذا المرشّح
+No test cases yet — click + Add case above to build your eval suite.	لا توجد حالات اختبار بعد — انقر «+ إضافة حالة» أعلاه لبناء مجموعة التقييم.
+Node Pipeline edit	تحرير مسار العقد
+Non-destructive weight edits with live before/after diff	تعديلات أوزان غير إتلافية مع مقارنة حية قبل وبعد
+None attached	لا يوجد مرفق
+Normal	عادي
+Not detected	غير مكتشف
+Nudge behavior live without retraining a single weight	وجّه السلوك لحظيًا دون إعادة تدريب وزن واحد
+Observe how steering shifts probabilities across layers	راقب كيف يغيّر التوجيه الاحتمالات عبر الطبقات
+One AdamW Training Step	خطوة تدريب AdamW واحدة
+One-click OpenAI-compatible local endpoint & MCP launch	نقطة نهاية محلية متوافقة مع OpenAI وإطلاق MCP بنقرة واحدة
+One-click export to clean Markdown for Hugging Face	تصدير بنقرة واحدة إلى Markdown نظيف لـ Hugging Face
+One-click jump into Model MRI or Edit surgery	انتقال بنقرة واحدة إلى تصوير النموذج أو جراحة التعديل
+Open 3-D Structure studio & pLDDT viewer	فتح استوديو البنية ثلاثية الأبعاد وعارض pLDDT
+Open Ask AI panel	فتح لوحة اسأل الذكاء الاصطناعي
+Open Benchmark	فتح الاختبار المعياري
+Open Datasets 3-D	فتح مجموعات البيانات 3-D
+Open Fine-Tune & Train	فتح الضبط الدقيق والتدريب
+Open Model (Full)	فتح النموذج (كامل)
+Open Model Zoo	فتح معرض النماذج
+Open Model…	فتح نموذج…
+Open Quantise & Convert	فتح التكميم والتحويل
+Open a language model above to enable Estimate & Start.	افتح نموذج لغة أعلاه لتفعيل «تقدير وبدء».
+Open a language model and pick a dataset file to enable Estimate & Start.	افتح نموذج لغة واختر ملف مجموعة بيانات لتفعيل «تقدير وبدء».
+Open a local GGUF / safetensors model or grab one from Model Zoo.	افتح نموذج GGUF / safetensors محليًا أو احصل على نموذج من معرض النماذج.
+Open a model file or folder (⌘O)	فتح ملف أو مجلد نموذج (⌘O)
+Open a model to unlock {}	افتح نموذجًا لفتح {}
+Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	افتح نموذجًا نصيًا لتشغيل تدخلات «ماذا لو» الحية مباشرة على الأوزان والمعايير وأخذ العينات ومحوّلات LoRA.
+Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	افتح أي نموذج محلي لحساب صيغ المعاملات الدقيقة وFLOPs وأطياف الأوزان وحساسية جاكوبي.
+Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB	افتح ملفات أحيائية محلية وتصفّح AlphaFold DB وRCSB PDB وUniProtKB
+Open your headset's browser, scan the QR code, or type the short local URL.	افتح متصفح النظارة وامسح رمز QR أو اكتب الرابط المحلي القصير.
+Opens with any model	يُفتح مع أي نموذج
+Operation	العملية
+Optimisation & Info (2)	التحسين والمعلومات (2)
+Optimiser · Batch	المُحسِّن · الدفعة
+Original full-precision model…	النموذج الأصلي كامل الدقة…
+Original model files are never modified in place — ModelDive always writes a clean copy.	لا تُعدَّل ملفات النموذج الأصلية في مكانها أبدًا — يكتب ModelDive دائمًا نسخة نظيفة.
+Original p(token)	الاحتمال الأصلي p(token)
+Other apps & OS	التطبيقات الأخرى والنظام
+Other apps use most RAM — close tabs for big models	التطبيقات الأخرى تستهلك معظم RAM — أغلق التبويبات للنماذج الكبيرة
+Output File	ملف الخرج
+Output folder…	مجلد الخرج…
+Output format	صيغة الخرج
+Output path…	مسار الخرج…
+Output: {}	الخرج: {}
+Overlay Loss Curves	تراكب منحنيات الخسارة
+Oxygen transport globin	غلوبين نقل الأكسجين
+PARALLEL ENGINES	المحركات المتوازية
+PDB · 1BNA (DNA Helix)	PDB · 1BNA (لولب DNA)
+PDE Residual	بواقي PDE
+PDE collocation residuals, exact Fourier mode decay R_k, symplectic leapfrog vs explicit Euler energy drift, and dimensional homogeneity verification.	بواقي نقاط التجميع لـ PDE، واضمحلال نمط فورييه الدقيق R_k، وانجراف الطاقة بين leapfrog التناظري وEuler الصريح، والتحقق من تجانس الأبعاد.
+PDE error map (x vs t)	خريطة خطأ PDE (x مقابل t)
+PEFT safetensors	PEFT safetensors
+PERPLEXITY SCAN	مسح الحيرة (Perplexity)
+PINN net	شبكة PINN
+PRIVACY AUDIT	تدقيق الخصوصية
+PROCESSOR	المعالج
+PROVENANCE & TRUST	المنشأ والثقة
+PUBLICATION TABLES	جداول النشر العلمي
+Package & serve this model anywhere cleanly	حزّم هذا النموذج وقدّمه في أي مكان بسلاسة
+Parameter & FLOP equations	معادلات المعاملات وFLOPs
+Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	تفصيل المعاملات وبصمة الدقة (FP16 وBF16 وQ4_K)
+Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet أو CSV أو JSONL أو نص عادي · المربع الأيمن يحدّ عدد الصفوف
+Patch Header	تصحيح الترويسة
+Pause, resume, or unload any model independently	أوقف أي نموذج مؤقتًا أو استأنفه أو أزل تحميله بشكل مستقل
+Peak activation trace across your prompt tokens	مسار ذروة التنشيط عبر رموز الموجّه
+Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	يحدّد عرض نطاق الذاكرة الأقصى الحدّ الأعلى لسرعة توليد الرموز (tok/s) في نماذج LLM المحلية.
+Peak {}	الذروة {}
+Peak {} GB	الذروة {} GB
+Peak {}%	الذروة {}%
+Per-Tensor Mixed Precision Tuner	مضبط الدقة المختلطة لكل موتر
+Per-Tensor Sensitivity Map	خريطة الحساسية لكل موتر
+Per-block compression error, speed (tok/s), and perplexity traces.	آثار خطأ الضغط والسرعة (tok/s) والحيرة لكل كتلة.
+Per-layer compute & memory-bandwidth bottleneck breakdown	تفصيل اختناقات الحوسبة وعرض نطاق الذاكرة لكل طبقة
+Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	أشرطة تحذير للمتوسط والتشتت والعصبونات الخاملة (≤ 0) لكل طبقة.
+Per-layer weight norm & dynamic range diagnostics	تشخيصات معيار الأوزان والنطاق الديناميكي لكل طبقة
+Permissions & scopes	الأذونات والنطاقات
+Permutation & control-baseline p-value verification	التحقق من قيمة p للتبديل وخط الأساس الضابط
+Phylogenetic Tree (Neighbor-Joining / Newick)	شجرة تطورية (Neighbor-Joining / Newick)
+Physics & Symmetry (4)	الفيزياء والتناظر (4)
+Physics-Informed AI Lab	مختبر الذكاء الاصطناعي القائم على الفيزياء
+Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas.	اختر التشغيل A والتشغيل B من اليسار لتراكب منحنيَي خسارتهما وفحص فروقات المقاييس الدقيقة.
+Pick a local safetensors folder or .gguf file above	اختر مجلد safetensors محليًا أو ملف ‎.gguf أعلاه
+Pick a model to inspect exact per-tensor sizes and memory estimates.	اختر نموذجًا لفحص الأحجام الدقيقة لكل موتر وتقديرات الذاكرة.
+Pick any two runs (A vs B) to plot training & validation curves on the same axes.	اختر أي تشغيلين (A مقابل B) لرسم منحنيات التدريب والتحقق على المحاور نفسها.
+Pinpoint prompt phrases that cause wrong answers	حدّد عبارات الموجّه التي تسبّب إجابات خاطئة
+Pinpoint the exact layer & token that flips the answer	حدّد الطبقة والرمز الدقيقين اللذين يقلبان الإجابة
+Pinpoint where every millisecond & megabyte goes	حدّد أين يذهب كل ملّي ثانية وكل ميغابايت
+Pinpoint where hallucinations or late flips happen	حدّد أين تحدث الهلوسات أو التحوّلات المتأخرة
+Plenty of headroom for local models	مساحة واسعة متاحة للنماذج المحلية
+Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.	وجّه الدخل إلى مجلد متعدد الأجزاء لدمجها، أو أدخل حدًّا للجزء (مثل 4G) في الوضع المتقدّم.
+Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally.	وجّه إلى أي مجلد ESM-2 safetensors محلي (config.json وmodel.safetensors وvocab.txt) — يعمل محليًا 100%.
+Point, pinch, scale, and walk around live 3-D neural towers	أشِر واقرص وغيّر الحجم وتجوّل حول الأبراج العصبية ثلاثية الأبعاد الحية
+Policy + LoRA (r={})	السياسة + LoRA (r={})
+Predict residue contacts & mutational effects with ESM-2	تنبّأ بتلامسات البقايا وتأثيرات الطفرات عبر ESM-2
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	اضغط دخول VR أو AR. الزناد/القرص يختار الطبقات والرموز؛ العصا اليسرى للمشي واليمنى للالتفاف.
+Probe Statistics	إحصائيات المسبار
+Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	افحص النموذج بموجّهات خصومية واختبارات حدودية وفحوصات اتساق لقياس الأمان قبل النشر.
+Profile a real model on this hardware	حلّل أداء نموذج حقيقي على هذا العتاد
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	حلّل نمط إطلاق أي عصبون عبر الرموز وأعلى السياقات تفعيلًا وتأثيره اللاحق على الكلمات الناتجة.
+Profile, clean & export repeatable data recipes	حلّل البيانات ونظّفها وصدّر وصفات قابلة للتكرار
+Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	أسقط المفردات والحالات المخفية في فضاء ثلاثي الأبعاد لتكوّن المترادفات والمواضيع والتشبيهات عناقيد قابلة للتصفح.
+Projection & Clustering	الإسقاط والتجميع
+Prompt Pair	زوج الموجّهات
+Prompt input…	موجّه الإدخال…
+Prompt updated	تم تحديث الموجّه
+Proteins	البروتينات
+Prune, ablate, merge or patch weights cleanly	قلّم الأوزان أو استبعدها أو ادمجها أو رقّعها بنظافة
+Q4_K / Q8_0 / FP16 · Numerical stability	Q4_K / Q8_0 / FP16 · الاستقرار العددي
+Q4_K · Q8_0 · FP16 · BF16	Q4_K · Q8_0 · FP16 · BF16
+QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.	يستخدم QuIP# دورانات Hadamard + ترميز شبكة E8 لضغط GPU بـ 2 بت.
+Quality Audit	تدقيق الجودة
+Quantify probability divergence on every branch	قس تباعد الاحتمالات كميًا في كل فرع
+Quantisation & Benchmarks	التكميم والاختبارات المعيارية
+Quantisation preset	إعداد التكميم المسبق
+Quantise a model	تكميم نموذج
+Quantised .gguf / MLX / HF model…	نموذج .gguf / MLX / HF مكمَّم…
+Quantised model to verify…	النموذج المكمَّم للتحقق…
+Quantised q(token)	المكمَّم q(token)
+Quantization savings preview for Q4, Q8 & FP16	معاينة وفورات التكميم لـ Q4 وQ8 وFP16
+Query any PDB or UniProt ID	استعلم عن أي معرّف PDB أو UniProt
+RAM nearly full — prefer 4-bit or smaller models	RAM شبه ممتلئة — يُفضّل نماذج 4 بت أو أصغر
+RECURRENT STATE	الحالة التكرارية
+RESIDUAL TRAJECTORY	مسار التيار المتبقي
+REST · Bearer token	REST · رمز Bearer
+RNA-guided endonuclease	نيوكلياز داخلي موجَّه بـ RNA
+Rank layers and neurons by cosine match to your concept	رتّب الطبقات والعصبونات حسب تطابق جيب التمام مع مفهومك
+Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers.	يرتّب كل مصفوفة أوزان انتباه وMLP حسب خطأ RMS ليتمكّن التكميم المختلط من حماية الطبقات الحساسة.
+Raw	خام
+Read the model's evolving guess at every layer	اقرأ تخمين النموذج المتطوّر في كل طبقة
+Ready to export	جاهز للتصدير
+Ready to train checklist	قائمة التحقق للجاهزية للتدريب
+Ready without a model	جاهز دون نموذج
+Ready: {}	جاهز: {}
+Real scaling pilot runs & LR sweeps	تشغيلات تحجيم تجريبية حقيقية ومسوحات معدل التعلم
+Real-time 3-D constellation of every generated token	كوكبة ثلاثية الأبعاد لحظية لكل رمز مولَّد
+Real-time power & energy per thousand generated tokens	استهلاك الطاقة لحظيًا والطاقة لكل ألف رمز مولَّد
+Real-time training loss, validation evals, and cosine/linear LR schedule.	خسارة التدريب لحظيًا وتقييمات التحقق وجدول LR الجيبي/الخطي.
+Recent pass rates	معدلات النجاح الأخيرة
+Record activations across tokens and export animated heatmaps	سجّل التنشيطات عبر الرموز وصدّر خرائط حرارية متحركة
+Record smooth fly-through videos for talks & papers	سجّل فيديوهات تحليق سلسة للعروض والأوراق العلمية
+Recorded Runs	التشغيلات المسجّلة
+Recorded automatically when you run	يُسجَّل تلقائيًا عند التشغيل
+Redo: {}	إعادة: {}
+Refusal rate, leakage & consistency scoring breakdown	تفصيل معدل الرفض والتسرب ودرجات الاتساق
+Rename / Strip	إعادة تسمية / تجريد
+Replay & scrub every run as it formed over time	أعد تشغيل كل دورة ومرّرها كما تشكّلت عبر الزمن
+Reproducible Recipes	وصفات قابلة للتكرار
+Reproducible measurements ready for Paper Figures	قياسات قابلة للتكرار جاهزة لأشكال الورقة
+Requirement: matching architecture	المتطلب: تطابق البنية
+Resized	تم تغيير الحجم
+Result Tables	جداول النتائج
+Results save automatically to Paper Figures & Compare	تُحفظ النتائج تلقائيًا في أشكال الورقة والمقارنة
+Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	استرجع صفوف مجموعة البيانات التي تتطابق تضميناتها وتدرّجاتها بأقوى صورة مع أي مخرج أو حالة فشل.
+RoPE Rotation	دوران RoPE
+RoPE relativity · E(3) molecular GNNs	نسبية RoPE · شبكات E(3) الجزيئية
+RoPE · Audio STFT · Neural Operators	RoPE · Audio STFT · المشغّلات العصبية
+Rolling out the spectral operator and Hamiltonian orbits	نشر المشغّل الطيفي ومدارات هاميلتون
+Run (bf16): {}	التشغيل (bf16): {}
+Run Audit	تشغيل التدقيق
+Run LoRA Job	تشغيل مهمة LoRA
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	شغّل اختبارًا معياريًا أو اختبار توليد أو مسبارًا خطيًا في أي مكان داخل ModelDive — ويظهر كل رقم هنا تلقائيًا كجداول منسّقة وLaTeX وMarkdown.
+Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	شغّل موجّهًا سليمًا وآخر مُفسَدًا جنبًا إلى جنب، ثم رقّع التنشيطات طبقة بطبقة لعزل المسار السببي الحقيقي.
+Run an A/B prompt test to record eval pass rates here.	شغّل اختبار موجّهات A/B لتسجيل معدلات النجاح هنا.
+Run and step through 33 built-in bioinformatics algorithms	شغّل وتتبع خطوة بخطوة 33 خوارزمية معلوماتية حيوية مدمجة
+Run automatic parity check after every conversion	شغّل فحص التطابق التلقائي بعد كل تحويل
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	شغّل النموذجين على نص معايرة متطابق لقياس الانجراف الدقيق رمزًا برمز وتحديد الطبقات التي تفقد الدقة.
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	شغّل تحقيقات آلية متعددة الخطوات — من تتبع الهلوسات إلى اكتشاف الدوائر — مع تسجيل كل نتيجة.
+Run multiple models side by side with RAM safety	شغّل نماذج متعددة جنبًا إلى جنب مع حماية RAM
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	شغّل مسابر استخراج البادئات واستدلال العضوية لقياس ما إذا كانت التسلسلات الحساسة محفوظة حرفيًا.
+Run readiness checklist	تشغيل قائمة التحقق للجاهزية
+Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	شغّل اختبارات معيارية ومجموعات تقييم مخصصة محليًا، مع تتبع الرموز/ث والذاكرة والدقة جنبًا إلى جنب.
+Run the model locally with full live telemetry	شغّل النموذج محليًا مع قياس عن بُعد حي وكامل
+Running on 127.0.0.1:{} · {} MCP session(s)	يعمل على 127.0.0.1:{} · {} جلسة (جلسات) MCP
+Runtime Ready	بيئة التشغيل جاهزة
+SAFETY RED-TEAM	فحص الأمان بالفريق الأحمر
+SARS-CoV-2 Spike	البروتين الشوكي لـ SARS-CoV-2
+SINGLE-NEURON PROFILE	ملف العصبون المفرد
+SMT / Hyper-Threading	SMT / تعدد الخيوط الفائق
+SMT layout	تخطيط SMT
+SPARSE FEATURES	السمات المتناثرة
+SPATIAL WEBXR	WebXR المكاني
+SUBWORD TOKENIZER	مُرمِّز الكلمات الفرعية
+SVD Trim	تقليص SVD
+SYMBOL INSPECTOR	فاحص الرموز
+SYSTEM MEMORY	ذاكرة النظام
+Safe Metadata & Tensor Edits	تعديلات آمنة للبيانات الوصفية والموترات
+Safe file inspection — flags unsafe pickle opcodes before load	فحص آمن للملفات — ينبّه إلى أكواد pickle غير الآمنة قبل التحميل
+Saved file	ملف محفوظ
+Saves ~{}% RAM	يوفر ~{}% من RAM
+Scale α={} · <1% params	المقياس α={} · أقل من 1% من المعاملات
+Scan QR or enter 4-digit code	امسح QR أو أدخل الرمز من 4 أرقام
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	امسح جميع الطبقات × الرؤوس دفعة واحدة لتصنيف رؤوس الاستقراء والرمز السابق والنسخ والمصرف تلقائيًا.
+Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	امسح كل موتر أوزان ككومة شرائح تصوير ثلاثي الأبعاد لاكتشاف الشذوذات والقنوات الخاملة ونطاقات التكميم.
+Scan weights for NaNs, Infs, dead neurons & drift	افحص الأوزان بحثًا عن NaN وInf والعصبونات الخاملة والانجراف
+Schema:	المخطط:
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	قيّم أي مستند رمزًا برمز لحساب الحيرة وتحديد مواضع فقدان النموذج لثقته بدقة.
+Score every weight matrix on calibration text to rank error.	قيّم كل مصفوفة أوزان على نص المعايرة لترتيب الخطأ.
+Scrub any moment to inspect synced views together	مرّر إلى أي لحظة لفحص العروض المتزامنة معًا
+Search inside weights & activations by meaning	ابحث داخل الأوزان والتنشيطات بالمعنى
+Searchable tensor inventory with exact shapes and byte sizes	جرد موترات قابل للبحث بأشكال وأحجام بايت دقيقة
+See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	اعرض عائلة البنية وعدد المعاملات وتفصيل الدقة ونافذة السياق وميزانية RAM الدقيقة قبل التشغيل.
+See every prompt, tool call, cache hit & dollar spent	اعرض كل موجّه واستدعاء أداة وإصابة ذاكرة مؤقتة وتكلفة
+See exact KV cache, disk-mapped weights, and live context scaling.	اعرض ذاكرة KV الدقيقة والأوزان المرتبطة بالقرص وتوسّع السياق لحظيًا.
+See exactly how text splits into model tokens	شاهد بالضبط كيف ينقسم النص إلى رموز النموذج
+See which earlier words each token looks back at	شاهد أي الكلمات السابقة ينظر إليها كل رمز
+See which exact layer first recalls a fact or answer	شاهد أي طبقة تتذكّر حقيقة أو إجابة أولًا
+See which words a neuron boosts or suppresses	شاهد أي الكلمات يعزّزها العصبون أو يثبّطها
+See which words surprise the model most	شاهد أي الكلمات تفاجئ النموذج أكثر
+Select 1 or 2 runs from the ledger	اختر تشغيلًا واحدًا أو تشغيلين من السجل
+Select adapter or fine-tuned model…	اختر محوّلًا أو نموذجًا مضبوطًا بدقة…
+Select folder or safetensors…	اختر مجلدًا أو safetensors…
+Selected: {}	المحدّد: {}
+Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	قدّم غرفة WebXR دون تثبيت عبر Wi-Fi المحلي أو USB لتبقى كل إيماءة متزامنة مع سطح المكتب.
+Server offline · Localhost only	الخادم غير متصل · للمضيف المحلي فقط
+Shard Merge & Split	دمج الأجزاء وتقسيمها
+Share of positions where both models pick the exact same most-likely next token.	نسبة المواضع التي يختار فيها النموذجان الرمز التالي الأكثر احتمالًا نفسه تمامًا.
+Shared memory	ذاكرة مشتركة
+Show all {} capabilities ▾	إظهار جميع القدرات الـ {} ▾
+Show fewer capabilities ▴	إظهار قدرات أقل ▴
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	إظهار تلميحات عائمة وبطاقات مساعدة ⓘ ونوافذ المصطلحات عند التمرير على عناصر التحكم أو المصطلحات.
+Show hover explanations and tooltips	إظهار الشروحات والتلميحات عند التمرير
+Showing first {} of {} physical cores.	عرض أول {} من أصل {} نواة فعلية.
+Side-by-Side Comparator	المقارن جنبًا إلى جنب
+Side-by-side branching outputs from a single prompt	مخرجات متفرّعة جنبًا إلى جنب من موجّه واحد
+Side-by-side streaming outputs with live tok/s telemetry	مخرجات متدفّقة جنبًا إلى جنب مع قياس tok/s اللحظي
+Sidebar filter → {}	مرشّح الشريط الجانبي ← {}
+Singular Value Spectra	أطياف القيم المفردة
+Size Shrink	تقليص الحجم
+Smaller gap between p and q = higher fidelity & lower KL divergence.	فجوة أصغر بين p وq = دقة أعلى وتباعد KL أقل.
+Smallest footprint · lower fidelity	أصغر بصمة · دقة أقل
+Smooth	سلس
+Source & Encoder	المصدر والمُرمِّز
+Source Weights	أوزان المصدر
+Sparse dictionary spike view across active concepts	عرض قمم القاموس المتناثر عبر المفاهيم النشطة
+Spectral Wave · FNO	موجة طيفية · FNO
+Split Shards	تقسيم الأجزاء
+Split view → {}	العرض المقسّم ← {}
+Spot attention, MLP, MoE, conv & recurrence topologies	اكتشف طوبولوجيات الانتباه وMLP وMoE والالتفاف والتكرار
+Spot mislabeled training rows driving test-time errors	اكتشف صفوف التدريب خاطئة التسمية التي تسبّب أخطاء الاختبار
+Spot multilingual alignment and token geometry	اكتشف المحاذاة متعددة اللغات وهندسة الرموز
+Spot split-word glitches that confuse arithmetic or spelling	اكتشف أخطاء تقسيم الكلمات التي تربك الحساب أو الإملاء
+Standard	قياسي
+Start Training →	بدء التدريب ←
+Start a Recipe Run →	بدء تشغيل وصفة ←
+Start an LLM Fine-tune →	بدء ضبط دقيق لـ LLM ←
+Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	ابدأ أي تشغيل لوصفة أو ضبط دقيق لبث الخسارة اللحظية وتدرّجات الطبقات وأشرطة العصبونات الخاملة وعينات التوليد.
+Start screen changed	تغيّرت شاشة البدء
+Starter architectures	بنى مبدئية
+Starting WebXR server…	جارٍ بدء خادم WebXR…
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	يشغّل Stdio مساعدًا دون واجهة؛ ويتصل HTTP مباشرة بهذه النافذة المفتوحة. ويحقن النسخ رمزك النشط تلقائيًا.
+Step inside your AI models in VR or passthrough AR	ادخل إلى نماذج الذكاء الاصطناعي في VR أو AR بالرؤية المباشرة
+Step-by-Step Training & LoRA	التدريب وLoRA خطوة بخطوة
+Step-by-step interpretability & audit playbooks	أدلة عملية للتفسير والتدقيق خطوة بخطوة
+Step-by-step loss, learning rate, and validation metrics saved every step.	تُحفظ الخسارة ومعدل التعلم ومقاييس التحقق في كل خطوة.
+Streamable HTTP · stdio: modeldive mcp	HTTP القابل للبث · stdio: modeldive mcp
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	يبث موترًا بموتر مباشرة إلى القرص — لا يحمّل أوزان النموذج الكاملة في RAM أبدًا.
+Stress-test jailbreaks, refusals & robustness	اختبر اختراقات الحماية والرفض والمتانة تحت الضغط
+Structured adversarial & prompt-injection test suites	مجموعات اختبارات خصومية وحقن موجّهات منظَّمة
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	أقل من 3 بت يعظّم الضغط — استخدم مصفوفة أهمية في الوضع المتقدّم.
+Supported Local Formats	الصيغ المحلية المدعومة
+Supported checks:	الفحوصات المدعومة:
+Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	يدعم CSV وTSV وJSONL وParquet وArrow ومجموعات بيانات HF/Kaggle
+Swap activations to prove what causes an answer	بدّل التنشيطات لإثبات ما يسبّب الإجابة
+Sweet Spot	النقطة المثلى
+Sweet-spot LLM	نموذج LLM مثالي التوازن
+Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights.	بدّل بين مبتدئ / متوسط / خبير أعلاه لتغيير عمق الشرح، أو افتح نموذجًا لربط الأوزان الحية.
+Switch layers & heads to spot copy, induction, and syntax	بدّل بين الطبقات والرؤوس لاكتشاف النسخ والاستقراء والنحو
+Symplectic	تناظري
+Synchronized playhead drives every companion view together	رأس تشغيل متزامن يحرّك كل العروض المرافقة معًا
+Syncs live with VR / WebXR headsets in one click	يزامن لحظيًا مع نظارات VR / WebXR بنقرة واحدة
+System Readiness	جاهزية النظام
+TIME-SERIES REPLAY	إعادة السلاسل الزمنية
+TOKEN ATTRIBUTION	إسناد الرموز
+TPU (Tensor Processing Unit)	TPU (وحدة معالجة الموترات)
+TPU + GPU Ready	TPU + GPU جاهزان
+TPU Matrix Array	مصفوفة مصفوفات TPU
+TPU Ready (v2–v6e · Coral)	TPU جاهز (v2–v6e · Coral)
+TRAJECTORIES & HORIZONS	المسارات والآفاق
+Tags every fact as Measured, From Files, Claimed, or Missing	يوسم كل حقيقة بأنها مقيسة أو من الملفات أو مُدَّعاة أو مفقودة
+Target device	الجهاز المستهدف
+Target layers	الطبقات المستهدفة
+Target precision	الدقة المستهدفة
+Target ready: {} · {}	الهدف جاهز: {} · {}
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	أخبر ModelDive بجهازك المستهدف وميزانية الوقت وحجم مجموعة البيانات — وسيختار البنية والوصفة تلقائيًا.
+Tensor shapes, residual dims, and memory estimates are valid.	أشكال الموترات والأبعاد المتبقية وتقديرات الذاكرة صالحة.
+Tensor → {}	الموتر ← {}
+Test contrastive pairs (e.g. formal vs casual)	اختبر أزواجًا متباينة (مثل الرسمي مقابل العامي)
+Test layer skips, temperature shifts, and token edits	اختبر تخطي الطبقات وتغيّرات الحرارة وتعديلات الرموز
+Test what concepts are linearly readable per layer	اختبر أي المفاهيم مقروء خطيًا في كل طبقة
+Test your new PEFT adapter live with zero reload	اختبر محوّل PEFT الجديد لحظيًا دون إعادة تحميل
+Tetrameric heme complex	معقد الهيم رباعي الوحدات
+Theme → {}	السمة ← {}
+This run has no recorded nodes yet. Choose a sample trace below to explore:	لا يحتوي هذا التشغيل على عقد مسجّلة بعد. اختر أثر عيّنة أدناه للاستكشاف:
+Tight	محدود
+Time t	الزمن t
+Tiny / 1B (LoRA)	Tiny / 1B (LoRA)
+Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	تلميح: يحافظ SLERP على معايير الأوزان جيدًا لمزج نموذجين؛ ويتفوّق TIES/DARE لثلاثة نماذج مهام فأكثر.
+Token Hidden x	مخفي الرمز x
+Token Replay & GIF Export	إعادة الرموز وتصدير GIF
+Token cache savings, latency breakdown, and session cost	وفورات ذاكرة الرموز المؤقتة وتفصيل زمن الاستجابة وتكلفة الجلسة
+Token → #{}	الرمز ← #{}
+Token-to-audio timestamp alignment for Whisper & TTS	محاذاة الطوابع الزمنية بين الرموز والصوت لـ Whisper وTTS
+Top-1 Token Match (> 95% = Crisp)	تطابق الرمز الأول (> 95% = دقيق)
+Trace end-to-end sub-networks behind a skill	تتبّع الشبكات الفرعية المتكاملة خلف أي مهارة
+Trace how representations evolve over time	تتبّع كيف تتطوّر التمثيلات عبر الزمن
+Trace the full layer-by-layer network graph	تتبّع الرسم البياني الكامل للشبكة طبقة بطبقة
+Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization.	تتبّع أي أفضل k خبراء يتفعّلون لكل كلمة، واكتشف عدم توازن الحمل والتخصص المجالي.
+Track entropy spikes when the model hesitates	تتبّع قمم الإنتروبيا عندما يتردّد النموذج
+Track how concepts separate as training steps progress	تتبّع كيف تنفصل المفاهيم مع تقدّم خطوات التدريب
+Track how weights and losses evolve across checkpoints	تتبّع كيف تتطوّر الأوزان والخسائر عبر نقاط الحفظ
+Train BPE Tokeniser	تدريب مُرمِّز BPE
+Train Tokeniser	تدريب المُرمِّز
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	درّب ملف tokenizer.json مخصصًا لـ BPE على مستوى البايت مكيّفًا لنصوصك.
+Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	درّب مسابر خطية فورية على الحالات المخفية لقياس أين تصبح المشاعر أو الصدق أو النحو قابلة للفصل.
+Train this design	تدريب هذا التصميم
+Trainable A × B (r={})	قابل للتدريب A × B (r={})
+Training & LoRA curves	منحنيات التدريب وLoRA
+Training Blueprint & Pre-Run Check	مخطط التدريب وفحص ما قبل التشغيل
+Training hyperparameters & objectives	المعاملات الفائقة والأهداف التدريبية
+Training std	الانحراف المعياري للتدريب
+Trains locally	يتدرّب محليًا
+Turn discovered directions straight into steering vectors	حوّل الاتجاهات المكتشفة مباشرة إلى متجهات توجيه
+Turn on headset mode	تشغيل وضع النظارة
+Two-way sync: click in VR and desktop views follow instantly	مزامنة ثنائية الاتجاه: انقر في VR وتتبع عروض سطح المكتب فورًا
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	اكتب أي موجّه وشاهد التنشيطات تدور في فضاء ثلاثي الأبعاد بينما تتحدّث أقواس الانتباه واحتمالات الرمز التالي في كل خطوة.
+Ubiquitin	يوبيكويتين
+Ultra-Tiny	فائق الصغر
+Ultra-high 0.54 Å crystal	بلورة فائقة الدقة 0.54 Å
+Undo: {}	تراجع: {}
+UniProtKB Search	بحث UniProtKB
+Unified Memory	ذاكرة موحّدة
+Unified SoC · Shared CPU/GPU memory	SoC موحّد · ذاكرة CPU/GPU مشتركة
+Units check (M, L, T)	فحص الوحدات (M، L، T)
+Universal	شامل
+Unknown	غير معروف
+Unrated	غير مصنّف
+Up to 14B (Q4_K_M) · 8B (Q8_0)	حتى 14B (Q4_K_M) · 8B (Q8_0)
+Up to 14B – 32B (QLoRA)	حتى 14B – 32B (QLoRA)
+Up to 32B (Q4_K_M) · 14B (Q8_0)	حتى 32B (Q4_K_M) · 14B (Q8_0)
+Up to 3B (Q4_K_M)	حتى 3B (Q4_K_M)
+Up to 3B (QLoRA)	حتى 3B (QLoRA)
+Up to 70B (Q4_K_M) · 32B (Q8_0)	حتى 70B (Q4_K_M) · 32B (Q8_0)
+Up to 7B (QLoRA)	حتى 7B (QLoRA)
+Up to 7B – 14B (QLoRA)	حتى 7B – 14B (QLoRA)
+Up to 8B (Q4_K_M) · 3B (Q8_0)	حتى 8B (Q4_K_M) · 3B (Q8_0)
+Upgrade sensitive tensors individually for hybrid precision	رقِّ الموترات الحساسة فرديًا للحصول على دقة هجينة
+VISION & DIFFUSION	الرؤية والانتشار
+VRAM allocation	تخصيص VRAM
+Verified copy	نسخة موثّقة
+Verify checkpoint integrity, lineage & fingerprints	تحقّق من سلامة نقطة الحفظ وسلالتها وبصماتها
+Verify faithfulness with causal perturbation checks	تحقّق من الأمانة بفحوصات الاضطراب السببي
+Very High	عالية جدًا
+Viral surface glycoprotein	غليكوبروتين سطحي فيروسي
+Viscosity ν	اللزوجة ν
+Visual	بصري
+Visual architecture studio & live costs	استوديو البنية المرئي والتكاليف الحية
+Visual gradient & weight-delta map across model layers	خريطة مرئية للتدرّجات وفروق الأوزان عبر طبقات النموذج
+Visual patch-grid heatmap over your input image	خريطة حرارية مرئية لشبكة الرقع فوق صورة الدخل
+Visualise Neighbor-Joining & Newick phylogenetic trees	عرض مرئي للأشجار التطورية Neighbor-Joining وNewick
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	اعرض مرئيًا كيف تطوي النماذج التكرارية ونماذج فضاء الحالة الرموز السابقة في مصفوفات حالة مخفية متضائلة ثابتة الحجم.
+Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	اعرض تشغيلات وكلاء الذكاء الاصطناعي متعددي الخطوات كرسم بياني حي للعقد، وأعد تشغيل الآثار، وشغّل اختبارات A/B، وقيّم مجموعات التقييم.
+Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	اعرض مراوح التنبؤ الاحتمالية وأحواض الخسارة ثلاثية الأبعاد ومنحنيات التعلم بين نقاط الحفظ.
+Visualize waveforms, spectrograms & speech models	اعرض الموجات الصوتية والمخططات الطيفية ونماذج الكلام
+WALK-IN 3-D TOWER	برج ثلاثي الأبعاد تفاعلي
+WEIGHT SURGERY	جراحة الأوزان
+WEIGHT TENSORS	موترات الأوزان
+Walk inside the entire neural network in 3-D	تجوّل داخل الشبكة العصبية بأكملها ثلاثي الأبعاد
+Walk, pinch & inspect in 3-D	تجوّل واقرص وافحص ثلاثي الأبعاد
+Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	شاهد أوزان AdamW تتشكّل عبر 40 خطوة واضبط رتبة LoRA r / α
+Watch Mixture-of-Experts pick specialists per token	شاهد مزيج الخبراء يختار المختصين لكل رمز
+Watch SSM / Mamba memory states compress history	شاهد حالات ذاكرة SSM / Mamba تضغط السجل
+Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	شاهد تحسّن نص الموجّه الثابت أو افحص دقة التحقق والأوزان المحفوظة.
+Watch gradients, loss curves & representations form	شاهد التدرّجات ومنحنيات الخسارة والتمثيلات وهي تتشكّل
+Watch messages pass across nodes & layers live	شاهد الرسائل تنتقل عبر العقد والطبقات لحظيًا
+Watch tokens, attention & guesses light up live	شاهد الرموز والانتباه والتخمينات تضيء لحظيًا
+Wave profile after 40 spectral steps	مقطع الموجة بعد 40 خطوة طيفية
+Waves & Geometry (3)	الموجات والهندسة (3)
+WebXR · Zero App Install	WebXR · دون تثبيت تطبيق
+Weight Editor recipe	وصفة محرّر الأوزان
+Weights stream from disk via mmap, so even oversized models can open slowly.	تتدفق الأوزان من القرص عبر mmap، لذا حتى النماذج الضخمة يمكن فتحها ببطء.
+What-If Sampling & Norm ε	أخذ العينات الافتراضي ومعيار ε
+Whole-Model Mathematics	رياضيات النموذج الكامل
+Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR	يعمل على Meta Quest وApple Vision Pro وAndroid XR وPico وPC VR
+Works seamlessly on Mamba, RWKV, and hybrid models	يعمل بسلاسة على نماذج Mamba وRWKV والنماذج الهجينة
+Workspace personalisation	تخصيص مساحة العمل
+Workspace settings updated	تم تحديث إعدادات مساحة العمل
+Workstation	محطة عمل
+Write Cast Copy	كتابة نسخة محوّلة
+Write output files at given paths	كتابة ملفات الخرج في المسارات المحددة
+Writes a standalone merged safetensors model with the LoRA adapter baked in.	يكتب نموذج safetensors مدمجًا ومستقلًا مع دمج محوّل LoRA داخله.
+Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	يكتب ملفات Hugging Face PEFT القياسية adapter_model.safetensors + adapter_config.json.
+W·x + s·B·A·x	W·x + s·B·A·x
+X-Ray / Cryo-EM	أشعة سينية / المجهر الإلكتروني البارد
+Zero-RAM Streaming File Pipeline	مسار ملفات متدفق بدون RAM
+Zero-calibration bitsandbytes	bitsandbytes دون معايرة
+Zero-latency USB cable mode (Quest & Android XR)	وضع كابل USB منخفض الكمون (Quest وAndroid XR)
+e.g. 2G or 4G	مثل 2G أو 4G
+model folder or empty = auto	مجلد النموذج أو فارغ = تلقائي
+needs language model	يحتاج نموذج لغة
+no key needed locally	لا يلزم مفتاح محليًا
+p53 Tumor Suppressor	مثبط الأورام p53
+pathA:0.5, pathB:0.5	pathA:0.5, pathB:0.5
+token (run)	رمز (تشغيل)
+vLLM / PyTorch	vLLM / PyTorch
+{} Efficiency (E)	{} كفاءة (E)
+{} GB usable	{} GB قابلة للاستخدام
+{} Low-Power (LP)	{} منخفضة الطاقة (LP)
+{} Low-Rank Adapter Pipeline	مسار محوّل منخفض الرتبة {}
+{} Performance (P)	{} أداء (P)
+{} Preference Alignment Pipeline	مسار محاذاة التفضيلات {}
+{} Standard (C)	{} قياسية (C)
+{} active	{} نشط
+{} available	{} متاح
+{} clusters	{} عنقودًا
+{} cores	{} نواة
+{} cores ({}T)	{} نواة ({} خيط)
+{} cores · {} s	{} نواة · {} ث
+{} datasets	{} مجموعة بيانات
+{} free	{} متاح
+{} guide	دليل {}
+{} installed · {} used · {} available right now	{} مثبّتة · {} مستخدمة · {} متاحة الآن
+{} of weights customised	{} من الأوزان مخصّصة
+{} physical cores	{} نواة فعلية
+{} physical cores ({} performance + {} efficiency) · {} threads	{} نواة فعلية ({} أداء + {} كفاءة) · {} خيط
+{} physical cores ({}P + {}E + {}LP) · {} threads	{} نواة فعلية ({}P + {}E + {}LP) · {} خيط
+{} physical cores · {} logical threads	{} نواة فعلية · {} خيطًا منطقيًا
+{} physical · {} logical threads	{} فعلية · {} خيطًا منطقيًا
+{} shader clusters	{} عنقود تظليل
+{} thread(s)	{} خيط (خيوط)
+{} with {} ({}, lr={})	{} مع {} ({}، lr={})
+ν = {} · exact shock residual {} (central differences)	ν = {} · باقي الصدمة الدقيق {} (فروق مركزية)
+ν = {} · residual {} — drag Viscosity to sharpen or smooth the shock.	ν = {} · الباقي {} — اسحب اللزوجة لزيادة حدة الصدمة أو تنعيمها.
+✓ All units match	✓ جميع الوحدات متطابقة
+✓ Fits	✓ يناسب
+✕ OOM	✕ نفاد الذاكرة
+✕ Units disagree	✕ الوحدات غير متطابقة
+✦ Auto-Recommend	✦ توصية تلقائية
+✦ Load Offline Demo (Protein & DNA)	✦ تحميل العرض التجريبي دون اتصال (البروتين وDNA)
+✦ Recommend Best Design	✦ اقتراح أفضل تصميم

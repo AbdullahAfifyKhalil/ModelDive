@@ -10279,3 +10279,1003 @@ You're all set — make ModelDive yours	הכול מוכן — התאם את Mode
 Scroll left	גלילה שמאלה
 Scroll right	גלילה ימינה
 Open a model file or load the instant offline demo to explore this view right away.	פתח קובץ מודל או טען את הדמו המיידי ללא אינטרנט כדי לחקור תצוגה זו מיד.
+0% weights modified	0% מהמשקלים שונו
+1 tensor at a time	טנזור אחד בכל פעם
+1. Base language model	1. מודל שפה בסיסי
+1. Data	1. נתונים
+1. Network & Optimiser	1. רשת ואופטימייזר
+1. Token Embedding (h₀)	1. שיכון טוקנים (h₀)
+100% private on-device streaming with token logprobs	הזרמה פרטית 100% במכשיר עם logprobs של טוקנים
+2. Network	2. רשת
+2. RMSNorm (x̂)	2. RMSNorm (x̂)
+2. Training Dataset	2. מערך נתוני אימון
+2. Training dataset	2. מערך נתוני אימון
+3-D SEMANTIC MAP	מפה סמנטית תלת-ממדית
+3-D Scans & Headset Sync	סריקות תלת-ממד וסנכרון משקפיים
+3-D UMAP SPACE	מרחב UMAP תלת-ממדי
+3-D WEIGHT MRI	MRI משקלים תלת-ממדי
+3-D World edit	עריכת עולם תלת-ממדי
+3-D scene edit	עריכת סצנה תלת-ממדית
+3-D structure edit	עריכת מבנה תלת-ממדי
+3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.	3-bit מתאים למודלים גדולים במחשבי 8–12 GB; שלבו עם imatrix לאיכות מיטבית.
+3. Estimate & Monitor	3. הערכה וניטור
+3. Optimise	3. אופטימיזציה
+3. Probe memory & speed	3. מדידת זיכרון ומהירות
+3. Q · K · V Projections	3. הטלות Q · K · V
+4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	תיקיית Hugging Face ב-4-bit מוכנה ל-transformers, vLLM ו-ModelDive.
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	4-bit Q4_K_M היא הבחירה המובילה ליום-יום — קטן בכ-~70% עם פגיעה מזערית באיכות.
+4. Attention Mix (A · V)	4. שילוב Attention (A · V)
+4. Telemetry	4. טלמטריה
+5-bit balances sharp reasoning with ~3× smaller model files.	5-bit מאזן הסקה חדה עם קובצי מודל קטנים פי ~3.
+5. SwiGLU Feed-Forward	5. SwiGLU Feed-Forward
+6-Stage Transformer Layer Walk	סיור 6 שלבים בשכבת Transformer
+6-bit is ideal for coding & math models when you want extra precision.	6-bit אידיאלי למודלי קוד ומתמטיקה כשנדרש דיוק נוסף.
+6. Layer Output (y = h₀ + Δ)	6. פלט שכבה (y = h₀ + Δ)
+7-Step Model Design Roadmap	מפת דרכים בת 7 שלבים לתכנון מודל
+7-step guided wizard & auto-recommender	אשף מודרך בן 7 שלבים והמלצה אוטומטית
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	תיקיית Hugging Face ב-8-bit — אידיאלי להגשת GPU מהירה ב-vLLM / SGLang.
+8-bit keeps almost identical outputs while cutting RAM nearly in half.	8-bit שומר על פלט כמעט זהה תוך קיצוץ הזיכרון בכמעט חצי.
+95% CI & permutation p-values	רווח סמך 95% וערכי p מפרמוטציה
+A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	פרק שיטות ותוצאות מוכן לפרסום המופק ישירות מהריצות המתועדות שלך. מתרחב אוטומטית עם הרצת מבחני ביצועים, בדיקות והערכות.
+ACTIVATION STEERING	הכוונת אקטיבציות
+AI 3-D	AI בתלת-ממד
+AUDIO & SPECTRUM	אודיו וספקטרום
+Ablate or boost individual neurons to verify function	נטרלו או הגבירו נוירונים בודדים לאימות התפקוד
+Access Hub & hosted inference	מרכז גישה והסקה מתארחת
+Activation Health Monitor	ניטור תקינות אקטיבציות
+Activation-aware · vLLM / TGI	מודע-אקטיבציות · vLLM / TGI
+Active / tok: {}	פעילים / טוקן: {}
+Active token:	טוקן פעיל:
+Adapter Blueprint & Pre-Run Check	מתאר מתאם ובדיקה לפני הרצה
+Adapter Matrix Blueprint	מתאר מטריצת מתאם
+Add Built-in Demo Model	הוסף מודל הדגמה מובנה
+Add case	הוסף מקרה
+Add open model	הוסף מודל פתוח
+Adjust temperature, top-p, system prompt, and context	התאמת temperature, top-p, הנחיית מערכת והקשר
+Admin	ניהול
+After fine-tuning completes	לאחר השלמת הכוונון העדין
+Align DNA, RNA, or protein sequences with interactive DP tracing	יישור רצפי DNA, RNA או חלבון עם מעקב DP אינטראקטיבי
+Aligned Adapter	מתאם מיושר
+All (13)	הכול (13)
+All architecture checks passed	כל בדיקות הארכיטקטורה עברו
+All cores	כל הליבות
+All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM.	כל המודלים הממוזגים חייבים לחלוק מספר שכבות וממדים נסתרים זהים. מזרים טנזור-אחר-טנזור כך שמיזוגי 70B ייכנסו לזיכרון המחשב הנייד.
+AlphaFold · GFP (P42212)	AlphaFold · GFP (P42212)
+AlphaFold · Hemoglobin (P68871)	AlphaFold · המוגלובין (P68871)
+AlphaFold · Insulin (P01308)	AlphaFold · אינסולין (P01308)
+AlphaFold · Spike (P0DTC2)	AlphaFold · Spike (P0DTC2)
+AlphaFold · p53 (P04637)	AlphaFold · p53 (P04637)
+Amino Acid Sequence	רצף חומצות אמינו
+App CPU	CPU אפליקציה
+App memory	זיכרון אפליקציה
+Apple GPU	Apple GPU
+Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration.	Apple Silicon MLX 4-bit — קטן פי ~4 עם האצת Metal בזיכרון מאוחד.
+Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy.	Apple Silicon MLX 8-bit מקורי — ליבות Metal מהירות עם דיוק קרוב למקור.
+Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately.	החלת עריכות משקל הפיכות — גיזום שכבות, הפחתת דרגה, השמטה כיוונית או מיזוגי LoRA — ובדיקה מיידית.
+Architecture Designer edit	עריכה במעצב הארכיטקטורה
+Architecture Flow · {}	זרימת ארכיטקטורה · {}
+Ask AI about this screen	שאל את ה-AI על מסך זה
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	בקש מהעוזר (⌘J) לצפות בפרומפטים, קריאות כלים, פגיעות מטמון ועלויות בזמן אמת — או פתח עקבת דוגמה עכשיו:
+Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · Embeddings
+Audit tensors, weights, safety & benchmark health	ביקורת טנזורים, משקלים, בטיחות ובריאות ביצועים
+Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	ביקורת יציבות נומרית של כל טנזור לזיהוי נקודות עצירה פגומות, נורמות מתפוצצות או קוונטיזציות שגויות.
+Auditable provenance report for reproducible research	דוח מקוריות בר-ביקורת למחקר ניתן לשחזור
+Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)	זיהוי אוטומטי של Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) ו-Coral Edge TPU (PCIe / USB)
+Auto-grouped by evaluation type	מקובץ אוטומטית לפי סוג הערכה
+Auto-populates hardware metrics and benchmark tables	ממלא אוטומטית מדדי חומרה וטבלאות ביצועים
+Automated NaN, Inf, zero-row, and extreme-outlier checks	בדיקות אוטומטיות ל-NaN, Inf, שורות אפס וחריגים קיצוניים
+Automated calibration, red-team, and quantization checks	בדיקות אוטומטיות לכיול, Red-Team וקוונטיזציה
+Automated edge-pruning circuit graph across layers	גרף מעגלים בגיזום קשתות אוטומטי לאורך שכבות
+Automatic RAM & VRAM pre-check prevents out-of-memory crashes	בדיקה מוקדמת אוטומטית של RAM ו-VRAM מונעת קריסות זיכרון
+Automatic detection of induction & attention-sink heads	זיהוי אוטומטי של ראשי induction ו-attention-sink
+Automatic fidelity parity check enabled after export	בדיקת תאימות נאמנות אוטומטית מופעלת לאחר הייצוא
+Automatic k-means / HDBSCAN clustering & near-duplicate detection	אשכול k-means / HDBSCAN אוטומטי וזיהוי כפילויות קרובות
+Available now	זמין כעת
+B-DNA Double Helix	סליל כפול B-DNA
+BENCHMARKS & EVALS	מבחני ביצועים והערכות
+BLOCKS	בלוקים
+Back (⌘[)	חזרה (⌘[)
+Back to Quantise	חזרה לקוונטיזציה
+Back to {} (⌘[)	חזרה אל {} (⌘[)
+Backprop · Gradients · AdamW	Backprop · גרדיאנטים · AdamW
+Base FP16 / BF16 model…	מודל בסיס FP16 / BF16…
+Base W	בסיס W
+Base model (for TIES / DARE / Task)	מודל בסיס (עבור TIES / DARE / Task)
+Base vs Tuned	בסיס מול מכוונן
+Base weights ready for low-rank adapters	משקלי בסיס מוכנים למתאמים בדרגה נמוכה
+Beginner-friendly walkthrough of backprop & LoRA updates	הדרכה ידידותית למתחילים על backprop ועדכוני LoRA
+Best everyday balance (recommended)	האיזון הטוב ביותר ליום-יום (מומלץ)
+Beta-barrel fluorescent tag	תג פלואורסצנטי מסוג חבית-בטא
+Blend two or more models with Linear, SLERP, TIES or DARE	מיזוג שני מודלים או יותר עם Linear, SLERP, TIES או DARE
+Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	פצלו פרומפטים, כוונו temperature, נטרלו שכבות והשוו הפקות חלופיות זה לצד זה.
+Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	ניתוח השהיית prefill מול decode, ניצולת רוחב פס זיכרון ומוקדי חישוב לפי שכבה בחומרה שלך.
+Browse Datasets view →	עיון בתצוגת מערכי נתונים →
+Browse Input Model…	עיון במודל קלט…
+Browse all registry building blocks	עיון בכל אבני הבניין במאגר
+Browse every tensor's shape, dtype & distribution	עיון בצורה, dtype והתפלגות של כל טנזור
+Browse genomic reference tracks, aligned reads & variants	עיון ברצועות ייחוס גנומיות, קריאות מיושרות ווריאנטים
+Browse model file…	בחר קובץ מודל…
+Build from scratch	בנייה מאפס
+Built-in MMLU, GSM8K, HumanEval & custom task suites	ערכות MMLU, GSM8K, HumanEval ומשימות מותאמות מובנות
+Bump sensitive layers	העלאת דיוק לשכבות רגישות
+Burgers shocks · Navier–Stokes · FNO	גלי הלם של בורגרס · Navier–Stokes · FNO
+Burgers' Equation · Interactive Shock Wave	משוואת בורגרס · גל הלם אינטראקטיבי
+CAUSAL ATTENTION	קשב סיבתי
+CAUSAL CIRCUITS	מעגלים סיבתיים
+CAUSAL PATCHING	טלאי סיבתי
+CLEAN & PROFILE	ניקוי ופרופיל
+CONCEPT RADAR	רדאר מושגים
+COUNTERFACTUAL LAB	מעבדה נוגדת-עובדות
+CPU CORES	ליבות CPU
+CPU Compute	חישוב CPU
+CPU Cores & Topology	ליבות CPU וטופולוגיה
+CPU only	CPU בלבד
+Calibrated 4-bit · broad support	4-bit מכויל · תמיכה רחבה
+Captures full reproducible trace into Agent Lab & Paper Figures	לוכד עקבה מלאה לשחזור אל מעבדת הסוכנים ואיורי המאמר
+Cast dtypes (BF16/F16/F32), split shards & edit metadata	המרת סוגי נתונים (BF16/F16/F32), פיצול רסיסים ועריכת מטא-נתונים
+Cast → {}	המרה ל-{}
+Cast, Split & File Utilities	המרה, פיצול וכלי קבצים
+Causal Attention	קשב סיבתי
+Chains Logit Lens, Attention, Patching & Probes automatically	משרשר אוטומטית Logit Lens, Attention, Patching ו-Probes
+Change workspace, settings & models	החלפת סביבת עבודה, הגדרות ומודלים
+Chart forecasts, loss surfaces & training dynamics	תרשימי תחזיות, משטחי הפסד ודינמיקת אימון
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	צ׳אט או הרצת פרומפטים באופן לא מקוון לחלוטין עם הצגת הסתברויות טוקן, מהירות (tok/s) ומצבים פנימיים בזמן אמת.
+Check for training-data memorisation & PII leakage	בדיקת שינון נתוני אימון ודליפת PII
+Checkpoint Resume	המשך מנקודת עצירה
+Chinchilla loss ~{}	הפסד Chinchilla ~{}
+Choose All on the left to see every recording.	בחר «הכול» בצד שמאל לצפייה בכל ההקלטות.
+Choose ESM-2 Checkpoint Folder…	בחר תיקיית נקודת עצירה של ESM-2…
+Chosen vs Rejected	נבחר מול נדחה
+Clamp or silence individual features to test causality	קיבוע או השתקת מאפיינים בודדים לבדיקת סיבתיות
+Classic 76-aa regulatory fold	קיפול רגולטורי קלאסי בן 76 חומצות אמינו
+Clean & Deduplicate	ניקוי והסרת כפילויות
+Clean Dataset	ניקוי מערך נתונים
+Clean vs corrupted activation restoration heatmap	מפת חום של שחזור אקטיבציות: תקין מול משובש
+Clear head selection	נקה בחירת ראש
+Clear layer selection	נקה בחירת שכבה
+Click Browse… above (or open a file in Datasets) to enable Estimate & Start.	לחץ על «עיון…» למעלה (או פתח קובץ במערכי נתונים) כדי להפעיל הערכה והתחלה.
+Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.	לחץ על «עיון…» למעלה לבחירת מערך נתונים JSONL, Parquet, CSV או טקסט.
+Click Browse… on the left or inspect a dataset in the Datasets view first.	לחץ על «עיון…» משמאל או בחן תחילה מערך נתונים בתצוגת מערכי הנתונים.
+Click Browse… to choose a JSONL dataset file to enable Estimate & Start.	לחץ על «עיון…» לבחירת קובץ JSONL כדי להפעיל הערכה והתחלה.
+Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	לחץ על «עיון…» לבחירת קובץ JSONL מקומי (צ׳אט, Alpaca או זוגות העדפה).
+Click Open Model… on the left or grab a model from Model Zoo.	לחץ על «פתח מודל…» משמאל או הורד מודל מ-Model Zoo.
+Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	לחץ על «המלץ על תכנון מיטבי» למעלה להתאמה אוטומטית של שכבות, רוחב, ראשים וקצב למידה לתקציב החומרה שלך.
+Click Refresh below to re-probe GPUs	לחץ על «רענן» למטה לסריקה מחדש של כרטיסי GPU
+Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	לחץ על «הפעל» למעלה לפתיחת חדר WebXR מקומי מוצפן דרך Wi-Fi ו-USB.
+Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	לחץ על כל מערך נתונים להזרמת שורותיו הראשונות בשידור חי מ-Hugging Face. הרישיונות והגדלים הם להערכה בלבד.
+Click any deck, head, or neuron right inside the scene	לחץ על כל שכבה, ראש או נוירון ישירות בתוך הסצנה
+Click any head to knock it out or inspect full weights	לחץ על כל ראש לנטרולו או לבחינת מלוא המשקלים
+Click any high-error tensor here to step its precision upward.	לחץ כאן על כל טנזור בעל שגיאה גבוהה כדי להעלות את הדיוק שלו.
+Click any stage below to inspect its exact formula and vector values.	לחץ על כל שלב למטה לבחינת הנוסחה המדויקת וערכי הווקטורים שלו.
+Click any token to jump into Attention or Logit Lens	לחץ על כל טוקן לקפיצה אל Attention או Logit Lens
+Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	לחץ על כל מילה, לחץ הפעלה או גרור את Temperature כדי לראות את ה-Attention, סיבוב RoPE וסיכויי המילה הבאה מגיבים בזמן אמת.
+Client name, e.g. notebook or agent	שם לקוח, למשל notebook או agent
+Close Ask AI panel	סגור חלונית שאל AI
+Close split view	סגור תצוגה מפוצלת
+Color-coded subword boundaries with exact token IDs	גבולות תתי-מילים בצבעים עם מזהי טוקן מדויקים
+Color-coded token surprise heatmap across your text	מפת חום צבעונית של הפתעת טוקנים לאורך הטקסט
+Compact	קומפקטי
+Compact MLX quantisation for running larger models on MacBooks.	קוונטיזציית MLX קומפקטית להרצת מודלים גדולים יותר על MacBook.
+Compact for 8–16 GB Macs	קומפקטי למחשבי Mac עם 8–16 GB
+Compact · fits tighter RAM	קומפקטי · מתאים ל-RAM מצומצם
+Compare Latest 2 Runs	השווה 2 ריצות אחרונות
+Compare Original vs Quantised	השווה מקורי מול מקוונטז
+Compare answers side by side on your eval prompts	השווה תשובות זו לצד זו על פרומפטי ההערכה שלך
+Compare attention flow across different prompts	השווה זרימת Attention בין פרומפטים שונים
+Compare history	השווה היסטוריה
+Compare intermediate denoising steps interactively	השווה שלבי הסרת רעש ביניים באופן אינטראקטיבי
+Compare layer-by-layer residual stream drift per step	השווה סחיפת זרם שיורי לפי שכבה בכל צעד
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	השווה הספק מקומי ופליטת CO2 למיליון טוקנים מול תמחור API מתארח ברמות קוונטיזציה וגדלי אצווה שונים.
+Compare math, code, and prose routing patterns	השווה דפוסי ניתוב של מתמטיקה, קוד ופרוזה
+Compare perplexity before and after quantization or edits	השווה perplexity לפני ואחרי קוונטיזציה או עריכות
+Compare presets (click a row to apply)	השווה תבניות מוגדרות (לחץ על שורה להחלה)
+Compare quantised vs original token distributions (KL, top-1, PPL)	השווה התפלגויות טוקנים מקוונטז מול מקורי (KL, top-1, PPL)
+Compare short-term vs long-term memory retention	השווה שימור זיכרון קצר-טווח מול ארוך-טווח
+Compare token efficiency across English, Arabic, and code	השווה יעילות טוקנים באנגלית, ערבית וקוד
+Compare top-5 candidate probabilities across all layers	השווה הסתברויות 5 המועמדים המובילים בכל השכבות
+Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	אגד מטא-נתוני ארכיטקטורה, ציוני ביצועים ובדיקות תקינות לכרטיס Markdown שקוף המפריד בין עובדות לטענות.
+Compress models to GGUF, MLX, or Hugging Face quantised formats	דחס מודלים לפורמטי GGUF, MLX או Hugging Face מקוונטזים
+Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation.	דוחס או מרחיב מתאם PEFT קיים לדרגת יעד חדשה באמצעות פירוק מחדש מדויק של SVD.
+Compression Blueprint & Preset Guide	מתאר דחיסה ומדריך תבניות
+Computation graphs · GNNs · Attention DAG	גרפי חישוב · GNNs · Attention DAG
+Compute Engine & Accelerators	מנוע חישוב ומאיצים
+Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	חשב כיווני מושגים ניגודיים וכוונן עוצמת הכוונה בצורה חלקה מ-−2× עד +2× במהלך ההפקה.
+Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	חשב גיבובי טנזורים קריפטוגרפיים, אתר מטעני pickle נסתרים והשווה טביעות אצבע התנהגותיות מול מודלי בסיס.
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	חשב ציוני השפעה של השמטה (leave-one-out) וגרדיאנט המראים אילו טוקנים בפרומפט סייעו או פגעו בפלט שנבחר.
+Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	מחשב SVD קטום של (מכוונן − בסיס) להפקת מתאם PEFT LoRA קומפקטי שניתן לשתף או להחליף בזמן ריצה.
+Confidence bands and multi-horizon quantile fans	רצועות ביטחון ומניפות שברנונים רב-אופקיות
+Confidence-gap membership-inference diagnostics	אבחון הסקת חברות לפי פער ביטחון
+Configure Recipe →	הגדר מתכון →
+Connect model predictions back to dataset examples	קשר תחזיות מודל חזרה לדוגמאות במערך הנתונים
+Connected to open model	מחובר למודל פתוח
+Conserved Orbit · HNN	מסלול שמור · HNN
+Contacts & Mutations	מגעים ומוטציות
+Context	הקשר
+Context window, hidden size, heads, and vocabulary specs	חלון הקשר, גודל נסתר, ראשים ומפרט אוצר מילים
+Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.	המר כל GGUF מקוונטז חזרה ל-safetensors נקי מסוג BF16 / F16 / F32 לכוונון עדין או מיזוג.
+Core AI (4)	ליבת AI (4)
+Core {}	ליבה {}
+Core {} · {} core	ליבה {} · {} ליבה
+Crambin	קרמבין
+Create & revoke client tokens	צור ובטל אסימוני לקוח
+Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	צור קו בסיס מהיר של 4-bit GGUF או MLX בלשונית הקוונטיזציה.
+Create client token	צור אסימון לקוח
+Critical	קריטי
+Cross-entropy loss · Perplexity · KL	הפסד Cross-entropy · Perplexity · KL
+Curated step-by-step recipes for beginners & researchers	מתכונים מובחרים צעד-אחר-צעד למתחילים ולחוקרים
+Current	נוכחי
+Curves & ckpts	עקומות ונקודות עצירה
+Custom Design	תכנון מותאם אישית
+DATA INFLUENCE	השפעת נתונים
+DEEP MODEL DIAGNOSTICS	אבחון מודל מעמיק
+DNA double-strand break repair	תיקון שבר דו-גדילי ב-DNA
+DNA repair & oncology	תיקון DNA ואונקולוגיה
+Data Prep step	שלב הכנת נתונים
+Dataset Profile & Results	פרופיל מערך הנתונים ותוצאות
+Dataset audit, cleaning & BPE tokeniser	ביקורת מערך נתונים, ניקוי וטוקנייזר BPE
+Dataset file or folder	קובץ או תיקיית מערך נתונים
+Dataset selection changed	בחירת מערך הנתונים השתנתה
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	פענח את הזרם השיורי אחרי כל בלוק Transformer כדי לראות ניחושים מוקדמים מתחדדים למילה החזויה הסופית.
+Decompose tangled neurons into clean concepts	פרק נוירונים סבוכים למושגים נקיים
+DeepMind AlphaFold	DeepMind AlphaFold
+Deoxyhemoglobin	דאוקסיהמוגלובין
+Dequantise & Re-encode	ביטול קוונטיזציה וקידוד מחדש
+Detected	זוהה
+Deterministic SHA-256 weight fingerprints & base-model matching	טביעות אצבע דטרמיניסטיות SHA-256 למשקלים והתאמה למודל בסיס
+Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt.	גלה את תת-הגרף המינימלי של ראשי Attention ו-MLP הפועלים יחד לפתרון פרומפט.
+Discover what individual MLP neurons respond to	גלה למה מגיבים נוירוני MLP בודדים
+Disk-assisted	בסיוע דיסק
+Display & Selection	תצוגה ובחירה
+Diverging positive & negative token impact bars	עמודות מתבדרות להשפעת טוקנים חיובית ושלילית
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	גרור את Temperature, Top-k, RMSNorm ε והכוונה שיורית α בזמן אמת
+Drew–Dickerson dodecamer	דודקמר Drew–Dickerson
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	גרור תמונה או פרומפט לבחינת שיכוני טלאים, מפות cross-attention והסרת רעש בדיפוזיה צעד-אחר-צעד.
+ENERGY & COST	אנרגיה ועלות
+ESM-2 Protein Language Model Studio	סטודיו למודל שפת חלבונים ESM-2
+ESM-2 Transformer	ESM-2 Transformer
+EVIDENCE MODEL CARD	כרטיס מודל מבוסס-ראיות
+EXL2 measures every block to allocate extra bits where accuracy matters most.	EXL2 מודד כל בלוק כדי להקצות ביטים נוספים היכן שהדיוק קריטי ביותר.
+Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	כל ריצה מתועדת שומרת את מערך הנתונים, ההיפר-פרמטרים ונתיב מתאם ה-PEFT שלה.
+Each transformer block	כל בלוק Transformer
+Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	ערוך תבניות צ׳אט של GGUF, מפתחות מטא-נתוני מודל, או הסר/שנה שם טנזורים מבלי לגעת בערכי המשקל הגולמיים.
+Edit prompts, weights & sampling to test what-ifs	ערוך פרומפטים, משקלים ודגימה לבדיקת תרחישי «מה אם»
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	עריכות, החלפות פריסה, שינויי הגדרות ושלבי מתכון מתועדים כאן עבור ביטול / ביצוע מחדש.
+Elevated	מוגבר
+Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	שכן טקסט, טבלאות או תמונות באשכולות UMAP/PCA תלת-ממדיים אינטראקטיביים לאיתור כפילויות, חריגים ורעש תיוג.
+Embedding spaces · RMSNorm · Steering	מרחבי שיכון · RMSNorm · הכוונה
+Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	הפעל מצב מפתח פעם אחת; ModelDive מעביר adb אוטומטית — פתח את http://localhost:47801 במשקפיים.
+End-to-End Training Pipeline	צינור אימון מקצה לקצה
+Entry	רשומה
+Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	הערך התאמת RAM/VRAM במכשירי יעד וצור מתכוני פריסה מוכנים להרצה עבור שרת מקומי, Docker או מכשירי קצה.
+Estimate power draw, carbon footprint & cloud cost	הערך צריכת חשמל, טביעת פחמן ועלות ענן
+Estimate probes memory & ms/step; Start switches straight to the Live Monitor.	הערכה מודדת זיכרון ומילישניות/צעד; התחלה עוברת ישירות לניטור החי.
+Estimate runs 1 forward + backward step ({} steps planned) and checks your {} RAM guard.	הערכה מריצה צעד קדימה + אחורה אחד ({} צעדים מתוכננים) ובודקת את מגבלת ה-RAM שלך ({}).
+Estimated 4-bit (Q4_K_M) fit & generation speed at 4K context on this machine.	הערכת התאמה ומהירות הפקה ב-4-bit (Q4_K_M) בהקשר של 4K במחשב זה.
+Eval set name	שם קבוצת הערכה
+Eval sets	קבוצות הערכה
+Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side.	כל ריצת מתכון וכוונון עדין נרשמת כאן אוטומטית עם עקומת ההפסד, מדדי האימות ונקודות העצירה השמורות להשוואת ניסויים זה לצד זה.
+Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	כל ריצת אימון, קוונטיזציה, מבחן ביצועים או סריקה נלכדת אוטומטית כדי שתוכל לדפדף, להשוות ולייצא.
+Exact	מדויק
+Exact & fuzzy verbatim extraction testing	בדיקת חילוץ מילולי מדויק ומטושטש
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	פרמטרים פעילים מדויקים, בייטים של KV לטוקן ו-FLOPs להקשר 1K / 32K
+Exact per-tensor histograms, NaN/Inf scans, and norms	היסטוגרמות מדויקות לכל טנזור, סריקות NaN/Inf ונורמות
+Exact tensor dimensions and parameter counts per block	ממדי טנזורים מדויקים ומספר פרמטרים לכל בלוק
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	תפוקה מדויקת (tok/s), זמן לטוקן ראשון וטלמטריית RAM
+Exceeds	חורג
+Exceeds RAM	חורג מ-RAM
+Execute inference & jobs	ביצוע הסקה ומשימות
+Execution	ביצוע
+Expected format for this family	פורמט צפוי למשפחה זו
+Experiment Ledger & Side-by-Side Comparator	יומן ניסויים ומשווה זה לצד זה
+Experiment Ledger (pick up to 2)	יומן ניסויים (בחר עד 2)
+Expert utilization heatmap & dead-expert alerts	מפת חום של ניצולת מומחים והתראות מומחה מת
+Explore Cora, MUTAG, and custom graph checkpoints	חקור Cora, MUTAG ונקודות עצירה מותאמות של גרפים
+Explore Model Zoo	גלה את Model Zoo
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	חקור מגדל מרחבי מלא של שיכונים, ראשי Attention, רשתות MLP ומעליות אקטיבציה חיות — גם ב-VR/AR.
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	חקור כיצד מודלי AI מחשבים — נוסחאות אינטראקטיביות, מתמטיקה של שכבות צעד-אחר-צעד, מושגי יסוד ורשתות מונחות-פיזיקה.
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	חקור כיצד כוונון עדין מעדכן תתי-מרחבי משקל, מזיז הסתברויות טוקן ומעצב מחדש גאומטריה פנימית צעד אחר צעד.
+Explore how the model groups concepts in space	חקור כיצד המודל מקבץ מושגים במרחב
+Explore next	חקור בהמשך
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	חקור אקטיבציות מאפיינים של מקודד אוטומטי דליל (SAE) המבודדות רעיונות חד-משמעיים בצורה נקייה לכל טוקן.
+Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	חקור יישורי דיבור-לטקסט, מסגרות Mel של סינתזת דיבור עצבית, או הפך אקטיבציות מודל לצליל בזמן אמת.
+Export PyTorch	ייצוא PyTorch
+Export a merged checkpoint or Q8_0 GGUF file	ייצא נקודת עצירה ממוזגת או קובץ Q8_0 GGUF
+Export audio clips and spectral diagnostics	ייצא קטעי אודיו ואבחון ספקטרלי
+Export interactive HTML replays, animated GIFs, CSV & JSON	ייצא שידורים חוזרים אינטראקטיביים ב-HTML, קובצי GIF מונפשים, CSV ו-JSON
+Export modified checkpoints to GGUF or Safetensors	ייצא נקודות עצירה ערוכות ל-GGUF או Safetensors
+Export publication-grade plots and tables	ייצא תרשימים וטבלאות ברמת פרסום
+Export reproducible scores straight to Paper Figures	ייצא ציונים ניתנים לשחזור ישירות לאיורי המאמר
+Export standalone HTML replays or inspect live 3-D curves inside VR / AR.	ייצא שידורים חוזרים עצמאיים ב-HTML או בחן עקומות תלת-ממדיות חיות בתוך VR / AR.
+Export statistically sound tables straight to Paper mode	ייצא טבלאות מבוססות סטטיסטית ישירות למצב מאמר
+Exportable CLI, Docker & Ollama-ready run commands	פקודות הרצה לייצוא עבור CLI, Docker ו-Ollama
+Extract concept vectors from positive & negative examples	חלץ וקטורי מושגים מדוגמאות חיוביות ושליליות
+FNO rollout	פריסת FNO
+Fast	מהיר
+Fast & balanced (recommended)	מהיר ומאוזן (מומלץ)
+Fast NVIDIA Hopper/Ada · high fidelity	NVIDIA Hopper/Ada מהיר · נאמנות גבוהה
+Fast pairs rotate further with m	זוגות מהירים מסתובבים יותר עם m
+Fidelity Comparison Setup	הגדרת השוואת נאמנות
+File Byte Map	מפת בייטים של קובץ
+File Metadata ({} keys)	מטא-נתוני קובץ ({} מפתחות)
+Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time.	סנן את כל מטריצות המשקל בנקודת העצירה, השווה גדלי פרמטרים ושרטט היסטוגרמות ערכים בזמן אמת.
+Filter noisy rows, remove duplicates & write train.jsonl / val.jsonl.	סנן שורות רועשות, הסר כפילויות וכתוב train.jsonl / val.jsonl.
+Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'.	מצא אילו שכבות, ראשים, נוירונים ומאפיינים נדלקים עבור כל מושג כמו 'honesty', 'Python' או 'capitals'.
+Fine-tune LLM →	כוונון עדין ל-LLM →
+Fine-tuned	מכוונן עדין
+Fits comfortably	נכנס בנוחות
+Fly slice-by-slice through neural weights in 3-D	טוס פרוסה-אחר-פרוסה דרך משקלים עצביים בתלת-ממד
+Fly through your dataset as a 3-D point cloud	טוס דרך מערך הנתונים כענן נקודות תלת-ממדי
+Focus entropy H = {} nats	אנטרופיית מיקוד H = {} nats
+Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	מקפל מתאמי PEFT בדרגה נמוכה (B × A) ישירות למשקלי הבסיס W כך שהמודל הממוזג רץ בכל מקום ללא תקורת הסקה.
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	עקוב אחר מהירות מצב נסתר, אנטרופיה וביטחון שכבה בכל טוקן מופק על ציר זמן מסונכרן אחד.
+Forward (⌘])	קדימה (⌘])
+Forward FLOPs	FLOPs קדימה
+Forward to {} (⌘])	קדימה אל {} (⌘])
+Fourier Modes	אופני Fourier
+Free now	פנוי כעת
+Frozen Base (4-bit)	בסיס קפוא (4-bit)
+Frozen Base W	בסיס קפוא W
+Frozen Reference	ייחוס קפוא
+Full 3-D architectural tower from input to logits	מגדל ארכיטקטוני תלת-ממדי מלא מקלט עד logits
+Full float	נקודה צפה מלאה
+Full layer × head grid with instant pattern thumbnails	רשת שכבה × ראש מלאה עם תצוגות מוקדמות מיידיות של דפוסים
+Full precision	דיוק מלא
+Full undo/redo pipeline that exports to standalone pandas code	צינור ביטול/ביצוע מחדש מלא המייצא לקוד pandas עצמאי
+GFP Fluorophore	פלואורופור GFP
+GGUF / Safetensors	GGUF / Safetensors
+GGUF or safetensors file/folder…	קובץ או תיקיית GGUF או safetensors…
+GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	טנזורים מקוונטזים של GGUF עוברים ביטול קוונטיזציה; קובצי safetensors מקודדים מחדש. הזן תיקייה מפוצלת למיזוג רסיסים, או הגדר גודל רסיס במתקדם לפיצול.
+GPU + Neural Ready	GPU + מעבד עצבי מוכנים
+GPU ACCELERATOR	מאיץ GPU
+GPU Accelerated	מואץ GPU
+GPU Compute Cores	ליבות חישוב GPU
+GPU load	עומס GPU
+GPU · DEDICATED	GPU · ייעודי
+GPU · UNIFIED	GPU · מאוחד
+GRAPH & NETWORK	גרף ורשת
+GUIDED WORKFLOWS	תהליכי עבודה מודרכים
+Generate a verified, measurement-backed Model Card	צור כרטיס מודל מאומת ומגובה מדידות
+Generate verifiable privacy summaries for Model Cards	צור סיכומי פרטיות ניתנים לאימות עבור כרטיסי מודל
+Generations, Confusion & Checkpoints	הפקות, מטריצות בלבול ונקודות עצירה
+Go back (⌘[)	חזור אחורה (⌘[)
+Go forward (⌘])	התקדם קדימה (⌘])
+Go to Fidelity	עבור לנאמנות
+Goal-Based Architecture Recommender	ממליץ ארכיטקטורה מבוסס-יעד
+Gold-standard causal proof for mechanistic interpretability	הוכחה סיבתית בתקן זהב לפרשנות מכניסטית
+Guardian of the genome	שומר הגנום
+HEAD SPECIALISATION	התמחות ראשים
+HTTP	HTTP
+HTTPS	HTTPS
+Half float	חצי דיוק
+Hamiltonian NNs · Energy conservation	רשתות המילטוניות · שימור אנרגיה
+Hardware Fit & Training Time	התאמת חומרה וזמן אימון
+Hardware memory & throughput sizing across GPUs and CPUs	הערכת זיכרון ותפוקת חומרה בין GPUs ל-CPUs
+Hardware roofline comparison against your CPU/GPU peak	השוואת גג ביצועים (roofline) מול שיא ה-CPU/GPU שלך
+Hardware-accelerated compute active	חישוב מואץ-חומרה פעיל
+Head → {}	ראש → {}
+Headset mode off · No app install needed	מצב משקפיים כבוי · אין צורך בהתקנת אפליקציה
+Healthy	תקין
+Heat Flow · PINN	זרימת חום · PINN
+Heat PINNs · Softmax Boltzmann temp	PINNs לחום · טמפ׳ Softmax Boltzmann
+Hemoglobin Beta	המוגלובין בטא
+High Quality	איכות גבוהה
+High fidelity · great for coding	נאמנות גבוהה · מצוין לקוד
+High-Speed	מהירות גבוהה
+Higher chosen reward	תגמול נבחר גבוה יותר
+Highlight weight outliers, rank structure, and sparsity	הדגש חריגי משקל, מבנה דרגה ודלילות
+History — visited views, actions & runs	היסטוריה — תצוגות שביקרת, פעולות וריצות
+History — visited views, actions & saved runs (⇧⌘H)	היסטוריה — תצוגות, פעולות וריצות שמורות (⇧⌘H)
+Hot-swap in Chat	החלפה חמה בצ׳אט
+Hover explanations	הסברים בריחוף
+Hover explanations → Off	הסברים בריחוף → כבוי
+Hover explanations → On	הסברים בריחוף → מופעל
+How Fidelity Verification Works	כיצד פועל אימות נאמנות
+How neural networks learn laws of physics (heat flow, waves, energy conservation) instead of just memorising training points. Drag Time or Viscosity to test each law live.	כיצד רשתות עצביות לומדות חוקי פיזיקה (זרימת חום, גלים, שימור אנרגיה) במקום לשנן נקודות אימון. גרור זמן או צמיגות לבדיקת כל חוק בזמן אמת.
+How to connect in 3 steps	כיצד להתחבר ב-3 שלבים
+How to get started	איך מתחילים
+Human Insulin	אינסולין אנושי
+Hybrid cores	ליבות היברידיות
+Idle	בהמתנה
+Import Claude Code or OpenTelemetry traces in one click	ייבא עקבות Claude Code או OpenTelemetry בלחיצה אחת
+Input File	קובץ קלט
+Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	בחן מבני AlphaFold ו-PDB תלת-ממדיים, יישר רצפי DNA/חלבון, חקור פילוגנזות ועיין בגנומים — 100% מקומית.
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	בחן מיזוגי BPE / WordPiece, מזהי טוקנים, יעילות בייטים ומקרי קצה כמו מספרים, קוד וכתבים לא-אנגליים.
+Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	בחן רשתות עצביות לגרפים (GNN), ממליצים ואקטיבציות שכבה חיות המתפשטות קשת אחר קשת.
+Inspect ViT, CLIP, VLM, and diffusion trajectories	בחן מסלולי ViT, CLIP, VLM ודיפוזיה
+Inspect any generated token in Attention or Logit Lens	בחן כל טוקן מופק ב-Attention או ב-Logit Lens
+Inspect document lengths, exact/near duplicates, scripts & token count.	בחן אורכי מסמכים, כפילויות מדויקות/קרובות, כתבים וספירת טוקנים.
+Inspect each node's causal contribution interactively	בחן את התרומה הסיבתית של כל צומת באופן אינטראקטיבי
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	בחן כל בלוק, חיבור דילוג שיורי, נרמול וצורת טנזור הזורמים במודל הפתוח.
+Inspect every spec & parameter at a glance	בחן כל מפרט ופרמטר במבט אחד
+Inspect feature co-occurrence and polysemanticity	בחן הופעה משותפת של מאפיינים ורב-משמעיות
+Inspect image patches, vision attention & denoising	בחן טלאי תמונה, קשב ראייה והסרת רעש
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	בחן מפות חום אינטראקטיביות של Attention וקשתות מטוקן-לטוקן בכל שכבה וראש קשב.
+Inspect internal layers where refusal decisions fire	בחן שכבות פנימיות שבהן מופעלות החלטות סירוב
+Inspect live 3-D curves directly inside VR / WebXR headsets	בחן עקומות תלת-ממד חיות ישירות בתוך משקפי VR / WebXR
+Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	בחן ערכים חסרים, סנן חריגים, הסר כפילויות וייצא כל שלב כמתכון Python נקי לשחזור.
+Inspect model, views & snapshots	בחינת מודל, תצוגות ותמונות מצב
+Inspect node embeddings, neighborhood weights, and scores	בחן שיכוני צמתים, משקלי שכונה וציונים
+Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	בחן התפלגויות טנזור גולמיות, תקינות נומרית, נאמנות קוונטיזציה, סיכוני פרטיות וציוני ביצועים.
+Inspect symbol:	בחינת סמל:
+Instant column histograms, nulls, and data-quality checks	היסטוגרמות עמודות מיידיות, ערכי null ובדיקות איכות נתונים
+Instant memory-fit check for your CPU and GPU	בדיקת התאמת זיכרון מיידית עבור ה-CPU וה-GPU שלך
+Instant pass/warn/fail scorecard across the model	כרטיס ניקוד מיידי של עבר/אזהרה/נכשל לרוחב המודל
+Instantly see exact improvements in val_loss, accuracy, speed, and step count.	ראה מיד שיפורים מדויקים ב-val_loss, דיוק, מהירות ומספר צעדים.
+Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	מציג מולקולות תלת-ממדי אינטראקטיבי, AlphaFold pLDDT, PAE ומגעים
+Interactive 3-D orbit over semantic concept neighborhoods	מסלול תלת-ממדי אינטראקטיבי מעל שכונות מושגים סמנטיות
+Interactive 3-D volumetric scan through every layer	סריקה נפחית תלת-ממדית אינטראקטיבית דרך כל שכבה
+Interactive Reference Transformer · Click any block or coloured symbol	Transformer ייחוס אינטראקטיבי · לחץ על כל בלוק או סמל צבעוני
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	ארגז חול אינטראקטיבי צעד-אחר-צעד · שכבת Transformer בת 4 טוקנים
+Interactive block hierarchy from embeddings to output head	היררכיית בלוקים אינטראקטיבית משיכונים ועד ראש הפלט
+Interactive causal attention heatmap with live hover weights	מפת חום אינטראקטיבית של קשב סיבתי עם משקלים בריחוף חי
+Interactive live strength slider with instant output diff	מחוון עוצמה אינטראקטיבי בזמן אמת עם השוואת פלט מיידית
+Interactive node-edge message-passing animation	אנימציה אינטראקטיבית של העברת מסרים בצמתים וקשתות
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	הדרכות אינטראקטיביות, מושגי יסוד ושלבים מהירים לכל מסך ב-ModelDive — מותאמים לרמתך.
+Issued tokens ({})	אסימונים שהונפקו ({})
+Jump straight into Datasets 3-D or Data Prep to clean	קפוץ ישירות למערכי נתונים 3-D או להכנת נתונים לניקוי
+KL Divergence (< 0.05 = Excellent)	דיברגנץ KL (< 0.05 = מצוין)
+KV-cache growth curve across long context lengths	עקומת גדילת מטמון KV לאורך הקשרים ארוכים
+Keep most tensors small (4-bit) while upgrading only the sensitive ones	שמור רוב הטנזורים קטנים (4-bit) ושדרג רק את הרגישים
+Key concepts	מושגי מפתח
+LATENCY PROFILER	מאבחן השהיה
+LAYER GRAPH	גרף שכבות
+LAYER-BY-LAYER ODDS	סיכויים לפי שכבה
+LEARNING DYNAMICS	דינמיקת למידה
+LINEAR PROBES	גישושים ליניאריים
+LIVE AGENT DAG	גרף DAG חי של סוכנים
+LIVE INFERENCE	הסקה חיה
+LIVE NEURAL GALAXY	גלקסיה עצבית חיה
+LLM Fine-tune Studio	סטודיו כוונון עדין ל-LLM
+LLM tok/s ceiling	תקרת tok/s ל-LLM
+LOCAL DEPLOYMENT	פריסה מקומית
+LaTeX	LaTeX
+Language → {}	שפה → {}
+Lasso any cluster to inspect, export, or clean in Data Prep	הקף כל אשכול לבחינה, ייצוא או ניקוי בהכנת נתונים
+Layer Gradient & Update Heatmaps	מפות חום של גרדיאנט ועדכון שכבה
+Layer drop, SVD rank compression & abliteration tools	השמטת שכבות, דחיסת דרגת SVD וכלי abliteration
+Layer → {}	שכבה → {}
+Layer-by-layer held-out probe accuracy with 95% CI	דיוק probe על סט מוחזק לפי שכבה עם רווח סמך 95%
+Layout → Advanced	פריסה → מתקדם
+Layout → Simple	פריסה → פשוט
+Learning guides → Off	מדריכי למידה → כבוי
+Learning guides → On	מדריכי למידה → מופעל
+Learns preference margin	לומד מרווח העדפה
+Live Math Lab	מעבדת מתמטיקה חיה
+Live Merge Topology	טופולוגיית מיזוג חיה
+Live RAM breakdown	פירוט RAM בזמן אמת
+Live SVD decay curves and effective rank of attention matrices W_Q and W_O	עקומות דעיכת SVD חיות ודרגה אפקטיבית של מטריצות הקשב W_Q ו-W_O
+Live Telemetry Ready	טלמטריה חיה מוכנה
+Live Training Monitor	ניטור אימון חי
+Live attention beams connecting context to each guess	אלומות Attention חיות המחברות הקשר לכל ניחוש
+Live comparison of Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), and Burgers' exact viscous shock.	השוואה חיה של רשתות עצביות מונחות-פיזיקה (PINN), אופרטורי Fourier עצביים (FNO), רשתות המילטוניות (HNN) והלם צמיג מדויק של בורגרס.
+Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB	הפסד חי, גרדיאנט ∂L/∂z, עדכון מומנטום ו-SQNR קוונטיזציה ב-dB
+Live min/max, mean, std-dev & outlier histograms	מינ׳/מקס׳ חי, ממוצע, סטיית תקן והיסטוגרמות חריגים
+Live monitor	ניטור חי
+Live node-and-wire trace of prompts, models, tools & verdicts	עקבה חיה של צמתים וקישורים עבור פרומפטים, מודלים, כלים והכרעות
+Live pace changed	קצב השידור החי השתנה
+Live router probability paths from tokens to top-k experts	נתיבי הסתברות נתב חיים מטוקנים אל top-k מומחים
+Live scrolling waveform & mel-spectrogram visualization	הדמיה חיה של גל קול וספקטרוגרמת Mel נגללת
+Live state norm & decay half-life per recurrent channel	נורמת מצב חיה וזמן מחצית דעיכה לכל ערוץ חוזר
+Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	הטלות PCA, UMAP ו-t-SNE בהזרמה חיה עד 100K+ שורות
+Live system telemetry, GPU accelerators, memory bandwidth, and local AI model capacity on this computer.	טלמטריית מערכת חיה, מאיצי GPU, רוחב פס זיכרון ויכולת מודל AI מקומי במחשב זה.
+Live · {} · {} watching	שידור חי · {} · {} צופים
+LoRA & alignment	LoRA ויישור
+LoRA A, B	LoRA A, B
+LoRA Adapter Toolkit	ערכת כלי מתאמי LoRA
+LoRA B·A	LoRA B·A
+Load	טען
+Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live.	טען מספר נקודות עצירה יחד, שלח פרומפט משותף והשווה מהירות, איכות ומטמון KV בזמן אמת.
+Loaded: {}	נטען: {}
+Local AI Model Capacity	יכולת מודל AI מקומי
+Local fine-tuning	כוונון עדין מקומי
+Local vs cloud API break-even cost calculator	מחשבון נקודת איזון עלויות: מקומי מול API בענן
+Local-First Molecular & Genomics Studio	סטודיו מולקולרי וגנומי מקומי-תחילה
+Log₁₀ gradient norms and Δw/w ratios across every layer over time.	נורמות גרדיאנט Log₁₀ ויחסי Δw/w בכל שכבה לאורך זמן.
+Loss & Validation Curves	עקומות הפסד ואימות
+Lossless	ללא אובדן
+MEMORY BANDWIDTH	רוחב פס זיכרון
+MEMORY HEALTH	בריאות זיכרון
+MODEL BLUEPRINT	מתאר מודל
+MOE ROUTER	נתב MoE
+Mamba SSMs · RNNs · Diffusion ODEs	Mamba SSMs · RNNs · Diffusion ODEs
+Map every attention head's role across all layers	מפה את תפקידו של כל ראש קשב בכל השכבות
+Markdown	Markdown
+Mass conserved: {} → {} (40 steps)	שימור מסה: {} → {} (40 צעדים)
+Max shard size (optional)	גודל רסיס מרבי (אופציונלי)
+Measure Fidelity	מדידת נאמנות
+Measure accuracy, speed & reasoning on real tasks	מדוד דיוק, מהירות והיסק במשימות אמיתיות
+Measure cosine similarity and nearest-neighbor words	מדוד דמיון קוסינוס ומילים שכנות קרובות ביותר
+Measure faithfulness vs sparsity of discovered subgraphs	מדוד נאמנות מול דלילות של תת-גרפים שהתגלו
+Measure fidelity	מדוד נאמנות
+Measure which input words drove the final answer	מדוד אילו מילות קלט הניעו את התשובה הסופית
+Measurements captured on this machine	מדידות שנלכדו במחשב זה
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	מודד עד כמה התפלגות ההסתברות לטוקן הבא של המודל המקוונטז סוטה ממודל הדיוק המלא.
+Memory & Speed Breakdown	פירוט זיכרון ומהירות
+Memory budget: {} / {} committed · {} free now	תקציב זיכרון: {} / {} מוקצה · {} פנוי כעת
+Memory guard	מגן זיכרון
+Merge & GGUF	מיזוג ו-GGUF
+Merge Models	מיזוג מודלים
+Merge algorithm	אלגוריתם מיזוג
+Merge, extract, or resize PEFT LoRA adapters	מזג, חלץ או שנה גודל של מתאמי PEFT LoRA
+Merged	מוזג
+Merged W'	ממוזג W'
+Merged safetensors path…	נתיב safetensors ממוזג…
+Metabolic peptide hormone	הורמון פפטידי מטבולי
+Metric Comparison	השוואת מדדים
+Metric Delta Diffs	הפרשי מדדים
+Mixed-Bit	ביטים מעורבים
+Model MRI 3-D edit	עריכת Model MRI 3-D
+Model Merge Recipe	מתכון מיזוג מודלים
+ModelDive	ModelDive
+ModelDive CPU	ModelDive CPU
+Modify	ערוך
+Multi-core SIMD CPU compute	חישוב CPU SIMD מרובה ליבות
+NPU Compute Array	מערך חישוב NPU
+NUMERICAL HEALTH	תקינות נומרית
+Near-Lossless	כמעט ללא אובדן
+Near-lossless Apple Silicon	Apple Silicon כמעט ללא אובדן
+Near-lossless · largest	כמעט ללא אובדן · הגדול ביותר
+Nearest-neighbor & influence matching against your dataset	התאמת שכן קרוב והשפעה מול מערך הנתונים שלך
+Network & Training Recipe	רשת ומתכון אימון
+Neural Engine Array	מערך Neural Engine
+Next-token sampling · Top-k · Routing	דגימת טוקן הבא · Top-k · ניתוב
+Next-word odds after "{}"	סיכויי המילה הבאה אחרי "{}"
+No data open yet	עדיין לא נפתחו נתונים
+No dataset mapped yet	עדיין לא מופה מערך נתונים
+No dedicated GPU detected — running on multi-core CPU SIMD.	לא זוהה GPU ייעודי — פועל על CPU SIMD מרובה ליבות.
+No discrete or integrated GPU detected; inference runs on CPU SIMD.	לא זוהה GPU נפרד או משולב; ההסקה רצה על CPU SIMD.
+No extra models loaded yet	לא נטענו עדיין מודלים נוספים
+No gradient updates	ללא עדכוני גרדיאנט
+No language model open yet	עדיין לא נפתח מודל שפה
+No recorded measurements yet	אין עדיין מדידות מתועדות
+No recordings match this filter	אין הקלטות התואמות למסנן זה
+No test cases yet — click + Add case above to build your eval suite.	אין עדיין מקרי בדיקה — לחץ על + הוסף מקרה למעלה לבניית ערכת ההערכה.
+Node Pipeline edit	עריכה בצינור צמתים
+Non-destructive weight edits with live before/after diff	עריכות משקל לא-הרסניות עם השוואת לפני/אחרי חיה
+None attached	ללא צירוף
+Normal	רגיל
+Not detected	לא זוהה
+Nothing to redo (⇧⌘Z)	אין מה לבצע מחדש (⇧⌘Z)
+Nothing to undo (⌘Z)	אין מה לבטל (⌘Z)
+Nudge behavior live without retraining a single weight	כוונן התנהגות בזמן אמת בלי לאמן מחדש אף משקל
+Observe how steering shifts probabilities across layers	צפה כיצד הכוונה מזיזה הסתברויות לאורך השכבות
+One AdamW Training Step	צעד אימון AdamW אחד
+One-click OpenAI-compatible local endpoint & MCP launch	הפעלת נקודת קצה מקומית תואמת OpenAI ו-MCP בלחיצה אחת
+One-click export to clean Markdown for Hugging Face	ייצוא בלחיצה אחת ל-Markdown נקי עבור Hugging Face
+One-click jump into Model MRI or Edit surgery	קפיצה בלחיצה אחת אל Model MRI או כירורגיית עריכה
+Open 3-D Structure studio & pLDDT viewer	פתח סטודיו מבנה תלת-ממדי ומציג pLDDT
+Open Ask AI panel	פתח חלונית שאל AI
+Open Benchmark	פתח מבחן ביצועים
+Open Datasets 3-D	פתח מערכי נתונים 3-D
+Open Fine-Tune & Train	פתח כוונון עדין ואימון
+Open Model (Full)	מודל פתוח (מלא)
+Open Model Zoo	פתח Model Zoo
+Open Model…	פתח מודל…
+Open Quantise & Convert	פתח קוונטיזציה והמרה
+Open a language model above to enable Estimate & Start.	פתח מודל שפה למעלה כדי להפעיל הערכה והתחלה.
+Open a language model and pick a dataset file to enable Estimate & Start.	פתח מודל שפה ובחר קובץ מערך נתונים כדי להפעיל הערכה והתחלה.
+Open a local GGUF / safetensors model or grab one from Model Zoo.	פתח מודל GGUF / safetensors מקומי או הורד אחד מ-Model Zoo.
+Open a model file or folder (⌘O)	פתח קובץ או תיקיית מודל (⌘O)
+Open a model to unlock {}	פתח מודל כדי לפתוח את {}
+Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	פתח מודל טקסט להרצת התערבויות «מה אם» בזמן אמת ישירות על משקלים, נורמות, דגימה ומתאמי LoRA.
+Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	פתח כל מודל מקומי לחישוב נוסחאות פרמטרים מדויקות, FLOPs, ספקטרום משקלים ורגישות יעקוביאן.
+Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB	פתח קובצי ביו מקומיים ועיין ב-AlphaFold DB, RCSB PDB ו-UniProtKB
+Open your headset's browser, scan the QR code, or type the short local URL.	פתח את הדפדפן במשקפיים, סרוק את קוד ה-QR או הקלד את הכתובת המקומית הקצרה.
+Opens with any model	נפתח עם כל מודל
+Operation	פעולה
+Optimisation & Info (2)	אופטימיזציה ומידע (2)
+Optimiser · Batch	אופטימייזר · אצווה
+Original full-precision model…	מודל מקורי בדיוק מלא…
+Original model files are never modified in place — ModelDive always writes a clean copy.	קובצי המודל המקוריים לעולם אינם משתנים במקום — ModelDive תמיד כותב עותק נקי.
+Original p(token)	מקורי p(token)
+Other apps & OS	אפליקציות אחרות ומערכת הפעלה
+Other apps use most RAM — close tabs for big models	אפליקציות אחרות צורכות רוב מה-RAM — סגור לשוניות למודלים גדולים
+Output File	קובץ פלט
+Output folder…	תיקיית פלט…
+Output format	פורמט פלט
+Output path…	נתיב פלט…
+Output: {}	פלט: {}
+Overlay Loss Curves	הצלב עקומות הפסד
+Oxygen transport globin	גלובין מוביל חמצן
+PARALLEL ENGINES	מנועים מקביליים
+PDB · 1BNA (DNA Helix)	PDB · 1BNA (סליל DNA)
+PDE Residual	שארית PDE
+PDE collocation residuals, exact Fourier mode decay R_k, symplectic leapfrog vs explicit Euler energy drift, and dimensional homogeneity verification.	שאריות הצבה של PDE, דעיכת אופן Fourier מדויק R_k, סחיפת אנרגיה של leapfrog סימפלקטי מול Euler מפורש ואימות הומוגניות ממדית.
+PDE error map (x vs t)	מפת שגיאת PDE (x מול t)
+PEFT safetensors	PEFT safetensors
+PERPLEXITY SCAN	סריקת Perplexity
+PINN net	רשת PINN
+PRIVACY AUDIT	ביקורת פרטיות
+PROCESSOR	מעבד
+PROVENANCE & TRUST	מקוריות ואמון
+PUBLICATION TABLES	טבלאות לפרסום
+Package & serve this model anywhere cleanly	ארוז והגש מודל זה בכל מקום בצורה נקייה
+Parameter & FLOP equations	משוואות פרמטרים ו-FLOP
+Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	פירוט טביעת רגל של פרמטרים ודיוק (FP16, BF16, Q4_K)
+Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet, CSV, JSONL או טקסט רגיל · התיבה הימנית מגבילה מספר שורות
+Patch Header	תיקון כותרת
+Pause, resume, or unload any model independently	השהה, המשך או פרק כל מודל בנפרד
+Peak activation trace across your prompt tokens	עקבת שיא אקטיבציה לאורך טוקני הפרומפט
+Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	שיא רוחב פס הזיכרון קובע את החסם העליון למהירות הפקת טוקנים (tok/s) ב-LLM מקומיים.
+Peak {}	שיא {}
+Peak {} GB	שיא {} GB
+Peak {}%	שיא {}%
+Per-Tensor Mixed Precision Tuner	מכוונן דיוק מעורב לכל טנזור
+Per-Tensor Sensitivity Map	מפת רגישות לכל טנזור
+Per-block compression error, speed (tok/s), and perplexity traces.	שגיאת דחיסה לכל בלוק, מהירות (tok/s) ועקבות perplexity.
+Per-layer compute & memory-bandwidth bottleneck breakdown	פירוט צווארי בקבוק של חישוב ורוחב פס זיכרון לפי שכבה
+Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	ממוצע, פיזור ועמודות אזהרה לנוירונים מתים (≤ 0) לפי שכבה.
+Per-layer weight norm & dynamic range diagnostics	אבחון נורמת משקל וטווח דינמי לפי שכבה
+Permissions & scopes	הרשאות ותחומים
+Permutation & control-baseline p-value verification	אימות ערך p מול פרמוטציה ובסיס ביקורת
+Phylogenetic Tree (Neighbor-Joining / Newick)	עץ פילוגנטי (Neighbor-Joining / Newick)
+Physics & Symmetry (4)	פיזיקה וסימטריה (4)
+Physics-Informed AI Lab	מעבדת AI מונחה-פיזיקה
+Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas.	בחר ריצה A וריצה B משמאל להצלבת עקומות ההפסד ובחינת הפרשי המדדים המדויקים.
+Pick a local safetensors folder or .gguf file above	בחר תיקיית safetensors מקומית או קובץ .gguf למעלה
+Pick a model to inspect exact per-tensor sizes and memory estimates.	בחר מודל לבחינת גדלי טנזור מדויקים והערכות זיכרון.
+Pick any two runs (A vs B) to plot training & validation curves on the same axes.	בחר שתי ריצות כלשהן (A מול B) לשרטוט עקומות אימון ואימות על אותם צירים.
+Pinpoint prompt phrases that cause wrong answers	אתר במדויק ביטויים בפרומפט הגורמים לתשובות שגויות
+Pinpoint the exact layer & token that flips the answer	אתר את השכבה והטוקן המדויקים שהופכים את התשובה
+Pinpoint where every millisecond & megabyte goes	אתר במדויק לאן הולכים כל מילישנייה ומגה-בייט
+Pinpoint where hallucinations or late flips happen	אתר היכן מתרחשות הזיות או היפוכים מאוחרים
+Plenty of headroom for local models	שפע מרווח זיכרון למודלים מקומיים
+Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.	כוון את הקלט לתיקייה מרובת רסיסים לאיחוד רסיסים, או הזן מגבלת רסיס (למשל 4G) במצב מתקדם.
+Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally.	הצבע על כל תיקיית ESM-2 safetensors מקומית (config.json, model.safetensors, vocab.txt) — רץ 100% מקומית.
+Point, pinch, scale, and walk around live 3-D neural towers	הצבע, צבוט, שנה קנה מידה והתהלך סביב מגדלים עצביים תלת-ממדיים חיים
+Policy + LoRA (r={})	מדיניות + LoRA (r={})
+Predict residue contacts & mutational effects with ESM-2	חזה מגעי שיירים והשפעות מוטציות עם ESM-2
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	לחץ כניסה ל-VR או AR. הדק/צביטה בוחר שכבות וטוקנים; ג׳ויסטיק שמאלי מוליך, ימני מסובב.
+Probe Statistics	סטטיסטיקת גישוש
+Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	בחן את המודל עם פרומפטים יריבים, בדיקות גבול ובדיקות עקביות למדידת בטיחות לפני פריסה.
+Profile a real model on this hardware	מדוד ביצועים של מודל אמיתי בחומרה זו
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	אבחן דפוס ירי של כל נוירון לאורך טוקנים, הקשרי הפעלה מובילים והשפעה בהמשך על מילות הפלט.
+Profile, clean & export repeatable data recipes	אבחן, נקה וייצא מתכוני נתונים חוזרים
+Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	הטל אוצר מילים ומצבים נסתרים לתלת-ממד כך שמילים נרדפות, נושאים ואנלוגיות ייצרו אשכולות לניווט.
+Projection & Clustering	הטלה ואשכולות
+Prompt Pair	זוג פרומפטים
+Prompt input…	קלט פרומפט…
+Prompt updated	הפרומפט עודכן
+Proteins	חלבונים
+Prune, ablate, merge or patch weights cleanly	גזום, השמט, מזג או תקן משקלים בצורה נקייה
+Q4_K / Q8_0 / FP16 · Numerical stability	Q4_K / Q8_0 / FP16 · יציבות נומרית
+Q4_K · Q8_0 · FP16 · BF16	Q4_K · Q8_0 · FP16 · BF16
+QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.	QuIP# משתמש בסיבובי Hadamard + קידוד סריג E8 לדחיסת GPU ב-2-bit.
+Quality Audit	ביקורת איכות
+Quantify probability divergence on every branch	כמת סטיית הסתברות בכל ענף
+Quantisation & Benchmarks	קוונטיזציה ומבחני ביצועים
+Quantisation preset	תבנית קוונטיזציה
+Quantise a model	קוונטז מודל
+Quantised .gguf / MLX / HF model…	מודל מקוונטז .gguf / MLX / HF…
+Quantised model to verify…	מודל מקוונטז לאימות…
+Quantised q(token)	מקוונטז q(token)
+Quantization savings preview for Q4, Q8 & FP16	תצוגה מקדימה של חיסכון בקוונטיזציה עבור Q4, Q8 ו-FP16
+Query any PDB or UniProt ID	תשאל כל מזהה PDB או UniProt
+RAM nearly full — prefer 4-bit or smaller models	ה-RAM כמעט מלא — העדף מודלי 4-bit או קטנים יותר
+RECURRENT STATE	מצב חוזר
+REDO STACK	מחסנית ביצוע מחדש
+RESIDUAL TRAJECTORY	מסלול שיורי
+REST · Bearer token	REST · אסימון Bearer
+RNA-guided endonuclease	אנדונוקלאז מונחה-RNA
+Rank layers and neurons by cosine match to your concept	דרג שכבות ונוירונים לפי התאמת קוסינוס למושג שלך
+Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers.	מדרג כל מטריצת משקל של Attention ו-MLP לפי שגיאת RMS כדי שדיוק מעורב יגן על שכבות חלשות.
+Raw	גולמי
+Read the model's evolving guess at every layer	קרא את הניחוש המתפתח של המודל בכל שכבה
+Ready to export	מוכן לייצוא
+Ready to train checklist	רשימת תיוג מוכנות לאימון
+Ready without a model	מוכן ללא מודל
+Ready: {}	מוכן: {}
+Real scaling pilot runs & LR sweeps	ריצות פיילוט סקיילינג אמיתיות וסריקות LR
+Real-time 3-D constellation of every generated token	קונסטלציה תלת-ממדית בזמן אמת של כל טוקן מופק
+Real-time power & energy per thousand generated tokens	הספק ואנרגיה בזמן אמת לאלף טוקנים מופקים
+Real-time training loss, validation evals, and cosine/linear LR schedule.	הפסד אימון בזמן אמת, הערכות אימות ולו״ז קצב למידה קוסינוסי/ליניארי.
+Recent pass rates	שיעורי מעבר אחרונים
+Record activations across tokens and export animated heatmaps	הקלט אקטיבציות לאורך טוקנים וייצא מפות חום מונפשות
+Record smooth fly-through videos for talks & papers	הקלט סרטוני טיסה חלקים להרצאות ומאמרים
+Recorded Runs	ריצות מתועדות
+Recorded automatically when you run	מתועד אוטומטית בעת ההרצה
+Redid: {}	בוצע מחדש: {}
+Redo: {}	בצע מחדש: {}
+Redo: {} (⇧⌘Z)	בצע מחדש: {} (⇧⌘Z)
+Refusal rate, leakage & consistency scoring breakdown	פירוט ציוני שיעור סירוב, דליפה ועקביות
+Rename / Strip	שנה שם / הסר
+Replay & scrub every run as it formed over time	נגן מחדש ודפדף בכל ריצה כפי שנוצרה לאורך זמן
+Reproducible Recipes	מתכונים ניתנים לשחזור
+Reproducible measurements ready for Paper Figures	מדידות ניתנות לשחזור מוכנות לאיורי המאמר
+Requirement: matching architecture	דרישה: ארכיטקטורה תואמת
+Resized	גודל שונה
+Result Tables	טבלאות תוצאות
+Results save automatically to Paper Figures & Compare	התוצאות נשמרות אוטומטית באיורי המאמר ובהשוואה
+Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	אחזר את שורות מערך הנתונים ששיכוניהן והגרדיאנטים שלהן מתיישרים בעוצמה הרבה ביותר עם כל פלט מודל או מקרה כשל.
+RoPE Rotation	סיבוב RoPE
+RoPE relativity · E(3) molecular GNNs	יחסות RoPE · GNNs מולקולריים E(3)
+RoPE · Audio STFT · Neural Operators	RoPE · Audio STFT · אופרטורים עצביים
+Rolling out the spectral operator and Hamiltonian orbits	פריסת האופרטור הספקטרלי והמסלולים ההמילטוניים
+Run (bf16): {}	ריצה (bf16): {}
+Run Audit	הרץ ביקורת
+Run LoRA Job	הרץ משימת LoRA
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	הרץ מבחן ביצועים, בדיקת הפקה או גישוש ליניארי בכל מקום ב-ModelDive — כל מספר מופיע כאן אוטומטית כטבלאות מעוצבות, LaTeX ו-Markdown.
+Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	הרץ פרומפט תקין ומשובש זה לצד זה, ולאחר מכן הטלא אקטיבציות שכבה-אחר-שכבה לבידוד הנתיב הסיבתי האמיתי.
+Run an A/B prompt test to record eval pass rates here.	הרץ בדיקת פרומפט A/B לתיעוד שיעורי מעבר הערכה כאן.
+Run and step through 33 built-in bioinformatics algorithms	הרץ ועבור צעד-אחר-צעד על 33 אלגוריתמים מובנים בביואינפורמטיקה
+Run automatic parity check after every conversion	הרץ בדיקת תאימות אוטומטית לאחר כל המרה
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	הרץ את שני המודלים על טקסט כיול זהה למדידת סחיפה מדויקת טוקן-אחר-טוקן ואיתור השכבות המאבדות דיוק.
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	הרץ חקירות אוטומטיות מרובות שלבים — מאיתור הזיות ועד גילוי מעגלים — כשכל ממצא מתועד.
+Run multiple models side by side with RAM safety	הרץ מספר מודלים זה לצד זה עם בטיחות RAM
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	הרץ בדיקות חילוץ קידומת והסקת חברות לכימות האם רצפים רגישים משוננים.
+Run readiness checklist	הרץ רשימת מוכנות
+Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	הרץ מבחני ביצועים תקניים וערכות הערכה מותאמות מקומית, עם מעקב טוקנים/שנייה, זיכרון ודיוק זה לצד זה.
+Run the model locally with full live telemetry	הרץ את המודל מקומית עם טלמטריה חיה מלאה
+Running on 127.0.0.1:{} · {} MCP session(s)	פועל ב-127.0.0.1:{} · {} סשן/י MCP
+Runtime Ready	סביבת ריצה מוכנה
+SAFETY RED-TEAM	בטיחות Red-Team
+SARS-CoV-2 Spike	חלבון Spike של SARS-CoV-2
+SAVED ACTIVITY LOG	יומן פעילות שמור
+SINGLE-NEURON PROFILE	פרופיל נוירון בודד
+SMT / Hyper-Threading	SMT / Hyper-Threading
+SMT layout	פריסת SMT
+SPARSE FEATURES	מאפיינים דלילים
+SPATIAL WEBXR	WebXR מרחבי
+SUBWORD TOKENIZER	טוקנייזר תתי-מילים
+SVD Trim	חיתוך SVD
+SYMBOL INSPECTOR	בוחן סמלים
+SYSTEM MEMORY	זיכרון מערכת
+Safe Metadata & Tensor Edits	עריכות בטוחות של מטא-נתונים וטנזורים
+Safe file inspection — flags unsafe pickle opcodes before load	בדיקת קבצים בטוחה — מסמנת opcodes לא בטוחים של pickle לפני הטעינה
+Saved file	קובץ שמור
+Saves ~{}% RAM	חוסך ~{}% RAM
+Scale α={} · <1% params	קנה מידה α={} · <1% פרמטרים
+Scan QR or enter 4-digit code	סרוק QR או הזן קוד בן 4 ספרות
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	סרוק את כל השכבות × ראשים בבת אחת לסיווג אוטומטי של ראשי Induction, Previous-Token, Copy ו-Sink.
+Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	סרוק כל טנזור משקל כערימת פרוסות MRI תלת-ממדית נפחית לאיתור חריגות, ערוצים מתים ופסי קוונטיזציה.
+Scan weights for NaNs, Infs, dead neurons & drift	סרוק משקלים לאיתור NaN, Inf, נוירונים מתים וסחיפה
+Schema:	סכימה:
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	דרג כל מסמך טוקן-אחר-טוקן לחישוב perplexity והדגש בדיוק היכן המודל מאבד ביטחון.
+Score every weight matrix on calibration text to rank error.	דרג כל מטריצת משקל על טקסט כיול לדירוג השגיאה.
+Scrub any moment to inspect synced views together	דפדף לכל רגע לבחינת התצוגות המסונכרנות יחד
+Search inside weights & activations by meaning	חפש בתוך משקלים ואקטיבציות לפי משמעות
+Searchable tensor inventory with exact shapes and byte sizes	מלאי טנזורים בר-חיפוש עם צורות מדויקות וגדלים בבייטים
+See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	ראה משפחת ארכיטקטורה, מספר פרמטרים, פירוט דיוק, חלון הקשר ותקציב RAM מדויק לפני ההרצה.
+See every prompt, tool call, cache hit & dollar spent	ראה כל פרומפט, קריאת כלי, פגיעת מטמון והוצאה בדולרים
+See exact KV cache, disk-mapped weights, and live context scaling.	ראה מטמון KV מדויק, משקלים ממופי-דיסק והרחבת הקשר בזמן אמת.
+See exactly how text splits into model tokens	ראה בדיוק כיצד טקסט מתפצל לטוקנים של המודל
+See which earlier words each token looks back at	ראה אל אילו מילים קודמות מביט כל טוקן
+See which exact layer first recalls a fact or answer	ראה איזו שכבה בדיוק שולפת לראשונה עובדה או תשובה
+See which words a neuron boosts or suppresses	ראה אילו מילים נוירון מגביר או מדכא
+See which words surprise the model most	ראה אילו מילים מפתיעות את המודל ביותר
+Select 1 or 2 runs from the ledger	בחר 1 או 2 ריצות מהיומן
+Select adapter or fine-tuned model…	בחר מתאם או מודל מכוונן עדין…
+Select folder or safetensors…	בחר תיקייה או safetensors…
+Selected: {}	נבחר: {}
+Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	הגש חדר WebXR ללא התקנה דרך Wi-Fi מקומי או USB כך שכל מחווה נשארת מסונכרנת עם שולחן העבודה.
+Server offline · Localhost only	שרת לא מקוון · Localhost בלבד
+Shard Merge & Split	מיזוג ופיצול רסיסים
+Share of positions where both models pick the exact same most-likely next token.	שיעור המיקומים שבהם שני המודלים בוחרים בדיוק באותו טוקן הבא הסביר ביותר.
+Shared memory	זיכרון משותף
+Show all {} capabilities ▾	הצג את כל {} היכולות ▾
+Show fewer capabilities ▴	הצג פחות יכולות ▴
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	הצג תיאורי כלים צפים, כרטיסי עזרה ⓘ וחלוניות מילון מונחים בריחוף מעל פקדים או מונחים.
+Show hover explanations and tooltips	הצג הסברים ותיאורי כלים בריחוף
+Showing first {} of {} physical cores.	מציג {} ראשונות מתוך {} ליבות פיזיות.
+Side-by-Side Comparator	משווה זה לצד זה
+Side-by-side branching outputs from a single prompt	פלטים מסתעפים זה לצד זה מפרומפט יחיד
+Side-by-side streaming outputs with live tok/s telemetry	פלטים מוזרמים זה לצד זה עם טלמטריית tok/s חיה
+Sidebar filter → {}	מסנן סרגל צד → {}
+Singular Value Spectra	ספקטרום ערכים סינגולריים
+Size Shrink	כיווץ גודל
+Smaller gap between p and q = higher fidelity & lower KL divergence.	פער קטן יותר בין p ל-q = נאמנות גבוהה יותר ודיברגנץ KL נמוך יותר.
+Smallest footprint · lower fidelity	טביעת רגל הקטנה ביותר · נאמנות נמוכה יותר
+Smooth	חלק
+Source & Encoder	מקור ומקודד
+Source Weights	משקלי מקור
+Sparse dictionary spike view across active concepts	תצוגת קפיצות מילון דליל לרוחב מושגים פעילים
+Spectral Wave · FNO	גל ספקטרלי · FNO
+Split Shards	פיצול רסיסים
+Split view → {}	תצוגה מפוצלת → {}
+Spot attention, MLP, MoE, conv & recurrence topologies	אתר טופולוגיות Attention, MLP, MoE, קונבולוציה וחזרה
+Spot mislabeled training rows driving test-time errors	אתר שורות אימון מתויגות שגוי הגורמות לשגיאות בזמן בדיקה
+Spot multilingual alignment and token geometry	אתר יישור רב-לשוני וגאומטריית טוקנים
+Spot split-word glitches that confuse arithmetic or spelling	אתר תקלות פיצול מילים המבלבלות אריתמטיקה או איות
+Standard	רגיל
+Start Training →	התחל אימון →
+Start a Recipe Run →	התחל ריצת מתכון →
+Start an LLM Fine-tune →	התחל כוונון עדין ל-LLM →
+Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	התחל כל ריצת מתכון או כוונון עדין להזרמת הפסד בזמן אמת, גרדיאנטי שכבה, עמודות נוירונים מתים והפקות לדוגמה.
+Start screen changed	מסך הפתיחה השתנה
+Starter architectures	ארכיטקטורות התחלה
+Starting WebXR server…	מפעיל שרת WebXR…
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio מפעיל מסייע ללא ממשק; HTTP מתחבר ישירות לחלון הפתוח הזה. העתקה מזריקה אוטומטית את האסימון הפעיל שלך.
+Step inside your AI models in VR or passthrough AR	היכנס לתוך מודלי ה-AI שלך ב-VR או ב-AR משולב מציאות
+Step-by-Step Training & LoRA	אימון ו-LoRA צעד-אחר-צעד
+Step-by-step interpretability & audit playbooks	מדריכי פעולה צעד-אחר-צעד לפרשנות וביקורת
+Step-by-step loss, learning rate, and validation metrics saved every step.	הפסד צעד-אחר-צעד, קצב למידה ומדדי אימות נשמרים בכל צעד.
+Streamable HTTP · stdio: modeldive mcp	Streamable HTTP · stdio: modeldive mcp
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	מזרים טנזור-אחר-טנזור ישירות לדיסק — לעולם אינו טוען את מלוא משקלי המודל ל-RAM.
+Stress-test jailbreaks, refusals & robustness	בדוק עמידות מול פריצות, סירובים וחוסן
+Structured adversarial & prompt-injection test suites	ערכות בדיקה מובנות ליריבות והזרקת פרומפטים
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	מתחת ל-3-bit ממקסם דחיסה — השתמש ב-Importance Matrix במצב מתקדם.
+Supported Local Formats	פורמטים מקומיים נתמכים
+Supported checks:	בדיקות נתמכות:
+Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	תומך במערכי נתונים CSV, TSV, JSONL, Parquet, Arrow ו-HF/Kaggle
+Swap activations to prove what causes an answer	החלף אקטיבציות כדי להוכיח מה גורם לתשובה
+Sweet Spot	נקודת איזון מיטבית
+Sweet-spot LLM	LLM בנקודת איזון מיטבית
+Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights.	החלף בין מתחיל / בינוני / מומחה למעלה לשינוי עומק ההסבר, או פתח מודל לחיבור משקלים חיים.
+Switch layers & heads to spot copy, induction, and syntax	החלף שכבות וראשים לאיתור דפוסי העתקה, induction ותחביר
+Symplectic	סימפלקטי
+Synchronized playhead drives every companion view together	סמן ניגון מסונכרן מניע יחד את כל התצוגות הנלוות
+Syncs live with VR / WebXR headsets in one click	מסתנכרן בשידור חי עם משקפי VR / WebXR בלחיצה אחת
+System Readiness	מוכנות מערכת
+TIME-SERIES REPLAY	ניגון חוזר של סדרות עתיות
+TOKEN ATTRIBUTION	ייחוס טוקנים
+TPU (Tensor Processing Unit)	TPU (יחידת עיבוד טנזורים)
+TPU + GPU Ready	TPU + GPU מוכנים
+TPU Matrix Array	מערך מטריצות TPU
+TPU Ready (v2–v6e · Coral)	TPU מוכן (v2–v6e · Coral)
+TRAJECTORIES & HORIZONS	מסלולים ואופקים
+Tags every fact as Measured, From Files, Claimed, or Missing	מתייג כל עובדה כנמדדה, מקבצים, נטענת או חסרה
+Target device	מכשיר יעד
+Target layers	שכבות יעד
+Target precision	דיוק יעד
+Target ready: {} · {}	יעד מוכן: {} · {}
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	ציין ל-ModelDive את מכשיר היעד, תקציב הזמן וגודל מערך הנתונים — והוא יבחר ארכיטקטורה ומתכון אוטומטית.
+Tensor shapes, residual dims, and memory estimates are valid.	צורות הטנזורים, ממדי השיור והערכות הזיכרון תקינים.
+Tensor → {}	טנזור → {}
+Test contrastive pairs (e.g. formal vs casual)	בדוק זוגות ניגודיים (למשל רשמי מול יומיומי)
+Test layer skips, temperature shifts, and token edits	בדוק דילוגי שכבה, שינויי temperature ועריכות טוקנים
+Test what concepts are linearly readable per layer	בדוק אילו מושגים קריאים ליניארית בכל שכבה
+Test your new PEFT adapter live with zero reload	בדוק את מתאם ה-PEFT החדש שלך בשידור חי ללא טעינה מחדש
+Tetrameric heme complex	קומפלקס הם טטרמרי
+Theme → {}	ערכת נושא → {}
+This run has no recorded nodes yet. Choose a sample trace below to explore:	לריצה זו אין עדיין צמתים מתועדים. בחר עקבת דוגמה למטה לחקירה:
+Tight	צפוף
+Time t	זמן t
+Tiny / 1B (LoRA)	זעיר / 1B (LoRA)
+Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	טיפ: SLERP שומר היטב על נורמות משקל במיזוג 2 מודלים; TIES/DARE מצטיינים ב-3+ מודלי משימה.
+Token Hidden x	מצב נסתר x של טוקן
+Token Replay & GIF Export	ניגון טוקנים וייצוא GIF
+Token cache savings, latency breakdown, and session cost	חיסכון ממטמון טוקנים, פירוט השהיה ועלות סשן
+Token → #{}	טוקן → #{}
+Token-to-audio timestamp alignment for Whisper & TTS	יישור חותמות זמן טוקן-לאודיו עבור Whisper ו-TTS
+Top-1 Token Match (> 95% = Crisp)	התאמת טוקן Top-1 (> 95% = חד)
+Trace end-to-end sub-networks behind a skill	עקוב אחר תתי-רשתות מקצה לקצה מאחורי מיומנות
+Trace how representations evolve over time	עקוב אחר התפתחות ייצוגים לאורך זמן
+Trace the full layer-by-layer network graph	עקוב אחר גרף הרשת המלא שכבה-אחר-שכבה
+Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization.	עקוב אחר top-k המומחים המופעלים לכל מילה, אתר חוסר איזון בעומס וגלה התמחות תחומית.
+Track entropy spikes when the model hesitates	עקוב אחר קפיצות אנטרופיה כשהמודל מהסס
+Track how concepts separate as training steps progress	עקוב אחר הפרדת מושגים עם התקדמות צעדי האימון
+Track how weights and losses evolve across checkpoints	עקוב אחר התפתחות משקלים והפסדים בין נקודות עצירה
+Train BPE Tokeniser	אמן טוקנייזר BPE
+Train Tokeniser	אמן טוקנייזר
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	אמן קובץ tokenizer.json מותאם ב-byte-level BPE עבור הקורפוס שלך.
+Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	אמן גישושים ליניאריים מיידיים על מצבים נסתרים למדידת המקום שבו סנטימנט, אמיתות או תחביר הופכים נפרדים.
+Train this design	אמן תכנון זה
+Trainable A × B (r={})	בר-אימון A × B (r={})
+Training & LoRA curves	עקומות אימון ו-LoRA
+Training Blueprint & Pre-Run Check	מתאר אימון ובדיקה לפני הרצה
+Training hyperparameters & objectives	היפר-פרמטרים ויעדי אימון
+Training std	סטיית תקן באימון
+Trains locally	מתאמן מקומית
+Turn discovered directions straight into steering vectors	הפוך כיוונים שהתגלו ישירות לווקטורי הכוונה
+Turn on headset mode	הפעל מצב משקפיים
+Two-way sync: click in VR and desktop views follow instantly	סנכרון דו-כיווני: לחץ ב-VR ותצוגות שולחן העבודה עוקבות מיד
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	הקלד פרומפט וצפה באקטיבציות חגות במרחב תלת-ממד בזמן שקשתות ה-Attention וסיכויי הטוקן הבא מתעדכנים בכל צעד.
+UNDO STACK (CLICK TO REVERT)	מחסנית ביטול (לחץ לשחזור)
+Ubiquitin	יוביקוויטין
+Ultra-Tiny	זעיר במיוחד
+Ultra-high 0.54 Å crystal	גביש אולטרה-חד 0.54 Å
+Undid: {}	בוטל: {}
+Undo: {}	בטל: {}
+Undo: {} (⌘Z)	בטל: {} (⌘Z)
+UniProtKB Search	חיפוש UniProtKB
+Unified Memory	זיכרון מאוחד
+Unified SoC · Shared CPU/GPU memory	SoC מאוחד · זיכרון CPU/GPU משותף
+Units check (M, L, T)	בדיקת יחידות (M, L, T)
+Universal	אוניברסלי
+Unknown	לא ידוע
+Unrated	ללא דירוג
+Up to 14B (Q4_K_M) · 8B (Q8_0)	עד 14B (Q4_K_M) · 8B (Q8_0)
+Up to 14B – 32B (QLoRA)	עד 14B – 32B (QLoRA)
+Up to 32B (Q4_K_M) · 14B (Q8_0)	עד 32B (Q4_K_M) · 14B (Q8_0)
+Up to 3B (Q4_K_M)	עד 3B (Q4_K_M)
+Up to 3B (QLoRA)	עד 3B (QLoRA)
+Up to 70B (Q4_K_M) · 32B (Q8_0)	עד 70B (Q4_K_M) · 32B (Q8_0)
+Up to 7B (QLoRA)	עד 7B (QLoRA)
+Up to 7B – 14B (QLoRA)	עד 7B – 14B (QLoRA)
+Up to 8B (Q4_K_M) · 3B (Q8_0)	עד 8B (Q4_K_M) · 3B (Q8_0)
+Upgrade sensitive tensors individually for hybrid precision	שדרג טנזורים רגישים בנפרד לדיוק היברידי
+VISION & DIFFUSION	ראייה ודיפוזיה
+VRAM allocation	הקצאת VRAM
+Verified copy	עותק מאומת
+Verify checkpoint integrity, lineage & fingerprints	אמת שלמות, שושלת וטביעות אצבע של נקודת עצירה
+Verify faithfulness with causal perturbation checks	אמת נאמנות באמצעות בדיקות הפרעה סיבתיות
+Very High	גבוה מאוד
+Views you visit are saved automatically so you can jump back across sessions.	תצוגות שביקרת בהן נשמרות אוטומטית כדי שתוכל לחזור אליהן בין סשנים.
+Viral surface glycoprotein	גליקופרוטאין פני-שטח נגיפי
+Viscosity ν	צמיגות ν
+Visited	נפתחו
+Visual	חזותי
+Visual architecture studio & live costs	סטודיו ארכיטקטורה חזותי ועלויות חיות
+Visual gradient & weight-delta map across model layers	מפת גרדיאנטים והפרשי משקל חזותית לאורך שכבות המודל
+Visual patch-grid heatmap over your input image	מפת חום חזותית של רשת טלאים מעל תמונת הקלט
+Visualise Neighbor-Joining & Newick phylogenetic trees	הדמיית עצים פילוגנטיים של Neighbor-Joining ו-Newick
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	המחשת האופן שבו מודלים חוזרים ומודלי מרחב-מצב מקפלים טוקנים קודמים למטריצות מצב נסתר דועכות בגודל קבוע.
+Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	המחשת ריצות סוכני AI מרובות-שלבים כגרף צמתים חי, ניגון עקבות מחדש, הרצת בדיקות A/B ודירוג ערכות הערכה.
+Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	המחשת מניפות תחזית הסתברותיות, אגני הפסד תלת-ממדיים ועקומות למידה מנקודת עצירה לנקודת עצירה.
+Visualize waveforms, spectrograms & speech models	הדמיית גלי קול, ספקטרוגרמות ומודלי דיבור
+WALK-IN 3-D TOWER	מגדל תלת-ממד לכניסה
+WEIGHT SURGERY	כירורגיית משקלים
+WEIGHT TENSORS	טנזורי משקלים
+Walk inside the entire neural network in 3-D	טייל בתוך כל הרשת העצבית בתלת-ממד
+Walk, pinch & inspect in 3-D	התהלך, צבוט ובחן בתלת-ממד
+Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	צפה במשקלי AdamW משתנים לאורך 40 צעדים וכוונן דרגת LoRA r / α
+Watch Mixture-of-Experts pick specialists per token	צפה ב-Mixture-of-Experts בוחר מומחים לכל טוקן
+Watch SSM / Mamba memory states compress history	צפה במצבי הזיכרון של SSM / Mamba דוחסים היסטוריה
+Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	צפה בטקסט של פרומפט קבוע משתפר או בחן דיוק אימות ומשקלים שמורים.
+Watch gradients, loss curves & representations form	צפה בגרדיאנטים, עקומות הפסד וייצוגים מתגבשים
+Watch messages pass across nodes & layers live	צפה במסרים עוברים בין צמתים ושכבות בזמן אמת
+Watch tokens, attention & guesses light up live	צפה בטוקנים, Attention וניחושים נדלקים בזמן אמת
+Wave profile after 40 spectral steps	פרופיל גל לאחר 40 צעדים ספקטרליים
+Waves & Geometry (3)	גלים וגאומטריה (3)
+WebXR · Zero App Install	WebXR · ללא התקנת אפליקציה
+Weight Editor recipe	מתכון עורך משקלים
+Weights stream from disk via mmap, so even oversized models can open slowly.	המשקלים מוזרמים מהדיסק דרך mmap, כך שגם מודלים גדולים במיוחד יכולים להיפתח באיטיות.
+What-If Sampling & Norm ε	דגימת «מה אם» ונורמה ε
+Whole-Model Mathematics	מתמטיקה של המודל כולו
+Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR	פועל ב-Meta Quest, Apple Vision Pro, Android XR, Pico ו-PC VR
+Works seamlessly on Mamba, RWKV, and hybrid models	פועל בצורה חלקה על מודלי Mamba, RWKV ומודלים היברידיים
+Workspace personalisation	התאמה אישית של סביבת העבודה
+Workspace settings updated	הגדרות סביבת העבודה עודכנו
+Workstation	תחנת עבודה
+Write Cast Copy	כתוב עותק מומר
+Write output files at given paths	כתוב קובצי פלט בנתיבים הנתונים
+Writes a standalone merged safetensors model with the LoRA adapter baked in.	כותב מודל safetensors ממוזג ועצמאי כשמתאם ה-LoRA מוטמע בתוכו.
+Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	כותב קובצי Hugging Face PEFT תקניים: adapter_model.safetensors + adapter_config.json.
+W·x + s·B·A·x	W·x + s·B·A·x
+X-Ray / Cryo-EM	קרינת X / Cryo-EM
+Zero-RAM Streaming File Pipeline	צינור קבצים בהזרמה ללא צריכת RAM
+Zero-calibration bitsandbytes	bitsandbytes ללא כיול
+Zero-latency USB cable mode (Quest & Android XR)	מצב כבל USB ללא השהיה (Quest ו-Android XR)
+e.g. 2G or 4G	למשל 2G או 4G
+model folder or empty = auto	תיקיית מודל או ריק = אוטומטי
+needs language model	נדרש מודל שפה
+no key needed locally	אין צורך במפתח מקומית
+p53 Tumor Suppressor	מדכא גידולים p53
+pathA:0.5, pathB:0.5	pathA:0.5, pathB:0.5
+token (run)	טוקן (ריצה)
+vLLM / PyTorch	vLLM / PyTorch
+{} Efficiency (E)	{} יעילות (E)
+{} GB usable	{} GB זמינים
+{} Low-Power (LP)	{} הספק נמוך (LP)
+{} Low-Rank Adapter Pipeline	צינור מתאם דרגה נמוכה {}
+{} Performance (P)	{} ביצועים (P)
+{} Preference Alignment Pipeline	צינור יישור העדפות {}
+{} Standard (C)	{} תקני (C)
+{} active	{} פעילים
+{} available	{} זמין
+{} clusters	{} אשכולות
+{} cores	{} ליבות
+{} cores ({}T)	{} ליבות ({}T)
+{} cores · {} s	{} ליבות · {} שנ׳
+{} datasets	{} מערכי נתונים
+{} free	{} פנוי
+{} guide	מדריך {}
+{} installed · {} used · {} available right now	{} מותקן · {} בשימוש · {} זמין כעת
+{} of weights customised	{} מהמשקלים הותאמו אישית
+{} physical cores	{} ליבות פיזיות
+{} physical cores ({} performance + {} efficiency) · {} threads	{} ליבות פיזיות ({} ביצועים + {} יעילות) · {} נימים
+{} physical cores ({}P + {}E + {}LP) · {} threads	{} ליבות פיזיות ({}P + {}E + {}LP) · {} נימים
+{} physical cores · {} logical threads	{} ליבות פיזיות · {} נימים לוגיים
+{} physical · {} logical threads	{} פיזיות · {} נימים לוגיים
+{} shader clusters	{} אשכולות הצללה
+{} thread(s)	{} נים/נימים
+{} with {} ({}, lr={})	{} עם {} ({}, lr={})
+ν = {} · exact shock residual {} (central differences)	ν = {} · שארית הלם מדויקת {} (הפרשים מרכזיים)
+ν = {} · residual {} — drag Viscosity to sharpen or smooth the shock.	ν = {} · שארית {} — גרור את הצמיגות כדי לחדד או להחליק את ההלם.
+✓ All units match	✓ כל היחידות תואמות
+✓ Fits	✓ נכנס
+✕ OOM	✕ OOM
+✕ Units disagree	✕ היחידות אינן תואמות
+✦ Auto-Recommend	✦ המלצה אוטומטית
+✦ Load Offline Demo (Protein & DNA)	✦ טען הדגמה לא מקוונת (חלבון ו-DNA)
+✦ Recommend Best Design	✦ המלץ על תכנון מיטבי

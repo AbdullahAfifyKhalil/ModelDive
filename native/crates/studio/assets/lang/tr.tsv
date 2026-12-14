@@ -10279,3 +10279,1003 @@ You're all set — make ModelDive yours	Her şey hazır — ModelDive'ı kendine
 Scroll left	Sola kaydır
 Scroll right	Sağa kaydır
 Open a model file or load the instant offline demo to explore this view right away.	Bu görünümü hemen keşfetmek için bir model dosyası aç veya anlık çevrimdışı demoyu yükle.
+0% weights modified	%0 ağırlık değiştirildi
+1 tensor at a time	Her seferinde 1 tensör
+1. Base language model	1. Temel dil modeli
+1. Data	1. Veri
+1. Network & Optimiser	1. Ağ ve Optimize Edici
+1. Token Embedding (h₀)	1. Token Gömmesi (h₀)
+100% private on-device streaming with token logprobs	Token log olasılıklarıyla %100 gizli cihaz içi akış
+2. Network	2. Ağ
+2. RMSNorm (x̂)	2. RMSNorm (x̂)
+2. Training Dataset	2. Eğitim Veri Seti
+2. Training dataset	2. Eğitim veri seti
+3-D SEMANTIC MAP	3B ANLAMSAL HARİTA
+3-D Scans & Headset Sync	3B Taramalar ve Başlık Eşitleme
+3-D UMAP SPACE	3B UMAP UZAYI
+3-D WEIGHT MRI	3B AĞIRLIK MR'I
+3-D World edit	3B Dünya düzenleme
+3-D scene edit	3B sahne düzenleme
+3-D structure edit	3B yapı düzenleme
+3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.	3-bit, daha büyük modelleri 8–12 GB cihazlara sığdırır; en iyi kalite için imatrix ile eşleştirin.
+3. Estimate & Monitor	3. Tahmin Et ve İzle
+3. Optimise	3. Optimize Et
+3. Probe memory & speed	3. Bellek ve hızı yokla
+3. Q · K · V Projections	3. Q · K · V Projeksiyonları
+4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	transformers, vLLM ve ModelDive için hazır 4-bit Hugging Face klasörü.
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	4-bit Q4_K_M en yaygın günlük tercihtir — minimum kalite kaybıyla ~%70 daha küçük.
+4. Attention Mix (A · V)	4. Attention Karışımı (A · V)
+4. Telemetry	4. Telemetri
+5-bit balances sharp reasoning with ~3× smaller model files.	5-bit, keskin akıl yürütmeyi ~3× daha küçük model dosyalarıyla dengeler.
+5. SwiGLU Feed-Forward	5. SwiGLU İleri Beslemeli Ağ
+6-Stage Transformer Layer Walk	6 Aşamalı Transformer Katman Turu
+6-bit is ideal for coding & math models when you want extra precision.	6-bit, ekstra hassasiyet istediğiniz kodlama ve matematik modelleri için idealdir.
+6. Layer Output (y = h₀ + Δ)	6. Katman Çıktısı (y = h₀ + Δ)
+7-Step Model Design Roadmap	7 Adımlı Model Tasarım Yol Haritası
+7-step guided wizard & auto-recommender	7 adımlı rehberli sihirbaz ve otomatik önerici
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	8-bit Hugging Face klasörü — hızlı vLLM / SGLang GPU sunumu için idealdir.
+8-bit keeps almost identical outputs while cutting RAM nearly in half.	8-bit, RAM kullanımını neredeyse yarıya indirirken neredeyse birebir aynı çıktıları korur.
+95% CI & permutation p-values	%95 GA ve permütasyon p-değerleri
+A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	Kayıtlı çalıştırmalarınızdan doğrudan derlenen, yayına hazır bir Yöntem ve Bulgular bölümü. Siz kıyaslamalar, yoklamalar ve değerlendirmeler çalıştırdıkça otomatik olarak büyür.
+ACTIVATION STEERING	AKTİVASYON YÖNLENDİRME
+AI 3-D	Yapay Zeka 3B
+AUDIO & SPECTRUM	SES VE SPEKTRUM
+Ablate or boost individual neurons to verify function	İşlevi doğrulamak için tekil nöronları devre dışı bırakın veya güçlendirin
+Access Hub & hosted inference	Hub'a ve barındırılan çıkarıma erişin
+Activation Health Monitor	Aktivasyon Sağlığı İzleyicisi
+Activation-aware · vLLM / TGI	Aktivasyon duyarlı · vLLM / TGI
+Active / tok: {}	Etkin / tok: {}
+Active token:	Etkin token:
+Adapter Blueprint & Pre-Run Check	Adaptör Planı ve Çalıştırma Öncesi Kontrol
+Adapter Matrix Blueprint	Adaptör Matris Planı
+Add Built-in Demo Model	Yerleşik Demo Modeli Ekle
+Add case	Durum ekle
+Add open model	Açık model ekle
+Adjust temperature, top-p, system prompt, and context	Temperature, top-p, sistem istemi ve bağlamı ayarlayın
+Admin	Yönetici
+After fine-tuning completes	İnce ayar tamamlandıktan sonra
+Align DNA, RNA, or protein sequences with interactive DP tracing	Etkileşimli DP izleme ile DNA, RNA veya protein dizilerini hizalayın
+Aligned Adapter	Hizalanmış Adaptör
+All (13)	Tümü (13)
+All architecture checks passed	Tüm mimari kontrolleri geçti
+All cores	Tüm çekirdekler
+All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM.	Birleştirilen tüm modeller aynı katman sayısını ve gizli boyutları paylaşmalıdır. 70B birleştirmelerin dizüstü RAM'ine sığması için tensör bazlı akış kullanır.
+AlphaFold · GFP (P42212)	AlphaFold · GFP (P42212)
+AlphaFold · Hemoglobin (P68871)	AlphaFold · Hemoglobin (P68871)
+AlphaFold · Insulin (P01308)	AlphaFold · İnsülin (P01308)
+AlphaFold · Spike (P0DTC2)	AlphaFold · Spike (P0DTC2)
+AlphaFold · p53 (P04637)	AlphaFold · p53 (P04637)
+Amino Acid Sequence	Amino Asit Dizisi
+App CPU	Uygulama CPU
+App memory	Uygulama belleği
+Apple GPU	Apple GPU
+Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration.	Apple Silicon MLX 4-bit — birleşik bellek Metal hızlandırmasıyla ~4× daha küçük.
+Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy.	Apple Silicon yerel MLX 8-bit — orijinale yakın doğrulukla hızlı Metal çekirdekleri.
+Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately.	Geri alınabilir ağırlık düzenlemeleri uygulayın — katman budama, rank azaltma, yönlü ablasyon veya LoRA birleştirme — ve hemen test edin.
+Architecture Designer edit	Mimari Tasarımcı düzenleme
+Architecture Flow · {}	Mimari Akışı · {}
+Ask AI about this screen	Bu ekran hakkında yapay zekaya sor
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	İstemlerin, araç çağrılarının, önbellek isabetlerinin ve maliyetlerin canlı görünmesini izlemek için asistana sorun (⌘J) — veya hemen bir örnek iz açın:
+Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · Gömmeler
+Audit tensors, weights, safety & benchmark health	Tensörleri, ağırlıkları, güvenliği ve kıyaslama sağlığını denetle
+Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	Bozuk kontrol noktalarını, patlayan normları veya hatalı kuantizasyonları yakalamak için her tensörün sayısal kararlılığını denetleyin.
+Auditable provenance report for reproducible research	Tekrarlanabilir araştırma için denetlenebilir köken raporu
+Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)	Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) ve Coral Edge TPU (PCIe / USB) otomatik algılar
+Auto-grouped by evaluation type	Değerlendirme türüne göre otomatik gruplandı
+Auto-populates hardware metrics and benchmark tables	Donanım metriklerini ve kıyaslama tablolarını otomatik doldurur
+Automated NaN, Inf, zero-row, and extreme-outlier checks	Otomatik NaN, Inf, sıfır satır ve uç aykırı değer kontrolleri
+Automated calibration, red-team, and quantization checks	Otomatik kalibrasyon, red-team ve kuantizasyon kontrolleri
+Automated edge-pruning circuit graph across layers	Katmanlar arası otomatik kenar budamalı devre grafiği
+Automatic RAM & VRAM pre-check prevents out-of-memory crashes	Otomatik RAM ve VRAM ön kontrolü bellek taşması çökmelerini önler
+Automatic detection of induction & attention-sink heads	İndüksiyon ve attention-sink başlıklarının otomatik tespiti
+Automatic fidelity parity check enabled after export	Dışa aktarma sonrası otomatik doğruluk eşlik kontrolü etkinleştirildi
+Automatic k-means / HDBSCAN clustering & near-duplicate detection	Otomatik k-means / HDBSCAN kümeleme ve neredeyse aynı kayıt tespiti
+Available now	Şimdi kullanılabilir
+B-DNA Double Helix	B-DNA Çift Sarmalı
+BENCHMARKS & EVALS	KIYASLAMALAR VE DEĞERLENDİRMELER
+BLOCKS	BLOKLAR
+Back (⌘[)	Geri (⌘[)
+Back to Quantise	Kuantizasyona Dön
+Back to {} (⌘[)	{} görünümüne dön (⌘[)
+Backprop · Gradients · AdamW	Geri Yayılım · Gradyanlar · AdamW
+Base FP16 / BF16 model…	Temel FP16 / BF16 modeli…
+Base W	Temel W
+Base model (for TIES / DARE / Task)	Temel model (TIES / DARE / Görev için)
+Base vs Tuned	Temel vs İnce Ayarlı
+Base weights ready for low-rank adapters	Düşük ranklı adaptörler için hazır temel ağırlıklar
+Beginner-friendly walkthrough of backprop & LoRA updates	Geri yayılım ve LoRA güncellemelerine başlangıç dostu rehberli tur
+Best everyday balance (recommended)	En iyi günlük denge (önerilen)
+Beta-barrel fluorescent tag	Beta-fıçı floresan etiket
+Blend two or more models with Linear, SLERP, TIES or DARE	İki veya daha fazla modeli Linear, SLERP, TIES veya DARE ile harmanlayın
+Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	İstemleri dallandırın, temperature ayarlayın, katmanları devre dışı bırakın ve karşıt olgusal üretimleri yan yana karşılaştırın.
+Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	Donanımınızdaki ön doldurma vs kod çözme gecikmesini, bellek bant genişliği kullanımını ve katman bazlı hesaplama yoğunluk noktalarını ayrıştırın.
+Browse Datasets view →	Veri Setlerine Göz At görünümü →
+Browse Input Model…	Girdi Modeline Göz At…
+Browse all registry building blocks	Tüm kayıtlı yapı taşlarına göz atın
+Browse every tensor's shape, dtype & distribution	Her tensörün şeklini, veri türünü ve dağılımını inceleyin
+Browse genomic reference tracks, aligned reads & variants	Genomik referans izlerine, hizalanmış okumalara ve varyantlara göz atın
+Browse model file…	Model dosyasına göz at…
+Build from scratch	Sıfırdan oluştur
+Built-in MMLU, GSM8K, HumanEval & custom task suites	Yerleşik MMLU, GSM8K, HumanEval ve özel görev paketleri
+Bump sensitive layers	Hassas katmanları yükselt
+Burgers shocks · Navier–Stokes · FNO	Burgers şokları · Navier–Stokes · FNO
+Burgers' Equation · Interactive Shock Wave	Burgers Denklemi · Etkileşimli Şok Dalgası
+CAUSAL ATTENTION	NEDENSEL ATTENTION
+CAUSAL CIRCUITS	NEDENSEL DEVRELER
+CAUSAL PATCHING	NEDENSEL YAMALAMA
+CLEAN & PROFILE	TEMİZLE VE PROFİLLE
+CONCEPT RADAR	KAVRAM RADARI
+COUNTERFACTUAL LAB	KARŞIT OLGUSAL LABORATUVAR
+CPU CORES	CPU ÇEKİRDEKLERİ
+CPU Compute	CPU Hesaplama
+CPU Cores & Topology	CPU Çekirdekleri ve Topoloji
+CPU only	Yalnızca CPU
+Calibrated 4-bit · broad support	Kalibreli 4-bit · geniş destek
+Captures full reproducible trace into Agent Lab & Paper Figures	Tekrarlanabilir tam izi Agent Lab ve Makale Şekillerine kaydeder
+Cast dtypes (BF16/F16/F32), split shards & edit metadata	Veri türlerini (BF16/F16/F32) dönüştürün, parçaları bölün ve meta verileri düzenleyin
+Cast → {}	Dönüştür → {}
+Cast, Split & File Utilities	Tür Dönüştürme, Bölme ve Dosya Araçları
+Causal Attention	Nedensel Attention
+Chains Logit Lens, Attention, Patching & Probes automatically	Logit Lens, Attention, Yamalama ve Yoklamaları otomatik olarak zincirler
+Change workspace, settings & models	Çalışma alanını, ayarları ve modelleri değiştirin
+Chart forecasts, loss surfaces & training dynamics	Tahminleri, kayıp yüzeylerini ve eğitim dinamiklerini grafikleştirin
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	Canlı token olasılıklarını, hızı (tok/sn) ve iç durumları görerek tamamen çevrimdışı sohbet edin veya istem çalıştırın.
+Check for training-data memorisation & PII leakage	Eğitim verisi ezberleme ve PII sızıntısı kontrolü yapın
+Checkpoint Resume	Kontrol Noktasından Devam Et
+Chinchilla loss ~{}	Chinchilla kaybı ~{}
+Choose All on the left to see every recording.	Tüm kayıtları görmek için soldan Tümü'nü seçin.
+Choose ESM-2 Checkpoint Folder…	ESM-2 Kontrol Noktası Klasörü Seç…
+Chosen vs Rejected	Seçilen vs Reddedilen
+Clamp or silence individual features to test causality	Nedenselliği test etmek için tekil özellikleri sabitleyin veya susturun
+Classic 76-aa regulatory fold	Klasik 76-aa düzenleyici katlanma
+Clean & Deduplicate	Temizle ve Tekilleştir
+Clean Dataset	Veri Setini Temizle
+Clean vs corrupted activation restoration heatmap	Temiz vs bozulmuş aktivasyon geri yükleme ısı haritası
+Clear head selection	Başlık seçimini temizle
+Clear layer selection	Katman seçimini temizle
+Click Browse… above (or open a file in Datasets) to enable Estimate & Start.	Tahmin Et ve Başlat'ı etkinleştirmek için yukarıdaki Gözat… düğmesine tıklayın (veya Veri Setleri bölümünde bir dosya açın).
+Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.	Bir JSONL, Parquet, CSV veya metin veri seti seçmek için yukarıdaki Gözat… düğmesine tıklayın.
+Click Browse… on the left or inspect a dataset in the Datasets view first.	Önce soldaki Gözat… düğmesine tıklayın veya Veri Setleri görünümünde bir veri setini inceleyin.
+Click Browse… to choose a JSONL dataset file to enable Estimate & Start.	Tahmin Et ve Başlat'ı etkinleştirmek üzere bir JSONL veri seti dosyası seçmek için Gözat… düğmesine tıklayın.
+Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	Yerel bir JSONL dosyası (sohbet, Alpaca veya tercih çiftleri) seçmek için Gözat… düğmesine tıklayın.
+Click Open Model… on the left or grab a model from Model Zoo.	Soldaki Model Aç… düğmesine tıklayın veya Model Zoo'dan bir model alın.
+Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	Donanım bütçeniz için katmanları, genişliği, başlıkları ve öğrenme oranını otomatik boyutlandırmak üzere yukarıdaki En İyi Tasarımı Öner'e tıklayın.
+Click Refresh below to re-probe GPUs	GPU'ları yeniden yoklamak için aşağıdaki Yenile'ye tıklayın
+Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Wi-Fi ve USB üzerinden yerel şifreli bir WebXR odası başlatmak için yukarıdaki Aç düğmesine tıklayın.
+Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	İlk satırlarını Hugging Face üzerinden canlı akışla görmek için herhangi bir veri setine tıklayın. Lisanslar ve boyutlar bilgi amaçlıdır.
+Click any deck, head, or neuron right inside the scene	Sahne içindeki herhangi bir kata, başlığa veya nörona tıklayın
+Click any head to knock it out or inspect full weights	Devre dışı bırakmak veya tam ağırlıklarını incelemek için herhangi bir başlığa tıklayın
+Click any high-error tensor here to step its precision upward.	Hassasiyetini artırmak için buradaki yüksek hatalı herhangi bir tensöre tıklayın.
+Click any stage below to inspect its exact formula and vector values.	Tam formülünü ve vektör değerlerini incelemek için aşağıdaki herhangi bir aşamaya tıklayın.
+Click any token to jump into Attention or Logit Lens	Attention veya Logit Lens'e atlamak için herhangi bir token'a tıklayın
+Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	Attention, RoPE dönüşü ve sonraki kelime olasılıklarının canlı tepkisini izlemek için herhangi bir kelimeye tıklayın, Oynat'a basın veya Temperature'ı sürükleyin.
+Client name, e.g. notebook or agent	İstemci adı, örn. notebook veya agent
+Close Ask AI panel	Yapay Zekaya Sor panelini kapat
+Close split view	Bölünmüş görünümü kapat
+Color-coded subword boundaries with exact token IDs	Tam token kimlikleriyle renk kodlu alt kelime sınırları
+Color-coded token surprise heatmap across your text	Metniniz boyunca renk kodlu token şaşkınlık ısı haritası
+Compact	Kompakt
+Compact MLX quantisation for running larger models on MacBooks.	MacBook'larda daha büyük modeller çalıştırmak için kompakt MLX kuantizasyonu.
+Compact for 8–16 GB Macs	8–16 GB Mac'ler için kompakt
+Compact · fits tighter RAM	Kompakt · daha dar RAM'e sığar
+Compare Latest 2 Runs	Son 2 Çalıştırmayı Karşılaştır
+Compare Original vs Quantised	Orijinal vs Kuantize Edilmişi Karşılaştır
+Compare answers side by side on your eval prompts	Değerlendirme istemlerinizdeki yanıtları yan yana karşılaştırın
+Compare attention flow across different prompts	Farklı istemler arasındaki attention akışını karşılaştırın
+Compare history	Geçmişi karşılaştır
+Compare intermediate denoising steps interactively	Ara gürültü giderme adımlarını etkileşimli olarak karşılaştırın
+Compare layer-by-layer residual stream drift per step	Adım başına katmanlar arası artık akış sapmasını karşılaştırın
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	Kuantizasyon seviyeleri ve yığın boyutları genelinde 1M token başına yerel watt tüketimi ve CO2 değerini barındırılan API fiyatlandırmasıyla karşılaştırın.
+Compare math, code, and prose routing patterns	Matematik, kod ve düzyazı yönlendirme örüntülerini karşılaştırın
+Compare perplexity before and after quantization or edits	Kuantizasyon veya düzenlemeler öncesi ve sonrası şaşkınlık (perplexity) değerini karşılaştırın
+Compare presets (click a row to apply)	Ön ayarları karşılaştırın (uygulamak için bir satıra tıklayın)
+Compare quantised vs original token distributions (KL, top-1, PPL)	Kuantize edilmiş ve orijinal token dağılımlarını karşılaştırın (KL, top-1, PPL)
+Compare short-term vs long-term memory retention	Kısa vadeli ve uzun vadeli bellek tutulumunu karşılaştırın
+Compare token efficiency across English, Arabic, and code	İngilizce, Arapça ve kod genelinde token verimliliğini karşılaştırın
+Compare top-5 candidate probabilities across all layers	Tüm katmanlardaki ilk 5 aday olasılığını karşılaştırın
+Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	Mimari meta verilerini, kıyaslama puanlarını ve sağlık kontrollerini gerçekleri iddialardan ayıran şeffaf bir Markdown kartında derleyin.
+Compress models to GGUF, MLX, or Hugging Face quantised formats	Modelleri GGUF, MLX veya Hugging Face kuantize biçimlerine sıkıştırın
+Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation.	Mevcut bir PEFT adaptörünü tam SVD yeniden çarpanlara ayırma yoluyla yeni bir hedef ranka sıkıştırır veya genişletir.
+Compression Blueprint & Preset Guide	Sıkıştırma Planı ve Ön Ayar Rehberi
+Computation graphs · GNNs · Attention DAG	Hesaplama grafikleri · GNN'ler · Attention DAG
+Compute Engine & Accelerators	Hesaplama Motoru ve Hızlandırıcılar
+Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	Karşıtsal kavram yönlerini hesaplayın ve üretim sırasında yönlendirme gücünü −2× ile +2× arasında akıcı biçimde ayarlayın.
+Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	Kriptografik tensör karmalarını hesaplayın, gizli pickle yüklerini tespit edin ve davranışsal parmak izlerini temel modellerle karşılaştırın.
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	Hangi istem token'larının seçilen çıktıyı iyileştirdiğini veya bozduğunu gösteren birini-dışarıda-bırak ve gradyan etki puanlarını hesaplayın.
+Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	Çalışma zamanında paylaşabileceğiniz veya değiştirebileceğiniz kompakt bir PEFT LoRA adaptörü üretmek için (İnce Ayarlı − Temel) farkının kesilmiş SVD'sini hesaplar.
+Confidence bands and multi-horizon quantile fans	Güven aralıkları ve çok ufuklu kantil yelpazeleri
+Confidence-gap membership-inference diagnostics	Güven boşluğu üyelik çıkarımı tanıları
+Configure Recipe →	Tarifi Yapılandır →
+Connect model predictions back to dataset examples	Model tahminlerini veri seti örneklerine geri bağlayın
+Connected to open model	Açık modele bağlandı
+Conserved Orbit · HNN	Korunmuş Yörünge · HNN
+Contacts & Mutations	Temaslar ve Mutasyonlar
+Context	Bağlam
+Context window, hidden size, heads, and vocabulary specs	Bağlam penceresi, gizli boyut, başlıklar ve sözlük özellikleri
+Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.	Herhangi bir kuantize GGUF'yi ince ayar veya birleştirme için temiz BF16 / F16 / F32 safetensors biçimine geri dönüştürün.
+Core AI (4)	Temel Yapay Zeka (4)
+Core {}	Çekirdek {}
+Core {} · {} core	Çekirdek {} · {} çekirdek
+Crambin	Crambin
+Create & revoke client tokens	İstemci token'ları oluştur ve iptal et
+Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	Kuantize Et sekmesinde hızlı bir 4-bit GGUF veya MLX taban modeli oluşturun.
+Create client token	İstemci token'ı oluştur
+Critical	Kritik
+Cross-entropy loss · Perplexity · KL	Çapraz entropi kaybı · Şaşkınlık · KL
+Curated step-by-step recipes for beginners & researchers	Yeni başlayanlar ve araştırmacılar için seçilmiş adım adım tarifler
+Current	Geçerli
+Curves & ckpts	Eğriler ve ckpt'ler
+Custom Design	Özel Tasarım
+DATA INFLUENCE	VERİ ETKİSİ
+DEEP MODEL DIAGNOSTICS	DERİN MODEL TANILAMASI
+DNA double-strand break repair	DNA çift zincir kırığı onarımı
+DNA repair & oncology	DNA onarımı ve onkoloji
+Data Prep step	Veri Hazırlama adımı
+Dataset Profile & Results	Veri Seti Profili ve Sonuçlar
+Dataset audit, cleaning & BPE tokeniser	Veri seti denetimi, temizleme ve BPE tokenleştirici
+Dataset file or folder	Veri seti dosyası veya klasörü
+Dataset selection changed	Veri seti seçimi değişti
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	İlk tahminlerin son öngörülen kelimeye nasıl keskinleştiğini izlemek için her transformer bloğundan sonra artık akışı çözün.
+Decompose tangled neurons into clean concepts	Dolaşmış nöronları temiz kavramlara ayrıştırın
+DeepMind AlphaFold	DeepMind AlphaFold
+Deoxyhemoglobin	Deoksihemoglobin
+Dequantise & Re-encode	Kuantizasyonu Çöz ve Yeniden Kodla
+Detected	Algılandı
+Deterministic SHA-256 weight fingerprints & base-model matching	Belirlenimci SHA-256 ağırlık parmak izleri ve temel model eşleştirme
+Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt.	Bir istemi çözmek için birlikte çalışan attention başlıkları ve MLP'lerin minimal alt grafiğini keşfedin.
+Discover what individual MLP neurons respond to	Tekil MLP nöronlarının neye tepki verdiğini keşfedin
+Disk-assisted	Disk destekli
+Display & Selection	Görünüm ve Seçim
+Diverging positive & negative token impact bars	Iraksayan pozitif ve negatif token etki çubukları
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	Temperature, Top-k, RMSNorm ε ve artık yönlendirme α değerlerini canlı sürükleyin
+Drew–Dickerson dodecamer	Drew–Dickerson dodekameri
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	Yama gömmelerini, çapraz attention haritalarını ve adım adım difüzyon gürültü gidermeyi incelemek için herhangi bir görsel veya istem bırakın.
+ENERGY & COST	ENERJİ VE MALİYET
+ESM-2 Protein Language Model Studio	ESM-2 Protein Dil Modeli Stüdyosu
+ESM-2 Transformer	ESM-2 Transformer
+EVIDENCE MODEL CARD	KANIT MODEL KARTI
+EXL2 measures every block to allocate extra bits where accuracy matters most.	EXL2, doğruluğun en kritik olduğu yerlere ekstra bit ayırmak için her bloğu ölçer.
+Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	Kaydedilen her çalıştırma veri setini, hiperparametrelerini ve PEFT adaptör yolunu saklar.
+Each transformer block	Her transformer bloğu
+Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	Ham ağırlık değerlerine dokunmadan GGUF sohbet şablonlarını, model meta veri anahtarlarını düzenleyin veya tensörleri ayıklayın/yeniden adlandırın.
+Edit prompts, weights & sampling to test what-ifs	Varsayımları test etmek için istemleri, ağırlıkları ve örneklemeyi düzenleyin
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	Düzenlemeler, yerleşim değişiklikleri, ayar değişiklikleri ve tarif adımları Geri Al / Yinele için buraya kaydedilir.
+Elevated	Yüksek
+Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	Yinelenenleri, aykırı değerleri ve etiket gürültüsünü yakalamak için metinleri, tabloları veya görselleri etkileşimli 3B UMAP/PCA kümelerine gömün.
+Embedding spaces · RMSNorm · Steering	Gömme uzayları · RMSNorm · Yönlendirme
+Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	Geliştirici modunu bir kez etkinleştirin; ModelDive adb'yi otomatik yönlendirir — başlıkta http://localhost:47801 adresini açın.
+End-to-End Training Pipeline	Uçtan Uca Eğitim Hattı
+Entry	Giriş
+Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	Hedef cihazlarda RAM/VRAM uyumunu tahmin edin ve çalıştırmaya hazır yerel sunucu, Docker veya uç dağıtım tarifleri oluşturun.
+Estimate power draw, carbon footprint & cloud cost	Güç tüketimini, karbon ayak izini ve bulut maliyetini tahmin edin
+Estimate probes memory & ms/step; Start switches straight to the Live Monitor.	Tahmin Et belleği ve ms/adım değerini yoklar; Başlat doğrudan Canlı İzleyiciye geçer.
+Estimate runs 1 forward + backward step ({} steps planned) and checks your {} RAM guard.	Tahmin Et, 1 ileri + geri adım çalıştırır ({} adım planlandı) ve {} RAM korumanızı kontrol eder.
+Estimated 4-bit (Q4_K_M) fit & generation speed at 4K context on this machine.	Bu makinede 4K bağlamda tahmini 4-bit (Q4_K_M) uyumu ve üretim hızı.
+Eval set name	Değerlendirme seti adı
+Eval sets	Değerlendirme setleri
+Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side.	Her Tarif ve İnce Ayar çalıştırması, deneyleri yan yana karşılaştırabilmeniz için kayıp eğrisi, doğrulama metrikleri ve kayıtlı kontrol noktalarıyla otomatik olarak buraya kaydedilir.
+Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	Her eğitim çalıştırması, kuantizasyon, kıyaslama veya tarama otomatik olarak yakalanır; böylece gezinebilir, karşılaştırabilir ve dışa aktarabilirsiniz.
+Exact	Tam
+Exact & fuzzy verbatim extraction testing	Tam ve bulanık birebir alıntı çıkarma testi
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	Tam etkin parametreler, token başına KV baytları ve 1K / 32K bağlam FLOP değerleri
+Exact per-tensor histograms, NaN/Inf scans, and norms	Tensör başına tam histogramlar, NaN/Inf taramaları ve normlar
+Exact tensor dimensions and parameter counts per block	Blok başına tam tensör boyutları ve parametre sayıları
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	Tam aktarım hızı (tok/sn), ilk token süresi ve RAM telemetrisi
+Exceeds	Aşıyor
+Exceeds RAM	RAM'i aşıyor
+Execute inference & jobs	Çıkarımı ve işleri yürüt
+Execution	Yürütme
+Expected format for this family	Bu aile için beklenen biçim
+Experiment Ledger & Side-by-Side Comparator	Deney Defteri ve Yan Yana Karşılaştırıcı
+Experiment Ledger (pick up to 2)	Deney Defteri (en fazla 2 seçin)
+Expert utilization heatmap & dead-expert alerts	Uzman kullanım ısı haritası ve ölü uzman uyarıları
+Explore Cora, MUTAG, and custom graph checkpoints	Cora, MUTAG ve özel graf kontrol noktalarını keşfedin
+Explore Model Zoo	Model Zoo'yu Keşfet
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	Gömmeler, attention başlıkları, MLP'ler ve canlı aktivasyon asansörlerinden oluşan tam bir uzamsal kuleyi keşfedin — VR/AR'da da.
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	Yapay zeka modellerinin nasıl hesapladığını keşfedin — etkileşimli formüller, adım adım katman matematiği, temel kavramlar ve fizik bilgili ağlar.
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	İnce ayarın ağırlık alt uzaylarını nasıl güncellediğini, token olasılıklarını nasıl kaydırdığını ve iç geometriyi adım adım nasıl şekillendirdiğini keşfedin.
+Explore how the model groups concepts in space	Modelin kavramları uzayda nasıl grupladığını keşfedin
+Explore next	Sırada keşfet
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	Token başına tek anlamlı fikirleri temiz biçimde izole eden seyrek otokodlayıcı (SAE) özellik aktivasyonlarını keşfedin.
+Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	Konuşmadan metne hizalamaları, nöral metinden konuşmaya mel karelerini keşfedin veya model aktivasyonlarını gerçek zamanlı seslendirin.
+Export PyTorch	PyTorch Dışa Aktar
+Export a merged checkpoint or Q8_0 GGUF file	Birleştirilmiş bir kontrol noktası veya Q8_0 GGUF dosyası dışa aktar
+Export audio clips and spectral diagnostics	Ses kliplerini ve spektral tanıları dışa aktar
+Export interactive HTML replays, animated GIFs, CSV & JSON	Etkileşimli HTML tekrarları, animasyonlu GIF'ler, CSV ve JSON dışa aktar
+Export modified checkpoints to GGUF or Safetensors	Değiştirilmiş kontrol noktalarını GGUF veya Safetensors olarak dışa aktar
+Export publication-grade plots and tables	Yayın kalitesinde grafik ve tabloları dışa aktar
+Export reproducible scores straight to Paper Figures	Tekrarlanabilir puanları doğrudan Makale Şekillerine aktar
+Export standalone HTML replays or inspect live 3-D curves inside VR / AR.	Bağımsız HTML tekrarlarını dışa aktarın veya canlı 3B eğrileri VR / AR içinde inceleyin.
+Export statistically sound tables straight to Paper mode	İstatistiksel olarak sağlam tabloları doğrudan Makale moduna aktar
+Exportable CLI, Docker & Ollama-ready run commands	Dışa aktarılabilir CLI, Docker ve Ollama'ya hazır çalıştırma komutları
+Extract concept vectors from positive & negative examples	Pozitif ve negatif örneklerden kavram vektörleri çıkarın
+FNO rollout	FNO açılımı
+Fast	Hızlı
+Fast & balanced (recommended)	Hızlı ve dengeli (önerilen)
+Fast NVIDIA Hopper/Ada · high fidelity	Hızlı NVIDIA Hopper/Ada · yüksek doğruluk
+Fast pairs rotate further with m	Hızlı çiftler m ile daha fazla döner
+Fidelity Comparison Setup	Doğruluk Karşılaştırma Kurulumu
+File Byte Map	Dosya Bayt Haritası
+File Metadata ({} keys)	Dosya Meta Verileri ({} anahtar)
+Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time.	Kontrol noktasındaki tüm ağırlık matrislerini filtreleyin, parametre boyutlarını karşılaştırın ve değer histogramlarını gerçek zamanlı çizin.
+Filter noisy rows, remove duplicates & write train.jsonl / val.jsonl.	Gürültülü satırları filtreleyin, yinelenenleri kaldırın ve train.jsonl / val.jsonl yazın.
+Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'.	'honesty', 'Python' veya 'capitals' gibi herhangi bir kavram için hangi katmanların, başlıkların, nöronların ve özelliklerin parladığını bulun.
+Fine-tune LLM →	LLM İnce Ayarı Yap →
+Fine-tuned	İnce Ayarlı
+Fits comfortably	Rahatlıkla sığar
+Fly slice-by-slice through neural weights in 3-D	3B olarak nöral ağırlıklar içinde dilim dilim uçun
+Fly through your dataset as a 3-D point cloud	Veri setinizin içinde 3B nokta bulutu olarak uçun
+Focus entropy H = {} nats	Odak entropisi H = {} nat
+Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	Birleştirilen modelin sıfır çıkarım ek yüküyle her yerde çalışması için düşük ranklı PEFT adaptörlerini (B × A) doğrudan temel ağırlıklara W katlar.
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	Oluşturulan her token boyunca gizli durum hızını, entropiyi ve katman güvenini tek bir senkronize zaman çizelgesinde takip edin.
+Forward (⌘])	İleri (⌘])
+Forward FLOPs	İleri FLOPs
+Forward to {} (⌘])	{} görünümüne ileri git (⌘])
+Fourier Modes	Fourier Modları
+Free now	Şimdi boşta
+Frozen Base (4-bit)	Dondurulmuş Temel (4-bit)
+Frozen Base W	Dondurulmuş Temel W
+Frozen Reference	Dondurulmuş Referans
+Full 3-D architectural tower from input to logits	Girdiden logit'lere tam 3B mimari kule
+Full float	Tam kayan nokta
+Full layer × head grid with instant pattern thumbnails	Anlık örüntü küçük resimleriyle tam katman × başlık ızgarası
+Full precision	Tam hassasiyet
+Full undo/redo pipeline that exports to standalone pandas code	Bağımsız pandas koduna dışa aktarılan tam geri al/yinele hattı
+GFP Fluorophore	GFP Floroforu
+GGUF / Safetensors	GGUF / Safetensors
+GGUF or safetensors file/folder…	GGUF veya safetensors dosyası/klasörü…
+GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	GGUF kuantize tensörlerin kuantizasyonu çözülür; safetensors yeniden kodlanır. Parçaları birleştirmek için parçalı bir klasör verin veya bölmek için Gelişmiş'te bir parça boyutu ayarlayın.
+GPU + Neural Ready	GPU + Neural Hazır
+GPU ACCELERATOR	GPU HIZLANDIRICI
+GPU Accelerated	GPU Hızlandırmalı
+GPU Compute Cores	GPU Hesaplama Çekirdekleri
+GPU load	GPU yükü
+GPU · DEDICATED	GPU · ADANMIŞ
+GPU · UNIFIED	GPU · BİRLEŞİK
+GRAPH & NETWORK	GRAF VE AĞ
+GUIDED WORKFLOWS	REHBERLİ İŞ AKIŞLARI
+Generate a verified, measurement-backed Model Card	Doğrulanmış, ölçüm destekli bir Model Kartı oluşturun
+Generate verifiable privacy summaries for Model Cards	Model Kartları için doğrulanabilir gizlilik özetleri oluşturun
+Generations, Confusion & Checkpoints	Üretimler, Karışıklık ve Kontrol Noktaları
+Go back (⌘[)	Geri git (⌘[)
+Go forward (⌘])	İleri git (⌘])
+Go to Fidelity	Doğruluğa Git
+Goal-Based Architecture Recommender	Hedef Odaklı Mimari Önerici
+Gold-standard causal proof for mechanistic interpretability	Mekanistik yorumlanabilirlik için altın standart nedensel kanıt
+Guardian of the genome	Genomun koruyucusu
+HEAD SPECIALISATION	BAŞLIK UZMANLAŞMASI
+HTTP	HTTP
+HTTPS	HTTPS
+Half float	Yarı kayan nokta
+Hamiltonian NNs · Energy conservation	Hamiltonian NN'ler · Enerji korunumu
+Hardware Fit & Training Time	Donanım Uyumu ve Eğitim Süresi
+Hardware memory & throughput sizing across GPUs and CPUs	GPU'lar ve CPU'lar genelinde donanım belleği ve aktarım hızı boyutlandırması
+Hardware roofline comparison against your CPU/GPU peak	CPU/GPU tepe değerinize karşı donanım çatı çizgisi (roofline) karşılaştırması
+Hardware-accelerated compute active	Donanım hızlandırmalı hesaplama etkin
+Head → {}	Başlık → {}
+Headset mode off · No app install needed	Başlık modu kapalı · Uygulama kurulumu gerekmez
+Healthy	Sağlıklı
+Heat Flow · PINN	Isı Akışı · PINN
+Heat PINNs · Softmax Boltzmann temp	Isı PINN'leri · Softmax Boltzmann sıcaklığı
+Hemoglobin Beta	Hemoglobin Beta
+High Quality	Yüksek Kalite
+High fidelity · great for coding	Yüksek doğruluk · kodlama için harika
+High-Speed	Yüksek Hızlı
+Higher chosen reward	Daha yüksek seçilen ödül
+Highlight weight outliers, rank structure, and sparsity	Ağırlık aykırı değerlerini, rank yapısını ve seyreklikleri vurgulayın
+History — visited views, actions & runs	Geçmiş — ziyaret edilen görünümler, eylemler ve çalıştırmalar
+History — visited views, actions & saved runs (⇧⌘H)	Geçmiş — ziyaret edilen görünümler, eylemler ve kayıtlı çalıştırmalar (⇧⌘H)
+Hot-swap in Chat	Sohbette anında değiştir
+Hover explanations	Üzerine gelme açıklamaları
+Hover explanations → Off	Üzerine gelme açıklamaları → Kapalı
+Hover explanations → On	Üzerine gelme açıklamaları → Açık
+How Fidelity Verification Works	Doğruluk Doğrulama Nasıl Çalışır
+How neural networks learn laws of physics (heat flow, waves, energy conservation) instead of just memorising training points. Drag Time or Viscosity to test each law live.	Sinir ağlarının yalnızca eğitim noktalarını ezberlemek yerine fizik yasalarını (ısı akışı, dalgalar, enerji korunumu) nasıl öğrendiği. Her yasayı canlı test etmek için Zaman veya Viskoziteyi sürükleyin.
+How to connect in 3 steps	3 adımda nasıl bağlanılır
+How to get started	Nasıl başlanır
+Human Insulin	İnsan İnsülini
+Hybrid cores	Hibrit çekirdekler
+Idle	Boşta
+Import Claude Code or OpenTelemetry traces in one click	Claude Code veya OpenTelemetry izlerini tek tıkla içe aktarın
+Input File	Girdi Dosyası
+Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	3B AlphaFold ve PDB yapılarını inceleyin, DNA/protein dizilerini hizalayın, filogenileri keşfedin ve genomlara göz atın — %100 yerel.
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	BPE / WordPiece birleştirmelerini, token kimliklerini, bayt verimliliğini ve sayılar, kod ve İngilizce dışı alfabeler gibi uç durumları inceleyin.
+Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	Graf Sinir Ağlarını, önericileri ve kenar kenar yayılan canlı katman aktivasyonlarını inceleyin.
+Inspect ViT, CLIP, VLM, and diffusion trajectories	ViT, CLIP, VLM ve difüzyon yörüngelerini inceleyin
+Inspect any generated token in Attention or Logit Lens	Üretilen herhangi bir token'ı Attention veya Logit Lens içinde inceleyin
+Inspect document lengths, exact/near duplicates, scripts & token count.	Belge uzunluklarını, tam/neredeyse aynı kopyaları, alfabeleri ve token sayısını inceleyin.
+Inspect each node's causal contribution interactively	Her düğümün nedensel katkısını etkileşimli olarak inceleyin
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	Açık modelden akan her bloğu, artık atlama bağlantısını, normalleştirmeyi ve tensör şeklini inceleyin.
+Inspect every spec & parameter at a glance	Her özelliği ve parametreyi bir bakışta inceleyin
+Inspect feature co-occurrence and polysemanticity	Özellik eş-oluşumunu ve çok anlamlılığı inceleyin
+Inspect image patches, vision attention & denoising	Görüntü yamalarını, görsel attention ve gürültü gidermeyi inceleyin
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	Her katman ve attention başlığı boyunca etkileşimli attention ısı haritalarını ve token-token yaylarını inceleyin.
+Inspect internal layers where refusal decisions fire	Reddetme kararlarının tetiklendiği iç katmanları inceleyin
+Inspect live 3-D curves directly inside VR / WebXR headsets	Canlı 3B eğrileri doğrudan VR / WebXR başlıkları içinde inceleyin
+Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	Eksik değerleri inceleyin, aykırı değerleri filtreleyin, satırları tekilleştirin ve her adımı temiz, tekrarlanabilir bir Python tarifi olarak dışa aktarın.
+Inspect model, views & snapshots	Modeli, görünümleri ve anlık görüntüleri inceleyin
+Inspect node embeddings, neighborhood weights, and scores	Düğüm gömmelerini, komşuluk ağırlıklarını ve puanları inceleyin
+Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	Ham tensör dağılımlarını, sayısal sağlığı, kuantizasyon doğruluğunu, gizlilik risklerini ve kıyaslama puanlarını inceleyin.
+Inspect symbol:	Sembolü incele:
+Instant column histograms, nulls, and data-quality checks	Anlık sütun histogramları, boş değerler ve veri kalitesi kontrolleri
+Instant memory-fit check for your CPU and GPU	CPU ve GPU'nuz için anlık bellek uyumu kontrolü
+Instant pass/warn/fail scorecard across the model	Model genelinde anlık geçer/uyarı/kalır puan kartı
+Instantly see exact improvements in val_loss, accuracy, speed, and step count.	val_loss, doğruluk, hız ve adım sayısındaki tam iyileşmeleri anında görün.
+Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	Etkileşimli 3B moleküler görüntüleyici, AlphaFold pLDDT, PAE ve temaslar
+Interactive 3-D orbit over semantic concept neighborhoods	Anlamsal kavram komşulukları üzerinde etkileşimli 3B yörünge
+Interactive 3-D volumetric scan through every layer	Her katman boyunca etkileşimli 3B hacimsel tarama
+Interactive Reference Transformer · Click any block or coloured symbol	Etkileşimli Referans Transformer · Herhangi bir bloğa veya renkli sembole tıklayın
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	Etkileşimli Adım Adım Deneme Alanı · 4 Token'lı Transformer Katmanı
+Interactive block hierarchy from embeddings to output head	Gömmelerden çıktı başlığına kadar etkileşimli blok hiyerarşisi
+Interactive causal attention heatmap with live hover weights	Üzerine gelindiğinde canlı ağırlıkları gösteren etkileşimli nedensel attention ısı haritası
+Interactive live strength slider with instant output diff	Anlık çıktı farkıyla etkileşimli canlı güç kaydırıcısı
+Interactive node-edge message-passing animation	Etkileşimli düğüm-kenar mesaj iletimi animasyonu
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	Her ModelDive ekranı için seviyenize göre uyarlanmış etkileşimli rehberli turlar, temel kavramlar ve hızlı adımlar.
+Issued tokens ({})	Verilen token'lar ({})
+Jump straight into Datasets 3-D or Data Prep to clean	Temizlemek için doğrudan Veri Setleri 3B veya Veri Hazırlama'ya geçin
+KL Divergence (< 0.05 = Excellent)	KL Iraksaması (< 0,05 = Mükemmel)
+KV-cache growth curve across long context lengths	Uzun bağlam uzunlukları boyunca KV-önbellek büyüme eğrisi
+Keep most tensors small (4-bit) while upgrading only the sensitive ones	Yalnızca hassas tensörleri yükseltirken çoğunu küçük (4-bit) tutun
+Key concepts	Temel kavramlar
+LATENCY PROFILER	GECİKME PROFİLLEYİCİ
+LAYER GRAPH	KATMAN GRAFI
+LAYER-BY-LAYER ODDS	KATMAN KATMAN OLASILIKLAR
+LEARNING DYNAMICS	ÖĞRENME DİNAMİKLERİ
+LINEAR PROBES	DOĞRUSAL YOKLAMALAR
+LIVE AGENT DAG	CANLI AJAN DAG'I
+LIVE INFERENCE	CANLI ÇIKARIM
+LIVE NEURAL GALAXY	CANLI NÖRAL GALAKSİ
+LLM Fine-tune Studio	LLM İnce Ayar Stüdyosu
+LLM tok/s ceiling	LLM tok/sn tavanı
+LOCAL DEPLOYMENT	YEREL DAĞITIM
+LaTeX	LaTeX
+Language → {}	Dil → {}
+Lasso any cluster to inspect, export, or clean in Data Prep	Veri Hazırlama'da incelemek, dışa aktarmak veya temizlemek için herhangi bir kümeyi kementle seçin
+Layer Gradient & Update Heatmaps	Katman Gradyan ve Güncelleme Isı Haritaları
+Layer drop, SVD rank compression & abliteration tools	Katman düşürme, SVD rank sıkıştırma ve abliterasyon araçları
+Layer → {}	Katman → {}
+Layer-by-layer held-out probe accuracy with 95% CI	%95 GA ile katman katman dışarıda bırakılmış yoklama doğruluğu
+Layout → Advanced	Yerleşim → Gelişmiş
+Layout → Simple	Yerleşim → Basit
+Learning guides → Off	Öğrenme rehberleri → Kapalı
+Learning guides → On	Öğrenme rehberleri → Açık
+Learns preference margin	Tercih marjını öğrenir
+Live Math Lab	Canlı Matematik Laboratuvarı
+Live Merge Topology	Canlı Birleştirme Topolojisi
+Live RAM breakdown	Canlı RAM dökümü
+Live SVD decay curves and effective rank of attention matrices W_Q and W_O	W_Q ve W_O attention matrislerinin canlı SVD sönümleme eğrileri ve etkin rankı
+Live Telemetry Ready	Canlı Telemetri Hazır
+Live Training Monitor	Canlı Eğitim İzleyicisi
+Live attention beams connecting context to each guess	Bağlamı her tahmine bağlayan canlı attention ışınları
+Live comparison of Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), and Burgers' exact viscous shock.	Fizik Bilgili Sinir Ağları (PINN), Fourier Nöral Operatörleri (FNO), Hamiltonian Ağları (HNN) ve Burgers'in tam viskoz şokunun canlı karşılaştırması.
+Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB	dB cinsinden canlı kayıp, gradyan ∂L/∂z, momentum güncellemesi ve kuantizasyon SQNR
+Live min/max, mean, std-dev & outlier histograms	Canlı min/maks, ortalama, std sapma ve aykırı değer histogramları
+Live monitor	Canlı izleyici
+Live node-and-wire trace of prompts, models, tools & verdicts	İstemlerin, modellerin, araçların ve kararların canlı düğüm-kablo izi
+Live pace changed	Canlı tempo değişti
+Live router probability paths from tokens to top-k experts	Token'lardan top-k uzmanlara giden canlı yönlendirici olasılık yolları
+Live scrolling waveform & mel-spectrogram visualization	Canlı kayan dalga formu ve mel-spektrogram görselleştirmesi
+Live state norm & decay half-life per recurrent channel	Tekrarlayan kanal başına canlı durum normu ve sönümleme yarı ömrü
+Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	100K+ satıra kadar canlı akışlı PCA, UMAP ve t-SNE projeksiyonları
+Live system telemetry, GPU accelerators, memory bandwidth, and local AI model capacity on this computer.	Bu bilgisayardaki canlı sistem telemetrisi, GPU hızlandırıcılar, bellek bant genişliği ve yerel yapay zeka model kapasitesi.
+Live · {} · {} watching	Canlı · {} · {} izleyici
+LoRA & alignment	LoRA ve hizalama
+LoRA A, B	LoRA A, B
+LoRA Adapter Toolkit	LoRA Adaptör Araç Takımı
+LoRA B·A	LoRA B·A
+Load	Yükle
+Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live.	Aynı anda birkaç kontrol noktası yükleyin, ortak bir istem gönderin ve hızı, kaliteyi ve KV önbelleğini canlı karşılaştırın.
+Loaded: {}	Yüklendi: {}
+Local AI Model Capacity	Yerel Yapay Zeka Model Kapasitesi
+Local fine-tuning	Yerel ince ayar
+Local vs cloud API break-even cost calculator	Yerel vs bulut API başabaş maliyet hesaplayıcısı
+Local-First Molecular & Genomics Studio	Yerel Öncelikli Moleküler ve Genomik Stüdyo
+Log₁₀ gradient norms and Δw/w ratios across every layer over time.	Zaman içinde her katmandaki log₁₀ gradyan normları ve Δw/w oranları.
+Loss & Validation Curves	Kayıp ve Doğrulama Eğrileri
+Lossless	Kayıpsız
+MEMORY BANDWIDTH	BELLEK BANT GENİŞLİĞİ
+MEMORY HEALTH	BELLEK SAĞLIĞI
+MODEL BLUEPRINT	MODEL PLANI
+MOE ROUTER	MOE YÖNLENDİRİCİ
+Mamba SSMs · RNNs · Diffusion ODEs	Mamba SSM'ler · RNN'ler · Difüzyon ODE'leri
+Map every attention head's role across all layers	Tüm katmanlardaki her attention başlığının rolünü haritalayın
+Markdown	Markdown
+Mass conserved: {} → {} (40 steps)	Kütle korundu: {} → {} (40 adım)
+Max shard size (optional)	Maksimum parça boyutu (isteğe bağlı)
+Measure Fidelity	Doğruluğu Ölç
+Measure accuracy, speed & reasoning on real tasks	Gerçek görevlerde doğruluğu, hızı ve akıl yürütmeyi ölçün
+Measure cosine similarity and nearest-neighbor words	Kosinüs benzerliğini ve en yakın komşu kelimeleri ölçün
+Measure faithfulness vs sparsity of discovered subgraphs	Keşfedilen alt grafların sadakat vs seyreklik oranını ölçün
+Measure fidelity	Doğruluğu ölç
+Measure which input words drove the final answer	Son yanıtı hangi girdi kelimelerinin belirlediğini ölçün
+Measurements captured on this machine	Bu makinede yakalanan ölçümler
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	Kuantize edilmiş sonraki token olasılık dağılımının tam hassasiyetli modelden ne kadar saptığını ölçer.
+Memory & Speed Breakdown	Bellek ve Hız Dökümü
+Memory budget: {} / {} committed · {} free now	Bellek bütçesi: {} / {} ayrılmış · {} şu an boşta
+Memory guard	Bellek koruması
+Merge & GGUF	Birleştir ve GGUF
+Merge Models	Modelleri Birleştir
+Merge algorithm	Birleştirme algoritması
+Merge, extract, or resize PEFT LoRA adapters	PEFT LoRA adaptörlerini birleştirin, çıkarın veya yeniden boyutlandırın
+Merged	Birleştirildi
+Merged W'	Birleştirilmiş W'
+Merged safetensors path…	Birleştirilmiş safetensors yolu…
+Metabolic peptide hormone	Metabolik peptit hormonu
+Metric Comparison	Metrik Karşılaştırması
+Metric Delta Diffs	Metrik Delta Farkları
+Mixed-Bit	Karma Bitli
+Model MRI 3-D edit	Model MR 3B düzenleme
+Model Merge Recipe	Model Birleştirme Tarifi
+ModelDive	ModelDive
+ModelDive CPU	ModelDive CPU
+Modify	Değiştir
+Multi-core SIMD CPU compute	Çok çekirdekli SIMD CPU hesaplama
+NPU Compute Array	NPU Hesaplama Dizisi
+NUMERICAL HEALTH	SAYISAL SAĞLIK
+Near-Lossless	Kayıpsıza Yakın
+Near-lossless Apple Silicon	Kayıpsıza yakın Apple Silicon
+Near-lossless · largest	Kayıpsıza yakın · en büyük
+Nearest-neighbor & influence matching against your dataset	Veri setinize karşı en yakın komşu ve etki eşleştirmesi
+Network & Training Recipe	Ağ ve Eğitim Tarifi
+Neural Engine Array	Neural Engine Dizisi
+Next-token sampling · Top-k · Routing	Sonraki token örnekleme · Top-k · Yönlendirme
+Next-word odds after "{}"	"{}" sonrası sonraki kelime olasılıkları
+No data open yet	Henüz açık veri yok
+No dataset mapped yet	Henüz eşlenmiş veri seti yok
+No dedicated GPU detected — running on multi-core CPU SIMD.	Adanmış GPU algılanmadı — çok çekirdekli CPU SIMD üzerinde çalışıyor.
+No discrete or integrated GPU detected; inference runs on CPU SIMD.	Ayrık veya tümleşik GPU algılanmadı; çıkarım CPU SIMD üzerinde çalışıyor.
+No extra models loaded yet	Henüz ek model yüklenmedi
+No gradient updates	Gradyan güncellemesi yok
+No language model open yet	Henüz açık dil modeli yok
+No recorded measurements yet	Henüz kayıtlı ölçüm yok
+No recordings match this filter	Bu filtreyle eşleşen kayıt yok
+No test cases yet — click + Add case above to build your eval suite.	Henüz test durumu yok — değerlendirme paketinizi oluşturmak için yukarıdaki + Durum ekle'ye tıklayın.
+Node Pipeline edit	Düğüm Hattı düzenleme
+Non-destructive weight edits with live before/after diff	Canlı öncesi/sonrası farkla tahribatsız ağırlık düzenlemeleri
+None attached	Ekli yok
+Normal	Normal
+Not detected	Algılanmadı
+Nothing to redo (⇧⌘Z)	Yinelenecek bir şey yok (⇧⌘Z)
+Nothing to undo (⌘Z)	Geri alınacak bir şey yok (⌘Z)
+Nudge behavior live without retraining a single weight	Tek bir ağırlığı bile yeniden eğitmeden davranışı canlı yönlendirin
+Observe how steering shifts probabilities across layers	Yönlendirmenin katmanlar boyunca olasılıkları nasıl kaydırdığını gözlemleyin
+One AdamW Training Step	Tek AdamW Eğitim Adımı
+One-click OpenAI-compatible local endpoint & MCP launch	Tek tıkla OpenAI uyumlu yerel uç nokta ve MCP başlatma
+One-click export to clean Markdown for Hugging Face	Hugging Face için temiz Markdown'a tek tıkla dışa aktarma
+One-click jump into Model MRI or Edit surgery	Model MR'ına veya Düzenleme cerrahisine tek tıkla geçiş
+Open 3-D Structure studio & pLDDT viewer	3B Yapı stüdyosunu ve pLDDT görüntüleyiciyi aç
+Open Ask AI panel	Yapay Zekaya Sor panelini aç
+Open Benchmark	Kıyaslamayı Aç
+Open Datasets 3-D	Veri Setleri 3B'yi Aç
+Open Fine-Tune & Train	İnce Ayar ve Eğitimi Aç
+Open Model (Full)	Modeli Aç (Tam)
+Open Model Zoo	Model Zoo'yu Aç
+Open Model…	Model Aç…
+Open Quantise & Convert	Kuantize Et ve Dönüştür'ü Aç
+Open a language model above to enable Estimate & Start.	Tahmin Et ve Başlat'ı etkinleştirmek için yukarıdan bir dil modeli açın.
+Open a language model and pick a dataset file to enable Estimate & Start.	Tahmin Et ve Başlat'ı etkinleştirmek için bir dil modeli açın ve bir veri seti dosyası seçin.
+Open a local GGUF / safetensors model or grab one from Model Zoo.	Yerel bir GGUF / safetensors modeli açın veya Model Zoo'dan bir tane alın.
+Open a model file or folder (⌘O)	Bir model dosyası veya klasörü açın (⌘O)
+Open a model to unlock {}	{} kilidini açmak için bir model açın
+Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	Ağırlıklar, normlar, örnekleme ve LoRA adaptörleri üzerinde doğrudan gerçek zamanlı Varsayımsal müdahaleler çalıştırmak için bir metin modeli açın.
+Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	Tam parametre formüllerini, FLOP değerlerini, ağırlık spektrumlarını ve Jakobiyen duyarlılığını hesaplamak için herhangi bir yerel modeli açın.
+Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB	Yerel biyo dosyalarını açın ve AlphaFold DB, RCSB PDB ve UniProtKB'ye göz atın
+Open your headset's browser, scan the QR code, or type the short local URL.	Başlığınızın tarayıcısını açın, QR kodunu tarayın veya kısa yerel URL'yi yazın.
+Opens with any model	Herhangi bir modelle açılır
+Operation	İşlem
+Optimisation & Info (2)	Optimizasyon ve Bilgi (2)
+Optimiser · Batch	Optimize Edici · Yığın
+Original full-precision model…	Orijinal tam hassasiyetli model…
+Original model files are never modified in place — ModelDive always writes a clean copy.	Orijinal model dosyaları asla yerinde değiştirilmez — ModelDive her zaman temiz bir kopya yazar.
+Original p(token)	Orijinal p(token)
+Other apps & OS	Diğer uygulamalar ve İS
+Other apps use most RAM — close tabs for big models	Diğer uygulamalar RAM'in çoğunu kullanıyor — büyük modeller için sekmeleri kapatın
+Output File	Çıktı Dosyası
+Output folder…	Çıktı klasörü…
+Output format	Çıktı biçimi
+Output path…	Çıktı yolu…
+Output: {}	Çıktı: {}
+Overlay Loss Curves	Kayıp Eğrilerini Üst Üste Bindir
+Oxygen transport globin	Oksijen taşıyıcı globin
+PARALLEL ENGINES	PARALEL MOTORLAR
+PDB · 1BNA (DNA Helix)	PDB · 1BNA (DNA Sarmalı)
+PDE Residual	PDE Artığı
+PDE collocation residuals, exact Fourier mode decay R_k, symplectic leapfrog vs explicit Euler energy drift, and dimensional homogeneity verification.	PDE kolokasyon artıkları, tam Fourier modu sönümlemesi R_k, simplektik leapfrog vs açık Euler enerji sapması ve boyutsal homojenlik doğrulaması.
+PDE error map (x vs t)	PDE hata haritası (x vs t)
+PEFT safetensors	PEFT safetensors
+PERPLEXITY SCAN	ŞAŞKINLIK TARAMASI
+PINN net	PINN ağı
+PRIVACY AUDIT	GİZLİLİK DENETİMİ
+PROCESSOR	İŞLEMCİ
+PROVENANCE & TRUST	KÖKEN VE GÜVEN
+PUBLICATION TABLES	YAYIN TABLOLARI
+Package & serve this model anywhere cleanly	Bu modeli temizce paketleyin ve her yerde sunun
+Parameter & FLOP equations	Parametre ve FLOP denklemleri
+Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	Parametre ve hassasiyet ayak izi dökümü (FP16, BF16, Q4_K)
+Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet, CSV, JSONL veya düz metin · sağ kutu satır sayısını sınırlar
+Patch Header	Başlığı Yama
+Pause, resume, or unload any model independently	Herhangi bir modeli bağımsız olarak duraklatın, sürdürün veya bellekten kaldırın
+Peak activation trace across your prompt tokens	İstem token'larınız boyunca tepe aktivasyon izi
+Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	Tepe bellek bant genişliği, yerel LLM'lerde token üretim hızının (tok/sn) üst sınırını belirler.
+Peak {}	Tepe {}
+Peak {} GB	Tepe {} GB
+Peak {}%	Tepe %{}
+Per-Tensor Mixed Precision Tuner	Tensör Bazlı Karma Hassasiyet Ayarlayıcısı
+Per-Tensor Sensitivity Map	Tensör Bazlı Duyarlılık Haritası
+Per-block compression error, speed (tok/s), and perplexity traces.	Blok başına sıkıştırma hatası, hız (tok/sn) ve şaşkınlık izleri.
+Per-layer compute & memory-bandwidth bottleneck breakdown	Katman bazlı hesaplama ve bellek bant genişliği darboğazı dökümü
+Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	Katman bazlı ortalama, yayılım ve ölü nöron (≤ 0) uyarı çubukları.
+Per-layer weight norm & dynamic range diagnostics	Katman bazlı ağırlık normu ve dinamik aralık tanıları
+Permissions & scopes	İzinler ve kapsamlar
+Permutation & control-baseline p-value verification	Permütasyon ve kontrol tabanı p-değeri doğrulaması
+Phylogenetic Tree (Neighbor-Joining / Newick)	Filogenetik Ağaç (Komşu Birleştirme / Newick)
+Physics & Symmetry (4)	Fizik ve Simetri (4)
+Physics-Informed AI Lab	Fizik Bilgili Yapay Zeka Laboratuvarı
+Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas.	Kayıp eğrilerini üst üste bindirmek ve tam metrik farklarını incelemek için soldan Çalıştırma A ve Çalıştırma B'yi seçin.
+Pick a local safetensors folder or .gguf file above	Yukarıdan yerel bir safetensors klasörü veya .gguf dosyası seçin
+Pick a model to inspect exact per-tensor sizes and memory estimates.	Tam tensör boyutlarını ve bellek tahminlerini incelemek için bir model seçin.
+Pick any two runs (A vs B) to plot training & validation curves on the same axes.	Eğitim ve doğrulama eğrilerini aynı eksenlerde çizmek için herhangi iki çalıştırmayı (A vs B) seçin.
+Pinpoint prompt phrases that cause wrong answers	Yanlış yanıtlara yol açan istem ifadelerini nokta atışı bulun
+Pinpoint the exact layer & token that flips the answer	Yanıtı tersine çeviren tam katmanı ve token'ı nokta atışı bulun
+Pinpoint where every millisecond & megabyte goes	Her milisaniyenin ve megabaytın nereye gittiğini nokta atışı bulun
+Pinpoint where hallucinations or late flips happen	Halüsinasyonların veya geç dönüşlerin nerede oluştuğunu nokta atışı bulun
+Plenty of headroom for local models	Yerel modeller için bolca boş alan var
+Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.	Parçaları birleştirmek için Girdi'yi çok parçalı bir klasöre yönlendirin veya Gelişmiş modunda bir parça sınırı (örn. 4G) girin.
+Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally.	Herhangi bir yerel ESM-2 safetensors klasörünü gösterin (config.json, model.safetensors, vocab.txt) — %100 yerel çalışır.
+Point, pinch, scale, and walk around live 3-D neural towers	Canlı 3B nöral kulelerin etrafında işaretleyin, kıstırın, ölçekleyin ve yürüyün
+Policy + LoRA (r={})	Politika + LoRA (r={})
+Predict residue contacts & mutational effects with ESM-2	ESM-2 ile kalıntı temaslarını ve mutasyon etkilerini tahmin edin
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	VR veya AR'a Gir'e basın. Tetik/kıstırma katmanları ve token'ları seçer; sol çubuk yürür, sağ döndürür.
+Probe Statistics	Yoklama İstatistikleri
+Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	Dağıtım öncesinde güvenliği ölçmek için modeli çekişmeli istemler, sınır testleri ve tutarlılık kontrolleriyle yoklayın.
+Profile a real model on this hardware	Bu donanımda gerçek bir modeli profilleyin
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	Herhangi bir nöronun token'lar genelindeki ateşleme örüntüsünü, en çok aktive eden bağlamları ve çıktı kelimeleri üzerindeki alt akış etkisini profilleyin.
+Profile, clean & export repeatable data recipes	Tekrarlanabilir veri tariflerini profilleyin, temizleyin ve dışa aktarın
+Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	Eş anlamlıların, konuların ve analojilerin gezilebilir kümeler oluşturması için sözlüğü ve gizli durumları 3B'ye yansıtın.
+Projection & Clustering	Projeksiyon ve Kümeleme
+Prompt Pair	İstem Çifti
+Prompt input…	İstem girişi…
+Prompt updated	İstem güncellendi
+Proteins	Proteinler
+Prune, ablate, merge or patch weights cleanly	Ağırlıkları temizce budayın, devre dışı bırakın, birleştirin veya yamalayın
+Q4_K / Q8_0 / FP16 · Numerical stability	Q4_K / Q8_0 / FP16 · Sayısal kararlılık
+Q4_K · Q8_0 · FP16 · BF16	Q4_K · Q8_0 · FP16 · BF16
+QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.	QuIP#, 2-bit GPU sıkıştırması için Hadamard dönüşleri + E8 kafes kodlaması kullanır.
+Quality Audit	Kalite Denetimi
+Quantify probability divergence on every branch	Her daldaki olasılık ıraksamasını sayısallaştırın
+Quantisation & Benchmarks	Kuantizasyon ve Kıyaslamalar
+Quantisation preset	Kuantizasyon ön ayarı
+Quantise a model	Bir modeli kuantize et
+Quantised .gguf / MLX / HF model…	Kuantize .gguf / MLX / HF modeli…
+Quantised model to verify…	Doğrulanacak kuantize model…
+Quantised q(token)	Kuantize q(token)
+Quantization savings preview for Q4, Q8 & FP16	Q4, Q8 ve FP16 için kuantizasyon tasarruf önizlemesi
+Query any PDB or UniProt ID	Herhangi bir PDB veya UniProt kimliğini sorgulayın
+RAM nearly full — prefer 4-bit or smaller models	RAM neredeyse dolu — 4-bit veya daha küçük modelleri tercih edin
+RECURRENT STATE	TEKRARLAYAN DURUM
+REDO STACK	YİNELEME YIĞINI
+RESIDUAL TRAJECTORY	ARTIK YÖRÜNGE
+REST · Bearer token	REST · Taşıyıcı token
+RNA-guided endonuclease	RNA güdümlü endonükleaz
+Rank layers and neurons by cosine match to your concept	Katmanları ve nöronları kavramınızla kosinüs eşleşmesine göre sıralayın
+Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers.	Karma Hassasiyetin zayıf katmanları koruyabilmesi için her attention ve MLP ağırlık matrisini RMS hatasına göre sıralar.
+Raw	Ham
+Read the model's evolving guess at every layer	Modelin her katmanda gelişen tahminini okuyun
+Ready to export	Dışa aktarmaya hazır
+Ready to train checklist	Eğitime hazır kontrol listesi
+Ready without a model	Modelsiz hazır
+Ready: {}	Hazır: {}
+Real scaling pilot runs & LR sweeps	Gerçek ölçekleme pilot çalıştırmaları ve LR taramaları
+Real-time 3-D constellation of every generated token	Üretilen her token'ın gerçek zamanlı 3B takımyıldızı
+Real-time power & energy per thousand generated tokens	Üretilen bin token başına gerçek zamanlı güç ve enerji
+Real-time training loss, validation evals, and cosine/linear LR schedule.	Gerçek zamanlı eğitim kaybı, doğrulama değerlendirmeleri ve kosinüs/doğrusal LR çizelgesi.
+Recent pass rates	Son geçme oranları
+Record activations across tokens and export animated heatmaps	Token'lar boyunca aktivasyonları kaydedin ve animasyonlu ısı haritaları dışa aktarın
+Record smooth fly-through videos for talks & papers	Sunumlar ve makaleler için akıcı uçuş videoları kaydedin
+Recorded Runs	Kayıtlı Çalıştırmalar
+Recorded automatically when you run	Çalıştırdığınızda otomatik olarak kaydedilir
+Redid: {}	Yinelendi: {}
+Redo: {}	Yinele: {}
+Redo: {} (⇧⌘Z)	Yinele: {} (⇧⌘Z)
+Refusal rate, leakage & consistency scoring breakdown	Reddetme oranı, sızıntı ve tutarlılık puanlama dökümü
+Rename / Strip	Yeniden Adlandır / Ayıkla
+Replay & scrub every run as it formed over time	Her çalıştırmayı zaman içinde oluştuğu haliyle yeniden oynatın ve gezinin
+Reproducible Recipes	Tekrarlanabilir Tarifler
+Reproducible measurements ready for Paper Figures	Makale Şekilleri için hazır tekrarlanabilir ölçümler
+Requirement: matching architecture	Gereksinim: eşleşen mimari
+Resized	Yeniden boyutlandırıldı
+Result Tables	Sonuç Tabloları
+Results save automatically to Paper Figures & Compare	Sonuçlar otomatik olarak Makale Şekilleri ve Karşılaştır'a kaydedilir
+Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	Gömme ve gradyanları herhangi bir model çıktısı veya hata durumuyla en güçlü hizalanan veri seti satırlarını getirin.
+RoPE Rotation	RoPE Dönüşü
+RoPE relativity · E(3) molecular GNNs	RoPE göreliliği · E(3) moleküler GNN'ler
+RoPE · Audio STFT · Neural Operators	RoPE · Ses STFT · Nöral Operatörler
+Rolling out the spectral operator and Hamiltonian orbits	Spektral operatör ve Hamiltonian yörüngeleri açılıyor
+Run (bf16): {}	Çalıştır (bf16): {}
+Run Audit	Denetimi Çalıştır
+Run LoRA Job	LoRA İşini Çalıştır
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	ModelDive'ın herhangi bir yerinde bir kıyaslama, üretim testi veya doğrusal yoklama çalıştırın — her sayı burada otomatik olarak biçimlendirilmiş tablolar, LaTeX ve Markdown olarak görünür.
+Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	Temiz ve bozulmuş bir istemi yan yana çalıştırın, ardından gerçek nedensel yolu izole etmek için aktivasyonları katman katman yamalayın.
+Run an A/B prompt test to record eval pass rates here.	Değerlendirme geçme oranlarını buraya kaydetmek için bir A/B istem testi çalıştırın.
+Run and step through 33 built-in bioinformatics algorithms	33 yerleşik biyoinformatik algoritmasını çalıştırın ve adım adım izleyin
+Run automatic parity check after every conversion	Her dönüştürmeden sonra otomatik eşlik kontrolü çalıştır
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	Tam token bazlı sapmayı ölçmek ve hangi katmanların hassasiyet kaybettiğini nokta atışı bulmak için her iki modeli aynı kalibrasyon metni üzerinde çalıştırın.
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	Her bulgu kaydedilerek halüsinasyon izlemeden devre keşfine kadar çok adımlı otomatik araştırmalar çalıştırın.
+Run multiple models side by side with RAM safety	RAM güvenliğiyle birden fazla modeli yan yana çalıştırın
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	Hassas dizilerin ezberlenip ezberlenmediğini sayısallaştırmak için ön ek çıkarma ve üyelik çıkarımı yoklamaları çalıştırın.
+Run readiness checklist	Hazırlık kontrol listesini çalıştır
+Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	Standartlaştırılmış kıyaslamaları ve özel değerlendirme setlerini yerel olarak çalıştırın; tok/sn, bellek ve doğruluğu yan yana izleyin.
+Run the model locally with full live telemetry	Modeli tam canlı telemetriyle yerel olarak çalıştırın
+Running on 127.0.0.1:{} · {} MCP session(s)	127.0.0.1:{} üzerinde çalışıyor · {} MCP oturumu
+Runtime Ready	Çalışma Zamanı Hazır
+SAFETY RED-TEAM	GÜVENLİK RED-TEAM
+SARS-CoV-2 Spike	SARS-CoV-2 Spike
+SAVED ACTIVITY LOG	KAYITLI ETKİNLİK GÜNLÜĞÜ
+SINGLE-NEURON PROFILE	TEKİL NÖRON PROFİLİ
+SMT / Hyper-Threading	SMT / Hyper-Threading
+SMT layout	SMT düzeni
+SPARSE FEATURES	SEYREK ÖZELLİKLER
+SPATIAL WEBXR	UZAMSAL WEBXR
+SUBWORD TOKENIZER	ALT KELİME TOKENLEŞTİRİCİ
+SVD Trim	SVD Kırpma
+SYMBOL INSPECTOR	SEMBOL DENETÇİSİ
+SYSTEM MEMORY	SİSTEM BELLEĞİ
+Safe Metadata & Tensor Edits	Güvenli Meta Veri ve Tensör Düzenlemeleri
+Safe file inspection — flags unsafe pickle opcodes before load	Güvenli dosya denetimi — yüklemeden önce güvenli olmayan pickle işlem kodlarını işaretler
+Saved file	Kayıtlı dosya
+Saves ~{}% RAM	~%{} RAM tasarrufu
+Scale α={} · <1% params	Ölçek α={} · <%1 parametre
+Scan QR or enter 4-digit code	QR kodunu tarayın veya 4 haneli kodu girin
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	İndüksiyon, Önceki-Token, Kopyalama ve Sink başlıklarını otomatik sınıflandırmak için tüm katmanları × başlıkları tek seferde tarayın.
+Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Anormallikleri, ölü kanalları ve kuantizasyon bantlarını tespit etmek için her ağırlık tensörünü hacimsel bir 3B MR dilim yığını olarak tarayın.
+Scan weights for NaNs, Infs, dead neurons & drift	Ağırlıkları NaN, Inf, ölü nöronlar ve sapma için tarayın
+Schema:	Şema:
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	Şaşkınlığı hesaplamak ve modelin güvenini tam olarak nerede kaybettiğini vurgulamak için herhangi bir belgeyi token bazlı puanlayın.
+Score every weight matrix on calibration text to rank error.	Hatayı sıralamak için kalibrasyon metni üzerinde her ağırlık matrisini puanlayın.
+Scrub any moment to inspect synced views together	Eşitlenmiş görünümleri birlikte incelemek için herhangi bir ana gezinin
+Search inside weights & activations by meaning	Ağırlıklar ve aktivasyonlar içinde anlama göre arama yapın
+Searchable tensor inventory with exact shapes and byte sizes	Tam şekil ve bayt boyutlarıyla aranabilir tensör envanteri
+See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	Çalıştırmadan önce mimari ailesini, parametre sayısını, hassasiyet dökümünü, bağlam penceresini ve tam RAM bütçesini görün.
+See every prompt, tool call, cache hit & dollar spent	Her istemi, araç çağrısını, önbellek isabetini ve harcanan doları görün
+See exact KV cache, disk-mapped weights, and live context scaling.	Tam KV önbelleğini, disk eşlemeli ağırlıkları ve canlı bağlam ölçeklendirmesini görün.
+See exactly how text splits into model tokens	Metnin model token'larına tam olarak nasıl bölündüğünü görün
+See which earlier words each token looks back at	Her token'ın hangi önceki kelimelere baktığını görün
+See which exact layer first recalls a fact or answer	Bir olguyu veya yanıtı ilk olarak tam hangi katmanın hatırladığını görün
+See which words a neuron boosts or suppresses	Bir nöronun hangi kelimeleri güçlendirdiğini veya bastırdığını görün
+See which words surprise the model most	Hangi kelimelerin modeli en çok şaşırttığını görün
+Select 1 or 2 runs from the ledger	Defterden 1 veya 2 çalıştırma seçin
+Select adapter or fine-tuned model…	Adaptör veya ince ayarlı model seçin…
+Select folder or safetensors…	Klasör veya safetensors seçin…
+Selected: {}	Seçilen: {}
+Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	Her hareketin masaüstünüzle eşitlenmesi için yerel Wi-Fi veya USB üzerinden kurulumsuz bir WebXR odası sunun.
+Server offline · Localhost only	Sunucu çevrimdışı · Yalnızca localhost
+Shard Merge & Split	Parça Birleştirme ve Bölme
+Share of positions where both models pick the exact same most-likely next token.	Her iki modelin de tam olarak aynı en olası sonraki token'ı seçtiği konumların oranı.
+Shared memory	Paylaşılan bellek
+Show all {} capabilities ▾	Tüm {} yeteneği göster ▾
+Show fewer capabilities ▴	Daha az yetenek göster ▴
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	Denetimlerin veya terimlerin üzerine gelindiğinde kayan ipuçlarını, ⓘ yardım kartlarını ve sözlük pencerelerini göster.
+Show hover explanations and tooltips	Üzerine gelme açıklamalarını ve ipuçlarını göster
+Showing first {} of {} physical cores.	{} fiziksel çekirdeğin ilk {} tanesi gösteriliyor.
+Side-by-Side Comparator	Yan Yana Karşılaştırıcı
+Side-by-side branching outputs from a single prompt	Tek bir istemden yan yana dallanan çıktılar
+Side-by-side streaming outputs with live tok/s telemetry	Canlı tok/sn telemetrisiyle yan yana akışlı çıktılar
+Sidebar filter → {}	Kenar çubuğu filtresi → {}
+Singular Value Spectra	Tekil Değer Spektrumları
+Size Shrink	Boyut Küçültme
+Smaller gap between p and q = higher fidelity & lower KL divergence.	p ve q arasındaki daha küçük fark = daha yüksek doğruluk ve daha düşük KL ıraksaması.
+Smallest footprint · lower fidelity	En küçük ayak izi · daha düşük doğruluk
+Smooth	Yumuşak
+Source & Encoder	Kaynak ve Kodlayıcı
+Source Weights	Kaynak Ağırlıklar
+Sparse dictionary spike view across active concepts	Etkin kavramlar genelinde seyrek sözlük tepe görünümü
+Spectral Wave · FNO	Spektral Dalga · FNO
+Split Shards	Parçaları Böl
+Split view → {}	Bölünmüş görünüm → {}
+Spot attention, MLP, MoE, conv & recurrence topologies	Attention, MLP, MoE, evrişim ve tekrarlama topolojilerini tespit edin
+Spot mislabeled training rows driving test-time errors	Test zamanı hatalarına yol açan yanlış etiketlenmiş eğitim satırlarını yakalayın
+Spot multilingual alignment and token geometry	Çok dilli hizalamayı ve token geometrisini tespit edin
+Spot split-word glitches that confuse arithmetic or spelling	Aritmetiği veya yazımı karıştıran bölünmüş kelime hatalarını yakalayın
+Standard	Standart
+Start Training →	Eğitimi Başlat →
+Start a Recipe Run →	Bir Tarif Çalıştırması Başlat →
+Start an LLM Fine-tune →	Bir LLM İnce Ayarı Başlat →
+Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	Gerçek zamanlı kayıp, katman gradyanları, ölü nöron çubukları ve örnek üretimleri canlı izlemek için herhangi bir Tarif veya İnce Ayar çalıştırması başlatın.
+Start screen changed	Başlangıç ekranı değişti
+Starter architectures	Başlangıç mimarileri
+Starting WebXR server…	WebXR sunucusu başlatılıyor…
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio başsız bir yardımcı başlatır; HTTP doğrudan bu açık pencereye bağlanır. Kopyala, etkin token'ınızı otomatik olarak ekler.
+Step inside your AI models in VR or passthrough AR	VR veya geçişli AR'da yapay zeka modellerinizin içine adım atın
+Step-by-Step Training & LoRA	Adım Adım Eğitim ve LoRA
+Step-by-step interpretability & audit playbooks	Adım adım yorumlanabilirlik ve denetim rehberleri
+Step-by-step loss, learning rate, and validation metrics saved every step.	Adım adım kayıp, öğrenme oranı ve doğrulama metrikleri her adımda kaydedilir.
+Streamable HTTP · stdio: modeldive mcp	Akışlı HTTP · stdio: modeldive mcp
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	Tensör bazlı doğrudan diske aktarır — tam model ağırlıklarını asla RAM'e yüklemez.
+Stress-test jailbreaks, refusals & robustness	Jailbreak'leri, reddetmeleri ve dayanıklılığı stres testine sokun
+Structured adversarial & prompt-injection test suites	Yapılandırılmış çekişmeli ve istem enjeksiyonu test paketleri
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	3-bit altı sıkıştırmayı en üst düzeye çıkarır — Gelişmiş modda bir Önem Matrisi kullanın.
+Supported Local Formats	Desteklenen Yerel Biçimler
+Supported checks:	Desteklenen kontroller:
+Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	CSV, TSV, JSONL, Parquet, Arrow ve HF/Kaggle veri setlerini destekler
+Swap activations to prove what causes an answer	Bir yanıta neyin yol açtığını kanıtlamak için aktivasyonları değiştirin
+Sweet Spot	İdeal Nokta
+Sweet-spot LLM	İdeal LLM
+Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights.	Açıklama derinliğini değiştirmek için yukarıdan Başlangıç / Orta / Uzman seçin veya canlı ağırlıkları bağlamak için bir model açın.
+Switch layers & heads to spot copy, induction, and syntax	Kopyalama, indüksiyon ve sözdizimini yakalamak için katmanları ve başlıkları değiştirin
+Symplectic	Simplektik
+Synchronized playhead drives every companion view together	Eşzamanlı oynatma başlığı tüm yardımcı görünümleri birlikte sürer
+Syncs live with VR / WebXR headsets in one click	Tek tıkla VR / WebXR başlıklarıyla canlı eşitlenir
+System Readiness	Sistem Hazırlığı
+TIME-SERIES REPLAY	ZAMAN SERİSİ TEKRARI
+TOKEN ATTRIBUTION	TOKEN ATFI
+TPU (Tensor Processing Unit)	TPU (Tensör İşleme Birimi)
+TPU + GPU Ready	TPU + GPU Hazır
+TPU Matrix Array	TPU Matris Dizisi
+TPU Ready (v2–v6e · Coral)	TPU Hazır (v2–v6e · Coral)
+TRAJECTORIES & HORIZONS	YÖRÜNGELER VE UFUKLAR
+Tags every fact as Measured, From Files, Claimed, or Missing	Her olguyu Ölçülen, Dosyalardan, İddia Edilen veya Eksik olarak etiketler
+Target device	Hedef cihaz
+Target layers	Hedef katmanlar
+Target precision	Hedef hassasiyet
+Target ready: {} · {}	Hedef hazır: {} · {}
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	ModelDive'a hedef cihazınızı, zaman bütçenizi ve veri seti boyutunuzu söyleyin — otomatik olarak bir mimari ve tarif seçer.
+Tensor shapes, residual dims, and memory estimates are valid.	Tensör şekilleri, artık boyutları ve bellek tahminleri geçerli.
+Tensor → {}	Tensör → {}
+Test contrastive pairs (e.g. formal vs casual)	Karşıtsal çiftleri test edin (örn. resmi vs gündelik)
+Test layer skips, temperature shifts, and token edits	Katman atlamalarını, temperature kaymalarını ve token düzenlemelerini test edin
+Test what concepts are linearly readable per layer	Katman başına hangi kavramların doğrusal olarak okunabilir olduğunu test edin
+Test your new PEFT adapter live with zero reload	Yeni PEFT adaptörünüzü sıfır yeniden yüklemeyle canlı test edin
+Tetrameric heme complex	Tetramerik hem kompleksi
+Theme → {}	Tema → {}
+This run has no recorded nodes yet. Choose a sample trace below to explore:	Bu çalıştırmada henüz kayıtlı düğüm yok. Keşfetmek için aşağıdan bir örnek iz seçin:
+Tight	Sıkı
+Time t	Zaman t
+Tiny / 1B (LoRA)	Mini / 1B (LoRA)
+Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	İpucu: SLERP 2 modelli harmanlarda ağırlık normlarını iyi korur; TIES/DARE ise 3+ görev modelinde öne çıkar.
+Token Hidden x	Token Gizli x
+Token Replay & GIF Export	Token Tekrarı ve GIF Dışa Aktarma
+Token cache savings, latency breakdown, and session cost	Token önbellek tasarrufu, gecikme dökümü ve oturum maliyeti
+Token → #{}	Token → #{}
+Token-to-audio timestamp alignment for Whisper & TTS	Whisper ve TTS için token-ses zaman damgası hizalaması
+Top-1 Token Match (> 95% = Crisp)	Top-1 Token Eşleşmesi (> %95 = Keskin)
+Trace end-to-end sub-networks behind a skill	Bir becerinin arkasındaki uçtan uca alt ağları izleyin
+Trace how representations evolve over time	Temsillerin zaman içinde nasıl evrildiğini izleyin
+Trace the full layer-by-layer network graph	Tam katman katman ağ grafını izleyin
+Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization.	Her kelime için hangi top-k uzmanların aktive olduğunu izleyin, yük dengesizliğini tespit edin ve alan uzmanlaşmasını keşfedin.
+Track entropy spikes when the model hesitates	Model tereddüt ettiğinde entropi sıçramalarını izleyin
+Track how concepts separate as training steps progress	Eğitim adımları ilerledikçe kavramların nasıl ayrıştığını izleyin
+Track how weights and losses evolve across checkpoints	Kontrol noktaları boyunca ağırlıkların ve kayıpların nasıl evrildiğini izleyin
+Train BPE Tokeniser	BPE Tokenleştirici Eğit
+Train Tokeniser	Tokenleştirici Eğit
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	Derleminize göre ayarlanmış özel bir bayt düzeyinde BPE tokenizer.json eğitin.
+Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	Duygu, doğruluk veya sözdiziminin nerede ayrışabilir hale geldiğini ölçmek için gizli durumlar üzerinde anlık doğrusal yoklamalar eğitin.
+Train this design	Bu tasarımı eğit
+Trainable A × B (r={})	Eğitilebilir A × B (r={})
+Training & LoRA curves	Eğitim ve LoRA eğrileri
+Training Blueprint & Pre-Run Check	Eğitim Planı ve Çalıştırma Öncesi Kontrol
+Training hyperparameters & objectives	Eğitim hiperparametreleri ve amaçları
+Training std	Eğitim std
+Trains locally	Yerel olarak eğitir
+Turn discovered directions straight into steering vectors	Keşfedilen yönleri doğrudan yönlendirme vektörlerine dönüştürün
+Turn on headset mode	Başlık modunu aç
+Two-way sync: click in VR and desktop views follow instantly	İki yönlü eşitleme: VR'da tıklayın, masaüstü görünümleri anında takip etsin
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	Herhangi bir istem yazın ve her adımda attention yayları ile sonraki token olasılıkları güncellenirken aktivasyonların 3B uzayda yörüngeye girmesini izleyin.
+UNDO STACK (CLICK TO REVERT)	GERİ AL YIĞINI (GERİ ALMAK İÇİN TIKLAYIN)
+Ubiquitin	Ubikuitin
+Ultra-Tiny	Ultra Mini
+Ultra-high 0.54 Å crystal	Ultra yüksek 0.54 Å kristal
+Undid: {}	Geri alındı: {}
+Undo: {}	Geri al: {}
+Undo: {} (⌘Z)	Geri al: {} (⌘Z)
+UniProtKB Search	UniProtKB Arama
+Unified Memory	Birleşik Bellek
+Unified SoC · Shared CPU/GPU memory	Birleşik SoC · Paylaşılan CPU/GPU belleği
+Units check (M, L, T)	Birim kontrolü (M, L, T)
+Universal	Evrensel
+Unknown	Bilinmeyen
+Unrated	Derecelendirilmemiş
+Up to 14B (Q4_K_M) · 8B (Q8_0)	14B (Q4_K_M) · 8B (Q8_0) değerine kadar
+Up to 14B – 32B (QLoRA)	14B – 32B (QLoRA) değerine kadar
+Up to 32B (Q4_K_M) · 14B (Q8_0)	32B (Q4_K_M) · 14B (Q8_0) değerine kadar
+Up to 3B (Q4_K_M)	3B (Q4_K_M) değerine kadar
+Up to 3B (QLoRA)	3B (QLoRA) değerine kadar
+Up to 70B (Q4_K_M) · 32B (Q8_0)	70B (Q4_K_M) · 32B (Q8_0) değerine kadar
+Up to 7B (QLoRA)	7B (QLoRA) değerine kadar
+Up to 7B – 14B (QLoRA)	7B – 14B (QLoRA) değerine kadar
+Up to 8B (Q4_K_M) · 3B (Q8_0)	8B (Q4_K_M) · 3B (Q8_0) değerine kadar
+Upgrade sensitive tensors individually for hybrid precision	Hibrit hassasiyet için hassas tensörleri tek tek yükseltin
+VISION & DIFFUSION	GÖRÜNTÜ VE DİFÜZYON
+VRAM allocation	VRAM ayırma
+Verified copy	Doğrulanmış kopya
+Verify checkpoint integrity, lineage & fingerprints	Kontrol noktası bütünlüğünü, soyunu ve parmak izlerini doğrulayın
+Verify faithfulness with causal perturbation checks	Nedensel bozma kontrolleriyle sadakati doğrulayın
+Very High	Çok Yüksek
+Views you visit are saved automatically so you can jump back across sessions.	Oturumlar arasında geri dönebilmeniz için ziyaret ettiğiniz görünümler otomatik olarak kaydedilir.
+Viral surface glycoprotein	Viral yüzey glikoproteini
+Viscosity ν	Viskozite ν
+Visited	Ziyaret Edildi
+Visual	Görsel
+Visual architecture studio & live costs	Görsel mimari stüdyosu ve canlı maliyetler
+Visual gradient & weight-delta map across model layers	Model katmanları boyunca görsel gradyan ve ağırlık-delta haritası
+Visual patch-grid heatmap over your input image	Girdi görseliniz üzerinde görsel yama-ızgara ısı haritası
+Visualise Neighbor-Joining & Newick phylogenetic trees	Komşu Birleştirme ve Newick filogenetik ağaçlarını görselleştirin
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	Tekrarlayan ve durum uzayı modellerinin geçmiş token'ları sabit boyutlu sönümlenen gizli durum matrislerine nasıl katladığını görselleştirin.
+Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	Çok adımlı yapay zeka ajanı çalıştırmalarını canlı bir düğüm grafı olarak görselleştirin, izleri yeniden oynatın, istem A/B testleri çalıştırın ve değerlendirme paketlerini puanlayın.
+Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	Olasılıksal tahmin yelpazelerini, 3B kayıp çanaklarını ve kontrol noktasından kontrol noktasına öğrenme eğrilerini görselleştirin.
+Visualize waveforms, spectrograms & speech models	Dalga formlarını, spektrogramları ve konuşma modellerini görselleştirin
+WALK-IN 3-D TOWER	İÇİNE GİRİLEN 3B KULE
+WEIGHT SURGERY	AĞIRLIK CERRAHİSİ
+WEIGHT TENSORS	AĞIRLIK TENSÖRLERİ
+Walk inside the entire neural network in 3-D	Tüm sinir ağının içinde 3B olarak yürüyün
+Walk, pinch & inspect in 3-D	3B olarak yürüyün, kıstırın ve inceleyin
+Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	AdamW ağırlıklarının 40 adımda dönüşümünü izleyin ve LoRA rank r / α değerini ayarlayın
+Watch Mixture-of-Experts pick specialists per token	Mixture-of-Experts'in token başına uzman seçmesini izleyin
+Watch SSM / Mamba memory states compress history	SSM / Mamba bellek durumlarının geçmişi sıkıştırmasını izleyin
+Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	Sabit istemli metnin iyileşmesini izleyin veya doğrulama doğruluğunu ve kayıtlı ağırlıkları inceleyin.
+Watch gradients, loss curves & representations form	Gradyanların, kayıp eğrilerinin ve temsillerin oluşumunu izleyin
+Watch messages pass across nodes & layers live	Mesajların düğümler ve katmanlar arasında canlı geçişini izleyin
+Watch tokens, attention & guesses light up live	Token'ların, attention ve tahminlerin canlı aydınlanmasını izleyin
+Wave profile after 40 spectral steps	40 spektral adım sonrası dalga profili
+Waves & Geometry (3)	Dalgalar ve Geometri (3)
+WebXR · Zero App Install	WebXR · Uygulama Kurulumu Yok
+Weight Editor recipe	Ağırlık Düzenleyici tarifi
+Weights stream from disk via mmap, so even oversized models can open slowly.	Ağırlıklar diskten mmap aracılığıyla aktarılır, bu nedenle çok büyük modeller bile yavaşça açılabilir.
+What-If Sampling & Norm ε	Varsayımsal Örnekleme ve Norm ε
+Whole-Model Mathematics	Tüm Model Matematiği
+Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR	Meta Quest, Apple Vision Pro, Android XR, Pico ve PC VR'da çalışır
+Works seamlessly on Mamba, RWKV, and hybrid models	Mamba, RWKV ve hibrit modellerde sorunsuz çalışır
+Workspace personalisation	Çalışma alanı kişiselleştirme
+Workspace settings updated	Çalışma alanı ayarları güncellendi
+Workstation	İş İstasyonu
+Write Cast Copy	Dönüştürülmüş Kopya Yaz
+Write output files at given paths	Çıktı dosyalarını verilen yollara yaz
+Writes a standalone merged safetensors model with the LoRA adapter baked in.	LoRA adaptörü içine işlenmiş bağımsız bir birleştirilmiş safetensors modeli yazar.
+Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	Standart Hugging Face PEFT adapter_model.safetensors + adapter_config.json dosyalarını yazar.
+W·x + s·B·A·x	W·x + s·B·A·x
+X-Ray / Cryo-EM	X-Işını / Cryo-EM
+Zero-RAM Streaming File Pipeline	Sıfır RAM Akışlı Dosya Hattı
+Zero-calibration bitsandbytes	Sıfır kalibrasyonlu bitsandbytes
+Zero-latency USB cable mode (Quest & Android XR)	Sıfır gecikmeli USB kablo modu (Quest ve Android XR)
+e.g. 2G or 4G	örn. 2G veya 4G
+model folder or empty = auto	model klasörü veya boş = otomatik
+needs language model	dil modeli gerekir
+no key needed locally	yerel olarak anahtar gerekmez
+p53 Tumor Suppressor	p53 Tümör Baskılayıcı
+pathA:0.5, pathB:0.5	yolA:0.5, yolB:0.5
+token (run)	token (çalıştır)
+vLLM / PyTorch	vLLM / PyTorch
+{} Efficiency (E)	{} Verimlilik (E)
+{} GB usable	{} GB kullanılabilir
+{} Low-Power (LP)	{} Düşük Güç (LP)
+{} Low-Rank Adapter Pipeline	{} Düşük Ranklı Adaptör Hattı
+{} Performance (P)	{} Performans (P)
+{} Preference Alignment Pipeline	{} Tercih Hizalama Hattı
+{} Standard (C)	{} Standart (C)
+{} active	{} etkin
+{} available	{} kullanılabilir
+{} clusters	{} küme
+{} cores	{} çekirdek
+{} cores ({}T)	{} çekirdek ({}T)
+{} cores · {} s	{} çekirdek · {} sn
+{} datasets	{} veri seti
+{} free	{} boş
+{} guide	{} rehberi
+{} installed · {} used · {} available right now	{} kurulu · {} kullanılıyor · {} şu an kullanılabilir
+{} of weights customised	ağırlıkların {} kadarı özelleştirildi
+{} physical cores	{} fiziksel çekirdek
+{} physical cores ({} performance + {} efficiency) · {} threads	{} fiziksel çekirdek ({} performans + {} verimlilik) · {} iş parçacığı
+{} physical cores ({}P + {}E + {}LP) · {} threads	{} fiziksel çekirdek ({}P + {}E + {}LP) · {} iş parçacığı
+{} physical cores · {} logical threads	{} fiziksel çekirdek · {} mantıksal iş parçacığı
+{} physical · {} logical threads	{} fiziksel · {} mantıksal iş parçacığı
+{} shader clusters	{} gölgelendirici kümesi
+{} thread(s)	{} iş parçacığı
+{} with {} ({}, lr={})	{} ile {} ({}, lr={})
+ν = {} · exact shock residual {} (central differences)	ν = {} · tam şok artığı {} (merkezi farklar)
+ν = {} · residual {} — drag Viscosity to sharpen or smooth the shock.	ν = {} · artık {} — şoku keskinleştirmek veya yumuşatmak için Viskoziteyi sürükleyin.
+✓ All units match	✓ Tüm birimler eşleşiyor
+✓ Fits	✓ Sığar
+✕ OOM	✕ OOM
+✕ Units disagree	✕ Birimler uyuşmuyor
+✦ Auto-Recommend	✦ Otomatik Öner
+✦ Load Offline Demo (Protein & DNA)	✦ Çevrimdışı Demoyu Yükle (Protein ve DNA)
+✦ Recommend Best Design	✦ En İyi Tasarımı Öner

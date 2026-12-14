@@ -10279,3 +10279,1003 @@ You're all set — make ModelDive yours	Всё готово — настройт
 Scroll left	Прокрутить влево
 Scroll right	Прокрутить вправо
 Open a model file or load the instant offline demo to explore this view right away.	Откройте файл модели или загрузите мгновенное офлайн-демо, чтобы сразу изучить этот экран.
+0% weights modified	0% весов изменено
+1 tensor at a time	По 1 тензору за раз
+1. Base language model	1. Базовая языковая модель
+1. Data	1. Данные
+1. Network & Optimiser	1. Сеть и оптимизатор
+1. Token Embedding (h₀)	1. Эмбеддинг токенов (h₀)
+100% private on-device streaming with token logprobs	100% приватная локальная генерация с logprobs токенов
+2. Network	2. Сеть
+2. RMSNorm (x̂)	2. RMSNorm (x̂)
+2. Training Dataset	2. Обучающий датасет
+2. Training dataset	2. Обучающий датасет
+3-D SEMANTIC MAP	3D-СЕМАНТИЧЕСКАЯ КАРТА
+3-D Scans & Headset Sync	3D-сканы и синхронизация шлема
+3-D UMAP SPACE	3D-ПРОСТРАНСТВО UMAP
+3-D WEIGHT MRI	3D-МРТ ВЕСОВ
+3-D World edit	Редактирование 3D-мира
+3-D scene edit	Редактирование 3D-сцены
+3-D structure edit	Редактирование 3D-структуры
+3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.	3-bit вмещает крупные модели на 8–12 ГБ; для лучшего качества используйте с imatrix.
+3. Estimate & Monitor	3. Оценка и мониторинг
+3. Optimise	3. Оптимизация
+3. Probe memory & speed	3. Замер памяти и скорости
+3. Q · K · V Projections	3. Проекции Q · K · V
+4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	4-bit каталог Hugging Face для transformers, vLLM и ModelDive.
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	4-bit Q4_K_M — выбор №1 на каждый день: на ~70% меньше при минимальной потере качества.
+4. Attention Mix (A · V)	4. Смешивание Attention (A · V)
+4. Telemetry	4. Телеметрия
+5-bit balances sharp reasoning with ~3× smaller model files.	5-bit балансирует точность рассуждений и ~3× меньший размер файлов.
+5. SwiGLU Feed-Forward	5. Прямой слой SwiGLU
+6-Stage Transformer Layer Walk	6-этапный разбор слоя трансформера
+6-bit is ideal for coding & math models when you want extra precision.	6-bit идеален для моделей кода и математики, когда нужна повышенная точность.
+6. Layer Output (y = h₀ + Δ)	6. Выход слоя (y = h₀ + Δ)
+7-Step Model Design Roadmap	7-шаговый план проектирования модели
+7-step guided wizard & auto-recommender	7-шаговый мастер и автоподбор параметров
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	8-bit каталог Hugging Face — идеально для быстрого инференса на GPU в vLLM / SGLang.
+8-bit keeps almost identical outputs while cutting RAM nearly in half.	8-bit сохраняет почти идентичный вывод, вдвое снижая расход ОЗУ.
+95% CI & permutation p-values	95% ДИ и перестановочные p-значения
+A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	Готовый к публикации раздел «Методы и результаты», собранный из записанных запусков. Пополняется автоматически по мере выполнения бенчмарков, зондов и оценок.
+ACTIVATION STEERING	УПРАВЛЕНИЕ АКТИВАЦИЯМИ
+AI 3-D	ИИ 3D
+AUDIO & SPECTRUM	АУДИО И СПЕКТР
+Ablate or boost individual neurons to verify function	Подавляйте или усиливайте отдельные нейроны для проверки их роли
+Access Hub & hosted inference	Доступ к Hub и облачному инференсу
+Activation Health Monitor	Монитор здоровья активаций
+Activation-aware · vLLM / TGI	С учётом активаций · vLLM / TGI
+Active / tok: {}	Активно / токен: {}
+Active token:	Активный токен:
+Adapter Blueprint & Pre-Run Check	Схема адаптера и предпроверка
+Adapter Matrix Blueprint	Схема матриц адаптера
+Add Built-in Demo Model	Добавить встроенную демо-модель
+Add case	Добавить кейс
+Add open model	Добавить открытую модель
+Adjust temperature, top-p, system prompt, and context	Настройте температуру, top-p, системный промпт и контекст
+Admin	Администрирование
+After fine-tuning completes	После завершения дообучения
+Align DNA, RNA, or protein sequences with interactive DP tracing	Выравнивайте последовательности ДНК, РНК и белков с интерактивной трассировкой ДП
+Aligned Adapter	Выровненный адаптер
+All (13)	Все (13)
+All architecture checks passed	Все проверки архитектуры пройдены
+All cores	Все ядра
+All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM.	Объединяемые модели должны иметь одинаковое число слоёв и скрытых размерностей. Потоковая обработка по тензорам вмещает слияние 70B в ОЗУ ноутбука.
+AlphaFold · GFP (P42212)	AlphaFold · GFP (P42212)
+AlphaFold · Hemoglobin (P68871)	AlphaFold · Гемоглобин (P68871)
+AlphaFold · Insulin (P01308)	AlphaFold · Инсулин (P01308)
+AlphaFold · Spike (P0DTC2)	AlphaFold · Spike (P0DTC2)
+AlphaFold · p53 (P04637)	AlphaFold · p53 (P04637)
+Amino Acid Sequence	Аминокислотная последовательность
+App CPU	CPU приложения
+App memory	Память приложения
+Apple GPU	Apple GPU
+Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration.	MLX 4-bit для Apple Silicon — ~4× компактнее с ускорением Metal на единой памяти.
+Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy.	Нативный MLX 8-bit для Apple Silicon — быстрые ядра Metal с точностью, близкой к оригиналу.
+Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately.	Применяйте обратимые правки весов — прунинг слоёв, снижение ранга, направленную абляцию или слияние LoRA — и сразу тестируйте.
+Architecture Designer edit	Редактирование в конструкторе архитектуры
+Architecture Flow · {}	Поток архитектуры · {}
+Ask AI about this screen	Спросить ИИ об этом экране
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	Спросите ассистента (⌘J), чтобы наблюдать промпты, вызовы инструментов, попадания в кэш и затраты в реальном времени — или откройте пример трассировки:
+Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · Эмбеддинги
+Audit tensors, weights, safety & benchmark health	Аудит тензоров, весов, безопасности и бенчмарков
+Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	Проверьте численную устойчивость каждого тензора для выявления битых чекпоинтов, взрывающихся норм и плохой квантизации.
+Auditable provenance report for reproducible research	Проверяемый отчёт о происхождении для воспроизводимых исследований
+Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)	Автоопределение Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) и Coral Edge TPU (PCIe / USB)
+Auto-grouped by evaluation type	Автогруппировка по типу оценки
+Auto-populates hardware metrics and benchmark tables	Автозаполнение метрик оборудования и таблиц бенчмарков
+Automated NaN, Inf, zero-row, and extreme-outlier checks	Автопроверка на NaN, Inf, нулевые строки и экстремальные выбросы
+Automated calibration, red-team, and quantization checks	Автопроверки калибровки, ред-тиминга и квантизации
+Automated edge-pruning circuit graph across layers	Автоматический граф контура с прунингом рёбер по слоям
+Automatic RAM & VRAM pre-check prevents out-of-memory crashes	Предварительная проверка ОЗУ и видеопамяти предотвращает вылеты из-за нехватки памяти
+Automatic detection of induction & attention-sink heads	Автоопределение голов индукции и attention-sink
+Automatic fidelity parity check enabled after export	Автоматическая проверка паритета точности после экспорта
+Automatic k-means / HDBSCAN clustering & near-duplicate detection	Автокластеризация k-means / HDBSCAN и поиск почти полных дубликатов
+Available now	Доступно сейчас
+B-DNA Double Helix	Двойная спираль B-ДНК
+BENCHMARKS & EVALS	БЕНЧМАРКИ И ОЦЕНКИ
+BLOCKS	БЛОКИ
+Back (⌘[)	Назад (⌘[)
+Back to Quantise	Назад к квантизации
+Back to {} (⌘[)	Назад к {} (⌘[)
+Backprop · Gradients · AdamW	Backprop · Градиенты · AdamW
+Base FP16 / BF16 model…	Базовая модель FP16 / BF16…
+Base W	Базовая W
+Base model (for TIES / DARE / Task)	Базовая модель (для TIES / DARE / Task)
+Base vs Tuned	Базовая и дообученная
+Base weights ready for low-rank adapters	Базовые веса готовы для низкоранговых адаптеров
+Beginner-friendly walkthrough of backprop & LoRA updates	Понятный разбор обратного распространения и обновлений LoRA
+Best everyday balance (recommended)	Оптимальный баланс на каждый день (рекомендуется)
+Beta-barrel fluorescent tag	Флуоресцентная метка типа бета-бочонок
+Blend two or more models with Linear, SLERP, TIES or DARE	Смешивайте две и более моделей методами Linear, SLERP, TIES или DARE
+Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	Ветвите промпты, меняйте температуру, отключайте слои и сравнивайте контрфактические генерации бок о бок.
+Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	Разбор задержки prefill и decode, загрузки шины памяти и узких мест вычислений по слоям на вашем железе.
+Browse Datasets view →	Открыть раздел «Датасеты» →
+Browse Input Model…	Выбрать входную модель…
+Browse all registry building blocks	Обзор всех строительных блоков реестра
+Browse every tensor's shape, dtype & distribution	Просмотр формы, типа данных и распределения каждого тензора
+Browse genomic reference tracks, aligned reads & variants	Просмотр референсных геномных треков, выровненных ридов и вариантов
+Browse model file…	Выбрать файл модели…
+Build from scratch	Собрать с нуля
+Built-in MMLU, GSM8K, HumanEval & custom task suites	Встроенные наборы MMLU, GSM8K, HumanEval и пользовательские задачи
+Bump sensitive layers	Повысить точность чувствительных слоёв
+Burgers shocks · Navier–Stokes · FNO	Скачки Бюргерса · Навье–Стокс · FNO
+Burgers' Equation · Interactive Shock Wave	Уравнение Бюргерса · Интерактивная ударная волна
+CAUSAL ATTENTION	КАУЗАЛЬНЫЙ ATTENTION
+CAUSAL CIRCUITS	КАУЗАЛЬНЫЕ КОНТУРЫ
+CAUSAL PATCHING	КАУЗАЛЬНЫЙ ПАТЧИНГ
+CLEAN & PROFILE	ОЧИСТКА И ПРОФИЛЬ
+CONCEPT RADAR	РАДАР КОНЦЕПТОВ
+COUNTERFACTUAL LAB	КОНТРФАКТИЧЕСКАЯ ЛАБОРАТОРИЯ
+CPU CORES	ЯДРА CPU
+CPU Compute	Вычисления CPU
+CPU Cores & Topology	Ядра и топология CPU
+CPU only	Только CPU
+Calibrated 4-bit · broad support	Калиброванный 4-bit · широкая поддержка
+Captures full reproducible trace into Agent Lab & Paper Figures	Сохраняет полную воспроизводимую трассировку в Agent Lab и графики для статей
+Cast dtypes (BF16/F16/F32), split shards & edit metadata	Приведение типов (BF16/F16/F32), разбиение шардов и правка метаданных
+Cast → {}	Преобразовать → {}
+Cast, Split & File Utilities	Типы, разбиение и утилиты файлов
+Causal Attention	Каузальный Attention
+Chains Logit Lens, Attention, Patching & Probes automatically	Автоматически объединяет Logit Lens, Attention, патчинг и зонды
+Change workspace, settings & models	Сменить рабочее пространство, настройки и модели
+Chart forecasts, loss surfaces & training dynamics	Графики прогнозов, поверхностей потерь и динамики обучения
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	Общайтесь или запускайте промпты полностью офлайн, видя вероятности токенов, скорость (ток/с) и внутренние состояния в реальном времени.
+Check for training-data memorisation & PII leakage	Проверка на запоминание обучающих данных и утечку ПДн
+Checkpoint Resume	Продолжение с чекпоинта
+Chinchilla loss ~{}	Потери по Chinchilla ~{}
+Choose All on the left to see every recording.	Выберите «Все» слева, чтобы увидеть все записи.
+Choose ESM-2 Checkpoint Folder…	Выбрать папку чекпоинта ESM-2…
+Chosen vs Rejected	Выбранный и отклонённый
+Clamp or silence individual features to test causality	Фиксируйте или отключайте отдельные признаки для проверки каузальности
+Classic 76-aa regulatory fold	Классическая регуляторная укладка из 76 а.о.
+Clean & Deduplicate	Очистить и дедуплицировать
+Clean Dataset	Очистить датасет
+Clean vs corrupted activation restoration heatmap	Тепловая карта восстановления чистых vs искажённых активаций
+Clear head selection	Сбросить выбор голов
+Clear layer selection	Сбросить выбор слоёв
+Click Browse… above (or open a file in Datasets) to enable Estimate & Start.	Нажмите «Обзор…» выше (или откройте файл в разделе «Датасеты»), чтобы активировать «Оценить и запустить».
+Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.	Нажмите «Обзор…» выше, чтобы выбрать датасет JSONL, Parquet, CSV или текстовый файл.
+Click Browse… on the left or inspect a dataset in the Datasets view first.	Нажмите «Обзор…» слева или сначала откройте датасет в разделе «Датасеты».
+Click Browse… to choose a JSONL dataset file to enable Estimate & Start.	Нажмите «Обзор…» для выбора JSONL-файла датасета, чтобы активировать «Оценить и запустить».
+Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	Нажмите «Обзор…» для выбора локального JSONL-файла (чат, Alpaca или пары предпочтений).
+Click Open Model… on the left or grab a model from Model Zoo.	Нажмите «Открыть модель…» слева или загрузите модель из Model Zoo.
+Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	Нажмите «Подобрать лучшую архитектуру» выше для автоподбора слоёв, ширины, голов и шага обучения под ваше железо.
+Click Refresh below to re-probe GPUs	Нажмите «Обновить» ниже для повторного опроса GPU
+Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Нажмите «Включить» выше, чтобы запустить локальную зашифрованную комнату WebXR по Wi-Fi и USB.
+Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Нажмите на любой датасет, чтобы просмотреть первые строки с Hugging Face в реальном времени. Лицензии и размеры ориентировочные.
+Click any deck, head, or neuron right inside the scene	Нажимайте на любой блок, голову или нейрон прямо внутри сцены
+Click any head to knock it out or inspect full weights	Нажмите на любую голову, чтобы отключить её или изучить полные веса
+Click any high-error tensor here to step its precision upward.	Нажмите на любой тензор с высокой ошибкой, чтобы повысить его точность на шаг.
+Click any stage below to inspect its exact formula and vector values.	Нажмите на любой этап ниже, чтобы изучить его точную формулу и значения векторов.
+Click any token to jump into Attention or Logit Lens	Нажмите на любой токен, чтобы перейти в Attention или Logit Lens
+Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	Нажмите на слово, нажмите «Воспроизвести» или потяните температуру, чтобы наблюдать реакцию внимания, вращения RoPE и шансов следующего слова.
+Client name, e.g. notebook or agent	Имя клиента, напр. notebook или agent
+Close Ask AI panel	Закрыть панель «Спросить ИИ»
+Close split view	Закрыть разделённый вид
+Color-coded subword boundaries with exact token IDs	Цветовая разметка границ подслов с точными ID токенов
+Color-coded token surprise heatmap across your text	Цветовая тепловая карта неожиданности токенов по всему тексту
+Compact	Компактный
+Compact MLX quantisation for running larger models on MacBooks.	Компактная квантизация MLX для запуска крупных моделей на MacBook.
+Compact for 8–16 GB Macs	Компактно для Mac с 8–16 ГБ
+Compact · fits tighter RAM	Компактно · меньше ОЗУ
+Compare Latest 2 Runs	Сравнить 2 последних запуска
+Compare Original vs Quantised	Сравнить оригинал и квантизованную
+Compare answers side by side on your eval prompts	Сравнение ответов бок о бок на ваших оценочных промптах
+Compare attention flow across different prompts	Сравнение потоков внимания для разных промптов
+Compare history	История сравнений
+Compare intermediate denoising steps interactively	Интерактивное сравнение промежуточных шагов денойзинга
+Compare layer-by-layer residual stream drift per step	Послойное сравнение дрейфа остаточного потока по шагам
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	Сравнение локального энергопотребления и CO2 на 1M токенов со стоимостью облачных API при разных уровнях квантизации и размерах батча.
+Compare math, code, and prose routing patterns	Сравнение маршрутизации для математики, кода и прозы
+Compare perplexity before and after quantization or edits	Сравнение перплексии до и после квантизации или правок
+Compare presets (click a row to apply)	Сравнить пресеты (нажмите на строку для выбора)
+Compare quantised vs original token distributions (KL, top-1, PPL)	Сравнение распределений токенов квантизованной и исходной моделей (KL, top-1, PPL)
+Compare short-term vs long-term memory retention	Сравнение удержания краткосрочной и долгосрочной памяти
+Compare token efficiency across English, Arabic, and code	Сравнение эффективности токенизации для английского, арабского и кода
+Compare top-5 candidate probabilities across all layers	Сравнение вероятностей топ-5 кандидатов на всех слоях
+Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	Сборка метаданных архитектуры, результатов бенчмарков и проверок в прозрачную Markdown-карту с разделением фактов и заявлений.
+Compress models to GGUF, MLX, or Hugging Face quantised formats	Сжатие моделей в GGUF, MLX или квантизованные форматы Hugging Face
+Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation.	Сжимает или расширяет существующий PEFT-адаптер до целевого ранга через точную SVD-рефакторизацию.
+Compression Blueprint & Preset Guide	Схема сжатия и гид по пресетам
+Computation graphs · GNNs · Attention DAG	Графы вычислений · GNN · DAG внимания
+Compute Engine & Accelerators	Вычислительный движок и ускорители
+Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	Вычисляйте контрастивные направления концептов и плавно регулируйте силу управления от −2× до +2× при генерации.
+Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	Вычисление криптографических хэшей тензоров, поиск скрытых pickle-нагрузок и сравнение поведенческих отпечатков с базовыми моделями.
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	Вычисление градиентных оценок и влияния методом исключения для выявления токенов промпта, усиливших или ослабивших ответ.
+Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	Вычисляет усечённое SVD от (Дообученная − Базовая) для создания компактного PEFT LoRA-адаптера, которым можно делиться или менять на лету.
+Confidence bands and multi-horizon quantile fans	Доверительные интервалы и многогоризонтные квантильные веера
+Confidence-gap membership-inference diagnostics	Диагностика атаки принадлежности по разрыву уверенности
+Configure Recipe →	Настроить рецепт →
+Connect model predictions back to dataset examples	Связь предсказаний модели с примерами из датасета
+Connected to open model	Подключено к открытой модели
+Conserved Orbit · HNN	Сохраняющаяся орбита · HNN
+Contacts & Mutations	Контакты и мутации
+Context	Контекст
+Context window, hidden size, heads, and vocabulary specs	Окно контекста, скрытая размерность, головы и параметры словаря
+Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.	Конвертируйте любой квантизованный GGUF обратно в чистые safetensors BF16 / F16 / F32 для дообучения или слияния.
+Core AI (4)	Базовый ИИ (4)
+Core {}	Ядро {}
+Core {} · {} core	Ядро {} · {}-ядро
+Crambin	Крамбин
+Create & revoke client tokens	Создание и отзыв токенов клиентов
+Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	Создайте быстрый 4-bit GGUF или MLX бейзлайн на вкладке «Квантизация».
+Create client token	Создать токен клиента
+Critical	Критично
+Cross-entropy loss · Perplexity · KL	Кросс-энтропия · Перплексия · KL
+Curated step-by-step recipes for beginners & researchers	Подобранные пошаговые рецепты для новичков и исследователей
+Current	Текущий
+Curves & ckpts	Кривые и чекпоинты
+Custom Design	Своя архитектура
+DATA INFLUENCE	ВЛИЯНИЕ ДАННЫХ
+DEEP MODEL DIAGNOSTICS	ГЛУБОКАЯ ДИАГНОСТИКА МОДЕЛИ
+DNA double-strand break repair	Репарация двуцепочечных разрывов ДНК
+DNA repair & oncology	Репарация ДНК и онкология
+Data Prep step	Шаг подготовки данных
+Dataset Profile & Results	Профиль датасета и результаты
+Dataset audit, cleaning & BPE tokeniser	Аудит, очистка датасета и BPE-токенизатор
+Dataset file or folder	Файл или папка датасета
+Dataset selection changed	Выбор датасета изменён
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	Декодируйте остаточный поток после каждого блока трансформера, чтобы видеть, как ранние догадки уточняются до итогового слова.
+Decompose tangled neurons into clean concepts	Разложение запутанных нейронов на чистые концепты
+DeepMind AlphaFold	DeepMind AlphaFold
+Deoxyhemoglobin	Дезоксигемоглобин
+Dequantise & Re-encode	Деквантизация и перекодировка
+Detected	Обнаружено
+Deterministic SHA-256 weight fingerprints & base-model matching	Детерминированные SHA-256 отпечатки весов и сопоставление с базовой моделью
+Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt.	Найдите минимальный подграф голов внимания и слоёв MLP, совместно решающих промпт.
+Discover what individual MLP neurons respond to	Узнайте, на что реагируют отдельные нейроны MLP
+Disk-assisted	С подкачкой на диск
+Display & Selection	Отображение и выбор
+Diverging positive & negative token impact bars	Расходящиеся столбцы положительного и отрицательного влияния токенов
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	Меняйте температуру, Top-k, RMSNorm ε и управление остаточным потоком α в реальном времени
+Drew–Dickerson dodecamer	Додекамер Дрю–Дикерсона
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	Перетащите изображение или промпт, чтобы изучить эмбеддинги патчей, карты перекрёстного внимания и пошаговый денойзинг диффузии.
+ENERGY & COST	ЭНЕРГИЯ И СТОИМОСТЬ
+ESM-2 Protein Language Model Studio	Студия белковой языковой модели ESM-2
+ESM-2 Transformer	Трансформер ESM-2
+EVIDENCE MODEL CARD	ДОКАЗАТЕЛЬНАЯ КАРТА МОДЕЛИ
+EXL2 measures every block to allocate extra bits where accuracy matters most.	EXL2 измеряет каждый блок и выделяет дополнительные биты там, где точность важнее всего.
+Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	Каждый записанный запуск хранит свой датасет, гиперпараметры и путь к PEFT-адаптеру.
+Each transformer block	Каждый блок трансформера
+Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	Редактируйте шаблоны чата GGUF, ключи метаданных модели или удаляйте/переименовывайте тензоры без изменения самих весов.
+Edit prompts, weights & sampling to test what-ifs	Редактируйте промпты, веса и сэмплинг для проверки гипотез
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	Правки, переключения макета, изменения настроек и шаги рецептов записываются здесь для Отмены / Повтора.
+Elevated	Повышенный
+Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	Проецируйте текст, таблицы и изображения в интерактивные 3D-кластеры UMAP/PCA для поиска дубликатов, выбросов и шума в метках.
+Embedding spaces · RMSNorm · Steering	Пространства эмбеддингов · RMSNorm · Управление
+Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	Включите режим разработчика один раз; ModelDive перенаправит adb автоматически — откройте http://localhost:47801 в шлеме.
+End-to-End Training Pipeline	Сквозной пайплайн обучения
+Entry	Запись
+Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	Оценивайте совместимость по ОЗУ/видеопамяти на целевых устройствах и создавайте готовые рецепты для локального сервера, Docker или edge.
+Estimate power draw, carbon footprint & cloud cost	Оценка энергопотребления, углеродного следа и стоимости облака
+Estimate probes memory & ms/step; Start switches straight to the Live Monitor.	«Оценить» замеряет память и мс/шаг; «Запустить» сразу открывает живой монитор.
+Estimate runs 1 forward + backward step ({} steps planned) and checks your {} RAM guard.	«Оценить» выполняет 1 прямой + обратный проход (запланировано шагов: {}) и проверяет лимит ОЗУ {}.
+Estimated 4-bit (Q4_K_M) fit & generation speed at 4K context on this machine.	Расчётная вместимость 4-bit (Q4_K_M) и скорость генерации при контексте 4K на этом устройстве.
+Eval set name	Имя оценочного набора
+Eval sets	Оценочные наборы
+Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side.	Каждый запуск рецепта и дообучения автоматически логируется здесь с кривой потерь, метриками валидации и чекпоинтами для сравнения бок о бок.
+Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	Каждое обучение, квантизация, бенчмарк или скан записываются автоматически для просмотра, сравнения и экспорта.
+Exact	Точный
+Exact & fuzzy verbatim extraction testing	Точная и нечёткая проверка дословного извлечения
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	Точное число активных параметров, байт KV на токен и FLOPs для контекста 1K / 32K
+Exact per-tensor histograms, NaN/Inf scans, and norms	Точные гистограммы по тензорам, сканирование NaN/Inf и нормы
+Exact tensor dimensions and parameter counts per block	Точные размерности тензоров и число параметров по блокам
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	Точная пропускная способность (ток/с), время до первого токена и телеметрия ОЗУ
+Exceeds	Превышает
+Exceeds RAM	Превышает ОЗУ
+Execute inference & jobs	Запуск инференса и задач
+Execution	Выполнение
+Expected format for this family	Ожидаемый формат для этого семейства
+Experiment Ledger & Side-by-Side Comparator	Журнал экспериментов и сравнение бок о бок
+Experiment Ledger (pick up to 2)	Журнал экспериментов (выберите до 2)
+Expert utilization heatmap & dead-expert alerts	Тепловая карта загрузки экспертов и оповещения о неактивных экспертах
+Explore Cora, MUTAG, and custom graph checkpoints	Изучайте Cora, MUTAG и пользовательские чекпоинты графов
+Explore Model Zoo	Открыть Model Zoo
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	Исследуйте 3D-башню эмбеддингов, голов внимания, MLP и лифты живых активаций — также в VR/AR.
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	Изучайте, как работают модели ИИ — интерактивные формулы, пошаговая математика слоёв, ключевые концепты и физически-информированные сети.
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	Исследуйте пошагово, как дообучение обновляет подпространства весов, сдвигает вероятности токенов и меняет внутреннюю геометрию.
+Explore how the model groups concepts in space	Изучите, как модель группирует концепты в пространстве
+Explore next	Изучить далее
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	Изучайте активации признаков разреженного автоэнкодера (SAE), точно выделяющие моносемантические идеи на каждом токене.
+Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	Изучайте выравнивания речи и текста, мел-фреймы нейросетевого TTS или озвучивайте активации модели в реальном времени.
+Export PyTorch	Экспорт в PyTorch
+Export a merged checkpoint or Q8_0 GGUF file	Экспорт объединённого чекпоинта или файла Q8_0 GGUF
+Export audio clips and spectral diagnostics	Экспорт аудиоклипов и спектральной диагностики
+Export interactive HTML replays, animated GIFs, CSV & JSON	Экспорт интерактивных HTML-повторов, анимированных GIF, CSV и JSON
+Export modified checkpoints to GGUF or Safetensors	Экспорт изменённых чекпоинтов в GGUF или Safetensors
+Export publication-grade plots and tables	Экспорт графиков и таблиц публикационного качества
+Export reproducible scores straight to Paper Figures	Экспорт воспроизводимых оценок прямо в графики для статьи
+Export standalone HTML replays or inspect live 3-D curves inside VR / AR.	Экспорт автономных HTML-повторов или просмотр живых 3D-кривых в VR / AR.
+Export statistically sound tables straight to Paper mode	Экспорт статистически корректных таблиц прямо в режим статьи
+Exportable CLI, Docker & Ollama-ready run commands	Готовые к экспорту команды CLI, Docker и Ollama
+Extract concept vectors from positive & negative examples	Извлечение векторов концептов из положительных и отрицательных примеров
+FNO rollout	Прогноз FNO
+Fast	Быстрый
+Fast & balanced (recommended)	Быстро и сбалансированно (рекомендуется)
+Fast NVIDIA Hopper/Ada · high fidelity	Быстрая точность NVIDIA Hopper/Ada
+Fast pairs rotate further with m	Быстрые пары вращаются дальше с ростом m
+Fidelity Comparison Setup	Настройка сравнения точности
+File Byte Map	Карта байтов файла
+File Metadata ({} keys)	Метаданные файла (ключей: {})
+Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time.	Фильтруйте все матрицы весов в чекпоинте, сравнивайте число параметров и стройте гистограммы значений в реальном времени.
+Filter noisy rows, remove duplicates & write train.jsonl / val.jsonl.	Отфильтруйте шумные строки, удалите дубликаты и сохраните train.jsonl / val.jsonl.
+Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'.	Находите, какие слои, головы, нейроны и признаки срабатывают для любого концепта вроде «честность», «Python» или «столицы».
+Fine-tune LLM →	Дообучить LLM →
+Fine-tuned	Дообученная
+Fits comfortably	Свободно помещается
+Fly slice-by-slice through neural weights in 3-D	Пролетайте срез за срезом сквозь нейронные веса в 3D
+Fly through your dataset as a 3-D point cloud	Пролетайте через датасет как через 3D-облако точек
+Focus entropy H = {} nats	Энтропия фокуса H = {} нат
+Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	Сворачивает низкоранговые PEFT-адаптеры (B × A) прямо в базовые веса W, чтобы объединённая модель работала где угодно без накладных расходов.
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	Отслеживайте скорость скрытого состояния, энтропию и уверенность слоёв для каждого сгенерированного токена на единой шкале времени.
+Forward (⌘])	Вперёд (⌘])
+Forward FLOPs	FLOPs прямого прохода
+Forward to {} (⌘])	Вперёд к {} (⌘])
+Fourier Modes	Моды Фурье
+Free now	Свободно сейчас
+Frozen Base (4-bit)	Замороженная база (4-bit)
+Frozen Base W	Замороженная база W
+Frozen Reference	Замороженный эталон
+Full 3-D architectural tower from input to logits	Полная 3D-башня архитектуры от входа до логитов
+Full float	Полная точность float
+Full layer × head grid with instant pattern thumbnails	Полная сетка слои × головы с мгновенными миниатюрами паттернов
+Full precision	Полная точность
+Full undo/redo pipeline that exports to standalone pandas code	Полный конвейер Отмены/Повтора с экспортом в автономный код pandas
+GFP Fluorophore	Флуорофор GFP
+GGUF / Safetensors	GGUF / Safetensors
+GGUF or safetensors file/folder…	Файл или папка GGUF / safetensors…
+GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	Квантизованные тензоры GGUF деквантизуются; safetensors перекодируются. Укажите папку с шардами для слияния или задайте размер шарда в «Расширенных» для разбиения.
+GPU + Neural Ready	GPU + Neural готовы
+GPU ACCELERATOR	УСКОРИТЕЛЬ GPU
+GPU Accelerated	С ускорением GPU
+GPU Compute Cores	Вычислительные ядра GPU
+GPU load	Загрузка GPU
+GPU · DEDICATED	GPU · ВЫДЕЛЕННАЯ
+GPU · UNIFIED	GPU · ЕДИНАЯ
+GRAPH & NETWORK	ГРАФЫ И СЕТИ
+GUIDED WORKFLOWS	ПОШАГОВЫЕ СЦЕНАРИИ
+Generate a verified, measurement-backed Model Card	Создать верифицированную карту модели на основе замеров
+Generate verifiable privacy summaries for Model Cards	Создание проверяемых сводок приватности для карт модели
+Generations, Confusion & Checkpoints	Генерации, матрицы ошибок и чекпоинты
+Go back (⌘[)	Назад (⌘[)
+Go forward (⌘])	Вперёд (⌘])
+Go to Fidelity	Перейти к точности
+Goal-Based Architecture Recommender	Подбор архитектуры под цель
+Gold-standard causal proof for mechanistic interpretability	Золотой стандарт каузального доказательства в механистической интерпретируемости
+Guardian of the genome	Страж генома
+HEAD SPECIALISATION	СПЕЦИАЛИЗАЦИЯ ГОЛОВ
+HTTP	HTTP
+HTTPS	HTTPS
+Half float	Половинная точность
+Hamiltonian NNs · Energy conservation	Гамильтоновы нейросети · Сохранение энергии
+Hardware Fit & Training Time	Ресурсы железа и время обучения
+Hardware memory & throughput sizing across GPUs and CPUs	Расчёт памяти и пропускной способности на GPU и CPU
+Hardware roofline comparison against your CPU/GPU peak	Сравнение с моделью roofline относительно пика вашего CPU/GPU
+Hardware-accelerated compute active	Аппаратное ускорение вычислений активно
+Head → {}	Голова → {}
+Headset mode off · No app install needed	Режим шлема выкл. · Установка приложения не нужна
+Healthy	В норме
+Heat Flow · PINN	Теплоперенос · PINN
+Heat PINNs · Softmax Boltzmann temp	Тепловые PINN · Температура Больцмана в Softmax
+Hemoglobin Beta	Бета-цепь гемоглобина
+High Quality	Высокое качество
+High fidelity · great for coding	Высокая точность · отлично для кода
+High-Speed	Высокоскоростной
+Higher chosen reward	Выше награда для выбранного
+Highlight weight outliers, rank structure, and sparsity	Подсветка выбросов весов, структуры ранга и разреженности
+History — visited views, actions & runs	История — посещённые экраны, действия и запуски
+History — visited views, actions & saved runs (⇧⌘H)	История — посещённые экраны, действия и сохранённые запуски (⇧⌘H)
+Hot-swap in Chat	Горячая замена в чате
+Hover explanations	Подсказки при наведении
+Hover explanations → Off	Подсказки при наведении → Выкл
+Hover explanations → On	Подсказки при наведении → Вкл
+How Fidelity Verification Works	Как работает проверка точности
+How neural networks learn laws of physics (heat flow, waves, energy conservation) instead of just memorising training points. Drag Time or Viscosity to test each law live.	Как нейросети учат законы физики (теплоперенос, волны, сохранение энергии) вместо простого запоминания точек. Потяните Время или Вязкость, чтобы проверить каждый закон в реальном времени.
+How to connect in 3 steps	Как подключиться за 3 шага
+How to get started	Как начать работу
+Human Insulin	Инсулин человека
+Hybrid cores	Гибридные ядра
+Idle	Простой
+Import Claude Code or OpenTelemetry traces in one click	Импорт трассировок Claude Code или OpenTelemetry в один клик
+Input File	Входной файл
+Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	Изучайте 3D-структуры AlphaFold и PDB, выравнивайте ДНК/белки, стройте филогении и просматривайте геномы — 100% локально.
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	Изучайте слияния BPE / WordPiece, ID токенов, байтовую эффективность и крайние случаи: числа, код и нелатинские алфавиты.
+Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	Изучайте графовые нейросети, рекомендательные системы и живые активации слоёв, распространяющиеся ребро за ребром.
+Inspect ViT, CLIP, VLM, and diffusion trajectories	Изучайте ViT, CLIP, VLM и траектории диффузии
+Inspect any generated token in Attention or Logit Lens	Изучить любой сгенерированный токен в Attention или Logit Lens
+Inspect document lengths, exact/near duplicates, scripts & token count.	Просмотр длины документов, точных/почти точных дубликатов, алфавитов и числа токенов.
+Inspect each node's causal contribution interactively	Интерактивный анализ каузального вклада каждого узла
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	Изучайте каждый блок, остаточную связь, нормализацию и форму тензора, проходящего через открытую модель.
+Inspect every spec & parameter at a glance	Все характеристики и параметры с одного взгляда
+Inspect feature co-occurrence and polysemanticity	Изучайте совместную встречаемость признаков и полисемантичность
+Inspect image patches, vision attention & denoising	Изучайте патчи изображений, визуальное внимание и денойзинг
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	Изучайте интерактивные тепловые карты внимания и дуги между токенами на каждом слое и в каждой голове.
+Inspect internal layers where refusal decisions fire	Изучайте внутренние слои, где срабатывают решения об отказе
+Inspect live 3-D curves directly inside VR / WebXR headsets	Просматривайте живые 3D-кривые прямо в VR / WebXR-шлемах
+Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	Проверяйте пропуски, фильтруйте выбросы, удаляйте дубликаты и экспортируйте каждый шаг как чистый воспроизводимый Python-рецепт.
+Inspect model, views & snapshots	Просмотр модели, экранов и снимков
+Inspect node embeddings, neighborhood weights, and scores	Изучайте эмбеддинги узлов, веса окрестностей и оценки
+Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	Проверяйте исходные распределения тензоров, численное здоровье, точность квантизации, риски приватности и бенчмарки.
+Inspect symbol:	Изучить символ:
+Instant column histograms, nulls, and data-quality checks	Мгновенные гистограммы столбцов, пропуски и проверки качества данных
+Instant memory-fit check for your CPU and GPU	Мгновенная проверка вместимости в память CPU и GPU
+Instant pass/warn/fail scorecard across the model	Мгновенная сводка прохождения/предупреждений/сбоев по всей модели
+Instantly see exact improvements in val_loss, accuracy, speed, and step count.	Мгновенно видите точные улучшения по val_loss, точности, скорости и числу шагов.
+Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	Интерактивный 3D-просмотрщик молекул, pLDDT AlphaFold, PAE и контакты
+Interactive 3-D orbit over semantic concept neighborhoods	Интерактивный 3D-облёт семантических окрестностей концептов
+Interactive 3-D volumetric scan through every layer	Интерактивное 3D-объёмное сканирование через каждый слой
+Interactive Reference Transformer · Click any block or coloured symbol	Интерактивный эталонный трансформер · Нажмите на любой блок или цветной символ
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	Интерактивная пошаговая песочница · 4-токенный слой трансформера
+Interactive block hierarchy from embeddings to output head	Интерактивная иерархия блоков от эмбеддингов до выходной головы
+Interactive causal attention heatmap with live hover weights	Интерактивная тепловая карта каузального внимания с весами при наведении
+Interactive live strength slider with instant output diff	Интерактивный ползунок силы с мгновенным сравнением вывода
+Interactive node-edge message-passing animation	Интерактивная анимация передачи сообщений по узлам и рёбрам
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	Интерактивные разборы, ключевые концепты и быстрые шаги для каждого экрана ModelDive — под ваш уровень.
+Issued tokens ({})	Выдано токенов ({})
+Jump straight into Datasets 3-D or Data Prep to clean	Перейти сразу в Датасеты 3D или Подготовку данных для очистки
+KL Divergence (< 0.05 = Excellent)	KL-дивергенция (< 0.05 = отлично)
+KV-cache growth curve across long context lengths	Кривая роста KV-кэша на длинном контексте
+Keep most tensors small (4-bit) while upgrading only the sensitive ones	Оставляйте большинство тензоров компактными (4-bit), повышая точность только у чувствительных
+Key concepts	Ключевые концепты
+LATENCY PROFILER	ПРОФИЛИРОВЩИК ЗАДЕРЖЕК
+LAYER GRAPH	ГРАФ СЛОЁВ
+LAYER-BY-LAYER ODDS	ВЕРОЯТНОСТИ ПО СЛОЯМ
+LEARNING DYNAMICS	ДИНАМИКА ОБУЧЕНИЯ
+LINEAR PROBES	ЛИНЕЙНЫЕ ЗОНДЫ
+LIVE AGENT DAG	ЖИВОЙ DAG АГЕНТА
+LIVE INFERENCE	ЖИВОЙ ИНФЕРЕНС
+LIVE NEURAL GALAXY	ЖИВАЯ НЕЙРОГАЛАКТИКА
+LLM Fine-tune Studio	Студия дообучения LLM
+LLM tok/s ceiling	Потолок ток/с для LLM
+LOCAL DEPLOYMENT	ЛОКАЛЬНОЕ РАЗВЁРТЫВАНИЕ
+LaTeX	LaTeX
+Language → {}	Язык → {}
+Lasso any cluster to inspect, export, or clean in Data Prep	Выделите лассо любой кластер для просмотра, экспорта или очистки в Подготовке данных
+Layer Gradient & Update Heatmaps	Тепловые карты градиентов и обновлений слоёв
+Layer drop, SVD rank compression & abliteration tools	Удаление слоёв, SVD-сжатие ранга и инструменты аблитерации
+Layer → {}	Слой → {}
+Layer-by-layer held-out probe accuracy with 95% CI	Послойная точность зонда на отложенной выборке с 95% ДИ
+Layout → Advanced	Макет → Расширенный
+Layout → Simple	Макет → Простой
+Learning guides → Off	Учебные гиды → Выкл
+Learning guides → On	Учебные гиды → Вкл
+Learns preference margin	Учит отступ предпочтений
+Live Math Lab	Живая мат. лаборатория
+Live Merge Topology	Живая топология слияния
+Live RAM breakdown	Живая разбивка ОЗУ
+Live SVD decay curves and effective rank of attention matrices W_Q and W_O	Живые кривые распада SVD и эффективный ранг матриц внимания W_Q и W_O
+Live Telemetry Ready	Живая телеметрия готова
+Live Training Monitor	Живой монитор обучения
+Live attention beams connecting context to each guess	Живые лучи внимания, связывающие контекст с каждой догадкой
+Live comparison of Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), and Burgers' exact viscous shock.	Живое сравнение физически-информированных нейросетей (PINN), нейрооператоров Фурье (FNO), гамильтоновых сетей (HNN) и точного вязкого скачка Бюргерса.
+Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB	Живые потери, градиент ∂L/∂z, обновление момента и SQNR квантизации в дБ
+Live min/max, mean, std-dev & outlier histograms	Живые min/max, среднее, стд. откл. и гистограммы выбросов
+Live monitor	Живой монитор
+Live node-and-wire trace of prompts, models, tools & verdicts	Живая граф-трассировка промптов, моделей, инструментов и вердиктов
+Live pace changed	Темп трансляции изменён
+Live router probability paths from tokens to top-k experts	Живые маршруты вероятностей роутера от токенов к топ-k экспертам
+Live scrolling waveform & mel-spectrogram visualization	Живая прокручиваемая осциллограмма и мел-спектрограмма
+Live state norm & decay half-life per recurrent channel	Живая норма состояния и период полураспада по каждому рекуррентному каналу
+Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	Потоковые проекции PCA, UMAP и t-SNE до 100K+ строк в реальном времени
+Live system telemetry, GPU accelerators, memory bandwidth, and local AI model capacity on this computer.	Живая телеметрия системы, ускорители GPU, пропускная способность памяти и локальная вместимость моделей ИИ на этом ПК.
+Live · {} · {} watching	Эфир · {} · смотрят: {}
+LoRA & alignment	LoRA и выравнивание
+LoRA A, B	LoRA A, B
+LoRA Adapter Toolkit	Инструментарий LoRA-адаптеров
+LoRA B·A	LoRA B·A
+Load	Загрузить
+Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live.	Загрузите несколько чекпоинтов сразу, отправьте один общий промпт и сравните скорость, качество и KV-кэш в реальном времени.
+Loaded: {}	Загружено: {}
+Local AI Model Capacity	Локальная вместимость моделей ИИ
+Local fine-tuning	Локальное дообучение
+Local vs cloud API break-even cost calculator	Калькулятор окупаемости локального запуска vs облачного API
+Local-First Molecular & Genomics Studio	Локальная студия молекулярной биологии и геномики
+Log₁₀ gradient norms and Δw/w ratios across every layer over time.	Логарифм норм градиента log₁₀ и отношения Δw/w по всем слоям во времени.
+Loss & Validation Curves	Кривые потерь и валидации
+Lossless	Без потерь
+MEMORY BANDWIDTH	ПРОПУСКНАЯ СПОСОБНОСТЬ ПАМЯТИ
+MEMORY HEALTH	ЗДОРОВЬЕ ПАМЯТИ
+MODEL BLUEPRINT	ЧЕРТЁЖ МОДЕЛИ
+MOE ROUTER	РОУТЕР MOE
+Mamba SSMs · RNNs · Diffusion ODEs	Mamba SSM · RNN · Диффузионные ОДУ
+Map every attention head's role across all layers	Карта ролей каждой головы внимания по всем слоям
+Markdown	Markdown
+Mass conserved: {} → {} (40 steps)	Масса сохранена: {} → {} (40 шагов)
+Max shard size (optional)	Макс. размер шарда (необяз.)
+Measure Fidelity	Измерить точность
+Measure accuracy, speed & reasoning on real tasks	Измерение точности, скорости и рассуждений на реальных задачах
+Measure cosine similarity and nearest-neighbor words	Измерение косинусного сходства и ближайших слов-соседей
+Measure faithfulness vs sparsity of discovered subgraphs	Измерение достоверности и разреженности найденных подграфов
+Measure fidelity	Измерить точность
+Measure which input words drove the final answer	Измерение влияния входных слов на итоговый ответ
+Measurements captured on this machine	Замеры, снятые на этом устройстве
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	Измеряет отклонение квантизованного распределения вероятностей следующего токена от модели полной точности.
+Memory & Speed Breakdown	Разбивка памяти и скорости
+Memory budget: {} / {} committed · {} free now	Бюджет памяти: {} / {} занято · {} свободно сейчас
+Memory guard	Защита памяти
+Merge & GGUF	Слияние и GGUF
+Merge Models	Слияние моделей
+Merge algorithm	Алгоритм слияния
+Merge, extract, or resize PEFT LoRA adapters	Слияние, извлечение и изменение ранга PEFT LoRA-адаптеров
+Merged	Объединена
+Merged W'	Объединённая W'
+Merged safetensors path…	Путь к объединённым safetensors…
+Metabolic peptide hormone	Метаболический пептидный гормон
+Metric Comparison	Сравнение метрик
+Metric Delta Diffs	Дельта метрик
+Mixed-Bit	Смешанная битность
+Model MRI 3-D edit	Правка в 3D-МРТ модели
+Model Merge Recipe	Рецепт слияния моделей
+ModelDive	ModelDive
+ModelDive CPU	ModelDive CPU
+Modify	Изменить
+Multi-core SIMD CPU compute	Многоядерные SIMD-вычисления CPU
+NPU Compute Array	Массив вычислений NPU
+NUMERICAL HEALTH	ЧИСЛЕННОЕ ЗДОРОВЬЕ
+Near-Lossless	Почти без потерь
+Near-lossless Apple Silicon	Почти без потерь (Apple Silicon)
+Near-lossless · largest	Почти без потерь · макс. размер
+Nearest-neighbor & influence matching against your dataset	Поиск ближайших соседей и влияния по вашему датасету
+Network & Training Recipe	Сеть и рецепт обучения
+Neural Engine Array	Массив Neural Engine
+Next-token sampling · Top-k · Routing	Сэмплинг следующего токена · Top-k · Маршрутизация
+Next-word odds after "{}"	Шансы следующего слова после «{}»
+No data open yet	Данные ещё не открыты
+No dataset mapped yet	Датасет ещё не размечен
+No dedicated GPU detected — running on multi-core CPU SIMD.	Выделенный GPU не обнаружен — работа на многоядерном CPU SIMD.
+No discrete or integrated GPU detected; inference runs on CPU SIMD.	Дискретный или встроенный GPU не обнаружен; инференс идёт на CPU SIMD.
+No extra models loaded yet	Дополнительные модели ещё не загружены
+No gradient updates	Без обновления градиентов
+No language model open yet	Языковая модель ещё не открыта
+No recorded measurements yet	Записанных замеров пока нет
+No recordings match this filter	Нет записей, подходящих под фильтр
+No test cases yet — click + Add case above to build your eval suite.	Тест-кейсов пока нет — нажмите «+ Добавить кейс» выше, чтобы собрать оценочный набор.
+Node Pipeline edit	Правка конвейера узлов
+Non-destructive weight edits with live before/after diff	Неразрушающие правки весов с живым сравнением до/после
+None attached	Не подключено
+Normal	Нормальный
+Not detected	Не обнаружено
+Nothing to redo (⇧⌘Z)	Нечего повторять (⇧⌘Z)
+Nothing to undo (⌘Z)	Нечего отменять (⌘Z)
+Nudge behavior live without retraining a single weight	Мягко корректируйте поведение в реальном времени без переобучения весов
+Observe how steering shifts probabilities across layers	Наблюдайте, как управление сдвигает вероятности по слоям
+One AdamW Training Step	Один шаг обучения AdamW
+One-click OpenAI-compatible local endpoint & MCP launch	Запуск локального OpenAI-совместимого эндпоинта и MCP в один клик
+One-click export to clean Markdown for Hugging Face	Экспорт в чистый Markdown для Hugging Face в один клик
+One-click jump into Model MRI or Edit surgery	Переход к МРТ модели или хирургии весов в один клик
+Open 3-D Structure studio & pLDDT viewer	Открыть студию 3D-структур и просмотрщик pLDDT
+Open Ask AI panel	Открыть панель «Спросить ИИ»
+Open Benchmark	Открыть бенчмарк
+Open Datasets 3-D	Открыть Датасеты 3D
+Open Fine-Tune & Train	Открыть Дообучение и обучение
+Open Model (Full)	Открыть модель (полную)
+Open Model Zoo	Открыть Model Zoo
+Open Model…	Открыть модель…
+Open Quantise & Convert	Открыть Квантизацию и конвертацию
+Open a language model above to enable Estimate & Start.	Откройте языковую модель выше, чтобы активировать «Оценить и запустить».
+Open a language model and pick a dataset file to enable Estimate & Start.	Откройте языковую модель и выберите файл датасета, чтобы активировать «Оценить и запустить».
+Open a local GGUF / safetensors model or grab one from Model Zoo.	Откройте локальную модель GGUF / safetensors или загрузите из Model Zoo.
+Open a model file or folder (⌘O)	Открыть файл или папку модели (⌘O)
+Open a model to unlock {}	Откройте модель, чтобы разблокировать {}
+Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	Откройте текстовую модель для экспериментов «что если» прямо над весами, нормами, сэмплингом и LoRA-адаптерами.
+Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	Откройте любую локальную модель для расчёта точных формул параметров, FLOPs, спектров весов и чувствительности Якобиана.
+Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB	Открывайте локальные биофайлы и просматривайте AlphaFold DB, RCSB PDB и UniProtKB
+Open your headset's browser, scan the QR code, or type the short local URL.	Откройте браузер в шлеме, отсканируйте QR-код или введите короткий локальный URL.
+Opens with any model	Открывается с любой моделью
+Operation	Операция
+Optimisation & Info (2)	Оптимизация и информация (2)
+Optimiser · Batch	Оптимизатор · Батч
+Original full-precision model…	Исходная модель полной точности…
+Original model files are never modified in place — ModelDive always writes a clean copy.	Исходные файлы модели не изменяются на месте — ModelDive всегда записывает чистую копию.
+Original p(token)	Исходная p(token)
+Other apps & OS	Другие приложения и ОС
+Other apps use most RAM — close tabs for big models	Большую часть ОЗУ занимают другие приложения — закройте вкладки для крупных моделей
+Output File	Выходной файл
+Output folder…	Выходная папка…
+Output format	Формат вывода
+Output path…	Путь вывода…
+Output: {}	Вывод: {}
+Overlay Loss Curves	Наложить кривые потерь
+Oxygen transport globin	Глобин переноса кислорода
+PARALLEL ENGINES	ПАРАЛЛЕЛЬНЫЕ ДВИЖКИ
+PDB · 1BNA (DNA Helix)	PDB · 1BNA (Спираль ДНК)
+PDE Residual	Невязка PDE
+PDE collocation residuals, exact Fourier mode decay R_k, symplectic leapfrog vs explicit Euler energy drift, and dimensional homogeneity verification.	Невязки коллокации PDE, точный распад мод Фурье R_k, дрейф энергии симплектического leapfrog vs явного метода Эйлера и проверка однородности размерностей.
+PDE error map (x vs t)	Карта ошибки PDE (x от t)
+PEFT safetensors	PEFT safetensors
+PERPLEXITY SCAN	СКАН ПЕРПЛЕКСИИ
+PINN net	Сеть PINN
+PRIVACY AUDIT	АУДИТ ПРИВАТНОСТИ
+PROCESSOR	ПРОЦЕССОР
+PROVENANCE & TRUST	ПРОИСХОЖДЕНИЕ И ДОВЕРИЕ
+PUBLICATION TABLES	ТАБЛИЦЫ ДЛЯ ПУБЛИКАЦИЙ
+Package & serve this model anywhere cleanly	Упакуйте и разверните эту модель где угодно без лишних сложностей
+Parameter & FLOP equations	Уравнения параметров и FLOPs
+Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	Разбивка объёма параметров и точности (FP16, BF16, Q4_K)
+Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet, CSV, JSONL или обычный текст · правое поле ограничивает число строк
+Patch Header	Заголовок патча
+Pause, resume, or unload any model independently	Приостанавливайте, возобновляйте и выгружайте любую модель независимо
+Peak activation trace across your prompt tokens	Трасса пиковых активаций по токенам вашего промпта
+Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	Пиковая пропускная способность памяти задаёт потолок скорости генерации (ток/с) для локальных LLM.
+Peak {}	Пик {}
+Peak {} GB	Пик {} ГБ
+Peak {}%	Пик {}%
+Per-Tensor Mixed Precision Tuner	Потензорный тюнер смешанной точности
+Per-Tensor Sensitivity Map	Карта чувствительности по тензорам
+Per-block compression error, speed (tok/s), and perplexity traces.	Ошибка сжатия по блокам, скорость (ток/с) и кривые перплексии.
+Per-layer compute & memory-bandwidth bottleneck breakdown	Послойная разбивка узких мест вычислений и шины памяти
+Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	Послойные средние, разброс и индикаторы мёртвых нейронов (≤ 0).
+Per-layer weight norm & dynamic range diagnostics	Диагностика норм весов и динамического диапазона по слоям
+Permissions & scopes	Разрешения и области доступа
+Permutation & control-baseline p-value verification	Проверка p-значений перестановками и контрольным бейзлайном
+Phylogenetic Tree (Neighbor-Joining / Newick)	Филогенетическое дерево (Neighbor-Joining / Newick)
+Physics & Symmetry (4)	Физика и симметрия (4)
+Physics-Informed AI Lab	Лаборатория физически-информированного ИИ
+Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas.	Выберите Запуск A и Запуск B слева для наложения кривых потерь и точной дельты метрик.
+Pick a local safetensors folder or .gguf file above	Выберите локальную папку safetensors или файл .gguf выше
+Pick a model to inspect exact per-tensor sizes and memory estimates.	Выберите модель для просмотра точных размеров тензоров и оценки памяти.
+Pick any two runs (A vs B) to plot training & validation curves on the same axes.	Выберите любые два запуска (A и B), чтобы построить кривые обучения и валидации на одних осях.
+Pinpoint prompt phrases that cause wrong answers	Находите фрагменты промпта, вызывающие неверные ответы
+Pinpoint the exact layer & token that flips the answer	Определите точный слой и токен, меняющие ответ
+Pinpoint where every millisecond & megabyte goes	Выясните, на что уходит каждая миллисекунда и мегабайт
+Pinpoint where hallucinations or late flips happen	Определите, где возникают галлюцинации или поздние переключения ответа
+Plenty of headroom for local models	Большой запас памяти для локальных моделей
+Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.	Укажите папку с несколькими шардами на входе для объединения или задайте лимит шарда (напр. 4G) в расширенном режиме.
+Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally.	Укажите любую локальную папку ESM-2 safetensors (config.json, model.safetensors, vocab.txt) — работает 100% локально.
+Point, pinch, scale, and walk around live 3-D neural towers	Указывайте, сжимайте, масштабируйте и перемещайтесь вокруг живых 3D-башен нейросетей
+Policy + LoRA (r={})	Политика + LoRA (r={})
+Predict residue contacts & mutational effects with ESM-2	Предсказание контактов остатков и эффектов мутаций с помощью ESM-2
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	Нажмите «Войти в VR» или AR. Триггер/щипок выбирает слои и токены; левый стик — движение, правый — поворот.
+Probe Statistics	Статистика зонда
+Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	Проверяйте модель состязательными промптами, граничными тестами и проверками согласованности до развёртывания.
+Profile a real model on this hardware	Профилирование реальной модели на этом железе
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	Анализ паттерна активации нейрона по токенам, топ-контекстов активации и влияния на выходные слова.
+Profile, clean & export repeatable data recipes	Профилирование, очистка и экспорт воспроизводимых рецептов данных
+Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	Проецируйте словарь и скрытые состояния в 3D, чтобы синонимы, темы и аналогии образовывали наглядные кластеры.
+Projection & Clustering	Проекция и кластеризация
+Prompt Pair	Пара промптов
+Prompt input…	Введите промпт…
+Prompt updated	Промпт обновлён
+Proteins	Белки
+Prune, ablate, merge or patch weights cleanly	Аккуратный прунинг, абляция, слияние и патчинг весов
+Q4_K / Q8_0 / FP16 · Numerical stability	Q4_K / Q8_0 / FP16 · Численная устойчивость
+Q4_K · Q8_0 · FP16 · BF16	Q4_K · Q8_0 · FP16 · BF16
+QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.	QuIP# использует вращения Адамара и решётку E8 для 2-bit сжатия на GPU.
+Quality Audit	Аудит качества
+Quantify probability divergence on every branch	Количественная оценка расхождения вероятностей на каждой ветке
+Quantisation & Benchmarks	Квантизация и бенчмарки
+Quantisation preset	Пресет квантизации
+Quantise a model	Квантизовать модель
+Quantised .gguf / MLX / HF model…	Квантизованная модель .gguf / MLX / HF…
+Quantised model to verify…	Квантизованная модель для проверки…
+Quantised q(token)	Квантизованная q(token)
+Quantization savings preview for Q4, Q8 & FP16	Предпросмотр экономии памяти для Q4, Q8 и FP16
+Query any PDB or UniProt ID	Запрос любого ID PDB или UniProt
+RAM nearly full — prefer 4-bit or smaller models	ОЗУ почти заполнено — выбирайте 4-bit или меньшие модели
+RECURRENT STATE	РЕКУРРЕНТНОЕ СОСТОЯНИЕ
+REDO STACK	СТЕК ПОВТОРА
+RESIDUAL TRAJECTORY	ОСТАТОЧНАЯ ТРАЕКТОРИЯ
+REST · Bearer token	REST · Bearer-токен
+RNA-guided endonuclease	РНК-направляемая эндонуклеаза
+Rank layers and neurons by cosine match to your concept	Ранжируйте слои и нейроны по косинусному сходству с вашим концептом
+Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers.	Ранжирует все матрицы внимания и MLP по RMS-ошибке, чтобы смешанная точность защитила слабые слои.
+Raw	Исходный
+Read the model's evolving guess at every layer	Отслеживайте меняющуюся догадку модели на каждом слое
+Ready to export	Готово к экспорту
+Ready to train checklist	Чек-лист готовности к обучению
+Ready without a model	Готово без модели
+Ready: {}	Готово: {}
+Real scaling pilot runs & LR sweeps	Реальные пилотные запуски масштабирования и перебор LR
+Real-time 3-D constellation of every generated token	Живое 3D-созвездие каждого сгенерированного токена
+Real-time power & energy per thousand generated tokens	Энергопотребление в реальном времени и энергия на тысячу токенов
+Real-time training loss, validation evals, and cosine/linear LR schedule.	Потери обучения, оценки валидации и косинусный/линейный график LR в реальном времени.
+Recent pass rates	Недавние показатели прохождения
+Record activations across tokens and export animated heatmaps	Записывайте активации по токенам и экспортируйте анимированные тепловые карты
+Record smooth fly-through videos for talks & papers	Записывайте плавные видеооблёты для докладов и статей
+Recorded Runs	Записанные запуски
+Recorded automatically when you run	Записывается автоматически при запуске
+Redid: {}	Повторено: {}
+Redo: {}	Повтор: {}
+Redo: {} (⇧⌘Z)	Повтор: {} (⇧⌘Z)
+Refusal rate, leakage & consistency scoring breakdown	Разбивка частоты отказов, утечек и согласованности
+Rename / Strip	Переименование / удаление
+Replay & scrub every run as it formed over time	Воспроизводите и проматывайте каждый запуск во времени
+Reproducible Recipes	Воспроизводимые рецепты
+Reproducible measurements ready for Paper Figures	Воспроизводимые замеры для графиков в статьи
+Requirement: matching architecture	Требование: совпадающая архитектура
+Resized	Изменён ранг
+Result Tables	Таблицы результатов
+Results save automatically to Paper Figures & Compare	Результаты автоматически сохраняются в «Графики для статьи» и «Сравнение»
+Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	Находите строки датасета, чьи эмбеддинги и градиенты сильнее всего согласуются с выводом или ошибкой модели.
+RoPE Rotation	Вращение RoPE
+RoPE relativity · E(3) molecular GNNs	Относительность RoPE · E(3)-молекулярные GNN
+RoPE · Audio STFT · Neural Operators	RoPE · Аудио STFT · Нейрооператоры
+Rolling out the spectral operator and Hamiltonian orbits	Расчёт спектрального оператора и гамильтоновых орбит
+Run (bf16): {}	Запуск (bf16): {}
+Run Audit	Запустить аудит
+Run LoRA Job	Запустить задачу LoRA
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	Запустите бенчмарк, тест генерации или линейный зонд в любом месте ModelDive — все числа автоматически появятся здесь в виде таблиц, LaTeX и Markdown.
+Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	Запустите чистый и искажённый промпты бок о бок и послойно перенесите активации, чтобы выделить истинный каузальный путь.
+Run an A/B prompt test to record eval pass rates here.	Запустите A/B-тест промпта, чтобы записать показатели прохождения здесь.
+Run and step through 33 built-in bioinformatics algorithms	Запуск и пошаговый разбор 33 встроенных алгоритмов биоинформатики
+Run automatic parity check after every conversion	Автоматическая проверка паритета после каждой конвертации
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	Запустите обе модели на одном калибровочном тексте, чтобы измерить дрейф токен за токеном и найти слои с потерей точности.
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	Запускайте многошаговые автоисследования — от трассировки галлюцинаций до поиска контуров — с записью каждого результата.
+Run multiple models side by side with RAM safety	Одновременный запуск нескольких моделей бок о бок с защитой ОЗУ
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	Запустите зонды извлечения префикса и проверки принадлежности, чтобы измерить запоминание чувствительных последовательностей.
+Run readiness checklist	Проверить готовность
+Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	Локально запускайте стандартные бенчмарки и свои наборы оценок, сравнивая ток/с, память и точность бок о бок.
+Run the model locally with full live telemetry	Локальный запуск модели с полной живой телеметрией
+Running on 127.0.0.1:{} · {} MCP session(s)	Запущено на 127.0.0.1:{} · сессий MCP: {}
+Runtime Ready	Среда готова
+SAFETY RED-TEAM	РЕД-ТИМИНГ БЕЗОПАСНОСТИ
+SARS-CoV-2 Spike	Шип SARS-CoV-2
+SAVED ACTIVITY LOG	ЖУРНАЛ СОХРАНЁННЫХ ДЕЙСТВИЙ
+SINGLE-NEURON PROFILE	ПРОФИЛЬ ОДНОГО НЕЙРОНА
+SMT / Hyper-Threading	SMT / Hyper-Threading
+SMT layout	Топология SMT
+SPARSE FEATURES	РАЗРЕЖЕННЫЕ ПРИЗНАКИ
+SPATIAL WEBXR	ПРОСТРАНСТВЕННЫЙ WEBXR
+SUBWORD TOKENIZER	ПОДСЛОВНЫЙ ТОКЕНИЗАТОР
+SVD Trim	SVD-обрезка
+SYMBOL INSPECTOR	ИНСПЕКТОР СИМВОЛОВ
+SYSTEM MEMORY	СИСТЕМНАЯ ПАМЯТЬ
+Safe Metadata & Tensor Edits	Безопасное редактирование метаданных и тензоров
+Safe file inspection — flags unsafe pickle opcodes before load	Безопасная проверка файлов — предупреждает об опасных опкодах pickle до загрузки
+Saved file	Сохранённый файл
+Saves ~{}% RAM	Экономит ~{}% ОЗУ
+Scale α={} · <1% params	Масштаб α={} · <1% парам.
+Scan QR or enter 4-digit code	Отсканируйте QR или введите 4-значный код
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Сканируйте все слои × головы сразу для автоклассификации голов индукции, предыдущего токена, копирования и sink.
+Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Сканируйте каждый тензор весов как объёмный стек 3D-срезов МРТ для поиска аномалий, мёртвых каналов и полос квантизации.
+Scan weights for NaNs, Infs, dead neurons & drift	Сканирование весов на NaN, Inf, мёртвые нейроны и дрейф
+Schema:	Схема:
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	Оценивайте любой документ токен за токеном для расчёта перплексии и подсветки мест потери уверенности.
+Score every weight matrix on calibration text to rank error.	Оценка каждой матрицы весов на калибровочном тексте для ранжирования ошибок.
+Scrub any moment to inspect synced views together	Перематывайте к любому моменту для синхронного просмотра всех панелей
+Search inside weights & activations by meaning	Поиск по смыслу внутри весов и активаций
+Searchable tensor inventory with exact shapes and byte sizes	Инвентарь тензоров с поиском, точными формами и размером в байтах
+See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	Просматривайте семейство архитектуры, число параметров, точность, окно контекста и точный бюджет ОЗУ до запуска.
+See every prompt, tool call, cache hit & dollar spent	Видьте каждый промпт, вызов инструмента, попадание в кэш и расход
+See exact KV cache, disk-mapped weights, and live context scaling.	Видьте точный KV-кэш, отображение весов с диска и масштабирование контекста в реальном времени.
+See exactly how text splits into model tokens	Видьте, как именно текст разбивается на токены модели
+See which earlier words each token looks back at	Видьте, к каким предыдущим словам обращается каждый токен
+See which exact layer first recalls a fact or answer	Видьте, какой именно слой впервые вспоминает факт или ответ
+See which words a neuron boosts or suppresses	Видьте, какие слова нейрон усиливает или подавляет
+See which words surprise the model most	Видьте, какие слова больше всего удивляют модель
+Select 1 or 2 runs from the ledger	Выберите 1 или 2 запуска из журнала
+Select adapter or fine-tuned model…	Выберите адаптер или дообученную модель…
+Select folder or safetensors…	Выберите папку или safetensors…
+Selected: {}	Выбрано: {}
+Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	Поднимите комнату WebXR без установки приложений по локальному Wi-Fi или USB, чтобы жесты синхронизировались с ПК.
+Server offline · Localhost only	Сервер выкл. · Только localhost
+Shard Merge & Split	Слияние и разбиение шардов
+Share of positions where both models pick the exact same most-likely next token.	Доля позиций, где обе модели выбирают один и тот же наиболее вероятный следующий токен.
+Shared memory	Разделяемая память
+Show all {} capabilities ▾	Показать все возможности ({}) ▾
+Show fewer capabilities ▴	Свернуть возможности ▴
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	Показывать всплывающие подсказки, ⓘ карточки справки и глоссарий при наведении на элементы или термины.
+Show hover explanations and tooltips	Показывать пояснения и подсказки при наведении
+Showing first {} of {} physical cores.	Показаны первые {} из {} физических ядер.
+Side-by-Side Comparator	Сравнение бок о бок
+Side-by-side branching outputs from a single prompt	Ветвящиеся ответы из одного промпта бок о бок
+Side-by-side streaming outputs with live tok/s telemetry	Потоковый вывод бок о бок с живой телеметрией ток/с
+Sidebar filter → {}	Фильтр боковой панели → {}
+Singular Value Spectra	Спектры сингулярных значений
+Size Shrink	Сжатие размера
+Smaller gap between p and q = higher fidelity & lower KL divergence.	Меньше разрыв между p и q = выше точность и ниже KL-дивергенция.
+Smallest footprint · lower fidelity	Минимальный размер · ниже точность
+Smooth	Сглаживание
+Source & Encoder	Источник и энкодер
+Source Weights	Исходные веса
+Sparse dictionary spike view across active concepts	Просмотр пиков разреженного словаря по активным концептам
+Spectral Wave · FNO	Спектральная волна · FNO
+Split Shards	Разбить шарды
+Split view → {}	Разделённый вид → {}
+Spot attention, MLP, MoE, conv & recurrence topologies	Выявляйте топологии Attention, MLP, MoE, свёрток и рекуррентности
+Spot mislabeled training rows driving test-time errors	Находите неверно размеченные строки обучения, вызывающие ошибки на тесте
+Spot multilingual alignment and token geometry	Анализ мультиязычного выравнивания и геометрии токенов
+Spot split-word glitches that confuse arithmetic or spelling	Находите артефакты разбиения слов, сбивающие арифметику и орфографию
+Standard	Стандартный
+Start Training →	Начать обучение →
+Start a Recipe Run →	Запустить рецепт →
+Start an LLM Fine-tune →	Начать дообучение LLM →
+Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	Запустите любой рецепт или дообучение, чтобы видеть потери, градиенты слоёв, мёртвые нейроны и примеры генерации в реальном времени.
+Start screen changed	Стартовый экран изменён
+Starter architectures	Стартовые архитектуры
+Starting WebXR server…	Запуск сервера WebXR…
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio запускает фоновый процесс; HTTP подключается прямо к этому окну. Копирование автоматически подставит активный токен.
+Step inside your AI models in VR or passthrough AR	Войдите внутрь моделей ИИ в VR или сквозной AR
+Step-by-Step Training & LoRA	Пошаговое обучение и LoRA
+Step-by-step interpretability & audit playbooks	Пошаговые сценарии интерпретируемости и аудита
+Step-by-step loss, learning rate, and validation metrics saved every step.	Пошаговые потери, learning rate и метрики валидации на каждом шаге.
+Streamable HTTP · stdio: modeldive mcp	Streamable HTTP · stdio: modeldive mcp
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	Потоковая запись на диск тензор за тензором — полные веса никогда не загружаются в ОЗУ.
+Stress-test jailbreaks, refusals & robustness	Стресс-тестирование джейлбрейков, отказов и устойчивости
+Structured adversarial & prompt-injection test suites	Структурированные наборы состязательных промптов и промпт-инъекций
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	Суб-3-bit даёт максимальное сжатие — используйте матрицу важности в расширенном режиме.
+Supported Local Formats	Поддерживаемые локальные форматы
+Supported checks:	Поддерживаемые проверки:
+Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	Поддержка CSV, TSV, JSONL, Parquet, Arrow и датасетов HF/Kaggle
+Swap activations to prove what causes an answer	Подменяйте активации, чтобы доказать причину ответа
+Sweet Spot	Оптимум
+Sweet-spot LLM	Оптимальная LLM
+Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights.	Переключайте уровни Начинающий / Средний / Эксперт выше для глубины пояснений или откройте модель для привязки живых весов.
+Switch layers & heads to spot copy, induction, and syntax	Переключайте слои и головы для поиска копирования, индукции и синтаксиса
+Symplectic	Симплектический
+Synchronized playhead drives every companion view together	Синхронный ползунок управляет всеми связанными панелями сразу
+Syncs live with VR / WebXR headsets in one click	Синхронизация в реальном времени с VR / WebXR-шлемами в один клик
+System Readiness	Готовность системы
+TIME-SERIES REPLAY	ПОВТОР ВРЕМЕННЫХ РЯДОВ
+TOKEN ATTRIBUTION	АТРИБУЦИЯ ТОКЕНОВ
+TPU (Tensor Processing Unit)	TPU (Тензорный процессор)
+TPU + GPU Ready	TPU + GPU готовы
+TPU Matrix Array	Матричный массив TPU
+TPU Ready (v2–v6e · Coral)	TPU готов (v2–v6e · Coral)
+TRAJECTORIES & HORIZONS	ТРАЕКТОРИИ И ГОРИЗОНТЫ
+Tags every fact as Measured, From Files, Claimed, or Missing	Помечает каждый факт как Измерено, Из файлов, Заявлено или Отсутствует
+Target device	Целевое устройство
+Target layers	Целевые слои
+Target precision	Целевая точность
+Target ready: {} · {}	Цель готова: {} · {}
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	Укажите целевое устройство, бюджет времени и размер датасета — ModelDive сам подберёт архитектуру и рецепт.
+Tensor shapes, residual dims, and memory estimates are valid.	Формы тензоров, размерности остаточного потока и оценки памяти корректны.
+Tensor → {}	Тензор → {}
+Test contrastive pairs (e.g. formal vs casual)	Проверьте контрастивные пары (напр. формальный и разговорный стиль)
+Test layer skips, temperature shifts, and token edits	Тестируйте пропуск слоёв, сдвиги температуры и правки токенов
+Test what concepts are linearly readable per layer	Проверяйте, какие концепты линейно разделимы на каждом слое
+Test your new PEFT adapter live with zero reload	Тестируйте новый PEFT-адаптер в реальном времени без перезагрузки
+Tetrameric heme complex	Тетрамерный гемовый комплекс
+Theme → {}	Тема → {}
+This run has no recorded nodes yet. Choose a sample trace below to explore:	У этого запуска ещё нет записанных узлов. Выберите пример трассировки ниже:
+Tight	Плотный
+Time t	Время t
+Tiny / 1B (LoRA)	Мини / 1B (LoRA)
+Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	Совет: SLERP хорошо сохраняет нормы весов для 2 моделей; TIES/DARE лучше для 3+ специализированных моделей.
+Token Hidden x	Скрытое состояние токена x
+Token Replay & GIF Export	Повтор токенов и экспорт GIF
+Token cache savings, latency breakdown, and session cost	Экономия кэша токенов, разбивка задержек и стоимость сессии
+Token → #{}	Токен → #{}
+Token-to-audio timestamp alignment for Whisper & TTS	Выравнивание временных меток токен–аудио для Whisper и TTS
+Top-1 Token Match (> 95% = Crisp)	Совпадение Top-1 токена (> 95% = чётко)
+Trace end-to-end sub-networks behind a skill	Трассируйте сквозные подсети, отвечающие за навык
+Trace how representations evolve over time	Отслеживайте эволюцию представлений во времени
+Trace the full layer-by-layer network graph	Трассировка полного графа сети по слоям
+Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization.	Отслеживайте, какие топ-k экспертов активируются для каждого слова, выявляйте дисбаланс нагрузки и специализацию доменов.
+Track entropy spikes when the model hesitates	Отслеживайте всплески энтропии, когда модель сомневается
+Track how concepts separate as training steps progress	Отслеживайте разделение концептов по мере шагов обучения
+Track how weights and losses evolve across checkpoints	Отслеживайте эволюцию весов и потерь между чекпоинтами
+Train BPE Tokeniser	Обучить BPE-токенизатор
+Train Tokeniser	Обучить токенизатор
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	Обучите собственный байтовый BPE tokenizer.json под ваш корпус.
+Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	Обучайте мгновенные линейные зонды на скрытых состояниях, чтобы определить, где разделяются тональность, правдивость или синтаксис.
+Train this design	Обучить эту архитектуру
+Trainable A × B (r={})	Обучаемые A × B (r={})
+Training & LoRA curves	Кривые обучения и LoRA
+Training Blueprint & Pre-Run Check	Схема обучения и предпроверка
+Training hyperparameters & objectives	Гиперпараметры обучения и целевые функции
+Training std	Стд. откл. обучения
+Trains locally	Обучается локально
+Turn discovered directions straight into steering vectors	Превращайте найденные направления прямо в векторы управления
+Turn on headset mode	Включить режим шлема
+Two-way sync: click in VR and desktop views follow instantly	Двусторонняя синхронизация: клик в VR мгновенно обновляет экраны на ПК
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	Введите любой промпт и наблюдайте орбиты активаций в 3D, дуги внимания и шансы следующего токена на каждом шаге.
+UNDO STACK (CLICK TO REVERT)	СТЕК ОТМЕНЫ (НАЖМИТЕ ДЛЯ ВОЗВРАТА)
+Ubiquitin	Убиквитин
+Ultra-Tiny	Сверхкомпактный
+Ultra-high 0.54 Å crystal	Сверхвысокое разрешение кристалла 0.54 Å
+Undid: {}	Отменено: {}
+Undo: {}	Отмена: {}
+Undo: {} (⌘Z)	Отмена: {} (⌘Z)
+UniProtKB Search	Поиск в UniProtKB
+Unified Memory	Единая память
+Unified SoC · Shared CPU/GPU memory	Единая SoC · Общая память CPU/GPU
+Units check (M, L, T)	Проверка размерностей (M, L, T)
+Universal	Универсальный
+Unknown	Неизвестно
+Unrated	Без оценки
+Up to 14B (Q4_K_M) · 8B (Q8_0)	До 14B (Q4_K_M) · 8B (Q8_0)
+Up to 14B – 32B (QLoRA)	До 14B – 32B (QLoRA)
+Up to 32B (Q4_K_M) · 14B (Q8_0)	До 32B (Q4_K_M) · 14B (Q8_0)
+Up to 3B (Q4_K_M)	До 3B (Q4_K_M)
+Up to 3B (QLoRA)	До 3B (QLoRA)
+Up to 70B (Q4_K_M) · 32B (Q8_0)	До 70B (Q4_K_M) · 32B (Q8_0)
+Up to 7B (QLoRA)	До 7B (QLoRA)
+Up to 7B – 14B (QLoRA)	До 7B – 14B (QLoRA)
+Up to 8B (Q4_K_M) · 3B (Q8_0)	До 8B (Q4_K_M) · 3B (Q8_0)
+Upgrade sensitive tensors individually for hybrid precision	Повышайте точность отдельных чувствительных тензоров для гибридной точности
+VISION & DIFFUSION	ЗРЕНИЕ И ДИФФУЗИЯ
+VRAM allocation	Выделение VRAM
+Verified copy	Проверенная копия
+Verify checkpoint integrity, lineage & fingerprints	Проверка целостности чекпоинта, происхождения и отпечатков
+Verify faithfulness with causal perturbation checks	Проверка достоверности каузальными возмущениями
+Very High	Очень высокое
+Views you visit are saved automatically so you can jump back across sessions.	Посещённые экраны сохраняются автоматически, чтобы можно было вернуться между сессиями.
+Viral surface glycoprotein	Вирусный поверхностный гликопротеин
+Viscosity ν	Вязкость ν
+Visited	Посещено
+Visual	Визуальный
+Visual architecture studio & live costs	Визуальная студия архитектуры и живые затраты
+Visual gradient & weight-delta map across model layers	Визуальная карта градиентов и дельт весов по слоям модели
+Visual patch-grid heatmap over your input image	Визуальная тепловая карта сетки патчей поверх входного изображения
+Visualise Neighbor-Joining & Newick phylogenetic trees	Визуализация филогенетических деревьев Neighbor-Joining и Newick
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	Визуализируйте, как рекуррентные и state-space модели сворачивают прошлые токены в затухающие матрицы скрытого состояния.
+Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	Визуализируйте многошаговые запуски ИИ-агентов в виде живого графа узлов, повторяйте трассы, делайте A/B-тесты и оценивайте наборы.
+Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	Визуализируйте веера вероятностных прогнозов, 3D-бассейны потерь и кривые обучения по чекпоинтам.
+Visualize waveforms, spectrograms & speech models	Визуализация осциллограмм, спектрограмм и речевых моделей
+WALK-IN 3-D TOWER	ПРОГУЛКА ПО 3D-БАШНЕ
+WEIGHT SURGERY	ХИРУРГИЯ ВЕСОВ
+WEIGHT TENSORS	ТЕНЗОРЫ ВЕСОВ
+Walk inside the entire neural network in 3-D	Прогулка внутри всей нейросети в 3D
+Walk, pinch & inspect in 3-D	Ходите, масштабируйте и изучайте в 3D
+Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	Наблюдайте за изменением весов AdamW за 40 шагов и настраивайте ранг LoRA r / α
+Watch Mixture-of-Experts pick specialists per token	Наблюдайте, как Mixture-of-Experts выбирает специалистов для каждого токена
+Watch SSM / Mamba memory states compress history	Наблюдайте, как состояния памяти SSM / Mamba сжимают историю
+Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	Наблюдайте за улучшением текста на фиксированном промпте или изучайте точность валидации и сохранённые веса.
+Watch gradients, loss curves & representations form	Наблюдайте за формированием градиентов, кривых потерь и представлений
+Watch messages pass across nodes & layers live	Наблюдайте за передачей сообщений по узлам и слоям в реальном времени
+Watch tokens, attention & guesses light up live	Наблюдайте за активацией токенов, внимания и догадок в реальном времени
+Wave profile after 40 spectral steps	Профиль волны после 40 спектральных шагов
+Waves & Geometry (3)	Волны и геометрия (3)
+WebXR · Zero App Install	WebXR · Без установки приложений
+Weight Editor recipe	Рецепт редактора весов
+Weights stream from disk via mmap, so even oversized models can open slowly.	Веса читаются с диска потоково через mmap, поэтому даже очень крупные модели могут открываться медленно.
+What-If Sampling & Norm ε	Сэмплинг «что если» и норма ε
+Whole-Model Mathematics	Математика всей модели
+Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR	Работает на Meta Quest, Apple Vision Pro, Android XR, Pico и PC VR
+Works seamlessly on Mamba, RWKV, and hybrid models	Бесшовно работает с Mamba, RWKV и гибридными моделями
+Workspace personalisation	Персонализация рабочего пространства
+Workspace settings updated	Настройки рабочего пространства обновлены
+Workstation	Рабочая станция
+Write Cast Copy	Записать копию с приведением типов
+Write output files at given paths	Запись выходных файлов по заданным путям
+Writes a standalone merged safetensors model with the LoRA adapter baked in.	Записывает автономную объединённую модель safetensors со встроенным LoRA-адаптером.
+Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	Записывает стандартные файлы Hugging Face PEFT adapter_model.safetensors + adapter_config.json.
+W·x + s·B·A·x	W·x + s·B·A·x
+X-Ray / Cryo-EM	Рентген / Крио-ЭМ
+Zero-RAM Streaming File Pipeline	Потоковый файловый пайплайн с нулевым расходом ОЗУ
+Zero-calibration bitsandbytes	Bitsandbytes без калибровки
+Zero-latency USB cable mode (Quest & Android XR)	USB-режим с нулевой задержкой (Quest и Android XR)
+e.g. 2G or 4G	напр. 2G или 4G
+model folder or empty = auto	папка модели или пусто = авто
+needs language model	нужна языковая модель
+no key needed locally	локально ключ не нужен
+p53 Tumor Suppressor	Супрессор опухолей p53
+pathA:0.5, pathB:0.5	pathA:0.5, pathB:0.5
+token (run)	токен (запуск)
+vLLM / PyTorch	vLLM / PyTorch
+{} Efficiency (E)	{} энергоэфф. (E)
+{} GB usable	{} ГБ доступно
+{} Low-Power (LP)	{} сверхэконом. (LP)
+{} Low-Rank Adapter Pipeline	Пайплайн низкорангового адаптера {}
+{} Performance (P)	{} производ. (P)
+{} Preference Alignment Pipeline	Пайплайн выравнивания предпочтений {}
+{} Standard (C)	{} стандарт. (C)
+{} active	{} активно
+{} available	{} доступно
+{} clusters	{} класт.
+{} cores	{} ядер
+{} cores ({}T)	{} ядер ({}T)
+{} cores · {} s	{} ядер · {} с
+{} datasets	{} датасетов
+{} free	{} свободно
+{} guide	Гид: {}
+{} installed · {} used · {} available right now	{} установлено · {} занято · {} свободно сейчас
+{} of weights customised	{} весов изменено
+{} physical cores	{} физических ядер
+{} physical cores ({} performance + {} efficiency) · {} threads	{} физ. ядер ({} производ. + {} энергоэфф.) · {} потоков
+{} physical cores ({}P + {}E + {}LP) · {} threads	{} физ. ядер ({}P + {}E + {}LP) · {} потоков
+{} physical cores · {} logical threads	{} физ. ядер · {} логич. потоков
+{} physical · {} logical threads	{} физ. · {} логич. потоков
+{} shader clusters	{} шейдерных кластеров
+{} thread(s)	{} поток(ов)
+{} with {} ({}, lr={})	{} с {} ({}, lr={})
+ν = {} · exact shock residual {} (central differences)	ν = {} · точная невязка скачка {} (центр. разности)
+ν = {} · residual {} — drag Viscosity to sharpen or smooth the shock.	ν = {} · невязка {} — потяните «Вязкость», чтобы обострить или сгладить скачок.
+✓ All units match	✓ Все единицы совпадают
+✓ Fits	✓ Помещается
+✕ OOM	✕ Нехватка памяти
+✕ Units disagree	✕ Единицы не совпадают
+✦ Auto-Recommend	✦ Автоподбор
+✦ Load Offline Demo (Protein & DNA)	✦ Загрузить офлайн-демо (Белки и ДНК)
+✦ Recommend Best Design	✦ Подобрать лучшую архитектуру

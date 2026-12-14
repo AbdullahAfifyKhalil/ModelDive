@@ -10279,3 +10279,1003 @@ You're all set — make ModelDive yours	Semua siap — jadikan ModelDive sesuai 
 Scroll left	Gulir ke kiri
 Scroll right	Gulir ke kanan
 Open a model file or load the instant offline demo to explore this view right away.	Buka file model atau muat demo offline instan untuk menjelajahi tampilan ini sekarang juga.
+0% weights modified	0% bobot dimodifikasi
+1 tensor at a time	1 tensor sekaligus
+1. Base language model	1. Model bahasa dasar
+1. Data	1. Data
+1. Network & Optimiser	1. Jaringan & Pengoptimal
+1. Token Embedding (h₀)	1. Embedding Token (h₀)
+100% private on-device streaming with token logprobs	100% streaming privat di perangkat dengan logprob token
+2. Network	2. Jaringan
+2. RMSNorm (x̂)	2. RMSNorm (x̂)
+2. Training Dataset	2. Dataset Pelatihan
+2. Training dataset	2. Dataset pelatihan
+3-D SEMANTIC MAP	PETA SEMANTIK 3-D
+3-D Scans & Headset Sync	Pemindaian 3-D & Sinkronisasi Headset
+3-D UMAP SPACE	RUANG UMAP 3-D
+3-D WEIGHT MRI	MRI BOBOT 3-D
+3-D World edit	Edit Dunia 3-D
+3-D scene edit	Edit adegan 3-D
+3-D structure edit	Edit struktur 3-D
+3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.	3-bit memuat model lebih besar ke mesin 8–12 GB; pasangkan dengan imatrix untuk kualitas terbaik.
+3. Estimate & Monitor	3. Estimasi & Pantau
+3. Optimise	3. Optimalkan
+3. Probe memory & speed	3. Uji memori & kecepatan
+3. Q · K · V Projections	3. Proyeksi Q · K · V
+4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	Folder Hugging Face 4-bit siap untuk transformers, vLLM, dan ModelDive.
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	Q4_K_M 4-bit adalah pilihan harian #1 — ~70% lebih kecil dengan penurunan kualitas minimal.
+4. Attention Mix (A · V)	4. Campuran Attention (A · V)
+4. Telemetry	4. Telemetri
+5-bit balances sharp reasoning with ~3× smaller model files.	5-bit menyeimbangkan penalaran tajam dengan file model ~3× lebih kecil.
+5. SwiGLU Feed-Forward	5. SwiGLU Feed-Forward
+6-Stage Transformer Layer Walk	Telusuri Layer Transformer 6 Tahap
+6-bit is ideal for coding & math models when you want extra precision.	6-bit ideal untuk model coding & matematika saat Anda menginginkan presisi ekstra.
+6. Layer Output (y = h₀ + Δ)	6. Output Layer (y = h₀ + Δ)
+7-Step Model Design Roadmap	Peta Jalan Desain Model 7 Langkah
+7-step guided wizard & auto-recommender	Panduan 7 langkah & rekomender otomatis
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	Folder Hugging Face 8-bit — ideal untuk serving GPU vLLM / SGLang yang cepat.
+8-bit keeps almost identical outputs while cutting RAM nearly in half.	8-bit mempertahankan output yang hampir identik sekaligus memangkas RAM hampir setengahnya.
+95% CI & permutation p-values	95% CI & nilai-p permutasi
+A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	Bagian Metode & Hasil siap publikasi yang disusun langsung dari run terekam Anda. Bertambah otomatis saat Anda menjalankan benchmark, probe, dan evaluasi.
+ACTIVATION STEERING	PENGARAHAN AKTIVASI
+AI 3-D	AI 3-D
+AUDIO & SPECTRUM	AUDIO & SPEKTRUM
+Ablate or boost individual neurons to verify function	Ablasi atau tingkatkan neuron individual untuk memverifikasi fungsi
+Access Hub & hosted inference	Hub Akses & inferensi terkelola
+Activation Health Monitor	Monitor Kesehatan Aktivasi
+Activation-aware · vLLM / TGI	Sadar-aktivasi · vLLM / TGI
+Active / tok: {}	Aktif / tok: {}
+Active token:	Token aktif:
+Adapter Blueprint & Pre-Run Check	Cetak Biru Adapter & Cek Pra-Run
+Adapter Matrix Blueprint	Cetak Biru Matriks Adapter
+Add Built-in Demo Model	Tambah Model Demo Bawaan
+Add case	Tambah kasus
+Add open model	Tambah model terbuka
+Adjust temperature, top-p, system prompt, and context	Atur temperature, top-p, prompt sistem, dan konteks
+Admin	Admin
+After fine-tuning completes	Setelah fine-tuning selesai
+Align DNA, RNA, or protein sequences with interactive DP tracing	Sejajarkan sekuens DNA, RNA, atau protein dengan pelacakan DP interaktif
+Aligned Adapter	Adapter Sejajar
+All (13)	Semua (13)
+All architecture checks passed	Semua pemeriksaan arsitektur lulus
+All cores	Semua core
+All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM.	Semua model yang digabung harus memiliki jumlah layer dan dimensi tersembunyi yang sama. Streaming tensor demi tensor agar penggabungan 70B muat di RAM laptop.
+AlphaFold · GFP (P42212)	AlphaFold · GFP (P42212)
+AlphaFold · Hemoglobin (P68871)	AlphaFold · Hemoglobin (P68871)
+AlphaFold · Insulin (P01308)	AlphaFold · Insulin (P01308)
+AlphaFold · Spike (P0DTC2)	AlphaFold · Spike (P0DTC2)
+AlphaFold · p53 (P04637)	AlphaFold · p53 (P04637)
+Amino Acid Sequence	Sekuens Asam Amino
+App CPU	CPU Aplikasi
+App memory	Memori aplikasi
+Apple GPU	Apple GPU
+Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration.	Apple Silicon MLX 4-bit — ~4× lebih kecil dengan akselerasi Metal memori terpadu.
+Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy.	Apple Silicon native MLX 8-bit — kernel Metal cepat dengan akurasi mendekati asli.
+Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately.	Terapkan edit bobot reversibel — pemangkasan layer, reduksi rank, ablasi terarah, atau penggabungan LoRA — lalu uji segera.
+Architecture Designer edit	Edit Perancang Arsitektur
+Architecture Flow · {}	Alur Arsitektur · {}
+Ask AI about this screen	Tanya AI tentang layar ini
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	Tanya asisten (⌘J) untuk melihat prompt, pemanggilan alat, cache hit & biaya secara langsung — atau buka jejak sampel sekarang:
+Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · Embeddings
+Audit tensors, weights, safety & benchmark health	Audit tensor, bobot, keamanan & kesehatan benchmark
+Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	Audit stabilitas numerik setiap tensor untuk mendeteksi checkpoint rusak, norm meledak, atau kuantisasi buruk.
+Auditable provenance report for reproducible research	Laporan provenans dapat diaudit untuk riset yang dapat direproduksi
+Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)	Deteksi otomatis Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)
+Auto-grouped by evaluation type	Dikelompokkan otomatis menurut jenis evaluasi
+Auto-populates hardware metrics and benchmark tables	Mengisi otomatis metrik perangkat keras dan tabel benchmark
+Automated NaN, Inf, zero-row, and extreme-outlier checks	Pemeriksaan otomatis NaN, Inf, baris-nol, dan outlier ekstrem
+Automated calibration, red-team, and quantization checks	Pemeriksaan kalibrasi, red-team, dan kuantisasi otomatis
+Automated edge-pruning circuit graph across layers	Grafik sirkuit pemangkasan tepi otomatis lintas layer
+Automatic RAM & VRAM pre-check prevents out-of-memory crashes	Pra-cek RAM & VRAM otomatis mencegah crash kehabisan memori
+Automatic detection of induction & attention-sink heads	Deteksi otomatis head induksi & attention-sink
+Automatic fidelity parity check enabled after export	Cek paritas fidelitas otomatis diaktifkan setelah ekspor
+Automatic k-means / HDBSCAN clustering & near-duplicate detection	Klasterisasi k-means / HDBSCAN otomatis & deteksi duplikat-dekat
+Available now	Tersedia sekarang
+B-DNA Double Helix	Heliks Ganda B-DNA
+BENCHMARKS & EVALS	BENCHMARK & EVALUASI
+BLOCKS	BLOK
+Back (⌘[)	Kembali (⌘[)
+Back to Quantise	Kembali ke Kuantisasi
+Back to {} (⌘[)	Kembali ke {} (⌘[)
+Backprop · Gradients · AdamW	Backprop · Gradien · AdamW
+Base FP16 / BF16 model…	Model dasar FP16 / BF16…
+Base W	Dasar W
+Base model (for TIES / DARE / Task)	Model dasar (untuk TIES / DARE / Task)
+Base vs Tuned	Dasar vs Talaan
+Base weights ready for low-rank adapters	Bobot dasar siap untuk adapter ber-rank rendah
+Beginner-friendly walkthrough of backprop & LoRA updates	Panduan ramah pemula tentang backprop & pembaruan LoRA
+Best everyday balance (recommended)	Keseimbangan harian terbaik (disarankan)
+Beta-barrel fluorescent tag	Tag fluoresen beta-barel
+Blend two or more models with Linear, SLERP, TIES or DARE	Padukan dua atau lebih model dengan Linear, SLERP, TIES, atau DARE
+Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	Cabangkan prompt, ubah temperature, nonaktifkan layer, dan bandingkan generasi kontrafaktual berdampingan.
+Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	Urai latensi prefill vs decode, utilisasi bandwidth memori, dan hotspot komputasi per layer di perangkat keras Anda.
+Browse Datasets view →	Buka tampilan Dataset →
+Browse Input Model…	Pilih Model Input…
+Browse all registry building blocks	Telusuri semua blok penyusun registri
+Browse every tensor's shape, dtype & distribution	Telusuri bentuk, dtype & distribusi setiap tensor
+Browse genomic reference tracks, aligned reads & variants	Telusuri trek referensi genomik, bacaan sejajar & varian
+Browse model file…	Pilih file model…
+Build from scratch	Bangun dari nol
+Built-in MMLU, GSM8K, HumanEval & custom task suites	Rangkaian tugas bawaan MMLU, GSM8K, HumanEval & kustom
+Bump sensitive layers	Naikkan layer sensitif
+Burgers shocks · Navier–Stokes · FNO	Gelombang kejut Burgers · Navier–Stokes · FNO
+Burgers' Equation · Interactive Shock Wave	Persamaan Burgers · Gelombang Kejut Interaktif
+CAUSAL ATTENTION	CAUSAL ATTENTION
+CAUSAL CIRCUITS	SIRKUIT KAUSAL
+CAUSAL PATCHING	PENAMBALAN KAUSAL
+CLEAN & PROFILE	BERSIHKAN & PROFIL
+CONCEPT RADAR	RADAR KONSEP
+COUNTERFACTUAL LAB	LAB KONTRAFAKTUAL
+CPU CORES	CORE CPU
+CPU Compute	Komputasi CPU
+CPU Cores & Topology	Core & Topologi CPU
+CPU only	Hanya CPU
+Calibrated 4-bit · broad support	4-bit terkalibrasi · dukungan luas
+Captures full reproducible trace into Agent Lab & Paper Figures	Merekam jejak lengkap yang dapat direproduksi ke Lab Agen & Gambar Makalah
+Cast dtypes (BF16/F16/F32), split shards & edit metadata	Ubah dtype (BF16/F16/F32), pisah shard & edit metadata
+Cast → {}	Ubah → {}
+Cast, Split & File Utilities	Utilitas Ubah Tipe, Pisah & File
+Causal Attention	Causal Attention
+Chains Logit Lens, Attention, Patching & Probes automatically	Merangkai Logit Lens, Attention, Patching & Probe secara otomatis
+Change workspace, settings & models	Ubah ruang kerja, pengaturan & model
+Chart forecasts, loss surfaces & training dynamics	Buat grafik prakiraan, permukaan loss & dinamika pelatihan
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	Ngobrol atau jalankan prompt sepenuhnya offline sambil melihat probabilitas token langsung, kecepatan (tok/s), dan status internal.
+Check for training-data memorisation & PII leakage	Periksa penghafalan data pelatihan & kebocoran PII
+Checkpoint Resume	Lanjutkan Checkpoint
+Chinchilla loss ~{}	Loss Chinchilla ~{}
+Choose All on the left to see every recording.	Pilih Semua di kiri untuk melihat setiap rekaman.
+Choose ESM-2 Checkpoint Folder…	Pilih Folder Checkpoint ESM-2…
+Chosen vs Rejected	Dipilih vs Ditolak
+Clamp or silence individual features to test causality	Jepit atau bisukan fitur individual untuk menguji kausalitas
+Classic 76-aa regulatory fold	Lipatan regulasi 76-aa klasik
+Clean & Deduplicate	Bersihkan & Hapus Duplikat
+Clean Dataset	Bersihkan Dataset
+Clean vs corrupted activation restoration heatmap	Peta panas pemulihan aktivasi bersih vs rusak
+Clear head selection	Hapus pilihan head
+Clear layer selection	Hapus pilihan layer
+Click Browse… above (or open a file in Datasets) to enable Estimate & Start.	Klik Telusuri… di atas (atau buka file di Dataset) untuk mengaktifkan Estimasi & Mulai.
+Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.	Klik Telusuri… di atas untuk memilih dataset JSONL, Parquet, CSV, atau teks.
+Click Browse… on the left or inspect a dataset in the Datasets view first.	Klik Telusuri… di kiri atau periksa dataset di tampilan Dataset terlebih dahulu.
+Click Browse… to choose a JSONL dataset file to enable Estimate & Start.	Klik Telusuri… untuk memilih file dataset JSONL agar Estimasi & Mulai aktif.
+Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	Klik Telusuri… untuk memilih file JSONL lokal (chat, Alpaca, atau pasangan preferensi).
+Click Open Model… on the left or grab a model from Model Zoo.	Klik Buka Model… di kiri atau ambil model dari Model Zoo.
+Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	Klik Rekomendasikan Desain Terbaik di atas untuk mengukur otomatis layer, lebar, head, dan learning rate sesuai anggaran perangkat keras Anda.
+Click Refresh below to re-probe GPUs	Klik Muat Ulang di bawah untuk memeriksa ulang GPU
+Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Klik Aktifkan di atas untuk memulai ruang WebXR terenkripsi lokal melalui Wi-Fi dan USB.
+Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Klik dataset apa saja untuk melakukan streaming baris pertamanya langsung dari Hugging Face. Lisensi dan ukuran bersifat indikatif.
+Click any deck, head, or neuron right inside the scene	Klik dek, head, atau neuron apa saja langsung di dalam adegan
+Click any head to knock it out or inspect full weights	Klik head mana saja untuk menonaktifkannya atau memeriksa bobot lengkap
+Click any high-error tensor here to step its precision upward.	Klik tensor berkesalahan tinggi di sini untuk menaikkan presisinya.
+Click any stage below to inspect its exact formula and vector values.	Klik tahap mana saja di bawah untuk memeriksa rumus dan nilai vektornya secara tepat.
+Click any token to jump into Attention or Logit Lens	Klik token mana saja untuk melompat ke Attention atau Logit Lens
+Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	Klik kata apa saja, tekan Putar, atau seret Temperature untuk melihat attention, rotasi RoPE, dan peluang kata berikutnya merespons langsung.
+Client name, e.g. notebook or agent	Nama klien, mis. notebook atau agen
+Close Ask AI panel	Tutup panel Tanya AI
+Close split view	Tutup tampilan terpisah
+Color-coded subword boundaries with exact token IDs	Batas subkata berkode warna dengan ID token persis
+Color-coded token surprise heatmap across your text	Peta panas kejutan token berkode warna di seluruh teks Anda
+Compact	Ringkas
+Compact MLX quantisation for running larger models on MacBooks.	Kuantisasi MLX ringkas untuk menjalankan model lebih besar di MacBook.
+Compact for 8–16 GB Macs	Ringkas untuk Mac 8–16 GB
+Compact · fits tighter RAM	Ringkas · muat di RAM lebih ketat
+Compare Latest 2 Runs	Bandingkan 2 Run Terbaru
+Compare Original vs Quantised	Bandingkan Asli vs Terkuantisasi
+Compare answers side by side on your eval prompts	Bandingkan jawaban berdampingan pada prompt evaluasi Anda
+Compare attention flow across different prompts	Bandingkan aliran attention di berbagai prompt
+Compare history	Bandingkan riwayat
+Compare intermediate denoising steps interactively	Bandingkan langkah denoising antara secara interaktif
+Compare layer-by-layer residual stream drift per step	Bandingkan pergeseran aliran residual per layer per langkah
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	Bandingkan watt lokal dan CO2 per 1M token terhadap harga API terkelola di berbagai level kuantisasi dan ukuran batch.
+Compare math, code, and prose routing patterns	Bandingkan pola perutean matematika, kode, dan prosa
+Compare perplexity before and after quantization or edits	Bandingkan perpleksitas sebelum dan sesudah kuantisasi atau edit
+Compare presets (click a row to apply)	Bandingkan prasetel (klik baris untuk menerapkan)
+Compare quantised vs original token distributions (KL, top-1, PPL)	Bandingkan distribusi token terkuantisasi vs asli (KL, top-1, PPL)
+Compare short-term vs long-term memory retention	Bandingkan retensi memori jangka pendek vs jangka panjang
+Compare token efficiency across English, Arabic, and code	Bandingkan efisiensi token di bahasa Inggris, Arab, dan kode
+Compare top-5 candidate probabilities across all layers	Bandingkan probabilitas 5 kandidat teratas di semua layer
+Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	Susun metadata arsitektur, skor benchmark, dan cek kesehatan menjadi kartu Markdown transparan yang memisahkan fakta dari klaim.
+Compress models to GGUF, MLX, or Hugging Face quantised formats	Kompres model ke format terkuantisasi GGUF, MLX, atau Hugging Face
+Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation.	Mengompresi atau memperluas adapter PEFT yang ada ke rank target baru melalui faktorisasi ulang SVD persis.
+Compression Blueprint & Preset Guide	Cetak Biru Kompresi & Panduan Prasetel
+Computation graphs · GNNs · Attention DAG	Grafik komputasi · GNN · DAG Attention
+Compute Engine & Accelerators	Mesin Komputasi & Akselerator
+Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	Hitung arah konsep kontras dan atur kekuatan pengarahan mulus dari −2× hingga +2× selama generasi.
+Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	Hitung hash tensor kriptografis, deteksi payload pickle tersembunyi, dan bandingkan sidik jari perilaku terhadap model dasar.
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	Hitung skor pengaruh leave-one-out dan gradien yang menunjukkan token prompt mana yang membantu atau merugikan output terpilih.
+Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	Menghitung SVD terpotong dari (Fine-tuned − Dasar) untuk menghasilkan adapter LoRA PEFT ringkas yang dapat dibagikan atau ditukar saat runtime.
+Confidence bands and multi-horizon quantile fans	Pita keyakinan dan kipas kuantil multi-horizon
+Confidence-gap membership-inference diagnostics	Diagnostik inferensi-keanggotaan celah-keyakinan
+Configure Recipe →	Konfigurasi Resep →
+Connect model predictions back to dataset examples	Hubungkan prediksi model kembali ke contoh dataset
+Connected to open model	Terhubung ke model terbuka
+Conserved Orbit · HNN	Orbit Terkonservasi · HNN
+Contacts & Mutations	Kontak & Mutasi
+Context	Konteks
+Context window, hidden size, heads, and vocabulary specs	Jendela konteks, ukuran tersembunyi, head, dan spesifikasi kosakata
+Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.	Konversi GGUF terkuantisasi apa saja kembali ke safetensors BF16 / F16 / F32 bersih untuk fine-tuning atau penggabungan.
+Core AI (4)	Inti AI (4)
+Core {}	Core {}
+Core {} · {} core	Core {} · {} core
+Crambin	Crambin
+Create & revoke client tokens	Buat & cabut token klien
+Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	Buat baseline GGUF atau MLX 4-bit cepat di tab Kuantisasi.
+Create client token	Buat token klien
+Critical	Kritis
+Cross-entropy loss · Perplexity · KL	Loss cross-entropy · Perpleksitas · KL
+Curated step-by-step recipes for beginners & researchers	Resep langkah demi langkah terkurasi untuk pemula & peneliti
+Current	Saat ini
+Curves & ckpts	Kurva & ckpt
+Custom Design	Desain Kustom
+DATA INFLUENCE	PENGARUH DATA
+DEEP MODEL DIAGNOSTICS	DIAGNOSTIK MODEL MENDALAM
+DNA double-strand break repair	Perbaikan putusnya untai ganda DNA
+DNA repair & oncology	Perbaikan DNA & onkologi
+Data Prep step	Langkah Persiapan Data
+Dataset Profile & Results	Profil & Hasil Dataset
+Dataset audit, cleaning & BPE tokeniser	Audit dataset, pembersihan & tokeniser BPE
+Dataset file or folder	File atau folder dataset
+Dataset selection changed	Pilihan dataset berubah
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	Dekode aliran residual setelah setiap blok transformer untuk melihat tebakan awal menajam menjadi kata prediksi akhir.
+Decompose tangled neurons into clean concepts	Urai neuron yang kusut menjadi konsep yang bersih
+DeepMind AlphaFold	DeepMind AlphaFold
+Deoxyhemoglobin	Deoksihemoglobin
+Dequantise & Re-encode	Dekuantisasi & Enkode Ulang
+Detected	Terdeteksi
+Deterministic SHA-256 weight fingerprints & base-model matching	Sidik jari bobot SHA-256 deterministik & pencocokan model dasar
+Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt.	Temukan subgraf minimal head attention dan MLP yang bekerja sama menyelesaikan prompt.
+Discover what individual MLP neurons respond to	Temukan apa yang direspons neuron MLP individual
+Disk-assisted	Berbantuan disk
+Display & Selection	Tampilan & Pilihan
+Diverging positive & negative token impact bars	Batang dampak token positif & negatif yang menyebar
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	Seret Temperature, Top-k, RMSNorm ε, dan pengarahan residual α secara langsung
+Drew–Dickerson dodecamer	Dodekamer Drew–Dickerson
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	Seret gambar atau prompt apa saja untuk memeriksa patch embedding, peta cross-attention, dan denoising difusi langkah demi langkah.
+ENERGY & COST	ENERGI & BIAYA
+ESM-2 Protein Language Model Studio	Studio Model Bahasa Protein ESM-2
+ESM-2 Transformer	Transformer ESM-2
+EVIDENCE MODEL CARD	KARTU MODEL BERBUKTI
+EXL2 measures every block to allocate extra bits where accuracy matters most.	EXL2 mengukur setiap blok untuk mengalokasikan bit ekstra di bagian yang paling memengaruhi akurasi.
+Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	Setiap run terekam menyimpan dataset, hiperparameter, dan jalur adapter PEFT-nya.
+Each transformer block	Setiap blok transformer
+Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	Edit template obrolan GGUF, kunci metadata model, atau hapus/ganti nama tensor tanpa menyentuh nilai bobot mentah.
+Edit prompts, weights & sampling to test what-ifs	Edit prompt, bobot & sampling untuk menguji skenario andai-kata
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	Edit, peralihan tata letak, perubahan pengaturan, dan langkah resep direkam di sini untuk Urungkan / Ulangi.
+Elevated	Meningkat
+Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	Sematkan teks, tabel, atau gambar ke klaster UMAP/PCA 3-D interaktif untuk melihat duplikat, outlier, dan derau label.
+Embedding spaces · RMSNorm · Steering	Ruang embedding · RMSNorm · Pengarahan
+Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	Aktifkan mode pengembang sekali; ModelDive meneruskan adb secara otomatis — buka http://localhost:47801 di headset.
+End-to-End Training Pipeline	Pipeline Pelatihan End-to-End
+Entry	Entri
+Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	Estimasi kecocokan RAM/VRAM di perangkat target dan hasilkan resep server lokal, Docker, atau deployment edge siap pakai.
+Estimate power draw, carbon footprint & cloud cost	Estimasi konsumsi daya, jejak karbon & biaya cloud
+Estimate probes memory & ms/step; Start switches straight to the Live Monitor.	Estimasi menguji memori & ms/langkah; Mulai langsung beralih ke Monitor Langsung.
+Estimate runs 1 forward + backward step ({} steps planned) and checks your {} RAM guard.	Estimasi menjalankan 1 langkah forward + backward ({} langkah direncanakan) dan memeriksa batas RAM {} Anda.
+Estimated 4-bit (Q4_K_M) fit & generation speed at 4K context on this machine.	Perkiraan muat 4-bit (Q4_K_M) & kecepatan generasi pada konteks 4K di mesin ini.
+Eval set name	Nama set evaluasi
+Eval sets	Set evaluasi
+Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side.	Setiap run Resep dan Fine-tune otomatis dicatat di sini beserta kurva loss, metrik validasi, dan checkpoint tersimpan agar eksperimen dapat dibandingkan berdampingan.
+Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	Setiap run pelatihan, kuantisasi, benchmark, atau pemindaian direkam otomatis agar Anda dapat menelusuri, membandingkan, dan mengekspor.
+Exact	Persis
+Exact & fuzzy verbatim extraction testing	Pengujian ekstraksi verbatim persis & fuzzy
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	Parameter aktif persis, byte KV per token, dan FLOP konteks 1K / 32K
+Exact per-tensor histograms, NaN/Inf scans, and norms	Histogram per-tensor persis, pemindaian NaN/Inf, dan norm
+Exact tensor dimensions and parameter counts per block	Dimensi tensor dan jumlah parameter persis per blok
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	Throughput persis (tok/s), waktu-ke-token-pertama & telemetri RAM
+Exceeds	Melebihi
+Exceeds RAM	Melebihi RAM
+Execute inference & jobs	Jalankan inferensi & pekerjaan
+Execution	Eksekusi
+Expected format for this family	Format yang diharapkan untuk keluarga ini
+Experiment Ledger & Side-by-Side Comparator	Buku Besar Eksperimen & Pembanding Berdampingan
+Experiment Ledger (pick up to 2)	Buku Besar Eksperimen (pilih maks. 2)
+Expert utilization heatmap & dead-expert alerts	Peta panas utilisasi expert & peringatan expert mati
+Explore Cora, MUTAG, and custom graph checkpoints	Jelajahi Cora, MUTAG, dan checkpoint grafik kustom
+Explore Model Zoo	Jelajahi Model Zoo
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	Jelajahi menara spasial lengkap berisi embedding, head attention, MLP, dan elevator aktivasi langsung — juga di VR/AR.
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	Pelajari cara model AI berhitung — rumus interaktif, matematika layer langkah demi langkah, konsep inti, dan jaringan berbasis fisika.
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	Pelajari bagaimana fine-tuning memperbarui subruang bobot, menggeser probabilitas token, dan membentuk ulang geometri internal langkah demi langkah.
+Explore how the model groups concepts in space	Jelajahi cara model mengelompokkan konsep dalam ruang
+Explore next	Jelajahi berikutnya
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	Jelajahi aktivasi fitur sparse autoencoder (SAE) yang mengisolasi ide monosemantik secara bersih per token.
+Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	Jelajahi penyelarasan speech-to-text, frame mel neural text-to-speech, atau sonifikasi aktivasi model secara real-time.
+Export PyTorch	Ekspor PyTorch
+Export a merged checkpoint or Q8_0 GGUF file	Ekspor checkpoint gabungan atau file GGUF Q8_0
+Export audio clips and spectral diagnostics	Ekspor klip audio dan diagnostik spektral
+Export interactive HTML replays, animated GIFs, CSV & JSON	Ekspor replay HTML interaktif, GIF animasi, CSV & JSON
+Export modified checkpoints to GGUF or Safetensors	Ekspor checkpoint termodifikasi ke GGUF atau Safetensors
+Export publication-grade plots and tables	Ekspor plot dan tabel berstandar publikasi
+Export reproducible scores straight to Paper Figures	Ekspor skor terproduksi langsung ke Gambar Makalah
+Export standalone HTML replays or inspect live 3-D curves inside VR / AR.	Ekspor replay HTML mandiri atau periksa kurva 3-D langsung di dalam VR / AR.
+Export statistically sound tables straight to Paper mode	Ekspor tabel sah secara statistik langsung ke mode Makalah
+Exportable CLI, Docker & Ollama-ready run commands	Perintah run siap CLI, Docker & Ollama yang dapat diekspor
+Extract concept vectors from positive & negative examples	Ekstrak vektor konsep dari contoh positif & negatif
+FNO rollout	Rollout FNO
+Fast	Cepat
+Fast & balanced (recommended)	Cepat & seimbang (disarankan)
+Fast NVIDIA Hopper/Ada · high fidelity	NVIDIA Hopper/Ada Cepat · fidelitas tinggi
+Fast pairs rotate further with m	Pasangan cepat berotasi lebih jauh dengan m
+Fidelity Comparison Setup	Pengaturan Perbandingan Fidelitas
+File Byte Map	Peta Byte File
+File Metadata ({} keys)	Metadata File ({} kunci)
+Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time.	Filter semua matriks bobot dalam checkpoint, bandingkan ukuran parameter, dan plot histogram nilai secara real-time.
+Filter noisy rows, remove duplicates & write train.jsonl / val.jsonl.	Filter baris berderau, hapus duplikat & tulis train.jsonl / val.jsonl.
+Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'.	Temukan layer, head, neuron, dan fitur mana yang menyala untuk konsep apa pun seperti 'kejujuran', 'Python', atau 'ibu kota'.
+Fine-tune LLM →	Fine-tune LLM →
+Fine-tuned	Hasil fine-tuning
+Fits comfortably	Muat dengan leluasa
+Fly slice-by-slice through neural weights in 3-D	Terbang lapis demi lapis menembus bobot neural dalam 3-D
+Fly through your dataset as a 3-D point cloud	Terbang menembus dataset Anda sebagai awan titik 3-D
+Focus entropy H = {} nats	Entropi fokus H = {} nats
+Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	Melipat adapter PEFT ber-rank rendah (B × A) langsung ke bobot dasar W agar model gabungan berjalan di mana saja tanpa overhead inferensi.
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	Ikuti kecepatan hidden-state, entropi, dan keyakinan layer di setiap token yang dihasilkan pada satu linimasa tersinkronisasi.
+Forward (⌘])	Maju (⌘])
+Forward FLOPs	FLOP Forward
+Forward to {} (⌘])	Maju ke {} (⌘])
+Fourier Modes	Mode Fourier
+Free now	Bebas sekarang
+Frozen Base (4-bit)	Dasar Beku (4-bit)
+Frozen Base W	Dasar Beku W
+Frozen Reference	Referensi Beku
+Full 3-D architectural tower from input to logits	Menara arsitektur 3-D lengkap dari input hingga logit
+Full float	Float penuh
+Full layer × head grid with instant pattern thumbnails	Kisi layer × head lengkap dengan gambar mini pola instan
+Full precision	Presisi penuh
+Full undo/redo pipeline that exports to standalone pandas code	Pipeline urungkan/ulangi lengkap yang diekspor ke kode pandas mandiri
+GFP Fluorophore	Fluorofor GFP
+GGUF / Safetensors	GGUF / Safetensors
+GGUF or safetensors file/folder…	File/folder GGUF atau safetensors…
+GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	Tensor terkuantisasi GGUF didekuantisasi; safetensors dienkode ulang. Berikan folder ber-shard untuk menggabungkan shard, atau atur ukuran shard di Lanjutan untuk memisah.
+GPU + Neural Ready	GPU + Siap Neural
+GPU ACCELERATOR	AKSELERATOR GPU
+GPU Accelerated	Dipercepat GPU
+GPU Compute Cores	Core Komputasi GPU
+GPU load	Beban GPU
+GPU · DEDICATED	GPU · DEDIKASI
+GPU · UNIFIED	GPU · TERPADU
+GRAPH & NETWORK	GRAFIK & JARINGAN
+GUIDED WORKFLOWS	ALUR KERJA TERPANDU
+Generate a verified, measurement-backed Model Card	Buat Kartu Model terverifikasi berbasis pengukuran
+Generate verifiable privacy summaries for Model Cards	Buat ringkasan privasi terverifikasi untuk Kartu Model
+Generations, Confusion & Checkpoints	Generasi, Konfusi & Checkpoint
+Go back (⌘[)	Kembali (⌘[)
+Go forward (⌘])	Maju (⌘])
+Go to Fidelity	Buka Fidelitas
+Goal-Based Architecture Recommender	Rekomender Arsitektur Berbasis Tujuan
+Gold-standard causal proof for mechanistic interpretability	Bukti kausal standar emas untuk interpretabilitas mekanistik
+Guardian of the genome	Penjaga genom
+HEAD SPECIALISATION	SPESIALISASI HEAD
+HTTP	HTTP
+HTTPS	HTTPS
+Half float	Float setengah
+Hamiltonian NNs · Energy conservation	NN Hamiltonian · Konservasi energi
+Hardware Fit & Training Time	Kecocokan Perangkat Keras & Waktu Pelatihan
+Hardware memory & throughput sizing across GPUs and CPUs	Pengukuran memori & throughput perangkat keras di GPU dan CPU
+Hardware roofline comparison against your CPU/GPU peak	Perbandingan roofline perangkat keras terhadap puncak CPU/GPU Anda
+Hardware-accelerated compute active	Komputasi akselerasi perangkat keras aktif
+Head → {}	Head → {}
+Headset mode off · No app install needed	Mode headset mati · Tidak perlu instal aplikasi
+Healthy	Sehat
+Heat Flow · PINN	Aliran Panas · PINN
+Heat PINNs · Softmax Boltzmann temp	PINN Panas · Suhu Boltzmann Softmax
+Hemoglobin Beta	Hemoglobin Beta
+High Quality	Kualitas Tinggi
+High fidelity · great for coding	Fidelitas tinggi · cocok untuk coding
+High-Speed	Kecepatan Tinggi
+Higher chosen reward	Imbalan terpilih lebih tinggi
+Highlight weight outliers, rank structure, and sparsity	Soroti outlier bobot, struktur rank, dan sparsitas
+History — visited views, actions & runs	Riwayat — tampilan dikunjungi, aksi & run
+History — visited views, actions & saved runs (⇧⌘H)	Riwayat — tampilan dikunjungi, aksi & run tersimpan (⇧⌘H)
+Hot-swap in Chat	Tukar-panas di Obrolan
+Hover explanations	Penjelasan saat arahkan kursor
+Hover explanations → Off	Penjelasan saat arahkan kursor → Mati
+Hover explanations → On	Penjelasan saat arahkan kursor → Aktif
+How Fidelity Verification Works	Cara Kerja Verifikasi Fidelitas
+How neural networks learn laws of physics (heat flow, waves, energy conservation) instead of just memorising training points. Drag Time or Viscosity to test each law live.	Bagaimana jaringan saraf mempelajari hukum fisika (aliran panas, gelombang, konservasi energi) alih-alih sekadar menghafal titik pelatihan. Seret Waktu atau Viskositas untuk menguji tiap hukum secara langsung.
+How to connect in 3 steps	Cara terhubung dalam 3 langkah
+How to get started	Cara memulai
+Human Insulin	Insulin Manusia
+Hybrid cores	Core hibrida
+Idle	Menganggur
+Import Claude Code or OpenTelemetry traces in one click	Impor jejak Claude Code atau OpenTelemetry dalam satu klik
+Input File	File Input
+Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	Periksa struktur 3-D AlphaFold & PDB, sejajarkan sekuens DNA/protein, jelajahi filogeni, dan telusuri genom — 100% secara lokal.
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	Periksa penggabungan BPE / WordPiece, ID token, efisiensi byte, serta kasus tepi seperti angka, kode, dan aksara non-Inggris.
+Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	Periksa Graph Neural Networks, sistem rekomender, dan aktivasi layer langsung yang merambat tepi demi tepi.
+Inspect ViT, CLIP, VLM, and diffusion trajectories	Periksa ViT, CLIP, VLM, dan lintasan difusi
+Inspect any generated token in Attention or Logit Lens	Periksa token yang dihasilkan mana saja di Attention atau Logit Lens
+Inspect document lengths, exact/near duplicates, scripts & token count.	Periksa panjang dokumen, duplikat persis/dekat, aksara & jumlah token.
+Inspect each node's causal contribution interactively	Periksa kontribusi kausal setiap simpul secara interaktif
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	Periksa setiap blok, koneksi lompatan residual, normalisasi, dan bentuk tensor yang mengalir melalui model terbuka.
+Inspect every spec & parameter at a glance	Periksa setiap spesifikasi & parameter sekilas
+Inspect feature co-occurrence and polysemanticity	Periksa kemunculan bersama fitur dan polisemantisitas
+Inspect image patches, vision attention & denoising	Periksa patch gambar, attention visi & denoising
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	Periksa peta panas attention interaktif dan busur token-ke-token di setiap layer dan head attention.
+Inspect internal layers where refusal decisions fire	Periksa layer internal tempat keputusan penolakan dipicu
+Inspect live 3-D curves directly inside VR / WebXR headsets	Periksa kurva 3-D langsung di dalam headset VR / WebXR
+Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	Periksa nilai hilang, filter outlier, hapus baris duplikat, dan ekspor setiap langkah sebagai resep Python bersih yang dapat direproduksi.
+Inspect model, views & snapshots	Periksa model, tampilan & snapshot
+Inspect node embeddings, neighborhood weights, and scores	Periksa embedding simpul, bobot tetangga, dan skor
+Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	Periksa distribusi tensor mentah, kesehatan numerik, fidelitas kuantisasi, risiko privasi, dan skor benchmark.
+Inspect symbol:	Periksa simbol:
+Instant column histograms, nulls, and data-quality checks	Histogram kolom instan, nilai null, dan pemeriksaan kualitas data
+Instant memory-fit check for your CPU and GPU	Cek kecocokan memori instan untuk CPU dan GPU Anda
+Instant pass/warn/fail scorecard across the model	Kartu skor lulus/peringatan/gagal instan di seluruh model
+Instantly see exact improvements in val_loss, accuracy, speed, and step count.	Lihat langsung peningkatan persis pada val_loss, akurasi, kecepatan, dan jumlah langkah.
+Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	Penampil molekul 3-D interaktif, pLDDT AlphaFold, PAE & kontak
+Interactive 3-D orbit over semantic concept neighborhoods	Orbit 3-D interaktif di atas lingkungan konsep semantik
+Interactive 3-D volumetric scan through every layer	Pemindaian volumetrik 3-D interaktif melalui setiap layer
+Interactive Reference Transformer · Click any block or coloured symbol	Transformer Referensi Interaktif · Klik blok atau simbol berwarna mana saja
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	Sandbox Langkah-demi-Langkah Interaktif · Layer Transformer 4-Token
+Interactive block hierarchy from embeddings to output head	Hierarki blok interaktif dari embedding hingga head output
+Interactive causal attention heatmap with live hover weights	Peta panas causal attention interaktif dengan bobot arahkan-kursor langsung
+Interactive live strength slider with instant output diff	Penggeser kekuatan langsung interaktif dengan diff output instan
+Interactive node-edge message-passing animation	Animasi penerusan pesan simpul-tepi interaktif
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	Panduan interaktif, konsep inti, dan langkah cepat untuk setiap layar ModelDive — disesuaikan dengan tingkat Anda.
+Issued tokens ({})	Token diterbitkan ({})
+Jump straight into Datasets 3-D or Data Prep to clean	Lompat langsung ke Dataset 3-D atau Persiapan Data untuk membersihkan
+KL Divergence (< 0.05 = Excellent)	Divergensi KL (< 0,05 = Sangat Baik)
+KV-cache growth curve across long context lengths	Kurva pertumbuhan KV-cache di sepanjang konteks panjang
+Keep most tensors small (4-bit) while upgrading only the sensitive ones	Pertahankan sebagian besar tensor kecil (4-bit) sambil meningkatkan hanya tensor yang sensitif
+Key concepts	Konsep utama
+LATENCY PROFILER	PROFILER LATENSI
+LAYER GRAPH	GRAFIK LAYER
+LAYER-BY-LAYER ODDS	PELUANG PER LAYER
+LEARNING DYNAMICS	DINAMIKA PEMBELAJARAN
+LINEAR PROBES	PROBE LINEAR
+LIVE AGENT DAG	DAG AGEN LANGSUNG
+LIVE INFERENCE	INFERENSI LANGSUNG
+LIVE NEURAL GALAXY	GALAKSI NEURAL LANGSUNG
+LLM Fine-tune Studio	Studio Fine-tune LLM
+LLM tok/s ceiling	Batas atas tok/s LLM
+LOCAL DEPLOYMENT	DEPLOYMENT LOKAL
+LaTeX	LaTeX
+Language → {}	Bahasa → {}
+Lasso any cluster to inspect, export, or clean in Data Prep	Laso klaster mana saja untuk memeriksa, mengekspor, atau membersihkan di Persiapan Data
+Layer Gradient & Update Heatmaps	Peta Panas Gradien & Pembaruan Layer
+Layer drop, SVD rank compression & abliteration tools	Alat drop layer, kompresi rank SVD & abliterasi
+Layer → {}	Layer → {}
+Layer-by-layer held-out probe accuracy with 95% CI	Akurasi probe held-out per layer dengan 95% CI
+Layout → Advanced	Tata letak → Lanjutan
+Layout → Simple	Tata letak → Sederhana
+Learning guides → Off	Panduan belajar → Mati
+Learning guides → On	Panduan belajar → Aktif
+Learns preference margin	Mempelajari margin preferensi
+Live Math Lab	Lab Matematika Langsung
+Live Merge Topology	Topologi Penggabungan Langsung
+Live RAM breakdown	Rincian RAM langsung
+Live SVD decay curves and effective rank of attention matrices W_Q and W_O	Kurva peluruhan SVD langsung dan rank efektif matriks attention W_Q dan W_O
+Live Telemetry Ready	Telemetri Langsung Siap
+Live Training Monitor	Monitor Pelatihan Langsung
+Live attention beams connecting context to each guess	Berkas attention langsung menghubungkan konteks ke setiap tebakan
+Live comparison of Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), and Burgers' exact viscous shock.	Perbandingan langsung Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), dan gelombang kejut kental persis Burgers.
+Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB	Loss langsung, gradien ∂L/∂z, pembaruan momentum, dan SQNR kuantisasi dalam dB
+Live min/max, mean, std-dev & outlier histograms	Histogram min/maks, rata-rata, simpangan baku & outlier langsung
+Live monitor	Monitor langsung
+Live node-and-wire trace of prompts, models, tools & verdicts	Jejak simpul-dan-kabel langsung dari prompt, model, alat & putusan
+Live pace changed	Kecepatan langsung berubah
+Live router probability paths from tokens to top-k experts	Jalur probabilitas router langsung dari token ke top-k expert
+Live scrolling waveform & mel-spectrogram visualization	Visualisasi bentuk gelombang bergulir & mel-spektrogram langsung
+Live state norm & decay half-life per recurrent channel	Norm state langsung & waktu paruh peluruhan per kanal rekuren
+Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	Proyeksi streaming langsung PCA, UMAP & t-SNE hingga 100K+ baris
+Live system telemetry, GPU accelerators, memory bandwidth, and local AI model capacity on this computer.	Telemetri sistem langsung, akselerator GPU, bandwidth memori, dan kapasitas model AI lokal di komputer ini.
+Live · {} · {} watching	Langsung · {} · {} menonton
+LoRA & alignment	LoRA & penyelarasan
+LoRA A, B	LoRA A, B
+LoRA Adapter Toolkit	Toolkit Adapter LoRA
+LoRA B·A	LoRA B·A
+Load	Muat
+Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live.	Muat beberapa checkpoint sekaligus, kirim satu prompt bersama, dan bandingkan kecepatan, kualitas, dan KV cache secara langsung.
+Loaded: {}	Dimuat: {}
+Local AI Model Capacity	Kapasitas Model AI Lokal
+Local fine-tuning	Fine-tuning lokal
+Local vs cloud API break-even cost calculator	Kalkulator titik impas biaya API lokal vs cloud
+Local-First Molecular & Genomics Studio	Studio Molekuler & Genomik Lokal-Pertama
+Log₁₀ gradient norms and Δw/w ratios across every layer over time.	Norm gradien log₁₀ dan rasio Δw/w di setiap layer dari waktu ke waktu.
+Loss & Validation Curves	Kurva Loss & Validasi
+Lossless	Tanpa kehilangan
+MEMORY BANDWIDTH	BANDWIDTH MEMORI
+MEMORY HEALTH	KESEHATAN MEMORI
+MODEL BLUEPRINT	CETAK BIRU MODEL
+MOE ROUTER	ROUTER MOE
+Mamba SSMs · RNNs · Diffusion ODEs	SSM Mamba · RNN · ODE Difusi
+Map every attention head's role across all layers	Petakan peran setiap head attention di semua layer
+Markdown	Markdown
+Mass conserved: {} → {} (40 steps)	Massa terkonservasi: {} → {} (40 langkah)
+Max shard size (optional)	Ukuran shard maks (opsional)
+Measure Fidelity	Ukur Fidelitas
+Measure accuracy, speed & reasoning on real tasks	Ukur akurasi, kecepatan & penalaran pada tugas nyata
+Measure cosine similarity and nearest-neighbor words	Ukur kemiripan kosinus dan kata tetangga terdekat
+Measure faithfulness vs sparsity of discovered subgraphs	Ukur kesetiaan vs sparsitas subgraf yang ditemukan
+Measure fidelity	Ukur fidelitas
+Measure which input words drove the final answer	Ukur kata input mana yang mendorong jawaban akhir
+Measurements captured on this machine	Pengukuran direkam di mesin ini
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	Mengukur seberapa jauh distribusi probabilitas token berikutnya yang terkuantisasi menyimpang dari model presisi penuh.
+Memory & Speed Breakdown	Rincian Memori & Kecepatan
+Memory budget: {} / {} committed · {} free now	Anggaran memori: {} / {} terpakai · {} bebas sekarang
+Memory guard	Batas memori
+Merge & GGUF	Gabung & GGUF
+Merge Models	Gabung Model
+Merge algorithm	Algoritma penggabungan
+Merge, extract, or resize PEFT LoRA adapters	Gabung, ekstrak, atau ubah ukuran adapter PEFT LoRA
+Merged	Digabung
+Merged W'	Gabungan W'
+Merged safetensors path…	Jalur safetensors gabungan…
+Metabolic peptide hormone	Hormon peptida metabolik
+Metric Comparison	Perbandingan Metrik
+Metric Delta Diffs	Diff Delta Metrik
+Mixed-Bit	Campuran-Bit
+Model MRI 3-D edit	Edit MRI Model 3-D
+Model Merge Recipe	Resep Penggabungan Model
+ModelDive	ModelDive
+ModelDive CPU	CPU ModelDive
+Modify	Ubah
+Multi-core SIMD CPU compute	Komputasi CPU SIMD multi-core
+NPU Compute Array	Array Komputasi NPU
+NUMERICAL HEALTH	KESEHATAN NUMERIK
+Near-Lossless	Hampir Tanpa Kehilangan
+Near-lossless Apple Silicon	Hampir tanpa kehilangan Apple Silicon
+Near-lossless · largest	Hampir tanpa kehilangan · terbesar
+Nearest-neighbor & influence matching against your dataset	Pencocokan tetangga terdekat & pengaruh terhadap dataset Anda
+Network & Training Recipe	Resep Jaringan & Pelatihan
+Neural Engine Array	Array Neural Engine
+Next-token sampling · Top-k · Routing	Sampling token berikutnya · Top-k · Perutean
+Next-word odds after "{}"	Peluang kata berikutnya setelah "{}"
+No data open yet	Belum ada data terbuka
+No dataset mapped yet	Belum ada dataset terpetakan
+No dedicated GPU detected — running on multi-core CPU SIMD.	Tidak ada GPU dedikasi terdeteksi — berjalan pada CPU SIMD multi-core.
+No discrete or integrated GPU detected; inference runs on CPU SIMD.	Tidak ada GPU diskrit atau terintegrasi terdeteksi; inferensi berjalan pada CPU SIMD.
+No extra models loaded yet	Belum ada model tambahan dimuat
+No gradient updates	Tidak ada pembaruan gradien
+No language model open yet	Belum ada model bahasa terbuka
+No recorded measurements yet	Belum ada pengukuran terekam
+No recordings match this filter	Tidak ada rekaman yang cocok dengan filter ini
+No test cases yet — click + Add case above to build your eval suite.	Belum ada kasus uji — klik + Tambah kasus di atas untuk membangun rangkaian evaluasi Anda.
+Node Pipeline edit	Edit Pipeline Simpul
+Non-destructive weight edits with live before/after diff	Edit bobot non-destruktif dengan diff sebelum/sesudah langsung
+None attached	Tidak ada yang terlampir
+Normal	Normal
+Not detected	Tidak terdeteksi
+Nothing to redo (⇧⌘Z)	Tidak ada yang bisa diulangi (⇧⌘Z)
+Nothing to undo (⌘Z)	Tidak ada yang bisa diurungkan (⌘Z)
+Nudge behavior live without retraining a single weight	Dorong perilaku secara langsung tanpa melatih ulang satu pun bobot
+Observe how steering shifts probabilities across layers	Amati bagaimana pengarahan menggeser probabilitas di seluruh layer
+One AdamW Training Step	Satu Langkah Pelatihan AdamW
+One-click OpenAI-compatible local endpoint & MCP launch	Peluncuran endpoint lokal kompatibel-OpenAI & MCP satu klik
+One-click export to clean Markdown for Hugging Face	Ekspor satu klik ke Markdown bersih untuk Hugging Face
+One-click jump into Model MRI or Edit surgery	Lompat satu klik ke MRI Model atau bedah Edit
+Open 3-D Structure studio & pLDDT viewer	Buka studio Struktur 3-D & penampil pLDDT
+Open Ask AI panel	Buka panel Tanya AI
+Open Benchmark	Buka Benchmark
+Open Datasets 3-D	Buka Dataset 3-D
+Open Fine-Tune & Train	Buka Fine-Tune & Latih
+Open Model (Full)	Buka Model (Penuh)
+Open Model Zoo	Buka Model Zoo
+Open Model…	Buka Model…
+Open Quantise & Convert	Buka Kuantisasi & Konversi
+Open a language model above to enable Estimate & Start.	Buka model bahasa di atas untuk mengaktifkan Estimasi & Mulai.
+Open a language model and pick a dataset file to enable Estimate & Start.	Buka model bahasa dan pilih file dataset untuk mengaktifkan Estimasi & Mulai.
+Open a local GGUF / safetensors model or grab one from Model Zoo.	Buka model GGUF / safetensors lokal atau ambil dari Model Zoo.
+Open a model file or folder (⌘O)	Buka file atau folder model (⌘O)
+Open a model to unlock {}	Buka model untuk membuka kunci {}
+Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	Buka model teks untuk menjalankan intervensi Andai-Kata real-time langsung pada bobot, norm, sampling, dan adapter LoRA.
+Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	Buka model lokal mana saja untuk menghitung rumus parameter persis, FLOP, spektrum bobot, dan sensitivitas Jacobian.
+Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB	Buka file bio lokal & telusuri AlphaFold DB, RCSB PDB, dan UniProtKB
+Open your headset's browser, scan the QR code, or type the short local URL.	Buka browser headset Anda, pindai kode QR, atau ketik URL lokal singkat.
+Opens with any model	Terbuka dengan model apa saja
+Operation	Operasi
+Optimisation & Info (2)	Optimasi & Info (2)
+Optimiser · Batch	Pengoptimal · Batch
+Original full-precision model…	Model presisi penuh asli…
+Original model files are never modified in place — ModelDive always writes a clean copy.	File model asli tidak pernah diubah di tempat — ModelDive selalu menulis salinan bersih.
+Original p(token)	Asli p(token)
+Other apps & OS	Aplikasi lain & OS
+Other apps use most RAM — close tabs for big models	Aplikasi lain memakai sebagian besar RAM — tutup tab untuk model besar
+Output File	File Output
+Output folder…	Folder output…
+Output format	Format output
+Output path…	Jalur output…
+Output: {}	Output: {}
+Overlay Loss Curves	Hampar Kurva Loss
+Oxygen transport globin	Globin pengangkut oksigen
+PARALLEL ENGINES	MESIN PARALEL
+PDB · 1BNA (DNA Helix)	PDB · 1BNA (Heliks DNA)
+PDE Residual	Residual PDE
+PDE collocation residuals, exact Fourier mode decay R_k, symplectic leapfrog vs explicit Euler energy drift, and dimensional homogeneity verification.	Residual kolokasi PDE, peluruhan mode Fourier persis R_k, pergeseran energi leapfrog simplektik vs Euler eksplisit, dan verifikasi homogenitas dimensi.
+PDE error map (x vs t)	Peta kesalahan PDE (x vs t)
+PEFT safetensors	PEFT safetensors
+PERPLEXITY SCAN	PEMINDAIAN PERPLEKSITAS
+PINN net	Jaringan PINN
+PRIVACY AUDIT	AUDIT PRIVASI
+PROCESSOR	PROSESOR
+PROVENANCE & TRUST	PROVENANS & KEPERCAYAAN
+PUBLICATION TABLES	TABEL PUBLIKASI
+Package & serve this model anywhere cleanly	Kemas & sajikan model ini di mana saja secara bersih
+Parameter & FLOP equations	Persamaan parameter & FLOP
+Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	Rincian jejak parameter & presisi (FP16, BF16, Q4_K)
+Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet, CSV, JSONL, atau teks biasa · kotak kanan membatasi jumlah baris
+Patch Header	Header Patch
+Pause, resume, or unload any model independently	Jeda, lanjutkan, atau bongkar model apa saja secara independen
+Peak activation trace across your prompt tokens	Jejak aktivasi puncak di seluruh token prompt Anda
+Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	Bandwidth memori puncak menentukan batas atas kecepatan generasi token (tok/s) pada LLM lokal.
+Peak {}	Puncak {}
+Peak {} GB	Puncak {} GB
+Peak {}%	Puncak {}%
+Per-Tensor Mixed Precision Tuner	Penyetel Presisi Campuran Per-Tensor
+Per-Tensor Sensitivity Map	Peta Sensitivitas Per-Tensor
+Per-block compression error, speed (tok/s), and perplexity traces.	Jejak kesalahan kompresi per-blok, kecepatan (tok/s), dan perpleksitas.
+Per-layer compute & memory-bandwidth bottleneck breakdown	Rincian hambatan komputasi & bandwidth memori per-layer
+Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	Bilah peringatan rata-rata, sebaran, dan neuron mati (≤ 0) per-layer.
+Per-layer weight norm & dynamic range diagnostics	Diagnostik norm bobot & rentang dinamis per-layer
+Permissions & scopes	Izin & cakupan
+Permutation & control-baseline p-value verification	Verifikasi nilai-p permutasi & baseline kontrol
+Phylogenetic Tree (Neighbor-Joining / Newick)	Pohon Filogenetik (Neighbor-Joining / Newick)
+Physics & Symmetry (4)	Fisika & Simetri (4)
+Physics-Informed AI Lab	Lab AI Berbasis Fisika
+Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas.	Pilih Run A dan Run B di kiri untuk menghamparkan kurva loss-nya dan memeriksa delta metrik persis.
+Pick a local safetensors folder or .gguf file above	Pilih folder safetensors lokal atau file .gguf di atas
+Pick a model to inspect exact per-tensor sizes and memory estimates.	Pilih model untuk memeriksa ukuran per-tensor persis dan estimasi memori.
+Pick any two runs (A vs B) to plot training & validation curves on the same axes.	Pilih dua run mana saja (A vs B) untuk memplot kurva pelatihan & validasi pada sumbu yang sama.
+Pinpoint prompt phrases that cause wrong answers	Temukan frasa prompt yang menyebabkan jawaban salah
+Pinpoint the exact layer & token that flips the answer	Temukan layer & token persis yang membalikkan jawaban
+Pinpoint where every millisecond & megabyte goes	Temukan ke mana setiap milidetik & megabita pergi
+Pinpoint where hallucinations or late flips happen	Temukan di mana halusinasi atau pembalikan akhir terjadi
+Plenty of headroom for local models	Ruang kosong cukup untuk model lokal
+Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.	Arahkan Input ke folder multi-shard untuk menggabungkan shard, atau masukkan batas shard (mis. 4G) di mode Lanjutan.
+Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally.	Arahkan ke folder safetensors ESM-2 lokal mana saja (config.json, model.safetensors, vocab.txt) — berjalan 100% secara lokal.
+Point, pinch, scale, and walk around live 3-D neural towers	Tunjuk, cubit, skalakan, dan berjalanlah mengelilingi menara neural 3-D langsung
+Policy + LoRA (r={})	Kebijakan + LoRA (r={})
+Predict residue contacts & mutational effects with ESM-2	Prediksi kontak residu & efek mutasi dengan ESM-2
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	Tekan Masuk VR atau AR. Pemicu/cubitan memilih layer & token; stik kiri berjalan, kanan berputar.
+Probe Statistics	Statistik Probe
+Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	Uji model dengan prompt adversarial, uji batas, dan pemeriksaan konsistensi untuk mengukur keamanan sebelum deployment.
+Profile a real model on this hardware	Buat profil model nyata di perangkat keras ini
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	Buat profil pola penyalaan neuron mana saja di seluruh token, konteks pengaktif teratas, dan efek hilir pada kata output.
+Profile, clean & export repeatable data recipes	Buat profil, bersihkan & ekspor resep data yang dapat diulang
+Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	Proyeksikan kosakata dan hidden state ke 3-D agar sinonim, topik, dan analogi membentuk klaster yang dapat dijelajahi.
+Projection & Clustering	Proyeksi & Klasterisasi
+Prompt Pair	Pasangan Prompt
+Prompt input…	Input prompt…
+Prompt updated	Prompt diperbarui
+Proteins	Protein
+Prune, ablate, merge or patch weights cleanly	Pangkas, ablasi, gabung, atau tambal bobot secara bersih
+Q4_K / Q8_0 / FP16 · Numerical stability	Q4_K / Q8_0 / FP16 · Stabilitas numerik
+Q4_K · Q8_0 · FP16 · BF16	Q4_K · Q8_0 · FP16 · BF16
+QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.	QuIP# menggunakan rotasi Hadamard + pengkodean kisi E8 untuk kompresi GPU 2-bit.
+Quality Audit	Audit Kualitas
+Quantify probability divergence on every branch	Kuantifikasi divergensi probabilitas di setiap cabang
+Quantisation & Benchmarks	Kuantisasi & Benchmark
+Quantisation preset	Prasetel kuantisasi
+Quantise a model	Kuantisasi model
+Quantised .gguf / MLX / HF model…	Model .gguf / MLX / HF terkuantisasi…
+Quantised model to verify…	Model terkuantisasi untuk diverifikasi…
+Quantised q(token)	Terkuantisasi q(token)
+Quantization savings preview for Q4, Q8 & FP16	Pratinjau penghematan kuantisasi untuk Q4, Q8 & FP16
+Query any PDB or UniProt ID	Kueri ID PDB atau UniProt mana saja
+RAM nearly full — prefer 4-bit or smaller models	RAM hampir penuh — utamakan model 4-bit atau lebih kecil
+RECURRENT STATE	STATE REKUREN
+REDO STACK	TUMPUKAN ULANGI
+RESIDUAL TRAJECTORY	LINTASAN RESIDUAL
+REST · Bearer token	REST · Token Bearer
+RNA-guided endonuclease	Endonuklease dipandu-RNA
+Rank layers and neurons by cosine match to your concept	Peringkat layer dan neuron berdasarkan kecocokan kosinus dengan konsep Anda
+Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers.	Memberi peringkat setiap matriks bobot attention & MLP berdasarkan kesalahan RMS agar Presisi Campuran dapat melindungi layer lemah.
+Raw	Mentah
+Read the model's evolving guess at every layer	Baca tebakan model yang terus berkembang di setiap layer
+Ready to export	Siap diekspor
+Ready to train checklist	Daftar periksa siap latih
+Ready without a model	Siap tanpa model
+Ready: {}	Siap: {}
+Real scaling pilot runs & LR sweeps	Run percontohan penskalaan nyata & sapuan LR
+Real-time 3-D constellation of every generated token	Konstelasi 3-D real-time untuk setiap token yang dihasilkan
+Real-time power & energy per thousand generated tokens	Daya & energi real-time per seribu token yang dihasilkan
+Real-time training loss, validation evals, and cosine/linear LR schedule.	Loss pelatihan real-time, evaluasi validasi, dan jadwal LR kosinus/linear.
+Recent pass rates	Tingkat kelulusan terbaru
+Record activations across tokens and export animated heatmaps	Rekam aktivasi di seluruh token dan ekspor peta panas animasi
+Record smooth fly-through videos for talks & papers	Rekam video fly-through mulus untuk presentasi & makalah
+Recorded Runs	Run Terekam
+Recorded automatically when you run	Direkam otomatis saat Anda menjalankan
+Redid: {}	Diulangi: {}
+Redo: {}	Ulangi: {}
+Redo: {} (⇧⌘Z)	Ulangi: {} (⇧⌘Z)
+Refusal rate, leakage & consistency scoring breakdown	Rincian skor tingkat penolakan, kebocoran & konsistensi
+Rename / Strip	Ganti Nama / Hapus
+Replay & scrub every run as it formed over time	Putar ulang & telusuri setiap run seiring pembentukannya
+Reproducible Recipes	Resep Dapat Direproduksi
+Reproducible measurements ready for Paper Figures	Pengukuran dapat direproduksi siap untuk Gambar Makalah
+Requirement: matching architecture	Persyaratan: arsitektur yang cocok
+Resized	Diubah ukurannya
+Result Tables	Tabel Hasil
+Results save automatically to Paper Figures & Compare	Hasil tersimpan otomatis ke Gambar Makalah & Bandingkan
+Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	Ambil baris dataset yang embedding dan gradiennya paling selaras dengan output atau kasus gagal model mana saja.
+RoPE Rotation	Rotasi RoPE
+RoPE relativity · E(3) molecular GNNs	Relativitas RoPE · GNN molekuler E(3)
+RoPE · Audio STFT · Neural Operators	RoPE · Audio STFT · Operator Neural
+Rolling out the spectral operator and Hamiltonian orbits	Menggulirkan operator spektral dan orbit Hamiltonian
+Run (bf16): {}	Run (bf16): {}
+Run Audit	Jalankan Audit
+Run LoRA Job	Jalankan Tugas LoRA
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	Jalankan benchmark, uji generasi, atau probe linear di mana saja dalam ModelDive — setiap angka otomatis muncul di sini sebagai tabel terformat, LaTeX, dan Markdown.
+Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	Jalankan prompt bersih dan rusak berdampingan, lalu tambal aktivasi layer demi layer untuk mengisolasi jalur kausal sebenarnya.
+Run an A/B prompt test to record eval pass rates here.	Jalankan uji prompt A/B untuk mencatat tingkat kelulusan evaluasi di sini.
+Run and step through 33 built-in bioinformatics algorithms	Jalankan dan telusuri 33 algoritma bioinformatika bawaan
+Run automatic parity check after every conversion	Jalankan cek paritas otomatis setelah setiap konversi
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	Jalankan kedua model pada teks kalibrasi identik untuk mengukur pergeseran token demi token persis dan menemukan layer mana yang kehilangan presisi.
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	Jalankan investigasi otomatis multi-langkah — dari pelacakan halusinasi hingga penemuan sirkuit — dengan setiap temuan dicatat.
+Run multiple models side by side with RAM safety	Jalankan beberapa model berdampingan dengan keamanan RAM
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	Jalankan probe ekstraksi-prefiks dan inferensi-keanggotaan untuk mengukur apakah sekuens sensitif terhafal.
+Run readiness checklist	Jalankan daftar periksa kesiapan
+Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	Jalankan benchmark standar dan set evaluasi kustom secara lokal, melacak token/detik, memori, dan akurasi berdampingan.
+Run the model locally with full live telemetry	Jalankan model secara lokal dengan telemetri langsung penuh
+Running on 127.0.0.1:{} · {} MCP session(s)	Berjalan di 127.0.0.1:{} · {} sesi MCP
+Runtime Ready	Runtime Siap
+SAFETY RED-TEAM	RED-TEAM KEAMANAN
+SARS-CoV-2 Spike	Spike SARS-CoV-2
+SAVED ACTIVITY LOG	LOG AKTIVITAS TERSIMPAN
+SINGLE-NEURON PROFILE	PROFIL NEURON TUNGGAL
+SMT / Hyper-Threading	SMT / Hyper-Threading
+SMT layout	Tata letak SMT
+SPARSE FEATURES	FITUR JARANG
+SPATIAL WEBXR	WEBXR SPASIAL
+SUBWORD TOKENIZER	TOKENISER SUBKATA
+SVD Trim	Pangkas SVD
+SYMBOL INSPECTOR	INSPEKTOR SIMBOL
+SYSTEM MEMORY	MEMORI SISTEM
+Safe Metadata & Tensor Edits	Edit Metadata & Tensor Aman
+Safe file inspection — flags unsafe pickle opcodes before load	Inspeksi file aman — menandai opcode pickle tidak aman sebelum dimuat
+Saved file	File tersimpan
+Saves ~{}% RAM	Menghemat ~{}% RAM
+Scale α={} · <1% params	Skala α={} · <1% param
+Scan QR or enter 4-digit code	Pindai QR atau masukkan kode 4 digit
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Pindai semua layer × head sekaligus untuk mengklasifikasikan head Induksi, Token-Sebelumnya, Salin, dan Sink secara otomatis.
+Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Pindai setiap tensor bobot sebagai tumpukan irisan MRI 3-D volumetrik untuk melihat anomali, kanal mati, dan pita kuantisasi.
+Scan weights for NaNs, Infs, dead neurons & drift	Pindai bobot untuk NaN, Inf, neuron mati & pergeseran
+Schema:	Skema:
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	Skor dokumen mana saja token demi token untuk menghitung perpleksitas dan menyoroti tepat di mana model kehilangan keyakinan.
+Score every weight matrix on calibration text to rank error.	Skor setiap matriks bobot pada teks kalibrasi untuk mengurutkan kesalahan.
+Scrub any moment to inspect synced views together	Telusuri momen mana saja untuk memeriksa tampilan tersinkronisasi bersama
+Search inside weights & activations by meaning	Cari di dalam bobot & aktivasi berdasarkan makna
+Searchable tensor inventory with exact shapes and byte sizes	Inventaris tensor yang dapat dicari dengan bentuk dan ukuran byte persis
+See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	Lihat keluarga arsitektur, jumlah parameter, rincian presisi, jendela konteks, dan anggaran RAM persis sebelum menjalankan.
+See every prompt, tool call, cache hit & dollar spent	Lihat setiap prompt, pemanggilan alat, cache hit & biaya dolar yang dikeluarkan
+See exact KV cache, disk-mapped weights, and live context scaling.	Lihat KV cache persis, bobot terpetakan disk, dan penskalaan konteks langsung.
+See exactly how text splits into model tokens	Lihat persis bagaimana teks terpecah menjadi token model
+See which earlier words each token looks back at	Lihat kata sebelumnya mana yang ditengok kembali oleh setiap token
+See which exact layer first recalls a fact or answer	Lihat layer persis mana yang pertama kali mengingat fakta atau jawaban
+See which words a neuron boosts or suppresses	Lihat kata mana yang ditingkatkan atau ditekan oleh suatu neuron
+See which words surprise the model most	Lihat kata mana yang paling mengejutkan model
+Select 1 or 2 runs from the ledger	Pilih 1 atau 2 run dari buku besar
+Select adapter or fine-tuned model…	Pilih adapter atau model hasil fine-tuning…
+Select folder or safetensors…	Pilih folder atau safetensors…
+Selected: {}	Dipilih: {}
+Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	Sajikan ruang WebXR tanpa instalasi melalui Wi-Fi lokal atau USB agar setiap gestur tetap tersinkronisasi dengan desktop Anda.
+Server offline · Localhost only	Server offline · Hanya localhost
+Shard Merge & Split	Gabung & Pisah Shard
+Share of positions where both models pick the exact same most-likely next token.	Porsi posisi di mana kedua model memilih token berikutnya paling mungkin yang persis sama.
+Shared memory	Memori bersama
+Show all {} capabilities ▾	Tampilkan semua {} kapabilitas ▾
+Show fewer capabilities ▴	Tampilkan lebih sedikit kapabilitas ▴
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	Tampilkan tooltip mengambang, kartu bantuan ⓘ, dan popup glosarium saat mengarahkan kursor ke kontrol atau istilah.
+Show hover explanations and tooltips	Tampilkan penjelasan & tooltip saat arahkan kursor
+Showing first {} of {} physical cores.	Menampilkan {} dari {} core fisik pertama.
+Side-by-Side Comparator	Pembanding Berdampingan
+Side-by-side branching outputs from a single prompt	Output bercabang berdampingan dari satu prompt
+Side-by-side streaming outputs with live tok/s telemetry	Output streaming berdampingan dengan telemetri tok/s langsung
+Sidebar filter → {}	Filter bilah sisi → {}
+Singular Value Spectra	Spektrum Nilai Singular
+Size Shrink	Penyusutan Ukuran
+Smaller gap between p and q = higher fidelity & lower KL divergence.	Celah lebih kecil antara p dan q = fidelitas lebih tinggi & divergensi KL lebih rendah.
+Smallest footprint · lower fidelity	Jejak terkecil · fidelitas lebih rendah
+Smooth	Mulus
+Source & Encoder	Sumber & Enkoder
+Source Weights	Bobot Sumber
+Sparse dictionary spike view across active concepts	Tampilan lonjakan kamus jarang di seluruh konsep aktif
+Spectral Wave · FNO	Gelombang Spektral · FNO
+Split Shards	Pisah Shard
+Split view → {}	Tampilan terpisah → {}
+Spot attention, MLP, MoE, conv & recurrence topologies	Kenali topologi attention, MLP, MoE, konvolusi & rekurensi
+Spot mislabeled training rows driving test-time errors	Temukan baris pelatihan salah label yang memicu kesalahan saat uji
+Spot multilingual alignment and token geometry	Kenali penyelarasan multibahasa dan geometri token
+Spot split-word glitches that confuse arithmetic or spelling	Temukan gangguan pemecahan kata yang membingungkan aritmetika atau ejaan
+Standard	Standar
+Start Training →	Mulai Pelatihan →
+Start a Recipe Run →	Mulai Run Resep →
+Start an LLM Fine-tune →	Mulai Fine-tune LLM →
+Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	Mulai run Resep atau Fine-tune apa saja untuk melakukan streaming loss real-time, gradien layer, bilah neuron mati, dan sampel generasi.
+Start screen changed	Layar awal berubah
+Starter architectures	Arsitektur pemula
+Starting WebXR server…	Memulai server WebXR…
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio memunculkan pembantu headless; HTTP terhubung langsung ke jendela terbuka ini. Salin menyuntikkan token aktif Anda secara otomatis.
+Step inside your AI models in VR or passthrough AR	Masuk ke dalam model AI Anda dalam VR atau AR passthrough
+Step-by-Step Training & LoRA	Pelatihan & LoRA Langkah demi Langkah
+Step-by-step interpretability & audit playbooks	Panduan interpretabilitas & audit langkah demi langkah
+Step-by-step loss, learning rate, and validation metrics saved every step.	Loss langkah demi langkah, learning rate, dan metrik validasi disimpan setiap langkah.
+Streamable HTTP · stdio: modeldive mcp	HTTP Streamable · stdio: modeldive mcp
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	Streaming tensor demi tensor langsung ke disk — tidak pernah memuat seluruh bobot model ke RAM.
+Stress-test jailbreaks, refusals & robustness	Uji ketahanan jailbreak, penolakan & kekokohan
+Structured adversarial & prompt-injection test suites	Rangkaian uji adversarial & injeksi prompt terstruktur
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	Sub-3-bit memaksimalkan kompresi — gunakan Matriks Kepentingan di mode Lanjutan.
+Supported Local Formats	Format Lokal yang Didukung
+Supported checks:	Pemeriksaan yang didukung:
+Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	Mendukung dataset CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle
+Swap activations to prove what causes an answer	Tukar aktivasi untuk membuktikan apa yang menyebabkan suatu jawaban
+Sweet Spot	Titik Ideal
+Sweet-spot LLM	LLM titik ideal
+Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights.	Beralih Pemula / Menengah / Ahli di atas untuk mengubah kedalaman penjelasan, atau buka model untuk mengikat bobot langsung.
+Switch layers & heads to spot copy, induction, and syntax	Ganti layer & head untuk melihat pola salin, induksi, dan sintaks
+Symplectic	Simplektik
+Synchronized playhead drives every companion view together	Playhead tersinkronisasi menggerakkan semua tampilan pendamping bersama-sama
+Syncs live with VR / WebXR headsets in one click	Sinkron langsung dengan headset VR / WebXR dalam satu klik
+System Readiness	Kesiapan Sistem
+TIME-SERIES REPLAY	PUTAR ULANG DERET WAKTU
+TOKEN ATTRIBUTION	ATRIBUSI TOKEN
+TPU (Tensor Processing Unit)	TPU (Tensor Processing Unit)
+TPU + GPU Ready	Siap TPU + GPU
+TPU Matrix Array	Array Matriks TPU
+TPU Ready (v2–v6e · Coral)	Siap TPU (v2–v6e · Coral)
+TRAJECTORIES & HORIZONS	LINTASAN & HORIZON
+Tags every fact as Measured, From Files, Claimed, or Missing	Menandai setiap fakta sebagai Terukur, Dari File, Diklaim, atau Hilang
+Target device	Perangkat target
+Target layers	Layer target
+Target precision	Presisi target
+Target ready: {} · {}	Target siap: {} · {}
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	Beri tahu ModelDive perangkat target, anggaran waktu, dan ukuran dataset Anda — arsitektur dan resep dipilih secara otomatis.
+Tensor shapes, residual dims, and memory estimates are valid.	Bentuk tensor, dimensi residual, dan estimasi memori valid.
+Tensor → {}	Tensor → {}
+Test contrastive pairs (e.g. formal vs casual)	Uji pasangan kontras (mis. formal vs santai)
+Test layer skips, temperature shifts, and token edits	Uji lompatan layer, pergeseran temperature, dan edit token
+Test what concepts are linearly readable per layer	Uji konsep apa yang dapat dibaca secara linear per layer
+Test your new PEFT adapter live with zero reload	Uji adapter PEFT baru Anda secara langsung tanpa muat ulang
+Tetrameric heme complex	Kompleks heme tetramerik
+Theme → {}	Tema → {}
+This run has no recorded nodes yet. Choose a sample trace below to explore:	Run ini belum memiliki simpul terekam. Pilih jejak sampel di bawah untuk menjelajah:
+Tight	Ketat
+Time t	Waktu t
+Tiny / 1B (LoRA)	Mini / 1B (LoRA)
+Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	Tips: SLERP menjaga norm bobot dengan baik untuk campuran 2-model; TIES/DARE unggul untuk 3+ model tugas.
+Token Hidden x	Token Tersembunyi x
+Token Replay & GIF Export	Putar Ulang Token & Ekspor GIF
+Token cache savings, latency breakdown, and session cost	Penghematan cache token, rincian latensi, dan biaya sesi
+Token → #{}	Token → #{}
+Token-to-audio timestamp alignment for Whisper & TTS	Penyelarasan stempel waktu token-ke-audio untuk Whisper & TTS
+Top-1 Token Match (> 95% = Crisp)	Kecocokan Token Top-1 (> 95% = Tajam)
+Trace end-to-end sub-networks behind a skill	Lacak sub-jaringan end-to-end di balik suatu keahlian
+Trace how representations evolve over time	Lacak bagaimana representasi berevolusi dari waktu ke waktu
+Trace the full layer-by-layer network graph	Lacak grafik jaringan lengkap layer demi layer
+Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization.	Lacak top-k expert mana yang aktif untuk setiap kata, temukan ketidakseimbangan beban, dan temukan spesialisasi domain.
+Track entropy spikes when the model hesitates	Lacak lonjakan entropi saat model ragu-ragu
+Track how concepts separate as training steps progress	Lacak bagaimana konsep terpisah seiring berjalannya langkah pelatihan
+Track how weights and losses evolve across checkpoints	Lacak bagaimana bobot dan loss berevolusi antar checkpoint
+Train BPE Tokeniser	Latih Tokeniser BPE
+Train Tokeniser	Latih Tokeniser
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	Latih tokenizer.json BPE tingkat-byte kustom yang disesuaikan dengan korpus Anda.
+Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	Latih probe linear instan pada hidden state untuk mengukur di mana sentimen, kebenaran, atau sintaks menjadi terpisahkan.
+Train this design	Latih desain ini
+Trainable A × B (r={})	Dapat dilatih A × B (r={})
+Training & LoRA curves	Kurva Pelatihan & LoRA
+Training Blueprint & Pre-Run Check	Cetak Biru Pelatihan & Cek Pra-Run
+Training hyperparameters & objectives	Hiperparameter & objektif pelatihan
+Training std	Std pelatihan
+Trains locally	Dilatih secara lokal
+Turn discovered directions straight into steering vectors	Ubah arah yang ditemukan langsung menjadi vektor pengarahan
+Turn on headset mode	Aktifkan mode headset
+Two-way sync: click in VR and desktop views follow instantly	Sinkron dua arah: klik di VR dan tampilan desktop langsung mengikuti
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	Ketik prompt apa saja dan saksikan aktivasi mengorbit di ruang 3-D sementara busur attention dan peluang token berikutnya diperbarui setiap langkah.
+UNDO STACK (CLICK TO REVERT)	TUMPUKAN URUNGKAN (KLIK UNTUK KEMBALIKAN)
+Ubiquitin	Ubiquitin
+Ultra-Tiny	Ultra-Mini
+Ultra-high 0.54 Å crystal	Kristal ultra-tinggi 0,54 Å
+Undid: {}	Diurungkan: {}
+Undo: {}	Urungkan: {}
+Undo: {} (⌘Z)	Urungkan: {} (⌘Z)
+UniProtKB Search	Pencarian UniProtKB
+Unified Memory	Memori Terpadu
+Unified SoC · Shared CPU/GPU memory	SoC Terpadu · Memori CPU/GPU bersama
+Units check (M, L, T)	Cek satuan (M, L, T)
+Universal	Universal
+Unknown	Tidak diketahui
+Unrated	Belum dinilai
+Up to 14B (Q4_K_M) · 8B (Q8_0)	Hingga 14B (Q4_K_M) · 8B (Q8_0)
+Up to 14B – 32B (QLoRA)	Hingga 14B – 32B (QLoRA)
+Up to 32B (Q4_K_M) · 14B (Q8_0)	Hingga 32B (Q4_K_M) · 14B (Q8_0)
+Up to 3B (Q4_K_M)	Hingga 3B (Q4_K_M)
+Up to 3B (QLoRA)	Hingga 3B (QLoRA)
+Up to 70B (Q4_K_M) · 32B (Q8_0)	Hingga 70B (Q4_K_M) · 32B (Q8_0)
+Up to 7B (QLoRA)	Hingga 7B (QLoRA)
+Up to 7B – 14B (QLoRA)	Hingga 7B – 14B (QLoRA)
+Up to 8B (Q4_K_M) · 3B (Q8_0)	Hingga 8B (Q4_K_M) · 3B (Q8_0)
+Upgrade sensitive tensors individually for hybrid precision	Tingkatkan tensor sensitif satu per satu untuk presisi hibrida
+VISION & DIFFUSION	VISI & DIFUSI
+VRAM allocation	Alokasi VRAM
+Verified copy	Salinan terverifikasi
+Verify checkpoint integrity, lineage & fingerprints	Verifikasi integritas checkpoint, silsilah & sidik jari
+Verify faithfulness with causal perturbation checks	Verifikasi kesetiaan dengan pemeriksaan perturbasi kausal
+Very High	Sangat Tinggi
+Views you visit are saved automatically so you can jump back across sessions.	Tampilan yang Anda kunjungi otomatis disimpan agar Anda dapat kembali melompat antar sesi.
+Viral surface glycoprotein	Glikoprotein permukaan virus
+Viscosity ν	Viskositas ν
+Visited	Dikunjungi
+Visual	Visual
+Visual architecture studio & live costs	Studio arsitektur visual & biaya langsung
+Visual gradient & weight-delta map across model layers	Peta gradien & delta bobot visual di seluruh layer model
+Visual patch-grid heatmap over your input image	Peta panas kisi patch visual di atas gambar input Anda
+Visualise Neighbor-Joining & Newick phylogenetic trees	Visualisasikan pohon filogenetik Neighbor-Joining & Newick
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	Visualisasikan bagaimana model rekuren dan state-space melipat token lampau menjadi matriks hidden state yang meluruh berukuran tetap.
+Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	Visualisasikan run agen AI multi-langkah sebagai grafik simpul langsung, putar ulang jejak, jalankan uji A/B prompt, dan beri skor rangkaian evaluasi.
+Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	Visualisasikan kipas prakiraan probabilistik, cekungan loss 3-D, dan kurva pembelajaran antar-checkpoint.
+Visualize waveforms, spectrograms & speech models	Visualisasikan bentuk gelombang, spektrogram & model ucapan
+WALK-IN 3-D TOWER	MENARA 3-D DAPAT DIMASUKI
+WEIGHT SURGERY	BEDAH BOBOT
+WEIGHT TENSORS	TENSOR BOBOT
+Walk inside the entire neural network in 3-D	Berjalan di dalam seluruh jaringan saraf dalam 3-D
+Walk, pinch & inspect in 3-D	Berjalan, cubit & periksa dalam 3-D
+Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	Saksikan bobot AdamW berubah selama 40 langkah dan setel rank LoRA r / α
+Watch Mixture-of-Experts pick specialists per token	Saksikan Mixture-of-Experts memilih spesialis per token
+Watch SSM / Mamba memory states compress history	Saksikan status memori SSM / Mamba mengompresi riwayat
+Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	Saksikan teks prompt-tetap membaik atau periksa akurasi validasi & bobot tersimpan.
+Watch gradients, loss curves & representations form	Saksikan gradien, kurva loss & representasi terbentuk
+Watch messages pass across nodes & layers live	Saksikan pesan melintasi simpul & layer secara langsung
+Watch tokens, attention & guesses light up live	Saksikan token, attention & tebakan menyala langsung
+Wave profile after 40 spectral steps	Profil gelombang setelah 40 langkah spektral
+Waves & Geometry (3)	Gelombang & Geometri (3)
+WebXR · Zero App Install	WebXR · Tanpa Instal Aplikasi
+Weight Editor recipe	Resep Editor Bobot
+Weights stream from disk via mmap, so even oversized models can open slowly.	Bobot dialirkan dari disk melalui mmap, sehingga model berukuran terlalu besar pun dapat dibuka perlahan.
+What-If Sampling & Norm ε	Sampling Andai-Kata & Norm ε
+Whole-Model Mathematics	Matematika Seluruh Model
+Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR	Berjalan di Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR
+Works seamlessly on Mamba, RWKV, and hybrid models	Berjalan mulus pada model Mamba, RWKV, dan hibrida
+Workspace personalisation	Personalisasi ruang kerja
+Workspace settings updated	Pengaturan ruang kerja diperbarui
+Workstation	Workstation
+Write Cast Copy	Tulis Salinan Ubah-Tipe
+Write output files at given paths	Tulis file output di jalur yang ditentukan
+Writes a standalone merged safetensors model with the LoRA adapter baked in.	Menulis model safetensors gabungan mandiri dengan adapter LoRA tertanam.
+Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	Menulis adapter_model.safetensors + adapter_config.json PEFT Hugging Face standar.
+W·x + s·B·A·x	W·x + s·B·A·x
+X-Ray / Cryo-EM	Sinar-X / Cryo-EM
+Zero-RAM Streaming File Pipeline	Pipeline File Streaming Nol-RAM
+Zero-calibration bitsandbytes	Bitsandbytes tanpa kalibrasi
+Zero-latency USB cable mode (Quest & Android XR)	Mode kabel USB latensi-nol (Quest & Android XR)
+e.g. 2G or 4G	mis. 2G atau 4G
+model folder or empty = auto	folder model atau kosong = otomatis
+needs language model	perlu model bahasa
+no key needed locally	tidak perlu kunci secara lokal
+p53 Tumor Suppressor	Penekan Tumor p53
+pathA:0.5, pathB:0.5	pathA:0.5, pathB:0.5
+token (run)	token (run)
+vLLM / PyTorch	vLLM / PyTorch
+{} Efficiency (E)	{} Efisiensi (E)
+{} GB usable	{} GB dapat digunakan
+{} Low-Power (LP)	{} Daya-Rendah (LP)
+{} Low-Rank Adapter Pipeline	Pipeline Adapter Low-Rank {}
+{} Performance (P)	{} Performa (P)
+{} Preference Alignment Pipeline	Pipeline Penyelarasan Preferensi {}
+{} Standard (C)	{} Standar (C)
+{} active	{} aktif
+{} available	{} tersedia
+{} clusters	{} klaster
+{} cores	{} core
+{} cores ({}T)	{} core ({}T)
+{} cores · {} s	{} core · {} dtk
+{} datasets	{} dataset
+{} free	{} bebas
+{} guide	Panduan {}
+{} installed · {} used · {} available right now	{} terinstal · {} terpakai · {} tersedia saat ini
+{} of weights customised	{} bobot dikustomisasi
+{} physical cores	{} core fisik
+{} physical cores ({} performance + {} efficiency) · {} threads	{} core fisik ({} performa + {} efisiensi) · {} thread
+{} physical cores ({}P + {}E + {}LP) · {} threads	{} core fisik ({}P + {}E + {}LP) · {} thread
+{} physical cores · {} logical threads	{} core fisik · {} thread logis
+{} physical · {} logical threads	{} fisik · {} thread logis
+{} shader clusters	{} klaster shader
+{} thread(s)	{} thread
+{} with {} ({}, lr={})	{} dengan {} ({}, lr={})
+ν = {} · exact shock residual {} (central differences)	ν = {} · residual kejut persis {} (beda tengah)
+ν = {} · residual {} — drag Viscosity to sharpen or smooth the shock.	ν = {} · residual {} — seret Viskositas untuk menajamkan atau menghaluskan gelombang kejut.
+✓ All units match	✓ Semua satuan cocok
+✓ Fits	✓ Muat
+✕ OOM	✕ OOM
+✕ Units disagree	✕ Satuan tidak cocok
+✦ Auto-Recommend	✦ Rekomendasi Otomatis
+✦ Load Offline Demo (Protein & DNA)	✦ Muat Demo Offline (Protein & DNA)
+✦ Recommend Best Design	✦ Rekomendasikan Desain Terbaik

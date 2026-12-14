@@ -10279,3 +10279,1003 @@ You're all set — make ModelDive yours	সব প্রস্তুত — Mode
 Scroll left	বামে স্ক্রোল করুন
 Scroll right	ডানে স্ক্রোল করুন
 Open a model file or load the instant offline demo to explore this view right away.	এই ভিউটি এখনই অন্বেষণ করতে একটি মডেল ফাইল খুলুন অথবা তাৎক্ষণিক অফলাইন ডেমো লোড করুন।
+0% weights modified	০% ওয়েট পরিবর্তিত
+1 tensor at a time	একবারে ১টি টেনসর
+1. Base language model	১. বেস ল্যাঙ্গুয়েজ মডেল
+1. Data	১. ডেটা
+1. Network & Optimiser	১. নেটওয়ার্ক ও অপটিমাইজার
+1. Token Embedding (h₀)	১. টোকেন এমবেডিং (h₀)
+100% private on-device streaming with token logprobs	টোকেন logprobs-সহ ১০০% প্রাইভেট অন-ডিভাইস স্ট্রিমিং
+2. Network	২. নেটওয়ার্ক
+2. RMSNorm (x̂)	২. RMSNorm (x̂)
+2. Training Dataset	২. ট্রেনিং ডেটাসেট
+2. Training dataset	২. ট্রেনিং ডেটাসেট
+3-D SEMANTIC MAP	৩-ডি সিম্যান্টিক ম্যাপ
+3-D Scans & Headset Sync	৩-ডি স্ক্যান ও হেডসেট সিঙ্ক
+3-D UMAP SPACE	৩-ডি UMAP স্পেস
+3-D WEIGHT MRI	৩-ডি ওয়েট MRI
+3-D World edit	৩-ডি ওয়ার্ল্ড এডিট
+3-D scene edit	৩-ডি সিন এডিট
+3-D structure edit	৩-ডি স্ট্রাকচার এডিট
+3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.	৩-বিটে বড় মডেলগুলো ৮–১২ GB মেশিনে সহজেই ফিট হয়; সেরা মানের জন্য imatrix ব্যবহার করুন।
+3. Estimate & Monitor	৩. অনুমান ও মনিটর
+3. Optimise	৩. অপটিমাইজ
+3. Probe memory & speed	৩. মেমোরি ও গতি পরীক্ষা
+3. Q · K · V Projections	৩. Q · K · V প্রজেকশন
+4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	transformers, vLLM ও ModelDive-এর জন্য প্রস্তুত ৪-বিট Hugging Face ফোল্ডার।
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	৪-বিট Q4_K_M দৈনন্দিন ব্যবহারের সেরা পছন্দ — মানের ন্যূনতম ক্ষতিতে ~৭০% ছোট।
+4. Attention Mix (A · V)	৪. Attention মিক্স (A · V)
+4. Telemetry	৪. টেলিমেট্রি
+5-bit balances sharp reasoning with ~3× smaller model files.	৫-বিট ~৩× ছোট মডেল ফাইলের সাথে নিখুঁত রিজনিংয়ের ভারসাম্য রাখে।
+5. SwiGLU Feed-Forward	৫. SwiGLU ফিড-ফরওয়ার্ড
+6-Stage Transformer Layer Walk	৬-ধাপের ট্রান্সফরমার লেয়ার ওয়াক
+6-bit is ideal for coding & math models when you want extra precision.	বাড়তি নিখুঁততা চাইলে কোডিং ও গণিত মডেলের জন্য ৬-বিট আদর্শ।
+6. Layer Output (y = h₀ + Δ)	৬. লেয়ার আউটপুট (y = h₀ + Δ)
+7-Step Model Design Roadmap	৭-ধাপের মডেল ডিজাইন রোডম্যাপ
+7-step guided wizard & auto-recommender	৭-ধাপের গাইডেড উইজার্ড ও অটো-রেকমেন্ডার
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	৮-বিট Hugging Face ফোল্ডার — দ্রুত vLLM / SGLang GPU সার্ভিংয়ের জন্য আদর্শ।
+8-bit keeps almost identical outputs while cutting RAM nearly in half.	৮-বিট প্রায় অভিন্ন আউটপুট বজায় রেখে RAM প্রায় অর্ধেক কমিয়ে দেয়।
+95% CI & permutation p-values	৯৫% CI ও পারমুটেশন p-ভ্যালু
+A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	আপনার রেকর্ড করা রান থেকে সরাসরি তৈরি প্রকাশনা-উপযোগী Methods & Results অংশ। বেঞ্চমার্ক, প্রোব ও মূল্যায়ন চালানোর সাথে সাথে স্বয়ংক্রিয়ভাবে সমৃদ্ধ হয়।
+ACTIVATION STEERING	অ্যাক্টিভেশন স্টিয়ারিং
+AI 3-D	AI ৩-ডি
+AUDIO & SPECTRUM	অডিও ও স্পেকট্রাম
+Ablate or boost individual neurons to verify function	কার্যকারিতা যাচাই করতে নির্দিষ্ট নিউরন অপসারণ বা বুস্ট করুন
+Access Hub & hosted inference	Access Hub ও হোস্টেড ইনফারেন্স
+Activation Health Monitor	অ্যাক্টিভেশন হেলথ মনিটর
+Activation-aware · vLLM / TGI	অ্যাক্টিভেশন-সচেতন · vLLM / TGI
+Active / tok: {}	সক্রিয় / tok: {}
+Active token:	সক্রিয় টোকেন:
+Adapter Blueprint & Pre-Run Check	অ্যাডাপ্টার ব্লুপ্রিন্ট ও প্রি-রান যাচাই
+Adapter Matrix Blueprint	অ্যাডাপ্টার ম্যাট্রিক্স ব্লুপ্রিন্ট
+Add Built-in Demo Model	বিল্ট-ইন ডেমো মডেল যোগ করুন
+Add case	কেস যোগ করুন
+Add open model	ওপেন মডেল যোগ করুন
+Adjust temperature, top-p, system prompt, and context	টেম্পারেচার, top-p, সিস্টেম প্রম্পট ও কনটেক্সট সমন্বয় করুন
+Admin	অ্যাডমিন
+After fine-tuning completes	ফাইন-টিউনিং সম্পন্ন হওয়ার পর
+Align DNA, RNA, or protein sequences with interactive DP tracing	ইন্টারেক্টিভ DP ট্রেসিংয়ের মাধ্যমে DNA, RNA বা প্রোটিন সিকোয়েন্স অ্যালাইন করুন
+Aligned Adapter	অ্যালাইনড অ্যাডাপ্টার
+All (13)	সবগুলো (১৩)
+All architecture checks passed	সব আর্কিটেকচার যাচাই সফল হয়েছে
+All cores	সব কোর
+All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM.	মার্জ করা সব মডেলের লেয়ার সংখ্যা ও হিডেন ডাইমেনশন একই হতে হবে। টেনসর-বাই-টেনসর স্ট্রিম করে যাতে ৭০B মার্জও ল্যাপটপ RAM-এ আঁটে।
+AlphaFold · GFP (P42212)	AlphaFold · GFP (P42212)
+AlphaFold · Hemoglobin (P68871)	AlphaFold · হিমোগ্লোবিন (P68871)
+AlphaFold · Insulin (P01308)	AlphaFold · ইনসুলিন (P01308)
+AlphaFold · Spike (P0DTC2)	AlphaFold · স্পাইক (P0DTC2)
+AlphaFold · p53 (P04637)	AlphaFold · p53 (P04637)
+Amino Acid Sequence	অ্যামিনো অ্যাসিড সিকোয়েন্স
+App CPU	অ্যাপ CPU
+App memory	অ্যাপ মেমোরি
+Apple GPU	Apple GPU
+Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration.	Apple Silicon MLX ৪-বিট — ইউনিফায়েড-মেমোরি Metal অ্যাক্সিলারেশনসহ ~৪× ছোট।
+Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy.	Apple Silicon নেটিভ MLX ৮-বিট — প্রায়-মূল নির্ভুলতাসহ দ্রুত Metal কার্নেল।
+Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately.	প্রত্যাবর্তনযোগ্য ওয়েট এডিট — লেয়ার প্রুনিং, র‍্যাঙ্ক হ্রাস, ডিরেকশনাল অ্যাবলেশন বা LoRA মার্জ — প্রয়োগ করে সাথে সাথেই পরীক্ষা করুন।
+Architecture Designer edit	আর্কিটেকচার ডিজাইনার এডিট
+Architecture Flow · {}	আর্কিটেকচার ফ্লো · {}
+Ask AI about this screen	এই স্ক্রিন সম্পর্কে AI-কে জিজ্ঞাসা করুন
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	প্রম্পট, টুল কল, ক্যাশ হিট ও খরচ লাইভ দেখতে অ্যাসিস্ট্যান্টকে (⌘J) বলুন — অথবা এখনই একটি নমুনা ট্রেস খুলুন:
+Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · এমবেডিং
+Audit tensors, weights, safety & benchmark health	টেনসর, ওয়েট, সুরক্ষা ও বেঞ্চমার্ক স্বাস্থ্য অডিট করুন
+Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	ত্রুটিপূর্ণ চেকপয়েন্ট, এক্সপ্লোডিং নর্ম বা খারাপ কোয়ান্টাইজেশন ধরতে প্রতিটি টেনসরের গাণিতিক স্থিতিশীলতা অডিট করুন।
+Auditable provenance report for reproducible research	পুনরুৎপাদনযোগ্য গবেষণার জন্য অডিটযোগ্য উৎস প্রতিবেদন
+Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)	Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) ও Coral Edge TPU (PCIe / USB) স্বয়ংক্রিয়ভাবে শনাক্ত করে
+Auto-grouped by evaluation type	মূল্যায়নের ধরন অনুযায়ী স্বয়ংক্রিয়ভাবে শ্রেণিবদ্ধ
+Auto-populates hardware metrics and benchmark tables	হার্ডওয়্যার মেট্রিক ও বেঞ্চমার্ক টেবিল স্বয়ংক্রিয়ভাবে পূরণ করে
+Automated NaN, Inf, zero-row, and extreme-outlier checks	স্বয়ংক্রিয় NaN, Inf, জিরো-রো ও চরম আউটলায়ার যাচাই
+Automated calibration, red-team, and quantization checks	স্বয়ংক্রিয় ক্যালিব্রেশন, রেড-টিম ও কোয়ান্টাইজেশন যাচাই
+Automated edge-pruning circuit graph across layers	লেয়ারজুড়ে স্বয়ংক্রিয় এজ-প্রুনিং সার্কিট গ্রাফ
+Automatic RAM & VRAM pre-check prevents out-of-memory crashes	স্বয়ংক্রিয় RAM ও VRAM প্রি-চেক আউট-অব-মেমোরি ক্র্যাশ প্রতিরোধ করে
+Automatic detection of induction & attention-sink heads	ইন্ডাকশন ও অ্যাটেনশন-সিঙ্ক হেড স্বয়ংক্রিয়ভাবে শনাক্তকরণ
+Automatic fidelity parity check enabled after export	এক্সপোর্টের পর স্বয়ংক্রিয় ফিডেলিটি প্যারিটি যাচাই সক্রিয়
+Automatic k-means / HDBSCAN clustering & near-duplicate detection	স্বয়ংক্রিয় k-means / HDBSCAN ক্লাস্টারিং ও প্রায়-ডুপ্লিকেট শনাক্তকরণ
+Available now	এখন উপলব্ধ
+B-DNA Double Helix	B-DNA ডাবল হেলিক্স
+BENCHMARKS & EVALS	বেঞ্চমার্ক ও ইভ্যাল
+BLOCKS	ব্লকসমূহ
+Back (⌘[)	পেছনে (⌘[)
+Back to Quantise	কোয়ান্টাইজে ফিরুন
+Back to {} (⌘[)	{}-এ ফিরুন (⌘[)
+Backprop · Gradients · AdamW	ব্যাকপ্রপ · গ্রেডিয়েন্ট · AdamW
+Base FP16 / BF16 model…	বেস FP16 / BF16 মডেল…
+Base W	বেস W
+Base model (for TIES / DARE / Task)	বেস মডেল (TIES / DARE / Task-এর জন্য)
+Base vs Tuned	বেস বনাম টিউনড
+Base weights ready for low-rank adapters	লো-র‍্যাঙ্ক অ্যাডাপ্টারের জন্য বেস ওয়েট প্রস্তুত
+Beginner-friendly walkthrough of backprop & LoRA updates	ব্যাকপ্রপ ও LoRA আপডেটের সহজবোধ্য পরিচিতি
+Best everyday balance (recommended)	দৈনন্দিন ব্যবহারের সেরা ভারসাম্য (সুপারিশকৃত)
+Beta-barrel fluorescent tag	বিটা-ব্যারেল ফ্লুরোসেন্ট ট্যাগ
+Blend two or more models with Linear, SLERP, TIES or DARE	Linear, SLERP, TIES বা DARE দিয়ে দুই বা ততোধিক মডেল ব্লেন্ড করুন
+Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	প্রম্পট ব্রাঞ্চ করুন, টেম্পারেচার বদলান, লেয়ার নক-আউট করুন এবং পাশাপাশি কাউন্টারফ্যাকচুয়াল আউটপুট তুলনা করুন।
+Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	আপনার হার্ডওয়্যারে প্রিফিল বনাম ডিকোড লেটেন্সি, মেমোরি ব্যান্ডউইথ ব্যবহার ও প্রতি-লেয়ার কম্পিউট হটস্পট বিশ্লেষণ করুন।
+Browse Datasets view →	ডেটাসেট ভিউ দেখুন →
+Browse Input Model…	ইনপুট মডেল ব্রাউজ করুন…
+Browse all registry building blocks	রেজিস্ট্রির সব বিল্ডিং ব্লক ব্রাউজ করুন
+Browse every tensor's shape, dtype & distribution	প্রতিটি টেনসরের শেপ, dtype ও বিন্যাস দেখুন
+Browse genomic reference tracks, aligned reads & variants	জিনোমিক রেফারেন্স ট্র্যাক, অ্যালাইনড রিড ও ভ্যারিয়েন্ট দেখুন
+Browse model file…	মডেল ফাইল ব্রাউজ করুন…
+Build from scratch	শুরু থেকে তৈরি করুন
+Built-in MMLU, GSM8K, HumanEval & custom task suites	বিল্ট-ইন MMLU, GSM8K, HumanEval ও কাস্টম টাস্ক সুইট
+Bump sensitive layers	সংবেদনশীল লেয়ার বাড়ান
+Burgers shocks · Navier–Stokes · FNO	Burgers শক · Navier–Stokes · FNO
+Burgers' Equation · Interactive Shock Wave	Burgers সমীকরণ · ইন্টারেক্টিভ শক ওয়েভ
+CAUSAL ATTENTION	কজাল অ্যাটেনশন
+CAUSAL CIRCUITS	কজাল সার্কিট
+CAUSAL PATCHING	কজাল প্যাচিং
+CLEAN & PROFILE	ক্লিন ও প্রোফাইল
+CONCEPT RADAR	কনসেপ্ট রাডার
+COUNTERFACTUAL LAB	কাউন্টারফ্যাকচুয়াল ল্যাব
+CPU CORES	CPU কোরসমূহ
+CPU Compute	CPU কম্পিউট
+CPU Cores & Topology	CPU কোর ও টপোলজি
+CPU only	শুধুমাত্র CPU
+Calibrated 4-bit · broad support	ক্যালিব্রেটেড ৪-বিট · বিস্তৃত সমর্থন
+Captures full reproducible trace into Agent Lab & Paper Figures	Agent Lab ও পেপার ফিগারে সম্পূর্ণ পুনরুৎপাদনযোগ্য ট্রেস ধারণ করে
+Cast dtypes (BF16/F16/F32), split shards & edit metadata	dtype কাস্ট (BF16/F16/F32), শার্ড বিভাজন ও মেটাডেটা এডিট করুন
+Cast → {}	কাস্ট → {}
+Cast, Split & File Utilities	কাস্ট, স্প্লিট ও ফাইল ইউটিলিটি
+Causal Attention	কজাল অ্যাটেনশন
+Chains Logit Lens, Attention, Patching & Probes automatically	স্বয়ংক্রিয়ভাবে Logit Lens, Attention, প্যাচিং ও প্রোব চেইন করে
+Change workspace, settings & models	ওয়ার্কস্পেস, সেটিংস ও মডেল পরিবর্তন করুন
+Chart forecasts, loss surfaces & training dynamics	পূর্বাভাস, লস সারফেস ও ট্রেনিং ডায়নামিক্স চার্ট করুন
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	লাইভ টোকেন প্রবাবিলিটি, গতি (tok/s) ও অভ্যন্তরীণ অবস্থা দেখে সম্পূর্ণ অফলাইনে চ্যাট বা প্রম্পট চালান।
+Check for training-data memorisation & PII leakage	ট্রেনিং-ডেটা মেমোরাইজেশন ও PII ফাঁস যাচাই করুন
+Checkpoint Resume	চেকপয়েন্ট রিজিউম
+Chinchilla loss ~{}	Chinchilla লস ~{}
+Choose All on the left to see every recording.	সব রেকর্ডিং দেখতে বাম দিকে সবগুলো নির্বাচন করুন।
+Choose ESM-2 Checkpoint Folder…	ESM-2 চেকপয়েন্ট ফোল্ডার বাছুন…
+Chosen vs Rejected	নির্বাচিত বনাম প্রত্যাখ্যাত
+Clamp or silence individual features to test causality	কার্যকারণ পরীক্ষার জন্য নির্দিষ্ট ফিচার ক্ল্যাম্প বা নীরব করুন
+Classic 76-aa regulatory fold	ক্লাসিক ৭৬-aa রেগুলেটরি ফোল্ড
+Clean & Deduplicate	ক্লিন ও ডুপ্লিকেট অপসারণ
+Clean Dataset	ডেটাসেট ক্লিন করুন
+Clean vs corrupted activation restoration heatmap	ক্লিন বনাম করাপ্টেড অ্যাক্টিভেশন পুনরুদ্ধার হিটম্যাপ
+Clear head selection	হেড নির্বাচন মুছুন
+Clear layer selection	লেয়ার নির্বাচন মুছুন
+Click Browse… above (or open a file in Datasets) to enable Estimate & Start.	অনুমান ও শুরু সক্রিয় করতে উপরে ব্রাউজ…-এ ক্লিক করুন (অথবা ডেটাসেটে একটি ফাইল খুলুন)।
+Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.	JSONL, Parquet, CSV বা টেক্সট ডেটাসেট নির্বাচন করতে উপরে ব্রাউজ…-এ ক্লিক করুন।
+Click Browse… on the left or inspect a dataset in the Datasets view first.	প্রথমে বাম দিকে ব্রাউজ…-এ ক্লিক করুন অথবা ডেটাসেট ভিউতে একটি ডেটাসেট পরীক্ষা করুন।
+Click Browse… to choose a JSONL dataset file to enable Estimate & Start.	অনুমান ও শুরু সক্রিয় করতে একটি JSONL ডেটাসেট ফাইল বাছতে ব্রাউজ…-এ ক্লিক করুন।
+Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	একটি লোকাল JSONL ফাইল (চ্যাট, Alpaca বা প্রেফারেন্স পেয়ার) বাছতে ব্রাউজ…-এ ক্লিক করুন।
+Click Open Model… on the left or grab a model from Model Zoo.	বাম দিকে মডেল খুলুন…-এ ক্লিক করুন অথবা Model Zoo থেকে একটি মডেল নিন।
+Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	আপনার হার্ডওয়্যার বাজেটের জন্য লেয়ার, প্রস্থ, হেড ও লার্নিং রেট স্বয়ংক্রিয়ভাবে নির্ধারণ করতে উপরে সেরা ডিজাইন সুপারিশ করুন-এ ক্লিক করুন।
+Click Refresh below to re-probe GPUs	GPU পুনরায় প্রোব করতে নিচে রিফ্রেশ-এ ক্লিক করুন
+Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Wi-Fi ও USB-তে লোকাল এনক্রিপ্টেড WebXR রুম চালু করতে উপরে চালু করুন-এ ক্লিক করুন।
+Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Hugging Face থেকে প্রথম সারিগুলো লাইভ স্ট্রিম করতে যেকোনো ডেটাসেটে ক্লিক করুন। লাইসেন্স ও আকার নির্দেশক মাত্র।
+Click any deck, head, or neuron right inside the scene	সিনের ভেতরেই যেকোনো ডেক, হেড বা নিউরনে ক্লিক করুন
+Click any head to knock it out or inspect full weights	নক-আউট করতে বা সম্পূর্ণ ওয়েট দেখতে যেকোনো হেডে ক্লিক করুন
+Click any high-error tensor here to step its precision upward.	নির্ভুলতা এক ধাপ বাড়াতে এখানে যেকোনো হাই-এরর টেনসরে ক্লিক করুন।
+Click any stage below to inspect its exact formula and vector values.	সঠিক সূত্র ও ভেক্টর মান দেখতে নিচের যেকোনো ধাপে ক্লিক করুন।
+Click any token to jump into Attention or Logit Lens	Attention বা Logit Lens-এ যেতে যেকোনো টোকেনে ক্লিক করুন
+Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	Attention, RoPE রোটেশন ও পরবর্তী শব্দের সম্ভাবনা লাইভ দেখতে যেকোনো শব্দে ক্লিক করুন, Play চাপুন বা টেম্পারেচার ড্র্যাগ করুন।
+Client name, e.g. notebook or agent	ক্লায়েন্টের নাম, যেমন notebook বা agent
+Close Ask AI panel	Ask AI প্যানেল বন্ধ করুন
+Close split view	স্প্লিট ভিউ বন্ধ করুন
+Color-coded subword boundaries with exact token IDs	সঠিক টোকেন ID-সহ রঙ-চিহ্নিত সাবওয়ার্ড সীমানা
+Color-coded token surprise heatmap across your text	আপনার টেক্সটজুড়ে রঙ-চিহ্নিত টোকেন সারপ্রাইজ হিটম্যাপ
+Compact	কম্প্যাক্ট
+Compact MLX quantisation for running larger models on MacBooks.	MacBook-এ বড় মডেল চালানোর জন্য কম্প্যাক্ট MLX কোয়ান্টাইজেশন।
+Compact for 8–16 GB Macs	৮–১৬ GB Mac-এর জন্য কম্প্যাক্ট
+Compact · fits tighter RAM	কম্প্যাক্ট · কম RAM-এ ফিট হয়
+Compare Latest 2 Runs	সর্বশেষ ২টি রান তুলনা করুন
+Compare Original vs Quantised	মূল বনাম কোয়ান্টাইজড তুলনা করুন
+Compare answers side by side on your eval prompts	আপনার ইভ্যাল প্রম্পটে উত্তরগুলো পাশাপাশি তুলনা করুন
+Compare attention flow across different prompts	বিভিন্ন প্রম্পটে Attention প্রবাহ তুলনা করুন
+Compare history	ইতিহাস তুলনা করুন
+Compare intermediate denoising steps interactively	ইন্টারেক্টিভভাবে মধ্যবর্তী ডিনয়েজিং ধাপগুলো তুলনা করুন
+Compare layer-by-layer residual stream drift per step	প্রতি ধাপে লেয়ার-বাই-লেয়ার রেসিডুয়াল স্ট্রিম ড্রিফট তুলনা করুন
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	বিভিন্ন কোয়ান্টাইজেশন স্তর ও ব্যাচ সাইজে হোস্টেড API মূল্যের সাথে প্রতি ১M টোকেনে লোকাল ওয়াটেজ ও CO2 তুলনা করুন।
+Compare math, code, and prose routing patterns	গণিত, কোড ও গদ্যের রাউটিং প্যাটার্ন তুলনা করুন
+Compare perplexity before and after quantization or edits	কোয়ান্টাইজেশন বা এডিটের আগে ও পরে পারপ্লেক্সিটি তুলনা করুন
+Compare presets (click a row to apply)	প্রিসেট তুলনা করুন (প্রয়োগ করতে একটি সারিতে ক্লিক করুন)
+Compare quantised vs original token distributions (KL, top-1, PPL)	কোয়ান্টাইজড বনাম মূল টোকেন বিন্যাস তুলনা করুন (KL, top-1, PPL)
+Compare short-term vs long-term memory retention	স্বল্পমেয়াদী বনাম দীর্ঘমেয়াদী মেমোরি ধারণ তুলনা করুন
+Compare token efficiency across English, Arabic, and code	ইংরেজি, আরবি ও কোডজুড়ে টোকেন দক্ষতা তুলনা করুন
+Compare top-5 candidate probabilities across all layers	সব লেয়ারে শীর্ষ-৫ সম্ভাব্য প্রার্থীর সম্ভাবনা তুলনা করুন
+Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	দাবি থেকে তথ্য আলাদা করে আর্কিটেকচার মেটাডেটা, বেঞ্চমার্ক স্কোর ও হেলথ চেকগুলো একটি স্বচ্ছ Markdown কার্ডে সংকলন করুন।
+Compress models to GGUF, MLX, or Hugging Face quantised formats	মডেলগুলোকে GGUF, MLX বা Hugging Face কোয়ান্টাইজড ফরম্যাটে কমপ্রেস করুন
+Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation.	নিখুঁত SVD রি-ফ্যাক্টরাইজেশনের মাধ্যমে বিদ্যমান PEFT অ্যাডাপ্টারকে নতুন টার্গেট র‍্যাঙ্কে সংকুচিত বা প্রসারিত করে।
+Compression Blueprint & Preset Guide	কমপ্রেশন ব্লুপ্রিন্ট ও প্রিসেট গাইড
+Computation graphs · GNNs · Attention DAG	কম্পিউটেশন গ্রাফ · GNNs · Attention DAG
+Compute Engine & Accelerators	কম্পিউট ইঞ্জিন ও অ্যাক্সিলারেটর
+Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	কনট্রাস্টিভ কনসেপ্ট ডিরেকশন গণনা করুন এবং জেনারেশনের সময় স্টিয়ারিং শক্তি −২× থেকে +২× পর্যন্ত মসৃণভাবে সমন্বয় করুন।
+Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	ক্রিপ্টোগ্রাফিক টেনসর হ্যাশ গণনা করুন, লুকানো pickle পেলোড শনাক্ত করুন এবং বেস মডেলের সাথে আচরণগত ফিঙ্গারপ্রিন্ট তুলনা করুন।
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	নির্বাচিত আউটপুটে কোন প্রম্পট টোকেনগুলো সহায়ক বা ক্ষতিকর ছিল তা দেখাতে leave-one-out ও গ্রেডিয়েন্ট ইনফ্লুয়েন্স স্কোর গণনা করুন।
+Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	রানটাইমে শেয়ার বা অদলবদল করা যায় এমন একটি কম্প্যাক্ট PEFT LoRA অ্যাডাপ্টার তৈরি করতে (Fine-tuned − Base)-এর ট্রাঙ্কেটেড SVD গণনা করে।
+Confidence bands and multi-horizon quantile fans	কনফিডেন্স ব্যান্ড ও মাল্টি-হরাইজন কোয়ান্টাইল ফ্যান
+Confidence-gap membership-inference diagnostics	কনফিডেন্স-গ্যাপ মেম্বারশিপ-ইনফারেন্স ডায়াগনস্টিকস
+Configure Recipe →	রেসিপি কনফিগার করুন →
+Connect model predictions back to dataset examples	মডেলের পূর্বাভাসগুলো ডেটাসেট উদাহরণের সাথে যুক্ত করুন
+Connected to open model	ওপেন মডেলের সাথে যুক্ত
+Conserved Orbit · HNN	সংরক্ষিত কক্ষপথ · HNN
+Contacts & Mutations	কনট্যাক্ট ও মিউটেশন
+Context	কনটেক্সট
+Context window, hidden size, heads, and vocabulary specs	কনটেক্সট উইন্ডো, হিডেন সাইজ, হেড ও ভোকাবুলারি স্পেক্স
+Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.	ফাইন-টিউনিং বা মার্জিংয়ের জন্য যেকোনো কোয়ান্টাইজড GGUF-কে পরিষ্কার BF16 / F16 / F32 safetensors-এ রূপান্তর করুন।
+Core AI (4)	কোর AI (৪)
+Core {}	কোর {}
+Core {} · {} core	কোর {} · {} কোর
+Crambin	ক্র্যাম্বিন
+Create & revoke client tokens	ক্লায়েন্ট টোকেন তৈরি ও বাতিল করুন
+Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	কোয়ান্টাইজ ট্যাবে একটি দ্রুত ৪-বিট GGUF বা MLX বেসলাইন তৈরি করুন।
+Create client token	ক্লায়েন্ট টোকেন তৈরি করুন
+Critical	গুরুতর
+Cross-entropy loss · Perplexity · KL	ক্রস-এন্ট্রপি লস · পারপ্লেক্সিটি · KL
+Curated step-by-step recipes for beginners & researchers	নতুন ও গবেষকদের জন্য ধাপে ধাপে বাছাইকৃত রেসিপি
+Current	বর্তমান
+Curves & ckpts	কার্ভ ও ckpts
+Custom Design	কাস্টম ডিজাইন
+DATA INFLUENCE	ডেটা ইনফ্লুয়েন্স
+DEEP MODEL DIAGNOSTICS	গভীর মডেল ডায়াগনস্টিকস
+DNA double-strand break repair	DNA ডাবল-স্ট্র্যান্ড ব্রেক মেরামত
+DNA repair & oncology	DNA মেরামত ও অনকোলজি
+Data Prep step	ডেটা প্রস্তুতির ধাপ
+Dataset Profile & Results	ডেটাসেট প্রোফাইল ও ফলাফল
+Dataset audit, cleaning & BPE tokeniser	ডেটাসেট অডিট, ক্লিনিং ও BPE টোকেনাইজার
+Dataset file or folder	ডেটাসেট ফাইল বা ফোল্ডার
+Dataset selection changed	ডেটাসেট নির্বাচন পরিবর্তিত হয়েছে
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	প্রাথমিক অনুমানগুলো কীভাবে চূড়ান্ত পূর্বাভাসিত শব্দে পরিণত হয় তা দেখতে প্রতিটি ট্রান্সফরমার ব্লকের পর রেসিডুয়াল স্ট্রিম ডিকোড করুন।
+Decompose tangled neurons into clean concepts	জটিল নিউরনগুলোকে স্পষ্ট কনসেপ্টে বিভক্ত করুন
+DeepMind AlphaFold	DeepMind AlphaFold
+Deoxyhemoglobin	ডিঅক্সিহিমোগ্লোবিন
+Dequantise & Re-encode	ডিকোয়ান্টাইজ ও রি-এনকোড
+Detected	শনাক্ত হয়েছে
+Deterministic SHA-256 weight fingerprints & base-model matching	ডিটারমিনিস্টিক SHA-256 ওয়েট ফিঙ্গারপ্রিন্ট ও বেস-মডেল ম্যাচিং
+Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt.	একটি প্রম্পট সমাধানে একসাথে কাজ করা Attention হেড ও MLP-র ন্যূনতম সাবগ্রাফ আবিষ্কার করুন।
+Discover what individual MLP neurons respond to	নির্দিষ্ট MLP নিউরনগুলো কীসের প্রতি সাড়া দেয় তা জানুন
+Disk-assisted	ডিস্ক-সহায়তাপ্রাপ্ত
+Display & Selection	প্রদর্শন ও নির্বাচন
+Diverging positive & negative token impact bars	ধনাত্মক ও ঋণাত্মক টোকেন প্রভাবের বিভাজক বার
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	টেম্পারেচার, Top-k, RMSNorm ε এবং রেসিডুয়াল স্টিয়ারিং α লাইভ ড্র্যাগ করুন
+Drew–Dickerson dodecamer	Drew–Dickerson ডোডেকামার
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	প্যাচ এমবেডিং, ক্রস-অ্যাটেনশন ম্যাপ ও ধাপে ধাপে ডিফিউশন ডিনয়েজিং দেখতে যেকোনো ছবি বা প্রম্পট ড্রপ করুন।
+ENERGY & COST	শক্তি ও খরচ
+ESM-2 Protein Language Model Studio	ESM-2 প্রোটিন ল্যাঙ্গুয়েজ মডেল স্টুডিও
+ESM-2 Transformer	ESM-2 ট্রান্সফরমার
+EVIDENCE MODEL CARD	প্রমাণভিত্তিক মডেল কার্ড
+EXL2 measures every block to allocate extra bits where accuracy matters most.	EXL2 প্রতিটি ব্লক পরিমাপ করে যেখানে নির্ভুলতা সবচেয়ে জরুরি সেখানে বাড়তি বিট বরাদ্দ করে।
+Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	প্রতিটি রেকর্ড করা রান তার ডেটাসেট, হাইপারপ্যারামিটার ও PEFT অ্যাডাপ্টার পাথ সংরক্ষণ করে।
+Each transformer block	প্রতিটি ট্রান্সফরমার ব্লক
+Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	মূল ওয়েট মান স্পর্শ না করেই GGUF চ্যাট টেমপ্লেট, মডেল মেটাডেটা কী এডিট করুন বা টেনসর বাদ দিন/নাম বদলান।
+Edit prompts, weights & sampling to test what-ifs	কী হতে পারে তা পরীক্ষা করতে প্রম্পট, ওয়েট ও স্যাম্পলিং এডিট করুন
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	Undo / Redo-র জন্য এডিট, লেআউট পরিবর্তন, সেটিংস পরিবর্তন ও রেসিপি ধাপগুলো এখানে রেকর্ড করা হয়।
+Elevated	উচ্চতর
+Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	ডুপ্লিকেট, আউটলায়ার ও লেবেল নয়েজ শনাক্ত করতে টেক্সট, টেবিল বা ছবিকে ইন্টারেক্টিভ ৩-ডি UMAP/PCA ক্লাস্টারে এমবেড করুন।
+Embedding spaces · RMSNorm · Steering	এমবেডিং স্পেস · RMSNorm · স্টিয়ারিং
+Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	একবার ডেভেলপার মোড চালু করুন; ModelDive স্বয়ংক্রিয়ভাবে adb ফরওয়ার্ড করে — হেডসেটে http://localhost:47801 খুলুন।
+End-to-End Training Pipeline	এন্ড-টু-এন্ড ট্রেনিং পাইপলাইন
+Entry	এন্ট্রি
+Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	টার্গেট ডিভাইসে RAM/VRAM ফিট অনুমান করুন এবং চালানোর জন্য প্রস্তুত লোকাল সার্ভার, Docker বা এজ ডিপ্লয়মেন্ট রেসিপি তৈরি করুন।
+Estimate power draw, carbon footprint & cloud cost	পাওয়ার খরচ, কার্বন ফুটপ্রিন্ট ও ক্লাউড খরচ অনুমান করুন
+Estimate probes memory & ms/step; Start switches straight to the Live Monitor.	অনুমান মেমোরি ও ms/step পরীক্ষা করে; শুরু সরাসরি লাইভ মনিটরে নিয়ে যায়।
+Estimate runs 1 forward + backward step ({} steps planned) and checks your {} RAM guard.	অনুমান ১টি ফরওয়ার্ড + ব্যাকওয়ার্ড ধাপ চালায় ({}টি ধাপ পরিকল্পিত) এবং আপনার {} RAM সুরক্ষা যাচাই করে।
+Estimated 4-bit (Q4_K_M) fit & generation speed at 4K context on this machine.	এই মেশিনে 4K কনটেক্সটে আনুমানিক ৪-বিট (Q4_K_M) ফিট ও জেনারেশন গতি।
+Eval set name	ইভ্যাল সেটের নাম
+Eval sets	ইভ্যাল সেটসমূহ
+Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side.	প্রতিটি রেসিপি ও ফাইন-টিউন রান স্বয়ংক্রিয়ভাবে এখানে তার লস কার্ভ, ভ্যালিডেশন মেট্রিক ও সংরক্ষিত চেকপয়েন্টসহ লগ হয় যাতে আপনি পাশাপাশি পরীক্ষা তুলনা করতে পারেন।
+Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	প্রতিটি ট্রেনিং রান, কোয়ান্টাইজেশন, বেঞ্চমার্ক বা স্ক্যান স্বয়ংক্রিয়ভাবে সংরক্ষিত হয় যাতে আপনি স্ক্রাব, তুলনা ও এক্সপোর্ট করতে পারেন।
+Exact	নিখুঁত
+Exact & fuzzy verbatim extraction testing	নিখুঁত ও ফাজি হুবহু এক্সট্র্যাকশন পরীক্ষা
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	সঠিক সক্রিয় প্যারামিটার, প্রতি টোকেনে KV বাইট এবং 1K / 32K কনটেক্সট FLOPs
+Exact per-tensor histograms, NaN/Inf scans, and norms	সঠিক প্রতি-টেনসর হিস্টোগ্রাম, NaN/Inf স্ক্যান ও নর্ম
+Exact tensor dimensions and parameter counts per block	প্রতি ব্লকে সঠিক টেনসর মাত্রা ও প্যারামিটার সংখ্যা
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	সঠিক থ্রুপুট (tok/s), প্রথম টোকেনের সময় ও RAM টেলিমেট্রি
+Exceeds	অতিক্রম করেছে
+Exceeds RAM	RAM অতিক্রম করেছে
+Execute inference & jobs	ইনফারেন্স ও জব চালান
+Execution	এক্সিকিউশন
+Expected format for this family	এই পরিবারের জন্য প্রত্যাশিত ফরম্যাট
+Experiment Ledger & Side-by-Side Comparator	এক্সপেরিমেন্ট লেজার ও পাশাপাশি তুলনাকারী
+Experiment Ledger (pick up to 2)	এক্সপেরিমেন্ট লেজার (সর্বোচ্চ ২টি বাছুন)
+Expert utilization heatmap & dead-expert alerts	এক্সপার্ট ব্যবহারের হিটম্যাপ ও ডেড-এক্সপার্ট সতর্কতা
+Explore Cora, MUTAG, and custom graph checkpoints	Cora, MUTAG ও কাস্টম গ্রাফ চেকপয়েন্ট অন্বেষণ করুন
+Explore Model Zoo	Model Zoo ঘুরে দেখুন
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	এমবেডিং, অ্যাটেনশন হেড, MLP ও লাইভ অ্যাক্টিভেশন এলিভেটরের সম্পূর্ণ স্পেশিয়াল টাওয়ার দেখুন — VR/AR-এও।
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	AI মডেল কীভাবে গণনা করে তা জানুন — ইন্টারেক্টিভ সূত্র, ধাপে ধাপে লেয়ার গণিত, মূল ধারণা ও ফিজিক্স-ইনফর্মড নেটওয়ার্ক।
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	ধাপে ধাপে ফাইন-টিউনিং কীভাবে ওয়েট সাবস্পেস আপডেট করে, টোকেন প্রবাবিলিটি বদলায় ও অভ্যন্তরীণ জ্যামিতি গড়ে তোলে তা দেখুন।
+Explore how the model groups concepts in space	মডেল কীভাবে স্পেসে কনসেপ্টগুলো দলবদ্ধ করে তা দেখুন
+Explore next	পরবর্তীতে দেখুন
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	প্রতি টোকেনে মনোসিম্যান্টিক ধারণাগুলো স্পষ্টভাবে আলাদা করা স্পার্স অটোএনকোডার (SAE) ফিচার অ্যাক্টিভেশন অন্বেষণ করুন।
+Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	রিয়েল টাইমে স্পিচ-টু-টেক্সট অ্যালাইনমেন্ট, নিউরাল টেক্সট-টু-স্পিচ মেল ফ্রেম বা মডেল অ্যাক্টিভেশন ধ্বনিতে রূপান্তর করুন।
+Export PyTorch	PyTorch এক্সপোর্ট করুন
+Export a merged checkpoint or Q8_0 GGUF file	মার্জড চেকপয়েন্ট বা Q8_0 GGUF ফাইল এক্সপোর্ট করুন
+Export audio clips and spectral diagnostics	অডিও ক্লিপ ও স্পেকট্রাল ডায়াগনস্টিকস এক্সপোর্ট করুন
+Export interactive HTML replays, animated GIFs, CSV & JSON	ইন্টারেক্টিভ HTML রিপ্লে, অ্যানিমেটেড GIF, CSV ও JSON এক্সপোর্ট করুন
+Export modified checkpoints to GGUF or Safetensors	পরিবর্তিত চেকপয়েন্ট GGUF বা Safetensors-এ এক্সপোর্ট করুন
+Export publication-grade plots and tables	প্রকাশনা-মানের প্লট ও টেবিল এক্সপোর্ট করুন
+Export reproducible scores straight to Paper Figures	পুনরুৎপাদনযোগ্য স্কোর সরাসরি পেপার ফিগারে এক্সপোর্ট করুন
+Export standalone HTML replays or inspect live 3-D curves inside VR / AR.	স্বতন্ত্র HTML রিপ্লে এক্সপোর্ট করুন অথবা VR / AR-এর ভেতরে লাইভ ৩-ডি কার্ভ দেখুন।
+Export statistically sound tables straight to Paper mode	পরিসংখ্যানগতভাবে নির্ভুল টেবিল সরাসরি পেপার মোডে এক্সপোর্ট করুন
+Exportable CLI, Docker & Ollama-ready run commands	এক্সপোর্টযোগ্য CLI, Docker ও Ollama-প্রস্তুত রান কমান্ড
+Extract concept vectors from positive & negative examples	ধনাত্মক ও ঋণাত্মক উদাহরণ থেকে কনসেপ্ট ভেক্টর এক্সট্র্যাক্ট করুন
+FNO rollout	FNO রোলআউট
+Fast	দ্রুত
+Fast & balanced (recommended)	দ্রুত ও ভারসাম্যপূর্ণ (সুপারিশকৃত)
+Fast NVIDIA Hopper/Ada · high fidelity	দ্রুত NVIDIA Hopper/Ada · উচ্চ ফিডেলিটি
+Fast pairs rotate further with m	দ্রুত জোড়াগুলো m-এর সাথে আরও ঘোরে
+Fidelity Comparison Setup	ফিডেলিটি তুলনা সেটআপ
+File Byte Map	ফাইল বাইট ম্যাপ
+File Metadata ({} keys)	ফাইল মেটাডেটা ({}টি কী)
+Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time.	চেকপয়েন্টের সব ওয়েট ম্যাট্রিক্স ফিল্টার করুন, প্যারামিটার আকার তুলনা করুন এবং রিয়েল টাইমে মানের হিস্টোগ্রাম প্লট করুন।
+Filter noisy rows, remove duplicates & write train.jsonl / val.jsonl.	নয়েজযুক্ত সারি ফিল্টার করুন, ডুপ্লিকেট সরান এবং train.jsonl / val.jsonl লিখুন।
+Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'.	'honesty', 'Python' বা 'capitals'-এর মতো যেকোনো কনসেপ্টের জন্য কোন লেয়ার, হেড, নিউরন ও ফিচার সক্রিয় হয় তা খুঁজুন।
+Fine-tune LLM →	LLM ফাইন-টিউন করুন →
+Fine-tuned	ফাইন-টিউনড
+Fits comfortably	সহজেই ফিট হয়
+Fly slice-by-slice through neural weights in 3-D	৩-ডি-তে নিউরাল ওয়েটের ভেতর দিয়ে স্লাইস-বাই-স্লাইস উড়ে যান
+Fly through your dataset as a 3-D point cloud	৩-ডি পয়েন্ট ক্লাউড হিসেবে আপনার ডেটাসেটের ভেতর দিয়ে ঘুরুন
+Focus entropy H = {} nats	ফোকাস এন্ট্রপি H = {} nats
+Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	লো-র‍্যাঙ্ক PEFT অ্যাডাপ্টার (B × A) সরাসরি বেস ওয়েট W-তে ভাঁজ করে দেয় যাতে মার্জ করা মডেল কোনো বাড়তি ইনফারেন্স খরচ ছাড়াই যেকোনো জায়গায় চলে।
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	একটি সমন্বিত টাইমলাইনে প্রতিটি জেনারেট হওয়া টোকেনজুড়ে হিডেন-স্টেট ভেলোসিটি, এন্ট্রপি ও লেয়ার কনফিডেন্স অনুসরণ করুন।
+Forward (⌘])	সামনে (⌘])
+Forward FLOPs	ফরওয়ার্ড FLOPs
+Forward to {} (⌘])	{}-এ সামনে যান (⌘])
+Fourier Modes	ফুরিয়ার মোডসমূহ
+Free now	এখন মুক্ত
+Frozen Base (4-bit)	ফ্রোজেন বেস (৪-বিট)
+Frozen Base W	ফ্রোজেন বেস W
+Frozen Reference	ফ্রোজেন রেফারেন্স
+Full 3-D architectural tower from input to logits	ইনপুট থেকে লজিট পর্যন্ত সম্পূর্ণ ৩-ডি আর্কিটেকচারাল টাওয়ার
+Full float	ফুল ফ্লোট
+Full layer × head grid with instant pattern thumbnails	তাৎক্ষণিক প্যাটার্ন থাম্বনেইলসহ সম্পূর্ণ লেয়ার × হেড গ্রিড
+Full precision	সম্পূর্ণ নির্ভুলতা
+Full undo/redo pipeline that exports to standalone pandas code	পূর্ণ undo/redo পাইপলাইন যা স্বতন্ত্র pandas কোডে এক্সপোর্ট হয়
+GFP Fluorophore	GFP ফ্লুরোফোর
+GGUF / Safetensors	GGUF / Safetensors
+GGUF or safetensors file/folder…	GGUF বা safetensors ফাইল/ফোল্ডার…
+GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	GGUF কোয়ান্টাইজড টেনসরগুলো ডিকোয়ান্টাইজ করা হয়; safetensors পুনরায় এনকোড করা হয়। শার্ড মার্জ করতে শার্ডেড ফোল্ডার দিন, অথবা ভাগ করতে উন্নত সেটিংসে শার্ড সাইজ দিন।
+GPU + Neural Ready	GPU + নিউরাল প্রস্তুত
+GPU ACCELERATOR	GPU অ্যাক্সিলারেটর
+GPU Accelerated	GPU অ্যাক্সিলারেটেড
+GPU Compute Cores	GPU কম্পিউট কোর
+GPU load	GPU লোড
+GPU · DEDICATED	GPU · ডেডিকেটেড
+GPU · UNIFIED	GPU · ইউনিফায়েড
+GRAPH & NETWORK	গ্রাফ ও নেটওয়ার্ক
+GUIDED WORKFLOWS	গাইডেড ওয়ার্কফ্লো
+Generate a verified, measurement-backed Model Card	যাচাইকৃত, পরিমাপ-ভিত্তিক মডেল কার্ড তৈরি করুন
+Generate verifiable privacy summaries for Model Cards	মডেল কার্ডের জন্য যাচাইযোগ্য প্রাইভেসি সারাংশ তৈরি করুন
+Generations, Confusion & Checkpoints	জেনারেশন, কনফিউশন ও চেকপয়েন্ট
+Go back (⌘[)	পেছনে যান (⌘[)
+Go forward (⌘])	সামনে যান (⌘])
+Go to Fidelity	ফিডেলিটিতে যান
+Goal-Based Architecture Recommender	লক্ষ্য-ভিত্তিক আর্কিটেকচার সুপারিশকারী
+Gold-standard causal proof for mechanistic interpretability	মেকানিস্টিক ইন্টারপ্রিটেবিলিটির জন্য গোল্ড-স্ট্যান্ডার্ড কজাল প্রমাণ
+Guardian of the genome	জিনোমের অভিভাবক
+HEAD SPECIALISATION	হেড বিশেষায়ন
+HTTP	HTTP
+HTTPS	HTTPS
+Half float	হাফ ফ্লোট
+Hamiltonian NNs · Energy conservation	Hamiltonian NNs · শক্তি সংরক্ষণ
+Hardware Fit & Training Time	হার্ডওয়্যার ফিট ও ট্রেনিং সময়
+Hardware memory & throughput sizing across GPUs and CPUs	GPU ও CPU জুড়ে হার্ডওয়্যার মেমোরি ও থ্রুপুট নির্ধারণ
+Hardware roofline comparison against your CPU/GPU peak	আপনার CPU/GPU পিকের সাথে হার্ডওয়্যার রুফলাইন তুলনা
+Hardware-accelerated compute active	হার্ডওয়্যার-অ্যাক্সিলারেটেড কম্পিউট সক্রিয়
+Head → {}	হেড → {}
+Headset mode off · No app install needed	হেডসেট মোড বন্ধ · কোনো অ্যাপ ইনস্টলের প্রয়োজন নেই
+Healthy	সুস্থ
+Heat Flow · PINN	তাপ প্রবাহ · PINN
+Heat PINNs · Softmax Boltzmann temp	হিট PINNs · Softmax Boltzmann তাপমাত্রা
+Hemoglobin Beta	হিমোগ্লোবিন বিটা
+High Quality	উচ্চ মান
+High fidelity · great for coding	উচ্চ ফিডেলিটি · কোডিংয়ের জন্য দারুণ
+High-Speed	উচ্চ-গতির
+Higher chosen reward	উচ্চতর নির্বাচিত রিওয়ার্ড
+Highlight weight outliers, rank structure, and sparsity	ওয়েট আউটলায়ার, র‍্যাঙ্ক কাঠামো ও স্পার্সিটি হাইলাইট করুন
+History — visited views, actions & runs	ইতিহাস — পরিদর্শিত ভিউ, অ্যাকশন ও রান
+History — visited views, actions & saved runs (⇧⌘H)	ইতিহাস — পরিদর্শিত ভিউ, অ্যাকশন ও সংরক্ষিত রান (⇧⌘H)
+Hot-swap in Chat	চ্যাটে হট-সোয়াপ করুন
+Hover explanations	হোভার ব্যাখ্যা
+Hover explanations → Off	হোভার ব্যাখ্যা → বন্ধ
+Hover explanations → On	হোভার ব্যাখ্যা → চালু
+How Fidelity Verification Works	ফিডেলিটি যাচাই যেভাবে কাজ করে
+How neural networks learn laws of physics (heat flow, waves, energy conservation) instead of just memorising training points. Drag Time or Viscosity to test each law live.	নিউরাল নেটওয়ার্ক কীভাবে শুধু ট্রেনিং পয়েন্ট মুখস্থ না করে পদার্থবিজ্ঞানের সূত্র (তাপ প্রবাহ, তরঙ্গ, শক্তি সংরক্ষণ) শেখে। প্রতিটি সূত্র লাইভ পরীক্ষা করতে সময় বা সান্দ্রতা ড্র্যাগ করুন।
+How to connect in 3 steps	৩ ধাপে কীভাবে সংযোগ করবেন
+How to get started	কীভাবে শুরু করবেন
+Human Insulin	মানব ইনসুলিন
+Hybrid cores	হাইব্রিড কোর
+Idle	নিষ্ক্রিয়
+Import Claude Code or OpenTelemetry traces in one click	এক ক্লিকে Claude Code বা OpenTelemetry ট্রেস ইম্পোর্ট করুন
+Input File	ইনপুট ফাইল
+Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	৩-ডি AlphaFold ও PDB স্ট্রাকচার পরীক্ষা করুন, DNA/প্রোটিন সিকোয়েন্স অ্যালাইন করুন, ফাইলোজেনি দেখুন ও জিনোম ব্রাউজ করুন — ১০০% লোকাল।
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	BPE / WordPiece মার্জ, টোকেন ID, বাইট দক্ষতা এবং সংখ্যা, কোড ও অ-ইংরেজি লিপির মতো প্রান্তিক কেস পরীক্ষা করুন।
+Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	গ্রাফ নিউরাল নেটওয়ার্ক, রেকমেন্ডার এবং এজ-বাই-এজ ছড়িয়ে পড়া লাইভ লেয়ার অ্যাক্টিভেশন পরীক্ষা করুন।
+Inspect ViT, CLIP, VLM, and diffusion trajectories	ViT, CLIP, VLM ও ডিফিউশন ট্র্যাজেক্টরি পরীক্ষা করুন
+Inspect any generated token in Attention or Logit Lens	Attention বা Logit Lens-এ যেকোনো জেনারেট হওয়া টোকেন পরীক্ষা করুন
+Inspect document lengths, exact/near duplicates, scripts & token count.	ডকুমেন্টের দৈর্ঘ্য, হুবহু/প্রায় ডুপ্লিকেট, স্ক্রিপ্ট ও টোকেন সংখ্যা পরীক্ষা করুন।
+Inspect each node's causal contribution interactively	ইন্টারেক্টিভভাবে প্রতিটি নোডের কজাল অবদান পরীক্ষা করুন
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	ওপেন মডেলের মধ্য দিয়ে প্রবাহিত প্রতিটি ব্লক, রেসিডুয়াল স্কিপ কানেকশন, নরমালাইজেশন ও টেনসর শেপ পরীক্ষা করুন।
+Inspect every spec & parameter at a glance	এক নজরে প্রতিটি স্পেক ও প্যারামিটার দেখুন
+Inspect feature co-occurrence and polysemanticity	ফিচার সহ-উপস্থিতি ও পলিসিম্যান্টিসিটি পরীক্ষা করুন
+Inspect image patches, vision attention & denoising	ইমেজ প্যাচ, ভিশন অ্যাটেনশন ও ডিনয়েজিং পরীক্ষা করুন
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	প্রতিটি লেয়ার ও অ্যাটেনশন হেডজুড়ে ইন্টারেক্টিভ অ্যাটেনশন হিটম্যাপ ও টোকেন-টু-টোকেন আর্ক পরীক্ষা করুন।
+Inspect internal layers where refusal decisions fire	যে অভ্যন্তরীণ লেয়ারগুলোতে প্রত্যাখ্যানের সিদ্ধান্ত নেওয়া হয় তা পরীক্ষা করুন
+Inspect live 3-D curves directly inside VR / WebXR headsets	সরাসরি VR / WebXR হেডসেটের ভেতরে লাইভ ৩-ডি কার্ভ দেখুন
+Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	অনুপস্থিত মান দেখুন, আউটলায়ার ফিল্টার করুন, সারি ডিডুপ্লিকেট করুন এবং প্রতিটি ধাপ পরিষ্কার পুনরুৎপাদনযোগ্য Python রেসিপি হিসেবে এক্সপোর্ট করুন।
+Inspect model, views & snapshots	মডেল, ভিউ ও স্ন্যাপশট দেখুন
+Inspect node embeddings, neighborhood weights, and scores	নোড এমবেডিং, নেইবারহুড ওয়েট ও স্কোর পরীক্ষা করুন
+Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	কাঁচা টেনসর বিন্যাস, গাণিতিক স্বাস্থ্য, কোয়ান্টাইজেশন ফিডেলিটি, প্রাইভেসি ঝুঁকি ও বেঞ্চমার্ক স্কোর দেখুন।
+Inspect symbol:	সিম্বল পরীক্ষা করুন:
+Instant column histograms, nulls, and data-quality checks	তাৎক্ষণিক কলাম হিস্টোগ্রাম, নাল ও ডেটা-মান যাচাই
+Instant memory-fit check for your CPU and GPU	আপনার CPU ও GPU-এর জন্য তাৎক্ষণিক মেমোরি-ফিট যাচাই
+Instant pass/warn/fail scorecard across the model	মডেলজুড়ে তাৎক্ষণিক পাস/সতর্কতা/ব্যর্থ স্কোরকার্ড
+Instantly see exact improvements in val_loss, accuracy, speed, and step count.	val_loss, নির্ভুলতা, গতি ও ধাপ সংখ্যায় সঠিক উন্নতি সাথে সাথে দেখুন।
+Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	ইন্টারেক্টিভ ৩-ডি আণবিক ভিউয়ার, AlphaFold pLDDT, PAE ও কনট্যাক্ট
+Interactive 3-D orbit over semantic concept neighborhoods	সিম্যান্টিক কনসেপ্ট নেইবারহুডের ওপর ইন্টারেক্টিভ ৩-ডি অরবিট
+Interactive 3-D volumetric scan through every layer	প্রতিটি লেয়ারের ভেতর দিয়ে ইন্টারেক্টিভ ৩-ডি ভলিউমেট্রিক স্ক্যান
+Interactive Reference Transformer · Click any block or coloured symbol	ইন্টারেক্টিভ রেফারেন্স ট্রান্সফরমার · যেকোনো ব্লক বা রঙিন চিহ্নে ক্লিক করুন
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	ইন্টারেক্টিভ স্টেপ-থ্রু স্যান্ডবক্স · ৪-টোকেন ট্রান্সফরমার লেয়ার
+Interactive block hierarchy from embeddings to output head	এমবেডিং থেকে আউটপুট হেড পর্যন্ত ইন্টারেক্টিভ ব্লক হায়ারার্কি
+Interactive causal attention heatmap with live hover weights	লাইভ হোভার ওয়েটসহ ইন্টারেক্টিভ কজাল অ্যাটেনশন হিটম্যাপ
+Interactive live strength slider with instant output diff	তাৎক্ষণিক আউটপুট পার্থক্যসহ ইন্টারেক্টিভ লাইভ শক্তি স্লাইডার
+Interactive node-edge message-passing animation	ইন্টারেক্টিভ নোড-এজ মেসেজ-পাসিং অ্যানিমেশন
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	প্রতিটি ModelDive স্ক্রিনের জন্য ইন্টারেক্টিভ ওয়াকথ্রু, মূল ধারণা ও দ্রুত ধাপসমূহ — আপনার স্তর অনুযায়ী সাজানো।
+Issued tokens ({})	ইস্যুকৃত টোকেন ({})
+Jump straight into Datasets 3-D or Data Prep to clean	ক্লিন করতে সরাসরি ডেটাসেট ৩-ডি বা ডেটা প্রিপ-এ যান
+KL Divergence (< 0.05 = Excellent)	KL ডাইভারজেন্স (< ০.০৫ = চমৎকার)
+KV-cache growth curve across long context lengths	দীর্ঘ কনটেক্সট দৈর্ঘ্যজুড়ে KV-ক্যাশ বৃদ্ধির কার্ভ
+Keep most tensors small (4-bit) while upgrading only the sensitive ones	বেশিরভাগ টেনসর ছোট (৪-বিট) রাখুন এবং শুধু সংবেদনশীলগুলো আপগ্রেড করুন
+Key concepts	মূল ধারণাসমূহ
+LATENCY PROFILER	লেটেন্সি প্রোফাইলার
+LAYER GRAPH	লেয়ার গ্রাফ
+LAYER-BY-LAYER ODDS	লেয়ার-বাই-লেয়ার সম্ভাবনা
+LEARNING DYNAMICS	লার্নিং ডায়নামিক্স
+LINEAR PROBES	লিনিয়ার প্রোব
+LIVE AGENT DAG	লাইভ এজেন্ট DAG
+LIVE INFERENCE	লাইভ ইনফারেন্স
+LIVE NEURAL GALAXY	লাইভ নিউরাল গ্যালাক্সি
+LLM Fine-tune Studio	LLM ফাইন-টিউন স্টুডিও
+LLM tok/s ceiling	LLM tok/s সিলিং
+LOCAL DEPLOYMENT	লোকাল ডিপ্লয়মেন্ট
+LaTeX	LaTeX
+Language → {}	ভাষা → {}
+Lasso any cluster to inspect, export, or clean in Data Prep	পরীক্ষা, এক্সপোর্ট বা ডেটা প্রিপ-এ ক্লিন করতে যেকোনো ক্লাস্টার ল্যাসো করুন
+Layer Gradient & Update Heatmaps	লেয়ার গ্রেডিয়েন্ট ও আপডেট হিটম্যাপ
+Layer drop, SVD rank compression & abliteration tools	লেয়ার ড্রপ, SVD র‍্যাঙ্ক কমপ্রেশন ও অ্যাবলিটারেশন টুলস
+Layer → {}	লেয়ার → {}
+Layer-by-layer held-out probe accuracy with 95% CI	৯৫% CI-সহ লেয়ার-বাই-লেয়ার হেল্ড-আউট প্রোব নির্ভুলতা
+Layout → Advanced	লেআউট → উন্নত
+Layout → Simple	লেআউট → সহজ
+Learning guides → Off	লার্নিং গাইড → বন্ধ
+Learning guides → On	লার্নিং গাইড → চালু
+Learns preference margin	প্রেফারেন্স মার্জিন শেখে
+Live Math Lab	লাইভ গণিত ল্যাব
+Live Merge Topology	লাইভ মার্জ টপোলজি
+Live RAM breakdown	লাইভ RAM বিশ্লেষণ
+Live SVD decay curves and effective rank of attention matrices W_Q and W_O	অ্যাটেনশন ম্যাট্রিক্স W_Q এবং W_O-এর লাইভ SVD ডিকে কার্ভ ও কার্যকর র‍্যাঙ্ক
+Live Telemetry Ready	লাইভ টেলিমেট্রি প্রস্তুত
+Live Training Monitor	লাইভ ট্রেনিং মনিটর
+Live attention beams connecting context to each guess	কনটেক্সটকে প্রতিটি অনুমানের সাথে সংযুক্ত করা লাইভ অ্যাটেনশন বিম
+Live comparison of Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), and Burgers' exact viscous shock.	ফিজিক্স-ইনফর্মড নিউরাল নেটওয়ার্ক (PINN), ফুরিয়ার নিউরাল অপারেটর (FNO), হ্যামিলটোনিয়ান নেটওয়ার্ক (HNN) ও Burgers-এর সঠিক ভিসকাস শকের লাইভ তুলনা।
+Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB	লাইভ লস, গ্রেডিয়েন্ট ∂L/∂z, মোমেন্টাম আপডেট এবং dB-তে কোয়ান্টাইজেশন SQNR
+Live min/max, mean, std-dev & outlier histograms	লাইভ সর্বনিম্ন/সর্বোচ্চ, গড়, পরিমিত ব্যবধান ও আউটলায়ার হিস্টোগ্রাম
+Live monitor	লাইভ মনিটর
+Live node-and-wire trace of prompts, models, tools & verdicts	প্রম্পট, মডেল, টুল ও রায়ের লাইভ নোড-অ্যান্ড-ওয়্যার ট্রেস
+Live pace changed	লাইভ গতি পরিবর্তিত হয়েছে
+Live router probability paths from tokens to top-k experts	টোকেন থেকে শীর্ষ-k এক্সপার্ট পর্যন্ত লাইভ রাউটার প্রবাবিলিটি পাথ
+Live scrolling waveform & mel-spectrogram visualization	লাইভ স্ক্রলিং ওয়েভফর্ম ও মেল-স্পেকট্রোগ্রাম ভিজ্যুয়ালাইজেশন
+Live state norm & decay half-life per recurrent channel	প্রতি রিকারেন্ট চ্যানেলে লাইভ স্টেট নর্ম ও ডিকে হাফ-লাইফ
+Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	১০০K+ সারি পর্যন্ত লাইভ স্ট্রিমিং PCA, UMAP ও t-SNE প্রজেকশন
+Live system telemetry, GPU accelerators, memory bandwidth, and local AI model capacity on this computer.	এই কম্পিউটারে লাইভ সিস্টেম টেলিমেট্রি, GPU অ্যাক্সিলারেটর, মেমোরি ব্যান্ডউইথ ও লোকাল AI মডেল সক্ষমতা।
+Live · {} · {} watching	লাইভ · {} · {} জন দেখছেন
+LoRA & alignment	LoRA ও অ্যালাইনমেন্ট
+LoRA A, B	LoRA A, B
+LoRA Adapter Toolkit	LoRA অ্যাডাপ্টার টুলকিট
+LoRA B·A	LoRA B·A
+Load	লোড করুন
+Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live.	একসাথে কয়েকটি চেকপয়েন্ট লোড করুন, একটি অভিন্ন প্রম্পট পাঠান এবং গতি, মান ও KV ক্যাশ লাইভ তুলনা করুন।
+Loaded: {}	লোড হয়েছে: {}
+Local AI Model Capacity	লোকাল AI মডেল সক্ষমতা
+Local fine-tuning	লোকাল ফাইন-টিউনিং
+Local vs cloud API break-even cost calculator	লোকাল বনাম ক্লাউড API ব্রেক-ইভেন খরচ ক্যালকুলেটর
+Local-First Molecular & Genomics Studio	লোকাল-ফার্স্ট আণবিক ও জিনোমিক্স স্টুডিও
+Log₁₀ gradient norms and Δw/w ratios across every layer over time.	সময়ের সাথে প্রতিটি লেয়ারজুড়ে Log₁₀ গ্রেডিয়েন্ট নর্ম ও Δw/w অনুপাত।
+Loss & Validation Curves	লস ও ভ্যালিডেশন কার্ভ
+Lossless	ক্ষতিহীন
+MEMORY BANDWIDTH	মেমোরি ব্যান্ডউইথ
+MEMORY HEALTH	মেমোরি স্বাস্থ্য
+MODEL BLUEPRINT	মডেল ব্লুপ্রিন্ট
+MOE ROUTER	MOE রাউটার
+Mamba SSMs · RNNs · Diffusion ODEs	Mamba SSMs · RNNs · ডিফিউশন ODEs
+Map every attention head's role across all layers	সব লেয়ারজুড়ে প্রতিটি অ্যাটেনশন হেডের ভূমিকা ম্যাপ করুন
+Markdown	Markdown
+Mass conserved: {} → {} (40 steps)	ভর সংরক্ষিত: {} → {} (৪০ ধাপ)
+Max shard size (optional)	সর্বোচ্চ শার্ড সাইজ (ঐচ্ছিক)
+Measure Fidelity	ফিডেলিটি পরিমাপ করুন
+Measure accuracy, speed & reasoning on real tasks	বাস্তব কাজে নির্ভুলতা, গতি ও রিজনিং পরিমাপ করুন
+Measure cosine similarity and nearest-neighbor words	কোসাইন সাদৃশ্য ও নিকটতম-প্রতিবেশী শব্দ পরিমাপ করুন
+Measure faithfulness vs sparsity of discovered subgraphs	আবিষ্কৃত সাবগ্রাফের বিশ্বস্ততা বনাম স্পার্সিটি পরিমাপ করুন
+Measure fidelity	ফিডেলিটি পরিমাপ করুন
+Measure which input words drove the final answer	কোন ইনপুট শব্দগুলো চূড়ান্ত উত্তর চালিত করেছে তা পরিমাপ করুন
+Measurements captured on this machine	এই মেশিনে ধারণকৃত পরিমাপসমূহ
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	কোয়ান্টাইজড নেক্সট-টোকেন প্রবাবিলিটি বিন্যাস পূর্ণ-নির্ভুলতা মডেল থেকে কতটা সরে গেছে তা পরিমাপ করে।
+Memory & Speed Breakdown	মেমোরি ও গতি বিশ্লেষণ
+Memory budget: {} / {} committed · {} free now	মেমোরি বাজেট: {} / {} বরাদ্দকৃত · {} এখন মুক্ত
+Memory guard	মেমোরি সুরক্ষা
+Merge & GGUF	মার্জ ও GGUF
+Merge Models	মডেল মার্জ করুন
+Merge algorithm	মার্জ অ্যালগরিদম
+Merge, extract, or resize PEFT LoRA adapters	PEFT LoRA অ্যাডাপ্টার মার্জ, এক্সট্র্যাক্ট বা রিসাইজ করুন
+Merged	মার্জড
+Merged W'	মার্জড W'
+Merged safetensors path…	মার্জড safetensors পাথ…
+Metabolic peptide hormone	মেটাবলিক পেপটাইড হরমোন
+Metric Comparison	মেট্রিক তুলনা
+Metric Delta Diffs	মেট্রিক ডেল্টা পার্থক্য
+Mixed-Bit	মিশ্র-বিট
+Model MRI 3-D edit	মডেল MRI ৩-ডি এডিট
+Model Merge Recipe	মডেল মার্জ রেসিপি
+ModelDive	ModelDive
+ModelDive CPU	ModelDive CPU
+Modify	পরিবর্তন করুন
+Multi-core SIMD CPU compute	মাল্টি-কোর SIMD CPU কম্পিউট
+NPU Compute Array	NPU কম্পিউট অ্যারে
+NUMERICAL HEALTH	গাণিতিক স্বাস্থ্য
+Near-Lossless	প্রায়-ক্ষতিহীন
+Near-lossless Apple Silicon	প্রায়-ক্ষতিহীন Apple Silicon
+Near-lossless · largest	প্রায়-ক্ষতিহীন · সবচেয়ে বড়
+Nearest-neighbor & influence matching against your dataset	আপনার ডেটাসেটের বিপরীতে নিকটতম-প্রতিবেশী ও প্রভাব ম্যাচিং
+Network & Training Recipe	নেটওয়ার্ক ও ট্রেনিং রেসিপি
+Neural Engine Array	নিউরাল ইঞ্জিন অ্যারে
+Next-token sampling · Top-k · Routing	নেক্সট-টোকেন স্যাম্পলিং · Top-k · রাউটিং
+Next-word odds after "{}"	"{}"-এর পর পরবর্তী শব্দের সম্ভাবনা
+No data open yet	এখনও কোনো ডেটা খোলা হয়নি
+No dataset mapped yet	এখনও কোনো ডেটাসেট ম্যাপ করা হয়নি
+No dedicated GPU detected — running on multi-core CPU SIMD.	কোনো ডেডিকেটেড GPU শনাক্ত হয়নি — মাল্টি-কোর CPU SIMD-তে চলছে।
+No discrete or integrated GPU detected; inference runs on CPU SIMD.	কোনো ডিস্ক্রিট বা ইন্টিগ্রেটেড GPU শনাক্ত হয়নি; CPU SIMD-তে ইনফারেন্স চলছে।
+No extra models loaded yet	এখনও কোনো অতিরিক্ত মডেল লোড করা হয়নি
+No gradient updates	কোনো গ্রেডিয়েন্ট আপডেট নেই
+No language model open yet	এখনও কোনো ল্যাঙ্গুয়েজ মডেল খোলা হয়নি
+No recorded measurements yet	এখনও কোনো পরিমাপ রেকর্ড করা হয়নি
+No recordings match this filter	কোনো রেকর্ডিং এই ফিল্টারের সাথে মেলেনি
+No test cases yet — click + Add case above to build your eval suite.	এখনও কোনো টেস্ট কেস নেই — আপনার ইভ্যাল সুইট তৈরি করতে উপরে + কেস যোগ করুন-এ ক্লিক করুন।
+Node Pipeline edit	নোড পাইপলাইন এডিট
+Non-destructive weight edits with live before/after diff	আগে/পরের লাইভ পার্থক্যসহ নন-ডেস্ট্রাক্টিভ ওয়েট এডিট
+None attached	কোনোটিই যুক্ত নয়
+Normal	স্বাভাবিক
+Not detected	শনাক্ত হয়নি
+Nothing to redo (⇧⌘Z)	রিডু করার কিছু নেই (⇧⌘Z)
+Nothing to undo (⌘Z)	আনডু করার কিছু নেই (⌘Z)
+Nudge behavior live without retraining a single weight	একটিও ওয়েট রিট্রেইন না করেই লাইভ আচরণ সূক্ষ্মভাবে বদলান
+Observe how steering shifts probabilities across layers	স্টিয়ারিং কীভাবে লেয়ারজুড়ে প্রবাবিলিটি বদলায় তা পর্যবেক্ষণ করুন
+One AdamW Training Step	একটি AdamW ট্রেনিং ধাপ
+One-click OpenAI-compatible local endpoint & MCP launch	এক-ক্লিকে OpenAI-সামঞ্জস্যপূর্ণ লোকাল এন্ডপয়েন্ট ও MCP চালু করুন
+One-click export to clean Markdown for Hugging Face	Hugging Face-এর জন্য এক-ক্লিকে পরিষ্কার Markdown এক্সপোর্ট
+One-click jump into Model MRI or Edit surgery	এক-ক্লিকে Model MRI বা এডিট সার্জারিতে যান
+Open 3-D Structure studio & pLDDT viewer	৩-ডি স্ট্রাকচার স্টুডিও ও pLDDT ভিউয়ার খুলুন
+Open Ask AI panel	Ask AI প্যানেল খুলুন
+Open Benchmark	বেঞ্চমার্ক খুলুন
+Open Datasets 3-D	ডেটাসেট ৩-ডি খুলুন
+Open Fine-Tune & Train	ফাইন-টিউন ও ট্রেন খুলুন
+Open Model (Full)	মডেল খুলুন (পূর্ণ)
+Open Model Zoo	Model Zoo খুলুন
+Open Model…	মডেল খুলুন…
+Open Quantise & Convert	কোয়ান্টাইজ ও কনভার্ট খুলুন
+Open a language model above to enable Estimate & Start.	অনুমান ও শুরু সক্রিয় করতে উপরে একটি ল্যাঙ্গুয়েজ মডেল খুলুন।
+Open a language model and pick a dataset file to enable Estimate & Start.	অনুমান ও শুরু সক্রিয় করতে একটি ল্যাঙ্গুয়েজ মডেল খুলুন এবং একটি ডেটাসেট ফাইল বাছুন।
+Open a local GGUF / safetensors model or grab one from Model Zoo.	একটি লোকাল GGUF / safetensors মডেল খুলুন অথবা Model Zoo থেকে একটি নিন।
+Open a model file or folder (⌘O)	একটি মডেল ফাইল বা ফোল্ডার খুলুন (⌘O)
+Open a model to unlock {}	{} আনলক করতে একটি মডেল খুলুন
+Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	ওয়েট, নর্ম, স্যাম্পলিং ও LoRA অ্যাডাপ্টারে সরাসরি রিয়েল-টাইম What-If ইন্টারভেনশন চালাতে একটি টেক্সট মডেল খুলুন।
+Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	সঠিক প্যারামিটার সূত্র, FLOPs, ওয়েট স্পেক্ট্রা ও জ্যাকোবিয়ান সংবেদনশীলতা গণনা করতে যেকোনো লোকাল মডেল খুলুন।
+Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB	লোকাল বায়ো ফাইল খুলুন এবং AlphaFold DB, RCSB PDB ও UniProtKB ব্রাউজ করুন
+Open your headset's browser, scan the QR code, or type the short local URL.	আপনার হেডসেটের ব্রাউজার খুলুন, QR কোড স্ক্যান করুন অথবা সংক্ষিপ্ত লোকাল URL টাইপ করুন।
+Opens with any model	যেকোনো মডেলের সাথে খোলে
+Operation	অপারেশন
+Optimisation & Info (2)	অপটিমাইজেশন ও তথ্য (২)
+Optimiser · Batch	অপটিমাইজার · ব্যাচ
+Original full-precision model…	মূল পূর্ণ-নির্ভুলতার মডেল…
+Original model files are never modified in place — ModelDive always writes a clean copy.	মূল মডেল ফাইল কখনোই সরাসরি পরিবর্তন করা হয় না — ModelDive সবসময় একটি পরিষ্কার কপি লেখে।
+Original p(token)	মূল p(token)
+Other apps & OS	অন্যান্য অ্যাপ ও OS
+Other apps use most RAM — close tabs for big models	অন্যান্য অ্যাপ বেশিরভাগ RAM ব্যবহার করছে — বড় মডেলের জন্য ট্যাব বন্ধ করুন
+Output File	আউটপুট ফাইল
+Output folder…	আউটপুট ফোল্ডার…
+Output format	আউটপুট ফরম্যাট
+Output path…	আউটপুট পাথ…
+Output: {}	আউটপুট: {}
+Overlay Loss Curves	লস কার্ভ ওভারলে করুন
+Oxygen transport globin	অক্সিজেন পরিবহনকারী গ্লোবিন
+PARALLEL ENGINES	সমান্তরাল ইঞ্জিন
+PDB · 1BNA (DNA Helix)	PDB · 1BNA (DNA হেলিক্স)
+PDE Residual	PDE রেসিডুয়াল
+PDE collocation residuals, exact Fourier mode decay R_k, symplectic leapfrog vs explicit Euler energy drift, and dimensional homogeneity verification.	PDE কলোকেশন রেসিডুয়াল, সঠিক ফুরিয়ার মোড ডিকে R_k, সিমপ্লেকটিক লিপফ্রগ বনাম এক্সপ্লিসিট অয়লার এনার্জি ড্রিফট এবং ডাইমেনশনাল হোমোজেনিটি যাচাই।
+PDE error map (x vs t)	PDE এরর ম্যাপ (x বনাম t)
+PEFT safetensors	PEFT safetensors
+PERPLEXITY SCAN	পারপ্লেক্সিটি স্ক্যান
+PINN net	PINN নেট
+PRIVACY AUDIT	প্রাইভেসি অডিট
+PROCESSOR	প্রসেসর
+PROVENANCE & TRUST	উৎস ও আস্থা
+PUBLICATION TABLES	প্রকাশনা টেবিল
+Package & serve this model anywhere cleanly	যেকোনো জায়গায় পরিষ্কারভাবে এই মডেলটি প্যাকেজ ও সার্ভ করুন
+Parameter & FLOP equations	প্যারামিটার ও FLOP সমীকরণ
+Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	প্যারামিটার ও প্রিসিশন ফুটপ্রিন্ট বিশ্লেষণ (FP16, BF16, Q4_K)
+Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet, CSV, JSONL বা প্লেইন টেক্সট · ডান বক্স সারির সংখ্যা সীমাবদ্ধ করে
+Patch Header	প্যাচ হেডার
+Pause, resume, or unload any model independently	যেকোনো মডেল স্বাধীনভাবে বিরতি দিন, রিজিউম করুন বা আনলোড করুন
+Peak activation trace across your prompt tokens	আপনার প্রম্পট টোকেনজুড়ে সর্বোচ্চ অ্যাক্টিভেশন ট্রেস
+Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	সর্বোচ্চ মেমোরি ব্যান্ডউইথ লোকাল LLM-এ টোকেন জেনারেশন গতির (tok/s) ঊর্ধ্বসীমা নির্ধারণ করে।
+Peak {}	সর্বোচ্চ {}
+Peak {} GB	সর্বোচ্চ {} GB
+Peak {}%	সর্বোচ্চ {}%
+Per-Tensor Mixed Precision Tuner	প্রতি-টেনসর মিশ্র প্রিসিশন টিউনার
+Per-Tensor Sensitivity Map	প্রতি-টেনসর সংবেদনশীলতা ম্যাপ
+Per-block compression error, speed (tok/s), and perplexity traces.	প্রতি-ব্লক কমপ্রেশন এরর, গতি (tok/s) ও পারপ্লেক্সিটি ট্রেস।
+Per-layer compute & memory-bandwidth bottleneck breakdown	প্রতি-লেয়ার কম্পিউট ও মেমোরি-ব্যান্ডউইথ বটলনেক বিশ্লেষণ
+Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	প্রতি-লেয়ার গড়, বিস্তৃতি ও ডেড-নিউরন (≤ ০) সতর্কতা বার।
+Per-layer weight norm & dynamic range diagnostics	প্রতি-লেয়ার ওয়েট নর্ম ও ডায়নামিক রেঞ্জ ডায়াগনস্টিকস
+Permissions & scopes	অনুমতি ও স্কোপ
+Permutation & control-baseline p-value verification	পারমুটেশন ও কন্ট্রোল-বেসলাইন p-ভ্যালু যাচাই
+Phylogenetic Tree (Neighbor-Joining / Newick)	ফাইলোজেনেটিক ট্রি (Neighbor-Joining / Newick)
+Physics & Symmetry (4)	পদার্থবিজ্ঞান ও প্রতিসাম্য (৪)
+Physics-Informed AI Lab	ফিজিক্স-ইনফর্মড AI ল্যাব
+Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas.	লস কার্ভ ওভারলে করতে এবং সঠিক মেট্রিক ডেল্টা দেখতে বাম দিকে রান A ও রান B বাছুন।
+Pick a local safetensors folder or .gguf file above	উপরে একটি লোকাল safetensors ফোল্ডার বা .gguf ফাইল বাছুন
+Pick a model to inspect exact per-tensor sizes and memory estimates.	প্রতি-টেনসর সঠিক আকার ও মেমোরি অনুমান দেখতে একটি মডেল বাছুন।
+Pick any two runs (A vs B) to plot training & validation curves on the same axes.	একই অক্ষে ট্রেনিং ও ভ্যালিডেশন কার্ভ প্লট করতে যেকোনো দুটি রান (A বনাম B) বাছুন।
+Pinpoint prompt phrases that cause wrong answers	ভুল উত্তর সৃষ্টিকারী প্রম্পট বাক্যাংশগুলো চিহ্নিত করুন
+Pinpoint the exact layer & token that flips the answer	সঠিক কোন লেয়ার ও টোকেন উত্তরটি পাল্টে দেয় তা চিহ্নিত করুন
+Pinpoint where every millisecond & megabyte goes	প্রতিটি মিলিসেকেন্ড ও মেগাবাইট কোথায় খরচ হয় তা চিহ্নিত করুন
+Pinpoint where hallucinations or late flips happen	হ্যালুসিনেশন বা শেষ মুহূর্তের পরিবর্তন কোথায় ঘটে তা চিহ্নিত করুন
+Plenty of headroom for local models	লোকাল মডেলের জন্য যথেষ্ট জায়গা রয়েছে
+Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.	শার্ড একত্রিত করতে ইনপুটকে মাল্টি-শার্ড ফোল্ডারে নির্দেশ করুন, অথবা উন্নত মোডে শার্ড সীমা (যেমন 4G) লিখুন।
+Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally.	যেকোনো লোকাল ESM-2 safetensors ফোল্ডার (config.json, model.safetensors, vocab.txt) নির্দেশ করুন — ১০০% লোকাল চলে।
+Point, pinch, scale, and walk around live 3-D neural towers	লাইভ ৩-ডি নিউরাল টাওয়ারের চারপাশে পয়েন্ট, পিঞ্চ, স্কেল ও হাঁটাচলা করুন
+Policy + LoRA (r={})	পলিসি + LoRA (r={})
+Predict residue contacts & mutational effects with ESM-2	ESM-2 দিয়ে রেসিডিউ কনট্যাক্ট ও মিউটেশনাল প্রভাব পূর্বাভাস দিন
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	Enter VR বা AR চাপুন। ট্রিগার/পিঞ্চ লেয়ার ও টোকেন বাছে; বাম স্টিক হাঁটে, ডান স্টিক ঘোরে।
+Probe Statistics	প্রোব পরিসংখ্যান
+Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	ডিপ্লয়মেন্টের আগে সুরক্ষা পরিমাপ করতে অ্যাডভার্সারিয়াল প্রম্পট, বাউন্ডারি টেস্ট ও সামঞ্জস্য যাচাই দিয়ে মডেল প্রোব করুন।
+Profile a real model on this hardware	এই হার্ডওয়্যারে একটি বাস্তব মডেল প্রোফাইল করুন
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	টোকেনজুড়ে যেকোনো নিউরনের ফায়ারিং প্যাটার্ন, শীর্ষ সক্রিয়কারী কনটেক্সট ও আউটপুট শব্দের ওপর ডাউনস্ট্রিম প্রভাব প্রোফাইল করুন।
+Profile, clean & export repeatable data recipes	পুনরাবৃত্তিযোগ্য ডেটা রেসিপি প্রোফাইল, ক্লিন ও এক্সপোর্ট করুন
+Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	ভোকাবুলারি ও হিডেন স্টেটগুলো ৩-ডি-তে প্রজেক্ট করুন যাতে প্রতিশব্দ, টপিক ও অ্যানালজি নেভিগেবল ক্লাস্টার তৈরি করে।
+Projection & Clustering	প্রজেকশন ও ক্লাস্টারিং
+Prompt Pair	প্রম্পট পেয়ার
+Prompt input…	প্রম্পট ইনপুট…
+Prompt updated	প্রম্পট আপডেট হয়েছে
+Proteins	প্রোটিনসমূহ
+Prune, ablate, merge or patch weights cleanly	পরিষ্কারভাবে ওয়েট প্রুনিং, অ্যাবলেশন, মার্জ বা প্যাচ করুন
+Q4_K / Q8_0 / FP16 · Numerical stability	Q4_K / Q8_0 / FP16 · গাণিতিক স্থিতিশীলতা
+Q4_K · Q8_0 · FP16 · BF16	Q4_K · Q8_0 · FP16 · BF16
+QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.	২-বিট GPU কমপ্রেশনের জন্য QuIP# Hadamard রোটেশন + E8 ল্যাটিস কোডিং ব্যবহার করে।
+Quality Audit	মান অডিট
+Quantify probability divergence on every branch	প্রতিটি ব্রাঞ্চে প্রবাবিলিটি ডাইভারজেন্স পরিমাণ করুন
+Quantisation & Benchmarks	কোয়ান্টাইজেশন ও বেঞ্চমার্ক
+Quantisation preset	কোয়ান্টাইজেশন প্রিসেট
+Quantise a model	একটি মডেল কোয়ান্টাইজ করুন
+Quantised .gguf / MLX / HF model…	কোয়ান্টাইজড .gguf / MLX / HF মডেল…
+Quantised model to verify…	যাচাই করার জন্য কোয়ান্টাইজড মডেল…
+Quantised q(token)	কোয়ান্টাইজড q(token)
+Quantization savings preview for Q4, Q8 & FP16	Q4, Q8 ও FP16-এর জন্য কোয়ান্টাইজেশন সাশ্রয় প্রিভিউ
+Query any PDB or UniProt ID	যেকোনো PDB বা UniProt ID কোয়েরি করুন
+RAM nearly full — prefer 4-bit or smaller models	RAM প্রায় পূর্ণ — ৪-বিট বা ছোট মডেল বেছে নিন
+RECURRENT STATE	রিকারেন্ট স্টেট
+REDO STACK	রিডু স্ট্যাক
+RESIDUAL TRAJECTORY	রেসিডুয়াল ট্র্যাজেক্টরি
+REST · Bearer token	REST · Bearer টোকেন
+RNA-guided endonuclease	RNA-গাইডেড এন্ডোনিউক্লিয়েজ
+Rank layers and neurons by cosine match to your concept	আপনার কনসেপ্টের সাথে কোসাইন মিল অনুযায়ী লেয়ার ও নিউরন র‍্যাঙ্ক করুন
+Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers.	RMS এরর অনুযায়ী প্রতিটি Attention ও MLP ওয়েট ম্যাট্রিক্স র‍্যাঙ্ক করে যাতে মিশ্র প্রিসিশন দুর্বল লেয়ারগুলোকে সুরক্ষা দিতে পারে।
+Raw	কাঁচা
+Read the model's evolving guess at every layer	প্রতিটি লেয়ারে মডেলের বিকশিত হতে থাকা অনুমান পড়ুন
+Ready to export	এক্সপোর্টের জন্য প্রস্তুত
+Ready to train checklist	ট্রেনিং প্রস্তুতির চেকলিস্ট
+Ready without a model	মডেল ছাড়াই প্রস্তুত
+Ready: {}	প্রস্তুত: {}
+Real scaling pilot runs & LR sweeps	বাস্তব স্কেলিং পাইলট রান ও LR সুইপ
+Real-time 3-D constellation of every generated token	প্রতিটি জেনারেট হওয়া টোকেনের রিয়েল-টাইম ৩-ডি নক্ষত্রমণ্ডল
+Real-time power & energy per thousand generated tokens	প্রতি হাজার জেনারেট হওয়া টোকেনে রিয়েল-টাইম পাওয়ার ও শক্তি
+Real-time training loss, validation evals, and cosine/linear LR schedule.	রিয়েল-টাইম ট্রেনিং লস, ভ্যালিডেশন ইভ্যাল ও কোসাইন/লিনিয়ার LR শিডিউল।
+Recent pass rates	সাম্প্রতিক পাসের হার
+Record activations across tokens and export animated heatmaps	টোকেনজুড়ে অ্যাক্টিভেশন রেকর্ড করুন এবং অ্যানিমেটেড হিটম্যাপ এক্সপোর্ট করুন
+Record smooth fly-through videos for talks & papers	টকস ও পেপারের জন্য মসৃণ ফ্লাই-থ্রু ভিডিও রেকর্ড করুন
+Recorded Runs	রেকর্ডকৃত রানসমূহ
+Recorded automatically when you run	আপনি চালালে স্বয়ংক্রিয়ভাবে রেকর্ড হয়
+Redid: {}	রিডু করা হয়েছে: {}
+Redo: {}	রিডু: {}
+Redo: {} (⇧⌘Z)	রিডু: {} (⇧⌘Z)
+Refusal rate, leakage & consistency scoring breakdown	প্রত্যাখ্যানের হার, লিকেজ ও সামঞ্জস্য স্কোরিং বিশ্লেষণ
+Rename / Strip	নাম বদলান / বাদ দিন
+Replay & scrub every run as it formed over time	সময়ের সাথে প্রতিটি রান যেভাবে গঠিত হয়েছে তা রিপ্লে ও স্ক্রাব করুন
+Reproducible Recipes	পুনরুৎপাদনযোগ্য রেসিপি
+Reproducible measurements ready for Paper Figures	পেপার ফিগারের জন্য প্রস্তুত পুনরুৎপাদনযোগ্য পরিমাপ
+Requirement: matching architecture	প্রয়োজনীয়তা: অভিন্ন আর্কিটেকচার
+Resized	রিসাইজড
+Result Tables	ফলাফলের টেবিল
+Results save automatically to Paper Figures & Compare	ফলাফল স্বয়ংক্রিয়ভাবে পেপার ফিগার ও তুলনায় সেভ হয়
+Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	যেকোনো মডেল আউটপুট বা ব্যর্থতার কেসের সাথে যে ডেটাসেট সারিগুলোর এমবেডিং ও গ্রেডিয়েন্ট সবচেয়ে বেশি মেলে তা সংগ্রহ করুন।
+RoPE Rotation	RoPE রোটেশন
+RoPE relativity · E(3) molecular GNNs	RoPE আপেক্ষিকতা · E(3) আণবিক GNNs
+RoPE · Audio STFT · Neural Operators	RoPE · অডিও STFT · নিউরাল অপারেটর
+Rolling out the spectral operator and Hamiltonian orbits	স্পেক্ট্রাল অপারেটর ও হ্যামিলটোনিয়ান কক্ষপথ রোলআউট হচ্ছে
+Run (bf16): {}	রান (bf16): {}
+Run Audit	অডিট চালান
+Run LoRA Job	LoRA জব চালান
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	ModelDive-এর যেকোনো জায়গায় বেঞ্চমার্ক, জেনারেশন টেস্ট বা লিনিয়ার প্রোব চালান — প্রতিটি সংখ্যা এখানে স্বয়ংক্রিয়ভাবে ফরম্যাট করা টেবিল, LaTeX ও Markdown হিসেবে প্রদর্শিত হয়।
+Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	একটি ক্লিন ও করাপ্টেড প্রম্পট পাশাপাশি চালান, তারপর প্রকৃত কজাল পাথ আলাদা করতে লেয়ার-বাই-লেয়ার অ্যাক্টিভেশন প্যাচ করুন।
+Run an A/B prompt test to record eval pass rates here.	এখানে ইভ্যাল পাসের হার রেকর্ড করতে একটি A/B প্রম্পট টেস্ট চালান।
+Run and step through 33 built-in bioinformatics algorithms	৩৩টি বিল্ট-ইন বায়োইনফরমেটিক্স অ্যালগরিদম চালান ও ধাপে ধাপে দেখুন
+Run automatic parity check after every conversion	প্রতিটি রূপান্তরের পর স্বয়ংক্রিয় প্যারিটি যাচাই চালান
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	টোকেন-বাই-টোকেন সঠিক ড্রিফট পরিমাপ করতে এবং কোন লেয়ারগুলোতে নির্ভুলতা নষ্ট হয় তা চিহ্নিত করতে অভিন্ন ক্যালিব্রেশন টেক্সটে উভয় মডেল চালান।
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	বহু-ধাপের স্বয়ংক্রিয় অনুসন্ধান চালান — হ্যালুসিনেশন ট্রেসিং থেকে সার্কিট আবিষ্কার পর্যন্ত — প্রতিটি ফলাফল রেকর্ডসহ।
+Run multiple models side by side with RAM safety	RAM সুরক্ষাসহ পাশাপাশি একাধিক মডেল চালান
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	সংবেদনশীল সিকোয়েন্সগুলো মুখস্থ হয়েছে কিনা তা পরিমাণ করতে প্রিফিক্স-এক্সট্র্যাকশন ও মেম্বারশিপ-ইনফারেন্স প্রোব চালান।
+Run readiness checklist	প্রস্তুতি চেকলিস্ট চালান
+Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	স্থানীয়ভাবে মানসম্মত বেঞ্চমার্ক ও কাস্টম ইভ্যাল সেট চালান এবং পাশাপাশি tokens/sec, মেমোরি ও নির্ভুলতা ট্র্যাক করুন।
+Run the model locally with full live telemetry	সম্পূর্ণ লাইভ টেলিমেট্রিসহ স্থানীয়ভাবে মডেলটি চালান
+Running on 127.0.0.1:{} · {} MCP session(s)	127.0.0.1:{}-এ চলছে · {}টি MCP সেশন
+Runtime Ready	রানটাইম প্রস্তুত
+SAFETY RED-TEAM	সুরক্ষা রেড-টিম
+SARS-CoV-2 Spike	SARS-CoV-2 স্পাইক
+SAVED ACTIVITY LOG	সংরক্ষিত কার্যকলাপ লগ
+SINGLE-NEURON PROFILE	একক-নিউরন প্রোফাইল
+SMT / Hyper-Threading	SMT / হাইপার-থ্রেডিং
+SMT layout	SMT লেআউট
+SPARSE FEATURES	স্পার্স ফিচারসমূহ
+SPATIAL WEBXR	স্পেশিয়াল WebXR
+SUBWORD TOKENIZER	সাবওয়ার্ড টোকেনাইজার
+SVD Trim	SVD ট্রিম
+SYMBOL INSPECTOR	সিম্বল ইনস্পেক্টর
+SYSTEM MEMORY	সিস্টেম মেমোরি
+Safe Metadata & Tensor Edits	নিরাপদ মেটাডেটা ও টেনসর এডিট
+Safe file inspection — flags unsafe pickle opcodes before load	নিরাপদ ফাইল পরিদর্শন — লোডের আগেই অনিরাপদ pickle অপকোড চিহ্নিত করে
+Saved file	সংরক্ষিত ফাইল
+Saves ~{}% RAM	~{}% RAM সাশ্রয় করে
+Scale α={} · <1% params	স্কেল α={} · <১% প্যারামিটার
+Scan QR or enter 4-digit code	QR স্ক্যান করুন বা ৪-অঙ্কের কোড লিখুন
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	ইন্ডাকশন, পূর্ববর্তী-টোকেন, কপি ও সিঙ্ক হেড স্বয়ংক্রিয়ভাবে শ্রেণিবদ্ধ করতে সব লেয়ার × হেড একসাথে স্ক্যান করুন।
+Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	অসঙ্গতি, ডেড চ্যানেল ও কোয়ান্টাইজেশন ব্যান্ড শনাক্ত করতে প্রতিটি ওয়েট টেনসরকে ভলিউমেট্রিক ৩-ডি MRI স্লাইস স্ট্যাক হিসেবে স্ক্যান করুন।
+Scan weights for NaNs, Infs, dead neurons & drift	NaN, Inf, ডেড নিউরন ও ড্রিফটের জন্য ওয়েট স্ক্যান করুন
+Schema:	স্কিমা:
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	পারপ্লেক্সিটি গণনা করতে এবং মডেল ঠিক কোথায় আত্মবিশ্বাস হারায় তা হাইলাইট করতে যেকোনো ডকুমেন্ট টোকেন-বাই-টোকেন স্কোর করুন।
+Score every weight matrix on calibration text to rank error.	ত্রুটি র‍্যাঙ্ক করতে ক্যালিব্রেশন টেক্সটে প্রতিটি ওয়েট ম্যাট্রিক্স স্কোর করুন।
+Scrub any moment to inspect synced views together	সিঙ্ক করা ভিউগুলো একসাথে দেখতে যেকোনো মুহূর্ত স্ক্রাব করুন
+Search inside weights & activations by meaning	অর্থ অনুযায়ী ওয়েট ও অ্যাক্টিভেশনের ভেতর অনুসন্ধান করুন
+Searchable tensor inventory with exact shapes and byte sizes	সঠিক শেপ ও বাইট সাইজসহ অনুসন্ধানযোগ্য টেনসর ইনভেন্টরি
+See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	চালানোর আগেই আর্কিটেকচার পরিবার, প্যারামিটার সংখ্যা, প্রিসিশন বিশ্লেষণ, কনটেক্সট উইন্ডো ও সঠিক RAM বাজেট দেখুন।
+See every prompt, tool call, cache hit & dollar spent	প্রতিটি প্রম্পট, টুল কল, ক্যাশ হিট ও ব্যয়কৃত ডলার দেখুন
+See exact KV cache, disk-mapped weights, and live context scaling.	সঠিক KV ক্যাশ, ডিস্ক-ম্যাপড ওয়েট ও লাইভ কনটেক্সট স্কেলিং দেখুন।
+See exactly how text splits into model tokens	টেক্সট কীভাবে মডেল টোকেনে বিভক্ত হয় তা ঠিকভাবে দেখুন
+See which earlier words each token looks back at	প্রতিটি টোকেন আগের কোন শব্দগুলোর দিকে ফিরে তাকায় তা দেখুন
+See which exact layer first recalls a fact or answer	ঠিক কোন লেয়ার প্রথম একটি তথ্য বা উত্তর মনে করে তা দেখুন
+See which words a neuron boosts or suppresses	একটি নিউরন কোন শব্দগুলোকে বুস্ট বা দমন করে তা দেখুন
+See which words surprise the model most	কোন শব্দগুলো মডেলকে সবচেয়ে বেশি অবাক করে তা দেখুন
+Select 1 or 2 runs from the ledger	লেজার থেকে ১ বা ২টি রান নির্বাচন করুন
+Select adapter or fine-tuned model…	অ্যাডাপ্টার বা ফাইন-টিউনড মডেল বাছুন…
+Select folder or safetensors…	ফোল্ডার বা safetensors বাছুন…
+Selected: {}	নির্বাচিত: {}
+Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	লোকাল Wi-Fi বা USB-র মাধ্যমে জিরো-ইনস্টল WebXR রুম সার্ভ করুন যাতে প্রতিটি অঙ্গভঙ্গি আপনার ডেস্কটপের সাথে সিঙ্ক থাকে।
+Server offline · Localhost only	সার্ভার অফলাইন · শুধুমাত্র লোকালহোস্ট
+Shard Merge & Split	শার্ড মার্জ ও বিভাজন
+Share of positions where both models pick the exact same most-likely next token.	অবস্থানগুলোর যে অংশে উভয় মডেল ঠিক একই সবচেয়ে সম্ভাব্য পরবর্তী টোকেন বেছে নেয়।
+Shared memory	শেয়ার্ড মেমোরি
+Show all {} capabilities ▾	সব {}টি সক্ষমতা দেখান ▾
+Show fewer capabilities ▴	কম সক্ষমতা দেখান ▴
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	কন্ট্রোল বা পরিভাষার ওপর হোভার করলে ভাসমান টুলটিপ, ⓘ সহায়তা কার্ড ও গ্লসারি পপআপ দেখান।
+Show hover explanations and tooltips	হোভার ব্যাখ্যা ও টুলটিপ দেখান
+Showing first {} of {} physical cores.	{}টি ফিজিক্যাল কোরের প্রথম {}টি দেখানো হচ্ছে।
+Side-by-Side Comparator	পাশাপাশি তুলনাকারী
+Side-by-side branching outputs from a single prompt	একটি একক প্রম্পট থেকে পাশাপাশি ব্রাঞ্চিং আউটপুট
+Side-by-side streaming outputs with live tok/s telemetry	লাইভ tok/s টেলিমেট্রিসহ পাশাপাশি স্ট্রিমিং আউটপুট
+Sidebar filter → {}	সাইডবার ফিল্টার → {}
+Singular Value Spectra	সিঙ্গুলার ভ্যালু স্পেক্ট্রা
+Size Shrink	আকার সংকোচন
+Smaller gap between p and q = higher fidelity & lower KL divergence.	p ও q-এর মধ্যে কম পার্থক্য = উচ্চতর ফিডেলিটি ও কম KL ডাইভারজেন্স।
+Smallest footprint · lower fidelity	সবচেয়ে কম ফুটপ্রিন্ট · নিম্নতর ফিডেলিটি
+Smooth	মসৃণ
+Source & Encoder	উৎস ও এনকোডার
+Source Weights	উৎস ওয়েট
+Sparse dictionary spike view across active concepts	সক্রিয় কনসেপ্টজুড়ে স্পার্স ডিকশনারি স্পাইক ভিউ
+Spectral Wave · FNO	স্পেক্ট্রাল ওয়েভ · FNO
+Split Shards	শার্ড বিভাজন
+Split view → {}	স্প্লিট ভিউ → {}
+Spot attention, MLP, MoE, conv & recurrence topologies	Attention, MLP, MoE, conv ও রিকারেন্স টপোলজি শনাক্ত করুন
+Spot mislabeled training rows driving test-time errors	টেস্ট-টাইম ত্রুটি সৃষ্টি করা ভুল লেবেলযুক্ত ট্রেনিং সারি চিহ্নিত করুন
+Spot multilingual alignment and token geometry	বহুভাষিক অ্যালাইনমেন্ট ও টোকেন জ্যামিতি শনাক্ত করুন
+Spot split-word glitches that confuse arithmetic or spelling	পাটিগণিত বা বানান বিভ্রান্ত করা স্প্লিট-ওয়ার্ড ত্রুটি শনাক্ত করুন
+Standard	স্ট্যান্ডার্ড
+Start Training →	ট্রেনিং শুরু করুন →
+Start a Recipe Run →	একটি রেসিপি রান শুরু করুন →
+Start an LLM Fine-tune →	একটি LLM ফাইন-টিউন শুরু করুন →
+Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	রিয়েল-টাইম লস, লেয়ার গ্রেডিয়েন্ট, ডেড-নিউরন বার ও নমুনা জেনারেশন স্ট্রিম করতে যেকোনো রেসিপি বা ফাইন-টিউন রান শুরু করুন।
+Start screen changed	স্টার্ট স্ক্রিন পরিবর্তিত হয়েছে
+Starter architectures	স্টার্টার আর্কিটেকচার
+Starting WebXR server…	WebXR সার্ভার শুরু হচ্ছে…
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio একটি হেডলেস হেল্পার চালু করে; HTTP সরাসরি এই খোলা উইন্ডোতে সংযোগ করে। কপি করলে আপনার সক্রিয় টোকেন স্বয়ংক্রিয়ভাবে যুক্ত হয়।
+Step inside your AI models in VR or passthrough AR	VR বা পাসথ্রু AR-এ আপনার AI মডেলের ভেতরে প্রবেশ করুন
+Step-by-Step Training & LoRA	ধাপে ধাপে ট্রেনিং ও LoRA
+Step-by-step interpretability & audit playbooks	ধাপে ধাপে ইন্টারপ্রিটেবিলিটি ও অডিট প্লেবুক
+Step-by-step loss, learning rate, and validation metrics saved every step.	প্রতি ধাপে লস, লার্নিং রেট ও ভ্যালিডেশন মেট্রিক সংরক্ষিত হয়।
+Streamable HTTP · stdio: modeldive mcp	স্ট্রিমেবল HTTP · stdio: modeldive mcp
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	টেনসর-বাই-টেনসর সরাসরি ডিস্কে স্ট্রিম করে — কখনোই সম্পূর্ণ মডেল ওয়েট RAM-এ লোড করে না।
+Stress-test jailbreaks, refusals & robustness	জেলব্রেক, প্রত্যাখ্যান ও দৃঢ়তা স্ট্রেস-টেস্ট করুন
+Structured adversarial & prompt-injection test suites	কাঠামোবদ্ধ অ্যাডভার্সারিয়াল ও প্রম্পট-ইনজেকশন টেস্ট সুইট
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	সাব-৩-বিট কমপ্রেশন সর্বোচ্চ করে — উন্নত মোডে Importance Matrix ব্যবহার করুন।
+Supported Local Formats	সমর্থিত লোকাল ফরম্যাট
+Supported checks:	সমর্থিত যাচাইসমূহ:
+Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	CSV, TSV, JSONL, Parquet, Arrow ও HF/Kaggle ডেটাসেট সমর্থন করে
+Swap activations to prove what causes an answer	কোনটি উত্তর সৃষ্টি করে তা প্রমাণ করতে অ্যাক্টিভেশন অদলবদল করুন
+Sweet Spot	সুইট স্পট
+Sweet-spot LLM	সুইট-স্পট LLM
+Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights.	ব্যাখ্যার গভীরতা বদলাতে উপরে নতুন / মধ্যবর্তী / বিশেষজ্ঞ পরিবর্তন করুন, অথবা লাইভ ওয়েট বাইন্ড করতে একটি মডেল খুলুন।
+Switch layers & heads to spot copy, induction, and syntax	কপি, ইন্ডাকশন ও সিনট্যাক্স খুঁজতে লেয়ার ও হেড পরিবর্তন করুন
+Symplectic	সিমপ্লেকটিক
+Synchronized playhead drives every companion view together	সমন্বিত প্লেহেড সব সহযোগী ভিউ একসাথে চালায়
+Syncs live with VR / WebXR headsets in one click	এক ক্লিকে VR / WebXR হেডসেটের সাথে লাইভ সিঙ্ক হয়
+System Readiness	সিস্টেম প্রস্তুতি
+TIME-SERIES REPLAY	টাইম-সিরিজ রিপ্লে
+TOKEN ATTRIBUTION	টোকেন অ্যাট্রিবিউশন
+TPU (Tensor Processing Unit)	TPU (টেনসর প্রসেসিং ইউনিট)
+TPU + GPU Ready	TPU + GPU প্রস্তুত
+TPU Matrix Array	TPU ম্যাট্রিক্স অ্যারে
+TPU Ready (v2–v6e · Coral)	TPU প্রস্তুত (v2–v6e · Coral)
+TRAJECTORIES & HORIZONS	ট্র্যাজেক্টরি ও হরাইজন
+Tags every fact as Measured, From Files, Claimed, or Missing	প্রতিটি তথ্যকে পরিমাপকৃত, ফাইল থেকে, দাবিকৃত বা অনুপস্থিত হিসেবে ট্যাগ করে
+Target device	টার্গেট ডিভাইস
+Target layers	টার্গেট লেয়ারসমূহ
+Target precision	টার্গেট প্রিসিশন
+Target ready: {} · {}	টার্গেট প্রস্তুত: {} · {}
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	ModelDive-কে আপনার টার্গেট ডিভাইস, সময় বাজেট ও ডেটাসেট সাইজ বলুন — এটি স্বয়ংক্রিয়ভাবে আর্কিটেকচার ও রেসিপি বেছে নেবে।
+Tensor shapes, residual dims, and memory estimates are valid.	টেনসর শেপ, রেসিডুয়াল ডিম ও মেমোরি অনুমান বৈধ।
+Tensor → {}	টেনসর → {}
+Test contrastive pairs (e.g. formal vs casual)	কনট্রাস্টিভ জোড়া পরীক্ষা করুন (যেমন আনুষ্ঠানিক বনাম অনানুষ্ঠানিক)
+Test layer skips, temperature shifts, and token edits	লেয়ার স্কিপ, টেম্পারেচার পরিবর্তন ও টোকেন এডিট পরীক্ষা করুন
+Test what concepts are linearly readable per layer	প্রতি লেয়ারে কোন কনসেপ্টগুলো লিনিয়ারলি পাঠযোগ্য তা পরীক্ষা করুন
+Test your new PEFT adapter live with zero reload	জিরো রিলোডে আপনার নতুন PEFT অ্যাডাপ্টার লাইভ পরীক্ষা করুন
+Tetrameric heme complex	টেট্রামেরিক হিম কমপ্লেক্স
+Theme → {}	থিম → {}
+This run has no recorded nodes yet. Choose a sample trace below to explore:	এই রানে এখনও কোনো রেকর্ডকৃত নোড নেই। দেখতে নিচের একটি নমুনা ট্রেস বাছুন:
+Tight	টাইট
+Time t	সময় t
+Tiny / 1B (LoRA)	ক্ষুদ্র / ১B (LoRA)
+Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	টিপস: ২-মডেল ব্লেন্ডের জন্য SLERP ওয়েট নর্ম ভালোভাবে রক্ষা করে; ৩+ টাস্ক মডেলের জন্য TIES/DARE সেরা।
+Token Hidden x	টোকেন হিডেন x
+Token Replay & GIF Export	টোকেন রিপ্লে ও GIF এক্সপোর্ট
+Token cache savings, latency breakdown, and session cost	টোকেন ক্যাশ সাশ্রয়, লেটেন্সি বিশ্লেষণ ও সেশন খরচ
+Token → #{}	টোকেন → #{}
+Token-to-audio timestamp alignment for Whisper & TTS	Whisper ও TTS-এর জন্য টোকেন-টু-অডিও টাইমস্ট্যাম্প অ্যালাইনমেন্ট
+Top-1 Token Match (> 95% = Crisp)	Top-1 টোকেন মিল (> ৯৫% = স্পষ্ট)
+Trace end-to-end sub-networks behind a skill	একটি দক্ষতার পেছনের এন্ড-টু-এন্ড সাব-নেটওয়ার্ক ট্রেস করুন
+Trace how representations evolve over time	সময়ের সাথে রিপ্রেজেন্টেশন কীভাবে বিকশিত হয় তা ট্রেস করুন
+Trace the full layer-by-layer network graph	সম্পূর্ণ লেয়ার-বাই-লেয়ার নেটওয়ার্ক গ্রাফ ট্রেস করুন
+Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization.	প্রতিটি শব্দের জন্য কোন শীর্ষ-k এক্সপার্ট সক্রিয় হয় তা ট্রেস করুন, লোডের অসাম্য খুঁজুন ও ডোমেইন বিশেষায়ন আবিষ্কার করুন।
+Track entropy spikes when the model hesitates	মডেল দ্বিধাগ্রস্ত হলে এন্ট্রপি স্পাইক ট্র্যাক করুন
+Track how concepts separate as training steps progress	ট্রেনিং ধাপ এগোনোর সাথে সাথে কনসেপ্টগুলো কীভাবে আলাদা হয় তা ট্র্যাক করুন
+Track how weights and losses evolve across checkpoints	চেকপয়েন্টজুড়ে ওয়েট ও লস কীভাবে পরিবর্তিত হয় তা ট্র্যাক করুন
+Train BPE Tokeniser	BPE টোকেনাইজার ট্রেন করুন
+Train Tokeniser	টোকেনাইজার ট্রেন করুন
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	আপনার কর্পাসের উপযোগী একটি কাস্টম বাইট-লেভেল BPE tokenizer.json ট্রেন করুন।
+Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	সেন্টিমেন্ট, সত্যবাদিতা বা সিনট্যাক্স কোথায় পৃথকযোগ্য হয় তা পরিমাপ করতে হিডেন স্টেটে তাৎক্ষণিক লিনিয়ার প্রোব ট্রেন করুন।
+Train this design	এই ডিজাইনটি ট্রেন করুন
+Trainable A × B (r={})	ট্রেনযোগ্য A × B (r={})
+Training & LoRA curves	ট্রেনিং ও LoRA কার্ভ
+Training Blueprint & Pre-Run Check	ট্রেনিং ব্লুপ্রিন্ট ও প্রি-রান যাচাই
+Training hyperparameters & objectives	ট্রেনিং হাইপারপ্যারামিটার ও উদ্দেশ্যসমূহ
+Training std	ট্রেনিং আদর্শ মান
+Trains locally	স্থানীয়ভাবে ট্রেন হয়
+Turn discovered directions straight into steering vectors	আবিষ্কৃত ডিরেকশনগুলোকে সরাসরি স্টিয়ারিং ভেক্টরে রূপান্তর করুন
+Turn on headset mode	হেডসেট মোড চালু করুন
+Two-way sync: click in VR and desktop views follow instantly	দ্বিমুখী সিঙ্ক: VR-এ ক্লিক করলে ডেস্কটপ ভিউও সাথে সাথে অনুসরণ করে
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	যেকোনো প্রম্পট টাইপ করুন এবং অ্যাটেনশন আর্ক ও নেক্সট-টোকেন সম্ভাবনা প্রতি ধাপে আপডেট হওয়ার সাথে সাথে ৩-ডি স্পেসে অ্যাক্টিভেশনের কক্ষপথ দেখুন।
+UNDO STACK (CLICK TO REVERT)	আনডু স্ট্যাক (ফিরিয়ে আনতে ক্লিক করুন)
+Ubiquitin	ইউবিকুইটিন
+Ultra-Tiny	অতি-ক্ষুদ্র
+Ultra-high 0.54 Å crystal	অতি-উচ্চ ০.৫৪ Å ক্রিস্টাল
+Undid: {}	আনডু করা হয়েছে: {}
+Undo: {}	আনডু: {}
+Undo: {} (⌘Z)	আনডু: {} (⌘Z)
+UniProtKB Search	UniProtKB অনুসন্ধান
+Unified Memory	ইউনিফায়েড মেমোরি
+Unified SoC · Shared CPU/GPU memory	ইউনিফায়েড SoC · শেয়ার্ড CPU/GPU মেমোরি
+Units check (M, L, T)	একক যাচাই (M, L, T)
+Universal	সর্বজনীন
+Unknown	অজানা
+Unrated	অমূল্যায়িত
+Up to 14B (Q4_K_M) · 8B (Q8_0)	১৪B (Q4_K_M) · ৮B (Q8_0) পর্যন্ত
+Up to 14B – 32B (QLoRA)	১৪B – ৩২B (QLoRA) পর্যন্ত
+Up to 32B (Q4_K_M) · 14B (Q8_0)	৩২B (Q4_K_M) · ১৪B (Q8_0) পর্যন্ত
+Up to 3B (Q4_K_M)	৩B (Q4_K_M) পর্যন্ত
+Up to 3B (QLoRA)	৩B (QLoRA) পর্যন্ত
+Up to 70B (Q4_K_M) · 32B (Q8_0)	৭০B (Q4_K_M) · ৩২B (Q8_0) পর্যন্ত
+Up to 7B (QLoRA)	৭B (QLoRA) পর্যন্ত
+Up to 7B – 14B (QLoRA)	৭B – ১৪B (QLoRA) পর্যন্ত
+Up to 8B (Q4_K_M) · 3B (Q8_0)	৮B (Q4_K_M) · ৩B (Q8_0) পর্যন্ত
+Upgrade sensitive tensors individually for hybrid precision	হাইব্রিড প্রিসিশনের জন্য সংবেদনশীল টেনসরগুলো আলাদাভাবে আপগ্রেড করুন
+VISION & DIFFUSION	ভিশন ও ডিফিউশন
+VRAM allocation	VRAM বরাদ্দ
+Verified copy	যাচাইকৃত কপি
+Verify checkpoint integrity, lineage & fingerprints	চেকপয়েন্টের অখণ্ডতা, বংশানুক্রম ও ফিঙ্গারপ্রিন্ট যাচাই করুন
+Verify faithfulness with causal perturbation checks	কজাল পারটারবেশন যাচাইয়ের মাধ্যমে বিশ্বস্ততা পরীক্ষা করুন
+Very High	অতি উচ্চ
+Views you visit are saved automatically so you can jump back across sessions.	আপনার পরিদর্শিত ভিউগুলো স্বয়ংক্রিয়ভাবে সংরক্ষিত হয় যাতে আপনি সেশনজুড়ে ফিরে যেতে পারেন।
+Viral surface glycoprotein	ভাইরাল সারফেস গ্লাইকোপ্রোটিন
+Viscosity ν	সান্দ্রতা ν
+Visited	পরিদর্শিত
+Visual	ভিজ্যুয়াল
+Visual architecture studio & live costs	ভিজ্যুয়াল আর্কিটেকচার স্টুডিও ও লাইভ খরচ
+Visual gradient & weight-delta map across model layers	মডেল লেয়ারজুড়ে ভিজ্যুয়াল গ্রেডিয়েন্ট ও ওয়েট-ডেল্টা ম্যাপ
+Visual patch-grid heatmap over your input image	আপনার ইনপুট ছবির ওপর ভিজ্যুয়াল প্যাচ-গ্রিড হিটম্যাপ
+Visualise Neighbor-Joining & Newick phylogenetic trees	Neighbor-Joining ও Newick ফাইলোজেনেটিক ট্রি ভিজ্যুয়ালাইজ করুন
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	রিকারেন্ট ও স্টেট-স্পেস মডেল কীভাবে অতীত টোকেনগুলোকে নির্দিষ্ট-আকারের ক্ষয়িষ্ণু হিডেন স্টেট ম্যাট্রিক্সে ভাঁজ করে তা দেখুন।
+Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	বহু-ধাপের AI এজেন্ট রানকে লাইভ নোড গ্রাফ হিসেবে দেখুন, ট্রেস রিপ্লে করুন, প্রম্পট A/B টেস্ট চালান এবং ইভ্যাল সুইট স্কোর করুন।
+Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	সম্ভাব্যতামূলক পূর্বাভাস ফ্যান, ৩-ডি লস বেসিন এবং চেকপয়েন্ট-টু-চেকপয়েন্ট লার্নিং কার্ভ ভিজ্যুয়ালাইজ করুন।
+Visualize waveforms, spectrograms & speech models	ওয়েভফর্ম, স্পেকট্রোগ্রাম ও স্পিচ মডেল ভিজ্যুয়ালাইজ করুন
+WALK-IN 3-D TOWER	ওয়াক-ইন ৩-ডি টাওয়ার
+WEIGHT SURGERY	ওয়েট সার্জারি
+WEIGHT TENSORS	ওয়েট টেনসর
+Walk inside the entire neural network in 3-D	৩-ডি-তে সম্পূর্ণ নিউরাল নেটওয়ার্কের ভেতর দিয়ে হাঁটুন
+Walk, pinch & inspect in 3-D	৩-ডি-তে হাঁটুন, পিঞ্চ করুন ও পরীক্ষা করুন
+Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	৪০ ধাপে AdamW ওয়েট কীভাবে বদলায় দেখুন এবং LoRA র‍্যাঙ্ক r / α টিউন করুন
+Watch Mixture-of-Experts pick specialists per token	Mixture-of-Experts কীভাবে প্রতি টোকেনে বিশেষজ্ঞ নির্বাচন করে দেখুন
+Watch SSM / Mamba memory states compress history	SSM / Mamba মেমোরি স্টেট কীভাবে ইতিহাস সংকুচিত করে দেখুন
+Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	ফিক্সড-প্রম্পট টেক্সটের উন্নতি দেখুন অথবা ভ্যালিডেশন নির্ভুলতা ও সংরক্ষিত ওয়েট পরীক্ষা করুন।
+Watch gradients, loss curves & representations form	গ্রেডিয়েন্ট, লস কার্ভ ও রিপ্রেজেন্টেশন তৈরি হওয়া দেখুন
+Watch messages pass across nodes & layers live	নোড ও লেয়ারজুড়ে মেসেজ পাসিং লাইভ দেখুন
+Watch tokens, attention & guesses light up live	টোকেন, অ্যাটেনশন ও অনুমানগুলো লাইভ জ্বলে উঠতে দেখুন
+Wave profile after 40 spectral steps	৪০টি স্পেক্ট্রাল ধাপের পর তরঙ্গ প্রোফাইল
+Waves & Geometry (3)	তরঙ্গ ও জ্যামিতি (৩)
+WebXR · Zero App Install	WebXR · জিরো অ্যাপ ইনস্টল
+Weight Editor recipe	ওয়েট এডিটর রেসিপি
+Weights stream from disk via mmap, so even oversized models can open slowly.	ওয়েট mmap-এর মাধ্যমে ডিস্ক থেকে স্ট্রিম হয়, তাই অতিরিক্ত বড় মডেলও ধীরে খুলতে পারে।
+What-If Sampling & Norm ε	What-If স্যাম্পলিং ও নর্ম ε
+Whole-Model Mathematics	সম্পূর্ণ-মডেল গণিত
+Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR	Meta Quest, Apple Vision Pro, Android XR, Pico ও PC VR-এ কাজ করে
+Works seamlessly on Mamba, RWKV, and hybrid models	Mamba, RWKV ও হাইব্রিড মডেলে নির্বিঘ্নে কাজ করে
+Workspace personalisation	ওয়ার্কস্পেস ব্যক্তিগতকরণ
+Workspace settings updated	ওয়ার্কস্পেস সেটিংস আপডেট হয়েছে
+Workstation	ওয়ার্কস্টেশন
+Write Cast Copy	কাস্ট কপি লিখুন
+Write output files at given paths	নির্দিষ্ট পাথে আউটপুট ফাইল লিখুন
+Writes a standalone merged safetensors model with the LoRA adapter baked in.	LoRA অ্যাডাপ্টার যুক্ত করে একটি স্বতন্ত্র মার্জড safetensors মডেল লেখে।
+Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	স্ট্যান্ডার্ড Hugging Face PEFT adapter_model.safetensors + adapter_config.json লেখে।
+W·x + s·B·A·x	W·x + s·B·A·x
+X-Ray / Cryo-EM	X-Ray / Cryo-EM
+Zero-RAM Streaming File Pipeline	জিরো-RAM স্ট্রিমিং ফাইল পাইপলাইন
+Zero-calibration bitsandbytes	জিরো-ক্যালিব্রেশন bitsandbytes
+Zero-latency USB cable mode (Quest & Android XR)	জিরো-লেটেন্সি USB কেবল মোড (Quest ও Android XR)
+e.g. 2G or 4G	যেমন 2G বা 4G
+model folder or empty = auto	মডেল ফোল্ডার বা খালি = স্বয়ংক্রিয়
+needs language model	ল্যাঙ্গুয়েজ মডেল প্রয়োজন
+no key needed locally	স্থানীয়ভাবে কোনো কী প্রয়োজন নেই
+p53 Tumor Suppressor	p53 টিউমার সাপ্রেসর
+pathA:0.5, pathB:0.5	pathA:0.5, pathB:0.5
+token (run)	টোকেন (রান)
+vLLM / PyTorch	vLLM / PyTorch
+{} Efficiency (E)	{} এফিশিয়েন্সি (E)
+{} GB usable	{} GB ব্যবহারযোগ্য
+{} Low-Power (LP)	{} লো-পাওয়ার (LP)
+{} Low-Rank Adapter Pipeline	{} লো-র‍্যাঙ্ক অ্যাডাপ্টার পাইপলাইন
+{} Performance (P)	{} পারফরম্যান্স (P)
+{} Preference Alignment Pipeline	{} প্রেফারেন্স অ্যালাইনমেন্ট পাইপলাইন
+{} Standard (C)	{} স্ট্যান্ডার্ড (C)
+{} active	{} সক্রিয়
+{} available	{} উপলব্ধ
+{} clusters	{} ক্লাস্টার
+{} cores	{} কোর
+{} cores ({}T)	{} কোর ({}T)
+{} cores · {} s	{} কোর · {} সে.
+{} datasets	{} ডেটাসেট
+{} free	{} মুক্ত
+{} guide	{} গাইড
+{} installed · {} used · {} available right now	{} ইনস্টলকৃত · {} ব্যবহৃত · {} এখন উপলব্ধ
+{} of weights customised	{} ওয়েট কাস্টমাইজ করা হয়েছে
+{} physical cores	{} ফিজিক্যাল কোর
+{} physical cores ({} performance + {} efficiency) · {} threads	{} ফিজিক্যাল কোর ({} পারফরম্যান্স + {} এফিশিয়েন্সি) · {} থ্রেড
+{} physical cores ({}P + {}E + {}LP) · {} threads	{} ফিজিক্যাল কোর ({}P + {}E + {}LP) · {} থ্রেড
+{} physical cores · {} logical threads	{} ফিজিক্যাল কোর · {} লজিক্যাল থ্রেড
+{} physical · {} logical threads	{} ফিজিক্যাল · {} লজিক্যাল থ্রেড
+{} shader clusters	{} শেডার ক্লাস্টার
+{} thread(s)	{} থ্রেড
+{} with {} ({}, lr={})	{}-এর সাথে {} ({}, lr={})
+ν = {} · exact shock residual {} (central differences)	ν = {} · সঠিক শক রেসিডুয়াল {} (সেন্ট্রাল ডিফারেন্স)
+ν = {} · residual {} — drag Viscosity to sharpen or smooth the shock.	ν = {} · রেসিডুয়াল {} — শক তীক্ষ্ণ বা মসৃণ করতে সান্দ্রতা ড্র্যাগ করুন।
+✓ All units match	✓ সব একক মিলেছে
+✓ Fits	✓ ফিট হয়
+✕ OOM	✕ OOM
+✕ Units disagree	✕ একক মেলেনি
+✦ Auto-Recommend	✦ স্বয়ং-সুপারিশ
+✦ Load Offline Demo (Protein & DNA)	✦ অফলাইন ডেমো লোড করুন (প্রোটিন ও DNA)
+✦ Recommend Best Design	✦ সেরা ডিজাইন সুপারিশ করুন

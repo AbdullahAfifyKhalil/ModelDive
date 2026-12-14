@@ -10279,3 +10279,1003 @@ You're all set — make ModelDive yours	Helemaal klaar — maak ModelDive helema
 Scroll left	Naar links scrollen
 Scroll right	Naar rechts scrollen
 Open a model file or load the instant offline demo to explore this view right away.	Open een modelbestand of laad direct de offline demo om deze weergave meteen te verkennen.
+0% weights modified	0% gewichten gewijzigd
+1 tensor at a time	1 tensor per keer
+1. Base language model	1. Basistaalmodel
+1. Data	1. Gegevens
+1. Network & Optimiser	1. Netwerk & optimizer
+1. Token Embedding (h₀)	1. Token-embedding (h₀)
+100% private on-device streaming with token logprobs	100% privé on-device streaming met token-logprobs
+2. Network	2. Netwerk
+2. RMSNorm (x̂)	2. RMSNorm (x̂)
+2. Training Dataset	2. Trainingsdataset
+2. Training dataset	2. Trainingsdataset
+3-D SEMANTIC MAP	3D SEMANTISCHE KAART
+3-D Scans & Headset Sync	3D-scans & headsetsynchronisatie
+3-D UMAP SPACE	3D UMAP-RUIMTE
+3-D WEIGHT MRI	3D GEWICHTEN-MRI
+3-D World edit	3D-wereldbewerking
+3-D scene edit	3D-scènebewerking
+3-D structure edit	3D-structuurbewerking
+3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.	3-bit past grotere modellen op systemen met 8–12 GB; combineer met een imatrix voor de beste kwaliteit.
+3. Estimate & Monitor	3. Schatten & monitoren
+3. Optimise	3. Optimaliseren
+3. Probe memory & speed	3. Geheugen & snelheid testen
+3. Q · K · V Projections	3. Q · K · V-projecties
+4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	4-bit Hugging Face-map klaar voor transformers, vLLM en ModelDive.
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	4-bit Q4_K_M is de #1 keuze voor dagelijks gebruik — ~70% kleiner met minimaal kwaliteitsverlies.
+4. Attention Mix (A · V)	4. Attention-mix (A · V)
+4. Telemetry	4. Telemetrie
+5-bit balances sharp reasoning with ~3× smaller model files.	5-bit combineert scherp redeneren met ~3× kleinere modelbestanden.
+5. SwiGLU Feed-Forward	5. SwiGLU Feed-Forward
+6-Stage Transformer Layer Walk	6-staps Transformer-laagoverzicht
+6-bit is ideal for coding & math models when you want extra precision.	6-bit is ideaal voor code- en wiskundemodellen als je extra precisie wilt.
+6. Layer Output (y = h₀ + Δ)	6. Laaguitvoer (y = h₀ + Δ)
+7-Step Model Design Roadmap	7-staps modelontwerproadmap
+7-step guided wizard & auto-recommender	7-staps begeleide wizard & auto-aanbeveler
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	8-bit Hugging Face-map — ideaal voor snelle vLLM / SGLang GPU-serving.
+8-bit keeps almost identical outputs while cutting RAM nearly in half.	8-bit behoudt vrijwel identieke uitvoer en halveert het RAM-gebruik bijna.
+95% CI & permutation p-values	95%-BI & permutatie-p-waarden
+A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	Een publicatieklare sectie Methoden & Resultaten, rechtstreeks samengesteld uit je opgeslagen runs. Groeit automatisch mee met je benchmarks, probes en evaluaties.
+ACTIVATION STEERING	ACTIVATIESTURING
+AI 3-D	AI 3D
+AUDIO & SPECTRUM	AUDIO & SPECTRUM
+Ablate or boost individual neurons to verify function	Schakel individuele neuronen uit of versterk ze om functie te verifiëren
+Access Hub & hosted inference	Toegang tot Hub & gehoste inferentie
+Activation Health Monitor	Activatiegezondheidsmonitor
+Activation-aware · vLLM / TGI	Activatiebewust · vLLM / TGI
+Active / tok: {}	Actief / tok: {}
+Active token:	Actief token:
+Adapter Blueprint & Pre-Run Check	Adapterblauwdruk & controle vooraf
+Adapter Matrix Blueprint	Adaptermatrixblauwdruk
+Add Built-in Demo Model	Ingebouwd demomodel toevoegen
+Add case	Casus toevoegen
+Add open model	Open model toevoegen
+Adjust temperature, top-p, system prompt, and context	Pas temperature, top-p, systeemprompt en context aan
+Admin	Beheer
+After fine-tuning completes	Nadat fine-tuning is voltooid
+Align DNA, RNA, or protein sequences with interactive DP tracing	Lijn DNA-, RNA- of eiwitsequenties uit met interactieve DP-tracering
+Aligned Adapter	Uitgelijnde adapter
+All (13)	Alle (13)
+All architecture checks passed	Alle architectuurcontroles geslaagd
+All cores	Alle cores
+All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM.	Alle samengevoegde modellen moeten hetzelfde aantal lagen en verborgen dimensies hebben. Streamt tensor voor tensor zodat 70B-samenvoegingen in laptop-RAM passen.
+AlphaFold · GFP (P42212)	AlphaFold · GFP (P42212)
+AlphaFold · Hemoglobin (P68871)	AlphaFold · Hemoglobine (P68871)
+AlphaFold · Insulin (P01308)	AlphaFold · Insuline (P01308)
+AlphaFold · Spike (P0DTC2)	AlphaFold · Spike (P0DTC2)
+AlphaFold · p53 (P04637)	AlphaFold · p53 (P04637)
+Amino Acid Sequence	Aminozuursequentie
+App CPU	App-CPU
+App memory	App-geheugen
+Apple GPU	Apple GPU
+Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration.	Apple Silicon MLX 4-bit — ~4× kleiner met unified-memory Metal-versnelling.
+Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy.	Apple Silicon native MLX 8-bit — snelle Metal-kernels met vrijwel originele nauwkeurigheid.
+Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately.	Pas omkeerbare gewichtsbewerkingen toe — laagsnoei, rangreductie, directionele ablatie of LoRA-merges — en test direct.
+Architecture Designer edit	Architectuurontwerper bewerken
+Architecture Flow · {}	Architectuurstroom · {}
+Ask AI about this screen	Vraag AI over dit scherm
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	Vraag de assistent (⌘J) om prompts, toolaanroepen, cachehits en kosten live te volgen — of open nu een voorbeeldtrace:
+Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · Embeddings
+Audit tensors, weights, safety & benchmark health	Controleer tensors, gewichten, veiligheid & benchmarkgezondheid
+Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	Controleer de numerieke stabiliteit van elke tensor om corrupte checkpoints, exploderende normen of slechte kwantisaties op te sporen.
+Auditable provenance report for reproducible research	Controleerbaar herkomstrapport voor reproduceerbaar onderzoek
+Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)	Detecteert automatisch Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)
+Auto-grouped by evaluation type	Automatisch gegroepeerd op evaluatietype
+Auto-populates hardware metrics and benchmark tables	Vult automatisch hardwarestatistieken en benchmarktabellen in
+Automated NaN, Inf, zero-row, and extreme-outlier checks	Geautomatiseerde NaN-, Inf-, nulrij- en extreme-uitschietercontroles
+Automated calibration, red-team, and quantization checks	Geautomatiseerde kalibratie-, red-team- en kwantisatiecontroles
+Automated edge-pruning circuit graph across layers	Geautomatiseerde circuitgraaf met edge-pruning over lagen heen
+Automatic RAM & VRAM pre-check prevents out-of-memory crashes	Automatische RAM- en VRAM-voorcontrole voorkomt out-of-memory-crashes
+Automatic detection of induction & attention-sink heads	Automatische detectie van inductie- & attention-sink-heads
+Automatic fidelity parity check enabled after export	Automatische getrouwheidspariteitscontrole ingeschakeld na export
+Automatic k-means / HDBSCAN clustering & near-duplicate detection	Automatische k-means- / HDBSCAN-clustering & detectie van bijna-duplicaten
+Available now	Nu beschikbaar
+B-DNA Double Helix	B-DNA dubbele helix
+BENCHMARKS & EVALS	BENCHMARKS & EVALS
+BLOCKS	BLOKKEN
+Back (⌘[)	Terug (⌘[)
+Back to Quantise	Terug naar Kwantisatie
+Back to {} (⌘[)	Terug naar {} (⌘[)
+Backprop · Gradients · AdamW	Backprop · Gradiënten · AdamW
+Base FP16 / BF16 model…	Basis FP16 / BF16-model…
+Base W	Basis W
+Base model (for TIES / DARE / Task)	Basismodel (voor TIES / DARE / Task)
+Base vs Tuned	Basis vs. getuned
+Base weights ready for low-rank adapters	Basisgewichten klaar voor low-rank adapters
+Beginner-friendly walkthrough of backprop & LoRA updates	Beginnersvriendelijke uitleg van backprop & LoRA-updates
+Best everyday balance (recommended)	Beste dagelijkse balans (aanbevolen)
+Beta-barrel fluorescent tag	Bèta-barrel fluorescerend label
+Blend two or more models with Linear, SLERP, TIES or DARE	Meng twee of meer modellen met Linear, SLERP, TIES of DARE
+Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	Vertak prompts, pas temperature aan, schakel lagen uit en vergelijk contrafactische generaties naast elkaar.
+Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	Splits prefill- vs. decode-latentie, geheugenbandbreedtebenutting en rekenhotspots per laag op jouw hardware uit.
+Browse Datasets view →	Weergave Datasets openen →
+Browse Input Model…	Blader naar invoermodel…
+Browse all registry building blocks	Blader door alle bouwblokken in het register
+Browse every tensor's shape, dtype & distribution	Bekijk vorm, dtype & distributie van elke tensor
+Browse genomic reference tracks, aligned reads & variants	Blader door genomische referentietracks, uitgelijnde reads & varianten
+Browse model file…	Blader naar modelbestand…
+Build from scratch	Vanaf nul opbouwen
+Built-in MMLU, GSM8K, HumanEval & custom task suites	Ingebouwde MMLU-, GSM8K-, HumanEval- & aangepaste taaksuites
+Bump sensitive layers	Gevoelige lagen verhogen
+Burgers shocks · Navier–Stokes · FNO	Burgers-schokken · Navier–Stokes · FNO
+Burgers' Equation · Interactive Shock Wave	Burgers-vergelijking · Interactieve schokgolf
+CAUSAL ATTENTION	CAUSALE ATTENTION
+CAUSAL CIRCUITS	CAUSALE CIRCUITS
+CAUSAL PATCHING	CAUSALE PATCHING
+CLEAN & PROFILE	OPSCHONEN & PROFILEREN
+CONCEPT RADAR	CONCEPTRADAR
+COUNTERFACTUAL LAB	CONTRAFACTISCH LAB
+CPU CORES	CPU-CORES
+CPU Compute	CPU-rekenkracht
+CPU Cores & Topology	CPU-cores & topologie
+CPU only	Alleen CPU
+Calibrated 4-bit · broad support	Gekalibreerd 4-bit · brede ondersteuning
+Captures full reproducible trace into Agent Lab & Paper Figures	Legt volledige reproduceerbare trace vast in Agent Lab & Paperfiguren
+Cast dtypes (BF16/F16/F32), split shards & edit metadata	Cast dtypes (BF16/F16/F32), splits shards & bewerk metadata
+Cast → {}	Cast → {}
+Cast, Split & File Utilities	Cast, splitsen & bestandsutilities
+Causal Attention	Causale Attention
+Chains Logit Lens, Attention, Patching & Probes automatically	Koppelt Logit Lens, Attention, Patching & Probes automatisch
+Change workspace, settings & models	Wijzig werkruimte, instellingen & modellen
+Chart forecasts, loss surfaces & training dynamics	Breng voorspellingen, verliesoppervlakken & trainingsdynamiek in kaart
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	Chat of voer prompts volledig offline uit terwijl je live tokenkansen, snelheid (tok/s) en interne toestanden ziet.
+Check for training-data memorisation & PII leakage	Controleer op memorisatie van trainingsgegevens & PII-lekken
+Checkpoint Resume	Hervatten vanaf checkpoint
+Chinchilla loss ~{}	Chinchilla-verlies ~{}
+Choose All on the left to see every recording.	Kies Alle aan de linkerzijde om elke opname te zien.
+Choose ESM-2 Checkpoint Folder…	Kies ESM-2-checkpointmap…
+Chosen vs Rejected	Gekozen vs. afgewezen
+Clamp or silence individual features to test causality	Klem of demp individuele kenmerken om causaliteit te testen
+Classic 76-aa regulatory fold	Klassieke regulerende vouw van 76 aa
+Clean & Deduplicate	Opschonen & ontdubbelen
+Clean Dataset	Dataset opschonen
+Clean vs corrupted activation restoration heatmap	Heatmap van schone vs. gecorrumpeerde activatieherstel
+Clear head selection	Headselectie wissen
+Clear layer selection	Laagselectie wissen
+Click Browse… above (or open a file in Datasets) to enable Estimate & Start.	Klik hierboven op Bladeren… (of open een bestand in Datasets) om Schatten & Starten in te schakelen.
+Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.	Klik hierboven op Bladeren… om een JSONL-, Parquet-, CSV- of tekstdataset te selecteren.
+Click Browse… on the left or inspect a dataset in the Datasets view first.	Klik links op Bladeren… of inspecteer eerst een dataset in de weergave Datasets.
+Click Browse… to choose a JSONL dataset file to enable Estimate & Start.	Klik op Bladeren… om een JSONL-datasetbestand te kiezen en Schatten & Starten in te schakelen.
+Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	Klik op Bladeren… om een lokaal JSONL-bestand te kiezen (chat, Alpaca of voorkeursparen).
+Click Open Model… on the left or grab a model from Model Zoo.	Klik links op Model openen… of haal een model uit de Model Zoo.
+Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	Klik hierboven op Beste ontwerp aanbevelen om lagen, breedte, heads en leersnelheid automatisch af te stemmen op je hardwarebudget.
+Click Refresh below to re-probe GPUs	Klik hieronder op Vernieuwen om GPU's opnieuw te detecteren
+Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Klik hierboven op Inschakelen om een lokale versleutelde WebXR-ruimte via Wi-Fi en USB te starten.
+Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Klik op een dataset om de eerste rijen live vanaf Hugging Face te streamen. Licenties en groottes zijn indicatief.
+Click any deck, head, or neuron right inside the scene	Klik op een laag, head of neuron direct in de scène
+Click any head to knock it out or inspect full weights	Klik op een head om deze uit te schakelen of volledige gewichten te inspecteren
+Click any high-error tensor here to step its precision upward.	Klik hier op een tensor met hoge fout om de precisie te verhogen.
+Click any stage below to inspect its exact formula and vector values.	Klik hieronder op een fase om de exacte formule en vectorwaarden te inspecteren.
+Click any token to jump into Attention or Logit Lens	Klik op een token om naar Attention of Logit Lens te gaan
+Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	Klik op een woord, druk op Afspelen of sleep Temperature om attention, RoPE-rotatie en volgende-woordkansen live te zien reageren.
+Client name, e.g. notebook or agent	Clientnaam, bijv. notebook of agent
+Close Ask AI panel	Paneel Vraag AI sluiten
+Close split view	Gesplitste weergave sluiten
+Color-coded subword boundaries with exact token IDs	Kleurgecodeerde subwoordgrenzen met exacte token-ID's
+Color-coded token surprise heatmap across your text	Kleurgecodeerde token-verrassingsheatmap over je tekst
+Compact	Compact
+Compact MLX quantisation for running larger models on MacBooks.	Compacte MLX-kwantisatie om grotere modellen op MacBooks te draaien.
+Compact for 8–16 GB Macs	Compact voor Macs met 8–16 GB
+Compact · fits tighter RAM	Compact · past in krapper RAM
+Compare Latest 2 Runs	Vergelijk laatste 2 runs
+Compare Original vs Quantised	Vergelijk origineel vs. gekwantiseerd
+Compare answers side by side on your eval prompts	Vergelijk antwoorden naast elkaar op je eval-prompts
+Compare attention flow across different prompts	Vergelijk attention-stroom over verschillende prompts
+Compare history	Geschiedenis vergelijken
+Compare intermediate denoising steps interactively	Vergelijk tussenliggende denoising-stappen interactief
+Compare layer-by-layer residual stream drift per step	Vergelijk laag-voor-laag drift van de residustroom per stap
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	Vergelijk lokaal wattage en CO2 per 1M tokens met gehoste API-prijzen over kwantisatieniveaus en batchgroottes.
+Compare math, code, and prose routing patterns	Vergelijk routeringspatronen voor wiskunde, code en proza
+Compare perplexity before and after quantization or edits	Vergelijk perplexiteit vóór en na kwantisatie of bewerkingen
+Compare presets (click a row to apply)	Vergelijk presets (klik op een rij om toe te passen)
+Compare quantised vs original token distributions (KL, top-1, PPL)	Vergelijk gekwantiseerde vs. originele tokendistributies (KL, top-1, PPL)
+Compare short-term vs long-term memory retention	Vergelijk korte- vs. langetermijngeheugenretentie
+Compare token efficiency across English, Arabic, and code	Vergelijk tokenefficiëntie tussen Engels, Arabisch en code
+Compare top-5 candidate probabilities across all layers	Vergelijk top-5 kandidaatkansen over alle lagen
+Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	Compileer architectuurmetadata, benchmarkscores en gezondheidscontroles in een transparante Markdown-kaart die feiten van claims scheidt.
+Compress models to GGUF, MLX, or Hugging Face quantised formats	Comprimeer modellen naar GGUF-, MLX- of Hugging Face-gekwantiseerde formaten
+Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation.	Comprimeert of breidt een bestaande PEFT-adapter uit naar een nieuwe doelrang via exacte SVD-herfactorisatie.
+Compression Blueprint & Preset Guide	Compressieblauwdruk & presetgids
+Computation graphs · GNNs · Attention DAG	Rekengrafen · GNN's · Attention-DAG
+Compute Engine & Accelerators	Rekenengine & accelerators
+Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	Bereken contrastieve conceptrichtingen en stuur de sterkte vloeiend bij van −2× tot +2× tijdens generatie.
+Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	Bereken cryptografische tensorhashes, detecteer verborgen pickle-payloads en vergelijk gedragsfingerprints met basismodellen.
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	Bereken leave-one-out- en gradiëntinvloedscores om te zien welke prompttokens de gekozen uitvoer hielpen of schaadden.
+Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	Berekent afgekapte SVD van (Fine-tuned − Base) om een compacte PEFT LoRA-adapter te maken die je kunt delen of runtime kunt wisselen.
+Confidence bands and multi-horizon quantile fans	Betrouwbaarheidsbanden en multi-horizon kwantielwaaiers
+Confidence-gap membership-inference diagnostics	Diagnostiek voor lidmaatschapsinferentie via betrouwbaarheidsmarge
+Configure Recipe →	Recept configureren →
+Connect model predictions back to dataset examples	Koppel modelvoorspellingen terug aan datasetvoorbeelden
+Connected to open model	Verbonden met open model
+Conserved Orbit · HNN	Behouden baan · HNN
+Contacts & Mutations	Contacten & mutaties
+Context	Context
+Context window, hidden size, heads, and vocabulary specs	Specificaties voor contextvenster, verborgen grootte, heads en vocabulaire
+Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.	Converteer elk gekwantiseerd GGUF terug naar schone BF16 / F16 / F32 safetensors voor fine-tuning of samenvoegen.
+Core AI (4)	Kern-AI (4)
+Core {}	Core {}
+Core {} · {} core	Core {} · {}-core
+Crambin	Crambine
+Create & revoke client tokens	Maak & trek clienttokens in
+Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	Maak een snelle 4-bit GGUF- of MLX-basislijn op het tabblad Kwantisatie.
+Create client token	Clienttoken aanmaken
+Critical	Kritiek
+Cross-entropy loss · Perplexity · KL	Cross-entropy loss · Perplexiteit · KL
+Curated step-by-step recipes for beginners & researchers	Samengestelde stap-voor-stap recepten voor beginners & onderzoekers
+Current	Huidig
+Curves & ckpts	Curves & ckpts
+Custom Design	Aangepast ontwerp
+DATA INFLUENCE	DATA-INVLOED
+DEEP MODEL DIAGNOSTICS	DIEPE MODELDIAGNOSTIEK
+DNA double-strand break repair	Herstel van dubbelstrengs DNA-breuken
+DNA repair & oncology	DNA-herstel & oncologie
+Data Prep step	Stap Datavoorbereiding
+Dataset Profile & Results	Datasetprofiel & resultaten
+Dataset audit, cleaning & BPE tokeniser	Datasetaudit, opschoning & BPE-tokeniser
+Dataset file or folder	Datasetbestand of -map
+Dataset selection changed	Datasetselectie gewijzigd
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	Decodeer de residustroom na elk transformer-blok om te zien hoe vroege gokken verscherpen tot het uiteindelijke voorspelde woord.
+Decompose tangled neurons into clean concepts	Ontleed verstrengelde neuronen in zuivere concepten
+DeepMind AlphaFold	DeepMind AlphaFold
+Deoxyhemoglobin	Deoxyhemoglobine
+Dequantise & Re-encode	Dekwantiseren & hercoderen
+Detected	Gedetecteerd
+Deterministic SHA-256 weight fingerprints & base-model matching	Deterministische SHA-256-gewichtsfingerprints & matching met basismodel
+Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt.	Ontdek de minimale subgraaf van attention-heads en MLP's die samenwerken om een prompt op te lossen.
+Discover what individual MLP neurons respond to	Ontdek waar individuele MLP-neuronen op reageren
+Disk-assisted	Schijf-ondersteund
+Display & Selection	Weergave & selectie
+Diverging positive & negative token impact bars	Divergerende positieve & negatieve token-impactbalken
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	Sleep Temperature, Top-k, RMSNorm ε en residusturing α live
+Drew–Dickerson dodecamer	Drew–Dickerson-dodecameer
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	Sleep een afbeelding of prompt om patch-embeddings, cross-attention-kaarten en stapsgewijze diffusion-denoising te inspecteren.
+ENERGY & COST	ENERGIE & KOSTEN
+ESM-2 Protein Language Model Studio	ESM-2 Eiwittaalmodelstudio
+ESM-2 Transformer	ESM-2 Transformer
+EVIDENCE MODEL CARD	BEWIJSMODELKAART
+EXL2 measures every block to allocate extra bits where accuracy matters most.	EXL2 meet elk blok om extra bits toe te wijzen waar nauwkeurigheid het meest telt.
+Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	Elke opgeslagen run bewaart zijn dataset, hyperparameters en PEFT-adapterpad.
+Each transformer block	Elk transformer-blok
+Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	Bewerk GGUF-chatsjablonen, modelmetadatasleutels of strip/hernoem tensors zonder ruwe gewichtswaarden aan te raken.
+Edit prompts, weights & sampling to test what-ifs	Bewerk prompts, gewichten & sampling om wat-als-scenario's te testen
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	Bewerkingen, lay-outwisselingen, instellingen en receptstappen worden hier vastgelegd voor Ongedaan maken / Opnieuw.
+Elevated	Verhoogd
+Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	Embed tekst, tabellen of afbeeldingen in interactieve 3D UMAP/PCA-clusters om duplicaten, uitschieters en labelruis te vinden.
+Embedding spaces · RMSNorm · Steering	Embeddingruimten · RMSNorm · Sturing
+Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	Schakel ontwikkelaarsmodus eenmalig in; ModelDive stuurt adb automatisch door — open http://localhost:47801 op de headset.
+End-to-End Training Pipeline	End-to-end trainingspipeline
+Entry	Invoer
+Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	Schat RAM/VRAM-geschiktheid op doelapparaten en genereer kant-en-klare lokale server-, Docker- of edge-implementatierecepten.
+Estimate power draw, carbon footprint & cloud cost	Schat stroomverbruik, CO₂-voetafdruk & cloudkosten
+Estimate probes memory & ms/step; Start switches straight to the Live Monitor.	Schatten test geheugen & ms/stap; Starten schakelt direct over naar de Live Monitor.
+Estimate runs 1 forward + backward step ({} steps planned) and checks your {} RAM guard.	Schatten voert 1 forward- + backward-stap uit ({} stappen gepland) en controleert je {}-RAM-limiet.
+Estimated 4-bit (Q4_K_M) fit & generation speed at 4K context on this machine.	Geschatte 4-bit (Q4_K_M) passing & generatiesnelheid bij 4K context op deze machine.
+Eval set name	Naam evaluatieset
+Eval sets	Evaluatiesets
+Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side.	Elke Recipe- en Fine-tune-run wordt hier automatisch vastgelegd met verliescurve, validatiemetrics en opgeslagen checkpoints zodat je experimenten naast elkaar kunt vergelijken.
+Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	Elke trainingsrun, kwantisatie, benchmark of scan wordt automatisch vastgelegd zodat je kunt scrubben, vergelijken en exporteren.
+Exact	Exact
+Exact & fuzzy verbatim extraction testing	Exacte & fuzzy woordelijke extractietests
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	Exacte actieve parameters, KV-bytes per token en 1K / 32K context-FLOPs
+Exact per-tensor histograms, NaN/Inf scans, and norms	Exacte histogrammen per tensor, NaN/Inf-scans en normen
+Exact tensor dimensions and parameter counts per block	Exacte tensordimensies en parameteraantallen per blok
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	Exacte doorvoer (tok/s), time-to-first-token & RAM-telemetrie
+Exceeds	Overschrijdt
+Exceeds RAM	Overschrijdt RAM
+Execute inference & jobs	Inferentie & taken uitvoeren
+Execution	Uitvoering
+Expected format for this family	Verwacht formaat voor deze familie
+Experiment Ledger & Side-by-Side Comparator	Experimentenlogboek & zij-aan-zij vergelijker
+Experiment Ledger (pick up to 2)	Experimentenlogboek (kies er max. 2)
+Expert utilization heatmap & dead-expert alerts	Heatmap van expertbenutting & meldingen voor dode experts
+Explore Cora, MUTAG, and custom graph checkpoints	Verken Cora, MUTAG en aangepaste graafcheckpoints
+Explore Model Zoo	Verken Model Zoo
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	Verken een volledige ruimtelijke toren van embeddings, attention-heads, MLP's en live activatieliften — ook in VR/AR.
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	Ontdek hoe AI-modellen rekenen — interactieve formules, stapsgewijze laagwiskunde, kernconcepten en fysica-geïnformeerde netwerken.
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	Ontdek hoe fine-tuning gewichtsdeelruimten bijwerkt, tokenkansen verschuift en interne geometrie stap voor stap hervormt.
+Explore how the model groups concepts in space	Verken hoe het model concepten ruimtelijk groepeert
+Explore next	Hierna verkennen
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	Verken feature-activaties van sparse autoencoders (SAE) die monosemantische ideeën per token zuiver isoleren.
+Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	Verken spraak-naar-tekst-uitlijningen, neurale tekst-naar-spraak mel-frames of sonificeer modelactivaties in realtime.
+Export PyTorch	Exporteer PyTorch
+Export a merged checkpoint or Q8_0 GGUF file	Exporteer een samengevoegd checkpoint of Q8_0 GGUF-bestand
+Export audio clips and spectral diagnostics	Exporteer audiofragmenten en spectrale diagnostiek
+Export interactive HTML replays, animated GIFs, CSV & JSON	Exporteer interactieve HTML-replays, geanimeerde GIF's, CSV & JSON
+Export modified checkpoints to GGUF or Safetensors	Exporteer gewijzigde checkpoints naar GGUF of Safetensors
+Export publication-grade plots and tables	Exporteer publicatiewaardige grafieken en tabellen
+Export reproducible scores straight to Paper Figures	Exporteer reproduceerbare scores direct naar Paperfiguren
+Export standalone HTML replays or inspect live 3-D curves inside VR / AR.	Exporteer zelfstandige HTML-replays of bekijk live 3D-curven in VR / AR.
+Export statistically sound tables straight to Paper mode	Exporteer statistisch onderbouwde tabellen direct naar de Paper-modus
+Exportable CLI, Docker & Ollama-ready run commands	Exporteerbare CLI-, Docker- & Ollama-klare runcommando's
+Extract concept vectors from positive & negative examples	Extraheer conceptvectoren uit positieve & negatieve voorbeelden
+FNO rollout	FNO-uitrol
+Fast	Snel
+Fast & balanced (recommended)	Snel & gebalanceerd (aanbevolen)
+Fast NVIDIA Hopper/Ada · high fidelity	Snelle NVIDIA Hopper/Ada · hoge getrouwheid
+Fast pairs rotate further with m	Snelle paren roteren verder met m
+Fidelity Comparison Setup	Instelling getrouwheidsvergelijking
+File Byte Map	Bestandsbytekaart
+File Metadata ({} keys)	Bestandsmetadata ({} sleutels)
+Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time.	Filter alle gewichtsmatrices in het checkpoint, vergelijk parametergroottes en plot waardehistogrammen in realtime.
+Filter noisy rows, remove duplicates & write train.jsonl / val.jsonl.	Filter ruisachtige rijen, verwijder duplicaten & schrijf train.jsonl / val.jsonl.
+Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'.	Vind welke lagen, heads, neuronen en features oplichten voor elk concept zoals 'eerlijkheid', 'Python' of 'hoofdsteden'.
+Fine-tune LLM →	LLM fine-tunen →
+Fine-tuned	Gefinetuned
+Fits comfortably	Past ruim
+Fly slice-by-slice through neural weights in 3-D	Vlieg laagje voor laagje door neurale gewichten in 3D
+Fly through your dataset as a 3-D point cloud	Vlieg door je dataset als een 3D-puntenwolk
+Focus entropy H = {} nats	Focus-entropie H = {} nats
+Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	Vouwt low-rank PEFT-adapters (B × A) direct in basisgewichten W zodat het samengevoegde model overal draait zonder inferentie-overhead.
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	Volg hidden-state-snelheid, entropie en laagbetrouwbaarheid over elk gegenereerd token op één gesynchroniseerde tijdlijn.
+Forward (⌘])	Vooruit (⌘])
+Forward FLOPs	Forward FLOPs
+Forward to {} (⌘])	Vooruit naar {} (⌘])
+Fourier Modes	Fourier-modi
+Free now	Nu vrij
+Frozen Base (4-bit)	Bevroren basis (4-bit)
+Frozen Base W	Bevroren basis W
+Frozen Reference	Bevroren referentie
+Full 3-D architectural tower from input to logits	Volledige 3D-architectuurtoren van invoer tot logits
+Full float	Volledige float
+Full layer × head grid with instant pattern thumbnails	Volledig laag × head-raster met directe patroonminiaturen
+Full precision	Volledige precisie
+Full undo/redo pipeline that exports to standalone pandas code	Volledige undo/redo-pipeline die exporteert naar zelfstandige pandas-code
+GFP Fluorophore	GFP-fluorofoor
+GGUF / Safetensors	GGUF / Safetensors
+GGUF or safetensors file/folder…	GGUF- of safetensors-bestand/map…
+GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	GGUF-gekwantiseerde tensors worden gedekwantiseerd; safetensors worden opnieuw gecodeerd. Geef een gesharde map op om shards samen te voegen, of stel een shardgrootte in bij Geavanceerd om te splitsen.
+GPU + Neural Ready	GPU + Neural gereed
+GPU ACCELERATOR	GPU-ACCELERATOR
+GPU Accelerated	GPU-versneld
+GPU Compute Cores	GPU-rekenkernen
+GPU load	GPU-belasting
+GPU · DEDICATED	GPU · TOEGEWIJD
+GPU · UNIFIED	GPU · UNIFIED
+GRAPH & NETWORK	GRAAF & NETWERK
+GUIDED WORKFLOWS	BEGELEIDE WORKFLOWS
+Generate a verified, measurement-backed Model Card	Genereer een geverifieerde, op metingen gebaseerde Model Card
+Generate verifiable privacy summaries for Model Cards	Genereer verifieerbare privacysamenvattingen voor Model Cards
+Generations, Confusion & Checkpoints	Generaties, verwarring & checkpoints
+Go back (⌘[)	Ga terug (⌘[)
+Go forward (⌘])	Ga vooruit (⌘])
+Go to Fidelity	Ga naar Getrouwheid
+Goal-Based Architecture Recommender	Doelgebaseerde architectuuraanbeveler
+Gold-standard causal proof for mechanistic interpretability	Gouden standaard causaal bewijs voor mechanistische interpreteerbaarheid
+Guardian of the genome	Beschermer van het genoom
+HEAD SPECIALISATION	HEADSPECIALISATIE
+HTTP	HTTP
+HTTPS	HTTPS
+Half float	Halve float
+Hamiltonian NNs · Energy conservation	Hamiltoniaanse NN's · Energiebehoud
+Hardware Fit & Training Time	Hardwaregeschiktheid & trainingstijd
+Hardware memory & throughput sizing across GPUs and CPUs	Hardwaregeheugen- & doorvoersizing over GPU's en CPU's
+Hardware roofline comparison against your CPU/GPU peak	Hardware-rooflinevergelijking met je CPU/GPU-piek
+Hardware-accelerated compute active	Hardwareversnelde berekening actief
+Head → {}	Head → {}
+Headset mode off · No app install needed	Headsetmodus uit · Geen app-installatie nodig
+Healthy	Gezond
+Heat Flow · PINN	Warmtestroom · PINN
+Heat PINNs · Softmax Boltzmann temp	Warmte-PINN's · Softmax Boltzmann-temp
+Hemoglobin Beta	Hemoglobine bèta
+High Quality	Hoge kwaliteit
+High fidelity · great for coding	Hoge getrouwheid · ideaal voor coderen
+High-Speed	Hoge snelheid
+Higher chosen reward	Hogere gekozen beloning
+Highlight weight outliers, rank structure, and sparsity	Markeer gewichtsuitschieters, rangstructuur en schaarsheid
+History — visited views, actions & runs	Geschiedenis — bezochte weergaven, acties & runs
+History — visited views, actions & saved runs (⇧⌘H)	Geschiedenis — bezochte weergaven, acties & opgeslagen runs (⇧⌘H)
+Hot-swap in Chat	Hot-swap in Chat
+Hover explanations	Zweefuitleg
+Hover explanations → Off	Zweefuitleg → Uit
+Hover explanations → On	Zweefuitleg → Aan
+How Fidelity Verification Works	Hoe getrouwheidsverificatie werkt
+How neural networks learn laws of physics (heat flow, waves, energy conservation) instead of just memorising training points. Drag Time or Viscosity to test each law live.	Hoe neurale netwerken natuurkundige wetten leren (warmtestroom, golven, energiebehoud) in plaats van alleen trainingspunten te memoriseren. Sleep Tijd of Viscositeit om elke wet live te testen.
+How to connect in 3 steps	Verbinden in 3 stappen
+How to get started	Aan de slag
+Human Insulin	Menselijke insuline
+Hybrid cores	Hybride cores
+Idle	Inactief
+Import Claude Code or OpenTelemetry traces in one click	Importeer Claude Code- of OpenTelemetry-traces met één klik
+Input File	Invoerbestand
+Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	Inspecteer 3D AlphaFold- & PDB-structuren, lijn DNA-/eiwitsequenties uit, verken fylogenieën en blader door genomen — 100% lokaal.
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	Inspecteer BPE- / WordPiece-merges, token-ID's, byte-efficiëntie en randgevallen zoals getallen, code en niet-Latijnse schriften.
+Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	Inspecteer Graph Neural Networks, aanbevelers en live laagactivaties die rand voor rand propageren.
+Inspect ViT, CLIP, VLM, and diffusion trajectories	Inspecteer ViT-, CLIP-, VLM- en diffusion-trajecten
+Inspect any generated token in Attention or Logit Lens	Inspecteer elk gegenereerd token in Attention of Logit Lens
+Inspect document lengths, exact/near duplicates, scripts & token count.	Inspecteer documentlengten, exacte/bijna-duplicaten, schriften & tokentelling.
+Inspect each node's causal contribution interactively	Inspecteer interactief de causale bijdrage van elke node
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	Inspecteer elk blok, residual skip-verbinding, normalisatie en tensorvorm die door het open model stroomt.
+Inspect every spec & parameter at a glance	Inspecteer elke spec & parameter in één oogopslag
+Inspect feature co-occurrence and polysemanticity	Inspecteer co-occurrentie en polysemanticiteit van features
+Inspect image patches, vision attention & denoising	Inspecteer afbeeldingspatches, vision-attention & denoising
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	Inspecteer interactieve attention-heatmaps en token-naar-token-bogen over elke laag en attention-head.
+Inspect internal layers where refusal decisions fire	Inspecteer interne lagen waar weigeringsbeslissingen vuren
+Inspect live 3-D curves directly inside VR / WebXR headsets	Inspecteer live 3D-curven rechtstreeks in VR- / WebXR-headsets
+Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	Inspecteer ontbrekende waarden, filter uitschieters, ontdubbel rijen en exporteer elke stap als een schoon reproduceerbaar Python-recept.
+Inspect model, views & snapshots	Inspecteer model, weergaven & snapshots
+Inspect node embeddings, neighborhood weights, and scores	Inspecteer node-embeddings, buurtgewichten en scores
+Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	Inspecteer ruwe tensordistributies, numerieke gezondheid, kwantisatiegetrouwheid, privacyrisico's en benchmarkscores.
+Inspect symbol:	Inspecteer symbool:
+Instant column histograms, nulls, and data-quality checks	Directe kolomhistogrammen, null-waarden en datakwaliteitscontroles
+Instant memory-fit check for your CPU and GPU	Directe geheugencheck voor je CPU en GPU
+Instant pass/warn/fail scorecard across the model	Directe slaag/waarschuwing/faal-scorekaart over het hele model
+Instantly see exact improvements in val_loss, accuracy, speed, and step count.	Zie direct exacte verbeteringen in val_loss, nauwkeurigheid, snelheid en stappenaantal.
+Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	Interactieve 3D-molecuulviewer, AlphaFold pLDDT, PAE & contacten
+Interactive 3-D orbit over semantic concept neighborhoods	Interactieve 3D-orbit rond semantische conceptbuurten
+Interactive 3-D volumetric scan through every layer	Interactieve 3D-volumetrische scan door elke laag
+Interactive Reference Transformer · Click any block or coloured symbol	Interactieve referentie-Transformer · Klik op een blok of gekleurd symbool
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	Interactieve stapsgewijze sandbox · 4-token Transformer-laag
+Interactive block hierarchy from embeddings to output head	Interactieve blokhiërarchie van embeddings tot uitvoerhead
+Interactive causal attention heatmap with live hover weights	Interactieve causale attention-heatmap met live zweefgewichten
+Interactive live strength slider with instant output diff	Interactieve live sterkteregelaar met directe uitvoer-diff
+Interactive node-edge message-passing animation	Interactieve node-edge message-passing-animatie
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	Interactieve rondleidingen, kernconcepten en snelle stappen voor elk ModelDive-scherm — afgestemd op jouw niveau.
+Issued tokens ({})	Uitgegeven tokens ({})
+Jump straight into Datasets 3-D or Data Prep to clean	Spring direct naar Datasets 3D of Datavoorbereiding om op te schonen
+KL Divergence (< 0.05 = Excellent)	KL-divergentie (< 0,05 = Uitstekend)
+KV-cache growth curve across long context lengths	KV-cache-groeicurve over lange contextlengtes
+Keep most tensors small (4-bit) while upgrading only the sensitive ones	Houd de meeste tensors klein (4-bit) en upgrade alleen de gevoelige
+Key concepts	Kernconcepten
+LATENCY PROFILER	LATENTIEPROFIEL
+LAYER GRAPH	LAAGGRAAF
+LAYER-BY-LAYER ODDS	LAAG-VOOR-LAAG KANSEN
+LEARNING DYNAMICS	LEERDYNAMIEK
+LINEAR PROBES	LINEAIRE PROBES
+LIVE AGENT DAG	LIVE AGENT-DAG
+LIVE INFERENCE	LIVE INFERENTIE
+LIVE NEURAL GALAXY	LIVE NEURALE GALAXIE
+LLM Fine-tune Studio	LLM Fine-tune Studio
+LLM tok/s ceiling	LLM tok/s-plafond
+LOCAL DEPLOYMENT	LOKALE IMPLEMENTATIE
+LaTeX	LaTeX
+Language → {}	Taal → {}
+Lasso any cluster to inspect, export, or clean in Data Prep	Selecteer een cluster met lasso om te inspecteren, exporteren of op te schonen in Datavoorbereiding
+Layer Gradient & Update Heatmaps	Laaggradiënt- & updateheatmaps
+Layer drop, SVD rank compression & abliteration tools	Laagverwijdering, SVD-rangcompressie & abliteratie-tools
+Layer → {}	Laag → {}
+Layer-by-layer held-out probe accuracy with 95% CI	Laag-voor-laag held-out probe-nauwkeurigheid met 95%-BI
+Layout → Advanced	Lay-out → Geavanceerd
+Layout → Simple	Lay-out → Eenvoudig
+Learning guides → Off	Leergidsen → Uit
+Learning guides → On	Leergidsen → Aan
+Learns preference margin	Leert voorkeursmarge
+Live Math Lab	Live Wiskundelab
+Live Merge Topology	Live samenvoegtopologie
+Live RAM breakdown	Live RAM-uitsplitsing
+Live SVD decay curves and effective rank of attention matrices W_Q and W_O	Live SVD-vervalcurven en effectieve rang van attention-matrices W_Q en W_O
+Live Telemetry Ready	Live telemetrie gereed
+Live Training Monitor	Live trainingsmonitor
+Live attention beams connecting context to each guess	Live attention-stralen die context met elke gok verbinden
+Live comparison of Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), and Burgers' exact viscous shock.	Live vergelijking van Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN) en Burgers' exacte viskeuze schok.
+Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB	Live verlies, gradiënt ∂L/∂z, momentumupdate en kwantisatie-SQNR in dB
+Live min/max, mean, std-dev & outlier histograms	Live min/max, gemiddelde, std-afw. & uitschieterhistogrammen
+Live monitor	Live monitor
+Live node-and-wire trace of prompts, models, tools & verdicts	Live node-en-draad-trace van prompts, modellen, tools & oordelen
+Live pace changed	Live tempo gewijzigd
+Live router probability paths from tokens to top-k experts	Live routerkanspaden van tokens naar top-k experts
+Live scrolling waveform & mel-spectrogram visualization	Live scrollende golfvorm- & mel-spectrogramvisualisatie
+Live state norm & decay half-life per recurrent channel	Live toestandsnorm & vervalhalfwaardetijd per recurrent kanaal
+Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	Live streaming PCA-, UMAP- & t-SNE-projecties tot 100K+ rijen
+Live system telemetry, GPU accelerators, memory bandwidth, and local AI model capacity on this computer.	Live systeemtelemetrie, GPU-accelerators, geheugenbandbreedte en lokale AI-modelcapaciteit op deze computer.
+Live · {} · {} watching	Live · {} · {} kijkers
+LoRA & alignment	LoRA & uitlijning
+LoRA A, B	LoRA A, B
+LoRA Adapter Toolkit	LoRA Adapter-toolkit
+LoRA B·A	LoRA B·A
+Load	Laden
+Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live.	Laad meerdere checkpoints tegelijk, stuur één gedeelde prompt en vergelijk snelheid, kwaliteit en KV-cache live.
+Loaded: {}	Geladen: {}
+Local AI Model Capacity	Lokale AI-modelcapaciteit
+Local fine-tuning	Lokale fine-tuning
+Local vs cloud API break-even cost calculator	Break-even kostencalculator: lokaal vs. cloud-API
+Local-First Molecular & Genomics Studio	Lokaal-eerst Moleculaire & Genomische Studio
+Log₁₀ gradient norms and Δw/w ratios across every layer over time.	Log₁₀-gradiëntnormen en Δw/w-verhoudingen over elke laag in de tijd.
+Loss & Validation Curves	Verlies- & validatiecurven
+Lossless	Verliesvrij
+MEMORY BANDWIDTH	GEHEUGENBANDBREEDTE
+MEMORY HEALTH	GEHEUGENGEZONDHEID
+MODEL BLUEPRINT	MODELBLAUWDRUK
+MOE ROUTER	MOE-ROUTER
+Mamba SSMs · RNNs · Diffusion ODEs	Mamba SSM's · RNN's · Diffusion ODE's
+Map every attention head's role across all layers	Breng de rol van elke attention-head in kaart over alle lagen
+Markdown	Markdown
+Mass conserved: {} → {} (40 steps)	Massabehoud: {} → {} (40 stappen)
+Max shard size (optional)	Max shardgrootte (optioneel)
+Measure Fidelity	Getrouwheid meten
+Measure accuracy, speed & reasoning on real tasks	Meet nauwkeurigheid, snelheid & redeneren op echte taken
+Measure cosine similarity and nearest-neighbor words	Meet cosinusgelijkenis en dichtstbijzijnde buurwoorden
+Measure faithfulness vs sparsity of discovered subgraphs	Meet getrouwheid vs. schaarsheid van ontdekte subgrafen
+Measure fidelity	Getrouwheid meten
+Measure which input words drove the final answer	Meet welke invoerwoorden het eindantwoord bepaalden
+Measurements captured on this machine	Metingen vastgelegd op deze machine
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	Meet hoever de gekwantiseerde kansverdeling voor het volgende token afwijkt van het model met volledige precisie.
+Memory & Speed Breakdown	Geheugen- & snelheidsuitsplitsing
+Memory budget: {} / {} committed · {} free now	Geheugenbudget: {} / {} toegewezen · {} nu vrij
+Memory guard	Geheugenlimiet
+Merge & GGUF	Samenvoegen & GGUF
+Merge Models	Modellen samenvoegen
+Merge algorithm	Samenvoegalgoritme
+Merge, extract, or resize PEFT LoRA adapters	PEFT LoRA-adapters samenvoegen, extraheren of schalen
+Merged	Samengevoegd
+Merged W'	Samengevoegd W'
+Merged safetensors path…	Pad samengevoegde safetensors…
+Metabolic peptide hormone	Metabool peptidehormoon
+Metric Comparison	Metricvergelijking
+Metric Delta Diffs	Metric delta-verschillen
+Mixed-Bit	Mixed-Bit
+Model MRI 3-D edit	Model MRI 3D bewerken
+Model Merge Recipe	Modelsamenvoegrecept
+ModelDive	ModelDive
+ModelDive CPU	ModelDive CPU
+Modify	Bewerken
+Multi-core SIMD CPU compute	Multi-core SIMD CPU-rekenkracht
+NPU Compute Array	NPU Compute Array
+NUMERICAL HEALTH	NUMERIEKE GEZONDHEID
+Near-Lossless	Vrijwel verliesvrij
+Near-lossless Apple Silicon	Vrijwel verliesvrij Apple Silicon
+Near-lossless · largest	Vrijwel verliesvrij · grootste
+Nearest-neighbor & influence matching against your dataset	Dichtstbijzijnde-buur- & invloedsmatching tegen je dataset
+Network & Training Recipe	Netwerk- & trainingsrecept
+Neural Engine Array	Neural Engine Array
+Next-token sampling · Top-k · Routing	Next-token sampling · Top-k · Routing
+Next-word odds after "{}"	Volgende-woordkansen na "{}"
+No data open yet	Nog geen data geopend
+No dataset mapped yet	Nog geen dataset gekoppeld
+No dedicated GPU detected — running on multi-core CPU SIMD.	Geen toegewezen GPU gedetecteerd — draait op multi-core CPU SIMD.
+No discrete or integrated GPU detected; inference runs on CPU SIMD.	Geen discrete of geïntegreerde GPU gedetecteerd; inferentie draait op CPU SIMD.
+No extra models loaded yet	Nog geen extra modellen geladen
+No gradient updates	Geen gradiëntupdates
+No language model open yet	Nog geen taalmodel geopend
+No recorded measurements yet	Nog geen opgeslagen metingen
+No recordings match this filter	Geen opnames komen overeen met dit filter
+No test cases yet — click + Add case above to build your eval suite.	Nog geen testcases — klik hierboven op + Casus toevoegen om je evalsuite op te bouwen.
+Node Pipeline edit	Node-pipeline bewerken
+Non-destructive weight edits with live before/after diff	Niet-destructieve gewichtsbewerkingen met live voor/na-diff
+None attached	Geen gekoppeld
+Normal	Normaal
+Not detected	Niet gedetecteerd
+Nothing to redo (⇧⌘Z)	Niets om opnieuw te doen (⇧⌘Z)
+Nothing to undo (⌘Z)	Niets om ongedaan te maken (⌘Z)
+Nudge behavior live without retraining a single weight	Stuur gedrag live bij zonder één gewicht opnieuw te trainen
+Observe how steering shifts probabilities across layers	Bekijk hoe sturing kansen over lagen heen verschuift
+One AdamW Training Step	Eén AdamW-trainingsstap
+One-click OpenAI-compatible local endpoint & MCP launch	Eén-klik OpenAI-compatibel lokaal eindpunt & MCP-lancering
+One-click export to clean Markdown for Hugging Face	Eén-klik export naar schone Markdown voor Hugging Face
+One-click jump into Model MRI or Edit surgery	Eén-klik sprong naar Model MRI of Bewerkingschirurgie
+Open 3-D Structure studio & pLDDT viewer	Open 3D-structuurstudio & pLDDT-viewer
+Open Ask AI panel	Paneel Vraag AI openen
+Open Benchmark	Benchmark openen
+Open Datasets 3-D	Datasets 3D openen
+Open Fine-Tune & Train	Fine-tunen & Trainen openen
+Open Model (Full)	Model openen (Volledig)
+Open Model Zoo	Model Zoo openen
+Open Model…	Model openen…
+Open Quantise & Convert	Kwantisatie & Conversie openen
+Open a language model above to enable Estimate & Start.	Open hierboven een taalmodel om Schatten & Starten in te schakelen.
+Open a language model and pick a dataset file to enable Estimate & Start.	Open een taalmodel en kies een datasetbestand om Schatten & Starten in te schakelen.
+Open a local GGUF / safetensors model or grab one from Model Zoo.	Open een lokaal GGUF- / safetensors-model of haal er een uit de Model Zoo.
+Open a model file or folder (⌘O)	Open een modelbestand of -map (⌘O)
+Open a model to unlock {}	Open een model om {} te ontgrendelen
+Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	Open een tekstmodel om realtime wat-als-interventies direct op gewichten, normen, sampling en LoRA-adapters uit te voeren.
+Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	Open elk lokaal model om exacte parameterformules, FLOPs, gewichtsspectra en Jacobiaanse gevoeligheid te berekenen.
+Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB	Open lokale biobestanden & blader door AlphaFold DB, RCSB PDB en UniProtKB
+Open your headset's browser, scan the QR code, or type the short local URL.	Open de browser van je headset, scan de QR-code of typ de korte lokale URL.
+Opens with any model	Opent met elk model
+Operation	Bewerking
+Optimisation & Info (2)	Optimalisatie & Info (2)
+Optimiser · Batch	Optimizer · Batch
+Original full-precision model…	Origineel model met volledige precisie…
+Original model files are never modified in place — ModelDive always writes a clean copy.	Originele modelbestanden worden nooit ter plaatse gewijzigd — ModelDive schrijft altijd een schone kopie.
+Original p(token)	Originele p(token)
+Other apps & OS	Andere apps & OS
+Other apps use most RAM — close tabs for big models	Andere apps gebruiken het meeste RAM — sluit tabbladen voor grote modellen
+Output File	Uitvoerbestand
+Output folder…	Uitvoermap…
+Output format	Uitvoerformaat
+Output path…	Uitvoerpad…
+Output: {}	Uitvoer: {}
+Overlay Loss Curves	Verliescurven overlappen
+Oxygen transport globin	Zuurstoftransporterend globine
+PARALLEL ENGINES	PARALLELLE ENGINES
+PDB · 1BNA (DNA Helix)	PDB · 1BNA (DNA-helix)
+PDE Residual	PDE-residu
+PDE collocation residuals, exact Fourier mode decay R_k, symplectic leapfrog vs explicit Euler energy drift, and dimensional homogeneity verification.	PDE-collocatieresiduen, exact Fourier-modeverval R_k, symplectische leapfrog vs. expliciete Euler-energiedrift en dimensionele homogeniteitsverificatie.
+PDE error map (x vs t)	PDE-foutkaart (x vs t)
+PEFT safetensors	PEFT safetensors
+PERPLEXITY SCAN	PERPLEXITEITSSCAN
+PINN net	PINN-netwerk
+PRIVACY AUDIT	PRIVACYAUDIT
+PROCESSOR	PROCESSOR
+PROVENANCE & TRUST	HERKOMST & VERTROUWEN
+PUBLICATION TABLES	PUBLICATIETABELLEN
+Package & serve this model anywhere cleanly	Verpak & serveer dit model overal probleemloos
+Parameter & FLOP equations	Parameter- & FLOP-vergelijkingen
+Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	Uitsplitsing van parameter- & precisievoetafdruk (FP16, BF16, Q4_K)
+Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet, CSV, JSONL of platte tekst · rechtervak beperkt rijaantal
+Patch Header	Header patchen
+Pause, resume, or unload any model independently	Pauzeer, hervat of laad elk model onafhankelijk uit
+Peak activation trace across your prompt tokens	Piekactivatietrace over je prompttokens
+Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	Piekgeheugenbandbreedte bepaalt de bovengrens voor tokengeneratiesnelheid (tok/s) bij lokale LLM's.
+Peak {}	Piek {}
+Peak {} GB	Piek {} GB
+Peak {}%	Piek {}%
+Per-Tensor Mixed Precision Tuner	Mixed-Precision-tuner per tensor
+Per-Tensor Sensitivity Map	Gevoeligheidskaart per tensor
+Per-block compression error, speed (tok/s), and perplexity traces.	Compressiefout per blok, snelheid (tok/s) en perplexiteitstraces.
+Per-layer compute & memory-bandwidth bottleneck breakdown	Uitsplitsing van reken- & geheugenbandbreedteknelpunten per laag
+Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	Waarschuwingsbalken per laag voor gemiddelde, spreiding en dode neuronen (≤ 0).
+Per-layer weight norm & dynamic range diagnostics	Diagnostiek per laag voor gewichtsnorm & dynamisch bereik
+Permissions & scopes	Machtigingen & scopes
+Permutation & control-baseline p-value verification	Permutatie- & controlebasislijn p-waardeverificatie
+Phylogenetic Tree (Neighbor-Joining / Newick)	Fylogenetische boom (Neighbor-Joining / Newick)
+Physics & Symmetry (4)	Fysica & Symmetrie (4)
+Physics-Informed AI Lab	Fysica-geïnformeerd AI-lab
+Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas.	Kies links Run A en Run B om hun verliescurven te overlappen en exacte metricdelta's te inspecteren.
+Pick a local safetensors folder or .gguf file above	Kies hierboven een lokale safetensors-map of .gguf-bestand
+Pick a model to inspect exact per-tensor sizes and memory estimates.	Kies een model om exacte groottes per tensor en geheugenschattingen te inspecteren.
+Pick any two runs (A vs B) to plot training & validation curves on the same axes.	Kies twee willekeurige runs (A vs B) om trainings- & validatiecurven op dezelfde assen te plotten.
+Pinpoint prompt phrases that cause wrong answers	Lokaliseer promptfrasen die foute antwoorden veroorzaken
+Pinpoint the exact layer & token that flips the answer	Lokaliseer de exacte laag & het token dat het antwoord doet omslaan
+Pinpoint where every millisecond & megabyte goes	Zie precies waar elke milliseconde & megabyte naartoe gaat
+Pinpoint where hallucinations or late flips happen	Lokaliseer waar hallucinaties of late omslagen plaatsvinden
+Plenty of headroom for local models	Ruime speling voor lokale modellen
+Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.	Richt Invoer op een multi-shard map om shards te combineren, of geef een shardlimiet op (bijv. 4G) in Geavanceerde modus.
+Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally.	Wijs naar een lokale ESM-2 safetensors-map (config.json, model.safetensors, vocab.txt) — draait 100% lokaal.
+Point, pinch, scale, and walk around live 3-D neural towers	Wijs, knijp, schaal en loop rond live 3D-neurale torens
+Policy + LoRA (r={})	Policy + LoRA (r={})
+Predict residue contacts & mutational effects with ESM-2	Voorspel residucontacten & mutatie-effecten met ESM-2
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	Druk op Enter VR of AR. Trigger/knijpen kiest lagen & tokens; linkerstick loopt, rechts draait.
+Probe Statistics	Probestatistieken
+Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	Test het model met adversariële prompts, grenstests en consistentiecontroles om veiligheid vóór implementatie te meten.
+Profile a real model on this hardware	Profileer een echt model op deze hardware
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	Profileer het vuurpatroon van elk neuron over tokens, top activerende contexten en stroomafwaarts effect op uitvoerwoorden.
+Profile, clean & export repeatable data recipes	Profileer, schoon op & exporteer herhaalbare datarecepten
+Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	Projecteer vocabulaire en hidden states in 3D zodat synoniemen, onderwerpen en analogieën navigeerbare clusters vormen.
+Projection & Clustering	Projectie & clustering
+Prompt Pair	Promptpaar
+Prompt input…	Promptinvoer…
+Prompt updated	Prompt bijgewerkt
+Proteins	Eiwitten
+Prune, ablate, merge or patch weights cleanly	Snoei, ableer, voeg samen of patch gewichten zuiver
+Q4_K / Q8_0 / FP16 · Numerical stability	Q4_K / Q8_0 / FP16 · Numerieke stabiliteit
+Q4_K · Q8_0 · FP16 · BF16	Q4_K · Q8_0 · FP16 · BF16
+QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.	QuIP# gebruikt Hadamard-rotaties + E8-roostercodering voor 2-bit GPU-compressie.
+Quality Audit	Kwaliteitsaudit
+Quantify probability divergence on every branch	Kwantificeer kansdivergentie op elke tak
+Quantisation & Benchmarks	Kwantisatie & benchmarks
+Quantisation preset	Kwantisatiepreset
+Quantise a model	Een model kwantiseren
+Quantised .gguf / MLX / HF model…	Gekwantiseerd .gguf / MLX / HF-model…
+Quantised model to verify…	Gekwantiseerd model om te verifiëren…
+Quantised q(token)	Gekwantiseerde q(token)
+Quantization savings preview for Q4, Q8 & FP16	Voorbeeld van kwantisatiebesparing voor Q4, Q8 & FP16
+Query any PDB or UniProt ID	Bevraag elke PDB- of UniProt-ID
+RAM nearly full — prefer 4-bit or smaller models	RAM bijna vol — kies bij voorkeur 4-bit of kleinere modellen
+RECURRENT STATE	RECURRENTE TOESTAND
+REDO STACK	OPNIEUW-STAPEL
+RESIDUAL TRAJECTORY	RESIDUSTROOMTRAJECT
+REST · Bearer token	REST · Bearer-token
+RNA-guided endonuclease	RNA-geleide endonuclease
+Rank layers and neurons by cosine match to your concept	Rangschik lagen en neuronen op cosinusmatch met je concept
+Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers.	Rangschikt elke attention- & MLP-gewichtsmatrix op RMS-fout zodat Mixed Precision zwakke lagen kan beschermen.
+Raw	Ruw
+Read the model's evolving guess at every layer	Lees de zich ontwikkelende gok van het model op elke laag
+Ready to export	Klaar om te exporteren
+Ready to train checklist	Checklist klaar voor training
+Ready without a model	Klaar zonder model
+Ready: {}	Gereed: {}
+Real scaling pilot runs & LR sweeps	Echte schalingspilots & LR-sweeps
+Real-time 3-D constellation of every generated token	Realtime 3D-constellatie van elk gegenereerd token
+Real-time power & energy per thousand generated tokens	Realtime vermogen & energie per duizend gegenereerde tokens
+Real-time training loss, validation evals, and cosine/linear LR schedule.	Realtime trainingsverlies, validatie-evals en cosinus/lineair LR-schema.
+Recent pass rates	Recente slagingspercentages
+Record activations across tokens and export animated heatmaps	Neem activaties over tokens op en exporteer geanimeerde heatmaps
+Record smooth fly-through videos for talks & papers	Neem vloeiende fly-through-video's op voor presentaties & papers
+Recorded Runs	Opgeslagen runs
+Recorded automatically when you run	Automatisch vastgelegd tijdens uitvoeren
+Redid: {}	Opnieuw uitgevoerd: {}
+Redo: {}	Opnieuw: {}
+Redo: {} (⇧⌘Z)	Opnieuw: {} (⇧⌘Z)
+Refusal rate, leakage & consistency scoring breakdown	Uitsplitsing van weigeringspercentage, lekkage & consistentiescore
+Rename / Strip	Hernoemen / Strippen
+Replay & scrub every run as it formed over time	Speel elke run opnieuw af en scrub hoe deze in de tijd ontstond
+Reproducible Recipes	Reproduceerbare recepten
+Reproducible measurements ready for Paper Figures	Reproduceerbare metingen klaar voor Paperfiguren
+Requirement: matching architecture	Vereiste: overeenkomende architectuur
+Resized	Geschaald
+Result Tables	Resultatentabellen
+Results save automatically to Paper Figures & Compare	Resultaten worden automatisch opgeslagen in Paperfiguren & Vergelijken
+Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	Haal de datasetrijen op waarvan embeddings en gradiënten het sterkst overeenkomen met een modeluitvoer of faalgeval.
+RoPE Rotation	RoPE-rotatie
+RoPE relativity · E(3) molecular GNNs	RoPE-relativiteit · E(3) moleculaire GNN's
+RoPE · Audio STFT · Neural Operators	RoPE · Audio STFT · Neurale operators
+Rolling out the spectral operator and Hamiltonian orbits	Spectrale operator en Hamiltoniaanse banen worden uitgerold
+Run (bf16): {}	Run (bf16): {}
+Run Audit	Audit uitvoeren
+Run LoRA Job	LoRA-taak uitvoeren
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	Voer een benchmark, generatietest of lineaire probe overal in ModelDive uit — elk getal verschijnt hier automatisch als opgemaakte tabellen, LaTeX en Markdown.
+Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	Voer een schone en gecorrumpeerde prompt naast elkaar uit en patch activaties laag voor laag om het echte causale pad te isoleren.
+Run an A/B prompt test to record eval pass rates here.	Voer een A/B-prompttest uit om hier eval-slagingspercentages vast te leggen.
+Run and step through 33 built-in bioinformatics algorithms	Voer 33 ingebouwde bio-informatica-algoritmen uit en stap erdoorheen
+Run automatic parity check after every conversion	Voer automatische pariteitscontrole uit na elke conversie
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	Laat beide modellen over identieke kalibratietekst lopen om exacte token-voor-token-drift te meten en zwakke lagen op te sporen.
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	Voer geautomatiseerde onderzoeken in meerdere stappen uit — van hallucinatietracering tot circuitontdekking — met elke bevinding vastgelegd.
+Run multiple models side by side with RAM safety	Draai meerdere modellen naast elkaar met RAM-beveiliging
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	Voer prefix-extractie- en lidmaatschapsinferentie-probes uit om te kwantificeren of gevoelige sequenties gememoriseerd zijn.
+Run readiness checklist	Gereedheidschecklist uitvoeren
+Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	Draai gestandaardiseerde benchmarks en aangepaste evalsets lokaal, en volg tokens/sec, geheugen en nauwkeurigheid naast elkaar.
+Run the model locally with full live telemetry	Draai het model lokaal met volledige live telemetrie
+Running on 127.0.0.1:{} · {} MCP session(s)	Draait op 127.0.0.1:{} · {} MCP-sessie(s)
+Runtime Ready	Runtime gereed
+SAFETY RED-TEAM	VEILIGHEID RED-TEAM
+SARS-CoV-2 Spike	SARS-CoV-2 Spike
+SAVED ACTIVITY LOG	OPGESLAGEN ACTIVITEITENLOG
+SINGLE-NEURON PROFILE	ENKEL-NEURONPROFIEL
+SMT / Hyper-Threading	SMT / Hyper-Threading
+SMT layout	SMT-indeling
+SPARSE FEATURES	SCHAARSE FEATURES
+SPATIAL WEBXR	RUIMTELIJKE WEBXR
+SUBWORD TOKENIZER	SUBWOORD-TOKENIZER
+SVD Trim	SVD Trim
+SYMBOL INSPECTOR	SYMBOOLINSPECTOR
+SYSTEM MEMORY	SYSTEEMGEHEUGEN
+Safe Metadata & Tensor Edits	Veilige metadata- & tensorbewerkingen
+Safe file inspection — flags unsafe pickle opcodes before load	Veilige bestandsinspectie — markeert onveilige pickle-opcodes vóór laden
+Saved file	Opgeslagen bestand
+Saves ~{}% RAM	Bespaart ~{}% RAM
+Scale α={} · <1% params	Schaal α={} · <1% params
+Scan QR or enter 4-digit code	Scan QR of voer 4-cijferige code in
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Scan alle lagen × heads tegelijk om Induction-, Previous-Token-, Copy- en Sink-heads automatisch te classificeren.
+Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Scan elke gewichtstensor als een volumetrische 3D MRI-plakstapel om afwijkingen, dode kanalen en kwantisatiebanden te zien.
+Scan weights for NaNs, Infs, dead neurons & drift	Scan gewichten op NaN's, Inf's, dode neuronen & drift
+Schema:	Schema:
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	Scoor elk document token voor token om perplexiteit te berekenen en precies aan te geven waar het model vertrouwen verliest.
+Score every weight matrix on calibration text to rank error.	Scoor elke gewichtsmatrix op kalibratietekst om de fout te rangschikken.
+Scrub any moment to inspect synced views together	Scrub elk moment om gesynchroniseerde weergaven samen te inspecteren
+Search inside weights & activations by meaning	Zoek binnen gewichten & activaties op betekenis
+Searchable tensor inventory with exact shapes and byte sizes	Doorzoekbare tensorinventaris met exacte vormen en bytegroottes
+See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	Bekijk architectuurfamilie, aantal parameters, precisie-uitsplitsing, contextvenster en exact RAM-budget vóór uitvoering.
+See every prompt, tool call, cache hit & dollar spent	Bekijk elke prompt, toolaanroep, cachehit & uitgegeven dollar
+See exact KV cache, disk-mapped weights, and live context scaling.	Bekijk exacte KV-cache, op schijf gemapte gewichten en live contextschaling.
+See exactly how text splits into model tokens	Zie precies hoe tekst wordt gesplitst in modeltokens
+See which earlier words each token looks back at	Zie naar welke eerdere woorden elk token terugkijkt
+See which exact layer first recalls a fact or answer	Zie welke exacte laag als eerste een feit of antwoord ophaalt
+See which words a neuron boosts or suppresses	Zie welke woorden een neuron versterkt of onderdrukt
+See which words surprise the model most	Zie welke woorden het model het meest verrassen
+Select 1 or 2 runs from the ledger	Selecteer 1 of 2 runs uit het logboek
+Select adapter or fine-tuned model…	Selecteer adapter of gefinetuned model…
+Select folder or safetensors…	Selecteer map of safetensors…
+Selected: {}	Geselecteerd: {}
+Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	Serveer een zero-install WebXR-ruimte via lokale Wi-Fi of USB zodat elk gebaar gesynchroniseerd blijft met je desktop.
+Server offline · Localhost only	Server offline · Alleen localhost
+Shard Merge & Split	Shards samenvoegen & splitsen
+Share of positions where both models pick the exact same most-likely next token.	Aandeel posities waar beide modellen exact hetzelfde meest waarschijnlijke volgende token kiezen.
+Shared memory	Gedeeld geheugen
+Show all {} capabilities ▾	Toon alle {} mogelijkheden ▾
+Show fewer capabilities ▴	Toon minder mogelijkheden ▴
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	Toon zwevende tooltips, ⓘ helpkaarten en woordenlijst-pop-ups bij zweven over bedieningselementen of termen.
+Show hover explanations and tooltips	Zweefuitleg en tooltips tonen
+Showing first {} of {} physical cores.	Eerste {} van {} fysieke cores weergegeven.
+Side-by-Side Comparator	Zij-aan-zij vergelijker
+Side-by-side branching outputs from a single prompt	Zij-aan-zij vertakkende uitvoer vanuit één prompt
+Side-by-side streaming outputs with live tok/s telemetry	Zij-aan-zij streaming-uitvoer met live tok/s-telemetrie
+Sidebar filter → {}	Zijbalkfilter → {}
+Singular Value Spectra	Singuliere-waardenspectra
+Size Shrink	Grootteverkleining
+Smaller gap between p and q = higher fidelity & lower KL divergence.	Kleiner verschil tussen p en q = hogere getrouwheid & lagere KL-divergentie.
+Smallest footprint · lower fidelity	Kleinste voetafdruk · lagere getrouwheid
+Smooth	Vloeiend
+Source & Encoder	Bron & encoder
+Source Weights	Brongewichten
+Sparse dictionary spike view across active concepts	Schaarse woordenboek-piekweergave over actieve concepten
+Spectral Wave · FNO	Spectrale golf · FNO
+Split Shards	Shards splitsen
+Split view → {}	Gesplitste weergave → {}
+Spot attention, MLP, MoE, conv & recurrence topologies	Herken attention-, MLP-, MoE-, conv- & recurrentietopologieën
+Spot mislabeled training rows driving test-time errors	Vind verkeerd gelabelde trainingsrijen die testfouten veroorzaken
+Spot multilingual alignment and token geometry	Bekijk meertalige uitlijning en tokengeometrie
+Spot split-word glitches that confuse arithmetic or spelling	Vind gesplitste-woordfouten die rekenen of spelling verwarren
+Standard	Standaard
+Start Training →	Training starten →
+Start a Recipe Run →	Recept-run starten →
+Start an LLM Fine-tune →	LLM fine-tune starten →
+Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	Start een Recipe- of Fine-tune-run om realtime verlies, laaggradiënten, balken voor dode neuronen en voorbeeldgeneraties te streamen.
+Start screen changed	Startscherm gewijzigd
+Starter architectures	Startarchitecturen
+Starting WebXR server…	WebXR-server starten…
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio start een headless helper; HTTP verbindt direct met dit open venster. Kopiëren injecteert automatisch je actieve token.
+Step inside your AI models in VR or passthrough AR	Stap binnen in je AI-modellen in VR of passthrough-AR
+Step-by-Step Training & LoRA	Stapsgewijze training & LoRA
+Step-by-step interpretability & audit playbooks	Stapsgewijze interpreteerbaarheids- & auditplaybooks
+Step-by-step loss, learning rate, and validation metrics saved every step.	Stapsgewijs verlies, leersnelheid en validatiemetrics elke stap opgeslagen.
+Streamable HTTP · stdio: modeldive mcp	Streambare HTTP · stdio: modeldive mcp
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	Streamt tensor voor tensor rechtstreeks naar schijf — laadt nooit volledige modelgewichten in RAM.
+Stress-test jailbreaks, refusals & robustness	Stresstest jailbreaks, weigeringen & robuustheid
+Structured adversarial & prompt-injection test suites	Gestructureerde adversariële & prompt-injectietestsuites
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	Sub-3-bit maximaliseert compressie — gebruik een Importance Matrix in Geavanceerde modus.
+Supported Local Formats	Ondersteunde lokale formaten
+Supported checks:	Ondersteunde controles:
+Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	Ondersteunt CSV-, TSV-, JSONL-, Parquet-, Arrow- & HF/Kaggle-datasets
+Swap activations to prove what causes an answer	Wissel activaties om te bewijzen wat een antwoord veroorzaakt
+Sweet Spot	Sweet spot
+Sweet-spot LLM	Sweet-spot LLM
+Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights.	Wissel hierboven tussen Beginner / Gemiddeld / Expert om de uitlegdiepte aan te passen, of open een model om live gewichten te koppelen.
+Switch layers & heads to spot copy, induction, and syntax	Wissel lagen & heads om copy-, inductie- en syntaxheads te spotten
+Symplectic	Symplectisch
+Synchronized playhead drives every companion view together	Gesynchroniseerde afspeelkop stuurt elke begeleidende weergave samen aan
+Syncs live with VR / WebXR headsets in one click	Synchroniseert live met VR- / WebXR-headsets in één klik
+System Readiness	Systeemgereedheid
+TIME-SERIES REPLAY	TIJDREEKS-REPLAY
+TOKEN ATTRIBUTION	TOKENATTRIBUTIE
+TPU (Tensor Processing Unit)	TPU (Tensor Processing Unit)
+TPU + GPU Ready	TPU + GPU gereed
+TPU Matrix Array	TPU Matrix Array
+TPU Ready (v2–v6e · Coral)	TPU gereed (v2–v6e · Coral)
+TRAJECTORIES & HORIZONS	TRAJECTEN & HORIZONS
+Tags every fact as Measured, From Files, Claimed, or Missing	Labelt elk feit als Gemeten, Uit bestanden, Geclaimd of Ontbrekend
+Target device	Doelapparaat
+Target layers	Doellagen
+Target precision	Doelprecisie
+Target ready: {} · {}	Doel gereed: {} · {}
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	Geef ModelDive je doelapparaat, tijdbudget en datasetgrootte — het kiest automatisch een architectuur en recept.
+Tensor shapes, residual dims, and memory estimates are valid.	Tensorvormen, residudimensies en geheugenschattingen zijn geldig.
+Tensor → {}	Tensor → {}
+Test contrastive pairs (e.g. formal vs casual)	Test contrastieve paren (bijv. formeel vs. informeel)
+Test layer skips, temperature shifts, and token edits	Test laagoverslagen, temperature-verschuivingen en tokenbewerkingen
+Test what concepts are linearly readable per layer	Test welke concepten per laag lineair leesbaar zijn
+Test your new PEFT adapter live with zero reload	Test je nieuwe PEFT-adapter live zonder herladen
+Tetrameric heme complex	Tetramere heemcomplex
+Theme → {}	Thema → {}
+This run has no recorded nodes yet. Choose a sample trace below to explore:	Deze run heeft nog geen opgeslagen nodes. Kies hieronder een voorbeeldtrace om te verkennen:
+Tight	Krap
+Time t	Tijd t
+Tiny / 1B (LoRA)	Tiny / 1B (LoRA)
+Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	Tip: SLERP behoudt gewichtsnormen goed voor 2-modelmengingen; TIES/DARE blinken uit bij 3+ taakmodellen.
+Token Hidden x	Token verborgen x
+Token Replay & GIF Export	Token-replay & GIF-export
+Token cache savings, latency breakdown, and session cost	Tokencachebesparingen, latentie-uitsplitsing en sessiekosten
+Token → #{}	Token → #{}
+Token-to-audio timestamp alignment for Whisper & TTS	Token-naar-audiotijdstempeluitlijning voor Whisper & TTS
+Top-1 Token Match (> 95% = Crisp)	Top-1 tokenmatch (> 95% = Scherp)
+Trace end-to-end sub-networks behind a skill	Traceer end-to-end subnetwerken achter een vaardigheid
+Trace how representations evolve over time	Traceer hoe representaties evolueren in de tijd
+Trace the full layer-by-layer network graph	Traceer de volledige laag-voor-laag netwerkgraaf
+Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization.	Traceer welke top-k experts per woord activeren, spoor belastingonevenwicht op en ontdek domeinspecialisatie.
+Track entropy spikes when the model hesitates	Volg entropiepieken wanneer het model aarzelt
+Track how concepts separate as training steps progress	Volg hoe concepten scheiden naarmate trainingsstappen vorderen
+Track how weights and losses evolve across checkpoints	Volg hoe gewichten en verliezen evolueren over checkpoints
+Train BPE Tokeniser	BPE-tokeniser trainen
+Train Tokeniser	Tokeniser trainen
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	Train een aangepaste byte-level BPE tokenizer.json afgestemd op je corpus.
+Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	Train directe lineaire probes op hidden states om te meten waar sentiment, waarheidsgetrouwheid of syntaxis scheidbaar wordt.
+Train this design	Dit ontwerp trainen
+Trainable A × B (r={})	Trainbaar A × B (r={})
+Training & LoRA curves	Trainings- & LoRA-curven
+Training Blueprint & Pre-Run Check	Trainingsblauwdruk & controle vooraf
+Training hyperparameters & objectives	Trainingshyperparameters & doelstellingen
+Training std	Trainings-std
+Trains locally	Traint lokaal
+Turn discovered directions straight into steering vectors	Zet ontdekte richtingen direct om in sturingsvectoren
+Turn on headset mode	Headsetmodus inschakelen
+Two-way sync: click in VR and desktop views follow instantly	Tweerichtingssynchronisatie: klik in VR en desktopweergaven volgen direct
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	Typ een prompt en zie activaties in 3D-ruimte draaien terwijl attention-bogen en volgende-tokenkansen elke stap bijwerken.
+UNDO STACK (CLICK TO REVERT)	ONGEDAAN-MAKEN-STAPEL (KLIK OM TERUG TE DRAAIEN)
+Ubiquitin	Ubiquitine
+Ultra-Tiny	Ultra-klein
+Ultra-high 0.54 Å crystal	Ultrahoog 0,54 Å-kristal
+Undid: {}	Ongedaan gemaakt: {}
+Undo: {}	Ongedaan maken: {}
+Undo: {} (⌘Z)	Ongedaan maken: {} (⌘Z)
+UniProtKB Search	UniProtKB zoeken
+Unified Memory	Unified Memory
+Unified SoC · Shared CPU/GPU memory	Unified SoC · Gedeeld CPU/GPU-geheugen
+Units check (M, L, T)	Eenhedencontrole (M, L, T)
+Universal	Universeel
+Unknown	Onbekend
+Unrated	Niet beoordeeld
+Up to 14B (Q4_K_M) · 8B (Q8_0)	Tot 14B (Q4_K_M) · 8B (Q8_0)
+Up to 14B – 32B (QLoRA)	Tot 14B – 32B (QLoRA)
+Up to 32B (Q4_K_M) · 14B (Q8_0)	Tot 32B (Q4_K_M) · 14B (Q8_0)
+Up to 3B (Q4_K_M)	Tot 3B (Q4_K_M)
+Up to 3B (QLoRA)	Tot 3B (QLoRA)
+Up to 70B (Q4_K_M) · 32B (Q8_0)	Tot 70B (Q4_K_M) · 32B (Q8_0)
+Up to 7B (QLoRA)	Tot 7B (QLoRA)
+Up to 7B – 14B (QLoRA)	Tot 7B – 14B (QLoRA)
+Up to 8B (Q4_K_M) · 3B (Q8_0)	Tot 8B (Q4_K_M) · 3B (Q8_0)
+Upgrade sensitive tensors individually for hybrid precision	Upgrade gevoelige tensors afzonderlijk voor hybride precisie
+VISION & DIFFUSION	VISIE & DIFFUSION
+VRAM allocation	VRAM-toewijzing
+Verified copy	Geverifieerde kopie
+Verify checkpoint integrity, lineage & fingerprints	Verifieer checkpointintegriteit, herkomst & fingerprints
+Verify faithfulness with causal perturbation checks	Verifieer getrouwheid met causale perturbatiecontroles
+Very High	Zeer hoog
+Views you visit are saved automatically so you can jump back across sessions.	Weergaven die je bezoekt worden automatisch opgeslagen zodat je over sessies heen kunt terugspringen.
+Viral surface glycoprotein	Viraal oppervlakteglycoproteïne
+Viscosity ν	Viscositeit ν
+Visited	Bezocht
+Visual	Visueel
+Visual architecture studio & live costs	Visuele architectuurstudio & live kosten
+Visual gradient & weight-delta map across model layers	Visuele gradiënt- & gewichtsdelta-kaart over modellagen
+Visual patch-grid heatmap over your input image	Visuele patch-rasterheatmap over je invoerafbeelding
+Visualise Neighbor-Joining & Newick phylogenetic trees	Visualiseer Neighbor-Joining & Newick fylogenetische bomen
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	Visualiseer hoe recurrente en state-space-modellen eerdere tokens vouwen in vervallende hidden-state-matrices met vaste grootte.
+Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	Visualiseer meervoudige AI-agentruns als een live nodegraaf, speel traces opnieuw af, voer prompt A/B-tests uit en scoor evalsuites.
+Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	Visualiseer probabilistische voorspellingswaaiers, 3D-verliesbekkens en leercurven van checkpoint tot checkpoint.
+Visualize waveforms, spectrograms & speech models	Visualiseer golfvormen, spectrogrammen & spraakmodellen
+WALK-IN 3-D TOWER	INLOOP-3D-TOREN
+WEIGHT SURGERY	GEWICHTENCHIRURGIE
+WEIGHT TENSORS	GEWICHTSTENSORS
+Walk inside the entire neural network in 3-D	Loop binnen in het volledige neurale netwerk in 3D
+Walk, pinch & inspect in 3-D	Loop, knijp & inspecteer in 3D
+Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	Zie AdamW-gewichten over 40 stappen vervormen en stem LoRA-rang r / α af
+Watch Mixture-of-Experts pick specialists per token	Zie Mixture-of-Experts specialisten kiezen per token
+Watch SSM / Mamba memory states compress history	Zie SSM / Mamba-geheugentoestanden geschiedenis comprimeren
+Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	Zie tekst bij een vaste prompt verbeteren of inspecteer validatienauwkeurigheid & opgeslagen gewichten.
+Watch gradients, loss curves & representations form	Zie gradiënten, verliescurven & representaties vormen
+Watch messages pass across nodes & layers live	Zie berichten live tussen nodes & lagen stromen
+Watch tokens, attention & guesses light up live	Zie tokens, attention & gokken live oplichten
+Wave profile after 40 spectral steps	Golfprofiel na 40 spectrale stappen
+Waves & Geometry (3)	Golven & Geometrie (3)
+WebXR · Zero App Install	WebXR · Geen app-installatie
+Weight Editor recipe	Gewichtseditor-recept
+Weights stream from disk via mmap, so even oversized models can open slowly.	Gewichten streamen vanaf schijf via mmap, dus zelfs extra grote modellen openen traag.
+What-If Sampling & Norm ε	Wat-als sampling & Norm ε
+Whole-Model Mathematics	Wiskunde voor het hele model
+Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR	Werkt op Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR
+Works seamlessly on Mamba, RWKV, and hybrid models	Werkt naadloos op Mamba, RWKV en hybride modellen
+Workspace personalisation	Werkruimte-personalisatie
+Workspace settings updated	Werkruimte-instellingen bijgewerkt
+Workstation	Werkstation
+Write Cast Copy	Cast-kopie schrijven
+Write output files at given paths	Schrijf uitvoerbestanden op opgegeven paden
+Writes a standalone merged safetensors model with the LoRA adapter baked in.	Schrijft een zelfstandig samengevoegd safetensors-model met de LoRA-adapter ingebakken.
+Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	Schrijft standaard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.
+W·x + s·B·A·x	W·x + s·B·A·x
+X-Ray / Cryo-EM	Röntgen / Cryo-EM
+Zero-RAM Streaming File Pipeline	Zero-RAM streaming bestandspipeline
+Zero-calibration bitsandbytes	Zero-kalibratie bitsandbytes
+Zero-latency USB cable mode (Quest & Android XR)	Zero-latentie USB-kabelmodus (Quest & Android XR)
+e.g. 2G or 4G	bijv. 2G of 4G
+model folder or empty = auto	modelmap of leeg = auto
+needs language model	vereist taalmodel
+no key needed locally	geen sleutel nodig lokaal
+p53 Tumor Suppressor	p53 Tumorsuppressor
+pathA:0.5, pathB:0.5	pathA:0.5, pathB:0.5
+token (run)	token (run)
+vLLM / PyTorch	vLLM / PyTorch
+{} Efficiency (E)	{} Efficiency (E)
+{} GB usable	{} GB bruikbaar
+{} Low-Power (LP)	{} Low-Power (LP)
+{} Low-Rank Adapter Pipeline	{} Low-Rank Adapter-pipeline
+{} Performance (P)	{} Performance (P)
+{} Preference Alignment Pipeline	{} Preference Alignment-pipeline
+{} Standard (C)	{} Standaard (C)
+{} active	{} actief
+{} available	{} beschikbaar
+{} clusters	{} clusters
+{} cores	{} cores
+{} cores ({}T)	{} cores ({}T)
+{} cores · {} s	{} cores · {} s
+{} datasets	{} datasets
+{} free	{} vrij
+{} guide	{} gids
+{} installed · {} used · {} available right now	{} geïnstalleerd · {} gebruikt · {} nu beschikbaar
+{} of weights customised	{} van gewichten aangepast
+{} physical cores	{} fysieke cores
+{} physical cores ({} performance + {} efficiency) · {} threads	{} fysieke cores ({} performance + {} efficiency) · {} threads
+{} physical cores ({}P + {}E + {}LP) · {} threads	{} fysieke cores ({}P + {}E + {}LP) · {} threads
+{} physical cores · {} logical threads	{} fysieke cores · {} logische threads
+{} physical · {} logical threads	{} fysieke · {} logische threads
+{} shader clusters	{} shaderclusters
+{} thread(s)	{} thread(s)
+{} with {} ({}, lr={})	{} met {} ({}, lr={})
+ν = {} · exact shock residual {} (central differences)	ν = {} · exact schokresidu {} (centrale differenties)
+ν = {} · residual {} — drag Viscosity to sharpen or smooth the shock.	ν = {} · residu {} — sleep Viscositeit om de schok te verscherpen of verzachten.
+✓ All units match	✓ Alle eenheden komen overeen
+✓ Fits	✓ Past
+✕ OOM	✕ OOM
+✕ Units disagree	✕ Eenheden komen niet overeen
+✦ Auto-Recommend	✦ Auto-aanbevelen
+✦ Load Offline Demo (Protein & DNA)	✦ Offline demo laden (eiwit & DNA)
+✦ Recommend Best Design	✦ Beste ontwerp aanbevelen

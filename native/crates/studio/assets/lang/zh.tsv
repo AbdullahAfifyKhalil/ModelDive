@@ -10279,3 +10279,1003 @@ You're all set — make ModelDive yours	全部就绪——把 ModelDive 调成�
 Scroll left	向左滚动
 Scroll right	向右滚动
 Open a model file or load the instant offline demo to explore this view right away.	打开模型文件或加载即时离线演示模型，立即体验此视图。
+0% weights modified	0% 权重已修改
+1 tensor at a time	每次 1 个张量
+1. Base language model	1. 基础语言模型
+1. Data	1. 数据
+1. Network & Optimiser	1. 网络与优化器
+1. Token Embedding (h₀)	1. Token 嵌入 (h₀)
+100% private on-device streaming with token logprobs	100% 本地隐私流式输出，支持 Token 对数概率
+2. Network	2. 网络
+2. RMSNorm (x̂)	2. RMSNorm (x̂)
+2. Training Dataset	2. 训练数据集
+2. Training dataset	2. 训练数据集
+3-D SEMANTIC MAP	3D 语义图谱
+3-D Scans & Headset Sync	3D 扫描与头显同步
+3-D UMAP SPACE	3D UMAP 空间
+3-D WEIGHT MRI	3D 权重 MRI
+3-D World edit	3D 世界编辑
+3-D scene edit	3D 场景编辑
+3-D structure edit	3D 结构编辑
+3-bit fits larger models onto 8–12 GB machines; pair with an imatrix for best quality.	3-bit 可在 8–12 GB 设备上运行更大模型；搭配 imatrix 可获得最佳质量。
+3. Estimate & Monitor	3. 估算与监控
+3. Optimise	3. 优化
+3. Probe memory & speed	3. 探测内存与速度
+3. Q · K · V Projections	3. Q · K · V 投影
+4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	4-bit Hugging Face 目录，可直接用于 transformers、vLLM 和 ModelDive。
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	4-bit Q4_K_M 是日常首选 — 体积缩小约 70%，质量损失极小。
+4. Attention Mix (A · V)	4. 注意力混合 (A · V)
+4. Telemetry	4. 遥测
+5-bit balances sharp reasoning with ~3× smaller model files.	5-bit 在犀利推理能力与约 3× 体积缩减之间取得平衡。
+5. SwiGLU Feed-Forward	5. SwiGLU 前馈网络
+6-Stage Transformer Layer Walk	6 阶段 Transformer 层推演
+6-bit is ideal for coding & math models when you want extra precision.	6-bit 非常适合需要更高精度的代码与数学模型。
+6. Layer Output (y = h₀ + Δ)	6. 层输出 (y = h₀ + Δ)
+7-Step Model Design Roadmap	7 步模型设计路线图
+7-step guided wizard & auto-recommender	7 步引导式向导与自动推荐
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	8-bit Hugging Face 目录 — 适合高速 vLLM / SGLang GPU 服务部署。
+8-bit keeps almost identical outputs while cutting RAM nearly in half.	8-bit 几乎保持完全一致的输出，同时内存占用减半。
+95% CI & permutation p-values	95% 置信区间与置换检验 p 值
+A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	直接根据已记录的运行生成可发表级“方法与结果”章节，并随基准测试、探测和评估的运行自动扩展。
+ACTIVATION STEERING	激活引导
+AI 3-D	AI 3D
+AUDIO & SPECTRUM	音频与频谱
+Ablate or boost individual neurons to verify function	消融或增强单个神经元以验证功能
+Access Hub & hosted inference	访问 Hub 与托管推理
+Activation Health Monitor	激活健康监控
+Activation-aware · vLLM / TGI	激活感知 · vLLM / TGI
+Active / tok: {}	激活 / Token：{}
+Active token:	当前激活 Token：
+Adapter Blueprint & Pre-Run Check	适配器蓝图与运行前检查
+Adapter Matrix Blueprint	适配器矩阵蓝图
+Add Built-in Demo Model	添加内置演示模型
+Add case	添加案例
+Add open model	添加开放模型
+Adjust temperature, top-p, system prompt, and context	调整 temperature、top-p、系统提示词和上下文长度
+Admin	管理
+After fine-tuning completes	微调完成后
+Align DNA, RNA, or protein sequences with interactive DP tracing	通过交互式动态规划追踪比对 DNA、RNA 或蛋白质序列
+Aligned Adapter	对齐适配器
+All (13)	全部 (13)
+All architecture checks passed	全部架构检查已通过
+All cores	全部核心
+All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM.	所有待合并模型必须具有相同的层数和隐藏层维度。逐张量流式处理，笔记本内存即可合并 70B 模型。
+AlphaFold · GFP (P42212)	AlphaFold · GFP (P42212)
+AlphaFold · Hemoglobin (P68871)	AlphaFold · 血红蛋白 (P68871)
+AlphaFold · Insulin (P01308)	AlphaFold · 胰岛素 (P01308)
+AlphaFold · Spike (P0DTC2)	AlphaFold · 刺突蛋白 (P0DTC2)
+AlphaFold · p53 (P04637)	AlphaFold · p53 (P04637)
+Amino Acid Sequence	氨基酸序列
+App CPU	应用 CPU
+App memory	应用内存
+Apple GPU	Apple GPU
+Apple Silicon MLX 4-bit — ~4× smaller with unified-memory Metal acceleration.	Apple Silicon MLX 4-bit — 体积缩小约 4×，支持统一内存 Metal 加速。
+Apple Silicon native MLX 8-bit — fast Metal kernels with near-original accuracy.	Apple Silicon 原生 MLX 8-bit — 高速 Metal 内核，接近原始精度。
+Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately.	应用可逆权重编辑（层剪枝、降秩、定向消融或 LoRA 合并）并立即测试。
+Architecture Designer edit	架构设计器编辑
+Architecture Flow · {}	架构流 · {}
+Ask AI about this screen	向 AI 询问当前界面
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	询问助手 (⌘J)，实时查看提示词、工具调用、缓存命中与开销 — 或立即打开示例轨迹：
+Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · Embeddings
+Audit tensors, weights, safety & benchmark health	审计张量、权重、安全性与基准健康度
+Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	审计每个张量的数值稳定性，捕获损坏的检查点、范数爆炸或异常量化。
+Auditable provenance report for reproducible research	用于可复现研究的可审计溯源报告
+Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)	自动检测 Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) 与 Coral Edge TPU (PCIe / USB)
+Auto-grouped by evaluation type	按评估类型自动分组
+Auto-populates hardware metrics and benchmark tables	自动填充硬件指标与基准测试表
+Automated NaN, Inf, zero-row, and extreme-outlier checks	自动检查 NaN、Inf、全零行与极端异常值
+Automated calibration, red-team, and quantization checks	自动校准、红队测试与量化检查
+Automated edge-pruning circuit graph across layers	跨层自动边剪枝电路图
+Automatic RAM & VRAM pre-check prevents out-of-memory crashes	自动 RAM 与 VRAM 预检，防止内存溢出崩溃
+Automatic detection of induction & attention-sink heads	自动检测归纳头与注意力汇头
+Automatic fidelity parity check enabled after export	导出后自动启用保真度一致性检查
+Automatic k-means / HDBSCAN clustering & near-duplicate detection	自动 k-means / HDBSCAN 聚类与近重复检测
+Available now	现已可用
+B-DNA Double Helix	B-DNA 双螺旋
+BENCHMARKS & EVALS	基准测试与评估
+BLOCKS	模块
+Back (⌘[)	返回 (⌘[)
+Back to Quantise	返回量化
+Back to {} (⌘[)	返回 {} (⌘[)
+Backprop · Gradients · AdamW	反向传播 · 梯度 · AdamW
+Base FP16 / BF16 model…	基础 FP16 / BF16 模型…
+Base W	基础权重 W
+Base model (for TIES / DARE / Task)	基础模型（用于 TIES / DARE / Task）
+Base vs Tuned	基础版 vs 微调版
+Base weights ready for low-rank adapters	已就绪的低秩适配器基础权重
+Beginner-friendly walkthrough of backprop & LoRA updates	适合初学者的反向传播与 LoRA 更新分步指南
+Best everyday balance (recommended)	日常最佳平衡（推荐）
+Beta-barrel fluorescent tag	β-桶状荧光标签
+Blend two or more models with Linear, SLERP, TIES or DARE	使用 Linear、SLERP、TIES 或 DARE 融合两个或多个模型
+Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	分支提示词、调节温度、敲除层，并并排对比反事实生成结果。
+Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	分解预填充与解码延迟、内存带宽利用率及硬件上的逐层计算热点。
+Browse Datasets view →	浏览数据集视图 →
+Browse Input Model…	浏览输入模型…
+Browse all registry building blocks	浏览注册表中的所有构建模块
+Browse every tensor's shape, dtype & distribution	浏览每个张量的形状、数据类型与分布
+Browse genomic reference tracks, aligned reads & variants	浏览基因组参考轨道、比对读段与变异
+Browse model file…	浏览模型文件…
+Build from scratch	从零构建
+Built-in MMLU, GSM8K, HumanEval & custom task suites	内置 MMLU、GSM8K、HumanEval 及自定义任务套件
+Bump sensitive layers	提升敏感层精度
+Burgers shocks · Navier–Stokes · FNO	Burgers 激波 · Navier–Stokes · FNO
+Burgers' Equation · Interactive Shock Wave	Burgers 方程 · 交互式激波
+CAUSAL ATTENTION	因果注意力
+CAUSAL CIRCUITS	因果电路
+CAUSAL PATCHING	因果修补
+CLEAN & PROFILE	清洗与剖析
+CONCEPT RADAR	概念雷达
+COUNTERFACTUAL LAB	反事实实验室
+CPU CORES	CPU 核心
+CPU Compute	CPU 计算
+CPU Cores & Topology	CPU 核心与拓扑
+CPU only	仅 CPU
+Calibrated 4-bit · broad support	校准 4-bit · 广泛支持
+Captures full reproducible trace into Agent Lab & Paper Figures	将完整的可复现轨迹捕获至 Agent Lab 与论文图表
+Cast dtypes (BF16/F16/F32), split shards & edit metadata	转换数据类型 (BF16/F16/F32)、拆分分片并编辑元数据
+Cast → {}	转换 → {}
+Cast, Split & File Utilities	类型转换、拆分与文件工具
+Causal Attention	因果注意力
+Chains Logit Lens, Attention, Patching & Probes automatically	自动串联 Logit Lens、注意力、修补与探针
+Change workspace, settings & models	更改工作区、设置与模型
+Chart forecasts, loss surfaces & training dynamics	绘制预测、损失曲面与训练动态图表
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	完全离线对话或运行提示词，实时查看 Token 概率、速度 (tok/s) 与内部状态。
+Check for training-data memorisation & PII leakage	检查训练数据记忆化与 PII 泄露
+Checkpoint Resume	检查点恢复
+Chinchilla loss ~{}	Chinchilla 损失约 {}
+Choose All on the left to see every recording.	在左侧选择“全部”以查看所有记录。
+Choose ESM-2 Checkpoint Folder…	选择 ESM-2 检查点文件夹…
+Chosen vs Rejected	优选 vs 拒绝
+Clamp or silence individual features to test causality	钳位或静默单个特征以测试因果性
+Classic 76-aa regulatory fold	经典 76-aa 调控折叠
+Clean & Deduplicate	清洗与去重
+Clean Dataset	清洗数据集
+Clean vs corrupted activation restoration heatmap	正常 vs 受损激活恢复热力图
+Clear head selection	清除注意力头选择
+Clear layer selection	清除层选择
+Click Browse… above (or open a file in Datasets) to enable Estimate & Start.	点击上方的“浏览…”（或在“数据集”中打开文件）以启用“估算并开始”。
+Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.	点击上方的“浏览…”以选择 JSONL、Parquet、CSV 或文本数据集。
+Click Browse… on the left or inspect a dataset in the Datasets view first.	点击左侧的“浏览…”，或先在“数据集”视图中检查数据集。
+Click Browse… to choose a JSONL dataset file to enable Estimate & Start.	点击“浏览…”选择 JSONL 数据集文件以启用“估算并开始”。
+Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	点击“浏览…”选择本地 JSONL 文件（对话、Alpaca 或偏好对）。
+Click Open Model… on the left or grab a model from Model Zoo.	点击左侧的“打开模型…”，或从 Model Zoo 获取模型。
+Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	点击上方的“推荐最佳设计”，根据硬件预算自动调整层数、宽度、注意力头数和学习率。
+Click Refresh below to re-probe GPUs	点击下方的“刷新”以重新探测 GPU
+Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	点击上方的“开启”，通过 Wi-Fi 与 USB 启动本地加密 WebXR 房间。
+Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	点击任意数据集即可从 Hugging Face 实时流式预览前几行。许可证与大小仅供参考。
+Click any deck, head, or neuron right inside the scene	直接在场景中点击任意面板、注意力头或神经元
+Click any head to knock it out or inspect full weights	点击任意注意力头以将其敲除或查看完整权重
+Click any high-error tensor here to step its precision upward.	点击此处任意高误差张量即可向上提升其精度。
+Click any stage below to inspect its exact formula and vector values.	点击下方任意阶段以查看其精确公式与向量值。
+Click any token to jump into Attention or Logit Lens	点击任意 Token 以跳转至注意力或 Logit Lens
+Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	点击任意词语、按下“播放”或拖动温度滑块，实时观察注意力、RoPE 旋转与下一词概率的响应。
+Client name, e.g. notebook or agent	客户端名称，例如 notebook 或 agent
+Close Ask AI panel	关闭“询问 AI”面板
+Close split view	关闭分屏视图
+Color-coded subword boundaries with exact token IDs	带精确 Token ID 的彩色子词边界
+Color-coded token surprise heatmap across your text	文本 Token 惊奇度彩色热力图
+Compact	紧凑
+Compact MLX quantisation for running larger models on MacBooks.	紧凑型 MLX 量化，适用于在 MacBook 上运行更大模型。
+Compact for 8–16 GB Macs	紧凑型 · 适合 8–16 GB Mac
+Compact · fits tighter RAM	紧凑 · 适配更小内存
+Compare Latest 2 Runs	对比最近 2 次运行
+Compare Original vs Quantised	对比原始模型与量化模型
+Compare answers side by side on your eval prompts	在评估提示词上并排对比回答
+Compare attention flow across different prompts	对比不同提示词下的注意力流向
+Compare history	对比历史
+Compare intermediate denoising steps interactively	交互式对比中间去噪步骤
+Compare layer-by-layer residual stream drift per step	对比每一步的逐层残差流漂移
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	在不同量化等级与批大小下，对比本地每百万 Token 的功耗与 CO2，以及托管 API 定价。
+Compare math, code, and prose routing patterns	对比数学、代码与文本的路由模式
+Compare perplexity before and after quantization or edits	对比量化或编辑前后的困惑度
+Compare presets (click a row to apply)	对比预设（点击行即可应用）
+Compare quantised vs original token distributions (KL, top-1, PPL)	对比量化版与原始版的 Token 分布（KL、Top-1、PPL）
+Compare short-term vs long-term memory retention	对比短期与长期记忆保留能力
+Compare token efficiency across English, Arabic, and code	对比英语、阿拉伯语与代码的 Token 效率
+Compare top-5 candidate probabilities across all layers	对比所有层中的 Top-5 候选概率
+Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	将架构元数据、基准分数与健康检查整理为透明的 Markdown 模型卡，区分事实与声明。
+Compress models to GGUF, MLX, or Hugging Face quantised formats	将模型压缩为 GGUF、MLX 或 Hugging Face 量化格式
+Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation.	通过精确 SVD 重分解将现有 PEFT 适配器压缩或扩展至新的目标秩。
+Compression Blueprint & Preset Guide	压缩蓝图与预设指南
+Computation graphs · GNNs · Attention DAG	计算图 · GNN · 注意力 DAG
+Compute Engine & Accelerators	计算引擎与加速器
+Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	计算对比概念方向，并在生成过程中从 −2× 到 +2× 平滑调节引导强度。
+Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	计算加密张量哈希、检测隐藏的 pickle 载荷，并与基础模型对比行为指纹。
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	计算留一法与梯度影响分数，显示哪些提示词 Token 对所选输出产生了正面或负面影响。
+Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	对 (微调版 − 基础版) 执行截断 SVD，生成可分享或在运行时切换的紧凑 PEFT LoRA 适配器。
+Confidence bands and multi-horizon quantile fans	置信区间带与多步长分位数扇形图
+Confidence-gap membership-inference diagnostics	置信度差成员推理诊断
+Configure Recipe →	配置配方 →
+Connect model predictions back to dataset examples	将模型预测关联回数据集样本
+Connected to open model	已连接至开放模型
+Conserved Orbit · HNN	守恒轨道 · HNN
+Contacts & Mutations	接触与突变
+Context	上下文
+Context window, hidden size, heads, and vocabulary specs	上下文窗口、隐藏层维度、注意力头数与词表规格
+Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.	将任意量化 GGUF 还原为干净的 BF16 / F16 / F32 safetensors，用于微调或合并。
+Core AI (4)	核心 AI (4)
+Core {}	核心 {}
+Core {} · {} core	核心 {} · {} 核
+Crambin	海甘蓝素 (Crambin)
+Create & revoke client tokens	创建与吊销客户端令牌
+Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	在“量化”标签页创建快速 4-bit GGUF 或 MLX 基线。
+Create client token	创建客户端令牌
+Critical	严重
+Cross-entropy loss · Perplexity · KL	交叉熵损失 · 困惑度 · KL
+Curated step-by-step recipes for beginners & researchers	面向初学者与研究人员的精选分步配方
+Current	当前
+Curves & ckpts	曲线与检查点
+Custom Design	自定义设计
+DATA INFLUENCE	数据影响
+DEEP MODEL DIAGNOSTICS	深度模型诊断
+DNA double-strand break repair	DNA 双链断裂修复
+DNA repair & oncology	DNA 修复与肿瘤学
+Data Prep step	数据准备步骤
+Dataset Profile & Results	数据集剖析与结果
+Dataset audit, cleaning & BPE tokeniser	数据集审计、清洗与 BPE 分词器
+Dataset file or folder	数据集文件或文件夹
+Dataset selection changed	数据集选择已更改
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	在每个 Transformer 模块后解码残差流，观察早期猜测如何逐步聚焦为最终预测词。
+Decompose tangled neurons into clean concepts	将纠缠神经元分解为清晰概念
+DeepMind AlphaFold	DeepMind AlphaFold
+Deoxyhemoglobin	脱氧血红蛋白
+Dequantise & Re-encode	反量化并重编码
+Detected	已检测到
+Deterministic SHA-256 weight fingerprints & base-model matching	确定性 SHA-256 权重指纹与基础模型匹配
+Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt.	发现协同求解提示词的最小注意力头与 MLP 子图。
+Discover what individual MLP neurons respond to	发现单个 MLP 神经元所响应的特征
+Disk-assisted	磁盘辅助
+Display & Selection	显示与选择
+Diverging positive & negative token impact bars	正负向 Token 影响发散柱状图
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	实时拖动 Temperature、Top-k、RMSNorm ε 与残差引导 α
+Drew–Dickerson dodecamer	Drew–Dickerson 十二聚体
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	拖放任意图像或提示词，即可查看 Patch 嵌入、交叉注意力图与逐步扩散去噪过程。
+ENERGY & COST	能耗与成本
+ESM-2 Protein Language Model Studio	ESM-2 蛋白质语言模型工作室
+ESM-2 Transformer	ESM-2 Transformer
+EVIDENCE MODEL CARD	循证模型卡
+EXL2 measures every block to allocate extra bits where accuracy matters most.	EXL2 会测量每个模块，在精度最关键处分配更多比特。
+Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	每次记录的运行都会保留其数据集、超参数与 PEFT 适配器路径。
+Each transformer block	每个 Transformer 模块
+Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	在不触及原始权重值的情况下，编辑 GGUF 对话模板、模型元数据键，或剥离/重命名张量。
+Edit prompts, weights & sampling to test what-ifs	编辑提示词、权重与采样参数以测试假设情景
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	编辑、布局切换、设置更改与配方步骤均记录在此，用于撤销 / 重做。
+Elevated	偏高
+Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	将文本、表格或图像嵌入交互式 3D UMAP/PCA 聚类，快速发现重复项、异常值与标签噪声。
+Embedding spaces · RMSNorm · Steering	嵌入空间 · RMSNorm · 引导
+Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	只需启用一次开发者模式；ModelDive 会自动转发 adb — 在头显中打开 http://localhost:47801。
+End-to-End Training Pipeline	端到端训练流水线
+Entry	条目
+Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	估算目标设备上的 RAM/VRAM 适配情况，并生成开箱即用的本地服务、Docker 或边缘部署方案。
+Estimate power draw, carbon footprint & cloud cost	估算功耗、碳足迹与云端成本
+Estimate probes memory & ms/step; Start switches straight to the Live Monitor.	“估算”会探测内存与单步耗时；“开始”会直接切换至实时监控。
+Estimate runs 1 forward + backward step ({} steps planned) and checks your {} RAM guard.	“估算”将运行 1 次前向 + 反向传播步骤（计划 {} 步）并检查 {} 内存保护阈值。
+Estimated 4-bit (Q4_K_M) fit & generation speed at 4K context on this machine.	本机在 4K 上下文下 4-bit (Q4_K_M) 适配情况与生成速度预估。
+Eval set name	评估集名称
+Eval sets	评估集
+Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side.	每次配方与微调运行都会自动记录于此，包含损失曲线、验证指标与已保存检查点，便于并排对比实验。
+Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	每次训练、量化、基准测试或扫描都会自动捕获，便于回溯、对比与导出。
+Exact	精确
+Exact & fuzzy verbatim extraction testing	精确与模糊逐字提取测试
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	精确激活参数、每 Token KV 字节数以及 1K / 32K 上下文 FLOPs
+Exact per-tensor histograms, NaN/Inf scans, and norms	精确逐张量直方图、NaN/Inf 扫描与范数
+Exact tensor dimensions and parameter counts per block	每个模块的精确张量维度与参数量
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	精确吞吐量 (tok/s)、首 Token 延迟与内存遥测
+Exceeds	超出
+Exceeds RAM	超出内存
+Execute inference & jobs	执行推理与作业
+Execution	执行
+Expected format for this family	该模型家族的预期格式
+Experiment Ledger & Side-by-Side Comparator	实验台账与并排对比器
+Experiment Ledger (pick up to 2)	实验台账（最多选 2 项）
+Expert utilization heatmap & dead-expert alerts	专家利用率热力图与死专家告警
+Explore Cora, MUTAG, and custom graph checkpoints	探索 Cora、MUTAG 及自定义图检查点
+Explore Model Zoo	探索 Model Zoo
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	探索包含嵌入、注意力头、MLP 与实时激活升降梯的完整空间塔 — 亦支持 VR/AR。
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	探索 AI 模型的计算原理 — 交互式公式、逐步层数学、核心概念与物理信息网络。
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	逐步探索微调如何更新权重子空间、偏移 Token 概率并重塑内部几何结构。
+Explore how the model groups concepts in space	探索模型如何在空间中组织概念
+Explore next	接下来探索
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	探索稀疏自编码器 (SAE) 特征激活，清晰分离每个 Token 的单义概念。
+Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	探索语音转文本对齐、神经文本转语音梅尔帧，或实时将模型激活声化。
+Export PyTorch	导出 PyTorch
+Export a merged checkpoint or Q8_0 GGUF file	导出合并检查点或 Q8_0 GGUF 文件
+Export audio clips and spectral diagnostics	导出音频片段与频谱诊断
+Export interactive HTML replays, animated GIFs, CSV & JSON	导出交互式 HTML 回放、GIF 动图、CSV 与 JSON
+Export modified checkpoints to GGUF or Safetensors	将修改后的检查点导出为 GGUF 或 Safetensors
+Export publication-grade plots and tables	导出发表级图表与数据表
+Export reproducible scores straight to Paper Figures	将可复现分数直接导出至论文图表
+Export standalone HTML replays or inspect live 3-D curves inside VR / AR.	导出独立 HTML 回放或在 VR / AR 中查看实时 3D 曲线。
+Export statistically sound tables straight to Paper mode	将统计严谨的表格直接导出至论文模式
+Exportable CLI, Docker & Ollama-ready run commands	可导出的 CLI、Docker 与 Ollama 就绪运行命令
+Extract concept vectors from positive & negative examples	从正负样本中提取概念向量
+FNO rollout	FNO 推演
+Fast	快速
+Fast & balanced (recommended)	快速均衡（推荐）
+Fast NVIDIA Hopper/Ada · high fidelity	高速 NVIDIA Hopper/Ada · 高保真
+Fast pairs rotate further with m	高频对随 m 旋转更快
+Fidelity Comparison Setup	保真度对比设置
+File Byte Map	文件字节映射
+File Metadata ({} keys)	文件元数据（{} 个键）
+Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time.	筛选检查点中的所有权重矩阵、对比参数规模，并实时绘制数值直方图。
+Filter noisy rows, remove duplicates & write train.jsonl / val.jsonl.	过滤噪声行、移除重复项并写入 train.jsonl / val.jsonl。
+Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'.	查找针对“诚实”、“Python”或“首都”等任意概念激活的层、注意力头、神经元与特征。
+Fine-tune LLM →	微调 LLM →
+Fine-tuned	已微调
+Fits comfortably	轻松适配
+Fly slice-by-slice through neural weights in 3-D	逐切片飞越 3D 神经网络权重
+Fly through your dataset as a 3-D point cloud	以 3D 点云形式漫游数据集
+Focus entropy H = {} nats	聚焦熵 H = {} nats
+Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	将低秩 PEFT 适配器 (B × A) 直接折叠进基础权重 W，使合并后的模型随处运行且零推理开销。
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	在统一时间轴上追踪每个生成 Token 的隐藏状态速度、熵值与层置信度。
+Forward (⌘])	前进 (⌘])
+Forward FLOPs	前向 FLOPs
+Forward to {} (⌘])	前进至 {} (⌘])
+Fourier Modes	傅里叶模态
+Free now	当前可用
+Frozen Base (4-bit)	冻结基础模型 (4-bit)
+Frozen Base W	冻结基础权重 W
+Frozen Reference	冻结参考模型
+Full 3-D architectural tower from input to logits	从输入到 logits 的完整 3D 架构塔
+Full float	全精度浮点
+Full layer × head grid with instant pattern thumbnails	完整层 × 注意力头网格，附带即时模式缩略图
+Full precision	全精度
+Full undo/redo pipeline that exports to standalone pandas code	支持完整撤销/重做流水线，可导出为独立 pandas 代码
+GFP Fluorophore	GFP 荧光基团
+GGUF / Safetensors	GGUF / Safetensors
+GGUF or safetensors file/folder…	GGUF 或 safetensors 文件/文件夹…
+GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	GGUF 量化张量将被反量化；safetensors 将被重新编码。指定分片文件夹可合并分片，或在“高级”中设置分片大小以拆分。
+GPU + Neural Ready	GPU + 神经网络引擎就绪
+GPU ACCELERATOR	GPU 加速器
+GPU Accelerated	GPU 加速
+GPU Compute Cores	GPU 计算核心
+GPU load	GPU 负载
+GPU · DEDICATED	GPU · 独立显卡
+GPU · UNIFIED	GPU · 统一内存
+GRAPH & NETWORK	图与网络
+GUIDED WORKFLOWS	引导式工作流
+Generate a verified, measurement-backed Model Card	生成经过验证、有实测数据支撑的模型卡
+Generate verifiable privacy summaries for Model Cards	为模型卡生成可验证的隐私摘要
+Generations, Confusion & Checkpoints	生成结果、混淆矩阵与检查点
+Go back (⌘[)	后退 (⌘[)
+Go forward (⌘])	前进 (⌘])
+Go to Fidelity	前往保真度
+Goal-Based Architecture Recommender	基于目标的架构推荐器
+Gold-standard causal proof for mechanistic interpretability	机制可解释性的黄金标准因果证明
+Guardian of the genome	基因组守护者
+HEAD SPECIALISATION	注意力头特化
+HTTP	HTTP
+HTTPS	HTTPS
+Half float	半精度浮点
+Hamiltonian NNs · Energy conservation	哈密顿神经网络 · 能量守恒
+Hardware Fit & Training Time	硬件适配与训练时长
+Hardware memory & throughput sizing across GPUs and CPUs	跨 GPU 与 CPU 的硬件内存及吞吐量评估
+Hardware roofline comparison against your CPU/GPU peak	与 CPU/GPU 峰值的硬件屋顶线对比
+Hardware-accelerated compute active	硬件加速计算已启用
+Head → {}	注意力头 → {}
+Headset mode off · No app install needed	头显模式已关闭 · 无需安装应用
+Healthy	健康
+Heat Flow · PINN	热流 · PINN
+Heat PINNs · Softmax Boltzmann temp	热传导 PINN · Softmax 玻尔兹曼温度
+Hemoglobin Beta	血红蛋白 β 链
+High Quality	高质量
+High fidelity · great for coding	高保真 · 适合代码任务
+High-Speed	高速
+Higher chosen reward	更高优选奖励
+Highlight weight outliers, rank structure, and sparsity	高亮权重异常值、秩结构与稀疏度
+History — visited views, actions & runs	历史记录 — 已访问视图、操作与运行
+History — visited views, actions & saved runs (⇧⌘H)	历史记录 — 已访问视图、操作与已保存运行 (⇧⌘H)
+Hot-swap in Chat	在对话中热切换
+Hover explanations	悬停解释
+Hover explanations → Off	悬停解释 → 关闭
+Hover explanations → On	悬停解释 → 开启
+How Fidelity Verification Works	保真度验证原理
+How neural networks learn laws of physics (heat flow, waves, energy conservation) instead of just memorising training points. Drag Time or Viscosity to test each law live.	了解神经网络如何学习物理定律（热流、波动、能量守恒）而非死记训练点。拖动时间或粘滞系数以实时测试每条定律。
+How to connect in 3 steps	3 步快速连接指南
+How to get started	如何开始
+Human Insulin	人胰岛素
+Hybrid cores	混合核心
+Idle	空闲
+Import Claude Code or OpenTelemetry traces in one click	一键导入 Claude Code 或 OpenTelemetry 轨迹
+Input File	输入文件
+Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	查看 3D AlphaFold 与 PDB 结构、比对 DNA/蛋白质序列、探索系统发育树并浏览基因组 — 100% 本地运行。
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	检查 BPE / WordPiece 合并、Token ID、字节效率，以及数字、代码与非英语文本等边界情况。
+Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	检查图神经网络、推荐系统以及逐边传播的实时层激活。
+Inspect ViT, CLIP, VLM, and diffusion trajectories	检查 ViT、CLIP、VLM 与扩散模型轨迹
+Inspect any generated token in Attention or Logit Lens	在注意力或 Logit Lens 中检查任意生成 Token
+Inspect document lengths, exact/near duplicates, scripts & token count.	检查文档长度、精确/近重复项、文字脚本与 Token 数。
+Inspect each node's causal contribution interactively	交互式检查每个节点的因果贡献
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	检查流经开放模型的每个模块、残差跳跃连接、归一化与张量形状。
+Inspect every spec & parameter at a glance	一览所有规格与参数
+Inspect feature co-occurrence and polysemanticity	检查特征共现与多义性
+Inspect image patches, vision attention & denoising	检查图像 Patch、视觉注意力与去噪过程
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	检查每一层与注意力头的交互式注意力热力图及 Token 间连弧。
+Inspect internal layers where refusal decisions fire	检查触发拒绝决策的内部层
+Inspect live 3-D curves directly inside VR / WebXR headsets	直接在 VR / WebXR 头显中查看实时 3D 曲线
+Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	检查缺失值、过滤异常值、去重行，并将每一步导出为干净的可复现 Python 配方。
+Inspect model, views & snapshots	检查模型、视图与快照
+Inspect node embeddings, neighborhood weights, and scores	检查节点嵌入、邻域权重与分数
+Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	检查原始张量分布、数值健康度、量化保真度、隐私风险与基准分数。
+Inspect symbol:	检查符号：
+Instant column histograms, nulls, and data-quality checks	即时列直方图、空值与数据质量检查
+Instant memory-fit check for your CPU and GPU	针对您 CPU 与 GPU 的即时内存适配检查
+Instant pass/warn/fail scorecard across the model	跨模型的即时通过/警告/失败评分卡
+Instantly see exact improvements in val_loss, accuracy, speed, and step count.	即时查看 val_loss、准确率、速度与步数的精确改进。
+Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	交互式 3D 分子查看器、AlphaFold pLDDT、PAE 与接触图
+Interactive 3-D orbit over semantic concept neighborhoods	围绕语义概念邻域的交互式 3D 轨道漫游
+Interactive 3-D volumetric scan through every layer	贯穿每一层的交互式 3D 体积扫描
+Interactive Reference Transformer · Click any block or coloured symbol	交互式参考 Transformer · 点击任意模块或彩色符号
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	交互式单步沙盒 · 4-Token Transformer 层
+Interactive block hierarchy from embeddings to output head	从嵌入层到输出头的交互式模块层级结构
+Interactive causal attention heatmap with live hover weights	带实时悬停权重的交互式因果注意力热力图
+Interactive live strength slider with instant output diff	带即时输出差异的交互式实时强度滑块
+Interactive node-edge message-passing animation	交互式节点-边消息传递动画
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	针对每个 ModelDive 界面的交互式演练、核心概念与快速步骤 — 按您的水平量身定制。
+Issued tokens ({})	已签发令牌 ({})
+Jump straight into Datasets 3-D or Data Prep to clean	直接跳转至 3D 数据集或数据准备进行清洗
+KL Divergence (< 0.05 = Excellent)	KL 散度 (< 0.05 = 优秀)
+KV-cache growth curve across long context lengths	长上下文长度下的 KV 缓存增长曲线
+Keep most tensors small (4-bit) while upgrading only the sensitive ones	保持大多数张量小巧 (4-bit)，仅升级敏感张量精度
+Key concepts	核心概念
+LATENCY PROFILER	延迟剖析器
+LAYER GRAPH	层图谱
+LAYER-BY-LAYER ODDS	逐层概率
+LEARNING DYNAMICS	学习动态
+LINEAR PROBES	线性探针
+LIVE AGENT DAG	实时智能体 DAG
+LIVE INFERENCE	实时推理
+LIVE NEURAL GALAXY	实时神经星系
+LLM Fine-tune Studio	LLM 微调工作室
+LLM tok/s ceiling	LLM tok/s 上限
+LOCAL DEPLOYMENT	本地部署
+LaTeX	LaTeX
+Language → {}	语言 → {}
+Lasso any cluster to inspect, export, or clean in Data Prep	套索选择任意聚类以在“数据准备”中查看、导出或清洗
+Layer Gradient & Update Heatmaps	层梯度与更新热力图
+Layer drop, SVD rank compression & abliteration tools	丢层、SVD 降秩压缩与去拒绝化工具
+Layer → {}	层 → {}
+Layer-by-layer held-out probe accuracy with 95% CI	带 95% 置信区间的逐层留出探针准确率
+Layout → Advanced	布局 → 高级
+Layout → Simple	布局 → 简洁
+Learning guides → Off	学习指南 → 关闭
+Learning guides → On	学习指南 → 开启
+Learns preference margin	学习偏好边界
+Live Math Lab	实时数学实验室
+Live Merge Topology	实时合并拓扑
+Live RAM breakdown	实时内存分布
+Live SVD decay curves and effective rank of attention matrices W_Q and W_O	注意力矩阵 W_Q 与 W_O 的实时 SVD 衰减曲线与有效秩
+Live Telemetry Ready	实时遥测就绪
+Live Training Monitor	实时训练监控
+Live attention beams connecting context to each guess	将上下文连接至每个猜测的实时注意力光束
+Live comparison of Physics-Informed Neural Networks (PINN), Fourier Neural Operators (FNO), Hamiltonian Networks (HNN), and Burgers' exact viscous shock.	实时对比物理信息神经网络 (PINN)、傅里叶神经算子 (FNO)、哈密顿网络 (HNN) 与 Burgers 精确粘性激波。
+Live loss, gradient ∂L/∂z, momentum update, and quantisation SQNR in dB	实时损失、梯度 ∂L/∂z、动量更新与量化 SQNR (dB)
+Live min/max, mean, std-dev & outlier histograms	实时极小/极大值、均值、标准差与异常值直方图
+Live monitor	实时监控
+Live node-and-wire trace of prompts, models, tools & verdicts	提示词、模型、工具与判定的实时节点连线轨迹
+Live pace changed	实时步频已更改
+Live router probability paths from tokens to top-k experts	从 Token 到 Top-k 专家的实时路由器概率路径
+Live scrolling waveform & mel-spectrogram visualization	实时滚动波形与梅尔频谱图可视化
+Live state norm & decay half-life per recurrent channel	每个循环通道的实时状态范数与衰减半衰期
+Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	高达 100K+ 行的实时流式 PCA、UMAP 与 t-SNE 投影
+Live system telemetry, GPU accelerators, memory bandwidth, and local AI model capacity on this computer.	本机实时系统遥测、GPU 加速器、内存带宽与本地 AI 模型容量。
+Live · {} · {} watching	直播中 · {} · {} 人观看
+LoRA & alignment	LoRA 与对齐
+LoRA A, B	LoRA A, B
+LoRA Adapter Toolkit	LoRA 适配器工具箱
+LoRA B·A	LoRA B·A
+Load	加载
+Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live.	同时加载多个检查点、发送同一提示词，并实时对比速度、质量与 KV 缓存。
+Loaded: {}	已加载：{}
+Local AI Model Capacity	本地 AI 模型容量
+Local fine-tuning	本地微调
+Local vs cloud API break-even cost calculator	本地 vs 云端 API 盈亏平衡成本计算器
+Local-First Molecular & Genomics Studio	本地优先的分子与基因组学工作室
+Log₁₀ gradient norms and Δw/w ratios across every layer over time.	跨时间每一层的 Log₁₀ 梯度范数与 Δw/w 比率。
+Loss & Validation Curves	损失与验证曲线
+Lossless	无损
+MEMORY BANDWIDTH	内存带宽
+MEMORY HEALTH	内存健康度
+MODEL BLUEPRINT	模型蓝图
+MOE ROUTER	MoE 路由器
+Mamba SSMs · RNNs · Diffusion ODEs	Mamba SSM · RNN · 扩散 ODE
+Map every attention head's role across all layers	映射所有层中每个注意力头的角色
+Markdown	Markdown
+Mass conserved: {} → {} (40 steps)	质量守恒：{} → {}（40 步）
+Max shard size (optional)	最大分片大小（可选）
+Measure Fidelity	测量保真度
+Measure accuracy, speed & reasoning on real tasks	在真实任务上测量准确率、速度与推理能力
+Measure cosine similarity and nearest-neighbor words	测量余弦相似度与最近邻词
+Measure faithfulness vs sparsity of discovered subgraphs	测量已发现子图的保真度 vs 稀疏度
+Measure fidelity	测量保真度
+Measure which input words drove the final answer	测量哪些输入词主导了最终回答
+Measurements captured on this machine	本机采集的实测数据
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	测量量化后的下一 Token 概率分布相对全精度模型的偏离程度。
+Memory & Speed Breakdown	内存与速度分解
+Memory budget: {} / {} committed · {} free now	内存预算：{} / {} 已提交 · 当前空闲 {}
+Memory guard	内存保护
+Merge & GGUF	合并与 GGUF
+Merge Models	合并模型
+Merge algorithm	合并算法
+Merge, extract, or resize PEFT LoRA adapters	合并、提取或调整 PEFT LoRA 适配器大小
+Merged	已合并
+Merged W'	合并权重 W'
+Merged safetensors path…	合并后的 safetensors 路径…
+Metabolic peptide hormone	代谢肽类激素
+Metric Comparison	指标对比
+Metric Delta Diffs	指标差值对比
+Mixed-Bit	混合精度比特
+Model MRI 3-D edit	模型 MRI 3D 编辑
+Model Merge Recipe	模型合并配方
+ModelDive	ModelDive
+ModelDive CPU	ModelDive CPU
+Modify	修改
+Multi-core SIMD CPU compute	多核 SIMD CPU 计算
+NPU Compute Array	NPU 计算阵列
+NUMERICAL HEALTH	数值健康度
+Near-Lossless	近无损
+Near-lossless Apple Silicon	近无损 Apple Silicon
+Near-lossless · largest	近无损 · 体积最大
+Nearest-neighbor & influence matching against your dataset	与数据集进行最近邻与影响力匹配
+Network & Training Recipe	网络与训练配方
+Neural Engine Array	神经网络引擎阵列
+Next-token sampling · Top-k · Routing	下一 Token 采样 · Top-k · 路由
+Next-word odds after "{}"	“{}”后的下一词概率
+No data open yet	尚未打开数据
+No dataset mapped yet	尚未映射数据集
+No dedicated GPU detected — running on multi-core CPU SIMD.	未检测到独立 GPU — 正在多核 CPU SIMD 上运行。
+No discrete or integrated GPU detected; inference runs on CPU SIMD.	未检测到独立或集成 GPU；推理将在 CPU SIMD 上运行。
+No extra models loaded yet	尚未加载额外模型
+No gradient updates	无梯度更新
+No language model open yet	尚未打开语言模型
+No recorded measurements yet	尚无实测记录
+No recordings match this filter	没有符合此筛选条件的记录
+No test cases yet — click + Add case above to build your eval suite.	尚无测试用例 — 点击上方的“+ 添加案例”以构建评估套件。
+Node Pipeline edit	节点流水线编辑
+Non-destructive weight edits with live before/after diff	无损可逆权重编辑，支持实时前后对比
+None attached	未附加
+Normal	正常
+Not detected	未检测到
+Nothing to redo (⇧⌘Z)	无可重做项 (⇧⌘Z)
+Nothing to undo (⌘Z)	无可撤销项 (⌘Z)
+Nudge behavior live without retraining a single weight	无需重训任何权重即可实时微调模型行为
+Observe how steering shifts probabilities across layers	观察引导如何在各层间偏移概率
+One AdamW Training Step	单步 AdamW 训练
+One-click OpenAI-compatible local endpoint & MCP launch	一键启动兼容 OpenAI 的本地端点与 MCP 服务
+One-click export to clean Markdown for Hugging Face	一键导出为适用于 Hugging Face 的整洁 Markdown
+One-click jump into Model MRI or Edit surgery	一键跳转至模型 MRI 或手术编辑
+Open 3-D Structure studio & pLDDT viewer	打开 3D 结构工作室与 pLDDT 查看器
+Open Ask AI panel	打开“询问 AI”面板
+Open Benchmark	打开基准测试
+Open Datasets 3-D	打开 3D 数据集
+Open Fine-Tune & Train	打开微调与训练
+Open Model (Full)	打开模型（完整）
+Open Model Zoo	打开 Model Zoo
+Open Model…	打开模型…
+Open Quantise & Convert	打开量化与转换
+Open a language model above to enable Estimate & Start.	在上方打开语言模型以启用“估算并开始”。
+Open a language model and pick a dataset file to enable Estimate & Start.	打开语言模型并选择数据集文件以启用“估算并开始”。
+Open a local GGUF / safetensors model or grab one from Model Zoo.	打开本地 GGUF / safetensors 模型或从 Model Zoo 获取。
+Open a model file or folder (⌘O)	打开模型文件或文件夹 (⌘O)
+Open a model to unlock {}	打开模型以解锁 {}
+Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	打开文本模型，直接在权重、归一化、采样参数与 LoRA 适配器上运行实时假设干预。
+Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	打开任意本地模型以计算精确参数公式、FLOPs、权重频谱与雅可比敏感度。
+Open local bio files & browse AlphaFold DB, RCSB PDB, and UniProtKB	打开本地生物文件并浏览 AlphaFold DB、RCSB PDB 与 UniProtKB
+Open your headset's browser, scan the QR code, or type the short local URL.	打开头显浏览器、扫描二维码或输入本地短网址。
+Opens with any model	支持任意模型打开
+Operation	操作
+Optimisation & Info (2)	优化与信息 (2)
+Optimiser · Batch	优化器 · 批大小
+Original full-precision model…	原始全精度模型…
+Original model files are never modified in place — ModelDive always writes a clean copy.	原始模型文件绝不会被原地修改 — ModelDive 始终写入干净的副本。
+Original p(token)	原始 p(token)
+Other apps & OS	其他应用与系统
+Other apps use most RAM — close tabs for big models	其他应用占用了大部分内存 — 运行大模型请关闭多余标签页
+Output File	输出文件
+Output folder…	输出文件夹…
+Output format	输出格式
+Output path…	输出路径…
+Output: {}	输出：{}
+Overlay Loss Curves	叠加损失曲线
+Oxygen transport globin	氧转运珠蛋白
+PARALLEL ENGINES	并行引擎
+PDB · 1BNA (DNA Helix)	PDB · 1BNA (DNA 双螺旋)
+PDE Residual	PDE 残差
+PDE collocation residuals, exact Fourier mode decay R_k, symplectic leapfrog vs explicit Euler energy drift, and dimensional homogeneity verification.	PDE 配点残差、精确傅里叶模态衰减 R_k、辛蛙跳法 vs 显式欧拉法能量漂移，以及量纲齐次性验证。
+PDE error map (x vs t)	PDE 误差图 (x vs t)
+PEFT safetensors	PEFT safetensors
+PERPLEXITY SCAN	困惑度扫描
+PINN net	PINN 网络
+PRIVACY AUDIT	隐私审计
+PROCESSOR	处理器
+PROVENANCE & TRUST	溯源与可信度
+PUBLICATION TABLES	发表级数据表
+Package & serve this model anywhere cleanly	整洁打包并随时随地部署此模型
+Parameter & FLOP equations	参数与 FLOP 方程
+Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	参数与精度占用分布（FP16、BF16、Q4_K）
+Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet、CSV、JSONL 或纯文本 · 右侧输入框限制行数
+Patch Header	修补文件头
+Pause, resume, or unload any model independently	独立暂停、恢复或卸载任意模型
+Peak activation trace across your prompt tokens	跨越提示词 Token 的峰值激活轨迹
+Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	峰值内存带宽决定了本地 LLM 生成速度 (tok/s) 的理论上限。
+Peak {}	峰值 {}
+Peak {} GB	峰值 {} GB
+Peak {}%	峰值 {}%
+Per-Tensor Mixed Precision Tuner	逐张量混合精度调优器
+Per-Tensor Sensitivity Map	逐张量敏感度图谱
+Per-block compression error, speed (tok/s), and perplexity traces.	逐模块压缩误差、速度 (tok/s) 与困惑度轨迹。
+Per-layer compute & memory-bandwidth bottleneck breakdown	逐层计算与内存带宽瓶颈分解
+Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	逐层均值、离散度与死神经元 (≤ 0) 告警条。
+Per-layer weight norm & dynamic range diagnostics	逐层权重范数与动态范围诊断
+Permissions & scopes	权限与作用域
+Permutation & control-baseline p-value verification	置换与对照基线 p 值验证
+Phylogenetic Tree (Neighbor-Joining / Newick)	系统发育树（邻接法 / Newick）
+Physics & Symmetry (4)	物理与对称性 (4)
+Physics-Informed AI Lab	物理信息 AI 实验室
+Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas.	在左侧选择运行 A 与运行 B 以叠加其损失曲线并查看精确指标差值。
+Pick a local safetensors folder or .gguf file above	在上方选择本地 safetensors 文件夹或 .gguf 文件
+Pick a model to inspect exact per-tensor sizes and memory estimates.	选择模型以查看精确的逐张量大小与内存估算。
+Pick any two runs (A vs B) to plot training & validation curves on the same axes.	选择任意两次运行（A vs B），在同一坐标系上绘制训练与验证曲线。
+Pinpoint prompt phrases that cause wrong answers	精准定位导致错误回答的提示词短语
+Pinpoint the exact layer & token that flips the answer	精准定位翻转答案的精确层与 Token
+Pinpoint where every millisecond & megabyte goes	精准定位每一毫秒与每一兆字节的去向
+Pinpoint where hallucinations or late flips happen	精准定位幻觉或后期语义翻转发生的位置
+Plenty of headroom for local models	本地模型余量充足
+Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.	将输入指向多分片文件夹以合并分片，或在高级模式中输入分片上限（如 4G）。
+Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally.	指向任意本地 ESM-2 safetensors 文件夹 (config.json、model.safetensors、vocab.txt) — 100% 本地运行。
+Point, pinch, scale, and walk around live 3-D neural towers	指向、捏合、缩放并漫步于实时 3D 神经塔周围
+Policy + LoRA (r={})	策略 + LoRA (r={})
+Predict residue contacts & mutational effects with ESM-2	使用 ESM-2 预测残基接触与突变效应
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	按“进入 VR 或 AR”。扳机/捏合选择层与 Token；左手摇杆移动，右手摇杆转向。
+Probe Statistics	探针统计信息
+Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	使用对抗性提示词、边界测试与一致性检查探测模型，在部署前评估安全性。
+Profile a real model on this hardware	在当前硬件上剖析真实模型性能
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	剖析任意神经元在各 Token 上的激发模式、最高激活上下文以及对输出词的下游影响。
+Profile, clean & export repeatable data recipes	剖析、清洗并导出可复现的数据配方
+Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	将词表与隐藏状态投影到 3D 空间，使同义词、主题与类比形成可导航聚类。
+Projection & Clustering	投影与聚类
+Prompt Pair	提示词对
+Prompt input…	提示词输入…
+Prompt updated	提示词已更新
+Proteins	蛋白质
+Prune, ablate, merge or patch weights cleanly	干净地剪枝、消融、合并或修补权重
+Q4_K / Q8_0 / FP16 · Numerical stability	Q4_K / Q8_0 / FP16 · 数值稳定性
+Q4_K · Q8_0 · FP16 · BF16	Q4_K · Q8_0 · FP16 · BF16
+QuIP# uses Hadamard rotations + E8 lattice coding for 2-bit GPU compression.	QuIP# 使用 Hadamard 旋转与 E8 格点编码实现 2-bit GPU 压缩。
+Quality Audit	质量审计
+Quantify probability divergence on every branch	量化每个分支上的概率散度
+Quantisation & Benchmarks	量化与基准测试
+Quantisation preset	量化预设
+Quantise a model	量化模型
+Quantised .gguf / MLX / HF model…	已量化的 .gguf / MLX / HF 模型…
+Quantised model to verify…	待验证的量化模型…
+Quantised q(token)	量化版 q(token)
+Quantization savings preview for Q4, Q8 & FP16	Q4、Q8 与 FP16 量化体积节省预览
+Query any PDB or UniProt ID	查询任意 PDB 或 UniProt ID
+RAM nearly full — prefer 4-bit or smaller models	内存接近上限 — 建议优先选用 4-bit 或更小模型
+RECURRENT STATE	循环状态
+REDO STACK	重做栈
+RESIDUAL TRAJECTORY	残差轨迹
+REST · Bearer token	REST · Bearer 令牌
+RNA-guided endonuclease	RNA 引导内切核酸酶
+Rank layers and neurons by cosine match to your concept	按与目标概念的余弦匹配度排列层与神经元
+Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers.	按 RMS 误差对每个注意力与 MLP 权重矩阵排序，便于混合精度保护薄弱层。
+Raw	原始数据
+Read the model's evolving guess at every layer	读取模型在每一层持续演变的预测猜测
+Ready to export	准备就绪可导出
+Ready to train checklist	训练前就绪检查清单
+Ready without a model	无需模型即可就绪
+Ready: {}	已就绪：{}
+Real scaling pilot runs & LR sweeps	真实缩放试运行与学习率扫描
+Real-time 3-D constellation of every generated token	每个生成 Token 的实时 3D 星象图
+Real-time power & energy per thousand generated tokens	每千个生成 Token 的实时功耗与能耗
+Real-time training loss, validation evals, and cosine/linear LR schedule.	实时训练损失、验证评估以及余弦/线性学习率调度。
+Recent pass rates	近期通过率
+Record activations across tokens and export animated heatmaps	跨 Token 记录激活并导出动态热力图
+Record smooth fly-through videos for talks & papers	为演讲与论文录制平滑的漫游视频
+Recorded Runs	已记录的运行
+Recorded automatically when you run	运行时自动记录
+Redid: {}	已重做：{}
+Redo: {}	重做：{}
+Redo: {} (⇧⌘Z)	重做：{} (⇧⌘Z)
+Refusal rate, leakage & consistency scoring breakdown	拒绝率、泄露率与一致性评分分解
+Rename / Strip	重命名 / 剥离
+Replay & scrub every run as it formed over time	按时间形成过程回放并拖拽查看每次运行
+Reproducible Recipes	可复现配方
+Reproducible measurements ready for Paper Figures	可直接用于论文图表的可复现测量结果
+Requirement: matching architecture	要求：架构匹配
+Resized	已调整大小
+Result Tables	结果数据表
+Results save automatically to Paper Figures & Compare	结果将自动保存至“论文图表”与“对比”
+Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	检索嵌入与梯度和任意模型输出或失败案例最强烈对齐的数据集行。
+RoPE Rotation	RoPE 旋转
+RoPE relativity · E(3) molecular GNNs	RoPE 相对性 · E(3) 分子 GNN
+RoPE · Audio STFT · Neural Operators	RoPE · 音频 STFT · 神经算子
+Rolling out the spectral operator and Hamiltonian orbits	推演谱算子与哈密顿轨道
+Run (bf16): {}	运行 (bf16)：{}
+Run Audit	运行审计
+Run LoRA Job	运行 LoRA 作业
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	在 ModelDive 任意位置运行基准测试、生成测试或线性探针 — 每个数值都会自动以格式化表格、LaTeX 与 Markdown 形式出现在此处。
+Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	并排运行正常与受损提示词，然后逐层修补激活以定位真实因果路径。
+Run an A/B prompt test to record eval pass rates here.	运行 A/B 提示词测试以在此记录评估通过率。
+Run and step through 33 built-in bioinformatics algorithms	运行并单步调试 33 个内置生物信息学算法
+Run automatic parity check after every conversion	每次转换后自动运行一致性检查
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	在完全相同的校准文本上运行两个模型，测量精确的逐 Token 漂移并定位精度损失的层。
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	运行多步骤自动化调查 — 从幻觉追踪到电路发现 — 并记录每项发现。
+Run multiple models side by side with RAM safety	在内存安全保护下并排运行多个模型
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	运行前缀提取与成员推理探针，量化敏感序列是否被记忆。
+Run readiness checklist	运行就绪检查清单
+Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	在本地运行标准化基准测试与自定义评估集，并排追踪 tok/s、内存与准确率。
+Run the model locally with full live telemetry	在本地运行模型并查看完整实时遥测
+Running on 127.0.0.1:{} · {} MCP session(s)	运行于 127.0.0.1:{} · {} 个 MCP 会话
+Runtime Ready	运行时就绪
+SAFETY RED-TEAM	安全红队测试
+SARS-CoV-2 Spike	SARS-CoV-2 刺突蛋白
+SAVED ACTIVITY LOG	已保存的活动日志
+SINGLE-NEURON PROFILE	单神经元剖析
+SMT / Hyper-Threading	SMT / 超线程
+SMT layout	SMT 拓扑
+SPARSE FEATURES	稀疏特征
+SPATIAL WEBXR	空间 WebXR
+SUBWORD TOKENIZER	子词分词器
+SVD Trim	SVD 裁剪
+SYMBOL INSPECTOR	符号检查器
+SYSTEM MEMORY	系统内存
+Safe Metadata & Tensor Edits	安全元数据与张量编辑
+Safe file inspection — flags unsafe pickle opcodes before load	安全文件检查 — 加载前标记不安全的 pickle 操作码
+Saved file	已保存文件
+Saves ~{}% RAM	节省约 {}% 内存
+Scale α={} · <1% params	缩放 α={} · <1% 参数
+Scan QR or enter 4-digit code	扫码或输入 4 位代码
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	一次性扫描所有层 × 注意力头，自动分类归纳头、前 Token 头、复制头与汇头。
+Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	将每个权重张量扫描为 3D 体积 MRI 切片栈，以发现异常、死通道与量化条带。
+Scan weights for NaNs, Infs, dead neurons & drift	扫描权重中的 NaN、Inf、死神经元与漂移
+Schema:	模式：
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	逐 Token 为任意文档评分，计算困惑度并精准高亮模型失去置信度的位置。
+Score every weight matrix on calibration text to rank error.	在校准文本上为每个权重矩阵评分以排序误差。
+Scrub any moment to inspect synced views together	拖拽任意时刻以同步查看所有联动视图
+Search inside weights & activations by meaning	按语义搜索权重与激活内部
+Searchable tensor inventory with exact shapes and byte sizes	带精确形状与字节大小的可搜索张量清单
+See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	运行前即可查看架构家族、参数量、精度分布、上下文窗口与精确内存预算。
+See every prompt, tool call, cache hit & dollar spent	查看每次提示词、工具调用、缓存命中与费用开销
+See exact KV cache, disk-mapped weights, and live context scaling.	查看精确 KV 缓存、磁盘映射权重与实时上下文缩放。
+See exactly how text splits into model tokens	精确查看文本如何切分为模型 Token
+See which earlier words each token looks back at	查看每个 Token 回望哪些前文词
+See which exact layer first recalls a fact or answer	查看究竟哪一层最先召回事实或答案
+See which words a neuron boosts or suppresses	查看神经元增强或抑制了哪些词
+See which words surprise the model most	查看最令模型意外的词
+Select 1 or 2 runs from the ledger	从台账中选择 1 或 2 次运行
+Select adapter or fine-tuned model…	选择适配器或微调模型…
+Select folder or safetensors…	选择文件夹或 safetensors…
+Selected: {}	已选：{}
+Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	通过本地 Wi-Fi 或 USB 启动免安装的 WebXR 房间，让每个手势都与桌面端保持同步。
+Server offline · Localhost only	服务器离线 · 仅限本地主机
+Shard Merge & Split	分片合并与拆分
+Share of positions where both models pick the exact same most-likely next token.	两个模型选出完全相同的最可能下一 Token 的位置占比。
+Shared memory	共享内存
+Show all {} capabilities ▾	显示全部 {} 项功能 ▾
+Show fewer capabilities ▴	收起部分功能 ▴
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	悬停控件或术语时显示浮动提示、ⓘ 帮助卡片与术语弹窗。
+Show hover explanations and tooltips	显示悬停解释与工具提示
+Showing first {} of {} physical cores.	前 {} 个物理核心（共 {} 个）。
+Side-by-Side Comparator	并排对比器
+Side-by-side branching outputs from a single prompt	单一提示词的并排分支输出
+Side-by-side streaming outputs with live tok/s telemetry	带实时 tok/s 遥测的并排流式输出
+Sidebar filter → {}	侧边栏筛选 → {}
+Singular Value Spectra	奇异值谱
+Size Shrink	体积缩减
+Smaller gap between p and q = higher fidelity & lower KL divergence.	p 与 q 差距越小 = 保真度越高且 KL 散度越低。
+Smallest footprint · lower fidelity	占用最小 · 保真度较低
+Smooth	平滑
+Source & Encoder	源与编码器
+Source Weights	源权重
+Sparse dictionary spike view across active concepts	跨活跃概念的稀疏字典脉冲视图
+Spectral Wave · FNO	频谱波 · FNO
+Split Shards	拆分分片
+Split view → {}	分屏视图 → {}
+Spot attention, MLP, MoE, conv & recurrence topologies	识别注意力、MLP、MoE、卷积与循环拓扑
+Spot mislabeled training rows driving test-time errors	发现导致测试时错误的错误标注训练行
+Spot multilingual alignment and token geometry	发现多语言对齐与 Token 几何结构
+Spot split-word glitches that confuse arithmetic or spelling	发现干扰算术或拼写的拆词异常
+Standard	标准
+Start Training →	开始训练 →
+Start a Recipe Run →	开始配方运行 →
+Start an LLM Fine-tune →	开始 LLM 微调 →
+Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	启动任意配方或微调运行，实时流式查看损失、层梯度、死神经元柱状图与示例生成。
+Start screen changed	启动界面已更改
+Starter architectures	入门架构
+Starting WebXR server…	正在启动 WebXR 服务器…
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio 会启动无头辅助进程；HTTP 直接连接到当前打开的窗口。复制时会自动注入您的当前活动令牌。
+Step inside your AI models in VR or passthrough AR	在 VR 或透视 AR 中步入您的 AI 模型内部
+Step-by-Step Training & LoRA	分步训练与 LoRA
+Step-by-step interpretability & audit playbooks	分步可解释性与审计手册
+Step-by-step loss, learning rate, and validation metrics saved every step.	每一步均保存逐步损失、学习率与验证指标。
+Streamable HTTP · stdio: modeldive mcp	流式 HTTP · stdio: modeldive mcp
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	逐张量直接流式写入磁盘 — 绝不将完整模型权重加载到内存中。
+Stress-test jailbreaks, refusals & robustness	压力测试越狱、拒绝率与鲁棒性
+Structured adversarial & prompt-injection test suites	结构化对抗与提示词注入测试套件
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	低于 3-bit 可最大化压缩 — 请在高级模式中使用重要性矩阵。
+Supported Local Formats	支持的本地格式
+Supported checks:	支持的检查：
+Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	支持 CSV、TSV、JSONL、Parquet、Arrow 与 HF/Kaggle 数据集
+Swap activations to prove what causes an answer	交换激活以证明答案成因
+Sweet Spot	最佳平衡点
+Sweet-spot LLM	甜点级 LLM
+Switch Beginner / Intermediate / Expert above to change explanation depth, or open a model to bind live weights.	在上方切换“入门 / 进阶 / 专家”以调整解释深度，或打开模型以绑定实时权重。
+Switch layers & heads to spot copy, induction, and syntax	切换层与注意力头，识别复制、归纳与句法模式
+Symplectic	辛算法
+Synchronized playhead drives every companion view together	同步播放头联动驱动所有配套视图
+Syncs live with VR / WebXR headsets in one click	一键与 VR / WebXR 头显实时同步
+System Readiness	系统就绪状态
+TIME-SERIES REPLAY	时间序列回放
+TOKEN ATTRIBUTION	Token 归因
+TPU (Tensor Processing Unit)	TPU（张量处理单元）
+TPU + GPU Ready	TPU + GPU 就绪
+TPU Matrix Array	TPU 矩阵阵列
+TPU Ready (v2–v6e · Coral)	TPU 就绪 (v2–v6e · Coral)
+TRAJECTORIES & HORIZONS	轨迹与预测视界
+Tags every fact as Measured, From Files, Claimed, or Missing	将每条事实标记为实测、来自文件、声明或缺失
+Target device	目标设备
+Target layers	目标层
+Target precision	目标精度
+Target ready: {} · {}	目标已就绪：{} · {}
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	告诉 ModelDive 您的目标设备、时间预算与数据集大小 — 自动挑选最佳架构与配方。
+Tensor shapes, residual dims, and memory estimates are valid.	张量形状、残差维度与内存估算均有效。
+Tensor → {}	张量 → {}
+Test contrastive pairs (e.g. formal vs casual)	测试对比对（例如：正式 vs 随意）
+Test layer skips, temperature shifts, and token edits	测试跳层、温度偏移与 Token 编辑
+Test what concepts are linearly readable per layer	测试每层中线性可读的概念
+Test your new PEFT adapter live with zero reload	无需重新加载即可实时测试新的 PEFT 适配器
+Tetrameric heme complex	四聚体血红素复合物
+Theme → {}	主题 → {}
+This run has no recorded nodes yet. Choose a sample trace below to explore:	此运行尚无已记录的节点。在下方选择示例轨迹开始探索：
+Tight	紧凑
+Time t	时间 t
+Tiny / 1B (LoRA)	微型 / 1B (LoRA)
+Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	提示：SLERP 对双模型融合的权重范数保持效果极佳；TIES/DARE 更适合 3 个以上任务模型。
+Token Hidden x	Token 隐藏状态 x
+Token Replay & GIF Export	Token 回放与 GIF 导出
+Token cache savings, latency breakdown, and session cost	Token 缓存节省、延迟分解与会话成本
+Token → #{}	Token → #{}
+Token-to-audio timestamp alignment for Whisper & TTS	Whisper 与 TTS 的 Token-音频时间戳对齐
+Top-1 Token Match (> 95% = Crisp)	Top-1 Token 匹配度 (> 95% = 清晰锐利)
+Trace end-to-end sub-networks behind a skill	追踪技能背后的端到端子网络
+Trace how representations evolve over time	追踪表征随时间的演变
+Trace the full layer-by-layer network graph	追踪完整的逐层网络图
+Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization.	追踪每个词激活了哪些 Top-k 专家，发现负载不均与领域特化。
+Track entropy spikes when the model hesitates	追踪模型犹豫时的熵值尖峰
+Track how concepts separate as training steps progress	追踪随训练步数推进概念如何分离
+Track how weights and losses evolve across checkpoints	追踪权重与损失跨检查点的演变
+Train BPE Tokeniser	训练 BPE 分词器
+Train Tokeniser	训练分词器
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	针对您的语料库训练自定义字节级 BPE tokenizer.json。
+Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	在隐藏状态上训练即时线性探针，测量情感、真实性或句法在何处变得线性可分。
+Train this design	训练此设计
+Trainable A × B (r={})	可训练 A × B (r={})
+Training & LoRA curves	训练与 LoRA 曲线
+Training Blueprint & Pre-Run Check	训练蓝图与运行前检查
+Training hyperparameters & objectives	训练超参数与目标函数
+Training std	训练标准差
+Trains locally	本地训练
+Turn discovered directions straight into steering vectors	将发现的方向直接转化为引导向量
+Turn on headset mode	开启头显模式
+Two-way sync: click in VR and desktop views follow instantly	双向同步：在 VR 中点击，桌面视图即时跟随
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	输入任意提示词，观察激活在 3D 空间中环绕运行，同时注意力连弧与下一 Token 概率每步更新。
+UNDO STACK (CLICK TO REVERT)	撤销栈（点击即可还原）
+Ubiquitin	泛素 (Ubiquitin)
+Ultra-Tiny	超微型
+Ultra-high 0.54 Å crystal	超高分辨率 0.54 Å 晶体
+Undid: {}	已撤销：{}
+Undo: {}	撤销：{}
+Undo: {} (⌘Z)	撤销：{} (⌘Z)
+UniProtKB Search	UniProtKB 搜索
+Unified Memory	统一内存
+Unified SoC · Shared CPU/GPU memory	统一 SoC · 共享 CPU/GPU 内存
+Units check (M, L, T)	量纲检查 (M, L, T)
+Universal	通用
+Unknown	未知
+Unrated	未评级
+Up to 14B (Q4_K_M) · 8B (Q8_0)	最高支持 14B (Q4_K_M) · 8B (Q8_0)
+Up to 14B – 32B (QLoRA)	最高支持 14B – 32B (QLoRA)
+Up to 32B (Q4_K_M) · 14B (Q8_0)	最高支持 32B (Q4_K_M) · 14B (Q8_0)
+Up to 3B (Q4_K_M)	最高支持 3B (Q4_K_M)
+Up to 3B (QLoRA)	最高支持 3B (QLoRA)
+Up to 70B (Q4_K_M) · 32B (Q8_0)	最高支持 70B (Q4_K_M) · 32B (Q8_0)
+Up to 7B (QLoRA)	最高支持 7B (QLoRA)
+Up to 7B – 14B (QLoRA)	最高支持 7B – 14B (QLoRA)
+Up to 8B (Q4_K_M) · 3B (Q8_0)	最高支持 8B (Q4_K_M) · 3B (Q8_0)
+Upgrade sensitive tensors individually for hybrid precision	单独升级敏感张量以实现混合精度
+VISION & DIFFUSION	视觉与扩散模型
+VRAM allocation	显存分配
+Verified copy	已验证副本
+Verify checkpoint integrity, lineage & fingerprints	验证检查点完整性、谱系与指纹
+Verify faithfulness with causal perturbation checks	通过因果扰动检查验证忠实度
+Very High	极高
+Views you visit are saved automatically so you can jump back across sessions.	您访问过的视图会自动保存，方便跨会话随时跳回。
+Viral surface glycoprotein	病毒表面糖蛋白
+Viscosity ν	粘滞系数 ν
+Visited	已访问
+Visual	视觉
+Visual architecture studio & live costs	可视化架构工作室与实时开销
+Visual gradient & weight-delta map across model layers	跨模型层的可视化梯度与权重增量图
+Visual patch-grid heatmap over your input image	叠加于输入图像上的可视化 Patch 网格热力图
+Visualise Neighbor-Joining & Newick phylogenetic trees	可视化邻接法与 Newick 系统发育树
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	可视化循环模型与状态空间模型如何将历史 Token 折叠进固定大小的衰减隐藏状态矩阵。
+Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	将多步骤 AI 智能体运行可视化为实时节点图、回放轨迹、运行提示词 A/B 测试并评分评估套件。
+Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	可视化概率预测扇形图、3D 损失盆地与检查点间学习曲线。
+Visualize waveforms, spectrograms & speech models	可视化波形、频谱图与语音模型
+WALK-IN 3-D TOWER	步入式 3D 架构塔
+WEIGHT SURGERY	权重手术
+WEIGHT TENSORS	权重张量
+Walk inside the entire neural network in 3-D	在 3D 空间漫步整个神经网络内部
+Walk, pinch & inspect in 3-D	在 3D 中漫步、捏合与检查
+Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	观察 AdamW 权重在 40 步内的演化并调节 LoRA 秩 r / α
+Watch Mixture-of-Experts pick specialists per token	观察混合专家模型如何为每个 Token 挑选专家
+Watch SSM / Mamba memory states compress history	观察 SSM / Mamba 记忆状态如何压缩历史
+Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	观察固定提示词文本的改善，或查看验证准确率与已保存权重。
+Watch gradients, loss curves & representations form	观察梯度、损失曲线与表征的形成过程
+Watch messages pass across nodes & layers live	实时观察消息在节点与层间传递
+Watch tokens, attention & guesses light up live	实时观察 Token、注意力与预测猜测亮起
+Wave profile after 40 spectral steps	40 个谱步骤后的波形剖面
+Waves & Geometry (3)	波动与几何 (3)
+WebXR · Zero App Install	WebXR · 免安装应用
+Weight Editor recipe	权重编辑器配方
+Weights stream from disk via mmap, so even oversized models can open slowly.	权重通过 mmap 从磁盘流式读取，因此即使超大模型也可低速打开。
+What-If Sampling & Norm ε	假设采样与归一化 ε
+Whole-Model Mathematics	全模型数学剖析
+Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR	兼容 Meta Quest、Apple Vision Pro、Android XR、Pico 与 PC VR
+Works seamlessly on Mamba, RWKV, and hybrid models	无缝支持 Mamba、RWKV 与混合架构模型
+Workspace personalisation	工作区个性化
+Workspace settings updated	工作区设置已更新
+Workstation	工作站
+Write Cast Copy	写入转换副本
+Write output files at given paths	在指定路径写入输出文件
+Writes a standalone merged safetensors model with the LoRA adapter baked in.	写入已融入 LoRA 适配器的独立合并 safetensors 模型。
+Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	写入标准 Hugging Face PEFT adapter_model.safetensors + adapter_config.json。
+W·x + s·B·A·x	W·x + s·B·A·x
+X-Ray / Cryo-EM	X 射线 / 冷冻电镜
+Zero-RAM Streaming File Pipeline	零内存流式文件流水线
+Zero-calibration bitsandbytes	零校准 bitsandbytes
+Zero-latency USB cable mode (Quest & Android XR)	零延迟 USB 有线模式（Quest 与 Android XR）
+e.g. 2G or 4G	例如 2G 或 4G
+model folder or empty = auto	模型文件夹，留空 = 自动
+needs language model	需要语言模型
+no key needed locally	本地无需密钥
+p53 Tumor Suppressor	p53 肿瘤抑制蛋白
+pathA:0.5, pathB:0.5	pathA:0.5, pathB:0.5
+token (run)	Token（运行）
+vLLM / PyTorch	vLLM / PyTorch
+{} Efficiency (E)	{} 能效核 (E)
+{} GB usable	{} GB 可用
+{} Low-Power (LP)	{} 低功耗核 (LP)
+{} Low-Rank Adapter Pipeline	{} 低秩适配器流水线
+{} Performance (P)	{} 性能核 (P)
+{} Preference Alignment Pipeline	{} 偏好对齐流水线
+{} Standard (C)	{} 标准核 (C)
+{} active	{} 活跃
+{} available	{} 可用
+{} clusters	{} 个聚类
+{} cores	{} 核
+{} cores ({}T)	{} 核 ({}T)
+{} cores · {} s	{} 核 · {} 秒
+{} datasets	{} 个数据集
+{} free	{} 空闲
+{} guide	{} 指南
+{} installed · {} used · {} available right now	已安装 {} · 已用 {} · 当前可用 {}
+{} of weights customised	{} 权重已自定义
+{} physical cores	{} 个物理核心
+{} physical cores ({} performance + {} efficiency) · {} threads	{} 个物理核心（{} 性能核 + {} 能效核）· {} 线程
+{} physical cores ({}P + {}E + {}LP) · {} threads	{} 个物理核心（{}P + {}E + {}LP）· {} 线程
+{} physical cores · {} logical threads	{} 个物理核心 · {} 个逻辑线程
+{} physical · {} logical threads	{} 物理核 · {} 逻辑线程
+{} shader clusters	{} 个着色器集群
+{} thread(s)	{} 个线程
+{} with {} ({}, lr={})	{} 使用 {}（{}，lr={}）
+ν = {} · exact shock residual {} (central differences)	ν = {} · 精确激波残差 {}（中心差分）
+ν = {} · residual {} — drag Viscosity to sharpen or smooth the shock.	ν = {} · 残差 {} — 拖动粘滞系数以使激波更陡峭或更平滑。
+✓ All units match	✓ 全部量纲匹配
+✓ Fits	✓ 可适配
+✕ OOM	✕ 内存溢出
+✕ Units disagree	✕ 量纲不一致
+✦ Auto-Recommend	✦ 自动推荐
+✦ Load Offline Demo (Protein & DNA)	✦ 加载离线演示（蛋白质与 DNA）
+✦ Recommend Best Design	✦ 推荐最佳设计

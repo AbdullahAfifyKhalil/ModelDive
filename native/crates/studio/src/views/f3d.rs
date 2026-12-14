@@ -108,6 +108,22 @@ impl Stage {
         self.s3.scene.as_ref().map(|s| (**s).clone())
     }
 
+    pub fn undo_depth(&self) -> usize {
+        self.s3.undo_depth()
+    }
+
+    pub fn redo_depth(&self) -> usize {
+        self.s3.redo_depth()
+    }
+
+    pub fn undo(&mut self) -> bool {
+        self.s3.undo()
+    }
+
+    pub fn redo(&mut self) -> bool {
+        self.s3.redo()
+    }
+
     /// Fly first person from `from` to `to` over `secs` seconds; `record` saves it as a video.
     pub fn fly(&mut self, from: [f32; 3], to: [f32; 3], secs: f64, record: bool) {
         self.video_path = None;

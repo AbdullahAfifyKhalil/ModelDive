@@ -220,45 +220,401 @@ impl Target {
         self.action = Some((name.to_string(), args));
         self
     }
+
+    pub fn to_json(&self) -> Json {
+        let mut j = obj! { "view" => self.view.clone() };
+        if let Some(v) = self.layer {
+            j.insert("layer", v as i64);
+        }
+        if let Some(v) = self.head {
+            j.insert("head", v as i64);
+        }
+        if let Some(v) = self.unit {
+            j.insert("unit", v as i64);
+        }
+        if let Some(v) = self.token {
+            j.insert("token", v as i64);
+        }
+        if let Some(v) = &self.tensor {
+            j.insert("tensor", v.clone());
+        }
+        if let Some(v) = &self.prompt {
+            if !v.is_empty() {
+                j.insert("prompt", v.clone());
+            }
+        }
+        if let Some(v) = &self.file {
+            j.insert("file", v.clone());
+        }
+        if let Some(v) = &self.dataset {
+            j.insert("dataset", v.clone());
+        }
+        if let Some(v) = self.row {
+            j.insert("row", v as i64);
+        }
+        if let Some(v) = &self.term {
+            j.insert("term", v.clone());
+        }
+        if let Some(v) = &self.about {
+            j.insert("about", v.clone());
+        }
+        j
+    }
+
+    pub fn from_json(j: &Json) -> Option<Target> {
+        let view = j.get("view").and_then(Json::as_str)?.trim();
+        if view.is_empty() {
+            return None;
+        }
+        let n = |k: &str| j.get(k).and_then(Json::as_i64).filter(|v| *v >= 0).map(|v| v as usize);
+        let s = |k: &str| j.get(k).and_then(Json::as_str).filter(|s| !s.is_empty()).map(String::from);
+        Some(Target {
+            view: view.to_string(),
+            layer: n("layer"),
+            head: n("head"),
+            unit: n("unit"),
+            token: n("token"),
+            tensor: s("tensor"),
+            prompt: s("prompt"),
+            file: s("file"),
+            dataset: s("dataset"),
+            row: n("row"),
+            term: s("term"),
+            run: false,
+            action: None,
+            about: s("about"),
+        })
+    }
+
+    /// True when two targets point to the same view and core workspace selection.
+    pub fn same_place(&self, other: &Target) -> bool {
+        self.view.eq_ignore_ascii_case(&other.view)
+            && self.layer == other.layer
+            && self.head == other.head
+            && self.unit == other.unit
+            && self.token == other.token
+            && self.tensor == other.tensor
+            && self.row == other.row
+            && self.term == other.term
+    }
 }
 
-/// Back and forward through the views visited, each with the selection it had.
-#[derive(Default)]
+/// One saved navigation step: where the user went, when, and which model (if any) was open.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NavEntry {
+    pub target: Target,
+    pub when: String,
+    pub model: String,
+}
+
+impl NavEntry {
+    pub fn new(target: Target, model: &str) -> NavEntry {
+        NavEntry { target, when: crate::bench::now_string(), model: model.to_string() }
+    }
+
+    pub fn to_json(&self) -> Json {
+        obj! {
+            "target" => self.target.to_json(),
+            "when" => self.when.clone(),
+            "model" => self.model.clone(),
+        }
+    }
+
+    pub fn from_json(j: &Json) -> Option<NavEntry> {
+        let target = Target::from_json(j.get("target")?)?;
+        let when = j.get("when").and_then(Json::as_str).unwrap_or("").to_string();
+        let model = j.get("model").and_then(Json::as_str).unwrap_or("").to_string();
+        Some(NavEntry { target, when, model })
+    }
+
+    /// Short human-readable context subtitle (model name and/or layer, head, token, prompt).
+    pub fn subtitle(&self) -> String {
+        let mut parts: Vec<String> = Vec::new();
+        if !self.model.is_empty() {
+            parts.push(self.model.clone());
+        }
+        let mut coords: Vec<String> = Vec::new();
+        if let Some(l) = self.target.layer {
+            coords.push(format!("L{l}"));
+        }
+        if let Some(h) = self.target.head {
+            coords.push(format!("H{h}"));
+        }
+        if let Some(t) = self.target.token {
+            coords.push(format!("#{t}"));
+        }
+        if !coords.is_empty() {
+            parts.push(coords.join(" "));
+        }
+        if let Some(term) = self.target.term.as_deref().filter(|s| !s.is_empty()) {
+            parts.push(term.to_string());
+        } else if let Some(p) = self.target.prompt.as_deref().filter(|s| !s.is_empty()) {
+            let clean: String = p.replace('\n', " ").chars().take(36).collect();
+            parts.push(format!("“{clean}”"));
+        }
+        parts.join(" · ")
+    }
+}
+
+/// One persisted activity/edit event recorded in the History timeline.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ActivityEntry {
+    pub label: String,
+    pub view: String,
+    pub when: String,
+    pub model: String,
+}
+
+impl ActivityEntry {
+    pub fn new(label: impl Into<String>, view: &str, model: &str) -> ActivityEntry {
+        ActivityEntry { label: label.into(), view: view.to_string(), when: crate::bench::now_string(), model: model.to_string() }
+    }
+
+    pub fn to_json(&self) -> Json {
+        obj! {
+            "label" => self.label.clone(),
+            "view" => self.view.clone(),
+            "when" => self.when.clone(),
+            "model" => self.model.clone(),
+        }
+    }
+
+    pub fn from_json(j: &Json) -> Option<ActivityEntry> {
+        let label = j.get("label").and_then(Json::as_str)?.trim();
+        if label.is_empty() {
+            return None;
+        }
+        let view = j.get("view").and_then(Json::as_str).unwrap_or("").to_string();
+        let when = j.get("when").and_then(Json::as_str).unwrap_or("").to_string();
+        let model = j.get("model").and_then(Json::as_str).unwrap_or("").to_string();
+        Some(ActivityEntry { label: label.to_string(), view, when, model })
+    }
+}
+
+/// Maximum entries kept per persisted history list.
+pub const MAX_HISTORY: usize = 100;
+
+/// Back and forward through the views visited, each with the selection it had, plus a persistent
+/// chronological visit log and saved activity timeline written to `<settings_dir>/history.json`.
+#[derive(Debug, Clone, Default)]
 pub struct History {
-    back: Vec<Target>,
-    forward: Vec<Target>,
+    back: Vec<NavEntry>,
+    forward: Vec<NavEntry>,
+    /// Chronological visit log (newest first), kept across branches and restarts.
+    visited: Vec<NavEntry>,
+    /// Chronological activity log (newest first), kept across restarts.
+    activity: Vec<ActivityEntry>,
 }
 
 impl History {
-    /// Leaving `here` for somewhere else.
+    /// Leaving `here` for somewhere else (compat helper without model metadata).
     pub fn push(&mut self, here: Target) {
-        if self.back.last() != Some(&here) {
-            self.back.push(here);
-            if self.back.len() > 100 {
+        self.push_entry(here, None, "");
+    }
+
+    /// Leaving `here` for `to` while `model` (possibly empty) is open.
+    pub fn push_with(&mut self, here: Target, to: &Target, model: &str) {
+        self.push_entry(here, Some(to), model);
+    }
+
+    fn push_entry(&mut self, here: Target, to: Option<&Target>, model: &str) {
+        if !here.view.is_empty() && self.back.last().is_none_or(|e| !e.target.same_place(&here)) {
+            self.back.push(NavEntry::new(here, model));
+            if self.back.len() > MAX_HISTORY {
                 self.back.remove(0);
             }
         }
         self.forward.clear();
+        if let Some(dst) = to {
+            self.record_visit(dst.clone(), model);
+        }
     }
+
+    /// Record a visited place in the chronological visit log (deduping consecutive identical views).
+    pub fn record_visit(&mut self, target: Target, model: &str) {
+        if target.view.is_empty() {
+            return;
+        }
+        let entry = NavEntry::new(target, model);
+        if let Some(first) = self.visited.first_mut() {
+            if first.target.same_place(&entry.target) && first.model == entry.model {
+                first.when = entry.when;
+                return;
+            }
+        }
+        self.visited.insert(0, entry);
+        self.visited.truncate(MAX_HISTORY);
+    }
+
+    /// Record a human-readable activity event in the chronological activity log.
+    pub fn record_activity(&mut self, label: impl Into<String>, view: &str, model: &str) {
+        let label = label.into();
+        if label.trim().is_empty() {
+            return;
+        }
+        self.activity.insert(0, ActivityEntry::new(label, view, model));
+        self.activity.truncate(MAX_HISTORY);
+    }
+
     pub fn back(&mut self, here: Target) -> Option<Target> {
-        let t = self.back.pop()?;
-        self.forward.push(here);
-        Some(t)
+        self.back_with(here, "")
     }
+
+    pub fn back_with(&mut self, here: Target, model: &str) -> Option<Target> {
+        let e = self.back.pop()?;
+        if !here.view.is_empty() {
+            self.forward.push(NavEntry::new(here, model));
+            if self.forward.len() > MAX_HISTORY {
+                self.forward.remove(0);
+            }
+        }
+        self.record_visit(e.target.clone(), model);
+        Some(e.target)
+    }
+
     pub fn forward(&mut self, here: Target) -> Option<Target> {
-        let t = self.forward.pop()?;
-        self.back.push(here);
-        Some(t)
+        self.forward_with(here, "")
     }
+
+    pub fn forward_with(&mut self, here: Target, model: &str) -> Option<Target> {
+        let e = self.forward.pop()?;
+        if !here.view.is_empty() {
+            self.back.push(NavEntry::new(here, model));
+            if self.back.len() > MAX_HISTORY {
+                self.back.remove(0);
+            }
+        }
+        self.record_visit(e.target.clone(), model);
+        Some(e.target)
+    }
+
     /// Where we were before here (the last place left), if anywhere.
     pub fn last(&self) -> Option<&Target> {
+        self.back.last().map(|e| &e.target)
+    }
+
+    pub fn peek_back(&self) -> Option<&NavEntry> {
         self.back.last()
     }
+
+    pub fn peek_forward(&self) -> Option<&NavEntry> {
+        self.forward.last()
+    }
+
     pub fn can_back(&self) -> bool {
         !self.back.is_empty()
     }
+
     pub fn can_forward(&self) -> bool {
         !self.forward.is_empty()
+    }
+
+    pub fn back_entries(&self) -> &[NavEntry] {
+        &self.back
+    }
+
+    pub fn forward_entries(&self) -> &[NavEntry] {
+        &self.forward
+    }
+
+    pub fn visited(&self) -> &[NavEntry] {
+        &self.visited
+    }
+
+    pub fn activity(&self) -> &[ActivityEntry] {
+        &self.activity
+    }
+
+    pub fn clear_navigation(&mut self) {
+        self.back.clear();
+        self.forward.clear();
+        self.visited.clear();
+    }
+
+    pub fn clear_activity(&mut self) {
+        self.activity.clear();
+    }
+
+    pub fn to_json(&self) -> Json {
+        obj! {
+            "version" => 1i64,
+            "back" => Json::Array(self.back.iter().map(NavEntry::to_json).collect()),
+            "forward" => Json::Array(self.forward.iter().map(NavEntry::to_json).collect()),
+            "visited" => Json::Array(self.visited.iter().map(NavEntry::to_json).collect()),
+            "activity" => Json::Array(self.activity.iter().map(ActivityEntry::to_json).collect()),
+        }
+    }
+
+    pub fn from_json(j: &Json) -> History {
+        let navs = |k: &str| -> Vec<NavEntry> {
+            j.get(k)
+                .and_then(Json::as_array)
+                .map(|a| a.iter().filter_map(NavEntry::from_json).take(MAX_HISTORY).collect())
+                .unwrap_or_default()
+        };
+        let activity = j
+            .get("activity")
+            .and_then(Json::as_array)
+            .map(|a| a.iter().filter_map(ActivityEntry::from_json).take(MAX_HISTORY).collect())
+            .unwrap_or_default();
+        History { back: navs("back"), forward: navs("forward"), visited: navs("visited"), activity }
+    }
+
+    /// Path of the persisted history file inside the settings folder.
+    pub fn file_path() -> std::path::PathBuf {
+        crate::settings::dir().join("history.json")
+    }
+
+    /// Load persisted history and optional saved undo/redo JSON from `<settings_dir>/history.json`.
+    pub fn load_with_undo() -> (History, Option<Json>) {
+        let Ok(text) = std::fs::read_to_string(Self::file_path()) else {
+            return (History::default(), None);
+        };
+        let Ok(j) = Json::parse(&text) else {
+            return (History::default(), None);
+        };
+        let undo = j.get("undo").cloned();
+        (History::from_json(&j), undo)
+    }
+
+    /// Serialize history + undo/redo state into a single JSON payload.
+    pub fn combined_json(&self, undo_json: Json) -> Json {
+        let mut j = self.to_json();
+        j.insert("undo", undo_json);
+        j
+    }
+
+    /// Synchronously write `history.json` atomically (used on clean shutdown and tests).
+    pub fn save_with_undo(&self, undo_json: Json) {
+        let dst = Self::file_path();
+        let bytes = self.combined_json(undo_json).to_pretty().into_bytes();
+        if let Err(e) = modeldive_core::map::atomic_write(&dst, &bytes) {
+            crate::crash::log(crate::crash::Level::Warn, &format!("could not save history: {e}"));
+        }
+    }
+
+    /// Persist `history.json` off the UI thread with write coalescing (zero UI frame hitch).
+    pub fn save_with_undo_async(&self, undo_json: Json) {
+        static SAVE_TX: std::sync::OnceLock<std::sync::mpsc::Sender<(std::path::PathBuf, Vec<u8>)>> = std::sync::OnceLock::new();
+        let tx = SAVE_TX.get_or_init(|| {
+            let (tx, rx) = std::sync::mpsc::channel::<(std::path::PathBuf, Vec<u8>)>();
+            let _ = std::thread::Builder::new().name("history-save".into()).spawn(move || {
+                while let Ok(mut next) = rx.recv() {
+                    while let Ok(newer) = rx.try_recv() {
+                        next = newer;
+                    }
+                    if let Err(e) = modeldive_core::map::atomic_write(&next.0, &next.1) {
+                        crate::crash::log(crate::crash::Level::Warn, &format!("could not save history: {e}"));
+                    }
+                }
+            });
+            tx
+        });
+        let dst = Self::file_path();
+        let bytes = self.combined_json(undo_json).to_pretty().into_bytes();
+        if tx.send((dst.clone(), bytes.clone())).is_err() {
+            let _ = modeldive_core::map::atomic_write(&dst, &bytes);
+        }
     }
 }
 

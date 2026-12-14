@@ -49,6 +49,7 @@ pub mod finetune_job;
 pub mod train_job;
 pub mod pro;
 pub mod trust;
+pub mod undo;
 pub mod updater;
 pub mod util;
 pub mod voice;
@@ -795,15 +796,19 @@ pub struct Studio {
     /// The workspace as last saved, to write it only when it changes (debounced while dragging).
     saved_ws: workspace::Workspace,
     ws_dirty_at: Option<std::time::Instant>,
-    history: workspace::History,
+    pub history: workspace::History,
+    pub(crate) undo: undo::UndoManager,
+    history_dirty_at: Option<std::time::Instant>,
+    text_field_focused: bool,
+    suppress_undo_capture: bool,
     sidebar_state: shell::sidebar::SidebarState,
     palette: shell::palette::Palette,
     /// The status bar's list of running jobs is open.
     jobs_open: bool,
     /// Narrow-window Topbar `⋯` overflow menu is open.
     pub(crate) topbar_overflow: bool,
-    /// The results history popover.
-    results: shell::history::History,
+    /// The unified History popover (Visited, Actions, Results).
+    pub results: shell::history::History,
     /// "Open from Hugging Face…".
     pub hub: shell::hub::HubBrowser,
     pub kaggle: shell::kaggle::KaggleBrowser,
@@ -879,7 +884,20 @@ impl Studio {
         }
         modeldive_ui::sys::prewarm_gpu();
         shell::topbar::prewarm_icon();
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history: workspace::History::default(), sidebar_state: Default::default(), palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), xr: None };
+        let initial_focus = if ctx.settings.is_advanced() {
+            shell::sidebar::FocusMode::All
+        } else {
+            shell::sidebar::FocusMode::Simple
+        };
+        let (history, saved_undo) = workspace::History::load_with_undo();
+        let baseline = undo::AppSnapshot::capture(&ctx.settings, &ctx.ws, initial_focus, None);
+        let mut undo_mgr = undo::UndoManager::new(baseline);
+        if let Some(uj) = saved_undo {
+            undo_mgr.load_json(&uj);
+        }
+        let mut sidebar_state = shell::sidebar::SidebarState::default();
+        sidebar_state.focus = initial_focus;
+        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();
@@ -919,6 +937,21 @@ impl Studio {
             let step = std::env::var("MODELDIVE_ONBOARDING_STEP").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
             studio.open_onboarding();
             studio.onboarding.go_step(step);
+        }
+        // MODELDIVE_HISTORY=visited|actions|results: open the unified History popover (snapshots).
+        if let Ok(tab) = std::env::var("MODELDIVE_HISTORY") {
+            let ht = if tab.eq_ignore_ascii_case("actions") {
+                Some(shell::history::HistoryTab::Actions)
+            } else if tab.eq_ignore_ascii_case("results") {
+                Some(shell::history::HistoryTab::Results)
+            } else if !tab.is_empty() && tab != "0" {
+                Some(shell::history::HistoryTab::Visited)
+            } else {
+                None
+            };
+            if let Some(ht) = ht {
+                studio.results.open_at(ht, true);
+            }
         }
         studio
     }
@@ -1138,15 +1171,36 @@ impl Studio {
     }
 
     /// Return to the Welcome screen (when no model is open) or Overview (when a model is open),
-    /// closing any open Hub/Kaggle overlay.
+    /// closing any open Hub/Kaggle overlay and recording where we came from in History.
     pub fn go_home(&mut self) {
+        if self.is_welcome() {
+            return;
+        }
+        let here = self.here();
+        let had_overlay = self.hub.open || self.kaggle.open;
         self.hub.open = false;
         self.kaggle.open = false;
-        if self.ctx.model.is_none() {
+        let dst_view = if self.ctx.model.is_none() {
             self.showing_welcome = true;
+            "Home"
         } else {
+            if self.section == 0 && !had_overlay {
+                return;
+            }
             self.section = 0;
+            "Overview"
+        };
+        let model = self.model_name();
+        let dst = self.ctx.ws.target(dst_view);
+        if !here.same_place(&dst) {
+            self.history.push_with(here, &dst, &model);
+            self.mark_history_dirty();
         }
+    }
+
+    /// Name of the currently open model (empty string if standalone).
+    fn model_name(&self) -> String {
+        self.ctx.model.as_ref().map(|m| m.name()).unwrap_or_default()
     }
 
     /// Whether the main pane is currently showing the Welcome/Home screen.
@@ -1171,43 +1225,421 @@ impl Studio {
         self.views.get(self.section).map(|v| v.name()).unwrap_or("")
     }
 
-    /// Switch to the view a target names, keeping where we were in the history.
-    pub fn go(&mut self, target: workspace::Target) {
-        let here = self.here();
-        if self.navigate(target) {
-            self.history.push(here);
+    /// Toggle the unified History popover anchored below the Topbar History button.
+    pub fn toggle_history_topbar(&mut self) {
+        self.jobs_open = false;
+        self.topbar_overflow = false;
+        self.results.toggle_top();
+    }
+
+    /// Clear saved navigation (Back/Forward + Visited) history and persist immediately.
+    pub fn clear_navigation_history(&mut self) {
+        self.history.clear_navigation();
+        self.mark_history_dirty();
+        self.flush_history_sync();
+    }
+
+    /// Clear Undo/Redo stacks and saved activity timeline and persist immediately.
+    pub fn clear_action_history(&mut self) {
+        self.undo.clear();
+        self.undo.baseline = self.capture_app_snapshot();
+        self.history.clear_activity();
+        self.mark_history_dirty();
+        self.flush_history_sync();
+    }
+
+    fn mark_history_dirty(&mut self) {
+        if !self.in_snapshot {
+            self.history_dirty_at.get_or_insert_with(std::time::Instant::now);
         }
     }
 
-    /// Back (⌘[) and forward (⌘]) through the views visited, selection included.
+    /// Synchronously flush `history.json` to disk (used on shutdown, explicit clear, and tests).
+    pub fn flush_history_sync(&mut self) {
+        if self.in_snapshot {
+            return;
+        }
+        self.history_dirty_at = None;
+        self.history.save_with_undo(self.undo.to_json());
+    }
+
+    fn capture_app_snapshot(&self) -> undo::AppSnapshot {
+        let split_name = self.split_view.and_then(|i| self.views.get(i)).map(|v| v.name());
+        undo::AppSnapshot::capture(&self.ctx.settings, &self.ctx.ws, self.sidebar_state.focus, split_name)
+    }
+
+    fn apply_app_snapshot(&mut self, snap: &undo::AppSnapshot) {
+        snap.apply_to_settings(&mut self.ctx.settings);
+        if !self.ctx.settings.language.is_empty() {
+            lang::set(&self.ctx.settings.language);
+        }
+        lang::set_western_digits(self.ctx.settings.western_digits);
+        self.sidebar_state.focus = undo::focus_from_u8(snap.sidebar_focus);
+        self.split_view = snap
+            .split_view
+            .as_deref()
+            .and_then(|name| self.views.iter().position(|v| v.name().eq_ignore_ascii_case(name)));
+        self.split_dd_cache = None;
+        snap.ws.apply_to(&mut self.ctx.ws);
+    }
+
+    fn view_undo_depth_by_name(&self, name: &str) -> usize {
+        self.views.iter().find(|v| v.name().eq_ignore_ascii_case(name)).map_or(0, |v| v.undo_depth())
+    }
+
+    fn view_redo_depth_by_name(&self, name: &str) -> usize {
+        self.views.iter().find(|v| v.name().eq_ignore_ascii_case(name)).map_or(0, |v| v.redo_depth())
+    }
+
+    /// True if there is any undoable app-level or active-view change.
+    pub fn can_undo(&self) -> bool {
+        self.undo_label().is_some()
+    }
+
+    /// True if there is any redoable app-level or active-view change.
+    pub fn can_redo(&self) -> bool {
+        self.redo_label().is_some()
+    }
+
+    /// Human-readable label for the next Undo step (shown in Topbar tooltip & Command Palette).
+    pub fn undo_label(&self) -> Option<String> {
+        for entry in self.undo.undo.iter().rev() {
+            match &entry.op {
+                undo::UndoOp::App { .. } => return Some(entry.label.clone()),
+                undo::UndoOp::View { view } => {
+                    if self.view_undo_depth_by_name(view) > 0 {
+                        return Some(entry.label.clone());
+                    }
+                }
+            }
+        }
+        if !self.is_welcome() {
+            if let Some(v) = self.views.get(self.section) {
+                if v.undo_depth() > 0 {
+                    return v.undo_label().or_else(|| Some(tr(shell::sidebar::display_name(v.name()))));
+                }
+            }
+        }
+        None
+    }
+
+    /// Human-readable label for the next Redo step (shown in Topbar tooltip & Command Palette).
+    pub fn redo_label(&self) -> Option<String> {
+        for entry in self.undo.redo.iter().rev() {
+            match &entry.op {
+                undo::UndoOp::App { .. } => return Some(entry.label.clone()),
+                undo::UndoOp::View { view } => {
+                    if self.view_redo_depth_by_name(view) > 0 {
+                        return Some(entry.label.clone());
+                    }
+                }
+            }
+        }
+        if !self.is_welcome() {
+            if let Some(v) = self.views.get(self.section) {
+                if v.redo_depth() > 0 {
+                    return v.redo_label().or_else(|| Some(tr(shell::sidebar::display_name(v.name()))));
+                }
+            }
+        }
+        None
+    }
+
+    /// Undo the most recent view-local or app-wide change.
+    pub fn undo(&mut self) -> bool {
+        // Flush any newly mutated live state before popping so immediate Undo after a programmatic
+        // change (e.g. `set_advanced_layout` followed by `undo()` on the same frame) always works.
+        self.capture_undo_immediate();
+        let model = self.model_name();
+        while let Some(entry) = self.undo.undo.pop() {
+            match &entry.op {
+                undo::UndoOp::App { before, .. } => {
+                    self.suppress_undo_capture = true;
+                    self.apply_app_snapshot(before);
+                    self.undo.baseline = self.capture_app_snapshot();
+                    self.suppress_undo_capture = false;
+                    let label = entry.label.clone();
+                    let view = entry.view.clone();
+                    self.undo.redo.push(entry);
+                    if self.undo.redo.len() > undo::MAX_UNDO {
+                        self.undo.redo.remove(0);
+                    }
+                    self.history.record_activity(trf("Undid: {}", &[&label]), &view, &model);
+                    self.ctx.notify(modeldive_ui::NoticeKind::Info, trf("Undid: {}", &[&label]));
+                    self.mark_history_dirty();
+                    return true;
+                }
+                undo::UndoOp::View { view } => {
+                    let Some(idx) = self.views.iter().position(|v| v.name().eq_ignore_ascii_case(view)) else {
+                        continue;
+                    };
+                    if self.views[idx].undo_depth() == 0 {
+                        // User already undid this via the view's own inline Undo button; skip stale marker.
+                        self.undo.view_depths.insert(self.views[idx].name(), 0);
+                        continue;
+                    }
+                    let vname = self.views[idx].name();
+                    if let Some(msg) = self.views[idx].undo(&mut self.ctx) {
+                        let new_depth = self.views[idx].undo_depth();
+                        self.undo.view_depths.insert(vname, new_depth);
+                        let label = if msg.is_empty() { entry.label.clone() } else { msg };
+                        self.undo.redo.push(entry);
+                        if self.undo.redo.len() > undo::MAX_UNDO {
+                            self.undo.redo.remove(0);
+                        }
+                        self.history.record_activity(trf("Undid: {}", &[&label]), vname, &model);
+                        self.ctx.notify(modeldive_ui::NoticeKind::Info, trf("Undid: {}", &[&label]));
+                        self.mark_history_dirty();
+                        return true;
+                    }
+                }
+            }
+        }
+        // Fallback: active view has local edits not yet synced into the unified timeline.
+        if !self.is_welcome() {
+            if let Some(v) = self.views.get_mut(self.section) {
+                let vname = v.name();
+                if v.undo_depth() > 0 {
+                    if let Some(msg) = v.undo(&mut self.ctx) {
+                        let new_depth = v.undo_depth();
+                        self.undo.view_depths.insert(vname, new_depth);
+                        self.undo.redo.push(undo::UndoEntry {
+                            label: msg.clone(),
+                            view: vname.to_string(),
+                            when: crate::bench::now_string(),
+                            model: model.clone(),
+                            op: undo::UndoOp::View { view: vname.to_string() },
+                        });
+                        self.history.record_activity(trf("Undid: {}", &[&msg]), vname, &model);
+                        self.ctx.notify(modeldive_ui::NoticeKind::Info, trf("Undid: {}", &[&msg]));
+                        self.mark_history_dirty();
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
+    /// Redo the most recently undone view-local or app-wide change.
+    pub fn redo(&mut self) -> bool {
+        let model = self.model_name();
+        while let Some(entry) = self.undo.redo.pop() {
+            match &entry.op {
+                undo::UndoOp::App { after, .. } => {
+                    self.suppress_undo_capture = true;
+                    self.apply_app_snapshot(after);
+                    self.undo.baseline = self.capture_app_snapshot();
+                    self.suppress_undo_capture = false;
+                    let label = entry.label.clone();
+                    let view = entry.view.clone();
+                    self.undo.undo.push(entry);
+                    if self.undo.undo.len() > undo::MAX_UNDO {
+                        self.undo.undo.remove(0);
+                    }
+                    self.history.record_activity(trf("Redid: {}", &[&label]), &view, &model);
+                    self.ctx.notify(modeldive_ui::NoticeKind::Info, trf("Redid: {}", &[&label]));
+                    self.mark_history_dirty();
+                    return true;
+                }
+                undo::UndoOp::View { view } => {
+                    let Some(idx) = self.views.iter().position(|v| v.name().eq_ignore_ascii_case(view)) else {
+                        continue;
+                    };
+                    if self.views[idx].redo_depth() == 0 {
+                        continue;
+                    }
+                    let vname = self.views[idx].name();
+                    if let Some(msg) = self.views[idx].redo(&mut self.ctx) {
+                        let new_depth = self.views[idx].undo_depth();
+                        self.undo.view_depths.insert(vname, new_depth);
+                        let label = if msg.is_empty() { entry.label.clone() } else { msg };
+                        self.undo.undo.push(entry);
+                        if self.undo.undo.len() > undo::MAX_UNDO {
+                            self.undo.undo.remove(0);
+                        }
+                        self.history.record_activity(trf("Redid: {}", &[&label]), vname, &model);
+                        self.ctx.notify(modeldive_ui::NoticeKind::Info, trf("Redid: {}", &[&label]));
+                        self.mark_history_dirty();
+                        return true;
+                    }
+                }
+            }
+        }
+        if !self.is_welcome() {
+            if let Some(v) = self.views.get_mut(self.section) {
+                let vname = v.name();
+                if v.redo_depth() > 0 {
+                    if let Some(msg) = v.redo(&mut self.ctx) {
+                        let new_depth = v.undo_depth();
+                        self.undo.view_depths.insert(vname, new_depth);
+                        self.undo.undo.push(undo::UndoEntry {
+                            label: msg.clone(),
+                            view: vname.to_string(),
+                            when: crate::bench::now_string(),
+                            model: model.clone(),
+                            op: undo::UndoOp::View { view: vname.to_string() },
+                        });
+                        self.history.record_activity(trf("Redid: {}", &[&msg]), vname, &model);
+                        self.ctx.notify(modeldive_ui::NoticeKind::Info, trf("Redid: {}", &[&msg]));
+                        self.mark_history_dirty();
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
+    fn capture_undo_immediate(&mut self) {
+        if self.in_snapshot || self.intro.active || self.onboarding.open || self.suppress_undo_capture {
+            return;
+        }
+        let view_here = if self.is_welcome() { "Home" } else { self.current() };
+        let model = self.model_name();
+        // Sync active view's local undo depth into the unified timeline.
+        if !self.is_welcome() {
+            if let Some(v) = self.views.get(self.section) {
+                let vname = v.name();
+                let depth = v.undo_depth();
+                let prev = self.undo.view_depths.get(vname).copied().unwrap_or(0);
+                if depth > prev {
+                    let lbl = v.undo_label().unwrap_or_else(|| tr(shell::sidebar::display_name(vname)));
+                    for _ in prev..depth {
+                        self.undo.push_view(lbl.clone(), vname, &model);
+                    }
+                    self.history.record_activity(lbl, vname, &model);
+                    self.mark_history_dirty();
+                }
+                self.undo.view_depths.insert(vname, depth);
+            }
+        }
+        // Capture any settled app/settings/layout/split/workspace mutation.
+        let cur = self.capture_app_snapshot();
+        if cur != self.undo.baseline {
+            let before = self.undo.baseline.clone();
+            let label = undo::AppSnapshot::diff_label(&before, &cur);
+            self.undo.push_app(before, cur, label.clone(), view_here, &model);
+            self.history.record_activity(label, view_here, &model);
+            self.mark_history_dirty();
+        }
+    }
+
+    fn capture_undo_frame(&mut self, pointer_down: bool) {
+        if self.in_snapshot || self.intro.active || self.onboarding.open || self.suppress_undo_capture {
+            return;
+        }
+        let view_here = if self.is_welcome() { "Home" } else { self.current() };
+        let model = self.model_name();
+        // Sync active view's local undo depth immediately (even while dragging on Canvas/3-D).
+        if !self.is_welcome() {
+            if let Some(v) = self.views.get(self.section) {
+                let vname = v.name();
+                let depth = v.undo_depth();
+                let prev = self.undo.view_depths.get(vname).copied().unwrap_or(0);
+                if depth > prev {
+                    let lbl = v.undo_label().unwrap_or_else(|| tr(shell::sidebar::display_name(vname)));
+                    for _ in prev..depth {
+                        self.undo.push_view(lbl.clone(), vname, &model);
+                    }
+                    self.history.record_activity(lbl, vname, &model);
+                    self.mark_history_dirty();
+                }
+                self.undo.view_depths.insert(vname, depth);
+            }
+        }
+        let cur = self.capture_app_snapshot();
+        if cur != self.undo.baseline {
+            let now = std::time::Instant::now();
+            let since = *self.undo.pending_since.get_or_insert(now);
+            // Debounce continuous slider/prompt drags into a single clean undo step.
+            if !pointer_down || since.elapsed() >= std::time::Duration::from_millis(400) {
+                let before = self.undo.baseline.clone();
+                let label = undo::AppSnapshot::diff_label(&before, &cur);
+                self.undo.push_app(before, cur, label.clone(), view_here, &model);
+                self.history.record_activity(label, view_here, &model);
+                self.mark_history_dirty();
+            }
+        } else {
+            self.undo.pending_since = None;
+        }
+    }
+
+    /// Switch to the view a target names, keeping where we were in the persistent navigation history.
+    pub fn go(&mut self, target: workspace::Target) {
+        let here = self.here();
+        let same = here.same_place(&target) && target.action.is_none() && !target.run && !self.hub.open && !self.kaggle.open;
+        if same {
+            return;
+        }
+        let dst = target.clone();
+        if self.navigate(target) {
+            let model = self.model_name();
+            self.history.push_with(here, &dst, &model);
+            self.mark_history_dirty();
+        }
+    }
+
+    /// Back (⌘[ / Alt+←) and forward (⌘] / Alt+→) through the views visited, selection included.
     pub fn back(&mut self) -> bool {
         let here = self.here();
-        match self.history.back(here) {
+        let model = self.model_name();
+        match self.history.back_with(here, &model) {
             Some(t) => {
+                self.suppress_undo_capture = true;
                 self.ctx.ws.restore(&t);
-                self.navigate(t)
+                let ok = self.navigate(t);
+                self.undo.baseline = self.capture_app_snapshot();
+                self.suppress_undo_capture = false;
+                if ok {
+                    self.mark_history_dirty();
+                }
+                ok
             }
             None => false,
         }
     }
     pub fn forward(&mut self) -> bool {
         let here = self.here();
-        match self.history.forward(here) {
+        let model = self.model_name();
+        match self.history.forward_with(here, &model) {
             Some(t) => {
+                self.suppress_undo_capture = true;
                 self.ctx.ws.restore(&t);
-                self.navigate(t)
+                let ok = self.navigate(t);
+                self.undo.baseline = self.capture_app_snapshot();
+                self.suppress_undo_capture = false;
+                if ok {
+                    self.mark_history_dirty();
+                }
+                ok
             }
             None => false,
         }
     }
 
-    /// The current view and its selection.
+    /// The current view (including `"Home"` when on the Welcome screen) and its selection.
     fn here(&self) -> workspace::Target {
-        self.views.get(self.section).map(|v| v.selection(&self.ctx)).unwrap_or_default()
+        if self.is_welcome() {
+            self.ctx.ws.target("Home")
+        } else {
+            self.views.get(self.section).map(|v| v.selection(&self.ctx)).unwrap_or_default()
+        }
     }
 
     /// Show the target's view with its selection; false when there is no such view.
     fn navigate(&mut self, target: workspace::Target) -> bool {
+        if target.view.eq_ignore_ascii_case("Home") {
+            self.hub.open = false;
+            self.kaggle.open = false;
+            if self.ctx.model.is_none() {
+                self.showing_welcome = true;
+            } else {
+                self.section = 0;
+                self.showing_welcome = false;
+            }
+            return true;
+        }
         let Some(i) = self.views.iter().position(|v| v.name().eq_ignore_ascii_case(&target.view)) else { return false };
         self.ctx.ws.apply(&target);
         self.section = i;
@@ -1281,7 +1713,6 @@ impl Studio {
         self.ctx.views_here.clear();
         self.ctx.ws = workspace::Workspace::default();
         self.saved_ws = self.ctx.ws.clone();
-        self.history = workspace::History::default();
         self.section = 0;
         self.split_view = None;
         self.split_dd_cache = None;
@@ -1292,6 +1723,8 @@ impl Studio {
         for v in &mut self.views {
             v.reset();
         }
+        self.undo.view_depths.clear();
+        self.undo.baseline = self.capture_app_snapshot();
     }
 
     /// Inject or clear an available GitHub release (used by tests & UI previews without network I/O).
@@ -1550,6 +1983,7 @@ impl Studio {
                 self.ctx.ws.save(&m.path);
             }
             self.saved_ws = self.ctx.ws.clone();
+            self.flush_history_sync();
         }
         recordings::finish_all();
         if let Some(s) = self.server.take() {
@@ -1691,7 +2125,6 @@ impl Studio {
                         let (kind, fam) = (m.kind, m.family.family);
                         self.ctx.ws = workspace::Workspace::load(&m.path);
                         self.saved_ws = self.ctx.ws.clone();
-                        self.history = workspace::History::default();
                         self.ctx.views_here = self.views.iter().filter(|v| shell::sidebar::listed(v.as_ref(), kind, fam)).map(|v| v.name()).collect();
                         if let Some(r) = m.remote.as_ref().filter(|r| modeldive_core::remote::hub::parse(&r.repo).is_some()) {
                             self.ctx.settings.hub_opened(&r.repo);
@@ -1724,6 +2157,12 @@ impl Studio {
                         for v in &mut self.views {
                             v.reset();
                         }
+                        self.undo.view_depths.clear();
+                        self.undo.baseline = self.capture_app_snapshot();
+                        let cur_t = self.here();
+                        let mname = self.model_name();
+                        self.history.record_visit(cur_t, &mname);
+                        self.mark_history_dirty();
                         // A restored session (the Notes view) puts its view and selection back.
                         let path = self.ctx.model.as_ref().map(|m| m.path.clone()).unwrap_or_default();
                         if let Some((view, ws)) = notes::take_after_open(&path) {
@@ -1904,6 +2343,7 @@ impl modeldive_ui::App for Studio {
             }
             self.saved_ws = self.ctx.ws.clone();
         }
+        self.flush_history_sync();
         recordings::finish_all();
         if let Some(s) = self.server.take() {
             s.stop();
@@ -2434,15 +2874,15 @@ impl modeldive_ui::App for Studio {
         if let Some(w) = self.ctx.model.as_mut().and_then(|m| m.memory_warning.take()) {
             self.ctx.notify(modeldive_ui::NoticeKind::Warning, w);
         }
-        // Topbar stays clickable while only its own `⋯` overflow popover is open (so clicking `⋯` toggles it closed).
+        // Topbar stays clickable while only its own `⋯` overflow popover or top-anchored History popover is open.
         let bar_blocked = ui.blocked;
         let full_modal = self.intro.active || self.onboarding.open || self.ctx.update.modal_open || self.port.open || self.palette.open || self.tour.open;
-        if !full_modal && !self.jobs_open && !self.results.open {
+        if !full_modal && !self.jobs_open && (!self.results.open || self.results.anchor_top) {
             ui.blocked = blocked;
         }
         self.topbar(ui, top);
         // Status bar stays clickable even when its own popover is open (so clicking History/Jobs toggles it closed).
-        if !full_modal && !self.topbar_overflow {
+        if !full_modal && !self.topbar_overflow && !(self.results.open && self.results.anchor_top) {
             ui.blocked = blocked;
         } else {
             ui.blocked = bar_blocked;
@@ -2580,7 +3020,7 @@ impl modeldive_ui::App for Studio {
             self.port.show(tab);
         }
         self.topbar_overflow_popover(ui, top, esc_target == EscTarget::Popover);
-        self.status_popovers(ui, status, esc_target == EscTarget::Popover);
+        self.status_popovers(ui, top, status, esc_target == EscTarget::Popover);
         if !self.intro.active {
             self.onboarding_frame(ui, all, esc_target == EscTarget::Onboarding);
             self.tour_frame(ui, all, main, esc_target == EscTarget::Tour);
@@ -2629,6 +3069,16 @@ impl modeldive_ui::App for Studio {
             self.api_tick();
             self.server_tick();
             self.xr_tick();
+        }
+        // Remember whether a text input held focus this frame so ⌘Z/⇧⌘Z next frame stays inside
+        // text fields when editing text and routes to app/view Undo/Redo otherwise.
+        self.text_field_focused = ui.state.focus_is_text;
+        self.capture_undo_frame(ui.input.down);
+        if let Some(since) = self.history_dirty_at {
+            if !self.in_snapshot && (!ui.input.down || since.elapsed() >= std::time::Duration::from_millis(250)) {
+                self.history.save_with_undo_async(self.undo.to_json());
+                self.history_dirty_at = None;
+            }
         }
         if self.ctx.settings != self.saved && !self.in_snapshot && !self.onboarding.open {
             let now = std::time::Instant::now();
@@ -2689,6 +3139,9 @@ impl Drop for Studio {
             if let Some(m) = &self.ctx.model {
                 self.ctx.ws.save(&m.path);
             }
+        }
+        if self.history_dirty_at.is_some() && !self.in_snapshot {
+            self.history.save_with_undo(self.undo.to_json());
         }
     }
 }

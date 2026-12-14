@@ -19,12 +19,13 @@ pub mod workflows;
 pub mod ask;
 mod crash_notice;
 
-use modeldive_ui::Ui;
+use modeldive_ui::{Key, Ui};
 
 use crate::Studio;
 
 impl Studio {
-    /// ⌘[ / ⌘] back and forward, ⌘K the command palette, ⌘, Settings, ⇧⌘I / ⇧⌘E Import & Export.
+    /// ⌘[ / ⌘] (or Alt+←/→) back and forward, ⌘Z / ⇧⌘Z (or Ctrl+Y) undo and redo, ⇧⌘H history,
+    /// ⌘K command palette, ⌘, Settings, ⇧⌘I / ⇧⌘E Import & Export.
     pub(crate) fn shortcuts(&mut self, ui: &mut Ui) {
         if self.intro.active {
             return;
@@ -35,6 +36,10 @@ impl Studio {
                 self.close_overlays();
             }
             self.palette.toggle(ui);
+            return;
+        }
+        if !blocking_modal && ui.input.command_shift_key('h') {
+            self.toggle_history_topbar();
             return;
         }
         if !blocking_modal && ui.input.command_shift_key('i') {
@@ -53,6 +58,18 @@ impl Studio {
         }
         if self.modal_open() {
             return;
+        }
+        // App-wide Undo / Redo when no text input is actively focused (focused text fields keep
+        // their native per-field text undo/redo inside `Ui::apply_undo_redo`).
+        if !self.text_field_focused {
+            if ui.input.command_exact_key('z', false) {
+                self.undo();
+                return;
+            }
+            if ui.input.command_exact_key('z', true) || (!cfg!(target_os = "macos") && ui.input.command_exact_key('y', false)) {
+                self.redo();
+                return;
+            }
         }
         // Global Paste (⌘V / Ctrl+V when no text field is focused): open a pasted Hugging Face or
         // Kaggle URL, `.modeldive.json` workspace bundle, or local model path directly.
@@ -82,10 +99,12 @@ impl Studio {
                 }
             }
         }
-        if ui.input.command_key('[') {
+        let alt_back = ui.state.focus.is_none() && ui.input.option && ui.input.key(if ui.state.rtl { Key::Right } else { Key::Left });
+        let alt_fwd = ui.state.focus.is_none() && ui.input.option && ui.input.key(if ui.state.rtl { Key::Left } else { Key::Right });
+        if ui.input.command_key('[') || alt_back {
             self.back();
         }
-        if ui.input.command_key(']') {
+        if ui.input.command_key(']') || alt_fwd {
             self.forward();
         }
         if ui.input.command_key(',') {

@@ -567,6 +567,47 @@ impl View for DataPrep {
     fn busy(&self) -> bool {
         self.load.as_ref().is_some_and(|j| j.result.is_none()) || self.run_job.as_ref().is_some_and(|j| j.result.is_none()) || self.check_job.as_ref().is_some_and(|j| j.result.is_none())
     }
+    fn undo_depth(&self) -> usize {
+        self.hist.as_ref().map_or(0, |h| h.cursor)
+    }
+    fn redo_depth(&self) -> usize {
+        self.hist.as_ref().map_or(0, |h| h.recipe.steps.len().saturating_sub(h.cursor))
+    }
+    fn undo_label(&self) -> Option<String> {
+        let h = self.hist.as_ref()?;
+        let step = h.cursor.checked_sub(1).and_then(|i| h.recipe.steps.get(i))?;
+        let op = ops::s(step, "op");
+        Some(if op.is_empty() { tr("Data Prep step") } else { format!("{}: {op}", tr("Data Prep")) })
+    }
+    fn redo_label(&self) -> Option<String> {
+        let h = self.hist.as_ref()?;
+        let step = h.recipe.steps.get(h.cursor)?;
+        let op = ops::s(step, "op");
+        Some(if op.is_empty() { tr("Data Prep step") } else { format!("{}: {op}", tr("Data Prep")) })
+    }
+    fn undo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        let label = self.undo_label();
+        if self.hist.as_mut().is_some_and(History::undo) {
+            self.chart_cache = None;
+            Some(label.unwrap_or_else(|| tr("Undone")))
+        } else {
+            None
+        }
+    }
+    fn redo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        let label = self.redo_label();
+        match self.hist.as_mut().map(History::redo) {
+            Some(Ok(true)) => {
+                self.chart_cache = None;
+                Some(label.unwrap_or_else(|| tr("Redone")))
+            }
+            Some(Err(e)) => {
+                self.notice = Some(e.to_string());
+                None
+            }
+            _ => None,
+        }
+    }
     fn wants_path(&self) -> bool {
         self.choosing
     }

@@ -819,6 +819,24 @@ impl View for LiveView {
     fn snapshot_hold(&self) -> bool {
         self.sd.snapshot_hold()
     }
+    fn undo_depth(&self) -> usize {
+        self.scene3d.undo_depth()
+    }
+    fn redo_depth(&self) -> usize {
+        self.scene3d.redo_depth()
+    }
+    fn undo_label(&self) -> Option<String> {
+        (self.scene3d.undo_depth() > 0).then(|| tr("3-D scene edit"))
+    }
+    fn redo_label(&self) -> Option<String> {
+        (self.scene3d.redo_depth() > 0).then(|| tr("3-D scene edit"))
+    }
+    fn undo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        self.scene3d.undo().then(|| tr("3-D scene edit"))
+    }
+    fn redo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        self.scene3d.redo().then(|| tr("3-D scene edit"))
+    }
     fn busy(&self) -> bool {
         // A run asked for (catalog, headset) starts on the next frame: keep frames coming.
         if self.autorun {

@@ -283,6 +283,24 @@ impl View for Mri {
     fn busy(&self) -> bool {
         self.stream.is_some() || self.stage.flying()
     }
+    fn undo_depth(&self) -> usize {
+        self.stage.undo_depth()
+    }
+    fn redo_depth(&self) -> usize {
+        self.stage.redo_depth()
+    }
+    fn undo_label(&self) -> Option<String> {
+        (self.stage.undo_depth() > 0).then(|| tr("Model MRI 3-D edit"))
+    }
+    fn redo_label(&self) -> Option<String> {
+        (self.stage.redo_depth() > 0).then(|| tr("Model MRI 3-D edit"))
+    }
+    fn undo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        self.stage.undo().then(|| tr("Model MRI 3-D edit"))
+    }
+    fn redo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        self.stage.redo().then(|| tr("Model MRI 3-D edit"))
+    }
     fn reset(&mut self) {
         if let Some(s) = &self.stream {
             s.progress.cancel();

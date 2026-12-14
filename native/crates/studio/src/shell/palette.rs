@@ -81,6 +81,9 @@ pub enum Command {
     Plugin(String, String),
     Back,
     Forward,
+    Undo,
+    Redo,
+    History,
     Hub,
     Kaggle,
     AskAi,
@@ -167,6 +170,13 @@ impl Studio {
         if self.history.can_forward() {
             out.push((Command::Forward, tr(mark("Forward")), shortcuts("⌘]")));
         }
+        if let Some(ul) = self.undo_label() {
+            out.push((Command::Undo, trf("Undo: {}", &[&ul]), shortcuts("⌘Z")));
+        }
+        if let Some(rl) = self.redo_label() {
+            out.push((Command::Redo, trf("Redo: {}", &[&rl]), shortcuts("⇧⌘Z")));
+        }
+        out.push((Command::History, tr(mark("History — visited views, actions & runs")), shortcuts("⇧⌘H")));
         out
     }
 
@@ -206,6 +216,9 @@ impl Studio {
                     Command::Import => "Import bundle settings notes sessions recipes model dataset bio",
                     Command::Export => "Export bundle settings notes sessions recipes report summary html json",
                     Command::ReplayIntro => "Replay launch intro splash logo animation afify",
+                    Command::Undo => "Undo revert previous edit action",
+                    Command::Redo => "Redo reapply edit action",
+                    Command::History => "History visited views timeline actions log back forward",
                     _ => "",
                 };
                 let (tier, pos, extra) = rank(&c.1).into_iter().chain(rank(english)).min()?;
@@ -224,7 +237,7 @@ impl Studio {
                     | Command::Import
                     | Command::Export
                     | Command::ReplayIntro => 1,
-                    Command::Back | Command::Forward => 2,
+                    Command::Back | Command::Forward | Command::Undo | Command::Redo | Command::History => 2,
                     Command::Act(_, _) => 3,
                     Command::Plugin(_, _) => 4,
                 };
@@ -262,6 +275,15 @@ impl Studio {
             }
             Command::Forward => {
                 self.forward();
+            }
+            Command::Undo => {
+                self.undo();
+            }
+            Command::Redo => {
+                self.redo();
+            }
+            Command::History => {
+                self.toggle_history_topbar();
             }
             Command::Hub => self.open_hub(""),
             Command::Kaggle => self.open_kaggle_browser(""),

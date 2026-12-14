@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-14
+
+### Back/Forward Navigation, App-Wide Undo/Redo, Saved History & GPU/ANE/NPU/TPU Cores
+
+- **Topbar Back, Forward, Undo & Redo Controls**: Added compact pure-vector `[ ‹ | › | 🕒 ]` navigation/history and `[ ↶ | ↷ ]` undo/redo pill groups right beside the ModelDive brand in both Simple and Advanced layouts, with destination/action tooltips, RTL mirroring, and global shortcuts (`⌘[`/`⌘]`, `Alt+←`/`Alt+→`, `⌘Z`/`⇧⌘Z`/`Ctrl+Y`, `⇧⌘H`).
+- **Unified App-Wide & View-Level Undo / Redo**: Automatically tracks and reverts app/workspace state (Simple↔Advanced layout, theme, hover explanations, learning guides, Ask AI panel, split pane, sidebar filter, language, onboarding customisation, and shared layer/head/token/prompt coordinates) alongside view-local undo stacks in **Data Prep**, **Node Pipeline**, **Architecture Designer**, **Weight Editor**, and **3-D Scenes**, while preserving native per-field text undo/redo inside focused text inputs.
+- **Persistent Saved History (`history.json`) & 3-Tab History Popover**: Saves navigation stacks, visited-view timelines (including Home/Welcome), undo/redo stacks, and activity logs across app restarts using off-thread atomic writes; upgraded the History popover into a 3-tab hub (**Visited** | **Actions** | **Results**) with direct jump-to-view, click-to-undo/redo timeline steps, and Clear actions.
+- **GPU Cores, Apple Neural Engine (ANE), NPU & TPU Telemetry (Cross-OS, Zero Dependencies)**: Extended hardware discovery with native macOS IOKit `AGXAccelerator` GPU core/cluster/gen/live utilization & `H1xANELoadBalancer` Apple Neural Engine (ANE cores + TOPS), NVIDIA CUDA SM/CUDA/Tensor cores & NVML utilization, Linux AMD KFD Compute Units & DRM load, Intel AI Boost / AMD Ryzen AI XDNA / Qualcomm Hexagon / Rockchip / Gaudi NPUs (Linux sysfs/PCI + Windows SetupAPI), Google Cloud TPU v2–v6e Trillium (PCI `0x1ae0` + HBM capacity), and Google Coral Edge TPU (PCIe/USB), rendered as interactive visual core grids in **System & Hardware**.
+
 ## [0.3.3] - 2026-12-14
 
 ### Studio-Wide Redesign, 60 fps Motion Previews & Cross-OS Per-Core Telemetry

@@ -546,13 +546,6 @@ impl Canvas {
             self.drag = Drag::None;
             self.changed();
         }
-        if inp.command && inp.text.eq_ignore_ascii_case("z") {
-            if inp.shift {
-                self.redo_step();
-            } else {
-                self.undo_step();
-            }
-        }
         if inp.command_key('a') {
             self.sel = self.pipe.nodes.iter().map(|n| n.id).collect();
             self.changed();
@@ -1962,6 +1955,24 @@ impl View for Canvas {
     fn busy(&self) -> bool {
         // A stand-in run and a run held for a picture do not keep a snapshot waiting.
         self.running() && self.sim.is_none() && !self.paused.load(Ordering::SeqCst)
+    }
+    fn undo_depth(&self) -> usize {
+        self.undo.len()
+    }
+    fn redo_depth(&self) -> usize {
+        self.redo.len()
+    }
+    fn undo_label(&self) -> Option<String> {
+        (!self.undo.is_empty()).then(|| tr("Node Pipeline edit"))
+    }
+    fn redo_label(&self) -> Option<String> {
+        (!self.redo.is_empty()).then(|| tr("Node Pipeline edit"))
+    }
+    fn undo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        self.undo_step().then(|| tr("Node Pipeline edit"))
+    }
+    fn redo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        self.redo_step().then(|| tr("Node Pipeline edit"))
     }
     fn snapshot_hold(&self) -> bool {
         // MODELDIVE_CANVAS_HOLD=n: a snapshot may be taken once n blocks have finished.

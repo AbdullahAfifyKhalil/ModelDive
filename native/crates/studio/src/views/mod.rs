@@ -267,6 +267,30 @@ pub trait View {
     /// Arrived here from another view (or back/forward). The workspace already holds the target's
     /// selection; a view reacts to what is not in it (a term to show, a prompt to run now).
     fn apply(&mut self, _ctx: &mut Ctx, _target: &Target) {}
+    /// Number of view-local undoable edits currently held by this view.
+    fn undo_depth(&self) -> usize {
+        0
+    }
+    /// Number of view-local redoable edits currently held by this view.
+    fn redo_depth(&self) -> usize {
+        0
+    }
+    /// Human-readable label for the next view-local undo step, if any.
+    fn undo_label(&self) -> Option<String> {
+        None
+    }
+    /// Human-readable label for the next view-local redo step, if any.
+    fn redo_label(&self) -> Option<String> {
+        None
+    }
+    /// Undo the last view-local edit; returns a short status message on success.
+    fn undo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        None
+    }
+    /// Redo the last undone view-local edit; returns a short status message on success.
+    fn redo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        None
+    }
 }
 
 /// Cached lightweight metadata for every registered view (computed once via `OnceLock`, never

@@ -1377,7 +1377,8 @@ pub fn machine() -> Machine {
 }
 
 /// Live GPU / VRAM telemetry across macOS (Metal), Linux (NVML / CUDA / nvidia-smi / DRM / PCI),
-/// and Windows (NVML / CUDA / nvidia-smi / DXGI).
+/// Detected GPU accelerator summary across macOS (Metal/IOKit), Linux (NVML/CUDA/DRM/KFD/nvidia-smi),
+/// and Windows (NVML/CUDA/nvidia-smi/DXGI).
 #[derive(Debug, Clone, PartialEq)]
 pub struct GpuInfo {
     pub name: String,
@@ -1390,12 +1391,146 @@ pub struct GpuInfo {
     pub unified: bool,
     /// Typical VRAM bandwidth in GB/s for known GPUs (`None` if unknown).
     pub bandwidth_gb_s: Option<f64>,
+    /// Number of GPU compute cores (e.g. 20 Apple GPU cores, 16384 CUDA cores, 96 AMD CUs, 32 Xe-cores).
+    pub cores: Option<u32>,
+    /// Display unit for `cores` (`"GPU cores"`, `"CUDA cores"`, `"CUs"`, `"Xe-cores"`, `"SMs"`).
+    pub core_unit: &'static str,
+    /// Shader clusters / Streaming Multiprocessors (e.g. 2 mGPU clusters on Apple M4 Pro, 128 SMs on RTX 4090).
+    pub clusters: Option<u32>,
+    /// Dedicated Tensor / Matrix cores (e.g. 512 Tensor Cores on RTX 4090).
+    pub tensor_cores: Option<u32>,
+    /// Live GPU device utilization percentage `0.0..=100.0` when reported by the OS/driver.
+    pub utilization_pct: Option<f32>,
+    /// Architecture / generation tag (e.g. `"Apple Gen 16 · Metal"`, `"Ada Lovelace · SM 8.9"`, `"RDNA 3"`).
+    pub arch: Option<String>,
 }
 
 impl GpuInfo {
     pub fn is_nvidia(&self) -> bool {
         self.vendor.eq_ignore_ascii_case("nvidia") || self.name.to_ascii_lowercase().contains("nvidia") || self.name.to_ascii_lowercase().contains("geforce") || self.name.to_ascii_lowercase().contains("quadro") || self.name.to_ascii_lowercase().contains("tesla")
     }
+
+    /// Compact core summary label (e.g. `"20 GPU cores"`, `"16,384 CUDA cores"`, `"96 CUs"`).
+    pub fn core_summary(&self) -> Option<String> {
+        let n = self.cores?;
+        let unit = if self.core_unit.is_empty() { "GPU cores" } else { self.core_unit };
+        Some(format!("{} {unit}", fmt_commas(n)))
+    }
+}
+
+fn fmt_commas(n: u32) -> String {
+    let s = n.to_string();
+    let mut out = String::with_capacity(s.len() + s.len() / 3);
+    for (i, ch) in s.chars().enumerate() {
+        let rem = s.len() - i;
+        if i > 0 && rem.is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(ch);
+    }
+    out
+}
+
+/// Official NVIDIA CUDA cores per SM, Tensor Cores per SM, and architecture label by Compute Capability.
+#[cfg(any(target_os = "linux", target_os = "windows", test))]
+pub(crate) fn cuda_cores_per_sm(major: i32, minor: i32) -> (u32, u32, &'static str) {
+    match (major, minor) {
+        (5, _) => (128, 0, "Maxwell"),
+        (6, 0) => (64, 0, "Pascal"),
+        (6, _) => (128, 0, "Pascal"),
+        (7, 0) | (7, 2) => (64, 8, "Volta"),
+        (7, 5) => (64, 8, "Turing"),
+        (8, 0) => (64, 4, "Ampere"),
+        (8, 6) | (8, 7) => (128, 4, "Ampere"),
+        (8, 9) => (128, 4, "Ada Lovelace"),
+        (9, _) => (128, 4, "Hopper"),
+        (10, _) | (12, _) => (128, 4, "Blackwell"),
+        _ => (128, 4, "CUDA"),
+    }
+}
+
+/// Fallback GPU core / cluster / Tensor core / architecture table for well-known desktop & datacenter
+/// GPUs when the OS driver (e.g. DXGI or `nvidia-smi` without CUDA) does not directly report core counts.
+pub(crate) fn infer_gpu_specs(name: &str) -> (Option<u32>, &'static str, Option<u32>, Option<u32>, Option<&'static str>) {
+    let low = name.to_ascii_lowercase();
+    if has_token(&low, "laptop") || has_token(&low, "mobile") || has_token(&low, "max-q") {
+        // Laptop SKUs differ in SM counts from desktop cards — only infer architecture tag safely.
+        let arch = if low.contains("rtx 50") {
+            Some("Blackwell")
+        } else if low.contains("rtx 40") {
+            Some("Ada Lovelace")
+        } else if low.contains("rtx 30") {
+            Some("Ampere")
+        } else if low.contains("rtx 20") {
+            Some("Turing")
+        } else {
+            None
+        };
+        return (None, "GPU cores", None, None, arch);
+    }
+    // (pattern, cores, unit, clusters/SMs, tensor_cores, arch)
+    const TABLE: &[(&str, u32, &str, Option<u32>, Option<u32>, &str)] = &[
+        // NVIDIA Blackwell / Hopper / Ada / Ampere / Turing
+        ("b200", 18432, "CUDA cores", Some(144), Some(576), "Blackwell"),
+        ("h200", 16896, "CUDA cores", Some(132), Some(528), "Hopper"),
+        ("h100", 16896, "CUDA cores", Some(132), Some(528), "Hopper"),
+        ("a100", 6912, "CUDA cores", Some(108), Some(432), "Ampere"),
+        ("l40s", 18176, "CUDA cores", Some(142), Some(568), "Ada Lovelace"),
+        ("l40", 18176, "CUDA cores", Some(142), Some(568), "Ada Lovelace"),
+        ("l4", 7424, "CUDA cores", Some(58), Some(232), "Ada Lovelace"),
+        ("t4", 2560, "CUDA cores", Some(40), Some(320), "Turing"),
+        ("rtx 5090", 21760, "CUDA cores", Some(170), Some(680), "Blackwell"),
+        ("rtx 5080", 10752, "CUDA cores", Some(84), Some(336), "Blackwell"),
+        ("rtx 5070 ti", 8960, "CUDA cores", Some(70), Some(280), "Blackwell"),
+        ("rtx 5070", 6144, "CUDA cores", Some(48), Some(192), "Blackwell"),
+        ("rtx 4090", 16384, "CUDA cores", Some(128), Some(512), "Ada Lovelace"),
+        ("rtx 4080 super", 10240, "CUDA cores", Some(80), Some(320), "Ada Lovelace"),
+        ("rtx 4080", 9728, "CUDA cores", Some(76), Some(304), "Ada Lovelace"),
+        ("rtx 4070 ti super", 8448, "CUDA cores", Some(66), Some(264), "Ada Lovelace"),
+        ("rtx 4070 ti", 7680, "CUDA cores", Some(60), Some(240), "Ada Lovelace"),
+        ("rtx 4070 super", 7168, "CUDA cores", Some(56), Some(224), "Ada Lovelace"),
+        ("rtx 4070", 5888, "CUDA cores", Some(46), Some(184), "Ada Lovelace"),
+        ("rtx 4060 ti", 4352, "CUDA cores", Some(34), Some(136), "Ada Lovelace"),
+        ("rtx 4060", 3072, "CUDA cores", Some(24), Some(96), "Ada Lovelace"),
+        ("rtx 3090 ti", 10752, "CUDA cores", Some(84), Some(336), "Ampere"),
+        ("rtx 3090", 10496, "CUDA cores", Some(82), Some(328), "Ampere"),
+        ("rtx 3080 ti", 10240, "CUDA cores", Some(80), Some(320), "Ampere"),
+        ("rtx 3080", 8704, "CUDA cores", Some(68), Some(272), "Ampere"),
+        ("rtx 3070 ti", 6144, "CUDA cores", Some(48), Some(192), "Ampere"),
+        ("rtx 3070", 5888, "CUDA cores", Some(46), Some(184), "Ampere"),
+        ("rtx 3060 ti", 4864, "CUDA cores", Some(38), Some(152), "Ampere"),
+        ("rtx 3060", 3584, "CUDA cores", Some(28), Some(112), "Ampere"),
+        // AMD Radeon & Instinct (Compute Units + AI Matrix Accelerators)
+        ("mi300x", 304, "CUs", Some(8), Some(1216), "CDNA 3"),
+        ("mi300", 228, "CUs", Some(6), Some(912), "CDNA 3"),
+        ("rx 9070 xt", 64, "CUs", None, Some(128), "RDNA 4"),
+        ("rx 9070", 56, "CUs", None, Some(112), "RDNA 4"),
+        ("rx 7900 xtx", 96, "CUs", None, Some(192), "RDNA 3"),
+        ("rx 7900 xt", 84, "CUs", None, Some(168), "RDNA 3"),
+        ("rx 7900 gre", 80, "CUs", None, Some(160), "RDNA 3"),
+        ("rx 7800 xt", 60, "CUs", None, Some(120), "RDNA 3"),
+        ("rx 7700 xt", 54, "CUs", None, Some(108), "RDNA 3"),
+        ("rx 7600", 32, "CUs", None, Some(64), "RDNA 3"),
+        ("rx 6950 xt", 80, "CUs", None, None, "RDNA 2"),
+        ("rx 6900 xt", 80, "CUs", None, None, "RDNA 2"),
+        ("rx 6800", 60, "CUs", None, None, "RDNA 2"),
+        ("rx 6700 xt", 40, "CUs", None, None, "RDNA 2"),
+        ("780m", 12, "CUs", None, None, "RDNA 3 iGPU"),
+        ("890m", 16, "CUs", None, None, "RDNA 3.5 iGPU"),
+        // Intel Arc (Xe-cores + XMX matrix engines)
+        ("arc b580", 20, "Xe2-cores", None, Some(160), "Battlemage Xe2"),
+        ("arc b570", 18, "Xe2-cores", None, Some(144), "Battlemage Xe2"),
+        ("arc a770", 32, "Xe-cores", None, Some(512), "Alchemist Xe"),
+        ("arc a750", 28, "Xe-cores", None, Some(448), "Alchemist Xe"),
+        ("arc a580", 24, "Xe-cores", None, Some(384), "Alchemist Xe"),
+        ("arc a380", 8, "Xe-cores", None, Some(128), "Alchemist Xe"),
+    ];
+    for &(pat, cores, unit, clusters, tensor, arch) in TABLE {
+        if has_token(&low, pat) {
+            return (Some(cores), unit, clusters, tensor, Some(arch));
+        }
+    }
+    (None, "GPU cores", None, None, None)
 }
 
 fn infer_vendor(name: &str) -> &'static str {
@@ -1458,7 +1593,7 @@ pub fn gpu_bandwidth_gb_s(name: &str) -> Option<f64> {
     TABLE.iter().find(|(pat, _)| has_token(&low, pat)).map(|(_, bw)| *bw)
 }
 
-/// Parse all lines from `nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader,nounits`.
+/// Parse all lines from `nvidia-smi --query-gpu=name,memory.total,memory.used[,utilization.gpu] --format=csv,noheader,nounits`.
 /// Handles multi-GPU setups and `[N/A]` / `[Not Supported]` memory fields without dropping the card.
 #[cfg(any(target_os = "linux", target_os = "windows", test))]
 pub(crate) fn parse_nvidia_smi_csv(stdout: &str) -> Vec<GpuInfo> {
@@ -1470,17 +1605,19 @@ pub(crate) fn parse_nvidia_smi_csv(stdout: &str) -> Vec<GpuInfo> {
         }
         let mut parts = line.split(',').map(str::trim);
         let Some(name) = parts.next().filter(|s| !s.is_empty()) else { continue };
-        let parse_mib = |s: Option<&str>| -> Option<u64> {
+        let parse_num = |s: Option<&str>| -> Option<u64> {
             let v = s?.trim();
             if v.is_empty() || v.starts_with('[') || v.eq_ignore_ascii_case("n/a") {
                 return None;
             }
             v.parse::<u64>().ok().or_else(|| v.parse::<f64>().ok().filter(|f| f.is_finite() && *f >= 0.0).map(|f| f.round() as u64))
         };
-        let total_mib = parse_mib(parts.next()).unwrap_or(0);
-        let used_mib = parse_mib(parts.next());
+        let total_mib = parse_num(parts.next()).unwrap_or(0);
+        let used_mib = parse_num(parts.next());
+        let util_pct = parse_num(parts.next()).map(|u| (u as f32).clamp(0.0, 100.0));
         let name_s = name.to_string();
         let bw = gpu_bandwidth_gb_s(&name_s);
+        let (cores, core_unit, clusters, tensor_cores, arch) = infer_gpu_specs(&name_s);
         out.push(GpuInfo {
             name: name_s,
             vendor: "NVIDIA".into(),
@@ -1488,6 +1625,12 @@ pub(crate) fn parse_nvidia_smi_csv(stdout: &str) -> Vec<GpuInfo> {
             vram_used: used_mib.map(|u| u.saturating_mul(1024 * 1024)),
             unified: false,
             bandwidth_gb_s: bw,
+            cores,
+            core_unit,
+            clusters,
+            tensor_cores,
+            utilization_pct: util_pct,
+            arch: arch.map(str::to_string),
         });
     }
     out
@@ -1557,6 +1700,38 @@ pub(crate) fn merge_gpu_sources(sources: Vec<Vec<GpuInfo>>) -> Vec<GpuInfo> {
                 if m.bandwidth_gb_s.is_none() {
                     m.bandwidth_gb_s = g.bandwidth_gb_s.or_else(|| gpu_bandwidth_gb_s(&m.name));
                 }
+                if m.cores.is_none() && g.cores.is_some() {
+                    m.cores = g.cores;
+                    m.core_unit = g.core_unit;
+                }
+                if m.clusters.is_none() && g.clusters.is_some() {
+                    m.clusters = g.clusters;
+                }
+                if m.tensor_cores.is_none() && g.tensor_cores.is_some() {
+                    m.tensor_cores = g.tensor_cores;
+                }
+                if m.utilization_pct.is_none() && g.utilization_pct.is_some() {
+                    m.utilization_pct = g.utilization_pct;
+                }
+                if m.arch.is_none() && g.arch.is_some() {
+                    m.arch = g.arch;
+                }
+                if m.cores.is_none() || m.arch.is_none() {
+                    let (ic, iu, icl, itc, ia) = infer_gpu_specs(&m.name);
+                    if m.cores.is_none() && ic.is_some() {
+                        m.cores = ic;
+                        m.core_unit = iu;
+                    }
+                    if m.clusters.is_none() {
+                        m.clusters = icl;
+                    }
+                    if m.tensor_cores.is_none() {
+                        m.tensor_cores = itc;
+                    }
+                    if m.arch.is_none() {
+                        m.arch = ia.map(str::to_string);
+                    }
+                }
             } else {
                 merged.push(g);
                 matched.push(true);
@@ -1576,7 +1751,7 @@ pub(crate) fn merge_gpu_sources(sources: Vec<Vec<GpuInfo>>) -> Vec<GpuInfo> {
 
 #[cfg(any(target_os = "linux", target_os = "windows"))]
 mod bg_gpu {
-    use super::{gpu_bandwidth_gb_s, infer_vendor, merge_gpu_sources, parse_nvidia_smi_csv, GpuInfo};
+    use super::{cuda_cores_per_sm, gpu_bandwidth_gb_s, infer_gpu_specs, infer_vendor, merge_gpu_sources, parse_nvidia_smi_csv, GpuInfo};
     use std::ffi::{c_char, c_int, c_void, CStr, CString};
     use std::path::Path;
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -1677,12 +1852,19 @@ mod bg_gpu {
         used: u64,
     }
 
+    #[repr(C)]
+    struct NvmlUtilization {
+        gpu: u32,
+        memory: u32,
+    }
+
     #[derive(Clone, Copy)]
     struct NvmlApi {
         get_count: unsafe extern "C" fn(*mut u32) -> c_int,
         get_handle: unsafe extern "C" fn(u32, *mut *mut c_void) -> c_int,
         get_name: unsafe extern "C" fn(*mut c_void, *mut c_char, u32) -> c_int,
         get_mem: unsafe extern "C" fn(*mut c_void, *mut NvmlMemory) -> c_int,
+        get_util: Option<unsafe extern "C" fn(*mut c_void, *mut NvmlUtilization) -> c_int>,
     }
     unsafe impl Send for NvmlApi {}
     unsafe impl Sync for NvmlApi {}
@@ -1733,9 +1915,10 @@ mod bg_gpu {
                     dl_sym(handle, c"nvmlDeviceGetName"),
                     dl_sym(handle, c"nvmlDeviceGetMemoryInfo"),
                 );
+                let get_util = dl_sym(handle, c"nvmlDeviceGetUtilizationRates");
                 match syms {
                     (Some(init), Some(get_count), Some(get_handle), Some(get_name), Some(get_mem)) if init() == 0 => {
-                        Some(NvmlApi { get_count, get_handle, get_name, get_mem })
+                        Some(NvmlApi { get_count, get_handle, get_name, get_mem, get_util })
                     }
                     _ => {
                         dl_close(handle);
@@ -1779,8 +1962,26 @@ mod bg_gpu {
                 } else {
                     (0, None)
                 };
+                let utilization_pct = api.get_util.and_then(|f| {
+                    let mut u = NvmlUtilization { gpu: 0, memory: 0 };
+                    (f(dev, &mut u) == 0).then(|| (u.gpu as f32).clamp(0.0, 100.0))
+                });
                 let bw = gpu_bandwidth_gb_s(&name);
-                out.push(GpuInfo { name, vendor: "NVIDIA".into(), vram_total, vram_used, unified: false, bandwidth_gb_s: bw });
+                let (cores, core_unit, clusters, tensor_cores, arch) = infer_gpu_specs(&name);
+                out.push(GpuInfo {
+                    name,
+                    vendor: "NVIDIA".into(),
+                    vram_total,
+                    vram_used,
+                    unified: false,
+                    bandwidth_gb_s: bw,
+                    cores,
+                    core_unit,
+                    clusters,
+                    tensor_cores,
+                    utilization_pct,
+                    arch: arch.map(str::to_string),
+                });
             }
         }
         out
@@ -1794,6 +1995,7 @@ mod bg_gpu {
         get_dev: unsafe extern "system" fn(*mut c_int, c_int) -> c_int,
         get_name: unsafe extern "system" fn(*mut c_char, c_int, c_int) -> c_int,
         total_mem: unsafe extern "system" fn(*mut usize, c_int) -> c_int,
+        get_attr: Option<unsafe extern "system" fn(*mut c_int, c_int, c_int) -> c_int>,
     }
     unsafe impl Send for CudaDriverApi {}
     unsafe impl Sync for CudaDriverApi {}
@@ -1840,9 +2042,10 @@ mod bg_gpu {
                     dl_sym(handle, c"cuDeviceGetName"),
                     dl_sym(handle, c"cuDeviceTotalMem_v2").or_else(|| dl_sym(handle, c"cuDeviceTotalMem")),
                 );
+                let get_attr = dl_sym(handle, c"cuDeviceGetAttribute");
                 match syms {
                     (Some(init), Some(get_count), Some(get_dev), Some(get_name), Some(total_mem)) if init(0) == 0 => {
-                        Some(CudaDriverApi { get_count, get_dev, get_name, total_mem })
+                        Some(CudaDriverApi { get_count, get_dev, get_name, total_mem, get_attr })
                     }
                     _ => {
                         dl_close(handle);
@@ -1883,7 +2086,44 @@ mod bg_gpu {
                 let mut bytes = 0usize;
                 let vram_total = if (api.total_mem)(&mut bytes, dev) == 0 { bytes as u64 } else { 0 };
                 let bw = gpu_bandwidth_gb_s(&name);
-                out.push(GpuInfo { name, vendor: "NVIDIA".into(), vram_total, vram_used: None, unified: false, bandwidth_gb_s: bw });
+                // Query exact SM count and Compute Capability via cuDeviceGetAttribute.
+                const CU_ATTR_SM_COUNT: c_int = 16;
+                const CU_ATTR_CC_MAJOR: c_int = 75;
+                const CU_ATTR_CC_MINOR: c_int = 76;
+                let (mut cores, mut core_unit, mut clusters, mut tensor_cores, mut arch) = {
+                    let (ic, iu, icl, itc, ia) = infer_gpu_specs(&name);
+                    (ic, iu, icl, itc, ia.map(str::to_string))
+                };
+                if let Some(get_attr) = api.get_attr {
+                    let (mut sm, mut maj, mut min) = (0i32, 0i32, 0i32);
+                    let has_sm = get_attr(&mut sm, CU_ATTR_SM_COUNT, dev) == 0 && sm > 0;
+                    let has_cc = get_attr(&mut maj, CU_ATTR_CC_MAJOR, dev) == 0 && get_attr(&mut min, CU_ATTR_CC_MINOR, dev) == 0 && maj > 0;
+                    if has_sm && has_cc {
+                        let (cpsm, tpsm, aname) = cuda_cores_per_sm(maj, min);
+                        let sm_u = sm as u32;
+                        cores = Some(sm_u.saturating_mul(cpsm));
+                        core_unit = "CUDA cores";
+                        clusters = Some(sm_u);
+                        tensor_cores = (tpsm > 0).then(|| sm_u.saturating_mul(tpsm));
+                        arch = Some(format!("{aname} (SM {maj}.{min})"));
+                    } else if has_sm {
+                        clusters = Some(sm as u32);
+                    }
+                }
+                out.push(GpuInfo {
+                    name,
+                    vendor: "NVIDIA".into(),
+                    vram_total,
+                    vram_used: None,
+                    unified: false,
+                    bandwidth_gb_s: bw,
+                    cores,
+                    core_unit,
+                    clusters,
+                    tensor_cores,
+                    utilization_pct: None,
+                    arch,
+                });
             }
         }
         out
@@ -1913,7 +2153,7 @@ mod bg_gpu {
                 continue;
             }
             let mut cmd = std::process::Command::new(bin);
-            cmd.args(["--query-gpu=name,memory.total,memory.used", "--format=csv,noheader,nounits"]);
+            cmd.args(["--query-gpu=name,memory.total,memory.used,utilization.gpu", "--format=csv,noheader,nounits"]);
             #[cfg(target_os = "windows")]
             {
                 use std::os::windows::process::CommandExt;
@@ -2014,6 +2254,7 @@ mod bg_gpu {
                             let unified = dedicated < (512u64 << 20);
                             let vram_total = if unified { dedicated.max(shared) } else { dedicated };
                             let bw = gpu_bandwidth_gb_s(&name);
+                            let (cores, core_unit, clusters, tensor_cores, arch) = infer_gpu_specs(&name);
                             out.push(GpuInfo {
                                 name,
                                 vendor: vendor.to_string(),
@@ -2021,6 +2262,12 @@ mod bg_gpu {
                                 vram_used: None,
                                 unified,
                                 bandwidth_gb_s: bw,
+                                cores,
+                                core_unit,
+                                clusters,
+                                tensor_cores,
+                                utilization_pct: None,
+                                arch: arch.map(str::to_string),
                             });
                         }
                     }
@@ -2048,7 +2295,21 @@ mod bg_gpu {
             }) {
                 if !model.is_empty() {
                     let bw = gpu_bandwidth_gb_s(&model);
-                    out.push(GpuInfo { name: model, vendor: "NVIDIA".into(), vram_total: 0, vram_used: None, unified: false, bandwidth_gb_s: bw });
+                    let (cores, core_unit, clusters, tensor_cores, arch) = infer_gpu_specs(&model);
+                    out.push(GpuInfo {
+                        name: model,
+                        vendor: "NVIDIA".into(),
+                        vram_total: 0,
+                        vram_used: None,
+                        unified: false,
+                        bandwidth_gb_s: bw,
+                        cores,
+                        core_unit,
+                        clusters,
+                        tensor_cores,
+                        utilization_pct: None,
+                        arch: arch.map(str::to_string),
+                    });
                 }
             }
         }
@@ -2092,10 +2353,38 @@ mod bg_gpu {
     }
 
     #[cfg(target_os = "linux")]
+    fn amd_kfd_cu_counts() -> Vec<u32> {
+        let Ok(entries) = std::fs::read_dir("/sys/class/kfd/kfd/topology/nodes") else {
+            return Vec::new();
+        };
+        let mut nodes: Vec<(u32, u32)> = Vec::new();
+        for entry in entries.flatten() {
+            let idx = entry.file_name().to_str().and_then(|s| s.parse::<u32>().ok()).unwrap_or(u32::MAX);
+            let Ok(props) = std::fs::read_to_string(entry.path().join("properties")) else { continue };
+            let (mut simd, mut simd_per_cu) = (0u32, 0u32);
+            for line in props.lines() {
+                let mut sp = line.split_whitespace();
+                match (sp.next(), sp.next().and_then(|v| v.parse::<u32>().ok())) {
+                    (Some("simd_count"), Some(v)) => simd = v,
+                    (Some("simd_per_cu"), Some(v)) => simd_per_cu = v,
+                    _ => {}
+                }
+            }
+            if simd > 0 && simd_per_cu > 0 {
+                nodes.push((idx, simd / simd_per_cu));
+            }
+        }
+        nodes.sort_by_key(|(i, _)| *i);
+        nodes.into_iter().map(|(_, cu)| cu).collect()
+    }
+
+    #[cfg(target_os = "linux")]
     fn drm_sysfs_gpus() -> Vec<GpuInfo> {
         let Ok(entries) = std::fs::read_dir("/sys/class/drm") else {
             return Vec::new();
         };
+        let kfd_cus = amd_kfd_cu_counts();
+        let mut amd_idx = 0usize;
         let mut out = Vec::new();
         for entry in entries.flatten() {
             let fname = entry.file_name();
@@ -2115,6 +2404,10 @@ mod bg_gpu {
             let vram_used = std::fs::read_to_string(dev.join("mem_info_vram_used"))
                 .ok()
                 .and_then(|t| t.trim().parse::<u64>().ok());
+            let utilization_pct = std::fs::read_to_string(dev.join("gpu_busy_percent"))
+                .ok()
+                .and_then(|t| t.trim().parse::<f32>().ok())
+                .map(|v| v.clamp(0.0, 100.0));
             if vendor.is_empty() && vram_total == 0 {
                 continue;
             }
@@ -2148,6 +2441,14 @@ mod bg_gpu {
                 vram_total < (512u64 << 20)
             };
             let bw = gpu_bandwidth_gb_s(&name);
+            let (mut cores, mut core_unit, clusters, tensor_cores, arch) = infer_gpu_specs(&name);
+            if vendor_final == "AMD" {
+                if let Some(&cu) = kfd_cus.get(amd_idx) {
+                    cores = Some(cu);
+                    core_unit = "CUs";
+                }
+                amd_idx += 1;
+            }
             out.push(GpuInfo {
                 name,
                 vendor: vendor_final.to_string(),
@@ -2155,6 +2456,12 @@ mod bg_gpu {
                 vram_used,
                 unified,
                 bandwidth_gb_s: bw,
+                cores,
+                core_unit,
+                clusters,
+                tensor_cores,
+                utilization_pct,
+                arch: arch.map(str::to_string),
             });
         }
         out
@@ -2162,25 +2469,25 @@ mod bg_gpu {
 
     fn probe_all() -> Vec<GpuInfo> {
         let mut sources: Vec<Vec<GpuInfo>> = Vec::new();
-        // 1. Direct NVML (fast, zero-subprocess, live VRAM used for all NVIDIA cards).
+        // 1. Direct NVML (fast, zero-subprocess, live VRAM used & GPU utilization for all NVIDIA cards).
         let nvml = nvml_gpus();
         let has_nvidia_live = !nvml.is_empty();
-        let mut nvidia_missing_vram = nvml.iter().any(|g| g.vram_total == 0);
+        let mut need_cuda = nvml.iter().any(|g| g.vram_total == 0 || g.cores.is_none() || g.clusters.is_none());
         if has_nvidia_live {
             sources.push(nvml);
         }
-        // 2. If NVML wasn't available (or returned 0 VRAM on Tegra/WSL2), try `nvidia-smi`
-        //    across all OS installation paths and direct CUDA Driver API (`nvcuda.dll` / `libcuda.so.1`).
+        // 2. If NVML wasn't available, try `nvidia-smi`; also query CUDA Driver API for exact
+        //    SM count, CUDA core count, Tensor Core count, and Compute Capability.
         if !has_nvidia_live {
             let smi = nvidia_smi_gpus();
             if !smi.is_empty() {
-                nvidia_missing_vram = smi.iter().any(|g| g.vram_total == 0);
+                need_cuda = smi.iter().any(|g| g.vram_total == 0 || g.cores.is_none() || g.clusters.is_none());
                 sources.push(smi);
             } else {
-                nvidia_missing_vram = true;
+                need_cuda = true;
             }
         }
-        if nvidia_missing_vram {
+        if need_cuda {
             let cuda = cuda_driver_gpus();
             if !cuda.is_empty() {
                 sources.push(cuda);
@@ -2253,7 +2560,106 @@ mod bg_gpu {
 }
 
 #[cfg(target_os = "macos")]
+mod mac_iokit {
+    use std::ffi::{c_char, c_void, CStr, CString};
+
+    #[link(name = "IOKit", kind = "framework")]
+    extern "C" {
+        fn IOServiceMatching(name: *const c_char) -> *mut c_void;
+        fn IOServiceGetMatchingServices(main_port: u32, matching: *mut c_void, existing: *mut u32) -> i32;
+        fn IOIteratorNext(iterator: u32) -> u32;
+        fn IORegistryEntryCreateCFProperties(entry: u32, properties: *mut *mut c_void, allocator: *const c_void, options: u32) -> i32;
+        fn IOObjectRelease(object: u32) -> i32;
+    }
+
+    #[link(name = "CoreFoundation", kind = "framework")]
+    extern "C" {
+        fn CFStringCreateWithCString(alloc: *const c_void, cstr: *const c_char, encoding: u32) -> *const c_void;
+        fn CFStringGetCString(the_string: *const c_void, buffer: *mut c_char, buffer_size: isize, encoding: u32) -> u8;
+        fn CFDictionaryGetValue(dict: *const c_void, key: *const c_void) -> *const c_void;
+        fn CFNumberGetValue(number: *const c_void, the_type: isize, value_ptr: *mut c_void) -> u8;
+        fn CFGetTypeID(cf: *const c_void) -> usize;
+        fn CFDictionaryGetTypeID() -> usize;
+        fn CFNumberGetTypeID() -> usize;
+        fn CFStringGetTypeID() -> usize;
+        fn CFRelease(cf: *const c_void);
+    }
+
+    const K_CF_STRING_ENCODING_UTF8: u32 = 0x0800_0100;
+    const K_CF_NUMBER_SINT64_TYPE: isize = 4;
+
+    pub unsafe fn cf_dict_get(dict: *const c_void, key: &CStr) -> *const c_void {
+        if dict.is_null() || CFGetTypeID(dict) != CFDictionaryGetTypeID() {
+            return std::ptr::null();
+        }
+        let k = CFStringCreateWithCString(std::ptr::null(), key.as_ptr(), K_CF_STRING_ENCODING_UTF8);
+        if k.is_null() {
+            return std::ptr::null();
+        }
+        let val = CFDictionaryGetValue(dict, k);
+        CFRelease(k);
+        val
+    }
+
+    pub unsafe fn cf_dict_i64(dict: *const c_void, key: &CStr) -> Option<i64> {
+        let v = cf_dict_get(dict, key);
+        if v.is_null() || CFGetTypeID(v) != CFNumberGetTypeID() {
+            return None;
+        }
+        let mut out: i64 = 0;
+        if CFNumberGetValue(v, K_CF_NUMBER_SINT64_TYPE, &mut out as *mut i64 as *mut c_void) != 0 {
+            Some(out)
+        } else {
+            None
+        }
+    }
+
+    pub unsafe fn cf_dict_str(dict: *const c_void, key: &CStr) -> Option<String> {
+        let v = cf_dict_get(dict, key);
+        if v.is_null() || CFGetTypeID(v) != CFStringGetTypeID() {
+            return None;
+        }
+        let mut buf = [0u8; 256];
+        if CFStringGetCString(v, buf.as_mut_ptr() as *mut c_char, buf.len() as isize, K_CF_STRING_ENCODING_UTF8) != 0 {
+            let end = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
+            Some(String::from_utf8_lossy(&buf[..end]).into_owned())
+        } else {
+            None
+        }
+    }
+
+    pub fn for_each_service<F: FnMut(*const c_void)>(class_name: &str, mut f: F) {
+        let Ok(cname) = CString::new(class_name) else { return };
+        unsafe {
+            let matching = IOServiceMatching(cname.as_ptr());
+            if matching.is_null() {
+                return;
+            }
+            let mut iter: u32 = 0;
+            // IOServiceGetMatchingServices consumes one reference to `matching`.
+            if IOServiceGetMatchingServices(0, matching, &mut iter) != 0 {
+                return;
+            }
+            loop {
+                let entry = IOIteratorNext(iter);
+                if entry == 0 {
+                    break;
+                }
+                let mut props: *mut c_void = std::ptr::null_mut();
+                if IORegistryEntryCreateCFProperties(entry, &mut props, std::ptr::null(), 0) == 0 && !props.is_null() {
+                    f(props as *const c_void);
+                    CFRelease(props as *const c_void);
+                }
+                let _ = IOObjectRelease(entry);
+            }
+            let _ = IOObjectRelease(iter);
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
 mod mac_gpu {
+    use super::mac_iokit;
     use std::ffi::{c_char, c_void, CStr};
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Mutex, OnceLock};
@@ -2271,6 +2677,64 @@ mod mac_gpu {
         fn objc_autoreleasePoolPop(p: *mut c_void);
     }
 
+    #[derive(Default, Clone)]
+    struct AgxMeta {
+        model: String,
+        cores: Option<u32>,
+        clusters: Option<u32>,
+        gpu_gen: Option<u32>,
+    }
+
+    fn probe_agx_iokit() -> Vec<AgxMeta> {
+        let parse = |props: *const c_void| -> Option<AgxMeta> {
+            unsafe {
+                let model = mac_iokit::cf_dict_str(props, c"model").unwrap_or_default();
+                let mut cores = mac_iokit::cf_dict_i64(props, c"gpu-core-count").and_then(|v| (v > 0).then_some(v as u32));
+                let mut clusters = None;
+                let mut gpu_gen = None;
+                let cfg = mac_iokit::cf_dict_get(props, c"GPUConfigurationVariable");
+                if !cfg.is_null() {
+                    if cores.is_none() {
+                        cores = mac_iokit::cf_dict_i64(cfg, c"num_cores").and_then(|v| (v > 0).then_some(v as u32));
+                    }
+                    clusters = mac_iokit::cf_dict_i64(cfg, c"num_mgpus").and_then(|v| (v > 0).then_some(v as u32));
+                    gpu_gen = mac_iokit::cf_dict_i64(cfg, c"gpu_gen").and_then(|v| (v > 0).then_some(v as u32));
+                }
+                (!model.is_empty() || cores.is_some()).then_some(AgxMeta { model, cores, clusters, gpu_gen })
+            }
+        };
+        let mut out = Vec::new();
+        mac_iokit::for_each_service("AGXAccelerator", |p| {
+            if let Some(m) = parse(p) {
+                out.push(m);
+            }
+        });
+        if out.is_empty() {
+            mac_iokit::for_each_service("IOAccelerator", |p| {
+                if let Some(m) = parse(p) {
+                    out.push(m);
+                }
+            });
+        }
+        out
+    }
+
+    fn live_utilization_pct() -> Option<f32> {
+        let mut util: Option<f32> = None;
+        mac_iokit::for_each_service("AGXAccelerator", |props| unsafe {
+            if util.is_some() {
+                return;
+            }
+            let perf = mac_iokit::cf_dict_get(props, c"PerformanceStatistics");
+            if !perf.is_null() {
+                util = mac_iokit::cf_dict_i64(perf, c"Device Utilization %")
+                    .or_else(|| mac_iokit::cf_dict_i64(perf, c"Renderer Utilization %"))
+                    .map(|v| (v as f32).clamp(0.0, 100.0));
+            }
+        });
+        util
+    }
+
     struct CachedGpu {
         dev: usize,
         name: String,
@@ -2278,6 +2742,11 @@ mod mac_gpu {
         vram_total: u64,
         unified: bool,
         bandwidth_gb_s: Option<f64>,
+        cores: Option<u32>,
+        core_unit: &'static str,
+        clusters: Option<u32>,
+        tensor_cores: Option<u32>,
+        arch: Option<String>,
         sel_alloc: usize,
     }
 
@@ -2288,7 +2757,7 @@ mod mac_gpu {
         GPUS.get_or_init(|| Mutex::new(None))
     }
 
-    unsafe fn inspect_device(dev: *mut c_void, mach_bw: Option<f64>) -> CachedGpu {
+    unsafe fn inspect_device(dev: *mut c_void, mach_bw: Option<f64>, agx: &[AgxMeta]) -> CachedGpu {
         let send_id: unsafe extern "C" fn(*mut c_void, *const c_void) -> *mut c_void = std::mem::transmute(objc_msgSend as unsafe extern "C" fn());
         let send_u64: unsafe extern "C" fn(*mut c_void, *const c_void) -> u64 = std::mem::transmute(objc_msgSend as unsafe extern "C" fn());
         let send_bool: unsafe extern "C" fn(*mut c_void, *const c_void) -> bool = std::mem::transmute(objc_msgSend as unsafe extern "C" fn());
@@ -2314,11 +2783,46 @@ mod mac_gpu {
         } else {
             super::gpu_bandwidth_gb_s(&name)
         };
-        CachedGpu { dev: dev as usize, name, vendor, vram_total, unified, bandwidth_gb_s, sel_alloc }
+        let matched = agx.iter().find(|a| !a.model.is_empty() && a.model.eq_ignore_ascii_case(&name)).or_else(|| {
+            vendor.eq_ignore_ascii_case("apple").then(|| agx.first()).flatten()
+        });
+        let (mut cores, mut core_unit, mut clusters, tensor_cores, mut arch) = {
+            let (ic, iu, icl, itc, ia) = super::infer_gpu_specs(&name);
+            (ic, iu, icl, itc, ia.map(str::to_string))
+        };
+        if let Some(m) = matched {
+            if m.cores.is_some() {
+                cores = m.cores;
+                core_unit = "GPU cores";
+            }
+            if m.clusters.is_some() {
+                clusters = m.clusters;
+            }
+            if let Some(gen) = m.gpu_gen {
+                arch = Some(format!("Apple GPU Gen {gen} · Metal"));
+            } else if vendor.eq_ignore_ascii_case("apple") && arch.is_none() {
+                arch = Some("Apple GPU · Metal".into());
+            }
+        }
+        CachedGpu {
+            dev: dev as usize,
+            name,
+            vendor,
+            vram_total,
+            unified,
+            bandwidth_gb_s,
+            cores,
+            core_unit,
+            clusters,
+            tensor_cores,
+            arch,
+            sel_alloc,
+        }
     }
 
     fn probe_devices() -> Vec<CachedGpu> {
         let mach_bw = super::machine().bandwidth;
+        let agx = probe_agx_iokit();
         let mut out = Vec::new();
         unsafe {
             let pool = objc_autoreleasePoolPush();
@@ -2337,7 +2841,7 @@ mod mac_gpu {
                     let dev = send_obj_at(arr, sel_at, i);
                     if !dev.is_null() {
                         let _ = send_id(dev, sel_retain);
-                        out.push(inspect_device(dev, mach_bw));
+                        out.push(inspect_device(dev, mach_bw, &agx));
                     }
                 }
                 send_void(arr, sel_release);
@@ -2345,7 +2849,7 @@ mod mac_gpu {
             if out.is_empty() {
                 let dev = MTLCreateSystemDefaultDevice();
                 if !dev.is_null() {
-                    out.push(inspect_device(dev, mach_bw));
+                    out.push(inspect_device(dev, mach_bw, &agx));
                 }
             }
             objc_autoreleasePoolPop(pool);
@@ -2396,8 +2900,10 @@ mod mac_gpu {
             prewarm();
             return Vec::new();
         };
+        let live_util = live_utilization_pct();
         devs.iter()
-            .map(|g| {
+            .enumerate()
+            .map(|(idx, g)| {
                 let vram_used = unsafe {
                     let send_u64: unsafe extern "C" fn(*mut c_void, *const c_void) -> u64 = std::mem::transmute(objc_msgSend as unsafe extern "C" fn());
                     Some(send_u64(g.dev as *mut c_void, g.sel_alloc as *const c_void))
@@ -2409,6 +2915,12 @@ mod mac_gpu {
                     vram_used,
                     unified: g.unified,
                     bandwidth_gb_s: g.bandwidth_gb_s,
+                    cores: g.cores,
+                    core_unit: g.core_unit,
+                    clusters: g.clusters,
+                    tensor_cores: g.tensor_cores,
+                    utilization_pct: if idx == 0 { live_util } else { None },
+                    arch: g.arch.clone(),
                 }
             })
             .collect()
@@ -2419,8 +2931,818 @@ mod mac_gpu {
     }
 }
 
-/// Start one-time GPU discovery off the main thread so Frame 1 never stalls waiting for
-/// `MTLCopyAllDevices()`, NVML, DXGI, or `nvidia-smi`.
+// =================================================================================================
+// DEDICATED AI ACCELERATORS: APPLE NEURAL ENGINE (ANE), NPUs (Intel/AMD/Qualcomm/Rockchip) & TPUs
+// (Google Cloud TPU v2–v6e Trillium + Google Coral Edge TPU) — ZERO EXTERNAL CRATES, ALL OSes
+// =================================================================================================
+
+/// Category of non-GPU dedicated AI compute accelerator.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AcceleratorKind {
+    /// Apple Silicon Neural Engine (ANE).
+    NeuralEngine,
+    /// Neural Processing Unit (Intel AI Boost, AMD Ryzen AI XDNA, Qualcomm Hexagon, Rockchip RKNN, Habana Gaudi).
+    Npu,
+    /// Tensor Processing Unit (Google Cloud TPU v2/v3/v4/v5e/v5p/v6e Trillium or Google Coral Edge TPU).
+    Tpu,
+}
+
+impl AcceleratorKind {
+    pub fn label(self) -> &'static str {
+        match self {
+            AcceleratorKind::NeuralEngine => "Neural Engine",
+            AcceleratorKind::Npu => "NPU",
+            AcceleratorKind::Tpu => "TPU",
+        }
+    }
+
+    pub fn short_badge(self) -> &'static str {
+        match self {
+            AcceleratorKind::NeuralEngine => "ANE",
+            AcceleratorKind::Npu => "NPU",
+            AcceleratorKind::Tpu => "TPU",
+        }
+    }
+}
+
+/// A detected Neural Engine, NPU, or TPU accelerator on this computer.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AiAccelerator {
+    pub kind: AcceleratorKind,
+    pub name: String,
+    pub vendor: String,
+    /// Core / TensorCore / Tile / MXU count (e.g. 16 ANE cores, 4 TPU TensorCores, 8 XDNA tiles).
+    pub cores: Option<u32>,
+    pub core_unit: &'static str,
+    /// Peak throughput in TOPS (INT8 for ANE/NPU/EdgeTPU) or TFLOPS (BF16 for Cloud TPU).
+    pub peak_tops: Option<f32>,
+    /// Throughput unit (`"TOPS"` or `"TFLOPS BF16"`).
+    pub tops_unit: &'static str,
+    /// Supported native matrix precisions (e.g. `"INT8 · FP16"`, `"BF16 · FP8 · INT8"`).
+    pub precision: String,
+    /// Dedicated HBM / on-device memory in bytes (e.g. Cloud TPU HBM); `None` when sharing system RAM.
+    pub memory_bytes: Option<u64>,
+    /// Dedicated HBM bandwidth in GB/s (Cloud TPUs).
+    pub bandwidth_gb_s: Option<f64>,
+    /// Native runtime/backend stack (e.g. `"CoreML · ANE"`, `"OpenVINO · DirectML"`, `"PJRT · XLA · libtpu"`).
+    pub backend: String,
+    /// Number of physical devices/chips aggregated into this entry (e.g. `4` on a `v5litepod-4` TPU VM).
+    pub device_count: u32,
+    pub ready: bool,
+    pub arch: Option<String>,
+}
+
+/// Build an Apple Neural Engine summary from IOKit `H1xANELoadBalancer` metadata (`bundle_id` + `num_anes`).
+#[cfg(any(target_os = "macos", test))]
+pub(crate) fn classify_apple_ane(bundle_id: &str, num_anes: u32, chip: &str) -> AiAccelerator {
+    let n = num_anes.max(1);
+    let low_chip = chip.to_ascii_lowercase();
+    // Extract H-generation from `com.apple.driver.AppleH16ANEInterface` (H13=M1, H14=M2, H15=M3, H16=M4, H17=M5).
+    let h_gen: Option<u32> = bundle_id
+        .find("AppleH")
+        .and_then(|pos| {
+            let rest = &bundle_id[pos + 6..];
+            let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+            digits.parse::<u32>().ok()
+        });
+    let (gen_tag, tops_per_ane) = match h_gen {
+        Some(13) => ("Apple H13", 11.0f32),
+        Some(14) => ("Apple H14", 15.8),
+        Some(15) => ("Apple H15", 18.0),
+        Some(16) => ("Apple H16", 38.0),
+        Some(g) if g >= 17 => ("Apple H17+", 45.0),
+        _ => {
+            if low_chip.contains("m5") {
+                ("Apple M5 ANE", 45.0)
+            } else if low_chip.contains("m4") {
+                ("Apple H16", 38.0)
+            } else if low_chip.contains("m3") {
+                ("Apple H15", 18.0)
+            } else if low_chip.contains("m2") {
+                ("Apple H14", 15.8)
+            } else {
+                ("Apple H13", 11.0)
+            }
+        }
+    };
+    let cores_total = 16u32.saturating_mul(n);
+    AiAccelerator {
+        kind: AcceleratorKind::NeuralEngine,
+        name: "Apple Neural Engine".into(),
+        vendor: "Apple".into(),
+        cores: Some(cores_total),
+        core_unit: "ANE cores",
+        peak_tops: Some(tops_per_ane * n as f32),
+        tops_unit: "TOPS",
+        precision: "INT8 · FP16".into(),
+        memory_bytes: None,
+        bandwidth_gb_s: None,
+        backend: "CoreML · ANE".into(),
+        device_count: n,
+        ready: true,
+        arch: Some(gen_tag.into()),
+    }
+}
+
+/// Classify a PCI (vendor_id, device_id) pair into a Cloud TPU, Coral Edge TPU, or NPU.
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos", test))]
+pub(crate) fn classify_pci_accelerator(vendor: u16, device: u16) -> Option<AiAccelerator> {
+    match (vendor, device) {
+        // ---- Google Cloud TPUs (PCI vendor 0x1ae0) ----
+        (0x1ae0, 0x0027) => Some(AiAccelerator {
+            kind: AcceleratorKind::Tpu,
+            name: "Google Cloud TPU v2/v3".into(),
+            vendor: "Google".into(),
+            cores: Some(2),
+            core_unit: "TensorCores",
+            peak_tops: Some(123.0),
+            tops_unit: "TFLOPS BF16",
+            precision: "BF16 · FP32".into(),
+            memory_bytes: Some(16u64 << 30),
+            bandwidth_gb_s: Some(900.0),
+            backend: "PJRT · XLA · libtpu".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("TPU v2/v3".into()),
+        }),
+        (0x1ae0, 0x005e) => Some(AiAccelerator {
+            kind: AcceleratorKind::Tpu,
+            name: "Google Cloud TPU v4".into(),
+            vendor: "Google".into(),
+            cores: Some(2),
+            core_unit: "TensorCores",
+            peak_tops: Some(275.0),
+            tops_unit: "TFLOPS BF16",
+            precision: "BF16 · INT8 · FP32".into(),
+            memory_bytes: Some(32u64 << 30),
+            bandwidth_gb_s: Some(1200.0),
+            backend: "PJRT · XLA · libtpu".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("TPU v4".into()),
+        }),
+        (0x1ae0, 0x0063) => Some(AiAccelerator {
+            kind: AcceleratorKind::Tpu,
+            name: "Google Cloud TPU v5e".into(),
+            vendor: "Google".into(),
+            cores: Some(1),
+            core_unit: "TensorCores",
+            peak_tops: Some(197.0),
+            tops_unit: "TFLOPS BF16",
+            precision: "BF16 · INT8 · INT4".into(),
+            memory_bytes: Some(16u64 << 30),
+            bandwidth_gb_s: Some(819.0),
+            backend: "PJRT · XLA · libtpu".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("TPU v5e".into()),
+        }),
+        (0x1ae0, 0x0062) => Some(AiAccelerator {
+            kind: AcceleratorKind::Tpu,
+            name: "Google Cloud TPU v5p".into(),
+            vendor: "Google".into(),
+            cores: Some(2),
+            core_unit: "TensorCores",
+            peak_tops: Some(459.0),
+            tops_unit: "TFLOPS BF16",
+            precision: "BF16 · INT8 · FP32".into(),
+            memory_bytes: Some(95u64 << 30),
+            bandwidth_gb_s: Some(2765.0),
+            backend: "PJRT · XLA · libtpu".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("TPU v5p".into()),
+        }),
+        (0x1ae0, 0x006f) => Some(AiAccelerator {
+            kind: AcceleratorKind::Tpu,
+            name: "Google Cloud TPU v6e (Trillium)".into(),
+            vendor: "Google".into(),
+            cores: Some(1),
+            core_unit: "TensorCores",
+            peak_tops: Some(918.0),
+            tops_unit: "TFLOPS BF16",
+            precision: "BF16 · FP8 · INT8 · INT4".into(),
+            memory_bytes: Some(32u64 << 30),
+            bandwidth_gb_s: Some(1640.0),
+            backend: "PJRT · XLA · libtpu".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("TPU v6e Trillium".into()),
+        }),
+        // ---- Google Coral Edge TPU (PCIe / M.2: Global Unichip 0x1ac1:0x089a) ----
+        (0x1ac1, 0x089a) => Some(AiAccelerator {
+            kind: AcceleratorKind::Tpu,
+            name: "Google Coral Edge TPU (PCIe)".into(),
+            vendor: "Google".into(),
+            cores: Some(1),
+            core_unit: "MXU",
+            peak_tops: Some(4.0),
+            tops_unit: "TOPS",
+            precision: "INT8".into(),
+            memory_bytes: Some(8u64 << 20),
+            bandwidth_gb_s: None,
+            backend: "EdgeTPU · Apex PCIe".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("Edge TPU".into()),
+        }),
+        // ---- Intel AI Boost NPU (Core Ultra Meteor/Arrow/Lunar/Panther Lake) ----
+        (0x8086, 0x7d1d) => Some(AiAccelerator {
+            kind: AcceleratorKind::Npu,
+            name: "Intel AI Boost NPU".into(),
+            vendor: "Intel".into(),
+            cores: Some(2),
+            core_unit: "NPU tiles",
+            peak_tops: Some(11.0),
+            tops_unit: "TOPS",
+            precision: "INT8 · FP16".into(),
+            memory_bytes: None,
+            bandwidth_gb_s: None,
+            backend: "OpenVINO · DirectML".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("NPU 3720 (Meteor Lake)".into()),
+        }),
+        (0x8086, 0xad1d) => Some(AiAccelerator {
+            kind: AcceleratorKind::Npu,
+            name: "Intel AI Boost NPU".into(),
+            vendor: "Intel".into(),
+            cores: Some(2),
+            core_unit: "NPU tiles",
+            peak_tops: Some(13.0),
+            tops_unit: "TOPS",
+            precision: "INT8 · FP16".into(),
+            memory_bytes: None,
+            bandwidth_gb_s: None,
+            backend: "OpenVINO · DirectML".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("NPU 3720 (Arrow Lake)".into()),
+        }),
+        (0x8086, 0x643e) => Some(AiAccelerator {
+            kind: AcceleratorKind::Npu,
+            name: "Intel AI Boost NPU 4".into(),
+            vendor: "Intel".into(),
+            cores: Some(6),
+            core_unit: "NPU tiles",
+            peak_tops: Some(48.0),
+            tops_unit: "TOPS",
+            precision: "INT8 · FP16 · BF16".into(),
+            memory_bytes: None,
+            bandwidth_gb_s: None,
+            backend: "OpenVINO · DirectML".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("NPU 4000 (Lunar Lake)".into()),
+        }),
+        (0x8086, 0xb03e) => Some(AiAccelerator {
+            kind: AcceleratorKind::Npu,
+            name: "Intel AI Boost NPU 5".into(),
+            vendor: "Intel".into(),
+            cores: Some(6),
+            core_unit: "NPU tiles",
+            peak_tops: Some(50.0),
+            tops_unit: "TOPS",
+            precision: "INT8 · FP16 · FP8".into(),
+            memory_bytes: None,
+            bandwidth_gb_s: None,
+            backend: "OpenVINO · DirectML".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("NPU 5000 (Panther Lake)".into()),
+        }),
+        // ---- AMD Ryzen AI XDNA / XDNA 2 NPU ----
+        (0x1022, 0x1502) => Some(AiAccelerator {
+            kind: AcceleratorKind::Npu,
+            name: "AMD Ryzen AI XDNA NPU".into(),
+            vendor: "AMD".into(),
+            cores: Some(20),
+            core_unit: "AIE tiles",
+            peak_tops: Some(16.0),
+            tops_unit: "TOPS",
+            precision: "INT8 · BF16".into(),
+            memory_bytes: None,
+            bandwidth_gb_s: None,
+            backend: "Ryzen AI · DirectML · XDNA".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("AMD XDNA 1".into()),
+        }),
+        (0x1022, 0x17f0) => Some(AiAccelerator {
+            kind: AcceleratorKind::Npu,
+            name: "AMD Ryzen AI XDNA 2 NPU".into(),
+            vendor: "AMD".into(),
+            cores: Some(32),
+            core_unit: "AIE tiles",
+            peak_tops: Some(50.0),
+            tops_unit: "TOPS",
+            precision: "INT8 · Block FP16 · BF16".into(),
+            memory_bytes: None,
+            bandwidth_gb_s: None,
+            backend: "Ryzen AI · DirectML · XDNA".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("AMD XDNA 2".into()),
+        }),
+        // ---- Intel Gaudi AI Accelerator ----
+        (0x1da3, _) => Some(AiAccelerator {
+            kind: AcceleratorKind::Npu,
+            name: "Intel Gaudi AI Accelerator".into(),
+            vendor: "Intel".into(),
+            cores: Some(24),
+            core_unit: "TPC cores",
+            peak_tops: None,
+            tops_unit: "TFLOPS BF16",
+            precision: "BF16 · FP8 · FP16".into(),
+            memory_bytes: Some(96u64 << 30),
+            bandwidth_gb_s: Some(2450.0),
+            backend: "SynapseAI · Habana".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("Gaudi".into()),
+        }),
+        // ---- Qualcomm Cloud AI 100 ----
+        (0x17cb, 0xa100) => Some(AiAccelerator {
+            kind: AcceleratorKind::Npu,
+            name: "Qualcomm Cloud AI 100".into(),
+            vendor: "Qualcomm".into(),
+            cores: Some(16),
+            core_unit: "AI cores",
+            peak_tops: Some(400.0),
+            tops_unit: "TOPS",
+            precision: "INT8 · FP16".into(),
+            memory_bytes: None,
+            bandwidth_gb_s: None,
+            backend: "QAIC · QNN".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("Cloud AI 100".into()),
+        }),
+        _ => None,
+    }
+}
+
+/// Classify a USB (vendor_id, product_id) pair (Google Coral USB Accelerator).
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos", test))]
+pub(crate) fn classify_usb_accelerator(vendor: u16, product: u16) -> Option<AiAccelerator> {
+    if matches!((vendor, product), (0x1a6e, 0x089a) | (0x18d1, 0x9302)) {
+        Some(AiAccelerator {
+            kind: AcceleratorKind::Tpu,
+            name: "Google Coral USB Edge TPU".into(),
+            vendor: "Google".into(),
+            cores: Some(1),
+            core_unit: "MXU",
+            peak_tops: Some(4.0),
+            tops_unit: "TOPS",
+            precision: "INT8".into(),
+            memory_bytes: Some(8u64 << 20),
+            bandwidth_gb_s: None,
+            backend: "EdgeTPU · USB".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("Edge TPU USB".into()),
+        })
+    } else {
+        None
+    }
+}
+
+/// Parse Cloud TPU environment hints (`TPU_ACCELERATOR_TYPE` like `"v5litepod-4"` or `"v6e-8"`)
+/// when PCI sysfs is hidden inside a container or VM sandbox.
+#[cfg(any(target_os = "linux", test))]
+pub(crate) fn parse_cloud_tpu_env(accel_type: &str, chips_hint: Option<u32>) -> Option<AiAccelerator> {
+    let low = accel_type.trim().to_ascii_lowercase();
+    if low.is_empty() {
+        return None;
+    }
+    let dev_id = if low.starts_with("v6e") || low.contains("trillium") {
+        0x006f
+    } else if low.starts_with("v5p") {
+        0x0062
+    } else if low.starts_with("v5lite") || low.starts_with("v5e") {
+        0x0063
+    } else if low.starts_with("v4") {
+        0x005e
+    } else if low.starts_with("v3") || low.starts_with("v2") {
+        0x0027
+    } else {
+        return None;
+    };
+    let mut a = classify_pci_accelerator(0x1ae0, dev_id)?;
+    let parsed_n = low.rsplit_once('-').and_then(|(_, n)| n.parse::<u32>().ok()).filter(|&n| n > 0);
+    let chips = chips_hint.or(parsed_n).unwrap_or(1).min(64);
+    if chips > 1 {
+        a.device_count = chips;
+        a.cores = a.cores.map(|c| c.saturating_mul(chips));
+        a.peak_tops = a.peak_tops.map(|t| t * chips as f32);
+        a.memory_bytes = a.memory_bytes.map(|m| m.saturating_mul(chips as u64));
+        a.bandwidth_gb_s = a.bandwidth_gb_s.map(|b| b * chips as f64);
+    }
+    Some(a)
+}
+
+/// Classify a Windows PnP hardware ID & description string into an NPU or TPU.
+#[cfg(any(target_os = "windows", test))]
+pub(crate) fn classify_pnp_accelerator(hwid: &str, desc: &str) -> Option<AiAccelerator> {
+    let up = hwid.to_ascii_uppercase();
+    let low_desc = desc.to_ascii_lowercase();
+    // 1. Exact PCI VEN_xxxx&DEV_xxxx match.
+    if let (Some(vi), Some(di)) = (up.find("VEN_"), up.find("DEV_")) {
+        let vh = up.get(vi + 4..vi + 8).and_then(|s| u16::from_str_radix(s, 16).ok());
+        let dh = up.get(di + 4..di + 8).and_then(|s| u16::from_str_radix(s, 16).ok());
+        if let (Some(v), Some(d)) = (vh, dh) {
+            if let Some(a) = classify_pci_accelerator(v, d) {
+                return Some(a);
+            }
+        }
+    }
+    // 2. Exact USB VID_xxxx&PID_xxxx match (Coral USB Edge TPU).
+    if let (Some(vi), Some(pi)) = (up.find("VID_"), up.find("PID_")) {
+        let vh = up.get(vi + 4..vi + 8).and_then(|s| u16::from_str_radix(s, 16).ok());
+        let ph = up.get(pi + 4..pi + 8).and_then(|s| u16::from_str_radix(s, 16).ok());
+        if let (Some(v), Some(p)) = (vh, ph) {
+            if let Some(a) = classify_usb_accelerator(v, p) {
+                return Some(a);
+            }
+        }
+    }
+    // 3. Qualcomm Hexagon NPU / generic Windows ComputeAccelerator NPUs by description.
+    if low_desc.contains("hexagon") && (low_desc.contains("npu") || low_desc.contains("neural") || low_desc.contains("compute") || up.contains("QCOM")) {
+        return Some(AiAccelerator {
+            kind: AcceleratorKind::Npu,
+            name: if desc.trim().is_empty() { "Qualcomm Hexagon NPU".into() } else { desc.trim().to_string() },
+            vendor: "Qualcomm".into(),
+            cores: Some(4),
+            core_unit: "HVX/HMX units",
+            peak_tops: Some(45.0),
+            tops_unit: "TOPS",
+            precision: "INT4 · INT8 · FP16".into(),
+            memory_bytes: None,
+            bandwidth_gb_s: None,
+            backend: "QNN · DirectML".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("Hexagon NPU".into()),
+        });
+    }
+    if low_desc.contains("intel(r) ai boost") || low_desc.contains("intel ai boost") {
+        return Some(AiAccelerator {
+            kind: AcceleratorKind::Npu,
+            name: "Intel AI Boost NPU".into(),
+            vendor: "Intel".into(),
+            cores: Some(2),
+            core_unit: "NPU tiles",
+            peak_tops: None,
+            tops_unit: "TOPS",
+            precision: "INT8 · FP16".into(),
+            memory_bytes: None,
+            bandwidth_gb_s: None,
+            backend: "OpenVINO · DirectML".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("Intel NPU".into()),
+        });
+    }
+    if low_desc.contains("amd ipu") || (low_desc.contains("ryzen") && low_desc.contains("npu")) || low_desc.contains("npu compute accelerator") {
+        return Some(AiAccelerator {
+            kind: AcceleratorKind::Npu,
+            name: "AMD Ryzen AI NPU".into(),
+            vendor: "AMD".into(),
+            cores: None,
+            core_unit: "AIE tiles",
+            peak_tops: None,
+            tops_unit: "TOPS",
+            precision: "INT8 · BF16".into(),
+            memory_bytes: None,
+            bandwidth_gb_s: None,
+            backend: "Ryzen AI · DirectML".into(),
+            device_count: 1,
+            ready: true,
+            arch: Some("AMD XDNA".into()),
+        });
+    }
+    None
+}
+
+/// Merge identical multi-chip accelerators (e.g. 4× Google Cloud TPU v5e chips on one VM)
+/// into a single aggregated accelerator entry summing chips, TensorCores, TOPS, HBM, and bandwidth.
+pub(crate) fn aggregate_accelerators(items: Vec<AiAccelerator>) -> Vec<AiAccelerator> {
+    let mut out: Vec<AiAccelerator> = Vec::new();
+    for item in items {
+        if let Some(existing) = out.iter_mut().find(|a| a.kind == item.kind && a.name == item.name && a.vendor == item.vendor) {
+            existing.device_count = existing.device_count.saturating_add(item.device_count);
+            if let (Some(a), Some(b)) = (existing.cores, item.cores) {
+                existing.cores = Some(a.saturating_add(b));
+            }
+            if let (Some(a), Some(b)) = (existing.peak_tops, item.peak_tops) {
+                existing.peak_tops = Some(a + b);
+            }
+            if let (Some(a), Some(b)) = (existing.memory_bytes, item.memory_bytes) {
+                existing.memory_bytes = Some(a.saturating_add(b));
+            }
+            if let (Some(a), Some(b)) = (existing.bandwidth_gb_s, item.bandwidth_gb_s) {
+                existing.bandwidth_gb_s = Some(a + b);
+            }
+            existing.ready |= item.ready;
+        } else {
+            out.push(item);
+        }
+    }
+    out.sort_by_key(|a| match a.kind {
+        AcceleratorKind::Tpu => 0u8,
+        AcceleratorKind::NeuralEngine => 1,
+        AcceleratorKind::Npu => 2,
+    });
+    out
+}
+
+mod ai_accel {
+    use super::{aggregate_accelerators, AiAccelerator};
+    use std::sync::{Mutex, OnceLock};
+
+    static CACHE: OnceLock<Mutex<Option<Vec<AiAccelerator>>>> = OnceLock::new();
+
+    fn cache() -> &'static Mutex<Option<Vec<AiAccelerator>>> {
+        CACHE.get_or_init(|| Mutex::new(None))
+    }
+
+    #[cfg(target_os = "macos")]
+    fn probe_os() -> Vec<AiAccelerator> {
+        use super::{classify_apple_ane, classify_pci_accelerator, classify_usb_accelerator, mac_iokit};
+        let mut raw = Vec::new();
+        let chip = super::machine().chip;
+        // 1. Apple Neural Engine via IOKit `H1xANELoadBalancer`.
+        let mut found_ane = false;
+        mac_iokit::for_each_service("H1xANELoadBalancer", |props| unsafe {
+            if found_ane {
+                return;
+            }
+            let bundle = mac_iokit::cf_dict_str(props, c"CFBundleIdentifier").unwrap_or_default();
+            let dev_props = mac_iokit::cf_dict_get(props, c"DeviceProperties");
+            let num_anes = if !dev_props.is_null() {
+                mac_iokit::cf_dict_i64(dev_props, c"ANEDevicePropertyNumANEs").and_then(|v| (v > 0).then_some(v as u32)).unwrap_or(1)
+            } else {
+                1
+            };
+            raw.push(classify_apple_ane(&bundle, num_anes, &chip));
+            found_ane = true;
+        });
+        // 2. USB Coral Edge TPU (`IOUSBHostDevice`).
+        mac_iokit::for_each_service("IOUSBHostDevice", |props| unsafe {
+            if let (Some(v), Some(p)) = (mac_iokit::cf_dict_i64(props, c"idVendor"), mac_iokit::cf_dict_i64(props, c"idProduct")) {
+                if let Some(acc) = classify_usb_accelerator(v as u16, p as u16) {
+                    raw.push(acc);
+                }
+            }
+        });
+        // 3. PCIe Coral Edge TPU (`IOPCIDevice`).
+        mac_iokit::for_each_service("IOPCIDevice", |props| unsafe {
+            if let (Some(v), Some(d)) = (mac_iokit::cf_dict_i64(props, c"vendor-id"), mac_iokit::cf_dict_i64(props, c"device-id")) {
+                if let Some(acc) = classify_pci_accelerator(v as u16, d as u16) {
+                    raw.push(acc);
+                }
+            }
+        });
+        aggregate_accelerators(raw)
+    }
+
+    #[cfg(target_os = "linux")]
+    fn probe_os() -> Vec<AiAccelerator> {
+        use super::{classify_pci_accelerator, classify_usb_accelerator, parse_cloud_tpu_env, AcceleratorKind};
+        let mut raw = Vec::new();
+        let parse_hex16 = |p: std::path::PathBuf| -> Option<u16> {
+            let s = std::fs::read_to_string(p).ok()?;
+            let t = s.trim().trim_start_matches("0x").trim_start_matches("0X");
+            u16::from_str_radix(t, 16).ok()
+        };
+        // 1. PCI devices: Cloud TPUs (0x1ae0), Coral PCIe (0x1ac1), Intel NPU, AMD XDNA, Gaudi, QAIC.
+        if let Ok(entries) = std::fs::read_dir("/sys/bus/pci/devices") {
+            for entry in entries.flatten() {
+                let p = entry.path();
+                if let (Some(v), Some(d)) = (parse_hex16(p.join("vendor")), parse_hex16(p.join("device"))) {
+                    if let Some(acc) = classify_pci_accelerator(v, d) {
+                        raw.push(acc);
+                    }
+                }
+            }
+        }
+        // 2. USB devices: Coral USB Edge TPU.
+        if let Ok(entries) = std::fs::read_dir("/sys/bus/usb/devices") {
+            for entry in entries.flatten() {
+                let p = entry.path();
+                if let (Some(v), Some(prod)) = (parse_hex16(p.join("idVendor")), parse_hex16(p.join("idProduct"))) {
+                    if let Some(acc) = classify_usb_accelerator(v, prod) {
+                        raw.push(acc);
+                    }
+                }
+            }
+        }
+        // 3. Linux `/sys/class/accel` fallback for NPUs not matched by PCI ID above.
+        let has_npu = raw.iter().any(|a| a.kind == AcceleratorKind::Npu);
+        if !has_npu {
+            if let Ok(entries) = std::fs::read_dir("/sys/class/accel") {
+                for entry in entries.flatten() {
+                    let uev = std::fs::read_to_string(entry.path().join("device/uevent")).unwrap_or_default().to_ascii_lowercase();
+                    if uev.contains("intel_vpu") || uev.contains("ivpu") {
+                        raw.push(AiAccelerator {
+                            kind: AcceleratorKind::Npu,
+                            name: "Intel AI Boost NPU".into(),
+                            vendor: "Intel".into(),
+                            cores: None,
+                            core_unit: "NPU tiles",
+                            peak_tops: None,
+                            tops_unit: "TOPS",
+                            precision: "INT8 · FP16".into(),
+                            memory_bytes: None,
+                            bandwidth_gb_s: None,
+                            backend: "OpenVINO · Linux accel".into(),
+                            device_count: 1,
+                            ready: true,
+                            arch: Some("Intel VPU".into()),
+                        });
+                    } else if uev.contains("amdxdna") {
+                        raw.push(AiAccelerator {
+                            kind: AcceleratorKind::Npu,
+                            name: "AMD Ryzen AI XDNA NPU".into(),
+                            vendor: "AMD".into(),
+                            cores: None,
+                            core_unit: "AIE tiles",
+                            peak_tops: None,
+                            tops_unit: "TOPS",
+                            precision: "INT8 · BF16".into(),
+                            memory_bytes: None,
+                            bandwidth_gb_s: None,
+                            backend: "XDNA · Linux accel".into(),
+                            device_count: 1,
+                            ready: true,
+                            arch: Some("AMD XDNA".into()),
+                        });
+                    }
+                }
+            }
+        }
+        // 4. Rockchip RKNN NPU (`/dev/rknpu`).
+        if std::path::Path::new("/dev/rknpu").exists() {
+            raw.push(AiAccelerator {
+                kind: AcceleratorKind::Npu,
+                name: "Rockchip RKNN NPU".into(),
+                vendor: "Rockchip".into(),
+                cores: Some(3),
+                core_unit: "NPU cores",
+                peak_tops: Some(6.0),
+                tops_unit: "TOPS",
+                precision: "INT4 · INT8 · FP16".into(),
+                memory_bytes: None,
+                bandwidth_gb_s: None,
+                backend: "RKNN · /dev/rknpu".into(),
+                device_count: 1,
+                ready: true,
+                arch: Some("RKNN".into()),
+            });
+        }
+        // 5. Cloud TPU container/VM environment fallback when PCI sysfs is masked.
+        if !raw.iter().any(|a| a.kind == AcceleratorKind::Tpu) {
+            if let Ok(t) = std::env::var("TPU_ACCELERATOR_TYPE") {
+                let chips = std::env::var("TPU_CHIPS_PER_HOST_BOUNDS").ok().and_then(|s| {
+                    let prod: u32 = s.split(',').filter_map(|p| p.trim().parse::<u32>().ok()).product();
+                    (prod > 0).then_some(prod)
+                });
+                if let Some(acc) = parse_cloud_tpu_env(&t, chips) {
+                    raw.push(acc);
+                }
+            } else if std::path::Path::new("/dev/apex_0").exists() {
+                if let Some(acc) = classify_pci_accelerator(0x1ac1, 0x089a) {
+                    raw.push(acc);
+                }
+            }
+        }
+        aggregate_accelerators(raw)
+    }
+
+    #[cfg(target_os = "windows")]
+    fn probe_os() -> Vec<AiAccelerator> {
+        use super::classify_pnp_accelerator;
+        use std::ffi::c_void;
+
+        #[repr(C)]
+        struct SpDevinfoData {
+            cb_size: u32,
+            class_guid: [u8; 16],
+            dev_inst: u32,
+            reserved: usize,
+        }
+
+        #[link(name = "setupapi")]
+        extern "system" {
+            fn SetupDiGetClassDevsW(class_guid: *const c_void, enumerator: *const u16, hwnd_parent: *mut c_void, flags: u32) -> *mut c_void;
+            fn SetupDiEnumDeviceInfo(dev_info_set: *mut c_void, member_index: u32, dev_info_data: *mut SpDevinfoData) -> i32;
+            fn SetupDiGetDeviceRegistryPropertyW(
+                dev_info_set: *mut c_void,
+                dev_info_data: *mut SpDevinfoData,
+                property: u32,
+                property_reg_data_type: *mut u32,
+                property_buffer: *mut u8,
+                property_buffer_size: u32,
+                required_size: *mut u32,
+            ) -> i32;
+            fn SetupDiDestroyDeviceInfoList(dev_info_set: *mut c_void) -> i32;
+        }
+
+        const DIGCF_PRESENT: u32 = 0x0000_0002;
+        const DIGCF_ALLCLASSES: u32 = 0x0000_0004;
+        const SPDRP_DEVICEDESC: u32 = 0x0000_0000;
+        const SPDRP_HARDWAREID: u32 = 0x0000_0001;
+        let invalid_handle = (-1isize) as *mut c_void;
+
+        let mut raw = Vec::new();
+        unsafe {
+            let hset = SetupDiGetClassDevsW(std::ptr::null(), std::ptr::null(), std::ptr::null_mut(), DIGCF_PRESENT | DIGCF_ALLCLASSES);
+            if hset.is_null() || hset == invalid_handle {
+                return raw;
+            }
+            let mut idx = 0u32;
+            let mut hwid_buf = vec![0u16; 512];
+            let mut desc_buf = vec![0u16; 256];
+            loop {
+                let mut info = SpDevinfoData { cb_size: std::mem::size_of::<SpDevinfoData>() as u32, class_guid: [0; 16], dev_inst: 0, reserved: 0 };
+                if SetupDiEnumDeviceInfo(hset, idx, &mut info) == 0 {
+                    break;
+                }
+                idx += 1;
+                if idx > 4096 {
+                    break;
+                }
+                let mut reg_ty = 0u32;
+                let mut req = 0u32;
+                let has_hwid = SetupDiGetDeviceRegistryPropertyW(
+                    hset,
+                    &mut info,
+                    SPDRP_HARDWAREID,
+                    &mut reg_ty,
+                    hwid_buf.as_mut_ptr() as *mut u8,
+                    (hwid_buf.len() * 2) as u32,
+                    &mut req,
+                ) != 0;
+                let hwid = if has_hwid {
+                    let words = ((req as usize) / 2).min(hwid_buf.len());
+                    String::from_utf16_lossy(&hwid_buf[..words]).replace('\0', " ")
+                } else {
+                    String::new()
+                };
+                let mut desc_req = 0u32;
+                let has_desc = SetupDiGetDeviceRegistryPropertyW(
+                    hset,
+                    &mut info,
+                    SPDRP_DEVICEDESC,
+                    &mut reg_ty,
+                    desc_buf.as_mut_ptr() as *mut u8,
+                    (desc_buf.len() * 2) as u32,
+                    &mut desc_req,
+                ) != 0;
+                let desc = if has_desc {
+                    let words = ((desc_req as usize) / 2).min(desc_buf.len());
+                    let end = desc_buf[..words].iter().position(|&w| w == 0).unwrap_or(words);
+                    String::from_utf16_lossy(&desc_buf[..end])
+                } else {
+                    String::new()
+                };
+                if let Some(acc) = classify_pnp_accelerator(&hwid, &desc) {
+                    raw.push(acc);
+                }
+            }
+            let _ = SetupDiDestroyDeviceInfoList(hset);
+        }
+        aggregate_accelerators(raw)
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+    fn probe_os() -> Vec<AiAccelerator> {
+        Vec::new()
+    }
+
+    pub fn refresh() {
+        let probed = probe_os();
+        if let Ok(mut guard) = cache().lock() {
+            *guard = Some(probed);
+        }
+    }
+
+    pub fn all() -> Vec<AiAccelerator> {
+        if let Ok(guard) = cache().lock() {
+            if let Some(v) = guard.as_ref() {
+                return v.clone();
+            }
+        }
+        let probed = probe_os();
+        if let Ok(mut guard) = cache().lock() {
+            *guard = Some(probed.clone());
+        }
+        probed
+    }
+}
+
+/// Start one-time GPU & accelerator discovery off the main thread so Frame 1 never stalls waiting
+/// for `MTLCopyAllDevices()`, NVML, DXGI, or `nvidia-smi`.
 pub fn prewarm_gpu() {
     #[cfg(target_os = "macos")]
     mac_gpu::prewarm();
@@ -2428,13 +3750,20 @@ pub fn prewarm_gpu() {
     bg_gpu::trigger_refresh();
 }
 
-/// Force an asynchronous re-probe of all GPUs (useful after waking a hybrid laptop dGPU or
-/// attaching an eGPU / installing drivers). Never blocks the UI thread.
+/// Force a re-probe of all GPUs, Neural Engines, NPUs, and TPUs (useful after waking a hybrid dGPU
+/// or attaching an eGPU / USB Coral Edge TPU).
 pub fn refresh_gpu() {
     #[cfg(target_os = "macos")]
     mac_gpu::refresh();
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     bg_gpu::trigger_refresh();
+    ai_accel::refresh();
+}
+
+/// Query all detected Neural Engines (Apple ANE), NPUs (Intel AI Boost, AMD Ryzen AI XDNA,
+/// Qualcomm Hexagon, Rockchip), and TPUs (Google Cloud TPU v2–v6e, Coral Edge TPU).
+pub fn ai_accelerators() -> Vec<AiAccelerator> {
+    ai_accel::all()
 }
 
 /// Query the primary GPU name and VRAM capacity / live allocation without blocking the UI thread.
@@ -2537,6 +3866,12 @@ NVIDIA Orin, [Not Supported], [N/A]\n";
             vram_used: Some(1 << 30),
             unified: false,
             bandwidth_gb_s: Some(504.0),
+            cores: Some(4608),
+            core_unit: "CUDA cores",
+            clusters: Some(36),
+            tensor_cores: Some(144),
+            utilization_pct: Some(28.0),
+            arch: Some("Ada Lovelace (SM 8.9)".into()),
         }];
         let drm_src = vec![
             GpuInfo {
@@ -2546,6 +3881,12 @@ NVIDIA Orin, [Not Supported], [N/A]\n";
                 vram_used: Some(128 << 20),
                 unified: true,
                 bandwidth_gb_s: None,
+                cores: Some(12),
+                core_unit: "CUs",
+                clusters: None,
+                tensor_cores: None,
+                utilization_pct: None,
+                arch: Some("RDNA 3 iGPU".into()),
             },
             GpuInfo {
                 name: "NVIDIA GPU".into(),
@@ -2554,6 +3895,12 @@ NVIDIA Orin, [Not Supported], [N/A]\n";
                 vram_used: None,
                 unified: false,
                 bandwidth_gb_s: None,
+                cores: None,
+                core_unit: "GPU cores",
+                clusters: None,
+                tensor_cores: None,
+                utilization_pct: None,
+                arch: None,
             },
         ];
         let merged = merge_gpu_sources(vec![drm_src, nvml_src]);
@@ -2561,6 +3908,9 @@ NVIDIA Orin, [Not Supported], [N/A]\n";
         assert_eq!(merged[0].name, "NVIDIA GeForce RTX 4070 Laptop GPU");
         assert_eq!(merged[0].vram_total, 8 << 30);
         assert_eq!(merged[0].vram_used, Some(1 << 30));
+        assert_eq!(merged[0].cores, Some(4608));
+        assert_eq!(merged[0].clusters, Some(36));
+        assert_eq!(merged[0].utilization_pct, Some(28.0));
         assert_eq!(merged[1].name, "AMD Radeon 780M Graphics");
         assert!(merged[1].unified);
     }
@@ -2574,6 +3924,12 @@ NVIDIA Orin, [Not Supported], [N/A]\n";
             vram_used: used,
             unified: false,
             bandwidth_gb_s: Some(1008.0),
+            cores: Some(16384),
+            core_unit: "CUDA cores",
+            clusters: Some(128),
+            tensor_cores: Some(512),
+            utilization_pct: None,
+            arch: Some("Ada Lovelace".into()),
         };
         let nvml = vec![mk(Some(2 << 30)), mk(Some(4 << 30))];
         let dxgi = vec![mk(None), mk(None)];
@@ -2581,6 +3937,59 @@ NVIDIA Orin, [Not Supported], [N/A]\n";
         assert_eq!(merged.len(), 2, "two physical identical GPUs must stay 2 entries");
         assert_eq!(merged[0].vram_used, Some(2 << 30));
         assert_eq!(merged[1].vram_used, Some(4 << 30));
+    }
+
+    #[test]
+    fn accelerator_classifiers_cover_ane_npus_and_cloud_edge_tpus() {
+        // Apple Neural Engine (M4 Pro H16 & Ultra 2x ANE)
+        let m4_ane = classify_apple_ane("com.apple.driver.AppleH16ANEInterface", 1, "Apple M4 Pro");
+        assert_eq!(m4_ane.kind, AcceleratorKind::NeuralEngine);
+        assert_eq!(m4_ane.cores, Some(16));
+        assert_eq!(m4_ane.peak_tops, Some(38.0));
+        let ultra_ane = classify_apple_ane("com.apple.driver.AppleH15ANEInterface", 2, "Apple M3 Ultra");
+        assert_eq!(ultra_ane.cores, Some(32));
+        assert_eq!(ultra_ane.peak_tops, Some(36.0));
+
+        // Google Cloud TPU v5e & v6e Trillium multi-chip aggregation
+        let v5e_4 = aggregate_accelerators(vec![
+            classify_pci_accelerator(0x1ae0, 0x0063).unwrap(),
+            classify_pci_accelerator(0x1ae0, 0x0063).unwrap(),
+            classify_pci_accelerator(0x1ae0, 0x0063).unwrap(),
+            classify_pci_accelerator(0x1ae0, 0x0063).unwrap(),
+        ]);
+        assert_eq!(v5e_4.len(), 1);
+        assert_eq!(v5e_4[0].kind, AcceleratorKind::Tpu);
+        assert_eq!(v5e_4[0].device_count, 4);
+        assert_eq!(v5e_4[0].cores, Some(4));
+        assert_eq!(v5e_4[0].memory_bytes, Some(64u64 << 30));
+
+        let v6e_env = parse_cloud_tpu_env("v6e-8", None).unwrap();
+        assert_eq!(v6e_env.device_count, 8);
+        assert_eq!(v6e_env.memory_bytes, Some(256u64 << 30));
+        assert!(v6e_env.name.contains("Trillium"));
+
+        // Coral Edge TPU (USB & PCIe)
+        assert_eq!(classify_usb_accelerator(0x18d1, 0x9302).unwrap().kind, AcceleratorKind::Tpu);
+        assert_eq!(classify_pci_accelerator(0x1ac1, 0x089a).unwrap().kind, AcceleratorKind::Tpu);
+
+        // Windows PnP NPUs (Intel AI Boost, AMD Ryzen AI XDNA 2, Qualcomm Hexagon)
+        assert_eq!(classify_pnp_accelerator("PCI\\VEN_8086&DEV_643E&SUBSYS_0000", "Intel(R) AI Boost").unwrap().peak_tops, Some(48.0));
+        assert_eq!(classify_pnp_accelerator("PCI\\VEN_1022&DEV_17F0&SUBSYS_0000", "AMD NPU").unwrap().peak_tops, Some(50.0));
+        assert_eq!(classify_pnp_accelerator("ACPI\\QCOM0A01", "Qualcomm Hexagon NPU").unwrap().kind, AcceleratorKind::Npu);
+
+        // NVIDIA CUDA SM -> CUDA/Tensor core derivation
+        assert_eq!(cuda_cores_per_sm(8, 9), (128, 4, "Ada Lovelace"));
+        assert_eq!(cuda_cores_per_sm(9, 0), (128, 4, "Hopper"));
+        assert_eq!(cuda_cores_per_sm(12, 0), (128, 4, "Blackwell"));
+
+        // On Apple Silicon macOS host, verify real Neural Engine is detected.
+        #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+        {
+            let accs = ai_accelerators();
+            let ane = accs.iter().find(|a| a.kind == AcceleratorKind::NeuralEngine);
+            assert!(ane.is_some(), "Apple Silicon host must detect Apple Neural Engine");
+            assert!(ane.unwrap().cores.unwrap_or(0) >= 16);
+        }
     }
 
     #[test]

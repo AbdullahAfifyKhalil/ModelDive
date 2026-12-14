@@ -134,8 +134,8 @@ impl Studio {
             }
         }
 
-        // Results history button (Advanced mode or when already open).
-        if advanced || self.results.open {
+        // Results history button (Advanced mode or when statusbar-anchored History is open).
+        if advanced || (self.results.open && !self.results.anchor_top) {
             let hist = tr_s("History");
             let hw = ui.text_width(hist, 11.5, Font::Regular) + 16.0;
             let hr = flip(Rect::new(right - hw, r.y + 3.0, hw, r.h - 6.0));
@@ -338,8 +338,8 @@ impl Studio {
         }
     }
 
-    /// Popovers anchored to the status bar — drawn over the assistant and views so nothing covers them.
-    pub(crate) fn status_popovers(&mut self, ui: &mut Ui, bar: Rect, allow_escape: bool) {
+    /// Popovers anchored to the status bar (or Topbar History) — drawn over the assistant and views so nothing covers them.
+    pub(crate) fn status_popovers(&mut self, ui: &mut Ui, top: Rect, bar: Rect, allow_escape: bool) {
         if self.jobs_open {
             let list = jobs::active();
             let failed = jobs::failures();
@@ -347,7 +347,7 @@ impl Studio {
             self.jobs_popover(ui, bar, &list, &failed, &completed, allow_escape);
         }
         if self.results.open {
-            self.history_popover(ui, bar, allow_escape);
+            self.history_popover(ui, top, bar, allow_escape);
         }
     }
 

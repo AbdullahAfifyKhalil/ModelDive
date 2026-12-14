@@ -44,7 +44,7 @@ ModelDive opens machine-learning weights, graphs, datasets, and bioinformatics f
 
 ## Screenshots
 
-*Captured natively on **ModelDive v0.3.3** (Simple & Advanced Home, Onboarding, Spotlight Tour), **Qwen2.5-1.5B-Instruct**, the built-in **Algorithms** lab, **Live CellGemma**, and **DeepMind AlphaFold v6 Human p53 (`P04637`)**.*
+*Captured natively on **ModelDive v0.3.4** (Simple & Advanced Home, Onboarding, Spotlight Tour), **Qwen2.5-1.5B-Instruct**, the built-in **Algorithms** lab, **Live CellGemma**, and **DeepMind AlphaFold v6 Human p53 (`P04637`)**.*
 
 | Home · Simple Mode & Animated Learning Path (Light) | Home · Advanced Mode & Workflows (Dark) |
 | :---: | :---: |

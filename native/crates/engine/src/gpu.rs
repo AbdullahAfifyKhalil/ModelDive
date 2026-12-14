@@ -53,6 +53,68 @@ pub fn cuda_available() -> bool {
     }
 }
 
+/// Returns `true` when a Google Cloud TPU (`libtpu.so` / PJRT) or Coral Edge TPU (`libedgetpu`)
+/// runtime library is installed and reachable on this machine.
+pub fn tpu_runtime_available() -> bool {
+    static TPU_RT: OnceLock<bool> = OnceLock::new();
+    *TPU_RT.get_or_init(|| {
+        if let Ok(p) = std::env::var("TPU_LIBRARY_PATH") {
+            if !p.is_empty() && std::path::Path::new(&p).is_file() {
+                return true;
+            }
+        }
+        if std::env::var("PJRT_DEVICE").is_ok_and(|v| v.eq_ignore_ascii_case("tpu")) {
+            return true;
+        }
+        #[cfg(target_os = "linux")]
+        const CANDIDATES: &[&str] = &[
+            "/lib/libtpu.so",
+            "/usr/lib/libtpu.so",
+            "/usr/local/lib/libtpu.so",
+            "/usr/lib/x86_64-linux-gnu/libedgetpu.so.1",
+            "/usr/lib/aarch64-linux-gnu/libedgetpu.so.1",
+            "/usr/lib/libedgetpu.so.1",
+        ];
+        #[cfg(target_os = "macos")]
+        const CANDIDATES: &[&str] = &[
+            "/usr/local/lib/libedgetpu.1.dylib",
+            "/opt/homebrew/lib/libedgetpu.1.dylib",
+        ];
+        #[cfg(target_os = "windows")]
+        const CANDIDATES: &[&str] = &[
+            "C:\\Windows\\System32\\edgetpu.dll",
+            "edgetpu.dll",
+        ];
+        #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+        const CANDIDATES: &[&str] = &[];
+        CANDIDATES.iter().any(|p| std::path::Path::new(p).is_file())
+    })
+}
+
+/// Returns `true` when a native Neural Engine / NPU runtime framework is available
+/// (CoreML / ANE on Apple Silicon macOS, Linux `/dev/accel` NPU drivers, or DirectML on Windows).
+pub fn npu_runtime_available() -> bool {
+    static NPU_RT: OnceLock<bool> = OnceLock::new();
+    *NPU_RT.get_or_init(|| {
+        #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+        {
+            std::path::Path::new("/System/Library/Frameworks/CoreML.framework").exists()
+        }
+        #[cfg(target_os = "linux")]
+        {
+            std::path::Path::new("/dev/accel/accel0").exists() || std::path::Path::new("/dev/rknpu").exists()
+        }
+        #[cfg(target_os = "windows")]
+        {
+            std::path::Path::new("C:\\Windows\\System32\\DirectML.dll").exists()
+        }
+        #[cfg(not(any(all(target_os = "macos", target_arch = "aarch64"), target_os = "linux", target_os = "windows")))]
+        {
+            false
+        }
+    })
+}
+
 /// Returns the installed NVIDIA CUDA driver version `(major, minor)` from `nvcuda.dll` /
 /// `libcuda.so.1`, even if the CUDA Toolkit / cuBLAS libraries are not installed yet.
 pub fn cuda_driver_version() -> Option<(u32, u32)> {

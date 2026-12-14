@@ -455,6 +455,12 @@ impl Scene3d {
         self.redo.clear();
     }
 
+    pub fn undo_depth(&self) -> usize {
+        self.undo.len()
+    }
+    pub fn redo_depth(&self) -> usize {
+        self.redo.len()
+    }
     pub fn undo(&mut self) -> bool {
         let Some(e) = self.undo.pop() else { return false };
         self.redo.push(std::mem::replace(&mut self.edit, e));

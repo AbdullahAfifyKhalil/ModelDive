@@ -1463,6 +1463,24 @@ impl View for Bio {
     fn busy(&self) -> bool {
         self.open_job.is_some() || self.af_job.is_some() || self.uniprot_job.is_some() || self.pdb_job.is_some() || self.esm_job.is_some()
     }
+    fn undo_depth(&self) -> usize {
+        self.stage.undo_depth()
+    }
+    fn redo_depth(&self) -> usize {
+        self.stage.redo_depth()
+    }
+    fn undo_label(&self) -> Option<String> {
+        (self.stage.undo_depth() > 0).then(|| tr("3-D structure edit"))
+    }
+    fn redo_label(&self) -> Option<String> {
+        (self.stage.redo_depth() > 0).then(|| tr("3-D structure edit"))
+    }
+    fn undo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        self.stage.undo().then(|| tr("3-D structure edit"))
+    }
+    fn redo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        self.stage.redo().then(|| tr("3-D structure edit"))
+    }
     fn wants_path(&self) -> bool {
         self.choosing
     }

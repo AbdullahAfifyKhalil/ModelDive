@@ -10279,3 +10279,24 @@ You're all set — make ModelDive yours	كل شيء جاهز — اجعل ModelD
 Scroll left	التمرير لليسار
 Scroll right	التمرير لليمين
 Open a model file or load the instant offline demo to explore this view right away.	افتح ملف نموذج أو حمّل النموذج التجريبي الفوري لاستكشاف هذه الشاشة فورًا.
+Visited	الزيارات
+Current	الحالي
+REDO STACK	قائمة الإعادة
+UNDO STACK (CLICK TO REVERT)	قائمة التراجع (اضغط للاستعادة)
+SAVED ACTIVITY LOG	سجل النشاط المحفوظ
+Back to {} (⌘[)	رجوع إلى {} (⌘[)
+Forward to {} (⌘])	تقدم إلى {} (⌘])
+Back (⌘[)	رجوع (⌘[)
+Forward (⌘])	تقدم (⌘])
+Go back (⌘[)	الرجوع للخلف (⌘[)
+Go forward (⌘])	التقدم للأمام (⌘])
+History — visited views, actions & saved runs (⇧⌘H)	السجل — الشاشات المزارة والإجراءات والتشغيلات المحفوظة (⇧⌘H)
+History — visited views, actions & runs	السجل — الشاشات والإجراءات والتشغيلات
+Undo: {} (⌘Z)	تراجع: {} (⌘Z)
+Redo: {} (⇧⌘Z)	إعادة: {} (⇧⌘Z)
+Nothing to undo (⌘Z)	لا يوجد ما يُتراجع عنه (⌘Z)
+Nothing to redo (⇧⌘Z)	لا يوجد ما يُعاد (⇧⌘Z)
+Undid: {}	تم التراجع: {}
+Redid: {}	تمت الإعادة: {}
+Views you visit are saved automatically so you can jump back across sessions.	تُحفظ الشاشات التي تزورها تلقائيًا لتتمكن من الرجوع إليها عبر الجلسات.
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	تُسجَّل التعديلات وتبديلات التخطيط وتغييرات الإعدادات وخطوات الوصفات هنا للتراجع والإعادة.

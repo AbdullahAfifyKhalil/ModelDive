@@ -24,6 +24,7 @@ pub struct Hardware {
     machine: sys::Machine,
     gpu: Option<sys::GpuInfo>,
     gpus: Vec<sys::GpuInfo>,
+    accelerators: Vec<sys::AiAccelerator>,
     cuda_driver: Option<(u32, u32)>,
     memory: Vec<f32>,
     cpu: Vec<f32>,
@@ -43,12 +44,14 @@ impl Default for Hardware {
     fn default() -> Self {
         let gpus = sys::all_gpus();
         let gpu = gpus.first().cloned();
+        let accelerators = sys::ai_accelerators();
         let mut core_sampler = sys::CpuLoadSampler::default();
         let _ = core_sampler.sample(); // seed baseline so the first tick produces real per-core deltas
         Hardware {
             machine: sys::machine(),
             gpu,
             gpus,
+            accelerators,
             cuda_driver: modeldive_engine::gpu::cuda_driver_version(),
             memory: Vec::new(),
             cpu: Vec::new(),
@@ -68,14 +71,22 @@ impl Default for Hardware {
 
 impl Hardware {
     /// Active memory bandwidth used for token-generation ceiling estimates: Apple Silicon unified
-    /// memory bandwidth on macOS, or the active NVIDIA GPU's VRAM bandwidth when CUDA cuBLAS is
-    /// running on Linux/Windows.
+    /// memory bandwidth on macOS, active NVIDIA GPU VRAM bandwidth when CUDA cuBLAS is running,
+    /// or Cloud TPU HBM bandwidth when attached on a TPU VM.
     fn effective_bandwidth(&self) -> Option<f64> {
-        self.machine.bandwidth.or_else(|| {
-            modeldive_engine::gpu::cuda_available()
-                .then(|| self.gpu.as_ref().and_then(|g| g.bandwidth_gb_s))
-                .flatten()
-        })
+        self.machine
+            .bandwidth
+            .or_else(|| {
+                modeldive_engine::gpu::cuda_available()
+                    .then(|| self.gpu.as_ref().and_then(|g| g.bandwidth_gb_s))
+                    .flatten()
+            })
+            .or_else(|| {
+                self.accelerators
+                    .iter()
+                    .find(|a| a.kind == sys::AcceleratorKind::Tpu)
+                    .and_then(|a| a.bandwidth_gb_s)
+            })
     }
 
     fn refresh_devices(&mut self) {
@@ -83,6 +94,7 @@ impl Hardware {
         sys::refresh_gpu();
         self.gpus = sys::all_gpus();
         self.gpu = self.gpus.first().cloned();
+        self.accelerators = sys::ai_accelerators();
         self.cuda_driver = modeldive_engine::gpu::cuda_driver_version();
     }
 }
@@ -121,6 +133,32 @@ fn gpu_json(g: &sys::GpuInfo) -> Json {
         "vram_used" => g.vram_used.map(|v| v as i64),
         "unified" => g.unified,
         "bandwidth_gb_s" => g.bandwidth_gb_s,
+        "cores" => g.cores.map(|v| v as i64),
+        "core_unit" => g.core_unit,
+        "clusters" => g.clusters.map(|v| v as i64),
+        "tensor_cores" => g.tensor_cores.map(|v| v as i64),
+        "utilization_pct" => g.utilization_pct.map(|v| v as f64),
+        "arch" => g.arch.clone(),
+    }
+}
+
+fn accelerator_json(a: &sys::AiAccelerator) -> Json {
+    modeldive_core::obj! {
+        "kind" => a.kind.label(),
+        "badge" => a.kind.short_badge(),
+        "name" => a.name.clone(),
+        "vendor" => a.vendor.clone(),
+        "cores" => a.cores.map(|v| v as i64),
+        "core_unit" => a.core_unit,
+        "peak_tops" => a.peak_tops.map(|v| v as f64),
+        "tops_unit" => a.tops_unit,
+        "precision" => a.precision.clone(),
+        "memory_bytes" => a.memory_bytes.map(|v| v as i64),
+        "bandwidth_gb_s" => a.bandwidth_gb_s,
+        "backend" => a.backend.clone(),
+        "device_count" => a.device_count as i64,
+        "ready" => a.ready,
+        "arch" => a.arch.clone(),
     }
 }
 
@@ -435,6 +473,8 @@ enum HwIcon {
     Cores,
     Memory,
     Gpu,
+    Neural,
+    Tpu,
     Bandwidth,
     Health,
     Activity,
@@ -548,6 +588,38 @@ fn draw_hw_icon_tile(c: &mut Canvas, r: Rect, icon: HwIcon, accent: Color, dark:
             c.stroke_circle(f2x, cy, s * 0.38, 1.35, accent.with_alpha(0.72));
             c.fill_circle(f2x, cy, s * 0.14, accent.with_alpha(0.72));
             c.line(cx - s * 0.70, card.bottom() + s * 0.22, cx + s * 0.25, card.bottom() + s * 0.22, 1.4, accent);
+        }
+        HwIcon::Neural => {
+            // Connected neural-engine matrix nodes (3-layer lattice)
+            let left = [(cx - s * 0.72, cy - s * 0.50), (cx - s * 0.72, cy + s * 0.50)];
+            let mid = [(cx, cy - s * 0.72), (cx, cy), (cx, cy + s * 0.72)];
+            let right = [(cx + s * 0.72, cy - s * 0.42), (cx + s * 0.72, cy + s * 0.42)];
+            for &(x0, y0) in &left {
+                for &(x1, y1) in &mid {
+                    c.line(x0, y0, x1, y1, 1.1, accent.with_alpha(0.45));
+                }
+            }
+            for &(x0, y0) in &mid {
+                for &(x1, y1) in &right {
+                    c.line(x0, y0, x1, y1, 1.1, accent.with_alpha(0.45));
+                }
+            }
+            for &(x, y) in left.iter().chain(mid.iter()).chain(right.iter()) {
+                c.fill_circle(x, y, s * 0.22, accent);
+            }
+        }
+        HwIcon::Tpu => {
+            // 3×3 systolic tensor matrix grid (MXU) with active diagonal & side rails
+            let step = s * 0.62;
+            let cell = s * 0.44;
+            for r_i in 0..3 {
+                for c_i in 0..3 {
+                    let x = cx + (c_i as f32 - 1.0) * step - cell * 0.5;
+                    let y = cy + (r_i as f32 - 1.0) * step - cell * 0.5;
+                    let col = if r_i == c_i { accent } else { accent.with_alpha(0.42) };
+                    c.fill_round_rect(Rect::new(x, y, cell, cell), 1.3, col);
+                }
+            }
         }
         HwIcon::Bandwidth => {
             let pts = [
@@ -702,9 +774,16 @@ enum TierFit {
 }
 
 /// Usable accelerator/RAM budget in GiB for running local 4-bit models smoothly without thrashing.
-fn effective_usable_gb(machine: &sys::Machine, gpu: Option<&sys::GpuInfo>, cuda_active: bool) -> f64 {
+fn effective_usable_gb(machine: &sys::Machine, gpu: Option<&sys::GpuInfo>, accelerators: &[sys::AiAccelerator], cuda_active: bool) -> f64 {
     const GIB: f64 = (1u64 << 30) as f64;
     let total_ram_gb = (machine.memory as f64 / GIB).max(1.0);
+    // Cloud TPU HBM takes priority when attached (e.g. 64 GB HBM across 4× TPU v5e).
+    if let Some(tpu_mem) = accelerators.iter().filter(|a| a.kind == sys::AcceleratorKind::Tpu).filter_map(|a| a.memory_bytes).max() {
+        let hbm_gb = tpu_mem as f64 / GIB;
+        if hbm_gb >= 4.0 {
+            return hbm_gb * 0.92;
+        }
+    }
     if let Some(g) = gpu {
         if g.vram_total > 0 {
             let vram_gb = g.vram_total as f64 / GIB;
@@ -943,13 +1022,40 @@ impl View for Hardware {
         let mut s = format!("Hardware view. {} with {} cores ({} performance, {} efficiency), {} memory; ModelDive uses {} now, {} available, bandwidth about {} GB/s, compute backend {}. ", self.machine.chip, self.machine.cores, self.machine.performance_cores, self.machine.efficiency_cores, util::bytes(self.machine.memory as f64), util::bytes(used as f64), util::bytes(avail as f64), bw, modeldive_engine::gpu::backend_name());
         if !self.gpus.is_empty() {
             let list: Vec<String> = self.gpus.iter().map(|g| {
+                let mut parts = Vec::new();
+                if let Some(cs) = g.core_summary() {
+                    parts.push(cs);
+                }
                 if g.vram_total > 0 {
-                    format!("{} ({})", g.name, util::mem_bytes(g.vram_total as f64))
-                } else {
+                    parts.push(util::mem_bytes(g.vram_total as f64));
+                }
+                if parts.is_empty() {
                     g.name.clone()
+                } else {
+                    format!("{} ({})", g.name, parts.join(", "))
                 }
             }).collect();
             s.push_str(&format!("Detected GPUs: {}. ", list.join(", ")));
+        }
+        if !self.accelerators.is_empty() {
+            let list: Vec<String> = self.accelerators.iter().map(|a| {
+                let mut parts = Vec::new();
+                if let Some(c) = a.cores {
+                    parts.push(format!("{c} {}", a.core_unit));
+                }
+                if let Some(t) = a.peak_tops {
+                    parts.push(format!("{t:.0} {}", a.tops_unit));
+                }
+                if let Some(m) = a.memory_bytes {
+                    parts.push(format!("{} HBM", util::mem_bytes(m as f64)));
+                }
+                if parts.is_empty() {
+                    a.name.clone()
+                } else {
+                    format!("{} ({})", a.name, parts.join(", "))
+                }
+            }).collect();
+            s.push_str(&format!("Neural / NPU / TPU accelerators: {}. ", list.join(", ")));
         }
         if let Some((maj, min)) = self.cuda_driver {
             s.push_str(&format!("NVIDIA CUDA driver {maj}.{min} detected. "));
@@ -1002,6 +1108,7 @@ impl View for Hardware {
         let bw = self.effective_bandwidth();
         let gpus_json = Json::Array(self.gpus.iter().map(gpu_json).collect());
         let primary_gpu = self.gpu.as_ref().map(gpu_json).unwrap_or(Json::Null);
+        let accels_json = Json::Array(self.accelerators.iter().map(accelerator_json).collect());
         let cuda_drv = self.cuda_driver.map(|(maj, min)| format!("{maj}.{min}"));
         let cores_json = Json::Array(
             self.machine
@@ -1038,6 +1145,10 @@ impl View for Hardware {
             },
             "gpu" => primary_gpu,
             "gpus" => gpus_json,
+            "accelerators" => accels_json,
+            "tpu_supported" => true,
+            "tpu_runtime_available" => modeldive_engine::gpu::tpu_runtime_available(),
+            "npu_runtime_available" => modeldive_engine::gpu::npu_runtime_available(),
             "compute_backend" => modeldive_engine::gpu::backend_name(),
             "cuda_driver" => cuda_drv,
             "memory_in_use" => used as i64, "memory_available" => avail as i64, "pressure" => ["normal", "warning", "critical"][(sys::memory_pressure() as usize).min(2)],
@@ -1301,19 +1412,30 @@ impl View for Hardware {
                 },
             );
 
-            // Card 3: GPU & VRAM
+            // Card 3: GPU & VRAM (with GPU Core Count pill & live GPU utilization!)
             if let Some(gpu) = &self.gpu {
                 let short = short_gpu_name(&gpu.name);
+                let core_badge = gpu.core_summary().unwrap_or_else(|| short.clone());
                 let kind_cap = if gpu.unified { tr("GPU · UNIFIED") } else { tr("GPU · DEDICATED") };
                 let gpu_val = if gpu.vram_total > 0 { util::mem_bytes(gpu.vram_total as f64) } else { short.clone() };
                 let vram_used = gpu.vram_used.unwrap_or(0);
                 let vram_frac = if gpu.vram_total > 0 { (vram_used as f32 / gpu.vram_total as f32).clamp(0.0, 1.0) } else { 0.0 };
+                let util_frac = gpu.utilization_pct.map(|u| (u / 100.0).clamp(0.0, 1.0));
                 let vcol = gpu_vendor_color(gpu, pal);
-                let tip = if gpu.vram_total > 0 {
-                    format!("{} · {} ({})", gpu.name, if gpu.unified { tr("Unified memory") } else { tr("Dedicated VRAM") }, util::mem_bytes(gpu.vram_total as f64))
-                } else {
-                    gpu.name.clone()
-                };
+                let mut tip_parts = vec![gpu.name.clone()];
+                if let Some(cs) = gpu.core_summary() {
+                    tip_parts.push(cs);
+                }
+                if let Some(tc) = gpu.tensor_cores {
+                    tip_parts.push(format!("{tc} Tensor cores"));
+                }
+                if let Some(arch) = &gpu.arch {
+                    tip_parts.push(arch.clone());
+                }
+                if gpu.vram_total > 0 {
+                    tip_parts.push(format!("{} ({})", util::mem_bytes(gpu.vram_total as f64), if gpu.unified { tr("Unified memory") } else { tr("Dedicated VRAM") }));
+                }
+                let tip = tip_parts.join(" · ");
                 draw_kpi_card(
                     ui,
                     kpi_rects[3],
@@ -1321,21 +1443,22 @@ impl View for Hardware {
                     vcol,
                     None,
                     &kind_cap,
-                    Some((&short, vcol)),
+                    Some((&core_badge, vcol)),
                     &gpu_val,
                     t.ink,
                     tip,
                     |ui, foot| {
-                        let used_txt = if vram_used > 0 {
-                            trf("{} active", &[&format_live_mem(vram_used)])
-                        } else if gpu_accel_active {
-                            tr("Ready")
-                        } else {
-                            tr("Idle")
+                        let used_txt = match (gpu.utilization_pct, vram_used > 0) {
+                            (Some(u), true) => format!("{u:.0}% · {}", format_live_mem(vram_used)),
+                            (Some(u), false) => format!("{u:.0}% GPU"),
+                            (None, true) => trf("{} active", &[&format_live_mem(vram_used)]),
+                            (None, false) if gpu_accel_active => tr("Ready"),
+                            (None, false) => tr("Idle"),
                         };
                         let uw = ui.text_width(&used_txt, 10.5, Font::Mono) + 6.0;
                         let bar = ui.at(foot, 0.0, (foot.w - uw - 6.0).max(40.0), foot.y + 6.0, 7.0);
-                        draw_meter(ui, bar, vram_frac.max(if gpu_accel_active { 0.03 } else { 0.0 }), vcol, t.track);
+                        let meter_f = util_frac.unwrap_or(vram_frac).max(if gpu_accel_active { 0.03 } else { 0.0 });
+                        draw_meter(ui, bar, meter_f, vcol, t.track);
                         ui.label_right(ui.at(foot, foot.w - uw, uw, foot.y + 2.0, 16.0), &used_txt, 10.5, Font::Mono, t.ink2);
                     },
                 );
@@ -1497,17 +1620,36 @@ impl View for Hardware {
             y += charts_total_h + 10.0;
 
             // =========================================================================
-            // 3. COMPUTE ENGINE & ACCELERATORS PANEL
+            // 3. COMPUTE ENGINE & ACCELERATORS PANEL (GPUs, Neural Engine, NPUs & TPUs)
             // =========================================================================
             let gpu_count = self.gpus.len().min(4);
+            let accel_count = self.accelerators.len().min(4);
+            let has_tpu = self.accelerators.iter().any(|a| a.kind == sys::AcceleratorKind::Tpu);
+            let show_tpu_slot = !has_tpu;
             let show_nvidia_tip = !cfg!(target_os = "macos") && !cuda_active && self.gpus.iter().any(|g| g.is_nvidia());
             let show_cpu_fallback = self.gpus.is_empty() && self.last_tick >= 0.5;
-            let gpu_card_h = 56.0;
+            let gpu_card_h = 58.0;
+            let accel_card_h = 58.0;
+            let tpu_slot_h = 40.0;
             let mut panel_h = 12.0 + 28.0 + 6.0 + 24.0 + 9.0; // top pad + header + gap + capability strip + gap
+            let mut cards_added = 0usize;
             if gpu_count > 0 {
-                panel_h += gpu_count as f32 * (gpu_card_h + 7.0) - 7.0;
+                panel_h += gpu_count as f32 * (gpu_card_h + 7.0);
+                cards_added += gpu_count;
             } else if show_cpu_fallback {
-                panel_h += 42.0;
+                panel_h += 48.0;
+                cards_added += 1;
+            }
+            if accel_count > 0 {
+                panel_h += accel_count as f32 * (accel_card_h + 7.0);
+                cards_added += accel_count;
+            }
+            if show_tpu_slot {
+                panel_h += tpu_slot_h + 7.0;
+                cards_added += 1;
+            }
+            if cards_added > 0 {
+                panel_h -= 7.0;
             }
             if show_nvidia_tip {
                 panel_h += 52.0;
@@ -1536,8 +1678,16 @@ impl View for Hardware {
             let title_w = (ui.text_width(&eng_title, 13.5, Font::Bold) + 8.0).min((lead_avail - 34.0).max(40.0));
             ui.label(ui.at(inner, 34.0, title_w, ey + 5.0, 18.0), &eng_title, 13.5, Font::Bold, t.ink);
 
-            let status_txt = if gpu_accel_active { tr("GPU Accelerated") } else { tr("CPU Compute") };
-            let status_col = if gpu_accel_active { pal.emerald } else { pal.slate };
+            let status_txt = if has_tpu {
+                tr("TPU + GPU Ready")
+            } else if gpu_accel_active && !self.accelerators.is_empty() {
+                tr("GPU + Neural Ready")
+            } else if gpu_accel_active {
+                tr("GPU Accelerated")
+            } else {
+                tr("CPU Compute")
+            };
+            let status_col = if gpu_accel_active || has_tpu { pal.emerald } else { pal.slate };
             let status_w = ui.text_width(&status_txt, 10.5, Font::Medium) + 20.0;
             if 34.0 + title_w + 8.0 + status_w <= lead_avail {
                 let sr = ui.at(inner, 34.0 + title_w + 6.0, status_w, ey + 4.0, 20.0);
@@ -1566,6 +1716,22 @@ impl View for Hardware {
                     pal.cyan
                 };
                 cap_chips.push((part.to_string(), col, active_dot));
+            }
+            for acc in &self.accelerators {
+                let lbl = match (acc.cores, acc.peak_tops) {
+                    (Some(c), Some(tp)) => format!("{} ({c}c · {tp:.0} {})", acc.kind.label(), acc.tops_unit),
+                    (Some(c), None) => format!("{} ({c}c)", acc.kind.label()),
+                    _ => acc.kind.label().to_string(),
+                };
+                let col = match acc.kind {
+                    sys::AcceleratorKind::Tpu => pal.amber,
+                    sys::AcceleratorKind::NeuralEngine => pal.violet,
+                    sys::AcceleratorKind::Npu => pal.cyan,
+                };
+                cap_chips.push((lbl, col, acc.ready));
+            }
+            if !has_tpu {
+                cap_chips.push((tr("TPU Ready (v2–v6e · Coral)"), pal.amber, modeldive_engine::gpu::tpu_runtime_available()));
             }
             if let Some((maj, min)) = self.cuda_driver {
                 cap_chips.push((format!("CUDA {maj}.{min} Driver"), if cuda_active { pal.emerald } else { pal.amber }, cuda_active));
@@ -1597,7 +1763,7 @@ impl View for Hardware {
             });
             ey += 32.0;
 
-            // Detected GPUs as framed accelerator sub-cards.
+            // Detected GPUs as framed accelerator sub-cards (with GPU Core Count, Clusters, Tensor Cores & Live Load!).
             if gpu_count > 0 {
                 let multi = self.gpus.len() > 1;
                 for (idx, g) in self.gpus.iter().take(4).enumerate() {
@@ -1608,15 +1774,15 @@ impl View for Hardware {
 
                     let active_card = (idx == 0 && metal_active) || (g.is_nvidia() && cuda_active);
                     let vcol = gpu_vendor_color(g, pal);
-                    let tile_r = ui.at(gc, 10.0, 36.0, gc.y + 10.0, 36.0);
+                    let tile_r = ui.at(gc, 10.0, 36.0, gc.y + 11.0, 36.0);
                     draw_hw_icon_tile(ui.canvas, tile_r, HwIcon::Gpu, vcol, t.dark);
 
                     let show_meter = gc.w >= 600.0 && g.vram_total > 0;
-                    let meter_w = if show_meter { 196.0 } else { 0.0 };
+                    let meter_w = if show_meter { 206.0 } else { 0.0 };
                     let mid_x = 58.0;
                     let mid_w = (gc.w - mid_x - meter_w - if show_meter { 22.0 } else { 12.0 }).max(100.0);
 
-                    // Top line inside GPU card: Name + Active badge + optional Primary + Memory Type.
+                    // Top line inside GPU card: Name + Active badge + GPU Core badge + optional Primary + Memory Type.
                     let mut ox = mid_x;
                     let name_w = (ui.text_width(&g.name, 13.0, Font::Bold) + 8.0).min(mid_w);
                     ui.label(ui.at(gc, ox, name_w, gc.y + 10.0, 19.0), &g.name, 13.0, Font::Bold, t.ink);
@@ -1629,6 +1795,14 @@ impl View for Hardware {
                         let ar = ui.at(gc, ox, act_w, gc.y + 10.0, 18.0);
                         draw_pill(ui, ar, &act_lbl, act_col, act_col.with_alpha(if t.dark { 0.18 } else { 0.11 }), Some(act_col.with_alpha(0.30)), 10.0, Font::Medium);
                         ox += act_w + 6.0;
+                    }
+                    if let Some(core_lbl) = g.core_summary() {
+                        let cw = ui.text_width(&core_lbl, 10.0, Font::Bold) + 14.0;
+                        if ox + cw <= mid_x + mid_w {
+                            let cr = ui.at(gc, ox, cw, gc.y + 10.0, 18.0);
+                            draw_pill(ui, cr, &core_lbl, vcol, vcol.with_alpha(if t.dark { 0.20 } else { 0.11 }), Some(vcol.with_alpha(0.32)), 10.0, Font::Bold);
+                            ox += cw + 6.0;
+                        }
                     }
                     if multi && idx == 0 {
                         let pri = tr("Primary");
@@ -1646,10 +1820,20 @@ impl View for Hardware {
                         draw_pill(ui, kr, &mem_kind, t.ink2, t.surface, Some(t.border), 10.0, Font::Medium);
                     }
 
-                    // Bottom line inside GPU card: technical spec metadata.
+                    // Bottom line inside GPU card: technical spec metadata (Vendor · Arch · Clusters/Tensor · VRAM · Bandwidth).
                     let mut meta_parts: Vec<String> = Vec::new();
                     if !g.vendor.is_empty() {
                         meta_parts.push(g.vendor.clone());
+                    }
+                    if let Some(arch) = &g.arch {
+                        meta_parts.push(arch.clone());
+                    }
+                    if let Some(cl) = g.clusters {
+                        let cl_lbl = if g.is_nvidia() { format!("{cl} SMs") } else { format!("{cl} clusters") };
+                        meta_parts.push(cl_lbl);
+                    }
+                    if let Some(tc) = g.tensor_cores {
+                        meta_parts.push(format!("{tc} Tensor cores"));
                     }
                     if g.vram_total > 0 {
                         match g.vram_used {
@@ -1661,26 +1845,31 @@ impl View for Hardware {
                         meta_parts.push(format!("~{gb_s:.0} GB/s"));
                     }
                     let meta = meta_parts.join("  ·  ");
-                    ui.label(ui.at(gc, mid_x, mid_w, gc.y + 33.0, 17.0), &meta, 11.5, Font::Mono, t.ink2);
+                    ui.label(ui.at(gc, mid_x, mid_w, gc.y + 34.0, 17.0), &meta, 11.0, Font::Mono, t.ink2);
 
-                    // Right-side VRAM gauge meter.
+                    // Right-side Live GPU Utilization + VRAM gauge meter.
                     if show_meter {
                         let mx = gc.w - meter_w - 12.0;
                         let u_bytes = g.vram_used.unwrap_or(0);
                         let frac = (u_bytes as f32 / g.vram_total.max(1) as f32).clamp(0.0, 1.0);
-                        let pct_s = if u_bytes == 0 {
-                            "0%".into()
-                        } else if frac < 0.01 {
-                            "< 1%".into()
+                        let (top_lbl, top_val, bar_f) = if let Some(u_pct) = g.utilization_pct {
+                            (tr("GPU load"), format!("{u_pct:.0}%"), (u_pct / 100.0).clamp(0.0, 1.0))
                         } else {
-                            format!("{:.0}%", frac * 100.0)
+                            let pct_s = if u_bytes == 0 {
+                                "0%".into()
+                            } else if frac < 0.01 {
+                                "< 1%".into()
+                            } else {
+                                format!("{:.0}%", frac * 100.0)
+                            };
+                            (tr("VRAM allocation"), pct_s, frac.max(if u_bytes > 0 { 0.02 } else { 0.0 }))
                         };
-                        ui.label(ui.at(gc, mx, meter_w * 0.65, gc.y + 8.0, 15.0), &tr("VRAM allocation"), 10.5, Font::Medium, t.muted);
-                        ui.label_right(ui.at(gc, mx + meter_w * 0.65, meter_w * 0.35, gc.y + 8.0, 15.0), &pct_s, 10.5, Font::Mono, vcol);
+                        ui.label(ui.at(gc, mx, meter_w * 0.65, gc.y + 8.0, 15.0), &top_lbl, 10.5, Font::Medium, t.muted);
+                        ui.label_right(ui.at(gc, mx + meter_w * 0.65, meter_w * 0.35, gc.y + 8.0, 15.0), &top_val, 10.5, Font::Mono, vcol);
                         let bar = ui.at(gc, mx, meter_w, gc.y + 26.0, 7.0);
-                        draw_meter(ui, bar, frac.max(if u_bytes > 0 { 0.02 } else { 0.0 }), vcol, t.track);
+                        draw_meter(ui, bar, bar_f, vcol, t.track);
                         let free_v = g.vram_total.saturating_sub(u_bytes);
-                        ui.label(ui.at(gc, mx, meter_w, gc.y + 36.0, 14.0), &trf("{} available", &[&util::mem_bytes(free_v as f64)]), 10.5, Font::Mono, t.muted);
+                        ui.label(ui.at(gc, mx, meter_w, gc.y + 37.0, 14.0), &trf("{} available", &[&util::mem_bytes(free_v as f64)]), 10.5, Font::Mono, t.muted);
                     }
 
                     if hov {
@@ -1694,6 +1883,144 @@ impl View for Hardware {
                 ui.canvas.stroke_round_rect(fb, 8.0, 1.0, t.border.with_alpha(0.75));
                 ui.label(ui.at(fb, 12.0, (fb.w - 24.0).max(60.0), fb.y + 12.0, 18.0), &tr("No dedicated GPU detected — running on multi-core CPU SIMD."), 12.0, Font::Regular, t.ink2);
                 ey += 48.0;
+            }
+
+            // Detected Dedicated AI Accelerators (Apple Neural Engine, NPUs, Cloud/Edge TPUs).
+            for acc in self.accelerators.iter().take(4) {
+                let ac = Rect::new(inner.x, ey, inner.w, accel_card_h);
+                let hov = ui.hover(ac);
+                let (acol, aicon) = match acc.kind {
+                    sys::AcceleratorKind::Tpu => (pal.amber, HwIcon::Tpu),
+                    sys::AcceleratorKind::NeuralEngine => (pal.violet, HwIcon::Neural),
+                    sys::AcceleratorKind::Npu => (pal.cyan, HwIcon::Neural),
+                };
+                ui.canvas.fill_round_rect(ac, 8.0, t.chrome);
+                ui.canvas.stroke_round_rect(ac, 8.0, 1.0, if hov { acol.with_alpha(0.75) } else { acol.with_alpha(if t.dark { 0.30 } else { 0.24 }) });
+
+                let tile_r = ui.at(ac, 10.0, 36.0, ac.y + 11.0, 36.0);
+                draw_hw_icon_tile(ui.canvas, tile_r, aicon, acol, t.dark);
+
+                let show_right = ac.w >= 600.0;
+                let right_w = if show_right { 206.0 } else { 0.0 };
+                let mid_x = 58.0;
+                let mid_w = (ac.w - mid_x - right_w - if show_right { 22.0 } else { 12.0 }).max(100.0);
+
+                // Top line: Name + Ready pill + Core count pill + Peak TOPS pill.
+                let mut ox = mid_x;
+                let title_str = if acc.device_count > 1 {
+                    format!("{}× {}", acc.device_count, acc.name)
+                } else {
+                    acc.name.clone()
+                };
+                let nw = (ui.text_width(&title_str, 13.0, Font::Bold) + 8.0).min(mid_w);
+                ui.label(ui.at(ac, ox, nw, ac.y + 10.0, 19.0), &title_str, 13.0, Font::Bold, t.ink);
+                ox += nw + 4.0;
+
+                let st_lbl = if acc.ready { tr("Ready") } else { tr("Detected") };
+                let st_col = if acc.ready { pal.emerald } else { pal.slate };
+                let st_w = ui.text_width(&st_lbl, 10.0, Font::Medium) + 14.0;
+                if ox + st_w <= mid_x + mid_w {
+                    draw_pill(ui, ui.at(ac, ox, st_w, ac.y + 10.0, 18.0), &st_lbl, st_col, st_col.with_alpha(if t.dark { 0.18 } else { 0.11 }), Some(st_col.with_alpha(0.30)), 10.0, Font::Medium);
+                    ox += st_w + 6.0;
+                }
+                if let Some(c) = acc.cores {
+                    let clbl = format!("{c} {}", acc.core_unit);
+                    let cw = ui.text_width(&clbl, 10.0, Font::Bold) + 14.0;
+                    if ox + cw <= mid_x + mid_w {
+                        draw_pill(ui, ui.at(ac, ox, cw, ac.y + 10.0, 18.0), &clbl, acol, acol.with_alpha(if t.dark { 0.20 } else { 0.11 }), Some(acol.with_alpha(0.32)), 10.0, Font::Bold);
+                        ox += cw + 6.0;
+                    }
+                }
+                if let Some(tp) = acc.peak_tops {
+                    let tlbl = if tp >= 100.0 || (tp.fract()).abs() < 0.05 {
+                        format!("{tp:.0} {}", acc.tops_unit)
+                    } else {
+                        format!("{tp:.1} {}", acc.tops_unit)
+                    };
+                    let tw = ui.text_width(&tlbl, 10.0, Font::Bold) + 14.0;
+                    if ox + tw <= mid_x + mid_w {
+                        draw_pill(ui, ui.at(ac, ox, tw, ac.y + 10.0, 18.0), &tlbl, pal.amber, pal.amber.with_alpha(if t.dark { 0.18 } else { 0.11 }), Some(pal.amber.with_alpha(0.32)), 10.0, Font::Bold);
+                    }
+                }
+
+                // Bottom spec line: Vendor · Arch · Precision · HBM/Bandwidth · Backend.
+                let mut parts = vec![acc.vendor.clone()];
+                if let Some(arch) = &acc.arch {
+                    parts.push(arch.clone());
+                }
+                if !acc.precision.is_empty() {
+                    parts.push(acc.precision.clone());
+                }
+                if let Some(mem) = acc.memory_bytes {
+                    parts.push(format!("{} HBM", util::mem_bytes(mem as f64)));
+                }
+                if let Some(bw) = acc.bandwidth_gb_s {
+                    parts.push(format!("~{bw:.0} GB/s"));
+                }
+                parts.push(acc.backend.clone());
+                let meta = parts.join("  ·  ");
+                ui.label(ui.at(ac, mid_x, mid_w, ac.y + 34.0, 17.0), &meta, 11.0, Font::Mono, t.ink2);
+
+                // Right-side visual Neural/TPU core array bar or HBM readout.
+                if show_right {
+                    let mx = ac.w - right_w - 12.0;
+                    let top_l = match acc.kind {
+                        sys::AcceleratorKind::Tpu => tr("TPU Matrix Array"),
+                        sys::AcceleratorKind::NeuralEngine => tr("Neural Engine Array"),
+                        sys::AcceleratorKind::Npu => tr("NPU Compute Array"),
+                    };
+                    let top_v = acc.peak_tops.map(|tp| format!("{tp:.0} {}", acc.tops_unit)).unwrap_or_else(|| acc.kind.short_badge().into());
+                    ui.label(ui.at(ac, mx, right_w * 0.58, ac.y + 8.0, 15.0), &top_l, 10.5, Font::Medium, t.muted);
+                    ui.label_right(ui.at(ac, mx + right_w * 0.58, right_w * 0.42, ac.y + 8.0, 15.0), &top_v, 10.5, Font::Mono, acol);
+                    let blocks = acc.cores.unwrap_or(8).clamp(1, 24) as usize;
+                    let gap = 2.0;
+                    let bw = ((right_w - gap * (blocks.saturating_sub(1)) as f32) / blocks as f32).clamp(3.0, 14.0);
+                    for bi in 0..blocks {
+                        let bx = mx + bi as f32 * (bw + gap);
+                        if bx + bw > mx + right_w + 0.5 {
+                            break;
+                        }
+                        let br = ui.at(ac, bx, bw, ac.y + 26.0, 8.0);
+                        ui.canvas.fill_round_rect(br, 2.0, acol.with_alpha(if bi % 2 == 0 { 0.88 } else { 0.55 }));
+                    }
+                    let sub_r = if let Some(mem) = acc.memory_bytes {
+                        format!("{} HBM · {}", util::mem_bytes(mem as f64), acc.precision)
+                    } else {
+                        format!("{} · {}", tr("Shared memory"), acc.precision)
+                    };
+                    ui.label(ui.at(ac, mx, right_w, ac.y + 38.0, 14.0), &sub_r, 10.0, Font::Mono, t.muted);
+                }
+
+                if hov {
+                    ui.tooltip(ac, format!("{title_str} · {meta}"));
+                }
+                ey += accel_card_h + 7.0;
+            }
+
+            // Compact TPU Accelerator Slot strip when no physical TPU is currently attached.
+            if show_tpu_slot {
+                let ts = Rect::new(inner.x, ey, inner.w, tpu_slot_h);
+                ui.canvas.fill_round_rect(ts, 8.0, t.chrome.with_alpha(0.70));
+                ui.canvas.stroke_round_rect(ts, 8.0, 1.0, t.border.with_alpha(0.65));
+                let tic = ui.at(ts, 10.0, 24.0, ts.y + 8.0, 24.0);
+                draw_hw_icon_tile(ui.canvas, tic, HwIcon::Tpu, pal.amber, t.dark);
+                let mut tx = 42.0;
+                let t_name = tr("TPU (Tensor Processing Unit)");
+                let tnw = ui.text_width(&t_name, 12.0, Font::Bold) + 6.0;
+                ui.label(ui.at(ts, tx, tnw, ts.y + 11.0, 18.0), &t_name, 12.0, Font::Bold, t.ink);
+                tx += tnw + 4.0;
+                let t_st = if modeldive_engine::gpu::tpu_runtime_available() { tr("Runtime Ready") } else { tr("None attached") };
+                let t_sc = if modeldive_engine::gpu::tpu_runtime_available() { pal.emerald } else { pal.slate };
+                let tsw = ui.text_width(&t_st, 10.0, Font::Medium) + 14.0;
+                if tx + tsw <= ts.w - 12.0 {
+                    draw_pill(ui, ui.at(ts, tx, tsw, ts.y + 11.0, 18.0), &t_st, t_sc, t_sc.with_alpha(if t.dark { 0.16 } else { 0.10 }), Some(t_sc.with_alpha(0.28)), 10.0, Font::Medium);
+                    tx += tsw + 10.0;
+                }
+                if ts.w - tx > 120.0 {
+                    let t_note = tr("Auto-detects Google Cloud TPU v2–v6e Trillium (PJRT / libtpu) & Coral Edge TPU (PCIe / USB)");
+                    ui.label(ui.at(ts, tx, (ts.w - tx - 12.0).max(40.0), ts.y + 12.0, 16.0), &t_note, 11.0, Font::Regular, t.muted);
+                }
+                ey += tpu_slot_h + 7.0;
             }
 
             if show_nvidia_tip {
@@ -1918,12 +2245,270 @@ impl View for Hardware {
             }
 
             // =========================================================================
+            // 3.6. GPU CORES & NEURAL / NPU / TPU CORE TOPOLOGY GRIDS
+            // =========================================================================
+            let gpu_grid_info = self.gpu.as_ref().and_then(|g| {
+                // Visual tile count: show exact GPU cores / CUs / Xe-cores (or SMs on high-CUDA cards), capped at 32 tiles.
+                let (total_units, tile_prefix, unit_label) = if g.is_nvidia() {
+                    if let Some(sm) = g.clusters {
+                        (sm, "SM", "SMs")
+                    } else {
+                        let c = g.cores?;
+                        (c.min(32), "GPU", g.core_unit)
+                    }
+                } else {
+                    let c = g.cores?;
+                    (c, if g.core_unit.contains("CU") { "CU" } else if g.core_unit.contains("Xe") { "Xe" } else { "GPU" }, g.core_unit)
+                };
+                Some((g, total_units, tile_prefix, unit_label))
+            });
+            let primary_accel = self.accelerators.first();
+            if gpu_grid_info.is_some() || primary_accel.is_some() {
+                let inner_w = (r.w - 28.0).max(160.0);
+                let g_gap = 6.0;
+                let g_cell_h = 44.0;
+
+                // Pre-calculate heights for GPU core grid + Neural/NPU/TPU core array grid.
+                let (gpu_rows, gpu_cols, gpu_tiles, gpu_group_sz) = if let Some((_, total_u, _, _)) = gpu_grid_info {
+                    let tiles = (total_u as usize).clamp(1, 32);
+                    let group_sz = (total_u as usize).div_ceil(tiles).max(1);
+                    let cols = (((inner_w + g_gap) / (86.0 + g_gap)).floor() as usize).clamp(2, 10).min(tiles.max(2));
+                    let rows = tiles.div_ceil(cols);
+                    (rows, cols, tiles, group_sz)
+                } else {
+                    (0, 1, 0, 1)
+                };
+                let (acc_rows, acc_cols, acc_tiles) = if let Some(acc) = primary_accel {
+                    let tiles = acc.cores.unwrap_or(8).clamp(1, 32) as usize;
+                    let cols = (((inner_w + g_gap) / (86.0 + g_gap)).floor() as usize).clamp(2, 10).min(tiles.max(2));
+                    let rows = tiles.div_ceil(cols);
+                    (rows, cols, tiles)
+                } else {
+                    (0, 1, 0)
+                };
+
+                let mut acc_panel_h = 12.0 + 12.0;
+                if gpu_rows > 0 {
+                    acc_panel_h += 28.0 + 6.0 + 24.0 + 8.0 + gpu_rows as f32 * g_cell_h + gpu_rows.saturating_sub(1) as f32 * g_gap;
+                }
+                if gpu_rows > 0 && acc_rows > 0 {
+                    acc_panel_h += 18.0; // divider + breathing room
+                }
+                if acc_rows > 0 {
+                    acc_panel_h += 28.0 + 6.0 + 24.0 + 8.0 + acc_rows as f32 * g_cell_h + acc_rows.saturating_sub(1) as f32 * g_gap;
+                }
+
+                let acc_panel = Rect::new(r.x, y, r.w, acc_panel_h);
+                ui.canvas.fill_round_rect(acc_panel, 10.0, t.surface);
+                ui.canvas.stroke_round_rect(acc_panel, 10.0, 1.0, t.border);
+                let ap = acc_panel.pad(14.0, 12.0, 14.0, 12.0);
+                let mut ay = ap.y;
+
+                // --- Sub-block A: GPU Compute Cores Grid ---
+                if let Some((g, total_u, tile_prefix, unit_label)) = gpu_grid_info {
+                    let vcol = gpu_vendor_color(g, pal);
+                    let g_ic = ui.at(ap, 0.0, 26.0, ay + 1.0, 26.0);
+                    draw_hw_icon_tile(ui.canvas, g_ic, HwIcon::Gpu, vcol, t.dark);
+                    let arch_pill = g.arch.clone().unwrap_or_else(|| g.vendor.clone());
+                    let apw = ui.text_width(&arch_pill, 10.5, Font::Mono) + 16.0;
+                    draw_pill(ui, ui.at(ap, ap.w - apw, apw, ay + 4.0, 20.0), &arch_pill, vcol, vcol.with_alpha(if t.dark { 0.16 } else { 0.09 }), Some(vcol.with_alpha(0.30)), 10.5, Font::Mono);
+                    let g_title = tr("GPU Compute Cores");
+                    let g_tw = (ui.text_width(&g_title, 13.5, Font::Bold) + 8.0).min((ap.w - apw - 42.0).max(60.0));
+                    ui.label(ui.at(ap, 34.0, g_tw, ay + 5.0, 18.0), &g_title, 13.5, Font::Bold, t.ink);
+                    if let Some(cs) = g.core_summary() {
+                        let sub = if let Some(u) = g.utilization_pct { format!("{cs} · {u:.0}% active") } else { cs };
+                        let sw = ui.text_width(&sub, 11.0, Font::Regular) + 8.0;
+                        if 34.0 + g_tw + 8.0 + sw <= ap.w - apw - 8.0 {
+                            ui.label(ui.at(ap, 34.0 + g_tw + 6.0, sw, ay + 6.0, 16.0), &sub, 11.0, Font::Regular, t.muted);
+                        }
+                    }
+                    ay += 34.0;
+
+                    // Single-line GPU topology chips (`hstrip`).
+                    let mut g_chips: Vec<(String, Color, bool)> = Vec::new();
+                    if let Some(cs) = g.core_summary() {
+                        g_chips.push((cs, vcol, true));
+                    }
+                    if let Some(cl) = g.clusters {
+                        let cl_s = if g.is_nvidia() { format!("{cl} SMs") } else { trf("{} shader clusters", &[&cl]) };
+                        g_chips.push((cl_s, pal.blue, false));
+                    }
+                    if let Some(tc) = g.tensor_cores {
+                        g_chips.push((format!("{tc} Tensor cores"), pal.amber, true));
+                    }
+                    if let Some(u) = g.utilization_pct {
+                        g_chips.push((format!("Live load {u:.0}%"), if u >= 80.0 { pal.amber } else { pal.emerald }, true));
+                    }
+                    if let Some(bw) = g.bandwidth_gb_s {
+                        g_chips.push((format!("~{bw:.0} GB/s"), pal.slate, false));
+                    }
+                    let g_ws: Vec<f32> = g_chips.iter().map(|(s, _, d)| ui.text_width(s, 11.0, Font::Medium) + if *d { 24.0 } else { 16.0 }).collect();
+                    let g_tot: f32 = g_ws.iter().sum::<f32>() + (g_ws.len().saturating_sub(1)) as f32 * 6.0;
+                    crate::components::hstrip(ui, id("hw-gpu-core-chips"), Rect::new(ap.x, ay, ap.w, 24.0), g_tot, t.surface, |ui, vr, off| {
+                        let mut cx = -off;
+                        for ((txt, col, dot), cw) in g_chips.iter().zip(g_ws.iter()) {
+                            let cr = ui.at(vr, cx, *cw, vr.y + 1.0, 22.0);
+                            ui.canvas.fill_round_rect(cr, 11.0, col.with_alpha(if t.dark { 0.16 } else { 0.09 }));
+                            ui.canvas.stroke_round_rect(cr, 11.0, 1.0, col.with_alpha(if t.dark { 0.30 } else { 0.22 }));
+                            if *dot {
+                                ui.canvas.fill_round_rect(ui.at(cr, 8.0, 6.0, cr.y + 8.0, 6.0), 3.0, *col);
+                                ui.label(ui.at(cr, 18.0, (*cw - 22.0).max(16.0), cr.y + 3.0, 16.0), txt, 11.0, Font::Medium, if t.dark { *col } else { t.ink });
+                            } else {
+                                ui.label_center(cr, txt, 11.0, Font::Medium, if t.dark { col.mix(t.ink, 0.35) } else { t.ink2 });
+                            }
+                            cx += *cw + 6.0;
+                        }
+                    });
+                    ay += 32.0;
+
+                    let cw = ((ap.w - g_gap * (gpu_cols.saturating_sub(1)) as f32) / gpu_cols as f32).max(64.0);
+                    let n_clusters = g.clusters.unwrap_or(1).max(1) as usize;
+                    let per_cluster = gpu_tiles.div_ceil(n_clusters).max(1);
+                    let util_f = g.utilization_pct.map(|u| (u / 100.0).clamp(0.0, 1.0));
+                    for ti in 0..gpu_tiles {
+                        let ri = ti / gpu_cols;
+                        let ci = ti % gpu_cols;
+                        let cell = ui.at(ap, ci as f32 * (cw + g_gap), cw, ay + ri as f32 * (g_cell_h + g_gap), g_cell_h);
+                        let hov = ui.hover(cell);
+                        let cl_idx = ti / per_cluster;
+                        let ccol = if cl_idx % 2 == 0 { vcol } else { vcol.mix(pal.blue, 0.42) };
+                        ui.canvas.fill_round_rect(cell, 7.0, if hov { t.wash } else { t.chrome });
+                        ui.canvas.stroke_round_rect(cell, 7.0, 1.0, if hov { ccol.with_alpha(0.80) } else { ccol.with_alpha(if t.dark { 0.28 } else { 0.22 }) });
+                        ui.canvas.fill_round_rect(ui.at(cell, 0.0, 3.0, cell.y + 5.0, cell.h - 10.0), 1.5, ccol.with_alpha(0.85));
+
+                        let pc = cell.pad(8.0, 5.0, 7.0, 5.0);
+                        let lbl = if gpu_group_sz > 1 {
+                            let a = ti * gpu_group_sz;
+                            let b = ((ti + 1) * gpu_group_sz - 1).min(total_u.saturating_sub(1) as usize);
+                            format!("{tile_prefix} {a}-{b}")
+                        } else {
+                            format!("{tile_prefix} {ti}")
+                        };
+                        let badge = if n_clusters > 1 { format!("G{cl_idx}") } else { "G".into() };
+                        let bw = (ui.text_width(&badge, 9.5, Font::Bold) + 8.0).max(18.0);
+                        draw_pill(ui, ui.at(pc, pc.w - bw, bw, pc.y, 15.0), &badge, ccol, ccol.with_alpha(if t.dark { 0.20 } else { 0.12 }), None, 9.5, Font::Bold);
+                        ui.label(ui.at(pc, 0.0, (pc.w - bw - 3.0).max(24.0), pc.y, 15.0), &lbl, 11.0, Font::Bold, t.ink);
+
+                        let bar = Rect::new(pc.x, pc.bottom() - 5.0, pc.w, 5.0);
+                        draw_meter(ui, bar, util_f.unwrap_or(if gpu_accel_active { 0.16 } else { 0.0 }), ccol, t.track);
+                        let sub_l = if let Some(u) = g.utilization_pct {
+                            format!("{u:.0}%")
+                        } else if n_clusters > 1 {
+                            format!("Cluster {cl_idx}")
+                        } else {
+                            unit_label.to_string()
+                        };
+                        ui.label(ui.at(pc, 0.0, pc.w, pc.y + 16.0, 13.0), &sub_l, 9.5, Font::Mono, t.muted);
+
+                        if hov {
+                            ui.tooltip(cell, format!("{} · {} · {} ({})", g.name, lbl, if n_clusters > 1 { format!("Cluster {cl_idx}") } else { unit_label.into() }, g.arch.as_deref().unwrap_or(&g.vendor)));
+                        }
+                    }
+                    ay += gpu_rows as f32 * g_cell_h + gpu_rows.saturating_sub(1) as f32 * g_gap;
+                }
+
+                if gpu_rows > 0 && acc_rows > 0 {
+                    ay += 9.0;
+                    ui.canvas.fill_rect(Rect::new(ap.x, ay, ap.w, 1.0), t.border.with_alpha(0.65));
+                    ay += 9.0;
+                }
+
+                // --- Sub-block B: Neural Engine / NPU / TPU Core Array Grid ---
+                if let Some(acc) = primary_accel {
+                    let (acol, aicon, prefix, badge_txt) = match acc.kind {
+                        sys::AcceleratorKind::Tpu => (pal.amber, HwIcon::Tpu, "TPU", "MXU"),
+                        sys::AcceleratorKind::NeuralEngine => (pal.violet, HwIcon::Neural, "ANE", "NE"),
+                        sys::AcceleratorKind::Npu => (pal.cyan, HwIcon::Neural, "NPU", "AI"),
+                    };
+                    let a_ic = ui.at(ap, 0.0, 26.0, ay + 1.0, 26.0);
+                    draw_hw_icon_tile(ui.canvas, a_ic, aicon, acol, t.dark);
+                    let a_pill = acc.arch.clone().unwrap_or_else(|| acc.backend.clone());
+                    let apw = ui.text_width(&a_pill, 10.5, Font::Mono) + 16.0;
+                    draw_pill(ui, ui.at(ap, ap.w - apw, apw, ay + 4.0, 20.0), &a_pill, acol, acol.with_alpha(if t.dark { 0.16 } else { 0.09 }), Some(acol.with_alpha(0.30)), 10.5, Font::Mono);
+                    let a_title = format!("{} Cores", acc.name);
+                    let a_tw = (ui.text_width(&a_title, 13.5, Font::Bold) + 8.0).min((ap.w - apw - 42.0).max(60.0));
+                    ui.label(ui.at(ap, 34.0, a_tw, ay + 5.0, 18.0), &a_title, 13.5, Font::Bold, t.ink);
+                    let a_sub = match (acc.cores, acc.peak_tops) {
+                        (Some(c), Some(tp)) => format!("{c} {} · {tp:.0} {}", acc.core_unit, acc.tops_unit),
+                        (Some(c), None) => format!("{c} {}", acc.core_unit),
+                        _ => acc.precision.clone(),
+                    };
+                    let sw = ui.text_width(&a_sub, 11.0, Font::Regular) + 8.0;
+                    if 34.0 + a_tw + 8.0 + sw <= ap.w - apw - 8.0 {
+                        ui.label(ui.at(ap, 34.0 + a_tw + 6.0, sw, ay + 6.0, 16.0), &a_sub, 11.0, Font::Regular, t.muted);
+                    }
+                    ay += 34.0;
+
+                    // Single-line accelerator legend chips (`hstrip`).
+                    let mut a_chips: Vec<(String, Color, bool)> = Vec::new();
+                    if let Some(c) = acc.cores {
+                        a_chips.push((format!("{c} {}", acc.core_unit), acol, true));
+                    }
+                    if let Some(tp) = acc.peak_tops {
+                        a_chips.push((format!("{tp:.0} {}", acc.tops_unit), pal.amber, true));
+                    }
+                    if !acc.precision.is_empty() {
+                        a_chips.push((acc.precision.clone(), pal.emerald, false));
+                    }
+                    if let Some(mem) = acc.memory_bytes {
+                        a_chips.push((format!("{} HBM", util::mem_bytes(mem as f64)), pal.blue, false));
+                    }
+                    a_chips.push((acc.backend.clone(), pal.slate, false));
+                    let a_ws: Vec<f32> = a_chips.iter().map(|(s, _, d)| ui.text_width(s, 11.0, Font::Medium) + if *d { 24.0 } else { 16.0 }).collect();
+                    let a_tot: f32 = a_ws.iter().sum::<f32>() + (a_ws.len().saturating_sub(1)) as f32 * 6.0;
+                    crate::components::hstrip(ui, id("hw-accel-core-chips"), Rect::new(ap.x, ay, ap.w, 24.0), a_tot, t.surface, |ui, vr, off| {
+                        let mut cx = -off;
+                        for ((txt, col, dot), cw) in a_chips.iter().zip(a_ws.iter()) {
+                            let cr = ui.at(vr, cx, *cw, vr.y + 1.0, 22.0);
+                            ui.canvas.fill_round_rect(cr, 11.0, col.with_alpha(if t.dark { 0.16 } else { 0.09 }));
+                            ui.canvas.stroke_round_rect(cr, 11.0, 1.0, col.with_alpha(if t.dark { 0.30 } else { 0.22 }));
+                            if *dot {
+                                ui.canvas.fill_round_rect(ui.at(cr, 8.0, 6.0, cr.y + 8.0, 6.0), 3.0, *col);
+                                ui.label(ui.at(cr, 18.0, (*cw - 22.0).max(16.0), cr.y + 3.0, 16.0), txt, 11.0, Font::Medium, if t.dark { *col } else { t.ink });
+                            } else {
+                                ui.label_center(cr, txt, 11.0, Font::Medium, if t.dark { col.mix(t.ink, 0.35) } else { t.ink2 });
+                            }
+                            cx += *cw + 6.0;
+                        }
+                    });
+                    ay += 32.0;
+
+                    let cw = ((ap.w - g_gap * (acc_cols.saturating_sub(1)) as f32) / acc_cols as f32).max(64.0);
+                    for ti in 0..acc_tiles {
+                        let ri = ti / acc_cols;
+                        let ci = ti % acc_cols;
+                        let cell = ui.at(ap, ci as f32 * (cw + g_gap), cw, ay + ri as f32 * (g_cell_h + g_gap), g_cell_h);
+                        let hov = ui.hover(cell);
+                        ui.canvas.fill_round_rect(cell, 7.0, if hov { t.wash } else { t.chrome });
+                        ui.canvas.stroke_round_rect(cell, 7.0, 1.0, if hov { acol.with_alpha(0.80) } else { acol.with_alpha(if t.dark { 0.28 } else { 0.22 }) });
+                        ui.canvas.fill_round_rect(ui.at(cell, 0.0, 3.0, cell.y + 5.0, cell.h - 10.0), 1.5, acol.with_alpha(0.85));
+
+                        let pc = cell.pad(8.0, 5.0, 7.0, 5.0);
+                        let lbl = format!("{prefix} {ti}");
+                        let bw = (ui.text_width(badge_txt, 9.5, Font::Bold) + 8.0).max(22.0);
+                        draw_pill(ui, ui.at(pc, pc.w - bw, bw, pc.y, 15.0), badge_txt, acol, acol.with_alpha(if t.dark { 0.20 } else { 0.12 }), None, 9.5, Font::Bold);
+                        ui.label(ui.at(pc, 0.0, (pc.w - bw - 3.0).max(24.0), pc.y, 15.0), &lbl, 11.0, Font::Bold, t.ink);
+                        let per_tops = acc.peak_tops.map(|tp| format!("{:.1} {}", tp / acc_tiles.max(1) as f32, if acc.tops_unit.contains("TFLOPS") { "TF" } else { "T" })).unwrap_or_else(|| tr("Ready"));
+                        ui.label(ui.at(pc, 0.0, pc.w, pc.y + 16.0, 13.0), &per_tops, 9.5, Font::Mono, t.muted);
+                        let bar = Rect::new(pc.x, pc.bottom() - 5.0, pc.w, 5.0);
+                        draw_meter(ui, bar, if acc.ready { 0.22 } else { 0.0 }, acol, t.track);
+
+                        if hov {
+                            ui.tooltip(cell, format!("{} · {lbl} · {} · {}", acc.name, acc.precision, acc.backend));
+                        }
+                    }
+                }
+
+                y = acc_panel.bottom() + 10.0;
+            }
+
+            // =========================================================================
             // 4A. NO MODEL OPEN → LOCAL AI MODEL CAPACITY & SYSTEM READINESS DASHBOARD
             // =========================================================================
             let Some(m) = ctx.model.as_mut() else {
                 const GIB: f64 = (1u64 << 30) as f64;
                 let total_ram_gb = (self.machine.memory as f64 / GIB).max(1.0);
-                let usable_gb = effective_usable_gb(&self.machine, self.gpu.as_ref(), cuda_active);
+                let usable_gb = effective_usable_gb(&self.machine, self.gpu.as_ref(), &self.accelerators, cuda_active);
                 let stacked = r.w < 780.0;
                 let cap_h = 340.0;
                 let ready_h = 340.0;
@@ -2461,8 +3046,14 @@ mod tests {
             vram_used: Some(0),
             unified: true,
             bandwidth_gb_s: Some(273.0),
+            cores: Some(20),
+            core_unit: "GPU cores",
+            clusters: Some(2),
+            tensor_cores: None,
+            utilization_pct: Some(12.0),
+            arch: Some("Apple GPU Gen 16 · Metal".into()),
         };
-        let usable = effective_usable_gb(&m4_pro, Some(&gpu), false);
+        let usable = effective_usable_gb(&m4_pro, Some(&gpu), &[], false);
         assert!((usable - 37.0).abs() < 0.1);
         let (fit_8b, spd_8b) = evaluate_tier(&MODEL_TIERS[1], usable, 48.0, Some(273.0));
         assert_eq!(fit_8b, TierFit::Instant);
@@ -2485,11 +3076,31 @@ mod tests {
             memory: 8u64 << 30,
             bandwidth: Some(60.0),
         };
-        let u8 = effective_usable_gb(&laptop_8gb, None, false);
+        let u8 = effective_usable_gb(&laptop_8gb, None, &[], false);
         let (fit_70b_small, spd_70b_small) = evaluate_tier(&MODEL_TIERS[4], u8, 8.0, Some(60.0));
         assert_eq!(fit_70b_small, TierFit::Exceeds);
         assert!(spd_70b_small.is_none());
         let (rec_llm, _) = recommended_local_tiers(u8);
         assert!(rec_llm.contains("3B"));
+
+        // Verify Cloud TPU HBM capacity is factored into usable accelerator memory.
+        let tpu_v5e_4 = modeldive_ui::sys::AiAccelerator {
+            kind: modeldive_ui::sys::AcceleratorKind::Tpu,
+            name: "Google Cloud TPU v5e".into(),
+            vendor: "Google".into(),
+            cores: Some(4),
+            core_unit: "TensorCores",
+            peak_tops: Some(788.0),
+            tops_unit: "TFLOPS BF16",
+            precision: "BF16 · INT8".into(),
+            memory_bytes: Some(64u64 << 30),
+            bandwidth_gb_s: Some(3276.0),
+            backend: "PJRT · XLA · libtpu".into(),
+            device_count: 4,
+            ready: true,
+            arch: Some("TPU v5e".into()),
+        };
+        let u_tpu = effective_usable_gb(&laptop_8gb, None, &[tpu_v5e_4], false);
+        assert!((u_tpu - 58.88).abs() < 0.2);
     }
 }

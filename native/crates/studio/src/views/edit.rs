@@ -111,6 +111,8 @@ pub struct Edit {
     kind: usize,
     form: Form,
     recipe: Vec<Json>,
+    undo_stack: Vec<Vec<Json>>,
+    redo_stack: Vec<Vec<Json>>,
     prompts: String,
     output: String,
     job: Option<Job<Json>>,
@@ -126,6 +128,8 @@ impl Default for Edit {
             kind: std::env::var("MODELDIVE_EDIT_KIND").ok().and_then(|k| k.parse().ok()).unwrap_or(0).min(KINDS.len() - 1),
             form: Form { count: "2".into(), keep: String::new(), strength: "4".into(), towards: "I love this, it is wonderful".into(), away: "I hate this, it is awful".into(), ..Default::default() },
             recipe: Vec::new(),
+            undo_stack: Vec::new(),
+            redo_stack: Vec::new(),
             prompts: "The capital of France is|I think the weather today is".into(),
             output: String::new(),
             job: None,
@@ -142,6 +146,14 @@ impl Default for Edit {
 }
 
 impl Edit {
+    fn push_undo(&mut self) {
+        self.undo_stack.push(self.recipe.clone());
+        if self.undo_stack.len() > 60 {
+            self.undo_stack.remove(0);
+        }
+        self.redo_stack.clear();
+    }
+
     fn set_recipe(&mut self, r: &Json) {
         if let Some(a) = r.get("edits").and_then(Json::as_array) {
             self.recipe = a.to_vec();
@@ -304,6 +316,7 @@ impl Edit {
             self.report = i;
         }
         if let Some(i) = drop {
+            self.push_undo();
             self.recipe.remove(i);
             self.report = self.report.min(self.recipe.len().saturating_sub(1));
         }
@@ -543,6 +556,30 @@ impl View for Edit {
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
     }
+    fn undo_depth(&self) -> usize {
+        self.undo_stack.len()
+    }
+    fn redo_depth(&self) -> usize {
+        self.redo_stack.len()
+    }
+    fn undo_label(&self) -> Option<String> {
+        (!self.undo_stack.is_empty()).then(|| tr("Weight Editor recipe"))
+    }
+    fn redo_label(&self) -> Option<String> {
+        (!self.redo_stack.is_empty()).then(|| tr("Weight Editor recipe"))
+    }
+    fn undo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        let prev = self.undo_stack.pop()?;
+        self.redo_stack.push(std::mem::replace(&mut self.recipe, prev));
+        self.report = self.report.min(self.recipe.len().saturating_sub(1));
+        Some(tr("Weight Editor recipe"))
+    }
+    fn redo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        let next = self.redo_stack.pop()?;
+        self.undo_stack.push(std::mem::replace(&mut self.recipe, next));
+        self.report = self.report.min(self.recipe.len().saturating_sub(1));
+        Some(tr("Weight Editor recipe"))
+    }
     fn reset(&mut self) {
         self.job = None;
         self.result = None;
@@ -589,6 +626,7 @@ impl View for Edit {
                 if let Some(p) = args.get("prompts").and_then(Json::as_str) {
                     self.prompts = p.to_string();
                 }
+                self.push_undo();
                 self.set_recipe(&r);
                 Some(format!("{} edits", self.recipe.len()))
             }
@@ -598,11 +636,15 @@ impl View for Edit {
                     Some(e) => e.clone(),
                     None => return None,
                 };
+                self.push_undo();
                 self.recipe.push(e);
                 Some(format!("{} edits", self.recipe.len()))
             }
             "clear" => {
-                self.recipe.clear();
+                if !self.recipe.is_empty() {
+                    self.push_undo();
+                    self.recipe.clear();
+                }
                 Some("cleared".into())
             }
             "preview" => Some(self.start(ctx, "preview").unwrap_or_else(|e| e)),
@@ -646,6 +688,7 @@ impl View for Edit {
             hit
         };
         if btn(ui, "add", &tr("Add to recipe"), ButtonKind::Normal, true) {
+            self.push_undo();
             self.recipe.push(self.form.json(self.kind));
             self.report = self.recipe.len() - 1;
         }

@@ -78,6 +78,9 @@ pub struct DesignView {
     advanced: bool,
     target_size: usize,
     picking_data: bool,
+    undo_stack: Vec<Design>,
+    redo_stack: Vec<Design>,
+    undo_ready: bool,
 }
 
 impl Default for DesignView {
@@ -113,10 +116,14 @@ impl Default for DesignView {
             advanced: false,
             target_size: 0,
             picking_data: false,
+            undo_stack: Vec::new(),
+            redo_stack: Vec::new(),
+            undo_ready: false,
             design,
             reg,
         };
         v.set_design(v.design.clone());
+        v.undo_ready = true;
         v
     }
 }
@@ -157,7 +164,25 @@ fn secs(s: f64) -> String {
 }
 
 impl DesignView {
+    fn push_undo(&mut self) {
+        if !self.undo_ready {
+            return;
+        }
+        self.undo_stack.push(self.design.clone());
+        if self.undo_stack.len() > 60 {
+            self.undo_stack.remove(0);
+        }
+        self.redo_stack.clear();
+    }
     fn set_design(&mut self, d: Design) {
+        if self.undo_ready && d.to_json() != self.design.to_json() {
+            self.push_undo();
+        }
+        self.fam = dz::FAMILIES.iter().position(|f| f.0 == d.family).unwrap_or(self.fam);
+        self.design = d;
+        self.recompute();
+    }
+    fn restore_design(&mut self, d: Design) {
         self.fam = dz::FAMILIES.iter().position(|f| f.0 == d.family).unwrap_or(self.fam);
         self.design = d;
         self.recompute();
@@ -351,7 +376,11 @@ impl DesignView {
 
     fn edit(&mut self, args: &Json) -> Result<String, String> {
         let i = args.get("block").and_then(Json::as_i64).map(|v| v as usize).unwrap_or(self.sel);
-        let b = self.design.blocks.get_mut(i).ok_or_else(|| tr("No such block."))?;
+        if i >= self.design.blocks.len() {
+            return Err(tr("No such block."));
+        }
+        self.push_undo();
+        let b = &mut self.design.blocks[i];
         if let Some(r) = args.get("repeat").and_then(Json::as_i64) {
             b.repeat = r.clamp(1, 10_000) as usize;
         }
@@ -460,6 +489,30 @@ impl View for DesignView {
     }
     fn busy(&self) -> bool {
         self.running() || self.data_job.as_ref().is_some_and(|j| j.result.is_none())
+    }
+    fn undo_depth(&self) -> usize {
+        self.undo_stack.len()
+    }
+    fn redo_depth(&self) -> usize {
+        self.redo_stack.len()
+    }
+    fn undo_label(&self) -> Option<String> {
+        (!self.undo_stack.is_empty()).then(|| tr("Architecture Designer edit"))
+    }
+    fn redo_label(&self) -> Option<String> {
+        (!self.redo_stack.is_empty()).then(|| tr("Architecture Designer edit"))
+    }
+    fn undo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        let prev = self.undo_stack.pop()?;
+        self.redo_stack.push(self.design.clone());
+        self.restore_design(prev);
+        Some(tr("Architecture Designer edit"))
+    }
+    fn redo(&mut self, _ctx: &mut Ctx) -> Option<String> {
+        let next = self.redo_stack.pop()?;
+        self.undo_stack.push(self.design.clone());
+        self.restore_design(next);
+        Some(tr("Architecture Designer edit"))
     }
     fn wants_path(&self) -> bool {
         self.picking_data
@@ -570,6 +623,7 @@ impl View for DesignView {
                         }
                     }
                     let at = args.get("at").and_then(Json::as_i64).map(|v| v as usize).unwrap_or(if self.design.blocks.is_empty() { 0 } else { self.sel + 1 }).min(self.design.blocks.len());
+                    self.push_undo();
                     self.design.blocks.insert(at, b);
                     self.sel = at;
                     self.recompute();
@@ -579,6 +633,7 @@ impl View for DesignView {
             "remove" => {
                 let i = args.get("block").and_then(Json::as_i64).unwrap_or(-1);
                 if i >= 0 && (i as usize) < self.design.blocks.len() {
+                    self.push_undo();
                     self.design.blocks.remove(i as usize);
                     self.recompute();
                     Ok(format!("{} blocks", self.design.blocks.len()))
@@ -592,6 +647,7 @@ impl View for DesignView {
                 if v.is_empty() {
                     Err(tr("Give the input shape."))
                 } else {
+                    self.push_undo();
                     self.design.input = v;
                     self.recompute();
                     Ok(self.report.errors.first().cloned().unwrap_or_else(|| "ok".into()))
@@ -1038,6 +1094,7 @@ impl DesignView {
         if act::text_field(ui, "input", 0xD5_03, ui.at(left, 96.0, left.w - 96.0, y, 28.0), &mut v, "3 x 224 x 224") {
             let s = arr_f(&Json::from(v.as_str()));
             if !s.is_empty() && s != self.design.input {
+                self.push_undo();
                 self.design.input = s;
                 self.report = dz::evaluate(&self.design, &self.reg);
             }
@@ -1131,6 +1188,9 @@ impl DesignView {
                         }
                     }
                     self.bufs.insert(bk, s);
+                }
+                if !changed.is_empty() {
+                    self.push_undo();
                 }
                 for (k, x) in changed {
                     if let Some(bb) = self.design.blocks.get_mut(self.sel) {

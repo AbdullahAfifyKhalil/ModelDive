@@ -327,7 +327,7 @@ impl DWriteEngine {
             if dll.is_null() {
                 return None;
             }
-            let sym = GetProcAddress(dll, b"DWriteCreateFactory\0".as_ptr());
+            let sym = GetProcAddress(dll, c"DWriteCreateFactory".as_ptr().cast());
             if sym.is_null() {
                 return None;
             }
@@ -829,9 +829,7 @@ unsafe extern "system" fn tr_draw_glyph_run(
                     }
                 }
             } else {
-                for g in &mut glyph_u16 {
-                    *g = base_pos;
-                }
+                glyph_u16.fill(base_pos);
             }
         }
         let rtl = (run.bidiLevel & 1) != 0;

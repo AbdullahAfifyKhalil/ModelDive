@@ -95,7 +95,7 @@ pub fn matmul_nt(a: &[f32], m: usize, k: usize, b: &[f32], n: usize) -> Vec<f32>
     #[cfg(not(target_os = "macos"))]
     {
         modeldive_analysis::linalg::sgemm(false, true, m, n, k, 1.0, &a[..a_req], &b[..b_req], 0.0, &mut c);
-        return c;
+        c
     }
     #[cfg(target_os = "macos")]
     {

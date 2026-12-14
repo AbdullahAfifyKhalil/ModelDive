@@ -876,10 +876,10 @@ mod win {
                 return None;
             }
             Some(MfApi {
-                startup: std::mem::transmute(p_start),
-                shutdown: std::mem::transmute(p_shut),
-                create_media_type: std::mem::transmute(p_mt),
-                create_reader: std::mem::transmute(p_rdr),
+                startup: std::mem::transmute::<*mut c_void, MfStartupFn>(p_start),
+                shutdown: std::mem::transmute::<*mut c_void, MfShutdownFn>(p_shut),
+                create_media_type: std::mem::transmute::<*mut c_void, MfCreateMediaTypeFn>(p_mt),
+                create_reader: std::mem::transmute::<*mut c_void, MfCreateSourceReaderFromUrlFn>(p_rdr),
             })
         })
         .as_ref()

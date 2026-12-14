@@ -1666,10 +1666,7 @@ pub(crate) fn merge_gpu_sources(sources: Vec<Vec<GpuInfo>>) -> Vec<GpuInfo> {
         // distinct SKUs like "RTX 4070" and "RTX 4070 Ti" or "RX 7900 XT" and "RX 7900 XTX".
         let ms = strip_vendor(&m.name);
         let gs = strip_vendor(&g.name);
-        if ms == gs && (m.vram_total == 0 || g.vram_total == 0 || m.vram_total.abs_diff(g.vram_total) <= (512u64 << 20)) {
-            return true;
-        }
-        false
+        ms == gs && (m.vram_total == 0 || g.vram_total == 0 || m.vram_total.abs_diff(g.vram_total) <= (512u64 << 20))
     };
 
     let mut merged: Vec<GpuInfo> = Vec::new();

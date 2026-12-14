@@ -511,11 +511,9 @@ impl Drop for Engine {
         for style in self.styles.values_mut() {
             style.hb_fonts.clear();
             if let Some(done_face) = self.ft.done_face {
-                for face in style.faces.drain(..) {
-                    if let Some(f) = face {
-                        if !f.is_null() {
-                            unsafe { done_face(f) };
-                        }
+                for f in style.faces.drain(..).flatten() {
+                    if !f.is_null() {
+                        unsafe { done_face(f) };
                     }
                 }
             }
@@ -866,10 +864,10 @@ impl Engine {
     /// to resize bitmaps/metrics to `px`; scalable faces return `1.0`.
     unsafe fn set_face_size(&self, face: *mut FT_FaceRec, px: f32) -> Option<f32> {
         let target = px.round().max(1.0) as c_uint;
-        if ((*face).face_flags & FT_FACE_FLAG_SCALABLE) != 0 {
-            if (self.ft.set_pixel_sizes)(face, 0, target) == 0 {
-                return Some(1.0);
-            }
+        if ((*face).face_flags & FT_FACE_FLAG_SCALABLE) != 0
+            && (self.ft.set_pixel_sizes)(face, 0, target) == 0
+        {
+            return Some(1.0);
         }
         let n_fixed = (*face).num_fixed_sizes;
         if n_fixed > 0 && !(*face).available_sizes.is_null() {

@@ -260,9 +260,12 @@ pub enum WeightKind {
     BF16,
     Q8_0,
     Q4_0,
+    Q2K,
+    Q3K,
     Q4K,
     Q5K,
     Q6K,
+    Iq4Xs,
 }
 
 /// Opaque handle to a weight matrix kept resident on the GPU and freed on `Drop`.
@@ -940,6 +943,131 @@ kernel void mv_q6_k(
     sum = simd_sum(sum);
     if (tid == 0u) c[row_a * n + row_w] = sum;
 }
+
+kernel void mv_q2_k(
+    device const float* a [[buffer(0)]],
+    device const uchar* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    uint nb = k >> 8u;
+    device const float* ax = a + row_a * k;
+    uint half_blk = tid >> 4u;
+    float sum = 0.0f;
+    for (uint bi = 0u; bi < nb; ++bi) {
+        device const uchar* blk = w + (row_w * nb + bi) * 84u;
+        device const uchar* scales = blk;
+        device const uchar* qs = blk + 16u;
+        float d = float(as_type<half>(ushort(blk[80]) | (ushort(blk[81]) << 8u)));
+        float dmin = float(as_type<half>(ushort(blk[82]) | (ushort(blk[83]) << 8u)));
+        for (uint g = 0u; g < 2u; ++g) {
+            uchar qv = qs[g * 32u + tid];
+            for (uint s = 0u; s < 4u; ++s) {
+                uchar sc = scales[g * 8u + s * 2u + half_blk];
+                float dl = d * float(sc & 0x0Fu);
+                float ml = dmin * float(sc >> 4u);
+                float q_val = float((qv >> (s * 2u)) & 3u);
+                sum += ax[bi * 256u + g * 128u + s * 32u + tid] * (dl * q_val - ml);
+            }
+        }
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+kernel void mv_q3_k(
+    device const float* a [[buffer(0)]],
+    device const uchar* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    uint nb = k >> 8u;
+    device const float* ax = a + row_a * k;
+    uint half_blk = tid >> 4u;
+    float sum = 0.0f;
+    for (uint bi = 0u; bi < nb; ++bi) {
+        device const uchar* blk = w + (row_w * nb + bi) * 110u;
+        device const uchar* hmask = blk;
+        device const uchar* qs = blk + 32u;
+        device const uchar* raw = blk + 96u;
+        float d_all = float(as_type<half>(ushort(blk[108]) | (ushort(blk[109]) << 8u)));
+        uint a0 = uint(raw[0]) | (uint(raw[1]) << 8u) | (uint(raw[2]) << 16u) | (uint(raw[3]) << 24u);
+        uint a1 = uint(raw[4]) | (uint(raw[5]) << 8u) | (uint(raw[6]) << 16u) | (uint(raw[7]) << 24u);
+        uint a2 = uint(raw[8]) | (uint(raw[9]) << 8u) | (uint(raw[10]) << 16u) | (uint(raw[11]) << 24u);
+        uint kmask1 = 0x03030303u;
+        uint kmask2 = 0x0f0f0f0fu;
+        uint aux0 = (a0 & kmask2) | ((a2 & kmask1) << 4u);
+        uint aux1 = (a1 & kmask2) | (((a2 >> 2u) & kmask1) << 4u);
+        uint aux2 = ((a0 >> 4u) & kmask2) | (((a2 >> 4u) & kmask1) << 4u);
+        uint aux3 = ((a1 >> 4u) & kmask2) | (((a2 >> 6u) & kmask1) << 4u);
+        uchar hm = hmask[tid];
+        uint m = 1u;
+        for (uint g = 0u; g < 2u; ++g) {
+            uchar qv = qs[g * 32u + tid];
+            for (uint s = 0u; s < 4u; ++s) {
+                uint is = g * 8u + s * 2u + half_blk;
+                uint word = (is < 4u) ? aux0 : (is < 8u) ? aux1 : (is < 12u) ? aux2 : aux3;
+                int sc = int((word >> ((is & 3u) * 8u)) & 0xFFu) - 32;
+                int low = int((qv >> (s * 2u)) & 3u);
+                int high = ((hm & m) != 0u) ? 0 : 4;
+                sum += ax[bi * 256u + g * 128u + s * 32u + tid] * (d_all * float(sc) * float(low - high));
+                m <<= 1u;
+            }
+        }
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+constant char IQ4NL[16] = {-127, -104, -83, -65, -49, -35, -22, -10, 1, 13, 25, 38, 53, 69, 89, 113};
+
+kernel void mv_iq4_xs(
+    device const float* a [[buffer(0)]],
+    device const uchar* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    uint nb = k >> 8u;
+    device const float* ax = a + row_a * k;
+    uint l = tid & 15u;
+    bool hi = tid >= 16u;
+    float sum = 0.0f;
+    for (uint bi = 0u; bi < nb; ++bi) {
+        device const uchar* blk = w + (row_w * nb + bi) * 136u;
+        float d = float(as_type<half>(ushort(blk[0]) | (ushort(blk[1]) << 8u)));
+        ushort scales_h = ushort(blk[2]) | (ushort(blk[3]) << 8u);
+        device const uchar* scales_l = blk + 4u;
+        device const uchar* qs = blk + 8u;
+        for (uint ib = 0u; ib < 8u; ++ib) {
+            int ls = int((scales_l[ib >> 1u] >> (4u * (ib & 1u))) & 0x0Fu)
+                   | (int((scales_h >> (2u * ib)) & 3u) << 4);
+            float dl = d * float(ls - 32);
+            uchar qv = qs[ib * 16u + l];
+            uint nib = hi ? (qv >> 4u) : (qv & 0x0Fu);
+            sum += ax[bi * 256u + ib * 32u + tid] * (float(IQ4NL[nib]) * dl);
+        }
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
 "#;
 
     struct ComputePipelines {
@@ -948,9 +1076,12 @@ kernel void mv_q6_k(
         bf16: Id,
         q8_0: Id,
         q4_0: Id,
+        q2_k: Id,
+        q3_k: Id,
         q4_k: Id,
         q5_k: Id,
         q6_k: Id,
+        iq4_xs: Id,
         sel_compute_enc: Sel,
         sel_set_pso: Sel,
         sel_set_buf: Sel,
@@ -1002,9 +1133,12 @@ kernel void mv_q6_k(
                     bf16: build(c"mv_bf16")?,
                     q8_0: build(c"mv_q8_0")?,
                     q4_0: build(c"mv_q4_0")?,
+                    q2_k: build(c"mv_q2_k")?,
+                    q3_k: build(c"mv_q3_k")?,
                     q4_k: build(c"mv_q4_k")?,
                     q5_k: build(c"mv_q5_k")?,
                     q6_k: build(c"mv_q6_k")?,
+                    iq4_xs: build(c"mv_iq4_xs")?,
                     sel_compute_enc: sel_registerName(c"computeCommandEncoder".as_ptr()),
                     sel_set_pso: sel_registerName(c"setComputePipelineState:".as_ptr()),
                     sel_set_buf: sel_registerName(c"setBuffer:offset:atIndex:".as_ptr()),
@@ -1075,7 +1209,9 @@ kernel void mv_q6_k(
         if matches!(w.kind, WeightKind::Q8_0 | WeightKind::Q4_0) && !k.is_multiple_of(32) {
             return false;
         }
-        if matches!(w.kind, WeightKind::Q4K | WeightKind::Q5K | WeightKind::Q6K) && !k.is_multiple_of(256) {
+        if matches!(w.kind, WeightKind::Q2K | WeightKind::Q3K | WeightKind::Q4K | WeightKind::Q5K | WeightKind::Q6K | WeightKind::Iq4Xs)
+            && !k.is_multiple_of(256)
+        {
             return false;
         }
         let (Some(a_bytes), Some(c_bytes)) = (a.len().checked_mul(4), c.len().checked_mul(4)) else {
@@ -1087,9 +1223,12 @@ kernel void mv_q6_k(
             WeightKind::BF16 => pipes.bf16,
             WeightKind::Q8_0 => pipes.q8_0,
             WeightKind::Q4_0 => pipes.q4_0,
+            WeightKind::Q2K => pipes.q2_k,
+            WeightKind::Q3K => pipes.q3_k,
             WeightKind::Q4K => pipes.q4_k,
             WeightKind::Q5K => pipes.q5_k,
             WeightKind::Q6K => pipes.q6_k,
+            WeightKind::Iq4Xs => pipes.iq4_xs,
         };
         let mut scratch = ctx.scratch.lock().unwrap_or_else(|e| e.into_inner());
         unsafe {
@@ -2290,6 +2429,75 @@ mod tests {
             assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
             let err = c.iter().zip(&want_q6k).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
             assert!(err <= 1e-2, "resident Q6_K max err {err}");
+        }
+
+        let mut q2k_bytes = vec![0u8; nk * 84];
+        for r in 0..nk {
+            let blk = &mut q2k_bytes[r * 84..(r + 1) * 84];
+            for i in 0..16 {
+                blk[i] = (((r * 5 + i * 3 + 1) & 0x0F) | (((r * 7 + i * 5 + 2) & 0x0F) << 4)) as u8;
+            }
+            for i in 0..64 {
+                blk[16 + i] = ((r * 11 + i * 19) & 0xFF) as u8;
+            }
+            blk[80..82].copy_from_slice(&0x3400u16.to_le_bytes()); // d = 0.25
+            blk[82..84].copy_from_slice(&0x3000u16.to_le_bytes()); // dmin = 0.125
+        }
+        let mut q2k_f32 = Vec::new();
+        modeldive_core::readers::quant::decode(10, &q2k_bytes, &mut q2k_f32);
+        let want_q2k = scalar_sgemm_nt(mk, nk, kk, &ak, &q2k_f32);
+        if let Some(rw) = upload_weights(&q2k_bytes, WeightKind::Q2K) {
+            let mut c = vec![0.0f32; mk * nk];
+            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
+            let err = c.iter().zip(&want_q2k).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+            assert!(err <= 1e-2, "resident Q2_K max err {err}");
+        }
+
+        let mut q3k_bytes = vec![0u8; nk * 110];
+        for r in 0..nk {
+            let blk = &mut q3k_bytes[r * 110..(r + 1) * 110];
+            for i in 0..32 {
+                blk[i] = ((r * 13 + i * 7) & 0xFF) as u8; // hmask
+            }
+            for i in 0..64 {
+                blk[32 + i] = ((r * 5 + i * 17) & 0xFF) as u8; // qs
+            }
+            for i in 0..12 {
+                blk[96 + i] = ((r * 9 + i * 11) & 0xFF) as u8; // packed 6-bit scales
+            }
+            blk[108..110].copy_from_slice(&0x3400u16.to_le_bytes()); // d_all = 0.25
+        }
+        let mut q3k_f32 = Vec::new();
+        modeldive_core::readers::quant::decode(11, &q3k_bytes, &mut q3k_f32);
+        let want_q3k = scalar_sgemm_nt(mk, nk, kk, &ak, &q3k_f32);
+        if let Some(rw) = upload_weights(&q3k_bytes, WeightKind::Q3K) {
+            let mut c = vec![0.0f32; mk * nk];
+            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
+            let err = c.iter().zip(&want_q3k).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+            assert!(err <= 1e-2, "resident Q3_K max err {err}");
+        }
+
+        let mut iq4xs_bytes = vec![0u8; nk * 136];
+        for r in 0..nk {
+            let blk = &mut iq4xs_bytes[r * 136..(r + 1) * 136];
+            blk[0..2].copy_from_slice(&0x2C00u16.to_le_bytes()); // d = 0.0625
+            let sh = (r as u16).wrapping_mul(0x5A3) ^ 0x1234;
+            blk[2..4].copy_from_slice(&sh.to_le_bytes());
+            for i in 0..4 {
+                blk[4 + i] = ((r * 7 + i * 13) & 0xFF) as u8;
+            }
+            for i in 0..128 {
+                blk[8 + i] = ((r * 3 + i * 19) & 0xFF) as u8;
+            }
+        }
+        let mut iq4xs_f32 = Vec::new();
+        modeldive_core::readers::quant::decode(23, &iq4xs_bytes, &mut iq4xs_f32);
+        let want_iq4xs = scalar_sgemm_nt(mk, nk, kk, &ak, &iq4xs_f32);
+        if let Some(rw) = upload_weights(&iq4xs_bytes, WeightKind::Iq4Xs) {
+            let mut c = vec![0.0f32; mk * nk];
+            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
+            let err = c.iter().zip(&want_iq4xs).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+            assert!(err <= 1e-2, "resident IQ4_XS max err {err}");
         }
     }
 }

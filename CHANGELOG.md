@@ -7,6 +7,14 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-20
+
+### Pro Visual Overhaul (Borderless Tonal UI & Cohesive Palette), 32× Smaller Compressed PNGs & Real-Hardware Windows/Linux/CUDA Polish
+
+- **Pro Visual System & Borderless Tonal UI**: Upgraded Dark theme to a cohesive obsidian-slate neutral ramp (`#0B0D12` / `#0F1218` / `#151922` / `#1C212E`) and Light theme to crisp alabaster (`#F6F7F9` / `#FFFFFF` / `#E9ECF2`) meeting WCAG AA contrast (`>= 4.5:1`); harmonized accent colors across Hardware and Headset views; and removed noisy 1 px outlines from buttons, cards, panels, pills, topbar clusters, and icon tiles in favor of stepped tonal surface fills (retaining outlines in High Contrast mode).
+- **32× Smaller Compressed PNG Snapshots**: Upgraded `ui/src/png.rs` with PNG Sub filtering and a zero-dependency pure-Rust fixed-Huffman LZ77 DEFLATE encoder, shrinking 2560×1600 UI snapshots from ~16.4 MB to ~491 KB.
+- **Real-Hardware Windows, Linux & Onboarding Polish**: Show all 5 Onboarding Step 2 toolkit cards expanded by default; added Intel/AMD/Xeon/EPYC/Snapdragon system memory bandwidth estimation (`~76.8 GB/s` on 13th Gen Core i5); labeled non-Apple integrated GPUs clearly as `Integrated GPU · Shared RAM` / `GPU · INTEGRATED`; stripped Windows `\\?\` verbatim path prefixes in `summary` JSON; isolated strict FP32 `math` engine traces from `MODELDIVE_KV_F16=1`; eliminated all Cargo `1.100+` manifest warnings; and added the Verified Real-Hardware Matrix (macOS Apple Silicon, Windows 11, Ubuntu 24.04 Wayland/X11 + AT-SPI2, NVIDIA Tesla T4 CUDA 13) to `README.md`.
+
 ## [0.3.7] - 2026-12-20
 
 ### Metal K-Quant Shaders (`Q4_K`/`Q5_K`/`Q6_K`), Persistent CUDA VRAM Residency, LAPACK `dsyevd_` + `f64` Gram, JSON Mode & Supply-Chain Hardening

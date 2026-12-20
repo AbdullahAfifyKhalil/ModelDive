@@ -7,6 +7,14 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-20
+
+### UI, UX & Onboarding Polish, RTL Topbar Fix, ⌘K Recent Views & macOS IME Context
+
+- **RTL Topbar & Sidebar Visual Polish**: Fixed Arabic RTL overlap between `● Engine ready` and `Ask AI` in the topbar, softened topbar `Open…` to a secondary pill while on Home so the Hero card owns the sole primary blue CTA, and added a smooth 18 px bottom alpha-fade gradient to the sidebar scroll viewport to eliminate mid-glyph clipping above `Settings / About`.
+- **Streamlined Onboarding & Interactive Tour Flow**: Tucked Step 2's 5 individual toolkit checkboxes behind a collapsible disclosure for `Experience::Beginner` so newcomers aren't overwhelmed, added concrete tok/s hints (`~4 tok/s`, `~8 tok/s`, `Max`) on Step 3, auto-loaded the instant offline Demo AI when launching the Spotlight Tour with no model open, and throttled the Tour's steady focus-ring pulse via `next_wake` (~30 fps) to keep idle CPU low.
+- **Home Download Badges, `⌘K` Recent Views & macOS IME Context**: Added `Instant`, `~1 MB ↓`, `~700 MB ↓`, `~1 GB ↓`, and `Web` badges to Home's `Ready links & instant demos` strip; surfaced up to 5 recently visited views at the top of `⌘K` Command Palette; and wired macOS `NSTextInputClient::selectedRange` to report the focused text field's real UTF-16 caret/selection range for CJK reconversion and dictation.
+
 ## [0.3.5] - 2026-12-20
 
 ### Persistent Metal GPU Shaders, 18 MB Smaller Binary, OpenAI `/v1/embeddings` + Tools & Deep Security Hardening

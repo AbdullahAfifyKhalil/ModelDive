@@ -306,7 +306,12 @@ impl Studio {
         let reduced = ui.state.reduced_motion;
         self.tour.tick(ui.input.time, self.in_snapshot, reduced);
         if !self.in_snapshot && !reduced {
-            ui.state.animating = true;
+            if self.tour.transition < 0.999 {
+                ui.state.animating = true;
+            } else {
+                // Throttle steady ring pulse to ~30 fps via next_wake instead of continuous 120 Hz burn.
+                ui.state.next_wake = Some(ui.state.next_wake.map_or(0.033, |w| w.min(0.033)));
+            }
         }
 
         let step = self.tour.step.min(CHAPTERS - 1);

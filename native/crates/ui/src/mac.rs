@@ -1087,6 +1087,29 @@ extern "C" fn ime_selected_range(_this: Id, _: Sel) -> NsRange {
     if marked_len > 0 {
         return NsRange { location: marked_len, length: 0 };
     }
+    // Report the focused text field's real UTF-16 caret/selection range from AX_TEXT so macOS
+    // CJK reconversion and dictation have accurate surrounding context.
+    let focused = AX_LAST.with(|l| l.try_borrow().ok().and_then(|g| g.1));
+    if let Some(fid) = focused {
+        if let Some(range) = AX_TEXT.with(|t| {
+            t.try_borrow().ok().and_then(|m| {
+                let (text, caret, sel) = m.get(&fid)?;
+                let utf16_of = |byte_idx: usize| -> usize {
+                    let b = byte_idx.min(text.len());
+                    text.get(..b).map_or(0, |s| s.encode_utf16().count())
+                };
+                if let Some((a, b)) = *sel {
+                    let lo = utf16_of(a.min(b));
+                    let hi = utf16_of(a.max(b));
+                    Some(NsRange { location: lo, length: hi.saturating_sub(lo) })
+                } else {
+                    (*caret).map(|c| NsRange { location: utf16_of(c), length: 0 })
+                }
+            })
+        }) {
+            return range;
+        }
+    }
     NsRange { location: 0, length: 0 }
 }
 

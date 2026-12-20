@@ -1275,9 +1275,22 @@ impl Studio {
             // =========================================================================
             ui.label(ui.at(Rect::new(x0, y, col_w, 18.0), 0.0, col_w, y, 18.0), &tr("Ready links & instant demos").to_uppercase(), 11.0, Font::Bold, t.muted);
             y += 24.0;
+            let starter_tag = |kind: StarterKind| -> &'static str {
+                match kind {
+                    StarterKind::Go(_) => "Instant",
+                    StarterKind::AlphaFold(_) | StarterKind::Pdb(_) => "~1 MB ↓",
+                    StarterKind::Hub(repo) if repo.contains("0.5B") || repo.contains("flan-t5") => "~1 GB ↓",
+                    StarterKind::Hub(repo) if repo.contains("360M") || repo.contains("siglip") => "~700 MB ↓",
+                    StarterKind::Hub(_) | StarterKind::Dataset(_) => "HF ↓",
+                    StarterKind::Kaggle => "Web",
+                }
+            };
             let starter_widths: Vec<f32> = starters
                 .iter()
-                .map(|&(raw_label, _, _)| ui.text_width(tr_s(raw_label), 12.0, Font::Medium) + 40.0)
+                .map(|&(raw_label, kind, _)| {
+                    let tag = starter_tag(kind);
+                    ui.text_width(tr_s(raw_label), 12.0, Font::Medium) + ui.text_width(tag, 10.0, Font::Regular) + 52.0
+                })
                 .collect();
             let starter_total_w: f32 = starter_widths.iter().sum::<f32>() + (starters.len().saturating_sub(1)) as f32 * 8.0;
             let strip_r = Rect::new(x0, y, col_w, 32.0);
@@ -1285,6 +1298,8 @@ impl Studio {
                 let mut ox = 0.0f32;
                 for (&(raw_label, kind, tip), &w) in starters.iter().zip(&starter_widths) {
                     let label = tr_s(raw_label);
+                    let tag = starter_tag(kind);
+                    let tag_w = ui.text_width(tag, 10.0, Font::Regular) + 10.0;
                     let lr = ui.at(sr, ox - sx, w, sr.y + 1.0, 30.0);
                     let lhov = ui.hover(lr);
                     let accent_col = kind.accent(&t.palette, t.series);
@@ -1302,12 +1317,15 @@ impl Studio {
                     let icon_r = ui.at(lr, 8.0, 15.0, lr.y + (lr.h - 15.0) * 0.5, 15.0);
                     draw_hero_icon(ui.canvas, icon_r, kind.icon(), accent_col, false, t.dark);
                     ui.label(
-                        ui.at(lr, 28.0, (lr.w - 35.0).max(16.0), lr.y, lr.h),
+                        ui.at(lr, 28.0, (lr.w - 36.0 - tag_w).max(16.0), lr.y, lr.h),
                         label,
                         12.0,
                         Font::Medium,
                         if lhov { t.ink } else { t.ink2 },
                     );
+                    let tag_r = ui.at(lr, lr.w - tag_w - 6.0, tag_w, lr.y + 6.0, 18.0);
+                    ui.canvas.fill_round_rect(tag_r, 5.0, t.wash.with_alpha(if t.dark { 0.9 } else { 0.75 }));
+                    ui.label_center(tag_r, tag, 10.0, Font::Regular, t.muted);
                     if lhov {
                         ui.set_cursor(Cursor::Hand);
                         if !tip.is_empty() {

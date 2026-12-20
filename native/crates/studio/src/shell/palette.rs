@@ -108,6 +108,21 @@ impl Studio {
         if model.is_some() {
             out.push((Command::AskView, format!("✦ {}", tr(mark("Ask about this view"))), tr(super::sidebar::display_name(self.current()))));
         }
+        // Surface up to 5 recently visited views right at the top of ⌘K for instant switching.
+        let cur_view = self.current();
+        let mut recent_seen = Vec::new();
+        for entry in self.history.visited().iter().rev() {
+            let vname = &entry.target.view;
+            if vname != cur_view && vname != "Home" && !recent_seen.contains(vname) {
+                if let Some(v) = self.views.iter().find(|v| v.name() == vname.as_str()) {
+                    recent_seen.push(vname.clone());
+                    out.push((Command::View(v.name()), tr(super::sidebar::display_name(v.name())), tr(mark("Recent"))));
+                    if recent_seen.len() >= 5 {
+                        break;
+                    }
+                }
+            }
+        }
         if let Some(v) = self.views.get(self.section) {
             let vdisp = tr(super::sidebar::display_name(v.name()));
             for a in v.actions() {

@@ -871,6 +871,20 @@ impl Studio {
             self.set_advanced_layout(true);
         }
 
+        // Subtle 18 px bottom fade mask so scrolled sidebar items dissolve cleanly above the footer divider
+        // instead of hard-clipping mid-glyph.
+        let fade_h = 18.0f32.min(scroll_r.h * 0.25);
+        if fade_h >= 6.0 {
+            let steps = 6;
+            let sh = fade_h / steps as f32;
+            for s in 0..steps {
+                let frac = (s as f32 + 1.0) / steps as f32;
+                let alpha = frac * frac * 0.92;
+                let fy0 = scroll_r.bottom() - fade_h + s as f32 * sh;
+                ui.canvas.fill_rect(Rect::new(scroll_r.x, fy0, scroll_r.w, sh + 0.5), t.chrome.with_alpha(alpha));
+            }
+        }
+
         // Pinned footer: Settings and About always sit at the bottom of the sidebar with crisp vector icons.
         ui.canvas.fill_rect(footer_r, t.chrome);
         ui.canvas.fill_rect(Rect::new(footer_r.x, footer_r.y, footer_r.w, 1.0), t.border);

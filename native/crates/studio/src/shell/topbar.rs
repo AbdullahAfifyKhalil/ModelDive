@@ -202,7 +202,7 @@ impl Studio {
             rest
         };
 
-        // 1. Primary CTA: `[folder] Open…`
+        // 1. Primary CTA: `[folder] Open…` (softened to secondary while on Home so the Hero card owns the sole primary CTA).
         let open_label = lang::tr("Open…");
         let open_txt_w = ui.text_width(&open_label, 12.5, Font::Bold);
         let open_w = (open_txt_w + 42.0).max(96.0);
@@ -210,17 +210,30 @@ impl Studio {
         let open_btn = Rect::new(open_r.x, ctrl_y, open_w, ctrl_h);
         TOPBAR_OPEN.with(|c| c.set(Some(open_btn)));
         let open_hov = ui.hover(open_btn);
-        let open_bg = if open_hov { t.series_strong } else { t.series };
+        let on_home = self.showing_welcome && !self.hub.open && !self.kaggle.open;
+        let (open_bg, open_border, open_fg) = if on_home {
+            (
+                if open_hov { t.wash } else { t.surface },
+                if open_hov { t.series.with_alpha(0.55) } else { t.border },
+                if open_hov { t.ink } else { t.ink2 },
+            )
+        } else {
+            (
+                if open_hov { t.series_strong } else { t.series },
+                Color::WHITE.with_alpha(if t.dark { 0.14 } else { 0.18 }),
+                Color::WHITE,
+            )
+        };
         ui.canvas.fill_round_rect(open_btn, 8.0, open_bg);
-        ui.canvas.stroke_round_rect(open_btn, 8.0, 1.0, Color::WHITE.with_alpha(if t.dark { 0.14 } else { 0.18 }));
+        ui.canvas.stroke_round_rect(open_btn, 8.0, 1.0, open_border);
         if open_hov {
             ui.set_cursor(Cursor::Hand);
             ui.tooltip(open_btn, lang::shortcuts(&lang::tr("Open a model file or folder (⌘O)")));
         }
         let open_content_w = 13.0 + 6.0 + open_txt_w;
         let open_dx = ((open_btn.w - open_content_w) * 0.5).max(10.0);
-        draw_folder_icon(ui, ui.at(open_btn, open_dx, 13.0, open_btn.y + (open_btn.h - 13.0) * 0.5, 13.0), Color::WHITE);
-        ui.label(ui.at(open_btn, open_dx + 19.0, open_txt_w + 4.0, open_btn.y, open_btn.h), &open_label, 12.5, Font::Bold, Color::WHITE);
+        draw_folder_icon(ui, ui.at(open_btn, open_dx, 13.0, open_btn.y + (open_btn.h - 13.0) * 0.5, 13.0), open_fg);
+        ui.label(ui.at(open_btn, open_dx + 19.0, open_txt_w + 4.0, open_btn.y, open_btn.h), &open_label, 12.5, Font::Bold, open_fg);
         let open_hit = ui.clicked(open_btn) | ui.a11y_control(modeldive_ui::a11y::Role::Button, open_btn, &open_label, false);
         if open_hit || (!self.modal_open() && ui.input.command_key('o')) {
             modeldive_ui::request_open(true);
@@ -747,10 +760,16 @@ impl Studio {
                 }
                 EngineState::Ready => {
                     let ready = lang::tr("● Engine ready");
-                    let rw = ui.text_width(&ready, 12.0, Font::Regular) + 12.0;
-                    let fits = if rtl { x > mid.x + rw } else { x + rw < mid.right() };
+                    let rw = ui.text_width(&ready, 12.0, Font::Regular) + 14.0;
+                    let pad = 16.0;
+                    let fits = if rtl { x > mid.x + rw + pad } else { x + rw + pad < mid.right() };
                     if fits {
-                        ui.label_right(ui.at(mid, mid.w - rw, rw, mid.y, mid.h), &ready, 12.0, Font::Regular, t.good);
+                        let rr = ui.at(mid, mid.w - rw - pad, rw, mid.y, mid.h);
+                        if rtl {
+                            ui.label(rr, &ready, 12.0, Font::Regular, t.good);
+                        } else {
+                            ui.label_right(rr, &ready, 12.0, Font::Regular, t.good);
+                        }
                     }
                 }
                 _ => {}

@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.10] - 2026-12-20
+
+### Live LLM & Deep Dive Spotlight, Sidebar Priority & First-Run Simple Mode Guarantee
+
+- **Sidebar Priority (`Live & Deep Dive` First)**: Promoted `Run` (`Live Galaxy`, `Chat`) and `Interpret` (`3-D World`, `Logit Lens`, `Attention`, `Thought Timeline`, `Patching`, `Steering`, `Circuits`) to #1 and #2 at the top of the sidebar above static `Inspect` tables.
+- **Flagship 1-Click Live Demo on Home**: Clicking `Try Demo Model (Instant)` on Home now opens the instant offline demo LLM straight into **Live Galaxy** with live streaming (`run: true`).
+- **Overview Live & Deep-Dive Launch Bar**: Added a prominent `Watch Live` (Primary), `3-D World`, `Logit Lens`, `Attention`, and `Chat` quick-launch strip at the top of `Overview` in both Simple and Advanced modes.
+- **Skip-Setup Simple Guarantee**: Skipping first-run onboarding always lands first-time users cleanly in calm **Simple mode** (`advanced_controls = false`).
+
 ## [0.3.9] - 2026-12-20
 
 ### Global Borderless Tonal UI Across All 92 Views & Architecture Map Redesign

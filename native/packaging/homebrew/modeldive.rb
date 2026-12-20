@@ -5,7 +5,7 @@
 #   brew install --cask ./modeldive.rb
 
 cask "modeldive" do
-  version "0.3.9"
+  version "0.3.10"
   sha256 "REPLACE_WITH_MACOS_DMG_SHA256"
 
   url "https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v#{version}/ModelDive-#{version}-macos-universal.dmg"

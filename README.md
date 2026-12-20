@@ -12,11 +12,16 @@
 
 **[afify.co/modeldive](https://afify.co/modeldive)** — interactive Live simulator (LLM Galaxy, CellGemma, 3-D/VR, AlphaFold DB), full capture gallery, 6-crate explorer, and the story behind ModelDive.
 
-[![Download](https://img.shields.io/github/v/release/AbdullahAfifyKhalil/ModelDive?label=Download%20App&color=0d9488&logo=github)](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest)
-[![Afify](https://img.shields.io/badge/afify.co-ModelDive-17191c)](https://afify.co/modeldive)
+<p>
+<a href="https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest"><img src="https://img.shields.io/github/v/release/AbdullahAfifyKhalil/ModelDive?label=Download%20App&color=0d9488&logo=github&style=for-the-badge" alt="Download App" /></a>
+<a href="https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time"><img src="https://img.shields.io/badge/Sponsor%20ModelDive-%E2%9D%A4%20One--Time%20or%20Monthly-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor ModelDive" /></a>
+<a href="https://afify.co/modeldive"><img src="https://img.shields.io/badge/Live%20Demo-afify.co%2Fmodeldive-17191c?style=for-the-badge" alt="afify.co/modeldive" /></a>
+</p>
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero External Crates](https://img.shields.io/badge/Rust-Zero%20External%20Crates-orange.svg)](native/Cargo.lock)
 [![Platforms](https://img.shields.io/badge/Platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-lightgrey.svg)](#quick-start)
+[![CI](https://github.com/AbdullahAfifyKhalil/ModelDive/actions/workflows/native.yml/badge.svg)](https://github.com/AbdullahAfifyKhalil/ModelDive/actions/workflows/native.yml)
 
 [![Model Formats](https://img.shields.io/badge/Formats-36%20Native%20(GGUF%20%C2%B7%20Safetensors%20%C2%B7%20ONNX%20%C2%B7%20PyTorch%20%C2%B7%20MLX)-2563eb.svg)](#every-format--model-family)
 [![Upstream Coverage](https://img.shields.io/badge/Architectures-2%2C029%2F2%2C029%20Upstream-0891b2.svg)](#every-format--model-family)
@@ -31,8 +36,7 @@
 
 [![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--custom-catalogues)
 [![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
-[![CI](https://github.com/AbdullahAfifyKhalil/ModelDive/actions/workflows/native.yml/badge.svg)](https://github.com/AbdullahAfifyKhalil/ModelDive/actions/workflows/native.yml)
-[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4%20GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](SPONSORS.md)
 
 [Download App](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) · [Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support)
 

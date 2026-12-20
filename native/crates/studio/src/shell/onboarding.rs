@@ -65,8 +65,6 @@ pub struct Onboarding {
     hints_overridden: bool,
     modules_overridden: bool,
     start_overridden: bool,
-    /// Whether Step 2's individual module cards are expanded for beginners (starts collapsed for calm UX).
-    modules_expanded: bool,
     /// Suppresses outside-click self-dismiss on the exact frame opened by a button click.
     just_opened: bool,
     /// Smooth 0..1 entrance transition when switching steps.
@@ -99,7 +97,6 @@ impl Default for Onboarding {
             hints_overridden: false,
             modules_overridden: false,
             start_overridden: false,
-            modules_expanded: false,
             just_opened: false,
             transition: 1.0,
             last_time: None,
@@ -150,7 +147,6 @@ impl Onboarding {
         self.hints_overridden = false;
         self.modules_overridden = !s.workspace_modules.is_empty();
         self.start_overridden = !s.start_view.is_empty();
-        self.modules_expanded = !matches!(s.experience, Experience::Beginner) || self.modules_overridden;
         self.just_opened = true;
         self.transition = 0.0;
         self.last_time = None;
@@ -660,27 +656,6 @@ fn draw_step_modules(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: bool
             ob.apply_goal_preset(goal);
         }
         px += pw + 6.0;
-    }
-
-    // For beginners, keep the 5 individual toolkit cards tucked behind a clean disclosure toggle
-    // so Step 2 stays calm and focused on the 1-click goal presets unless they want to customise.
-    let show_cards = !matches!(ob.experience, Experience::Beginner) || ob.modules_expanded || ob.modules_overridden;
-    let list = if matches!(ob.experience, Experience::Beginner) {
-        let (tog_r, below) = list.take_top(30.0);
-        let arrow = if show_cards { "▾" } else { "▸" };
-        let tog_lbl = format!("{arrow} {} ({}/{})", tr("Customise what you need"), ob.modules.len(), WorkspaceModule::ALL.len());
-        let tw = (ui.text_width(&tog_lbl, 12.0, Font::Medium) + 20.0).min(tog_r.w);
-        if ui.button(ui.at(tog_r, 0.0, tw, tog_r.y + 2.0, 26.0), &tog_lbl, ButtonKind::Ghost) {
-            ob.modules_expanded = !show_cards;
-        }
-        below
-    } else {
-        list
-    };
-    if !show_cards {
-        let summary = tr("Everything below is tuned for your needs and this device — you can re-open setup anytime.");
-        ui.paragraph(Rect::new(list.x, list.y + 8.0, list.w, 40.0), &summary, 12.5, Font::Regular, t.muted);
-        return;
     }
 
     // 5 multi-select workspace module cards (scrolls cleanly on very short compact panes).

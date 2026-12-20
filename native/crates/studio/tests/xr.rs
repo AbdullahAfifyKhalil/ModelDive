@@ -320,6 +320,8 @@ fn headset_sync_both_ways() {
     c.send(obj! { "t" => "call", "id" => "iv2", "name" => "view.live.intervene", "args" => obj! { "clear" => true } });
     c.wait("result", 30, |m| m.get("id").and_then(Json::as_str) == Some("iv2"));
     scene_until(&mut c, &mut scene, &mut state, 180, "the re-run's scene", |s, _| s.nodes.iter().any(|n| n.id == "P.logits" && !n.values.is_empty()));
+    // Stop the background re-run before scrubbing so newly streamed tokens cannot overwrite token=2.
+    call(&h.handle, "view.live.stop", Json::object());
     // Headset scrubbing the timeline reaches the app and the scene follows.
     c.send(obj! { "t" => "select", "id" => "tl1", "token" => 2 });
     let r = c.wait("result", 20, |m| m.get("id").and_then(Json::as_str) == Some("tl1"));

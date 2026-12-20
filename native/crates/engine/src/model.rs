@@ -568,6 +568,11 @@ pub struct NeuronTop {
 pub struct Cache {
     pub keys: Vec<Vec<f32>>,
     pub values: Vec<Vec<f32>>,
+    /// Optional FP16 (`u16` IEEE-754 half) KV cache storage (50% less RAM on long contexts).
+    /// Activated when `use_f16` is true or `MODELDIVE_KV_F16=1`.
+    pub keys_f16: Vec<Vec<u16>>,
+    pub values_f16: Vec<Vec<u16>>,
+    pub use_f16: bool,
     pub len: usize,
     /// RWKV's channel-mix shift, one per layer.
     pub extra: Vec<Vec<f32>>,
@@ -577,6 +582,93 @@ pub struct Cache {
     /// Sequence length used for the last RoPE rotation stored in each layer's KV cache (so LongRoPE
     /// and Dynamic NTK re-rotate cached keys cleanly if scaling changes across `original`).
     pub rope_len: Vec<usize>,
+}
+
+impl Cache {
+    /// Create a KV cache that stores attention keys and values in IEEE-754 FP16 (2× less RAM).
+    pub fn new_f16() -> Self {
+        Self { use_f16: true, ..Self::default() }
+    }
+
+    /// Whether attention layers should store KV entries in FP16 rather than FP32.
+    pub fn is_f16(&self) -> bool {
+        self.use_f16
+            || std::env::var("MODELDIVE_KV_F16")
+                .is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on"))
+    }
+
+    /// Live byte footprint of cached keys and values across both FP32 and FP16 buffers.
+    pub fn kv_bytes(&self) -> usize {
+        let f32_elems: usize = self.keys.iter().map(Vec::len).sum::<usize>() + self.values.iter().map(Vec::len).sum::<usize>();
+        let f16_elems: usize = self.keys_f16.iter().map(Vec::len).sum::<usize>() + self.values_f16.iter().map(Vec::len).sum::<usize>();
+        f32_elems * 4 + f16_elems * 2
+    }
+}
+
+#[inline]
+pub(crate) fn f32_to_f16(x: f32) -> u16 {
+    let bits = x.to_bits();
+    let sign = ((bits >> 16) & 0x8000) as u16;
+    let exp = ((bits >> 23) & 0xFF) as i32;
+    let frac = bits & 0x007F_FFFF;
+    if exp == 0xFF {
+        return sign | 0x7C00 | if frac != 0 { 0x0200 } else { 0 };
+    }
+    let e = exp - 127 + 15;
+    if e >= 31 {
+        return sign | 0x7C00;
+    }
+    if e <= 0 {
+        if e < -10 {
+            return sign;
+        }
+        let m = (frac | 0x0080_0000) >> (14 - e);
+        return sign | ((m + 1) >> 1) as u16;
+    }
+    let rounded = frac + 0x0000_1000;
+    if rounded & 0x0080_0000 != 0 {
+        let ne = e + 1;
+        if ne >= 31 {
+            return sign | 0x7C00;
+        }
+        return sign | ((ne as u16) << 10);
+    }
+    sign | ((e as u16) << 10) | ((rounded >> 13) as u16)
+}
+
+#[inline]
+pub(crate) fn f16_to_f32(h: u16) -> f32 {
+    let sign = ((h as u32) & 0x8000) << 16;
+    let exp = ((h >> 10) & 0x1F) as u32;
+    let frac = (h & 0x03FF) as u32;
+    let bits = if exp == 0 {
+        if frac == 0 {
+            sign
+        } else {
+            let mut m = frac;
+            let mut e = 127i32 - 14;
+            while (m & 0x0400) == 0 {
+                m <<= 1;
+                e -= 1;
+            }
+            m &= 0x03FF;
+            sign | ((e as u32) << 23) | (m << 13)
+        }
+    } else if exp == 31 {
+        sign | 0x7F80_0000 | (frac << 13)
+    } else {
+        sign | ((exp + 112) << 23) | (frac << 13)
+    };
+    f32::from_bits(bits)
+}
+
+#[inline]
+fn dot_f32_f16(q: &[f32], k: &[u16]) -> f32 {
+    let mut acc = 0.0f32;
+    for (&a, &b) in q.iter().zip(k.iter()) {
+        acc += a * f16_to_f32(b);
+    }
+    acc
 }
 
 impl Block {
@@ -1778,6 +1870,7 @@ impl Attention {
         start: usize,
         keys: &mut Vec<f32>,
         values: &mut Vec<f32>,
+        mut kv_f16: Option<(&mut Vec<u16>, &mut Vec<u16>)>,
         kv_start: &mut usize,
         rope_len: &mut usize,
         can_evict: bool,
@@ -1797,7 +1890,15 @@ impl Attention {
                     let old_inv = rope.inv_freq_for(*rope_len);
                     let new_inv = rope.inv_freq_for(total_hint);
                     if *old_inv != *new_inv {
-                        rope.rerotate_cache(keys, nk, hd, *kv_start, &old_inv, &new_inv);
+                        if let Some((ref mut kf16, _)) = kv_f16 {
+                            let mut tmp: Vec<f32> = kf16.iter().map(|&h| f16_to_f32(h)).collect();
+                            rope.rerotate_cache(&mut tmp, nk, hd, *kv_start, &old_inv, &new_inv);
+                            for (dst, &src) in kf16.iter_mut().zip(&tmp) {
+                                *dst = f32_to_f16(src);
+                            }
+                        } else {
+                            rope.rerotate_cache(keys, nk, hd, *kv_start, &old_inv, &new_inv);
+                        }
                     }
                 }
             }
@@ -1846,8 +1947,13 @@ impl Attention {
             }
         }
         if self.share_from.is_none() {
-            keys.extend_from_slice(&k);
-            values.extend_from_slice(&v);
+            if let Some((ref mut kf16, ref mut vf16)) = kv_f16 {
+                kf16.extend(k.iter().map(|&x| f32_to_f16(x)));
+                vf16.extend(v.iter().map(|&x| f32_to_f16(x)));
+            } else {
+                keys.extend_from_slice(&k);
+                values.extend_from_slice(&v);
+            }
             *rope_len = total_hint;
         }
         let kv_base = *kv_start;
@@ -1865,6 +1971,7 @@ impl Attention {
         let (out_ptr, probs_ptr) = (SharedOut(out.as_mut_ptr()), SharedOut(probs.as_mut_ptr()));
         {
             let (keys_ref, values_ref, q_ref) = (&*keys, &*values, &q);
+            let kv16_ref = kv_f16.as_ref().map(|(k16, v16)| (k16.as_slice(), v16.as_slice()));
             crate::pool::run(nh * tokens, |task| {
                 let (out_ptr, probs_ptr) = (&out_ptr, &probs_ptr);
                 let (head, i) = (task / tokens, task % tokens);
@@ -1883,8 +1990,11 @@ impl Attention {
                     for off in 0..span {
                         let j = first + off;
                         let lj = j - kv_base;
-                        let kvec = &keys_ref[(lj * nk + kv) * hd..(lj * nk + kv + 1) * hd];
-                        let mut dot: f32 = crate::linear::dot_f32(qv, kvec) * self.scale;
+                        let raw_dot = match kv16_ref {
+                            Some((k16, _)) => dot_f32_f16(qv, &k16[(lj * nk + kv) * hd..(lj * nk + kv + 1) * hd]),
+                            None => crate::linear::dot_f32(qv, &keys_ref[(lj * nk + kv) * hd..(lj * nk + kv + 1) * hd]),
+                        };
+                        let mut dot: f32 = raw_dot * self.scale;
                         if let Some(cap) = self.softcap.filter(|&c| c.is_finite() && c > 0.0) {
                             dot = (dot / cap).tanh() * cap;
                         }
@@ -1922,9 +2032,19 @@ impl Attention {
                             continue;
                         }
                         let lj = (first + off) - kv_base;
-                        let vvec = &values_ref[(lj * nk + kv) * vd..(lj * nk + kv + 1) * vd];
-                        for (a, b) in o.iter_mut().zip(vvec) {
-                            *a += p * b;
+                        match kv16_ref {
+                            Some((_, v16)) => {
+                                let vvec = &v16[(lj * nk + kv) * vd..(lj * nk + kv + 1) * vd];
+                                for (a, &b) in o.iter_mut().zip(vvec) {
+                                    *a += p * f16_to_f32(b);
+                                }
+                            }
+                            None => {
+                                let vvec = &values_ref[(lj * nk + kv) * vd..(lj * nk + kv + 1) * vd];
+                                for (a, b) in o.iter_mut().zip(vvec) {
+                                    *a += p * b;
+                                }
+                            }
                         }
                     }
                     // Every task writes its own head and token: no two tasks touch the same place.
@@ -1956,9 +2076,14 @@ impl Model {
 
     pub fn new_cache(&self) -> Cache {
         let n = self.blocks.len();
+        let use_f16 = std::env::var("MODELDIVE_KV_F16")
+            .is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on"));
         Cache {
             keys: vec![Vec::new(); n],
             values: vec![Vec::new(); n],
+            keys_f16: if use_f16 { vec![Vec::new(); n] } else { Vec::new() },
+            values_f16: if use_f16 { vec![Vec::new(); n] } else { Vec::new() },
+            use_f16,
             len: 0,
             extra: vec![Vec::new(); n],
             kv_start: vec![0; n],
@@ -2053,9 +2178,17 @@ impl Model {
                 .collect()
         };
         let layers = self.blocks.len();
+        let use_f16 = cache.is_f16();
         for v in [&mut cache.keys, &mut cache.values, &mut cache.extra] {
             if v.len() < layers {
                 v.resize(layers, Vec::new());
+            }
+        }
+        if use_f16 {
+            for v in [&mut cache.keys_f16, &mut cache.values_f16] {
+                if v.len() < layers {
+                    v.resize(layers, Vec::new());
+                }
             }
         }
         if cache.kv_start.len() < layers {
@@ -2079,6 +2212,8 @@ impl Model {
             cache: &'a mut Cache,
             key_lens: Vec<usize>,
             val_lens: Vec<usize>,
+            key16_lens: Vec<usize>,
+            val16_lens: Vec<usize>,
             kv_starts: Vec<usize>,
             rope_lens: Vec<usize>,
             saved_recur: Vec<(usize, Vec<f32>, Vec<f32>, Vec<f32>)>,
@@ -2093,6 +2228,14 @@ impl Model {
                             k.truncate(kl);
                         }
                         if let Some(v) = self.cache.values.get_mut(i) {
+                            v.truncate(vl);
+                        }
+                    }
+                    for (i, (&kl, &vl)) in self.key16_lens.iter().zip(&self.val16_lens).enumerate() {
+                        if let Some(k) = self.cache.keys_f16.get_mut(i) {
+                            k.truncate(kl);
+                        }
+                        if let Some(v) = self.cache.values_f16.get_mut(i) {
                             v.truncate(vl);
                         }
                     }
@@ -2131,6 +2274,8 @@ impl Model {
         }
         let key_lens: Vec<usize> = cache.keys.iter().map(Vec::len).collect();
         let val_lens: Vec<usize> = cache.values.iter().map(Vec::len).collect();
+        let key16_lens: Vec<usize> = cache.keys_f16.iter().map(Vec::len).collect();
+        let val16_lens: Vec<usize> = cache.values_f16.iter().map(Vec::len).collect();
         let kv_starts = cache.kv_start.clone();
         let rope_lens = cache.rope_len.clone();
         let recur_indices: Vec<usize> = self
@@ -2146,7 +2291,7 @@ impl Model {
         } else {
             Vec::new()
         };
-        let mut guard = CacheGuard { cache, key_lens, val_lens, kv_starts, rope_lens, saved_recur, recur_indices, committed: false };
+        let mut guard = CacheGuard { cache, key_lens, val_lens, key16_lens, val16_lens, kv_starts, rope_lens, saved_recur, recur_indices, committed: false };
         // RWKV 7: the first layer's values, mixed into every later layer's.
         let mut v_first: Vec<f32> = Vec::new();
         trace.times.embed = clock.elapsed().as_secs_f64();
@@ -2181,9 +2326,14 @@ impl Model {
                 (None, None) => {
                     let can_evict = !tracing && !shared_sources[source_layer];
                     let (keys, values) = (&mut guard.cache.keys[source_layer], &mut guard.cache.values[source_layer]);
+                    let kv_f16 = if use_f16 {
+                        Some((&mut guard.cache.keys_f16[source_layer], &mut guard.cache.values_f16[source_layer]))
+                    } else {
+                        None
+                    };
                     let kv_start = &mut guard.cache.kv_start[source_layer];
                     let rope_len = &mut guard.cache.rope_len[source_layer];
-                    a.forward(&x, t, start, keys, values, kv_start, rope_len, can_evict, record.attention, total_hint, &mpos, controls.bidirectional)
+                    a.forward(&x, t, start, keys, values, kv_f16, kv_start, rope_len, can_evict, record.attention, total_hint, &mpos, controls.bidirectional)
                 }
             };
             if record.attention {
@@ -2384,10 +2534,17 @@ impl Model {
                         let keep_from = final_len.saturating_sub(w);
                         if keep_from > guard.cache.kv_start[li] {
                             let drop_n = keep_from - guard.cache.kv_start[li];
-                            let k_drop = (drop_n * a.kv_heads * a.head_dim).min(guard.cache.keys[li].len());
-                            let v_drop = (drop_n * a.kv_heads * a.v_dim).min(guard.cache.values[li].len());
-                            guard.cache.keys[li].drain(..k_drop);
-                            guard.cache.values[li].drain(..v_drop);
+                            if use_f16 {
+                                let k_drop = (drop_n * a.kv_heads * a.head_dim).min(guard.cache.keys_f16[li].len());
+                                let v_drop = (drop_n * a.kv_heads * a.v_dim).min(guard.cache.values_f16[li].len());
+                                guard.cache.keys_f16[li].drain(..k_drop);
+                                guard.cache.values_f16[li].drain(..v_drop);
+                            } else {
+                                let k_drop = (drop_n * a.kv_heads * a.head_dim).min(guard.cache.keys[li].len());
+                                let v_drop = (drop_n * a.kv_heads * a.v_dim).min(guard.cache.values[li].len());
+                                guard.cache.keys[li].drain(..k_drop);
+                                guard.cache.values[li].drain(..v_drop);
+                            }
                             guard.cache.kv_start[li] = keep_from;
                         }
                     }
@@ -2469,4 +2626,48 @@ pub fn softmax_vec(logits: &[f32]) -> Vec<f32> {
 /// mass the sink takes. Using the distance keeps both cases right (and the bias small).
 pub fn alibi_bias(slope: f32, pos: usize, j: usize) -> f32 {
     -slope * (pos as f32 - j as f32)
+}
+
+#[cfg(test)]
+mod kv_f16_tests {
+    use super::*;
+
+    #[test]
+    fn f16_round_trip_and_attention_parity() {
+        for &x in &[0.0f32, -0.0, 1.0, -1.0, 0.5, std::f32::consts::PI, -42.25, 1e-4, 65504.0] {
+            let y = f16_to_f32(f32_to_f16(x));
+            let tol = x.abs() * 1e-3 + 1e-4;
+            assert!((x - y).abs() <= tol, "f16 round-trip {x} -> {y}");
+        }
+        let d = 8;
+        let eye = |n: usize| -> Linear {
+            let mut w = vec![0.0f32; n * n];
+            for i in 0..n {
+                w[i * n + i] = 1.0;
+            }
+            Linear::from_f32(n, n, w)
+        };
+        let attn = Attention {
+            q: eye(d), k: eye(d), v: eye(d), o: eye(d),
+            heads: 2, kv_heads: 2, head_dim: 4, v_dim: 4,
+            q_norm: None, k_norm: None, qk_norm_per_head: true,
+            rope: None, alibi: None, window: None, softcap: None,
+            scale: 0.5, sinks: None, clip: None, latent: None,
+            v_norm: None, v_is_k: false, share_from: None, output_gate: None,
+        };
+        let x: Vec<f32> = (0..4 * d).map(|i| ((i % 7) as f32 - 3.0) * 0.25).collect();
+        let (mut k32, mut v32) = (Vec::new(), Vec::new());
+        let (mut ks32, mut rl32) = (0, 0);
+        let (o32, _) = attn.forward(&x, 4, 0, &mut k32, &mut v32, None, &mut ks32, &mut rl32, false, false, 4, &[], 0);
+
+        let (mut k_empty, mut v_empty) = (Vec::new(), Vec::new());
+        let (mut k16, mut v16) = (Vec::new(), Vec::new());
+        let (mut ks16, mut rl16) = (0, 0);
+        let (o16, _) = attn.forward(&x, 4, 0, &mut k_empty, &mut v_empty, Some((&mut k16, &mut v16)), &mut ks16, &mut rl16, false, false, 4, &[], 0);
+
+        assert!(k_empty.is_empty() && v_empty.is_empty());
+        assert_eq!(k16.len() * 2, k32.len() * 2); // half the bytes of f32
+        let max_err = o32.iter().zip(&o16).map(|(a, b)| (a - b).abs()).fold(0.0f32, f32::max);
+        assert!(max_err <= 2e-3, "FP16 KV attention max err {max_err}");
+    }
 }

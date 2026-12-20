@@ -577,19 +577,30 @@ impl<'m> Session<'m> {
                     })
                     .collect();
             }
-            // The KV cache: each cached key's size, per attention layer.
+            // The KV cache: each cached key's size, per attention layer (supports both FP32 & FP16).
             let n = session.cache.len.max(1);
             live.kv = session
                 .model
                 .blocks
                 .iter()
-                .zip(&session.cache.keys)
-                .map(|(b, k)| {
-                    if b.attention_free() || k.len() < n {
+                .enumerate()
+                .map(|(li, b)| {
+                    if b.attention_free() {
                         return Vec::new();
                     }
-                    let w = k.len() / n;
-                    k.chunks(w).take(n).map(|r| r.iter().map(|x| x * x).sum::<f32>().sqrt()).collect()
+                    if let Some(k) = session.cache.keys.get(li).filter(|k| k.len() >= n) {
+                        let w = k.len() / n;
+                        return k.chunks(w).take(n).map(|r| r.iter().map(|x| x * x).sum::<f32>().sqrt()).collect();
+                    }
+                    if let Some(k16) = session.cache.keys_f16.get(li).filter(|k| k.len() >= n) {
+                        let w = k16.len() / n;
+                        return k16
+                            .chunks(w)
+                            .take(n)
+                            .map(|r| r.iter().map(|&h| { let x = crate::model::f16_to_f32(h); x * x }).sum::<f32>().sqrt())
+                            .collect();
+                    }
+                    Vec::new()
                 })
                 .collect();
             if session.controls.capture_neurons > 0 {
@@ -599,13 +610,28 @@ impl<'m> Session<'m> {
                     .model
                     .blocks
                     .iter()
-                    .zip(session.cache.keys.iter().zip(&session.cache.values))
-                    .map(|(b, (k, v))| {
-                        if b.attention_free() || k.len() < n || v.len() < n {
+                    .enumerate()
+                    .map(|(li, b)| {
+                        if b.attention_free() {
                             return (Vec::new(), Vec::new());
                         }
-                        let (kw, vw) = (k.len() / n, v.len() / n);
-                        (sample_even(&k[(n - 1) * kw..n * kw], KV_SAMPLE), sample_even(&v[(n - 1) * vw..n * vw], KV_SAMPLE))
+                        if let (Some(k), Some(v)) = (
+                            session.cache.keys.get(li).filter(|k| k.len() >= n),
+                            session.cache.values.get(li).filter(|v| v.len() >= n),
+                        ) {
+                            let (kw, vw) = (k.len() / n, v.len() / n);
+                            return (sample_even(&k[(n - 1) * kw..n * kw], KV_SAMPLE), sample_even(&v[(n - 1) * vw..n * vw], KV_SAMPLE));
+                        }
+                        if let (Some(k16), Some(v16)) = (
+                            session.cache.keys_f16.get(li).filter(|k| k.len() >= n),
+                            session.cache.values_f16.get(li).filter(|v| v.len() >= n),
+                        ) {
+                            let (kw, vw) = (k16.len() / n, v16.len() / n);
+                            let kf: Vec<f32> = k16[(n - 1) * kw..n * kw].iter().map(|&h| crate::model::f16_to_f32(h)).collect();
+                            let vf: Vec<f32> = v16[(n - 1) * vw..n * vw].iter().map(|&h| crate::model::f16_to_f32(h)).collect();
+                            return (sample_even(&kf, KV_SAMPLE), sample_even(&vf, KV_SAMPLE));
+                        }
+                        (Vec::new(), Vec::new())
                     })
                     .collect();
                 live.capture_seconds += t0.elapsed().as_secs_f64();

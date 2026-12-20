@@ -8,7 +8,6 @@ edition = "2021"
 license = "MIT"
 authors = ["Abdullah Afify"]
 description = "Zero-dependency native Rust application to inspect, run, visualise in 3-D/VR, edit, quantise, benchmark, and teach AI models, algorithms, and bioinformatics formats locally."
-homepage = "https://github.com/AbdullahAfifyKhalil/ModelDive"
 repository = "https://github.com/AbdullahAfifyKhalil/ModelDive"
 keywords = ["ai", "llm", "interpretability", "gguf", "bioinformatics"]
 categories = ["science", "visualization", "development-tools"]

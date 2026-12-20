@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.11] - 2026-12-20
+
+### Apple Notarized macOS Releases, Metal Q2_K/Q3_K/IQ4_XS, Hardened AI Agent, Modular Architecture & UI Polish
+
+- **Apple Developer ID Signed & Notarized macOS `.dmg` + Ed25519 Release Signatures**: Universal macOS `.app` and `.dmg` builds are now signed with Apple Developer ID, notarized & stapled via `notarytool` (zero Gatekeeper warnings), and all release checksums are signed with `SHA256SUMS.txt.sig` (`RELEASE_ED25519.pub`).
+- **Metal Compute Kernels for `Q2_K`, `Q3_K`, and `IQ4_XS`**: Added MSL shaders (`mv_q2_k`, `mv_q3_k`, `mv_iq4_xs`) in `modeldive-engine` with CPU-vs-Metal numeric parity tests on Apple Silicon.
+- **Hardened In-App AI Assistant**: Added context-window history compaction (`compact_history` preserving tool-call/result pairs), transient HTTP 429/502/503/504/529 retry with exponential backoff, automatic Anthropic `2023-06-01` fallback on 400 version errors, and clean max-round synthesis wrap-up.
+- **Unified Import/Export & Cleaner Sidebar/Topbar**: Fixed Undo/Redo and Back/Forward topbar icon rendering via cached alpha masks (smooth semicircular arc, zero joint-overlap artifacts), made all sidebar categories independently collapsible with calm default folding and unclipped count pills, fixed `Section` enum ordering (`Run` & `Interpret` at #1/#2), and streamlined `[Split | Export]` with context-aware Export leading with the active model and research reports.
+- **Modular Codebase & Optional Cargo Feature Flags**: Split `studio/src/lib.rs` (`opened.rs`, `app.rs`) and the 8 largest SRP hotspot files (`tutorial`, `sys`, `mac`, `bio_cram`, `hfquant`, `live`, `convert`, `hardware`) into focused submodules, and added default-on `bio`, `xr`, and `algorithms` Cargo features (`--no-default-features` builds a slim LLM/ML core).
+
 ## [0.3.10] - 2026-12-20
 
 ### Live LLM & Deep Dive Spotlight, Sidebar Priority & First-Run Simple Mode Guarantee

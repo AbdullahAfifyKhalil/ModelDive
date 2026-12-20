@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-20
+
+### Global Borderless Tonal UI Across All 92 Views & Architecture Map Redesign
+
+- **Global Borderless Tonal Design**: Softened `Theme::border` to whisper-quiet hairlines (`3.5%` dark / `4.5%` light), converted all shared controls (`dropdown`, `tabs/segmented`, `text_input`, `text_area`, `password`, `button`, `card`, `panel`) to recessed tonal surface fills (`t.inset` / `t.surface`) with borders only on focus/open or High Contrast mode, and redesigned **Architecture Map** (`views/archmap.rs`) with clean tonal cards, harmonized theme tokens, and focused CTA hierarchy.
+
 ## [0.3.8] - 2026-12-20
 
 ### Pro Visual Overhaul (Borderless Tonal UI & Cohesive Palette), 32× Smaller Compressed PNGs & Real-Hardware Windows/Linux/CUDA Polish

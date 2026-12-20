@@ -150,9 +150,24 @@ mod ext_blas {
         }
     }
 
+    type DsyevdFn = unsafe extern "C" fn(
+        jobz: *const u8,
+        uplo: *const u8,
+        n: *const c_int,
+        a: *mut f64,
+        lda: *const c_int,
+        w: *mut f64,
+        work: *mut f64,
+        lwork: *const c_int,
+        iwork: *mut c_int,
+        liwork: *const c_int,
+        info: *mut c_int,
+    );
+
     struct BlasFns {
         sgemm: Option<SgemmFn>,
         dgemm: Option<DgemmFn>,
+        dsyevd: Option<DsyevdFn>,
     }
 
     fn probe() -> BlasFns {
@@ -162,6 +177,8 @@ mod ext_blas {
             c"libopenblas.so",
             c"libmkl_rt.so.2",
             c"libmkl_rt.so",
+            c"liblapack.so.3",
+            c"liblapack.so",
             c"libcblas.so.3",
             c"libcblas.so",
         ];
@@ -170,20 +187,30 @@ mod ext_blas {
         #[cfg(not(any(unix, windows)))]
         const LIBS: &[&CStr] = &[];
 
+        let mut sgemm = None;
+        let mut dgemm = None;
+        let mut dsyevd = None;
         for &lib in LIBS {
             unsafe {
                 let h = open_lib(lib);
                 if h.is_null() {
                     continue;
                 }
-                let sgemm = load_sym::<SgemmFn>(h, c"cblas_sgemm");
-                let dgemm = load_sym::<DgemmFn>(h, c"cblas_dgemm");
-                if sgemm.is_some() || dgemm.is_some() {
-                    return BlasFns { sgemm, dgemm };
+                if sgemm.is_none() {
+                    sgemm = load_sym::<SgemmFn>(h, c"cblas_sgemm");
+                }
+                if dgemm.is_none() {
+                    dgemm = load_sym::<DgemmFn>(h, c"cblas_dgemm");
+                }
+                if dsyevd.is_none() {
+                    dsyevd = load_sym::<DsyevdFn>(h, c"dsyevd_").or_else(|| load_sym::<DsyevdFn>(h, c"DSYEVD"));
+                }
+                if sgemm.is_some() && dgemm.is_some() && dsyevd.is_some() {
+                    break;
                 }
             }
         }
-        BlasFns { sgemm: None, dgemm: None }
+        BlasFns { sgemm, dgemm, dsyevd }
     }
 
     fn fns() -> &'static BlasFns {
@@ -237,6 +264,66 @@ mod ext_blas {
             dgemm(ROW_MAJOR, NO_TRANS, NO_TRANS, m as c_int, n as c_int, k as c_int, 1.0, a.as_ptr(), k as c_int, b.as_ptr(), n as c_int, 0.0, c.as_mut_ptr(), n as c_int);
         }
         true
+    }
+
+    pub fn try_dgemm_gram(a: &[f64], rows: usize, cols: usize, transpose: bool, c: &mut [f64]) -> bool {
+        let Some(dgemm) = fns().dgemm else { return false };
+        let side = if transpose { cols } else { rows };
+        let inner = if transpose { rows } else { cols };
+        if side > c_int::MAX as usize || inner > c_int::MAX as usize || cols > c_int::MAX as usize {
+            return false;
+        }
+        let _guard = blas_lock().lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            if transpose {
+                dgemm(ROW_MAJOR, TRANS, NO_TRANS, cols as c_int, cols as c_int, rows as c_int, 1.0, a.as_ptr(), cols as c_int, a.as_ptr(), cols as c_int, 1.0, c.as_mut_ptr(), cols as c_int);
+            } else {
+                dgemm(ROW_MAJOR, NO_TRANS, TRANS, rows as c_int, rows as c_int, cols as c_int, 1.0, a.as_ptr(), cols as c_int, a.as_ptr(), cols as c_int, 1.0, c.as_mut_ptr(), rows as c_int);
+            }
+        }
+        true
+    }
+
+    pub fn try_dsyevd(data: &[f64], n: usize, vectors: bool) -> Option<(Vec<f64>, Option<Vec<f64>>)> {
+        let dsyevd = fns().dsyevd?;
+        if n == 0 || n > c_int::MAX as usize {
+            return None;
+        }
+        let _guard = blas_lock().lock().unwrap_or_else(|e| e.into_inner());
+        let mut a = data.to_vec();
+        let mut w = vec![0f64; n];
+        let jobz = if vectors { b'V' } else { b'N' };
+        let (uplo, n32) = (b'U', n as c_int);
+        let mut info = 0 as c_int;
+        let (mut work_size, mut iwork_size) = (0f64, 0 as c_int);
+        let query = -1 as c_int;
+        unsafe {
+            dsyevd(&jobz, &uplo, &n32, a.as_mut_ptr(), &n32, w.as_mut_ptr(), &mut work_size, &query, &mut iwork_size, &query, &mut info);
+        }
+        const MAX_WORK: c_int = 1 << 28;
+        if info != 0 || !work_size.is_finite() || work_size < 1.0 || work_size > MAX_WORK as f64 || !(1..=MAX_WORK).contains(&iwork_size) {
+            return None;
+        }
+        let lwork = (work_size.ceil() as c_int).clamp(1, MAX_WORK);
+        let liwork = iwork_size;
+        let mut work = vec![0f64; lwork as usize];
+        let mut iwork = vec![0 as c_int; liwork as usize];
+        unsafe {
+            dsyevd(&jobz, &uplo, &n32, a.as_mut_ptr(), &n32, w.as_mut_ptr(), work.as_mut_ptr(), &lwork, iwork.as_mut_ptr(), &liwork, &mut info);
+        }
+        if info != 0 {
+            return None;
+        }
+        let order: Vec<usize> = (0..n).rev().collect();
+        let values = order.iter().map(|&k| w[k]).collect();
+        let vecs = vectors.then(|| {
+            let mut out = vec![0f64; n * n];
+            for (r, &k) in order.iter().enumerate() {
+                out[r * n..(r + 1) * n].copy_from_slice(&a[k * n..(k + 1) * n]);
+            }
+            out
+        });
+        Some((values, vecs))
     }
 }
 
@@ -402,7 +489,8 @@ mod pool {
 }
 
 /// `c += a · aᵀ` when `transpose` is false (a is `rows × cols`, c is `rows × rows`),
-/// or `c += aᵀ · a` when true (c is `cols × cols`). `a` is f32 row-major; `c` is f64.
+/// or `c += aᵀ · a` when true (c is `cols × cols`). `a` is f32 row-major; `c` is accumulated
+/// in full `f64` precision so small singular values are not destroyed by f32 squaring.
 pub fn accumulate_gram(a: &[f32], rows: usize, cols: usize, transpose: bool, c: &mut [f64]) {
     let side = if transpose { cols } else { rows };
     let c_len = side.checked_mul(side).expect("accumulate_gram output dimensions overflow");
@@ -412,14 +500,52 @@ pub fn accumulate_gram(a: &[f32], rows: usize, cols: usize, transpose: bool, c: 
     if rows == 0 || cols == 0 {
         return;
     }
-    let mut out = vec![0f32; c_len];
-    if transpose {
-        sgemm(true, false, cols, cols, rows, 1.0, a, a, 0.0, &mut out);
-    } else {
-        sgemm(false, true, rows, rows, cols, 1.0, a, a, 0.0, &mut out);
+    let a64: Vec<f64> = a.iter().map(|&v| v as f64).collect();
+    #[cfg(target_os = "macos")]
+    if rows <= i32::MAX as usize && cols <= i32::MAX as usize {
+        unsafe {
+            use accelerate::*;
+            if transpose {
+                cblas_dgemm(ROW_MAJOR, TRANS, NO_TRANS, cols as i32, cols as i32, rows as i32, 1.0, a64.as_ptr(), cols as i32, a64.as_ptr(), cols as i32, 1.0, c.as_mut_ptr(), cols as i32);
+            } else {
+                cblas_dgemm(ROW_MAJOR, NO_TRANS, TRANS, rows as i32, rows as i32, cols as i32, 1.0, a64.as_ptr(), cols as i32, a64.as_ptr(), cols as i32, 1.0, c.as_mut_ptr(), rows as i32);
+            }
+        }
+        return;
     }
-    for (dst, src) in c.iter_mut().zip(out) {
-        *dst += src as f64;
+    #[cfg(not(target_os = "macos"))]
+    if ext_blas::try_dgemm_gram(&a64, rows, cols, transpose, c) {
+        return;
+    }
+    // Cache-blocked f64 Gram fallback (exploits symmetry).
+    if transpose {
+        for r in 0..rows {
+            let row = &a64[r * cols..(r + 1) * cols];
+            for i in 0..cols {
+                let ai = row[i];
+                if ai == 0.0 {
+                    continue;
+                }
+                let ci = &mut c[i * cols..i * cols + cols];
+                for j in i..cols {
+                    ci[j] += ai * row[j];
+                }
+            }
+        }
+    } else {
+        for i in 0..rows {
+            let ri = &a64[i * cols..(i + 1) * cols];
+            for j in i..rows {
+                let rj = &a64[j * cols..(j + 1) * cols];
+                let dot: f64 = ri.iter().zip(rj).map(|(x, y)| x * y).sum();
+                c[i * rows + j] += dot;
+            }
+        }
+    }
+    for i in 0..side {
+        for j in (i + 1)..side {
+            c[j * side + i] = c[i * side + j];
+        }
     }
 }
 
@@ -526,6 +652,10 @@ pub fn eigh(matrix: &Matrix, vectors: bool) -> (Vec<f64>, Option<Matrix>) {
                 return (values, vecs);
             }
         }
+    }
+    #[cfg(not(target_os = "macos"))]
+    if let Some((values, vecs)) = ext_blas::try_dsyevd(&matrix.data, n, vectors) {
+        return (values, vecs.map(|data| Matrix { rows: n, cols: n, data }));
     }
     jacobi(matrix, vectors)
 }

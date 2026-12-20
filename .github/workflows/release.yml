@@ -414,6 +414,18 @@ jobs:
       - name: Generate SHA-256 checksums
         working-directory: dist
         run: sha256sum * > SHA256SUMS.txt
+      - name: Sign SHA256SUMS.txt with Ed25519 key (optional)
+        working-directory: dist
+        env:
+          RELEASE_ED25519_KEY: ${{ secrets.RELEASE_ED25519_KEY }}
+        run: |
+          if [ -n "${RELEASE_ED25519_KEY:-}" ]; then
+            KEY_FILE="${RUNNER_TEMP}/release_ed25519.pem"
+            printf '%s\n' "${RELEASE_ED25519_KEY}" > "${KEY_FILE}"
+            chmod 600 "${KEY_FILE}"
+            openssl pkeyutl -sign -inkey "${KEY_FILE}" -rawin -in SHA256SUMS.txt -out SHA256SUMS.txt.sig
+            rm -f "${KEY_FILE}"
+          fi
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:

@@ -234,7 +234,23 @@ fn blend_row(dst: &mut [u32], src: u32) {
             blend8(p, src);
         }
     }
-    #[cfg(not(target_arch = "aarch64"))]
+    #[cfg(target_arch = "x86_64")]
+    {
+        if std::arch::is_x86_feature_detected!("avx2") {
+            unsafe { blend_row_avx2(dst, src, (255 - sa) as u16) };
+            return;
+        }
+        let inv = 255 - sa;
+        for p in dst {
+            let d = *p;
+            let t0 = (d & 0x00FF_00FF) * inv + 0x0080_0080;
+            let r0 = ((t0 + ((t0 >> 8) & 0x00FF_00FF)) >> 8) & 0x00FF_00FF;
+            let t1 = ((d >> 8) & 0x00FF_00FF) * inv + 0x0080_0080;
+            let r1 = ((t1 + ((t1 >> 8) & 0x00FF_00FF)) >> 8) & 0x00FF_00FF;
+            *p = add_sat_u8x4(r0 | (r1 << 8), src);
+        }
+    }
+    #[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
     {
         let inv = 255 - sa;
         for p in dst {
@@ -245,6 +261,36 @@ fn blend_row(dst: &mut [u32], src: u32) {
             let r1 = ((t1 + ((t1 >> 8) & 0x00FF_00FF)) >> 8) & 0x00FF_00FF;
             *p = add_sat_u8x4(r0 | (r1 << 8), src);
         }
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn blend_row_avx2(dst: &mut [u32], src: u32, inv: u16) {
+    use std::arch::x86_64::*;
+    let n = dst.len();
+    let mut i = 0usize;
+    let inv_v = _mm256_set1_epi16(inv as i16);
+    let v128 = _mm256_set1_epi16(128);
+    let mask_lo = _mm256_set1_epi16(0x00FF);
+    let src_v = _mm256_set1_epi32(src as i32);
+    let base = dst.as_mut_ptr() as *mut __m256i;
+    while i + 8 <= n {
+        let ptr = base.add(i / 8);
+        let d = _mm256_loadu_si256(ptr);
+        let d_even = _mm256_and_si256(d, mask_lo);
+        let d_odd = _mm256_srli_epi16(d, 8);
+        let t_even = _mm256_add_epi16(_mm256_mullo_epi16(d_even, inv_v), v128);
+        let r_even = _mm256_srli_epi16(_mm256_add_epi16(t_even, _mm256_srli_epi16(t_even, 8)), 8);
+        let t_odd = _mm256_add_epi16(_mm256_mullo_epi16(d_odd, inv_v), v128);
+        let r_odd = _mm256_srli_epi16(_mm256_add_epi16(t_odd, _mm256_srli_epi16(t_odd, 8)), 8);
+        let scaled = _mm256_or_si256(r_even, _mm256_slli_epi16(r_odd, 8));
+        let res = _mm256_adds_epu8(scaled, src_v);
+        _mm256_storeu_si256(ptr, res);
+        i += 8;
+    }
+    for p in &mut dst[i..] {
+        blend8(p, src);
     }
 }
 

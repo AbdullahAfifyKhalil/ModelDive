@@ -39,7 +39,20 @@ pub fn run(args: &[String]) -> Option<Result<Json>> {
     Some((|| match p.first().copied().unwrap_or("list") {
         "list" => Ok(algos::list_json(&reg, &p[1.min(p.len())..].join(" "), &opt(args, "family").unwrap_or_default(), 10_000)),
         "table" => Ok(algos::table_json(&reg)),
-        "show" => Ok(entry(1)?.to_json()),
+        "show" => {
+            let x = entry(1)?;
+            let b = x.probe_behavior();
+            let mut j = x.to_json();
+            j.insert(
+                "behavior",
+                modeldive_core::obj! {
+                    "frames" => b.frames as i64,
+                    "is_animated" => b.is_animated,
+                    "scales_with_n" => b.scales_with_n,
+                },
+            );
+            Ok(j)
+        }
         "run" => {
             let x = entry(1)?;
             let i = algos::input_from(&x, &a);

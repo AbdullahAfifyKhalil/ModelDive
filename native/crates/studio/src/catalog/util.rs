@@ -265,6 +265,20 @@ pub(crate) fn refuse_private(p: &Path) -> Result<(), CallError> {
             }
         }
     }
+    // Optional enterprise / strict workspace allowlist: when MODELDIVE_ALLOWED_ROOTS is set
+    // (colon-separated on Unix, semicolon-separated on Windows), only paths inside those roots are permitted.
+    if let Ok(roots) = std::env::var("MODELDIVE_ALLOWED_ROOTS") {
+        let sep = if cfg!(windows) { ';' } else { ':' };
+        let allowed: Vec<PathBuf> = roots
+            .split(sep)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| canonicalize_best(Path::new(s)))
+            .collect();
+        if !allowed.is_empty() && !allowed.iter().any(|r| path_within(&full, r)) {
+            return Err(CallError::new("refused", "path is outside MODELDIVE_ALLOWED_ROOTS"));
+        }
+    }
     Ok(())
 }
 

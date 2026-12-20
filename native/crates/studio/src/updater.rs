@@ -960,6 +960,26 @@ fi"#;
         let cur_exe = std::env::current_exe().unwrap_or_default();
 
         if ext == "msi" {
+            // When built as an Authenticode-signed official release (`MODELDIVE_REQUIRE_AUTHENTICODE=1`),
+            // verify the downloaded MSI's Authenticode signature before invoking msiexec.
+            if option_env!("MODELDIVE_REQUIRE_AUTHENTICODE").is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true")) {
+                let sig_check = Command::new("powershell.exe")
+                    .args([
+                        "-NoProfile",
+                        "-NonInteractive",
+                        "-WindowStyle",
+                        "Hidden",
+                        "-Command",
+                        "if ((Get-AuthenticodeSignature -LiteralPath $env:MD_UPD_INSTALLER).Status -ne 'Valid') { exit 1 }",
+                    ])
+                    .env("MD_UPD_INSTALLER", downloaded)
+                    .creation_flags(CREATE_NO_WINDOW)
+                    .status()
+                    .map_err(|e| format!("Could not verify Windows Authenticode signature: {e}"))?;
+                if !sig_check.success() {
+                    return Err("Downloaded MSI failed Windows Authenticode signature verification".into());
+                }
+            }
             // Pass all dynamic paths/PID via environment variables (zero string interpolation or cmd.exe).
             let ps = r#"$ErrorActionPreference='SilentlyContinue'; Wait-Process -Id ([int]$env:MD_UPD_PID) -Timeout 30; $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/i', $env:MD_UPD_INSTALLER, '/passive') -Wait -PassThru; if ($p -and $p.ExitCode -eq 0 -and $env:MD_UPD_EXE -and (Test-Path -LiteralPath $env:MD_UPD_EXE)) { Start-Process -FilePath $env:MD_UPD_EXE }"#;
             Command::new("powershell.exe")

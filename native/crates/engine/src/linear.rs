@@ -1134,6 +1134,9 @@ impl Linear {
                 }
                 View::Quant(data, 8, _) if cols.is_multiple_of(32) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q8_0),
                 View::Quant(data, 2, _) if cols.is_multiple_of(32) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q4_0),
+                View::Quant(data, 12, _) if cols.is_multiple_of(256) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q4K),
+                View::Quant(data, 13, _) if cols.is_multiple_of(256) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q5K),
+                View::Quant(data, 14, _) if cols.is_multiple_of(256) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q6K),
                 _ => None,
             });
             if let Some(rw) = resident.as_ref() {

@@ -147,6 +147,30 @@ fn format_tools_prompt(tools: &[Json]) -> Option<String> {
     Some(s)
 }
 
+/// Format OpenAI `response_format` (`json_object` / `json_schema`) into a strict system instruction.
+fn format_response_format_prompt(j: &Json) -> Option<(String, bool)> {
+    let rf = j.get("response_format")?;
+    match rf.get("type").and_then(Json::as_str) {
+        Some("json_object") => Some(("Respond ONLY with a single valid JSON object. Do not include markdown fences or any prose outside the JSON.".into(), true)),
+        Some("json_schema") => {
+            let schema = rf.get("json_schema").map(Json::to_compact).unwrap_or_else(|| "{}".into());
+            Some((format!("Respond ONLY with a single valid JSON value matching this JSON Schema (no markdown fences, no prose): {schema}"), true))
+        }
+        _ => None,
+    }
+}
+
+/// Strip optional ```json ... ``` markdown fences when JSON output mode is requested.
+fn clean_json_mode_text(text: &str) -> String {
+    let t = text.trim();
+    if let Some(rest) = t.strip_prefix("```json").or_else(|| t.strip_prefix("```JSON")).or_else(|| t.strip_prefix("```")) {
+        if let Some(end) = rest.rfind("```") {
+            return rest[..end].trim().to_string();
+        }
+    }
+    t.to_string()
+}
+
 /// Extract `<tool_call>{...}</tool_call>` blocks into OpenAI `tool_calls` JSON entries.
 fn extract_tool_calls(text: &str) -> Vec<Json> {
     let mut calls = Vec::new();
@@ -349,6 +373,8 @@ pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engin
 fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat: bool, line: &mut LogLine, stop: &AtomicBool, cors: &[(&str, String)], sse_started: &mut bool) -> Result<(), ApiErr> {
     check_supported_params(j)?;
     let has_tools = chat && j.get("tools").and_then(Json::as_array).is_some_and(|a| !a.is_empty());
+    let json_mode_prompt = if chat { format_response_format_prompt(j) } else { None };
+    let json_mode = json_mode_prompt.as_ref().is_some_and(|(_, on)| *on);
     let ids = if chat {
         let mut messages: Vec<Message> = j
             .get("messages")
@@ -365,6 +391,9 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
                 Message { role: m.get("role").and_then(Json::as_str).unwrap_or("user").to_string(), content }
             })
             .collect();
+        if let Some((rf_sys, _)) = json_mode_prompt {
+            messages.insert(0, Message { role: "system".into(), content: rf_sys });
+        }
         if let Some(tool_sys) = j.get("tools").and_then(Json::as_array).and_then(format_tools_prompt) {
             messages.insert(0, Message { role: "system".into(), content: tool_sys });
         }
@@ -542,6 +571,7 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
             }
         }
     } else {
+        let final_text = if json_mode { clean_json_mode_text(&final_text) } else { final_text };
         let tool_calls = if has_tools { extract_tool_calls(&final_text) } else { Vec::new() };
         let eff_finish = if !tool_calls.is_empty() { "tool_calls" } else { finish };
         let mut choice = if chat {

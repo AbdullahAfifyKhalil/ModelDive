@@ -872,13 +872,23 @@ fn run(args: &[String]) -> Result<Json> {
             let suite = arg(args, 2)?.to_string();
             let n: usize = args.get(3).and_then(|v| v.parse().ok()).unwrap_or(20);
             let from = args.get(4).cloned().unwrap_or_default();
+            let bench_json = |run: &modeldive_studio::bench::Run| {
+                obj! {
+                    "suite" => run.suite.clone(),
+                    "task" => run.task.clone(),
+                    "config" => run.config.clone(),
+                    "seconds" => run.seconds,
+                    "metrics" => Json::Array(run.metrics.iter().map(|m| Json::from(format!("{}: {}", m.name, m.show()))).collect()),
+                    "metrics_numeric" => Json::Array(run.metrics.iter().map(|m| obj! { "name" => m.name.clone(), "value" => m.value, "display" => m.show() }).collect()),
+                }
+            };
             if modeldive_studio::bench_gen::SUITES.contains(&suite.as_str()) {
                 let g = std::sync::Arc::new(modeldive_engine::gen::Gen::open(&path)?);
                 let p = modeldive_studio::jobs::Progress::default();
                 let each = |_: &modeldive_studio::bench::Sample| {};
                 let run = modeldive_studio::bench_gen::run(&g, &suite, n, &p, &each).map_err(modeldive_core::Error::new)?;
                 modeldive_studio::bench::append_history(&run);
-                return Ok(obj! { "suite" => run.suite.clone(), "task" => run.task.clone(), "config" => run.config.clone(), "seconds" => run.seconds, "metrics" => Json::Array(run.metrics.iter().map(|m| Json::from(format!("{}: {}", m.name, m.show()))).collect()) });
+                return Ok(bench_json(&run));
             }
             if modeldive_studio::bench_rec::SUITES.contains(&suite.as_str()) {
                 let r = std::sync::Arc::new(modeldive_studio::views::rec_run::open(&path).map_err(modeldive_core::Error::new)?);
@@ -886,7 +896,7 @@ fn run(args: &[String]) -> Result<Json> {
                 let each = |_: &modeldive_studio::bench::Sample| {};
                 let run = modeldive_studio::bench_rec::run(&r, &suite, n, &p, &each).map_err(modeldive_core::Error::new)?;
                 modeldive_studio::bench::append_history(&run);
-                return Ok(obj! { "suite" => run.suite.clone(), "task" => run.task.clone(), "config" => run.config.clone(), "seconds" => run.seconds, "metrics" => Json::Array(run.metrics.iter().map(|m| Json::from(format!("{}: {}", m.name, m.show()))).collect()) });
+                return Ok(bench_json(&run));
             }
             if modeldive_studio::bench_gnn::SUITES.contains(&suite.as_str()) {
                 let g = std::sync::Arc::new(modeldive_engine::gnn_load::open(&path)?);
@@ -894,7 +904,7 @@ fn run(args: &[String]) -> Result<Json> {
                 let each = |s: &modeldive_studio::bench::Sample| if !s.correct { eprintln!("✗ {} | expected {} got {}", s.prompt, s.expected, s.got) };
                 let run = modeldive_studio::bench_gnn::run(&g, &suite, n, &p, &each).map_err(modeldive_core::Error::new)?;
                 modeldive_studio::bench::append_history(&run);
-                return Ok(obj! { "suite" => run.suite.clone(), "task" => run.task.clone(), "config" => run.config.clone(), "seconds" => run.seconds, "metrics" => Json::Array(run.metrics.iter().map(|m| Json::from(format!("{}: {}", m.name, m.show()))).collect()) });
+                return Ok(bench_json(&run));
             }
             if let Ok(src) = modeldive_core::open(&path) {
                 let config = src.config();
@@ -902,7 +912,7 @@ fn run(args: &[String]) -> Result<Json> {
                 let image_suite = modeldive_studio::bench_image::CLIP_SUITES.contains(&suite.as_str()) || modeldive_studio::bench_image::VIT_SUITES.contains(&suite.as_str());
                 let p = modeldive_studio::jobs::Progress::default();
                 let each = |s: &modeldive_studio::bench::Sample| eprintln!("{} {} | expected {} got {} ({:.2})", if s.correct { "✓" } else { "✗" }, s.prompt, s.expected, s.got, s.score);
-                let report = |run: modeldive_studio::bench::Run| obj! { "suite" => run.suite.clone(), "task" => run.task.clone(), "config" => run.config.clone(), "seconds" => run.seconds, "metrics" => Json::Array(run.metrics.iter().map(|m| Json::from(format!("{}: {}", m.name, m.show()))).collect()) };
+                let report = |run: modeldive_studio::bench::Run| bench_json(&run);
                 if modeldive_studio::bench_vqa::SUITES.contains(&suite.as_str()) && modeldive_engine::vlm::supports(&config) {
                     let vlm = std::sync::Arc::new(modeldive_engine::vlm::open(&path)?);
                     let each = |s: &modeldive_studio::bench::Sample| eprintln!("{:.2} | {} | got {} | ref {}", s.score, s.prompt.chars().take(60).collect::<String>(), s.got, s.expected);

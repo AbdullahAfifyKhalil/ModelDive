@@ -260,6 +260,9 @@ pub enum WeightKind {
     BF16,
     Q8_0,
     Q4_0,
+    Q4K,
+    Q5K,
+    Q6K,
 }
 
 /// Opaque handle to a weight matrix kept resident on the GPU and freed on `Drop`.
@@ -267,7 +270,7 @@ pub struct ResidentWeights {
     #[cfg(target_os = "macos")]
     inner: metal::ResidentBuf,
     #[cfg(not(target_os = "macos"))]
-    _unused: WeightKind,
+    inner: cuda::ResidentBuf,
 }
 
 /// Upload a weight tensor once to persistent GPU memory (capped at 4 GiB total resident budget).
@@ -281,13 +284,12 @@ pub fn upload_weights(bytes: &[u8], kind: WeightKind) -> Option<ResidentWeights>
     }
     #[cfg(not(target_os = "macos"))]
     {
-        let _ = kind;
-        None
+        cuda::upload_weights(bytes, kind).map(|inner| ResidentWeights { inner })
     }
 }
 
 /// Compute `C[m, n] = A[m, k] · W[n, k]ᵀ` directly on persistent GPU weights (supports both
-/// single-token decode `m = 1` and multi-token prefill `m > 1` for F32/F16/BF16/Q8_0/Q4_0).
+/// single-token decode `m = 1` and multi-token prefill `m > 1`).
 pub fn matmul_resident(m: usize, n: usize, k: usize, a: &[f32], w: &ResidentWeights, c: &mut [f32]) -> bool {
     if gpu_disabled() || m == 0 || n == 0 || k == 0 {
         return false;
@@ -304,8 +306,7 @@ pub fn matmul_resident(m: usize, n: usize, k: usize, a: &[f32], w: &ResidentWeig
     }
     #[cfg(not(target_os = "macos"))]
     {
-        let _ = (a, w, c);
-        false
+        cuda::matmul_resident(m, n, k, &a[..a_req], &w.inner, &mut c[..c_req])
     }
 }
 
@@ -804,6 +805,141 @@ kernel void mv_q4_0(
     sum = simd_sum(sum);
     if (tid == 0u) c[row_a * n + row_w] = sum;
 }
+
+inline void scale_min_k4(uint j, device const uchar* sc, thread float& out_s, thread float& out_m) {
+    if (j < 4u) {
+        out_s = float(sc[j] & 63u);
+        out_m = float(sc[j + 4u] & 63u);
+    } else {
+        out_s = float((sc[j + 4u] & 0x0Fu) | ((sc[j - 4u] >> 6u) << 4u));
+        out_m = float((sc[j + 4u] >> 4u) | ((sc[j] >> 6u) << 4u));
+    }
+}
+
+kernel void mv_q4_k(
+    device const float* a [[buffer(0)]],
+    device const uchar* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    uint nb = k >> 8u;
+    device const float* ax = a + row_a * k;
+    float sum = 0.0f;
+    for (uint bi = 0u; bi < nb; ++bi) {
+        device const uchar* blk = w + (row_w * nb + bi) * 144u;
+        float d = float(as_type<half>(ushort(blk[0]) | (ushort(blk[1]) << 8u)));
+        float dmin = float(as_type<half>(ushort(blk[2]) | (ushort(blk[3]) << 8u)));
+        device const uchar* scales = blk + 4u;
+        device const uchar* qs = blk + 16u;
+        for (uint step = 0u; step < 4u; ++step) {
+            uchar qv = qs[step * 32u + tid];
+            float lo = float(qv & 0x0Fu);
+            float hi = float(qv >> 4u);
+            float sc1, m1, sc2, m2;
+            scale_min_k4(step * 2u, scales, sc1, m1);
+            scale_min_k4(step * 2u + 1u, scales, sc2, m2);
+            uint base = bi * 256u + step * 64u;
+            sum += ax[base + tid] * (d * sc1 * lo - dmin * m1);
+            sum += ax[base + 32u + tid] * (d * sc2 * hi - dmin * m2);
+        }
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+kernel void mv_q5_k(
+    device const float* a [[buffer(0)]],
+    device const uchar* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    uint nb = k >> 8u;
+    device const float* ax = a + row_a * k;
+    float sum = 0.0f;
+    for (uint bi = 0u; bi < nb; ++bi) {
+        device const uchar* blk = w + (row_w * nb + bi) * 176u;
+        float d = float(as_type<half>(ushort(blk[0]) | (ushort(blk[1]) << 8u)));
+        float dmin = float(as_type<half>(ushort(blk[2]) | (ushort(blk[3]) << 8u)));
+        device const uchar* scales = blk + 4u;
+        device const uchar* qh = blk + 16u;
+        device const uchar* qs = blk + 48u;
+        uchar qhb = qh[tid];
+        uint u1 = 1u;
+        uint u2 = 2u;
+        for (uint step = 0u; step < 4u; ++step) {
+            uchar qv = qs[step * 32u + tid];
+            float lo = float((qv & 0x0Fu) + ((qhb & u1) != 0u ? 16u : 0u));
+            float hi = float((qv >> 4u) + ((qhb & u2) != 0u ? 16u : 0u));
+            float sc1, m1, sc2, m2;
+            scale_min_k4(step * 2u, scales, sc1, m1);
+            scale_min_k4(step * 2u + 1u, scales, sc2, m2);
+            uint base = bi * 256u + step * 64u;
+            sum += ax[base + tid] * (d * sc1 * lo - dmin * m1);
+            sum += ax[base + 32u + tid] * (d * sc2 * hi - dmin * m2);
+            u1 <<= 2u;
+            u2 <<= 2u;
+        }
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+kernel void mv_q6_k(
+    device const float* a [[buffer(0)]],
+    device const uchar* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    uint nb = k >> 8u;
+    device const float* ax = a + row_a * k;
+    uint is_hi16 = tid >> 4u;
+    float sum = 0.0f;
+    for (uint bi = 0u; bi < nb; ++bi) {
+        device const uchar* blk = w + (row_w * nb + bi) * 210u;
+        float d = float(as_type<half>(ushort(blk[208]) | (ushort(blk[209]) << 8u)));
+        for (uint h = 0u; h < 2u; ++h) {
+            device const uchar* ql = blk + h * 64u;
+            device const uchar* qh = blk + 128u + h * 32u;
+            device const uchar* sc = blk + 192u + h * 8u;
+            uchar qhb = qh[tid];
+            int q1 = int((ql[tid] & 0x0Fu) | ((qhb & 3u) << 4u)) - 32;
+            int q2 = int((ql[tid + 32u] & 0x0Fu) | (((qhb >> 2u) & 3u) << 4u)) - 32;
+            int q3 = int((ql[tid] >> 4u) | (((qhb >> 4u) & 3u) << 4u)) - 32;
+            int q4 = int((ql[tid + 32u] >> 4u) | (((qhb >> 6u) & 3u) << 4u)) - 32;
+            float s1 = float(as_type<char>(sc[0u + is_hi16]));
+            float s2 = float(as_type<char>(sc[2u + is_hi16]));
+            float s3 = float(as_type<char>(sc[4u + is_hi16]));
+            float s4 = float(as_type<char>(sc[6u + is_hi16]));
+            uint base = bi * 256u + h * 128u;
+            sum += d * (
+                s1 * float(q1) * ax[base + tid] +
+                s2 * float(q2) * ax[base + 32u + tid] +
+                s3 * float(q3) * ax[base + 64u + tid] +
+                s4 * float(q4) * ax[base + 96u + tid]
+            );
+        }
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
 "#;
 
     struct ComputePipelines {
@@ -812,6 +948,9 @@ kernel void mv_q4_0(
         bf16: Id,
         q8_0: Id,
         q4_0: Id,
+        q4_k: Id,
+        q5_k: Id,
+        q6_k: Id,
         sel_compute_enc: Sel,
         sel_set_pso: Sel,
         sel_set_buf: Sel,
@@ -863,6 +1002,9 @@ kernel void mv_q4_0(
                     bf16: build(c"mv_bf16")?,
                     q8_0: build(c"mv_q8_0")?,
                     q4_0: build(c"mv_q4_0")?,
+                    q4_k: build(c"mv_q4_k")?,
+                    q5_k: build(c"mv_q5_k")?,
+                    q6_k: build(c"mv_q6_k")?,
                     sel_compute_enc: sel_registerName(c"computeCommandEncoder".as_ptr()),
                     sel_set_pso: sel_registerName(c"setComputePipelineState:".as_ptr()),
                     sel_set_buf: sel_registerName(c"setBuffer:offset:atIndex:".as_ptr()),
@@ -933,6 +1075,9 @@ kernel void mv_q4_0(
         if matches!(w.kind, WeightKind::Q8_0 | WeightKind::Q4_0) && !k.is_multiple_of(32) {
             return false;
         }
+        if matches!(w.kind, WeightKind::Q4K | WeightKind::Q5K | WeightKind::Q6K) && !k.is_multiple_of(256) {
+            return false;
+        }
         let (Some(a_bytes), Some(c_bytes)) = (a.len().checked_mul(4), c.len().checked_mul(4)) else {
             return false;
         };
@@ -942,6 +1087,9 @@ kernel void mv_q4_0(
             WeightKind::BF16 => pipes.bf16,
             WeightKind::Q8_0 => pipes.q8_0,
             WeightKind::Q4_0 => pipes.q4_0,
+            WeightKind::Q4K => pipes.q4_k,
+            WeightKind::Q5K => pipes.q5_k,
+            WeightKind::Q6K => pipes.q6_k,
         };
         let mut scratch = ctx.scratch.lock().unwrap_or_else(|e| e.into_inner());
         unsafe {
@@ -1612,333 +1760,102 @@ mod cuda {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Persistent Metal resident weight buffers + fused simdgroup compute kernels (F32/F16/BF16/Q8_0/Q4_0)
+    // Persistent CUDA VRAM weight residency (avoids H2D weight copies on every GEMM)
     // ---------------------------------------------------------------------------------------------
 
     use std::sync::atomic::{AtomicUsize, Ordering};
     use super::WeightKind;
 
-    /// Cap total persistent resident Metal weight memory at 4 GiB so multi-model sessions don't OOM.
-    const MAX_RESIDENT_BYTES: usize = 4 * 1024 * 1024 * 1024;
-    static RESIDENT_BYTES: AtomicUsize = AtomicUsize::new(0);
-
-    #[repr(C)]
-    #[derive(Clone, Copy)]
-    struct MtlSize {
-        width: usize,
-        height: usize,
-        depth: usize,
-    }
-
-    const MSL_KERNELS: &str = r#"
-#include <metal_stdlib>
-using namespace metal;
-
-kernel void mv_f32(
-    device const float* a [[buffer(0)]],
-    device const float* w [[buffer(1)]],
-    device float* c [[buffer(2)]],
-    constant uint* dims [[buffer(3)]],
-    uint2 tgid [[threadgroup_position_in_grid]],
-    uint tid [[thread_index_in_threadgroup]])
-{
-    uint row_w = tgid.x;
-    uint row_a = tgid.y;
-    uint n = dims[1];
-    uint k = dims[2];
-    device const float* ax = a + row_a * k;
-    device const float* wx = w + row_w * k;
-    float sum = 0.0f;
-    for (uint i = tid; i < k; i += 32u) {
-        sum += ax[i] * wx[i];
-    }
-    sum = simd_sum(sum);
-    if (tid == 0u) c[row_a * n + row_w] = sum;
-}
-
-kernel void mv_f16(
-    device const float* a [[buffer(0)]],
-    device const half* w [[buffer(1)]],
-    device float* c [[buffer(2)]],
-    constant uint* dims [[buffer(3)]],
-    uint2 tgid [[threadgroup_position_in_grid]],
-    uint tid [[thread_index_in_threadgroup]])
-{
-    uint row_w = tgid.x;
-    uint row_a = tgid.y;
-    uint n = dims[1];
-    uint k = dims[2];
-    device const float* ax = a + row_a * k;
-    device const half* wx = w + row_w * k;
-    float sum = 0.0f;
-    for (uint i = tid; i < k; i += 32u) {
-        sum += ax[i] * float(wx[i]);
-    }
-    sum = simd_sum(sum);
-    if (tid == 0u) c[row_a * n + row_w] = sum;
-}
-
-kernel void mv_bf16(
-    device const float* a [[buffer(0)]],
-    device const ushort* w [[buffer(1)]],
-    device float* c [[buffer(2)]],
-    constant uint* dims [[buffer(3)]],
-    uint2 tgid [[threadgroup_position_in_grid]],
-    uint tid [[thread_index_in_threadgroup]])
-{
-    uint row_w = tgid.x;
-    uint row_a = tgid.y;
-    uint n = dims[1];
-    uint k = dims[2];
-    device const float* ax = a + row_a * k;
-    device const ushort* wx = w + row_w * k;
-    float sum = 0.0f;
-    for (uint i = tid; i < k; i += 32u) {
-        float wv = as_type<float>(uint(wx[i]) << 16u);
-        sum += ax[i] * wv;
-    }
-    sum = simd_sum(sum);
-    if (tid == 0u) c[row_a * n + row_w] = sum;
-}
-
-kernel void mv_q8_0(
-    device const float* a [[buffer(0)]],
-    device const uchar* w [[buffer(1)]],
-    device float* c [[buffer(2)]],
-    constant uint* dims [[buffer(3)]],
-    uint2 tgid [[threadgroup_position_in_grid]],
-    uint tid [[thread_index_in_threadgroup]])
-{
-    uint row_w = tgid.x;
-    uint row_a = tgid.y;
-    uint n = dims[1];
-    uint k = dims[2];
-    uint nb = k >> 5u;
-    device const float* ax = a + row_a * k;
-    float sum = 0.0f;
-    for (uint b = 0u; b < nb; ++b) {
-        uint off = (row_w * nb + b) * 34u;
-        half d = as_type<half>(ushort(w[off]) | (ushort(w[off + 1u]) << 8u));
-        char q = as_type<char>(w[off + 2u + tid]);
-        sum += ax[(b << 5u) + tid] * (float(d) * float(q));
-    }
-    sum = simd_sum(sum);
-    if (tid == 0u) c[row_a * n + row_w] = sum;
-}
-
-kernel void mv_q4_0(
-    device const float* a [[buffer(0)]],
-    device const uchar* w [[buffer(1)]],
-    device float* c [[buffer(2)]],
-    constant uint* dims [[buffer(3)]],
-    uint2 tgid [[threadgroup_position_in_grid]],
-    uint tid [[thread_index_in_threadgroup]])
-{
-    uint row_w = tgid.x;
-    uint row_a = tgid.y;
-    uint n = dims[1];
-    uint k = dims[2];
-    uint nb = k >> 5u;
-    device const float* ax = a + row_a * k;
-    float sum = 0.0f;
-    for (uint b = 0u; b < nb; ++b) {
-        uint off = (row_w * nb + b) * 18u;
-        half d = as_type<half>(ushort(w[off]) | (ushort(w[off + 1u]) << 8u));
-        uchar bv = w[off + 2u + (tid & 15u)];
-        int q = (tid < 16u) ? (int(bv & 0x0Fu) - 8) : (int(bv >> 4u) - 8);
-        sum += ax[(b << 5u) + tid] * (float(d) * float(q));
-    }
-    sum = simd_sum(sum);
-    if (tid == 0u) c[row_a * n + row_w] = sum;
-}
-"#;
-
-    struct ComputePipelines {
-        f32: Id,
-        f16: Id,
-        bf16: Id,
-        q8_0: Id,
-        q4_0: Id,
-        sel_compute_enc: Sel,
-        sel_set_pso: Sel,
-        sel_set_buf: Sel,
-        sel_set_bytes: Sel,
-        sel_dispatch: Sel,
-        sel_end_enc: Sel,
-    }
-    unsafe impl Send for ComputePipelines {}
-    unsafe impl Sync for ComputePipelines {}
-
-    fn pipelines() -> Option<&'static ComputePipelines> {
-        static PIPES: OnceLock<Option<ComputePipelines>> = OnceLock::new();
-        PIPES
-            .get_or_init(|| unsafe {
-                let ctx = context()?;
-                let _pool = AutoreleasePool::new();
-                let ns_str_cls = objc_getClass(c"NSString".as_ptr());
-                if ns_str_cls.is_null() {
-                    return None;
-                }
-                let sel_str_utf8 = sel_registerName(c"stringWithUTF8String:".as_ptr());
-                let f_str: unsafe extern "C" fn(Id, Sel, *const c_char) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
-                let src_c = std::ffi::CString::new(MSL_KERNELS).ok()?;
-                let ns_src = f_str(ns_str_cls, sel_str_utf8, src_c.as_ptr());
-                if ns_src.is_null() {
-                    return None;
-                }
-                let sel_new_lib = sel_registerName(c"newLibraryWithSource:options:error:".as_ptr());
-                let mut err: Id = std::ptr::null_mut();
-                let f_lib: unsafe extern "C" fn(Id, Sel, Id, Id, *mut Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
-                let lib = OwnedObj::new(f_lib(ctx.device, sel_new_lib, ns_src, std::ptr::null_mut(), &mut err), ctx.sel_release)?;
-
-                let sel_new_fn = sel_registerName(c"newFunctionWithName:".as_ptr());
-                let sel_new_pso = sel_registerName(c"newComputePipelineStateWithFunction:error:".as_ptr());
-                let f_fn: unsafe extern "C" fn(Id, Sel, Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
-                let f_pso: unsafe extern "C" fn(Id, Sel, Id, *mut Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
-
-                let build = |name: &std::ffi::CStr| -> Option<Id> {
-                    let ns_name = f_str(ns_str_cls, sel_str_utf8, name.as_ptr());
-                    let func = OwnedObj::new(f_fn(lib.ptr, sel_new_fn, ns_name), ctx.sel_release)?;
-                    let mut perr: Id = std::ptr::null_mut();
-                    let pso = f_pso(ctx.device, sel_new_pso, func.ptr, &mut perr);
-                    if pso.is_null() { None } else { Some(pso) }
-                };
-
-                Some(ComputePipelines {
-                    f32: build(c"mv_f32")?,
-                    f16: build(c"mv_f16")?,
-                    bf16: build(c"mv_bf16")?,
-                    q8_0: build(c"mv_q8_0")?,
-                    q4_0: build(c"mv_q4_0")?,
-                    sel_compute_enc: sel_registerName(c"computeCommandEncoder".as_ptr()),
-                    sel_set_pso: sel_registerName(c"setComputePipelineState:".as_ptr()),
-                    sel_set_buf: sel_registerName(c"setBuffer:offset:atIndex:".as_ptr()),
-                    sel_set_bytes: sel_registerName(c"setBytes:length:atIndex:".as_ptr()),
-                    sel_dispatch: sel_registerName(c"dispatchThreadgroups:threadsPerThreadgroup:".as_ptr()),
-                    sel_end_enc: sel_registerName(c"endEncoding".as_ptr()),
-                })
-            })
-            .as_ref()
-    }
+    const MAX_CUDA_RESIDENT_BYTES: usize = 4 * 1024 * 1024 * 1024;
+    static CUDA_RESIDENT_BYTES: AtomicUsize = AtomicUsize::new(0);
 
     pub struct ResidentBuf {
-        buf: Id,
+        d_ptr: *mut c_void,
         bytes: usize,
-        kind: WeightKind,
-        sel_release: Sel,
+        cuda_free: CudaFreeFn,
     }
     unsafe impl Send for ResidentBuf {}
     unsafe impl Sync for ResidentBuf {}
 
     impl Drop for ResidentBuf {
         fn drop(&mut self) {
-            if !self.buf.is_null() {
-                RESIDENT_BYTES.fetch_sub(self.bytes, Ordering::Relaxed);
+            if !self.d_ptr.is_null() {
+                CUDA_RESIDENT_BYTES.fetch_sub(self.bytes, Ordering::Relaxed);
                 unsafe {
-                    let f: unsafe extern "C" fn(Id, Sel) = std::mem::transmute(objc_msgSend as *const c_void);
-                    f(self.buf, self.sel_release);
+                    let _ = (self.cuda_free)(self.d_ptr);
                 }
             }
         }
     }
 
     pub fn upload_weights(bytes: &[u8], kind: WeightKind) -> Option<ResidentBuf> {
-        let ctx = context()?;
-        let _ = pipelines()?;
-        let len = bytes.len();
-        if len == 0 {
+        if kind != WeightKind::F32 || bytes.is_empty() {
             return None;
         }
-        let alloc_bytes = len.checked_add(4095).map_or(len, |v| v & !4095);
-        let prev = RESIDENT_BYTES.fetch_add(alloc_bytes, Ordering::Relaxed);
-        if prev.saturating_add(alloc_bytes) > MAX_RESIDENT_BYTES {
-            RESIDENT_BYTES.fetch_sub(alloc_bytes, Ordering::Relaxed);
+        let ctx = context()?;
+        let len = bytes.len();
+        let prev = CUDA_RESIDENT_BYTES.fetch_add(len, Ordering::Relaxed);
+        if prev.saturating_add(len) > MAX_CUDA_RESIDENT_BYTES {
+            CUDA_RESIDENT_BYTES.fetch_sub(len, Ordering::Relaxed);
             return None;
         }
         unsafe {
-            let _pool = AutoreleasePool::new();
-            let f_new: unsafe extern "C" fn(Id, Sel, usize, usize) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
-            let buf = f_new(ctx.device, ctx.sel_new_buf, alloc_bytes, MTL_RESOURCE_STORAGE_MODE_SHARED);
-            if buf.is_null() {
-                RESIDENT_BYTES.fetch_sub(alloc_bytes, Ordering::Relaxed);
+            let mut d_ptr: *mut c_void = std::ptr::null_mut();
+            if (ctx.cuda_malloc)(&mut d_ptr, len) != CUDA_SUCCESS || d_ptr.is_null() {
+                CUDA_RESIDENT_BYTES.fetch_sub(len, Ordering::Relaxed);
                 return None;
             }
-            let ptr = ctx.buffer_contents(buf) as *mut u8;
-            if ptr.is_null() {
-                ctx.release(buf);
-                RESIDENT_BYTES.fetch_sub(alloc_bytes, Ordering::Relaxed);
+            if (ctx.cuda_memcpy)(d_ptr, bytes.as_ptr() as *const c_void, len, CUDA_MEMCPY_HOST_TO_DEVICE) != CUDA_SUCCESS {
+                let _ = (ctx.cuda_free)(d_ptr);
+                CUDA_RESIDENT_BYTES.fetch_sub(len, Ordering::Relaxed);
                 return None;
             }
-            std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, len);
-            Some(ResidentBuf { buf, bytes: alloc_bytes, kind, sel_release: ctx.sel_release })
+            Some(ResidentBuf { d_ptr, bytes: len, cuda_free: ctx.cuda_free })
         }
     }
 
     pub fn matmul_resident(m: usize, n: usize, k: usize, a: &[f32], w: &ResidentBuf, c: &mut [f32]) -> bool {
         let Some(ctx) = context() else { return false };
-        let Some(pipes) = pipelines() else { return false };
-        if matches!(w.kind, WeightKind::Q8_0 | WeightKind::Q4_0) && !k.is_multiple_of(32) {
+        if m > c_int::MAX as usize || n > c_int::MAX as usize || k > c_int::MAX as usize {
             return false;
         }
         let (Some(a_bytes), Some(c_bytes)) = (a.len().checked_mul(4), c.len().checked_mul(4)) else {
             return false;
         };
-        let pso = match w.kind {
-            WeightKind::F32 => pipes.f32,
-            WeightKind::F16 => pipes.f16,
-            WeightKind::BF16 => pipes.bf16,
-            WeightKind::Q8_0 => pipes.q8_0,
-            WeightKind::Q4_0 => pipes.q4_0,
-        };
-        let mut scratch = ctx.scratch.lock().unwrap_or_else(|e| e.into_inner());
+        let mut st = ctx.state.lock().unwrap_or_else(|e| e.into_inner());
         unsafe {
-            let _pool = AutoreleasePool::new();
             let mut run = || -> bool {
-                let Some(buf_a) = ctx.ensure_shared_buffer(&mut scratch.buf_a, a_bytes) else { return false };
-                let Some(buf_c) = ctx.ensure_shared_buffer(&mut scratch.buf_c, c_bytes) else { return false };
-                let ptr_a = ctx.buffer_contents(buf_a) as *mut f32;
-                let ptr_c = ctx.buffer_contents(buf_c) as *mut f32;
-                if ptr_a.is_null() || ptr_c.is_null() {
+                let Some(d_a) = ctx.ensure_dev_buf(&mut st.d_a, a_bytes) else { return false };
+                let Some(d_c) = ctx.ensure_dev_buf(&mut st.d_c, c_bytes) else { return false };
+                if (ctx.cuda_memcpy)(d_a, a.as_ptr() as *const c_void, a_bytes, CUDA_MEMCPY_HOST_TO_DEVICE) != CUDA_SUCCESS {
                     return false;
                 }
-                std::ptr::copy_nonoverlapping(a.as_ptr(), ptr_a, a.len());
-
-                let f_cmd: unsafe extern "C" fn(Id, Sel) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
-                let cmd = f_cmd(ctx.queue, ctx.sel_cmd_buf);
-                if cmd.is_null() {
+                let alpha = 1.0f32;
+                let beta = 0.0f32;
+                let status = (ctx.cublas_sgemm)(
+                    st.handle,
+                    CUBLAS_OP_T,
+                    CUBLAS_OP_N,
+                    n as c_int,
+                    m as c_int,
+                    k as c_int,
+                    &alpha,
+                    w.d_ptr as *const f32,
+                    k as c_int,
+                    d_a as *const f32,
+                    k as c_int,
+                    &beta,
+                    d_c as *mut f32,
+                    n as c_int,
+                );
+                if status != CUBLAS_STATUS_SUCCESS {
                     return false;
                 }
-                let enc = f_cmd(cmd, pipes.sel_compute_enc);
-                if enc.is_null() {
-                    return false;
-                }
-                let f_set_pso: unsafe extern "C" fn(Id, Sel, Id) = std::mem::transmute(objc_msgSend as *const c_void);
-                let f_set_buf: unsafe extern "C" fn(Id, Sel, Id, usize, usize) = std::mem::transmute(objc_msgSend as *const c_void);
-                let f_set_bytes: unsafe extern "C" fn(Id, Sel, *const c_void, usize, usize) = std::mem::transmute(objc_msgSend as *const c_void);
-                let f_dispatch: unsafe extern "C" fn(Id, Sel, MtlSize, MtlSize) = std::mem::transmute(objc_msgSend as *const c_void);
-                let f_void: unsafe extern "C" fn(Id, Sel) = std::mem::transmute(objc_msgSend as *const c_void);
-
-                let dims: [u32; 4] = [m as u32, n as u32, k as u32, 0];
-                f_set_pso(enc, pipes.sel_set_pso, pso);
-                f_set_buf(enc, pipes.sel_set_buf, buf_a, 0, 0);
-                f_set_buf(enc, pipes.sel_set_buf, w.buf, 0, 1);
-                f_set_buf(enc, pipes.sel_set_buf, buf_c, 0, 2);
-                f_set_bytes(enc, pipes.sel_set_bytes, dims.as_ptr() as *const c_void, 16, 3);
-                f_dispatch(enc, pipes.sel_dispatch, MtlSize { width: n, height: m, depth: 1 }, MtlSize { width: 32, height: 1, depth: 1 });
-                f_void(enc, pipes.sel_end_enc);
-                f_void(cmd, ctx.sel_commit);
-                f_void(cmd, ctx.sel_wait);
-
-                let f_status: unsafe extern "C" fn(Id, Sel) -> usize = std::mem::transmute(objc_msgSend as *const c_void);
-                if f_status(cmd, ctx.sel_status) != MTL_COMMAND_BUFFER_STATUS_COMPLETED {
-                    return false;
-                }
-                std::ptr::copy_nonoverlapping(ptr_c, c.as_mut_ptr(), c.len());
-                true
+                (ctx.cuda_memcpy)(c.as_mut_ptr() as *mut c_void, d_c as *const c_void, c_bytes, CUDA_MEMCPY_DEVICE_TO_HOST) == CUDA_SUCCESS
             };
             let ok = run();
-            ctx.trim_slot(&mut scratch.buf_a);
-            ctx.trim_slot(&mut scratch.buf_c);
+            ctx.trim_slot(&mut st.d_a);
+            ctx.trim_slot(&mut st.d_c);
             ok
         }
     }
@@ -2302,6 +2219,77 @@ mod tests {
             assert!(matmul_resident(m, n, k, &a, &rw, &mut c));
             let err = c.iter().zip(&want_q4).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
             assert!(err <= 1e-3, "resident Q4_0 max err {err}");
+        }
+
+        // Q4_K (type 12, 144 bytes / 256 elems) & Q6_K (type 14, 210 bytes / 256 elems)
+        let (mk, nk, kk) = (2, 16, 256);
+        let ak = fill_pseudo_random(mk * kk, 0x5555_6666);
+        let mut q4k_bytes = vec![0u8; nk * 144];
+        for r in 0..nk {
+            let blk = &mut q4k_bytes[r * 144..(r + 1) * 144];
+            blk[0..2].copy_from_slice(&0x3400u16.to_le_bytes()); // d = 0.25
+            blk[2..4].copy_from_slice(&0x3000u16.to_le_bytes()); // dmin = 0.125
+            for i in 0..12 {
+                blk[4 + i] = ((r * 7 + i * 13 + 5) & 0x3F) as u8;
+            }
+            for i in 0..128 {
+                blk[16 + i] = ((r * 3 + i * 11) & 0xFF) as u8;
+            }
+        }
+        let mut q4k_f32 = Vec::new();
+        modeldive_core::readers::quant::decode(12, &q4k_bytes, &mut q4k_f32);
+        let want_q4k = scalar_sgemm_nt(mk, nk, kk, &ak, &q4k_f32);
+        if let Some(rw) = upload_weights(&q4k_bytes, WeightKind::Q4K) {
+            let mut c = vec![0.0f32; mk * nk];
+            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
+            let err = c.iter().zip(&want_q4k).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+            assert!(err <= 1e-2, "resident Q4_K max err {err}");
+        }
+
+        let mut q5k_bytes = vec![0u8; nk * 176];
+        for r in 0..nk {
+            let blk = &mut q5k_bytes[r * 176..(r + 1) * 176];
+            blk[0..2].copy_from_slice(&0x3400u16.to_le_bytes()); // d = 0.25
+            blk[2..4].copy_from_slice(&0x3000u16.to_le_bytes()); // dmin = 0.125
+            for i in 0..12 {
+                blk[4 + i] = ((r * 7 + i * 13 + 5) & 0x3F) as u8;
+            }
+            for i in 0..32 {
+                blk[16 + i] = ((r * 19 + i * 7) & 0xFF) as u8;
+            }
+            for i in 0..128 {
+                blk[48 + i] = ((r * 3 + i * 11) & 0xFF) as u8;
+            }
+        }
+        let mut q5k_f32 = Vec::new();
+        modeldive_core::readers::quant::decode(13, &q5k_bytes, &mut q5k_f32);
+        let want_q5k = scalar_sgemm_nt(mk, nk, kk, &ak, &q5k_f32);
+        if let Some(rw) = upload_weights(&q5k_bytes, WeightKind::Q5K) {
+            let mut c = vec![0.0f32; mk * nk];
+            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
+            let err = c.iter().zip(&want_q5k).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+            assert!(err <= 1e-2, "resident Q5_K max err {err}");
+        }
+
+        let mut q6k_bytes = vec![0u8; nk * 210];
+        for r in 0..nk {
+            let blk = &mut q6k_bytes[r * 210..(r + 1) * 210];
+            for i in 0..192 {
+                blk[i] = ((r * 5 + i * 17) & 0xFF) as u8;
+            }
+            for i in 0..16 {
+                blk[192 + i] = (((r + i) % 9) as i8 - 4) as u8;
+            }
+            blk[208..210].copy_from_slice(&0x3400u16.to_le_bytes()); // d = 0.25
+        }
+        let mut q6k_f32 = Vec::new();
+        modeldive_core::readers::quant::decode(14, &q6k_bytes, &mut q6k_f32);
+        let want_q6k = scalar_sgemm_nt(mk, nk, kk, &ak, &q6k_f32);
+        if let Some(rw) = upload_weights(&q6k_bytes, WeightKind::Q6K) {
+            let mut c = vec![0.0f32; mk * nk];
+            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
+            let err = c.iter().zip(&want_q6k).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+            assert!(err <= 1e-2, "resident Q6_K max err {err}");
         }
     }
 }

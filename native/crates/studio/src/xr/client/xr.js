@@ -288,8 +288,14 @@
      ` + LIGHT + `
      void main() {
        vec3 N = normalize(vNor);
+       vec3 Nf = gl_FrontFacing ? N : -N;
        float wv = exp(-pow((vLy - uWave) / 0.06, 2.0));
-       vec3 c = shade(vCol.rgb, gl_FrontFacing ? N : -N, vWorld, 0.42, 0.15, vEmit * 1.6 + vGlow * 1.4 + wv * 2.2, vDist);
+       float scan = pow(max(0.0, sin(vLy * 7.5 - uTime * 1.35)), 16.0) * 0.22;
+       vec3 V = normalize(uEye - vWorld);
+       float edgeRim = pow(1.0 - max(dot(Nf, V), 0.0), 3.2);
+       vec3 holoTint = mix(vec3(0.22, 0.74, 0.98), vec3(0.55, 0.50, 1.0), clamp(vLy * 0.6 + 0.3, 0.0, 1.0));
+       vec3 base = mix(vCol.rgb, holoTint, edgeRim * 0.32 + scan * 0.45);
+       vec3 c = shade(base, Nf, vWorld, 0.34, 0.24, vEmit * 1.6 + vGlow * 1.5 + wv * 2.2 + scan * 0.45 + edgeRim * 0.22, vDist);
        o = vec4(c, max(vCol.a + wv * 0.4, vGlow));
      }`
   );
@@ -1079,6 +1085,8 @@
     if (offs.dirty) uploadOffsets();
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, offs.tex); gl.activeTexture(gl.TEXTURE0);
     const model = modelMatrix();
+    const time = performance.now() / 1000, tone = post.active ? 0 : 1;
+    if (S.session && S.mode !== 'immersive-ar') drawObservatory(proj, view, time);
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -1086,9 +1094,8 @@
     gl.uniformMatrix4fv(meshProg.u.uProj, false, proj);
     gl.uniformMatrix4fv(meshProg.u.uView, false, view);
     gl.uniformMatrix4fv(meshProg.u.uModel, false, model);
-    const fog = S.mode === 'immersive-ar' ? [0, 0, 0, 1e6] : [...BG(), Math.max(1, S.session ? Math.max(6, place.scale * 2.5) : orbit.dist * (hall.on ? (S.lightTheme ? 3 : 1.9) : 1))];
+    const fog = S.mode === 'immersive-ar' ? [0, 0, 0, 1e6] : [...BG(), Math.max(1, S.session ? Math.max(14, place.scale * 4.0) : orbit.dist * (hall.on ? (S.lightTheme ? 3 : 1.9) : 1))];
     const eye = M.invert(view); const eyeP = [eye[12], eye[13], eye[14]];
-    const time = performance.now() / 1000, tone = post.active ? 0 : 1;
     gl.uniform3fv(meshProg.u.uLight, S.light ? S.light.dir : [0, 0, 0]); gl.uniform3fv(meshProg.u.uLightCol, S.light ? S.light.col : [0, 0, 0]);
     gl.uniform4fv(meshProg.u.uFog, fog); gl.uniform3fv(meshProg.u.uEye, eyeP); gl.uniform1f(meshProg.u.uTone, tone); gl.uniform1f(meshProg.u.uTime, time);
     gl.uniform1f(meshProg.u.uMorph, Math.min(1, (performance.now() - morph.start) / 350));
@@ -1154,11 +1161,41 @@
   }
 
   function grid() {
+    // Grounded holographic pedestal & orbital telemetry rings locking the model to the VR deck.
     const out = [];
-    for (let i = -5; i <= 5; i++) {
-      out.push(i * 0.5, 0, -2.5, 0.3, 0.35, 0.42, 0.5, i * 0.5, 0, 2.5, 0.3, 0.35, 0.42, 0.5);
-      out.push(-2.5, 0, i * 0.5, 0.3, 0.35, 0.42, 0.5, 2.5, 0, i * 0.5, 0.3, 0.35, 0.42, 0.5);
+    const t = performance.now() / 1000;
+    const cx = place.pos[0], cy = Math.max(0.08, place.pos[1]), cz = place.pos[2];
+    const rBase = Math.max(0.55, Math.min(1.6, radius() * place.scale * 0.65));
+    const rTop = rBase * 0.58;
+    const ring = (x, y, z, r, segs, col, rot) => {
+      for (let i = 0; i < segs; i++) {
+        const a0 = rot + i / segs * TAU, a1 = rot + (i + 1) / segs * TAU;
+        out.push(x + Math.cos(a0) * r, y, z + Math.sin(a0) * r, ...col, x + Math.cos(a1) * r, y, z + Math.sin(a1) * r, ...col);
+      }
+    };
+    const cyan = [0.22, 0.78, 1.0, 0.72], indigo = [0.52, 0.54, 1.0, 0.48], dim = [0.22, 0.72, 1.0, 0.25];
+    // Locked floor pedestal rings
+    ring(cx, 0.012, cz, rBase, 48, cyan, 0);
+    ring(cx, 0.014, cz, rBase * 0.78, 32, indigo, t * 0.12);
+    ring(cx, 0.016, cz, rBase * 1.28, 64, dim, -t * 0.05);
+    // 8 architectural light-struts linking the floor stage up to the model collar
+    const collarY = Math.min(cy, 0.42);
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * TAU;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      out.push(cx + ca * rBase, 0.012, cz + sa * rBase, 0.22, 0.78, 1.0, 0.42, cx + ca * rTop, collarY, cz + sa * rTop, 0.52, 0.56, 1.0, 0.16);
     }
+    // Slowly counter-rotating holographic telemetry rings around the model
+    const midY = cy + Math.max(0.4, radius() * place.scale * 0.45);
+    ring(cx, collarY, cz, rTop, 32, [0.32, 0.84, 1.0, 0.45], -t * 0.18);
+    for (let i = 0; i < 24; i++) {
+      const a = t * 0.08 + i / 24 * TAU;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const r0 = rBase * 1.04, r1 = rBase * (i % 3 === 0 ? 1.14 : 1.08);
+      out.push(cx + ca * r0, 0.015, cz + sa * r0, ...cyan, cx + ca * r1, 0.015, cz + sa * r1, ...indigo);
+    }
+    // Subtle vertical holo-core axis through the tower
+    out.push(cx, 0.012, cz, 0.22, 0.80, 1.0, 0.35, cx, midY + 0.6, cz, 0.52, 0.54, 1.0, 0.08);
     return out;
   }
 
@@ -2821,11 +2858,14 @@
       S.session = session; S.mode = mode;
       S.walk = [0, 0, 0]; S.turn = 0;
       inside.on = false; inside.ride = null;
-      // Place the whole model cleanly in front of the viewer at eye level on first entry
-      // (the VR menu still offers "Walk in" / "Go inside" at any time).
+      vcon.pose = null;
+      // Seat the whole model cleanly on the glowing floor pedestal right in front of you
+      // (human-scale ~1.5m tall, grounded on the observatory deck, ready to walk or fly into).
       if (!loadPlacement()) {
-        place.pos = [0, 1.15, -1.4]; place.yaw = 0; place.scale = Math.min(1.2, 0.95 / Math.max(0.3, radius()));
-        if (hall.on) { place.scale = 0.55; place.pos = [0, 0.65, -1.6]; }
+        const r = Math.max(0.3, radius());
+        place.scale = Math.min(1.35, 0.95 / r);
+        place.pos = [0, 0.55, -1.65]; place.yaw = 0;
+        if (hall.on) { place.scale = 0.65; place.pos = [0, 0.45, -1.7]; }
       }
       S.dirty = true; S.labelsDirty = true;
       const handle = store.get('modeldive.anchor');
@@ -2970,8 +3010,12 @@
       const x = gp.axes[2], y = gp.axes[3];
       if (src.handedness === 'left') walk = [x, y];
       else { if (Math.abs(x) > 0.6) turn = Math.sign(x); fly = -y; }
-      // A/X button: put the model back in front of me. B/Y button: the menu.
-      if (gp.buttons[4] && gp.buttons[4].pressed) { place.pos = [0, 1.15, -1.4]; place.yaw = 0; }
+      // A/X button: re-anchor model, pedestal & console right in front of you. B/Y button: menu.
+      if (gp.buttons[4] && gp.buttons[4].pressed) {
+        place.pos = [0, 0.55, -1.65]; place.yaw = 0;
+        S.walk = [0, 0, 0]; S.refSpace = S.baseSpace;
+        vcon.pose = null;
+      }
       const mb = !!(gp.buttons[5] && gp.buttons[5].pressed);
       if (mb && !st.menuWas) toggleMenu();
       st.menuWas = mb;
@@ -2987,12 +3031,15 @@
     const head = frame.getViewerPose(S.refSpace);
     if (!head) return;
     const hm = head.transform.matrix;
-    const fw = [-hm[8], 0, -hm[10]], fl = len(fw) || 1;
+    // 6-DoF "dive through" flight: left stick flies along your full 3-D gaze direction so you
+    // can look up/down and glide straight through layers; right stick handles vertical elevator + turn.
+    const fw3 = [-hm[8], -hm[9], -hm[10]], fl = len(fw3) || 1;
     const rt = [hm[0], 0, hm[2]], rl = len(rt) || 1;
-    const v = 1.2 * dt;
-    const dx = (rt[0] / rl) * walk[0] * v - (fw[0] / fl) * walk[1] * v;
-    const dz = (rt[2] / rl) * walk[0] * v - (fw[2] / fl) * walk[1] * v;
-    const dy = Math.abs(fly) > 0.2 ? fly * v : 0;
+    const v = 2.0 * dt;
+    const dx = (rt[0] / rl) * walk[0] * v - (fw3[0] / fl) * walk[1] * v;
+    const dz = (rt[2] / rl) * walk[0] * v - (fw3[2] / fl) * walk[1] * v;
+    const pitchLift = Math.abs(walk[1]) > 0.18 ? -(fw3[1] / fl) * walk[1] * v : 0;
+    const dy = (Math.abs(fly) > 0.2 ? fly * v : 0) + pitchLift;
     // Comfort vignette: the view narrows while the sticks move you (eases in/out).
     const moving = Math.min(1, Math.hypot(walk[0], walk[1]) + Math.abs(dy > 0 ? fly : 0) + (turn ? 1 : 0));
     comfort.k += ((comfort.on ? moving : 0) - comfort.k) * Math.min(1, dt * 8);
@@ -3319,6 +3366,133 @@
   }
   const rings = meshVao(ringMesh());
   const gems = meshVao(gemMesh());
+
+  // 360° Procedural Cosmic Observatory Dome + Grounded Holographic Floor Deck + Depth Motes (VR)
+  const skyProg = compile(
+    `layout(location=0) in vec3 aPos; uniform mat4 uProj, uView; out vec3 vDir;
+     void main() {
+       vDir = aPos;
+       mat4 rot = mat4(mat3(uView));
+       vec4 p = uProj * rot * vec4(aPos * 90.0, 1.0);
+       gl_Position = p.xyww;
+     }`,
+    `in vec3 vDir; uniform float uTime, uLight; out vec4 o;
+     float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+     void main() {
+       vec3 d = normalize(vDir);
+       float y = d.y;
+       vec3 zenith = uLight > 0.5 ? vec3(0.76, 0.83, 0.93) : vec3(0.015, 0.025, 0.065);
+       vec3 horiz  = uLight > 0.5 ? vec3(0.92, 0.94, 0.98) : vec3(0.045, 0.115, 0.22);
+       vec3 nadir  = uLight > 0.5 ? vec3(0.84, 0.87, 0.92) : vec3(0.012, 0.018, 0.04);
+       vec3 col = y >= 0.0 ? mix(horiz, zenith, pow(y, 0.55)) : mix(horiz, nadir, pow(-y, 0.45));
+       // Luminous horizon ring + subtle observatory dome meridian ribs
+       float band = exp(-abs(y) * 14.0);
+       col += (uLight > 0.5 ? vec3(0.05, 0.12, 0.22) : vec3(0.08, 0.34, 0.58)) * band * 0.45;
+       float az = atan(d.z, d.x);
+       float mer = pow(max(0.0, cos(az * 12.0)), 64.0) * smoothstep(-0.05, 0.15, y) * smoothstep(0.98, 0.3, y);
+       float lat = pow(max(0.0, cos(y * 15.70796)), 72.0) * smoothstep(0.02, 0.12, y);
+       col += (uLight > 0.5 ? vec3(0.1, 0.2, 0.35) : vec3(0.16, 0.55, 0.95)) * (mer * 0.09 + lat * 0.07);
+       // Subtle procedural nebula & crisp starfield in the upper dome
+       if (uLight < 0.5 && y > -0.05) {
+         vec3 cell = floor(d * 180.0);
+         float st = h3(cell);
+         float star = smoothstep(0.9965, 0.9998, st) * smoothstep(-0.02, 0.22, y);
+         float tw = 0.72 + 0.28 * sin(uTime * 2.4 + st * 90.0);
+         col += mix(vec3(0.65, 0.85, 1.0), vec3(1.0, 0.88, 0.65), fract(st * 13.7)) * star * tw * 1.4;
+         float neb = sin(d.x * 4.0 + uTime * 0.04) * cos(d.z * 3.5 - uTime * 0.03) * smoothstep(0.0, 0.45, y);
+         col += vec3(0.05, 0.14, 0.32) * max(0.0, neb) * 0.35;
+       }
+       o = vec4(col, 1.0);
+     }`
+  );
+  const skyVao = (() => {
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const v = new Float32Array([
+      -1,-1,-1, 1,-1,-1, 1, 1,-1, -1,-1,-1, 1, 1,-1, -1, 1,-1,
+      -1,-1, 1, 1, 1, 1, 1,-1, 1, -1,-1, 1, -1, 1, 1, 1, 1, 1,
+      -1,-1,-1, -1, 1, 1, -1,-1, 1, -1,-1,-1, -1, 1,-1, -1, 1, 1,
+       1,-1,-1,  1,-1, 1,  1, 1, 1,  1,-1,-1,  1, 1, 1,  1, 1,-1,
+      -1, 1,-1,  1, 1, 1, -1, 1, 1, -1, 1,-1,  1, 1,-1,  1, 1, 1,
+      -1,-1,-1, -1,-1, 1,  1,-1, 1, -1,-1,-1,  1,-1, 1,  1,-1,-1,
+    ]);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+    gl.bindVertexArray(null); return vao;
+  })();
+  const deckProg = compile(
+    `layout(location=0) in vec2 aCorner; uniform mat4 uProj, uView; uniform float uExt; out vec2 vP;
+     void main() { vP = aCorner * 2.0 * uExt; gl_Position = uProj * uView * vec4(vP.x, 0.0, vP.y, 1.0); }`,
+    `in vec2 vP; uniform vec2 uAnchor; uniform float uTime, uLight; out vec4 o;
+     void main() {
+       vec2 rel = vP - uAnchor;
+       float r = length(rel), a = atan(rel.y, rel.x);
+       float fw = fwidth(r) * 1.25 + 1e-4;
+       // Crisp metric architectural tiles + polar rings around the locked model pedestal
+       vec2 g1 = abs(fract(vP * 1.0 - 0.5) - 0.5) / max(fwidth(vP * 1.0), vec2(1e-4));
+       float minor = 1.0 - min(min(g1.x, g1.y), 1.0);
+       vec2 g4 = abs(fract(vP * 0.25 - 0.5) - 0.5) / max(fwidth(vP * 0.25), vec2(1e-4));
+       float major = 1.0 - min(min(g4.x, g4.y), 1.0);
+       float ring = 1.0 - smoothstep(0.0, fw * 1.6, abs(fract(r * 0.5 + 0.5) - 0.5) * 2.0);
+       float stage = 1.0 - smoothstep(0.0, fw * 3.0, abs(r - 1.2));
+       float pulse = exp(-pow((r - fract(uTime * 0.18) * 9.0) / 0.28, 2.0)) * 0.45;
+       float fade = exp(-length(vP) * 0.11) * clamp(1.0 - length(vP) / 18.0, 0.0, 1.0);
+       float glow = clamp(minor * 0.14 + major * 0.34 + ring * 0.32 + stage * 0.95 + pulse * 0.5, 0.0, 1.0);
+       vec3 deckCol = uLight > 0.5 ? vec3(0.22, 0.34, 0.52) : mix(vec3(0.16, 0.62, 0.96), vec3(0.55, 0.52, 1.0), clamp(r * 0.12, 0.0, 1.0));
+       vec3 baseFill = uLight > 0.5 ? vec3(0.88, 0.91, 0.95) : vec3(0.025, 0.045, 0.085);
+       vec3 c = mix(baseFill, deckCol, glow);
+       o = vec4(c, fade * (0.42 + glow * 0.55));
+     }`
+  );
+  const vrMotes = (() => {
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    const v = []; let s = 918273; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+    for (let i = 0; i < 900; i++) {
+      const ang = rnd() * TAU, rad = 1.4 + Math.sqrt(rnd()) * 11.0, y = 0.25 + rnd() * 6.5;
+      const warm = rnd() > 0.82;
+      v.push(Math.cos(ang) * rad, y, Math.sin(ang) * rad, warm ? 1.0 : 0.36, warm ? 0.72 : 0.78, warm ? 0.32 : 1.0, 0.16 + rnd() * 0.32, 0.012 + rnd() * 0.02, 0);
+    }
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 36, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 36, 28);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 36, 32);
+    gl.bindVertexArray(null);
+    return { vao, n: v.length / 9 };
+  })();
+  function drawObservatory(proj, view, time) {
+    // 1) 360° Cosmic Observatory Sky Dome
+    gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND);
+    gl.useProgram(skyProg.p);
+    gl.uniformMatrix4fv(skyProg.u.uProj, false, proj);
+    gl.uniformMatrix4fv(skyProg.u.uView, false, view);
+    gl.uniform1f(skyProg.u.uTime, time);
+    gl.uniform1f(skyProg.u.uLight, S.lightTheme ? 1 : 0);
+    gl.bindVertexArray(skyVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 36);
+    // 2) Real-floor holographic observatory deck locked to y = 0
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(deckProg.p);
+    gl.uniformMatrix4fv(deckProg.u.uProj, false, proj);
+    gl.uniformMatrix4fv(deckProg.u.uView, false, view);
+    gl.uniform1f(deckProg.u.uExt, 18.0);
+    gl.uniform2f(deckProg.u.uAnchor, place.pos[0], place.pos[2]);
+    gl.uniform1f(deckProg.u.uTime, time);
+    gl.uniform1f(deckProg.u.uLight, S.lightTheme ? 1 : 0);
+    gl.bindVertexArray(floorVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    // 3) Stereoscopic 3-D ambient motes for scale & motion parallax
+    gl.blendFunc(gl.SRC_ALPHA, S.lightTheme ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
+    gl.useProgram(pointProg.p);
+    gl.uniformMatrix4fv(pointProg.u.uProj, false, proj);
+    gl.uniformMatrix4fv(pointProg.u.uView, false, view);
+    gl.uniformMatrix4fv(pointProg.u.uModel, false, M.ident());
+    gl.uniform1i(pointProg.u.uOffTex, 3); gl.uniform1f(pointProg.u.uPx, 450); gl.uniform1f(pointProg.u.uWave, -99); gl.uniform1f(pointProg.u.uGain, 1);
+    gl.bindVertexArray(vrMotes.vao);
+    gl.drawArrays(gl.POINTS, 0, vrMotes.n);
+    gl.depthMask(true); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindVertexArray(null);
+  }
 
   // The hall's ground (a polar grid that fades out) and still dust for depth.
   const floorProg = compile(
@@ -4349,16 +4523,21 @@
   vcon.cv.width = 1024; vcon.cv.height = 512; vcon.ctx = vcon.cv.getContext('2d');
   function vconPlace(frame) {
     if (!vcon.on) return;
+    // Lock the console cleanly in place once anchored (no jittery face-chasing when you look
+    // around; press A/X to re-anchor it right in front of you at any time).
+    if (vcon.pose) return;
     const head = frame.getViewerPose(S.refSpace); if (!head) return;
     const hm = head.transform.matrix, hp = [hm[12], hm[13], hm[14]];
     let fw = [-hm[8], 0, -hm[10]]; const fl = len(fw) || 1; fw = [fw[0] / fl, 0, fw[2] / fl];
-    if (vcon.pose) {
-      // Leave it where it is while it is still roughly in front and within reach.
-      const to = sub(vcon.pose.c, hp), d = Math.hypot(to[0], to[2]) || 1;
-      if (d < 1.6 && (to[0] * fw[0] + to[2] * fw[2]) / d > 0.25 && Math.abs(vcon.pose.eye - hp[1]) < 0.35) return;
-    }
-    const s = Math.sin(0.6), c = Math.cos(0.6), rt = [-fw[2], 0, fw[0]];
-    vcon.pose = { c: [hp[0] + fw[0] * 0.85, hp[1] - 0.48, hp[2] + fw[2] * 0.85], u: [rt[0] * 0.4, 0, rt[2] * 0.4], v: [fw[0] * s * 0.2, c * 0.2, fw[2] * s * 0.2], eye: hp[1] };
+    const rt = [-fw[2], 0, fw[0]];
+    const s = Math.sin(0.45), c = Math.cos(0.45);
+    // Positioned cleanly to the front-left at ergonomic chest/waist height so it never blocks the model.
+    vcon.pose = {
+      c: [hp[0] + fw[0] * 1.05 - rt[0] * 0.62, Math.max(0.82, hp[1] - 0.38), hp[2] + fw[2] * 1.05 - rt[2] * 0.62],
+      u: [(rt[0] * 0.92 + fw[0] * 0.39) * 0.36, 0, (rt[2] * 0.92 + fw[2] * 0.39) * 0.36],
+      v: [fw[0] * s * 0.18, c * 0.18, fw[2] * s * 0.18],
+      eye: hp[1],
+    };
   }
   function vconTexture() {
     const now = performance.now(), lg = S.nodes.get('P.logits'), cmp = S.nodes.get('P.compare'), ans = S.nodes.get('P.classes') || S.nodes.get('P.labels'), txt = S.nodes.get('P.text');

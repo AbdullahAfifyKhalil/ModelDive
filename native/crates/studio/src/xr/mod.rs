@@ -209,10 +209,16 @@ impl Xr {
         self.server.stop();
     }
 
-    /// Publish now? (10 a second while someone watches; once a second otherwise.)
-    pub fn due(&mut self) -> bool {
+    /// Publish now? (30 Hz while a model is actively running & someone watches; 16 Hz idle-watching; 1 Hz otherwise.)
+    pub fn due(&mut self, busy: bool) -> bool {
         let watching = !self.server.hub.peers().is_empty();
-        let every = if watching { Duration::from_millis(100) } else { Duration::from_secs(1) };
+        let every = if watching && busy {
+            Duration::from_millis(33)
+        } else if watching {
+            Duration::from_millis(60)
+        } else {
+            Duration::from_secs(1)
+        };
         if self.last_scene.elapsed() >= every || !self.published_once {
             self.last_scene = Instant::now();
             self.published_once = true;
@@ -464,7 +470,8 @@ impl crate::Studio {
         for c in std::mem::take(&mut self.ctx.xr.cmds) {
             x.apply(&c);
         }
-        let due = x.due();
+        let view_busy = self.views.get(self.section).is_some_and(|v| v.busy());
+        let due = x.due(view_busy);
         let info_due = x.info_due();
         if due {
             // The comparison model, for the spaces' two-model questions (only once it is loaded).

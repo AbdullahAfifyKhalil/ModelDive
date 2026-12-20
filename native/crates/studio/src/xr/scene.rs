@@ -177,6 +177,15 @@ impl Edge {
         self.arc = h;
         self
     }
+
+    pub fn same(&self, o: &Edge) -> bool {
+        self.id == o.id
+            && self.a == o.a
+            && self.b == o.b
+            && self.color == o.color
+            && (self.w - o.w).abs() < 1e-4
+            && (self.arc - o.arc).abs() < 1e-4
+    }
     pub fn to_json(&self) -> Json {
         let mut o = obj! { "id" => self.id.as_str(), "a" => self.a.as_str(), "b" => self.b.as_str(), "w" => q(self.w), "c" => hex(self.color) };
         if self.arc != 0.0 {
@@ -262,7 +271,7 @@ impl Scene {
         let mut eadd = Vec::new();
         for e in &next.edges {
             match olde.get(e.id.as_str()) {
-                Some(o) if o.to_json() == e.to_json() => {}
+                Some(o) if o.same(e) => {}
                 _ => eadd.push(e.to_json()),
             }
         }

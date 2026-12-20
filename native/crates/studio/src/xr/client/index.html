@@ -332,7 +332,10 @@
   <p id="pair-error" class="muted" hidden></p>
 </div>
 <div id="info" class="panel" hidden>
-  <div id="info-title" class="title"></div>
+  <div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:4px">
+    <div id="info-title" class="title"></div>
+    <button id="info-close" type="button" style="min-height:28px;padding:2px 10px;font-size:12px" aria-label="Close">✕</button>
+  </div>
   <div id="info-text" class="muted"></div>
   <canvas id="info-chart" width="520" height="140" hidden></canvas>
   <div id="info-compare" class="muted" hidden></div>

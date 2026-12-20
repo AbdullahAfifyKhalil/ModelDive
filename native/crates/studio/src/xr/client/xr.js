@@ -71,13 +71,12 @@
     del(k) { try { localStorage.removeItem(k); } catch (_) {} },
   };
   const T = (s) => S.strings[s] || s;
-  // Light or dark: the page's own choice (menu), else the app's appearance, else the system's.
+  // Spatial 3-D/VR observatory defaults to deep cosmic dark space so glowing neural streams,
+  // attention arcs, and bioluminescent layers stay high-contrast (users can still switch to Light in Menu).
   function lightTheme() {
     const own = (() => { try { return localStorage.getItem('modeldive.theme'); } catch (_) { return null; } })();
     if (own === 'light' || own === 'dark') return own === 'light';
-    const a = S.state && S.state.appearance;
-    if (a === 1) return true; if (a === 2) return false;
-    return !!(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    return false;
   }
   function applyTheme() {
     const l = lightTheme();
@@ -600,7 +599,7 @@
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, post.a.t); gl.uniform1i(p.u.uBloom, 1);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, post.c.t); gl.uniform1i(p.u.uBlur, 2);
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, post.depth); gl.uniform1i(p.u.uDepth, 3);
-      gl.uniform1f(p.u.uBloomK, S.lightTheme ? 0.15 : 1.1); gl.uniform1f(p.u.uLightTheme, S.lightTheme ? 1 : 0);
+      gl.uniform1f(p.u.uBloomK, S.lightTheme ? 0.14 : 0.38); gl.uniform1f(p.u.uLightTheme, S.lightTheme ? 1 : 0);
       gl.uniform1f(p.u.uFx, fx && pc.proj ? 1 : 0); gl.uniform2f(p.u.uPx, 1 / w, 1 / h);
       if (pc.proj) {
         gl.uniform1f(p.u.uNear, pc.near); gl.uniform1f(p.u.uFar, pc.far); gl.uniform1f(p.u.uFocus, pc.focus); gl.uniform1f(p.u.uAperture, inside.on ? 0.25 : 0.55);
@@ -1017,7 +1016,7 @@
     const inst = [], placed = [], leads = [], lc = S.lightTheme ? [0.15, 0.2, 0.25, 0.6] : [0.35, 0.78, 1.0, 0.55];
     const invM = S.session ? M.invert(model) : null;
     const eyeM = invM ? M.point(invM, e) : null;
-    const maxLabels = S.session ? 10 : 60;
+    const maxLabels = S.session ? 10 : 14;
     for (const L of lab.list) {
       if (placed.length >= maxLabels * 4 && L.tier > 0) continue;
       const n = L.n; if (!n.p) continue;
@@ -1039,7 +1038,7 @@
       const vx = view[0] * w[0] + view[4] * w[1] + view[8] * w[2] + view[12], vy = view[1] * w[0] + view[5] * w[1] + view[9] * w[2] + view[13] + lift;
       const nx = vx * fx / vz, ny = vy * fy / vz, hx = wd / 2 * fx / vz, hy = h / 2 * fy / vz;
       if (Math.abs(nx) - hx > 1 || Math.abs(ny) - hy > 1) continue;
-      const padX = S.session ? 1.25 : 1.04, padY = S.session ? 1.38 : 1.15;
+      const padX = S.session ? 1.25 : 1.18, padY = S.session ? 1.38 : 1.32;
       let hit = false;
       if (L.tier > 0) for (let k = 0; k < placed.length; k += 4) if (Math.abs(nx - placed[k]) < hx + placed[k + 2] && Math.abs(ny - placed[k + 1]) < hy + placed[k + 3]) { hit = true; break; }
       if (hit) continue;
@@ -1134,7 +1133,7 @@
     if (tubes.n) {
       gl.useProgram(tubeProg.p);
       for (const [k, v] of [['uProj', proj], ['uView', view], ['uModel', model]]) gl.uniformMatrix4fv(tubeProg.u[k], false, v);
-      gl.uniform1f(tubeProg.u.uWidth, (S.lightTheme ? 0.0017 : 0.0012) * modelScale()); gl.uniform1f(tubeProg.u.uInk, S.lightTheme ? 1 : 0); gl.uniform1f(tubeProg.u.uGain, hall.on && !S.lightTheme ? 0.6 * (S.session ? 1 : Math.max(0.3, Math.min(1, 2.2 / orbit.dist))) : 1); gl.uniform1i(tubeProg.u.uOffTex, 3); gl.uniform1f(tubeProg.u.uTime, time); gl.uniform4fv(tubeProg.u.uFog, fog); gl.uniform1f(tubeProg.u.uTone, tone);
+      gl.uniform1f(tubeProg.u.uWidth, (S.lightTheme ? 0.0017 : 0.0012) * modelScale()); gl.uniform1f(tubeProg.u.uInk, S.lightTheme ? 1 : 0); gl.uniform1f(tubeProg.u.uGain, hall.on && !S.lightTheme ? (inside.on ? 0.58 : 0.28) * (S.session ? 1 : Math.max(0.3, Math.min(1, 2.2 / orbit.dist))) : 1); gl.uniform1i(tubeProg.u.uOffTex, 3); gl.uniform1f(tubeProg.u.uTime, time); gl.uniform4fv(tubeProg.u.uFog, fog); gl.uniform1f(tubeProg.u.uTone, tone);
       gl.blendFunc(gl.SRC_ALPHA, S.lightTheme ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE); gl.depthMask(false);
       gl.bindVertexArray(tubes.vao);
       gl.drawArrays(gl.TRIANGLES, 0, tubes.n);
@@ -1145,7 +1144,7 @@
       gl.uniformMatrix4fv(pointProg.u.uProj, false, proj);
       gl.uniformMatrix4fv(pointProg.u.uView, false, view);
       gl.uniformMatrix4fv(pointProg.u.uModel, false, model);
-      gl.uniform1i(pointProg.u.uOffTex, 3); gl.uniform1f(pointProg.u.uWave, hallWave()); gl.uniform1f(pointProg.u.uGain, hall.on && !S.lightTheme && !S.session ? Math.max(0.35, Math.min(1, 3 / orbit.dist)) : 1);
+      gl.uniform1i(pointProg.u.uOffTex, 3); gl.uniform1f(pointProg.u.uWave, hallWave()); gl.uniform1f(pointProg.u.uGain, hall.on && !S.lightTheme ? (inside.on ? 0.85 : 0.34) * (S.session ? 1 : Math.max(0.35, Math.min(1, 3 / orbit.dist))) : 1);
       gl.uniform1f(pointProg.u.uPx, (S.session ? 900 : canvas.height) * 0.5 * modelScale());
       gl.blendFunc(gl.SRC_ALPHA, S.lightTheme ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
       gl.depthMask(false);
@@ -2030,7 +2029,7 @@
         for (const id of d.edel || []) S.edges.delete(id);
         applyNodes(d.eset, S.edges);
         if (d.source !== undefined) { S.source = d.source; S.title = d.title; S.timeline = d.timeline || null; S.family = d.family || ''; S.style = d.style || ''; legendUi(); }
-        if (S.selected && S.nodes.get(S.selected)) describe(S.nodes.get(S.selected));
+        if (S.selected && S.nodes.get(S.selected) && !$('info').hidden) describe(S.nodes.get(S.selected));
         S.dirty = true;
         break;
       }
@@ -2111,7 +2110,7 @@
       const score = (t.head != null ? 4 : 0) + (t.unit != null ? 4 : 0) + (t.token != null ? 2 : 0) + (t.layer != null ? 1 : 0);
       if (score >= best) { best = score; found = n; }
     }
-    if (found && found.id !== S.selected) { S.selected = found.id; describe(found); labels.key = ''; S.labelsDirty = true; }
+    if (found && found.id !== S.selected) { S.selected = found.id; if (!$('info').hidden) describe(found); labels.key = ''; S.labelsDirty = true; }
     const sel = $('views');
     const list = st.views || [];
     if (list.length) {
@@ -3573,8 +3572,18 @@
     for (let i = 0; i < 1400; i++) { const a = rnd() * TAU, r = R * (0.3 + 4.2 * Math.sqrt(rnd())); v.push(r * Math.cos(a), hall.env[0] + rnd() * (top - hall.env[0] + R), r * Math.sin(a), c[0], c[1], c[2], (S.lightTheme ? 0.25 : 0.1) + 0.25 * rnd(), R * (0.004 + 0.008 * rnd()), 0); }
     gl.bindBuffer(gl.ARRAY_BUFFER, dust.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); dust.n = v.length / 9;
   }
-  // Where the generation wave is (model-space height), or far away when it has passed.
-  function hallWave() { if (!hall.on) return -99; const k = (performance.now() - hall.waveAt) / 1100; return k > 1.15 ? -99 : hall.Y(0) + (hall.top - hall.Y(0)) * k; }
+  // Where the generation wave is (model-space height): continuously sweeps up from L0 → Ln
+  // while the model is actively generating tokens, and fires a bright burst on each new token.
+  function hallWave() {
+    if (!hall.on) return -99;
+    const k = (performance.now() - hall.waveAt) / 950;
+    if (k <= 1.15) return hall.Y(0) + (hall.top - hall.Y(0)) * k;
+    if (S.state && S.state.busy) {
+      const cyc = ((performance.now() / 850) % 1.0);
+      return hall.Y(0) + (hall.top - hall.Y(0)) * cyc;
+    }
+    return -99;
+  }
   function hallDraw(proj, view, model, time) {
     const px = (S.session ? 900 : canvas.height) * 0.5 * modelScale();
     gl.depthMask(false);
@@ -3597,7 +3606,8 @@
     if (flow.n) {
       gl.useProgram(flowProg.p);
       for (const [k, v] of [['uProj', proj], ['uView', view], ['uModel', model]]) gl.uniformMatrix4fv(flowProg.u[k], false, v);
-      gl.uniform1i(flowProg.u.uOffTex, 3); gl.uniform1f(flowProg.u.uPx, px); gl.uniform1f(flowProg.u.uTime, time);
+      const liveBoost = S.state && S.state.busy ? 1.45 : 1.0;
+      gl.uniform1i(flowProg.u.uOffTex, 3); gl.uniform1f(flowProg.u.uPx, px * (S.state && S.state.busy ? 1.28 : 1.0)); gl.uniform1f(flowProg.u.uTime, time * liveBoost);
       gl.bindVertexArray(flow.vao); gl.drawArrays(gl.POINTS, 0, flow.n);
     }
     gl.depthMask(true); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -5411,6 +5421,7 @@
       $('tools-toggle').classList.toggle('on', !t.hidden);
       if (!t.hidden) $('menu').hidden = true;
     };
+    if ($('info-close')) $('info-close').onclick = () => { $('info').hidden = true; S.selected = null; S.labelsDirty = true; };
     if ($('console-fab')) $('console-fab').onclick = () => setConsoleOpen(true);
     // Add a clean collapse button to both docks so users can tuck the console away in 1 tap.
     for (const barId of ['dk-path', 'rd-bar']) {

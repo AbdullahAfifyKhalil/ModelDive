@@ -212,9 +212,10 @@ impl View for Overview {
             // Prominent Live & Deep-Dive quick-launch bar at the top of Overview (both Simple & Advanced).
             {
                 let has_learn = ctx.settings.has_module(crate::settings::WorkspaceModule::Learn);
-                let actions: [(&str, &str); 6] = [
+                let actions: [(&str, &str); 7] = [
                     (mark("Watch Live"), "Live"),
                     (mark("3-D World"), "3-D world"),
+                    (mark("Headset"), "Headset"),
                     (mark("Logit Lens"), "Logit lens"),
                     (mark("Attention"), "Attention"),
                     (mark("Chat"), "Chat"),

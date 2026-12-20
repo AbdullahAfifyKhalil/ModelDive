@@ -1085,7 +1085,7 @@
     gl.uniformMatrix4fv(meshProg.u.uProj, false, proj);
     gl.uniformMatrix4fv(meshProg.u.uView, false, view);
     gl.uniformMatrix4fv(meshProg.u.uModel, false, model);
-    const fog = S.mode === 'immersive-ar' ? [0, 0, 0, 1e6] : [...BG(), Math.max(1, S.session ? (hall.on ? Math.max(2.5, place.scale * 2.2) : 2.5) : orbit.dist * (hall.on ? (S.lightTheme ? 3 : 1.9) : 1))];
+    const fog = S.mode === 'immersive-ar' ? [0, 0, 0, 1e6] : [...BG(), Math.max(1, S.session ? Math.max(6, place.scale * 2.5) : orbit.dist * (hall.on ? (S.lightTheme ? 3 : 1.9) : 1))];
     const eye = M.invert(view); const eyeP = [eye[12], eye[13], eye[14]];
     const time = performance.now() / 1000, tone = post.active ? 0 : 1;
     gl.uniform3fv(meshProg.u.uLight, S.light ? S.light.dir : [0, 0, 0]); gl.uniform3fv(meshProg.u.uLightCol, S.light ? S.light.col : [0, 0, 0]);
@@ -2256,7 +2256,15 @@
 
   const ar = { placing: false, hitSource: null, reticle: null, anchor: null, lockModel: false, lockMe: false, dim: 0, floorY: 0, probe: null, features: [] };
   function savePlacement() { store.set('modeldive.place', JSON.stringify({ pos: place.pos, yaw: place.yaw, scale: place.scale, lock: ar.lockModel })); }
-  function loadPlacement() { try { const j = JSON.parse(store.get('modeldive.place') || 'null'); if (j) { place.pos = j.pos; place.yaw = j.yaw; place.scale = j.scale; ar.lockModel = !!j.lock; return true; } } catch (_) {} return false; }
+  function loadPlacement() {
+    try {
+      const j = JSON.parse(store.get('modeldive.place') || 'null');
+      if (j && Array.isArray(j.pos) && j.pos.length === 3 && j.pos.every(Number.isFinite) && Number.isFinite(j.yaw) && Number.isFinite(j.scale) && j.scale >= 0.05 && j.scale <= 8) {
+        place.pos = j.pos; place.yaw = j.yaw; place.scale = j.scale; ar.lockModel = !!j.lock; return true;
+      }
+    } catch (_) {}
+    return false;
+  }
   function preset(kind) {
     if (ar.lockModel) { toast(T('The model is locked')); return; }
     inside.on = false;
@@ -2788,9 +2796,9 @@
   async function enterXR(mode) {
     if (!navigator.xr) return;
     try {
-      const opts = { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking', 'layers'] };
+      const opts = { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] };
       if (mode === 'immersive-ar') {
-        opts.optionalFeatures.push('hit-test', 'anchors', 'plane-detection', 'mesh-detection', 'light-estimation', 'depth-sensing', 'camera-access');
+        opts.optionalFeatures.push('layers', 'hit-test', 'anchors', 'plane-detection', 'mesh-detection', 'light-estimation', 'depth-sensing', 'camera-access');
         opts.depthSensing = { usagePreference: ['gpu-optimized', 'cpu-optimized'], dataFormatPreference: ['luminance-alpha', 'float32', 'unsigned-short'] };
       }
       const session = await navigator.xr.requestSession(mode, opts);
@@ -2798,28 +2806,36 @@
       ar.camera = ar.features.includes('camera-access'); ar.depth = ar.features.includes('depth-sensing'); ar.binding = null;
       S.caps.features = ar.features;
       if (mode === 'immersive-ar' && session.requestLightProbe) session.requestLightProbe().then((p) => { ar.probe = p; }).catch(() => {});
-      S.session = session; S.mode = mode;
       await gl.makeXRCompatible();
-      session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl, { alpha: mode === 'immersive-ar' }) });
+      post.active = false; S.deferLabels = false; S.labelArgs = null;
+      session.updateRenderState({
+        baseLayer: new XRWebGLLayer(session, gl, { alpha: mode === 'immersive-ar', antialias: true, depth: true }),
+        depthNear: 0.02,
+        depthFar: 250,
+      });
       S.baseSpace = await session.requestReferenceSpace('local-floor').catch(() => session.requestReferenceSpace('local'));
       S.refSpace = S.baseSpace;
+      S.session = session; S.mode = mode;
       S.walk = [0, 0, 0]; S.turn = 0;
-      // The same placement in AR and VR (kept between sessions); first time: inside layer 0.
+      inside.on = false; inside.ride = null;
+      // Place the whole model cleanly in front of the viewer at eye level on first entry
+      // (the VR menu still offers "Walk in" / "Go inside" at any time).
       if (!loadPlacement()) {
-        place.pos = [0, 1.25, -0.9]; place.yaw = 0; place.scale = Math.min(1.2, 0.9 / Math.max(0.3, radius()));
-        if (hall.on) { place.scale = 0.6; place.pos = [0, 0.55, -1.6]; }
-        if (layerCount()) goInside(0);
+        place.pos = [0, 1.15, -1.4]; place.yaw = 0; place.scale = Math.min(1.2, 0.95 / Math.max(0.3, radius()));
+        if (hall.on) { place.scale = 0.55; place.pos = [0, 0.65, -1.6]; }
       }
+      S.dirty = true; S.labelsDirty = true;
       const handle = store.get('modeldive.anchor');
       if (handle && session.restorePersistentAnchor) session.restorePersistentAnchor(handle).then((a) => { ar.anchor = a; ar.lockModel = true; }).catch(() => {});
       if (mode === 'immersive-ar') { ar.placing = !ar.lockModel; }
-      session.addEventListener('end', () => { savePlacement(); if (ar.hitSource) { ar.hitSource.cancel(); ar.hitSource = null; } S.session = null; S.mode = '2d'; grabs.clear(); selecting.clear(); requestAnimationFrame(frame2d); });
+      session.addEventListener('end', () => { savePlacement(); if (ar.hitSource) { ar.hitSource.cancel(); ar.hitSource = null; } S.session = null; S.mode = '2d'; grabs.clear(); selecting.clear(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); requestAnimationFrame(frame2d); });
       session.addEventListener('selectstart', (e) => onSelectStart(e));
       session.addEventListener('selectend', (e) => onSelectEnd(e));
       session.addEventListener('squeezestart', (e) => { const ray = rayOf(e.inputSource, e.frame); const hit = ray && pick(ray.o, ray.d); if (hit && hit.node) { const g = grabPart(hit.node, e.inputSource); g.d0 = wbGrabStart(e.inputSource, e.frame); partGrabs.set(e.inputSource, g); } else startGrab(e.inputSource, e.frame); });
       session.addEventListener('squeezeend', (e) => { const g = partGrabs.get(e.inputSource); if (g) { if (!wbGrabEnd(g, e.inputSource, e.frame)) releasePart(g); partGrabs.delete(e.inputSource); } grabs.delete(e.inputSource); });
       session.requestAnimationFrame(frameXR);
     } catch (err) {
+      S.session = null; S.mode = '2d';
       toast(T('Could not start') + ': ' + err.message);
     }
   }
@@ -2938,6 +2954,7 @@
     }
   }
 
+  const stickState = new WeakMap();
   function sticks(frame, dt) {
     let walk = [0, 0], fly = 0, turn = 0;
     const kinds = new Set();
@@ -2945,18 +2962,20 @@
       kinds.add(src.hand ? 'hands' : src.targetRayMode === 'transient-pointer' ? 'gaze+pinch' : src.targetRayMode === 'gaze' ? 'gaze' : 'controllers');
       const gp = src.gamepad;
       if (!gp || gp.axes.length < 4) continue;
+      let st = stickState.get(src);
+      if (!st) { st = { menuWas: false, stickWas: false }; stickState.set(src, st); }
       const x = gp.axes[2], y = gp.axes[3];
       if (src.handedness === 'left') walk = [x, y];
       else { if (Math.abs(x) > 0.6) turn = Math.sign(x); fly = -y; }
       // A/X button: put the model back in front of me. B/Y button: the menu.
-      if (gp.buttons[4] && gp.buttons[4].pressed) { place.pos = [0, 1.25, -0.9]; place.yaw = 0; }
+      if (gp.buttons[4] && gp.buttons[4].pressed) { place.pos = [0, 1.15, -1.4]; place.yaw = 0; }
       const mb = !!(gp.buttons[5] && gp.buttons[5].pressed);
-      if (mb && !src.menuWas) toggleMenu();
-      src.menuWas = mb;
+      if (mb && !st.menuWas) toggleMenu();
+      st.menuWas = mb;
       // Thumbstick press: undo (left), redo (right).
       const sb = !!(gp.buttons[3] && gp.buttons[3].pressed);
-      if (sb && !src.stickWas) (src.handedness === 'left' ? undo : redo)();
-      src.stickWas = sb;
+      if (sb && !st.stickWas) (src.handedness === 'left' ? undo : redo)();
+      st.stickWas = sb;
     }
     S.inputs = [...kinds].join(', ');
     S.caps.hands = S.caps.hands || kinds.has('hands');
@@ -2985,63 +3004,76 @@
     } else if (!turn) S.turning = false;
   }
 
-  let lastXR = 0;
+  let lastXR = 0, xrErrCount = 0;
   function frameXR(now, frame) {
     const session = frame.session;
     session.requestAnimationFrame(frameXR);
-    S.xrFrame = frame;
-    const dt = Math.min(0.1, lastXR ? (now - lastXR) / 1000 : 0.016); lastXR = now;
-    countFrame(now);
-    rideStep(dt);
-    physStep(dt);
-    if (S.mode === 'immersive-ar') arFrame(frame);
-    if (!ar.lockMe) sticks(frame, dt);
-    const pose0 = frame.getViewerPose(S.refSpace);
-    if (pose0) { holdStep(frame, pose0); if (S.mode === 'immersive-ar') scanMarker(frame, pose0); }
-    if (!ar.lockModel) updateGrabs(frame); else updatePartsOnly(frame);
-    const pose = frame.getViewerPose(S.refSpace);
-    if (!pose) return;
-    const hp = pose.transform.position;
-    S.headModel = M.point(M.invert(modelMatrix()), [hp.x, hp.y, hp.z]).map((v) => Math.round(v * 100) / 100);
-    const extraLines = S.mode === 'immersive-ar' ? [] : grid();
-    let hover = null;
-    if (S.menuOpen) placeMenu(frame);
-    vconPlace(frame);
-    for (const src of session.inputSources) {
-      const ray = rayOf(src, frame);
-      if (ray && src.targetRayMode !== 'transient-pointer') {
-        const mh = pickMenu(ray.o, ray.d);
-        const hit = mh || pick(ray.o, ray.d);
-        if (hit && hit.node) hover = hit.node.id;
-        const l = hit ? (mh ? hit.t : hit.t * place.scale) : 1.5;
-        const end = [ray.o[0] + ray.d[0] * l, ray.o[1] + ray.d[1] * l, ray.o[2] + ray.d[2] * l];
-        extraLines.push(...ray.o, 1, 0.8, 0.5, 0.9, ...end, 1, 0.8, 0.5, 0.2);
-      }
-      if (src.hand && frame.getJointPose) {
-        for (const joint of src.hand.values()) {
-          const jp = frame.getJointPose(joint, S.refSpace);
-          if (!jp) continue;
-          const p = jp.transform.position, r = jp.radius || 0.008;
-          extraLines.push(p.x - r, p.y, p.z, 0.8, 0.9, 1, 0.9, p.x + r, p.y, p.z, 0.8, 0.9, 1, 0.9);
-          extraLines.push(p.x, p.y - r, p.z, 0.8, 0.9, 1, 0.9, p.x, p.y + r, p.z, 0.8, 0.9, 1, 0.9);
+    try {
+      S.xrFrame = frame;
+      post.active = false; S.deferLabels = false;
+      const dt = Math.min(0.1, lastXR ? (now - lastXR) / 1000 : 0.016); lastXR = now;
+      countFrame(now);
+      rideStep(dt);
+      physStep(dt);
+      if (S.mode === 'immersive-ar') arFrame(frame);
+      if (!ar.lockMe) sticks(frame, dt);
+      const pose0 = frame.getViewerPose(S.refSpace);
+      if (pose0) { holdStep(frame, pose0); if (S.mode === 'immersive-ar') scanMarker(frame, pose0); }
+      if (!ar.lockModel) updateGrabs(frame); else updatePartsOnly(frame);
+      const pose = frame.getViewerPose(S.refSpace);
+      if (!pose) return;
+      const layer = session.renderState.baseLayer;
+      if (!layer) return;
+      const hp = pose.transform.position;
+      S.headModel = M.point(M.invert(modelMatrix()), [hp.x, hp.y, hp.z]).map((v) => Math.round(v * 100) / 100);
+      const extraLines = S.mode === 'immersive-ar' ? [] : grid();
+      let hover = null;
+      if (S.menuOpen) placeMenu(frame);
+      vconPlace(frame);
+      for (const src of session.inputSources) {
+        const ray = rayOf(src, frame);
+        if (ray && src.targetRayMode !== 'transient-pointer') {
+          const mh = pickMenu(ray.o, ray.d);
+          const hit = mh || pick(ray.o, ray.d);
+          if (hit && hit.node) hover = hit.node.id;
+          const l = hit ? (mh ? hit.t : hit.t * place.scale) : 1.5;
+          const end = [ray.o[0] + ray.d[0] * l, ray.o[1] + ray.d[1] * l, ray.o[2] + ray.d[2] * l];
+          extraLines.push(...ray.o, 1, 0.8, 0.5, 0.9, ...end, 1, 0.8, 0.5, 0.2);
+        }
+        if (src.hand && frame.getJointPose) {
+          for (const joint of src.hand.values()) {
+            const jp = frame.getJointPose(joint, S.refSpace);
+            if (!jp) continue;
+            const p = jp.transform.position, r = jp.radius || 0.008;
+            extraLines.push(p.x - r, p.y, p.z, 0.8, 0.9, 1, 0.9, p.x + r, p.y, p.z, 0.8, 0.9, 1, 0.9);
+            extraLines.push(p.x, p.y - r, p.z, 0.8, 0.9, 1, 0.9, p.x, p.y + r, p.z, 0.8, 0.9, 1, 0.9);
+          }
         }
       }
-    }
-    if (hover !== S.hover) { S.hover = hover; labels.key = ''; S.labelsDirty = true; }
-    extraLines.push(...peerLines(), ...arExtras());
-    const ll = linkLines(); if (ll.length) { const mm = modelMatrix(); for (let i = 0; i < ll.length; i += 7) { const w = M.point(mm, [ll[i], ll[i + 1], ll[i + 2]]); ll[i] = w[0]; ll[i + 1] = w[1]; ll[i + 2] = w[2]; } extraLines.push(...ll); }
-    const layer = session.renderState.baseLayer;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
-    // Passthrough dimming (mixed mode): 0 = full passthrough, up to 0.9 = nearly VR.
-    if (S.mode === 'immersive-ar') gl.clearColor(0, 0, 0, ar.dim); else gl.clearColor(...BG(), 1);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    for (const view of pose.views) {
-      const vp = layer.getViewport(view);
-      gl.viewport(vp.x, vp.y, vp.width, vp.height);
-      if (S.mode === 'immersive-ar') occludeWithDepth(frame, view);
-      drawScene(view.projectionMatrix, view.transform.inverse.matrix, extraLines);
-      drawRadial(view.projectionMatrix, view.transform.inverse.matrix);
-      if (comfort.k > 0.02) drawComfort(comfort.k);
+      if (hover !== S.hover) { S.hover = hover; labels.key = ''; S.labelsDirty = true; }
+      extraLines.push(...peerLines(), ...arExtras());
+      const ll = linkLines(); if (ll.length) { const mm = modelMatrix(); for (let i = 0; i < ll.length; i += 7) { const w = M.point(mm, [ll[i], ll[i + 1], ll[i + 2]]); ll[i] = w[0]; ll[i + 1] = w[1]; ll[i + 2] = w[2]; } extraLines.push(...ll); }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.colorMask(true, true, true, true);
+      gl.depthMask(true);
+      gl.depthFunc(gl.LESS);
+      gl.viewport(0, 0, layer.framebufferWidth, layer.framebufferHeight);
+      // Passthrough dimming (mixed mode): 0 = full passthrough, up to 0.9 = nearly VR.
+      if (S.mode === 'immersive-ar') gl.clearColor(0, 0, 0, ar.dim); else gl.clearColor(...BG(), 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      for (const view of pose.views) {
+        const vp = layer.getViewport(view);
+        if (!vp || vp.width <= 0 || vp.height <= 0) continue;
+        gl.viewport(vp.x, vp.y, vp.width, vp.height);
+        if (S.mode === 'immersive-ar') occludeWithDepth(frame, view);
+        drawScene(view.projectionMatrix, view.transform.inverse.matrix, extraLines);
+        drawRadial(view.projectionMatrix, view.transform.inverse.matrix);
+        if (comfort.k > 0.02) drawComfort(comfort.k);
+      }
+    } catch (err) {
+      if (xrErrCount++ < 3) { console.error('XR frame error:', err); toast('XR: ' + (err && err.message ? err.message : err)); }
     }
   }
   // Depth occlusion in AR (round six, where the browser gives depth sensing): before the scene,

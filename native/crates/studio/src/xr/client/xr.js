@@ -37,6 +37,7 @@
     selected: null,
     session: null,
     mode: '2d',
+    consoleOpen: false,
     refSpace: null,
     baseSpace: null,
     caps: { vr: false, ar: false, hands: false, controllers: false, transient_pointer: false, quicklook: false },
@@ -3395,10 +3396,28 @@
 
   const hud = { dirty: false, at: 0, cells: null, rows: 0, cols: 0, src: null };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function updateConsoleFab() {
+    const fab = $('console-fab'); if (!fab) return;
+    const hasDock = !S.session && S.connected && ((hall.on && S.nodes.has('t' + hall.stage)) || (!!roomKind() && roomKind() !== 'hall'));
+    fab.hidden = !hasDock || S.consoleOpen;
+  }
+  function setConsoleOpen(open) {
+    S.consoleOpen = !!open;
+    hud.dirty = true; room.dirty = true;
+    const dk = $('dock'), rd = $('rdock');
+    if (!S.consoleOpen) {
+      if (dk) dk.hidden = true;
+      if (rd) rd.hidden = true;
+      document.documentElement.classList.remove('docked');
+    }
+    updateConsoleFab();
+  }
   function hudUpdate(now) {
     const dock = $('dock'); if (!dock) return;
-    const show = hall.on && !S.session && S.nodes.has('t' + hall.stage);
+    const available = hall.on && !S.session && S.nodes.has('t' + hall.stage);
+    const show = available && S.consoleOpen;
     if (dock.hidden === show) { dock.hidden = !show; document.documentElement.classList.toggle('docked', show); }
+    updateConsoleFab();
     if (!show || !hud.dirty || now - hud.at < 160) return;
     hud.dirty = false; hud.at = now;
     const run = S.nodes.get('HUD.run');
@@ -3795,8 +3814,10 @@
     const dock = $('rdock'); if (!dock) return;
     const kind = roomKind();
     if (kind !== room.kind) { room.kind = kind; room.dirty = true; room.ssig = ''; }
-    const show = !!kind && kind !== 'hall' && !S.session && S.connected;
+    const available = !!kind && kind !== 'hall' && !S.session && S.connected;
+    const show = available && S.consoleOpen;
     if (dock.hidden === show) { dock.hidden = !show; document.documentElement.classList.toggle('docked', show || !$('dock').hidden); room.dirty = true; }
+    updateConsoleFab();
     if (!show || !room.dirty || now - room.at < 180) return;
     room.dirty = false; room.at = now;
     $('rd-title').textContent = S.title || T(S.source);
@@ -5160,7 +5181,25 @@
       };
     }
     S.lastPrompt = store.get('modeldive.prompt') || '';
-    $('menu-toggle').onclick = () => { $('menu').hidden = !$('menu').hidden; panelsUi(); };
+    $('menu-toggle').onclick = () => { $('menu').hidden = !$('menu').hidden; const t = $('tools-tray'); if (t && !$('menu').hidden) t.hidden = true; panelsUi(); };
+    if ($('tools-toggle')) $('tools-toggle').onclick = () => {
+      const t = $('tools-tray'); if (!t) return;
+      t.hidden = !t.hidden;
+      $('tools-toggle').setAttribute('aria-expanded', String(!t.hidden));
+      $('tools-toggle').classList.toggle('on', !t.hidden);
+      if (!t.hidden) $('menu').hidden = true;
+    };
+    if ($('console-fab')) $('console-fab').onclick = () => setConsoleOpen(true);
+    // Add a clean collapse button to both docks so users can tuck the console away in 1 tap.
+    for (const barId of ['dk-path', 'rd-bar']) {
+      const bar = $(barId);
+      if (bar && !bar.querySelector('.dk-close')) {
+        const b = el('button', 'dk-close', '✕');
+        b.type = 'button'; b.title = 'Hide console'; b.style.marginInlineStart = '4px';
+        b.onclick = () => setConsoleOpen(false);
+        bar.appendChild(b);
+      }
+    }
     for (const b of document.querySelectorAll('#menu .tabs button')) b.onclick = () => { S.tab = b.dataset.tab; panelsUi(); };
     addEventListener('keydown', (e) => {
       if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;

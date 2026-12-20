@@ -1351,7 +1351,8 @@ mod tests {
 
     #[test]
     fn socket_path_and_uri_list_and_keys_work() {
-        assert_eq!(socket_path(Some("wayland-0"), Some("/run/user/1000")), Some(PathBuf::from("/run/user/1000/wayland-0")));
+        assert_eq!(socket_path(Some("wayland-0"), Some("/run/user/1000")), Some(PathBuf::from("/run/user/1000").join("wayland-0")));
+        #[cfg(unix)]
         assert_eq!(socket_path(Some("/tmp/custom-wl"), None), Some(PathBuf::from("/tmp/custom-wl")));
         assert_eq!(socket_path(None, Some("/run/user/1000")), None);
         assert_eq!(parse_uri_list("# comment\r\nfile:///home/me/my%20model.gguf\r\n/tmp/a.csv\r\n"), vec!["/home/me/my model.gguf", "/tmp/a.csv"]);

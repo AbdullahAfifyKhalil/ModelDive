@@ -56,51 +56,23 @@ fn draw_topbar_divider(ui: &mut Ui, slot: Rect, col: Color) {
 }
 
 /// Crisp vector navigation chevron (auto-mirrors in RTL: Back points left in LTR, right in RTL).
+/// Rendered via the cached alpha mask so disabled translucent strokes never double-blend at joints.
 pub(crate) fn draw_chevron_nav(ui: &mut Ui, r: Rect, back: bool, col: Color) {
-    let cx = r.x + r.w * 0.5;
-    let cy = r.y + r.h * 0.5;
     let point_left = if ui.state.rtl { !back } else { back };
-    if point_left {
-        ui.canvas.line(cx + 2.2, cy - 4.2, cx - 2.3, cy, 1.55, col);
-        ui.canvas.line(cx - 2.3, cy, cx + 2.2, cy + 4.2, 1.55, col);
-    } else {
-        ui.canvas.line(cx - 2.2, cy - 4.2, cx + 2.3, cy, 1.55, col);
-        ui.canvas.line(cx + 2.3, cy, cx - 2.2, cy + 4.2, 1.55, col);
-    }
+    let icon = if point_left { super::icons::Icon::ChevronLeft } else { super::icons::Icon::ChevronRight };
+    super::icons::draw(ui, icon, r, col);
 }
 
 /// Crisp vector history clock icon (ring + hands).
 fn draw_history_icon(ui: &mut Ui, r: Rect, col: Color) {
-    let cx = r.x + r.w * 0.5;
-    let cy = r.y + r.h * 0.5;
-    let rad = (r.w.min(r.h) * 0.42).clamp(4.0, 5.2);
-    ui.canvas.stroke_circle(cx, cy, rad, 1.35, col);
-    // Clock hands: 12 o'clock to center to ~4 o'clock.
-    ui.canvas.line(cx, cy - rad * 0.58, cx, cy, 1.35, col);
-    let hx = if ui.state.rtl { cx - rad * 0.48 } else { cx + rad * 0.48 };
-    ui.canvas.line(cx, cy, hx, cy + rad * 0.30, 1.35, col);
+    super::icons::draw(ui, super::icons::Icon::Clock, r, col);
 }
 
 /// Crisp vector curved Undo / Redo arrow (auto-mirrors in RTL).
+/// Rendered via the cached alpha mask for a smooth semicircular arc and zero joint-overlap artifacts.
 pub(crate) fn draw_undo_redo_icon(ui: &mut Ui, r: Rect, undo: bool, col: Color) {
-    let cx = r.x + r.w * 0.5;
-    let cy = r.y + r.h * 0.5;
-    let dir: f32 = if (undo && !ui.state.rtl) || (!undo && ui.state.rtl) { -1.0 } else { 1.0 };
-    // Smooth U-turn arc from bottom to top with arrowhead pointing in `dir`.
-    let pts = [
-        (cx - dir * 1.0, cy + 3.5),
-        (cx + dir * 2.0, cy + 3.5),
-        (cx + dir * 3.8, cy + 2.2),
-        (cx + dir * 4.1, cy + 0.1),
-        (cx + dir * 2.5, cy - 1.9),
-        (cx - dir * 3.5, cy - 1.9),
-    ];
-    for w in pts.windows(2) {
-        ui.canvas.line(w[0].0, w[0].1, w[1].0, w[1].1, 1.4, col);
-    }
-    let tip = pts[pts.len() - 1];
-    ui.canvas.line(tip.0, tip.1, tip.0 - dir * 2.3, tip.1 - 2.3, 1.4, col);
-    ui.canvas.line(tip.0, tip.1, tip.0 - dir * 2.3, tip.1 + 2.3, 1.4, col);
+    let icon = if (undo && !ui.state.rtl) || (!undo && ui.state.rtl) { super::icons::Icon::Undo } else { super::icons::Icon::Redo };
+    super::icons::draw(ui, icon, r, col);
 }
 
 impl Studio {

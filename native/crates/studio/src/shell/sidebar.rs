@@ -229,17 +229,43 @@ impl FocusMode {
     }
 }
 
-#[derive(Default)]
 pub struct SidebarState {
     pub filter: String,
     pub focus: FocusMode,
     pub folded: Vec<Section>,
+    /// Independent folded state for sections under the "Model tools" disclosure when no model is open.
+    pub model_folded: Vec<Section>,
     /// The row picked with the arrow keys (an index into the listed views).
     pub cursor: Option<usize>,
     /// When no model is open, whether the collapsed "Model tools" list is expanded.
     pub show_model_tools: bool,
     /// Cached filtered/sorted sidebar rows keyed by `(model, advanced, goal, focus, filter, lang)`.
     row_cache: Option<RowCache>,
+}
+
+impl Default for SidebarState {
+    fn default() -> Self {
+        Self {
+            filter: String::new(),
+            focus: FocusMode::default(),
+            folded: Vec::new(),
+            // Keep flagship Run & Interpret open under "Model tools"; fold secondary categories
+            // by default so the sidebar stays calm and scannable instead of a 60-item wall.
+            model_folded: vec![
+                Section::Inspect,
+                Section::Evaluate,
+                Section::Data,
+                Section::Convert,
+                Section::Build,
+                Section::Train,
+                Section::Learn,
+                Section::App,
+            ],
+            cursor: None,
+            show_model_tools: false,
+            row_cache: None,
+        }
+    }
 }
 
 struct RowCache {
@@ -259,6 +285,7 @@ impl SidebarState {
     /// Ensure `section` is expanded (called when navigating to a view via palette, tour, or link).
     pub fn unfold(&mut self, section: Section) {
         self.folded.retain(|&s| s != section);
+        self.model_folded.retain(|&s| s != section);
     }
 }
 
@@ -505,8 +532,10 @@ impl Studio {
         if ui.clicked(toggle_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, toggle_r, &fold_tip, all_folded) {
             if all_folded {
                 self.sidebar_state.folded.clear();
+                self.sidebar_state.model_folded.clear();
             } else {
                 self.sidebar_state.folded = visible_sections.clone();
+                self.sidebar_state.model_folded = Section::ALL.to_vec();
             }
         }
 
@@ -584,7 +613,7 @@ impl Studio {
         let mut home_clicked = false;
         let mut close_model_clicked = false;
         let mut clear_filter_clicked = false;
-        let mut fold: Option<Section> = None;
+        let mut fold: Option<(bool, Section)> = None;
         let mut toggle_model_tools = false;
         let no_model = self.ctx.model.is_none();
         let on_welcome = self.is_welcome();
@@ -592,6 +621,7 @@ impl Studio {
         let active_section = if on_welcome || overlay_open { None } else { Some(self.section) };
         let cursor_name = self.sidebar_state.cursor.and_then(|c| nav_names.get(c).copied());
         let folded = self.sidebar_state.folded.clone();
+        let model_folded = self.sidebar_state.model_folded.clone();
         // An inspect-only family says so, instead of offering views that cannot run.
         let inspect_note = self.ctx.model.as_ref().filter(|m| !m.family.family.runnable() && m.family.family.id != "unknown").map(|_| tr("Inspect only — runner not built yet"));
 
@@ -685,61 +715,68 @@ impl Studio {
 
             let vis_top = scroll_r.y;
             let vis_bot = scroll_r.bottom();
-            let mut draw_group_rows = |ui: &mut Ui, rows: &[Row], allow_fold: bool, y: &mut f32| {
+            let row_w = (area.w - 26.0).max(60.0);
+            let mut draw_group_rows = |ui: &mut Ui, rows: &[Row], is_model_group: bool, y: &mut f32| {
+                let active_folded = if is_model_group { &model_folded } else { &folded };
                 let mut group = None;
                 for (k, row) in rows.iter().enumerate() {
                     if group != Some(row.section) {
                         group = Some(row.section);
                         let sec_count = rows.iter().filter(|r| r.section == row.section).count();
-                        *y += if k == 0 { 2.0 } else { 12.0 };
-                        let head = Rect::new(area.x + 10.0, *y, area.w - 20.0, 24.0);
-                        let closed = allow_fold && folded.contains(&row.section) && !searching;
+                        if k == 0 {
+                            *y += 2.0;
+                        } else {
+                            *y += 6.0;
+                            ui.canvas.fill_rect(Rect::new(area.x + 12.0, *y, (row_w - 4.0).max(20.0), 1.0), t.border.with_alpha(0.35));
+                            *y += 6.0;
+                        }
+                        let head = Rect::new(area.x + 10.0, *y, row_w, 26.0);
+                        let closed = active_folded.contains(&row.section) && !searching;
                         let sec_tr = tr_s(row.section.title());
                         let mark_ch = if closed { "▸" } else { "▾" };
                         let head_vis = head.bottom() >= vis_top && head.y <= vis_bot;
                         if head_vis {
                             let hhover = ui.hover(head);
-                            if hhover && allow_fold {
+                            if hhover {
                                 ui.canvas.fill_round_rect(head, 6.0, t.wash);
                                 ui.set_cursor(modeldive_ui::Cursor::Hand);
                             }
                             let chev_x = if ui.state.rtl { head.right() - 9.0 } else { head.x + 9.0 };
-                            let head_col = if hhover && allow_fold { t.ink } else { t.muted };
+                            let head_col = if hhover { t.ink } else if closed { t.muted } else { t.ink2 };
                             draw_chevron(ui, chev_x, head.y + head.h * 0.5, !closed, head_col);
                             let count_s = crate::lang::digits(&sec_count.to_string());
-                            let count_w = if sec_count > 1 || closed { (ui.text_width(&count_s, 10.0, Font::Medium) + 10.0).max(18.0) } else { 0.0 };
-                            let title_r = ui.at(head, 19.0, (head.w - 24.0 - count_w).max(20.0), head.y, head.h);
+                            let count_w = if sec_count > 1 || closed { (ui.text_width(&count_s, 10.0, Font::Medium) + 10.0).max(20.0) } else { 0.0 };
+                            let title_r = ui.at(head, 19.0, (head.w - 26.0 - count_w).max(20.0), head.y, head.h);
                             ui.canvas.push_clip(title_r);
-                            ui.label(title_r, sec_tr, 10.5, Font::Bold, head_col);
+                            ui.label(title_r, sec_tr, 11.0, Font::Medium, head_col);
                             ui.canvas.pop_clip();
                             if count_w > 0.0 {
-                                let pill = ui.at(head, head.w - count_w - 4.0, count_w, head.y + 4.0, 16.0);
-                                ui.label_right(pill, &count_s, 10.0, Font::Regular, if closed { t.ink2 } else { t.muted });
+                                let pill = ui.at(head, head.w - count_w - 4.0, count_w, head.y + 5.0, 16.0);
+                                ui.canvas.fill_round_rect(pill, 5.0, t.wash);
+                                ui.label_center(pill, &count_s, 10.0, Font::Medium, if closed { t.ink2 } else { t.muted });
                             }
                         }
-                        if allow_fold {
-                            if head_vis && ui.clicked(head) {
-                                fold = Some(row.section);
-                            } else if !ui.state.a11y_skip || ui.state.focus.is_some() {
-                                let a11y_title = format!("{mark_ch} {sec_tr}");
-                                if ui.a11y_control(modeldive_ui::a11y::Role::Button, head, &a11y_title, !closed) {
-                                    fold = Some(row.section);
-                                }
-                            } else {
-                                // Still register keyboard Tab stop without allocating the a11y title string.
-                                let wid = ui.auto_id("control", sec_tr);
-                                let focused = ui.focus_stop(wid, head, false);
-                                if ui.activated(wid, focused) {
-                                    fold = Some(row.section);
-                                }
+                        if head_vis && ui.clicked(head) {
+                            fold = Some((is_model_group, row.section));
+                        } else if !ui.state.a11y_skip || ui.state.focus.is_some() {
+                            let a11y_title = format!("{mark_ch} {sec_tr}");
+                            if ui.a11y_control(modeldive_ui::a11y::Role::Button, head, &a11y_title, !closed) {
+                                fold = Some((is_model_group, row.section));
+                            }
+                        } else {
+                            // Still register keyboard Tab stop without allocating the a11y title string.
+                            let wid = ui.auto_id("control", sec_tr);
+                            let focused = ui.focus_stop(wid, head, false);
+                            if ui.activated(wid, focused) {
+                                fold = Some((is_model_group, row.section));
                             }
                         }
-                        *y += 26.0;
+                        *y += 28.0;
                     }
-                    if allow_fold && folded.contains(&row.section) && !searching && Some(row.index) != active_section {
+                    if active_folded.contains(&row.section) && !searching && Some(row.index) != active_section {
                         continue;
                     }
-                    let item = Rect::new(area.x + 10.0, *y, area.w - 20.0, 28.0);
+                    let item = Rect::new(area.x + 10.0, *y, row_w, 27.0);
                     let on = Some(row.index) == active_section;
                     let label_tr = tr_s(row.label);
                     let item_vis = item.bottom() >= vis_top && item.y <= vis_bot;
@@ -798,15 +835,15 @@ impl Studio {
                 }
             };
 
-            draw_group_rows(ui, ready_rows, true, &mut y);
+            draw_group_rows(ui, ready_rows, false, &mut y);
 
             // When no model is open, tuck model-only tools under a clean expandable disclosure so
             // the launch sidebar shows ready-to-use tools first while keeping every model tool discoverable.
             if no_model && !model_rows.is_empty() {
                 y += 12.0;
-                ui.canvas.fill_rect(Rect::new(area.x + 12.0, y, area.w - 24.0, 1.0), t.border.with_alpha(0.75));
+                ui.canvas.fill_rect(Rect::new(area.x + 12.0, y, (row_w - 4.0).max(20.0), 1.0), t.border.with_alpha(0.75));
                 y += 10.0;
-                let head = Rect::new(area.x + 10.0, y, area.w - 20.0, 28.0);
+                let head = Rect::new(area.x + 10.0, y, row_w, 28.0);
                 let expanded = show_model_rows;
                 let mark_ch = if expanded { "▾" } else { "▸" };
                 let a11y_title = format!("{mark_ch} {}", trf("Model tools ({})", &[&model_rows.len()]));
@@ -832,10 +869,10 @@ impl Studio {
                 }
                 y += 32.0;
                 if expanded {
-                    draw_group_rows(ui, model_rows, false, &mut y);
+                    draw_group_rows(ui, model_rows, true, &mut y);
                 } else if let Some(act_row) = active_section.and_then(|idx| model_rows.iter().find(|r| r.index == idx)) {
                     // Keep the active model-only view highlighted even while collapsed.
-                    let item = Rect::new(area.x + 10.0, y, area.w - 20.0, 28.0);
+                    let item = Rect::new(area.x + 10.0, y, row_w, 27.0);
                     ui.canvas.fill_round_rect(item, 6.0, t.series.with_alpha(if t.dark { 0.22 } else { 0.13 }));
                     draw_active_bar(ui, item, t.series);
                     let ir = ui.at(item, 11.0, 14.0, item.y + (item.h - 14.0) / 2.0, 14.0);
@@ -935,8 +972,8 @@ impl Studio {
         if toggle_model_tools {
             self.sidebar_state.show_model_tools = !self.sidebar_state.show_model_tools;
         }
-        if let Some(s) = fold {
-            let f = &mut self.sidebar_state.folded;
+        if let Some((is_model_group, s)) = fold {
+            let f = if is_model_group { &mut self.sidebar_state.model_folded } else { &mut self.sidebar_state.folded };
             if let Some(i) = f.iter().position(|x| *x == s) {
                 f.remove(i);
             } else {

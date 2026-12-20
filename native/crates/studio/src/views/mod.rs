@@ -144,9 +144,9 @@ pub use crate::components::{button_width, empty, error, header, need_engine, pai
 /// later ones (Convert, Build, Train) are the places for the tabs still to come.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Section {
-    Inspect,
     Run,
     Understand,
+    Inspect,
     Evaluate,
     Data,
     Convert,

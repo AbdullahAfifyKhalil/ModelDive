@@ -80,6 +80,10 @@ pub enum Icon {
     Plugin,
     Note,
     Code,
+    Undo,
+    Redo,
+    ChevronLeft,
+    ChevronRight,
 }
 
 /// Map every Studio view name to its semantic sidebar icon.
@@ -678,6 +682,34 @@ fn draw_vector(cv: &mut Canvas, icon: Icon, r: Rect, c: Color) {
             cv.polyline(&[(x + 4.6, y + 4.0), (x + 1.6, cy), (x + 4.6, y + h - 4.0)], 1.3, c);
             cv.polyline(&[(x + w - 4.6, y + 4.0), (x + w - 1.6, cy), (x + w - 4.6, y + h - 4.0)], 1.3, c);
             cv.line(x + 8.2, y + 3.0, x + 5.8, y + h - 3.0, 1.25, c);
+        }
+        Icon::Undo | Icon::Redo => {
+            let sc = w.min(h) / 14.0;
+            let stroke = (1.45 * sc).max(1.2);
+            let dir: f32 = if matches!(icon, Icon::Undo) { -1.0 } else { 1.0 };
+            let tip_x = cx + dir * 4.4 * sc;
+            let top_y = cy - 1.8 * sc;
+            let arc_cx = cx - dir * 1.1 * sc;
+            let arc_r = 2.9 * sc;
+            let arc_cy = top_y + arc_r;
+            let tail_x = cx + dir * 1.2 * sc;
+            let mut pts = Vec::with_capacity(20);
+            pts.push((tip_x, top_y));
+            for i in 0..=16 {
+                let t = i as f32 / 16.0;
+                let ang = -std::f32::consts::FRAC_PI_2 + t * std::f32::consts::PI;
+                pts.push((arc_cx - dir * arc_r * ang.cos(), arc_cy + arc_r * ang.sin()));
+            }
+            pts.push((tail_x, top_y + 2.0 * arc_r));
+            cv.polyline(&pts, stroke, c);
+            let wing = 2.5 * sc;
+            cv.polyline(&[(tip_x - dir * wing, top_y - wing), (tip_x, top_y), (tip_x - dir * wing, top_y + wing)], stroke, c);
+        }
+        Icon::ChevronLeft | Icon::ChevronRight => {
+            let sc = w.min(h) / 14.0;
+            let stroke = (1.5 * sc).max(1.25);
+            let d: f32 = if matches!(icon, Icon::ChevronLeft) { -1.0 } else { 1.0 };
+            cv.polyline(&[(cx - d * 2.0 * sc, cy - 4.1 * sc), (cx + d * 2.0 * sc, cy), (cx - d * 2.0 * sc, cy + 4.1 * sc)], stroke, c);
         }
     }
 }

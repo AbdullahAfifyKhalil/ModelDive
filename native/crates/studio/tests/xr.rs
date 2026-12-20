@@ -861,10 +861,20 @@ fn headset_sync_both_ways() {
     assert!(listed.to_compact().contains("Test room"), "the app lists the room");
     call(&h.handle, "view.headset.rooms", obj! { "op" => "delete", "name" => "Test room" });
 
-    // Removing the device in the app disconnects it.
+    // Removing the device in the app disconnects it (either via explicit "bye" or immediate close).
     call(&h.handle, "view.headset.revoke", obj! { "device" => device.as_str() });
-    let bye = c.wait("bye", 15, |_| true);
-    assert_eq!(bye.get("reason").and_then(Json::as_str), Some("unpaired"));
+    let end = Instant::now() + Duration::from_secs(15);
+    loop {
+        assert!(Instant::now() < end, "revoked device was not disconnected within 15 s");
+        match c.next() {
+            Some(m) if kind(&m) == "bye" => {
+                assert_eq!(m.get("reason").and_then(Json::as_str), Some("unpaired"));
+                break;
+            }
+            Some(_) => continue,
+            None => break,
+        }
+    }
 
     call(&h.handle, "view.headset.switch", obj! { "on" => false });
     let _ = std::fs::remove_dir_all(&dir);

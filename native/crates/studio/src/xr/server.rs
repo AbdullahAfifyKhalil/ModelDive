@@ -974,6 +974,8 @@ fn socket(mut conn: Box<dyn Conn>, s: &Shared, link: &'static str, remote: &str,
             if s.clients.get(&caller.id).is_none_or(|c| c.revoked || c.expired(now)) {
                 let _ = send(&mut conn, &obj! { "t" => "bye", "reason" => "unpaired", "message" => "this device was removed or expired in the app" }.to_compact());
                 let _ = ws::write(&mut conn, &Frame::Close);
+                let _ = conn.flush();
+                std::thread::sleep(Duration::from_millis(50));
                 break;
             }
         }

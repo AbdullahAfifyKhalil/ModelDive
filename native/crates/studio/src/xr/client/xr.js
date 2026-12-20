@@ -2809,8 +2809,10 @@
       if (mode === 'immersive-ar' && session.requestLightProbe) session.requestLightProbe().then((p) => { ar.probe = p; }).catch(() => {});
       await gl.makeXRCompatible();
       post.active = false; S.deferLabels = false; S.labelArgs = null;
+      // Keep alpha: true on XRWebGLLayer (matches the WebGL2 context): passing alpha: false on
+      // Meta Quest Browser produces an incomplete framebuffer (GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT).
       session.updateRenderState({
-        baseLayer: new XRWebGLLayer(session, gl, { alpha: mode === 'immersive-ar', antialias: true, depth: true }),
+        baseLayer: new XRWebGLLayer(session, gl, { alpha: true, antialias: true, depth: true }),
         depthNear: 0.02,
         depthFar: 250,
       });

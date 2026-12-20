@@ -116,7 +116,7 @@ fn default_root() -> PathBuf {
         let d = PathBuf::from(d);
         let d = if d.is_absolute() { d } else { std::env::current_dir().map(|c| c.join(&d)).unwrap_or(d) };
         let _ = std::fs::create_dir_all(&d);
-        return d.canonicalize().unwrap_or(d).join("hub");
+        return crate::readers::strip_win_verbatim(d.canonicalize().unwrap_or(d)).join("hub");
     }
     let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(PathBuf::from).unwrap_or_default();
     if cfg!(target_os = "macos") {
@@ -134,7 +134,7 @@ pub fn root() -> PathBuf {
 /// Use another folder (the app's settings folder + "hub"). Call before opening anything remote.
 pub fn set_root(dir: &Path) {
     let _ = std::fs::create_dir_all(dir);
-    let dir = dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf());
+    let dir = crate::readers::strip_win_verbatim(dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf()));
     let m = ROOT.get_or_init(|| Mutex::new(dir.clone()));
     if let Ok(mut p) = m.lock() {
         *p = dir;
@@ -642,7 +642,7 @@ thread_local! {
 /// Whether reads of `path` should be sampled: a remote placeholder not streamed into memory.
 pub fn sampling(path: &Path) -> bool {
     let root = root();
-    if !path.starts_with(&root) && !path.canonicalize().is_ok_and(|p| p.starts_with(&root)) {
+    if !path.starts_with(&root) && !path.canonicalize().is_ok_and(|p| crate::readers::strip_win_verbatim(p).starts_with(&root)) {
         return false;
     }
     let dir = if path.is_dir() { Some(path.to_path_buf()) } else { stub_folder(path) };
@@ -718,7 +718,7 @@ pub fn load_manifest(dir: &Path) -> Json {
 /// The stub folder holding `path` (a placeholder or the folder itself), if it is remote.
 pub fn stub_folder(path: &Path) -> Option<PathBuf> {
     let root = root();
-    let canon = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let canon = crate::readers::strip_win_verbatim(path.canonicalize().unwrap_or_else(|_| path.to_path_buf()));
     if !canon.starts_with(&root) {
         return None;
     }

@@ -409,7 +409,7 @@ fn expand_home(path: &Path) -> std::path::PathBuf {
 
 /// Strip the Windows verbatim extended-length prefix (`\\?\C:\...` -> `C:\...`,
 /// `\\?\UNC\host\share` -> `\\host\share`) returned by `std::fs::canonicalize`.
-fn strip_win_verbatim(path: std::path::PathBuf) -> std::path::PathBuf {
+pub(crate) fn strip_win_verbatim(path: std::path::PathBuf) -> std::path::PathBuf {
     #[cfg(windows)]
     {
         let s = path.to_string_lossy();

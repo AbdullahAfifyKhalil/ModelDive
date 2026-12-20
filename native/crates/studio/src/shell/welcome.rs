@@ -1448,7 +1448,10 @@ impl Studio {
         });
         match act {
             Some(Act::OpenFile) => modeldive_ui::request_open(true),
-            Some(Act::DemoModel) => self.open_demo_model(),
+            Some(Act::DemoModel) => {
+                self.open_demo_model();
+                self.go(crate::workspace::Target { view: "Live".into(), run: true, ..Default::default() });
+            }
             Some(Act::Hub) => self.open_hub(""),
             Some(Act::HubRepo(repo)) => self.open_hub(repo),
             Some(Act::Kaggle) => self.open_kaggle_browser(""),
@@ -1721,7 +1724,10 @@ impl Studio {
             (y + 32.0 - a.y).max(0.0)
         });
         match act {
-            Some(Act::DemoModel) => self.open_demo_model(),
+            Some(Act::DemoModel) => {
+                self.open_demo_model();
+                self.go(crate::workspace::Target { view: "Live".into(), run: true, ..Default::default() });
+            }
             Some(Act::OpenFile) => modeldive_ui::request_open(true),
             Some(Act::Hub) => self.open_hub(""),
             Some(Act::HubRepo(repo)) => self.open_hub(repo),

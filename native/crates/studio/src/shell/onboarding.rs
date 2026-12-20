@@ -530,6 +530,10 @@ impl Studio {
             match act {
                 FinishAction::Skip => {
                     self.onboarding.restore_preview(&mut self.ctx.settings);
+                    // First-time users who skip setup must always land in calm Simple mode.
+                    if !self.ctx.settings.onboarding_done {
+                        self.ctx.settings.advanced_controls = false;
+                    }
                     self.set_advanced_layout(self.ctx.settings.advanced_controls);
                     self.onboarding.close();
                     ui.state.focus = None;

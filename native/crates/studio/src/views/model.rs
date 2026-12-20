@@ -209,19 +209,20 @@ impl View for Overview {
             crate::components::stat_link(ui, ctx, cards[3], &tr("Format"), &s(&sm, "format").to_uppercase(), mark("Health"));
             y += 80.0;
 
-            // Strict single-line horizontally scrollable quick-start action bar in Simple mode.
-            if ctx.settings.is_simple() {
+            // Prominent Live & Deep-Dive quick-launch bar at the top of Overview (both Simple & Advanced).
+            {
                 let has_learn = ctx.settings.has_module(crate::settings::WorkspaceModule::Learn);
-                let actions: [(&str, &str); 5] = [
-                    (mark("Chat"), "Chat"),
+                let actions: [(&str, &str); 6] = [
                     (mark("Watch Live"), "Live"),
-                    (mark("Tokenizer"), "Tokenizer"),
-                    (mark("Architecture Map"), "Architecture map"),
+                    (mark("3-D World"), "3-D world"),
+                    (mark("Logit Lens"), "Logit lens"),
+                    (mark("Attention"), "Attention"),
+                    (mark("Chat"), "Chat"),
                     (mark("Interactive Tutorial"), "Tutorial"),
                 ];
                 let shown: Vec<(String, &'static str, f32)> = actions
                     .iter()
-                    .filter(|&&(_, v)| (v != "Tutorial" || has_learn) && (ctx.views_here.contains(&v) || v == "Tutorial" || v == "Architecture map"))
+                    .filter(|&&(_, v)| (v != "Tutorial" || (ctx.settings.is_simple() && has_learn)) && (ctx.views_here.contains(&v) || (v == "Tutorial" && ctx.settings.is_simple() && has_learn)))
                     .map(|&(k, v)| {
                         let l = tr(k);
                         let w = ui.button_width(&l) + 4.0;
@@ -241,7 +242,12 @@ impl View for Overview {
                         }
                     });
                     if let Some(v) = open_v {
-                        ctx.open_in(v, crate::workspace::Target::new());
+                        let target = if v == "Live" {
+                            crate::workspace::Target { run: true, ..Default::default() }
+                        } else {
+                            crate::workspace::Target::new()
+                        };
+                        ctx.open_in(v, target);
                     }
                     y += 42.0;
                 }

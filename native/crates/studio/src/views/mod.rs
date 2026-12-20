@@ -157,7 +157,18 @@ pub enum Section {
 }
 
 impl Section {
-    pub const ALL: [Section; 10] = [Section::Inspect, Section::Run, Section::Understand, Section::Evaluate, Section::Data, Section::Convert, Section::Build, Section::Train, Section::Learn, Section::App];
+    pub const ALL: [Section; 10] = [
+        Section::Run,
+        Section::Understand,
+        Section::Inspect,
+        Section::Evaluate,
+        Section::Data,
+        Section::Convert,
+        Section::Build,
+        Section::Train,
+        Section::Learn,
+        Section::App,
+    ];
     pub fn title(self) -> &'static str {
         use crate::lang::mark;
         match self {

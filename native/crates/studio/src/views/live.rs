@@ -1866,7 +1866,13 @@ impl LiveView {
                 }
             }
         }
-        let pos = (self.prompt_len + self.shown).min(self.tokens.len()).checked_sub(1);
+        // When paused on a scrubbed prompt token (`k < prompt_len`, so `shown == 0`), keep the
+        // scrubbed token on the shared clock instead of snapping back to `prompt_len - 1`.
+        let pos = if !self.playing && self.shown == 0 && self.last_tick.is_some_and(|k| k < self.prompt_len) {
+            self.last_tick
+        } else {
+            (self.prompt_len + self.shown).min(self.tokens.len()).checked_sub(1)
+        };
         if pos.is_some() && pos != self.last_tick {
             self.last_tick = pos;
             ctx.ws.tick("live", pos, None, self.playing);

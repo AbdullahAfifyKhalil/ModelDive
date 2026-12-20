@@ -72,7 +72,7 @@ impl Theme {
             muted: Color::hex(0x5a6375),
             grid: Color::hex(0xe4e7ee),
             axis: Color::hex(0xc4cad6),
-            border: Color::rgba(17, 20, 27, 0.08),
+            border: Color::rgba(17, 20, 27, 0.045),
             wash: Color::rgba(17, 20, 27, 0.055),
             series: Color::hex(0x2563eb),
             series_strong: Color::hex(0x1d4ed8),
@@ -111,7 +111,7 @@ impl Theme {
             muted: Color::hex(0x8a95aa),
             grid: Color::hex(0x232936),
             axis: Color::hex(0x323a4c),
-            border: Color::rgba(255, 255, 255, 0.075),
+            border: Color::rgba(255, 255, 255, 0.035),
             wash: Color::rgba(255, 255, 255, 0.065),
             series: Color::hex(0x4e8eff),
             series_strong: Color::hex(0x7cb0ff),
@@ -1076,8 +1076,12 @@ impl<'a> Ui<'a> {
         let t = self.theme.clone();
         let open = open_now;
         let hover = self.hover(r);
-        self.canvas.fill_round_rect(r, 6.0, if hover || open { t.surface.mix(t.ink, 0.05) } else { t.surface });
-        self.canvas.stroke_round_rect(r, 6.0, 1.0, if open { t.series } else { t.border });
+        self.canvas.fill_round_rect(r, 6.0, if hover || open { t.inset.mix(t.ink, 0.06) } else { t.inset });
+        if open {
+            self.canvas.stroke_round_rect(r, 6.0, 1.5, t.series);
+        } else if t.high_contrast {
+            self.canvas.stroke_round_rect(r, 6.0, 1.0, t.border);
+        }
         let label = options.get(display).cloned().unwrap_or_default();
         let shown = self.based(&label).into_owned();
         let text_r = if self.state.rtl { r.pad(24.0, 0.0, 10.0, 0.0) } else { r.pad(10.0, 0.0, 24.0, 0.0) };
@@ -1219,8 +1223,10 @@ impl<'a> Ui<'a> {
             self.state.floats.insert(kx, cur_rx);
             self.state.floats.insert(kw, cur_w);
             let pill = Rect::new(r.x + cur_rx, r.y + 2.0, cur_w, r.h - 4.0);
-            self.canvas.fill_round_rect(pill, 5.0, t.surface);
-            self.canvas.stroke_round_rect(pill, 5.0, 1.0, t.border);
+            self.canvas.fill_round_rect(pill, 5.0, t.inset);
+            if t.high_contrast {
+                self.canvas.stroke_round_rect(pill, 5.0, 1.0, t.border);
+            }
         }
         let mut out = None;
         let blocked = self.is_blocked(r);
@@ -1612,8 +1618,12 @@ impl<'a> Ui<'a> {
             node.selection = textedit::selection(caret_clamped, anchor_clamped);
             self.a11y_node(node);
         }
-        self.canvas.fill_round_rect(r, 6.0, t.surface);
-        self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
+        self.canvas.fill_round_rect(r, 6.0, t.inset);
+        if focused {
+            self.canvas.stroke_round_rect(r, 6.0, 1.5, t.series);
+        } else if t.high_contrast {
+            self.canvas.stroke_round_rect(r, 6.0, 1.0, t.border);
+        }
         // Compose IME preedit visually at the caret without mutating `value` until commit.
         let preedit = if focused {
             self.input.preedit.as_deref().filter(|p| !p.is_empty())
@@ -1714,8 +1724,12 @@ impl<'a> Ui<'a> {
         self.focus_stop(wid, r, true);
         let t = self.theme.clone();
         let focused = !blocked && self.state.focus == Some(wid);
-        self.canvas.fill_round_rect(r, 6.0, t.surface);
-        self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
+        self.canvas.fill_round_rect(r, 6.0, t.inset);
+        if focused {
+            self.canvas.stroke_round_rect(r, 6.0, 1.5, t.series);
+        } else if t.high_contrast {
+            self.canvas.stroke_round_rect(r, 6.0, 1.0, t.border);
+        }
         let hover = self.hover(r);
         if hover {
             self.set_cursor(Cursor::Text);
@@ -2070,8 +2084,12 @@ impl<'a> Ui<'a> {
             node.selection = textedit::selection(caret, anchor_clamped);
             self.a11y_node(node);
         }
-        self.canvas.fill_round_rect(r, 6.0, t.surface);
-        self.canvas.stroke_round_rect(r, 6.0, if focused { 2.0 } else { 1.0 }, if focused { t.series } else { t.border });
+        self.canvas.fill_round_rect(r, 6.0, t.inset);
+        if focused {
+            self.canvas.stroke_round_rect(r, 6.0, 1.5, t.series);
+        } else if t.high_contrast {
+            self.canvas.stroke_round_rect(r, 6.0, 1.0, t.border);
+        }
         // Compose IME preedit visually at caret without mutating `value`.
         let preedit = if focused {
             self.input.preedit.as_deref().filter(|p| !p.is_empty())

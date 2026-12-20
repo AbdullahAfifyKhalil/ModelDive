@@ -225,7 +225,9 @@ impl Studio {
             )
         };
         ui.canvas.fill_round_rect(open_btn, 8.0, open_bg);
-        ui.canvas.stroke_round_rect(open_btn, 8.0, 1.0, open_border);
+        if t.high_contrast {
+            ui.canvas.stroke_round_rect(open_btn, 8.0, 1.0, open_border);
+        }
         if open_hov {
             ui.set_cursor(Cursor::Hand);
             ui.tooltip(open_btn, lang::shortcuts(&lang::tr("Open a model file or folder (⌘O)")));
@@ -261,8 +263,10 @@ impl Studio {
             let nav_w = seg * 3.0;
             let (nav_slot, mut rest_after) = ui.lead(rest, nav_w + 8.0);
             let nav_r = ui.at(nav_slot, 0.0, nav_w, ctrl_y, ctrl_h);
-            ui.canvas.fill_round_rect(nav_r, 8.0, t.surface);
-            ui.canvas.stroke_round_rect(nav_r, 8.0, 1.0, t.border.with_alpha(0.75));
+            ui.canvas.fill_round_rect(nav_r, 8.0, t.inset);
+            if t.high_contrast {
+                ui.canvas.stroke_round_rect(nav_r, 8.0, 1.0, t.border);
+            }
 
             // Back button
             let can_back = self.history.can_back();
@@ -337,8 +341,10 @@ impl Studio {
             if rest_after.w >= undo_w + 10.0 {
                 let (u_slot, r_after_u) = ui.lead(rest_after, undo_w + 8.0);
                 let u_grp = ui.at(u_slot, 0.0, undo_w, ctrl_y, ctrl_h);
-                ui.canvas.fill_round_rect(u_grp, 8.0, t.surface);
-                ui.canvas.stroke_round_rect(u_grp, 8.0, 1.0, t.border.with_alpha(0.75));
+                ui.canvas.fill_round_rect(u_grp, 8.0, t.inset);
+                if t.high_contrast {
+                    ui.canvas.stroke_round_rect(u_grp, 8.0, 1.0, t.border);
+                }
 
                 let can_u = self.can_undo();
                 let undo_r = ui.at(u_grp, 0.0, seg, u_grp.y, u_grp.h);
@@ -419,7 +425,9 @@ impl Studio {
                 t.border.with_alpha(if hover { 0.95 } else { 0.72 })
             };
             ui.canvas.fill_round_rect(tour_r, 8.0, tour_bg);
-            ui.canvas.stroke_round_rect(tour_r, 8.0, 1.0, tour_bd);
+            if t.high_contrast {
+                ui.canvas.stroke_round_rect(tour_r, 8.0, 1.0, tour_bd);
+            }
             if hover {
                 ui.set_cursor(Cursor::Hand);
             }
@@ -474,8 +482,10 @@ impl Studio {
                     let group_w = sp_w + imp_w + exp_w;
                     let (grp_slot, r_after_grp) = ui.trail(rest_next, group_w + 6.0);
                     let grp_r = Rect::new(if ui.state.rtl { grp_slot.x + 6.0 } else { grp_slot.x }, ctrl_y, group_w, ctrl_h);
-                    ui.canvas.fill_round_rect(grp_r, 8.0, t.surface);
-                    ui.canvas.stroke_round_rect(grp_r, 8.0, 1.0, t.border.with_alpha(0.75));
+                    ui.canvas.fill_round_rect(grp_r, 8.0, t.inset);
+                    if t.high_contrast {
+                        ui.canvas.stroke_round_rect(grp_r, 8.0, 1.0, t.border);
+                    }
 
                     // Carve segments in reading order from leading edge of `grp_r` (mirrors automatically in RTL).
                     let mut lead_dx = 0.0;
@@ -590,8 +600,10 @@ impl Studio {
                     let (s_slot, r_after) = ui.trail(rest_next, sw + 8.0);
                     let s_r = Rect::new(if ui.state.rtl { s_slot.x + 8.0 } else { s_slot.x }, ctrl_y, sw, ctrl_h);
                     let shov = ui.hover(s_r);
-                    ui.canvas.fill_round_rect(s_r, 8.0, if shov { t.wash } else { t.inset });
-                    ui.canvas.stroke_round_rect(s_r, 8.0, 1.0, t.border.with_alpha(if shov { 0.95 } else { 0.68 }));
+                    ui.canvas.fill_round_rect(s_r, 8.0, if shov { t.inset.mix(t.ink, 0.06) } else { t.inset });
+                    if t.high_contrast {
+                        ui.canvas.stroke_round_rect(s_r, 8.0, 1.0, t.border);
+                    }
                     if shov {
                         ui.set_cursor(Cursor::Hand);
                         ui.tooltip(s_r, lang::shortcuts(&lang::tr("Search all views, workflows, and actions (⌘K)")));
@@ -602,7 +614,9 @@ impl Studio {
                         ui.label(ui.at(s_r, 26.0, txt_w + 4.0, s_r.y, s_r.h), search_txt, 12.0, Font::Regular, if shov { t.ink } else { t.ink2 });
                         let key_r = ui.at(s_r, s_r.w - kbd_w - 6.0, kbd_w, s_r.y + (s_r.h - 18.0) * 0.5, 18.0);
                         ui.canvas.fill_round_rect(key_r, 4.5, t.surface);
-                        ui.canvas.stroke_round_rect(key_r, 4.5, 1.0, t.border.with_alpha(0.75));
+                        if t.high_contrast {
+                            ui.canvas.stroke_round_rect(key_r, 4.5, 1.0, t.border);
+                        }
                         ui.label_center(key_r, &kbd, 10.5, Font::Medium, t.muted);
                     } else {
                         draw_search_icon(ui, Rect::new(s_r.x + (s_r.w - 12.0) * 0.5, s_r.y + (s_r.h - 12.0) * 0.5, 12.0, 12.0), scol);
@@ -635,7 +649,9 @@ impl Studio {
                     let u_r = Rect::new(if ui.state.rtl { u_slot.x + 6.0 } else { u_slot.x }, ctrl_y, uw, ctrl_h);
                     let uhov = ui.hover(u_r);
                     ui.canvas.fill_round_rect(u_r, 8.0, t.good.with_alpha(if uhov || self.ctx.update.modal_open { 0.24 } else { 0.14 }));
-                    ui.canvas.stroke_round_rect(u_r, 8.0, 1.0, t.good.with_alpha(if uhov || self.ctx.update.modal_open { 0.62 } else { 0.34 }));
+                    if t.high_contrast {
+                        ui.canvas.stroke_round_rect(u_r, 8.0, 1.0, t.good);
+                    }
                     let utip = lang::trf("ModelDive {} is available — click to download & install", &[&rel.version]);
                     if uhov {
                         ui.set_cursor(Cursor::Hand);
@@ -659,8 +675,10 @@ impl Studio {
             let (m_slot, rest2) = ui.trail(rest, more_w + 6.0);
             let more_r = Rect::new(if ui.state.rtl { m_slot.x + 6.0 } else { m_slot.x }, ctrl_y, more_w, ctrl_h);
             let mhov = ui.hover(more_r);
-            ui.canvas.fill_round_rect(more_r, 8.0, if self.topbar_overflow { t.series.with_alpha(0.16) } else if mhov { t.wash } else { t.surface });
-            ui.canvas.stroke_round_rect(more_r, 8.0, 1.0, if self.topbar_overflow { t.series.with_alpha(0.45) } else { t.border.with_alpha(0.75) });
+            ui.canvas.fill_round_rect(more_r, 8.0, if self.topbar_overflow { t.series.with_alpha(0.18) } else if mhov { t.inset.mix(t.ink, 0.08) } else { t.inset });
+            if t.high_contrast {
+                ui.canvas.stroke_round_rect(more_r, 8.0, 1.0, if self.topbar_overflow { t.series } else { t.border });
+            }
             if mhov {
                 ui.set_cursor(Cursor::Hand);
             }

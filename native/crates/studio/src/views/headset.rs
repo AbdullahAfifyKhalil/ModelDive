@@ -178,7 +178,7 @@ impl View for Headset {
         let r = super::header(ui, r, &tr("Headset"), &tr("See the model in 3-D in a VR or AR headset and walk inside it while you work here: the headset's browser opens a page this app serves (WebXR, no app to install), and every selection, view change and live run stays in step both ways. Works with Meta Quest, Apple Vision Pro, Android XR, Pico, PC VR headsets and any second browser."));
         let on = ctx.xr.settings.on;
         let info = ctx.xr.info.clone();
-        let accent = Color::hex(0x06B6D4);
+        let accent = t.palette[2];
         let mut toggle_xr = false;
 
         // Top Framed Headset Control Strip.
@@ -291,9 +291,9 @@ impl View for Headset {
                 ui.label(Rect::new(a.x, y, col_w, 18.0), &tr("How to connect in 3 steps").to_uppercase(), 10.5, Font::Bold, t.muted);
                 y += 22.0;
                 let steps = [
-                    ("1", tr("Turn on headset mode"), tr("Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB."), Color::hex(0x3B82F6)),
-                    ("2", tr("Scan QR or enter 4-digit code"), tr("Open your headset's browser, scan the QR code, or type the short local URL."), Color::hex(0x06B6D4)),
-                    ("3", tr("Walk, pinch & inspect in 3-D"), tr("Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns."), Color::hex(0x10B981)),
+                    ("1", tr("Turn on headset mode"), tr("Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB."), t.series),
+                    ("2", tr("Scan QR or enter 4-digit code"), tr("Open your headset's browser, scan the QR code, or type the short local URL."), t.palette[2]),
+                    ("3", tr("Walk, pinch & inspect in 3-D"), tr("Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns."), t.good),
                 ];
                 let cols = if col_w >= 640.0 { 3 } else { 1 };
                 let ch_card = if cols == 3 { 112.0 } else { 88.0 };
@@ -320,7 +320,7 @@ impl View for Headset {
                 ui.canvas.fill_round_rect(usb_r, 10.0, t.chrome);
                 ui.canvas.stroke_round_rect(usb_r, 10.0, 1.0, t.border);
                 let uic = ui.at(usb_r, 14.0, 28.0, usb_r.y + 16.0, 28.0);
-                let ucol = Color::hex(0x8B5CF6);
+                let ucol = t.palette[4];
                 ui.canvas.fill_round_rect(uic, 7.0, ucol.with_alpha(if t.dark { 0.22 } else { 0.12 }));
                 ui.canvas.line(uic.x + 8.0, uic.y + 14.0, uic.x + 20.0, uic.y + 14.0, 1.6, ucol);
                 ui.canvas.fill_circle(uic.x + 8.0, uic.y + 14.0, 2.2, ucol);

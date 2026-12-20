@@ -151,9 +151,10 @@ fn draw_lesson_motion(c: &mut Canvas, r: Rect, step_idx: usize, t: f32, accent: 
     } else {
         0.08
     };
-    let bd_a = if hot { 0.65 } else { 0.28 };
     c.fill_round_rect(r, 9.0, accent.with_alpha(bg_a));
-    c.stroke_round_rect(r, 9.0, if hot { 1.25 } else { 1.0 }, accent.with_alpha(bd_a));
+    if hot {
+        c.stroke_round_rect(r, 9.0, 1.0, accent.with_alpha(0.38));
+    }
     c.push_clip(r.inset(1.0));
 
     let spd = if hot { 1.35 } else { 1.0 };
@@ -688,8 +689,10 @@ fn hero_icon_button(ui: &mut Ui, r: Rect, label: &str, primary: bool, icon: Hero
     };
 
     ui.canvas.fill_round_rect(r, 8.0, bg);
-    if let Some(bd) = border {
-        ui.canvas.stroke_round_rect(r, 8.0, 1.0, bd);
+    if ui.theme.high_contrast {
+        if let Some(bd) = border {
+            ui.canvas.stroke_round_rect(r, 8.0, 1.0, bd);
+        }
     }
 
     let icon_r = ui.at(r, 10.0, 18.0, r.y + (r.h - 18.0) * 0.5, 18.0);

@@ -53,17 +53,21 @@ pub fn disclosure_toggle(ui: &mut Ui, r: Rect, advanced: &mut bool) -> bool {
     let aw = (inner_w - sw).max(1.0);
 
     ui.canvas.fill_round_rect(r, 8.0, t.wash);
-    ui.canvas.stroke_round_rect(r, 8.0, 1.0, t.border.with_alpha(0.65));
+    if t.high_contrast {
+        ui.canvas.stroke_round_rect(r, 8.0, 1.0, t.border);
+    }
 
     let r_simple = ui.at(r, 2.0, sw, r.y + 2.0, inner_h);
     let r_adv = ui.at(r, 2.0 + sw, aw, r.y + 2.0, inner_h);
 
     let (active_r, inactive_r) = if *advanced { (r_adv, r_simple) } else { (r_simple, r_adv) };
     if ui.hover(inactive_r) {
-        ui.canvas.fill_round_rect(inactive_r, 6.0, t.surface.with_alpha(0.45));
+        ui.canvas.fill_round_rect(inactive_r, 6.0, t.surface.with_alpha(0.55));
     }
-    ui.canvas.fill_round_rect(active_r, 6.0, t.surface);
-    ui.canvas.stroke_round_rect(active_r, 6.0, 1.0, t.border.with_alpha(0.85));
+    ui.canvas.fill_round_rect(active_r, 6.0, t.inset);
+    if t.high_contrast {
+        ui.canvas.stroke_round_rect(active_r, 6.0, 1.0, t.border);
+    }
 
     ui.label_center(
         r_simple,
@@ -106,21 +110,17 @@ pub fn small_pill(ui: &mut Ui, r: Rect, label: &str, active: bool, tip: Option<&
     let t = ui.theme.clone();
     let hov = ui.hover(r);
     let bg = if active {
-        t.series.with_alpha(0.16)
+        t.series.with_alpha(if t.dark { 0.20 } else { 0.14 })
     } else if hov {
-        t.wash
+        t.inset.mix(t.ink, 0.08)
     } else {
-        t.surface
+        t.inset
     };
-    let border = if active {
-        t.series.with_alpha(0.65)
-    } else if hov {
-        t.axis
-    } else {
-        t.border
-    };
-    ui.canvas.fill_round_rect(r, 6.0, bg);
-    ui.canvas.stroke_round_rect(r, 6.0, 1.0, border);
+    ui.canvas.fill_round_rect(r, 7.0, bg);
+    if t.high_contrast {
+        let border = if active { t.series } else { t.border };
+        ui.canvas.stroke_round_rect(r, 7.0, 1.0, border);
+    }
     ui.label_center(
         r.pad(4.0, 0.0, 4.0, 0.0),
         label,

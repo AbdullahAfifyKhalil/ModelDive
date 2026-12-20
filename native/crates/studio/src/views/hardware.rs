@@ -497,23 +497,23 @@ struct HwPalette {
 fn hw_palette(dark: bool) -> HwPalette {
     if dark {
         HwPalette {
-            blue: Color::hex(0x60A5FA),
-            cyan: Color::hex(0x22D3EE),
-            emerald: Color::hex(0x34D399),
-            violet: Color::hex(0xA78BFA),
-            amber: Color::hex(0xFBBF24),
-            rose: Color::hex(0xF87171),
-            slate: Color::hex(0x94A3B8),
+            blue: Color::hex(0x5B95FF),
+            cyan: Color::hex(0x38B6C9),
+            emerald: Color::hex(0x34C78A),
+            violet: Color::hex(0x9580F0),
+            amber: Color::hex(0xDFA542),
+            rose: Color::hex(0xE0606A),
+            slate: Color::hex(0x8B96AA),
         }
     } else {
         HwPalette {
             blue: Color::hex(0x2563EB),
-            cyan: Color::hex(0x0891B2),
-            emerald: Color::hex(0x059669),
-            violet: Color::hex(0x7C3AED),
-            amber: Color::hex(0xD97706),
-            rose: Color::hex(0xDC2626),
-            slate: Color::hex(0x475569),
+            cyan: Color::hex(0x0E8599),
+            emerald: Color::hex(0x159960),
+            violet: Color::hex(0x6E56CF),
+            amber: Color::hex(0xC98218),
+            rose: Color::hex(0xCF404A),
+            slate: Color::hex(0x556074),
         }
     }
 }
@@ -530,11 +530,10 @@ fn os_arch_label() -> &'static str {
     }
 }
 
-/// Draw a machined tinted icon tile (`r`) containing a crisp pure-vector hardware glyph.
+/// Draw a clean tonal icon tile (`r`) containing a crisp pure-vector hardware glyph (no noisy outline).
 fn draw_hw_icon_tile(c: &mut Canvas, r: Rect, icon: HwIcon, accent: Color, dark: bool) {
-    let rad = (r.w.min(r.h) * 0.24).clamp(5.0, 9.0);
-    c.fill_round_rect(r, rad, accent.with_alpha(if dark { 0.17 } else { 0.11 }));
-    c.stroke_round_rect(r, rad, 1.0, accent.with_alpha(if dark { 0.34 } else { 0.24 }));
+    let rad = (r.w.min(r.h) * 0.26).clamp(6.0, 10.0);
+    c.fill_round_rect(r, rad, accent.with_alpha(if dark { 0.14 } else { 0.10 }));
     let cx = r.x + r.w * 0.5;
     let cy = r.y + r.h * 0.5;
     let s = (r.w.min(r.h) * 0.26).max(4.0);
@@ -715,12 +714,14 @@ fn gpu_vendor_color(g: &sys::GpuInfo, pal: HwPalette) -> Color {
     }
 }
 
-/// Compact pill badge drawn inline inside a rect.
+/// Compact tonal pill badge drawn inline inside a rect (borderless except in high-contrast mode).
 fn draw_pill(ui: &mut Ui, r: Rect, text: &str, fg: Color, bg: Color, border: Option<Color>, size: f32, font: Font) {
     let rad = (r.h * 0.48).min(9.0);
     ui.canvas.fill_round_rect(r, rad, bg);
-    if let Some(b) = border {
-        ui.canvas.stroke_round_rect(r, rad, 1.0, b);
+    if ui.theme.high_contrast {
+        if let Some(b) = border {
+            ui.canvas.stroke_round_rect(r, rad, 1.0, b);
+        }
     }
     ui.label_center(r, text, size, font, fg);
 }
@@ -852,9 +853,12 @@ fn draw_kpi_card(
 ) {
     let t = ui.theme.clone();
     let hov = ui.hover(r);
-    ui.canvas.fill_round_rect(r, 10.0, t.surface);
-    let bcol = border_override.unwrap_or(if hov { t.axis } else { t.border });
-    ui.canvas.stroke_round_rect(r, 10.0, 1.0, bcol);
+    ui.canvas.fill_round_rect(r, 10.0, if hov { t.surface.mix(t.ink, 0.03) } else { t.surface });
+    if let Some(bcol) = border_override {
+        ui.canvas.stroke_round_rect(r, 10.0, 1.0, bcol);
+    } else if t.high_contrast {
+        ui.canvas.stroke_round_rect(r, 10.0, 1.0, t.border);
+    }
 
     // Leading machined 34x34 icon tile.
     let icon_r = ui.at(r, 12.0, 34.0, r.y + 11.0, 34.0);
@@ -915,7 +919,9 @@ fn draw_telemetry_card(
 ) {
     let t = ui.theme.clone();
     ui.canvas.fill_round_rect(r, 10.0, t.surface);
-    ui.canvas.stroke_round_rect(r, 10.0, 1.0, t.border);
+    if t.high_contrast {
+        ui.canvas.stroke_round_rect(r, 10.0, 1.0, t.border);
+    }
 
     let pad = 12.0;
     let inner_w = (r.w - pad * 2.0).max(60.0);
@@ -1280,8 +1286,14 @@ impl View for Hardware {
 
             // Card 0: Processor / Chip
             let arch_lbl = os_arch_label();
+            let apple_unified = self.machine.chip.contains("Apple")
+                || self.gpu.as_ref().is_some_and(|g| g.vendor.eq_ignore_ascii_case("Apple"));
             let chip_sub = if self.gpu.as_ref().is_some_and(|g| g.unified) {
-                tr("Unified SoC · Shared CPU/GPU memory")
+                if apple_unified {
+                    tr("Unified SoC · Shared CPU/GPU memory")
+                } else {
+                    String::from("Integrated GPU · Shared RAM")
+                }
             } else if gpu_accel_active {
                 tr("Hardware-accelerated compute active")
             } else {
@@ -1416,7 +1428,15 @@ impl View for Hardware {
             if let Some(gpu) = &self.gpu {
                 let short = short_gpu_name(&gpu.name);
                 let core_badge = gpu.core_summary().unwrap_or_else(|| short.clone());
-                let kind_cap = if gpu.unified { tr("GPU · UNIFIED") } else { tr("GPU · DEDICATED") };
+                let kind_cap = if gpu.unified {
+                    if gpu.vendor.eq_ignore_ascii_case("Apple") || self.machine.chip.contains("Apple") {
+                        tr("GPU · UNIFIED")
+                    } else {
+                        String::from("GPU · INTEGRATED")
+                    }
+                } else {
+                    tr("GPU · DEDICATED")
+                };
                 let gpu_val = if gpu.vram_total > 0 { util::mem_bytes(gpu.vram_total as f64) } else { short.clone() };
                 let vram_used = gpu.vram_used.unwrap_or(0);
                 let vram_frac = if gpu.vram_total > 0 { (vram_used as f32 / gpu.vram_total as f32).clamp(0.0, 1.0) } else { 0.0 };
@@ -1813,7 +1833,15 @@ impl View for Hardware {
                             ox += pw + 6.0;
                         }
                     }
-                    let mem_kind = if g.unified { tr("Unified Memory") } else { tr("Dedicated VRAM") };
+                    let mem_kind = if g.unified {
+                        if g.vendor.eq_ignore_ascii_case("Apple") || self.machine.chip.contains("Apple") {
+                            tr("Unified Memory")
+                        } else {
+                            String::from("Shared RAM")
+                        }
+                    } else {
+                        tr("Dedicated VRAM")
+                    };
                     let kw = ui.text_width(&mem_kind, 10.0, Font::Medium) + 14.0;
                     if ox + kw <= mid_x + mid_w {
                         let kr = ui.at(gc, ox, kw, gc.y + 10.0, 18.0);

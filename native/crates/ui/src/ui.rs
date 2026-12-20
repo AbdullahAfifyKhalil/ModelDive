@@ -65,37 +65,37 @@ impl Theme {
         Theme {
             dark: false,
             high_contrast: false,
-            page: Color::hex(0xf9f9f7),
-            surface: Color::hex(0xfcfcfb),
-            ink: Color::hex(0x0b0b0b),
-            ink2: Color::hex(0x52514e),
-            muted: Color::hex(0x6e6c66),
-            grid: Color::hex(0xe1e0d9),
-            axis: Color::hex(0xc3c2b7),
-            border: Color::rgba(11, 11, 11, 0.1),
-            wash: Color::rgba(11, 11, 11, 0.05),
-            series: Color::hex(0x2a78d6),
-            series_strong: Color::hex(0x1c5cab),
-            track: Color::hex(0xcde2fb),
-            good: Color::hex(0x0b900b),
-            warning: Color::hex(0xfab219),
-            critical: Color::hex(0xd03b3b),
+            page: Color::hex(0xf6f7f9),
+            surface: Color::hex(0xffffff),
+            ink: Color::hex(0x11141b),
+            ink2: Color::hex(0x424a59),
+            muted: Color::hex(0x5a6375),
+            grid: Color::hex(0xe4e7ee),
+            axis: Color::hex(0xc4cad6),
+            border: Color::rgba(17, 20, 27, 0.08),
+            wash: Color::rgba(17, 20, 27, 0.055),
+            series: Color::hex(0x2563eb),
+            series_strong: Color::hex(0x1d4ed8),
+            track: Color::hex(0xdbe8fe),
+            good: Color::hex(0x159960),
+            warning: Color::hex(0xd48a1a),
+            critical: Color::hex(0xd1434b),
             palette: [
-                Color::hex(0x2a78d6),
-                Color::hex(0xc4661a),
-                Color::hex(0x1a8c79),
-                Color::hex(0xc2408f),
-                Color::hex(0x7a5bd1),
-                Color::hex(0x72811a),
-                Color::hex(0xd03b3b),
-                Color::hex(0x5f6b7a),
+                Color::hex(0x2563eb),
+                Color::hex(0xc96a2b),
+                Color::hex(0x168f7a),
+                Color::hex(0xb84a8c),
+                Color::hex(0x6e56cf),
+                Color::hex(0x768524),
+                Color::hex(0xd1434b),
+                Color::hex(0x5c677a),
             ],
-            chrome: Color::hex(0xf3f3f0),
-            inset: Color::hex(0xf2f2ee),
+            chrome: Color::hex(0xefeff3),
+            inset: Color::hex(0xe9ecf2),
             on_accent: Color::hex(0xffffff),
-            selection: Color::rgba(42, 120, 214, 0.16),
-            diverge: [Color::hex(0x2166c2), Color::hex(0xc4501f)],
-            radius: 8.0,
+            selection: Color::rgba(37, 99, 235, 0.16),
+            diverge: [Color::hex(0x2563eb), Color::hex(0xc95a2b)],
+            radius: 10.0,
             size: 13.0,
         }
     }
@@ -104,37 +104,37 @@ impl Theme {
         Theme {
             dark: true,
             high_contrast: false,
-            page: Color::hex(0x0d0d0d),
-            surface: Color::hex(0x1a1a19),
-            ink: Color::hex(0xffffff),
-            ink2: Color::hex(0xc3c2b7),
-            muted: Color::hex(0x898781),
-            grid: Color::hex(0x2c2c2a),
-            axis: Color::hex(0x383835),
-            border: Color::rgba(255, 255, 255, 0.1),
-            wash: Color::rgba(255, 255, 255, 0.06),
-            series: Color::hex(0x3987e5),
-            series_strong: Color::hex(0x86b6ef),
-            track: Color::hex(0x0d366b),
-            good: Color::hex(0x2fbf2f),
-            warning: Color::hex(0xfab219),
-            critical: Color::hex(0xe65a5a),
+            page: Color::hex(0x0b0d12),
+            surface: Color::hex(0x151922),
+            ink: Color::hex(0xf2f4f8),
+            ink2: Color::hex(0xb4bdce),
+            muted: Color::hex(0x8a95aa),
+            grid: Color::hex(0x232936),
+            axis: Color::hex(0x323a4c),
+            border: Color::rgba(255, 255, 255, 0.075),
+            wash: Color::rgba(255, 255, 255, 0.065),
+            series: Color::hex(0x4e8eff),
+            series_strong: Color::hex(0x7cb0ff),
+            track: Color::hex(0x142b52),
+            good: Color::hex(0x34c78a),
+            warning: Color::hex(0xe5a93b),
+            critical: Color::hex(0xe55d67),
             palette: [
-                Color::hex(0x3987e5),
-                Color::hex(0xf0913f),
-                Color::hex(0x2fb8a0),
-                Color::hex(0xdc5aa8),
-                Color::hex(0x9479e6),
-                Color::hex(0xa8b83a),
-                Color::hex(0xe65a5a),
-                Color::hex(0x8d99a8),
+                Color::hex(0x4e8eff),
+                Color::hex(0xe08a4b),
+                Color::hex(0x2db59b),
+                Color::hex(0xc968a4),
+                Color::hex(0x8e78ec),
+                Color::hex(0x9db04a),
+                Color::hex(0xe55d67),
+                Color::hex(0x8694a8),
             ],
-            chrome: Color::hex(0x121211),
-            inset: Color::hex(0x1a1a19),
+            chrome: Color::hex(0x0f1218),
+            inset: Color::hex(0x1c212e),
             on_accent: Color::hex(0xffffff),
-            selection: Color::rgba(57, 135, 229, 0.28),
-            diverge: [Color::hex(0x4f97ee), Color::hex(0xf07c45)],
-            radius: 8.0,
+            selection: Color::rgba(78, 142, 255, 0.24),
+            diverge: [Color::hex(0x4e8eff), Color::hex(0xe07a4b)],
+            radius: 10.0,
             size: 13.0,
         }
     }
@@ -954,14 +954,18 @@ impl<'a> Ui<'a> {
     pub fn card(&mut self, r: Rect) {
         let t = self.theme;
         self.canvas.fill_round_rect(r, t.radius, t.surface);
-        self.canvas.stroke_round_rect(r, t.radius, 1.0, t.border.with_alpha(0.55));
+        if t.high_contrast {
+            self.canvas.stroke_round_rect(r, t.radius, 1.0, t.border);
+        }
     }
 
     /// A quiet surface section with a title row; returns the area inside.
     pub fn panel(&mut self, r: Rect, title: &str) -> Rect {
         let t = self.theme;
         self.canvas.fill_round_rect(r, t.radius, t.surface);
-        self.canvas.stroke_round_rect(r, t.radius, 1.0, t.border.with_alpha(0.32));
+        if t.high_contrast {
+            self.canvas.stroke_round_rect(r, t.radius, 1.0, t.border);
+        }
         let (head, body) = r.take_top(36.0);
         self.label(head.pad(14.0, 2.0, 14.0, 0.0), title, 13.5, Font::Bold, t.ink);
         body.pad(14.0, 2.0, 14.0, 12.0)
@@ -996,14 +1000,18 @@ impl<'a> Ui<'a> {
                 let base = if t.high_contrast && t.dark {
                     t.series
                 } else if t.dark {
-                    Color::hex(0x256abf)
+                    Color::hex(0x3574e8)
                 } else {
-                    t.series_strong
+                    t.series
                 };
                 let hover_tint = if t.high_contrast && t.dark { Color::WHITE } else { Color::WHITE };
                 (if ht > 0.0 { base.mix(hover_tint, 0.1 * ht) } else { base }, t.on_accent, None)
             }
-            ButtonKind::Normal => (if ht > 0.0 { t.surface.mix(t.ink, 0.06 * ht) } else { t.surface }, t.ink, Some(t.border.with_alpha(0.65))),
+            ButtonKind::Normal => (
+                if ht > 0.0 { t.inset.mix(t.ink, 0.08 * ht) } else { t.inset },
+                t.ink,
+                if t.high_contrast { Some(t.border) } else { None },
+            ),
             ButtonKind::Ghost if s.is_empty() => (if ht > 0.0 { t.wash.with_alpha(ht) } else { Color::TRANSPARENT }, t.ink, None),
             ButtonKind::Ghost => (if ht > 0.0 { t.wash.with_alpha(ht) } else { Color::TRANSPARENT }, t.ink2.mix(t.ink, ht), None),
             ButtonKind::Link => (Color::TRANSPARENT, t.series_strong, None),

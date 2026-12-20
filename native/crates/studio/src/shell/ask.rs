@@ -131,12 +131,15 @@ pub fn ask_button(ui: &mut Ui, r: Rect, look: Look, label: &str, tip: &str) -> b
     let rad = 8.0;
     if filled {
         ui.canvas.fill_round_rect(r, rad, t.series);
-        ui.canvas.stroke_round_rect(r, rad, 1.0, t.series_strong.with_alpha(0.35));
+        if t.high_contrast {
+            ui.canvas.stroke_round_rect(r, rad, 1.0, t.series_strong);
+        }
     } else {
-        let bg = if hover { t.series.with_alpha(0.16) } else { t.series.with_alpha(0.08) };
-        let bd = if hover { t.series.with_alpha(0.42) } else { t.series.with_alpha(0.24) };
+        let bg = if hover { t.series.with_alpha(if t.dark { 0.22 } else { 0.16 }) } else { t.series.with_alpha(if t.dark { 0.13 } else { 0.09 }) };
         ui.canvas.fill_round_rect(r, rad, bg);
-        ui.canvas.stroke_round_rect(r, rad, 1.0, bd);
+        if t.high_contrast {
+            ui.canvas.stroke_round_rect(r, rad, 1.0, t.series);
+        }
     }
     let ink = if filled { Color::WHITE } else { t.series_strong };
     let has_dot = matches!(look, Look::Thinking | Look::NeedsSetup);

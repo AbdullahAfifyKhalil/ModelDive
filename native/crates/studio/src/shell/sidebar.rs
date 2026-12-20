@@ -137,7 +137,7 @@ impl FocusMode {
                 // Core Simple views, strictly filtered by the user's active workspace modules.
                 let in_core = (has(WorkspaceModule::Learn)
                     && matches!(name, "Tutorial" | "Explain this screen" | "Algorithms" | "Model zoo"))
-                    || (has(WorkspaceModule::Run) && matches!(name, "Hardware" | "Chat" | "Live" | "Headset"))
+                    || (has(WorkspaceModule::Run) && matches!(name, "Hardware" | "Chat" | "Live" | "Headset" | "Serve"))
                     || (has(WorkspaceModule::Inspect)
                         && matches!(
                             name,

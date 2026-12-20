@@ -45,13 +45,58 @@ impl Default for Serve {
 /// Client configuration snippets: (title, text).
 pub fn snippets(port: u16, token: &str, exe: &str) -> Vec<(&'static str, String)> {
     vec![
-        (mark("Claude Desktop (stdio) — claude_desktop_config.json"), format!("{{\n  \"mcpServers\": {{\n    \"modeldive\": {{\n      \"command\": \"{exe}\",\n      \"args\": [\"mcp\"]\n    }}\n  }}\n}}")),
-        (mark("Claude Code (stdio)"), format!("claude mcp add modeldive -- {exe} mcp")),
-        (mark("Claude Code (HTTP, this window's session)"), format!("claude mcp add --transport http modeldive http://127.0.0.1:{port}/mcp --header \"Authorization: Bearer {token}\"")),
-        (mark("Other MCP clients (Streamable HTTP)"), format!("{{\n  \"url\": \"http://127.0.0.1:{port}/mcp\",\n  \"headers\": {{ \"Authorization\": \"Bearer {token}\" }}\n}}")),
-        (mark("OpenAI clients (Python)"), format!("from openai import OpenAI\nclient = OpenAI(base_url=\"http://127.0.0.1:{port}/v1\", api_key=\"{token}\")")),
-        (mark("HTTP API (curl)"), format!("curl -s -X POST http://127.0.0.1:{port}/v1/call/model.current \\\n  -H \"Authorization: Bearer {token}\" -d '{{}}'")),
+        (
+            "Cursor (MCP) — ~/.cursor/mcp.json",
+            format!("{{\n  \"mcpServers\": {{\n    \"modeldive\": {{\n      \"command\": \"{exe}\",\n      \"args\": [\"mcp\"]\n    }}\n  }}\n}}"),
+        ),
+        (
+            mark("Claude Code (stdio)"),
+            format!("claude mcp add modeldive -- {exe} mcp"),
+        ),
+        (
+            mark("Claude Code (HTTP, this window's session)"),
+            format!("claude mcp add --transport http modeldive http://127.0.0.1:{port}/mcp --header \"Authorization: Bearer {token}\""),
+        ),
+        (
+            "Antigravity (MCP) — ~/.gemini/antigravity/mcp_config.json",
+            format!("{{\n  \"mcpServers\": {{\n    \"modeldive\": {{\n      \"command\": \"{exe}\",\n      \"args\": [\"mcp\"]\n    }}\n  }}\n}}"),
+        ),
+        (
+            "Codex (MCP CLI)",
+            format!("codex mcp add modeldive -- {exe} mcp"),
+        ),
+        (
+            mark("Claude Desktop (stdio) — claude_desktop_config.json"),
+            format!("{{\n  \"mcpServers\": {{\n    \"modeldive\": {{\n      \"command\": \"{exe}\",\n      \"args\": [\"mcp\"]\n    }}\n  }}\n}}"),
+        ),
+        (
+            mark("Other MCP clients (Streamable HTTP)"),
+            format!("{{\n  \"url\": \"http://127.0.0.1:{port}/mcp\",\n  \"headers\": {{ \"Authorization\": \"Bearer {token}\" }}\n}}"),
+        ),
+        (
+            mark("OpenAI clients (Python)"),
+            format!("from openai import OpenAI\nclient = OpenAI(base_url=\"http://127.0.0.1:{port}/v1\", api_key=\"{token}\")"),
+        ),
+        (
+            mark("HTTP API (curl)"),
+            format!("curl -s -X POST http://127.0.0.1:{port}/v1/call/model.current \\\n  -H \"Authorization: Bearer {token}\" -d '{{}}'"),
+        ),
     ]
+}
+
+fn cursor_mcp_deeplink(exe: &str) -> String {
+    let cfg = format!("{{\"command\":\"{}\",\"args\":[\"mcp\"]}}", exe.replace('\\', "\\\\").replace('"', "\\\""));
+    let b64 = crate::catalog::util::base64(cfg.as_bytes());
+    format!("cursor://anysphere.cursor-deeplink/mcp/install?name=modeldive&config={b64}")
+}
+
+fn open_external_url(url: &str) {
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(url).spawn();
+    #[cfg(target_os = "windows")]
+    let _ = std::process::Command::new("cmd").args(["/C", "start", "", url]).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let _ = std::process::Command::new("xdg-open").arg(url).spawn();
 }
 
 /// Return a clean user-facing executable path for stdio MCP configs.
@@ -619,10 +664,13 @@ impl Serve {
         let exe = exe();
         let shown_token = if self.show_token { token.to_string() } else { "<token>".to_string() };
         let list = snippets(port, &shown_token, &exe);
-        let badges: [(&str, Color, usize); 6] = [
+        let badges: [(&str, Color, usize); 9] = [
+            ("CURSOR", Color::hex(0x0EA5E9), 1),
+            ("CLAUDE CODE", Color::hex(0xD97706), 3),
+            ("CLAUDE HTTP", Color::hex(0x3B82F6), 1),
+            ("ANTIGRAVITY", Color::hex(0x6366F1), 1),
+            ("CODEX", Color::hex(0x10B981), 3),
             ("STDIO", Color::hex(0xD97706), 3),
-            ("STDIO", Color::hex(0xD97706), 3),
-            ("HTTP", Color::hex(0x3B82F6), 1),
             ("MCP HTTP", Color::hex(0x8B5CF6), 1),
             ("OPENAI SDK", Color::hex(0x10B981), 5),
             ("REST", Color::hex(0x06B6D4), 0),
@@ -630,18 +678,24 @@ impl Serve {
         ui.scroll(id("serve-clients-scroll"), r, |ui, a| {
             let col_w = (a.w - 10.0).clamp(240.0, 920.0);
             let mut y = a.y;
-            // Clean guidance banner explaining stdio vs HTTP & token copy safety.
-            let note_r = Rect::new(a.x, y, col_w, 38.0);
+            // Quick-launch banner for 1-click MCP setup (Cursor deeplink + copy guidance).
+            let note_r = Rect::new(a.x, y, col_w, 44.0);
             ui.canvas.fill_round_rect(note_r, 8.0, t.series.with_alpha(if t.dark { 0.13 } else { 0.07 }));
             ui.canvas.stroke_round_rect(note_r, 8.0, 1.0, t.series.with_alpha(0.26));
+            let cur_lbl = "Install in Cursor";
+            let cur_w = ui.button_width(cur_lbl).max(122.0);
+            let cur_r = ui.at(note_r, note_r.w - cur_w - 10.0, cur_w, note_r.y + 8.0, 28.0);
+            if ui.button(cur_r, cur_lbl, ButtonKind::Primary) {
+                open_external_url(&cursor_mcp_deeplink(&exe));
+            }
             ui.label(
-                Rect::new(note_r.x + 12.0, note_r.y + 9.0, (note_r.w - 24.0).max(60.0), 20.0),
+                Rect::new(note_r.x + 12.0, note_r.y + 12.0, (note_r.w - cur_w - 32.0).max(60.0), 20.0),
                 &tr("Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically."),
                 11.5,
                 Font::Regular,
                 t.ink2,
             );
-            y += 48.0;
+            y += 54.0;
 
             for (i, (title, text)) in list.iter().enumerate() {
                 let full = text.replace("<token>", token);
@@ -665,7 +719,12 @@ impl Serve {
                 ui.canvas.stroke_round_rect(pill_r, 10.0, 1.0, bcol.with_alpha(0.30));
                 ui.label_center(pill_r, btxt, 9.5, Font::Bold, bcol);
 
-                ui.label(ui.at(hdr, 28.0, (hdr.w - cw - bw - 42.0).max(40.0), hdr.y + 1.0, 22.0), &tr(title), 12.5, Font::Bold, t.ink);
+                let title_text = if title.starts_with("Cursor (") || title.starts_with("Antigravity (") || title.starts_with("Codex (") {
+                    (*title).to_string()
+                } else {
+                    crate::lang::tr_dyn(title)
+                };
+                ui.label(ui.at(hdr, 28.0, (hdr.w - cw - bw - 42.0).max(40.0), hdr.y + 1.0, 22.0), &title_text, 12.5, Font::Bold, t.ink);
                 self.copy_button(ui, copy_r, &format!("snippet{i}"), full);
 
                 let code_r = Rect::new(card.x + 12.0, card.y + 40.0, card.w - 24.0, code_h);

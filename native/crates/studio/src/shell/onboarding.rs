@@ -70,6 +70,8 @@ pub struct Onboarding {
     /// Smooth 0..1 entrance transition when switching steps.
     transition: f32,
     last_time: Option<f64>,
+    /// Recently copied MCP client snippet badge ("claude" | "antigravity" | "codex") + timestamp.
+    mcp_copied: Option<(&'static str, f64)>,
 }
 
 impl Default for Onboarding {
@@ -100,6 +102,7 @@ impl Default for Onboarding {
             just_opened: false,
             transition: 1.0,
             last_time: None,
+            mcp_copied: None,
         }
     }
 }
@@ -796,102 +799,162 @@ fn draw_step_ready(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: bool) 
     ui.label(Rect::new(head.x, head.y, head.w, 24.0), &title, if compact { 18.0 } else { 20.5 }, Font::Bold, t.ink);
     ui.paragraph(Rect::new(head.x, head.y + 24.0, head.w, head.h - 24.0), &sub, 12.0, Font::Regular, t.muted);
 
-    let gap = if compact { 8.0 } else { 12.0 };
-    let mut y = rest.y + 2.0;
+    let gap = if compact { 8.0 } else { 10.0 };
+    let hw_h = if compact { 64.0 } else { 72.0 };
+    let prof_h = if compact { 104.0 } else { 120.0 };
+    let mcp_h = if compact { 78.0 } else { 86.0 };
+    let start_h = if compact { 60.0 } else { 68.0 };
+    let total_h = 2.0 + hw_h + gap + prof_h + gap + mcp_h + gap + start_h + 4.0;
 
-    // 1. Live Hardware & Model Fit card (uses our cross-OS CPU/RAM/GPU probe).
-    let hw_h = if compact { 66.0 } else { 76.0 };
-    let hw = Rect::new(rest.x, y, rest.w, hw_h);
-    ui.canvas.fill_round_rect(hw, 10.0, t.good.with_alpha(if t.dark { 0.13 } else { 0.08 }));
-    ui.canvas.stroke_round_rect(hw, 10.0, 1.0, t.good.with_alpha(0.35));
-    let (chip, mem_total) = {
-        let mach = ob.machine.get_or_insert_with(sys::machine);
-        (mach.chip.clone(), mach.memory)
-    };
-    let gpu = sys::gpu_info();
-    let hw_line = match &gpu {
-        Some(g) if g.vram_total > 0 && g.name.eq_ignore_ascii_case(&chip) => {
-            format!("{} · {} · GPU ({})", chip, util::mem_bytes(mem_total as f64), util::mem_bytes(g.vram_total as f64))
+    let draw_ready_cards = |ui: &mut Ui, box_r: Rect, ob: &mut Onboarding| {
+        let mut y = box_r.y + 2.0;
+
+        // 1. Live Hardware & Model Fit card (uses our cross-OS CPU/RAM/GPU probe).
+        let hw = Rect::new(box_r.x, y, box_r.w, hw_h);
+        ui.canvas.fill_round_rect(hw, 10.0, t.good.with_alpha(if t.dark { 0.13 } else { 0.08 }));
+        ui.canvas.stroke_round_rect(hw, 10.0, 1.0, t.good.with_alpha(0.35));
+        let (chip, mem_total) = {
+            let mach = ob.machine.get_or_insert_with(sys::machine);
+            (mach.chip.clone(), mach.memory)
+        };
+        let gpu = sys::gpu_info();
+        let hw_line = match &gpu {
+            Some(g) if g.vram_total > 0 && g.name.eq_ignore_ascii_case(&chip) => {
+                format!("{} · {} · GPU ({})", chip, util::mem_bytes(mem_total as f64), util::mem_bytes(g.vram_total as f64))
+            }
+            Some(g) if g.vram_total > 0 => format!("{} · {} · {} ({})", chip, util::mem_bytes(mem_total as f64), g.name, util::mem_bytes(g.vram_total as f64)),
+            Some(g) if !g.name.eq_ignore_ascii_case(&chip) => format!("{} · {} · {}", chip, util::mem_bytes(mem_total as f64), g.name),
+            _ => format!("{} · {}", chip, util::mem_bytes(mem_total as f64)),
+        };
+        let vram_gb = gpu.as_ref().map(|g| g.vram_total >> 30).unwrap_or(0);
+        let ram_gb = mem_total >> 30;
+        let fit_note = if vram_gb >= 16 || ram_gb >= 32 {
+            tr("Ready for 7B–32B local models, fast GPU offload, and full visual labs.")
+        } else if vram_gb >= 6 || ram_gb >= 16 {
+            tr("Great for 1B–8B local models and smooth interactive inspections.")
+        } else {
+            tr("Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.")
+        };
+        ui.label(ui.at(hw, 14.0, hw.w - 28.0, hw.y + 8.0, 16.0), &tr("Detected hardware"), 11.0, Font::Medium, t.good);
+        let hw_r = ui.at(hw, 14.0, hw.w - 28.0, hw.y + 24.0, 20.0);
+        ui.canvas.push_clip(hw_r);
+        ui.label(hw_r, &hw_line, 13.0, Font::Bold, t.ink);
+        ui.canvas.pop_clip();
+        ui.label(ui.at(hw, 14.0, hw.w - 28.0, hw.y + 44.0, 18.0), &fit_note, 11.5, Font::Regular, t.muted);
+        y += hw_h + gap;
+
+        // 2. Profile summary + enabled Workspace Modules chips.
+        let prof = Rect::new(box_r.x, y, box_r.w, prof_h);
+        ui.canvas.fill_round_rect(prof, 10.0, t.series.with_alpha(if t.dark { 0.13 } else { 0.07 }));
+        ui.canvas.stroke_round_rect(prof, 10.0, 1.0, t.series.with_alpha(0.30));
+
+        let col_w = (prof.w - 28.0) / 3.0;
+        ui.label(ui.at(prof, 14.0, col_w - 6.0, prof.y + 8.0, 15.0), &tr("Experience"), 10.5, Font::Medium, t.muted);
+        ui.label(ui.at(prof, 14.0, col_w - 6.0, prof.y + 23.0, 20.0), &tr(ob.experience.short()), 13.0, Font::Bold, t.ink);
+
+        let layout_lbl = if ob.advanced { tr("Advanced") } else { tr("Simple") };
+        ui.label(ui.at(prof, 14.0 + col_w, col_w - 6.0, prof.y + 8.0, 15.0), &tr("Workspace layout"), 10.5, Font::Medium, t.muted);
+        ui.label(ui.at(prof, 14.0 + col_w, col_w - 6.0, prof.y + 23.0, 20.0), &layout_lbl, 13.0, Font::Bold, t.ink);
+
+        let theme_lbl = tr([mark("System"), mark("Light"), mark("Dark")][ob.appearance.min(2)]);
+        ui.label(ui.at(prof, 14.0 + col_w * 2.0, col_w - 6.0, prof.y + 8.0, 15.0), &tr("Appearance"), 10.5, Font::Medium, t.muted);
+        ui.label(ui.at(prof, 14.0 + col_w * 2.0, col_w - 6.0, prof.y + 23.0, 20.0), &theme_lbl, 13.0, Font::Bold, t.ink);
+
+        let div_y = prof.y + 48.0;
+        ui.canvas.fill_rect(Rect::new(prof.x + 14.0, div_y, prof.w - 28.0, 1.0), t.border.with_alpha(0.55));
+        ui.label(ui.at(prof, 14.0, prof.w - 28.0, div_y + 7.0, 16.0), &tr("Active workspace modules"), 11.0, Font::Medium, t.muted);
+
+        let mod_items: Vec<(String, f32)> = WorkspaceModule::ALL
+            .iter()
+            .filter(|&&m| ob.has_module(m))
+            .map(|&m| {
+                let txt = tr(m.short());
+                let cw = ui.text_width(&txt, 11.0, Font::Medium) + 18.0;
+                (txt, cw)
+            })
+            .collect();
+        let mod_tot: f32 = mod_items.iter().map(|(_, cw)| *cw).sum::<f32>() + (mod_items.len().saturating_sub(1)) as f32 * 6.0;
+        let mod_bg = if t.dark { Color::hex(0x162235) } else { t.surface };
+        crate::components::hstrip(ui, id("ob-active-mods"), Rect::new(prof.x + 14.0, div_y + 25.0, (prof.w - 28.0).max(60.0), 24.0), mod_tot, mod_bg, |ui, sr, sx| {
+            let mut cx = 0.0f32;
+            for (txt, cw) in &mod_items {
+                let cr = ui.at(sr, cx - sx, *cw, sr.y + 1.0, 22.0);
+                ui.canvas.fill_round_rect(cr, 11.0, t.series.with_alpha(if t.dark { 0.22 } else { 0.13 }));
+                ui.label_center(cr, txt, 11.0, Font::Medium, t.series_strong);
+                cx += *cw + 6.0;
+            }
+        });
+        y += prof_h + gap;
+
+        // 3. Connect AI Agents via MCP right during onboarding (1-click Cursor + Copy for Claude Code / Antigravity / Codex).
+        let mcp = Rect::new(box_r.x, y, box_r.w, mcp_h);
+        let mcp_accent = Color::hex(0x0284C7);
+        ui.canvas.fill_round_rect(mcp, 10.0, mcp_accent.with_alpha(if t.dark { 0.14 } else { 0.07 }));
+        ui.canvas.stroke_round_rect(mcp, 10.0, 1.0, mcp_accent.with_alpha(0.32));
+        ui.label(ui.at(mcp, 14.0, mcp.w - 28.0, mcp.y + 8.0, 18.0), "Connect AI Agents (MCP)", 13.0, Font::Bold, t.ink);
+        ui.label(
+            ui.at(mcp, 14.0, mcp.w - 28.0, mcp.y + 26.0, 16.0),
+            "Link ModelDive's 550+ tools directly to Cursor, Claude Code, Antigravity, or Codex.",
+            11.0,
+            Font::Regular,
+            t.muted,
+        );
+        let exe = crate::views::serve::exe();
+        let mcp_copied = ob.mcp_copied;
+        let is_copied = |key: &str| mcp_copied.is_some_and(|(k, ts)| k == key && ui.input.time - ts < 1.8);
+        let btn_y = mcp.y + mcp_h - 36.0;
+        let btn_gap = 6.0;
+        let mut bx = 14.0;
+        let cur_lbl = "Install in Cursor";
+        let cur_w = ui.button_width(cur_lbl).max(114.0);
+        if ui.button(ui.at(mcp, bx, cur_w, btn_y, 26.0), cur_lbl, ButtonKind::Primary) {
+            crate::views::serve::open_external_url(&crate::views::serve::cursor_mcp_deeplink(&exe));
         }
-        Some(g) if g.vram_total > 0 => format!("{} · {} · {} ({})", chip, util::mem_bytes(mem_total as f64), g.name, util::mem_bytes(g.vram_total as f64)),
-        Some(g) if !g.name.eq_ignore_ascii_case(&chip) => format!("{} · {} · {}", chip, util::mem_bytes(mem_total as f64), g.name),
-        _ => format!("{} · {}", chip, util::mem_bytes(mem_total as f64)),
+        bx += cur_w + btn_gap;
+        let claude_lbl = if is_copied("claude") { tr("Copied") } else { "Claude Code".to_string() };
+        let claude_w = ui.button_width(&claude_lbl).max(90.0);
+        if bx + claude_w <= mcp.w - 14.0 && ui.button(ui.at(mcp, bx, claude_w, btn_y, 26.0), &claude_lbl, ButtonKind::Ghost) {
+            ui.state.clipboard_out = Some(format!("claude mcp add modeldive -- {exe} mcp"));
+            ob.mcp_copied = Some(("claude", ui.input.time));
+        }
+        bx += claude_w + btn_gap;
+        let agy_lbl = if is_copied("antigravity") { tr("Copied") } else { "Antigravity".to_string() };
+        let agy_w = ui.button_width(&agy_lbl).max(86.0);
+        if bx + agy_w <= mcp.w - 14.0 && ui.button(ui.at(mcp, bx, agy_w, btn_y, 26.0), &agy_lbl, ButtonKind::Ghost) {
+            ui.state.clipboard_out = Some(format!("{{\n  \"mcpServers\": {{\n    \"modeldive\": {{\n      \"command\": \"{exe}\",\n      \"args\": [\"mcp\"]\n    }}\n  }}\n}}"));
+            ob.mcp_copied = Some(("antigravity", ui.input.time));
+        }
+        bx += agy_w + btn_gap;
+        let codex_lbl = if is_copied("codex") { tr("Copied") } else { "Codex".to_string() };
+        let codex_w = ui.button_width(&codex_lbl).max(66.0);
+        if bx + codex_w <= mcp.w - 14.0 && ui.button(ui.at(mcp, bx, codex_w, btn_y, 26.0), &codex_lbl, ButtonKind::Ghost) {
+            ui.state.clipboard_out = Some(format!("codex mcp add modeldive -- {exe} mcp"));
+            ob.mcp_copied = Some(("codex", ui.input.time));
+        }
+        y += mcp_h + gap;
+
+        // 4. Starting Screen picker ("Start ModelDive in").
+        let sr = Rect::new(box_r.x, y, box_r.w, start_h);
+        draw_setting_card_bg(ui, sr, false);
+        let drop_w = (sr.w * 0.42).clamp(150.0, 230.0);
+        let lbl_w = (sr.w - drop_w - 34.0).max(80.0);
+        ui.label(ui.at(sr, 14.0, lbl_w, sr.y + 10.0, 20.0), &tr("Start ModelDive in"), 13.5, Font::Bold, t.ink);
+        ui.paragraph(ui.at(sr, 14.0, lbl_w, sr.y + 30.0, start_h - 34.0), &tr("Choose which screen opens right after setup."), 11.5, Font::Regular, t.muted);
+        let opts: Vec<String> = START_VIEWS.iter().map(|&v| start_view_label(v)).collect();
+        let cur = START_VIEWS.iter().position(|&v| v == ob.start_view).unwrap_or(0);
+        let drop_r = ui.at(sr, sr.w - drop_w - 12.0, drop_w, sr.y + (start_h - 28.0) * 0.5, 28.0);
+        if let Some(i) = ui.dropdown(id("ob-start-view"), drop_r, &opts, cur) {
+            ob.start_view = START_VIEWS[i].to_string();
+            ob.start_overridden = true;
+        }
     };
-    let vram_gb = gpu.as_ref().map(|g| g.vram_total >> 30).unwrap_or(0);
-    let ram_gb = mem_total >> 30;
-    let fit_note = if vram_gb >= 16 || ram_gb >= 32 {
-        tr("Ready for 7B–32B local models, fast GPU offload, and full visual labs.")
-    } else if vram_gb >= 6 || ram_gb >= 16 {
-        tr("Great for 1B–8B local models and smooth interactive inspections.")
+    if total_h > rest.h + 1.0 {
+        ui.scroll(id("ob-ready-scroll"), rest, |ui, a| {
+            draw_ready_cards(ui, a, ob);
+            total_h + 6.0
+        });
     } else {
-        tr("Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.")
-    };
-    ui.label(ui.at(hw, 14.0, hw.w - 28.0, hw.y + 8.0, 16.0), &tr("Detected hardware"), 11.0, Font::Medium, t.good);
-    let hw_r = ui.at(hw, 14.0, hw.w - 28.0, hw.y + 24.0, 20.0);
-    ui.canvas.push_clip(hw_r);
-    ui.label(hw_r, &hw_line, 13.0, Font::Bold, t.ink);
-    ui.canvas.pop_clip();
-    ui.label(ui.at(hw, 14.0, hw.w - 28.0, hw.y + 45.0, 18.0), &fit_note, 11.5, Font::Regular, t.muted);
-    y += hw_h + gap;
-
-    // 2. Profile summary + enabled Workspace Modules chips.
-    let prof_h = if compact { 110.0 } else { 132.0 };
-    let prof = Rect::new(rest.x, y, rest.w, prof_h);
-    ui.canvas.fill_round_rect(prof, 10.0, t.series.with_alpha(if t.dark { 0.13 } else { 0.07 }));
-    ui.canvas.stroke_round_rect(prof, 10.0, 1.0, t.series.with_alpha(0.30));
-
-    let col_w = (prof.w - 28.0) / 3.0;
-    ui.label(ui.at(prof, 14.0, col_w - 6.0, prof.y + 9.0, 15.0), &tr("Experience"), 10.5, Font::Medium, t.muted);
-    ui.label(ui.at(prof, 14.0, col_w - 6.0, prof.y + 25.0, 20.0), &tr(ob.experience.short()), 13.0, Font::Bold, t.ink);
-
-    let layout_lbl = if ob.advanced { tr("Advanced") } else { tr("Simple") };
-    ui.label(ui.at(prof, 14.0 + col_w, col_w - 6.0, prof.y + 9.0, 15.0), &tr("Workspace layout"), 10.5, Font::Medium, t.muted);
-    ui.label(ui.at(prof, 14.0 + col_w, col_w - 6.0, prof.y + 25.0, 20.0), &layout_lbl, 13.0, Font::Bold, t.ink);
-
-    let theme_lbl = tr([mark("System"), mark("Light"), mark("Dark")][ob.appearance.min(2)]);
-    ui.label(ui.at(prof, 14.0 + col_w * 2.0, col_w - 6.0, prof.y + 9.0, 15.0), &tr("Appearance"), 10.5, Font::Medium, t.muted);
-    ui.label(ui.at(prof, 14.0 + col_w * 2.0, col_w - 6.0, prof.y + 25.0, 20.0), &theme_lbl, 13.0, Font::Bold, t.ink);
-
-    let div_y = prof.y + 52.0;
-    ui.canvas.fill_rect(Rect::new(prof.x + 14.0, div_y, prof.w - 28.0, 1.0), t.border.with_alpha(0.55));
-    ui.label(ui.at(prof, 14.0, prof.w - 28.0, div_y + 8.0, 16.0), &tr("Active workspace modules"), 11.0, Font::Medium, t.muted);
-
-    let mod_items: Vec<(String, f32)> = WorkspaceModule::ALL
-        .iter()
-        .filter(|&&m| ob.has_module(m))
-        .map(|&m| {
-            let txt = tr(m.short());
-            let cw = ui.text_width(&txt, 11.0, Font::Medium) + 18.0;
-            (txt, cw)
-        })
-        .collect();
-    let mod_tot: f32 = mod_items.iter().map(|(_, cw)| *cw).sum::<f32>() + (mod_items.len().saturating_sub(1)) as f32 * 6.0;
-    let mod_bg = if t.dark { Color::hex(0x162235) } else { t.surface };
-    crate::components::hstrip(ui, id("ob-active-mods"), Rect::new(prof.x + 14.0, div_y + 27.0, (prof.w - 28.0).max(60.0), 24.0), mod_tot, mod_bg, |ui, sr, sx| {
-        let mut cx = 0.0f32;
-        for (txt, cw) in &mod_items {
-            let cr = ui.at(sr, cx - sx, *cw, sr.y + 1.0, 22.0);
-            ui.canvas.fill_round_rect(cr, 11.0, t.series.with_alpha(if t.dark { 0.22 } else { 0.13 }));
-            ui.label_center(cr, txt, 11.0, Font::Medium, t.series_strong);
-            cx += *cw + 6.0;
-        }
-    });
-    y += prof_h + gap;
-
-    // 3. Starting Screen picker ("Start ModelDive in").
-    let start_h = (rest.bottom() - y).clamp(58.0, if compact { 64.0 } else { 74.0 });
-    let sr = Rect::new(rest.x, y, rest.w, start_h);
-    draw_setting_card_bg(ui, sr, false);
-    let drop_w = (sr.w * 0.42).clamp(150.0, 230.0);
-    let lbl_w = (sr.w - drop_w - 34.0).max(80.0);
-    ui.label(ui.at(sr, 14.0, lbl_w, sr.y + 10.0, 20.0), &tr("Start ModelDive in"), 13.5, Font::Bold, t.ink);
-    ui.paragraph(ui.at(sr, 14.0, lbl_w, sr.y + 30.0, start_h - 34.0), &tr("Choose which screen opens right after setup."), 11.5, Font::Regular, t.muted);
-    let opts: Vec<String> = START_VIEWS.iter().map(|&v| start_view_label(v)).collect();
-    let cur = START_VIEWS.iter().position(|&v| v == ob.start_view).unwrap_or(0);
-    let drop_r = ui.at(sr, sr.w - drop_w - 12.0, drop_w, sr.y + (start_h - 28.0) * 0.5, 28.0);
-    if let Some(i) = ui.dropdown(id("ob-start-view"), drop_r, &opts, cur) {
-        ob.start_view = START_VIEWS[i].to_string();
-        ob.start_overridden = true;
+        draw_ready_cards(ui, rest, ob);
     }
 }
 

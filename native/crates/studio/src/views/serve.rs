@@ -84,13 +84,13 @@ pub fn snippets(port: u16, token: &str, exe: &str) -> Vec<(&'static str, String)
     ]
 }
 
-fn cursor_mcp_deeplink(exe: &str) -> String {
+pub(crate) fn cursor_mcp_deeplink(exe: &str) -> String {
     let cfg = format!("{{\"command\":\"{}\",\"args\":[\"mcp\"]}}", exe.replace('\\', "\\\\").replace('"', "\\\""));
     let b64 = crate::catalog::util::base64(cfg.as_bytes());
     format!("cursor://anysphere.cursor-deeplink/mcp/install?name=modeldive&config={b64}")
 }
 
-fn open_external_url(url: &str) {
+pub(crate) fn open_external_url(url: &str) {
     #[cfg(target_os = "macos")]
     let _ = std::process::Command::new("open").arg(url).spawn();
     #[cfg(target_os = "windows")]
@@ -102,7 +102,7 @@ fn open_external_url(url: &str) {
 /// Return a clean user-facing executable path for stdio MCP configs.
 /// Never leaks local Cargo build paths (`.../target/release/modeldive` or `.../target/debug/...`);
 /// uses the installed bundle path when running from `/Applications/ModelDive.app`, or `"modeldive"`.
-fn exe() -> String {
+pub(crate) fn exe() -> String {
     let Ok(p) = std::env::current_exe() else {
         return "modeldive".into();
     };

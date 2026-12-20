@@ -1348,7 +1348,7 @@ pub fn machine() -> Machine {
     let bandwidth = if chip.contains("Apple") {
         table.iter().find(|(n, _)| chip.contains(n)).map(|(_, b)| *b)
     } else {
-        None
+        estimate_cpu_memory_bandwidth(&chip)
     };
     let os_name = match std::env::consts::OS {
         "macos" => "macOS",
@@ -1374,6 +1374,46 @@ pub fn machine() -> Machine {
         memory,
         bandwidth,
     }
+}
+
+/// Rough system memory bandwidth (GB/s) for widely used x86_64 & Windows ARM64 CPU families
+/// when direct memory-controller telemetry isn't exposed by the OS.
+fn estimate_cpu_memory_bandwidth(chip: &str) -> Option<f64> {
+    let c = chip.to_ascii_lowercase();
+    if c.contains("epyc") {
+        return Some(460.0);
+    }
+    if c.contains("threadripper") {
+        return Some(256.0);
+    }
+    if c.contains("xeon") {
+        return Some(204.8);
+    }
+    if c.contains("snapdragon x") {
+        return Some(135.0);
+    }
+    if c.contains("core(tm) ultra") || c.contains("core ultra") {
+        return Some(102.4);
+    }
+    if c.contains("ryzen ai") || c.contains("ryzen 9 9") || c.contains("ryzen 7 9") || c.contains("ryzen 5 9")
+        || c.contains("ryzen 9 8") || c.contains("ryzen 7 8") || c.contains("ryzen 9 7") || c.contains("ryzen 7 7")
+    {
+        return Some(89.6);
+    }
+    if c.contains("ryzen") {
+        return Some(51.2);
+    }
+    if c.contains("14th gen") || c.contains("13th gen") || c.contains("12th gen")
+        || c.contains("i9-14") || c.contains("i7-14") || c.contains("i5-14")
+        || c.contains("i9-13") || c.contains("i7-13") || c.contains("i5-13") || c.contains("i3-13")
+        || c.contains("i9-12") || c.contains("i7-12") || c.contains("i5-12") || c.contains("i3-12")
+    {
+        return Some(76.8);
+    }
+    if c.contains("intel(r) core") || c.contains("intel core") {
+        return Some(51.2);
+    }
+    None
 }
 
 /// Live GPU / VRAM telemetry across macOS (Metal), Linux (NVML / CUDA / nvidia-smi / DRM / PCI),

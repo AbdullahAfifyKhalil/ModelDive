@@ -593,8 +593,6 @@ impl Cache {
     /// Whether attention layers should store KV entries in FP16 rather than FP32.
     pub fn is_f16(&self) -> bool {
         self.use_f16
-            || std::env::var("MODELDIVE_KV_F16")
-                .is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on"))
     }
 
     /// Live byte footprint of cached keys and values across both FP32 and FP16 buffers.
@@ -2075,9 +2073,18 @@ impl Model {
     }
 
     pub fn new_cache(&self) -> Cache {
-        let n = self.blocks.len();
         let use_f16 = std::env::var("MODELDIVE_KV_F16")
             .is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on"));
+        self.new_cache_with_f16(use_f16)
+    }
+
+    /// Create an explicit FP32 KV cache (ignoring `MODELDIVE_KV_F16`, used by strict precision checks).
+    pub fn new_cache_f32(&self) -> Cache {
+        self.new_cache_with_f16(false)
+    }
+
+    fn new_cache_with_f16(&self, use_f16: bool) -> Cache {
+        let n = self.blocks.len();
         Cache {
             keys: vec![Vec::new(); n],
             values: vec![Vec::new(); n],

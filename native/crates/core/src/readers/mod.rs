@@ -351,7 +351,7 @@ pub fn open(path: &Path) -> Result<Box<dyn Source>> {
     if !path.exists() {
         bail!("Path does not exist: {}", path.display());
     }
-    let path = path.canonicalize().unwrap_or(path);
+    let path = strip_win_verbatim(path.canonicalize().unwrap_or(path));
     // An ONNX external-data file (`model.onnx.data`): open the model it belongs to.
     if let Some(model) = path.to_str().and_then(|p| p.strip_suffix(".data")).filter(|p| p.ends_with(".onnx")).map(std::path::PathBuf::from) {
         if model.is_file() {
@@ -405,4 +405,20 @@ fn expand_home(path: &Path) -> std::path::PathBuf {
         (Some(rest), Some(home)) => Path::new(&home).join(rest),
         _ => path.to_path_buf(),
     }
+}
+
+/// Strip the Windows verbatim extended-length prefix (`\\?\C:\...` -> `C:\...`,
+/// `\\?\UNC\host\share` -> `\\host\share`) returned by `std::fs::canonicalize`.
+fn strip_win_verbatim(path: std::path::PathBuf) -> std::path::PathBuf {
+    #[cfg(windows)]
+    {
+        let s = path.to_string_lossy();
+        if let Some(unc) = s.strip_prefix(r"\\?\UNC\") {
+            return std::path::PathBuf::from(format!(r"\\{unc}"));
+        }
+        if let Some(rest) = s.strip_prefix(r"\\?\") {
+            return std::path::PathBuf::from(rest);
+        }
+    }
+    path
 }

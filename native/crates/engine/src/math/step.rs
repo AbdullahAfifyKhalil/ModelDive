@@ -617,7 +617,7 @@ fn reference(m: &Model, li: usize, h_in: &[f32], t: usize, token: usize, w: Weig
 
 /// The engine's own run of `ids` with everything recorded.
 pub fn engine_trace(m: &Model, ids: &[u32]) -> Result<Trace> {
-    let mut cache = m.new_cache();
+    let mut cache = m.new_cache_f32();
     let mut trace = Trace::default();
     m.forward(ids, &mut cache, &Controls::default(), Record { states: true, attention: true, routing: true, parts: true, memory: false }, &mut trace)?;
     Ok(trace)

@@ -49,30 +49,170 @@ fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], body: &[u8]) {
     out.extend_from_slice(&crc.to_be_bytes());
 }
 
-/// Encode premultiplied BGRA pixels as an RGBA PNG.
+/// Fast pure-Rust fixed-Huffman LZ77 DEFLATE compressor (RFC 1951 block type 01).
+/// Keeps PNG snapshots ~20–50× smaller than uncompressed stored blocks with zero crates.
+fn deflate_fixed(src: &[u8]) -> Vec<u8> {
+    struct BitWriter {
+        out: Vec<u8>,
+        acc: u64,
+        bits: u32,
+    }
+    impl BitWriter {
+        #[inline]
+        fn put(&mut self, val: u32, n: u32) {
+            self.acc |= (val as u64) << self.bits;
+            self.bits += n;
+            while self.bits >= 8 {
+                self.out.push((self.acc & 0xFF) as u8);
+                self.acc >>= 8;
+                self.bits -= 8;
+            }
+        }
+        #[inline]
+        fn put_rev(&mut self, code: u32, n: u32) {
+            let mut r = 0u32;
+            for i in 0..n {
+                r = (r << 1) | ((code >> i) & 1);
+            }
+            self.put(r, n);
+        }
+        #[inline]
+        fn lit(&mut self, sym: u32) {
+            if sym <= 143 {
+                self.put_rev(0x30 + sym, 8);
+            } else if sym <= 255 {
+                self.put_rev(0x190 + (sym - 144), 9);
+            } else if sym <= 279 {
+                self.put_rev(sym - 256, 7);
+            } else {
+                self.put_rev(0xC0 + (sym - 280), 8);
+            }
+        }
+        fn finish(mut self) -> Vec<u8> {
+            if self.bits > 0 {
+                self.out.push((self.acc & 0xFF) as u8);
+            }
+            self.out
+        }
+    }
+
+    const LEN_BASE: [u16; 29] = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+    const LEN_EX: [u8; 29] = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+    const DIST_BASE: [u16; 30] = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+    const DIST_EX: [u8; 30] = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+
+    let mut bw = BitWriter { out: Vec::with_capacity(src.len() / 8 + 64), acc: 0, bits: 0 };
+    // BFINAL=1, BTYPE=01 (fixed Huffman)
+    bw.put(0b011, 3);
+
+    const HASH_BITS: usize = 15;
+    const HASH_SIZE: usize = 1 << HASH_BITS;
+    let mut head = vec![u32::MAX; HASH_SIZE];
+    let n = src.len();
+    let mut i = 0usize;
+    let hash4 = |p: usize| -> usize {
+        let v = u32::from_le_bytes([src[p], src[p + 1], src[p + 2], src[p + 3]]);
+        ((v.wrapping_mul(0x1E35_A7BD)) >> (32 - HASH_BITS)) as usize
+    };
+
+    while i < n {
+        let mut best_len = 0usize;
+        let mut best_dist = 0usize;
+        if i + 4 <= n {
+            // Fast RLE check at dist=1 and dist=4 (RGBA pixel repeat) first.
+            for &cand_dist in &[1usize, 4usize] {
+                if i >= cand_dist && src[i] == src[i - cand_dist] && src[i + 1] == src[i + 1 - cand_dist] && src[i + 2] == src[i + 2 - cand_dist] {
+                    let max_l = (n - i).min(258);
+                    let mut l = 3usize;
+                    while l < max_l && src[i + l] == src[i + l - cand_dist] {
+                        l += 1;
+                    }
+                    if l > best_len {
+                        best_len = l;
+                        best_dist = cand_dist;
+                    }
+                }
+            }
+            let h = hash4(i);
+            let prev = head[h];
+            head[h] = i as u32;
+            if best_len < 32 && prev != u32::MAX {
+                let p = prev as usize;
+                let dist = i - p;
+                if dist <= 32768 && src[p] == src[i] && src[p + 1] == src[i + 1] && src[p + 2] == src[i + 2] && src[p + 3] == src[i + 3] {
+                    let max_l = (n - i).min(258);
+                    let mut l = 4usize;
+                    while l < max_l && src[p + l] == src[i + l] {
+                        l += 1;
+                    }
+                    if l > best_len {
+                        best_len = l;
+                        best_dist = dist;
+                    }
+                }
+            }
+        }
+        if best_len >= 3 {
+            let l_idx = LEN_BASE.partition_point(|&b| (b as usize) <= best_len).saturating_sub(1);
+            bw.lit(257 + l_idx as u32);
+            if LEN_EX[l_idx] > 0 {
+                bw.put((best_len - LEN_BASE[l_idx] as usize) as u32, LEN_EX[l_idx] as u32);
+            }
+            let d_idx = DIST_BASE.partition_point(|&b| (b as usize) <= best_dist).saturating_sub(1);
+            bw.put_rev(d_idx as u32, 5);
+            if DIST_EX[d_idx] > 0 {
+                bw.put((best_dist - DIST_BASE[d_idx] as usize) as u32, DIST_EX[d_idx] as u32);
+            }
+            // Populate hash for a few skipped positions to keep match quality high.
+            let step_end = (i + best_len).min(n.saturating_sub(3));
+            if i + 1 < step_end {
+                head[hash4(i + 1)] = (i + 1) as u32;
+            }
+            i += best_len;
+        } else {
+            bw.lit(src[i] as u32);
+            i += 1;
+        }
+    }
+    bw.lit(256); // end-of-block
+    bw.finish()
+}
+
+/// Encode premultiplied BGRA pixels as a compressed RGBA PNG (Sub filter + fixed-Huffman LZ77).
 pub fn encode(px: &[u32], w: usize, h: usize) -> Vec<u8> {
     if w == 0 || h == 0 || px.len() < w.saturating_mul(h) {
         return Vec::new();
     }
     let mut raw = Vec::with_capacity((w * 4 + 1) * h);
     for y in 0..h {
-        raw.push(0); // no filter
+        raw.push(1); // Sub filter (diff against left pixel: runs of flat color become zeros)
+        let mut prev = [0u8; 4];
         for &p in &px[y * w..(y + 1) * w] {
             let a = (p >> 24) & 0xFF;
             let un = |c: u32| (c * 255 + a / 2).checked_div(a).map_or(0, |v| v.min(255) as u8);
-            raw.extend_from_slice(&[un((p >> 16) & 0xFF), un((p >> 8) & 0xFF), un(p & 0xFF), a as u8]);
+            let cur = [un((p >> 16) & 0xFF), un((p >> 8) & 0xFF), un(p & 0xFF), a as u8];
+            raw.extend_from_slice(&[
+                cur[0].wrapping_sub(prev[0]),
+                cur[1].wrapping_sub(prev[1]),
+                cur[2].wrapping_sub(prev[2]),
+                cur[3].wrapping_sub(prev[3]),
+            ]);
+            prev = cur;
         }
     }
-    let mut z = vec![0x78, 0x01];
-    for (i, block) in raw.chunks(65535).enumerate() {
-        let last = (i + 1) * 65535 >= raw.len();
-        z.push(last as u8);
-        z.extend_from_slice(&(block.len() as u16).to_le_bytes());
-        z.extend_from_slice(&(!(block.len() as u16)).to_le_bytes());
-        z.extend_from_slice(block);
-    }
-    if raw.is_empty() {
-        z.extend_from_slice(&[1, 0, 0, 0xFF, 0xFF]);
+    let deflated = deflate_fixed(&raw);
+    let mut z = Vec::with_capacity(deflated.len() + 6);
+    z.extend_from_slice(&[0x78, 0x01]);
+    if deflated.len() < raw.len() {
+        z.extend_from_slice(&deflated);
+    } else {
+        for (i, block) in raw.chunks(65535).enumerate() {
+            let last = (i + 1) * 65535 >= raw.len();
+            z.push(last as u8);
+            z.extend_from_slice(&(block.len() as u16).to_le_bytes());
+            z.extend_from_slice(&(!(block.len() as u16)).to_le_bytes());
+            z.extend_from_slice(block);
+        }
     }
     z.extend_from_slice(&adler32(&raw).to_be_bytes());
     let mut out = b"\x89PNG\r\n\x1a\n".to_vec();

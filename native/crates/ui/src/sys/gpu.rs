@@ -1,5 +1,6 @@
 //! Cross-platform GPU / VRAM detection (Metal/IOKit, NVML, CUDA, DXGI, DRM).
 
+#[allow(unused_imports)]
 use super::*;
 
 /// Live GPU / VRAM telemetry across macOS (Metal), Linux (NVML / CUDA / nvidia-smi / DRM / PCI),

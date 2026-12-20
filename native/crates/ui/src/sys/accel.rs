@@ -1,5 +1,6 @@
 //! Dedicated AI accelerator detection (Apple ANE, Intel/AMD/Qualcomm NPU, Google TPU/Coral).
 
+#[allow(unused_imports)]
 use super::*;
 
 // =================================================================================================

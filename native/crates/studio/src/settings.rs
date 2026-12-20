@@ -666,6 +666,8 @@ pub struct Settings {
     pub workspace_modules: Vec<WorkspaceModule>,
     /// Preferred landing view right after customisation (`""` = goal default, `"Home"` = Welcome).
     pub start_view: String,
+    /// User-favorited / pinned sidebar view names (shown in a Pinned section at the top of the sidebar).
+    pub favorites: Vec<String>,
 }
 
 impl Default for Settings {
@@ -720,6 +722,7 @@ impl Default for Settings {
             completed_lessons: Vec::new(),
             workspace_modules: Vec::new(),
             start_view: String::new(),
+            favorites: Vec::new(),
         }
     }
 }
@@ -925,6 +928,7 @@ impl Settings {
             completed_lessons: Vec::new(),
             workspace_modules: Vec::new(),
             start_view: String::new(),
+            favorites: Vec::new(),
         }
     }
 
@@ -1045,6 +1049,24 @@ impl Settings {
     /// True if a Learning Path milestone has been completed.
     pub fn lesson_done(&self, id: &str) -> bool {
         self.completed_lessons.iter().any(|s| s == id)
+    }
+
+    /// True if `view_name` is pinned to the top of the sidebar.
+    pub fn is_favorite(&self, view_name: &str) -> bool {
+        self.favorites.iter().any(|s| s == view_name)
+    }
+
+    /// Toggle `view_name` in the user's pinned sidebar favorites.
+    pub fn toggle_favorite(&mut self, view_name: &str) -> bool {
+        if let Some(i) = self.favorites.iter().position(|s| s == view_name) {
+            self.favorites.remove(i);
+            false
+        } else {
+            if self.favorites.len() < 24 {
+                self.favorites.push(view_name.to_string());
+            }
+            true
+        }
     }
 
     pub fn load() -> Settings {
@@ -1196,6 +1218,15 @@ impl Settings {
             .map(str::to_string)
             .take(32)
             .collect();
+        if let Some(arr) = j.get("favorites").and_then(Json::as_array) {
+            s.favorites = arr
+                .iter()
+                .filter_map(Json::as_str)
+                .filter(|v| !v.is_empty() && v.len() <= 64)
+                .map(str::to_string)
+                .take(24)
+                .collect();
+        }
         if let Some(arr) = j.get("workspace_modules").and_then(Json::as_array) {
             let mut mods = Vec::new();
             for code in arr.iter().filter_map(Json::as_str) {
@@ -1206,6 +1237,15 @@ impl Settings {
                 }
             }
             s.workspace_modules = mods;
+        }
+        if let Some(arr) = j.get("favorites").and_then(Json::as_array) {
+            s.favorites = arr
+                .iter()
+                .filter_map(Json::as_str)
+                .filter(|v| !v.is_empty() && v.len() <= 64)
+                .map(str::to_string)
+                .take(24)
+                .collect();
         }
         if let Some(sv) = j.get("start_view").and_then(Json::as_str) {
             if START_VIEWS.contains(&sv) {
@@ -1306,6 +1346,15 @@ impl Settings {
                 .take(32)
                 .collect();
         }
+        if let Some(arr) = j.get("favorites").and_then(Json::as_array) {
+            self.favorites = arr
+                .iter()
+                .filter_map(Json::as_str)
+                .filter(|v| !v.is_empty() && v.len() <= 64)
+                .map(str::to_string)
+                .take(24)
+                .collect();
+        }
         if let Some(arr) = j.get("workspace_modules").and_then(Json::as_array) {
             let mut mods = Vec::new();
             for code in arr.iter().filter_map(Json::as_str) {
@@ -1316,6 +1365,15 @@ impl Settings {
                 }
             }
             self.workspace_modules = mods;
+        }
+        if let Some(arr) = j.get("favorites").and_then(Json::as_array) {
+            self.favorites = arr
+                .iter()
+                .filter_map(Json::as_str)
+                .filter(|v| !v.is_empty() && v.len() <= 64)
+                .map(str::to_string)
+                .take(24)
+                .collect();
         }
         if let Some(sv) = j.get("start_view").and_then(Json::as_str) {
             if sv.is_empty() || START_VIEWS.contains(&sv) {
@@ -1405,6 +1463,7 @@ impl Settings {
         let mod_codes: Vec<String> = self.workspace_modules.iter().map(|m| m.code().to_string()).collect();
         j.insert("workspace_modules", mod_codes);
         j.insert("start_view", self.start_view.clone());
+        j.insert("favorites", self.favorites.clone());
         j.insert("hub_recent", self.hub_recent.clone());
         j.insert("hub_favourites", self.hub_favourites.clone());
         j.insert("kaggle_recent", self.kaggle_recent.clone());

@@ -1884,27 +1884,51 @@
     return 'Browser';
   }
 
+  function showPairing(show) {
+    $('pairing').hidden = !show;
+    document.body.classList.toggle('pairing-mode', !!show);
+    if (show) setTimeout(() => { try { $('code').focus(); } catch (_) {} }, 50);
+  }
+
+  let pairBusy = false;
   async function pair(body) {
+    if (pairBusy) return;
     const e = $('pair-error');
     e.hidden = true;
+    if (body && body.code !== undefined) {
+      const clean = String(body.code).replace(/\D/g, '').slice(0, 4);
+      $('code').value = clean;
+      if (clean.length !== 4) {
+        e.textContent = 'Enter all 4 digits shown in ModelDive (Headset view).';
+        e.hidden = false;
+        showPairing(true);
+        return;
+      }
+      body = { ...body, code: clean };
+    }
+    pairBusy = true;
+    $('pair').disabled = true;
     try {
       const r = await fetch('/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, name: deviceName() }) });
       const j = await r.json();
       if (!r.ok) throw new Error((j.error && j.error.message) || r.statusText);
       authToken = j.token;
       tokenStore.set(j.token);
-      $('pairing').hidden = true;
+      showPairing(false);
       toast(T('Paired') + ': ' + j.device);
       connect();
     } catch (err) {
       e.textContent = T('Pairing failed') + ': ' + err.message;
       e.hidden = false;
-      $('pairing').hidden = false;
+      showPairing(true);
+      $('code').value = '';
+    } finally {
+      setTimeout(() => { pairBusy = false; $('pair').disabled = false; }, 1200);
     }
   }
 
   function connect() {
-    if (!authToken) { $('pairing').hidden = false; setStatus(T('Not paired'), 'bad'); return; }
+    if (!authToken) { showPairing(true); setStatus(T('Not paired'), 'bad'); return; }
     setStatus(T('Connecting…'));
     const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
     S.ws = ws;
@@ -5085,6 +5109,24 @@
     $('quicklook').addEventListener('click', (e) => { if (!$('quicklook').href.includes('ticket=')) { e.preventDefault(); send({ t: 'ticket' }); } else setTimeout(() => { $('quicklook').href = '#'; }, 1000); });
     $('pair').onclick = () => pair({ code: $('code').value.trim() });
     $('code').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('pair').click(); });
+    $('code').addEventListener('input', () => {
+      const clean = $('code').value.replace(/\D/g, '').slice(0, 4);
+      if ($('code').value !== clean) $('code').value = clean;
+      if (clean.length === 4) pair({ code: clean });
+    });
+    for (const b of document.querySelectorAll('#pair-pad button')) {
+      b.onclick = () => {
+        const d = b.dataset.d;
+        const cur = $('code').value.replace(/\D/g, '');
+        if (d === 'clear') $('code').value = '';
+        else if (d === 'back') $('code').value = cur.slice(0, -1);
+        else if (cur.length < 4) {
+          const next = cur + d;
+          $('code').value = next;
+          if (next.length === 4) pair({ code: next });
+        }
+      };
+    }
     S.lastPrompt = store.get('modeldive.prompt') || '';
     $('menu-toggle').onclick = () => { $('menu').hidden = !$('menu').hidden; panelsUi(); };
     for (const b of document.querySelectorAll('#menu .tabs button')) b.onclick = () => { S.tab = b.dataset.tab; panelsUi(); };

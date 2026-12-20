@@ -75,7 +75,8 @@ enum Mode {
     Cell,
 }
 
-const MODES: [(&str, Mode); 7] = [(mark("Galaxy"), Mode::Galaxy), ("3D", Mode::Space), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers), (mark("Neurons"), Mode::Neurons), (mark("Scene"), Mode::Scene), (mark("Cell"), Mode::Cell)];
+const MODES: [(&str, Mode); 6] = [(mark("Galaxy"), Mode::Galaxy), ("3D", Mode::Space), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers), (mark("Neurons"), Mode::Neurons), (mark("Scene"), Mode::Scene)];
+const MODES_CELL: [(&str, Mode); 7] = [(mark("Galaxy"), Mode::Galaxy), ("3D", Mode::Space), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers), (mark("Neurons"), Mode::Neurons), (mark("Scene"), Mode::Scene), (mark("Cell"), Mode::Cell)];
 /// The styles for attention-free models (no look-back to draw).
 const RECUR_MODES: [(&str, Mode); 3] = [(mark("Conveyor"), Mode::Conveyor), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers)];
 /// What the headset scene colours its parts by (`options colour=`).
@@ -434,6 +435,8 @@ pub struct LiveView {
     pub(crate) scene3d: super::live_scene3d::Scene3d,
     /// Google DeepMind CellGemma live single-cell perturbation stage (`Mode::Cell`).
     cell: super::live_cell::LiveCell,
+    /// True when the currently open model is a detected CellGemma model (shows the `Cell` mode tab).
+    has_cellgemma: bool,
 }
 
 impl Default for LiveView {
@@ -530,6 +533,7 @@ impl Default for LiveView {
             quant: None,
             scene3d: Default::default(),
             cell: Default::default(),
+            has_cellgemma: false,
         }
     }
 }
@@ -983,9 +987,13 @@ impl View for LiveView {
             }
         }
         if let Some(m) = ctx.model.as_ref() {
+            self.has_cellgemma = m.cellgemma.is_some();
             let folder = m.source.folder();
             let decoders = m.cellgemma.as_ref().map(|c| c.decoders.as_slice()).unwrap_or(&[]);
             self.cell.sync_model(&folder, decoders);
+            if !self.has_cellgemma && self.mode == Mode::Cell && std::env::var_os("MODELDIVE_LIVE_MODE").is_none() {
+                self.mode = Mode::Galaxy;
+            }
             if m.cellgemma.is_some() && !self.cell.auto_activated && std::env::var_os("MODELDIVE_LIVE_MODE").is_none() {
                 self.cell.auto_activated = true;
                 self.mode = Mode::Cell;
@@ -1840,6 +1848,8 @@ impl LiveView {
     fn modes(&self) -> &'static [(&'static str, Mode)] {
         if self.recurrent {
             &RECUR_MODES
+        } else if self.has_cellgemma || self.mode == Mode::Cell {
+            &MODES_CELL
         } else {
             &MODES
         }

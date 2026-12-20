@@ -40,8 +40,6 @@ const _CELL_LABELS: [&str; 10] = [
     mark("Genetic"),
 ];
 
-const PANEL: u32 = 0x0d0f17;
-const CARD: u32 = 0x131624;
 const INK: u32 = 0xe9e7e0;
 const MUTED: u32 = 0x8a8c9e;
 const BLUE: u32 = 0x5088ff;
@@ -256,8 +254,9 @@ impl LiveCell {
         let orb_r = (center.w.min(center.h) * 0.23).clamp(38.0, 78.0);
 
         // ---- Left column: Cellular Context + Perturbation Type cards ----
+        let th = ui.theme.clone();
         let mut ly = left.y;
-        ui.label(Rect::new(left.x, ly, left.w, 14.0), &tr("CELLULAR CONTEXT"), 9.5, Font::Bold, c(MUTED));
+        ui.label(Rect::new(left.x, ly, left.w, 14.0), &tr("CELLULAR CONTEXT"), 9.5, Font::Bold, th.muted);
         ly += 18.0;
 
         let card_gap = 6.0;
@@ -269,13 +268,15 @@ impl LiveCell {
             let cr = Rect::new(left.x, ly, left.w, card_h);
             let active = self.query.context == ctx_kind;
             let hov = ui.hover(cr);
-            let bg = if active { c(CORAL).with_alpha(0.16) } else if hov { white(0.06) } else { c(CARD).with_alpha(0.85) };
-            let border = if active { c(CORAL).with_alpha(0.85) } else { white(0.10) };
+            let bg = if active { c(CORAL).with_alpha(if th.dark { 0.22 } else { 0.14 }) } else if hov { th.wash } else { th.surface };
+            let border = if active { c(CORAL).with_alpha(0.85) } else { th.border };
             ui.canvas.fill_round_rect(cr, 7.0, bg);
-            ui.canvas.stroke_round_rect(cr, 7.0, if active { 1.5 } else { 1.0 }, border);
-            ui.label(Rect::new(cr.x + 10.0, cr.y + 4.0, cr.w - 16.0, 15.0), &tr_dyn(ctx_kind.title()), 11.0, Font::Bold, if active { c(INK) } else { c(INK).with_alpha(0.85) });
+            if active || th.high_contrast {
+                ui.canvas.stroke_round_rect(cr, 7.0, if active { 1.5 } else { 1.0 }, border);
+            }
+            ui.label(Rect::new(cr.x + 10.0, cr.y + 4.0, cr.w - 16.0, 15.0), &tr_dyn(ctx_kind.title()), 11.0, Font::Bold, if active { th.ink } else { th.ink2 });
             if card_h >= 34.0 {
-                ui.label(Rect::new(cr.x + 10.0, cr.y + 19.0, cr.w - 16.0, 13.0), &tr_dyn(ctx_kind.subtitle()), 9.5, Font::Regular, c(MUTED));
+                ui.label(Rect::new(cr.x + 10.0, cr.y + 19.0, cr.w - 16.0, 13.0), &tr_dyn(ctx_kind.subtitle()), 9.5, Font::Regular, th.muted);
             }
             if hov {
                 ui.set_cursor(Cursor::Hand);
@@ -289,7 +290,7 @@ impl LiveCell {
         }
 
         ly += 8.0;
-        ui.label(Rect::new(left.x, ly, left.w, 14.0), &tr("PERTURBATION TYPE"), 9.5, Font::Bold, c(MUTED));
+        ui.label(Rect::new(left.x, ly, left.w, 14.0), &tr("PERTURBATION TYPE"), 9.5, Font::Bold, th.muted);
         ly += 18.0;
 
         let mut pert_anchors: Vec<(f32, f32, bool)> = Vec::new();
@@ -297,13 +298,15 @@ impl LiveCell {
             let cr = Rect::new(left.x, ly, left.w, card_h);
             let active = self.query.perturb_kind == pk;
             let hov = ui.hover(cr);
-            let bg = if active { c(CORAL).with_alpha(0.16) } else if hov { white(0.06) } else { c(CARD).with_alpha(0.85) };
-            let border = if active { c(CORAL).with_alpha(0.85) } else { white(0.10) };
+            let bg = if active { c(CORAL).with_alpha(if th.dark { 0.22 } else { 0.14 }) } else if hov { th.wash } else { th.surface };
+            let border = if active { c(CORAL).with_alpha(0.85) } else { th.border };
             ui.canvas.fill_round_rect(cr, 7.0, bg);
-            ui.canvas.stroke_round_rect(cr, 7.0, if active { 1.5 } else { 1.0 }, border);
-            ui.label(Rect::new(cr.x + 10.0, cr.y + 4.0, cr.w - 16.0, 15.0), &tr_dyn(pk.title()), 11.0, Font::Bold, if active { c(INK) } else { c(INK).with_alpha(0.85) });
+            if active || th.high_contrast {
+                ui.canvas.stroke_round_rect(cr, 7.0, if active { 1.5 } else { 1.0 }, border);
+            }
+            ui.label(Rect::new(cr.x + 10.0, cr.y + 4.0, cr.w - 16.0, 15.0), &tr_dyn(pk.title()), 11.0, Font::Bold, if active { th.ink } else { th.ink2 });
             if card_h >= 34.0 {
-                ui.label(Rect::new(cr.x + 10.0, cr.y + 19.0, cr.w - 16.0, 13.0), pk.example(), 9.5, Font::Regular, c(MUTED));
+                ui.label(Rect::new(cr.x + 10.0, cr.y + 19.0, cr.w - 16.0, 13.0), pk.example(), 9.5, Font::Regular, th.muted);
             }
             if hov {
                 ui.set_cursor(Cursor::Hand);
@@ -535,11 +538,14 @@ fn draw_cell_orb(ui: &mut Ui, cx: f32, cy: f32, r: f32, t: f64, streaming: bool,
 }
 
 fn draw_panel_shell(ui: &mut Ui, r: Rect, title: &str, right_tag: &str) -> Rect {
-    ui.canvas.fill_round_rect(r, 8.0, c(PANEL).with_alpha(0.95));
-    ui.canvas.stroke_round_rect(r, 8.0, 1.0, white(0.10));
-    ui.label(Rect::new(r.x + 10.0, r.y + 6.0, r.w * 0.65, 16.0), title, 11.0, Font::Bold, c(INK));
+    let t = ui.theme.clone();
+    ui.canvas.fill_round_rect(r, 8.0, t.surface);
+    if t.high_contrast {
+        ui.canvas.stroke_round_rect(r, 8.0, 1.0, t.border);
+    }
+    ui.label(Rect::new(r.x + 10.0, r.y + 6.0, r.w * 0.65, 16.0), title, 11.0, Font::Bold, t.ink);
     if !right_tag.is_empty() {
-        ui.label_right(Rect::new(r.x, r.y + 6.0, r.w - 10.0, 16.0), right_tag, 9.5, Font::Mono, c(CYAN));
+        ui.label_right(Rect::new(r.x, r.y + 6.0, r.w - 10.0, 16.0), right_tag, 9.5, Font::Mono, t.series_strong);
     }
     r.pad(10.0, 26.0, 10.0, 8.0)
 }
@@ -625,11 +631,11 @@ fn draw_perturbation_heatmap(ui: &mut Ui, r: Rect, pred: &CellPrediction) {
         for (j, &v) in vals.iter().enumerate() {
             let cell = Rect::new(grid_x + j as f32 * cw + 1.0, y + 1.0, (cw - 2.0).max(2.0), (rh - 2.0).max(2.0));
             let col = if j == 0 || j == 4 {
-                c(CARD).mix(c(BLUE), v)
+                ui.theme.inset.mix(c(BLUE), v)
             } else if v >= 0.0 {
-                c(CARD).mix(c(CYAN), v)
+                ui.theme.inset.mix(c(CYAN), v)
             } else {
-                c(CARD).mix(c(CORAL), -v)
+                ui.theme.inset.mix(c(CORAL), -v)
             };
             ui.canvas.fill_round_rect(cell, 2.0, col);
             if ui.hover(cell) {

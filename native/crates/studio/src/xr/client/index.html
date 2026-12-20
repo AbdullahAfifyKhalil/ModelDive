@@ -25,10 +25,19 @@
   button[hidden], .btn[hidden], [hidden] { display: none !important; }
   .grow { flex: 1; }
   .panel { position: fixed; inset-inline: 12px; bottom: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; max-width: 560px; }
-  #pairing { top: 50%; bottom: auto; transform: translateY(-50%); margin-inline: auto; inset-inline: 16px; }
-  #pairing h1 { font-size: 22px; margin: 0 0 6px; }
-  #pairing p { color: var(--muted); margin: 6px 0 12px; }
-  #code { font: 600 32px/1 ui-monospace, monospace; letter-spacing: 0.4em; width: 8em; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #010409; color: var(--ink); text-align: center; }
+  body.pairing-mode .bar > :not(#status) { display: none !important; }
+  #pairing { top: 50%; bottom: auto; transform: translateY(-50%); margin-inline: auto; inset-inline: 16px; max-width: 420px; padding: 24px 24px 20px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45); z-index: 40; text-align: center; }
+  #pairing h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  #pairing p { color: var(--muted); margin: 4px 0 16px; font-size: 14px; }
+  #pairing .pair-row { display: flex; gap: 10px; align-items: stretch; justify-content: center; margin-bottom: 14px; }
+  #code { font: 700 32px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.38em; width: 100%; max-width: 240px; min-height: 58px; padding: 10px 14px 10px 22px; border-radius: 12px; border: 2px solid var(--accent); background: rgba(255, 255, 255, 0.08); color: var(--ink); text-align: center; outline: none; }
+  #code::placeholder { color: var(--muted); opacity: 0.45; }
+  :root[data-theme="light"] #code { background: #f6f8fa; border-color: var(--accent); }
+  #pair-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 auto 14px; max-width: 280px; }
+  #pair-pad button { min-height: 50px; justify-content: center; font: 600 20px/1 system-ui, sans-serif; border-radius: 12px; padding: 8px; }
+  #pair-pad button.fn { font-size: 14px; font-weight: 500; color: var(--muted); }
+  #pair { width: 100%; max-width: 280px; justify-content: center; min-height: 50px; font-size: 16px; }
+  #pair-error { color: var(--bad) !important; background: rgba(248, 81, 73, 0.12); border-radius: 10px; padding: 8px 12px; margin: 12px auto 0 !important; max-width: 320px; font-size: 13px; }
   #info .title { font-weight: 600; }
   #info .muted, .muted { color: var(--muted); font-size: 14px; }
   #toast { position: fixed; bottom: 96px; inset-inline: 0; margin: auto; width: fit-content; max-width: 90%; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
@@ -149,10 +158,16 @@
 <div id="pairing" class="panel" hidden>
   <h1 data-t="Pair this headset">Pair this headset</h1>
   <p data-t="Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.">Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.</p>
-  <div class="row">
-    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" aria-label="Code">
-    <button id="pair" class="primary" data-t="Pair">Pair</button>
+  <div class="pair-row">
+    <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" placeholder="••••" aria-label="Code">
   </div>
+  <div id="pair-pad" aria-label="Numeric keypad">
+    <button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button>
+    <button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button>
+    <button type="button" data-d="7">7</button><button type="button" data-d="8">8</button><button type="button" data-d="9">9</button>
+    <button type="button" class="fn" data-d="clear">Clear</button><button type="button" data-d="0">0</button><button type="button" class="fn" data-d="back">⌫</button>
+  </div>
+  <button id="pair" class="primary" data-t="Pair">Pair</button>
   <p id="pair-error" class="muted" hidden></p>
 </div>
 <div id="info" class="panel" hidden>

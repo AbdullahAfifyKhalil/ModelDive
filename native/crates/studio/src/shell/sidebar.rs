@@ -239,6 +239,8 @@ pub struct SidebarState {
     pub cursor: Option<usize>,
     /// When no model is open, whether the collapsed "Model tools" list is expanded.
     pub show_model_tools: bool,
+    /// True once Advanced mode has seeded its calm default fold (only Run & Interpret open).
+    advanced_fold_seeded: bool,
     /// Cached filtered/sorted sidebar rows keyed by `(model, advanced, goal, focus, filter, lang)`.
     row_cache: Option<RowCache>,
 }
@@ -263,6 +265,7 @@ impl Default for SidebarState {
             ],
             cursor: None,
             show_model_tools: false,
+            advanced_fold_seeded: false,
             row_cache: None,
         }
     }
@@ -382,6 +385,23 @@ impl Studio {
         let model_key = self.ctx.model.as_ref().map(|m| (m.kind, m.family.family.id));
         let filter = self.sidebar_state.filter.trim();
         let advanced = self.ctx.settings.is_advanced();
+        // In Advanced mode, collapse secondary sections by default so only the 2 flagship
+        // categories (`Run` and `Interpret`) start open instead of an 80-view wall.
+        if advanced && !self.sidebar_state.advanced_fold_seeded {
+            self.sidebar_state.advanced_fold_seeded = true;
+            if self.sidebar_state.folded.is_empty() {
+                self.sidebar_state.folded = vec![
+                    Section::Inspect,
+                    Section::Evaluate,
+                    Section::Data,
+                    Section::Convert,
+                    Section::Build,
+                    Section::Train,
+                    Section::Learn,
+                    Section::App,
+                ];
+            }
+        }
         let goal = self.ctx.settings.goal;
         let modules_mask = self.ctx.settings.modules_mask();
         let focus = if advanced {
@@ -463,6 +483,23 @@ impl Studio {
         let edge = if ui.state.rtl { r.x } else { r.right() - 1.0 };
         ui.canvas.fill_rect(Rect::new(edge, r.y, 1.0, r.h), t.border.with_alpha(0.5));
         let advanced = self.ctx.settings.is_advanced();
+        // In Advanced mode, collapse secondary sections by default so only the 2 flagship
+        // categories (`Run` and `Interpret`) start open instead of an 80-view wall.
+        if advanced && !self.sidebar_state.advanced_fold_seeded {
+            self.sidebar_state.advanced_fold_seeded = true;
+            if self.sidebar_state.folded.is_empty() {
+                self.sidebar_state.folded = vec![
+                    Section::Inspect,
+                    Section::Evaluate,
+                    Section::Data,
+                    Section::Convert,
+                    Section::Build,
+                    Section::Train,
+                    Section::Learn,
+                    Section::App,
+                ];
+            }
+        }
         let (filter_r, rest_r) = r.take_top(46.0);
         let (focus_r, rest_r) = if advanced {
             let (fr, rr) = rest_r.take_top(30.0);
@@ -614,7 +651,9 @@ impl Studio {
         let mut close_model_clicked = false;
         let mut clear_filter_clicked = false;
         let mut fold: Option<(bool, Section)> = None;
+        let mut toggle_fav: Option<&'static str> = None;
         let mut toggle_model_tools = false;
+        let favorites = self.ctx.settings.favorites.clone();
         let no_model = self.ctx.model.is_none();
         let on_welcome = self.is_welcome();
         let overlay_open = self.hub.open || self.kaggle.open;
@@ -716,6 +755,74 @@ impl Studio {
             let vis_top = scroll_r.y;
             let vis_bot = scroll_r.bottom();
             let row_w = (area.w - 26.0).max(60.0);
+
+            // Pinned favorites section at the very top of the sidebar whenever the user has starred views.
+            if !searching && !favorites.is_empty() {
+                let mut fav_rows: Vec<Row> = Vec::new();
+                for fav in &favorites {
+                    if let Some(r) = ready_rows.iter().chain(model_rows.iter()).find(|r| r.name == fav.as_str()) {
+                        if !fav_rows.iter().any(|x| x.name == r.name) {
+                            fav_rows.push(*r);
+                        }
+                    }
+                }
+                if !fav_rows.is_empty() {
+                    y += 2.0;
+                    let head = Rect::new(area.x + 10.0, y, row_w, 24.0);
+                    let sir = ui.at(head, 4.0, 12.0, head.y + 6.0, 12.0);
+                    super::icons::draw(ui, super::icons::Icon::Star, sir, t.series);
+                    let count_s = crate::lang::digits(&fav_rows.len().to_string());
+                    let count_w = (ui.text_width(&count_s, 10.0, Font::Medium) + 10.0).max(20.0);
+                    ui.label(ui.at(head, 20.0, (head.w - 26.0 - count_w).max(20.0), head.y, head.h), "Pinned", 11.0, Font::Medium, t.ink2);
+                    let pill = ui.at(head, head.w - count_w - 4.0, count_w, head.y + 4.0, 16.0);
+                    ui.canvas.fill_round_rect(pill, 5.0, t.series.with_alpha(if t.dark { 0.20 } else { 0.12 }));
+                    ui.label_center(pill, &count_s, 10.0, Font::Medium, t.series_strong);
+                    y += 26.0;
+                    for row in &fav_rows {
+                        let item = Rect::new(area.x + 10.0, y, row_w, 27.0);
+                        let on = Some(row.index) == active_section;
+                        let label_tr = tr_s(row.label);
+                        let item_vis = item.bottom() >= vis_top && item.y <= vis_bot;
+                        let star_r = ui.at(item, item.w - 24.0, 20.0, item.y + 3.5, 20.0);
+                        let star_hov = item_vis && ui.hover(star_r);
+                        let hover = item_vis && ui.hover(item);
+                        if item_vis {
+                            if on {
+                                ui.canvas.fill_round_rect(item, 6.0, t.series.with_alpha(if t.dark { 0.22 } else { 0.13 }));
+                                draw_active_bar(ui, item, t.series);
+                            } else if hover {
+                                ui.canvas.fill_round_rect(item, 6.0, t.wash);
+                            }
+                            if hover {
+                                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                            }
+                            let label_color = if on { t.series_strong } else if hover { t.ink } else { t.ink2 };
+                            let icon_col = if on { t.series_strong } else if hover { t.ink } else { t.muted };
+                            let ir = ui.at(item, 11.0, 14.0, item.y + (item.h - 14.0) / 2.0, 14.0);
+                            super::icons::draw_for_view(ui, row.name, ir, icon_col);
+                            let lr = ui.at(item, 32.0, (item.w - 58.0).max(20.0), item.y, item.h);
+                            ui.canvas.push_clip(lr);
+                            ui.label(lr, label_tr, 12.5, if on { Font::Medium } else { Font::Regular }, label_color);
+                            ui.canvas.pop_clip();
+                            let scol = if star_hov { t.series_strong } else { t.series };
+                            super::icons::draw(ui, super::icons::Icon::Star, Rect::new(star_r.x + 4.0, star_r.y + 4.0, 12.0, 12.0), scol);
+                            if star_hov {
+                                ui.tooltip(star_r, "Unpin from top".to_string());
+                            }
+                        }
+                        if star_hov && ui.clicked(star_r) {
+                            toggle_fav = Some(row.name);
+                        } else if item_vis && ui.clicked(item) {
+                            chosen = Some(row.name);
+                        }
+                        y += 28.0;
+                    }
+                    y += 4.0;
+                    ui.canvas.fill_rect(Rect::new(area.x + 12.0, y, (row_w - 4.0).max(20.0), 1.0), t.border.with_alpha(0.45));
+                    y += 6.0;
+                }
+            }
+
             let mut draw_group_rows = |ui: &mut Ui, rows: &[Row], is_model_group: bool, y: &mut f32| {
                 let active_folded = if is_model_group { &model_folded } else { &folded };
                 let mut group = None;
@@ -778,8 +885,11 @@ impl Studio {
                     }
                     let item = Rect::new(area.x + 10.0, *y, row_w, 27.0);
                     let on = Some(row.index) == active_section;
+                    let is_fav = favorites.iter().any(|f| f == row.name);
                     let label_tr = tr_s(row.label);
                     let item_vis = item.bottom() >= vis_top && item.y <= vis_bot;
+                    let star_r = ui.at(item, item.w - 24.0, 20.0, item.y + 3.5, 20.0);
+                    let star_hov = item_vis && ui.hover(star_r);
                     if item_vis {
                         let is_cursor = cursor_name == Some(row.name);
                         let hover = ui.hover(item);
@@ -815,11 +925,20 @@ impl Studio {
                         };
                         let ir = ui.at(item, 11.0, 14.0, item.y + (item.h - 14.0) / 2.0, 14.0);
                         super::icons::draw_for_view(ui, row.name, ir, icon_col);
-                        let lr = ui.at(item, 32.0, (item.w - 38.0).max(20.0), item.y, item.h);
+                        let show_star = hover || is_fav;
+                        let right_pad = if show_star { 56.0 } else { 38.0 };
+                        let lr = ui.at(item, 32.0, (item.w - right_pad).max(20.0), item.y, item.h);
                         ui.canvas.push_clip(lr);
                         ui.label(lr, label_tr, 12.5, if on { Font::Medium } else { Font::Regular }, label_color);
                         ui.canvas.pop_clip();
-                        if hover {
+                        if show_star {
+                            let scol = if is_fav { t.series } else if star_hov { t.ink } else { t.muted.with_alpha(0.65) };
+                            super::icons::draw(ui, super::icons::Icon::Star, Rect::new(star_r.x + 4.0, star_r.y + 4.0, 12.0, 12.0), scol);
+                            if star_hov {
+                                ui.tooltip(star_r, if is_fav { "Unpin from top".to_string() } else { "Pin to top".to_string() });
+                            }
+                        }
+                        if hover && !star_hov {
                             let tip = if row.needs_model {
                                 format!("{} — {} ({})", label_tr, tr_s(row.hint), tr_s("Open a model to use"))
                             } else {
@@ -828,10 +947,12 @@ impl Studio {
                             ui.tooltip(item, tip);
                         }
                     }
-                    if (item_vis && ui.clicked(item)) | ui.a11y_item(list, item, label_tr, on) {
+                    if star_hov && ui.clicked(star_r) {
+                        toggle_fav = Some(row.name);
+                    } else if (item_vis && ui.clicked(item)) | ui.a11y_item(list, item, label_tr, on) {
                         chosen = Some(row.name);
                     }
-                    *y += 29.0;
+                    *y += 28.0;
                 }
             };
 
@@ -971,6 +1092,9 @@ impl Studio {
         }
         if toggle_model_tools {
             self.sidebar_state.show_model_tools = !self.sidebar_state.show_model_tools;
+        }
+        if let Some(fav_name) = toggle_fav {
+            self.ctx.settings.toggle_favorite(fav_name);
         }
         if let Some((is_model_group, s)) = fold {
             let f = if is_model_group { &mut self.sidebar_state.model_folded } else { &mut self.sidebar_state.folded };

@@ -181,10 +181,12 @@ impl View for Headset {
         let accent = t.palette[2];
         let mut toggle_xr = false;
 
-        // Top Framed Headset Control Strip.
+        // Top Tonal Headset Control Strip.
         let ctrl_r = Rect::new(r.x, r.y, r.w, 50.0);
         ui.canvas.fill_round_rect(ctrl_r, 10.0, t.surface);
-        ui.canvas.stroke_round_rect(ctrl_r, 10.0, 1.0, if on { t.good.with_alpha(0.40) } else { t.border });
+        if t.high_contrast {
+            ui.canvas.stroke_round_rect(ctrl_r, 10.0, 1.0, if on { t.good.with_alpha(0.55) } else { t.border });
+        }
         let ch = ctrl_r.pad(14.0, 10.0, 14.0, 10.0);
         let sw = ui.button_width(&tr("Turn off")).max(ui.button_width(&tr("Turn on"))).max(102.0);
         if ui.button(ui.at(ch, 0.0, sw, ch.y, 30.0), &if on { tr("Turn off") } else { tr("Turn on") }, if on { ButtonKind::Normal } else { ButtonKind::Primary }) {
@@ -199,10 +201,24 @@ impl View for Headset {
         let sp_w = (ui.text_width(&st_txt, 11.5, Font::Medium) + 26.0).min((ch.w - sw - 16.0).max(80.0));
         let sp_r = ui.at(ch, sw + 12.0, sp_w, ch.y + 3.0, 24.0);
         ui.canvas.fill_round_rect(sp_r, 12.0, st_col.with_alpha(if t.dark { 0.18 } else { 0.10 }));
-        ui.canvas.stroke_round_rect(sp_r, 12.0, 1.0, st_col.with_alpha(0.30));
         let dot = ui.at(sp_r, 9.0, 7.0, sp_r.y + 8.5, 7.0);
         ui.canvas.fill_circle(dot.x + 3.5, dot.y + 3.5, 3.2, if st_live { st_col } else { st_col.with_alpha(0.55) });
         ui.label(ui.at(sp_r, 20.0, (sp_r.w - 26.0).max(20.0), sp_r.y, sp_r.h), &st_txt, 11.5, Font::Medium, st_col);
+        if let Some(i) = &info {
+            let nw = ui.button_width(&tr("New code")).max(96.0);
+            if ch.w > sw + sp_w + nw + 36.0 {
+                if ui.button(ui.at(ch, ch.w - nw, nw, ch.y + 1.0, 28.0), &tr("New code"), ButtonKind::Ghost) {
+                    ctx.xr.cmds.push(Cmd::NewCode);
+                }
+                let mdns_lbl = if i.mdns.0 { "mDNS active" } else { "mDNS off" };
+                let mw = ui.text_width(mdns_lbl, 11.0, Font::Medium) + 18.0;
+                if ch.w > sw + sp_w + nw + mw + 48.0 {
+                    let mr = ui.at(ch, ch.w - nw - mw - 10.0, mw, ch.y + 3.0, 24.0);
+                    ui.canvas.fill_round_rect(mr, 12.0, t.inset);
+                    ui.label_center(mr, mdns_lbl, 11.0, Font::Medium, if i.mdns.0 { t.ink2 } else { t.muted });
+                }
+            }
+        }
 
         let rest_r = Rect::new(r.x, ctrl_r.bottom() + 12.0, r.w, (r.bottom() - ctrl_r.bottom() - 12.0).max(120.0));
         let Some(info) = info else {
@@ -306,7 +322,9 @@ impl View for Headset {
                         Rect::new(a.x, y + i as f32 * (ch_card + gap), col_w, ch_card)
                     };
                     ui.canvas.fill_round_rect(cr, 10.0, t.surface);
-                    ui.canvas.stroke_round_rect(cr, 10.0, 1.0, t.border);
+                    if t.high_contrast {
+                        ui.canvas.stroke_round_rect(cr, 10.0, 1.0, t.border);
+                    }
                     let badge_r = ui.at(cr, 12.0, 24.0, cr.y + 12.0, 24.0);
                     ui.canvas.fill_round_rect(badge_r, 12.0, col.with_alpha(if t.dark { 0.24 } else { 0.14 }));
                     ui.label_center(badge_r, num, 11.5, Font::Bold, *col);
@@ -318,7 +336,9 @@ impl View for Headset {
                 // USB Direct Cable Card (Quest & Android XR).
                 let usb_r = Rect::new(a.x, y, col_w, 60.0);
                 ui.canvas.fill_round_rect(usb_r, 10.0, t.chrome);
-                ui.canvas.stroke_round_rect(usb_r, 10.0, 1.0, t.border);
+                if t.high_contrast {
+                    ui.canvas.stroke_round_rect(usb_r, 10.0, 1.0, t.border);
+                }
                 let uic = ui.at(usb_r, 14.0, 28.0, usb_r.y + 16.0, 28.0);
                 let ucol = t.palette[4];
                 ui.canvas.fill_round_rect(uic, 7.0, ucol.with_alpha(if t.dark { 0.22 } else { 0.12 }));
@@ -327,7 +347,28 @@ impl View for Headset {
                 ui.canvas.fill_round_rect(Rect::new(uic.x + 17.5, uic.y + 11.5, 4.5, 5.0), 1.0, ucol);
                 ui.label(ui.at(usb_r, 52.0, (usb_r.w - 64.0).max(60.0), usb_r.y + 10.0, 18.0), &tr("Zero-latency USB cable mode (Quest & Android XR)"), 12.5, Font::Bold, t.ink);
                 ui.label(ui.at(usb_r, 52.0, (usb_r.w - 64.0).max(60.0), usb_r.y + 30.0, 18.0), &tr("Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset."), 11.5, Font::Regular, t.ink2);
-                usb_r.bottom() - a.y + 16.0
+
+                // Unified Standard Headset Guide & Controls Card.
+                let guide_y = usb_r.bottom() + 12.0;
+                let guide_r = Rect::new(a.x, guide_y, col_w, 128.0);
+                ui.canvas.fill_round_rect(guide_r, 10.0, t.surface);
+                if t.high_contrast {
+                    ui.canvas.stroke_round_rect(guide_r, 10.0, 1.0, t.border);
+                }
+                let gi = guide_r.inset(14.0);
+                ui.label(Rect::new(gi.x, gi.y, gi.w, 18.0), "STANDARD HEADSET GUIDE (QUEST 3 / 3S · VISION PRO · PICO · ANDROID XR)", 10.5, Font::Bold, t.muted);
+                let guide_lines = [
+                    "• Wi-Fi: Open the HTTPS link in the headset browser → Advanced → Proceed (once) → enter 4-digit code → Enter VR or AR Passthrough.",
+                    "• USB-C: Plug in with Developer Mode on → open http://localhost:47801 (zero latency, no certificate prompt).",
+                    "• Controls: Left stick walks/flies · Right stick turns · Trigger or hand pinch selects layers, heads & tokens (two-way desktop sync).",
+                    "• Best 3-D views: Live Galaxy, 3-D World, Model MRI, Embedding Space, and Attention — switch on desktop to update the headset live.",
+                ];
+                let mut gy = gi.y + 22.0;
+                for line in &guide_lines {
+                    let h = ui.paragraph(Rect::new(gi.x, gy, gi.w, 36.0), line, 11.5, Font::Regular, t.ink2);
+                    gy += h + 3.0;
+                }
+                (gy.max(guide_r.bottom())) - a.y + 16.0
             });
             if toggle_xr {
                 ctx.xr.settings.on = !on;
@@ -339,133 +380,267 @@ impl View for Headset {
             ctx.xr.settings.on = !on;
             ctx.xr.error = None;
         }
-        // The pairing column: QR, code, link inside framed cards.
-        let y = rest_r.y;
-        let col = rest_r.w.min(300.0);
-        let (left_card, right_wrap) = ui.lead(rest_r, col);
-        ui.canvas.fill_round_rect(left_card, 10.0, t.surface);
-        ui.canvas.stroke_round_rect(left_card, 10.0, 1.0, t.border);
-        let left = left_card.inset(14.0);
-        let right_card = right_wrap.pad(if ui.state.rtl { 0.0 } else { 12.0 }, 0.0, if ui.state.rtl { 12.0 } else { 0.0 }, 0.0);
-        ui.canvas.fill_round_rect(right_card, 10.0, t.surface);
-        ui.canvas.stroke_round_rect(right_card, 10.0, 1.0, t.border);
-        let right = right_card.inset(14.0);
-        let _ = y;
-        let mut ly = left.y;
-        ui.label(Rect::new(left.x, ly, left.w, 20.0), &tr("Scan with the headset"), 13.0, Font::Medium, t.ink);
-        ly += 26.0;
-        if let Some(q) = self.qr_for(&info.pair_url) {
-            draw_qr(ui, &q, Rect::new(left.x, ly, left.w, left.w.min(250.0)));
-            ly += left.w.min(250.0) + 12.0;
-        }
-        ui.label(Rect::new(left.x, ly, left.w, 16.0), &tr("or type this code"), 12.0, Font::Regular, t.muted);
-        ly += 20.0;
-        let code: String = info.code.chars().flat_map(|c| [c, ' ']).collect();
-        ui.label(Rect::new(left.x, ly, left.w, 36.0), code.trim(), 30.0, Font::Mono, t.ink);
-        ly += 42.0;
-        ui.label(Rect::new(left.x, ly, left.w, 16.0), &trf("New code in {} min", &[&info.code_seconds.div_ceil(60)]), 12.0, Font::Regular, t.muted);
-        let nw = ui.button_width(&tr("New code")).max(90.0);
-        if ui.button(ui.at(left, left.w - nw, nw, ly - 4.0, 24.0), &tr("New code"), ButtonKind::Ghost) {
+        // Structured, scrollable 2-column card layout when Headset mode is ON (no empty full-height slabs).
+        let mut new_code_clicked = false;
+        let mut revoke_id: Option<String> = None;
+        let qr_opt = self.qr_for(&info.pair_url);
+        ui.scroll(id("headset-on-scroll"), rest_r, |ui, a| {
+            let gap = 14.0;
+            let stacked = a.w < 780.0;
+            let left_w = if stacked { a.w } else { 312.0f32.min(a.w * 0.34) };
+            let right_w = if stacked { a.w } else { (a.w - left_w - gap).max(260.0) };
+            let left_x = if ui.state.rtl && !stacked { a.right() - left_w } else { a.x };
+            let right_x = if stacked { a.x } else if ui.state.rtl { a.x } else { a.x + left_w + gap };
+
+            // ---- Left Column: Pair Your Headset Card ----
+            let qr_sz = (left_w - 60.0).clamp(160.0, 212.0);
+            let fp_text = if !info.fingerprint.is_empty() {
+                let fp: String = info.fingerprint.chars().take(16).collect::<Vec<_>>().chunks(4).map(|c| c.iter().collect::<String>()).collect::<Vec<_>>().join(" ");
+                Some(trf("The headset shows a certificate warning the first time: this computer made its own certificate (SHA-256 {}…). Choose Advanced → Continue once; or use the USB cable, which needs none.", &[&fp]))
+            } else {
+                None
+            };
+            let fp_lines = fp_text.as_deref().map(|s| ui.text.wrap(s, (left_w - 48.0).max(120.0), 11.0, Font::Regular, ui.canvas.scale).len().max(1)).unwrap_or(0);
+            let fp_box_h = if fp_lines > 0 { fp_lines as f32 * 16.0 + 18.0 } else { 0.0 };
+            let left_h = 18.0 + 22.0 + 10.0 + (qr_sz + 18.0) + 14.0 + 16.0 + 8.0 + 44.0 + 10.0 + 24.0 + 12.0 + 34.0 + (if fp_box_h > 0.0 { 12.0 + fp_box_h } else { 0.0 }) + 16.0;
+            let left_card = Rect::new(left_x, a.y, left_w, left_h);
+            ui.canvas.fill_round_rect(left_card, 12.0, t.surface);
+            if t.high_contrast {
+                ui.canvas.stroke_round_rect(left_card, 12.0, 1.0, t.border);
+            }
+            let lc = left_card.inset(16.0);
+            let mut ly = lc.y;
+            ui.label(Rect::new(lc.x, ly, lc.w, 20.0), &tr("Scan with the headset"), 13.5, Font::Bold, t.ink);
+            ly += 28.0;
+
+            // Clean centered QR frame (always white quiet-zone so cameras scan reliably in Dark & Light themes).
+            let qr_box = Rect::new(lc.x + (lc.w - (qr_sz + 18.0)) * 0.5, ly, qr_sz + 18.0, qr_sz + 18.0);
+            ui.canvas.fill_round_rect(qr_box, 10.0, Color::WHITE);
+            if let Some(q) = &qr_opt {
+                draw_qr(ui, q, qr_box.inset(9.0));
+            }
+            ly = qr_box.bottom() + 14.0;
+
+            // Styled 4-digit pairing code tiles.
+            ui.label_center(Rect::new(lc.x, ly, lc.w, 16.0), &tr("or type this code"), 11.5, Font::Medium, t.muted);
+            ly += 20.0;
+            let digits: Vec<char> = info.code.chars().filter(|c| !c.is_whitespace()).collect();
+            let dcount = digits.len().max(1);
+            let dgap = 8.0;
+            let dw = ((lc.w - dgap * (dcount as f32 - 1.0)) / dcount as f32).min(48.0);
+            let dtot = dw * dcount as f32 + dgap * (dcount as f32 - 1.0);
+            let dx0 = lc.x + (lc.w - dtot) * 0.5;
+            for (di, ch) in digits.iter().enumerate() {
+                let dr = Rect::new(dx0 + di as f32 * (dw + dgap), ly, dw, 42.0);
+                ui.canvas.fill_round_rect(dr, 8.0, t.inset);
+                ui.label_center(dr, &ch.to_string(), 22.0, Font::Mono, t.ink);
+            }
+            ly += 50.0;
+
+            // Expiry + New code row.
+            let nw = ui.button_width(&tr("New code")).max(84.0);
+            ui.label(Rect::new(lc.x, ly + 3.0, (lc.w - nw - 8.0).max(40.0), 18.0), &trf("New code in {} min", &[&info.code_seconds.div_ceil(60)]), 11.5, Font::Regular, t.muted);
+            if ui.button(Rect::new(lc.right() - nw, ly, nw, 24.0), &tr("New code"), ButtonKind::Ghost) {
+                new_code_clicked = true;
+            }
+            ly += 34.0;
+
+            // Primary URL pill with 1-click Copy.
+            let first_url = info.urls.first().map(|u| u.2.clone()).unwrap_or_else(|| info.local_url.clone());
+            let url_pill = Rect::new(lc.x, ly, lc.w, 34.0);
+            ui.canvas.fill_round_rect(url_pill, 8.0, t.inset);
+            let cp_w = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(58.0);
+            let url_r = ui.at(url_pill, 10.0, (url_pill.w - cp_w - 18.0).max(60.0), url_pill.y, url_pill.h);
+            ui.canvas.push_clip(url_r);
+            ui.label(url_r, &first_url, 11.5, Font::Mono, t.ink);
+            ui.canvas.pop_clip();
+            self.copy(ui, ui.at(url_pill, url_pill.w - cp_w - 5.0, cp_w, url_pill.y + 5.0, 24.0), "primary-url", &first_url);
+            ly = url_pill.bottom() + 12.0;
+
+            if let Some(fp_s) = &fp_text {
+                let fbox = Rect::new(lc.x, ly, lc.w, fp_box_h);
+                ui.canvas.fill_round_rect(fbox, 8.0, t.chrome);
+                ui.paragraph(fbox.inset(9.0), fp_s, 11.0, Font::Regular, t.muted);
+            }
+
+            // ---- Right Column: Modular Cards ----
+            let mut ry = if stacked { left_card.bottom() + gap } else { a.y };
+
+            // Card 1: Connection Links (clean aligned rows + USB status).
+            let rows: Vec<(String, String, String)> = info
+                .urls
+                .iter()
+                .map(|(k, iface, u)| (tr(crate::xr::links::link_label(k)), iface.clone(), u.clone()))
+                .chain(std::iter::once((tr(crate::xr::links::link_label("usb")), "adb reverse".to_string(), info.local_url.clone())))
+                .chain(info.mdns_url.iter().map(|u| (tr("Name (mDNS)"), String::new(), u.clone())))
+                .collect();
+            let usb_status = if !info.adb {
+                tr("USB: adb (Android platform tools) not found — install it once to use the cable")
+            } else if info.usb.is_empty() {
+                tr("USB: no headset plugged in (or developer mode is off)")
+            } else {
+                info.usb
+                    .iter()
+                    .map(|d| match d.state.as_str() {
+                        "device" if d.forwarded => trf("USB: {} — ready, open {} in the headset", &[&if d.model.is_empty() { d.serial.clone() } else { d.model.clone() }, &info.local_url]),
+                        "unauthorized" => trf("USB: {} — put on the headset and allow USB debugging", &[&d.serial]),
+                        _ => trf("USB: {} — {}", &[&d.serial, &d.error.clone().unwrap_or_else(|| d.state.clone())]),
+                    })
+                    .collect::<Vec<_>>()
+                    .join("  ·  ")
+            };
+            let links_h = 16.0 + 22.0 + 8.0 + rows.len() as f32 * 40.0 + 26.0 + 14.0;
+            let links_card = Rect::new(right_x, ry, right_w, links_h);
+            ui.canvas.fill_round_rect(links_card, 12.0, t.surface);
+            if t.high_contrast {
+                ui.canvas.stroke_round_rect(links_card, 12.0, 1.0, t.border);
+            }
+            let lc2 = links_card.inset(16.0);
+            ui.label(Rect::new(lc2.x, lc2.y, lc2.w, 20.0), &tr("Links"), 13.5, Font::Bold, t.ink);
+            let mut row_y = lc2.y + 28.0;
+            let lbl_w = 112.0f32.min(lc2.w * 0.24);
+            for (i, (label, iface, url)) in rows.iter().enumerate() {
+                let rr = Rect::new(lc2.x, row_y, lc2.w, 34.0);
+                ui.canvas.fill_round_rect(rr, 8.0, t.inset);
+                ui.label(ui.at(rr, 10.0, lbl_w, rr.y, rr.h), label, 12.0, Font::Medium, t.ink2);
+                let tag_w = if !iface.is_empty() && rr.w > 420.0 { ui.text_width(iface, 10.5, Font::Regular) + 14.0 } else { 0.0 };
+                let u_w = (rr.w - lbl_w - cp_w - tag_w - 28.0).max(80.0);
+                let u_r = ui.at(rr, lbl_w + 10.0, u_w, rr.y, rr.h);
+                ui.canvas.push_clip(u_r);
+                ui.label(u_r, url, 12.0, Font::Mono, t.ink);
+                ui.canvas.pop_clip();
+                if tag_w > 0.0 {
+                    let tr_tag = ui.at(rr, rr.w - cp_w - tag_w - 10.0, tag_w, rr.y + 7.0, 20.0);
+                    ui.canvas.fill_round_rect(tr_tag, 6.0, t.surface);
+                    ui.label_center(tr_tag, iface, 10.5, Font::Regular, t.muted);
+                }
+                self.copy(ui, ui.at(rr, rr.w - cp_w - 6.0, cp_w, rr.y + 5.0, 24.0), &format!("u{i}"), url);
+                row_y += 40.0;
+            }
+            ui.label(Rect::new(lc2.x, row_y + 2.0, lc2.w, 18.0), &usb_status, 11.5, Font::Regular, t.muted);
+            ry = links_card.bottom() + gap;
+
+            // Card 2: Side-by-side Watching Now & Paired Devices cards.
+            let devices: Vec<_> = info.devices.iter().filter(|d| !d.revoked).collect();
+            let half_split = right_w >= 540.0;
+            let hw = if half_split { (right_w - gap) * 0.5 } else { right_w };
+            let watch_rows_h = info.peers.len().max(1) as f32 * 26.0;
+            let dev_rows_h = devices.len().max(1) as f32 * 28.0;
+            let pair_h = (16.0 + 22.0 + 8.0 + watch_rows_h.max(dev_rows_h) + 16.0).max(86.0);
+
+            let watch_card = Rect::new(right_x, ry, hw, pair_h);
+            ui.canvas.fill_round_rect(watch_card, 12.0, t.surface);
+            if t.high_contrast {
+                ui.canvas.stroke_round_rect(watch_card, 12.0, 1.0, t.border);
+            }
+            let wc = watch_card.inset(16.0);
+            ui.label(Rect::new(wc.x, wc.y, wc.w, 20.0), &trf("Watching now ({})", &[&info.peers.len()]), 13.0, Font::Bold, t.ink);
+            let mut wy = wc.y + 28.0;
+            if info.peers.is_empty() {
+                ui.label(Rect::new(wc.x, wy, wc.w, 20.0), &tr("Nobody yet. Open the link in the headset's browser."), 11.5, Font::Regular, t.muted);
+            } else {
+                for p in &info.peers {
+                    let mode = match p.mode.as_str() {
+                        "immersive-vr" => tr("in VR"),
+                        "immersive-ar" => tr("in AR"),
+                        _ => tr("2-D page"),
+                    };
+                    let rtt = p.rtt_ms.map(|v| trf("{} ms", &[&(v.round() as i64)])).unwrap_or_else(|| "…".into());
+                    let fps = p.fps.map(|v| trf("{} fps", &[&(v.round() as i64)])).unwrap_or_default();
+                    let line = format!("● {} · {} · {} · {} {}", p.device.trim_start_matches("Headset · "), tr(crate::xr::links::link_label(&p.link)), mode, rtt, fps);
+                    ui.label(Rect::new(wc.x, wy, wc.w, 20.0), line.trim(), 12.0, Font::Medium, t.good);
+                    wy += 24.0;
+                }
+            }
+
+            let dev_card = if half_split {
+                Rect::new(right_x + hw + gap, ry, hw, pair_h)
+            } else {
+                Rect::new(right_x, watch_card.bottom() + gap, right_w, pair_h)
+            };
+            ui.canvas.fill_round_rect(dev_card, 12.0, t.surface);
+            if t.high_contrast {
+                ui.canvas.stroke_round_rect(dev_card, 12.0, 1.0, t.border);
+            }
+            let dc = dev_card.inset(16.0);
+            ui.label(Rect::new(dc.x, dc.y, dc.w, 20.0), &trf("Paired devices ({})", &[&devices.len()]), 13.0, Font::Bold, t.ink);
+            let mut dy = dc.y + 28.0;
+            let rem_w = ui.button_width(&tr("Remove")).max(68.0);
+            if devices.is_empty() {
+                ui.label(Rect::new(dc.x, dy, dc.w, 20.0), "No paired headsets yet — enter the 4-digit code to pair.", 11.5, Font::Regular, t.muted);
+            } else {
+                for d in &devices {
+                    ui.label(ui.at(dc, 0.0, (dc.w - rem_w - 8.0).max(40.0), dy, 22.0), d.name.trim_start_matches("Headset · "), 12.0, Font::Medium, t.ink);
+                    if ui.button(ui.at(dc, dc.w - rem_w, rem_w, dy - 1.0, 24.0), &tr("Remove"), ButtonKind::Ghost) {
+                        revoke_id = Some(d.id.clone());
+                    }
+                    dy += 28.0;
+                }
+            }
+            ry = dev_card.bottom() + gap;
+
+            // Card 3: Standard Headset Guide & Controls (Quest 3/3S · Vision Pro · Pico · Android XR).
+            let guide_h = if right_w >= 560.0 { 164.0 } else { 226.0 };
+            let guide_card = Rect::new(right_x, ry, right_w, guide_h);
+            ui.canvas.fill_round_rect(guide_card, 12.0, t.surface);
+            if t.high_contrast {
+                ui.canvas.stroke_round_rect(guide_card, 12.0, 1.0, t.border);
+            }
+            let gc = guide_card.inset(16.0);
+            ui.label(Rect::new(gc.x, gc.y, gc.w, 20.0), "Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)", 13.0, Font::Bold, t.ink);
+            let mini_steps = [
+                ("1", "Open Link", "Type the HTTPS link in your headset browser → Advanced → Proceed once.", t.series),
+                ("2", "Pair & Enter", "Enter the 4-digit code, then press Enter VR or Enter AR (Passthrough).", t.palette[2]),
+                ("3", "Walk & Pinch", "Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.", t.good),
+            ];
+            let mcols = if gc.w >= 520.0 { 3 } else { 1 };
+            let mgap = 10.0;
+            let mcw = (gc.w - mgap * (mcols - 1) as f32) / mcols as f32;
+            let mch = if mcols == 3 { 78.0 } else { 52.0 };
+            let my0 = gc.y + 28.0;
+            for (i, (num, title, desc, col)) in mini_steps.iter().enumerate() {
+                let mr = if mcols == 3 {
+                    Rect::new(gc.x + i as f32 * (mcw + mgap), my0, mcw, mch)
+                } else {
+                    Rect::new(gc.x, my0 + i as f32 * (mch + 6.0), gc.w, mch)
+                };
+                ui.canvas.fill_round_rect(mr, 8.0, t.inset);
+                let br = ui.at(mr, 10.0, 20.0, mr.y + 9.0, 20.0);
+                ui.canvas.fill_round_rect(br, 10.0, col.with_alpha(if t.dark { 0.24 } else { 0.14 }));
+                ui.label_center(br, num, 10.5, Font::Bold, *col);
+                ui.label(ui.at(mr, 36.0, (mr.w - 44.0).max(40.0), mr.y + 10.0, 18.0), title, 12.0, Font::Bold, t.ink);
+                ui.paragraph(ui.at(mr, 10.0, (mr.w - 20.0).max(60.0), mr.y + 34.0, (mr.h - 38.0).max(16.0)), desc, 11.0, Font::Regular, t.ink2);
+            }
+            let views_y = my0 + if mcols == 3 { mch + 10.0 } else { 3.0 * mch + 20.0 };
+            ui.label(Rect::new(gc.x, views_y, gc.w, 18.0), "Best 3-D views: Live Galaxy · 3-D World · Model MRI · Embedding Space · Attention (updates live in sync)", 11.5, Font::Regular, t.muted);
+            ry = guide_card.bottom() + gap;
+
+            // Card 4: Compact Connection Troubleshooting card.
+            let mut tips: Vec<String> = info.notes.clone();
+            tips.push(tr("Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable."));
+            tips.push(tr("A firewall may block the port: allow ModelDive for incoming connections."));
+            tips.push(tr("Vision Pro: Safari has VR but no live passthrough yet; “View in your room” shows a still copy of the scene with AR Quick Look."));
+            let tips_h: f32 = tips.iter().map(|s| ui.text.wrap(&format!("• {s}"), (right_w - 32.0).max(120.0), 11.5, Font::Regular, ui.canvas.scale).len().max(1) as f32 * 16.5 + 4.0).sum();
+            let tr_card = Rect::new(right_x, ry, right_w, 16.0 + 22.0 + 6.0 + tips_h + 14.0);
+            ui.canvas.fill_round_rect(tr_card, 12.0, t.chrome);
+            if t.high_contrast {
+                ui.canvas.stroke_round_rect(tr_card, 12.0, 1.0, t.border);
+            }
+            let tc = tr_card.inset(16.0);
+            ui.label(Rect::new(tc.x, tc.y, tc.w, 20.0), &tr("If the headset cannot connect"), 12.5, Font::Bold, t.ink2);
+            let mut ty = tc.y + 26.0;
+            for s in &tips {
+                let h = ui.paragraph(Rect::new(tc.x, ty, tc.w, 60.0), &format!("• {s}"), 11.5, Font::Regular, t.muted);
+                ty += h + 4.0;
+            }
+            ry = tr_card.bottom();
+            ry.max(left_card.bottom()) - a.y + 16.0
+        });
+        if new_code_clicked {
             ctx.xr.cmds.push(Cmd::NewCode);
         }
-        ly += 28.0;
-        let first = info.urls.first().map(|u| u.2.clone()).unwrap_or_else(|| info.local_url.clone());
-        ui.label(Rect::new(left.x, ly, left.w, 16.0), &tr("at"), 12.0, Font::Regular, t.muted);
-        ly += 18.0;
-        ui.label(Rect::new(left.x, ly, left.w, 18.0), &first, 12.0, Font::Mono, t.ink);
-        ly += 24.0;
-        if !info.fingerprint.is_empty() {
-            let fp: String = info.fingerprint.chars().take(16).collect::<Vec<_>>().chunks(4).map(|c| c.iter().collect::<String>()).collect::<Vec<_>>().join(" ");
-            let h = ui.paragraph(Rect::new(left.x, ly, left.w, 80.0), &trf("The headset shows a certificate warning the first time: this computer made its own certificate (SHA-256 {}…). Choose Advanced → Continue once; or use the USB cable, which needs none.", &[&fp]), 11.5, Font::Regular, t.muted);
-            ly += h;
-        }
-        let _ = ly;
-
-        // Links, viewers, devices.
-        let mut ry = right.y;
-        let section = |ui: &mut Ui, ry: &mut f32, s: &str| {
-            ui.label(Rect::new(right.x, *ry, right.w, 20.0), s, 13.0, Font::Medium, t.ink);
-            *ry += 26.0;
-        };
-        section(ui, &mut ry, &tr("Links"));
-        let lw = 150.0f32.min(right.w * 0.3);
-        let cw = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(60.0);
-        let rows: Vec<(String, String, String)> = info.urls.iter().map(|(k, iface, u)| (tr(crate::xr::links::link_label(k)), iface.clone(), u.clone())).chain(std::iter::once((tr(crate::xr::links::link_label("usb")), "adb reverse".to_string(), info.local_url.clone()))).chain(info.mdns_url.iter().map(|u| (tr("Name (mDNS)"), String::new(), u.clone()))).collect();
-        for (i, (label, iface, url)) in rows.iter().enumerate() {
-            ui.label(ui.at(right, 0.0, lw, ry, 22.0), label, 12.5, Font::Medium, t.ink2);
-            let uw = (ui.text_width(url, 12.0, Font::Mono) + 10.0).min(right.w - lw - cw - 10.0).max(60.0);
-            ui.label(ui.at(right, lw, uw, ry, 22.0), url, 12.0, Font::Mono, t.ink);
-            self.copy(ui, ui.at(right, lw + uw + 4.0, cw, ry - 1.0, 22.0), &format!("u{i}"), url);
-            if !iface.is_empty() && lw + uw + cw + 12.0 < right.w {
-                ui.label(ui.at(right, lw + uw + cw + 12.0, right.w - lw - uw - cw - 12.0, ry, 22.0), iface, 11.5, Font::Regular, t.muted);
-            }
-            ry += 26.0;
-        }
-        // USB devices, mDNS, RDMA.
-        let usb = if !info.adb {
-            tr("USB: adb (Android platform tools) not found — install it once to use the cable")
-        } else if info.usb.is_empty() {
-            tr("USB: no headset plugged in (or developer mode is off)")
-        } else {
-            info.usb
-                .iter()
-                .map(|d| match d.state.as_str() {
-                    "device" if d.forwarded => trf("USB: {} — ready, open {} in the headset", &[&if d.model.is_empty() { d.serial.clone() } else { d.model.clone() }, &info.local_url]),
-                    "unauthorized" => trf("USB: {} — put on the headset and allow USB debugging", &[&d.serial]),
-                    _ => trf("USB: {} — {}", &[&d.serial, &d.error.clone().unwrap_or_else(|| d.state.clone())]),
-                })
-                .collect::<Vec<_>>()
-                .join("\n")
-        };
-        for line in usb.lines() {
-            ui.label(Rect::new(right.x, ry, right.w, 20.0), line, 12.0, Font::Regular, t.ink2);
-            ry += 20.0;
-        }
-        let mdns = if info.mdns.0 { trf("Discovery: announced on the local network ({})", &[&info.mdns.1]) } else { trf("Discovery: off ({})", &[&info.mdns.1]) };
-        ui.label(Rect::new(right.x, ry, right.w, 20.0), &mdns, 12.0, Font::Regular, t.ink2);
-        ry += 20.0;
-        if let Some(on) = info.rdma {
-            ui.label(Rect::new(right.x, ry, right.w, 20.0), &if on { tr("RDMA over Thunderbolt: on (for Mac-to-Mac links)") } else { tr("RDMA over Thunderbolt: available, off (macOS setting; for Mac-to-Mac links, not headsets)") }, 12.0, Font::Regular, t.muted);
-            ry += 20.0;
-        }
-        ry += 12.0;
-        section(ui, &mut ry, &trf("Watching now ({})", &[&info.peers.len()]));
-        if info.peers.is_empty() {
-            ui.label(Rect::new(right.x, ry, right.w, 20.0), &tr("Nobody yet. Open the link in the headset's browser."), 12.0, Font::Regular, t.muted);
-            ry += 24.0;
-        }
-        for p in &info.peers {
-            let mode = match p.mode.as_str() {
-                "immersive-vr" => tr("in VR"),
-                "immersive-ar" => tr("in AR"),
-                _ => tr("2-D page"),
-            };
-            let rtt = p.rtt_ms.map(|v| trf("{} ms", &[&(v.round() as i64)])).unwrap_or_else(|| "…".into());
-            let fps = p.fps.map(|v| trf("{} fps", &[&(v.round() as i64)])).unwrap_or_default();
-            let line = format!("● {} · {} · {} · {} {}", p.device.trim_start_matches("Headset · "), tr(crate::xr::links::link_label(&p.link)), mode, rtt, fps);
-            ui.label(Rect::new(right.x, ry, right.w, 20.0), line.trim(), 12.5, Font::Regular, t.good);
-            ry += 22.0;
-        }
-        ry += 12.0;
-        let devices: Vec<_> = info.devices.iter().filter(|d| !d.revoked).collect();
-        section(ui, &mut ry, &trf("Paired devices ({})", &[&devices.len()]));
-        let rw = ui.button_width(&tr("Remove")).max(70.0);
-        for d in devices {
-            ui.label(ui.at(right, 0.0, right.w - rw - 8.0, ry, 22.0), d.name.trim_start_matches("Headset · "), 12.5, Font::Regular, t.ink);
-            if ui.button(ui.at(right, right.w - rw, rw, ry - 1.0, 22.0), &tr("Remove"), ButtonKind::Ghost) {
-                ctx.xr.cmds.push(Cmd::Revoke(d.id.clone()));
-            }
-            ry += 26.0;
-        }
-        ry += 12.0;
-        section(ui, &mut ry, &tr("If the headset cannot connect"));
-        let mut tips: Vec<String> = info.notes.clone();
-        tips.push(tr("Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable."));
-        tips.push(tr("A firewall may block the port: allow ModelDive for incoming connections."));
-        tips.push(tr("Vision Pro: Safari has VR but no live passthrough yet; “View in your room” shows a still copy of the scene with AR Quick Look."));
-        for s in tips {
-            let h = ui.paragraph(Rect::new(right.x, ry, right.w, 80.0), &format!("• {s}"), 12.0, Font::Regular, t.muted);
-            ry += h + 4.0;
+        if let Some(id) = revoke_id {
+            ctx.xr.cmds.push(Cmd::Revoke(id));
         }
     }
 }

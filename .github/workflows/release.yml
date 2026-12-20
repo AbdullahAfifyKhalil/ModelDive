@@ -19,6 +19,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  MODELDIVE_SETTINGS_DIR: ${{ github.workspace }}/native/.work/ci-settings
 
 jobs:
   verify-version:
@@ -70,6 +71,7 @@ jobs:
         env:
           RUSTFLAGS: "-D warnings"
         run: |
+          mkdir -p .work/ci-settings
           cargo test --release --workspace
           cargo clippy --release --workspace --all-targets -- -D warnings
 

@@ -2716,11 +2716,14 @@ fn decode_slice(
 
             if cf & 0x01 != 0 {
                 let qs_enc = comp.enc(b"QS")?;
-                qual = Vec::with_capacity(rl);
+                qual = Vec::with_capacity(rl.min(65_536));
                 for _ in 0..rl {
                     qual.push(qs_enc.read_byte(&mut core, &mut exts)?);
                 }
             } else if !qual_overrides.is_empty() {
+                if rl > 4 * 1024 * 1024 {
+                    return Err("CRAM quality array exceeds 4 MiB limit".into());
+                }
                 qual = vec![30u8; rl];
                 for (idx, q) in qual_overrides {
                     if idx < rl {
@@ -2742,7 +2745,7 @@ fn decode_slice(
             }
             if cf & 0x01 != 0 {
                 let qs_enc = comp.enc(b"QS")?;
-                qual = Vec::with_capacity(rl);
+                qual = Vec::with_capacity(rl.min(65_536));
                 for _ in 0..rl {
                     qual.push(qs_enc.read_byte(&mut core, &mut exts)?);
                 }

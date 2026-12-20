@@ -5,7 +5,6 @@
 ## Verification
 
 - [ ] `scripts/check_all.sh` passes (README tables synced, 0 warnings in release build, all tests pass, clippy clean, cross-checks pass)
-- [ ] `scripts/check_all.sh --parity` run for numeric / kernel / reader changes
 - [ ] Verified in both Light and Dark themes (and RTL if UI layout changed)
 
 ## Checklist

@@ -634,7 +634,7 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool) {
         match (req.method.as_str(), path.as_str()) {
             ("GET", "/") | ("GET", "/index.html") => {
                 let mut h = sec.to_vec();
-                h.push(("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'".into()));
+                h.push(("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'".into()));
                 h.push(("Permissions-Policy", "xr-spatial-tracking=(self)".into()));
                 http::respond(&mut conn, 200, "text/html; charset=utf-8", &h, client_file("index.html", INDEX).as_bytes());
             }
@@ -831,7 +831,8 @@ fn pair(w: &mut impl Write, req: &http::Request, s: &Shared, peer_ip: Option<IpA
     }
     let raw_name: String = body.get("name").and_then(Json::as_str).unwrap_or("Headset").chars().filter(|c| !c.is_control()).take(48).collect();
     let name = format!("Headset · {}", if raw_name.trim().is_empty() { "browser" } else { raw_name.trim() });
-    match s.clients.create(&name, HEADSET_SCOPES.to_vec(), None, Some(600)) {
+    // Paired headset tokens expire after 30 days (re-pairing mints a fresh token).
+    match s.clients.create(&name, HEADSET_SCOPES.to_vec(), Some(30.0), Some(600)) {
         Ok((c, token)) => {
             for cap in APPROVED {
                 s.clients.approve(&c.id, cap);
@@ -1126,10 +1127,19 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
         }
         "select" | "open" | "call" => {
             s.hub.heard(m.clone());
-            // Scopes as they are now (the user may have granted or removed some since this
-            // device connected), not as they were at hello.
-            let fresh = s.clients.get(&caller.id).map(|c| Caller { id: caller.id.clone(), name: caller.name.clone(), scopes: c.scopes.clone(), trusted: caller.trusted });
-            let caller = fresh.as_ref().unwrap_or(caller);
+            // Scopes as they are now (the user may have granted, removed, or revoked this device
+            // since hello). Reject immediately if the client was revoked, expired, or deleted.
+            let Some(fresh_rec) = s.clients.get(&caller.id) else {
+                let id = m.get("id").cloned().unwrap_or_default();
+                return send(conn, &obj! { "t" => "result", "id" => id, "ok" => false, "error" => "device revoked or removed" }.to_compact());
+            };
+            let now_s = crate::catalog::clients::now();
+            if fresh_rec.revoked || fresh_rec.expires.is_some_and(|e| e <= now_s) {
+                let id = m.get("id").cloned().unwrap_or_default();
+                return send(conn, &obj! { "t" => "result", "id" => id, "ok" => false, "error" => "device token revoked or expired" }.to_compact());
+            }
+            let fresh_caller = Caller { id: caller.id.clone(), name: caller.name.clone(), scopes: fresh_rec.scopes.clone(), trusted: caller.trusted };
+            let caller = &fresh_caller;
             let (name, args) = match kind {
                 "select" => {
                     let mut a = Json::object();

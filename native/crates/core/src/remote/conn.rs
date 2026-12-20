@@ -144,22 +144,37 @@ pub fn is_blocked_ip(ip: IpAddr) -> bool {
 
 /// Resolve a URL's host and verify none of its addresses are blocked private/loopback/link-local IPs.
 pub fn check_url_ssrf(url: &str) -> Result<(), RemoteError> {
+    check_url_ssrf_resolved(url).map(|_| ())
+}
+
+/// Resolve a URL's host, verify none of its addresses are blocked private/loopback/link-local IPs,
+/// and return `(bare_host, port, validated_ips)` when DNS resolved so callers (such as `curl --resolve`)
+/// can pin the exact vetted IPs and prevent DNS rebinding TOCTOU while preserving IPv4/IPv6 fallback.
+pub fn check_url_ssrf_resolved(url: &str) -> Result<Option<(String, u16, Vec<IpAddr>)>, RemoteError> {
     let (_, host, port, _) = split_url(url).ok_or_else(|| RemoteError::Corrupt(format!("unsupported URL {url}")))?;
     let bare = bare_host(&host);
     if let Ok(ip) = bare.parse::<IpAddr>() {
         if is_blocked_ip(ip) {
             return Err(RemoteError::Unauthorized(format!("refused connection to private or local address {host} ({ip})")));
         }
-        return Ok(());
+        return Ok(Some((bare.to_string(), port, vec![ip])));
     }
+    let mut ips = Vec::new();
     if let Ok(addrs) = (bare, port).to_socket_addrs() {
         for a in addrs {
             if is_blocked_ip(a.ip()) {
                 return Err(RemoteError::Unauthorized(format!("refused connection to private or local address {host} ({})", a.ip())));
             }
+            if !ips.contains(&a.ip()) && ips.len() < 8 {
+                ips.push(a.ip());
+            }
         }
     }
-    Ok(())
+    if ips.is_empty() {
+        Ok(None)
+    } else {
+        Ok(Some((bare.to_string(), port, ips)))
+    }
 }
 
 /// Resolve a `Location` header against the URL that sent it.
@@ -637,6 +652,13 @@ mod tls {
         unsafe {
             let io = &mut *(conn as *mut Io);
             let want = *len;
+            if want == 0 {
+                return 0;
+            }
+            if data.is_null() {
+                *len = 0;
+                return IO_ERR;
+            }
             let buf = std::slice::from_raw_parts_mut(data as *mut u8, want);
             let mut got = 0;
             io.want_write = false;
@@ -669,6 +691,13 @@ mod tls {
         unsafe {
             let io = &mut *(conn as *mut Io);
             let total = *len;
+            if total == 0 {
+                return 0;
+            }
+            if data.is_null() {
+                *len = 0;
+                return IO_ERR;
+            }
             let buf = std::slice::from_raw_parts(data as *const u8, total);
             let mut sent = 0;
             io.want_write = true;

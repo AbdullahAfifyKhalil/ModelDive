@@ -340,7 +340,10 @@ impl GgufSource {
         offsets.sort_unstable();
         offsets.dedup();
         let file_data = blob.len().saturating_sub(data_start);
-        let next_offset = |offset: u64| offsets.iter().copied().find(|&o| o > offset).unwrap_or(file_data).min(file_data);
+        let next_offset = |offset: u64| {
+            let idx = offsets.partition_point(|&o| o <= offset);
+            offsets.get(idx).copied().unwrap_or(file_data).min(file_data)
+        };
 
         let mut tensors = Vec::with_capacity(raw.len());
         let mut entries = Vec::with_capacity(raw.len());

@@ -38,7 +38,7 @@ xr/             Local WebXR VR/AR scene builder and headset WebSocket hub
 - **Shared Workspace & Hand-Offs**: `ctx.ws` keeps the active layer, head, token, tensor, prompt, and dataset row synchronized across all 92 views and Synced Split-Pane (`⌘\`). Views jump to one another via `ctx.open_in(view, Target)`, pushing history entries navigable with `⌘[` / `⌘]`.
 - **Non-Blocking Jobs & Streaming**: All heavy model loads, conversions, benchmarks, and inference streams run on background threads (`jobs::Job` / `jobs::Stream`) with cooperative cancellation (`modeldive_engine::stop::check()`) so the UI stays at 120 Hz.
 - **Unified Capability Catalog**: Every studio view exposes typed `ActionSpec` definitions in `catalog/` so every interactive workflow is automatically callable from the desktop UI, `modeldive call`, HTTP `/v1`, MCP, and Ask AI.
-- **Offline-First & Private**: Zero telemetry, zero network traffic except on explicit user actions (Hugging Face, Kaggle, AlphaFold DB, UniProtKB, RCSB PDB, InterPro, or an opt-in hosted assistant key stored in the OS keychain).
+- **Offline-First & Private**: Zero telemetry; all model inspection and execution runs locally. Aside from the optional GitHub Releases update check (toggleable in Settings), network traffic occurs only on explicit user actions (Hugging Face, Kaggle, AlphaFold DB, UniProtKB, RCSB PDB, InterPro, or an opt-in hosted assistant key stored in the OS credential store). Runtime OS networking/TLS uses macOS Secure Transport / `curl` / `openssl`, Linux `libssl` / `curl` / `openssl`, and Windows `curl.exe`.
 
 ## Extending ModelDive
 

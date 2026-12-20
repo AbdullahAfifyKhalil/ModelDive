@@ -48,6 +48,13 @@ fn decode_cat_codes(f: &File, codes_obj: &Object, cats: &[String]) -> Result<Vec
 }
 
 fn column(f: &File, o: &Object, n: usize, legacy_cats: Option<&[String]>) -> Result<Vec<String>, String> {
+    column_inner(f, o, n, legacy_cats, 0)
+}
+
+fn column_inner(f: &File, o: &Object, n: usize, legacy_cats: Option<&[String]>, depth: usize) -> Result<Vec<String>, String> {
+    if depth >= 8 {
+        return Err("categorical nesting depth limit exceeded".into());
+    }
     let e = |x: crate::Error| x.to_string();
     if o.is_dataset() {
         if let Some(cats) = legacy_cats {
@@ -65,7 +72,7 @@ fn column(f: &File, o: &Object, n: usize, legacy_cats: Option<&[String]>) -> Res
         let get = |name: &str| kids.iter().find(|k| k.0 == name).map(|k| f.object(k.1)).transpose().map_err(e);
         let cats = get("categories")?.ok_or("categorical without categories")?;
         let codes = get("codes")?.ok_or("categorical without codes")?;
-        let cats = column(f, &cats, 0, None)?;
+        let cats = column_inner(f, &cats, 0, None, depth + 1)?;
         return decode_cat_codes(f, &codes, &cats);
     }
     if n > MAX_DIM {

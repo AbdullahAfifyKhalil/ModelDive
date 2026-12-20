@@ -59,6 +59,41 @@ impl Value {
     }
 }
 
+impl Drop for Value {
+    fn drop(&mut self) {
+        // Iterative drop prevents stack overflow on deeply nested tuples/calls/lists/dicts.
+        let mut stack: Vec<Value> = Vec::new();
+        let take_children = |v: &mut Value, stack: &mut Vec<Value>| match v {
+            Value::Tuple(items) => stack.append(items),
+            Value::Call(c, args) => {
+                stack.push(std::mem::replace(c.as_mut(), Value::None));
+                stack.append(args);
+            }
+            Value::Persistent(p) => {
+                stack.push(std::mem::replace(p.as_mut(), Value::None));
+            }
+            Value::List(rc) if Rc::strong_count(rc) == 1 => {
+                if let Ok(mut items) = rc.try_borrow_mut() {
+                    stack.append(&mut *items);
+                }
+            }
+            Value::Dict(rc) if Rc::strong_count(rc) == 1 => {
+                if let Ok(mut pairs) = rc.try_borrow_mut() {
+                    for (k, val) in pairs.drain(..) {
+                        stack.push(k);
+                        stack.push(val);
+                    }
+                }
+            }
+            _ => {}
+        };
+        take_children(self, &mut stack);
+        while let Some(mut cur) = stack.pop() {
+            take_children(&mut cur, &mut stack);
+        }
+    }
+}
+
 /// The key under which an object stand-in records its class ("torch.nn.modules.conv.Conv2d").
 pub const CLASS_KEY: &str = "__class__";
 /// Where a stand-in object keeps its constructor arguments (NumPy, scikit-learn and friends).

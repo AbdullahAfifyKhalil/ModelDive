@@ -254,6 +254,7 @@ mod pool {
         generation: u64,
         remaining: usize,
         job: Option<Job>,
+        panic: Option<Box<dyn std::any::Any + Send>>,
     }
 
     struct Shared {
@@ -286,7 +287,7 @@ mod pool {
                 let total = super::threads().clamp(1, 32);
                 let workers = total.saturating_sub(1);
                 let shared = Arc::new(Shared {
-                    state: Mutex::new(State { generation: 0, remaining: 0, job: None }),
+                    state: Mutex::new(State { generation: 0, remaining: 0, job: None, panic: None }),
                     wake: Condvar::new(),
                     done: Condvar::new(),
                 });
@@ -314,7 +315,12 @@ mod pool {
                                 }
                             };
                             let _done = DoneGuard(&s);
-                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe { run(ctx) }));
+                            if let Err(payload) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe { run(ctx) })) {
+                                let mut st = s.state.lock().unwrap_or_else(|e| e.into_inner());
+                                if st.panic.is_none() {
+                                    st.panic = Some(payload);
+                                }
+                            }
                         }
                     });
                     if res.is_ok() {
@@ -372,19 +378,24 @@ mod pool {
             let mut st = pool.shared.state.lock().unwrap_or_else(|e| e.into_inner());
             st.job = Some(Job { run: run_ctx::<F>, ctx: ctx_ptr });
             st.remaining = pool.workers;
+            st.panic = None;
             st.generation = st.generation.wrapping_add(1);
             pool.shared.wake.notify_all();
         }
         // Calling thread participates as worker 0; `ctx` remains alive until every worker finishes.
         let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe { run_ctx::<F>(ctx_ptr) }));
-        {
+        let worker_panic = {
             let mut st = pool.shared.state.lock().unwrap_or_else(|e| e.into_inner());
             while st.remaining > 0 {
                 st = pool.shared.done.wait(st).unwrap_or_else(|e| e.into_inner());
             }
             st.job = None;
-        }
+            st.panic.take()
+        };
         if let Err(payload) = res {
+            std::panic::resume_unwind(payload);
+        }
+        if let Some(payload) = worker_panic {
             std::panic::resume_unwind(payload);
         }
     }
@@ -523,10 +534,15 @@ pub fn eigh(matrix: &Matrix, vectors: bool) -> (Vec<f64>, Option<Matrix>) {
 fn jacobi(matrix: &Matrix, vectors: bool) -> (Vec<f64>, Option<Matrix>) {
     let n = matrix.rows;
     let mut a = matrix.data.clone();
-    let mut v = vec![0f64; n * n];
-    for i in 0..n {
-        v[i * n + i] = 1.0;
-    }
+    let mut v = if vectors {
+        let mut id = vec![0f64; n * n];
+        for i in 0..n {
+            id[i * n + i] = 1.0;
+        }
+        id
+    } else {
+        Vec::new()
+    };
     for _sweep in 0..60 {
         let off: f64 = (0..n).flat_map(|i| (0..n).filter(move |&j| j != i).map(move |j| (i, j))).map(|(i, j)| a[i * n + j].powi(2)).sum();
         if off < 1e-22 * (1.0 + (0..n).map(|i| a[i * n + i].powi(2)).sum::<f64>()) {
@@ -553,10 +569,12 @@ fn jacobi(matrix: &Matrix, vectors: bool) -> (Vec<f64>, Option<Matrix>) {
                     a[p * n + k] = c * apk - s * aqk;
                     a[q * n + k] = s * apk + c * aqk;
                 }
-                for k in 0..n {
-                    let (vkp, vkq) = (v[k * n + p], v[k * n + q]);
-                    v[k * n + p] = c * vkp - s * vkq;
-                    v[k * n + q] = s * vkp + c * vkq;
+                if vectors {
+                    for k in 0..n {
+                        let (vkp, vkq) = (v[k * n + p], v[k * n + q]);
+                        v[k * n + p] = c * vkp - s * vkq;
+                        v[k * n + q] = s * vkp + c * vkq;
+                    }
                 }
             }
         }

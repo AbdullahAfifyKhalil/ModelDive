@@ -68,6 +68,9 @@ pub fn save(name: &str, room: &Json) -> Result<Json, String> {
         return Err("the room is too large (over 2 MB)".into());
     }
     std::fs::create_dir_all(dir()).map_err(|e| e.to_string())?;
+    if !p.exists() && list().len() >= 100 {
+        return Err("room limit reached (maximum 100 saved rooms)".into());
+    }
     if p.exists() {
         let s = stem(name).unwrap_or_default();
         let next = versions(name).last().and_then(|v| v.file_name()?.to_str()?.rsplit('.').nth(1)?.parse::<u64>().ok()).map_or(1, |n| n + 1);

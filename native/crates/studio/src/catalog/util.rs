@@ -203,10 +203,11 @@ pub(crate) fn refuse_private(p: &Path) -> Result<(), CallError> {
     let full = canonicalize_best(p);
     let settings_dir = crate::settings::dir();
     let secrets_canon = canonicalize_best(&settings_dir.join("secrets"));
+    let plugins_canon = canonicalize_best(&settings_dir.join("plugins"));
     let settings_file_canon = canonicalize_best(&settings_dir.join("settings.json"));
     let is_settings_name = full.file_name().is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case("settings.json"));
-    if path_within(&full, &secrets_canon) || path_within(&full, &settings_file_canon) || is_settings_name {
-        return Err(CallError::new("refused", "that path holds the app's private settings"));
+    if path_within(&full, &secrets_canon) || path_within(&full, &plugins_canon) || path_within(&full, &settings_file_canon) || is_settings_name {
+        return Err(CallError::new("refused", "that path holds the app's private settings or plugins"));
     }
     // Block sensitive user credential, key, startup, and shell-init locations.
     let home = crate::settings::home_dir();
@@ -218,6 +219,8 @@ pub(crate) fn refuse_private(p: &Path) -> Result<(), CallError> {
             home.join(".kube"),
             home.join(".docker"),
             home.join(".config").join("gh"),
+            home.join(".config").join("autostart"),
+            home.join(".config").join("systemd").join("user"),
             home.join("Library").join("LaunchAgents"),
             home.join("Library").join("Keychains"),
             home.join("AppData").join("Roaming").join("Microsoft").join("Windows").join("Start Menu").join("Programs").join("Startup"),
@@ -240,6 +243,7 @@ pub(crate) fn refuse_private(p: &Path) -> Result<(), CallError> {
             home.join(".tcshrc"),
             home.join(".kshrc"),
             home.join(".netrc"),
+            home.join(".gitconfig"),
             home.join(".git-credentials"),
             home.join(".npmrc"),
             home.join(".pypirc"),

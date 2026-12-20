@@ -31,7 +31,7 @@
 
 [![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--custom-catalogues)
 [![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
-[![Tests](https://img.shields.io/badge/Tests-1%2C000%2B%20Passing-brightgreen.svg)](scripts/check_all.sh)
+[![CI](https://github.com/AbdullahAfifyKhalil/ModelDive/actions/workflows/native.yml/badge.svg)](https://github.com/AbdullahAfifyKhalil/ModelDive/actions/workflows/native.yml)
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time)
 
 [Download App](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) · [Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support)
@@ -40,7 +40,7 @@
 
 ---
 
-ModelDive opens machine-learning weights, graphs, datasets, and bioinformatics files directly on your machine—**100% offline, with zero telemetry and zero external Rust dependencies**. Every format reader, numerical kernel, neural runtime, 2-D/3-D renderer, LaTeX math typesetter, HTTP/OpenAI server, and MCP server lives in a single self-contained Rust workspace (`native/`), talking only to the operating system's own frameworks at run time.
+ModelDive is the **zero-Python, offline-first native Rust studio for mechanistic interpretability, local GGUF/safetensors inspection, and live execution** — plus an integrated Bioinformatics, 3-D/WebXR, and 1,041-Algorithm workspace in one self-contained binary. Every format reader, numerical kernel, neural runtime (with persistent Metal GPU weight residency & fused F32/F16/BF16/Q8\_0/Q4\_0 shaders on macOS), 2-D/3-D renderer, LaTeX math typesetter, OpenAI `/v1` server (including `/v1/embeddings` and `tools`), and MCP server lives in `native/` with **zero third-party Rust crates** and **zero telemetry**. *(Aside from the toggleable GitHub Releases update check, network access happens only on explicit user actions; OS networking/TLS uses macOS Secure Transport / `curl` / `openssl`, Linux `libssl` / `curl` / `openssl`, and Windows `curl.exe`.)*
 
 ## Screenshots
 

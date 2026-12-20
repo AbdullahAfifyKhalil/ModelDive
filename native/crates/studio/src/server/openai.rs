@@ -95,8 +95,11 @@ fn model_id_param(path: &str) -> Option<&str> {
 
 /// Is this one of the OpenAI-compatible routes?
 pub fn is_route(method: &str, path: &str) -> bool {
-    matches!((method, path), ("GET", "/v1/models" | "/models") | ("POST", "/tokenize" | "/detokenize" | "/v1/chat/completions" | "/v1/completions" | "/chat/completions" | "/completions"))
-        || (method == "GET" && model_id_param(path).is_some())
+    matches!(
+        (method, path),
+        ("GET", "/v1/models" | "/models")
+            | ("POST", "/tokenize" | "/detokenize" | "/v1/embeddings" | "/embeddings" | "/v1/chat/completions" | "/v1/completions" | "/chat/completions" | "/completions")
+    ) || (method == "GET" && model_id_param(path).is_some())
 }
 
 fn model_card(name: &str) -> Json {
@@ -113,15 +116,134 @@ fn serve_model_by_id(stream: &mut TcpStream, requested: &str, loaded: &str, cors
     }
 }
 
-/// Reject unsupported `tools` / `functions` parameters explicitly instead of silently ignoring them.
+/// Validate `tools` / `functions` parameters: OpenAI `tools` (array of function specs) is supported
+/// via prompt-level schema injection and `<tool_call>` / JSON extraction; legacy `functions` is rejected.
 fn check_supported_params(j: &Json) -> Result<(), ApiErr> {
-    if j.get("tools").is_some_and(|v| !matches!(v, Json::Null) && !matches!(v, Json::Array(a) if a.is_empty())) {
-        return Err(ApiErr::bad_param("tool calling ('tools') is not supported on this local model route", "tools", Some("unsupported_parameter")));
+    if let Some(tools) = j.get("tools") {
+        if !matches!(tools, Json::Null | Json::Array(_)) {
+            return Err(ApiErr::bad_param("'tools' must be an array of tool definitions", "tools", Some("invalid_type")));
+        }
     }
     if j.get("functions").is_some_and(|v| !matches!(v, Json::Null) && !matches!(v, Json::Array(a) if a.is_empty())) {
-        return Err(ApiErr::bad_param("function calling ('functions') is not supported on this local model route", "functions", Some("unsupported_parameter")));
+        return Err(ApiErr::bad_param("legacy 'functions' is not supported; pass OpenAI 'tools' instead", "functions", Some("unsupported_parameter")));
     }
     Ok(())
+}
+
+/// Format OpenAI `tools` definitions into a concise system prompt block instructing the model to
+/// emit `<tool_call>{"name":"...","arguments":{...}}</tool_call>` when calling a tool.
+fn format_tools_prompt(tools: &[Json]) -> Option<String> {
+    if tools.is_empty() {
+        return None;
+    }
+    let mut s = String::from("You may call tools by replying with <tool_call>{\"name\":\"<tool>\",\"arguments\":{...}}</tool_call>.\nAvailable tools:\n");
+    for t in tools {
+        let f = t.get("function").unwrap_or(t);
+        let Some(name) = f.get("name").and_then(Json::as_str) else { continue };
+        let desc = f.get("description").and_then(Json::as_str).unwrap_or("");
+        let params = f.get("parameters").map(Json::to_compact).unwrap_or_else(|| "{}".into());
+        s.push_str(&format!("- {name}: {desc} | parameters: {params}\n"));
+    }
+    Some(s)
+}
+
+/// Extract `<tool_call>{...}</tool_call>` blocks into OpenAI `tool_calls` JSON entries.
+fn extract_tool_calls(text: &str) -> Vec<Json> {
+    let mut calls = Vec::new();
+    let mut rest = text;
+    while let Some(start) = rest.find("<tool_call>") {
+        let after = &rest[start + "<tool_call>".len()..];
+        let Some(end) = after.find("</tool_call>") else { break };
+        let inner = after[..end].trim();
+        if let Ok(parsed) = Json::parse(inner) {
+            if let Some(name) = parsed.get("name").and_then(Json::as_str) {
+                let args = match parsed.get("arguments") {
+                    Some(Json::Str(s)) => s.clone(),
+                    Some(other) => other.to_compact(),
+                    None => "{}".into(),
+                };
+                calls.push(obj! {
+                    "id" => next_id("call"),
+                    "type" => "function",
+                    "function" => obj! { "name" => name, "arguments" => args },
+                });
+            }
+        }
+        rest = &after[end + "</tool_call>".len()..];
+    }
+    calls
+}
+
+/// Compute L2-normalized mean-pooled final-layer hidden-state embeddings for `POST /v1/embeddings`.
+fn serve_embeddings(stream: &mut TcpStream, engine: &Engine, name: &str, body: &str, busy: &Mutex<()>, cors: &[(&str, String)]) -> (u16, usize) {
+    let Ok(j) = Json::parse(body) else {
+        error(stream, 400, "The body is not valid JSON.", cors);
+        return (400, 0);
+    };
+    let inputs: Vec<String> = match j.get("input") {
+        Some(Json::Str(s)) => vec![s.clone()],
+        Some(Json::Array(arr)) => arr.iter().filter_map(Json::as_str).map(String::from).collect(),
+        _ => {
+            error_typed(stream, 400, "'input' must be a string or array of strings", "invalid_request_error", Some("input"), None, cors);
+            return (400, 0);
+        }
+    };
+    if inputs.is_empty() || inputs.len() > 64 {
+        error_typed(stream, 400, "'input' must contain between 1 and 64 strings", "invalid_request_error", Some("input"), None, cors);
+        return (400, 0);
+    }
+    let Ok(_guard) = busy.try_lock() else {
+        let mut h = cors.to_vec();
+        h.push(("Retry-After", "2".into()));
+        error_typed(stream, 429, "Another inference request is running; retry shortly.", "rate_limit_error", None, Some("server_busy"), &h);
+        return (429, 0);
+    };
+    let mut data = Vec::with_capacity(inputs.len());
+    let mut total_tokens = 0usize;
+    let d = engine.model.hidden;
+    for (idx, text) in inputs.iter().enumerate() {
+        let mut ids = engine.tokenizer.with_start(engine.tokenizer.encode(text));
+        if ids.is_empty() {
+            ids.push(0);
+        }
+        total_tokens += ids.len();
+        let mut cache = engine.model.new_cache();
+        let rec = modeldive_engine::model::Record { states: true, ..Default::default() };
+        let ctrl = modeldive_engine::model::Controls::default();
+        let mut trace = modeldive_engine::model::Trace::default();
+        if let Err(e) = engine.model.forward_last(&ids, &mut cache, &ctrl, rec, &mut trace) {
+            error_typed(stream, 500, &e.to_string(), "server_error", None, None, cors);
+            return (500, total_tokens);
+        }
+        let mut pooled = vec![0f32; d];
+        if let Some(last_layer) = trace.states.last() {
+            let n_tok = (last_layer.len() / d.max(1)).max(1);
+            for t in 0..n_tok {
+                for (p, &v) in pooled.iter_mut().zip(&last_layer[t * d..(t + 1) * d]) {
+                    *p += v;
+                }
+            }
+            let inv = 1.0 / n_tok as f32;
+            pooled.iter_mut().for_each(|v| *v *= inv);
+            let norm = pooled.iter().map(|v| v * v).sum::<f32>().sqrt();
+            if norm > 0.0 && norm.is_finite() {
+                pooled.iter_mut().for_each(|v| *v /= norm);
+            }
+        }
+        data.push(obj! {
+            "object" => "embedding",
+            "index" => idx as i64,
+            "embedding" => Json::Array(pooled.into_iter().map(|v| Json::from(v as f64)).collect()),
+        });
+    }
+    let resp = obj! {
+        "object" => "list",
+        "data" => Json::Array(data),
+        "model" => name,
+        "usage" => obj! { "prompt_tokens" => total_tokens as i64, "total_tokens" => total_tokens as i64 },
+    };
+    respond(stream, 200, &resp.to_compact(), cors);
+    (200, total_tokens)
 }
 
 /// Parse an optional finite numeric parameter in `[lo, hi]`.
@@ -173,6 +295,11 @@ pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engin
                 line.status = 400;
             }
         },
+        ("POST", "/v1/embeddings") | ("POST", "/embeddings") => {
+            let (st, pt) = serve_embeddings(stream, engine, name, &body, busy, cors);
+            line.status = st;
+            line.prompt_tokens = pt;
+        }
         _ => {
             let chat = path.ends_with("chat/completions");
             let Ok(j) = Json::parse(&body) else {
@@ -181,7 +308,14 @@ pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engin
                 line.seconds = started.elapsed().as_secs_f64();
                 return line;
             };
-            let _guard = busy.lock().unwrap_or_else(|e| e.into_inner());
+            let Ok(_guard) = busy.try_lock() else {
+                let mut h = cors.to_vec();
+                h.push(("Retry-After", "2".into()));
+                error_typed(stream, 429, "Another generation is already running; retry shortly.", "rate_limit_error", None, Some("server_busy"), &h);
+                line.status = 429;
+                line.seconds = started.elapsed().as_secs_f64();
+                return line;
+            };
             let mut sse_started = false;
             let r = complete(stream, engine, name, &j, chat, &mut line, stop, cors, &mut sse_started);
             if let Err(e) = r {
@@ -214,8 +348,9 @@ pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engin
 #[allow(clippy::too_many_arguments)]
 fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat: bool, line: &mut LogLine, stop: &AtomicBool, cors: &[(&str, String)], sse_started: &mut bool) -> Result<(), ApiErr> {
     check_supported_params(j)?;
+    let has_tools = chat && j.get("tools").and_then(Json::as_array).is_some_and(|a| !a.is_empty());
     let ids = if chat {
-        let messages: Vec<Message> = j
+        let mut messages: Vec<Message> = j
             .get("messages")
             .and_then(Json::as_array)
             .ok_or_else(|| ApiErr::bad_param("messages is missing", "messages", None))?
@@ -230,6 +365,9 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
                 Message { role: m.get("role").and_then(Json::as_str).unwrap_or("user").to_string(), content }
             })
             .collect();
+        if let Some(tool_sys) = j.get("tools").and_then(Json::as_array).and_then(format_tools_prompt) {
+            messages.insert(0, Message { role: "system".into(), content: tool_sys });
+        }
         crate::views::run::prompt(engine, &messages, false)
     } else {
         let text = match j.get("prompt") {
@@ -404,7 +542,17 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
             }
         }
     } else {
-        let mut choice = if chat { obj! { "index" => 0i64, "message" => obj! { "role" => "assistant", "content" => final_text } } } else { obj! { "index" => 0i64, "text" => final_text } };
+        let tool_calls = if has_tools { extract_tool_calls(&final_text) } else { Vec::new() };
+        let eff_finish = if !tool_calls.is_empty() { "tool_calls" } else { finish };
+        let mut choice = if chat {
+            let mut msg = obj! { "role" => "assistant", "content" => final_text };
+            if !tool_calls.is_empty() {
+                msg.insert("tool_calls", Json::Array(tool_calls));
+            }
+            obj! { "index" => 0i64, "message" => msg }
+        } else {
+            obj! { "index" => 0i64, "text" => final_text }
+        };
         if want_logprobs {
             if chat {
                 choice.insert("logprobs", obj! { "content" => Json::Array(chat_logprobs) });
@@ -420,7 +568,7 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
                 );
             }
         }
-        choice.insert("finish_reason", finish);
+        choice.insert("finish_reason", eff_finish);
         let body = obj! { "id" => id, "object" => if chat { "chat.completion" } else { "text_completion" }, "created" => now() as i64, "model" => name, "choices" => Json::Array(vec![choice]), "usage" => usage };
         respond(stream, 200, &body.to_compact(), cors);
     }
@@ -513,7 +661,14 @@ pub fn handle_vlm(stream: &mut TcpStream, req: &super::http::Request, vlm: &mode
             match Json::parse(&body) {
                 Err(_) => fail(stream, &mut line, 400, "The body is not valid JSON."),
                 Ok(j) => {
-                    let _guard = busy.lock().unwrap_or_else(|e| e.into_inner());
+                    let Ok(_guard) = busy.try_lock() else {
+                let mut h = cors.to_vec();
+                h.push(("Retry-After", "2".into()));
+                error_typed(stream, 429, "Another generation is already running; retry shortly.", "rate_limit_error", None, Some("server_busy"), &h);
+                line.status = 429;
+                line.seconds = started.elapsed().as_secs_f64();
+                return line;
+            };
                     let mut sse_started = false;
                     if let Err(e) = complete_vlm(stream, vlm, name, &j, &mut line, stop, files, cors, &mut sse_started) {
                         match e {
@@ -714,8 +869,13 @@ mod tests {
         assert!(sampling_of(&obj! { "temperature" => -1.0 }).is_err());
         assert!(sampling_of(&obj! { "top_p" => 1.5 }).is_err());
         assert!(sampling_of(&obj! { "frequency_penalty" => 3.0 }).is_err());
-        assert!(check_supported_params(&obj! { "tools" => Json::Array(vec![obj! { "type" => "function" }]) }).is_err());
+        assert!(is_route("POST", "/v1/embeddings"));
+        assert!(is_route("POST", "/embeddings"));
+        assert!(check_supported_params(&obj! { "tools" => Json::Array(vec![obj! { "type" => "function", "function" => obj! { "name" => "get_weather" } }]) }).is_ok());
         assert!(check_supported_params(&obj! { "functions" => Json::Array(vec![obj! { "name" => "f" }]) }).is_err());
         assert!(check_supported_params(&obj! { "tools" => Json::Array(Vec::new()) }).is_ok());
+        let parsed = extract_tool_calls("Thinking...\n<tool_call>{\"name\":\"get_weather\",\"arguments\":{\"city\":\"Cairo\"}}</tool_call>");
+        assert_eq!(parsed.len(), 1);
+        assert_eq!(parsed[0].at(&["function", "name"]).and_then(Json::as_str), Some("get_weather"));
     }
 }

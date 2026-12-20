@@ -133,7 +133,10 @@ pub fn encode_aux(tags: &[String]) -> Vec<u8> {
             }
             "B" => {
                 let mut it = v.split(',');
-                let sub = it.next().unwrap_or("i").as_bytes()[0];
+                let Some(&sub) = it.next().and_then(|s| s.as_bytes().first()) else {
+                    o.truncate(o.len() - 2);
+                    continue;
+                };
                 let vals: Vec<&str> = it.collect();
                 o.extend([b'B', sub]);
                 o.extend((vals.len() as u32).to_le_bytes());
@@ -432,13 +435,19 @@ pub fn bam_fetch(bam: &[u8], bai: &Bai, rname: &str, beg: i64, end: i64) -> Resu
         let mut p = (a & 0xffff) as usize;
         let last_start: usize = blocks.iter().filter(|b| b.0 >= c0 && b.0 < c1).map(|b| b.2).sum::<usize>() + (z & 0xffff) as usize;
         while p + 4 <= buf.len() && p < last_start {
-            let bs = i32::from_le_bytes(buf[p..p + 4].try_into().unwrap()) as usize;
-            if p + 4 + bs > buf.len() {
+            let bs_i32 = i32::from_le_bytes(buf[p..p + 4].try_into().unwrap());
+            let Ok(bs) = usize::try_from(bs_i32) else {
+                break;
+            };
+            let Some(rec_end) = p.checked_add(4).and_then(|v| v.checked_add(bs)) else {
+                break;
+            };
+            if rec_end > buf.len() {
                 break;
             }
-            let one = single_record_bam(&hdr, &buf[p..p + 4 + bs])?;
+            let one = single_record_bam(&hdr, &buf[p..rec_end])?;
             let key = (c0, p);
-            p += 4 + bs;
+            p = rec_end;
             for r in one {
                 let s = r.pos as i64 - 1;
                 let e = s + crate::bio::ref_span(&r.cigar).max(1) as i64;
@@ -483,19 +492,33 @@ fn read_bam_header(bam: &[u8]) -> Result<Sam, String> {
     for b in &blocks {
         d.extend(inflate_block(bam, *b)?);
         if d.len() >= 12 {
-            let lt = i32::from_le_bytes(d[4..8].try_into().unwrap()) as usize;
-            let mut p = 8 + lt;
-            if d.len() >= p + 4 {
-                let n = i32::from_le_bytes(d[p..p + 4].try_into().unwrap()) as usize;
+            let lt_i32 = i32::from_le_bytes(d[4..8].try_into().unwrap());
+            let Ok(lt) = usize::try_from(lt_i32) else {
+                return Err("BAM header text length negative".into());
+            };
+            let Some(mut p) = 8usize.checked_add(lt) else {
+                return Err("BAM header text length overflow".into());
+            };
+            if p.checked_add(4).is_some_and(|e| d.len() >= e) {
+                let n_i32 = i32::from_le_bytes(d[p..p + 4].try_into().unwrap());
+                let Ok(n) = usize::try_from(n_i32) else {
+                    return Err("BAM reference count negative".into());
+                };
                 p += 4;
                 let mut ok = true;
                 for _ in 0..n {
-                    if d.len() < p + 4 {
+                    if p.checked_add(4).is_none_or(|e| d.len() < e) {
                         ok = false;
                         break;
                     }
-                    let ln = i32::from_le_bytes(d[p..p + 4].try_into().unwrap()) as usize;
-                    p += 8 + ln;
+                    let ln_i32 = i32::from_le_bytes(d[p..p + 4].try_into().unwrap());
+                    let Ok(ln) = usize::try_from(ln_i32) else {
+                        return Err("BAM reference name length negative".into());
+                    };
+                    let Some(next_p) = p.checked_add(8).and_then(|v| v.checked_add(ln)) else {
+                        return Err("BAM reference header overflow".into());
+                    };
+                    p = next_p;
                     if d.len() < p {
                         ok = false;
                         break;

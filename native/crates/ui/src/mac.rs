@@ -161,7 +161,25 @@ macro_rules! sel_of {
 }
 
 /// Send a message: `msg!(ret; obj, "selector:", arg => Type, ...)`.
+/// Objective-C `BOOL` is `signed char` (`i8`) on x86_64 and can return non-0/1 truthy bytes, so
+/// `msg!(bool; ...)` receives `i8` and converts via `!= 0` to avoid Rust `bool` UB.
 macro_rules! msg {
+    (bool; $obj:expr, $sel:literal $(, $arg:expr => $t:ty)*) => {{
+        #[allow(clippy::missing_transmute_annotations)]
+        #[allow(unused_unsafe)]
+        let f: unsafe extern "C" fn(Id, Sel $(, $t)*) -> i8 = unsafe { std::mem::transmute(objc_msgSend as *const c_void) };
+        #[allow(unused_unsafe)]
+        let r: bool = unsafe { f($obj as Id, sel_of!($sel) $(, $arg)*) != 0 };
+        r
+    }};
+    (bool; $obj:expr, $sel:expr $(, $arg:expr => $t:ty)*) => {{
+        #[allow(clippy::missing_transmute_annotations)]
+        #[allow(unused_unsafe)]
+        let f: unsafe extern "C" fn(Id, Sel $(, $t)*) -> i8 = unsafe { std::mem::transmute(objc_msgSend as *const c_void) };
+        #[allow(unused_unsafe)]
+        let r: bool = unsafe { f($obj as Id, sel($sel) $(, $arg)*) != 0 };
+        r
+    }};
     ($ret:ty; $obj:expr, $sel:literal $(, $arg:expr => $t:ty)*) => {{
         #[allow(clippy::missing_transmute_annotations)]
         #[allow(unused_unsafe)]

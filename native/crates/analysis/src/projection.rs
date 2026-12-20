@@ -69,6 +69,7 @@ pub fn principal_axes(source: &dyn Source, name: &str, count: usize) -> Result<(
         }
         let (variance, vectors) = eigh(&Matrix { rows: c, cols: c, data: gram }, true);
         let vectors = vectors.unwrap();
+        let count = count.min(c);
         let mut axes = Matrix::zeros(count, c);
         axes.data.copy_from_slice(&vectors.data[..count * c]);
         return Ok((mean, axes, variance.into_iter().map(|v| v.max(0.0)).collect()));
@@ -89,6 +90,7 @@ pub fn principal_axes(source: &dyn Source, name: &str, count: usize) -> Result<(
     }
     let (variance, left) = eigh(&gram, true);
     let left = left.unwrap();
+    let count = count.min(r);
     let mut axes = Matrix::zeros(count, c);
     for k in 0..count {
         let scale = (variance[k].max(1e-30) * denominator).sqrt();
@@ -178,7 +180,7 @@ fn ranked(scores: &[f64], tokens: &[String], largest: bool) -> Json {
         order
             .into_iter()
             .take(TOKENS_SHOWN)
-            .map(|i| obj! { "row" => i, "token" => readable.show(&tokens[i]), "score" => scores[i] })
+            .map(|i| obj! { "row" => i, "token" => tokens.get(i).map(|t| readable.show(t)).unwrap_or_default(), "score" => scores[i] })
             .collect(),
     )
 }

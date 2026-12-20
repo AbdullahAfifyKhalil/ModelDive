@@ -667,9 +667,18 @@ impl IndexedBam {
             self.bg.seek(a)?;
             while self.bg.voffset() < z {
                 let Some(l) = self.bg.read(4)? else { break };
-                let bs = i32::from_le_bytes(l[..4].try_into().unwrap()).max(0) as usize;
+                let bs_i32 = i32::from_le_bytes(l[..4].try_into().unwrap());
+                let Ok(bs) = usize::try_from(bs_i32) else {
+                    return Err("BAM record has negative length".into());
+                };
+                if bs < 32 {
+                    return Err("BAM record shorter than 32-byte header".into());
+                }
                 let mut rec = l;
                 rec.extend(self.bg.read(bs)?.ok_or("BAM ends inside a record")?);
+                if rec.len() < 12 {
+                    return Err("BAM record truncated".into());
+                }
                 let rid2 = i32::from_le_bytes(rec[4..8].try_into().unwrap());
                 let pos = i32::from_le_bytes(rec[8..12].try_into().unwrap()) as i64;
                 // Sorted input: the first record past the region ends the whole query (as htslib).

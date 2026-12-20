@@ -856,8 +856,14 @@ pub fn install_and_restart(downloaded: &Path) -> Result<InstallOutcome, String> 
             }
 
             // Verify the staged app bundle's macOS code signature before replacing the installed app.
-            let verify = Command::new("/usr/bin/codesign")
-                .args(["--verify", "--deep", "--strict"])
+            // When built with an Apple Developer Team ID (`MODELDIVE_APPLE_TEAM_ID`), also enforce
+            // the designated requirement so ad-hoc or third-party signatures are rejected.
+            let mut cs = Command::new("/usr/bin/codesign");
+            cs.args(["--verify", "--deep", "--strict"]);
+            if let Some(team_id) = option_env!("MODELDIVE_APPLE_TEAM_ID").filter(|t| !t.is_empty()) {
+                cs.arg("-R").arg(format!("=anchor apple generic and certificate leaf[subject.OU]=\"{team_id}\""));
+            }
+            let verify = cs
                 .arg(&staged)
                 .output()
                 .map_err(|e| {

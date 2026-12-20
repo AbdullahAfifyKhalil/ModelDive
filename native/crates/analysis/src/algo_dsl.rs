@@ -106,6 +106,7 @@ struct P<'a> {
     t: &'a [SpTok],
     i: usize,
     split_unary_minus: bool,
+    depth: usize,
 }
 
 impl P<'_> {
@@ -124,12 +125,20 @@ impl P<'_> {
         }
     }
     fn expr(&mut self) -> Result<Ex, String> {
-        let mut l = self.and()?;
-        while self.peek_id("or") {
-            self.i += 1;
-            l = Ex::Bin("or".into(), Box::new(l), Box::new(self.and()?));
+        if self.depth >= 128 {
+            return Err("expression nesting depth limit exceeded".into());
         }
-        Ok(l)
+        self.depth += 1;
+        let res = (|| {
+            let mut l = self.and()?;
+            while self.peek_id("or") {
+                self.i += 1;
+                l = Ex::Bin("or".into(), Box::new(l), Box::new(self.and()?));
+            }
+            Ok(l)
+        })();
+        self.depth -= 1;
+        res
     }
     fn and(&mut self) -> Result<Ex, String> {
         let mut l = self.not()?;
@@ -257,7 +266,7 @@ enum St {
 }
 
 fn expr_of(toks: &[SpTok]) -> Result<Ex, String> {
-    let mut p = P { t: toks, i: 0, split_unary_minus: false };
+    let mut p = P { t: toks, i: 0, split_unary_minus: false, depth: 0 };
     let e = p.expr()?;
     if p.i != toks.len() {
         return Err("extra words after the expression".into());
@@ -288,7 +297,7 @@ fn exprs(toks: &[SpTok]) -> Result<Vec<Ex>, String> {
         out.push(expr_of(&toks[start..])?);
         return Ok(out);
     }
-    let mut p = P { t: toks, i: 0, split_unary_minus: true };
+    let mut p = P { t: toks, i: 0, split_unary_minus: true, depth: 0 };
     let mut out = Vec::new();
     while p.i < toks.len() {
         let before = p.i;
@@ -563,8 +572,10 @@ impl M<'_> {
                     if let Ex::Call(f, args) = e {
                         if f == "new" {
                             let n = self.ev(args.first().ok_or("new(size)")?)?.max(0.0) as usize;
-                            if n > 10_000_000 {
-                                return Err("array too large".into());
+                            const MAX_TOTAL_DSL_ELEMS: usize = 2_000_000;
+                            let existing_other: usize = self.arrs.iter().filter(|a| a.0 != *v).map(|a| a.1.len()).sum();
+                            if n > MAX_TOTAL_DSL_ELEMS || existing_other.saturating_add(n) > MAX_TOTAL_DSL_ELEMS {
+                                return Err("array memory budget exceeded".into());
                             }
                             if let Some(a) = self.arrs.iter_mut().find(|a| a.0 == *v) {
                                 a.1 = vec![0.0; n];

@@ -1699,8 +1699,9 @@ impl GemmaExperts {
             order.sort_by(|&a, &b| p[b].partial_cmp(&p[a]).unwrap_or(std::cmp::Ordering::Equal));
             let chosen = &order[..self.top_k.min(n)];
             let sum: f32 = chosen.iter().map(|&e| p[e]).sum();
+            let inv_sum = if sum > 0.0 && sum.is_finite() { 1.0 / sum } else { 0.0 };
             for &e in chosen {
-                assigned[e].push((t, p[e] / sum * self.expert_scale[e]));
+                assigned[e].push((t, p[e] * inv_sum * self.expert_scale[e]));
             }
         }
         let mut experts = vec![0f32; tokens * width];
@@ -1853,7 +1854,14 @@ impl Attention {
         let total = start + tokens;
         let group = nh / nk;
         let mut out = vec![0f32; tokens * nh * vd];
-        let mut probs = if record { vec![0f32; nh * tokens * total] } else { Vec::new() };
+        // Cap recorded attention probabilities at 256 MiB (64M f32s) to prevent OOM on long contexts.
+        let probs_len = if record {
+            nh.checked_mul(tokens).and_then(|v| v.checked_mul(total)).filter(|&n| n <= 64 * 1024 * 1024).unwrap_or(0)
+        } else {
+            0
+        };
+        let record = record && probs_len > 0;
+        let mut probs = if record { vec![0f32; probs_len] } else { Vec::new() };
         let (out_ptr, probs_ptr) = (SharedOut(out.as_mut_ptr()), SharedOut(probs.as_mut_ptr()));
         {
             let (keys_ref, values_ref, q_ref) = (&*keys, &*values, &q);
@@ -1876,7 +1884,7 @@ impl Attention {
                         let j = first + off;
                         let lj = j - kv_base;
                         let kvec = &keys_ref[(lj * nk + kv) * hd..(lj * nk + kv + 1) * hd];
-                        let mut dot: f32 = qv.iter().zip(kvec).map(|(a, b)| a * b).sum::<f32>() * self.scale;
+                        let mut dot: f32 = crate::linear::dot_f32(qv, kvec) * self.scale;
                         if let Some(cap) = self.softcap.filter(|&c| c.is_finite() && c > 0.0) {
                             dot = (dot / cap).tanh() * cap;
                         }
@@ -1933,20 +1941,10 @@ impl Attention {
                 });
             });
         }
-        // Evict sliding-window KV entries older than `window` so KV RAM stays O(window).
-        if can_evict && self.share_from.is_none() && prefix == 0 {
-            if let Some(w) = self.window {
-                let keep_from = total.saturating_sub(w);
-                if keep_from > *kv_start {
-                    let drop_n = keep_from - *kv_start;
-                    let k_drop = (drop_n * nk * hd).min(keys.len());
-                    let v_drop = (drop_n * nk * vd).min(values.len());
-                    keys.drain(..k_drop);
-                    values.drain(..v_drop);
-                    *kv_start = keep_from;
-                }
-            }
-        }
+        // Sliding-window KV eviction is deferred until after the layer loop commits in `Model::run`
+        // so that mid-pass cancellation (`CacheGuard::drop`) can never leave `kv_start` rolled back
+        // while `keys`/`values` were already drained.
+        let _ = can_evict;
         (out, probs)
     }
 }
@@ -2084,6 +2082,7 @@ impl Model {
             kv_starts: Vec<usize>,
             rope_lens: Vec<usize>,
             saved_recur: Vec<(usize, Vec<f32>, Vec<f32>, Vec<f32>)>,
+            recur_indices: Vec<usize>,
             committed: bool,
         }
         impl Drop for CacheGuard<'_> {
@@ -2099,16 +2098,33 @@ impl Model {
                     }
                     self.cache.kv_start = self.kv_starts.clone();
                     self.cache.rope_len = self.rope_lens.clone();
-                    for (i, k, v, e) in self.saved_recur.drain(..) {
-                        if let Some(slot) = self.cache.keys.get_mut(i) {
-                            *slot = k;
+                    if !self.saved_recur.is_empty() {
+                        for (i, k, v, e) in self.saved_recur.drain(..) {
+                            if let Some(slot) = self.cache.keys.get_mut(i) {
+                                *slot = k;
+                            }
+                            if let Some(slot) = self.cache.values.get_mut(i) {
+                                *slot = v;
+                            }
+                            if let Some(slot) = self.cache.extra.get_mut(i) {
+                                *slot = e;
+                            }
                         }
-                        if let Some(slot) = self.cache.values.get_mut(i) {
-                            *slot = v;
+                    } else if !self.recur_indices.is_empty() {
+                        // Mid-pass cancel without a recurrent snapshot leaves layers out of sync;
+                        // reset the cache cleanly rather than silently corrupting future tokens.
+                        for &i in &self.recur_indices {
+                            if let Some(slot) = self.cache.keys.get_mut(i) {
+                                slot.clear();
+                            }
+                            if let Some(slot) = self.cache.values.get_mut(i) {
+                                slot.clear();
+                            }
+                            if let Some(slot) = self.cache.extra.get_mut(i) {
+                                slot.clear();
+                            }
                         }
-                        if let Some(slot) = self.cache.extra.get_mut(i) {
-                            *slot = e;
-                        }
+                        self.cache.len = 0;
                     }
                 }
             }
@@ -2117,18 +2133,20 @@ impl Model {
         let val_lens: Vec<usize> = cache.values.iter().map(Vec::len).collect();
         let kv_starts = cache.kv_start.clone();
         let rope_lens = cache.rope_len.clone();
+        let recur_indices: Vec<usize> = self
+            .blocks
+            .iter()
+            .enumerate()
+            .filter(|(_, b)| b.mamba.is_some() || b.recur.is_some() || b.delta.is_some() || b.conv.is_some() || matches!(b.feed_forward, FeedForward::ChannelMix(_)))
+            .map(|(i, _)| i)
+            .collect();
         // Skip expensive per-token deep clones of multi-MB recurrent states when tracing is off.
         let saved_recur: Vec<(usize, Vec<f32>, Vec<f32>, Vec<f32>)> = if tracing {
-            self.blocks
-                .iter()
-                .enumerate()
-                .filter(|(_, b)| b.mamba.is_some() || b.recur.is_some() || b.delta.is_some() || b.conv.is_some() || matches!(b.feed_forward, FeedForward::ChannelMix(_)))
-                .map(|(i, _)| (i, cache.keys[i].clone(), cache.values[i].clone(), cache.extra[i].clone()))
-                .collect()
+            recur_indices.iter().map(|&i| (i, cache.keys[i].clone(), cache.values[i].clone(), cache.extra[i].clone())).collect()
         } else {
             Vec::new()
         };
-        let mut guard = CacheGuard { cache, key_lens, val_lens, kv_starts, rope_lens, saved_recur, committed: false };
+        let mut guard = CacheGuard { cache, key_lens, val_lens, kv_starts, rope_lens, saved_recur, recur_indices, committed: false };
         // RWKV 7: the first layer's values, mixed into every later layer's.
         let mut v_first: Vec<f32> = Vec::new();
         trace.times.embed = clock.elapsed().as_secs_f64();
@@ -2357,6 +2375,25 @@ impl Model {
         guard.cache.len += t;
         guard.committed = true;
         let final_len = guard.cache.len;
+        // Now that the pass is committed, evict sliding-window KV entries older than `window`.
+        if !tracing && controls.bidirectional == 0 {
+            for (li, block) in self.blocks.iter().enumerate() {
+                let a = &block.attention;
+                if block.mamba.is_none() && block.recur.is_none() && block.conv.is_none() && block.delta.is_none() && a.share_from.is_none() && !shared_sources[li] {
+                    if let Some(w) = a.window {
+                        let keep_from = final_len.saturating_sub(w);
+                        if keep_from > guard.cache.kv_start[li] {
+                            let drop_n = keep_from - guard.cache.kv_start[li];
+                            let k_drop = (drop_n * a.kv_heads * a.head_dim).min(guard.cache.keys[li].len());
+                            let v_drop = (drop_n * a.kv_heads * a.v_dim).min(guard.cache.values[li].len());
+                            guard.cache.keys[li].drain(..k_drop);
+                            guard.cache.values[li].drain(..v_drop);
+                            guard.cache.kv_start[li] = keep_from;
+                        }
+                    }
+                }
+            }
+        }
         drop(guard);
         trace.positions = final_len;
         let head_start = std::time::Instant::now();

@@ -79,31 +79,31 @@ pub fn train_cmd(rest: &[String]) -> Result<Json> {
     let est = std::sync::Mutex::new(Json::Null);
     let done = std::sync::Mutex::new(Json::Null);
     let write = |j: Json| {
-        if let Some(f) = log.lock().unwrap().as_mut() {
+        if let Some(f) = log.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
             let _ = writeln!(f, "{}", j.to_compact());
         }
     };
     let send = |m: Msg| -> bool {
         match m {
             Msg::Ready { params, layers, train, val, total_steps, .. } => {
-                *ready.lock().unwrap() = obj! { "params" => params, "layers" => Json::Array(layers.into_iter().map(Json::from).collect()), "train" => train, "val" => val, "total_steps" => total_steps };
+                *ready.lock().unwrap_or_else(|e| e.into_inner()) = obj! { "params" => params, "layers" => Json::Array(layers.into_iter().map(Json::from).collect()), "train" => train, "val" => val, "total_steps" => total_steps };
             }
-            Msg::Estimate(e) => *est.lock().unwrap() = e.to_json(),
+            Msg::Estimate(e) => *est.lock().unwrap_or_else(|e| e.into_inner()) = e.to_json(),
             Msg::Samples(step, texts) => {
                 let j = obj! { "step" => step, "samples" => Json::Array(texts.into_iter().map(Json::from).collect()) };
                 write(obj! { "kind" => "samples", "step" => step, "samples" => j.get("samples").cloned().unwrap_or(Json::Null) });
-                samples.lock().unwrap().push(j);
+                samples.lock().unwrap_or_else(|e| e.into_inner()).push(j);
             }
             Msg::Event(Event::Step(s)) => {
                 write(obj! { "kind" => "step", "step" => s.step, "epoch" => s.epoch, "loss" => s.loss as f64, "lr" => s.lr as f64, "grad_norm" => s.grad_norm as f64, "seconds" => s.seconds });
-                steps.lock().unwrap().push(s);
+                steps.lock().unwrap_or_else(|e| e.into_inner()).push(s);
             }
             Msg::Event(Event::Eval(e)) => {
                 write(obj! { "kind" => "eval", "step" => e.step, "loss" => e.loss as f64, "accuracy" => e.accuracy.map_or(Json::Null, |a| Json::from(a as f64)) });
-                evals.lock().unwrap().push(e);
+                evals.lock().unwrap_or_else(|e| e.into_inner()).push(e);
             }
             Msg::Event(Event::Checkpoint { step, path }) => write(obj! { "kind" => "checkpoint", "step" => step, "path" => path.to_string_lossy().to_string() }),
-            Msg::Event(Event::Done { steps, seconds, stopped }) => *done.lock().unwrap() = obj! { "steps" => steps, "seconds" => seconds, "stopped" => stopped },
+            Msg::Event(Event::Done { steps, seconds, stopped }) => *done.lock().unwrap_or_else(|e| e.into_inner()) = obj! { "steps" => steps, "seconds" => seconds, "stopped" => stopped },
             Msg::Failed(_) => {}
         }
         true
@@ -111,19 +111,19 @@ pub fn train_cmd(rest: &[String]) -> Result<Json> {
     let control = Control::default();
     let started = std::time::Instant::now();
     train_job::run_plan(&plan, &control, &send, &progress)?;
-    let steps = steps.into_inner().unwrap();
-    let evals = evals.into_inner().unwrap();
+    let steps = steps.into_inner().unwrap_or_else(|e| e.into_inner());
+    let evals = evals.into_inner().unwrap_or_else(|e| e.into_inner());
     let secs = started.elapsed().as_secs_f64();
     let rec = train_job::record(&plan.label(), &plan.label(), &steps, &evals, secs, &recipe, Json::Null);
     modeldive_studio::results::append(&rec);
     let last = evals.last();
     Ok(obj! {
-        "run" => plan.label(), "out_dir" => out_dir.to_string_lossy().to_string(), "ready" => ready.into_inner().unwrap(), "estimate" => est.into_inner().unwrap(),
-        "done" => done.into_inner().unwrap(), "final_train_loss" => steps.last().map_or(0.0, |s| s.loss as f64),
+        "run" => plan.label(), "out_dir" => out_dir.to_string_lossy().to_string(), "ready" => ready.into_inner().unwrap_or_else(|e| e.into_inner()), "estimate" => est.into_inner().unwrap_or_else(|e| e.into_inner()),
+        "done" => done.into_inner().unwrap_or_else(|e| e.into_inner()), "final_train_loss" => steps.last().map_or(0.0, |s| s.loss as f64),
         "val_loss" => last.map_or(Json::Null, |e| Json::from(e.loss as f64)), "accuracy" => last.and_then(|e| e.accuracy).map_or(Json::Null, |a| Json::from(a as f64)),
         "step_ms" => steps.iter().map(|s| s.seconds).sum::<f64>() / steps.len().max(1) as f64 * 1000.0,
         "evals" => Json::Array(evals.iter().map(|e| obj! { "step" => e.step, "loss" => e.loss as f64, "accuracy" => e.accuracy.map_or(Json::Null, |a| Json::from(a as f64)) }).collect()),
-        "samples" => Json::Array(samples.into_inner().unwrap()),
+        "samples" => Json::Array(samples.into_inner().unwrap_or_else(|e| e.into_inner())),
         "result_id" => rec.id,
     })
 }
@@ -220,7 +220,7 @@ pub fn finetune_cmd(rest: &[String]) -> Result<Json> {
     let est = std::sync::Mutex::new(Json::Null);
     let done = std::sync::Mutex::new(Json::Null);
     let write = |j: Json| {
-        if let Some(f) = log.lock().unwrap().as_mut() {
+        if let Some(f) = log.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
             let _ = writeln!(f, "{}", j.to_compact());
         }
     };
@@ -228,24 +228,24 @@ pub fn finetune_cmd(rest: &[String]) -> Result<Json> {
     let send = |m: finetune_job::Msg| -> bool {
         match m {
             finetune_job::Msg::Ready { trainable, modules, train, val, total_steps, .. } => {
-                *ready.lock().unwrap() = obj! { "trainable" => trainable, "modules" => modules.len(), "train" => train, "val" => val, "total_steps" => total_steps };
+                *ready.lock().unwrap_or_else(|e| e.into_inner()) = obj! { "trainable" => trainable, "modules" => modules.len(), "train" => train, "val" => val, "total_steps" => total_steps };
             }
-            finetune_job::Msg::Estimate(e) => *est.lock().unwrap() = e.to_json(),
+            finetune_job::Msg::Estimate(e) => *est.lock().unwrap_or_else(|e| e.into_inner()) = e.to_json(),
             finetune_job::Msg::Event(Event::Step(s)) => {
                 write(obj! { "kind" => "step", "step" => s.step, "loss" => s.loss as f64, "lr" => s.lr as f64, "grad_norm" => s.grad_norm as f64, "seconds" => s.seconds, "tokens" => s.tokens, "peak_bytes" => s.peak_bytes as f64, "rewards" => rewards(s.rewards), "norms" => Json::Object(s.norms.iter().map(|(k, v)| (k.clone(), Json::from(*v as f64))).collect()) });
-                steps.lock().unwrap().push(s);
+                steps.lock().unwrap_or_else(|e| e.into_inner()).push(s);
             }
             finetune_job::Msg::Event(Event::Eval { step, loss, rewards: r }) => {
                 write(obj! { "kind" => "eval", "step" => step, "loss" => loss as f64, "rewards" => rewards(r) });
-                evals.lock().unwrap().push((step, loss));
+                evals.lock().unwrap_or_else(|e| e.into_inner()).push((step, loss));
             }
             finetune_job::Msg::Event(Event::Samples { step, texts }) => {
                 let j = obj! { "step" => step, "samples" => Json::Array(texts.into_iter().map(Json::from).collect()) };
                 write(obj! { "kind" => "samples", "step" => step, "samples" => j.get("samples").cloned().unwrap_or(Json::Null) });
-                samples.lock().unwrap().push(j);
+                samples.lock().unwrap_or_else(|e| e.into_inner()).push(j);
             }
             finetune_job::Msg::Event(Event::Checkpoint { step, path }) => write(obj! { "kind" => "checkpoint", "step" => step, "path" => path.to_string_lossy().to_string() }),
-            finetune_job::Msg::Event(Event::Done { steps, seconds, stopped }) => *done.lock().unwrap() = obj! { "steps" => steps, "seconds" => seconds, "stopped" => stopped },
+            finetune_job::Msg::Event(Event::Done { steps, seconds, stopped }) => *done.lock().unwrap_or_else(|e| e.into_inner()) = obj! { "steps" => steps, "seconds" => seconds, "stopped" => stopped },
             finetune_job::Msg::Failed(_) => {}
         }
         true
@@ -253,21 +253,21 @@ pub fn finetune_cmd(rest: &[String]) -> Result<Json> {
     let control = Control::default();
     let started = std::time::Instant::now();
     finetune_job::run_plan(&plan, &control, &send, &progress)?;
-    let steps = steps.into_inner().unwrap();
-    let evals = evals.into_inner().unwrap();
+    let steps = steps.into_inner().unwrap_or_else(|e| e.into_inner());
+    let evals = evals.into_inner().unwrap_or_else(|e| e.into_inner());
     let secs = started.elapsed().as_secs_f64();
     let rec = finetune_job::record(&plan.label(), &plan.model.to_string_lossy(), &steps, &evals, secs, &recipe, Json::Null);
     modeldive_studio::results::append(&rec);
     Ok(obj! {
         "run" => plan.label(), "out_dir" => out_dir.to_string_lossy().to_string(), "adapter" => out_dir.join("adapter").to_string_lossy().to_string(),
-        "ready" => ready.into_inner().unwrap(), "estimate" => est.into_inner().unwrap(), "done" => done.into_inner().unwrap(),
+        "ready" => ready.into_inner().unwrap_or_else(|e| e.into_inner()), "estimate" => est.into_inner().unwrap_or_else(|e| e.into_inner()), "done" => done.into_inner().unwrap_or_else(|e| e.into_inner()),
         "first_loss" => steps.first().map_or(0.0, |s| s.loss as f64), "final_train_loss" => steps.last().map_or(0.0, |s| s.loss as f64),
         "val_loss" => evals.last().map_or(Json::Null, |e| Json::from(e.1 as f64)),
         "step_ms" => steps.iter().map(|s| s.seconds).sum::<f64>() / steps.len().max(1) as f64 * 1000.0,
         "peak_activation_bytes" => steps.iter().map(|s| s.peak_bytes).max().unwrap_or(0) as f64,
         "losses" => Json::Array(steps.iter().map(|s| Json::from(s.loss as f64)).collect()),
         "rewards" => rewards(steps.last().and_then(|s| s.rewards)),
-        "samples" => Json::Array(samples.into_inner().unwrap()),
+        "samples" => Json::Array(samples.into_inner().unwrap_or_else(|e| e.into_inner())),
         "result_id" => rec.id,
     })
 }

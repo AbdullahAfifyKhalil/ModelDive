@@ -56,6 +56,7 @@ pub struct Regex {
 struct Parser<'a> {
     chars: Vec<char>,
     pos: usize,
+    depth: usize,
     _text: &'a str,
 }
 
@@ -278,33 +279,41 @@ impl Parser<'_> {
                 part => Item::Class(Box::new(Class { negated: false, parts: vec![part] })),
             },
             '(' => {
-                let item = if self.eat('?') {
-                    match self.peek() {
-                        Some(':') => {
-                            self.pos += 1;
-                            Item::Group(Box::new(self.alternation(insensitive)?))
-                        }
-                        Some('!') | Some('=') => {
-                            let negative = self.peek() == Some('!');
-                            self.pos += 1;
-                            Item::LookAhead(Box::new(self.alternation(insensitive)?), negative)
-                        }
-                        Some('i') => {
-                            self.pos += 1;
-                            if !self.eat(':') {
-                                return Err(self.error("flag groups other than (?i:...)"));
-                            }
-                            Item::Group(Box::new(self.alternation(true)?))
-                        }
-                        _ => return Err(self.error("group kind")),
-                    }
-                } else {
-                    Item::Group(Box::new(self.alternation(insensitive)?))
-                };
-                if !self.eat(')') {
-                    return Err(self.error("missing )"));
+                if self.depth >= 64 {
+                    return Err(self.error("group nesting limit exceeded"));
                 }
-                item
+                self.depth += 1;
+                let res = (|| {
+                    let item = if self.eat('?') {
+                        match self.peek() {
+                            Some(':') => {
+                                self.pos += 1;
+                                Item::Group(Box::new(self.alternation(insensitive)?))
+                            }
+                            Some('!') | Some('=') => {
+                                let negative = self.peek() == Some('!');
+                                self.pos += 1;
+                                Item::LookAhead(Box::new(self.alternation(insensitive)?), negative)
+                            }
+                            Some('i') => {
+                                self.pos += 1;
+                                if !self.eat(':') {
+                                    return Err(self.error("flag groups other than (?i:...)"));
+                                }
+                                Item::Group(Box::new(self.alternation(true)?))
+                            }
+                            _ => return Err(self.error("group kind")),
+                        }
+                    } else {
+                        Item::Group(Box::new(self.alternation(insensitive)?))
+                    };
+                    if !self.eat(')') {
+                        return Err(self.error("missing )"));
+                    }
+                    Ok(item)
+                })();
+                self.depth -= 1;
+                res?
             }
             other => Item::Char(other),
         })
@@ -378,6 +387,9 @@ impl Matcher<'_> {
 
     #[allow(clippy::too_many_arguments)]
     fn repeat_group(&mut self, node: &Node, piece: &Piece, pieces: &[Piece], i: usize, at: usize, done: usize, rest: &mut dyn FnMut(&mut Self, usize) -> bool) -> bool {
+        if done >= 1024 {
+            return false;
+        }
         let can_stop = done >= piece.min;
         let can_more = done < piece.max;
         if piece.lazy && can_stop && self.seq(pieces, i + 1, at, rest) {
@@ -407,7 +419,7 @@ impl Matcher<'_> {
 
 impl Regex {
     pub fn new(pattern: &str) -> Result<Regex, String> {
-        let mut parser = Parser { chars: pattern.chars().collect(), pos: 0, _text: pattern };
+        let mut parser = Parser { chars: pattern.chars().collect(), pos: 0, depth: 0, _text: pattern };
         let root = parser.alternation(false)?;
         if parser.pos != parser.chars.len() {
             return Err(parser.error("unbalanced )"));
@@ -421,8 +433,10 @@ impl Regex {
         let mut start = 0;
         let mut m = Matcher { text, steps: 0 };
         while start <= text.len() {
+            if m.steps > MAX_STEPS {
+                break;
+            }
             let mut found = None;
-            m.steps = 0;
             m.node(&self.root, start, &mut |_, end| {
                 found = Some(end);
                 true

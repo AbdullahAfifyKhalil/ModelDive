@@ -78,7 +78,9 @@ fn walk(bytes: &[u8], v: &Value, prefix: String, src: &mut PlainSource, scalars:
                 _ => String::new(),
             };
             match Storage::from_name(&dname) {
-                Some(s) if shape.iter().product::<u64>() * s.size() as u64 == *nbytes as u64 => src.add(prefix, shape, Enc::Plain(s), *data as u64),
+                Some(s) if shape.iter().try_fold(1u64, |a, &d| a.checked_mul(d)).and_then(|n| n.checked_mul(s.size() as u64)) == Some(*nbytes as u64) => {
+                    src.add(prefix, shape, Enc::Plain(s), *data as u64)
+                }
                 Some(_) => bail!("{prefix}: {dname} array of shape {shape:?} has {nbytes} bytes"),
                 None => {
                     let note = if dname.starts_with("complex") { "Complex values: shape and size shown, values not decoded" } else { "This dtype is not decoded" };

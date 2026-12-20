@@ -252,6 +252,63 @@ pub fn sgemm_nt(m: usize, n: usize, k: usize, a: &[f32], b: &[f32], c: &mut [f32
     }
 }
 
+/// Weight storage layout for persistent GPU matmul/matvec dispatch (no per-call weight upload).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WeightKind {
+    F32,
+    F16,
+    BF16,
+    Q8_0,
+    Q4_0,
+}
+
+/// Opaque handle to a weight matrix kept resident on the GPU and freed on `Drop`.
+pub struct ResidentWeights {
+    #[cfg(target_os = "macos")]
+    inner: metal::ResidentBuf,
+    #[cfg(not(target_os = "macos"))]
+    _unused: WeightKind,
+}
+
+/// Upload a weight tensor once to persistent GPU memory (capped at 4 GiB total resident budget).
+pub fn upload_weights(bytes: &[u8], kind: WeightKind) -> Option<ResidentWeights> {
+    if gpu_disabled() || bytes.is_empty() {
+        return None;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        metal::upload_weights(bytes, kind).map(|inner| ResidentWeights { inner })
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = kind;
+        None
+    }
+}
+
+/// Compute `C[m, n] = A[m, k] · W[n, k]ᵀ` directly on persistent GPU weights (supports both
+/// single-token decode `m = 1` and multi-token prefill `m > 1` for F32/F16/BF16/Q8_0/Q4_0).
+pub fn matmul_resident(m: usize, n: usize, k: usize, a: &[f32], w: &ResidentWeights, c: &mut [f32]) -> bool {
+    if gpu_disabled() || m == 0 || n == 0 || k == 0 {
+        return false;
+    }
+    let (Some(a_req), Some(c_req)) = (m.checked_mul(k), m.checked_mul(n)) else {
+        return false;
+    };
+    if a.len() < a_req || c.len() < c_req {
+        return false;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        metal::matmul_resident(m, n, k, &a[..a_req], &w.inner, &mut c[..c_req])
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (a, w, c);
+        false
+    }
+}
+
 // =================================================================================================
 // macOS: Apple Metal + MetalPerformanceShaders (`MPSMatrixMultiplication`)
 // =================================================================================================
@@ -604,6 +661,338 @@ mod metal {
         match context() {
             Some(ctx) => ctx.sgemm_nt(m, n, k, a, b, c),
             None => false,
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Persistent Metal resident weight buffers + fused simdgroup compute kernels (F32/F16/BF16/Q8_0/Q4_0)
+    // ---------------------------------------------------------------------------------------------
+
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use super::WeightKind;
+
+    /// Cap total persistent resident Metal weight memory at 4 GiB so multi-model sessions don't OOM.
+    const MAX_RESIDENT_BYTES: usize = 4 * 1024 * 1024 * 1024;
+    static RESIDENT_BYTES: AtomicUsize = AtomicUsize::new(0);
+
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct MtlSize {
+        width: usize,
+        height: usize,
+        depth: usize,
+    }
+
+    const MSL_KERNELS: &str = r#"
+#include <metal_stdlib>
+using namespace metal;
+
+kernel void mv_f32(
+    device const float* a [[buffer(0)]],
+    device const float* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    device const float* ax = a + row_a * k;
+    device const float* wx = w + row_w * k;
+    float sum = 0.0f;
+    for (uint i = tid; i < k; i += 32u) {
+        sum += ax[i] * wx[i];
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+kernel void mv_f16(
+    device const float* a [[buffer(0)]],
+    device const half* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    device const float* ax = a + row_a * k;
+    device const half* wx = w + row_w * k;
+    float sum = 0.0f;
+    for (uint i = tid; i < k; i += 32u) {
+        sum += ax[i] * float(wx[i]);
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+kernel void mv_bf16(
+    device const float* a [[buffer(0)]],
+    device const ushort* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    device const float* ax = a + row_a * k;
+    device const ushort* wx = w + row_w * k;
+    float sum = 0.0f;
+    for (uint i = tid; i < k; i += 32u) {
+        float wv = as_type<float>(uint(wx[i]) << 16u);
+        sum += ax[i] * wv;
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+kernel void mv_q8_0(
+    device const float* a [[buffer(0)]],
+    device const uchar* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    uint nb = k >> 5u;
+    device const float* ax = a + row_a * k;
+    float sum = 0.0f;
+    for (uint b = 0u; b < nb; ++b) {
+        uint off = (row_w * nb + b) * 34u;
+        half d = as_type<half>(ushort(w[off]) | (ushort(w[off + 1u]) << 8u));
+        char q = as_type<char>(w[off + 2u + tid]);
+        sum += ax[(b << 5u) + tid] * (float(d) * float(q));
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+kernel void mv_q4_0(
+    device const float* a [[buffer(0)]],
+    device const uchar* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    uint nb = k >> 5u;
+    device const float* ax = a + row_a * k;
+    float sum = 0.0f;
+    for (uint b = 0u; b < nb; ++b) {
+        uint off = (row_w * nb + b) * 18u;
+        half d = as_type<half>(ushort(w[off]) | (ushort(w[off + 1u]) << 8u));
+        uchar bv = w[off + 2u + (tid & 15u)];
+        int q = (tid < 16u) ? (int(bv & 0x0Fu) - 8) : (int(bv >> 4u) - 8);
+        sum += ax[(b << 5u) + tid] * (float(d) * float(q));
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+"#;
+
+    struct ComputePipelines {
+        f32: Id,
+        f16: Id,
+        bf16: Id,
+        q8_0: Id,
+        q4_0: Id,
+        sel_compute_enc: Sel,
+        sel_set_pso: Sel,
+        sel_set_buf: Sel,
+        sel_set_bytes: Sel,
+        sel_dispatch: Sel,
+        sel_end_enc: Sel,
+    }
+    unsafe impl Send for ComputePipelines {}
+    unsafe impl Sync for ComputePipelines {}
+
+    fn pipelines() -> Option<&'static ComputePipelines> {
+        static PIPES: OnceLock<Option<ComputePipelines>> = OnceLock::new();
+        PIPES
+            .get_or_init(|| unsafe {
+                let ctx = context()?;
+                let _pool = AutoreleasePool::new();
+                let ns_str_cls = objc_getClass(c"NSString".as_ptr());
+                if ns_str_cls.is_null() {
+                    return None;
+                }
+                let sel_str_utf8 = sel_registerName(c"stringWithUTF8String:".as_ptr());
+                let f_str: unsafe extern "C" fn(Id, Sel, *const c_char) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+                let src_c = std::ffi::CString::new(MSL_KERNELS).ok()?;
+                let ns_src = f_str(ns_str_cls, sel_str_utf8, src_c.as_ptr());
+                if ns_src.is_null() {
+                    return None;
+                }
+                let sel_new_lib = sel_registerName(c"newLibraryWithSource:options:error:".as_ptr());
+                let mut err: Id = std::ptr::null_mut();
+                let f_lib: unsafe extern "C" fn(Id, Sel, Id, Id, *mut Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+                let lib = OwnedObj::new(f_lib(ctx.device, sel_new_lib, ns_src, std::ptr::null_mut(), &mut err), ctx.sel_release)?;
+
+                let sel_new_fn = sel_registerName(c"newFunctionWithName:".as_ptr());
+                let sel_new_pso = sel_registerName(c"newComputePipelineStateWithFunction:error:".as_ptr());
+                let f_fn: unsafe extern "C" fn(Id, Sel, Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+                let f_pso: unsafe extern "C" fn(Id, Sel, Id, *mut Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+
+                let build = |name: &std::ffi::CStr| -> Option<Id> {
+                    let ns_name = f_str(ns_str_cls, sel_str_utf8, name.as_ptr());
+                    let func = OwnedObj::new(f_fn(lib.ptr, sel_new_fn, ns_name), ctx.sel_release)?;
+                    let mut perr: Id = std::ptr::null_mut();
+                    let pso = f_pso(ctx.device, sel_new_pso, func.ptr, &mut perr);
+                    if pso.is_null() { None } else { Some(pso) }
+                };
+
+                Some(ComputePipelines {
+                    f32: build(c"mv_f32")?,
+                    f16: build(c"mv_f16")?,
+                    bf16: build(c"mv_bf16")?,
+                    q8_0: build(c"mv_q8_0")?,
+                    q4_0: build(c"mv_q4_0")?,
+                    sel_compute_enc: sel_registerName(c"computeCommandEncoder".as_ptr()),
+                    sel_set_pso: sel_registerName(c"setComputePipelineState:".as_ptr()),
+                    sel_set_buf: sel_registerName(c"setBuffer:offset:atIndex:".as_ptr()),
+                    sel_set_bytes: sel_registerName(c"setBytes:length:atIndex:".as_ptr()),
+                    sel_dispatch: sel_registerName(c"dispatchThreadgroups:threadsPerThreadgroup:".as_ptr()),
+                    sel_end_enc: sel_registerName(c"endEncoding".as_ptr()),
+                })
+            })
+            .as_ref()
+    }
+
+    pub struct ResidentBuf {
+        buf: Id,
+        bytes: usize,
+        kind: WeightKind,
+        sel_release: Sel,
+    }
+    unsafe impl Send for ResidentBuf {}
+    unsafe impl Sync for ResidentBuf {}
+
+    impl Drop for ResidentBuf {
+        fn drop(&mut self) {
+            if !self.buf.is_null() {
+                RESIDENT_BYTES.fetch_sub(self.bytes, Ordering::Relaxed);
+                unsafe {
+                    let f: unsafe extern "C" fn(Id, Sel) = std::mem::transmute(objc_msgSend as *const c_void);
+                    f(self.buf, self.sel_release);
+                }
+            }
+        }
+    }
+
+    pub fn upload_weights(bytes: &[u8], kind: WeightKind) -> Option<ResidentBuf> {
+        let ctx = context()?;
+        let _ = pipelines()?;
+        let len = bytes.len();
+        if len == 0 {
+            return None;
+        }
+        let alloc_bytes = len.checked_add(4095).map_or(len, |v| v & !4095);
+        let prev = RESIDENT_BYTES.fetch_add(alloc_bytes, Ordering::Relaxed);
+        if prev.saturating_add(alloc_bytes) > MAX_RESIDENT_BYTES {
+            RESIDENT_BYTES.fetch_sub(alloc_bytes, Ordering::Relaxed);
+            return None;
+        }
+        unsafe {
+            let _pool = AutoreleasePool::new();
+            let f_new: unsafe extern "C" fn(Id, Sel, usize, usize) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+            let buf = f_new(ctx.device, ctx.sel_new_buf, alloc_bytes, MTL_RESOURCE_STORAGE_MODE_SHARED);
+            if buf.is_null() {
+                RESIDENT_BYTES.fetch_sub(alloc_bytes, Ordering::Relaxed);
+                return None;
+            }
+            let ptr = ctx.buffer_contents(buf) as *mut u8;
+            if ptr.is_null() {
+                ctx.release(buf);
+                RESIDENT_BYTES.fetch_sub(alloc_bytes, Ordering::Relaxed);
+                return None;
+            }
+            std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, len);
+            Some(ResidentBuf { buf, bytes: alloc_bytes, kind, sel_release: ctx.sel_release })
+        }
+    }
+
+    pub fn matmul_resident(m: usize, n: usize, k: usize, a: &[f32], w: &ResidentBuf, c: &mut [f32]) -> bool {
+        let Some(ctx) = context() else { return false };
+        let Some(pipes) = pipelines() else { return false };
+        if matches!(w.kind, WeightKind::Q8_0 | WeightKind::Q4_0) && !k.is_multiple_of(32) {
+            return false;
+        }
+        let (Some(a_bytes), Some(c_bytes)) = (a.len().checked_mul(4), c.len().checked_mul(4)) else {
+            return false;
+        };
+        let pso = match w.kind {
+            WeightKind::F32 => pipes.f32,
+            WeightKind::F16 => pipes.f16,
+            WeightKind::BF16 => pipes.bf16,
+            WeightKind::Q8_0 => pipes.q8_0,
+            WeightKind::Q4_0 => pipes.q4_0,
+        };
+        let mut scratch = ctx.scratch.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let _pool = AutoreleasePool::new();
+            let mut run = || -> bool {
+                let Some(buf_a) = ctx.ensure_shared_buffer(&mut scratch.buf_a, a_bytes) else { return false };
+                let Some(buf_c) = ctx.ensure_shared_buffer(&mut scratch.buf_c, c_bytes) else { return false };
+                let ptr_a = ctx.buffer_contents(buf_a) as *mut f32;
+                let ptr_c = ctx.buffer_contents(buf_c) as *mut f32;
+                if ptr_a.is_null() || ptr_c.is_null() {
+                    return false;
+                }
+                std::ptr::copy_nonoverlapping(a.as_ptr(), ptr_a, a.len());
+
+                let f_cmd: unsafe extern "C" fn(Id, Sel) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+                let cmd = f_cmd(ctx.queue, ctx.sel_cmd_buf);
+                if cmd.is_null() {
+                    return false;
+                }
+                let enc = f_cmd(cmd, pipes.sel_compute_enc);
+                if enc.is_null() {
+                    return false;
+                }
+                let f_set_pso: unsafe extern "C" fn(Id, Sel, Id) = std::mem::transmute(objc_msgSend as *const c_void);
+                let f_set_buf: unsafe extern "C" fn(Id, Sel, Id, usize, usize) = std::mem::transmute(objc_msgSend as *const c_void);
+                let f_set_bytes: unsafe extern "C" fn(Id, Sel, *const c_void, usize, usize) = std::mem::transmute(objc_msgSend as *const c_void);
+                let f_dispatch: unsafe extern "C" fn(Id, Sel, MtlSize, MtlSize) = std::mem::transmute(objc_msgSend as *const c_void);
+                let f_void: unsafe extern "C" fn(Id, Sel) = std::mem::transmute(objc_msgSend as *const c_void);
+
+                let dims: [u32; 4] = [m as u32, n as u32, k as u32, 0];
+                f_set_pso(enc, pipes.sel_set_pso, pso);
+                f_set_buf(enc, pipes.sel_set_buf, buf_a, 0, 0);
+                f_set_buf(enc, pipes.sel_set_buf, w.buf, 0, 1);
+                f_set_buf(enc, pipes.sel_set_buf, buf_c, 0, 2);
+                f_set_bytes(enc, pipes.sel_set_bytes, dims.as_ptr() as *const c_void, 16, 3);
+                f_dispatch(enc, pipes.sel_dispatch, MtlSize { width: n, height: m, depth: 1 }, MtlSize { width: 32, height: 1, depth: 1 });
+                f_void(enc, pipes.sel_end_enc);
+                f_void(cmd, ctx.sel_commit);
+                f_void(cmd, ctx.sel_wait);
+
+                let f_status: unsafe extern "C" fn(Id, Sel) -> usize = std::mem::transmute(objc_msgSend as *const c_void);
+                if f_status(cmd, ctx.sel_status) != MTL_COMMAND_BUFFER_STATUS_COMPLETED {
+                    return false;
+                }
+                std::ptr::copy_nonoverlapping(ptr_c, c.as_mut_ptr(), c.len());
+                true
+            };
+            let ok = run();
+            ctx.trim_slot(&mut scratch.buf_a);
+            ctx.trim_slot(&mut scratch.buf_c);
+            ok
         }
     }
 }
@@ -1221,6 +1610,338 @@ mod cuda {
             None => false,
         }
     }
+
+    // ---------------------------------------------------------------------------------------------
+    // Persistent Metal resident weight buffers + fused simdgroup compute kernels (F32/F16/BF16/Q8_0/Q4_0)
+    // ---------------------------------------------------------------------------------------------
+
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use super::WeightKind;
+
+    /// Cap total persistent resident Metal weight memory at 4 GiB so multi-model sessions don't OOM.
+    const MAX_RESIDENT_BYTES: usize = 4 * 1024 * 1024 * 1024;
+    static RESIDENT_BYTES: AtomicUsize = AtomicUsize::new(0);
+
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct MtlSize {
+        width: usize,
+        height: usize,
+        depth: usize,
+    }
+
+    const MSL_KERNELS: &str = r#"
+#include <metal_stdlib>
+using namespace metal;
+
+kernel void mv_f32(
+    device const float* a [[buffer(0)]],
+    device const float* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    device const float* ax = a + row_a * k;
+    device const float* wx = w + row_w * k;
+    float sum = 0.0f;
+    for (uint i = tid; i < k; i += 32u) {
+        sum += ax[i] * wx[i];
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+kernel void mv_f16(
+    device const float* a [[buffer(0)]],
+    device const half* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    device const float* ax = a + row_a * k;
+    device const half* wx = w + row_w * k;
+    float sum = 0.0f;
+    for (uint i = tid; i < k; i += 32u) {
+        sum += ax[i] * float(wx[i]);
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+kernel void mv_bf16(
+    device const float* a [[buffer(0)]],
+    device const ushort* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    device const float* ax = a + row_a * k;
+    device const ushort* wx = w + row_w * k;
+    float sum = 0.0f;
+    for (uint i = tid; i < k; i += 32u) {
+        float wv = as_type<float>(uint(wx[i]) << 16u);
+        sum += ax[i] * wv;
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+kernel void mv_q8_0(
+    device const float* a [[buffer(0)]],
+    device const uchar* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    uint nb = k >> 5u;
+    device const float* ax = a + row_a * k;
+    float sum = 0.0f;
+    for (uint b = 0u; b < nb; ++b) {
+        uint off = (row_w * nb + b) * 34u;
+        half d = as_type<half>(ushort(w[off]) | (ushort(w[off + 1u]) << 8u));
+        char q = as_type<char>(w[off + 2u + tid]);
+        sum += ax[(b << 5u) + tid] * (float(d) * float(q));
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+
+kernel void mv_q4_0(
+    device const float* a [[buffer(0)]],
+    device const uchar* w [[buffer(1)]],
+    device float* c [[buffer(2)]],
+    constant uint* dims [[buffer(3)]],
+    uint2 tgid [[threadgroup_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]])
+{
+    uint row_w = tgid.x;
+    uint row_a = tgid.y;
+    uint n = dims[1];
+    uint k = dims[2];
+    uint nb = k >> 5u;
+    device const float* ax = a + row_a * k;
+    float sum = 0.0f;
+    for (uint b = 0u; b < nb; ++b) {
+        uint off = (row_w * nb + b) * 18u;
+        half d = as_type<half>(ushort(w[off]) | (ushort(w[off + 1u]) << 8u));
+        uchar bv = w[off + 2u + (tid & 15u)];
+        int q = (tid < 16u) ? (int(bv & 0x0Fu) - 8) : (int(bv >> 4u) - 8);
+        sum += ax[(b << 5u) + tid] * (float(d) * float(q));
+    }
+    sum = simd_sum(sum);
+    if (tid == 0u) c[row_a * n + row_w] = sum;
+}
+"#;
+
+    struct ComputePipelines {
+        f32: Id,
+        f16: Id,
+        bf16: Id,
+        q8_0: Id,
+        q4_0: Id,
+        sel_compute_enc: Sel,
+        sel_set_pso: Sel,
+        sel_set_buf: Sel,
+        sel_set_bytes: Sel,
+        sel_dispatch: Sel,
+        sel_end_enc: Sel,
+    }
+    unsafe impl Send for ComputePipelines {}
+    unsafe impl Sync for ComputePipelines {}
+
+    fn pipelines() -> Option<&'static ComputePipelines> {
+        static PIPES: OnceLock<Option<ComputePipelines>> = OnceLock::new();
+        PIPES
+            .get_or_init(|| unsafe {
+                let ctx = context()?;
+                let _pool = AutoreleasePool::new();
+                let ns_str_cls = objc_getClass(c"NSString".as_ptr());
+                if ns_str_cls.is_null() {
+                    return None;
+                }
+                let sel_str_utf8 = sel_registerName(c"stringWithUTF8String:".as_ptr());
+                let f_str: unsafe extern "C" fn(Id, Sel, *const c_char) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+                let src_c = std::ffi::CString::new(MSL_KERNELS).ok()?;
+                let ns_src = f_str(ns_str_cls, sel_str_utf8, src_c.as_ptr());
+                if ns_src.is_null() {
+                    return None;
+                }
+                let sel_new_lib = sel_registerName(c"newLibraryWithSource:options:error:".as_ptr());
+                let mut err: Id = std::ptr::null_mut();
+                let f_lib: unsafe extern "C" fn(Id, Sel, Id, Id, *mut Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+                let lib = OwnedObj::new(f_lib(ctx.device, sel_new_lib, ns_src, std::ptr::null_mut(), &mut err), ctx.sel_release)?;
+
+                let sel_new_fn = sel_registerName(c"newFunctionWithName:".as_ptr());
+                let sel_new_pso = sel_registerName(c"newComputePipelineStateWithFunction:error:".as_ptr());
+                let f_fn: unsafe extern "C" fn(Id, Sel, Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+                let f_pso: unsafe extern "C" fn(Id, Sel, Id, *mut Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+
+                let build = |name: &std::ffi::CStr| -> Option<Id> {
+                    let ns_name = f_str(ns_str_cls, sel_str_utf8, name.as_ptr());
+                    let func = OwnedObj::new(f_fn(lib.ptr, sel_new_fn, ns_name), ctx.sel_release)?;
+                    let mut perr: Id = std::ptr::null_mut();
+                    let pso = f_pso(ctx.device, sel_new_pso, func.ptr, &mut perr);
+                    if pso.is_null() { None } else { Some(pso) }
+                };
+
+                Some(ComputePipelines {
+                    f32: build(c"mv_f32")?,
+                    f16: build(c"mv_f16")?,
+                    bf16: build(c"mv_bf16")?,
+                    q8_0: build(c"mv_q8_0")?,
+                    q4_0: build(c"mv_q4_0")?,
+                    sel_compute_enc: sel_registerName(c"computeCommandEncoder".as_ptr()),
+                    sel_set_pso: sel_registerName(c"setComputePipelineState:".as_ptr()),
+                    sel_set_buf: sel_registerName(c"setBuffer:offset:atIndex:".as_ptr()),
+                    sel_set_bytes: sel_registerName(c"setBytes:length:atIndex:".as_ptr()),
+                    sel_dispatch: sel_registerName(c"dispatchThreadgroups:threadsPerThreadgroup:".as_ptr()),
+                    sel_end_enc: sel_registerName(c"endEncoding".as_ptr()),
+                })
+            })
+            .as_ref()
+    }
+
+    pub struct ResidentBuf {
+        buf: Id,
+        bytes: usize,
+        kind: WeightKind,
+        sel_release: Sel,
+    }
+    unsafe impl Send for ResidentBuf {}
+    unsafe impl Sync for ResidentBuf {}
+
+    impl Drop for ResidentBuf {
+        fn drop(&mut self) {
+            if !self.buf.is_null() {
+                RESIDENT_BYTES.fetch_sub(self.bytes, Ordering::Relaxed);
+                unsafe {
+                    let f: unsafe extern "C" fn(Id, Sel) = std::mem::transmute(objc_msgSend as *const c_void);
+                    f(self.buf, self.sel_release);
+                }
+            }
+        }
+    }
+
+    pub fn upload_weights(bytes: &[u8], kind: WeightKind) -> Option<ResidentBuf> {
+        let ctx = context()?;
+        let _ = pipelines()?;
+        let len = bytes.len();
+        if len == 0 {
+            return None;
+        }
+        let alloc_bytes = len.checked_add(4095).map_or(len, |v| v & !4095);
+        let prev = RESIDENT_BYTES.fetch_add(alloc_bytes, Ordering::Relaxed);
+        if prev.saturating_add(alloc_bytes) > MAX_RESIDENT_BYTES {
+            RESIDENT_BYTES.fetch_sub(alloc_bytes, Ordering::Relaxed);
+            return None;
+        }
+        unsafe {
+            let _pool = AutoreleasePool::new();
+            let f_new: unsafe extern "C" fn(Id, Sel, usize, usize) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+            let buf = f_new(ctx.device, ctx.sel_new_buf, alloc_bytes, MTL_RESOURCE_STORAGE_MODE_SHARED);
+            if buf.is_null() {
+                RESIDENT_BYTES.fetch_sub(alloc_bytes, Ordering::Relaxed);
+                return None;
+            }
+            let ptr = ctx.buffer_contents(buf) as *mut u8;
+            if ptr.is_null() {
+                ctx.release(buf);
+                RESIDENT_BYTES.fetch_sub(alloc_bytes, Ordering::Relaxed);
+                return None;
+            }
+            std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, len);
+            Some(ResidentBuf { buf, bytes: alloc_bytes, kind, sel_release: ctx.sel_release })
+        }
+    }
+
+    pub fn matmul_resident(m: usize, n: usize, k: usize, a: &[f32], w: &ResidentBuf, c: &mut [f32]) -> bool {
+        let Some(ctx) = context() else { return false };
+        let Some(pipes) = pipelines() else { return false };
+        if matches!(w.kind, WeightKind::Q8_0 | WeightKind::Q4_0) && !k.is_multiple_of(32) {
+            return false;
+        }
+        let (Some(a_bytes), Some(c_bytes)) = (a.len().checked_mul(4), c.len().checked_mul(4)) else {
+            return false;
+        };
+        let pso = match w.kind {
+            WeightKind::F32 => pipes.f32,
+            WeightKind::F16 => pipes.f16,
+            WeightKind::BF16 => pipes.bf16,
+            WeightKind::Q8_0 => pipes.q8_0,
+            WeightKind::Q4_0 => pipes.q4_0,
+        };
+        let mut scratch = ctx.scratch.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let _pool = AutoreleasePool::new();
+            let mut run = || -> bool {
+                let Some(buf_a) = ctx.ensure_shared_buffer(&mut scratch.buf_a, a_bytes) else { return false };
+                let Some(buf_c) = ctx.ensure_shared_buffer(&mut scratch.buf_c, c_bytes) else { return false };
+                let ptr_a = ctx.buffer_contents(buf_a) as *mut f32;
+                let ptr_c = ctx.buffer_contents(buf_c) as *mut f32;
+                if ptr_a.is_null() || ptr_c.is_null() {
+                    return false;
+                }
+                std::ptr::copy_nonoverlapping(a.as_ptr(), ptr_a, a.len());
+
+                let f_cmd: unsafe extern "C" fn(Id, Sel) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+                let cmd = f_cmd(ctx.queue, ctx.sel_cmd_buf);
+                if cmd.is_null() {
+                    return false;
+                }
+                let enc = f_cmd(cmd, pipes.sel_compute_enc);
+                if enc.is_null() {
+                    return false;
+                }
+                let f_set_pso: unsafe extern "C" fn(Id, Sel, Id) = std::mem::transmute(objc_msgSend as *const c_void);
+                let f_set_buf: unsafe extern "C" fn(Id, Sel, Id, usize, usize) = std::mem::transmute(objc_msgSend as *const c_void);
+                let f_set_bytes: unsafe extern "C" fn(Id, Sel, *const c_void, usize, usize) = std::mem::transmute(objc_msgSend as *const c_void);
+                let f_dispatch: unsafe extern "C" fn(Id, Sel, MtlSize, MtlSize) = std::mem::transmute(objc_msgSend as *const c_void);
+                let f_void: unsafe extern "C" fn(Id, Sel) = std::mem::transmute(objc_msgSend as *const c_void);
+
+                let dims: [u32; 4] = [m as u32, n as u32, k as u32, 0];
+                f_set_pso(enc, pipes.sel_set_pso, pso);
+                f_set_buf(enc, pipes.sel_set_buf, buf_a, 0, 0);
+                f_set_buf(enc, pipes.sel_set_buf, w.buf, 0, 1);
+                f_set_buf(enc, pipes.sel_set_buf, buf_c, 0, 2);
+                f_set_bytes(enc, pipes.sel_set_bytes, dims.as_ptr() as *const c_void, 16, 3);
+                f_dispatch(enc, pipes.sel_dispatch, MtlSize { width: n, height: m, depth: 1 }, MtlSize { width: 32, height: 1, depth: 1 });
+                f_void(enc, pipes.sel_end_enc);
+                f_void(cmd, ctx.sel_commit);
+                f_void(cmd, ctx.sel_wait);
+
+                let f_status: unsafe extern "C" fn(Id, Sel) -> usize = std::mem::transmute(objc_msgSend as *const c_void);
+                if f_status(cmd, ctx.sel_status) != MTL_COMMAND_BUFFER_STATUS_COMPLETED {
+                    return false;
+                }
+                std::ptr::copy_nonoverlapping(ptr_c, c.as_mut_ptr(), c.len());
+                true
+            };
+            let ok = run();
+            ctx.trim_slot(&mut scratch.buf_a);
+            ctx.trim_slot(&mut scratch.buf_c);
+            ok
+        }
+    }
 }
 
 // =================================================================================================
@@ -1365,6 +2086,8 @@ mod blas {
                         c.as_mut_ptr(),
                         n as c_int,
                     );
+                    // Restore thread-local OpenBLAS override back to global default so the calling thread isn't pinned to 1.
+                    set_local(0);
                     return true;
                 }
                 // Without thread-local thread capping, invoking multi-threaded OpenBLAS from inside
@@ -1501,6 +2224,84 @@ mod tests {
             }
             println!("sgemm_nt(17x513x1003) handled=true max_err={max_err:.3e}");
             assert!(max_err <= 1e-3, "odd-shape sgemm_nt max error {max_err} exceeded 1e-3");
+        }
+    }
+
+    #[test]
+    fn resident_metal_kernels_match_reference() {
+        let (m, n, k) = (2, 64, 128);
+        let a = fill_pseudo_random(m * k, 0x1111_2222);
+        let b = fill_pseudo_random(n * k, 0x3333_4444);
+        let want = scalar_sgemm_nt(m, n, k, &a, &b);
+
+        // F32 resident
+        let b_bytes = unsafe { std::slice::from_raw_parts(b.as_ptr() as *const u8, b.len() * 4) };
+        if let Some(rw) = upload_weights(b_bytes, WeightKind::F32) {
+            let mut c = vec![0.0f32; m * n];
+            assert!(matmul_resident(m, n, k, &a, &rw, &mut c));
+            let err = c.iter().zip(&want).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+            assert!(err <= 1e-3, "resident F32 max err {err}");
+        }
+
+        // BF16 resident
+        let bf16_u16: Vec<u16> = b.iter().map(|v| (v.to_bits() >> 16) as u16).collect();
+        let bf16_f32: Vec<f32> = bf16_u16.iter().map(|&u| f32::from_bits((u as u32) << 16)).collect();
+        let want_bf16 = scalar_sgemm_nt(m, n, k, &a, &bf16_f32);
+        let bf16_bytes = unsafe { std::slice::from_raw_parts(bf16_u16.as_ptr() as *const u8, bf16_u16.len() * 2) };
+        if let Some(rw) = upload_weights(bf16_bytes, WeightKind::BF16) {
+            let mut c = vec![0.0f32; m * n];
+            assert!(matmul_resident(m, n, k, &a, &rw, &mut c));
+            let err = c.iter().zip(&want_bf16).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+            assert!(err <= 1e-3, "resident BF16 max err {err}");
+        }
+
+        // Q8_0 resident (scale = 0.5 in f16 = 0x3800, q[i] = (i % 7) - 3)
+        let nb = k / 32;
+        let mut q8_bytes = Vec::with_capacity(n * nb * 34);
+        let mut q8_f32 = Vec::with_capacity(n * k);
+        for r in 0..n {
+            for blk in 0..nb {
+                q8_bytes.extend_from_slice(&0x3800u16.to_le_bytes()); // f16 0.5
+                for j in 0..32 {
+                    let q = (((r + blk + j) % 7) as i8) - 3;
+                    q8_bytes.push(q as u8);
+                    q8_f32.push(0.5 * q as f32);
+                }
+            }
+        }
+        let want_q8 = scalar_sgemm_nt(m, n, k, &a, &q8_f32);
+        if let Some(rw) = upload_weights(&q8_bytes, WeightKind::Q8_0) {
+            let mut c = vec![0.0f32; m * n];
+            assert!(matmul_resident(m, n, k, &a, &rw, &mut c));
+            let err = c.iter().zip(&want_q8).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+            assert!(err <= 1e-3, "resident Q8_0 max err {err}");
+        }
+
+        // Q4_0 resident (scale = 0.5 in f16 = 0x3800)
+        let mut q4_bytes = Vec::with_capacity(n * nb * 18);
+        let mut q4_f32 = Vec::with_capacity(n * k);
+        for r in 0..n {
+            for blk in 0..nb {
+                q4_bytes.extend_from_slice(&0x3800u16.to_le_bytes()); // f16 0.5
+                let mut lo = [0f32; 16];
+                let mut hi = [0f32; 16];
+                for j in 0..16 {
+                    let a4 = ((r + blk + j) % 15) as u8;
+                    let b4 = ((r + blk + j + 5) % 15) as u8;
+                    q4_bytes.push(a4 | (b4 << 4));
+                    lo[j] = 0.5 * (a4 as i32 - 8) as f32;
+                    hi[j] = 0.5 * (b4 as i32 - 8) as f32;
+                }
+                q4_f32.extend_from_slice(&lo);
+                q4_f32.extend_from_slice(&hi);
+            }
+        }
+        let want_q4 = scalar_sgemm_nt(m, n, k, &a, &q4_f32);
+        if let Some(rw) = upload_weights(&q4_bytes, WeightKind::Q4_0) {
+            let mut c = vec![0.0f32; m * n];
+            assert!(matmul_resident(m, n, k, &a, &rw, &mut c));
+            let err = c.iter().zip(&want_q4).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+            assert!(err <= 1e-3, "resident Q4_0 max err {err}");
         }
     }
 }

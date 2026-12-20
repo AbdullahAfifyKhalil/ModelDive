@@ -30,7 +30,9 @@ Core ML, archives, bioinformatics containers) and runs an optional local HTTP/MC
 
 ## Secret Storage & Privacy
 
-- API keys and tokens are stored in the macOS Keychain when enabled, or in `0600` files under
-  `<settings>/secrets/`. They are never written to `settings.json`, crash reports, or logs.
-- ModelDive works **100% offline** by default. Network requests occur only when explicitly triggered
-  by the user (Hugging Face Hub, Kaggle, or a configured hosted assistant). There is zero telemetry.
+- API keys and tokens are stored in the OS credential store (macOS Keychain, Windows Credential
+  Manager, or Linux Secret Service) when available, or in `0600` files under `<settings>/secrets/`.
+  They are never written to `settings.json`, crash reports, or logs.
+- ModelDive has **zero telemetry** and runs models completely locally. Aside from the optional
+  GitHub Releases update check (toggleable in Settings), network requests occur only on explicit
+  user actions (Hugging Face Hub, Kaggle, bioinformatics databases, or a configured hosted assistant).

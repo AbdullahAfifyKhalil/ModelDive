@@ -50,7 +50,12 @@ pub fn run(args: &[String]) -> Option<Result<Json>> {
     if args.first().map(String::as_str)? != "bio" {
         return None;
     }
-    let p: Vec<&str> = args.iter().skip(1).filter(|a| !a.contains('=')).map(String::as_str).collect();
+    const KNOWN_KEYS: &[&str] = &["text=", "pattern=", "words=", "mode=", "compare=", "limit=", "context=", "kind=", "perturbation=", "decoder=", "h5ad=", "cell=", "max_tokens="];
+    let is_kv = |a: &str| {
+        KNOWN_KEYS.iter().any(|k| a.starts_with(k))
+            || a.split_once('=').is_some_and(|(k, v)| !k.is_empty() && !k.contains('/') && !k.contains('\\') && v.parse::<f64>().is_ok())
+    };
+    let p: Vec<&str> = args.iter().skip(1).filter(|a| !is_kv(a)).map(String::as_str).collect();
     let usage = "usage: modeldive bio [open FILE | algo [ID] [text=] [pattern=] [words=a,b] [param=value…] | esm DIR SEQUENCE [mode=logits|contacts|scan|embed|pll] | alphafold UNIPROT_ID [compare=PDB_ID] | uniprot QUERY [limit=10] | pdb PDB_ID | cellgemma MODEL_DIR [context=] [kind=] [perturbation=] [decoder=] [h5ad=] [cell=0] [max_tokens=48]]";
     Some((|| match p.first().copied().unwrap_or("") {
         "open" => {

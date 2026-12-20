@@ -23,6 +23,9 @@ pub struct Norm {
 impl Norm {
     /// Normalise each row of `width` values in place.
     pub fn apply(&self, x: &mut [f32], width: usize) {
+        if width == 0 {
+            return;
+        }
         for row in x.chunks_mut(width) {
             let n = row.len() as f32;
             let mean = if self.kind == NormKind::Layer { row.iter().sum::<f32>() / n } else { 0.0 };
@@ -30,11 +33,11 @@ impl Norm {
             let scale = 1.0 / (var + self.eps).sqrt();
             for (i, v) in row.iter_mut().enumerate() {
                 let mut y = (*v - mean) * scale;
-                if let Some(w) = &self.weight {
-                    y *= if self.offset { 1.0 + w[i] } else { w[i] };
+                if let Some(&w) = self.weight.as_deref().and_then(|w| w.get(i)) {
+                    y *= if self.offset { 1.0 + w } else { w };
                 }
-                if let Some(b) = &self.bias {
-                    y += b[i];
+                if let Some(&b) = self.bias.as_deref().and_then(|b| b.get(i)) {
+                    y += b;
                 }
                 *v = y;
             }

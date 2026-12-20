@@ -280,7 +280,7 @@ impl Catalog {
     pub fn encode_entry(x: &Entry) -> String {
         let clean = |s: &str| s.replace('\t', " ").replace(['\r', '\n'], " ");
         let body = match &x.imp {
-            Imp::Dsl(b) => b.replace('\t', "\\t").replace('\r', "").replace('\n', "\\n"),
+            Imp::Dsl(b) => b.replace('\\', "\\\\").replace('\t', "\\t").replace('\r', "").replace('\n', "\\n"),
             _ => String::new(),
         };
         format!(
@@ -318,7 +318,25 @@ impl Catalog {
         );
         x = x.alias(&s(2).replace(';', ",")).refs(&s(7));
         x.about = [s(8), String::new(), String::new()];
-        let body = self.field(r, 9).replace("\\n", "\n").replace("\\t", "\t");
+        let raw_body = self.field(r, 9);
+        let mut body = String::with_capacity(raw_body.len());
+        let mut chars = raw_body.chars();
+        while let Some(ch) = chars.next() {
+            if ch == '\\' {
+                match chars.next() {
+                    Some('n') => body.push('\n'),
+                    Some('t') => body.push('\t'),
+                    Some('\\') => body.push('\\'),
+                    Some(other) => {
+                        body.push('\\');
+                        body.push(other);
+                    }
+                    None => body.push('\\'),
+                }
+            } else {
+                body.push(ch);
+            }
+        }
         x.imp = if body.trim().is_empty() { Imp::Stub } else { Imp::Dsl(body) };
         x.source = format!("catalogue: {}", self.sources.last().map(String::as_str).unwrap_or(""));
         x

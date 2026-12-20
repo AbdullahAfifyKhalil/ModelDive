@@ -59,6 +59,14 @@ struct TensorRef {
 /// Extract `(storage_kind, key)` from a PyTorch storage argument (either a direct Persistent ID
 /// or a PyTorch 2.0+ `TypedStorage` wrapper around `UntypedStorage`).
 fn extract_storage(val: &Value) -> Option<(String, String)> {
+    let mut seen = std::collections::HashSet::new();
+    extract_storage_inner(val, 0, &mut seen)
+}
+
+fn extract_storage_inner(val: &Value, depth: usize, seen: &mut std::collections::HashSet<usize>) -> Option<(String, String)> {
+    if depth >= 64 {
+        return None;
+    }
     match val {
         Value::Persistent(pid) => {
             let pid = pid.items()?;
@@ -75,7 +83,7 @@ fn extract_storage(val: &Value) -> Option<(String, String)> {
             Some((storage_kind, key))
         }
         Value::Call(_, args) => {
-            let (mut kind, key) = args.first().and_then(extract_storage)?;
+            let (mut kind, key) = args.first().and_then(|a| extract_storage_inner(a, depth + 1, seen))?;
             if kind == "UntypedStorage" {
                 if let Some(dt) = args.get(1).and_then(dtype_from_value) {
                     kind = dt;
@@ -84,15 +92,24 @@ fn extract_storage(val: &Value) -> Option<(String, String)> {
             Some((kind, key))
         }
         Value::Dict(entries) => {
-            let e = entries.borrow();
-            let args = e.iter().find(|(k, _)| k.as_str() == Some(pickle::ARGS_KEY)).and_then(|(_, v)| v.items())?;
-            let (mut kind, key) = args.first().and_then(extract_storage)?;
-            if kind == "UntypedStorage" {
-                if let Some(dt) = args.get(1).and_then(dtype_from_value) {
-                    kind = dt;
-                }
+            let ptr = std::rc::Rc::as_ptr(entries) as usize;
+            if !seen.insert(ptr) {
+                return None;
             }
-            Some((kind, key))
+            let args = {
+                let e = entries.borrow();
+                e.iter().find(|(k, _)| k.as_str() == Some(pickle::ARGS_KEY)).and_then(|(_, v)| v.items())?
+            };
+            let res = args.first().and_then(|a| extract_storage_inner(a, depth + 1, seen)).map(|(mut kind, key)| {
+                if kind == "UntypedStorage" {
+                    if let Some(dt) = args.get(1).and_then(dtype_from_value) {
+                        kind = dt;
+                    }
+                }
+                (kind, key)
+            });
+            seen.remove(&ptr);
+            res
         }
         _ => None,
     }
@@ -108,6 +125,13 @@ fn dtype_from_value(v: &Value) -> Option<String> {
 
 /// If `value` is a recorded tensor rebuild, the tensor it describes.
 fn tensor_ref(value: &Value) -> Option<TensorRef> {
+    tensor_ref_inner(value, 0)
+}
+
+fn tensor_ref_inner(value: &Value, depth: usize) -> Option<TensorRef> {
+    if depth >= 32 {
+        return None;
+    }
     let Value::Call(callable, args) = value else { return None };
     let Value::Global(module, name) = callable.as_ref() else { return None };
     if module != "torch._utils" {
@@ -118,7 +142,7 @@ fn tensor_ref(value: &Value) -> Option<TensorRef> {
         "_rebuild_tensor_v3" => (args.clone(), true, false),
         "_rebuild_qtensor" => (args.clone(), false, true),
         // A tensor subclass: (function, type, function arguments, state).
-        "_rebuild_from_type_v2" => return args.get(2).and_then(Value::items).and_then(|inner| tensor_ref(&Value::Call(Box::new(args[0].clone()), inner))),
+        "_rebuild_from_type_v2" => return args.get(2).and_then(Value::items).and_then(|inner| tensor_ref_inner(&Value::Call(Box::new(args[0].clone()), inner), depth + 1)),
         _ => return None,
     };
     let (mut storage_kind, key) = extract_storage(args.first()?)?;

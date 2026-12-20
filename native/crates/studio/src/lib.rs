@@ -2738,7 +2738,15 @@ impl modeldive_ui::App for Studio {
                 if clipped && before.is_none() {
                     ui.blocked = Some(strip);
                 }
-                jobs::with_origin(origin, || v.draw(ui, &mut self.ctx, pane_content));
+                let draw_res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    jobs::with_origin(origin, || v.draw(ui, &mut self.ctx, pane_content));
+                }));
+                if draw_res.is_err() {
+                    let msg = format!("View \"{name}\" encountered an internal error and recovered.");
+                    let Ui { canvas, text, .. } = ui;
+                    canvas.fill_round_rect(Rect::new(pane_content.x + 16.0, pane_content.y + 16.0, (pane_content.w - 32.0).max(200.0), 56.0), 10.0, t.surface);
+                    text.draw(canvas, &msg, pane_content.x + 30.0, pane_content.y + 50.0, 14.0, Font::Medium, t.ink);
+                }
                 if clipped && ui.blocked == Some(strip) {
                     ui.blocked = before;
                 }
@@ -2849,7 +2857,15 @@ impl modeldive_ui::App for Studio {
                     let cname = cv.name();
                     components::header::begin_view_named(cname);
                     ui.canvas.push_clip(comp_body);
-                    cv.draw(ui, &mut self.ctx, comp_body);
+                    let comp_res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        cv.draw(ui, &mut self.ctx, comp_body);
+                    }));
+                    if comp_res.is_err() {
+                        let msg = format!("Companion view \"{cname}\" encountered an internal error.");
+                        let Ui { canvas, text, .. } = ui;
+                        canvas.fill_round_rect(Rect::new(comp_body.x + 12.0, comp_body.y + 12.0, (comp_body.w - 24.0).max(160.0), 48.0), 8.0, t.surface);
+                        text.draw(canvas, &msg, comp_body.x + 24.0, comp_body.y + 40.0, 13.0, Font::Medium, t.ink);
+                    }
                     ui.canvas.pop_clip();
                     if components::header::take_ask() {
                         ask_override_view = Some(cname);

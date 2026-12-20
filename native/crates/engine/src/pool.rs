@@ -5,7 +5,7 @@
 
 use std::any::Any;
 use std::cell::Cell;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 
 thread_local! {
@@ -21,9 +21,6 @@ type Job = Box<dyn Fn(usize) + Send + Sync>;
 
 struct State {
     job: Option<Arc<Job>>,
-    next: usize,
-    total: usize,
-    active: usize,
     /// Workers currently holding a local `Arc<Job>` clone for the current generation.
     holders: usize,
     generation: u64,
@@ -32,6 +29,10 @@ struct State {
 
 struct Pool {
     state: Mutex<State>,
+    /// Lock-free work counter for fast task claiming without mutex contention.
+    next_task: AtomicUsize,
+    total_tasks: AtomicUsize,
+    panicked: AtomicBool,
     work: Condvar,
     finished: Condvar,
     size: usize,
@@ -44,7 +45,10 @@ fn pool() -> &'static Pool {
         let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
         let size = std::env::var("MODELDIVE_THREADS").ok().and_then(|v| v.parse::<usize>().ok()).filter(|&n| n > 0).unwrap_or(cores).min(cores.max(1) * 2);
         let pool: &'static Pool = Box::leak(Box::new(Pool {
-            state: Mutex::new(State { job: None, next: 0, total: 0, active: 0, holders: 0, generation: 0, panic: None }),
+            state: Mutex::new(State { job: None, holders: 0, generation: 0, panic: None }),
+            next_task: AtomicUsize::new(0),
+            total_tasks: AtomicUsize::new(0),
+            panicked: AtomicBool::new(false),
             work: Condvar::new(),
             finished: Condvar::new(),
             size,
@@ -99,28 +103,26 @@ fn worker(pool: &'static Pool) {
 }
 
 /// Take task numbers until none are left (or another task panicked).
+/// Uses lock-free `AtomicUsize::fetch_add` to avoid mutex thrashing on fine-grained workloads.
 fn drain(pool: &Pool, job: &Arc<Job>) {
+    let total = pool.total_tasks.load(Ordering::Acquire);
     loop {
-        let task = {
-            let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());
-            if s.next >= s.total || s.panic.is_some() || !s.job.as_ref().is_some_and(|j| Arc::ptr_eq(j, job)) {
-                return;
-            }
-            let t = s.next;
-            s.next += 1;
-            s.active += 1;
-            t
-        };
+        if pool.panicked.load(Ordering::Acquire) {
+            return;
+        }
+        let task = pool.next_task.fetch_add(1, Ordering::Relaxed);
+        if task >= total {
+            return;
+        }
         let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| job(task)));
-        let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());
-        s.active -= 1;
         if let Err(payload) = res {
+            pool.panicked.store(true, Ordering::Release);
+            let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());
             if s.panic.is_none() {
                 s.panic = Some(payload);
             }
-        }
-        if s.active == 0 && (s.next >= s.total || s.panic.is_some()) {
             pool.finished.notify_all();
+            return;
         }
     }
 }
@@ -159,10 +161,10 @@ pub fn run<F: Fn(usize) + Sync>(n: usize, f: F) {
     let job = Arc::new(job);
     {
         let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());
+        pool.total_tasks.store(n, Ordering::Release);
+        pool.next_task.store(0, Ordering::Release);
+        pool.panicked.store(false, Ordering::Release);
         s.job = Some(job.clone());
-        s.next = 0;
-        s.total = n;
-        s.active = 0;
         s.panic = None;
         s.generation = s.generation.wrapping_add(1);
     }
@@ -170,9 +172,6 @@ pub fn run<F: Fn(usize) + Sync>(n: usize, f: F) {
     drain(pool, &job);
     let panic = {
         let mut s = pool.state.lock().unwrap_or_else(|e| e.into_inner());
-        while s.active > 0 || (s.next < s.total && s.panic.is_none()) {
-            s = pool.finished.wait(s).unwrap_or_else(|e| e.into_inner());
-        }
         s.job = None;
         while s.holders > 0 {
             s = pool.finished.wait(s).unwrap_or_else(|e| e.into_inner());

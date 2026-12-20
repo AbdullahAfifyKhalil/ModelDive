@@ -175,17 +175,22 @@ impl Xr {
         names.push("localhost".into());
         names.push("127.0.0.1".into());
         let (mut cert, mut acceptor) = (None, None);
+        let mut allow_lan = s.lan;
         if s.lan && s.https {
             match tls::ensure(&crate::settings::dir().join("secrets").join("xr"), &names).and_then(|c| tls::Acceptor::new(&c).map(|a| (c, a))) {
                 Ok((c, a)) => {
                     cert = Some(c);
                     acceptor = Some(a);
                 }
-                Err(e) => notes.push(format!("HTTPS is off: {e}. Use the USB cable (http://localhost) or a browser that allows WebXR on this address.")),
+                Err(e) => {
+                    // Fail closed: never silently downgrade LAN WebXR to cleartext HTTP on 0.0.0.0.
+                    allow_lan = false;
+                    notes.push(format!("HTTPS is off ({e}); LAN listener disabled for safety. Use USB (http://localhost) or disable HTTPS explicitly if you accept plaintext LAN traffic."));
+                }
             }
         }
         let ca_pem = cert.as_ref().and_then(|c| std::fs::read_to_string(c.ca_pem()).ok());
-        let server = server::XrServer::start(hub::Hub::new(), clients.clone(), gate, handle, server::Options { lan_port: s.lan.then_some(s.lan_port), local_port: s.local_port, tls: acceptor, ca_pem })?;
+        let server = server::XrServer::start(hub::Hub::new(), clients.clone(), gate, handle, server::Options { lan_port: allow_lan.then_some(s.lan_port), local_port: s.local_port, tls: acceptor, ca_pem })?;
         let usb = links::UsbWatch::start(server.local_port);
         if usb.adb.is_none() {
             notes.push("USB: adb reverse is off by default (set MODELDIVE_ADB=1 to opt in to USB forwarding with Android platform tools).".into());

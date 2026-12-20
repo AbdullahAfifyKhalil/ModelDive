@@ -55,6 +55,7 @@ const ROMAN: [&str; 14] = ["log", "exp", "sin", "cos", "tanh", "max", "min", "so
 struct P<'a> {
     s: &'a [u8],
     i: usize,
+    depth: usize,
 }
 
 impl<'a> P<'a> {
@@ -101,20 +102,30 @@ impl<'a> P<'a> {
             self.i += 1;
         }
         let out = String::from_utf8_lossy(&self.s[start..self.i]).into_owned();
-        self.i += 1;
+        if self.peek() == Some(b'}') {
+            self.i += 1;
+        }
         out
     }
     /// One argument: a braced group or a single item.
     fn arg(&mut self) -> Node {
+        if self.depth >= 64 {
+            return Node::Seq(Vec::new());
+        }
+        self.depth += 1;
         self.ws();
-        if self.peek() == Some(b'{') {
+        let n = if self.peek() == Some(b'{') {
             self.i += 1;
             let n = self.seq(b"}");
-            self.i += 1;
+            if self.peek() == Some(b'}') {
+                self.i += 1;
+            }
             n
         } else {
             self.item().unwrap_or(Node::Seq(Vec::new()))
-        }
+        };
+        self.depth -= 1;
+        n
     }
     fn seq(&mut self, stop: &[u8]) -> Node {
         let mut v = Vec::new();
@@ -181,12 +192,19 @@ impl<'a> P<'a> {
         Node::Seq(v)
     }
     fn item(&mut self) -> Option<Node> {
+        if self.depth >= 64 {
+            return None;
+        }
         let c = self.peek()?;
         match c {
             b'{' => {
                 self.i += 1;
+                self.depth += 1;
                 let n = self.seq(b"}");
-                self.i += 1;
+                self.depth -= 1;
+                if self.peek() == Some(b'}') {
+                    self.i += 1;
+                }
                 Some(n)
             }
             b'\\' => {
@@ -350,7 +368,7 @@ impl<'a> P<'a> {
 }
 
 pub fn parse(s: &str) -> Node {
-    let mut p = P { s: s.as_bytes(), i: 0 };
+    let mut p = P { s: s.as_bytes(), i: 0, depth: 0 };
     let mut items = Vec::new();
     while p.i < p.s.len() {
         let n = p.seq(&[]);
@@ -522,9 +540,8 @@ pub fn draw(ui: &mut Ui, n: &Node, x: f32, y: f32, size: f32, st: &Style<'_>, hi
                 Kind::Roman => st.ink,
             });
             let extra = if *k == Kind::Roman && ROMAN.contains(&s) { size * 0.06 } else { 0.0 };
-            let canvas: *mut _ = ui.canvas;
-            // SAFETY: the canvas and the text cache are disjoint fields of the frame.
-            ui.text.draw(unsafe { &mut *canvas }, s, x + sp + extra, y, size, font_for(*k), c);
+            let Ui { canvas, text, .. } = ui;
+            text.draw(canvas, s, x + sp + extra, y, size, font_for(*k), c);
         }
         Node::Space(_) => {}
         Node::Frac(a, b) => {
@@ -576,9 +593,8 @@ pub fn draw(ui: &mut Ui, n: &Node, x: f32, y: f32, size: f32, st: &Style<'_>, hi
             let l = (size * 0.65).max(7.0);
             let w0 = ui.text_width(s, big, Font::Regular);
             let w = m.w - size * 0.3;
-            let canvas: *mut _ = ui.canvas;
-            // SAFETY: as above.
-            ui.text.draw(unsafe { &mut *canvas }, s, x + (w - w0) / 2.0, y + big * 0.2, big, Font::Regular, color.unwrap_or(st.op));
+            let Ui { canvas, text, .. } = ui;
+            text.draw(canvas, s, x + (w - w0) / 2.0, y + big * 0.2, big, Font::Regular, color.unwrap_or(st.op));
             if let Some(u) = sup {
                 let um = measure(ui, u, l);
                 draw(ui, u, x + (w - um.w) / 2.0, y - big * 0.62 - um.d - 2.0, l, st, hits, color);
@@ -648,9 +664,8 @@ pub fn draw(ui: &mut Ui, n: &Node, x: f32, y: f32, size: f32, st: &Style<'_>, hi
                     "|" | "‖" => ui.canvas.line((a + b) / 2.0, top, (a + b) / 2.0, bot, lw, c),
                     "" => {}
                     other => {
-                        let canvas: *mut _ = ui.canvas;
-                        // SAFETY: as above.
-                        ui.text.draw(unsafe { &mut *canvas }, other, x0, y, size, Font::Regular, c);
+                        let Ui { canvas, text, .. } = ui;
+                        text.draw(canvas, other, x0, y, size, Font::Regular, c);
                     }
                 }
             };

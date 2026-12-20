@@ -185,7 +185,8 @@ pub fn ensure(dir: &Path, names: &[String]) -> Result<Cert, String> {
     if !dir.join("ca.key").exists() || !cert_valid_30d(dir, "ca.pem") {
         let subj = format!("/CN=ModelDive local authority ({host})");
         prepare_private_file(&dir.join("ca.key"))?;
-        run(dir, &["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-sha256", "-days", "3650", "-keyout", "ca.key", "-out", "ca.pem", "-subj", &subj, "-addext", "basicConstraints=critical,CA:TRUE", "-addext", "keyUsage=critical,keyCertSign,cRLSign"])?;
+        // Restrict CA with nameConstraints so it can only ever sign local/private LAN certs, never public internet sites.
+        run(dir, &["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-sha256", "-days", "3650", "-keyout", "ca.key", "-out", "ca.pem", "-subj", &subj, "-addext", "basicConstraints=critical,CA:TRUE,pathlen:0", "-addext", "keyUsage=critical,keyCertSign,cRLSign", "-addext", "nameConstraints=critical,permitted;DNS:.local,permitted;DNS:localhost,permitted;IP:10.0.0.0/255.0.0.0,permitted;IP:172.16.0.0/255.240.0.0,permitted;IP:192.168.0.0/255.255.0.0,permitted;IP:127.0.0.0/255.0.0.0,permitted;IP:fc00::/fe00::,permitted;IP:fe80::/ffc0::,permitted;IP:::1/ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"])?;
         prepare_private_file_chmod(&dir.join("ca.key"));
         ca_regenerated = true;
     }

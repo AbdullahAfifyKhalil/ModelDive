@@ -443,7 +443,25 @@ fn view_action(s: &mut Studio, view: &'static str, action: &'static str, args: &
         return Ok(Outcome::Pending(Box::new(super::pending::ViewWait::new(view, action, said, Duration::from_secs(1800)))));
     }
     let mut j = obj! { "view" => view, "action" => action, "message" => said, "context" => s.view_context(view), "done" => true };
-    let data = s.view_data(view);
+    let mut data = s.view_data(view);
+    if view == "headset" {
+        // Prevent a read-only API token from harvesting the live XR pairing code and escalating
+        // to HEADSET_SCOPES (Read+Modify+Run) via POST /pair. Only trusted local callers or
+        // Modify+Run-scoped callers may see `pair_code`.
+        let allow_code = current_context().is_none_or(|c| {
+            c.caller.as_ref().is_none_or(|w| {
+                w.trusted
+                    || (w.scopes.contains(&super::scopes::Scope::Modify) && w.scopes.contains(&super::scopes::Scope::Run))
+            })
+        });
+        if !allow_code {
+            if let Json::Object(entries) = &mut data {
+                if let Some((_, running)) = entries.iter_mut().find(|(k, _)| k == "running") {
+                    running.insert("pair_code", "[redacted: requires Modify+Run scope or UI]");
+                }
+            }
+        }
+    }
     if !data.is_null() {
         j.insert("data", data);
     }

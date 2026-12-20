@@ -1048,7 +1048,9 @@ impl Studio {
             };
             if show_learning_path {
                 if !reduced && !self.in_snapshot {
-                    ui.state.animating = true;
+                    // Throttle passive Learning Path icon animations to ~20 fps via `next_wake`
+                    // instead of `animating = true` (120 Hz continuous CPU burn while idle).
+                    ui.state.next_wake = Some(ui.state.next_wake.map_or(0.05, |w| w.min(0.05)));
                 }
                 let row_h = 54.0;
                 let row_gap = 6.0;

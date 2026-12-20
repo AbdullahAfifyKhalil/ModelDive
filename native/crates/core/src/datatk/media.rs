@@ -164,9 +164,15 @@ pub fn decode_png(b: &[u8]) -> Result<Img> {
     while pos + 8 <= b.len() {
         let len = be32(&b[pos..]) as usize;
         let kind = &b[pos + 4..pos + 8];
-        let body = b.get(pos + 8..pos + 8 + len).ok_or_else(|| Error::new("PNG is cut short".to_string()))?;
+        let Some(body_end) = pos.checked_add(8).and_then(|v| v.checked_add(len)) else {
+            bail!("PNG chunk length overflow");
+        };
+        let body = b.get(pos + 8..body_end).ok_or_else(|| Error::new("PNG is cut short".to_string()))?;
         match kind {
             b"IHDR" => {
+                if body.len() < 13 {
+                    bail!("PNG IHDR chunk is too short");
+                }
                 w = be32(body) as usize;
                 h = be32(&body[4..]) as usize;
                 depth = body[8];
@@ -179,7 +185,10 @@ pub fn decode_png(b: &[u8]) -> Result<Img> {
             b"IEND" => break,
             _ => {}
         }
-        pos += 12 + len;
+        pos = match body_end.checked_add(4) {
+            Some(p) => p,
+            None => break,
+        };
     }
     if interlace != 0 || !(depth == 8 || depth == 16) {
         bail!("PNG: only non-interlaced 8/16-bit images are read natively");
@@ -192,16 +201,22 @@ pub fn decode_png(b: &[u8]) -> Result<Img> {
         6 => 4,
         _ => bail!("PNG colour type {ctype}"),
     };
+    const MAX_PNG_BYTES: usize = 128 * 1024 * 1024;
     let bpp = chans * depth as usize / 8;
-    let stride = w * bpp;
+    let stride = w.checked_mul(bpp).ok_or_else(|| Error::new("PNG dimensions overflow"))?;
+    let expected_raw = stride.checked_add(1).and_then(|s| s.checked_mul(h)).ok_or_else(|| Error::new("PNG dimensions overflow"))?;
+    let out_len = stride.checked_mul(h).ok_or_else(|| Error::new("PNG dimensions overflow"))?;
+    if expected_raw > MAX_PNG_BYTES || out_len > MAX_PNG_BYTES {
+        bail!("PNG decoded size exceeds 128 MiB limit");
+    }
     if idat.len() < 2 {
         bail!("PNG has no image data");
     }
-    let raw = crate::readers::inflate::inflate(&idat[2..], (stride + 1) * h)?;
-    if raw.len() < (stride + 1) * h {
+    let raw = crate::readers::inflate::inflate_max(&idat[2..], expected_raw, MAX_PNG_BYTES)?;
+    if raw.len() < expected_raw {
         bail!("PNG data is short");
     }
-    let mut out = vec![0u8; stride * h];
+    let mut out = vec![0u8; out_len];
     for y in 0..h {
         let f = raw[y * (stride + 1)];
         let src = &raw[y * (stride + 1) + 1..(y + 1) * (stride + 1)];

@@ -421,7 +421,7 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
     let mut redirects_used = 0usize;
 
     loop {
-        super::conn::check_url_ssrf(&cur_url)?;
+        let resolved = super::conn::check_url_ssrf_resolved(&cur_url)?;
         if let Some(out_path) = &get.output {
             wait_while_paused(out_path)?;
         }
@@ -463,6 +463,20 @@ fn once_with_progress(get: &Get, on_bytes: Option<&dyn Fn(u64)>) -> Result<Respo
         }
         if get.output.is_some() {
             config.push_str("continue-at = \"-\"\n");
+        }
+        if let Some((host, port, ips)) = &resolved {
+            // Pin curl to the exact IPs vetted by check_url_ssrf_resolved to prevent DNS rebinding TOCTOU.
+            if host.parse::<std::net::IpAddr>().is_err() && !ips.is_empty() {
+                let ip_list = ips
+                    .iter()
+                    .map(|ip| match ip {
+                        std::net::IpAddr::V6(v6) => format!("[{v6}]"),
+                        std::net::IpAddr::V4(v4) => v4.to_string(),
+                    })
+                    .collect::<Vec<_>>()
+                    .join(",");
+                config.push_str(&format!("resolve = {}\n", quote(&format!("{host}:{port}:{ip_list}"))));
+            }
         }
         let cfg = scratch.write("curl.cfg", &config).map_err(|e| RemoteError::Io(e.to_string()))?;
         let mut c = Command::new(if cfg!(windows) { "curl.exe" } else { "curl" });

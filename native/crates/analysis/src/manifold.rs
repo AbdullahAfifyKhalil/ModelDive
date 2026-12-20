@@ -489,13 +489,13 @@ pub fn tsne(x: &[f32], n: usize, d: usize, o: TsneOptions, on_step: &mut dyn FnM
     y
 }
 
-/// The output kernel w = (1 + d²/α)^(−(α+1)/2); returns (w, w²). The gradient is
-/// c Σ (p − q) w (yᵢ − yⱼ), as sklearn writes it for every α (exactly the KL gradient at α = 1).
+/// Exact Student-t output kernel: u = (1 + d²/α)^(-1), w = u^((α+1)/2), w·u = u^((α+3)/2).
+/// Returns `(u, w, w * u)`: `u` weights attraction, `w` accumulates Z, and `w * u` weights repulsion.
 #[inline]
-fn kernel(dd: f32, alpha: f32) -> (f32, f32) {
+fn kernel(dd: f32, alpha: f32) -> (f32, f32, f32) {
     let u = 1.0 / (1.0 + dd / alpha);
     let w = if alpha == 1.0 { u } else if alpha == 2.0 { u * u.sqrt() } else { u.powf((alpha + 1.0) / 2.0) };
-    (w, w * w)
+    (u, w, w * u)
 }
 
 fn repulse_exact(y: &[f32], n: usize, dims: usize, alpha: f32) -> (Vec<f32>, f32) {
@@ -512,7 +512,7 @@ fn repulse_exact(y: &[f32], n: usize, dims: usize, alpha: f32) -> (Vec<f32>, f32
                     let t = y[i * dims + c] - y[j * dims + c];
                     dd += t * t;
                 }
-                let (w, wu) = kernel(dd, alpha);
+                let (_, w, wu) = kernel(dd, alpha);
                 z += w as f64;
                 for c in 0..dims {
                     f[(i - a) * dims + c] += wu * (y[i * dims + c] - y[j * dims + c]);
@@ -638,7 +638,7 @@ impl Tree {
                 if leaf && nd.point == i {
                     cnt -= 1.0;
                 }
-                let (w, wu) = kernel(dd, alpha);
+                let (_, w, wu) = kernel(dd, alpha);
                 z += (cnt * w) as f64;
                 let m = cnt * wu;
                 for c in 0..dims {
@@ -782,7 +782,7 @@ pub fn umap(x: &[f32], n: usize, d: usize, o: UmapOptions, on_step: &mut dyn FnM
     let o = UmapOptions { epochs, ..o };
     // umap-learn's `n_neighbors` counts the row itself: k − 1 others, target log2(k).
     let target = (o.neighbours.max(3) as f64).log2();
-    let k = (o.neighbours - 1).min(n - 1).max(2);
+    let k = o.neighbours.saturating_sub(1).min(n.saturating_sub(1)).max(2).min(n.saturating_sub(1).max(1));
     let (idx, dist) = knn_auto(x, n, d, k);
     // Membership strengths.
     let mut w: std::collections::BTreeMap<(u32, u32), f32> = std::collections::BTreeMap::new();
@@ -1006,7 +1006,10 @@ pub struct KMeans {
 
 /// k-means: k-means++ starts (best of `inits`), Lloyd steps to convergence.
 pub fn kmeans(x: &[f32], n: usize, d: usize, k: usize, inits: usize, seed: u64) -> KMeans {
-    let k = k.clamp(1, n.max(1));
+    if n == 0 || d == 0 {
+        return KMeans { centroids: Vec::new(), labels: Vec::new(), inertia: 0.0 };
+    }
+    let k = k.clamp(1, n);
     let mut best: Option<KMeans> = None;
     let mut rng = Rng::new(seed);
     for _ in 0..inits.max(1) {

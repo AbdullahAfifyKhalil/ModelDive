@@ -11,7 +11,13 @@ pub fn run(args: &[String]) -> Option<Result<Json>> {
     if args.first().map(String::as_str) != Some("algo") {
         return None;
     }
-    let p: Vec<&str> = args.iter().skip(1).filter(|a| !a.contains('=')).map(String::as_str).collect();
+    const KNOWN_KEYS: &[&str] = &["family=", "generator=", "size=", "seed=", "input=", "page=", "per="];
+    let p: Vec<&str> = args
+        .iter()
+        .skip(1)
+        .filter(|a| !KNOWN_KEYS.iter().any(|k| a.starts_with(k)))
+        .map(String::as_str)
+        .collect();
     let usage = "usage: modeldive algo [list [QUERY] [family=] | table | show ID | run ID [generator=] [size=] [seed=] [input=JSON] [trace] | race ID | scaling ID [generator=] | add FILE.json | catalog [QUERY] [page=] [per=] | import FILE.algocat | rooms | catalog-bench [N]]";
     let reg = algos::registry();
     let entry = |i: usize| -> Result<modeldive_analysis::algo::Entry> {

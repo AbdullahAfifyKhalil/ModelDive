@@ -26,6 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Assert native/Cargo.toml workspace version == Git tag
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
@@ -43,12 +45,42 @@ jobs:
           fi
           echo "Verified tag ${TAG} matches native/Cargo.toml workspace version ${CARGO_VERSION}"
 
+  verify-tests:
+    name: Release gate tests & clippy (${{ matrix.os }})
+    needs: [verify-version]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: native
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - name: Linux system libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev
+      - name: Run release tests and clippy
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: |
+          cargo test --release --workspace
+          cargo clippy --release --workspace --all-targets -- -D warnings
+
   macos:
     name: macOS Universal (.dmg)
     needs: [verify-version]
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Rust toolchain (Apple Silicon + Intel)
         run: |
           rustup toolchain install stable --profile minimal
@@ -189,6 +221,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Rust toolchain & WiX v4
         shell: pwsh
         run: |
@@ -271,6 +305,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Rust toolchain, X11 headers & pinned appimagetool
         run: |
           set -euo pipefail
@@ -350,13 +386,17 @@ jobs:
 
   publish:
     name: Publish GitHub Release
-    needs: [verify-version, macos, windows, linux]
+    needs: [verify-version, verify-tests, macos, windows, linux]
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Pre-publish version-sync assertion
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
@@ -374,6 +414,10 @@ jobs:
       - name: Generate SHA-256 checksums
         working-directory: dist
         run: sha256sum * > SHA256SUMS.txt
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*
       - name: Render stamped Homebrew Cask & Winget manifests
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
@@ -443,8 +487,8 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" dist/* release-assets/* --clobber
-            gh release edit "${TAG}" --title "ModelDive ${TAG}" --notes-file release-notes.md
+            echo "::error::Release ${TAG} already exists; refusing to overwrite published release assets."
+            exit 1
           else
             gh release create "${TAG}" dist/* release-assets/* \
               --title "ModelDive ${TAG}" \

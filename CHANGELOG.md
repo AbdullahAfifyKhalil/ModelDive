@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-20
+
+### Persistent Metal GPU Shaders, 18 MB Smaller Binary, OpenAI `/v1/embeddings` + Tools & Deep Security Hardening
+
+- **Persistent Metal GPU Weight Residency & Fused Compute Shaders**: Added persistent `MTLBuffer` weight residency (`4 GiB` resident budget, freed on drop) with fused `simd_sum` Metal compute shaders for `F32`, `F16`, `BF16`, `Q8_0`, and `Q4_0` covering both single-token decode (`m = 1`) and multi-token prefill; replaced per-layer OS thread spawning in CPU prefill with lock-free `AtomicUsize` work-stealing `pool::run`, and upgraded attention `Q·Kᵀ` to SIMD `dot_f32`.
+- **18 MB Smaller Binary (Zero-Dependency LZ4 i18n Compression)**: Added `studio/build.rs` to deduplicate all 11,280 English i18n keys across 24 locales and LZ4-compress the embedded translation tables (26.8 MB → 8.8 MB), trimming the release binary by ~22% while keeping all 92 views, bioinformatics, WebXR, 1,041 algorithms, and 25 languages compiled in by default.
+- **OpenAI `/v1/embeddings` & Tool Calling**: Added `POST /v1/embeddings` (mean-pooled, L2-normalized final-layer hidden-state embeddings) and OpenAI `tools` support (`<tool_call>` schema injection & `message.tool_calls` extraction), plus `429 Retry-After` backpressure on busy inference routes.
+- **Security & Trust Boundary Hardening**: Closed read-only API token → XR `pair_code` privilege escalation, made LAN WebXR fail closed when HTTPS fails, added `nameConstraints` (`pathlen:0`) to the local XR CA, added 30-day TTL and immediate WS revocation checks for paired headsets, narrowed XR CSP to `connect-src 'self'`, made HTTP `/v1` preflight fail closed, blocked `<settings>/plugins/`, `~/.gitconfig`, and autostart/systemd paths, pinned vetted IPv4/IPv6 addresses in `curl --resolve` to prevent DNS rebinding TOCTOU, and added optional Apple Developer Team ID enforcement in the macOS updater.
+- **Parser, Math, UI & Release Supply-Chain Fixes**: Added cycle/recursion/memory/overflow guards across PyTorch pickle (`iterative Drop`), `.h5ad`, BAM/BAI, CRAM, PNG (`inflate_max`), Flax, tokenizer regex, LaTeX (`math_tex`), and the algorithm DSL; fixed 3-D t-SNE Student-t KL gradient, `CacheGuard` sliding-window/recurrent rollback, BLAS worker panic propagation, Jacobi eigenvector skip, ObjC `BOOL` FFI soundness, Home screen 120 Hz idle CPU burn (`next_wake`), and per-view `catch_unwind` crash isolation; gated `release.yml` on full 3-OS tests + clippy with `ref` checkout pinning, immutable tags, and GitHub build provenance attestations.
+
 ## [0.3.4] - 2026-12-14
 
 ### Back/Forward Navigation, App-Wide Undo/Redo, Saved History & GPU/ANE/NPU/TPU Cores

@@ -79,6 +79,8 @@ pub struct Linear {
     pub bias: Option<Vec<f32>>,
     /// The tensor this matrix was loaded from (for activation taps such as importance matrices).
     pub tag: Option<std::sync::Arc<str>>,
+    /// Lazily uploaded persistent GPU buffer (Metal resident weight cache, freed on Drop).
+    gpu: std::sync::OnceLock<Option<crate::gpu::ResidentWeights>>,
 }
 
 /// An activation tap: called with (tensor name, input rows, token count) before every product
@@ -186,7 +188,7 @@ fn widen_owned(half: &[u16], bf16: bool) -> Vec<f32> {
 const FUSED_TOKENS: usize = 4;
 
 #[inline]
-fn dot_f32(x: &[f32], w: &[f32]) -> f32 {
+pub(crate) fn dot_f32(x: &[f32], w: &[f32]) -> f32 {
     #[cfg(target_arch = "aarch64")]
     unsafe {
         return dot_f32_neon(x, w);
@@ -763,10 +765,13 @@ impl Linear {
         if !cols.is_multiple_of(per as u64) {
             return None;
         }
-        let row_bytes = (cols / per as u64 * bytes as u64) as usize;
-        let offset = whole.offset + first as usize * row_bytes;
-        let len = rows as usize * row_bytes;
-        (offset + len <= whole.offset + whole.len).then(|| Store::Quant(Blocks::Mapped(modeldive_core::map::Mapped { mapping: whole.mapping, offset, len }), type_id))
+        let row_bytes = usize::try_from((cols / per as u64).checked_mul(bytes as u64)?).ok()?;
+        let first_bytes = usize::try_from(first).ok()?.checked_mul(row_bytes)?;
+        let offset = whole.offset.checked_add(first_bytes)?;
+        let len = usize::try_from(rows).ok()?.checked_mul(row_bytes)?;
+        let end = offset.checked_add(len)?;
+        let whole_end = whole.offset.checked_add(whole.len)?;
+        (end <= whole_end).then(|| Store::Quant(Blocks::Mapped(modeldive_core::map::Mapped { mapping: whole.mapping, offset, len }), type_id))
     }
 
     /// 16-bit weights mapped from the file, when the format allows it.
@@ -775,9 +780,12 @@ impl Linear {
             return None;
         }
         let whole = source.mapped(name)?;
-        let offset = whole.offset + (start * 2) as usize;
-        let len = (count * 2) as usize;
-        if offset + len > whole.offset + whole.len {
+        let start_bytes = usize::try_from(start.checked_mul(2)?).ok()?;
+        let offset = whole.offset.checked_add(start_bytes)?;
+        let len = usize::try_from(count.checked_mul(2)?).ok()?;
+        let end = offset.checked_add(len)?;
+        let whole_end = whole.offset.checked_add(whole.len)?;
+        if end > whole_end {
             return None;
         }
         let part = modeldive_core::map::Mapped { mapping: whole.mapping, offset, len };
@@ -814,7 +822,7 @@ impl Linear {
             Some(b) if source.info(b).is_ok() => Some(source.read_range(b, 0, rows)?),
             _ => None,
         };
-        Ok(Linear { rows: rows as usize, cols: cols as usize, store, bias, tag: Some(name.into()) })
+        Ok(Linear { rows: rows as usize, cols: cols as usize, store, bias, tag: Some(name.into()), gpu: std::sync::OnceLock::new() })
     }
 
     fn forward_fused(&self, x: &[f32], tokens: usize) -> Vec<f32> {
@@ -888,7 +896,7 @@ impl Linear {
         let half = matches!(info.dtype.as_str(), "bfloat16" | "float16");
         if !transposed {
             if let Some(store) = Linear::try_quant(source, name, part.unwrap_or(0) * rows, rows, cols) {
-                return Ok(Linear { rows: rows as usize, cols: cols as usize, store, bias: None, tag });
+                return Ok(Linear { rows: rows as usize, cols: cols as usize, store, bias: None, tag, gpu: std::sync::OnceLock::new() });
             }
         }
         let mapped = if half && !transposed { Linear::try_map(source, name, start, rows * cols, info.dtype == "bfloat16") } else { None };
@@ -902,7 +910,7 @@ impl Linear {
         };
         let (rows, cols) = (rows as usize, cols as usize);
         if !transposed {
-            return Ok(Linear { rows, cols, store, bias: None, tag });
+            return Ok(Linear { rows, cols, store, bias: None, tag, gpu: std::sync::OnceLock::new() });
         }
         fn turn<T: Copy + Default>(v: &[T], rows: usize, cols: usize) -> Vec<T> {
             let mut out = vec![T::default(); v.len()];
@@ -918,7 +926,7 @@ impl Linear {
             Store::Half(v, bf) => Store::Half(turn(&v, rows, cols), bf),
             Store::Mapped(..) | Store::Quant(..) => unreachable!("transposed weights are copied"),
         };
-        Ok(Linear { rows: cols, cols: rows, store, bias: None, tag })
+        Ok(Linear { rows: cols, cols: rows, store, bias: None, tag, gpu: std::sync::OnceLock::new() })
     }
 
     /// A new matrix made of the given (start, length) row ranges, in order.
@@ -938,7 +946,7 @@ impl Linear {
                 if contiguous && !ranges.is_empty() {
                     if let Blocks::Mapped(m) = b {
                         let offset = m.offset + ranges[0].0 * rb;
-                        return Linear { rows, cols, store: Store::Quant(Blocks::Mapped(modeldive_core::map::Mapped { mapping: m.mapping.clone(), offset, len: rows * rb }), *t), bias: self.bias.as_ref().map(|bb| ranges.iter().flat_map(|&(s, n)| bb[s..s + n].iter().copied()).collect()), tag: self.tag.clone() };
+                        return Linear { rows, cols, store: Store::Quant(Blocks::Mapped(modeldive_core::map::Mapped { mapping: m.mapping.clone(), offset, len: rows * rb }), *t), bias: self.bias.as_ref().map(|bb| ranges.iter().flat_map(|&(s, n)| bb[s..s + n].iter().copied()).collect()), tag: self.tag.clone(), gpu: std::sync::OnceLock::new() };
                     }
                 }
                 Store::Quant(Blocks::Owned(ranges.iter().flat_map(|&(s, n)| data[s * rb..(s + n) * rb].iter().copied()).collect()), *t)
@@ -950,7 +958,7 @@ impl Linear {
             },
         };
         let bias = self.bias.as_ref().map(|b| ranges.iter().flat_map(|&(s, n)| b[s..s + n].iter().copied()).collect());
-        Linear { rows, cols, store, bias, tag: self.tag.clone() }
+        Linear { rows, cols, store, bias, tag: self.tag.clone(), gpu: std::sync::OnceLock::new() }
     }
 
     pub fn with_bias(mut self, bias: Option<Vec<f32>>) -> Linear {
@@ -968,7 +976,7 @@ impl Linear {
     pub fn from_f32(rows: usize, cols: usize, data: Vec<f32>) -> Linear {
         let expected = rows.checked_mul(cols).expect("Linear dimensions overflow");
         assert_eq!(data.len(), expected, "Linear::from_f32 data length {} does not match {} × {}", data.len(), rows, cols);
-        Linear { rows, cols, store: Store::F32(data), bias: None, tag: None }
+        Linear { rows, cols, store: Store::F32(data), bias: None, tag: None, gpu: std::sync::OnceLock::new() }
     }
 
     /// Bytes held in memory (mapped weights count nothing until read).
@@ -1078,7 +1086,7 @@ impl Linear {
     pub fn forward(&self, x: &[f32], tokens: usize) -> Vec<f32> {
         let mut y = self.forward_base(x, tokens);
         if LORA_ON.load(std::sync::atomic::Ordering::Relaxed) {
-            let delta = LORA.read().unwrap().as_ref().and_then(|m| m.get(&self.key()).cloned());
+            let delta = LORA.read().unwrap_or_else(|e| e.into_inner()).as_ref().and_then(|m| m.get(&self.key()).cloned());
             if let Some(d) = delta {
                 d.apply(x, tokens, self.cols, self.rows, &mut y);
             }
@@ -1093,7 +1101,7 @@ impl Linear {
         let y_req = tokens.checked_mul(rows).expect("Linear output dimensions overflow");
         assert_eq!(x.len(), x_req, "input does not fit the matrix ({} rows × {} cols, {} tokens)", rows, cols, tokens);
         if TAP_ON.load(std::sync::atomic::Ordering::Relaxed) {
-            if let (Some(tag), Some(tap)) = (&self.tag, TAP.read().unwrap().clone()) {
+            if let (Some(tag), Some(tap)) = (&self.tag, TAP.read().unwrap_or_else(|e| e.into_inner()).clone()) {
                 tap(tag, x, tokens);
             }
         }
@@ -1110,6 +1118,37 @@ impl Linear {
                 }
             }
             return y;
+        }
+        // Persistent Metal GPU path for large layers (supports F32, F16, BF16, Q8_0, Q4_0 for
+        // BOTH single-token decode m=1 and multi-token prefill, with zero per-call weight uploads).
+        if rows.saturating_mul(cols) >= 131_072 && !crate::pool::in_parallel() {
+            let resident = self.gpu.get_or_init(|| match self.view() {
+                View::F32(w) => {
+                    let bytes = unsafe { std::slice::from_raw_parts(w.as_ptr() as *const u8, w.len() * 4) };
+                    crate::gpu::upload_weights(bytes, crate::gpu::WeightKind::F32)
+                }
+                View::Half(w, bf) => {
+                    let bytes = unsafe { std::slice::from_raw_parts(w.as_ptr() as *const u8, w.len() * 2) };
+                    let kind = if bf { crate::gpu::WeightKind::BF16 } else { crate::gpu::WeightKind::F16 };
+                    crate::gpu::upload_weights(bytes, kind)
+                }
+                View::Quant(data, 8, _) if cols.is_multiple_of(32) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q8_0),
+                View::Quant(data, 2, _) if cols.is_multiple_of(32) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q4_0),
+                _ => None,
+            });
+            if let Some(rw) = resident.as_ref() {
+                let mut y = vec![0f32; y_req];
+                if crate::gpu::matmul_resident(tokens, rows, cols, x, rw, &mut y) {
+                    if let Some(b) = &self.bias {
+                        for t in 0..tokens {
+                            for (v, bb) in y[t * rows..(t + 1) * rows].iter_mut().zip(b) {
+                                *v += bb;
+                            }
+                        }
+                    }
+                    return y;
+                }
+            }
         }
         let direct = match self.view() {
             View::Quant(_, t, _) if quant_dot(t) => 32,
@@ -1134,59 +1173,44 @@ impl Linear {
         let mut y = vec![0f32; y_req];
         let tiles = rows.div_ceil(TILE);
         let workers = threads().clamp(1, tiles);
-        // Each worker produces whole tiles into its own buffer; results are scattered afterwards.
         let per_worker = tiles.div_ceil(workers);
-        let parts: Vec<(usize, Vec<f32>)> = std::thread::scope(|s| {
-            let handles: Vec<_> = (0..workers)
-                .map(|w| {
-                    s.spawn(move || {
-                        let first_tile = w * per_worker;
-                        let last_tile = ((w + 1) * per_worker).min(tiles);
-                        let first_row = first_tile * TILE;
-                        let last_row = (last_tile * TILE).min(rows);
-                        if first_row >= last_row {
-                            return (first_row, Vec::new());
-                        }
-                        let count = last_row - first_row;
-                        let mut out = vec![0f32; tokens * count];
-                        let mut wide = vec![0f32; TILE * cols];
-                        let mut tile_out = vec![0f32; tokens * TILE];
-                        let mut scratch = Vec::new();
-                        let mut r = first_row;
-                        while r < last_row {
-                            let n = TILE.min(last_row - r);
-                            let w_rows: &[f32] = match self.view() {
-                                View::F32(v) => &v[r * cols..(r + n) * cols],
-                                View::Half(v, bf) => {
-                                    widen(&v[r * cols..(r + n) * cols], bf, &mut wide[..n * cols]);
-                                    &wide[..n * cols]
-                                }
-                                View::Quant(data, t, rb) => {
-                                    decode_rows(data, t, rb, r, n, &mut scratch, &mut wide[..n * cols]);
-                                    &wide[..n * cols]
-                                }
-                            };
-                            tile_product_cpu(x, tokens, w_rows, n, cols, &mut tile_out[..tokens * n]);
-                            for t in 0..tokens {
-                                out[t * count + (r - first_row)..t * count + (r - first_row) + n].copy_from_slice(&tile_out[t * n..(t + 1) * n]);
-                            }
-                            r += n;
-                        }
-                        (first_row, out)
-                    })
-                })
-                .collect();
-            handles.into_iter().map(|h| h.join().unwrap()).collect()
+        let y_ptr = SharedOut(y.as_mut_ptr());
+        crate::pool::run(workers, |w| {
+            let y_ptr = &y_ptr;
+            let first_tile = w * per_worker;
+            let last_tile = ((w + 1) * per_worker).min(tiles);
+            let first_row = first_tile * TILE;
+            let last_row = (last_tile * TILE).min(rows);
+            if first_row >= last_row {
+                return;
+            }
+            let mut wide = vec![0f32; TILE * cols];
+            let mut tile_out = vec![0f32; tokens * TILE];
+            let mut scratch = Vec::new();
+            let mut r = first_row;
+            while r < last_row {
+                let n = TILE.min(last_row - r);
+                let w_rows: &[f32] = match self.view() {
+                    View::F32(v) => &v[r * cols..(r + n) * cols],
+                    View::Half(v, bf) => {
+                        widen(&v[r * cols..(r + n) * cols], bf, &mut wide[..n * cols]);
+                        &wide[..n * cols]
+                    }
+                    View::Quant(data, t, rb) => {
+                        decode_rows(data, t, rb, r, n, &mut scratch, &mut wide[..n * cols]);
+                        &wide[..n * cols]
+                    }
+                };
+                tile_product_cpu(x, tokens, w_rows, n, cols, &mut tile_out[..tokens * n]);
+                for t in 0..tokens {
+                    // SAFETY: each worker owns disjoint row range `first_row..last_row` across all `t`.
+                    unsafe {
+                        std::ptr::copy_nonoverlapping(tile_out.as_ptr().add(t * n), y_ptr.0.add(t * rows + r), n);
+                    }
+                }
+                r += n;
+            }
         });
-        for (first_row, out) in parts {
-            if out.is_empty() {
-                continue;
-            }
-            let count = out.len() / tokens;
-            for t in 0..tokens {
-                y[t * rows + first_row..t * rows + first_row + count].copy_from_slice(&out[t * count..(t + 1) * count]);
-            }
-        }
         if let Some(b) = &self.bias {
             for t in 0..tokens {
                 for (v, bb) in y[t * rows..(t + 1) * rows].iter_mut().zip(b) {

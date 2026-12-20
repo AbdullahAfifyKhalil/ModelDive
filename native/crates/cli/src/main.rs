@@ -934,8 +934,8 @@ fn run(args: &[String]) -> Result<Json> {
                 let p = modeldive_studio::jobs::Progress::default();
                 let each = |s: &modeldive_studio::bench::Sample| eprintln!("{:.1} | {} | got {} | ref {}", s.score, s.prompt.chars().take(50).collect::<String>().replace('\n', " "), s.got.chars().take(80).collect::<String>(), s.expected.chars().take(80).collect::<String>());
                 let run = modeldive_studio::bench_t2t::run(&m, &suite, n, &p, &each).map_err(modeldive_core::Error::new)?;
-                if !from.is_empty() {
-                    // Write hypotheses and references (one per line) for checking against sacreBLEU / rouge-score.
+                if !from.is_empty() && from != "hf" {
+                    // Write hypotheses and references (one per line) only when an explicit dump prefix is given.
                     let line = |t: &str| t.replace('\n', " ");
                     std::fs::write(format!("{from}.hyp"), run.samples.iter().map(|s| line(&s.got)).collect::<Vec<_>>().join("\n"))?;
                     std::fs::write(format!("{from}.ref"), run.samples.iter().map(|s| line(&s.expected)).collect::<Vec<_>>().join("\n"))?;

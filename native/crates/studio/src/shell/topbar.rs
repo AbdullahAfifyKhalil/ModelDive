@@ -429,16 +429,14 @@ impl Studio {
             exclude.push(mode_r);
 
             if advanced {
-                // 5. Unified framed utility pill: [Split | Import | Export] with crisp vector icons.
+                // 5. Unified utility pill: [Split | Export] (Open… handles all local file & bundle imports; ⇧⌘I opens Import directly).
                 let show_split = r.w >= 960.0 && (!self.showing_welcome || self.ctx.model.is_some());
                 let sp_txt = lang::tr_s("Split");
-                let imp_txt = lang::tr_s("Import");
                 let exp_txt = lang::tr_s("Export");
                 let sp_full_w = (12.0 + 5.0 + ui.text_width(sp_txt, 12.0, Font::Medium) + 18.0).max(66.0);
-                let imp_full_w = (12.0 + 5.0 + ui.text_width(imp_txt, 12.0, Font::Medium) + 18.0).max(66.0);
                 let exp_full_w = (12.0 + 5.0 + ui.text_width(exp_txt, 12.0, Font::Medium) + 18.0).max(66.0);
-                let full_group_w = (if show_split { sp_full_w } else { 0.0 }) + imp_full_w + exp_full_w;
-                let compact_group_w = (if show_split { 32.0 } else { 0.0 }) + 32.0 + 32.0;
+                let full_group_w = (if show_split { sp_full_w } else { 0.0 }) + exp_full_w;
+                let compact_group_w = (if show_split { 32.0 } else { 0.0 }) + 32.0;
                 let model_margin = if self.ctx.model.is_some() { 180.0 } else { 36.0 };
                 let compact_tools = rest_next.w < full_group_w + 20.0 + model_margin;
 
@@ -449,9 +447,8 @@ impl Studio {
                     rest_next = r_after_div;
 
                     let sp_w = if show_split { if compact_tools { 32.0 } else { sp_full_w } } else { 0.0 };
-                    let imp_w = if compact_tools { 32.0 } else { imp_full_w };
                     let exp_w = if compact_tools { 32.0 } else { exp_full_w };
-                    let group_w = sp_w + imp_w + exp_w;
+                    let group_w = sp_w + exp_w;
                     let (grp_slot, r_after_grp) = ui.trail(rest_next, group_w + 6.0);
                     let grp_r = Rect::new(if ui.state.rtl { grp_slot.x + 6.0 } else { grp_slot.x }, ctrl_y, group_w, ctrl_h);
                     ui.canvas.fill_round_rect(grp_r, 8.0, t.inset);
@@ -498,38 +495,7 @@ impl Studio {
                         ui.canvas.fill_rect(sep, t.border.with_alpha(0.65));
                     }
 
-                    // Import segment
-                    let imp_r = ui.at(grp_r, lead_dx, imp_w, grp_r.y, grp_r.h);
-                    lead_dx += imp_w;
-                    let imp_on = self.port.open && self.port.active_tab() == super::port::Tab::Import;
-                    let imp_hov = ui.hover(imp_r);
-                    if imp_hov || imp_on {
-                        ui.canvas.fill_round_rect(imp_r.pad(2.0, 2.0, 2.0, 2.0), 6.0, if imp_on { t.series.with_alpha(0.16) } else { t.wash });
-                    }
-                    if imp_hov {
-                        ui.set_cursor(Cursor::Hand);
-                    }
-                    let imp_col = if imp_on { t.series_strong } else if imp_hov { t.ink } else { t.ink2 };
-                    if compact_tools {
-                        draw_tray_arrow(ui, Rect::new(imp_r.x + (imp_r.w - 12.0) * 0.5, imp_r.y + (imp_r.h - 12.0) * 0.5, 12.0, 12.0), false, imp_col);
-                    } else {
-                        let tw = ui.text_width(imp_txt, 12.0, Font::Medium);
-                        let dx = ((imp_r.w - (12.0 + 5.0 + tw)) * 0.5).max(8.0);
-                        draw_tray_arrow(ui, ui.at(imp_r, dx, 12.0, imp_r.y + (imp_r.h - 12.0) * 0.5, 12.0), false, imp_col);
-                        ui.label(ui.at(imp_r, dx + 17.0, tw + 2.0, imp_r.y, imp_r.h), imp_txt, 12.0, Font::Medium, imp_col);
-                    }
-                    let imp_tip = lang::shortcuts(lang::tr_s("Import workspace bundle, model, notes or recipes (⇧⌘I)"));
-                    if imp_hov {
-                        ui.tooltip(imp_r, imp_tip.clone());
-                    }
-                    if ui.clicked(imp_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, imp_r, &imp_tip, imp_on) {
-                        self.close_overlays();
-                        self.port.show(super::port::Tab::Import);
-                    }
-                    let sep2 = ui.at(grp_r, lead_dx, 1.0, grp_r.y + 6.0, grp_r.h - 12.0);
-                    ui.canvas.fill_rect(sep2, t.border.with_alpha(0.65));
-
-                    // Export segment
+                    // Export segment (context-aware reports, model export, and workspace backup)
                     let exp_r = ui.at(grp_r, lead_dx, exp_w, grp_r.y, grp_r.h);
                     let exp_on = self.port.open && self.port.active_tab() == super::port::Tab::Export;
                     let exp_hov = ui.hover(exp_r);

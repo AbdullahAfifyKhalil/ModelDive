@@ -1076,17 +1076,113 @@ fn run_tool(c: &Call, snap: &Snapshot) -> String {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Context-window budget trimming & transient HTTP retry helpers
+
+const LOCAL_HISTORY_BUDGET_CHARS: usize = 14_000;
+const REMOTE_HISTORY_BUDGET_CHARS: usize = 96_000;
+const ANTHROPIC_STABLE_VERSION: &str = "2023-06-01";
+
+fn turn_chars(t: &Turn) -> usize {
+    match t {
+        Turn::User { text, .. } => text.len() + 16,
+        Turn::Assistant { text, calls } => text.len() + calls.iter().map(|c| c.name.len() + c.args.to_compact().len() + 24).sum::<usize>() + 16,
+        Turn::Tool { content, .. } => content.len() + 16,
+    }
+}
+
+/// Keep conversation history within `max_chars` without ever splitting an `Assistant { calls }`
+/// turn from its immediately following `Turn::Tool` responses. Always preserves the latest turns
+/// and, when possible, the opening user question; shrinks oversized older tool outputs first.
+fn compact_history(history: &[Turn], max_chars: usize, old_tool_cap: usize) -> Vec<Turn> {
+    if history.is_empty() {
+        return Vec::new();
+    }
+    let mut out: Vec<Turn> = history.to_vec();
+    let total: usize = out.iter().map(turn_chars).sum();
+    if total <= max_chars {
+        return out;
+    }
+    // Pass 1: truncate older tool results (keep the last 4 turns untouched for immediate context).
+    let keep_recent = out.len().saturating_sub(4);
+    for t in &mut out[..keep_recent] {
+        if let Turn::Tool { content, .. } = t {
+            if content.chars().count() > old_tool_cap {
+                let mut trimmed: String = content.chars().take(old_tool_cap).collect();
+                trimmed.push_str(" … [truncated for context budget]");
+                *content = trimmed;
+            }
+        }
+    }
+    if out.iter().map(turn_chars).sum::<usize>() <= max_chars {
+        return out;
+    }
+    // Pass 2: group into atomic exchange blocks so an Assistant(calls) + its Tool replies are never split.
+    let mut groups: Vec<Vec<Turn>> = Vec::new();
+    let mut i = 0;
+    while i < out.len() {
+        let mut g = vec![out[i].clone()];
+        if matches!(&out[i], Turn::Assistant { calls, .. } if !calls.is_empty()) {
+            while i + 1 < out.len() && matches!(&out[i + 1], Turn::Tool { .. }) {
+                i += 1;
+                g.push(out[i].clone());
+            }
+        }
+        groups.push(g);
+        i += 1;
+    }
+    // Keep the most recent groups (and the opening user group if it fits).
+    let mut kept_rev: Vec<Vec<Turn>> = Vec::new();
+    let mut used = 0usize;
+    let first_cost = groups.first().map(|g| g.iter().map(turn_chars).sum::<usize>()).unwrap_or(0);
+    let reserve_first = groups.len() > 1 && matches!(groups[0].first(), Some(Turn::User { .. })) && first_cost < max_chars / 3;
+    let budget = if reserve_first { max_chars.saturating_sub(first_cost) } else { max_chars };
+    for g in groups.iter().skip(usize::from(reserve_first)).rev() {
+        let c: usize = g.iter().map(turn_chars).sum();
+        if !kept_rev.is_empty() && used + c > budget {
+            break;
+        }
+        used += c;
+        kept_rev.push(g.clone());
+    }
+    let mut compacted = Vec::new();
+    if reserve_first {
+        compacted.extend(groups[0].clone());
+    }
+    for g in kept_rev.into_iter().rev() {
+        compacted.extend(g);
+    }
+    compacted
+}
+
+/// True when a provider error message indicates a transient rate-limit or gateway failure
+/// worth retrying with short backoff.
+fn is_transient_http_err(err: &str) -> bool {
+    let low = err.to_ascii_lowercase();
+    low.contains("429")
+        || low.contains("502")
+        || low.contains("503")
+        || low.contains("504")
+        || low.contains("529")
+        || low.contains("rate limit")
+        || low.contains("too many requests")
+        || low.contains("overloaded")
+        || low.contains("temporarily unavailable")
+}
+
+// ---------------------------------------------------------------------------------------------
 // Talking to the providers
 
 fn run_local(engine: Option<Arc<Engine>>, system: &str, tools: &Json, mut history: Vec<Turn>, send: &dyn Fn(Event) -> bool, progress: &crate::jobs::Progress) -> Result<(), String> {
     let e = engine.ok_or(&tr("The open model's engine is still loading; try again in a moment."))?;
     let tools: Vec<Json> = tools.as_array().map(|a| a.to_vec()).unwrap_or_default();
-    let system: String = system.chars().take(4000).collect::<String>() + &local_tools::system_block(&tools);
+    let system_with_tools: String = system.chars().take(4000).collect::<String>() + &local_tools::system_block(&tools);
     let stop = crate::views::run::stop_tokens(&e);
+    let mut hit_round_cap = false;
     for round in 0..4 {
         progress.set(round as f32 / 4.0, trf("Asking {} (step {})", &[&tr("the open model"), &(round + 1)]));
-        let mut messages = vec![Message { role: "system".into(), content: system.clone() }];
-        for t in &history {
+        let view_history = compact_history(&history, LOCAL_HISTORY_BUDGET_CHARS, 500);
+        let mut messages = vec![Message { role: "system".into(), content: system_with_tools.clone() }];
+        for t in &view_history {
             match t {
                 Turn::User { text, images } => {
                     let mut content = text.clone();
@@ -1166,6 +1262,14 @@ fn run_local(engine: Option<Arc<Engine>>, system: &str, tools: &Json, mut histor
             history.push(Turn::Tool { id: c.id.clone(), content: content.chars().take(1500).collect() });
         }
         send(Event::Text("\n\n".into()));
+        if round == 3 {
+            hit_round_cap = true;
+        }
+    }
+    if hit_round_cap && !progress.cancelled() {
+        let note = "Reached the local 4-step tool limit — send another message to continue from these results.";
+        let _ = send(Event::Text(format!("\n\n_{note}_")));
+        history.push(Turn::Assistant { text: note.into(), calls: Vec::new() });
     }
     send(Event::Done(history));
     Ok(())
@@ -1214,12 +1318,11 @@ fn run_remote_tracked(p: &Provider, key: &str, system: &str, tools: &Json, mut h
     if !local && (modeldive_core::remote::offline() || std::env::var_os("MODELDIVE_OFFLINE").is_some()) {
         return Err(trf("Working offline: {} was not asked. Turn off offline mode, or use the open model or a server on this computer.", &[&p.name]));
     }
+    let mut hit_round_cap = false;
     for round in 0..10 {
         progress.set(round as f32 / 10.0, trf("Asking {} (step {})", &[&p.name, &(round + 1)]));
-        let (text, calls) = match p.kind {
-            ApiKind::Anthropic => anthropic_round(p, key, system, tools, &history, send, progress, in_flight)?,
-            _ => openai_round(p, key, system, tools, &history, send, progress, in_flight)?,
-        };
+        let view_history = compact_history(&history, REMOTE_HISTORY_BUDGET_CHARS, 2_000);
+        let (text, calls) = run_remote_round_with_retry(p, key, system, tools, &view_history, send, progress, in_flight)?;
         if progress.cancelled() {
             return Ok(());
         }
@@ -1240,9 +1343,59 @@ fn run_remote_tracked(p: &Provider, key: &str, system: &str, tools: &Json, mut h
             history.push(Turn::Tool { id: c.id.clone(), content });
         }
         send(Event::Text("\n\n".into()));
+        if round == 9 {
+            hit_round_cap = true;
+        }
+    }
+    // Final wrap-up synthesis with tools disabled so multi-step investigations never cut off silently.
+    if hit_round_cap && !progress.cancelled() {
+        let no_tools = Json::Array(Vec::new());
+        let wrap_sys = format!("{system}\n\n[Tool step limit reached: summarize what you found so far clearly and concisely, and note any remaining follow-up the user can ask for.]");
+        let view_history = compact_history(&history, REMOTE_HISTORY_BUDGET_CHARS, 2_000);
+        if let Ok((text, _)) = run_remote_round_with_retry(p, key, &wrap_sys, &no_tools, &view_history, send, progress, in_flight) {
+            if !text.trim().is_empty() {
+                history.push(Turn::Assistant { text, calls: Vec::new() });
+            }
+        }
     }
     send(Event::Done(history));
     Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_remote_round_with_retry(
+    p: &Provider,
+    key: &str,
+    system: &str,
+    tools: &Json,
+    history: &[Turn],
+    send: &dyn Fn(Event) -> bool,
+    progress: &crate::jobs::Progress,
+    in_flight: &Arc<std::sync::Mutex<(Usage, bool)>>,
+) -> Result<(String, Vec<Call>), String> {
+    let delays_ms = [600u64, 1500u64];
+    for attempt in 0..=delays_ms.len() {
+        let res = match p.kind {
+            ApiKind::Anthropic => {
+                let first = anthropic_round_ver(p, key, system, tools, history, send, progress, in_flight, ANTHROPIC_VERSION);
+                match first {
+                    Err(ref e) if e.contains("400") && e.to_ascii_lowercase().contains("version") && ANTHROPIC_VERSION != ANTHROPIC_STABLE_VERSION => {
+                        anthropic_round_ver(p, key, system, tools, history, send, progress, in_flight, ANTHROPIC_STABLE_VERSION)
+                    }
+                    other => other,
+                }
+            }
+            _ => openai_round(p, key, system, tools, history, send, progress, in_flight),
+        };
+        match res {
+            Ok(ok) => return Ok(ok),
+            Err(e) if attempt < delays_ms.len() && !progress.cancelled() && is_transient_http_err(&e) => {
+                std::thread::sleep(std::time::Duration::from_millis(delays_ms[attempt]));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+    unreachable!()
 }
 
 fn openai_messages(system: &str, history: &[Turn]) -> Json {
@@ -1479,6 +1632,11 @@ fn openai_round(p: &Provider, key: &str, system: &str, tools: &Json, history: &[
 
 #[allow(clippy::too_many_arguments)]
 fn anthropic_round(p: &Provider, key: &str, system: &str, tools: &Json, history: &[Turn], send: &dyn Fn(Event) -> bool, progress: &crate::jobs::Progress, in_flight: &Arc<std::sync::Mutex<(Usage, bool)>>) -> Result<(String, Vec<Call>), String> {
+    anthropic_round_ver(p, key, system, tools, history, send, progress, in_flight, ANTHROPIC_VERSION)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn anthropic_round_ver(p: &Provider, key: &str, system: &str, tools: &Json, history: &[Turn], send: &dyn Fn(Event) -> bool, progress: &crate::jobs::Progress, in_flight: &Arc<std::sync::Mutex<(Usage, bool)>>, api_version: &str) -> Result<(String, Vec<Call>), String> {
     let messages = anthropic_messages(history);
     let model = if p.model.is_empty() { "claude-sonnet-5-5".to_string() } else { p.model.clone() };
     // Prompt caching: the tool list (tens of thousands of tokens) and the system prompt are the
@@ -1512,7 +1670,7 @@ fn anthropic_round(p: &Provider, key: &str, system: &str, tools: &Json, history:
     }
     let payload = body.to_compact();
     let bytes = payload.len();
-    let req = Request::post(&format!("{}/messages", p.base_url.trim_end_matches('/')), payload).header("x-api-key", key).header("anthropic-version", ANTHROPIC_VERSION);
+    let req = Request::post(&format!("{}/messages", p.base_url.trim_end_matches('/')), payload).header("x-api-key", key).header("anthropic-version", api_version);
     let mut text = String::new();
     // Blocks by index: (kind, id, name, json so far).
     let mut blocks: Vec<(String, String, String, String)> = Vec::new();
@@ -2066,5 +2224,39 @@ mod tests {
         let tools = |b: &str| Json::parse(b).ok().and_then(|j| j.get("tools").cloned()).map(|t| t.to_compact());
         let b = bodies.lock().unwrap().clone();
         assert!(b.len() == 3 && tools(&b[0]) == tools(&b[1]) && tools(&b[1]) == tools(&b[2]));
+    }
+
+    #[test]
+    fn compact_history_keeps_tool_pairs_and_enforces_budget() {
+        let mut hist = vec![Turn::user("open question")];
+        for i in 0..8 {
+            hist.push(Turn::Assistant {
+                text: format!("step {i}"),
+                calls: vec![Call { id: format!("c{i}"), name: "view_overview".into(), args: Json::object() }],
+            });
+            hist.push(Turn::Tool { id: format!("c{i}"), content: "x".repeat(800) });
+        }
+        hist.push(Turn::user("latest follow-up"));
+        let out = compact_history(&hist, 2_500, 120);
+        // Opening user question and latest follow-up are preserved.
+        assert!(matches!(out.first(), Some(Turn::User { text, .. }) if text == "open question"));
+        assert!(matches!(out.last(), Some(Turn::User { text, .. }) if text == "latest follow-up"));
+        // Every remaining Turn::Tool is preceded by an Assistant call or another Tool (no orphaned Tool turns).
+        for w in out.windows(2) {
+            if matches!(&w[1], Turn::Tool { .. }) {
+                assert!(matches!(&w[0], Turn::Assistant { calls, .. } if !calls.is_empty()) || matches!(&w[0], Turn::Tool { .. }));
+            }
+        }
+        let total: usize = out.iter().map(turn_chars).sum();
+        assert!(total <= 2_600, "compacted history still too large: {total}");
+    }
+
+    #[test]
+    fn transient_http_err_classifier() {
+        assert!(is_transient_http_err("HTTP 429: Too Many Requests"));
+        assert!(is_transient_http_err("HTTP 503: service temporarily unavailable"));
+        assert!(is_transient_http_err("529 overloaded"));
+        assert!(!is_transient_http_err("HTTP 401: invalid API key"));
+        assert!(!is_transient_http_err("HTTP 400: invalid model"));
     }
 }

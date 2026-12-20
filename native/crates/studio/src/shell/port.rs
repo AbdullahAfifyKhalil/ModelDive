@@ -654,46 +654,14 @@ impl Port {
         let mut close_now = false;
 
         ui.scroll(id("port-export-scroll"), body, |ui, area| {
-            // Top section: Portable Workspace Bundle card.
-            let card = Rect::new(area.x, area.y, area.w, 146.0);
-            ui.canvas.fill_round_rect(card, 8.0, t.page);
-            ui.canvas.stroke_round_rect(card, 8.0, 1.0, t.series.with_alpha(0.35));
+            // 1. Context-aware top section: export the active model, research report, or recordings first.
+            let ctx_title = match &ctx.model {
+                Some(m) => format!("{}  ·  {}", tr("Quick single-item exports"), m.name()),
+                None => tr("Quick single-item exports"),
+            };
+            ui.label(ui.at(area, 0.0, area.w, area.y, 18.0), &ctx_title, 12.0, Font::Bold, t.ink2);
 
-            let exp_lbl = tr("Export bundle…");
-            let exp_w = (ui.text_width(&exp_lbl, 13.0, Font::Medium) + 28.0).clamp(142.0, 200.0);
-            let txt_w = (card.w - exp_w - 36.0).max(120.0);
-            ui.label(ui.at(card, 16.0, txt_w, card.y + 12.0, 20.0), &tr("Workspace Bundle (.modeldive.json)"), 14.5, Font::Bold, t.ink);
-            ui.paragraph(
-                ui.at(card, 16.0, txt_w, card.y + 34.0, 34.0),
-                &tr("Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included."),
-                12.0,
-                Font::Regular,
-                t.ink2,
-            );
-
-            let any_selected = opts.settings || opts.notes || opts.sessions || opts.recipes;
-            let exp_r = ui.at(card, card.w - exp_w - 16.0, exp_w, card.y + 16.0, 34.0);
-            if ui.button_enabled(exp_r, &exp_lbl, ButtonKind::Primary, any_selected) {
-                pending = Some((PendingDialog::ExportBundle, "modeldive-bundle.modeldive.json".into()));
-            }
-
-            // 2x2 checkboxes inside the bundle card.
-            let cb_w = (card.w - 44.0) * 0.5;
-            let row1_y = card.y + 74.0;
-            let row2_y = card.y + 104.0;
-            ui.checkbox(ui.at(card, 16.0, cb_w, row1_y, 24.0), &tr("Settings & preferences"), &mut opts.settings);
-            let n_lbl = trf("Annotations & notes ({})", &[&counts.notes.to_string()]);
-            ui.checkbox(ui.at(card, 28.0 + cb_w, cb_w, row1_y, 24.0), &n_lbl, &mut opts.notes);
-            let s_lbl = trf("Saved sessions ({})", &[&counts.sessions.to_string()]);
-            ui.checkbox(ui.at(card, 16.0, cb_w, row2_y, 24.0), &s_lbl, &mut opts.sessions);
-            let r_lbl = trf("Quantisation recipes ({})", &[&counts.recipes.to_string()]);
-            ui.checkbox(ui.at(card, 28.0 + cb_w, cb_w, row2_y, 24.0), &r_lbl, &mut opts.recipes);
-
-            // Quick single-item exports grid.
-            let sec_y = card.bottom() + 16.0;
-            ui.label(ui.at(area, 0.0, area.w, sec_y, 18.0), &tr("Quick single-item exports"), 12.0, Font::Bold, t.muted);
-
-            let grid_y = sec_y + 24.0;
+            let grid_y = area.y + 24.0;
             let gap = 10.0;
             let cw = (area.w - gap) * 0.5;
             let ch = 64.0;
@@ -754,7 +722,45 @@ impl Port {
                 action = Some(Action::OpenView("Recordings"));
             }
 
-            (grid_y + 3.0 * ch + 2.0 * gap) - area.y + 8.0
+            // 2. Workspace Backup card tucked cleanly underneath.
+            let card_y = grid_y + 3.0 * ch + 2.0 * gap + 18.0;
+            let card = Rect::new(area.x, card_y, area.w, 146.0);
+            ui.canvas.fill_round_rect(card, 8.0, t.page);
+            if t.high_contrast {
+                ui.canvas.stroke_round_rect(card, 8.0, 1.0, t.border);
+            }
+
+            let exp_lbl = tr("Export bundle…");
+            let exp_w = (ui.text_width(&exp_lbl, 13.0, Font::Medium) + 28.0).clamp(142.0, 200.0);
+            let txt_w = (card.w - exp_w - 36.0).max(120.0);
+            ui.label(ui.at(card, 16.0, txt_w, card.y + 12.0, 20.0), &tr("Workspace Bundle (.modeldive.json)"), 14.0, Font::Bold, t.ink);
+            ui.paragraph(
+                ui.at(card, 16.0, txt_w, card.y + 34.0, 34.0),
+                &tr("Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included."),
+                12.0,
+                Font::Regular,
+                t.ink2,
+            );
+
+            let any_selected = opts.settings || opts.notes || opts.sessions || opts.recipes;
+            let exp_r = ui.at(card, card.w - exp_w - 16.0, exp_w, card.y + 16.0, 34.0);
+            if ui.button_enabled(exp_r, &exp_lbl, ButtonKind::Ghost, any_selected) {
+                pending = Some((PendingDialog::ExportBundle, "modeldive-bundle.modeldive.json".into()));
+            }
+
+            // 2x2 checkboxes inside the bundle card.
+            let cb_w = (card.w - 44.0) * 0.5;
+            let row1_y = card.y + 74.0;
+            let row2_y = card.y + 104.0;
+            ui.checkbox(ui.at(card, 16.0, cb_w, row1_y, 24.0), &tr("Settings & preferences"), &mut opts.settings);
+            let n_lbl = trf("Annotations & notes ({})", &[&counts.notes.to_string()]);
+            ui.checkbox(ui.at(card, 28.0 + cb_w, cb_w, row1_y, 24.0), &n_lbl, &mut opts.notes);
+            let s_lbl = trf("Saved sessions ({})", &[&counts.sessions.to_string()]);
+            ui.checkbox(ui.at(card, 16.0, cb_w, row2_y, 24.0), &s_lbl, &mut opts.sessions);
+            let r_lbl = trf("Quantisation recipes ({})", &[&counts.recipes.to_string()]);
+            ui.checkbox(ui.at(card, 28.0 + cb_w, cb_w, row2_y, 24.0), &r_lbl, &mut opts.recipes);
+
+            card.bottom() - area.y + 8.0
         });
         self.export_opts = opts;
         if close_now {
@@ -781,9 +787,10 @@ fn action_card(ui: &mut Ui, r: Rect, title: &str, desc: &str, enabled: bool) -> 
     } else {
         t.page
     };
-    let border = if hov { t.series.with_alpha(0.55) } else { t.border };
     ui.canvas.fill_round_rect(r, 7.0, bg);
-    ui.canvas.stroke_round_rect(r, 7.0, 1.0, border);
+    if hov || t.high_contrast {
+        ui.canvas.stroke_round_rect(r, 7.0, 1.0, if hov { t.series.with_alpha(0.55) } else { t.border });
+    }
     let title_col = if enabled { t.ink } else { t.muted };
     let desc_col = if enabled { t.ink2 } else { t.muted.with_alpha(0.75) };
     ui.label(ui.at(r, 12.0, r.w - 24.0, r.y + 9.0, 18.0), title, 13.0, Font::Medium, title_col);

@@ -13,12 +13,18 @@ categories.workspace = true
 name = "modeldive"
 path = "src/main.rs"
 
+[features]
+default = ["bio", "xr", "algorithms"]
+bio = ["modeldive-studio/bio"]
+xr = ["modeldive-studio/xr"]
+algorithms = ["modeldive-studio/algorithms"]
+
 [dependencies]
 modeldive-core = { path = "../core" }
 modeldive-analysis = { path = "../analysis" }
 modeldive-engine = { path = "../engine" }
 modeldive-ui = { path = "../ui" }
-modeldive-studio = { path = "../studio" }
+modeldive-studio = { path = "../studio", default-features = false }
 
 [lints]
 workspace = true

@@ -6,6 +6,12 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[features]
+default = ["bio", "xr", "algorithms"]
+bio = []
+xr = []
+algorithms = []
+
 [dependencies]
 modeldive-core = { path = "../core" }
 modeldive-analysis = { path = "../analysis" }

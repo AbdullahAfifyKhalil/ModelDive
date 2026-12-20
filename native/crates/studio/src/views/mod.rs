@@ -2,6 +2,7 @@
 
 pub mod agentlab;
 pub mod algo_draw;
+#[cfg(feature = "algorithms")]
 pub mod algorithms;
 pub mod app;
 pub mod archmap;
@@ -103,6 +104,7 @@ pub mod model;
 pub mod model_pipe;
 pub mod run;
 pub mod serve;
+#[cfg(feature = "xr")]
 pub mod headset;
 pub mod models;
 pub mod state;
@@ -126,6 +128,7 @@ pub mod eval;
 pub mod failures;
 pub mod arena;
 pub mod profiler;
+#[cfg(feature = "bio")]
 pub mod bio;
 pub mod bio_genome;
 pub mod bio_mol3d;
@@ -373,6 +376,7 @@ pub fn all() -> Vec<Box<dyn View>> {
         Box::new(profiler::Profiler::default()),
         Box::new(serve::Serve::default()),
         Box::new(creative5::Watch::default()),
+        #[cfg(feature = "xr")]
         Box::new(headset::Headset::default()),
         Box::new(models::Models::default()),
         Box::new(hardware::Hardware::default()),
@@ -412,6 +416,7 @@ pub fn all() -> Vec<Box<dyn View>> {
         Box::new(data::Datasets::default()),
         Box::new(data3d::Data3d::default()),
         Box::new(datatk::DataPrep::default()),
+        #[cfg(feature = "bio")]
         Box::new(bio::Bio::default()),
         Box::new(pro4::DataLink::default()),
         Box::new(convert::Convert::default()),
@@ -424,6 +429,7 @@ pub fn all() -> Vec<Box<dyn View>> {
         Box::new(pro4::ScriptConsole::default()),
         Box::new(pro4::Plugins::default()),
         Box::new(notes::Notes::default()),
+        #[cfg(feature = "algorithms")]
         Box::new(algorithms::Algorithms::default()),
         Box::new(creative::Zoo::default()),
         Box::new(app::Settings::default()),

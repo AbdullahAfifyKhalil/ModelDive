@@ -3,7 +3,7 @@
 //! read QC. Gzip and BGZF input are decompressed with our own inflate. Everything is in-memory
 //! and meant for viewer-sized files; nothing here contacts a database.
 
-#[path = "bio_cram.rs"]
+#[path = "bio_cram/mod.rs"]
 pub mod cram;
 pub use cram::{build_crai_from_file, read_cram, read_cram_with_refs, read_crai, write_crai, Crai, CraiEntry, CramRead, IndexedCram};
 

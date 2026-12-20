@@ -354,6 +354,8 @@
      uniform mat4 uProj, uView, uModel; uniform float uScale; out vec2 vUv; out vec2 vP; out vec2 vHalf; out float vKind;
      void main() {
        vec4 v = uView * uModel * vec4(iAt, 1.0);
+       // Pull label slightly forward in view space so billboards never Z-clip into adjacent slabs in VR.
+       v.z += min(0.06, max(0.0, -v.z) * 0.08);
        v.xy += aCorner * iSize * uScale;
        vUv = iUv.xy + (aCorner * vec2(1.0, -1.0) + 0.5) * iUv.zw;
        vP = aCorner * iSize; vHalf = iSize * 0.5; vKind = iKind;
@@ -1012,26 +1014,40 @@
     lab.at = now; lab.dirty = false;
     const sc = modelScale(), fy = proj[5], fx = proj[0];
     const e = [-(view[0] * view[12] + view[1] * view[13] + view[2] * view[14]), -(view[4] * view[12] + view[5] * view[13] + view[6] * view[14]), -(view[8] * view[12] + view[9] * view[13] + view[10] * view[14])];
-    const inst = [], placed = [], leads = [], lc = S.lightTheme ? [0.15, 0.2, 0.25, 0.6] : [0.8, 0.86, 0.93, 0.55];
+    const inst = [], placed = [], leads = [], lc = S.lightTheme ? [0.15, 0.2, 0.25, 0.6] : [0.35, 0.78, 1.0, 0.55];
+    const invM = S.session ? M.invert(model) : null;
+    const eyeM = invM ? M.point(invM, e) : null;
+    const maxLabels = S.session ? 10 : 60;
     for (const L of lab.list) {
+      if (placed.length >= maxLabels * 4 && L.tier > 0) continue;
       const n = L.n; if (!n.p) continue;
-      const top = n.b ? n.b[1] : (n.s || 0), a = n.lp || [n.p[0], n.p[1] + top, n.p[2]];
+      const top = n.b ? n.b[1] : (n.s || 0);
+      let a = n.lp ? [...n.lp] : [n.p[0], n.p[1] + top, n.p[2]];
+      // In VR, push each label cleanly past the front face of its node toward the viewer so
+      // text NEVER clips inside 3-D layer slabs or spheres, connected by a crisp leader line.
+      if (eyeM && !n.lp) {
+        const dx = eyeM[0] - a[0], dz = eyeM[2] - a[2], dl = Math.hypot(dx, dz) || 1;
+        const rad = (n.b ? Math.hypot(n.b[0], n.b[2]) : (n.s || 0.02)) + 0.045 / Math.max(0.1, sc);
+        a[0] += (dx / dl) * rad;
+        a[2] += (dz / dl) * rad;
+      }
       const w = M.point(model, a), vz = -(view[2] * w[0] + view[6] * w[1] + view[10] * w[2] + view[14]); if (vz <= 0.02) continue;
       const d = Math.hypot(w[0] - e[0], w[1] - e[1], w[2] - e[2]);
       const size = (n.b ? Math.max(n.b[0], n.b[1], n.b[2]) : (n.s || 0.01)) * sc;
       if (L.tier >= 4 && size / d < 0.012) continue; if (L.tier === 3 && size / d < 0.003) continue;
-      const h = Math.max(0.003, d * (L.tier <= 1 ? 0.034 : 0.028)), wd = L.w / 64 * h, lift = n.lp ? 0 : h * 0.95;
+      const h = Math.max(0.003, d * (L.tier <= 1 ? 0.032 : 0.026)), wd = L.w / 64 * h, lift = n.lp ? 0 : h * 0.95;
       const vx = view[0] * w[0] + view[4] * w[1] + view[8] * w[2] + view[12], vy = view[1] * w[0] + view[5] * w[1] + view[9] * w[2] + view[13] + lift;
       const nx = vx * fx / vz, ny = vy * fy / vz, hx = wd / 2 * fx / vz, hy = h / 2 * fy / vz;
       if (Math.abs(nx) - hx > 1 || Math.abs(ny) - hy > 1) continue;
+      const padX = S.session ? 1.25 : 1.04, padY = S.session ? 1.38 : 1.15;
       let hit = false;
       if (L.tier > 0) for (let k = 0; k < placed.length; k += 4) if (Math.abs(nx - placed[k]) < hx + placed[k + 2] && Math.abs(ny - placed[k + 1]) < hy + placed[k + 3]) { hit = true; break; }
       if (hit) continue;
-      placed.push(nx, ny, hx * 1.04, hy * 1.15);
+      placed.push(nx, ny, hx * padX, hy * padY);
       inst.push(a[0], a[1] + lift / sc, a[2], wd, h, L.u[0], L.u[1], L.u[2], L.u[3], L.tier === 0 ? 1 : 0);
       // The leader: from under the label to the part, when the label stands off it.
       const pw = M.point(model, n.p), off = Math.hypot(w[0] - pw[0], w[1] + lift - pw[1], w[2] - pw[2]);
-      if (off > h * 1.6) leads.push(w[0], w[1] + lift - h * 0.5, w[2], ...lc, pw[0], pw[1], pw[2], ...lc);
+      if (off > h * 1.3) leads.push(w[0], w[1] + lift - h * 0.5, w[2], ...lc, pw[0], pw[1], pw[2], ...lc);
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, labels.ib);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(inst), gl.DYNAMIC_DRAW);
@@ -1070,7 +1086,7 @@
       gl.bindTexture(gl.TEXTURE_2D, labelTex);
       gl.uniform1i(labelProg.u.uTex, 0);
       if (S.lightTheme) { gl.uniform4f(labelProg.u.uInk, 0.07, 0.08, 0.1, 1); gl.uniform4f(labelProg.u.uPlate, 1, 1, 1, 0.95); gl.uniform4f(labelProg.u.uRim, 0.12, 0.14, 0.16, 0.45); gl.uniform4f(labelProg.u.uHot, 0.79, 0.42, 0, 1); }
-      else { gl.uniform4f(labelProg.u.uInk, 0.95, 0.965, 0.98, 1); gl.uniform4f(labelProg.u.uPlate, 0.04, 0.055, 0.08, 0.94); gl.uniform4f(labelProg.u.uRim, 0.9, 0.93, 0.95, 0.4); gl.uniform4f(labelProg.u.uHot, 1, 0.69, 0.25, 1); }
+      else { gl.uniform4f(labelProg.u.uInk, 0.94, 0.97, 1.0, 1); gl.uniform4f(labelProg.u.uPlate, 0.03, 0.06, 0.12, 0.92); gl.uniform4f(labelProg.u.uRim, 0.30, 0.78, 1.0, 0.55); gl.uniform4f(labelProg.u.uHot, 1, 0.69, 0.25, 1); }
       gl.depthMask(false);
       gl.bindVertexArray(labels.vao);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, labels.n);
@@ -1607,6 +1623,7 @@
       ['Layout: ' + (hall.flat ? 'tower' : 'hall'), () => { hall.flat = !hall.flat; store.set('modeldive.flat', hall.flat ? '1' : '0'); hall.fitKey = ''; S.dirty = true; if (hall.flat) { hallLayout(); fit(); } }, S.source === 'Live'],
       ['Wall panels: ' + (hall.wall ? 'on' : 'off'), () => { hall.wall = !hall.wall; S.dirty = true; }, hall.on && !S.session], ['Flow: ' + (hall.flow ? 'on' : 'off'), () => { hall.flow = !hall.flow; S.dirty = true; }, true],
       ['Place on a surface', startPlacing, S.mode === 'immersive-ar'], ['Size: desk', () => preset('desk'), !!S.session], ['Size: room', () => preset('room'), !!S.session], ['Size: walk-in', () => preset('walk'), !!S.session],
+      [S.spin ? 'Stop spin' : 'Auto-spin', () => { S.spin = !S.spin; S.menuDirty = true; }, !!S.session],
       [ar.lockModel ? 'Unlock model' : 'Lock model', toggleLockModel, !!S.session], [ar.lockMe ? 'Unlock me' : 'Lock me', () => { ar.lockMe = !ar.lockMe; S.menuDirty = true; }, !!S.session],
       ['Passthrough: ' + Math.round((1 - ar.dim) * 100) + '%', () => { ar.dim = ar.dim >= 0.9 ? 0 : Math.round((ar.dim + 0.3) * 10) / 10; S.menuDirty = true; }, S.mode === 'immersive-ar'],
       ['Re-align: touch two points', () => startAlign('touch'), S.mode === 'immersive-ar'], ['Re-align: room marker', () => startAlign('marker'), S.mode === 'immersive-ar'],
@@ -2513,7 +2530,25 @@
   // Radial menu at the pinch point (hands: pinch and hold on empty space; controllers: hold
   // trigger on empty space; 2-D: right-click or long-press): eight commands on a ring facing
   // you; move toward one and let go to run it, let go in the middle to cancel.
-  const RADIAL = [['Undo', () => undo()], ['Redo', () => redo()], ['Isolate', () => isolateSelected()], ['Hide', () => hideSelected()], ['Show all', () => showAll()], ['Bookmark', () => addBookmark()], ['Menu', () => toggleMenu()], ['Overview', () => popOut()]];
+  function recenterXR() {
+    const r = Math.max(0.3, radius());
+    place.scale = hall.on ? 0.65 : Math.min(1.35, 0.95 / r);
+    place.pos = hall.on ? [0, 0.45, -1.7] : [0, 0.55, -1.65];
+    place.yaw = 0; inside.on = false; inside.ride = null;
+    S.walk = [0, 0, 0]; if (S.baseSpace) S.refSpace = S.baseSpace;
+    vcon.pose = null; S.dirty = true;
+    toast(T('Overview'));
+  }
+  const RADIAL = [
+    ['Walk in', () => (inside.on ? popOut() : goInside(inside.layer || 0))],
+    ['Auto-spin', () => { S.spin = !S.spin; toast(S.spin ? 'Spinning' : 'Spin paused'); }],
+    ['Scale +', () => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; }],
+    ['Scale −', () => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; }],
+    ['Lock model', () => toggleLockModel()],
+    ['Size: desk', () => preset('desk')],
+    ['Reset', () => recenterXR()],
+    ['Menu', () => toggleMenu()],
+  ];
   const radial = { on: false, c: null, u: null, v: null, pick: -1, src: null, at: 0, tex: null, key: '' };
   function radialOpen(c, head, src) {
     const f = norm(sub(head, c)), up = [0, 1, 0];
@@ -2948,7 +2983,9 @@
   function startGrab(src, frame) {
     const p = poseOf(src.gripSpace || src.targetRaySpace, frame);
     if (!p) return;
-    grabs.set(src, { at: [p.position.x, p.position.y, p.position.z], place: { pos: [...place.pos], yaw: place.yaw, scale: place.scale } });
+    const m = p.matrix;
+    const yaw0 = Math.atan2(-m[8], -m[10]);
+    grabs.set(src, { at: [p.position.x, p.position.y, p.position.z], yaw0, place: { pos: [...place.pos], yaw: place.yaw, scale: place.scale } });
     // A second hand: remember the two-hand span and angle.
     if (grabs.size === 2) {
       const [a, b] = [...grabs.values()];
@@ -2981,7 +3018,7 @@
     const now = [];
     for (const [src, g] of grabs) {
       const p = poseOf(src.gripSpace || src.targetRaySpace, frame);
-      if (p) now.push([g, [p.position.x, p.position.y, p.position.z]]);
+      if (p) { const m = p.matrix; now.push([g, [p.position.x, p.position.y, p.position.z], Math.atan2(-m[8], -m[10])]); }
     }
     if (now.length === 2 && S.two) {
       const [[, a], [, b]] = now;
@@ -2992,8 +3029,10 @@
       place.yaw = S.two.place.yaw - (angle - S.two.angle);
       for (let k = 0; k < 3; k++) place.pos[k] = S.two.place.pos[k] + mid[k] - S.two.mid[k];
     } else if (now.length === 1) {
-      const [[g, at]] = now;
+      const [[g, at, curYaw]] = now;
       for (let k = 0; k < 3; k++) place.pos[k] = g.place.pos[k] + at[k] - g.at[k];
+      // 1-hand wrist twist rotates the scene smoothly around its own center.
+      if (Number.isFinite(g.yaw0)) place.yaw = g.place.yaw + (curYaw - g.yaw0);
     }
   }
 
@@ -3009,13 +3048,9 @@
       if (!st) { st = { menuWas: false, stickWas: false }; stickState.set(src, st); }
       const x = gp.axes[2], y = gp.axes[3];
       if (src.handedness === 'left') walk = [x, y];
-      else { if (Math.abs(x) > 0.6) turn = Math.sign(x); fly = -y; }
+      else { if (Math.abs(x) > 0.14) turn = x; fly = -y; }
       // A/X button: re-anchor model, pedestal & console right in front of you. B/Y button: menu.
-      if (gp.buttons[4] && gp.buttons[4].pressed) {
-        place.pos = [0, 0.55, -1.65]; place.yaw = 0;
-        S.walk = [0, 0, 0]; S.refSpace = S.baseSpace;
-        vcon.pose = null;
-      }
+      if (gp.buttons[4] && gp.buttons[4].pressed) recenterXR();
       const mb = !!(gp.buttons[5] && gp.buttons[5].pressed);
       if (mb && !st.menuWas) toggleMenu();
       st.menuWas = mb;
@@ -3039,19 +3074,25 @@
     const dx = (rt[0] / rl) * walk[0] * v - (fw3[0] / fl) * walk[1] * v;
     const dz = (rt[2] / rl) * walk[0] * v - (fw3[2] / fl) * walk[1] * v;
     const pitchLift = Math.abs(walk[1]) > 0.18 ? -(fw3[1] / fl) * walk[1] * v : 0;
-    const dy = (Math.abs(fly) > 0.2 ? fly * v : 0) + pitchLift;
+    const dy = (inside.on && Math.abs(fly) > 0.2 ? fly * v : 0) + pitchLift;
+    // Right stick up/down smoothly raises/lowers the model on its pedestal when inspecting from outside.
+    if (!inside.on && !ar.lockModel && Math.abs(fly) > 0.16) {
+      place.pos[1] = Math.max(0.12, Math.min(3.2, place.pos[1] + fly * 1.15 * dt));
+    }
     // Comfort vignette: the view narrows while the sticks move you (eases in/out).
-    const moving = Math.min(1, Math.hypot(walk[0], walk[1]) + Math.abs(dy > 0 ? fly : 0) + (turn ? 1 : 0));
+    const moving = Math.min(1, Math.hypot(walk[0], walk[1]) + Math.abs(inside.on && Math.abs(fly) > 0.2 ? fly : 0));
     comfort.k += ((comfort.on ? moving : 0) - comfort.k) * Math.min(1, dt * 8);
     if (Math.abs(walk[0]) > 0.15 || Math.abs(walk[1]) > 0.15 || dy) {
       // Moving myself = moving the reference space the other way.
       S.walk = [S.walk[0] + dx, S.walk[1] + dy, S.walk[2] + dz];
       S.refSpace = S.baseSpace.getOffsetReferenceSpace(new XRRigidTransform({ x: S.walk[0], y: S.walk[1], z: S.walk[2] }));
     }
-    if (turn && !S.turning) {
-      S.turning = true;
-      place.yaw += turn * Math.PI / 6;
-    } else if (!turn) S.turning = false;
+    // Right stick left/right smoothly rotates the scene itself around its center (turntable style).
+    if (turn && !ar.lockModel) {
+      place.yaw -= turn * 2.0 * dt;
+    } else if (S.spin && !ar.lockModel && grabs.size === 0) {
+      place.yaw += 0.28 * dt;
+    }
   }
 
   let lastXR = 0, xrErrCount = 0;

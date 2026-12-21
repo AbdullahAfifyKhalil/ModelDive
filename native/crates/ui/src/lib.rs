@@ -69,6 +69,13 @@ pub mod surface {
 pub use text::{Font, Text};
 pub use ui::{id, id2, ButtonKind, Cursor, Input, Key, NoticeKind, Theme, Ui, UiState, WindowAction};
 
+/// Wake the main UI run loop from any background thread (WebXR headset, MCP, HTTP API)
+/// so queued catalog calls and live XR frames run immediately even when the desktop window is idle.
+pub fn wake() {
+    #[cfg(target_os = "macos")]
+    mac::wake();
+}
+
 /// An application drawn by the toolkit.
 pub trait App {
     /// Describe one frame.

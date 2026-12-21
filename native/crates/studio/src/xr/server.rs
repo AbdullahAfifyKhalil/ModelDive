@@ -897,6 +897,7 @@ fn socket(mut conn: Box<dyn Conn>, s: &Shared, link: &'static str, remote: &str,
         head: None,
     };
     let me = s.hub.join(peer);
+    modeldive_ui::wake();
     let welcome = obj! { "t" => "welcome", "protocol" => super::scene::PROTOCOL, "device" => caller.name.as_str(), "peer" => me, "link" => link, "server" => s.host.as_str(), "can_change" => caller.scopes.contains(&Scope::Modify) };
     if !send(&mut conn, &welcome.to_compact()) {
         s.hub.leave(me);

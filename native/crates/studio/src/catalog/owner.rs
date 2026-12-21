@@ -175,6 +175,7 @@ impl Handle {
             self.queued.fetch_sub(1, Ordering::SeqCst);
             return Err(CallError::new("unavailable", "the app is not running"));
         }
+        modeldive_ui::wake();
         rx.recv_timeout(Duration::from_secs(300)).map_err(|_| CallError::new("unavailable", "the app did not answer (is the window frozen?)"))?
     }
 

@@ -670,8 +670,30 @@ fn schedule_wake(view: Id, secs: f64) {
     }
 }
 
+static MAIN_VIEW: std::sync::atomic::AtomicPtr<c_void> = std::sync::atomic::AtomicPtr::new(std::ptr::null_mut());
+static WAKE_PENDING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Wake the main UI run loop from any background thread (e.g. WebXR headset, MCP, HTTP API)
+/// so queued catalog calls and live XR frames run immediately even when the window is idle.
+pub fn wake() {
+    let view = MAIN_VIEW.load(std::sync::atomic::Ordering::Acquire);
+    if view.is_null() {
+        return;
+    }
+    if WAKE_PENDING
+        .compare_exchange(false, true, std::sync::atomic::Ordering::AcqRel, std::sync::atomic::Ordering::Relaxed)
+        .is_err()
+    {
+        return;
+    }
+    let _pool = Pool::new();
+    msg!((); view, "performSelectorOnMainThread:withObject:waitUntilDone:",
+        sel("wakeTimer:") => Sel, std::ptr::null_mut::<c_void>() => Id, false => bool);
+}
+
 extern "C" fn wake_timer_fired(this: Id, _: Sel, _timer: Id) {
     let _pool = Pool::new();
+    WAKE_PENDING.store(false, std::sync::atomic::Ordering::Release);
     let old = with(|p| {
         p.dirty = true;
         let prev = p.wake_timer;
@@ -682,8 +704,14 @@ extern "C" fn wake_timer_fired(this: Id, _: Sel, _timer: Id) {
     if !old.is_null() {
         msg!((); old, "release");
     }
-    redraw(this);
-    msg!((); this, "displayIfNeeded");
+    wake_ticker();
+    if !this.is_null() && !IN_RENDER.with(|r| r.get()) && !IN_MODAL.with(|m| m.get()) {
+        // Render directly so occluded/backgrounded windows still pump api_tick() and xr_tick().
+        render_frame(this, true);
+    } else {
+        redraw(this);
+        msg!((); this, "displayIfNeeded");
+    }
 }
 
 enum Request {
@@ -1903,11 +1931,13 @@ fn teardown_platform() {
 
 extern "C" fn window_will_close(_this: Id, _: Sel, _note: Id) {
     let _pool = Pool::new();
+    MAIN_VIEW.store(std::ptr::null_mut(), std::sync::atomic::Ordering::Release);
     teardown_platform();
 }
 
 extern "C" fn app_will_terminate(_this: Id, _: Sel, _note: Id) {
     let _pool = Pool::new();
+    MAIN_VIEW.store(std::ptr::null_mut(), std::sync::atomic::Ordering::Release);
     teardown_platform();
 }
 
@@ -2950,6 +2980,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         msg!((); view, "release");
         msg!((); window, "setContentView:", container => Id);
         msg!((); container, "release");
+        MAIN_VIEW.store(view, std::sync::atomic::Ordering::Release);
         msg!((); window, "setDelegate:", view => Id);
         let view_layer = msg!(Id; view, "layer");
         if !view_layer.is_null() {

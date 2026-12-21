@@ -1533,9 +1533,16 @@
   }
   function runPrompt(text) {
     const a = promptAction();
-    if (!a) { toast(T('This view has no prompt to run')); return; }
     S.lastPrompt = text;
-    store.set('modeldive.prompt', text);
+    if (text) store.set('modeldive.prompt', text);
+    if (!a) {
+      // Auto-switch to Live Galaxy and run the prompt so Run works from Overview / 3-D World too!
+      openRoom('Live');
+      S.menuStatus = { text: 'Starting Live Galaxy…', at: performance.now() };
+      S.menuDirty = true;
+      setTimeout(() => call('view.live.run', text ? { prompt: text } : {}), 180);
+      return;
+    }
     call(a.name, text ? { prompt: text } : {});
   }
   function search(q) {

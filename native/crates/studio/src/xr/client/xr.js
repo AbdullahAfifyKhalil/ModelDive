@@ -1789,12 +1789,27 @@
   let menuButtons = [];
   let menuPose = null; // {c, u, v} in world space
   function menuItems() {
-    const tab = S.vtab || 'tools';
-    const items = [['tab:tools', T('Tools')], ['tab:actions', T('Actions')], ['tab:models', T('Models')], ['tab:inspect', T('Inspect')], ['tab:keys', T('Keyboard')], ['tab:saved', T('Saved')], ['tab:rooms', T('World map')]];
+    const tab = S.vtab || 'quick';
+    const items = [['tab:quick', 'Quick'], ['tab:rooms', T('World map')], ['tab:tools', T('Tools')], ['tab:actions', T('Actions')], ['tab:models', T('Models')], ['tab:keys', T('Keyboard')], ['tab:saved', T('Saved')]];
     const body = [];
+    if (tab === 'quick') {
+      const defPrompt = S.lastPrompt || 'Explain how transformers think in three vivid sentences.';
+      body.push([() => { openRoom('Live'); setTimeout(() => runPrompt(defPrompt), 450); }, '▶ Run Live Prompt', true]);
+      body.push([() => openRoom('Live'), '★ Live Galaxy', true]);
+      body.push([() => openRoom('3-D world'), '◎ 3-D World', true]);
+      body.push([() => openRoom('Overview'), '◈ Overview', true]);
+      body.push([() => { if (inside.on) popOut(); else goInside(inside.layer || 0); S.menuDirty = true; }, inside.on ? '⟵ Pop Out' : '⟶ Walk Inside', true]);
+      body.push([() => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; }, '＋ Scale Bigger', true]);
+      body.push([() => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; }, '－ Scale Smaller', true]);
+      body.push([() => preset('desk'), '▣ Size: Desk', true]);
+      body.push([() => { S.spin = !S.spin; S.menuDirty = true; }, S.spin ? '⏸ Stop Spin' : '↻ Auto-Spin', true]);
+      body.push([() => { toggleLockModel(); S.menuDirty = true; }, ar.lockModel ? '🔓 Unlock Model' : '🔒 Lock Model', true]);
+      body.push([() => { recenterXR(); S.menuDirty = true; }, '⌖ Recenter', true]);
+      body.push([() => { if (S.session) S.session.end(); }, '✕ Exit VR / AR', !!S.session]);
+    }
     if (tab === 'rooms') vrRooms(body);
-    if (tab === 'tools') for (const [l, f, on] of commands()) body.push([f, T(l.replace(/: .*/, '')) + (l.includes(': ') ? ': ' + T(l.split(': ')[1]) : ''), on]);
-    if (tab === 'actions') for (const a of (S.state.actions || []).filter((a) => !(a.params || []).some((p) => p.required && p.name !== 'prompt')).slice(0, 14)) body.push([() => call(a.name, a.name === (promptAction() || {}).name && S.lastPrompt ? { prompt: S.lastPrompt } : {}), a.label, true]);
+    if (tab === 'tools') for (const [l, f, on] of commands().slice(0, 15)) body.push([f, T(l.replace(/: .*/, '')) + (l.includes(': ') ? ': ' + T(l.split(': ')[1]) : ''), on]);
+    if (tab === 'actions') for (const a of (S.state.actions || []).filter((a) => !(a.params || []).some((p) => p.required && p.name !== 'prompt')).slice(0, 15)) body.push([() => call(a.name, a.name === (promptAction() || {}).name && S.lastPrompt ? { prompt: S.lastPrompt } : {}), a.label, true]);
     if (tab === 'models') {
       body.push([addLive, T('Add the open model'), !!S.state.model]);
       body.push([() => modelCall('run', S.lastPrompt ? { prompt: S.lastPrompt } : {}), T('Run all'), liveModels().length > 0]);
@@ -1807,8 +1822,8 @@
     if (tab === 'saved') {
       for (const r of S.rooms.slice(0, 4)) body.push([() => loadRoom(r.name), '▣ ' + r.name, true]);
       body.push([() => saveRoom(S.room || ('Room ' + new Date().toLocaleDateString())), T('Save room'), true]);
-      for (const b of saved('modeldive.bookmarks').slice(0, 7)) body.push([() => openBookmark(b), '★ ' + b.name, true]);
-      for (const l of saved('modeldive.layouts').slice(0, 7)) body.push([() => openLayout(l), '▦ ' + l.name, true]);
+      for (const b of saved('modeldive.bookmarks').slice(0, 5)) body.push([() => openBookmark(b), '★ ' + b.name, true]);
+      for (const l of saved('modeldive.layouts').slice(0, 5)) body.push([() => openLayout(l), '▦ ' + l.name, true]);
     }
     return { items, body, tab };
   }
@@ -1816,28 +1831,48 @@
     if (!S.menuDirty && menuTexture.done) return menuTex;
     S.menuDirty = false; menuTexture.done = true;
     const c = mctx, W = 1024, H = 768;
+    const rr = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
     c.clearRect(0, 0, W, H);
-    c.fillStyle = S.lightTheme ? 'rgba(246,248,250,0.97)' : 'rgba(22,27,34,0.96)'; c.beginPath(); c.roundRect ? c.roundRect(0, 0, W, H, 36) : c.rect(0, 0, W, H); c.fill();
-    c.textBaseline = 'middle'; c.font = '600 34px system-ui, sans-serif';
+    c.fillStyle = S.lightTheme ? 'rgba(246,248,250,0.97)' : 'rgba(10,16,28,0.96)'; rr(0, 0, W, H, 32); c.fill();
+    c.strokeStyle = S.lightTheme ? 'rgba(15,23,42,0.14)' : 'rgba(56,189,248,0.35)'; c.lineWidth = 3; rr(2, 2, W - 4, H - 4, 30); c.stroke();
+    c.textBaseline = 'middle';
     menuButtons = [];
     const { items, body, tab } = menuItems();
-    items.forEach(([id, l], i) => { const x = 20 + i * 200, r = [x, 20, 188, 76]; c.fillStyle = tab === id.slice(4) ? '#ffb040' : '#30363d'; c.fillRect(...r); c.fillStyle = tab === id.slice(4) ? '#111' : '#e6edf3'; c.fillText(l, x + 18, 58); menuButtons.push({ r, id }); });
+    const tabGap = 8, tabW = Math.floor((W - 40 - (items.length - 1) * tabGap) / items.length);
+    items.forEach(([id, l], i) => {
+      const x = 20 + i * (tabW + tabGap), r = [x, 20, tabW, 64];
+      const active = tab === id.slice(4);
+      c.fillStyle = active ? '#38bdf8' : (S.lightTheme ? '#e2e8f0' : 'rgba(255,255,255,0.08)');
+      rr(...r, 16); c.fill();
+      c.fillStyle = active ? '#06101c' : (S.lightTheme ? '#0f172a' : '#e6edf3');
+      c.font = (active ? '700 ' : '600 ') + '22px system-ui, sans-serif';
+      c.fillText(String(l).slice(0, 11), x + 12, 52, tabW - 24);
+      menuButtons.push({ r, id });
+    });
     if (tab === 'keys') {
       paintKeyboard(c, W, H);
     } else if (tab === 'inspect') {
       const n = S.nodes.get(S.selected);
-      if (n) paintChart(c, n, 20, 120, W - 40, H - 140, true);
-      else { c.fillStyle = '#8b949e'; c.fillText(T('Point at a layer, head or token and press select'), 30, 300); }
+      if (n) paintChart(c, n, 20, 110, W - 40, H - 170, true);
+      else { c.fillStyle = '#8b949e'; c.font = '28px system-ui, sans-serif'; c.fillText(T('Point at a layer, head or token and press select'), 30, 300); }
     } else {
-      body.forEach(([f, l, on], i) => {
-        const col = i % 3, row = Math.floor(i / 3), r = [20 + col * 332, 120 + row * 100, 316, 86];
-        c.fillStyle = on === false ? '#1c2128' : '#30363d'; c.fillRect(...r);
-        c.fillStyle = on === false ? '#6e7681' : '#e6edf3'; c.font = '30px system-ui, sans-serif';
-        c.fillText(String(l).slice(0, 18), r[0] + 16, r[1] + 43);
+      body.slice(0, 15).forEach(([f, l, on], i) => {
+        const col = i % 3, row = Math.floor(i / 3), r = [20 + col * 332, 108 + row * 116, 316, 98];
+        const primary = tab === 'quick' && i === 0;
+        c.fillStyle = on === false ? 'rgba(255,255,255,0.03)' : primary ? '#38bdf8' : (S.lightTheme ? '#ffffff' : 'rgba(255,255,255,0.08)');
+        rr(...r, 18); c.fill();
+        if (on !== false && !primary) { c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1.5; rr(...r, 18); c.stroke(); }
+        c.fillStyle = on === false ? '#6e7681' : primary ? '#06101c' : (S.lightTheme ? '#0f172a' : '#f0f6fc');
+        c.font = (primary ? '700 ' : '600 ') + '26px system-ui, sans-serif';
+        c.fillText(String(l).slice(0, 20), r[0] + 18, r[1] + 49, r[2] - 32);
         menuButtons.push({ r, f: on === false ? null : f });
       });
-      if (tab === 'actions' && S.results.length) { c.fillStyle = '#8b949e'; c.font = '24px system-ui, sans-serif'; c.fillText(S.results[0].name.replace(/^view\./, '') + ': ' + S.results[0].text.slice(0, 60), 24, H - 30); }
+      if (tab === 'actions' && S.results.length) { c.fillStyle = '#8b949e'; c.font = '22px system-ui, sans-serif'; c.fillText(S.results[0].name.replace(/^view\./, '') + ': ' + S.results[0].text.slice(0, 60), 24, H - 56); }
     }
+    // Always-visible Quest controller cheat-sheet along the bottom of the VR menu
+    c.fillStyle = S.lightTheme ? '#526074' : '#7dd3fc';
+    c.font = '500 20px system-ui, sans-serif';
+    c.fillText('L-Stick: Fly · R-Stick: Spin / Height · X: Walk In · A: Reset · L3: Lock · R3: Spin · Grip: Move / Scale', 24, H - 24, W - 48);
     gl.bindTexture(gl.TEXTURE_2D, menuTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mcanvas);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -3044,18 +3079,26 @@
       const gp = src.gamepad;
       if (!gp || gp.axes.length < 4) continue;
       let st = stickState.get(src);
-      if (!st) { st = { menuWas: false, stickWas: false }; stickState.set(src, st); }
+      if (!st) { st = { menuWas: false, stickWas: false, axWas: false }; stickState.set(src, st); }
       const x = gp.axes[2], y = gp.axes[3];
       if (src.handedness === 'left') walk = [x, y];
       else { if (Math.abs(x) > 0.14) turn = x; fly = -y; }
-      // A/X button: re-anchor model, pedestal & console right in front of you. B/Y button: menu.
-      if (gp.buttons[4] && gp.buttons[4].pressed) recenterXR();
+      // Left X: 1-tap Walk In ↔ Overview; Right A: Recenter model & console right in front of you.
+      const ax = !!(gp.buttons[4] && gp.buttons[4].pressed);
+      if (ax && !st.axWas) {
+        if (src.handedness === 'left') { if (inside.on) popOut(); else goInside(inside.layer || 0); }
+        else recenterXR();
+      }
+      st.axWas = ax;
       const mb = !!(gp.buttons[5] && gp.buttons[5].pressed);
       if (mb && !st.menuWas) toggleMenu();
       st.menuWas = mb;
-      // Thumbstick press: undo (left), redo (right).
+      // Thumbstick press: Left L3 = Lock/Unlock model (AR & VR); Right R3 = Auto-Spin toggle.
       const sb = !!(gp.buttons[3] && gp.buttons[3].pressed);
-      if (sb && !st.stickWas) (src.handedness === 'left' ? undo : redo)();
+      if (sb && !st.stickWas) {
+        if (src.handedness === 'left') { toggleLockModel(); S.menuDirty = true; }
+        else { S.spin = !S.spin; S.menuDirty = true; toast(S.spin ? 'Auto-spin on' : 'Auto-spin off'); }
+      }
       st.stickWas = sb;
     }
     S.inputs = [...kinds].join(', ');
@@ -4639,6 +4682,10 @@
       const st = roomStages(); c.font = '20px system-ui, sans-serif'; c.fillStyle = mut;
       c.fillText(st.length ? st.length + ' × ' + ((st[0].l || st[0].id).split(' · ')[0].slice(0, 20)) + ' … ' : '', X(680), 268, 320);
     }
+    // Always-visible Quest controller legend on the floating console
+    c.fillStyle = light ? '#0284c7' : '#7dd3fc';
+    c.font = '500 18px system-ui, sans-serif';
+    c.fillText('L-Stick Fly · R-Stick Spin/Height · X Walk In · A Reset · B/Y Menu · L3 Lock · R3 Spin', X(24), H - 18, W - 48);
     if (!vcon.tex) vcon.tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, vcon.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vcon.cv);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);

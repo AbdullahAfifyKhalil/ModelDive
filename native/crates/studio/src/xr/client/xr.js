@@ -1971,11 +1971,20 @@
     const i = menuButtons.findIndex((m) => px >= m.r[0] && px <= m.r[0] + m.r[2] && py >= m.r[1] && py <= m.r[1] + m.r[3]);
     return { menu: i, t, p, px, py };
   }
-  function menuPress(i) {
+  function menuPress(i, src) {
+    const now = performance.now();
+    if (now - (S.lastMenuPressAt || 0) < 180) return;
     const m = menuButtons[i];
     if (!m) return;
-    if (m.id) S.vtab = m.id.slice(4);
-    else if (m.f) m.f();
+    S.lastMenuPressAt = now;
+    S.menuFlash = { i, at: now };
+    if (src) haptic(src, 0.55);
+    try {
+      if (m.id) S.vtab = m.id.slice(4);
+      else if (m.f) m.f();
+    } catch (err) {
+      toast('Menu: ' + (err && err.message ? err.message : err));
+    }
     S.menuDirty = true;
   }
   function toggleMenu() { S.menuOpen = !S.menuOpen; S.menuFixed = false; S.menuDirty = true; }
@@ -2989,7 +2998,11 @@
     if (ar.placing && placeAtReticle()) return;
     const ray = rayOf(e.inputSource, e.frame);
     const mh = ray && pickMenu(ray.o, ray.d);
-    if (mh) { if (mh.menu >= 0) menuPress(mh.menu); return; }
+    if (mh || (S.menuOpen && S.menuHover >= 0)) {
+      const idx = mh && mh.menu >= 0 ? mh.menu : S.menuHover;
+      if (idx >= 0) menuPress(idx, e.inputSource);
+      return;
+    }
     const wh = ray && wbPick(ray.o, ray.d);
     if (wh) { if (wbPress(wh)) haptic(e.inputSource, 0.4); return; }
     const hit = ray && pick(ray.o, ray.d);
@@ -3098,14 +3111,21 @@
       const gp = src.gamepad;
       if (!gp || gp.axes.length < 4) continue;
       let st = stickState.get(src);
-      if (!st) { st = { menuWas: false, stickWas: false, axWas: false }; stickState.set(src, st); }
+      if (!st) { st = { menuWas: false, stickWas: false, axWas: false, trigWas: false }; stickState.set(src, st); }
       const x = gp.axes[2], y = gp.axes[3];
       if (src.handedness === 'left') walk = [Math.abs(x) > 0.24 ? x : 0, Math.abs(y) > 0.24 ? y : 0];
       else { if (Math.abs(x) > 0.24) turn = x; if (Math.abs(y) > 0.24) fly = -y; }
-      // Left X: 1-tap Walk In ↔ Overview; Right A: Recenter model & console right in front of you.
+      // Trigger rising-edge fallback when hovering a VR menu button (guarantees click even if selectstart is missed).
+      const trig = !!(gp.buttons[0] && gp.buttons[0].pressed);
+      if (trig && !st.trigWas && S.menuOpen && S.menuHover >= 0) {
+        menuPress(S.menuHover, src);
+      }
+      st.trigWas = trig;
+      // Left X: 1-tap Walk In ↔ Overview; Right A: clicks hovered VR menu button when menu is open, else Recenter.
       const ax = !!(gp.buttons[4] && gp.buttons[4].pressed);
       if (ax && !st.axWas) {
-        if (src.handedness === 'left') { if (inside.on) popOut(); else goInside(inside.layer || 0); }
+        if (S.menuOpen && S.menuHover >= 0) menuPress(S.menuHover, src);
+        else if (src.handedness === 'left') { if (inside.on) popOut(); else goInside(inside.layer || 0); }
         else recenterXR();
       }
       st.axWas = ax;
@@ -3159,6 +3179,72 @@
     }
   }
 
+  const HAND_CHAINS = [
+    ['wrist', 'thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'],
+    ['wrist', 'index-finger-metacarpal', 'index-finger-phalanx-proximal', 'index-finger-phalanx-intermediate', 'index-finger-phalanx-distal', 'index-finger-tip'],
+    ['wrist', 'middle-finger-metacarpal', 'middle-finger-phalanx-proximal', 'middle-finger-phalanx-intermediate', 'middle-finger-phalanx-distal', 'middle-finger-tip'],
+    ['wrist', 'ring-finger-metacarpal', 'ring-finger-phalanx-proximal', 'ring-finger-phalanx-intermediate', 'ring-finger-phalanx-distal', 'ring-finger-tip'],
+    ['wrist', 'pinky-finger-metacarpal', 'pinky-finger-phalanx-proximal', 'pinky-finger-phalanx-intermediate', 'pinky-finger-phalanx-distal', 'pinky-finger-tip'],
+  ];
+  function drawControllerOrHand(src, frame, extraLines) {
+    if (src.hand && frame.getJointPose) {
+      // Full glowing holographic skeletal hand (all 5 fingers + palm arches + glowing fingertips)
+      const col = src.handedness === 'left' ? [0.28, 0.84, 1.0, 0.92] : [0.58, 0.68, 1.0, 0.92];
+      const tipCol = [1.0, 0.85, 0.42, 0.98];
+      const posOf = (name) => {
+        const j = src.hand.get(name);
+        const jp = j && frame.getJointPose(j, S.refSpace);
+        if (!jp) return null;
+        const p = jp.transform.position;
+        return [p.x, p.y, p.z, jp.radius || 0.008];
+      };
+      for (const chain of HAND_CHAINS) {
+        let prev = null;
+        for (let i = 0; i < chain.length; i++) {
+          const cur = posOf(chain[i]);
+          if (prev && cur) extraLines.push(prev[0], prev[1], prev[2], ...col, cur[0], cur[1], cur[2], ...col);
+          if (cur && i === chain.length - 1) {
+            const r = cur[3] * 1.15;
+            extraLines.push(cur[0] - r, cur[1], cur[2], ...tipCol, cur[0] + r, cur[1], cur[2], ...tipCol);
+            extraLines.push(cur[0], cur[1] - r, cur[2], ...tipCol, cur[0], cur[1] + r, cur[2], ...tipCol);
+            extraLines.push(cur[0], cur[1], cur[2] - r, ...tipCol, cur[0], cur[1], cur[2] + r, ...tipCol);
+          }
+          prev = cur;
+        }
+      }
+      return;
+    }
+    // Futuristic 3-D Quest Controller wireframe (grip handle + ergonomic faceplate ring + emitter nose)
+    const p = poseOf(src.gripSpace || src.targetRaySpace, frame);
+    if (!p) return;
+    const m = p.matrix;
+    const pt = (x, y, z) => M.point(m, [x, y, z]);
+    const c1 = src.handedness === 'left' ? [0.22, 0.82, 1.0, 0.95] : [0.52, 0.62, 1.0, 0.95];
+    const c2 = [0.95, 0.98, 1.0, 0.75];
+    // Handle spine & grip silhouette
+    const hTop = pt(0, 0.015, -0.02), hBot = pt(0, -0.095, 0.045);
+    const nose = pt(0, 0.02, -0.085);
+    extraLines.push(...hTop, ...c1, ...hBot, ...c1);
+    extraLines.push(...hTop, ...c2, ...nose, ...c2);
+    // 4 tapered grip struts forming the 3-D handle body
+    for (const [ox, oz] of [[-0.016, 0], [0.016, 0], [0, 0.018], [0, -0.018]]) {
+      const a = pt(ox, 0.005, oz - 0.01), b = pt(ox * 0.8, -0.09, oz * 0.8 + 0.045);
+      extraLines.push(...a, ...c1, ...b, ...c1);
+    }
+    // Luminous Quest faceplate / tracking ring
+    const segs = 16;
+    for (let i = 0; i < segs; i++) {
+      const a0 = i / segs * TAU, a1 = (i + 1) / segs * TAU;
+      const p0 = pt(Math.cos(a0) * 0.036, 0.022, -0.035 + Math.sin(a0) * 0.036);
+      const p1 = pt(Math.cos(a1) * 0.036, 0.022, -0.035 + Math.sin(a1) * 0.036);
+      extraLines.push(...p0, ...c1, ...p1, ...c1);
+    }
+    // Glowing emitter cross at the nose
+    const nL = pt(-0.012, 0.02, -0.085), nR = pt(0.012, 0.02, -0.085);
+    const nU = pt(0, 0.032, -0.085), nD = pt(0, 0.008, -0.085);
+    extraLines.push(...nL, ...c2, ...nR, ...c2, ...nU, ...c2, ...nD, ...c2);
+  }
+
   let lastXR = 0, xrErrCount = 0;
   function frameXR(now, frame) {
     const session = frame.session;
@@ -3195,17 +3281,16 @@
           const l = hit ? (mh ? hit.t : hit.t * place.scale) : 1.5;
           const end = [ray.o[0] + ray.d[0] * l, ray.o[1] + ray.d[1] * l, ray.o[2] + ray.d[2] * l];
           if (mh) extraLines.push(...ray.o, 0.22, 0.78, 1.0, 0.95, ...end, 0.55, 0.92, 1.0, 0.95);
-          else extraLines.push(...ray.o, 1, 0.8, 0.5, 0.9, ...end, 1, 0.8, 0.5, 0.2);
-        }
-        if (src.hand && frame.getJointPose) {
-          for (const joint of src.hand.values()) {
-            const jp = frame.getJointPose(joint, S.refSpace);
-            if (!jp) continue;
-            const p = jp.transform.position, r = jp.radius || 0.008;
-            extraLines.push(p.x - r, p.y, p.z, 0.8, 0.9, 1, 0.9, p.x + r, p.y, p.z, 0.8, 0.9, 1, 0.9);
-            extraLines.push(p.x, p.y - r, p.z, 0.8, 0.9, 1, 0.9, p.x, p.y + r, p.z, 0.8, 0.9, 1, 0.9);
+          else extraLines.push(...ray.o, 1, 0.8, 0.5, 0.9, ...end, 1, 0.8, 0.5, 0.25);
+          // Subtle glowing hit reticle cross at the end of the laser beam
+          if (hit) {
+            const rr = 0.012;
+            const rc = mh ? [0.45, 0.92, 1.0, 1] : [1.0, 0.84, 0.4, 0.95];
+            extraLines.push(end[0] - rr, end[1], end[2], ...rc, end[0] + rr, end[1], end[2], ...rc);
+            extraLines.push(end[0], end[1] - rr, end[2], ...rc, end[0], end[1] + rr, end[2], ...rc);
           }
         }
+        drawControllerOrHand(src, frame, extraLines);
       }
       if (S.menuOpen) {
         const prevC = S.menuCursor;

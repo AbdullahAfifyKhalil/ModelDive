@@ -1845,8 +1845,10 @@
     items.forEach(([id, l], i) => {
       const x = 20 + i * (tabW + tabGap), r = [x, 20, tabW, 64];
       const active = tab === id.slice(4);
-      c.fillStyle = active ? '#38bdf8' : (S.lightTheme ? '#e2e8f0' : 'rgba(255,255,255,0.08)');
+      const hovered = S.menuHover === menuButtons.length;
+      c.fillStyle = active ? '#38bdf8' : hovered ? 'rgba(56,189,248,0.28)' : (S.lightTheme ? '#e2e8f0' : 'rgba(255,255,255,0.08)');
       rr(...r, 16); c.fill();
+      if (hovered && !active) { c.strokeStyle = '#38bdf8'; c.lineWidth = 3; rr(...r, 16); c.stroke(); }
       c.fillStyle = active ? '#06101c' : (S.lightTheme ? '#0f172a' : '#e6edf3');
       c.font = (active ? '700 ' : '600 ') + '22px system-ui, sans-serif';
       c.fillText(String(l).slice(0, 11), x + 12, 52, tabW - 24);
@@ -1862,11 +1864,13 @@
       body.slice(0, 15).forEach(([f, l, on], i) => {
         const col = i % 3, row = Math.floor(i / 3), r = [20 + col * 332, 108 + row * 116, 316, 98];
         const primary = tab === 'quick' && i === 0;
-        c.fillStyle = on === false ? 'rgba(255,255,255,0.03)' : primary ? '#38bdf8' : (S.lightTheme ? '#ffffff' : 'rgba(255,255,255,0.08)');
+        const hovered = on !== false && S.menuHover === menuButtons.length;
+        c.fillStyle = on === false ? 'rgba(255,255,255,0.03)' : primary ? (hovered ? '#7dd3fc' : '#38bdf8') : hovered ? 'rgba(56,189,248,0.26)' : (S.lightTheme ? '#ffffff' : 'rgba(255,255,255,0.08)');
         rr(...r, 18); c.fill();
-        if (on !== false && !primary) { c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1.5; rr(...r, 18); c.stroke(); }
+        if (hovered) { c.strokeStyle = '#7dd3fc'; c.lineWidth = 3.5; rr(...r, 18); c.stroke(); }
+        else if (on !== false && !primary) { c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1.5; rr(...r, 18); c.stroke(); }
         c.fillStyle = on === false ? '#6e7681' : primary ? '#06101c' : (S.lightTheme ? '#0f172a' : '#f0f6fc');
-        c.font = (primary ? '700 ' : '600 ') + '26px system-ui, sans-serif';
+        c.font = (primary || hovered ? '700 ' : '600 ') + '26px system-ui, sans-serif';
         c.fillText(String(l).slice(0, 20), r[0] + 18, r[1] + 49, r[2] - 32);
         menuButtons.push({ r, f: on === false ? null : f });
       });
@@ -1876,6 +1880,13 @@
     c.fillStyle = S.lightTheme ? '#526074' : '#7dd3fc';
     c.font = '500 20px system-ui, sans-serif';
     c.fillText('R-Stick: Push/Pull & Spin · L-Stick: Move · X: Walk In · A: Reset · Grip: Move / 2-Hand Scale · B/Y: Close', 24, H - 24, W - 48);
+    // Crisp glowing laser pointer dot right on the menu surface so aiming feels effortless
+    if (S.menuCursor) {
+      const [cx, cy] = S.menuCursor;
+      c.beginPath(); c.arc(cx, cy, 14, 0, TAU); c.fillStyle = 'rgba(56,189,248,0.28)'; c.fill();
+      c.beginPath(); c.arc(cx, cy, 6, 0, TAU); c.fillStyle = '#ffffff'; c.fill();
+      c.strokeStyle = '#38bdf8'; c.lineWidth = 2.5; c.stroke();
+    }
     c.restore();
     gl.bindTexture(gl.TEXTURE_2D, menuTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mcanvas);
@@ -1925,18 +1936,24 @@
       menuButtons.push({ r, f: () => { S.typed = p; runPrompt(p); } });
     });
   }
-  function menuQuad() { return menuPose || { c: [0, 1.35, -1.35], u: [0.52, 0, 0], v: [0, 0.39, 0] }; }
+  function menuQuad() { return menuPose || { c: [0, 1.05, -1.12], u: [0.46, 0, 0], v: [0, 0.30, -0.17] }; }
   function placeMenu(frame) {
-    // Anchor a crisp, spacious holographic panel comfortably 1.35 m in front of your eyes (never
-    // glued to a shaky wrist or shoved 50 cm into your face) so aiming with either controller is effortless.
+    // Pro VR cockpit dashboard: sits comfortably lower down and tilted 30° up toward your eyes
+    // so the 3-D model stays completely unobstructed straight ahead while you point & click.
     if (!menuPose || !S.menuFixed) {
       const head = frame.getViewerPose(S.refSpace); if (!head) return;
       const hm = head.transform.matrix;
       const fw = [-hm[8], 0, -hm[10]], fl = len(fw) || 1;
       const fx = fw[0] / fl, fz = fw[2] / fl;
       const rx = -fz, rz = fx;
-      const c = [hm[12] + fx * 1.35, Math.max(1.0, hm[13] - 0.08), hm[14] + fz * 1.35];
-      menuPose = { c, u: [rx * 0.52, 0, rz * 0.52], v: [0, 0.39, 0] };
+      const tilt = 0.52; // ~30° ergonomic upward tilt facing the viewer
+      const st = Math.sin(tilt), ct = Math.cos(tilt);
+      const c = [hm[12] + fx * 1.12, Math.max(0.76, hm[13] - 0.36), hm[14] + fz * 1.12];
+      menuPose = {
+        c,
+        u: [rx * 0.46, 0, rz * 0.46],
+        v: [fx * st * 0.345, ct * 0.345, fz * st * 0.345],
+      };
       S.menuFixed = true;
     }
   }
@@ -1952,7 +1969,7 @@
     if (Math.abs(a) > 1 || Math.abs(b) > 1) return null;
     const px = (a + 1) / 2 * 1024, py = (1 - b) / 2 * 768;
     const i = menuButtons.findIndex((m) => px >= m.r[0] && px <= m.r[0] + m.r[2] && py >= m.r[1] && py <= m.r[1] + m.r[3]);
-    return { menu: i, t, p };
+    return { menu: i, t, p, px, py };
   }
   function menuPress(i) {
     const m = menuButtons[i];
@@ -3165,18 +3182,20 @@
       const hp = pose.transform.position;
       S.headModel = M.point(M.invert(modelMatrix()), [hp.x, hp.y, hp.z]).map((v) => Math.round(v * 100) / 100);
       const extraLines = S.mode === 'immersive-ar' ? [] : grid();
-      let hover = null;
+      let hover = null, menuHover = -1, menuCursor = null, menuHoverSrc = null;
       if (S.menuOpen) placeMenu(frame);
       vconPlace(frame);
       for (const src of session.inputSources) {
         const ray = rayOf(src, frame);
         if (ray && src.targetRayMode !== 'transient-pointer') {
           const mh = pickMenu(ray.o, ray.d);
+          if (mh) { menuHover = mh.menu; menuCursor = [mh.px, mh.py]; menuHoverSrc = src; }
           const hit = mh || pick(ray.o, ray.d);
           if (hit && hit.node) hover = hit.node.id;
           const l = hit ? (mh ? hit.t : hit.t * place.scale) : 1.5;
           const end = [ray.o[0] + ray.d[0] * l, ray.o[1] + ray.d[1] * l, ray.o[2] + ray.d[2] * l];
-          extraLines.push(...ray.o, 1, 0.8, 0.5, 0.9, ...end, 1, 0.8, 0.5, 0.2);
+          if (mh) extraLines.push(...ray.o, 0.22, 0.78, 1.0, 0.95, ...end, 0.55, 0.92, 1.0, 0.95);
+          else extraLines.push(...ray.o, 1, 0.8, 0.5, 0.9, ...end, 1, 0.8, 0.5, 0.2);
         }
         if (src.hand && frame.getJointPose) {
           for (const joint of src.hand.values()) {
@@ -3187,6 +3206,18 @@
             extraLines.push(p.x, p.y - r, p.z, 0.8, 0.9, 1, 0.9, p.x, p.y + r, p.z, 0.8, 0.9, 1, 0.9);
           }
         }
+      }
+      if (S.menuOpen) {
+        const prevC = S.menuCursor;
+        const moved = (!!menuCursor !== !!prevC) || (menuCursor && prevC && Math.hypot(menuCursor[0] - prevC[0], menuCursor[1] - prevC[1]) > 5);
+        if (menuHover !== S.menuHover) {
+          if (menuHover >= 0 && menuHoverSrc) haptic(menuHoverSrc, 0.12);
+          S.menuHover = menuHover; S.menuCursor = menuCursor; S.menuDirty = true;
+        } else if (moved && now - (S.menuPaintAt || 0) > 33) {
+          S.menuCursor = menuCursor; S.menuPaintAt = now; S.menuDirty = true;
+        }
+      } else if (S.menuHover !== -1 || S.menuCursor) {
+        S.menuHover = -1; S.menuCursor = null;
       }
       if (hover !== S.hover) { S.hover = hover; labels.key = ''; S.labelsDirty = true; }
       extraLines.push(...peerLines(), ...arExtras());

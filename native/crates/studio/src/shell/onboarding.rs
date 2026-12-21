@@ -886,7 +886,7 @@ fn draw_step_ready(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: bool) 
         });
         y += prof_h + gap;
 
-        // 3. Connect AI Agents via MCP right during onboarding (1-click Cursor + Copy for Claude Code / Antigravity / Codex).
+        // 3. Connect AI Agents via MCP right during onboarding (1-click Cursor + Copy for Claude Code / Antigravity / Codex / OpenCode).
         let mcp = Rect::new(box_r.x, y, box_r.w, mcp_h);
         let mcp_accent = Color::hex(0x0284C7);
         ui.canvas.fill_round_rect(mcp, 10.0, mcp_accent.with_alpha(if t.dark { 0.14 } else { 0.07 }));
@@ -894,7 +894,7 @@ fn draw_step_ready(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: bool) 
         ui.label(ui.at(mcp, 14.0, mcp.w - 28.0, mcp.y + 8.0, 18.0), "Connect AI Agents (MCP)", 13.0, Font::Bold, t.ink);
         ui.label(
             ui.at(mcp, 14.0, mcp.w - 28.0, mcp.y + 26.0, 16.0),
-            "Link ModelDive's 550+ tools directly to Cursor, Claude Code, Antigravity, or Codex.",
+            "Link ModelDive's 550+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.",
             11.0,
             Font::Regular,
             t.muted,
@@ -930,6 +930,13 @@ fn draw_step_ready(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: bool) 
         if bx + codex_w <= mcp.w - 14.0 && ui.button(ui.at(mcp, bx, codex_w, btn_y, 26.0), &codex_lbl, ButtonKind::Ghost) {
             ui.state.clipboard_out = Some(format!("codex mcp add modeldive -- {exe} mcp"));
             ob.mcp_copied = Some(("codex", ui.input.time));
+        }
+        bx += codex_w + btn_gap;
+        let oc_lbl = if is_copied("opencode") { tr("Copied") } else { "OpenCode".to_string() };
+        let oc_w = ui.button_width(&oc_lbl).max(80.0);
+        if bx + oc_w <= mcp.w - 14.0 && ui.button(ui.at(mcp, bx, oc_w, btn_y, 26.0), &oc_lbl, ButtonKind::Ghost) {
+            ui.state.clipboard_out = Some(format!("opencode mcp add modeldive --global -- {exe} mcp"));
+            ob.mcp_copied = Some(("opencode", ui.input.time));
         }
         y += mcp_h + gap;
 

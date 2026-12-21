@@ -32,7 +32,7 @@
 
 [![Live Views](https://img.shields.io/badge/Studio-92%20Live%20Views-0d9488.svg)](#live-everywhere)
 [![3-D & WebXR](https://img.shields.io/badge/Spatial-3--D%20World%20%26%20WebXR%20VR-6366f1.svg)](#3-d-walk-inside-world--webxr-vrar)
-[![OpenAI & MCP](https://img.shields.io/badge/MCP-Claude%20Code%20%C2%B7%20Antigravity%20%C2%B7%20Codex%20%C2%B7%20Cursor-0284c7.svg)](#connect-ai-agents-via-mcp-1-click-setup)
+[![OpenAI & MCP](https://img.shields.io/badge/MCP-Claude%20Code%20%C2%B7%20Antigravity%20%C2%B7%20Codex%20%C2%B7%20OpenCode%20%C2%B7%20Cursor-0284c7.svg)](#connect-ai-agents-via-mcp-1-click-setup)
 
 [![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--custom-catalogues)
 [![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
@@ -228,7 +228,7 @@ Every job streams tensor-by-tensor so you can convert, quantise, or merge models
 
 ### Connect AI Agents via MCP (1-Click Setup)
 
-ModelDive ships a **native Model Context Protocol (MCP) server** exposing **550+ typed tools** — so **Claude Code**, **Antigravity**, **Codex**, **Cursor**, **VS Code**, and **Claude Desktop** can directly inspect tensors, run Logit Lens & Attention, steer/ablate neurons, compare or quantize models, query AlphaFold/PDB/ClinVar, and even drive the live 3-D / VR scene.
+ModelDive ships a **native Model Context Protocol (MCP) server** exposing **550+ typed tools** — so **Claude Code**, **Antigravity**, **Codex**, **OpenCode**, **Cursor**, **VS Code**, and **Claude Desktop** can directly inspect tensors, run Logit Lens & Attention, steer/ablate neurons, compare or quantize models, query AlphaFold/PDB/ClinVar, and even drive the live 3-D / VR scene.
 
 <p align="left">
   <a href="https://cursor.com/en/install-mcp?name=modeldive&config=eyJjb21tYW5kIjoibW9kZWxkaXZlIiwiYXJncyI6WyJtY3AiXX0=">
@@ -243,6 +243,9 @@ ModelDive ships a **native Model Context Protocol (MCP) server** exposing **550+
   <a href="https://github.com/openai/codex">
     <img src="https://img.shields.io/badge/OpenAI%20Codex-MCP%20CLI-10A37F?style=for-the-badge&logo=openai&logoColor=white" alt="OpenAI Codex MCP">
   </a>
+  <a href="https://opencode.ai/docs/mcp-servers">
+    <img src="https://img.shields.io/badge/OpenCode-MCP%20Setup-14B8A6?style=for-the-badge&logoColor=white" alt="OpenCode MCP">
+  </a>
 </p>
 
 | AI Client | Instant Setup (Copy-Paste or Direct Link) | Transport |
@@ -251,6 +254,7 @@ ModelDive ships a **native Model Context Protocol (MCP) server** exposing **550+
 | **Claude Code** | `claude mcp add modeldive -- modeldive mcp` *(or live window HTTP: `claude mcp add --transport http modeldive http://127.0.0.1:8765/mcp --header "Authorization: Bearer <TOKEN>"`)* | `stdio` or Streamable HTTP |
 | **Antigravity** | Add `"modeldive": { "command": "modeldive", "args": ["mcp"] }` to `~/.gemini/antigravity/mcp_config.json` *(or copy ready-made config from **API & MCP Server → Clients** in ModelDive)* | `stdio` or Streamable HTTP |
 | **Codex** | `codex mcp add modeldive -- modeldive mcp` *(or add `[mcp_servers.modeldive]` in `~/.codex/config.toml`)* | `stdio` (`modeldive mcp`) |
+| **OpenCode** | `opencode mcp add modeldive --global -- modeldive mcp` *(or add `"modeldive": { "type": "local", "command": ["modeldive", "mcp"], "enabled": true }` under `mcp.servers` in `~/.config/opencode/opencode.json`)* | `stdio` or Streamable HTTP |
 | **VS Code** | [**1-Click Install in VS Code →**](https://insiders.vscode.dev/redirect/mcp/install?name=modeldive&config=%7B%22command%22%3A%22modeldive%22%2C%22args%22%3A%5B%22mcp%22%5D%7D) | `stdio` (`modeldive mcp`) |
 | **Claude Desktop** | Add `"modeldive"` to `claude_desktop_config.json` (ready to copy in **API & MCP Server → Clients**) | `stdio` (`modeldive mcp`) |
 

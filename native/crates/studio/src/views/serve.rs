@@ -66,6 +66,10 @@ pub fn snippets(port: u16, token: &str, exe: &str) -> Vec<(&'static str, String)
             format!("codex mcp add modeldive -- {exe} mcp"),
         ),
         (
+            "OpenCode (MCP) — ~/.config/opencode/opencode.json",
+            format!("{{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"mcp\": {{\n    \"servers\": {{\n      \"modeldive\": {{\n        \"type\": \"local\",\n        \"command\": [\"{exe}\", \"mcp\"],\n        \"enabled\": true\n      }}\n    }}\n  }}\n}}"),
+        ),
+        (
             mark("Claude Desktop (stdio) — claude_desktop_config.json"),
             format!("{{\n  \"mcpServers\": {{\n    \"modeldive\": {{\n      \"command\": \"{exe}\",\n      \"args\": [\"mcp\"]\n    }}\n  }}\n}}"),
         ),
@@ -664,12 +668,13 @@ impl Serve {
         let exe = exe();
         let shown_token = if self.show_token { token.to_string() } else { "<token>".to_string() };
         let list = snippets(port, &shown_token, &exe);
-        let badges: [(&str, Color, usize); 9] = [
+        let badges: [(&str, Color, usize); 10] = [
             ("CURSOR", Color::hex(0x0EA5E9), 1),
             ("CLAUDE CODE", Color::hex(0xD97706), 3),
             ("CLAUDE HTTP", Color::hex(0x3B82F6), 1),
             ("ANTIGRAVITY", Color::hex(0x6366F1), 1),
             ("CODEX", Color::hex(0x10B981), 3),
+            ("OPENCODE", Color::hex(0x14B8A6), 1),
             ("STDIO", Color::hex(0xD97706), 3),
             ("MCP HTTP", Color::hex(0x8B5CF6), 1),
             ("OPENAI SDK", Color::hex(0x10B981), 5),
@@ -719,7 +724,7 @@ impl Serve {
                 ui.canvas.stroke_round_rect(pill_r, 10.0, 1.0, bcol.with_alpha(0.30));
                 ui.label_center(pill_r, btxt, 9.5, Font::Bold, bcol);
 
-                let title_text = if title.starts_with("Cursor (") || title.starts_with("Antigravity (") || title.starts_with("Codex (") {
+                let title_text = if title.starts_with("Cursor (") || title.starts_with("Antigravity (") || title.starts_with("Codex (") || title.starts_with("OpenCode (") {
                     (*title).to_string()
                 } else {
                     crate::lang::tr_dyn(title)

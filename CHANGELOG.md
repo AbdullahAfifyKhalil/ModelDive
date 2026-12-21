@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.12] - 2026-12-21
+
+### Meta Quest 3S VR & Passthrough AR Overhaul, Instant Cross-OS Wakeup & 1-Click MCP Agent Setup (OpenCode, Cursor, Claude Code, Antigravity, Codex)
+
+- **Meta Quest 3S VR (`immersive-vr`) & Passthrough AR (`immersive-ar`) Verified at 90 FPS**: Fixed Quest 3S WebXR framebuffer completeness (`alpha: true` on `XRWebGLLayer`), removed `gpu-optimized` `TEXTURE_2D_ARRAY` depth-sensing black screen in passthrough AR, added 360° Cosmic Neural Observatory dome + grounded floor deck + stereoscopic depth motes + 3-D holographic Quest controllers and 5-finger skeletal hand tracking.
+- **Pro Angled VR Cockpit Menu & Floating Live Console**: Added 30°-angled 15-button `Quick` cockpit menu with live hover glow, laser cursor dot, haptic feedback, animated loading/progress bar, dynamic `▶ Run Live Prompt` / `⏹ Stop Live Run` toggle, rounded-glass VR keyboard with 1-click prompt presets, gaze-aware `⌖ Recenter`, per-`(model + view)` saved `🎯 Place Here` placement in both VR and AR, and default-on floating Live Output / Top-k Next Token / Logit Lens console.
+- **Cross-Thread UI Loop Wakeup (`modeldive_ui::wake()`) on macOS, Windows & Linux**: Background WebXR headset, MCP, and HTTP API calls now immediately wake idle or occluded desktop windows on all three OSes (`performSelectorOnMainThread`, `PostMessageW`, and Wayland/X11 `WakePipe`), plus 30 Hz live streaming and auto-approved interactive inspection rooms.
+- **1-Click MCP Agent Setup (Cursor, Claude Code, Antigravity, Codex, OpenCode & VS Code)**: Highlighted MCP integration in `README.md`, **Run → API & MCP Server → Clients**, and Step 4 of first-run onboarding with 1-click Cursor deeplink and ready-to-copy configs for Claude Code, Antigravity, Codex, and OpenCode (`opencode.json` + `opencode mcp add`).
+
 ## [0.3.11] - 2026-12-20
 
 ### Apple Notarized macOS Releases, Metal Q2_K/Q3_K/IQ4_XS, Hardened AI Agent, Modular Architecture & UI Polish

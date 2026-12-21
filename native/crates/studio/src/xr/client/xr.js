@@ -1789,24 +1789,41 @@
   const menuTex = gl.createTexture();
   let menuButtons = [];
   let menuPose = null; // {c, u, v} in world space
+  function runLiveInVR() {
+    const prompt = S.lastPrompt || 'Explain step by step how a transformer neural network processes words, routes information through attention heads, and predicts the next token.';
+    S.lastPrompt = prompt;
+    if (S.state.view !== 'Live') openRoom('Live');
+    let tries = 0;
+    const fire = () => {
+      if (S.state.view === 'Live' || tries >= 12) {
+        call('view.live.run', { prompt });
+        S.menuStatus = { text: '● Live model is generating… look up!', at: performance.now() };
+        S.menuDirty = true;
+        setTimeout(() => { if (S.session && S.menuOpen) { S.menuOpen = false; S.menuDirty = true; } }, 750);
+      } else {
+        tries++;
+        setTimeout(fire, 180);
+      }
+    };
+    setTimeout(fire, S.state.view === 'Live' ? 30 : 220);
+  }
   function menuItems() {
     const tab = S.vtab || 'quick';
     const items = [['tab:quick', 'Quick'], ['tab:rooms', T('World map')], ['tab:tools', T('Tools')], ['tab:actions', T('Actions')], ['tab:models', T('Models')], ['tab:keys', T('Keyboard')], ['tab:saved', T('Saved')]];
     const body = [];
     if (tab === 'quick') {
-      const defPrompt = S.lastPrompt || 'Explain how transformers think in three vivid sentences.';
-      body.push([() => { openRoom('Live'); setTimeout(() => runPrompt(defPrompt), 450); }, '▶ Run Live Prompt', true]);
-      body.push([() => openRoom('Live'), '★ Live Galaxy', true]);
-      body.push([() => openRoom('3-D world'), '◎ 3-D World', true]);
-      body.push([() => openRoom('Overview'), '◈ Overview', true]);
-      body.push([() => { if (inside.on) popOut(); else goInside(inside.layer || 0); S.menuDirty = true; }, inside.on ? '⟵ Pop Out' : '⟶ Walk Inside', true]);
-      body.push([() => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; }, '＋ Scale Bigger', true]);
-      body.push([() => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; }, '－ Scale Smaller', true]);
-      body.push([() => preset('desk'), '▣ Size: Desk', true]);
-      body.push([() => { S.spin = !S.spin; S.menuDirty = true; }, S.spin ? '⏸ Stop Spin' : '↻ Auto-Spin', true]);
-      body.push([() => { toggleLockModel(); S.menuDirty = true; }, ar.lockModel ? '🔓 Unlock Model' : '🔒 Lock Model', true]);
-      body.push([() => { recenterXR(); S.menuDirty = true; }, '⌖ Recenter', true]);
-      body.push([() => { if (S.session) S.session.end(); }, '✕ Exit VR / AR', !!S.session]);
+      body.push([() => { runLiveInVR(); return 'Starting Live Galaxy run…'; }, '▶ Run Live Prompt', true]);
+      body.push([() => { openRoom('Live'); return 'Opening Live Galaxy'; }, '★ Live Galaxy', true]);
+      body.push([() => { openRoom('3-D world'); return 'Opening 3-D World'; }, '◎ 3-D World', true]);
+      body.push([() => { openRoom('Overview'); return 'Opening Overview'; }, '◈ Overview', true]);
+      body.push([() => { if (inside.on) { popOut(); return 'Returned to Overview'; } else { goInside(inside.layer || 0); return 'Stepped inside Layer ' + (inside.layer || 0); } }, inside.on ? '⟵ Pop Out' : '⟶ Walk Inside', true]);
+      body.push([() => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; return 'Scale: ' + place.scale.toFixed(2) + '×'; }, '＋ Scale Bigger', true]);
+      body.push([() => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; return 'Scale: ' + place.scale.toFixed(2) + '×'; }, '－ Scale Smaller', true]);
+      body.push([() => { preset('desk'); return 'Set to Desk size'; }, '▣ Size: Desk', true]);
+      body.push([() => { S.spin = !S.spin; return S.spin ? 'Auto-Spin ON' : 'Auto-Spin OFF'; }, S.spin ? '⏸ Stop Spin' : '↻ Auto-Spin', true]);
+      body.push([() => { toggleLockModel(); return ar.lockModel ? 'Model LOCKED' : 'Model UNLOCKED'; }, ar.lockModel ? '🔓 Unlock Model' : '🔒 Lock Model', true]);
+      body.push([() => { recenterXR(); return 'Recentered in front of you'; }, '⌖ Recenter', true]);
+      body.push([() => { if (S.session) S.session.end(); return 'Exiting VR'; }, '✕ Exit VR / AR', !!S.session]);
     }
     if (tab === 'rooms') vrRooms(body);
     if (tab === 'tools') for (const [l, f, on] of commands().slice(0, 15)) body.push([f, T(l.replace(/: .*/, '')) + (l.includes(': ') ? ': ' + T(l.split(': ')[1]) : ''), on]);
@@ -1863,23 +1880,34 @@
     } else {
       body.slice(0, 15).forEach(([f, l, on], i) => {
         const col = i % 3, row = Math.floor(i / 3), r = [20 + col * 332, 108 + row * 116, 316, 98];
+        const idx = menuButtons.length;
         const primary = tab === 'quick' && i === 0;
-        const hovered = on !== false && S.menuHover === menuButtons.length;
-        c.fillStyle = on === false ? 'rgba(255,255,255,0.03)' : primary ? (hovered ? '#7dd3fc' : '#38bdf8') : hovered ? 'rgba(56,189,248,0.26)' : (S.lightTheme ? '#ffffff' : 'rgba(255,255,255,0.08)');
+        const flashed = S.menuFlash && S.menuFlash.i === idx && (performance.now() - S.menuFlash.at < 450);
+        const hovered = on !== false && S.menuHover === idx;
+        c.fillStyle = on === false ? 'rgba(255,255,255,0.03)' : flashed ? '#34d399' : primary ? (hovered ? '#7dd3fc' : '#38bdf8') : hovered ? 'rgba(56,189,248,0.28)' : (S.lightTheme ? '#ffffff' : 'rgba(255,255,255,0.08)');
         rr(...r, 18); c.fill();
-        if (hovered) { c.strokeStyle = '#7dd3fc'; c.lineWidth = 3.5; rr(...r, 18); c.stroke(); }
+        if (flashed) { c.strokeStyle = '#a7f3d0'; c.lineWidth = 4; rr(...r, 18); c.stroke(); }
+        else if (hovered) { c.strokeStyle = '#7dd3fc'; c.lineWidth = 3.5; rr(...r, 18); c.stroke(); }
         else if (on !== false && !primary) { c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1.5; rr(...r, 18); c.stroke(); }
-        c.fillStyle = on === false ? '#6e7681' : primary ? '#06101c' : (S.lightTheme ? '#0f172a' : '#f0f6fc');
-        c.font = (primary || hovered ? '700 ' : '600 ') + '26px system-ui, sans-serif';
+        c.fillStyle = on === false ? '#6e7681' : (primary || flashed) ? '#06101c' : (S.lightTheme ? '#0f172a' : '#f0f6fc');
+        c.font = (primary || hovered || flashed ? '700 ' : '600 ') + '26px system-ui, sans-serif';
         c.fillText(String(l).slice(0, 20), r[0] + 18, r[1] + 49, r[2] - 32);
-        menuButtons.push({ r, f: on === false ? null : f });
+        menuButtons.push({ r, f: on === false ? null : f, label: String(l) });
       });
       if (tab === 'actions' && S.results.length) { c.fillStyle = '#8b949e'; c.font = '22px system-ui, sans-serif'; c.fillText(S.results[0].name.replace(/^view\./, '') + ': ' + S.results[0].text.slice(0, 60), 24, H - 56); }
     }
+    // Live status / click-confirmation banner right inside the VR menu (since DOM toasts are hidden in VR)
+    const statusLive = S.menuStatus && (performance.now() - S.menuStatus.at < 3500);
+    if (statusLive || (S.state && S.state.busy)) {
+      const msg = statusLive ? '✓ ' + S.menuStatus.text : '● Live model thinking… (' + hall.ang.size + ' tokens)';
+      c.fillStyle = 'rgba(52,211,153,0.18)'; rr(20, H - 72, W - 40, 38, 12); c.fill();
+      c.fillStyle = '#6ee7b7'; c.font = '700 21px system-ui, sans-serif';
+      c.fillText(msg, 36, H - 53, W - 72);
+    }
     // Always-visible Quest controller cheat-sheet along the bottom of the VR menu
     c.fillStyle = S.lightTheme ? '#526074' : '#7dd3fc';
-    c.font = '500 20px system-ui, sans-serif';
-    c.fillText('R-Stick: Push/Pull & Spin · L-Stick: Move · X: Walk In · A: Reset · Grip: Move / 2-Hand Scale · B/Y: Close', 24, H - 24, W - 48);
+    c.font = '500 19px system-ui, sans-serif';
+    c.fillText('R-Stick: Push/Pull & Spin · L-Stick: Fly · Grip: Move / 2-Hand Scale · Trigger/A: Click · B/Y: Menu', 24, H - 20, W - 48);
     // Crisp glowing laser pointer dot right on the menu surface so aiming feels effortless
     if (S.menuCursor) {
       const [cx, cy] = S.menuCursor;
@@ -1980,12 +2008,18 @@
     S.menuFlash = { i, at: now };
     if (src) haptic(src, 0.55);
     try {
-      if (m.id) S.vtab = m.id.slice(4);
-      else if (m.f) m.f();
+      if (m.id) {
+        S.vtab = m.id.slice(4);
+        S.menuStatus = { text: 'Tab: ' + S.vtab, at: now };
+      } else if (m.f) {
+        const msg = m.f();
+        S.menuStatus = { text: typeof msg === 'string' ? msg : (m.label || 'Done'), at: now };
+      }
     } catch (err) {
-      toast('Menu: ' + (err && err.message ? err.message : err));
+      S.menuStatus = { text: 'Error: ' + (err && err.message ? err.message : err), at: now };
     }
     S.menuDirty = true;
+    setTimeout(() => { S.menuDirty = true; }, 480);
   }
   function toggleMenu() { S.menuOpen = !S.menuOpen; S.menuFixed = false; S.menuDirty = true; }
 
@@ -3010,11 +3044,11 @@
     else {
       // Hands and gaze have no menu button: two quick pinches on empty space open the menu.
       const now = performance.now();
-      if (e.inputSource.hand || e.inputSource.targetRayMode === 'transient-pointer') { if (now - (S.lastEmpty || 0) < 450) { toggleMenu(); S.lastEmpty = 0; return; } S.lastEmpty = now; }
-      // Held still on empty space → the radial menu opens at the pinch point (see frameXR).
-      const at = pinchPoint(e.inputSource, e.frame);
-      if (at) S.hold = { src: e.inputSource, at, t: now };
-      startGrab(e.inputSource, e.frame);
+      if (e.inputSource.hand || e.inputSource.targetRayMode === 'transient-pointer') {
+        if (now - (S.lastEmpty || 0) < 450) { toggleMenu(); S.lastEmpty = 0; return; }
+        S.lastEmpty = now;
+        startGrab(e.inputSource, e.frame);
+      }
     }
   }
 
@@ -3132,13 +3166,7 @@
       const mb = !!(gp.buttons[5] && gp.buttons[5].pressed);
       if (mb && !st.menuWas) toggleMenu();
       st.menuWas = mb;
-      // Thumbstick press: Left L3 = Lock/Unlock model (AR & VR); Right R3 = Auto-Spin toggle.
-      const sb = !!(gp.buttons[3] && gp.buttons[3].pressed);
-      if (sb && !st.stickWas) {
-        if (src.handedness === 'left') { toggleLockModel(); S.menuDirty = true; }
-        else { S.spin = !S.spin; S.menuDirty = true; toast(S.spin ? 'Auto-spin on' : 'Auto-spin off'); }
-      }
-      st.stickWas = sb;
+      // Keep thumbstick clicks (L3/R3) unbound so pushing the stick never accidentally locks or spins the scene.
     }
     S.inputs = [...kinds].join(', ');
     S.caps.hands = S.caps.hands || kinds.has('hands');

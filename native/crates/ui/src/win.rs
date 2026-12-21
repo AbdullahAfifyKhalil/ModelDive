@@ -278,6 +278,8 @@ extern "system" {
     fn DispatchMessageW(msg: *const MSG) -> LRESULT;
     /// `DWORD MsgWaitForMultipleObjectsEx(DWORD nCount, const HANDLE *pHandles, DWORD dwMilliseconds, DWORD dwWakeMask, DWORD dwFlags);`
     fn MsgWaitForMultipleObjectsEx(n: DWORD, handles: *const HANDLE, ms: DWORD, mask: DWORD, flags: DWORD) -> DWORD;
+    /// `BOOL PostMessageW(HWND, UINT, WPARAM, LPARAM);`
+    fn PostMessageW(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -> BOOL;
     /// `void PostQuitMessage(int nExitCode);`
     fn PostQuitMessage(code: i32);
     /// `BOOL DestroyWindow(HWND);`
@@ -466,6 +468,17 @@ const WM_IME_STARTCOMPOSITION: UINT = 0x010D;
 const WM_IME_ENDCOMPOSITION: UINT = 0x010E;
 const WM_IME_COMPOSITION: UINT = 0x010F;
 const WM_TIMER: UINT = 0x0113;
+const WM_APP_WAKE: UINT = 0x8001;
+
+static MAIN_HWND: std::sync::atomic::AtomicPtr<c_void> = std::sync::atomic::AtomicPtr::new(std::ptr::null_mut());
+
+/// Wake the Windows `MsgWaitForMultipleObjectsEx` loop immediately from any background thread.
+pub fn wake() {
+    let hwnd = MAIN_HWND.load(std::sync::atomic::Ordering::Acquire);
+    if !hwnd.is_null() {
+        unsafe { PostMessageW(hwnd, WM_APP_WAKE, 0, 0) };
+    }
+}
 const WM_GESTURE: UINT = 0x0119;
 const WM_MOUSEMOVE: UINT = 0x0200;
 const WM_LBUTTONDOWN: UINT = 0x0201;
@@ -1405,6 +1418,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: UINT, w: WPARAM, l: LPARAM) -
             frame_if_due(hwnd, false);
             0
         }
+        WM_APP_WAKE => {
+            with(|p| p.dirty = true);
+            frame_if_due(hwnd, false);
+            0
+        }
         WM_MOUSEMOVE => {
             with(|p| {
                 p.input.mouse = mouse_point(p, l);
@@ -1875,6 +1893,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         })
     });
     unsafe {
+        MAIN_HWND.store(hwnd, std::sync::atomic::Ordering::Release);
         ShowWindow(hwnd, SW_SHOW);
         UpdateWindow(hwnd);
     }
@@ -1897,6 +1916,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
             unsafe { MsgWaitForMultipleObjectsEx(0, std::ptr::null(), wait_ms, QS_ALLINPUT, MWMO_INPUTAVAILABLE) };
         }
     }
+    MAIN_HWND.store(std::ptr::null_mut(), std::sync::atomic::Ordering::Release);
     PLATFORM.with(|p| *p.borrow_mut() = None);
     for icon in owned_icons {
         unsafe { DestroyIcon(icon) };

@@ -1448,9 +1448,10 @@
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
     wbDraw(S.xrFrame);
-    if (lectern && !(focus.stack.length && wbOn())) {
+    if (lectern && !S.menuOpen && !(focus.stack.length && wbOn())) {
       gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident());
       gl.uniform1i(quadProg.u.uBill, 0);
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, vconTexture());
       gl.uniform1f(quadProg.u.uAlpha, 0.96);
       gl.uniform3fv(quadProg.u.uC, lectern.c); gl.uniform3fv(quadProg.u.uU, lectern.u); gl.uniform3fv(quadProg.u.uV, lectern.v);
@@ -1458,8 +1459,12 @@
     }
     if (menu.length) {
       const q = menu[0];
+      const nowM = performance.now();
+      const menuAnimating = !!(S.pendingCalls > 0 || (S.state && S.state.busy) || !S.connected || (S.menuFlash && nowM - S.menuFlash.at < 480));
+      if (menuAnimating && nowM - (S.lastMenuPaint || 0) > 55) S.menuDirty = true;
       gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident());
       gl.uniform1i(quadProg.u.uBill, 0);
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, menuTexture());
       gl.uniform1f(quadProg.u.uAlpha, 0.97);
       gl.uniform3fv(quadProg.u.uC, q.c); gl.uniform3fv(quadProg.u.uU, q.u); gl.uniform3fv(quadProg.u.uV, q.v);
@@ -1629,7 +1634,7 @@
       ['Ride the token', rideToken, true], ['Overview', popOut, true],
       ['Layout: ' + (hall.flat ? 'tower' : 'hall'), () => { hall.flat = !hall.flat; store.set('modeldive.flat', hall.flat ? '1' : '0'); hall.fitKey = ''; S.dirty = true; if (hall.flat) { hallLayout(); fit(); } }, S.source === 'Live'],
       ['Wall panels: ' + (hall.wall ? 'on' : 'off'), () => { hall.wall = !hall.wall; S.dirty = true; }, hall.on && !S.session], ['Flow: ' + (hall.flow ? 'on' : 'off'), () => { hall.flow = !hall.flow; S.dirty = true; }, true],
-      ['Place on a surface', startPlacing, S.mode === 'immersive-ar'], ['Size: desk', () => preset('desk'), !!S.session], ['Size: room', () => preset('room'), !!S.session], ['Size: walk-in', () => preset('walk'), !!S.session],
+      ['Place on a surface', startPlacing, !!S.session], ['Size: desk', () => preset('desk'), !!S.session], ['Size: room', () => preset('room'), !!S.session], ['Size: walk-in', () => preset('walk'), !!S.session],
       [S.spin ? 'Stop spin' : 'Auto-spin', () => { S.spin = !S.spin; S.menuDirty = true; }, !!S.session],
       [ar.lockModel ? 'Unlock model' : 'Lock model', toggleLockModel, !!S.session], [ar.lockMe ? 'Unlock me' : 'Lock me', () => { ar.lockMe = !ar.lockMe; S.menuDirty = true; }, !!S.session],
       ['Passthrough: ' + Math.round((1 - ar.dim) * 100) + '%', () => { ar.dim = ar.dim >= 0.9 ? 0 : Math.round((ar.dim + 0.3) * 10) / 10; S.menuDirty = true; }, S.mode === 'immersive-ar'],
@@ -1806,7 +1811,6 @@
         call('view.live.run', { prompt });
         S.menuStatus = { text: '● Live model is generating… look up!', at: performance.now() };
         S.menuDirty = true;
-        setTimeout(() => { if (S.session && S.menuOpen) { S.menuOpen = false; S.menuDirty = true; } }, 750);
       } else {
         tries++;
         setTimeout(fire, 180);
@@ -1819,17 +1823,21 @@
     const items = [['tab:quick', 'Quick'], ['tab:rooms', T('World map')], ['tab:tools', T('Tools')], ['tab:actions', T('Actions')], ['tab:models', T('Models')], ['tab:keys', T('Keyboard')], ['tab:saved', T('Saved')]];
     const body = [];
     if (tab === 'quick') {
-      body.push([() => { runLiveInVR(); return 'Starting Live Galaxy run…'; }, '▶ Run Live Prompt', true]);
+      const liveBusy = !!(S.state && S.state.busy);
+      body.push([() => { if (liveBusy) { call('view.live.stop', {}); return 'Stopping Live run…'; } runLiveInVR(); return 'Starting Live Galaxy run…'; }, liveBusy ? '⏹ Stop Live Run' : '▶ Run Live Prompt', true]);
       body.push([() => { openRoom('Live'); return 'Opening Live Galaxy'; }, '★ Live Galaxy', true]);
       body.push([() => { openRoom('3-D world'); return 'Opening 3-D World'; }, '◎ 3-D World', true]);
       body.push([() => { openRoom('Overview'); return 'Opening Overview'; }, '◈ Overview', true]);
       body.push([() => { if (inside.on) { popOut(); return 'Returned to Overview'; } else { goInside(inside.layer || 0); return 'Stepped inside Layer ' + (inside.layer || 0); } }, inside.on ? '⟵ Pop Out' : '⟶ Walk Inside', true]);
-      body.push([() => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; return 'Scale: ' + place.scale.toFixed(2) + '×'; }, '＋ Scale Bigger', true]);
+      body.push([() => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; savePlacement(); return 'Scale: ' + place.scale.toFixed(2) + '×'; }, '＋ Scale Bigger', true]);
       body.push([() => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; savePlacement(); return 'Scale: ' + place.scale.toFixed(2) + '×'; }, '－ Scale Smaller', true]);
       body.push([() => { startPlacing(); setTimeout(() => { S.menuOpen = false; S.menuDirty = true; }, 350); return 'Point at any spot & pull Trigger'; }, '🎯 Place Here', true]);
       body.push([() => { S.spin = !S.spin; return S.spin ? 'Auto-Spin ON' : 'Auto-Spin OFF'; }, S.spin ? '⏸ Stop Spin' : '↻ Auto-Spin', true]);
       body.push([() => { toggleLockModel(); return ar.lockModel ? 'Model LOCKED' : 'Model UNLOCKED'; }, ar.lockModel ? '🔓 Unlock Model' : '🔒 Lock Model', true]);
       body.push([() => { recenterXR(); return 'Recentered in front of you'; }, '⌖ Recenter', true]);
+      body.push([() => { vcon.on = !vcon.on; store.set('modeldive.vcon', vcon.on ? '1' : '0'); if (vcon.on) vcon.pose = null; S.dirty = true; return vcon.on ? 'Live Console ON' : 'Live Console OFF'; }, vcon.on ? '◉ Console: ON' : '○ Console: OFF', true]);
+      body.push([() => { const next = S.labelMode === 'off' ? 'auto' : 'off'; labelsSet(next); return next === 'off' ? 'Labels hidden' : 'Labels auto'; }, S.labelMode === 'off' ? '✦ Labels: OFF' : '✦ Labels: ON', true]);
+      body.push([() => { const next = S.lightTheme ? 'dark' : 'light'; store.set('modeldive.theme', next); applyTheme(); return next === 'dark' ? 'Cosmic Dark Space' : 'Studio Light'; }, S.lightTheme ? '◐ Space Dark' : '☀ Studio Light', true]);
       body.push([() => { if (S.session) S.session.end(); return 'Exiting VR'; }, '✕ Exit VR / AR', !!S.session]);
     }
     if (tab === 'rooms') vrRooms(body);
@@ -1854,7 +1862,7 @@
   }
   function menuTexture() {
     if (!S.menuDirty && menuTexture.done) return menuTex;
-    S.menuDirty = false; menuTexture.done = true;
+    S.menuDirty = false; menuTexture.done = true; S.lastMenuPaint = performance.now();
     const c = mctx, W = 1024, H = 768;
     const rr = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
     c.save();
@@ -1940,6 +1948,7 @@
       c.strokeStyle = '#38bdf8'; c.lineWidth = 2.5; c.stroke();
     }
     c.restore();
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, menuTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mcanvas);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -1962,30 +1971,38 @@
     S.menuDirty = true;
   }
   function paintKeyboard(c, W, H) {
-    c.fillStyle = S.lightTheme ? '#ffffff' : '#0d1117'; c.fillRect(20, 108, W - 40, 60);
-    c.fillStyle = S.lightTheme ? '#1f2328' : '#e6edf3'; c.font = '30px system-ui, sans-serif';
-    c.fillText((S.typed || '').slice(-48) + '▏', 34, 138);
-    const kw = 88, kh = 66;
+    const rr = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
+    c.fillStyle = S.lightTheme ? '#ffffff' : 'rgba(6,12,22,0.92)'; rr(20, 102, W - 40, 56, 14); c.fill();
+    c.strokeStyle = 'rgba(56,189,248,0.45)'; c.lineWidth = 2; rr(20, 102, W - 40, 56, 14); c.stroke();
+    c.fillStyle = S.lightTheme ? '#1f2328' : '#f0f6fc'; c.font = '600 28px system-ui, sans-serif';
+    c.fillText((S.typed || '').slice(-48) + '▏', 36, 130, W - 72);
+    const kw = 88, kh = 54;
+    const drawKey = (r, label, accent, fn) => {
+      const idx = menuButtons.length;
+      const flashed = S.menuFlash && S.menuFlash.i === idx && (performance.now() - S.menuFlash.at < 350);
+      const hovered = S.menuHover === idx;
+      c.fillStyle = flashed ? '#34d399' : accent ? (hovered ? '#7dd3fc' : '#38bdf8') : hovered ? 'rgba(56,189,248,0.32)' : 'rgba(255,255,255,0.09)';
+      rr(...r, 12); c.fill();
+      if (hovered || flashed) { c.strokeStyle = flashed ? '#a7f3d0' : '#7dd3fc'; c.lineWidth = 3; rr(...r, 12); c.stroke(); }
+      c.fillStyle = (accent || flashed) ? '#06101c' : '#f0f6fc';
+      c.font = (accent || hovered ? '700 ' : '600 ') + (label.length > 4 ? '21px' : '27px') + ' system-ui, sans-serif';
+      c.fillText(label, r[0] + (label.length === 1 ? 34 : 14), r[1] + r[3] / 2, r[2] - 20);
+      menuButtons.push({ r, f: fn, label });
+    };
     KEY_ROWS.forEach((row, ri) => {
       [...row].forEach((ch, i) => {
-        const r = [20 + ri * 24 + i * (kw + 4), 178 + ri * (kh + 6), kw, kh];
-        c.fillStyle = '#30363d'; c.fillRect(...r); c.fillStyle = '#e6edf3'; c.font = '600 32px system-ui, sans-serif';
-        c.fillText(S.shift ? ch.toUpperCase() : ch, r[0] + 36, r[1] + 35);
-        menuButtons.push({ r, f: () => typeKey(ch) });
+        const r = [20 + ri * 24 + i * (kw + 4), 168 + ri * (kh + 6), kw, kh];
+        drawKey(r, S.shift ? ch.toUpperCase() : ch, false, () => typeKey(ch));
       });
     });
-    const y = 178 + 4 * (kh + 6);
-    [['shift', '⇧', 120], ['space', T('space'), 360], ['back', '⌫', 120], ['clear', T('Clear'), 150], ['run', T('Run'), 190]].forEach(([k, l, w], i, all) => {
+    const y = 168 + 4 * (kh + 6);
+    [['shift', '⇧', 112], ['space', T('space'), 356], ['back', '⌫', 112], ['clear', T('Clear'), 150], ['run', '▶ ' + T('Run'), 218]].forEach(([k, l, w], i, all) => {
       const x = 20 + all.slice(0, i).reduce((a, b) => a + b[2] + 6, 0), r = [x, y, w, kh];
-      c.fillStyle = k === 'run' ? '#ffb040' : '#30363d'; c.fillRect(...r); c.fillStyle = k === 'run' ? '#111' : '#e6edf3'; c.font = '600 28px system-ui, sans-serif';
-      c.fillText(l, r[0] + 16, r[1] + 35);
-      menuButtons.push({ r, f: () => typeKey(k) });
+      drawKey(r, l, k === 'run', () => typeKey(k));
     });
-    PRESETS.forEach((p, i) => {
-      const r = [20 + (i % 2) * 496, y + kh + 10 + Math.floor(i / 2) * 50, 488, 44];
-      c.fillStyle = '#21262d'; c.fillRect(...r); c.fillStyle = '#e6edf3'; c.font = '24px system-ui, sans-serif';
-      c.fillText('▶ ' + p.slice(0, 34), r[0] + 12, r[1] + 23);
-      menuButtons.push({ r, f: () => { S.typed = p; runPrompt(p); } });
+    PRESETS.slice(0, 4).forEach((p, i) => {
+      const r = [20 + (i % 2) * 496, y + kh + 10 + Math.floor(i / 2) * 52, 488, 44];
+      drawKey(r, '▶ ' + p.slice(0, 34), false, () => { S.typed = p; runPrompt(p); return 'Running preset…'; });
     });
   }
   function menuQuad() { return menuPose || { c: [0, 1.05, -1.12], u: [0.46, 0, 0], v: [0, 0.30, -0.17] }; }
@@ -2157,9 +2174,18 @@
         break;
       }
       case 'state': {
+        const prevView = S.state && S.state.view;
+        const prevBusy = !!(S.state && S.state.busy);
         const mk = JSON.stringify((m.state && m.state.models) || []);
         S.state = m.state || {};
         stateChanged();
+        if (S.state.view && S.state.view !== prevView) {
+          S.menuStatus = { text: 'Opened ' + roomLabel(S.state.view), at: performance.now() };
+          S.menuDirty = true;
+          if (S.session) loadPlacement();
+        } else if (!!S.state.busy !== prevBusy) {
+          S.menuDirty = true;
+        }
         // Live models changed (status, tok/s, text): refresh the Models tab and the VR menu.
         if (mk !== S.modelsKey) { S.modelsKey = mk; S.menuDirty = true; if ((S.tab || 'tools') === 'models' && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) panelsUi(); }
         break;
@@ -2451,7 +2477,7 @@
     store.set('modeldive.place', JSON.stringify(entry));
   }
   function loadPlacement() {
-    const ok = (j) => j && Array.isArray(j.pos) && j.pos.length === 3 && j.pos.every(Number.isFinite) && Number.isFinite(j.yaw) && Number.isFinite(j.scale) && j.scale >= 0.05 && j.scale <= 8;
+    const ok = (j) => j && Array.isArray(j.pos) && j.pos.length === 3 && j.pos.every(Number.isFinite) && Number.isFinite(j.yaw) && Number.isFinite(j.scale) && j.scale >= 0.05 && j.scale <= 40;
     try {
       const map = JSON.parse(store.get('modeldive.places') || '{}') || {};
       const specific = map[placeKey()];
@@ -2678,17 +2704,25 @@
   function recenterXR() {
     const r = Math.max(0.3, radius());
     place.scale = hall.on ? 0.65 : Math.min(1.25, 0.95 / r);
-    place.pos = hall.on ? [0, 0.45, -2.4] : [0, 0.55, -2.4];
-    place.yaw = 0; inside.on = false; inside.ride = null; S.spin = false;
+    const hp = S.lastHeadPose;
+    if (hp) {
+      const dist = 2.25;
+      place.pos = [hp.p[0] + hp.fw[0] * dist, Math.max(0.35, hp.p[1] - (hall.on ? 0.95 : 0.85)), hp.p[2] + hp.fw[2] * dist];
+      place.yaw = hp.yaw;
+    } else {
+      place.pos = hall.on ? [0, 0.45, -2.4] : [0, 0.55, -2.4];
+      place.yaw = 0;
+    }
+    inside.on = false; inside.ride = null; S.spin = false;
     S.walk = [0, 0, 0]; if (S.baseSpace) S.refSpace = S.baseSpace;
-    vcon.pose = null; menuPose = null; S.dirty = true;
+    vcon.pose = null; menuPose = null; S.dirty = true; savePlacement();
     toast(T('Overview'));
   }
   const RADIAL = [
     ['Walk in', () => (inside.on ? popOut() : goInside(inside.layer || 0))],
     ['Auto-spin', () => { S.spin = !S.spin; toast(S.spin ? 'Spinning' : 'Spin paused'); }],
-    ['Scale +', () => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; }],
-    ['Scale −', () => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; }],
+    ['Scale +', () => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; savePlacement(); }],
+    ['Scale −', () => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; savePlacement(); }],
     ['Lock model', () => toggleLockModel()],
     ['Size: desk', () => preset('desk')],
     ['Reset', () => recenterXR()],
@@ -3073,7 +3107,8 @@
       vcon.pose = null; menuPose = null;
       // Seat the whole model cleanly on the glowing floor pedestal 2.4 m in front of you
       // (comfortable stereo focal distance on Quest 3S; Right Stick pushes/pulls it closer or farther).
-      if (!loadPlacement()) {
+      const hadSaved = loadPlacement();
+      if (!hadSaved) {
         const r = Math.max(0.3, radius());
         place.scale = Math.min(1.25, 0.95 / r);
         place.pos = [0, 0.55, -2.4]; place.yaw = 0;
@@ -3082,8 +3117,8 @@
       S.dirty = true; S.labelsDirty = true;
       const handle = store.get('modeldive.anchor');
       if (handle && session.restorePersistentAnchor) session.restorePersistentAnchor(handle).then((a) => { ar.anchor = a; ar.lockModel = true; }).catch(() => {});
-      if (mode === 'immersive-ar') { ar.placing = !ar.lockModel; }
-      session.addEventListener('end', () => { savePlacement(); if (ar.hitSource) { ar.hitSource.cancel(); ar.hitSource = null; } S.session = null; S.mode = '2d'; grabs.clear(); selecting.clear(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); requestAnimationFrame(frame2d); });
+      if (mode === 'immersive-ar') { ar.placing = !hadSaved && !ar.lockModel; }
+      session.addEventListener('end', () => { savePlacement(); if (ar.hitSource) { ar.hitSource.cancel(); ar.hitSource = null; } ar.placing = false; ar.reticle = null; S.menuOpen = false; S.menuHover = -1; S.menuCursor = null; S.session = null; S.mode = '2d'; grabs.clear(); selecting.clear(); S.dirty = true; gl.bindFramebuffer(gl.FRAMEBUFFER, null); requestAnimationFrame(frame2d); });
       session.addEventListener('selectstart', (e) => onSelectStart(e));
       session.addEventListener('selectend', (e) => onSelectEnd(e));
       session.addEventListener('squeezestart', (e) => { const ray = rayOf(e.inputSource, e.frame); const hit = ray && pick(ray.o, ray.d); if (hit && hit.node) { const g = grabPart(hit.node, e.inputSource); g.d0 = wbGrabStart(e.inputSource, e.frame); partGrabs.set(e.inputSource, g); } else startGrab(e.inputSource, e.frame); });
@@ -3379,6 +3414,9 @@
       const layer = session.renderState.baseLayer;
       if (!layer) return;
       const hp = pose.transform.position;
+      const hm0 = pose.transform.matrix;
+      const hfx = -hm0[8], hfz = -hm0[10], hfl = Math.hypot(hfx, hfz) || 1;
+      S.lastHeadPose = { p: [hp.x, hp.y, hp.z], fw: [hfx / hfl, 0, hfz / hfl], yaw: Math.atan2(hfx / hfl, hfz / hfl) };
       S.headModel = M.point(M.invert(modelMatrix()), [hp.x, hp.y, hp.z]).map((v) => Math.round(v * 100) / 100);
       const extraLines = S.mode === 'immersive-ar' ? [] : grid();
       let hover = null, menuHover = -1, menuCursor = null, menuHoverSrc = null;
@@ -4848,7 +4886,7 @@
   // the interventions did — or, in the other rooms, the answer and what was heard. The headset
   // menu's World map tab lists the rooms next door, Walk in / Overview and this console's switch.
 
-  const vcon = { on: store.get('modeldive.vcon') === '1', pose: null, tex: null, key: '', at: 0, cv: document.createElement('canvas') };
+  const vcon = { on: store.get('modeldive.vcon') !== '0', pose: null, tex: null, key: '', at: 0, cv: document.createElement('canvas') };
   vcon.cv.width = 1024; vcon.cv.height = 512; vcon.ctx = vcon.cv.getContext('2d');
   function vconPlace(frame) {
     if (!vcon.on) return;
@@ -4871,10 +4909,11 @@
   function vconTexture() {
     const now = performance.now(), lg = S.nodes.get('P.logits'), cmp = S.nodes.get('P.compare'), ans = S.nodes.get('P.classes') || S.nodes.get('P.labels'), txt = S.nodes.get('P.text');
     const key = (S.lightTheme ? 'L' : 'D') + S.title + '|' + hall.stage + '|' + hall.ang.size + '|' + (lg ? lg.d : '') + '|' + (cmp ? cmp.d : '') + '|' + (ans ? ans.d : '') + '|' + (txt ? txt.d : '') + '|' + S.state.busy + '|' + S.state.layer + '|' + (S.nodes.has('LT1') ? S.nodes.get('LT1').l : '');
-    if (vcon.tex && (key === vcon.key || now - vcon.at < 250)) return vcon.tex;
+    if (vcon.tex && (key === vcon.key || now - vcon.at < (S.state && S.state.busy ? 100 : 250))) return vcon.tex;
     vcon.key = key; vcon.at = now;
-    const c = vcon.ctx, W = 1024, H = 512, light = S.lightTheme, ink = light ? '#1f2328' : '#e6edf3', mut = light ? '#59636e' : '#8b949e', acc = light ? '#c96a00' : '#ffb040', rtl = document.documentElement.dir === 'rtl';
-    c.clearRect(0, 0, W, H); c.fillStyle = light ? 'rgba(246,248,250,0.96)' : 'rgba(16,20,27,0.94)'; c.beginPath(); c.roundRect ? c.roundRect(0, 0, W, H, 28) : c.rect(0, 0, W, H); c.fill();
+    const c = vcon.ctx, W = 1024, H = 512, light = S.lightTheme, ink = light ? '#1f2328' : '#e6edf3', mut = light ? '#59636e' : '#8b949e', acc = light ? '#c96a00' : '#38bdf8', rtl = document.documentElement.dir === 'rtl';
+    c.clearRect(0, 0, W, H); c.fillStyle = light ? 'rgba(246,248,250,0.96)' : 'rgba(10,16,28,0.94)'; c.beginPath(); c.roundRect ? c.roundRect(0, 0, W, H, 28) : c.rect(0, 0, W, H); c.fill();
+    c.strokeStyle = S.state && S.state.busy ? 'rgba(56,189,248,0.65)' : (light ? 'rgba(15,23,42,0.14)' : 'rgba(56,189,248,0.34)'); c.lineWidth = 3; c.beginPath(); c.roundRect ? c.roundRect(2, 2, W - 4, H - 4, 26) : c.rect(2, 2, W - 4, H - 4); c.stroke();
     c.direction = rtl ? 'rtl' : 'ltr'; c.textAlign = 'start'; c.textBaseline = 'middle';
     const X = (x) => (rtl ? W - x : x);
     c.font = '600 30px system-ui, sans-serif'; c.fillStyle = ink; c.fillText((S.title || '').slice(0, 54), X(24), 34, W - 48);
@@ -4922,6 +4961,7 @@
     c.font = '500 18px system-ui, sans-serif';
     c.fillText('L-Stick Fly · R-Stick Spin/Height · X Walk In · A Reset · B/Y Menu · L3 Lock · R3 Spin', X(24), H - 18, W - 48);
     if (!vcon.tex) vcon.tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, vcon.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vcon.cv);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return vcon.tex;
@@ -5588,6 +5628,7 @@
     if (key !== p.key && now - p.at > 120) {
       p.key = key; p.at = now; p.btns = [];
       wbPaint(id, p.ctx, p.cv.width, p.cv.height, p.btns);
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, p.cv); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }

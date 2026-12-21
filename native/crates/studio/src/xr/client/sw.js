@@ -2,7 +2,7 @@
 // (the app is the source of truth); never caches pairing, the socket or the scene file.
 'use strict';
 const SHELL = ['/', '/xr.js', '/manifest.webmanifest', '/icon.svg', '/strings.json'];
-const NAME = 'modeldive-xr-v20';
+const NAME = 'modeldive-xr-v21';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(NAME).then((c) => c.addAll(SHELL)).catch(() => {}));
   self.skipWaiting();

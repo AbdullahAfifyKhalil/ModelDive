@@ -74,6 +74,10 @@ pub use ui::{id, id2, ButtonKind, Cursor, Input, Key, NoticeKind, Theme, Ui, UiS
 pub fn wake() {
     #[cfg(target_os = "macos")]
     mac::wake();
+    #[cfg(target_os = "windows")]
+    win::wake();
+    #[cfg(target_os = "linux")]
+    linux::wake();
 }
 
 /// An application drawn by the toolkit.

@@ -453,6 +453,17 @@ const O_CLOEXEC: c_int = 0x80000;
 const O_NONBLOCK: c_int = 0x800;
 const PropertyNewValue: c_int = 0;
 
+static GLOBAL_WAKE_WFD: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(-1);
+
+/// Wake the Wayland or X11 `poll()` loop immediately from any background thread.
+pub fn wake() {
+    let wfd = GLOBAL_WAKE_WFD.load(std::sync::atomic::Ordering::Acquire);
+    if wfd >= 0 {
+        let b = [1u8];
+        let _ = unsafe { write(wfd, b.as_ptr() as *const c_void, 1) };
+    }
+}
+
 /// Non-blocking self-pipe shared by Linux background threads (Portal Settings, Portal FileChooser)
 /// so the Wayland / X11 `poll()` loop wakes immediately without periodic polling.
 pub(crate) struct WakePipe {
@@ -464,6 +475,7 @@ impl WakePipe {
     pub(crate) fn new() -> std::sync::Arc<Self> {
         let mut fds = [-1 as c_int; 2];
         if unsafe { pipe2(fds.as_mut_ptr(), O_CLOEXEC | O_NONBLOCK) } == 0 {
+            GLOBAL_WAKE_WFD.store(fds[1], std::sync::atomic::Ordering::Release);
             std::sync::Arc::new(Self { rfd: fds[0], wfd: fds[1] })
         } else {
             std::sync::Arc::new(Self { rfd: -1, wfd: -1 })
@@ -491,6 +503,12 @@ impl WakePipe {
 
 impl Drop for WakePipe {
     fn drop(&mut self) {
+        let _ = GLOBAL_WAKE_WFD.compare_exchange(
+            self.wfd,
+            -1,
+            std::sync::atomic::Ordering::AcqRel,
+            std::sync::atomic::Ordering::Relaxed,
+        );
         unsafe {
             if self.rfd >= 0 {
                 close(self.rfd);

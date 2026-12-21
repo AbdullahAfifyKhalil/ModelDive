@@ -46,11 +46,15 @@ pub const HEADSET_SCOPES: [Scope; 3] = [Scope::Read, Scope::Modify, Scope::Run];
 /// `edit`, `train`, `convert`, `pipeline_canvas`, `serve`, etc.) are deliberately excluded.
 const HEADSET_VIEWS: &[&str] = &[
     "live", "live_network", "chat", "attention", "heads", "logit_lens", "neurons",
-    "embeddings", "space_3d", "embeddings_3d", "tokenizer", "tokenization", "sampling",
-    "math", "math_lab", "see", "listen", "speak", "generate", "translate", "encode",
-    "forecast", "graph", "recommend", "rl", "bio", "architecture_map", "datasets_3d",
-    "concepts_3d", "thought_3d", "landscape_3d", "probing", "circuits", "features",
-    "compare", "overview", "tensors", "layers", "weights", "architecture", "health",
+    "embeddings", "space_3d", "embeddings_3d", "3_d_world", "tokenizer", "tokenization",
+    "sampling", "math", "math_lab", "see", "listen", "speak", "generate", "translate",
+    "encode", "forecast", "graph", "recommend", "rl", "bio", "architecture_map",
+    "datasets_3d", "concepts_3d", "thought_3d", "landscape_3d", "probing", "circuits",
+    "features", "compare", "overview", "tensors", "layers", "weights", "architecture",
+    "health", "attribution", "patching", "steering", "moe", "moe_routing",
+    "thought_timeline", "model_mri", "perplexity", "sonification", "what_if",
+    "linear_probes", "sae_features", "token_inspector", "embedding_space",
+    "tokenization_space", "neuron_biographies", "concept_search",
 ];
 
 /// View actions a paired headset may call without the window asking each time: running a model

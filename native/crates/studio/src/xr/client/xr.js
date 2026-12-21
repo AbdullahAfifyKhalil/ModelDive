@@ -2969,8 +2969,10 @@
     try {
       const opts = { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] };
       if (mode === 'immersive-ar') {
-        opts.optionalFeatures.push('layers', 'hit-test', 'anchors', 'plane-detection', 'mesh-detection', 'light-estimation', 'depth-sensing', 'camera-access');
-        opts.depthSensing = { usagePreference: ['gpu-optimized', 'cpu-optimized'], dataFormatPreference: ['luminance-alpha', 'float32', 'unsigned-short'] };
+        // Keep Quest 3S passthrough AR rock-solid: avoid gpu-optimized TEXTURE_2D_ARRAY depth-sensing
+        // occlusion bugs that blank out the scene on Quest Browser.
+        opts.optionalFeatures.push('hit-test', 'anchors', 'plane-detection');
+        ar.dim = 0;
       }
       const session = await navigator.xr.requestSession(mode, opts);
       ar.features = session.enabledFeatures ? [...session.enabledFeatures] : [];
@@ -3028,8 +3030,6 @@
   }
 
   function onSelectStart(e) {
-    if (ar.align.mode === 'touch') { const p = touchPoint(e.inputSource, e.frame); if (p) alignPoint(p); return; }
-    if (ar.placing && placeAtReticle()) return;
     const ray = rayOf(e.inputSource, e.frame);
     const mh = ray && pickMenu(ray.o, ray.d);
     if (mh || (S.menuOpen && S.menuHover >= 0)) {
@@ -3037,6 +3037,8 @@
       if (idx >= 0) menuPress(idx, e.inputSource);
       return;
     }
+    if (ar.align.mode === 'touch') { const p = touchPoint(e.inputSource, e.frame); if (p) alignPoint(p); return; }
+    if (ar.placing && placeAtReticle()) return;
     const wh = ray && wbPick(ray.o, ray.d);
     if (wh) { if (wbPress(wh)) haptic(e.inputSource, 0.4); return; }
     const hit = ray && pick(ray.o, ray.d);
@@ -3379,7 +3381,7 @@
     try {
       if (frame.session.depthUsage === 'gpu-optimized') {
         ar.binding = ar.binding || new XRWebGLBinding(frame.session, gl);
-        const d = ar.binding.getDepthInformation(view); if (!d) return;
+        const d = ar.binding.getDepthInformation(view); if (!d || d.textureType === 'texture-array') return;
         tex = d.texture; raw = d.rawValueToMeters; xf = d.normDepthBufferFromNormView.matrix; packed = frame.session.depthDataFormat === 'float32' ? 0 : 1;
       } else {
         const d = frame.getDepthInformation(view); if (!d) return;

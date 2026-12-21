@@ -1016,7 +1016,7 @@
     const inst = [], placed = [], leads = [], lc = S.lightTheme ? [0.15, 0.2, 0.25, 0.6] : [0.35, 0.78, 1.0, 0.55];
     const invM = S.session ? M.invert(model) : null;
     const eyeM = invM ? M.point(invM, e) : null;
-    const maxLabels = S.session ? 10 : 14;
+    const maxLabels = S.session ? 6 : 14;
     for (const L of lab.list) {
       if (placed.length >= maxLabels * 4 && L.tier > 0) continue;
       const n = L.n; if (!n.p) continue;
@@ -1038,7 +1038,7 @@
       const vx = view[0] * w[0] + view[4] * w[1] + view[8] * w[2] + view[12], vy = view[1] * w[0] + view[5] * w[1] + view[9] * w[2] + view[13] + lift;
       const nx = vx * fx / vz, ny = vy * fy / vz, hx = wd / 2 * fx / vz, hy = h / 2 * fy / vz;
       if (Math.abs(nx) - hx > 1 || Math.abs(ny) - hy > 1) continue;
-      const padX = S.session ? 1.25 : 1.18, padY = S.session ? 1.38 : 1.32;
+      const padX = S.session ? 1.65 : 1.18, padY = S.session ? 1.85 : 1.32;
       let hit = false;
       if (L.tier > 0) for (let k = 0; k < placed.length; k += 4) if (Math.abs(nx - placed[k]) < hx + placed[k + 2] && Math.abs(ny - placed[k + 1]) < hy + placed[k + 3]) { hit = true; break; }
       if (hit) continue;
@@ -1073,6 +1073,7 @@
   function indexOf(m, id) { return id == null ? -1 : m.ids.indexOf(id); }
 
   function drawLabels(proj, view, model) {
+    if (S.session && S.menuOpen) return;
     labelLayout(proj, view, model);
     if (lab.leads.length) drawExtra(proj, view, lab.leads);
     if (labels.n) {
@@ -1783,7 +1784,7 @@
   // opened with the menu / Y / B button or by pinching while looking at the left palm area.
   // Pointing at a button and pressing select runs it. Tabs: tools, actions, inspect, saved.
 
-  const mcanvas = document.createElement('canvas'); mcanvas.width = 1024; mcanvas.height = 768;
+  const mcanvas = document.createElement('canvas'); mcanvas.width = 1536; mcanvas.height = 1152;
   const mctx = mcanvas.getContext('2d');
   const menuTex = gl.createTexture();
   let menuButtons = [];
@@ -1832,9 +1833,11 @@
     S.menuDirty = false; menuTexture.done = true;
     const c = mctx, W = 1024, H = 768;
     const rr = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
+    c.save();
+    c.setTransform(mcanvas.width / W, 0, 0, mcanvas.height / H, 0, 0);
     c.clearRect(0, 0, W, H);
     c.fillStyle = S.lightTheme ? 'rgba(246,248,250,0.97)' : 'rgba(10,16,28,0.96)'; rr(0, 0, W, H, 32); c.fill();
-    c.strokeStyle = S.lightTheme ? 'rgba(15,23,42,0.14)' : 'rgba(56,189,248,0.35)'; c.lineWidth = 3; rr(2, 2, W - 4, H - 4, 30); c.stroke();
+    c.strokeStyle = S.lightTheme ? 'rgba(15,23,42,0.14)' : 'rgba(56,189,248,0.42)'; c.lineWidth = 3; rr(2, 2, W - 4, H - 4, 30); c.stroke();
     c.textBaseline = 'middle';
     menuButtons = [];
     const { items, body, tab } = menuItems();
@@ -1872,10 +1875,15 @@
     // Always-visible Quest controller cheat-sheet along the bottom of the VR menu
     c.fillStyle = S.lightTheme ? '#526074' : '#7dd3fc';
     c.font = '500 20px system-ui, sans-serif';
-    c.fillText('L-Stick: Fly · R-Stick: Spin / Height · X: Walk In · A: Reset · L3: Lock · R3: Spin · Grip: Move / Scale', 24, H - 24, W - 48);
+    c.fillText('R-Stick: Push/Pull & Spin · L-Stick: Move · X: Walk In · A: Reset · Grip: Move / 2-Hand Scale · B/Y: Close', 24, H - 24, W - 48);
+    c.restore();
     gl.bindTexture(gl.TEXTURE_2D, menuTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mcanvas);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return menuTex;
   }
   // Round four: an in-VR keyboard (point and select each key) with preset prompts; Run sends
@@ -1917,22 +1925,18 @@
       menuButtons.push({ r, f: () => { S.typed = p; runPrompt(p); } });
     });
   }
-  function menuQuad() { return menuPose || { c: [0, 1.3, -0.6], u: [0.2, 0, 0], v: [0, 0.15, 0] }; }
+  function menuQuad() { return menuPose || { c: [0, 1.35, -1.35], u: [0.52, 0, 0], v: [0, 0.39, 0] }; }
   function placeMenu(frame) {
-    // On the left controller (above the wrist), else 0.5 m in front of the head.
-    let m = null;
-    for (const src of frame.session.inputSources) if (src.handedness === 'left' && src.gripSpace && !src.hand) { const p = poseOf(src.gripSpace, frame); if (p) m = p.matrix; }
-    if (m) {
-      const c = M.point(m, [0, 0.12, -0.05]);
-      menuPose = { c, u: M.dir(m, [0.11, 0, 0]), v: M.dir(m, [0, 0.0825, 0]) };
-      return;
-    }
+    // Anchor a crisp, spacious holographic panel comfortably 1.35 m in front of your eyes (never
+    // glued to a shaky wrist or shoved 50 cm into your face) so aiming with either controller is effortless.
     if (!menuPose || !S.menuFixed) {
       const head = frame.getViewerPose(S.refSpace); if (!head) return;
       const hm = head.transform.matrix;
       const fw = [-hm[8], 0, -hm[10]], fl = len(fw) || 1;
-      const c = [hm[12] + fw[0] / fl * 0.55, hm[13] - 0.15, hm[14] + fw[2] / fl * 0.55];
-      menuPose = { c, u: [fw[2] / fl * -0.2, 0, fw[0] / fl * 0.2], v: [0, 0.15, 0] };
+      const fx = fw[0] / fl, fz = fw[2] / fl;
+      const rx = -fz, rz = fx;
+      const c = [hm[12] + fx * 1.35, Math.max(1.0, hm[13] - 0.08), hm[14] + fz * 1.35];
+      menuPose = { c, u: [rx * 0.52, 0, rz * 0.52], v: [0, 0.39, 0] };
       S.menuFixed = true;
     }
   }
@@ -2566,11 +2570,11 @@
   // you; move toward one and let go to run it, let go in the middle to cancel.
   function recenterXR() {
     const r = Math.max(0.3, radius());
-    place.scale = hall.on ? 0.65 : Math.min(1.35, 0.95 / r);
-    place.pos = hall.on ? [0, 0.45, -1.7] : [0, 0.55, -1.65];
-    place.yaw = 0; inside.on = false; inside.ride = null;
+    place.scale = hall.on ? 0.65 : Math.min(1.25, 0.95 / r);
+    place.pos = hall.on ? [0, 0.45, -2.4] : [0, 0.55, -2.4];
+    place.yaw = 0; inside.on = false; inside.ride = null; S.spin = false;
     S.walk = [0, 0, 0]; if (S.baseSpace) S.refSpace = S.baseSpace;
-    vcon.pose = null; S.dirty = true;
+    vcon.pose = null; menuPose = null; S.dirty = true;
     toast(T('Overview'));
   }
   const RADIAL = [
@@ -2926,15 +2930,15 @@
       S.refSpace = S.baseSpace;
       S.session = session; S.mode = mode;
       S.walk = [0, 0, 0]; S.turn = 0;
-      inside.on = false; inside.ride = null;
-      vcon.pose = null;
-      // Seat the whole model cleanly on the glowing floor pedestal right in front of you
-      // (human-scale ~1.5m tall, grounded on the observatory deck, ready to walk or fly into).
+      inside.on = false; inside.ride = null; S.spin = false;
+      vcon.pose = null; menuPose = null;
+      // Seat the whole model cleanly on the glowing floor pedestal 2.4 m in front of you
+      // (comfortable stereo focal distance on Quest 3S; Right Stick pushes/pulls it closer or farther).
       if (!loadPlacement()) {
         const r = Math.max(0.3, radius());
-        place.scale = Math.min(1.35, 0.95 / r);
-        place.pos = [0, 0.55, -1.65]; place.yaw = 0;
-        if (hall.on) { place.scale = 0.65; place.pos = [0, 0.45, -1.7]; }
+        place.scale = Math.min(1.25, 0.95 / r);
+        place.pos = [0, 0.55, -2.4]; place.yaw = 0;
+        if (hall.on) { place.scale = 0.65; place.pos = [0, 0.45, -2.4]; }
       }
       S.dirty = true; S.labelsDirty = true;
       const handle = store.get('modeldive.anchor');
@@ -3063,10 +3067,8 @@
       place.yaw = S.two.place.yaw - (angle - S.two.angle);
       for (let k = 0; k < 3; k++) place.pos[k] = S.two.place.pos[k] + mid[k] - S.two.mid[k];
     } else if (now.length === 1) {
-      const [[g, at, curYaw]] = now;
+      const [[g, at]] = now;
       for (let k = 0; k < 3; k++) place.pos[k] = g.place.pos[k] + at[k] - g.at[k];
-      // 1-hand wrist twist rotates the scene smoothly around its own center.
-      if (Number.isFinite(g.yaw0)) place.yaw = g.place.yaw + (curYaw - g.yaw0);
     }
   }
 
@@ -3081,8 +3083,8 @@
       let st = stickState.get(src);
       if (!st) { st = { menuWas: false, stickWas: false, axWas: false }; stickState.set(src, st); }
       const x = gp.axes[2], y = gp.axes[3];
-      if (src.handedness === 'left') walk = [x, y];
-      else { if (Math.abs(x) > 0.14) turn = x; fly = -y; }
+      if (src.handedness === 'left') walk = [Math.abs(x) > 0.24 ? x : 0, Math.abs(y) > 0.24 ? y : 0];
+      else { if (Math.abs(x) > 0.24) turn = x; if (Math.abs(y) > 0.24) fly = -y; }
       // Left X: 1-tap Walk In ↔ Overview; Right A: Recenter model & console right in front of you.
       const ax = !!(gp.buttons[4] && gp.buttons[4].pressed);
       if (ax && !st.axWas) {
@@ -3116,22 +3118,25 @@
     const dx = (rt[0] / rl) * walk[0] * v - (fw3[0] / fl) * walk[1] * v;
     const dz = (rt[2] / rl) * walk[0] * v - (fw3[2] / fl) * walk[1] * v;
     const pitchLift = Math.abs(walk[1]) > 0.18 ? -(fw3[1] / fl) * walk[1] * v : 0;
-    const dy = (inside.on && Math.abs(fly) > 0.2 ? fly * v : 0) + pitchLift;
-    // Right stick up/down smoothly raises/lowers the model on its pedestal when inspecting from outside.
-    if (!inside.on && !ar.lockModel && Math.abs(fly) > 0.16) {
-      place.pos[1] = Math.max(0.12, Math.min(3.2, place.pos[1] + fly * 1.15 * dt));
+    const dy = (inside.on && Math.abs(fly) > 0.24 ? fly * v : 0) + pitchLift;
+    // Right stick up/down smoothly pushes the model AWAY from you or pulls it CLOSER to you!
+    if (!inside.on && !ar.lockModel && Math.abs(fly) > 0.24) {
+      const hfw = [-hm[8], 0, -hm[10]], hl = Math.hypot(hfw[0], hfw[2]) || 1;
+      const step = fly * 2.2 * dt;
+      place.pos[0] += (hfw[0] / hl) * step;
+      place.pos[2] += (hfw[2] / hl) * step;
     }
     // Comfort vignette: the view narrows while the sticks move you (eases in/out).
-    const moving = Math.min(1, Math.hypot(walk[0], walk[1]) + Math.abs(inside.on && Math.abs(fly) > 0.2 ? fly : 0));
+    const moving = Math.min(1, Math.hypot(walk[0], walk[1]) + Math.abs(inside.on && Math.abs(fly) > 0.24 ? fly : 0));
     comfort.k += ((comfort.on ? moving : 0) - comfort.k) * Math.min(1, dt * 8);
-    if (Math.abs(walk[0]) > 0.15 || Math.abs(walk[1]) > 0.15 || dy) {
+    if (Math.abs(walk[0]) > 0.24 || Math.abs(walk[1]) > 0.24 || dy) {
       // Moving myself = moving the reference space the other way.
       S.walk = [S.walk[0] + dx, S.walk[1] + dy, S.walk[2] + dz];
       S.refSpace = S.baseSpace.getOffsetReferenceSpace(new XRRigidTransform({ x: S.walk[0], y: S.walk[1], z: S.walk[2] }));
     }
     // Right stick left/right smoothly rotates the scene itself around its center (turntable style).
     if (turn && !ar.lockModel) {
-      place.yaw -= turn * 2.0 * dt;
+      place.yaw -= turn * 1.6 * dt;
     } else if (S.spin && !ar.lockModel && grabs.size === 0) {
       place.yaw += 0.28 * dt;
     }
@@ -4613,7 +4618,7 @@
   // the interventions did — or, in the other rooms, the answer and what was heard. The headset
   // menu's World map tab lists the rooms next door, Walk in / Overview and this console's switch.
 
-  const vcon = { on: store.get('modeldive.vcon') !== '0', pose: null, tex: null, key: '', at: 0, cv: document.createElement('canvas') };
+  const vcon = { on: store.get('modeldive.vcon') === '1', pose: null, tex: null, key: '', at: 0, cv: document.createElement('canvas') };
   vcon.cv.width = 1024; vcon.cv.height = 512; vcon.ctx = vcon.cv.getContext('2d');
   function vconPlace(frame) {
     if (!vcon.on) return;

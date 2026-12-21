@@ -1577,7 +1577,18 @@ impl View for LiveView {
             if let Some(p) = args.get("prompt").and_then(modeldive_core::Json::as_str) {
                 self.prompt = p.to_string();
             }
-            self.autorun = true;
+            if let Some(s) = self.stream.take() {
+                s.progress.cancel();
+            }
+            // Start immediately if engine + galaxy are ready (so VR / MCP calls never stall waiting for desktop hover).
+            let ready_engine = ctx.model.as_mut().and_then(|m| m.engine());
+            let ready_galaxy = self.galaxy.as_mut().and_then(|j| j.done()).and_then(|r| r.as_ref().ok().cloned());
+            if let (Some(e), Some(g)) = (ready_engine, ready_galaxy) {
+                self.autorun = false;
+                self.start(e, g);
+            } else {
+                self.autorun = true;
+            }
             return Some("started".into());
         }
         None

@@ -64,7 +64,7 @@ pub fn headset_approved(name: &str) -> bool {
         // (the text being tokenized, the sampling rules, the patch a picture is asked from, a
         // word looked up, a region walked to) — view-local, nothing is written or loaded.
         (Some("view"), Some(view), Some(a), None) if HEADSET_VIEWS.contains(&view) => {
-            matches!(a, "run" | "stop" | "pause" | "intervene" | "options" | "gradient" | "quant" | "focus" | "scene")
+            matches!(a, "run" | "stop" | "pause" | "live" | "intervene" | "options" | "gradient" | "quant" | "focus" | "scene")
                 || matches!(a, "tokenize" | "sample" | "look" | "find" | "analogy" | "go" | "slide" | "frame")
         }
         _ => false,

@@ -1818,8 +1818,8 @@
       body.push([() => { openRoom('Overview'); return 'Opening Overview'; }, '◈ Overview', true]);
       body.push([() => { if (inside.on) { popOut(); return 'Returned to Overview'; } else { goInside(inside.layer || 0); return 'Stepped inside Layer ' + (inside.layer || 0); } }, inside.on ? '⟵ Pop Out' : '⟶ Walk Inside', true]);
       body.push([() => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; return 'Scale: ' + place.scale.toFixed(2) + '×'; }, '＋ Scale Bigger', true]);
-      body.push([() => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; return 'Scale: ' + place.scale.toFixed(2) + '×'; }, '－ Scale Smaller', true]);
-      body.push([() => { preset('desk'); return 'Set to Desk size'; }, '▣ Size: Desk', true]);
+      body.push([() => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; savePlacement(); return 'Scale: ' + place.scale.toFixed(2) + '×'; }, '－ Scale Smaller', true]);
+      body.push([() => { startPlacing(); setTimeout(() => { S.menuOpen = false; S.menuDirty = true; }, 350); return 'Point at any spot & pull Trigger'; }, '🎯 Place Here', true]);
       body.push([() => { S.spin = !S.spin; return S.spin ? 'Auto-Spin ON' : 'Auto-Spin OFF'; }, S.spin ? '⏸ Stop Spin' : '↻ Auto-Spin', true]);
       body.push([() => { toggleLockModel(); return ar.lockModel ? 'Model LOCKED' : 'Model UNLOCKED'; }, ar.lockModel ? '🔓 Unlock Model' : '🔒 Lock Model', true]);
       body.push([() => { recenterXR(); return 'Recentered in front of you'; }, '⌖ Recenter', true]);
@@ -1896,13 +1896,30 @@
       });
       if (tab === 'actions' && S.results.length) { c.fillStyle = '#8b949e'; c.font = '22px system-ui, sans-serif'; c.fillText(S.results[0].name.replace(/^view\./, '') + ': ' + S.results[0].text.slice(0, 60), 24, H - 56); }
     }
-    // Live status / click-confirmation banner right inside the VR menu (since DOM toasts are hidden in VR)
+    // Live animated progress / loading bar + status banner right inside the VR menu
+    const isBusy = !!(S.pendingCalls > 0 || (S.state && S.state.busy) || !S.connected);
     const statusLive = S.menuStatus && (performance.now() - S.menuStatus.at < 3500);
-    if (statusLive || (S.state && S.state.busy)) {
-      const msg = statusLive ? '✓ ' + S.menuStatus.text : '● Live model thinking… (' + hall.ang.size + ' tokens)';
-      c.fillStyle = 'rgba(52,211,153,0.18)'; rr(20, H - 72, W - 40, 38, 12); c.fill();
-      c.fillStyle = '#6ee7b7'; c.font = '700 21px system-ui, sans-serif';
-      c.fillText(msg, 36, H - 53, W - 72);
+    if (isBusy || statusLive) {
+      const bx = 20, by = H - 78, bw = W - 40, bh = 44;
+      c.fillStyle = isBusy ? 'rgba(56,189,248,0.16)' : 'rgba(52,211,153,0.18)';
+      rr(bx, by, bw, bh, 12); c.fill();
+      const msg = isBusy
+        ? (S.state && S.state.busy ? '● Thinking live… ' + hall.ang.size + ' tokens (' + hall.layers + ' layers)' : (statusLive ? '⟳ ' + S.menuStatus.text : '⟳ Loading…'))
+        : '✓ ' + S.menuStatus.text;
+      c.fillStyle = isBusy ? '#7dd3fc' : '#6ee7b7';
+      c.font = '700 20px system-ui, sans-serif';
+      c.fillText(msg, bx + 16, by + (isBusy ? 16 : 22), bw - 32);
+      if (isBusy) {
+        // Animated glowing progress bar track + gliding cyan-indigo indicator
+        const tx = bx + 16, ty = by + 31, tw = bw - 32, th = 7;
+        c.fillStyle = 'rgba(255,255,255,0.10)'; rr(tx, ty, tw, th, 4); c.fill();
+        const prog = (performance.now() % 1400) / 1400;
+        const barW = Math.max(tw * 0.28, (S.state && S.state.busy && hall.ang.size > 0) ? Math.min(tw, tw * (0.2 + (hall.ang.size % 64) / 64 * 0.8)) : tw * 0.32);
+        const barX = tx + (tw - barW) * (0.5 - 0.5 * Math.cos(prog * TAU));
+        const grad = c.createLinearGradient(barX, ty, barX + barW, ty);
+        grad.addColorStop(0, '#38bdf8'); grad.addColorStop(1, '#818cf8');
+        c.fillStyle = grad; rr(barX, ty, barW, th, 4); c.fill();
+      }
     }
     // Always-visible Quest controller cheat-sheet along the bottom of the VR menu
     c.fillStyle = S.lightTheme ? '#526074' : '#7dd3fc';
@@ -2159,7 +2176,15 @@
       case 'result':
         if (askDone(m)) break;
         S.pendingCalls = Math.max(0, S.pendingCalls - 1);
-        if (!m.ok && m.error) toast(T('The app said no') + ': ' + ((m.error.error && m.error.error.message) || m.error.message || m.error.code));
+        if (!m.ok && m.error) {
+          const em = (m.error.error && m.error.error.message) || m.error.message || m.error.code || 'blocked';
+          toast(T('The app said no') + ': ' + em);
+          S.menuStatus = { text: 'Error: ' + em, at: performance.now() };
+          S.menuDirty = true;
+        } else if (m.ok && m.result && S.session) {
+          const sm = summary(m.result);
+          if (sm) { S.menuStatus = { text: sm.slice(0, 64), at: performance.now() }; S.menuDirty = true; }
+        }
         if (m.name && !/^workspace\.set$|^views\.open$/.test(m.name)) {
           S.results.unshift({ name: m.name, ok: m.ok, text: m.ok ? summary(m.result) : (m.error && ((m.error.error && m.error.error.message) || m.error.message || m.error.code)) || '' });
           S.results = S.results.slice(0, 20);
@@ -2408,12 +2433,27 @@
   // lock yourself (no locomotion), passthrough dimming, light estimation, floor shadow.
 
   const ar = { placing: false, hitSource: null, reticle: null, anchor: null, lockModel: false, lockMe: false, dim: 0, floorY: 0, probe: null, features: [] };
-  function savePlacement() { store.set('modeldive.place', JSON.stringify({ pos: place.pos, yaw: place.yaw, scale: place.scale, lock: ar.lockModel })); }
-  function loadPlacement() {
+  function placeKey() { return (S.state.model || 'none') + '::' + (S.state.view || S.source || 'default'); }
+  function savePlacement() {
+    const entry = { pos: [...place.pos], yaw: place.yaw, scale: place.scale, lock: ar.lockModel };
     try {
+      const map = JSON.parse(store.get('modeldive.places') || '{}') || {};
+      map[placeKey()] = entry;
+      store.set('modeldive.places', JSON.stringify(map));
+    } catch (_) {}
+    store.set('modeldive.place', JSON.stringify(entry));
+  }
+  function loadPlacement() {
+    const ok = (j) => j && Array.isArray(j.pos) && j.pos.length === 3 && j.pos.every(Number.isFinite) && Number.isFinite(j.yaw) && Number.isFinite(j.scale) && j.scale >= 0.05 && j.scale <= 8;
+    try {
+      const map = JSON.parse(store.get('modeldive.places') || '{}') || {};
+      const specific = map[placeKey()];
+      if (ok(specific)) {
+        place.pos = [...specific.pos]; place.yaw = specific.yaw; place.scale = specific.scale; ar.lockModel = !!specific.lock; return true;
+      }
       const j = JSON.parse(store.get('modeldive.place') || 'null');
-      if (j && Array.isArray(j.pos) && j.pos.length === 3 && j.pos.every(Number.isFinite) && Number.isFinite(j.yaw) && Number.isFinite(j.scale) && j.scale >= 0.05 && j.scale <= 8) {
-        place.pos = j.pos; place.yaw = j.yaw; place.scale = j.scale; ar.lockModel = !!j.lock; return true;
+      if (ok(j)) {
+        place.pos = [...j.pos]; place.yaw = j.yaw; place.scale = j.scale; ar.lockModel = !!j.lock; return true;
       }
     } catch (_) {}
     return false;
@@ -2703,16 +2743,21 @@
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   }
 
-  function startPlacing() { if (ar.lockModel) { toast(T('The model is locked')); return; } ar.placing = true; toast(T('Point at a floor or table and press select')); }
+  function startPlacing() {
+    if (ar.lockModel) { ar.lockModel = false; }
+    ar.placing = true;
+    S.menuStatus = { text: 'Point at any spot & pull Trigger', at: performance.now() };
+    S.menuDirty = true;
+    toast(T('Point at a floor or table and press select'));
+  }
   async function arFrame(frame) {
     const session = frame.session;
-    if (ar.placing && !ar.hitSource && session.requestHitTestSource && !ar.hitPending) {
+    if (ar.placing && S.mode === 'immersive-ar' && !ar.hitSource && session.requestHitTestSource && !ar.hitPending) {
       ar.hitPending = true;
-      try { const vs = await session.requestReferenceSpace('viewer'); ar.hitSource = await session.requestHitTestSource({ space: vs }); } catch (_) { ar.placing = false; toast(T('This headset has no hit test: move the model with the grip')); }
+      try { const vs = await session.requestReferenceSpace('viewer'); ar.hitSource = await session.requestHitTestSource({ space: vs }); } catch (_) { /* ray-floor fallback handles placement cleanly */ }
       ar.hitPending = false;
     }
-    ar.reticle = null;
-    if (ar.hitSource) {
+    if (S.mode === 'immersive-ar' && ar.hitSource) {
       const hits = frame.getHitTestResults(ar.hitSource);
       if (hits.length) { const p = hits[0].getPose(S.refSpace); if (p) { ar.reticle = [p.transform.position.x, p.transform.position.y, p.transform.position.z]; ar.lastHit = hits[0]; } }
     }
@@ -2725,18 +2770,43 @@
       if (est) { const d = est.primaryLightDirection, i = est.primaryLightIntensity; S.light = { dir: [d.x, d.y, d.z], col: [Math.min(2, i.x), Math.min(2, i.y), Math.min(2, i.z)] }; }
     }
   }
+  function updatePlacementReticle(frame) {
+    if (!ar.placing) { ar.reticle = null; return; }
+    if (S.mode === 'immersive-ar' && ar.hitSource && ar.reticle) return;
+    // Ray-to-floor intersection works identically in BOTH VR and AR (fallback when hit-test misses).
+    const floorY = S.mode === 'immersive-ar' ? ar.floorY : 0;
+    for (const src of frame.session.inputSources) {
+      const ray = rayOf(src, frame);
+      if (!ray || ray.d[1] >= -0.04) continue;
+      const t = (floorY - ray.o[1]) / ray.d[1];
+      if (t > 0.5 && t < 12.0) {
+        ar.reticle = [ray.o[0] + ray.d[0] * t, floorY, ray.o[2] + ray.d[2] * t];
+        return;
+      }
+    }
+  }
   function placeAtReticle() {
     if (!ar.reticle) return false;
-    place.pos = [ar.reticle[0], ar.reticle[1] + 0.02, ar.reticle[2]];
+    const lift = S.mode === 'immersive-ar' ? 0.04 : (hall.on ? 0.45 : 0.55);
+    place.pos = [ar.reticle[0], ar.reticle[1] + lift, ar.reticle[2]];
     ar.floorY = ar.reticle[1];
-    ar.placing = false; if (ar.hitSource) { ar.hitSource.cancel(); ar.hitSource = null; }
-    savePlacement(); toast(T('Placed')); return true;
+    ar.placing = false; ar.reticle = null;
+    if (ar.hitSource) { ar.hitSource.cancel(); ar.hitSource = null; }
+    savePlacement();
+    S.menuStatus = { text: 'Placed here for ' + (S.state.view || S.source || 'scene'), at: performance.now() };
+    S.menuDirty = true;
+    toast(T('Placed')); return true;
   }
   // Reticle ring and floor shadow (world-space lines and a dark disc of lines).
   function arExtras() {
     const out = [];
     const ring = (c, r, col) => { for (let i = 0; i < 48; i++) { const a = i / 48 * 6.2832, b = (i + 1) / 48 * 6.2832; out.push(c[0] + r * Math.cos(a), c[1], c[2] + r * Math.sin(a), ...col, c[0] + r * Math.cos(b), c[1], c[2] + r * Math.sin(b), ...col); } };
-    if (ar.reticle) { ring(ar.reticle, 0.08, [1, 0.7, 0.25, 1]); ring(ar.reticle, 0.05, [1, 0.7, 0.25, 0.6]); }
+    if (ar.reticle) {
+      const rc = [ar.reticle[0], ar.reticle[1] + 0.015, ar.reticle[2]];
+      ring(rc, 0.24, [0.22, 0.85, 1.0, 0.95]);
+      ring(rc, 0.14, [1.0, 0.78, 0.28, 0.95]);
+      ring(rc, 0.05, [1.0, 1.0, 1.0, 0.9]);
+    }
     // Contact shadow: concentric dark rings on the surface under the model.
     if (S.mode === 'immersive-ar' && !inside.on) { const r = radius() * place.scale * 0.6; for (let k = 1; k <= 10; k++) ring([place.pos[0], ar.floorY + 0.002, place.pos[2]], r * k / 10, [0, 0, 0, 0.35 * (1 - k / 11)]); }
     return out;
@@ -3010,7 +3080,7 @@
       session.addEventListener('selectstart', (e) => onSelectStart(e));
       session.addEventListener('selectend', (e) => onSelectEnd(e));
       session.addEventListener('squeezestart', (e) => { const ray = rayOf(e.inputSource, e.frame); const hit = ray && pick(ray.o, ray.d); if (hit && hit.node) { const g = grabPart(hit.node, e.inputSource); g.d0 = wbGrabStart(e.inputSource, e.frame); partGrabs.set(e.inputSource, g); } else startGrab(e.inputSource, e.frame); });
-      session.addEventListener('squeezeend', (e) => { const g = partGrabs.get(e.inputSource); if (g) { if (!wbGrabEnd(g, e.inputSource, e.frame)) releasePart(g); partGrabs.delete(e.inputSource); } grabs.delete(e.inputSource); });
+      session.addEventListener('squeezeend', (e) => { const g = partGrabs.get(e.inputSource); if (g) { if (!wbGrabEnd(g, e.inputSource, e.frame)) releasePart(g); partGrabs.delete(e.inputSource); } if (grabs.delete(e.inputSource)) savePlacement(); });
       session.requestAnimationFrame(frameXR);
     } catch (err) {
       S.session = null; S.mode = '2d';
@@ -3287,6 +3357,12 @@
       rideStep(dt);
       physStep(dt);
       if (S.mode === 'immersive-ar') arFrame(frame);
+      updatePlacementReticle(frame);
+      if (S.session) {
+        const pk = placeKey();
+        if (S.lastPlaceKey && S.lastPlaceKey !== pk) { loadPlacement(); }
+        S.lastPlaceKey = pk;
+      }
       if (!ar.lockMe) sticks(frame, dt);
       const pose0 = frame.getViewerPose(S.refSpace);
       if (pose0) { holdStep(frame, pose0); if (S.mode === 'immersive-ar') scanMarker(frame, pose0); }
@@ -3325,10 +3401,11 @@
       if (S.menuOpen) {
         const prevC = S.menuCursor;
         const moved = (!!menuCursor !== !!prevC) || (menuCursor && prevC && Math.hypot(menuCursor[0] - prevC[0], menuCursor[1] - prevC[1]) > 5);
+        const animBar = (S.pendingCalls > 0 || (S.state && S.state.busy) || !S.connected) && (now - (S.menuPaintAt || 0) > 66);
         if (menuHover !== S.menuHover) {
           if (menuHover >= 0 && menuHoverSrc) haptic(menuHoverSrc, 0.12);
           S.menuHover = menuHover; S.menuCursor = menuCursor; S.menuDirty = true;
-        } else if (moved && now - (S.menuPaintAt || 0) > 33) {
+        } else if ((moved && now - (S.menuPaintAt || 0) > 33) || animBar) {
           S.menuCursor = menuCursor; S.menuPaintAt = now; S.menuDirty = true;
         }
       } else if (S.menuHover !== -1 || S.menuCursor) {
